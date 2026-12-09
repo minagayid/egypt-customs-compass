@@ -1,15 +1,42 @@
-# بوصلة الجمارك | Egypt Customs Compass
+# بوصلة الجمارك المصرية | Egypt Customs Compass
 
-Prototype for Egypt's ITIDA Impact Hackathon, DEC-03 (public fiscal and decision intelligence). Not a government portal and not legal or payment advice. No real declarations, identities, card details, clearance decisions, or payments. The prototype complements, rather than replaces, Egypt Customs Authority (ECA) and Nafeza.
+نموذج عربي لرحلة الشحنة ولوحة قرار مالي لمسار [ITIDA DEC-03](https://impacthackathon.itida.gov.eg/tracks/DEC-03). استخدم بيانات افتراضية داخل مساحة المعاملات. الواجهة تعرض محاكاة محلية، وتتغير الأدوار من شريط التنقل لتمرير نفس المعاملة خلال الرحلة.
 
-## تجربة العرض | Demo
-1. Run `npm start` and open the localhost URL printed by the app. Node 22+ recommended; no paid APIs or external packages.
-2. **المستورد:** enter a fictional shipment with separate item value, freight and insurance. Choose a demo tariff profile. Product links are notes, not scraped; images are previews, not uploaded or classified. Unsupported cases go to review without a numeric quote.
-3. **الفاحص:** review the fictional queue and record a simulated decision/reason. No authority to release goods. Only eligible reviewed estimates can get a mock payment receipt; no gateway, card data or financial transactions.
-4. **صانع القرار:** compare the baseline and an illustrative scenario using synthetic cases. Edit and export the narrative with assumptions and sources. No national coverage or actual revenue is implied.
-5. Run `npm test`. See [data acquisition and release gates](docs/data-plan.md) and [tariff schema](data/schema.sql).
+## تشغيل العرض
 
-## Real-world boundary
-The UI roles are demo perspectives, not authentication. In a later authorized pilot: identity and organization boundaries enforced server-side; importer sees own dossiers, officers their authorized queue, and ministry users approved aggregates. Separate data retention, change approval, versioned rate rules, audit, data minimization, independent case checks and signed payment-provider agreement are mandatory gates. Do not place documents or confidential submissions in GitHub. Nothing in this starter is a production/government deployment.
+```bash
+npm start
+```
 
-Use the deterministic rules layer for rates and amounts. An optional model can later summarize verified inputs or suggest classification candidates to a reviewer, never select a legal code or rate, invent a source, make a correction automatically, or approve a payment. Start without a model; prototype flow requires no API key.
+افتح `http://127.0.0.1:4173/`. يلزم Python 3 لتشغيل الخادم المحلي، وNode.js لتشغيل الاختبارات. لا يتطلب العرض تثبيت حزم أو حسابًا أو مفاتيح.
+
+1. **التاجر:** أدخل وصفًا وقيمًا افتراضية بالجنيه المصري واختر نموذج التعريفة، ثم راجع الحساب وقدِّم الطلب. يمكنك تسجيل رابط مرجعي ومعاينة صورة على الجهاز. يتوقف التقدير الرقمي عندما ينقص دليل التصنيف.
+2. **الفاحص:** افتح قائمة المراجعة، واختر معاملة، وسجّل القرار أو سبب عدم المطابقة. بعد اعتماد التقييم التجريبي، يعرض حساب التاجر إجراء إصدار إيصال محاكاة.
+3. **الوزارة:** استعرض ملخص المعاملات التجريبية حسب اتجاه التجارة، وراجع سياق التجارة الفعلي المنشور ومعه المصدر والفترة والوحدة. أرقام العينة بالجنيه وأرقام ميزان المدفوعات التاريخية بملايين الدولارات.
+
+## المحتوى والبيانات
+
+| المسار | المحتوى |
+| --- | --- |
+| `site/` | واجهة ثابتة. تحفظ المعاملات الافتراضية في المتصفح الذي فتح العرض. |
+| `data/demo-tariffs.json` | ست حالات اصطناعية لحساب الرسوم في العرض. |
+| `data/historical-rates-2022.json` | عينة موثقة من قرار التعريفة لسنة 2022 لأغراض البحث التاريخي. قيم ضريبة القيمة المضافة غير محددة في العينة. |
+| `data/trade-context.json` | ثلاث سنوات مالية من ميزان مدفوعات مصر، عن البنك المركزي كما نشرته وزارة المالية. |
+| `data/schema.sql` و`db/schema.sql` | تعريفات SQLite لمصادر التعريفة والمراجعة والمعاملات والإيصالات الافتراضية. |
+| [خطة البيانات](docs/data-plan.md) | مصادر التعريفة والضرائب وتدرج التحقق قبل تجربة رسمية. |
+| [مرجع التعريفة التاريخي](docs/historical-tariff.md) | مصدر كل قيمة تاريخية وحدود استخدامها. |
+
+```bash
+npm test
+python3 scripts/build-preview-db.py customs-preview.sqlite
+```
+
+ينشئ الأمر الثاني قاعدة SQLite محلية تتضمن البيانات المرجعية المرفقة والجداول اللازمة للمعاملات، من دون إضافة بيانات شخصية أو نشرها. واجهة GitHub Pages تعمل دون خادم للمعاملات. افصل السجل التاريخي عن التعريفة السارية حتى يراجع المختص إصدار القواعد والتعديلات، والمنشأ، والاستثناءات، والضرائب المطبقة على كل بند. وصفر الرسم في قاعدة تاريخية لا يعني صفرًا للضريبة أو إجمالي المبلغ.
+
+بعد استخراج ملف المراجعة كما في [مرجع التعريفة التاريخي](docs/historical-tariff.md)، يمكنك تمرير `--historical-candidates review.csv` إلى أمر بناء القاعدة. يحفظ المدخلات في جدول مراجعة منفصل عن القواعد القابلة للتطبيق. بعد تعديل أي ملف مرجعي في `data/`، شغّل `python3 scripts/sync-preview-data.py` لتحديث نسخة العرض.
+
+## GitHub Pages
+
+الملف `index.html` في جذر الفرع يفتح واجهة `site/`. في إعدادات المستودع، اضبط **Pages → Deploy from a branch → main → / (root)** بعد إتاحة المستودع. ملفات العرض تشغّل محليًا أو تحت مسار مشروع GitHub Pages. خطوة النشر هذه لا تحتاج Vercel ولا خدمة قواعد بيانات خارجية.
+
+تكامل نافذة ومصلحة الجمارك والجهة الضريبية، وإصدار هوية للفاحص، وربط الموردين أو المخزون المحلي، وتحصيل الأموال، كلها تتطلب موافقات الجهة صاحبة النظام وصلاحيات خادم معزولة. واجهة النموذج تعطي رابطًا للمرجعين المصريين أصحاب الاختصاص، وتعرض علامة بوصلة مستقلة للديمو.

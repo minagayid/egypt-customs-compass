@@ -1,0 +1,203 @@
+{
+  "source": {
+    "url": "https://www.customs.gov.eg/Upload/ECAAdminace/d772d67c-ffad-4b8c-b89e-fcdd188d2064.pdf",
+    "instrument": "Egyptian Customs Circular 44/2022 reproducing Presidential Decree 218/2022",
+    "effectiveFrom": "2022-06-07",
+    "status": "historical_reference_only",
+    "checkedOn": "2026-12-09",
+    "sha256": "802f0dee162d1fa96e3f7f753d2980c298dde25a55745340ec0b8141edc03047",
+    "nationalCodeLength": "as printed, punctuation removed"
+  },
+  "rows": [
+    {
+      "code": "010121",
+      "labelAr": "خيول أصيلة للتناسل",
+      "labelEn": "Purebred breeding horses",
+      "dutyType": "ad_valorem",
+      "dutyRate": 5,
+      "vatRate": null,
+      "sourcePage": 25,
+      "gazettePage": 24
+    },
+    {
+      "code": "080510",
+      "labelAr": "برتقال طازج أو مجفف",
+      "labelEn": "Fresh or dried oranges",
+      "dutyType": "ad_valorem",
+      "dutyRate": 60,
+      "vatRate": null,
+      "sourcePage": 58,
+      "gazettePage": 57
+    },
+    {
+      "code": "090111",
+      "labelAr": "بن غير محمص بالكافيين",
+      "labelEn": "Unroasted, non-decaffeinated coffee",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 60,
+      "gazettePage": 59
+    },
+    {
+      "code": "090112",
+      "labelAr": "بن غير محمص منزوع الكافيين",
+      "labelEn": "Unroasted, decaffeinated coffee",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 60,
+      "gazettePage": 59
+    },
+    {
+      "code": "090121",
+      "labelAr": "بن محمص بالكافيين",
+      "labelEn": "Roasted, non-decaffeinated coffee",
+      "dutyType": "ad_valorem",
+      "dutyRate": 10,
+      "vatRate": null,
+      "sourcePage": 60,
+      "gazettePage": 59
+    },
+    {
+      "code": "090122",
+      "labelAr": "بن محمص منزوع الكافيين",
+      "labelEn": "Roasted, decaffeinated coffee",
+      "dutyType": "ad_valorem",
+      "dutyRate": 10,
+      "vatRate": null,
+      "sourcePage": 60,
+      "gazettePage": 59
+    },
+    {
+      "code": "09019010",
+      "labelAr": "قشور بن غير محمص",
+      "labelEn": "Unroasted coffee husks and skins",
+      "dutyType": "ad_valorem",
+      "dutyRate": 5,
+      "vatRate": null,
+      "sourcePage": 60,
+      "gazettePage": 59
+    },
+    {
+      "code": "09019090",
+      "labelAr": "بن ومنتجات بن أخرى ضمن البند",
+      "labelEn": "Other products within heading 09.01",
+      "dutyType": "ad_valorem",
+      "dutyRate": 20,
+      "vatRate": null,
+      "sourcePage": 60,
+      "gazettePage": 59
+    },
+    {
+      "code": "420212",
+      "labelAr": "حقائب وعلب نقل بسطح من اللدائن أو النسيج",
+      "labelEn": "Cases in this group with a plastics or textile outer surface",
+      "dutyType": "ad_valorem",
+      "dutyRate": 60,
+      "vatRate": null,
+      "sourcePage": 205,
+      "gazettePage": 204
+    },
+    {
+      "code": "481910",
+      "labelAr": "صناديق من ورق أو ورق مقوى مموج",
+      "labelEn": "Cartons and boxes of corrugated paper or paperboard",
+      "dutyType": "ad_valorem",
+      "dutyRate": 20,
+      "vatRate": null,
+      "sourcePage": 231,
+      "gazettePage": 230
+    },
+    {
+      "code": "610910",
+      "labelAr": "قمصان تي شيرت قطنية محبوكة",
+      "labelEn": "Cotton T-shirts, singlets and similar knitted articles",
+      "dutyType": "ad_valorem",
+      "dutyRate": 40,
+      "vatRate": null,
+      "sourcePage": 282,
+      "gazettePage": 281
+    },
+    {
+      "code": "691200",
+      "labelAr": "أدوات مائدة ومطبخ منزلية خزفية غير البورسلين",
+      "labelEn": "Ceramic household ware other than porcelain",
+      "dutyType": "ad_valorem",
+      "dutyRate": 60,
+      "vatRate": null,
+      "sourcePage": 310,
+      "gazettePage": 309
+    },
+    {
+      "code": "847130",
+      "labelAr": "حاسوب محمول حتى 10 كجم بوحدة معالجة ولوحة مفاتيح وشاشة",
+      "labelEn": "Portable computers up to 10 kg with CPU, keyboard and display",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 401,
+      "gazettePage": 400
+    },
+    {
+      "code": "851713",
+      "labelAr": "هواتف ذكية",
+      "labelEn": "Smartphones",
+      "dutyType": "ad_valorem",
+      "dutyRate": 10,
+      "vatRate": null,
+      "sourcePage": 417,
+      "gazettePage": 416
+    },
+    {
+      "code": "851762",
+      "labelAr": "أجهزة استقبال وتحويل وإرسال البيانات",
+      "labelEn": "Data reception, conversion and transmission equipment",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 418,
+      "gazettePage": 417
+    },
+    {
+      "code": "871200",
+      "labelAr": "دراجات غير مزودة بمحرك",
+      "labelEn": "Non-motorized bicycles and other cycles",
+      "dutyType": "ad_valorem",
+      "dutyRate": 20,
+      "vatRate": null,
+      "sourcePage": 441,
+      "gazettePage": 440
+    },
+    {
+      "code": "940360",
+      "labelAr": "أثاث خشبي آخر",
+      "labelEn": "Other wooden furniture",
+      "dutyType": "ad_valorem",
+      "dutyRate": 60,
+      "vatRate": null,
+      "sourcePage": 468,
+      "gazettePage": 467
+    },
+    {
+      "code": "950300",
+      "labelAr": "لعب وألغاز ودمى ضمن البند",
+      "labelEn": "Toys, puzzles and dolls in heading 95.03",
+      "dutyType": "ad_valorem",
+      "dutyRate": 20,
+      "vatRate": null,
+      "sourcePage": 473,
+      "gazettePage": 472
+    },
+    {
+      "code": "970121",
+      "labelAr": "لوحات ورسومات يدوية يزيد عمرها على 100 سنة ضمن البند",
+      "labelEn": "Qualifying paintings and drawings over 100 years old",
+      "dutyType": "ad_valorem",
+      "dutyRate": 30,
+      "vatRate": null,
+      "sourcePage": 481,
+      "gazettePage": 480
+    }
+  ]
+}
