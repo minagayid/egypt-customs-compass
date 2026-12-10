@@ -24,3 +24,6 @@
 .intake-classification strong { color: var(--ink); }
 .intake-classification bdi { margin-inline-start: 6px; font-weight: 700; color: #173847; }
 .intake-fees { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+#duty-reference-slot { border-block-start: 1px solid var(--line); margin-block-start: 1rem; }
+#source-duty-output { display: block; margin-block-start: .5rem; font-weight: 700; }

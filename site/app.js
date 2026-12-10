@@ -6,6 +6,7 @@ const screen = document.querySelector("#screen");
 const notice = document.querySelector("#notice");
 const storageKey = "egypt-customs-compass:declarations-v1";
 const demoTariffs = window.CustomsDemoTariffs ?? [];
+const dutyReference = window.CustomsDutyReference;
 
 const statusLabels = {
   pending_review: "قيد الفحص",
@@ -313,6 +314,7 @@ function tariffResources() {
     <h3>التعريفة والمصادر</h3>
     <p class="panel-description">استخدم البحث الرسمي للتحقق من البند والقواعد السارية في تاريخ المعاملة.</p>
     <div class="actions">
+      <a href="./duty-reference.html" class="button secondary small">احسب الرسم من البنود المراجعة</a>
       <a href="https://nafeza.gov.eg/ar/tariff" target="_blank" rel="noopener" class="button secondary small">البحث في نافذة ↗</a>
       <a href="https://customs.gov.eg/" target="_blank" rel="noopener" class="button secondary small">مصلحة الجمارك المصرية ↗</a>
     </div>
@@ -415,6 +417,7 @@ function renderIntakeResult(result, image) {
       <h3 class="intake-fees">تقدير الرسوم</h3>
       <p class="panel-description">محاكاة بالجنيه المصري باستخدام معدلات افتراضية.</p>
       <div id="quote" role="status"></div>
+      <section id="duty-reference-slot" hidden aria-label="تقدير الرسم الجمركي المرجعي"></section>
     </section>`;
   const form = target.querySelector("#declaration-form");
   for (const [name, value] of Object.entries(result.fields)) {
@@ -438,6 +441,46 @@ function renderIntakeResult(result, image) {
   target.querySelector("#intake-completion-title").focus();
 }
 
+function renderMatchedDutyReference(code, direction) {
+  const slot = document.querySelector("#duty-reference-slot");
+  const row = direction === "import" && dutyReference?.rows.find(item => item.code === code);
+  slot.hidden = !row;
+  if (!row) {
+    slot.replaceChildren();
+    delete slot.dataset.code;
+    return;
+  }
+  if (slot.dataset.code === code) return;
+  slot.dataset.code = code;
+  slot.innerHTML = `<h3 class="intake-fees">تقدير من تعريفة الجمارك</h3>
+    <p class="panel-description">${escapeHtml(row.labelAr)} · <bdi>${escapeHtml(code)}</bdi>. رسم الاستيراد الأساسي حسب الاستعلام بتاريخ <bdi>${escapeHtml(row.observedOn)}</bdi>.</p>
+    <form id="source-duty-form">
+      <label class="field">القيمة الجمركية المحددة بالجنيه
+        <input name="customsValue" type="text" inputmode="decimal" maxlength="18" required>
+      </label>
+      <label class="field"><span><input type="checkbox" name="ordinaryImport" required> استيراد عادي بالفئة العامة دون معاملة تفضيلية أو إعفاء خاص</span></label>
+      <div class="actions"><button type="submit" class="button secondary small">احسب الرسم الأساسي</button></div>
+    </form>
+    <p class="panel-description">القيمة المطلوبة هي القيمة الجمركية بالفعل. الناتج لا يشمل ضريبة القيمة المضافة أو الرسوم الأخرى ولا يدخل في التسوية التجريبية.</p>
+    <a href="${escapeHtml(row.sourceUrl)}" rel="noopener" target="_blank">استعلام مصلحة الجمارك</a>
+    <output id="source-duty-output" aria-live="polite"></output>`;
+  slot.querySelector("form").addEventListener("input", () => {
+    slot.querySelector("output").textContent = "";
+  });
+}
+
+function calculateMatchedDuty(form) {
+  const fields = new FormData(form);
+  const result = dutyReference.quote({
+    code: form.closest("#duty-reference-slot").dataset.code,
+    customsValue: fields.get("customsValue"),
+    ordinaryImport: fields.has("ordinaryImport")
+  });
+  document.querySelector("#source-duty-output").textContent = result.status === "estimated"
+    ? `الرسم الأساسي عند ${formatNumber(result.ratePercent)}٪ · ${formatMoney(result.dutyEGP)}`
+    : "راجع الرمز والقيمة الجمركية وتأكد من انطباق الفئة العامة.";
+}
+
 function updateIntakeResult(form) {
   const unfilled = Object.entries(requiredIntakeFields)
     .filter(([name]) => !form.elements.namedItem(name).value.trim() || !form.elements.namedItem(name).validity.valid)
@@ -445,9 +488,13 @@ function updateIntakeResult(form) {
   document.querySelector("#intake-missing").textContent = unfilled.length
     ? `البيانات المطلوبة · ${unfilled.join("، ")}`
     : "راجع القيم قبل إرسال التصريح للفحص.";
+  const reference = form.elements.reference.value.trim();
+  form.elements.reference.setCustomValidity(reference && !intake.safeReference(reference)
+    ? "أدخل رابط منتج صالحًا يبدأ بـ HTTPS." : "");
   const code = intake.normalizeCode(form.elements.code.value);
   form.elements.code.setCustomValidity(form.elements.code.value.trim() && !/^\d{6,12}$/.test(code)
     ? "أدخل رمزًا جمركيًا من ٦ إلى ١٢ رقمًا." : "");
+  renderMatchedDutyReference(code, form.elements.direction.value);
   const match = code ? intake.classify("", demoTariffs, code) : null;
   const classification = document.querySelector("#intake-classification");
   if (match) {
@@ -836,6 +883,7 @@ screen.addEventListener("submit", async event => {
     if (event.target.id === "declaration-form") {
       await processDeclaration(event.target, event.submitter?.value);
     }
+    if (event.target.id === "source-duty-form") calculateMatchedDuty(event.target);
     if (event.target.id === "scenario-form") {
       const delta = Number(new FormData(event.target).get("delta"));
       const declared = declarations.filter(row => row.direction === "import").reduce((sum, row) => sum + row.value, 0);

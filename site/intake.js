@@ -65,6 +65,11 @@
     if (value && !fields[key]) fields[key] = value;
   }
 
+  function monetaryPhrase(text, label) {
+    const pattern = new RegExp(`(?:^|[\\s،,])(?:${label})\\s+(${amountPattern}\\s*${egpPattern})(?=$|[\\s،,؛;.])`, "iu");
+    return parseNumber(text.match(pattern)?.[1], { currency: true });
+  }
+
   function labeledFields(text, fields) {
     const labels = [...text.matchAll(labelPattern)];
     labels.forEach((label, index) => {
@@ -116,15 +121,18 @@
       const normalized = digits(description);
       const leading = description.slice(0, firstLabel).split(/[\n؛;،]|,\s/u)[0].trim()
         .replace(/^(?:استيراد|تصدير|import|export)\s+/iu, "");
-      const product = leading.split(/(?:\s+(?:بالكمية|بكمية|بقيمة|بقيمة فاتورة|عبر|من|from|with)\s+)|\s+\d[\d٬,.]*\s*(?:\u062cنيه|EGP)/iu)[0]
+      const product = leading.split(/(?:\s+(?:بالكمية|بكمية|بقيمة|بقيمة فاتورة|عبر|من|from|with)\s+)|\s+\d[\d٬,.]*\s*(?:جنيه|EGP)/iu)[0]
         .replace(/^[٠-٩۰-۹\d]+\s*(?:(?:قطعة|قطع|وحدة|وحدات|جهاز|أجهزة|items?|units?)\s+(?:من\s+)?)?/iu, "").trim();
       if (/\p{L}/u.test(product)) setField(fields, "product", product.slice(0, 140));
       setField(fields, "direction", direction(description));
       setField(fields, "origin", description.match(countryNames)?.[1]);
       setField(fields, "quantity", normalized.match(/(?:^|[\s،,])(?:ب?كمية\s+|(?:quantity|qty)\s+)(\d+)(?=$|[\s،,؛;])/iu)?.[1]
         ?? normalized.match(/(?:^|[\s،,])(\d+)\s*(?:قطعة|قطع|وحدة|وحدات|جهاز|أجهزة|items?|units?)(?=$|[\s،,؛;])/iu)?.[1]);
-      const inferredInvoice = normalized.match(new RegExp(`(?:بقيمة|قيمة الفاتورة|invoice(?: value)?|price)\\s+(${amountPattern}\\s*${egpPattern})(?=$|[\\s،,؛;.])`, "iu"))?.[1];
-      setField(fields, "value", parseNumber(inferredInvoice, { currency: true }));
+      setField(fields, "value", monetaryPhrase(normalized, "بقيمة|قيمة الفاتورة|invoice(?: value)?|price"));
+      setField(fields, "freight", monetaryPhrase(normalized, "تكلفة الشحن|الشحن|freight|shipping"));
+      setField(fields, "insurance", monetaryPhrase(normalized, "تكلفة التأمين|التأمين|insurance"));
+      const port = matchText(description).match(/(?:^|\s)(?:عبر|في ميناء|في مطار|ميناء|مطار|via)\s+([^،,؛;]+)/iu)?.[0];
+      if (port) setField(fields, "port", Object.keys(portNames).find(name => portNames[name].test(port)));
       const code = normalized.match(/(?:^|\s)(?:HS(?:\s+code)?|بند(?:\s+التعريفة)?)\s+([0-9][0-9. -]{4,15}[0-9])(?=$|[\s،,؛;])/iu)?.[1]?.replace(/[. -]/g, "");
       if (code && /^\d{6,12}$/.test(code)) setField(fields, "code", code);
     }
@@ -133,5 +141,5 @@
     return { kind, fields, classification, issues };
   }
 
-  root.CustomsIntake = { analyze, classify, normalizeCode, ports };
+  root.CustomsIntake = { analyze, classify, normalizeCode, safeReference, ports };
 })(globalThis);
