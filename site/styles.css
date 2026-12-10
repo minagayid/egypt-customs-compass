@@ -234,3 +234,7 @@ meter::-moz-meter-bar { background: #397288; }
 }
 
 .local-image { display: block; width: auto; max-width: 100%; max-height: 145px; border-radius: 8px; object-fit: contain; }
+
+.account-panel { margin-block-end: 1rem; }
+.account-panel[hidden] { display: none; }
+.account-summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }

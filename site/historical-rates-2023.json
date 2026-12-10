@@ -1,0 +1,143 @@
+{
+  "source": {
+    "url": "https://customs.gov.eg/Upload/ECAAdminace/d74c21ef-7441-499f-9a00-928533ad0c4a.pdf",
+    "instrument": "Presidential Decree 67/2023 amending Decree 218/2022",
+    "effectiveFrom": "2023-02-28",
+    "status": "historical_reference_only",
+    "checkedOn": "2026-12-10",
+    "sha256": "1e830de37d1a318e39c0c9aac62f11427bc7278f97b09d8192cbde94570dbb18",
+    "nationalCodeLength": "as printed, punctuation removed"
+  },
+  "rows": [
+    {
+      "code": "382731",
+      "labelAr": "مخاليط البند 38.27 المحتوية على مواد من البنود الفرعية 2903.41 إلى 2903.48",
+      "labelEn": "Mixtures of heading 38.27 containing substances of subheadings 2903.41 to 2903.48",
+      "dutyType": "ad_valorem",
+      "dutyRate": 5,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "852411",
+      "labelAr": "وحدات لوحات عرض بدون مشغلات أو دوائر تحكم، بلورات سائلة",
+      "labelEn": "Flat-panel display modules without drivers or control circuits, liquid crystal",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "852412",
+      "labelAr": "وحدات لوحات عرض بدون مشغلات أو دوائر تحكم، صمامات عضوية باعثة للضوء",
+      "labelEn": "Flat-panel display modules without drivers or control circuits, OLED",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "852419",
+      "labelAr": "وحدات لوحات عرض بدون مشغلات أو دوائر تحكم، أنواع أخرى",
+      "labelEn": "Flat-panel display modules without drivers or control circuits, other types",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249110",
+      "labelAr": "وحدات عرض من البلورات السائلة، ألواح زجاجية إلكترونية مفتوحة لأصناف البند 85.28",
+      "labelEn": "Other flat-panel display modules (LCD), open cells for goods of heading 85.28",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249120",
+      "labelAr": "وحدات عرض من البلورات السائلة، غير الألواح المفتوحة لأصناف البند 85.28",
+      "labelEn": "Other flat-panel display modules (LCD), other than open cells, for goods of heading 85.28",
+      "dutyType": "ad_valorem",
+      "dutyRate": 20,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249190",
+      "labelAr": "وحدات عرض من البلورات السائلة، باقي الأصناف",
+      "labelEn": "Other flat-panel display modules (LCD), residual goods within the subheading",
+      "dutyType": "ad_valorem",
+      "dutyRate": 2,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249210",
+      "labelAr": "وحدات عرض من الصمامات العضوية الباعثة للضوء، ألواح زجاجية إلكترونية مفتوحة لأصناف البند 85.28",
+      "labelEn": "Other flat-panel display modules (OLED), open cells for goods of heading 85.28",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249220",
+      "labelAr": "وحدات عرض من الصمامات العضوية الباعثة للضوء، غير الألواح المفتوحة لأصناف البند 85.28",
+      "labelEn": "Other flat-panel display modules (OLED), other than open cells, for goods of heading 85.28",
+      "dutyType": "ad_valorem",
+      "dutyRate": 20,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249290",
+      "labelAr": "وحدات عرض من الصمامات العضوية الباعثة للضوء، باقي الأصناف",
+      "labelEn": "Other flat-panel display modules (OLED), residual goods within the subheading",
+      "dutyType": "ad_valorem",
+      "dutyRate": 2,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249910",
+      "labelAr": "وحدات عرض من الأنواع الأخرى، ألواح زجاجية إلكترونية مفتوحة لأصناف البند 85.28",
+      "labelEn": "Other flat-panel display modules (other technologies), open cells for goods of heading 85.28",
+      "dutyType": "exempt",
+      "dutyRate": 0,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249920",
+      "labelAr": "وحدات عرض من الأنواع الأخرى، غير الألواح المفتوحة لأصناف البند 85.28",
+      "labelEn": "Other flat-panel display modules (other technologies), other than open cells, for goods of heading 85.28",
+      "dutyType": "ad_valorem",
+      "dutyRate": 20,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    },
+    {
+      "code": "85249990",
+      "labelAr": "وحدات عرض من الأنواع الأخرى، باقي الأصناف",
+      "labelEn": "Other flat-panel display modules (other technologies), residual goods within the subheading",
+      "dutyType": "ad_valorem",
+      "dutyRate": 2,
+      "vatRate": null,
+      "sourcePage": 5,
+      "gazettePage": 4
+    }
+  ]
+}

@@ -9,6 +9,8 @@
   <script src="./workflow.js" defer></script>
   <script src="./demo-tariffs.js" defer></script>
   <script src="./trade-context.js" defer></script>
+  <link rel="stylesheet" href="./intake.css">
+  <script src="./intake.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -47,9 +49,10 @@
           <a href="#examiner" data-route="examiner"><span class="role-icon">✓</span><span>الفحص الجمركي<small>المراجعة والمطابقة</small></span></a>
           <a href="#ministry" data-route="ministry"><span class="role-icon bars">▥</span><span>المؤشرات<small>التجارة وحركة التصاريح</small></span></a>
         </nav>
-        <p class="side-note">تُحفظ بيانات العرض على هذا المتصفح. استخدم بيانات افتراضية فقط.</p>
+        <p class="side-note">استخدم بيانات افتراضية فقط.</p>
       </aside>
       <section class="work" id="workspace" tabindex="-1" aria-label="مساحة العمل">
+        <section id="account-panel" class="panel account-panel" aria-label="حساب البوصلة" hidden></section>
         <p id="notice" role="status" class="notice" hidden></p>
         <div id="screen"></div>
         <noscript>تتطلب هذه المعاينة تفعيل JavaScript.</noscript>

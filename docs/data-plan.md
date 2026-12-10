@@ -21,3 +21,11 @@
 
 ## Numerical demonstration only
 Synthetic EXW 9,500 EGP + freight 450 + insurance 50 = 10,000. Illustrative ad valorem 10% gives 1,000; illustrative VAT 14% of 11,000 gives 1,540; illustrative public charges total 2,540, landed total 12,540. No real HS code, approved rate, quotation or payment. Actual VAT base and exemptions are governed by the specific law and regulation, not this example.
+
+## Public tariff evidence checked 10 December 2026
+
+The Egyptian Customs Authority lookup shows ten-digit national codes and Arabic descriptions. Its details dialog requests taxes and documentary instructions for the selected line. The public pages reviewed provide no documented bulk feed or reuse terms. The historical decree prints codes at several lengths, so retain the code printed in each source. [ECA tariff lookup](https://customs.gov.eg/Services/Tarif) · [Paginated results](https://customs.gov.eg/Services/Tarif?chapterId=1&page=2&type=1)
+
+The preview database includes 19 baseline samples and all 13 rate-bearing lines on Gazette page 4 of Decree 67/2023, effective on parliamentary approval on 28 February 2023. The decree also corrects the wording of 3827.31. Its separate concession for licensed mobile-phone factories depends on importer eligibility and implementing conditions. The historical reference records only the annex, with VAT unknown. The estimator draws its inputs from the six fictional profiles. Subsequent instruments and current line-level applicability still need reconciliation. [Decree 67/2023, annex](https://customs.gov.eg/Upload/ECAAdminace/d74c21ef-7441-499f-9a00-928533ad0c4a.pdf#page=5) · [2023 reference records](../data/historical-rates-2023.json)
+
+ECA Tariff Circular 56/2026 incorporates amendments 8 and 9 to the HS explanatory notes. Track interpretative changes separately from changes to duty percentages. Nafeza published invoice-payment integration terms on 13 October 2026 for shipping agencies, lines, importers, exporters and customs clearance offices. Provider onboarding and authorized settlement access remain open dependencies for this project. [ECA Circular 56/2026](https://customs.gov.eg/Upload/ECAAdminace/ECAAdminace620477977.pdf) · [Nafeza payment integration](https://www.nafeza.gov.eg/en/pages/27)

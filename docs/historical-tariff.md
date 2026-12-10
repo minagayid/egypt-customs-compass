@@ -11,13 +11,17 @@
 
 ## Reproduce the historical worksheet
 
-Download the Egyptian Customs Authority PDF above and run the staging tool with Python 3 and Poppler's `pdftotext` installed. The tool checks the exact source checksum, page count and each sample code/page pair before creating a review CSV locally.
+From the repository root, run the following commands with curl, Python 3 and Poppler installed. The extractor checks the source SHA-256, page count and 19 sample code/page pairs. Only the optional staging table receives the resulting candidates.
 
 ```sh
-python tools/stage_historical_tariff.py path/to/official-2022-schedule.pdf path/to/review.csv
+mkdir -p /tmp/compass-tariff
+curl --fail --location --retry 2 --output /tmp/compass-tariff/source.pdf \
+  https://www.customs.gov.eg/Upload/ECAAdminace/d772d67c-ffad-4b8c-b89e-fcdd188d2064.pdf
+python tools/stage_historical_tariff.py /tmp/compass-tariff/source.pdf /tmp/compass-tariff/review.csv
+python scripts/build-preview-db.py /tmp/compass-tariff/preview.db --historical-candidates /tmp/compass-tariff/review.csv
 ```
 
-The verified run produced 6,249 candidate rows across 97 chapter prefixes, including national chapter 98. The standard reserves chapter 77. The parser retains ambiguous codes and handles ordinary left-column percentage and exemption tokens as candidates. Multiline fields, quantity-based duties, headings, cross-references, duplicate codes and unreadable fields need human review. Candidate counts measure extraction coverage rather than the count of tariff lines in force. [WCO HS 2022 nomenclature](https://www.wcoomd.org/en/topics/nomenclature/instrument-and-tools/hs-nomenclature-2022-edition/hs-nomenclature-2022-edition.aspx)
+On 10 December 2026, Poppler 25.03.0 produced 6,249 candidates across 97 chapter prefixes (including 98), 6,238 distinct candidate codes and 384 pages with matches. The left-column parser found no simple rate token for 615 candidates. The worksheet SHA-256 was `01b7a607faac06dd10cdeee040875a2eb85571030d8e110a53a9c0a48167e401`. All 6,249 records entered the unreviewed table. The standard reserves chapter 77. The parser retains ambiguous codes and handles ordinary left-column percentage and exemption tokens as candidates. Multiline fields, quantity-based duties, headings, cross-references, duplicate codes and unreadable fields need human review. Candidate counts measure extraction coverage rather than the count of tariff lines in force. [WCO HS 2022 nomenclature](https://www.wcoomd.org/en/topics/nomenclature/instrument-and-tools/hs-nomenclature-2022-edition/hs-nomenclature-2022-edition.aspx)
 
 ## Path to a current tariff catalog
 
