@@ -36,6 +36,7 @@ nav{height:48px;padding:0 2vw;font-size:14px}nav a:last-child{color:#165e52;text
 cards = ''
 with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     z.writestr('atlas.css',css)
+    z.writestr('_routes.json','{"version":1,"include":["/api/tariff"],"exclude":[]}')
     for i,(slug,title,label,desc,url) in enumerate(apps,1):
         cards += f'<a href="/{slug}/"><small dir="auto">0{i} &nbsp; / &nbsp; {label}</small><b aria-hidden="true">↗</b><h2>{title}</h2><p dir="auto">{desc}</p></a>'
         if url:

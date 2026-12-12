@@ -14,7 +14,7 @@
       `آخر مطابقة مع استعلام مصلحة الجمارك المصرية بتاريخ ${rows[0].observedOn}. العينة تشمل خمسة بنود فقط. التقدير للرسم الأساسي على القيمة الجمركية بالجنيه، ولا يشمل القيمة المضافة أو رسوم التنمية أو أي مبالغ إضافية. راجع شروط المنشأ والتعديلات قبل الاستخدام.`,
       `Five sample lines checked against Egyptian Customs on ${rows[0].observedOn}. Estimates cover basic duty on the customs value in EGP only. VAT, development levies and other charges are excluded. Check origin conditions and amendments before use.`);
     $("lookupLabel").textContent = t("استعلم عن أي بند مصري من ١٠ أرقام", "Look up a ten-digit Egyptian tariff line");
-    $("lookupButton").textContent = t("عرض رابط مصلحة الجمارك", "Show Customs Authority link");
+    $("lookupButton").textContent = t("استعلم عن البند لدى الجمارك", "Check with Egyptian Customs");
     $("lookupResult").replaceChildren();
     $("codeLabel").textContent = t("البند الجمركي المصري", "Egyptian tariff line");
     $("valueLabel").textContent = t("القيمة الجمركية المعتمدة بالجنيه المصري", "Established customs value in EGP");
@@ -64,7 +64,45 @@
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = t("البحث في موقع الجمارك عن ", "Search Egyptian Customs for ") + code + " ↗";
-    result.append(link);
+    const status = document.createElement("p");
+    result.append(link, status);
+    status.textContent = t("جارٍ الاستعلام…", "Looking up the tariff line…");
+    fetch("/api/tariff?code=" + code, {credentials:"omit", signal:AbortSignal.timeout?.(16000)})
+      .then(async response => {
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (data.code !== code || !data.taxes?.length || !Array.isArray(data.instructions)) throw Error();
+        if (!status.isConnected) return;
+        const section = document.createElement("section");
+        section.dir = "rtl";
+        section.lang = "ar";
+        const add = (type, text) => {
+          const el = document.createElement(type);
+          el.textContent = text;
+          section.append(el);
+          return el;
+        };
+        add("h2", data.description);
+        for (const tax of data.taxes) add("p", tax);
+        if (data.instructions.length) {
+          const details = add("details", "");
+          const summary = document.createElement("summary");
+          summary.textContent = "التعليمات والشروط (" + data.instructions.length + ")";
+          details.append(summary);
+          for (const note of data.instructions) {
+            const p = document.createElement("p");
+            p.textContent = note;
+            details.append(p);
+          }
+        }
+        status.textContent = t("نص مصلحة الجمارك وقت الاستعلام. راجع الشروط قبل الاستخدام. هذا ليس طلب سداد أو ربطًا رسميًا. ",
+          "Egyptian Customs text in Arabic at lookup time. Check conditions. No payment or official integration. ") +
+          new Date(data.retrieved).toLocaleString(en ? "en-EG" : "ar-EG");
+        result.append(section);
+      }).catch(() => {
+        status.textContent = t("تعذر تأكيد تفاصيل البند. استخدم الرابط الرسمي أعلاه. لا تفترض الإعفاء.",
+          "Details unavailable. Use the official link above. No exemption is implied.");
+      });
   });
   $("quoteForm").addEventListener("submit", calculate);
   $("quoteForm").addEventListener("input", () => { $("result").hidden = true; });
