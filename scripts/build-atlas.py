@@ -45,7 +45,14 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
     z.writestr('_redirects','/omzdoctor /homzdoctor/ 302\n')
     z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for *_,url in apps if url)+'\n')
-    for path in (root/'site').rglob('*'):
+    # Only previously reviewed web files can be distributed by the automated job.
+    for name in ('index.html','app.js','styles.css','intake.css','intake.js','workflow.js',
+                 'historical-rates-2022.json','historical-rates-2023.json','trade-context.js',
+                 'demo-tariffs.js','duty-reference.html','duty-reference.js','duty-reference.css',
+                 'duty-reference-page.js','assets/noto-OFL.txt','assets/port-said.jpg',
+                 'assets/noto-sans-arabic-regular.woff','assets/noto-sans-arabic-bold.woff'):
+        path = root/'site'/name
+        assert path.is_file() and not path.is_symlink() and path.resolve().is_relative_to((root/'site').resolve()), name
         if path.is_file() and path.suffix in {'.html','.css','.js','.woff','.jpg','.json','.txt'}:
             z.write(path, 'customs/'+str(path.relative_to(root/'site')))
     assert all(slug+'/index.html' in z.namelist() for slug,*_ in apps)
