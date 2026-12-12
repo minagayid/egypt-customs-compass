@@ -7,10 +7,21 @@ export async function onRequestGet({ request }) {
   let stage = 'connect';
   const unavailable = () => fail(502, stage);
   try {
-    const source = await fetch('https://customs.gov.eg/Services/TrfDetails?trfNumber='+printed+'&trfType=1', {
-      method:'POST', redirect:'error', body:new Uint8Array(0), headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      signal: AbortSignal.timeout?.(12000)
-    });
+    let source;
+    for (const host of ['www.customs.gov.eg', 'customs.gov.eg']) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6500);
+      try {
+        source = await fetch('https://'+host+'/Services/TrfDetails?trfNumber='+printed+'&trfType=1', {
+          method:'POST', redirect:'manual', body:'',
+          headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'application/json'},
+          signal:controller.signal
+        });
+        break;
+      } catch {
+        if (host === 'customs.gov.eg') return unavailable();
+      } finally { clearTimeout(timer); }
+    }
     if (!source.ok) return fail(502,'upstream-'+source.status);
     stage = 'decode';
     const row = await source.json();
