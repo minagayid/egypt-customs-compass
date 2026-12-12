@@ -68,9 +68,19 @@
     result.append(link, status);
     status.textContent = t("جارٍ الاستعلام…", "Looking up the tariff line…");
     fetch("/api/tariff?code=" + code, {credentials:"omit", signal:AbortSignal.timeout?.(16000)})
+      .catch(() => ({status:502}))
       .then(async response => {
+        if (response.status === 502 && rows.some(row => row.code === code)) {
+          const archive = await fetch("reviewed-lines.json", {credentials:"omit"});
+          if (!archive.ok) throw Error();
+          const record = (await archive.json())[code];
+          if (record?.Number !== code.match(/../g).join("/")) throw Error();
+          return {code, description:record.Desc, taxes:record.Taxes, instructions:record.Instructions, snapshot:true};
+        }
         if (!response.ok) throw Error();
-        const data = await response.json();
+        return response.json();
+      }).then(data => {
+
         if (data.code !== code || !data.taxes?.length || !Array.isArray(data.instructions)) throw Error();
         if (!status.isConnected) return;
         const section = document.createElement("section");
@@ -95,7 +105,9 @@
             details.append(p);
           }
         }
-        status.textContent = t("نص مصلحة الجمارك وقت الاستعلام. راجع الشروط قبل الاستخدام. هذا ليس طلب سداد أو ربطًا رسميًا. ",
+        status.textContent = data.snapshot ? t(
+          "الاتصال المباشر غير متاح. هذه نسخة محفوظة للمراجعة فقط بتاريخ ",
+          "Live lookup unavailable. Archived reference only, checked on ") + rows.find(row => row.code === code).observedOn : t("نص مصلحة الجمارك وقت الاستعلام. راجع الشروط قبل الاستخدام. هذا ليس طلب سداد أو ربطًا رسميًا. ",
           "Egyptian Customs text in Arabic at lookup time. Check conditions. No payment or official integration. ") +
           new Date(data.retrieved).toLocaleString(en ? "en-EG" : "ar-EG");
         result.append(section);

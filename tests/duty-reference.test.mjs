@@ -22,3 +22,15 @@ test("special or unconfirmed regimes, prefixes, and invalid values require revie
     assert.equal(quote({...ordinary, ...change}).status, "review");
   }
 });
+
+test("archived details match every reviewed official response byte for byte", async () => {
+  const { readFileSync } = await import('node:fs');
+  const { createHash } = await import('node:crypto');
+  const archive = JSON.parse(readFileSync(new URL('../site/reviewed-lines.json', import.meta.url)));
+  assert.equal(Object.keys(archive).length, rows.length);
+  for (const row of rows) {
+    const record = archive[row.code];
+    assert.equal(record.Number, row.code.match(/../g).join('/'));
+    assert.equal(createHash('sha256').update(JSON.stringify(record)).digest('hex'), row.responseSha256);
+  }
+});

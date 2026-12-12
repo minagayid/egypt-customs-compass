@@ -49,7 +49,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # Only previously reviewed web files can be distributed by the automated job.
     for name in ('index.html','app.js','styles.css','intake.css','intake.js','workflow.js',
                  'historical-rates-2022.json','historical-rates-2023.json','trade-context.js',
-                 'demo-tariffs.js','duty-reference.html','duty-reference.js','duty-reference.css',
+                 'demo-tariffs.js','reviewed-lines.json','duty-reference.html','duty-reference.js','duty-reference.css',
                  'duty-reference-page.js','assets/noto-OFL.txt','assets/port-said.jpg',
                  'assets/noto-sans-arabic-regular.woff','assets/noto-sans-arabic-bold.woff'):
         path = root/'site'/name
