@@ -1,5 +1,8 @@
 name: Customs demo checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -18,3 +21,58 @@ jobs:
           for file in site/*.js; do node --check "$file"; done
       - name: Run synthetic workflow and settlement checks
         run: node --test
+      - name: Validate the public Atlas bundle
+        run: |
+          python3 scripts/build-atlas.py atlas.zip
+          unzip -t atlas.zip
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: atlas-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify deployment settings
+        id: settings
+        env:
+          TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
+          ACCOUNT: ${{ secrets.ATLAS_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Atlas deployment skipped. Configure ATLAS_PAGES_TOKEN and ATLAS_ACCOUNT_ID before dispatch."
+            echo "No deployment. Missing Atlas configuration." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Prepare static assets and pinned Wrangler
+        if: steps.settings.outputs.ready == 'true'
+        run: |
+          python3 scripts/build-atlas.py atlas.zip
+          unzip -q atlas.zip -d "$RUNNER_TEMP/atlas"
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.59.2
+      - name: Publish tested main to Atlas
+        if: steps.settings.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ATLAS_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          latest=$(git ls-remote https://github.com/minagayid/egypt-customs-compass.git refs/heads/main | cut -f1)
+          test "$latest" = "$GITHUB_SHA" || { echo "::error::Main has changed"; exit 1; }
+          cd "$RUNNER_TEMP"
+          ./cli/node_modules/.bin/wrangler pages deploy atlas --project-name=atlasworkbench --branch=main --commit-hash="$GITHUB_SHA"
+      - name: Test live project pages
+        if: steps.settings.outputs.ready == 'true'
+        run: |
+          for app in innovator genopedia homzdoctor procad customs; do
+            curl --retry 3 --max-time 30 -fsSL "https://atlasworkbench.pages.dev/$app/" -o "$RUNNER_TEMP/$app.html"
+            grep -q '<title>' "$RUNNER_TEMP/$app.html"
+          done
