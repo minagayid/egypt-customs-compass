@@ -1,0 +1,51 @@
+"""Build public Pages ZIP from the static demo and four independent app origins."""
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+from html import escape
+from sys import argv
+root = Path(__file__).resolve().parents[1]
+apps = [
+    ("innovator","Innovator","Invention studio","Turn a problem into a research question. Compare papers and patents, then plan a test.","https://innovator-proxy.vercel.app/"),
+    ("genopedia","Genopedia","Reference explorer","Explore public protein records and compare structure references.","https://genopedia-azure.vercel.app/"),
+    ("homzdoctor","HomzDoctor","Fictional case demo","Try a visit summary with fictional notes only. No patient data or clinical use.","https://homzdoctor.vercel.app/visit-summary"),
+    ("procad","ProCAD","Dental research","Explore a tooth shape from paired views. Research only, without clinical or milling use.","https://minagayid-procad-tooth-shape-research.static.hf.space/"),
+    ("customs","Egypt Customs Compass","محاكاة تجريبية","جرّب رحلة شحنة افتراضية من التصريح إلى الفحص والمؤشرات. لا يوجد دفع حقيقي.","")
+]
+def page(title,body):
+    return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escape(title)} · Atlas Workbench</title><link rel="stylesheet" href="/atlas.css"><body>{body}</body></html>'''
+brand = '<a class="brand" href="/"><i aria-hidden="true"></i>Atlas Workbench</a>'
+css = """
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#132e30;font:16px/1.5 system-ui,sans-serif}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:4px solid #df7731;outline-offset:3px}
+header,main{width:min(1100px,91vw);margin:auto}header,nav,.brand{display:flex;align-items:center;gap:10px}
+header,nav{justify-content:space-between;border-bottom:1px solid #ced7d1;height:74px}.brand{font-weight:750;letter-spacing:-.5px}
+i{display:block;width:24px;height:24px;background:repeating-linear-gradient(115deg,#12a88b 0 5px,transparent 5px 8px);border-radius:50%}
+h1{font-size:clamp(32px,5vw,60px);line-height:1.08;letter-spacing:-.05em;margin:44px 0 32px}
+section{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding-bottom:40px}
+section a{position:relative;padding:26px;border-radius:17px;border:1px solid #d5ddd6;background:white;transition:box-shadow .2s}
+section a:hover{box-shadow:0 6px 22px #103f351a;border-color:#08997b}
+small{font-size:13px;font-weight:650;color:#236b62}h2{margin:15px 0 6px;font-size:26px;letter-spacing:-.04em}
+p{margin:0;max-width:53ch;opacity:.86}b{position:absolute;right:24px;top:22px;font-size:24px}
+section a:first-child{grid-column:1/-1;color:white;background:radial-gradient(circle at 92% 115%,#108c78,transparent 38%),#0c3439;overflow:hidden}
+section a:first-child:after{content:'';position:absolute;width:38%;aspect-ratio:1;top:-54%;right:5%;background:repeating-radial-gradient(ellipse,#8ff9ce66 0 1px,transparent 2px 14px);transform:skewX(-22deg);border-radius:50%}
+section a:first-child small{color:#8bf2d2}section a:first-child h2{font-size:38px}
+nav{height:48px;padding:0 2vw;font-size:14px}nav a:last-child{color:#165e52;text-decoration:underline}iframe{display:block;width:100%;height:calc(100vh - 48px);height:calc(100dvh - 48px);border:0;background:white}
+@media(max-width:850px){section a:first-child:after{display:none}}@media(max-width:640px){section{grid-template-columns:1fr}section a{padding:21px}nav span{display:none}nav{font-size:13px}header small{display:none}}
+"""
+cards = ''
+with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
+    z.writestr('atlas.css',css)
+    for i,(slug,title,label,desc,url) in enumerate(apps,1):
+        cards += f'<a href="/{slug}/"><small dir="auto">0{i} &nbsp; / &nbsp; {label}</small><b aria-hidden="true">↗</b><h2>{title}</h2><p dir="auto">{desc}</p></a>'
+        if url:
+            nav = f'<nav>{brand}<span>{title}</span><a href="{url}" target="_blank" rel="noopener noreferrer">Open directly ↗</a></nav>'
+            z.writestr(slug+'/index.html',page(title,nav+f'<iframe title="{title}" src="{url}" referrerpolicy="no-referrer" allowfullscreen></iframe>'))
+    z.writestr('index.html',page('Projects',f'<header>{brand}<small>Research &amp; interactive demos</small></header><main><h1>Explore the projects</h1><section>{cards}</section></main>'))
+    z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
+    z.writestr('_redirects','/omzdoctor /homzdoctor/ 302\n')
+    z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for *_,url in apps if url)+'\n')
+    for path in (root/'site').rglob('*'):
+        if path.is_file() and path.suffix in {'.html','.css','.js','.woff','.jpg','.json','.txt'}:
+            z.write(path, 'customs/'+str(path.relative_to(root/'site')))
+    assert all(slug+'/index.html' in z.namelist() for slug,*_ in apps)
