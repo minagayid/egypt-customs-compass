@@ -119,6 +119,32 @@
     if (!note) throw new Error('أدخل سبب القرار.');
   }
 
+  // Recheck the stored demo snapshot at each financial transition, even
+  // after a browser reload. Never derive settlement from reference rates.
+  function assertAssessment(row) {
+    const a = row.assessment;
+    const message = 'التقدير التجريبي غير متسق. أعد مراجعة التصريح قبل المتابعة.';
+    if (a?.available !== true || a.code !== row.code || !Number.isFinite(a.total) || a.total < 0) {
+      throw new Error(message);
+    }
+    if (a.kind === 'manual_demo') {
+      requireNote(normalizedText(row.reviewNote));
+      moneyInPiastres(a.total, message);
+      return;
+    }
+    if (a.kind !== 'demo' || row.direction !== 'import' || !validRate(a.dutyRate) || !validRate(a.vatRate)) {
+      throw new Error(message);
+    }
+    const value = moneyInPiastres(row.value, message)
+      + moneyInPiastres(row.freight, message) + moneyInPiastres(row.insurance, message);
+    const duty = roundPercent(value, a.dutyRate);
+    const vat = roundPercent(value + duty, a.vatRate);
+    if (a.customsValue !== value / 100 || a.duty !== duty / 100 ||
+        a.vat !== vat / 100 || a.total !== (duty + vat) / 100) {
+      throw new Error(message);
+    }
+  }
+
   function transition(declaration, action, details = {}) {
     const note = normalizedText(details.note);
     const now = new Date().toISOString();
@@ -139,6 +165,7 @@
           };
         }
         if (!assessment?.available) throw new Error('سجّل مبلغ الرسوم التجريبي وسبب التقدير قبل الاعتماد.');
+        assertAssessment({ ...declaration, assessment, reviewNote: note });
         changed = { status: 'awaiting_payment', assessment, reviewNote: note };
         break;
       }
@@ -158,6 +185,8 @@
       case 'pay':
         assertStatus(declaration, 'awaiting_payment');
         if (!declaration.assessment?.available) throw new Error('لا يوجد تقدير معتمد يمكن سداده.');
+        assertAssessment(declaration);
+        if (declaration.payment) throw new Error('سُجلت تسوية تجريبية لهذا التصريح بالفعل.');
         changed = {
           status: 'paid',
           payment: {
@@ -166,10 +195,17 @@
           },
         };
         break;
-      case 'release':
+      case 'release': {
         assertStatus(declaration, 'paid');
+        assertAssessment(declaration);
+        const receipt = declaration.payment;
+        if (receipt?.mode !== PAYMENT_MODE || receipt.amount !== declaration.assessment.total ||
+            !/^TEST-\d{8}-[0-9A-Z]{14}$/.test(receipt.reference)) {
+          throw new Error('إيصال المحاكاة مفقود أو غير مطابق للتقدير المعتمد.');
+        }
         changed = { status: 'released' };
         break;
+      }
       default:
         throw new Error('إجراء غير معروف.');
     }
