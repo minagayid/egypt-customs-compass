@@ -1,0 +1,29 @@
+.intake-source { margin-top: 14px; }
+.intake-source textarea { min-height: 86px; }
+.intake-actions { margin-top: 0; }
+.intake-manual { color: var(--muted); background: transparent; }
+.intake-manual:hover { background: var(--subtle); color: var(--ink); }
+.intake-status { margin: 12px 0 0; }
+.intake-error { color: var(--red); }
+.intake-attachment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.intake-attachment p { overflow-wrap: anywhere; }
+.intake-attachment .local-image { max-inline-size: 140px; max-block-size: 95px; }
+.intake-details { margin-top: 12px; padding: 9px 11px; background: var(--subtle); border-radius: 7px; }
+.intake-details summary { color: #173847; cursor: pointer; font-size: 13px; font-weight: 700; }
+.intake-details .form-layout { margin-top: 9px; }
+.intake-cost-note { margin: 7px 0 0; }
+.intake-classification { margin-top: 9px; color: var(--muted); font-size: 13px; }
+.intake-classification strong { color: var(--ink); }
+.intake-classification bdi { margin-inline-start: 6px; font-weight: 700; color: #173847; }
+.intake-fees { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+#duty-reference-slot { border-block-start: 1px solid var(--line); margin-block-start: 1rem; }
+#source-duty-output { display: block; margin-block-start: .5rem; font-weight: 700; }

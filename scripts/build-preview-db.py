@@ -18,7 +18,8 @@ CREATE TABLE historical_tariff_reference (
     duty_rate_percent REAL,
     source_url TEXT NOT NULL,
     source_page INTEGER NOT NULL CHECK(source_page > 0),
-    PRIMARY KEY (code, source_page)
+    effective_from TEXT NOT NULL,
+    PRIMARY KEY (source_url, code, source_page)
 );
 CREATE TABLE national_trade_context (
     fiscal_year TEXT PRIMARY KEY,
@@ -67,7 +68,8 @@ def import_candidates(db, path, source_url):
 
 def build(output, candidates=None):
     demo = load_json("demo-tariffs.json")
-    history = load_json("historical-rates-2022.json")
+    baseline = load_json("historical-rates-2022.json")
+    histories = [baseline, load_json("historical-rates-2023.json")]
     trade = load_json("trade-context.json")
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -92,13 +94,14 @@ def build(output, candidates=None):
                 ),
             )
             db.executemany(
-                "INSERT INTO historical_tariff_reference VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO historical_tariff_reference VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     (
                         row["code"], row["labelAr"], row["labelEn"], row["dutyType"],
                         row["dutyRate"], history["source"]["url"], row["sourcePage"],
+                        history["source"]["effectiveFrom"],
                     )
-                    for row in history["rows"]
+                    for history in histories for row in history["rows"]
                 ),
             )
             db.executemany(
@@ -109,13 +112,13 @@ def build(output, candidates=None):
                 ),
             )
             if candidates:
-                candidate_count = import_candidates(db, candidates, history["source"]["url"])
+                candidate_count = import_candidates(db, candidates, baseline["source"]["url"])
             if db.execute("PRAGMA foreign_key_check").fetchone():
                 raise RuntimeError("Foreign key validation failed")
             if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise RuntimeError("Database integrity validation failed")
         staged.replace(output)
-    return len(demo), len(history["rows"]), len(trade["rows"]), candidate_count
+    return len(demo), sum(len(history["rows"]) for history in histories), len(trade["rows"]), candidate_count
 
 
 if __name__ == "__main__":

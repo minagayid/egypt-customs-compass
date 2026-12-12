@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقدير ضريبة الوارد | Egyptian import duty</title>
+<link rel="stylesheet" href="duty-reference.css">
+<main>
+<nav><a id="home" href="index.html"></a><button type="button" id="lang"></button></nav>
+<h1 id="title"></h1><p id="scope"></p>
+<form id="quoteForm"><label><span id="codeLabel"></span><select id="code"></select></label>
+<label><span id="valueLabel"></span><input id="amount" inputmode="decimal" type="text" maxlength="18" required></label>
+<label><input id="ordinary" type="checkbox"> <span id="ordinaryLabel"></span></label>
+<button id="calc"></button></form>
+<section id="result" hidden aria-live="polite"></section>
+</main>
+<script src="duty-reference.js"></script><script src="duty-reference-page.js"></script>
+</html>

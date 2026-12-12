@@ -11,4 +11,5 @@ for basename, variable in (
     source = (ROOT / "data" / f"{basename}.json").read_text(encoding="utf-8").rstrip()
     (ROOT / "site" / f"{basename}.js").write_text(f"window.{variable} = {source};\n", encoding="utf-8")
 
-copyfile(ROOT / "data/historical-rates-2022.json", ROOT / "site/historical-rates-2022.json")
+for name in ("historical-rates-2022.json", "historical-rates-2023.json"):
+    copyfile(ROOT / "data" / name, ROOT / "site" / name)
