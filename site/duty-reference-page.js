@@ -10,7 +10,12 @@
     $("lang").textContent = en ? "العربية" : "English";
     $("home").textContent = t("العودة للمنصة", "Back to Customs Compass");
     $("title").textContent = t("تقدير ضريبة الوارد", "Estimate Egyptian import duty");
-    $("scope").textContent = t("اختر بنداً ورد في عينة البحث في استعلام مصلحة الجمارك يوم 10 ديسمبر 2026 وفقًا لسجل المشروع. التقدير استرشادي وغير ملزم، ويجب مراجعة آخر التعديلات. تعتمد المقارنة على القيمة الجمركية المحددة بالجنيه المصري وتستبعد القيمة المضافة والرسوم الأخرى.", "Illustration only. Check for later changes before use. Compare an established customs value in EGP with a standard import duty observed in the Egyptian Customs Authority lookup on 10 December 2026 and checked against the Gazette. The estimate excludes VAT and other charges.");
+    $("scope").textContent = t(
+      `آخر مطابقة مع استعلام مصلحة الجمارك المصرية بتاريخ ${rows[0].observedOn}. العينة تشمل خمسة بنود فقط. التقدير للرسم الأساسي على القيمة الجمركية بالجنيه، ولا يشمل القيمة المضافة أو رسوم التنمية أو أي مبالغ إضافية. راجع شروط المنشأ والتعديلات قبل الاستخدام.`,
+      `Five sample lines checked against Egyptian Customs on ${rows[0].observedOn}. Estimates cover basic duty on the customs value in EGP only. VAT, development levies and other charges are excluded. Check origin conditions and amendments before use.`);
+    $("lookupLabel").textContent = t("استعلم عن أي بند مصري من ١٠ أرقام", "Look up a ten-digit Egyptian tariff line");
+    $("lookupButton").textContent = t("عرض رابط مصلحة الجمارك", "Show Customs Authority link");
+    $("lookupResult").replaceChildren();
     $("codeLabel").textContent = t("البند الجمركي المصري", "Egyptian tariff line");
     $("valueLabel").textContent = t("القيمة الجمركية المعتمدة بالجنيه المصري", "Established customs value in EGP");
     $("ordinaryLabel").textContent = t("أفترض الاستيراد العادي دون معاملة تفضيلية أو إعفاء خاص أو حصة.", "Assume ordinary importation with no preference, special relief or quota.");
@@ -43,6 +48,24 @@
     gazette.textContent = t("صفحة الجريدة الرسمية", "Gazette page");
     panel.replaceChildren(value, details, source, " · ", gazette);
   }
+  $("lookup").addEventListener("input", () => $("lookupResult").replaceChildren());
+  $("lookup").addEventListener("submit", event => {
+    event.preventDefault();
+    const code = $("lookupCode").value.replace(/[٠-٩]/g, x => x.charCodeAt(0)-1632)
+      .replace(/[۰-۹]/g, x => x.charCodeAt(0)-1776).replace(/[ .\/]/g, "");
+    const result = $("lookupResult");
+    result.replaceChildren();
+    if (!/^[0-9]{10}$/.test(code) || code.startsWith("00")) {
+      result.textContent = t("اكتب عشرة أرقام بما فيها الأصفار الأولى.", "Enter ten digits, including any leading zeros.");
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = "https://customs.gov.eg/Services/Tarif?type=1&chapterId=" + Number(code.slice(0,2)) + "&textSearch=" + code.match(/../g).join("/");
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = t("البحث في موقع الجمارك عن ", "Search Egyptian Customs for ") + code + " ↗";
+    result.append(link);
+  });
   $("quoteForm").addEventListener("submit", calculate);
   $("quoteForm").addEventListener("input", () => { $("result").hidden = true; });
   $("lang").addEventListener("click", () => { en = !en; render(); });

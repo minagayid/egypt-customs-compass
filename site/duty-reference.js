@@ -8,7 +8,7 @@
   function item(code, labelAr, labelEn, ratePercent, year, page, evidenceHash) {
     const printedCode = code.match(/../g).join("/");
     return Object.freeze({
-      code, labelAr, labelEn, ratePercent, observedOn: "2026-12-10",
+      code, labelAr, labelEn, ratePercent, observedOn: "2026-12-12",
       sourceUrl: authority + "/Services/Tarif?type=1&chapterId=" + Number(code.slice(0, 2)) + "&textSearch=" + printedCode,
       detailsPostUrl: authority + "/Services/TrfDetails?trfNumber=" + printedCode + "&trfType=1",
       gazetteUrl: authority + "/Upload/ECAAdminace/" + pdf[year] + ".pdf#page=" + page,
