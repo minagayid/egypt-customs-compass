@@ -33,25 +33,39 @@ with ZipFile(argv[1]) as bundle:
         return bundle.read(path).decode("utf-8")
 
     root = Page(read("index.html"))
-    must(not root.frames and "/customs/" in root.links and "/procad/" in root.links, "Homepage routing changed unexpectedly")
+    must(not root.frames and "/projects/customs/" in root.links and "/projects/procad/" in root.links, "Homepage routing changed unexpectedly")
     backup = "https://atlas-workbench-backup.pages.dev/"
     for slug in ("innovator", "genopedia", "homzdoctor"):
         url = backup + slug + "/"
         old_route = Page(read(slug + "/index.html"))
-        must(url in root.links and url in old_route.links, "Missing direct backup route: " + slug)
+        must(url in old_route.links, "Missing direct backup route: " + slug)
         must(not old_route.frames, "Unexpected iframe for " + slug)
+    destinations = {"innovator": backup + "innovator/", "genopedia": backup + "genopedia/", "homzdoctor": backup + "homzdoctor/",
+                    "procad": "https://minagayid-procad-tooth-shape-research.static.hf.space/", "customs": "/customs/"}
+    for locale, prefix, landing in (("en", "projects", ""), ("ar", "ar", "ar/"), ("fr", "fr", "fr/")):
+        index = Page(read(landing + "index.html"))
+        must(not index.frames, "Localized hub should not start a third-party app")
+        for slug, dest in destinations.items():
+            path = f"{prefix}/{slug}/"
+            must("/" + path in index.links, "Missing localized hub link")
+            app_html = read(path + "index.html")
+            app_page = Page(app_html)
+            must(dest in app_page.links and not app_page.frames and f'lang="{locale}"' in app_html, "Localized app launch missing")
+            must('/atlas-theme.js' in app_html and app_html.count('aria-current="page"') == 2, "Incorrect theme or selection state")
+            must({f"/ar/{slug}/", f"/fr/{slug}/", f"/projects/{slug}/"} <= set(app_page.links), "Language change loses selected project")
     must(Page(read("procad/index.html")).frames == ["https://minagayid-procad-tooth-shape-research.static.hf.space/"], "ProCAD origin changed")
     must(all("vercel.app" not in read(n).lower() for n in names if n.endswith(".html")), "Found a Vercel dependency")
     must(json.loads(read("_routes.json")) == {"version":1,"include":["/api/tariff"],"exclude":[]}, "Unexpected function routes")
     must("minagayid-procad-tooth-shape-research.static.hf.space" in read("_headers"), "ProCAD frame policy missing")
     must(all(n in names for n in ("customs/index.html", "customs/app.js", "customs/historical-rates-2022.json", "customs/duty-reference.html")), "Customs demo files missing")
-    must("/data/" in root.links, "Missing Atlas data-index link")
+    must("/data/en/" in root.links and "/data/" in Page(read("ar/index.html")).links, "Missing Atlas data-index link")
     for slug in ("innovator","genopedia","homzdoctor","procad","customs"):
         payload = json.loads(read(f"data/{slug}.json"))
         must(payload["project"] == slug and bool(payload["sources"]) and bool(payload["records"]), "Missing project data: " + slug)
         rows = list(csv.DictReader(StringIO(read(f"data/{slug}.csv").lstrip("\ufeff"))))
         must(len(rows) == len(payload["records"]) and all(r["project"] == slug for r in rows), "CSV and JSON records differ")
         must(all(r["record_url"].startswith("https://") and -1 == r["record_url"].find("vercel.app") for r in rows), "Unexpected data source URL")
+    must(all('id="atlas-theme"' in read(path) for path in ("data/index.html","data/en/index.html")), "Data views lack shared theme")
     arabic, english = Page(read("data/index.html")), Page(read("data/en/index.html"))
     must("/data/en/" in arabic.links and "/data/" in english.links, "Missing bilingual navigation")
     for slug in ("innovator","genopedia","homzdoctor","procad","customs"):

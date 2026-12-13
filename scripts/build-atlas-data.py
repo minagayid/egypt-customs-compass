@@ -103,16 +103,16 @@ def make_data_assets(base):
     navbar_en = "".join(f'<li><a href="#{key}">{escape("Customs Compass" if key == "customs" else name)}</a></li>' for key, name in NAMES.items())
     outputs["data/en/index.html"] = f'''<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Data sources | Atlas Workbench</title><link rel="stylesheet" href="/data/style.css"></head>
-<body><header><a href="/">Back to Atlas</a> · <a href="/data/" lang="ar">العربية</a></header><main><h1>Atlas data sources</h1>
+<title>Data sources | Atlas Workbench</title><script src="/atlas-theme.js"></script><link rel="stylesheet" href="/data/style.css"></head>
+<body><header><a href="/">Back to Atlas</a> · <a href="/data/" lang="ar">العربية</a><label>Theme<select id="atlas-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header><main><h1>Atlas data sources</h1>
 <p class="note">{len(all_sources)} sources and {len(all_records)} reference records as of <bdi>{escape(k["as_of"])}</bdi>. Live connections, verified snapshots and manual links are labeled separately.</p>
 <nav aria-label="Projects"><ul>{navbar_en}</ul></nav><div class="outputs"><a class="asset" href="/data/sources.csv" download>Source catalog CSV</a><a class="asset" href="/data/records.csv" download>Reference records CSV</a></div>
 {html_en}</main></body></html>'''
     navbar = "".join(f'<li><a href="#{k}">{escape(v)}</a></li>' for k, v in NAMES.items())
     outputs["data/index.html"] = f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://www.trade-tariff.service.gov.uk; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>مصادر البيانات | أطلس</title><link rel="stylesheet" href="./style.css"><script src="./uk-sample.js" defer></script></head>
-<body><header><a href="/">الرجوع لأطلس</a> · <a href="/data/en/" lang="en">English</a></header><main><h1>مصادر بيانات أطلس</h1><p class="note">مرجع لكل مشروع: {len(all_sources)} قناة و{len(all_records)} سجل أو عينة مرجعية حتى <bdi>{escape(k["as_of"])}</bdi>. بنفرّق بين الاتصال المباشر واللقطة واللينك اليدوي.</p>
+<title>مصادر البيانات | أطلس</title><script src="/atlas-theme.js"></script><link rel="stylesheet" href="./style.css"><script src="./uk-sample.js" defer></script></head>
+<body><header><a href="/ar/">الرجوع لأطلس</a> · <a href="/data/en/" lang="en">English</a><label>المظهر<select id="atlas-theme"><option value="system">حسب الجهاز</option><option value="light">فاتح</option><option value="dark">داكن</option></select></label></header><main><h1>مصادر بيانات أطلس</h1><p class="note">مرجع لكل مشروع: {len(all_sources)} قناة و{len(all_records)} سجل أو عينة مرجعية حتى <bdi>{escape(k["as_of"])}</bdi>. بنفرّق بين الاتصال المباشر واللقطة واللينك اليدوي.</p>
 <nav aria-label="المشاريع"><ul>{navbar}</ul></nav><div class="outputs"><a class="asset" href="./sources.csv" download>فهرس المصادر CSV</a><a class="asset" href="./records.csv" download>السجلات CSV</a></div>
 {"".join(sections)}</main></body></html>'''
     return outputs

@@ -1,0 +1,32 @@
+{
+  "en":{
+    "ui":["Browse projects","Explore the workspace","Five projects, one place to start.","Find an invention reference, look up a protein, try a fictional health case, explore dental 3D research or find official tariff sources.","Project tabs","Languages","Theme","System","Light","Dark","Open project","View data sources","About this demo","Skip to content","Back to all projects","Official tariff sources"],
+    "projects":{
+      "innovator":["Innovator","Invention research","Organize an invention dossier and try a public literature search with a publication-date cutoff.","A starting point for research, not a complete novelty or prior-art opinion."],
+      "genopedia":["GenoPedia","Protein references","Explore selected public human protein records and follow links to the original scientific databases.","A curated research demo, not a diagnostic or personalized interpretation tool."],
+      "homzdoctor":["HomzDoctor","Fictional cases","Explore how fictional case information can be organized for professional review.","Demo only. Do not enter real patient data or use it for diagnosis or prescribing."],
+      "procad":["ProCAD","Dental 3D research","Explore a 3D tooth-shape research demo with example paired views.","Research only. Outputs are not validated for treatment planning or manufacturing."],
+      "customs":["Customs Compass","Trade and customs","Walk through an example shipment and find official tariff sources by country.","The demo does not give a binding classification, duty quote, or payment instruction."]
+    }
+  },
+  "ar":{
+    "ui":["كل المشاريع","مساحة عمل أطلس","خمس مشاريع. نقطة بداية واحدة.","دوّر على مرجع لاختراع، أو راجع بيانات بروتين، أو جرّب حالة صحية افتراضية، أو استكشف أبحاث الأسنان ثلاثية الأبعاد ومصادر التعريفة الرسمية.","تبويبات المشاريع","اللغات","المظهر","حسب الجهاز","فاتح","داكن","افتح المشروع","شوف مصادر البيانات","عن النسخة التجريبية","انتقل للمحتوى","ارجع لكل المشاريع","مصادر التعريفة الرسمية"],
+    "projects":{
+      "innovator":["Innovator","البحث عن الاختراعات","رتّب ملف الاختراع وجرّب البحث في المراجع المنشورة لحد تاريخ تختاره.","نقطة بداية للبحث، مش فحص جدة شامل أو رأي قانوني."],
+      "genopedia":["GenoPedia","مراجع البروتينات","استكشف سجلات مختارة لبروتينات بشرية وروابطها لقواعد البيانات العلمية الأصلية.","ديمو بحثي ببيانات مرجعية مختارة، مش أداة للتشخيص أو التفسير لحالة فردية."],
+      "homzdoctor":["HomzDoctor","حالات افتراضية","جرّب تنظيم بيانات حالة افتراضية للمراجعة من مختص.","ديمو فقط. ما تدخلش بيانات مرضى حقيقية، وما تستخدموش للتشخيص أو وصف العلاج."],
+      "procad":["ProCAD","أبحاث أسنان ثلاثية الأبعاد","استكشف ديمو بحثي لشكل سن ثلاثي الأبعاد بأمثلة من صورتين.","للبحث فقط، مش للاستخدام في تخطيط العلاج أو التصنيع."],
+      "customs":["بوصلة الجمارك","التجارة والجمارك","جرّب رحلة شحنة افتراضية وافتح مصادر التعريفة الرسمية حسب البلد.","الديمو مش تصنيف ملزم، ولا تسعير للجمارك، ولا تعليمات دفع."]
+    }
+  },
+  "fr":{
+    "ui":["Tous les projets","Explorer Atlas","Cinq projets, un point de départ.","Cherchez une référence pour une invention, explorez des données protéiques, découvrez un cas de santé fictif, la recherche dentaire en 3D ou les sources douanières officielles.","Onglets des projets","Langues","Thème","Système","Clair","Sombre","Ouvrir le projet","Voir les sources de données","À propos de cette démo","Aller au contenu","Retour aux projets","Sources tarifaires officielles"],
+    "projects":{
+      "innovator":["Innovator","Recherche sur les inventions","Organisez un dossier d’invention et testez une recherche bibliographique avec une date limite de publication.","Un point de départ, pas une recherche exhaustive d’antériorité ni un avis juridique."],
+      "genopedia":["GenoPedia","Références protéiques","Explorez une sélection de fiches sur des protéines humaines et consultez les bases scientifiques d’origine.","Démo de recherche, sans diagnostic ni interprétation personnalisée."],
+      "homzdoctor":["HomzDoctor","Cas fictifs","Découvrez comment structurer les informations d’un cas fictif pour une revue professionnelle.","Démo uniquement. N’entrez aucune donnée réelle de patient et ne l’utilisez pas pour diagnostiquer ou prescrire."],
+      "procad":["ProCAD","Recherche dentaire en 3D","Explorez une démo de recherche sur la forme d’une dent en 3D à partir de deux vues d’exemple.","Réservé à la recherche, non validé pour planifier un traitement ou fabriquer un dispositif."],
+      "customs":["Boussole douanière","Commerce et douane","Suivez un envoi fictif et consultez les sources tarifaires officielles par pays.","La démo ne fournit ni classement contraignant, ni devis de droits, ni instruction de paiement."]
+    }
+  }
+}
