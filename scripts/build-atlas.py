@@ -5,9 +5,9 @@ from html import escape
 from sys import argv
 root = Path(__file__).resolve().parents[1]
 apps = [
-    ("innovator","Innovator","Invention studio","Turn a problem into a research question. Compare papers and patents, then plan a test.","https://innovator-proxy.vercel.app/"),
-    ("genopedia","Genopedia","Reference explorer","Explore public protein records and compare structure references.","https://genopedia-azure.vercel.app/"),
-    ("homzdoctor","HomzDoctor","Fictional case demo","Try a visit summary with fictional notes only. No patient data or clinical use.","https://homzdoctor.vercel.app/visit-summary"),
+    ("innovator","Innovator","Invention studio","Organize a local invention dossier and try public sample research.","https://atlas-workbench-backup.pages.dev/innovator/"),
+    ("genopedia","Genopedia","Reference explorer","Look up curated public protein metadata and check its source.","https://atlas-workbench-backup.pages.dev/genopedia/"),
+    ("homzdoctor","HomzDoctor","Fictional case demo","Try a fictional-case simulation. No patient data or clinical use.","https://atlas-workbench-backup.pages.dev/homzdoctor/"),
     ("procad","ProCAD","Dental research","Explore a tooth shape from paired views. Research only, without clinical or milling use.","https://minagayid-procad-tooth-shape-research.static.hf.space/"),
     ("customs","Egypt Customs Compass","محاكاة تجريبية","جرّب رحلة شحنة افتراضية من التصريح إلى الفحص والمؤشرات. لا يوجد دفع حقيقي.","")
 ]
@@ -21,6 +21,7 @@ a{color:inherit;text-decoration:none}a:focus-visible{outline:4px solid #df7731;o
 header,main{width:min(1100px,91vw);margin:auto}header,nav,.brand{display:flex;align-items:center;gap:10px}
 header,nav{justify-content:space-between;border-bottom:1px solid #ced7d1;height:74px}.brand{font-weight:750;letter-spacing:-.5px}
 i{display:block;width:24px;height:24px;background:repeating-linear-gradient(115deg,#12a88b 0 5px,transparent 5px 8px);border-radius:50%}
+.hub-note{margin:0 0 1.15rem}.hub-note a, main>p>a{text-decoration:underline;text-underline-offset:.22em}
 h1{font-size:clamp(32px,5vw,60px);line-height:1.08;letter-spacing:-.05em;margin:44px 0 32px}
 section{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding-bottom:40px}
 section a{position:relative;padding:26px;border-radius:17px;border:1px solid #d5ddd6;background:white;transition:box-shadow .2s}
@@ -38,14 +39,18 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     z.writestr('atlas.css',css)
     z.writestr('_routes.json','{"version":1,"include":["/api/tariff"],"exclude":[]}')
     for i,(slug,title,label,desc,url) in enumerate(apps,1):
-        cards += f'<a href="/{slug}/"><small dir="auto">0{i} &nbsp; / &nbsp; {label}</small><b aria-hidden="true">↗</b><h2>{title}</h2><p dir="auto">{desc}</p></a>'
-        if url:
+        target = url if slug in {"innovator", "genopedia", "homzdoctor"} else f"/{slug}/"
+        cards += f'<a href="{escape(target, quote=True)}"><small dir="auto">0{i} &nbsp; / &nbsp; {label}</small><b aria-hidden="true">↗</b><h2>{title}</h2><p dir="auto">{desc}</p></a>'
+        if slug in {"innovator", "genopedia", "homzdoctor"}:
+            body = f'<header>{brand}</header><main><h1>{escape(title)}</h1><p>{escape(desc)}</p><p><a href="{escape(url, quote=True)}"><strong>Open the Cloudflare demo ↗</strong></a></p></main>'
+            z.writestr(slug + '/index.html', page(title, body))
+        elif url:
             nav = f'<nav>{brand}<span>{title}</span><a href="{url}" target="_blank" rel="noopener noreferrer">Open directly ↗</a></nav>'
             z.writestr(slug+'/index.html',page(title,nav+f'<iframe title="{title}" src="{url}" referrerpolicy="no-referrer" allowfullscreen></iframe>'))
-    z.writestr('index.html',page('Projects',f'<header>{brand}<small>Research &amp; interactive demos</small></header><main><h1>Explore the projects</h1><section>{cards}</section></main>'))
+    z.writestr('index.html',page('Projects',f'<header>{brand}<small>Research &amp; interactive demos</small></header><main><h1>Explore the projects</h1><p class="hub-note"><a href="https://atlas-workbench-backup.pages.dev/ar/" lang="ar">نسخة أطلس بالعربي</a> · <a href="https://atlas-workbench-backup.pages.dev/trade/">Official tariff sources</a></p><section>{cards}</section></main>'))
     z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
     z.writestr('_redirects','/omzdoctor /homzdoctor/ 302\n')
-    z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for *_,url in apps if url)+'\n')
+    z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for slug,*_,url in apps if slug == 'procad' and url)+'\n')
     # Only previously reviewed web files can be distributed by the automated job.
     for name in ('index.html','app.js','styles.css','intake.css','intake.js','workflow.js',
                  'historical-rates-2022.json','historical-rates-2023.json','trade-context.js',

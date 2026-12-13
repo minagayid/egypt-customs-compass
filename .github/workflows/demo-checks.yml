@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 scripts/build-atlas.py atlas.zip
           unzip -t atlas.zip
+          python3 scripts/check-atlas-bundle.py atlas.zip
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
@@ -71,10 +72,3 @@ jobs:
           cp functions/api/tariff.js "$RUNNER_TEMP/functions/api/"
           cd "$RUNNER_TEMP"
           ./cli/node_modules/.bin/wrangler pages deploy atlas --project-name=atlasworkbench --branch=main --commit-hash="$GITHUB_SHA"
-      - name: Test live project pages
-        if: steps.settings.outputs.ready == 'true'
-        run: |
-          for app in innovator genopedia homzdoctor procad customs; do
-            curl --retry 3 --max-time 30 -fsSL "https://atlasworkbench.pages.dev/$app/" -o "$RUNNER_TEMP/$app.html"
-            grep -q '<title>' "$RUNNER_TEMP/$app.html"
-          done
