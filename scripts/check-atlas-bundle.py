@@ -52,6 +52,17 @@ with ZipFile(argv[1]) as bundle:
         rows = list(csv.DictReader(StringIO(read(f"data/{slug}.csv").lstrip("\ufeff"))))
         must(len(rows) == len(payload["records"]) and all(r["project"] == slug for r in rows), "CSV and JSON records differ")
         must(all(r["record_url"].startswith("https://") and -1 == r["record_url"].find("vercel.app") for r in rows), "Unexpected data source URL")
+    arabic, english = Page(read("data/index.html")), Page(read("data/en/index.html"))
+    must("/data/en/" in arabic.links and "/data/" in english.links, "Missing bilingual navigation")
+    for slug in ("innovator","genopedia","homzdoctor","procad","customs"):
+        must(f"/data/{slug}.csv" in english.links and f"/data/{slug}.json" in english.links, "Missing English download")
+    all_records = json.loads(read("data/innovator.json"))["records"]
+    samples = [r for r in all_records if r["source"] in ("OpenAlex", "Europe PMC")]
+    must(len(samples) >= 4 and all(r["date_or_version"] <= "2019-12-31" for r in samples), "Literature cutoff fixture regression")
+    therapy = json.loads(read("data/homzdoctor.json"))["records"]
+    must({"6690-2", "789-8", "4544-3", "777-3"} <= {r["id"] for r in therapy}, "Missing exact clinical terminology references")
+    customs = json.loads(read("data/customs.json"))["records"]
+    must(any(r["id"] == "0901.11.00" and "no duties" in r["scope"] for r in customs), "Missing US nomenclature snapshot")
     source_csv = list(csv.DictReader(StringIO(read("data/sources.csv").lstrip("\ufeff"))))
     must(len(source_csv) >= 20, "Missing project sources")
     must("credentials: \"omit\"" in read("data/uk-sample.js") and "0901110000" in read("data/uk-sample.js"), "Unexpected UK sample")

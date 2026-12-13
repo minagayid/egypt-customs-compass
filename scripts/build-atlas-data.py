@@ -14,6 +14,13 @@ SUMMARY = {
     "procad": "فهرس بيانات تقييم: الفرق بين الأشعات المقاسة والإسقاطات الاصطناعية. لا ملفات أشعة ولا اعتماد سريري.",
     "customs": "قنوات التعريفة الرسمية لخمس وجهات. لا حساب جمارك أو ضرايب أو توصية تصنيف."
 }
+EN_SUMMARY = {
+    "innovator": "Research and patent reference metadata. These samples are not a complete prior-art or novelty search.",
+    "genopedia": "Curated public human protein reference identifiers, versions and experimental structure metadata.",
+    "homzdoctor": "Official education and clinician reference links only. No patient data, diagnosis or prescription.",
+    "procad": "Research dataset catalog: measured radiographs and synthetic projections are distinct. No images or clinical validation.",
+    "customs": "Official tariff sources for five destinations. No duty, tax, or classification advice."
+}
 REC = ("project", "source", "id", "label", "date_or_version", "scope", "record_url", "retrieved", "kind", "source_query")
 SRC = ("project", "source", "use", "status", "access", "limits", "url")
 
@@ -80,11 +87,32 @@ def make_data_assets(base):
     outputs["data/records.csv"] = csv_text(all_records, REC)
     outputs["data/style.css"] = (base / "style.css").read_text()
     outputs["data/uk-sample.js"] = (base / "uk-sample.js").read_text()
+    def english_section(slug):
+        catalog = projects[slug]
+        label = 'Customs Compass' if slug == 'customs' else NAMES[slug]
+        sources = ''.join(
+            f'<li><a href="{safe_url(row["url"])}" rel="noreferrer"><strong>{escape(row["source"])}</strong></a> · {escape(row["use"])}'
+            f'<span class="status">{escape(row["status"])} · {escape(row["access"])}</span><small>{escape(row["limits"])}</small></li>'
+            for row in catalog["sources"]
+        )
+        return (f'<section id="{slug}"><h2>{escape(label)}</h2><p>{escape(EN_SUMMARY[slug])}</p>'
+                f'<div class="outputs"><a class="asset" href="/data/{slug}.csv" download aria-label="CSV for {escape(label)}">CSV · {len(catalog["records"])} records</a>'
+                f'<a class="asset" href="/data/{slug}.json" aria-label="JSON for {escape(label)}">JSON · Sources and records</a></div>'
+                f'<details open><summary>{len(catalog["sources"])} sources</summary><ul class="sources">{sources}</ul></details></section>')
+    html_en = "".join(map(english_section, NAMES))
+    navbar_en = "".join(f'<li><a href="#{key}">{escape("Customs Compass" if key == "customs" else name)}</a></li>' for key, name in NAMES.items())
+    outputs["data/en/index.html"] = f'''<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Data sources | Atlas Workbench</title><link rel="stylesheet" href="/data/style.css"></head>
+<body><header><a href="/">Back to Atlas</a> · <a href="/data/" lang="ar">العربية</a></header><main><h1>Atlas data sources</h1>
+<p class="note">{len(all_sources)} sources and {len(all_records)} reference records as of <bdi>{escape(k["as_of"])}</bdi>. Live connections, verified snapshots and manual links are labeled separately.</p>
+<nav aria-label="Projects"><ul>{navbar_en}</ul></nav><div class="outputs"><a class="asset" href="/data/sources.csv" download>Source catalog CSV</a><a class="asset" href="/data/records.csv" download>Reference records CSV</a></div>
+{html_en}</main></body></html>'''
     navbar = "".join(f'<li><a href="#{k}">{escape(v)}</a></li>' for k, v in NAMES.items())
     outputs["data/index.html"] = f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://www.trade-tariff.service.gov.uk; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>مصادر البيانات | أطلس</title><link rel="stylesheet" href="./style.css"><script src="./uk-sample.js" defer></script></head>
-<body><header><a href="/">الرجوع لأطلس</a></header><main><h1>مصادر بيانات أطلس</h1><p class="note">مرجع لكل مشروع: {len(all_sources)} قناة و{len(all_records)} سجل أو عينة مرجعية حتى <bdi>{escape(k["as_of"])}</bdi>. بنفرّق بين الاتصال المباشر واللقطة واللينك اليدوي.</p>
+<body><header><a href="/">الرجوع لأطلس</a> · <a href="/data/en/" lang="en">English</a></header><main><h1>مصادر بيانات أطلس</h1><p class="note">مرجع لكل مشروع: {len(all_sources)} قناة و{len(all_records)} سجل أو عينة مرجعية حتى <bdi>{escape(k["as_of"])}</bdi>. بنفرّق بين الاتصال المباشر واللقطة واللينك اليدوي.</p>
 <nav aria-label="المشاريع"><ul>{navbar}</ul></nav><div class="outputs"><a class="asset" href="./sources.csv" download>فهرس المصادر CSV</a><a class="asset" href="./records.csv" download>السجلات CSV</a></div>
 {"".join(sections)}</main></body></html>'''
     return outputs

@@ -23,7 +23,7 @@
         {
           "source": "OpenAlex",
           "use": "Scholarly metadata and fallback",
-          "status": "Candidate, not active",
+          "status": "Verified keyless exact-record snapshot; not a live Atlas lookup",
           "access": "Limited keyless / optional free key",
           "limits": "Shared keyless quota; no prepaid usage; check current rules before integration.",
           "url": "https://help.openalex.org/api/authentication/"
@@ -289,6 +289,138 @@
           "retrieved": "2026-12-13",
           "kind": "Published document identifier and date (public copy; no automated search)",
           "source_query": ""
+        },
+        {
+          "project": "innovator",
+          "source": "OpenAlex",
+          "id": "W215072694",
+          "label": "Rainwater harvesting systems for low demanding applications",
+          "date_or_version": "2015-05-22",
+          "scope": "rainwater harvesting • exact indexed record",
+          "record_url": "https://openalex.org/W215072694",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; CC0",
+          "source_query": "https://api.openalex.org/works/W215072694?select=id%2Cdoi%2Ctitle%2Cpublication_date%2Cpublication_date_precision"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:30972674",
+          "label": "A scale-adaptive method for urban rainwater harvesting simulation.",
+          "date_or_version": "2019-04-10",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/30972674",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:31096167",
+          "label": "Cumulative impacts of residential rainwater harvesting on stormwater discharge through a peri-urban drainage network.",
+          "date_or_version": "2019-05-13",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/31096167",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:31229819",
+          "label": "Arsenic contamination in rainwater harvesting tanks around Lake Poopó in Oruro, Bolivia: An unrecognized health risk.",
+          "date_or_version": "2019-06-08",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/31229819",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:30133441",
+          "label": "Identifying important ecological areas for potential rainwater harvesting in the semi-arid area of Chifeng, China.",
+          "date_or_version": "2018-08-22",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/30133441",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:31909115",
+          "label": "Rainwater harvesting system installations required to offset new water demand created by growing populations in Broward and Palm Beach Counties: A dataset for decision making based on numbers of installations, costs, and water and energy savings.",
+          "date_or_version": "2019-12-17",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/31909115",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:29797889",
+          "label": "[Influence of rainwater harvesting and soil anti-seepage on soil water infiltration, distribution and use efficiency in hilly orchard.]",
+          "date_or_version": "2018-05-01",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/29797889",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:30558179",
+          "label": "Optimum Matching Model Using Long-Term Computing on Safer Rural Domestic Water Supply Based on Rainwater Harvesting.",
+          "date_or_version": "2018-12-14",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/30558179",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:31799136",
+          "label": "A nonparametric bootstrapping method for synthetically generating daily precipitation, water supply, and irrigation demand for rainwater harvesting system storage sizing.",
+          "date_or_version": "2019-11-12",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/31799136",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:28606673",
+          "label": "Corrigendum to \"Urban rainwater harvesting systems: Research, implementation and future perspectives\" [Water Res. 115 (2017) 195-209].",
+          "date_or_version": "2017-09-01",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/28606673",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
+        },
+        {
+          "project": "innovator",
+          "source": "Europe PMC",
+          "id": "PMID:31075147",
+          "label": "Sustainability assessment of agricultural rainwater harvesting: Evaluation of alternative crop types and irrigation practices.",
+          "date_or_version": "2019-05-10",
+          "scope": "rainwater harvesting • index first publication date",
+          "record_url": "https://europepmc.org/article/MED/31075147",
+          "retrieved": "2026-12-13",
+          "kind": "Bibliographic metadata only; not screened for relevance",
+          "source_query": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22rainwater+harvesting%22+AND+FIRST_PDATE%3A%5B1900-01-01+TO+2019-12-31%5D&resultType=core&format=json&pageSize=12"
         }
       ]
     },
@@ -427,6 +559,14 @@
           "access": "Free registration and server-side OAuth",
           "limits": "CC BY-ND 3.0 IGO; no adaptations. Coding is not a diagnosis.",
           "url": "https://icd.who.int/docs/icd-api/API-Authentication/"
+        },
+        {
+          "source": "NLM Clinical Table Search Service",
+          "use": "Exact LOINC term labels for a fixed set of CBC codes",
+          "status": "Verified keyless terminology snapshots; not a live Atlas lookup",
+          "access": "No key",
+          "limits": "No patient results or treatment guidance. LOINC terms apply.",
+          "url": "https://clinicaltables.nlm.nih.gov/apidoc/loinc/v3/doc.html"
         }
       ],
       "records": [
@@ -465,6 +605,54 @@
           "retrieved": "2026-12-13",
           "kind": "Official reference link",
           "source_query": ""
+        },
+        {
+          "project": "homzdoctor",
+          "source": "NLM Clinical Table Search Service",
+          "id": "6690-2",
+          "label": "WBC # Bld Auto",
+          "date_or_version": "",
+          "scope": "Laboratory terminology only; no result or clinical advice",
+          "record_url": "https://loinc.org/6690-2/",
+          "retrieved": "2026-12-13",
+          "kind": "Identifier mapping; LOINC terms apply",
+          "source_query": "https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=6690-2&maxList=4&df=text%2CLOINC_NUM"
+        },
+        {
+          "project": "homzdoctor",
+          "source": "NLM Clinical Table Search Service",
+          "id": "789-8",
+          "label": "RBC # Bld Auto",
+          "date_or_version": "",
+          "scope": "Laboratory terminology only; no result or clinical advice",
+          "record_url": "https://loinc.org/789-8/",
+          "retrieved": "2026-12-13",
+          "kind": "Identifier mapping; LOINC terms apply",
+          "source_query": "https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=789-8&maxList=4&df=text%2CLOINC_NUM"
+        },
+        {
+          "project": "homzdoctor",
+          "source": "NLM Clinical Table Search Service",
+          "id": "4544-3",
+          "label": "Hct VFr Bld Auto",
+          "date_or_version": "",
+          "scope": "Laboratory terminology only; no result or clinical advice",
+          "record_url": "https://loinc.org/4544-3/",
+          "retrieved": "2026-12-13",
+          "kind": "Identifier mapping; LOINC terms apply",
+          "source_query": "https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=4544-3&maxList=4&df=text%2CLOINC_NUM"
+        },
+        {
+          "project": "homzdoctor",
+          "source": "NLM Clinical Table Search Service",
+          "id": "777-3",
+          "label": "Platelet # Bld Auto",
+          "date_or_version": "",
+          "scope": "Laboratory terminology only; no result or clinical advice",
+          "record_url": "https://loinc.org/777-3/",
+          "retrieved": "2026-12-13",
+          "kind": "Identifier mapping; LOINC terms apply",
+          "source_query": "https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=777-3&maxList=4&df=text%2CLOINC_NUM"
         }
       ]
     },
@@ -547,7 +735,7 @@
         {
           "source": "US: USITC HTS",
           "use": "Official tariff schedule CSV, XLSX, JSON",
-          "status": "Official bulk download link",
+          "status": "Verified keyless heading snapshots; not a live Atlas lookup",
           "access": "No key on official download page",
           "limits": "Check effective revision; schedule is not landed cost.",
           "url": "https://hts.usitc.gov/download"
@@ -605,6 +793,90 @@
           "retrieved": "2026-12-13",
           "kind": "API metadata snapshot; attributes only",
           "source_query": "https://www.trade-tariff.service.gov.uk/uk/api/v2/commodities/0901110000"
+        },
+        {
+          "project": "customs",
+          "source": "US: USITC HTS",
+          "id": "0901.11.00",
+          "label": "Not decaffeinated",
+          "date_or_version": "",
+          "scope": "United States • nomenclature only; no duties, fees, or classification recommendation",
+          "record_url": "https://hts.usitc.gov/?query=0901.11.00",
+          "retrieved": "2026-12-13",
+          "kind": "Official heading snapshot; revision not determined by search response",
+          "source_query": "https://hts.usitc.gov/reststop/search?keyword=0901.11"
+        },
+        {
+          "project": "customs",
+          "source": "US: USITC HTS",
+          "id": "0901.11.00.15",
+          "label": "Certified organic",
+          "date_or_version": "",
+          "scope": "United States • nomenclature only; no duties, fees, or classification recommendation",
+          "record_url": "https://hts.usitc.gov/?query=0901.11.00.15",
+          "retrieved": "2026-12-13",
+          "kind": "Official heading snapshot; revision not determined by search response",
+          "source_query": "https://hts.usitc.gov/reststop/search?keyword=0901.11"
+        },
+        {
+          "project": "customs",
+          "source": "US: USITC HTS",
+          "id": "0901.11.00.25",
+          "label": "Other",
+          "date_or_version": "",
+          "scope": "United States • nomenclature only; no duties, fees, or classification recommendation",
+          "record_url": "https://hts.usitc.gov/?query=0901.11.00.25",
+          "retrieved": "2026-12-13",
+          "kind": "Official heading snapshot; revision not determined by search response",
+          "source_query": "https://hts.usitc.gov/reststop/search?keyword=0901.11"
+        },
+        {
+          "project": "customs",
+          "source": "US: USITC HTS",
+          "id": "0901.11.00.35",
+          "label": "Certified organic",
+          "date_or_version": "",
+          "scope": "United States • nomenclature only; no duties, fees, or classification recommendation",
+          "record_url": "https://hts.usitc.gov/?query=0901.11.00.35",
+          "retrieved": "2026-12-13",
+          "kind": "Official heading snapshot; revision not determined by search response",
+          "source_query": "https://hts.usitc.gov/reststop/search?keyword=0901.11"
+        },
+        {
+          "project": "customs",
+          "source": "US: USITC HTS",
+          "id": "0901.11.00.40",
+          "label": "Other",
+          "date_or_version": "",
+          "scope": "United States • nomenclature only; no duties, fees, or classification recommendation",
+          "record_url": "https://hts.usitc.gov/?query=0901.11.00.40",
+          "retrieved": "2026-12-13",
+          "kind": "Official heading snapshot; revision not determined by search response",
+          "source_query": "https://hts.usitc.gov/reststop/search?keyword=0901.11"
+        },
+        {
+          "project": "customs",
+          "source": "US: USITC HTS",
+          "id": "0901.11.00.50",
+          "label": "Certified organic",
+          "date_or_version": "",
+          "scope": "United States • nomenclature only; no duties, fees, or classification recommendation",
+          "record_url": "https://hts.usitc.gov/?query=0901.11.00.50",
+          "retrieved": "2026-12-13",
+          "kind": "Official heading snapshot; revision not determined by search response",
+          "source_query": "https://hts.usitc.gov/reststop/search?keyword=0901.11"
+        },
+        {
+          "project": "customs",
+          "source": "US: USITC HTS",
+          "id": "0901.11.00.65",
+          "label": "Other",
+          "date_or_version": "",
+          "scope": "United States • nomenclature only; no duties, fees, or classification recommendation",
+          "record_url": "https://hts.usitc.gov/?query=0901.11.00.65",
+          "retrieved": "2026-12-13",
+          "kind": "Official heading snapshot; revision not determined by search response",
+          "source_query": "https://hts.usitc.gov/reststop/search?keyword=0901.11"
         }
       ]
     }
