@@ -4,6 +4,8 @@ from pathlib import PurePosixPath
 from sys import argv
 from zipfile import ZipFile
 import json
+import csv
+from io import StringIO
 
 class Page(HTMLParser):
     def __init__(self, html):
@@ -43,4 +45,15 @@ with ZipFile(argv[1]) as bundle:
     must(json.loads(read("_routes.json")) == {"version":1,"include":["/api/tariff"],"exclude":[]}, "Unexpected function routes")
     must("minagayid-procad-tooth-shape-research.static.hf.space" in read("_headers"), "ProCAD frame policy missing")
     must(all(n in names for n in ("customs/index.html", "customs/app.js", "customs/historical-rates-2022.json", "customs/duty-reference.html")), "Customs demo files missing")
+    must("/data/" in root.links, "Missing Atlas data-index link")
+    for slug in ("innovator","genopedia","homzdoctor","procad","customs"):
+        payload = json.loads(read(f"data/{slug}.json"))
+        must(payload["project"] == slug and bool(payload["sources"]) and bool(payload["records"]), "Missing project data: " + slug)
+        rows = list(csv.DictReader(StringIO(read(f"data/{slug}.csv").lstrip("\ufeff"))))
+        must(len(rows) == len(payload["records"]) and all(r["project"] == slug for r in rows), "CSV and JSON records differ")
+        must(all(r["record_url"].startswith("https://") and -1 == r["record_url"].find("vercel.app") for r in rows), "Unexpected data source URL")
+    source_csv = list(csv.DictReader(StringIO(read("data/sources.csv").lstrip("\ufeff"))))
+    must(len(source_csv) >= 20, "Missing project sources")
+    must("credentials: \"omit\"" in read("data/uk-sample.js") and "0901110000" in read("data/uk-sample.js"), "Unexpected UK sample")
+    print("PASS: five project CSV/JSON data exports and verified source registry.")
     print("PASS: five Atlas links, no Vercel dependency, existing Customs and ProCAD preserved.")

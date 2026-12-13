@@ -1,0 +1,638 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-13",
+  "projects": {
+    "innovator": {
+      "sources": [
+        {
+          "source": "Crossref",
+          "use": "Paper titles, DOI and publication date",
+          "status": "Live sample in Innovator; CSV snapshot",
+          "access": "No key",
+          "limits": "Bounded search; titles and bibliographic metadata, not publisher full text.",
+          "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication"
+        },
+        {
+          "source": "Europe PMC",
+          "use": "Life-science literature",
+          "status": "Live sample in Innovator",
+          "access": "No key",
+          "limits": "Distinguish preprints from published articles; no blanket full-text reuse.",
+          "url": "https://dev.europepmc.org/RestfulWebService"
+        },
+        {
+          "source": "OpenAlex",
+          "use": "Scholarly metadata and fallback",
+          "status": "Candidate, not active",
+          "access": "Limited keyless / optional free key",
+          "limits": "Shared keyless quota; no prepaid usage; check current rules before integration.",
+          "url": "https://help.openalex.org/api/authentication/"
+        },
+        {
+          "source": "EPO European Publication Server",
+          "use": "Exact EP number and kind",
+          "status": "Official link",
+          "access": "No key",
+          "limits": "Exact public document retrieval, not thematic or worldwide patent coverage.",
+          "url": "https://www.epo.org/en/searching-for-patents/data/web-services/publication-server"
+        },
+        {
+          "source": "EPO OPS",
+          "use": "Patent search and bibliographic API",
+          "status": "Candidate, not active",
+          "access": "Free registered app and server-side OAuth",
+          "limits": "Free non-paying tier; 4 GB/week; no credentials stored in public site.",
+          "url": "https://www.epo.org/en/searching-for-patents/data/web-services/ops"
+        },
+        {
+          "source": "WIPO PATENTSCOPE",
+          "use": "International patent search",
+          "status": "Manual only",
+          "access": "No API from the public UI",
+          "limits": "Do not automate queries on the public site.",
+          "url": "https://www.wipo.int/en/web/patentscope/data/terms_patentscope"
+        },
+        {
+          "source": "USPTO Open Data Portal",
+          "use": "US patent records",
+          "status": "Candidate, not active",
+          "access": "Verified account and key",
+          "limits": "Not keyless; no login or key created here.",
+          "url": "https://data.uspto.gov/apis/getting-started"
+        }
+      ],
+      "records": [
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.21884/ijmter.2017.4084.ngsnj",
+          "label": "REDUCING THE IMPACT OF SOILING ON SOLAR PANEL USING AUTOMATED WATER FREE SPLIT MICROFIBER CLEANING SYSTEM",
+          "date_or_version": "2017-03-29",
+          "scope": "solar panel soiling",
+          "record_url": "https://doi.org/10.21884/ijmter.2017.4084.ngsnj",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=solar+panel+soiling&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.5013/ijssst.a.20.03.06",
+          "label": "Soiling Level Identification of Solar PV Panel for Cleaning Planning",
+          "date_or_version": "2019-06-28",
+          "scope": "solar panel soiling",
+          "record_url": "https://doi.org/10.5013/ijssst.a.20.03.06",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=solar+panel+soiling&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.17533/udea.redin.20191156",
+          "label": "Analysis of the Soiling Effect on Solar-Panel Power Efficiency in the Colombian Caribbean Region",
+          "date_or_version": "2019-04-22",
+          "scope": "solar panel soiling",
+          "record_url": "https://doi.org/10.17533/udea.redin.20191156",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=solar+panel+soiling&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.1108/ss.2011.11029caa.011",
+          "label": "Rainwater harvesting",
+          "date_or_version": "2011-07-12",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.1108/ss.2011.11029caa.011",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.29199/2639-4618/arms.102022",
+          "label": "Traditional Rainwater Harvesting and Water Conservation Practices of Kerala State, South India",
+          "date_or_version": "2018-11-14",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.29199/2639-4618/arms.102022",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.1590/2318-0331.231820170109",
+          "label": "Proposal of rainwater harvesting coefficient (RWHC) for determination of effectively usable rainfall depth, relevant to rainwater harvesting systems design",
+          "date_or_version": "2018-05-28",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.1590/2318-0331.231820170109",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.21884/ijmter.2017.4097.ntqrq",
+          "label": "Rainwater harvesting and reducing water logging problems by using permeable concrete",
+          "date_or_version": "2017-04-04",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.21884/ijmter.2017.4097.ntqrq",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.14207/ejsd.2019.v8n5p433",
+          "label": "Rainfall in Bangladesh: Is Rainwater Harvesting a Sustainable Approach for Governing Rainwater?",
+          "date_or_version": "2019-10-01",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.14207/ejsd.2019.v8n5p433",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.3390/w8080337",
+          "label": "Risk Analysis Approach to Rainwater Harvesting Systems",
+          "date_or_version": "2016-08-08",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.3390/w8080337",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.3362/1756-3488.2014.010",
+          "label": "Editorial: rainwater harvesting",
+          "date_or_version": "2014-04-01",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.3362/1756-3488.2014.010",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.1007/s10668-014-9527-8",
+          "label": "Assessment of adoption and impact of rainwater harvesting technologies on rural farm household income: the case of rainwater harvesting ponds in Rwanda",
+          "date_or_version": "2014-03-27",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.1007/s10668-014-9527-8",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.3362/0262-8104.1982.008",
+          "label": "Rainwater harvesting",
+          "date_or_version": "1982-07-01",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.3362/0262-8104.1982.008",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.70729/ijser172044",
+          "label": "Conservation Strategies Using Watershed Management and Rainwater Harvesting in Vishwaniketan?s Campus",
+          "date_or_version": "2017-11-27",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.70729/ijser172044",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.1080/02508060.2018.1535417",
+          "label": "Why doesn’t every family practice rainwater harvesting? Factors that affect the decision to adopt rainwater harvesting as a household water security strategy in central Uganda",
+          "date_or_version": "2018-11-17",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.1080/02508060.2018.1535417",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.3362/0262-8104.2005.034",
+          "label": "WELL fact sheet: Domestic rainwater harvesting",
+          "date_or_version": "2005-07-01",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.3362/0262-8104.2005.034",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.3362/0262-8104.2006.021",
+          "label": "Rainwater harvesting",
+          "date_or_version": "2006-04-01",
+          "scope": "rainwater harvesting filter",
+          "record_url": "https://doi.org/10.3362/0262-8104.2006.021",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "Crossref",
+          "id": "10.3390/buildings9110224",
+          "label": "The Influence of an Integrated Driving on the Performance of Different Passive Heating and Cooling Methods for Buildings",
+          "date_or_version": "2019-10-23",
+          "scope": "passive cooling buildings",
+          "record_url": "https://doi.org/10.3390/buildings9110224",
+          "retrieved": "2026-12-13",
+          "kind": "Publication metadata; not screened for relevance",
+          "source_query": "https://api.crossref.org/works?query.bibliographic=passive+cooling+buildings&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished"
+        },
+        {
+          "project": "innovator",
+          "source": "EPO publication (public copy)",
+          "id": "EP2713886A2",
+          "label": "Method for generating an intraoral volume image",
+          "date_or_version": "2014-04-09",
+          "scope": "Exact application publication; claim numbers differ from grant",
+          "record_url": "https://patents.google.com/patent/EP2713886A2/en",
+          "retrieved": "2026-12-13",
+          "kind": "Published document identifier and date (public copy; no automated search)",
+          "source_query": ""
+        },
+        {
+          "project": "innovator",
+          "source": "EPO publication (public copy)",
+          "id": "EP2713886B1",
+          "label": "Method for generating an intraoral volume image",
+          "date_or_version": "2017-09-20",
+          "scope": "Exact grant publication; not a legal prior-art conclusion",
+          "record_url": "https://patents.google.com/patent/EP2713886B1/en",
+          "retrieved": "2026-12-13",
+          "kind": "Published document identifier and date (public copy; no automated search)",
+          "source_query": ""
+        }
+      ]
+    },
+    "genopedia": {
+      "sources": [
+        {
+          "source": "UniProtKB",
+          "use": "Reviewed human protein accession and name",
+          "status": "Live sample in GenoPedia; CSV snapshot",
+          "access": "No key",
+          "limits": "Public human reference metadata only; UniProt CC BY 4.0.",
+          "url": "https://www.uniprot.org/help/license"
+        },
+        {
+          "source": "RCSB PDB",
+          "use": "Experimental structure provenance",
+          "status": "CSV snapshot",
+          "access": "No key",
+          "limits": "Identifier, method, resolution, citation only; archive CC0.",
+          "url": "https://www.rcsb.org/structure/4HHB"
+        },
+        {
+          "source": "HGNC",
+          "use": "Human gene nomenclature",
+          "status": "Official reference link",
+          "access": "No key",
+          "limits": "CC0; metadata only.",
+          "url": "https://www.genenames.org/help/rest/"
+        },
+        {
+          "source": "NCBI Gene",
+          "use": "Human identifiers and citations",
+          "status": "Official reference link",
+          "access": "No key for public API",
+          "limits": "Metadata only; limits apply and source terms vary.",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK25497/"
+        }
+      ],
+      "records": [
+        {
+          "project": "genopedia",
+          "source": "UniProtKB",
+          "id": "P69905",
+          "label": "Hemoglobin subunit alpha",
+          "date_or_version": "2026_04",
+          "scope": "Homo sapiens • reviewed",
+          "record_url": "https://www.uniprot.org/uniprotkb/P69905/entry",
+          "retrieved": "2026-12-13",
+          "kind": "Reviewed metadata; CC BY 4.0",
+          "source_query": "https://rest.uniprot.org/uniprotkb/P69905?format=tsv&fields=accession,reviewed,protein_name,organism_name,organism_id"
+        },
+        {
+          "project": "genopedia",
+          "source": "UniProtKB",
+          "id": "P68871",
+          "label": "Hemoglobin subunit beta",
+          "date_or_version": "2026_04",
+          "scope": "Homo sapiens • reviewed",
+          "record_url": "https://www.uniprot.org/uniprotkb/P68871/entry",
+          "retrieved": "2026-12-13",
+          "kind": "Reviewed metadata; CC BY 4.0",
+          "source_query": "https://rest.uniprot.org/uniprotkb/P68871?format=tsv&fields=accession,reviewed,protein_name,organism_name,organism_id"
+        },
+        {
+          "project": "genopedia",
+          "source": "UniProtKB",
+          "id": "P02768",
+          "label": "Albumin",
+          "date_or_version": "2026_04",
+          "scope": "Homo sapiens • reviewed",
+          "record_url": "https://www.uniprot.org/uniprotkb/P02768/entry",
+          "retrieved": "2026-12-13",
+          "kind": "Reviewed metadata; CC BY 4.0",
+          "source_query": "https://rest.uniprot.org/uniprotkb/P02768?format=tsv&fields=accession,reviewed,protein_name,organism_name,organism_id"
+        },
+        {
+          "project": "genopedia",
+          "source": "RCSB PDB",
+          "id": "4HHB",
+          "label": "Human deoxyhemoglobin experimental structure",
+          "date_or_version": "2026-08-12",
+          "scope": "X-ray diffraction; 1.74 Å; DOI 10.1016/0022-2836(84)90472-8",
+          "record_url": "https://www.rcsb.org/structure/4HHB",
+          "retrieved": "2026-12-13",
+          "kind": "Archive metadata; CC0; no structure payload",
+          "source_query": "https://data.rcsb.org/rest/v1/core/entry/4HHB"
+        }
+      ]
+    },
+    "homzdoctor": {
+      "sources": [
+        {
+          "source": "Egyptian Drug Authority",
+          "use": "Egyptian OTC classification reference",
+          "status": "Official link; no product or dose feed",
+          "access": "No key for public pages",
+          "limits": "Periodic official list. Check exact product, form, strength and current edition; absence is not proof.",
+          "url": "https://edaegypt.gov.eg/en/publications-reports-and-eda-in-numbers/eda-publications/periodic-lists/periodic-lists-of-the-central-administration-for-pharmaceutical-care/"
+        },
+        {
+          "source": "MedlinePlus",
+          "use": "Public educational resources",
+          "status": "Official reference link",
+          "access": "No key for public web service",
+          "limits": "Education only; not a patient treatment engine.",
+          "url": "https://medlineplus.gov/about/developers/webservices/"
+        },
+        {
+          "source": "LOINC / NLM",
+          "use": "Names and identifiers for observations",
+          "status": "Official reference link",
+          "access": "No key for stated public lookup",
+          "limits": "Code/label only; no interpretation or reference interval.",
+          "url": "https://clinicaltables.nlm.nih.gov/apidoc/loinc/v3/doc.html"
+        },
+        {
+          "source": "RxNorm / RxNav",
+          "use": "Standard ingredient naming",
+          "status": "Official reference link",
+          "access": "Free public functions; some require UMLS",
+          "limits": "Do not infer Egyptian OTC status, interactions, or suitability.",
+          "url": "https://lhncbc.nlm.nih.gov/RxNav/APIs/"
+        },
+        {
+          "source": "PubMed",
+          "use": "Clinical research titles and citations",
+          "status": "Official reference link",
+          "access": "No key at basic rate",
+          "limits": "Literature discovery; clinician reviews evidence, not automatic prescribing.",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK25497/"
+        },
+        {
+          "source": "WHO ICD-11",
+          "use": "Coding reference",
+          "status": "Candidate, not active",
+          "access": "Free registration and server-side OAuth",
+          "limits": "CC BY-ND 3.0 IGO; no adaptations. Coding is not a diagnosis.",
+          "url": "https://icd.who.int/docs/icd-api/API-Authentication/"
+        }
+      ],
+      "records": [
+        {
+          "project": "homzdoctor",
+          "source": "Egyptian Drug Authority",
+          "id": "EG-EDA-OTC",
+          "label": "Periodic Egypt non-prescription medicines list",
+          "date_or_version": "",
+          "scope": "Product-level official reference. No dose, recommendation or eligibility.",
+          "record_url": "https://edaegypt.gov.eg/en/publications-reports-and-eda-in-numbers/eda-publications/periodic-lists/periodic-lists-of-the-central-administration-for-pharmaceutical-care/",
+          "retrieved": "2026-12-13",
+          "kind": "Official reference link",
+          "source_query": ""
+        },
+        {
+          "project": "homzdoctor",
+          "source": "MedlinePlus",
+          "id": "CBC",
+          "label": "Complete Blood Count reference",
+          "date_or_version": "",
+          "scope": "General public education only.",
+          "record_url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/",
+          "retrieved": "2026-12-13",
+          "kind": "Official reference link",
+          "source_query": ""
+        },
+        {
+          "project": "homzdoctor",
+          "source": "LOINC",
+          "id": "718-7",
+          "label": "Hemoglobin observation label",
+          "date_or_version": "",
+          "scope": "Code reference only; no interpretation or interval.",
+          "record_url": "https://loinc.org/718-7/",
+          "retrieved": "2026-12-13",
+          "kind": "Official reference link",
+          "source_query": ""
+        }
+      ]
+    },
+    "procad": {
+      "sources": [
+        {
+          "source": "ACTA-DIRECT v2",
+          "use": "Matched ex-vivo micro-CT and measured radiographs",
+          "status": "Metadata / benchmark candidate",
+          "access": "Public catalog; CC BY 4.0",
+          "limits": "Separate by specimen; calibration/donor splits unverified. No images hosted here.",
+          "url": "https://www.dare.uva.nl/id/fdc3f39f-8d3f-460f-8937-6b6966eebbdc"
+        },
+        {
+          "source": "ToothFairy2",
+          "use": "De-identified CBCT with anatomical labels",
+          "status": "Metadata / benchmark candidate",
+          "access": "Signup; organizer CC BY-NC-SA 4.0",
+          "limits": "Not paired measured two-view X-rays; atlas/segmentation or synthetic projections only.",
+          "url": "https://toothfairy2.grand-challenge.org/dataset/"
+        },
+        {
+          "source": "Utah Hive ankle",
+          "use": "CT, meshes and transforms; screen radiographs checked previously",
+          "status": "Metadata / benchmark candidate",
+          "access": "Public archive; CC BY",
+          "limits": "Calibrated/synchronized radiograph pairing unconfirmed. Group sides and frames by participant.",
+          "url": "https://doi.org/10.7278/S5d-1nqg-0fqd"
+        }
+      ],
+      "records": [
+        {
+          "project": "procad",
+          "source": "ACTA-DIRECT v2",
+          "id": "ACTA-DIRECT-v2",
+          "label": "Extracted posterior tooth imaging catalog",
+          "date_or_version": "v2",
+          "scope": "227 specimens; 1,135 measured radiographs; corresponding micro-CT. Group by specimen.",
+          "record_url": "https://www.dare.uva.nl/id/fdc3f39f-8d3f-460f-8937-6b6966eebbdc",
+          "retrieved": "2026-12-13",
+          "kind": "Dataset metadata; no images or calibration used",
+          "source_query": ""
+        },
+        {
+          "project": "procad",
+          "source": "ToothFairy2",
+          "id": "ToothFairy2",
+          "label": "CBCT segmentation challenge catalog",
+          "date_or_version": "",
+          "scope": "480 released training volumes, 50 hidden test; not measured paired radiographs.",
+          "record_url": "https://toothfairy2.grand-challenge.org/dataset/",
+          "retrieved": "2026-12-13",
+          "kind": "Dataset metadata; no images",
+          "source_query": ""
+        },
+        {
+          "project": "procad",
+          "source": "Utah Hive ankle",
+          "id": "10.7278/S5d-1nqg-0fqd",
+          "label": "Ankle CT and surface/transforms catalog",
+          "date_or_version": "",
+          "scope": "Different evidence from calibrated two-view radiographs. Group per participant.",
+          "record_url": "https://doi.org/10.7278/S5d-1nqg-0fqd",
+          "retrieved": "2026-12-13",
+          "kind": "Dataset metadata; no images",
+          "source_query": ""
+        }
+      ]
+    },
+    "customs": {
+      "sources": [
+        {
+          "source": "EG: Nafeza",
+          "use": "Official Egyptian tariff lookup",
+          "status": "Official link",
+          "access": "No public API confirmed",
+          "limits": "Verify current legal classification separately; no automated tariff claims.",
+          "url": "https://www.nafeza.gov.eg/ar/tariff"
+        },
+        {
+          "source": "US: USITC HTS",
+          "use": "Official tariff schedule CSV, XLSX, JSON",
+          "status": "Official bulk download link",
+          "access": "No key on official download page",
+          "limits": "Check effective revision; schedule is not landed cost.",
+          "url": "https://hts.usitc.gov/download"
+        },
+        {
+          "source": "CA: Canada Border Services Agency",
+          "use": "Official T2026 customs tariff spreadsheet",
+          "status": "Official bulk download link",
+          "access": "No key",
+          "limits": "Check effective date and applicable treatment; no rate quoted here.",
+          "url": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/menu-eng.html"
+        },
+        {
+          "source": "UK: HMRC Trade Tariff API",
+          "use": "Exact public commodity-code description",
+          "status": "Live fixed sample and CSV snapshot",
+          "access": "No key for bounded public query",
+          "limits": "Handle rate limits/availability; description only, no duties or taxes.",
+          "url": "https://www.trade-tariff.service.gov.uk/news/stories/uk-trade-tariff-developer-portal"
+        },
+        {
+          "source": "UK: DBT Data API",
+          "use": "Versioned bulk data",
+          "status": "Official link only",
+          "access": "Public documented keyless data API",
+          "limits": "Latest example returned HTTP 500 during check. Not the live connector.",
+          "url": "https://data.api.trade.gov.uk/"
+        },
+        {
+          "source": "AU: Australian Border Force",
+          "use": "Working Tariff chapters and official notes",
+          "status": "Official link",
+          "access": "No public API verified",
+          "limits": "Use current schedule and applicable law; no estimated charges.",
+          "url": "https://www.abf.gov.au/importing-exporting-and-manufacturing/tariff-classification/current-tariff"
+        },
+        {
+          "source": "AU: DFAT FTA Portal",
+          "use": "Partner-specific preferential tariff data by chapter or country",
+          "status": "Official downloads link",
+          "access": "Current API access not verified",
+          "limits": "FTA-only; origin and eligibility must be checked. Not full national tariff.",
+          "url": "https://ftaportal.dfat.gov.au/"
+        }
+      ],
+      "records": [
+        {
+          "project": "customs",
+          "source": "UK: HMRC",
+          "id": "0901110000",
+          "label": "Coffee, not roasted, not decaffeinated",
+          "date_or_version": "1972-01-01",
+          "scope": "UK public nomenclature; code/description only. Not a duty quote.",
+          "record_url": "https://www.trade-tariff.service.gov.uk/commodities/0901110000",
+          "retrieved": "2026-12-13",
+          "kind": "API metadata snapshot; attributes only",
+          "source_query": "https://www.trade-tariff.service.gov.uk/uk/api/v2/commodities/0901110000"
+        }
+      ]
+    }
+  },
+  "paper_snapshot": [
+    {
+      "topic": "solar panel soiling",
+      "endpoint": "https://api.crossref.org/works?query.bibliographic=solar+panel+soiling&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished",
+      "source_total_approx": 286901,
+      "returned": 30,
+      "usable_exact_date": 3,
+      "policy": "one 30-result page; full publication date required; no claim of exhaustive prior art"
+    },
+    {
+      "topic": "rainwater harvesting filter",
+      "endpoint": "https://api.crossref.org/works?query.bibliographic=rainwater+harvesting+filter&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished",
+      "source_total_approx": 107339,
+      "returned": 30,
+      "usable_exact_date": 13,
+      "policy": "one 30-result page; full publication date required; no claim of exhaustive prior art"
+    },
+    {
+      "topic": "passive cooling buildings",
+      "endpoint": "https://api.crossref.org/works?query.bibliographic=passive+cooling+buildings&rows=30&filter=until-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&select=DOI%2Ctitle%2Cpublished",
+      "source_total_approx": 161875,
+      "returned": 30,
+      "usable_exact_date": 1,
+      "policy": "one 30-result page; full publication date required; no claim of exhaustive prior art"
+    }
+  ]
+}

@@ -3,6 +3,8 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from html import escape
 from sys import argv
+from importlib import import_module
+make_data_assets = import_module('build-atlas-data').make_data_assets
 root = Path(__file__).resolve().parents[1]
 apps = [
     ("innovator","Innovator","Invention studio","Organize a local invention dossier and try public sample research.","https://atlas-workbench-backup.pages.dev/innovator/"),
@@ -37,17 +39,19 @@ nav{height:48px;padding:0 2vw;font-size:14px}nav a:last-child{color:#165e52;text
 cards = ''
 with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     z.writestr('atlas.css',css)
+    for name, content in make_data_assets(root / 'atlas-data').items():
+        z.writestr(name, content)
     z.writestr('_routes.json','{"version":1,"include":["/api/tariff"],"exclude":[]}')
     for i,(slug,title,label,desc,url) in enumerate(apps,1):
         target = url if slug in {"innovator", "genopedia", "homzdoctor"} else f"/{slug}/"
         cards += f'<a href="{escape(target, quote=True)}"><small dir="auto">0{i} &nbsp; / &nbsp; {label}</small><b aria-hidden="true">↗</b><h2>{title}</h2><p dir="auto">{desc}</p></a>'
         if slug in {"innovator", "genopedia", "homzdoctor"}:
-            body = f'<header>{brand}</header><main><h1>{escape(title)}</h1><p>{escape(desc)}</p><p><a href="{escape(url, quote=True)}"><strong>Open the Cloudflare demo ↗</strong></a></p></main>'
+            body = f'<header>{brand}</header><main><h1>{escape(title)}</h1><p>{escape(desc)}</p><p><a href="{escape(url, quote=True)}"><strong>Open the Cloudflare demo ↗</strong></a></p><p><a href="/data/#{slug}">Data sources</a></p></main>'
             z.writestr(slug + '/index.html', page(title, body))
         elif url:
             nav = f'<nav>{brand}<span>{title}</span><a href="{url}" target="_blank" rel="noopener noreferrer">Open directly ↗</a></nav>'
             z.writestr(slug+'/index.html',page(title,nav+f'<iframe title="{title}" src="{url}" referrerpolicy="no-referrer" allowfullscreen></iframe>'))
-    z.writestr('index.html',page('Projects',f'<header>{brand}<small>Research &amp; interactive demos</small></header><main><h1>Explore the projects</h1><p class="hub-note"><a href="https://atlas-workbench-backup.pages.dev/ar/" lang="ar">نسخة أطلس بالعربي</a> · <a href="https://atlas-workbench-backup.pages.dev/trade/">Official tariff sources</a></p><section>{cards}</section></main>'))
+    z.writestr('index.html',page('Projects',f'<header>{brand}<small>Research &amp; interactive demos</small></header><main><h1>Explore the projects</h1><p class="hub-note"><a href="https://atlas-workbench-backup.pages.dev/ar/" lang="ar">نسخة أطلس بالعربي</a> · <a href="https://atlas-workbench-backup.pages.dev/trade/">Official tariff sources</a> · <a href="/data/" lang="ar">مصادر بيانات المشاريع</a></p><section>{cards}</section></main>'))
     z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
     z.writestr('_redirects','/omzdoctor /homzdoctor/ 302\n')
     z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for slug,*_,url in apps if slug == 'procad' and url)+'\n')
