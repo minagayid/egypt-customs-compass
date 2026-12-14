@@ -146,5 +146,26 @@ window.VISIT_COPY = {
       "medicines": "La personne fictive ne prend pas de médicament régulièrement.",
       "questions": "De quoi devrais-je parler lors de la consultation ?"
     }
+  },
+  "de": {
+    "language": "Sprache",
+    "title": "Notizen für einen Arzttermin vorbereiten",
+    "fictional": "Nur ein fiktives Beispiel. Keine medizinische Beratung, Diagnose oder Dringlichkeitseinschätzung. Es werden keine Daten übermittelt.",
+    "load": "Fiktives Beispiel laden",
+    "summary": "Zusammenfassung für den Arzttermin",
+    "limit": "Dieses Werkzeug ordnet nur Text. Es deutet keine Beschwerden, prüft keine Medikamente und empfiehlt keine Behandlung.",
+    "disclaimer": "Nur zur Vorbereitung eines Gesprächs. Keine Diagnose oder medizinische Beratung.",
+    "fields": [
+      "Hauptanliegen",
+      "Zeitlicher Verlauf und Einzelheiten",
+      "Medikamente und weitere Notizen",
+      "Fragen an die Ärztin oder den Arzt"
+    ],
+    "fixture": {
+      "concern": "Eine fiktive Person hat trockenen Husten.",
+      "timeline": "Der Husten begann vor drei Tagen und ist nachts stärker.",
+      "medicines": "Die fiktive Person nimmt keine Medikamente regelmäßig ein.",
+      "questions": "Was sollte ich beim Arzttermin ansprechen?"
+    }
   }
 };

@@ -4,6 +4,7 @@ from pathlib import PurePosixPath
 from sys import argv
 from zipfile import ZipFile
 import json
+import hashlib
 import csv
 from io import StringIO
 
@@ -42,7 +43,7 @@ with ZipFile(argv[1]) as bundle:
         must(not old_route.frames, "Unexpected iframe for " + slug)
     destinations = {"innovator": backup + "innovator/", "genopedia": backup + "genopedia/", "homzdoctor": backup + "homzdoctor/",
                     "procad": "https://minagayid-procad-tooth-shape-research.static.hf.space/", "customs": "/customs/"}
-    locales = ("en", "ar", "fr", "es", "ru", "hi", "zh-hans")
+    locales = ("en", "ar", "fr", "es", "ru", "hi", "zh-hans", "de")
     for locale in locales:
         prefix, landing = ("projects", "") if locale == "en" else (locale, locale + "/")
         index = Page(read(landing + "index.html"))
@@ -52,26 +53,43 @@ with ZipFile(argv[1]) as bundle:
             must("/" + path in index.links, "Missing localized hub link")
             app_html = read(path + "index.html")
             app_page = Page(app_html)
-            target = f'/customs/demo/{locale}/' if slug == 'customs' and locale in {'es', 'ru', 'hi', 'zh-hans'} else dest
-            if slug == 'innovator' and locale in {'es', 'ru', 'hi', 'zh-hans'}:
+            target = f'/customs/demo/{locale}/' if slug == 'customs' and locale in {'es', 'ru', 'hi', 'zh-hans', 'de'} else dest
+            if slug == 'innovator' and locale in {'es', 'ru', 'hi', 'zh-hans', 'de'}:
                 target = f'/innovator/demo/?lang={"zh-Hans" if locale == "zh-hans" else locale}'
-            if locale in {'es', 'ru', 'hi', 'zh-hans'}:
+            if locale in {'es', 'ru', 'hi', 'zh-hans', 'de'}:
                 if slug == 'homzdoctor':
                     target = f'/homzdoctor/demo/?lang={locale}'
                 elif slug == 'procad':
                     target = dest + f'?lang={locale}'
                 elif slug == 'genopedia':
                     target = f'https://genopedia-structure-atlas.pages.dev/?lang={locale}'
+            must(f"/install/{slug}/?lang={locale}" in app_page.links, "Missing project install link")
             must(target in app_page.links and not app_page.frames and f'lang="{locale}"' in app_html, "Localized app launch missing")
             must('/atlas-theme.js' in app_html and app_html.count('aria-current="page"') == 2, "Incorrect theme or selection state")
             must({f"/{'projects' if lang == 'en' else lang}/{slug}/" for lang in locales} <= set(app_page.links), "Language change loses selected project")
             must('id="atlas-locale"' in app_html and f'dir="{"rtl" if locale == "ar" else "ltr"}"' in app_html, "Missing language menu or incorrect script direction")
-    for locale in ("es", "ru", "hi", "zh-hans"):
+    for locale in ("es", "ru", "hi", "zh-hans", "de"):
         localized_customs = read(f"customs/demo/{locale}/index.html")
         customs_page = Page(localized_customs)
         must(f'lang="{locale}"' in localized_customs and "connect-src 'none'" in localized_customs, "Customs demo localization or offline policy missing")
+        must(f"/install/customs/?lang={locale}" in customs_page.links, "Missing localized inline install link")
         must("/customs/" in customs_page.links and not customs_page.frames, "Arabic advanced fallback missing")
+        must("/customs/demo/de/" in customs_page.links, "German journey missing from language switch")
     must("credentials:'omit'" in read("innovator/demo/app.js") and "PATENTSCOPE" in read("innovator/demo/index.html"), "Missing bounded research preview")
+    releases = json.loads(read("install/releases.json"))
+    must(set(releases) == set(destinations), "Wrong application list")
+    for slug, row in releases.items():
+        route = f"/install/{slug}/"
+        install_page = Page(read(route[1:] + "index.html"))
+        manifest = json.loads(read(route[1:] + "app.webmanifest"))
+        must(manifest["id"] == manifest["start_url"] == route and manifest["display"] == "standalone", "Install identity changed")
+        must({icon["sizes"] for icon in manifest["icons"]} == {"192x192", "512x512"}, "Missing PWA icons")
+        must(all(bundle.read(x["src"][1:]).startswith(b"\x89PNG") for x in manifest["icons"]), "Bad PWA icon format")
+        apk_path = "install/apk/" + row["filename"]
+        apk = bundle.read(apk_path)
+        must("/" + apk_path in install_page.links and hashlib.sha256(apk).hexdigest() == row["sha256"] and len(apk) == row["bytes"], "APK link or checksum mismatch")
+        must(apk.startswith(b"PK\x03\x04"), "Unexpected APK format")
+    must("Cache-Control: no-store" in read("_headers") and "cache:'no-store'" in read("install/sw.js"), "Install page freshness contract missing")
     must(Page(read("procad/index.html")).frames == ["https://minagayid-procad-tooth-shape-research.static.hf.space/"], "ProCAD origin changed")
     must(all("vercel.app" not in read(n).lower() for n in names if n.endswith(".html")), "Found a Vercel dependency")
     must(json.loads(read("_routes.json")) == {"version":1,"include":["/api/tariff"],"exclude":[]}, "Unexpected function routes")

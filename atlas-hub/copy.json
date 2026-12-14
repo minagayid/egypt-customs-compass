@@ -236,5 +236,57 @@
         "本演示不提供有约束力的商品归类、关税报价或付款指引。"
       ]
     }
+  },
+  "de": {
+    "ui": [
+      "Alle Projekte",
+      "Atlas entdecken",
+      "Fünf Projekte. Ein Einstieg.",
+      "Finde Literatur zu einer Erfindung, sieh dir Proteindaten an, probiere einen fiktiven Gesundheitsfall aus, erkunde ein zahnmedizinisches 3D-Modell oder öffne amtliche Zollquellen.",
+      "Projekte",
+      "Sprache",
+      "Darstellung",
+      "System",
+      "Hell",
+      "Dunkel",
+      "Projekt öffnen",
+      "Datenquellen ansehen",
+      "Über diese Demo",
+      "Zum Inhalt",
+      "Zurück zu allen Projekten",
+      "Amtliche Zollquellen"
+    ],
+    "projects": {
+      "innovator": [
+        "Innovator",
+        "Erfindungsrecherche",
+        "Erstelle ein Erfindungsdossier und suche nach Veröffentlichungen bis zu einem Stichtag.",
+        "Ein Einstieg in die Recherche, keine vollständige Neuheitsprüfung oder Bewertung des Stands der Technik."
+      ],
+      "genopedia": [
+        "GenoPedia",
+        "Proteinreferenzen",
+        "Sieh dir ausgewählte öffentliche Daten zu menschlichen Proteinen und ihre wissenschaftlichen Originalquellen an.",
+        "Forschungsdemo, nicht für Diagnosen oder Einzelfallbewertungen."
+      ],
+      "homzdoctor": [
+        "HomzDoctor",
+        "Fiktive Fälle",
+        "Probiere aus, wie sich Notizen zu einem fiktiven Fall für die Besprechung mit einer Fachperson ordnen lassen.",
+        "Nur zur Demonstration. Keine echten Patientendaten eingeben und nicht zum Diagnostizieren oder Verschreiben verwenden."
+      ],
+      "procad": [
+        "ProCAD",
+        "Zahnmedizinische 3D-Forschung",
+        "Erkunde anhand von zwei Beispielansichten eine 3D-Demo zur Zahnform.",
+        "Nur zur Forschung. Die Ergebnisse sind nicht für Behandlungsplanung oder Fertigung validiert."
+      ],
+      "customs": [
+        "Zollkompass",
+        "Handel und Zoll",
+        "Verfolge eine fiktive Sendung und finde amtliche Zollquellen nach Land.",
+        "Die Demo liefert weder eine verbindliche Tarifeinreihung noch eine Zollauskunft oder Zahlungsanweisung."
+      ]
+    }
   }
 }

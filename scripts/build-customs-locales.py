@@ -2,7 +2,7 @@
 from html import escape
 import json
 
-LANGUAGES = {"es": "Español", "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文"}
+LANGUAGES = {"es": "Español", "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文", "de": "Deutsch"}
 
 def make_customs_locale_assets(base):
     copy = json.loads((base / "copy.json").read_text())
@@ -33,5 +33,5 @@ def make_customs_locale_assets(base):
 <section class="panel"><h2>{text["status"]}</h2><p id="customs-status" role="status" aria-live="polite"></p></section>
 <section class="panel"><h2>{text["metrics"]}</h2><dl><dt>{text["releaseCount"]}</dt><dd id="customs-count"></dd></dl></section></div>
 <div class="stages">{roles}</div><section class="panel"><h2>{text["history"]}</h2><ol id="customs-history"></ol><button id="customs-reset" type="button">{text["restart"]}</button></section></main>
-<footer><a href="/customs/" hreflang="ar">{text["advanced"]}</a><a href="/data/en/#customs" hreflang="en">{text["sources"]}</a></footer></body></html>'''
+<footer><a href="/install/customs/?lang={lang}">{text["install"]}</a><a href="/customs/" hreflang="ar">{text["advanced"]}</a><a href="/data/en/#customs" hreflang="en">{text["sources"]}</a></footer></body></html>'''
     return result

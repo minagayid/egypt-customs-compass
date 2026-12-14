@@ -7,6 +7,7 @@ from importlib import import_module
 make_data_assets = import_module('build-atlas-data').make_data_assets
 make_hub_assets = import_module('build-atlas-hub').make_hub_assets
 make_customs_locale_assets = import_module('build-customs-locales').make_customs_locale_assets
+make_install_assets = import_module('build-install').make_install_assets
 root = Path(__file__).resolve().parents[1]
 apps = [
     ("innovator","Innovator","Invention studio","Organize a local invention dossier and try public sample research.","https://atlas-workbench-backup.pages.dev/innovator/"),
@@ -62,9 +63,11 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         path = root / "site" / "homz-visits" / filename
         assert path.is_file() and not path.is_symlink()
         z.write(path, "homzdoctor/demo/" + filename)
+    for name, content in make_install_assets(root / 'site' / 'install').items():
+        z.writestr(name, content)
     z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
     z.writestr('_redirects','/omzdoctor /homzdoctor/ 302\n')
-    z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for slug,*_,url in apps if slug == 'procad' and url)+'\n')
+    z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for slug,*_,url in apps if slug == 'procad' and url)+'\n/install/*\n  Cache-Control: no-store\n/install/apk/*\n  Content-Type: application/vnd.android.package-archive\n')
     # Only previously reviewed web files can be distributed by the automated job.
     for name in ('index.html','app.js','styles.css','intake.css','intake.js','workflow.js',
                  'historical-rates-2022.json','historical-rates-2023.json','trade-context.js',

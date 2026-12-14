@@ -1,5 +1,6 @@
 (() => {
-  const supported = {'en':'English','ar':'العربية','fr':'Français','es':'Español','ru':'Русский','hi':'हिन्दी','zh-hans':'简体中文'};
+  const supported = {'en':'English','ar':'العربية','fr':'Français','de':'Deutsch','es':'Español','ru':'Русский','hi':'हिन्दी','zh-hans':'简体中文'};
+  const installLabels = {en:'Install or download',ar:'تثبيت أو تنزيل',fr:'Installer ou télécharger',de:'Installieren oder herunterladen',es:'Instalar o descargar',ru:'Установить или скачать',hi:'इंस्टॉल या डाउनलोड करें','zh-hans':'安装或下载'};
   const keys = ['concern', 'timeline', 'medicines', 'questions'];
   const by = id => document.getElementById(id);
   const picker = by('language'); let active = 'en', loaded = false;
@@ -13,6 +14,9 @@
     document.title = t.title + ' · HomzDoctor';
     for (const [id,key] of [['language-label','language'],['title','title'],['warning','fictional'],['example','load'],['summary','summary'],['description','limit'],['disclaimer','disclaimer']]) by(id).textContent=t[key];
     by('home').href = active === 'en' ? '/projects/homzdoctor/' : '/' + active + '/homzdoctor/';
+    const installLink = by('install');
+    installLink.href = '/install/homzdoctor/?lang=' + encodeURIComponent(active);
+    installLink.textContent = installLabels[active];
     const fields = by('fields'); fields.replaceChildren();
     if (loaded) for (const [i,k] of keys.entries()) {
       const d = document.createElement('dt'), v = document.createElement('dd');

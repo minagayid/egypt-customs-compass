@@ -1,5 +1,7 @@
 """Generate localized Atlas navigation without changing application origins."""
 from html import escape
+from importlib import import_module
+install_label = import_module("build-install").INSTALL_COPY
 import json
 
 SHAPES = {
@@ -11,7 +13,7 @@ SHAPES = {
     "customs": '<path d="M3 5h18v14H3zM3 9h18m-13 6h3m3 0h3"/>',
 }
 LOCALES = {"en": "English", "ar": "العربية", "fr": "Français", "es": "Español",
-           "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文"}
+           "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文", "de": "Deutsch"}
 LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16"/></svg>'
 THEME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" stroke="none"/></svg>'
 CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>'
@@ -54,10 +56,10 @@ def make_hub_assets(base, apps):
             info = ''
             if slug:
                 title, heading, desc, limitation = map(escape, text["projects"][slug])
-                target = f'/customs/demo/{lang}/' if slug == 'customs' and lang in {'es', 'ru', 'hi', 'zh-hans'} else targets[slug]
-                if slug == 'innovator' and lang in {'es', 'ru', 'hi', 'zh-hans'}:
+                target = f'/customs/demo/{lang}/' if slug == 'customs' and lang in {'es', 'ru', 'hi', 'zh-hans', 'de'} else targets[slug]
+                if slug == 'innovator' and lang in {'es', 'ru', 'hi', 'zh-hans', 'de'}:
                     target = f'/innovator/demo/?lang={"zh-Hans" if lang == "zh-hans" else lang}'
-                if lang in {'es', 'ru', 'hi', 'zh-hans'}:
+                if lang in {'es', 'ru', 'hi', 'zh-hans', 'de'}:
                     if slug == 'homzdoctor':
                         target = f'/homzdoctor/demo/?lang={lang}'
                     elif slug == 'procad':
@@ -65,7 +67,7 @@ def make_hub_assets(base, apps):
                     elif slug == 'genopedia':
                         target = f'https://genopedia-structure-atlas.pages.dev/?lang={lang}'
                 actions = (f'<a class="primary" href="{escape(target,quote=True)}">{open_app}</a>'
-                           f'<a href="{data_link}">{sources}</a>')
+                           f'<a href="{data_link}">{sources}</a><a href="/install/{slug}/?lang={lang}">{escape(install_label[lang][0])}</a>')
                 info = f'<section class="note" aria-label="{note}"><p><strong>{note}.</strong> {limitation}</p><a href="{route(lang)}">{back}</a></section>'
                 glyph = slug
             else:
