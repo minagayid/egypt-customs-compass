@@ -44,23 +44,17 @@ test('EPO public identifier verifies kind/date and exact lookup is distinct from
   search(req('EP1000000A1'),'patent',()=>new Response(null,{status:404}))
  ]);
  assert.equal(wrong.status,503);assert.deepEqual((await late.json()).patents,[]);
- assert.equal(topic.status,503);assert.equal((await topic.json()).coverage.patents,'topic_search_unavailable');
+ assert.equal(topic.status,422);assert.equal((await topic.json()).coverage.patents,'topic_search_unavailable');
  assert.equal((await empty.json()).sourceStatus[0].state,'ok_empty');
 });
-test('EPO topic uses indexed AND terms, a bounded sample, an exact date and fixed source host',async()=>{
- const fixture=(num,date,title='Public title')=>({pub:{type:'uri',value:'http://data.epo.org/linked-data/data/publication/EP/'+num+'/A1/-'},title:{value:title},when:{value:date}});
- const r=await search(req('solar and cleaning','2025-12-31'),'patent',url=>{
-  const u=new URL(url),q=u.searchParams.get('query');
-  assert.equal(u.hostname,'data.epo.org');assert.equal(u.pathname,'/linked-data/query');
-  assert.match(q,/\(solar AND cleaning\)/);assert.match(q,/"2025-12-31"\^\^xsd:date/);assert.match(q,/LIMIT 8$/);
-  return Response.json({results:{bindings:[fixture('4092352','2025-12-31'),fixture('4092352','2025-12-31'),fixture('4320000','2026-01-01'),fixture('4320001','2025'),{...fixture('4092353','2025-01-01'),pub:{type:'uri',value:'http://outside.test/doc'}}]}});
- });
- assert.equal(r.status,200);const d=await r.json();assert.equal(d.coverage.patents,'bounded_ep_english_abstract_sample');
- assert.deepEqual(d.patents.map(x=>x.id),['EP4092352A1']);assert.match(d.patents[0].url,/^https:\/\/data.epo.org\//);
-});
-test('narrow topic rejects query syntax and other publication identifiers without an outbound call',async()=>{
- for(const q of ['WO2024213421A1','solar OR rain','solar "example"','on a','AND']){
-  const r=await search(req(q),'patent',()=>assert.fail('unsupported input forwarded'));
-  assert.ok([400,503].includes(r.status),q);
- }
+test('saved sample is attributable, delegates no calls, and has inclusive accurate cutoff',async()=>{
+ const noFetch=()=>assert.fail('saved data or unsupported query must not call any upstream');
+ const all=await search(req('Solar  Cleaning'),'patent',noFetch);assert.equal(all.status,200);
+ const d=await all.json();assert.equal(d.patents.length,8);assert.equal(d.snapshot.retrievedOn,'2026-12-14');
+ assert.equal(d.coverage.patents,'pinned_ep_sample');assert.match(d.snapshot.licenseUrl,/creativecommons/);
+ assert.ok(d.patents.every(p=>p.evidence.metadataUrl.startsWith('https://data.epo.org/') && p.url.startsWith('https://data.epo.org/publication-server/')));
+ const early=await search(req('solar cleaning','2010-09-15'),'patent',noFetch);
+ assert.deepEqual((await early.json()).patents.map(x=>x.id),['EP2228833A2']);
+ const other=await search(req('solar and cleaning'),'patent',noFetch);
+ assert.equal(other.status,422);assert.equal((await other.json()).sourceStatus[0].state,'use_manual_search');
 });

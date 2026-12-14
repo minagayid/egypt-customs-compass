@@ -219,19 +219,15 @@ if(typeof document!=='undefined'){
   if(field==='phrase'||field==='cutoff'){++patentRun;patentRows=[];patentNotice='';patentBusy=false;el('patent-topic-search').disabled=false;renderPatentTopic();}
  });
  el('patent-topic-search').addEventListener('click',async()=>{
-  const id=++patentRun,phrase=el('patent-phrase').value.trim();
-  const words=phrase.toLowerCase().split(/ +/),date=el('patent-cutoff').value;
+  const id=++patentRun,date=el('patent-cutoff').value;
   patentRows=[];patentNotice='';
-  if(!words.every(w=>/^[a-z][a-z0-9]{2,23}$/.test(w))||words.length>5||words.some(w=>w==='not'||w==='or')||!words.some(w=>!['and','the','for','with','from','this','that','any','are','has','was'].includes(w))){
-   patentNotice='Use one to five English keywords.';renderPatentTopic();return;
-  }
-  const params=new URLSearchParams({q:phrase,...(validDay(date)?{until:date}:{})});
+  const params=new URLSearchParams({q:'solar cleaning',...(validDay(date)?{until:date}:{})});
   patentBusy=true;el('patent-topic-search').disabled=true;renderPatentTopic();
   try{
    const r=await fetch('/api/patent?'+params,{signal:AbortSignal.timeout(10000),credentials:'omit',referrerPolicy:'no-referrer'});
    const d=await r.json();if(id!==patentRun)return;
    if(!r.ok)patentNotice=d.sourceStatus?.some(x=>x.state==='timeout')?'Timed out':'unavailable';
-   else if(d.coverage?.patents!=='bounded_ep_english_abstract_sample'||!Array.isArray(d.patents))patentNotice='unavailable';
+   else if(d.coverage?.patents!=='pinned_ep_sample'||!Array.isArray(d.patents))patentNotice='unavailable';
    else {
     patentRows=d.patents.slice(0,8).flatMap(x=>{
      const match=String(x?.id??'').match(/^EP(\d{7})([AB][1-9])$/),date=validDay(x?.dates?.publication);
