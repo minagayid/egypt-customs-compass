@@ -56,9 +56,9 @@ with ZipFile(argv[1]) as bundle:
             target = f'/customs/demo/{locale}/' if slug == 'customs' and locale != 'ar' else dest
             if slug == 'innovator' and locale != 'en':
                 target = f'/innovator/demo/?lang={"zh-Hans" if locale == "zh-hans" else locale}'
-            if locale in {'es', 'ru', 'hi', 'zh-hans', 'de'}:
-                if slug == 'homzdoctor':
-                    target = f'/homzdoctor/demo/?lang={locale}'
+            if slug == 'homzdoctor':
+                target = f'/homzdoctor/demo/?lang={locale}'
+                must(dest in app_page.links, "Older research preview no longer reachable")
             if slug == 'procad':
                 target = dest + f'?lang={locale}'
             elif slug == 'genopedia' and locale != 'en':

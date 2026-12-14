@@ -15,6 +15,12 @@ SHAPES = {
 LOCALES = {"en": "English", "ar": "العربية", "fr": "Français", "es": "Español",
            "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文", "de": "Deutsch"}
 LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16"/></svg>'
+HOMZ_BACKUP_LABEL = {
+    "en":"Older research preview (English)", "ar":"المعاينة البحثية القديمة (بالإنجليزي)",
+    "fr":"Ancien aperçu de recherche (anglais)", "es":"Vista previa de investigación anterior (inglés)",
+    "ru":"Предыдущая исследовательская версия (английский)", "hi":"पुराना शोध पूर्वावलोकन (अंग्रेज़ी)",
+    "zh-hans":"旧版研究预览（英语）", "de":"Ältere Forschungsvorschau (Englisch)",
+}
 THEME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" stroke="none"/></svg>'
 CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>'
 
@@ -59,9 +65,8 @@ def make_hub_assets(base, apps):
                 target = f'/customs/demo/{lang}/' if slug == "customs" and lang != "ar" else targets[slug]
                 if slug == 'innovator' and lang != 'en':
                     target = f'/innovator/demo/?lang={"zh-Hans" if lang == "zh-hans" else lang}'
-                if lang in {'es', 'ru', 'hi', 'zh-hans', 'de'}:
-                    if slug == 'homzdoctor':
-                        target = f'/homzdoctor/demo/?lang={lang}'
+                if slug == 'homzdoctor':
+                    target = f'/homzdoctor/demo/?lang={lang}'
                 if slug == 'procad':
                     target = targets[slug] + f'?lang={lang}'
                 elif slug == 'genopedia' and lang != 'en':
@@ -69,6 +74,10 @@ def make_hub_assets(base, apps):
                 actions = (f'<a class="primary" href="{escape(target,quote=True)}">{open_app}</a>'
                            f'<a href="{data_link}">{sources}</a><a href="/install/{slug}/?lang={lang}">{escape(install_label[lang][0])}</a>')
                 info = f'<section class="note" aria-label="{note}"><p><strong>{note}.</strong> {limitation}</p><a href="{route(lang)}">{back}</a></section>'
+                if slug == 'homzdoctor':
+                    backup = escape(targets[slug], quote=True)
+                    label = escape(HOMZ_BACKUP_LABEL[lang])
+                    actions += f'<a href="{backup}" hreflang="en">{label}</a>'
                 glyph = slug
             else:
                 title, heading, desc = main_title, eyebrow, main_desc
