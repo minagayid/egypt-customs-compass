@@ -63,7 +63,7 @@ def make_hub_assets(base, apps):
             if slug:
                 title, heading, desc, limitation = map(escape, text["projects"][slug])
                 target = f'/customs/demo/{lang}/' if slug == "customs" and lang != "ar" else targets[slug]
-                if slug == 'innovator' and lang != 'en':
+                if slug == 'innovator':
                     target = f'/innovator/demo/?lang={"zh-Hans" if lang == "zh-hans" else lang}'
                 if slug == 'homzdoctor':
                     target = f'/homzdoctor/demo/?lang={lang}'

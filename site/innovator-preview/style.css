@@ -2,3 +2,7 @@
 .project-nav{align-items:center}.project-nav #localeLabel{display:flex;align-items:center;gap:.5rem;margin:0}.project-nav #localeLabel span{margin:0}.project-nav #locale{width:auto;margin:0}.panel button,.panel label,.hero h1{overflow-wrap:anywhere}
 
 html[dir=rtl] .eyebrow,html[dir=rtl] h1{letter-spacing:normal}
+
+#result-filters{margin-block:1rem;padding:.7rem 1rem;border:1px solid var(--border);border-radius:.5rem}#result-filters summary{cursor:pointer}
+
+.studio-preview{margin-block-start:.8rem}.studio-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;border:1px solid var(--border);border-radius:.5rem;background:var(--panel2)}

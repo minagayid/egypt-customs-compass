@@ -54,7 +54,7 @@ with ZipFile(argv[1]) as bundle:
             app_html = read(path + "index.html")
             app_page = Page(app_html)
             target = f'/customs/demo/{locale}/' if slug == 'customs' and locale != 'ar' else dest
-            if slug == 'innovator' and locale != 'en':
+            if slug == 'innovator':
                 target = f'/innovator/demo/?lang={"zh-Hans" if locale == "zh-hans" else locale}'
             if slug == 'homzdoctor':
                 target = f'/homzdoctor/demo/?lang={locale}'
