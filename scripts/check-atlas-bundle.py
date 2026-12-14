@@ -53,22 +53,22 @@ with ZipFile(argv[1]) as bundle:
             must("/" + path in index.links, "Missing localized hub link")
             app_html = read(path + "index.html")
             app_page = Page(app_html)
-            target = f'/customs/demo/{locale}/' if slug == 'customs' and locale in {'es', 'ru', 'hi', 'zh-hans', 'de'} else dest
+            target = f'/customs/demo/{locale}/' if slug == 'customs' and locale != 'ar' else dest
             if slug == 'innovator' and locale in {'es', 'ru', 'hi', 'zh-hans', 'de'}:
                 target = f'/innovator/demo/?lang={"zh-Hans" if locale == "zh-hans" else locale}'
             if locale in {'es', 'ru', 'hi', 'zh-hans', 'de'}:
                 if slug == 'homzdoctor':
                     target = f'/homzdoctor/demo/?lang={locale}'
-                elif slug == 'procad':
-                    target = dest + f'?lang={locale}'
-                elif slug == 'genopedia':
-                    target = f'https://genopedia-structure-atlas.pages.dev/?lang={locale}'
+            if slug == 'procad':
+                target = dest + f'?lang={locale}'
+            elif slug == 'genopedia' and locale != 'en':
+                target = f'https://genopedia-structure-atlas.pages.dev/?lang={locale}'
             must(f"/install/{slug}/?lang={locale}" in app_page.links, "Missing project install link")
             must(target in app_page.links and not app_page.frames and f'lang="{locale}"' in app_html, "Localized app launch missing")
             must('/atlas-theme.js' in app_html and app_html.count('aria-current="page"') == 2, "Incorrect theme or selection state")
             must({f"/{'projects' if lang == 'en' else lang}/{slug}/" for lang in locales} <= set(app_page.links), "Language change loses selected project")
             must('id="atlas-locale"' in app_html and f'dir="{"rtl" if locale == "ar" else "ltr"}"' in app_html, "Missing language menu or incorrect script direction")
-    for locale in ("es", "ru", "hi", "zh-hans", "de"):
+    for locale in ("en", "fr", "es", "ru", "hi", "zh-hans", "de"):
         localized_customs = read(f"customs/demo/{locale}/index.html")
         customs_page = Page(localized_customs)
         must(f'lang="{locale}"' in localized_customs and "connect-src 'none'" in localized_customs, "Customs demo localization or offline policy missing")

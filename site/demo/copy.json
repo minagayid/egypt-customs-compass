@@ -1,4 +1,106 @@
 {
+  "en": {
+    "breakdown": [
+      "Breakdown of the fictional amount",
+      "Invoice value",
+      "Freight",
+      "Insurance",
+      "Example customs value",
+      "Fictional duty",
+      "Fictional VAT"
+    ],
+    "install": "Install or download",
+    "title": "Customs Compass",
+    "subtitle": "Follow a fictional shipment from customs declaration to release.",
+    "warning": "Local simulation for Egypt. All amounts are fictional, not current charges. No data is sent and no real payment is made.",
+    "language": "Simulation language",
+    "back": "Back to Atlas",
+    "advanced": "Open the advanced demo (Arabic)",
+    "sources": "Open the source catalogue",
+    "shipment": "Example shipment",
+    "product": "Corrugated cardboard boxes",
+    "code": "Example HS code",
+    "tax": "Fictional total duty and VAT",
+    "status": "Shipment status",
+    "history": "Simulation history",
+    "metrics": "Session metrics",
+    "releaseCount": "Released shipments",
+    "restart": "Start again",
+    "error": "This step couldn’t be completed. Restart the simulation.",
+    "unavailable": "Unavailable",
+    "labels": [
+      "Submit declaration",
+      "Request a correction",
+      "Resubmit for review",
+      "Approve declaration",
+      "Simulate payment",
+      "Release shipment"
+    ],
+    "roles": [
+      "1. Declaration",
+      "2. Customs review",
+      "3. Release and metrics"
+    ],
+    "states": [
+      "Not submitted",
+      "Under review",
+      "Correction requested",
+      "Simulated payment pending",
+      "Simulated payment recorded",
+      "Released in the simulation"
+    ]
+  },
+  "fr": {
+    "breakdown": [
+      "Détail du montant fictif",
+      "Valeur de la facture",
+      "Fret",
+      "Assurance",
+      "Exemple de valeur en douane",
+      "Droits de douane fictifs",
+      "TVA fictive"
+    ],
+    "install": "Installer ou télécharger",
+    "title": "Boussole douanière",
+    "subtitle": "Suivez un envoi fictif de la déclaration en douane à la mainlevée.",
+    "warning": "Simulation locale pour l’Égypte. Tous les montants sont fictifs et ne correspondent pas aux taxes en vigueur. Aucune donnée n’est transmise et aucun paiement réel n’est effectué.",
+    "language": "Langue de la simulation",
+    "back": "Retour à Atlas",
+    "advanced": "Ouvrir la démonstration avancée (en arabe)",
+    "sources": "Ouvrir le catalogue des sources (en anglais)",
+    "shipment": "Exemple d’envoi",
+    "product": "Boîtes en carton ondulé",
+    "code": "Exemple de code SH",
+    "tax": "Total fictif des droits de douane et de la TVA",
+    "status": "État de l’envoi",
+    "history": "Historique de la simulation",
+    "metrics": "Indicateurs de la session",
+    "releaseCount": "Envois ayant obtenu la mainlevée",
+    "restart": "Recommencer",
+    "error": "Cette étape n’a pas pu être effectuée. Redémarrez la simulation.",
+    "unavailable": "Non disponible",
+    "labels": [
+      "Soumettre la déclaration",
+      "Demander une correction",
+      "Soumettre à nouveau pour examen",
+      "Approuver la déclaration",
+      "Simuler le paiement",
+      "Accorder la mainlevée"
+    ],
+    "roles": [
+      "1. Déclaration",
+      "2. Examen douanier",
+      "3. Mainlevée et indicateurs"
+    ],
+    "states": [
+      "Non soumise",
+      "En cours d’examen",
+      "Correction demandée",
+      "Paiement simulé en attente",
+      "Paiement simulé enregistré",
+      "Mainlevée accordée dans la simulation"
+    ]
+  },
 "es":{"breakdown":["Desglose del importe ficticio","Valor de factura","Transporte","Seguro","Valor en aduana de ejemplo","Derechos ficticios","IVA ficticio"],"install":"Instalar o descargar","title":"Brújula aduanera","subtitle":"Sigue un envío ficticio desde la declaración hasta el levante.","warning":"Simulación local de Egipto. Los importes son ficticios: no son una tarifa vigente. No envía datos ni realiza pagos reales.","language":"Idioma de la simulación","back":"Volver a Atlas","advanced":"Abrir la versión avanzada (solo en árabe)","sources":"Abrir el catálogo de fuentes (inglés)","shipment":"Envío de ejemplo","product":"Cajas de cartón","code":"Código HS de ejemplo","tax":"Total ficticio de derechos e IVA","status":"Estado del envío","history":"Historial de la simulación","metrics":"Indicadores de esta sesión","releaseCount":"Envíos liberados","restart":"Reiniciar","error":"No se pudo completar el paso. Reinicia la simulación.","unavailable":"No disponible","labels":["Crear declaración","Solicitar corrección","Reenviar para revisión","Aprobar revisión","Simular el pago","Autorizar el levante"],"roles":["1. Declarante","2. Revisor","3. Levante e indicadores"],"states":["Sin presentar","En revisión","Corrección solicitada","Pendiente de pago simulado","Pago simulado registrado","Levante simulado"]},
 "ru":{"breakdown":["Состав учебной суммы","Стоимость по счёту","Перевозка","Страхование","Учебная таможенная стоимость","Учебная пошлина","Учебный НДС"],"install":"Установить или скачать","title":"Таможенный компас","subtitle":"Проследите путь вымышленного груза от декларации до выпуска.","warning":"Локальная симуляция египетской таможни. Суммы учебные, не действующие ставки. Данные не отправляются, реальные платежи не проводятся.","language":"Язык симуляции","back":"Вернуться в Atlas","advanced":"Открыть расширенную версию (только на арабском)","sources":"Открыть каталог источников (на английском)","shipment":"Учебный груз","product":"Картонные коробки","code":"Пример кода HS","tax":"Учебная сумма пошлины и НДС","status":"Статус груза","history":"История симуляции","metrics":"Показатели этой сессии","releaseCount":"Выпущено грузов","restart":"Начать заново","error":"Не удалось выполнить действие. Начните симуляцию заново.","unavailable":"Недоступно","labels":["Подать декларацию","Запросить исправление","Подать повторно","Одобрить проверку","Смоделировать оплату","Разрешить выпуск"],"roles":["1. Декларант","2. Проверяющий","3. Выпуск и показатели"],"states":["Не подано","На проверке","Запрошено исправление","Ожидается учебная оплата","Учебная оплата учтена","Учебный выпуск"]},
 "hi":{"breakdown":["काल्पनिक राशि का विवरण","चालान का मूल्य","ढुलाई","बीमा","नमूना सीमा शुल्क मूल्य","काल्पनिक सीमा शुल्क","काल्पनिक वैट"],"install":"इंस्टॉल या डाउनलोड करें","title":"सीमा शुल्क कम्पास","subtitle":"घोषणा से निकासी तक एक काल्पनिक खेप की प्रक्रिया देखें।","warning":"मिस्र की सीमा शुल्क प्रक्रिया का स्थानीय सिमुलेशन। रकम काल्पनिक है, लागू शुल्क दर नहीं। कोई डेटा नहीं भेजा जाता और कोई वास्तविक भुगतान नहीं होता।","language":"सिमुलेशन की भाषा","back":"Atlas पर वापस जाएँ","advanced":"विस्तृत संस्करण खोलें (केवल अरबी)","sources":"स्रोतों की सूची खोलें (अंग्रेज़ी में)","shipment":"नमूना खेप","product":"गत्ते के डिब्बे","code":"नमूना HS कोड","tax":"काल्पनिक शुल्क और वैट का कुल","status":"खेप की स्थिति","history":"सिमुलेशन का इतिहास","metrics":"इस सत्र के संकेतक","releaseCount":"निकासी वाली खेपें","restart":"फिर से शुरू करें","error":"यह कदम पूरा नहीं हुआ। सिमुलेशन फिर से शुरू करें।","unavailable":"उपलब्ध नहीं","labels":["घोषणा जमा करें","सुधार का अनुरोध करें","समीक्षा के लिए फिर भेजें","समीक्षा मंज़ूर करें","भुगतान का सिमुलेशन करें","निकासी मंज़ूर करें"],"roles":["1. घोषणाकर्ता","2. समीक्षक","3. निकासी और संकेतक"],"states":["जमा नहीं हुआ","समीक्षा में","सुधार का अनुरोध हुआ","काल्पनिक भुगतान लंबित","काल्पनिक भुगतान दर्ज","काल्पनिक निकासी पूरी"]},

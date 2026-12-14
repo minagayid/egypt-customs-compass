@@ -41,7 +41,7 @@ def destination(slug,lang):
     if slug == "procad":
         return "https://minagayid-procad-tooth-shape-research.static.hf.space/?lang=" + lang
     if slug == "customs":
-        return f"/customs/demo/{lang}/" if lang in {"es","ru","hi","zh-hans","de"} else "/customs/"
+        return "/customs/" if lang=="ar" else f"/customs/demo/{lang}/"
     if slug == "innovator" and lang in {"ar","fr"}:
         return "https://atlas-workbench-backup.pages.dev/innovator/"
     return f"/{slug}/demo/?lang={code}"

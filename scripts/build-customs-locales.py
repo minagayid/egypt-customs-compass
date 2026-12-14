@@ -2,7 +2,7 @@
 from html import escape
 import json
 
-LANGUAGES = {"es": "Español", "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文", "de": "Deutsch"}
+LANGUAGES = {"en": "English", "fr": "Français", "es": "Español", "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文", "de": "Deutsch"}
 
 def make_customs_locale_assets(base):
     copy = json.loads((base / "copy.json").read_text())
@@ -23,6 +23,7 @@ def make_customs_locale_assets(base):
                         for i, label in enumerate(row["roles"]))
         # Data only: escape '<' to prevent an injected closing script element.
         serialized = json.dumps(row, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+        hub = "/projects/customs/" if lang == "en" else f"/{lang}/customs/"
         result[f"customs/demo/{lang}/index.html"] = f'''<!doctype html><html lang="{lang}" dir="ltr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
@@ -30,7 +31,7 @@ def make_customs_locale_assets(base):
 <title>{text["title"]} · Atlas Workbench</title>
 <link rel="stylesheet" href="/customs/demo/style.css"><script src="/customs/workflow.js" defer></script><script src="/customs/demo-tariffs.js" defer></script><script src="/customs/demo/demo.js" defer></script>
 <script type="application/json" id="customs-demo-copy">{serialized}</script>
-</head><body><header><a href="/{lang}/customs/">{text["back"]}</a><nav aria-label="{text["language"]}">{links}</nav></header>
+</head><body><header><a href="{hub}">{text["back"]}</a><nav aria-label="{text["language"]}">{links}</nav></header>
 <main><h1>{text["title"]}</h1><p>{text["subtitle"]}</p><p class="warning">{text["warning"]}</p>
 <div class="overview"><section class="panel"><h2>{text["shipment"]}</h2><dl><dt>{text["product"]}</dt><dd>{text["code"]}: <bdi>481910</bdi></dd><dt>{text["tax"]}</dt><dd id="customs-quote"></dd></dl></section>
 <section class="panel"><h2>{text["status"]}</h2><p id="customs-status" role="status" aria-live="polite"></p></section>
