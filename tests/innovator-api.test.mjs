@@ -11,7 +11,7 @@ test('validates inputs and never forwards invalid query or date',async()=>{
  assert.equal(count,0);
 });
 test('healthy empty papers is partial coverage if the other index times out; patent topic is not healthy zero',async()=>{
- const r=await search(req('solar panel'),'research',u=>u.hostname==='api.crossref.org'?cross():new Promise(()=>{}),15);
+ const r=await search(req('solar panel'),'research',u=>new URL(u).hostname==='api.crossref.org'?cross():new Promise(()=>{}),15);
  assert.equal(r.status,200);
  const d=await r.json();assert.deepEqual(d.sourceStatus.map(s=>s.state),['ok_empty','timeout','not_configured_for_topic']);
  assert.deepEqual(d.coverage,{papers:'partial_sample',patents:'topic_search_unavailable'});
@@ -23,7 +23,7 @@ test('all unavailable is 503, malformed payload never presented as zero',async()
 test('cutoff reaches official providers and excludes missing and newer dates while retaining equality',async()=>{
  const urls=[];
  const r=await search(req('solar panel','2020-01-01','papers'),'research',u=>{
- urls.push(u);return u.hostname==='api.crossref.org'?cross([
+ urls.push(new URL(u));return new URL(u).hostname==='api.crossref.org'?cross([
   {DOI:'10.1234/a',title:['A'],published:{'date-parts':[[2020,1,1]]}},
   {DOI:'10.1234/b',title:['B'],published:{'date-parts':[[2020,1,2]]}},
   {DOI:'10.1234/c',title:['C'],published:{'date-parts':[[2019]]}},

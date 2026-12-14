@@ -21,7 +21,7 @@ export function epoHeader(xml,wanted,url){
  return {id,publicationNumber:id,title:id,inventors:[],dates:{publication},url,source,evidence:{source,url}};
 }
 async function epoPrefix(response){
- if(!response.body||!/^(?:application|text)\/xml(?:;|$)/i.test(response.headers.get('content-type')??''))throw Error('unexpected document format');
+ if(!response.body||!/^(?:application|text)\/xml(?:;|$)/i.test(response.headers.get('content-type')??''))throw Error('upstream_format');
  const reader=response.body.getReader(), decoder=new TextDecoder();let head='',size=0;
  try{
   while(size<8192){const {done,value}=await reader.read();if(done)break;
@@ -47,12 +47,16 @@ async function upstream(source,job,ms){
  try{
   const rows=await Promise.race([job(controller.signal),new Promise((_,reject)=>{clock=setTimeout(()=>{reject(Error('timeout'));controller.abort()},ms)})]);
   return {rows,status:{source,ok:true,state:rows.length?'ok':'ok_empty',count:rows.length}};
- }catch(err){const state=err.message==='timeout'?'timeout':'unavailable';return {rows:[],status:{source,ok:false,state,count:0,error:state}}}
+ }catch(err){const state=err.message==='timeout'?'timeout':'unavailable';const detail=/^(?:upstream_http_\d{3}|upstream_schema|upstream_network|upstream_format)$/.test(err?.message??'')?err.message:state;return {rows:[],status:{source,ok:false,state,count:0,error:detail}}}
  finally{clearTimeout(clock);}
 }
 const disabled=(source,state)=>({rows:[],status:{source,ok:false,state,count:0,error:state}});
-const get=(fetcher,url,signal)=>fetcher(url,{signal,redirect:'error',referrerPolicy:'no-referrer'});
-export async function search(request,mode,fetcher=fetch,ms=7500){
+const platformFetch=(url,options)=>globalThis.fetch(url,options);
+async function get(fetcher,url,signal){
+ try{return await fetcher(String(url),{signal,redirect:'manual',headers:{Accept:'application/json, application/xml'}})}
+ catch{throw Error('upstream_network')}
+}
+export async function search(request,mode,fetcher=platformFetch,ms=7500){
  const p=new URL(request.url).searchParams;
  const q=(p.get('q')??'').trim().replace(/\s+/g,' ');
  const cutoff=p.get('until');
@@ -65,8 +69,8 @@ export async function search(request,mode,fetcher=fetch,ms=7500){
   const u=new URL('https://api.crossref.org/works');
   u.search=new URLSearchParams({'query.bibliographic':q,rows:'5',select:'DOI,title,published,issued'});
   if(cutoff)u.searchParams.set('filter','until-pub-date:'+cutoff);
-  const r=await get(fetcher,u,signal);if(!r.ok)throw Error('upstream');const d=await jsonBounded(r);
-  if(!Array.isArray(d.message?.items))throw Error('upstream schema');
+  const r=await get(fetcher,u,signal);if(!r.ok)throw Error('upstream_http_'+r.status);const d=await jsonBounded(r);
+  if(!Array.isArray(d.message?.items))throw Error('upstream_schema');
   return d.message.items.slice(0,5).map(x=>paper(sources[0],doi(x?.DOI),x?.title?.[0],crossDay(x?.published?.['date-parts']?.[0]),x?.issued?.['date-parts']?.[0]?.[0],doi(x?.DOI))).filter(r=>r&&visible(r));
  },ms),
  upstream(sources[1],async signal=>{
@@ -74,8 +78,8 @@ export async function search(request,mode,fetcher=fetch,ms=7500){
   if(!terms)throw Error('invalid terms');
   const u=new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
   u.search=new URLSearchParams({query:'TITLE_ABS:"'+terms+'" AND SRC:MED'+(cutoff?' AND FIRST_PDATE:[0001-01-01 TO '+cutoff+']':''),format:'json',pageSize:'5',resultType:'core'});
-  const r=await get(fetcher,u,signal);if(!r.ok)throw Error('upstream');const d=await jsonBounded(r);
-  if(!Array.isArray(d.resultList?.result))throw Error('upstream schema');
+  const r=await get(fetcher,u,signal);if(!r.ok)throw Error('upstream_http_'+r.status);const d=await jsonBounded(r);
+  if(!Array.isArray(d.resultList?.result))throw Error('upstream_schema');
   return d.resultList.result.slice(0,5).map(x=>paper(sources[1],/^\d{1,18}$/.test(x?.pmid??'')?x.pmid:null,x?.title,day(x?.firstPublicationDate),x?.pubYear,doi(x?.doi))).filter(r=>r&&visible(r));
  },ms)]:[];
  const exact=q.toUpperCase().replace(/[ -]/g,'').match(/^EP(\d{7})([AB][1-9])$/);
@@ -83,7 +87,7 @@ export async function search(request,mode,fetcher=fetch,ms=7500){
   const stem='https://data.epo.org/publication-server/rest/v1.2/patents/EP'+exact[1]+'NW'+exact[2]+'/document.';
   const r=await get(fetcher,stem+'xml',signal);
   if(r.status===404)return [];
-  if(!r.ok)throw Error('upstream');
+  if(!r.ok)throw Error('upstream_http_'+r.status);
   const row=epoHeader(await epoPrefix(r),exact[0],stem+'html');
   return !cutoff||row.dates.publication<=cutoff?[row]:[];
  },ms):disabled(sources[2],'not_configured_for_topic');
@@ -96,5 +100,5 @@ export async function search(request,mode,fetcher=fetch,ms=7500){
   sources:[...new Set([...papers,...patents].map(x=>x.source))],sourceStatus,
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
    patents:paperOnly?'not_requested':!exact?'topic_search_unavailable':patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
-  evidenceBoundary:boundary,...(ok?{}:{error:'No selected index could complete this request. Topic patent search is not configured.'})},ok?200:503);
+  evidenceBoundary:boundary,...(ok?{}:{error:!paperOnly&&!exact?'Patent topic search is not configured. Check source statuses for any selected paper indexes.':'No selected index could complete this request.'})},ok?200:503);
 }
