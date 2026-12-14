@@ -19,12 +19,14 @@ function renderStatuses(){
  el('dossierStatus').textContent=(message?tx(message):'')+suffix;
  const [research='',tail='']=researchMessage;
  const counts=sourceStates.map(({ok,n},i)=>sources[i]+': '+(ok?n+' '+tx('records'):tx('unavailable'))).join(' · ');
- el('researchStatus').textContent=searching?tx('Searching public indexes…'):[counts, research?tx(research)+tail:(!results.length&&counts?tx('No usable records returned.'):'')].filter(Boolean).join(' · ');
+ const usable=sourceStates.some(({ok})=>ok);
+ const papers=usable?tx('Unique papers')+': '+results.length:'';
+ el('researchStatus').textContent=searching?tx('Searching public indexes…'):[counts,papers,research?tx(research)+tail:(!results.length&&usable?tx('No usable records returned.'):'')].filter(Boolean).join(' · ');
 }
 function syncAttachButtons(){
  results.forEach((p,i)=>{
   const b=el('attach-'+i);if(!b)return;
-  const has=evidence.some(x=>x.url===p.url);
+  const has=evidence.some(x=>includesSources(x,p));
   b.textContent=tx(has?'Attached':'Attach');
   b.setAttribute('aria-disabled',String(has));
  });
@@ -33,21 +35,76 @@ function renderResults(){
  renderList('results',results,(row,p,i)=>{
   addPaper(row,p);
   row.append(option('attach-'+i,'Attach',()=>{
-   if(evidence.some(x=>x.url===p.url))return;
-   evidence.push(p);renderEvidence();setMessage('researchStatus','Attached: ',p.title);
+   if(evidence.some(x=>includesSources(x,p)))return;
+   evidence=groupPapers([...evidence,p]);renderEvidence();setMessage('researchStatus','Attached: ',p.title);
   }));
  });
  syncAttachButtons();
 }
 function readStore(){try{const raw=JSON.parse(localStorage.getItem(STORE)||'{}');return raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{}}catch{return {}}}
+const doiPattern=/^10\.\d{4,9}\/[\w.()\/:;+%_-]+$/i;
+function normalizeDoi(id){return typeof id==='string'&&id.length<=450&&doiPattern.test(id.trim())?id.trim().toLowerCase():null}
 function safeUrl(source,id){
- if(source==='Crossref'&&/^10\.\d{4,9}\/[\w.()\/:;+%_-]+$/i.test(id))return 'https://doi.org/'+id.split('/').map(encodeURIComponent).join('/');
- if(source==='Europe PMC'&&/^\d+$/.test(id))return 'https://europepmc.org/article/MED/'+id;
+ if(source==='Crossref'&&normalizeDoi(id))return 'https://doi.org/'+id.split('/').map(encodeURIComponent).join('/');
+ if(source==='Europe PMC'&&/^\d{1,18}$/.test(id))return 'https://europepmc.org/article/MED/'+id;
  return null;
 }
-function paper(source,id,title,year){
- const url=safeUrl(source,String(id??''));if(!url||typeof title!=='string'||!title.trim())return null;
- return {source,id:String(id),title:title.trim().slice(0,450),year:/^\d{4}$/.test(String(year))?String(year):'',url};
+function sourceLink(source,id){
+ id=source==='Crossref'?normalizeDoi(id):String(id??'');
+ const url=safeUrl(source,id);return url?{source,id,url}:null;
+}
+function paper(source,id,title,year,reportedDoi=null){
+ const link=sourceLink(source,id);if(!link||typeof title!=='string'||!title.trim())return null;
+ const doi=source==='Crossref'?link.id:normalizeDoi(reportedDoi);
+ return {...link,doi,title:title.trim().slice(0,450),year:/^\d{4}$/.test(String(year))?String(year):'',sources:[link]};
+}
+function sameWork(a,b){
+ // Prefer verified DOI equality. Conflicting known DOIs are never merged.
+ if(a.doi&&b.doi)return a.doi===b.doi;
+ return a.sources.some(x=>b.sources.some(y=>x.url===y.url));
+}
+function includesSources(a,b){
+ return sameWork(a,b)&&b.sources.every(x=>a.sources.some(y=>y.url===x.url));
+}
+function mergePaper(a,b){
+ const map=new Map([...a.sources,...b.sources].map(x=>[x.url,x]));
+ return {...a,doi:a.doi||b.doi,sources:[...map.values()]};
+}
+function groupPapers(papers){
+ const known=new Map(),unknown=new Map();
+ for(const [index,record] of papers.entries()){
+  if(!record)continue;
+  const map=record.doi?known:unknown,key=record.doi||record.url;
+  const prior=map.get(key);
+  map.set(key,{index:prior?.index??index,paper:prior?mergePaper(prior.paper,record):record});
+ }
+ const byUrl=new Map();
+ for(const entry of known.values()){
+  for(const {url} of entry.paper.sources){
+   if(!byUrl.has(url))byUrl.set(url,[]);
+   byUrl.get(url).push(entry);
+  }
+ }
+ const separate=[];
+ for(const [url,entry] of unknown){
+  const matches=byUrl.get(url);
+  // A legacy same-PMID record can join exactly one DOI; ambiguous links cannot bridge.
+  if(matches?.length!==1){separate.push(entry);continue;}
+  const match=matches[0];
+  match.paper=match.index<=entry.index?mergePaper(match.paper,entry.paper):mergePaper(entry.paper,match.paper);
+  match.index=Math.min(match.index,entry.index);
+ }
+ return [...known.values(),...separate].sort((a,b)=>a.index-b.index).map(x=>x.paper);
+}
+function fromSaved(p){
+ if(!p||typeof p!=='object')return null;
+ const primary=paper(p.source,p.id,p.title,p.year,p.doi);
+ if(!primary||!Array.isArray(p.sources)||!primary.doi)return primary;
+ return p.sources.slice(0,10).reduce((result,item)=>{
+  const link=item&&sourceLink(item.source,item.id);
+  if(!link||(link.source==='Crossref'&&link.id!==primary.doi))return result;
+  return mergePaper(result,{doi:primary.doi,sources:[link]});
+ },primary);
 }
 function option(id,text,fn){const b=document.createElement('button');b.type='button';b.id=id;b.textContent=tx(text);b.addEventListener('click',fn);return b}
 function displayMode(next,reset){
@@ -64,7 +121,14 @@ function renderList(target,items,format){
 }
 function addPaper(row,record){
  const a=document.createElement('a');a.href=record.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=record.title;row.append(a);
- const details=document.createElement('small');details.textContent=[record.source,record.year].filter(Boolean).join(' · ');row.append(details);
+ const details=document.createElement('small');
+ record.sources.forEach(({source,url},i)=>{
+  if(i)details.append(' · ');
+  if(record.sources.length===1){details.append(source);return;}
+  const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source;details.append(link);
+ });
+ if(record.year)details.append(' · '+record.year);
+ row.append(details);
 }
 function renderEvidence(){renderList('evidence',evidence,(row,p,i)=>{addPaper(row,p);row.append(option('remove-'+i,'Remove',()=>{
  evidence.splice(i,1);renderEvidence();setMessage('researchStatus','');
@@ -73,7 +137,7 @@ function renderEvidence(){renderList('evidence',evidence,(row,p,i)=>{addPaper(ro
 }))});syncAttachButtons()}
 function renderSaved(){renderList('saved',Object.values(saved).filter(o=>o&&Object.hasOwn(modes,o.mode)&&o.fields&&o.id).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))), (row,d,i)=>{
  row.append(option('load-'+i,String(d.fields.name||tx('Untitled')).slice(0,160),()=>{
-  displayMode(d.mode,false);dossierId=d.id;evidence=Array.isArray(d.evidence)?d.evidence.map(p=>p&&paper(p.source,p.id,p.title,p.year)).filter(Boolean):[];
+  displayMode(d.mode,false);dossierId=d.id;evidence=Array.isArray(d.evidence)?groupPapers(d.evidence.map(fromSaved)):[];
   fields.forEach(x=>el(x).value=String(d.fields[x]??'').slice(0,2500));renderEvidence();setMessage('researchStatus','');setMessage('dossierStatus','Reopened from this browser.');el('workflow').scrollIntoView();
  }));
  row.append(' · '+tx(modes[d.mode].title));
@@ -84,7 +148,7 @@ function sourceRecords(rows){
  return rows;
 }
 async function crossref(q){const u=new URL('https://api.crossref.org/works');u.search=new URLSearchParams({'query.bibliographic':q,rows:'5',select:'DOI,title,issued'});const d=await getJSON(u);return sourceRecords(d.message?.items).map(x=>paper('Crossref',x.DOI,x.title?.[0],x.issued?.['date-parts']?.[0]?.[0])).filter(Boolean)}
-async function europe(q){const u=new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');u.search=new URLSearchParams({query:'TITLE_ABS:('+q+') AND SRC:MED',format:'json',pageSize:'5'});const d=await getJSON(u);return sourceRecords(d.resultList?.result).map(x=>paper('Europe PMC',x.pmid,x.title,x.pubYear)).filter(Boolean)}
+async function europe(q){const u=new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');u.search=new URLSearchParams({query:'TITLE_ABS:('+q+') AND SRC:MED',format:'json',pageSize:'5'});const d=await getJSON(u);return sourceRecords(d.resultList?.result).map(x=>paper('Europe PMC',x.pmid,x.title,x.pubYear,x.doi)).filter(Boolean)}
 if(typeof document!=='undefined'){
  const refreshLocale=(x, persist=false)=>{
   setUiLocale(x,persist);
@@ -111,7 +175,7 @@ if(typeof document!=='undefined'){
   renderResults();renderStatuses();
   try {
    const responses=await Promise.allSettled([crossref(q),europe(q)]);
-   results=responses.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+   results=groupPapers(responses.flatMap(x=>x.status==='fulfilled'?x.value:[]));
    sourceStates=responses.map(x=>({ok:x.status==='fulfilled',n:x.status==='fulfilled'?x.value.length:0}));
    renderResults();
   }finally{
@@ -120,4 +184,4 @@ if(typeof document!=='undefined'){
   }
  });
 }
-if(typeof module!=='undefined')module.exports={modes,allowedTopics,paper,safeUrl,crossref,europe};
+if(typeof module!=='undefined')module.exports={modes,allowedTopics,paper,safeUrl,crossref,europe,groupPapers,fromSaved};
