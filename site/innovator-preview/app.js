@@ -18,7 +18,7 @@ function renderStatuses(){
  const [message='',suffix='']=dossierMessage;
  el('dossierStatus').textContent=(message?tx(message):'')+suffix;
  const [research='',tail='']=researchMessage;
- const counts=sourceStates.map(({ok,n},i)=>sources[i]+': '+(ok?n+' '+tx('records'):tx('unavailable'))).join(' · ');
+ const counts=sourceStates.map(({ok,n,state},i)=>sources[i]+': '+(ok?n+' '+tx('records'):tx(state==='timeout'?'Timed out':'unavailable'))).join(' · ');
  const usable=sourceStates.some(({ok})=>ok);
  const papers=usable?tx('Unique papers')+': '+results.length+' · '+tx('Visible papers')+': '+shownResults().length:'';
  el('researchStatus').textContent=searching?tx('Searching public indexes…'):[counts,papers,research?tx(research)+tail:(!results.length&&usable?tx('No usable records returned.'):'')].filter(Boolean).join(' · ');
@@ -197,6 +197,13 @@ if(typeof document!=='undefined'){
   const q=buildPatentQuery(Object.fromEntries(patentInputs.map(k=>[k,el('patent-'+k).value])));
   el('patent-query').value=q||'';
   el('patent-copy').hidden=!q;
+  const exact=el('patent-publication').value.trim().toUpperCase().replace(/[ -]/g,'');
+  const date=el('patent-cutoff').value;
+  const lookup=el('patent-exact');
+  lookup.hidden=!/^EP\d{7}[AB][1-9]$/.test(exact)||(date&&!validDay(date));
+  if(!lookup.hidden)lookup.href='/api/patent?'+new URLSearchParams({q:exact,...(date?{until:date}:{})});
+  else lookup.removeAttribute('href');
+
   el('patent-status').textContent=q?'':tx(patentMessage);
  }
  for(const field of patentInputs)el('patent-'+field).addEventListener('input',refreshPatent);
@@ -236,17 +243,32 @@ if(typeof document!=='undefined'){
   const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='innovator-dossier.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setMessage('dossierStatus','JSON download requested.');
  });
  el('search').addEventListener('submit',async e=>{
-  e.preventDefault();const q=el('topic').value;if(searching||!allowedTopics.has(q))return;
+  e.preventDefault();if(searching)return;
+  const own=el('public-topic').value.trim();
+  const q=own||el('topic').value;
+  if((!own&&!allowedTopics.has(q))||q.length>120||!/[\p{L}\p{N}]/u.test(q)||!/^[\p{L}\p{N}\p{M} .,'()+&/-]+$/u.test(q)){
+   setMessage('researchStatus','Use up to 120 public characters with no URL or markup.');return;
+  }
   searching=true;results=[];sourceStates=[];researchMessage=[];
-  el('searchButton').disabled=true;el('topic').disabled=true;el('results').setAttribute('aria-busy','true');
+  el('searchButton').disabled=true;el('topic').disabled=true;el('public-topic').disabled=true;el('results').setAttribute('aria-busy','true');
   renderResults();renderStatuses();
   try {
-   const responses=await Promise.allSettled([crossref(q),europe(q)]);
-   results=groupPapers(responses.flatMap(x=>x.status==='fulfilled'?x.value:[]));
-   sourceStates=responses.map(x=>({ok:x.status==='fulfilled',n:x.status==='fulfilled'?x.value.length:0}));
+   const params=new URLSearchParams({q,scope:'papers'});
+   const cutoff=validDay(el('result-cutoff').value);if(cutoff)params.set('until',cutoff);
+   const response=await fetch('/api/research?'+params,{signal:AbortSignal.timeout(10000),credentials:'omit',referrerPolicy:'no-referrer'});
+   if(response.status!==200&&response.status!==503)throw Error('unexpected response');
+   const data=await response.json();
+   if(!Array.isArray(data.papers)||!Array.isArray(data.sourceStatus))throw Error('unexpected response');
+   results=groupPapers(data.papers.slice(0,10).filter(x=>sources.includes(x?.source)).map(x=>paper(x.source,x.id,x.title,x.year,x.doi,x.publicationDate)).filter(Boolean));
+   sourceStates=sources.map(source=>{
+    const row=data.sourceStatus.find(x=>x.source===source);
+    return {ok:row?.ok===true,n:Number.isInteger(row?.count)?row.count:0,state:row?.state};
+   });
    renderResults();
+  }catch{
+   sourceStates=sources.map(()=>({ok:false,n:0}));
   }finally{
-   searching=false;el('searchButton').disabled=false;el('topic').disabled=false;
+   searching=false;el('searchButton').disabled=false;el('topic').disabled=false;el('public-topic').disabled=false;
    el('results').setAttribute('aria-busy','false');renderStatuses();
   }
  });

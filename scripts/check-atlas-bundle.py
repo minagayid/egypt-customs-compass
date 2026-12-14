@@ -97,7 +97,7 @@ with ZipFile(argv[1]) as bundle:
     must("Cache-Control: no-store" in read("_headers") and "cache:'no-store'" in read("install/sw.js"), "Install page freshness contract missing")
     must(Page(read("procad/index.html")).frames == ["https://minagayid-procad-tooth-shape-research.static.hf.space/"], "ProCAD origin changed")
     must(all("vercel.app" not in read(n).lower() for n in names if n.endswith(".html")), "Found a Vercel dependency")
-    must(json.loads(read("_routes.json")) == {"version":1,"include":["/api/tariff"],"exclude":[]}, "Unexpected function routes")
+    must(json.loads(read("_routes.json")) == {"version":1,"include":["/api/tariff", "/api/research", "/api/patent"],"exclude":[]}, "Unexpected function routes")
     must("minagayid-procad-tooth-shape-research.static.hf.space" in read("_headers"), "ProCAD frame policy missing")
     must(all(n in names for n in ("customs/index.html", "customs/app.js", "customs/historical-rates-2022.json", "customs/duty-reference.html")), "Customs demo files missing")
     must("/data/en/" in root.links and "/data/" in Page(read("ar/index.html")).links, "Missing Atlas data-index link")

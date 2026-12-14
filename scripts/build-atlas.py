@@ -43,7 +43,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     z.writestr('atlas.css',css)
     for name, content in make_data_assets(root / 'atlas-data').items():
         z.writestr(name, content)
-    z.writestr('_routes.json','{"version":1,"include":["/api/tariff"],"exclude":[]}')
+    z.writestr('_routes.json','{"version":1,"include":["/api/tariff","/api/research","/api/patent"],"exclude":[]}')
     for i,(slug,title,label,desc,url) in enumerate(apps,1):
         if slug in {"innovator", "genopedia", "homzdoctor"}:
             body = f'<header>{brand}</header><main><h1>{escape(title)}</h1><p>{escape(desc)}</p><p><a href="{escape(url, quote=True)}"><strong>Open the Cloudflare demo ↗</strong></a></p><p><a href="/data/#{slug}">Data sources</a></p></main>'

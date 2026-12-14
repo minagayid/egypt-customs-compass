@@ -68,7 +68,8 @@ jobs:
         run: |
           latest=$(git ls-remote https://github.com/minagayid/egypt-customs-compass.git refs/heads/main | cut -f1)
           test "$latest" = "$GITHUB_SHA" || { echo "::error::Main has changed"; exit 1; }
-          mkdir -p "$RUNNER_TEMP/functions/api"
-          cp functions/api/tariff.js "$RUNNER_TEMP/functions/api/"
+          mkdir -p "$RUNNER_TEMP/functions/api" "$RUNNER_TEMP/functions/_lib"
+          cp functions/api/{tariff,research,patent}.js "$RUNNER_TEMP/functions/api/"
+          cp functions/_lib/innovator-lib.mjs "$RUNNER_TEMP/functions/_lib/"
           cd "$RUNNER_TEMP"
           ./cli/node_modules/.bin/wrangler pages deploy atlas --project-name=atlasworkbench --branch=main --commit-hash="$GITHUB_SHA"
