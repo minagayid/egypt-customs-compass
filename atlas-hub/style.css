@@ -37,3 +37,11 @@
 @media(max-width:620px){.top{row-gap:.55rem}.tools{row-gap:.3rem;margin-inline-start:auto}}
 @media(max-width:350px){.tools{gap:.4rem}.locale-menu summary,.theme-control select{font-size:.82rem}}
 @media(max-width:620px){.tools{position:relative}.locale-menu{position:static}}
+
+/* On narrow screens the expanded picker takes space rather than covering project tabs. */
+@media(max-width:620px){
+  .tools:has(.locale-menu[open]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);flex:0 0 100%;align-items:start}
+  .tools:has(.locale-menu[open]) .locale-menu .langs{position:static;inline-size:100%;max-width:none;margin-block-start:.4rem}
+  .tools:has(.locale-menu[open]) .theme-control select{inline-size:100%;text-overflow:ellipsis}
+  .tools:has(.locale-menu[open]) .locale-menu summary{width:max-content;max-width:100%}
+}
