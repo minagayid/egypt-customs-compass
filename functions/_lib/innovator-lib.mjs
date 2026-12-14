@@ -1,5 +1,5 @@
 const boundary='Public records for research navigation, not findings of novelty or patentability.';
-const sources=['Crossref','Europe PMC','EPO Publication Server'];
+const sources=['Crossref','Europe PMC','EPO Publication Server','EPO Linked Open Data'];
 const day=s=>{if(!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(s??''))return null;const d=new Date(s+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s?s:null};
 const crossDay=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isInteger)?day(p.map((v,i)=>String(v).padStart(i?2:4,'0')).join('-')):null;
 const doi=v=>typeof v==='string'&&v.length<=450&&/^10\.\d{4,9}\/[\w.()\/:;+%_-]+$/i.test(v)?v.toLowerCase():null;
@@ -52,9 +52,45 @@ async function upstream(source,job,ms){
 }
 const disabled=(source,state)=>({rows:[],status:{source,ok:false,state,count:0,error:state}});
 const platformFetch=(url,options)=>globalThis.fetch(url,options);
-async function get(fetcher,url,signal){
- try{return await fetcher(String(url),{signal,redirect:'manual',headers:{Accept:'application/json, application/xml'}})}
+async function get(fetcher,url,signal,accept='application/json, application/xml'){
+ try{return await fetcher(String(url),{signal,redirect:'manual',headers:{Accept:accept}})}
  catch{throw Error('upstream_network')}
+}
+export function topicTerms(q){
+ const words=q.toLowerCase().trim().split(/ +/);
+ if(words.length>5||words.includes('or')||words.includes('not')||!words.every(w=>/^[a-z][a-z0-9]{2,23}$/.test(w)))return [];
+ return [...new Set(words)].filter(w=>!['and','the','for','with','not','any','from','this','that','are','has','was'].includes(w));
+}
+function linkedTopicQuery(terms,cutoff){
+ // Terms only come from the allowlist above, never from user-supplied SPARQL.
+ return `PREFIX patent: <http://data.epo.org/linked-data/def/patent/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX text: <http://jena.apache.org/text#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?pub ?title ?when WHERE {
+ ?pub text:query ( dcterms:abstract "(${terms.join(' AND ')})" 60 ) ;
+      a patent:Publication ;
+      patent:titleOfInvention ?title ;
+      patent:publicationDate ?when .
+ FILTER(langMatches(lang(?title), "en"))
+ FILTER(STRSTARTS(STR(?pub), "http://data.epo.org/linked-data/data/publication/EP/"))
+ ${cutoff?`FILTER(?when <= "${cutoff}"^^xsd:date)`:''}
+} LIMIT 8`;
+}
+function linkedTopicRows(bindings,cutoff){
+ if(!Array.isArray(bindings))throw Error('upstream_schema');
+ const rows=new Map();
+ for(const b of bindings.slice(0,8)){
+  const path=b?.pub?.type==='uri'&&b.pub.value?.match(/^https?:\/\/data\.epo\.org\/linked-data\/data\/publication\/EP\/(\d{7})\/([AB][1-9])\/(-|\d{4}-\d{2}-\d{2})$/);
+  const publication=day(b?.when?.value),title=str(b?.title?.value);
+  if(!path||!publication||!title)continue;
+  if((path[3]!=='-'&&path[3]!==publication)||(cutoff&&publication>cutoff))continue;
+  const id='EP'+path[1]+path[2],url='https://data.epo.org/publication-server/rest/v1.2/patents/EP'+path[1]+'NW'+path[2]+'/document.html';
+  const metadataUrl='https://data.epo.org/linked-data/data/publication/EP/'+path[1]+'/'+path[2]+'/'+path[3],source=sources[3];
+  rows.set(id+'|'+publication,{id,publicationNumber:id,title,inventors:[],dates:{publication},url,source,evidence:{source,url,metadataUrl}});
+ }
+ if(bindings.length&&rows.size===0&&(!cutoff||!bindings.some(b=>day(b?.when?.value)>cutoff)))throw Error('upstream_schema');
+ return [...rows.values()].sort((a,b)=>b.dates.publication.localeCompare(a.dates.publication));
 }
 export async function search(request,mode,fetcher=platformFetch,ms=7500){
  const p=new URL(request.url).searchParams;
@@ -83,6 +119,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
   return d.resultList.result.slice(0,5).map(x=>paper(sources[1],/^\d{1,18}$/.test(x?.pmid??'')?x.pmid:null,x?.title,day(x?.firstPublicationDate),x?.pubYear,doi(x?.doi))).filter(r=>r&&visible(r));
  },ms)]:[];
  const exact=q.toUpperCase().replace(/[ -]/g,'').match(/^EP(\d{7})([AB][1-9])$/);
+ const terms=mode==='patent'&&!exact?topicTerms(q):[];
  const patentJob=paperOnly?null:exact?upstream(sources[2],async signal=>{
   const stem='https://data.epo.org/publication-server/rest/v1.2/patents/EP'+exact[1]+'NW'+exact[2]+'/document.';
   const r=await get(fetcher,stem+'xml',signal);
@@ -90,7 +127,14 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
   if(!r.ok)throw Error('upstream_http_'+r.status);
   const row=epoHeader(await epoPrefix(r),exact[0],stem+'html');
   return !cutoff||row.dates.publication<=cutoff?[row]:[];
- },ms):disabled(sources[2],'not_configured_for_topic');
+ },ms):terms.length?upstream(sources[3],async signal=>{
+  const u=new URL('https://data.epo.org/linked-data/query');
+  u.searchParams.set('query',linkedTopicQuery(terms,cutoff));
+  const r=await get(fetcher,u,signal,'application/sparql-results+json');
+  if(!r.ok)throw Error('upstream_http_'+r.status);
+  const d=await jsonBounded(r);
+  return linkedTopicRows(d.results?.bindings,cutoff);
+ },ms):disabled(sources[3],mode==='patent'?'unsupported_topic':'not_requested_for_topic');
  const paired=await Promise.all([...jobs,...(patentJob?[patentJob]:[])]);
  const paperRuns=paired.slice(0,jobs.length), patentRuns=paired.slice(jobs.length);
  const papers=paperRuns.flatMap(x=>x.rows), patents=patentRuns.flatMap(x=>x.rows);
@@ -99,6 +143,6 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
  return json({query:q,results:[...papers,...patents.map(x=>({...x,authors:x.inventors,year:Number(x.dates.publication.slice(0,4)),venue:'Patent record'}))],papers,patents,
   sources:[...new Set([...papers,...patents].map(x=>x.source))],sourceStatus,
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
-   patents:paperOnly?'not_requested':!exact?'topic_search_unavailable':patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
-  evidenceBoundary:boundary,...(ok?{}:{error:!paperOnly&&!exact?'Patent topic search is not configured. Check source statuses for any selected paper indexes.':'No selected index could complete this request.'})},ok?200:503);
+   patents:paperOnly?'not_requested':terms.length?patentRuns.some(x=>x.status.ok)?'bounded_ep_english_abstract_sample':'unavailable':!exact?'topic_search_unavailable':patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
+  evidenceBoundary:boundary,...(ok?{}:{error:!paperOnly&&!exact&&!terms.length?'Use one to five English keywords on /api/patent for an EPO sample, or provide an exact EP publication number.':'No selected index could complete this request.'})},ok?200:503);
 }

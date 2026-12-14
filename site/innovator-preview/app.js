@@ -206,7 +206,44 @@ if(typeof document!=='undefined'){
 
   el('patent-status').textContent=q?'':tx(patentMessage);
  }
- for(const field of patentInputs)el('patent-'+field).addEventListener('input',refreshPatent);
+ let patentRun=0, patentRows=[], patentNotice='', patentBusy=false;
+ function renderPatentTopic(){
+  const status=el('patent-topic-state');
+  status.textContent=patentBusy?tx('Searching public indexes…'):patentNotice?tx(patentNotice):patentRows.length?tx('European publications in this sample')+': '+patentRows.length:'';
+  el('patent-topic-results').replaceChildren(...patentRows.map(({id,title,date,url})=>{
+   const li=document.createElement('li'),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;li.append(a,document.createTextNode(' · '+id+' · '+date));return li;
+  }));
+ }
+ for(const field of patentInputs)el('patent-'+field).addEventListener('input',()=>{
+  refreshPatent();
+  if(field==='phrase'||field==='cutoff'){++patentRun;patentRows=[];patentNotice='';patentBusy=false;el('patent-topic-search').disabled=false;renderPatentTopic();}
+ });
+ el('patent-topic-search').addEventListener('click',async()=>{
+  const id=++patentRun,phrase=el('patent-phrase').value.trim();
+  const words=phrase.toLowerCase().split(/ +/),date=el('patent-cutoff').value;
+  patentRows=[];patentNotice='';
+  if(!words.every(w=>/^[a-z][a-z0-9]{2,23}$/.test(w))||words.length>5||words.some(w=>w==='not'||w==='or')||!words.some(w=>!['and','the','for','with','from','this','that','any','are','has','was'].includes(w))){
+   patentNotice='Use one to five English keywords.';renderPatentTopic();return;
+  }
+  const params=new URLSearchParams({q:phrase,...(validDay(date)?{until:date}:{})});
+  patentBusy=true;el('patent-topic-search').disabled=true;renderPatentTopic();
+  try{
+   const r=await fetch('/api/patent?'+params,{signal:AbortSignal.timeout(10000),credentials:'omit',referrerPolicy:'no-referrer'});
+   const d=await r.json();if(id!==patentRun)return;
+   if(!r.ok)patentNotice=d.sourceStatus?.some(x=>x.state==='timeout')?'Timed out':'unavailable';
+   else if(d.coverage?.patents!=='bounded_ep_english_abstract_sample'||!Array.isArray(d.patents))patentNotice='unavailable';
+   else {
+    patentRows=d.patents.slice(0,8).flatMap(x=>{
+     const match=String(x?.id??'').match(/^EP(\d{7})([AB][1-9])$/),date=validDay(x?.dates?.publication);
+     if(!match||!date||typeof x.title!=='string')return [];
+     return [{id:x.id,title:x.title.slice(0,450),date,url:'https://data.epo.org/publication-server/rest/v1.2/patents/EP'+match[1]+'NW'+match[2]+'/document.html'}];
+    });
+    if(!patentRows.length)patentNotice=d.patents.length?'unavailable':'No matches in this bounded sample.';
+   }
+  }catch{if(id===patentRun)patentNotice='unavailable'}
+  finally{if(id===patentRun){patentBusy=false;el('patent-topic-search').disabled=false;renderPatentTopic();}}
+ });
+
  el('patent-copy').addEventListener('click',async()=>{
   const output=el('patent-query');
   if(!output.value)return;
@@ -221,7 +258,7 @@ if(typeof document!=='undefined'){
  const refreshLocale=(x, persist=false)=>{
   setUiLocale(x,persist);
   ['develop','discover'].forEach(k=>el(k).textContent=tx(modes[k].title));
-  displayMode(mode,false);renderSaved();renderEvidence();renderResults();renderStatuses();refreshPatent();renderBrief();
+  displayMode(mode,false);renderSaved();renderEvidence();renderResults();renderStatuses();refreshPatent();renderBrief();renderPatentTopic();
  };
  for(const id of ['result-title','result-cutoff'])el(id).addEventListener('input',()=>{renderResults();renderStatuses()});
  el('evidence-plan').addEventListener('click',()=>el('test').focus());
