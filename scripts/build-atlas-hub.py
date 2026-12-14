@@ -57,6 +57,13 @@ def make_hub_assets(base, apps):
                 target = f'/customs/demo/{lang}/' if slug == 'customs' and lang in {'es', 'ru', 'hi', 'zh-hans'} else targets[slug]
                 if slug == 'innovator' and lang in {'es', 'ru', 'hi', 'zh-hans'}:
                     target = f'/innovator/demo/?lang={"zh-Hans" if lang == "zh-hans" else lang}'
+                if lang in {'es', 'ru', 'hi', 'zh-hans'}:
+                    if slug == 'homzdoctor':
+                        target = f'/homzdoctor/demo/?lang={lang}'
+                    elif slug == 'procad':
+                        target = targets[slug] + f'?lang={lang}'
+                    elif slug == 'genopedia':
+                        target = f'https://genopedia-structure-atlas.pages.dev/?lang={lang}'
                 actions = (f'<a class="primary" href="{escape(target,quote=True)}">{open_app}</a>'
                            f'<a href="{data_link}">{sources}</a>')
                 info = f'<section class="note" aria-label="{note}"><p><strong>{note}.</strong> {limitation}</p><a href="{route(lang)}">{back}</a></section>'

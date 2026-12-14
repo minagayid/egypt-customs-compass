@@ -55,6 +55,13 @@ with ZipFile(argv[1]) as bundle:
             target = f'/customs/demo/{locale}/' if slug == 'customs' and locale in {'es', 'ru', 'hi', 'zh-hans'} else dest
             if slug == 'innovator' and locale in {'es', 'ru', 'hi', 'zh-hans'}:
                 target = f'/innovator/demo/?lang={"zh-Hans" if locale == "zh-hans" else locale}'
+            if locale in {'es', 'ru', 'hi', 'zh-hans'}:
+                if slug == 'homzdoctor':
+                    target = f'/homzdoctor/demo/?lang={locale}'
+                elif slug == 'procad':
+                    target = dest + f'?lang={locale}'
+                elif slug == 'genopedia':
+                    target = f'https://genopedia-structure-atlas.pages.dev/?lang={locale}'
             must(target in app_page.links and not app_page.frames and f'lang="{locale}"' in app_html, "Localized app launch missing")
             must('/atlas-theme.js' in app_html and app_html.count('aria-current="page"') == 2, "Incorrect theme or selection state")
             must({f"/{'projects' if lang == 'en' else lang}/{slug}/" for lang in locales} <= set(app_page.links), "Language change loses selected project")

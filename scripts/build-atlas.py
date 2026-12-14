@@ -58,6 +58,10 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         path = root / "site" / "innovator-preview" / filename
         assert path.is_file() and not path.is_symlink()
         z.write(path, "innovator/demo/" + filename)
+    for filename in ("index.html", "visit.js", "copy.js", "visit.css"):
+        path = root / "site" / "homz-visits" / filename
+        assert path.is_file() and not path.is_symlink()
+        z.write(path, "homzdoctor/demo/" + filename)
     z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
     z.writestr('_redirects','/omzdoctor /homzdoctor/ 302\n')
     z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for slug,*_,url in apps if slug == 'procad' and url)+'\n')
