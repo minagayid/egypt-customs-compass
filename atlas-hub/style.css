@@ -10,3 +10,30 @@
 [dir=rtl] .eyebrow,[dir=rtl] .hero h1{letter-spacing:normal}
 @media(max-width:620px){.top{gap:.3rem}.hero{grid-template-columns:1fr}.hero-art{display:none}.tabbar a{font-size:.82rem;padding-inline:.45rem}.tools{gap:.45rem}}
 @media(prefers-reduced-motion:no-preference){.card,.tabbar a{transition:background-color .15s ease}}
+
+/* Compact, keyboard-friendly preferences. The native language disclosure also works without JS. */
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tools{gap:.55rem;flex-wrap:nowrap;min-width:0;max-width:100%}
+.locale-menu,.theme-control{position:relative;min-width:0}
+.locale-menu summary,.theme-control select{height:44px;border:1px solid var(--line);border-radius:.75rem;background:var(--paper);color:var(--ink);font:650 .88rem/1.15 system-ui,sans-serif}
+.locale-menu summary{display:flex;align-items:center;gap:.36rem;padding-inline:.55rem;cursor:pointer;white-space:nowrap;list-style:none}
+.locale-menu summary::-webkit-details-marker{display:none}
+.locale-menu summary:hover,.theme-control select:hover{background:var(--hover)}
+.locale-menu summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.tools svg{width:1.05rem;height:1.05rem;flex:none;pointer-events:none}
+.locale-menu[open] summary>svg:last-child{transform:rotate(180deg)}
+.locale-menu .langs{position:absolute;z-index:3;inset-block-start:calc(100% + .45rem);inset-inline-end:0;display:grid;gap:.15rem;width:10.75rem;max-width:85vw;padding:.4rem;background:var(--paper);border:1px solid var(--line);border-radius:.85rem;box-shadow:0 12px 28px #0003}
+.locale-menu:not([open]) .langs{display:none}
+.locale-menu .langs a{border-color:transparent;justify-content:space-between;min-height:44px;font-size:.94rem}
+.locale-menu .langs a:hover{background:var(--hover)}
+.locale-menu .langs a[aria-current]{border-color:var(--focus)}
+.locale-menu .langs a[aria-current]::after{content:"✓";font-weight:800;margin-inline-start:.5rem}
+.theme-control select{appearance:none;cursor:pointer;max-width:none;padding-inline:1.75rem 1.65rem}
+.theme-control>svg{position:absolute;inset-block-start:50%;transform:translateY(-50%)}
+.theme-control>svg:first-child{inset-inline-start:.48rem}
+.theme-control>svg:last-child{inset-inline-end:.44rem}
+:lang(hi) .hero h1,:lang(zh-hans) .hero h1,:lang(hi) .eyebrow,:lang(zh-hans) .eyebrow{letter-spacing:normal}
+:lang(hi) .hero h1{line-height:1.2}
+@media(max-width:620px){.top{row-gap:.55rem}.tools{row-gap:.3rem;margin-inline-start:auto}}
+@media(max-width:350px){.tools{gap:.4rem}.locale-menu summary,.theme-control select{font-size:.82rem}}
+@media(max-width:620px){.tools{position:relative}.locale-menu{position:static}}

@@ -28,5 +28,213 @@
       "procad":["ProCAD","Recherche dentaire en 3D","Explorez une démo de recherche sur la forme d’une dent en 3D à partir de deux vues d’exemple.","Réservé à la recherche, non validé pour planifier un traitement ou fabriquer un dispositif."],
       "customs":["Boussole douanière","Commerce et douane","Suivez un envoi fictif et consultez les sources tarifaires officielles par pays.","La démo ne fournit ni classement contraignant, ni devis de droits, ni instruction de paiement."]
     }
+  },
+  "es": {
+    "ui": [
+      "Todos los proyectos",
+      "Explora Atlas",
+      "Cinco proyectos. Un punto de partida.",
+      "Busca referencias para una invención, consulta datos de proteínas, explora un caso de salud ficticio, una demo dental en 3D o fuentes arancelarias oficiales.",
+      "Proyectos",
+      "Idioma",
+      "Apariencia",
+      "Del sistema",
+      "Claro",
+      "Oscuro",
+      "Abrir proyecto",
+      "Ver fuentes de datos",
+      "Acerca de esta demo",
+      "Ir al contenido",
+      "Volver a los proyectos",
+      "Fuentes arancelarias oficiales"
+    ],
+    "projects": {
+      "innovator": [
+        "Innovator",
+        "Investigación de invenciones",
+        "Organiza un expediente de invención y prueba una búsqueda bibliográfica hasta la fecha de publicación que elijas.",
+        "Punto de partida para investigar. No es un análisis exhaustivo de novedad o del estado de la técnica."
+      ],
+      "genopedia": [
+        "GenoPedia",
+        "Referencias de proteínas",
+        "Explora una selección de registros públicos de proteínas humanas y consulta las bases científicas originales.",
+        "Demo de investigación. No sirve para el diagnóstico ni para la interpretación de casos individuales."
+      ],
+      "homzdoctor": [
+        "HomzDoctor",
+        "Casos ficticios",
+        "Prueba cómo organizar los datos de un caso ficticio para que los revise un profesional.",
+        "Solo para demostración. No introduzcas datos reales de pacientes ni la uses para diagnosticar o prescribir."
+      ],
+      "procad": [
+        "ProCAD",
+        "Investigación dental en 3D",
+        "Explora una demo de investigación de la forma de un diente en 3D a partir de dos vistas de ejemplo.",
+        "Solo para investigación. Los resultados no están validados para planificar tratamientos ni para fabricar."
+      ],
+      "customs": [
+        "Brújula aduanera",
+        "Comercio y aduanas",
+        "Explora un envío ficticio y consulta fuentes arancelarias oficiales por país.",
+        "La demo no ofrece una clasificación vinculante, una cotización de aranceles ni instrucciones de pago."
+      ]
+    }
+  },
+  "ru": {
+    "ui": [
+      "Все проекты",
+      "Пространство Atlas",
+      "Пять проектов. Одна точка входа.",
+      "Найдите публикации об изобретении, изучите данные о белках, разберите вымышленный медицинский случай, посмотрите стоматологическую 3D-демонстрацию или откройте официальные источники по тарифам.",
+      "Проекты",
+      "Язык",
+      "Оформление",
+      "Системное",
+      "Светлое",
+      "Тёмное",
+      "Открыть проект",
+      "Источники данных",
+      "О демонстрации",
+      "К содержимому",
+      "К списку проектов",
+      "Официальные источники по тарифам"
+    ],
+    "projects": {
+      "innovator": [
+        "Innovator",
+        "Исследование изобретений",
+        "Соберите материалы об изобретении и попробуйте поиск публикаций до выбранной даты включительно.",
+        "Отправная точка для исследования, а не полная проверка новизны или уровня техники."
+      ],
+      "genopedia": [
+        "GenoPedia",
+        "Справочник белков",
+        "Изучите выбранные общедоступные записи о белках человека и перейдите к исходным научным базам.",
+        "Исследовательская демонстрация, не инструмент диагностики или анализа индивидуальных случаев."
+      ],
+      "homzdoctor": [
+        "HomzDoctor",
+        "Вымышленные случаи",
+        "Посмотрите, как подготовить сведения о вымышленном случае к проверке специалистом.",
+        "Только демонстрация. Не вводите данные реальных пациентов и не используйте её для диагностики или назначения лечения."
+      ],
+      "procad": [
+        "ProCAD",
+        "Стоматологические 3D-исследования",
+        "Посмотрите исследовательскую 3D-модель формы зуба по двум демонстрационным проекциям.",
+        "Только для исследований. Результаты не валидированы для планирования лечения или производства."
+      ],
+      "customs": [
+        "Таможенный компас",
+        "Торговля и таможня",
+        "Разберите вымышленную поставку и найдите официальные тарифные источники по стране.",
+        "Демонстрация не предоставляет обязательную классификацию, расчёт к оплате или указания по платежам."
+      ]
+    }
+  },
+  "hi": {
+    "ui": [
+      "सभी प्रोजेक्ट",
+      "Atlas देखें",
+      "पाँच प्रोजेक्ट, शुरुआत की एक जगह।",
+      "किसी आविष्कार के संदर्भ खोजें, प्रोटीन की जानकारी देखें, काल्पनिक स्वास्थ्य केस आज़माएँ, दाँतों का 3D शोध देखें या आधिकारिक शुल्क स्रोत खोजें।",
+      "प्रोजेक्ट",
+      "भाषा",
+      "दिखावट",
+      "डिवाइस के अनुसार",
+      "हल्की",
+      "गहरी",
+      "प्रोजेक्ट खोलें",
+      "डेटा स्रोत देखें",
+      "इस डेमो के बारे में",
+      "मुख्य सामग्री पर जाएँ",
+      "सभी प्रोजेक्ट पर लौटें",
+      "आधिकारिक शुल्क स्रोत"
+    ],
+    "projects": {
+      "innovator": [
+        "Innovator",
+        "आविष्कारों पर शोध",
+        "आविष्कार के दस्तावेज़ व्यवस्थित करें और चुनी हुई प्रकाशन तिथि तक के शोध संदर्भ खोजें।",
+        "यह शोध की शुरुआत है, नवीनता या पूर्व कला की पूरी जाँच नहीं।"
+      ],
+      "genopedia": [
+        "GenoPedia",
+        "प्रोटीन संदर्भ",
+        "मानव प्रोटीन के चुनिंदा सार्वजनिक रिकॉर्ड देखें और मूल वैज्ञानिक डेटाबेस खोलें।",
+        "यह शोध का डेमो है, निदान या किसी व्यक्ति की स्थिति की व्याख्या के लिए नहीं।"
+      ],
+      "homzdoctor": [
+        "HomzDoctor",
+        "काल्पनिक स्वास्थ्य केस",
+        "देखें कि विशेषज्ञ की समीक्षा के लिए किसी काल्पनिक केस की जानकारी कैसे व्यवस्थित की जा सकती है।",
+        "सिर्फ़ डेमो। असली मरीज़ की जानकारी न डालें और इसे निदान या दवा लिखने के लिए इस्तेमाल न करें।"
+      ],
+      "procad": [
+        "ProCAD",
+        "दाँतों का 3D शोध",
+        "दो उदाहरण चित्रों की मदद से दाँत की 3D आकृति का शोध डेमो देखें।",
+        "सिर्फ़ शोध के लिए। नतीजे उपचार की योजना या निर्माण के लिए सत्यापित नहीं हैं।"
+      ],
+      "customs": [
+        "सीमा शुल्क मार्गदर्शिका",
+        "व्यापार और सीमा शुल्क",
+        "एक काल्पनिक शिपमेंट का उदाहरण देखें और देश के अनुसार आधिकारिक शुल्क स्रोत खोजें।",
+        "यह डेमो बाध्यकारी वर्गीकरण, देय शुल्क का कोटेशन या भुगतान के निर्देश नहीं देता।"
+      ]
+    }
+  },
+  "zh-hans": {
+    "ui": [
+      "所有项目",
+      "探索 Atlas",
+      "五个项目，一个起点。",
+      "查找发明研究文献、浏览蛋白质资料、体验虚构医疗案例、查看牙科 3D 研究演示，或查阅官方关税来源。",
+      "项目导航",
+      "语言",
+      "外观",
+      "跟随系统",
+      "浅色",
+      "深色",
+      "打开项目",
+      "查看数据来源",
+      "关于此演示",
+      "跳转到主要内容",
+      "返回所有项目",
+      "官方关税来源"
+    ],
+    "projects": {
+      "innovator": [
+        "Innovator",
+        "发明研究",
+        "整理发明资料，并尝试检索截至所选发布日期的研究文献。",
+        "仅供研究入门，不构成全面的新颖性或现有技术审查。"
+      ],
+      "genopedia": [
+        "GenoPedia",
+        "蛋白质参考资料",
+        "浏览精选的公开人类蛋白质记录，并查看原始科学数据库。",
+        "仅供研究演示，不用于诊断或个体化解读。"
+      ],
+      "homzdoctor": [
+        "HomzDoctor",
+        "虚构医疗案例",
+        "体验如何整理虚构案例资料，供专业人员审阅。",
+        "仅供演示。请勿输入真实患者信息，也不要用于诊断或开具处方。"
+      ],
+      "procad": [
+        "ProCAD",
+        "牙科 3D 研究",
+        "通过两个示例视图，查看牙齿三维形态的研究演示。",
+        "仅供研究。结果未经治疗规划或制造用途的验证。"
+      ],
+      "customs": [
+        "海关指南",
+        "贸易与海关",
+        "查看虚构货运示例，并按国家查找官方关税来源。",
+        "本演示不提供有约束力的商品归类、关税报价或付款指引。"
+      ]
+    }
   }
 }

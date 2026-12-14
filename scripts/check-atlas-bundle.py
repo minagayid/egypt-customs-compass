@@ -42,7 +42,9 @@ with ZipFile(argv[1]) as bundle:
         must(not old_route.frames, "Unexpected iframe for " + slug)
     destinations = {"innovator": backup + "innovator/", "genopedia": backup + "genopedia/", "homzdoctor": backup + "homzdoctor/",
                     "procad": "https://minagayid-procad-tooth-shape-research.static.hf.space/", "customs": "/customs/"}
-    for locale, prefix, landing in (("en", "projects", ""), ("ar", "ar", "ar/"), ("fr", "fr", "fr/")):
+    locales = ("en", "ar", "fr", "es", "ru", "hi", "zh-hans")
+    for locale in locales:
+        prefix, landing = ("projects", "") if locale == "en" else (locale, locale + "/")
         index = Page(read(landing + "index.html"))
         must(not index.frames, "Localized hub should not start a third-party app")
         for slug, dest in destinations.items():
@@ -52,7 +54,8 @@ with ZipFile(argv[1]) as bundle:
             app_page = Page(app_html)
             must(dest in app_page.links and not app_page.frames and f'lang="{locale}"' in app_html, "Localized app launch missing")
             must('/atlas-theme.js' in app_html and app_html.count('aria-current="page"') == 2, "Incorrect theme or selection state")
-            must({f"/ar/{slug}/", f"/fr/{slug}/", f"/projects/{slug}/"} <= set(app_page.links), "Language change loses selected project")
+            must({f"/{'projects' if lang == 'en' else lang}/{slug}/" for lang in locales} <= set(app_page.links), "Language change loses selected project")
+            must('id="atlas-locale"' in app_html and f'dir="{"rtl" if locale == "ar" else "ltr"}"' in app_html, "Missing language menu or incorrect script direction")
     must(Page(read("procad/index.html")).frames == ["https://minagayid-procad-tooth-shape-research.static.hf.space/"], "ProCAD origin changed")
     must(all("vercel.app" not in read(n).lower() for n in names if n.endswith(".html")), "Found a Vercel dependency")
     must(json.loads(read("_routes.json")) == {"version":1,"include":["/api/tariff"],"exclude":[]}, "Unexpected function routes")

@@ -7,6 +7,18 @@
   } catch {}
   document.documentElement.dataset.theme = choice;
   document.addEventListener("DOMContentLoaded", () => {
+    const language = document.querySelector("#atlas-locale");
+    if (language) {
+      const summary = language.querySelector("summary");
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !language.open) return;
+        language.open = false;
+        if (language.contains(document.activeElement)) summary.focus();
+      });
+      document.addEventListener("click", (event) => {
+        if (language.open && !language.contains(event.target)) language.open = false;
+      });
+    }
     const picker = document.querySelector("#atlas-theme");
     if (!picker) return;
     picker.value = choice;

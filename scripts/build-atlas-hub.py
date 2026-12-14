@@ -10,7 +10,11 @@ SHAPES = {
     "procad": '<path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12m9-5-9 5-9-5"/>',
     "customs": '<path d="M3 5h18v14H3zM3 9h18m-13 6h3m3 0h3"/>',
 }
-LOCALES = {"en": "English", "ar": "العربية", "fr": "Français"}
+LOCALES = {"en": "English", "ar": "العربية", "fr": "Français", "es": "Español",
+           "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文"}
+LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16"/></svg>'
+THEME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" stroke="none"/></svg>'
+CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>'
 
 def icon(name):
     return ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" '
@@ -66,12 +70,17 @@ def make_hub_assets(base, apps):
                                  f'<span class="eyebrow">{topic}</span><h2>{label}</h2><p>{description}</p></a>')
                 info = '<section class="projects" aria-label="' + projects_label + '">' + ''.join(cards) + '</section>'
             alts = ''.join(f'<link rel="alternate" hreflang="{l}" href="{route(l,slug)}">' for l in LOCALES)
-            en_data_label = ' lang="en" hreflang="en"' if lang == 'fr' else ''
+            # The data catalogue is bilingual; label the destination explicitly.
+            en_data_label = ' hreflang="en"' if lang not in {"en", "ar"} else ''
+            foreign_sources = sources + (' (EN)' if en_data_label else '')
+            actions = actions.replace(f'>{sources}</a>', f'>{foreign_sources}</a>')
             result = f'''<!doctype html><html lang="{lang}" dir="{dir_attr}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>{title} · Atlas Workbench</title>{alts}<script src="/atlas-theme.js"></script><link rel="stylesheet" href="/atlas-ui.css"></head>
-<body><a class="skip" href="#main">{skip}</a><header class="wrap top">{brand}<div class="tools"><nav class="langs" aria-label="{langs_label}">{lang_nav}</nav>
-<label for="atlas-theme">{theme_label}<select id="atlas-theme"><option value="system">{system}</option><option value="light">{light}</option><option value="dark">{dark}</option></select></label></div></header><div class="wrap">{nav}
+<body><a class="skip" href="#main">{skip}</a><header class="wrap top">{brand}<div class="tools"><details class="locale-menu" id="atlas-locale">
+<summary aria-label="{langs_label}: {LOCALES[lang]}">{LANG_ICON}<bdi lang="{lang}">{LOCALES[lang]}</bdi>{CHEVRON}</summary>
+<nav class="langs" aria-label="{langs_label}">{lang_nav}</nav></details>
+<div class="theme-control">{THEME_ICON}<label class="visually-hidden" for="atlas-theme">{theme_label}</label><select id="atlas-theme"><option value="system">{system}</option><option value="light">{light}</option><option value="dark">{dark}</option></select>{CHEVRON}</div></div></header><div class="wrap">{nav}
 <main id="main" tabindex="-1"><section class="hero {slug or 'overview'}"><div><span class="eyebrow">{heading}</span><h1>{title}</h1><p>{desc}</p><div class="actions">{actions}</div></div><div class="hero-art" aria-hidden="true">{icon(glyph)}</div></section>{info}</main>
-<footer><a href="{data_link}"{en_data_label}>{sources}{' (EN)' if lang == 'fr' else ''}</a></footer></div></body></html>'''
+<footer><a href="{data_link}"{en_data_label}>{foreign_sources}</a></footer></div></body></html>'''
             assets[route(lang, slug).lstrip("/") + "index.html"] = result
     return assets
