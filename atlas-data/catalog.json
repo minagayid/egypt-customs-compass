@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-13",
+  "as_of": "2026-12-14",
   "projects": {
     "innovator": {
       "sources": [
@@ -59,6 +59,14 @@
           "access": "Verified account and key",
           "limits": "Not keyless; no login or key created here.",
           "url": "https://data.uspto.gov/apis/getting-started"
+        },
+        {
+          "source": "EPO Espacenet — language help",
+          "use": "Patent query languages and translated collections",
+          "status": "Official manual reference",
+          "access": "Free public browser; no key",
+          "limits": "English, French and German query collections differ from machine-translated full text. Use manually; coverage is not exhaustive or a novelty verdict.",
+          "url": "https://worldwide.espacenet.com/patent/help/query-languages"
         }
       ],
       "records": [
@@ -507,6 +515,18 @@
           "retrieved": "2026-12-13",
           "kind": "Archive metadata; CC0; no structure payload",
           "source_query": "https://data.rcsb.org/rest/v1/core/entry/4HHB"
+        },
+        {
+          "project": "genopedia",
+          "source": "RCSB PDB",
+          "id": "1AO6",
+          "label": "Human serum albumin experimental structure",
+          "date_or_version": "PDB entry version 1.4",
+          "scope": "Homo sapiens; UniProt P02768; X-ray diffraction at 2.50 Å",
+          "record_url": "https://www.rcsb.org/structure/1AO6",
+          "retrieved": "2026-12-14",
+          "kind": "Experimental archive metadata; no structure payload",
+          "source_query": ""
         }
       ]
     },
@@ -567,6 +587,14 @@
           "access": "No key",
           "limits": "No patient results or treatment guidance. LOINC terms apply.",
           "url": "https://clinicaltables.nlm.nih.gov/apidoc/loinc/v3/doc.html"
+        },
+        {
+          "source": "WHO ICD-11 MMS — multilingual browser",
+          "use": "Versioned public disease and health-condition terminology (including Arabic, English, French, Spanish and Chinese)",
+          "status": "Official manual reference; 2026-01 release",
+          "access": "Public browser; no API key",
+          "limits": "Coding reference only, not diagnosis, medication selection or a translation/clinical engine. Atlas does not ingest entries or send patient data.",
+          "url": "https://icd.who.int/browse/2026-01/mms/ar"
         }
       ],
       "records": [
@@ -681,6 +709,14 @@
           "access": "Public archive; CC BY",
           "limits": "Calibrated/synchronized radiograph pairing unconfirmed. Group sides and frames by participant.",
           "url": "https://doi.org/10.7278/S5d-1nqg-0fqd"
+        },
+        {
+          "source": "JHU DeepFluoroLabeling",
+          "use": "Hip fluoroscopy anatomy annotations for 2D/3D registration research",
+          "status": "Official dataset metadata reference",
+          "access": "Public catalog; dataset CC BY-NC 4.0",
+          "limits": "Catalog link only; no images or other data downloaded or bundled. Not a clinical validation set or a two-view reconstruction result.",
+          "url": "https://archive.data.jhu.edu/dataset.xhtml?persistentId=doi%3A10.7281%2FT1%2FIFSXNV&version=1.2"
         }
       ],
       "records": [
@@ -718,6 +754,18 @@
           "record_url": "https://doi.org/10.7278/S5d-1nqg-0fqd",
           "retrieved": "2026-12-13",
           "kind": "Dataset metadata; no images",
+          "source_query": ""
+        },
+        {
+          "project": "procad",
+          "source": "JHU DeepFluoroLabeling",
+          "id": "10.7281/T1/IFSXNV",
+          "label": "Hip anatomy fluoroscopy annotations",
+          "date_or_version": "Dataset version 1.2",
+          "scope": "2D/3D registration dataset catalog; not evidence of successful two-view reconstruction in Atlas",
+          "record_url": "https://archive.data.jhu.edu/dataset.xhtml?persistentId=doi%3A10.7281%2FT1%2FIFSXNV&version=1.2",
+          "retrieved": "2026-12-14",
+          "kind": "Dataset metadata; CC BY-NC 4.0 applies to dataset; no images",
           "source_query": ""
         }
       ]
@@ -779,6 +827,14 @@
           "access": "Current API access not verified",
           "limits": "FTA-only; origin and eligibility must be checked. Not full national tariff.",
           "url": "https://ftaportal.dfat.gov.au/"
+        },
+        {
+          "source": "EG: Nafeza — English tariff search",
+          "use": "English companion to the existing Arabic HS-code/text search",
+          "status": "Official manual reference",
+          "access": "Public browser; no API key",
+          "limits": "No Atlas lookup, classification advice, or stored customs duty or tax rates.",
+          "url": "https://www.nafeza.gov.eg/en/tariff"
         }
       ],
       "records": [

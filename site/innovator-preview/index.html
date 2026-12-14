@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.crossref.org https://www.ebi.ac.uk; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title data-copy="0">Innovator | Evidence dossier preview</title>
+<link rel="stylesheet" href="style.css"><script defer src="locale.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div><strong>Innovator</strong><span data-copy="1">Research preview</span></div><nav class="project-nav" aria-label="Project navigation" data-copy-aria="2"><a href="/">Atlas Workbench</a><label id="localeLabel"><span data-copy="55">Language</span><select id="locale"><option lang="en" value="en">English</option><option lang="es" value="es">Español</option><option lang="ru" value="ru">Русский</option><option lang="hi" value="hi">हिन्दी</option><option lang="zh-Hans" value="zh-Hans">简体中文</option></select></label></nav></header>
+<main>
+<section class="hero" aria-labelledby="title"><p class="eyebrow" data-copy="3">Exploration · Evidence · Validation</p><h1 id="title" data-copy="4">Invention dossier</h1><p data-copy="5">Start with an idea or a problem. Structure the work, attach research, then record what would disprove it.</p><p class="notice" data-copy="6">Cloudflare backup demo, not the full Innovator Studio. Use sample or nonconfidential text only. Notes are stored in this browser, not in a cloud account. No login, AI assistant or automated patent search.</p></section>
+<div class="tabs" role="group" aria-label="Choose workflow" data-copy-aria="7"><button type="button" id="develop" aria-pressed="true">Develop My Invention</button><button type="button" id="discover" aria-pressed="false">Discover an Innovation</button></div>
+<section class="panel" aria-labelledby="workflow"><h2 id="workflow">Develop My Invention</h2><p id="modeGuide"></p>
+<form id="dossier">
+<label><span data-copy="10">Working title</span><input id="name" maxlength="160" placeholder="Example: Dust-resistant solar panel mount" data-copy-placeholder="11" required></label>
+<label id="premiseLabel" for="premise">Idea</label><textarea id="premise" rows="4" maxlength="2500" required></textarea>
+<div class="pair"><label id="firstLabel">Existing approaches<textarea id="first" rows="3" maxlength="1800"></textarea></label><label id="secondLabel">Unknowns / tradeoffs<textarea id="second" rows="3" maxlength="1800"></textarea></label></div>
+<div class="pair"><label><span data-copy="15">Next test or research step</span><textarea id="test" rows="3" maxlength="1800"></textarea></label><label><span data-copy="16">Stop or rethink if…</span><textarea id="stop" rows="3" maxlength="1800"></textarea></label></div>
+<h3 data-copy="17">Attached evidence</h3><ul id="evidence"></ul>
+<div class="actions"><button type="submit" data-copy="18">Save in this browser</button><button type="button" id="export" data-copy="19">Export JSON</button><button type="button" id="sample" data-copy="20">Load sample</button></div>
+<p id="dossierStatus" role="status"></p>
+</form></section>
+<section class="panel" aria-labelledby="searchTitle"><h2 id="searchTitle" data-copy="21">Search research sources</h2><p data-copy="22">Only the selected public topic is sent to Crossref and Europe PMC. Your dossier fields are never sent.</p>
+<form id="search"><label><span data-copy="23">Public sample topic</span><select id="topic"><option value="solar panel soiling" data-copy="24">Solar panel soiling</option><option value="passive cooling buildings" data-copy="25">Passive cooling for buildings</option><option value="recycled paper packaging" data-copy="26">Recycled paper packaging</option></select></label><button type="submit" id="searchButton" data-copy="27">Send topic and search papers</button></form>
+<p id="researchStatus" role="status"></p><ul id="results"></ul>
+<p><a href="https://patentscope.wipo.int/search/en/search.jsf" target="_blank" rel="noopener noreferrer">WIPO PATENTSCOPE</a> · <a href="https://worldwide.espacenet.com/" target="_blank" rel="noopener noreferrer">Espacenet</a>. <span data-copy="28">These are manual search links, not connected patent data.</span></p><p data-copy="54">This preview has no publication-date cutoff or automated patent search. Example form entries and source titles stay in their original language.</p>
+</section>
+<section class="panel" aria-labelledby="savedTitle"><h2 id="savedTitle" data-copy="29">Saved in this browser</h2><p data-copy="30">Select a dossier to reopen it. This list is not synchronized across devices.</p><ul id="saved"></ul></section>
+</main>
+</body>
+</html>

@@ -6,6 +6,7 @@ from sys import argv
 from importlib import import_module
 make_data_assets = import_module('build-atlas-data').make_data_assets
 make_hub_assets = import_module('build-atlas-hub').make_hub_assets
+make_customs_locale_assets = import_module('build-customs-locales').make_customs_locale_assets
 root = Path(__file__).resolve().parents[1]
 apps = [
     ("innovator","Innovator","Invention studio","Organize a local invention dossier and try public sample research.","https://atlas-workbench-backup.pages.dev/innovator/"),
@@ -51,6 +52,12 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             z.writestr(slug+'/index.html',page(title,nav+f'<iframe title="{title}" src="{url}" referrerpolicy="no-referrer" allowfullscreen></iframe>'))
     for name, content in make_hub_assets(root / 'atlas-hub', apps).items():
         z.writestr(name, content)
+    for name, content in make_customs_locale_assets(root / 'site' / 'demo').items():
+        z.writestr(name, content)
+    for filename in ("index.html", "app.js", "locale.js", "style.css"):
+        path = root / "site" / "innovator-preview" / filename
+        assert path.is_file() and not path.is_symlink()
+        z.write(path, "innovator/demo/" + filename)
     z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
     z.writestr('_redirects','/omzdoctor /homzdoctor/ 302\n')
     z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for slug,*_,url in apps if slug == 'procad' and url)+'\n')

@@ -52,10 +52,19 @@ with ZipFile(argv[1]) as bundle:
             must("/" + path in index.links, "Missing localized hub link")
             app_html = read(path + "index.html")
             app_page = Page(app_html)
-            must(dest in app_page.links and not app_page.frames and f'lang="{locale}"' in app_html, "Localized app launch missing")
+            target = f'/customs/demo/{locale}/' if slug == 'customs' and locale in {'es', 'ru', 'hi', 'zh-hans'} else dest
+            if slug == 'innovator' and locale in {'es', 'ru', 'hi', 'zh-hans'}:
+                target = f'/innovator/demo/?lang={"zh-Hans" if locale == "zh-hans" else locale}'
+            must(target in app_page.links and not app_page.frames and f'lang="{locale}"' in app_html, "Localized app launch missing")
             must('/atlas-theme.js' in app_html and app_html.count('aria-current="page"') == 2, "Incorrect theme or selection state")
             must({f"/{'projects' if lang == 'en' else lang}/{slug}/" for lang in locales} <= set(app_page.links), "Language change loses selected project")
             must('id="atlas-locale"' in app_html and f'dir="{"rtl" if locale == "ar" else "ltr"}"' in app_html, "Missing language menu or incorrect script direction")
+    for locale in ("es", "ru", "hi", "zh-hans"):
+        localized_customs = read(f"customs/demo/{locale}/index.html")
+        customs_page = Page(localized_customs)
+        must(f'lang="{locale}"' in localized_customs and "connect-src 'none'" in localized_customs, "Customs demo localization or offline policy missing")
+        must("/customs/" in customs_page.links and not customs_page.frames, "Arabic advanced fallback missing")
+    must("credentials:'omit'" in read("innovator/demo/app.js") and "PATENTSCOPE" in read("innovator/demo/index.html"), "Missing bounded research preview")
     must(Page(read("procad/index.html")).frames == ["https://minagayid-procad-tooth-shape-research.static.hf.space/"], "ProCAD origin changed")
     must(all("vercel.app" not in read(n).lower() for n in names if n.endswith(".html")), "Found a Vercel dependency")
     must(json.loads(read("_routes.json")) == {"version":1,"include":["/api/tariff"],"exclude":[]}, "Unexpected function routes")

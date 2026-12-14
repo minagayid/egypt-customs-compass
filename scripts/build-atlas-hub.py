@@ -54,7 +54,10 @@ def make_hub_assets(base, apps):
             info = ''
             if slug:
                 title, heading, desc, limitation = map(escape, text["projects"][slug])
-                actions = (f'<a class="primary" href="{escape(targets[slug],quote=True)}">{open_app}</a>'
+                target = f'/customs/demo/{lang}/' if slug == 'customs' and lang in {'es', 'ru', 'hi', 'zh-hans'} else targets[slug]
+                if slug == 'innovator' and lang in {'es', 'ru', 'hi', 'zh-hans'}:
+                    target = f'/innovator/demo/?lang={"zh-Hans" if lang == "zh-hans" else lang}'
+                actions = (f'<a class="primary" href="{escape(target,quote=True)}">{open_app}</a>'
                            f'<a href="{data_link}">{sources}</a>')
                 info = f'<section class="note" aria-label="{note}"><p><strong>{note}.</strong> {limitation}</p><a href="{route(lang)}">{back}</a></section>'
                 glyph = slug
