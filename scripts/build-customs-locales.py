@@ -10,6 +10,9 @@ def make_customs_locale_assets(base):
     result = {f"customs/demo/{n}": (base / n).read_text() for n in ("style.css", "demo.js")}
     for lang, row in copy.items():
         assert len(row["labels"]) == len(row["states"]) == 6 and len(row["roles"]) == 3
+        assert len(row["breakdown"]) == 7
+        breakdown = [escape(label) for label in row["breakdown"]]
+        breakdown_items = "".join(f'<dt>{label}</dt><dd data-breakdown="{name}"></dd>' for name, label in zip(("value", "freight", "insurance", "customsValue", "duty", "vat"), breakdown[1:]))
         text = {key: escape(value) for key, value in row.items() if isinstance(value, str)}
         links = "".join(
             f'<a href="/customs/demo/{code}/" lang="{code}" hreflang="{code}"' +
@@ -32,6 +35,6 @@ def make_customs_locale_assets(base):
 <div class="overview"><section class="panel"><h2>{text["shipment"]}</h2><dl><dt>{text["product"]}</dt><dd>{text["code"]}: <bdi>481910</bdi></dd><dt>{text["tax"]}</dt><dd id="customs-quote"></dd></dl></section>
 <section class="panel"><h2>{text["status"]}</h2><p id="customs-status" role="status" aria-live="polite"></p></section>
 <section class="panel"><h2>{text["metrics"]}</h2><dl><dt>{text["releaseCount"]}</dt><dd id="customs-count"></dd></dl></section></div>
-<div class="stages">{roles}</div><section class="panel"><h2>{text["history"]}</h2><ol id="customs-history"></ol><button id="customs-reset" type="button">{text["restart"]}</button></section></main>
+<div class="stages">{roles}</div><details id="customs-breakdown" class="panel" hidden><summary>{breakdown[0]}</summary><dl>{breakdown_items}</dl></details><section class="panel"><h2>{text["history"]}</h2><ol id="customs-history"></ol><button id="customs-reset" type="button">{text["restart"]}</button></section></main>
 <footer><a href="/install/customs/?lang={lang}">{text["install"]}</a><a href="/customs/" hreflang="ar">{text["advanced"]}</a><a href="/data/en/#customs" hreflang="en">{text["sources"]}</a></footer></body></html>'''
     return result

@@ -15,6 +15,17 @@ INSTALL_COPY = {
 'zh-hans':('安装或下载','打开项目','安装网页应用','下载 Android APK','如果没有安装提示，请在浏览器菜单中选择安装应用或添加到主屏幕。','已安装的网页快捷方式打开当前在线版本。离线 APK 不会自动更新。','Android 测试版，需手动安装，不是应用商店版本。'),
 'de':('Installieren oder herunterladen','Projekt öffnen','Web-App installieren','Android-APK herunterladen','Falls kein Installationsdialog erscheint, wähle im Browsermenü „Installieren“ oder „Zum Startbildschirm hinzufügen“.','Die Web-App öffnet die aktuelle Online-Version. Das Offline-APK aktualisiert sich nicht automatisch.','Android-Testversion zur manuellen Installation, kein Store-Release.'),
 }
+LANG_NAMES = {"en":"English","ar":"العربية","fr":"Français","es":"Español","ru":"Русский","hi":"हिन्दी","zh-hans":"简体中文","de":"Deutsch"}
+PROCAD_SCOPE = {
+ "en":"ProCAD’s APK contains offline references. The 3D viewer opens online.",
+ "ar":"ملف ProCAD فيه مراجع أوفلاين. عارض 3D بيفتح على الإنترنت.",
+ "fr":"L’APK de ProCAD contient des références hors connexion. La visionneuse 3D s’ouvre en ligne.",
+ "es":"El APK de ProCAD incluye referencias sin conexión. El visor 3D se abre en línea.",
+ "ru":"В APK ProCAD входят офлайн-справочники. 3D-просмотр открывается онлайн.",
+ "hi":"ProCAD APK में ऑफ़लाइन संदर्भ हैं। 3D व्यूअर ऑनलाइन खुलता है।",
+ "zh-hans":"ProCAD APK 包含离线参考资料。3D 查看器需联网打开。",
+ "de":"Das ProCAD-APK enthält Offline-Referenzen. Der 3D-Viewer wird online geöffnet.",
+}
 APPS = {
  "innovator": ("Innovator", "Innovator_Review.apk", "#284983"),
  "genopedia": ("GenoPedia", "GenoPedia_Review.apk", "#196154"),
@@ -38,6 +49,9 @@ def destination(slug,lang):
 def make_install_assets(base):
     base=Path(base)
     releases=json.loads((base/"releases.json").read_text())
+    labels=json.loads((base.parents[1]/"atlas-hub"/"copy.json").read_text())
+    options="".join(f'<option value="{k}" lang="{k}">{escape(v)}</option>' for k,v in LANG_NAMES.items())
+    prefs={lang:labels[lang]["ui"][5:10] for lang in INSTALL_COPY}
     assert set(releases)==set(APPS)
     assets={f"install/{f}":(base/f).read_text() for f in ("install.js","install.css","sw.js")}
     assets["install/releases.json"]=json.dumps(releases,ensure_ascii=False)
@@ -54,17 +68,20 @@ def make_install_assets(base):
         icons=[{"src":f"/install/icons/{slug}-{size}.png","sizes":f"{size}x{size}","type":"image/png","purpose":"any"} for size in (192,512)]
         route=f"/install/{slug}/"
         assets[route[1:]+"app.webmanifest"]=json.dumps({"name":title,"short_name":title,"id":route,"start_url":route,"scope":"/","display":"standalone","background_color":"#f6f7fa","theme_color":color,"icons":icons})
-        data={"copy":INSTALL_COPY,"targets":{l:destination(slug,l) for l in INSTALL_COPY}}
+        data={"copy":INSTALL_COPY,"prefs":prefs,"scope":PROCAD_SCOPE if slug=="procad" else None,"targets":{l:destination(slug,l) for l in INSTALL_COPY}}
         assets[route[1:]+"settings.js"]="window.ATLAS_INSTALL="+json.dumps(data,ensure_ascii=False).replace("<","\\u003c")+";"
         a,b,c,d,e,f,g=map(escape,INSTALL_COPY["en"])
+        scope = f'<p data-scope>{escape(PROCAD_SCOPE["en"])}</p>' if slug == "procad" else ""
         assets[route[1:]+"index.html"]=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>{escape(title)} · Atlas Workbench</title><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
 <link rel="stylesheet" href="/atlas-ui.css"><link rel="stylesheet" href="/install/install.css"><script src="/atlas-theme.js"></script><script src="./settings.js" defer></script><script src="/install/install.js" defer></script></head>
-<body><header class="wrap top"><a class="wordmark" href="/">Atlas Workbench</a></header><main class="wrap install"><section class="note">
+<body><header class="wrap top"><a class="wordmark" href="/">Atlas Workbench</a><div class="install-prefs" id="install-prefs" hidden>
+<label><span data-pref="0">Language</span><select id="atlas-install-language">{options}</select></label>
+<label><span data-pref="1">Appearance</span><select id="atlas-theme"><option value="system" data-pref="2">System</option><option value="light" data-pref="3">Light</option><option value="dark" data-pref="4">Dark</option></select></label></div></header><main class="wrap install"><section class="note">
 <img src="/install/icons/{slug}-192.png" alt="" width="68" height="68"><span class="eyebrow" data-copy="0">{a}</span><h1>{escape(title)}</h1>
 <p data-copy="5">{f}</p><div class="install-actions"><a class="open" id="open" href="{escape(destination(slug,'en'),quote=True)}" data-copy="1">{b}</a><button id="prompt" hidden type="button" data-copy="2">{c}</button>
 <a id="apk" download="{filename}" href="/install/apk/{filename}" data-copy="3">{d}</a></div>
-<p id="instructions" data-copy="4">{e}</p><p data-copy="6">{g}</p><details class="version"><summary>APK · {escape(row["version"])}</summary><p><bdi>{escape(row["sha256"])}</bdi></p></details>
+<p id="instructions" data-copy="4">{e}</p><p data-copy="6">{g}</p>{scope}<details class="version"><summary>APK · {escape(row["version"])}</summary><p><bdi>{escape(row["sha256"])}</bdi></p></details>
 </section></main></body></html>'''
     return assets

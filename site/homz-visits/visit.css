@@ -1,5 +1,6 @@
 #language,#example{min-height:44px;font:inherit;border:1px solid var(--line);border-radius:.55rem;padding:.32rem .65rem;background:var(--paper);color:var(--ink)}
 #example{font-weight:750;cursor:pointer;background:#fff;color:#39233c}
 #example:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#summary:focus{outline:3px solid var(--focus);outline-offset:4px}
 #fields{display:grid;gap:.3rem;margin:1rem 0}#fields dt{font-weight:750}#fields dd{margin:0 0 .5rem;color:var(--sub)}
 #warning,.note p{max-width:62ch}

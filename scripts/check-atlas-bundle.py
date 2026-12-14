@@ -80,7 +80,12 @@ with ZipFile(argv[1]) as bundle:
     must(set(releases) == set(destinations), "Wrong application list")
     for slug, row in releases.items():
         route = f"/install/{slug}/"
-        install_page = Page(read(route[1:] + "index.html"))
+        html = read(route[1:] + "index.html")
+        install_page = Page(html)
+        must('id="atlas-install-language"' in html and 'id="atlas-theme"' in html, "Installed launch preferences missing")
+        must(('data-scope' in html) == (slug == "procad"), "Incorrect offline scope notice")
+        script = read("install/install.js")
+        must("history.replaceState" in script and "localStorage.setItem(k,lang)" in script, "Install locale persistence missing")
         manifest = json.loads(read(route[1:] + "app.webmanifest"))
         must(manifest["id"] == manifest["start_url"] == route and manifest["display"] == "standalone", "Install identity changed")
         must({icon["sizes"] for icon in manifest["icons"]} == {"192x192", "512x512"}, "Missing PWA icons")

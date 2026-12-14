@@ -1,4 +1,7 @@
 (() => {
+  const copy = window.VISIT_COPY;
+  if (!copy) return;
+
   const supported = {'en':'English','ar':'العربية','fr':'Français','de':'Deutsch','es':'Español','ru':'Русский','hi':'हिन्दी','zh-hans':'简体中文'};
   const installLabels = {en:'Install or download',ar:'تثبيت أو تنزيل',fr:'Installer ou télécharger',de:'Installieren oder herunterladen',es:'Instalar o descargar',ru:'Установить или скачать',hi:'इंस्टॉल या डाउनलोड करें','zh-hans':'安装或下载'};
   const keys = ['concern', 'timeline', 'medicines', 'questions'];
@@ -9,7 +12,7 @@
   }
   function render(lang) {
     active = Object.hasOwn(supported,lang) ? lang : 'en';
-    const t = window.VISIT_COPY[active]; picker.value = active;
+    const t = copy[active]; picker.value = active;
     document.documentElement.lang = active; document.documentElement.dir = active === 'ar' ? 'rtl' : 'ltr';
     document.title = t.title + ' · HomzDoctor';
     for (const [id,key] of [['language-label','language'],['title','title'],['warning','fictional'],['example','load'],['summary','summary'],['description','limit'],['disclaimer','disclaimer']]) by(id).textContent=t[key];
@@ -24,7 +27,16 @@
     }
     by('result').hidden = !loaded;
   }
-  by('example').addEventListener('click', () => { loaded = true; render(active); });
+  const example = by('example');
+  example.addEventListener('click', () => {
+    if (!loaded) {
+      loaded = true;
+      render(active);
+    }
+    by('summary').focus();
+  });
   picker.addEventListener('change', () => { const u=new URL(location.href);u.searchParams.set('lang',picker.value);history.replaceState(null,'',u);render(picker.value); });
   render((new URLSearchParams(location.search).get('lang') || 'en').toLowerCase());
+  by('language-control').hidden = false;
+  example.hidden = false;
 })();

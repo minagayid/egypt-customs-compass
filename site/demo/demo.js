@@ -11,7 +11,9 @@
     initial: ["submit"], pending_review: ["request_changes", "approve"],
     changes_requested: ["resubmit"], awaiting_payment: ["pay"], paid: ["release"], released: [],
   };
-  const groups = [[0, 2, 4], [1, 3], [5]];
+  // Approve is the normal next step. Tab still reaches the optional
+  // correction action within the same reviewer group.
+  const groups = [[0, 2, 4], [3, 1], [5]];
   const money = new Intl.NumberFormat(l, { style: "currency", currency: "EGP" });
   const input = Object.freeze({
     product: strings.product, code: "481910", direction: "import",
@@ -23,6 +25,15 @@
     const current = record?.status || "initial";
     find("customs-status").textContent = strings.states[states.indexOf(current)];
     find("customs-quote").textContent = record?.assessment?.available ? money.format(record.assessment.total) : strings.unavailable;
+    const breakdown = find("customs-breakdown");
+    const assessment = record?.assessment;
+    const showBreakdown = assessment?.kind === "demo" && assessment.available === true;
+    breakdown.hidden = !showBreakdown;
+    if (!showBreakdown) breakdown.open = false;
+    for (const field of breakdown.querySelectorAll("[data-breakdown]")) {
+      const value = showBreakdown ? record[field.dataset.breakdown] ?? assessment[field.dataset.breakdown] : null;
+      field.textContent = Number.isFinite(value) ? money.format(value) : "";
+    }
     find("customs-count").textContent = String(api.statistics(record ? [record] : []).cleared);
     find("customs-history").replaceChildren(...steps.map(action => {
       const line = document.createElement("li");
