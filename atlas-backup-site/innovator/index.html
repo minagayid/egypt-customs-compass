@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.crossref.org https://www.ebi.ac.uk; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Innovator | Evidence dossier preview</title>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+<link rel="stylesheet" href="/project-nav.css"></head>
+<body><a class="atlas-skip" href="#atlas-main">Skip to demo</a>
+<header><div><strong>Innovator</strong><span>Research preview</span></div><nav aria-label="Project navigation"><a href="/">Atlas Workbench</a></nav></header>
+<main id="atlas-main">
+<section class="hero" aria-labelledby="title"><p class="eyebrow">Exploration · Evidence · Validation</p><h1 id="title">Invention dossier</h1><p>Start with an idea or a problem. Structure the work, attach research, then record what would disprove it.</p><p class="notice">Cloudflare backup demo, not the full Innovator Studio. Use sample or nonconfidential text only. Notes are stored in this browser, not in a cloud account. No login, AI assistant or automated patent search.</p></section>
+<nav class="atlas-steps" aria-label="Demo steps"><strong>Start with a sample</strong><ol><li><a href="#sample">Load a ready-made idea</a></li><li><a href="#searchTitle">Find public papers</a></li><li><a href="#savedTitle">Open browser-saved work</a></li></ol></nav><div class="tabs" role="group" aria-label="Choose workflow"><button type="button" id="develop" aria-pressed="true">Develop My Invention</button><button type="button" id="discover" aria-pressed="false">Discover an Innovation</button></div>
+<section class="panel" aria-labelledby="workflow"><h2 id="workflow">Develop My Invention</h2><p id="modeGuide"></p>
+<form id="dossier">
+<label>Working title<input id="name" maxlength="160" placeholder="Example: Dust-resistant solar panel mount" required></label>
+<label id="premiseLabel" for="premise">Idea</label><textarea id="premise" rows="4" maxlength="2500" required></textarea>
+<div class="pair"><label id="firstLabel">Existing approaches<textarea id="first" rows="3" maxlength="1800"></textarea></label><label id="secondLabel">Unknowns / tradeoffs<textarea id="second" rows="3" maxlength="1800"></textarea></label></div>
+<div class="pair"><label>Next test or research step<textarea id="test" rows="3" maxlength="1800"></textarea></label><label>Stop or rethink if…<textarea id="stop" rows="3" maxlength="1800"></textarea></label></div>
+<h3>Attached evidence</h3><ul id="evidence"></ul>
+<div class="actions"><button type="submit">Save in this browser</button><button type="button" id="export">Export JSON</button><button type="button" id="sample">Load sample</button></div>
+<p id="dossierStatus" role="status"></p>
+</form></section>
+<section class="panel" aria-labelledby="searchTitle"><h2 id="searchTitle">Search research sources</h2><p>Only the selected public topic is sent to Crossref and Europe PMC. Your dossier fields are never sent.</p>
+<form id="search"><label>Public sample topic<select id="topic"><option value="solar panel soiling">Solar panel soiling</option><option value="passive cooling buildings">Passive cooling for buildings</option><option value="recycled paper packaging">Recycled paper packaging</option></select></label><button type="submit" id="searchButton">Send topic and search papers</button></form>
+<p id="researchStatus" role="status"></p><ul id="results"></ul>
+<p><a href="https://patentscope.wipo.int/search/en/search.jsf" target="_blank" rel="noopener noreferrer">WIPO PATENTSCOPE</a> · <a href="https://worldwide.espacenet.com/" target="_blank" rel="noopener noreferrer">Espacenet</a>. These are manual search links, not connected patent data.</p>
+</section>
+<section class="panel" aria-labelledby="savedTitle"><h2 id="savedTitle">Saved in this browser</h2><p>Select a dossier to reopen it. This list is not synchronized across devices.</p><ul id="saved"></ul></section>
+</main>
+</body>
+</html>
