@@ -1,0 +1,52 @@
+'use strict';
+(function () {
+  var KEY = 'atlas.theme';
+  var root = document.documentElement;
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  var saved = stored();
+  if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  var btn = document.getElementById('theme-toggle');
+  if (btn) {
+    var sun = btn.querySelector('svg:first-of-type'), moon = btn.querySelector('svg:last-of-type');
+    function paint() {
+      var dark = root.getAttribute('data-theme') === 'dark' ||
+        (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (sun && moon) { sun.style.display = dark ? 'none' : 'block'; moon.style.display = dark ? 'block' : 'none'; }
+    }
+    paint();
+    btn.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') === 'dark' ||
+        (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+      var next = dark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      paint();
+    });
+  }
+  var cur = document.querySelector('.navbar a[aria-current="page"]');
+  if (cur && cur.parentNode && cur.parentNode.parentNode && cur.parentNode.parentNode.scrollWidth > cur.parentNode.parentNode.clientWidth) {
+    var box = cur.parentNode.parentNode;
+    box.scrollLeft = cur.offsetLeft - 8;
+  }
+  window.atlasI18n = function () {
+    var el = document.getElementById('i18n');
+    try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
+  };
+  window.atlasFmt = function (tpl, vars) {
+    return String(tpl || '').replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; });
+  };
+  window.atlasCopy = function (text, done, fail) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy'); document.body.removeChild(ta);
+        ok ? done() : fail();
+      } catch (e) { fail(); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  };
+})();

@@ -1,0 +1,676 @@
+"""Generate the Atlas Workbench pages: English and Arabic from one content source."""
+# -*- coding: utf-8 -*-
+import json, html, hashlib
+from pathlib import Path
+
+SITE = 'https://atlasworkbench.pages.dev'
+
+# ---------------------------------------------------------------- icons
+def svg(paths, sw='1.7'):
+    return ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" '
+            'stroke="currentColor" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round">%s</svg>' % (sw, paths))
+
+I = {
+ 'mark': svg('<path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/>', '1.6'),
+ 'innovator': svg('<path d="M12 3v3.2m0 11.6V21M3 12h3.2m11.6 0H21M6.2 6.2l2.3 2.3m7 7 2.3 2.3m0-11.6-2.3 2.3m-7 7-2.3 2.3"/><circle cx="12" cy="12" r="3.4"/>'),
+ 'genopedia': svg('<path d="M6 3c0 8.5 12 6.5 12 15M18 3c0 8.5-12 6.5-12 15M8.4 7.2h7.2M8.4 14.8h7.2"/>'),
+ 'homzdoctor': svg('<path d="M4.5 4.5h15v15h-15z"/><path d="M12 8v8m-4-4h8"/>'),
+ 'procad': svg('<path d="m12 2.8 8.6 4.8v9.6L12 22 3.4 17.2V7.6zM12 22V12m8.6-4.4L12 12 3.4 7.6"/>'),
+ 'customs': svg('<path d="M3.5 5.5h17v13h-17zM3.5 9.5h17M7 15h3m3.4 0h3"/>'),
+ 'arrow': svg('<path d="M5 12h13m-5-5 5 5-5 5"/>', '1.8'),
+ 'ext': svg('<path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5.5H4.5V6H10"/>', '1.7'),
+ 'sun': svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2m0 14.6v2.2M2.5 12h2.2m14.6 0h2.2M5.2 5.2l1.6 1.6m10.4 10.4 1.6 1.6m0-13.6-1.6 1.6M6.8 17.2l-1.6 1.6"/>'),
+ 'moon': svg('<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/>'),
+ 'check': svg('<path d="m5 12.5 4.5 4.5L19 7"/>', '2'),
+}
+
+# ---------------------------------------------------------------- projects
+def demo_innovator(t):
+    return f'''
+<div class="demo">
+  <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">api.crossref.org</span></div>
+  <div class="demo-body">
+    <div class="row two">
+      <div class="field"><label for="iv-q">{t['q_label']}</label>
+        <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}"></div>
+      <div class="field"><label for="iv-cut">{t['cut_label']} <span class="hint">{t['optional']}</span></label>
+        <input id="iv-cut" type="date"></div>
+    </div>
+    <div class="chips" id="iv-examples" aria-label="{t['examples']}" style="margin-top:12px">
+      <button type="button" data-q="passive cooling buildings">{t['ex1']}</button>
+      <button type="button" data-q="recycled paper packaging">{t['ex2']}</button>
+      <button type="button" data-q="solar panel soiling">{t['ex3']}</button>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn" id="iv-run" type="button">{t['search']}</button>
+      <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
+    </div>
+    <p class="status" id="iv-status" role="status" aria-live="polite">{t['idle']}</p>
+    <ol class="results" id="iv-results"></ol>
+    <div class="out" id="iv-dossier" hidden>
+      <h4>{t['dossier']}</h4>
+      <pre id="iv-dossier-text"></pre>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn small" id="iv-copy" type="button">{t['copy']}</button>
+        <button class="btn ghost small" id="iv-empty" type="button">{t['empty']}</button>
+      </div>
+      <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>'''
+
+def demo_genopedia(t):
+    return f'''
+<div class="demo">
+  <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">rest.uniprot.org</span></div>
+  <div class="demo-body">
+    <div class="searchbar">
+      <input id="gp-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
+      <button class="btn" id="gp-run" type="button">{t['search']}</button>
+    </div>
+    <div class="chips" id="gp-examples" aria-label="{t['examples']}" style="margin-top:12px">
+      <button type="button" data-q="p53">TP53 / p53</button>
+      <button type="button" data-q="hemoglobin beta">HBB</button>
+      <button type="button" data-q="insulin">INS</button>
+      <button type="button" data-q="collagen type I alpha 1">COL1A1</button>
+    </div>
+    <p class="status" id="gp-status" role="status" aria-live="polite">{t['idle']}</p>
+    <ol class="results" id="gp-results"></ol>
+  </div>
+</div>'''
+
+def demo_homzdoctor(t):
+    return f'''
+<div class="demo">
+  <div class="demo-top"><span class="dot gold"></span><span class="title">{t['demo_title']}</span><span class="src">{t['offline']}</span></div>
+  <div class="demo-body">
+    <div class="field"><label>{t['age_label']}</label>
+      <div class="chips" id="hd-age" role="group" aria-label="{t['age_label']}">
+        <button type="button" data-v="0-1" aria-pressed="false">{t['age1']}</button>
+        <button type="button" data-v="2-11" aria-pressed="false">{t['age2']}</button>
+        <button type="button" data-v="12-17" aria-pressed="false">{t['age3']}</button>
+        <button type="button" data-v="18-64" aria-pressed="false">{t['age4']}</button>
+        <button type="button" data-v="65+" aria-pressed="false">{t['age5']}</button>
+      </div>
+    </div>
+    <div class="row two" style="margin-top:16px">
+      <div class="field"><label for="hd-main">{t['main_label']}</label>
+        <input id="hd-main" type="text" placeholder="{t['main_ph']}" autocomplete="off"></div>
+      <div class="field"><label for="hd-dur">{t['dur_label']}</label>
+        <select id="hd-dur">
+          <option value="">{t['choose']}</option>
+          <option value="d1">{t['d1']}</option>
+          <option value="d2">{t['d2']}</option>
+          <option value="d3">{t['d3']}</option>
+          <option value="d4">{t['d4']}</option>
+        </select></div>
+    </div>
+    <div class="field" style="margin-top:16px"><label for="hd-notes">{t['notes_label']}</label>
+      <textarea id="hd-notes" placeholder="{t['notes_ph']}"></textarea></div>
+    <div style="margin-top:16px"><label class="sub" style="display:block;margin-bottom:4px">{t['have_label']}</label>
+      <div id="hd-have">
+        <label class="check"><input type="checkbox" value="photos"><span>{t['h1']}</span></label>
+        <label class="check"><input type="checkbox" value="labs"><span>{t['h2']}</span></label>
+        <label class="check"><input type="checkbox" value="meds"><span>{t['h3']}</span></label>
+        <label class="check"><input type="checkbox" value="history"><span>{t['h4']}</span></label>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn" id="hd-build" type="button">{t['build']}</button>
+      <button class="btn ghost small" id="hd-reset" type="button">{t['reset']}</button>
+    </div>
+    <p class="status" id="hd-status" role="status" aria-live="polite"></p>
+    <div class="out" id="hd-out" hidden>
+      <h4>{t['out_title']}</h4>
+      <pre id="hd-text"></pre>
+      <div class="actions" style="margin-top:12px"><button class="btn small" id="hd-copy" type="button">{t['copy']}</button></div>
+    </div>
+  </div>
+</div>'''
+
+def demo_procad(t):
+    return f'''
+<div class="demo">
+  <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">{t['src']}</span></div>
+  <div class="demo-body">
+    <div class="stage" id="pc-stage">
+      <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}"></canvas>
+      <span class="badge">{t['badge']}</span>
+    </div>
+    <div class="slider"><span>{t['zoom']}</span><input id="pc-zoom" type="range" min="60" max="180" value="100" aria-label="{t['zoom']}"></div>
+    <div class="row two" style="margin-top:6px">
+      <dl class="kv">
+        <dt>{t['m1']}</dt><dd><span id="pc-w">–</span> mm</dd>
+        <dt>{t['m2']}</dt><dd><span id="pc-h">–</span> mm</dd>
+        <dt>{t['m3']}</dt><dd><span id="pc-d">–</span> mm</dd>
+      </dl>
+      <dl class="kv">
+        <dt>{t['m4']}</dt><dd><span id="pc-tris">–</span></dd>
+        <dt>{t['m5']}</dt><dd><span id="pc-vol">–</span> mm³</dd>
+        <dt>{t['m6']}</dt><dd><span id="pc-area">–</span> mm²</dd>
+      </dl>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
+      <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">{t['spin']}</button>
+    </div>
+    <p class="status">{t['hint']}</p>
+  </div>
+</div>'''
+
+def demo_customs(t):
+    return f'''
+<div class="demo">
+  <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">{t['src']}</span></div>
+  <div class="demo-body">
+    <div class="field"><label for="cc-code">{t['code_label']}</label>
+      <select id="cc-code">
+        <option value="">{t['code_ph']}</option>
+      </select>
+      <span class="hint">{t['code_hint']}</span>
+    </div>
+    <div class="row three" style="margin-top:14px">
+      <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01" ></div>
+      <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="number" inputmode="decimal" min="0" step="0.01" ></div>
+      <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="number" inputmode="decimal" min="0" step="0.01" ></div>
+    </div>
+    <div id="cc-rate" class="out" hidden style="margin-top:16px">
+      <h4>{t['rate_title']}</h4>
+      <dl class="kv">
+        <dt>{t['r_code']}</dt><dd><span id="cc-r-code" class="mono"></span></dd>
+        <dt>{t['r_desc']}</dt><dd id="cc-r-desc"></dd>
+        <dt>{t['r_rate']}</dt><dd id="cc-r-rate"></dd>
+        <dt>{t['r_eff']}</dt><dd id="cc-r-eff"></dd>
+        <dt>{t['r_seen']}</dt><dd id="cc-r-seen"></dd>
+      </dl>
+      <p class="status" id="cc-r-links" style="margin-top:10px"></p>
+    </div>
+    <div class="out" id="cc-value" hidden style="margin-top:12px">
+      <h4>{t['value_title']}</h4>
+      <dl class="kv">
+        <dt>{t['v_inv']}</dt><dd><span id="cc-v-inv"></span></dd>
+        <dt>{t['v_frt']}</dt><dd><span id="cc-v-frt"></span></dd>
+        <dt>{t['v_ins']}</dt><dd><span id="cc-v-ins"></span></dd>
+        <dt><strong>{t['v_cif']}</strong></dt><dd><strong><span id="cc-v-cif"></span></strong></dd>
+      </dl>
+      <p class="sub" id="cc-formula" style="margin-top:8px"></p>
+      <p class="sub" style="margin-top:8px">{t['no_duty']}</p>
+    </div>
+    <p class="status" id="cc-status" role="status" aria-live="polite"></p>
+    <div style="margin-top:18px">
+      <h4 class="sub" style="margin:0 0 6px;font-weight:650;color:var(--ink)">{t['missing_title']}</h4>
+      <div id="cc-missing">
+        <label class="check"><input type="checkbox"><span>{t['m1']}</span></label>
+        <label class="check"><input type="checkbox"><span>{t['m2']}</span></label>
+        <label class="check"><input type="checkbox"><span>{t['m3']}</span></label>
+        <label class="check"><input type="checkbox"><span>{t['m4']}</span></label>
+        <label class="check"><input type="checkbox"><span>{t['m5']}</span></label>
+      </div>
+      <p class="status" id="cc-missing-count"></p>
+    </div>
+  </div>
+</div>'''
+
+PROJECTS = [
+ dict(key='innovator', icon='innovator', js='innovator.js',
+   en=dict(name='Innovator', cat='Prior-art search', short='Search Crossref from the browser with a publication-date cutoff, and keep the papers you pick in a dossier you can copy.',
+     eyebrow='Invention research', h1='Innovator', lede='Search 150 million Crossref records from this page, cut the list by publication date, and keep what matters in a dossier you can copy out.',
+     tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', optional='optional',
+        examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear',
+        idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier'),
+     notes=[('What this does', ['Searches the Crossref public API directly from your browser, newest first, up to 20 records.',
+        'Filters by publication date on this device, so the cutoff is applied to every result before it is shown.',
+        'Keeps the papers you attach in a dossier stored in this browser, and copies it as plain text.']),
+       ('What it does not do', ['It is not a novelty or patentability opinion. A search that returns nothing proves nothing.',
+        'Patents are not searched. Registers need a registered key, so the page points to the public one: <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>.',
+        'The dossier lives in this browser only. Clearing site data clears it.']),
+       ('Where the data comes from', ['Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, no key required.',
+        'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
+     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في Crossref من المتصفح، حدّد تاريخ النشر، واحفظ الأبحاث اللي تختارها في ملف تقدر تنسخه.',
+     eyebrow='بحث الاختراعات', h1='Innovator', lede='دوّر في ١٥٠ مليون سجل من Crossref من الصفحة دي، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف تقدر تنسخه.',
+     tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', optional='اختياري',
+        examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح',
+        idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف'),
+     notes=[('الصفحة دي بتعمل إيه', ['بتبحث في واجهة Crossref العامة مباشرة من المتصفح، الأحدث الأول، لحد ٢٠ سجل.',
+        'بتفلتر بتاريخ النشر على جهازك، فالقص بيتم على كل نتيجة قبل ما تظهر.',
+        'بتحفظ الأبحاث اللي تختارها في ملف جوه المتصفح، وتنسخه كنص عادي.']),
+       ('الصفحة دي مش بتعمل إيه', ['مش رأي في الجِدّة أو في إمكانية تسجيل براءة. بحث رجع فاضي مش دليل على حاجة.',
+        'البراءات مش بتتدوّر هنا. السجلات محتاجة مفتاح مسجّل، فالصفحة بتحيل على السجل العام: <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>.',
+        'الملف موجود في المتصفح ده بس. لو مسحت بيانات الموقع، بيتمسح.']),
+       ('البيانات جاية منين', ['واجهة Crossref، <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>، من غير مفتاح.',
+        'كل نتيجة ليها رابط لسجل الـ DOI على doi.org، وده سجل الناشر نفسه.'])])),
+ dict(key='genopedia', icon='genopedia', js='genopedia.js',
+   en=dict(name='GenoPedia', cat='Protein records', short='Search UniProt human protein records and open the original entry for each one.',
+     eyebrow='Protein references', h1='GenoPedia', lede='Search UniProt\u2019s reviewed human protein records from this page and open the original entry for the full record.',
+     tags=['Live data'], t=dict(demo_title='Protein search', q_label='Protein, gene or keyword', q_ph='p53, hemoglobin, insulin', examples='Examples', search='Search',
+        idle='Search by protein name, gene symbol or keyword.'),
+     notes=[('What this does', ['Queries the UniProt REST API from your browser, limited to human records (organism 9606).',
+        'Shows accession, protein name, gene, length and the review status for each hit.',
+        'Every row links to the UniProt entry itself, which is the authoritative record.']),
+       ('What it does not do', ['It is not a clinical or diagnostic tool and makes no claim about any person\u2019s health.',
+        'It does not interpret variants, predict structure or replace a genetic report.',
+        'UniProt updates its records continuously; the date of the query is shown on screen.']),
+       ('Where the data comes from', ['UniProt REST API, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/search" rel="noopener">rest.uniprot.org</a>, no key required.',
+        'Record pages at uniprot.org carry the curation history and citations.'])]),
+     ar=dict(name='GenoPedia', cat='سجلات البروتين', short='دوّر في سجلات بروتينات الإنسان على UniProt وافتح السجل الأصلي لكل واحدة.',
+     eyebrow='مراجع البروتين', h1='GenoPedia', lede='دوّر في سجلات بروتينات الإنسان المراجَعة على UniProt من الصفحة دي، وافتح السجل الأصلي للسجل الكامل.',
+     tags=['بيانات حقيقية'], t=dict(demo_title='بحث البروتين', q_label='بروتين أو جين أو كلمة', q_ph='p53 أو هيموجلوبين أو أنسولين', examples='أمثلة', search='ابحث',
+        idle='ابحث باسم البروتين أو رمز الجين أو كلمة مفتاحية.'),
+     notes=[('الصفحة دي بتعمل إيه', ['بتسأل واجهة UniProt من متصفحك، ومحدودة بسجلات الإنسان (الكائن 9606).',
+        'بتعرض رقم السجل، اسم البروتين، الجين، الطول، وحالة المراجعة لكل نتيجة.',
+        'كل سطر ليه رابط لسجل UniProt نفسه، وده المرجع الرسمي.']),
+       ('الصفحة دي مش بتعمل إيه', ['مش أداة إكلينيكية أو تشخيصية، ومبتقولش أي حاجة عن صحة أي شخص.',
+        'مش بتفسّر الطفرات ولا بتتوقع الشكل ثلاثي الأبعاد ولا بتغني عن تقرير وراثي.',
+        'UniProt بيحدّث سجلاته باستمرار؛ تاريخ البحث ظاهر على الشاشة.']),
+       ('البيانات جاية منين', ['واجهة UniProt، <a class="textlink" href="https://rest.uniprot.org/uniprotkb/search" rel="noopener">rest.uniprot.org</a>، من غير مفتاح.',
+        'صفحات السجلات على uniprot.org فيها تاريخ المراجعة والمراجع.'])])),
+ dict(key='homzdoctor', icon='homzdoctor', js='homzdoctor.js',
+   en=dict(name='HomzDoctor', cat='Case intake', short='Fill a structured intake and get one clean summary to hand to a clinician.',
+     eyebrow='Structured intake', h1='HomzDoctor', lede='A structured intake that turns a few answers into one clean summary you can hand to a clinician. It is a sample form, and it says so.',
+     tags=['Sample form', 'Works offline'], t=dict(demo_title='Case intake', offline='offline · sample',
+        age_label='Age band', age1='0–1', age2='2–11', age3='12–17', age4='18–64', age5='65+',
+        main_label='Main concern', main_ph='knee pain when climbing stairs', dur_label='How long',
+        choose='Choose one', d1='Under 24 hours', d2='1–7 days', d3='1–4 weeks', d4='Longer than a month',
+        notes_label='Anything else worth knowing', notes_ph='What makes it better or worse, what has already been tried…',
+        have_label='What you already have', h1='Photos', h2='Lab or test results', h3='A list of medicines', h4='Past history',
+        build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary'),
+     notes=[('What this does', ['Turns the answers into one ordered summary a clinician can read in a few seconds.',
+        'Runs entirely in this browser: nothing is uploaded, saved to an account or sent anywhere.',
+        'Lists what is missing so the next conversation starts with the gaps named.']),
+       ('What it does not do', ['It does not diagnose, triage, score severity or recommend treatment. There is no clinical claim anywhere on this page.',
+        'It is not a medical device and it is not a substitute for seeing a clinician.',
+        'The example case is a sample; the form is the product.']),
+       ('Where the data comes from', ['The answers you type. Nothing else. There is no external service behind this page.'])]),
+     ar=dict(name='HomzDoctor', cat='استمارة حالة', short='املا استمارة منظّمة وطلّع منها ملخّص واحد نضيف تسلّمه للطبيب.',
+     eyebrow='استمارة منظّمة', h1='HomzDoctor', lede='استمارة منظّمة بتحوّل كام إجابة لملخّص واحد نضيف تسلّمه للطبيب. دي استمارة نموذج، وبتقول كده بصراحة.',
+     tags=['استمارة نموذج', 'بتشتغل أوفلاين'], t=dict(demo_title='استمارة الحالة', offline='أوفلاين · نموذج',
+        age_label='الفئة العمرية', age1='٠–١', age2='٢–١١', age3='١٢–١٧', age4='١٨–٦٤', age5='+٦٥',
+        main_label='الشكوى الأساسية', main_ph='وجع في الركبة وقت طلوع السلالم', dur_label='بقالها قد إيه',
+        choose='اختار واحدة', d1='أقل من ٢٤ ساعة', d2='من يوم لأسبوع', d3='من أسبوع لأربع أسابيع', d4='أكتر من شهر',
+        notes_label='أي حاجة تانية تستاهل تتقال', notes_ph='إيه اللي بيخفف أو بيزود، وإيه اللي اتجرب قبل كده…',
+        have_label='إيه اللي معاك دلوقتي', h1='صور', h2='تحاليل أو نتايج', h3='قايمة أدوية', h4='تاريخ مرضي',
+        build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص'),
+     notes=[('الصفحة دي بتعمل إيه', ['بتحوّل الإجابات لملخّص مرتّب يقدر الطبيب يقراه في كام ثانية.',
+        'كل حاجة بتحصل جوه المتصفح: مفيش رفع، مفيش حساب، مفيش إرسال لأي مكان.',
+        'بتسمّي الناقص، فالمرة الجاية تبدأ بالنقط اللي محتاجة تتكمّل.']),
+       ('الصفحة دي مش بتعمل إيه', ['مش بتشخّص ولا بتصنّف خطورة ولا بتقترح علاج. مفيش أي ادعاء إكلينيكي في الصفحة.',
+        'مش جهاز طبي ومش بديل عن زيارة الطبيب.',
+        'الحالة المعروضة نموذج؛ المنتج هو الاستمارة.']),
+       ('البيانات جاية منين', ['الإجابات اللي بتكتبها. مش أكتر. مفيش خدمة خارجية ورا الصفحة دي.'])])),
+ dict(key='procad', icon='procad', js='procad.js',
+   en=dict(name='ProCAD', cat='3D shape viewer', short='Rotate an example tooth mesh and read its measured dimensions.',
+     eyebrow='Dental 3D research', h1='ProCAD', lede='An example tooth crown you can rotate with a finger, with dimensions measured from the mesh itself. The mesh is generated in the browser and labelled as an example.',
+     tags=['In-browser 3D'], t=dict(demo_title='Example crown mesh', src='canvas 2D', badge='example mesh',
+        alt='A rotating three-dimensional example tooth crown',
+        zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
+        reset='Reset view', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.'),
+     notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
+        'Rotates and zooms with touch, pointer or keyboard, and runs at phone frame rates without a library download.',
+        'Every number on the page is computed from the mesh shown, not typed in.']),
+       ('What it does not do', ['It is not a scanner and it does not read a patient\u2019s teeth. The mesh is a generated example.',
+        'Measurements are of that example mesh, in millimetres of model space. They are not a clinical measurement.',
+        'No upload happens, so no scan leaves the device.']),
+       ('Where the data comes from', ['Generated in this page by a small parametric surface function. The triangle, area and volume figures are computed from the vertices.'])]),
+     ar=dict(name='ProCAD', cat='عارض أشكال ثلاثية الأبعاد', short='لُف تاج سنة نموذجي بصبعك واقرا المقاسات المحسوبة من الشكل نفسه.',
+     eyebrow='أبحاث ثلاثية الأبعاد في الأسنان', h1='ProCAD', lede='تاج سنة نموذجي تقدر تلفّه بصبعك، والمقاسات محسوبة من الشكل نفسه. الشكل بيتولّد جوه المتصفح ومكتوب عليه إنه نموذج.',
+     tags=['ثلاثي الأبعاد في المتصفح'], t=dict(demo_title='شكل تاج نموذجي', src='كانفس ٢د', badge='شكل نموذجي',
+        alt='تاج سنة ثلاثي الأبعاد بيلف',
+        zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
+        reset='إعادة الضبط', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.'),
+     notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
+        'بيلف وبيتقرّب باللمس أو الماوس أو الكيبورد، وبيشتغل بسرعة على الموبايل من غير تحميل مكتبة.',
+        'كل رقم في الصفحة محسوب من الشكل المعروض، مش مكتوب بالإيد.']),
+       ('الصفحة دي مش بتعمل إيه', ['مش ماسح ضوئي ومش بيقرا أسنان حد. الشكل نموذج متولّد.',
+        'المقاسات للشكل النموذجي ده، بالمليمتر في مساحة النموذج، ومش قياس إكلينيكي.',
+        'مفيش رفع لأي ملف، فأي سكان بيفضل على الجهاز.']),
+       ('البيانات جاية منين', ['بتتولّد في الصفحة دي بدالة سطح بسيطة. أرقام المثلثات والمساحة والحجم محسوبة من رؤوس الشكل.'])])),
+ dict(key='customs', icon='customs', js='customs.js',
+   en=dict(name='Customs Compass', cat='Egyptian tariff lookup', short='Read a published tariff rate with its gazette page and effective date, and work out the customs value.',
+     eyebrow='Trade and customs', h1='Customs Compass', lede='Pick a commodity code, read the published rate with the gazette page it came from, and work out the customs value from invoice, freight and insurance. No duty total, no checkout.',
+     tags=['Official data', 'No estimate'], t=dict(demo_title='Tariff worksheet', src='customs.gov.eg',
+        code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only codes whose rate was read from the published tariff are listed.',
+        inv='Invoice value (EGP)', frt='Freight (EGP)', ins='Insurance (EGP)',
+        rate_title='Published rate for this code', r_code='Code', r_desc='Description', r_rate='Ordinary import rate', r_eff='Gazette effective from', r_seen='Rate read on',
+        value_title='Customs value (CIF)', v_inv='Invoice', v_frt='Freight', v_ins='Insurance', v_cif='Customs value',
+        no_duty='The duty amount is not calculated here. It depends on the declaration and the assessment, and this page will not guess it.',
+        missing_title='What a declaration still needs',
+        m1='Commercial invoice with the exporter\u2019s details', m2='Bill of lading or airway bill', m3='Packing list with quantities and weights',
+        m4='Certificate of origin for any preferential rate', m5='A classification you can defend, not just a heading'),
+     notes=[('What this does', ['Reads the ordinary import rate for a small set of commodity codes from the Egyptian Customs tariff, with the gazette page and effective date for each.',
+        'Adds invoice, freight and insurance to give the customs value, and shows the arithmetic it used.',
+        'Keeps the checklist of what a real declaration still needs, on screen, while you fill the numbers.']),
+       ('What it does not do', ['No duty, VAT or landed-cost total. The amount owed comes from the declaration and the assessment, and this page will not guess it.',
+        'No payment step and no simulated checkout. Nothing here sends data anywhere.',
+        'It is not affiliated with the Egyptian Customs Authority or any government body, and it is not a classification opinion.']),
+       ('Where the data comes from', ['Egyptian Customs Authority tariff, <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>, read on 12 December 2026 and recorded with the gazette page and a hash of the response.',
+        'Official tariff lookup in Arabic and English: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.'])]),
+     ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اقرا سعر التعريفة المنشور مع صفحة الجريدة وتاريخ السريان، واحسب القيمة الجمركية.',
+     eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع صفحة الجريدة اللي جه منها، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. مفيش إجمالي جمارك ومفيش دفع.',
+     tags=['بيانات رسمية', 'من غير تقدير'], t=dict(demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
+        code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود المعروضة هي اللي اتقرا سعرها من التعريفة المنشورة بس.',
+        inv='قيمة الفاتورة (جنيه)', frt='الشحن (جنيه)', ins='التأمين (جنيه)',
+        rate_title='السعر المنشور للبند ده', r_code='البند', r_desc='الوصف', r_rate='سعر الاستيراد العادي', r_eff='الجريدة سارية من', r_seen='السعر اتقرا في',
+        value_title='القيمة الجمركية (سيف)', v_inv='الفاتورة', v_frt='الشحن', v_ins='التأمين', v_cif='القيمة الجمركية',
+        no_duty='قيمة الضريبة مش محسوبة هنا. بتتحدد بالإقرار والتقييم، والصفحة دي مش هتخمّنها.',
+        missing_title='الإقرار لسه محتاج إيه',
+        m1='فاتورة تجارية ببيانات المصدّر', m2='بوليصة شحن أو بوليصة جوية', m3='قايمة تعبئة بالكميات والأوزان',
+        m4='شهادة منشأ لأي سعر تفضيلي', m5='تصنيف تقدر تدافع عنه، مش مجرد بند'),
+     notes=[('الصفحة دي بتعمل إيه', ['بتقرا سعر الاستيراد العادي لمجموعة صغيرة من البنود من التعريفة الجمركية المصرية، مع صفحة الجريدة وتاريخ السريان لكل بند.',
+        'بتجمع الفاتورة والشحن والتأمين لطلوع القيمة الجمركية، وبتعرض الحسبة اللي استخدمتها.',
+        'بتحفظ قايمة اللي الإقرار الحقيقي لسه محتاجه، على الشاشة، وانت بتكتب الأرقام.']),
+       ('الصفحة دي مش بتعمل إيه', ['مفيش إجمالي جمارك ولا ضريبة قيمة مضافة ولا تكلفة نهائية. المبلغ المستحق بييجي من الإقرار والتقييم، والصفحة مش هتخمّنه.',
+        'مفيش خطوة دفع ولا محاكاة دفع. ولا حاجة هنا بترسل بيانات لأي مكان.',
+        'مش تابعة لمصلحة الجمارك المصرية ولا لأي جهة حكومية، ومش رأي في التصنيف.']),
+       ('البيانات جاية منين', ['تعريفة مصلحة الجمارك المصرية، <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>، اتقرت في ١٢ ديسمبر ٢٠٢٦ ومسجّلة مع صفحة الجريدة وبصمة للرد.',
+        'البحث الرسمي في التعريفة بالعربي والإنجليزي: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.'])]))]
+
+NAV = {'en': dict(projects='Projects', sources='Sources', home='Home', lang='العربية', lang_href='/ar/', theme='Toggle theme', skip='Skip to content', back='All projects'),
+       'ar': dict(projects='المشاريع', sources='المصادر', home='الرئيسية', lang='English', lang_href='/', theme='تبديل الوضع', skip='تخطى للمحتوى', back='كل المشاريع')}
+
+def nav_items(lang):
+    pre = '/ar' if lang == 'ar' else ''
+    items = [(pre + '/' , NAV[lang]['home'], None)]
+    for p in PROJECTS:
+        items.append((pre + '/' + p['key'] + '/', p[lang]['name'], p['icon']))
+    items.append((pre + '/sources/', NAV[lang]['sources'], None))
+    return items
+
+def chrome(lang, active, body, title, desc, canonical_path, extra_head='', noindex=False):
+    t = NAV[lang]
+    dir_ = 'rtl' if lang == 'ar' else 'ltr'
+    nav = ''
+    for href, label, icon in nav_items(lang):
+        cur = ' aria-current="page"' if href == active else ''
+        ic = I[icon] if icon else ''
+        nav += f'<li><a href="{href}"{cur}>{ic}<span>{label}</span></a></li>'
+    canon = SITE + canonical_path
+    alt = ('/ar' + canonical_path) if lang == 'en' else (canonical_path[3:] or '/')
+    switch = alt
+    robots = '<meta name="robots" content="noindex, nofollow">' if noindex else ''
+    return f'''<!doctype html>
+<html lang="{lang}" dir="{dir_}" data-page="{active}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<link rel="canonical" href="{canon}">
+<link rel="alternate" hreflang="en" href="{SITE}{canonical_path if lang=='en' else alt}">
+<link rel="alternate" hreflang="ar" href="{SITE}{(alt if lang=='en' else canonical_path)}">
+<link rel="alternate" hreflang="x-default" href="{SITE}{canonical_path if lang=='en' else alt}">
+{robots}
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Atlas Workbench">
+<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE}/og/atlas-workbench.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/site/site.css?v={V}">
+<script src="/site/site.js?v={V}" defer></script>
+{extra_head}
+</head>
+<body>
+<a class="skip" href="#main">{t['skip']}</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="{'/ar/' if lang=='ar' else '/'}">{I['mark']}<span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="{switch}" hreflang="{'ar' if lang=='en' else 'en'}" lang="{'ar' if lang=='en' else 'en'}">{t['lang']}</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="{t['theme']}" title="{t['theme']}">{I['moon']}{I['sun']}</button>
+  </div>
+</div></header>
+<nav class="navbar" aria-label="{t['projects']}"><div class="wrap"><ul>{nav}</ul></div></nav>
+<main id="main" tabindex="-1">
+{body}
+</main>
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><strong style="color:var(--ink)">Atlas Workbench</strong>
+      <ul>{''.join(f'<li><a href="{h}">{l}</a></li>' for h,l,_ in nav_items(lang))}</ul></div>
+    <div><strong style="color:var(--ink)">{'Elsewhere' if lang=='en' else 'في مكان تاني'}</strong>
+      <ul>
+        <li><a href="https://api.crossref.org/works" rel="noopener">Crossref</a></li>
+        <li><a href="https://rest.uniprot.org" rel="noopener">UniProt</a></li>
+        <li><a href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">Egyptian Customs</a></li>
+      </ul></div>
+  </div>
+  <p class="fine">{'Five working demos built by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.' if lang=='en' else 'خمس أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.'}</p>
+</div></footer>
+</body></html>'''
+
+# ---------------------------------------------------------------- home copy
+HOME = {
+ 'en': dict(title='Atlas Workbench · five working demos',
+   desc='Five tools that do their job on the page: a Crossref search, UniProt protein records, a structured case intake, a 3D shape viewer and an Egyptian tariff worksheet.',
+   eyebrow='Atlas Workbench', h1='Five tools that actually run.',
+   lede='Each one does its job on the page: it searches a public index, returns a record, or does the arithmetic. Sources and dates are on screen, and every limit is written down.',
+   cta1='Open the tariff worksheet', cta2='See the data sources',
+   p1='<b>3</b> live public sources', p2='<b>0</b> simulated payments', p3='English and <b>Arabic</b>',
+   band1='The five', band1sub='Every card opens a working page. No placeholders, no coming soon.',
+   open='Open', band2='What makes it different',
+   f1h='Sources on screen', f1p='Every number names the register it came from, with the page and the date it was read.',
+   f2h='Limits in writing', f2p='Each page has a section on what it does not do. The customs page will not quote you a duty.',
+   f3h='No dead ends', f3p='Search returns records, forms return a summary, the viewer returns measurements. Nothing leads to an empty route.',
+   band3='What is not built',
+   n1='<strong>No payments.</strong> There is no checkout, no card form and no simulated release anywhere on this site.',
+   n2='<strong>No patent search.</strong> Patent registers need a registered API key, so the Innovator page links to the public register and says so.',
+   n3='<strong>No accounts.</strong> Everything you type stays in this browser. There is nothing to sign into and nothing stored on a server.',
+   n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.'),
+ 'ar': dict(title='Atlas Workbench · خمس أدوات شغالة',
+   desc='خمس أدوات بتعمل شغلها جوه الصفحة: بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية.',
+   eyebrow='Atlas Workbench', h1='خمس أدوات بتشتغل فعلاً.',
+   lede='كل واحدة بتعمل شغلها جوه الصفحة: بتدوّر في مصدر عام، أو بترجّع سجل، أو بتعمل الحسبة. المصدر والتاريخ ظاهرين، وكل حد مكتوب.',
+   cta1='افتح ورقة التعريفة', cta2='شوف المصادر',
+   p1='<b>٣</b> مصادر عامة شغالة', p2='<b>صفر</b> دفع محاكى', p3='عربي و<b>إنجليزي</b>',
+   band1='الخمسة', band1sub='كل كارت بيفتح صفحة شغالة. مفيش مكان فاضي ولا قريبًا.',
+   open='افتح', band2='إيه اللي بيفرق',
+   f1h='المصدر على الشاشة', f1p='كل رقم بيقول جه من أنهي سجل، مع الصفحة والتاريخ اللي اتقرا فيه.',
+   f2h='الحدود مكتوبة', f2p='كل صفحة فيها جزء بيقول هي مش بتعمل إيه. صفحة الجمارك مش هتقولك قيمة ضريبة.',
+   f3h='مفيش طريق مسدود', f3p='البحث بيرجّع سجلات، الاستمارة بترجّع ملخّص، العارض بيرجّع مقاسات. مفيش حاجة بتوصل لصفحة فاضية.',
+   band3='اللي مش مبني',
+   n1='<strong>مفيش دفع.</strong> مفيش صفحة دفع ولا فورم كارت ولا إفراج محاكى في الموقع كله.',
+   n2='<strong>مفيش بحث براءات.</strong> سجلات البراءات محتاجة مفتاح API مسجّل، فصفحة Innovator بتحيل على السجل العام وبتقول كده.',
+   n3='<strong>مفيش حسابات.</strong> كل اللي بتكتبه بيفضل في المتصفح. مفيش حاجة تسجّل دخول عليها ومفيش حاجة متخزنة على سيرفر.',
+   n4='<strong>مفيش صلة حكومية.</strong> Atlas Workbench مش تابع لمصلحة الجمارك المصرية ولا لأي جهة عامة تانية.')}
+
+def home_page(lang):
+    h = HOME[lang]; pre = '/ar' if lang == 'ar' else ''
+    cards = ''
+    for p in PROJECTS:
+        d = p[lang]
+        tagcls = 'sample' if p['key'] == 'homzdoctor' else ''
+        tags = ''.join(f'<span class="tag {tagcls}">{x}</span>' for x in d['tags'])
+        cards += f'''<a class="card" href="{pre}/{p['key']}/">
+  <span class="ico">{I[p['icon']]}</span>
+  <h3>{d['name']}</h3>
+  <p>{d['short']}</p>
+  <div class="meta">{tags}<span class="go">{h['open']}{I['arrow']}</span></div>
+</a>'''
+    body = f'''<div class="wrap">
+<section class="hero">
+  <span class="eyebrow">{h['eyebrow']}</span>
+  <h1>{h['h1']}</h1>
+  <p class="lede">{h['lede']}</p>
+  <div class="actions"><a class="btn" href="{pre}/customs/">{h['cta1']}</a><a class="btn ghost" href="{pre}/sources/">{h['cta2']}</a></div>
+  <div class="hero-meta"><span class="pill"><span class="dot"></span>{h['p1']}</span><span class="pill"><span class="dot gold"></span>{h['p2']}</span><span class="pill">{h['p3']}</span></div>
+</section>
+<section class="band">
+  <div class="band-head"><div><h2>{h['band1']}</h2><p>{h['band1sub']}</p></div></div>
+  <div class="cards">{cards}</div>
+</section>
+<section class="band">
+  <div class="band-head"><div><h2>{h['band2']}</h2></div></div>
+  <div class="grid3">
+    <div class="feat"><span class="n">01</span><h3>{h['f1h']}</h3><p>{h['f1p']}</p></div>
+    <div class="feat"><span class="n">02</span><h3>{h['f2h']}</h3><p>{h['f2p']}</p></div>
+    <div class="feat"><span class="n">03</span><h3>{h['f3h']}</h3><p>{h['f3p']}</p></div>
+  </div>
+</section>
+<section class="band">
+  <div class="notes"><h3>{h['band3']}</h3><ul><li>{h['n1']}</li><li>{h['n2']}</li><li>{h['n3']}</li><li>{h['n4']}</li></ul></div>
+</section>
+</div>'''
+    return chrome(lang, '/' if lang=='en' else '/ar/', body, h['title'], h['desc'], '/' if lang=='en' else '/ar/')
+
+# ---------------------------------------------------------------- i18n for demo scripts
+I18N = {
+ 'innovator': {
+   'en': dict(searching='Searching Crossref…', results='{n} records, newest first', none='No records matched. Try a broader topic or clear the date cutoff.',
+     failed='Crossref did not answer. Check the connection and try again.', attach='Add to dossier', added='In dossier',
+     copy='Dossier copied.', copyfail='Copy failed. Select the text and copy it by hand.', dossier_empty='Nothing in the dossier yet.',
+     count='{n} in dossier', removed='Dossier emptied.', need='Type a topic first.', cutoff='Published on or before {d}'),
+   'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل، الأحدث الأول', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو امسح تاريخ النشر.',
+     failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', attach='ضيف للملف', added='في الملف',
+     copy='اتنسخ الملف.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', dossier_empty='الملف فاضي لسه.',
+     count='{n} في الملف', removed='الملف اتفضّى.', need='اكتب موضوع الأول.', cutoff='نُشر قبل أو في {d}')},
+ 'genopedia': {
+   'en': dict(searching='Searching UniProt…', results='{n} human records', none='No human records matched. Try a gene symbol such as TP53.',
+     failed='UniProt did not answer. Check the connection and try again.', need='Type a protein or gene first.', reviewed='Reviewed', unreviewed='Unreviewed',
+     length='{n} aa', open='Open entry', genes='Gene', organism='Organism'),
+   'ar': dict(searching='بندوّر في UniProt…', results='{n} سجل بشري', none='مفيش سجلات بشرية مطابقة. جرّب رمز جين زي TP53.',
+     failed='UniProt مجاوبش. اتأكد من الاتصال وجرّب تاني.', need='اكتب اسم بروتين أو جين الأول.', reviewed='مراجَع', unreviewed='غير مراجَع',
+     length='{n} حمض أميني', open='افتح السجل', genes='الجين', organism='الكائن')},
+ 'homzdoctor': {
+   'en': dict(need='Add an age band and a main concern first.', built='Summary built. Nothing left this page.',
+     copy='Summary copied.', copyfail='Copy failed. Select the text and copy it by hand.', reset='Cleared.',
+     h_age='Age band', h_concern='Main concern', h_dur='Duration', h_notes='Notes', h_have='Attached', h_missing='Still missing',
+     none='none given', sample='Sample intake summary. Not a diagnosis and not medical advice.'),
+   'ar': dict(need='ضيف الفئة العمرية والشكوى الأساسية الأول.', built='الملخّص جاهز. مفيش حاجة طلعت من الصفحة دي.',
+     copy='اتنسخ الملخّص.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', reset='اتفضّى.',
+     h_age='الفئة العمرية', h_concern='الشكوى الأساسية', h_dur='المدة', h_notes='ملاحظات', h_have='مرفق', h_missing='لسه ناقص',
+     none='مفيش', sample='ملخّص استمارة نموذج. مش تشخيص ومش نصيحة طبية.')},
+ 'procad': {
+   'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.'),
+   'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.')},
+ 'customs': {
+   'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
+     partial='Fill invoice, freight and insurance to see the customs value.', missing='{n} items still open', allset='Every item on the checklist is ticked.',
+     egp='{v} EGP'),
+   'ar': dict(pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
+     partial='املا الفاتورة والشحن والتأمين عشان تشوف القيمة الجمركية.', missing='{n} بند لسه مفتوح', allset='كل بنود القايمة متأشّرة.',
+     egp='{v} جنيه')},
+}
+
+def project_page(lang, p):
+    d = p[lang]; t = d['t']; pre = '/ar' if lang == 'ar' else ''
+    demo = {'innovator': demo_innovator, 'genopedia': demo_genopedia, 'homzdoctor': demo_homzdoctor,
+            'procad': demo_procad, 'customs': demo_customs}[p['key']](t)
+    tags = ''.join(f'<span class="tag {"sample" if p["key"]=="homzdoctor" else ""}">{x}</span>' for x in d['tags'])
+    notes = ''
+    for h3, items in d['notes']:
+        notes += f'<div class="notes" style="margin-top:14px"><h3>{h3}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul></div>'
+    i18n = json.dumps(I18N[p['key']][lang], ensure_ascii=False)
+    body = f'''<div class="wrap">
+<section class="hero">
+  <span class="eyebrow">{d['eyebrow']}</span>
+  <h1>{d['h1']}</h1>
+  <p class="lede">{d['lede']}</p>
+  <div class="hero-meta">{tags}</div>
+</section>
+<section style="padding-bottom:8px">{demo}</section>
+<section class="band" style="padding-top:22px">{notes}
+  <p style="margin-top:18px"><a class="textlink" href="{pre}/">{NAV[lang]['back']}</a></p>
+</section>
+</div>
+<script type="application/json" id="i18n">{i18n}</script>
+<script src="/site/{p['js']}?v={V}" defer></script>'''
+    title = f"{d['name']} · Atlas Workbench"
+    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['short'], pre + '/' + p['key'] + '/')
+
+# ---------------------------------------------------------------- sources page
+SOURCES = {
+ 'en': dict(h1='Where the data comes from', lede='Every live figure on this site comes from one of these registers. Read dates are the dates the pages were checked, not the date the register last changed.',
+   th=['Source', 'Used for', 'Access', 'Checked'],
+   rows=[
+    ('Crossref REST API', 'Paper search on Innovator', 'api.crossref.org/works, no key', '15 Dec 2026'),
+    ('UniProt REST API', 'Human protein records on GenoPedia', 'rest.uniprot.org/uniprotkb, no key', '15 Dec 2026'),
+    ('Egyptian Customs tariff', 'Published import rates on Customs Compass', 'customs.gov.eg/Services/Tarif, no API', '12 Dec 2026'),
+    ('Nafeza tariff lookup', 'Official lookup link, Arabic and English', 'nafeza.gov.eg/ar/tariff, no API', '12 Dec 2026'),
+    ('EPO European Publication Server', 'Patent lookup by publication number', 'Register requires a key; linked, not searched', '15 Dec 2026'),
+   ],
+   note_h='What is deliberately missing',
+   notes=['There is no server behind this site. Every search goes from your browser to the register, so the register can see the query.',
+     'Patent registers need a registered key. Rather than fake a search, the Innovator page links to the public register.'],
+   back='All projects'),
+ 'ar': dict(h1='البيانات جاية منين', lede='كل رقم حي في الموقع ده جاي من واحد من السجلات دي. تواريخ القراءة هي تواريخ فحص الصفحات، مش تاريخ آخر تعديل في السجل.',
+   th=['المصدر', 'بيستخدم في', 'الوصول', 'اتفحص في'],
+   rows=[
+    ('واجهة Crossref', 'بحث الأبحاث في Innovator', 'api.crossref.org/works، من غير مفتاح', '١٥ ديسمبر ٢٠٢٦'),
+    ('واجهة UniProt', 'سجلات بروتين الإنسان في GenoPedia', 'rest.uniprot.org/uniprotkb، من غير مفتاح', '١٥ ديسمبر ٢٠٢٦'),
+    ('التعريفة الجمركية المصرية', 'أسعار الاستيراد المنشورة في بوصلة الجمارك', 'customs.gov.eg/Services/Tarif، مفيش API', '١٢ ديسمبر ٢٠٢٦'),
+    ('بحث التعريفة في نافذة', 'رابط البحث الرسمي بالعربي والإنجليزي', 'nafeza.gov.eg/ar/tariff، مفيش API', '١٢ ديسمبر ٢٠٢٦'),
+    ('سجل النشر الأوروبي EPO', 'البحث برقم النشر', 'السجل محتاج مفتاح؛ بنحيل عليه ومبنبحثش فيه', '١٥ ديسمبر ٢٠٢٦'),
+   ],
+   note_h='اللي ناقص عن قصد',
+   notes=['مفيش سيرفر ورا الموقع ده. كل بحث بيروح من متصفحك للسجل، فالسجل بيشوف الاستعلام.',
+     'سجلات البراءات محتاجة مفتاح مسجّل. بدل ما نعمل بحث وهمي، صفحة Innovator بتحيل على السجل العام.'],
+   back='كل المشاريع')}
+
+def sources_page(lang):
+    s = SOURCES[lang]; pre = '/ar' if lang == 'ar' else ''
+    rows = ''.join(f'<tr><td><strong>{a}</strong></td><td>{b}</td><td><code>{c}</code></td><td>{d}</td></tr>' for a,b,c,d in s['rows'])
+    body = f'''<div class="wrap">
+<section class="hero"><span class="eyebrow">{NAV[lang]['sources']}</span><h1>{s['h1']}</h1><p class="lede">{s['lede']}</p></section>
+<section class="band" style="padding-top:6px">
+  <div class="table-wrap"><table><thead><tr>{''.join(f'<th>{x}</th>' for x in s['th'])}</tr></thead><tbody>{rows}</tbody></table></div>
+</section>
+<section class="band">
+  <div class="notes"><h3>{s['note_h']}</h3><ul>{''.join(f'<li>{x}</li>' for x in s['notes'])}</ul></div>
+  <p style="margin-top:18px"><a class="textlink" href="{pre}/">{s['back']}</a></p>
+</section>
+</div>'''
+    return chrome(lang, pre + '/sources/', body, (s['h1'] + ' · Atlas Workbench'), s['lede'], pre + '/sources/')
+
+# ---------------------------------------------------------------- 404
+def not_found():
+    body = '''<div class="wrap">
+<section class="hero"><span class="eyebrow">404</span><h1>This page does not exist.</h1>
+<p class="lede">The link is broken or the page moved. The five demos are one tap away.</p>
+<div class="actions"><a class="btn" href="/">Back to the five</a><a class="btn ghost" href="/sources/">Data sources</a></div>
+</section></div>'''
+    page = chrome('en', '/', body, 'Page not found · Atlas Workbench', 'This page does not exist.', '/')
+    return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
+
+
+ASSET_FILES = ('site.css', 'site.js', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
+
+
+def make_pages(root):
+    """Return {archive path: text} for every page this site serves, plus its assets."""
+    global V
+    root = Path(root)
+    pages_dir = root / 'atlas-pages'
+    V = hashlib.sha1((pages_dir / 'site.css').read_bytes()).hexdigest()[:8]
+    pages = {}
+    pages['index.html'] = home_page('en')
+    pages['ar/index.html'] = home_page('ar')
+    for p in PROJECTS:
+        pages[p['key'] + '/index.html'] = project_page('en', p)
+        pages['ar/' + p['key'] + '/index.html'] = project_page('ar', p)
+    pages['sources/index.html'] = sources_page('en')
+    pages['ar/sources/index.html'] = sources_page('ar')
+    pages['404.html'] = not_found()
+    for name in ASSET_FILES:
+        pages['site/' + name] = (pages_dir / name).read_text(encoding='utf-8')
+    return pages
+
+
+def make_sitemap(paths):
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for u in paths:
+        ar = u.startswith('/ar/')
+        en = '/' + u[4:] if ar else u
+        out.append('  <url><loc>%s%s</loc><lastmod>2026-12-15</lastmod>'
+                   '<xhtml:link rel="alternate" hreflang="en" href="%s%s"/>'
+                   '<xhtml:link rel="alternate" hreflang="ar" href="%s/ar%s"/>'
+                   '</url>' % (SITE, u, SITE, en, SITE, en))
+    out.append('</urlset>')
+    return '\n'.join(out) + '\n'
+
+
+ROUTES = ('/', '/ar/') + tuple(
+    p for key in ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'sources')
+    for p in ('/%s/' % key, '/ar/%s/' % key))

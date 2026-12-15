@@ -1,17 +1,33 @@
-"""Verify the local public bundle; never request a deployed website."""
+"""Verify the local public bundle; never request a deployed website.
+
+The bundle is one design system with two languages. This checks the promises
+the site makes: every internal link resolves, nothing hands the visitor to
+another origin for the core action, the sources are named, and the two
+languages stay in step.
+"""
 from html.parser import HTMLParser
 from pathlib import PurePosixPath
 from sys import argv
 from zipfile import ZipFile
 import json
-import hashlib
 import csv
 from io import StringIO
+
+LOCALES = ("en", "ar")
+PROJECTS = ("innovator", "genopedia", "homzdoctor", "procad", "customs")
+ROUTES = ("/", "/ar/") + tuple(
+    r for p in PROJECTS + ("sources",) for r in ("/%s/" % p, "/ar/%s/" % p))
+# The only origins a page may link to: the registers it cites.
+SITE_HOST = "atlasworkbench.pages.dev"
+SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "doi.org", "rest.uniprot.org", "www.uniprot.org",
+                "customs.gov.eg", "www.nafeza.gov.eg", "worldwide.espacenet.com")
+
 
 class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.links = []
+        self.refs = []
         self.frames = []
         self.feed(html)
 
@@ -19,108 +35,149 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
+        elif tag in ("link", "script", "img", "source") and "src" in attrs:
+            self.refs.append(attrs["src"])
+        elif tag == "link" and "href" in attrs:
+            self.refs.append(attrs["href"])
         elif tag == "iframe":
             self.frames.append(attrs.get("src"))
+
 
 def must(ok, message):
     if not ok:
         raise SystemExit(message)
 
+
+def strip(u):
+    return u.split("#")[0].split("?")[0]
+
+
 with ZipFile(argv[1]) as bundle:
     names = bundle.namelist()
     must(len(names) == len(set(names)), "Duplicate archive paths")
-    must(all(not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts for n in names), "Invalid archive path")
+    must(all(not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts for n in names),
+         "Invalid archive path")
+
     def read(path):
         return bundle.read(path).decode("utf-8")
 
-    root = Page(read("index.html"))
-    must(not root.frames and "/projects/customs/" in root.links and "/projects/procad/" in root.links, "Homepage routing changed unexpectedly")
-    backup = "https://atlas-workbench-backup.pages.dev/"
-    for slug in ("innovator", "genopedia", "homzdoctor"):
-        url = backup + slug + "/"
-        old_route = Page(read(slug + "/index.html"))
-        must(url in old_route.links, "Missing direct backup route: " + slug)
-        must(not old_route.frames, "Unexpected iframe for " + slug)
-    destinations = {"innovator": backup + "innovator/", "genopedia": backup + "genopedia/", "homzdoctor": backup + "homzdoctor/",
-                    "procad": "https://minagayid-procad-tooth-shape-research.static.hf.space/", "customs": "/customs/"}
-    locales = ("en", "ar", "fr", "es", "ru", "hi", "zh-hans", "de")
-    for locale in locales:
-        prefix, landing = ("projects", "") if locale == "en" else (locale, locale + "/")
-        index = Page(read(landing + "index.html"))
-        must(not index.frames, "Localized hub should not start a third-party app")
-        for slug, dest in destinations.items():
-            path = f"{prefix}/{slug}/"
-            must("/" + path in index.links, "Missing localized hub link")
-            app_html = read(path + "index.html")
-            app_page = Page(app_html)
-            target = f'/customs/demo/{locale}/' if slug == 'customs' and locale != 'ar' else dest
-            if slug == 'innovator':
-                target = f'/innovator/demo/?lang={"zh-Hans" if locale == "zh-hans" else locale}'
-            if slug == 'homzdoctor':
-                target = f'/homzdoctor/demo/?lang={locale}'
-                must(dest in app_page.links, "Older research preview no longer reachable")
-            if slug == 'procad':
-                target = dest + f'?lang={locale}'
-            elif slug == 'genopedia' and locale != 'en':
-                target = f'https://genopedia-structure-atlas.pages.dev/?lang={locale}'
-            must(f"/install/{slug}/?lang={locale}" in app_page.links, "Missing project install link")
-            must(target in app_page.links and not app_page.frames and f'lang="{locale}"' in app_html, "Localized app launch missing")
-            must('/atlas-theme.js' in app_html and app_html.count('aria-current="page"') == 2, "Incorrect theme or selection state")
-            must({f"/{'projects' if lang == 'en' else lang}/{slug}/" for lang in locales} <= set(app_page.links), "Language change loses selected project")
-            must('id="atlas-locale"' in app_html and f'dir="{"rtl" if locale == "ar" else "ltr"}"' in app_html, "Missing language menu or incorrect script direction")
-    for locale in ("en", "fr", "es", "ru", "hi", "zh-hans", "de"):
-        localized_customs = read(f"customs/demo/{locale}/index.html")
-        customs_page = Page(localized_customs)
-        must(f'lang="{locale}"' in localized_customs and "connect-src 'none'" in localized_customs, "Customs demo localization or offline policy missing")
-        must(f"/install/customs/?lang={locale}" in customs_page.links, "Missing localized inline install link")
-        must("/customs/" in customs_page.links and not customs_page.frames, "Arabic advanced fallback missing")
-        must("/customs/demo/de/" in customs_page.links, "German journey missing from language switch")
-    must("credentials:'omit'" in read("innovator/demo/app.js") and "PATENTSCOPE" in read("innovator/demo/index.html"), "Missing bounded research preview")
-    releases = json.loads(read("install/releases.json"))
-    must(set(releases) == set(destinations), "Wrong application list")
-    for slug, row in releases.items():
-        route = f"/install/{slug}/"
-        html = read(route[1:] + "index.html")
-        install_page = Page(html)
-        must('id="atlas-install-language"' in html and 'id="atlas-theme"' in html, "Installed launch preferences missing")
-        must(('data-scope' in html) == (slug == "procad"), "Incorrect offline scope notice")
-        script = read("install/install.js")
-        must("history.replaceState" in script and "localStorage.setItem(k,lang)" in script, "Install locale persistence missing")
-        manifest = json.loads(read(route[1:] + "app.webmanifest"))
-        must(manifest["id"] == manifest["start_url"] == route and manifest["display"] == "standalone", "Install identity changed")
-        must({icon["sizes"] for icon in manifest["icons"]} == {"192x192", "512x512"}, "Missing PWA icons")
-        must(all(bundle.read(x["src"][1:]).startswith(b"\x89PNG") for x in manifest["icons"]), "Bad PWA icon format")
-        apk_path = "install/apk/" + row["filename"]
-        apk = bundle.read(apk_path)
-        must("/" + apk_path in install_page.links and hashlib.sha256(apk).hexdigest() == row["sha256"] and len(apk) == row["bytes"], "APK link or checksum mismatch")
-        must(apk.startswith(b"PK\x03\x04"), "Unexpected APK format")
-    must("Cache-Control: no-store" in read("_headers") and "cache:'no-store'" in read("install/sw.js"), "Install page freshness contract missing")
-    must(Page(read("procad/index.html")).frames == ["https://minagayid-procad-tooth-shape-research.static.hf.space/"], "ProCAD origin changed")
-    must(all("vercel.app" not in read(n).lower() for n in names if n.endswith(".html")), "Found a Vercel dependency")
-    must(json.loads(read("_routes.json")) == {"version":1,"include":["/api/tariff", "/api/research", "/api/patent"],"exclude":[]}, "Unexpected function routes")
-    must("minagayid-procad-tooth-shape-research.static.hf.space" in read("_headers"), "ProCAD frame policy missing")
-    must(all(n in names for n in ("customs/index.html", "customs/app.js", "customs/historical-rates-2022.json", "customs/duty-reference.html")), "Customs demo files missing")
-    must("/data/en/" in root.links and "/data/" in Page(read("ar/index.html")).links, "Missing Atlas data-index link")
-    for slug in ("innovator","genopedia","homzdoctor","procad","customs"):
-        payload = json.loads(read(f"data/{slug}.json"))
-        must(payload["project"] == slug and bool(payload["sources"]) and bool(payload["records"]), "Missing project data: " + slug)
-        rows = list(csv.DictReader(StringIO(read(f"data/{slug}.csv").lstrip("\ufeff"))))
-        must(len(rows) == len(payload["records"]) and all(r["project"] == slug for r in rows), "CSV and JSON records differ")
-        must(all(r["record_url"].startswith("https://") and -1 == r["record_url"].find("vercel.app") for r in rows), "Unexpected data source URL")
-    must(all('id="atlas-theme"' in read(path) for path in ("data/index.html","data/en/index.html")), "Data views lack shared theme")
-    arabic, english = Page(read("data/index.html")), Page(read("data/en/index.html"))
-    must("/data/en/" in arabic.links and "/data/" in english.links, "Missing bilingual navigation")
-    for slug in ("innovator","genopedia","homzdoctor","procad","customs"):
-        must(f"/data/{slug}.csv" in english.links and f"/data/{slug}.json" in english.links, "Missing English download")
-    all_records = json.loads(read("data/innovator.json"))["records"]
-    samples = [r for r in all_records if r["source"] in ("OpenAlex", "Europe PMC")]
-    must(len(samples) >= 4 and all(r["date_or_version"] <= "2019-12-31" for r in samples), "Literature cutoff fixture regression")
-    therapy = json.loads(read("data/homzdoctor.json"))["records"]
-    must({"6690-2", "789-8", "4544-3", "777-3"} <= {r["id"] for r in therapy}, "Missing exact clinical terminology references")
-    customs = json.loads(read("data/customs.json"))["records"]
-    must(any(r["id"] == "0901.11.00" and "no duties" in r["scope"] for r in customs), "Missing US nomenclature snapshot")
-    source_csv = list(csv.DictReader(StringIO(read("data/sources.csv").lstrip("\ufeff"))))
-    must(len(source_csv) >= 20, "Missing project sources")
-    must("credentials: \"omit\"" in read("data/uk-sample.js") and "0901110000" in read("data/uk-sample.js"), "Unexpected UK sample")
-    print("PASS: five project CSV/JSON data exports and verified source registry.")
-    print("PASS: five Atlas links, no Vercel dependency, existing Customs and ProCAD preserved.")
+    def exists(path):
+        path = strip(path).lstrip("/")
+        if path in ("", "."):
+            return "index.html" in names
+        return path in names or (path.rstrip("/") + "/index.html") in names
+
+    html_pages = [n for n in names if n.endswith(".html")]
+    redirects = [line.split() for line in read("_redirects").splitlines()
+                 if line.strip() and not line.startswith("#")]
+
+    def redirected(path):
+        for rule in redirects:
+            if len(rule) >= 2 and rule[0] == path:
+                return True
+            if rule[0].endswith("*") and path.startswith(rule[0][:-1]):
+                return True
+        return False
+
+    # Every route the site promises is in the bundle.
+    for route in ROUTES:
+        must(exists(route), "Missing route: " + route)
+    must("404.html" in names, "Missing 404 page")
+
+    # Nothing dead: every internal reference resolves to a file or a redirect.
+    for page in html_pages:
+        parsed = Page(read(page))
+        base = str(PurePosixPath(page).parent)
+        for ref in parsed.links + parsed.refs:
+            if ref.startswith(("mailto:", "tel:", "data:", "#")):
+                continue
+            if ref.startswith(("http://", "https://", "//")):
+                host = ref.split("//", 1)[1].split("/", 1)[0]
+                must(host in SOURCE_HOSTS, "Unexpected external origin in %s: %s" % (page, ref))
+                continue
+            if ref.startswith("/"):
+                target = ref
+            else:
+                target = str(PurePosixPath(base) / strip(ref)) if base != "." else strip(ref)
+                target = "/" + target
+            must(exists(target) or redirected(target),
+                 "Dead link in %s: %s" % (page, ref))
+
+    # No page frames another origin: the demo runs in the page.
+    must(all(not Page(read(p)).frames for p in html_pages), "Found an iframe")
+
+    # Both languages, same shape, correct direction.
+    for route in ROUTES:
+        name = route.strip("/") + "/index.html" if route != "/" else "index.html"
+        page = read(name)
+        lang = "ar" if route.startswith("/ar/") else "en"
+        must('lang="%s"' % lang in page, "Wrong language on " + route)
+        must(('dir="rtl"' if lang == "ar" else 'dir="ltr"') in page, "Wrong direction on " + route)
+        parsed = Page(page)
+        other = ("/" + route[4:]) if lang == "ar" else ("/ar" + route)
+        must(other in parsed.links, "Missing language switch on " + route)
+        must('href="%s"' % route in page, "Missing self canonical on " + route)
+        prefix = "/ar" if lang == "ar" else ""
+        for p in PROJECTS + ("sources",):
+            must((prefix + "/%s/" % p) in parsed.links, "Navigation misses %s on %s" % (p, route))
+
+    # Each project page carries its demo and its stated limits.
+    for project in PROJECTS:
+        for prefix in ("", "ar/"):
+            page = read("%s%s/index.html" % (prefix, project))
+            must("/site/%s.js" % project in page, "Demo script missing on %s%s" % (prefix, project))
+            must('id="i18n"' in page, "Demo strings missing on %s%s" % (prefix, project))
+            must(page.count('class="notes"') >= 2, "Stated limits missing on %s%s" % (prefix, project))
+
+    # The customs page keeps its published rates and refuses to quote a duty.
+    customs = read("customs/index.html") + read("site/customs.js")
+    for code in ("0101210000", "0901110000", "0901210000", "8524912000", "8524922000"):
+        must(code in customs, "Missing verified tariff code " + code)
+    must("customs.gov.eg/Upload/ECAAdminace/" in customs, "Gazette source missing")
+    must("No duty total" in read("customs/index.html"), "Customs page no longer states its limit")
+    must("simulate payment" not in "".join(read(n).lower() for n in html_pages),
+         "A simulated payment step is back")
+
+    # Headers: one CSP, the two APIs, no frames.
+    headers = read("_headers")
+    must("connect-src 'self' https://api.crossref.org https://rest.uniprot.org" in headers, "CSP connect-src changed")
+    must("frame-src 'none'" in headers, "CSP frame-src changed")
+    must("X-Robots-Tag: noindex, nofollow" in headers, "Hub noindex rule missing")
+    must("/site/*" in headers and "must-revalidate" in headers, "Asset revalidation missing")
+
+    # Redirects keep every retired URL alive.
+    for old in ("/projects/innovator/", "/ar/projects/customs/", "/innovator/demo/",
+                "/customs/demo/en/", "/data/en/", "/install/innovator/", "/fr/innovator/"):
+        must(redirected(old), "Retired URL not redirected: " + old)
+
+    # Sitemap is exactly the routes the build wrote, and the hub stays out.
+    sitemap = read("sitemap.xml")
+    for route in ROUTES:
+        must(("https://atlasworkbench.pages.dev" + route) in sitemap, "Sitemap misses " + route)
+    must("hub/" not in sitemap, "Private hub leaked into the sitemap")
+    must('noindex' in read("404.html"), "404 page is indexable")
+
+    # The committed brand hub is present and self-contained.
+    for hub in ("hub/index.html", "ar/hub/index.html", "hub/calendar/index.html", "ar/hub/calendar/index.html"):
+        must(hub in names, "Missing hub page " + hub)
+        parsed = Page(read(hub))
+        for ref in parsed.links + parsed.refs:
+            if ref.startswith(("/",)) and not ref.startswith("//"):
+                must(exists(ref) or redirected(ref), "Dead hub link %s in %s" % (ref, hub))
+    for asset in ("hub/hub.css", "hub/assets/clip-en.mp4", "hub/assets/clip-ar.mp4"):
+        must(asset in names, "Missing hub asset " + asset)
+
+    # Reference data exports stay intact.
+    for slug in PROJECTS:
+        payload = json.loads(read("data/%s.json" % slug))
+        must(payload["project"] == slug and payload["sources"] and payload["records"], "Missing data: " + slug)
+        rows = list(csv.DictReader(StringIO(read("data/%s.csv" % slug).lstrip("\ufeff"))))
+        must(len(rows) == len(payload["records"]), "CSV and JSON records differ for " + slug)
+        must(all(r["record_url"].startswith("https://") and "vercel.app" not in r["record_url"] for r in rows),
+             "Unexpected record URL in " + slug)
+
+    must(all("vercel.app" not in read(n).lower() for n in html_pages), "Found a Vercel dependency")
+    must("Disallow: /hub/" in read("robots.txt"), "robots.txt does not hide the hub")
+
+print("PASS: %d files, %d routes in two languages, every internal link resolves." % (len(names), len(ROUTES)))
+print("PASS: no frames, no simulated payment, sources and limits stated on every project page.")
