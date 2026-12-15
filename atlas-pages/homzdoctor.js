@@ -72,7 +72,8 @@
     if (!d.main.trim()) need.push(L('h_concern', 'Main concern'));
     if (!d.dur) need.push(L('h_dur', 'Duration'));
     if (!d.sev) need.push(L('h_sev', 'Severity'));
-    if (need.length) { hint.textContent = fmt(L('hint_missing', 'Still needed for a summary: {v}'), { v: need.join(', ') }); hint.setAttribute('data-state', ''); }
+    var sep = (document.documentElement.lang === 'ar') ? '، ' : ', ';
+    if (need.length) { hint.textContent = fmt(L('hint_missing', 'Still needed for a summary: {v}'), { v: need.join(sep) }); hint.setAttribute('data-state', ''); }
     else { hint.textContent = L('hint_ready', 'Everything a summary needs is filled in.'); hint.setAttribute('data-state', 'ok'); }
   }
   function persist() {
