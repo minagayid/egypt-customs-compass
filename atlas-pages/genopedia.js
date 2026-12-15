@@ -39,8 +39,10 @@
   function refs(row) {
     return (row.references || []).map(function (r) {
       var c = r.citation || {};
-      var pm = c.idType === 'PubMed' ? c.id : '';
-      return pm ? { pmid: pm, title: c.title || '', journal: c.journalTitle || '', year: c.publicationDate || '' } : null;
+      var pm = '';
+      (c.citationCrossReferences || []).forEach(function (x) { if (x.database === 'PubMed' && x.id) pm = x.id; });
+      if (!pm) return null;
+      return { pmid: pm, title: c.title || '', journal: c.journal || c.journalTitle || '', year: c.publicationDate || '' };
     }).filter(Boolean).slice(0, 6);
   }
   function structures(row) {
@@ -71,7 +73,13 @@
     if (!body) return '';
     return '<div class="sect"><h5>' + esc(label) + '</h5>' + body + '</div>';
   }
-  function para(txt) { return txt ? '<p>' + esc(txt) + '</p>' : ''; }
+  /* The record's own PubMed ids become links, so a reader can go straight to the paper. */
+  function linkify(txt) {
+    return esc(txt).replace(/PubMed:(\d+)/g, function (all, id) {
+      return '<a class="textlink" href="https://pubmed.ncbi.nlm.nih.gov/' + id + '/" rel="noopener">PubMed:' + id + '</a>';
+    });
+  }
+  function para(txt) { return txt ? '<p>' + linkify(txt) + '</p>' : ''; }
 
   function readerHtml(row) {
     var name = (row.proteinDescription && row.proteinDescription.recommendedName &&
@@ -94,7 +102,11 @@
     html += section(L('location', 'Where it is found'), para(locList(row).join(' · ')));
     html += section(L('disease', 'Involved in'), para(diseases(row).join(' · ')));
     html += section(L('tissue', 'Where it is expressed'), para(comment(row, 'TISSUE SPECIFICITY')));
+    html += section(L('cofactor', 'Needs to work'), para(comment(row, 'COFACTOR')));
+    html += section(L('induction', 'Switched on by'), para(comment(row, 'INDUCTION')));
     html += section(L('ptm', 'Modified by'), para(comment(row, 'PTM')));
+    html += section(L('similarity', 'Family'), para(comment(row, 'SIMILARITY')));
+    html += section(L('caution', 'Note from UniProt'), para(comment(row, 'CAUTION')));
     html += section(L('keywords', 'Keywords'), kw.length ? '<div class="kw">' + kw.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' : '');
     if (seq) {
       html += '<div class="sect"><h5>' + esc(L('sequence', 'Sequence')) + ' <span class="mono">(' + seq.length + ')</span></h5>' +
