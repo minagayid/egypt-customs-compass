@@ -153,6 +153,9 @@
     put('pc-slice-area', res.area.toFixed(1));
     put('pc-slice-perim', res.perimeter.toFixed(1));
     put('pc-slice-wd', res.loops.length ? res.width.toFixed(1) + ' × ' + res.depth.toFixed(1) : '–');
+    var badge = document.getElementById('pc-section-badge');
+    if (badge) badge.textContent = L('section_at', 'section at') + ' ' + hmm.toFixed(1) + ' mm';
+    drawSection();
     var exact = document.getElementById('pc-slice-mm');
     if (exact && document.activeElement !== exact) exact.value = hmm.toFixed(1);
   }
@@ -233,6 +236,51 @@
         });
         ctx.closePath(); ctx.stroke();
       });
+    }
+  }
+  /* The cut seen from above, to scale, so a cross-section can be read on its own. */
+  function drawSection() {
+    var cv2 = document.getElementById('pc-section');
+    if (!cv2 || !cv2.getContext) return;
+    var ctx2 = cv2.getContext('2d'), W2 = cv2.width, H2 = cv2.height;
+    ctx2.clearRect(0, 0, W2, H2);
+    if (!state.height) return;
+    var res = sliceAt(state.minY + state.height * sliceFrac);
+    if (!res.loops.length) return;
+    var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    res.loops.forEach(function (lp) {
+      lp.forEach(function (p) {
+        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+        minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
+      });
+    });
+    var w = Math.max(1e-6, maxX - minX), d = Math.max(1e-6, maxZ - minZ);
+    var pad = 34;
+    var sc = Math.min((W2 - 2 * pad) / w, (H2 - 2 * pad) / d);
+    var cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+    var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0f6b52';
+    var rgb = hex(accent);
+    res.loops.forEach(function (lp) {
+      ctx2.beginPath();
+      lp.forEach(function (p, i) {
+        var x = W2 / 2 + (p[0] - cx) * sc, y = H2 / 2 + (p[2] - cz) * sc;
+        if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+      });
+      ctx2.closePath();
+      ctx2.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.16)';
+      ctx2.fill();
+      ctx2.strokeStyle = accent; ctx2.lineWidth = 2; ctx2.stroke();
+    });
+    var bar = 10 * sc;
+    if (bar < W2 - 2 * pad) {
+      var bx = pad, by = H2 - 14;
+      ctx2.strokeStyle = accent; ctx2.lineWidth = 2;
+      ctx2.beginPath(); ctx2.moveTo(bx, by); ctx2.lineTo(bx + bar, by); ctx2.stroke();
+      ctx2.beginPath(); ctx2.moveTo(bx, by - 4); ctx2.lineTo(bx, by + 4);
+      ctx2.moveTo(bx + bar, by - 4); ctx2.lineTo(bx + bar, by + 4); ctx2.stroke();
+      ctx2.fillStyle = accent;
+      ctx2.font = '12px system-ui, sans-serif';
+      ctx2.fillText('10 mm', bx + bar + 8, by + 4);
     }
   }
   function hex(h) {

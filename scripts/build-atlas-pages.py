@@ -252,6 +252,10 @@ def demo_procad(t):
         <dt>{t['units_label']}</dt><dd>{t['units']}</dd>
       </dl>
     </div>
+    <div class="stage" style="margin-top:16px">
+      <canvas id="pc-section" width="760" height="360" role="img" aria-label="{t['section_alt']}"></canvas>
+      <span class="badge" id="pc-section-badge">{t['section_label']}</span>
+    </div>
     <div class="actions" style="margin-top:14px">
       <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
       <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">{t['spin']}</button>
@@ -453,6 +457,7 @@ PROJECTS = [
         reset='Reset view', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
         slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
         closed_label='Mesh', units_label='Units', units='millimetres (STL)', export='Download measurements',
+        section_label='the cut, from above', section_alt='The cross-section of the mesh at the chosen height, seen from above',
         file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example'),
      notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
         'Opens your own .stl or .obj and measures that instead, then slices it at any height and reports the area and perimeter of the cut.',
@@ -471,6 +476,7 @@ PROJECTS = [
         reset='إعادة الضبط', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
         slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
         closed_label='المجسم', units_label='الوحدة', units='مليمتر (STL)', export='نزّل القياسات',
+        section_label='القطع من فوق', section_alt='مقطع المجسم على الارتفاع المختار، من فوق',
         file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال'),
      notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
         'بتفتح ملف stl أو obj من عندك وتقيسه هو، وتقطعه على أي ارتفاع وتقول مساحة ومحيط القطع.',
@@ -760,13 +766,13 @@ I18N = {
      closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',
      slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
      m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
-     example_name='example crown mesh', exported='Measurements downloaded.',
+     example_name='example crown mesh', exported='Measurements downloaded.', section_at='section at',
      export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.'),
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
      closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
      slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
      m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
-     example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.',
+     example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.', section_at='القطع على',
      export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.')},
  'customs': {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
@@ -911,7 +917,7 @@ BRIEF = {
       problem='When someone sends me a crown file I need its dimensions, its volume and a cross-section at a height I choose. A viewer shows me the shape and stops there.',
       does=['Opens your own .stl (binary or ASCII) or .obj and measures extent, volume, surface area and triangle count from the file.',
             'Says whether the mesh is closed, because an open mesh has only an approximate volume.',
-            'Slices at any height, reports the area, perimeter, width and depth of the cut, draws the cut on the mesh, and downloads the numbers as a text file.'],
+            'Slices at any height, reports the area, perimeter, width and depth of the cut, draws the cut on the mesh and again from above to scale, and downloads the numbers as a text file.'],
       measured=['The example crown measured 9.3 \u00d7 8.6 \u00d7 9.3 mm, 2,944 triangles, 425 mm\u00b3 and 288 mm\u00b2, on a closed mesh with no open edges.',
                 'A slice at 2.1 mm gave 56.5 mm\u00b2 of area and 26.7 mm of perimeter; at 30 percent of the height, 59.5 mm\u00b2 and 27.4 mm.',
                 'An uploaded binary STL was measured at 4 triangles and 167 mm\u00b3; a file that is not a mesh was refused with a message and the previous mesh stayed on screen.',
@@ -982,7 +988,7 @@ BRIEF = {
       problem='لما حد يبعتلي ملف تاج، محتاج أبعاده وحجمه ومقطع على الارتفاع اللي أنا اختاره. العارض بيوريني الشكل وبس.',
       does=['بتفتح ملف stl (ثنائي أو نصي) أو obj من عندك وبتقيس الأبعاد والحجم ومساحة السطح وعدد المثلثات من الملف.',
             'بتقول إذا كان المجسم مقفول ولا لأ، لأن المجسم المفتوح حجمه تقديري.',
-            'بتقطع على أي ارتفاع، وبتقول مساحة ومحيط وعرض وعمق القطع، وبترسم القطع على المجسم، وبتنزّل الأرقام في ملف نصي.'],
+            'بتقطع على أي ارتفاع، وبتقول مساحة ومحيط وعرض وعمق القطع، وبترسم القطع على المجسم ومن فوق بمقياس، وبتنزّل الأرقام في ملف نصي.'],
       measured=['التاج النموذجي اتقاس ٩.٣ × ٨.٦ × ٩.٣ مليمتر، و٢٩٤٤ مثلث، و٤٢٥ مليمتر مكعب، و٢٨٨ مليمتر مربع، على مجسم مقفول من غير حواف مفتوحة.',
                 'قطع على ٢.١ مليمتر طلّع ٥٦.٥ مليمتر مربع مساحة و٢٦.٧ مليمتر محيط؛ وعلى ٣٠٪ من الارتفاع ٥٩.٥ و٢٧.٤.',
                 'ملف STL ثنائي مرفوع اتقاس ٤ مثلثات و١٦٧ مليمتر مكعب؛ وملف مش مجسم اترفض برسالة، والمجسم القديم فضل على الشاشة.',
