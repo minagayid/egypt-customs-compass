@@ -67,7 +67,39 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         z.write(path, "homzdoctor/demo/" + filename)
     for name, content in make_install_assets(root / 'site' / 'install').items():
         z.writestr(name, content)
-    z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
+    not_found_links = ''.join(f'<li><a href="/projects/{slug}/">{escape(title)}</a></li>' for slug, title, *_ in apps)
+    z.writestr('404.html', f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Page not found · Atlas Workbench</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/404.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/atlas-ui.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top">
+<a class="wordmark" href="/"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7 15h10M3 19h18"/></svg></span>Atlas Workbench</a>
+</header>
+<main id="main" tabindex="-1" style="padding-block:3rem">
+<h1 style="margin:0 0 .5rem;font-size:2rem">This page does not exist</h1>
+<p style="color:var(--sub);margin:0 0 1.5rem">The address may have changed, or the page moved. Everything below is live.</p>
+<ul style="line-height:2;padding-inline-start:1.1rem">
+<li><a href="/">All projects</a></li>
+{not_found_links}
+<li><a href="/data/en/">Data sources</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>''')
     redirects = ['/omzdoctor /homzdoctor/ 302']
     for _lang in [l for l in LOCALES if l != 'en']:
         for _slug in (a[0] for a in apps):
