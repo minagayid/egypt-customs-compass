@@ -117,10 +117,17 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             z.writestr('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /install/apk/\n\nSitemap: https://atlasworkbench.pages.dev/sitemap.xml\n')
     else:
         z.writestr('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /install/apk/\n\nSitemap: https://atlasworkbench.pages.dev/sitemap.xml\n')
+    # Committed brand-hub pages under atlas-hub-site/ (the /hub/ and /ar/hub/ routes).
+    hub_site = root / 'atlas-hub-site'
+    if hub_site.is_dir():
+        for path in sorted(hub_site.rglob('*')):
+            if path.is_file() and not path.is_symlink():
+                z.write(path, str(path.relative_to(hub_site)))
     # Sitemap from what this build actually wrote.
     urls = []
     for name in z.namelist():
-        if name.endswith('.html') and name != '404.html':
+        # The brand-hub pages are noindex, so they stay out of the sitemap.
+        if name.endswith('.html') and name != '404.html' and not name.startswith(('hub/', 'ar/hub/')):
             urls.append('https://atlasworkbench.pages.dev/' + (name[:-len('index.html')] if name.endswith('index.html') else name))
     urls = sorted(set(urls))
     z.writestr('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
