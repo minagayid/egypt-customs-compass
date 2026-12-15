@@ -78,6 +78,13 @@
 
   /* ---- slice the mesh with a horizontal plane and measure the cut ---- */
   function sliceAt(planeY) {
+    var res = sliceOnce(planeY);
+    /* A plane that lands exactly on a ring of vertices cuts nothing; step off it. */
+    if (!res.loops.length) res = sliceOnce(planeY + 1e-4);
+    if (!res.loops.length) res = sliceOnce(planeY - 1e-4);
+    return res;
+  }
+  function sliceOnce(planeY) {
     var v = state.verts, tr = state.tris, segs = [];
     var EPS = 1e-9;
     function cut(A, B) {
