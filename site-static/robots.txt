@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /install/apk/
+
+Sitemap: https://atlasworkbench.pages.dev/sitemap.xml

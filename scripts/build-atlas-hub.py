@@ -29,6 +29,15 @@ def icon(name):
             'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
             + SHAPES[name] + '</svg>')
 
+
+SCOPE_EN = {
+    "innovator": "This page opens the demo: the dossier form and a live Crossref paper search. The full Innovator Studio is not running. Patent lookup is a set of manual links, not a connected search.",
+    "genopedia": "Metadata only, read live from UniProtKB. There is no structure viewer or sequence workspace on this page.",
+    "homzdoctor": "The demo organizes visit notes. It does not triage, score risk, or contact anyone, and it accepts no patient data.",
+    "procad": "Two-view shape estimate, computed in the browser. Research only, no clinical or milling use. The Android file is a web wrapper around this page; Install web app is the better option.",
+    "customs": "The English demo replays one fixed shipment from declaration to release. The Arabic demo has the trader, examiner and ministry forms.",
+}
+
 def route(lang, project=None):
     if lang == "en":
         return "/" if project is None else f"/projects/{project}/"
@@ -43,6 +52,7 @@ def make_hub_assets(base, apps):
         text = copy[lang]
         (all_label, eyebrow, main_title, main_desc, projects_label, langs_label, theme_label,
          system, light, dark, open_app, sources, note, skip, back, tariffs) = map(escape, text["ui"])
+        scope_label = escape((text.get("ui_extra") or {}).get("scope", "Scope"))
         assert set(text["projects"]) == set(targets)
         for slug in [None, *targets]:
             dir_attr = "rtl" if lang == "ar" else "ltr"
@@ -60,6 +70,7 @@ def make_hub_assets(base, apps):
             brand = f'<a class="wordmark" href="{route(lang)}"><span class="logo">{icon("atlas")}</span><bdi>Atlas Workbench</bdi></a>'
             nav = f'<nav class="tabbar" aria-label="{projects_label}"><ul>{tabs}</ul></nav>'
             info = ''
+            scope = ((text.get("scope") or {}).get(slug) or SCOPE_EN.get(slug)) if slug else None
             if slug:
                 title, heading, desc, limitation = map(escape, text["projects"][slug])
                 target = f'/customs/demo/{lang}/' if slug == "customs" and lang != "ar" else targets[slug]
@@ -73,7 +84,8 @@ def make_hub_assets(base, apps):
                     target = f'https://genopedia-structure-atlas.pages.dev/?lang={lang}'
                 actions = (f'<a class="primary" href="{escape(target,quote=True)}">{open_app}</a>'
                            f'<a href="{data_link}">{sources}</a><a href="/install/{slug}/?lang={lang}">{escape(install_label[lang][0])}</a>')
-                info = f'<section class="note" aria-label="{note}"><p><strong>{note}.</strong> {limitation}</p><a href="{route(lang)}">{back}</a></section>'
+                scope_line = f'<p><strong>{scope_label}.</strong> {escape(scope)}</p>' if scope else ""
+                info = f'<section class="note" aria-label="{note}"><p><strong>{note}.</strong> {limitation}</p>{scope_line}<a href="{route(lang)}">{back}</a></section>'
                 if slug == 'homzdoctor':
                     backup = escape(targets[slug], quote=True)
                     label = escape(HOMZ_BACKUP_LABEL[lang])
@@ -95,8 +107,21 @@ def make_hub_assets(base, apps):
             en_data_label = ' hreflang="en"' if lang not in {"en", "ar"} else ''
             foreign_sources = sources + (' (EN)' if en_data_label else '')
             actions = actions.replace(f'>{sources}</a>', f'>{foreign_sources}</a>')
+            page_title = f"{title} · Atlas Workbench"
+            meta_desc = (desc if slug else main_desc).strip()
+            if len(meta_desc) > 158:
+                meta_desc = meta_desc[:155].rsplit(" ", 1)[0] + "\u2026"
+            canonical_path = route(lang, slug)
             result = f'''<!doctype html><html lang="{lang}" dir="{dir_attr}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>{title} · Atlas Workbench</title>{alts}<script src="/atlas-theme.js"></script><link rel="stylesheet" href="/atlas-ui.css"></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>{page_title}</title>
+<meta name="description" content="{meta_desc}">
+<link rel="canonical" href="https://atlasworkbench.pages.dev{canonical_path}">{alts}
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Atlas Workbench">
+<meta property="og:title" content="{page_title}"><meta property="og:description" content="{meta_desc}">
+<meta property="og:url" content="https://atlasworkbench.pages.dev{canonical_path}"><meta property="og:image" content="https://atlasworkbench.pages.dev/og/atlas-workbench.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/atlas-theme.js"></script><link rel="stylesheet" href="/atlas-ui.css"></head>
 <body><a class="skip" href="#main">{skip}</a><header class="wrap top">{brand}<div class="tools"><details class="locale-menu" id="atlas-locale">
 <summary aria-label="{langs_label}: {LOCALES[lang]}">{LANG_ICON}<bdi lang="{lang}">{LOCALES[lang]}</bdi>{CHEVRON}</summary>
 <nav class="langs" aria-label="{langs_label}">{lang_nav}</nav></details>

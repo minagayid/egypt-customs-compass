@@ -1,0 +1,33 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Node tests
+        run: npm test
+      - name: Python syntax check
+        run: python -m compileall -q scripts server
+      - name: Atlas Workbench build still produces a bundle
+        run: |
+          python scripts/build-atlas.py /tmp/atlas.zip
+          test -s /tmp/atlas.zip
+          python -c "import zipfile; n = zipfile.ZipFile('/tmp/atlas.zip').namelist(); assert 'index.html' in n and 'projects/innovator/index.html' in n and 'ar/index.html' in n; print(len(n), 'files in the Atlas bundle')"

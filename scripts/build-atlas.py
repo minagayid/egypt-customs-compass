@@ -3,12 +3,14 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from html import escape
 from sys import argv
+import json
 from importlib import import_module
 make_data_assets = import_module('build-atlas-data').make_data_assets
 make_hub_assets = import_module('build-atlas-hub').make_hub_assets
 make_customs_locale_assets = import_module('build-customs-locales').make_customs_locale_assets
 make_install_assets = import_module('build-install').make_install_assets
 root = Path(__file__).resolve().parents[1]
+LOCALES = list(json.loads((root / 'atlas-hub' / 'copy.json').read_text(encoding='utf-8')))
 apps = [
     ("innovator","Innovator","Invention studio","Organize a local invention dossier and try public sample research.","https://atlas-workbench-backup.pages.dev/innovator/"),
     ("genopedia","Genopedia","Reference explorer","Look up curated public protein metadata and check its source.","https://atlas-workbench-backup.pages.dev/genopedia/"),
@@ -66,8 +68,33 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     for name, content in make_install_assets(root / 'site' / 'install').items():
         z.writestr(name, content)
     z.writestr('404.html',page('Page missing',f'<main>{brand}<h1>Page not found</h1><a href="/">Browse projects</a></main>'))
-    z.writestr('_redirects','/omzdoctor /homzdoctor/ 302\n')
-    z.writestr('_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '+ ' '.join(url.split('/',3)[2] for slug,*_,url in apps if slug == 'procad' and url)+'\n/install/*\n  Cache-Control: no-store\n/install/apk/*\n  Content-Type: application/vnd.android.package-archive\n')
+    redirects = ['/omzdoctor /homzdoctor/ 302']
+    for _lang in [l for l in LOCALES if l != 'en']:
+        for _slug in (a[0] for a in apps):
+            redirects.append(f'/{_lang}/projects/{_slug}/   /{_lang}/{_slug}/   301')
+    for _demo in ('innovator', 'homzdoctor'):
+        for _lang in [l for l in LOCALES if l != 'en']:
+            redirects.append(f'/{_demo}/demo/{_lang}/   /{_demo}/demo/?lang={_lang}   302')
+    redirects.append('/customs/demo/ar/   /customs/   302')
+    z.writestr('_redirects', '\n'.join(redirects) + '\n')
+    headers = ('/*\n'
+               '  Referrer-Policy: no-referrer\n'
+               '  X-Content-Type-Options: nosniff\n'
+               '  Strict-Transport-Security: max-age=31536000; includeSubDomains\n'
+               '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=()\n'
+               '  X-Frame-Options: DENY\n'
+               '  Cross-Origin-Opener-Policy: same-origin\n'
+               '  Content-Security-Policy: base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'; frame-src '
+               + ' '.join(url.split('/',3)[2] for slug,*_,url in apps if slug == 'procad' and url) + '\n'
+               '/install/*\n  Cache-Control: no-store\n'
+               '/install/apk/*\n  Content-Type: application/vnd.android.package-archive\n'
+               '/favicon.ico\n  Cache-Control: public, max-age=31536000, immutable\n'
+               '/favicon.svg\n  Cache-Control: public, max-age=31536000, immutable\n'
+               '/apple-touch-icon.png\n  Cache-Control: public, max-age=31536000, immutable\n'
+               '/og/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+               '/data/*.csv\n  Cache-Control: public, max-age=3600\n'
+               '/data/*.json\n  Cache-Control: public, max-age=3600\n')
+    z.writestr('_headers', headers)
     # Only previously reviewed web files can be distributed by the automated job.
     for name in ('index.html','app.js','styles.css','intake.css','intake.js','workflow.js',
                  'historical-rates-2022.json','historical-rates-2023.json','trade-context.js',
@@ -78,4 +105,25 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         assert path.is_file() and not path.is_symlink() and path.resolve().is_relative_to((root/'site').resolve()), name
         if path.is_file() and path.suffix in {'.html','.css','.js','.woff','.jpg','.json','.txt'}:
             z.write(path, 'customs/'+str(path.relative_to(root/'site')))
+    # Static extras that no generator step produces: icons, share card, robots.
+    static = root / 'site-static'
+    if static.is_dir():
+        for path in sorted(static.rglob('*')):
+            if path.is_file() and not path.is_symlink():
+                z.write(path, str(path.relative_to(static)))
+        if (static / 'robots.txt').is_file():
+            pass
+        else:
+            z.writestr('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /install/apk/\n\nSitemap: https://atlasworkbench.pages.dev/sitemap.xml\n')
+    else:
+        z.writestr('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /install/apk/\n\nSitemap: https://atlasworkbench.pages.dev/sitemap.xml\n')
+    # Sitemap from what this build actually wrote.
+    urls = []
+    for name in z.namelist():
+        if name.endswith('.html') and name != '404.html':
+            urls.append('https://atlasworkbench.pages.dev/' + (name[:-len('index.html')] if name.endswith('index.html') else name))
+    urls = sorted(set(urls))
+    z.writestr('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+               + ''.join(f'  <url><loc>{escape(u)}</loc></url>\n' for u in urls)
+               + '</urlset>\n')
     assert all(slug+'/index.html' in z.namelist() for slug,*_ in apps)
