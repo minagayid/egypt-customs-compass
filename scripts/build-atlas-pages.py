@@ -99,6 +99,9 @@ def demo_genopedia(t):
       <button type="button" data-q="insulin">INS</button>
       <button type="button" data-q="collagen type I alpha 1">COL1A1</button>
     </div>
+    <div class="chips" style="margin-top:10px">
+      <button type="button" id="gp-reviewed" aria-pressed="true">{t['reviewed_only']}</button>
+    </div>
     <p class="status" id="gp-status" role="status" aria-live="polite">{t['idle']}</p>
     <ol class="results" id="gp-results"></ol>
   </div>
@@ -287,11 +290,11 @@ PROJECTS = [
  dict(key='genopedia', icon='genopedia', js='genopedia.js',
    en=dict(name='GenoPedia', cat='Protein records', short='Search UniProt human protein records and open the original entry for each one.',
      eyebrow='Protein references', h1='GenoPedia', lede='Search UniProt\u2019s reviewed human protein records from this page and open the original entry for the full record.',
-     tags=['Live data'], t=dict(demo_title='Protein search', q_label='Protein, gene or keyword', q_ph='p53, hemoglobin, insulin', examples='Examples', search='Search',
-        idle='Search by protein name, gene symbol or keyword.'),
-     notes=[('What this does', ['Queries the UniProt REST API from your browser, limited to human records (organism 9606).',
-        'Shows accession, protein name, gene, length and the review status for each hit.',
-        'Every row links to the UniProt entry itself, which is the authoritative record.']),
+     tags=['Live data'], t=dict(demo_title='Protein search', q_label='Protein, gene or keyword', q_ph='p53, hemoglobin, insulin', examples='Examples', search='Search', reviewed_only='Reviewed only',
+        idle='Search by protein name, gene symbol or keyword, or paste an accession such as P04637.'),
+     notes=[('What this does', ['Queries the UniProt REST API from your browser, limited to human records (organism 9606), reviewed entries by default.',
+        'Reads a record inside this page: function, subunit, location, disease involvement, tissue, modifications, keywords, the full sequence, PDB structures, AlphaFold and key papers.',
+        'The sequence copies out and downloads as FASTA; every record still links to the UniProt entry itself, which is the authoritative record.']),
        ('What it does not do', ['It is not a clinical or diagnostic tool and makes no claim about any person\u2019s health.',
         'It does not interpret variants, predict structure or replace a genetic report.',
         'UniProt updates its records continuously; the date of the query is shown on screen.']),
@@ -299,11 +302,11 @@ PROJECTS = [
         'Record pages at uniprot.org carry the curation history and citations.'])]),
      ar=dict(name='GenoPedia', cat='سجلات البروتين', short='دوّر في سجلات بروتينات الإنسان على UniProt وافتح السجل الأصلي لكل واحدة.',
      eyebrow='مراجع البروتين', h1='GenoPedia', lede='دوّر في سجلات بروتينات الإنسان المراجَعة على UniProt من الصفحة دي، وافتح السجل الأصلي للسجل الكامل.',
-     tags=['بيانات حقيقية'], t=dict(demo_title='بحث البروتين', q_label='بروتين أو جين أو كلمة', q_ph='p53 أو هيموجلوبين أو أنسولين', examples='أمثلة', search='ابحث',
-        idle='ابحث باسم البروتين أو رمز الجين أو كلمة مفتاحية.'),
-     notes=[('الصفحة دي بتعمل إيه', ['بتسأل واجهة UniProt من متصفحك، ومحدودة بسجلات الإنسان (الكائن 9606).',
-        'بتعرض رقم السجل، اسم البروتين، الجين، الطول، وحالة المراجعة لكل نتيجة.',
-        'كل سطر ليه رابط لسجل UniProt نفسه، وده المرجع الرسمي.']),
+     tags=['بيانات حقيقية'], t=dict(demo_title='بحث البروتين', q_label='بروتين أو جين أو كلمة', q_ph='p53 أو هيموجلوبين أو أنسولين', examples='أمثلة', search='ابحث', reviewed_only='المراجَعة بس',
+        idle='ابحث باسم البروتين أو رمز الجين أو كلمة مفتاحية، أو الصق رقم سجل زي P04637.'),
+     notes=[('الصفحة دي بتعمل إيه', ['بتسأل واجهة UniProt من متصفحك، ومحدودة بسجلات الإنسان (الكائن 9606)، والمراجَعة بس في الأصل.',
+        'بتقرا السجل جوه الصفحة: الوظيفة، الشركاء، المكان في الخلية، الأمراض المرتبطة، الأنسجة، التعديلات، الكلمات المفتاحية، التسلسل الكامل، تراكيب PDB، AlphaFold، وأهم الأبحاث.',
+        'التسلسل بيتنسخ ويتنزّل بصيغة FASTA؛ وكل سجل ليه رابط لسجل UniProt نفسه، وده المرجع الرسمي.']),
        ('الصفحة دي مش بتعمل إيه', ['مش أداة إكلينيكية أو تشخيصية، ومبتقولش أي حاجة عن صحة أي شخص.',
         'مش بتفسّر الطفرات ولا بتتوقع الشكل ثلاثي الأبعاد ولا بتغني عن تقرير وراثي.',
         'UniProt بيحدّث سجلاته باستمرار؛ تاريخ البحث ظاهر على الشاشة.']),
@@ -585,10 +588,25 @@ I18N = {
      length='{n} aa', open='Open entry', genes='Gene', organism='Organism',
      detail='Loading the record…', detailfail='The full record did not load. Open the entry on uniprot.org.',
      function='Function', disease='Involved in', location='Where it is found', sequence='Sequence', refs='Key references',
-     nofield='Not stated in the record', close='Close', detailShow='Show record'),
+     nofield='Not stated in the record', close='Close', detailShow='Read record',
+     subunit='Works with', tissue='Where it is expressed', ptm='Modified by', keywords='Keywords',
+     structures='Structures', more='+{n} more', copyseq='Copy sequence', copied='Sequence copied.',
+     copyfail='Copy failed.', fasta='Download FASTA', fastadone='FASTA downloaded.',
+     retry='Try again', offline='No connection. UniProt needs the network.',
+     note_english='Record text is UniProt’s own English text.',
+     reviewed_only='Reviewed only', all_records='Including unreviewed'),
    'ar': dict(searching='بندوّر في UniProt…', results='{n} سجل بشري', none='مفيش سجلات بشرية مطابقة. جرّب رمز جين زي TP53.',
      failed='UniProt مجاوبش. اتأكد من الاتصال وجرّب تاني.', need='اكتب اسم بروتين أو جين الأول.', reviewed='مراجَع', unreviewed='غير مراجَع',
-     length='{n} حمض أميني', open='افتح السجل', genes='الجين', organism='الكائن')},
+     length='{n} حمض أميني', open='افتح السجل', genes='الجين', organism='الكائن',
+     detail='بنجيب السجل…', detailfail='السجل مجاش. افتحه على uniprot.org.',
+     function='الوظيفة', disease='مرتبط بـ', location='مكانه في الخلية', sequence='التسلسل', refs='أهم المراجع',
+     nofield='مش مذكور في السجل', close='اقفل', detailShow='اقرا السجل',
+     subunit='بيشتغل مع', tissue='بيتعبر في', ptm='بيتعدّل بـ', keywords='كلمات مفتاحية',
+     structures='التراكيب', more='+{n} كمان', copyseq='انسخ التسلسل', copied='اتنسخ التسلسل.',
+     copyfail='النسخ فشل.', fasta='نزّل FASTA', fastadone='FASTA اتنزّل.',
+     retry='جرّب تاني', offline='مفيش اتصال. UniProt محتاج نت.',
+     note_english='نص السجل من UniProt بالإنجليزي.',
+     reviewed_only='المراجَعة بس', all_records='مع غير المراجَع')},
  'homzdoctor': {
    'en': dict(need='Add an age band and a main concern first.', built='Summary built. Nothing left this page.',
      copy='Summary copied.', copyfail='Copy failed. Select the text and copy it by hand.', reset='Cleared.',

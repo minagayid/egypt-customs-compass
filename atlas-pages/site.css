@@ -219,3 +219,15 @@ footer.site .fine{margin-top:22px;padding-top:16px;border-top:1px solid var(--li
 .dlist button{margin-inline-start:auto}
 .dlog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:12.8px;line-height:1.5;color:var(--ink-2)}
 .dlog .mono{color:var(--muted)}
+
+/* GenoPedia record reader */
+.gp-detail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.sect{margin-top:14px}
+.sect h5{margin:0 0 5px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
+:lang(ar) .sect h5{letter-spacing:0;text-transform:none;font-size:13px}
+.sect p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.seq{margin:0;font-family:var(--mono);font-size:11.5px;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span{font-size:12px;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:3px 9px}
+.reflist{margin:0;padding-inline-start:18px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.reflist li{margin-bottom:6px}
