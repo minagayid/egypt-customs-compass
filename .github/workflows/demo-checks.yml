@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      project:
+        description: Pages project to deploy to (leave empty to deploy atlasworkbench)
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -26,7 +31,49 @@ jobs:
           python3 scripts/build-atlas.py atlas.zip
           unzip -t atlas.zip
           python3 scripts/check-atlas-bundle.py atlas.zip
-  # Publishing is handled by the Cloudflare Pages Git integration on the atlasworkbench
-  # project: a push to main builds scripts/build-atlas.py and deploys the bundle.
-  # The previous wrangler direct-upload job is gone so a build artifact is never
-  # uploaded around the repository.
+  publish:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: atlas-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Require deployment settings
+        env:
+          TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
+          ACCOUNT: ${{ secrets.ATLAS_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::error::ATLAS_PAGES_TOKEN and ATLAS_ACCOUNT_ID must be set on this repository"
+            exit 1
+          fi
+      - name: Build the public bundle from this commit
+        run: |
+          python3 scripts/build-atlas.py atlas.zip
+          rm -rf dist
+          python3 -m zipfile -e atlas.zip dist
+      - name: Install pinned Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.59.2
+      - name: Refuse to publish a stale main
+        if: github.event_name == 'push'
+        run: |
+          latest=$(git ls-remote https://github.com/minagayid/egypt-customs-compass.git refs/heads/main | cut -f1)
+          test "$latest" = "$GITHUB_SHA" || { echo "::error::Main has changed since this run started"; exit 1; }
+      - name: Deploy the built bundle to Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ATLAS_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          PROJECT: ${{ github.event.inputs.project }}
+        run: |
+          target="${PROJECT:-atlasworkbench}"
+          echo "Deploying this commit to $target"
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist --project-name="$target" --branch=main --commit-hash="$GITHUB_SHA"
