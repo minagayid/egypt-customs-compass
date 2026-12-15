@@ -345,6 +345,68 @@
   });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && sp) sp.hidden = true;
 
+  /* ---- check the maths against shapes whose answer is known exactly ---- */
+  function cubeMesh(side) {
+    var h = side / 2, v = [], tr = [];
+    [[-h, -h, -h], [h, -h, -h], [h, h, -h], [-h, h, -h], [-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]]
+      .forEach(function (p) { v.push(p); });
+    [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4],
+     [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]]
+      .forEach(function (f) { tr.push(f); });
+    return { v: v, tr: tr };
+  }
+  function sphereMesh(r, segs, stacks) {
+    var v = [], tr = [], i, j, theta, phi;
+    v.push([0, r, 0]);
+    for (j = 1; j < stacks; j++) {
+      theta = Math.PI * j / stacks;
+      for (i = 0; i < segs; i++) {
+        phi = 2 * Math.PI * i / segs;
+        v.push([r * Math.sin(theta) * Math.cos(phi), r * Math.cos(theta), r * Math.sin(theta) * Math.sin(phi)]);
+      }
+    }
+    v.push([0, -r, 0]);
+    var last = v.length - 1;
+    function idx(jj, ii) { return 1 + (jj - 1) * segs + (ii % segs); }
+    for (i = 0; i < segs; i++) tr.push([0, idx(1, i + 1), idx(1, i)]);
+    for (j = 1; j < stacks - 1; j++) {
+      for (i = 0; i < segs; i++) {
+        tr.push([idx(j, i), idx(j + 1, i), idx(j + 1, i + 1)]);
+        tr.push([idx(j, i), idx(j + 1, i + 1), idx(j, i + 1)]);
+      }
+    }
+    for (i = 0; i < segs; i++) tr.push([last, idx(stacks - 1, i), idx(stacks - 1, i + 1)]);
+    return { v: v, tr: tr };
+  }
+  var vb = document.getElementById('pc-verify');
+  if (vb) vb.addEventListener('click', function () {
+    var S = 20, R = 10;
+    var cube = cubeMesh(S), sph = sphereMesh(R, 64, 32);
+    var rows = [
+      { name: L('verify_cube', 'Cube, 20 mm side'), m: cube, ev: S * S * S, ea: 6 * S * S },
+      { name: L('verify_sphere', 'Sphere, 10 mm radius'), m: sph, ev: 4 / 3 * Math.PI * R * R * R, ea: 4 * Math.PI * R * R }
+    ];
+    var list = document.getElementById('pc-verify-list');
+    var tpl = L('verify_row', '{vol} mm³ measured, {exact} mm³ exact, {pct}% off; surface {area} mm² of {areaexact} mm² exact');
+    list.innerHTML = '';
+    rows.forEach(function (row) {
+      var mm = measure(row.m.v, row.m.tr);
+      var pct = (row.ev - mm.vol) / row.ev * 100;
+      var dt = document.createElement('dt');
+      dt.textContent = row.name;
+      var dd = document.createElement('dd');
+      dd.textContent = tpl
+        .replace('{vol}', Math.round(mm.vol).toLocaleString('en-US'))
+        .replace('{exact}', Math.round(row.ev).toLocaleString('en-US'))
+        .replace('{pct}', Math.abs(pct) < 0.05 ? '0.0' : pct.toFixed(1))
+        .replace('{area}', Math.round(mm.area).toLocaleString('en-US'))
+        .replace('{areaexact}', Math.round(row.ea).toLocaleString('en-US'));
+      list.appendChild(dt);
+      list.appendChild(dd);
+    });
+    document.getElementById('pc-verify-out').hidden = false;
+  });
+
   /* ---- take the numbers out of the page ---- */
   var ex = document.getElementById('pc-export');
   if (ex) ex.addEventListener('click', function () {

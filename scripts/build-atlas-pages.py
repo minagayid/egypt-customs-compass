@@ -260,6 +260,12 @@ def demo_procad(t):
       <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
       <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">{t['spin']}</button>
       <button class="btn ghost small" id="pc-export" type="button">{t['export']}</button>
+      <button class="btn ghost small" id="pc-verify" type="button">{t['verify']}</button>
+    </div>
+    <div class="out" id="pc-verify-out" hidden style="margin-top:12px">
+      <h4>{t['verify_title']}</h4>
+      <dl class="kv" id="pc-verify-list"></dl>
+      <p class="status" style="margin-top:8px">{t['verify_note']}</p>
     </div>
     <p class="status">{t['hint']}</p>
   </div>
@@ -458,7 +464,9 @@ PROJECTS = [
         slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
         closed_label='Mesh', units_label='Units', units='millimetres (STL)', export='Download measurements',
         section_label='the cut, from above', section_alt='The cross-section of the mesh at the chosen height, seen from above',
-        file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example'),
+        file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example',
+        verify='Check the maths on known shapes', verify_title='Checked against shapes with an exact answer',
+        verify_note='Both shapes are built from the same kind of triangles the page measures in a file. A sphere built from flat triangles always comes out a little small, and that gap is how closely the mesh follows the curve.'),
      notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
         'Opens your own .stl or .obj and measures that instead, then slices it at any height and reports the area and perimeter of the cut.',
         'Says whether the mesh is closed, because an open mesh has an approximate volume, and the numbers download as a text file.',
@@ -477,7 +485,9 @@ PROJECTS = [
         slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
         closed_label='المجسم', units_label='الوحدة', units='مليمتر (STL)', export='نزّل القياسات',
         section_label='القطع من فوق', section_alt='مقطع المجسم على الارتفاع المختار، من فوق',
-        file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال'),
+        file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال',
+        verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
+        verify_note='الشكلين مبنيين من نفس نوع المثلثات اللي الصفحة بتقيس بيها أي ملف. الكرة المبنيّة من مثلثات مسطّحة بتطلع أصغر شوية، والفرق ده هو مقدار قرب المجسم من الانحناء.'),
      notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
         'بتفتح ملف stl أو obj من عندك وتقيسه هو، وتقطعه على أي ارتفاع وتقول مساحة ومحيط القطع.',
         'بتقول إذا كان المجسم مقفول ولا لأ، لأن المجسم المفتوح حجمه تقديري، والأرقام بتتنزّل في ملف نصي.',
@@ -767,13 +777,21 @@ I18N = {
      slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
      m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
      example_name='example crown mesh', exported='Measurements downloaded.', section_at='section at',
-     export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.'),
+     export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.',
+     verify='Check the maths on known shapes', verify_title='Checked against shapes with an exact answer',
+     verify_cube='Cube, 20 mm side', verify_sphere='Sphere, 10 mm radius',
+     verify_row='{vol} mm\u00b3 measured, {exact} mm\u00b3 exact, {pct}% off; surface {area} mm\u00b2 of {areaexact} mm\u00b2 exact',
+     verify_note='Both shapes are built from the same kind of triangles the page measures in a file. A sphere built from flat triangles always comes out a little small, and that gap is how closely the mesh follows the curve.'),
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
      closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
      slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
      m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
      example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.', section_at='القطع على',
-     export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.')},
+     export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.',
+     verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
+     verify_cube='مكعب ضلعه ٢٠ مليمتر', verify_sphere='كرة نصف قطرها ١٠ مليمتر',
+     verify_row='{vol} mm³ مقاس، و{exact} mm³ بالمظبوط، فرق {pct}%؛ ومساحة السطح {area} mm² من {areaexact} mm²',
+     verify_note='الشكلين مبنيين من نفس نوع المثلثات اللي الصفحة بتقيس بيها أي ملف. الكرة المبنيّة من مثلثات مسطّحة بتطلع أصغر شوية، والفرق ده هو مقدار قرب المجسم من الانحناء.')},
  'customs': {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
      partial='Fill invoice, freight and insurance to see the customs value.', missing='{n} items still open', allset='Every item on the checklist is ticked.',
@@ -917,11 +935,13 @@ BRIEF = {
       problem='When someone sends me a crown file I need its dimensions, its volume and a cross-section at a height I choose. A viewer shows me the shape and stops there.',
       does=['Opens your own .stl (binary or ASCII) or .obj and measures extent, volume, surface area and triangle count from the file.',
             'Says whether the mesh is closed, because an open mesh has only an approximate volume.',
-            'Slices at any height, reports the area, perimeter, width and depth of the cut, draws the cut on the mesh and again from above to scale, and downloads the numbers as a text file.'],
+            'Slices at any height, reports the area, perimeter, width and depth of the cut, draws the cut on the mesh and again from above to scale, and downloads the numbers as a text file.',
+            'Checks its own arithmetic against a cube and a sphere, whose answers are known exactly, and shows how far off it is.'],
       measured=['The example crown measured 9.3 \u00d7 8.6 \u00d7 9.3 mm, 2,944 triangles, 425 mm\u00b3 and 288 mm\u00b2, on a closed mesh with no open edges.',
                 'A slice at 2.1 mm gave 56.5 mm\u00b2 of area and 26.7 mm of perimeter; at 30 percent of the height, 59.5 mm\u00b2 and 27.4 mm.',
                 'An uploaded binary STL was measured at 4 triangles and 167 mm\u00b3; a file that is not a mesh was refused with a message and the previous mesh stayed on screen.',
-                'A 51,200-triangle STL of a 10 mm sphere (2.5 MB) opened and was measured in 393 ms: volume 4,187 mm\u00b3 against 4,189 for the exact sphere, surface 1,256 mm\u00b2 against 1,257, mid-slice 314.1 mm\u00b2 against 314.2. The closed-mesh check flagged the four open edges that the generated sphere has, and the page called the volume approximate.'],
+                'A 51,200-triangle STL of a 10 mm sphere (2.5 MB) opened and was measured in 393 ms: volume 4,187 mm\u00b3 against 4,189 for the exact sphere, surface 1,256 mm\u00b2 against 1,257, mid-slice 314.1 mm\u00b2 against 314.2. The closed-mesh check flagged the four open edges that the generated sphere has, and the page called the volume approximate.',
+                'The check inside the page measured a 20 mm cube at exactly 8,000 mm\u00b3 and 2,400 mm\u00b2, and a 3,968-triangle sphere of 10 mm radius at 4,132 mm\u00b3 against 4,189 for the exact sphere (1.4% low), 1,254 mm\u00b2 against 1,257.'],
       missing=['No editing, no boolean operations, no STL export and no tooth library.',
                'No fit or clinical assessment: the measurements are in model millimetres, and the page says they are not a clinical measurement.',
                'No scanner and no patient data.']),
@@ -988,11 +1008,13 @@ BRIEF = {
       problem='لما حد يبعتلي ملف تاج، محتاج أبعاده وحجمه ومقطع على الارتفاع اللي أنا اختاره. العارض بيوريني الشكل وبس.',
       does=['بتفتح ملف stl (ثنائي أو نصي) أو obj من عندك وبتقيس الأبعاد والحجم ومساحة السطح وعدد المثلثات من الملف.',
             'بتقول إذا كان المجسم مقفول ولا لأ، لأن المجسم المفتوح حجمه تقديري.',
-            'بتقطع على أي ارتفاع، وبتقول مساحة ومحيط وعرض وعمق القطع، وبترسم القطع على المجسم ومن فوق بمقياس، وبتنزّل الأرقام في ملف نصي.'],
+            'بتقطع على أي ارتفاع، وبتقول مساحة ومحيط وعرض وعمق القطع، وبترسم القطع على المجسم ومن فوق بمقياس، وبتنزّل الأرقام في ملف نصي.',
+            'بتختبر حسابها على مكعب وكرة إجابتهم معروفة بالمظبوط، وبتوريك الفرق.'],
       measured=['التاج النموذجي اتقاس ٩.٣ × ٨.٦ × ٩.٣ مليمتر، و٢٩٤٤ مثلث، و٤٢٥ مليمتر مكعب، و٢٨٨ مليمتر مربع، على مجسم مقفول من غير حواف مفتوحة.',
                 'قطع على ٢.١ مليمتر طلّع ٥٦.٥ مليمتر مربع مساحة و٢٦.٧ مليمتر محيط؛ وعلى ٣٠٪ من الارتفاع ٥٩.٥ و٢٧.٤.',
                 'ملف STL ثنائي مرفوع اتقاس ٤ مثلثات و١٦٧ مليمتر مكعب؛ وملف مش مجسم اترفض برسالة، والمجسم القديم فضل على الشاشة.',
-                'ملف STL بكرة ١٠ مليمتر فيه ٥١٢٠٠ مثلث (٢.٥ ميجا) اتفتح واتقاس في ٣٩٣ مللي ثانية: الحجم ٤١٨٧ مليمتر مكعب مقابل ٤١٨٩ للكرة المضبوطة، والمساحة ١٢٥٦ مقابل ١٢٥٧، والقطع في النص ٣١٤.١ مقابل ٣١٤.٢. وفحص الإغلاق نبّه على الأربع حواف المفتوحة اللي في الكرة المتولّدة، والصفحة قالت إن الحجم تقديري.'],
+                'ملف STL بكرة ١٠ مليمتر فيه ٥١٢٠٠ مثلث (٢.٥ ميجا) اتفتح واتقاس في ٣٩٣ مللي ثانية: الحجم ٤١٨٧ مليمتر مكعب مقابل ٤١٨٩ للكرة المضبوطة، والمساحة ١٢٥٦ مقابل ١٢٥٧، والقطع في النص ٣١٤.١ مقابل ٣١٤.٢. وفحص الإغلاق نبّه على الأربع حواف المفتوحة اللي في الكرة المتولّدة، والصفحة قالت إن الحجم تقديري.',
+                'الاختبار اللي جوه الصفحة قاس مكعب ضلعه ٢٠ مليمتر بـ ٨٠٠٠ mm³ و٢٤٠٠ mm² بالمظبوط، وكرة نصف قطرها ١٠ مليمتر من ٣٩٦٨ مثلث بـ ٤١٣٢ mm³ مقابل ٤١٨٩ للكرة المضبوطة (أقل ١.٤٪)، و١٢٥٤ mm² مقابل ١٢٥٧.'],
       missing=['مفيش تعديل ولا عمليات منطقية ولا تصدير STL ولا مكتبة أسنان.',
                'مفيش تقييم مطابقة ولا تقييم إكلينيكي: المقاسات بمليمتر مساحة النموذج، والصفحة بتقول إنها مش قياس إكلينيكي.',
                'مفيش ماسح ولا بيانات مرضى.']),
