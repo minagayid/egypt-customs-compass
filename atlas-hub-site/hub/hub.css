@@ -55,3 +55,8 @@ html[dir="rtl"] .hub .checklist li{padding:14px 46px 14px 16px}
 .hub .overview,.hub .hero{background:none}
 .hub .hero{padding:26px 0 0}
 .hub .hero .hero-art{display:none}
+/* Keep the review page inside a 390-wide phone: no item may set the width of
+   its column, and long tokens wrap instead of pushing the page sideways. */
+.hub section,.hub .block>*,.hub .days>*,.hub .assets>*,.hub .panel,.hub .box,.hub .demo,.hub .day{min-width:0}
+.hub h2,.hub h3,.hub p,.hub li,.hub .copy,.hub .lead{overflow-wrap:anywhere}
+.hub img,.hub video{max-width:100%}
