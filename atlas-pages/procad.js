@@ -1,6 +1,10 @@
 'use strict';
+/* ProCAD: a crown mesh you can rotate, measure, slice and take measurements
+   out of. Everything is computed in the page from the triangles themselves;
+   units are millimetres, which is what an STL carries. */
 (function () {
-  var t = window.atlasI18n();
+  var t = window.atlasI18n() || {};
+  function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   var cv = document.getElementById('pc-canvas');
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
@@ -34,7 +38,7 @@
   }
 
   var verts0 = verts.slice(), tris0 = tris.slice();
-  var state = { verts: verts, tris: tris, draw: verts, scale: 1, name: 'example' };
+  var state = { verts: verts, tris: tris, draw: verts, scale: 1, name: 'example', minY: 0, maxY: 0, height: 0 };
 
   /* ---- measurements from the mesh itself ---- */
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -59,13 +63,89 @@
   }
   function put(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
 
+  /* ---- is the mesh closed? an open mesh has an approximate volume ---- */
+  function integrity(tr) {
+    var seen = {}, open = 0;
+    tr.forEach(function (t2) {
+      [[t2[0], t2[1]], [t2[1], t2[2]], [t2[2], t2[0]]].forEach(function (e) {
+        var k = e[0] < e[1] ? e[0] + ':' + e[1] : e[1] + ':' + e[0];
+        seen[k] = (seen[k] || 0) + 1;
+      });
+    });
+    Object.keys(seen).forEach(function (k) { if (seen[k] === 1) open++; });
+    return { open: open, edges: Object.keys(seen).length };
+  }
+
+  /* ---- slice the mesh with a horizontal plane and measure the cut ---- */
+  function sliceAt(planeY) {
+    var v = state.verts, tr = state.tris, segs = [];
+    var EPS = 1e-9;
+    function cut(A, B) {
+      var da = A[1] - planeY, db = B[1] - planeY;
+      if (Math.abs(da) < EPS || Math.abs(db) < EPS) return null;
+      if ((da > 0) === (db > 0)) return null;
+      var s = da / (da - db);
+      return [A[0] + (B[0] - A[0]) * s, planeY, A[2] + (B[2] - A[2]) * s];
+    }
+    tr.forEach(function (t2) {
+      var A = v[t2[0]], B = v[t2[1]], C = v[t2[2]];
+      var pts = [];
+      [cut(A, B), cut(B, C), cut(C, A)].forEach(function (p) { if (p) pts.push(p); });
+      if (pts.length === 2) segs.push(pts);
+    });
+    if (!segs.length) return { loops: [], area: 0, perimeter: 0, count: 0 };
+    var used = new Array(segs.length).fill(false), loops = [], tol = 1e-6;
+    function near(p, q) { return Math.abs(p[0] - q[0]) < tol && Math.abs(p[2] - q[2]) < tol; }
+    for (var s0 = 0; s0 < segs.length; s0++) {
+      if (used[s0]) continue;
+      used[s0] = true;
+      var loop = [segs[s0][0], segs[s0][1]];
+      var guard = 0;
+      while (guard++ < segs.length + 2) {
+        var end = loop[loop.length - 1];
+        if (near(end, loop[0]) && loop.length > 2) break;
+        var found = -1;
+        for (var s1 = 0; s1 < segs.length; s1++) {
+          if (used[s1]) continue;
+          if (near(segs[s1][0], end)) { found = s1; loop.push(segs[s1][1]); break; }
+          if (near(segs[s1][1], end)) { found = s1; loop.push(segs[s1][0]); break; }
+        }
+        if (found < 0) break;
+        used[found] = true;
+      }
+      if (loop.length > 2) loops.push(loop);
+    }
+    var area = 0, perimeter = 0;
+    loops.forEach(function (lp) {
+      var a2 = 0;
+      for (var k = 0; k < lp.length; k++) {
+        var p = lp[k], q = lp[(k + 1) % lp.length];
+        a2 += p[0] * q[2] - q[0] * p[2];
+        perimeter += Math.sqrt(Math.pow(q[0] - p[0], 2) + Math.pow(q[2] - p[2], 2));
+      }
+      area += Math.abs(a2) / 2;
+    });
+    return { loops: loops, area: area, perimeter: perimeter, count: loops.length };
+  }
+
+  var sliceFrac = 0.5, sliceOn = true, lastSlice = null;
+  function paintSlice() {
+    if (!state.height) { put('pc-slice-area', '–'); put('pc-slice-perim', '–'); put('pc-slice-h', '–'); return; }
+    var hmm = state.height * sliceFrac;
+    var res = sliceAt(state.minY + hmm);
+    lastSlice = { h: hmm, area: res.area, perimeter: res.perimeter, loops: res.loops.length };
+    put('pc-slice-h', hmm.toFixed(1) + ' mm');
+    put('pc-slice-area', res.area.toFixed(1));
+    put('pc-slice-perim', res.perimeter.toFixed(1));
+  }
+
   function apply(v, tr, name) {
     var m = measure(v, tr);
     var cx = (m.minX + m.maxX) / 2, cy = (m.minY + m.maxY) / 2, cz = (m.minZ + m.maxZ) / 2;
     state.draw = v.map(function (p) { return [p[0] - cx, p[1] - cy, p[2] - cz]; });
     state.verts = v; state.tris = tr; state.name = name;
-    var badge = document.getElementById('pc-badge');
-    if (badge) badge.textContent = (name && name !== 'example') ? name : (badge.getAttribute('data-example') || '');
+    state.minY = m.minY; state.maxY = m.maxY; state.height = m.maxY - m.minY;
+    state.center = [cx, cy, cz];
     var extent = Math.max(m.maxX - m.minX, m.maxY - m.minY, m.maxZ - m.minZ) || 1;
     state.scale = 1 / extent;
     put('pc-w', (m.maxX - m.minX).toFixed(1));
@@ -74,23 +154,36 @@
     put('pc-tris', tr.length.toLocaleString('en-US'));
     put('pc-vol', Math.round(m.vol).toLocaleString('en-US'));
     put('pc-area', Math.round(m.area).toLocaleString('en-US'));
+    var integ = integrity(tr);
+    var closedEl = document.getElementById('pc-closed');
+    if (closedEl) {
+      closedEl.textContent = integ.open === 0
+        ? L('closed_yes', 'closed mesh')
+        : integ.open.toLocaleString('en-US') + ' ' + L('closed_no', 'open edges · volume is approximate');
+      closedEl.setAttribute('data-state', integ.open === 0 ? 'ok' : 'warn');
+    }
+    state.integrity = integ;
+    var badge = document.getElementById('pc-badge');
+    if (badge) badge.textContent = (name && name !== 'example') ? name : (badge.getAttribute('data-example') || '');
+    paintSlice();
   }
   apply(verts, tris, 'example');
 
   /* ---- render ---- */
   var yaw = -0.55, pitch = 0.38, zoom = 1, spin = false, raf = null;
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
+  function project(p) {
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     var scale = (Math.min(W, H) * 0.78 * state.scale) * zoom;
-    var pts = state.draw.map(function (v) {
-      var x = v[0] * cy - v[2] * sy;
-      var z = v[0] * sy + v[2] * cy;
-      var y = v[1] * cp - z * sp;
-      var zz = v[1] * sp + z * cp;
-      return [W / 2 + x * scale, H / 2 - y * scale, zz];
-    });
+    var x = p[0] * cy - p[2] * sy;
+    var z = p[0] * sy + p[2] * cy;
+    var y = p[1] * cp - z * sp;
+    var zz = p[1] * sp + z * cp;
+    return [W / 2 + x * scale, H / 2 - y * scale, zz];
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
     var light = [-0.45, 0.78, 0.44];
+    var pts = state.draw.map(project);
     var faces = state.tris.map(function (tr) {
       var A = state.draw[tr[0]], B = state.draw[tr[1]], C = state.draw[tr[2]];
       var n = cross(sub(B, A), sub(C, A)); var nl = len(n) || 1;
@@ -101,7 +194,6 @@
     var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0f6b52';
     var rgb = hex(accent);
     faces.forEach(function (f) {
-      var c = Math.round(38 + f.s * 165);
       ctx.beginPath();
       ctx.moveTo(f.p[0][0], f.p[0][1]); ctx.lineTo(f.p[1][0], f.p[1][1]); ctx.lineTo(f.p[2][0], f.p[2][1]);
       ctx.closePath();
@@ -110,6 +202,20 @@
       ctx.strokeStyle = 'rgba(255,255,255,.045)';
       ctx.lineWidth = 0.5; ctx.stroke();
     });
+    if (sliceOn && lastSlice && lastSlice.loops) {
+      var res = sliceAt(state.minY + lastSlice.h);
+      var c = state.center || [0, 0, 0];
+      ctx.strokeStyle = 'rgba(255,255,255,.92)';
+      ctx.lineWidth = 2;
+      res.loops.forEach(function (lp) {
+        ctx.beginPath();
+        lp.forEach(function (p, idx) {
+          var q = project([p[0] - c[0], p[1] - c[1], p[2] - c[2]]);
+          if (idx === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+        });
+        ctx.closePath(); ctx.stroke();
+      });
+    }
   }
   function hex(h) {
     h = h.replace('#', '');
@@ -141,6 +247,11 @@
   cv.tabIndex = 0;
   var z = document.getElementById('pc-zoom');
   if (z) z.addEventListener('input', function () { zoom = Number(z.value) / 100; draw(); });
+  var slice = document.getElementById('pc-slice');
+  if (slice) slice.addEventListener('input', function () {
+    sliceFrac = Math.min(0.999, Math.max(0.001, Number(slice.value) / 100));
+    sliceOn = true; paintSlice(); draw();
+  });
   var rs = document.getElementById('pc-reset');
   if (rs) rs.addEventListener('click', function () {
     yaw = -0.55; pitch = 0.38; zoom = 1; if (z) z.value = 100; draw();
@@ -154,9 +265,46 @@
     } else if (raf) { cancelAnimationFrame(raf); raf = null; }
   });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && sp) sp.hidden = true;
+
+  /* ---- take the numbers out of the page ---- */
+  var ex = document.getElementById('pc-export');
+  if (ex) ex.addEventListener('click', function () {
+    var lines = [];
+    lines.push('Atlas Workbench · ProCAD measurements');
+    lines.push('File: ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name));
+    lines.push('Read ' + new Date().toISOString().slice(0, 10) + ' · units: millimetres (STL convention)');
+    lines.push('');
+    lines.push(L('m1', 'Crown width') + ': ' + (document.getElementById('pc-w') || {}).textContent + ' mm');
+    lines.push(L('m2', 'Crown height') + ': ' + (document.getElementById('pc-h') || {}).textContent + ' mm');
+    lines.push(L('m3', 'Depth') + ': ' + (document.getElementById('pc-d') || {}).textContent + ' mm');
+    lines.push(L('m4', 'Triangles') + ': ' + (document.getElementById('pc-tris') || {}).textContent);
+    lines.push(L('m5', 'Mesh volume') + ': ' + (document.getElementById('pc-vol') || {}).textContent + ' mm³');
+    lines.push(L('m6', 'Surface area') + ': ' + (document.getElementById('pc-area') || {}).textContent + ' mm²');
+    if (lastSlice) {
+      lines.push('');
+      lines.push(L('slice_label', 'Slice') + ': ' + lastSlice.h.toFixed(1) + ' mm');
+      lines.push(L('slice_area', 'Area at the slice') + ': ' + lastSlice.area.toFixed(1) + ' mm²');
+      lines.push(L('slice_perim', 'Perimeter at the slice') + ': ' + lastSlice.perimeter.toFixed(1) + ' mm');
+    }
+    lines.push('');
+    lines.push(L('closed_yes', 'closed mesh') + ': ' + (state.integrity ? (state.integrity.open === 0 ? L('yes', 'yes') : L('no', 'no') + ' (' + state.integrity.open + ' ' + L('open_edges', 'open edges') + ')') : '–'));
+    lines.push('');
+    lines.push(L('export_note', 'Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist’s own software and judgement decide fit.'));
+    var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (state.name === 'example' ? 'atlas-procad-example' : state.name.replace(/\.[^.]+$/, '')) + '-measurements.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    var st = document.getElementById('pc-note');
+    if (st) st.textContent = L('exported', 'Measurements downloaded.');
+  });
+
   window.atlasProCAD = {
     apply: apply,
     draw: draw,
+    slice: function (frac) { sliceFrac = frac; paintSlice(); draw(); return lastSlice; },
+    integrity: function () { return state.integrity; },
     example: function () { apply(verts0.slice(), tris0.slice(), 'example'); draw(); }
   };
   draw();
@@ -181,63 +329,72 @@
   }
 
   function dedupe(triples) {
-    var map = new Map(), verts = [], tris = [];
+    var map = {}, outV = [], outT = [];
     triples.forEach(function (tri) {
       var idx = tri.map(function (p) {
         var key = p.map(function (n) { return n.toFixed(4); }).join(',');
-        var found = map.get(key);
-        if (found === undefined) { found = verts.length; map.set(key, found); verts.push(p); }
-        return found;
+        if (map[key] === undefined) { map[key] = outV.length; outV.push(p); }
+        return map[key];
       });
-      if (idx[0] !== idx[1] && idx[1] !== idx[2] && idx[0] !== idx[2]) tris.push(idx);
+      outT.push(idx);
     });
-    return { verts: verts, tris: tris };
+    return { verts: outV, tris: outT };
   }
-
   function parseSTL(buffer) {
     var dv = new DataView(buffer);
-    var binary = buffer.byteLength >= 84 && (84 + 50 * dv.getUint32(80, true)) === buffer.byteLength;
-    if (binary) {
-      var n = dv.getUint32(80, true), triples = [], off = 84;
-      for (var i = 0; i < n; i++) {
-        off += 12;
-        var a = [dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true)];
-        var b = [dv.getFloat32(off + 12, true), dv.getFloat32(off + 16, true), dv.getFloat32(off + 20, true)];
-        var c = [dv.getFloat32(off + 24, true), dv.getFloat32(off + 28, true), dv.getFloat32(off + 32, true)];
-        off += 38;
-        triples.push([a, b, c]);
-      }
-      return dedupe(triples);
+    var head = new Uint8Array(buffer, 0, Math.min(84, buffer.byteLength));
+    var asText = '';
+    for (var i = 0; i < head.length; i++) asText += String.fromCharCode(head[i]);
+    if (/^\s*solid/i.test(asText) && buffer.byteLength > 84 && !/facet/i.test(String.fromCharCode.apply(null, new Uint8Array(buffer, 0, 400)))) {
+      /* fall through to binary below */
     }
-    var text = new TextDecoder().decode(buffer);
-    var triples2 = [], cur = [];
+    var isBinary = true;
+    if (/^\s*solid/i.test(asText)) {
+      var probe = new Uint8Array(buffer, 0, Math.min(400, buffer.byteLength));
+      var txt = '';
+      for (var j = 0; j < probe.length; j++) txt += String.fromCharCode(probe[j]);
+      isBinary = !/facet/i.test(txt);
+    }
+    if (isBinary) {
+      var n = dv.getUint32(80, true);
+      if (84 + n * 50 > buffer.byteLength) n = Math.floor((buffer.byteLength - 84) / 50);
+      var trisB = [];
+      for (var k = 0; k < n; k++) {
+        var off = 84 + k * 50 + 12;
+        trisB.push([
+          [dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true)],
+          [dv.getFloat32(off + 12, true), dv.getFloat32(off + 16, true), dv.getFloat32(off + 20, true)],
+          [dv.getFloat32(off + 24, true), dv.getFloat32(off + 28, true), dv.getFloat32(off + 32, true)]
+        ]);
+      }
+      return dedupe(trisB);
+    }
+    var text = new TextDecoder('utf-8').decode(buffer);
+    var nums = [], tri = [];
     text.split(/\n/).forEach(function (line) {
-      var m = line.trim().match(/^vertex\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)/);
+      var m = line.match(/vertex\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)/);
       if (!m) return;
-      cur.push([parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])]);
-      if (cur.length === 3) { triples2.push(cur); cur = []; }
+      tri.push([Number(m[1]), Number(m[2]), Number(m[3])]);
+      if (tri.length === 3) { nums.push(tri); tri = []; }
     });
-    if (!triples2.length) throw new Error('no triangles');
-    return dedupe(triples2);
+    return dedupe(nums);
   }
-
   function parseOBJ(text) {
-    var verts = [], tris = [];
+    var verts = [], faces = [];
     text.split(/\n/).forEach(function (line) {
       var s = line.trim();
-      if (s.indexOf('v ') === 0) {
+      if (s.slice(0, 2) === 'v ') {
         var p = s.slice(2).trim().split(/\s+/).map(Number);
-        if (p.length >= 3 && p.every(isFinite)) verts.push([p[0], p[1], p[2]]);
-      } else if (s.indexOf('f ') === 0) {
+        if (p.length >= 3 && p.every(function (n) { return isFinite(n); })) verts.push([p[0], p[1], p[2]]);
+      } else if (s.slice(0, 2) === 'f ') {
         var idx = s.slice(2).trim().split(/\s+/).map(function (tok) {
-          var i = parseInt(tok.split('/')[0], 10);
-          return i < 0 ? verts.length + i : i - 1;
+          var n = Number(tok.split('/')[0]);
+          return n < 0 ? verts.length + n : n - 1;
         }).filter(function (i) { return i >= 0 && i < verts.length; });
-        for (var k = 1; k + 1 < idx.length; k++) tris.push([idx[0], idx[k], idx[k + 1]]);
+        for (var i = 1; i + 1 < idx.length; i++) faces.push([idx[0], idx[i], idx[i + 1]]);
       }
     });
-    if (!verts.length || !tris.length) throw new Error('no geometry');
-    return { verts: verts, tris: tris };
+    return { verts: verts, tris: faces };
   }
 
   function load(file) {
@@ -245,6 +402,7 @@
     reader.onload = function () {
       try {
         var mesh = /\.obj$/i.test(file.name) ? parseOBJ(String(reader.result)) : parseSTL(reader.result);
+        if (!mesh.tris.length || !mesh.verts.length) throw new Error('empty');
         window.atlasProCAD.apply(mesh.verts, mesh.tris, file.name);
         window.atlasProCAD.draw();
         say(String(t.loaded || '{name}: {n} triangles').replace('{name}', file.name)

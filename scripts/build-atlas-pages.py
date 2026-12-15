@@ -209,6 +209,7 @@ def demo_procad(t):
       <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
     </div>
     <div class="slider"><span>{t['zoom']}</span><input id="pc-zoom" type="range" min="60" max="180" value="100" aria-label="{t['zoom']}"></div>
+    <div class="slider"><span>{t['slice_label']}</span><input id="pc-slice" type="range" min="1" max="99" value="50" aria-label="{t['slice_label']}"><span class="mono" id="pc-slice-h">–</span></div>
     <div class="row two" style="margin-top:6px">
       <dl class="kv">
         <dt>{t['m1']}</dt><dd><span id="pc-w">–</span> mm</dd>
@@ -221,9 +222,20 @@ def demo_procad(t):
         <dt>{t['m6']}</dt><dd><span id="pc-area">–</span> mm²</dd>
       </dl>
     </div>
+    <div class="row two" style="margin-top:12px">
+      <dl class="kv">
+        <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> mm²</dd>
+        <dt>{t['slice_perim']}</dt><dd><span id="pc-slice-perim">–</span> mm</dd>
+      </dl>
+      <dl class="kv">
+        <dt>{t['closed_label']}</dt><dd><span id="pc-closed">–</span></dd>
+        <dt>{t['units_label']}</dt><dd>{t['units']}</dd>
+      </dl>
+    </div>
     <div class="actions" style="margin-top:14px">
       <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
       <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">{t['spin']}</button>
+      <button class="btn ghost small" id="pc-export" type="button">{t['export']}</button>
     </div>
     <p class="status">{t['hint']}</p>
   </div>
@@ -399,12 +411,16 @@ PROJECTS = [
         alt='A rotating three-dimensional example tooth crown',
         zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
         reset='Reset view', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
+        slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice',
+        closed_label='Mesh', units_label='Units', units='millimetres (STL)', export='Download measurements',
         file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example'),
      notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
+        'Opens your own .stl or .obj and measures that instead, then slices it at any height and reports the area and perimeter of the cut.',
+        'Says whether the mesh is closed, because an open mesh has an approximate volume, and the numbers download as a text file.',
         'Rotates and zooms with touch, pointer or keyboard, and runs at phone frame rates without a library download.',
         'Every number on the page is computed from the mesh shown, not typed in.']),
-       ('What it does not do', ['It is not a scanner and it does not read a patient\u2019s teeth. The mesh is a generated example.',
-        'Measurements are of that example mesh, in millimetres of model space. They are not a clinical measurement.',
+       ('What it does not do', ['It is not a scanner and it does not read a patient\u2019s teeth. The example mesh is generated, and a file you open is measured as it is.',
+        'Measurements are in millimetres of model space. They are not a clinical measurement, and a dentist\u2019s own software decides fit.',
         'No upload happens, so no scan leaves the device.']),
        ('Where the data comes from', ['Generated in this page by a small parametric surface function. The triangle, area and volume figures are computed from the vertices.'])]),
      ar=dict(name='ProCAD', cat='عارض أشكال ثلاثية الأبعاد', short='لُف تاج سنة نموذجي بصبعك واقرا المقاسات المحسوبة من الشكل نفسه.',
@@ -413,12 +429,16 @@ PROJECTS = [
         alt='تاج سنة ثلاثي الأبعاد بيلف',
         zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
         reset='إعادة الضبط', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
+        slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع',
+        closed_label='المجسم', units_label='الوحدة', units='مليمتر (STL)', export='نزّل القياسات',
         file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال'),
      notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
+        'بتفتح ملف stl أو obj من عندك وتقيسه هو، وتقطعه على أي ارتفاع وتقول مساحة ومحيط القطع.',
+        'بتقول إذا كان المجسم مقفول ولا لأ، لأن المجسم المفتوح حجمه تقديري، والأرقام بتتنزّل في ملف نصي.',
         'بيلف وبيتقرّب باللمس أو الماوس أو الكيبورد، وبيشتغل بسرعة على الموبايل من غير تحميل مكتبة.',
         'كل رقم في الصفحة محسوب من الشكل المعروض، مش مكتوب بالإيد.']),
-       ('الصفحة دي مش بتعمل إيه', ['مش ماسح ضوئي ومش بيقرا أسنان حد. الشكل نموذج متولّد.',
-        'المقاسات للشكل النموذجي ده، بالمليمتر في مساحة النموذج، ومش قياس إكلينيكي.',
+       ('الصفحة دي مش بتعمل إيه', ['مش ماسح ضوئي ومش بيقرا أسنان حد. الشكل النموذجي متولّد، والملف اللي بتفتحه بيتقاس زي ما هو.',
+        'المقاسات بالمليمتر في مساحة النموذج، ومش قياس إكلينيكي، وبرنامج الطبيب هو اللي بيحكم على المطابقة.',
         'مفيش رفع لأي ملف، فأي سكان بيفضل على الجهاز.']),
        ('البيانات جاية منين', ['بتتولّد في الصفحة دي بدالة سطح بسيطة. أرقام المثلثات والمساحة والحجم محسوبة من رؤوس الشكل.'])])),
  dict(key='customs', icon='customs', js='customs.js',
@@ -676,8 +696,18 @@ I18N = {
      h_symptoms='أعراض تانية', h_meds='الأدوية', h_allergy='الحساسية', h_past='التاريخ المرضي',
      q1='إيه اللي غالباً بيحصل؟', q2='محتاج تحليل؟ وإيه هو؟', q3='أعمل إيه لو الحالة زادت قبل الزيارة الجاية؟')},
  'procad': {
-   'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.'),
-   'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.')},
+   'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
+     closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',
+     slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice',
+     m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
+     example_name='example crown mesh', exported='Measurements downloaded.',
+     export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.'),
+   'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
+     closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
+     slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع',
+     m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
+     example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.',
+     export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.')},
  'customs': {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
      partial='Fill invoice, freight and insurance to see the customs value.', missing='{n} items still open', allset='Every item on the checklist is ticked.',
