@@ -833,8 +833,14 @@ ASSET_FILES = ('site.css', 'site.js', 'innovator.js', 'genopedia.js', 'homzdocto
 
 
 def asset_version(root):
-    """One short hash for the shared CSS, so every page and the hub ask for the same build."""
-    return hashlib.sha1((Path(root) / 'atlas-pages' / 'site.css').read_bytes()).hexdigest()[:8]
+    """One short hash over every shared asset, so a change to any script or stylesheet
+    gives every page and the hub a new URL and no phone keeps an old copy."""
+    h = hashlib.sha1()
+    for f in sorted((Path(root) / 'atlas-pages').iterdir()):
+        if f.suffix in ('.css', '.js'):
+            h.update(f.name.encode('utf-8'))
+            h.update(f.read_bytes())
+    return h.hexdigest()[:8]
 
 
 def make_pages(root):
