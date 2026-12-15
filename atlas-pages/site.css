@@ -250,3 +250,6 @@ footer.site .fine{margin-top:22px;padding-top:16px;border-top:1px solid var(--li
 .sheetlist .sval{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-weight:600}
 .sheetlist .sdesc{flex:1 1 100%;font-size:12.8px;color:var(--muted);line-height:1.45}
 .sheetlist button{margin-inline-start:auto}
+
+/* Investor brief: the problem statement, in the user's voice */
+.quote{margin:0;padding-inline-start:14px;border-inline-start:3px solid var(--accent);font-size:15px;line-height:1.6;color:var(--ink-2)}

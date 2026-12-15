@@ -158,6 +158,15 @@ with ZipFile(argv[1]) as bundle:
     must("hub/" not in sitemap, "Private hub leaked into the sitemap")
     must('noindex' in read("404.html"), "404 page is indexable")
 
+    # The investor brief exists, stays out of the sitemap, and is never indexed.
+    for brief in ("brief/index.html", "ar/brief/index.html"):
+        must(brief in names, "Missing investor brief " + brief)
+        must('content="noindex, nofollow"' in read(brief), "Investor brief is indexable: " + brief)
+    must("brief/" not in sitemap, "Investor brief leaked into the sitemap")
+    must("Disallow: /brief/" in read("robots.txt"), "robots.txt does not hide the brief")
+    must("/brief/*" in headers and headers.count("X-Robots-Tag: noindex, nofollow") >= 3,
+         "The brief has no X-Robots-Tag rule")
+
     # The committed brand hub is present and self-contained.
     for hub in ("hub/index.html", "ar/hub/index.html", "hub/calendar/index.html", "ar/hub/calendar/index.html"):
         must(hub in names, "Missing hub page " + hub)

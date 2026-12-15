@@ -822,6 +822,204 @@ def sources_page(lang):
     return chrome(lang, pre + '/sources/', body, (s['h1'] + ' · Atlas Workbench'), s['lede'], pre + '/sources/')
 
 # ---------------------------------------------------------------- 404
+# ---------------------------------------------------------------- investor brief
+# Unindexed and unlinked, like the hub pages. Every figure here was measured on
+# the live site on 15 December 2026 at a 390-pixel phone width. Nothing is
+# estimated, and where something was not verified the page says so.
+BRIEF = {
+ 'en': dict(
+   eyebrow='Investor brief',
+   h1='What the five tools do today, measured',
+   lede='Five working demos, the numbers each one produced on 15 December 2026 at a phone width of 390 pixels, and what is honestly missing.',
+   how='How to read this',
+   how_items=[
+     'Every figure below was measured on the live site at atlasworkbench.pages.dev on 15 December 2026. Where something was not verified, the page says which part.',
+     'The problem statements are written from the user\u2019s side. They are not interview transcripts: no user interviews have been run yet, and this page does not pretend otherwise.',
+     'There is no market size, no revenue model, no pricing and no roadmap on this page, because none of them exist yet.',
+     'Each tool runs in the browser, in English and in Arabic, with no account, no server and no database behind it.'],
+   labels=dict(problem='The problem, from the user\u2019s side', does='What the demo does today',
+               measured='What was measured on 15 December 2026', missing='What is missing'),
+   items=[
+    dict(name='Innovator', kind='Prior-art search over the Crossref register',
+      problem='Before I spend months on an idea I have to know what already exists. The register is free but clumsy, and what I keep is a folder of PDFs I cannot search again. What I need is a search I can narrow by date and type, and a list of the papers I picked with a note of how I found them.',
+      does=['Searches 150 million Crossref records from the page, with a publication-date range, a record type and a sort (newest, oldest, most relevant, most cited).',
+            'Shows how often each record has been cited, and opens a single record from a pasted DOI.',
+            'Keeps a dossier across visits, with per-line removal, and records every search in a log that goes into the .txt download with the dossier.',
+            'Re-runs a search from its link, and reads it again when the link is opened.'],
+      measured=['20 records returned in 448 ms in English and 235 ms in Arabic.',
+                '20 of 20 results carried a citation count; sorted by citations, the top three held 5,994, 4,474 and 3,693 citations.',
+                'A pasted DOI resolved to its one record; a DOI that does not exist returned an error message and left the search usable.',
+                'A search link re-ran the same query after the page was opened from a different page.'],
+      missing=['No patent registers. They need a registered key, and the page links to the public one instead of faking a search.',
+               'No full text and no claim comparison, so it cannot give a novelty opinion. It reads Crossref metadata only.',
+               '20 results per search, no saved lists, no accounts and no sync between devices.']),
+    dict(name='GenoPedia', kind='Human protein records from UniProt',
+      problem='I need to know what a protein does, where it sits and what its sequence looks like, and I need it in one place instead of six tabs. The register is authoritative; reading it is the slow part.',
+      does=['Searches reviewed human protein records on UniProt, with a switch to include unreviewed entries.',
+            'Reads a record inside the page: function, subunit, location, disease involvement, tissue, cofactor, induction, modifications, family, UniProt\u2019s own caution, keywords, the numbered sequence, PDB structures, AlphaFold and key references.',
+            'Copies the sequence and downloads it as FASTA; opens a record directly from an accession; keeps the last six records opened as chips.'],
+      measured=['The p53 record rendered 13 sections, 6 references with titles, 161 PubMed links, 8 PDB structures and 1 AlphaFold entry, for a 393-amino-acid sequence.',
+                'The haemoglobin beta record rendered 11 labelled sections on the Arabic page.',
+                'A search for "hemoglobin" returned 10 human records; an accession typed into the box opened its record in about three seconds.'],
+      missing=['No variant interpretation, no structure viewer, no pathway cross-references, and no clinical claim of any kind.',
+               'The record text stays English because that is how UniProt publishes it; the labels are translated.',
+               '10 results per search, and no saved lists.']),
+    dict(name='HomzDoctor', kind='A structured intake that ends in one page for a clinician',
+      problem='I know my story but I cannot tell it in the order a doctor needs it, so the first minutes of a visit go on questions I could have answered before I arrived.',
+      does=['Asks the fields a clinician asks for: age band, sex, main concern, duration, onset, severity, what makes it worse or better, other symptoms, medicines, allergies, long-term conditions, and what the patient already has.',
+            'Builds one ordered summary and prints it on a single page; the draft comes back after the page is closed.'],
+      measured=['A filled intake produced a 27-line summary in English and 27 lines in Arabic.',
+                'The draft returned after a page reload with the age band and the concern intact.',
+                'The summary carries eight parts and ends with three questions to bring to the visit.'],
+      missing=['No diagnosis, no triage and no severity scoring; the page says so on every screen.',
+               'No clinician directory, no upload, and one case at a time. Nothing leaves the device.',
+               'The print stylesheet is written and the print button is wired, but its paper layout was not verified in a print preview.']),
+    dict(name='ProCAD', kind='Measurement and sectioning of a dental mesh in the browser',
+      problem='When someone sends me a crown file I need its dimensions, its volume and a cross-section at a height I choose. A viewer shows me the shape and stops there.',
+      does=['Opens your own .stl (binary or ASCII) or .obj and measures extent, volume, surface area and triangle count from the file.',
+            'Says whether the mesh is closed, because an open mesh has only an approximate volume.',
+            'Slices at any height, reports the area and perimeter of the cut, draws the cut on the mesh, and downloads the numbers as a text file.'],
+      measured=['The example crown measured 9.3 \u00d7 8.6 \u00d7 9.3 mm, 2,944 triangles, 425 mm\u00b3 and 288 mm\u00b2, on a closed mesh with no open edges.',
+                'A slice at 2.1 mm gave 56.5 mm\u00b2 of area and 26.7 mm of perimeter; at 30 percent of the height, 59.5 mm\u00b2 and 27.4 mm.',
+                'An uploaded binary STL was measured at 4 triangles and 167 mm\u00b3; a file that is not a mesh was refused with a message and the previous mesh stayed on screen.'],
+      missing=['No editing, no boolean operations, no STL export and no tooth library.',
+               'No fit or clinical assessment: the measurements are in model millimetres, and the page says they are not a clinical measurement.',
+               'No scanner and no patient data.']),
+    dict(name='Customs Compass', kind='Published Egyptian tariff rates, with a worksheet',
+      problem='Before I quote a shipment I need the published rate for the right code, with the page of the gazette it came from, and I need to keep the lines of a shipment together. I do not need another number I cannot defend.',
+      does=['Searches a recorded set of tariff lines by code or description, in Arabic and English, and shows the rate with its gazette page, its effective date and the date the rate was read.',
+            'Works out the customs value from invoice, freight and insurance, and shows the arithmetic.',
+            'Collects lines into one worksheet with the total customs value, and downloads it as a CSV.'],
+      measured=['21 recorded tariff lines, each with its gazette page and effective date; the rates were read from the tariff on 12 December 2026.',
+                'On the Arabic page, "\u0642\u0647\u0648\u0629" returned the six coffee lines, "\u0660\u0669\u0660\u0661" returned heading 09.01, and "\u0634\u0627\u0634\u0629" returned the laptop and the two display-module lines.',
+                'A two-line worksheet totalled 37,000.00 EGP of customs value and downloaded as a CSV.'],
+      missing=['No duty, VAT or landed cost, by design: the amount owed comes from the declaration and the assessment.',
+               '21 recorded lines, not the tariff schedule, and no live Nafeza lookup because there is no public API.',
+               'No classification advice, and no affiliation with the Egyptian Customs Authority or any government body.'])]),
+ 'ar': dict(
+   eyebrow='ملف للمستثمر',
+   h1='الخمس أدوات بتعمل إيه النهاردة، بالأرقام',
+   lede='خمس أدوات شغالة، والأرقام اللي كل واحدة طلّعتها في ١٥ ديسمبر ٢٠٢٦ على عرض موبايل ٣٩٠ بكسل، والناقص بصراحة.',
+   how='إزاي تقرا الصفحة دي',
+   how_items=[
+     'كل رقم هنا اتقاس على الموقع الحقيقي على atlasworkbench.pages.dev في ١٥ ديسمبر ٢٠٢٦. وأي حاجة ما اتأكدتش، الصفحة بتقول الجزء اللي ما اتأكدش.',
+     'وصف المشكلة مكتوب من ناحية المستخدم. مش نص مقابلة: مفيش مقابلات مستخدمين اتعملت لسه، والصفحة مش بتدّعي غير كده.',
+     'مفيش حجم سوق ولا نموذج إيراد ولا تسعير ولا خطة طريق على الصفحة دي، لأن ولا واحد منهم موجود لسه.',
+     'كل أداة بتشتغل جوه المتصفح، بالعربي والإنجليزي، من غير حساب ولا سيرفر ولا قاعدة بيانات وراها.'],
+   labels=dict(problem='المشكلة، من ناحية المستخدم', does='الأداة بتعمل إيه النهاردة',
+               measured='اللي اتقاس في ١٥ ديسمبر ٢٠٢٦', missing='الناقص'),
+   items=[
+    dict(name='Innovator', kind='بحث في الأعمال السابقة على سجل Crossref',
+      problem='قبل ما أصرف شهور على فكرة، لازم أعرف إيه اللي موجود بالفعل. السجل مجاني بس متعب، واللي بجمعه بيبقى فولدر PDF مش عارف أدوّر فيه تاني. اللي محتاجه بحث أقدر أضيّقه بالتاريخ والنوع، وقايمة بالأبحاث اللي اخترتها ومعاها إزاي وصلتلها.',
+      does=['بتبحث في ١٥٠ مليون سجل من Crossref من الصفحة، بمدى تواريخ ونوع سجل وترتيب (الأحدث، الأقدم، الأكثر صلة، الأكثر استشهادًا).',
+            'بتوضّح كل سجل اتستشهد بيه كام مرة، وبتفتح سجل واحد من DOI ملزوق.',
+            'بتحفظ ملف عبر الزيارات، بشيل سطر سطر، وبتسجّل كل بحث في سجل بينزل مع الملف في ملف نصي.',
+            'بتعيد نفس البحث من رابطه، وبتقراه تاني لما الرابط يتفتح.'],
+      measured=['٢٠ سجل في ٤٤٨ مللي ثانية بالإنجليزي و٢٣٥ مللي ثانية بالعربي.',
+                '٢٠ من ٢٠ نتيجة معاها عدد الاستشهادات؛ ولما اترتّبت بالاستشهادات، التلاتة الأوائل كانوا ٥٩٩٤ و٤٤٧٤ و٣٦٩٣.',
+                'DOI ملزوق فتح سجله الواحد؛ وDOI مش موجود رجّع رسالة خطأ وساب البحث شغال.',
+                'رابط بحث أعاد نفس الاستعلام بعد ما الصفحة اتفتحت من صفحة تانية.'],
+      missing=['مفيش سجلات براءات. محتاجة مفتاح مسجّل، والصفحة بتحيل على السجل العام بدل ما تعمل بحث وهمي.',
+               'مفيش نص كامل ولا مقارنة مطالبات، فمش بتقدر تدّي رأي في الجِدّة. بتقرا بيانات Crossref بس.',
+               '٢٠ نتيجة في البحث، مفيش قوايم محفوظة، ولا حسابات، ولا مزامنة بين الأجهزة.']),
+    dict(name='GenoPedia', kind='سجلات بروتينات الإنسان من UniProt',
+      problem='محتاج أعرف البروتين بيعمل إيه، وفين مكانه، وشكل تسلسله، ومحتاج ده في مكان واحد بدل ستة تابات. السجل موثوق؛ القراءة هي البطيئة.',
+      does=['بتبحث في سجلات بروتينات الإنسان المراجَعة على UniProt، بمفتاح يشيل الفلتر لو عايز غير المراجَع.',
+            'بتقرا السجل جوه الصفحة: الوظيفة، الشركاء، المكان، الأمراض، الأنسجة، العامل المساعد، التحفيز، التعديلات، العائلة، ملاحظة UniProt، الكلمات المفتاحية، التسلسل المرقّم، تراكيب PDB، AlphaFold، وأهم المراجع.',
+            'بتنسخ التسلسل وتنزّله FASTA؛ وبتفتح سجل من رقمه مباشرة؛ وبتفضل آخر ستة سجلات فتحتها كأزرار.'],
+      measured=['سجل p53 عرض ١٣ قسم، و٦ مراجع بعناوينها، و١٦١ رابط PubMed، و٨ تراكيب PDB، ومدخل AlphaFold واحد، لتسلسل ٣٩٣ حمض أميني.',
+                'سجل هيموجلوبين بيتا عرض ١١ قسم بعناوين عربية على الصفحة العربية.',
+                'بحث "hemoglobin" رجّع ١٠ سجلات بشرية؛ ورقم سجل مكتوب في الخانة فتح سجله في حوالي تلات ثواني.'],
+      missing=['مفيش تفسير للطفرات، ولا عارض تراكيب، ولا إحالات لمسارات، ومفيش أي ادعاء إكلينيكي.',
+               'نص السجل بيفضل إنجليزي لأن ده اللي UniProt بتنشره؛ والعناوين مترجمة.',
+               '١٠ نتايج في البحث، ومفيش قوايم محفوظة.']),
+    dict(name='HomzDoctor', kind='استمارة منظّمة بتخلص لصفحة واحدة للطبيب',
+      problem='أنا عارف حكايتي بس مش عارف أحكيها بالترتيب اللي الدكتور محتاجه، فأول دقايق الزيارة بتروح على أسئلة كنت أقدر أجاوبها قبل ما أوصل.',
+      does=['بتسأل الحقول اللي الطبيب بيسألها: الفئة العمرية، النوع، الشكوى، المدة، البداية، الشدة، إيه اللي بيزيد أو بيخف، أعراض تانية، الأدوية، الحساسية، الأمراض المزمنة، وإيه اللي معاك.',
+            'بتطلّع ملخّص مرتّب واحد وبتطبعه في صفحة واحدة؛ والمسودة بترجع بعد ما الصفحة تتقفل.'],
+      measured=['استمارة متملية طلّعت ملخّص ٢٧ سطر بالإنجليزي و٢٧ سطر بالعربي.',
+                'المسودة رجعت بعد إعادة تحميل الصفحة بالفئة العمرية والشكوى زي ما هي.',
+                'الملخّص فيه تمن أجزاء وبيخلص بتلات أسئلة تاخدها معاك للزيارة.'],
+      missing=['مفيش تشخيص ولا تصنيف خطورة ولا حساب شدة؛ والصفحة بتقول كده في كل شاشة.',
+               'مفيش دليل أطباء، مفيش رفع، وحالة واحدة في المرة. ومفيش حاجة بتطلع من الجهاز.',
+               'تنسيق الطباعة مكتوب وزرار الطباعة موصول، بس شكل الورق ما اتأكدش في معاينة طباعة.']),
+    dict(name='ProCAD', kind='قياس وتقطيع مجسم أسنان جوه المتصفح',
+      problem='لما حد يبعتلي ملف تاج، محتاج أبعاده وحجمه ومقطع على الارتفاع اللي أنا اختاره. العارض بيوريني الشكل وبس.',
+      does=['بتفتح ملف stl (ثنائي أو نصي) أو obj من عندك وبتقيس الأبعاد والحجم ومساحة السطح وعدد المثلثات من الملف.',
+            'بتقول إذا كان المجسم مقفول ولا لأ، لأن المجسم المفتوح حجمه تقديري.',
+            'بتقطع على أي ارتفاع، وبتقول مساحة ومحيط القطع، وبترسم القطع على المجسم، وبتنزّل الأرقام في ملف نصي.'],
+      measured=['التاج النموذجي اتقاس ٩.٣ × ٨.٦ × ٩.٣ مليمتر، و٢٩٤٤ مثلث، و٤٢٥ مليمتر مكعب، و٢٨٨ مليمتر مربع، على مجسم مقفول من غير حواف مفتوحة.',
+                'قطع على ٢.١ مليمتر طلّع ٥٦.٥ مليمتر مربع مساحة و٢٦.٧ مليمتر محيط؛ وعلى ٣٠٪ من الارتفاع ٥٩.٥ و٢٧.٤.',
+                'ملف STL ثنائي مرفوع اتقاس ٤ مثلثات و١٦٧ مليمتر مكعب؛ وملف مش مجسم اترفض برسالة، والمجسم القديم فضل على الشاشة.'],
+      missing=['مفيش تعديل ولا عمليات منطقية ولا تصدير STL ولا مكتبة أسنان.',
+               'مفيش تقييم مطابقة ولا تقييم إكلينيكي: المقاسات بمليمتر مساحة النموذج، والصفحة بتقول إنها مش قياس إكلينيكي.',
+               'مفيش ماسح ولا بيانات مرضى.']),
+    dict(name='بوصلة الجمارك', kind='أسعار التعريفة المصرية المنشورة، مع ورقة عمل',
+      problem='قبل ما أقول سعر شحنة، محتاج السعر المنشور للبند الصح، مع صفحة الجريدة اللي جه منها، ومحتاج أجمّع بنود الشحنة مع بعض. مش محتاج رقم تاني مش عارف أدافع عنه.',
+      does=['بتبحث في مجموعة مسجّلة من بنود التعريفة بالكود أو الوصف، بالعربي والإنجليزي، وبتعرض السعر مع صفحة الجريدة وتاريخ السريان وتاريخ قراءة السعر.',
+            'بتحسب القيمة الجمركية من الفاتورة والشحن والتأمين، وبتعرض الحسبة.',
+            'بتجمّع البنود في ورقة عمل واحدة بإجمالي القيمة الجمركية، وبتنزّلها CSV.'],
+      measured=['٢١ بند تعريفة مسجّل، كل واحد بصفحة الجريدة وتاريخ السريان؛ والأسعار اتقرت من التعريفة في ١٢ ديسمبر ٢٠٢٦.',
+                'على الصفحة العربية، "قهوة" رجّعت ست بنود بن، و"٠٩٠١" رجّعت البند ٠٩.٠١، و"شاشة" رجّعت اللابتوب وبندين شاشات.',
+                'ورقة عمل ببندين إجماليها ٣٧٠٠٠.٠٠ جنيه قيمة جمركية، واتنزّلت CSV.'],
+      missing=['مفيش جمارك ولا ضريبة قيمة مضافة ولا تكلفة نهائية، وده بالتصميم: المبلغ المستحق بييجي من الإقرار والتقييم.',
+               '٢١ بند مسجّل، مش جدول التعريفة، ومفيش استعلام مباشر من نافذة لأن مفيش واجهة برمجية عامة.',
+               'مفيش رأي في التصنيف، ومفيش تبعية لمصلحة الجمارك المصرية ولا لأي جهة حكومية.'])]),
+ 'closing_en': dict(title='What this page does not show',
+   items=['No user interviews. The problem statements are our reading of the user\u2019s side, and the page says so rather than presenting them as research.',
+          'No market size, no pricing, no revenue model and no roadmap.',
+          'No server, no database, no customer list and no usage data: the demos run entirely in the browser.',
+          'The robotic surgery project is not here yet. Its training figures are still being produced, and it will be added with real numbers rather than a promise.']),
+ 'closing_ar': dict(title='اللي الصفحة دي مش بتعرضه',
+   items=['مفيش مقابلات مستخدمين. وصف المشكلة هو قراءتنا لناحية المستخدم، والصفحة بتقول كده بدل ما تقدّمه كبحث.',
+          'مفيش حجم سوق ولا تسعير ولا نموذج إيراد ولا خطة طريق.',
+          'مفيش سيرفر ولا قاعدة بيانات ولا قايمة عملاء ولا بيانات استخدام: الأدوات بتشتغل جوه المتصفح بالكامل.',
+          'مشروع جراحة الروبوت مش هنا لسه. أرقام التدريب بتتطلّع دلوقتي، وبيتضاف بأرقام حقيقية مش بوعد.']),
+}
+
+
+def brief_page(lang):
+    b = BRIEF[lang]
+    lab = b['labels']
+    pre = '/ar' if lang == 'ar' else ''
+    how = ''.join(f'<li>{x}</li>' for x in b['how_items'])
+    blocks = ''
+    for it in b['items']:
+        does = ''.join(f'<li>{x}</li>' for x in it['does'])
+        measured = ''.join(f'<li>{x}</li>' for x in it['measured'])
+        missing = ''.join(f'<li>{x}</li>' for x in it['missing'])
+        blocks += f'''
+<section class="band" style="padding-top:26px">
+  <h2 style="margin:0 0 4px">{it['name']}</h2>
+  <p class="sub" style="margin:0 0 14px">{it['kind']}</p>
+  <div class="notes"><h3>{lab['problem']}</h3>
+    <p class="quote">{it['problem']}</p></div>
+  <div class="notes" style="margin-top:14px"><h3>{lab['does']}</h3><ul>{does}</ul></div>
+  <div class="notes" style="margin-top:14px"><h3>{lab['measured']}</h3><ul>{measured}</ul></div>
+  <div class="notes" style="margin-top:14px"><h3>{lab['missing']}</h3><ul>{missing}</ul></div>
+</section>'''
+    c = BRIEF['closing_en' if lang == 'en' else 'closing_ar']
+    closing = ''.join(f'<li>{x}</li>' for x in c['items'])
+    body = f'''<div class="wrap">
+<section class="hero">
+  <span class="eyebrow">{b['eyebrow']}</span>
+  <h1>{b['h1']}</h1>
+  <p class="lede">{b['lede']}</p>
+</section>
+<section class="band" style="padding-top:8px">
+  <div class="notes"><h3>{b['how']}</h3><ul>{how}</ul></div>
+</section>
+{blocks}
+<section class="band">
+  <div class="notes"><h3>{c['title']}</h3><ul>{closing}</ul></div>
+  <p style="margin-top:18px"><a class="textlink" href="{pre}/">{NAV[lang]['back']}</a></p>
+</section>
+</div>'''
+    return chrome(lang, '', body, 'Atlas Workbench · investor brief',
+                  'What the five tools do today, the figures measured on 15 December 2026, and what is missing.',
+                  pre + '/brief/', noindex=True)
+
+
 def not_found():
     body = '''<div class="wrap">
 <section class="hero"><span class="eyebrow">404</span><h1>This page does not exist.</h1>
@@ -860,6 +1058,8 @@ def make_pages(root):
         pages['ar/' + p['key'] + '/index.html'] = project_page('ar', p)
     pages['sources/index.html'] = sources_page('en')
     pages['ar/sources/index.html'] = sources_page('ar')
+    pages['brief/index.html'] = brief_page('en')
+    pages['ar/brief/index.html'] = brief_page('ar')
     pages['404.html'] = not_found()
     for name in ASSET_FILES:
         pages['site/' + name] = (pages_dir / name).read_text(encoding='utf-8')

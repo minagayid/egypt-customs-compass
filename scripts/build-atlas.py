@@ -77,6 +77,13 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 
 /ar/hub/*
   X-Robots-Tag: noindex, nofollow
+
+# Investor brief: private, never indexed.
+/brief/*
+  X-Robots-Tag: noindex, nofollow
+
+/ar/brief/*
+  X-Robots-Tag: noindex, nofollow
 """
 
 REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
@@ -134,6 +141,7 @@ ROBOTS = """# atlasworkbench.pages.dev
 User-agent: *
 Allow: /
 Disallow: /hub/
+Disallow: /brief/
 
 Sitemap: https://atlasworkbench.pages.dev/sitemap.xml
 """
