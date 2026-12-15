@@ -54,7 +54,8 @@ def demo_innovator(t):
     <div class="row two" style="margin-top:14px">
       <div class="field"><label for="iv-sort">{t['sort_label']}</label>
         <select id="iv-sort"><option value="new">{t['sort_new']}</option><option value="old">{t['sort_old']}</option>
-          <option value="rel">{t['sort_rel']}</option></select></div>
+          <option value="rel">{t['sort_rel']}</option>
+          <option value="cited">{t['sort_cited']}</option></select></div>
       <div class="field" style="justify-content:flex-end"><div class="actions" style="margin:0">
         <button class="btn" id="iv-run" type="button">{t['search']}</button>
         <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
@@ -319,7 +320,7 @@ PROJECTS = [
         examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear',
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
         type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint',
-        sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant',
+        sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant', sort_cited='Most cited',
         log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
         log_copy='Copy log', log_clear='Clear log', download='Download .txt',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier'),
@@ -337,7 +338,7 @@ PROJECTS = [
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح',
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
         type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
-        sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة',
+        sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة', sort_cited='الأكثر استشهادًا',
         log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
         log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف'),
@@ -664,7 +665,7 @@ I18N = {
      copy='Dossier copied.', copyfail='Copy failed. Select the text and copy it by hand.', dossier_empty='Nothing in the dossier yet.',
      took='{n} ms', download='Dossier downloaded.', downloadname='atlas-innovator-dossier.txt',
      count='{n} in dossier', need='Type a topic first.', records='records', absShow='Abstract', absHide='Less',
-     log_title='Search log', from_label='from', cut_label='to', mode_title='title only',
+     log_title='Search log', from_label='from', cut_label='to', mode_title='title only', cited='cited {n}',
      logcopy='Log copied.', logclear='Log cleared.', removed='Removed from the dossier.',
      doi_found='That DOI is one record, shown below.'),
    'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
@@ -673,7 +674,7 @@ I18N = {
      copy='اتنسخ الملف.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', dossier_empty='الملف فاضي لسه.',
      took='{n} مللي ثانية', download='الملف اتنزّل.', downloadname='atlas-innovator-dossier.txt',
      count='{n} في الملف', need='اكتب موضوع الأول.', records='سجل', absShow='الملخص', absHide='أقل',
-     log_title='سجل البحث', from_label='من', cut_label='لحد', mode_title='العنوان بس',
+     log_title='سجل البحث', from_label='من', cut_label='لحد', mode_title='العنوان بس', cited='اتستشهد بيه {n} مرة',
      logcopy='اتنسخ السجل.', logclear='السجل اتمسح.', removed='اتشال من الملف.',
      doi_found='الـ DOI ده سجل واحد، ومعروض تحت.')},
  'genopedia': {

@@ -41,12 +41,13 @@
       title: title, doi: row.DOI || '', year: y, iso: iso,
       journal: (row['container-title'] && row['container-title'][0] || '').trim(),
       author: authors[0] || '', authors: authors.length, type: row.type || '',
+      cited: Number(row['is-referenced-by-count'] || 0),
       abstract: plain(row.abstract).slice(0, 900)
     };
   }
   function keep(p) {
     return { title: p.title, doi: p.doi, year: p.year, iso: p.iso, journal: p.journal,
-             author: p.author, authors: p.authors, type: p.type };
+             author: p.author, authors: p.authors, type: p.type, cited: p.cited };
   }
 
   function renderResults() {
@@ -60,6 +61,7 @@
         (p.journal ? '<span>' + esc(p.journal) + '</span><span class="sep">·</span>' : '') +
         (p.year ? '<span>' + esc(p.year) + '</span>' : '') +
         (p.type ? '<span class="sep">·</span><span>' + esc(p.type) + '</span>' : '') +
+        (p.cited ? '<span class="sep">·</span><span>' + esc(fmt(L('cited', 'cited {n}'), { n: p.cited })) + '</span>' : '') +
         (p.doi ? '<span class="sep">·</span><a href="' + doiUrl(p.doi) + '" rel="noopener">' + esc(p.doi) + '</a>' : '') +
         '</div>' + (p.abstract ? '<p class="abs" hidden>' + esc(p.abstract) + '</p>' : '');
       var acts = document.createElement('div'); acts.className = 'acts';
@@ -93,6 +95,7 @@
     var head = 'Atlas Workbench · Innovator dossier · ' + stamp().slice(0, 10);
     var body = dossier.map(function (p, i) {
       return (i + 1) + '. ' + p.title + '\n   ' + [p.author, p.journal, p.year].filter(Boolean).join(' · ') +
+        (p.cited ? ' · ' + fmt(L('cited', 'cited {n}'), { n: p.cited }) : '') +
         (p.doi ? '\n   https://doi.org/' + p.doi : '');
     });
     var out = [head, '', body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
@@ -168,11 +171,12 @@
     if (p.cut) filters.push('until-pub-date:' + p.cut);
     if (p.type) filters.push('type:' + p.type);
     var url = 'https://api.crossref.org/works?rows=20' +
-      '&select=DOI,title,container-title,issued,author,type,abstract' +
+      '&select=DOI,title,container-title,issued,author,type,abstract,is-referenced-by-count' +
       '&' + field + '=' + encodeURIComponent(p.q);
     if (filters.length) url += '&filter=' + filters.join(',');
     if (p.sort === 'new') url += '&sort=published&order=desc';
     else if (p.sort === 'old') url += '&sort=published&order=asc';
+    else if (p.sort === 'cited') url += '&sort=is-referenced-by-count&order=desc';
     return url;
   }
   function setHash(p) {
