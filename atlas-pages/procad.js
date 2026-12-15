@@ -388,8 +388,11 @@
       { name: L('verify_sphere', 'Sphere, 10 mm radius'), m: sph, ev: 4 / 3 * Math.PI * R * R * R, ea: 4 * Math.PI * R * R }
     ];
     var list = document.getElementById('pc-verify-list');
-    var tplV = L('verify_vol', 'Volume {vol} mm\u00b3 measured, {exact} mm\u00b3 exact, {pct}% off');
-    var tplA = L('verify_area', 'Surface {area} mm\u00b2 measured, {areaexact} mm\u00b2 exact');
+    var tplV = L('verify_vol', 'Volume {vol} measured, {exact} exact, {pct} off');
+    var tplA = L('verify_area', 'Surface {area} measured, {areaexact} exact');
+    function qty(n, unit) {
+      return '\u2066' + Math.round(n).toLocaleString('en-US') + '\u00a0' + unit + '\u2069';
+    }
     function fill(tpl, map) {
       Object.keys(map).forEach(function (k) { tpl = tpl.replace('{' + k + '}', map[k]); });
       return tpl;
@@ -404,15 +407,15 @@
       var vol = document.createElement('div');
       vol.className = 'mono';
       vol.textContent = fill(tplV, {
-        vol: Math.round(mm.vol).toLocaleString('en-US'),
-        exact: Math.round(row.ev).toLocaleString('en-US'),
-        pct: Math.abs(pct) < 0.05 ? '0.0' : pct.toFixed(1)
+        vol: qty(mm.vol, 'mm\u00b3'),
+        exact: qty(row.ev, 'mm\u00b3'),
+        pct: '\u2066' + (Math.abs(pct) < 0.05 ? '0.0' : pct.toFixed(1)) + '%\u2069'
       });
       var area = document.createElement('div');
       area.className = 'mono';
       area.textContent = fill(tplA, {
-        area: Math.round(mm.area).toLocaleString('en-US'),
-        areaexact: Math.round(row.ea).toLocaleString('en-US')
+        area: qty(mm.area, 'mm\u00b2'),
+        areaexact: qty(row.ea, 'mm\u00b2')
       });
       li.appendChild(name); li.appendChild(vol); li.appendChild(area);
       list.appendChild(li);
