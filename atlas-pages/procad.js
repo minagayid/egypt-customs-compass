@@ -388,22 +388,34 @@
       { name: L('verify_sphere', 'Sphere, 10 mm radius'), m: sph, ev: 4 / 3 * Math.PI * R * R * R, ea: 4 * Math.PI * R * R }
     ];
     var list = document.getElementById('pc-verify-list');
-    var tpl = L('verify_row', '{vol} mm³ measured, {exact} mm³ exact, {pct}% off; surface {area} mm² of {areaexact} mm² exact');
+    var tplV = L('verify_vol', 'Volume {vol} mm\u00b3 measured, {exact} mm\u00b3 exact, {pct}% off');
+    var tplA = L('verify_area', 'Surface {area} mm\u00b2 measured, {areaexact} mm\u00b2 exact');
+    function fill(tpl, map) {
+      Object.keys(map).forEach(function (k) { tpl = tpl.replace('{' + k + '}', map[k]); });
+      return tpl;
+    }
     list.innerHTML = '';
     rows.forEach(function (row) {
       var mm = measure(row.m.v, row.m.tr);
       var pct = (row.ev - mm.vol) / row.ev * 100;
-      var dt = document.createElement('dt');
-      dt.textContent = row.name;
-      var dd = document.createElement('dd');
-      dd.textContent = tpl
-        .replace('{vol}', Math.round(mm.vol).toLocaleString('en-US'))
-        .replace('{exact}', Math.round(row.ev).toLocaleString('en-US'))
-        .replace('{pct}', Math.abs(pct) < 0.05 ? '0.0' : pct.toFixed(1))
-        .replace('{area}', Math.round(mm.area).toLocaleString('en-US'))
-        .replace('{areaexact}', Math.round(row.ea).toLocaleString('en-US'));
-      list.appendChild(dt);
-      list.appendChild(dd);
+      var li = document.createElement('li');
+      var name = document.createElement('strong');
+      name.textContent = row.name;
+      var vol = document.createElement('div');
+      vol.className = 'mono';
+      vol.textContent = fill(tplV, {
+        vol: Math.round(mm.vol).toLocaleString('en-US'),
+        exact: Math.round(row.ev).toLocaleString('en-US'),
+        pct: Math.abs(pct) < 0.05 ? '0.0' : pct.toFixed(1)
+      });
+      var area = document.createElement('div');
+      area.className = 'mono';
+      area.textContent = fill(tplA, {
+        area: Math.round(mm.area).toLocaleString('en-US'),
+        areaexact: Math.round(row.ea).toLocaleString('en-US')
+      });
+      li.appendChild(name); li.appendChild(vol); li.appendChild(area);
+      list.appendChild(li);
     });
     document.getElementById('pc-verify-out').hidden = false;
   });

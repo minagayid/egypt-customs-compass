@@ -264,7 +264,7 @@ def demo_procad(t):
     </div>
     <div class="out" id="pc-verify-out" hidden style="margin-top:12px">
       <h4>{t['verify_title']}</h4>
-      <dl class="kv" id="pc-verify-list"></dl>
+      <ul class="dlist" id="pc-verify-list"></ul>
       <p class="status" style="margin-top:8px">{t['verify_note']}</p>
     </div>
     <p class="status">{t['hint']}</p>
@@ -780,7 +780,8 @@ I18N = {
      export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.',
      verify='Check the maths on known shapes', verify_title='Checked against shapes with an exact answer',
      verify_cube='Cube, 20 mm side', verify_sphere='Sphere, 10 mm radius',
-     verify_row='{vol} mm\u00b3 measured, {exact} mm\u00b3 exact, {pct}% off; surface {area} mm\u00b2 of {areaexact} mm\u00b2 exact',
+     verify_vol='Volume {vol} mm\u00b3 measured, {exact} mm\u00b3 exact, {pct}% off',
+     verify_area='Surface {area} mm\u00b2 measured, {areaexact} mm\u00b2 exact',
      verify_note='Both shapes are built from the same kind of triangles the page measures in a file. A sphere built from flat triangles always comes out a little small, and that gap is how closely the mesh follows the curve.'),
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
      closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
@@ -790,7 +791,8 @@ I18N = {
      export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.',
      verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
      verify_cube='مكعب ضلعه ٢٠ مليمتر', verify_sphere='كرة نصف قطرها ١٠ مليمتر',
-     verify_row='المقاس {vol} mm³، والمظبوط {exact} mm³، فرق {pct}%؛ ومساحة السطح {area} mm² من {areaexact} mm²',
+     verify_vol='الحجم: المقاس {vol} mm³، والمظبوط {exact} mm³، فرق {pct}%',
+     verify_area='السطح: المقاس {area} mm²، والمظبوط {areaexact} mm²',
      verify_note='الشكلين مبنيين من نفس نوع المثلثات اللي الصفحة بتقيس بيها أي ملف. الكرة المبنيّة من مثلثات مسطّحة بتطلع أصغر شوية، والفرق ده هو مقدار قرب المجسم من الانحناء.')},
  'customs': {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
