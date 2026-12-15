@@ -148,7 +148,7 @@ def demo_procad(t):
     </div>
     <div class="stage" id="pc-stage">
       <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}"></canvas>
-      <span class="badge">{t['badge']}</span>
+      <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
     </div>
     <div class="slider"><span>{t['zoom']}</span><input id="pc-zoom" type="range" min="60" max="180" value="100" aria-label="{t['zoom']}"></div>
     <div class="row two" style="margin-top:6px">

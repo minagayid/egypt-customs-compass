@@ -64,6 +64,8 @@
     var cx = (m.minX + m.maxX) / 2, cy = (m.minY + m.maxY) / 2, cz = (m.minZ + m.maxZ) / 2;
     state.draw = v.map(function (p) { return [p[0] - cx, p[1] - cy, p[2] - cz]; });
     state.verts = v; state.tris = tr; state.name = name;
+    var badge = document.getElementById('pc-badge');
+    if (badge) badge.textContent = (name && name !== 'example') ? name : (badge.getAttribute('data-example') || '');
     var extent = Math.max(m.maxX - m.minX, m.maxY - m.minY, m.maxZ - m.minZ) || 1;
     state.scale = 1 / extent;
     put('pc-w', (m.maxX - m.minX).toFixed(1));
