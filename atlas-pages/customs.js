@@ -1,64 +1,266 @@
 'use strict';
 (function () {
   var t = window.atlasI18n(), fmt = window.atlasFmt;
-  var LANGS = document.documentElement.lang === 'ar' ? 'ar' : 'en';
-  /* Rates read from the Egyptian Customs Authority tariff on 12 Dec 2026.
-     Each row keeps the gazette page it came from, its effective date and a hash of the response. */
+  var LANG = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  /* Rates read from the Egyptian Customs Authority tariff. Each line keeps the
+     gazette it came from and the page it sits on, so any figure can be checked. */
   var GAZETTE = { 2022: 'd772d67c-ffad-4b8c-b89e-fcdd188d2064', 2023: 'd74c21ef-7441-499f-9a00-928533ad0c4a' };
   var ROWS = [
-    { code: '0101210000', en: 'Purebred breeding horses', ar: 'خيول أصيلة للتناسل', rate: 5, year: 2022, page: 25,
-      hash: 'a59cb32c4941cbace18707926d61dfe5f988912cdc98ffad55457453664ba71b', eff: '2022-06-07' },
-    { code: '0901110000', en: 'Unroasted, non-decaffeinated coffee', ar: 'بن غير محمص بالكافيين', rate: 0, year: 2022, page: 60,
-      hash: 'c2a3c6bfb3e9c349f512916ee2cd09e51bf8289a4f6a9eb80424c332d27e1456', eff: '2022-06-07' },
-    { code: '0901210000', en: 'Roasted, non-decaffeinated coffee', ar: 'بن محمص بالكافيين', rate: 10, year: 2022, page: 60,
-      hash: '4405a354b91926b3fe6883e7a3044a001419fbe0bd80683e827ed2f4ab48c62f', eff: '2022-06-07' },
-    { code: '8524912000', en: 'LCD display modules, other than open cells, for goods of heading 85.28', ar: 'وحدات عرض LCD، غير الألواح المفتوحة، لأصناف البند 85.28', rate: 20, year: 2023, page: 5,
-      hash: 'a8dacfc213a331d0e932f9f766e0f94e537819f9d6acdeab47019d429d444df2', eff: '2023-02-28' },
-    { code: '8524922000', en: 'OLED display modules, other than open cells, for goods of heading 85.28', ar: 'وحدات عرض OLED، غير الألواح المفتوحة، لأصناف البند 85.28', rate: 20, year: 2023, page: 5,
-      hash: '741986cd256f3cff5e679e21333e7af638cbd7cacb8c502bc6a6952146fcda9c', eff: '2023-02-28' }
-  ];
-  function printed(code) { return code.match(/../g).join('/'); }
-  function tariffUrl(row) {
-    return 'https://customs.gov.eg/Services/Tarif?type=1&chapterId=' + Number(row.code.slice(0, 2)) + '&textSearch=' + printed(row.code);
-  }
-  function gazetteUrl(row) { return 'https://customs.gov.eg/Upload/ECAAdminace/' + GAZETTE[row.year] + '.pdf#page=' + row.page; }
-
-  var sel = document.getElementById('cc-code');
-  if (!sel) return;
-  ROWS.forEach(function (r) {
-    var o = document.createElement('option');
-    o.value = r.code;
-    o.textContent = printed(r.code) + ' — ' + (LANGS === 'ar' ? r.ar : r.en);
-    sel.appendChild(o);
-  });
-
-  var inv = document.getElementById('cc-inv'), frt = document.getElementById('cc-frt'), ins = document.getElementById('cc-ins');
+ {
+  "code": "0101.21",
+  "en": "Purebred breeding horses",
+  "ar": "خيول أصيلة للتناسل",
+  "rate": 5,
+  "year": 2022,
+  "page": 24,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "0805.10",
+  "en": "Fresh or dried oranges",
+  "ar": "برتقال طازج أو مجفف",
+  "rate": 60,
+  "year": 2022,
+  "page": 57,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "0901.11",
+  "en": "Unroasted, non-decaffeinated coffee",
+  "ar": "بن غير محمص بالكافيين",
+  "rate": 0,
+  "year": 2022,
+  "page": 59,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "0901.12",
+  "en": "Unroasted, decaffeinated coffee",
+  "ar": "بن غير محمص منزوع الكافيين",
+  "rate": 0,
+  "year": 2022,
+  "page": 59,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "0901.21",
+  "en": "Roasted, non-decaffeinated coffee",
+  "ar": "بن محمص بالكافيين",
+  "rate": 10,
+  "year": 2022,
+  "page": 59,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "0901.22",
+  "en": "Roasted, decaffeinated coffee",
+  "ar": "بن محمص منزوع الكافيين",
+  "rate": 10,
+  "year": 2022,
+  "page": 59,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "0901.90",
+  "en": "Unroasted coffee husks and skins",
+  "ar": "قشور بن غير محمص",
+  "rate": 5,
+  "year": 2022,
+  "page": 59,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "0901.90",
+  "en": "Other products within heading 09.01",
+  "ar": "بن ومنتجات بن أخرى ضمن البند",
+  "rate": 20,
+  "year": 2022,
+  "page": 59,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "4202.12",
+  "en": "Cases in this group with a plastics or textile outer surface",
+  "ar": "حقائب وعلب نقل بسطح من اللدائن أو النسيج",
+  "rate": 60,
+  "year": 2022,
+  "page": 204,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "4819.10",
+  "en": "Cartons and boxes of corrugated paper or paperboard",
+  "ar": "صناديق من ورق أو ورق مقوى مموج",
+  "rate": 20,
+  "year": 2022,
+  "page": 230,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "6109.10",
+  "en": "Cotton T-shirts, singlets and similar knitted articles",
+  "ar": "قمصان تي شيرت قطنية محبوكة",
+  "rate": 40,
+  "year": 2022,
+  "page": 281,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "6912.00",
+  "en": "Ceramic household ware other than porcelain",
+  "ar": "أدوات مائدة ومطبخ منزلية خزفية غير البورسلين",
+  "rate": 60,
+  "year": 2022,
+  "page": 309,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "8471.30",
+  "en": "Portable computers up to 10 kg with CPU, keyboard and display",
+  "ar": "حاسوب محمول حتى 10 كجم بوحدة معالجة ولوحة مفاتيح وشاشة",
+  "rate": 0,
+  "year": 2022,
+  "page": 400,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "8517.13",
+  "en": "Smartphones",
+  "ar": "هواتف ذكية",
+  "rate": 10,
+  "year": 2022,
+  "page": 416,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "8517.62",
+  "en": "Data reception, conversion and transmission equipment",
+  "ar": "أجهزة استقبال وتحويل وإرسال البيانات",
+  "rate": 0,
+  "year": 2022,
+  "page": 417,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "8712.00",
+  "en": "Non-motorized bicycles and other cycles",
+  "ar": "دراجات غير مزودة بمحرك",
+  "rate": 20,
+  "year": 2022,
+  "page": 440,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "9403.60",
+  "en": "Other wooden furniture",
+  "ar": "أثاث خشبي آخر",
+  "rate": 60,
+  "year": 2022,
+  "page": 467,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "9503.00",
+  "en": "Toys, puzzles and dolls in heading 95.03",
+  "ar": "لعب وألغاز ودمى ضمن البند",
+  "rate": 20,
+  "year": 2022,
+  "page": 472,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "9701.21",
+  "en": "Qualifying paintings and drawings over 100 years old",
+  "ar": "لوحات ورسومات يدوية يزيد عمرها على 100 سنة ضمن البند",
+  "rate": 30,
+  "year": 2022,
+  "page": 480,
+  "eff": "2022-06-07"
+ },
+ {
+  "code": "8524.91.20.00",
+  "en": "LCD display modules, other than open cells, for goods of heading 85.28",
+  "ar": "وحدات عرض LCD، غير الألواح المفتوحة، لأصناف البند 85.28",
+  "rate": 20,
+  "year": 2023,
+  "page": 5,
+  "eff": "2023-02-28",
+  "hash": "a8dacfc213a331d0e932f9f766e0f94e537819f9d6acdeab47019d429d444df2"
+ },
+ {
+  "code": "8524.92.20.00",
+  "en": "OLED display modules, other than open cells, for goods of heading 85.28",
+  "ar": "وحدات عرض OLED، غير الألواح المفتوحة، لأصناف البند 85.28",
+  "rate": 20,
+  "year": 2023,
+  "page": 5,
+  "eff": "2023-02-28",
+  "hash": "741986cd256f3cff5e679e21333e7af638cbd7cacb8c502bc6a6952146fcda9c"
+ }
+];
+  var search = document.getElementById('cc-search');
+  if (!search) return;
+  var list = document.getElementById('cc-list'), status = document.getElementById('cc-status');
   var rateBox = document.getElementById('cc-rate'), valueBox = document.getElementById('cc-value');
-  var status = document.getElementById('cc-status');
+  var inv = document.getElementById('cc-inv'), frt = document.getElementById('cc-frt'), ins = document.getElementById('cc-ins');
   var missing = document.getElementById('cc-missing'), mcount = document.getElementById('cc-missing-count');
-  var money = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var actions = document.getElementById('cc-actions'), download = document.getElementById('cc-download');
+  var selected = null;
 
-  function row() { return ROWS.filter(function (r) { return r.code === sel.value; })[0]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function label(r) { return LANG === 'ar' ? r.ar : r.en; }
+  function money(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function num(el) { var v = parseFloat(String(el.value).replace(/,/g, '')); return isFinite(v) && v > 0 ? v : 0; }
+  function tariffUrl(r) {
+    var chapter = Number(r.code.slice(0, 2));
+    return 'https://customs.gov.eg/Services/Tarif?type=1&chapterId=' + chapter + '&textSearch=' + encodeURIComponent(r.code);
+  }
+  function gazetteUrl(r) { return 'https://customs.gov.eg/Upload/ECAAdminace/' + GAZETTE[r.year] + '.pdf#page=' + r.page; }
 
-  function paintRate() {
-    var r = row();
-    if (!r) { rateBox.hidden = true; status.textContent = t.pick; status.setAttribute('data-state', ''); return; }
+  function drawList() {
+    var term = (search.value || '').trim().toLowerCase();
+    var digits = term.replace(/[^0-9]/g, '');
+    var hits = ROWS.filter(function (r) {
+      if (!term) return true;
+      var code = r.code.replace(/[^0-9]/g, '');
+      return (digits && code.indexOf(digits) !== -1) || r.en.toLowerCase().indexOf(term) !== -1 || r.ar.indexOf(term) !== -1;
+    }).slice(0, 8);
+    list.innerHTML = '';
+    if (!hits.length) { status.textContent = t.nomatch; status.setAttribute('data-state', 'error'); return; }
+    status.textContent = fmt(t.count, { n: ROWS.length });
+    status.setAttribute('data-state', '');
+    hits.forEach(function (r) {
+      var li = document.createElement('li');
+      li.innerHTML = '<button type="button" class="btn ghost small" style="justify-content:flex-start;text-align:start;width:100%">' +
+        '<span class="mono">' + esc(r.code) + '</span> · ' + esc(label(r)) + ' · ' + r.rate + '%</button>';
+      li.querySelector('button').addEventListener('click', function () { pick(r); });
+      list.appendChild(li);
+    });
+  }
+
+  function pick(r) {
+    selected = r;
     rateBox.hidden = false;
-    document.getElementById('cc-r-code').textContent = printed(r.code);
-    document.getElementById('cc-r-desc').textContent = LANGS === 'ar' ? r.ar : r.en;
+    document.getElementById('cc-r-code').textContent = r.code;
+    document.getElementById('cc-r-desc').textContent = label(r);
     document.getElementById('cc-r-rate').textContent = r.rate + '%';
     document.getElementById('cc-r-eff').textContent = r.eff;
     document.getElementById('cc-r-seen').textContent = '2026-12-12';
-    var links = document.getElementById('cc-r-links');
-    links.innerHTML = '<a class="textlink" href="' + tariffUrl(r) + '" rel="noopener">' +
-      (LANGS === 'ar' ? 'سجل التعريفة على customs.gov.eg' : 'Tariff record on customs.gov.eg') + ' ↗</a> · ' +
+    document.getElementById('cc-r-links').innerHTML =
+      '<a class="textlink" href="' + tariffUrl(r) + '" rel="noopener">' +
+      (LANG === 'ar' ? 'سجل التعريفة على customs.gov.eg' : 'Tariff record on customs.gov.eg') + ' ↗</a> · ' +
       '<a class="textlink" href="' + gazetteUrl(r) + '" rel="noopener">' +
-      (LANGS === 'ar' ? 'الجريدة الرسمية، صفحة ' + r.page : 'Official gazette, page ' + r.page) + ' ↗</a>' +
-      '<br><span class="mono" style="font-size:11.5px;color:var(--muted)">sha256 ' + r.hash.slice(0, 32) + '…</span>';
-    status.textContent = ''; status.setAttribute('data-state', '');
+      (LANG === 'ar' ? 'الجريدة الرسمية، صفحة ' + r.page : 'Official gazette, page ' + r.page) + ' ↗</a>' +
+      '<br><span class="mono" style="font-size:11.5px;color:var(--muted)">' + (r.year === 2022
+        ? (LANG === 'ar' ? 'جريدة ٢٠٢٢ — راجع التعريفة السارية' : '2022 gazette — check the current tariff')
+        : (LANG === 'ar' ? 'جريدة ٢٠٢٣' : '2023 gazette')) + '</span>';
+    actions.hidden = false;
+    status.textContent = fmt(t.picked, { code: r.code });
+    status.setAttribute('data-state', 'ok');
+    search.value = r.code;
+    drawList();
+    paintValue();
   }
-
-  function num(el) { var v = parseFloat(String(el.value).replace(/,/g, '')); return isFinite(v) && v > 0 ? v : 0; }
 
   function paintValue() {
     var a = num(inv), b = num(frt), c = num(ins);
@@ -68,20 +270,54 @@
     document.getElementById('cc-v-frt').textContent = money(b);
     document.getElementById('cc-v-ins').textContent = money(c);
     document.getElementById('cc-v-cif').textContent = money(a + b + c);
-    document.getElementById('cc-formula').textContent = a
-      ? fmt(t.cif, { v: money(a + b + c) })
-      : t.partial;
+    document.getElementById('cc-formula').textContent = a ? fmt(t.cif, { v: money(a + b + c) }) : t.partial;
   }
 
   function paintMissing() {
-    var boxes = missing.querySelectorAll('input');
     var open = 0;
-    Array.prototype.forEach.call(boxes, function (b) { if (!b.checked) open++; });
+    Array.prototype.forEach.call(missing.querySelectorAll('input'), function (b) { if (!b.checked) open++; });
     mcount.textContent = open ? fmt(t.missing, { n: open }) : t.allset;
   }
 
-  sel.addEventListener('change', paintRate);
+  function worksheet() {
+    var a = num(inv), b = num(frt), c = num(ins);
+    var lines = ['Atlas Workbench · Customs Compass worksheet · ' + new Date().toISOString().slice(0, 10), ''];
+    if (selected) {
+      lines.push('Commodity code: ' + selected.code + ' — ' + label(selected));
+      lines.push('Published ordinary import rate: ' + selected.rate + '%');
+      lines.push('Gazette: ' + selected.year + ', page ' + selected.page + ', effective ' + selected.eff);
+      lines.push('Rate read on: 2026-12-12');
+      lines.push('Tariff record: ' + tariffUrl(selected));
+      lines.push('Gazette page: ' + gazetteUrl(selected));
+    } else {
+      lines.push('Commodity code: not selected');
+    }
+    lines.push('');
+    lines.push('Invoice: ' + money(a) + ' EGP');
+    lines.push('Freight: ' + money(b) + ' EGP');
+    lines.push('Insurance: ' + money(c) + ' EGP');
+    lines.push('Customs value (invoice + freight + insurance): ' + money(a + b + c) + ' EGP');
+    lines.push('');
+    lines.push('The duty amount is not calculated here. It depends on the declaration and the assessment.');
+    lines.push('This is not a classification opinion and not affiliated with any authority.');
+    lines.push('');
+    lines.push('Still needed for a declaration:');
+    Array.prototype.forEach.call(missing.querySelectorAll('input'), function (box) {
+      lines.push((box.checked ? '  [x] ' : '  [ ] ') + box.parentNode.textContent.trim());
+    });
+    return lines.join('\n');
+  }
+
+  search.addEventListener('input', drawList);
   [inv, frt, ins].forEach(function (el) { el.addEventListener('input', paintValue); });
   missing.addEventListener('change', paintMissing);
-  paintRate(); paintValue(); paintMissing();
+  if (download) download.addEventListener('click', function () {
+    var blob = new Blob([worksheet()], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = t.downloadname || 'worksheet.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    status.textContent = t.download; status.setAttribute('data-state', 'ok');
+  });
+  drawList(); paintValue(); paintMissing();
 })();

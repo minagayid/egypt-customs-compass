@@ -41,9 +41,13 @@ def demo_innovator(t):
       <button type="button" data-q="recycled paper packaging">{t['ex2']}</button>
       <button type="button" data-q="solar panel soiling">{t['ex3']}</button>
     </div>
-    <div class="actions" style="margin-top:14px">
-      <button class="btn" id="iv-run" type="button">{t['search']}</button>
-      <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
+    <div class="row two" style="margin-top:14px">
+      <div class="field"><label for="iv-mode">{t['mode_label']}</label>
+        <select id="iv-mode"><option value="bibliographic">{t['mode_bib']}</option><option value="title">{t['mode_title']}</option></select></div>
+      <div class="field" style="justify-content:flex-end"><div class="actions" style="margin:0">
+        <button class="btn" id="iv-run" type="button">{t['search']}</button>
+        <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
+      </div></div>
     </div>
     <p class="status" id="iv-status" role="status" aria-live="polite">{t['idle']}</p>
     <ol class="results" id="iv-results"></ol>
@@ -52,6 +56,7 @@ def demo_innovator(t):
       <pre id="iv-dossier-text"></pre>
       <div class="actions" style="margin-top:12px">
         <button class="btn small" id="iv-copy" type="button">{t['copy']}</button>
+        <button class="btn ghost small" id="iv-download" type="button">{t['download']}</button>
         <button class="btn ghost small" id="iv-empty" type="button">{t['empty']}</button>
       </div>
       <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
@@ -123,7 +128,10 @@ def demo_homzdoctor(t):
     <div class="out" id="hd-out" hidden>
       <h4>{t['out_title']}</h4>
       <pre id="hd-text"></pre>
-      <div class="actions" style="margin-top:12px"><button class="btn small" id="hd-copy" type="button">{t['copy']}</button></div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn small" id="hd-copy" type="button">{t['copy']}</button>
+        <button class="btn ghost small" id="hd-download" type="button">{t['download']}</button>
+      </div>
     </div>
   </div>
 </div>'''
@@ -133,6 +141,11 @@ def demo_procad(t):
 <div class="demo">
   <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">{t['src']}</span></div>
   <div class="demo-body">
+    <div class="field" style="margin-bottom:14px">
+      <label for="pc-file">{t['file_label']}</label>
+      <input id="pc-file" type="file" accept=".stl,.obj">
+      <span class="hint">{t['file_hint']} <button class="btn ghost small" id="pc-example" type="button" style="margin-inline-start:8px">{t['example']}</button></span>
+    </div>
     <div class="stage" id="pc-stage">
       <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}"></canvas>
       <span class="badge">{t['badge']}</span>
@@ -163,11 +176,10 @@ def demo_customs(t):
 <div class="demo">
   <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">{t['src']}</span></div>
   <div class="demo-body">
-    <div class="field"><label for="cc-code">{t['code_label']}</label>
-      <select id="cc-code">
-        <option value="">{t['code_ph']}</option>
-      </select>
+    <div class="field"><label for="cc-search">{t['code_label']}</label>
+      <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}">
       <span class="hint">{t['code_hint']}</span>
+      <ul class="results" id="cc-list" style="margin-top:10px"></ul>
     </div>
     <div class="row three" style="margin-top:14px">
       <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01" ></div>
@@ -197,6 +209,9 @@ def demo_customs(t):
       <p class="sub" style="margin-top:8px">{t['no_duty']}</p>
     </div>
     <p class="status" id="cc-status" role="status" aria-live="polite"></p>
+    <div class="actions" id="cc-actions" hidden style="margin-top:6px">
+      <button class="btn ghost small" id="cc-download" type="button">{t['download']}</button>
+    </div>
     <div style="margin-top:18px">
       <h4 class="sub" style="margin:0 0 6px;font-weight:650;color:var(--ink)">{t['missing_title']}</h4>
       <div id="cc-missing">
@@ -217,6 +232,7 @@ PROJECTS = [
      eyebrow='Invention research', h1='Innovator', lede='Search 150 million Crossref records from this page, cut the list by publication date, and keep what matters in a dossier you can copy out.',
      tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', optional='optional',
         examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear',
+        mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', download='Download .txt',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier'),
      notes=[('What this does', ['Searches the Crossref public API directly from your browser, newest first, up to 20 records.',
         'Filters by publication date on this device, so the cutoff is applied to every result before it is shown.',
@@ -230,6 +246,7 @@ PROJECTS = [
      eyebrow='بحث الاختراعات', h1='Innovator', lede='دوّر في ١٥٠ مليون سجل من Crossref من الصفحة دي، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف تقدر تنسخه.',
      tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح',
+        mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', download='نزّل ملف نصي',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف'),
      notes=[('الصفحة دي بتعمل إيه', ['بتبحث في واجهة Crossref العامة مباشرة من المتصفح، الأحدث الأول، لحد ٢٠ سجل.',
         'بتفلتر بتاريخ النشر على جهازك، فالقص بيتم على كل نتيجة قبل ما تظهر.',
@@ -273,7 +290,7 @@ PROJECTS = [
         choose='Choose one', d1='Under 24 hours', d2='1–7 days', d3='1–4 weeks', d4='Longer than a month',
         notes_label='Anything else worth knowing', notes_ph='What makes it better or worse, what has already been tried…',
         have_label='What you already have', h1='Photos', h2='Lab or test results', h3='A list of medicines', h4='Past history',
-        build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary'),
+        build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary', download='Download .txt'),
      notes=[('What this does', ['Turns the answers into one ordered summary a clinician can read in a few seconds.',
         'Runs entirely in this browser: nothing is uploaded, saved to an account or sent anywhere.',
         'Lists what is missing so the next conversation starts with the gaps named.']),
@@ -289,7 +306,7 @@ PROJECTS = [
         choose='اختار واحدة', d1='أقل من ٢٤ ساعة', d2='من يوم لأسبوع', d3='من أسبوع لأربع أسابيع', d4='أكتر من شهر',
         notes_label='أي حاجة تانية تستاهل تتقال', notes_ph='إيه اللي بيخفف أو بيزود، وإيه اللي اتجرب قبل كده…',
         have_label='إيه اللي معاك دلوقتي', h1='صور', h2='تحاليل أو نتايج', h3='قايمة أدوية', h4='تاريخ مرضي',
-        build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص'),
+        build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص', download='نزّل ملف نصي'),
      notes=[('الصفحة دي بتعمل إيه', ['بتحوّل الإجابات لملخّص مرتّب يقدر الطبيب يقراه في كام ثانية.',
         'كل حاجة بتحصل جوه المتصفح: مفيش رفع، مفيش حساب، مفيش إرسال لأي مكان.',
         'بتسمّي الناقص، فالمرة الجاية تبدأ بالنقط اللي محتاجة تتكمّل.']),
@@ -303,7 +320,8 @@ PROJECTS = [
      tags=['In-browser 3D'], t=dict(demo_title='Example crown mesh', src='canvas 2D', badge='example mesh',
         alt='A rotating three-dimensional example tooth crown',
         zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
-        reset='Reset view', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.'),
+        reset='Reset view', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
+        file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example'),
      notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
         'Rotates and zooms with touch, pointer or keyboard, and runs at phone frame rates without a library download.',
         'Every number on the page is computed from the mesh shown, not typed in.']),
@@ -316,7 +334,8 @@ PROJECTS = [
      tags=['ثلاثي الأبعاد في المتصفح'], t=dict(demo_title='شكل تاج نموذجي', src='كانفس ٢د', badge='شكل نموذجي',
         alt='تاج سنة ثلاثي الأبعاد بيلف',
         zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
-        reset='إعادة الضبط', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.'),
+        reset='إعادة الضبط', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
+        file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال'),
      notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
         'بيلف وبيتقرّب باللمس أو الماوس أو الكيبورد، وبيشتغل بسرعة على الموبايل من غير تحميل مكتبة.',
         'كل رقم في الصفحة محسوب من الشكل المعروض، مش مكتوب بالإيد.']),
@@ -335,7 +354,7 @@ PROJECTS = [
         no_duty='The duty amount is not calculated here. It depends on the declaration and the assessment, and this page will not guess it.',
         missing_title='What a declaration still needs',
         m1='Commercial invoice with the exporter\u2019s details', m2='Bill of lading or airway bill', m3='Packing list with quantities and weights',
-        m4='Certificate of origin for any preferential rate', m5='A classification you can defend, not just a heading'),
+        m4='Certificate of origin for any preferential rate', m5='A classification you can defend, not just a heading', download='Download the worksheet'),
      notes=[('What this does', ['Reads the ordinary import rate for a small set of commodity codes from the Egyptian Customs tariff, with the gazette page and effective date for each.',
         'Adds invoice, freight and insurance to give the customs value, and shows the arithmetic it used.',
         'Keeps the checklist of what a real declaration still needs, on screen, while you fill the numbers.']),
@@ -354,7 +373,7 @@ PROJECTS = [
         no_duty='قيمة الضريبة مش محسوبة هنا. بتتحدد بالإقرار والتقييم، والصفحة دي مش هتخمّنها.',
         missing_title='الإقرار لسه محتاج إيه',
         m1='فاتورة تجارية ببيانات المصدّر', m2='بوليصة شحن أو بوليصة جوية', m3='قايمة تعبئة بالكميات والأوزان',
-        m4='شهادة منشأ لأي سعر تفضيلي', m5='تصنيف تقدر تدافع عنه، مش مجرد بند'),
+        m4='شهادة منشأ لأي سعر تفضيلي', m5='تصنيف تقدر تدافع عنه، مش مجرد بند', download='نزّل ورقة العمل'),
      notes=[('الصفحة دي بتعمل إيه', ['بتقرا سعر الاستيراد العادي لمجموعة صغيرة من البنود من التعريفة الجمركية المصرية، مع صفحة الجريدة وتاريخ السريان لكل بند.',
         'بتجمع الفاتورة والشحن والتأمين لطلوع القيمة الجمركية، وبتعرض الحسبة اللي استخدمتها.',
         'بتحفظ قايمة اللي الإقرار الحقيقي لسه محتاجه، على الشاشة، وانت بتكتب الأرقام.']),
@@ -519,15 +538,20 @@ I18N = {
    'en': dict(searching='Searching Crossref…', results='{n} records, newest first', none='No records matched. Try a broader topic or clear the date cutoff.',
      failed='Crossref did not answer. Check the connection and try again.', attach='Add to dossier', added='In dossier',
      copy='Dossier copied.', copyfail='Copy failed. Select the text and copy it by hand.', dossier_empty='Nothing in the dossier yet.',
+     took='{n} ms', download='Dossier downloaded.', downloadname='atlas-innovator-dossier.txt',
      count='{n} in dossier', removed='Dossier emptied.', need='Type a topic first.', cutoff='Published on or before {d}'),
    'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل، الأحدث الأول', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو امسح تاريخ النشر.',
      failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', attach='ضيف للملف', added='في الملف',
      copy='اتنسخ الملف.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', dossier_empty='الملف فاضي لسه.',
+     took='{n} مللي ثانية', download='الملف اتنزّل.', downloadname='atlas-innovator-dossier.txt',
      count='{n} في الملف', removed='الملف اتفضّى.', need='اكتب موضوع الأول.', cutoff='نُشر قبل أو في {d}')},
  'genopedia': {
    'en': dict(searching='Searching UniProt…', results='{n} human records', none='No human records matched. Try a gene symbol such as TP53.',
      failed='UniProt did not answer. Check the connection and try again.', need='Type a protein or gene first.', reviewed='Reviewed', unreviewed='Unreviewed',
-     length='{n} aa', open='Open entry', genes='Gene', organism='Organism'),
+     length='{n} aa', open='Open entry', genes='Gene', organism='Organism',
+     detail='Loading the record…', detailfail='The full record did not load. Open the entry on uniprot.org.',
+     function='Function', disease='Involved in', location='Where it is found', sequence='Sequence', refs='Key references',
+     nofield='Not stated in the record', close='Close', detailShow='Show record'),
    'ar': dict(searching='بندوّر في UniProt…', results='{n} سجل بشري', none='مفيش سجلات بشرية مطابقة. جرّب رمز جين زي TP53.',
      failed='UniProt مجاوبش. اتأكد من الاتصال وجرّب تاني.', need='اكتب اسم بروتين أو جين الأول.', reviewed='مراجَع', unreviewed='غير مراجَع',
      length='{n} حمض أميني', open='افتح السجل', genes='الجين', organism='الكائن')},
@@ -535,7 +559,9 @@ I18N = {
    'en': dict(need='Add an age band and a main concern first.', built='Summary built. Nothing left this page.',
      copy='Summary copied.', copyfail='Copy failed. Select the text and copy it by hand.', reset='Cleared.',
      h_age='Age band', h_concern='Main concern', h_dur='Duration', h_notes='Notes', h_have='Attached', h_missing='Still missing',
-     none='none given', sample='Sample intake summary. Not a diagnosis and not medical advice.'),
+     none='none given', sample='Sample intake summary. Not a diagnosis and not medical advice.',
+     saved='Draft saved on this device.', restored='Draft restored from this device.', download='Summary downloaded.',
+     downloadname='atlas-case-summary.txt', questions='Questions to bring'),
    'ar': dict(need='ضيف الفئة العمرية والشكوى الأساسية الأول.', built='الملخّص جاهز. مفيش حاجة طلعت من الصفحة دي.',
      copy='اتنسخ الملخّص.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', reset='اتفضّى.',
      h_age='الفئة العمرية', h_concern='الشكوى الأساسية', h_dur='المدة', h_notes='ملاحظات', h_have='مرفق', h_missing='لسه ناقص',
@@ -546,7 +572,8 @@ I18N = {
  'customs': {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
      partial='Fill invoice, freight and insurance to see the customs value.', missing='{n} items still open', allset='Every item on the checklist is ticked.',
-     egp='{v} EGP'),
+     egp='{v} EGP', nomatch='No line in the recorded set matches that.', count='{n} lines recorded', picked='{code} selected.',
+     download='Worksheet downloaded.', downloadname='atlas-tariff-worksheet.txt'),
    'ar': dict(pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
      partial='املا الفاتورة والشحن والتأمين عشان تشوف القيمة الجمركية.', missing='{n} بند لسه مفتوح', allset='كل بنود القايمة متأشّرة.',
      egp='{v} جنيه')},

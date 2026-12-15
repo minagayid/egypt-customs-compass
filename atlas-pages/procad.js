@@ -33,39 +33,55 @@
     tris.push([bot, j3, (j3 + 1) % NU]);
   }
 
+  var verts0 = verts.slice(), tris0 = tris.slice();
+  var state = { verts: verts, tris: tris, draw: verts, scale: 1, name: 'example' };
+
   /* ---- measurements from the mesh itself ---- */
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function len(a) { return Math.sqrt(dot(a, a)); }
-  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
-  verts.forEach(function (v) {
-    minX = Math.min(minX, v[0]); maxX = Math.max(maxX, v[0]);
-    minY = Math.min(minY, v[1]); maxY = Math.max(maxY, v[1]);
-    minZ = Math.min(minZ, v[2]); maxZ = Math.max(maxZ, v[2]);
-  });
-  var area = 0, vol = 0;
-  tris.forEach(function (tr) {
-    var A = verts[tr[0]], B = verts[tr[1]], C = verts[tr[2]];
-    area += 0.5 * len(cross(sub(B, A), sub(C, A)));
-    vol += dot(A, cross(B, C)) / 6;
-  });
-  vol = Math.abs(vol);
-  function put(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
-  put('pc-w', (maxX - minX).toFixed(1));
-  put('pc-h', (maxY - minY).toFixed(1));
-  put('pc-d', (maxZ - minZ).toFixed(1));
-  put('pc-tris', tris.length.toLocaleString('en-US'));
-  put('pc-vol', Math.round(vol).toLocaleString('en-US'));
-  put('pc-area', Math.round(area).toLocaleString('en-US'));
+  function measure(v, tr) {
+    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
+    v.forEach(function (p) {
+      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+      minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+      minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
+    });
+    var area = 0, vol = 0;
+    tr.forEach(function (t2) {
+      var A = v[t2[0]], B = v[t2[1]], C = v[t2[2]];
+      area += 0.5 * len(cross(sub(B, A), sub(C, A)));
+      vol += dot(A, cross(B, C)) / 6;
+    });
+    return { minX: minX, maxX: maxX, minY: minY, maxY: maxY, minZ: minZ, maxZ: maxZ,
+             area: area, vol: Math.abs(vol) };
+  }
+  function put(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
+
+  function apply(v, tr, name) {
+    var m = measure(v, tr);
+    var cx = (m.minX + m.maxX) / 2, cy = (m.minY + m.maxY) / 2, cz = (m.minZ + m.maxZ) / 2;
+    state.draw = v.map(function (p) { return [p[0] - cx, p[1] - cy, p[2] - cz]; });
+    state.verts = v; state.tris = tr; state.name = name;
+    var extent = Math.max(m.maxX - m.minX, m.maxY - m.minY, m.maxZ - m.minZ) || 1;
+    state.scale = 1 / extent;
+    put('pc-w', (m.maxX - m.minX).toFixed(1));
+    put('pc-h', (m.maxY - m.minY).toFixed(1));
+    put('pc-d', (m.maxZ - m.minZ).toFixed(1));
+    put('pc-tris', tr.length.toLocaleString('en-US'));
+    put('pc-vol', Math.round(m.vol).toLocaleString('en-US'));
+    put('pc-area', Math.round(m.area).toLocaleString('en-US'));
+  }
+  apply(verts, tris, 'example');
 
   /* ---- render ---- */
   var yaw = -0.55, pitch = 0.38, zoom = 1, spin = false, raf = null;
   function draw() {
     ctx.clearRect(0, 0, W, H);
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var scale = (Math.min(W, H) / 19) * zoom;
-    var pts = verts.map(function (v) {
+    var scale = (Math.min(W, H) * 0.78 * state.scale) * zoom;
+    var pts = state.draw.map(function (v) {
       var x = v[0] * cy - v[2] * sy;
       var z = v[0] * sy + v[2] * cy;
       var y = v[1] * cp - z * sp;
@@ -73,8 +89,8 @@
       return [W / 2 + x * scale, H / 2 - y * scale, zz];
     });
     var light = [-0.45, 0.78, 0.44];
-    var faces = tris.map(function (tr) {
-      var A = verts[tr[0]], B = verts[tr[1]], C = verts[tr[2]];
+    var faces = state.tris.map(function (tr) {
+      var A = state.draw[tr[0]], B = state.draw[tr[1]], C = state.draw[tr[2]];
       var n = cross(sub(B, A), sub(C, A)); var nl = len(n) || 1;
       n = [n[0] / nl, n[1] / nl, n[2] / nl];
       var shade = Math.max(0.12, dot(n, light) * 0.5 + 0.5);
@@ -136,5 +152,117 @@
     } else if (raf) { cancelAnimationFrame(raf); raf = null; }
   });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && sp) sp.hidden = true;
+  window.atlasProCAD = {
+    apply: apply,
+    draw: draw,
+    example: function () { apply(verts0.slice(), tris0.slice(), 'example'); draw(); }
+  };
   draw();
+})();
+
+/* ---- open your own mesh: STL or OBJ, read in the page ---- */
+(function () {
+  var t = window.atlasI18n() || {};
+  var input = document.getElementById('pc-file');
+  if (!input || !window.atlasProCAD) return;
+
+  function say(msg, bad) {
+    var el = document.getElementById('pc-note');
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'pc-note'; el.className = 'status';
+      var host = input.closest('.field') || input.parentNode;
+      host.appendChild(el);
+    }
+    el.textContent = msg;
+    el.setAttribute('data-state', bad ? 'error' : 'ok');
+  }
+
+  function dedupe(triples) {
+    var map = new Map(), verts = [], tris = [];
+    triples.forEach(function (tri) {
+      var idx = tri.map(function (p) {
+        var key = p.map(function (n) { return n.toFixed(4); }).join(',');
+        var found = map.get(key);
+        if (found === undefined) { found = verts.length; map.set(key, found); verts.push(p); }
+        return found;
+      });
+      if (idx[0] !== idx[1] && idx[1] !== idx[2] && idx[0] !== idx[2]) tris.push(idx);
+    });
+    return { verts: verts, tris: tris };
+  }
+
+  function parseSTL(buffer) {
+    var dv = new DataView(buffer);
+    var binary = buffer.byteLength >= 84 && (84 + 50 * dv.getUint32(80, true)) === buffer.byteLength;
+    if (binary) {
+      var n = dv.getUint32(80, true), triples = [], off = 84;
+      for (var i = 0; i < n; i++) {
+        off += 12;
+        var a = [dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true)];
+        var b = [dv.getFloat32(off + 12, true), dv.getFloat32(off + 16, true), dv.getFloat32(off + 20, true)];
+        var c = [dv.getFloat32(off + 24, true), dv.getFloat32(off + 28, true), dv.getFloat32(off + 32, true)];
+        off += 38;
+        triples.push([a, b, c]);
+      }
+      return dedupe(triples);
+    }
+    var text = new TextDecoder().decode(buffer);
+    var triples2 = [], cur = [];
+    text.split(/\n/).forEach(function (line) {
+      var m = line.trim().match(/^vertex\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)/);
+      if (!m) return;
+      cur.push([parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])]);
+      if (cur.length === 3) { triples2.push(cur); cur = []; }
+    });
+    if (!triples2.length) throw new Error('no triangles');
+    return dedupe(triples2);
+  }
+
+  function parseOBJ(text) {
+    var verts = [], tris = [];
+    text.split(/\n/).forEach(function (line) {
+      var s = line.trim();
+      if (s.indexOf('v ') === 0) {
+        var p = s.slice(2).trim().split(/\s+/).map(Number);
+        if (p.length >= 3 && p.every(isFinite)) verts.push([p[0], p[1], p[2]]);
+      } else if (s.indexOf('f ') === 0) {
+        var idx = s.slice(2).trim().split(/\s+/).map(function (tok) {
+          var i = parseInt(tok.split('/')[0], 10);
+          return i < 0 ? verts.length + i : i - 1;
+        }).filter(function (i) { return i >= 0 && i < verts.length; });
+        for (var k = 1; k + 1 < idx.length; k++) tris.push([idx[0], idx[k], idx[k + 1]]);
+      }
+    });
+    if (!verts.length || !tris.length) throw new Error('no geometry');
+    return { verts: verts, tris: tris };
+  }
+
+  function load(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var mesh = /\.obj$/i.test(file.name) ? parseOBJ(String(reader.result)) : parseSTL(reader.result);
+        window.atlasProCAD.apply(mesh.verts, mesh.tris, file.name);
+        window.atlasProCAD.draw();
+        say(String(t.loaded || '{name}: {n} triangles').replace('{name}', file.name)
+          .replace('{n}', mesh.tris.length.toLocaleString('en-US'))
+          .replace('{v}', mesh.verts.length.toLocaleString('en-US')));
+      } catch (e) {
+        say(t.badfile || 'That file could not be read.', true);
+      }
+    };
+    reader.onerror = function () { say(t.badfile || 'That file could not be read.', true); };
+    if (/\.obj$/i.test(file.name)) reader.readAsText(file); else reader.readAsArrayBuffer(file);
+  }
+
+  input.addEventListener('change', function () {
+    if (input.files && input.files[0]) load(input.files[0]);
+  });
+  var ex = document.getElementById('pc-example');
+  if (ex) ex.addEventListener('click', function () {
+    window.atlasProCAD.example();
+    say(t.example || 'Example mesh restored.');
+    input.value = '';
+  });
 })();

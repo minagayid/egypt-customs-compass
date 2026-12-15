@@ -131,8 +131,9 @@ with ZipFile(argv[1]) as bundle:
 
     # The customs page keeps its published rates and refuses to quote a duty.
     customs = read("customs/index.html") + read("site/customs.js")
-    for code in ("0101210000", "0901110000", "0901210000", "8524912000", "8524922000"):
+    for code in ("0101.21", "0805.10", "0901.21", "8524.91.20.00", "8524.92.20.00"):
         must(code in customs, "Missing verified tariff code " + code)
+    must(customs.count('"rate"') >= 19, "The recorded tariff set shrank")
     must("customs.gov.eg/Upload/ECAAdminace/" in customs, "Gazette source missing")
     must("No duty total" in read("customs/index.html"), "Customs page no longer states its limit")
     must("simulate payment" not in "".join(read(n).lower() for n in html_pages),
