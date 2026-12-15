@@ -102,6 +102,7 @@ def demo_genopedia(t):
     <div class="chips" style="margin-top:10px">
       <button type="button" id="gp-reviewed" aria-pressed="true">{t['reviewed_only']}</button>
     </div>
+    <div class="chips" id="gp-recent" hidden style="margin-top:10px"></div>
     <p class="status" id="gp-status" role="status" aria-live="polite">{t['idle']}</p>
     <ol class="results" id="gp-results"></ol>
   </div>
@@ -662,7 +663,8 @@ I18N = {
      took='{n} ms', download='Dossier downloaded.', downloadname='atlas-innovator-dossier.txt',
      count='{n} in dossier', need='Type a topic first.', records='records', absShow='Abstract', absHide='Less',
      log_title='Search log', from_label='from', cut_label='to', mode_title='title only',
-     logcopy='Log copied.', logclear='Log cleared.', removed='Removed from the dossier.'),
+     logcopy='Log copied.', logclear='Log cleared.', removed='Removed from the dossier.',
+     doi_found='That DOI is one record, shown below.'),
    'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
      failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', offline='مفيش اتصال. Crossref محتاج نت.',
      dateorder='تاريخ البداية بعد تاريخ النهاية.', attach='ضيف للملف', added='في الملف', remove='شيل',
@@ -670,7 +672,8 @@ I18N = {
      took='{n} مللي ثانية', download='الملف اتنزّل.', downloadname='atlas-innovator-dossier.txt',
      count='{n} في الملف', need='اكتب موضوع الأول.', records='سجل', absShow='الملخص', absHide='أقل',
      log_title='سجل البحث', from_label='من', cut_label='لحد', mode_title='العنوان بس',
-     logcopy='اتنسخ السجل.', logclear='السجل اتمسح.', removed='اتشال من الملف.')},
+     logcopy='اتنسخ السجل.', logclear='السجل اتمسح.', removed='اتشال من الملف.',
+     doi_found='الـ DOI ده سجل واحد، ومعروض تحت.')},
  'genopedia': {
    'en': dict(searching='Searching UniProt…', results='{n} human records', none='No human records matched. Try a gene symbol such as TP53.',
      failed='UniProt did not answer. Check the connection and try again.', need='Type a protein or gene first.', reviewed='Reviewed', unreviewed='Unreviewed',
@@ -684,7 +687,7 @@ I18N = {
      copyfail='Copy failed.', fasta='Download FASTA', fastadone='FASTA downloaded.',
      retry='Try again', offline='No connection. UniProt needs the network.',
      note_english='Record text is UniProt’s own English text.',
-     reviewed_only='Reviewed only', all_records='Including unreviewed'),
+     reviewed_only='Reviewed only', all_records='Including unreviewed', recent='Recent'),
    'ar': dict(searching='بندوّر في UniProt…', results='{n} سجل بشري', none='مفيش سجلات بشرية مطابقة. جرّب رمز جين زي TP53.',
      failed='UniProt مجاوبش. اتأكد من الاتصال وجرّب تاني.', need='اكتب اسم بروتين أو جين الأول.', reviewed='مراجَع', unreviewed='غير مراجَع',
      length='{n} حمض أميني', open='افتح السجل', genes='الجين', organism='الكائن',
@@ -697,7 +700,7 @@ I18N = {
      copyfail='النسخ فشل.', fasta='نزّل FASTA', fastadone='FASTA اتنزّل.',
      retry='جرّب تاني', offline='مفيش اتصال. UniProt محتاج نت.',
      note_english='نص السجل من UniProt بالإنجليزي.',
-     reviewed_only='المراجَعة بس', all_records='مع غير المراجَع')},
+     reviewed_only='المراجَعة بس', all_records='مع غير المراجَع', recent='اتفتح قبل كده')},
  'homzdoctor': {
    'en': dict(need='Add an age band and a main concern first.', built='Summary built. Nothing left this page.',
      copy='Summary copied.', copyfail='Copy failed. Select the text and copy it by hand.', reset='Cleared.',

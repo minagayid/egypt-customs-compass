@@ -198,9 +198,28 @@
     return got;
   }
 
+  function doiOpen(doi) {
+    say(statusEl, L('searching', 'Searching Crossref…'));
+    runBtn.disabled = true;
+    fetch('https://api.crossref.org/works/' + doi.split('/').map(encodeURIComponent).join('/'), { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (data) {
+        var one = parse((data && data.message) || {});
+        if (!one) { say(L('none', 'No records matched.'), 'error'); return; }
+        papers = [one]; renderResults();
+        say(L('doi_found', 'That DOI is one record, shown below.'), 'ok');
+        log.unshift({ at: stamp(), q: 'DOI ' + doi, mode: 'doi', from: '', cut: '', type: '', n: 1 });
+        log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
+      })
+      .catch(function () {
+        say(navigator.onLine === false ? L('offline', 'No connection. Crossref needs the network.') : L('failed', 'Crossref did not answer. Check the connection and try again.'), 'error');
+      })
+      .then(function () { runBtn.disabled = false; });
+  }
   function search() {
     var p = readParams();
     if (!p.q) { say(statusEl, L('need', 'Type a topic first.'), 'error'); q.focus(); return; }
+    if (/^10\.[0-9]{4,9}\/\S+$/.test(p.q)) { doiOpen(p.q); return; }
     if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
     say(statusEl, L('searching', 'Searching Crossref…'), '');
     runBtn.disabled = true;

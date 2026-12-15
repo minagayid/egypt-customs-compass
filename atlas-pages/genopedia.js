@@ -9,7 +9,37 @@
   if (!q || !run) return;
   var status = document.getElementById('gp-status'), list = document.getElementById('gp-results');
   var reviewedBtn = document.getElementById('gp-reviewed');
+  var recentBox = document.getElementById('gp-recent');
   var cache = {}, ctrl = null;
+  var RECENT = 'atlas.genopedia.recent.v1';
+  function readRecent() {
+    try { var v = JSON.parse(localStorage.getItem(RECENT) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function remember(acc, name) {
+    var list = readRecent().filter(function (x) { return x.acc !== acc; });
+    list.unshift({ acc: acc, name: name });
+    try { localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+    paintRecent();
+  }
+  function paintRecent() {
+    if (!recentBox) return;
+    var list = readRecent();
+    recentBox.innerHTML = '';
+    recentBox.hidden = !list.length;
+    if (!list.length) return;
+    var lab = document.createElement('span');
+    lab.className = 'hint';
+    lab.textContent = L('recent', 'Recent') + ':';
+    recentBox.appendChild(lab);
+    list.forEach(function (x) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = x.acc;
+      b.title = x.name || x.acc;
+      b.addEventListener('click', function () { q.value = x.acc; openRecord(x.acc); });
+      recentBox.appendChild(b);
+    });
+  }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function say(m, s) { status.textContent = m || ''; status.setAttribute('data-state', s || ''); }
@@ -81,6 +111,10 @@
   }
   function para(txt) { return txt ? '<p>' + linkify(txt) + '</p>' : ''; }
 
+  function nameOf(row) {
+    return (row.proteinDescription && row.proteinDescription.recommendedName &&
+      row.proteinDescription.recommendedName.fullName && row.proteinDescription.recommendedName.fullName.value) || row.uniProtkbId || row.primaryAccession;
+  }
   function readerHtml(row) {
     var name = (row.proteinDescription && row.proteinDescription.recommendedName &&
       row.proteinDescription.recommendedName.fullName && row.proteinDescription.recommendedName.fullName.value) || row.uniProtkbId || row.primaryAccession;
@@ -162,7 +196,7 @@
     holder.innerHTML = '<p class="sub" style="margin-top:10px">' + esc(L('detail', 'Loading the record…')) + '</p>';
     fetch('https://rest.uniprot.org/uniprotkb/' + encodeURIComponent(acc) + '.json', { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (row) { cache[acc] = row; holder.innerHTML = readerHtml(row); wireReader(holder, row); })
+      .then(function (row) { cache[acc] = row; holder.innerHTML = readerHtml(row); wireReader(holder, row); remember(acc, nameOf(row)); })
       .catch(function () {
         holder.innerHTML = '<p class="sub" style="margin-top:10px;color:var(--danger)">' + esc(L('detailfail', 'The record did not load. Open the entry on uniprot.org.')) +
           '</p><div class="actions" style="margin-top:8px"><button class="btn ghost small" type="button">' + esc(L('retry', 'Try again')) + '</button></div>';
@@ -206,6 +240,7 @@
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (row) {
         cache[acc] = row;
+        remember(acc, nameOf(row));
         rowOf(row);
         var li = list.querySelector('li'), btn = li && li.querySelector('.acts button');
         if (btn) {
@@ -255,6 +290,7 @@
     reviewedBtn.textContent = !on ? L('reviewed_only', 'Reviewed only') : L('all_records', 'Including unreviewed');
     if (q.value) search();
   });
+  paintRecent();
   Array.prototype.forEach.call(document.querySelectorAll('#gp-examples button'), function (b) {
     b.addEventListener('click', function () { q.value = b.getAttribute('data-q'); search(); });
   });
