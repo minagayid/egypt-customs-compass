@@ -202,10 +202,10 @@ tr:last-child td{border-bottom:0}
 td code{font-family:var(--mono);font-size:12.5px}
 /* The two-record comparison has to show both records at once on a phone, so it
    does not keep the minimum width the wide data tables use. */
-table.cmp{min-width:0;table-layout:fixed;font-size:12.6px}
-table.cmp th:first-child,table.cmp td:first-child{width:30%}
+table.cmp{min-width:0;table-layout:fixed;font-size:12.4px}
+table.cmp th:first-child,table.cmp td:first-child{width:34%;overflow-wrap:normal}
 table.cmp th,table.cmp td{padding:7px 8px;overflow-wrap:anywhere}
-table.cmp thead th{font-size:11px}
+table.cmp thead th{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:650;overflow-wrap:normal}
 
 /* ---------- footer ---------- */
 footer.site{margin-top:20px;border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:13.5px}

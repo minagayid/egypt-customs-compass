@@ -137,7 +137,7 @@
       length: row.sequence && row.sequence.length ? fmt(L('length', '{n} aa'), { n: row.sequence.length }) : '',
       mass: mass ? fmt(L('cmp_da', '{n} Da'), { n: Math.round(mass).toLocaleString('en-US') }) : '',
       status: /unreviewed/i.test(row.entryType || '') ? L('unreviewed', 'Unreviewed') : L('reviewed', 'Reviewed'),
-      fn: shorten(comment(row, 'FUNCTION'), 170),
+      fn: shorten(comment(row, 'FUNCTION'), 130),
       loc: locs.length ? shorten(locs.slice(0, 2).join(' \u00b7 '), 140) : '',
       dis: dis.length ? shorten(dis.slice(0, 3).join(' \u00b7 '), 160) : '',
       str: (st.pdbCount ? fmt(L('cmp_pdb', '{n} PDB'), { n: st.pdbCount }) : '') + (st.af ? (st.pdbCount ? ' \u00b7 ' : '') + 'AlphaFold' : '')
