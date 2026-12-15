@@ -79,9 +79,9 @@ a.textlink:hover{color:var(--ink)}
 .btn.ghost{background:transparent;border-color:var(--line-2);color:var(--ink)}
 .btn.ghost:hover{border-color:var(--accent);color:var(--accent-ink)}
 .btn.small{min-height:38px;padding:0 14px;font-size:13.5px}
-html[data-theme="dark"] .btn{color:#08120f}
+html[data-theme="dark"] .btn:not(.ghost){color:#08120f}
 @media (prefers-color-scheme:dark){.btn{color:#08120f}}
-html[data-theme="light"] .btn{color:#fff}
+html[data-theme="light"] .btn:not(.ghost){color:#fff}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 
 /* ---------- hero ---------- */
