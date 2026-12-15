@@ -329,16 +329,20 @@
     mcount.textContent = open ? fmt(t.missing, { n: open }) : t.allset;
   }
 
+  function sheetTotalNow() {
+    var total = sheet.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
+    sheetTotal.textContent = money(total);
+    sheetCount.textContent = String(sheet.length);
+  }
   function sheetRows() {
     sheetList.innerHTML = '';
     sheetBox.hidden = !sheet.length;
-    var total = 0;
     sheet.forEach(function (row, i) {
-      total += row.cif;
       var li = document.createElement('li');
       li.innerHTML = '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
         '<span class="srate">' + row.rate + '%</span>' +
-        '<span class="sval">' + money(row.cif) + ' EGP</span></div>' +
+        '<input class="sval" type="number" inputmode="decimal" min="0" step="0.01" value="' + Number(row.cif || 0).toFixed(2) +
+        '" aria-label="' + esc(L('s_cif', 'Customs value')) + '"></div>' +
         '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>';
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
@@ -348,9 +352,14 @@
       });
       li.appendChild(b);
       sheetList.appendChild(li);
+      var field = li.querySelector('input.sval');
+      if (field) field.addEventListener('input', function () {
+        var v = Number(field.value);
+        sheet[i].cif = isFinite(v) && v > 0 ? v : 0;
+        saveSheet(); sheetTotalNow();
+      });
     });
-    sheetTotal.textContent = money(total);
-    sheetCount.textContent = String(sheet.length);
+    sheetTotalNow();
   }
   function sheetCsv() {
     var rows = [['code', 'description', 'published_rate_percent', 'customs_value_egp', 'gazette_year', 'gazette_page', 'effective_from']];

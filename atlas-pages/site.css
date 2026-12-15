@@ -247,7 +247,7 @@ footer.site .fine{margin-top:22px;padding-top:16px;border-top:1px solid var(--li
 .sheetlist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
 .sheetlist .sline{display:flex;gap:10px;align-items:baseline;flex:1 1 100%;font-size:13.5px}
 .sheetlist .srate{color:var(--accent-ink);font-weight:620}
-.sheetlist .sval{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.sheetlist .sval{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-weight:600;width:8.5em;text-align:end;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:inherit;font-size:13px}
 .sheetlist .sdesc{flex:1 1 100%;font-size:12.8px;color:var(--muted);line-height:1.45}
 .sheetlist button{margin-inline-start:auto}
 
