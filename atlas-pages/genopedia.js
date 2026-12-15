@@ -137,7 +137,7 @@
       length: row.sequence && row.sequence.length ? fmt(L('length', '{n} aa'), { n: row.sequence.length }) : '',
       mass: mass ? fmt(L('cmp_da', '{n} Da'), { n: Math.round(mass).toLocaleString('en-US') }) : '',
       status: /unreviewed/i.test(row.entryType || '') ? L('unreviewed', 'Unreviewed') : L('reviewed', 'Reviewed'),
-      fn: shorten(comment(row, 'FUNCTION'), 220),
+      fn: shorten(comment(row, 'FUNCTION'), 170),
       loc: locs.length ? shorten(locs.slice(0, 2).join(' \u00b7 '), 140) : '',
       dis: dis.length ? shorten(dis.slice(0, 3).join(' \u00b7 '), 160) : '',
       str: (st.pdbCount ? fmt(L('cmp_pdb', '{n} PDB'), { n: st.pdbCount }) : '') + (st.af ? (st.pdbCount ? ' \u00b7 ' : '') + 'AlphaFold' : '')
@@ -155,7 +155,7 @@
       [L('cmp_disease', 'Linked diseases'), A.dis, B.dis],
       [L('cmp_struct', 'Known structures'), A.str, B.str]
     ];
-    var html = '<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th></th><th>' +
+    var html = '<div class="table-wrap" style="margin-top:10px"><table class="cmp"><thead><tr><th></th><th>' +
       '<span class="mono">' + esc(A.acc) + '</span><br><span class="sub">' + esc(shorten(A.name, 60)) + '</span></th><th>' +
       '<span class="mono">' + esc(B.acc) + '</span><br><span class="sub">' + esc(shorten(B.name, 60)) + '</span></th></tr></thead><tbody>';
     rows.forEach(function (r) {
