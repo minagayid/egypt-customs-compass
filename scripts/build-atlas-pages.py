@@ -262,7 +262,7 @@ def demo_procad(t):
       <button class="btn ghost small" id="pc-export" type="button">{t['export']}</button>
       <button class="btn ghost small" id="pc-verify" type="button">{t['verify']}</button>
     </div>
-    <div class="out" id="pc-verify-out" hidden style="margin-top:12px">
+    <div class="out" id="pc-verify-out" hidden aria-live="polite" style="margin-top:12px">
       <h4>{t['verify_title']}</h4>
       <ul class="dlist" id="pc-verify-list"></ul>
       <p class="status" style="margin-top:8px">{t['verify_note']}</p>
