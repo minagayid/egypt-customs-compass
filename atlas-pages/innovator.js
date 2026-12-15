@@ -1,123 +1,267 @@
 'use strict';
+/* Innovator: prior-art search over Crossref, with the filters a researcher
+   actually uses, a dossier that survives the tab, and a search log so the
+   dossier shows how each record was found. */
 (function () {
-  var t = window.atlasI18n(), fmt = window.atlasFmt;
-  var q = document.getElementById('iv-q'), cut = document.getElementById('iv-cut');
-  var mode = document.getElementById('iv-mode');
-  var run = document.getElementById('iv-run'), clear = document.getElementById('iv-clear');
-  var status = document.getElementById('iv-status'), list = document.getElementById('iv-results');
-  var box = document.getElementById('iv-dossier'), text = document.getElementById('iv-dossier-text');
-  var copy = document.getElementById('iv-copy'), empty = document.getElementById('iv-empty');
-  var download = document.getElementById('iv-download');
+  var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
+  function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
+  var q = document.getElementById('iv-q');
+  if (!q) return;
+  var fromEl = document.getElementById('iv-from'), cutEl = document.getElementById('iv-cut');
+  var modeEl = document.getElementById('iv-mode'), typeEl = document.getElementById('iv-type'), sortEl = document.getElementById('iv-sort');
+  var runBtn = document.getElementById('iv-run'), clearBtn = document.getElementById('iv-clear');
+  var statusEl = document.getElementById('iv-status'), listEl = document.getElementById('iv-results');
+  var box = document.getElementById('iv-dossier'), dlist = document.getElementById('iv-dossier-list');
+  var copyBtn = document.getElementById('iv-copy'), emptyBtn = document.getElementById('iv-empty'), dlBtn = document.getElementById('iv-download');
   var dstatus = document.getElementById('iv-dossier-status');
-  var STORE = 'atlas.innovator.dossier.v1';
-  var papers = [], dossier = read();
+  var logBox = document.getElementById('iv-log'), logList = document.getElementById('iv-log-list');
+  var logCopy = document.getElementById('iv-log-copy'), logClear = document.getElementById('iv-log-clear');
+  var DSTORE = 'atlas.innovator.dossier.v1', LSTORE = 'atlas.innovator.log.v1';
+  var papers = [], dossier = readArr(DSTORE), log = readArr(LSTORE), ctrl = null;
 
-  function read() { try { var v = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(dossier)); } catch (e) {} }
+  function readArr(k) { try { var v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function writeArr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function setStatus(msg, state) { status.textContent = msg || ''; status.setAttribute('data-state', state || ''); }
+  function say(el, msg, state) { if (!el) return; el.textContent = msg || ''; el.setAttribute('data-state', state || ''); }
   function doiUrl(doi) { return doi ? 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/') : ''; }
+  function plain(s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
+  function stamp() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
 
   function parse(row) {
     var title = (row.title && row.title[0] || '').replace(/\s+/g, ' ').trim();
     if (!title) return null;
     var parts = row.issued && row.issued['date-parts'] && row.issued['date-parts'][0];
     var y = parts && parts[0] ? String(parts[0]) : '';
-    var iso = parts && parts[0] ? parts.map(function (p, i) { return String(p).padStart(i === 0 ? 4 : 2, '0'); }).join('-') : '';
-    var journal = (row['container-title'] && row['container-title'][0] || '').trim();
+    var iso = parts && parts[0] ? parts.map(function (v, i) { return String(v).padStart(i === 0 ? 4 : 2, '0'); }).join('-') : '';
     var authors = (row.author || []).map(function (a) { return a.family || a.name; }).filter(Boolean);
-    return { title: title, doi: row.DOI || '', year: y, iso: iso, journal: journal,
-             author: authors[0] || '', authors: authors.length, type: row.type || '' };
+    return {
+      title: title, doi: row.DOI || '', year: y, iso: iso,
+      journal: (row['container-title'] && row['container-title'][0] || '').trim(),
+      author: authors[0] || '', authors: authors.length, type: row.type || '',
+      abstract: plain(row.abstract).slice(0, 900)
+    };
+  }
+  function keep(p) {
+    return { title: p.title, doi: p.doi, year: p.year, iso: p.iso, journal: p.journal,
+             author: p.author, authors: p.authors, type: p.type };
   }
 
-  function render() {
-    list.innerHTML = '';
+  function renderResults() {
+    listEl.innerHTML = '';
     papers.forEach(function (p) {
+      var has = p.doi && dossier.some(function (d) { return d.doi === p.doi; });
       var li = document.createElement('li');
-      var has = dossier.some(function (d) { return d.doi === p.doi; });
       li.innerHTML = '<p class="rt">' + esc(p.title) + '</p>' +
-        '<div class="rm">' + (p.author ? '<span>' + esc(p.author) + (p.authors > 1 ? ' +' + (p.authors - 1) : '') + '</span><span class="sep">·</span>' : '') +
+        '<div class="rm">' +
+        (p.author ? '<span>' + esc(p.author) + (p.authors > 1 ? ' +' + (p.authors - 1) : '') + '</span><span class="sep">·</span>' : '') +
         (p.journal ? '<span>' + esc(p.journal) + '</span><span class="sep">·</span>' : '') +
         (p.year ? '<span>' + esc(p.year) + '</span>' : '') +
         (p.type ? '<span class="sep">·</span><span>' + esc(p.type) + '</span>' : '') +
-        (p.doi ? '<span class="sep">·</span><a href="' + doiUrl(p.doi) + '" rel="noopener">' + esc(p.doi) + '</a>' : '') + '</div>';
+        (p.doi ? '<span class="sep">·</span><a href="' + doiUrl(p.doi) + '" rel="noopener">' + esc(p.doi) + '</a>' : '') +
+        '</div>' + (p.abstract ? '<p class="abs" hidden>' + esc(p.abstract) + '</p>' : '');
       var acts = document.createElement('div'); acts.className = 'acts';
+      if (p.abstract) {
+        var ab = document.createElement('button');
+        ab.type = 'button'; ab.className = 'btn ghost small'; ab.textContent = L('absShow', 'Abstract');
+        ab.setAttribute('aria-expanded', 'false');
+        ab.addEventListener('click', function () {
+          var el = li.querySelector('.abs'), open = el.hidden;
+          el.hidden = !open; ab.setAttribute('aria-expanded', String(open));
+          ab.textContent = open ? L('absHide', 'Less') : L('absShow', 'Abstract');
+        });
+        acts.appendChild(ab);
+      }
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn ghost small'; b.textContent = has ? t.added : t.attach;
-      b.disabled = has;
+      b.type = 'button'; b.className = 'btn ghost small';
+      b.textContent = has ? L('added', 'In dossier') : L('attach', 'Add to dossier');
+      b.disabled = !!has;
       b.addEventListener('click', function () {
-        dossier.push(p); save(); b.textContent = t.added; b.disabled = true; paintDossier();
+        dossier.push(keep(p)); writeArr(DSTORE, dossier);
+        b.textContent = L('added', 'In dossier'); b.disabled = true; paintDossier();
       });
-      acts.appendChild(b); li.appendChild(acts); list.appendChild(li);
+      acts.appendChild(b); li.appendChild(acts); listEl.appendChild(li);
     });
   }
 
   function dossierText() {
-    var head = 'Atlas Workbench · Innovator dossier · ' + new Date().toISOString().slice(0, 10);
+    var head = 'Atlas Workbench · Innovator dossier · ' + stamp().slice(0, 10);
     var body = dossier.map(function (p, i) {
       return (i + 1) + '. ' + p.title + '\n   ' + [p.author, p.journal, p.year].filter(Boolean).join(' · ') +
         (p.doi ? '\n   https://doi.org/' + p.doi : '');
     });
-    return [head, '', body.join('\n\n'), '', 'Records from the Crossref public API (api.crossref.org).'].join('\n');
+    var out = [head, '', body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
+      'Records from the Crossref public API (api.crossref.org).'];
+    if (log.length) {
+      out.push('', L('log_title', 'Search log'));
+      out.push(logText());
+    }
+    return out.join('\n');
+  }
+  function logText() {
+    return log.map(function (r) {
+      var bits = ['"' + r.q + '"'];
+      if (r.mode === 'title') bits.push(L('mode_title', 'title only'));
+      if (r.from) bits.push(L('from_label', 'from') + ' ' + r.from);
+      if (r.cut) bits.push(L('cut_label', 'to') + ' ' + r.cut);
+      if (r.type) bits.push(r.type);
+      bits.push(r.n + ' ' + L('records', 'records'));
+      return '· ' + r.at + ' · ' + bits.join(' · ');
+    }).join('\n');
   }
 
   function paintDossier() {
+    dlist.innerHTML = '';
     if (!dossier.length) { box.hidden = true; return; }
     box.hidden = false;
-    text.textContent = dossierText();
-    dstatus.textContent = fmt(t.count, { n: dossier.length });
+    dossier.forEach(function (p, i) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="mono">' + (i + 1) + '.</span> <span>' + esc(p.title) + '</span>' +
+        '<span class="dmeta">' + esc([p.author, p.journal, p.year].filter(Boolean).join(' · ')) + '</span>';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
+      b.addEventListener('click', function () {
+        dossier.splice(i, 1); writeArr(DSTORE, dossier); paintDossier();
+        say(dstatus, L('removed', 'Removed from the dossier.'), 'ok');
+      });
+      li.appendChild(b); dlist.appendChild(li);
+    });
+    say(dstatus, fmt(t.count || '{n} in dossier', { n: dossier.length }), '');
+  }
+
+  function paintLog() {
+    logList.innerHTML = '';
+    logBox.hidden = !log.length;
+    log.forEach(function (r) {
+      var li = document.createElement('li');
+      var bits = ['"' + r.q + '"'];
+      if (r.mode === 'title') bits.push(L('mode_title', 'title only'));
+      if (r.from) bits.push('≥ ' + r.from);
+      if (r.cut) bits.push('≤ ' + r.cut);
+      if (r.type) bits.push(r.type);
+      bits.push(r.n + ' ' + L('records', 'records'));
+      li.innerHTML = '<span class="mono">' + esc(r.at) + '</span> ' + esc(bits.join(' · '));
+      logList.appendChild(li);
+    });
+  }
+
+  function readParams() {
+    return {
+      q: (q.value || '').trim(),
+      mode: modeEl ? modeEl.value : 'bibliographic',
+      from: fromEl ? fromEl.value : '',
+      cut: cutEl ? cutEl.value : '',
+      type: typeEl ? typeEl.value : '',
+      sort: sortEl ? sortEl.value : 'new'
+    };
+  }
+  function buildUrl(p) {
+    var field = p.mode === 'title' ? 'query.title' : 'query.bibliographic';
+    var filters = [];
+    if (p.from) filters.push('from-pub-date:' + p.from);
+    if (p.cut) filters.push('until-pub-date:' + p.cut);
+    if (p.type) filters.push('type:' + p.type);
+    var url = 'https://api.crossref.org/works?rows=20' +
+      '&select=DOI,title,container-title,issued,author,type,abstract' +
+      '&' + field + '=' + encodeURIComponent(p.q);
+    if (filters.length) url += '&filter=' + filters.join(',');
+    if (p.sort === 'new') url += '&sort=published&order=desc';
+    else if (p.sort === 'old') url += '&sort=published&order=asc';
+    return url;
+  }
+  function setHash(p) {
+    var parts = [['q', p.q], ['m', p.mode === 'title' ? 'title' : ''], ['f', p.from], ['c', p.cut], ['t', p.type], ['s', p.sort === 'new' ? '' : p.sort]]
+      .filter(function (x) { return x[1]; })
+      .map(function (x) { return x[0] + '=' + encodeURIComponent(x[1]); });
+    try { history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search); } catch (e) {}
+  }
+  function applyHash() {
+    var h = String(location.hash || '').replace(/^#/, ''), got = {};
+    h.split('&').forEach(function (kv) {
+      var i = kv.indexOf('='); if (i < 0) return;
+      var k = kv.slice(0, i), v = decodeURIComponent(kv.slice(i + 1));
+      if (k === 'q') got.q = v; else if (k === 'm') got.mode = v; else if (k === 'f') got.from = v;
+      else if (k === 'c') got.cut = v; else if (k === 't') got.type = v; else if (k === 's') got.sort = v;
+    });
+    if (got.q) q.value = got.q;
+    if (got.mode && modeEl) modeEl.value = got.mode;
+    if (got.from && fromEl) fromEl.value = got.from;
+    if (got.cut && cutEl) cutEl.value = got.cut;
+    if (got.type && typeEl) typeEl.value = got.type;
+    if (got.sort && sortEl) sortEl.value = got.sort;
+    return got;
   }
 
   function search() {
-    var term = (q.value || '').trim();
-    if (!term) { setStatus(t.need, 'error'); q.focus(); return; }
-    var cutoff = cut.value || '';
-    setStatus(t.searching);
-    run.disabled = true;
-    var field = mode && mode.value === 'title' ? 'query.title' : 'query.bibliographic';
-    var url = 'https://api.crossref.org/works?rows=20&sort=published&order=desc' +
-      '&select=DOI,title,container-title,issued,author,type' +
-      '&' + field + '=' + encodeURIComponent(term) +
-      (cutoff ? '&filter=until-pub-date:' + cutoff : '');
+    var p = readParams();
+    if (!p.q) { say(statusEl, L('need', 'Type a topic first.'), 'error'); q.focus(); return; }
+    if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
+    say(statusEl, L('searching', 'Searching Crossref…'), '');
+    runBtn.disabled = true;
+    if (ctrl) ctrl.abort();
+    ctrl = window.AbortController ? new AbortController() : null;
     var started = performance.now();
-    fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function (data) {
-      var took = Math.round(performance.now() - started);
-      var items = (data && data.message && data.message.items) || [];
-      papers = items.map(parse).filter(Boolean).filter(function (p) {
-        return !cutoff || (p.iso && p.iso.slice(0, 10) <= cutoff);
-      });
-      render();
-      if (!papers.length) setStatus(t.none, 'error');
-      else setStatus(fmt(t.results, { n: papers.length }) + ' · ' + fmt(t.took, { n: took }) +
-        (cutoff ? ' · ' + fmt(t.cutoff, { d: cutoff }) : ''), 'ok');
-    }).catch(function () { setStatus(t.failed, 'error'); }).then(function () { run.disabled = false; });
+    fetch(buildUrl(p), { headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (data) {
+        var took = Math.round(performance.now() - started);
+        var items = (data && data.message && data.message.items) || [];
+        papers = items.map(parse).filter(Boolean).filter(function (x) {
+          if (p.from && x.iso && x.iso.slice(0, 10) < p.from) return false;
+          if (p.cut && x.iso && x.iso.slice(0, 10) > p.cut) return false;
+          return true;
+        });
+        renderResults();
+        setHash(p);
+        if (!papers.length) { say(statusEl, L('none', 'No records matched.'), 'error'); return; }
+        say(statusEl, fmt(t.results || '{n} records', { n: papers.length }) + ' · ' + fmt(t.took || '{n} ms', { n: took }), 'ok');
+        log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
+        log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
+      })
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        say(statusEl, navigator.onLine === false ? L('offline', 'No connection. Crossref needs the network.') : L('failed', 'Crossref did not answer. Check the connection and try again.'), 'error');
+      })
+      .then(function () { runBtn.disabled = false; });
   }
 
-  if (!q || !run) return;
-  run.addEventListener('click', search);
+  runBtn.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
-  cut.addEventListener('change', function () { if (q.value) search(); });
-  if (mode) mode.addEventListener('change', function () { if (q.value) search(); });
-  clear.addEventListener('click', function () {
-    q.value = ''; cut.value = ''; papers = []; list.innerHTML = ''; setStatus(''); q.focus();
+  [fromEl, cutEl, typeEl, sortEl, modeEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });
+  clearBtn.addEventListener('click', function () {
+    q.value = ''; if (fromEl) fromEl.value = ''; if (cutEl) cutEl.value = '';
+    if (typeEl) typeEl.value = ''; if (sortEl) sortEl.value = 'new'; if (modeEl) modeEl.value = 'bibliographic';
+    papers = []; listEl.innerHTML = ''; say(statusEl, ''); setHash({ q: '', mode: '', from: '', cut: '', type: '', sort: 'new' });
+    q.focus();
   });
   Array.prototype.forEach.call(document.querySelectorAll('#iv-examples button'), function (b) {
     b.addEventListener('click', function () { q.value = b.getAttribute('data-q'); search(); });
   });
-  copy.addEventListener('click', function () {
-    window.atlasCopy(dossierText(), function () { dstatus.textContent = t.copy; }, function () { dstatus.textContent = t.copyfail; });
+  copyBtn.addEventListener('click', function () {
+    window.atlasCopy(dossierText(), function () { say(dstatus, L('copy', 'Dossier copied.'), 'ok'); }, function () { say(dstatus, L('copyfail', 'Copy failed. Select the text and copy it by hand.'), 'error'); });
   });
-  if (download) download.addEventListener('click', function () {
+  emptyBtn.addEventListener('click', function () {
+    dossier = []; writeArr(DSTORE, dossier); paintDossier(); renderResults();
+    say(dstatus, L('removed', 'Dossier emptied.'), 'ok');
+  });
+  if (dlBtn) dlBtn.addEventListener('click', function () {
     var blob = new Blob([dossierText()], { type: 'text/plain;charset=utf-8' });
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = t.downloadname || 'dossier.txt';
+    a.href = URL.createObjectURL(blob); a.download = t.downloadname || 'atlas-innovator-dossier.txt';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-    dstatus.textContent = t.download;
+    say(dstatus, L('download', 'Dossier downloaded.'), 'ok');
   });
-  empty.addEventListener('click', function () { dossier = []; save(); box.hidden = true; render(); });
-  paintDossier();
+  if (logCopy) logCopy.addEventListener('click', function () {
+    window.atlasCopy(logText(), function () { say(dstatus, L('logcopy', 'Log copied.'), 'ok'); }, function () { say(dstatus, L('copyfail', 'Copy failed.'), 'error'); });
+  });
+  if (logClear) logClear.addEventListener('click', function () {
+    log = []; writeArr(LSTORE, log); paintLog(); say(dstatus, L('logclear', 'Log cleared.'), 'ok');
+  });
+
+  paintDossier(); paintLog();
+  var restored = applyHash();
+  if (restored.q) search();
 })();

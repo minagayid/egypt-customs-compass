@@ -30,12 +30,8 @@ def demo_innovator(t):
 <div class="demo">
   <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">api.crossref.org</span></div>
   <div class="demo-body">
-    <div class="row two">
-      <div class="field"><label for="iv-q">{t['q_label']}</label>
-        <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}"></div>
-      <div class="field"><label for="iv-cut">{t['cut_label']} <span class="hint">{t['optional']}</span></label>
-        <input id="iv-cut" type="date"></div>
-    </div>
+    <div class="field"><label for="iv-q">{t['q_label']}</label>
+      <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}"></div>
     <div class="chips" id="iv-examples" aria-label="{t['examples']}" style="margin-top:12px">
       <button type="button" data-q="passive cooling buildings">{t['ex1']}</button>
       <button type="button" data-q="recycled paper packaging">{t['ex2']}</button>
@@ -44,6 +40,21 @@ def demo_innovator(t):
     <div class="row two" style="margin-top:14px">
       <div class="field"><label for="iv-mode">{t['mode_label']}</label>
         <select id="iv-mode"><option value="bibliographic">{t['mode_bib']}</option><option value="title">{t['mode_title']}</option></select></div>
+      <div class="field"><label for="iv-type">{t['type_label']}</label>
+        <select id="iv-type"><option value="">{t['type_any']}</option><option value="journal-article">{t['type_journal']}</option>
+          <option value="proceedings-article">{t['type_proc']}</option><option value="book-chapter">{t['type_chapter']}</option>
+          <option value="posted-content">{t['type_preprint']}</option></select></div>
+    </div>
+    <div class="row two" style="margin-top:14px">
+      <div class="field"><label for="iv-from">{t['from_label']} <span class="hint">{t['optional']}</span></label>
+        <input id="iv-from" type="date"></div>
+      <div class="field"><label for="iv-cut">{t['cut_label']} <span class="hint">{t['optional']}</span></label>
+        <input id="iv-cut" type="date"></div>
+    </div>
+    <div class="row two" style="margin-top:14px">
+      <div class="field"><label for="iv-sort">{t['sort_label']}</label>
+        <select id="iv-sort"><option value="new">{t['sort_new']}</option><option value="old">{t['sort_old']}</option>
+          <option value="rel">{t['sort_rel']}</option></select></div>
       <div class="field" style="justify-content:flex-end"><div class="actions" style="margin:0">
         <button class="btn" id="iv-run" type="button">{t['search']}</button>
         <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
@@ -53,13 +64,22 @@ def demo_innovator(t):
     <ol class="results" id="iv-results"></ol>
     <div class="out" id="iv-dossier" hidden>
       <h4>{t['dossier']}</h4>
-      <pre id="iv-dossier-text"></pre>
+      <ol class="dlist" id="iv-dossier-list"></ol>
       <div class="actions" style="margin-top:12px">
         <button class="btn small" id="iv-copy" type="button">{t['copy']}</button>
         <button class="btn ghost small" id="iv-download" type="button">{t['download']}</button>
         <button class="btn ghost small" id="iv-empty" type="button">{t['empty']}</button>
       </div>
       <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="out" id="iv-log" hidden>
+      <h4>{t['log_title']}</h4>
+      <p class="status" style="margin-top:0">{t['log_hint']}</p>
+      <ol class="dlog" id="iv-log-list"></ol>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn ghost small" id="iv-log-copy" type="button">{t['log_copy']}</button>
+        <button class="btn ghost small" id="iv-log-clear" type="button">{t['log_clear']}</button>
+      </div>
     </div>
   </div>
 </div>'''
@@ -230,9 +250,13 @@ PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
    en=dict(name='Innovator', cat='Prior-art search', short='Search Crossref from the browser with a publication-date cutoff, and keep the papers you pick in a dossier you can copy.',
      eyebrow='Invention research', h1='Innovator', lede='Search 150 million Crossref records from this page, cut the list by publication date, and keep what matters in a dossier you can copy out.',
-     tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', optional='optional',
+     tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
         examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear',
-        mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', download='Download .txt',
+        mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
+        type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint',
+        sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant',
+        log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
+        log_copy='Copy log', log_clear='Clear log', download='Download .txt',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier'),
      notes=[('What this does', ['Searches the Crossref public API directly from your browser, newest first, up to 20 records.',
         'Filters by publication date on this device, so the cutoff is applied to every result before it is shown.',
@@ -244,9 +268,13 @@ PROJECTS = [
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
      ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في Crossref من المتصفح، حدّد تاريخ النشر، واحفظ الأبحاث اللي تختارها في ملف تقدر تنسخه.',
      eyebrow='بحث الاختراعات', h1='Innovator', lede='دوّر في ١٥٠ مليون سجل من Crossref من الصفحة دي، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف تقدر تنسخه.',
-     tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', optional='اختياري',
+     tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح',
-        mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', download='نزّل ملف نصي',
+        mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
+        type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
+        sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة',
+        log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
+        log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف'),
      notes=[('الصفحة دي بتعمل إيه', ['بتبحث في واجهة Crossref العامة مباشرة من المتصفح، الأحدث الأول، لحد ٢٠ سجل.',
         'بتفلتر بتاريخ النشر على جهازك، فالقص بيتم على كل نتيجة قبل ما تظهر.',
@@ -535,16 +563,22 @@ def home_page(lang):
 # ---------------------------------------------------------------- i18n for demo scripts
 I18N = {
  'innovator': {
-   'en': dict(searching='Searching Crossref…', results='{n} records, newest first', none='No records matched. Try a broader topic or clear the date cutoff.',
-     failed='Crossref did not answer. Check the connection and try again.', attach='Add to dossier', added='In dossier',
+   'en': dict(searching='Searching Crossref…', results='{n} records', none='No records matched. Try a broader topic or widen the dates.',
+     failed='Crossref did not answer. Check the connection and try again.', offline='No connection. Crossref needs the network.',
+     dateorder='The start date is after the end date.', attach='Add to dossier', added='In dossier', remove='Remove',
      copy='Dossier copied.', copyfail='Copy failed. Select the text and copy it by hand.', dossier_empty='Nothing in the dossier yet.',
      took='{n} ms', download='Dossier downloaded.', downloadname='atlas-innovator-dossier.txt',
-     count='{n} in dossier', removed='Dossier emptied.', need='Type a topic first.', cutoff='Published on or before {d}'),
-   'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل، الأحدث الأول', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو امسح تاريخ النشر.',
-     failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', attach='ضيف للملف', added='في الملف',
+     count='{n} in dossier', need='Type a topic first.', records='records', absShow='Abstract', absHide='Less',
+     log_title='Search log', from_label='from', cut_label='to', mode_title='title only',
+     logcopy='Log copied.', logclear='Log cleared.', removed='Removed from the dossier.'),
+   'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
+     failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', offline='مفيش اتصال. Crossref محتاج نت.',
+     dateorder='تاريخ البداية بعد تاريخ النهاية.', attach='ضيف للملف', added='في الملف', remove='شيل',
      copy='اتنسخ الملف.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', dossier_empty='الملف فاضي لسه.',
      took='{n} مللي ثانية', download='الملف اتنزّل.', downloadname='atlas-innovator-dossier.txt',
-     count='{n} في الملف', removed='الملف اتفضّى.', need='اكتب موضوع الأول.', cutoff='نُشر قبل أو في {d}')},
+     count='{n} في الملف', need='اكتب موضوع الأول.', records='سجل', absShow='الملخص', absHide='أقل',
+     log_title='سجل البحث', from_label='من', cut_label='لحد', mode_title='العنوان بس',
+     logcopy='اتنسخ السجل.', logclear='السجل اتمسح.', removed='اتشال من الملف.')},
  'genopedia': {
    'en': dict(searching='Searching UniProt…', results='{n} human records', none='No human records matched. Try a gene symbol such as TP53.',
      failed='UniProt did not answer. Check the connection and try again.', need='Type a protein or gene first.', reviewed='Reviewed', unreviewed='Unreviewed',
