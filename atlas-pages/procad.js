@@ -144,6 +144,8 @@
     put('pc-slice-h', hmm.toFixed(1) + ' mm');
     put('pc-slice-area', res.area.toFixed(1));
     put('pc-slice-perim', res.perimeter.toFixed(1));
+    var exact = document.getElementById('pc-slice-mm');
+    if (exact && document.activeElement !== exact) exact.value = hmm.toFixed(1);
   }
 
   function apply(v, tr, name) {
@@ -254,6 +256,19 @@
   cv.tabIndex = 0;
   var z = document.getElementById('pc-zoom');
   if (z) z.addEventListener('input', function () { zoom = Number(z.value) / 100; draw(); });
+  var exactMm = document.getElementById('pc-slice-mm');
+  if (exactMm) {
+    exactMm.addEventListener('input', function () {
+      var mm = Number(exactMm.value);
+      if (!isFinite(mm) || !state.height) return;
+      mm = Math.min(state.height, Math.max(0.1, mm));
+      sliceFrac = Math.min(0.999, Math.max(0.001, mm / state.height));
+      sliceOn = true;
+      var sl = document.getElementById('pc-slice');
+      if (sl) sl.value = String(Math.round(sliceFrac * 100));
+      paintSlice(); draw();
+    });
+  }
   var slice = document.getElementById('pc-slice');
   if (slice) slice.addEventListener('input', function () {
     sliceFrac = Math.min(0.999, Math.max(0.001, Number(slice.value) / 100));

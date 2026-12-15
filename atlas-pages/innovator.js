@@ -9,6 +9,7 @@
   if (!q) return;
   var fromEl = document.getElementById('iv-from'), cutEl = document.getElementById('iv-cut');
   var modeEl = document.getElementById('iv-mode'), typeEl = document.getElementById('iv-type'), sortEl = document.getElementById('iv-sort');
+  var rowsEl = document.getElementById('iv-rows');
   var runBtn = document.getElementById('iv-run'), clearBtn = document.getElementById('iv-clear');
   var statusEl = document.getElementById('iv-status'), listEl = document.getElementById('iv-results');
   var box = document.getElementById('iv-dossier'), dlist = document.getElementById('iv-dossier-list');
@@ -161,7 +162,8 @@
       from: fromEl ? fromEl.value : '',
       cut: cutEl ? cutEl.value : '',
       type: typeEl ? typeEl.value : '',
-      sort: sortEl ? sortEl.value : 'new'
+      sort: sortEl ? sortEl.value : 'new',
+      rows: rowsEl ? rowsEl.value : '20'
     };
   }
   function buildUrl(p) {
@@ -170,7 +172,7 @@
     if (p.from) filters.push('from-pub-date:' + p.from);
     if (p.cut) filters.push('until-pub-date:' + p.cut);
     if (p.type) filters.push('type:' + p.type);
-    var url = 'https://api.crossref.org/works?rows=20' +
+    var url = 'https://api.crossref.org/works?rows=' + (Number(p.rows) > 0 ? Number(p.rows) : 20) +
       '&select=DOI,title,container-title,issued,author,type,abstract,is-referenced-by-count' +
       '&' + field + '=' + encodeURIComponent(p.q);
     if (filters.length) url += '&filter=' + filters.join(',');
@@ -180,7 +182,8 @@
     return url;
   }
   function setHash(p) {
-    var parts = [['q', p.q], ['m', p.mode === 'title' ? 'title' : ''], ['f', p.from], ['c', p.cut], ['t', p.type], ['s', p.sort === 'new' ? '' : p.sort]]
+    var parts = [['q', p.q], ['m', p.mode === 'title' ? 'title' : ''], ['f', p.from], ['c', p.cut], ['t', p.type],
+      ['s', p.sort === 'new' ? '' : p.sort], ['n', p.rows && p.rows !== '20' ? p.rows : '']]
       .filter(function (x) { return x[1]; })
       .map(function (x) { return x[0] + '=' + encodeURIComponent(x[1]); });
     try { history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search); } catch (e) {}
@@ -192,6 +195,7 @@
       var k = kv.slice(0, i), v = decodeURIComponent(kv.slice(i + 1));
       if (k === 'q') got.q = v; else if (k === 'm') got.mode = v; else if (k === 'f') got.from = v;
       else if (k === 'c') got.cut = v; else if (k === 't') got.type = v; else if (k === 's') got.sort = v;
+      else if (k === 'n') got.rows = v;
     });
     if (got.q) q.value = got.q;
     if (got.mode && modeEl) modeEl.value = got.mode;
@@ -199,6 +203,7 @@
     if (got.cut && cutEl) cutEl.value = got.cut;
     if (got.type && typeEl) typeEl.value = got.type;
     if (got.sort && sortEl) sortEl.value = got.sort;
+    if (got.rows && rowsEl) rowsEl.value = got.rows;
     return got;
   }
 
@@ -256,10 +261,11 @@
 
   runBtn.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
-  [fromEl, cutEl, typeEl, sortEl, modeEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });
+  [fromEl, cutEl, typeEl, sortEl, modeEl, rowsEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });
   clearBtn.addEventListener('click', function () {
     q.value = ''; if (fromEl) fromEl.value = ''; if (cutEl) cutEl.value = '';
     if (typeEl) typeEl.value = ''; if (sortEl) sortEl.value = 'new'; if (modeEl) modeEl.value = 'bibliographic';
+    if (rowsEl) rowsEl.value = '20';
     papers = []; listEl.innerHTML = ''; say(statusEl, ''); setHash({ q: '', mode: '', from: '', cut: '', type: '', sort: 'new' });
     q.focus();
   });

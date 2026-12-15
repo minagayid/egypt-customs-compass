@@ -56,10 +56,15 @@ def demo_innovator(t):
         <select id="iv-sort"><option value="new">{t['sort_new']}</option><option value="old">{t['sort_old']}</option>
           <option value="rel">{t['sort_rel']}</option>
           <option value="cited">{t['sort_cited']}</option></select></div>
-      <div class="field" style="justify-content:flex-end"><div class="actions" style="margin:0">
+      <div class="field"><label for="iv-rows">{t['rows_label']}</label>
+        <select id="iv-rows"><option value="20">{t['rows_20']}</option><option value="50">{t['rows_50']}</option>
+          <option value="100">{t['rows_100']}</option></select></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div class="actions" style="margin:0">
         <button class="btn" id="iv-run" type="button">{t['search']}</button>
         <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
-      </div></div>
+      </div>
     </div>
     <p class="status" id="iv-status" role="status" aria-live="polite">{t['idle']}</p>
     <ol class="results" id="iv-results"></ol>
@@ -212,6 +217,10 @@ def demo_procad(t):
     </div>
     <div class="slider"><span>{t['zoom']}</span><input id="pc-zoom" type="range" min="60" max="180" value="100" aria-label="{t['zoom']}"></div>
     <div class="slider"><span>{t['slice_label']}</span><input id="pc-slice" type="range" min="1" max="99" value="50" aria-label="{t['slice_label']}"><span class="mono" id="pc-slice-h">–</span></div>
+    <div class="field" style="margin-top:8px;max-width:14em">
+      <label for="pc-slice-mm">{t['slice_exact']}</label>
+      <input id="pc-slice-mm" type="number" inputmode="decimal" step="0.1" min="0.1">
+    </div>
     <div class="row two" style="margin-top:6px">
       <dl class="kv">
         <dt>{t['m1']}</dt><dd><span id="pc-w">–</span> mm</dd>
@@ -321,6 +330,7 @@ PROJECTS = [
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
         type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint',
         sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant', sort_cited='Most cited',
+        rows_label='Results per search', rows_20='20', rows_50='50', rows_100='100',
         log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
         log_copy='Copy log', log_clear='Clear log', download='Download .txt',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier'),
@@ -339,6 +349,7 @@ PROJECTS = [
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
         type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
         sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة', sort_cited='الأكثر استشهادًا',
+        rows_label='نتايج في البحث', rows_20='٢٠', rows_50='٥٠', rows_100='١٠٠',
         log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
         log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف'),
@@ -427,7 +438,7 @@ PROJECTS = [
         alt='A rotating three-dimensional example tooth crown',
         zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
         reset='Reset view', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
-        slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice',
+        slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice',
         closed_label='Mesh', units_label='Units', units='millimetres (STL)', export='Download measurements',
         file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example'),
      notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
@@ -445,7 +456,7 @@ PROJECTS = [
         alt='تاج سنة ثلاثي الأبعاد بيلف',
         zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
         reset='إعادة الضبط', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
-        slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع',
+        slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع',
         closed_label='المجسم', units_label='الوحدة', units='مليمتر (STL)', export='نزّل القياسات',
         file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال'),
      notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
