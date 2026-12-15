@@ -123,6 +123,13 @@
       if (loop.length > 2) loops.push(loop);
     }
     var area = 0, perimeter = 0;
+    var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    loops.forEach(function (lp) {
+      lp.forEach(function (pt) {
+        minX = Math.min(minX, pt[0]); maxX = Math.max(maxX, pt[0]);
+        minZ = Math.min(minZ, pt[2]); maxZ = Math.max(maxZ, pt[2]);
+      });
+    });
     loops.forEach(function (lp) {
       var a2 = 0;
       for (var k = 0; k < lp.length; k++) {
@@ -132,7 +139,8 @@
       }
       area += Math.abs(a2) / 2;
     });
-    return { loops: loops, area: area, perimeter: perimeter, count: loops.length };
+    return { loops: loops, area: area, perimeter: perimeter, count: loops.length,
+             width: loops.length ? maxX - minX : 0, depth: loops.length ? maxZ - minZ : 0 };
   }
 
   var sliceFrac = 0.5, sliceOn = true, lastSlice = null;
@@ -140,10 +148,11 @@
     if (!state.height) { put('pc-slice-area', '–'); put('pc-slice-perim', '–'); put('pc-slice-h', '–'); return; }
     var hmm = state.height * sliceFrac;
     var res = sliceAt(state.minY + hmm);
-    lastSlice = { h: hmm, area: res.area, perimeter: res.perimeter, loops: res.loops.length };
+    lastSlice = { h: hmm, area: res.area, perimeter: res.perimeter, loops: res.loops.length, width: res.width, depth: res.depth };
     put('pc-slice-h', hmm.toFixed(1) + ' mm');
     put('pc-slice-area', res.area.toFixed(1));
     put('pc-slice-perim', res.perimeter.toFixed(1));
+    put('pc-slice-wd', res.loops.length ? res.width.toFixed(1) + ' × ' + res.depth.toFixed(1) : '–');
     var exact = document.getElementById('pc-slice-mm');
     if (exact && document.activeElement !== exact) exact.value = hmm.toFixed(1);
   }
@@ -307,6 +316,7 @@
       lines.push(L('slice_label', 'Slice') + ': ' + lastSlice.h.toFixed(1) + ' mm');
       lines.push(L('slice_area', 'Area at the slice') + ': ' + lastSlice.area.toFixed(1) + ' mm²');
       lines.push(L('slice_perim', 'Perimeter at the slice') + ': ' + lastSlice.perimeter.toFixed(1) + ' mm');
+      lines.push(L('slice_wd', 'Width × depth at the slice') + ': ' + lastSlice.width.toFixed(1) + ' × ' + lastSlice.depth.toFixed(1) + ' mm');
     }
     lines.push('');
     lines.push(L('closed_yes', 'closed mesh') + ': ' + (state.integrity ? (state.integrity.open === 0 ? L('yes', 'yes') : L('no', 'no') + ' (' + state.integrity.open + ' ' + L('open_edges', 'open edges') + ')') : '–'));

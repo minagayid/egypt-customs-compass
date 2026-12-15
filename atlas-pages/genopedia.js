@@ -129,7 +129,8 @@
       (row.uniProtkbId ? '<span class="sep">·</span><span class="mono">' + esc(row.uniProtkbId) + '</span>' : '') +
       (genes.length ? '<span class="sep">·</span><span>' + esc(L('genes', 'Gene')) + ' ' + esc(genes.join(', ')) + '</span>' : '') +
       (seq ? '<span class="sep">·</span><span>' + esc(fmt(L('length', '{n} aa'), { n: seq.length })) + '</span>' : '') +
-      '<span class="sep">·</span><span>' + esc(row.organism && row.organism.scientificName || '') + '</span></div>' +
+      '<span class="sep">·</span><span>' + esc(row.organism && row.organism.scientificName || '') + '</span>' +
+      '<span class="sep">·</span><span class="tag">' + esc(/unreviewed/i.test(row.entryType || '') ? L('unreviewed', 'Unreviewed') : L('reviewed', 'Reviewed')) + '</span></div>' +
       (alt.length ? '<p class="sub" style="margin:6px 0 0">' + esc(alt.join(' · ')) + '</p>' : '') + '</div>';
     html += section(L('function', 'Function'), para(comment(row, 'FUNCTION')));
     html += section(L('subunit', 'Works with'), para(comment(row, 'SUBUNIT')));

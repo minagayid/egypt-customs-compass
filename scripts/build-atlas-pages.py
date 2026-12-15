@@ -243,6 +243,7 @@ def demo_procad(t):
       <dl class="kv">
         <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> mm²</dd>
         <dt>{t['slice_perim']}</dt><dd><span id="pc-slice-perim">–</span> mm</dd>
+        <dt>{t['slice_wd']}</dt><dd><span id="pc-slice-wd">–</span> mm</dd>
       </dl>
       <dl class="kv">
         <dt>{t['closed_label']}</dt><dd><span id="pc-closed">–</span></dd>
@@ -448,7 +449,7 @@ PROJECTS = [
         alt='A rotating three-dimensional example tooth crown',
         zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
         reset='Reset view', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
-        slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice',
+        slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
         closed_label='Mesh', units_label='Units', units='millimetres (STL)', export='Download measurements',
         file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example'),
      notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
@@ -466,7 +467,7 @@ PROJECTS = [
         alt='تاج سنة ثلاثي الأبعاد بيلف',
         zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
         reset='إعادة الضبط', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
-        slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع',
+        slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
         closed_label='المجسم', units_label='الوحدة', units='مليمتر (STL)', export='نزّل القياسات',
         file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال'),
      notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
@@ -751,13 +752,13 @@ I18N = {
  'procad': {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
      closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',
-     slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice',
+     slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
      m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
      example_name='example crown mesh', exported='Measurements downloaded.',
      export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.'),
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
      closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
-     slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع',
+     slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
      m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
      example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.',
      export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.')},
