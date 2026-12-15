@@ -165,17 +165,42 @@
     if (html.indexOf('class="sect"') === -1) html += '<p class="sub" style="margin-top:10px">' + esc(L('nofield', 'Not stated in the record')) + '</p>';
     html += '<p class="sub" style="margin-top:12px">' + esc(L('note_english', 'Record text is UniProt’s own English text.')) + '</p>';
     html += '<div class="actions" style="margin-top:10px"><a class="btn ghost small" rel="noopener" href="https://www.uniprot.org/uniprotkb/' +
-      encodeURIComponent(row.primaryAccession) + '/entry">' + esc(L('open', 'Open entry')) + ' ↗</a></div>';
+      encodeURIComponent(row.primaryAccession) + '/entry">' + esc(L('open', 'Open entry')) + ' ↗</a>' +
+      '<button class="btn ghost small" type="button" data-act="copyrec">' + esc(L('copyrec', 'Copy record')) + '</button></div>';
     html += '</div>';
     return html;
   }
 
+  function recordText(row) {
+    var name = nameOf(row);
+    var genes = (row.genes || []).map(function (g) { return g.geneName && g.geneName.value; }).filter(Boolean);
+    var seq = (row.sequence && row.sequence.value) || '';
+    var st = structures(row), pm = refs(row);
+    var lines = [];
+    lines.push(name + ' (' + row.primaryAccession + (row.uniProtkbId ? ' · ' + row.uniProtkbId : '') + ')');
+    lines.push([genes.length ? L('genes', 'Gene') + ' ' + genes.join(', ') : '',
+                row.organism && row.organism.scientificName || '',
+                seq ? seq.length + ' aa' : ''].filter(Boolean).join(' · '));
+    var fn = comment(row, 'FUNCTION');
+    if (fn) lines.push('', L('function', 'Function') + ': ' + fn);
+    var loc = locList(row);
+    if (loc.length) lines.push('', L('location', 'Where it is found') + ': ' + loc.join(' · '));
+    var dis = diseases(row);
+    if (dis.length) lines.push('', L('disease', 'Involved in') + ': ' + dis.join(' · '));
+    if (st.pdbCount || st.af) lines.push('', L('structures', 'Structures') + ': ' + st.pdb.join(', ') +
+      (st.pdbCount > st.pdb.length ? ' (+' + (st.pdbCount - st.pdb.length) + ')' : '') + (st.af ? ' · AlphaFold ' + st.af : ''));
+    if (pm.length) lines.push('', L('refs', 'Key references') + ': ' + pm.map(function (r) { return 'PMID ' + r.pmid; }).join(', '));
+    lines.push('', 'UniProt ' + row.primaryAccession + ' · ' + L('read_on', 'read') + ' ' + new Date().toISOString().slice(0, 10));
+    return lines.join('\n');
+  }
   function wireReader(holder, row) {
     Array.prototype.forEach.call(holder.querySelectorAll('[data-act]'), function (b) {
       b.addEventListener('click', function () {
         var act = b.getAttribute('data-act');
         var seq = (row.sequence && row.sequence.value) || '';
         if (act === 'copyseq') window.atlasCopy(seq, function () { b.textContent = L('copied', 'Sequence copied.'); },
+          function () { b.textContent = L('copyfail', 'Copy failed.'); });
+        if (act === 'copyrec') window.atlasCopy(recordText(row), function () { b.textContent = L('rec_copied', 'Record copied.'); },
           function () { b.textContent = L('copyfail', 'Copy failed.'); });
         if (act === 'fasta') {
           var blob = new Blob([fasta(row)], { type: 'text/plain;charset=utf-8' });
