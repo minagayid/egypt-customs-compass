@@ -212,7 +212,7 @@
         log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
       })
       .catch(function () {
-        say(navigator.onLine === false ? L('offline', 'No connection. Crossref needs the network.') : L('failed', 'Crossref did not answer. Check the connection and try again.'), 'error');
+        say(statusEl, navigator.onLine === false ? L('offline', 'No connection. Crossref needs the network.') : L('failed', 'Crossref did not answer. Check the connection and try again.'), 'error');
       })
       .then(function () { runBtn.disabled = false; });
   }
