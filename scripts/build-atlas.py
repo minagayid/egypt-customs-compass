@@ -15,14 +15,11 @@ import json
 
 make_pages = import_module('build-atlas-pages').make_pages
 make_sitemap = import_module('build-atlas-pages').make_sitemap
+asset_version = import_module('build-atlas-pages').asset_version
 ROUTES = import_module('build-atlas-pages').ROUTES
 make_data_assets = import_module('build-atlas-data').make_data_assets
-make_hub_assets = import_module('build-atlas-hub').make_hub_assets
 root = Path(__file__).resolve().parents[1]
 
-# The hub pages are committed HTML and need the shared theme layer that the
-# old navigation generator produced. Take those two files and nothing else.
-HUB_ASSETS = ('atlas-ui.css', 'atlas-theme.js')
 # The data catalogue pages are replaced by /sources/, so the build no longer
 # writes data/index.html or data/en/index.html; the CSV and JSON exports stay.
 DROP_DATA_PAGES = ('data/index.html', 'data/en/index.html')
@@ -151,22 +148,20 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if name not in DROP_DATA_PAGES:
             z.writestr(name, content)
 
-    # Shared theme layer for the committed hub pages.
-    hub_generated = make_hub_assets(root / 'atlas-hub', [
-        ("innovator", "Innovator", "", "", ""), ("genopedia", "GenoPedia", "", "", ""),
-        ("homzdoctor", "HomzDoctor", "", "", ""), ("procad", "ProCAD", "", "", ""),
-        ("customs", "Customs Compass", "", "", ""),
-    ])
-    for name in HUB_ASSETS:
-        assert name in hub_generated, name
-        z.writestr(name, hub_generated[name])
-
     # Committed brand-hub pages: /hub/ and /ar/hub/.
+    # They use the same design system as the rest of the site, so their asset
+    # links carry this build's version.
     hub_site = root / 'atlas-hub-site'
     assert hub_site.is_dir()
+    version = asset_version(root)
     for path in sorted(hub_site.rglob('*')):
-        if path.is_file() and not path.is_symlink() and path.name != 'README.md':
-            z.write(path, str(path.relative_to(hub_site)))
+        if not path.is_file() or path.is_symlink() or path.name == 'README.md':
+            continue
+        name = str(path.relative_to(hub_site))
+        if path.suffix in {'.html', '.css'}:
+            z.writestr(name, path.read_text(encoding='utf-8').replace('{{V}}', version))
+        else:
+            z.write(path, name)
 
     # Icons, share card. robots.txt is written below so the build owns it.
     static = root / 'site-static'

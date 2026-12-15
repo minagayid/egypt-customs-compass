@@ -1,61 +1,57 @@
-/* Atlas Workbench · brand hub and calendar. Built on the tokens in /atlas-ui.css. */
-.hub .hero { background: linear-gradient(135deg, #1f1e4d, #343075); }
-.hub .hero h1 { font-size: clamp(1.85rem, 5.4vw, 3.6rem); }
-.badge { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .6rem; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--sub); }
-.hub .hero .badge { background: #ffffff26; border-color: #ffffff59; color: #fdfdff; }
-section.block { margin-block: 1.6rem; }
-section.block > h2 { font-size: clamp(1.25rem, 3.4vw, 1.7rem); letter-spacing: -.02em; margin: 0 0 .35rem; }
-section.block > p.lead { margin: 0 0 .9rem; color: var(--sub); max-width: 62ch; }
-.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(.9rem, 2.5vw, 1.35rem); box-shadow: var(--shadow); }
-.kv { display: grid; grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr); gap: .5rem 1rem; margin: 0; }
-.kv dt { color: var(--sub); font-weight: 700; font-size: .92rem; }
-.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .kv { grid-template-columns: 1fr; gap: .1rem 0; } .kv dd { margin-block-end: .55rem; } }
-.note-inline { margin-block-start: .9rem; font-size: .88rem; color: var(--sub); }
-.fine { font-size: .86rem; color: var(--sub); }
-.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.checklist li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .65rem; padding-block: .7rem; border-block-start: 1px solid var(--line); }
-.checklist li:first-child { border-block-start: 0; }
-.checklist .box { width: 1.15rem; height: 1.15rem; margin-block-start: .18rem; border: 2px solid var(--sub); border-radius: .3rem; }
-.checklist b { display: block; font-size: 1rem; }
-.checklist span.why { color: var(--sub); font-size: .9rem; }
-.demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
-.demo { background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; border-block-start: 4px solid var(--stripe); display: flex; flex-direction: column; gap: .55rem; }
-.demo h3 { margin: 0; font-size: 1.05rem; }
-.demo dl { margin: 0; display: grid; gap: .45rem; }
-.demo dt { font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--sub); }
-.demo dd { margin: .1rem 0 0; font-size: .93rem; }
-.demo a { text-decoration: underline; text-underline-offset: .2em; }
-.demo .eyebrow { color: var(--sub); font-size: .72rem; }
-.innovator { --stripe: #81a7ff; }
-.genopedia { --stripe: #63c9a0; }
-.homzdoctor { --stripe: #ec99c6; }
-.procad { --stripe: #80bccf; }
-.customs { --stripe: #e6ab59; }
-.days { display: grid; gap: .8rem; }
-.day { background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(.85rem, 2.5vw, 1.2rem); box-shadow: var(--shadow); }
-.day h3 { margin: .15rem 0 .5rem; font-size: 1.05rem; }
-.day .meta { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; font-size: .84rem; color: var(--sub); }
-.copy { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--chip); border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem; margin: .6rem 0 0; font-size: .95rem; line-height: 1.6; }
-.assets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .7rem; margin-block-start: .7rem; }
-.assets figure { margin: 0; }
-.assets img { width: 100%; height: auto; display: block; border-radius: .6rem; border: 1px solid var(--line); }
-.assets figcaption { font-size: .8rem; color: var(--sub); margin-block-start: .3rem; }
-video { width: 100%; max-width: 22rem; height: auto; display: block; border-radius: .7rem; background: #000; border: 1px solid var(--line); }
-.langs-inline { display: flex; gap: .4rem; flex-wrap: wrap; }
-.langs-inline a { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .7rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--paper); font-size: .9rem; font-weight: 700; }
-.langs-inline a[aria-current] { background: var(--chip); border-color: var(--focus); }
-.jump { display: flex; gap: .6rem; flex-wrap: wrap; margin-block-start: .5rem; }
-.jump a { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--paper); font-weight: 700; font-size: .92rem; }
-.jump a:hover { background: var(--hover); }
-footer.hubfoot { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; padding-block: 1.2rem 2rem; font-size: .9rem; color: var(--sub); }
-footer.hubfoot a { text-decoration: underline; text-underline-offset: .22em; }
-[dir=rtl] .checklist li, [dir=rtl] .kv { text-align: start; }
-[dir=rtl] .copy { direction: rtl; text-align: start; }
-.mt { margin-block-start: .9rem; }
-h3.sub { font-size: 1.02rem; margin: 1.4rem 0 .5rem; letter-spacing: -.01em; }
-.source-cta { margin: 0 0 .8rem; }
-.primary-link { display: inline-flex; align-items: center; min-height: 44px; padding: .55rem .9rem; border-radius: .7rem; background: #354ac4; color: #fff; font-weight: 750; }
-.primary-link:hover { background: #2b3ca6; }
-.panel p { margin: 0; }
-.panel p + p { margin-block-start: .8rem; }
+/* Hub-specific layout. Everything visual comes from /site/site.css; this file
+   only arranges the review page: the sample shipment, the checklist, the demos
+   and the seven-day calendar. */
+.hub .wrap{max-width:980px}
+.hub main{padding-bottom:30px}
+.hub .lead{font-size:clamp(1rem,2.7vw,1.12rem);line-height:1.5;color:var(--ink-2);max-width:62ch}
+.hub section{margin-top:34px}
+.hub h2{font-size:clamp(1.3rem,4.2vw,1.75rem);margin:0 0 10px}
+.hub h3{font-size:1.02rem;margin:0 0 6px}
+.hub .why{color:var(--ink-2);font-size:14.5px;max-width:66ch}
+.hub .mt{margin-top:18px}
+.hub .block{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:720px){.hub .block.two{grid-template-columns:1fr 1fr}}
+.hub .box,.hub .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
+@media (min-width:640px){.hub .box,.hub .panel{padding:22px}}
+.hub .note-inline{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:62ch}
+.hub .jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hub .primary-link,.hub .source-cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:14.5px;text-decoration:none}
+html[data-theme="dark"] .hub .primary-link,html[data-theme="dark"] .hub .source-cta{color:#08120f}
+@media (prefers-color-scheme:dark){.hub .primary-link,.hub .source-cta{color:#08120f}}
+.hub .source-cta{background:transparent;color:var(--accent-ink);border:1px solid var(--line-2)}
+.hub .checklist{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:step}
+.hub .checklist li{position:relative;padding:14px 16px 14px 46px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:14.5px}
+html[dir="rtl"] .hub .checklist li{padding:14px 46px 14px 16px}
+.hub .checklist li::before{counter-increment:step;content:counter(step);position:absolute;inset-inline-start:14px;top:13px;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center}
+.hub .checklist strong{display:block;font-weight:620;color:var(--ink)}
+.hub .checklist span{color:var(--ink-2);font-size:13.5px}
+.hub .demos{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:720px){.hub .demos{grid-template-columns:1fr 1fr}}
+.hub .demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:8px}
+.hub .demo .eyebrow{font-size:11.5px}
+.hub .demo h3{font-family:var(--serif);font-size:1.18rem;font-weight:600;margin:0}
+:lang(ar) .hub .demo h3{font-family:var(--sans)}
+.hub .demo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 0;font-size:13.5px}
+.hub .demo dt{color:var(--muted)}
+.hub .demo dd{margin:0;color:var(--ink-2)}
+.hub .demo a{margin-top:auto;padding-top:8px;font-size:13.5px;font-weight:650;color:var(--accent-ink);text-decoration:none}
+.hub .demo a:hover{text-decoration:underline}
+.hub .days{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:640px){.hub .days{grid-template-columns:1fr 1fr}}
+.hub .day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
+.hub .day h3{font-size:.95rem;margin:0 0 6px;color:var(--accent-ink)}
+.hub .day p{color:var(--ink-2);font-size:13.5px}
+.hub .assets{display:grid;gap:14px;grid-template-columns:1fr;margin-top:14px}
+@media (min-width:720px){.hub .assets{grid-template-columns:1fr 1fr}}
+.hub .assets figure{margin:0}
+.hub .assets img,.hub .assets video{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.hub .assets figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+.hub .copy{font-size:13.5px;color:var(--ink-2);white-space:pre-wrap;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper);margin:10px 0 0}
+.hub .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;background:var(--gold-soft);color:var(--gold);font-size:11.5px;font-weight:650}
+.hub .hubfoot{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;border-top:1px solid var(--line);margin-top:34px;padding-top:18px;font-size:13px;color:var(--muted)}
+.hub .hubfoot a{color:var(--ink-2);text-decoration:none}
+.hub .hubfoot a:hover{color:var(--accent-ink);text-decoration:underline}
+.hub .fine{font-size:12.5px;color:var(--muted);margin-top:14px}
+.hub .overview,.hub .hero{background:none}
+.hub .hero{padding:26px 0 0}
+.hub .hero .hero-art{display:none}

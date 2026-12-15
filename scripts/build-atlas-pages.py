@@ -364,14 +364,13 @@ PROJECTS = [
        ('البيانات جاية منين', ['تعريفة مصلحة الجمارك المصرية، <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>، اتقرت في ١٢ ديسمبر ٢٠٢٦ ومسجّلة مع صفحة الجريدة وبصمة للرد.',
         'البحث الرسمي في التعريفة بالعربي والإنجليزي: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.'])]))]
 
+NAV_LABEL = {'customs': {'en': 'Customs', 'ar': 'الجمارك'}}
 NAV = {'en': dict(projects='Projects', sources='Sources', home='Home', lang='العربية', lang_href='/ar/', theme='Toggle theme', skip='Skip to content', back='All projects'),
        'ar': dict(projects='المشاريع', sources='المصادر', home='الرئيسية', lang='English', lang_href='/', theme='تبديل الوضع', skip='تخطى للمحتوى', back='كل المشاريع')}
 
 def nav_items(lang):
     pre = '/ar' if lang == 'ar' else ''
-    items = [(pre + '/' , NAV[lang]['home'], None)]
-    for p in PROJECTS:
-        items.append((pre + '/' + p['key'] + '/', p[lang]['name'], p['icon']))
+    items = [(pre + '/' + p['key'] + '/', NAV_LABEL.get(p['key'], {}).get(lang) or p[lang]['name'], None) for p in PROJECTS]
     items.append((pre + '/sources/', NAV[lang]['sources'], None))
     return items
 
@@ -637,12 +636,17 @@ def not_found():
 ASSET_FILES = ('site.css', 'site.js', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
 
 
+def asset_version(root):
+    """One short hash for the shared CSS, so every page and the hub ask for the same build."""
+    return hashlib.sha1((Path(root) / 'atlas-pages' / 'site.css').read_bytes()).hexdigest()[:8]
+
+
 def make_pages(root):
     """Return {archive path: text} for every page this site serves, plus its assets."""
     global V
     root = Path(root)
     pages_dir = root / 'atlas-pages'
-    V = hashlib.sha1((pages_dir / 'site.css').read_bytes()).hexdigest()[:8]
+    V = asset_version(root)
     pages = {}
     pages['index.html'] = home_page('en')
     pages['ar/index.html'] = home_page('ar')
