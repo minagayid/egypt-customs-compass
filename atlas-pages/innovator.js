@@ -264,4 +264,10 @@
   paintDossier(); paintLog();
   var restored = applyHash();
   if (restored.q) search();
+  /* A link with a search in it is a same-document navigation, so the script
+     does not run again: read the hash whenever it changes. */
+  window.addEventListener('hashchange', function () {
+    var got = applyHash();
+    if (got.q) search();
+  });
 })();
