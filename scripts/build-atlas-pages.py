@@ -790,7 +790,7 @@ I18N = {
      export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.',
      verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
      verify_cube='مكعب ضلعه ٢٠ مليمتر', verify_sphere='كرة نصف قطرها ١٠ مليمتر',
-     verify_row='{vol} mm³ مقاس، و{exact} mm³ بالمظبوط، فرق {pct}%؛ ومساحة السطح {area} mm² من {areaexact} mm²',
+     verify_row='المقاس {vol} mm³، والمظبوط {exact} mm³، فرق {pct}%؛ ومساحة السطح {area} mm² من {areaexact} mm²',
      verify_note='الشكلين مبنيين من نفس نوع المثلثات اللي الصفحة بتقيس بيها أي ملف. الكرة المبنيّة من مثلثات مسطّحة بتطلع أصغر شوية، والفرق ده هو مقدار قرب المجسم من الانحناء.')},
  'customs': {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',

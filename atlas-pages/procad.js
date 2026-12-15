@@ -243,6 +243,7 @@
     var cv2 = document.getElementById('pc-section');
     if (!cv2 || !cv2.getContext) return;
     var ctx2 = cv2.getContext('2d'), W2 = cv2.width, H2 = cv2.height;
+    if ('direction' in ctx2) ctx2.direction = 'ltr';
     ctx2.clearRect(0, 0, W2, H2);
     if (!state.height) return;
     var res = sliceAt(state.minY + state.height * sliceFrac);
