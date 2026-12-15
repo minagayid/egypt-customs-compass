@@ -63,7 +63,20 @@
       have: Array.prototype.map.call(have ? have.querySelectorAll('input') : [], function (i) { return i.checked ? i.value : ''; }).filter(Boolean)
     };
   }
+  function paintHint() {
+    var hint = document.getElementById('hd-hint');
+    if (!hint) return;
+    var d = draft();
+    var need = [];
+    if (!d.age) need.push(L('h_age', 'Age band'));
+    if (!d.main.trim()) need.push(L('h_concern', 'Main concern'));
+    if (!d.dur) need.push(L('h_dur', 'Duration'));
+    if (!d.sev) need.push(L('h_sev', 'Severity'));
+    if (need.length) { hint.textContent = fmt(L('hint_missing', 'Still needed for a summary: {v}'), { v: need.join(', ') }); hint.setAttribute('data-state', ''); }
+    else { hint.textContent = L('hint_ready', 'Everything a summary needs is filled in.'); hint.setAttribute('data-state', 'ok'); }
+  }
   function persist() {
+    paintHint();
     clearTimeout(timer);
     timer = setTimeout(function () { try { localStorage.setItem(STORE, JSON.stringify(draft())); } catch (e) {} }, 400);
   }
@@ -241,6 +254,7 @@
   });
 
   paintCases();
+  paintHint();
   if (restore()) say(L('restored', 'Draft restored from this device.'), '');
   if (sevVal) sevVal.textContent = (sev && sev.value !== '0') ? sev.value + '/10' : L('sev_none', 'not stated');
 })();

@@ -189,6 +189,7 @@ def demo_homzdoctor(t):
       <button class="btn" id="hd-build" type="button">{t['build']}</button>
       <button class="btn ghost small" id="hd-reset" type="button">{t['reset']}</button>
     </div>
+    <p class="status" id="hd-hint" role="status" aria-live="polite"></p>
     <p class="status" id="hd-status" role="status" aria-live="polite"></p>
     <div class="out" id="hd-out" hidden>
       <h4>{t['out_title']}</h4>
@@ -740,7 +741,8 @@ I18N = {
      h_symptoms='Other symptoms', h_meds='MEDICINES', h_allergy='ALLERGIES', h_past='PAST HISTORY',
      q1='What is most likely going on?', q2='Do I need any test, and which one?', q3='What should I do if it gets worse before the next visit?',
      open_case='Open', remove='Remove', opened='Case opened on this device.', case_removed='Case removed.', need_build='Build the summary first.',
-     case_saved='Case saved on this device.'),
+     case_saved='Case saved on this device.',
+     hint_missing='Still needed for a summary: {v}', hint_ready='Everything a summary needs is filled in.'),
    'ar': dict(need='ضيف الفئة العمرية والشكوى الأساسية الأول.', built='الملخّص جاهز. مفيش حاجة طلعت من الصفحة دي.',
      copy='اتنسخ الملخّص.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', reset='اتفضّى.',
      h_age='الفئة العمرية', h_concern='الشكوى الأساسية', h_dur='المدة', h_notes='ملاحظات', h_have='المرفق', h_missing='لسه ناقص',
@@ -751,7 +753,8 @@ I18N = {
      h_symptoms='أعراض تانية', h_meds='الأدوية', h_allergy='الحساسية', h_past='التاريخ المرضي',
      q1='إيه اللي غالباً بيحصل؟', q2='محتاج تحليل؟ وإيه هو؟', q3='أعمل إيه لو الحالة زادت قبل الزيارة الجاية؟',
      open_case='افتح', remove='شيل', opened='الحالة اتفتحت على الجهاز ده.', case_removed='الحالة اتشالت.', need_build='طلّع الملخّص الأول.',
-     case_saved='الحالة اتحفظت على الجهاز ده.')},
+     case_saved='الحالة اتحفظت على الجهاز ده.',
+     hint_missing='لسه محتاج للملخّص: {v}', hint_ready='كل اللي الملخّص محتاجه متملّي.')},
  'procad': {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
      closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',
