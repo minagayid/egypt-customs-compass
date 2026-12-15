@@ -911,7 +911,8 @@ BRIEF = {
      'There is no market size, no revenue model, no pricing and no roadmap on this page, because none of them exist yet.',
      'Each tool runs in the browser, in English and in Arabic, with no account, no server and no database behind it.',
      'A project page\u2019s own files, the HTML with its CSS and its script, come to 14 to 18 KB compressed (measured on the built bundle on 15 December 2026), and none of them loads a framework or a web font.',
-     'All 20 pages, in both languages, were opened at a phone width of 390 pixels on 16 December 2026 with no console error and no sideways scrolling; the slowest of them finished loading in 0.7 seconds.'],
+     'All 20 pages, in both languages, were opened at a phone width of 390 pixels on 16 December 2026 with no console error and no sideways scrolling; the slowest of them finished loading in 0.7 seconds.',
+     'Text on all 20 pages measures at least 4.8 to 1 against its background in the light theme and 5.9 to 1 in the dark, checked element by element on 16 December 2026; the AA threshold for body text is 4.5 to 1.'],
    labels=dict(problem='The problem, from the user\u2019s side', does='What the demo does today',
                measured='What was measured on 15 December 2026', missing='What is missing'),
    items=[
@@ -989,7 +990,8 @@ BRIEF = {
      'مفيش حجم سوق ولا نموذج إيراد ولا تسعير ولا خطة طريق على الصفحة دي، لأن ولا واحد منهم موجود لسه.',
      'كل أداة بتشتغل جوه المتصفح، بالعربي والإنجليزي، من غير حساب ولا سيرفر ولا قاعدة بيانات وراها.',
      'ملفات صفحة المشروع نفسها، الـHTML مع الـCSS والسكربت بتاعها، بتيجي في ١٤ لـ ١٨ كيلوبايت مضغوطة (اتقاس على البيلد في ١٥ ديسمبر ٢٠٢٦)، ومفيش فيها فريمورك ولا خط ويب.',
-     'العشرين صفحة كلها، بالعربي والإنجليزي، اتفتحت على عرض موبايل ٣٩٠ بكسل في ١٦ ديسمبر ٢٠٢٦ من غير أي خطأ في الكونسول ومن غير سحب أفقي؛ وأبطأ واحدة فيهم خلّصت التحميل في ٠.٧ ثانية.'],
+     'العشرين صفحة كلها، بالعربي والإنجليزي، اتفتحت على عرض موبايل ٣٩٠ بكسل في ١٦ ديسمبر ٢٠٢٦ من غير أي خطأ في الكونسول ومن غير سحب أفقي؛ وأبطأ واحدة فيهم خلّصت التحميل في ٠.٧ ثانية.',
+     'الكلام في العشرين صفحة كلها مقاس على ٤.٨ لـ ١ على الأقل مع خلفيته في الوضع الفاتح، و٥.٩ لـ ١ في الوضع الغامق، عنصر عنصر في ١٦ ديسمبر ٢٠٢٦؛ والحد المقبول للنص العادي ٤.٥ لـ ١.'],
    labels=dict(problem='المشكلة، من ناحية المستخدم', does='الأداة بتعمل إيه النهاردة',
                measured='اللي اتقاس في ١٥ ديسمبر ٢٠٢٦', missing='الناقص'),
    items=[
