@@ -267,7 +267,7 @@ PROJECTS = [
        ('What it does not do', ['It is not a clinical or diagnostic tool and makes no claim about any person\u2019s health.',
         'It does not interpret variants, predict structure or replace a genetic report.',
         'UniProt updates its records continuously; the date of the query is shown on screen.']),
-       ('Where the data comes from', ['UniProt REST API, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/search" rel="noopener">rest.uniprot.org</a>, no key required.',
+       ('Where the data comes from', ['UniProt REST API, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, no key required.',
         'Record pages at uniprot.org carry the curation history and citations.'])]),
      ar=dict(name='GenoPedia', cat='سجلات البروتين', short='دوّر في سجلات بروتينات الإنسان على UniProt وافتح السجل الأصلي لكل واحدة.',
      eyebrow='مراجع البروتين', h1='GenoPedia', lede='دوّر في سجلات بروتينات الإنسان المراجَعة على UniProt من الصفحة دي، وافتح السجل الأصلي للسجل الكامل.',
@@ -279,7 +279,7 @@ PROJECTS = [
        ('الصفحة دي مش بتعمل إيه', ['مش أداة إكلينيكية أو تشخيصية، ومبتقولش أي حاجة عن صحة أي شخص.',
         'مش بتفسّر الطفرات ولا بتتوقع الشكل ثلاثي الأبعاد ولا بتغني عن تقرير وراثي.',
         'UniProt بيحدّث سجلاته باستمرار؛ تاريخ البحث ظاهر على الشاشة.']),
-       ('البيانات جاية منين', ['واجهة UniProt، <a class="textlink" href="https://rest.uniprot.org/uniprotkb/search" rel="noopener">rest.uniprot.org</a>، من غير مفتاح.',
+       ('البيانات جاية منين', ['واجهة UniProt، <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>، من غير مفتاح.',
         'صفحات السجلات على uniprot.org فيها تاريخ المراجعة والمراجع.'])])),
  dict(key='homzdoctor', icon='homzdoctor', js='homzdoctor.js',
    en=dict(name='HomzDoctor', cat='Case intake', short='Fill a structured intake and get one clean summary to hand to a clinician.',
@@ -450,7 +450,7 @@ def chrome(lang, active, body, title, desc, canonical_path, extra_head='', noind
     <div><strong style="color:var(--ink)">{'Elsewhere' if lang=='en' else 'في مكان تاني'}</strong>
       <ul>
         <li><a href="https://api.crossref.org/works" rel="noopener">Crossref</a></li>
-        <li><a href="https://rest.uniprot.org" rel="noopener">UniProt</a></li>
+        <li><a href="https://www.uniprot.org/" rel="noopener">UniProt</a></li>
         <li><a href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">Egyptian Customs</a></li>
       </ul></div>
   </div>
