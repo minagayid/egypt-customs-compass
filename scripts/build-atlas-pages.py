@@ -75,6 +75,7 @@ def demo_innovator(t):
         <button class="btn small" id="iv-copy" type="button">{t['copy']}</button>
         <button class="btn ghost small" id="iv-download" type="button">{t['download']}</button>
         <button class="btn ghost small" id="iv-csv" type="button">{t['csv']}</button>
+        <button class="btn ghost small" id="iv-ris" type="button">{t['ris']}</button>
         <button class="btn ghost small" id="iv-empty" type="button">{t['empty']}</button>
       </div>
       <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
@@ -351,7 +352,7 @@ PROJECTS = [
         sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant', sort_cited='Most cited',
         rows_label='Results per search', rows_20='20', rows_50='50', rows_100='100',
         log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
-        log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV',
+        log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV', ris='Download .ris',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier'),
      notes=[('What this does', ['Searches the Crossref public API directly from your browser and returns up to 20 records per search.',
         'Filters by publication date and record type, and sorts newest, oldest or by relevance.',
@@ -370,7 +371,7 @@ PROJECTS = [
         sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة', sort_cited='الأكثر استشهادًا',
         rows_label='نتايج في البحث', rows_20='٢٠', rows_50='٥٠', rows_100='١٠٠',
         log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
-        log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV',
+        log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف'),
      notes=[('الصفحة دي بتعمل إيه', ['بتبحث في واجهة Crossref العامة مباشرة من المتصفح، وبترجّع لحد ٢٠ سجل في البحث.',
         'بتفلتر بتاريخ النشر ونوع السجل، وترتّب بالأحدث أو الأقدم أو الأكثر صلة.',
@@ -708,6 +709,7 @@ I18N = {
      log_title='Search log', from_label='from', cut_label='to', mode_title='title only', cited='cited {n}',
      logcopy='Log copied.', logclear='Log cleared.', removed='Removed from the dossier.',
      csvdone='Dossier downloaded as CSV.', csvname='atlas-innovator-dossier.csv',
+     risdone='Dossier downloaded as RIS.', risname='atlas-innovator-dossier.ris',
      doi_found='That DOI is one record, shown below.'),
    'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
      failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', offline='مفيش اتصال. Crossref محتاج نت.',
@@ -718,6 +720,7 @@ I18N = {
      log_title='سجل البحث', from_label='من', cut_label='لحد', mode_title='العنوان بس', cited='اتستشهد بيه {n} مرة',
      logcopy='اتنسخ السجل.', logclear='السجل اتمسح.', removed='اتشال من الملف.',
      csvdone='الملف اتنزّل CSV.', csvname='atlas-innovator-dossier.csv',
+     risdone='الملف اتنزّل RIS.', risname='atlas-innovator-dossier.ris',
      doi_found='الـ DOI ده سجل واحد، ومعروض تحت.')},
  'genopedia': {
    'en': dict(searching='Searching UniProt…', results='{n} human records', none='No human records matched. Try a gene symbol such as TP53.',

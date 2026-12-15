@@ -289,6 +289,33 @@
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n') + '\r\n';
   }
+  /* A .ris file is what a reference manager opens, so the dossier can go
+     straight into the tool the reader already uses. */
+  function risText() {
+    var kinds = { 'journal-article': 'JOUR', 'proceedings-article': 'CPAPER', 'book-chapter': 'CHAP',
+      'book': 'BOOK', 'posted-content': 'UNPB', 'dataset': 'DATA', 'report': 'RPRT', 'dissertation': 'THES' };
+    var out = [];
+    dossier.forEach(function (p) {
+      out.push('TY  - ' + (kinds[p.type] || 'GEN'));
+      if (p.title) out.push('TI  - ' + p.title);
+      if (p.author) out.push('AU  - ' + p.author);
+      if (p.year) out.push('PY  - ' + p.year);
+      if (p.journal) out.push('JO  - ' + p.journal);
+      if (p.doi) out.push('DO  - ' + p.doi);
+      out.push('ER  - ');
+    });
+    return out.join('\r\n') + '\r\n';
+  }
+  var risBtn = document.getElementById('iv-ris');
+  if (risBtn) risBtn.addEventListener('click', function () {
+    if (!dossier.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
+    var blob = new Blob([risText()], { type: 'application/x-research-info-systems;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = L('risname', 'atlas-innovator-dossier.ris');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    say(dstatus, L('risdone', 'Dossier downloaded as RIS.'), 'ok');
+  });
   var csvBtn = document.getElementById('iv-csv');
   if (csvBtn) csvBtn.addEventListener('click', function () {
     if (!dossier.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
