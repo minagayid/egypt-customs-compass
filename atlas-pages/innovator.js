@@ -205,9 +205,9 @@
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (data) {
         var one = parse((data && data.message) || {});
-        if (!one) { say(L('none', 'No records matched.'), 'error'); return; }
+        if (!one) { say(statusEl, L('none', 'No records matched.'), 'error'); return; }
         papers = [one]; renderResults();
-        say(L('doi_found', 'That DOI is one record, shown below.'), 'ok');
+        say(statusEl, L('doi_found', 'That DOI is one record, shown below.'), 'ok');
         log.unshift({ at: stamp(), q: 'DOI ' + doi, mode: 'doi', from: '', cut: '', type: '', n: 1 });
         log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
       })
