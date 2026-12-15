@@ -304,7 +304,14 @@
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     var st = document.getElementById('pc-note');
-    if (st) st.textContent = L('exported', 'Measurements downloaded.');
+    if (!st) {
+      st = document.createElement('p');
+      st.id = 'pc-note'; st.className = 'status';
+      var host = document.querySelector('#pc-file') ? document.querySelector('#pc-file').closest('.field') : null;
+      (host || document.querySelector('#pc-canvas').parentNode).appendChild(st);
+    }
+    st.textContent = L('exported', 'Measurements downloaded.');
+    st.setAttribute('data-state', 'ok');
   });
 
   window.atlasProCAD = {
