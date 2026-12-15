@@ -273,14 +273,14 @@
     });
     var bar = 10 * sc;
     if (bar < W2 - 2 * pad) {
-      var bx = pad, by = H2 - 14;
-      ctx2.strokeStyle = accent; ctx2.lineWidth = 2;
+      var bx = pad, by = H2 - 26;
+      ctx2.strokeStyle = accent; ctx2.lineWidth = 3;
       ctx2.beginPath(); ctx2.moveTo(bx, by); ctx2.lineTo(bx + bar, by); ctx2.stroke();
-      ctx2.beginPath(); ctx2.moveTo(bx, by - 4); ctx2.lineTo(bx, by + 4);
-      ctx2.moveTo(bx + bar, by - 4); ctx2.lineTo(bx + bar, by + 4); ctx2.stroke();
+      ctx2.beginPath(); ctx2.moveTo(bx, by - 7); ctx2.lineTo(bx, by + 7);
+      ctx2.moveTo(bx + bar, by - 7); ctx2.lineTo(bx + bar, by + 7); ctx2.stroke();
       ctx2.fillStyle = accent;
-      ctx2.font = '12px system-ui, sans-serif';
-      ctx2.fillText('10 mm', bx + bar + 8, by + 4);
+      ctx2.font = '600 20px system-ui, sans-serif';
+      ctx2.fillText('10 mm', bx + bar + 12, by + 7);
     }
   }
   function hex(h) {
