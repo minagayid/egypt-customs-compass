@@ -115,6 +115,57 @@
     return (row.proteinDescription && row.proteinDescription.recommendedName &&
       row.proteinDescription.recommendedName.fullName && row.proteinDescription.recommendedName.fullName.value) || row.uniProtkbId || row.primaryAccession;
   }
+  /* ---- compare two records field by field ---- */
+  function shorten(txt, n) {
+    if (!txt) return '';
+    var s = String(txt).replace(/\s+/g, ' ').trim();
+    var dot = s.indexOf('. ');
+    if (dot > 40 && dot < n) s = s.slice(0, dot + 1);
+    if (s.length > n) s = s.slice(0, n - 1).replace(/[,;: ]+$/, '') + '\u2026';
+    return s;
+  }
+  function cmpCells(row) {
+    var genes = (row.genes || []).map(function (g) { return g.geneName && g.geneName.value; }).filter(Boolean);
+    var st = structures(row);
+    var dis = diseases(row);
+    var locs = locList(row);
+    var mass = row.sequence && row.sequence.molWeight;
+    return {
+      name: nameOf(row),
+      acc: row.primaryAccession,
+      gene: genes.length ? genes.join(', ') : '',
+      length: row.sequence && row.sequence.length ? fmt(L('length', '{n} aa'), { n: row.sequence.length }) : '',
+      mass: mass ? fmt(L('cmp_da', '{n} Da'), { n: Math.round(mass).toLocaleString('en-US') }) : '',
+      status: /unreviewed/i.test(row.entryType || '') ? L('unreviewed', 'Unreviewed') : L('reviewed', 'Reviewed'),
+      fn: shorten(comment(row, 'FUNCTION'), 220),
+      loc: locs.length ? shorten(locs.slice(0, 2).join(' \u00b7 '), 140) : '',
+      dis: dis.length ? shorten(dis.slice(0, 3).join(' \u00b7 '), 160) : '',
+      str: (st.pdbCount ? fmt(L('cmp_pdb', '{n} PDB'), { n: st.pdbCount }) : '') + (st.af ? (st.pdbCount ? ' \u00b7 ' : '') + 'AlphaFold' : '')
+    };
+  }
+  function compareHtml(a, b) {
+    var A = cmpCells(a), B = cmpCells(b);
+    var rows = [
+      [L('cmp_gene', 'Gene'), A.gene, B.gene],
+      [L('cmp_length', 'Length'), A.length, B.length],
+      [L('cmp_mass', 'Molecular weight'), A.mass, B.mass],
+      [L('cmp_status', 'Record'), A.status, B.status],
+      [L('cmp_function', 'Function'), A.fn, B.fn],
+      [L('cmp_location', 'Where it is found'), A.loc, B.loc],
+      [L('cmp_disease', 'Linked diseases'), A.dis, B.dis],
+      [L('cmp_struct', 'Known structures'), A.str, B.str]
+    ];
+    var html = '<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th></th><th>' +
+      '<span class="mono">' + esc(A.acc) + '</span><br><span class="sub">' + esc(shorten(A.name, 60)) + '</span></th><th>' +
+      '<span class="mono">' + esc(B.acc) + '</span><br><span class="sub">' + esc(shorten(B.name, 60)) + '</span></th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      html += '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + (r[1] ? esc(r[1]) : '\u2014') + '</td><td>' + (r[2] ? esc(r[2]) : '\u2014') + '</td></tr>';
+    });
+    html += '</tbody></table></div><p class="sub" style="margin-top:8px">' +
+      esc(L('cmp_note', 'This compares the two records. It does not align their sequences.')) + '</p>';
+    return html;
+  }
+
   function readerHtml(row) {
     var name = (row.proteinDescription && row.proteinDescription.recommendedName &&
       row.proteinDescription.recommendedName.fullName && row.proteinDescription.recommendedName.fullName.value) || row.uniProtkbId || row.primaryAccession;
@@ -168,6 +219,12 @@
     html += '<div class="actions" style="margin-top:10px"><a class="btn ghost small" rel="noopener" href="https://www.uniprot.org/uniprotkb/' +
       encodeURIComponent(row.primaryAccession) + '/entry">' + esc(L('open', 'Open entry')) + ' ↗</a>' +
       '<button class="btn ghost small" type="button" data-act="copyrec">' + esc(L('copyrec', 'Copy record')) + '</button></div>';
+    html += '<div class="sect"><h5>' + esc(L('cmp_title', 'Compare with another record')) + '</h5>' +
+      '<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:6px">' +
+      '<div class="field" style="margin:0;flex:1 1 10em"><label for="gp-cmp-' + esc(row.primaryAccession) + '">' + esc(L('cmp_label', 'Accession')) + '</label>' +
+      '<input class="gp-cmp-acc" id="gp-cmp-' + esc(row.primaryAccession) + '" type="text" autocomplete="off" placeholder="P69905"></div>' +
+      '<button class="btn ghost small gp-cmp-run" type="button">' + esc(L('cmp_go', 'Compare')) + '</button></div>' +
+      '<div class="gp-cmp-out" aria-live="polite"></div></div>';
     html += '</div>';
     return html;
   }
@@ -213,6 +270,17 @@
           b.textContent = L('fastadone', 'FASTA downloaded.');
         }
       });
+    });
+    var cmpRun = holder.querySelector('.gp-cmp-run');
+    if (cmpRun) cmpRun.addEventListener('click', function () {
+      var inp = holder.querySelector('.gp-cmp-acc'), out = holder.querySelector('.gp-cmp-out');
+      var acc = (inp.value || '').trim().toUpperCase();
+      if (!acc) { out.innerHTML = '<p class="sub" style="margin-top:8px">' + esc(L('cmp_need', 'Type an accession to compare with.')) + '</p>'; inp.focus(); return; }
+      out.innerHTML = '<p class="sub" style="margin-top:8px">' + esc(L('detail', 'Loading the record...')) + '</p>';
+      fetch('https://rest.uniprot.org/uniprotkb/' + encodeURIComponent(acc) + '.json', { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (other) { out.innerHTML = compareHtml(row, other); })
+        .catch(function () { out.innerHTML = '<p class="sub" style="margin-top:8px;color:var(--danger)">' + esc(L('cmp_fail', 'That record did not load.')) + '</p>'; });
     });
   }
 
