@@ -217,13 +217,54 @@
   }
   function gazetteUrl(r) { return 'https://customs.gov.eg/Upload/ECAAdminace/' + GAZETTE[r.year] + '.pdf#page=' + r.page; }
 
+  /* Search aids, not classification advice. Fold Arabic letter variants and
+     Arabic-Indic digits so typing looks like typing, and map the everyday words
+     people actually use onto the words these recorded lines are written in
+     ("قهوة" finds the coffee lines, "٠٩٠١" finds heading 09.01). */
+  var ALIAS = {
+    'قهوه': 'بن', 'برتقان': 'برتقال', 'موبايل': 'هواتف', 'موبيل': 'هواتف',
+    'تليفون': 'هواتف', 'موبايلات': 'هواتف', 'لابتوب': 'حاسوب', 'لاب توب': 'حاسوب',
+    'كمبيوتر': 'حاسوب', 'شنطه': 'حقائب', 'كارتون': 'صناديق', 'كرتون': 'صناديق',
+    'موبيليا': 'اثاث', 'عجله': 'دراجات', 'بسكليته': 'دراجات', 'شاشه': 'عرض',
+    'mobile': 'smartphones', 'phone': 'smartphones', 'laptop': 'portable computers',
+    'bag': 'cases', 'bags': 'cases', 'carton': 'boxes', 'screen': 'display'
+  };
+  function fold(v) {
+    return String(v == null ? '' : v).toLowerCase()
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06f0-\u06f9]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); })
+      .replace(/[\u064b-\u0652\u0670\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/[\u0649\u064a]/g, '\u064a');
+  }
+  function needles(q) {
+    var out = [q];
+    Object.keys(ALIAS).forEach(function (k) {
+      if (q.indexOf(fold(k)) > -1) out.push(q.split(fold(k)).join(fold(ALIAS[k])));
+    });
+    return out;
+  }
+  /* Whole-word match for words, so "بن" does not fire on "البند". */
+  function hit(hay, n) {
+    if (!n) return false;
+    var safe = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    /* Arabic words carry clitics ("وشاشة", "البن"), so allow a short prefix there. */
+    var arabic = /[\u0600-\u06FF]/.test(n);
+    var lead = arabic ? '(?:[\u0648\u0641\u0628\u0644\u0643\u0627]{0,2})' : '';
+    var tail = arabic ? '' : 's?';
+    return new RegExp('(^|[^\\p{L}\\p{N}])' + lead + safe + tail + '([^\\p{L}\\p{N}]|$)', 'u').test(hay);
+  }
   function drawList() {
-    var term = (search.value || '').trim().toLowerCase();
+    var term = fold((search.value || '').trim());
     var digits = term.replace(/[^0-9]/g, '');
+    var want = term ? needles(term) : [];
     var hits = ROWS.filter(function (r) {
       if (!term) return true;
       var code = r.code.replace(/[^0-9]/g, '');
-      return (digits && code.indexOf(digits) !== -1) || r.en.toLowerCase().indexOf(term) !== -1 || r.ar.indexOf(term) !== -1;
+      var hay = fold(r.en + ' ' + r.ar);
+      return (digits && code.indexOf(digits) !== -1) ||
+        want.some(function (n) { return hit(hay, n); });
     }).slice(0, 8);
     list.innerHTML = '';
     if (!hits.length) { status.textContent = t.nomatch; status.setAttribute('data-state', 'error'); return; }
