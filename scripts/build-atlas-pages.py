@@ -591,6 +591,7 @@ def chrome(lang, active, body, title, desc, canonical_path, extra_head='', noind
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE}/og/atlas-workbench.png">
 <meta name="twitter:card" content="summary_large_image">
+<script src="/site/theme.js?v={V}"></script>
 <link rel="stylesheet" href="/site/site.css?v={V}">
 <script src="/site/site.js?v={V}" defer></script>
 {extra_head}
@@ -1123,7 +1124,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('site.css', 'site.js', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
 
 
 def asset_version(root):
