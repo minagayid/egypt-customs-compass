@@ -263,7 +263,7 @@
     res.loops.forEach(function (lp) {
       ctx2.beginPath();
       lp.forEach(function (p, i) {
-        var x = W2 / 2 + (p[0] - cx) * sc, y = H2 / 2 + 14 + (p[2] - cz) * sc;
+        var x = W2 / 2 + (p[0] - cx) * sc, y = H2 / 2 - 6 + (p[2] - cz) * sc;
         if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
       });
       ctx2.closePath();
@@ -273,14 +273,14 @@
     });
     var bar = 10 * sc;
     if (bar < W2 - 2 * pad) {
-      var bx = pad, by = 34;
+      var bx = pad, by = H2 - 40;
       ctx2.strokeStyle = accent; ctx2.lineWidth = 3;
       ctx2.beginPath(); ctx2.moveTo(bx, by); ctx2.lineTo(bx + bar, by); ctx2.stroke();
       ctx2.beginPath(); ctx2.moveTo(bx, by - 7); ctx2.lineTo(bx, by + 7);
       ctx2.moveTo(bx + bar, by - 7); ctx2.lineTo(bx + bar, by + 7); ctx2.stroke();
       ctx2.fillStyle = accent;
-      ctx2.font = '600 26px system-ui, sans-serif';
-      ctx2.fillText('10 mm', bx + bar + 14, by + 9);
+      ctx2.font = '600 24px system-ui, sans-serif';
+      ctx2.fillText('10 mm', bx + bar + 14, by + 8);
     }
   }
   function hex(h) {
