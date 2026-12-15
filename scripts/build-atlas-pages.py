@@ -912,7 +912,7 @@ BRIEF = {
       measured=['The example crown measured 9.3 \u00d7 8.6 \u00d7 9.3 mm, 2,944 triangles, 425 mm\u00b3 and 288 mm\u00b2, on a closed mesh with no open edges.',
                 'A slice at 2.1 mm gave 56.5 mm\u00b2 of area and 26.7 mm of perimeter; at 30 percent of the height, 59.5 mm\u00b2 and 27.4 mm.',
                 'An uploaded binary STL was measured at 4 triangles and 167 mm\u00b3; a file that is not a mesh was refused with a message and the previous mesh stayed on screen.',
-                'A 51,200-triangle STL of a 10 mm sphere (2.5 MB) opened and was measured in 393 ms: volume 4,187 mm\u00b3 against 4,189 for the exact sphere, surface 1,256 mm\u00b2 against 1,257, mid-slice 314.1 mm\u00b2 against 314.2. The closed-mesh check flagged the four open edges that generated sphere has, and the page called the volume approximate.'],
+                'A 51,200-triangle STL of a 10 mm sphere (2.5 MB) opened and was measured in 393 ms: volume 4,187 mm\u00b3 against 4,189 for the exact sphere, surface 1,256 mm\u00b2 against 1,257, mid-slice 314.1 mm\u00b2 against 314.2. The closed-mesh check flagged the four open edges that the generated sphere has, and the page called the volume approximate.'],
       missing=['No editing, no boolean operations, no STL export and no tooth library.',
                'No fit or clinical assessment: the measurements are in model millimetres, and the page says they are not a clinical measurement.',
                'No scanner and no patient data.']),
