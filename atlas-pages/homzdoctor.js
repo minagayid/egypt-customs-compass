@@ -20,6 +20,10 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function say(m, s) { statusEl.textContent = m || ''; statusEl.setAttribute('data-state', s || ''); }
+  function now() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
 
   function pressed(group) {
     if (!group) return '';
@@ -95,7 +99,7 @@
     var durLabel = dur && dur.selectedIndex > 0 ? dur.options[dur.selectedIndex].textContent.trim() : L('none', 'not stated');
     var lines = [];
     lines.push(L('sample', 'Sample intake summary. Not a diagnosis and not medical advice.'));
-    lines.push('Atlas Workbench · HomzDoctor · ' + new Date().toISOString().slice(0, 16).replace('T', ' '));
+    lines.push('Atlas Workbench · HomzDoctor · ' + now());
     lines.push('');
     lines.push(L('h_reason', 'REASON FOR VISIT'));
     lines.push('  ' + (who ? who + '. ' : '') + (d.main || L('none', 'not stated')) + ' · ' + durLabel + '.');

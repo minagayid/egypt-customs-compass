@@ -659,7 +659,7 @@ I18N = {
  'homzdoctor': {
    'en': dict(need='Add an age band and a main concern first.', built='Summary built. Nothing left this page.',
      copy='Summary copied.', copyfail='Copy failed. Select the text and copy it by hand.', reset='Cleared.',
-     h_age='Age band', h_concern='Main concern', h_dur='Duration', h_notes='Notes', h_have='Attached', h_missing='Still missing',
+     h_age='Age band', h_concern='Main concern', h_dur='Duration', h_notes='Notes', h_have='ATTACHED', h_missing='STILL MISSING',
      none='none given', sample='Sample intake summary. Not a diagnosis and not medical advice.',
      saved='Draft saved on this device.', restored='Draft restored from this device.', download='Summary downloaded.',
      downloadname='atlas-case-summary.txt', questions='Questions to bring', sev_none='not stated',
@@ -668,7 +668,7 @@ I18N = {
      q1='What is most likely going on?', q2='Do I need any test, and which one?', q3='What should I do if it gets worse before the next visit?'),
    'ar': dict(need='ضيف الفئة العمرية والشكوى الأساسية الأول.', built='الملخّص جاهز. مفيش حاجة طلعت من الصفحة دي.',
      copy='اتنسخ الملخّص.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', reset='اتفضّى.',
-     h_age='الفئة العمرية', h_concern='الشكوى الأساسية', h_dur='المدة', h_notes='ملاحظات', h_have='مرفق', h_missing='لسه ناقص',
+     h_age='الفئة العمرية', h_concern='الشكوى الأساسية', h_dur='المدة', h_notes='ملاحظات', h_have='المرفق', h_missing='لسه ناقص',
      none='مفيش', sample='ملخّص استمارة نموذج. مش تشخيص ومش نصيحة طبية.',
      saved='المسودة اتحفظت على الجهاز ده.', restored='المسودة اترجعت من الجهاز ده.', download='الملخّص اتنزّل.',
      downloadname='atlas-case-summary.txt', questions='أسئلة تاخدها معاك', sev_none='مش محدد',
