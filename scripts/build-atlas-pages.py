@@ -894,7 +894,8 @@ BRIEF = {
      'Every figure below was measured on the live site at atlasworkbench.pages.dev on 15 December 2026. Where something was not verified, the page says which part.',
      'The problem statements are written from the user\u2019s side. They are not interview transcripts: no user interviews have been run yet, and this page does not pretend otherwise.',
      'There is no market size, no revenue model, no pricing and no roadmap on this page, because none of them exist yet.',
-     'Each tool runs in the browser, in English and in Arabic, with no account, no server and no database behind it.'],
+     'Each tool runs in the browser, in English and in Arabic, with no account, no server and no database behind it.',
+     'A project page\u2019s own files, the HTML with its CSS and its script, come to 14 to 18 KB compressed (measured on the built bundle on 15 December 2026), and none of them loads a framework or a web font.'],
    labels=dict(problem='The problem, from the user\u2019s side', does='What the demo does today',
                measured='What was measured on 15 December 2026', missing='What is missing'),
    items=[
@@ -967,7 +968,8 @@ BRIEF = {
      'كل رقم هنا اتقاس على الموقع الحقيقي على atlasworkbench.pages.dev في ١٥ ديسمبر ٢٠٢٦. وأي حاجة ما اتأكدتش، الصفحة بتقول الجزء اللي ما اتأكدش.',
      'وصف المشكلة مكتوب من ناحية المستخدم. مش نص مقابلة: مفيش مقابلات مستخدمين اتعملت لسه، والصفحة مش بتدّعي غير كده.',
      'مفيش حجم سوق ولا نموذج إيراد ولا تسعير ولا خطة طريق على الصفحة دي، لأن ولا واحد منهم موجود لسه.',
-     'كل أداة بتشتغل جوه المتصفح، بالعربي والإنجليزي، من غير حساب ولا سيرفر ولا قاعدة بيانات وراها.'],
+     'كل أداة بتشتغل جوه المتصفح، بالعربي والإنجليزي، من غير حساب ولا سيرفر ولا قاعدة بيانات وراها.',
+     'ملفات صفحة المشروع نفسها، الـHTML مع الـCSS والسكربت بتاعها، بتيجي في ١٤ لـ ١٨ كيلوبايت مضغوطة (اتقاس على البيلد في ١٥ ديسمبر ٢٠٢٦)، ومفيش فيها فريمورك ولا خط ويب.'],
    labels=dict(problem='المشكلة، من ناحية المستخدم', does='الأداة بتعمل إيه النهاردة',
                measured='اللي اتقاس في ١٥ ديسمبر ٢٠٢٦', missing='الناقص'),
    items=[
