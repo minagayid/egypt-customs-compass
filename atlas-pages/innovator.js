@@ -79,7 +79,10 @@
       b.textContent = has ? L('added', 'In dossier') : L('attach', 'Add to dossier');
       b.disabled = !!has;
       b.addEventListener('click', function () {
-        dossier.push(keep(p)); writeArr(DSTORE, dossier);
+        /* another tab may have written since this one loaded: merge, do not overwrite */
+        dossier = readArr(DSTORE);
+        if (!dossier.some(function (d) { return d.doi === p.doi; })) dossier.push(keep(p));
+        writeArr(DSTORE, dossier);
         b.textContent = L('added', 'In dossier'); b.disabled = true; paintDossier();
       });
       acts.appendChild(b); li.appendChild(acts); listEl.appendChild(li);
@@ -123,7 +126,8 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.addEventListener('click', function () {
-        dossier.splice(i, 1); writeArr(DSTORE, dossier); paintDossier();
+        dossier = readArr(DSTORE).filter(function (d) { return !(d.doi && d.doi === p.doi); });
+        writeArr(DSTORE, dossier); paintDossier();
         say(dstatus, L('removed', 'Removed from the dossier.'), 'ok');
       });
       li.appendChild(b); dlist.appendChild(li);

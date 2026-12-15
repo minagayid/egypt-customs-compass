@@ -343,7 +343,7 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.addEventListener('click', function () {
-        sheet.splice(i, 1); saveSheet(); sheetRows();
+        sheet = JSON.parse(localStorage.getItem(SHEET) || '[]'); sheet.splice(i, 1); saveSheet(); sheetRows();
         status.textContent = L('removed', 'Line removed.'); status.setAttribute('data-state', '');
       });
       li.appendChild(b);
@@ -395,6 +395,7 @@
   if (addBtn) addBtn.addEventListener('click', function () {
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
     var cif = num(inv) + num(frt) + num(ins);
+    sheet = (function () { try { var v = JSON.parse(localStorage.getItem(SHEET) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
     sheet.push({ code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
                  year: selected.year, page: selected.page, eff: selected.eff, cif: cif });
     saveSheet(); sheetRows();
