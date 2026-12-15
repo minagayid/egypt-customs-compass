@@ -121,6 +121,13 @@ def demo_homzdoctor(t):
         <button type="button" data-v="65+" aria-pressed="false">{t['age5']}</button>
       </div>
     </div>
+    <div class="field" style="margin-top:14px"><label>{t['sex_label']}</label>
+      <div class="chips" id="hd-sex" role="group" aria-label="{t['sex_label']}">
+        <button type="button" data-v="f" aria-pressed="false">{t['sex_f']}</button>
+        <button type="button" data-v="m" aria-pressed="false">{t['sex_m']}</button>
+        <button type="button" data-v="n" aria-pressed="false">{t['sex_n']}</button>
+      </div>
+    </div>
     <div class="row two" style="margin-top:16px">
       <div class="field"><label for="hd-main">{t['main_label']}</label>
         <input id="hd-main" type="text" placeholder="{t['main_ph']}" autocomplete="off"></div>
@@ -133,8 +140,35 @@ def demo_homzdoctor(t):
           <option value="d4">{t['d4']}</option>
         </select></div>
     </div>
-    <div class="field" style="margin-top:16px"><label for="hd-notes">{t['notes_label']}</label>
-      <textarea id="hd-notes" placeholder="{t['notes_ph']}"></textarea></div>
+    <div class="row two" style="margin-top:14px">
+      <div class="field"><label>{t['onset_label']}</label>
+        <div class="chips" id="hd-onset" role="group" aria-label="{t['onset_label']}">
+          <button type="button" data-v="sudden" aria-pressed="false">{t['onset_sudden']}</button>
+          <button type="button" data-v="gradual" aria-pressed="false">{t['onset_gradual']}</button>
+        </div></div>
+      <div class="field"><label for="hd-sev">{t['sev_label']} <span class="hint" id="hd-sev-val">–</span></label>
+        <div class="slider"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="{t['sev_label']}"></div></div>
+    </div>
+    <div class="row two" style="margin-top:14px">
+      <div class="field"><label for="hd-worse">{t['worse_label']}</label><input id="hd-worse" type="text" autocomplete="off"></div>
+      <div class="field"><label for="hd-better">{t['better_label']}</label><input id="hd-better" type="text" autocomplete="off"></div>
+    </div>
+    <div class="field" style="margin-top:16px"><label>{t['symptoms_label']}</label>
+      <div class="chips" id="hd-sym" role="group" aria-label="{t['symptoms_label']}">
+        <button type="button" data-v="fever" aria-pressed="false">{t['sym1']}</button>
+        <button type="button" data-v="cough" aria-pressed="false">{t['sym2']}</button>
+        <button type="button" data-v="swelling" aria-pressed="false">{t['sym3']}</button>
+        <button type="button" data-v="rash" aria-pressed="false">{t['sym4']}</button>
+        <button type="button" data-v="dizzy" aria-pressed="false">{t['sym5']}</button>
+        <button type="button" data-v="vomit" aria-pressed="false">{t['sym6']}</button>
+        <button type="button" data-v="tired" aria-pressed="false">{t['sym7']}</button>
+      </div></div>
+    <div class="field" style="margin-top:16px"><label for="hd-meds">{t['meds_label']}</label>
+      <textarea id="hd-meds" placeholder="{t['meds_ph']}"></textarea></div>
+    <div class="row two" style="margin-top:14px">
+      <div class="field"><label for="hd-allergy">{t['allergy_label']}</label><input id="hd-allergy" type="text" autocomplete="off"></div>
+      <div class="field"><label for="hd-history">{t['history_label']}</label><input id="hd-history" type="text" autocomplete="off"></div>
+    </div>
     <div style="margin-top:16px"><label class="sub" style="display:block;margin-bottom:4px">{t['have_label']}</label>
       <div id="hd-have">
         <label class="check"><input type="checkbox" value="photos"><span>{t['h1']}</span></label>
@@ -154,6 +188,7 @@ def demo_homzdoctor(t):
       <div class="actions" style="margin-top:12px">
         <button class="btn small" id="hd-copy" type="button">{t['copy']}</button>
         <button class="btn ghost small" id="hd-download" type="button">{t['download']}</button>
+        <button class="btn ghost small" id="hd-print" type="button">{t['print']}</button>
       </div>
     </div>
   </div>
@@ -317,14 +352,20 @@ PROJECTS = [
      eyebrow='Structured intake', h1='HomzDoctor', lede='A structured intake that turns a few answers into one clean summary you can hand to a clinician. It is a sample form, and it says so.',
      tags=['Sample form', 'Works offline'], t=dict(demo_title='Case intake', offline='offline · sample',
         age_label='Age band', age1='0–1', age2='2–11', age3='12–17', age4='18–64', age5='65+',
+        sex_label='Sex', sex_f='Female', sex_m='Male', sex_n='Rather not say',
         main_label='Main concern', main_ph='knee pain when climbing stairs', dur_label='How long',
         choose='Choose one', d1='Under 24 hours', d2='1–7 days', d3='1–4 weeks', d4='Longer than a month',
-        notes_label='Anything else worth knowing', notes_ph='What makes it better or worse, what has already been tried…',
+        onset_label='How it started', onset_sudden='Suddenly', onset_gradual='Gradually', sev_label='How bad right now',
+        worse_label='Worse with', better_label='Better with', symptoms_label='Anything else going on',
+        sym1='Fever', sym2='Cough', sym3='Swelling', sym4='Rash', sym5='Dizziness', sym6='Vomiting', sym7='Unusual tiredness',
+        meds_label='Medicines taken now', meds_ph='Name, dose and how often, one per line',
+        allergy_label='Allergies', history_label='Long-term conditions',
         have_label='What you already have', h1='Photos', h2='Lab or test results', h3='A list of medicines', h4='Past history',
-        build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary', download='Download .txt'),
+        build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary', download='Download .txt', print='Print'),
      notes=[('What this does', ['Turns the answers into one ordered summary a clinician can read in a few seconds.',
         'Runs entirely in this browser: nothing is uploaded, saved to an account or sent anywhere.',
-        'Lists what is missing so the next conversation starts with the gaps named.']),
+        'Names what is still missing, and ends with the questions to bring to the visit.',
+        'Prints on one page for a paper hand-over.']),
        ('What it does not do', ['It does not diagnose, triage, score severity or recommend treatment. There is no clinical claim anywhere on this page.',
         'It is not a medical device and it is not a substitute for seeing a clinician.',
         'The example case is a sample; the form is the product.']),
@@ -333,14 +374,20 @@ PROJECTS = [
      eyebrow='استمارة منظّمة', h1='HomzDoctor', lede='استمارة منظّمة بتحوّل كام إجابة لملخّص واحد نضيف تسلّمه للطبيب. دي استمارة نموذج، وبتقول كده بصراحة.',
      tags=['استمارة نموذج', 'بتشتغل أوفلاين'], t=dict(demo_title='استمارة الحالة', offline='أوفلاين · نموذج',
         age_label='الفئة العمرية', age1='٠–١', age2='٢–١١', age3='١٢–١٧', age4='١٨–٦٤', age5='+٦٥',
+        sex_label='النوع', sex_f='أنثى', sex_m='ذكر', sex_n='مش عايز أقول',
         main_label='الشكوى الأساسية', main_ph='وجع في الركبة وقت طلوع السلالم', dur_label='بقالها قد إيه',
         choose='اختار واحدة', d1='أقل من ٢٤ ساعة', d2='من يوم لأسبوع', d3='من أسبوع لأربع أسابيع', d4='أكتر من شهر',
-        notes_label='أي حاجة تانية تستاهل تتقال', notes_ph='إيه اللي بيخفف أو بيزود، وإيه اللي اتجرب قبل كده…',
+        onset_label='بدأت إزاي', onset_sudden='مرة واحدة', onset_gradual='بالراحة', sev_label='شدة الوجع دلوقتي',
+        worse_label='بيزيد مع', better_label='بيخف مع', symptoms_label='في حاجة تانية',
+        sym1='سخونية', sym2='كحة', sym3='تورم', sym4='طفح', sym5='دوخة', sym6='ترجيع', sym7='تعب غير معتاد',
+        meds_label='أدوية بتاخدها دلوقتي', meds_ph='الاسم والجرعة وكل قد إيه، كل واحد في سطر',
+        allergy_label='حساسية', history_label='أمراض مزمنة',
         have_label='إيه اللي معاك دلوقتي', h1='صور', h2='تحاليل أو نتايج', h3='قايمة أدوية', h4='تاريخ مرضي',
-        build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص', download='نزّل ملف نصي'),
+        build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص', download='نزّل ملف نصي', print='اطبع'),
      notes=[('الصفحة دي بتعمل إيه', ['بتحوّل الإجابات لملخّص مرتّب يقدر الطبيب يقراه في كام ثانية.',
         'كل حاجة بتحصل جوه المتصفح: مفيش رفع، مفيش حساب، مفيش إرسال لأي مكان.',
-        'بتسمّي الناقص، فالمرة الجاية تبدأ بالنقط اللي محتاجة تتكمّل.']),
+        'بتسمّي الناقص، وبتخلّص بالأسئلة اللي تاخدها معاك للزيارة.',
+        'بتتطبع في صفحة واحدة لو محتاج تسلّمها ورق.']),
        ('الصفحة دي مش بتعمل إيه', ['مش بتشخّص ولا بتصنّف خطورة ولا بتقترح علاج. مفيش أي ادعاء إكلينيكي في الصفحة.',
         'مش جهاز طبي ومش بديل عن زيارة الطبيب.',
         'الحالة المعروضة نموذج؛ المنتج هو الاستمارة.']),
@@ -615,11 +662,19 @@ I18N = {
      h_age='Age band', h_concern='Main concern', h_dur='Duration', h_notes='Notes', h_have='Attached', h_missing='Still missing',
      none='none given', sample='Sample intake summary. Not a diagnosis and not medical advice.',
      saved='Draft saved on this device.', restored='Draft restored from this device.', download='Summary downloaded.',
-     downloadname='atlas-case-summary.txt', questions='Questions to bring'),
+     downloadname='atlas-case-summary.txt', questions='Questions to bring', sev_none='not stated',
+     h_reason='REASON FOR VISIT', h_history='HISTORY', h_onset='Onset', h_sev='Severity', h_worse='Worse with', h_better='Better with',
+     h_symptoms='Other symptoms', h_meds='MEDICINES', h_allergy='ALLERGIES', h_past='PAST HISTORY',
+     q1='What is most likely going on?', q2='Do I need any test, and which one?', q3='What should I do if it gets worse before the next visit?'),
    'ar': dict(need='ضيف الفئة العمرية والشكوى الأساسية الأول.', built='الملخّص جاهز. مفيش حاجة طلعت من الصفحة دي.',
      copy='اتنسخ الملخّص.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', reset='اتفضّى.',
      h_age='الفئة العمرية', h_concern='الشكوى الأساسية', h_dur='المدة', h_notes='ملاحظات', h_have='مرفق', h_missing='لسه ناقص',
-     none='مفيش', sample='ملخّص استمارة نموذج. مش تشخيص ومش نصيحة طبية.')},
+     none='مفيش', sample='ملخّص استمارة نموذج. مش تشخيص ومش نصيحة طبية.',
+     saved='المسودة اتحفظت على الجهاز ده.', restored='المسودة اترجعت من الجهاز ده.', download='الملخّص اتنزّل.',
+     downloadname='atlas-case-summary.txt', questions='أسئلة تاخدها معاك', sev_none='مش محدد',
+     h_reason='سبب الزيارة', h_history='القصة المرضية', h_onset='البداية', h_sev='الشدة', h_worse='بيزيد مع', h_better='بيخف مع',
+     h_symptoms='أعراض تانية', h_meds='الأدوية', h_allergy='الحساسية', h_past='التاريخ المرضي',
+     q1='إيه اللي غالباً بيحصل؟', q2='محتاج تحليل؟ وإيه هو؟', q3='أعمل إيه لو الحالة زادت قبل الزيارة الجاية؟')},
  'procad': {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.'),
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.')},

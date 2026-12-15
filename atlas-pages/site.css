@@ -231,3 +231,13 @@ footer.site .fine{margin-top:22px;padding-top:16px;border-top:1px solid var(--li
 .kw span{font-size:12px;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:3px 9px}
 .reflist{margin:0;padding-inline-start:18px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 .reflist li{margin-bottom:6px}
+
+/* HomzDoctor: the summary is the only thing on the printed page */
+@media print{
+  header, nav, footer, .hero, .band, .demo-top, .actions, .status, .chips, .field, .slider, .check{display:none !important}
+  .demo, .demo-body{border:0 !important;padding:0 !important;background:#fff !important}
+  .demo-body > *:not(#hd-out){display:none !important}
+  #hd-out{display:block !important;border:0 !important;padding:0 !important}
+  #hd-out h4{color:#000}
+  #hd-out pre{font-size:12px;white-space:pre-wrap}
+}

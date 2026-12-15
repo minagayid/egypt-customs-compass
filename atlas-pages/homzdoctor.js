@@ -1,102 +1,194 @@
 'use strict';
+/* HomzDoctor: a structured intake that a clinician can read in ten seconds.
+   It is a sample form. It does not diagnose, triage or advise, and nothing
+   leaves the device. */
 (function () {
-  var t = window.atlasI18n();
-  var age = document.getElementById('hd-age'), main = document.getElementById('hd-main');
-  var dur = document.getElementById('hd-dur'), notes = document.getElementById('hd-notes');
-  var have = document.getElementById('hd-have'), build = document.getElementById('hd-build');
-  var reset = document.getElementById('hd-reset'), status = document.getElementById('hd-status');
-  var out = document.getElementById('hd-out'), text = document.getElementById('hd-text'), copy = document.getElementById('hd-copy');
-  var download = document.getElementById('hd-download');
-  if (!age || !build) return;
-  var chosen = '';
-  var DRAFT = 'atlas.homzdoctor.draft.v1';
+  var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
+  function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
+  var main = document.getElementById('hd-main');
+  if (!main) return;
+  var dur = document.getElementById('hd-dur'), sev = document.getElementById('hd-sev'), sevVal = document.getElementById('hd-sev-val');
+  var worse = document.getElementById('hd-worse'), better = document.getElementById('hd-better');
+  var meds = document.getElementById('hd-meds'), allergy = document.getElementById('hd-allergy'), history = document.getElementById('hd-history');
+  var age = document.getElementById('hd-age'), sex = document.getElementById('hd-sex'), onset = document.getElementById('hd-onset'), sym = document.getElementById('hd-sym');
+  var have = document.getElementById('hd-have');
+  var buildBtn = document.getElementById('hd-build'), resetBtn = document.getElementById('hd-reset');
+  var statusEl = document.getElementById('hd-status'), out = document.getElementById('hd-out'), textEl = document.getElementById('hd-text');
+  var copyBtn = document.getElementById('hd-copy'), dlBtn = document.getElementById('hd-download'), printBtn = document.getElementById('hd-print');
+  var STORE = 'atlas.homzdoctor.draft.v2';
+  var timer = null;
 
-  Array.prototype.forEach.call(age.querySelectorAll('button'), function (b) {
-    b.addEventListener('click', function () {
-      chosen = chosen === b.getAttribute('data-v') ? '' : b.getAttribute('data-v');
-      Array.prototype.forEach.call(age.querySelectorAll('button'), function (x) {
-        x.setAttribute('aria-pressed', String(x.getAttribute('data-v') === chosen));
-      });
-      saveDraft();
-    });
-  });
-  function setStatus(m, s) { status.textContent = m || ''; status.setAttribute('data-state', s || ''); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(m, s) { statusEl.textContent = m || ''; statusEl.setAttribute('data-state', s || ''); }
 
-  function saveDraft() {
-    var draft = { age: chosen, main: main.value, dur: dur.value, notes: notes.value,
-      have: Array.prototype.filter.call(have.querySelectorAll('input'), function (i) { return i.checked; })
-        .map(function (i) { return i.value; }) };
-    try { localStorage.setItem(DRAFT, JSON.stringify(draft)); } catch (e) {}
+  function pressed(group) {
+    if (!group) return '';
+    var b = group.querySelector('button[aria-pressed="true"]');
+    return b ? b.getAttribute('data-v') : '';
   }
-  function loadDraft() {
-    var draft = null;
-    try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) {}
-    if (!draft) return;
-    chosen = draft.age || '';
-    main.value = draft.main || ''; dur.value = draft.dur || ''; notes.value = draft.notes || '';
-    Array.prototype.forEach.call(age.querySelectorAll('button'), function (x) {
-      x.setAttribute('aria-pressed', String(x.getAttribute('data-v') === chosen));
+  function pressedAll(group) {
+    if (!group) return [];
+    return Array.prototype.map.call(group.querySelectorAll('button[aria-pressed="true"]'), function (b) { return b.getAttribute('data-v'); });
+  }
+  function labelOf(group, v) {
+    if (!group || !v) return '';
+    var b = group.querySelector('button[data-v="' + v + '"]');
+    return b ? b.textContent.trim() : v;
+  }
+  function checkedHave() {
+    if (!have) return [];
+    return Array.prototype.map.call(have.querySelectorAll('input:checked'), function (i) {
+      var lab = i.parentNode.querySelector('span');
+      return lab ? lab.textContent.trim() : i.value;
     });
-    Array.prototype.forEach.call(have.querySelectorAll('input'), function (i) {
-      i.checked = (draft.have || []).indexOf(i.value) !== -1;
+  }
+  function missingHave() {
+    if (!have) return [];
+    return Array.prototype.map.call(have.querySelectorAll('input:not(:checked)'), function (i) {
+      var lab = i.parentNode.querySelector('span');
+      return lab ? lab.textContent.trim() : i.value;
     });
-    if (chosen || main.value || notes.value) setStatus(t.restored);
+  }
+
+  function draft() {
+    return {
+      age: pressed(age), sex: pressed(sex), onset: pressed(onset), symptoms: pressedAll(sym),
+      main: main.value, dur: dur ? dur.value : '', sev: sev ? Number(sev.value) : 0,
+      worse: worse.value, better: better.value, meds: meds.value, allergy: allergy.value, history: history.value,
+      have: Array.prototype.map.call(have ? have.querySelectorAll('input') : [], function (i) { return i.checked ? i.value : ''; }).filter(Boolean)
+    };
+  }
+  function persist() {
+    clearTimeout(timer);
+    timer = setTimeout(function () { try { localStorage.setItem(STORE, JSON.stringify(draft())); } catch (e) {} }, 400);
+  }
+  function restore() {
+    var d;
+    try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { d = null; }
+    if (!d) return false;
+    [[age, d.age], [sex, d.sex], [onset, d.onset]].forEach(function (pair) {
+      if (!pair[0] || !pair[1]) return;
+      var b = pair[0].querySelector('button[data-v="' + pair[1] + '"]');
+      if (b) b.setAttribute('aria-pressed', 'true');
+    });
+    if (sym && d.symptoms) d.symptoms.forEach(function (v) {
+      var b = sym.querySelector('button[data-v="' + v + '"]');
+      if (b) b.setAttribute('aria-pressed', 'true');
+    });
+    main.value = d.main || '';
+    if (dur) dur.value = d.dur || '';
+    if (sev) { sev.value = d.sev || 0; }
+    if (sevVal) sevVal.textContent = (sev && sev.value !== '0') ? sev.value + '/10' : L('sev_none', 'not stated');
+    worse.value = d.worse || ''; better.value = d.better || '';
+    meds.value = d.meds || ''; allergy.value = d.allergy || ''; history.value = d.history || '';
+    if (have && d.have) d.have.forEach(function (v) {
+      var i = have.querySelector('input[value="' + v + '"]');
+      if (i) i.checked = true;
+    });
+    return !!(d.main || d.age);
   }
 
   function summary() {
-    var durText = dur.options[dur.selectedIndex] ? dur.options[dur.selectedIndex].textContent : '';
-    var allItems = Array.prototype.map.call(have.querySelectorAll('input'), function (i) { return i.parentNode.textContent.trim(); });
-    var haveList = Array.prototype.filter.call(have.querySelectorAll('input'), function (i) { return i.checked; })
-      .map(function (i) { return i.parentNode.textContent.trim(); });
-    var missing = allItems.filter(function (x) { return haveList.indexOf(x) === -1; });
+    var d = draft();
+    var who = [labelOf(age, d.age), labelOf(sex, d.sex)].filter(Boolean).join(', ');
+    var when = labelOf(dur ? dur.parentNode.querySelector('select') : null, '') || '';
+    var durLabel = dur && dur.selectedIndex > 0 ? dur.options[dur.selectedIndex].textContent.trim() : L('none', 'not stated');
     var lines = [];
-    lines.push(t.sample);
+    lines.push(L('sample', 'Sample intake summary. Not a diagnosis and not medical advice.'));
+    lines.push('Atlas Workbench · HomzDoctor · ' + new Date().toISOString().slice(0, 16).replace('T', ' '));
     lines.push('');
-    lines.push(t.h_age + ': ' + chosen);
-    lines.push(t.h_concern + ': ' + ((main.value || '').trim() || t.none));
-    lines.push(t.h_dur + ': ' + (dur.value ? durText : t.none));
-    lines.push(t.h_notes + ': ' + ((notes.value || '').trim() || t.none));
-    lines.push(t.h_have + ': ' + (haveList.length ? haveList.join(', ') : t.none));
-    lines.push(t.h_missing + ': ' + (missing.length ? missing.join(', ') : t.none));
-    if (missing.length) {
-      lines.push('');
-      lines.push(t.questions + ':');
-      missing.forEach(function (m, i) { lines.push('  ' + (i + 1) + '. ' + m); });
+    lines.push(L('h_reason', 'REASON FOR VISIT'));
+    lines.push('  ' + (who ? who + '. ' : '') + (d.main || L('none', 'not stated')) + ' · ' + durLabel + '.');
+    lines.push('');
+    lines.push(L('h_history', 'HISTORY'));
+    lines.push('  ' + L('h_onset', 'Onset') + ': ' + (labelOf(onset, d.onset) || L('none', 'not stated')) +
+      '. ' + L('h_sev', 'Severity') + ': ' + (d.sev ? d.sev + '/10' : L('none', 'not stated')) + '.');
+    if (d.worse) lines.push('  ' + L('h_worse', 'Worse with') + ': ' + d.worse + '.');
+    if (d.better) lines.push('  ' + L('h_better', 'Better with') + ': ' + d.better + '.');
+    var syms = (d.symptoms || []).map(function (v) { return labelOf(sym, v); }).filter(Boolean);
+    lines.push('  ' + L('h_symptoms', 'Other symptoms') + ': ' + (syms.length ? syms.join(', ') : L('none', 'none given')) + '.');
+    lines.push('');
+    lines.push(L('h_meds', 'MEDICINES'));
+    lines.push('  ' + (d.meds || L('none', 'none given')));
+    lines.push(L('h_allergy', 'ALLERGIES'));
+    lines.push('  ' + (d.allergy || L('none', 'none given')));
+    lines.push(L('h_past', 'PAST HISTORY'));
+    lines.push('  ' + (d.history || L('none', 'none given')));
+    lines.push('');
+    lines.push(L('h_have', 'ATTACHED'));
+    var got = checkedHave();
+    lines.push('  ' + (got.length ? got.join(', ') : L('none', 'none given')));
+    var gone = missingHave();
+    if (gone.length) {
+      lines.push(L('h_missing', 'STILL MISSING'));
+      lines.push('  ' + gone.join(', '));
     }
+    lines.push('');
+    lines.push(L('questions', 'Questions to bring'));
+    [L('q1', 'What is most likely going on?'), L('q2', 'Do I need any test, and which one?'),
+     L('q3', 'What should I do if it gets worse before the next visit?')].forEach(function (x, i) {
+      lines.push('  ' + (i + 1) + '. ' + x);
+    });
     return lines.join('\n');
   }
 
-  build.addEventListener('click', function () {
-    if (!chosen || !(main.value || '').trim()) { setStatus(t.need, 'error'); return; }
-    text.textContent = summary();
+  function build() {
+    var d = draft();
+    if (!d.age || !d.main.trim()) { say(L('need', 'Add an age band and a main concern first.'), 'error'); (d.age ? main : (age ? age.querySelector('button') : main)).focus(); return; }
+    textEl.textContent = summary();
     out.hidden = false;
-    setStatus(t.built, 'ok');
-    out.scrollIntoView({ block: 'nearest' });
-  });
+    say(L('built', 'Summary built. Nothing left this page.'), 'ok');
+  }
 
-  reset.addEventListener('click', function () {
-    chosen = ''; main.value = ''; dur.value = ''; notes.value = '';
-    Array.prototype.forEach.call(age.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', 'false'); });
-    Array.prototype.forEach.call(have.querySelectorAll('input'), function (x) { x.checked = false; });
-    out.hidden = true;
-    try { localStorage.removeItem(DRAFT); } catch (e) {}
-    setStatus(t.reset);
-  });
+  function toggleGroup(group) {
+    if (!group) return;
+    Array.prototype.forEach.call(group.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () {
+        var multi = group.id === 'hd-sym';
+        var on = b.getAttribute('aria-pressed') === 'true';
+        if (!multi) Array.prototype.forEach.call(group.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', String(multi ? !on : true));
+        persist();
+      });
+    });
+  }
+  [age, sex, onset, sym].forEach(toggleGroup);
 
-  copy.addEventListener('click', function () {
-    window.atlasCopy(text.textContent, function () { setStatus(t.copy, 'ok'); }, function () { setStatus(t.copyfail, 'error'); });
+  if (sev) sev.addEventListener('input', function () {
+    sevVal.textContent = sev.value === '0' ? L('sev_none', 'not stated') : sev.value + '/10';
+    persist();
   });
-  if (download) download.addEventListener('click', function () {
-    var blob = new Blob([text.textContent], { type: 'text/plain;charset=utf-8' });
+  [main, worse, better, meds, allergy, history].forEach(function (el) { if (el) el.addEventListener('input', persist); });
+  if (dur) dur.addEventListener('change', persist);
+  if (have) Array.prototype.forEach.call(have.querySelectorAll('input'), function (i) { i.addEventListener('change', persist); });
+
+  buildBtn.addEventListener('click', build);
+  if (resetBtn) resetBtn.addEventListener('click', function () {
+    [age, sex, onset, sym].forEach(function (g) {
+      if (g) Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+    });
+    [main, worse, better, meds, allergy, history].forEach(function (el) { if (el) el.value = ''; });
+    if (dur) dur.selectedIndex = 0;
+    if (sev) { sev.value = 0; sevVal.textContent = L('sev_none', 'not stated'); }
+    if (have) Array.prototype.forEach.call(have.querySelectorAll('input'), function (i) { i.checked = false; });
+    out.hidden = true; textEl.textContent = '';
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    say(L('reset', 'Cleared.'), '');
+    main.focus();
+  });
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    window.atlasCopy(textEl.textContent, function () { say(L('copy', 'Summary copied.'), 'ok'); }, function () { say(L('copyfail', 'Copy failed. Select the text and copy it by hand.'), 'error'); });
+  });
+  if (dlBtn) dlBtn.addEventListener('click', function () {
+    var blob = new Blob([textEl.textContent], { type: 'text/plain;charset=utf-8' });
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = t.downloadname || 'case-summary.txt';
+    a.href = URL.createObjectURL(blob); a.download = L('downloadname', 'atlas-case-summary.txt');
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-    setStatus(t.download, 'ok');
+    say(L('download', 'Summary downloaded.'), 'ok');
   });
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
 
-  [main, notes].forEach(function (el) { el.addEventListener('input', saveDraft); });
-  dur.addEventListener('change', saveDraft);
-  have.addEventListener('change', saveDraft);
-  loadDraft();
+  if (restore()) say(L('restored', 'Draft restored from this device.'), '');
+  if (sevVal) sevVal.textContent = (sev && sev.value !== '0') ? sev.value + '/10' : L('sev_none', 'not stated');
 })();
