@@ -48,7 +48,7 @@
   }
   function keep(p) {
     return { title: p.title, doi: p.doi, year: p.year, iso: p.iso, journal: p.journal,
-             author: p.author, authors: p.authors, type: p.type, cited: p.cited };
+             author: p.author, authors: p.authors, type: p.type, cited: p.cited, added: stamp().slice(0, 10) };
   }
 
   function renderResults() {
@@ -278,6 +278,26 @@
   emptyBtn.addEventListener('click', function () {
     dossier = []; writeArr(DSTORE, dossier); paintDossier(); renderResults();
     say(dstatus, L('removed', 'Dossier emptied.'), 'ok');
+  });
+  function dossierCsv() {
+    var rows = [['title', 'first_author', 'author_count', 'journal', 'year', 'type', 'doi', 'cited_by', 'added']];
+    dossier.forEach(function (p) {
+      rows.push([p.title, p.author || '', String(p.authors || 1), p.journal || '', p.year || '', p.type || '',
+                 p.doi || '', String(p.cited || 0), p.added || '']);
+    });
+    return rows.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n') + '\r\n';
+  }
+  var csvBtn = document.getElementById('iv-csv');
+  if (csvBtn) csvBtn.addEventListener('click', function () {
+    if (!dossier.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
+    var blob = new Blob(['\ufeff' + dossierCsv()], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = L('csvname', 'atlas-innovator-dossier.csv');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    say(dstatus, L('csvdone', 'Dossier downloaded as CSV.'), 'ok');
   });
   if (dlBtn) dlBtn.addEventListener('click', function () {
     var blob = new Blob([dossierText()], { type: 'text/plain;charset=utf-8' });
