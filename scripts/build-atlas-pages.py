@@ -280,7 +280,21 @@ def demo_customs(t):
     </div>
     <p class="status" id="cc-status" role="status" aria-live="polite"></p>
     <div class="actions" id="cc-actions" hidden style="margin-top:6px">
+      <button class="btn small" id="cc-add" type="button">{t['add_line']}</button>
       <button class="btn ghost small" id="cc-download" type="button">{t['download']}</button>
+    </div>
+    <div class="out" id="cc-sheet" hidden style="margin-top:16px">
+      <h4>{t['sheet_title']}</h4>
+      <ul class="sheetlist" id="cc-sheet-body"></ul>
+      <dl class="kv" style="margin-top:12px">
+        <dt>{t['s_total']}</dt><dd><span id="cc-sheet-total">0.00</span> EGP</dd>
+        <dt>{t['s_count']}</dt><dd><span id="cc-sheet-count">0</span></dd>
+      </dl>
+      <p class="sub" style="margin-top:8px">{t['sheet_note']}</p>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn small" id="cc-sheet-csv" type="button">{t['s_csv']}</button>
+        <button class="btn ghost small" id="cc-sheet-clear" type="button">{t['s_clear']}</button>
+      </div>
     </div>
     <div style="margin-top:18px">
       <h4 class="sub" style="margin:0 0 6px;font-weight:650;color:var(--ink)">{t['missing_title']}</h4>
@@ -452,7 +466,11 @@ PROJECTS = [
         no_duty='The duty amount is not calculated here. It depends on the declaration and the assessment, and this page will not guess it.',
         missing_title='What a declaration still needs',
         m1='Commercial invoice with the exporter\u2019s details', m2='Bill of lading or airway bill', m3='Packing list with quantities and weights',
-        m4='Certificate of origin for any preferential rate', m5='A classification you can defend, not just a heading', download='Download the worksheet'),
+        m4='Certificate of origin for any preferential rate', m5='A classification you can defend, not just a heading', download='Download the worksheet',
+        add_line='Add this line', sheet_title='Worksheet', s_total='Total customs value', s_count='Lines',
+        sheet_note='Customs value only. The duty amount is not calculated here: it depends on the declaration and the assessment.',
+        s_csv='Download CSV', s_clear='Clear worksheet',
+),
      notes=[('What this does', ['Reads the ordinary import rate for a small set of commodity codes from the Egyptian Customs tariff, with the gazette page and effective date for each.',
         'Adds invoice, freight and insurance to give the customs value, and shows the arithmetic it used.',
         'Keeps the checklist of what a real declaration still needs, on screen, while you fill the numbers.']),
@@ -471,7 +489,11 @@ PROJECTS = [
         no_duty='قيمة الضريبة مش محسوبة هنا. بتتحدد بالإقرار والتقييم، والصفحة دي مش هتخمّنها.',
         missing_title='الإقرار لسه محتاج إيه',
         m1='فاتورة تجارية ببيانات المصدّر', m2='بوليصة شحن أو بوليصة جوية', m3='قايمة تعبئة بالكميات والأوزان',
-        m4='شهادة منشأ لأي سعر تفضيلي', m5='تصنيف تقدر تدافع عنه، مش مجرد بند', download='نزّل ورقة العمل'),
+        m4='شهادة منشأ لأي سعر تفضيلي', m5='تصنيف تقدر تدافع عنه، مش مجرد بند', download='نزّل ورقة العمل',
+        add_line='ضيف البند ده', sheet_title='ورقة العمل', s_total='إجمالي القيمة الجمركية', s_count='عدد البنود',
+        sheet_note='القيمة الجمركية بس. مبلغ الضريبة مش محسوب هنا: بيتحدد بالإقرار والتقييم.',
+        s_csv='نزّل CSV', s_clear='فضّي الورقة',
+),
      notes=[('الصفحة دي بتعمل إيه', ['بتقرا سعر الاستيراد العادي لمجموعة صغيرة من البنود من التعريفة الجمركية المصرية، مع صفحة الجريدة وتاريخ السريان لكل بند.',
         'بتجمع الفاتورة والشحن والتأمين لطلوع القيمة الجمركية، وبتعرض الحسبة اللي استخدمتها.',
         'بتحفظ قايمة اللي الإقرار الحقيقي لسه محتاجه، على الشاشة، وانت بتكتب الأرقام.']),
@@ -712,10 +734,15 @@ I18N = {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
      partial='Fill invoice, freight and insurance to see the customs value.', missing='{n} items still open', allset='Every item on the checklist is ticked.',
      egp='{v} EGP', nomatch='No line in the recorded set matches that.', count='{n} lines recorded', picked='{code} selected.',
-     download='Worksheet downloaded.', downloadname='atlas-tariff-worksheet.txt'),
+     download='Line note downloaded.', downloadname='atlas-tariff-line.txt',
+     added='Line added to the worksheet.', removed='Line removed.', csvdone='Worksheet downloaded as CSV.',
+     csvname='atlas-tariff-worksheet.csv', remove='Remove'),
    'ar': dict(pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
      partial='املا الفاتورة والشحن والتأمين عشان تشوف القيمة الجمركية.', missing='{n} بند لسه مفتوح', allset='كل بنود القايمة متأشّرة.',
-     egp='{v} جنيه')},
+     egp='{v} جنيه', nomatch='مفيش بند في المسجّل بيطابق ده.', count='{n} بند مسجّل', picked='اتختار {code}.',
+     download='مذكرة البند اتنزّلت.', downloadname='atlas-tariff-line.txt',
+     added='البند اتضاف لورقة العمل.', removed='البند اتشال.', csvdone='ورقة العمل اتنزّلت CSV.',
+     csvname='atlas-tariff-worksheet.csv', remove='شيل')},
 }
 
 def project_page(lang, p):

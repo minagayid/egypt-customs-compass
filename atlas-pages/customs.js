@@ -205,8 +205,17 @@
   var inv = document.getElementById('cc-inv'), frt = document.getElementById('cc-frt'), ins = document.getElementById('cc-ins');
   var missing = document.getElementById('cc-missing'), mcount = document.getElementById('cc-missing-count');
   var actions = document.getElementById('cc-actions'), download = document.getElementById('cc-download');
+  var sheetBox = document.getElementById('cc-sheet'), sheetList = document.getElementById('cc-sheet-body');
+  var sheetTotal = document.getElementById('cc-sheet-total'), sheetCount = document.getElementById('cc-sheet-count');
+  var addBtn = document.getElementById('cc-add'), csvBtn = document.getElementById('cc-sheet-csv'), clearBtn = document.getElementById('cc-sheet-clear');
+  var SHEET = 'atlas.customs.sheet.v1';
   var selected = null;
+  var sheet = (function () {
+    try { var v = JSON.parse(localStorage.getItem(SHEET) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  })();
+  function saveSheet() { try { localStorage.setItem(SHEET, JSON.stringify(sheet)); } catch (e) {} }
 
+  function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function label(r) { return LANG === 'ar' ? r.ar : r.en; }
   function money(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -320,6 +329,40 @@
     mcount.textContent = open ? fmt(t.missing, { n: open }) : t.allset;
   }
 
+  function sheetRows() {
+    sheetList.innerHTML = '';
+    sheetBox.hidden = !sheet.length;
+    var total = 0;
+    sheet.forEach(function (row, i) {
+      total += row.cif;
+      var li = document.createElement('li');
+      li.innerHTML = '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
+        '<span class="srate">' + row.rate + '%</span>' +
+        '<span class="sval">' + money(row.cif) + ' EGP</span></div>' +
+        '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
+      b.addEventListener('click', function () {
+        sheet.splice(i, 1); saveSheet(); sheetRows();
+        status.textContent = L('removed', 'Line removed.'); status.setAttribute('data-state', '');
+      });
+      li.appendChild(b);
+      sheetList.appendChild(li);
+    });
+    sheetTotal.textContent = money(total);
+    sheetCount.textContent = String(sheet.length);
+  }
+  function sheetCsv() {
+    var rows = [['code', 'description', 'published_rate_percent', 'customs_value_egp', 'gazette_year', 'gazette_page', 'effective_from']];
+    sheet.forEach(function (row) {
+      rows.push([row.code, row.en, String(row.rate), row.cif.toFixed(2), String(row.year), String(row.page), row.eff]);
+    });
+    var total = sheet.reduce(function (a, r) { return a + r.cif; }, 0);
+    rows.push(['', 'TOTAL customs value (duty not calculated)', '', total.toFixed(2), '', '', '']);
+    return rows.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n') + '\r\n';
+  }
   function worksheet() {
     var a = num(inv), b = num(frt), c = num(ins);
     var lines = ['Atlas Workbench · Customs Compass worksheet · ' + new Date().toISOString().slice(0, 10), ''];
@@ -349,6 +392,26 @@
     return lines.join('\n');
   }
 
+  if (addBtn) addBtn.addEventListener('click', function () {
+    if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
+    var cif = num(inv) + num(frt) + num(ins);
+    sheet.push({ code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
+                 year: selected.year, page: selected.page, eff: selected.eff, cif: cif });
+    saveSheet(); sheetRows();
+    status.textContent = L('added', 'Line added to the worksheet.'); status.setAttribute('data-state', 'ok');
+  });
+  if (csvBtn) csvBtn.addEventListener('click', function () {
+    var blob = new Blob(['\ufeff' + sheetCsv()], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = L('csvname', 'atlas-tariff-worksheet.csv');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    status.textContent = L('csvdone', 'Worksheet downloaded as CSV.'); status.setAttribute('data-state', 'ok');
+  });
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    sheet = []; saveSheet(); sheetRows();
+    status.textContent = L('removed', 'Worksheet cleared.'); status.setAttribute('data-state', '');
+  });
   search.addEventListener('input', drawList);
   [inv, frt, ins].forEach(function (el) { el.addEventListener('input', paintValue); });
   missing.addEventListener('change', paintMissing);
@@ -360,5 +423,5 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     status.textContent = t.download; status.setAttribute('data-state', 'ok');
   });
-  drawList(); paintValue(); paintMissing();
+  drawList(); paintValue(); paintMissing(); sheetRows();
 })();
