@@ -237,7 +237,7 @@
                    draft: d, summary: textEl.textContent });
     writeCases(list.slice(0, 10));
     paintCases();
-    say(L('saved', 'Case saved on this device.'), 'ok');
+    say(L('case_saved', 'Case saved on this device.'), 'ok');
   });
 
   paintCases();
