@@ -194,9 +194,15 @@ def demo_homzdoctor(t):
       <pre id="hd-text"></pre>
       <div class="actions" style="margin-top:12px">
         <button class="btn small" id="hd-copy" type="button">{t['copy']}</button>
+        <button class="btn ghost small" id="hd-save" type="button">{t['save_case']}</button>
         <button class="btn ghost small" id="hd-download" type="button">{t['download']}</button>
         <button class="btn ghost small" id="hd-print" type="button">{t['print']}</button>
       </div>
+    </div>
+    <div class="out" id="hd-cases" hidden style="margin-top:12px">
+      <h4>{t['cases_title']}</h4>
+      <ul class="sheetlist" id="hd-cases-list"></ul>
+      <p class="sub" style="margin-top:10px">{t['cases_note']}</p>
     </div>
   </div>
 </div>'''
@@ -400,10 +406,12 @@ PROJECTS = [
         meds_label='Medicines taken now', meds_ph='Name, dose and how often, one per line',
         allergy_label='Allergies', history_label='Long-term conditions',
         have_label='What you already have', h1='Photos', h2='Lab or test results', h3='A list of medicines', h4='Past history',
-        build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary', download='Download .txt', print='Print'),
+        build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary', download='Download .txt', print='Print',
+        save_case='Save this case', cases_title='Saved cases', cases_note='Saved in this browser only, up to ten cases. Opening one fills the form again.'),
      notes=[('What this does', ['Turns the answers into one ordered summary a clinician can read in a few seconds.',
         'Runs entirely in this browser: nothing is uploaded, saved to an account or sent anywhere.',
         'Names what is still missing, and ends with the questions to bring to the visit.',
+        'Keeps up to ten cases in this browser, so a carer can come back to each person\u2019s form.',
         'Prints on one page for a paper hand-over.']),
        ('What it does not do', ['It does not diagnose, triage, score severity or recommend treatment. There is no clinical claim anywhere on this page.',
         'It is not a medical device and it is not a substitute for seeing a clinician.',
@@ -422,10 +430,12 @@ PROJECTS = [
         meds_label='أدوية بتاخدها دلوقتي', meds_ph='الاسم والجرعة وكل قد إيه، كل واحد في سطر',
         allergy_label='حساسية', history_label='أمراض مزمنة',
         have_label='إيه اللي معاك دلوقتي', h1='صور', h2='تحاليل أو نتايج', h3='قايمة أدوية', h4='تاريخ مرضي',
-        build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص', download='نزّل ملف نصي', print='اطبع'),
+        build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص', download='نزّل ملف نصي', print='اطبع',
+        save_case='احفظ الحالة دي', cases_title='حالات محفوظة', cases_note='محفوظة في المتصفح ده بس، لحد عشر حالات. لما تفتح واحدة الاستمارة بترجع زي ما كانت.'),
      notes=[('الصفحة دي بتعمل إيه', ['بتحوّل الإجابات لملخّص مرتّب يقدر الطبيب يقراه في كام ثانية.',
         'كل حاجة بتحصل جوه المتصفح: مفيش رفع، مفيش حساب، مفيش إرسال لأي مكان.',
         'بتسمّي الناقص، وبتخلّص بالأسئلة اللي تاخدها معاك للزيارة.',
+        'بتحفظ لحد عشر حالات في المتصفح ده، فلو بتتابع أكتر من شخص ترجع لاستمارة كل واحد.',
         'بتتطبع في صفحة واحدة لو محتاج تسلّمها ورق.']),
        ('الصفحة دي مش بتعمل إيه', ['مش بتشخّص ولا بتصنّف خطورة ولا بتقترح علاج. مفيش أي ادعاء إكلينيكي في الصفحة.',
         'مش جهاز طبي ومش بديل عن زيارة الطبيب.',
@@ -724,7 +734,8 @@ I18N = {
      downloadname='atlas-case-summary.txt', questions='Questions to bring', sev_none='not stated',
      h_reason='REASON FOR VISIT', h_history='HISTORY', h_onset='Onset', h_sev='Severity', h_worse='Worse with', h_better='Better with',
      h_symptoms='Other symptoms', h_meds='MEDICINES', h_allergy='ALLERGIES', h_past='PAST HISTORY',
-     q1='What is most likely going on?', q2='Do I need any test, and which one?', q3='What should I do if it gets worse before the next visit?'),
+     q1='What is most likely going on?', q2='Do I need any test, and which one?', q3='What should I do if it gets worse before the next visit?',
+     open_case='Open', remove='Remove', opened='Case opened on this device.', case_removed='Case removed.', need_build='Build the summary first.'),
    'ar': dict(need='ضيف الفئة العمرية والشكوى الأساسية الأول.', built='الملخّص جاهز. مفيش حاجة طلعت من الصفحة دي.',
      copy='اتنسخ الملخّص.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', reset='اتفضّى.',
      h_age='الفئة العمرية', h_concern='الشكوى الأساسية', h_dur='المدة', h_notes='ملاحظات', h_have='المرفق', h_missing='لسه ناقص',
@@ -733,7 +744,8 @@ I18N = {
      downloadname='atlas-case-summary.txt', questions='أسئلة تاخدها معاك', sev_none='مش محدد',
      h_reason='سبب الزيارة', h_history='القصة المرضية', h_onset='البداية', h_sev='الشدة', h_worse='بيزيد مع', h_better='بيخف مع',
      h_symptoms='أعراض تانية', h_meds='الأدوية', h_allergy='الحساسية', h_past='التاريخ المرضي',
-     q1='إيه اللي غالباً بيحصل؟', q2='محتاج تحليل؟ وإيه هو؟', q3='أعمل إيه لو الحالة زادت قبل الزيارة الجاية؟')},
+     q1='إيه اللي غالباً بيحصل؟', q2='محتاج تحليل؟ وإيه هو؟', q3='أعمل إيه لو الحالة زادت قبل الزيارة الجاية؟',
+     open_case='افتح', remove='شيل', opened='الحالة اتفتحت على الجهاز ده.', case_removed='الحالة اتشالت.', need_build='طلّع الملخّص الأول.')},
  'procad': {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
      closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',

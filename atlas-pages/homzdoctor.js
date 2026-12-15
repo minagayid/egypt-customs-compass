@@ -15,7 +15,8 @@
   var buildBtn = document.getElementById('hd-build'), resetBtn = document.getElementById('hd-reset');
   var statusEl = document.getElementById('hd-status'), out = document.getElementById('hd-out'), textEl = document.getElementById('hd-text');
   var copyBtn = document.getElementById('hd-copy'), dlBtn = document.getElementById('hd-download'), printBtn = document.getElementById('hd-print');
-  var STORE = 'atlas.homzdoctor.draft.v2';
+  var saveBtn = document.getElementById('hd-save'), casesBox = document.getElementById('hd-cases'), casesList = document.getElementById('hd-cases-list');
+  var STORE = 'atlas.homzdoctor.draft.v2', CASES = 'atlas.homzdoctor.cases.v1';
   var timer = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -66,9 +67,11 @@
     clearTimeout(timer);
     timer = setTimeout(function () { try { localStorage.setItem(STORE, JSON.stringify(draft())); } catch (e) {} }, 400);
   }
-  function restore() {
-    var d;
-    try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { d = null; }
+  function readCases() {
+    try { var v = JSON.parse(localStorage.getItem(CASES) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function writeCases(v) { try { localStorage.setItem(CASES, JSON.stringify(v)); } catch (e) {} }
+  function applyDraft(d) {
     if (!d) return false;
     [[age, d.age], [sex, d.sex], [onset, d.onset]].forEach(function (pair) {
       if (!pair[0] || !pair[1]) return;
@@ -85,11 +88,45 @@
     if (sevVal) sevVal.textContent = (sev && sev.value !== '0') ? sev.value + '/10' : L('sev_none', 'not stated');
     worse.value = d.worse || ''; better.value = d.better || '';
     meds.value = d.meds || ''; allergy.value = d.allergy || ''; history.value = d.history || '';
-    if (have && d.have) d.have.forEach(function (v) {
-      var i = have.querySelector('input[value="' + v + '"]');
-      if (i) i.checked = true;
-    });
+    if (have) {
+      Array.prototype.forEach.call(have.querySelectorAll('input'), function (i) { i.checked = false; });
+      (d.have || []).forEach(function (v) {
+        var i = have.querySelector('input[value="' + v + '"]');
+        if (i) i.checked = true;
+      });
+    }
     return !!(d.main || d.age);
+  }
+  function restore() {
+    var d;
+    try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { d = null; }
+    return applyDraft(d);
+  }
+  function paintCases() {
+    if (!casesBox || !casesList) return;
+    var list = readCases();
+    casesBox.hidden = !list.length;
+    casesList.innerHTML = '';
+    list.forEach(function (c) {
+      var li = document.createElement('li');
+      li.innerHTML = '<div class="sline"><span>' + esc(c.label) + '</span><span class="sval">' + esc(c.at) + '</span></div>';
+      var open = document.createElement('button');
+      open.type = 'button'; open.className = 'btn ghost small'; open.textContent = L('open_case', 'Open');
+      open.addEventListener('click', function () {
+        applyDraft(c.draft); textEl.textContent = c.summary; out.hidden = false;
+        try { localStorage.setItem(STORE, JSON.stringify(c.draft)); } catch (e) {}
+        say(L('opened', 'Case opened on this device.'), 'ok');
+        main.focus();
+      });
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'btn ghost small'; del.textContent = L('remove', 'Remove');
+      del.addEventListener('click', function () {
+        writeCases(readCases().filter(function (x) { return x.id !== c.id; }));
+        paintCases(); say(L('case_removed', 'Case removed.'), '');
+      });
+      li.appendChild(open); li.appendChild(del);
+      casesList.appendChild(li);
+    });
   }
 
   function summary() {
@@ -192,7 +229,18 @@
     say(L('download', 'Summary downloaded.'), 'ok');
   });
   if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  if (saveBtn) saveBtn.addEventListener('click', function () {
+    if (out.hidden) { say(L('need_build', 'Build the summary first.'), 'error'); return; }
+    var d = draft();
+    var list = readCases();
+    list.unshift({ id: String(Date.now()), at: now(), label: [labelOf(age, d.age), d.main].filter(Boolean).join(' · ') || L('none', 'not stated'),
+                   draft: d, summary: textEl.textContent });
+    writeCases(list.slice(0, 10));
+    paintCases();
+    say(L('saved', 'Case saved on this device.'), 'ok');
+  });
 
+  paintCases();
   if (restore()) say(L('restored', 'Draft restored from this device.'), '');
   if (sevVal) sevVal.textContent = (sev && sev.value !== '0') ? sev.value + '/10' : L('sev_none', 'not stated');
 })();
