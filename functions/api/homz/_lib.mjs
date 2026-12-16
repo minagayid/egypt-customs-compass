@@ -280,6 +280,20 @@ export const HAVE = ['photos', 'labs', 'meds', 'history'];
 const text = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
 const lines = (value, max) => String(value == null ? '' : value).split(/\r?\n/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, max);
 
+// The field asks for one medicine per line, but people also write a list on a
+// single line. Split on a comma or semicolon that is followed by a word, so a
+// dose like "1,000 mg" stays with the medicine it belongs to.
+export function splitMedicines(value, max = 12) {
+  const out = [];
+  for (const line of String(value == null ? '' : value).split(/\r?\n/)) {
+    for (const part of line.split(/[;,]+\s*(?=[^\d\s])/)) {
+      const clean = part.replace(/\s+/g, ' ').trim();
+      if (clean) out.push(clean);
+    }
+  }
+  return out.slice(0, max);
+}
+
 export function validateIntake(input) {
   const source = input && typeof input === 'object' ? input : {};
   const intake = {
@@ -292,7 +306,7 @@ export function validateIntake(input) {
     worse: text(source.worse, 160),
     better: text(source.better, 160),
     symptoms: Array.isArray(source.symptoms) ? [...new Set(source.symptoms.filter((s) => SYMPTOMS.includes(s)))] : [],
-    meds: lines(source.meds, 12),
+    meds: splitMedicines(source.meds, 12),
     allergies: text(source.allergies, 200),
     history: text(source.history, 240),
     have: Array.isArray(source.have) ? [...new Set(source.have.filter((s) => HAVE.includes(s)))] : [],
@@ -453,6 +467,11 @@ export async function lookupMedicines(names) {
   // mention in a label, not a severity grade.
   const interactions = [];
   const labels = rows.filter((r) => r.status === 'matched');
+  const unresolved = rows.filter((r) => r.status !== 'matched').map((r) => r.input);
+  // The pairwise check needs two recognised medicines. When it cannot run, the
+  // case says so and names what was not recognised, instead of reporting a skip
+  // that reads like a pass.
+  const check = { ran: false, listed: rows.length, recognised: labels.length, unresolved, reason: labels.length < 2 ? (rows.length < 2 ? 'one-medicine' : 'not-enough-recognised') : null };
   if (labels.length >= 2) {
     let checked = 0;
     for (const row of labels) {
@@ -485,10 +504,13 @@ export async function lookupMedicines(names) {
       steps.push({ step: 'fda-label', ok: true, detail: row.name });
     }
     steps.push({ step: 'fda-interactions', ok: checked > 0, detail: String(interactions.length) });
+    check.ran = true;
+    check.labelsRead = checked;
+    check.pairs = interactions.length;
   } else {
-    steps.push({ step: 'fda-interactions', ok: true, detail: 'skipped-fewer-than-two' });
+    steps.push({ step: 'fda-interactions', ok: false, detail: 'not-run-two-recognised-medicines-needed' });
   }
-  return { rows, interactions: interactions.slice(0, 8), steps };
+  return { rows, interactions: interactions.slice(0, 8), steps, check };
 }
 
 /* ------------------------------------------------------------- prepared */

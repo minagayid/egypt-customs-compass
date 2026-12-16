@@ -25,6 +25,9 @@ const T = {
     'note.converted': 'Converted to the unit of the interval.',
     'note.not-in-table': 'Not one of the values this page interprets. A clinician reads it.',
     'med.matched': 'resolved', 'med.not-found': 'not found in RxNav', 'med.unavailable': 'RxNav unreachable',
+    'medCheck.notRun': 'The label check across medicines did not run: it needs two medicines recognised by name.',
+    'medCheck.unresolved': 'not recognised',
+    'detail.not-run-two-recognised-medicines-needed': 'Not run: two recognised medicines are needed.',
     'prov.intake': 'Form validated', 'prov.labs': 'Lab values interpreted', 'prov.rxnav-name': 'Medicine name resolved',
     'prov.fda-label': 'Product label read', 'prov.fda-interactions': 'Label mentions checked', 'prov.images': 'Photographs stored',
     statusWaiting: 'Waiting for a clinician',
@@ -73,6 +76,9 @@ const T = {
     'note.converted': 'اتحوّل لوحدة المدى.',
     'note.not-in-table': 'مش من القيم اللي الصفحة بتفسّرها. الدكتور هو اللي يقراها.',
     'med.matched': 'اتعرّف عليه', 'med.not-found': 'مش موجود في RxNav', 'med.unavailable': 'RxNav مش متاح',
+    'medCheck.notRun': 'فحص ذكر الأدوية في النشرة ما اشتغلش: محتاج دوائين اتعرّف عليهم بالاسم.',
+    'medCheck.unresolved': 'ما اتعرّفش عليهم',
+    'detail.not-run-two-recognised-medicines-needed': 'ما اشتغلش: محتاج دوائين متعرّف عليهم.',
     'prov.intake': 'الاستمارة اتأكدت', 'prov.labs': 'التحاليل اتفسّرت', 'prov.rxnav-name': 'اسم الدواء اتعرّف عليه',
     'prov.fda-label': 'نشرة الدواء اتقرت', 'prov.fda-interactions': 'اتفحص ذكر الدوا التاني', 'prov.images': 'الصور اتخزنت',
     statusWaiting: 'مستنية مراجعة الدكتور',
@@ -169,6 +175,10 @@ export function renderCase(record, options = {}) {
     if (meds && meds.interactions && meds.interactions.length) {
       out.push(`<div class="hd-alert"><b>${esc(t('interactionWarn'))}</b><ul class="dlist">${meds.interactions.map((i) => `<li><b>${esc((i.pair || []).join(' + '))}</b><br><span class="sub">${esc(i.excerpt || '')}</span><br><span class="sub mono">${esc(i.source || '')}</span></li>`).join('')}</ul></div>`);
     }
+    if (meds && meds.check && !meds.check.ran) {
+      const names = (meds.check.unresolved || []).join(', ');
+      out.push(`<p class="sub hd-boundary" data-check="not-run">${esc(t('medCheck.notRun'))}${names ? ` ${esc(t('medCheck.unresolved'))}: ${esc(names)}.` : ''}</p>`);
+    }
   }
   out.push('</section>');
 
@@ -213,7 +223,8 @@ export function renderCase(record, options = {}) {
     if (step.startsWith('rxnav')) return 'rxnav.nlm.nih.gov';
     return p.source || '';
   };
-  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(p.detail || '')}</td></tr>`).join('');
+  const detailText = (detail) => { const key = 'detail.' + (detail || ''); const value = t(key); return value === key ? (detail || '') : value; };
+  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(detailText(p.detail))}</td></tr>`).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
   <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lWhen'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
 
