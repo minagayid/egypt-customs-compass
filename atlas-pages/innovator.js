@@ -384,6 +384,7 @@
   var run = document.getElementById('pd-run'), clear = document.getElementById('pd-clear');
   var statusEl = document.getElementById('pd-status'), out = document.getElementById('pd-out');
   var draftEl = document.getElementById('pd-draft'), metaEl = document.getElementById('pd-meta'), serveEl = document.getElementById('pd-serve');
+  var cutEl = document.getElementById('pd-cut');
   var busy = false, tick = null;
 
   function fill(s, v) { return String(s).replace(/\{n\}/g, v).replace(/\{s\}/g, v); }
@@ -402,6 +403,9 @@
 
   function render(d) {
     draftEl.textContent = d.draft || '';
+    /* The adapter stops at its token limit, which can land mid-sentence. Say so under
+       the draft instead of letting a cut-off sentence read as a fault. */
+    if (cutEl) cutEl.hidden = /[.!?\u061F]\s*$/.test(draftEl.textContent);
     /* Seconds stay in the page language; the served-by label is English text, so it
        keeps its own left-to-right run and does not get reordered inside Arabic. */
     metaEl.textContent = typeof d.seconds === 'number' ? fill(L('pd_ready', 'Draft ready in {n}s.'), d.seconds) : '';
@@ -450,7 +454,7 @@
 
   run.addEventListener('click', go);
   clear.addEventListener('click', function () {
-    brief.value = ''; out.hidden = true; draftEl.textContent = ''; metaEl.textContent = ''; serveEl.textContent = ''; say('', ''); brief.focus();
+    brief.value = ''; out.hidden = true; draftEl.textContent = ''; metaEl.textContent = ''; serveEl.textContent = ''; if (cutEl) cutEl.hidden = true; say('', ''); brief.focus();
   });
   brief.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); go(); } });
 })();

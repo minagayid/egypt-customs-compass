@@ -97,6 +97,7 @@ def demo_innovator(t):
     <p class="status" id="pd-status" role="status" aria-live="polite"></p>
     <div class="out" id="pd-out" hidden>
       <p class="pd-draft" id="pd-draft" lang="en" dir="ltr"></p>
+      <p class="pd-cut" id="pd-cut" hidden>{t['pd_cut']}</p>
       <p class="pd-meta" id="pd-meta"></p>
       <p class="pd-serve" id="pd-serve" lang="en" dir="ltr"></p>
     </div>
@@ -404,6 +405,7 @@ PROJECTS = [
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier',
         opts='Options', opts_note='dates, type, sort, results',
         pd_title='Patent draft', pd_note='Describe the invention in a sentence or two. The model writes a first claim set, in English, for you to check.',
+        pd_cut='The model stops at its token limit, so the last sentence is unfinished.',
         pd_rule='The model reads English only. Write the brief in English; the draft comes back in English.',
         pd_label='What does it do? (write in English)', pd_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
         pd_run='Write a draft', pd_clear='Clear',
@@ -429,6 +431,7 @@ PROJECTS = [
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف',
         opts='خيارات', opts_note='التواريخ، النوع، الترتيب',
         pd_title='مسوّدة براءة', pd_note='اوصف الاختراع في جملة أو جملتين. الموديل بيكتب مسوّدة أولى بالإنجليزي، وإنت تراجعها.',
+        pd_cut='الموديل بيقف عند حد التوكنز، فآخر جملة ناقصة.',
         pd_rule='الموديل بيقرا إنجليزي بس. اكتب الوصف بالإنجليزي، والمسوّدة هترجع بالإنجليزي.',
         pd_label='بيعمل إيه؟ (اكتب بالإنجليزي)', pd_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
         pd_run='اكتب المسوّدة', pd_clear='فضّي',
