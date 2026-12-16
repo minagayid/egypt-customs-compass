@@ -39,6 +39,11 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
   Cross-Origin-Opener-Policy: same-origin
   Access-Control-Allow-Origin: *
 
+# GenoPedia live lookup: its own strict CSP, same-origin API only.
+/genopedia/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Site assets change with every deploy: revalidate, never pin.
 /site/*
   Cache-Control: public, max-age=0, must-revalidate
@@ -150,6 +155,22 @@ Sitemap: https://atlasworkbench.pages.dev/sitemap.xml
 
 with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     pages = make_pages(root)
+
+    # GenoPedia live lookup: the route itself is generated (it keeps the site
+    # navigation, canonical and language switch), and the viewer's own files are
+    # copied beside it. atlas-genopedia/index.html is not used; the generated
+    # page mounts the viewer.
+    genopedia = root / 'atlas-genopedia'
+    assert genopedia.is_dir()
+    for path in sorted(genopedia.rglob('*')):
+        if not path.is_file() or path.name in {'README.md', 'index.html'}:
+            continue
+        rel = str(path.relative_to(genopedia))
+        if path.suffix in {'.css', '.mjs', '.js', '.svg', '.txt', ''}:
+            pages['genopedia/' + rel] = path.read_text(encoding='utf-8')
+        else:
+            pages['genopedia/' + rel] = path.read_bytes()
+
     for name, content in sorted(pages.items()):
         z.writestr(name, content)
 

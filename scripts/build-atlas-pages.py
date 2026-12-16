@@ -905,8 +905,15 @@ I18N = {
 
 def project_page(lang, p):
     d = p[lang]; t = d['t']; pre = '/ar' if lang == 'ar' else ''
-    demo = {'innovator': demo_innovator, 'genopedia': demo_genopedia, 'homzdoctor': demo_homzdoctor,
-            'procad': demo_procad, 'customs': demo_customs}[p['key']](t)
+    if p['key'] == 'genopedia':
+        # The live protein lookup owns this route: a mount point, its stylesheet
+        # and its module. It keeps the page's navigation and language switch.
+        demo = ('<link rel="stylesheet" href="/genopedia/profile.css">'
+                '<div id="profile"></div>'
+                '<script type="module" src="/genopedia/profile.mjs"></script>')
+    else:
+        demo = {'innovator': demo_innovator, 'homzdoctor': demo_homzdoctor,
+                'procad': demo_procad, 'customs': demo_customs}[p['key']](t)
     tags = ''.join(f'<span class="tag {"sample" if p["key"]=="homzdoctor" else ""}">{x}</span>' for x in d['tags'])
     host = SRC.get(p['key'], '')
     notes = ''
