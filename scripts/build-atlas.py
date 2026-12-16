@@ -11,6 +11,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from html import escape
 from sys import argv
 from importlib import import_module
+import hashlib
 import json
 
 make_pages = import_module('build-atlas-pages').make_pages
@@ -168,6 +169,24 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         name = str(path.relative_to(hub_site))
         if path.suffix in {'.html', '.css'}:
             z.writestr(name, path.read_text(encoding='utf-8').replace('{{V}}', version))
+        else:
+            z.write(path, name)
+
+    # The HomzDoctor case service pages and the ProCAD scan page: committed
+    # HTML and scripts this build owns. Their own hash keeps their URLs fresh.
+    homz = root / 'atlas-homz'
+    assert homz.is_dir()
+    homz_version = hashlib.sha1()
+    for path in sorted(homz.rglob('*')):
+        if path.is_file() and path.suffix in {'.js', '.mjs', '.css', '.html'}:
+            homz_version.update(path.read_bytes())
+    homz_version = homz_version.hexdigest()[:8]
+    for path in sorted(homz.rglob('*')):
+        if not path.is_file() or path.is_symlink():
+            continue
+        name = str(path.relative_to(homz))
+        if path.suffix in {'.html', '.css', '.js', '.mjs'}:
+            z.writestr(name, path.read_text(encoding='utf-8').replace('{{V}}', homz_version))
         else:
             z.write(path, name)
 

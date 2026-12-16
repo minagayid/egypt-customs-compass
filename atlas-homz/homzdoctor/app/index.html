@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-page="/homzdoctor/app/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>HomzDoctor · prepare a case for a clinician</title>
+<meta name="description" content="Fill one structured intake, attach lab values and photographs, and get a prepared case a clinician can review and answer.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
+<link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
+<link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/homzdoctor/clinic/" data-nav="clinic">Clinician page</a>
+    <a class="chip-link" href="/ar/homzdoctor/app/" hreflang="ar" lang="ar">العربية</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">HomzDoctor · case intake</p>
+  <h1>Prepare a case for a clinician</h1>
+  <p class="lede">Answer the intake, add any lab values and a photograph, and this page prepares one structured case: the values are read against reference intervals, the medicines are looked up and checked for interactions, and what is still missing is written down. A clinician then reviews it on their own page.</p>
+  <p class="hd-boundary">This prepares a case for a clinician. It does not diagnose, it is not a medical device, and nothing here is certified. If this is an emergency, contact emergency services.</p>
+</section>
+
+<div id="hd-form-view" hidden>
+  <form id="hd-form" novalidate>
+    <section class="hd-card">
+      <div class="hd-card-head"><h2>1 · The concern</h2></div>
+      <div class="field">
+        <label for="hd-main">Main concern</label>
+        <input id="hd-main" type="text" placeholder="knee pain when climbing stairs" autocomplete="off" maxlength="240">
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label id="hd-age-label">Age band</label>
+        <div class="chips" id="hd-age" data-chips="single" role="group" aria-labelledby="hd-age-label">
+          <button type="button" data-v="0-1" aria-pressed="false">0–1</button>
+          <button type="button" data-v="2-11" aria-pressed="false">2–11</button>
+          <button type="button" data-v="12-17" aria-pressed="false">12–17</button>
+          <button type="button" data-v="18-64" aria-pressed="false">18–64</button>
+          <button type="button" data-v="65+" aria-pressed="false">65 and over</button>
+        </div>
+      </div>
+      <div class="row tight" style="margin-top:14px">
+        <div class="field"><label for="hd-dur">Going on for</label>
+          <select id="hd-dur">
+            <option value="">Choose one</option>
+            <option value="d1">Under 24 hours</option>
+            <option value="d2">1–7 days</option>
+            <option value="d3">1–4 weeks</option>
+            <option value="d4">Longer than a month</option>
+          </select></div>
+        <div class="field"><label for="hd-sev">How bad, 0 to 10 <span class="hint" id="hd-sev-val">0</span></label>
+          <div class="slider" style="margin-top:0"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="How bad, 0 to 10"></div></div>
+      </div>
+    </section>
+
+    <section class="hd-card">
+      <details class="adv"><summary>More details <span class="adv-note">sex, onset, symptoms, medicines, allergies, history</span></summary><div class="adv-body">
+      <div class="row two">
+        <div class="field"><label id="hd-sex-label">Sex</label>
+          <div class="chips" id="hd-sex" data-chips="single" role="group" aria-labelledby="hd-sex-label">
+            <button type="button" data-v="f" aria-pressed="false">Female</button>
+            <button type="button" data-v="m" aria-pressed="false">Male</button>
+            <button type="button" data-v="n" aria-pressed="false">Rather not say</button>
+          </div></div>
+        <div class="field"><label id="hd-onset-label">How it started</label>
+          <div class="chips" id="hd-onset" data-chips="single" role="group" aria-labelledby="hd-onset-label">
+            <button type="button" data-v="sudden" aria-pressed="false">Suddenly</button>
+            <button type="button" data-v="gradual" aria-pressed="false">Gradually</button>
+          </div></div>
+      </div>
+      <div class="row two" style="margin-top:14px">
+        <div class="field"><label for="hd-worse">Worse with</label><input id="hd-worse" type="text" autocomplete="off" maxlength="160"></div>
+        <div class="field"><label for="hd-better">Better with</label><input id="hd-better" type="text" autocomplete="off" maxlength="160"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label id="hd-sym-label">Anything else going on</label>
+        <div class="chips" id="hd-sym" data-chips="multi" role="group" aria-labelledby="hd-sym-label">
+          <button type="button" data-v="fever" aria-pressed="false">Fever</button>
+          <button type="button" data-v="cough" aria-pressed="false">Cough</button>
+          <button type="button" data-v="swelling" aria-pressed="false">Swelling</button>
+          <button type="button" data-v="rash" aria-pressed="false">Rash</button>
+          <button type="button" data-v="dizzy" aria-pressed="false">Dizziness</button>
+          <button type="button" data-v="vomit" aria-pressed="false">Vomiting</button>
+          <button type="button" data-v="tired" aria-pressed="false">Unusual tiredness</button>
+        </div></div>
+      <div class="field" style="margin-top:14px"><label for="hd-meds">Medicines taken now</label>
+        <textarea id="hd-meds" rows="3" placeholder="One per line, with the dose if you know it"></textarea></div>
+      <div class="row two" style="margin-top:14px">
+        <div class="field"><label for="hd-allergy">Allergies</label><input id="hd-allergy" type="text" autocomplete="off" maxlength="200"></div>
+        <div class="field"><label for="hd-history">Long-term conditions</label><input id="hd-history" type="text" autocomplete="off" maxlength="240"></div>
+      </div>
+    </div></details>
+    </section>
+
+    <section class="hd-card">
+      <div class="hd-card-head"><h2>3 · Lab values</h2><span class="tag">optional</span></div>
+      <p class="sub">Type the name and the number from the report. Values are compared with published adult reference intervals; the laboratory's own interval still governs.</p>
+      <div id="hd-labs"></div>
+      <datalist id="hd-lab-names">
+        <option value="Hemoglobin"></option><option value="WBC"></option><option value="Platelets"></option>
+        <option value="CRP"></option><option value="Glucose"></option><option value="HbA1c"></option>
+        <option value="Creatinine"></option><option value="TSH"></option><option value="Ferritin"></option>
+        <option value="Sodium"></option><option value="Potassium"></option><option value="ALT"></option>
+      </datalist>
+      <div class="actions" style="margin-top:10px"><button class="btn ghost small" id="hd-add-lab" type="button">Add a value</button></div>
+    </section>
+
+    <section class="hd-card">
+      <div class="hd-card-head"><h2>4 · A photograph</h2><span class="tag">optional</span></div>
+      <p class="sub">Up to two photographs, resized in this browser before they are sent. Do not photograph anything you would not want a clinician to store.</p>
+      <label class="btn ghost small" for="hd-photos">Choose photographs</label>
+      <input id="hd-photos" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
+      <ul class="hd-photos" id="hd-photo-list"></ul>
+    </section>
+
+    <section class="hd-card hd-consent">
+      <p class="sub">Your answers and photographs are stored on this site's server so a clinician can review them, and you can delete the case from your own page at any time.</p>
+      <p class="hd-boundary">Not a diagnosis. Not a medical device. Nothing here is certified.</p>
+    </section>
+
+    <div class="actions">
+      <button class="btn" id="hd-submit" type="submit">Prepare the case</button>
+      <a class="btn ghost" href="/homzdoctor/">About HomzDoctor</a>
+    </div>
+    <p class="sub" id="hd-form-note" style="margin-top:10px"></p>
+  </form>
+</div>
+
+<div id="hd-case-view" hidden>
+  <div id="hd-banner"></div>
+  <p class="sub" id="hd-meta" style="margin:10px 0 14px"></p>
+  <div id="hd-case"></div>
+  <div id="hd-corrections" hidden>
+    <p class="sub" id="hd-corrections-note">Fix what the clinician listed, then send the case back.</p>
+    <button class="btn" id="hd-edit" type="button">Correct and resend</button>
+  </div>
+  <div class="actions">
+    <button class="btn ghost small" id="hd-poll" type="button" hidden>Check for the review</button>
+    <button class="btn ghost small" id="hd-print" type="button">Print</button>
+    <button class="btn ghost small" id="hd-new" type="button">Start a new case</button>
+    <button class="btn ghost small" id="hd-delete" type="button">Delete this case</button>
+  </div>
+</div>
+
+<p class="status" id="hd-live" role="status" aria-live="polite"></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">HomzDoctor prepares a case for a clinician. It does not diagnose. Not affiliated with any government body or medical device certification.</p>
+</div></footer>
+<script type="module" src="/homzdoctor/app.js?v={{V}}"></script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+// The clinician's page: sign in, read the queue, approve a case or write down
+// what needs correcting. Every decision is stored on the server with the
+// reviewer's name and time, and the person sees it on their own page.
+import { renderCase, statusBanner, t, esc, when, lang } from './render.js';
+
+const $ = (id) => document.getElementById(id);
+const state = { clinician: null, cases: [], selected: null, corrections: [], mode: null };
+
+const live = $('hd-live');
+function say(message, bad) {
+  live.textContent = message || '';
+  live.dataset.state = bad ? 'bad' : message ? 'ok' : '';
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...options });
+  let data = {};
+  try { data = await response.json(); } catch {}
+  return { ok: response.ok, status: response.status, data };
+}
+
+/* ---------------------------------------------------------------- views */
+function panel(name) {
+  for (const id of ['hd-signin-view', 'hd-setup-view', 'hd-queue-view', 'hd-detail-view']) $(id).hidden = id !== name;
+  if (name === 'hd-queue-view') $('hd-detail-view').hidden = true;
+}
+
+function signedIn(name) {
+  $('hd-who').textContent = name ? (lang === 'ar' ? `مسجّل باسم ${name}` : `Signed in as ${name}`) : '';
+  $('hd-signout').hidden = !name;
+}
+
+/* ------------------------------------------------------------------ auth */
+$('hd-signin-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const email = $('hd-email').value.trim();
+  const password = $('hd-password').value;
+  if (!email || !password) return say(lang === 'ar' ? 'اكتب الإيميل والباسورد.' : 'Enter the email and the password.', true);
+  say(lang === 'ar' ? 'بيدخل…' : 'Signing in…');
+  const result = await api('/api/homz/clinic/login', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }),
+  });
+  if (!result.ok) return say(result.data.message || (lang === 'ar' ? 'الدخول مش نافع.' : 'That sign-in did not work.'), true);
+  $('hd-password').value = '';
+  say('');
+  await loadQueue();
+});
+
+$('hd-setup-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const body = { name: $('hd-setup-name').value.trim(), email: $('hd-setup-email').value.trim(), password: $('hd-setup-password').value };
+  if (body.password.length < 10) return say(lang === 'ar' ? 'الباسورد ١٠ حروف على الأقل.' : 'Use at least 10 characters for the password.', true);
+  say(lang === 'ar' ? 'بيعمل الحساب…' : 'Creating the account…');
+  const result = await api('/api/homz/clinic/setup', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (!result.ok) return say(result.data.message || (lang === 'ar' ? 'الحساب مش اتعمل.' : 'The account was not created.'), true);
+  $('hd-setup-password').value = '';
+  say('');
+  await loadQueue();
+});
+
+$('hd-signout').addEventListener('click', async () => {
+  await api('/api/homz/clinic/logout', { method: 'POST' });
+  state.clinician = null;
+  signedIn(null);
+  panel('hd-signin-view');
+  say('');
+});
+
+/* ----------------------------------------------------------------- queue */
+async function loadQueue() {
+  const result = await api('/api/homz/clinic/cases');
+  if (result.status === 401) { panel('hd-signin-view'); signedIn(null); return; }
+  if (!result.ok) { say(result.data.message || 'Could not read the queue.', true); return; }
+  state.clinician = result.data.clinician;
+  state.cases = result.data.cases;
+  signedIn(result.data.clinician.name);
+  drawQueue(result.data.counts);
+  panel('hd-queue-view');
+}
+
+function drawQueue(counts) {
+  $('hd-counts').innerHTML = [
+    ['waiting', counts.waiting], ['corrections', counts.corrections], ['approved', counts.approved],
+  ].map(([key, value]) => `<span class="pill" data-status="${key}"><b>${value}</b> ${esc(t('status' + key.charAt(0).toUpperCase() + key.slice(1)))}</span>`).join('');
+  if (!state.cases.length) {
+    $('hd-queue').innerHTML = `<li class="hd-empty">${esc(lang === 'ar' ? 'مفيش حالات في الطابور لسه.' : 'No cases in the queue yet.')}</li>`;
+    return;
+  }
+  $('hd-queue').innerHTML = state.cases.map((c) => `<li>
+    <button type="button" class="hd-queue-item" data-id="${esc(c.id)}" data-status="${esc(c.status)}">
+      <span class="hd-queue-main"><b>${esc(c.main || '—')}</b>
+        <small>${esc(t('age.' + c.age) || '')} · ${esc(t('dur.' + c.duration) || '')} · ${esc(t('lSeverity'))} ${esc(c.severity)}/10</small></span>
+      <span class="hd-queue-meta">
+        <span class="hd-flag" data-flag="${c.status === 'waiting' ? 'unknown' : c.status === 'approved' ? 'normal' : 'high'}">${esc(t(c.status === 'approved' ? 'approved' : c.status === 'corrections' ? 'corrections' : 'statusWaiting'))}</span>
+        ${c.labs_flagged ? `<span class="tag sample">${c.labs_flagged} ${esc(t('secLabs'))}</span>` : ''}
+        ${c.interactions ? `<span class="tag sample">${c.interactions} ${esc(t('interactionWarn'))}</span>` : ''}
+        <span class="sub">${esc(when(c.created_at))}</span>
+      </span>
+    </button></li>`).join('');
+  for (const button of document.querySelectorAll('.hd-queue-item')) {
+    button.addEventListener('click', () => openCase(button.dataset.id));
+  }
+}
+
+async function openCase(id) {
+  say(lang === 'ar' ? 'بيحمّل الحالة…' : 'Loading the case…');
+  const result = await api(`/api/homz/clinic/case?id=${encodeURIComponent(id)}`);
+  if (!result.ok) return say(result.data.message || 'Could not open that case.', true);
+  state.selected = result.data.case;
+  state.corrections = [];
+  state.mode = null;
+  drawDetail();
+  panel('hd-detail-view');
+  say('');
+}
+
+function drawDetail() {
+  const record = state.selected;
+  const imageUrl = (i) => `/api/homz/clinic/image?id=${encodeURIComponent(record.id)}&n=${i}`;
+  $('hd-banner').innerHTML = statusBanner(record);
+  $('hd-case').innerHTML = renderCase(record, { imageUrl });
+  $('hd-meta').textContent = `${t('caseRef')} ${record.id.slice(0, 8)} · ${when(record.created_at)}`;
+  $('hd-review-note').value = '';
+  drawCorrections();
+  $('hd-review-actions').hidden = false;
+  $('hd-review-note-wrap').hidden = true;
+  $('hd-correction-wrap').hidden = true;
+  $('hd-approve').disabled = record.status === 'approved';
+  $('hd-request').disabled = record.status === 'approved';
+}
+
+function drawCorrections() {
+  const box = $('hd-correction-list');
+  box.innerHTML = state.corrections.map((c, i) => `<li><b>${esc(t('field.' + c.field) || c.field)}</b>: ${esc(c.text)}
+    ${c.before ? `<br><span class="sub">${esc(t('lOriginal'))}: ${esc(c.before)}</span>` : ''}
+    <button type="button" class="icon-btn" data-drop="${i}" aria-label="remove">×</button></li>`).join('');
+  for (const button of box.querySelectorAll('[data-drop]')) {
+    button.addEventListener('click', () => { state.corrections.splice(Number(button.dataset.drop), 1); drawCorrections(); });
+  }
+}
+
+$('hd-add-correction').addEventListener('click', () => {
+  const field = $('hd-field').value;
+  const text = $('hd-correction-text').value.trim();
+  if (!text) return say(lang === 'ar' ? 'اكتب المطلوب تصحيحه.' : 'Write what needs correcting.', true);
+  const before = originalFor(field);
+  state.corrections.push({ field, text, before });
+  $('hd-correction-text').value = '';
+  drawCorrections();
+  say('');
+});
+
+function originalFor(field) {
+  const intake = state.selected.intake || {};
+  if (field === 'main') return intake.main || '';
+  if (field === 'duration') return t('dur.' + intake.duration) || '';
+  if (field === 'severity') return String(intake.severity);
+  if (field === 'onset') return t('onset.' + intake.onset) || '';
+  if (field === 'symptoms') return (intake.symptoms || []).map((s) => t('sym.' + s)).join(', ');
+  if (field === 'meds') return (intake.meds || []).join('; ');
+  if (field === 'allergies') return intake.allergies || '';
+  if (field === 'history') return intake.history || '';
+  if (field === 'labs') return ((state.selected.labs && state.selected.labs.rows) || []).map((r) => `${r.name} ${r.value} ${r.given_unit || ''}`).join('; ');
+  if (field === 'images') return ((state.selected.images) || []).map((i) => i.name).join(', ');
+  return '';
+}
+
+$('hd-approve').addEventListener('click', async () => {
+  $('hd-review-note-wrap').hidden = false;
+  $('hd-correction-wrap').hidden = true;
+  state.mode = 'approved';
+  $('hd-note-label').textContent = lang === 'ar' ? 'ملاحظة للمريض (اختياري)' : 'Note for the person (optional)';
+  $('hd-submit-review').textContent = lang === 'ar' ? 'اعتمد الحالة' : 'Approve the case';
+  $('hd-submit-review').dataset.mode = 'approved';
+  $('hd-review-note').focus();
+});
+
+$('hd-request').addEventListener('click', () => {
+  $('hd-review-note-wrap').hidden = false;
+  $('hd-correction-wrap').hidden = false;
+  state.mode = 'corrections';
+  $('hd-note-label').textContent = lang === 'ar' ? 'ملاحظة للمريض (مطلوبة)' : 'Note for the person (required)';
+  $('hd-submit-review').textContent = lang === 'ar' ? 'ابعت التصحيحات' : 'Send the corrections';
+  $('hd-submit-review').dataset.mode = 'corrections';
+  $('hd-review-note').focus();
+});
+
+$('hd-submit-review').addEventListener('click', async () => {
+  const mode = $('hd-submit-review').dataset.mode;
+  if (!mode) return;
+  const note = $('hd-review-note').value.trim();
+  if (mode === 'corrections' && !note) return say(lang === 'ar' ? 'اكتب ملاحظة.' : 'Write a note.', true);
+  if (mode === 'corrections' && !state.corrections.length) return say(lang === 'ar' ? 'ضيف بند واحد على الأقل محتاج تصحيح.' : 'Add at least one item that needs correcting.', true);
+  const button = $('hd-submit-review');
+  button.disabled = true;
+  say(lang === 'ar' ? 'بيسجّل القرار…' : 'Recording the decision…');
+  const result = await api('/api/homz/clinic/review', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ id: state.selected.id, decision: mode, note, corrections: state.corrections }),
+  });
+  button.disabled = false;
+  if (!result.ok) return say(result.data.message || 'That review was not saved.', true);
+  state.selected = result.data.case;
+  say(lang === 'ar' ? 'القرار اتسجّل، والحالة ظاهرة للمريض دلوقتي.' : 'Saved. The person sees this on their case page now.');
+  drawDetail();
+  await loadQueue();
+});
+
+$('hd-back').addEventListener('click', async () => { await loadQueue(); });
+
+/* ------------------------------------------------------------------ boot */
+async function boot() {
+  const setup = await api('/api/homz/clinic/setup');
+  if (setup.ok && setup.data.needs_setup) { panel('hd-setup-view'); signedIn(null); return; }
+  await loadQueue();
+}
+boot();

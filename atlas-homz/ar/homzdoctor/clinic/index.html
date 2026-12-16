@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-page="/ar/homzdoctor/clinic/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>HomzDoctor · مراجعة الدكتور</title>
+<meta name="description" content="صفحة الدكتور: سجّل دخول، اقرا الحالات الجاهزة في الطابور، اعتمد حالة أو اكتب اللي محتاج تصحيح.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/ar/homzdoctor/clinic/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/clinic/">
+<link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/clinic/">
+<link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/homzdoctor/clinic/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">تخطى للمحتوى</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/ar/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/ar/homzdoctor/app/">صفحة الحالة</a>
+    <a class="chip-link" href="/homzdoctor/clinic/" hreflang="en" lang="en">English</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="تبديل الوضع"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">HomzDoctor · الدكتور</p>
+  <h1>حالات مستنية مراجعة</h1>
+  <p class="lede">اقرا الحالة الجاهزة، وبعدين اعتمدها أو اكتب اللي محتاج تصحيح. المريض بيشوف قرارك وملاحظتك على صفحة حالته.</p>
+  <div class="hd-session"><span class="sub" id="hd-who"></span><button class="btn ghost small" id="hd-signout" type="button" hidden>خروج</button></div>
+</section>
+
+<div id="hd-signin-view" hidden>
+  <form class="hd-card" id="hd-signin-form" novalidate>
+    <div class="hd-card-head"><h2>تسجيل الدخول</h2></div>
+    <div class="field"><label for="hd-email">الإيميل</label><input id="hd-email" type="email" autocomplete="username" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-password">الباسورد</label><input id="hd-password" type="password" autocomplete="current-password" required></div>
+    <div class="actions"><button class="btn" type="submit">دخول</button></div>
+    <p class="sub" style="margin-top:10px">الحساب بيتعمل مرة واحدة، من أول دكتور على النسخة دي. مفيش تسجيل عام.</p>
+  </form>
+</div>
+
+<div id="hd-setup-view" hidden>
+  <form class="hd-card" id="hd-setup-form" novalidate>
+    <div class="hd-card-head"><h2>اعمل حساب الدكتور</h2><span class="tag sample">مرة واحدة</span></div>
+    <p class="sub">مفيش حساب دكتور على النسخة دي لسه. الحساب اللي هتعمله هنا هو الوحيد، بيتخزن كبصمة باسورد على السيرفر، وهو اللي بتسجّل بيه في صفحة المراجعة.</p>
+    <div class="field" style="margin-top:12px"><label for="hd-setup-name">الاسم اللي يظهر على المراجعات</label><input id="hd-setup-name" type="text" autocomplete="name" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-setup-email">الإيميل</label><input id="hd-setup-email" type="email" autocomplete="username" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-setup-password">الباسورد (١٠ حروف على الأقل)</label><input id="hd-setup-password" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="actions"><button class="btn" type="submit">اعمل الحساب وادخل</button></div>
+  </form>
+</div>
+
+<div id="hd-queue-view" hidden>
+  <div class="hd-counts" id="hd-counts"></div>
+  <ul class="hd-queue" id="hd-queue"></ul>
+</div>
+
+<div id="hd-detail-view" hidden>
+  <button class="btn ghost small" id="hd-back" type="button">رجوع للطابور</button>
+  <div id="hd-banner" style="margin-top:12px"></div>
+  <p class="sub" id="hd-meta" style="margin:10px 0 14px"></p>
+  <div id="hd-case"></div>
+  <section class="hd-card hd-review-form">
+    <div class="hd-card-head"><h2>مراجعتك</h2></div>
+    <div class="actions" id="hd-review-actions">
+      <button class="btn" id="hd-approve" type="button">اعتمد الحالة</button>
+      <button class="btn ghost" id="hd-request" type="button">اطلب تصحيحات</button>
+    </div>
+    <div id="hd-review-note-wrap" hidden>
+      <div class="field" style="margin-top:14px"><label for="hd-review-note" id="hd-note-label">ملاحظة للمريض</label>
+        <textarea id="hd-review-note" rows="3" maxlength="1200"></textarea></div>
+      <div id="hd-correction-wrap" hidden>
+        <div class="row two" style="margin-top:12px">
+          <div class="field"><label for="hd-field">إيه الغلط</label>
+            <select id="hd-field">
+              <option value="main">الشكوى الأساسية</option>
+              <option value="duration">المدة</option>
+              <option value="severity">الشدة</option>
+              <option value="onset">البداية</option>
+              <option value="symptoms">الأعراض</option>
+              <option value="meds">الأدوية</option>
+              <option value="allergies">الحساسية</option>
+              <option value="history">أمراض مزمنة</option>
+              <option value="labs">التحاليل</option>
+              <option value="images">الصور</option>
+              <option value="other">حاجة تانية</option>
+            </select></div>
+          <div class="field"><label for="hd-correction-text">محتاج تصحيح إيه</label>
+            <input id="hd-correction-text" type="text" maxlength="400" placeholder="الجرعة ناقصة"></div>
+        </div>
+        <div class="actions" style="margin-top:10px"><button class="btn ghost small" id="hd-add-correction" type="button">ضيف البند</button></div>
+        <ul class="dlist" id="hd-correction-list"></ul>
+      </div>
+      <div class="actions"><button class="btn" id="hd-submit-review" type="button">سجّل المراجعة</button></div>
+    </div>
+  </section>
+</div>
+
+<p class="status" id="hd-live" role="status" aria-live="polite"></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">HomzDoctor بتجهّز حالة للدكتور. مش بتشخّص. مش جهاز طبي معتمد.</p>
+</div></footer>
+<script type="module" src="/homzdoctor/clinic.js?v={{V}}"></script>
+</body>
+</html>

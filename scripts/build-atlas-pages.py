@@ -870,12 +870,24 @@ def project_page(lang, p):
     for h3, items in d['notes']:
         notes += f'<div class="notes"><h3>{h3}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul></div>'
     i18n = json.dumps(I18N[p['key']][lang], ensure_ascii=False)
+    cta = ''
+    if p['key'] == 'homzdoctor':
+        a1 = 'Open the case service' if lang == 'en' else 'افتح خدمة الحالات'
+        a2 = 'Clinician page' if lang == 'en' else 'صفحة الدكتور'
+        cta = (f'<div class="actions" style="margin-top:16px">'
+               f'<a class="btn" href="{pre}/homzdoctor/app/">{a1}</a>'
+               f'<a class="btn ghost" href="{pre}/homzdoctor/clinic/">{a2}</a></div>')
+    elif p['key'] == 'procad':
+        a1 = 'Two radiographs to a shape' if lang == 'en' else 'صورتين إشعة لشكل ثلاثي الأبعاد'
+        cta = (f'<div class="actions" style="margin-top:16px">'
+               f'<a class="btn" href="{pre}/procad/scan/">{a1}</a></div>')
     body = f'''<div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">{d['eyebrow']}</p>
   <h1>{d['h1']}</h1>
   <p class="lede">{d['short']}</p>
   <div class="src-line">{tags}{f'<span class="host">{host}</span>' if host else ''}</div>
+  {cta}
 </section>
 <section class="tool-wrap">{demo}</section>
 <section class="band" style="padding-top:18px">

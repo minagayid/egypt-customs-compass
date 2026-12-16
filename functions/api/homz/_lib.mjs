@@ -1,0 +1,575 @@
+// HomzDoctor case service. Shared helpers for the /api/homz/* functions.
+//
+// What is real here: server-side storage in Cloudflare KV, password-hashed
+// clinician accounts, signed session cookies, lab values interpreted against
+// published adult reference intervals, medicine names resolved through the
+// NLM RxNav service with an interaction check, and a review record written by
+// the clinician. Nothing here diagnoses. It prepares a case for a clinician.
+
+const DAY = 60 * 60 * 24;
+export const CASE_TTL = DAY * 120;
+
+export class StoreMissing extends Error {}
+
+export function getKV(env) {
+  const kv = env && env.HOMZ_KV;
+  if (!kv || typeof kv.get !== 'function') throw new StoreMissing('storage-not-configured');
+  return kv;
+}
+
+export function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
+  });
+}
+
+export function fail(status, code, message) {
+  return json({ error: code, message }, status);
+}
+
+export function guard(error) {
+  if (error instanceof StoreMissing) {
+    return fail(503, 'storage_not_configured', 'Case storage is not bound on this deployment yet.');
+  }
+  if (error instanceof BadInput) return fail(400, 'bad_input', error.message);
+  if (error instanceof TooLarge) return fail(413, 'too_large', error.message);
+  return fail(500, 'server_error', 'The case service could not finish this request.');
+}
+
+export class BadInput extends Error {}
+export class TooLarge extends Error {}
+
+/* ---------------------------------------------------------------- crypto */
+
+const enc = new TextEncoder();
+
+export function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function fromB64url(text) {
+  const s = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+export function randomToken(bytes = 24) {
+  return b64url(crypto.getRandomValues(new Uint8Array(bytes)));
+}
+
+export function randomId() {
+  return crypto.randomUUID();
+}
+
+export async function sha256Hex(input) {
+  const data = typeof input === 'string' ? enc.encode(input) : input;
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hmacKey(secret) {
+  return crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+export async function sign(secret, message) {
+  const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret), enc.encode(message));
+  return b64url(new Uint8Array(sig));
+}
+
+export async function verify(secret, message, signature) {
+  try {
+    const expected = fromB64url(await sign(secret, message));
+    const given = fromB64url(signature);
+    if (expected.length !== given.length) return false;
+    let diff = 0;
+    for (let i = 0; i < expected.length; i++) diff |= expected[i] ^ given[i];
+    return diff === 0;
+  } catch {
+    return false;
+  }
+}
+
+// PBKDF2-SHA256. Workers caps the iteration count at 100,000.
+export async function hashPassword(password, saltHex, iterations = 100000) {
+  const salt = new Uint8Array(saltHex.match(/../g).map((h) => parseInt(h, 16)));
+  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, base, 256);
+  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function newSalt() {
+  return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------------------------------------------------------------- request */
+
+export async function readJson(request, limit = 1600000) {
+  const length = Number(request.headers.get('content-length') || 0);
+  if (length > limit) throw new TooLarge('That submission is larger than the case form allows.');
+  const text = await request.text();
+  if (text.length > limit) throw new TooLarge('That submission is larger than the case form allows.');
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new BadInput('The request body was not valid JSON.');
+  }
+}
+
+export function sameOrigin(request) {
+  const origin = request.headers.get('origin');
+  if (!origin) return true; // same-origin fetches may omit it; cookies are SameSite=Lax
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}
+
+export function clientKey(request) {
+  return request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown';
+}
+
+/* ---------------------------------------------------------------- storage */
+
+export async function putCase(env, record) {
+  await getKV(env).put('case:' + record.id, JSON.stringify(record), { expirationTtl: CASE_TTL });
+  return record;
+}
+
+export async function getCase(env, id) {
+  if (!/^[0-9a-f-]{36}$/.test(String(id || ''))) return null;
+  const raw = await getKV(env).get('case:' + id);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+export async function listCases(env) {
+  const kv = getKV(env);
+  const keys = [];
+  let cursor = null;
+  do {
+    const page = await kv.list({ prefix: 'case:', cursor, limit: 100 });
+    for (const key of page.keys) keys.push(key.name.slice(5));
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor && keys.length < 400);
+  const records = await Promise.all(keys.map((id) => getCase(env, id)));
+  return records.filter(Boolean).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+}
+
+export async function putImage(env, caseId, index, bytes, mime) {
+  await getKV(env).put(`img:${caseId}:${index}`, bytes, {
+    expirationTtl: CASE_TTL,
+    metadata: { mime: mime || 'application/octet-stream' },
+  });
+}
+
+export async function getImage(env, caseId, index) {
+  const kv = getKV(env);
+  const { value, metadata } = await kv.getWithMetadata(`img:${caseId}:${index}`, 'arrayBuffer');
+  if (!value) return null;
+  return { bytes: value, mime: (metadata && metadata.mime) || 'application/octet-stream' };
+}
+
+export async function deleteCase(env, id) {
+  const kv = getKV(env);
+  const record = await getCase(env, id);
+  if (record && record.images) {
+    for (let i = 0; i < record.images.length; i++) await kv.delete(`img:${id}:${i}`);
+  }
+  await kv.delete('case:' + id);
+}
+
+/* ---------------------------------------------------------------- sessions */
+
+const COOKIE = 'homz_clinic';
+export const SESSION_HOURS = 10;
+
+async function sessionSecret(env) {
+  const kv = getKV(env);
+  let secret = await kv.get('meta:session_key');
+  if (!secret) {
+    secret = randomToken(32);
+    await kv.put('meta:session_key', secret);
+  }
+  return secret;
+}
+
+export async function issueSession(env, account) {
+  const secret = await sessionSecret(env);
+  const payload = b64url(enc.encode(JSON.stringify({
+    sub: account.email,
+    name: account.name,
+    exp: Date.now() + SESSION_HOURS * 3600 * 1000,
+  })));
+  const signature = await sign(secret, payload);
+  const maxAge = SESSION_HOURS * 3600;
+  return `${COOKIE}=${payload}.${signature}; HttpOnly; Secure; SameSite=Lax; Path=/api/homz/clinic; Max-Age=${maxAge}`;
+}
+
+export function clearSession() {
+  return `${COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/api/homz/clinic; Max-Age=0`;
+}
+
+export async function currentClinician(env, request) {
+  const cookie = request.headers.get('cookie') || '';
+  const match = cookie.match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)'));
+  if (!match) return null;
+  const [payload, signature] = match[1].split('.');
+  if (!payload || !signature) return null;
+  const secret = await sessionSecret(env);
+  if (!(await verify(secret, payload, signature))) return null;
+  let claims;
+  try {
+    claims = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
+  } catch {
+    return null;
+  }
+  if (!claims || typeof claims.exp !== 'number' || claims.exp < Date.now()) return null;
+  const account = await getAccount(env, claims.sub);
+  if (!account) return null;
+  return { email: account.email, name: account.name };
+}
+
+/* ---------------------------------------------------------------- accounts */
+
+export async function getAccount(env, email) {
+  const key = 'clinic:' + String(email || '').toLowerCase();
+  const raw = await getKV(env).get(key);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export async function putAccount(env, account) {
+  await getKV(env).put('clinic:' + account.email.toLowerCase(), JSON.stringify(account));
+}
+
+export async function accountCount(env) {
+  const page = await getKV(env).list({ prefix: 'clinic:', limit: 20 });
+  return page.keys.length;
+}
+
+export async function tooManyAttempts(env, key, limit = 8) {
+  const kv = getKV(env);
+  const name = 'rl:login:' + key;
+  const current = Number((await kv.get(name)) || 0);
+  if (current >= limit) return true;
+  await kv.put(name, String(current + 1), { expirationTtl: 600 });
+  return false;
+}
+
+export async function clearAttempts(env, key) {
+  await getKV(env).delete('rl:login:' + key);
+}
+
+/* ---------------------------------------------------------------- intake */
+
+export const AGE_BANDS = ['0-1', '2-11', '12-17', '18-64', '65+'];
+export const SEXES = ['f', 'm', 'n'];
+export const DURATIONS = ['d1', 'd2', 'd3', 'd4'];
+export const ONSETS = ['sudden', 'gradual'];
+export const SYMPTOMS = ['fever', 'cough', 'swelling', 'rash', 'dizzy', 'vomit', 'tired'];
+export const HAVE = ['photos', 'labs', 'meds', 'history'];
+
+const text = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
+const lines = (value, max) => String(value == null ? '' : value).split(/\r?\n/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, max);
+
+export function validateIntake(input) {
+  const source = input && typeof input === 'object' ? input : {};
+  const intake = {
+    age: AGE_BANDS.includes(source.age) ? source.age : '',
+    sex: SEXES.includes(source.sex) ? source.sex : '',
+    main: text(source.main, 240),
+    duration: DURATIONS.includes(source.duration) ? source.duration : '',
+    severity: Number.isFinite(Number(source.severity)) ? Math.max(0, Math.min(10, Math.round(Number(source.severity)))) : null,
+    onset: ONSETS.includes(source.onset) ? source.onset : '',
+    worse: text(source.worse, 160),
+    better: text(source.better, 160),
+    symptoms: Array.isArray(source.symptoms) ? [...new Set(source.symptoms.filter((s) => SYMPTOMS.includes(s)))] : [],
+    meds: lines(source.meds, 12),
+    allergies: text(source.allergies, 200),
+    history: text(source.history, 240),
+    have: Array.isArray(source.have) ? [...new Set(source.have.filter((s) => HAVE.includes(s)))] : [],
+  };
+  if (!intake.main) throw new BadInput('A main concern is required.');
+  if (!intake.age) throw new BadInput('Choose an age band.');
+  if (!intake.duration) throw new BadInput('Choose how long the concern has been going on.');
+  if (intake.severity === null) throw new BadInput('Set how bad it is on the 0 to 10 scale.');
+  return intake;
+}
+
+export function validateLabs(input) {
+  if (!Array.isArray(input)) return [];
+  const rows = [];
+  for (const row of input.slice(0, 12)) {
+    const name = text(row && row.name, 60);
+    const raw = row && row.value != null ? String(row.value).trim() : '';
+    if (!name || !raw) continue;
+    const value = Number(raw.replace(',', '.'));
+    if (!Number.isFinite(value)) throw new BadInput(`"${raw}" is not a number for ${name}.`);
+    rows.push({ name, value, unit: text(row && row.unit, 24) });
+  }
+  return rows;
+}
+
+/* ------------------------------------------------------------ lab ranges */
+
+// Typical adult reference intervals, as published in standard laboratory
+// references. A laboratory's own interval governs its own report, so these are
+// shown with that caveat and are not applied to anyone under 18.
+const LABS = [
+  { key: 'hemoglobin', aliases: ['hemoglobin', 'haemoglobin', 'hb', 'hgb', 'هيموجلوبين', 'الهيموجلوبين'], unit: 'g/dL', si: 'g/L', factor: 10, low: { m: 13.5, f: 12.0, n: 12.0 }, high: { m: 17.5, f: 15.5, n: 16.0 } },
+  { key: 'wbc', aliases: ['wbc', 'white blood cells', 'leukocytes', 'leucocytes', 'كريات بيضاء'], unit: '10^9/L', si: '10^9/L', factor: 1, low: { m: 4.0, f: 4.0, n: 4.0 }, high: { m: 11.0, f: 11.0, n: 11.0 } },
+  { key: 'platelets', aliases: ['platelets', 'plt', 'platelet count', 'صفائح'], unit: '10^9/L', si: '10^9/L', factor: 1, low: { m: 150, f: 150, n: 150 }, high: { m: 400, f: 400, n: 400 } },
+  { key: 'crp', aliases: ['crp', 'c-reactive protein', 'سي ار بي'], unit: 'mg/L', si: 'mg/L', factor: 1, low: null, high: { m: 5, f: 5, n: 5 } },
+  { key: 'glucose', aliases: ['glucose', 'fasting glucose', 'fbg', 'سكر صائم', 'جلوكوز'], unit: 'mg/dL', si: 'mmol/L', factor: 1 / 18.018, low: { m: 70, f: 70, n: 70 }, high: { m: 99, f: 99, n: 99 } },
+  { key: 'hba1c', aliases: ['hba1c', 'a1c', 'glycated hemoglobin', 'سكر تراكمي'], unit: '%', si: '%', factor: 1, low: { m: 4.0, f: 4.0, n: 4.0 }, high: { m: 5.6, f: 5.6, n: 5.6 } },
+  { key: 'creatinine', aliases: ['creatinine', 'كرياتينين'], unit: 'mg/dL', si: 'umol/L', factor: 88.4, low: { m: 0.74, f: 0.59, n: 0.6 }, high: { m: 1.35, f: 1.04, n: 1.2 } },
+  { key: 'tsh', aliases: ['tsh', 'thyroid stimulating hormone', 'هرمون الغدة'], unit: 'mIU/L', si: 'mIU/L', factor: 1, low: { m: 0.4, f: 0.4, n: 0.4 }, high: { m: 4.0, f: 4.0, n: 4.0 } },
+  { key: 'ferritin', aliases: ['ferritin', 'فيريتين'], unit: 'ng/mL', si: 'ng/mL', factor: 1, low: { m: 30, f: 15, n: 20 }, high: { m: 400, f: 150, n: 250 } },
+  { key: 'sodium', aliases: ['sodium', 'na', 'صوديوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 135, f: 135, n: 135 }, high: { m: 145, f: 145, n: 145 } },
+  { key: 'potassium', aliases: ['potassium', 'k', 'بوتاسيوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 3.5, f: 3.5, n: 3.5 }, high: { m: 5.1, f: 5.1, n: 5.1 } },
+  { key: 'alt', aliases: ['alt', 'sgpt', 'alanine aminotransferase', 'انزيمات الكبد'], unit: 'U/L', si: 'U/L', factor: 1, low: null, high: { m: 56, f: 45, n: 50 } },
+];
+
+function matchLab(name) {
+  const needle = String(name || '').toLowerCase().trim();
+  if (!needle) return null;
+  let best = null;
+  for (const lab of LABS) {
+    for (const alias of lab.aliases) {
+      if (needle === alias) return lab;
+      if (needle.includes(alias) && (!best || alias.length > best.alias.length)) best = { lab, alias };
+    }
+  }
+  return best ? best.lab : null;
+}
+
+// The unit a value was given in decides the comparison. Values are compared in
+// the unit the reference interval is published in.
+function convert(value, givenUnit, lab) {
+  const unit = String(givenUnit || '').toLowerCase().replace(/\s+/g, '');
+  if (!unit) return { value, converted: false, unit: lab.unit };
+  const si = lab.si.toLowerCase().replace(/\s+/g, '');
+  const usual = lab.unit.toLowerCase().replace(/\s+/g, '');
+  if (unit === usual) return { value, converted: false, unit: lab.unit };
+  if (unit === si || unit === si.replace('umol', 'µmol')) return { value: value / lab.factor, converted: true, unit: lab.unit };
+  // g/L for haemoglobin, x10^9/L spelled differently, and so on.
+  if (lab.key === 'hemoglobin' && (unit === 'g/l' || unit === 'gl')) return { value: value / 10, converted: true, unit: lab.unit };
+  if (lab.key === 'glucose' && (unit === 'mmol/l' || unit === 'mmoll')) return { value: value * 18.018, converted: true, unit: lab.unit };
+  if (lab.key === 'creatinine' && (unit === 'umol/l' || unit === 'µmol/l')) return { value: value / 88.4, converted: true, unit: lab.unit };
+  return { value, converted: false, unit: lab.unit, unknown_unit: true };
+}
+
+export function interpretLabs(rows, intake) {
+  const adult = intake.age === '18-64' || intake.age === '65+';
+  const sex = intake.sex === 'm' || intake.sex === 'f' ? intake.sex : 'n';
+  const out = [];
+  for (const row of rows) {
+    const lab = matchLab(row.name);
+    if (!lab) {
+      out.push({
+        name: row.name, key: null, value: row.value, given_unit: row.unit || '',
+        value_usual: null, unit: row.unit || '', low: null, high: null,
+        flag: 'unknown', note: 'not-in-table',
+      });
+      continue;
+    }
+    const converted = convert(row.value, row.unit, lab);
+    const low = lab.low ? lab.low[sex] : null;
+    const high = lab.high ? lab.high[sex] : null;
+    let flag = 'unknown';
+    let note = '';
+    if (!adult) note = 'under-18';
+    else if (converted.unknown_unit) note = 'unit-not-recognised';
+    else if (low != null && converted.value < low) flag = 'low';
+    else if (high != null && converted.value > high) flag = 'high';
+    else flag = 'normal';
+    if (converted.converted) note = note ? note + '+converted' : 'converted';
+    out.push({
+      name: row.name,
+      key: lab.key,
+      value: row.value,
+      given_unit: row.unit || lab.unit,
+      value_usual: Math.round(converted.value * 1000) / 1000,
+      unit: lab.unit,
+      low, high,
+      flag,
+      note,
+    });
+  }
+  const counts = { low: 0, high: 0, normal: 0, unknown: 0 };
+  for (const row of out) counts[row.flag] = (counts[row.flag] || 0) + 1;
+  return { rows: out, counts, adult, reference: 'typical-adult-intervals' };
+}
+
+/* ------------------------------------------------------------- medicines */
+
+async function timedFetch(url, ms = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const response = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json' } });
+    if (!response.ok) return { ok: false, status: response.status };
+    return { ok: true, data: await response.json() };
+  } catch {
+    return { ok: false, status: 0 };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function lookupMedicines(names) {
+  const steps = [];
+  const rows = [];
+  for (const name of names.slice(0, 12)) {
+    const term = encodeURIComponent(name.split(/\s+\d/)[0].slice(0, 60));
+    const result = await timedFetch(`https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${term}&maxEntries=1`);
+    if (!result.ok) {
+      rows.push({ input: name, status: 'unavailable', rxcui: null, name: null });
+      steps.push({ step: 'rxnav-name', ok: false, detail: String(result.status) });
+      continue;
+    }
+    const candidate = result.data && result.data.approximateGroup && result.data.approximateGroup.candidate;
+    const first = Array.isArray(candidate) && candidate.length ? candidate[0] : null;
+    if (!first || !first.rxcui) {
+      rows.push({ input: name, status: 'not-found', rxcui: null, name: null });
+      steps.push({ step: 'rxnav-name', ok: true, detail: 'no-match' });
+      continue;
+    }
+    rows.push({ input: name, status: 'matched', rxcui: String(first.rxcui), name: first.name || name.split(/\s+\d/)[0] });
+    steps.push({ step: 'rxnav-name', ok: true, detail: String(first.rxcui) });
+  }
+
+  // The NLM interaction list endpoint no longer answers, so the check reads the
+  // openFDA product label for each medicine and reports whether that label
+  // mentions another medicine in the case. That is what the evidence says: a
+  // mention in a label, not a severity grade.
+  const interactions = [];
+  const labels = rows.filter((r) => r.status === 'matched');
+  if (labels.length >= 2) {
+    let checked = 0;
+    for (const row of labels) {
+      let label = await timedFetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22${encodeURIComponent(row.name)}%22&limit=1`, 7000);
+      if (!label.ok || !label.data || !Array.isArray(label.data.results) || !label.data.results.length) {
+        label = await timedFetch(`https://api.fda.gov/drug/label.json?search=openfda.substance_name:%22${encodeURIComponent(row.name)}%22&limit=1`, 7000);
+      }
+      if (!label.ok || !label.data || !Array.isArray(label.data.results) || !label.data.results.length) {
+        steps.push({ step: 'fda-label', ok: false, detail: `${row.name}: ${label.status || 'no result'}` });
+        continue;
+      }
+      checked += 1;
+      const record = label.data.results[0];
+      const fields = ['drug_interactions', 'warnings', 'warnings_and_cautions'];
+      const text = fields.map((f) => (Array.isArray(record[f]) ? record[f].join(' ') : '')).join(' ').replace(/\s+/g, ' ');
+      for (const other of labels) {
+        if (other === row) continue;
+        const needle = String(other.name || '').split(/[\s/]/)[0];
+        if (needle.length < 4) continue;
+        const pattern = new RegExp('\\b' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        const hit = pattern.exec(text);
+        if (!hit) continue;
+        const start = text.lastIndexOf('. ', hit.index);
+        const stop = text.indexOf('. ', hit.index);
+        const from = start >= 0 ? start + 2 : Math.max(0, hit.index - 200);
+        const to = stop >= 0 ? stop + 1 : Math.min(text.length, hit.index + 200);
+        const excerpt = (from > 0 ? '... ' : '') + text.slice(from, to).trim().slice(0, 420);
+        interactions.push({ pair: [row.name, other.name], source: 'openFDA label for ' + row.name, excerpt });
+      }
+      steps.push({ step: 'fda-label', ok: true, detail: row.name });
+    }
+    steps.push({ step: 'fda-interactions', ok: checked > 0, detail: String(interactions.length) });
+  } else {
+    steps.push({ step: 'fda-interactions', ok: true, detail: 'skipped-fewer-than-two' });
+  }
+  return { rows, interactions: interactions.slice(0, 8), steps };
+}
+
+/* ------------------------------------------------------------- prepared */
+
+export function completeness(intake, labs, images) {
+  const missing = [];
+  if (!intake.sex) missing.push('sex');
+  if (!intake.onset) missing.push('onset');
+  if (!intake.symptoms.length) missing.push('symptoms');
+  if (!intake.worse && !intake.better) missing.push('triggers');
+  if (!intake.meds.length) missing.push('meds');
+  if (!intake.allergies) missing.push('allergies');
+  if (!intake.history) missing.push('history');
+  if (!labs.length) missing.push('labs');
+  if (!images.length) missing.push('images');
+  const total = 9;
+  return { missing, filled: total - missing.length, total };
+}
+
+export async function validateImages(input) {
+  if (!Array.isArray(input)) return [];
+  if (input.length > 2) throw new BadInput('Two photographs is the limit for one case.');
+  const out = [];
+  for (const item of input) {
+    const data = String((item && item.data) || '');
+    if (!data) continue;
+    const base64 = data.includes(',') ? data.split(',').pop() : data;
+    if (base64.length > 700000) throw new TooLarge('Each photograph has to be under about half a megabyte after resizing.');
+    let bytes;
+    try {
+      const binary = atob(base64);
+      bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    } catch {
+      throw new BadInput('One photograph could not be read.');
+    }
+    const mime = sniff(bytes);
+    if (!mime) throw new BadInput('Photographs have to be PNG or JPEG.');
+    out.push({
+      name: text(item && item.name, 80) || 'photograph',
+      mime,
+      bytes: bytes.length,
+      width: Number(item && item.width) || null,
+      height: Number(item && item.height) || null,
+      sha256: await sha256Hex(bytes),
+      data: bytes,
+    });
+  }
+  return out;
+}
+
+function sniff(bytes) {
+  if (bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'image/png';
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg';
+  return null;
+}
+
+export function publicCase(record) {
+  const copy = { ...record };
+  delete copy.token_hash;
+  if (copy.images) copy.images = copy.images.map(({ data, ...rest }) => rest);
+  return copy;
+}
+
+export function caseSummary(record) {
+  const review = record.review || null;
+  return {
+    id: record.id,
+    created_at: record.created_at,
+    updated_at: record.updated_at,
+    status: record.status,
+    main: record.intake.main,
+    age: record.intake.age,
+    sex: record.intake.sex,
+    duration: record.intake.duration,
+    severity: record.intake.severity,
+    labs_flagged: record.labs ? record.labs.counts.low + record.labs.counts.high : 0,
+    interactions: record.medicines ? record.medicines.interactions.length : 0,
+    images: record.images ? record.images.length : 0,
+    completeness: record.completeness,
+    reviewer: review ? review.reviewer : null,
+    decision: review ? review.decision : null,
+  };
+}

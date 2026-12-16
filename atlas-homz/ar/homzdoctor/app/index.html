@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-page="/ar/homzdoctor/app/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>HomzDoctor · جهّز حالة للدكتور</title>
+<meta name="description" content="املا استمارة واحدة، ضيف نتايج التحاليل وصورة، وطلع حالة منظّمة الدكتور يراجعها ويرد عليها.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
+<link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
+<link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">تخطى للمحتوى</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/ar/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/ar/homzdoctor/clinic/">صفحة الدكتور</a>
+    <a class="chip-link" href="/homzdoctor/app/" hreflang="en" lang="en">English</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="تبديل الوضع"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">HomzDoctor · استمارة حالة</p>
+  <h1>جهّز حالة للدكتور</h1>
+  <p class="lede">املا الاستمارة، ضيف أي تحاليل وصورة، والصفحة بتطلّع حالة واحدة منظّمة: القيم بتتقارن بمديات مرجعية، والأدوية بتتعرّف عليها وبتتفحص للتداخلات، واللي لسه ناقص بيتكتب. بعد كده الدكتور بيراجعها على صفحته.</p>
+  <p class="hd-boundary">الصفحة دي بتجهّز حالة للدكتور. مش بتشخّص، ومش جهاز طبي، ومفيش حاجة هنا معتمدة. لو الحالة طارئة اتصل بالإسعاف.</p>
+</section>
+
+<div id="hd-form-view" hidden>
+  <form id="hd-form" novalidate>
+    <section class="hd-card">
+      <div class="hd-card-head"><h2>١ · الشكوى</h2></div>
+      <div class="field">
+        <label for="hd-main">الشكوى الأساسية</label>
+        <input id="hd-main" type="text" placeholder="وجع في الركبة وقت طلوع السلالم" autocomplete="off" maxlength="240">
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label id="hd-age-label">الفئة العمرية</label>
+        <div class="chips" id="hd-age" data-chips="single" role="group" aria-labelledby="hd-age-label">
+          <button type="button" data-v="0-1" aria-pressed="false">٠–١</button>
+          <button type="button" data-v="2-11" aria-pressed="false">٢–١١</button>
+          <button type="button" data-v="12-17" aria-pressed="false">١٢–١٧</button>
+          <button type="button" data-v="18-64" aria-pressed="false">١٨–٦٤</button>
+          <button type="button" data-v="65+" aria-pressed="false">٦٥ وأكتر</button>
+        </div>
+      </div>
+      <div class="row tight" style="margin-top:14px">
+        <div class="field"><label for="hd-dur">بقالها قد إيه</label>
+          <select id="hd-dur">
+            <option value="">اختار واحدة</option>
+            <option value="d1">أقل من ٢٤ ساعة</option>
+            <option value="d2">من يوم لأسبوع</option>
+            <option value="d3">من أسبوع لأربع أسابيع</option>
+            <option value="d4">أكتر من شهر</option>
+          </select></div>
+        <div class="field"><label for="hd-sev">شدتها من ٠ لـ١٠ <span class="hint" id="hd-sev-val">٠</span></label>
+          <div class="slider" style="margin-top:0"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="شدتها من ٠ لـ١٠"></div></div>
+      </div>
+    </section>
+
+    <section class="hd-card">
+      <details class="adv"><summary>تفاصيل أكتر <span class="adv-note">النوع، البداية، الأعراض، الأدوية، الحساسية، الأمراض المزمنة</span></summary><div class="adv-body">
+      <div class="row two">
+        <div class="field"><label id="hd-sex-label">النوع</label>
+          <div class="chips" id="hd-sex" data-chips="single" role="group" aria-labelledby="hd-sex-label">
+            <button type="button" data-v="f" aria-pressed="false">أنثى</button>
+            <button type="button" data-v="m" aria-pressed="false">ذكر</button>
+            <button type="button" data-v="n" aria-pressed="false">مش عايز أقول</button>
+          </div></div>
+        <div class="field"><label id="hd-onset-label">بدأت إزاي</label>
+          <div class="chips" id="hd-onset" data-chips="single" role="group" aria-labelledby="hd-onset-label">
+            <button type="button" data-v="sudden" aria-pressed="false">مرة واحدة</button>
+            <button type="button" data-v="gradual" aria-pressed="false">بالراحة</button>
+          </div></div>
+      </div>
+      <div class="row two" style="margin-top:14px">
+        <div class="field"><label for="hd-worse">بتزيد مع</label><input id="hd-worse" type="text" autocomplete="off" maxlength="160"></div>
+        <div class="field"><label for="hd-better">بتخف مع</label><input id="hd-better" type="text" autocomplete="off" maxlength="160"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label id="hd-sym-label">في حاجة تانية</label>
+        <div class="chips" id="hd-sym" data-chips="multi" role="group" aria-labelledby="hd-sym-label">
+          <button type="button" data-v="fever" aria-pressed="false">سخونية</button>
+          <button type="button" data-v="cough" aria-pressed="false">كحة</button>
+          <button type="button" data-v="swelling" aria-pressed="false">تورم</button>
+          <button type="button" data-v="rash" aria-pressed="false">طفح</button>
+          <button type="button" data-v="dizzy" aria-pressed="false">دوخة</button>
+          <button type="button" data-v="vomit" aria-pressed="false">ترجيع</button>
+          <button type="button" data-v="tired" aria-pressed="false">تعب غير معتاد</button>
+        </div></div>
+      <div class="field" style="margin-top:14px"><label for="hd-meds">أدوية بتاخدها دلوقتي</label>
+        <textarea id="hd-meds" rows="3" placeholder="كل واحد في سطر، والجرعة لو عارفها"></textarea></div>
+      <div class="row two" style="margin-top:14px">
+        <div class="field"><label for="hd-allergy">حساسية</label><input id="hd-allergy" type="text" autocomplete="off" maxlength="200"></div>
+        <div class="field"><label for="hd-history">أمراض مزمنة</label><input id="hd-history" type="text" autocomplete="off" maxlength="240"></div>
+      </div>
+    </div></details>
+    </section>
+
+    <section class="hd-card">
+      <div class="hd-card-head"><h2>٣ · التحاليل</h2><span class="tag">اختياري</span></div>
+      <p class="sub">اكتب اسم التحليل والرقم من الورقة. القيم بتتقارن بمديات مرجعية للكبار، ومدى المعمل نفسه هو الحاكم.</p>
+      <div id="hd-labs"></div>
+      <datalist id="hd-lab-names">
+        <option value="Hemoglobin"></option><option value="WBC"></option><option value="Platelets"></option>
+        <option value="CRP"></option><option value="Glucose"></option><option value="HbA1c"></option>
+        <option value="Creatinine"></option><option value="TSH"></option><option value="Ferritin"></option>
+        <option value="Sodium"></option><option value="Potassium"></option><option value="ALT"></option>
+      </datalist>
+      <div class="actions" style="margin-top:10px"><button class="btn ghost small" id="hd-add-lab" type="button">ضيف قيمة</button></div>
+    </section>
+
+    <section class="hd-card">
+      <div class="hd-card-head"><h2>٤ · صورة</h2><span class="tag">اختياري</span></div>
+      <p class="sub">لحد صورتين، وبتتصغّر في المتصفح قبل ما تتبعت. متصوّرش حاجة مش عايز الدكتور يخزّنها.</p>
+      <label class="btn ghost small" for="hd-photos">اختار صور</label>
+      <input id="hd-photos" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
+      <ul class="hd-photos" id="hd-photo-list"></ul>
+    </section>
+
+    <section class="hd-card hd-consent">
+      <p class="sub">إجاباتك وصورك بتتخزن على سيرفر الموقع علشان الدكتور يراجعها، وتقدر تحذف الحالة من صفحتك في أي وقت.</p>
+      <p class="hd-boundary">مش تشخيص. مش جهاز طبي. مفيش حاجة هنا معتمدة.</p>
+    </section>
+
+    <div class="actions">
+      <button class="btn" id="hd-submit" type="submit">جهّز الحالة</button>
+      <a class="btn ghost" href="/ar/homzdoctor/">عن HomzDoctor</a>
+    </div>
+    <p class="sub" id="hd-form-note" style="margin-top:10px"></p>
+  </form>
+</div>
+
+<div id="hd-case-view" hidden>
+  <div id="hd-banner"></div>
+  <p class="sub" id="hd-meta" style="margin:10px 0 14px"></p>
+  <div id="hd-case"></div>
+  <div id="hd-corrections" hidden>
+    <p class="sub" id="hd-corrections-note">صحّح اللي الدكتور كتبه، وبعدين ابعتها تاني.</p>
+    <button class="btn" id="hd-edit" type="button">صحّح وابعت تاني</button>
+  </div>
+  <div class="actions">
+    <button class="btn ghost small" id="hd-poll" type="button" hidden>اسأل على المراجعة</button>
+    <button class="btn ghost small" id="hd-print" type="button">اطبع</button>
+    <button class="btn ghost small" id="hd-new" type="button">حالة جديدة</button>
+    <button class="btn ghost small" id="hd-delete" type="button">احذف الحالة دي</button>
+  </div>
+</div>
+
+<p class="status" id="hd-live" role="status" aria-live="polite"></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">HomzDoctor بتجهّز حالة للدكتور. مش بتشخّص. مش تابعة لأي جهة حكومية ومش معتمدة كجهاز طبي.</p>
+</div></footer>
+<script type="module" src="/homzdoctor/app.js?v={{V}}"></script>
+</body>
+</html>

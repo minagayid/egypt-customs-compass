@@ -1,0 +1,264 @@
+// Shared presentation for the HomzDoctor case: the patient page and the clinic
+// page render the same record, so what the clinician approves is exactly what
+// the person sees.
+
+export const lang = (document.documentElement.lang || 'en').startsWith('ar') ? 'ar' : 'en';
+
+const T = {
+  en: {
+    appTitle: 'HomzDoctor',
+    caseEyebrow: 'HomzDoctor · case',
+    'age.0-1': '0–1', 'age.2-11': '2–11', 'age.12-17': '12–17', 'age.18-64': '18–64', 'age.65+': '65 and over',
+    'sex.f': 'Female', 'sex.m': 'Male', 'sex.n': 'Rather not say',
+    'dur.d1': 'Under 24 hours', 'dur.d2': '1–7 days', 'dur.d3': '1–4 weeks', 'dur.d4': 'Longer than a month',
+    'onset.sudden': 'Suddenly', 'onset.gradual': 'Gradually',
+    'sym.fever': 'Fever', 'sym.cough': 'Cough', 'sym.swelling': 'Swelling', 'sym.rash': 'Rash',
+    'sym.dizzy': 'Dizziness', 'sym.vomit': 'Vomiting', 'sym.tired': 'Unusual tiredness',
+    'miss.sex': 'Sex was not given', 'miss.onset': 'How it started was not given',
+    'miss.symptoms': 'No other symptoms were listed', 'miss.triggers': 'What makes it worse or better was not given',
+    'miss.meds': 'No medicines were listed', 'miss.allergies': 'Allergies were not recorded',
+    'miss.history': 'Long-term conditions were not recorded', 'miss.labs': 'No lab values were attached',
+    'miss.images': 'No photographs were attached',
+    'flag.low': 'below interval', 'flag.high': 'above interval', 'flag.normal': 'inside interval', 'flag.unknown': 'not compared',
+    'note.under-18': 'No interval applied: the table holds adult intervals only.',
+    'note.unit-not-recognised': 'Unit not recognised, so this value was not compared.',
+    'note.converted': 'Converted to the unit of the interval.',
+    'note.not-in-table': 'Not one of the values this page interprets. A clinician reads it.',
+    'med.matched': 'resolved', 'med.not-found': 'not found in RxNav', 'med.unavailable': 'RxNav unreachable',
+    'prov.intake': 'Form validated', 'prov.labs': 'Lab values interpreted', 'prov.rxnav-name': 'Medicine name resolved',
+    'prov.rxnav-interactions': 'Interaction check', 'prov.images': 'Photographs stored',
+    statusWaiting: 'Waiting for a clinician',
+    statusApproved: 'Reviewed and approved by a clinician',
+    statusCorrections: 'A clinician has asked for corrections',
+    'statusNote.waiting': 'Your case is stored and queued. A clinician reads it and answers here.',
+    'statusNote.approved': 'A clinician has read this case and approved it as complete. Their note is below.',
+    'statusNote.corrections': 'A clinician has read this case and listed what needs correcting. Fix those and send it back.',
+    secPresentation: 'Presentation', secSymptoms: 'Symptoms', secMedicines: 'Medicines',
+    secLabs: 'Lab values', secPhotos: 'Photographs', secMissing: 'What is still missing',
+    secQuestions: 'Questions to bring to the visit', secProvenance: 'What this page did, and where it looked',
+    secReview: 'Clinician review',
+    lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
+    lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
+    lAllergy: 'Allergies', lHistory: 'Long-term conditions', lValue: 'Value', lInterval: 'Interval applied', lRead: 'Reading',
+    lSource: 'Source', lWhen: 'When', lResult: 'Result', lStep: 'Step', lReviewer: 'Reviewed by',
+    lDecision: 'Decision', lNote: 'Note', lCorrections: 'What needs correcting', lOriginal: 'Original', lRevision: 'Revision',
+    none: 'None given', notGiven: 'Not given', yes: 'Yes', no: 'No',
+    approved: 'Approved', corrections: 'Corrections requested', interactionWarn: 'The product label names the other medicine',
+    adultIntervals: 'Adult reference intervals, as published in standard laboratory references. The laboratory that ran the test publishes the interval that governs this report.',
+    notDiagnosis: 'This page prepares a case for a clinician. It does not diagnose, and nothing here is certified.',
+    preparedAt: 'Prepared', caseRef: 'Case', photosNote: 'Stored with the case and shown to the clinician who reviews it.',
+    labName: 'Test name', labValue: 'Value', unit: 'Unit',
+    'field.main': 'Main concern', 'field.duration': 'How long', 'field.severity': 'Severity',
+    'field.onset': 'How it started', 'field.symptoms': 'Symptoms', 'field.meds': 'Medicines',
+    'field.allergies': 'Allergies', 'field.history': 'Long-term conditions', 'field.labs': 'Lab values',
+    'field.images': 'Photographs', 'field.other': 'Something else',
+  },
+  ar: {
+    appTitle: 'HomzDoctor',
+    caseEyebrow: 'HomzDoctor · حالة',
+    'age.0-1': '٠–١', 'age.2-11': '٢–١١', 'age.12-17': '١٢–١٧', 'age.18-64': '١٨–٦٤', 'age.65+': '٦٥ وأكتر',
+    'sex.f': 'أنثى', 'sex.m': 'ذكر', 'sex.n': 'مش عايز أقول',
+    'dur.d1': 'أقل من ٢٤ ساعة', 'dur.d2': 'من يوم لأسبوع', 'dur.d3': 'من أسبوع لأربع أسابيع', 'dur.d4': 'أكتر من شهر',
+    'onset.sudden': 'مرة واحدة', 'onset.gradual': 'بالراحة',
+    'sym.fever': 'سخونية', 'sym.cough': 'كحة', 'sym.swelling': 'تورم', 'sym.rash': 'طفح',
+    'sym.dizzy': 'دوخة', 'sym.vomit': 'ترجيع', 'sym.tired': 'تعب غير معتاد',
+    'miss.sex': 'النوع مش مكتوب', 'miss.onset': 'بداية الشكوى مش مكتوبة',
+    'miss.symptoms': 'مفيش أعراض تانية مذكورة', 'miss.triggers': 'إيه اللي بيزيد أو بيخف مش مكتوب',
+    'miss.meds': 'مفيش أدوية مذكورة', 'miss.allergies': 'الحساسية مش مسجّلة',
+    'miss.history': 'الأمراض المزمنة مش مسجّلة', 'miss.labs': 'مفيش تحاليل مرفقة',
+    'miss.images': 'مفيش صور مرفقة',
+    'flag.low': 'أقل من المدى', 'flag.high': 'أعلى من المدى', 'flag.normal': 'جوه المدى', 'flag.unknown': 'مش متقارن',
+    'note.under-18': 'مفيش مدى متطبّق: الجدول فيه مديات الكبار بس.',
+    'note.unit-not-recognised': 'الوحدة مش معروفة، فالرقم ده مش اتقارن.',
+    'note.converted': 'اتحوّل لوحدة المدى.',
+    'note.not-in-table': 'مش من القيم اللي الصفحة بتفسّرها. الدكتور هو اللي يقراها.',
+    'med.matched': 'اتعرّف عليه', 'med.not-found': 'مش موجود في RxNav', 'med.unavailable': 'RxNav مش متاح',
+    'prov.intake': 'الاستمارة اتأكدت', 'prov.labs': 'التحاليل اتفسّرت', 'prov.rxnav-name': 'اسم الدواء اتعرّف عليه',
+    'prov.rxnav-interactions': 'فحص التداخلات', 'prov.images': 'الصور اتخزنت',
+    statusWaiting: 'مستنية مراجعة الدكتور',
+    statusApproved: 'الدكتور راجعها واعتمدها',
+    statusCorrections: 'الدكتور طلب تصحيحات',
+    'statusNote.waiting': 'الحالة متخزنة وفي الطابور. الدكتور بيقراها ويرد هنا.',
+    'statusNote.approved': 'الدكتور قرا الحالة واعتمدها كاملة. ملاحظته تحت.',
+    'statusNote.corrections': 'الدكتور قرا الحالة وكتب اللي محتاج تصحيح. صحّحه وابعتها تاني.',
+    secPresentation: 'العرض', secSymptoms: 'الأعراض', secMedicines: 'الأدوية',
+    secLabs: 'التحاليل', secPhotos: 'الصور', secMissing: 'اللي لسه ناقص',
+    secQuestions: 'أسئلة تاخدها معاك للزيارة', secProvenance: 'الصفحة عملت إيه، وبصّت فين',
+    secReview: 'مراجعة الدكتور',
+    lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
+    lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
+    lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
+    lSource: 'المصدر', lWhen: 'الوقت', lResult: 'النتيجة', lStep: 'الخطوة', lReviewer: 'راجعها',
+    lDecision: 'القرار', lNote: 'ملاحظة', lCorrections: 'اللي محتاج تصحيح', lOriginal: 'الأصلي', lRevision: 'النسخة',
+    none: 'مفيش', notGiven: 'مش مكتوب', yes: 'أيوه', no: 'لأ',
+    approved: 'معتمدة', corrections: 'مطلوب تصحيح', interactionWarn: 'نشرة الدواء بتذكر الدوا التاني',
+    adultIntervals: 'مديات مرجعية للكبار، زي ما هي منشورة في المراجع المعملية المعتادة. المعمل اللي عمل التحليل هو اللي مداه هو الحاكم في التقرير ده.',
+    notDiagnosis: 'الصفحة دي بتجهّز حالة للدكتور. مش بتشخّص، ومفيش حاجة هنا معتمدة.',
+    preparedAt: 'اتجهّزت', caseRef: 'الحالة', photosNote: 'متخزنة مع الحالة وبتتعرض على الدكتور اللي بيراجعها.',
+    labName: 'اسم التحليل', labValue: 'القيمة', unit: 'الوحدة',
+    'field.main': 'الشكوى الأساسية', 'field.duration': 'المدة', 'field.severity': 'الشدة',
+    'field.onset': 'البداية', 'field.symptoms': 'الأعراض', 'field.meds': 'الأدوية',
+    'field.allergies': 'الحساسية', 'field.history': 'أمراض مزمنة', 'field.labs': 'التحاليل',
+    'field.images': 'الصور', 'field.other': 'حاجة تانية',
+  },
+};
+
+export function t(key, params) {
+  let value = (T[lang] && T[lang][key]) || (T.en && T.en[key]) || key;
+  if (params) for (const [k, v] of Object.entries(params)) value = value.split('{' + k + '}').join(String(v));
+  return value;
+}
+
+export function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+export function when(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function rows(pairs) {
+  return pairs.filter((p) => p && p[1]).map(([label, value]) => `<dt>${esc(label)}</dt><dd>${value}</dd>`).join('');
+}
+
+export function statusBanner(record) {
+  const status = record.status || 'waiting';
+  const note = t('statusNote.' + status);
+  return `<div class="hd-banner" data-status="${esc(status)}">
+  <span class="hd-dot" aria-hidden="true"></span>
+  <div><b>${esc(t('status' + status.charAt(0).toUpperCase() + status.slice(1)))}</b><p>${esc(note)}</p></div>
+</div>`;
+}
+
+export function renderCase(record, options = {}) {
+  const intake = record.intake || {};
+  const labs = record.labs;
+  const meds = record.medicines;
+  const review = record.review;
+  const out = [];
+
+  out.push(`<section class="hd-card">
+  <div class="hd-card-head"><h2>${esc(t('secPresentation'))}</h2>
+  <span class="tag">${esc(t('lRevision'))} ${esc(record.revision || 1)}</span></div>
+  <dl class="kv hd-kv">${rows([
+    [t('lMain'), esc(intake.main || t('notGiven'))],
+    [t('lAge'), esc(t('age.' + intake.age) || t('notGiven'))],
+    [t('lSex'), intake.sex ? esc(t('sex.' + intake.sex)) : ''],
+    [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
+    [t('lSeverity'), intake.severity != null ? `<b>${esc(intake.severity)}</b> / 10` : ''],
+    [t('lOnset'), intake.onset ? esc(t('onset.' + intake.onset)) : ''],
+    [t('lWorse'), esc(intake.worse || '')],
+    [t('lBetter'), esc(intake.better || '')],
+    [t('lAllergy'), esc(intake.allergies || '')],
+    [t('lHistory'), esc(intake.history || '')],
+  ])}</dl>`);
+
+  if (intake.symptoms && intake.symptoms.length) {
+    out.push(`<h3 class="hd-sub">${esc(t('secSymptoms'))}</h3><ul class="dlist hd-chips">${intake.symptoms.map((s) => `<li>${esc(t('sym.' + s))}</li>`).join('')}</ul>`);
+  }
+
+  if (intake.meds && intake.meds.length) {
+    out.push(`<h3 class="hd-sub">${esc(t('secMedicines'))}</h3><ul class="dlist hd-chips">${intake.meds.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`);
+    if (meds && meds.rows && meds.rows.length) {
+      out.push(`<dl class="kv hd-kv">${rows(meds.rows.map((r) => [r.input, `${esc(r.name || '—')} <span class="hd-flag" data-flag="${r.status === 'matched' ? 'normal' : 'unknown'}">${esc(t('med.' + r.status))}</span>${r.rxcui ? ` <span class="mono">RxCUI ${esc(r.rxcui)}</span>` : ''}`]))}</dl>`);
+    }
+    if (meds && meds.interactions && meds.interactions.length) {
+      out.push(`<div class="hd-alert"><b>${esc(t('interactionWarn'))}</b><ul class="dlist">${meds.interactions.map((i) => `<li><b>${esc((i.pair || []).join(' + '))}</b><br><span class="sub">${esc(i.excerpt || '')}</span><br><span class="sub mono">${esc(i.source || '')}</span></li>`).join('')}</ul></div>`);
+    }
+  }
+  out.push('</section>');
+
+  if (labs && labs.rows && labs.rows.length) {
+    const body = labs.rows.map((r) => {
+      const interval = r.low != null && r.high != null ? `${r.low}–${r.high}` : r.high != null ? `< ${r.high}` : r.low != null ? `> ${r.low}` : '—';
+      const noteKey = 'note.' + (r.note || '').split('+')[0];
+      const note = r.note ? `<br><span class="sub">${esc(t(noteKey))}</span>` : '';
+      return `<tr><th scope="row">${esc(r.name)}</th><td class="mono">${esc(r.value)} <span class="sub">${esc(r.given_unit || '')}</span></td>
+      <td class="mono">${esc(interval)} <span class="sub">${esc(r.unit || '')}</span></td>
+      <td><span class="hd-flag" data-flag="${esc(r.flag)}">${esc(t('flag.' + r.flag))}</span>${note}</td></tr>`;
+    }).join('');
+    out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secLabs'))}</h2>
+    <span class="tag ${labs.counts.high || labs.counts.low ? 'sample' : ''}">${labs.counts.high + labs.counts.low} / ${labs.rows.length}</span></div>
+    <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lValue'))}</th><th scope="col">${esc(t('lInterval'))}</th><th scope="col">${esc(t('lRead'))}</th></tr></thead><tbody>${body}</tbody></table></div>
+    <p class="sub" style="margin-top:10px">${esc(t('adultIntervals'))}</p></section>`);
+  }
+
+  if (record.images && record.images.length) {
+    const list = record.images.map((img, i) => {
+      const src = options.imageUrl ? options.imageUrl(i) : '#';
+      return `<li><a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(img.name)}" width="${esc(img.width || 160)}" height="${esc(img.height || 120)}" loading="lazy"></a>
+      <span class="sub">${esc(img.mime)} · ${esc(Math.round((img.bytes || 0) / 1024))} KB · SHA-256 ${esc((img.sha256 || '').slice(0, 12))}</span></li>`;
+    }).join('');
+    out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secPhotos'))}</h2><span class="tag">${record.images.length}</span></div>
+    <ul class="hd-photos">${list}</ul><p class="sub">${esc(t('photosNote'))}</p></section>`);
+  }
+
+  const missing = (record.completeness && record.completeness.missing) || [];
+  out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secMissing'))}</h2>
+  <span class="tag">${record.completeness ? record.completeness.filled : 0} / ${record.completeness ? record.completeness.total : 9}</span></div>
+  ${missing.length ? `<ul class="dlist">${missing.map((m) => `<li>${esc(t('miss.' + m))}</li>`).join('')}</ul>` : `<p class="sub">${esc(t('none'))}</p>`}
+  <h3 class="hd-sub">${esc(t('secQuestions'))}</h3>
+  <ul class="dlist">${questions(record).map((q) => `<li>${esc(q)}</li>`).join('')}</ul></section>`);
+
+  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(t('prov.' + p.step) || p.step)}</th><td class="mono">${esc(p.source)}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(p.detail || '')}</td></tr>`).join('');
+  out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
+  <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lWhen'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
+
+  if (review) {
+    const corrections = (review.corrections || []).map((c) => `<li><b>${esc(c.text)}</b>${c.before ? `<br><span class="sub">${esc(t('lOriginal'))}: ${esc(c.before)}</span>` : ''}</li>`).join('');
+    out.push(`<section class="hd-card hd-review" data-decision="${esc(review.decision)}"><div class="hd-card-head"><h2>${esc(t('secReview'))}</h2>
+    <span class="hd-flag" data-flag="${review.decision === 'approved' ? 'normal' : 'high'}">${esc(t(review.decision === 'approved' ? 'approved' : 'corrections'))}</span></div>
+    <dl class="kv hd-kv">${rows([
+      [t('lReviewer'), esc(review.reviewer ? review.reviewer.name : '')],
+      [t('lWhen'), esc(when(review.at))],
+      [t('lNote'), esc(review.note || t('none'))],
+    ])}</dl>
+    ${corrections ? `<h3 class="hd-sub">${esc(t('lCorrections'))}</h3><ul class="dlist">${corrections}</ul>` : ''}</section>`);
+  }
+
+  out.push(`<p class="sub hd-boundary">${esc(t('notDiagnosis'))}</p>`);
+  return out.join('\n');
+}
+
+// Questions are derived from what the case does not say, so they are real and
+// case-specific rather than a fixed list.
+export function questions(record) {
+  const intake = record.intake || {};
+  const missing = (record.completeness && record.completeness.missing) || [];
+  const list = [];
+  const ar = lang === 'ar';
+  for (const key of missing) {
+    const map = {
+      sex: ar ? 'إيه النوع المسجّل في الأوراق؟' : 'What sex is recorded for this person?',
+      onset: ar ? 'الشكوى بدأت مرة واحدة ولا بالراحة؟' : 'Did this start suddenly or gradually?',
+      symptoms: ar ? 'في أعراض تانية مع الشكوى؟' : 'Is anything else going on alongside this?',
+      triggers: ar ? 'إيه اللي بيزيد الوجع وإيه اللي بيخففه؟' : 'What makes it worse, and what makes it better?',
+      meds: ar ? 'بتاخد أدوية إيه دلوقتي، وجرعاتها قد إيه؟' : 'Which medicines are being taken now, at what dose?',
+      allergies: ar ? 'في حساسية من دوا معيّن؟' : 'Is there any allergy to a medicine?',
+      history: ar ? 'في أمراض مزمنة أو عمليات قبل كده؟' : 'Any long-term conditions or past operations?',
+      labs: ar ? 'تقدر تجيب نتيجة التحليل بورقة المعمل؟' : 'Can you bring the lab report itself?',
+      images: ar ? 'تقدر تصوّر المنطقة بصورة واضحة؟' : 'Can you add a clear photograph of the area?',
+    };
+    if (map[key]) list.push(map[key]);
+  }
+  if (record.labs && record.labs.rows) {
+    const off = record.labs.rows.filter((r) => r.flag === 'high' || r.flag === 'low');
+    if (off.length) list.push(ar ? `التحاليل دي بره المدى: ${off.map((r) => r.name).join('، ')}. اسأل عن سببها.` : `These values sit outside the interval: ${off.map((r) => r.name).join(', ')}. Ask what explains them.`);
+  }
+  if (record.medicines && record.medicines.interactions.length) {
+    list.push(ar ? 'في تداخل محتمل بين الأدوية. اسأل لو لازم يتغيّر حاجة.' : 'A possible interaction was flagged. Ask whether anything needs to change.');
+  }
+  if (!list.length) list.push(ar ? 'الحالة كاملة من ناحية البيانات. اسأل عن الخطوة الجاية.' : 'The case is complete as data. Ask what the next step is.');
+  return list.slice(0, 8);
+}
+
+export function casePayload(record) {
+  return {
+    intake: record.intake,
+    labs: (record.labs && record.labs.rows || []).map((r) => ({ name: r.name, value: r.value, unit: r.given_unit || r.unit || '' })),
+  };
+}

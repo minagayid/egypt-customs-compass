@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-page="/homzdoctor/clinic/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>HomzDoctor · clinician review</title>
+<meta name="description" content="The clinician's page: sign in, read the prepared cases waiting, approve one or write down what needs correcting.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/homzdoctor/clinic/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/clinic/">
+<link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/clinic/">
+<link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/homzdoctor/clinic/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/homzdoctor/app/">Case page</a>
+    <a class="chip-link" href="/ar/homzdoctor/clinic/" hreflang="ar" lang="ar">العربية</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">HomzDoctor · clinician</p>
+  <h1>Cases waiting for a clinician</h1>
+  <p class="lede">Read the prepared case, then either approve it or write down what needs correcting. The person sees your decision and your note on their own case page.</p>
+  <div class="hd-session"><span class="sub" id="hd-who"></span><button class="btn ghost small" id="hd-signout" type="button" hidden>Sign out</button></div>
+</section>
+
+<div id="hd-signin-view" hidden>
+  <form class="hd-card" id="hd-signin-form" novalidate>
+    <div class="hd-card-head"><h2>Sign in</h2></div>
+    <div class="field"><label for="hd-email">Email</label><input id="hd-email" type="email" autocomplete="username" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-password">Password</label><input id="hd-password" type="password" autocomplete="current-password" required></div>
+    <div class="actions"><button class="btn" type="submit">Sign in</button></div>
+    <p class="sub" style="margin-top:10px">Accounts are created once, by the first clinician on this deployment. There is no public sign-up.</p>
+  </form>
+</div>
+
+<div id="hd-setup-view" hidden>
+  <form class="hd-card" id="hd-setup-form" novalidate>
+    <div class="hd-card-head"><h2>Create the clinician account</h2><span class="tag sample">once</span></div>
+    <p class="sub">No clinician account exists on this deployment yet. The account you create here is the only one, it is stored as a password hash on the server, and it is what the review page signs in with.</p>
+    <div class="field" style="margin-top:12px"><label for="hd-setup-name">Name shown on reviews</label><input id="hd-setup-name" type="text" autocomplete="name" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-setup-email">Email</label><input id="hd-setup-email" type="email" autocomplete="username" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-setup-password">Password (at least 10 characters)</label><input id="hd-setup-password" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="actions"><button class="btn" type="submit">Create the account and sign in</button></div>
+  </form>
+</div>
+
+<div id="hd-queue-view" hidden>
+  <div class="hd-counts" id="hd-counts"></div>
+  <ul class="hd-queue" id="hd-queue"></ul>
+</div>
+
+<div id="hd-detail-view" hidden>
+  <button class="btn ghost small" id="hd-back" type="button">Back to the queue</button>
+  <div id="hd-banner" style="margin-top:12px"></div>
+  <p class="sub" id="hd-meta" style="margin:10px 0 14px"></p>
+  <div id="hd-case"></div>
+  <section class="hd-card hd-review-form">
+    <div class="hd-card-head"><h2>Your review</h2></div>
+    <div class="actions" id="hd-review-actions">
+      <button class="btn" id="hd-approve" type="button">Approve this case</button>
+      <button class="btn ghost" id="hd-request" type="button">Ask for corrections</button>
+    </div>
+    <div id="hd-review-note-wrap" hidden>
+      <div class="field" style="margin-top:14px"><label for="hd-review-note" id="hd-note-label">Note for the person</label>
+        <textarea id="hd-review-note" rows="3" maxlength="1200"></textarea></div>
+      <div id="hd-correction-wrap" hidden>
+        <div class="row two" style="margin-top:12px">
+          <div class="field"><label for="hd-field">What is wrong</label>
+            <select id="hd-field">
+              <option value="main">Main concern</option>
+              <option value="duration">How long</option>
+              <option value="severity">Severity</option>
+              <option value="onset">How it started</option>
+              <option value="symptoms">Symptoms</option>
+              <option value="meds">Medicines</option>
+              <option value="allergies">Allergies</option>
+              <option value="history">Long-term conditions</option>
+              <option value="labs">Lab values</option>
+              <option value="images">Photographs</option>
+              <option value="other">Something else</option>
+            </select></div>
+          <div class="field"><label for="hd-correction-text">What needs correcting</label>
+            <input id="hd-correction-text" type="text" maxlength="400" placeholder="the dose is missing"></div>
+        </div>
+        <div class="actions" style="margin-top:10px"><button class="btn ghost small" id="hd-add-correction" type="button">Add this item</button></div>
+        <ul class="dlist" id="hd-correction-list"></ul>
+      </div>
+      <div class="actions"><button class="btn" id="hd-submit-review" type="button">Save the review</button></div>
+    </div>
+  </section>
+</div>
+
+<p class="status" id="hd-live" role="status" aria-live="polite"></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">HomzDoctor prepares a case for a clinician. It does not diagnose. Not a certified medical device.</p>
+</div></footer>
+<script type="module" src="/homzdoctor/clinic.js?v={{V}}"></script>
+</body>
+</html>

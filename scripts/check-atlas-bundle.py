@@ -20,7 +20,8 @@ ROUTES = ("/", "/ar/") + tuple(
 # The only origins a page may link to: the registers it cites.
 SITE_HOST = "atlasworkbench.pages.dev"
 SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "doi.org", "rest.uniprot.org", "www.uniprot.org",
-                "customs.gov.eg", "www.nafeza.gov.eg", "worldwide.espacenet.com")
+                "customs.gov.eg", "www.nafeza.gov.eg", "worldwide.espacenet.com",
+                "huggingface.co")
 
 
 class Page(HTMLParser):

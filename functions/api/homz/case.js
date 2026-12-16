@@ -1,0 +1,69 @@
+import {
+  BadInput, StoreMissing, caseSummary, completeness, deleteCase, getCase, getKV, guard, interpretLabs,
+  json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, sha256Hex, validateIntake, validateLabs, fail,
+} from './_lib.mjs';
+
+async function loadAuthorised(env, id, token) {
+  const record = await getCase(env, id);
+  if (!record || !token) return null;
+  return (await sha256Hex(String(token))) === record.token_hash ? record : null;
+}
+
+export async function onRequestGet({ request, env }) {
+  try {
+    getKV(env);
+    const url = new URL(request.url);
+    const record = await loadAuthorised(env, url.searchParams.get('id'), url.searchParams.get('token'));
+    if (!record) return fail(404, 'not_found', 'No case matches that link.');
+    return json({ case: publicCase(record), summary: caseSummary(record) });
+  } catch (error) {
+    return guard(error);
+  }
+}
+
+// The person sends a corrected case back for review.
+export async function onRequestPatch({ request, env }) {
+  if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
+  try {
+    getKV(env);
+    const body = await readJson(request);
+    const record = await loadAuthorised(env, body.id, body.token);
+    if (!record) return fail(404, 'not_found', 'No case matches that link.');
+    if (record.status === 'approved') return fail(409, 'already_approved', 'This case is already approved. Start a new case if something has changed.');
+    const intake = validateIntake(body.intake);
+    const labsInput = validateLabs(body.labs);
+    const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
+    const meds = intake.meds.length ? await lookupMedicines(intake.meds) : { rows: [], interactions: [], steps: [] };
+    const now = new Date().toISOString();
+    const previous = record.review;
+    const updated = {
+      ...record,
+      intake,
+      labs,
+      medicines: meds,
+      revision: (record.revision || 1) + 1,
+      status: 'waiting',
+      updated_at: now,
+      completeness: completeness(intake, labsInput, record.images || []),
+      review: null,
+      review_history: previous ? [...(record.review_history || []), previous] : (record.review_history || []),
+    };
+    await putCase(env, updated);
+    return json({ case: publicCase(updated), summary: caseSummary(updated) });
+  } catch (error) {
+    return guard(error);
+  }
+}
+
+export async function onRequestDelete({ request, env }) {
+  try {
+    getKV(env);
+    const url = new URL(request.url);
+    const record = await loadAuthorised(env, url.searchParams.get('id'), url.searchParams.get('token'));
+    if (!record) return fail(404, 'not_found', 'No case matches that link.');
+    await deleteCase(env, record.id);
+    return json({ deleted: true });
+  } catch (error) {
+    return guard(error);
+  }
+}

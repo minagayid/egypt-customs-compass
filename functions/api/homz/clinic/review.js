@@ -1,0 +1,48 @@
+import {
+  currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
+} from '../_lib.mjs';
+
+const FIELDS = ['main', 'duration', 'severity', 'onset', 'symptoms', 'meds', 'allergies', 'history', 'labs', 'images', 'other'];
+
+export async function onRequestPost({ request, env }) {
+  if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
+  try {
+    getKV(env);
+    const clinician = await currentClinician(env, request);
+    if (!clinician) return fail(401, 'signed_out', 'Sign in to review a case.');
+    const body = await readJson(request, 40000);
+    const record = await getCase(env, body.id);
+    if (!record) return fail(404, 'not_found', 'That case is not in the clinic queue.');
+    const decision = body.decision === 'approved' ? 'approved' : body.decision === 'corrections' ? 'corrections' : null;
+    if (!decision) return fail(400, 'bad_decision', 'Choose approve or ask for corrections.');
+    const note = String(body.note || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+    const corrections = [];
+    if (decision === 'corrections') {
+      if (!note) return fail(400, 'note_required', 'Write what needs correcting.');
+      for (const item of Array.isArray(body.corrections) ? body.corrections.slice(0, 12) : []) {
+        const field = FIELDS.includes(item && item.field) ? item.field : 'other';
+        const text = String((item && item.text) || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+        if (!text) continue;
+        corrections.push({ field, before: String((item && item.before) || '').slice(0, 300), text });
+      }
+      if (!corrections.length) return fail(400, 'corrections_required', 'Add at least one item that needs correcting.');
+    }
+    const now = new Date().toISOString();
+    const review = {
+      decision, note, corrections,
+      reviewer: { name: clinician.name, email: clinician.email },
+      at: now,
+    };
+    const updated = {
+      ...record,
+      status: decision,
+      review,
+      updated_at: now,
+      review_history: [...(record.review_history || []), ...(record.review ? [record.review] : [])],
+    };
+    await putCase(env, updated);
+    return json({ case: publicCase(updated) });
+  } catch (error) {
+    return guard(error);
+  }
+}

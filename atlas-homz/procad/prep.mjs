@@ -1,0 +1,175 @@
+// ProCAD input preparation and surface extraction.
+//
+// This follows the published input contract of the ProCAD research Space: each
+// view is a grayscale radiograph cropped around the tooth, resampled to 64x64,
+// scaled by 1/4095 and cone-backprojected at -10, 0 and +10 degrees into a
+// 6-channel 32^3 volume (three intensity channels and three presence masks).
+// Units are the model's own: a 36 mm grid, focal length 220, normalized output.
+
+export const SIZE = 32;
+export const PIXELS = 64;
+export const VOXELS = SIZE * SIZE * SIZE;
+
+// 8-bit luma to the model's intensity scale (0-4095).
+export function lumaToValues(rgba, width, height) {
+  const values = new Float32Array(width * height);
+  for (let i = 0; i < values.length; i++) {
+    values[i] = (0.299 * rgba[4 * i] + 0.587 * rgba[4 * i + 1] + 0.114 * rgba[4 * i + 2]) * 16;
+  }
+  return values;
+}
+
+export function largestRegionBounds(values, width, height, threshold = 100) {
+  if (values.length !== width * height) throw new Error('Image dimensions do not match.');
+  const seen = new Uint8Array(values.length);
+  const queue = new Int32Array(values.length);
+  let best = null;
+  for (let start = 0; start < values.length; start++) {
+    if (seen[start] || values[start] <= threshold) continue;
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = start;
+    seen[start] = 1;
+    let minX = width;
+    let maxX = 0;
+    let minY = height;
+    let maxY = 0;
+    while (head < tail) {
+      const pos = queue[head++];
+      const x = pos % width;
+      const y = (pos - x) / width;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (x > 0 && !seen[pos - 1] && values[pos - 1] > threshold) { seen[pos - 1] = 1; queue[tail++] = pos - 1; }
+      if (x + 1 < width && !seen[pos + 1] && values[pos + 1] > threshold) { seen[pos + 1] = 1; queue[tail++] = pos + 1; }
+      if (y > 0 && !seen[pos - width] && values[pos - width] > threshold) { seen[pos - width] = 1; queue[tail++] = pos - width; }
+      if (y + 1 < height && !seen[pos + width] && values[pos + width] > threshold) { seen[pos + width] = 1; queue[tail++] = pos + width; }
+    }
+    if (!best || tail > best.count) best = { minX, maxX, minY, maxY, count: tail };
+  }
+  if (!best || best.count < 200) throw new Error('No tooth-shaped region was found in the reference view. Crop to one isolated tooth.');
+  return best;
+}
+
+export function interpolate(values, width, height, x, y) {
+  if (x < 0 || y < 0 || x > width - 1 || y > height - 1) return 0;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const x1 = Math.min(x0 + 1, width - 1);
+  const y1 = Math.min(y0 + 1, height - 1);
+  const a = x - x0;
+  const b = y - y0;
+  return (1 - b) * ((1 - a) * values[y0 * width + x0] + a * values[y0 * width + x1])
+    + b * ((1 - a) * values[y1 * width + x0] + a * values[y1 * width + x1]);
+}
+
+// views: [A, B, C] where each is a Float32Array or null. Two-view mode passes
+// [A, null, C] and crops from A and C together, which is the contract for the
+// shifted-only path.
+export function prepareImages(views, width, height) {
+  const present = views.filter((v) => v !== null);
+  if (views.length !== 3 || present.some((v) => v.length !== width * height)) {
+    throw new Error('The views must be the same size.');
+  }
+  const references = views[1] ? [views[1]] : [views[0], views[2]];
+  if (references.some((v) => !v)) throw new Error('Two views are needed: A and C.');
+  const bounds = references.map((v) => largestRegionBounds(v, width, height));
+  const minX = Math.min(...bounds.map((b) => b.minX));
+  const maxX = Math.max(...bounds.map((b) => b.maxX));
+  const minY = Math.min(...bounds.map((b) => b.minY));
+  const maxY = Math.max(...bounds.map((b) => b.maxY));
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const side = Math.max(maxX - minX + 1, maxY - minY + 1) * 1.3;
+  return views.map((view) => {
+    if (!view) return null;
+    const out = new Float32Array(PIXELS * PIXELS);
+    for (let y = 0; y < PIXELS; y++) {
+      for (let x = 0; x < PIXELS; x++) {
+        const px = cx + ((x + 0.5) / PIXELS - 0.5) * side;
+        const py = cy + ((y + 0.5) / PIXELS - 0.5) * side;
+        out[y * PIXELS + x] = Math.max(0, Math.min(1, interpolate(view, width, height, px, py) / 4095));
+      }
+    }
+    return out;
+  });
+}
+
+export function backprojectViews(images, slots) {
+  const out = new Float32Array(6 * VOXELS);
+  const angles = [-10, 0, 10].map((a) => (a * Math.PI) / 180);
+  const focal = (220 * PIXELS) / 36;
+  const centre = (PIXELS - 1) / 2;
+  for (const slot of slots) {
+    const c = Math.cos(angles[slot]);
+    const s = Math.sin(angles[slot]);
+    for (let iz = 0; iz < SIZE; iz++) {
+      for (let iy = 0; iy < SIZE; iy++) {
+        for (let ix = 0; ix < SIZE; ix++) {
+          const x = ((ix + 0.5) / SIZE - 0.5) * 36;
+          const y = ((iy + 0.5) / SIZE - 0.5) * 36;
+          const z = ((iz + 0.5) / SIZE - 0.5) * 36;
+          const d = 220 - s * x - c * y;
+          const px = (focal * (c * x - s * y)) / d + centre;
+          const py = (-focal * z) / d + centre;
+          const index = (iz * SIZE + iy) * SIZE + ix;
+          out[slot * VOXELS + index] = interpolate(images[slot], PIXELS, PIXELS, px, py);
+          out[(slot + 3) * VOXELS + index] = 1;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+// Occupancy above the threshold becomes a closed triangle surface, one quad per
+// exposed voxel face. Coordinates are normalized to the model grid.
+export function surfaceFromLogits(logits, threshold = 0) {
+  if (logits.length !== VOXELS) throw new Error('Unexpected output volume.');
+  const points = [];
+  const indices = [];
+  const inside = (x, y, z) => x >= 0 && x < SIZE && y >= 0 && y < SIZE && z >= 0 && z < SIZE
+    && logits[(z * SIZE + y) * SIZE + x] > threshold;
+  const faces = [
+    [[-1, 0, 0], [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]]],
+    [[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]],
+    [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]],
+    [[0, 1, 0], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]]],
+    [[0, 0, -1], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]],
+    [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]],
+  ];
+  let occupied = 0;
+  for (let z = 0; z < SIZE; z++) {
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        if (!inside(x, y, z)) continue;
+        occupied += 1;
+        for (const [direction, corners] of faces) {
+          if (inside(x + direction[0], y + direction[1], z + direction[2])) continue;
+          const offset = points.length / 3;
+          for (const [dx, dy, dz] of corners) points.push((x + dx) / SIZE - 0.5, (z + dz) / SIZE - 0.5, (y + dy) / SIZE - 0.5);
+          indices.push(offset, offset + 2, offset + 1, offset, offset + 3, offset + 2);
+        }
+      }
+    }
+  }
+  if (!occupied) throw new Error('The checkpoint produced an empty volume. Try a clearer, more tightly cropped radiograph.');
+  return { points, indices, occupied };
+}
+
+export function toObj(surface, meta = {}) {
+  const lines = [
+    '# ProCAD research estimate. Not for clinical use.',
+    `# views: ${meta.views || 'A and C'}; grid 32 x 32 x 32; coordinates normalized and dimensionless`,
+    '# model: minagayid/procad-tooth-shape-research (CC BY-NC-SA 4.0), evaluated in the page',
+  ];
+  for (let i = 0; i < surface.points.length; i += 3) {
+    lines.push(`v ${surface.points[i].toFixed(5)} ${surface.points[i + 1].toFixed(5)} ${surface.points[i + 2].toFixed(5)}`);
+  }
+  for (let i = 0; i < surface.indices.length; i += 3) {
+    lines.push(`f ${surface.indices[i] + 1} ${surface.indices[i + 1] + 1} ${surface.indices[i + 2] + 1}`);
+  }
+  return lines.join('\n') + '\n';
+}

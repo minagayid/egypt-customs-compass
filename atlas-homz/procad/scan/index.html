@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-page="/procad/scan/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ProCAD · two radiographs to a 3D shape</title>
+<meta name="description" content="Give two shifted radiographs of one isolated tooth and the published sparse-view checkpoint estimates a 3D shape in this browser, with the mesh ready to download.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/procad/scan/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/">
+<link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/">
+<link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/procad/">ProCAD</a>
+    <a class="chip-link" href="/ar/procad/scan/" hreflang="ar" lang="ar">العربية</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">ProCAD · sparse-view shape estimate</p>
+  <h1>Two radiographs in, a 3D shape out</h1>
+  <p class="lede">Give two shifted views of one isolated tooth, at about −10° and +10°, and the published sparse-view checkpoint estimates an external 3D surface here in this browser. The mesh draws, rotates, and downloads. Nothing is uploaded.</p>
+  <p class="hd-boundary">Research estimate only. It is not a CT, it carries no physical scale, it is not a medical device, and it must not be used for diagnosis, measurements or treatment planning.</p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>The two views</h2><span class="tag">same size, same tooth</span></div>
+  <div class="row two">
+    <div class="field"><label for="pc-a">View A · mesial, about −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-c">View C · distal, about +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+  </div>
+  <div class="row two" style="margin-top:12px">
+    <div class="field"><label for="pc-angle-a">Angle A (°)</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
+    <div class="field"><label for="pc-angle-c">Angle C (°)</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
+  </div>
+  <p class="sub" style="margin-top:10px">The checkpoint assumes a 36 mm field, a 220 mm source distance and a ±10° sweep. Angles outside ±2° of the nominal ones are refused rather than guessed. PNG and JPEG are read here; 8-bit images are the exploratory path the research page itself describes.</p>
+  <div class="actions">
+    <button class="btn" id="pc-run" type="button" disabled>Estimate the shape</button>
+    <button class="btn ghost" id="pc-example" type="button">Use the ACTA-DIRECT example</button>
+    <button class="btn ghost" id="pc-reset" type="button">Clear</button>
+  </div>
+  <p class="status" id="pc-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>The shape</h2><span class="tag">32³ grid</span></div>
+  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="The estimated tooth surface, rotatable by dragging"></canvas></div>
+  <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
+  <div class="actions">
+    <button class="btn small" id="pc-obj" type="button" disabled>Download the mesh (.obj)</button>
+    <button class="btn ghost small" id="pc-manifest" type="button" disabled>Download the manifest</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">Auto-rotate</button>
+  </div>
+  <p class="sub">Drag to rotate. Coordinates are normalized to the model grid, so the numbers describe shape, not millimetres of a person.</p>
+</section>
+
+<details class="adv" id="pc-notes" hidden>
+  <summary>What this did, and what it cannot do <span class="adv-note">the checkpoint's own limits</span></summary>
+  <div class="adv-body">
+    <ul class="dlist">
+      <li><b>Real model, same numbers.</b> The page runs the checkpoint published in Mina Gayid's ProCAD Space. Its forward pass was ported to plain JavaScript and checked against ONNX Runtime on the same inputs: maximum absolute difference 6e-6 and the same 1,913 occupied voxels on the bundled example.</li>
+      <li><b>Same input contract.</b> Each view is cropped around the tooth, resampled to 64×64, scaled by 1/4095 and cone-backprojected at −10°, 0° and +10° into a 6-channel 32³ volume. This preparation was checked against the Space's own code and agrees exactly.</li>
+      <li><b>What the model was trained on.</b> Simulated projections of extracted teeth with known geometry. Two shifted views scored 0.7345 Dice on 20 held-out teeth, and the mean training shape scored 0.6679, so the gain over a generic tooth shape is real but modest.</li>
+      <li><b>What it does not do.</b> No physical scale, no CT attenuation, no internal anatomy, no patient validation. The checkpoint was not trained on real radiographs, and the Space reports that its output barely changes when the image channels are zeroed, which is why the honest reading is "a shape estimate from a prior", not "a reconstruction of this patient".</li>
+      <li><b>Licence and credit.</b> Checkpoint and demo code: <a class="textlink" href="https://huggingface.co/minagayid/procad-tooth-shape-research" rel="noopener">minagayid/procad-tooth-shape-research</a>, CC BY-NC-SA 4.0. Example radiographs: ACTA-DIRECT v2, Gonzalez Valenzuela et al., Vrije Universiteit Amsterdam, CC BY 4.0. Model card: <a class="textlink" href="https://huggingface.co/minagayid/procad-toothfairy2-sparse-view" rel="noopener">procad-toothfairy2-sparse-view</a>.</li>
+    </ul>
+  </div>
+</details>
+
+<p class="backlink"><a class="textlink" href="/procad/">Back to ProCAD</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">ProCAD estimates a shape for research. It is not a medical device and it is not a diagnosis.</p>
+</div></footer>
+<script type="module" src="/procad/scan.js?v={{V}}"></script>
+</body>
+</html>

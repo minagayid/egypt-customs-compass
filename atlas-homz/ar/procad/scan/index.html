@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-page="/ar/procad/scan/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ProCAD · صورتين إشعة لشكل ثلاثي الأبعاد</title>
+<meta name="description" content="هات صورتين إشعة لسنة واحدة بزاويتين، والموديل المنشور يقدّر شكل ثلاثي الأبعاد جوه المتصفح، والمجسم جاهز للتنزيل.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/ar/procad/scan/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/">
+<link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/">
+<link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">تخطى للمحتوى</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/ar/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/ar/procad/">ProCAD</a>
+    <a class="chip-link" href="/procad/scan/" hreflang="en" lang="en">English</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="تبديل الوضع"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">ProCAD · تقدير الشكل من صورتين</p>
+  <h1>صورتين إشعة تدخل، شكل ثلاثي الأبعاد يطلع</h1>
+  <p class="lede">هات صورتين لسنة واحدة معزولة، بزاوية حوالي −١٠° و+١٠°، والموديل المنشور بيقدّر سطح خارجي ثلاثي الأبعاد هنا جوه المتصفح. المجسم بيتعرض ويلف ويتنزّل. مفيش أي رفع لأي مكان.</p>
+  <p class="hd-boundary">تقدير بحثي بس. مش أشعة مقطعية، ومفيش مقياس فيزيائي، ومش جهاز طبي، ومينفعش يتستخدم في تشخيص ولا قياس ولا تخطيط علاج.</p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>الصورتين</h2><span class="tag">نفس المقاس، نفس السنة</span></div>
+  <div class="row two">
+    <div class="field"><label for="pc-a">صورة A · ميزيال، حوالي −١٠°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-c">صورة C · ديستال، حوالي +١٠°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+  </div>
+  <div class="row two" style="margin-top:12px">
+    <div class="field"><label for="pc-angle-a">زاوية A (°)</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
+    <div class="field"><label for="pc-angle-c">زاوية C (°)</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
+  </div>
+  <p class="sub" style="margin-top:10px">الموديل بيفترض مجال ٣٦ مم، ومسافة مصدر ٢٢٠ مم، ومسح ±١٠°. أي زاوية بره ±٢° من الزوايا المعتمدة بتترفض بدل ما تتخمّن. الصور PNG وJPEG بتتقرا هنا، والصور ٨-بت هي المسار الاستكشافي اللي صفحة البحث نفسها بتوصفه.</p>
+  <div class="actions">
+    <button class="btn" id="pc-run" type="button" disabled>قدّر الشكل</button>
+    <button class="btn ghost" id="pc-example" type="button">استخدم مثال ACTA-DIRECT</button>
+    <button class="btn ghost" id="pc-reset" type="button">فضّي</button>
+  </div>
+  <p class="status" id="pc-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>الشكل</h2><span class="tag">شبكة ٣٢³</span></div>
+  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="سطح السنة المقدَّر، بيلف بالسحب"></canvas></div>
+  <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
+  <div class="actions">
+    <button class="btn small" id="pc-obj" type="button" disabled>نزّل المجسم (.obj)</button>
+    <button class="btn ghost small" id="pc-manifest" type="button" disabled>نزّل البيانات الوصفية</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">لف تلقائي</button>
+  </div>
+  <p class="sub">اسحب للف. الإحداثيات معيارية على شبكة الموديل، فالأرقام بتوصف الشكل مش مليمترات بتاعة شخص.</p>
+</section>
+
+<details class="adv" id="pc-notes" hidden>
+  <summary>الصفحة عملت إيه، ومش قادرة تعمله إيه <span class="adv-note">حدود الموديل نفسه</span></summary>
+  <div class="adv-body">
+    <ul class="dlist">
+      <li><b>موديل حقيقي، نفس الأرقام.</b> الصفحة بتشغّل نفس الموديل المنشور في ProCAD Space بتاع مينا جايد. الحساب الداخلي اتحوّل لجافاسكريبت عادي واتأكد ضد ONNX Runtime على نفس المدخلات: أقصى فرق 6e-6 ونفس ١٩١٣ فوكسل مشغول على المثال المرفق.</li>
+      <li><b>نفس عقد المدخلات.</b> كل صورة بتتقصّ حوالين السنة، بتتعاد لـ٦٤×٦٤، بتتقسم على ٤٠٩٥، وبتترجع للخلف بمخروط عند −١٠° و٠° و+١٠° في مجسم ٦ قنوات ٣٢³. التحضير ده اتقارن بكود الـSpace نفسه وطلع مطابق بالظبط.</li>
+      <li><b>الموديل اتدرب على إيه.</b> إسقاطات محاكاة لسنة مخلوعة بمعرفة هندسية. صورتين بزحزحة طلّعوا 0.7345 Dice على ٢٠ سنة محجوزة، ومتوسط شكل التدريب طلّع 0.6679، يعني المكسب عن شكل سنة عام حقيقي بس مش كبير.</li>
+      <li><b>مش بيعمل إيه.</b> مفيش مقياس فيزيائي، ولا كثافة أشعة، ولا تشريح داخلي، ولا تحقق على مرضى. الموديل مااتدربش على إشعة حقيقية، والـSpace بيقول إن الناتج تقريبًا مش بيتغير لو قنوات الصورة اتصفّرت، عشان كده القراءة الأمينة إنه «تقدير شكل من معرفة سابقة» مش «إعادة بناء للمريض ده».</li>
+      <li><b>الترخيص والمصدر.</b> الموديل والكود: <a class="textlink" href="https://huggingface.co/minagayid/procad-tooth-shape-research" rel="noopener">minagayid/procad-tooth-shape-research</a>، CC BY-NC-SA 4.0. صور المثال: ACTA-DIRECT v2، جونزاليس فاليانسويلا وزملاؤه، جامعة ڤرييه أمستردام، CC BY 4.0. كارت الموديل: <a class="textlink" href="https://huggingface.co/minagayid/procad-toothfairy2-sparse-view" rel="noopener">procad-toothfairy2-sparse-view</a>.</li>
+    </ul>
+  </div>
+</details>
+
+<p class="backlink"><a class="textlink" href="/ar/procad/">رجوع لـ ProCAD</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">ProCAD بيقدّر شكل لأغراض بحثية. مش جهاز طبي ومش تشخيص.</p>
+</div></footer>
+<script type="module" src="/procad/scan.js?v={{V}}"></script>
+</body>
+</html>

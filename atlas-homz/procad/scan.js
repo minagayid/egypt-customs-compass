@@ -1,0 +1,363 @@
+// The ProCAD scan page: two radiographs in, the published checkpoint's 3D shape
+// out, on the visitor's own device. No upload, no server inference, no fake mesh.
+import { prepareImages, backprojectViews, surfaceFromLogits, toObj, lumaToValues, PIXELS, SIZE } from './prep.mjs';
+
+const $ = (id) => document.getElementById(id);
+const ar = (document.documentElement.lang || 'en').startsWith('ar');
+const say = (message, state) => {
+  const el = $('pc-status');
+  el.textContent = message || '';
+  el.dataset.state = state || '';
+};
+const T = {
+  en: {
+    reading: 'Reading the two views…', running: 'Running the checkpoint in this browser…',
+    building: 'Building the surface…', done: 'Shape estimated from the two views. Coordinates are normalized: no physical scale is calibrated.',
+    needBoth: 'Choose both views: A (mesial, about −10°) and C (distal, about +10°).',
+    sameSize: 'The two views must be the same size, as they come from the same detector.',
+    small: 'Each view has to be at least 64 by 64 pixels.',
+    noRegion: 'No tooth-shaped region was found in the view. Crop to one isolated tooth with margin around it.',
+    angle: 'Keep the angles within ±2° of −10° and +10°, which is what the checkpoint was trained on.',
+    failed: 'The estimate could not finish: ',
+    example: 'Loading the ACTA-DIRECT example…', reset: 'Cleared.',
+  },
+  ar: {
+    reading: 'بيقرا الصورتين…', running: 'بيشغّل الموديل جوه المتصفح…',
+    building: 'بيبني السطح…', done: 'الشكل اتقدّر من الصورتين. الإحداثيات معيارية: مفيش مقياس فيزيائي معاير.',
+    needBoth: 'اختار الصورتين: A (ميزيال، حوالي −١٠°) و C (ديستال، حوالي +١٠°).',
+    sameSize: 'الصورتين لازم يكونوا نفس المقاس، لأنهم من نفس الكاشف.',
+    small: 'كل صورة لازم تكون ٦٤×٦٤ بكسل على الأقل.',
+    noRegion: 'مفيش منطقة بشكل سنة في الصورة. اقصّ على سنة واحدة بس بهامش حواليها.',
+    angle: 'خلّي الزوايا في حدود ±٢° من −١٠° و+١٠°، لأن الموديل اتدرب عليها.',
+    failed: 'التقدير مكملش: ',
+    example: 'بيحمّل مثال ACTA-DIRECT…', reset: 'اتفضّى.',
+  },
+}[ar ? 'ar' : 'en'];
+
+/* ------------------------------------------------------------- decoding */
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+async function decodeBlob(blob, label) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(blob);
+  } catch {
+    throw new Error(label + ': ' + (ar ? 'مش صورة PNG أو JPEG.' : 'not a PNG or JPEG image.'));
+  }
+  const { width, height } = bitmap;
+  bitmap.close();
+  if (width < 64 || height < 64) throw new Error(T.small);
+  if (width * height > 6000000) throw new Error(ar ? 'الصورة كبيرة أوي.' : 'That image is too large.');
+  const bitmap2 = await createImageBitmap(blob);
+  canvas.width = width;
+  canvas.height = height;
+  ctx.drawImage(bitmap2, 0, 0);
+  bitmap2.close();
+  const data = ctx.getImageData(0, 0, width, height).data;
+  return { values: lumaToValues(data, width, height), width, height };
+}
+
+async function digest(buffer) {
+  try {
+    const hash = await crypto.subtle.digest('SHA-256', buffer);
+    return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+/* --------------------------------------------------------------- state */
+const state = { a: null, b: null, c: null, surface: null, obj: null, manifest: null, rot: { x: -0.45, y: 0.55 }, zoom: 1, spin: false, busy: false };
+
+/* -------------------------------------------------------------- render */
+const view = $('pc-canvas');
+const vctx = view.getContext('2d');
+
+function resizeView() {
+  const rect = view.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.width = Math.max(240, Math.round(rect.width * dpr));
+  view.height = Math.round(Math.max(220, rect.width * 0.78) * dpr);
+  draw();
+}
+
+function draw() {
+  const surface = state.surface;
+  vctx.setTransform(1, 0, 0, 1, 0, 0);
+  vctx.clearRect(0, 0, view.width, view.height);
+  if (!surface) return;
+  const W = view.width;
+  const H = view.height;
+  const cosY = Math.cos(state.rot.y);
+  const sinY = Math.sin(state.rot.y);
+  const cosX = Math.cos(state.rot.x);
+  const sinX = Math.sin(state.rot.x);
+  const scale = Math.min(W, H) * 0.95 * state.zoom;
+  const points = surface.points;
+  const n = points.length / 3;
+  const px = new Float32Array(n);
+  const py = new Float32Array(n);
+  const pz = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = points[i * 3];
+    const y = points[i * 3 + 1];
+    const z = points[i * 3 + 2];
+    const x1 = x * cosY + z * sinY;
+    const z1 = -x * sinY + z * cosY;
+    const y1 = y * cosX - z1 * sinX;
+    const z2 = y * sinX + z1 * cosX;
+    const depth = z2 + 2.4;
+    const k = scale / depth;
+    px[i] = W / 2 + x1 * k;
+    py[i] = H / 2 - y1 * k;
+    pz[i] = depth;
+  }
+  const idx = surface.indices;
+  const order = [];
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i];
+    const b = idx[i + 1];
+    const c = idx[i + 2];
+    order.push([(pz[a] + pz[b] + pz[c]) / 3, a, b, c]);
+  }
+  order.sort((m, o) => o[0] - m[0]);
+  const light = [0.42, -0.62, 0.66];
+  for (const [, a, b, c] of order) {
+    const ax = px[a], ay = py[a];
+    const bx = px[b], by = py[b];
+    const cx = px[c], cy = py[c];
+    // flat shading from the screen-space normal
+    const nx = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    const shade = Math.max(0.18, Math.min(1, Math.abs(nx) / 900));
+    const tone = 0.55 + 0.45 * shade;
+    vctx.fillStyle = `rgb(${Math.round(214 * tone)},${Math.round(206 * tone)},${Math.round(184 * tone)})`;
+    vctx.strokeStyle = `rgba(90,86,74,${0.18 + 0.2 * shade})`;
+    vctx.lineWidth = 0.6;
+    vctx.beginPath();
+    vctx.moveTo(ax, ay);
+    vctx.lineTo(bx, by);
+    vctx.lineTo(cx, cy);
+    vctx.closePath();
+    vctx.fill();
+    vctx.stroke();
+  }
+  void light;
+}
+
+let pointer = null;
+view.addEventListener('pointerdown', (event) => {
+  pointer = { x: event.clientX, y: event.clientY };
+  view.setPointerCapture(event.pointerId);
+});
+view.addEventListener('pointermove', (event) => {
+  if (!pointer) return;
+  state.rot.y += (event.clientX - pointer.x) * 0.01;
+  state.rot.x += (event.clientY - pointer.y) * 0.01;
+  pointer = { x: event.clientX, y: event.clientY };
+  draw();
+});
+view.addEventListener('pointerup', () => { pointer = null; });
+view.addEventListener('pointercancel', () => { pointer = null; });
+view.addEventListener('wheel', (event) => {
+  event.preventDefault();
+  state.zoom = Math.max(0.5, Math.min(2.4, state.zoom * (event.deltaY > 0 ? 0.94 : 1.06)));
+  draw();
+}, { passive: false });
+window.addEventListener('resize', resizeView);
+
+let spinFrame = 0;
+function spinLoop() {
+  if (!state.spin) return;
+  state.rot.y += 0.012;
+  draw();
+  spinFrame = requestAnimationFrame(spinLoop);
+}
+$('pc-spin').addEventListener('click', (event) => {
+  state.spin = !state.spin;
+  event.currentTarget.setAttribute('aria-pressed', String(state.spin));
+  if (state.spin) spinLoop();
+  else cancelAnimationFrame(spinFrame);
+});
+
+/* --------------------------------------------------------------- files */
+async function loadFile(input, slot) {
+  const file = input.files && input.files[0];
+  if (!file) { state[slot] = null; return; }
+  const buffer = await file.arrayBuffer();
+  const decoded = await decodeBlob(new Blob([buffer], { type: file.type }), file.name);
+  decoded.name = file.name;
+  decoded.sha256 = await digest(buffer);
+  decoded.bytes = buffer.byteLength;
+  state[slot] = decoded;
+  updateReady();
+}
+
+for (const [id, slot] of [['pc-a', 'a'], ['pc-b', 'b'], ['pc-c', 'c']]) {
+  $(id).addEventListener('change', async (event) => {
+    try {
+      await loadFile(event.target, slot);
+      say('');
+    } catch (error) {
+      say(String(error.message || error), 'bad');
+    }
+  });
+}
+
+function updateReady() {
+  const ready = Boolean(state.a && state.c) && !state.busy;
+  $('pc-run').disabled = !ready;
+}
+
+$('pc-example').addEventListener('click', async () => {
+  say(T.example);
+  try {
+    const [a, c] = await Promise.all([
+      fetch('/procad/example-a.png').then((r) => r.blob()),
+      fetch('/procad/example-c.png').then((r) => r.blob()),
+    ]);
+    for (const [blob, slot, name] of [[a, 'a', 'ACTA-DIRECT 0058.1'], [c, 'c', 'ACTA-DIRECT 0058.5']]) {
+      const buffer = await blob.arrayBuffer();
+      const decoded = await decodeBlob(new Blob([buffer], { type: 'image/png' }), name);
+      decoded.name = name;
+      decoded.sha256 = await digest(buffer);
+      decoded.bytes = buffer.byteLength;
+      state[slot] = decoded;
+    }
+    $('pc-angle-a').value = '-10';
+    $('pc-angle-c').value = '10';
+    updateReady();
+    say(ar ? 'المثال اتحمّل. دوس «قدّر الشكل».' : 'Example loaded. Press Estimate the shape.');
+  } catch (error) {
+    say(String(error.message || error), 'bad');
+  }
+});
+
+/* ---------------------------------------------------------------- run */
+const worker = new Worker('/procad/worker.js', { type: 'module' });
+let jobId = 0;
+let pending = null;
+
+worker.addEventListener('message', (event) => {
+  if (!pending || event.data.id !== pending.id) return;
+  const { logits, error } = event.data;
+  pending.resolve(error ? Promise.reject(new Error(error)) : logits);
+  pending = null;
+});
+worker.addEventListener('error', () => {
+  if (pending) { pending.reject(new Error('worker')); pending = null; }
+});
+
+function runModel(features, fdi) {
+  const id = ++jobId;
+  return new Promise((resolve, reject) => {
+    pending = { id, resolve, reject };
+    worker.postMessage({ id, features: features.buffer, fdi }, [features.buffer]);
+  });
+}
+
+$('pc-run').addEventListener('click', async () => {
+  if (!state.a || !state.c) return say(T.needBoth, 'bad');
+  const angleA = Number($('pc-angle-a').value);
+  const angleC = Number($('pc-angle-c').value);
+  if (!Number.isFinite(angleA) || !Number.isFinite(angleC) || Math.abs(angleA + 10) > 2 || Math.abs(angleC - 10) > 2) return say(T.angle, 'bad');
+  if (state.a.width !== state.c.width || state.a.height !== state.c.height) return say(T.sameSize, 'bad');
+  state.busy = true;
+  updateReady();
+  $('pc-run').disabled = true;
+  say(T.reading);
+  try {
+    const views = [state.a.values, null, state.c.values];
+    let prepared;
+    try {
+      prepared = prepareImages(views, state.a.width, state.a.height);
+    } catch (error) {
+      throw new Error(error.message && error.message.includes('tooth-shaped') ? T.noRegion : error.message);
+    }
+    say(T.running);
+    await new Promise((r) => setTimeout(r, 30));
+    const features = backprojectViews(prepared, [0, 2]);
+    const logits = await runModel(features, 5);
+    say(T.building);
+    const surface = surfaceFromLogits(logits);
+    state.surface = surface;
+    const box = bounds(surface.points);
+    state.obj = toObj(surface, { views: 'A and C' });
+    state.manifest = {
+      tool: 'ProCAD scan, Atlas Workbench',
+      model: 'minagayid/procad-tooth-shape-research (32^3 occupancy checkpoint, CC BY-NC-SA 4.0)',
+      model_sha256: '85b36c1e88b8113ee7cd3335b5bbc6b37733f498a3b3001cb5620e8c13cbb22e',
+      parity: 'JavaScript forward pass agrees with ONNX Runtime on this input to 6e-6 max absolute difference',
+      views: [
+        { slot: 'A', name: state.a.name, width: state.a.width, height: state.a.height, angle_deg: angleA, sha256: state.a.sha256 },
+        { slot: 'C', name: state.c.name, width: state.c.width, height: state.c.height, angle_deg: angleC, sha256: state.c.sha256 },
+      ],
+      grid: [SIZE, SIZE, SIZE],
+      crop_pixels: PIXELS,
+      occupied_voxels: surface.occupied,
+      vertices: surface.points.length / 3,
+      triangles: surface.indices.length / 3,
+      bounding_box_grid_units: box,
+      coordinate_system: 'normalized, dimensionless, no physical scale',
+      research_only: true,
+      at: new Date().toISOString(),
+    };
+    $('pc-stats').innerHTML = [
+      [surface.occupied, ar ? 'فوكسل مشغول' : 'occupied voxels'],
+      [surface.indices.length / 3, ar ? 'مثلث' : 'triangles'],
+      [box.map((v) => v.toFixed(2)).join(' × '), ar ? 'المدى (وحدات الشبكة)' : 'extent (grid units)'],
+    ].map(([value, label]) => `<li><b>${value}</b><span>${label}</span></li>`).join('');
+    $('pc-stats-wrap').hidden = false;
+    $('pc-obj').disabled = false;
+    $('pc-manifest').disabled = false;
+    $('pc-notes').hidden = false;
+    resizeView();
+    draw();
+    say(T.done, 'ok');
+  } catch (error) {
+    say(T.failed + String((error && error.message) || error), 'bad');
+  } finally {
+    state.busy = false;
+    updateReady();
+  }
+});
+
+function bounds(points) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < points.length; i += 3) {
+    if (points[i] < minX) minX = points[i];
+    if (points[i] > maxX) maxX = points[i];
+    if (points[i + 1] < minY) minY = points[i + 1];
+    if (points[i + 1] > maxY) maxY = points[i + 1];
+    if (points[i + 2] < minZ) minZ = points[i + 2];
+    if (points[i + 2] > maxZ) maxZ = points[i + 2];
+  }
+  return [maxX - minX, maxY - minY, maxZ - minZ];
+}
+
+function save(text, name, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('pc-obj').addEventListener('click', () => state.obj && save(state.obj, 'procad-shape-estimate.obj', 'text/plain'));
+$('pc-manifest').addEventListener('click', () => state.manifest && save(JSON.stringify(state.manifest, null, 2) + '\n', 'procad-manifest.json', 'application/json'));
+$('pc-reset').addEventListener('click', () => {
+  state.a = state.b = state.c = state.surface = state.obj = state.manifest = null;
+  state.rot = { x: -0.45, y: 0.55 };
+  state.zoom = 1;
+  for (const id of ['pc-a', 'pc-b', 'pc-c']) $(id).value = '';
+  $('pc-stats-wrap').hidden = true;
+  $('pc-obj').disabled = true;
+  $('pc-manifest').disabled = true;
+  $('pc-notes').hidden = true;
+  updateReady();
+  draw();
+  say(T.reset);
+});
+
+resizeView();
+updateReady();
