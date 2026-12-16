@@ -156,9 +156,9 @@ input[type="password"],input[type="tel"],input[type="url"],select,textarea{width
 [dir="rtl"] #pc-slice-mm, [dir="rtl"] #pc-slice-h, [dir="rtl"] #pc-area,
 [dir="rtl"] #pc-vol, [dir="rtl"] #pc-d, [dir="rtl"] #pc-w, [dir="rtl"] #pc-h {direction:ltr;unicode-bidi:isolate}
 /* The file picker is a field like any other, not the browser's raw control. */
-input[type="file"]{width:100%;min-height:46px;padding:5px;border:1px solid var(--line-2);border-radius:11px;background:var(--paper);color:var(--ink-2);font:inherit;font-size:13px}
-input[type="file"]::file-selector-button{font:inherit;font-size:13px;font-weight:550;min-height:34px;padding:0 12px;margin-inline-end:10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
-input[type="file"]::file-selector-button:hover{border-color:var(--accent);color:var(--ink)}
+input[type="file"]:not(.visually-hidden){width:100%;min-height:46px;padding:5px;border:1px solid var(--line-2);border-radius:11px;background:var(--paper);color:var(--ink-2);font:inherit;font-size:13px}
+input[type="file"]:not(.visually-hidden)::file-selector-button{font:inherit;font-size:13px;font-weight:550;min-height:34px;padding:0 12px;margin-inline-end:10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+input[type="file"]:not(.visually-hidden)::file-selector-button:hover{border-color:var(--accent);color:var(--ink)}
 textarea{min-height:92px;resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 .searchbar{display:flex;gap:8px;flex-wrap:wrap}
