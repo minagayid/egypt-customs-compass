@@ -11,6 +11,16 @@ export const CASE_TTL = DAY * 120;
 
 export class StoreMissing extends Error {}
 
+// Compare two hex digests without leaking where they differ.
+export function timingSafeEqualHex(a, b) {
+  const left = String(a == null ? '' : a);
+  const right = String(b == null ? '' : b);
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  return diff === 0;
+}
+
 export function getKV(env) {
   const kv = env && env.HOMZ_KV;
   if (!kv || typeof kv.get !== 'function') throw new StoreMissing('storage-not-configured');
@@ -304,6 +314,16 @@ export function validateIntake(input) {
   return intake;
 }
 
+// 1,200 is one thousand two hundred; 9,1 is nine point one. Only a single comma
+// followed by one or two digits is a decimal separator. Anything else that is not
+// a plain number is refused rather than coerced, so a wrong number is never read.
+function parseLabNumber(raw) {
+  const value = String(raw == null ? '' : raw).trim();
+  if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(value)) return Number(value.replace(/,/g, ''));
+  if (/^[+-]?\d+,\d{1,2}$/.test(value)) return Number(value.replace(',', '.'));
+  return Number(value);
+}
+
 export function validateLabs(input) {
   if (!Array.isArray(input)) return [];
   const rows = [];
@@ -311,7 +331,7 @@ export function validateLabs(input) {
     const name = text(row && row.name, 60);
     const raw = row && row.value != null ? String(row.value).trim() : '';
     if (!name || !raw) continue;
-    const value = Number(raw.replace(',', '.'));
+    const value = parseLabNumber(raw);
     if (!Number.isFinite(value)) throw new BadInput(`"${raw}" is not a number for ${name}.`);
     rows.push({ name, value, unit: text(row && row.unit, 24) });
   }
@@ -333,19 +353,37 @@ const LABS = [
   { key: 'creatinine', aliases: ['creatinine', 'كرياتينين'], unit: 'mg/dL', si: 'umol/L', factor: 88.4, low: { m: 0.74, f: 0.59, n: 0.6 }, high: { m: 1.35, f: 1.04, n: 1.2 } },
   { key: 'tsh', aliases: ['tsh', 'thyroid stimulating hormone', 'هرمون الغدة'], unit: 'mIU/L', si: 'mIU/L', factor: 1, low: { m: 0.4, f: 0.4, n: 0.4 }, high: { m: 4.0, f: 4.0, n: 4.0 } },
   { key: 'ferritin', aliases: ['ferritin', 'فيريتين'], unit: 'ng/mL', si: 'ng/mL', factor: 1, low: { m: 30, f: 15, n: 20 }, high: { m: 400, f: 150, n: 250 } },
-  { key: 'sodium', aliases: ['sodium', 'na', 'صوديوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 135, f: 135, n: 135 }, high: { m: 145, f: 145, n: 145 } },
-  { key: 'potassium', aliases: ['potassium', 'k', 'بوتاسيوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 3.5, f: 3.5, n: 3.5 }, high: { m: 5.1, f: 5.1, n: 5.1 } },
+  { key: 'sodium', aliases: ['sodium', 'صوديوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 135, f: 135, n: 135 }, high: { m: 145, f: 145, n: 145 } },
+  { key: 'potassium', aliases: ['potassium', 'بوتاسيوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 3.5, f: 3.5, n: 3.5 }, high: { m: 5.1, f: 5.1, n: 5.1 } },
   { key: 'alt', aliases: ['alt', 'sgpt', 'alanine aminotransferase', 'انزيمات الكبد'], unit: 'U/L', si: 'U/L', factor: 1, low: null, high: { m: 56, f: 45, n: 50 } },
 ];
 
+// An alias has to be a whole word or a run of whole words. Substring matching
+// put alkaline phosphatase on potassium and creatine kinase on sodium, because
+// the alias list held the single letters k and na. A single letter is never an
+// alias now, and a letter inside a longer word is not a match.
+const LAB_SPLIT = /[^\p{L}\p{N}+]+/u;
+const labTokens = (value) => String(value == null ? '' : value).toLowerCase().split(LAB_SPLIT).filter(Boolean);
+
 function matchLab(name) {
-  const needle = String(name || '').toLowerCase().trim();
-  if (!needle) return null;
+  const tokens = labTokens(name);
+  if (!tokens.length) return null;
   let best = null;
   for (const lab of LABS) {
     for (const alias of lab.aliases) {
-      if (needle === alias) return lab;
-      if (needle.includes(alias) && (!best || alias.length > best.alias.length)) best = { lab, alias };
+      const parts = labTokens(alias);
+      if (!parts.length) continue;
+      if (parts.length === 1 && parts[0].length < 2) continue;
+      for (let start = 0; start + parts.length <= tokens.length; start++) {
+        let hit = true;
+        for (let i = 0; i < parts.length; i++) {
+          if (tokens[start + i] !== parts[i]) { hit = false; break; }
+        }
+        if (!hit) continue;
+        const score = parts.join(' ').length;
+        if (!best || score > best.score) best = { lab, score };
+        break;
+      }
     }
   }
   return best ? best.lab : null;
