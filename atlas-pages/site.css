@@ -415,6 +415,14 @@ details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis
 .pc-open .btn{font-size:13px;padding:0 12px;min-height:36px}
 .navbar ul{mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%)}
 @media (min-width:700px){.navbar ul{mask-image:none}}
+/* Phone: a scrolling strip left the last tab cut in half, which reads as broken on a
+   projector. Under 430px the six tabs wrap into two centred rows instead, so every
+   tool is whole and one tap away; between 431 and 699 the strip scrolls with the fade. */
+@media (max-width:430px){
+  .navbar ul{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:8px 0;overflow:visible;mask-image:none;scroll-snap-type:none}
+  .navbar li{flex:0 0 auto}
+  .navbar a{min-height:32px;padding:5px 11px;font-size:12.5px}
+}
 .tool .hint{font-size:12.5px;color:var(--muted)}
 .stats b{white-space:nowrap}
 .stats li>span{display:block}
