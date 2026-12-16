@@ -430,3 +430,9 @@ details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis
 .results li.open>.rt,.results li.open>.rm{display:none}
 .results li.open{padding-top:6px}
 .results li.open>.acts{justify-content:flex-end;margin-top:0}
+
+/* Checklist items: a bold lead-in is the heading of the step, and the
+   explanation under it starts its own line, whether it is marked up as
+   <strong> or <b>. Applies to any checklist on any page. */
+.checklist li strong,.checklist li b{display:block}
+.checklist li .why{display:block;margin-top:2px}

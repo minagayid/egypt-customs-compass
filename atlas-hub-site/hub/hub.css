@@ -23,8 +23,14 @@ html[data-theme="dark"] .hub .primary-link,html[data-theme="dark"] .hub .source-
 .hub .checklist li{position:relative;padding:14px 16px 14px 46px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:14.5px}
 html[dir="rtl"] .hub .checklist li{padding:14px 46px 14px 16px}
 .hub .checklist li::before{counter-increment:step;content:counter(step);position:absolute;inset-inline-start:14px;top:13px;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center}
-.hub .checklist strong{display:block;font-weight:620;color:var(--ink)}
+.hub .checklist strong,.hub .checklist b{display:block;font-weight:620;color:var(--ink)}
 .hub .checklist span{color:var(--ink-2);font-size:13.5px}
+/* The lead-in is the heading of the step and the explanation goes under it,
+   whichever tag carries the bold. Without this the two run together. */
+.hub .checklist .why{display:block;margin-top:2px}
+/* The item already carries its number in ::before; the empty marker span was
+   picking up the panel class (.box), which drew a box the height of the step. */
+.hub .checklist .box{display:none}
 .hub .demos{display:grid;gap:12px;grid-template-columns:1fr}
 @media (min-width:720px){.hub .demos{grid-template-columns:1fr 1fr}}
 .hub .demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:8px}
