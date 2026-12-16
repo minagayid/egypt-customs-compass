@@ -4,7 +4,7 @@
       "Browse projects",
       "Explore the workspace",
       "Five projects, one place to start.",
-      "Find an invention reference, look up a protein, try a fictional health case, explore dental 3D research or find official tariff sources.",
+      "Find an invention reference, look up a protein, try a fictional health case, measure a dental 3D mesh, or find official tariff sources.",
       "Project tabs",
       "Languages",
       "Theme",
@@ -21,15 +21,15 @@
     "projects": {
       "innovator": [
         "Innovator",
-        "Invention research",
+        "Prior art",
         "Organize an invention dossier and try a public literature search with a publication-date cutoff.",
-        "A starting point for research, not a complete novelty or prior-art opinion."
+        "A starting point, not a complete novelty or prior-art opinion."
       ],
       "genopedia": [
         "GenoPedia",
         "Protein references",
         "Explore selected public human protein records and follow links to the original scientific databases.",
-        "A curated research demo, not a diagnostic or personalized interpretation tool."
+        "A curated set of protein records, not a diagnostic or personalized interpretation tool."
       ],
       "homzdoctor": [
         "HomzDoctor",
@@ -39,9 +39,9 @@
       ],
       "procad": [
         "ProCAD",
-        "Dental 3D research",
-        "Explore a 3D tooth-shape research demo with example paired views.",
-        "Research only. Outputs are not validated for treatment planning or manufacturing."
+        "Dental mesh measurement",
+        "Measure a 3D tooth-shape mesh with example paired views.",
+        "Not for clinical use, diagnosis or milling."
       ],
       "customs": [
         "Customs Compass",
@@ -56,7 +56,7 @@
       "كل المشاريع",
       "مساحة عمل أطلس",
       "خمس مشاريع. نقطة بداية واحدة.",
-      "دوّر على مرجع لاختراع، أو راجع بيانات بروتين، أو جرّب حالة صحية افتراضية، أو استكشف أبحاث الأسنان ثلاثية الأبعاد ومصادر التعريفة الرسمية.",
+      "دوّر على مرجع لاختراع، أو راجع بيانات بروتين، أو جرّب حالة صحية افتراضية، أو قيس مجسّم سن ثلاثي الأبعاد، أو شوف مصادر التعريفة الرسمية.",
       "تبويبات المشاريع",
       "اللغات",
       "المظهر",
@@ -73,15 +73,15 @@
     "projects": {
       "innovator": [
         "Innovator",
-        "البحث عن الاختراعات",
+        "الأعمال السابقة",
         "رتّب ملف الاختراع وجرّب البحث في المراجع المنشورة لحد تاريخ تختاره.",
-        "نقطة بداية للبحث، مش فحص جدة شامل أو رأي قانوني."
+        "نقطة بداية، مش فحص جدة شامل أو رأي قانوني."
       ],
       "genopedia": [
         "GenoPedia",
         "مراجع البروتينات",
         "استكشف سجلات مختارة لبروتينات بشرية وروابطها لقواعد البيانات العلمية الأصلية.",
-        "ديمو بحثي ببيانات مرجعية مختارة، مش أداة للتشخيص أو التفسير لحالة فردية."
+        "سجلات مرجعية مختارة، مش أداة للتشخيص أو التفسير لحالة فردية."
       ],
       "homzdoctor": [
         "HomzDoctor",
@@ -91,9 +91,9 @@
       ],
       "procad": [
         "ProCAD",
-        "أبحاث أسنان ثلاثية الأبعاد",
-        "استكشف ديمو بحثي لشكل سن ثلاثي الأبعاد بأمثلة من صورتين.",
-        "للبحث فقط، مش للاستخدام في تخطيط العلاج أو التصنيع."
+        "قياس مجسّمات الأسنان",
+        "قيس مجسّم سن ثلاثي الأبعاد بأمثلة من صورتين.",
+        "مش للاستخدام السريري ولا التشخيص ولا التفريز."
       ],
       "customs": [
         "بوصلة الجمارك",
@@ -106,7 +106,7 @@
       "innovator": "الصفحة دي بتفتح النسخة التجريبية: نموذج ملف الاختراع وبحث حي في Crossref. استوديو Innovator الكامل مش شغال. البحث في البراءات عبارة عن روابط يدوية، مش بحث موصول.",
       "genopedia": "بيانات وصفية بس، بتتقرأ حي من UniProtKB. مفيش عارض تراكيب ولا مساحة عمل للتسلسلات في الصفحة دي.",
       "homzdoctor": "النسخة التجريبية بترتب ملاحظات الزيارة. مش بتعمل فرز ولا تقييم خطورة ولا بتتواصل مع حد، ومش بتاخد بيانات مرضى.",
-      "procad": "تقدير شكل ثلاثي الأبعاد من صورتين، بيتحسب في المتصفح. للبحث فقط، مش للتخطيط العلاجي ولا للتفريز. ملف الأندرويد غلاف للصفحة، وتثبيت تطبيق الويب أفضل.",
+      "procad": "تقدير شكل ثلاثي الأبعاد من صورتين، بيتحسب في المتصفح. مش للتخطيط العلاجي ولا للتفريز. ملف الأندرويد غلاف للصفحة، وتثبيت تطبيق الويب أفضل.",
       "customs": "النسخة الإنجليزية بتعيد شحنة افتراضية واحدة من التصريح للإفراج. النسخة العربية فيها نماذج المتعامل والفاحص والوزارة."
     },
     "ui_extra": {
