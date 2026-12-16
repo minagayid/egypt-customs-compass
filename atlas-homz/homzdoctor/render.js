@@ -182,7 +182,7 @@ export function renderCase(record, options = {}) {
       <td><span class="hd-flag" data-flag="${esc(r.flag)}">${esc(t('flag.' + r.flag))}</span>${note}</td></tr>`;
     }).join('');
     out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secLabs'))}</h2>
-    <span class="tag ${labs.counts.high || labs.counts.low ? 'sample' : ''}">${labs.counts.high + labs.counts.low} / ${labs.rows.length}</span></div>
+    <span class="tag num ${labs.counts.high || labs.counts.low ? 'sample' : ''}">${labs.counts.high + labs.counts.low} / ${labs.rows.length}</span></div>
     <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lValue'))}</th><th scope="col">${esc(t('lInterval'))}</th><th scope="col">${esc(t('lRead'))}</th></tr></thead><tbody>${body}</tbody></table></div>
     <p class="sub" style="margin-top:10px">${esc(t('adultIntervals'))}</p></section>`);
   }
@@ -199,7 +199,7 @@ export function renderCase(record, options = {}) {
 
   const missing = (record.completeness && record.completeness.missing) || [];
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secMissing'))}</h2>
-  <span class="tag">${record.completeness ? record.completeness.filled : 0} / ${record.completeness ? record.completeness.total : 9}</span></div>
+  <span class="tag num">${record.completeness ? record.completeness.filled : 0} / ${record.completeness ? record.completeness.total : 9}</span></div>
   ${missing.length ? `<ul class="dlist">${missing.map((m) => `<li>${esc(t('miss.' + m))}</li>`).join('')}</ul>` : `<p class="sub">${esc(t('none'))}</p>`}
   <h3 class="hd-sub">${esc(t('secQuestions'))}</h3>
   <ul class="dlist">${questions(record).map((q) => `<li>${esc(q)}</li>`).join('')}</ul></section>`);

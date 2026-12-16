@@ -167,3 +167,11 @@
 }
 .hd-stats b { display: block; font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
 .hd-stats span { font-size: 11.5px; color: var(--muted); }
+
+/* Numbers keep their own order inside a right-to-left page: a range reads
+   12.0-15.5, not 15.5-12. */
+[dir="rtl"] .hd-table td.mono,
+[dir="rtl"] .hd-table td .sub,
+[dir="rtl"] .hd-stats b,
+[dir="rtl"] .tag.num,
+[dir="rtl"] .hd-flag.num { direction: ltr; unicode-bidi: isolate; }
