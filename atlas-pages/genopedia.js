@@ -10,6 +10,7 @@
   var status = document.getElementById('gp-status'), list = document.getElementById('gp-results');
   var reviewedBtn = document.getElementById('gp-reviewed');
   var recentBox = document.getElementById('gp-recent');
+  var rowsEl = document.getElementById('gp-rows');
   var cache = {}, ctrl = null;
   var RECENT = 'atlas.genopedia.recent.v1';
   function readRecent() {
@@ -356,7 +357,7 @@
     var safe = term.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim();
     var query = '(' + safe + ') AND organism_id:9606' + (onlyReviewed ? ' AND reviewed:true' : '');
     var url = 'https://rest.uniprot.org/uniprotkb/search?query=' + encodeURIComponent(query) +
-      '&format=json&size=10&fields=' + FIELDS;
+      '&format=json&size=' + (rowsEl ? rowsEl.value : '10') + '&fields=' + FIELDS;
     say(L('searching', 'Searching UniProt…'));
     run.disabled = true; list.innerHTML = '';
     if (ctrl) ctrl.abort();
@@ -381,6 +382,7 @@
       .then(function () { run.disabled = false; });
   }
 
+  if (rowsEl) rowsEl.addEventListener('change', function () { if (q.value) search(); });
   run.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
   if (reviewedBtn) reviewedBtn.addEventListener('click', function () {

@@ -110,6 +110,10 @@ def demo_genopedia(t):
     <div class="chips" style="margin-top:10px">
       <button type="button" id="gp-reviewed" aria-pressed="true">{t['reviewed_only']}</button>
     </div>
+    <div class="field" style="margin-top:10px;max-width:12em">
+      <label for="gp-rows">{t['rows_label']}</label>
+      <select id="gp-rows"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option></select>
+    </div>
     <div class="chips" id="gp-recent" hidden style="margin-top:10px"></div>
     <p class="status" id="gp-status" role="status" aria-live="polite">{t['idle']}</p>
     <ol class="results" id="gp-results"></ol>
@@ -385,7 +389,7 @@ PROJECTS = [
    en=dict(name='GenoPedia', cat='Protein records', short='Search UniProt human proteins and read the record in the page: what it does, where it sits, its sequence, its structures and its papers.',
      eyebrow='Protein references', h1='GenoPedia', lede='Search UniProt\u2019s reviewed human protein records from this page and open the original entry for the full record.',
      tags=['Live data'], t=dict(demo_title='Protein search', q_label='Protein, gene or keyword', q_ph='p53, hemoglobin, insulin', examples='Examples', search='Search', reviewed_only='Reviewed only',
-        idle='Search by protein name, gene symbol or keyword, or paste an accession such as P04637.'),
+        idle='Search by protein name, gene symbol or keyword, or paste an accession such as P04637.', rows_label='Results per search'),
      notes=[('What this does', ['Queries the UniProt REST API from your browser, limited to human records (organism 9606), reviewed entries by default.',
         'Reads a record inside this page: function, subunit, location, disease involvement, tissue, modifications, keywords, the full sequence, PDB structures, AlphaFold and key papers.',
         'The sequence copies out and downloads as FASTA, the whole record copies as plain text for notes, and every record still links to the UniProt entry itself, which is the authoritative record.']),
@@ -397,7 +401,7 @@ PROJECTS = [
      ar=dict(name='GenoPedia', cat='سجلات البروتين', short='دوّر في بروتينات الإنسان على UniProt واقرا السجل جوه الصفحة: وظيفته، مكانه، تسلسله، تراكيبه، وأبحاثه.',
      eyebrow='مراجع البروتين', h1='GenoPedia', lede='دوّر في سجلات بروتينات الإنسان المراجَعة على UniProt من الصفحة دي، وافتح السجل الأصلي للسجل الكامل.',
      tags=['بيانات حقيقية'], t=dict(demo_title='بحث البروتين', q_label='بروتين أو جين أو كلمة', q_ph='p53 أو هيموجلوبين أو أنسولين', examples='أمثلة', search='ابحث', reviewed_only='المراجَعة بس',
-        idle='ابحث باسم البروتين أو رمز الجين أو كلمة مفتاحية، أو الصق رقم سجل زي P04637.'),
+        idle='ابحث باسم البروتين أو رمز الجين أو كلمة مفتاحية، أو الصق رقم سجل زي P04637.', rows_label='نتايج في البحث'),
      notes=[('الصفحة دي بتعمل إيه', ['بتسأل واجهة UniProt من متصفحك، ومحدودة بسجلات الإنسان (الكائن 9606)، والمراجَعة بس في الأصل.',
         'بتقرا السجل جوه الصفحة: الوظيفة، الشركاء، المكان في الخلية، الأمراض المرتبطة، الأنسجة، التعديلات، الكلمات المفتاحية، التسلسل الكامل، تراكيب PDB، AlphaFold، وأهم الأبحاث.',
         'التسلسل بيتنسخ ويتنزّل بصيغة FASTA، والسجل كله بيتنسخ كنص عادي للملاحظات، وكل سجل ليه رابط لسجل UniProt نفسه، وده المرجع الرسمي.']),
