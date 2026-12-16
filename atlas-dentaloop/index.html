@@ -5,15 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Denta Loop · early shell</title>
+<title>Denta Loop · early shell, one crown and Denta Lab</title>
+<meta name="description" content="Denta Loop at the shell stage: the engine's first crown, rendered on a synthetic preparation die, and Denta Lab, a tooth numbering and case tool. No accounts, no marketplace, no case data collected.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <style>
 .dl-wrap{max-width:640px;margin:0 auto;padding:24px 18px 48px}
-.dl-stage{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:#fdecea;color:#8a1c12;border:1px solid #f3c9c3}
-.dl-list{margin:12px 0 0;padding-inline-start:20px}
-.dl-list li{margin:6px 0}
-.dl-note{margin-top:18px;padding:12px 14px;border:1px solid #e6e2d8;border-radius:10px;font-size:14px}
+.dl-stage{display:inline-block;margin:6px 0 2px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:#fdecea;color:#8a1c12;border:1px solid #f3c9c3}
+.dl-lead{font-size:17px;margin:6px 0 0}
+h2{margin-top:30px}
+.dl-fig+.dl-fig{margin-top:24px}
+.dl-cta{margin-top:4px}
+.dl-fig{margin:16px 0 0;padding:0}
+.dl-fig img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.dl-fig figcaption{margin-top:10px;color:var(--muted);font-size:14px;line-height:1.5}
+.dl-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:600;font-size:15px}
+.dl-cta:hover{filter:brightness(1.08)}
+.dl-note{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.dl-num{direction:ltr;unicode-bidi:isolate}
 </style>
 </head>
 <body class="sub">
@@ -26,17 +35,25 @@
   <p class="eyebrow">Dental lab loop</p>
   <h1>Denta Loop</h1>
   <p><span class="dl-stage">Early shell</span></p>
-  <p>This page is live so the link works. Denta Loop is at the shell stage: the name, the route and this statement are what exist today.</p>
+  <p class="dl-lead">Two things are here and usable: the engine's first crown, and Denta Lab, the tooth numbering and case tool. No accounts, no marketplace, no case data collected.</p>
+
+  <h2>The engine's first crown</h2>
+  <figure class="dl-fig">
+    <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="A white crown seated on a beige synthetic preparation die, three-quarter view.">
+    <figcaption>The engine's first crown, seated on a synthetic preparation die. Closed and manifold, with the cervical edge landing on the margin line. The shape has no cusps or fissures yet because the library it would draw them from is not built, so this is a synthetic template, not a tooth.</figcaption>
+  </figure>
+  <figure class="dl-fig">
+    <img src="/dentaloop/assets/crown-alone.png" width="900" height="900" loading="lazy" alt="The same crown alone on a white background, same angle.">
+    <figcaption>The same crown alone, same angle. One closed surface, the cervical edge landing on the margin line, and still no cusps or fissures.</figcaption>
+  </figure>
+
+  <h2>Denta Lab</h2>
+  <p>Denta Lab is live and runs in the browser. It converts tooth numbers in FDI, Universal and Palmer; it builds a case list of teeth, indication and role and copies a case summary; and it reads an STL scan file on your device to check it parses, without uploading anything. Eight languages are available on the page.</p>
+  <p><a class="dl-cta" href="/dentaloop/lab/">Open Denta Lab</a></p>
+
   <h2>What is not here yet</h2>
-  <ul class="dl-list">
-    <li>No working engine. Nothing here designs, prices, orders or tracks a dental case.</li>
-    <li>No accounts and no sign-in.</li>
-    <li>No marketplace screens: no clinics, no labs, no listings.</li>
-    <li>No case data is collected, stored or sent anywhere from this page.</li>
-  </ul>
-  <h2>What this page will hold</h2>
-  <p>The Denta Lab page and the loop itself are being built. Until they are here, this page will say so rather than show a mock of a product that does not run.</p>
-  <p class="dl-note">If you reached this page expecting a working tool, it is not ready. The date on this statement is 16 December 2026.</p>
+  <p>The engine has run end to end on synthetic preparations only, and one noisy synthetic case still fails. The library of tooth shapes is not built. The lab list that Denta Lab was designed around is not published: it is outreach data with no verified opt-in, so it stays in private storage and the page says so where the list would be.</p>
+  <p class="dl-note">Statement dated 16 December 2026. When any of this stops being true, this page changes with it.</p>
   <p><a class="textlink" href="/">Back to Atlas Workbench</a></p>
 </div>
 </main>
