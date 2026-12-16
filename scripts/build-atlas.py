@@ -212,6 +212,21 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         else:
             z.write(path, name)
 
+    # Denta Loop shell: a route he can open while the rest is built. Committed
+    # HTML, no scripts, and it says in both languages that nothing runs yet.
+    dentaloop = root / 'atlas-dentaloop'
+    assert dentaloop.is_dir()
+    for path in sorted(dentaloop.rglob('*')):
+        if not path.is_file() or path.name == 'README.md':
+            continue
+        rel = str(path.relative_to(dentaloop))
+        # The Arabic copy lives at /ar/dentaloop/ so the language switch resolves.
+        name = ('ar/dentaloop/' + rel[3:]) if rel.startswith('ar/') else ('dentaloop/' + rel)
+        if path.suffix == '.html':
+            z.writestr(name, path.read_text(encoding='utf-8').replace('{{V}}', version))
+        else:
+            z.write(path, name)
+
     # Icons, share card. robots.txt is written below so the build owns it.
     static = root / 'site-static'
     for path in sorted(static.rglob('*')):
