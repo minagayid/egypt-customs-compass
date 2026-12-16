@@ -298,7 +298,7 @@
     document.getElementById('cc-r-seen').textContent = '2026-12-12';
     document.getElementById('cc-r-links').innerHTML =
       '<a class="textlink" href="' + tariffUrl(r) + '" rel="noopener">' +
-      (LANG === 'ar' ? 'سجل التعريفة على customs.gov.eg' : 'Tariff record on customs.gov.eg') + ' ↗</a> · ' +
+      (LANG === 'ar' ? 'خدمة التعريفة على customs.gov.eg' : 'The tariff service on customs.gov.eg') + ' ↗</a> · ' +
       '<a class="textlink" href="' + gazetteUrl(r) + '" rel="noopener">' +
       (LANG === 'ar' ? 'الجريدة الرسمية، صفحة ' + r.page : 'Official gazette, page ' + r.page) + ' ↗</a>' +
       '<br><span class="mono" style="font-size:11.5px;color:var(--muted)">' + (r.year === 2022
