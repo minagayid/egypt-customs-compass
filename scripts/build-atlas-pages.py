@@ -725,6 +725,7 @@ I18N = {
      doi_found='الـ DOI ده سجل واحد، ومعروض تحت.')},
  'genopedia': {
    'en': dict(searching='Searching UniProt…', results='{n} human records', none='No human records matched. Try a gene symbol such as TP53.',
+     none_ar='UniProt records are written in English. Try the English protein name, the gene symbol, or an accession such as P04637.',
      failed='UniProt did not answer. Check the connection and try again.', need='Type a protein or gene first.', reviewed='Reviewed', unreviewed='Unreviewed',
      length='{n} aa', open='Open entry', genes='Gene', organism='Organism',
      detail='Loading the record…', detailfail='The full record did not load. Open the entry on uniprot.org.',
@@ -744,6 +745,7 @@ I18N = {
      cmp_status='Record', cmp_function='Function', cmp_location='Where it is found',
      cmp_disease='Linked diseases', cmp_struct='Known structures', cmp_pdb='{n} PDB'),
    'ar': dict(searching='بندوّر في UniProt…', results='{n} سجل بشري', none='مفيش سجلات بشرية مطابقة. جرّب رمز جين زي TP53.',
+     none_ar='سجلات UniProt مكتوبة بالإنجليزي. جرّب اسم البروتين بالإنجليزي، أو رمز الجين، أو رقم سجل زي P04637.',
      failed='UniProt مجاوبش. اتأكد من الاتصال وجرّب تاني.', need='اكتب اسم بروتين أو جين الأول.', reviewed='مراجَع', unreviewed='غير مراجَع',
      length='{n} حمض أميني', open='افتح السجل', genes='الجين', organism='الكائن',
      detail='بنجيب السجل…', detailfail='السجل مجاش. افتحه على uniprot.org.',

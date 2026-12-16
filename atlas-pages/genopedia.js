@@ -365,7 +365,12 @@
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (data) {
         var rows = (data && data.results) || [];
-        if (!rows.length) { say(L('none', 'No human records matched.'), 'error'); return; }
+        if (!rows.length) {
+          var arabic = /[\u0600-\u06FF]/.test(term);
+          say(arabic ? L('none_ar', 'UniProt records are written in English. Try the English protein name, the gene symbol, or an accession such as P04637.')
+            : L('none', 'No human records matched.'), 'error');
+          return;
+        }
         rows.forEach(rowOf);
         say(fmt(L('results', '{n} human records'), { n: rows.length }), 'ok');
       })
