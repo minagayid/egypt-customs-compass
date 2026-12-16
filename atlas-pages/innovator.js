@@ -150,7 +150,22 @@
       if (r.cut) bits.push('≤ ' + r.cut);
       if (r.type) bits.push(r.type);
       bits.push(r.n + ' ' + L('records', 'records'));
-      li.innerHTML = '<span class="mono">' + esc(r.at) + '</span> ' + esc(bits.join(' · '));
+      li.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+      var txt = document.createElement('span');
+      txt.innerHTML = '<span class="mono">' + esc(r.at) + '</span> ' + esc(bits.join(' · '));
+      var again = document.createElement('button');
+      again.type = 'button'; again.className = 'btn ghost small';
+      again.textContent = L('log_run', 'Run again');
+      again.addEventListener('click', function () {
+        q.value = r.q;
+        if (modeEl) modeEl.value = r.mode || 'bibliographic';
+        if (fromEl) fromEl.value = r.from || '';
+        if (cutEl) cutEl.value = r.cut || '';
+        if (typeEl) typeEl.value = r.type || '';
+        search();
+      });
+      li.appendChild(txt);
+      li.appendChild(again);
       logList.appendChild(li);
     });
   }
