@@ -37,7 +37,7 @@ const T = {
     secLabs: 'Lab values', secPhotos: 'Photographs', secMissing: 'What is still missing',
     secQuestions: 'Questions to bring to the visit', secProvenance: 'What this page did, and where it looked',
     secReview: 'Clinician review',
-    lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
+    lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
     lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
     lAllergy: 'Allergies', lHistory: 'Long-term conditions', lValue: 'Value', lInterval: 'Interval applied', lRead: 'Reading',
     lSource: 'Source', lWhen: 'When', lResult: 'Result', lStep: 'Step', lReviewer: 'Reviewed by',
@@ -85,7 +85,7 @@ const T = {
     secLabs: 'التحاليل', secPhotos: 'الصور', secMissing: 'اللي لسه ناقص',
     secQuestions: 'أسئلة تاخدها معاك للزيارة', secProvenance: 'الصفحة عملت إيه، وبصّت فين',
     secReview: 'مراجعة الدكتور',
-    lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
+    lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
     lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
     lSource: 'المصدر', lWhen: 'الوقت', lResult: 'النتيجة', lStep: 'الخطوة', lReviewer: 'راجعها',
@@ -183,7 +183,7 @@ export function renderCase(record, options = {}) {
     }).join('');
     out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secLabs'))}</h2>
     <span class="tag num ${labs.counts.high || labs.counts.low ? 'sample' : ''}">${labs.counts.high + labs.counts.low} / ${labs.rows.length}</span></div>
-    <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lValue'))}</th><th scope="col">${esc(t('lInterval'))}</th><th scope="col">${esc(t('lRead'))}</th></tr></thead><tbody>${body}</tbody></table></div>
+    <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lTest'))}</th><th scope="col">${esc(t('lValue'))}</th><th scope="col">${esc(t('lInterval'))}</th><th scope="col">${esc(t('lRead'))}</th></tr></thead><tbody>${body}</tbody></table></div>
     <p class="sub" style="margin-top:10px">${esc(t('adultIntervals'))}</p></section>`);
   }
 
