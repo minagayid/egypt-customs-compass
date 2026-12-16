@@ -209,6 +209,9 @@ def demo_homzdoctor(t):
     <div class="out" id="hd-cases" hidden style="margin-top:12px">
       <h4>{t['cases_title']}</h4>
       <ul class="sheetlist" id="hd-cases-list"></ul>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn ghost small" id="hd-cases-download" type="button">{t['cases_download']}</button>
+      </div>
       <p class="sub" style="margin-top:10px">{t['cases_note']}</p>
     </div>
   </div>
@@ -425,7 +428,7 @@ PROJECTS = [
         allergy_label='Allergies', history_label='Long-term conditions',
         have_label='What you already have', h1='Photos', h2='Lab or test results', h3='A list of medicines', h4='Past history',
         build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary', download='Download .txt', print='Print',
-        save_case='Save this case', cases_title='Saved cases', cases_note='Saved in this browser only, up to ten cases. Opening one fills the form again.'),
+        save_case='Save this case', cases_title='Saved cases', cases_note='Saved in this browser only, up to ten cases. Opening one fills the form again.', cases_download='Download all cases'),
      notes=[('What this does', ['Turns the answers into one ordered summary a clinician can read in a few seconds.',
         'Runs entirely in this browser: nothing is uploaded, saved to an account or sent anywhere.',
         'Names what is still missing, and ends with the questions to bring to the visit.',
@@ -449,7 +452,7 @@ PROJECTS = [
         allergy_label='حساسية', history_label='أمراض مزمنة',
         have_label='إيه اللي معاك دلوقتي', h1='صور', h2='تحاليل أو نتايج', h3='قايمة أدوية', h4='تاريخ مرضي',
         build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص', download='نزّل ملف نصي', print='اطبع',
-        save_case='احفظ الحالة دي', cases_title='حالات محفوظة', cases_note='محفوظة في المتصفح ده بس، لحد عشر حالات. لما تفتح واحدة الاستمارة بترجع زي ما كانت.'),
+        save_case='احفظ الحالة دي', cases_title='حالات محفوظة', cases_note='محفوظة في المتصفح ده بس، لحد عشر حالات. لما تفتح واحدة الاستمارة بترجع زي ما كانت.', cases_download='نزّل كل الحالات'),
      notes=[('الصفحة دي بتعمل إيه', ['بتحوّل الإجابات لملخّص مرتّب يقدر الطبيب يقراه في كام ثانية.',
         'كل حاجة بتحصل جوه المتصفح: مفيش رفع، مفيش حساب، مفيش إرسال لأي مكان.',
         'بتسمّي الناقص، وبتخلّص بالأسئلة اللي تاخدها معاك للزيارة.',
@@ -780,6 +783,8 @@ I18N = {
      q1='What is most likely going on?', q2='Do I need any test, and which one?', q3='What should I do if it gets worse before the next visit?',
      open_case='Open', remove='Remove', opened='Case opened on this device.', case_removed='Case removed.', need_build='Build the summary first.',
      case_saved='Case saved on this device.', case_saved_full='Case saved. The oldest of the ten was removed to keep ten.',
+     cases_empty='No saved cases yet.', cases_done='Cases downloaded.', cases_filename='atlas-homzdoctor-cases.txt',
+     cases_footer='Saved in one browser only. Not a diagnosis and not medical advice.',
      hint_missing='Still needed for a summary: {v}', hint_ready='Everything a summary needs is filled in.'),
    'ar': dict(need='ضيف الفئة العمرية والشكوى الأساسية الأول.', built='الملخّص جاهز. مفيش حاجة طلعت من الصفحة دي.',
      copy='اتنسخ الملخّص.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', reset='اتفضّى.',
@@ -792,6 +797,8 @@ I18N = {
      q1='إيه اللي غالباً بيحصل؟', q2='محتاج تحليل؟ وإيه هو؟', q3='أعمل إيه لو الحالة زادت قبل الزيارة الجاية؟',
      open_case='افتح', remove='شيل', opened='الحالة اتفتحت على الجهاز ده.', case_removed='الحالة اتشالت.', need_build='طلّع الملخّص الأول.',
      case_saved='الحالة اتحفظت على الجهاز ده.', case_saved_full='الحالة اتحفظت. أقدم واحدة من العشر اتشالت عشان يفضلوا عشرة.',
+     cases_empty='مفيش حالات محفوظة لسه.', cases_done='الحالات اتنزّلت.', cases_filename='atlas-homzdoctor-cases.txt',
+     cases_footer='محفوظة في متصفح واحد بس. مش تشخيص ولا نصيحة طبية.',
      hint_missing='لسه محتاج للملخّص: {v}', hint_ready='كل اللي الملخّص محتاجه متملّي.')},
  'procad': {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
@@ -955,12 +962,12 @@ BRIEF = {
     dict(name='HomzDoctor', kind='A structured intake that ends in one page for a clinician',
       problem='I know my story but I cannot tell it in the order a doctor needs it, so the first minutes of a visit go on questions I could have answered before I arrived.',
       does=['Asks the fields a clinician asks for: age band, sex, main concern, duration, onset, severity, what makes it worse or better, other symptoms, medicines, allergies, long-term conditions, and what the patient already has.',
-            'Builds one ordered summary and prints it on a single page; the draft comes back after the page is closed, and up to ten cases stay saved in the browser.'],
+            'Builds one ordered summary and prints it on a single page; the draft comes back after the page is closed, and up to ten cases stay saved in the browser and download as one text file.'],
       measured=['A filled intake produced a 27-line summary in English and 27 lines in Arabic.',
                 'The draft returned after a page reload with the age band and the concern intact.',
                 'The summary carries eight parts and ends with three questions to bring to the visit.'],
       missing=['No diagnosis, no triage and no severity scoring; the page says so on every screen.',
-               'No clinician directory and no upload; ten cases at most, and they live in this browser only. Nothing leaves the device.',
+               'No clinician directory and no upload; ten cases at most, and they live in this browser only until you download the file yourself. Nothing leaves the device on its own.',
                'The print button is wired, and every selector in the print stylesheet matches the summary when it is built (checked on the live page, 15 December 2026); the paper layout itself has not been seen in a print preview.']),
     dict(name='ProCAD', kind='Measurement and sectioning of a dental mesh in the browser',
       problem='When someone sends me a crown file I need its dimensions, its volume and a cross-section at a height I choose. A viewer shows me the shape and stops there.',
@@ -1035,7 +1042,7 @@ BRIEF = {
     dict(name='HomzDoctor', kind='استمارة منظّمة بتخلص لصفحة واحدة للطبيب',
       problem='أنا عارف حكايتي بس مش عارف أحكيها بالترتيب اللي الدكتور محتاجه، فأول دقايق الزيارة بتروح على أسئلة كنت أقدر أجاوبها قبل ما أوصل.',
       does=['بتسأل عن الحقول اللي الطبيب بيسأل عنها: الفئة العمرية، النوع، الشكوى، المدة، البداية، الشدة، إيه اللي بيزيد أو بيخف، أعراض تانية، الأدوية، الحساسية، الأمراض المزمنة، وإيه اللي معاك.',
-            'بتطلّع ملخّص مرتّب واحد وبتطبعه في صفحة واحدة؛ والمسودة بترجع بعد ما الصفحة تتقفل، ولحد عشر حالات بيفضلوا محفوظين في المتصفح.'],
+            'بتطلّع ملخّص مرتّب واحد وبتطبعه في صفحة واحدة؛ والمسودة بترجع بعد ما الصفحة تتقفل، ولحد عشر حالات بيفضلوا محفوظين في المتصفح وبتنزّل كلهم في ملف نصي واحد.'],
       measured=['استمارة متملية طلّعت ملخّص ٢٧ سطر بالإنجليزي و٢٧ سطر بالعربي.',
                 'المسودة رجعت بعد إعادة تحميل الصفحة بالفئة العمرية والشكوى زي ما هي.',
                 'الملخّص فيه تمن أجزاء وبيخلص بتلات أسئلة تاخدها معاك للزيارة.'],

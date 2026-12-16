@@ -256,6 +256,28 @@
       : L('case_saved', 'Case saved on this device.'), 'ok');
   });
 
+  /* Everything saved stays in this browser, so give the reader a way to take it
+     out as one file they can keep or send. */
+  var casesDl = document.getElementById('hd-cases-download');
+  if (casesDl) casesDl.addEventListener('click', function () {
+    var list = readCases();
+    if (!list.length) { say(L('cases_empty', 'No saved cases yet.'), 'error'); return; }
+    var out = ['Atlas Workbench · HomzDoctor · ' + L('cases_title', 'Saved cases'), ''];
+    list.forEach(function (c, i) {
+      out.push('--- ' + (i + 1) + ' · ' + (c.at || '') + ' · ' + (c.label || ''));
+      out.push(c.summary || '');
+      out.push('');
+    });
+    out.push(L('cases_footer', 'Saved in one browser only. Not a diagnosis and not medical advice.'));
+    var blob = new Blob([out.join('\n')], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = L('cases_filename', 'atlas-homzdoctor-cases.txt');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    say(L('cases_done', 'Cases downloaded.'), 'ok');
+  });
+
   paintCases();
   paintHint();
   if (restore()) say(L('restored', 'Draft restored from this device.'), '');
