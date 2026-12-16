@@ -35,6 +35,13 @@ const pressed = (group) => {
 };
 const pressedAll = (group) => group ? [...group.querySelectorAll('button[aria-pressed="true"]')].map((b) => b.dataset.v) : [];
 
+// The severity slider shows its own number as it moves.
+if ($('hd-sev')) {
+  $('hd-sev').addEventListener('input', (event) => {
+    if ($('hd-sev-val')) $('hd-sev-val').textContent = event.target.value;
+  });
+}
+
 /* ----------------------------------------------------------------- labs */
 const LAB_HINTS = ['Hemoglobin', 'WBC', 'Platelets', 'CRP', 'Glucose', 'HbA1c', 'Creatinine', 'TSH', 'Ferritin', 'Sodium', 'Potassium', 'ALT'];
 function addLabRow(name = '', value = '', unit = '') {
