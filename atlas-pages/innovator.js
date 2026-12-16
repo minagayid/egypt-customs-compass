@@ -383,7 +383,7 @@
   if (!brief) return;
   var run = document.getElementById('pd-run'), clear = document.getElementById('pd-clear');
   var statusEl = document.getElementById('pd-status'), out = document.getElementById('pd-out');
-  var draftEl = document.getElementById('pd-draft'), metaEl = document.getElementById('pd-meta');
+  var draftEl = document.getElementById('pd-draft'), metaEl = document.getElementById('pd-meta'), serveEl = document.getElementById('pd-serve');
   var busy = false;
 
   function fill(s, v) { return String(s).replace(/\{n\}/g, v).replace(/\{s\}/g, v); }
@@ -393,10 +393,10 @@
 
   function render(d) {
     draftEl.textContent = d.draft || '';
-    var parts = [];
-    if (typeof d.seconds === 'number') parts.push(fill(L('pd_ready', 'Draft ready in {n}s.'), d.seconds));
-    if (d.serving) parts.push(fill(L('pd_serving', 'Served by {s}.'), d.serving));
-    metaEl.textContent = parts.join(' ');
+    /* Seconds stay in the page language; the served-by label is English text, so it
+       keeps its own left-to-right run and does not get reordered inside Arabic. */
+    metaEl.textContent = typeof d.seconds === 'number' ? fill(L('pd_ready', 'Draft ready in {n}s.'), d.seconds) : '';
+    serveEl.textContent = d.serving ? fill(L('pd_serving', 'Served by {s}.'), d.serving) : '';
     out.hidden = false;
     say(L('pd_done', 'Check every sentence before you use it.'), 'ok');
   }
@@ -405,7 +405,7 @@
     var res = await fetch('/api/patent-draft', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ brief: brief.value.trim(), max_new_tokens: 96 })
+      body: JSON.stringify({ brief: brief.value.trim(), max_new_tokens: 48 })
     });
     var data = null;
     try { data = await res.json(); } catch (e) { data = null; }
@@ -439,7 +439,7 @@
 
   run.addEventListener('click', go);
   clear.addEventListener('click', function () {
-    brief.value = ''; out.hidden = true; draftEl.textContent = ''; metaEl.textContent = ''; say('', ''); brief.focus();
+    brief.value = ''; out.hidden = true; draftEl.textContent = ''; metaEl.textContent = ''; serveEl.textContent = ''; say('', ''); brief.focus();
   });
   brief.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); go(); } });
 })();
