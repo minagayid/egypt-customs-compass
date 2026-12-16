@@ -48,7 +48,9 @@ jobs:
           python3 scripts/check-stores.py dist
       - name: Say so when the store proof was skipped
         if: ${{ hashFiles('data/tariffs/index.json') == '' || hashFiles('data/drugs/us/index.json') == '' }}
-        run: echo "store proof skipped: this checkout carries no store archives (expected on a branch without data/tariffs and data/drugs)" 
+        run: |
+          echo "store proof skipped: this checkout carries no store archives"
+          echo "(expected on a branch that does not commit data/tariffs and data/drugs)" 
   publish:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.event.inputs.project != '')
     needs: test
