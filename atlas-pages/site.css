@@ -27,6 +27,7 @@ a{color:inherit}
 .skip{position:absolute;inset-block-start:-120px;inset-inline-start:8px;background:var(--accent);color:var(--on-accent);padding:10px 16px;z-index:99;border-radius:8px}
 .skip:focus{inset-block-start:8px}
 body{overflow-x:clip}
+.nowrap{white-space:nowrap}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- header ---------- */
