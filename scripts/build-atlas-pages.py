@@ -344,7 +344,7 @@ def demo_customs(t):
 PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
    en=dict(name='Innovator', cat='Prior-art search', short='Search Crossref with a date range, a record type and a sort, keep what matters in a dossier, and see the searches that found it.',
-     eyebrow='Invention research', h1='Innovator', lede='Search 150 million Crossref records from this page, cut the list by publication date, and keep what matters in a dossier you can copy out.',
+     eyebrow='Invention research', h1='Innovator', lede='Search the Crossref register, 189,934,018 records when it was checked on 16 December 2026, from this page, cut the list by publication date, and keep what matters in a dossier you can copy out.',
      tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
         examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear',
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
@@ -363,7 +363,7 @@ PROJECTS = [
        ('Where the data comes from', ['Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, no key required.',
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
      ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في Crossref بمدى تواريخ ونوع سجل وترتيب، واحفظ اللي يهمك في ملف، وشوف البحثات اللي وصّلتك ليه.',
-     eyebrow='بحث الاختراعات', h1='Innovator', lede='دوّر في ١٥٠ مليون سجل من Crossref من الصفحة دي، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف تقدر تنسخه.',
+     eyebrow='بحث الاختراعات', h1='Innovator', lede='دوّر في سجل Crossref كله، ١٨٩٬٩٣٤٬٠١٨ سجل وقت الفحص في ١٦ ديسمبر ٢٠٢٦، من الصفحة دي، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف تقدر تنسخه.',
      tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح',
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
@@ -922,7 +922,7 @@ BRIEF = {
    items=[
     dict(name='Innovator', kind='Prior-art search over the Crossref register',
       problem='Before I spend months on an idea I have to know what already exists. The register is free but clumsy, and what I keep is a folder of PDFs I cannot search again. What I need is a search I can narrow by date and type, and a list of the papers I picked with a note of how I found them.',
-      does=['Searches 150 million Crossref records from the page, with a publication-date range, a record type, a sort (newest, oldest, most relevant, most cited) and 20, 50 or 100 results per search.',
+      does=['Searches the whole Crossref register from the page, 189,934,018 records when it was checked on 16 December 2026, with a publication-date range, a record type, a sort (newest, oldest, most relevant, most cited) and 20, 50 or 100 results per search.',
             'Shows how often each record has been cited, and opens a single record from a pasted DOI.',
             'Keeps a dossier across visits, with per-line removal, and records every search in a log that goes into the .txt download with the dossier; any line in the log runs again with one tap.',
             'Downloads the dossier as plain text, as CSV, or as a .ris file that a reference manager opens.',
@@ -1002,7 +1002,7 @@ BRIEF = {
    items=[
     dict(name='Innovator', kind='بحث في الأعمال السابقة على سجل Crossref',
       problem='قبل ما أصرف شهور على فكرة، لازم أعرف إيه اللي موجود بالفعل. السجل مجاني بس متعب، واللي بجمعه بيبقى فولدر PDF مش عارف أدوّر فيه تاني. اللي محتاجه بحث أقدر أضيّقه بالتاريخ والنوع، وقايمة بالأبحاث اللي اخترتها ومعاها إزاي وصلتلها.',
-      does=['بتبحث في ١٥٠ مليون سجل من Crossref من الصفحة، بمدى تواريخ ونوع سجل وترتيب (الأحدث، الأقدم، الأكثر صلة، الأكثر استشهادًا)، و٢٠ أو ٥٠ أو ١٠٠ نتيجة في البحث.',
+      does=['بتبحث في سجل Crossref كله من الصفحة، ١٨٩٬٩٣٤٬٠١٨ سجل وقت الفحص في ١٦ ديسمبر ٢٠٢٦، بمدى تواريخ ونوع سجل وترتيب (الأحدث، الأقدم، الأكثر صلة، الأكثر استشهادًا)، و٢٠ أو ٥٠ أو ١٠٠ نتيجة في البحث.',
             'بتوضّح كل سجل اتستشهد بيه كام مرة، وبتفتح سجل واحد من DOI ملزوق.',
             'بتحفظ ملف عبر الزيارات، بشيل سطر سطر، وبتسجّل كل بحث في سجل بينزل مع الملف في ملف نصي، وأي سطر في السجل بيتشغّل تاني بضغطة.',
             'والملف بينزل نص عادي، أو CSV، أو ملف .ris بيفتحه برنامج المراجع.',
