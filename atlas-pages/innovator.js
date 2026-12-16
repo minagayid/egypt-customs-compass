@@ -372,3 +372,74 @@
     if (got.q) search();
   });
 })();
+
+/* Patent draft panel. Calls this site's own /api/patent-draft, which proxies the
+   published adapter, so the browser never talks to another origin. A sleeping model
+   answers "waking": that is said on screen and retried, never shown as an empty box. */
+(function () {
+  var t = window.atlasI18n() || {};
+  function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
+  var brief = document.getElementById('pd-brief');
+  if (!brief) return;
+  var run = document.getElementById('pd-run'), clear = document.getElementById('pd-clear');
+  var statusEl = document.getElementById('pd-status'), out = document.getElementById('pd-out');
+  var draftEl = document.getElementById('pd-draft'), metaEl = document.getElementById('pd-meta');
+  var busy = false;
+
+  function fill(s, v) { return String(s).replace(/\{n\}/g, v).replace(/\{s\}/g, v); }
+  function say(msg, state) { statusEl.textContent = msg || ''; statusEl.setAttribute('data-state', state || ''); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function done(b) { busy = b; run.disabled = b; run.setAttribute('aria-busy', b ? 'true' : 'false'); }
+
+  function render(d) {
+    draftEl.textContent = d.draft || '';
+    var parts = [];
+    if (typeof d.seconds === 'number') parts.push(fill(L('pd_ready', 'Draft ready in {n}s.'), d.seconds));
+    if (d.serving) parts.push(fill(L('pd_serving', 'Served by {s}.'), d.serving));
+    metaEl.textContent = parts.join(' ');
+    out.hidden = false;
+    say(L('pd_done', 'Check every sentence before you use it.'), 'ok');
+  }
+
+  async function ask() {
+    var res = await fetch('/api/patent-draft', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ brief: brief.value.trim(), max_new_tokens: 96 })
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    return { ok: res.ok, status: res.status, data: data || {} };
+  }
+
+  async function go() {
+    if (busy) return;
+    if (!brief.value.trim()) { say(L('pd_need', 'Describe the invention first.'), 'warn'); brief.focus(); return; }
+    if (brief.value.length > 4000) { say(L('pd_long', 'Keep the brief under 4000 characters.'), 'warn'); return; }
+    done(true); out.hidden = true; say(L('pd_working', 'Writing the draft…'), 'busy');
+    for (var i = 0; i < 4; i++) {
+      var r;
+      try { r = await ask(); }
+      catch (e) { done(false); say(L('pd_offline', 'No connection. The draft needs the network.'), 'error'); return; }
+      if (r.ok && r.data.draft) { render(r.data); done(false); return; }
+      var state = r.data.state || '';
+      if (state === 'waking' || r.status === 503) {
+        var wait = Math.max(3, Math.min(30, Number(r.data.retry_after_seconds) || 10));
+        for (var s = wait; s > 0; s--) { say(fill(L('pd_waking', 'The model is waking up. Trying again in {n}s…'), s), 'busy'); await sleep(1000); }
+        continue;
+      }
+      if (state === 'unsupported_language') { done(false); say(L('pd_english', 'The model reads English only. Write the brief in English.'), 'warn'); return; }
+      done(false);
+      say(state === 'timeout' ? L('pd_slow', 'The model took too long. Try again.') : L('pd_failed', 'The draft did not come back. Try again.'), 'error');
+      return;
+    }
+    done(false);
+    say(L('pd_failed', 'The draft did not come back. Try again.'), 'error');
+  }
+
+  run.addEventListener('click', go);
+  clear.addEventListener('click', function () {
+    brief.value = ''; out.hidden = true; draftEl.textContent = ''; metaEl.textContent = ''; say('', ''); brief.focus();
+  });
+  brief.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); go(); } });
+})();

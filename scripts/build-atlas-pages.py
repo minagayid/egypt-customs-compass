@@ -82,6 +82,24 @@ def demo_innovator(t):
     </div>
     <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
   </div>
+  <div class="pd" id="pd-panel">
+    <h3>{t['pd_title']}</h3>
+    <p class="pd-note">{t['pd_note']}</p>
+    <div class="field">
+      <label for="pd-brief">{t['pd_label']}</label>
+      <textarea id="pd-brief" rows="3" maxlength="4000" spellcheck="false" lang="en" dir="ltr" placeholder="{t['pd_ph']}"></textarea>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn" id="pd-run" type="button">{t['pd_run']}</button>
+      <button class="btn ghost small" id="pd-clear" type="button">{t['pd_clear']}</button>
+    </div>
+    <p class="status" id="pd-status" role="status" aria-live="polite"></p>
+    <div class="out" id="pd-out" hidden>
+      <p class="pd-draft" id="pd-draft" lang="en" dir="ltr"></p>
+      <p class="pd-meta" id="pd-meta"></p>
+    </div>
+    <p class="pd-legal">{t['pd_legal']}</p>
+  </div>
   <details class="adv" id="iv-log" hidden>
     <summary>{t['log_title']}</summary>
     <div class="adv-body">
@@ -382,7 +400,11 @@ PROJECTS = [
         log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
         log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV', ris='Download .ris',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier',
-        opts='Options', opts_note='dates, type, sort, results'),
+        opts='Options', opts_note='dates, type, sort, results',
+        pd_title='Patent draft', pd_note='Describe the invention in a sentence or two. The model writes a first claim set, in English, for you to check.',
+        pd_label='What does it do? (write in English)', pd_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
+        pd_run='Write a draft', pd_clear='Clear',
+        pd_legal='A draft for a human to check. Not a filing, not a novelty search, and not legal advice. The model was trained on English patents only, so the brief and the draft are in English.'),
      notes=[('What this does', ['Searches the Crossref public API directly from your browser and returns up to 20 records per search.',
         'Filters by publication date and record type, and sorts newest, oldest or by relevance.',
         'Keeps the records you attach in a dossier stored in this browser, and records each search in a log, so the dossier shows how each record was found. The dossier copies and downloads as plain text with that log at the end.']),
@@ -402,7 +424,11 @@ PROJECTS = [
         log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
         log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف',
-        opts='خيارات', opts_note='التواريخ، النوع، الترتيب'),
+        opts='خيارات', opts_note='التواريخ، النوع، الترتيب',
+        pd_title='مسوّدة براءة', pd_note='اوصف الاختراع في جملة أو جملتين. الموديل بيكتب مسوّدة أولى بالإنجليزي، وإنت تراجعها.',
+        pd_label='بيعمل إيه؟ (اكتب بالإنجليزي)', pd_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
+        pd_run='اكتب المسوّدة', pd_clear='فضّي',
+        pd_legal='مسوّدة لمراجعة إنسان. مش تقديم براءة، ولا بحث حداثة، ولا رأي قانوني. الموديل اتدرّب على براءات إنجليزي بس، فالوصف والمسوّدة بالإنجليزي.'),
      notes=[('الصفحة دي بتعمل إيه', ['بتبحث في واجهة Crossref العامة مباشرة من المتصفح، وبترجّع لحد ٢٠ سجل في البحث.',
         'بتفلتر بتاريخ النشر ونوع السجل، وترتّب بالأحدث أو الأقدم أو الأكثر صلة.',
         'بتحفظ السجلات اللي تختارها في ملف جوه المتصفح، وبتسجّل كل بحث في سجل، فالملف يوضّح إزاي وصلت لكل سجل. الملف بيتنسخ ويتنزّل كنص عادي وسجل البحث في آخره.']),
@@ -736,7 +762,12 @@ I18N = {
      logcopy='Log copied.', logclear='Log cleared.', removed='Removed from the dossier.', log_run='Run again',
      csvdone='Dossier downloaded as CSV.', csvname='atlas-innovator-dossier.csv',
      risdone='Dossier downloaded as RIS.', risname='atlas-innovator-dossier.ris',
-     doi_found='That DOI is one record, shown below.'),
+     doi_found='That DOI is one record, shown below.',
+     pd_need='Describe the invention first.', pd_working='Writing the draft…', pd_waking='The model is waking up. Trying again in {n}s…',
+     pd_ready='Draft ready in {n}s.', pd_serving='Served by {s}.', pd_done='Check every sentence before you use it.',
+     pd_english='The model reads English only. Write the brief in English.', pd_long='Keep the brief under 4000 characters.',
+     pd_failed='The draft did not come back. Try again.', pd_slow='The model took too long. Try again.',
+     pd_offline='No connection. The draft needs the network.'),
    'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
      failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', offline='مفيش اتصال. Crossref محتاج نت.',
      dateorder='تاريخ البداية بعد تاريخ النهاية.', attach='ضيف للملف', added='في الملف', remove='شيل',
@@ -747,7 +778,12 @@ I18N = {
      logcopy='اتنسخ السجل.', logclear='السجل اتمسح.', removed='اتشال من الملف.', log_run='شغّله تاني',
      csvdone='الملف اتنزّل CSV.', csvname='atlas-innovator-dossier.csv',
      risdone='الملف اتنزّل RIS.', risname='atlas-innovator-dossier.ris',
-     doi_found='الـ DOI ده سجل واحد، ومعروض تحت.')},
+     doi_found='الـ DOI ده سجل واحد، ومعروض تحت.',
+     pd_need='اوصف الاختراع الأول.', pd_working='بيكتب المسوّدة…', pd_waking='الموديل بيصحى. هيجرّب تاني بعد {n} ثانية…',
+     pd_ready='المسوّدة جاهزة في {n} ثانية.', pd_serving='شغّال من {s}.', pd_done='راجع كل جملة قبل ما تستخدمها.',
+     pd_english='الموديل بيقرا إنجليزي بس. اكتب الوصف بالإنجليزي.', pd_long='خلّي الوصف أقل من ٤٠٠٠ حرف.',
+     pd_failed='المسوّدة مجتش. جرّب تاني.', pd_slow='الموديل خد وقت أطول من اللازم. جرّب تاني.',
+     pd_offline='مفيش اتصال. المسوّدة محتاجة نت.')},
  'genopedia': {
    'en': dict(searching='Searching UniProt…', results='{n} human records', none='No human records matched. Try a gene symbol such as TP53.',
      none_ar='UniProt records are written in English. Try the English protein name, the gene symbol, or an accession such as P04637.',

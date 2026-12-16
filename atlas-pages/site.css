@@ -462,3 +462,14 @@ details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis
    <strong> or <b>. Applies to any checklist on any page. */
 .checklist li strong,.checklist li b{display:block}
 .checklist li .why{display:block;margin-top:2px}
+
+/* Innovator: the patent-draft panel under the Crossref search. One field, one button,
+   the draft in English with the serving label and the seconds under it. */
+.pd{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.pd h3{font-size:15.5px;margin:0 0 4px;letter-spacing:-.01em}
+.pd .pd-note{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+.pd textarea{min-height:84px}
+.pd .pd-legal{font-size:12.5px;color:var(--muted);margin:12px 0 0;line-height:1.55}
+.pd .pd-draft{margin:0;font-size:14.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.pd .pd-meta{margin:9px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.pd .out{padding:13px 14px}
