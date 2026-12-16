@@ -458,3 +458,234 @@
   });
   brief.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); go(); } });
 })();
+
+/* Claims from a brief. The parts are read first and shown as an editable list;
+   claims are written only from that list, and every check result is shown next
+   to the claim it applies to. A brief that cannot become claims says why. */
+(function () {
+  var panel = document.getElementById('pd-panel');
+  if (!panel || !panel.getAttribute('data-msg-ready')) return;
+  var briefEl = document.getElementById('cl-brief');
+  var readBtn = document.getElementById('cl-read');
+  var clearBtn = document.getElementById('cl-clear');
+  var statusEl = document.getElementById('cl-status');
+  var featWrap = document.getElementById('cl-features-wrap');
+  var featList = document.getElementById('cl-features');
+  var writeBtn = document.getElementById('cl-write');
+  var outEl = document.getElementById('cl-out');
+  var claimsEl = document.getElementById('cl-claims');
+  var checksEl = document.getElementById('cl-checks');
+  var features = [], busy = false;
+
+  function msg(key) { return panel.getAttribute('data-msg-' + key) || ''; }
+  function fill(template, value) { return String(template || '').replace(/\{[rnl]\}/g, value); }
+  function say(text, state) { statusEl.textContent = text || ''; statusEl.setAttribute('data-state', state || ''); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lock(on) {
+    busy = on;
+    readBtn.disabled = on;
+    writeBtn.disabled = on;
+    readBtn.setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); });
+  }
+
+  function renderFeatures() {
+    featList.innerHTML = features.map(function (f, i) {
+      return '<li><input type="text" value="' + esc(f.label) + '" aria-label="' + esc(f.label) + '" data-idx="' + i + '" maxlength="60">' +
+        (f.quote ? '<span class="sub">“' + esc(f.quote) + '”</span>' : '') + '</li>';
+    }).join('');
+    featWrap.hidden = features.length === 0;
+  }
+
+  function readFeatures() {
+    if (busy) return;
+    var brief = briefEl.value.trim();
+    if (!brief) { say(msg('need'), 'warn'); return; }
+    if (brief.length < 40) { say(msg('short'), 'warn'); return; }
+    lock(true);
+    say(msg('reading'), 'busy');
+    outEl.hidden = true;
+    post('/api/innovator/features', { brief: brief }).then(function (res) {
+      var body = res.body || {};
+      if (!res.ok || body.error) { say(body.message || msg('failed'), 'error'); return; }
+      features = (body.features || []).map(function (f) { return { id: f.id, label: f.label, quote: f.quote || '' }; });
+      if (body.status === 'refused') {
+        featWrap.hidden = true;
+        say(body.reason ? fill(msg('refused'), body.reason) : msg('noparts'), 'warn');
+        return;
+      }
+      if (!features.length) { featWrap.hidden = true; say(msg('noparts'), 'warn'); return; }
+      renderFeatures();
+      say('', '');
+    }).catch(function () { say(msg('failed'), 'error'); }).then(function () { lock(false); });
+  }
+
+  function currentFeatures() {
+    var inputs = featList.querySelectorAll('input[data-idx]');
+    var out = [];
+    for (var i = 0; i < inputs.length; i++) {
+      var idx = Number(inputs[i].getAttribute('data-idx'));
+      var label = inputs[i].value.trim();
+      if (!label) continue;
+      out.push({ id: 'f' + (out.length + 1), label: label, quote: (features[idx] && features[idx].quote) || '' });
+    }
+    return out;
+  }
+
+  function writeClaims() {
+    if (busy) return;
+    var brief = briefEl.value.trim();
+    var list = currentFeatures();
+    if (list.length < 2) { say(msg('noparts'), 'warn'); return; }
+    features = list;
+    lock(true);
+    say(msg('writing'), 'busy');
+    var started = Date.now();
+    post('/api/innovator/claims', { brief: brief, features: list }).then(function (res) {
+      var body = res.body || {};
+      var secs = Math.round((Date.now() - started) / 100) / 10;
+      if (!res.ok || body.error) { say(body.message || msg('failed'), 'error'); return; }
+      if (body.status === 'refused') { outEl.hidden = true; say(fill(msg('refused'), body.reason || ''), 'warn'); return; }
+      renderResult(body, secs);
+    }).catch(function () { say(msg('failed'), 'error'); }).then(function () { lock(false); });
+  }
+
+  function renderResult(body, secs) {
+    var checks = body.checks || {};
+    var coverage = checks.coverage || {};
+    var truncated = checks.truncated || [];
+    var unsourced = checks.unsourced || [];
+    var claims = body.claims || [];
+    var used = body.features || features;
+    var byId = {};
+    used.forEach(function (f) { byId[f.id] = f; });
+
+    claimsEl.innerHTML = claims.map(function (c) {
+      var covers = [];
+      Object.keys(coverage).forEach(function (id) {
+        if ((coverage[id] || []).indexOf(c.number) >= 0 && byId[id]) covers.push(byId[id].label);
+      });
+      var bad = truncated.indexOf(c.number) >= 0;
+      var tags = '';
+      if (covers.length) tags += '<span class="sub" style="display:block;margin-top:4px">' + fill(msg('recites'), esc(covers.join(', '))) + '</span>';
+      if (bad) tags += '<span class="sub" style="display:block;margin-top:4px;font-weight:600" data-bad="1">' + fill(msg('truncated'), String(c.number)) + '</span>';
+      unsourced.forEach(function (word) {
+        if (String(c.text).toLowerCase().indexOf(word.toLowerCase()) >= 0) {
+          tags += '<span class="sub" style="display:block;margin-top:4px;font-weight:600" data-bad="1">' + fill(msg('unsourced'), esc(word)) + '</span>';
+        }
+      });
+      return '<li' + (bad ? ' data-bad="1"' : '') + '><span class="mono" dir="ltr">' + c.number + '.</span> ' + esc(c.text) + tags + '</li>';
+    }).join('');
+
+    var rows = used.map(function (f) {
+      var numbers = coverage[f.id] || [];
+      var text = numbers.length ? fill(msg('covers'), numbers.join(', ')) : msg('nocover');
+      return '<li' + (numbers.length ? '' : ' data-bad="1"') + '><strong>' + esc(f.label) + '</strong> — ' + esc(text) + '</li>';
+    });
+    if (!unsourced.length && !truncated.length && checks.ok) rows.push('<li>' + esc(msg('allgood')) + '</li>');
+    checksEl.innerHTML = rows.join('');
+
+    outEl.hidden = false;
+    say(fill(msg('ready'), String(secs)), checks.ok ? 'ok' : 'warn');
+    if (!checks.ok) say(fill(msg('ready'), String(secs)) + ' ' + msg('unchecked'), 'warn');
+  }
+
+  readBtn.addEventListener('click', readFeatures);
+  writeBtn.addEventListener('click', writeClaims);
+  clearBtn.addEventListener('click', function () {
+    briefEl.value = '';
+    features = [];
+    featWrap.hidden = true;
+    outEl.hidden = true;
+    featList.innerHTML = '';
+    claimsEl.innerHTML = '';
+    checksEl.innerHTML = '';
+    say('', '');
+  });
+})();
+
+/* Related research: public keyword search, patents and papers shown separately,
+   and every source's own state said out loud, so an empty list is never mistaken
+   for "nothing exists". The brief is never sent here. */
+(function () {
+  var wrap = document.getElementById('cl-src-wrap');
+  if (!wrap) return;
+  var input = document.getElementById('cl-kw');
+  var runBtn = document.getElementById('cl-src-run');
+  var statusEl = document.getElementById('cl-src-status');
+  var out = document.getElementById('cl-src-out');
+  var patentsEl = document.getElementById('cl-patents');
+  var papersEl = document.getElementById('cl-papers');
+  var listEl = document.getElementById('cl-src-list');
+  var busy = false;
+
+  function msg(k) { return wrap.getAttribute('data-msg-' + k) || ''; }
+  function fill(tpl, map) {
+    return String(tpl || '').replace(/\{(\w+)\}/g, function (m, key) { return map[key] == null ? m : map[key]; });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(text, state) { statusEl.textContent = text || ''; statusEl.setAttribute('data-state', state || ''); }
+
+  function row(r) {
+    var bits = [r.source, r.number, r.date].filter(function (x) { return x; }).join(' · ');
+    var title = r.url ? '<a href="' + esc(r.url) + '" rel="noopener" target="_blank">' + esc(r.title || r.id) + '</a>' : esc(r.title || r.id);
+    return '<li>' + title + '<span class="sub" style="display:block;margin-top:2px">' + esc(bits) + '</span></li>';
+  }
+
+  function sourceLine(s) {
+    var text = '';
+    if (s.status === 'ok') {
+      text = msg('ok') + (typeof s.count === 'number' ? ' · ' + s.count : '');
+      if (s.coverage) {
+        text += ' · ' + fill(msg('coverage'), { n: s.coverage.recordCount, a: s.coverage.startDate || '—', b: s.coverage.endDate || '—' });
+        if (s.coverage.exhaustive === false) text += ' · ' + (s.scope || '');
+      }
+    } else if (s.status === 'failed') {
+      text = fill(msg('failed'), { r: s.reason || '' });
+    } else {
+      text = msg('notconf') + (s.reason ? ': ' + s.reason : '');
+    }
+    return '<li><strong>' + esc(s.name || s.id) + '</strong> — ' + esc(text) + '</li>';
+  }
+
+  function render(body) {
+    var patents = body.patents || [];
+    var papers = body.papers || [];
+    var sources = body.sources || [];
+    var pilot = sources.filter(function (s) { return s.coverage && s.coverage.recordCount; })[0];
+    patentsEl.innerHTML = patents.length
+      ? patents.map(row).join('')
+      : '<li>' + esc(pilot ? fill(msg('nopatents'), { n: pilot.coverage.recordCount, a: pilot.coverage.startDate || '—', b: pilot.coverage.endDate || '—' }) : msg('nopapers')) + '</li>';
+    var paperSources = sources.filter(function (s) { return s.kind === 'papers' || /crossref|openalex/i.test(s.id || s.name || ''); });
+    var papersDown = paperSources.length > 0 && paperSources.every(function (s) { return s.status !== 'ok'; });
+    papersEl.innerHTML = papers.length
+      ? papers.map(row).join('')
+      : '<li>' + esc(papersDown ? msg('papersfail') : msg('nopapers')) + '</li>';
+    listEl.innerHTML = sources.map(sourceLine).join('');
+    out.hidden = false;
+  }
+
+  function search() {
+    if (busy) return;
+    var words = input.value.trim();
+    if (!words) { say(msg('needed'), 'warn'); return; }
+    if (words.split(/\s+/).length < 2) { say(msg('short'), 'warn'); return; }
+    busy = true;
+    runBtn.disabled = true;
+    say(msg('busy'), 'busy');
+    fetch('/api/innovator/sources', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ query: words }),
+    }).then(function (r) { return r.json(); }).then(function (body) {
+      if (!body || body.error) { say(body && body.message ? body.message : msg('fail'), 'error'); return; }
+      render(body);
+      say('', '');
+    }).catch(function () { say(msg('fail'), 'error'); }).then(function () { busy = false; runBtn.disabled = false; });
+  }
+
+  runBtn.addEventListener('click', search);
+})();
