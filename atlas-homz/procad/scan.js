@@ -194,7 +194,9 @@ async function loadFile(input, slot) {
 }
 
 for (const [id, slot] of [['pc-a', 'a'], ['pc-b', 'b'], ['pc-c', 'c']]) {
-  $(id).addEventListener('change', async (event) => {
+  const input = $(id);
+  if (!input) continue;
+  input.addEventListener('change', async (event) => {
     try {
       await loadFile(event.target, slot);
       say('');
