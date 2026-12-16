@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-16",
+  "note": "One entry per dataset the drug dictionary is built from. The loader refuses a source that is missing here or whose redistribution is not 'allowed'. Licences were read at the URLs below on the dates given; they are the publisher's terms, not ours.",
+  "sources": {
+    "openfda-ndc": {
+      "title": "openFDA Drug NDC Directory",
+      "publisher": "U.S. Food and Drug Administration",
+      "dataset_url": "https://open.fda.gov/apis/drug/ndc/",
+      "bulk_url": "https://api.fda.gov/download.json",
+      "licence": "CC0 1.0 Universal (public domain dedication)",
+      "licence_url": "https://open.fda.gov/license/",
+      "read_on": "2026-12-16",
+      "licence_quote": "unless otherwise noted, the content, data, documentation, code, and related materials on openFDA is public domain and made available with a Creative Commons CC0 1.0 Universal dedication",
+      "redistribution": "allowed",
+      "commercial_use": "allowed",
+      "attribution_required": false,
+      "attribution_text": "Drug product data from the U.S. Food and Drug Administration openFDA Drug NDC Directory, public domain (CC0 1.0).",
+      "fields_used": ["generic_name", "brand_name_base", "dosage_form", "route", "active_ingredients", "product_type", "marketing_category", "marketing_start_date", "openfda.rxcui", "openfda.pharm_class_epc", "openfda.pharm_class_moa"],
+      "excluded_because": "openFDA states its data is not validated for clinical decision making. Nothing here is dosing, indication or advice."
+    },
+    "rxnorm-cui": {
+      "title": "RxNorm concept identifiers (RXCUI), as carried in the openFDA NDC file",
+      "publisher": "U.S. National Library of Medicine",
+      "dataset_url": "https://www.nlm.nih.gov/research/umls/rxnorm/index.html",
+      "licence": "RXCUI normalized names and codes are U.S. Government work, public domain; the full monthly release needs a free UMLS licence because it also carries proprietary source vocabularies",
+      "licence_url": "https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html",
+      "read_on": "2026-12-16",
+      "licence_quote": "The RxNorm terminology normalized names and codes (e.g. RXCUI) within the RxNorm dataset is created by the National Library of Medicine (NLM) and is in the public domain as it is created by the U.S. government.",
+      "redistribution": "allowed",
+      "commercial_use": "allowed",
+      "attribution_required": true,
+      "attribution_text": "This product uses publicly available data courtesy of the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product.",
+      "fields_used": ["rxcui"],
+      "notes": "Only the numeric code is carried, never a brand or source-vocabulary name from the UMLS release, so no proprietary terminology is redistributed. NLM asks a redistributor either to stay current or to say plainly that the copy may not be current; the page states the snapshot date.",
+      "excluded_because": "Brand names and other proprietary source-vocabulary atoms (RxNorm TTYs BN/SBD/BPCK/GPCK) are not taken from RxNorm at all. Brand names in the dictionary come from the CC0 openFDA file instead."
+    }
+  }
+}

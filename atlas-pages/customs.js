@@ -266,6 +266,7 @@
   }
   var showAll = false;
   function drawList() {
+    if (mode !== 'EG') return;
     var term = fold((search.value || '').trim());
     var digits = term.replace(/[^0-9]/g, '');
     var want = term ? needles(term) : [];
@@ -451,5 +452,193 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     status.textContent = t.download; status.setAttribute('data-state', 'ok');
   });
+
+  /* ---- other jurisdictions: the generated tariff stores ------------------
+     The stores live at /data/tariffs/<jurisdiction>/ as an index plus one file
+     per HS chapter, so a lookup downloads one chapter. A country with no store
+     answers with that fact and no number: we do not publish an HS6 rate we may
+     not redistribute. */
+  var dest = document.getElementById('cc-dest');
+  var attrib = document.getElementById('cc-attrib');
+  var valueBlock = document.getElementById('cc-value-block');
+  var manifest = { stores: [] };
+  var mode = 'EG';
+  var KNOWN = [['US', 'United States', 'الولايات المتحدة'], ['GB', 'United Kingdom', 'المملكة المتحدة'],
+               ['EU', 'European Union', 'الاتحاد الأوروبي'], ['CA', 'Canada', 'كندا']];
+
+  function storeFor(code) {
+    for (var i = 0; i < (manifest.stores || []).length; i += 1) {
+      if (manifest.stores[i].jurisdiction === code) return manifest.stores[i];
+    }
+    return null;
+  }
+  function storeName(store) { return LANG === 'ar' ? (store.name_ar || store.name_en) : store.name_en; }
+  /* A Latin run inside an Arabic sentence: a code, a rate, a date, an acronym. */
+  function bdi(value) { return '<bdi dir="ltr">' + esc(value) + '</bdi>'; }
+  var LTR_FIELDS = ['cc-r-code', 'cc-r-desc', 'cc-r-rate', 'cc-r-origin', 'cc-r-eff', 'cc-r-status', 'cc-r-seen', 'cc-r-links'];
+  var today = new Date().toISOString().slice(0, 10);
+  /* Scopes that mean "every origin" rather than one country or one agreement. */
+  var GENERIC_SCOPES = { 'most-favoured-nation': 1, 'normal-trade-relations': 1, 'erga-omnes': 1,
+    'general-tariff': 1, 'non-normal-trade-relations': 1, 'as-published': 1, 'standard-rate': 1,
+    'excise-duty': 1, 'tariff-preference': 1, 'preferential-tariff-quota': 1 };
+  /* These two values stay in English in both languages, because they are the publisher's
+     own wording for a rate's scope and status, and a mixed-direction sentence is exactly
+     where a customs rate gets misread. */
+  function originText(row) {
+    var scope = String(row.origin_scope || '').trim();
+    if (!scope) return 'All origins';
+    if (GENERIC_SCOPES[scope]) return 'All origins (' + scope + ')';
+    return scope + ' only';
+  }
+  function originHtml(row) { return esc(originText(row)); }
+  function setStatus(msg, state) { status.textContent = msg; status.setAttribute('data-state', state || ''); }
+  function rateText(row) {
+    if (row.method === 'exempt') return LANG === 'ar' ? 'معفى' : 'Free';
+    if (row.method === 'ad_valorem') return (row.rate_bps / 100).toFixed(2).replace(/\.?0+$/, '') + '%';
+    if (row.method === 'per_unit') return (row.amount_minor / 100) + ' ' + row.currency + '/' + row.unit;
+    return row.raw_rate_text || '';
+  }
+  function buildDest() {
+    var opts = ['<option value="EG">' + esc(LANG === 'ar' ? 'مصر' : 'Egypt') + '</option>'];
+    (manifest.stores || []).forEach(function (store) {
+      opts.push('<option value="' + esc(store.jurisdiction) + '">' + esc(storeName(store)) + '</option>');
+    });
+    KNOWN.forEach(function (entry) {
+      if (storeFor(entry[0])) return;
+      var name = LANG === 'ar' ? entry[2] : entry[1];
+      opts.push('<option value="' + entry[0] + '">' + esc(name + ' — ' +
+        (LANG === 'ar' ? 'غير محمّلة' : 'not loaded')) + '</option>');
+    });
+    dest.innerHTML = opts.join('');
+  }
+  function enterMode(code) {
+    mode = code;
+    rateBox.hidden = true; actions.hidden = true; list.innerHTML = ''; search.value = '';
+    var store = storeFor(code);
+    if (code === 'EG') {
+      if (valueBlock) valueBlock.hidden = false;
+      if (sheetBox) sheetBox.hidden = false;
+      attrib.textContent = L('eg_note', '');
+      attrib.removeAttribute('dir');
+      ['cc-l-origin', 'cc-r-origin', 'cc-l-status', 'cc-r-status'].forEach(function (id) {
+        var el = document.getElementById(id); if (el) el.hidden = true;
+      });
+      var rateLabel = document.getElementById('cc-l-rate');
+      if (rateLabel) rateLabel.textContent = L('r_rate', 'Ordinary import rate');
+      var effLabel = document.getElementById('cc-l-eff');
+      if (effLabel) effLabel.textContent = L('r_eff', 'Gazette effective from');
+      setStatus('', '');
+      drawList();
+      return;
+    }
+    if (valueBlock) valueBlock.hidden = true;
+    if (sheetBox) sheetBox.hidden = true;
+    if (!store) {
+      attrib.innerHTML = '<strong>' + esc(L('not_loaded_title', 'No schedule loaded for this country')) +
+        '</strong><br>' + esc(L('not_loaded_body', '')).replace('{country}', bdi(code));
+      setStatus('', '');
+      return;
+    }
+    attrib.innerHTML = fmt(L('loaded_note', ''), {
+      n: bdi(Number(store.counts.lines).toLocaleString('en-US')),
+      eff: bdi(store.release.schedule_effective_from),
+      coverage: bdi(store.release.coverage)
+    });
+    setStatus(L('store_hint', ''), '');
+  }
+  function paintStore(row, store, parent) {
+    rateBox.hidden = false;
+    LTR_FIELDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute('dir', 'ltr');
+    });
+    document.getElementById('cc-r-code').textContent = row.national_code;
+    document.getElementById('cc-r-desc').textContent = row.label_en || L('no_desc', '');
+    document.getElementById('cc-r-rate').textContent = rateText(row);
+    document.getElementById('cc-r-eff').textContent = row.effective_from;
+    document.getElementById('cc-r-seen').textContent = store.release.as_of_date;
+    document.getElementById('cc-l-eff').textContent = L('r_eff_store', 'Effective from');
+    document.getElementById('cc-l-rate').textContent = row.regime === 'preferential'
+      ? L('r_rate_pref', 'Preferential rate') : L('r_rate', 'Ordinary import rate');
+    document.getElementById('cc-l-origin').hidden = false;
+    document.getElementById('cc-r-origin').hidden = false;
+    document.getElementById('cc-r-origin').innerHTML = originHtml(row);
+    document.getElementById('cc-l-status').hidden = false;
+    document.getElementById('cc-r-status').hidden = false;
+    document.getElementById('cc-r-status').textContent = row.effective_from > today
+      ? 'Not yet in force, from ' + row.effective_from
+      : 'In force, from ' + row.effective_from;
+    var html = esc(row.legal_citation);
+    if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
+    html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
+    document.getElementById('cc-r-links').innerHTML = html;
+    actions.hidden = true;
+  }
+  function lookupStore(autoPick) {
+    var store = storeFor(mode);
+    if (!store) return;
+    var code = String(search.value || '').replace(/[^0-9]/g, '');
+    if (!/^[0-9]{6,10}$/.test(code)) { list.innerHTML = ''; setStatus(L('store_hint', ''), ''); return; }
+    var chapter = code.slice(0, 2);
+    if ((store.chapters || []).indexOf(chapter) === -1) {
+      list.innerHTML = ''; setStatus(L('not_found', ''), 'warn'); return;
+    }
+    fetch('/data/tariffs/' + store.path + '/chapters/ch-' + chapter + '.json', { credentials: 'omit' })
+      .then(function (response) { if (!response.ok) throw new Error('unavailable'); return response.json(); })
+      .then(function (rows) {
+        var hits = rows.filter(function (row) { return row.national_code === code; });
+        var parent = false;
+        if (!hits.length && code.length === 10) {
+          hits = rows.filter(function (row) { return row.national_code === code.slice(0, 8); });
+          parent = hits.length > 0;
+        }
+        list.innerHTML = '';
+        if (!hits.length) { setStatus(L('not_found', ''), 'warn'); return; }
+        hits.forEach(function (row) {
+          var li = document.createElement('li');
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.setAttribute('dir', 'ltr');
+          var when = (row.effective_from > today
+            ? 'Not yet in force, from ' + row.effective_from
+            : 'In force, from ' + row.effective_from);
+          button.innerHTML = '<span class="mono">' + esc(row.national_code) + '</span> · ' +
+            esc(rateText(row)) + ' · ' + esc(row.regime || '') +
+            '<br><span style="font-size:11.5px;opacity:.85">' + originHtml(row) +
+            ' · ' + when + '</span>';
+          button.addEventListener('click', function () { paintStore(row, store, parent); });
+          li.appendChild(button); list.appendChild(li);
+        });
+        if (autoPick) paintStore(hits[0], store, parent);
+        setStatus(fmt(t.matches || '{n} matching lines', { n: hits.length }), 'ok');
+      })
+      .catch(function () { setStatus(L('not_found', ''), 'warn'); });
+  }
+  if (dest) {
+    dest.addEventListener('change', function () { enterMode(dest.value); });
+    search.addEventListener('keydown', function (event) {
+      if (mode !== 'EG' && event.key === 'Enter') { event.preventDefault(); lookupStore(); }
+    });
+    search.addEventListener('input', function () { if (mode !== 'EG') list.innerHTML = ''; });
+    fetch('/data/tariffs/index.json', { credentials: 'omit' })
+      .then(function (response) { if (!response.ok) throw new Error('no manifest'); return response.json(); })
+      .then(function (loaded) { manifest = loaded; })
+      .catch(function () { manifest = { stores: [] }; })
+      .then(function () {
+        buildDest();
+        var params = new URLSearchParams(location.search);
+        var wantDest = (params.get('dest') || '').toUpperCase();
+        var wantCode = (params.get('code') || '').replace(/\D/g, '');
+        if (wantDest && wantCode && dest.querySelector('option[value="' + wantDest + '"]')) {
+          dest.value = wantDest;
+          enterMode(wantDest);
+          search.value = wantCode;
+          lookupStore(true);
+          return;
+        }
+        enterMode('EG');
+      });
+  }
+
   drawList(); paintValue(); paintMissing(); sheetRows();
 })();

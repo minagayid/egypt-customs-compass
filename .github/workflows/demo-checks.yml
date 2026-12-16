@@ -30,11 +30,25 @@ jobs:
           for file in site/*.js; do node --check "$file"; done
       - name: Run synthetic workflow and settlement checks
         run: node --test
+      - name: Run the python suite
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
       - name: Validate the public Atlas bundle
         run: |
           python3 scripts/build-atlas.py atlas.zip
           unzip -t atlas.zip
           python3 scripts/check-atlas-bundle.py atlas.zip
+      # The stores ship as archives, so a checkout without them cannot prove
+      # anything about them. When both are present this runs and fails loudly;
+      # on the deploy path they are always committed, so it gates the publish job.
+      - name: Prove the stores ship inside the bundle
+        if: ${{ hashFiles('data/tariffs/index.json') != '' && hashFiles('data/drugs/us/index.json') != '' }}
+        run: |
+          rm -rf dist
+          python3 -m zipfile -e atlas.zip dist
+          python3 scripts/check-stores.py dist
+      - name: Say so when the store proof was skipped
+        if: ${{ hashFiles('data/tariffs/index.json') == '' || hashFiles('data/drugs/us/index.json') == '' }}
+        run: echo "store proof skipped: this checkout carries no store archives (expected on a branch without data/tariffs and data/drugs)" 
   publish:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.event.inputs.project != '')
     needs: test

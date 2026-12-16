@@ -10,6 +10,7 @@ CREATE TABLE parties (
 CREATE TABLE tariff_sources (
     id INTEGER PRIMARY KEY,
     publisher TEXT NOT NULL,
+    jurisdiction TEXT NOT NULL DEFAULT 'EG' CHECK (length(jurisdiction) = 2),
     title TEXT NOT NULL,
     url TEXT,
     retrieved_on TEXT,

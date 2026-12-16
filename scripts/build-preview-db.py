@@ -79,8 +79,9 @@ def build(output, candidates=None):
                 db.executescript((ROOT / schema).read_text(encoding="utf-8"))
             db.executescript(REFERENCE_SCHEMA)
             source_id = db.execute(
-                "INSERT INTO tariff_sources (publisher, title, dataset_kind) VALUES (?, ?, ?)",
-                ("Egypt Customs Compass", "Illustrative rates for the prototype", "demo"),
+                "INSERT INTO tariff_sources (publisher, jurisdiction, title, dataset_kind) "
+                "VALUES (?, ?, ?, ?)",
+                ("Egypt Customs Compass", "EG", "Illustrative rates for the prototype", "demo"),
             ).lastrowid
             db.executemany(
                 """INSERT INTO tariff_lines

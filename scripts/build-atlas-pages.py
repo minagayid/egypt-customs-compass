@@ -318,6 +318,11 @@ def demo_procad(t):
 def demo_customs(t):
     return f'''
 <div class="tool">
+  <div class="field" style="margin-bottom:10px">
+    <label for="cc-dest">{t['dest_label']}</label>
+    <select id="cc-dest"></select>
+  </div>
+  <p class="sub" id="cc-attrib" aria-live="polite">{t['eg_note']}</p>
   <div class="searchrow">
     <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}" aria-label="{t['code_label']}">
   </div>
@@ -329,8 +334,10 @@ def demo_customs(t):
     <dl class="kv">
       <dt>{t['r_code']}</dt><dd><span id="cc-r-code" class="mono"></span></dd>
       <dt>{t['r_desc']}</dt><dd id="cc-r-desc"></dd>
-      <dt>{t['r_rate']}</dt><dd id="cc-r-rate"></dd>
-      <dt>{t['r_eff']}</dt><dd id="cc-r-eff"></dd>
+      <dt id="cc-l-rate">{t['r_rate']}</dt><dd id="cc-r-rate"></dd>
+      <dt id="cc-l-origin" hidden>{t['r_origin']}</dt><dd id="cc-r-origin" hidden></dd>
+      <dt id="cc-l-eff">{t['r_eff']}</dt><dd id="cc-r-eff"></dd>
+      <dt id="cc-l-status" hidden>{t['r_status']}</dt><dd id="cc-r-status" hidden></dd>
       <dt>{t['r_seen']}</dt><dd id="cc-r-seen"></dd>
     </dl>
     <p class="status" id="cc-r-links" style="margin-top:10px"></p>
@@ -339,7 +346,7 @@ def demo_customs(t):
     <button class="btn small" id="cc-add" type="button">{t['add_line']}</button>
     <button class="btn ghost small" id="cc-download" type="button">{t['download']}</button>
   </div>
-  <details class="adv">
+  <details class="adv" id="cc-value-block">
     <summary>{t['value_title']} <span class="adv-note">{t['value_note']}</span></summary>
     <div class="adv-body">
       <div class="row three">
@@ -574,8 +581,20 @@ PROJECTS = [
      eyebrow='Trade and customs', h1='Customs Compass', lede='Pick a commodity code, read the published rate with the gazette page it came from, and work out the customs value from invoice, freight and insurance. Add the lines of a shipment to one worksheet and take it away as a CSV. No duty total, no checkout.',
      tags=['Official data', 'No estimate'], t=dict(demo_title='Tariff worksheet', src='customs.gov.eg',
         code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only lines read from the published tariff.',
+        dest_label='Importing country',
+        eg_note='Egypt: five checked sample lines against Egyptian Customs. A lookup opens the authority\u2019s own page.',
+        loaded_note='Loaded: {n} lines. Release effective {eff}, coverage {coverage}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
+        not_loaded_title='No schedule loaded for this country',
+        not_loaded_body='We have not loaded an official schedule for {country} yet, and we do not show an HS6 rate we may not publish.',
+        prefix_note='The duty is set at the eight-digit line {code}; that is the rate shown.',
+        no_desc='No description for this line in this extract; the code is the publisher\u2019s identifier.',
+        not_found='That code is not in the loaded chapter. No rate is substituted for it.',
+        cite_label='Citation',
+        store_hint='Type a code, then pick the line you want.',
         inv='Invoice value (EGP)', frt='Freight (EGP)', ins='Insurance (EGP)',
         rate_title='Published rate for this code', r_code='Code', r_desc='Description', r_rate='Ordinary import rate', r_eff='Gazette effective from', r_seen='Rate read on',
+        r_rate_pref='Preferential rate', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
+        origin_only='{scope} only', origin_all='All origins', in_force='In force', not_in_force='Not yet in force, from {date}',
         value_title='Customs value (CIF)', value_note='invoice, freight, insurance', v_inv='Invoice', v_frt='Freight', v_ins='Insurance', v_cif='Customs value',
         no_duty='The duty amount is not calculated here. It depends on the declaration and the assessment, and this page will not guess it.',
         missing_title='What a declaration still needs',
@@ -598,8 +617,20 @@ PROJECTS = [
      eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع صفحة الجريدة اللي جه منها، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. مفيش إجمالي جمارك ومفيش دفع.',
      tags=['بيانات رسمية', 'من غير تقدير'], t=dict(demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
         code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
+        dest_label='بلد الاستيراد',
+        eg_note='مصر: خمسة بنود موثّقة مقارنة بمصلحة الجمارك، والاستعلام المباشر يفتح موقع المصلحة.',
+        loaded_note='محمّل: {n} بند. الإصدار ساري من {eff}، التغطية {coverage}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
+        not_loaded_title='لا توجد جدولة محمّلة لهذا البلد',
+        not_loaded_body='لم نحمّل جدولة رسمية لـ{country} بعد، ولن نعرض بند HS6 قد لا يُسمح لنا بنشره.',
+        prefix_note='الرسم معرّف عند البند {code} من ثمانية أرقام، وهو ما نعرضه.',
+        no_desc='لا يوجد وصف لهذا البند في هذه النسخة؛ الكود هو المعرّف المنشور.',
+        not_found='البند مش موجود في الفصل المحمّل. مش بنحط رسم بديل.',
+        cite_label='الاستشهاد',
+        store_hint='اكتب كود، وبعدين اختار البند اللي عايزه.',
         inv='قيمة الفاتورة (جنيه)', frt='الشحن (جنيه)', ins='التأمين (جنيه)',
         rate_title='السعر المنشور للبند ده', r_code='البند', r_desc='الوصف', r_rate='سعر الاستيراد العادي', r_eff='الجريدة سارية من', r_seen='السعر اتقرا في',
+        r_rate_pref='سعر تفضيلي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
+        origin_only='{scope} فقط', origin_all='كل المناشئ', in_force='ساري', not_in_force='لم يسري بعد، من {date}',
         value_title='القيمة الجمركية (سيف)', value_note='الفاتورة، الشحن، التأمين', v_inv='الفاتورة', v_frt='الشحن', v_ins='التأمين', v_cif='القيمة الجمركية',
         no_duty='قيمة الضريبة مش محسوبة هنا. بتتحدد بالإقرار والتقييم، والصفحة دي مش هتخمّنها.',
         missing_title='الإقرار لسه محتاج إيه',
@@ -893,14 +924,38 @@ I18N = {
      show_all='Show all {n} lines', matches='{n} matching lines',
      download='Line note downloaded.', downloadname='atlas-tariff-line.txt',
      added='Line added to the worksheet.', removed='Line removed.', csvdone='Worksheet downloaded as CSV.',
-     csvname='atlas-tariff-worksheet.csv', remove='Remove'),
+     csvname='atlas-tariff-worksheet.csv', remove='Remove',
+     dest_label='Importing country',
+     eg_note='Egypt: five checked sample lines against Egyptian Customs. A lookup opens the authority\u2019s own page.',
+     loaded_note='Loaded: {n} lines. Release effective {eff}, coverage {coverage}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
+     not_loaded_title='No schedule loaded for this country',
+     not_loaded_body='We have not loaded an official schedule for {country} yet, and we do not show an HS6 rate we may not publish.',
+     prefix_note='The duty is set at the eight-digit line {code}; that is the rate shown.',
+     no_desc='No description for this line in this extract; the code is the publisher\u2019s identifier.',
+     not_found='That code is not in the loaded chapter. No rate is substituted for it.',
+     store_hint='Type a code, then pick the line you want.',
+     r_rate_pref='Preferential rate', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
+     origin_only='{scope} only', origin_all='All origins', in_force='In force',
+     not_in_force='Not yet in force, from {date}'),
    'ar': dict(pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
      partial='املا الفاتورة والشحن والتأمين عشان تشوف القيمة الجمركية.', missing='{n} بند لسه مفتوح', allset='كل بنود القايمة متأشّرة.',
      egp='{v} جنيه', nomatch='مفيش بند في المسجّل بيطابق ده.', count='{n} بند مسجّل', picked='اتختار {code}.',
      show_all='اعرض كل الـ {n} بند', matches='{n} بند مطابق',
      download='مذكرة البند اتنزّلت.', downloadname='atlas-tariff-line.txt',
      added='البند اتضاف لورقة العمل.', removed='البند اتشال.', csvdone='ورقة العمل اتنزّلت CSV.',
-     csvname='atlas-tariff-worksheet.csv', remove='شيل')},
+     csvname='atlas-tariff-worksheet.csv', remove='شيل',
+     dest_label='بلد الاستيراد',
+     eg_note='مصر: خمسة بنود موثّقة مقارنة بمصلحة الجمارك، والاستعلام المباشر يفتح موقع المصلحة.',
+     loaded_note='محمّل: {n} بند. الإصدار ساري من {eff}، التغطية {coverage}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
+     not_loaded_title='لا توجد جدولة محمّلة لهذا البلد',
+     not_loaded_body='لم نحمّل جدولة رسمية لـ{country} بعد، ولن نعرض بند HS6 قد لا يُسمح لنا بنشره.',
+     prefix_note='الرسم معرّف عند البند {code} من ثمانية أرقام، وهو ما نعرضه.',
+     no_desc='لا يوجد وصف لهذا البند في هذه النسخة؛ الكود هو المعرّف المنشور.',
+     not_found='البند مش موجود في الفصل المحمّل. مش بنحط رسم بديل.',
+     store_hint='اكتب كود، وبعدين اختار البند اللي عايزه.',
+     r_rate_pref='سعر تفضيلي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
+     origin_only='{scope} فقط', origin_all='كل المناشئ', in_force='ساري',
+     not_in_force='لم يسري بعد، من {date}')},
 }
 
 def project_page(lang, p):
