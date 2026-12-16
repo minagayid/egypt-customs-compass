@@ -2,6 +2,8 @@
 // clinician's review comes back to the same page.
 import { renderCase, statusBanner, t, esc, when, lang } from './render.js';
 
+const ar = lang === 'ar';
+
 const KEY = 'homzdoctor.case.v1';
 const $ = (id) => document.getElementById(id);
 const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false };
@@ -81,7 +83,7 @@ function readPhoto(file) {
 function drawPhotos() {
   const box = $('hd-photo-list');
   box.innerHTML = state.photos.map((p, i) => `<li><img src="${p.data}" alt="${esc(p.name)}" width="${p.width}" height="${p.height}">
-    <button type="button" class="icon-btn" data-remove="${i}" aria-label="remove">×</button></li>`).join('');
+    ${p.existing ? `<span class="sub">${esc(ar ? 'متخزنة' : 'stored')}</span>` : `<button type="button" class="icon-btn" data-remove="${i}" aria-label="remove">×</button>`}</li>`).join('');
   for (const button of box.querySelectorAll('[data-remove]')) {
     button.addEventListener('click', () => { state.photos.splice(Number(button.dataset.remove), 1); drawPhotos(); });
   }
@@ -113,7 +115,7 @@ function payload() {
       have: pressedAll($('hd-have')),
     },
     labs: readLabs(),
-    images: state.photos,
+    images: state.photos.filter((photo) => !photo.existing),
   };
 }
 
@@ -137,7 +139,8 @@ function fillForm(record) {
   for (const button of document.querySelectorAll('#hd-have button[data-v]')) button.setAttribute('aria-pressed', String((intake.have || []).includes(button.dataset.v)));
   $('hd-labs').innerHTML = '';
   for (const row of (record.labs && record.labs.rows) || []) addLabRow(row.name, row.value, row.given_unit || row.unit || '');
-  state.photos = (record.images || []).map((img) => ({ ...img, data: '' }));
+  const stored = (i) => `/api/homz/image?id=${encodeURIComponent(record.id)}&n=${i}&token=${encodeURIComponent(state.token)}`;
+  state.photos = (record.images || []).map((img, i) => ({ name: img.name, width: img.width, height: img.height, data: stored(i), existing: true }));
   drawPhotos();
 }
 
