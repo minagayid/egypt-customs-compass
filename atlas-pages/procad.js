@@ -346,6 +346,41 @@
   });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && sp) sp.hidden = true;
 
+  /* ---- the cut leaves as a 1:1 SVG, in millimetres, for whoever needs the outline ---- */
+  function sectionSvg(res) {
+    if (!res || !res.loops.length) return '';
+    var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    res.loops.forEach(function (lp) {
+      lp.forEach(function (p) {
+        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+        minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
+      });
+    });
+    var pad = 1, w = (maxX - minX) + pad * 2, h = (maxZ - minZ) + pad * 2;
+    var d = res.loops.map(function (lp) {
+      return 'M ' + lp.map(function (p) { return p[0].toFixed(4) + ' ' + (-p[2]).toFixed(4); }).join(' L ') + ' Z';
+    }).join(' ');
+    var vb = (minX - pad).toFixed(4) + ' ' + (-maxZ - pad).toFixed(4) + ' ' + w.toFixed(4) + ' ' + h.toFixed(4);
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(3) + 'mm" height="' + h.toFixed(3) + 'mm" viewBox="' + vb + '">\n' +
+      '<title>' + L('svg_title', 'ProCAD section') + ' ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name) + '</title>\n' +
+      '<desc>' + L('svg_desc', 'Outline of the cut, 1 mm = 1 unit, seen from above.') + '</desc>\n' +
+      '<path d="' + d + '" fill="none" stroke="#0f6b52" stroke-width="0.1"/>\n' +
+      '</svg>\n';
+  }
+  var svgBtn = document.getElementById('pc-svg');
+  if (svgBtn) svgBtn.addEventListener('click', function () {
+    var res = sliceAt(state.minY + state.height * sliceFrac);
+    var svg = sectionSvg(res);
+    if (!svg) { say(L('svgnone', 'Choose a height inside the mesh first.'), 'error'); return; }
+    var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = L('svgname', 'atlas-section.svg');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    say(L('svgdone', 'Section downloaded as SVG.'), 'ok');
+  });
+
   /* ---- check the maths against shapes whose answer is known exactly ---- */
   function cubeMesh(side) {
     var h = side / 2, v = [], tr = [];

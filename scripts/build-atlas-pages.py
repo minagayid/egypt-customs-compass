@@ -268,6 +268,7 @@ def demo_procad(t):
       <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
       <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">{t['spin']}</button>
       <button class="btn ghost small" id="pc-export" type="button">{t['export']}</button>
+      <button class="btn ghost small" id="pc-svg" type="button">{t['svg']}</button>
       <button class="btn ghost small" id="pc-verify" type="button">{t['verify']}</button>
     </div>
     <div class="out" id="pc-verify-out" hidden aria-live="polite" style="margin-top:12px">
@@ -472,6 +473,7 @@ PROJECTS = [
         slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
         closed_label='Mesh', units_label='Units', units='millimetres (STL)', export='Download measurements',
         section_label='the cut, from above', section_alt='The cross-section of the mesh at the chosen height, seen from above',
+        svg='Download the section as SVG',
         file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example',
         verify='Check the maths on known shapes', verify_title='Checked against shapes with an exact answer',
         verify_note='Both shapes are built from the same kind of triangles the page measures in a file. A sphere built from flat triangles always comes out a little small, and that gap is how closely the mesh follows the curve.'),
@@ -493,6 +495,7 @@ PROJECTS = [
         slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
         closed_label='المجسم', units_label='الوحدة', units='مليمتر (STL)', export='نزّل القياسات',
         section_label='القطع من فوق', section_alt='مقطع المجسم على الارتفاع المختار، من فوق',
+        svg='نزّل القطع SVG',
         file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال',
         verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
         verify_note='الشكلين مبنيين من نفس نوع المثلثات اللي الصفحة بتقيس بيها أي ملف. الكرة المبنيّة من مثلثات مسطّحة بتطلع أصغر شوية، والفرق ده هو مقدار قرب المجسم من الانحناء.'),
@@ -806,6 +809,7 @@ I18N = {
      slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
      m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
      example_name='example crown mesh', exported='Measurements downloaded.', section_at='section at',
+     svgdone='Section downloaded as SVG.', svgnone='Choose a height inside the mesh first.', svgname='atlas-section.svg',
      export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.',
      verify='Check the maths on known shapes', verify_title='Checked against shapes with an exact answer',
      verify_cube='Cube, 20 mm side', verify_sphere='Sphere, 10 mm radius',
@@ -817,6 +821,7 @@ I18N = {
      slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
      m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
      example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.', section_at='القطع على',
+     svgdone='القطع اتنزّل SVG.', svgnone='اختار ارتفاع جوه المجسم الأول.', svgname='atlas-section.svg',
      export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.',
      verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
      verify_cube='مكعب ضلعه ٢٠ مليمتر', verify_sphere='كرة نصف قطرها ١٠ مليمتر',
@@ -973,7 +978,7 @@ BRIEF = {
       problem='When someone sends me a crown file I need its dimensions, its volume and a cross-section at a height I choose. A viewer shows me the shape and stops there.',
       does=['Opens your own .stl (binary or ASCII) or .obj and measures extent, volume, surface area and triangle count from the file.',
             'Says whether the mesh is closed, because an open mesh has only an approximate volume.',
-            'Slices at any height, reports the area, perimeter, width and depth of the cut, draws the cut on the mesh and again from above to scale, and downloads the numbers as a text file.',
+            'Slices at any height, reports the area, perimeter, width and depth of the cut, draws the cut on the mesh and again from above to scale, downloads the numbers as a text file and the outline as a 1:1 SVG in millimetres.',
             'Checks its own arithmetic against a cube and a sphere, whose answers are known exactly, and shows how far off it is.'],
       measured=['The example crown measured 9.3 \u00d7 8.6 \u00d7 9.3 mm, 2,944 triangles, 425 mm\u00b3 and 288 mm\u00b2, on a closed mesh with no open edges.',
                 'A slice at 2.1 mm gave 56.5 mm\u00b2 of area and 26.7 mm of perimeter; at 30 percent of the height, 59.5 mm\u00b2 and 27.4 mm.',
@@ -1053,7 +1058,7 @@ BRIEF = {
       problem='لما حد يبعتلي ملف تاج، محتاج أبعاده وحجمه ومقطع على الارتفاع اللي أنا اختاره. العارض بيوريني الشكل وبس.',
       does=['بتفتح ملف stl (ثنائي أو نصي) أو obj من عندك وبتقيس الأبعاد والحجم ومساحة السطح وعدد المثلثات من الملف.',
             'بتقول لو المجسم مقفول ولا لأ، لأن المجسم المفتوح حجمه تقديري.',
-            'بتقطع على أي ارتفاع، وبتقول مساحة ومحيط وعرض وعمق القطع، وبترسم القطع على المجسم ومن فوق بمقياس، وبتنزّل الأرقام في ملف نصي.',
+            'بتقطع على أي ارتفاع، وبتقول مساحة ومحيط وعرض وعمق القطع، وبترسم القطع على المجسم ومن فوق بمقياس، وبتنزّل الأرقام في ملف نصي والحد الخارجي في SVG بمقياس ١:١ بالمليمتر.',
             'بتختبر حسابها على مكعب وكرة إجابتهم معروفة بالمظبوط، وبتوريك الفرق.'],
       measured=['التاج النموذجي اتقاس ٩.٣ × ٨.٦ × ٩.٣ مليمتر، و٢٩٤٤ مثلث، و٤٢٥ مليمتر مكعب، و٢٨٨ مليمتر مربع، على مجسم مقفول من غير حواف مفتوحة.',
                 'قطع على ٢.١ مليمتر طلّع ٥٦.٥ مليمتر مربع مساحة و٢٦.٧ مليمتر محيط؛ وعلى ٣٠٪ من الارتفاع ٥٩.٥ و٢٧.٤.',
