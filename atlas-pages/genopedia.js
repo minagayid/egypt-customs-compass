@@ -302,7 +302,10 @@
 
   function toggle(li, acc, btn) {
     var holder = li.querySelector('.gp-detail');
-    if (holder && !holder.hidden) { holder.hidden = true; btn.textContent = L('detailShow', 'Read record'); return; }
+    /* An open record replaces its own summary line, so the name and the
+       accession are not printed twice on a phone. */
+    if (holder && !holder.hidden) { holder.hidden = true; li.classList.remove('open'); btn.textContent = L('detailShow', 'Read record'); return; }
+    li.classList.add('open');
     if (!holder) { holder = document.createElement('div'); holder.className = 'gp-detail'; li.appendChild(holder); }
     btn.textContent = L('close', 'Close');
     load(acc, holder, btn);
