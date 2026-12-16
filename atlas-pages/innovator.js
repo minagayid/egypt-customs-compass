@@ -384,12 +384,21 @@
   var run = document.getElementById('pd-run'), clear = document.getElementById('pd-clear');
   var statusEl = document.getElementById('pd-status'), out = document.getElementById('pd-out');
   var draftEl = document.getElementById('pd-draft'), metaEl = document.getElementById('pd-meta'), serveEl = document.getElementById('pd-serve');
-  var busy = false;
+  var busy = false, tick = null;
 
   function fill(s, v) { return String(s).replace(/\{n\}/g, v).replace(/\{s\}/g, v); }
   function say(msg, state) { statusEl.textContent = msg || ''; statusEl.setAttribute('data-state', state || ''); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function done(b) { busy = b; run.disabled = b; run.setAttribute('aria-busy', b ? 'true' : 'false'); }
+  /* The model takes about fifteen seconds for a full draft, so the working line counts
+     the seconds out loud instead of sitting on one sentence and looking hung. */
+  function startTick() {
+    var t0 = Date.now();
+    stopTick();
+    say(fill(L('pd_writing', 'Writing the draft… {n}s'), 0), 'busy');
+    tick = setInterval(function () { say(fill(L('pd_writing', 'Writing the draft… {n}s'), Math.round((Date.now() - t0) / 1000)), 'busy'); }, 1000);
+  }
+  function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
+  function done(b) { busy = b; if (!b) stopTick(); run.disabled = b; run.setAttribute('aria-busy', b ? 'true' : 'false'); }
 
   function render(d) {
     draftEl.textContent = d.draft || '';
@@ -405,7 +414,7 @@
     var res = await fetch('/api/patent-draft', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ brief: brief.value.trim(), max_new_tokens: 48 })
+      body: JSON.stringify({ brief: brief.value.trim(), max_new_tokens: 96 })
     });
     var data = null;
     try { data = await res.json(); } catch (e) { data = null; }
@@ -416,7 +425,7 @@
     if (busy) return;
     if (!brief.value.trim()) { say(L('pd_need', 'Describe the invention first.'), 'warn'); brief.focus(); return; }
     if (brief.value.length > 4000) { say(L('pd_long', 'Keep the brief under 4000 characters.'), 'warn'); return; }
-    done(true); out.hidden = true; say(L('pd_working', 'Writing the draft…'), 'busy');
+    done(true); out.hidden = true; startTick();
     for (var i = 0; i < 4; i++) {
       var r;
       try { r = await ask(); }
@@ -424,8 +433,10 @@
       if (r.ok && r.data.draft) { render(r.data); done(false); return; }
       var state = r.data.state || '';
       if (state === 'waking' || r.status === 503) {
+        stopTick();
         var wait = Math.max(3, Math.min(30, Number(r.data.retry_after_seconds) || 10));
         for (var s = wait; s > 0; s--) { say(fill(L('pd_waking', 'The model is waking up. Trying again in {n}s…'), s), 'busy'); await sleep(1000); }
+        startTick();
         continue;
       }
       if (state === 'unsupported_language') { done(false); say(L('pd_english', 'The model reads English only. Write the brief in English.'), 'warn'); return; }
