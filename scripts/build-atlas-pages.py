@@ -925,7 +925,7 @@ BRIEF = {
    lede='Five working demos, the numbers each one produced on 15 and 16 December 2026 at a phone width of 390 pixels, and what is honestly missing.',
    how='How to read this',
    how_items=[
-     'Every figure below was measured on the live site at atlasworkbench.pages.dev on 15 December 2026. Where something was not verified, the page says which part.',
+     'Every figure below was measured on the live site at atlasworkbench.pages.dev on 15 and 16 December 2026. Where something was not verified, the page says which part.',
      'The problem statements are written from the user\u2019s side. They are not interview transcripts: no user interviews have been run yet, and this page does not pretend otherwise.',
      'There is no market size, no revenue model, no pricing and no roadmap on this page, because none of them exist yet.',
      'Each tool runs in the browser, in English and in Arabic, with no account, no server and no database behind it.',
@@ -1006,7 +1006,7 @@ BRIEF = {
    lede='خمس أدوات شغالة، والأرقام اللي كل واحدة طلّعتها في ١٥ و١٦ ديسمبر ٢٠٢٦ على عرض موبايل ٣٩٠ بكسل، والناقص بصراحة.',
    how='إزاي تقرا الصفحة دي',
    how_items=[
-     'كل رقم هنا اتقاس على الموقع الحقيقي على atlasworkbench.pages.dev في ١٥ ديسمبر ٢٠٢٦. وأي حاجة ما اتأكدتش، الصفحة بتقول الجزء اللي ما اتأكدش.',
+     'كل رقم هنا اتقاس على الموقع الحقيقي على atlasworkbench.pages.dev في ١٥ و١٦ ديسمبر ٢٠٢٦. وأي حاجة ما اتأكدتش، الصفحة بتقول الجزء اللي ما اتأكدش.',
      'وصف المشكلة مكتوب من ناحية المستخدم. مش نص مقابلة: مفيش مقابلات مستخدمين اتعملت لسه، والصفحة مش بتدّعي غير كده.',
      'مفيش حجم سوق ولا نموذج إيراد ولا تسعير ولا خطة طريق على الصفحة دي، لأن ولا واحد منهم موجود لسه.',
      'كل أداة بتشتغل جوه المتصفح، بالعربي والإنجليزي، من غير حساب ولا سيرفر ولا قاعدة بيانات وراها.',
