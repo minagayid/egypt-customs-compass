@@ -23,10 +23,11 @@
       paint();
     });
   }
+  /* The tab strip scrolls sideways on a phone; centre the tab you are on so the
+     neighbours stay visible in both directions (and in both scripts). */
   var cur = document.querySelector('.navbar a[aria-current="page"]');
   if (cur && cur.parentNode && cur.parentNode.parentNode && cur.parentNode.parentNode.scrollWidth > cur.parentNode.parentNode.clientWidth) {
-    var box = cur.parentNode.parentNode;
-    box.scrollLeft = cur.offsetLeft - 8;
+    try { cur.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
   }
   window.atlasI18n = function () {
     var el = document.getElementById('i18n');

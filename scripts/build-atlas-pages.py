@@ -27,303 +27,321 @@ I = {
 # ---------------------------------------------------------------- projects
 def demo_innovator(t):
     return f'''
-<div class="demo">
-  <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">api.crossref.org</span></div>
-  <div class="demo-body">
-    <div class="field"><label for="iv-q">{t['q_label']}</label>
-      <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}"></div>
-    <div class="chips" id="iv-examples" aria-label="{t['examples']}" style="margin-top:12px">
-      <button type="button" data-q="passive cooling buildings">{t['ex1']}</button>
-      <button type="button" data-q="recycled paper packaging">{t['ex2']}</button>
-      <button type="button" data-q="solar panel soiling">{t['ex3']}</button>
-    </div>
-    <div class="row two" style="margin-top:14px">
-      <div class="field"><label for="iv-mode">{t['mode_label']}</label>
-        <select id="iv-mode"><option value="bibliographic">{t['mode_bib']}</option><option value="title">{t['mode_title']}</option></select></div>
-      <div class="field"><label for="iv-type">{t['type_label']}</label>
-        <select id="iv-type"><option value="">{t['type_any']}</option><option value="journal-article">{t['type_journal']}</option>
-          <option value="proceedings-article">{t['type_proc']}</option><option value="book-chapter">{t['type_chapter']}</option>
-          <option value="posted-content">{t['type_preprint']}</option></select></div>
-    </div>
-    <div class="row two" style="margin-top:14px">
-      <div class="field"><label for="iv-from">{t['from_label']} <span class="hint">{t['optional']}</span></label>
-        <input id="iv-from" type="date"></div>
-      <div class="field"><label for="iv-cut">{t['cut_label']} <span class="hint">{t['optional']}</span></label>
-        <input id="iv-cut" type="date"></div>
-    </div>
-    <div class="row two" style="margin-top:14px">
-      <div class="field"><label for="iv-sort">{t['sort_label']}</label>
-        <select id="iv-sort"><option value="new">{t['sort_new']}</option><option value="old">{t['sort_old']}</option>
-          <option value="rel">{t['sort_rel']}</option>
-          <option value="cited">{t['sort_cited']}</option></select></div>
-      <div class="field"><label for="iv-rows">{t['rows_label']}</label>
-        <select id="iv-rows"><option value="20">{t['rows_20']}</option><option value="50">{t['rows_50']}</option>
-          <option value="100">{t['rows_100']}</option></select></div>
-    </div>
-    <div class="row" style="margin-top:14px">
-      <div class="actions" style="margin:0">
-        <button class="btn" id="iv-run" type="button">{t['search']}</button>
+<div class="tool">
+  <div class="searchrow">
+    <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
+    <button class="btn" id="iv-run" type="button">{t['search']}</button>
+  </div>
+  <div class="chips" id="iv-examples" aria-label="{t['examples']}">
+    <button type="button" data-q="passive cooling buildings">{t['ex1']}</button>
+    <button type="button" data-q="recycled paper packaging">{t['ex2']}</button>
+    <button type="button" data-q="solar panel soiling">{t['ex3']}</button>
+  </div>
+  <details class="adv">
+    <summary>{t['opts']} <span class="adv-note">{t['opts_note']}</span></summary>
+    <div class="adv-body">
+      <div class="row two">
+        <div class="field"><label for="iv-from">{t['from_label']} <span class="hint">{t['optional']}</span></label>
+          <input id="iv-from" type="date"></div>
+        <div class="field"><label for="iv-cut">{t['cut_label']} <span class="hint">{t['optional']}</span></label>
+          <input id="iv-cut" type="date"></div>
+      </div>
+      <div class="row two" style="margin-top:12px">
+        <div class="field"><label for="iv-mode">{t['mode_label']}</label>
+          <select id="iv-mode"><option value="bibliographic">{t['mode_bib']}</option><option value="title">{t['mode_title']}</option></select></div>
+        <div class="field"><label for="iv-type">{t['type_label']}</label>
+          <select id="iv-type"><option value="">{t['type_any']}</option><option value="journal-article">{t['type_journal']}</option>
+            <option value="proceedings-article">{t['type_proc']}</option><option value="book-chapter">{t['type_chapter']}</option>
+            <option value="posted-content">{t['type_preprint']}</option></select></div>
+      </div>
+      <div class="row two" style="margin-top:12px">
+        <div class="field"><label for="iv-sort">{t['sort_label']}</label>
+          <select id="iv-sort"><option value="new">{t['sort_new']}</option><option value="old">{t['sort_old']}</option>
+            <option value="rel">{t['sort_rel']}</option>
+            <option value="cited">{t['sort_cited']}</option></select></div>
+        <div class="field"><label for="iv-rows">{t['rows_label']}</label>
+          <select id="iv-rows"><option value="20">{t['rows_20']}</option><option value="50">{t['rows_50']}</option>
+            <option value="100">{t['rows_100']}</option></select></div>
+      </div>
+      <div class="actions" style="margin-top:12px">
         <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
       </div>
     </div>
-    <p class="status" id="iv-status" role="status" aria-live="polite">{t['idle']}</p>
-    <ol class="results" id="iv-results"></ol>
-    <div class="out" id="iv-dossier" hidden>
-      <h4>{t['dossier']}</h4>
-      <ol class="dlist" id="iv-dossier-list"></ol>
-      <div class="actions" style="margin-top:12px">
-        <button class="btn small" id="iv-copy" type="button">{t['copy']}</button>
-        <button class="btn ghost small" id="iv-download" type="button">{t['download']}</button>
-        <button class="btn ghost small" id="iv-csv" type="button">{t['csv']}</button>
-        <button class="btn ghost small" id="iv-ris" type="button">{t['ris']}</button>
-        <button class="btn ghost small" id="iv-empty" type="button">{t['empty']}</button>
-      </div>
-      <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
+  </details>
+  <p class="status" id="iv-status" role="status" aria-live="polite">{t['idle']}</p>
+  <ol class="results" id="iv-results"></ol>
+  <div class="out dossier" id="iv-dossier" hidden>
+    <h4>{t['dossier']}</h4>
+    <ol class="dlist" id="iv-dossier-list"></ol>
+    <div class="actions">
+      <button class="btn small" id="iv-copy" type="button">{t['copy']}</button>
+      <button class="btn ghost small" id="iv-download" type="button">{t['download']}</button>
+      <button class="btn ghost small" id="iv-csv" type="button">{t['csv']}</button>
+      <button class="btn ghost small" id="iv-ris" type="button">{t['ris']}</button>
+      <button class="btn ghost small" id="iv-empty" type="button">{t['empty']}</button>
     </div>
-    <div class="out" id="iv-log" hidden>
-      <h4>{t['log_title']}</h4>
+    <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
+  </div>
+  <details class="adv" id="iv-log" hidden>
+    <summary>{t['log_title']}</summary>
+    <div class="adv-body">
       <p class="status" style="margin-top:0">{t['log_hint']}</p>
       <ol class="dlog" id="iv-log-list"></ol>
-      <div class="actions" style="margin-top:12px">
+      <div class="actions" style="margin-top:10px">
         <button class="btn ghost small" id="iv-log-copy" type="button">{t['log_copy']}</button>
         <button class="btn ghost small" id="iv-log-clear" type="button">{t['log_clear']}</button>
       </div>
     </div>
-  </div>
+  </details>
 </div>'''
 
 def demo_genopedia(t):
     return f'''
-<div class="demo">
-  <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">rest.uniprot.org</span></div>
-  <div class="demo-body">
-    <div class="searchbar">
-      <input id="gp-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
-      <button class="btn" id="gp-run" type="button">{t['search']}</button>
-    </div>
-    <div class="chips" id="gp-examples" aria-label="{t['examples']}" style="margin-top:12px">
-      <button type="button" data-q="p53">TP53 / p53</button>
-      <button type="button" data-q="hemoglobin beta">HBB</button>
-      <button type="button" data-q="insulin">INS</button>
-      <button type="button" data-q="collagen type I alpha 1">COL1A1</button>
-    </div>
-    <div class="chips" style="margin-top:10px">
-      <button type="button" id="gp-reviewed" aria-pressed="true">{t['reviewed_only']}</button>
-    </div>
-    <div class="field" style="margin-top:10px;max-width:12em">
-      <label for="gp-rows">{t['rows_label']}</label>
-      <select id="gp-rows"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option></select>
-    </div>
-    <div class="chips" id="gp-recent" hidden style="margin-top:10px"></div>
-    <p class="status" id="gp-status" role="status" aria-live="polite">{t['idle']}</p>
-    <ol class="results" id="gp-results"></ol>
+<div class="tool">
+  <div class="searchrow">
+    <input id="gp-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
+    <button class="btn" id="gp-run" type="button">{t['search']}</button>
   </div>
+  <div class="chips" id="gp-examples" aria-label="{t['examples']}">
+    <button type="button" data-q="p53">TP53 / p53</button>
+    <button type="button" data-q="hemoglobin beta">HBB</button>
+    <button type="button" data-q="insulin">INS</button>
+    <button type="button" data-q="collagen type I alpha 1">COL1A1</button>
+  </div>
+  <details class="adv">
+    <summary>{t['opts']} <span class="adv-note">{t['opts_note']}</span></summary>
+    <div class="adv-body">
+      <div class="chips" style="margin-top:0">
+        <button type="button" id="gp-reviewed" aria-pressed="true">{t['reviewed_only']}</button>
+      </div>
+      <div class="field" style="margin-top:12px;max-width:12em">
+        <label for="gp-rows">{t['rows_label']}</label>
+        <select id="gp-rows"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option></select>
+      </div>
+    </div>
+  </details>
+  <div class="chips" id="gp-recent" hidden style="margin-top:10px"></div>
+  <p class="status" id="gp-status" role="status" aria-live="polite">{t['idle']}</p>
+  <ol class="results" id="gp-results"></ol>
 </div>'''
 
 def demo_homzdoctor(t):
     return f'''
-<div class="demo">
-  <div class="demo-top"><span class="dot gold"></span><span class="title">{t['demo_title']}</span><span class="src">{t['offline']}</span></div>
-  <div class="demo-body">
-    <div class="field"><label>{t['age_label']}</label>
-      <div class="chips" id="hd-age" role="group" aria-label="{t['age_label']}">
-        <button type="button" data-v="0-1" aria-pressed="false">{t['age1']}</button>
-        <button type="button" data-v="2-11" aria-pressed="false">{t['age2']}</button>
-        <button type="button" data-v="12-17" aria-pressed="false">{t['age3']}</button>
-        <button type="button" data-v="18-64" aria-pressed="false">{t['age4']}</button>
-        <button type="button" data-v="65+" aria-pressed="false">{t['age5']}</button>
+<div class="tool">
+  <div class="field">
+    <label>{t['age_label']}</label>
+    <div class="chips" id="hd-age" role="group" aria-label="{t['age_label']}">
+      <button type="button" data-v="0-1" aria-pressed="false">{t['age1']}</button>
+      <button type="button" data-v="2-11" aria-pressed="false">{t['age2']}</button>
+      <button type="button" data-v="12-17" aria-pressed="false">{t['age3']}</button>
+      <button type="button" data-v="18-64" aria-pressed="false">{t['age4']}</button>
+      <button type="button" data-v="65+" aria-pressed="false">{t['age5']}</button>
+    </div>
+  </div>
+  <div class="field" style="margin-top:14px">
+    <label for="hd-main">{t['main_label']}</label>
+    <input id="hd-main" type="text" placeholder="{t['main_ph']}" autocomplete="off">
+  </div>
+  <div class="row tight" style="margin-top:14px">
+    <div class="field"><label for="hd-dur">{t['dur_label']}</label>
+      <select id="hd-dur">
+        <option value="">{t['choose']}</option>
+        <option value="d1">{t['d1']}</option>
+        <option value="d2">{t['d2']}</option>
+        <option value="d3">{t['d3']}</option>
+        <option value="d4">{t['d4']}</option>
+      </select></div>
+    <div class="field"><label for="hd-sev">{t['sev_label']} <span class="hint" id="hd-sev-val">–</span></label>
+      <div class="slider" style="margin-top:0"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="{t['sev_label']}"></div></div>
+  </div>
+  <details class="adv">
+    <summary>{t['more']} <span class="adv-note">{t['more_note']}</span></summary>
+    <div class="adv-body">
+      <div class="row two">
+        <div class="field"><label>{t['sex_label']}</label>
+          <div class="chips" id="hd-sex" role="group" aria-label="{t['sex_label']}">
+            <button type="button" data-v="f" aria-pressed="false">{t['sex_f']}</button>
+            <button type="button" data-v="m" aria-pressed="false">{t['sex_m']}</button>
+            <button type="button" data-v="n" aria-pressed="false">{t['sex_n']}</button>
+          </div></div>
+        <div class="field"><label>{t['onset_label']}</label>
+          <div class="chips" id="hd-onset" role="group" aria-label="{t['onset_label']}">
+            <button type="button" data-v="sudden" aria-pressed="false">{t['onset_sudden']}</button>
+            <button type="button" data-v="gradual" aria-pressed="false">{t['onset_gradual']}</button>
+          </div></div>
       </div>
-    </div>
-    <div class="field" style="margin-top:14px"><label>{t['sex_label']}</label>
-      <div class="chips" id="hd-sex" role="group" aria-label="{t['sex_label']}">
-        <button type="button" data-v="f" aria-pressed="false">{t['sex_f']}</button>
-        <button type="button" data-v="m" aria-pressed="false">{t['sex_m']}</button>
-        <button type="button" data-v="n" aria-pressed="false">{t['sex_n']}</button>
+      <div class="row two" style="margin-top:14px">
+        <div class="field"><label for="hd-worse">{t['worse_label']}</label><input id="hd-worse" type="text" autocomplete="off"></div>
+        <div class="field"><label for="hd-better">{t['better_label']}</label><input id="hd-better" type="text" autocomplete="off"></div>
       </div>
-    </div>
-    <div class="row two" style="margin-top:16px">
-      <div class="field"><label for="hd-main">{t['main_label']}</label>
-        <input id="hd-main" type="text" placeholder="{t['main_ph']}" autocomplete="off"></div>
-      <div class="field"><label for="hd-dur">{t['dur_label']}</label>
-        <select id="hd-dur">
-          <option value="">{t['choose']}</option>
-          <option value="d1">{t['d1']}</option>
-          <option value="d2">{t['d2']}</option>
-          <option value="d3">{t['d3']}</option>
-          <option value="d4">{t['d4']}</option>
-        </select></div>
-    </div>
-    <div class="row two" style="margin-top:14px">
-      <div class="field"><label>{t['onset_label']}</label>
-        <div class="chips" id="hd-onset" role="group" aria-label="{t['onset_label']}">
-          <button type="button" data-v="sudden" aria-pressed="false">{t['onset_sudden']}</button>
-          <button type="button" data-v="gradual" aria-pressed="false">{t['onset_gradual']}</button>
+      <div class="field" style="margin-top:14px"><label>{t['symptoms_label']}</label>
+        <div class="chips" id="hd-sym" role="group" aria-label="{t['symptoms_label']}">
+          <button type="button" data-v="fever" aria-pressed="false">{t['sym1']}</button>
+          <button type="button" data-v="cough" aria-pressed="false">{t['sym2']}</button>
+          <button type="button" data-v="swelling" aria-pressed="false">{t['sym3']}</button>
+          <button type="button" data-v="rash" aria-pressed="false">{t['sym4']}</button>
+          <button type="button" data-v="dizzy" aria-pressed="false">{t['sym5']}</button>
+          <button type="button" data-v="vomit" aria-pressed="false">{t['sym6']}</button>
+          <button type="button" data-v="tired" aria-pressed="false">{t['sym7']}</button>
         </div></div>
-      <div class="field"><label for="hd-sev">{t['sev_label']} <span class="hint" id="hd-sev-val">–</span></label>
-        <div class="slider"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="{t['sev_label']}"></div></div>
-    </div>
-    <div class="row two" style="margin-top:14px">
-      <div class="field"><label for="hd-worse">{t['worse_label']}</label><input id="hd-worse" type="text" autocomplete="off"></div>
-      <div class="field"><label for="hd-better">{t['better_label']}</label><input id="hd-better" type="text" autocomplete="off"></div>
-    </div>
-    <div class="field" style="margin-top:16px"><label>{t['symptoms_label']}</label>
-      <div class="chips" id="hd-sym" role="group" aria-label="{t['symptoms_label']}">
-        <button type="button" data-v="fever" aria-pressed="false">{t['sym1']}</button>
-        <button type="button" data-v="cough" aria-pressed="false">{t['sym2']}</button>
-        <button type="button" data-v="swelling" aria-pressed="false">{t['sym3']}</button>
-        <button type="button" data-v="rash" aria-pressed="false">{t['sym4']}</button>
-        <button type="button" data-v="dizzy" aria-pressed="false">{t['sym5']}</button>
-        <button type="button" data-v="vomit" aria-pressed="false">{t['sym6']}</button>
-        <button type="button" data-v="tired" aria-pressed="false">{t['sym7']}</button>
-      </div></div>
-    <div class="field" style="margin-top:16px"><label for="hd-meds">{t['meds_label']}</label>
-      <textarea id="hd-meds" placeholder="{t['meds_ph']}"></textarea></div>
-    <div class="row two" style="margin-top:14px">
-      <div class="field"><label for="hd-allergy">{t['allergy_label']}</label><input id="hd-allergy" type="text" autocomplete="off"></div>
-      <div class="field"><label for="hd-history">{t['history_label']}</label><input id="hd-history" type="text" autocomplete="off"></div>
-    </div>
-    <div style="margin-top:16px"><label class="sub" style="display:block;margin-bottom:4px">{t['have_label']}</label>
-      <div id="hd-have">
-        <label class="check"><input type="checkbox" value="photos"><span>{t['h1']}</span></label>
-        <label class="check"><input type="checkbox" value="labs"><span>{t['h2']}</span></label>
-        <label class="check"><input type="checkbox" value="meds"><span>{t['h3']}</span></label>
-        <label class="check"><input type="checkbox" value="history"><span>{t['h4']}</span></label>
+      <div class="field" style="margin-top:14px"><label for="hd-meds">{t['meds_label']}</label>
+        <textarea id="hd-meds" placeholder="{t['meds_ph']}"></textarea></div>
+      <div class="row two" style="margin-top:14px">
+        <div class="field"><label for="hd-allergy">{t['allergy_label']}</label><input id="hd-allergy" type="text" autocomplete="off"></div>
+        <div class="field"><label for="hd-history">{t['history_label']}</label><input id="hd-history" type="text" autocomplete="off"></div>
+      </div>
+      <div style="margin-top:14px"><label class="sub" style="display:block;margin-bottom:4px">{t['have_label']}</label>
+        <div id="hd-have">
+          <label class="check"><input type="checkbox" value="photos"><span>{t['h1']}</span></label>
+          <label class="check"><input type="checkbox" value="labs"><span>{t['h2']}</span></label>
+          <label class="check"><input type="checkbox" value="meds"><span>{t['h3']}</span></label>
+          <label class="check"><input type="checkbox" value="history"><span>{t['h4']}</span></label>
+        </div>
       </div>
     </div>
-    <div class="actions" style="margin-top:16px">
-      <button class="btn" id="hd-build" type="button">{t['build']}</button>
-      <button class="btn ghost small" id="hd-reset" type="button">{t['reset']}</button>
+  </details>
+  <div class="actions" style="margin-top:14px">
+    <button class="btn" id="hd-build" type="button">{t['build']}</button>
+    <button class="btn ghost small" id="hd-reset" type="button">{t['reset']}</button>
+  </div>
+  <p class="status" id="hd-hint" role="status" aria-live="polite"></p>
+  <p class="status" id="hd-status" role="status" aria-live="polite"></p>
+  <div class="out" id="hd-out" hidden>
+    <h4>{t['out_title']}</h4>
+    <pre id="hd-text"></pre>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn small" id="hd-copy" type="button">{t['copy']}</button>
+      <button class="btn ghost small" id="hd-save" type="button">{t['save_case']}</button>
+      <button class="btn ghost small" id="hd-download" type="button">{t['download']}</button>
+      <button class="btn ghost small" id="hd-print" type="button">{t['print']}</button>
     </div>
-    <p class="status" id="hd-hint" role="status" aria-live="polite"></p>
-    <p class="status" id="hd-status" role="status" aria-live="polite"></p>
-    <div class="out" id="hd-out" hidden>
-      <h4>{t['out_title']}</h4>
-      <pre id="hd-text"></pre>
-      <div class="actions" style="margin-top:12px">
-        <button class="btn small" id="hd-copy" type="button">{t['copy']}</button>
-        <button class="btn ghost small" id="hd-save" type="button">{t['save_case']}</button>
-        <button class="btn ghost small" id="hd-download" type="button">{t['download']}</button>
-        <button class="btn ghost small" id="hd-print" type="button">{t['print']}</button>
-      </div>
+  </div>
+  <div class="out" id="hd-cases" hidden style="margin-top:12px">
+    <h4>{t['cases_title']}</h4>
+    <ul class="sheetlist" id="hd-cases-list"></ul>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn ghost small" id="hd-cases-download" type="button">{t['cases_download']}</button>
     </div>
-    <div class="out" id="hd-cases" hidden style="margin-top:12px">
-      <h4>{t['cases_title']}</h4>
-      <ul class="sheetlist" id="hd-cases-list"></ul>
-      <div class="actions" style="margin-top:10px">
-        <button class="btn ghost small" id="hd-cases-download" type="button">{t['cases_download']}</button>
-      </div>
-      <p class="sub" style="margin-top:10px">{t['cases_note']}</p>
-    </div>
+    <p class="sub" style="margin-top:10px">{t['cases_note']}</p>
   </div>
 </div>'''
 
 def demo_procad(t):
     return f'''
-<div class="demo">
-  <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">{t['src']}</span></div>
-  <div class="demo-body">
-    <div class="field" style="margin-bottom:14px">
-      <label for="pc-file">{t['file_label']}</label>
-      <input id="pc-file" type="file" accept=".stl,.obj">
-      <span class="hint">{t['file_hint']} <button class="btn ghost small" id="pc-example" type="button" style="margin-inline-start:8px">{t['example']}</button></span>
-    </div>
-    <div class="stage" id="pc-stage">
-      <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}"></canvas>
-      <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
-    </div>
-    <div class="slider"><span>{t['zoom']}</span><input id="pc-zoom" type="range" min="60" max="180" value="100" aria-label="{t['zoom']}"></div>
-    <div class="slider"><span>{t['slice_label']}</span><input id="pc-slice" type="range" min="1" max="99" value="50" aria-label="{t['slice_label']}"><span class="mono" id="pc-slice-h">–</span></div>
-    <div class="field" style="margin-top:8px;max-width:14em">
-      <label for="pc-slice-mm">{t['slice_exact']}</label>
-      <input id="pc-slice-mm" type="number" inputmode="decimal" step="0.1" min="0.1">
-    </div>
-    <div class="row two" style="margin-top:6px">
-      <dl class="kv">
-        <dt>{t['m1']}</dt><dd><span id="pc-w">–</span> mm</dd>
-        <dt>{t['m2']}</dt><dd><span id="pc-h">–</span> mm</dd>
-        <dt>{t['m3']}</dt><dd><span id="pc-d">–</span> mm</dd>
-      </dl>
-      <dl class="kv">
-        <dt>{t['m4']}</dt><dd><span id="pc-tris">–</span></dd>
-        <dt>{t['m5']}</dt><dd><span id="pc-vol">–</span> mm³</dd>
-        <dt>{t['m6']}</dt><dd><span id="pc-area">–</span> mm²</dd>
-      </dl>
-    </div>
-    <div class="row two" style="margin-top:12px">
-      <dl class="kv">
-        <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> mm²</dd>
-        <dt>{t['slice_perim']}</dt><dd><span id="pc-slice-perim">–</span> mm</dd>
-        <dt>{t['slice_wd']}</dt><dd><span id="pc-slice-wd">–</span> mm</dd>
-      </dl>
-      <dl class="kv">
-        <dt>{t['closed_label']}</dt><dd><span id="pc-closed">–</span></dd>
-        <dt>{t['units_label']}</dt><dd>{t['units']}</dd>
-      </dl>
-    </div>
-    <div class="stage" style="margin-top:16px">
-      <canvas id="pc-section" width="760" height="360" role="img" aria-label="{t['section_alt']}"></canvas>
-      <span class="badge" id="pc-section-badge">{t['section_label']}</span>
-    </div>
-    <div class="actions" style="margin-top:14px">
-      <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
-      <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">{t['spin']}</button>
-      <button class="btn ghost small" id="pc-export" type="button">{t['export']}</button>
-      <button class="btn ghost small" id="pc-svg" type="button">{t['svg']}</button>
-      <button class="btn ghost small" id="pc-verify" type="button">{t['verify']}</button>
-    </div>
-    <div class="out" id="pc-verify-out" hidden aria-live="polite" style="margin-top:12px">
-      <h4>{t['verify_title']}</h4>
-      <ul class="dlist" id="pc-verify-list"></ul>
-      <p class="status" style="margin-top:8px">{t['verify_note']}</p>
-    </div>
-    <p class="status">{t['hint']}</p>
+<div class="tool">
+  <div class="pc-open">
+    <label class="btn small" for="pc-file">{t['file_label']}</label>
+    <input id="pc-file" type="file" accept=".stl,.obj" class="visually-hidden">
+    <button class="btn ghost small" id="pc-example" type="button">{t['example']}</button>
   </div>
+  <p class="hint" style="margin:-4px 0 12px">{t['file_hint']}</p>
+  <div class="stage" id="pc-stage">
+    <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}"></canvas>
+    <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
+  </div>
+  <ul class="stats">
+    <li><b><span id="pc-w">–</span> mm</b><span>{t['m1']}</span></li>
+    <li><b><span id="pc-h">–</span> mm</b><span>{t['m2']}</span></li>
+    <li><b><span id="pc-d">–</span> mm</b><span>{t['m3']}</span></li>
+  </ul>
+  <div class="actions" style="margin-top:12px">
+    <button class="btn small" id="pc-export" type="button">{t['export']}</button>
+    <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">{t['spin']}</button>
+  </div>
+  <details class="adv">
+    <summary>{t['more']} <span class="adv-note">{t['more_note']}</span></summary>
+    <div class="adv-body">
+      <div class="slider" style="margin-top:0"><span>{t['zoom']}</span><input id="pc-zoom" type="range" min="60" max="180" value="100" aria-label="{t['zoom']}"></div>
+      <div class="slider"><span>{t['slice_label']}</span><input id="pc-slice" type="range" min="1" max="99" value="50" aria-label="{t['slice_label']}"><span class="mono" id="pc-slice-h">–</span></div>
+      <div class="field" style="margin-top:8px;max-width:14em">
+        <label for="pc-slice-mm">{t['slice_exact']}</label>
+        <input id="pc-slice-mm" type="number" inputmode="decimal" step="0.1" min="0.1">
+      </div>
+      <div class="row two" style="margin-top:10px">
+        <dl class="kv">
+          <dt>{t['m4']}</dt><dd><span id="pc-tris">–</span></dd>
+          <dt>{t['m5']}</dt><dd><span id="pc-vol">–</span> mm³</dd>
+          <dt>{t['m6']}</dt><dd><span id="pc-area">–</span> mm²</dd>
+        </dl>
+        <dl class="kv">
+          <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> mm²</dd>
+          <dt>{t['slice_perim']}</dt><dd><span id="pc-slice-perim">–</span> mm</dd>
+          <dt>{t['slice_wd']}</dt><dd><span id="pc-slice-wd">–</span> mm</dd>
+        </dl>
+      </div>
+      <div class="row two" style="margin-top:10px">
+        <dl class="kv">
+          <dt>{t['closed_label']}</dt><dd><span id="pc-closed">–</span></dd>
+          <dt>{t['units_label']}</dt><dd>{t['units']}</dd>
+        </dl>
+      </div>
+      <div class="stage" style="margin-top:14px">
+        <canvas id="pc-section" width="760" height="360" role="img" aria-label="{t['section_alt']}"></canvas>
+        <span class="badge" id="pc-section-badge">{t['section_label']}</span>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn ghost small" id="pc-svg" type="button">{t['svg']}</button>
+        <button class="btn ghost small" id="pc-verify" type="button">{t['verify']}</button>
+      </div>
+      <div class="out" id="pc-verify-out" hidden aria-live="polite" style="margin-top:12px">
+        <h4>{t['verify_title']}</h4>
+        <ul class="dlist" id="pc-verify-list"></ul>
+        <p class="status" style="margin-top:8px">{t['verify_note']}</p>
+      </div>
+    </div>
+  </details>
+  <p class="status">{t['hint']}</p>
 </div>'''
 
 def demo_customs(t):
     return f'''
-<div class="demo">
-  <div class="demo-top"><span class="dot"></span><span class="title">{t['demo_title']}</span><span class="src">{t['src']}</span></div>
-  <div class="demo-body">
-    <div class="field"><label for="cc-search">{t['code_label']}</label>
-      <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}">
-      <span class="hint">{t['code_hint']}</span>
-      <ul class="results" id="cc-list" style="margin-top:10px"></ul>
+<div class="tool">
+  <div class="searchrow">
+    <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}" aria-label="{t['code_label']}">
+  </div>
+  <p class="hint" style="margin-top:8px">{t['code_hint']}</p>
+  <ul class="results" id="cc-list" style="margin-top:10px"></ul>
+  <p class="status" id="cc-status" role="status" aria-live="polite"></p>
+  <div class="out" id="cc-rate" hidden>
+    <h4>{t['rate_title']}</h4>
+    <dl class="kv">
+      <dt>{t['r_code']}</dt><dd><span id="cc-r-code" class="mono"></span></dd>
+      <dt>{t['r_desc']}</dt><dd id="cc-r-desc"></dd>
+      <dt>{t['r_rate']}</dt><dd id="cc-r-rate"></dd>
+      <dt>{t['r_eff']}</dt><dd id="cc-r-eff"></dd>
+      <dt>{t['r_seen']}</dt><dd id="cc-r-seen"></dd>
+    </dl>
+    <p class="status" id="cc-r-links" style="margin-top:10px"></p>
+  </div>
+  <div class="actions" id="cc-actions" hidden>
+    <button class="btn small" id="cc-add" type="button">{t['add_line']}</button>
+    <button class="btn ghost small" id="cc-download" type="button">{t['download']}</button>
+  </div>
+  <details class="adv">
+    <summary>{t['value_title']} <span class="adv-note">{t['value_note']}</span></summary>
+    <div class="adv-body">
+      <div class="row three">
+        <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      </div>
+      <div class="out" id="cc-value" hidden>
+        <h4>{t['v_cif']}</h4>
+        <dl class="kv">
+          <dt>{t['v_inv']}</dt><dd><span id="cc-v-inv"></span></dd>
+          <dt>{t['v_frt']}</dt><dd><span id="cc-v-frt"></span></dd>
+          <dt>{t['v_ins']}</dt><dd><span id="cc-v-ins"></span></dd>
+          <dt><strong>{t['v_cif']}</strong></dt><dd><strong><span id="cc-v-cif"></span></strong></dd>
+        </dl>
+        <p class="sub" id="cc-formula" style="margin-top:8px"></p>
+        <p class="sub" style="margin-top:8px">{t['no_duty']}</p>
+      </div>
     </div>
-    <div class="row three" style="margin-top:14px">
-      <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01" ></div>
-      <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="number" inputmode="decimal" min="0" step="0.01" ></div>
-      <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="number" inputmode="decimal" min="0" step="0.01" ></div>
-    </div>
-    <div id="cc-rate" class="out" hidden style="margin-top:16px">
-      <h4>{t['rate_title']}</h4>
-      <dl class="kv">
-        <dt>{t['r_code']}</dt><dd><span id="cc-r-code" class="mono"></span></dd>
-        <dt>{t['r_desc']}</dt><dd id="cc-r-desc"></dd>
-        <dt>{t['r_rate']}</dt><dd id="cc-r-rate"></dd>
-        <dt>{t['r_eff']}</dt><dd id="cc-r-eff"></dd>
-        <dt>{t['r_seen']}</dt><dd id="cc-r-seen"></dd>
-      </dl>
-      <p class="status" id="cc-r-links" style="margin-top:10px"></p>
-    </div>
-    <div class="out" id="cc-value" hidden style="margin-top:12px">
-      <h4>{t['value_title']}</h4>
-      <dl class="kv">
-        <dt>{t['v_inv']}</dt><dd><span id="cc-v-inv"></span></dd>
-        <dt>{t['v_frt']}</dt><dd><span id="cc-v-frt"></span></dd>
-        <dt>{t['v_ins']}</dt><dd><span id="cc-v-ins"></span></dd>
-        <dt><strong>{t['v_cif']}</strong></dt><dd><strong><span id="cc-v-cif"></span></strong></dd>
-      </dl>
-      <p class="sub" id="cc-formula" style="margin-top:8px"></p>
-      <p class="sub" style="margin-top:8px">{t['no_duty']}</p>
-    </div>
-    <p class="status" id="cc-status" role="status" aria-live="polite"></p>
-    <div class="actions" id="cc-actions" hidden style="margin-top:6px">
-      <button class="btn small" id="cc-add" type="button">{t['add_line']}</button>
-      <button class="btn ghost small" id="cc-download" type="button">{t['download']}</button>
-    </div>
-    <div class="out" id="cc-sheet" hidden style="margin-top:16px">
-      <h4>{t['sheet_title']}</h4>
+  </details>
+  <details class="adv" id="cc-sheet" hidden>
+    <summary>{t['sheet_title']}</summary>
+    <div class="adv-body">
       <ul class="sheetlist" id="cc-sheet-body"></ul>
       <dl class="kv" style="margin-top:12px">
         <dt>{t['s_total']}</dt><dd><span id="cc-sheet-total">0.00</span> EGP</dd>
@@ -335,8 +353,10 @@ def demo_customs(t):
         <button class="btn ghost small" id="cc-sheet-clear" type="button">{t['s_clear']}</button>
       </div>
     </div>
-    <div style="margin-top:18px">
-      <h4 class="sub" style="margin:0 0 6px;font-weight:650;color:var(--ink)">{t['missing_title']}</h4>
+  </details>
+  <details class="adv">
+    <summary>{t['missing_title']}</summary>
+    <div class="adv-body">
       <div id="cc-missing">
         <label class="check"><input type="checkbox"><span>{t['m1']}</span></label>
         <label class="check"><input type="checkbox"><span>{t['m2']}</span></label>
@@ -346,12 +366,12 @@ def demo_customs(t):
       </div>
       <p class="status" id="cc-missing-count"></p>
     </div>
-  </div>
+  </details>
 </div>'''
 
 PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
-   en=dict(name='Innovator', cat='Prior-art search', short='Search Crossref with a date range, a record type and a sort, keep what matters in a dossier, and see the searches that found it.',
+   en=dict(name='Innovator', cat='Prior-art search', short='Search the Crossref register for prior art, then keep what matters in a dossier.',
      eyebrow='Invention research', h1='Innovator', lede='Search the Crossref register, 189,934,018 records when it was checked on 16 December 2026, from this page, cut the list by publication date, and keep what matters in a dossier you can copy out.',
      tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
         examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear',
@@ -361,7 +381,8 @@ PROJECTS = [
         rows_label='Results per search', rows_20='20', rows_50='50', rows_100='100',
         log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
         log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV', ris='Download .ris',
-        idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier'),
+        idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier',
+        opts='Options', opts_note='dates, type, sort, results'),
      notes=[('What this does', ['Searches the Crossref public API directly from your browser and returns up to 20 records per search.',
         'Filters by publication date and record type, and sorts newest, oldest or by relevance.',
         'Keeps the records you attach in a dossier stored in this browser, and records each search in a log, so the dossier shows how each record was found. The dossier copies and downloads as plain text with that log at the end.']),
@@ -370,7 +391,7 @@ PROJECTS = [
         'The dossier lives in this browser only. Clearing site data clears it.']),
        ('Where the data comes from', ['Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, no key required.',
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
-     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في Crossref بمدى تواريخ ونوع سجل وترتيب، واحفظ اللي يهمك في ملف، وشوف البحثات اللي وصّلتك ليه.',
+     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في سجل Crossref عن أعمال سابقة، واحفظ اللي يهمك في ملف.',
      eyebrow='بحث الاختراعات', h1='Innovator', lede='دوّر في سجل Crossref كله، ١٨٩٬٩٣٤٬٠١٨ سجل وقت الفحص في ١٦ ديسمبر ٢٠٢٦، من الصفحة دي، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف تقدر تنسخه.',
      tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح',
@@ -380,7 +401,8 @@ PROJECTS = [
         rows_label='نتايج في البحث', rows_20='٢٠', rows_50='٥٠', rows_100='١٠٠',
         log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
         log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
-        idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف'),
+        idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف',
+        opts='خيارات', opts_note='التواريخ، النوع، الترتيب'),
      notes=[('الصفحة دي بتعمل إيه', ['بتبحث في واجهة Crossref العامة مباشرة من المتصفح، وبترجّع لحد ٢٠ سجل في البحث.',
         'بتفلتر بتاريخ النشر ونوع السجل، وترتّب بالأحدث أو الأقدم أو الأكثر صلة.',
         'بتحفظ السجلات اللي تختارها في ملف جوه المتصفح، وبتسجّل كل بحث في سجل، فالملف يوضّح إزاي وصلت لكل سجل. الملف بيتنسخ ويتنزّل كنص عادي وسجل البحث في آخره.']),
@@ -390,10 +412,11 @@ PROJECTS = [
        ('البيانات جاية منين', ['واجهة Crossref، <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>، من غير مفتاح.',
         'كل نتيجة ليها رابط لسجل الـ DOI على doi.org، وده سجل الناشر نفسه.'])])),
  dict(key='genopedia', icon='genopedia', js='genopedia.js',
-   en=dict(name='GenoPedia', cat='Protein records', short='Search UniProt human proteins and read the record in the page: what it does, where it sits, its sequence, its structures and its papers.',
+   en=dict(name='GenoPedia', cat='Protein records', short='Search UniProt human proteins and read the record right here.',
      eyebrow='Protein references', h1='GenoPedia', lede='Search UniProt\u2019s reviewed human protein records from this page and open the original entry for the full record.',
      tags=['Live data'], t=dict(demo_title='Protein search', q_label='Protein, gene or keyword', q_ph='p53, hemoglobin, insulin', examples='Examples', search='Search', reviewed_only='Reviewed only',
-        idle='Search by protein name, gene symbol or keyword, or paste an accession such as P04637.', rows_label='Results per search'),
+        idle='Search by protein name, gene symbol or keyword, or paste an accession such as P04637.', rows_label='Results per search',
+        opts='Options', opts_note='reviewed only, results'),
      notes=[('What this does', ['Queries the UniProt REST API from your browser, limited to human records (organism 9606), reviewed entries by default.',
         'Reads a record inside this page: function, subunit, location, disease involvement, tissue, modifications, keywords, the full sequence, PDB structures, AlphaFold and key papers.',
         'The sequence copies out and downloads as FASTA, the whole record copies as plain text for notes, and every record still links to the UniProt entry itself, which is the authoritative record.']),
@@ -402,10 +425,11 @@ PROJECTS = [
         'UniProt updates its records continuously; the date of the query is shown on screen.']),
        ('Where the data comes from', ['UniProt REST API, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, no key required.',
         'Record pages at uniprot.org carry the curation history and citations.'])]),
-     ar=dict(name='GenoPedia', cat='سجلات البروتين', short='دوّر في بروتينات الإنسان على UniProt واقرا السجل جوه الصفحة: وظيفته، مكانه، تسلسله، تراكيبه، وأبحاثه.',
+     ar=dict(name='GenoPedia', cat='سجلات البروتين', short='دوّر في بروتينات الإنسان على UniProt واقرا السجل هنا.',
      eyebrow='مراجع البروتين', h1='GenoPedia', lede='دوّر في سجلات بروتينات الإنسان المراجَعة على UniProt من الصفحة دي، وافتح السجل الأصلي للسجل الكامل.',
      tags=['بيانات حقيقية'], t=dict(demo_title='بحث البروتين', q_label='بروتين أو جين أو كلمة', q_ph='p53 أو هيموجلوبين أو أنسولين', examples='أمثلة', search='ابحث', reviewed_only='المراجَعة بس',
-        idle='ابحث باسم البروتين أو رمز الجين أو كلمة مفتاحية، أو الصق رقم سجل زي P04637.', rows_label='نتايج في البحث'),
+        idle='ابحث باسم البروتين أو رمز الجين أو كلمة مفتاحية، أو الصق رقم سجل زي P04637.', rows_label='نتايج في البحث',
+        opts='خيارات', opts_note='المراجَعة، العدد'),
      notes=[('الصفحة دي بتعمل إيه', ['بتسأل واجهة UniProt من متصفحك، ومحدودة بسجلات الإنسان (الكائن 9606)، والمراجَعة بس في الأصل.',
         'بتقرا السجل جوه الصفحة: الوظيفة، الشركاء، المكان في الخلية، الأمراض المرتبطة، الأنسجة، التعديلات، الكلمات المفتاحية، التسلسل الكامل، تراكيب PDB، AlphaFold، وأهم الأبحاث.',
         'التسلسل بيتنسخ ويتنزّل بصيغة FASTA، والسجل كله بيتنسخ كنص عادي للملاحظات، وكل سجل ليه رابط لسجل UniProt نفسه، وده المرجع الرسمي.']),
@@ -415,20 +439,21 @@ PROJECTS = [
        ('البيانات جاية منين', ['واجهة UniProt، <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>، من غير مفتاح.',
         'صفحات السجلات على uniprot.org فيها تاريخ المراجعة والمراجع.'])])),
  dict(key='homzdoctor', icon='homzdoctor', js='homzdoctor.js',
-   en=dict(name='HomzDoctor', cat='Case intake', short='Fill a structured intake and get one clean summary to hand to a clinician, on screen or on paper.',
+   en=dict(name='HomzDoctor', cat='Case intake', short='A few answers become one clean summary to hand to a clinician.',
      eyebrow='Structured intake', h1='HomzDoctor', lede='A structured intake that turns a few answers into one clean summary you can hand to a clinician. It is a sample form, and it says so.',
      tags=['Sample form', 'Works offline'], t=dict(demo_title='Case intake', offline='offline · sample',
         age_label='Age band', age1='0–1', age2='2–11', age3='12–17', age4='18–64', age5='65+',
         sex_label='Sex', sex_f='Female', sex_m='Male', sex_n='Rather not say',
         main_label='Main concern', main_ph='knee pain when climbing stairs', dur_label='How long',
         choose='Choose one', d1='Under 24 hours', d2='1–7 days', d3='1–4 weeks', d4='Longer than a month',
-        onset_label='How it started', onset_sudden='Suddenly', onset_gradual='Gradually', sev_label='How bad right now',
+        onset_label='How it started', onset_sudden='Suddenly', onset_gradual='Gradually', sev_label='How bad',
         worse_label='Worse with', better_label='Better with', symptoms_label='Anything else going on',
         sym1='Fever', sym2='Cough', sym3='Swelling', sym4='Rash', sym5='Dizziness', sym6='Vomiting', sym7='Unusual tiredness',
         meds_label='Medicines taken now', meds_ph='Name, dose and how often, one per line',
         allergy_label='Allergies', history_label='Long-term conditions',
         have_label='What you already have', h1='Photos', h2='Lab or test results', h3='A list of medicines', h4='Past history',
         build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary', download='Download .txt', print='Print',
+        more='More details', more_note='sex, onset, symptoms',
         save_case='Save this case', cases_title='Saved cases', cases_note='Saved in this browser only, up to ten cases. Opening one fills the form again.', cases_download='Download all cases'),
      notes=[('What this does', ['Turns the answers into one ordered summary a clinician can read in a few seconds.',
         'Runs entirely in this browser: nothing is uploaded, saved to an account or sent anywhere.',
@@ -439,20 +464,21 @@ PROJECTS = [
         'It is not a medical device and it is not a substitute for seeing a clinician.',
         'The example case is a sample; the form is the product.']),
        ('Where the data comes from', ['The answers you type. Nothing else. There is no external service behind this page.'])]),
-     ar=dict(name='HomzDoctor', cat='استمارة حالة', short='املا استمارة منظّمة وطلّع ملخّص واحد نضيف تسلّمه للطبيب، على الشاشة أو ورق.',
+     ar=dict(name='HomzDoctor', cat='استمارة حالة', short='شوية إجابات بيبقوا ملخّص واحد نضيف تسلّمه للدكتور.',
      eyebrow='استمارة منظّمة', h1='HomzDoctor', lede='استمارة منظّمة بتحوّل كام إجابة لملخّص واحد نضيف تسلّمه للطبيب. دي استمارة نموذج، وبتقول كده بصراحة.',
      tags=['استمارة نموذج', 'بتشتغل أوفلاين'], t=dict(demo_title='استمارة الحالة', offline='أوفلاين · نموذج',
         age_label='الفئة العمرية', age1='٠–١', age2='٢–١١', age3='١٢–١٧', age4='١٨–٦٤', age5='+٦٥',
         sex_label='النوع', sex_f='أنثى', sex_m='ذكر', sex_n='مش عايز أقول',
         main_label='الشكوى الأساسية', main_ph='وجع في الركبة وقت طلوع السلالم', dur_label='بقالها قد إيه',
         choose='اختار واحدة', d1='أقل من ٢٤ ساعة', d2='من يوم لأسبوع', d3='من أسبوع لأربع أسابيع', d4='أكتر من شهر',
-        onset_label='بدأت إزاي', onset_sudden='مرة واحدة', onset_gradual='بالراحة', sev_label='شدة الوجع دلوقتي',
+        onset_label='بدأت إزاي', onset_sudden='مرة واحدة', onset_gradual='بالراحة', sev_label='شدة الوجع',
         worse_label='بيزيد مع', better_label='بيخف مع', symptoms_label='في حاجة تانية',
         sym1='سخونية', sym2='كحة', sym3='تورم', sym4='طفح', sym5='دوخة', sym6='ترجيع', sym7='تعب غير معتاد',
         meds_label='أدوية بتاخدها دلوقتي', meds_ph='الاسم والجرعة وكل قد إيه، كل واحد في سطر',
         allergy_label='حساسية', history_label='أمراض مزمنة',
         have_label='إيه اللي معاك دلوقتي', h1='صور', h2='تحاليل أو نتايج', h3='قايمة أدوية', h4='تاريخ مرضي',
         build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص', download='نزّل ملف نصي', print='اطبع',
+        more='تفاصيل أكتر', more_note='النوع، البداية، الأعراض',
         save_case='احفظ الحالة دي', cases_title='حالات محفوظة', cases_note='محفوظة في المتصفح ده بس، لحد عشر حالات. لما تفتح واحدة الاستمارة بترجع زي ما كانت.', cases_download='نزّل كل الحالات'),
      notes=[('الصفحة دي بتعمل إيه', ['بتحوّل الإجابات لملخّص مرتّب يقدر الطبيب يقراه في كام ثانية.',
         'كل حاجة بتحصل جوه المتصفح: مفيش رفع، مفيش حساب، مفيش إرسال لأي مكان.',
@@ -464,7 +490,7 @@ PROJECTS = [
         'الحالة المعروضة نموذج؛ المنتج هو الاستمارة.']),
        ('البيانات جاية منين', ['الإجابات اللي بتكتبها. مش أكتر. مفيش خدمة خارجية ورا الصفحة دي.'])])),
  dict(key='procad', icon='procad', js='procad.js',
-   en=dict(name='ProCAD', cat='3D shape viewer', short='Open your own .stl or .obj, rotate it, measure it and slice it at any height.',
+   en=dict(name='ProCAD', cat='3D shape viewer', short='Open a dental mesh, or use the example, and measure it here.',
      eyebrow='Dental 3D research', h1='ProCAD', lede='An example tooth crown you can rotate with a finger, with dimensions measured from the mesh itself. The mesh is generated in the browser and labelled as an example.',
      tags=['In-browser 3D'], t=dict(demo_title='Example crown mesh', src='canvas 2D', badge='example mesh',
         alt='A rotating three-dimensional example tooth crown',
@@ -474,7 +500,8 @@ PROJECTS = [
         closed_label='Mesh', units_label='Units', units='millimetres (STL)', export='Download measurements',
         section_label='the cut, from above', section_alt='The cross-section of the mesh at the chosen height, seen from above',
         svg='Download the section as SVG',
-        file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Back to the example',
+        file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Use the example',
+        more='Slice and full measurements', more_note='slice, volume, area, export',
         verify='Check the maths on known shapes', verify_title='Checked against shapes with an exact answer',
         verify_note='Both shapes are built from the same kind of triangles the page measures in a file. A sphere built from flat triangles always comes out a little small, and that gap is how closely the mesh follows the curve.'),
      notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
@@ -486,7 +513,7 @@ PROJECTS = [
         'Measurements are in millimetres of model space. They are not a clinical measurement, and a dentist\u2019s own software decides fit.',
         'No upload happens, so no scan leaves the device.']),
        ('Where the data comes from', ['Generated in this page by a small parametric surface function. The triangle, area and volume figures are computed from the vertices.'])]),
-     ar=dict(name='ProCAD', cat='عارض أشكال ثلاثية الأبعاد', short='افتح ملف stl أو obj من عندك، لُفّه، قيسه، واقطعه على أي ارتفاع.',
+     ar=dict(name='ProCAD', cat='عارض أشكال ثلاثية الأبعاد', short='افتح مجسّم أسنان، أو استخدم المثال، وقيسه هنا.',
      eyebrow='أبحاث ثلاثية الأبعاد في الأسنان', h1='ProCAD', lede='تاج سنة نموذجي تقدر تلفّه بصبعك، والمقاسات محسوبة من الشكل نفسه. الشكل بيتولّد جوه المتصفح ومكتوب عليه إنه نموذج.',
      tags=['ثلاثي الأبعاد في المتصفح'], t=dict(demo_title='شكل تاج نموذجي', src='كانفس ٢د', badge='شكل نموذجي',
         alt='تاج سنة ثلاثي الأبعاد بيلف',
@@ -496,7 +523,8 @@ PROJECTS = [
         closed_label='المجسم', units_label='الوحدة', units='مليمتر (STL)', export='نزّل القياسات',
         section_label='القطع من فوق', section_alt='مقطع المجسم على الارتفاع المختار، من فوق',
         svg='نزّل القطع SVG',
-        file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='رجّع المثال',
+        file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='استخدم المثال',
+        more='القطع والقياسات الكاملة', more_note='القطع والتصدير',
         verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
         verify_note='الشكلين مبنيين من نفس نوع المثلثات اللي الصفحة بتقيس بيها أي ملف. الكرة المبنيّة من مثلثات مسطّحة بتطلع أصغر شوية، والفرق ده هو مقدار قرب المجسم من الانحناء.'),
      notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
@@ -509,13 +537,13 @@ PROJECTS = [
         'مفيش رفع لأي ملف، فأي سكان بيفضل على الجهاز.']),
        ('البيانات جاية منين', ['بتتولّد في الصفحة دي بدالة سطح بسيطة. أرقام المثلثات والمساحة والحجم محسوبة من رؤوس الشكل.'])])),
  dict(key='customs', icon='customs', js='customs.js',
-   en=dict(name='Customs Compass', cat='Egyptian tariff lookup', short='Read a published tariff rate with its gazette page, and build a worksheet of customs values, line by line.',
+   en=dict(name='Customs Compass', cat='Egyptian tariff lookup', short='Pick a commodity code and read its published import rate.',
      eyebrow='Trade and customs', h1='Customs Compass', lede='Pick a commodity code, read the published rate with the gazette page it came from, and work out the customs value from invoice, freight and insurance. Add the lines of a shipment to one worksheet and take it away as a CSV. No duty total, no checkout.',
      tags=['Official data', 'No estimate'], t=dict(demo_title='Tariff worksheet', src='customs.gov.eg',
-        code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only codes whose rate was read from the published tariff are listed.',
+        code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only lines read from the published tariff.',
         inv='Invoice value (EGP)', frt='Freight (EGP)', ins='Insurance (EGP)',
         rate_title='Published rate for this code', r_code='Code', r_desc='Description', r_rate='Ordinary import rate', r_eff='Gazette effective from', r_seen='Rate read on',
-        value_title='Customs value (CIF)', v_inv='Invoice', v_frt='Freight', v_ins='Insurance', v_cif='Customs value',
+        value_title='Customs value (CIF)', value_note='invoice, freight, insurance', v_inv='Invoice', v_frt='Freight', v_ins='Insurance', v_cif='Customs value',
         no_duty='The duty amount is not calculated here. It depends on the declaration and the assessment, and this page will not guess it.',
         missing_title='What a declaration still needs',
         m1='Commercial invoice with the exporter\u2019s details', m2='Bill of lading or airway bill', m3='Packing list with quantities and weights',
@@ -533,13 +561,13 @@ PROJECTS = [
         'It is not affiliated with the Egyptian Customs Authority or any government body, and it is not a classification opinion.']),
        ('Where the data comes from', ['Egyptian Customs Authority tariff, <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>, read on 12 December 2026 and recorded with the gazette page and a hash of the response.',
         'Official tariff lookup in Arabic and English: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.'])]),
-     ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اقرا سعر التعريفة المنشور مع صفحة الجريدة، وابني ورقة عمل بالقيم الجمركية بند بند.',
+     ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اختار بند سلعي واقرا سعر استيراده المنشور.',
      eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع صفحة الجريدة اللي جه منها، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. مفيش إجمالي جمارك ومفيش دفع.',
      tags=['بيانات رسمية', 'من غير تقدير'], t=dict(demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
-        code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود المعروضة هي اللي اتقرا سعرها من التعريفة المنشورة بس.',
+        code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
         inv='قيمة الفاتورة (جنيه)', frt='الشحن (جنيه)', ins='التأمين (جنيه)',
         rate_title='السعر المنشور للبند ده', r_code='البند', r_desc='الوصف', r_rate='سعر الاستيراد العادي', r_eff='الجريدة سارية من', r_seen='السعر اتقرا في',
-        value_title='القيمة الجمركية (سيف)', v_inv='الفاتورة', v_frt='الشحن', v_ins='التأمين', v_cif='القيمة الجمركية',
+        value_title='القيمة الجمركية (سيف)', value_note='الفاتورة، الشحن، التأمين', v_inv='الفاتورة', v_frt='الشحن', v_ins='التأمين', v_cif='القيمة الجمركية',
         no_duty='قيمة الضريبة مش محسوبة هنا. بتتحدد بالإقرار والتقييم، والصفحة دي مش هتخمّنها.',
         missing_title='الإقرار لسه محتاج إيه',
         m1='فاتورة تجارية ببيانات المصدّر', m2='بوليصة شحن أو بوليصة جوية', m3='قايمة تعبئة بالكميات والأوزان',
@@ -560,7 +588,9 @@ PROJECTS = [
 
 NAV_LABEL = {'customs': {'en': 'Customs', 'ar': 'الجمارك'}}
 NAV = {'en': dict(projects='Projects', sources='Sources', home='Home', lang='العربية', lang_href='/ar/', theme='Toggle theme', skip='Skip to content', back='All projects'),
-       'ar': dict(projects='المشاريع', sources='المصادر', home='الرئيسية', lang='English', lang_href='/', theme='تبديل الوضع', skip='تخطى للمحتوى', back='كل المشاريع')}
+       'ar': dict(projects='المشاريع', sources='المصادر', home='الرئيسية', lang='English', lang_href='/', theme='تبديل الوضع', skip='تخطى للمحتوى', back='كل المشاريع', about='عن الأداة')}
+NAV['en']['about'] = 'About this tool'
+SRC = {'innovator': 'api.crossref.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
 
 def nav_items(lang):
     pre = '/ar' if lang == 'ar' else ''
@@ -606,7 +636,7 @@ def chrome(lang, active, body, title, desc, canonical_path, extra_head='', noind
 <script src="/site/site.js?v={V}" defer></script>
 {extra_head}
 </head>
-<body>
+<body{'' if active in ('/', '/ar/') else ' class="sub"'}>
 <a class="skip" href="#main">{t['skip']}</a>
 <header class="top"><div class="wrap top-in">
   <a class="wordmark" href="{'/ar/' if lang=='ar' else '/'}">{I['mark']}<span>Atlas Workbench</span></a>
@@ -614,96 +644,81 @@ def chrome(lang, active, body, title, desc, canonical_path, extra_head='', noind
     <a class="chip-link" href="{switch}" hreflang="{'ar' if lang=='en' else 'en'}" lang="{'ar' if lang=='en' else 'en'}">{t['lang']}</a>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="{t['theme']}" title="{t['theme']}">{I['moon']}{I['sun']}</button>
   </div>
-</div></header>
-<nav class="navbar" aria-label="{t['projects']}"><div class="wrap"><ul>{nav}</ul></div></nav>
+</div>
+<nav class="navbar" aria-label="{t['projects']}"><div class="wrap"><ul>{nav}</ul></div></nav></header>
 <main id="main" tabindex="-1">
 {body}
 </main>
 <footer class="site"><div class="wrap">
-  <div class="cols">
-    <div><strong style="color:var(--ink)">Atlas Workbench</strong>
-      <ul>{''.join(f'<li><a href="{h}">{l}</a></li>' for h,l,_ in nav_items(lang))}</ul></div>
-    <div><strong style="color:var(--ink)">{'Elsewhere' if lang=='en' else 'في مكان تاني'}</strong>
-      <ul>
-        <li><a href="https://api.crossref.org/works" rel="noopener">Crossref</a></li>
-        <li><a href="https://www.uniprot.org/" rel="noopener">UniProt</a></li>
-        <li><a href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">Egyptian Customs</a></li>
-      </ul></div>
-  </div>
-  <p class="fine">{'Five working demos built by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.' if lang=='en' else 'خمس أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.'}</p>
+  <p class="fine">{'Five working tools by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.' if lang=='en' else 'خمس أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.'}</p>
 </div></footer>
 </body></html>'''
 
 # ---------------------------------------------------------------- home copy
 HOME = {
- 'en': dict(title='Atlas Workbench · five working demos',
+ 'en': dict(title='Atlas Workbench · five working tools',
    desc='Five tools that do their job on the page: a Crossref search, UniProt protein records, a structured case intake, a 3D shape viewer and an Egyptian tariff worksheet.',
-   eyebrow='Atlas Workbench', h1='Five tools that actually run.',
-   lede='Each one does its job on the page: it searches a public index, returns a record, or does the arithmetic. Sources and dates are on screen, and every limit is written down.',
-   cta1='Open the tariff worksheet', cta2='See the data sources',
-   p1='<b>3</b> live public sources', p2='<b>0</b> simulated payments', p3='English and <b>Arabic</b>',
-   band1='The five', band1sub='Every card opens a working page. No placeholders, no coming soon.',
-   open='Open', band2='What makes it different',
-   f1h='Sources on screen', f1p='Every number names the register it came from, with the page and the date it was read.',
-   f2h='Limits in writing', f2p='Each page has a section on what it does not do. The customs page will not quote you a duty.',
-   f3h='No dead ends', f3p='Search returns records, forms return a summary, the viewer returns measurements. Nothing leads to an empty route.',
-   band3='What is not built',
+   h1='Five tools that actually run.',
+   lede='Search a register, read a record, do the arithmetic. Each one works on the page, with its source and its limits on screen.',
+   p1='<b>3</b> live public sources', p2='English and <b>Arabic</b>',
+   list_h='Pick a tool', open='Open',
+   more_h='How this is built', less_h='What is not built',
+   f1h='Sources on screen', f1p='Every number names the register it came from, with the date it was read.',
+   f2h='Limits in writing', f2p='Each tool says what it does not do. The customs page will not quote you a duty.',
+   f3h='No dead ends', f3p='Search returns records, forms return a summary, the viewer returns measurements.',
    n1='<strong>No payments.</strong> There is no checkout, no card form and no simulated release anywhere on this site.',
-   n2='<strong>No patent search.</strong> Patent registers need a registered API key, so the Innovator page links to the public register and says so.',
+   n2='<strong>No patent search.</strong> Patent registers need a registered API key, so Innovator links to the public register and says so.',
    n3='<strong>No accounts.</strong> Everything you type stays in this browser. There is nothing to sign into and nothing stored on a server.',
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.'),
  'ar': dict(title='Atlas Workbench · خمس أدوات شغالة',
    desc='خمس أدوات بتعمل شغلها جوه الصفحة: بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية.',
-   eyebrow='Atlas Workbench', h1='خمس أدوات بتشتغل فعلاً.',
-   lede='كل واحدة بتعمل شغلها جوه الصفحة: بتدوّر في مصدر عام، أو بترجّع سجل، أو بتعمل الحسبة. المصدر والتاريخ ظاهرين، وكل حد مكتوب.',
-   cta1='افتح ورقة التعريفة', cta2='شوف المصادر',
-   p1='<b>٣</b> مصادر عامة شغالة', p2='<b>صفر</b> دفع محاكى', p3='عربي و<b>إنجليزي</b>',
-   band1='الخمسة', band1sub='كل كارت بيفتح صفحة شغالة. مفيش مكان فاضي ولا قريبًا.',
-   open='افتح', band2='إيه اللي بيفرق',
-   f1h='المصدر على الشاشة', f1p='كل رقم بيقول جه من أنهي سجل، مع الصفحة والتاريخ اللي اتقرا فيه.',
-   f2h='الحدود مكتوبة', f2p='كل صفحة فيها جزء بيقول هي مش بتعمل إيه. صفحة الجمارك مش هتقولك قيمة ضريبة.',
-   f3h='مفيش طريق مسدود', f3p='البحث بيرجّع سجلات، الاستمارة بترجّع ملخّص، العارض بيرجّع مقاسات. مفيش حاجة بتوصل لصفحة فاضية.',
-   band3='اللي مش مبني',
+   h1='خمس أدوات بتشتغل فعلاً.',
+   lede='دوّر في سجل، اقرا سجل، اعمل الحسبة. كلها شغالة جوه الصفحة، والمصدر والحدود ظاهرين على الشاشة.',
+   p1='<b>٣</b> مصادر عامة شغالة', p2='عربي و<b>إنجليزي</b>',
+   list_h='اختار أداة', open='افتح',
+   more_h='الموقع مبني إزاي', less_h='اللي مش مبني',
+   f1h='المصدر على الشاشة', f1p='كل رقم بيقول جه من أنهي سجل، مع تاريخ القراءة.',
+   f2h='الحدود مكتوبة', f2p='كل أداة بتقول هي مش بتعمل إيه. صفحة الجمارك مش هتقولك قيمة ضريبة.',
+   f3h='مفيش طريق مسدود', f3p='البحث بيرجّع سجلات، الاستمارة بترجّع ملخّص، والعارض بيرجّع مقاسات.',
    n1='<strong>مفيش دفع.</strong> مفيش صفحة دفع ولا فورم كارت ولا إفراج محاكى في الموقع كله.',
-   n2='<strong>مفيش بحث براءات.</strong> سجلات البراءات محتاجة مفتاح API مسجّل، فصفحة Innovator بتحيل على السجل العام وبتقول كده.',
+   n2='<strong>مفيش بحث براءات.</strong> سجلات البراءات محتاجة مفتاح API مسجّل، فـ Innovator بتحيل على السجل العام وبتقول كده.',
    n3='<strong>مفيش حسابات.</strong> كل اللي بتكتبه بيفضل في المتصفح. مفيش حاجة تسجّل دخول عليها ومفيش حاجة متخزنة على سيرفر.',
    n4='<strong>مفيش صلة حكومية.</strong> Atlas Workbench مش تابع لمصلحة الجمارك المصرية ولا لأي جهة عامة تانية.')}
 
 def home_page(lang):
     h = HOME[lang]; pre = '/ar' if lang == 'ar' else ''
-    cards = ''
+    rows = ''
     for p in PROJECTS:
         d = p[lang]
-        tagcls = 'sample' if p['key'] == 'homzdoctor' else ''
-        tags = ''.join(f'<span class="tag {tagcls}">{x}</span>' for x in d['tags'])
-        cards += f'''<a class="card" href="{pre}/{p['key']}/">
+        cat = d['cat']
+        if p['key'] == 'homzdoctor':
+            cat += ' · ' + ('sample form' if lang == 'en' else 'استمارة نموذج')
+        rows += f'''<li><a href="{pre}/{p['key']}/">
   <span class="ico">{I[p['icon']]}</span>
-  <h3>{d['name']}</h3>
-  <p>{d['short']}</p>
-  <div class="meta">{tags}<span class="go">{h['open']}{I['arrow']}</span></div>
-</a>'''
+  <span class="tl-main"><b>{d['name']}</b><small>{cat}</small></span>
+  <span class="chev">{I['arrow']}</span>
+</a></li>'''
     body = f'''<div class="wrap">
-<section class="hero">
-  <span class="eyebrow">{h['eyebrow']}</span>
+<section class="hero home">
   <h1>{h['h1']}</h1>
   <p class="lede">{h['lede']}</p>
-  <div class="actions"><a class="btn" href="{pre}/customs/">{h['cta1']}</a><a class="btn ghost" href="{pre}/sources/">{h['cta2']}</a></div>
-  <div class="hero-meta"><span class="pill"><span class="dot"></span>{h['p1']}</span><span class="pill"><span class="dot gold"></span>{h['p2']}</span><span class="pill">{h['p3']}</span></div>
+  <div class="hero-meta"><span class="pill"><span class="dot"></span>{h['p1']}</span><span class="pill">{h['p2']}</span></div>
 </section>
-<section class="band">
-  <div class="band-head"><div><h2>{h['band1']}</h2><p>{h['band1sub']}</p></div></div>
-  <div class="cards">{cards}</div>
+<section class="band" style="padding-top:6px">
+  <h2 class="visually-hidden">{h['list_h']}</h2>
+  <ul class="tool-list">{rows}</ul>
 </section>
-<section class="band">
-  <div class="band-head"><div><h2>{h['band2']}</h2></div></div>
-  <div class="grid3">
-    <div class="feat"><span class="n">01</span><h3>{h['f1h']}</h3><p>{h['f1p']}</p></div>
-    <div class="feat"><span class="n">02</span><h3>{h['f2h']}</h3><p>{h['f2p']}</p></div>
-    <div class="feat"><span class="n">03</span><h3>{h['f3h']}</h3><p>{h['f3p']}</p></div>
-  </div>
-</section>
-<section class="band">
-  <div class="notes"><h3>{h['band3']}</h3><ul><li>{h['n1']}</li><li>{h['n2']}</li><li>{h['n3']}</li><li>{h['n4']}</li></ul></div>
+<section class="band" style="padding-top:0">
+  <details class="about"><summary>{h['more_h']}</summary><div class="about-body">
+    <div class="grid3">
+      <div class="feat"><span class="n">01</span><h3>{h['f1h']}</h3><p>{h['f1p']}</p></div>
+      <div class="feat"><span class="n">02</span><h3>{h['f2h']}</h3><p>{h['f2p']}</p></div>
+      <div class="feat"><span class="n">03</span><h3>{h['f3h']}</h3><p>{h['f3p']}</p></div>
+    </div>
+  </div></details>
+  <details class="about" style="margin-top:10px"><summary>{h['less_h']}</summary><div class="about-body">
+    <div class="notes" style="border:0;padding:0;background:none"><ul><li>{h['n1']}</li><li>{h['n2']}</li><li>{h['n3']}</li><li>{h['n4']}</li></ul></div>
+  </div></details>
 </section>
 </div>'''
     return chrome(lang, '/' if lang=='en' else '/ar/', body, h['title'], h['desc'], '/' if lang=='en' else '/ar/')
@@ -832,12 +847,14 @@ I18N = {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
      partial='Fill invoice, freight and insurance to see the customs value.', missing='{n} items still open', allset='Every item on the checklist is ticked.',
      egp='{v} EGP', nomatch='No line in the recorded set matches that.', count='{n} lines recorded', picked='{code} selected.',
+     show_all='Show all {n} lines', matches='{n} matching lines',
      download='Line note downloaded.', downloadname='atlas-tariff-line.txt',
      added='Line added to the worksheet.', removed='Line removed.', csvdone='Worksheet downloaded as CSV.',
      csvname='atlas-tariff-worksheet.csv', remove='Remove'),
    'ar': dict(pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
      partial='املا الفاتورة والشحن والتأمين عشان تشوف القيمة الجمركية.', missing='{n} بند لسه مفتوح', allset='كل بنود القايمة متأشّرة.',
      egp='{v} جنيه', nomatch='مفيش بند في المسجّل بيطابق ده.', count='{n} بند مسجّل', picked='اتختار {code}.',
+     show_all='اعرض كل الـ {n} بند', matches='{n} بند مطابق',
      download='مذكرة البند اتنزّلت.', downloadname='atlas-tariff-line.txt',
      added='البند اتضاف لورقة العمل.', removed='البند اتشال.', csvdone='ورقة العمل اتنزّلت CSV.',
      csvname='atlas-tariff-worksheet.csv', remove='شيل')},
@@ -848,26 +865,31 @@ def project_page(lang, p):
     demo = {'innovator': demo_innovator, 'genopedia': demo_genopedia, 'homzdoctor': demo_homzdoctor,
             'procad': demo_procad, 'customs': demo_customs}[p['key']](t)
     tags = ''.join(f'<span class="tag {"sample" if p["key"]=="homzdoctor" else ""}">{x}</span>' for x in d['tags'])
+    host = SRC.get(p['key'], '')
     notes = ''
     for h3, items in d['notes']:
-        notes += f'<div class="notes" style="margin-top:14px"><h3>{h3}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul></div>'
+        notes += f'<div class="notes"><h3>{h3}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul></div>'
     i18n = json.dumps(I18N[p['key']][lang], ensure_ascii=False)
-    body = f'''<div class="wrap">
-<section class="hero">
-  <span class="eyebrow">{d['eyebrow']}</span>
+    body = f'''<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">{d['eyebrow']}</p>
   <h1>{d['h1']}</h1>
-  <p class="lede">{d['lede']}</p>
-  <div class="hero-meta">{tags}</div>
+  <p class="lede">{d['short']}</p>
+  <div class="src-line">{tags}{f'<span class="host">{host}</span>' if host else ''}</div>
 </section>
-<section style="padding-bottom:8px">{demo}</section>
-<section class="band" style="padding-top:22px">{notes}
-  <p style="margin-top:18px"><a class="textlink" href="{pre}/">{NAV[lang]['back']}</a></p>
+<section class="tool-wrap">{demo}</section>
+<section class="band" style="padding-top:18px">
+  <details class="about"><summary>{NAV[lang]['about']}</summary><div class="about-body">
+    <p class="sub" style="margin-top:12px">{d['lede']}</p>
+    {notes}
+  </div></details>
+  <p class="backlink"><a class="textlink" href="{pre}/">{NAV[lang]['back']}</a></p>
 </section>
 </div>
 <script type="application/json" id="i18n">{i18n}</script>
 <script src="/site/{p['js']}?v={V}" defer></script>'''
     title = f"{d['name']} · Atlas Workbench"
-    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['short'], pre + '/' + p['key'] + '/')
+    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], pre + '/' + p['key'] + '/')
 
 # ---------------------------------------------------------------- sources page
 SOURCES = {
@@ -900,15 +922,18 @@ SOURCES = {
 
 def sources_page(lang):
     s = SOURCES[lang]; pre = '/ar' if lang == 'ar' else ''
-    rows = ''.join(f'<tr><td><strong>{a}</strong></td><td>{b}</td><td><code>{c}</code></td><td>{d}</td></tr>' for a,b,c,d in s['rows'])
-    body = f'''<div class="wrap">
-<section class="hero"><span class="eyebrow">{NAV[lang]['sources']}</span><h1>{s['h1']}</h1><p class="lede">{s['lede']}</p></section>
+    rows = ''.join(
+        f'<li><b>{a}</b><span class="src-use">{b}</span><span class="src-access mono">{c}</span>'
+        f'<span class="src-checked">{s["th"][3]} {d}</span></li>'
+        for a, b, c, d in s['rows'])
+    body = f'''<div class="wrap narrow">
+<section class="page-head"><p class="eyebrow">{NAV[lang]['sources']}</p><h1>{s['h1']}</h1><p class="lede">{s['lede']}</p></section>
 <section class="band" style="padding-top:6px">
-  <div class="table-wrap"><table><thead><tr>{''.join(f'<th>{x}</th>' for x in s['th'])}</tr></thead><tbody>{rows}</tbody></table></div>
+  <ul class="src-list">{rows}</ul>
 </section>
 <section class="band">
   <div class="notes"><h3>{s['note_h']}</h3><ul>{''.join(f'<li>{x}</li>' for x in s['notes'])}</ul></div>
-  <p style="margin-top:18px"><a class="textlink" href="{pre}/">{s['back']}</a></p>
+  <p class="backlink"><a class="textlink" href="{pre}/">{s['back']}</a></p>
 </section>
 </div>'''
     return chrome(lang, pre + '/sources/', body, (s['h1'] + ' · Atlas Workbench'), s['lede'], pre + '/sources/')

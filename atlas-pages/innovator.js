@@ -24,6 +24,8 @@
   function writeArr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function say(el, msg, state) { if (!el) return; el.textContent = msg || ''; el.setAttribute('data-state', state || ''); }
+  /* A phone on a slow connection gets the shape of the answer before the answer. */
+  function skeleton() { listEl.innerHTML = '<li class="skel-li" aria-hidden="true"></li><li class="skel-li" aria-hidden="true"></li><li class="skel-li" aria-hidden="true"></li>'; }
   function doiUrl(doi) { return doi ? 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/') : ''; }
   function plain(s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
   function stamp() {
@@ -224,6 +226,7 @@
 
   function doiOpen(doi) {
     say(statusEl, L('searching', 'Searching Crossref…'));
+    skeleton();
     runBtn.disabled = true;
     fetch('https://api.crossref.org/works/' + doi.split('/').map(encodeURIComponent).join('/'), { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
@@ -236,6 +239,7 @@
         log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
       })
       .catch(function () {
+        listEl.innerHTML = '';
         say(statusEl, navigator.onLine === false ? L('offline', 'No connection. Crossref needs the network.') : L('failed', 'Crossref did not answer. Check the connection and try again.'), 'error');
       })
       .then(function () { runBtn.disabled = false; });
@@ -246,6 +250,7 @@
     if (/^10\.[0-9]{4,9}\/\S+$/.test(p.q)) { doiOpen(p.q); return; }
     if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
     say(statusEl, L('searching', 'Searching Crossref…'), '');
+    skeleton();
     runBtn.disabled = true;
     if (ctrl) ctrl.abort();
     ctrl = window.AbortController ? new AbortController() : null;
@@ -269,6 +274,7 @@
       })
       .catch(function (err) {
         if (err && err.name === 'AbortError') return;
+        listEl.innerHTML = '';
         say(statusEl, navigator.onLine === false ? L('offline', 'No connection. Crossref needs the network.') : L('failed', 'Crossref did not answer. Check the connection and try again.'), 'error');
       })
       .then(function () { runBtn.disabled = false; });

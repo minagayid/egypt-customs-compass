@@ -264,6 +264,7 @@
     var tail = arabic ? '' : 's?';
     return new RegExp('(^|[^\\p{L}\\p{N}])' + lead + safe + tail + '([^\\p{L}\\p{N}]|$)', 'u').test(hay);
   }
+  var showAll = false;
   function drawList() {
     var term = fold((search.value || '').trim());
     var digits = term.replace(/[^0-9]/g, '');
@@ -277,15 +278,31 @@
     });
     list.innerHTML = '';
     if (!hits.length) { status.textContent = t.nomatch; status.setAttribute('data-state', 'error'); return; }
-    status.textContent = fmt(t.count, { n: ROWS.length });
-    status.setAttribute('data-state', '');
-    hits.forEach(function (r) {
+    /* Before you type, five lines are enough to show the shape of the set;
+       the rest is one tap away instead of a wall of codes. */
+    var shown = (term || showAll) ? hits.length : Math.min(5, hits.length);
+    hits.slice(0, shown).forEach(function (r) {
       var li = document.createElement('li');
-      li.innerHTML = '<button type="button" class="btn ghost small" style="justify-content:flex-start;text-align:start;width:100%">' +
-        '<span class="mono">' + esc(r.code) + '</span> · ' + esc(label(r)) + ' · ' + r.rate + '%</button>';
+      li.className = 'pick-row';
+      li.innerHTML = '<button type="button" class="pick">' +
+        '<span class="pick-code mono">' + esc(r.code) + '</span>' +
+        '<span class="pick-desc">' + esc(label(r)) + '</span>' +
+        '<span class="pick-rate">' + r.rate + '%</span></button>';
       li.querySelector('button').addEventListener('click', function () { pick(r); });
       list.appendChild(li);
     });
+    if (!term && !showAll && hits.length > shown) {
+      var more = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'showall';
+      b.textContent = fmt(t.show_all || 'Show all {n}', { n: hits.length });
+      b.addEventListener('click', function () { showAll = true; drawList(); });
+      more.appendChild(b); list.appendChild(more);
+    }
+    status.textContent = term
+      ? fmt(t.matches || '{n} matching lines', { n: hits.length })
+      : fmt(t.count, { n: ROWS.length });
+    status.setAttribute('data-state', term ? 'ok' : '');
   }
 
   function pick(r) {
@@ -402,6 +419,7 @@
   }
 
   if (addBtn) addBtn.addEventListener('click', function () {
+    if (sheetBox) sheetBox.open = true;
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
     var cif = num(inv) + num(frt) + num(ins);
     sheet = (function () { try { var v = JSON.parse(localStorage.getItem(SHEET) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();

@@ -257,3 +257,173 @@ footer.site .fine{margin-top:22px;padding-top:16px;border-top:1px solid var(--li
 
 /* Investor brief: the problem statement, in the user's voice */
 .quote{margin:0;padding-inline-start:14px;border-inline-start:3px solid var(--accent);font-size:15px;line-height:1.6;color:var(--ink-2)}
+
+/* ============================================================ 2026-12 phone pass
+   One product, not five demos: a slim header, a tab strip that scrolls instead of
+   wrapping, a short page head, and every advanced control folded behind one
+   summary. Nothing here changes what a tool does, only how much of it you meet
+   before the first result. */
+
+/* ---------- header + tabs ---------- */
+.top-in{min-height:52px}
+.wordmark{font-size:15px}
+.navbar ul{display:flex;gap:6px;padding:7px 0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity}
+.navbar ul::-webkit-scrollbar{display:none}
+.navbar li{flex:0 0 auto;scroll-snap-align:center}
+.navbar a{min-height:34px;padding:6px 12px;border-radius:999px;font-size:13px;white-space:nowrap;border:1px solid transparent;background:transparent;color:var(--ink-2)}
+.navbar a[aria-current="page"]{background:var(--surface);border-color:var(--line-2);color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(17,29,24,.06)}
+.navbar a:hover{color:var(--ink)}
+@media (min-width:700px){
+  .navbar ul{gap:2px;padding:0;overflow:visible}
+  .navbar a{min-height:42px;border-radius:0;padding:11px 14px}
+  .navbar a[aria-current="page"]{background:none;box-shadow:none;border-bottom-color:var(--accent)}
+}
+
+/* ---------- page head (project pages) ---------- */
+.page-head{padding:20px 0 14px}
+.page-head h1{font-size:clamp(1.75rem,7vw,2.5rem);margin:8px 0 0}
+.page-head .lede{margin-top:8px;font-size:1rem;max-width:44ch;color:var(--ink-2)}
+.src-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.src-line .tag{font-size:11px}
+.src-line .host{font-family:var(--mono);font-size:11.5px}
+@media (min-width:640px){.page-head{padding:34px 0 18px}}
+
+/* ---------- the tool surface ---------- */
+.tool{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:14px;box-shadow:0 1px 2px rgba(17,29,24,.04),0 18px 40px -32px rgba(17,29,24,.4)}
+@media (min-width:640px){.tool{padding:20px}}
+.searchrow{display:flex;gap:8px;align-items:stretch}
+.searchrow input{flex:1 1 auto;min-width:0}
+.searchrow .btn{flex:0 0 auto;padding:0 18px}
+.tool .status{margin-top:12px}
+.tool .results{margin-top:12px}
+.tool .field+.field{margin-top:14px}
+.tool .chips{margin-top:10px}
+.tool .chips button{font-size:12.5px;padding:6px 11px}
+.tool > .field:first-child{margin-top:0}
+
+/* one fold for everything advanced */
+details.adv{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.adv>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:600;color:var(--ink-2);min-height:34px}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::after{content:"";width:8px;height:8px;margin-inline-start:auto;border-inline-end:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(45deg);opacity:.6;transition:transform .15s ease}
+details.adv[open]>summary::after{transform:rotate(-135deg)}
+details.adv>summary:hover{color:var(--ink)}
+details.adv>summary .adv-note{font-weight:400;color:var(--muted);font-size:12.5px}
+details.adv .adv-body{padding-top:10px}
+.tool details.adv{margin-top:14px}
+.tool .out{border:0;background:transparent;padding:0;margin-top:12px}
+.tool .out:first-of-type{border-top:1px solid var(--line);padding-top:12px}
+
+/* result list: tighter, more readable */
+.results li{padding:12px;border-radius:11px}
+.results .rt{font-size:14.5px}
+.results .acts{margin-top:8px;gap:6px}
+
+/* loading + empty + error states */
+.state{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 0 4px;color:var(--muted);font-size:14px}
+.state .state-title{color:var(--ink);font-weight:600;font-size:14.5px}
+.skel{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.skel li{height:58px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(90deg,var(--paper) 0%,color-mix(in srgb,var(--line) 45%,var(--paper)) 50%,var(--paper) 100%);background-size:220% 100%;animation:shimmer 1.3s ease-in-out infinite}
+@keyframes shimmer{0%{background-position:120% 0}100%{background-position:-40% 0}}
+@media (prefers-reduced-motion:reduce){.skel li{animation:none}}
+.retry{min-height:34px;padding:0 13px;font-size:13px}
+
+/* dossier + worksheet blocks */
+.out-head{display:flex;align-items:baseline;gap:8px}
+.out h4{font-size:12px}
+.dossier .actions{margin-top:10px;gap:8px}
+.sheetlist{margin:0}
+
+/* measurement stats (ProCAD) */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.stats li{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.stats b{display:block;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stats span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.25}
+.pc-open{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pc-open .btn{min-height:38px;font-size:13.5px}
+
+/* ---------- home: the five as a list ---------- */
+.tool-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.tool-list li+li{border-top:1px solid var(--line)}
+.tool-list a{display:flex;align-items:center;gap:13px;padding:14px 14px;text-decoration:none;min-height:64px}
+.tool-list a:hover{background:color-mix(in srgb,var(--accent-soft) 45%,var(--surface))}
+.tool-list .ico{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;background:var(--accent-soft);color:var(--accent-ink)}
+.tool-list .ico svg{width:18px;height:18px}
+.tool-list .tl-main{min-width:0;flex:1}
+.tool-list b{display:block;font-size:15.5px;font-weight:650;letter-spacing:-.01em;font-family:var(--serif)}
+:lang(ar) .tool-list b{font-family:var(--sans)}
+.tool-list small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.tool-list .chev{flex:none;color:var(--muted);display:inline-flex}
+.tool-list .chev svg{width:16px;height:16px}
+html[dir="rtl"] .tool-list .chev svg{transform:scaleX(-1)}
+.hero.home{padding:26px 0 18px}
+.hero.home h1{font-size:clamp(1.9rem,8.6vw,3rem);margin:0}
+.hero.home .lede{margin-top:12px}
+.hero.home .hero-meta{margin-top:16px}
+@media (min-width:640px){.hero.home{padding:44px 0 26px}}
+
+/* ---------- about fold + footer trim ---------- */
+.about{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.about>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:14px 16px;font-size:14px;font-weight:600;color:var(--ink-2);min-height:48px}
+.about>summary::-webkit-details-marker{display:none}
+.about>summary::after{content:"";width:8px;height:8px;margin-inline-start:auto;border-inline-end:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(45deg);opacity:.55;transition:transform .15s ease}
+.about[open]>summary::after{transform:rotate(-135deg)}
+.about[open]>summary{border-bottom:1px solid var(--line)}
+.about .about-body{padding:4px 16px 16px}
+.about .notes{border:0;background:transparent;padding:14px 0 0;border-radius:0}
+.about .notes+.notes{border-top:1px solid var(--line);margin-top:4px}
+.backlink{margin:18px 0 0;font-size:13.5px}
+footer.site .fine{margin-top:16px}
+
+/* pick list: one line per code, the description the only thing that can clip */
+.results .pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;text-align:start;
+  font:inherit;font-size:13.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer}
+.results .pick:hover{border-color:var(--accent);background:var(--surface)}
+.pick-code{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pick-desc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.pick-rate{font-size:12.5px;font-weight:650;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.results .showall{width:100%;min-height:38px;border:1px dashed var(--line-2);border-radius:10px;background:transparent;color:var(--ink-2);font:inherit;font-size:13px;font-weight:550;cursor:pointer}
+.results .showall:hover{border-color:var(--accent);color:var(--accent-ink)}
+.results li.skel-li{height:56px;border:1px solid var(--line);border-radius:11px;
+  background:linear-gradient(90deg,var(--paper) 0%,color-mix(in srgb,var(--line) 45%,var(--paper)) 50%,var(--paper) 100%);background-size:220% 100%;animation:shimmer 1.3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.results li.skel-li{animation:none}}
+
+/* --- refinements from the phone pass --- */
+.results li.pick-row{padding:0;border:0;background:none}
+details.adv>summary{white-space:nowrap}
+details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:end;flex:0 1 auto}
+.row.tight{grid-template-columns:1fr 1fr;gap:10px}
+.searchrow .btn{padding:0 15px;font-size:14.5px}
+.pc-open .btn{font-size:13px;padding:0 12px;min-height:36px}
+.navbar ul{mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%)}
+@media (min-width:700px){.navbar ul{mask-image:none}}
+.tool .hint{font-size:12.5px;color:var(--muted)}
+.stats b{white-space:nowrap}
+.stats li>span{display:block}
+.stats b span{display:inline}
+/* A hidden attribute must win over a component's own display rule. */
+[hidden]{display:none!important}
+@media (min-width:760px){
+  .wrap.narrow{max-width:780px}
+  .navbar a[aria-current="page"]{border-color:transparent;border-bottom-color:var(--accent)}
+  .page-head{padding:40px 0 22px}
+  .page-head h1{font-size:2.6rem}
+  .page-head .lede{font-size:1.12rem}
+  .tool{padding:22px;border-radius:22px}
+  .tool-list a{padding:16px 18px}
+}
+.results .rm{gap:3px 10px}
+.results .rm span{white-space:nowrap}
+.results .rm .sep{display:none}
+@media (min-width:760px){
+  body.sub .top .wrap,body.sub .navbar .wrap{max-width:780px}
+}
+/* sources: one card per register instead of a four-column table on a phone */
+.src-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.src-list li{padding:14px 16px;display:grid;gap:3px}
+.src-list li+li{border-top:1px solid var(--line)}
+.src-list b{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.src-use{color:var(--ink-2);font-size:13.5px}
+.src-access{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.src-checked{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+:lang(ar) .src-checked{letter-spacing:0}
