@@ -915,20 +915,22 @@ def sources_page(lang):
 
 # ---------------------------------------------------------------- 404
 # ---------------------------------------------------------------- investor brief
-# Unindexed and unlinked, like the hub pages. Every figure here was measured on
-# the live site on 15 December 2026 at a 390-pixel phone width. Nothing is
+# Unindexed and unlinked, like the hub pages. Every figure here was measured:
+# the five browser demos on the live site on 15 and 16 December 2026 at a
+# 390-pixel phone width, and the robotic surgery numbers from the training runs
+# recorded in that project’s repository on 16 December 2026. Nothing is
 # estimated, and where something was not verified the page says so.
 BRIEF = {
  'en': dict(
    eyebrow='Investor brief',
-   h1='What the five tools do today, measured',
-   lede='Five working demos, the numbers each one produced on 15 and 16 December 2026 at a phone width of 390 pixels, and what is honestly missing.',
+   h1='What the six projects do today, measured',
+   lede='Five working demos that run in a browser, and a sixth project that trains on public surgical video: the number each one produced on 15 and 16 December 2026, and what is honestly missing.',
    how='How to read this',
    how_items=[
-     'Every figure below was measured on the live site at atlasworkbench.pages.dev on 15 and 16 December 2026. Where something was not verified, the page says which part.',
+     'Every figure below was measured, not estimated. The five demos were measured on the live site at atlasworkbench.pages.dev on 15 and 16 December 2026 at a phone width of 390 pixels; the robotic surgery numbers come from the training runs recorded in that project\u2019s repository on 16 December 2026. Where something was not verified, the page says which part.',
      'The problem statements are written from the user\u2019s side. They are not interview transcripts: no user interviews have been run yet, and this page does not pretend otherwise.',
      'There is no market size, no revenue model, no pricing and no roadmap on this page, because none of them exist yet.',
-     'Each tool runs in the browser, in English and in Arabic, with no account, no server and no database behind it.',
+     'The five browser tools run in English and in Arabic, with no account, no server and no database behind them. The robotic surgery project is not a web tool: it is training code and recorded runs on public datasets, and nothing in it drives hardware.',
      'A project page\u2019s own files, the HTML with its CSS and its script, come to 14 to 18 KB compressed (measured on the built bundle on 15 December 2026), and none of them loads a framework or a web font.',
      'All 20 pages, in both languages, were opened at a phone width of 390 pixels on 16 December 2026 with no console error and no sideways scrolling; the slowest of them finished loading in 0.7 seconds.',
      'Text on all 20 pages measures at least 4.8 to 1 against its background in the light theme and 5.9 to 1 in the dark, checked element by element on 16 December 2026; the AA threshold for body text is 4.5 to 1.',
@@ -999,17 +1001,33 @@ BRIEF = {
                 'A two-line worksheet totalled 37,000.00 EGP of customs value and downloaded as a CSV.'],
       missing=['No duty, VAT or landed cost, by design: the amount owed comes from the declaration and the assessment.',
                '21 recorded lines, not the tariff schedule, and no live Nafeza lookup because there is no public API.',
-               'No classification advice, and no affiliation with the Egyptian Customs Authority or any government body.'])]),
+               'No classification advice, and no affiliation with the Egyptian Customs Authority or any government body.']),
+    dict(name='Robotic Surgery', kind='Tissue and instrument segmentation, trained on public surgical video and measured',
+      problem='I have a safety and simulation codebase with no learning half: the adapters read no files, the pretrainer computed a statistic and never optimised, and the pipeline scored 0.0 against its own 0.60 gate. I cannot tell whether any of it is worth anything until a model is trained on real surgical video and there is a number attached to it, and a distance.',
+      does=['Trains one small segmentation network, a U-Net of 535,997 parameters whose every layer is a convolution, a pooling or a nearest-neighbour upsample, on three public datasets under their recorded licences: 8,080 laparoscopic frames from 17 cholecystectomy videos with 13-class masks (CholecSeg8k, CC BY-NC-SA 4.0), 590 GI-endoscopy frames with tool masks (Kvasir-Instrument), and 598 panoramic dental radiographs with per-tooth polygons (CC0).',
+            'Splits by video for the laparoscopic set, so the two test videos were never seen in training, and by image for the two single-source sets.',
+            'Exports the trained model as int8 weights and runs it again in NumPy with no framework, then checks that the two paths give the same answer.',
+            'Trains a reinforcement-learning reaching policy on a planar two-link arm in simulation, because the only public set with real robot kinematics needs a signed academic-use declaration.'],
+      measured=['All of it recorded in the project\u2019s repository on 16 December 2026, from one Tesla T4: the run of record took 1 hour 35 minutes for 4,240 training frames at 320 by 320 over 60 epochs.',
+                'Laparoscopic 13-class segmentation on the two held-out videos: mean IoU 0.2209, pixel accuracy 0.6215. Labelling background everywhere would score 0.8524 pixel accuracy, so on that measure the model is worse than doing nothing; its mean IoU is above the trivial predictor\u2019s (about 0.07), which is the number that says it learned something. Neither number is good.',
+                'Three runs on the same split: 1,430 frames at 160 pixels scored 0.1608, 3,250 frames at 160 scored 0.1979, 4,240 frames at 320 with class-balanced sampling scored 0.2209. Resolution and sampling moved it; schedule length did not. Run-to-run spread is about plus or minus 0.01.',
+                'GI-endoscopy instrument: IoU 0.473 and Dice 0.642. Dental teeth: IoU 0.507 and Dice 0.673.',
+                'Torch against the int8 NumPy path on four held-out frames: 95.0%, 95.2%, 95.9% and 95.1% of pixels get the identical class, mean 95.32%. The weights are 720,215 bytes in 36 tensors, and the hash check was run in a clean container with every socket disabled.',
+                'Reinforcement learning over 200 evaluation episodes: the learned policy reaches the target in 3.5% of episodes against 2.0% for random actions, earns a mean return of -79.1 against -123.7, and cuts the final distance to the target by 35%. With 200 episodes the difference in success rate is not statistically meaningful.'],
+      missing=['The distance to a theatre, in one sentence: a segmentation model used to inform a surgeon has to be right in the high nineties rather than a fifth of the way there, and nothing here has ever been scored against a clinical endpoint, only against pixel overlap on held-out videos.',
+               'Two stated gaps rather than filled rows: no labelled public veterinary surgical corpus of usable size exists, and JIGSAWS, the only public set with real da Vinci kinematics, needs an academic-use declaration signed by the researcher, which is why the learning-to-move half trains on a toy arm with no tissue, no force and no contact model.',
+               'Nothing here drives hardware, and the learned model sits outside any control loop by design: a robot would need a deterministic motion layer with hard limits and an independent safety controller that can stop the arm without asking the model.',
+               'No multi-site data, no consent or ethics approval, no inter-annotator agreement and no regulatory file. The surgical datasets are non-commercial or author-held, and the weights sit in a private repository because nothing about publication has been decided.'])]),
  'ar': dict(
    eyebrow='ملف للمستثمر',
-   h1='الخمس أدوات بتعمل إيه النهاردة، بالأرقام',
-   lede='خمس أدوات شغالة، والأرقام اللي كل واحدة طلّعتها في ١٥ و١٦ ديسمبر ٢٠٢٦ على عرض موبايل ٣٩٠ بكسل، والناقص بصراحة.',
+   h1='الست مشاريع بتعمل إيه النهاردة، بالأرقام',
+   lede='خمس أدوات شغالة جوه المتصفح، ومشروع سادس بيتدرّب على فيديو عمليات عام: الأرقام اللي كل واحد طلّعها في ١٥ و١٦ ديسمبر ٢٠٢٦، والناقص بصراحة.',
    how='إزاي تقرا الصفحة دي',
    how_items=[
-     'كل رقم هنا اتقاس على الموقع الحقيقي على atlasworkbench.pages.dev في ١٥ و١٦ ديسمبر ٢٠٢٦. وأي حاجة ما اتأكدتش، الصفحة بتقول الجزء اللي ما اتأكدش.',
+     'كل رقم هنا اتقاس، مش تقدير. الخمس أدوات اتقاست على الموقع الحقيقي على atlasworkbench.pages.dev في ١٥ و١٦ ديسمبر ٢٠٢٦ على عرض موبايل ٣٩٠ بكسل؛ وأرقام جراحة الروبوت جاية من تشغيلات التدريب المسجّلة في ريبو المشروع في ١٦ ديسمبر ٢٠٢٦. وأي حاجة ما اتأكدتش، الصفحة بتقول الجزء اللي ما اتأكدش.',
      'وصف المشكلة مكتوب من ناحية المستخدم. مش نص مقابلة: مفيش مقابلات مستخدمين اتعملت لسه، والصفحة مش بتدّعي غير كده.',
      'مفيش حجم سوق ولا نموذج إيراد ولا تسعير ولا خطة طريق على الصفحة دي، لأن ولا واحد منهم موجود لسه.',
-     'كل أداة بتشتغل جوه المتصفح، بالعربي والإنجليزي، من غير حساب ولا سيرفر ولا قاعدة بيانات وراها.',
+     'الخمس أدوات بتشتغل جوه المتصفح، بالعربي والإنجليزي، من غير حساب ولا سيرفر ولا قاعدة بيانات وراها. ومشروع جراحة الروبوت مش أداة ويب: ده كود تدريب وتشغيلات مسجّلة على داتاسيتس عامة، ومفيش فيه حاجة بتشغّل هاردوير.',
      'ملفات صفحة المشروع نفسها، الـHTML مع الـCSS والسكربت بتاعها، بتيجي في ١٤ لـ ١٨ كيلوبايت مضغوطة (اتقاس على النسخة اللي بترفع في ١٥ ديسمبر ٢٠٢٦)، ومفيش فيها فريمورك ولا خط ويب.',
      'العشرين صفحة كلها، بالعربي والإنجليزي، اتفتحت على عرض موبايل ٣٩٠ بكسل في ١٦ ديسمبر ٢٠٢٦ من غير أي خطأ في المتصفح ومن غير سحب أفقي؛ وأبطأ واحدة فيهم خلّصت التحميل في ٠.٧ ثانية.',
      'الكلام في العشرين صفحة كلها مقاس على ٤.٨ لـ ١ على الأقل مع خلفيته في الوضع الفاتح، و٥.٩ لـ ١ في الوضع الغامق، عنصر عنصر في ١٦ ديسمبر ٢٠٢٦؛ والحد المقبول للنص العادي ٤.٥ لـ ١.',
@@ -1080,17 +1098,33 @@ BRIEF = {
                 'ورقة عمل ببندين إجماليها ٣٧٠٠٠.٠٠ جنيه قيمة جمركية، واتنزّلت CSV.'],
       missing=['مفيش جمارك ولا ضريبة قيمة مضافة ولا تكلفة نهائية، وده بالتصميم: المبلغ المستحق بييجي من الإقرار والتقييم.',
                '٢١ بند مسجّل، مش جدول التعريفة، ومفيش استعلام مباشر من نافذة لأن مفيش واجهة برمجية عامة.',
-               'مفيش رأي في التصنيف، ومفيش تبعية لمصلحة الجمارك المصرية ولا لأي جهة حكومية.'])]),
+               'مفيش رأي في التصنيف، ومفيش تبعية لمصلحة الجمارك المصرية ولا لأي جهة حكومية.']),
+    dict(name='جراحة الروبوت', kind='تقطيع للأنسجة والأدوات، بتدريب على فيديو عمليات عام وقياس',
+      problem='عندي كود للسلامة والمحاكاة من غير نص تعلّم: الـadapters مش بتقرا أي ملف، والـpretrainer بيحسب إحصائية ومش بيعمل optimize، والـpipeline طلّع ٠.٠ مقابل الحد اللي هو حاطه لنفسه ٠.٦٠. مش هعرف إذا كان فيه أي قيمة قبل ما موديل يتدرّب على فيديو عمليات حقيقي ويبقى معاه رقم، ومسافة، أقدر أقيسها.',
+      does=['بتدرّب شبكة تقطيع صغيرة واحدة، U-Net بـ٥٣٥٬٩٩٧ بارامتر وكل طبقة فيها convolution أو pooling أو nearest-neighbour upsample، على تلات داتاسيتس عامة بتراخيصها المسجّلة: ٨٠٨٠ فريم لاباروسكوبي من ١٧ فيديو استئصال مرارة بماسكات ١٣ فئة (CholecSeg8k، رخصة CC BY-NC-SA 4.0)، و٥٩٠ فريم منظار جهاز هضمي بماسكات للأداة (Kvasir-Instrument)، و٥٩٨ أشعة بانورامية للأسنان بحدود لكل سن (CC0).',
+            'التقسيم بالفيديو في مجموعة اللاباروسكوبي، فالفيديوهين اللي اتختبرت عليهم ما اتشافوش في التدريب؛ وبالصورة في المجموعتين التانيين.',
+            'بتصدّر الموديل المدرب أوزان int8 وبتشغّله تاني بـNumPy من غير فريمورك، وبعدها بتتأكد إن الاتنين بيدّوا نفس الإجابة.',
+            'بتدرّب سياسة تعلّم معزّز توصل لهدف بدراع بمفصلين في المحاكاة، لأن المجموعة العامة الوحيدة اللي فيها kinematics حقيقية محتاجة إقرار استخدام أكاديمي بتوقيع الباحث.'],
+      measured=['كله مسجّل في ريبو المشروع في ١٦ ديسمبر ٢٠٢٦، من كارت T4 واحد: التشغيل المرجعي خد ساعة و٣٥ دقيقة لـ٤٢٤٠ فريم تدريب بمقاس ٣٢٠ × ٣٢٠ على ٦٠ epoch.',
+                'تقطيع ١٣ فئة في اللاباروسكوبي على الفيديوهين المحجوزين: متوسط IoU ٠.٢٢٠٩، ودقة بيكسل ٠.٦٢١٥. لو الموديل قال "خلفية" في كل حاجة كان هيجيب ٠.٨٥٢٤، يعني بالمقياس ده هو أسوأ من إنه ميعملش حاجة؛ ومتوسط الـIoU بتاعه أعلى من المتوقّع التافه (حوالي ٠.٠٧)، وده الرقم اللي بيقول إنه اتعلّم حاجة. ولا رقم منهم كويس.',
+                'تلات تشغيلات على نفس التقسيم: ١٤٣٠ فريم على ١٦٠ بكسل جاب ٠.١٦٠٨، و٣٢٥٠ فريم على ١٦٠ جاب ٠.١٩٧٩، و٤٢٤٠ فريم على ٣٢٠ مع سحب متوازن للفئات جاب ٠.٢٢٠٩. اللي حرّكه هو الدقة وسحب العينات، مش طول التدريب. والفرق بين تشغيل وتشغيل حوالي ±٠.٠١.',
+                'أداة المنظار: IoU ٠.٤٧٣ وDice ٠.٦٤٢. الأسنان: IoU ٠.٥٠٧ وDice ٠.٦٧٣.',
+                'Torch مقابل مسار int8 بـNumPy على أربع فريمات محجوزة: ٩٥.٠٪ و٩٥.٢٪ و٩٥.٩٪ و٩٥.١٪ من البكسلات بتاخد نفس الفئة، المتوسط ٩٥.٣٢٪. والأوزان ٧٢٠٢١٥ بايت في ٣٦ tensor، وفحص الهاش اتشغّل في كونتينر نضيف وكل السوكيتس مقفولة.',
+                'التعلّم المعزّز على ٢٠٠ حلقة تقييم: السياسة المتعلّمة بتوصل للهدف في ٣.٥٪ من الحلقات مقابل ٢.٠٪ للحركة العشوائية، وبتاخد عائد -٧٩.١ مقابل -١٢٣.٧، وبتقلل المسافة النهائية للهدف ٣٥٪. والفرق في نسبة النجاح مش معنوي إحصائياً على ٢٠٠ حلقة.'],
+      missing=['المسافة لغرفة العمليات في جملة واحدة: موديل تقطيع بيساعد جرّاح لازم يبقى صح في التسعينات العالية، مش خُمس الطريق، ومفيش حاجة هنا اتقيّمت على نتيجة إكلينيكية أصلاً، بس على تداخل البكسل في فيديوهات محجوزة.',
+               'فجوتين معلنتين مش صفوف متملّية: مفيش كوربس بيطري متسمّم عام بحجم ينفع، وJIGSAWS، المجموعة العامة الوحيدة اللي فيها kinematics حقيقية لـda Vinci، محتاجة إقرار استخدام أكاديمي بتوقيع الباحث، وعشان كده نص التعلّم الحركي بيتدرّب على دراع لعبة من غير أنسجة ولا قوة ولا نموذج تلامس.',
+               'مفيش حاجة هنا بتشغّل هاردوير، والموديل المتعلّم بره أي حلقة تحكم بالتصميم: الروبوت محتاج طبقة حركة حتمية بحدود صلبة وكونترولر سلامة مستقل يقدر يوقف الدراع من غير ما يسأل الموديل.',
+               'مفيش داتا من أكتر من موقع، ولا موافقات أو لجنة أخلاقيات، ولا اتفاق بين مقيّمين، ولا ملف تنظيمي. وداتاسيتس العمليات تجارية-غير-كده أو ملك مؤلفينها، والأوزان في ريبو خاص، لأن مفيش قرار اتنزل بالنشر.'])]),
  'closing_en': dict(title='What this page does not show',
    items=['No user interviews. The problem statements are our reading of the user\u2019s side, and the page says so rather than presenting them as research.',
           'No market size, no pricing, no revenue model and no roadmap.',
           'No server, no database, no customer list and no usage data: the demos run entirely in the browser.',
-          'The robotic surgery project is not here yet. Its training figures are still being produced, and it will be added with real numbers rather than a promise.']),
+          'No clinical claim anywhere. The robotic surgery figures are pixel overlap on held-out public video and a simulated reaching task, and the page states how far that is from a theatre rather than implying it is close.']),
  'closing_ar': dict(title='اللي الصفحة دي مش بتعرضه',
    items=['مفيش مقابلات مستخدمين. وصف المشكلة هو اللي إحنا فاهمينه من ناحية المستخدم، والصفحة بتقول كده بدل ما تقدّمه كأنه بحث.',
           'مفيش حجم سوق ولا تسعير ولا نموذج إيراد ولا خطة للمراحل الجاية.',
           'مفيش سيرفر ولا قاعدة بيانات ولا قايمة عملاء ولا بيانات استخدام: الأدوات بتشتغل جوه المتصفح بالكامل.',
-          'مشروع جراحة الروبوت مش هنا لسه. أرقام التدريب بتتطلّع دلوقتي، وبيتضاف بأرقام حقيقية مش بوعد.']),
+          'مفيش أي ادعاء إكلينيكي في أي حتة. أرقام جراحة الروبوت هي تداخل بكسل في فيديو عام محجوز ومهمة وصول في محاكاة، والصفحة بتقول المسافة بين ده وغرفة العمليات بدل ما تلمّح إنه قريب.']),
 }
 
 
@@ -1132,7 +1166,7 @@ def brief_page(lang):
 </section>
 </div>'''
     return chrome(lang, '', body, 'Atlas Workbench · investor brief',
-                  'What the five tools do today, the figures measured on 15 December 2026, and what is missing.',
+                  'What the six projects do today, the figures measured on 15 and 16 December 2026, and what is missing.',
                   pre + '/brief/', noindex=True)
 
 
