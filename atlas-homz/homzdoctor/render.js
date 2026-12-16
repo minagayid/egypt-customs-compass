@@ -205,7 +205,15 @@ export function renderCase(record, options = {}) {
   <ul class="dlist">${questions(record).map((q) => `<li>${esc(q)}</li>`).join('')}</ul></section>`);
 
   const stepLabel = (step) => { const key = 'prov.' + step; const value = t(key); return value === key ? String(step).replace(/[-_]/g, ' ') : value; };
-  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(p.source)}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(p.detail || '')}</td></tr>`).join('');
+  // The step decides the service that answered it, so a case stored before a
+  // lookup moved still names the right one.
+  const stepSource = (p) => {
+    const step = String(p.step || '');
+    if (step.startsWith('fda')) return 'api.fda.gov';
+    if (step.startsWith('rxnav')) return 'rxnav.nlm.nih.gov';
+    return p.source || '';
+  };
+  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(p.detail || '')}</td></tr>`).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
   <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lWhen'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
 
