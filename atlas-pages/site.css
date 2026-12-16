@@ -32,13 +32,13 @@ body{overflow-x:clip}
 
 /* ---------- header ---------- */
 .top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:14px;min-height:58px}
+.top-in{display:flex;align-items:center;gap:14px;min-height:58px;flex-wrap:wrap;row-gap:6px}
 .wordmark{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;letter-spacing:-.015em;font-size:15.5px;white-space:nowrap}
 .wordmark svg{width:21px;height:21px;flex:none;color:var(--accent)}
-.top-tools{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
-.chip-link,.icon-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:550;text-decoration:none;cursor:pointer}
+.top-tools{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.chip-link,.icon-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:550;text-decoration:none;cursor:pointer;white-space:nowrap}
 .chip-link:hover,.icon-btn:hover{border-color:var(--accent);color:var(--ink)}
-.icon-btn{padding:0;width:36px;justify-content:center}
+.icon-btn{padding:0;width:36px;justify-content:center;flex:none}
 .icon-btn svg{width:17px;height:17px}
 .navbar{position:relative;z-index:2;border-bottom:1px solid var(--line);background:var(--paper)}
 .navbar ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:9px 0}
@@ -145,7 +145,15 @@ html[dir="rtl"] .card .go svg,html[dir="rtl"] .arrow{transform:scaleX(-1)}
 .field{display:flex;flex-direction:column;gap:7px}
 .field label{font-size:13px;font-weight:620;color:var(--ink-2)}
 .field .hint{font-size:12.5px;color:var(--muted);font-weight:400}
-input[type="text"],input[type="number"],input[type="search"],select,textarea{width:100%;min-height:46px;padding:11px 13px;border:1px solid var(--line-2);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+input[type="text"],input[type="number"],input[type="search"],input[type="email"],
+input[type="password"],input[type="tel"],input[type="url"],select,textarea{width:100%;min-height:46px;padding:11px 13px;border:1px solid var(--line-2);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+/* A number typed into an RTL page keeps its own direction, so an angle of -10
+   reads as -10 and not as 10-. */
+[dir="rtl"] input[type="number"]{direction:ltr;text-align:right}
+/* The file picker is a field like any other, not the browser's raw control. */
+input[type="file"]{width:100%;min-height:46px;padding:5px;border:1px solid var(--line-2);border-radius:11px;background:var(--paper);color:var(--ink-2);font:inherit;font-size:13px}
+input[type="file"]::file-selector-button{font:inherit;font-size:13px;font-weight:550;min-height:34px;padding:0 12px;margin-inline-end:10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+input[type="file"]::file-selector-button:hover{border-color:var(--accent);color:var(--ink)}
 textarea{min-height:92px;resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 .searchbar{display:flex;gap:8px;flex-wrap:wrap}

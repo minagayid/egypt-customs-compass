@@ -11,7 +11,9 @@
     function paint() {
       var dark = root.getAttribute('data-theme') === 'dark' ||
         (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
-      if (sun && moon) { sun.style.display = dark ? 'none' : 'block'; moon.style.display = dark ? 'block' : 'none'; }
+      /* Pages carry either two icons (sun and moon) or a single one. With one
+         svg the two lookups are the same element, so painting it twice hid it. */
+      if (sun && moon && sun !== moon) { sun.style.display = dark ? 'none' : 'block'; moon.style.display = dark ? 'block' : 'none'; }
     }
     paint();
     btn.addEventListener('click', function () {

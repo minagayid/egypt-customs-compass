@@ -56,7 +56,7 @@ const T = {
   ar: {
     appTitle: 'HomzDoctor',
     caseEyebrow: 'HomzDoctor · حالة',
-    'age.0-1': '٠–١', 'age.2-11': '٢–١١', 'age.12-17': '١٢–١٧', 'age.18-64': '١٨–٦٤', 'age.65+': '٦٥ وأكتر',
+    'age.0-1': '٠‎–‎١', 'age.2-11': '٢‎–‎١١', 'age.12-17': '١٢‎–‎١٧', 'age.18-64': '١٨‎–‎٦٤', 'age.65+': '٦٥ وأكتر',
     'sex.f': 'أنثى', 'sex.m': 'ذكر', 'sex.n': 'مش عايز أقول',
     'dur.d1': 'أقل من ٢٤ ساعة', 'dur.d2': 'من يوم لأسبوع', 'dur.d3': 'من أسبوع لأربع أسابيع', 'dur.d4': 'أكتر من شهر',
     'onset.sudden': 'مرة واحدة', 'onset.gradual': 'بالراحة',
@@ -149,7 +149,7 @@ export function renderCase(record, options = {}) {
     [t('lAge'), esc(t('age.' + intake.age) || t('notGiven'))],
     [t('lSex'), intake.sex ? esc(t('sex.' + intake.sex)) : ''],
     [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
-    [t('lSeverity'), intake.severity != null ? `<b>${esc(intake.severity)}</b> / 10` : ''],
+    [t('lSeverity'), intake.severity != null ? `<bdi dir="ltr"><b>${esc(intake.severity)}</b> / 10</bdi>` : ''],
     [t('lOnset'), intake.onset ? esc(t('onset.' + intake.onset)) : ''],
     [t('lWorse'), esc(intake.worse || '')],
     [t('lBetter'), esc(intake.better || '')],

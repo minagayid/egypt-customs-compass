@@ -91,7 +91,7 @@ function drawQueue(counts) {
   $('hd-queue').innerHTML = state.cases.map((c) => `<li>
     <button type="button" class="hd-queue-item" data-id="${esc(c.id)}" data-status="${esc(c.status)}">
       <span class="hd-queue-main"><b>${esc(c.main || '—')}</b>
-        <small>${esc(t('age.' + c.age) || '')} · ${esc(t('dur.' + c.duration) || '')} · ${esc(t('lSeverity'))} ${esc(c.severity)}/10</small></span>
+        <small>${esc(t('age.' + c.age) || '')} · ${esc(t('dur.' + c.duration) || '')} · ${esc(t('lSeverity'))} <span dir="ltr">${esc(c.severity)}/10</span></small></span>
       <span class="hd-queue-meta">
         <span class="hd-flag" data-flag="${c.status === 'waiting' ? 'unknown' : c.status === 'approved' ? 'normal' : 'high'}">${esc(t(c.status === 'approved' ? 'approved' : c.status === 'corrections' ? 'corrections' : 'statusWaiting'))}</span>
         ${c.labs_flagged ? `<span class="tag sample">${c.labs_flagged} ${esc(t('secLabs'))}</span>` : ''}
