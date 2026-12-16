@@ -247,11 +247,13 @@
     if (out.hidden) { say(L('need_build', 'Build the summary first.'), 'error'); return; }
     var d = draft();
     var list = readCases();
+    var dropped = list.length >= 10;
     list.unshift({ id: String(Date.now()), at: now(), label: [labelOf(age, d.age), d.main].filter(Boolean).join(' · ') || L('none', 'not stated'),
                    draft: d, summary: textEl.textContent });
     writeCases(list.slice(0, 10));
     paintCases();
-    say(L('case_saved', 'Case saved on this device.'), 'ok');
+    say(dropped ? L('case_saved_full', 'Case saved. The oldest of the ten was removed to keep ten.')
+      : L('case_saved', 'Case saved on this device.'), 'ok');
   });
 
   paintCases();
