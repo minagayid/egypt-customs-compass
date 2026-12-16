@@ -274,7 +274,7 @@
       var hay = fold(r.en + ' ' + r.ar);
       return (digits && code.indexOf(digits) !== -1) ||
         want.some(function (n) { return hit(hay, n); });
-    }).slice(0, 8);
+    });
     list.innerHTML = '';
     if (!hits.length) { status.textContent = t.nomatch; status.setAttribute('data-state', 'error'); return; }
     status.textContent = fmt(t.count, { n: ROWS.length });
