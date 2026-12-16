@@ -1,7 +1,7 @@
 'use strict';
-/* Innovator: prior-art search over Crossref, with the filters a researcher
-   actually uses, a dossier that survives the tab, and a search log so the
-   dossier shows how each record was found. */
+/* Innovator: prior-art search over Crossref, with the filters the work needs,
+   a dossier that survives the tab, and a search log so the dossier shows how
+   each record was found. */
 (function () {
   var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
