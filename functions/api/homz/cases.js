@@ -1,5 +1,5 @@
 import {
-  BadInput, StoreMissing, caseSummary, completeness, getKV, interpretLabs, json, lookupMedicines,
+  BadInput, medicineProvenance, StoreMissing, caseSummary, completeness, getKV, interpretLabs, json, lookupMedicines,
   publicCase, putCase, putImage, randomId, randomToken, readJson, sameOrigin, sha256Hex,
   validateImages, validateIntake, validateLabs, fail, guard,
 } from './_lib.mjs';
@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
     const provenance = [
       { step: 'intake', source: 'this form', at: now, ok: true, detail: 'validated on the server' },
       { step: 'labs', source: 'typical adult reference intervals', at: now, ok: Boolean(labs), detail: labs ? labs.rows.length + ' values interpreted' : 'no values supplied' },
-      ...meds.steps.map((s) => ({ ...s, source: 'rxnav.nlm.nih.gov', at: now })),
+      ...medicineProvenance(meds.steps, now),
       { step: 'images', source: 'uploaded photographs', at: now, ok: images.length > 0, detail: images.length + ' stored' },
     ];
 

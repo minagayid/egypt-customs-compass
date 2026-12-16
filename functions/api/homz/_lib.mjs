@@ -493,6 +493,16 @@ export async function lookupMedicines(names) {
 
 /* ------------------------------------------------------------- prepared */
 
+// Each lookup records the service that answered it, so the page can say where
+// every line came from.
+export function medicineProvenance(steps, at) {
+  return steps.map((step) => ({
+    ...step,
+    source: String(step.step).startsWith('fda') ? 'api.fda.gov' : 'rxnav.nlm.nih.gov',
+    at,
+  }));
+}
+
 export function completeness(intake, labs, images) {
   const missing = [];
   if (!intake.sex) missing.push('sex');

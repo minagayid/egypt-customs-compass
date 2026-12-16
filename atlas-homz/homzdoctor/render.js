@@ -26,7 +26,7 @@ const T = {
     'note.not-in-table': 'Not one of the values this page interprets. A clinician reads it.',
     'med.matched': 'resolved', 'med.not-found': 'not found in RxNav', 'med.unavailable': 'RxNav unreachable',
     'prov.intake': 'Form validated', 'prov.labs': 'Lab values interpreted', 'prov.rxnav-name': 'Medicine name resolved',
-    'prov.rxnav-interactions': 'Interaction check', 'prov.images': 'Photographs stored',
+    'prov.fda-label': 'Product label read', 'prov.fda-interactions': 'Label mentions checked', 'prov.images': 'Photographs stored',
     statusWaiting: 'Waiting for a clinician',
     statusApproved: 'Reviewed and approved by a clinician',
     statusCorrections: 'A clinician has asked for corrections',
@@ -74,7 +74,7 @@ const T = {
     'note.not-in-table': 'مش من القيم اللي الصفحة بتفسّرها. الدكتور هو اللي يقراها.',
     'med.matched': 'اتعرّف عليه', 'med.not-found': 'مش موجود في RxNav', 'med.unavailable': 'RxNav مش متاح',
     'prov.intake': 'الاستمارة اتأكدت', 'prov.labs': 'التحاليل اتفسّرت', 'prov.rxnav-name': 'اسم الدواء اتعرّف عليه',
-    'prov.rxnav-interactions': 'فحص التداخلات', 'prov.images': 'الصور اتخزنت',
+    'prov.fda-label': 'نشرة الدواء اتقرت', 'prov.fda-interactions': 'اتفحص ذكر الدوا التاني', 'prov.images': 'الصور اتخزنت',
     statusWaiting: 'مستنية مراجعة الدكتور',
     statusApproved: 'الدكتور راجعها واعتمدها',
     statusCorrections: 'الدكتور طلب تصحيحات',
@@ -204,7 +204,8 @@ export function renderCase(record, options = {}) {
   <h3 class="hd-sub">${esc(t('secQuestions'))}</h3>
   <ul class="dlist">${questions(record).map((q) => `<li>${esc(q)}</li>`).join('')}</ul></section>`);
 
-  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(t('prov.' + p.step) || p.step)}</th><td class="mono">${esc(p.source)}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(p.detail || '')}</td></tr>`).join('');
+  const stepLabel = (step) => { const key = 'prov.' + step; const value = t(key); return value === key ? String(step).replace(/[-_]/g, ' ') : value; };
+  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(p.source)}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(p.detail || '')}</td></tr>`).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
   <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lWhen'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
 
