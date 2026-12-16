@@ -175,3 +175,6 @@
 [dir="rtl"] .hd-stats b,
 [dir="rtl"] .tag.num,
 [dir="rtl"] .hd-flag.num { direction: ltr; unicode-bidi: isolate; }
+
+/* A typed number keeps its sign on the left in a right-to-left page. */
+[dir="rtl"] input[type="number"], [dir="rtl"] input[inputmode="decimal"] { direction: ltr; text-align: start; }
