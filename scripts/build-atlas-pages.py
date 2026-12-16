@@ -906,7 +906,7 @@ BRIEF = {
  'en': dict(
    eyebrow='Investor brief',
    h1='What the five tools do today, measured',
-   lede='Five working demos, the numbers each one produced on 15 December 2026 at a phone width of 390 pixels, and what is honestly missing.',
+   lede='Five working demos, the numbers each one produced on 15 and 16 December 2026 at a phone width of 390 pixels, and what is honestly missing.',
    how='How to read this',
    how_items=[
      'Every figure below was measured on the live site at atlasworkbench.pages.dev on 15 December 2026. Where something was not verified, the page says which part.',
@@ -918,7 +918,7 @@ BRIEF = {
      'Text on all 20 pages measures at least 4.8 to 1 against its background in the light theme and 5.9 to 1 in the dark, checked element by element on 16 December 2026; the AA threshold for body text is 4.5 to 1.',
      'The 228 buttons, links and fields on the seven main pages all carry a name a screen reader can read (checked on 16 December 2026).'],
    labels=dict(problem='The problem, from the user\u2019s side', does='What the demo does today',
-               measured='What was measured on 15 December 2026', missing='What is missing'),
+               measured='What was measured on 15 and 16 December 2026', missing='What is missing'),
    items=[
     dict(name='Innovator', kind='Prior-art search over the Crossref register',
       problem='Before I spend months on an idea I have to know what already exists. The register is free but clumsy, and what I keep is a folder of PDFs I cannot search again. What I need is a search I can narrow by date and type, and a list of the papers I picked with a note of how I found them.',
@@ -986,7 +986,7 @@ BRIEF = {
  'ar': dict(
    eyebrow='ملف للمستثمر',
    h1='الخمس أدوات بتعمل إيه النهاردة، بالأرقام',
-   lede='خمس أدوات شغالة، والأرقام اللي كل واحدة طلّعتها في ١٥ ديسمبر ٢٠٢٦ على عرض موبايل ٣٩٠ بكسل، والناقص بصراحة.',
+   lede='خمس أدوات شغالة، والأرقام اللي كل واحدة طلّعتها في ١٥ و١٦ ديسمبر ٢٠٢٦ على عرض موبايل ٣٩٠ بكسل، والناقص بصراحة.',
    how='إزاي تقرا الصفحة دي',
    how_items=[
      'كل رقم هنا اتقاس على الموقع الحقيقي على atlasworkbench.pages.dev في ١٥ ديسمبر ٢٠٢٦. وأي حاجة ما اتأكدتش، الصفحة بتقول الجزء اللي ما اتأكدش.',
@@ -998,7 +998,7 @@ BRIEF = {
      'الكلام في العشرين صفحة كلها مقاس على ٤.٨ لـ ١ على الأقل مع خلفيته في الوضع الفاتح، و٥.٩ لـ ١ في الوضع الغامق، عنصر عنصر في ١٦ ديسمبر ٢٠٢٦؛ والحد المقبول للنص العادي ٤.٥ لـ ١.',
      'الـ٢٢٨ زرار ولينك وحقل في السبع صفحات الرئيسية كلهم ليهم اسم قارئ الشاشة يقدر يقراه (اتأكد في ١٦ ديسمبر ٢٠٢٦).'],
    labels=dict(problem='المشكلة، من ناحية المستخدم', does='الأداة بتعمل إيه النهاردة',
-               measured='اللي اتقاس في ١٥ ديسمبر ٢٠٢٦', missing='الناقص'),
+               measured='اللي اتقاس في ١٥ و١٦ ديسمبر ٢٠٢٦', missing='الناقص'),
    items=[
     dict(name='Innovator', kind='بحث في الأعمال السابقة على سجل Crossref',
       problem='قبل ما أصرف شهور على فكرة، لازم أعرف إيه اللي موجود بالفعل. السجل مجاني بس متعب، واللي بجمعه بيبقى فولدر PDF مش عارف أدوّر فيه تاني. اللي محتاجه بحث أقدر أضيّقه بالتاريخ والنوع، وقايمة بالأبحاث اللي اخترتها ومعاها إزاي وصلتلها.',
