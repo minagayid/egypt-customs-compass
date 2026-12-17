@@ -248,7 +248,7 @@ PROJECTS['customs'] = dict(name='海关指南针', cat='埃及关税税率',
     ('数据从哪来', ['埃及：埃及海关总署税则，<a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>，2026 年 12 月 17 日获取，97 章共 17,700 行。这是埃及《2002 年第 82 号知识产权法》第 141 条下的官方文件，整份再次发布，保持主管机构自己的顺序，我们没有做任何挑选，也不主张对其享有权利。其中 28 行只印增值税，8 行既不印关税也不印增值税，这些行我们不声称任何税率。协定税率、表列税以及印在行旁的收费行未载入。阿拉伯文和英文的官方核对：<a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>。',
      '美国：美国协调关税表（Harmonized Tariff Schedule of the United States），2026 年第 24 次修订，2026 年 1 月 1 日生效，98 章共 37,295 行，来自美国国际贸易委员会。这是联邦政府出版物，依据 17 U.S.C. 105 在美国不主张版权。第 99 章中没有自己税率的行只计入、不发布，统计后缀沿用其母行的税率。'])])
 
-I18N['customs'] = dict(pick='选择一个编码以读取它已公布的税率。',
+I18N['customs'] = dict(r_desc_store='描述（埃及海关总署以阿拉伯文发布的原文）', pick='选择一个编码以读取它已公布的税率。',
    cif='完税价格 = 发票 + 运费 + 保险 = {v} EGP。',
    partial='填写发票、运费和保险即可看到完税价格。',
    missing='还有 {n} 项未完成', allset='清单上的各项都已完成。',
