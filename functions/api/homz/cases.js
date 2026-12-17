@@ -3,6 +3,8 @@ import {
   publicCase, putCase, putImage, randomId, randomToken, readJson, sameOrigin, sha256Hex,
   validateImages, validateIntake, validateLabs, fail, guard,
 } from './_lib.mjs';
+import { screen } from './redflags.mjs';
+import { readStory } from './story-parse.mjs';
 
 // Create a case: validate, interpret the labs, resolve the medicines, store it.
 export async function onRequestPost({ request, env }) {
@@ -13,6 +15,12 @@ export async function onRequestPost({ request, env }) {
     const intake = validateIntake(body.intake);
     const labsInput = validateLabs(body.labs);
     const images = await validateImages(body.images);
+    // Screening runs on the person's own words, before anything else about the
+    // case is built, and its verdict is stored with the case rather than shown
+    // once and forgotten.
+    const story = intake.story || intake.main;
+    const triage = screen(story, { age: intake.age });
+    const storyRead = readStory(story);
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
     const meds = intake.meds.length ? await lookupMedicines(intake.meds) : { rows: [], interactions: [], steps: [] };
 
@@ -20,7 +28,8 @@ export async function onRequestPost({ request, env }) {
     const token = randomToken(24);
     const now = new Date().toISOString();
     const provenance = [
-      { step: 'intake', source: 'this form', at: now, ok: true, detail: 'validated on the server' },
+      { step: 'intake', source: 'the sentence you wrote', at: now, ok: true, detail: 'validated on the server' },
+      { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: true, detail: triage.level + ' · ' + triage.matches.length + ' pattern' + (triage.matches.length === 1 ? '' : 's') },
       { step: 'labs', source: 'typical adult reference intervals', at: now, ok: Boolean(labs), detail: labs ? labs.rows.length + ' values interpreted' : 'no values supplied' },
       ...medicineProvenance(meds.steps, now),
       { step: 'images', source: 'uploaded photographs', at: now, ok: images.length > 0, detail: images.length + ' stored' },
@@ -34,6 +43,8 @@ export async function onRequestPost({ request, env }) {
       revision: 1,
       status: 'waiting',
       intake,
+      triage,
+      story_read: storyRead,
       labs,
       medicines: meds,
       images: images.map(({ data, ...rest }) => rest),

@@ -1,12 +1,12 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
-import { renderCase, statusBanner, t, esc, when, lang } from './render.js';
+import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 
 const ar = lang === 'ar';
 
 const KEY = 'homzdoctor.case.v1';
 const $ = (id) => document.getElementById(id);
-const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false };
+const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false, screen: null };
 
 const live = $('hd-live');
 function say(message, bad) {
@@ -147,11 +147,133 @@ $('hd-photos').addEventListener('change', async (event) => {
   drawPhotos();
 });
 
+/* ------------------------------------------------------------- the sentence */
+// One field is the interface, so the page has to show what it understood from
+// that field before the person sends it. Two things come back from the server
+// while they type: the red-flag verdict, which is a fixed pattern list and not a
+// model, and the fields that were read out of the sentence. Both are shown, and
+// everything read is written into the details block where it can be corrected.
+const STORY = $('hd-story');
+let screenTimer = null;
+let screenSeq = 0;
+
+const chipSet = (group, value) => {
+  if (!group) return;
+  for (const button of group.querySelectorAll('button[data-v]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.v === value));
+    button.dataset.auto = value ? '1' : '';
+  }
+};
+const chipPick = (group, values) => {
+  if (!group) return;
+  for (const button of group.querySelectorAll('button[data-v]')) {
+    button.setAttribute('aria-pressed', String(values.includes(button.dataset.v)));
+    button.dataset.auto = '1';
+  }
+};
+
+function renderFlag(data) {
+  const box = $('hd-flag');
+  if (!box) return;
+  if (!data || data.level === 'routine') { box.innerHTML = ''; return; }
+  const emergency = data.level === 'emergency';
+  box.innerHTML = `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
+  <p class="hd-emergency-head">${esc(emergency
+    ? (ar ? 'الكلام ده شكله طارئ' : 'This sounds like an emergency')
+    : (ar ? 'ده محتاج رعاية النهاردة' : 'This may need care today'))}</p>
+  <p>${esc(data.line || '')}</p>
+  <p class="sub">${esc(data.caveat || '')}</p>
+</div>`;
+}
+
+function renderRead(read) {
+  const box = $('hd-read');
+  if (!box) return;
+  const parts = [];
+  if (read.age) parts.push([ar ? 'السن' : 'Age', t('age.' + read.age.band), read.age.source]);
+  if (read.duration) parts.push([ar ? 'بقالها' : 'Going on for', t('dur.' + read.duration.band), read.duration.source]);
+  if (read.severity) parts.push([ar ? 'الشدة' : 'How bad', String(read.severity.value) + ' / 10', read.severity.source]);
+  if (read.symptoms && read.symptoms.ids && read.symptoms.ids.length) {
+    parts.push([ar ? 'أعراض' : 'Symptoms', read.symptoms.ids.map((id) => t('sym.' + id)).join(ar ? '، ' : ', '), '']);
+  }
+  if (!parts.length) {
+    box.innerHTML = `<p class="sub">${esc(ar
+      ? 'لسه مقريناش حاجة من الجملة. اكتب السن وبقالها قد إيه وشدتها في الجملة، أو ضيفهم تحت.'
+      : 'Nothing has been read from the sentence yet. Write the age, how long it has been going on and how bad it is in the sentence, or add them below.')}</p>`;
+    box.hidden = false;
+    return;
+  }
+  const show = (text) => (ar ? String(text).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(text));
+  box.innerHTML = `<p class="hd-read-head">${esc(ar ? 'اللي اتقرا من كلامك' : 'Read from your sentence')}</p>
+  <ul class="hd-read-list">${parts.map(([label, value, source]) => `<li><span class="sub">${esc(label)}</span> <b>${esc(value)}</b>${source ? ` <span class="sub">· ${esc(show(source))}</span>` : ''}</li>`).join('')}</ul>
+  <p class="sub">${esc(ar ? 'لو حاجة اتقرت غلط، افتح "راجع اللي اتقرا" وعدّلها.' : 'If something was read wrong, open "Check what was read" and change it.')}</p>`;
+  box.hidden = false;
+}
+
+// Written into the details block only when the person has not touched that
+// field themselves, so the reader never overwrites an answer somebody gave.
+function applyRead(read) {
+  if (read.age && $('hd-age') && !pressed($('hd-age'))) chipSet($('hd-age'), read.age.band);
+  if (read.duration && $('hd-dur') && !$('hd-dur').value) { $('hd-dur').value = read.duration.band; $('hd-dur').dataset.auto = '1'; }
+  if (read.severity && $('hd-sev') && !$('hd-sev').dataset.touched) {
+    $('hd-sev').value = String(read.severity.value);
+    $('hd-sev-val').textContent = String(read.severity.value);
+    $('hd-sev').dataset.auto = '1';
+  }
+  if (read.symptoms && read.symptoms.ids && read.symptoms.ids.length && $('hd-sym') && !pressedAll($('hd-sym')).length) {
+    chipPick($('hd-sym'), read.symptoms.ids);
+  }
+}
+
+async function screenStory() {
+  const text = (STORY && STORY.value || '').trim();
+  if (!text) { state.screen = null; renderFlag(null); if ($('hd-read')) $('hd-read').hidden = true; return; }
+  const seq = ++screenSeq;
+  try {
+    const response = await fetch('/api/homz/triage', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, lang, age: pressed($('hd-age')) }),
+    });
+    if (!response.ok) throw new Error('failed');
+    const data = await response.json();
+    if (seq !== screenSeq) return;
+    state.screen = data;
+    renderFlag(data);
+    renderRead(data.read || {});
+    applyRead(data.read || {});
+  } catch {
+    // A check that could not run says nothing rather than saying "all clear".
+    if (seq !== screenSeq) return;
+    renderFlag(null);
+  }
+}
+
+if (STORY) {
+  STORY.addEventListener('input', () => {
+    clearTimeout(screenTimer);
+    screenTimer = setTimeout(screenStory, 450);
+  });
+}
+// Touching a field by hand takes it out of the reader's hands for good.
+for (const group of document.querySelectorAll('[data-chips]')) {
+  group.addEventListener('click', () => { for (const button of group.querySelectorAll('button[data-v]')) button.dataset.auto = ''; });
+}
+for (const id of ['hd-dur', 'hd-sev']) {
+  const field = $(id);
+  if (field) field.addEventListener('change', () => { field.dataset.auto = ''; });
+}
+
 /* ----------------------------------------------------------------- form */
 function payload() {
+  const story = ($('hd-story') && $('hd-story').value || '').trim();
   return {
     intake: {
-      age: pressed($('hd-age')), sex: pressed($('hd-sex')), main: $('hd-main').value.trim(),
+      story,
+      main: story.slice(0, 240),
+      appointment: ($('hd-appt') && $('hd-appt').value) || '',
+      no_appointment: Boolean($('hd-no-appt') && $('hd-no-appt').checked),
+      age: pressed($('hd-age')), sex: pressed($('hd-sex')),
       duration: $('hd-dur').value,
       severity: $('hd-sev') && $('hd-sev').dataset.touched ? Number($('hd-sev').value) : null,
       onset: pressed($('hd-onset')),
@@ -174,7 +296,9 @@ function fillForm(record) {
   if ($('hd-sev-wrap')) $('hd-sev-val').textContent = intake.severity != null ? intake.severity : '—';
   $('hd-sev').value = intake.severity != null ? intake.severity : 0;
   if (intake.severity != null) $('hd-sev').dataset.touched = '1'; else delete $('hd-sev').dataset.touched;
-  $('hd-main').value = intake.main || '';
+  if ($('hd-story')) $('hd-story').value = intake.story || intake.main || '';
+  if ($('hd-appt')) $('hd-appt').value = intake.appointment || '';
+  if ($('hd-no-appt')) $('hd-no-appt').checked = Boolean(intake.no_appointment);
   $('hd-dur').value = intake.duration || '';
   $('hd-worse').value = intake.worse || '';
   $('hd-better').value = intake.better || '';
@@ -203,6 +327,8 @@ function showForm(editing) {
   state.editing = Boolean(editing);
   $('hd-form-view').hidden = false;
   $('hd-case-view').hidden = true;
+  if ($('hd-head')) $('hd-head').hidden = false;
+  renderFlag(state.screen);
   $('hd-submit').textContent = editing ? (lang === 'ar' ? 'ابعت التصحيح' : 'Send the correction') : (lang === 'ar' ? 'جهّز الحالة' : 'Prepare the case');
   $('hd-form-note').textContent = editing ? (lang === 'ar' ? 'بتعدّل حالة اتراجعت. التعديل بيرجعها الطابور تاني.' : 'You are correcting a reviewed case. Sending it puts it back in the queue.') : '';
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -212,7 +338,11 @@ function showCase(record) {
   state.record = record;
   $('hd-form-view').hidden = true;
   $('hd-case-view').hidden = false;
-  $('hd-banner').innerHTML = statusBanner(record);
+  // The case view carries its own red-flag banner from the stored screening, so
+  // the live one above the form would say the same thing twice.
+  if ($('hd-flag')) $('hd-flag').innerHTML = '';
+  if ($('hd-head')) $('hd-head').hidden = true;
+  $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record);
   const imageUrl = (i) => `/api/homz/image?id=${encodeURIComponent(record.id)}&n=${i}&token=${encodeURIComponent(state.token)}`;
   $('hd-case').innerHTML = renderCase(record, { imageUrl });
   $('hd-corrections').hidden = record.status !== 'corrections';
@@ -257,9 +387,21 @@ async function refresh(quiet) {
 $('hd-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const body = payload();
-  if (!body.intake.main) return say(lang === 'ar' ? 'اكتب الشكوى الأساسية.' : 'Write the main concern.', true);
-  if (!body.intake.age) return say(lang === 'ar' ? 'اختار الفئة العمرية.' : 'Choose an age band.', true);
-  if (!body.intake.duration) return say(lang === 'ar' ? 'اختار بقالها قد إيه.' : 'Choose how long it has been going on.', true);
+  // One field is the interface, so a missing answer is asked for rather than
+  // refused: the details block opens on the fields that are actually missing.
+  const missing = [];
+  if (!body.intake.story) missing.push(ar ? 'احكي إيه اللي بيحصل' : 'what is happening, in your own words');
+  if (!body.intake.age) missing.push(ar ? 'السن' : 'the age band');
+  if (!body.intake.duration) missing.push(ar ? 'بقالها قد إيه' : 'how long it has been going on');
+  if (body.intake.severity == null) missing.push(ar ? 'شدتها من ٠ لـ١٠' : 'how bad it is from 0 to 10');
+  if (missing.length) {
+    if ($('hd-more')) $('hd-more').open = true;
+    const list = missing.join(ar ? '، و' : ', ');
+    say(ar ? `محتاج حاجتين تلاتة قبل ما أجهّز: ${list}. فتحت الخانة تحت.` : `I need ${list} before this can be prepared. I opened the details just below.`, true);
+    const first = !body.intake.story ? $('hd-story') : !body.intake.age ? $('hd-age') : !body.intake.duration ? $('hd-dur') : $('hd-sev');
+    if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (first.focus) first.focus(); }
+    return;
+  }
   const button = $('hd-submit');
   button.disabled = true;
   say(lang === 'ar' ? 'بيبعت الحالة وبيدوّر على الأدوية…' : 'Sending the case and looking the medicines up…');

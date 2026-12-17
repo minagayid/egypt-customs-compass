@@ -31,21 +31,32 @@
 </div></header>
 <main id="main" tabindex="-1">
 <div class="wrap narrow">
-<section class="page-head">
+<div id="hd-flag" role="alert"></div>
+<section class="page-head" id="hd-head">
   <p class="eyebrow">HomzDoctor · case intake</p>
   <h1>Prepare a case for a clinician</h1>
-  <p class="lede">Answer the intake, add any lab values and a photograph, and this page prepares one structured case: the values are read against reference intervals, the medicines are looked up and checked for interactions, and what is still missing is written down. The case is saved so a clinician can review it if one is available.</p>
+  <p class="lede">Write what is happening in your own words. This page reads the sentence into one structured case: it checks the words against a list of emergency warning signs and puts the warning at the top if it finds one, reads any lab values against reference intervals, looks the medicines up, and writes down what is still missing. The case is saved so a clinician can review it if one is available.</p>
   <p class="hd-boundary">This prepares a case for a clinician. It does not diagnose, it is not a medical device, and nothing here is certified. If this is an emergency, contact emergency services.</p>
 </section>
 
 <div id="hd-form-view" hidden>
   <form id="hd-form" novalidate>
     <section class="hd-card">
-      <div class="hd-card-head"><h2>1 · The concern</h2></div>
+      <div class="hd-card-head"><h2>1 · What is happening</h2></div>
       <div class="field">
-        <label for="hd-main">Main concern</label>
-        <input id="hd-main" type="text" placeholder="knee pain when climbing stairs" autocomplete="off" maxlength="240">
+        <label for="hd-story">Say it in your own words</label>
+        <textarea id="hd-story" rows="5" maxlength="1200" autocomplete="off" placeholder="وجع في الركبة وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، وموعدي ٣ مارس"></textarea>
+        <p class="sub">Arabic, English, or a mix of both. Write it the way you would say it out loud. Age, how long it has been going on, how bad it is and the symptoms are read out of this sentence.</p>
       </div>
+      <div id="hd-read" class="hd-read" hidden></div>
+      <div class="field" style="margin-top:14px"><label for="hd-appt">Your appointment date</label><input id="hd-appt" type="date" autocomplete="off"></div>
+      <label class="hd-check" for="hd-no-appt"><input id="hd-no-appt" type="checkbox"> <span>I do not have one yet</span></label>
+      <p class="sub" style="margin-top:8px">The date is kept so a clinician can see how long the wait is. It is not used to decide anything.</p>
+    </section>
+
+    <details class="hd-card hd-more" id="hd-more">
+      <summary>Check what was read, or add it yourself</summary>
+      <p class="sub" style="margin-top:10px">Everything here is read out of your sentence. Open this only if something was read wrong, or if the page asks for it.</p>
       <div class="field" style="margin-top:14px">
         <label id="hd-age-label">Age band</label>
         <div class="chips" id="hd-age" data-chips="single" role="group" aria-labelledby="hd-age-label">
@@ -68,11 +79,7 @@
         <div class="field"><label for="hd-sev">How bad, 0 to 10 <span class="hint" id="hd-sev-val">0</span></label>
           <div class="slider" style="margin-top:0"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="How bad, 0 to 10"></div></div>
       </div>
-    </section>
-
-    <section class="hd-card">
-      <details class="adv"><summary>More details <span class="adv-note">sex, onset, symptoms, medicines, allergies, history</span></summary><div class="adv-body">
-      <div class="row two">
+      <div class="row two" style="margin-top:14px">
         <div class="field"><label id="hd-sex-label">Sex</label>
           <div class="chips" id="hd-sex" data-chips="single" role="group" aria-labelledby="hd-sex-label">
             <button type="button" data-v="f" aria-pressed="false">Female</button>
@@ -105,11 +112,10 @@
         <div class="field"><label for="hd-allergy">Allergies</label><input id="hd-allergy" type="text" autocomplete="off" maxlength="200"></div>
         <div class="field"><label for="hd-history">Long-term conditions</label><input id="hd-history" type="text" autocomplete="off" maxlength="240"></div>
       </div>
-    </div></details>
-    </section>
+    </details>
 
     <section class="hd-card">
-      <div class="hd-card-head"><h2>3 · Lab values</h2><span class="tag">optional</span></div>
+      <div class="hd-card-head"><h2>2 · Lab values</h2><span class="tag">optional</span></div>
       <p class="sub">Type the name and the number from the report. Values are compared with published adult reference intervals; the laboratory's own interval still governs.</p>
       <div id="hd-labs"></div>
       <datalist id="hd-lab-names">
@@ -122,7 +128,7 @@
     </section>
 
     <section class="hd-card">
-      <div class="hd-card-head"><h2>4 · A photograph</h2><span class="tag">optional</span></div>
+      <div class="hd-card-head"><h2>3 · A photograph</h2><span class="tag">optional</span></div>
       <p class="sub">Up to two photographs, resized in this browser before they are sent. Do not photograph anything you would not want a clinician to store.</p>
       <label class="btn ghost small" for="hd-photos">Choose photographs</label>
       <input id="hd-photos" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
@@ -131,7 +137,6 @@
 
     <section class="hd-card hd-consent">
       <p class="sub">Your answers and photographs are stored on this site's server so a clinician can review them, and you can delete the case from your own page at any time.</p>
-      <p class="hd-boundary">Not a diagnosis. Not a medical device. Nothing here is certified.</p>
     </section>
 
     <div class="actions">

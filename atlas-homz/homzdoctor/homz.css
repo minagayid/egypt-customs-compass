@@ -199,3 +199,56 @@
    and an English excerpt keeps its own full stop. */
 [dir="rtl"] .mono { direction: ltr; unicode-bidi: isolate; text-align: right; }
 [dir="rtl"] .sub, [dir="rtl"] .fine { unicode-bidi: plaintext; }
+
+/* The red-flag line. It sits above everything on both pages and is the loudest
+   thing on the screen on purpose: this is the line that decides whether someone
+   waits for an appointment or goes to a hospital today. */
+.hd-emergency {
+  margin: 14px 0 0;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  border: 2px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+.hd-emergency[data-level="urgent"] {
+  border-width: 1.5px;
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.hd-emergency-head {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 750;
+  letter-spacing: -.01em;
+  color: var(--danger);
+}
+.hd-emergency[data-level="urgent"] .hd-emergency-head { color: var(--gold); }
+.hd-emergency p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.5; }
+.hd-emergency p.sub { margin-bottom: 0; font-size: 12.5px; color: var(--ink-2); }
+
+/* What the page read out of the sentence, shown before it is sent. */
+.hd-read {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px dashed var(--line-2);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.hd-read-head {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.hd-read-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14px; }
+.hd-read-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.hd-read-list .sub { font-size: 12px; }
+.hd-read .sub { font-size: 12.5px; }
+
+#hd-story { min-height: 122px; font-size: 15px; line-height: 1.5; }
+.hd-more summary { cursor: pointer; font-weight: 650; font-size: 1rem; }
+.hd-more[open] summary { margin-bottom: 4px; }
+.hd-check { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 44px; margin-top: 6px; }
+.hd-check input { width: 20px; height: 20px; flex: none; }
+.hd-story-text { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }

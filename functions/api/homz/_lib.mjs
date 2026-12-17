@@ -290,9 +290,25 @@ export const HAVE = ['photos', 'labs', 'meds', 'history'];
 const text = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
 const lines = (value, max) => String(value == null ? '' : value).split(/\r?\n/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, max);
 
+// A date the person gave for an appointment they already hold. Kept as a plain
+// YYYY-MM-DD so it cannot drift with a timezone, and refused rather than
+// coerced when it is not a real date.
+function appointmentDate(raw) {
+  const value = String(raw == null ? '' : raw).trim();
+  if (!value) return '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+  const date = new Date(value + 'T00:00:00Z');
+  if (Number.isNaN(date.getTime())) return '';
+  if (date.toISOString().slice(0, 10) !== value) return '';
+  return value;
+}
+
 export function validateIntake(input) {
   const source = input && typeof input === 'object' ? input : {};
   const intake = {
+    story: text(source.story, 1200),
+    appointment: appointmentDate(source.appointment),
+    no_appointment: Boolean(source.no_appointment),
     age: AGE_BANDS.includes(source.age) ? source.age : '',
     sex: SEXES.includes(source.sex) ? source.sex : '',
     main: text(source.main, 240),
@@ -307,6 +323,7 @@ export function validateIntake(input) {
     history: text(source.history, 240),
     have: Array.isArray(source.have) ? [...new Set(source.have.filter((s) => HAVE.includes(s)))] : [],
   };
+  if (!intake.main && intake.story) intake.main = intake.story.slice(0, 240);
   if (!intake.main) throw new BadInput('A main concern is required.');
   if (!intake.age) throw new BadInput('Choose an age band.');
   if (!intake.duration) throw new BadInput('Choose how long the concern has been going on.');
@@ -683,6 +700,8 @@ export function caseSummary(record) {
     updated_at: record.updated_at,
     status: record.status,
     main: record.intake.main,
+    triage: record.triage ? record.triage.level : '',
+    appointment: record.intake.appointment || '',
     age: record.intake.age,
     sex: record.intake.sex,
     duration: record.intake.duration,

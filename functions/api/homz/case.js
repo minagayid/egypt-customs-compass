@@ -2,6 +2,8 @@ import {
   BadInput, StoreMissing, caseSummary, completeness, deleteCase, getCase, getKV, guard, interpretLabs,
   json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
 } from './_lib.mjs';
+import { screen } from './redflags.mjs';
+import { readStory } from './story-parse.mjs';
 
 async function loadAuthorised(env, id, token) {
   const record = await getCase(env, id);
@@ -32,6 +34,8 @@ export async function onRequestPatch({ request, env }) {
     if (record.status === 'approved') return fail(409, 'already_approved', 'This case is already approved. Start a new case if something has changed.');
     const intake = validateIntake(body.intake);
     const labsInput = validateLabs(body.labs);
+    const story = intake.story || intake.main;
+    const triage = screen(story, { age: intake.age });
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
     const meds = intake.meds.length ? await lookupMedicines(intake.meds) : { rows: [], interactions: [], steps: [] };
     const now = new Date().toISOString();
@@ -39,6 +43,8 @@ export async function onRequestPatch({ request, env }) {
     const updated = {
       ...record,
       intake,
+      triage,
+      story_read: readStory(story),
       labs,
       medicines: meds,
       revision: (record.revision || 1) + 1,

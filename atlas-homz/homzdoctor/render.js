@@ -33,12 +33,18 @@ const T = {
     statusApproved: 'Reviewed and approved by a clinician',
     statusCorrections: 'A clinician has asked for corrections',
     'statusNote.waiting': 'Your case is saved. No clinician is on call, so nobody will reply on this page. If you are worried, or it gets worse, contact a doctor or your local emergency number now. You can print this page and take it with you.',
+    'statusNote.waitingEmergency': 'The case is saved, and it was flagged as an emergency when it was written. Do not wait for a review on this page: call the emergency number above, or go to the nearest emergency department now. You can print this page and take it with you.',
     'statusNote.approved': 'A clinician has read this case and approved it as complete. Their note is below.',
     'statusNote.corrections': 'A clinician has read this case and listed what needs correcting. Fix those and send it back.',
     secPresentation: 'Presentation', secSymptoms: 'Symptoms', secMedicines: 'Medicines',
     secLabs: 'Lab values', secPhotos: 'Photographs', secMissing: 'What is still missing',
     secQuestions: 'Questions to bring to the visit', secProvenance: 'What this page did, and where it looked',
-    secReview: 'Clinician review',
+    secReview: 'Clinician review', secTriage: 'Emergency check',
+    lAppointment: 'Appointment', lStory: 'In their words', noAppointment: 'No appointment given',
+    triageEmergency: 'This was flagged as an emergency', triageUrgent: 'This was flagged as needing care today',
+    triageNone: 'No warning pattern was found in the words typed', triageRoutine: 'No warning pattern found',
+    triageCaveat: 'The check reads the words against a fixed list of warning patterns in Arabic and English. It is a prompt to seek care, not a diagnosis, it cannot catch everything, and a case with no flag is not a case that is safe.',
+    lScreened: 'Screened at', lPatterns: 'Patterns matched',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
     lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
     lAllergy: 'Allergies', lHistory: 'Long-term conditions', lValue: 'Value', lInterval: 'Interval applied', lRead: 'Reading',
@@ -86,12 +92,18 @@ const T = {
     statusApproved: 'الدكتور راجعها واعتمدها',
     statusCorrections: 'الدكتور طلب تصحيحات',
     'statusNote.waiting': 'الحالة اتحفظت. مفيش دكتور متاح دلوقتي، يعني محدش هيرد هنا. لو قلقان أو الحالة بتزيد، كلّم دكتور أو اتصل بالإسعاف دلوقتي. تقدر تطبع الصفحة وتاخدها معاك.',
+    'statusNote.waitingEmergency': 'الحالة اتحفظت، واتحط عليها علامة طارئ وقت ما اتكتبت. ما تستناش مراجعة هنا: اتصل بالرقم اللي فوق أو روح أقرب استقبال طوارئ دلوقتي. تقدر تطبع الصفحة وتاخدها معاك.',
     'statusNote.approved': 'الدكتور قرا الحالة واعتمدها كاملة. ملاحظته تحت.',
     'statusNote.corrections': 'الدكتور قرا الحالة وكتب اللي محتاج تصحيح. صحّحه وابعتها تاني.',
     secPresentation: 'العرض', secSymptoms: 'الأعراض', secMedicines: 'الأدوية',
     secLabs: 'التحاليل', secPhotos: 'الصور', secMissing: 'اللي لسه ناقص',
     secQuestions: 'أسئلة تاخدها معاك للزيارة', secProvenance: 'الصفحة عملت إيه، وبصّت فين',
-    secReview: 'مراجعة الدكتور',
+    secReview: 'مراجعة الدكتور', secTriage: 'فحص الطوارئ',
+    lAppointment: 'الموعد', lStory: 'بكلامه', noAppointment: 'مفيش موعد مكتوب',
+    triageEmergency: 'اتحط عليه علامة طارئ', triageUrgent: 'اتحط عليه علامة محتاج رعاية النهاردة',
+    triageNone: 'مفيش كلمة إنذار اتلقت في الكلام المكتوب', triageRoutine: 'مفيش تنبيه',
+    triageCaveat: 'الفحص بيدوّر على كلمات معيّنة في قايمة ثابتة بالعربي والإنجليزي. ده تنبيه إنك تدور على رعاية، مش تشخيص، ومش بيمسك كل حاجة، والحالة اللي من غير تنبيه مش معناها إنها سليمة.',
+    lScreened: 'اتفحصت', lPatterns: 'كلمات اتلقت',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
     lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
@@ -135,9 +147,35 @@ function rows(pairs) {
   return pairs.filter((p) => p && p[1]).map(([label, value]) => `<dt>${esc(label)}</dt><dd>${value}</dd>`).join('');
 }
 
+// The red-flag line, above everything else on the page, in the same words the
+// person saw while typing. It is drawn from the stored screening, so a case that
+// was flagged stays flagged after a reload, in the queue, and in print.
+export function triageBanner(record) {
+  const triage = record && record.triage;
+  if (!triage || !triage.level || triage.level === 'routine') return '';
+  const emergency = triage.level === 'emergency';
+  const head = emergency ? t('triageEmergency') : t('triageUrgent');
+  const line = emergency
+    ? (lang === 'ar'
+      ? 'اتصل بـ١٢٣ دلوقتي لو انت في مصر (١١٢ في أوروبا، ٩١١ في أمريكا وكندا، ٩٩٩ في بريطانيا)، أو روح أقرب استقبال طوارئ. ما تستناش المراجعة ولا الموعد.'
+      : 'Call 123 now if you are in Egypt (112 in the EU, 911 in the US and Canada, 999 in the UK), or go to the nearest emergency department. Do not wait for the review or for the appointment.')
+    : (lang === 'ar'
+      ? 'محتاج رعاية النهاردة. كلّم دكتور أو عيادة النهاردة بدل ما تستنى الموعد.'
+      : 'This may need care today. Contact a doctor or a clinic today rather than waiting for the appointment.');
+  return `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
+  <p class="hd-emergency-head">${esc(head)}</p>
+  <p>${esc(line)}</p>
+  <p class="sub">${esc(t('triageCaveat'))}</p>
+</div>`;
+}
+
 export function statusBanner(record) {
   const status = record.status || 'waiting';
-  const note = t('statusNote.' + status);
+  const flagged = record.triage && record.triage.level === 'emergency';
+  // "saved for review, nobody will reply on this page" is the truth for an
+  // ordinary case and the wrong sentence for an emergency, where waiting is the
+  // thing that kills people. The note says the true thing for each.
+  const note = status === 'waiting' && flagged ? t('statusNote.waitingEmergency') : t('statusNote.' + status);
   return `<div class="hd-banner" data-status="${esc(status)}">
   <span class="hd-dot" aria-hidden="true"></span>
   <div><b>${esc(t('status' + status.charAt(0).toUpperCase() + status.slice(1)))}</b><p>${esc(note)}</p></div>
@@ -151,11 +189,17 @@ export function renderCase(record, options = {}) {
   const review = record.review;
   const out = [];
 
+  if (intake.story) {
+    out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('lStory'))}</h2></div>
+    <p class="hd-story-text" dir="auto">${esc(intake.story)}</p></section>`);
+  }
+
   out.push(`<section class="hd-card">
   <div class="hd-card-head"><h2>${esc(t('secPresentation'))}</h2>
   <span class="tag">${esc(t('lRevision'))} ${esc(record.revision || 1)}</span></div>
   <dl class="kv hd-kv">${rows([
-    [t('lMain'), esc(intake.main || t('notGiven'))],
+    intake.story ? null : [t('lMain'), esc(intake.main || t('notGiven'))],
+    [t('lAppointment'), intake.appointment ? esc(intake.appointment) : (intake.no_appointment ? esc(t('noAppointment')) : '')],
     [t('lAge'), esc(t('age.' + intake.age) || t('notGiven'))],
     [t('lSex'), intake.sex ? esc(t('sex.' + intake.sex)) : ''],
     [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
@@ -222,7 +266,7 @@ export function renderCase(record, options = {}) {
   // The step decides the service that answered it, so a case stored before a
   // lookup moved still names the right one.
   const arDigits = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-  const AR_SOURCE = { 'this form': 'الاستمارة دي', 'typical adult reference intervals': 'مديات مرجعية للكبار', 'uploaded photographs': 'الصور المرفوعة' };
+  const AR_SOURCE = { 'this form': 'الاستمارة دي', 'the sentence you wrote': 'الجملة اللي كتبتها', 'typical adult reference intervals': 'مديات مرجعية للكبار', 'uploaded photographs': 'الصور المرفوعة' };
   const AR_DETAIL = { 'validated on the server': 'اتأكدت على السيرفر' };
   const stepSource = (p) => {
     const step = String(p.step || '');
@@ -253,6 +297,16 @@ export function renderCase(record, options = {}) {
       [t('lNote'), esc(review.note || t('none'))],
     ])}</dl>
     ${corrections ? `<h3 class="hd-sub">${esc(t('lCorrections'))}</h3><ul class="dlist">${corrections}</ul>` : ''}</section>`);
+  }
+
+  if (record.triage) {
+    const matched = (record.triage.matches || []).map((m) => (lang === 'ar' ? m.ar : m.en)).filter(Boolean);
+    out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secTriage'))}</h2>
+    <span class="hd-flag" data-flag="${record.triage.level === 'emergency' ? 'high' : record.triage.level === 'urgent' ? 'unknown' : 'normal'}">${esc(t('triage' + (record.triage.level || 'none').charAt(0).toUpperCase() + (record.triage.level || 'none').slice(1)))}</span></div>
+    <dl class="kv hd-kv">${rows([
+      [t('lScreened'), esc(when(record.triage.screened_at))],
+      [t('lPatterns'), esc(matched.length ? matched.join(' · ') : t('triageNone'))],
+    ])}</dl></section>`);
   }
 
   out.push(`<p class="sub hd-boundary">${esc(t('notDiagnosis'))}</p>`);
