@@ -102,7 +102,8 @@ PROJECTS['genopedia'] = dict(name='GenoPedia', cat='Protein-Einträge',
      'Die Sequenz lässt sich kopieren und als FASTA herunterladen, der ganze Eintrag als reiner Text für Notizen kopieren, und jeder Eintrag verlinkt weiterhin auf den UniProt-Eintrag selbst, also auf die maßgebliche Quelle.']),
     ('Was sie nicht tut', ['Sie ist kein klinisches oder diagnostisches Werkzeug und sagt nichts über die Gesundheit einer Person aus.',
      'Sie interpretiert keine Varianten, sagt keine Struktur voraus und ersetzt keinen genetischen Befund.',
-     'UniProt aktualisiert seine Einträge laufend; das Datum der Abfrage steht auf dem Bildschirm.']),
+     'UniProt aktualisiert seine Einträge laufend; das Datum der Abfrage steht auf dem Bildschirm.',
+     'Die Zahlen auf dem Bildschirm zählen geprüfte menschliche Einträge, nicht alle Proteine in UniProt; ohne den Filter für geprüfte Einträge ändern sich die Zahlen.']),
     ('Woher die Daten kommen', ['UniProt REST-API, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, ohne Schlüssel.',
      'Die Eintragsseiten auf uniprot.org führen die Kuratierungsgeschichte und die Zitate.'])])
 

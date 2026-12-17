@@ -100,7 +100,8 @@ PROJECTS['genopedia'] = dict(name='GenoPedia', cat='蛋白卡片',
      '序列可以复制并下载为 FASTA，整张卡片可以复制成纯文本做笔记，每条记录仍然链接到 UniProt 自己的条目，也就是原始出处。']),
     ('它不做什么', ['这不是临床或诊断工具，也不对任何人的健康状况作任何断言。',
      '它不解读变异，不预测结构，也不替代基因报告。',
-     'UniProt 会持续更新条目；查询日期显示在屏幕上。']),
+     'UniProt 会持续更新条目；查询日期显示在屏幕上。',
+     '屏幕上的数字是已审阅的人类条目数，不是 UniProt 的全部蛋白质数；关掉“已审阅”筛选，数字就会变。']),
     ('数据从哪来', ['UniProt API，<a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>，无需密钥。',
      'uniprot.org 上的条目页面带有审核历史和链接。'])])
 

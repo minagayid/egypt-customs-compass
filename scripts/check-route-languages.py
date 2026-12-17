@@ -22,8 +22,8 @@ LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 EXEMPT = {
     # Clinical intake: a mistranslated symptom question is worse than an English
     # one, so it stays English and Arabic and the page linking to it says so.
-    'homzdoctor/app/': 'clinical intake, English and Arabic by decision',
-    'homzdoctor/clinic/': 'clinician review, English and Arabic by decision',
+    'homzdoctor/app/': 'clinical intake: English and Arabic by decision, because a mistranslated clinical screen is worse than an English one',
+    'homzdoctor/clinic/': 'clinician review: English and Arabic by decision, same reason as the intake app, and the HomzDoctor page says so before the link',
 }
 
 

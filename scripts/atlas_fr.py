@@ -100,7 +100,8 @@ PROJECTS['genopedia'] = dict(name='GenoPedia', cat='Fiches de protéines',
      'La séquence se copie et se télécharge en FASTA, la fiche entière se copie en texte brut pour vos notes, et chaque fiche renvoie toujours à l’entrée UniProt elle-même, qui fait référence.']),
     ('Ce qu’elle ne fait pas', ['Ce n’est pas un outil clinique ni diagnostique, et elle n’affirme rien sur la santé d’une personne.',
      'Elle n’interprète pas les variants, ne prédit pas la structure et ne remplace pas un compte rendu génétique.',
-     'UniProt met ses fiches à jour en continu ; la date de la requête s’affiche à l’écran.']),
+     'UniProt met ses fiches à jour en continu ; la date de la requête s’affiche à l’écran.',
+     'Les nombres à l’écran comptent les fiches humaines relues, pas toutes les protéines d’UniProt ; si vous retirez le filtre des fiches relues, les nombres changent.']),
     ('D’où viennent les données', ['API REST d’UniProt, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, sans clé.',
      'Les pages de fiches sur uniprot.org portent l’historique de curation et les citations.'])])
 
