@@ -17,19 +17,19 @@
     f_all:'All leads', f_stl:'STL intake advertised', search:'Search by name', status:'Status in workbook', optin:'No opt-in verified', routing:'Not ready',
     src:'Source', checked:'Checked', claim:'Workbook note (original text)', count:'{n} of {t} leads', formats:'Formats', city:'Area', unk:'not listed', lang:'Language',
     foot:'Research tool. Not a medical device. Numbering uses fixed tables; lab data comes from DentaLoop Final.xlsx (checked 3 to 9 Dec 2026).' };
-  S.ar = { name:'العربية', title:'Denta Lab', sub:'ترقيم الأسنان وباني الحالة وفحص ملف سكان',
-    det:'هذه الصفحة هي الجزء الحتمي: جداول ثابتة بدون نموذج ذكاء اصطناعي. تحوّل أرقام الأسنان وتبني قائمة الحالة. لا تقرأ الأشعة ولا تكتشف الأسنان في الصورة.',
-    conv:'حوّل رقم سنّ', system:'نظام الترقيم', fdi:'FDI', universal:'العالمي', palmer:'بالمر', input:'السن', ph:'مثلًا 16 أو 3 أو UR6',
-    invalid:'ليس سنًّا صحيحًا في هذا النظام.', type:'النوع', arch:'الفك', upper:'العلوي', lower:'السفلي', primary:'لبني', permanent:'دائم',
+  S.ar = { name:'العربية', title:'Denta Lab', sub:'ترقيم الأسنان، وإنشاء الحالة، وفحص ملف المسح',
+    det:'هذا الجزء يعمل بقواعد ثابتة: جداول محسوبة، وبدون أي نموذج ذكاء اصطناعي. يحوّل أرقام الأسنان ويبني قائمة الحالة. لا يقرأ الأشعة ولا يكتشف الأسنان في الصورة.',
+    conv:'تحويل رقم السن', system:'نظام الترقيم', fdi:'FDI', universal:'العالمي', palmer:'بالمر', input:'السن', ph:'مثلًا 16 أو 3 أو UR6',
+    invalid:'ليس سنًّا صحيحًا في هذا النظام.', type:'النوع', arch:'الفك', upper:'العلوي', lower:'السفلي', primary:'أسنان لبنية', permanent:'أسنان دائمة',
     incisor:'قاطع', canine:'ناب', premolar:'ضاحك', molar:'طاحن',
     chart:'مخطط الأسنان', chart_hint:'اضغط على السن لإضافته إلى الحالة أو إزالته.', right:'يمين المريض', left:'يسار المريض',
-    selected:'الأسنان المختارة', none:'لم يتم اختيار أسنان.', clear:'مسح',
-    cased:'بناء الحالة', role:'أنا', clinic:'عيادة', lab:'معمل', ind:'نوع العمل', crown:'تاج', bridge:'جسر', inlay:'حشوة داخلية / خارجية', veneer:'قشرة', other:'أخرى',
-    stl:'ملف المسح (STL)', stl_local:'يُقرأ الملف داخل متصفحك فقط. لا يُرفع ولا يُحفظ أي شيء.', stl_ok:'STL ثنائي، {n} مثلث، {kb} كيلوبايت.', stl_ascii:'STL نصي، {n} وجه، {kb} كيلوبايت.', stl_bad:'هذا لا يبدو ملف STL.',
+    selected:'الأسنان المختارة', none:'لم يتم اختيار أسنان.', clear:'إفراغ',
+    cased:'بيانات الحالة', role:'أنا', clinic:'عيادة', lab:'معمل', ind:'نوع العمل', crown:'تاج', bridge:'جسر', inlay:'حشوة داخلية / خارجية', veneer:'قشرة', other:'أخرى',
+    stl:'ملف المسح (STL)', stl_local:'يُقرأ الملف داخل متصفحك فقط. لا يُرفع ولا يُحفظ أي شيء.', stl_ok:'STL ثنائي، عدد المثلثات {n}، {kb} كيلوبايت.', stl_ascii:'STL نصي، عدد الأوجه {n}، {kb} كيلوبايت.', stl_bad:'هذا لا يبدو ملف STL صالحًا.',
     w_bridge_n:'الجسر يحتاج ثلاثة أسنان على الأقل في الحالة.', w_bridge_a:'الجسر يمتد في فك واحد، وهذه الأسنان في الفكين.', w_mix:'الحالة تخلط بين أسنان لبنية ودائمة.',
-    summary:'ملخص الحالة', copy:'نسخ', copied:'تم النسخ', s_role:'من', s_ind:'نوع العمل', s_teeth:'الأسنان (FDI / عالمي / بالمر)', s_file:'المسح', s_none:'لا يوجد ملف',
+    summary:'ملخص الحالة', copy:'نسخ', copied:'تم النسخ', s_role:'الجهة', s_ind:'نوع العمل', s_teeth:'الأسنان (FDI / عالمي / بالمر)', s_file:'المسح', s_none:'لا يوجد ملف',
     labs:'قائمة المعامل', labs_warn:'هذه قائمة عملاء محتملين من ملف بحث، وليست شركاء. لم يوافق أي معمل هنا على استقبال حالات، ولا يوجد معمل جاهز للتوجيه. تواصل مع المعمل بنفسك قبل إرسال أي شيء.',
-    f_all:'كل القائمة', f_stl:'يعلن قبول ملفات STL', search:'ابحث بالاسم', status:'الحالة في الملف', optin:'لا توجد موافقة مؤكدة', routing:'غير جاهز',
+    f_all:'الكل', f_stl:'يعلن قبول ملفات STL', search:'ابحث بالاسم', status:'الحالة في الملف', optin:'لا توجد موافقة مؤكدة', routing:'غير جاهز',
     src:'المصدر', checked:'تاريخ الفحص', claim:'ملاحظة الملف (النص الأصلي)', count:'{n} من {t}', formats:'الصيغ', city:'المنطقة', unk:'غير مذكور', lang:'اللغة',
     foot:'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة، وبيانات المعامل من DentaLoop Final.xlsx (فُحصت من 3 إلى 9 ديسمبر 2026).' };
   S.fr = { name:'Français', title:'Denta Lab', sub:'Numérotation des dents, dossier de cas et vérification d’un fichier de scan',
@@ -126,7 +126,7 @@
   // The lab list is outreach data. It is not published with this page, so every
   // locale says that in its own words instead of showing an empty panel.
   S.en.labs_private = 'The lab list is not published here. It is 45 rows taken from public listings, no lab has agreed to receive cases and no opt-in is verified, so it stays in private storage and is never part of this page.';
-  S.ar.labs_private = 'قائمة المعامل مش منشورة هنا. هي ٤٥ صف من إعلانات عامة، ولا معمل وافق على استقبال حالات ولا فيه موافقة متحقق منها، فبتفضل في تخزين خاص ومش جزء من الصفحة دي.';
+  S.ar.labs_private = 'قائمة المعامل غير منشورة هنا. هي ٤٥ صفًا من إعلانات عامة، ولم يوافق أي معمل على استقبال حالات، ولا توجد موافقة موثقة، لذا تبقى في تخزين خاص وليست جزءًا من هذه الصفحة.';
   S.fr.labs_private = 'La liste des laboratoires n’est pas publiée ici. Ce sont 45 lignes tirées d’annonces publiques : aucun laboratoire n’a accepté de recevoir des cas et aucun consentement n’est vérifié, elle reste donc dans un stockage privé et ne fait jamais partie de cette page.';
   S.es.labs_private = 'La lista de laboratorios no se publica aquí. Son 45 filas tomadas de anuncios públicos: ningún laboratorio ha aceptado recibir casos y ningún consentimiento está verificado, así que se queda en almacenamiento privado y no forma parte de esta página.';
   S.de.labs_private = 'Die Labliste wird hier nicht veröffentlicht. Es sind 45 Zeilen aus öffentlichen Anzeigen: kein Labor hat zugestimmt, Fälle zu erhalten, und keine Einwilligung ist geprüft. Sie bleibt in einem privaten Speicher und ist nie Teil dieser Seite.';
@@ -135,7 +135,7 @@
   S['zh-hans'].labs_private = '技工所名单不在此发布。这些是来自公开信息的 45 条记录：没有任何技工所同意接收病例，也没有经过核实的同意，因此名单保存在私有存储中，不属于本页面。';
 
   S.en.foot_private = 'Research tool. Not a medical device. Numbering uses fixed tables. The lab list is held privately and is not part of this page.';
-  S.ar.foot_private = 'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة. قائمة المعامل محفوطة بشكل خاص ومش جزء من الصفحة دي.';
+  S.ar.foot_private = 'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة. قائمة المعامل محفوظة بشكل خاص وليست جزءًا من هذه الصفحة.';
   S.fr.foot_private = 'Outil de recherche, pas un dispositif médical. La numérotation vient de tables fixes. La liste des laboratoires est conservée en privé et ne fait pas partie de cette page.';
   S.es.foot_private = 'Herramienta de investigación, no un producto sanitario. La numeración usa tablas fijas. La lista de laboratorios se guarda en privado y no forma parte de esta página.';
   S.de.foot_private = 'Forschungswerkzeug, kein Medizinprodukt. Die Nummerierung nutzt feste Tabellen. Die Labliste wird privat gehalten und ist nicht Teil dieser Seite.';
@@ -158,13 +158,13 @@
          why_degenerate:'The triangles have no area, so there is no surface to read.'},
     ar: {w_empty:'لا توجد أسنان مختارة، لذا لا يوجد ما يُنسخ.',
          copy_blocked:'اختر سنًا واحدًا على الأقل لنسخ الحالة.',
-         checks:'تحقق من الآتي', s_ref:'مرجع المسح',
+         checks:'بنود تحتاج إلى تأكيد', s_ref:'مرجع المسح',
          stl_limit:'ملفات STL فقط، حتى 5 ميجابايت. تُقرأ الإحداثيات بالمليمتر. لا يُرفع أي شيء.',
-         stl_box:'المدى {x} × {y} × {z} مم.',
+         stl_box:'الأبعاد {x} × {y} × {z} مم.',
          why_size:'حجم الملف يتجاوز 5 ميجابايت.',
-         why_struct:'الملف ليس STL سليم البنية: البنية تتوقف قبل أن تكتمل.',
-         why_coords:'إحداثي مفقود أو ليس رقمًا أو بعيد جدًا عن مسح أسنان.',
-         why_degenerate:'المثلثات بلا مساحة، فلا يوجد سطح يُقرأ.'},
+         why_struct:'بنية الملف غير مكتملة: الملف يتوقف قبل أن يكتمل.',
+         why_coords:'أحد الإحداثيات مفقود أو ليس رقمًا أو يقع بعيدًا جدًا عن نطاق مسح الأسنان.',
+         why_degenerate:'لا توجد مساحة للمثلثات، فلا يوجد سطح يمكن قراءته.'},
     fr: {w_empty:'Aucune dent sélectionnée : il n’y a rien à copier.',
          copy_blocked:'Sélectionnez au moins une dent pour copier le cas.',
          checks:'Points à confirmer', s_ref:'Réf. du scan',

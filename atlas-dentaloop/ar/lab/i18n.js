@@ -17,19 +17,19 @@
     f_all:'All leads', f_stl:'STL intake advertised', search:'Search by name', status:'Status in workbook', optin:'No opt-in verified', routing:'Not ready',
     src:'Source', checked:'Checked', claim:'Workbook note (original text)', count:'{n} of {t} leads', formats:'Formats', city:'Area', unk:'not listed', lang:'Language',
     foot:'Research tool. Not a medical device. Numbering uses fixed tables; lab data comes from DentaLoop Final.xlsx (checked 3 to 9 Dec 2026).' };
-  S.ar = { name:'العربية', title:'Denta Lab', sub:'ترقيم الأسنان وباني الحالة وفحص ملف سكان',
-    det:'هذه الصفحة هي الجزء الحتمي: جداول ثابتة بدون نموذج ذكاء اصطناعي. تحوّل أرقام الأسنان وتبني قائمة الحالة. لا تقرأ الأشعة ولا تكتشف الأسنان في الصورة.',
-    conv:'حوّل رقم سنّ', system:'نظام الترقيم', fdi:'FDI', universal:'العالمي', palmer:'بالمر', input:'السن', ph:'مثلًا 16 أو 3 أو UR6',
-    invalid:'ليس سنًّا صحيحًا في هذا النظام.', type:'النوع', arch:'الفك', upper:'العلوي', lower:'السفلي', primary:'لبني', permanent:'دائم',
+  S.ar = { name:'العربية', title:'Denta Lab', sub:'ترقيم الأسنان، وإنشاء الحالة، وفحص ملف المسح',
+    det:'هذا الجزء يعمل بقواعد ثابتة: جداول محسوبة، وبدون أي نموذج ذكاء اصطناعي. يحوّل أرقام الأسنان ويبني قائمة الحالة. لا يقرأ الأشعة ولا يكتشف الأسنان في الصورة.',
+    conv:'تحويل رقم السن', system:'نظام الترقيم', fdi:'FDI', universal:'العالمي', palmer:'بالمر', input:'السن', ph:'مثلًا 16 أو 3 أو UR6',
+    invalid:'ليس سنًّا صحيحًا في هذا النظام.', type:'النوع', arch:'الفك', upper:'العلوي', lower:'السفلي', primary:'أسنان لبنية', permanent:'أسنان دائمة',
     incisor:'قاطع', canine:'ناب', premolar:'ضاحك', molar:'طاحن',
     chart:'مخطط الأسنان', chart_hint:'اضغط على السن لإضافته إلى الحالة أو إزالته.', right:'يمين المريض', left:'يسار المريض',
-    selected:'الأسنان المختارة', none:'لم يتم اختيار أسنان.', clear:'مسح',
-    cased:'بناء الحالة', role:'أنا', clinic:'عيادة', lab:'معمل', ind:'نوع العمل', crown:'تاج', bridge:'جسر', inlay:'حشوة داخلية / خارجية', veneer:'قشرة', other:'أخرى',
-    stl:'ملف المسح (STL)', stl_local:'يُقرأ الملف داخل متصفحك فقط. لا يُرفع ولا يُحفظ أي شيء.', stl_ok:'STL ثنائي، {n} مثلث، {kb} كيلوبايت.', stl_ascii:'STL نصي، {n} وجه، {kb} كيلوبايت.', stl_bad:'هذا لا يبدو ملف STL.',
+    selected:'الأسنان المختارة', none:'لم يتم اختيار أسنان.', clear:'إفراغ',
+    cased:'بيانات الحالة', role:'أنا', clinic:'عيادة', lab:'معمل', ind:'نوع العمل', crown:'تاج', bridge:'جسر', inlay:'حشوة داخلية / خارجية', veneer:'قشرة', other:'أخرى',
+    stl:'ملف المسح (STL)', stl_local:'يُقرأ الملف داخل متصفحك فقط. لا يُرفع ولا يُحفظ أي شيء.', stl_ok:'STL ثنائي، عدد المثلثات {n}، {kb} كيلوبايت.', stl_ascii:'STL نصي، عدد الأوجه {n}، {kb} كيلوبايت.', stl_bad:'هذا لا يبدو ملف STL صالحًا.',
     w_bridge_n:'الجسر يحتاج ثلاثة أسنان على الأقل في الحالة.', w_bridge_a:'الجسر يمتد في فك واحد، وهذه الأسنان في الفكين.', w_mix:'الحالة تخلط بين أسنان لبنية ودائمة.',
-    summary:'ملخص الحالة', copy:'نسخ', copied:'تم النسخ', s_role:'من', s_ind:'نوع العمل', s_teeth:'الأسنان (FDI / عالمي / بالمر)', s_file:'المسح', s_none:'لا يوجد ملف',
+    summary:'ملخص الحالة', copy:'نسخ', copied:'تم النسخ', s_role:'الجهة', s_ind:'نوع العمل', s_teeth:'الأسنان (FDI / عالمي / بالمر)', s_file:'المسح', s_none:'لا يوجد ملف',
     labs:'قائمة المعامل', labs_warn:'هذه قائمة عملاء محتملين من ملف بحث، وليست شركاء. لم يوافق أي معمل هنا على استقبال حالات، ولا يوجد معمل جاهز للتوجيه. تواصل مع المعمل بنفسك قبل إرسال أي شيء.',
-    f_all:'كل القائمة', f_stl:'يعلن قبول ملفات STL', search:'ابحث بالاسم', status:'الحالة في الملف', optin:'لا توجد موافقة مؤكدة', routing:'غير جاهز',
+    f_all:'الكل', f_stl:'يعلن قبول ملفات STL', search:'ابحث بالاسم', status:'الحالة في الملف', optin:'لا توجد موافقة مؤكدة', routing:'غير جاهز',
     src:'المصدر', checked:'تاريخ الفحص', claim:'ملاحظة الملف (النص الأصلي)', count:'{n} من {t}', formats:'الصيغ', city:'المنطقة', unk:'غير مذكور', lang:'اللغة',
     foot:'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة، وبيانات المعامل من DentaLoop Final.xlsx (فُحصت من 3 إلى 9 ديسمبر 2026).' };
   S.fr = { name:'Français', title:'Denta Lab', sub:'Numérotation des dents, dossier de cas et vérification d’un fichier de scan',
@@ -126,7 +126,7 @@
   // The lab list is outreach data. It is not published with this page, so every
   // locale says that in its own words instead of showing an empty panel.
   S.en.labs_private = 'The lab list is not published here. It is 45 rows taken from public listings, no lab has agreed to receive cases and no opt-in is verified, so it stays in private storage and is never part of this page.';
-  S.ar.labs_private = 'قائمة المعامل مش منشورة هنا. هي ٤٥ صف من إعلانات عامة، ولا معمل وافق على استقبال حالات ولا فيه موافقة متحقق منها، فبتفضل في تخزين خاص ومش جزء من الصفحة دي.';
+  S.ar.labs_private = 'قائمة المعامل غير منشورة هنا. هي ٤٥ صفًا من إعلانات عامة، ولم يوافق أي معمل على استقبال حالات، ولا توجد موافقة موثقة، لذا تبقى في تخزين خاص وليست جزءًا من هذه الصفحة.';
   S.fr.labs_private = 'La liste des laboratoires n’est pas publiée ici. Ce sont 45 lignes tirées d’annonces publiques : aucun laboratoire n’a accepté de recevoir des cas et aucun consentement n’est vérifié, elle reste donc dans un stockage privé et ne fait jamais partie de cette page.';
   S.es.labs_private = 'La lista de laboratorios no se publica aquí. Son 45 filas tomadas de anuncios públicos: ningún laboratorio ha aceptado recibir casos y ningún consentimiento está verificado, así que se queda en almacenamiento privado y no forma parte de esta página.';
   S.de.labs_private = 'Die Labliste wird hier nicht veröffentlicht. Es sind 45 Zeilen aus öffentlichen Anzeigen: kein Labor hat zugestimmt, Fälle zu erhalten, und keine Einwilligung ist geprüft. Sie bleibt in einem privaten Speicher und ist nie Teil dieser Seite.';
@@ -135,13 +135,95 @@
   S['zh-hans'].labs_private = '技工所名单不在此发布。这些是来自公开信息的 45 条记录：没有任何技工所同意接收病例，也没有经过核实的同意，因此名单保存在私有存储中，不属于本页面。';
 
   S.en.foot_private = 'Research tool. Not a medical device. Numbering uses fixed tables. The lab list is held privately and is not part of this page.';
-  S.ar.foot_private = 'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة. قائمة المعامل محفوطة بشكل خاص ومش جزء من الصفحة دي.';
+  S.ar.foot_private = 'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة. قائمة المعامل محفوظة بشكل خاص وليست جزءًا من هذه الصفحة.';
   S.fr.foot_private = 'Outil de recherche, pas un dispositif médical. La numérotation vient de tables fixes. La liste des laboratoires est conservée en privé et ne fait pas partie de cette page.';
   S.es.foot_private = 'Herramienta de investigación, no un producto sanitario. La numeración usa tablas fijas. La lista de laboratorios se guarda en privado y no forma parte de esta página.';
   S.de.foot_private = 'Forschungswerkzeug, kein Medizinprodukt. Die Nummerierung nutzt feste Tabellen. Die Labliste wird privat gehalten und ist nicht Teil dieser Seite.';
   S.ru.foot_private = 'Исследовательский инструмент, не медицинское изделие. Нумерация по фиксированным таблицам. Список лабораторий хранится отдельно и не является частью этой страницы.';
   S.hi.foot_private = 'शोध उपकरण, चिकित्सा उपकरण नहीं। नंबरिंग निश्चित तालिकाओं से होती है। प्रयोगशाला सूची निजी रूप से रखी जाती है और इस पृष्ठ का हिस्सा नहीं है।';
   S['zh-hans'].foot_private = '研究工具，不是医疗器械。编号来自固定对照表。技工所名单单独保存，不属于本页面。';
+
+
+  /* Added 17 Dec 2026: the copy gate and the STL structure check. Same author,
+     same unreviewed status as the rest of the translations. */
+  var X = {
+    en: {w_empty:'No teeth are selected, so there is nothing to copy.',
+         copy_blocked:'Select at least one tooth to copy the case.',
+         checks:'Checks to confirm', s_ref:'Scan ref',
+         stl_limit:'STL only, up to 5 MB. Coordinates are read as millimetres. Nothing is uploaded.',
+         stl_box:'Extent {x} × {y} × {z} mm.',
+         why_size:'The file is over the 5 MB limit.',
+         why_struct:'The file is not a well-formed STL: the structure stops before it is complete.',
+         why_coords:'A coordinate is missing, is not a number, or is far outside a dental scan.',
+         why_degenerate:'The triangles have no area, so there is no surface to read.'},
+    ar: {w_empty:'لا توجد أسنان مختارة، لذا لا يوجد ما يُنسخ.',
+         copy_blocked:'اختر سنًا واحدًا على الأقل لنسخ الحالة.',
+         checks:'بنود تحتاج إلى تأكيد', s_ref:'مرجع المسح',
+         stl_limit:'ملفات STL فقط، حتى 5 ميجابايت. تُقرأ الإحداثيات بالمليمتر. لا يُرفع أي شيء.',
+         stl_box:'الأبعاد {x} × {y} × {z} مم.',
+         why_size:'حجم الملف يتجاوز 5 ميجابايت.',
+         why_struct:'بنية الملف غير مكتملة: الملف يتوقف قبل أن يكتمل.',
+         why_coords:'أحد الإحداثيات مفقود أو ليس رقمًا أو يقع بعيدًا جدًا عن نطاق مسح الأسنان.',
+         why_degenerate:'لا توجد مساحة للمثلثات، فلا يوجد سطح يمكن قراءته.'},
+    fr: {w_empty:'Aucune dent sélectionnée : il n’y a rien à copier.',
+         copy_blocked:'Sélectionnez au moins une dent pour copier le cas.',
+         checks:'Points à confirmer', s_ref:'Réf. du scan',
+         stl_limit:'STL uniquement, jusqu’à 5 Mo. Les coordonnées sont lues en millimètres. Rien n’est envoyé.',
+         stl_box:'Étendue {x} × {y} × {z} mm.',
+         why_size:'Le fichier dépasse la limite de 5 Mo.',
+         why_struct:'Ce n’est pas un STL bien formé : la structure s’arrête avant la fin.',
+         why_coords:'Une coordonnée manque, n’est pas un nombre, ou sort largement d’un scan dentaire.',
+         why_degenerate:'Les triangles n’ont pas de surface : il n’y a rien à lire.'},
+    es: {w_empty:'No hay dientes seleccionados, así que no hay nada que copiar.',
+         copy_blocked:'Selecciona al menos un diente para copiar el caso.',
+         checks:'Comprobaciones que confirmar', s_ref:'Ref. del escaneo',
+         stl_limit:'Solo STL, hasta 5 MB. Las coordenadas se leen en milímetros. No se sube nada.',
+         stl_box:'Extensión {x} × {y} × {z} mm.',
+         why_size:'El archivo supera el límite de 5 MB.',
+         why_struct:'No es un STL bien formado: la estructura se corta antes de terminar.',
+         why_coords:'Falta una coordenada, no es un número o está muy fuera de un escaneo dental.',
+         why_degenerate:'Los triángulos no tienen área, así que no hay superficie que leer.'},
+    de: {w_empty:'Keine Zähne ausgewählt, es gibt nichts zu kopieren.',
+         copy_blocked:'Wähle mindestens einen Zahn, um den Fall zu kopieren.',
+         checks:'Zu bestätigende Prüfungen', s_ref:'Scan-Ref.',
+         stl_limit:'Nur STL, bis 5 MB. Koordinaten werden als Millimeter gelesen. Nichts wird hochgeladen.',
+         stl_box:'Ausdehnung {x} × {y} × {z} mm.',
+         why_size:'Die Datei überschreitet die Grenze von 5 MB.',
+         why_struct:'Das ist kein wohlgeformtes STL: die Struktur bricht vor dem Ende ab.',
+         why_coords:'Eine Koordinate fehlt, ist keine Zahl oder liegt weit außerhalb eines Zahnscans.',
+         why_degenerate:'Die Dreiecke haben keine Fläche, es gibt also keine Oberfläche zu lesen.'},
+    ru: {w_empty:'Зубы не выбраны, копировать нечего.',
+         copy_blocked:'Выберите хотя бы один зуб, чтобы скопировать случай.',
+         checks:'Что нужно подтвердить', s_ref:'Номер скана',
+         stl_limit:'Только STL, до 5 МБ. Координаты читаются в миллиметрах. Ничего не загружается.',
+         stl_box:'Габариты {x} × {y} × {z} мм.',
+         why_size:'Файл больше 5 МБ.',
+         why_struct:'Это не корректный STL: структура обрывается, не дойдя до конца.',
+         why_coords:'Координата отсутствует, не является числом или сильно выходит за пределы зубного скана.',
+         why_degenerate:'У треугольников нет площади, читать нечего.'},
+    hi: {w_empty:'कोई दांत चुना नहीं गया है, इसलिए कॉपी करने के लिए कुछ नहीं है।',
+         copy_blocked:'केस कॉपी करने के लिए कम से कम एक दांत चुनें।',
+         checks:'इनकी पुष्टि करें', s_ref:'स्कैन संदर्भ',
+         stl_limit:'केवल STL, 5 MB तक। निर्देशांक मिलीमीटर में पढ़े जाते हैं। कुछ भी अपलोड नहीं होता।',
+         stl_box:'विस्तार {x} × {y} × {z} मिमी।',
+         why_size:'फ़ाइल 5 MB की सीमा से बड़ी है।',
+         why_struct:'यह सही बनावट वाला STL नहीं है: बनावट पूरी होने से पहले रुक जाती है।',
+         why_coords:'कोई निर्देशांक गायब है, संख्या नहीं है, या दंत स्कैन से बहुत बाहर है।',
+         why_degenerate:'त्रिभुजों का कोई क्षेत्र नहीं है, इसलिए पढ़ने के लिए सतह नहीं है।'},
+    'zh-hans': {w_empty:'没有选择牙齿，因此没有可复制的内容。',
+         copy_blocked:'请至少选择一颗牙齿再复制病例。',
+         checks:'需要确认的检查', s_ref:'扫描编号',
+         stl_limit:'仅支持 STL，最大 5 MB。坐标按毫米读取。不会上传任何内容。',
+         stl_box:'范围 {x} × {y} × {z} 毫米。',
+         why_size:'文件超过 5 MB 的限制。',
+         why_struct:'这不是结构完整的 STL：结构在结束前中断。',
+         why_coords:'某个坐标缺失、不是数字，或远超牙科扫描的范围。',
+         why_degenerate:'三角形没有面积，因此没有可读取的表面。'}
+  };
+  Object.keys(X).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(X[l]).forEach(function (k) { S[l][k] = X[l][k]; });
+  });
 
   var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;

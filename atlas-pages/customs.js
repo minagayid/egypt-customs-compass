@@ -563,7 +563,7 @@
       var meta = [row.regime ? regimeWord(row) : '', row.read_on || ''].filter(Boolean).join(' · ');
       li.innerHTML = head + '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
         '<span class="srate">' + esc(row.rateLabel != null ? row.rateLabel : row.rate + '%') + '</span>' +
-        '<input class="sval" type="number" inputmode="decimal" min="0" step="0.01" value="' + Number(row.cif || 0).toFixed(2) +
+        '<input class="sval" type="text" inputmode="decimal" dir="ltr" value="' + Number(row.cif || 0).toFixed(2) +
         '" aria-label="' + esc(L('s_cif', 'Customs value')) + '"></div>' +
         '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>' +
         (meta ? '<div class="sdesc mono" style="font-size:11.5px;opacity:.8">' + esc(meta) + '</div>' : '');
@@ -577,8 +577,16 @@
       sheetList.appendChild(li);
       var field = li.querySelector('input.sval');
       if (field) field.addEventListener('input', function () {
-        var v = Number(field.value);
-        sheet[i].cif = isFinite(v) && v > 0 ? v : 0;
+        /* Same parser as everywhere else: a value it cannot read leaves the row
+           as it was and marks the field, instead of writing a zero into the
+           sheet that the total would then carry. */
+        var p = parseAmount(field.value);
+        field.setAttribute('aria-invalid', p.ok ? 'false' : 'true');
+        if (!p.ok) {
+          setStatus(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'), 'error');
+          return;
+        }
+        sheet[i].cif = p.value;
         saveSheet(); sheetTotalNow();
       });
     });
@@ -589,6 +597,12 @@
      gazette_year and gazette_page cells are empty. Empty means not known here,
      and never means the column was dropped for that row: a spreadsheet that
      reads the same file every week should not have to guess its shape. */
+  /* A row saved before the sheet recorded markets can lack a field. A CSV cell
+     that prints "undefined" is worse than an empty one: a spreadsheet reading it
+     cannot tell a missing value from the word. */
+  function csvCell(v) {
+    return v == null ? '' : String(v);
+  }
   function sheetCsv() {
     /* The customs value and the duties are different numbers and sit in
        different columns: the value is what the declaration is built on, and a
@@ -599,9 +613,9 @@
                  'published_rate_text', 'currency', 'customs_value', 'source', 'read_on', 'effective_from']];
     sheet.forEach(function (row) {
       var rate = Number(row.rate) > 0 ? String(row.rate) : String(row.rateLabel == null ? row.rate : row.rateLabel);
-      rows.push([row.jurisdiction || 'unknown', row.regime || '', row.component || 'duty', row.code, row.en,
-                 rate, row.currency || 'EGP', Number(row.cif || 0).toFixed(2), row.source || '',
-                 row.read_on || '', row.eff || '']);
+      rows.push([csvCell(row.jurisdiction) || 'unknown', csvCell(row.regime), csvCell(row.component) || 'duty',
+                 csvCell(row.code), csvCell(row.en), csvCell(rate), csvCell(row.currency) || 'EGP',
+                 Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff)]);
     });
     var total = sheet.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
     rows.push(['', '', '', '', 'TOTAL customs value (duties are not summed here)', '', 'EGP', total.toFixed(2), '', '', '']);

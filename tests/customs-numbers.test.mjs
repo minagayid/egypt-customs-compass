@@ -84,3 +84,11 @@ test('one rounding rule: half up, two decimals', () => {
   assert.equal(parseAmount('1.005').value, 1.01);
   assert.equal(parseAmount('1.004').value, 1);
 });
+
+test('a missing csv cell is empty, never the word undefined', () => {
+  const { csvCell } = new Function(extract('csvCell') + '\nreturn { csvCell };')();
+  assert.equal(csvCell(undefined), '');
+  assert.equal(csvCell(null), '');
+  assert.equal(csvCell('EG'), 'EG');
+  assert.equal(csvCell(0), '0');
+});

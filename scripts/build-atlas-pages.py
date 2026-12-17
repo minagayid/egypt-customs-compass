@@ -328,9 +328,9 @@ def demo_customs(t):
       </div>
       <p class="sub" id="cc-fx" aria-live="polite" hidden style="margin:0 0 14px"></p>
       <div class="row three">
-        <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01"></div>
-        <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="number" inputmode="decimal" min="0" step="0.01"></div>
-        <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="text" inputmode="decimal" autocomplete="off" dir="ltr"></div>
+        <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="text" inputmode="decimal" autocomplete="off" dir="ltr"></div>
+        <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="text" inputmode="decimal" autocomplete="off" dir="ltr"></div>
       </div>
       <div class="out" id="cc-value" hidden>
         <h4>{t['v_cif']}</h4>

@@ -1,6 +1,6 @@
 (function(){'use strict';
 var N=DentaNumbering,I=DentaI18n,S=I.S,LANGS=I.LANGS;
-var st={lang:'en',sys:'fdi',q:'',perm:true,sel:[],role:'clinic',ind:'crown',file:null,ref:0,filter:'all',search:'',labs:[]};
+var st={lang:'en',sys:'fdi',q:'',perm:true,sel:[],role:'clinic',ind:'crown',file:null,ref:0,gen:0,filter:'all',search:'',labs:[]};
 function pickLang(){var u=new URLSearchParams(location.search).get('lang'),m=/^\/(ar|fr|es|de|ru|hi|zh-hans)(\/|$)/.exec(location.pathname),h=document.documentElement.getAttribute('lang');
  var c=[u,m&&m[1],h].concat(navigator.languages||[]).filter(Boolean).map(function(x){x=String(x).toLowerCase();return x==='zh'||x.indexOf('zh-')===0?'zh-hans':x.split('-')[0]});
  for(var i=0;i<c.length;i++)if(LANGS.indexOf(c[i])>=0)return c[i];return 'en'}
@@ -34,7 +34,7 @@ function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-
  var sel=document.getElementById('lang');sel.innerHTML=LANGS.map(function(l){return'<option value="'+l+'"'+(l===st.lang?' selected':'')+'>'+S[l].name+'</option>'}).join('');document.getElementById('lang-l').textContent=T('lang');
  var h='<h1>'+T('title')+'</h1><p class="d-sub">'+T('sub')+'</p><p class="d-note">'+T('det')+'</p>';
  h+='<h2>'+T('conv')+'</h2><div class="d-row"><label>'+T('system')+'<select id="sys">'+['fdi','universal','palmer'].map(function(s){return'<option value="'+s+'"'+(s===st.sys?' selected':'')+'>'+T(s)+'</option>'}).join('')+'</select></label><label>'+T('input')+'<input type="text" id="q" value="'+esc(st.q)+'" placeholder="'+esc(T('ph'))+'" autocomplete="off" inputmode="text" dir="ltr" maxlength="5"></label></div><div id="conv">'+conv()+'</div>';
- h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row"><button type="button" class="d-btn sec" id="tp">'+T(st.perm?'permanent':'primary')+' ⇄ '+T(st.perm?'primary':'permanent')+'</button></div><div class="d-sides"><span>'+T('right')+'</span><span>'+T('left')+'</span></div>'+(st.perm?chart(N.ORDER.upper,'')+chart(N.ORDER.lower,''):chart(N.ORDER.upperP,'p')+chart(N.ORDER.lowerP,'p'));
+ h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row"><button type="button" class="d-btn sec" id="tp">'+T(st.perm?'permanent':'primary')+' / '+T(st.perm?'primary':'permanent')+'</button></div><div class="d-sides"><span>'+T('right')+'</span><span>'+T('left')+'</span></div>'+(st.perm?chart(N.ORDER.upper,'')+chart(N.ORDER.lower,''):chart(N.ORDER.upperP,'p')+chart(N.ORDER.lowerP,'p'));
  h+='<h2>'+T('cased')+'</h2><div class="d-row"><label>'+T('role')+'<select id="role">'+['clinic','lab'].map(function(r){return'<option value="'+r+'"'+(r===st.role?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('ind')+'<select id="ind">'+['crown','bridge','inlay','veneer','other'].map(function(r){return'<option value="'+r+'"'+(r===st.ind?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('stl')+'<input type="file" id="stl" accept=".stl"></label></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo">'+fileInfo()+'</div>';
  h+='<div id="warn">'+warns().map(function(w){return'<p class="d-w">'+w+'</p>'}).join('')+'</div><h3>'+T('summary')+'</h3><pre class="d-sum" id="sum" dir="auto">'+sumHtml()+'</pre><div class="d-row"><button type="button" class="d-btn" id="cp"'+(!canCopy()?' disabled aria-disabled="true"':'')+'>'+T('copy')+'</button><button type="button" class="d-btn sec" id="cl">'+T('clear')+'</button></div><p class="d-meta" id="cph">'+(!canCopy()?T('copy_blocked'):'')+'</p>';
  h+='<h2>'+T('labs')+'</h2>'+(st.labsDown?'<div class="d-note">'+T('labs_private')+'</div>':('<div class="d-warn">'+T('labs_warn')+'</div><div class="d-row"><label>'+T('search')+'<input type="search" id="ls" value="'+esc(st.search)+'"></label><label>&nbsp;<select id="lf"><option value="all"'+(st.filter==='all'?' selected':'')+'>'+T('f_all')+'</option><option value="stl"'+(st.filter==='stl'?' selected':'')+'>'+T('f_stl')+'</option></select></label></div><div id="labs">'+labsView()+'</div>'))+'<p class="d-foot">'+T(st.labsDown?'foot_private':'foot')+'</p>';
@@ -48,11 +48,15 @@ function partial(){document.getElementById('sum').innerHTML=sumHtml();document.g
 // The size limit is checked before the bytes are read, so a huge file is refused
 // without being loaded into memory.
 function readStl(f){
+ // Every read takes a generation number. A result that comes back after Clear, or
+ // after a newer file was chosen, is from an older generation and is thrown away:
+ // the newest choice always wins, and Clear always wins.
+ var gen=++st.gen;
  // If the checker did not load, refuse rather than claim a file is fine.
  if(typeof DentaStl==='undefined'){st.file={ok:false,ref:nextRef(),info:'',why:'struct'};document.getElementById('fileinfo').innerHTML=fileInfo();partial();return}
  if(f.size>DentaStl.LIMIT){st.file={ok:false,ref:nextRef(),info:'',why:'size'};document.getElementById('fileinfo').innerHTML=fileInfo();partial();return}
  var r=new FileReader();
- r.onload=function(){var v=DentaStl.validate(r.result,f.size),kb=Math.max(1,Math.round(f.size/1024)),info='';
+ r.onload=function(){if(gen!==st.gen)return;var v=DentaStl.validate(r.result,f.size),kb=Math.max(1,Math.round(f.size/1024)),info='';
   if(v.ok){info=T(v.code==='ascii'?'stl_ascii':'stl_ok',{n:v.triangles,kb:kb})+' '+T('stl_box',{x:v.box.x.toFixed(1),y:v.box.y.toFixed(1),z:v.box.z.toFixed(1)})}
   st.file={ok:v.ok,ref:nextRef(),info:info,why:v.code};
   document.getElementById('fileinfo').innerHTML=fileInfo();partial()};
@@ -63,7 +67,7 @@ function bind(){var $=function(i){return document.getElementById(i)};
  $('tp').onclick=function(){st.perm=!st.perm;render()};
  $('role').onchange=function(){st.role=this.value;partial()};$('ind').onchange=function(){st.ind=this.value;partial()};
  $('stl').onchange=function(){if(this.files[0])readStl(this.files[0])};
- $('cl').onclick=function(){st.sel=[];st.file=null;render()};
+ $('cl').onclick=function(){st.gen++;st.sel=[];st.file=null;st.role='clinic';st.ind='crown';render()};
  $('cp').onclick=function(){var b=this;if(!canCopy())return;var t=summary();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent=T('copied')},function(){var r=document.createRange();r.selectNodeContents($('sum'));var s=getSelection();s.removeAllRanges();s.addRange(r)})};
  if($('ls'))$('ls').oninput=function(){st.search=this.value;$('labs').innerHTML=labsView()};if($('lf'))$('lf').onchange=function(){st.filter=this.value;$('labs').innerHTML=labsView()};
  var bs=document.querySelectorAll('.d-t');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){var f=Number(this.dataset.f),k=st.sel.indexOf(f);if(k>=0)st.sel.splice(k,1);else st.sel.push(f);partial()}}
