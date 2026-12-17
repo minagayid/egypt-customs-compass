@@ -65,7 +65,11 @@ function rankedPilot(query) {
 
 function upstreamError(reason) { return Object.assign(new Error(reason), { reason }); }
 async function fetchJson(fetcher, url, init = {}) {
-  const res = await fetcher(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(REQUEST_MS),
+  // The Workers runtime rejects redirect: 'error' and throws before the request
+// leaves the isolate, which made every source report itself unreachable. 'manual'
+// returns the 3xx instead, and the !res.ok check below reports it as an upstream
+// error rather than following it.
+const res = await fetcher(url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(REQUEST_MS),
     headers: { accept: 'application/json', ...init.headers } });
   if (!res.ok) throw upstreamError(res.status === 429 ? 'rate_limited' :
     res.status === 401 || res.status === 403 ? 'access_denied' : 'upstream_error');

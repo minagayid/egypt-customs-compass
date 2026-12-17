@@ -35,7 +35,9 @@ test('papers dedupe by canonical DOI; failures and not-configured remain separat
   const reqs = [];
   const data = await lookupSources(query, {}, async (url, init) => {
     reqs.push(url.hostname);
-    assert.equal(init.redirect, 'error');
+    // 'error' is rejected by the Workers runtime, which made every source report
+    // itself unreachable; 'manual' lets the 3xx come back and be reported.
+    assert.equal(init.redirect, 'manual');
     assert.equal(url.searchParams.get('search') ?? url.searchParams.get('query.bibliographic'), query);
     assert.equal(init.headers.authorization, undefined);
     if (url.hostname === 'api.crossref.org') return json(cr([{DOI:'10.1000/ABC',title:['<i>PV research</i>'], type:'journal-article',published:{'date-parts':[[2025,4]]},URL:'javascript:invalid()'}]));
@@ -55,6 +57,18 @@ test('papers dedupe by canonical DOI; failures and not-configured remain separat
     ['epo-ops','not_configured',0,'free_credentials_required'], ['pilot-grants','ok',0,undefined],
     ['crossref','failed',0,'rate_limited'], ['openalex','ok',0,undefined],
   ]);
+});
+
+test('a redirect is reported as an upstream error, not followed and not read as an empty result', async () => {
+  const data = await lookupSources(query, {}, async (url) => {
+    if (url.hostname === 'api.crossref.org') {
+      return new Response(null, {status: 302, headers: {location: 'https://api.crossref.org/elsewhere'}});
+    }
+    return new Response(null, {status: 301, headers: {location: 'https://api.openalex.org/elsewhere'}});
+  });
+  assert.deepEqual(data.papers, []);
+  assert.deepEqual(data.sources.map((x) => [x.id, x.status, x.reason]).slice(2),
+    [['crossref', 'failed', 'upstream_error'], ['openalex', 'failed', 'upstream_error']]);
 });
 
 test('OPS normalizes single or repeated exchange records, excludes applications and rejects broken envelopes', () => {
