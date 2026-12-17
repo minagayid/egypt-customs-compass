@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-17T00:59:55Z",
+  "generated_utc": "2026-12-17T11:22:46Z",
   "stores": [
     {
       "jurisdiction": "EG",
@@ -106,13 +106,15 @@
         "98"
       ],
       "counts": {
-        "lines": 17700,
+        "lines": 19303,
         "by_method": {
-          "ad_valorem": 17657,
-          "other": 43
+          "ad_valorem": 19138,
+          "other": 127,
+          "per_unit": 38
         },
         "by_regime": {
-          "mfn": 17700
+          "mfn": 18705,
+          "preferential": 598
         },
         "chapters": 97
       },
@@ -121,7 +123,9 @@
         "title": "Egyptian Customs Authority tariff",
         "publisher": "Egyptian Customs Authority, Ministry of Finance",
         "attribution": "مصلحة الجمارك المصرية (Egyptian Customs Authority)",
+        "attribution_ar": "مصلحة الجمارك المصرية، وزارة المالية",
         "licence": "Egyptian Intellectual Property Law No. 82 of 2002, Article 141: official documents, whatever their source or target language, such as laws, regulations, resolutions and decisions, are not protected. The tariff is a schedule annexed to a law, reproduced whole in the authority's own order with no selection of ours and no claim of rights.",
+        "licence_ar": "المادة ١٤١ من قانون حماية الملكية الفكرية رقم ٨٢ لسنة ٢٠٠٢ (الوثائق الرسمية): الجدول منشور كما هو، بالترتيب اللي نشرته بيه المصلحة، ومن غير أي ادعاء بحقوق فيه.",
         "licence_url": "https://www.wipo.int/wipolex/en/text/190001",
         "source_url": "https://www.customs.gov.eg/Services/Tarif",
         "as_of_date": "2026-12-17",
@@ -129,8 +133,8 @@
         "reuse_status": "official-document",
         "coverage": "full-schedule",
         "label_en": "Egyptian Customs Authority tariff schedule, retrieved 17 December 2026. The schedule is an official document, republished here without any claim of rights in it.",
-        "label_ar": "جدول التعريفة الجمركية من مصلحة الجمارك المصرية، متقرأ في 17 ديسمبر 2026. الجدول وثيقة رسمية، ومنشور هنا من غير أي ادعاء بحقوق فيه.",
-        "notes": "28 lines print VAT only, with no import duty entry; no duty is claimed for them. 8 lines print no duty and no VAT; they are carried with no rate claimed. Agreement rates, table tax and the fee lines the authority prints beside a line are not loaded yet.",
+        "label_ar": "جدول التعريفة الجمركية من مصلحة الجمارك المصرية، متقرأ في ١٧ ديسمبر ٢٠٢٦. الجدول وثيقة رسمية، ومنشور هنا من غير أي ادعاء بحقوق فيه.",
+        "notes": "28 lines print VAT only, with no import duty entry; no duty is claimed for them. 8 lines print no duty and no VAT; they are carried with no rate claimed. Agreement rates, table tax and the fee lines the authority prints beside a line are loaded as their own components. The instruction codes that state money are loaded too, at the base their own statute gives them: the development levy, the safeguard on flat steel, and the car and mobile phone levies. What is not loaded is the numbered codes that state a condition, an exemption or a prohibition rather than a rate, and the anti-dumping duties whose rates are in decrees rather than in the tariff; every line says in its completeness field what it leaves out.",
         "skipped": null
       }
     },
@@ -261,7 +265,9 @@
         "title": "US Harmonized Tariff Schedule (2026 HTS Revision 24)",
         "publisher": "U.S. International Trade Commission",
         "attribution": "Harmonized Tariff Schedule of the United States, U.S. International Trade Commission",
+        "attribution_ar": null,
         "licence": "US federal government publication; no copyright claimed in the United States (17 U.S.C. 105). No licence agreement is required to download or reuse it.",
+        "licence_ar": null,
         "licence_url": "https://hts.usitc.gov/about",
         "source_url": "https://hts.usitc.gov/reststop/exportList?from=0100&to=9999&format=JSON&styles=false",
         "as_of_date": "2026-12-16",
@@ -293,9 +299,9 @@
       "path": "gb",
       "label_en": null,
       "label_ar": null,
-      "reason_en": "Partly crawled: 9 heading(s) of the chapters listed are not in the store yet, so a code inside one of them answers 'not found' because it has not been crawled, not because the tariff has no such line. Coverage names the headings held.",
-      "coverage": "headings:0101,0102,0103,0104,0105,0106,0201,0202,0203,0204,0205,0206,0207,0208,0209,0210,0301,0302,0303,0304,0305,0306,0307,0308,0309,0401",
-      "lines": 72459
+      "reason_en": "Partly crawled: 14 heading(s) of the chapters listed are not in the store yet, so a code inside one of them answers 'not found' because it has not been crawled, not because the tariff has no such line. Coverage names the headings held.",
+      "coverage": "headings:0101,0102,0103,0104,0105,0106,0201,0202,0203,0204,0205,0206,0207,0208,0209,0210,0301,0302,0303,0304,0305,0306,0307,0308,0309,0401,0402,0403,0404,0405,0406,0407,0408,0409,0410,0502,0504,0505,0506,0507,0508,0511,0601,0602,0603,0604,0701,0702,0703,0704,0705,0706,0707,0708,0709,0710,0711,0712,0713,0714,0801,0802",
+      "lines": 95879
     }
   ]
 }
