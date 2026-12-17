@@ -225,7 +225,7 @@ PROJECTS['customs'] = dict(name='Boussole douanière', cat='Tarif douanier égyp
   eyebrow='Commerce et douane', h1='Boussole douanière',
   lede='Choisissez un code de marchandise, lisez le taux publié avec la page du journal officiel d’où il vient, et calculez la valeur en douane à partir de la facture, du fret et de l’assurance. Réunissez les lignes d’un envoi dans une feuille de travail et emportez-la en CSV. Aucun total de droits, aucune caisse.',
   tags=['Données officielles', 'Aucune estimation'],
-  t=dict(demo_title='Feuille de travail tarifaire', src='customs.gov.eg',
+  t=dict(comp_title='Ce que prélève la frontière', demo_title='Feuille de travail tarifaire', src='customs.gov.eg',
      code_label='Code de marchandise', code_ph='Choisir un code vérifié', code_hint='Uniquement les lignes lues dans le tarif publié.',
      inv='Valeur de la facture (EGP)', frt='Fret (EGP)', ins='Assurance (EGP)',
      rate_title='Taux publié pour ce code', r_code='Code', r_desc='Description', r_rate='Taux d’importation ordinaire',
@@ -524,3 +524,16 @@ I18N['customs'].update(dict(r_desc='Description', r_eff='Journal officiel en vig
 I18N['homzdoctor'].update(dict(cases_title='Cas enregistrés'))
 I18N['procad'].update(dict(svg_title='Coupe ProCAD', svg_desc='Contour de la coupe, 1 mm = 1 unité, vue de dessus.'))
 
+# The customs store prints five components; these name them for the reader.
+I18N['customs'].update(dict(
+    comp_title='Ce que prélève la frontière',
+    comp_pref='Droit préférentiel',
+    comp_table='Taxe de barème',
+    comp_fixed='Redevance fixe',
+    comp_safeguard='Droit de sauvegarde',
+    comp_excluded='Le taux de cette ligne n’est pas dans le tarif que nous détenons, donc il n’y a pas de total. Exclu : ',
+    comp_needs='Cette ligne exige {v} avant tout chiffre.',
+))
+I18N['customs'].update(dict(comp_outside='hors de la base de la redevance et de la TVA', comp_why='Pourquoi ce chiffre'))
+I18N['customs'].update(dict(comp_needs_cc='selon la cylindrée (cc)'))
+I18N['customs'].update(dict(origin_under='taux selon'))
