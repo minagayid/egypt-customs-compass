@@ -1637,7 +1637,7 @@ def sources_page(lang):
         name = (f'<a href="{html.escape(url)}" rel="noopener">{a}</a>' if url else a)
         return (f'<li><b>{name}</b><span class="src-use">{b}</span>'
                 f'<span class="src-access mono">{c}</span>'
-                f'<span class="src-checked">{s["th"][3]} {d}</span></li>')
+                f'<span class="src-checked">{"" if d in _NOT_RECORDED.values() else s["th"][3] + " "}{d}</span></li>')
     rows = ''.join(_row(*r) for r in s['rows'])
     body = f'''<div class="wrap narrow">
 <section class="page-head"><p class="eyebrow">{NAV[lang]['sources']}</p><h1>{s['h1']}</h1><p class="lede">{s['lede']}</p></section>
@@ -2153,13 +2153,13 @@ _MONTH_SHORT = {
 }
 
 
-def _checked_date(lang):
-    """The checked date in the reader's own language, from the store's date.
+def _checked_date(lang, iso=None):
+    """A checked date in the reader's own language, from a date we hold.
 
     The cell used to be typed into each language's table separately, which is how
     the Arabic one came to claim the tariff was read five days before it was.
     """
-    year, month, day = (int(x) for x in RETRIEVED_ISO.split('-'))
+    year, month, day = (int(x) for x in (iso or RETRIEVED_ISO).split('-'))
     name = _MONTH_SHORT.get(lang, _MONTH_SHORT['en'])[month - 1]
     if lang == 'zh-hans':
         return '%d 年 %s %d 日' % (year, name, day)
@@ -2172,17 +2172,54 @@ def _checked_date(lang):
     return text
 
 
+# A date on this page is a claim about the day the register was read, so each row
+# carries either the date this project holds for it or nothing. Nothing is what a
+# row with no record says: a neighbour's date is not evidence, and the blanket
+# date that shipped on 18 December told every third-party register it had been
+# read on a day nobody had read it.
 _STORE_INDEX = json.loads((Path(__file__).resolve().parents[1] / 'data' / 'tariffs' / 'index.json').read_text(encoding='utf-8'))
-_EG_RELEASE = next(_s['release'] for _s in _STORE_INDEX['stores'] if _s['jurisdiction'] == 'EG')
-RETRIEVED_ISO = _EG_RELEASE.get('as_of_date') or _EG_RELEASE.get('retrieved')
+_STORE_DATE = {_s['jurisdiction']: (_s['release'].get('as_of_date') or _s['release'].get('retrieved'))
+               for _s in _STORE_INDEX['stores']}
+RETRIEVED_ISO = _STORE_DATE.get('EG')
 assert RETRIEVED_ISO, 'the EG store release carries no retrieval date'
+
+# host fragment -> ('store', jurisdiction) or ('date', ISO). The customs rows take
+# the release date of the schedule they serve, because that is when the rates were
+# read; the three registers below carry the date this project recorded for them.
+_CHECKED = {
+    'customs.gov.eg': ('store', 'EG'),
+    'nafeza.gov.eg': ('store', 'EG'),
+    'hts.usitc.gov': ('store', 'US'),
+    'taxation-customs.ec.europa.eu': ('store', 'EU'),
+    'abf.gov.au': ('store', 'AU'),
+    'api.crossref.org': ('date', '2026-12-15'),
+    'rest.uniprot.org': ('date', '2026-12-15'),
+    'data.epo.org': ('date', '2026-12-15'),
+}
+_NOT_RECORDED = {
+    'en': 'not recorded', 'ar': 'مش مسجّل', 'es': 'sin registrar', 'de': 'nicht erfasst',
+    'fr': 'non consignée', 'ru': 'не зафиксировано', 'hi': 'दर्ज नहीं', 'zh-hans': '未记录',
+}
+
+
+def _row_checked(lang, access):
+    """The date cell for one row: a date we hold, or the words that say we hold none."""
+    text = str(access)
+    for host, (kind, value) in _CHECKED.items():
+        if host in text:
+            iso = _STORE_DATE.get(value) if kind == 'store' else value
+            if not iso:
+                break
+            return _checked_date(lang, iso)
+    return _NOT_RECORDED.get(lang, _NOT_RECORDED['en'])
+
+
 for _lang, _src in SOURCES.items():
     _rows = _src.get('rows') if isinstance(_src, dict) else None
     if not _rows:
         continue
-    _src['rows'] = [tuple(list(_r[:3]) + [_checked_date(_lang)])
-                    if len(_r) == 4 and ('customs.gov.eg' in str(_r[2]) or 'nafeza.gov.eg' in str(_r[2]))
-                    else _r for _r in _rows]
+    _src['rows'] = [tuple(list(_r[:3]) + [_row_checked(_lang, _r[2])] + list(_r[4:]))
+                    if len(_r) >= 4 else _r for _r in _rows]
 
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
