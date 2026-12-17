@@ -40,6 +40,24 @@ body{overflow-x:clip}
 .chip-link:hover,.icon-btn:hover{border-color:var(--accent);color:var(--ink)}
 .icon-btn{padding:0;width:36px;justify-content:center;flex:none}
 .icon-btn svg{width:17px;height:17px}
+/* Language control: one chip that opens the list. A details element, so it
+   opens with Enter or Space, keeps no focus trap, and site.js closes it on
+   Escape or a click outside. Same chip, so the header keeps one rhythm. */
+.langs{position:relative}
+.langs>summary{list-style:none}
+.langs>summary::-webkit-details-marker{display:none}
+.langs>summary::marker{content:""}
+.langs>summary svg{width:12px;height:12px;flex:none;opacity:.7;transition:transform .15s ease}
+.langs[open]>summary{border-color:var(--accent);color:var(--ink)}
+.langs[open]>summary svg{transform:rotate(180deg)}
+.langs-list{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:60;margin:0;padding:6px;list-style:none;
+  min-width:172px;max-height:min(70vh,420px);overflow:auto;overscroll-behavior:contain;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow)}
+.langs-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border-radius:9px;
+  color:var(--ink-2);font-size:14px;text-decoration:none;white-space:nowrap}
+.langs-list a:hover{background:var(--accent-soft);color:var(--ink)}
+.langs-list a[aria-current="true"]{color:var(--accent-ink);font-weight:650}
+.langs-list svg{width:15px;height:15px;flex:none}
 .navbar{position:relative;z-index:2;border-bottom:1px solid var(--line);background:var(--paper)}
 .navbar ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:9px 0}
 .navbar a{display:flex;align-items:center;justify-content:center;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
@@ -59,6 +77,20 @@ body{overflow-x:clip}
 /* ---------- type ---------- */
 h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.022em;line-height:1.1;margin:0;text-wrap:balance}
 :lang(ar) h1,:lang(ar) h2,:lang(ar) h3{font-family:var(--sans);letter-spacing:0;line-height:1.25;font-weight:700}
+/* Devanagari carries matras above and below the baseline and joins letters into
+   conjuncts, so headings need more leading than Latin and no negative tracking. */
+:lang(hi){--serif:"Noto Sans Devanagari","Nirmala UI","Mangal",system-ui,sans-serif}
+:lang(hi) h1,:lang(hi) h2,:lang(hi) h3{letter-spacing:0;line-height:1.34}
+/* Han needs no extra leading over Latin, and negative tracking pulls the
+   characters of a compound apart, so it gets the tracking rule and not Hindi's
+   leading. Two blocks on purpose: sharing one would loosen every Chinese
+   heading or tighten every Hindi one. */
+:lang(zh-hans) h1,:lang(zh-hans) h2,:lang(zh-hans) h3{letter-spacing:0;line-height:1.2}
+:lang(hi) .eyebrow,:lang(hi) th,:lang(hi) .out h4,:lang(hi) .sect h5,:lang(hi) .stats b,
+:lang(hi) .tool-list b,:lang(hi) .src-list b,:lang(hi) .pd h3,:lang(hi) .wordmark,
+:lang(zh-hans) .eyebrow,:lang(zh-hans) th,:lang(zh-hans) .out h4,:lang(zh-hans) .sect h5,
+:lang(zh-hans) .stats b,:lang(zh-hans) .tool-list b,:lang(zh-hans) .src-list b,
+:lang(zh-hans) .pd h3,:lang(zh-hans) .wordmark{letter-spacing:0}
 h1{font-size:clamp(2.1rem,8.4vw,3.6rem)}
 h2{font-size:clamp(1.45rem,4.6vw,2.05rem)}
 h3{font-size:1.075rem;letter-spacing:-.01em}

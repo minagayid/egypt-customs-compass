@@ -31,6 +31,28 @@
   if (cur && cur.parentNode && cur.parentNode.parentNode && cur.parentNode.parentNode.scrollWidth > cur.parentNode.parentNode.clientWidth) {
     try { cur.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
   }
+  /* The language control is a details element, so it already opens with Enter
+     or Space and never traps focus. This only adds the two closures a menu
+     needs: Escape (returning focus to the control) and a click outside, plus
+     closing when Tab carries focus out of it. */
+  var langs = document.querySelector('details.langs');
+  if (langs) {
+    var langsBtn = langs.querySelector('summary');
+    var closeLangs = function (refocus) {
+      if (!langs.open) return;
+      langs.open = false;
+      if (refocus && langsBtn) langsBtn.focus();
+    };
+    document.addEventListener('click', function (e) {
+      if (langs.open && !langs.contains(e.target)) closeLangs(false);
+    });
+    langs.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeLangs(true); }
+    });
+    langs.addEventListener('focusout', function (e) {
+      if (langs.open && e.relatedTarget && !langs.contains(e.relatedTarget)) closeLangs(false);
+    });
+  }
   window.atlasI18n = function () {
     var el = document.getElementById('i18n');
     try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }

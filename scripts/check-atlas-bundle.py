@@ -1,11 +1,12 @@
 """Verify the local public bundle; never request a deployed website.
 
-The bundle is one design system with two languages. This checks the promises
-the site makes: every internal link resolves, nothing hands the visitor to
-another origin for the core action, the sources are named, and the two
+The bundle is one design system in every language it ships. This checks the
+promises the site makes: every internal link resolves, nothing hands the
+visitor to another origin for the core action, the sources are named, and the
 languages stay in step.
 """
 from html.parser import HTMLParser
+import re
 from pathlib import PurePosixPath
 from sys import argv
 from zipfile import ZipFile
@@ -13,10 +14,39 @@ import json
 import csv
 from io import StringIO
 
-LOCALES = ("en", "ar")
+LOCALES = ("en", "ar", "es", "de", "fr", "ru", "hi", "zh-hans")
+
+
+def serves(lang, path):
+    """Every language carries every route: a held-back page ships as a notice in
+    that language, never as a redirect into another one."""
+    return True
 PROJECTS = ("innovator", "genopedia", "homzdoctor", "procad", "customs")
-ROUTES = ("/", "/ar/") + tuple(
-    r for p in PROJECTS + ("sources",) for r in ("/%s/" % p, "/ar/%s/" % p))
+ROUTES = tuple("/" if l == "en" else "/%s/" % l for l in LOCALES) + tuple(
+    ("/%s/" % p) if l == "en" else ("/%s/%s/" % (l, p))
+    for l in LOCALES for p in PROJECTS + ("sources",) if serves(l, "/" + p + "/"))
+
+
+def split_lang(route):
+    """The language of a route, and the same route in English."""
+    for l in LOCALES[1:]:
+        if route == "/%s/" % l or route.startswith("/%s/" % l):
+            return l, route[len(l) + 1:] or "/"
+    return "en", route
+
+
+def in_lang(lang, en_path):
+    return ("" if lang == "en" else "/" + lang) + en_path
+
+
+def lang_block(page):
+    """The language control's own markup, so its links are checked together."""
+    m = re.search(r'<details class="langs">.*?</details>', page, re.S)
+    return m.group(0) if m else ""
+
+
+def strip_markup(block):
+    return re.sub(r"<[^>]+>", "", block)
 # The only origins a page may link to: the registers it cites.
 SITE_HOST = "atlasworkbench.pages.dev"
 SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "doi.org", "rest.uniprot.org", "www.uniprot.org",
@@ -111,20 +141,35 @@ with ZipFile(argv[1]) as bundle:
     for route in ROUTES:
         name = route.strip("/") + "/index.html" if route != "/" else "index.html"
         page = read(name)
-        lang = "ar" if route.startswith("/ar/") else "en"
+        lang, en_path = split_lang(route)
         must('lang="%s"' % lang in page, "Wrong language on " + route)
         must(('dir="rtl"' if lang == "ar" else 'dir="ltr"') in page, "Wrong direction on " + route)
         parsed = Page(page)
-        other = ("/" + route[4:]) if lang == "ar" else ("/ar" + route)
-        must(other in parsed.links, "Missing language switch on " + route)
+        block = lang_block(page)
+        must(block, "Missing the language control on " + route)
+        for other in [o for o in LOCALES if serves(o, en_path)]:
+            must('hreflang="%s"' % other in block,
+                 "Language control misses %s on %s" % (other, route))
+            must('href="%s"' % in_lang(other, en_path) in block,
+                 "Language control points the wrong way for %s on %s" % (other, route))
+        must('aria-current="true"' in block,
+             "Language control does not mark the current language on " + route)
+        block_text = strip_markup(block)
+        labels = {"en": "English", "ar": "العربية", "es": "Español", "de": "Deutsch",
+                  "fr": "Français", "ru": "Русский", "hi": "हिन्दी", "zh-hans": "简体中文"}
+        for other in [o for o in LOCALES if serves(o, en_path)]:
+            label = labels[other]
+            must(label in block_text,
+                 "Language control does not name each language in its own words on " + route)
         must('href="%s"' % route in page, "Missing self canonical on " + route)
-        prefix = "/ar" if lang == "ar" else ""
+        prefix = "" if lang == "en" else "/" + lang
         for p in PROJECTS + ("sources",):
-            must((prefix + "/%s/" % p) in parsed.links, "Navigation misses %s on %s" % (p, route))
+            want = (prefix + "/%s/" % p) if serves(lang, "/" + p + "/") else ("/%s/" % p)
+            must(want in parsed.links, "Navigation misses %s on %s" % (p, route))
 
     # Each project page carries its demo and its stated limits.
     for project in PROJECTS:
-        for prefix in ("", "ar/"):
+        for prefix in ("", "ar/", "es/"):
             page = read("%s%s/index.html" % (prefix, project))
             must("/site/%s.js" % project in page, "Demo script missing on %s%s" % (prefix, project))
             must('id="i18n"' in page, "Demo strings missing on %s%s" % (prefix, project))
@@ -149,7 +194,7 @@ with ZipFile(argv[1]) as bundle:
 
     # Redirects keep every retired URL alive.
     for old in ("/projects/innovator/", "/ar/projects/customs/", "/innovator/demo/",
-                "/customs/demo/en/", "/data/en/", "/install/innovator/", "/fr/innovator/"):
+                "/customs/demo/en/", "/data/en/", "/install/innovator/", "/data/en"):
         must(redirected(old), "Retired URL not redirected: " + old)
 
     # Sitemap is exactly the routes the build wrote, and the hub stays out.
@@ -160,7 +205,7 @@ with ZipFile(argv[1]) as bundle:
     must('noindex' in read("404.html"), "404 page is indexable")
 
     # The investor brief exists, stays out of the sitemap, and is never indexed.
-    for brief in ("brief/index.html", "ar/brief/index.html"):
+    for brief in ("brief/index.html", "ar/brief/index.html", "es/brief/index.html"):
         must(brief in names, "Missing investor brief " + brief)
         must('content="noindex, nofollow"' in read(brief), "Investor brief is indexable: " + brief)
     must("brief/" not in sitemap, "Investor brief leaked into the sitemap")
@@ -190,5 +235,26 @@ with ZipFile(argv[1]) as bundle:
     must(all("vercel.app" not in read(n).lower() for n in html_pages), "Found a Vercel dependency")
     must("Disallow: /hub/" in read("robots.txt"), "robots.txt does not hide the hub")
 
-print("PASS: %d files, %d routes in two languages, every internal link resolves." % (len(names), len(ROUTES)))
+# A language tree may never redirect into another language: a reader who picked
+# Hindi must not be moved to English without being told. A held-back page ships as
+# a notice in that language instead.
+with ZipFile(argv[1]) as _b:
+    redirects = _b.read("_redirects").decode("utf-8")
+crossing = []
+for line in redirects.splitlines():
+    line = line.strip()
+    if not line or line.startswith("#"):
+        continue
+    parts = line.split()
+    if len(parts) < 2:
+        continue
+    src, dst = parts[0], parts[1]
+    m = re.match(r"^/([a-z-]+)/", src)
+    if m and m.group(1) in LOCALES and m.group(1) != "en":
+        lang = m.group(1)
+        if not (dst == "/" + lang or dst.startswith("/" + lang + "/") or dst.startswith("/:")):
+            crossing.append((src, dst))
+must(not crossing, "A language redirects into another language: %s" % crossing[:3])
+
+print("PASS: %d files, %d routes in %d languages, every internal link resolves." % (len(names), len(ROUTES), len(LOCALES)))
 print("PASS: no frames, no simulated payment, sources and limits stated on every project page.")

@@ -5,6 +5,10 @@
 (function () {
   var t = window.atlasI18n() || {};
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
+  /* Spanish writes 62,8 and 2.944; English writes 62.8 and 2,944. */
+  var LOC = { es: 'es-ES', de: 'de-DE', fr: 'fr-FR', ru: 'ru-RU', hi: 'hi-IN', 'zh-hans': 'zh-Hans-CN' }[document.documentElement.lang] || 'en-US';
+  function n1(v) { return Number(v).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function n0(v) { return Math.round(Number(v)).toLocaleString(LOC); }
   var cv = document.getElementById('pc-canvas');
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
@@ -149,12 +153,12 @@
     var hmm = state.height * sliceFrac;
     var res = sliceAt(state.minY + hmm);
     lastSlice = { h: hmm, area: res.area, perimeter: res.perimeter, loops: res.loops.length, width: res.width, depth: res.depth };
-    put('pc-slice-h', hmm.toFixed(1) + ' mm');
-    put('pc-slice-area', res.area.toFixed(1));
-    put('pc-slice-perim', res.perimeter.toFixed(1));
-    put('pc-slice-wd', res.loops.length ? res.width.toFixed(1) + ' × ' + res.depth.toFixed(1) : '–');
+    put('pc-slice-h', n1(hmm) + ' mm');
+    put('pc-slice-area', n1(res.area));
+    put('pc-slice-perim', n1(res.perimeter));
+    put('pc-slice-wd', res.loops.length ? n1(res.width) + ' × ' + n1(res.depth) : '–');
     var badge = document.getElementById('pc-section-badge');
-    if (badge) badge.textContent = L('section_at', 'section at') + ' ' + hmm.toFixed(1) + ' mm';
+    if (badge) badge.textContent = L('section_at', 'section at') + ' ' + n1(hmm) + ' mm';
     drawSection();
     var exact = document.getElementById('pc-slice-mm');
     if (exact && document.activeElement !== exact) exact.value = hmm.toFixed(1);
@@ -169,12 +173,12 @@
     state.center = [cx, cy, cz];
     var extent = Math.max(m.maxX - m.minX, m.maxY - m.minY, m.maxZ - m.minZ) || 1;
     state.scale = 1 / extent;
-    put('pc-w', (m.maxX - m.minX).toFixed(1));
-    put('pc-h', (m.maxY - m.minY).toFixed(1));
-    put('pc-d', (m.maxZ - m.minZ).toFixed(1));
-    put('pc-tris', tr.length.toLocaleString('en-US'));
-    put('pc-vol', Math.round(m.vol).toLocaleString('en-US'));
-    put('pc-area', Math.round(m.area).toLocaleString('en-US'));
+    put('pc-w', n1(m.maxX - m.minX));
+    put('pc-h', n1(m.maxY - m.minY));
+    put('pc-d', n1(m.maxZ - m.minZ));
+    put('pc-tris', tr.length.toLocaleString(LOC));
+    put('pc-vol', n0(m.vol));
+    put('pc-area', n0(m.area));
     var integ = integrity(tr);
     var closedEl = document.getElementById('pc-closed');
     if (closedEl) {

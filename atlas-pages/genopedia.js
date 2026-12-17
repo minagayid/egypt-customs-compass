@@ -136,7 +136,7 @@
       acc: row.primaryAccession,
       gene: genes.length ? genes.join(', ') : '',
       length: row.sequence && row.sequence.length ? fmt(L('length', '{n} aa'), { n: row.sequence.length }) : '',
-      mass: mass ? fmt(L('cmp_da', '{n} Da'), { n: Math.round(mass).toLocaleString('en-US') }) : '',
+      mass: mass ? fmt(L('cmp_da', '{n} Da'), { n: Math.round(mass).toLocaleString({ es: 'es-ES', de: 'de-DE', fr: 'fr-FR', ru: 'ru-RU', hi: 'hi-IN', 'zh-hans': 'zh-Hans-CN' }[document.documentElement.lang] || 'en-US') }) : '',
       status: /unreviewed/i.test(row.entryType || '') ? L('unreviewed', 'Unreviewed') : L('reviewed', 'Reviewed'),
       fn: shorten(comment(row, 'FUNCTION'), 130),
       loc: locs.length ? shorten(locs.slice(0, 2).join(' \u00b7 '), 140) : '',

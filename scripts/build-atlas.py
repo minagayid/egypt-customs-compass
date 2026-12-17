@@ -4,7 +4,8 @@ One generator owns every page: scripts/build-atlas-pages.py renders the English
 and Arabic site (home, five project pages with their working demos, the sources
 page and the 404), and this script assembles the bundle around it: shared
 assets, the committed brand-hub pages, the data exports, headers, redirects and
-the sitemap.
+the sitemap. Every page it renders is built in each language the generator
+lists: English at the root, Arabic under /ar/ and Spanish under /es/.
 """
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -86,6 +87,24 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 
 /ar/brief/*
   X-Robots-Tag: noindex, nofollow
+
+/es/brief/*
+  X-Robots-Tag: noindex, nofollow
+
+/de/brief/*
+  X-Robots-Tag: noindex, nofollow
+
+/fr/brief/*
+  X-Robots-Tag: noindex, nofollow
+
+/ru/brief/*
+  X-Robots-Tag: noindex, nofollow
+
+/hi/brief/*
+  X-Robots-Tag: noindex, nofollow
+
+/zh-hans/brief/*
+  X-Robots-Tag: noindex, nofollow
 """
 
 REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
@@ -124,19 +143,9 @@ REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 /install/   /   301
 /install/*   /   301
 
-# The site ships two languages. The other six locale trees point at English.
-/fr/   /   301
-/fr/*   /:splat   301
-/es/   /   301
-/es/*   /:splat   301
-/ru/   /   301
-/ru/*   /:splat   301
-/hi/   /   301
-/hi/*   /:splat   301
-/de/   /   301
-/de/*   /:splat   301
-/zh-hans/   /   301
-/zh-hans/*   /:splat   301
+# The site ships six languages: English at the root, Arabic under /ar/,
+# Spanish under /es/, German under /de/, French under /fr/ and Russian under
+# /ru/. The two locale trees below still point at English.
 """
 
 ROBOTS = """# atlasworkbench.pages.dev
