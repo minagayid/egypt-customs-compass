@@ -44,6 +44,29 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
   Cross-Origin-Opener-Policy: same-origin
   Access-Control-Allow-Origin: *
 
+# The emergency panel asks for a location only when the person presses "find the
+# nearest emergency department", and geolocation is closed for the whole site by
+# the rule above, so this path opens it for itself and nothing else.
+/homzdoctor/*
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
+# The Arabic and the six other localized copies of the same page ask for the same
+# thing, and a person reading Arabic first must not get a narrower page than an
+# English reader. Each rule names one path prefix; none of them is the site root.
+/ar/homzdoctor/*
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
+/es/homzdoctor/*
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
+/de/homzdoctor/*
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
+/fr/homzdoctor/*
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
+/ru/homzdoctor/*
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
+/hi/homzdoctor/*
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
+/zh-hans/homzdoctor/*
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
+
 # GenoPedia live lookup: its own strict CSP, same-origin API only.
 /genopedia/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'

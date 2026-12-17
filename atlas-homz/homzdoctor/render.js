@@ -62,7 +62,7 @@ const T = {
     rxApproved: 'Approved by a clinician', rxRejected: 'A clinician refused this prescription', rxReviewedBy: 'Reviewed by',
     rxEmpty: 'No prescription has been written for this case.',
     'sevClass.emergency': 'Emergency', 'sevClass.urgent': 'Needs care today', 'sevClass.routine': 'No urgency flagged',
-    lConditions: 'conditions',
+    lConditions: 'conditions', callNow: 'Call 123', findNearby: 'Find the nearest emergency department',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
     lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
     lAllergy: 'Allergies', lHistory: 'Long-term conditions', lValue: 'Value', lInterval: 'Interval applied', lRead: 'Reading',
@@ -139,7 +139,7 @@ const T = {
     rxApproved: 'دكتور اعتمدها', rxRejected: 'دكتور رفض الروشتة دي', rxReviewedBy: 'راجعها',
     rxEmpty: 'مفيش روشتة مكتوبة للحالة دي.',
     'sevClass.emergency': 'طارئ', 'sevClass.urgent': 'محتاج رعاية النهاردة', 'sevClass.routine': 'مفيش خطورة',
-    lConditions: 'احتمالات',
+    lConditions: 'احتمالات', callNow: 'اتصل بـ١٢٣', findNearby: 'أقرب استقبال طوارئ فين',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
     lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
@@ -198,10 +198,16 @@ export function triageBanner(record) {
     : (lang === 'ar'
       ? 'محتاج رعاية النهاردة. كلّم دكتور أو عيادة النهاردة بدل ما تستنى الموعد.'
       : 'This may need care today. Contact a doctor or a clinic today rather than waiting for the appointment.');
+  const actions = emergency ? `<div class="hd-emergency-actions">
+    <a class="btn small" href="tel:123">${esc(t('callNow'))}</a>
+    <button class="btn ghost small" type="button" data-act="nearby">${esc(t('findNearby'))}</button>
+  </div>
+  <div class="hd-nearby" hidden></div>` : '';
   return `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
   <p class="hd-emergency-head">${esc(head)}</p>
   <p>${esc(line)}</p>
   <p class="sub">${esc(t('triageCaveat'))}</p>
+  ${actions}
 </div>`;
 }
 

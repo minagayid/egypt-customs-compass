@@ -183,6 +183,7 @@ function renderFlag(data) {
     : (ar ? 'ده محتاج رعاية النهاردة' : 'This may need care today'))}</p>
   <p>${esc(data.line || '')}</p>
   <p class="sub">${esc(data.caveat || '')}</p>
+  ${emergency ? emergencyActions() : ''}
 </div>`;
 }
 
@@ -389,6 +390,79 @@ async function refresh(quiet) {
     if (!quiet) say(lang === 'ar' ? 'مش قادر يجيب الحالة دلوقتي.' : 'Could not reach the case right now.', true);
   }
 }
+
+/* ------------------------------------------------------------- nearest help */
+// Two things a person needs in the same breath as "go now": the number, and
+// where the nearest emergency department is. The number is a tel: link so it
+// works on a phone without anything else loading. The list comes from our own
+// endpoint, which asks OpenStreetMap, and the location is only asked for when
+// this button is pressed - never on load.
+function emergencyActions() {
+  return `<div class="hd-emergency-actions">
+  <a class="btn small" href="tel:123">${esc(ar ? 'اتصل بـ١٢٣' : 'Call 123')}</a>
+  <button class="btn ghost small" type="button" data-act="nearby">${esc(ar ? 'أقرب استقبال طوارئ فين' : 'Find the nearest emergency department')}</button>
+</div>
+<div class="hd-nearby" hidden></div>`;
+}
+
+function placeFallback(box) {
+  box.innerHTML = `<p class="sub">${esc(ar
+    ? 'مقدرناش نعرف مكانك. اكتب المنطقة أو المدينة، وهندوّر على أقرب مستشفيات.'
+    : 'Your location was not shared, so type your area or city and this will look for hospitals around it.')}</p>
+  <form class="hd-nearby-form" data-place>
+    <input type="text" name="place" autocomplete="off" placeholder="${esc(ar ? 'الدقي، الجيزة' : 'Dokki, Giza')}" aria-label="${esc(ar ? 'المنطقة' : 'Area')}">
+    <button class="btn small" type="submit">${esc(ar ? 'دوّر' : 'Look')}</button>
+  </form>`;
+}
+
+function drawPlaces(box, data) {
+  if (!data || !data.ok || !data.places || !data.places.length) {
+    box.innerHTML = `<p class="sub">${esc((data && data.message) || (ar
+      ? 'مفيش مستشفيات ظاهرة حوالين المكان ده على الخريطة. اتصل بالرقم فوق.'
+      : 'No hospitals came back for that area on the map. Call the number above.'))}</p>`;
+    return;
+  }
+  box.innerHTML = `<ul class="hd-places">${data.places.map((p) => `<li>
+    <b>${esc(p.name)}</b> <span class="sub">${esc(ar ? String(p.km).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(p.km))} ${esc(ar ? 'كم' : 'km')}</span>
+    <a class="sub" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.lat + ',' + p.lon)}" target="_blank" rel="noopener noreferrer">${esc(ar ? 'الطريق' : 'Directions')}</a>
+  </li>`).join('')}</ul>
+  <p class="sub">${esc(ar
+    ? 'المسافة على الخط المستقيم، مش زمن السواقة. الخريطة مش دليل مستشفيات: مستشفى مش ظاهر هنا معناه ناقص في الخريطة، مش إنه مش موجود.'
+    : (data.caveat || ''))}</p>`;
+}
+
+async function findNearby(box) {
+  box.hidden = false;
+  box.innerHTML = `<p class="sub">${esc(ar ? 'بيدوّر على أقرب مستشفيات…' : 'Looking for hospitals near you…')}</p>`;
+  const ask = (params) => fetch('/api/homz/nearby?' + params, { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+
+  if (!navigator.geolocation) { placeFallback(box); return; }
+  navigator.geolocation.getCurrentPosition(async (position) => {
+    const data = await ask(`lat=${position.coords.latitude}&lon=${position.coords.longitude}`);
+    drawPlaces(box, data);
+  }, () => placeFallback(box), { timeout: 8000, maximumAge: 120000, enableHighAccuracy: false });
+}
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-act="nearby"]');
+  if (!button) return;
+  const panel = button.closest('.hd-emergency');
+  const box = panel && panel.querySelector('.hd-nearby');
+  if (box) findNearby(box);
+});
+
+document.addEventListener('submit', async (event) => {
+  const form = event.target.closest('[data-place]');
+  if (!form) return;
+  event.preventDefault();
+  const box = form.closest('.hd-nearby');
+  const place = form.querySelector('input[name="place"]').value.trim();
+  if (!place) return;
+  box.innerHTML = `<p class="sub">${esc(ar ? 'بيدوّر…' : 'Looking…')}</p>`;
+  const response = await fetch('/api/homz/nearby?place=' + encodeURIComponent(place), { cache: 'no-store' });
+  const data = await response.json().catch(() => null);
+  drawPlaces(box, data);
+});
 
 /* --------------------------------------------------------- clinical check */
 async function runAssess(force) {
