@@ -246,6 +246,18 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         else:
             z.write(path, name)
 
+    # Denta Lab is one page that reads the route's prefix to choose its language,
+    # so every language gets its own route to it. Without these a Spanish reader
+    # following Denta Lab from the Spanish page lands on the English one.
+    lab_dir = dentaloop / 'lab'
+    if lab_dir.is_dir():
+        for code in LANG_CODES:
+            if code == 'ar':
+                continue  # the Arabic lab copy is committed with the page
+            for path in sorted(lab_dir.rglob('*')):
+                if path.is_file() and not path.is_symlink():
+                    z.write(path, '%s/dentaloop/lab/%s' % (code, path.relative_to(lab_dir)))
+
     # Tariff stores the customs page reads: the manifest plus the stores it names.
     # A jurisdiction with no store is simply absent, and the page says so. Only what the
     # manifest lists is copied, so crawl state and part files never reach the bundle.

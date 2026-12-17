@@ -1,7 +1,13 @@
 import {copy,languages} from './locales.mjs';
 const main=document.querySelector('main'), url=new URL(location.href);
 const initial=url.searchParams.get('protein')||'';
-let lang=Object.hasOwn(copy,url.searchParams.get('lang'))?url.searchParams.get('lang'):'en';
+/* The route says which language this page is: /es/genopedia/ is the Spanish one.
+   The viewer used to start in English on every route and leave the reader to find
+   its own selector, so a Spanish URL served an English page. The query parameter
+   still wins when it is there. */
+const routeLang=(location.pathname.split('/')[1]||'').toLowerCase();
+let lang=Object.hasOwn(copy,url.searchParams.get('lang'))?url.searchParams.get('lang')
+  :(Object.hasOwn(copy,routeLang)?routeLang:'en');
 let query=initial, selected='', coverage=null, result=null, profile=null, phase='idle', generation=0;
 let yaw=24,pitch=-18;
 const NS='http://www.w3.org/2000/svg';
