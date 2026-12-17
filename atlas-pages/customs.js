@@ -379,6 +379,11 @@
     });
     sheetTotalNow();
   }
+  /* The columns are the same for every line, whatever it came from. A store line
+     carries an effective date and a legal citation but no gazette page, so its
+     gazette_year and gazette_page cells are empty. Empty means not known here,
+     and never means the column was dropped for that row: a spreadsheet that
+     reads the same file every week should not have to guess its shape. */
   function sheetCsv() {
     var rows = [['code', 'description', 'published_rate_percent', 'customs_value_egp', 'gazette_year', 'gazette_page', 'effective_from']];
     sheet.forEach(function (row) {
