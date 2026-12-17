@@ -801,6 +801,21 @@
     return scope + ' only';
   }
   function originHtml(row) { return esc(originText(row)); }
+  /* The date in a status sentence is one token: "2026-12-17" broken after the
+     month reads as two numbers on a page about rates and dates. The sentence is
+     localized too, so the Arabic card no longer prints an English status. */
+  function whenText(row) {
+    return row.effective_from > today
+      ? fmt(L('not_in_force', 'Not yet in force, from {date}'), { date: row.effective_from })
+      : L('in_force', 'In force') + ', ' + row.effective_from;
+  }
+  function whenHtml(row) {
+    /* Isolated and left-to-right: inside an Arabic sentence a bare "2026-12-17"
+       comes out reading 17-12-2026, which is a different date to anyone who
+       does not stop to work out why. */
+    return esc(whenText(row)).replace(esc(row.effective_from),
+      '<bdi dir="ltr" style="white-space:nowrap">' + esc(row.effective_from) + '</bdi>');
+  }
   function setStatus(msg, state) { status.textContent = msg; status.setAttribute('data-state', state || ''); }
   function rateText(row) {
     if (row.method === 'exempt') return LANG === 'ar' ? 'معفى' : 'Free';
@@ -939,18 +954,22 @@
        language. On the Arabic page an English description is a quotation, not a
        sentence of ours, so it is set as a block in its own direction rather than
        left to the bidi algorithm to arrange inside an Arabic line. */
+    /* The card is one grid whose first column is as wide as the longest label on
+       it, so a published description lands in the narrow half and a long one
+       turns into a tower at 390. A description spans both columns: it is the
+       line's own text, not a value beside a label. */
     if (isArabic(descText)) {
       descEl.setAttribute('dir', 'rtl');
       descEl.setAttribute('lang', 'ar');
-      descEl.style.cssText = '';
+      descEl.style.cssText = 'display:block;grid-column:1/-1';
     } else if (LANG === 'ar') {
       descEl.setAttribute('dir', 'ltr');
       descEl.setAttribute('lang', 'en');
-      descEl.style.cssText = 'display:block;text-align:left;padding-inline-start:10px;border-inline-start:3px solid rgba(15,107,82,.35)';
+      descEl.style.cssText = 'display:block;grid-column:1/-1;text-align:left;padding-inline-start:10px;border-inline-start:3px solid rgba(15,107,82,.35)';
     } else {
       descEl.setAttribute('dir', 'ltr');
       descEl.removeAttribute('lang');
-      descEl.style.cssText = '';
+      descEl.style.cssText = 'display:block;grid-column:1/-1';
     }
     descLabel(descText);
     document.getElementById('cc-r-rate').textContent = rateText(row);
@@ -964,9 +983,7 @@
     document.getElementById('cc-r-origin').innerHTML = originHtml(row);
     document.getElementById('cc-l-status').hidden = false;
     document.getElementById('cc-r-status').hidden = false;
-    document.getElementById('cc-r-status').textContent = row.effective_from > today
-      ? 'Not yet in force, from ' + row.effective_from
-      : 'In force, from ' + row.effective_from;
+    document.getElementById('cc-r-status').innerHTML = whenHtml(row);
     var html = esc(row.legal_citation);
     if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
     html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
@@ -1032,15 +1049,15 @@
           var button = document.createElement('button');
           button.type = 'button';
           button.setAttribute('dir', 'ltr');
-          var when = row.effective_from > today
-            ? fmt(L('not_in_force', ''), { date: row.effective_from })
-            : L('in_force', 'In force') + ', ' + row.effective_from;
+          /* The date stays in one piece: "2026-12-17" broken across two lines
+             reads as two numbers on a page about rates and dates. */
+          var when = whenHtml(row);
           /* Duty and VAT are two rows on one line, so each row says which one it is: two rates
              under one code with no labels reads as a contradiction. */
           button.innerHTML = '<span class="mono">' + esc(row.national_code) + '</span> · ' +
             esc(componentText(row)) + ' · ' + esc(rowRateText(row)) + ' · ' + esc(row.regime || '') +
             '<br><span style="font-size:11.5px;opacity:.85">' + originHtml(row) +
-            ' · ' + esc(when) + '</span>';
+            ' · ' + when + '</span>';
           button.addEventListener('click', function () { paintStore(row, store, parent, rows); });
           li.appendChild(button); list.appendChild(li);
         });
