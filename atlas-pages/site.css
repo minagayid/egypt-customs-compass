@@ -212,6 +212,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:0}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;font-weight:550;font-variant-numeric:tabular-nums}
+/* The status is one short phrase and a date. In a 390px card the value column
+   broke it in two, which reads as two facts rather than one. It stays on one
+   line, in either direction, at the size the rest of the row uses. */
+#cc-r-status{white-space:nowrap;font-size:13px}
 .out{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:16px}
 .out h4{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
 :lang(ar) .out h4{letter-spacing:0;text-transform:none;font-size:13.5px}
