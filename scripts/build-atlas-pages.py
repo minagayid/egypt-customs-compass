@@ -1259,11 +1259,11 @@ def notice_page(lang, p):
 
 def project_page(lang, p):
     d = p[lang]; t = d['t']; pre = pref(lang)
+    extra_head = ''
     if p['key'] == 'genopedia':
-        # The live protein lookup owns this route: a mount point, its stylesheet
-        # and its module. It keeps the page's navigation and language switch.
-        demo = ('<link rel="stylesheet" href="/genopedia/profile.css">'
-                '<div id="profile"></div>'
+        # The viewer replaces the main subtree; its stylesheet must stay in head.
+        extra_head = f'<link rel="stylesheet" href="/genopedia/profile.css?v={V}">'
+        demo = ('<div id="profile"></div>'
                 '<script type="module" src="/genopedia/profile.mjs"></script>')
     else:
         demo = {'innovator': demo_innovator, 'homzdoctor': demo_homzdoctor,
@@ -1309,7 +1309,7 @@ def project_page(lang, p):
 <script type="application/json" id="i18n">{i18n}</script>
 <script src="/site/{p['js']}?v={V}" defer></script>'''
     title = f"{d['name']} · Atlas Workbench"
-    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/')
+    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/', extra_head=extra_head)
 
 # ---------------------------------------------------------------- sources page
 SOURCES = {

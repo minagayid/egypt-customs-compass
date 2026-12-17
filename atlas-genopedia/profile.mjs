@@ -1,6 +1,7 @@
 import {copy,languages} from './locales.mjs';
 const main=document.querySelector('main'), url=new URL(location.href);
 const initial=url.searchParams.get('protein')||'';
+main.classList.add('gp-viewer');
 /* The route says which language this page is: /es/genopedia/ is the Spanish one.
    The viewer used to start in English on every route and leave the reader to find
    its own selector, so a Spanish URL served an English page. The query parameter
@@ -137,8 +138,8 @@ function render(focus){
     result.total>result.candidates.length?note(val('partial',{n:num(result.candidates.length),total:num(result.total)})):null,
     result.candidates.map(p=>{const b=el('button',{type:'button'},code(p.name),el('span',{},code([p.id,...p.genes,p.organism].join(' · '))));b.onclick=()=>{void select(p.id);};return b;})):null;
   const content=document.createDocumentFragment();
-  append(content,[el('div',{class:'top'},el('span',{class:'brand'},'GenoPedia'),el('label',{for:'lang',class:'label'},val('language'),' ',language)),
-    el('header',{class:'hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
+  append(content,[el('div',{class:'gp-top'},el('span',{class:'brand'},'GenoPedia'),' ',el('label',{for:'lang',class:'label gp-language'},el('span',{},val('language')),language)),
+    el('header',{class:'gp-hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
     form,status,choose,profile?proteinView(profile):null,research()]);
   main.replaceChildren(content);
   draw();if(focus)document.getElementById(focus)?.focus();

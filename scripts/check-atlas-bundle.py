@@ -60,10 +60,16 @@ class Page(HTMLParser):
         self.links = []
         self.refs = []
         self.frames = []
+        self.head_stylesheets = []
+        self.in_head = False
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "head":
+            self.in_head = True
+        if self.in_head and tag == "link" and attrs.get("rel") == "stylesheet":
+            self.head_stylesheets.append(attrs.get("href", ""))
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
         elif tag in ("link", "script", "img", "source") and "src" in attrs:
@@ -72,6 +78,10 @@ class Page(HTMLParser):
             self.refs.append(attrs["href"])
         elif tag == "iframe":
             self.frames.append(attrs.get("src"))
+
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self.in_head = False
 
 
 def must(ok, message):
@@ -114,6 +124,11 @@ with ZipFile(argv[1]) as bundle:
     for route in ROUTES:
         must(exists(route), "Missing route: " + route)
     must("404.html" in names, "Missing 404 page")
+    for lang in LOCALES:
+        route = in_lang(lang, "/genopedia/")
+        generated = Page(read(route.strip("/") + "/index.html"))
+        must("/genopedia/profile.css" in map(strip, generated.head_stylesheets),
+             route + " must load the viewer stylesheet in head; the viewer replaces main")
 
     # Nothing dead: every internal reference resolves to a file or a redirect.
     for page in html_pages:
