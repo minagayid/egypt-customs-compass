@@ -843,3 +843,5 @@ I18N['customs'].update(dict(
     csv_nomarket='Zeilen ohne Markt, in keiner Summe',
     csv_total='SUMME Zollwert (Abgaben werden hier nicht summiert)',
 ))
+
+I18N['customs'].update(dict(dup_line='Diese Position steht mit demselben Wert schon in der Tabelle und wurde nicht doppelt hinzugefügt. Ändern Sie den Wert oder löschen Sie die alte Zeile.'))

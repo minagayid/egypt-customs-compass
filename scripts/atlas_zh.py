@@ -841,3 +841,5 @@ I18N['customs'].update(dict(
     csv_nomarket='无市场的行，不计入任何合计',
     csv_total='合计完税价格（此处不累加关税）',
 ))
+
+I18N['customs'].update(dict(dup_line='该行已以相同金额在表格中，未重复添加。请修改金额或先删除旧行。'))

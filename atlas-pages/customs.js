@@ -281,7 +281,19 @@
      typed them, and every amount in the page is rounded the same way: half up,
      two decimals. */
   var MAX_AMOUNT = 1e12;
-  function round2(v) { return Math.round((Number(v) + Number.EPSILON) * 100) / 100; }
+  /* Money rounds half up on the decimal that was typed, not on the binary float
+     that represents it. 10.075 is 10.074999999999999289 in binary, so
+     Math.round(v * 100) printed 10.07 while this page's rule, and the sentence
+     above, says 10.08. Six decimals are enough to see the third one, and the
+     third decimal decides. */
+  function round2(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return n;
+    var m = /^([0-9]+)(?:\.([0-9]+))?$/.exec(Math.abs(n).toFixed(6));
+    var cents = Number(m[1]) * 100 + Number(((m[2] || '') + '00').slice(0, 2));
+    if ((m[2] || '').length > 2 && Number((m[2] || '').charAt(2)) >= 5) cents += 1;
+    return (n < 0 ? -cents : cents) / 100;
+  }
   function parseAmount(raw) {
     var text = String(raw == null ? '' : raw).trim();
     if (!text) return { ok: true, value: 0, empty: true };
@@ -579,6 +591,17 @@
       (out ? ' ' + fmt(L('total_excl_unknown', '\u00b7 {n} with no market, not counted'), { n: counted(out, 'rows') }) : '');
     sheetCount.textContent = String(sheet.length);
   }
+  /* Each market's heading carries its own subtotal. Editing a value changed the
+     total and left the subtotal at the number it had when the row was added. */
+  function paintSubtotals() {
+    if (!sheetList) return;
+    Array.prototype.forEach.call(sheetList.querySelectorAll('.smarket'), function (head) {
+      var market = head.getAttribute('data-market');
+      if (!market) return;
+      var span = head.querySelector('.mono');
+      if (span) span.textContent = money(marketSubtotal(market)) + ' EGP';
+    });
+  }
   function sheetRows() {
     sheetList.innerHTML = '';
     sheetBox.hidden = !sheet.length;
@@ -592,7 +615,7 @@
         var headLabel = market === 'unknown'
           ? L('sheet_unknown', 'Market unknown (saved before the sheet recorded markets)') + ' \u2014 ' + L('not_in_total', 'not in the total')
           : market;
-        head = '<div class="smarket"><b>' + esc(headLabel) + '</b> <span class="mono">' + esc(money(marketSubtotal(market))) + ' EGP</span></div>';
+        head = '<div class="smarket" data-market="' + esc(market) + '"><b>' + esc(headLabel) + '</b> <span class="mono">' + esc(money(marketSubtotal(market))) + ' EGP</span></div>';
       }
       /* Every row says which market, which column of that schedule and which
          date it came from: two rows priced against two countries are not the
@@ -632,6 +655,7 @@
         }
         sheet[i].cif = p.value;
         var okEdit = saveSheet();
+        paintSubtotals();
         sheetTotalNow();
         if (!okEdit) {
           setStatus(L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.'), 'error');
@@ -771,6 +795,16 @@
     }
     sheet = readSheet();
     var market = mode || 'EG';
+    var same = sheet.filter(function (r) {
+      return (r.jurisdiction || 'unknown') === market && r.code === selected.code &&
+        (r.component || 'duty') === (selected.component || 'duty') &&
+        Number(r.cif || 0) === Number(cif);
+    });
+    if (same.length) {
+      status.textContent = fmt(L('dup_line', 'That line is already in the worksheet with the same value, so it was not added twice. Change the value, or remove the old row first.'), {});
+      status.setAttribute('data-state', 'warn');
+      return;
+    }
     var store = storeFor(market);
     sheet.push({ jurisdiction: market,
                  regime: selected.regime || '',
@@ -1687,6 +1721,12 @@
     var fromDescription = !/^[0-9]{6,10}$/.test(typed);
     pendingMoney = { answer: answer, needed: fromDescription };
     if (fromDescription && confirmBox) {
+      /* The question is not an answer: whatever the last line's money was, it is
+         not this line's, so nothing is on screen until it is confirmed. */
+      if (askList) askList.innerHTML = '';
+      if (askBox) askBox.hidden = true;
+      if (askHead) askHead.hidden = true;
+      if (exclBox) exclBox.hidden = true;
       confirmBox.hidden = false;
       confirmText.textContent = fmt(L('confirm_q', 'You typed words, so this line was matched for you: {code} — {desc}. Is that what you are importing?'),
         { code: line.code || '', desc: line.description_ar || '' });
@@ -1777,10 +1817,27 @@
     return head + esc(': ') + items.join(esc('، ')) + '.';
   }
   var askSeq = 0;
+  /* Any change to what an answer was worked out from cancels it. The request in
+     flight is dropped (the sequence moves), the money on screen goes, and
+     nothing is shown again until it is recomputed from the current inputs. A
+     refused value is a change too: the warning sits alone instead of under an
+     estimate that no longer matches what is in the boxes. */
+  function invalidateMoney(message, state) {
+    askSeq += 1;
+    pendingMoney = null;
+    if (confirmBox) confirmBox.hidden = true;
+    if (askList) askList.innerHTML = '';
+    if (askCovers) askCovers.textContent = '';
+    if (exclBox) { exclBox.hidden = true; if (exclList) exclList.innerHTML = ''; }
+    if (askHead) askHead.hidden = true;
+    if (askBox) askBox.hidden = true;
+    if (askStatus && askStatus.getAttribute('data-state') === 'reading') askSay('', '');
+    if (message) askSay(message, state || 'warn');
+  }
   function askSubmit() {
     if (!askEl) return;
     var text = String(askEl.value || '').trim();
-    if (!text) { askSay(L('ask_hint', ''), 'warn'); return; }
+    if (!text) { invalidateMoney(L('ask_hint', '')); return; }
     /* The box is on every country and outside Egypt it did nothing: the request
        went to an engine that prices Egypt only and the reader got a sentence
        about typing a code. A code now reads that market's own store, and words
@@ -1798,25 +1855,25 @@
         lookupStore(true);
         return;
       }
-      askSay(fmt(L('ask_other_words', ''), { country: country }), 'warn');
+      invalidateMoney(fmt(L('ask_other_words', ''), { country: country }));
       return;
     }
     /* A foreign value with no rate is not sent: the answer would have to guess,
        and this page does not guess. Read the rate first, then ask again. */
     if (fx.base !== 'EGP' && !(fx.rate > 0)) {
-      askSay(L('fx_reading', 'Reading the rate\u2026'), '');
+      askSay(L('fx_reading', 'Reading the rate\u2026'), 'reading');
       fxLoad(fx.base, function () {
         if (fx.rate > 0) { askSubmit(); return; }
-        askSay(L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.'), 'warn');
+        invalidateMoney(L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.'));
       });
       return;
     }
     var amounts = askAmounts();
     if (!amounts.ok) {
-      askSay(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'), 'warn');
+      invalidateMoney(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'));
       return;
     }
-    askSay(L('ask_reading', 'Reading it…'), '');
+    askSay(L('ask_reading', 'Reading it…'), 'reading');
     var seq = ++askSeq;
     fetch('/api/customs/estimate', {
       method: 'POST',
@@ -1837,14 +1894,14 @@
       var err = (j && j.error) || {};
       if (askBox) askBox.hidden = false;
       askClear();
-      if (err.code === 'jurisdiction_not_ready') { askSay(L('ask_country_ready', 'This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.'), 'warn'); return; }
-      if (err.code === 'fx_unavailable') { askSay(L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.'), 'warn'); return; }
-      if (err.code === 'link_not_read') { askSay(L('ask_nolink', ''), 'warn'); return; }
+      if (err.code === 'jurisdiction_not_ready') { invalidateMoney(L('ask_country_ready', 'This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.'), 'warn'); return; }
+      if (err.code === 'fx_unavailable') { invalidateMoney(L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.'), 'warn'); return; }
+      if (err.code === 'link_not_read') { invalidateMoney(L('ask_nolink', '')); return; }
       if (err.code === 'no_match' || err.code === 'empty' || err.code === 'too_long') {
-        askSay(L('ask_noanswer', ''), 'warn'); return;
+        invalidateMoney(L('ask_noanswer', '')); return;
       }
-      askSay(err.message || L('ask_noanswer', ''), 'warn');
-    }).catch(function () { askSay(L('ask_offline', ''), 'warn'); });
+      invalidateMoney(err.message || L('ask_noanswer', ''));
+    }).catch(function () { invalidateMoney(L('ask_offline', '')); });
   }
   /* A value typed after the line was read has to change the answer. Without
      this the page showed the rates and waited for a second press, which reads as
@@ -1853,15 +1910,23 @@
   function repriceSoon() {
     clearTimeout(repriceTimer);
     repriceTimer = setTimeout(function () {
-      if (askBox && !askBox.hidden && String((askEl && askEl.value) || '').trim()) askSubmit();
+      /* The answer panel is hidden the moment an input changes, so gating the
+         recompute on it being visible meant a refused value produced no message
+         at all and a corrected one never came back. What decides is whether
+         there is still a question on screen to price. */
+      if (String((askEl && askEl.value) || '').trim()) askSubmit();
     }, 500);
   }
   ['cc-inv', 'cc-frt', 'cc-ins', 'cc-cur'].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
-    el.addEventListener('input', repriceSoon);
-    el.addEventListener('change', repriceSoon);
+    /* The cancellation is immediate and the recompute waits for the typing to
+       stop: a number that no longer matches what was priced is not on screen
+       for the length of a debounce. */
+    el.addEventListener('input', function () { invalidateMoney(); repriceSoon(); });
+    el.addEventListener('change', function () { invalidateMoney(); repriceSoon(); });
   });
+  if (askEl) askEl.addEventListener('input', function () { invalidateMoney(); });
   if (askGo) askGo.addEventListener('click', askSubmit);
   if (askEl) askEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSubmit(); }

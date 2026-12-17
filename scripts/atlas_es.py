@@ -842,3 +842,5 @@ I18N['customs'].update(dict(
     csv_nomarket='Filas sin mercado, fuera de todo total',
     csv_total='TOTAL valor en aduana (los derechos no se suman aquí)',
 ))
+
+I18N['customs'].update(dict(dup_line='Esa línea ya está en la hoja con el mismo valor, así que no se añadió dos veces. Cambie el valor o borre la fila antigua.'))

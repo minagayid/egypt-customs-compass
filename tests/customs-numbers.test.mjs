@@ -106,3 +106,25 @@ test('the Arabic decimal and thousands separators are read', () => {
   assert.equal(parseAmount('١٬٢٣٤').value, 1234);
   assert.equal(parseAmount('١٢٫٥').value, 12.5);
 });
+
+
+// Money rounds half up on the decimal that was typed. The float route printed
+// 10.07 for 10.075 because 10.075 is 10.074999999999999289 in binary, and a
+// broker adding a hundred lines finds that difference.
+test('a half-piastre rounds up on the typed decimal', () => {
+  assert.equal(parseAmount('10.075').value, 10.08);
+  assert.equal(parseAmount('10.074').value, 10.07);
+  assert.equal(parseAmount('1.005').value, 1.01);
+  assert.equal(parseAmount('2.675').value, 2.68);
+  assert.equal(parseAmount('0.005').value, 0.01);
+  assert.equal(parseAmount('0.004').value, 0.00);
+  assert.equal(parseAmount('12.505').value, 12.51);
+});
+
+test('round2 is the same rule for a computed amount', () => {
+  assert.equal(round2(10.075), 10.08);
+  assert.equal(round2(10.074), 10.07);
+  assert.equal(round2(1007.4999), 1007.5);
+  assert.equal(round2(0.1 + 0.2), 0.3);
+  assert.equal(round2(-10.075), -10.08);
+});
