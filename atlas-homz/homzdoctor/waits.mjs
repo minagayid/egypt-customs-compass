@@ -9,6 +9,8 @@
 export const CREATE_TIMEOUT_MS = 15000;
 export const ASSESS_TIMEOUT_MS = 25000;
 export const CASE_TIMEOUT_MS = 15000;
+export const NEARBY_TIMEOUT_MS = 8000;
+export const MEDICINES_TIMEOUT_MS = 25000;
 
 export class WaitTimeout extends Error {
   constructor(label, ms) {

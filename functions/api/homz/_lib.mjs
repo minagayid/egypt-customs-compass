@@ -703,11 +703,12 @@ export async function lookupMedicines(names, { budgetMs = MEDICINE_BUDGET_MS } =
 export function lateMedicineMerge(record, meds, now) {
   if (!record || !meds) return null;
   if (meds.timed_out) return null;                                        // a partial check is not an answer
-  if (!record.medicines || !record.medicines.timed_out) return null;      // nothing to repair
+  const unfinished = record.medicines && (record.medicines.timed_out || record.medicines.pending);
+  if (!unfinished) return null;                                           // nothing to repair
   if (record.review) return null;                                         // a clinician already decided on what they had
   return {
     ...record,
-    medicines: { ...meds, late: true, completed_at: now },
+    medicines: { ...meds, late: Boolean(record.medicines.timed_out), completed_at: now },
     updated_at: now,
     provenance: [
       ...(record.provenance || []),
@@ -722,6 +723,20 @@ export function lateMedicineMerge(record, meds, now) {
   };
 }
 
+// The shape a case carries while the medicine check has not run yet. The page shows
+// the case with this in it, so the case is on screen in a couple of hundred
+// milliseconds instead of waiting for a lookup, and the check fills itself in
+// afterwards.
+export function deferredMedicines() {
+  return {
+    rows: [],
+    interactions: [],
+    steps: [{ step: 'medicines-deferred', ok: true, detail: 'the check runs after the case is answered' }],
+    timed_out: false,
+    pending: true,
+  };
+}
+
 // One retry, off the request path. It re-reads the case before writing, because
 // the person may have edited it or a clinician may have reviewed it in the
 // meantime.
@@ -730,7 +745,8 @@ export async function scheduleMedicineRetry(env, id, waitUntil) {
   waitUntil((async () => {
     try {
       const first = await getCase(env, id);
-      if (!first || first.review || !first.medicines || !first.medicines.timed_out) return;
+      if (!first || first.review || !first.medicines) return;
+      if (!first.medicines.timed_out && !first.medicines.pending) return;
       const meds = await lookupMedicines(first.intake.meds, { budgetMs: 20000 });
       if (meds.timed_out) return;
       const fresh = await getCase(env, id);

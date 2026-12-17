@@ -1,6 +1,6 @@
 import {
   BadInput, StoreMissing, caseSummary, completeness, deleteCase, getCase, getKV, guard, interpretLabs,
-  json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, scheduleMedicineRetry, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
+  deferredMedicines, json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, scheduleMedicineRetry, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
 import { readStory } from './story-parse.mjs';
@@ -37,7 +37,11 @@ export async function onRequestPatch({ request, env, waitUntil }) {
     const story = intake.story || intake.main;
     const triage = screen(story, { age: intake.age });
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
-    const meds = intake.meds.length ? await lookupMedicines(intake.meds) : { rows: [], interactions: [], steps: [] };
+    // Same as create: the page can ask for the check to run after the case is
+    // answered, so an edit does not wait on a lookup either.
+    const meds = !intake.meds.length
+      ? { rows: [], interactions: [], steps: [], timed_out: false }
+      : body.medicines === 'defer' ? deferredMedicines() : await lookupMedicines(intake.meds);
     const now = new Date().toISOString();
     const previous = record.review;
     const updated = {
@@ -57,7 +61,7 @@ export async function onRequestPatch({ request, env, waitUntil }) {
     await putCase(env, updated);
     // Same as create: a check that ran out of its budget is retried once behind the
     // response rather than lost.
-    if (meds.timed_out) await scheduleMedicineRetry(env, record.id, waitUntil);
+    if (meds.timed_out || meds.pending) await scheduleMedicineRetry(env, record.id, waitUntil);
     return json({ case: publicCase(updated), summary: caseSummary(updated) });
   } catch (error) {
     return guard(error);

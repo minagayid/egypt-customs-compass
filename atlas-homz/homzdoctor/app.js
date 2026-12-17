@@ -1,12 +1,14 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
-import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
+import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 import {
   CASES_KEY, CURRENT_KEY, MAX_CASES, addCase, deleteDecision, findCase, makeEntry, removeCase, rowFor, updateStatus,
 } from './cases-list.mjs';
 import { createDraftSaver, medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
+import { askLocation, locationMessage, placeQuery } from './nearby-ui.mjs';
 import {
-  ASSESS_TIMEOUT_MS, CASE_TIMEOUT_MS, CREATE_TIMEOUT_MS, WaitTimeout, createTimedOutMessage, medicinesIncompleteMessage, withTimeout,
+  ASSESS_TIMEOUT_MS, CASE_TIMEOUT_MS, CREATE_TIMEOUT_MS, MEDICINES_TIMEOUT_MS, NEARBY_TIMEOUT_MS,
+  WaitTimeout, createTimedOutMessage, medicinesIncompleteMessage, withTimeout,
 } from './waits.mjs';
 
 const ar = lang === 'ar';
@@ -689,22 +691,13 @@ async function refresh(quiet) {
 // works on a phone without anything else loading. The list comes from our own
 // endpoint, which asks OpenStreetMap, and the location is only asked for when
 // this button is pressed - never on load.
-function emergencyActions() {
-  return `<div class="hd-emergency-actions">
-  <a class="btn small" href="tel:123">${esc(ar ? 'اتصل بـ١٢٣' : 'Call 123')}</a>
-  <button class="btn ghost small" type="button" data-act="nearby">${esc(ar ? 'أقرب استقبال طوارئ فين' : 'Find the nearest emergency department')}</button>
-</div>
-<div class="hd-nearby" hidden></div>`;
-}
 
-function placeFallback(box) {
-  box.innerHTML = `<p class="sub">${esc(ar
-    ? 'مقدرناش نعرف مكانك. اكتب المنطقة أو المدينة، وهندوّر على أقرب مستشفيات.'
-    : 'Your location was not shared, so type your area or city and this will look for hospitals around it.')}</p>
-  <form class="hd-nearby-form" data-place>
-    <input type="text" name="place" autocomplete="off" placeholder="${esc(ar ? 'الدقي، الجيزة' : 'Dokki, Giza')}" aria-label="${esc(ar ? 'المنطقة' : 'Area')}">
-    <button class="btn small" type="submit">${esc(ar ? 'دوّر' : 'Look')}</button>
-  </form>`;
+// Never silent. Whatever happens to the location request - refused, unavailable, a
+// browser that never calls back - the box gets one line saying what happened, and
+// the place field underneath is still there to type into.
+function showNearbyNote(box, message, bad = false) {
+  box.hidden = false;
+  box.innerHTML = `<p class="sub"${bad ? ' data-bad="1"' : ''}>${esc(message)}</p>`;
 }
 
 function drawPlaces(box, data) {
@@ -729,15 +722,26 @@ function drawPlaces(box, data) {
 }
 
 async function findNearby(box) {
-  box.hidden = false;
-  box.innerHTML = `<p class="sub">${esc(ar ? 'بيدوّر على أقرب مستشفيات…' : 'Looking for hospitals near you…')}</p>`;
-  const ask = (params) => fetch('/api/homz/nearby?' + params, { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
-
-  if (!navigator.geolocation) { placeFallback(box); return; }
-  navigator.geolocation.getCurrentPosition(async (position) => {
-    const data = await ask(`lat=${position.coords.latitude}&lon=${position.coords.longitude}`);
+  if (box.dataset.busy === '1') return;
+  box.dataset.busy = '1';
+  showNearbyNote(box, ar ? 'بيدوّر على أقرب مستشفيات…' : 'Looking for hospitals near you…');
+  const ask = (params) => withTimeout(fetch('/api/homz/nearby?' + params, { cache: 'no-store' }), NEARBY_TIMEOUT_MS, 'nearby')
+    .then((response) => response.json())
+    .catch(() => null);
+  try {
+    const place = await askLocation(navigator.geolocation);
+    if (!place.ok) {
+      // The one thing this button may never do is nothing.
+      showNearbyNote(box, locationMessage(lang, place.reason), true);
+      const field = box.parentElement && box.parentElement.querySelector('[data-place] input[name="place"]');
+      if (field) field.focus();
+      return;
+    }
+    const data = await ask(`lat=${place.lat}&lon=${place.lon}`);
     drawPlaces(box, data);
-  }, () => placeFallback(box), { timeout: 8000, maximumAge: 120000, enableHighAccuracy: false });
+  } finally {
+    box.dataset.busy = '';
+  }
 }
 
 document.addEventListener('click', (event) => {
@@ -752,14 +756,41 @@ document.addEventListener('submit', async (event) => {
   const form = event.target.closest('[data-place]');
   if (!form) return;
   event.preventDefault();
-  const box = form.closest('.hd-nearby');
-  const place = form.querySelector('input[name="place"]').value.trim();
-  if (!place) return;
-  box.innerHTML = `<p class="sub">${esc(ar ? 'بيدوّر…' : 'Looking…')}</p>`;
-  const response = await fetch('/api/homz/nearby?place=' + encodeURIComponent(place), { cache: 'no-store' });
-  const data = await response.json().catch(() => null);
-  drawPlaces(box, data);
+  const panel = form.closest('.hd-emergency');
+  const box = (panel && panel.querySelector('.hd-nearby')) || null;
+  const place = placeQuery(form.querySelector('input[name="place"]').value);
+  if (!place) { if (box) showNearbyNote(box, t('placeBad'), true); return; }
+  if (box) showNearbyNote(box, ar ? 'بيدوّر…' : 'Looking…');
+  try {
+    const response = await withTimeout(fetch('/api/homz/nearby?place=' + encodeURIComponent(place), { cache: 'no-store' }), NEARBY_TIMEOUT_MS, 'nearby');
+    const data = await response.json().catch(() => null);
+    if (box) drawPlaces(box, data);
+  } catch {
+    if (box) showNearbyNote(box, ar
+      ? 'معرفناش نجيب المستشفيات دلوقتي. اتصل بـ١٢٣ فوق، وجرّب تاني بعد شوية.'
+      : 'The hospital list did not come back just now. Call 123 above, and try again in a moment.', true);
+  }
 });
+
+// The medicine check, asked for after the case is already on screen. If it does not
+// finish, the case keeps the honest line and a prescriber is told to check the
+// interactions themselves; nothing partial is ever shown as a result.
+async function checkMedicines() {
+  if (!state.id || !state.token) return;
+  try {
+    const response = await withTimeout(fetch('/api/homz/medicines', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: state.id, token: state.token }),
+    }), MEDICINES_TIMEOUT_MS, 'medicines');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.case) throw new Error('failed');
+    showCase(data.case);
+    if (data.timed_out) say(medicinesIncompleteMessage(lang), true);
+  } catch {
+    say(medicinesIncompleteMessage(lang), true);
+  }
+}
 
 /* --------------------------------------------------------- clinical check */
 async function runAssess(force) {
@@ -849,7 +880,11 @@ $('hd-form').addEventListener('submit', async (event) => {
     const response = await withTimeout(fetch(editing ? '/api/homz/case' : '/api/homz/cases', {
       method: editing ? 'PATCH' : 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(editing ? { id: state.id, token: state.token, intake: body.intake, labs: body.labs } : body),
+      // The medicine check runs on its own request, so the case is on screen in a
+      // couple of hundred milliseconds instead of waiting for a lookup.
+      body: JSON.stringify(editing
+        ? { id: state.id, token: state.token, intake: body.intake, labs: body.labs, medicines: 'defer' }
+        : { ...body, medicines: 'defer' }),
     }), CREATE_TIMEOUT_MS, 'create');
     const data = await withTimeout(response.json(), 8000, 'create-body').catch(() => ({}));
     if (!response.ok) throw new Error(data.message || 'failed');
@@ -862,7 +897,9 @@ $('hd-form').addEventListener('submit', async (event) => {
     clearDraft();
     const medsIncomplete = Boolean(data.case && data.case.medicines && data.case.medicines.timed_out);
     say(medsIncomplete ? medicinesIncompleteMessage(lang) : '', medsIncomplete);
+    // The case is shown first, whatever the medicine check is doing.
     showCase(data.case);
+    if (data.case && data.case.medicines && data.case.medicines.pending) checkMedicines();
   } catch (error) {
     if (error instanceof WaitTimeout) say(createTimedOutMessage(lang), true);
     else say(error.message || (lang === 'ar' ? 'مش اتبعتت. جرّب تاني.' : 'That did not send. Try again.'), true);

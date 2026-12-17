@@ -69,6 +69,9 @@ const T = {
     lConditions: 'conditions', callNow: 'Call 123', findNearby: 'Find the nearest emergency department',
     triageFromAssessment: 'The fixed warning-pattern check found none of its patterns in your words. The clinical check below read it as urgent, and this page follows the more cautious of the two.',
     triageDisagreement: 'The pattern check found nothing in these words; the clinical check read the case as above. Neither one is a diagnosis, and the more cautious reading is the one this page acts on.',
+    placeLabel: 'Or type an area or a landmark', placeHint: 'Dokki, Giza', placeSubmit: 'Find the nearest',
+    placeBad: 'Type an area or a landmark, at least two letters.',
+    medicinesPending: 'The medicine check is running now. This line goes away when it finishes; if it stays, the check could not be completed and a pharmacist or the prescriber should check interactions themselves.',
     medicinesIncomplete: 'The medicine check did not finish, so interactions between these medicines are not confirmed. A pharmacist or the prescriber should check them.',
     medicinesLate: 'The medicine check finished after the case was sent, so these results are newer than the case.',
     otcWithheld: 'No medicine is named here, and no dose: your allergies and the medicines you take now are not both known yet, and a clinician has not opened this case. Ask a pharmacist or the clinician what is safe for you.',
@@ -168,6 +171,9 @@ const T = {
     lConditions: 'احتمالات', callNow: 'اتصل بـ١٢٣', findNearby: 'أقرب استقبال طوارئ فين',
     triageFromAssessment: 'الفحص الثابت للكلمات ما لقاش أي نمط من عنده. الفحص السريري تحت قراها مستعجلة، والصفحة بتمشي على الأكثر حذرًا من الاتنين.',
     triageDisagreement: 'فحص الكلمات ما لقاش حاجة؛ والفحص السريري قرا الحالة زي اللي فوق. ولا واحد فيهم تشخيص، والصفحة بتتصرف على القراءة الأكثر حذرًا.',
+    placeLabel: 'أو اكتب المنطقة أو علامة قريبة', placeHint: 'الدقي، الجيزة', placeSubmit: 'دوّر على الأقرب',
+    placeBad: 'اكتب المنطقة أو علامة قريبة، حرفين على الأقل.',
+    medicinesPending: 'مراجعة الأدوية شغالة دلوقتي. السطر ده بيختفي لما تخلص؛ ولو فضل، يبقى المراجعة ما كملتش والصيدلي أو الدكتور لازم يراجع التداخلات بنفسه.',
     medicinesIncomplete: 'مراجعة الأدوية ما كملتش، فالتفاعلات بين الأدوية دي مش متأكدين منها. الصيدلي أو الدكتور لازم يراجعوها.',
     medicinesLate: 'مراجعة الأدوية كملت بعد ما الحالة اتبعتت، فالنتايج دي أحدث من الحالة.',
     otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
@@ -267,11 +273,7 @@ export function triageBanner(record) {
     : (lang === 'ar'
       ? 'محتاج رعاية النهاردة. كلّم دكتور أو عيادة النهاردة بدل ما تستنى الموعد.'
       : 'This may need care today. Contact a doctor or a clinic today rather than waiting for the appointment.');
-  const actions = emergency ? `<div class="hd-emergency-actions">
-    <a class="btn small" href="tel:123">${esc(t('callNow'))}</a>
-    <button class="btn ghost small" type="button" data-act="nearby">${esc(t('findNearby'))}</button>
-  </div>
-  <div class="hd-nearby" hidden></div>` : '';
+  const actions = emergency ? emergencyActions() : '';
   // Which level the clinical check read, named: the line used to say "urgent"
   // even when the check had raised the case to an emergency.
   const source = fromAssessment
@@ -286,6 +288,25 @@ export function triageBanner(record) {
   <p class="sub">${esc(t('triageCaveat'))}</p>
   ${actions}
 </div>`;
+}
+
+// One copy of the emergency actions, used by the form view and the case view. The
+// place field is always here, not a fallback that appears after a location fails: a
+// patient in a hurry may not grant location, and someone may be typing this on
+// another person's behalf.
+export function emergencyActions() {
+  return `<div class="hd-emergency-actions">
+    <a class="btn small" href="tel:123">${esc(t('callNow'))}</a>
+    <button class="btn ghost small" type="button" data-act="nearby">${esc(t('findNearby'))}</button>
+  </div>
+  <form class="hd-nearby-form" data-place>
+    <p class="sub hd-nearby-label">${esc(t('placeLabel'))}</p>
+    <div class="row tight">
+      <input type="text" name="place" autocomplete="off" maxlength="80" placeholder="${esc(t('placeHint'))}" aria-label="${esc(t('placeLabel'))}">
+      <button class="btn small" type="submit">${esc(t('placeSubmit'))}</button>
+    </div>
+  </form>
+  <div class="hd-nearby" hidden></div>`;
 }
 
 // The clinical check: what a clinician will consider, and what would rule the
@@ -403,6 +424,29 @@ export function statusBanner(record) {
 </div>`;
 }
 
+// How far a case has got, said the way the language says it.
+//
+// Two defects lived here. When a case carried no completeness block the tag fell
+// back to a literal "0 of 9", which is a number nothing measured, and it sat under
+// a heading that reads "what is still missing". And the Arabic used Latin digits
+// with a singular noun for every count. Both are the same fault: a sentence that
+// states a fact the data does not support, in a form the language does not use.
+export function detailsGivenText(filled, total, lang = 'en') {
+  const n = Number.isFinite(Number(filled)) ? Math.max(0, Math.round(Number(filled))) : 0;
+  const m = Number.isFinite(Number(total)) && Number(total) > 0 ? Math.round(Number(total)) : 0;
+  if (!m) return '';
+  if (n >= m) return lang === 'ar' ? 'كل التفاصيل مكتوبة' : 'Every detail is given';
+  if (lang !== 'ar') return `${n} of ${m} details given`;
+  const digits = (value) => String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  // 3 to 10 take the plural, 11 and up take the singular, and one and two are said
+  // without a counted noun because Arabic counts them differently.
+  if (n === 0) return `${digits(m)} تفصيلة لسه ناقصة`;
+  if (n === 1) return `واحدة من ${digits(m)} مكتوبة`;
+  if (n === 2) return `اتنين من ${digits(m)} مكتوبين`;
+  const noun = n <= 10 ? 'تفاصيل' : 'تفصيلة';
+  return `${digits(n)} من ${digits(m)} ${noun} مكتوبة`;
+}
+
 export function renderCase(record, options = {}) {
   const intake = record.intake || {};
   const labs = record.labs;
@@ -441,7 +485,9 @@ export function renderCase(record, options = {}) {
     // When the check ran out of its budget, the case says so plainly and shows no
     // matched names: a partial reading presented as a result is the failure this
     // whole path exists to avoid.
-    if (meds && meds.timed_out) {
+    if (meds && meds.pending) {
+      out.push(`<div class="hd-alert" data-meds="pending"><b>${esc(t('medicinesPending'))}</b></div>`);
+    } else if (meds && meds.timed_out) {
       out.push(`<div class="hd-alert" data-meds="incomplete"><b>${esc(t('medicinesIncomplete'))}</b></div>`);
     } else if (meds && meds.rows && meds.rows.length) {
       if (meds.late) out.push(`<p class="sub" data-meds="late">${esc(t('medicinesLate'))}</p>`);
@@ -486,8 +532,13 @@ export function renderCase(record, options = {}) {
   if (!options.clinician) out.push(prescriptionCard(record));
 
   const missing = (record.completeness && record.completeness.missing) || [];
+  // No completeness block means nothing was measured, so nothing is claimed: no
+  // tag, rather than a zero standing in for a number.
+  const counted = record.completeness
+    ? detailsGivenText(record.completeness.filled, record.completeness.total, lang)
+    : '';
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secMissing'))}</h2>
-  <span class="tag num">${esc(t('detailsGiven', { filled: record.completeness ? record.completeness.filled : 0, total: record.completeness ? record.completeness.total : 9 }))}</span></div>
+  ${counted ? `<span class="tag num">${esc(counted)}</span>` : ''}</div>
   ${missing.length ? `<ul class="dlist">${missing.map((m) => `<li>${esc(t('miss.' + m))}</li>`).join('')}</ul>` : `<p class="sub">${esc(t('none'))}</p>`}
   <h3 class="hd-sub">${esc(t('secQuestions'))}</h3>
   <ul class="dlist">${questions(record).map((q) => `<li>${esc(q)}</li>`).join('')}</ul></section>`);
