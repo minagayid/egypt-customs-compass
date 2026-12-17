@@ -379,3 +379,47 @@ BRIEF_CLOSING = dict(title='Ce que cette page ne montre pas',
    'Aucune taille de marché, aucun prix, aucun modèle de revenus et aucune feuille de route.',
    'Aucune base de clients et aucun suivi d’usage. Un petit stockage tient le compte soignant et les cas envoyés pour relecture, et les cas expirent au bout de 120 jours.',
    'Aucune affirmation clinique nulle part. Les chiffres de chirurgie robotique sont un recouvrement de pixels sur des vidéos publiques mises de côté et une tâche d’atteinte simulée, et la page dit à quelle distance cela se trouve d’une salle d’opération au lieu de laisser croire que c’est proche.'])
+
+
+# Labels added after this module was written (the customs rewrite and the
+# medicine list). Keys are sorted so every module appends them in the same
+# order, which keeps a positional comparison between modules meaningful.
+PROJECTS['customs']['t'].update(dict(
+    chapter_not_covered="Le chapitre {chapter} n’est pas dans ce fonds, qui contient {n} lignes des chapitres {chapters}. C’est notre couverture, pas une affirmation sur le tarif : un code hors de cette couverture n’est pas couvert ici, et aucun taux n’est substitué.",
+    cite_label="Référence",
+    comp_duty="Droit d’importation",
+    comp_vat="TVA",
+    dest_label="Pays importateur",
+    drug_list_label="Suggestions de nom de médicament",
+    drug_none="Aucun nom du dictionnaire ne commence ainsi. Écrivez-le en texte libre ; un produit absent du dictionnaire ne prouve pas qu’il n’existe pas.",
+    drug_note="Des noms seulement. Un dictionnaire de produits tiré du répertoire du médicament <bdi dir=\"ltr\">openFDA</bdi> de la FDA américaine, instantané <bdi dir=\"ltr\">{coverage}</bdi>. Ce n’est pas une orientation clinique : pas de posologie, pas d’indications, pas d’interactions, pas de conseil, et rien ici n’est vérifié contre ce cas. Les noms commerciaux sont américains ; les noms égyptiens diffèrent, lisez la boîte. <bdi dir=\"ltr\">openFDA</bdi> indique que ses données ne sont pas validées pour les décisions cliniques. Les données d’<bdi dir=\"ltr\">openFDA</bdi> sont du domaine public sous <bdi dir=\"ltr\">CC0 1.0</bdi>, ce qui nous permet de les publier. Codes <bdi dir=\"ltr\">RxCUI</bdi> avec l’aimable autorisation de la U.S. National Library of Medicine ; <bdi dir=\"ltr\">NLM</bdi> n’est pas responsable de ce produit et ne le cautionne pas.",
+    eg_note="Égypte : cinq lignes d’exemple vérifiées auprès des douanes égyptiennes. Une consultation ouvre la page de l’autorité elle-même.",
+    extract_chapters="Chapitres couverts : {list}",
+    extract_dated="Extrait du tarif publié relevé le {date} à {time}",
+    extract_headings="Positions couvertes : {list}",
+    extract_named="Extrait publié : {tag}",
+    in_force="En vigueur",
+    loaded_note="Chargé : {n} dans {chapters}. Version en vigueur depuis {eff}. {extract}. Chaque taux ci-dessous porte son propre origine, sa date d’effet et son statut, avec l’éditeur et la licence.",
+    loaded_partial_note="Chargé jusqu’ici : {n} dans {chapters}, et le reste du tarif n’est pas encore lu. Version en vigueur depuis {eff}. {extract}. Chaque taux ci-dessous porte son propre origine, sa date d’effet et son statut, avec l’éditeur et la licence.",
+    no_desc="Pas de description pour cette ligne dans cet extrait ; le code est l’identifiant de l’éditeur.",
+    not_found="Ce code n’est pas dans le chapitre chargé. Aucun taux n’est substitué.",
+    not_in_force="Pas encore en vigueur, à partir du {date}",
+    not_loaded_body="Nous n’avons pas encore chargé de tarif officiel pour {country}, et nous n’affichons pas un taux SH6 que nous ne pourrions peut-être pas publier.",
+    not_loaded_title="Aucun tarif chargé pour ce pays",
+    origin_all="Toutes origines",
+    origin_only="{scope} seulement",
+    prefix_note="Le droit est fixé à la ligne à huit chiffres {code} ; c’est le taux affiché.",
+    r_eff_store="En vigueur depuis",
+    r_origin="Portée d’origine",
+    r_rate_pref="Taux préférentiel",
+    r_status="Statut",
+    scope_as_published="tel que publié",
+    scope_most_favoured_nation="nation la plus favorisée",
+    source_tag="Marque de source <bdi dir=\"ltr\">{tag}</bdi>.",
+    store_hint="Saisissez un code, puis choisissez la ligne.",
+))
+PROJECTS['homzdoctor']['t'].update(dict(
+    drug_list_label="Suggestions de nom de médicament",
+    drug_none="Aucun nom du dictionnaire ne commence ainsi. Écrivez-le en texte libre ; un produit absent du dictionnaire ne prouve pas qu’il n’existe pas.",
+    drug_note="Des noms seulement. Un dictionnaire de produits tiré du répertoire du médicament <bdi dir=\"ltr\">openFDA</bdi> de la FDA américaine, instantané <bdi dir=\"ltr\">{coverage}</bdi>. Ce n’est pas une orientation clinique : pas de posologie, pas d’indications, pas d’interactions, pas de conseil, et rien ici n’est vérifié contre ce cas. Les noms commerciaux sont américains ; les noms égyptiens diffèrent, lisez la boîte. <bdi dir=\"ltr\">openFDA</bdi> indique que ses données ne sont pas validées pour les décisions cliniques. Les données d’<bdi dir=\"ltr\">openFDA</bdi> sont du domaine public sous <bdi dir=\"ltr\">CC0 1.0</bdi>, ce qui nous permet de les publier. Codes <bdi dir=\"ltr\">RxCUI</bdi> avec l’aimable autorisation de la U.S. National Library of Medicine ; <bdi dir=\"ltr\">NLM</bdi> n’est pas responsable de ce produit et ne le cautionne pas.",
+))

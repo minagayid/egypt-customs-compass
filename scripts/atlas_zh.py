@@ -379,3 +379,47 @@ BRIEF_CLOSING = dict(title='这个页面不展示什么',
    '没有市场规模，没有价格，没有收入模型，没有产品计划。',
    '没有客户数据库，也没有使用追踪。一个小存储保存医生账号和送去复核的病例，病例 120 天后过期。',
    '没有任何临床断言。机器人外科的数字是留出公开视频上的像素重叠和一个仿真抓取任务，页面说明它离手术室有多远，而不是暗示它很近。'])
+
+
+# Labels added after this module was written (the customs rewrite and the
+# medicine list). Keys are sorted so every module appends them in the same
+# order, which keeps a positional comparison between modules meaningful.
+PROJECTS['customs']['t'].update(dict(
+    chapter_not_covered="第 {chapter} 章不在本库中，本库有 {chapters} 各章的 {n} 条记录。这是我们的覆盖范围，不是对税则的断言：范围外的编码在这里没有覆盖，也不代入任何税率。",
+    cite_label="出处",
+    comp_duty="进口关税",
+    comp_vat="增值税",
+    dest_label="进口国",
+    drug_list_label="药品名称建议",
+    drug_none="词典里没有以这些字开头的名称。请按自由文本输入；词典里没有某个产品，不能证明它不存在。",
+    drug_note="仅名称。产品词典取自美国 FDA 的 <bdi dir=\"ltr\">openFDA</bdi> 药品目录，快照 <bdi dir=\"ltr\">{coverage}</bdi>。这不是临床指导：没有剂量、没有适应症、没有相互作用、没有建议，这里的内容也没有与本病例核对。品牌名是美国名称；埃及的商品名不同，请读包装。<bdi dir=\"ltr\">openFDA</bdi> 声明其数据未经过临床决策验证。<bdi dir=\"ltr\">openFDA</bdi> 的数据依 <bdi dir=\"ltr\">CC0 1.0</bdi> 属公有领域，我们因此才能发布它。<bdi dir=\"ltr\">RxCUI</bdi> 代码由美国国家医学图书馆提供；<bdi dir=\"ltr\">NLM</bdi> 不对本产品负责，也不为其背书。",
+    eg_note="埃及：五条经埃及海关核对的样本行。查询会打开该机构自己的页面。",
+    extract_chapters="覆盖章节：{list}",
+    extract_dated="取自 {date} {time} 的已公布税则摘录",
+    extract_headings="覆盖品目：{list}",
+    extract_named="已公布摘录：{tag}",
+    in_force="生效中",
+    loaded_note="已加载：{chapters} 中的 {n}。版本自 {eff} 起生效。{extract}。下方每个税率都带有自己的来源、生效日期和状态，以及发布方和许可。",
+    loaded_partial_note="目前已加载：{chapters} 中的 {n}，税则其余部分尚未读取。版本自 {eff} 起生效。{extract}。下方每个税率都带有自己的来源、生效日期和状态，以及发布方和许可。",
+    no_desc="本摘录中没有这一行的描述；编码就是发布方的标识。",
+    not_found="该编码不在已加载的章节中。不代入任何税率。",
+    not_in_force="尚未生效，自 {date} 起",
+    not_loaded_body="我们还没有为 {country} 加载官方税则，也不会显示我们可能无权发布的 HS6 税率。",
+    not_loaded_title="该国尚未加载税则",
+    origin_all="所有原产地",
+    origin_only="仅 {scope}",
+    prefix_note="关税定在八位编码 {code} 这一行；这就是显示的税率。",
+    r_eff_store="生效日期",
+    r_origin="原产地范围",
+    r_rate_pref="优惠税率",
+    r_status="状态",
+    scope_as_published="按公布",
+    scope_most_favoured_nation="最惠国",
+    source_tag="来源标记 <bdi dir=\"ltr\">{tag}</bdi>。",
+    store_hint="输入编码，然后选择你要的那一行。",
+))
+PROJECTS['homzdoctor']['t'].update(dict(
+    drug_list_label="药品名称建议",
+    drug_none="词典里没有以这些字开头的名称。请按自由文本输入；词典里没有某个产品，不能证明它不存在。",
+    drug_note="仅名称。产品词典取自美国 FDA 的 <bdi dir=\"ltr\">openFDA</bdi> 药品目录，快照 <bdi dir=\"ltr\">{coverage}</bdi>。这不是临床指导：没有剂量、没有适应症、没有相互作用、没有建议，这里的内容也没有与本病例核对。品牌名是美国名称；埃及的商品名不同，请读包装。<bdi dir=\"ltr\">openFDA</bdi> 声明其数据未经过临床决策验证。<bdi dir=\"ltr\">openFDA</bdi> 的数据依 <bdi dir=\"ltr\">CC0 1.0</bdi> 属公有领域，我们因此才能发布它。<bdi dir=\"ltr\">RxCUI</bdi> 代码由美国国家医学图书馆提供；<bdi dir=\"ltr\">NLM</bdi> 不对本产品负责，也不为其背书。",
+))
