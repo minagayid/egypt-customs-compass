@@ -208,12 +208,57 @@
   var sheetBox = document.getElementById('cc-sheet'), sheetList = document.getElementById('cc-sheet-body');
   var sheetTotal = document.getElementById('cc-sheet-total'), sheetCount = document.getElementById('cc-sheet-count');
   var addBtn = document.getElementById('cc-add'), csvBtn = document.getElementById('cc-sheet-csv'), clearBtn = document.getElementById('cc-sheet-clear');
-  var SHEET = 'atlas.customs.sheet.v1';
+  /* One key per market. A worksheet that mixed Egypt and the United States under
+     one key could not say afterwards which country a row was priced against, and
+     that is the first thing a broker asks. Rows saved before this change keep
+     their numbers and are marked as an unknown market: the page never guesses a
+     country for a row it did not record. */
+  var SHEET_PREFIX = 'atlas.customs.sheet.v2.';
+  var SHEET_LEGACY = 'atlas.customs.sheet.v1';
+  var MARKETS = ['EG', 'US', 'AU', 'EU', 'unknown'];
+  var sheetSaved = true;
   var selected = null;
-  var sheet = (function () {
-    try { var v = JSON.parse(localStorage.getItem(SHEET) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
-  })();
-  function saveSheet() { try { localStorage.setItem(SHEET, JSON.stringify(sheet)); } catch (e) {} }
+  function marketKey(j) { return SHEET_PREFIX + String(j || 'unknown'); }
+  function readKey(key) {
+    try { var v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function readSheet() {
+    var rows = [];
+    MARKETS.forEach(function (j) {
+      readKey(marketKey(j)).forEach(function (r) {
+        r.jurisdiction = r.jurisdiction || j;
+        rows.push(r);
+      });
+    });
+    readKey(SHEET_LEGACY).forEach(function (r) {
+      /* Saved before markets were recorded. Kept, and marked unknown. */
+      r.jurisdiction = 'unknown';
+      r.legacy = true;
+      rows.push(r);
+    });
+    return rows;
+  }
+  var sheet = readSheet();
+  /* A refused write is a failure the page must report, so the save says whether
+     it worked instead of swallowing the error. */
+  function saveSheet() {
+    var byMarket = {};
+    sheet.forEach(function (r) {
+      var j = r.jurisdiction || 'unknown';
+      (byMarket[j] = byMarket[j] || []).push(r);
+    });
+    try {
+      MARKETS.forEach(function (j) { localStorage.setItem(marketKey(j), JSON.stringify(byMarket[j] || [])); });
+      /* The legacy rows now live under the unknown market, so the old key goes,
+         or a removed row would come back on the next load. */
+      localStorage.removeItem(SHEET_LEGACY);
+      sheetSaved = true;
+      return true;
+    } catch (e) {
+      sheetSaved = false;
+      return false;
+    }
+  }
 
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -230,7 +275,31 @@
                                     : L('r_desc', 'Description');
   }
   function money(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function num(el) { var v = parseFloat(String(el.value).replace(/,/g, '')); return isFinite(v) && v > 0 ? v : 0; }
+  /* One parser for every number the page reads. Junk, a negative or an amount
+     past a trillion is refused with a message instead of quietly becoming zero,
+     Arabic-Indic digits and thousands separators are read the way the person
+     typed them, and every amount in the page is rounded the same way: half up,
+     two decimals. */
+  var MAX_AMOUNT = 1e12;
+  function round2(v) { return Math.round((Number(v) + Number.EPSILON) * 100) / 100; }
+  function parseAmount(raw) {
+    var text = String(raw == null ? '' : raw).trim();
+    if (!text) return { ok: true, value: 0, empty: true };
+    text = text.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+               .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+               .replace(/[\s\u00A0\u202F]/g, '');
+    if (!/^[0-9][0-9,]*(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'invalid' };
+    var v = Number(text.replace(/,/g, ''));
+    if (!isFinite(v)) return { ok: false, code: 'invalid' };
+    if (v > MAX_AMOUNT) return { ok: false, code: 'too_large' };
+    return { ok: true, value: round2(v) };
+  }
+  function num(el) {
+    var p = parseAmount(el ? el.value : '');
+    if (el) el.setAttribute('aria-invalid', p.ok ? 'false' : 'true');
+    if (!p.ok) setStatus(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'), 'error');
+    return p.ok ? p.value : 0;
+  }
   function tariffUrl(r) {
     var chapter = Number(r.code.slice(0, 2));
     return 'https://customs.gov.eg/Services/Tarif?type=1&chapterId=' + chapter + '&textSearch=' + encodeURIComponent(r.code);
@@ -477,17 +546,31 @@
   function sheetRows() {
     sheetList.innerHTML = '';
     sheetBox.hidden = !sheet.length;
+    var lastMarket = null;
     sheet.forEach(function (row, i) {
       var li = document.createElement('li');
-      li.innerHTML = '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
+      var market = row.jurisdiction || 'unknown';
+      var head = '';
+      if (market !== lastMarket) {
+        lastMarket = market;
+        head = '<div class="smarket"><b>' + esc(market === 'unknown'
+          ? L('sheet_unknown', 'Market unknown (saved before the sheet recorded markets)')
+          : market) + '</b></div>';
+      }
+      /* Every row says which market, which column of that schedule and which
+         date it came from: two rows priced against two countries are not the
+         same row. */
+      var meta = [row.regime ? regimeWord(row) : '', row.read_on || ''].filter(Boolean).join(' · ');
+      li.innerHTML = head + '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
         '<span class="srate">' + esc(row.rateLabel != null ? row.rateLabel : row.rate + '%') + '</span>' +
         '<input class="sval" type="number" inputmode="decimal" min="0" step="0.01" value="' + Number(row.cif || 0).toFixed(2) +
         '" aria-label="' + esc(L('s_cif', 'Customs value')) + '"></div>' +
-        '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>';
+        '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>' +
+        (meta ? '<div class="sdesc mono" style="font-size:11.5px;opacity:.8">' + esc(meta) + '</div>' : '');
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.addEventListener('click', function () {
-        sheet = JSON.parse(localStorage.getItem(SHEET) || '[]'); sheet.splice(i, 1); saveSheet(); sheetRows();
+        sheet = readSheet(); sheet.splice(i, 1); saveSheet(); sheetRows();
         status.textContent = L('removed', 'Line removed.'); status.setAttribute('data-state', '');
       });
       li.appendChild(b);
@@ -507,13 +590,21 @@
      and never means the column was dropped for that row: a spreadsheet that
      reads the same file every week should not have to guess its shape. */
   function sheetCsv() {
-    var rows = [['code', 'description_as_published_in_source_language', 'published_rate_percent', 'customs_value_egp', 'gazette_year', 'gazette_page', 'effective_from']];
+    /* The customs value and the duties are different numbers and sit in
+       different columns: the value is what the declaration is built on, and a
+       duty column that quietly summed two markets would be worse than none.
+       Each row also carries the market, the column of the schedule, the
+       currency, the publisher and the date the rate was read. */
+    var rows = [['market', 'regime', 'component', 'code', 'description_as_published_in_source_language',
+                 'published_rate_text', 'currency', 'customs_value', 'source', 'read_on', 'effective_from']];
     sheet.forEach(function (row) {
       var rate = Number(row.rate) > 0 ? String(row.rate) : String(row.rateLabel == null ? row.rate : row.rateLabel);
-      rows.push([row.code, row.en, rate, row.cif.toFixed(2), String(row.year), String(row.page), row.eff]);
+      rows.push([row.jurisdiction || 'unknown', row.regime || '', row.component || 'duty', row.code, row.en,
+                 rate, row.currency || 'EGP', Number(row.cif || 0).toFixed(2), row.source || '',
+                 row.read_on || '', row.eff || '']);
     });
-    var total = sheet.reduce(function (a, r) { return a + r.cif; }, 0);
-    rows.push(['', 'TOTAL customs value (duty not calculated)', '', total.toFixed(2), '', '', '']);
+    var total = sheet.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
+    rows.push(['', '', '', '', 'TOTAL customs value (duties are not summed here)', '', 'EGP', total.toFixed(2), '', '', '']);
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n') + '\r\n';
@@ -567,12 +658,28 @@
       status.setAttribute('data-state', 'error');
       return;
     }
-    sheet = (function () { try { var v = JSON.parse(localStorage.getItem(SHEET) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
-    sheet.push({ code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
+    sheet = readSheet();
+    var market = mode || 'EG';
+    var store = storeFor(market);
+    sheet.push({ jurisdiction: market,
+                 regime: selected.regime || '',
+                 component: selected.component || 'duty',
+                 currency: 'EGP',
+                 source: store && store.release ? store.release.attribution : '',
+                 read_on: store && store.release ? store.release.as_of_date : '',
+                 code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
                  rateLabel: selected.rateLabel, year: selected.year, page: selected.page,
                  eff: selected.eff, cif: cif,
                  fx: fx.base === 'EGP' ? null : { base: fx.base, rate: fx.rate, as_of: fx.as_of, source: fx.source ? fx.source.name : null } });
-    saveSheet(); sheetRows();
+    var saved = saveSheet();
+    sheetRows();
+    if (!saved) {
+      /* A refused write is a failure, and the page says so instead of claiming
+         the line was added. */
+      status.textContent = L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.');
+      status.setAttribute('data-state', 'error');
+      return;
+    }
     status.textContent = L('added', 'Line added to the worksheet.'); status.setAttribute('data-state', 'ok');
   });
   if (csvBtn) csvBtn.addEventListener('click', function () {
@@ -584,8 +691,19 @@
     status.textContent = L('csvdone', 'Worksheet downloaded as CSV.'); status.setAttribute('data-state', 'ok');
   });
   if (clearBtn) clearBtn.addEventListener('click', function () {
-    sheet = []; saveSheet(); sheetRows();
-    status.textContent = L('removed', 'Worksheet cleared.'); status.setAttribute('data-state', '');
+    /* Clear every market and the pre-market key, so nothing of the worksheet is
+       left in this browser on a shared machine. */
+    sheet = [];
+    try {
+      MARKETS.forEach(function (j) { localStorage.removeItem(marketKey(j)); });
+      localStorage.removeItem(SHEET_LEGACY);
+      sheetSaved = true;
+    } catch (e) { sheetSaved = false; }
+    sheetRows();
+    status.textContent = sheetSaved
+      ? L('cleared_all', 'Worksheet cleared on this device.')
+      : L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.');
+    status.setAttribute('data-state', sheetSaved ? '' : 'error');
   });
   if (curEl) {
     FX_CODES.forEach(function (code) {
@@ -1058,6 +1176,8 @@
       ar: row.label_ar || '',
       rate: row.method === 'ad_valorem' ? row.rate_bps / 100 : 0,
       rateLabel: rateText(row),
+      regime: row.regime || '',
+      component: row.component || 'duty',
       year: '',
       page: '',
       eff: row.effective_from || '',
@@ -1192,6 +1312,16 @@
   var askHead = document.getElementById('cc-answer-head');
   var askList = document.getElementById('cc-answer-list');
   var askCovers = document.getElementById('cc-a-covers');
+  var confirmBox = document.getElementById('cc-a-confirm');
+  var confirmText = document.getElementById('cc-a-confirm-text');
+  var confirmGo = document.getElementById('cc-a-confirm-go');
+  var exclBox = document.getElementById('cc-a-excludes');
+  var exclList = document.getElementById('cc-a-excludes-list');
+  var pendingMoney = null;
+  if (confirmGo) confirmGo.addEventListener('click', function () {
+    if (pendingMoney && pendingMoney.answer) showMoney(pendingMoney.answer);
+    pendingMoney = null;
+  });
 
   function askSay(msg, state) {
     if (!askStatus) return;
@@ -1203,10 +1333,19 @@
     if (!isFinite(v)) return '\u2014';
     return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (currency || 'EGP');
   }
-  function askNum(id) {
-    var el = document.getElementById(id);
-    var v = el ? Number(el.value) : 0;
-    return isFinite(v) ? v : 0;
+  /* The estimate path reads its amounts with the same parser as the rest of the
+     page, so the two cannot disagree about what a number is. */
+  function askAmounts() {
+    var out = {};
+    var bad = false;
+    ['cc-inv', 'cc-frt', 'cc-ins'].forEach(function (id) {
+      var el = document.getElementById(id);
+      var p = parseAmount(el ? el.value : '');
+      if (el) el.setAttribute('aria-invalid', p.ok ? 'false' : 'true');
+      if (!p.ok) bad = true;
+      out[id === 'cc-inv' ? 'invoice' : id === 'cc-frt' ? 'freight' : 'insurance'] = p.ok ? p.value : 0;
+    });
+    return { ok: !bad, value: out };
   }
   function askClear() {
     if (askHead) askHead.hidden = true;
@@ -1355,10 +1494,83 @@
         fxEl.innerHTML = '';
       }
     }
-    askMoney(answer);
-    if (askCovers) askCovers.textContent = LANG === 'ar' ? '' : (answer.covers || '');
+    /* A match that came from words, not from a code the reader typed, is a
+       reading of what they wrote. The money waits behind one confirmation, so a
+       number is never shown for a line they have not agreed to. */
+    var typed = String((askEl && askEl.value) || '').replace(/[^0-9]/g, '');
+    var fromDescription = !/^[0-9]{6,10}$/.test(typed);
+    pendingMoney = { answer: answer, needed: fromDescription };
+    if (fromDescription && confirmBox) {
+      confirmBox.hidden = false;
+      confirmText.textContent = fmt(L('confirm_q', 'You typed words, so this line was matched for you: {code} — {desc}. Is that what you are importing?'),
+        { code: line.code || '', desc: line.description_ar || '' });
+    } else {
+      showMoney(answer);
+    }
     askSay('', '');
     if (line.code && search) { search.value = line.code; lookupStore(true); }
+  }
+  /* The engine names what a total leaves out in English. On a page in another
+     language that reads as a half-translated page, so the four charges it can
+     name are given their own words. Only the exact strings the engine emits are
+     mapped: anything else stays in the publisher's English rather than being
+     translated by guesswork. */
+  var EXCL = {
+    'anti-dumping and countervailing duties, which come by decree rather than on the line': {
+      ar: 'رسوم مكافحة الإغراق والرسوم التعويضية، وبتيجي بقرار مش على البند',
+      es: 'derechos antidumping y compensatorios, que llegan por decreto y no en la línea',
+      de: 'Antidumping- und Ausgleichszölle, die per Verordnung und nicht auf der Position kommen',
+      fr: 'droits antidumping et compensateurs, qui arrivent par décret et non sur la ligne',
+      ru: 'антидемпинговые и компенсационные пошлины, которые вводятся решением, а не строкой',
+      hi: 'एंटी-डंपिंग और प्रतिसंतुलन शुल्क, जो अधिसूचना से आते हैं, पंक्ति पर नहीं',
+      'zh-hans': '反倾销和反补贴税，按裁定征收，不印在该行上'
+    },
+    'minimum fees': {
+      ar: 'الحد الأدنى للرسوم',
+      es: 'tasas mínimas', de: 'Mindestgebühren', fr: 'redevances minimales',
+      ru: 'минимальные сборы', hi: 'न्यूनतम शुल्क', 'zh-hans': '最低费用'
+    },
+    'any charge the line carries in its instruction codes that it does not print': {
+      ar: 'أي رسم البند شايله في أكواد التعليمات ومش مطبوع',
+      es: 'cualquier cargo que la línea lleve en sus códigos de instrucción y no imprima',
+      de: 'jede Gebühr, die die Position in ihren Anweisungscodes führt und nicht druckt',
+      fr: 'tout frais que la ligne porte dans ses codes d’instruction et n’imprime pas',
+      ru: 'любой сбор, который строка несёт в кодах инструкций и не печатает',
+      hi: 'पंक्ति के निर्देश कोड में मौजूद कोई भी शुल्क जो छपा नहीं है',
+      'zh-hans': '该行在指令代码中带有但未印出的任何费用'
+    },
+    'clearance, storage and broker charges': {
+      ar: 'رسوم التخليص والتخزين والسماسرة',
+      es: 'gastos de despacho, almacenaje y agente',
+      de: 'Abfertigungs-, Lager- und Maklerkosten',
+      fr: 'frais de dédouanement, de stockage et de courtage',
+      ru: 'расходы на оформление, хранение и брокера',
+      hi: 'क्लीयरेंस, भंडारण और ब्रोकर शुल्क',
+      'zh-hans': '清关、仓储和报关代理费用'
+    }
+  };
+  function exclText(text) {
+    var key = String(text == null ? '' : text);
+    var entry = EXCL[key];
+    if (!entry) return key;
+    return entry[LANG] || key;
+  }
+  function showMoney(answer) {
+    if (confirmBox) confirmBox.hidden = true;
+    askMoney(answer);
+    var excl = (answer && answer.excludes) || [];
+    if (exclBox) {
+      exclBox.hidden = !excl.length;
+      if (excl.length) {
+        exclList.innerHTML = '';
+        excl.forEach(function (x) {
+          var li = document.createElement('li');
+          li.textContent = exclText(x);
+          exclList.appendChild(li);
+        });
+      }
+    }
+    if (askCovers) askCovers.textContent = LANG === 'ar' ? '' : (answer.covers || '');
   }
   function askSubmit() {
     if (!askEl) return;
@@ -1374,6 +1586,11 @@
       });
       return;
     }
+    var amounts = askAmounts();
+    if (!amounts.ok) {
+      askSay(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'), 'warn');
+      return;
+    }
     askSay(L('ask_reading', 'Reading it…'), '');
     fetch('/api/customs/estimate', {
       method: 'POST',
@@ -1384,7 +1601,7 @@
            silently falls back to Egyptian numbers for a country we cannot price
            is worse than one that says it cannot price it. */
         jurisdiction: mode,
-        value: { invoice: askNum('cc-inv'), freight: askNum('cc-frt'), insurance: askNum('cc-ins'), currency: fx.base }
+        value: { invoice: amounts.value.invoice, freight: amounts.value.freight, insurance: amounts.value.insurance, currency: fx.base }
       })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.ok) { askRender(j); return; }

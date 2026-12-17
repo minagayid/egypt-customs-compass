@@ -249,6 +249,10 @@ def demo_customs(t):
     <p class="hint" id="cc-ask-hint">{t['ask_hint']}</p>
     <div id="cc-answer" hidden>
       <p class="status" id="cc-answer-status" role="status" aria-live="polite"></p>
+      <div id="cc-a-confirm" hidden>
+        <p class="hint" id="cc-a-confirm-text"></p>
+        <button class="btn small" id="cc-a-confirm-go" type="button">{t['confirm_yes']}</button>
+      </div>
       <div class="out" id="cc-answer-head" hidden>
         <dl class="kv">
           <dt>{t['ask_line']}</dt><dd><span id="cc-a-code" class="mono"></span></dd>
@@ -256,10 +260,15 @@ def demo_customs(t):
           <dt>{t['ask_estimate']}</dt><dd><span id="cc-a-headline"></span></dd>
         </dl>
         <p class="sub" id="cc-a-cite" style="margin-top:8px"></p>
+        <p class="hint" id="cc-a-kind">{t['estimate_kind']}</p>
         <p class="sub" id="cc-a-fx" hidden style="margin-top:8px"></p>
       </div>
       <ul class="dlog" id="cc-answer-list"></ul>
       <p class="status" id="cc-a-covers"></p>
+      <div id="cc-a-excludes" hidden>
+        <h4 style="margin:12px 0 6px">{t['excl_title']}</h4>
+        <ul class="dlog" id="cc-a-excludes-list"></ul>
+      </div>
     </div>
   </div>
   <div class="searchrow">
@@ -325,6 +334,7 @@ def demo_customs(t):
         <dt>{t['s_count']}</dt><dd><span id="cc-sheet-count">0</span></dd>
       </dl>
       <p class="sub" style="margin-top:8px">{t['sheet_note']}</p>
+      <p class="hint" id="cc-sheet-local">{t['sheet_local']}</p>
       <div class="actions" style="margin-top:12px">
         <button class="btn small" id="cc-sheet-csv" type="button">{t['s_csv']}</button>
         <button class="btn ghost small" id="cc-sheet-clear" type="button">{t['s_clear']}</button>
@@ -581,7 +591,7 @@ PROJECTS = [
         fx_caveat='A reference rate. A declaration uses the rate the authority sets on the day you declare, so the declared value can differ.',
         fx_fail='The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.',
         rate_title='Published rate for this code', r_code='Code', r_desc='Description', r_rate='Ordinary import rate', r_eff='Gazette effective from', r_seen='Rate read on',
-        r_rate_pref='Preferential rate', rates_one='published rate', rates_many='published rates', r_rate_col2='Column 2 rate (non-normal trade relations)', regime_mfn='General (MFN)', regime_col2='Column 2 (non-normal trade relations)', regime_pref='Preferential', regime_add='Additional duty', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
+        r_rate_pref='Preferential rate', confirm_q='You typed words, so this line was matched for you: {code} — {desc}. Is that what you are importing?', confirm_yes='Yes, that is the line', excl_title='What this estimate does not cover', estimate_kind='An estimate from the published line. It is not a declaration and it is not a ruling.', sheet_local='Saved in this browser only, on this device. Clear it with the button below when you are done.', sheet_unknown='Market unknown (saved before the sheet recorded markets)', save_failed='This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.', cleared_all='Worksheet cleared on this device.', bad_number='That is not a number I can use: enter an amount in digits, up to two decimals, not negative.', rates_one='published rate', rates_many='published rates', r_rate_col2='Column 2 rate (non-normal trade relations)', regime_mfn='General (MFN)', regime_col2='Column 2 (non-normal trade relations)', regime_pref='Preferential', regime_add='Additional duty', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
         origin_only='{scope} only', origin_all='All origins', in_force='In force', not_in_force='Not yet in force, from {date}',
         value_title='Customs value (CIF)', value_note='invoice, freight, insurance', v_inv='Invoice', v_frt='Freight', v_ins='Insurance', v_cif='Customs value',
         no_duty='Egypt only. The charges and the total are worked out from the published components on the line. Australia, the European Union and the United States show published rates and no money.',
@@ -646,7 +656,7 @@ PROJECTS = [
         fx_caveat='ده سعر مرجعي. الإقرار بيستخدم السعر اللي الجهة بتحدده يوم التخليص، فالقيمة المعلنة ممكن تختلف.',
         fx_fail='سعر الصرف الحي مقروش، فالمبلغ ما اتحولش. جرّب تاني، أو اكتب المبلغ بالجنيه.',
         rate_title='السعر المنشور للبند ده', r_code='البند', r_desc='الوصف', r_rate='سعر الاستيراد العادي', r_eff='الجريدة سارية من', r_seen='السعر اتقرا في',
-        r_rate_pref='سعر تفضيلي', rates_one='سعر منشور', rates_many='أسعار منشورة', r_rate_col2='سعر العمود ٢ (دول مش ليها علاقات تجارية طبيعية)', regime_mfn='عمود ١ (الدول الطبيعية)', regime_col2='العمود ٢ (دول مش ليها علاقات تجارية طبيعية)', regime_pref='تفضيلية', regime_add='رسم إضافي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
+        r_rate_pref='سعر تفضيلي', confirm_q='كتبت كلام، فالبند ده اتطابق معاك: {code} — {desc}. هو ده اللي بتستورده؟', confirm_yes='أيوه، ده البند', excl_title='التقدير ده مش مغطي إيه', estimate_kind='تقدير من البند المنشور. مش إقرار ومش رأي في التصنيف.', sheet_local='محفوظة في المتصفح ده بس، على الجهاز ده. امسحها بالزرار اللي تحت لما تخلص.', sheet_unknown='بلد غير معروف (محفوظة قبل ما الورقة تسجل البلد)', save_failed='المتصفح رفض يحفط ورقة العمل، فالبند على الشاشة بس. نزّل الـ CSV عشان تحتفظ بيه.', cleared_all='ورقة العمل اتمسحت من الجهاز ده.', bad_number='ده مش رقم أقدر أستخدمه: اكتب مبلغ بأرقام، بحد أقصى رقمين عشريين، ومش سالب.', rates_one='سعر منشور', rates_many='أسعار منشورة', r_rate_col2='سعر العمود ٢ (دول مش ليها علاقات تجارية طبيعية)', regime_mfn='عمود ١ (الدول الطبيعية)', regime_col2='العمود ٢ (دول مش ليها علاقات تجارية طبيعية)', regime_pref='تفضيلية', regime_add='رسم إضافي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
         origin_only='{scope} فقط', origin_all='كل المناشئ', in_force='ساري', not_in_force='لم يسري بعد، من {date}',
         value_title='القيمة الجمركية (سيف)', value_note='الفاتورة، الشحن، التأمين', v_inv='الفاتورة', v_frt='الشحن', v_ins='التأمين', v_cif='القيمة الجمركية',
         no_duty='مصر بس. الرسوم والإجمالي بيتحسبوا من المكوّنات المنشورة على البند. أستراليا والاتحاد الأوروبي وأمريكا بيعرضوا الأسعار المنشورة من غير فلوس.',
@@ -1067,7 +1077,7 @@ I18N = {
      drug_list_label='Medicine name suggestions',
      drug_note='Names only. A product dictionary from the U.S. FDA <bdi dir="ltr">openFDA</bdi> drug directory, snapshot <bdi dir="ltr">{coverage}</bdi>. This is not clinical guidance: no dosing, no indications, no interactions, no advice, and nothing here is checked against this case. Brand names are U.S. ones; Egyptian trade names differ, so read the box. <bdi dir="ltr">openFDA</bdi> states its data is not validated for clinical decisions. <bdi dir="ltr">openFDA</bdi> data is public domain under <bdi dir="ltr">CC0 1.0</bdi>, which is what lets us publish it. <bdi dir="ltr">RxCUI</bdi> codes courtesy of the U.S. National Library of Medicine; <bdi dir="ltr">NLM</bdi> is not responsible for this product and does not endorse it.',
      drug_none='No name in the dictionary starts with that. Type it as free text; a product missing from the dictionary is not evidence it does not exist.',
-     r_rate_pref='Preferential rate', rates_one='published rate', rates_many='published rates', r_rate_col2='Column 2 rate (non-normal trade relations)', regime_mfn='General (MFN)', regime_col2='Column 2 (non-normal trade relations)', regime_pref='Preferential', regime_add='Additional duty', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
+     r_rate_pref='Preferential rate', confirm_q='You typed words, so this line was matched for you: {code} — {desc}. Is that what you are importing?', confirm_yes='Yes, that is the line', excl_title='What this estimate does not cover', estimate_kind='An estimate from the published line. It is not a declaration and it is not a ruling.', sheet_local='Saved in this browser only, on this device. Clear it with the button below when you are done.', sheet_unknown='Market unknown (saved before the sheet recorded markets)', save_failed='This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.', cleared_all='Worksheet cleared on this device.', bad_number='That is not a number I can use: enter an amount in digits, up to two decimals, not negative.', rates_one='published rate', rates_many='published rates', r_rate_col2='Column 2 rate (non-normal trade relations)', regime_mfn='General (MFN)', regime_col2='Column 2 (non-normal trade relations)', regime_pref='Preferential', regime_add='Additional duty', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
      origin_only='{scope} only', origin_all='All origins', in_force='In force',
      not_in_force='Not yet in force, from {date}',
      comp_duty='Import duty', comp_vat='VAT',
@@ -1103,7 +1113,7 @@ I18N = {
      drug_list_label='اقتراحات أسماء أدوية',
      drug_note='أسماء بس. قاموس منتجات من دليل الأدوية بتاع إدارة الغذاء والدواء الأمريكية <bdi dir="ltr">openFDA</bdi>، نسخة <bdi dir="ltr">{coverage}</bdi>. ده مش إرشاد طبي: مفيش جرعات، ولا دواعي استعمال، ولا تداخلات، ولا نصايح، ومفيش حاجة هنا متطابقة مع الحالة دي. الأسماء التجارية أمريكية؛ الأسماء التجارية المصرية مختلفة، فاقرا العلبة. <bdi dir="ltr">openFDA</bdi> بتقول إن بياناتها مش متحققة عشان قرارات طبية. بيانات <bdi dir="ltr">openFDA</bdi> ملك عام تحت <bdi dir="ltr">CC0 1.0</bdi>، وده اللي بيسمح لنا ننشرها. أكواد <bdi dir="ltr">RxCUI</bdi> من المكتبة الوطنية الأمريكية للطب؛ <bdi dir="ltr">NLM</bdi> مش مسؤولة عن المنتج ده ومش بتوصي بيه.',
      drug_none='مفيش اسم في القاموس بيبدأ بكده. اكتبه نص عادي؛ منتج مش موجود في القاموس مش معناه إنه مش موجود.',
-     r_rate_pref='سعر تفضيلي', rates_one='سعر منشور', rates_many='أسعار منشورة', r_rate_col2='سعر العمود ٢ (دول مش ليها علاقات تجارية طبيعية)', regime_mfn='عمود ١ (الدول الطبيعية)', regime_col2='العمود ٢ (دول مش ليها علاقات تجارية طبيعية)', regime_pref='تفضيلية', regime_add='رسم إضافي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
+     r_rate_pref='سعر تفضيلي', confirm_q='كتبت كلام، فالبند ده اتطابق معاك: {code} — {desc}. هو ده اللي بتستورده؟', confirm_yes='أيوه، ده البند', excl_title='التقدير ده مش مغطي إيه', estimate_kind='تقدير من البند المنشور. مش إقرار ومش رأي في التصنيف.', sheet_local='محفوظة في المتصفح ده بس، على الجهاز ده. امسحها بالزرار اللي تحت لما تخلص.', sheet_unknown='بلد غير معروف (محفوظة قبل ما الورقة تسجل البلد)', save_failed='المتصفح رفض يحفط ورقة العمل، فالبند على الشاشة بس. نزّل الـ CSV عشان تحتفظ بيه.', cleared_all='ورقة العمل اتمسحت من الجهاز ده.', bad_number='ده مش رقم أقدر أستخدمه: اكتب مبلغ بأرقام، بحد أقصى رقمين عشريين، ومش سالب.', rates_one='سعر منشور', rates_many='أسعار منشورة', r_rate_col2='سعر العمود ٢ (دول مش ليها علاقات تجارية طبيعية)', regime_mfn='عمود ١ (الدول الطبيعية)', regime_col2='العمود ٢ (دول مش ليها علاقات تجارية طبيعية)', regime_pref='تفضيلية', regime_add='رسم إضافي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
      origin_only='{scope} فقط', origin_all='كل المناشئ', in_force='ساري',
      not_in_force='لم يسري بعد، من {date}',
      comp_duty='ضريبة الوارد', comp_vat='ضريبة القيمة المضافة',
