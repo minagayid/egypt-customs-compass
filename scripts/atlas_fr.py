@@ -87,23 +87,24 @@ I18N['innovator'] = dict(searching='Recherche dans Crossref…', results='{n} no
    pd_offline='Pas de connexion. Le projet a besoin du réseau.')
 
 PROJECTS['genopedia'] = dict(name='GenoPedia', cat='Fiches de protéines',
-  short='Chercher des protéines humaines dans UniProt et lire la fiche ici même.',
+  short='Cherchez des protéines humaines dans UniProt et lisez chaque fiche avec sa structure expérimentale et sa prédiction AlphaFold côte à côte.',
   eyebrow='Références de protéines', h1='GenoPedia',
-  lede='Chercher les fiches relues de protéines humaines dans UniProt depuis cette page et ouvrir la fiche d’origine pour la notice complète.',
+  lede='Cherchez les fiches relues de protéines humaines dans UniProt depuis cette page et lisez chaque fiche avec sa séquence canonique, sa carte de transcrit et, quand cette protéine en a, la structure expérimentale issue de la PDB et la prédiction AlphaFold, dessinées côte à côte et jamais superposées.',
   tags=['Données en direct'],
   t=dict(demo_title='Recherche de protéines', q_label='Protéine, gène ou mot-clé', q_ph='p53, hémoglobine, insuline',
      examples='Exemples', search='Chercher', reviewed_only='Relues seulement',
      idle='Cherchez par nom de protéine, symbole de gène ou mot-clé, ou collez un identifiant comme P04637.', rows_label='Résultats par recherche',
      opts='Options', opts_note='relues seulement'),
-  notes=[('Ce que fait cette page', ['Interroge l’interface REST d’UniProt depuis votre navigateur, limitée aux fiches humaines (organisme 9606) et, par défaut, aux entrées relues.',
-     'Lit une fiche dans la page : fonction, sous-unité, localisation, implication dans des maladies, tissu, modifications, mots-clés, la séquence complète, les structures PDB, AlphaFold et les principaux articles.',
-     'La séquence se copie et se télécharge en FASTA, la fiche entière se copie en texte brut pour vos notes, et chaque fiche renvoie toujours à l’entrée UniProt elle-même, qui fait référence.']),
+  notes=[('Ce que fait cette page', ['Interroge UniProt par une petite fonction de ce site ; votre navigateur ne parle jamais directement à UniProt. Fiches humaines seulement (organisme 9606), entrées relues par défaut.',
+     'Lit la fiche ici : nom, gènes, organisme, longueur et masse, la séquence canonique, l’entrée expérimentale de la PDB avec sa méthode et sa résolution, la prédiction AlphaFold avec son pLDDT moyen et la carte du transcrit RefSeq.',
+     'Chaque panneau renvoie à sa propre fiche source. Les deux panneaux de structure sont dessinés à des échelles indépendantes et ne sont pas alignés, et la page le dit sous eux.']),
     ('Ce qu’elle ne fait pas', ['Ce n’est pas un outil clinique ni diagnostique, et elle n’affirme rien sur la santé d’une personne.',
-     'Elle n’interprète pas les variants, ne prédit pas la structure et ne remplace pas un compte rendu génétique.',
+     'Elle ne prédit pas les structures elle-même : la prédiction affichée est celle d’AlphaFold DB, publiée par EMBL-EBI et Google DeepMind. Elle n’interprète pas les variants et ne remplace pas un compte rendu génétique.',
      'UniProt met ses fiches à jour en continu ; la date de la requête s’affiche à l’écran.',
      'Les nombres à l’écran comptent les fiches humaines relues, pas toutes les protéines d’UniProt ; si vous retirez le filtre des fiches relues, les nombres changent.']),
     ('D’où viennent les données', ['API REST d’UniProt, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, sans clé.',
-     'Les pages de fiches sur uniprot.org portent l’historique de curation et les citations.'])])
+     'Les pages de fiches sur uniprot.org portent l’historique de curation et les citations.',
+        'Les coordonnées expérimentales viennent de la RCSB PDB, une entrée liée par fiche, le premier modèle des chaînes déposées. Le modèle AlphaFold est lu depuis le miroir RCSB d’AlphaFold DB, CC BY 4.0.'])])
 
 I18N['genopedia'] = dict(searching='Recherche dans UniProt…', results='{n} fiches humaines',
    none='Aucune fiche humaine ne correspond. Essayez un symbole de gène comme TP53.',

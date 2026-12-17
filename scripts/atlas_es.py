@@ -88,23 +88,24 @@ I18N['innovator'] = dict(searching='Buscando en Crossref…', results='{n} regis
    pd_offline='Sin conexión. El borrador necesita red.')
 
 PROJECTS['genopedia'] = dict(name='GenoPedia', cat='Registros de proteínas',
-  short='Busca proteínas humanas en UniProt y lee el registro aquí mismo.',
+  short='Busca proteínas humanas en UniProt y lee cada registro con su estructura experimental y su predicción de AlphaFold, una al lado de la otra.',
   eyebrow='Referencias de proteínas', h1='GenoPedia',
-  lede='Busca los registros revisados de proteínas humanas de UniProt desde esta página y abre la entrada original para ver el registro completo.',
+  lede='Busca los registros revisados de proteínas humanas de UniProt desde esta página y lee cada uno con su secuencia canónica, su mapa de transcrito y, cuando esa proteína los tiene, la estructura experimental del PDB y la predicción de AlphaFold, dibujadas una al lado de la otra y nunca superpuestas.',
   tags=['Datos en vivo'],
   t=dict(demo_title='Búsqueda de proteínas', q_label='Proteína, gen o palabra clave', q_ph='p53, hemoglobina, insulina',
      examples='Ejemplos', search='Buscar', reviewed_only='Solo revisados',
      idle='Busca por nombre de proteína, símbolo de gen o palabra clave, o pega un identificador como P04637.', rows_label='Resultados por búsqueda',
      opts='Opciones', opts_note='solo revisados, resultados'),
-  notes=[('Qué hace esta página', ['Consulta la API REST de UniProt desde tu navegador, limitada a registros humanos (organismo 9606) y, por defecto, a entradas revisadas.',
-     'Lee el registro dentro de la página: función, subunidad, localización, enfermedades asociadas, tejido, modificaciones, palabras clave, la secuencia completa, estructuras PDB, AlphaFold y los artículos principales.',
-     'La secuencia se copia y se descarga en FASTA, el registro completo se copia como texto plano para tus notas, y cada registro sigue enlazando a la entrada de UniProt, que es el registro autorizado.']),
+  notes=[('Qué hace esta página', ['Consulta UniProt mediante una pequeña función de este sitio; tu navegador no habla con UniProt directamente. Solo registros humanos (organismo 9606) y, por defecto, entradas revisadas.',
+     'Lee el registro aquí: nombre, genes, organismo, longitud y masa, la secuencia canónica, la entrada experimental del PDB con su método y resolución, la predicción de AlphaFold con su pLDDT medio y el mapa del transcrito RefSeq.',
+     'Cada panel enlaza a su propio registro de origen. Los dos paneles de estructura se dibujan a escalas independientes y no están alineados, y la página lo dice debajo.']),
     ('Qué no hace', ['No es una herramienta clínica ni diagnóstica y no afirma nada sobre la salud de ninguna persona.',
-     'No interpreta variantes, no predice la estructura ni sustituye un informe genético.',
+     'No predice estructuras por su cuenta: la predicción que se muestra es de AlphaFold DB, publicada por EMBL-EBI y Google DeepMind. No interpreta variantes ni sustituye un informe genético.',
      'UniProt actualiza sus registros sin parar; la fecha de la consulta aparece en pantalla.',
      'Las cifras en pantalla cuentan entradas humanas revisadas, no todas las proteínas de UniProt; si quitas el filtro de revisadas, los números cambian.']),
     ('De dónde vienen los datos', ['API REST de UniProt, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, sin clave.',
-     'Las páginas de registro en uniprot.org llevan el historial de curación y las citas.'])])
+     'Las páginas de registro en uniprot.org llevan el historial de curación y las citas.',
+        'Las coordenadas experimentales vienen del RCSB PDB, una entrada enlazada por registro, el primer modelo de las cadenas depositadas. El modelo de AlphaFold se lee del espejo del RCSB de AlphaFold DB, CC BY 4.0.'])])
 
 I18N['genopedia'] = dict(searching='Buscando en UniProt…', results='{n} registros humanos',
    none='Ningún registro humano coincide. Prueba un símbolo de gen como TP53.',

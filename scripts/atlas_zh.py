@@ -87,23 +87,24 @@ I18N['innovator'] = dict(searching='正在 Crossref 中检索…', results='{n} 
    pd_offline='没有连接。生成草稿需要网络。')
 
 PROJECTS['genopedia'] = dict(name='GenoPedia', cat='蛋白卡片',
-  short='在 UniProt 中检索人类蛋白并在这里读卡片。',
+  short='在 UniProt 里搜索人类蛋白质，每条记录连同它的实验结构和 AlphaFold 预测并排读。',
   eyebrow='蛋白参考', h1='GenoPedia',
-  lede='检索 UniProt 中经审核的人类蛋白卡片，并打开原始条目查看完整卡片。',
+  lede='在这个页面上搜索 UniProt 中经审核的人类蛋白质记录，每条记录连同它的规范序列、转录本图谱，以及该蛋白质有的话，来自 PDB 的实验结构和 AlphaFold 预测，并排绘制、从不叠在一起。',
   tags=['实时数据'],
   t=dict(demo_title='蛋白检索', q_label='蛋白、基因或关键词', q_ph='p53, hemoglobin, insulin',
      examples='示例', search='检索', reviewed_only='仅经审核',
      idle='按蛋白名称、基因符号或关键词检索，也可以粘贴像 P04637 这样的标识符。', rows_label='每次检索结果数',
      opts='选项', opts_note='仅经审核'),
-  notes=[('这个页面做什么', ['从你的浏览器查询 UniProt 接口，只要人类条目（物种 9606），默认只要经审核的。',
-     '在页面上读取卡片：功能、亚基、定位、疾病关联、组织、修饰、关键词、完整序列、PDB 与 AlphaFold 结构，以及主要文献。',
-     '序列可以复制并下载为 FASTA，整张卡片可以复制成纯文本做笔记，每条记录仍然链接到 UniProt 自己的条目，也就是原始出处。']),
+  notes=[('这个页面做什么', ['通过本站的一个小型函数查询 UniProt；你的浏览器从不直接连 UniProt。只要人类条目（物种 9606），默认只要经审核的。',
+     '在这里读记录：名称、基因、物种、长度和质量、规范序列、PDB 的实验条目及其方法和分辨率、AlphaFold 预测及其平均 pLDDT，以及 RefSeq 转录本图谱。',
+     '每个面板都链到它自己的来源记录。两个结构面板按各自的比例绘制，并不对齐，页面在它们下面就这么写。']),
     ('它不做什么', ['这不是临床或诊断工具，也不对任何人的健康状况作任何断言。',
-     '它不解读变异，不预测结构，也不替代基因报告。',
+     '它自己不做结构预测：显示的是 AlphaFold DB 的预测，由 EMBL-EBI 和 Google DeepMind 发布。它不解读变异，也不替代基因报告。',
      'UniProt 会持续更新条目；查询日期显示在屏幕上。',
      '屏幕上的数字是已审阅的人类条目数，不是 UniProt 的全部蛋白质数；关掉“已审阅”筛选，数字就会变。']),
     ('数据从哪来', ['UniProt API，<a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>，无需密钥。',
-     'uniprot.org 上的条目页面带有审核历史和链接。'])])
+     'uniprot.org 上的条目页面带有审核历史和链接。',
+        '实验坐标来自 RCSB PDB，每条记录一个链接条目，取存放链的第一个模型。AlphaFold 模型从 RCSB 的 AlphaFold DB 镜像读取，CC BY 4.0。'])])
 
 I18N['genopedia'] = dict(searching='正在 UniProt 中检索…', results='{n} 条人类记录',
    none='没有匹配的人类记录。试试基因符号，例如 TP53。',

@@ -89,23 +89,24 @@ I18N['innovator'] = dict(searching='Crossref wird durchsucht…', results='{n} E
    pd_offline='Keine Verbindung. Der Entwurf braucht das Netz.')
 
 PROJECTS['genopedia'] = dict(name='GenoPedia', cat='Protein-Einträge',
-  short='Humane Proteine in UniProt suchen und den Eintrag gleich hier lesen.',
+  short='Durchsuchen Sie menschliche Proteine in UniProt und lesen Sie jeden Eintrag mit seiner experimentellen Struktur und seiner AlphaFold-Vorhersage nebeneinander.',
   eyebrow='Protein-Referenzen', h1='GenoPedia',
-  lede='Die geprüften Einträge humaner Proteine in UniProt von dieser Seite aus durchsuchen und den Originaleintrag für den vollständigen Datensatz öffnen.',
+  lede='Durchsuchen Sie die geprüften Einträge menschlicher Proteine in UniProt von dieser Seite aus und lesen Sie jeden Eintrag mit seiner kanonischen Sequenz, seiner Transkriptkarte und, wo dieses Protein sie hat, der experimentellen Struktur aus der PDB und der AlphaFold-Vorhersage, nebeneinander gezeichnet und nie überlagert.',
   tags=['Live-Daten'],
   t=dict(demo_title='Protein-Suche', q_label='Protein, Gen oder Stichwort', q_ph='p53, Hämoglobin, Insulin',
      examples='Beispiele', search='Suchen', reviewed_only='Nur geprüft',
      idle='Suchen Sie nach Proteinname, Gen-Symbol oder Stichwort, oder fügen Sie einen Identifier wie P04637 ein.', rows_label='Treffer pro Suche',
      opts='Optionen', opts_note='nur geprüft'),
-  notes=[('Was diese Seite tut', ['Fragt die UniProt-REST-Schnittstelle aus Ihrem Browser ab, begrenzt auf humane Einträge (Organismus 9606) und standardmäßig auf geprüfte Einträge.',
-     'Liest einen Eintrag auf dieser Seite: Funktion, Untereinheit, Lokalisation, Krankheitsbezug, Gewebe, Modifikationen, Stichwörter, die vollständige Sequenz, PDB-Strukturen, AlphaFold und die wichtigsten Arbeiten.',
-     'Die Sequenz lässt sich kopieren und als FASTA herunterladen, der ganze Eintrag als reiner Text für Notizen kopieren, und jeder Eintrag verlinkt weiterhin auf den UniProt-Eintrag selbst, also auf die maßgebliche Quelle.']),
+  notes=[('Was diese Seite tut', ['Fragt UniProt über eine kleine Funktion dieser Seite ab; Ihr Browser spricht nie direkt mit UniProt. Nur humane Einträge (Organismus 9606), standardmäßig geprüfte.',
+     'Liest den Eintrag hier: Name, Gene, Organismus, Länge und Masse, die kanonische Sequenz, den experimentellen Eintrag aus der PDB mit Methode und Auflösung, die AlphaFold-Vorhersage mit ihrem mittleren pLDDT und die RefSeq-Transkriptkarte.',
+     'Jeder Bereich verlinkt seinen eigenen Quelleneintrag. Die beiden Strukturbereiche sind in unabhängigen Maßstäben gezeichnet und nicht ausgerichtet, und die Seite sagt das darunter.']),
     ('Was sie nicht tut', ['Sie ist kein klinisches oder diagnostisches Werkzeug und sagt nichts über die Gesundheit einer Person aus.',
-     'Sie interpretiert keine Varianten, sagt keine Struktur voraus und ersetzt keinen genetischen Befund.',
+     'Sie sagt keine Struktur selbst voraus: die gezeigte Vorhersage stammt aus AlphaFold DB, veröffentlicht von EMBL-EBI und Google DeepMind. Sie interpretiert keine Varianten und ersetzt keinen genetischen Befund.',
      'UniProt aktualisiert seine Einträge laufend; das Datum der Abfrage steht auf dem Bildschirm.',
      'Die Zahlen auf dem Bildschirm zählen geprüfte menschliche Einträge, nicht alle Proteine in UniProt; ohne den Filter für geprüfte Einträge ändern sich die Zahlen.']),
     ('Woher die Daten kommen', ['UniProt REST-API, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, ohne Schlüssel.',
-     'Die Eintragsseiten auf uniprot.org führen die Kuratierungsgeschichte und die Zitate.'])])
+     'Die Eintragsseiten auf uniprot.org führen die Kuratierungsgeschichte und die Zitate.',
+        'Die experimentellen Koordinaten kommen aus der RCSB PDB, ein verlinkter Eintrag je Datensatz, das erste Modell der hinterlegten Ketten. Das AlphaFold-Modell wird aus dem RCSB-Spiegel von AlphaFold DB gelesen, CC BY 4.0.'])])
 
 I18N['genopedia'] = dict(searching='UniProt wird durchsucht…', results='{n} humane Einträge',
    none='Kein humaner Eintrag passt. Versuchen Sie ein Gen-Symbol wie TP53.',
