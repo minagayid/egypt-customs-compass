@@ -1148,6 +1148,53 @@
       askList.appendChild(li);
     });
   }
+  /* The money, from the engine's own components, in both languages. The English
+     page used to print the engine's English sentence rows and the Arabic page
+     printed no rows at all, so the two languages did not show the same answer.
+     One renderer, one set of numbers. */
+  function askMoney(answer) {
+    if (!askList) return;
+    askList.innerHTML = '';
+    var est = answer.estimate || {};
+    var comps = est.components || [];
+    if (!comps.length) {
+      if (LANG !== 'ar') (answer.breakdown || []).forEach(function (row) {
+        var li = document.createElement('li');
+        li.textContent = row;
+        askList.appendChild(li);
+      });
+      return;
+    }
+    var currency = est.currency || 'EGP';
+    comps.forEach(function (c) {
+      var li = document.createElement('li');
+      var name = LANG === 'ar' ? (c.label_ar || c.category_en || '') : (c.category_en || c.label_ar || '');
+      var shown = isArabic(name) ? '<span dir="rtl" lang="ar">' + esc(name) + '</span>' : esc(name);
+      if (c.status !== 'applied') {
+        li.innerHTML = shown + ' \u00b7 ' + esc(L('ask_not_priced', 'not priced in this answer'));
+        askList.appendChild(li);
+        return;
+      }
+      var rate = c.rate_text && /%/.test(String(c.rate_text)) ? String(c.rate_text) : (c.percent != null ? c.percent + '%' : '');
+      li.innerHTML = shown +
+        (rate ? ' \u00b7 ' + bdi(rate) : '') +
+        (c.base != null ? ' \u00b7 ' + bdi(moneyText(c.base, currency)) : '') +
+        ' \u2192 <strong>' + bdi(moneyText(c.amount, currency)) + '</strong>';
+      askList.appendChild(li);
+    });
+    if (est.total_charges != null) {
+      var total = document.createElement('li');
+      total.innerHTML = '<strong>' + esc(L('ask_charges_total', 'Total charges')) + '</strong> ' +
+        bdi(moneyText(est.total_charges, currency));
+      askList.appendChild(total);
+    }
+    if (est.landed_total != null) {
+      var landed = document.createElement('li');
+      landed.innerHTML = '<strong>' + esc(L('ask_landed_total', 'Customs value plus charges')) + '</strong> ' +
+        bdi(moneyText(est.landed_total, currency));
+      askList.appendChild(landed);
+    }
+  }
   function askRender(answer) {
     if (askBox) askBox.hidden = false;
     var line = answer.line;
@@ -1212,14 +1259,7 @@
         fxEl.innerHTML = '';
       }
     }
-    if (askList) {
-      askList.innerHTML = '';
-      if (LANG !== 'ar') (answer.breakdown || []).forEach(function (row) {
-        var li = document.createElement('li');
-        li.textContent = row;
-        askList.appendChild(li);
-      });
-    }
+    askMoney(answer);
     if (askCovers) askCovers.textContent = LANG === 'ar' ? '' : (answer.covers || '');
     askSay('', '');
     if (line.code && search) { search.value = line.code; lookupStore(true); }
@@ -1264,6 +1304,22 @@
       askSay(err.message || L('ask_noanswer', ''), 'warn');
     }).catch(function () { askSay(L('ask_offline', ''), 'warn'); });
   }
+  /* A value typed after the line was read has to change the answer. Without
+     this the page showed the rates and waited for a second press, which reads as
+     a page that cannot give a total at all. */
+  var repriceTimer = null;
+  function repriceSoon() {
+    clearTimeout(repriceTimer);
+    repriceTimer = setTimeout(function () {
+      if (askBox && !askBox.hidden && String((askEl && askEl.value) || '').trim()) askSubmit();
+    }, 500);
+  }
+  ['cc-inv', 'cc-frt', 'cc-ins', 'cc-cur'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', repriceSoon);
+    el.addEventListener('change', repriceSoon);
+  });
   if (askGo) askGo.addEventListener('click', askSubmit);
   if (askEl) askEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSubmit(); }

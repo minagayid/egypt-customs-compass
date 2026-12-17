@@ -573,6 +573,8 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(comp_input_cc='发动机排量（cc）', comp_brackets='按发动机排量分档：{v}'))
 I18N['customs'].update(dict(ask_total='{total}，海关价值 {value}（{pct}%）'))
 I18N['customs'].update(dict(ask_partial='该税则行的部分费用无法计算，这是目前算出的金额。'))
+I18N['customs'].update(dict(ask_charges_total='费用合计'))
+I18N['customs'].update(dict(ask_landed_total='海关价值加费用'))
 I18N['customs'].update(dict(origin_under='税率依据'))
 
 I18N['customs'].update(dict(
