@@ -593,18 +593,44 @@
         }
       });
       (row.requires_input || []).forEach(function (k) { if (needs.indexOf(k) === -1) needs.push(k); });
+      /* Name, then the number, then the authority's Arabic: the rate stays where
+         an LTR reader looks for it and the Arabic runs right-to-left at the end,
+         so the two scripts never fight over the same line. */
       var label = '<b>' + esc(componentText(row)) + '</b>';
-      var authority = row.component_label_ar
-        ? ' <span dir="rtl" lang="ar">' + esc(row.component_label_ar) + '</span>' : '';
-      var agreement = (row.regime === 'preferential' && row.origin_scope)
-        ? ' <span dir="rtl" lang="ar">' + esc(row.origin_scope) + '</span>' : '';
-      var rate = row.rate_bps === null || row.rate_bps === undefined
-        ? '<span dir="rtl" lang="ar">' + esc(row.raw_rate_text || '') + '</span>' : esc(rateText(row));
-      var note = row.base_note_ar
-        ? '<br><span class="sub" dir="rtl" lang="ar" style="font-size:11.5px">' + esc(row.base_note_ar) + '</span>' : '';
-      var cond = row.condition_ar
-        ? '<br><span class="sub" dir="rtl" lang="ar" style="font-size:11.5px">' + esc(row.condition_ar) + '</span>' : '';
-      out.push('<li>' + label + authority + agreement + ' · ' + rate + note + cond + '</li>');
+      /* One right-to-left run, label then agreement, so Arabic word order holds
+         instead of two spans being reordered around a separator. */
+      var arParts = [];
+      if (row.component_label_ar) arParts.push(row.component_label_ar);
+      if (row.regime === 'preferential' && row.origin_scope) arParts.push(row.origin_scope);
+      var authority = arParts.length
+        ? '<span dir="rtl" lang="ar">' + esc(arParts.join(' — ')) + '</span>' : '';
+      /* A bracket schedule is not a rate. Printing "2.5% / 1.75% / 1% / 0.25%"
+         invites a reader to pick one, so a line that needs an input says what it
+         needs and keeps the brackets in the disclosure. */
+      var wantsInput = !!(row.requires_input && row.requires_input.length);
+      var rate = wantsInput
+        ? '<span class="sub">' + esc(L('comp_needs_cc', 'depends on engine capacity (cc)')) + '</span>'
+        : (row.rate_bps === null || row.rate_bps === undefined
+          ? '<span dir="rtl" lang="ar">' + esc(row.raw_rate_text || '') + '</span>' : esc(rateText(row)));
+      /* Inline only what changes the number. A charge outside the VAT base makes
+         the total cover less than a reader assumes, so that clause stays on the
+         row; the reasoning behind it goes behind a disclosure with the citation. */
+      var inline = row.base_relation === 'outside-levy-and-vat-base'
+        ? ' · <span class="sub">' + esc(L('comp_outside', 'outside the levy and VAT base')) + '</span>' : '';
+      var detail = [];
+      if (wantsInput && row.raw_rate_text) detail.push('<p dir="rtl" lang="ar" class="sub">' + esc(row.raw_rate_text) + '</p>');
+      if (row.condition_ar) detail.push('<p dir="rtl" lang="ar" class="sub">' + esc(row.condition_ar) + '</p>');
+      if (row.base_note_ar) detail.push('<p dir="rtl" lang="ar" class="sub">' + esc(row.base_note_ar) + '</p>');
+      /* Only this component's own citation: completeness_detail lists every
+         charge the line excludes, and its citations belong to those rows. */
+      var cite = row.legal_citation || row.legal_citation_ar;
+      if (cite) detail.push('<p class="sub" style="font-size:11.5px">' + esc(cite) + '</p>');
+      var more = detail.length
+        ? '<details style="margin-top:2px"><summary style="font-size:11.5px;cursor:pointer">' +
+          esc(L('comp_why', 'Why this number')) + '</summary>' + detail.join('') + '</details>'
+        : '';
+      var tail = authority;
+      out.push('<li>' + label + ' · ' + rate + (tail ? ' · ' + tail : '') + inline + more + '</li>');
     });
     return { list: out.join(''), excluded: excluded, needs: needs };
   }

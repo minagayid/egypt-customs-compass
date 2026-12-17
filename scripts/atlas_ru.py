@@ -534,3 +534,5 @@ I18N['customs'].update(dict(
     comp_excluded='Ставки этой строки нет в нашем тарифе, поэтому итога нет. Исключено: ',
     comp_needs='Для этой строки нужно {v}, прежде чем называть число.',
 ))
+I18N['customs'].update(dict(comp_outside='вне базы сбора и НДС', comp_why='Почему такая цифра'))
+I18N['customs'].update(dict(comp_needs_cc='зависит от объёма двигателя (cc)'))

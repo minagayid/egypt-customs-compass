@@ -534,3 +534,5 @@ I18N['customs'].update(dict(
     comp_excluded='इस पंक्ति की दर हमारे पास के टैरिफ़ में नहीं है, इसलिए कोई कुल नहीं। शामिल नहीं: ',
     comp_needs='कोई भी संख्या देने से पहले इस पंक्ति के लिए {v} चाहिए।',
 ))
+I18N['customs'].update(dict(comp_outside='उपकर और वैट आधार से बाहर', comp_why='यह संख्या क्यों'))
+I18N['customs'].update(dict(comp_needs_cc='इंजन क्षमता (cc) पर निर्भर'))

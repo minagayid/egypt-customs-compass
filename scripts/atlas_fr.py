@@ -534,3 +534,5 @@ I18N['customs'].update(dict(
     comp_excluded='Le taux de cette ligne n’est pas dans le tarif que nous détenons, donc il n’y a pas de total. Exclu : ',
     comp_needs='Cette ligne exige {v} avant tout chiffre.',
 ))
+I18N['customs'].update(dict(comp_outside='hors de la base de la redevance et de la TVA', comp_why='Pourquoi ce chiffre'))
+I18N['customs'].update(dict(comp_needs_cc='selon la cylindrée (cc)'))

@@ -1246,6 +1246,13 @@ I18N['customs']['ar'].update(dict(
     comp_needs='البند ده محتاج {v} قبل أي رقم.',
 ))
 
+# Inline clause and the disclosure label.
+# Inline clause and the disclosure label.
+I18N['customs']['en'].update(dict(comp_outside='outside the levy and VAT base', comp_why='Why this number'))
+I18N['customs']['ar'].update(dict(comp_outside='خارج قاعدة الضريبة', comp_why='ليه الرقم ده'))
+I18N['customs']['en'].update(dict(comp_needs_cc='depends on engine capacity (cc)'))
+I18N['customs']['ar'].update(dict(comp_needs_cc='بيتوقف على سعة الموتور (cc)'))
+
 # The defaults these pages fall back to when a dictionary is short. They are the
 # same words the page already shows, so the fallback can never disagree with it.
 I18N['customs']['en'].update(dict(r_desc='Description', r_eff='Gazette effective from', r_rate='Ordinary import rate', s_cif='Customs value'))

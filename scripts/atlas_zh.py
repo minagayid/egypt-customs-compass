@@ -534,3 +534,5 @@ I18N['customs'].update(dict(
     comp_excluded='这一行的税率不在我们持有的税则里，所以没有合计。未计入：',
     comp_needs='这一行需要 {v} 才能给出任何数字。',
 ))
+I18N['customs'].update(dict(comp_outside='在收费与增值税基数之外', comp_why='为什么是这个数字'))
+I18N['customs'].update(dict(comp_needs_cc='取决于发动机排量（cc）'))

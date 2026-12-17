@@ -535,3 +535,5 @@ I18N['customs'].update(dict(
     comp_excluded='El tipo de esta línea no está en el arancel que tenemos, así que no hay total. Excluido: ',
     comp_needs='Esta línea necesita {v} antes de dar cualquier cifra.',
 ))
+I18N['customs'].update(dict(comp_outside='fuera de la base del impuesto y del IVA', comp_why='Por qué esta cifra'))
+I18N['customs'].update(dict(comp_needs_cc='depende de la cilindrada (cc)'))

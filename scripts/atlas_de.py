@@ -536,3 +536,5 @@ I18N['customs'].update(dict(
     comp_excluded='Der Satz dieser Position steht nicht im vorliegenden Tarif, daher gibt es keine Summe. Ausgenommen: ',
     comp_needs='Diese Position braucht {v}, bevor eine Zahl möglich ist.',
 ))
+I18N['customs'].update(dict(comp_outside='außerhalb der Abgabe- und Mehrwertsteuerbasis', comp_why='Warum diese Zahl'))
+I18N['customs'].update(dict(comp_needs_cc='abhängig vom Hubraum (cc)'))
