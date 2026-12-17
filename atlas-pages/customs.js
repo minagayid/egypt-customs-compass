@@ -576,6 +576,19 @@
   /* Every component the line prints, in the order the money is charged: duty,
      schedule tax, fixed charge, safeguard, then VAT last because it is charged
      on the rest. A line we cannot total says so instead of showing a number. */
+  /* Same Arabic label, two spellings (قيمة / قيمه) is still the same label; the
+     comparison folds the variants, the display keeps the authority's own text. */
+  function arNorm(v) {
+    return String(v || '')
+      .replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0627\u0644/g, '')
+      .replace(/\s+/g, '')
+      .trim();
+  }
+
   function componentsHtml(rows, code) {
     var mine = rows.filter(function (r) { return r.national_code === code; });
     if (!mine.length) return null;
@@ -599,8 +612,11 @@
       var label = '<b>' + esc(componentText(row)) + '</b>';
       /* One right-to-left run, label then agreement, so Arabic word order holds
          instead of two spans being reordered around a separator. */
+      /* On the Arabic page the category name is already the authority's label;
+         printing it twice reads as a stutter. */
       var arParts = [];
-      if (row.component_label_ar) arParts.push(row.component_label_ar);
+      var plainName = arNorm(String(componentText(row)).replace(/<[^>]*>/g, ''));
+      if (row.component_label_ar && arNorm(row.component_label_ar) !== plainName) arParts.push(row.component_label_ar);
       if (row.regime === 'preferential' && row.origin_scope) arParts.push(row.origin_scope);
       var authority = arParts.length
         ? '<span dir="rtl" lang="ar">' + esc(arParts.join(' — ')) + '</span>' : '';
