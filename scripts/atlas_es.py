@@ -537,3 +537,4 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='fuera de la base del impuesto y del IVA', comp_why='Por qué esta cifra'))
 I18N['customs'].update(dict(comp_needs_cc='depende de la cilindrada (cc)'))
+I18N['customs'].update(dict(origin_under='tasa según'))

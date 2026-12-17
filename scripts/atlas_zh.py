@@ -536,3 +536,4 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='在收费与增值税基数之外', comp_why='为什么是这个数字'))
 I18N['customs'].update(dict(comp_needs_cc='取决于发动机排量（cc）'))
+I18N['customs'].update(dict(origin_under='税率依据'))

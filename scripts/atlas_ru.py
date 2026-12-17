@@ -536,3 +536,4 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='вне базы сбора и НДС', comp_why='Почему такая цифра'))
 I18N['customs'].update(dict(comp_needs_cc='зависит от объёма двигателя (cc)'))
+I18N['customs'].update(dict(origin_under='ставка по'))

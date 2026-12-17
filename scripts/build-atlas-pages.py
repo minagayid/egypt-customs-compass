@@ -1251,6 +1251,8 @@ I18N['customs']['ar'].update(dict(
 I18N['customs']['en'].update(dict(comp_outside='outside the levy and VAT base', comp_why='Why this number'))
 I18N['customs']['ar'].update(dict(comp_outside='خارج قاعدة الضريبة', comp_why='ليه الرقم ده'))
 I18N['customs']['en'].update(dict(comp_needs_cc='depends on engine capacity (cc)'))
+I18N['customs']['en'].update(dict(origin_under='rate under'))
+I18N['customs']['ar'].update(dict(origin_under='بموجب'))
 I18N['customs']['ar'].update(dict(comp_needs_cc='بيتوقف على سعة الموتور (cc)'))
 
 # The defaults these pages fall back to when a dictionary is short. They are the

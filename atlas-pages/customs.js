@@ -657,6 +657,11 @@
       var words = L('scope_' + scope.replace(/-/g, '_'), '');
       return L('origin_all', 'All origins') + (words ? ' (' + words + ')' : '');
     }
+    /* A preferential row's scope is the agreement the rate comes under, not a
+       place the goods must come from, so "only" was wrong twice over: the
+       agreement is not an origin, and "only" reads as a restriction on where
+       the goods may come from. */
+    if (row.regime === 'preferential') return L('origin_under', 'rate under') + ' ' + scope;
     return scope + ' only';
   }
   function originHtml(row) { return esc(originText(row)); }
