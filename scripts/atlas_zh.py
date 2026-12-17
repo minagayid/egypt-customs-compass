@@ -459,3 +459,6 @@ I18N['homzdoctor'].update(dict(
     drug_none="词典里没有以这些字开头的名称。请按自由文本输入；词典里没有某个产品，不能证明它不存在。",
     drug_note="仅名称。产品词典取自美国 FDA 的 <bdi dir=\"ltr\">openFDA</bdi> 药品目录，快照 <bdi dir=\"ltr\">{coverage}</bdi>。这不是临床指导：没有剂量、没有适应症、没有相互作用、没有建议，这里的内容也没有与本病例核对。品牌名是美国名称；埃及的商品名不同，请读包装。<bdi dir=\"ltr\">openFDA</bdi> 声明其数据未经过临床决策验证。<bdi dir=\"ltr\">openFDA</bdi> 的数据依 <bdi dir=\"ltr\">CC0 1.0</bdi> 属公有领域，我们因此才能发布它。<bdi dir=\"ltr\">RxCUI</bdi> 代码由美国国家医学图书馆提供；<bdi dir=\"ltr\">NLM</bdi> 不对本产品负责，也不为其背书。",
 ))
+
+# The hub names the sixth project and says what it is: an early shell.
+HOME.update(dict(sixth="第六个项目 Denta Loop 是一个早期外壳，它自己也这么说：渲染是真的，流程还没有建起来。<a href=\"/dentaloop/\">打开 Denta Loop</a>。"))
