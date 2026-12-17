@@ -48,6 +48,7 @@ const T = {
     secAssessment: 'Clinical check', secDifferential: 'What a clinician will consider',
     secTests: 'Tests that would rule out the dangerous ones', lDangerous: 'dangerous if missed',
     lTestKind: 'Kind', lExcludes: 'Would rule out', lResult: 'What the result said',
+    assessmentRaised: 'The results raised this case above the first reading, and the page follows the higher one: what came back still left something dangerous possible.',
     assessmentNote: 'This is drafted by a model from your words, for a clinician to review. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription.',
     assessmentRun: 'Run the clinical check', assessmentRunning: 'Reading the case…',
     assessmentOff: 'The clinical check is not set up on this deployment, so this case has only the fields you wrote and the lab readings. Nothing is missing from the case because of it.',
@@ -130,6 +131,7 @@ const T = {
     secAssessment: 'الفحص السريري', secDifferential: 'اللي الدكتور هيفكر فيه',
     secTests: 'تحاليل وأشعة تستبعد الأخطر', lDangerous: 'خطر لو اتأخر',
     lTestKind: 'النوع', lExcludes: 'بيستبعد', lResult: 'النتيجة قالت إيه',
+    assessmentRaised: 'النتايج رفعت الحالة فوق القراءة الأولى، والصفحة بتمشي على الأعلى: اللي رجع لسه سايب احتمال حاجة خطرة.',
     assessmentNote: 'ده مكتوب بموديل من كلامك، عشان دكتور يراجعه. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة.',
     assessmentRun: 'شغّل الفحص السريري', assessmentRunning: 'بيقرا الحالة…',
     assessmentOff: 'الفحص السريري مش متظبط على النسخة دي، فالحالة فيها بس اللي انت كتبته وقراءة التحاليل. مفيش حاجة ناقصة في الحالة بسبب كده.',
@@ -228,7 +230,13 @@ export function triageBanner(record) {
     <button class="btn ghost small" type="button" data-act="nearby">${esc(t('findNearby'))}</button>
   </div>
   <div class="hd-nearby" hidden></div>` : '';
-  const source = fromAssessment ? `<p class="sub">${esc(t('triageFromAssessment'))}</p>` : '';
+  // Which level the clinical check read, named: the line used to say "urgent"
+  // even when the check had raised the case to an emergency.
+  const source = fromAssessment
+    ? `<p class="sub">${esc(lang === 'ar'
+      ? 'الفحص السريري تحت قرا الحالة ' + t('sevClass.' + level) + '، وده أعلى من الفحص الثابت للكلمات، والصفحة بتمشي على الأكثر حذرًا من الاتنين.'
+      : 'The clinical check below read this case as ' + t('sevClass.' + level).toLowerCase() + ', which is more cautious than the fixed pattern screen, and this page follows the more cautious of the two.')}</p>`
+    : '';
   return `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
   <p class="hd-emergency-head">${esc(head)}</p>
   ${source}
@@ -244,7 +252,12 @@ export function triageBanner(record) {
 export function assessmentCard(record, options = {}) {
   const assessment = record && record.assessment;
   const narrowed = assessment && assessment.narrowed;
-  const level = assessment && assessment.severity_class;
+  // The same level the banner shows. The results stage can raise it (the model
+  // said something dangerous was still possible), and a card that kept the
+  // earlier level while the banner shouted emergency put two answers on one
+  // screen again.
+  const level = assessment ? effectiveLevel(record) : null;
+  const raisedAfterResults = Boolean(assessment) && level !== assessment.severity_class;
   const out = [];
 
   out.push(`<section class="hd-card hd-assess"><div class="hd-card-head"><h2>${esc(t('secAssessment'))}</h2>
@@ -262,6 +275,7 @@ export function assessmentCard(record, options = {}) {
   }
 
   out.push(`<p class="sub">${esc(t('assessmentNote'))}</p>`);
+  if (raisedAfterResults) out.push(`<p class="sub" data-assess-raised>${esc(t('assessmentRaised'))}</p>`);
   if (assessment.summary) out.push(`<p class="hd-assess-sum">${esc(assessment.summary)}</p>`);
 
   if (narrowed) {
@@ -468,7 +482,9 @@ export function renderCase(record, options = {}) {
 
   if (record.triage) {
     const matched = (record.triage.matches || []).map((m) => (lang === 'ar' ? m.ar : m.en)).filter(Boolean);
-    const assessed = record.assessment && record.assessment.severity_class;
+    // The level the page actually acts on, so this card cannot say "needs care
+    // today" under a banner that says emergency.
+    const assessed = record.assessment ? effectiveLevel(record) : null;
     const disagreed = assessed && assessed !== record.triage.level && record.triage.level === 'routine';
     out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secTriage'))}</h2>
     <span class="hd-flag" data-flag="${record.triage.level === 'emergency' ? 'high' : record.triage.level === 'urgent' ? 'unknown' : 'normal'}">${esc(t('triage' + (record.triage.level || 'none').charAt(0).toUpperCase() + (record.triage.level || 'none').slice(1)))}</span></div>
