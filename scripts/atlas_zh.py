@@ -626,3 +626,175 @@ I18N['customs'].update(dict(
     fx_fail='未能读取实时汇率，金额未折算。请重试，或以 EGP 填写金额。'))
 
 I18N['customs'].update(dict(ask_country_ready='这个国家暂不计算金额。其公布的税率在下方；金额目前只适用于埃及，因为只有埃及具备总额所需的全部组成部分。'))
+
+
+# Innovator: the concept panel, its labels, and the retired patent-draft keys.
+
+PROJECTS['innovator']['t'].update(dict(
+    cc_abs='仅摘要',
+    cc_based='基于上方的现有技术',
+    cc_chars='{n} 个字符',
+    cc_clear='清空选择',
+    cc_dropped='有 {n} 个概念被丢弃，因为它们没有引用任何勾选的记录，或不完整。',
+    cc_failed='概念没有返回。请再试一次。',
+    cc_field_label='你要做什么，用在何处',
+    cc_field_ph='工厂能制造的面板清洁刷',
+    cc_fig_open='打开插图',
+    cc_figs='原文中的插图',
+    cc_full='全文',
+    cc_no_model='模型未绑定到此部署，因此没有撰写概念。',
+    cc_no_text='勾选的记录都没有可读的免费全文或摘要，因此没有撰写概念。',
+    cc_none='没有文本',
+    cc_note='在上方勾选最多八条记录，然后合并。每个概念都由这些记录构成，注明来源，并说明用在哪里。这不是新颖性检索，也不是专利申请。概念以英文返回。',
+    cc_novelty='未评估新颖性。未评估自由实施。',
+    cc_parts='零件',
+    cc_ready='{n} 个概念，基于所勾选的现有技术。',
+    cc_run='把勾选的记录合并成概念',
+    cc_running='正在读取 {n} 条记录，然后撰写概念…',
+    cc_sch_alt='本概念所列零件的示意图',
+    cc_schematic='示意草图。不按比例。不是制造图纸。',
+    cc_sources='模型读了什么',
+    cc_steps='装配步骤',
+    cc_title='用你勾选的记录生成概念',
+    cc_use='用在哪里',
+    cc_warn='这个概念使用了新颖性措辞。这不是新颖性结论。',
+    more='显示更多',
+    oa='开放获取副本',
+    patents_line='不检索专利。免费的专利注册库 API 需要注册密钥，本页尚无密钥。',
+    pick='选择',
+    pick_one='选择 {s}',
+    results_source_one='1 个来源已响应',
+    results_sources='{n} 个来源已响应',
+    sel_count='已选 {n} 条',
+    sel_max='一次最多八条。请先取消一条。',
+    sel_none='勾选结果以便合并。',
+    src_failed='没有响应（{s}）',
+    src_matches='{n} 条匹配',
+    src_returned='本页 {n} 条',
+))
+I18N['innovator'].update(dict(
+    cc_abs='仅摘要',
+    cc_based='基于上方的现有技术',
+    cc_chars='{n} 个字符',
+    cc_dropped='有 {n} 个概念被丢弃，因为它们没有引用任何勾选的记录，或不完整。',
+    cc_failed='概念没有返回。请再试一次。',
+    cc_fig_open='打开插图',
+    cc_figs='原文中的插图',
+    cc_full='全文',
+    cc_img_allowance='今天的免费图像额度已用完。已显示带标注的示意图。',
+    cc_img_alt='{s} 的插图',
+    cc_img_loading='正在为这个概念绘制插图…',
+    cc_img_note='概念的插图，不是工程图，也不按比例。',
+    cc_img_unavailable='图像服务今天不可用。已显示带标注的示意图。',
+    cc_no_model='模型未绑定到此部署，因此没有撰写概念。',
+    cc_no_text='勾选的记录都没有可读的免费全文或摘要，因此没有撰写概念。',
+    cc_none='没有文本',
+    cc_novelty='未评估新颖性。未评估自由实施。',
+    cc_parts='零件',
+    cc_ready='{n} 个概念，基于所勾选的现有技术。',
+    cc_running='正在读取 {n} 条记录，然后撰写概念…',
+    cc_sch_alt='本概念所列零件的示意图',
+    cc_schematic='示意草图。不按比例。不是制造图纸。',
+    cc_sources='模型读了什么',
+    cc_steps='装配步骤',
+    cc_use='用在哪里',
+    cc_warn='这个概念使用了新颖性措辞。这不是新颖性结论。',
+    more='显示更多',
+    oa='开放获取副本',
+    patents_line='不检索专利。免费的专利注册库 API 需要注册密钥，本页尚无密钥。',
+    pick='选择',
+    pick_one='选择 {s}',
+    results_source_one='1 个来源已响应',
+    results_sources='{n} 个来源已响应',
+    sel_count='已选 {n} 条',
+    sel_max='一次最多八条。请先取消一条。',
+    sel_none='勾选结果以便合并。',
+    src_failed='没有响应（{s}）',
+    src_matches='{n} 条匹配',
+    src_returned='本页 {n} 条',
+))
+for _d in (PROJECTS['innovator']['t'], I18N['innovator']):
+    for _k in [k for k in list(_d) if k.startswith(('pd_', 'cl_'))]:
+        del _d[_k]
+PROJECTS['innovator']['notes'][1][1].append('概念只用英文返回，中文页面也是如此：模型只读写英文，所以摘要、装配步骤和用途说明都是英文，页面其余部分保持中文。')
+
+# Innovator notes: the bullets the English list gained, and the two that still
+# described the old Crossref-only page.
+_inn_notes = PROJECTS['innovator']['notes']
+_inn_notes[0][1][0] = '在一个输入框里同时检索两个免费登记库，Crossref 和 OpenAlex，并把每个库报告的匹配数显示在结果旁边。'
+_inn_sentence = '勾选记录会把它们组合成三到五个概念，每个概念都有摘要、按顺序的装配步骤和用途说明，并注明它来自哪些记录。'
+if len(_inn_notes[0][1]) == 4:
+    _inn_notes[0][1][3] = _inn_sentence
+elif _inn_sentence not in _inn_notes[0][1]:
+    _inn_notes[0][1].append(_inn_sentence)
+_inn_notes[1][1].extend(['概念的示意图只是示意：不按比例，也不是制造图纸。尺寸和公差无法从现有技术的文本中得出。', '插图以原文的精确引用形式显示，并附有图注，而不是副本。'])
+_inn_notes[2][1][0] = 'Crossref REST API，<a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>，以及 OpenAlex，<a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>。两者都不需要密钥或银行卡。'
+_inn_notes[2][1].append('有开放获取副本时，全文来自 Europe PMC 的全文 API；否则只读取摘要，页面会说明读的是哪一种。')
+I18N['innovator'].update(dict(
+    iv_interp='正在检索：{s}',
+    iv_from_sentence='从你写的内容中提取的有意义的词',
+    iv_doi='这是一个 DOI。正在打开它的记录：{s}',
+    iv_patent='这看起来像专利号。本页不检索专利；请在注册库中打开它。',
+    iv_patent_short='未执行检索：本页不检索专利。',
+))
+I18N['innovator'].update(dict(
+    cc_img_note='生成的示意图。不按比例。不是实际设备的图纸。',
+    cc_img_alt='{s} 的生成示意图',
+    cc_no_text='这些记录没有本页可读取的开放全文或摘要，因此没有写出任何构想。请勾选有全文的记录，或重新检索。',
+))
+I18N['innovator'].update(dict(iv_future='有 {n} 条记录被排除，因为注册库给它们的出版日期在未来。'))
+I18N['innovator'].update(dict(
+     tk_h='聊出想法',
+     tk_lede='用你自己的话说出想法，打字或说话都行。它会问还缺什么，你回答，想法定了它就写出完整发明和一张图。',
+     tk_ph='描述想法，或回答它的问题',
+     tk_send='发送',
+     tk_mic='说话',
+     tk_compose='写出完整发明',
+     tk_thinking='思考中...',
+))
+PROJECTS['innovator']['t'].update(dict(
+    tk_h='聊出想法',
+    tk_lede='用你自己的话说出想法，打字或说话都行。它会问还缺什么，你回答，想法定了它就写出完整发明和一张图。',
+    tk_ph='描述想法，或回答它的问题',
+    tk_send='发送',
+    tk_mic='说话',
+    tk_compose='写出完整发明',
+    tk_thinking='思考中...',
+))
+I18N['innovator'].update(dict(
+    tk_you='你',
+    tk_it='它',
+    tk_ready='想法需要的都齐了。准备好就写出来。',
+    tk_still='还差：',
+    tk_err='它没有回应。再试一次。',
+    tk_measure='建造前先测量或选定',
+    tk_limits='这份说明没有确定的事',
+    tk_label='按你的描述写成。不是新颖性检索。',
+    tk_incomplete='还写不出完整发明。再回答一个问题。',
+    tk_listening='正在听...',
+    tk_mic_err='麦克风没有回应。改用打字。',
+))
+PROJECTS['innovator']['t'].update(dict(
+    tk_you='你',
+    tk_it='它',
+    tk_ready='想法需要的都齐了。准备好就写出来。',
+    tk_still='还差：',
+    tk_err='它没有回应。再试一次。',
+    tk_measure='建造前先测量或选定',
+    tk_limits='这份说明没有确定的事',
+    tk_label='按你的描述写成。不是新颖性检索。',
+    tk_incomplete='还写不出完整发明。再回答一个问题。',
+    tk_listening='正在听...',
+    tk_mic_err='麦克风没有回应。改用打字。',
+))
+I18N['innovator'].update(dict(
+    tk_changed='已改：',
+    tk_revised='已修订。',
+    tk_written='已写好。说要改什么，它就会改。',
+))
+PROJECTS['innovator']['t'].update(dict(
+    tk_changed='已改：',
+    tk_revised='已修订。',
+    tk_written='已写好。说要改什么，它就会改。',
+))
+I18N['innovator'].update(dict(cc_secs='{n} 秒'))

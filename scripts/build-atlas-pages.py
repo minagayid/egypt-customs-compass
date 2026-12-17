@@ -28,11 +28,27 @@ I = {
 # ---------------------------------------------------------------- projects
 def demo_innovator(t):
     return f'''
+<section class="talk" id="tk-panel">
+  <h2>{t['tk_h']}</h2>
+  <p class="lede">{t['tk_lede']}</p>
+  <div class="tk-thread" id="tk-thread" role="log" aria-live="polite"></div>
+  <div class="searchrow">
+    <input id="tk-input" type="text" autocomplete="off" placeholder="{t['tk_ph']}" aria-label="{t['tk_ph']}">
+    <button class="btn" id="tk-send" type="button">{t['tk_send']}</button>
+  </div>
+  <div class="tk-acts">
+    <button class="btn ghost small" id="tk-mic" type="button" hidden>{t['tk_mic']}</button>
+    <button class="btn" id="tk-compose" type="button" hidden>{t['tk_compose']}</button>
+  </div>
+  <p class="cc-status" id="tk-status" role="status" aria-live="polite"></p>
+  <div id="tk-out"></div>
+</section>
 <div class="tool">
   <div class="searchrow">
     <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
     <button class="btn" id="iv-run" type="button">{t['search']}</button>
   </div>
+  <p class="iv-interpret" id="iv-interpret" role="status" aria-live="polite"></p>
   <div class="chips" id="iv-examples" aria-label="{t['examples']}">
     <button type="button" data-q="passive cooling buildings">{t['ex1']}</button>
     <button type="button" data-q="recycled paper packaging">{t['ex2']}</button>
@@ -61,8 +77,8 @@ def demo_innovator(t):
             <option value="rel">{t['sort_rel']}</option>
             <option value="cited">{t['sort_cited']}</option></select></div>
         <div class="field"><label for="iv-rows">{t['rows_label']}</label>
-          <select id="iv-rows"><option value="20">{t['rows_20']}</option><option value="50">{t['rows_50']}</option>
-            <option value="100">{t['rows_100']}</option></select></div>
+          <select id="iv-rows"><option value="50">{t['rows_50']}</option><option value="100">{t['rows_100']}</option>
+            <option value="20">{t['rows_20']}</option></select></div>
       </div>
       <div class="actions" style="margin-top:12px">
         <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
@@ -83,26 +99,30 @@ def demo_innovator(t):
     </div>
     <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
   </div>
-  <div class="pd" id="pd-panel">
-    <h3>{t['pd_title']}</h3>
-    <p class="pd-note">{t['pd_note']}</p>
-    <p class="pd-rule">{t['pd_rule']}</p>
+  <ul class="srclist" id="iv-sources" aria-live="polite"></ul>
+  <div class="actions" style="margin-top:10px">
+    <button class="btn ghost small" id="iv-more" type="button" hidden>{t['more']}</button>
+  </div>
+  <p class="selbar" id="iv-selection" hidden><span id="iv-selcount"></span></p>
+  <div class="pd cc" id="cc-panel">
+    <h3>{t['cc_title']}</h3>
+    <p class="pd-note">{t['cc_note']}</p>
     <div class="field">
-      <label for="pd-brief">{t['pd_label']}</label>
-      <textarea id="pd-brief" rows="3" maxlength="4000" spellcheck="false" lang="en" dir="ltr" placeholder="{t['pd_ph']}"></textarea>
+      <label for="cc-field">{t['cc_field_label']} <span class="hint">{t['optional']}</span></label>
+      <input id="cc-field" type="text" maxlength="300" placeholder="{t['cc_field_ph']}">
     </div>
     <div class="actions" style="margin-top:10px">
-      <button class="btn" id="pd-run" type="button">{t['pd_run']}</button>
-      <button class="btn ghost small" id="pd-clear" type="button">{t['pd_clear']}</button>
+      <button class="btn" id="cc-run" type="button" disabled>{t['cc_run']}</button>
+      <button class="btn ghost small" id="cc-clear" type="button">{t['cc_clear']}</button>
     </div>
-    <p class="status" id="pd-status" role="status" aria-live="polite"></p>
-    <div class="out" id="pd-out" hidden>
-      <p class="pd-draft" id="pd-draft" lang="en" dir="ltr"></p>
-      <p class="pd-cut" id="pd-cut" hidden>{t['pd_cut']}</p>
-      <p class="pd-meta" id="pd-meta"></p>
-      <p class="pd-serve" id="pd-serve" lang="en" dir="ltr"></p>
+    <p class="status" id="cc-status" role="status" aria-live="polite"></p>
+    <div class="out" id="cc-out" hidden>
+      <p class="pd-legal">{t['cc_novelty']}</p>
+      <p class="status" id="cc-dropped" role="status"></p>
+      <div id="cc-concepts"></div>
+      <h4 class="pd-note" style="margin:14px 0 4px">{t['cc_sources']}</h4>
+      <ul class="dlog" id="cc-sources"></ul>
     </div>
-    <p class="pd-legal">{t['pd_legal']}</p>
   </div>
   <details class="adv" id="iv-log" hidden>
     <summary>{t['log_title']}</summary>
@@ -358,8 +378,8 @@ def demo_customs(t):
 
 PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
-   en=dict(name='Innovator', cat='Prior-art search', short='Search the Crossref register for prior art, then keep what matters in a dossier.',
-     eyebrow='Prior art', h1='Innovator', lede='Search the Crossref register, 189,934,018 records when it was checked on 16 December 2026, from this page, cut the list by publication date, and keep what matters in a dossier you can copy out.',
+   en=dict(name='Innovator', cat='Prior-art search', short='Search two free research registers, keep what matters in a dossier, and combine the records you tick into concepts a factory could evaluate.',
+     eyebrow='Prior art', h1='Innovator', lede='Search Crossref and OpenAlex from one box, 189,934,018 records in Crossref when it was checked on 16 December 2026, cut the list by publication date, keep what matters in a dossier, and combine the records you tick into three to five concepts with build steps.',
      tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
         examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear',
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
@@ -370,22 +390,44 @@ PROJECTS = [
         log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV', ris='Download .ris',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier',
         opts='Options', opts_note='dates, type, sort, results',
-        pd_title='Patent draft', pd_note='Describe the invention in a sentence or two. The model writes a first claim set, in English, for you to check.',
-        pd_cut='The model stops at its token limit, so the last sentence is unfinished.',
-        pd_rule='The model reads English only. Write the brief in English; the draft comes back in English.',
-        pd_label='What does it do? (write in English)', pd_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
-        pd_run='Write a draft', pd_clear='Clear',
-        pd_legal='A draft for a human to check. Not a filing, not a novelty search, and not legal advice. The model was trained on English patents only, so the brief and the draft are in English.'),
-     notes=[('What this does', ['Searches the Crossref public API directly from your browser and returns up to 20 records per search.',
-        'Filters by publication date and record type, and sorts newest, oldest or by relevance.',
-        'Keeps the records you attach in a dossier stored in this browser, and records each search in a log, so the dossier shows how each record was found. The dossier copies and downloads as plain text with that log at the end.']),
-       ('What it does not do', ['It is not a novelty or patentability opinion. A search that returns nothing proves nothing.',
-        'Patents are not searched. Registers need a registered key, so the page points to the public one: <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>.',
+        pick='Select', pick_one='Select {s}', sel_count='{n} selected', sel_none='Tick results to combine them.',
+        sel_max='Eight records at a time. Untick one first.', more='Show more', oa='open access copy',
+        src_matches='{n} matches', src_returned='{n} on this page', src_failed='did not answer ({s})',
+        patents_line='Patents are not searched. A free patent register API needs a registered key, and this page does not have one yet.',
+        results_sources='{n} sources answered', results_source_one='1 source answered',
+        cc_title='Concepts from the records you tick',
+        cc_note='Tick up to eight records above, then combine them. Every concept is built from those records, cites them, and says where it would be used. This is not a novelty search and not a patent filing. Concepts come back in English.',
+        cc_field_label='What are you building, and what for', cc_field_ph='A panel-cleaning brush a workshop could build',
+        cc_run='Combine ticked records into concepts', cc_clear='Clear selection',
+        cc_running='Reading {n} records, then writing the concepts...',
+        cc_ready='{n} concepts, built from the ticked prior art.',
+        cc_failed='The concepts did not come back. Try again.',
+        cc_no_model='The model is not bound to this deployment, so no concepts were written.',
+        cc_no_text='These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.',
+        cc_dropped='{n} concept(s) were dropped because they cited none of the ticked records or were incomplete.',
+        cc_based='Built from the prior art above',
+        cc_novelty='Novelty not assessed. Freedom to operate not assessed.',
+        cc_steps='Build steps', cc_use='Where it is used', cc_parts='Parts',
+        cc_schematic='Illustrative schematic. Not to scale. Not a manufacturing drawing.',
+        cc_sch_alt='Schematic of the parts named in this concept',
+        cc_sources='What the model read', cc_full='full text', cc_abs='abstract only', cc_none='no text found',
+        cc_chars='{n} characters', cc_figs='Figures in the source article', cc_fig_open='open figure',
+        cc_warn='This concept uses novelty wording. It is not a novelty finding.'),
+     notes=[('What this does', ['Searches two free registers from one box, Crossref and OpenAlex, and shows how many matches each one reports next to what is on screen.',
+        'Pages through the results as far as the registers will return them, and cuts the list by publication date and record type.',
+        'Keeps the records you attach in a dossier stored in this browser, and records each search in a log, so the dossier shows how each record was found.',
+        'Ticking records combines them into three to five concepts, each with an abstract, an ordered build sequence and a use statement. Every concept names the records it came from.']),
+       ('What it does not do', ['It is not a novelty or patentability opinion, and not a patent filing. A search that returns nothing proves nothing.',
+        'Patents are not searched. A free patent register API needs a registered key, so the page points to the public register: <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>.',
+        'Concepts come back in English only, on the Arabic page too: the model reads and writes English, so the abstracts, build steps and use statements are English while the page around them stays in your language.',
+        'A concept schematic is illustrative: not to scale, and not a manufacturing drawing. Dimensions and tolerances are not recoverable from prior art text.',
+        'Figures are shown as exact references to the source article, with their captions, not as copies.',
         'The dossier lives in this browser only. Clearing site data clears it.']),
-       ('Where the data comes from', ['Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, no key required.',
+       ('Where the data comes from', ['Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, and OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Neither needs a key or a card.',
+        'Full text comes from the Europe PMC full-text API when an open-access copy exists; otherwise only the abstract is read, and the page says which one it read.',
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
-     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في سجل Crossref عن أعمال سابقة، واحفظ اللي يهمك في ملف.',
-     eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في سجل Crossref كله، ١٨٩٬٩٣٤٬٠١٨ سجل وقت الفحص في ١٦ ديسمبر ٢٠٢٦، من الصفحة دي، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف تقدر تنسخه.',
+     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في سجلين بحث مجانيين، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
+     eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في Crossref و OpenAlex من خانة واحدة، ١٨٩٬٩٣٤٬٠١٨ سجل في Crossref وقت الفحص في ١٦ ديسمبر ٢٠٢٦، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في تلاتة لخمسة أفكار بخطوات تنفيذ.',
      tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح',
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
@@ -396,20 +438,42 @@ PROJECTS = [
         log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف',
         opts='خيارات', opts_note='التواريخ، النوع، الترتيب',
-        pd_title='مسوّدة براءة', pd_note='اوصف الاختراع في جملة أو جملتين. الموديل بيكتب مسوّدة أولى بالإنجليزي، وإنت تراجعها.',
-        pd_cut='الموديل بيقف عند حد التوكنز، فآخر جملة ناقصة.',
-        pd_rule='الموديل بيقرا إنجليزي بس. اكتب الوصف بالإنجليزي، والمسوّدة هترجع بالإنجليزي.',
-        pd_label='بيعمل إيه؟ (اكتب بالإنجليزي)', pd_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
-        pd_run='اكتب المسوّدة', pd_clear='فضّي',
-        pd_legal='مسوّدة لمراجعة إنسان. مش تقديم براءة، ولا بحث حداثة، ولا رأي قانوني. الموديل اتدرّب على براءات إنجليزي بس، فالوصف والمسوّدة بالإنجليزي.'),
-     notes=[('الصفحة دي بتعمل إيه', ['بتبحث في واجهة Crossref العامة مباشرة من المتصفح، وبترجّع لحد ٢٠ سجل في البحث.',
-        'بتفلتر بتاريخ النشر ونوع السجل، وترتّب بالأحدث أو الأقدم أو الأكثر صلة.',
-        'بتحفظ السجلات اللي تختارها في ملف جوه المتصفح، وبتسجّل كل بحث في سجل، فالملف يوضّح إزاي وصلت لكل سجل. الملف بيتنسخ ويتنزّل كنص عادي وسجل البحث في آخره.']),
-       ('الصفحة دي مش بتعمل إيه', ['مش رأي في الجِدّة أو في إمكانية تسجيل براءة. بحث رجع فاضي مش دليل على حاجة.',
-        'البراءات مش بتتدوّر هنا. السجلات محتاجة مفتاح مسجّل، فالصفحة بتحيل على السجل العام: <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>.',
-        'الملف موجود في المتصفح ده بس. لو مسحت بيانات الموقع، بيتمسح.']),
-       ('البيانات جاية منين', ['واجهة Crossref، <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>، من غير مفتاح.',
-        'كل نتيجة ليها رابط لسجل الـ DOI على doi.org، وده سجل الناشر نفسه.'])])),
+        pick='اختار', pick_one='اختار {s}', sel_count='{n} متختار', sel_none='أشّر على نتايج عشان تجمعها.',
+        sel_max='تمانية سجلات في المرة. شيل علامة واحد الأول.', more='اعرض أكثر', oa='نسخة مفتوحة',
+        src_matches='{n} نتيجة', src_returned='{n} في الصفحة دي', src_failed='مجاوبش ({s})',
+        patents_line='البراءات مش بتتبحث. واجهة براءات مجانية محتاجة مفتاح مسجّل، والصفحة دي مفيهاش مفتاح لسه.',
+        results_sources='{n} مصدر ردّ', results_source_one='مصدر واحد ردّ',
+        cc_title='أفكار من السجلات اللي تأشّر عليها',
+        cc_note='أشّر على لحد تمانية سجلات فوق، وبعدين اجمعهم. كل فكرة مبنية من السجلات دي، وبتسمّيها، وبتقول هتتستخدم فين. ده مش بحث حداثة ولا تقديم براءة. الأفكار بترجع بالإنجليزي.',
+        cc_field_label='بتعمل إيه، ولإيه', cc_field_ph='فرشاة تنظيف ألواح ورشة تقدر تصنعها',
+        cc_run='اجمع السجلات المتختارة في أفكار', cc_clear='فضّي الاختيار',
+        cc_running='بقرا {n} سجل، وبعدين بكتب الأفكار...',
+        cc_ready='{n} فكرة، مبنية من الأعمال السابقة المتختارة.',
+        cc_failed='الأفكار مجتش. جرّب تاني.',
+        cc_no_model='الموديل مش مربوط بالنسخة دي، فمفيش أفكار اتكتبت.',
+        cc_no_text='السجلات دي ملهاش نص كامل أو ملخص مفتوح تقدر الصفحة تقراه، فمفيش فكرة اتكتبت. اختار سجلات ليها نص كامل، أو دوّر تاني.',
+        cc_dropped='{n} فكرة اتشالت لأنها مش بتمسّي أي سجل متختار أو كانت ناقصة.',
+        cc_based='مبنية من الأعمال السابقة اللي فوق',
+        cc_novelty='الحداثة مش متقيّمة. حرية التشغيل مش متقيّمة.',
+        cc_steps='خطوات التنفيذ', cc_use='هتتستخدم فين', cc_parts='الأجزاء',
+        cc_schematic='رسم توضيحي. مش بمقياس. مش رسم تصنيع.',
+        cc_sch_alt='رسم توضيحي لأجزاء الفكرة',
+        cc_sources='الموديل قرا إيه', cc_full='النص الكامل', cc_abs='الملخص بس', cc_none='مفيش نص',
+        cc_chars='{n} حرف', cc_figs='صور في المقال الأصلي', cc_fig_open='افتح الصورة',
+        cc_warn='الفكرة دي فيها كلام عن الحداثة. ده مش نتيجة حداثة.'),
+     notes=[('الصفحة دي بتعمل إيه', ['بتبحث في سجلين مجانيين من خانة واحدة، Crossref و OpenAlex، وبتوضّح كام نتيجة في كل واحد جنب اللي معروض على الشاشة.',
+        'بتكمل الصفحات لحد ما السجلات ترجّع، وبتقصّر القايمة بتاريخ النشر ونوع السجل.',
+        'بتحفظ السجلات اللي تختارها في ملف جوه المتصفح، وبتسجّل كل بحث في سجل، فالملف يوضّح إزاي وصلت لكل سجل.',
+        'لما تأشّر على سجلات، بتتجمع في تلاتة لخمسة أفكار، كل فكرة فيها ملخص وخطوات تنفيذ بالترتيب وجملة استخدام، وبتسمّي السجلات اللي جت منها.']),
+       ('الصفحة دي مش بتعمل إيه', ['مش رأي حداثة ولا رأي قانوني، ومش تقديم براءة. بحث مش لاقي حاجة مش معناه إن مفيش حاجة.',
+        'البراءات مش بتتبحث. واجهة براءات مجانية محتاجة مفتاح مسجّل، فالصفحة بتحيل على السجل العام: <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>.',
+        'الأفكار بترجع بالإنجليزي بس، حتى في الصفحة العربية: الموديل بيقرا ويكتب إنجليزي، فالملخصات وخطوات التنفيذ وجمل الاستخدام إنجليزي، والصفحة حواليها بتبقى بلغتك.',
+        'الرسم التوضيحي للفكرة مش بمقياس ومش رسم تصنيع. المقاسات والتفاوتات مش موجودة في نصوص الأعمال السابقة.',
+        'الصور بتتعرض كإحالة دقيقة للمقال الأصلي مع تعليقها، مش كنسخة.',
+        'الملف عايش جوه المتصفح ده بس. مسح بيانات الموقع بيمسحه.']),
+       ('البيانات منين', ['واجهة Crossref، <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>، و OpenAlex، <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. مفيش مفتاح ولا كارت.',
+        'النص الكامل بييجي من واجهة Europe PMC لما تكون فيه نسخة مفتوحة، وإلا بيُقرا الملخص بس، والصفحة بتقول قرأت إيه.',
+        'كل نتيجة بتحيل على سجل الـ DOI بتاعها على doi.org، وهو سجل الناشر نفسه.'])])),
  dict(key='genopedia', icon='genopedia', js='genopedia.js',
    en=dict(name='GenoPedia', cat='Protein records', short='Search UniProt human proteins, and read each record with its experimental structure and its AlphaFold prediction side by side.',
      eyebrow='Protein references', h1='GenoPedia', lede='Search UniProt’s reviewed human protein records from this page, and read each record with its canonical sequence, its transcript map, and, where that protein has them, the experimental structure from the PDB and the AlphaFold prediction, drawn side by side and never overlaid.',
@@ -715,6 +779,7 @@ def serves(lang, path):
     """Whether this language tree carries a page, given FROZEN holds."""
     return path.strip('/') not in FROZEN.get(lang, ())
 SRC = {'innovator': 'api.crossref.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
+SRC = {'innovator': 'api.crossref.org · api.openalex.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
 
 # ---------------------------------------------------------------- languages
 # English is the default tree at the root, every other language sits under its
@@ -934,7 +999,42 @@ I18N = {
      pd_ready='Draft ready in {n}s.', pd_serving='Served by {s}.', pd_done='Check every sentence before you use it.',
      pd_english='The model reads English only. Write the brief in English.', pd_long='Keep the brief under 4000 characters.',
      pd_failed='The draft did not come back. Try again.', pd_slow='The model took too long. Try again.',
-     pd_offline='No connection. The draft needs the network.'),
+     pd_offline='No connection. The draft needs the network.',
+     pick='Select', pick_one='Select {s}', sel_count='{n} selected', sel_none='Tick results to combine them.',
+     sel_max='Eight records at a time. Untick one first.', more='Show more', oa='open access copy',
+     src_matches='{n} matches', src_returned='{n} on this page', src_failed='did not answer ({s})',
+     patents_line='Patents are not searched. A free patent register API needs a registered key, and this page does not have one yet.',
+     results_sources='{n} sources answered', results_source_one='1 source answered',
+     cc_running='Reading {n} records, then writing the concepts...',
+     cc_ready='{n} concepts, built from the ticked prior art.',
+     cc_failed='The concepts did not come back. Try again.',
+     cc_no_model='The model is not bound to this deployment, so no concepts were written.',
+     cc_no_text='These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.',
+     cc_dropped='{n} concept(s) were dropped because they cited none of the ticked records or were incomplete.',
+     cc_based='Built from the prior art above',
+     cc_novelty='Novelty not assessed. Freedom to operate not assessed.',
+     cc_steps='Build steps', cc_use='Where it is used', cc_parts='Parts',
+     cc_schematic='Illustrative schematic. Not to scale. Not a manufacturing drawing.',
+     cc_sch_alt='Schematic of the parts named in this concept',
+     cc_sources='What the model read', cc_full='full text', cc_abs='abstract only', cc_none='no text found',
+     cc_chars='{n} characters', cc_figs='Figures in the source article', cc_fig_open='open figure',
+     cc_warn='This concept uses novelty wording. It is not a novelty finding.',
+     cc_img_alt='Generated illustration of {s}', cc_img_loading='Drawing an illustration of this concept...',
+     cc_img_note='A generated illustration. Not to scale. Not a drawing of the actual device.',
+     cc_img_unavailable='The image service is not available today. The labelled schematic is shown instead.',
+     cc_img_allowance='The free image allowance for today is used. The labelled schematic is shown instead.',
+     iv_interp='Searching for: {s}', iv_from_sentence='the words that carry meaning from what you wrote',
+     iv_doi='That is a DOI. Opening its record: {s}',
+     iv_patent='That looks like a patent number. Patents are not searched on this page; open it in the register instead.',
+     iv_patent_short='No search was run: patents are not searched on this page.',
+     iv_future='{n} records were left out because the registry gives them a publication date in the future.',
+     tk_h='Talk it through',
+     tk_lede='Say the idea in your own words, by typing or by voice. It asks what it still needs, you answer, and when the idea is settled it writes the whole invention with a picture.',
+     tk_ph='Describe the idea, or answer its question',
+     tk_send='Send',
+     tk_mic='Speak',
+     tk_compose='Write the whole invention',
+     tk_thinking='Thinking...',),
    'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
      failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', offline='مفيش اتصال. Crossref محتاج نت.',
      dateorder='تاريخ البداية بعد تاريخ النهاية.', attach='ضيف للملف', added='في الملف', remove='شيل',
@@ -950,7 +1050,42 @@ I18N = {
      pd_ready='المسوّدة جاهزة في {n} ثانية.', pd_serving='شغّال من {s}.', pd_done='راجع كل جملة قبل ما تستخدمها.',
      pd_english='الموديل بيقرا إنجليزي بس. اكتب الوصف بالإنجليزي.', pd_long='خلّي الوصف أقل من ٤٠٠٠ حرف.',
      pd_failed='المسوّدة مجتش. جرّب تاني.', pd_slow='الموديل خد وقت أطول من اللازم. جرّب تاني.',
-     pd_offline='مفيش اتصال. المسوّدة محتاجة نت.')},
+     pd_offline='مفيش اتصال. المسوّدة محتاجة نت.',
+     pick='اختار', pick_one='اختار {s}', sel_count='{n} متختار', sel_none='أشّر على نتايج عشان تجمعها.',
+     sel_max='تمانية سجلات في المرة. شيل علامة واحد الأول.', more='اعرض أكثر', oa='نسخة مفتوحة',
+     src_matches='{n} نتيجة', src_returned='{n} في الصفحة دي', src_failed='مجاوبش ({s})',
+     patents_line='البراءات مش بتتبحث. واجهة براءات مجانية محتاجة مفتاح مسجّل، والصفحة دي مفيهاش مفتاح لسه.',
+     results_sources='{n} مصدر ردّ', results_source_one='مصدر واحد ردّ',
+     cc_running='بقرا {n} سجل، وبعدين بكتب الأفكار...',
+     cc_ready='{n} فكرة، مبنية من الأعمال السابقة المتختارة.',
+     cc_failed='الأفكار مجتش. جرّب تاني.',
+     cc_no_model='الموديل مش مربوط بالنسخة دي، فمفيش أفكار اتكتبت.',
+     cc_no_text='السجلات دي ملهاش نص كامل أو ملخص مفتوح تقدر الصفحة تقراه، فمفيش فكرة اتكتبت. اختار سجلات ليها نص كامل، أو دوّر تاني.',
+     cc_dropped='{n} فكرة اتشالت لأنها مش بتمسّي أي سجل متختار أو كانت ناقصة.',
+     cc_based='مبنية من الأعمال السابقة اللي فوق',
+     cc_novelty='الحداثة مش متقيّمة. حرية التشغيل مش متقيّمة.',
+     cc_steps='خطوات التنفيذ', cc_use='هتتستخدم فين', cc_parts='الأجزاء',
+     cc_schematic='رسم توضيحي. مش بمقياس. مش رسم تصنيع.',
+     cc_sch_alt='رسم توضيحي لأجزاء الفكرة',
+     cc_sources='الموديل قرا إيه', cc_full='النص الكامل', cc_abs='الملخص بس', cc_none='مفيش نص',
+     cc_chars='{n} حرف', cc_figs='صور في المقال الأصلي', cc_fig_open='افتح الصورة',
+     cc_warn='الفكرة دي فيها كلام عن الحداثة. ده مش نتيجة حداثة.',
+     cc_img_alt='رسم توضيحي مولّد لـ{s}', cc_img_loading='بترسم صورة توضيحية للفكرة دي...',
+     cc_img_note='رسم توضيحي مولّد. مش بمقياس. ومش رسم للجهاز الفعلي.',
+     cc_img_unavailable='خدمة الصور مش متاحة النهاردة. الرسم التوضيحي المتسمّى معروض بدالها.',
+     cc_img_allowance='حصّة الصور المجانية للنهاردة خلصت. الرسم التوضيحي المتسمّى معروض بدالها.',
+     iv_interp='بندوّر على: {s}', iv_from_sentence='الكلمات اللي ليها معنى من اللي كتبته',
+     iv_doi='ده DOI. بنفتح سجله: {s}',
+     iv_patent='ده شكله رقم براءة. البراءات مش بتتبحث في الصفحة دي؛ افتحه في السجل بدالها.',
+     iv_patent_short='مفيش بحث اتشغّل: البراءات مش بتتبحث في الصفحة دي.',
+     iv_future='{n} سجل اتشالوا لأن السجل بيديهم تاريخ نشر في المستقبل.',
+     tk_h='اتكلم فيه',
+     tk_lede='قول الفكرة بكلامك، بالكتابة أو بالصوت. هيسألك عن اللي ناقص، ترد عليه، ولما الفكرة تبقى جاهزة هيكتب الاختراع كله مع صورة.',
+     tk_ph='اوصف الفكرة، أو رد على سؤاله',
+     tk_send='ابعت',
+     tk_mic='اتكلم',
+     tk_compose='اكتب الاختراع كله',
+     tk_thinking='بيفكر...',)},
  'genopedia': {
    'en': dict(searching='Searching UniProt…', results='{n} human records', none='No human records matched. Try a gene symbol such as TP53.',
      none_ar='UniProt records are written in English. Try the English protein name, the gene symbol, or an accession such as P04637.',
@@ -1740,6 +1875,102 @@ def _same_keys(where, en, other):
     assert not missing, '%s is missing %s' % (where, sorted(missing))
     assert not extra, '%s has extra keys %s' % (where, sorted(extra))
 
+
+# The patent-draft panel and its keys are gone from the page; the claims strings
+# that no markup renders are gone too, in every language, so the parity check
+# below compares the same set of keys everywhere.
+_INN = next(x for x in PROJECTS if x['key'] == 'innovator')
+_INN['en']['t'].update(dict(
+    tk_h='Talk it through',
+    tk_lede='Say the idea in your own words, by typing or by voice. It asks what it still needs, you answer, and when the idea is settled it writes the whole invention with a picture.',
+    tk_ph='Describe the idea, or answer its question',
+    tk_send='Send',
+    tk_mic='Speak',
+    tk_compose='Write the whole invention',
+    tk_thinking='Thinking...',
+    tk_you='You',
+    tk_it='It',
+    tk_ready='The idea has what it needs. Write it up when you are ready.',
+    tk_still='Still open: ',
+    tk_err='It did not answer. Try again.',
+    tk_measure='Measure or choose before building',
+    tk_limits='What this does not settle',
+    tk_label='Written from your description. Not a novelty search.',
+    tk_incomplete='It could not write the whole invention yet. Answer one more question.',
+    tk_listening='Listening...',
+    tk_mic_err='The microphone did not answer. Type instead.',
+    tk_changed='Changed: ',
+    tk_revised='Revised.',
+    tk_written='Written. Say what to change and it changes.',
+))
+_INN['ar']['t'].update(dict(
+    tk_h='اتكلم فيه',
+    tk_lede='قول الفكرة بكلامك، بالكتابة أو بالصوت. هيسألك عن اللي ناقص، ترد عليه، ولما الفكرة تبقى جاهزة هيكتب الاختراع كله مع صورة.',
+    tk_ph='اوصف الفكرة، أو رد على سؤاله',
+    tk_send='ابعت',
+    tk_mic='اتكلم',
+    tk_compose='اكتب الاختراع كله',
+    tk_thinking='بيفكر...',
+    tk_you='انت',
+    tk_it='هو',
+    tk_ready='الفكرة بقى فيها اللي محتاجاه. اكتبها لما تكون جاهز.',
+    tk_still='لسه ناقص: ',
+    tk_err='مجاوبش. جرّب تاني.',
+    tk_measure='اتقاس أو اتختار قبل التنفيذ',
+    tk_limits='اللي الوصف ده مش بيحدده',
+    tk_label='مكتوب من وصفك انت. مش بحث حداثة.',
+    tk_incomplete='مقدرش يكتب الاختراع كله لسه. رد على سؤال كمان.',
+    tk_listening='بسمع...',
+    tk_mic_err='المايك مجاوبش. اكتب بداله.',
+    tk_changed='اتغير: ',
+    tk_revised='اتعدل.',
+    tk_written='اتكتب. قول عايز تغير إيه وهو هيتغير.',
+))
+
+for _d in (_INN['en']['t'], _INN['ar']['t'], I18N['innovator']['en'], I18N['innovator']['ar']):
+    for _k in [k for k in list(_d) if k.startswith(('pd_', 'cl_'))]:
+        del _d[_k]
+
+I18N['innovator']['en'].update(dict(
+    tk_you='You',
+    tk_it='It',
+    tk_ready='The idea has what it needs. Write it up when you are ready.',
+    tk_still='Still open: ',
+    tk_err='It did not answer. Try again.',
+    tk_measure='Measure or choose before building',
+    tk_limits='What this does not settle',
+    tk_label='Written from your description. Not a novelty search.',
+    tk_incomplete='It could not write the whole invention yet. Answer one more question.',
+    tk_listening='Listening...',
+    tk_mic_err='The microphone did not answer. Type instead.',
+))
+I18N['innovator']['ar'].update(dict(
+    tk_you='انت',
+    tk_it='هو',
+    tk_ready='الفكرة بقى فيها اللي محتاجاه. اكتبها لما تكون جاهز.',
+    tk_still='لسه ناقص: ',
+    tk_err='مجاوبش. جرّب تاني.',
+    tk_measure='اتقاس أو اتختار قبل التنفيذ',
+    tk_limits='اللي الوصف ده مش بيحدده',
+    tk_label='مكتوب من وصفك انت. مش بحث حداثة.',
+    tk_incomplete='مقدرش يكتب الاختراع كله لسه. رد على سؤال كمان.',
+    tk_listening='بسمع...',
+    tk_mic_err='المايك مجاوبش. اكتب بداله.',
+))
+
+I18N['innovator']['en'].update(dict(
+    tk_changed='Changed: ',
+    tk_revised='Revised.',
+    tk_written='Written. Say what to change and it changes.',
+))
+I18N['innovator']['ar'].update(dict(
+    tk_changed='اتغير: ',
+    tk_revised='اتعدل.',
+    tk_written='اتكتب. قول عايز تغير إيه وهو هيتغير.',
+))
+
+I18N['innovator']['en'].update(dict(cc_secs='{n}s'))
+I18N['innovator']['ar'].update(dict(cc_secs='{n} ث'))
 
 MODULE_FOR = {'zh-hans': 'zh'}
 

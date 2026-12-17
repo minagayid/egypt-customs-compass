@@ -1,0 +1,275 @@
+/**
+ * Paged paper search across two free, keyless registers, with a real count from
+ * each one.
+ *
+ * The point of this module is that "how many exist" and "what am I looking at"
+ * are two different numbers, and the page has to show both. Each provider is
+ * asked for a page and for its own total; a provider that fails keeps its own
+ * failed line and never turns into "no results". Nothing here touches patents:
+ * there is no free, unauthenticated patent search, so patents stay absent and
+ * the page says so rather than dressing a paper result as a patent result.
+ */
+
+import { normalizeKeywords, normalizeRange } from './innovator-query.mjs';
+
+const REQUEST_MS = 9000;
+export const DEFAULT_PER_PAGE = 50;
+export const MAX_PER_PAGE = 100;
+export const MAX_PAGE = 100; // page * perPage stays under each provider's 10,000 cap
+
+const CROSSREF_TYPES = new Set(['journal-article', 'proceedings-article', 'book-chapter', 'posted-content', 'report', 'dissertation']);
+const OPENALEX_TYPES = new Set(['article', 'preprint', 'review', 'book-chapter', 'proceedings-article']);
+const SORTS = new Set(['new', 'old', 'rel', 'cited']);
+
+const asArray = (x) => (Array.isArray(x) ? x : x == null ? [] : [x]);
+const text = (x) => (typeof x === 'string' ? x.replace(/<[^>]*>/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim() : '');
+
+const dateString = (year, month, day) => {
+  if (!/^\d{4}$/.test(String(year))) return '';
+  if (!Number.isInteger(+month) || +month < 1 || +month > 12) return String(year);
+  const ym = `${year}-${String(+month).padStart(2, '0')}`;
+  if (!Number.isInteger(+day) || +day < 1 || +day > new Date(Date.UTC(+year, +month, 0)).getUTCDate()) return ym;
+  return `${ym}-${String(+day).padStart(2, '0')}`;
+};
+
+export function normalizeDoi(value) {
+  const x = typeof value === 'string' ? value.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').toLowerCase() : '';
+  return /^10\.\d{4,9}\/[!-~]+$/.test(x) && x.length <= 230 ? x : '';
+}
+
+export function doiUrl(doi) {
+  return doi ? `https://doi.org/${doi.split('/').map(encodeURIComponent).join('/')}` : '';
+}
+
+/** Validate the JSON body of a paper search. Unknown keys are refused. */
+export function validatePaperSearch(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const allowed = ['query', 'from', 'to', 'page', 'perPage', 'sort', 'type'];
+  if (Object.keys(body).some((k) => !allowed.includes(k))) return null;
+  const query = normalizeKeywords(body.query);
+  if (!query) return null;
+  const range = normalizeRange(body.from, body.to);
+  if (!range) return null;
+  const page = body.page == null ? 1 : Number(body.page);
+  if (!Number.isInteger(page) || page < 1 || page > MAX_PAGE) return null;
+  const perPage = body.perPage == null ? DEFAULT_PER_PAGE : Number(body.perPage);
+  if (!Number.isInteger(perPage) || perPage < 1 || perPage > MAX_PER_PAGE) return null;
+  const sort = body.sort == null || body.sort === '' ? 'rel' : String(body.sort);
+  if (!SORTS.has(sort)) return null;
+  const type = body.type == null || body.type === '' ? '' : String(body.type);
+  if (type && !CROSSREF_TYPES.has(type)) return null;
+  return { query, from: range.from, to: range.to, page, perPage, sort, type };
+}
+
+export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
+  const url = new URL('https://api.crossref.org/works');
+  const filters = [];
+  if (from) filters.push(`from-pub-date:${from}`);
+  if (to) filters.push(`until-pub-date:${to}`);
+  if (type) filters.push(`type:${type}`);
+  url.search = new URLSearchParams({
+    'query.bibliographic': query,
+    rows: String(perPage),
+    offset: String((page - 1) * perPage),
+    select: 'DOI,title,container-title,issued,published,author,type,abstract,is-referenced-by-count,link',
+  });
+  if (filters.length) url.searchParams.set('filter', filters.join(','));
+  if (sort === 'new') { url.searchParams.set('sort', 'published'); url.searchParams.set('order', 'desc'); }
+  else if (sort === 'old') { url.searchParams.set('sort', 'published'); url.searchParams.set('order', 'asc'); }
+  else if (sort === 'cited') { url.searchParams.set('sort', 'is-referenced-by-count'); url.searchParams.set('order', 'desc'); }
+  return url;
+}
+
+export function openAlexUrl({ query, from, to, page, perPage, sort, type }) {
+  const url = new URL('https://api.openalex.org/works');
+  const filters = [];
+  // OpenAlex wants a full date; a year alone is widened to its first and last day
+  // rather than sent as-is, which it rejects.
+  const day = (value, edge) => (/^\d{4}$/.test(value) ? `${value}-${edge === 'start' ? '01-01' : '12-31'}` : value);
+  if (from) filters.push(`from_publication_date:${day(from, 'start')}`);
+  if (to) filters.push(`to_publication_date:${day(to, 'end')}`);
+  // OpenAlex spells a few types differently from Crossref; map or drop the filter.
+  const mapped = { 'journal-article': 'article', 'posted-content': 'preprint', 'report': 'report', 'dissertation': 'dissertation' }[type] || type;
+  if (mapped && OPENALEX_TYPES.has(mapped)) filters.push(`type:${mapped}`);
+  url.search = new URLSearchParams({
+    search: query,
+    per_page: String(perPage),
+    page: String(page),
+    select: 'id,doi,display_name,publication_date,type,cited_by_count,primary_location,best_oa_location',
+  });
+  if (filters.length) url.searchParams.set('filter', filters.join(','));
+  if (sort === 'new') url.searchParams.set('sort', 'publication_date:desc');
+  else if (sort === 'old') url.searchParams.set('sort', 'publication_date:asc');
+  else if (sort === 'cited') url.searchParams.set('sort', 'cited_by_count:desc');
+  return url;
+}
+
+function crossrefRow(item) {
+  const doi = normalizeDoi(item?.DOI);
+  const title = text(asArray(item?.title)[0]);
+  const type = typeof item?.type === 'string' ? item.type : '';
+  if (!doi || !title || !CROSSREF_TYPES.has(type)) return null;
+  const parts = asArray(item?.issued?.['date-parts']?.[0] ?? item?.published?.['date-parts']?.[0]);
+  const date = dateString(...parts);
+  const authors = asArray(item?.author).map((a) => text(a?.family || a?.name)).filter(Boolean);
+  return {
+    id: `doi:${doi}`,
+    doi,
+    title,
+    date,
+    year: date ? date.slice(0, 4) : '',
+    type,
+    source: 'Crossref',
+    sources: ['Crossref'],
+    journal: text(asArray(item?.['container-title'])[0]),
+    author: authors[0] || '',
+    authorCount: authors.length,
+    cited: Number(item?.['is-referenced-by-count'] || 0),
+    abstract: text(item?.abstract).slice(0, 1200),
+    url: doiUrl(doi),
+    oa: null,
+  };
+}
+
+function openAlexRow(item) {
+  const doi = normalizeDoi(item?.doi);
+  const title = text(item?.display_name);
+  const type = typeof item?.type === 'string' ? item.type : '';
+  if (!doi || !title || !OPENALEX_TYPES.has(type)) return null;
+  const date = /^\d{4}(-\d{2}-\d{2})?$/.test(String(item?.publication_date || '')) ? String(item.publication_date) : '';
+  const oa = item?.best_oa_location;
+  return {
+    id: `doi:${doi}`,
+    doi,
+    title,
+    date,
+    year: date ? date.slice(0, 4) : '',
+    type,
+    source: 'OpenAlex',
+    sources: ['OpenAlex'],
+    journal: text(item?.primary_location?.source?.display_name),
+    author: '',
+    authorCount: 0,
+    cited: Number(item?.cited_by_count || 0),
+    abstract: '',
+    url: doiUrl(doi),
+    oa: oa && (oa.pdf_url || oa.landing_page_url)
+      ? { url: String(oa.pdf_url || oa.landing_page_url), license: oa.license || '', version: oa.version || '' }
+      : null,
+  };
+}
+
+/** Merge two providers' rows, one row per DOI, remembering which providers had it. */
+export function mergeRows(crossrefRows, openAlexRows) {
+  const byId = new Map();
+  for (const row of crossrefRows) if (row) byId.set(row.id, row);
+  let duplicates = 0;
+  for (const row of openAlexRows) {
+    if (!row) continue;
+    const seen = byId.get(row.id);
+    if (!seen) { byId.set(row.id, row); continue; }
+    duplicates += 1;
+    seen.sources = [...new Set([...seen.sources, 'OpenAlex'])];
+    if (!seen.oa && row.oa) seen.oa = row.oa;
+    if (!seen.abstract && row.abstract) seen.abstract = row.abstract;
+    if (!seen.journal && row.journal) seen.journal = row.journal;
+    if (!seen.cited && row.cited) seen.cited = row.cited;
+  }
+  return { rows: [...byId.values()], duplicates };
+}
+
+function upstreamError(reason) {
+  return Object.assign(new Error(reason), { reason });
+}
+
+async function fetchJson(fetcher, url) {
+  const res = await fetcher(url, {
+    /* 'manual' rather than the error mode: the Workers runtime throws on it before
+       the request leaves the isolate. A 3xx is refused below. */
+    redirect: 'manual',
+    signal: AbortSignal.timeout(REQUEST_MS),
+    headers: { accept: 'application/json' },
+  });
+  if (res.status >= 300 && res.status < 400) throw upstreamError('redirect');
+  if (!res.ok) {
+    throw upstreamError(res.status === 429 ? 'rate_limited'
+      : res.status === 401 || res.status === 403 ? 'access_denied' : 'upstream_error');
+  }
+  return res.json();
+}
+
+async function crossrefPage(params, fetcher) {
+  const data = await fetchJson(fetcher, crossrefUrl(params));
+  const message = data?.message;
+  if (data?.status !== 'ok' || !Array.isArray(message?.items) || !Number.isFinite(Number(message?.['total-results']))) {
+    throw upstreamError('invalid_response');
+  }
+  return { rows: message.items.map(crossrefRow).filter(Boolean), total: Number(message['total-results']) };
+}
+
+async function openAlexPage(params, fetcher) {
+  const data = await fetchJson(fetcher, openAlexUrl(params));
+  if (!Array.isArray(data?.results) || !Number.isFinite(Number(data?.meta?.count))) throw upstreamError('invalid_response');
+  return { rows: data.results.map(openAlexRow).filter(Boolean), total: Number(data.meta.count) };
+}
+
+/** A publication year more than a year ahead is a registry error, not a date. */
+const PLAUSIBLE_AHEAD = 1;
+export function futureDated(row, now = new Date()) {
+  const year = Number(row && row.year);
+  return Number.isFinite(year) && year > now.getUTCFullYear() + PLAUSIBLE_AHEAD;
+}
+
+const sourceLine = (id, name, extra) => ({ id, name, kind: 'paper', status: 'ok', count: 0, returned: 0, ...extra });
+
+async function runSource(id, name, lookup) {
+  try {
+    const { rows, total } = await lookup();
+    return { rows, source: sourceLine(id, name, { count: total, returned: rows.length }) };
+  } catch (err) {
+    return {
+      rows: [],
+      source: sourceLine(id, name, {
+        status: 'failed',
+        reason: err.reason || (err.name === 'TimeoutError' ? 'timeout' : 'request_failed'),
+      }),
+    };
+  }
+}
+
+/**
+ * One page of results from each paper source, with each source's own total and
+ * its own status. `patents` is always present and always says it was not searched.
+ */
+export async function searchPapers(params, fetcher = fetch) {
+  const [cr, oa] = await Promise.all([
+    runSource('crossref', 'Crossref', () => crossrefPage(params, fetcher)),
+    runSource('openalex', 'OpenAlex', () => openAlexPage(params, fetcher)),
+  ]);
+  const merged = mergeRows(cr.rows, oa.rows);
+  // Crossref and OpenAlex both carry records whose issued date sits decades ahead:
+  // a 2103 or 2116 is a registry error, and showing it as a publication date makes
+  // the page look broken. Those records are left out and counted, never shown.
+  const kept = merged.rows.filter((row) => !futureDated(row));
+  const futureDropped = merged.rows.length - kept.length;
+  const bothFailed = cr.source.status === 'failed' && oa.source.status === 'failed';
+  return {
+    query: params.query,
+    from: params.from,
+    to: params.to,
+    page: params.page,
+    perPage: params.perPage,
+    rows: kept,
+    duplicates: merged.duplicates,
+    futureDropped,
+    hasMore: !bothFailed && (kept.length === params.perPage
+      || cr.source.count > params.page * params.perPage
+      || oa.source.count > params.page * params.perPage),
+    sources: [cr.source, oa.source],
+    patents: {
+      status: 'not_searched',
+      reason: 'free_patent_api_requires_registration',
+      note: 'No free, unauthenticated patent register API exists. Patents are not searched on this page.',
+    },
+  };
+}
