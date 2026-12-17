@@ -833,3 +833,11 @@ I18N['innovator'].update(dict(
     cc_img_retry='Dessiner cette image',
     cc_img_queue='Le service d’images gratuit ne dessine qu’une image à la fois, donc celle-ci garde le schéma légendé. Demandez-la seule quand le service se libère.',
 ))
+
+I18N['customs'].update(dict(
+    csv_subtotal='Sous-total',
+    csv_market_note='{market} seulement',
+    csv_span_note='couvre {list}',
+    csv_nomarket='Lignes sans marché, hors de tout total',
+    csv_total='TOTAL valeur en douane (les droits ne sont pas additionnés ici)',
+))

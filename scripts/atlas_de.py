@@ -835,3 +835,11 @@ I18N['innovator'].update(dict(
     cc_img_retry='Dieses Bild zeichnen',
     cc_img_queue='Der kostenlose Bilddienst zeichnet immer nur ein Bild, deshalb bleibt hier die beschriftete Skizze. Fordern Sie es einzeln an, wenn der Dienst frei ist.',
 ))
+
+I18N['customs'].update(dict(
+    csv_subtotal='Zwischensumme',
+    csv_market_note='nur {market}',
+    csv_span_note='umfasst {list}',
+    csv_nomarket='Zeilen ohne Markt, in keiner Summe',
+    csv_total='SUMME Zollwert (Abgaben werden hier nicht summiert)',
+))

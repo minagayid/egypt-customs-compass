@@ -665,10 +665,34 @@
                  csvCell(row.code), csvCell(row.en), csvCell(rate), csvCell(row.currency) || 'EGP',
                  Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff)]);
     });
+    /* A spreadsheet total has to say what it is a total of. One row per market
+       first, then a total that names the markets it spans, so a reader who sorts
+       or filters the file cannot read a two-market sum as one market's worth. */
     var known = knownRows();
+    var markets = [];
+    sheet.forEach(function (r) {
+      var m = r.jurisdiction && r.jurisdiction !== 'unknown' ? r.jurisdiction : 'unknown';
+      if (markets.indexOf(m) === -1) markets.push(m);
+    });
+    var priced = markets.filter(function (m) { return m !== 'unknown'; });
+    priced.forEach(function (m) {
+      var sub = known.reduce(function (a, r) { return r.jurisdiction === m ? a + (Number(r.cif) || 0) : a; }, 0);
+      rows.push(['', '', '', '', L('csv_subtotal', 'Subtotal') + ' \u2014 ' +
+        fmt(L('csv_market_note', '{market} only'), { market: m }), '', 'EGP', sub.toFixed(2), '', '', '']);
+    });
+    if (markets.indexOf('unknown') !== -1) {
+      var un = sheet.reduce(function (a, r) {
+        return r.jurisdiction && r.jurisdiction !== 'unknown' ? a : a + (Number(r.cif) || 0);
+      }, 0);
+      rows.push(['', '', '', '', L('csv_nomarket', 'Rows with no market, not in any total'), '', 'EGP',
+        un.toFixed(2), '', '', '']);
+    }
     var total = known.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
-    rows.push(['', '', '', '', L('csv_total', 'TOTAL customs value (duties are not summed here; rows with no market are not in this total)'),
-      '', 'EGP', total.toFixed(2), '', '', '']);
+    var totalLabel = L('csv_total', 'TOTAL customs value (duties are not summed here)') + ' \u2014 ' +
+      (priced.length > 1
+        ? fmt(L('csv_span_note', 'spans {list}'), { list: priced.join(' + ') })
+        : fmt(L('csv_market_note', '{market} only'), { market: priced[0] || '\u2014' }));
+    rows.push(['', '', '', '', totalLabel, '', 'EGP', total.toFixed(2), '', '', '']);
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n') + '\r\n';

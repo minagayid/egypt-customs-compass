@@ -833,3 +833,11 @@ I18N['innovator'].update(dict(
     cc_img_retry='绘制这张图',
     cc_img_queue='免费图像服务一次只画一张，所以这里保留标注示意图。等服务空闲时单独请求这一张。',
 ))
+
+I18N['customs'].update(dict(
+    csv_subtotal='小计',
+    csv_market_note='仅 {market}',
+    csv_span_note='涵盖 {list}',
+    csv_nomarket='无市场的行，不计入任何合计',
+    csv_total='合计完税价格（此处不累加关税）',
+))
