@@ -15,7 +15,7 @@
  * (label, caption, file name, deep link), not as copies.
  */
 
-import { normalizeDoi } from './innovator-papers.mjs';
+import { decodeEntities, normalizeDoi } from './innovator-papers.mjs';
 
 const REQUEST_MS = 12000;
 // The Europe PMC full-text endpoint is slow: give it its own, longer ceiling.
@@ -85,7 +85,7 @@ export function abstractFromInvertedIndex(index) {
       if (Number.isInteger(p) && p >= 0 && p < 5000) slots[p] = word;
     }
   }
-  return squash(slots.filter(Boolean).join(' ')).slice(0, 4000);
+  return squash(decodeEntities(slots.filter(Boolean).join(' '))).slice(0, 4000);
 }
 
 async function fetchText(fetcher, url, accept, timeout = REQUEST_MS) {

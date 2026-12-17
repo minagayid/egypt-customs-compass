@@ -798,3 +798,4 @@ PROJECTS['innovator']['t'].update(dict(
     tk_written='लिख दिया। बताएँ क्या बदलना है, वह बदल जाएगा।',
 ))
 I18N['innovator'].update(dict(cc_secs='{n} से'))
+I18N['innovator'].update(dict(ai_fail='मॉडल ने जवाब नहीं दिया। कुछ नहीं लिखा गया।'))

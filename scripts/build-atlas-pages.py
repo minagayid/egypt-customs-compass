@@ -1972,6 +1972,9 @@ I18N['innovator']['ar'].update(dict(
 I18N['innovator']['en'].update(dict(cc_secs='{n}s'))
 I18N['innovator']['ar'].update(dict(cc_secs='{n} ث'))
 
+I18N['innovator']['en'].update(dict(ai_fail='The model did not answer. Nothing was written.'))
+I18N['innovator']['ar'].update(dict(ai_fail='الموديل مجاوبش. مفيش حاجة اتكتبت.'))
+
 MODULE_FOR = {'zh-hans': 'zh'}
 
 for _code in LOCALE_MODULES:

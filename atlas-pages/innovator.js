@@ -99,7 +99,8 @@
       ].filter(Boolean).map(function (x) { return '<span>' + x + '</span>'; }).join('');
       li.innerHTML = '<p class="rt">' + esc(p.title) + '</p>' +
         '<div class="rm">' + meta +
-        (p.doi ? '<span><a href="' + doiUrl(p.doi) + '" rel="noopener">' + esc(p.doi) + '</a></span>' : '') +
+        (p.doi ? '<span><a href="' + doiUrl(p.doi) + '" rel="noopener">' + esc(p.doi) + '</a></span>'
+          : p.url ? '<span><a href="' + esc(p.url) + '" rel="noopener">' + esc(p.source || p.url) + '</a></span>' : '') +
         '</div>' + (p.abstract ? '<p class="abs" hidden>' + esc(p.abstract) + '</p>' : '');
       var acts = document.createElement('div'); acts.className = 'acts';
       var tick = document.createElement('label'); tick.className = 'tick';
@@ -280,7 +281,7 @@
 
   function run(nextPage) {
     var p = lastParams;
-    say(statusEl, L('searching', 'Searching Crossref and OpenAlex…'), '');
+    say(statusEl, L('searching', 'Searching Crossref, OpenAlex and arXiv…'), '');
     if (nextPage === 1) { papers = []; skeleton(); }
     runBtn.disabled = true;
     if (moreBtn) moreBtn.disabled = true;
@@ -315,8 +316,15 @@
         var okCount = sources.filter(function (s) { return s.status === 'ok'; }).length;
         var answered = okCount === 1 ? L('results_source_one', '1 source answered')
           : fmt(L('results_sources', '{n} sources answered'), { n: okCount });
+        /* A source that did not answer is named here, not only counted: "1 source
+           answered" alone reads as if that were the whole picture. */
+        var failed = sources.filter(function (s) { return s.status !== 'ok'; });
+        var failures = failed.map(function (s) {
+          return s.name + ' ' + fmt(L('src_failed', 'did not answer ({s})'), { s: s.reason || 'error' });
+        }).join(' · ');
         say(statusEl, fmt(L('results', '{n} records'), { n: papers.length }) + ' · ' + answered + ' · ' +
-          fmt(t.took || '{n} ms', { n: took }), okCount ? 'ok' : 'warn');
+          fmt(t.took || '{n} ms', { n: took }) + (failures ? ' · ' + failures : ''),
+          okCount ? (failed.length ? 'warn' : 'ok') : 'warn');
         if (nextPage === 1) {
           log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
           log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
@@ -788,8 +796,10 @@
     post('/api/innovator/talk', { mode: 'talk', messages: messages, language: lang })
       .then(function (res) {
         if (!res.ok) {
+          /* Its own line: "so no concepts were written" describes the concept panel,
+             not this one. */
           say(statusEl, res.data && res.data.error === 'ai_not_configured'
-            ? L('cc_no_model', 'The model is not bound to this deployment, so no concepts were written.')
+            ? L('ai_fail', 'The model did not answer. Nothing was written.')
             : L('tk_err', 'It did not answer. Try again.'), 'error');
           return;
         }

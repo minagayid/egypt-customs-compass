@@ -22,7 +22,31 @@ const OPENALEX_TYPES = new Set(['article', 'preprint', 'review', 'book-chapter',
 const SORTS = new Set(['new', 'old', 'rel', 'cited']);
 
 const asArray = (x) => (Array.isArray(x) ? x : x == null ? [] : [x]);
-const text = (x) => (typeof x === 'string' ? x.replace(/<[^>]*>/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim() : '');
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', hellip: '...', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"' };
+
+/** Registries send entities, sometimes twice-encoded. Decode to text before it is rendered. */
+export function decodeEntities(input) {
+  let out = String(input == null ? '' : input);
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = out
+      .replace(/&#x([0-9a-f]+);/gi, (m, hex) => {
+        const code = parseInt(hex, 16);
+        return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+      })
+      .replace(/&#(\d+);/g, (m, dec) => {
+        const code = Number(dec);
+        return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+      })
+      .replace(/&([a-z]+);/gi, (m, name) => (NAMED[name.toLowerCase()] !== undefined ? NAMED[name.toLowerCase()] : m));
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+const text = (x) => (typeof x === 'string'
+  ? decodeEntities(x).replace(/<[^>]*>/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim()
+  : '');
 
 const dateString = (year, month, day) => {
   if (!/^\d{4}$/.test(String(year))) return '';
@@ -102,6 +126,52 @@ export function openAlexUrl({ query, from, to, page, perPage, sort, type }) {
   else if (sort === 'old') url.searchParams.set('sort', 'publication_date:asc');
   else if (sort === 'cited') url.searchParams.set('sort', 'cited_by_count:desc');
   return url;
+}
+
+export function arxivUrl({ query, page, perPage }) {
+  const url = new URL('https://export.arxiv.org/api/query');
+  url.search = new URLSearchParams({
+    search_query: `all:${query}`,
+    start: String((page - 1) * perPage),
+    max_results: String(perPage),
+    sortBy: 'relevance',
+  });
+  return url;
+}
+
+const xmlText = (block, tag) => {
+  const m = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`).exec(block);
+  return m ? decodeEntities(m[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim() : '';
+};
+
+/** One arXiv Atom entry as a row. arXiv has no DOI for most preprints, so its own id is the id. */
+export function arxivRow(block) {
+  const title = xmlText(block, 'title');
+  const id = xmlText(block, 'id');
+  const published = xmlText(block, 'published');
+  if (!title || !id) return null;
+  const abs = /arxiv\.org\/abs\/([^<\s]+)/.exec(id);
+  // arXiv ids carry a version suffix (2304.01234v2); the record is the paper, not the version.
+  const key = (abs ? abs[1] : id).replace(/v\d+$/, '');
+  const authors = [...block.matchAll(/<name>([\s\S]*?)<\/name>/g)].map((m) => m[1].trim()).filter(Boolean);
+  const date = /^\d{4}-\d{2}-\d{2}/.test(published) ? published.slice(0, 10) : '';
+  return {
+    id: `arxiv:${key}`,
+    doi: '',
+    title,
+    date,
+    year: date ? date.slice(0, 4) : '',
+    type: 'preprint',
+    source: 'arXiv',
+    sources: ['arXiv'],
+    journal: 'arXiv',
+    author: authors[0] || '',
+    authorCount: authors.length,
+    cited: 0,
+    abstract: xmlText(block, 'summary').slice(0, 1200),
+    url: `https://arxiv.org/abs/${key}`,
+    oa: { url: `https://arxiv.org/pdf/${key}`, license: '', version: 'preprint' },
+  };
 }
 
 function crossrefRow(item) {
@@ -220,6 +290,20 @@ export function futureDated(row, now = new Date()) {
   return Number.isFinite(year) && year > now.getUTCFullYear() + PLAUSIBLE_AHEAD;
 }
 
+async function arxivPage(params, fetcher) {
+  const res = await fetcher(arxivUrl(params), {
+    redirect: 'manual',
+    signal: AbortSignal.timeout(REQUEST_MS),
+    headers: { accept: 'application/atom+xml' },
+  });
+  if (res.status >= 300 && res.status < 400) throw upstreamError('redirect');
+  if (!res.ok) throw upstreamError(res.status === 429 ? 'rate_limited' : 'upstream_error');
+  const xml = await res.text();
+  const blocks = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
+  const total = Number((/<opensearch:totalResults[^>]*>(\d+)</.exec(xml) || [])[1] || blocks.length);
+  return { rows: blocks.map(arxivRow).filter(Boolean), total };
+}
+
 const sourceLine = (id, name, extra) => ({ id, name, kind: 'paper', status: 'ok', count: 0, returned: 0, ...extra });
 
 async function runSource(id, name, lookup) {
@@ -242,17 +326,28 @@ async function runSource(id, name, lookup) {
  * its own status. `patents` is always present and always says it was not searched.
  */
 export async function searchPapers(params, fetcher = fetch) {
-  const [cr, oa] = await Promise.all([
+  const [cr, oa, ax] = await Promise.all([
     runSource('crossref', 'Crossref', () => crossrefPage(params, fetcher)),
-    runSource('openalex', 'OpenAlex', () => openAlexPage(params, fetcher)),
+    // OpenAlex meters unkeyed callers on a shared daily budget per IP and answers
+    // 429 when it is spent; one retry covers a burst, not a spent budget.
+    runSource('openalex', 'OpenAlex', async () => {
+      try {
+        return await openAlexPage(params, fetcher);
+      } catch (err) {
+        if (err.reason !== 'rate_limited') throw err;
+        await new Promise((r) => setTimeout(r, 400));
+        return openAlexPage(params, fetcher);
+      }
+    }),
+    runSource('arxiv', 'arXiv', () => arxivPage(params, fetcher)),
   ]);
-  const merged = mergeRows(cr.rows, oa.rows);
+  const merged = mergeRows(cr.rows, mergeRows(oa.rows, ax.rows).rows);
   // Crossref and OpenAlex both carry records whose issued date sits decades ahead:
   // a 2103 or 2116 is a registry error, and showing it as a publication date makes
   // the page look broken. Those records are left out and counted, never shown.
   const kept = merged.rows.filter((row) => !futureDated(row));
   const futureDropped = merged.rows.length - kept.length;
-  const bothFailed = cr.source.status === 'failed' && oa.source.status === 'failed';
+  const bothFailed = [cr.source, oa.source, ax.source].every((x) => x.status === 'failed');
   return {
     query: params.query,
     from: params.from,
@@ -264,8 +359,9 @@ export async function searchPapers(params, fetcher = fetch) {
     futureDropped,
     hasMore: !bothFailed && (kept.length === params.perPage
       || cr.source.count > params.page * params.perPage
-      || oa.source.count > params.page * params.perPage),
-    sources: [cr.source, oa.source],
+      || oa.source.count > params.page * params.perPage
+      || ax.source.count > params.page * params.perPage),
+    sources: [cr.source, oa.source, ax.source],
     patents: {
       status: 'not_searched',
       reason: 'free_patent_api_requires_registration',

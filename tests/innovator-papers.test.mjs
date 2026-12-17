@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  crossrefUrl, futureDated, mergeRows, openAlexUrl, searchPapers, validatePaperSearch,
+  arxivRow, arxivUrl, crossrefUrl, decodeEntities, futureDated, mergeRows, openAlexUrl, searchPapers, validatePaperSearch,
 } from '../functions/_lib/innovator-papers.mjs';
 
 const json = (x, status = 200) => Response.json(x, { status });
@@ -17,6 +17,20 @@ const oaItem = (doi, title) => ({
   cited_by_count: 3, primary_location: { source: { display_name: 'Solar Energy' } },
   best_oa_location: { pdf_url: 'https://example.test/paper.pdf', license: 'cc-by', version: 'publishedVersion' },
 });
+
+const atomBody = (entries, total) => `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+<opensearch:totalResults>${total}</opensearch:totalResults>
+${entries.join('\n')}
+</feed>`;
+
+const atomEntry = (id, title, published = '2023-04-02T00:00:00Z') => `<entry>
+<id>http://arxiv.org/abs/${id}v1</id>
+<title>${title}</title>
+<published>${published}</published>
+<summary>Radiative cooling below ambient with a water-based paint.</summary>
+<author><name>Nour Hassan</name></author><author><name>A. Ali</name></author>
+</entry>`;
 
 test('a search body is bounded keywords plus an optional date range; briefs and unknown keys are refused', () => {
   const ok = validatePaperSearch({ query: '  solar   panel cleaning ' });
@@ -73,6 +87,73 @@ test('one row per DOI, remembering both providers and keeping the open-access co
   assert.equal(rows[1].id, 'doi:10.1000/b');
 });
 
+test('arXiv is a keyless source: its Atom entries become rows with their own ids', async () => {
+  const params = validatePaperSearch({ query: 'passive radiative cooling paint' });
+  const url = arxivUrl(params);
+  assert.equal(url.hostname, 'export.arxiv.org');
+  assert.equal(url.searchParams.get('search_query'), 'all:passive radiative cooling paint');
+
+  const row = arxivRow(atomEntry('2304.01234', 'Cooling paint on steel').replace(/<entry>|<\/entry>/g, ''));
+  assert.equal(row.id, 'arxiv:2304.01234');
+  assert.equal(row.doi, '', 'a preprint without a DOI is still a record');
+  assert.equal(row.title, 'Cooling paint on steel');
+  assert.equal(row.year, '2023');
+  assert.equal(row.author, 'Nour Hassan');
+  assert.equal(row.authorCount, 2);
+  assert.equal(row.url, 'https://arxiv.org/abs/2304.01234');
+  assert.equal(arxivRow('<entry></entry>'), null);
+
+  const data = await searchPapers(params, async (u) => {
+    if (u.hostname === 'export.arxiv.org') return new Response(atomBody([atomEntry('2304.01234', 'Cooling paint on steel')], 1), { headers: { 'content-type': 'application/atom+xml' } });
+    if (u.hostname === 'api.crossref.org') return json({}, 429);
+    return json({}, 429);
+  });
+  assert.equal(data.rows.length, 1, 'the page still answers from arXiv when both other sources throttle');
+  assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'failed'], ['arxiv', 'ok']]);
+});
+
+test('OpenAlex is retried once on a throttle, and a spent budget still reports as rate limited', async () => {
+  let calls = 0;
+  const data = await searchPapers(validatePaperSearch({ query: 'solar' }), async (u) => {
+    if (u.hostname === 'api.openalex.org') {
+      calls += 1;
+      if (calls === 1) return json({}, 429);
+      return json(oaBody([oaItem('10.1000/a', 'After retry')], 1));
+    }
+    if (u.hostname === 'export.arxiv.org') return new Response(atomBody([], 0), { headers: { 'content-type': 'application/atom+xml' } });
+    return json({}, 429);
+  });
+  assert.equal(calls, 2, 'one retry, not a loop');
+  assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'ok'], ['arxiv', 'ok']]);
+
+  let spent = 0;
+  const throttled = await searchPapers(validatePaperSearch({ query: 'solar' }), async (u) => {
+    if (u.hostname === 'api.openalex.org') { spent += 1; return json({}, 429); }
+    if (u.hostname === 'export.arxiv.org') return new Response(atomBody([], 0), { headers: { 'content-type': 'application/atom+xml' } });
+    return json({}, 429);
+  });
+  assert.equal(spent, 2);
+  assert.equal(throttled.sources.find((s) => s.id === 'openalex').reason, 'rate_limited');
+});
+
+test('registry entities are decoded once, however many times they were encoded', async () => {
+  assert.equal(decodeEntities('Journal of Materials Science &amp; Technology'), 'Journal of Materials Science & Technology');
+  assert.equal(decodeEntities('Journal of Materials Science &amp;amp;amp; Technology'), 'Journal of Materials Science & Technology', 'triple-encoded still comes out as one ampersand');
+  assert.equal(decodeEntities('Caf&#233; &lt;b&gt;bold&lt;/b&gt;'), 'Café <b>bold</b>');
+  assert.equal(decodeEntities('&amp;#38;'), '&');
+  assert.equal(decodeEntities(null), '');
+
+  const data = await searchPapers(validatePaperSearch({ query: 'soiling' }), async (u) => {
+    if (u.hostname === 'api.crossref.org') {
+      return json(crBody([{ ...crItem('10.1000/ent', 'Panel &amp;amp; glass'), 'container-title': ['Journal of Materials Science &amp;amp;amp; Technology'] }], 1));
+    }
+    if (u.hostname === 'export.arxiv.org') return new Response(atomBody([], 0), { headers: { 'content-type': 'application/atom+xml' } });
+    return json(oaBody([], 0));
+  });
+  assert.equal(data.rows[0].title, 'Panel & glass');
+  assert.equal(data.rows[0].journal, 'Journal of Materials Science & Technology', 'the card can escape this once and show one ampersand');
+});
+
 test('a record whose registry date is decades ahead is left out and counted, not shown', async () => {
   const params = validatePaperSearch({ query: 'solar dryer' });
   const items = [
@@ -99,14 +180,16 @@ test('a page carries each source own total and its own status; a failure never r
     if (url.hostname === 'api.crossref.org') {
       return json(crBody([crItem('10.1000/ABC', '<i>Panel</i> soiling'), crItem('10.1000/xyz', 'Second')], 1842));
     }
+    if (url.hostname === 'export.arxiv.org') return new Response(atomBody([atomEntry('2304.01234', 'Cooling paint on steel')], 41), { headers: { 'content-type': 'application/atom+xml' } });
     return json(oaBody([oaItem('10.1000/abc', 'Panel soiling'), oaItem('10.1000/new', 'Only here')], 913));
   });
-  assert.deepEqual(seen.sort(), ['api.crossref.org', 'api.openalex.org']);
+  assert.deepEqual(seen.sort(), ['api.crossref.org', 'api.openalex.org', 'export.arxiv.org']);
   assert.deepEqual(data.sources.map((s) => [s.id, s.status, s.count, s.returned]), [
     ['crossref', 'ok', 1842, 2],
     ['openalex', 'ok', 913, 2],
+    ['arxiv', 'ok', 41, 1],
   ]);
-  assert.equal(data.rows.length, 3, 'the shared DOI appears once');
+  assert.equal(data.rows.length, 4, 'the shared DOI appears once, the preprint is its own record');
   assert.equal(data.duplicates, 1);
   assert.equal(data.rows[0].title, 'Panel soiling');
   assert.deepEqual(data.rows[0].sources, ['Crossref', 'OpenAlex']);
@@ -118,12 +201,15 @@ test('a page carries each source own total and its own status; a failure never r
     note: 'No free, unauthenticated patent register API exists. Patents are not searched on this page.',
   });
 
-  const partial = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async (url) => (
-    url.hostname === 'api.crossref.org' ? json({}, 429) : json(oaBody([oaItem('10.1000/only', 'Only')], 1))
-  ));
+  const partial = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async (url) => {
+    if (url.hostname === 'api.crossref.org') return json({}, 429);
+    if (url.hostname === 'export.arxiv.org') return new Response(atomBody([], 0), { headers: { 'content-type': 'application/atom+xml' } });
+    return json(oaBody([oaItem('10.1000/only', 'Only')], 1));
+  });
   assert.deepEqual(partial.sources.map((s) => [s.id, s.status, s.reason, s.count]), [
     ['crossref', 'failed', 'rate_limited', 0],
     ['openalex', 'ok', undefined, 1],
+    ['arxiv', 'ok', undefined, 0],
   ]);
   assert.equal(partial.rows.length, 1);
   assert.equal(partial.hasMore, false, 'one row and a total of one means there is no next page');
@@ -131,5 +217,5 @@ test('a page carries each source own total and its own status; a failure never r
   const dead = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async () => json({}, 500));
   assert.equal(dead.rows.length, 0);
   assert.equal(dead.hasMore, false);
-  assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed']);
+  assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed']);
 });

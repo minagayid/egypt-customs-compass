@@ -798,3 +798,4 @@ PROJECTS['innovator']['t'].update(dict(
     tk_written='Écrit. Dites ce qu’il faut changer et il change.',
 ))
 I18N['innovator'].update(dict(cc_secs='{n} s'))
+I18N['innovator'].update(dict(ai_fail='Le modèle n’a pas répondu. Rien n’a été écrit.'))

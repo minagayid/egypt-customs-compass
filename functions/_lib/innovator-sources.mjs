@@ -5,8 +5,10 @@ const MAX_RESULTS = 8;
 const PAPER_TYPES = new Set(['journal-article', 'proceedings-article', 'posted-content']);
 const OPENALEX_TYPES = new Set(['article', 'preprint', 'review']);
 const asArray = (x) => Array.isArray(x) ? x : x == null ? [] : [x];
+import { decodeEntities } from './innovator-papers.mjs';
+
 const clean = (x) => typeof x === 'string'
-  ? x.replace(/<[^>]*>/g, '').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 250) : '';
+  ? decodeEntities(x).replace(/<[^>]*>/g, '').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 250) : '';
 const dateString = (year, month, day) => {
   if (!/^\d{4}$/.test(String(year))) return '';
   if (!Number.isInteger(+month) || +month < 1 || +month > 12) return String(year);
