@@ -23,6 +23,7 @@
   var statusEl = document.getElementById('iv-status'), listEl = document.getElementById('iv-results');
   var elInterpret = document.getElementById('iv-interpret');
   var srcEl = document.getElementById('iv-sources'), moreBtn = document.getElementById('iv-more');
+  var retryBtn = document.getElementById('iv-retry');
   var selBar = document.getElementById('iv-selection'), selCount = document.getElementById('iv-selcount');
   var box = document.getElementById('iv-dossier'), dlist = document.getElementById('iv-dossier-list');
   var copyBtn = document.getElementById('iv-copy'), emptyBtn = document.getElementById('iv-empty'), dlBtn = document.getElementById('iv-download');
@@ -32,6 +33,8 @@
   var DSTORE = 'atlas.innovator.dossier.v1', LSTORE = 'atlas.innovator.log.v1';
   var papers = [], dossier = readArr(DSTORE), log = readArr(LSTORE), ctrl = null;
   var sources = [], hasMore = false, page = 0, picked = {}, lastParams = null, futureDropped = 0;
+  var SLOW_MS = 20000, seq = 0, timer = null, timedOut = false;
+  function showRetry(on) { if (retryBtn) retryBtn.hidden = !on; }
 
   function readArr(k) { try { var v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function writeArr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -285,9 +288,16 @@
     if (nextPage === 1) { papers = []; skeleton(); }
     runBtn.disabled = true;
     if (moreBtn) moreBtn.disabled = true;
+    showRetry(false);
     if (ctrl) ctrl.abort();
     ctrl = window.AbortController ? new AbortController() : null;
-    var started = performance.now();
+    var mySeq = ++seq, started = performance.now();
+    timedOut = false;
+    if (timer) clearTimeout(timer);
+    /* A register that never answers is neither a result nor a spinner. After
+       SLOW_MS the page stops waiting, says which registers were asked and
+       offers the search again; a late answer for an older run is ignored. */
+    timer = setTimeout(function () { timedOut = true; if (ctrl) ctrl.abort(); }, SLOW_MS);
     return fetch('/api/innovator/papers', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -296,11 +306,14 @@
     })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j || {} }; }); })
       .then(function (res) {
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (mySeq !== seq) return;
         var took = Math.round(performance.now() - started);
         var data = res.body || {};
         if (!res.ok || data.error) {
           listEl.innerHTML = '';
-          say(statusEl, L('failed', 'The search did not come back. Check the connection and try again.'), 'error');
+          say(statusEl, L('search_failed', 'The search did not come back. Crossref, OpenAlex and arXiv were asked and none answered. Try again.'), 'error');
+          showRetry(true);
           return;
         }
         page = nextPage;
@@ -331,10 +344,20 @@
         }
       })
       .catch(function (err) {
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (mySeq !== seq) return;
+        if (timedOut) {
+          listEl.innerHTML = '';
+          say(statusEl, fmt(L('search_slow', 'No answer in {n} seconds. Crossref, OpenAlex and arXiv did not reply in time, so nothing is shown.'),
+            { n: Math.round(SLOW_MS / 1000) }), 'error');
+          showRetry(true);
+          return;
+        }
         if (err && err.name === 'AbortError') return;
         listEl.innerHTML = '';
         say(statusEl, navigator.onLine === false ? L('offline', 'No connection. The registers need the network.')
-          : L('failed', 'The search did not come back. Check the connection and try again.'), 'error');
+          : L('search_failed', 'The search did not come back. Crossref, OpenAlex and arXiv were asked and none answered. Try again.'), 'error');
+        showRetry(true);
       })
       .then(function () { runBtn.disabled = false; if (moreBtn && hasMore) moreBtn.disabled = false; });
   }
@@ -411,6 +434,7 @@
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
   [fromEl, cutEl, typeEl, sortEl, modeEl, rowsEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });
   if (moreBtn) moreBtn.addEventListener('click', function () { if (lastParams && hasMore) run(page + 1); });
+  if (retryBtn) retryBtn.addEventListener('click', function () { if (lastParams) run(page > 0 ? page + 1 : 1); else search(); });
   /* Clear the options, not the search. The words someone typed are theirs; wiping
      the field when they asked to clear a date or a type is the page throwing away
      their work. With a term still in the box the search runs again without the

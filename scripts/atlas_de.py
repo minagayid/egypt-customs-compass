@@ -49,7 +49,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche zum Stand der Tech
      type_label='Eintragstyp', type_any='Alle Typen',
      type_journal='Zeitschriftenartikel', type_proc='Konferenzbeitrag', type_chapter='Buchkapitel', type_preprint='Preprint',
      sort_label='Sortieren nach', sort_new='Neueste zuerst', sort_old='Älteste zuerst', sort_rel='Relevanz', sort_cited='Meistzitiert',
-     rows_label='Treffer pro Suche', rows_20='20', rows_50='50', rows_100='100',
+     rows_label='Treffer pro Suche', rows_20='20', rows_50='50', rows_100='100', retry='Erneut versuchen',
      log_title='Suchprotokoll', log_hint='Jede Suche wird hier festgehalten, damit die Akte zeigt, wie jeder Eintrag gefunden wurde.',
      log_copy='Protokoll kopieren', log_clear='Protokoll leeren', download='.txt herunterladen', csv='CSV herunterladen', ris='.ris herunterladen',
      idle='Thema eingeben oder ein Beispiel wählen.', dossier='Akte', copy='Akte kopieren', empty='Akte leeren',
@@ -823,4 +823,10 @@ I18N['customs'].update(dict(
     ask_other_words='{country} liest in diesem Feld einen Warencode. Wörter und Links werden nur für Ägypten gelesen: Geben Sie den Code ein oder nutzen Sie die Suche unten.',
     confirm_no_done='Nichts wurde übernommen. Geben Sie den Code ein, wenn Sie ihn kennen, oder beschreiben Sie das Produkt mit anderen Worten.',
     csv_total='SUMME Zollwert (Abgaben werden hier nicht summiert; Zeilen ohne Markt sind nicht in dieser Summe)',
+))
+I18N['innovator'].update(dict(
+    retry='Erneut versuchen',
+    searching='Suche in Crossref, OpenAlex und arXiv…',
+    search_slow='Keine Antwort in {n} Sekunden. Crossref, OpenAlex und arXiv haben nicht rechtzeitig geantwortet, deshalb wird nichts angezeigt.',
+    search_failed='Die Suche ist nicht zurückgekommen. Crossref, OpenAlex und arXiv wurden gefragt, keine hat geantwortet. Erneut versuchen.',
 ))

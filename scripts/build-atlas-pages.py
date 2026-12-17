@@ -86,6 +86,7 @@ def demo_innovator(t):
     </div>
   </details>
   <p class="status" id="iv-status" role="status" aria-live="polite">{t['idle']}</p>
+  <button class="btn small" id="iv-retry" type="button" hidden>{t['retry']}</button>
   <ol class="results" id="iv-results"></ol>
   <div class="out dossier" id="iv-dossier" hidden>
     <h4>{t['dossier']}</h4>
@@ -387,7 +388,7 @@ PROJECTS = [
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
         type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint',
         sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant', sort_cited='Most cited',
-        rows_label='Results per search', rows_20='20', rows_50='50', rows_100='100',
+        rows_label='Results per search', rows_20='20', rows_50='50', rows_100='100', retry='Try again',
         log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
         log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV', ris='Download .ris',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier',
@@ -435,7 +436,7 @@ PROJECTS = [
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
         type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
         sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة', sort_cited='الأكثر استشهادًا',
-        rows_label='نتايج في البحث', rows_20='٢٠', rows_50='٥٠', rows_100='١٠٠',
+        rows_label='نتايج في البحث', rows_20='٢٠', rows_50='٥٠', rows_100='١٠٠', retry='جرّب تاني',
         log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
         log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف',
@@ -757,7 +758,7 @@ SAMPLE_SUFFIX = {'en': 'sample form', 'ar': 'استمارة نموذج', 'es': '
 
 FOOTER = {
  'en': 'Working tools by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.',
- 'ar': 'ست أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.',
+ 'ar': 'أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.',
 }
 # Buttons that leave the page for a service page of its own. Those pages are
 # English, so every language points at the same URL and only the label changes.
@@ -992,7 +993,7 @@ def home_page(lang):
 # ---------------------------------------------------------------- i18n for demo scripts
 I18N = {
  'innovator': {
-   'en': dict(searching='Searching Crossref…', results='{n} records', none='No records matched. Try a broader topic or widen the dates.',
+   'en': dict(searching='Searching Crossref, OpenAlex and arXiv…', results='{n} records', none='No records matched. Try a broader topic or widen the dates.',
      failed='Crossref did not answer. Check the connection and try again.', offline='No connection. Crossref needs the network.',
      dateorder='The start date is after the end date.', attach='Add to dossier', added='In dossier', remove='Remove',
      copy='Dossier copied.', copyfail='Copy failed. Select the text and copy it by hand.', dossier_empty='Nothing in the dossier yet.',
@@ -1003,6 +1004,9 @@ I18N = {
      csvdone='Dossier downloaded as CSV.', csvname='atlas-innovator-dossier.csv',
      risdone='Dossier downloaded as RIS.', risname='atlas-innovator-dossier.ris',
      doi_found='That DOI is one record, shown below.',
+     retry='Try again',
+     search_slow='No answer in {n} seconds. Crossref, OpenAlex and arXiv did not reply in time, so nothing is shown.',
+     search_failed='The search did not come back. Crossref, OpenAlex and arXiv were asked and none answered. Try again.',
      pd_need='Describe the invention first.', pd_writing='Writing the draft… {n}s', pd_waking='The model is waking up. Trying again in {n}s…',
      pd_ready='Draft ready in {n}s.', pd_serving='Served by {s}.', pd_done='Check every sentence before you use it.',
      pd_english='The model reads English only. Write the brief in English.', pd_long='Keep the brief under 4000 characters.',
@@ -1043,7 +1047,7 @@ I18N = {
      tk_mic='Speak',
      tk_compose='Write the whole invention',
      tk_thinking='Thinking...',),
-   'ar': dict(searching='بندوّر في Crossref…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
+   'ar': dict(searching='بندوّر في Crossref وOpenAlex وarXiv…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
      failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', offline='مفيش اتصال. Crossref محتاج نت.',
      dateorder='تاريخ البداية بعد تاريخ النهاية.', attach='ضيف للملف', added='في الملف', remove='شيل',
      copy='اتنسخ الملف.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', dossier_empty='الملف فاضي لسه.',
@@ -1054,6 +1058,9 @@ I18N = {
      csvdone='الملف اتنزّل CSV.', csvname='atlas-innovator-dossier.csv',
      risdone='الملف اتنزّل RIS.', risname='atlas-innovator-dossier.ris',
      doi_found='الـ DOI ده سجل واحد، ومعروض تحت.',
+     retry='جرّب تاني',
+     search_slow='مفيش رد في {n} ثانية. Crossref وOpenAlex وarXiv مجاوبوش في الوقت، فمفيش حاجة معروضة.',
+     search_failed='البحث مجاش. اتسأل Crossref وOpenAlex وarXiv ومحدش جاوب. جرّب تاني.',
      pd_need='اوصف الاختراع الأول.', pd_writing='بيكتب المسوّدة… {n} ثانية', pd_waking='الموديل بيصحى. هيجرّب تاني بعد {n} ثانية…',
      pd_ready='المسوّدة جاهزة في {n} ثانية.', pd_serving='شغّال من {s}.', pd_done='راجع كل جملة قبل ما تستخدمها.',
      pd_english='الموديل بيقرا إنجليزي بس. اكتب الوصف بالإنجليزي.', pd_long='خلّي الوصف أقل من ٤٠٠٠ حرف.',

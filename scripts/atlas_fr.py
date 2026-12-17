@@ -47,7 +47,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche d’antériorité'
      type_label='Type de notice', type_any='Tous les types',
      type_journal='Article de revue', type_proc='Communication en congrès', type_chapter='Chapitre d’ouvrage', type_preprint='Prépublication',
      sort_label='Trier par', sort_new='Les plus récentes', sort_old='Les plus anciennes', sort_rel='Pertinence', sort_cited='Les plus citées',
-     rows_label='Résultats par recherche', rows_20='20', rows_50='50', rows_100='100',
+     rows_label='Résultats par recherche', rows_20='20', rows_50='50', rows_100='100', retry='Réessayer',
      log_title='Journal des recherches', log_hint='Chaque recherche est notée ici, pour que le dossier montre comment chaque notice a été trouvée.',
      log_copy='Copier le journal', log_clear='Vider le journal', download='Télécharger le .txt', csv='Télécharger le CSV', ris='Télécharger le .ris',
      idle='Saisissez un sujet ou prenez un exemple.', dossier='Dossier', copy='Copier le dossier', empty='Vider le dossier',
@@ -821,4 +821,10 @@ I18N['customs'].update(dict(
     ask_other_words='{country} lit un code de marchandise dans ce champ. Les mots et les liens ne sont lus que pour l’Égypte : saisissez le code ou utilisez la recherche ci-dessous.',
     confirm_no_done="Rien n'a été accepté. Saisissez le code si vous le connaissez, ou décrivez le produit avec d'autres mots.",
     csv_total='TOTAL valeur en douane (les droits ne sont pas additionnés ici ; les lignes sans marché ne sont pas dans ce total)',
+))
+I18N['innovator'].update(dict(
+    retry='Réessayer',
+    searching='Recherche dans Crossref, OpenAlex et arXiv…',
+    search_slow='Aucune réponse en {n} secondes. Crossref, OpenAlex et arXiv n’ont pas répondu à temps, donc rien n’est affiché.',
+    search_failed='La recherche n’est pas revenue. Crossref, OpenAlex et arXiv ont été interrogés, aucun n’a répondu. Réessayer.',
 ))

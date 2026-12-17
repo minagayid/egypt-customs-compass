@@ -47,7 +47,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='现有技术检索',
      type_label='条目类型', type_any='任意类型',
      type_journal='期刊论文', type_proc='会议论文', type_chapter='图书章节', type_preprint='预印本',
      sort_label='排序', sort_new='最新优先', sort_old='最早优先', sort_rel='按相关度', sort_cited='按被引次数',
-     rows_label='每次检索结果数', rows_20='20', rows_50='50', rows_100='100',
+     rows_label='每次检索结果数', rows_20='20', rows_50='50', rows_100='100', retry='再试一次',
      log_title='检索日志', log_hint='每次检索都会记在这里，这样案卷能显示每条记录是怎么找到的。',
      log_copy='复制日志', log_clear='清空日志', download='下载 .txt', csv='下载 CSV', ris='下载 .ris',
      idle='输入主题，或选一个示例。', dossier='案卷', copy='复制案卷', empty='清空案卷',
@@ -821,4 +821,10 @@ I18N['customs'].update(dict(
     ask_other_words='{country} 在此框中读取商品编码。文字和链接只按埃及读取：请输入编码，或使用下方搜索。',
     confirm_no_done='未接受任何结果。知道编码就请输入，或用不同的说法重新描述产品。',
     csv_total='合计完税价格（此处不累加关税；无市场的行不计入此合计）',
+))
+I18N['innovator'].update(dict(
+    retry='再试一次',
+    searching='正在检索 Crossref、OpenAlex 和 arXiv…',
+    search_slow='{n} 秒内没有响应。Crossref、OpenAlex 和 arXiv 都没有及时回答，所以没有显示任何内容。',
+    search_failed='搜索没有返回。已询问 Crossref、OpenAlex 和 arXiv，都没有回答。再试一次。',
 ))
