@@ -216,6 +216,13 @@ function renderRead(read) {
 function applyRead(read) {
   if (read.age && $('hd-age') && !pressed($('hd-age'))) chipSet($('hd-age'), read.age.band);
   if (read.duration && $('hd-dur') && !$('hd-dur').value) { $('hd-dur').value = read.duration.band; $('hd-dur').dataset.auto = '1'; }
+  // A number the reader set is dropped when the sentence no longer says one, so a
+  // stale 4 cannot ride along after the story was rewritten.
+  if (!read.severity && $('hd-sev') && $('hd-sev').dataset.auto && !$('hd-sev').dataset.touched) {
+    $('hd-sev').dataset.auto = '';
+    $('hd-sev').value = '0';
+    if ($('hd-sev-val')) $('hd-sev-val').textContent = '—';
+  }
   if (read.severity && $('hd-sev') && !$('hd-sev').dataset.touched) {
     $('hd-sev').value = String(read.severity.value);
     $('hd-sev-val').textContent = String(read.severity.value);
@@ -276,7 +283,11 @@ function payload() {
       no_appointment: Boolean($('hd-no-appt') && $('hd-no-appt').checked),
       age: pressed($('hd-age')), sex: pressed($('hd-sex')),
       duration: $('hd-dur').value,
-      severity: $('hd-sev') && $('hd-sev').dataset.touched ? Number($('hd-sev').value) : null,
+      // A severity the reader took from the sentence is an answer the person gave,
+      // and the page shows it back to them as one. Sending null for it made the
+      // page ask for a number it had just printed, which is the one-field promise
+      // failing on its own screen.
+      severity: $('hd-sev') && ($('hd-sev').dataset.touched || $('hd-sev').dataset.auto) ? Number($('hd-sev').value) : null,
       onset: pressed($('hd-onset')),
       worse: $('hd-worse').value, better: $('hd-better').value, symptoms: pressedAll($('hd-sym')),
       meds: $('hd-meds').value, allergies: $('hd-allergy').value, history: $('hd-history').value,
