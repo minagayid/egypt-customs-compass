@@ -460,3 +460,6 @@ I18N['homzdoctor'].update(dict(
     drug_none="Ningún nombre del diccionario empieza así. Escríbelo como texto libre; que un producto falte en el diccionario no prueba que no exista.",
     drug_note="Solo nombres. Un diccionario de productos del directorio de medicamentos <bdi dir=\"ltr\">openFDA</bdi> de la FDA de EE. UU., instantánea <bdi dir=\"ltr\">{coverage}</bdi>. Esto no es orientación clínica: sin dosis, sin indicaciones, sin interacciones, sin consejo, y nada de esto se comprueba contra este caso. Los nombres comerciales son estadounidenses; los egipcios difieren, así que lee la caja. <bdi dir=\"ltr\">openFDA</bdi> declara que sus datos no están validados para decisiones clínicas. Los datos de <bdi dir=\"ltr\">openFDA</bdi> son de dominio público bajo <bdi dir=\"ltr\">CC0 1.0</bdi>, que es lo que nos permite publicarlos. Códigos <bdi dir=\"ltr\">RxCUI</bdi> por cortesía de la U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> no es responsable de este producto y no lo respalda.",
 ))
+
+# The hub names the sixth project and says what it is: an early shell.
+HOME.update(dict(sixth="Un sexto proyecto, Denta Loop, es un armazón temprano y lo dice: el render es real, la canalización aún no está construida. <a href=\"/dentaloop/\">Abrir Denta Loop</a>."))

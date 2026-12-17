@@ -271,6 +271,28 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             for shard in (index.get('shards') or {}).values():
                 z.write(store_dir / shard, 'data/drugs/' + store_dir.name + '/' + shard)
 
+    # Cloudflare Pages Functions: every /api/* route the pages call, plus the
+    # shared library they import. A bundle without them deploys as static assets
+    # only, and Pages then drops the whole API from the deployment: GET answers
+    # 404 and POST answers a bare 405 with an empty body. So they are copied into
+    # the bundle here, and the deploy runs with the bundle as its working
+    # directory, which is where wrangler looks for functions/.
+    functions = root / 'functions'
+    assert functions.is_dir(), 'functions/ is missing from the tree'
+    function_files = [p for p in sorted(functions.rglob('*'))
+                      if p.is_file() and not p.is_symlink()]
+    assert function_files, 'functions/ is empty'
+    for path in function_files:
+        z.write(path, 'functions/' + str(path.relative_to(functions)))
+
+    # Shared server-side modules the Functions import from outside functions/:
+    # functions/api/genopedia.js imports ../../lib/service.mjs. A bundle without
+    # them deploys Functions that fail to load, so they travel with the API.
+    lib = root / 'lib'
+    lib_files = [p for p in sorted(lib.rglob('*')) if p.is_file() and not p.is_symlink()] if lib.is_dir() else []
+    for path in lib_files:
+        z.write(path, 'lib/' + str(path.relative_to(lib)))
+
     # Icons, share card. robots.txt is written below so the build owns it.
     static = root / 'site-static'
     for path in sorted(static.rglob('*')):
@@ -284,3 +306,23 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
 
     assert all(route.strip('/') + '/index.html' in z.namelist() for route in ROUTES if route != '/')
     assert 'index.html' in z.namelist()
+    # The API travels with the pages that call it: every function file in the
+    # tree has to be in the bundle, or the deploy silently deletes a route.
+    missing = [str(p.relative_to(root)) for p in function_files
+               if 'functions/' + str(p.relative_to(functions)) not in z.namelist()]
+    assert not missing, 'functions missing from the bundle: %s' % missing
+
+    # Every relative import a Function makes has to resolve inside the bundle,
+    # or the deploy ships a Function that cannot load and the route 500s.
+    import os as _os
+    import re as _re
+    unresolved = []
+    for path in function_files:
+        source = path.read_text(encoding='utf-8', errors='ignore')
+        for match in _re.finditer(r"from\s+['\"](\.[^'\"]+)['\"]|import\(\s*['\"](\.[^'\"]+)['\"]", source):
+            rel = match.group(1) or match.group(2)
+            target = _os.path.normpath(_os.path.join(str(path.parent), rel))
+            target = target[len(str(root)) + 1:] if target.startswith(str(root) + _os.sep) else target
+            if target not in z.namelist() and target + '.mjs' not in z.namelist() and target + '.js' not in z.namelist():
+                unresolved.append('%s -> %s' % (path.relative_to(root), target))
+    assert not unresolved, 'Function imports missing from the bundle: %s' % unresolved
