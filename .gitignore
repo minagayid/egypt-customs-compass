@@ -16,3 +16,4 @@ data/tariffs/gb/
 # data/tariffs/eg/chapters is the artifact, the parts are how it was earned.
 data/tariffs/eg/parts/
 data/tariffs/eg/state.json
+node_modules/

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="hi" dir="ltr" data-page="/procad/scan/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ProCAD · दो रेडियोग्राफ़ से एक 3D आकृति</title>
+<meta name="description" content="एक अलग दाँत की दो खिसकी रेडियोग्राफ़ दें, और प्रकाशित स्पार्स-व्यू चेकपॉइंट इस ब्राउज़र में 3D आकृति का अनुमान लगाता है, मेश डाउनलोड के लिए तैयार।">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/hi/procad/scan/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/"><link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/"><link rel="alternate" hreflang="es" href="https://atlasworkbench.pages.dev/es/procad/scan/"><link rel="alternate" hreflang="de" href="https://atlasworkbench.pages.dev/de/procad/scan/"><link rel="alternate" hreflang="fr" href="https://atlasworkbench.pages.dev/fr/procad/scan/"><link rel="alternate" hreflang="ru" href="https://atlasworkbench.pages.dev/ru/procad/scan/"><link rel="alternate" hreflang="hi" href="https://atlasworkbench.pages.dev/hi/procad/scan/"><link rel="alternate" hreflang="zh-hans" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/"><link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">सामग्री पर जाएँ</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/hi/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/hi/procad/">ProCAD</a>
+    <details class="langs"><summary class="chip-link" aria-label="Language: हिन्दी"><span>हिन्दी</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/procad/scan/" hreflang="en" lang="en"><span>English</span></a></li><li><a href="/ar/procad/scan/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/procad/scan/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/procad/scan/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/procad/scan/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/procad/scan/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/procad/scan/" hreflang="hi" lang="hi" aria-current="true"><span>हिन्दी</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/zh-hans/procad/scan/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">ProCAD · कम दृश्यों से आकृति का अनुमान</p>
+  <h1>दो रेडियोग्राफ़ अंदर, एक 3D आकृति बाहर</h1>
+  <p class="lede">एक अलग दाँत के दो खिसके हुए दृश्य दीजिए, लगभग −10° और +10° पर, और प्रकाशित sparse-view चेकपॉइंट यहीं इस ब्राउज़र में बाहरी 3D सतह का अनुमान लगाता है। मेश बनता है, घूमता है और डाउनलोड होता है। कुछ भी अपलोड नहीं होता।</p>
+  <p class="hd-boundary">सिर्फ़ शोध अनुमान। यह CT नहीं है, इसमें कोई भौतिक पैमाना नहीं है, यह चिकित्सा उपकरण नहीं है, और इसे निदान, माप या इलाज की योजना के लिए इस्तेमाल नहीं किया जाना चाहिए।</p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>दो दृश्य</h2><span class="tag">वही आकार, वही दाँत</span></div>
+  <div class="row two">
+    <div class="field"><label for="pc-a">दृश्य A · मेसियल, लगभग −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-c">दृश्य C · डिस्टल, लगभग +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+  </div>
+  <div class="row two" style="margin-top:12px">
+    <div class="field"><label for="pc-angle-a">कोण A (°)</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
+    <div class="field"><label for="pc-angle-c">कोण C (°)</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
+  </div>
+  <p class="sub" style="margin-top:10px">चेकपॉइंट 36 mm का क्षेत्र, स्रोत से 220 mm की दूरी और ±10° का झुकाव मानता है। नाममात्र से ±2° से ज़्यादा हटे कोण अनुमान लगाने के बजाय अस्वीकार किए जाते हैं। यहाँ PNG और JPEG पढ़े जाते हैं; 8-बिट छवियाँ वह खोजी रास्ता हैं जो शोध पृष्ठ खुद बताता है।</p>
+  <div class="actions">
+    <button class="btn" id="pc-run" type="button" disabled>आकृति का अनुमान लगाएँ</button>
+    <button class="btn ghost" id="pc-example" type="button">ACTA-DIRECT का उदाहरण इस्तेमाल करें</button>
+    <button class="btn ghost" id="pc-reset" type="button">साफ़ करें</button>
+  </div>
+  <p class="status" id="pc-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>आकृति</h2><span class="tag">32³ ग्रिड</span></div>
+  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="अनुमानित दाँत की सतह, खींचकर घुमाई जा सकती है"></canvas></div>
+  <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
+  <div class="actions">
+    <button class="btn small" id="pc-obj" type="button" disabled>मेश डाउनलोड करें (.obj)</button>
+    <button class="btn ghost small" id="pc-manifest" type="button" disabled>मैनिफ़ेस्ट डाउनलोड करें</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">अपने आप घुमाएँ</button>
+  </div>
+  <p class="sub">घुमाने के लिए खींचिए। निर्देशांक मॉडल ग्रिड पर सामान्यीकृत हैं, इसलिए संख्याएँ आकृति बताती हैं, किसी व्यक्ति के मिलीमीटर नहीं।</p>
+</section>
+
+<details class="adv" id="pc-notes" hidden>
+  <summary>इसने क्या किया, और यह क्या नहीं कर सकता <span class="adv-note">चेकपॉइंट की अपनी सीमाएँ</span></summary>
+  <div class="adv-body">
+    <ul class="dlist">
+      <li><b>असली मॉडल, वही संख्याएँ।</b> यह पृष्ठ मीना गायिद के ProCAD Space में प्रकाशित चेकपॉइंट चलाता है। इसका forward pass सादे JavaScript में लाया गया और उन्हीं इनपुट पर ONNX Runtime से जाँचा गया: अधिकतम निरपेक्ष अंतर 6e-6 और साथ दिए उदाहरण पर वही 1,913 भरे हुए वॉक्सल।</li>
+      <li><b>वही इनपुट अनुबंध।</b> हर दृश्य दाँत के चारों ओर काटा जाता है, 64×64 पर फिर से नमूना लिया जाता है, 1/4095 से मापा जाता है और −10°, 0° तथा +10° पर शंकु-पश्चप्रक्षेपण से 6-चैनल 32³ आयतन में डाला जाता है। यह तैयारी Space के अपने कोड से जाँची गई और ठीक मिलती है।</li>
+      <li><b>मॉडल किस पर प्रशिक्षित हुआ।</b> ज्ञात ज्यामिति वाले निकाले गए दाँतों के अनुकरणित प्रक्षेपण। दो खिसके दृश्यों ने 20 अलग रखे दाँतों पर 0.7345 Dice दिया, और औसत प्रशिक्षण आकृति ने 0.6679, इसलिए सामान्य दाँत की आकृति पर लाभ असली है पर मामूली।</li>
+      <li><b>यह क्या नहीं करता।</b> कोई भौतिक पैमाना नहीं, कोई CT क्षीणन नहीं, कोई आंतरिक शरीर-रचना नहीं, मरीज़ों पर कोई सत्यापन नहीं। चेकपॉइंट असली रेडियोग्राफ़ पर प्रशिक्षित नहीं हुआ। छवि खुद बहुत मायने रखती है: तीव्रताएँ शून्य करने से Dice 0.7345 से 0.246 हो जाता है। दूसरा दृश्य बहुत कम जोड़ता है, क्योंकि आउटपुट लगभग 97 प्रतिशत एक ही रेडियोग्राफ़ से तय होता है। यानी लगभग सारा काम एक रेडियोग्राफ़ करता है, और ईमानदार पढ़ाई है «एक दृश्य और एक पूर्वधारणा से आकृति का अनुमान», न कि «दो दृश्य इस मरीज़ का पुनर्निर्माण करते हैं»।</li>
+      <li><b>लाइसेंस और श्रेय।</b> चेकपॉइंट और डेमो कोड: <a class="textlink" href="https://huggingface.co/minagayid/procad-tooth-shape-research" rel="noopener">minagayid/procad-tooth-shape-research</a>, CC BY-NC-SA 4.0. उदाहरण रेडियोग्राफ़: ACTA-DIRECT v2, Gonzalez Valenzuela et al., Vrije Universiteit Amsterdam, CC BY 4.0. मॉडल कार्ड: <a class="textlink" href="https://huggingface.co/minagayid/procad-toothfairy2-sparse-view" rel="noopener">procad-toothfairy2-sparse-view</a>.</li>
+    </ul>
+  </div>
+</details>
+
+<p class="backlink"><a class="textlink" href="/hi/procad/">ProCAD पर वापस</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">ProCAD शोध के लिए आकृति का अनुमान लगाता है। यह चिकित्सा उपकरण नहीं है और निदान नहीं है।</p>
+</div></footer>
+<script type="module" src="/procad/scan.js?v={{V}}"></script>
+</body>
+</html>

@@ -1168,7 +1168,7 @@ def project_page(lang, p):
     elif p['key'] == 'procad':
         a1 = CTA[lang]['procad'][0]
         cta = (f'<div class="actions" style="margin-top:16px">'
-               f'<a class="btn" href="/procad/scan/">{a1}</a></div>')
+               f'<a class="btn" href="{pre}/procad/scan/">{a1}</a></div>')
     body = f'''<div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">{d['eyebrow']}</p>
