@@ -252,3 +252,27 @@
 .hd-check { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 44px; margin-top: 6px; }
 .hd-check input { width: 20px; height: 20px; flex: none; }
 .hd-story-text { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
+
+/* The prescription draft on the clinician page: one row per medicine, every
+   field editable, because an approval that cannot be edited is a rubber stamp. */
+.hd-rx-items { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+.hd-rx-items li { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.hd-rx-items label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.hd-rx-items input { min-height: 38px; font-size: 14px; width: 100%; }
+.hd-assess-sum { margin: 8px 0 0; font-size: 14.5px; }
+.hd-diff { margin-top: 8px; }
+.hd-diff li { margin-bottom: 8px; }
+.hd-diff-wrap summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.hd-tests { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 12px; }
+.hd-tests li { padding: 10px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
+.hd-tests input { width: 100%; margin-top: 6px; min-height: 40px; font-size: 14px; }
+.hd-recommend { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); }
+.hd-recommend[data-rec="emergency"] { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.hd-recommend[data-rec="prescription"] { border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); background: var(--gold-soft); }
+.hd-recommend p { margin: 0; font-size: 14px; }
+
+/* Provenance and prescription tables carry long sentences, so at 390 they wrap
+   instead of running off the side with no visible scroll. */
+.hd-prov { min-width: 0; font-size: 12.5px; }
+.hd-prov th, .hd-prov td { word-break: break-word; overflow-wrap: anywhere; }
+.hd-prov td.mono { font-size: 11.5px; }

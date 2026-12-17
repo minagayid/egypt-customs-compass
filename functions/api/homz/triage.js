@@ -15,7 +15,23 @@ export async function onRequestPost({ request }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin requests are not accepted.');
   try {
     const body = await readJson(request, 20000);
-    const text = String((body && body.text) || '').slice(0, LIMIT);
+    // The only safe answer to "I did not understand the request" on this route
+    // is an error. A probe that posted the field as "story" came back routine
+    // with zero matches, which is indistinguishable from a clean bill of health:
+    // a wrong field name must never read as "nothing wrong here".
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return fail(400, 'text_required', 'This route reads one field, "text". Nothing was screened.');
+    }
+    if (!Object.prototype.hasOwnProperty.call(body, 'text')) {
+      return fail(400, 'text_required', 'This route reads one field, "text", and the request did not carry it. Nothing was screened.');
+    }
+    if (typeof body.text !== 'string') {
+      return fail(400, 'text_not_a_string', 'The "text" field has to be a string. Nothing was screened.');
+    }
+    if (!body.text.trim()) {
+      return fail(400, 'text_empty', 'The "text" field is empty, so there was nothing to screen. Send the words the person wrote.');
+    }
+    const text = body.text.slice(0, LIMIT);
     const lang = body && body.lang === 'ar' ? 'ar' : 'en';
     const age = body && typeof body.age === 'string' ? body.age : '';
     const result = screen(text, { age });

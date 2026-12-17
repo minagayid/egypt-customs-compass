@@ -1,0 +1,149 @@
+// The one place HomzDoctor calls a model, and the two free providers it may call.
+//
+// Groq first, OpenRouter second. Both are OpenAI-compatible, both have a free
+// tier with no card, and neither is called unless this deployment holds its key:
+// with no key the route says so instead of pretending it read the case. Every
+// failure is classified - the daily allowance, a per-minute limit, a refused key,
+// a broken call, an answer that is not the JSON we asked for - and every one of
+// them returns nothing rather than a partial answer, because a half-read case is
+// worse than a case nobody read.
+//
+// Nothing here decides anything. The model drafts; the page says it is a draft;
+// a clinician approves. And the model is never allowed to make a case less
+// urgent than the fixed red-flag screen already made it - see assess.js.
+
+const GROQ = {
+  name: 'groq',
+  envKey: 'GROQ_API_KEY',
+  endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+  model: 'openai/gpt-oss-120b',
+};
+
+const OPENROUTER = {
+  name: 'openrouter',
+  envKey: 'OPENROUTER_API_KEY',
+  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+  model: 'meta-llama/llama-3.3-70b-instruct:free',
+};
+
+const PROVIDERS = [GROQ, OPENROUTER];
+const TIMEOUT_MS = 25000;
+
+export class ModelError extends Error {
+  constructor(kind, detail, provider) {
+    super(detail);
+    this.kind = kind;
+    this.detail = detail;
+    this.provider = provider || null;
+  }
+}
+
+/** Which providers this deployment can actually call. */
+export function providersReady(env) {
+  return PROVIDERS.filter((p) => env && typeof env[p.envKey] === 'string' && env[p.envKey].trim().length > 10);
+}
+
+export function modelReady(env) {
+  return providersReady(env).length > 0;
+}
+
+async function callOne(provider, env, messages, options) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let response;
+  try {
+    response = await fetch(provider.endpoint, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'Bearer ' + String(env[provider.envKey]).trim(),
+        ...(provider.name === 'openrouter' ? { 'HTTP-Referer': 'https://atlasworkbench.pages.dev', 'X-Title': 'HomzDoctor' } : {}),
+      },
+      body: JSON.stringify({
+        model: provider.model,
+        messages,
+        max_tokens: (options && options.max_tokens) || 1400,
+        temperature: (options && options.temperature) || 0.1,
+        // Both providers honour this; it is what makes "only JSON" enforceable
+        // rather than a hope.
+        response_format: { type: 'json_object' },
+      }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    throw new ModelError('unreachable', String((error && error.message) || error).slice(0, 160), provider.name);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (!response.ok) {
+    const detail = (response.status + ' ' + (await response.text().catch(() => ''))).replace(/\s+/g, ' ').trim().slice(0, 200);
+    const remaining = response.headers.get('x-ratelimit-remaining-requests');
+    let kind = 'provider';
+    if (response.status === 429) kind = remaining === '0' ? 'quota' : 'rate';
+    else if (response.status === 401 || response.status === 403) kind = 'key';
+    else if (response.status === 404 || response.status === 400) kind = 'bad_request';
+    throw new ModelError(kind, detail, provider.name);
+  }
+
+  const payload = await response.json().catch(() => null);
+  const content = payload && payload.choices && payload.choices[0] && payload.choices[0].message && payload.choices[0].message.content;
+  if (typeof content !== 'string' || !content.trim()) throw new ModelError('empty', 'the model returned no text', provider.name);
+  return { content, provider: provider.name, model: provider.model };
+}
+
+/**
+ * Ask the first provider that will answer. A provider that is rate limited or
+ * refuses its key hands over to the next one; a provider that answers with
+ * something unparseable is a failure of that answer, not of the chain, so it
+ * does not silently become the next provider's problem.
+ */
+export async function ask(env, messages, options) {
+  const ready = providersReady(env);
+  if (!ready.length) throw new ModelError('unconfigured', 'no model provider key is set on this deployment', null);
+  const failures = [];
+  for (const provider of ready) {
+    try {
+      return await callOne(provider, env, messages, options);
+    } catch (error) {
+      failures.push(error);
+      const kind = error instanceof ModelError ? error.kind : 'provider';
+      // A quota or key failure is this provider's whole story; move on.
+      if (kind === 'quota' || kind === 'key' || kind === 'rate' || kind === 'unreachable') continue;
+      throw error;
+    }
+  }
+  throw failures[failures.length - 1];
+}
+
+/** The first JSON object in a string, for a provider that ignores the format hint. */
+export function extractJson(text) {
+  const raw = String(text || '').trim();
+  try { return JSON.parse(raw); } catch {}
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try { return JSON.parse(raw.slice(start, end + 1)); } catch { return null; }
+}
+
+export function failureBody(error) {
+  const kind = error instanceof ModelError ? error.kind : 'provider';
+  const detail = String((error && (error.detail || error.message)) || error).slice(0, 200);
+  const nothing = 'nothing was read from this case and nothing was added to it';
+  if (kind === 'unconfigured') {
+    return { status: 503, body: { error: 'ai_not_configured', message: 'The clinical check needs a model provider key on this deployment, and none is set, so ' + nothing + '.', detail } };
+  }
+  if (kind === 'quota') {
+    return { status: 429, body: { error: 'quota_exhausted', message: 'The free model allowance for today is used up. It resets at 00:00 UTC, and ' + nothing + '.', detail } };
+  }
+  if (kind === 'rate') {
+    return { status: 429, body: { error: 'rate_limited', message: 'That was too many model requests in one minute. Wait a few seconds and run it again, and ' + nothing + '.', detail } };
+  }
+  if (kind === 'key') {
+    return { status: 502, body: { error: 'provider_refused', message: 'The model provider refused this deployment\'s key, and ' + nothing + '.', detail } };
+  }
+  if (kind === 'bad_json') {
+    return { status: 502, body: { error: 'bad_answer', message: 'The model answered with something that was not the record we asked for, so ' + nothing + '.', detail } };
+  }
+  return { status: 502, body: { error: 'model_failed', message: 'The model call failed, so ' + nothing + '.', detail } };
+}

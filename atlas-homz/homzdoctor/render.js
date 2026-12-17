@@ -45,6 +45,24 @@ const T = {
     triageNone: 'No warning pattern was found in the words typed', triageRoutine: 'No warning pattern found',
     triageCaveat: 'The check reads the words against a fixed list of warning patterns in Arabic and English. It is a prompt to seek care, not a diagnosis, it cannot catch everything, and a case with no flag is not a case that is safe.',
     lScreened: 'Screened at', lPatterns: 'Patterns matched',
+    secAssessment: 'Clinical check', secDifferential: 'What a clinician will consider',
+    secTests: 'Tests that would rule out the dangerous ones', lDangerous: 'dangerous if missed',
+    lTestKind: 'Kind', lExcludes: 'Would rule out', lResult: 'What the result said',
+    assessmentNote: 'This is drafted by a model from your words, for a clinician to review. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription.',
+    assessmentRun: 'Run the clinical check', assessmentRunning: 'Reading the case…',
+    assessmentOff: 'The clinical check is not set up on this deployment, so this case has only the fields you wrote and the lab readings. Nothing is missing from the case because of it.',
+    assessmentFailed: 'The clinical check did not finish, so nothing was added to this case. The case itself is saved.',
+    sendResults: 'Send the results back', resultsNote: 'Type what each result said, in your own words. The differential is narrowed from them, and a clinician sees both.',
+    narrowedTitle: 'After the results', recommendation: 'What the next step looks like',
+    recEmergency: 'Something dangerous is still possible. Go to the nearest emergency department now rather than waiting.',
+    recPrescription: 'A medicine is needed and a clinician has to approve it before it reaches you. It is in their queue now.',
+    recOtc: 'Nothing dangerous is left in the list. What follows is general self-care information, not a prescription: check it with a pharmacist, and come back if it gets worse.',
+    otcTitle: 'Usually safe to take', otcDose: 'Usual dose', otcSafety: 'Before you take it',
+    rxTitle: 'Prescription', rxDraft: 'A clinician is reviewing this prescription. Nothing is released until they approve it.',
+    rxApproved: 'Approved by a clinician', rxRejected: 'A clinician refused this prescription', rxReviewedBy: 'Reviewed by',
+    rxEmpty: 'No prescription has been written for this case.',
+    'sevClass.emergency': 'Emergency', 'sevClass.urgent': 'Needs care today', 'sevClass.routine': 'No urgency flagged',
+    lConditions: 'conditions',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
     lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
     lAllergy: 'Allergies', lHistory: 'Long-term conditions', lValue: 'Value', lInterval: 'Interval applied', lRead: 'Reading',
@@ -104,6 +122,24 @@ const T = {
     triageNone: 'مفيش كلمة إنذار اتلقت في الكلام المكتوب', triageRoutine: 'مفيش تنبيه',
     triageCaveat: 'الفحص بيدوّر على كلمات معيّنة في قايمة ثابتة بالعربي والإنجليزي. ده تنبيه إنك تدور على رعاية، مش تشخيص، ومش بيمسك كل حاجة، والحالة اللي من غير تنبيه مش معناها إنها سليمة.',
     lScreened: 'اتفحصت', lPatterns: 'كلمات اتلقت',
+    secAssessment: 'الفحص السريري', secDifferential: 'اللي الدكتور هيفكر فيه',
+    secTests: 'تحاليل وأشعة تستبعد الأخطر', lDangerous: 'خطر لو اتأخر',
+    lTestKind: 'النوع', lExcludes: 'بيستبعد', lResult: 'النتيجة قالت إيه',
+    assessmentNote: 'ده مكتوب بموديل من كلامك، عشان دكتور يراجعه. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة.',
+    assessmentRun: 'شغّل الفحص السريري', assessmentRunning: 'بيقرا الحالة…',
+    assessmentOff: 'الفحص السريري مش متظبط على النسخة دي، فالحالة فيها بس اللي انت كتبته وقراءة التحاليل. مفيش حاجة ناقصة في الحالة بسبب كده.',
+    assessmentFailed: 'الفحص السريري ما كملش، فمفيش حاجة اتضافت للحالة. الحالة نفسها محفوظة.',
+    sendResults: 'ابعت النتايج', resultsNote: 'اكتب كل نتيجة قالت إيه بكلامك. الترشيح بيتضيّق على أساسها، والدكتور بيشوف الاتنين.',
+    narrowedTitle: 'بعد النتايج', recommendation: 'الخطوة الجاية شكلها إيه',
+    recEmergency: 'لسه في احتمال خطر. روح أقرب استقبال طوارئ دلوقتي بدل ما تستنى.',
+    recPrescription: 'محتاج دوا، ودكتور لازم يعتمده قبل ما يوصلك. الحالة في طابوره دلوقتي.',
+    recOtc: 'مفيش حاجة خطرة فاضلة في القايمة. اللي جاي معلومة عامة للرعاية الذاتية، مش روشتة: راجعها مع صيدلي، وارجع لو الحالة زادت.',
+    otcTitle: 'غالبًا آمن', otcDose: 'الجرعة المعتادة', otcSafety: 'قبل ما تاخده',
+    rxTitle: 'الروشتة', rxDraft: 'دكتور بيراجع الروشتة دي. مفيش حاجة بتطلع لحد ما يعتمدها.',
+    rxApproved: 'دكتور اعتمدها', rxRejected: 'دكتور رفض الروشتة دي', rxReviewedBy: 'راجعها',
+    rxEmpty: 'مفيش روشتة مكتوبة للحالة دي.',
+    'sevClass.emergency': 'طارئ', 'sevClass.urgent': 'محتاج رعاية النهاردة', 'sevClass.routine': 'مفيش خطورة',
+    lConditions: 'احتمالات',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
     lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
@@ -167,6 +203,96 @@ export function triageBanner(record) {
   <p>${esc(line)}</p>
   <p class="sub">${esc(t('triageCaveat'))}</p>
 </div>`;
+}
+
+// The clinical check: what a clinician will consider, and what would rule the
+// dangerous entries out. Every string here says "a clinician will consider",
+// never "you have", because the model drafted it and a person has not seen it.
+export function assessmentCard(record, options = {}) {
+  const assessment = record && record.assessment;
+  const narrowed = assessment && assessment.narrowed;
+  const level = assessment && assessment.severity_class;
+  const out = [];
+
+  out.push(`<section class="hd-card hd-assess"><div class="hd-card-head"><h2>${esc(t('secAssessment'))}</h2>
+  ${level ? `<span class="hd-flag" data-flag="${level === 'emergency' ? 'high' : level === 'urgent' ? 'unknown' : 'normal'}">${esc(t('sevClass.' + level))}</span>` : ''}</div>`);
+
+  if (!assessment) {
+    if (options.aiConfigured === false) {
+      out.push(`<p class="sub">${esc(t('assessmentOff'))}</p></section>`);
+      return out.join('\n');
+    }
+    out.push(`<p class="sub" data-assess-note>${esc(t('assessmentNote'))}</p>
+    <div class="actions" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="assess">${esc(t('assessmentRun'))}</button></div>`);
+    out.push('</section>');
+    return out.join('\n');
+  }
+
+  out.push(`<p class="sub">${esc(t('assessmentNote'))}</p>`);
+  if (assessment.summary) out.push(`<p class="hd-assess-sum">${esc(assessment.summary)}</p>`);
+
+  if (narrowed) {
+    out.push(`<h3 class="hd-sub">${esc(t('narrowedTitle'))}</h3>`);
+    const remaining = narrowed.differential || [];
+    out.push(`<ul class="dlist hd-diff">${remaining.map((row) => `<li><b>${esc(row.condition)}</b>${row.dangerous ? ` <span class="hd-flag" data-flag="high">${esc(t('lDangerous'))}</span>` : ''}<br><span class="sub">${esc(row.why)}</span></li>`).join('') || `<li>${esc(t('none'))}</li>`}</ul>`);
+    const rec = narrowed.recommendation;
+    const recText = rec === 'emergency' ? t('recEmergency') : rec === 'prescription' ? t('recPrescription') : t('recOtc');
+    out.push(`<div class="hd-recommend" data-rec="${esc(rec)}"><p><b>${esc(t('recommendation'))}:</b> ${esc(recText)}</p></div>`);
+    if (narrowed.otc) {
+      out.push(`<h3 class="hd-sub">${esc(t('otcTitle'))}</h3>
+      <dl class="kv hd-kv">${rows([
+        [t('otcTitle'), esc(narrowed.otc.name)],
+        [t('otcDose'), esc(narrowed.otc.dose)],
+        [t('lNote'), esc(narrowed.otc.why)],
+      ])}</dl>
+      ${narrowed.otc.safety && narrowed.otc.safety.length ? `<h4 class="hd-sub">${esc(t('otcSafety'))}</h4><ul class="dlist">${narrowed.otc.safety.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`);
+    }
+    if (narrowed.note_for_clinician) {
+      out.push(`<p class="sub"><b>${esc(t('lNote'))}:</b> ${esc(narrowed.note_for_clinician)}</p>`);
+    }
+  } else {
+    const diff = assessment.differential || [];
+    if (diff.length) {
+      out.push(`<h3 class="hd-sub">${esc(t('secDifferential'))}</h3>
+      <details class="hd-diff-wrap"><summary>${esc(String(diff.length))} ${esc(t('lConditions'))}</summary>
+      <ul class="dlist hd-diff">${diff.map((row) => `<li><b>${esc(row.condition)}</b>${row.dangerous ? ` <span class="hd-flag" data-flag="high">${esc(t('lDangerous'))}</span>` : ''}<br><span class="sub">${esc(row.why)}</span></li>`).join('')}</ul></details>`);
+    }
+    const tests = assessment.tests || [];
+    if (tests.length) {
+      out.push(`<h3 class="hd-sub">${esc(t('secTests'))}</h3>
+      <p class="sub">${esc(t('resultsNote'))}</p>
+      <ul class="hd-tests">${tests.map((row, i) => `<li>
+        <b>${esc(row.test)}</b> <span class="hd-flag" data-flag="unknown">${esc(row.kind)}</span>
+        ${row.excludes && row.excludes.length ? `<br><span class="sub">${esc(t('lExcludes'))}: ${esc(row.excludes.join(' · '))}</span>` : ''}
+        <input type="text" data-finding="${i}" data-test="${esc(row.test)}" placeholder="${esc(t('lResult'))}" aria-label="${esc(row.test)} — ${esc(t('lResult'))}">
+      </li>`).join('')}</ul>
+      <div class="actions" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="narrow">${esc(t('sendResults'))}</button></div>`);
+    }
+  }
+  out.push('</section>');
+  return out.join('\n');
+}
+
+// The prescription, as the person sees it: nothing until a clinician approves it.
+export function prescriptionCard(record) {
+  const rx = record && record.prescription;
+  if (!rx) return '';
+  const status = rx.status || 'draft';
+  if (status === 'draft') {
+    return `<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('rxTitle'))}</h2>
+    <span class="hd-flag" data-flag="unknown">${esc(status)}</span></div>
+    <p class="sub">${esc(t('rxDraft'))}</p></section>`;
+  }
+  const items = (rx.items || []).map((row) => `<tr><th scope="row">${esc(row.drug)}</th><td>${esc(row.dose)}</td><td>${esc(row.route || '')}</td><td>${esc(row.frequency || '')}</td><td>${esc(row.duration || '')}</td></tr>`).join('');
+  const head = status === 'approved' ? t('rxApproved') : t('rxRejected');
+  return `<section class="hd-card hd-rx" data-status="${esc(status)}"><div class="hd-card-head"><h2>${esc(t('rxTitle'))}</h2>
+  <span class="hd-flag" data-flag="${status === 'approved' ? 'normal' : 'high'}">${esc(head)}</span></div>
+  ${status === 'approved' ? `<div class="hd-scroll"><table class="hd-table hd-prov"><thead><tr><th scope="col">${esc(t('rxTitle'))}</th><th scope="col">${esc(t('otcDose'))}</th><th scope="col">${esc(t('lTestKind'))}</th><th scope="col">${esc(t('lWhen'))}</th><th scope="col">${esc(t('lNote'))}</th></tr></thead><tbody>${items}</tbody></table></div>` : `<p class="sub">${esc(rx.note || '')}</p>`}
+  <dl class="kv hd-kv" style="margin-top:10px">${rows([
+    [t('rxReviewedBy'), esc(rx.reviewed_by ? rx.reviewed_by.name : '')],
+    [t('lWhen'), esc(when(rx.reviewed_at))],
+    [t('lNote'), esc(rx.note || t('none'))],
+  ])}</dl></section>`;
 }
 
 export function statusBanner(record) {
@@ -255,6 +381,9 @@ export function renderCase(record, options = {}) {
     <ul class="hd-photos">${list}</ul><p class="sub">${esc(t('photosNote'))}</p></section>`);
   }
 
+  out.push(assessmentCard(record, options));
+  if (!options.clinician) out.push(prescriptionCard(record));
+
   const missing = (record.completeness && record.completeness.missing) || [];
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secMissing'))}</h2>
   <span class="tag num">${record.completeness ? record.completeness.filled : 0} / ${record.completeness ? record.completeness.total : 9}</span></div>
@@ -283,9 +412,9 @@ export function renderCase(record, options = {}) {
     if (stored) return arDigits(stored[1]) + ' اتخزنت';
     return raw;
   };
-  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(stepDetail(p))}</td></tr>`).join('');
+  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}<br><span class="sub">${esc(when(p.at))}</span></td><td>${esc(stepDetail(p))}</td></tr>`).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
-  <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lWhen'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
+  <div class="hd-scroll"><table class="hd-table hd-prov"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
 
   if (review) {
     const corrections = (review.corrections || []).map((c) => `<li><b>${esc(c.text)}</b>${c.before ? `<br><span class="sub">${esc(t('lOriginal'))}: ${esc(c.before)}</span>` : ''}</li>`).join('');

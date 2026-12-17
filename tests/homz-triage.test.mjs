@@ -103,3 +103,84 @@ test('age bands land on the right side of each boundary', () => {
   assert.equal(bandForAge(64), '18-64');
   assert.equal(bandForAge(65), '65+');
 });
+
+// ---------------------------------------------------------------- clinical layer
+import { floorLevel, shapeInitial, shapeResults } from '../functions/api/homz/assess.js';
+
+test('a model may raise the urgency and may never lower it', () => {
+  assert.equal(floorLevel('emergency', 'routine'), 'emergency');
+  assert.equal(floorLevel('routine', 'emergency'), 'emergency');
+  assert.equal(floorLevel('urgent', 'routine'), 'urgent');
+  assert.equal(floorLevel('routine', 'routine'), 'routine');
+  // An unrecognised level is not a way in: it reads as routine, and the floor holds.
+  assert.equal(floorLevel('emergency', 'whatever'), 'emergency');
+  assert.equal(floorLevel(undefined, 'urgent'), 'urgent');
+});
+
+test('a differential without a severity class is thrown away, not half-kept', () => {
+  assert.equal(shapeInitial({ differential: [{ condition: 'x' }] }), null);
+  assert.equal(shapeInitial(null), null);
+});
+
+test('rows without a condition are dropped and the list is capped', () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ condition: 'c' + i, why: 'w', dangerous: i === 0 }));
+  const shaped = shapeInitial({ severity_class: 'urgent', differential: many, tests: [{ test: '', kind: 'lab' }, { test: 'ECG', kind: 'weird', excludes: ['x'] }] });
+  assert.equal(shaped.differential.length, 14);
+  assert.equal(shaped.differential[0].dangerous, true);
+  assert.equal(shaped.tests.length, 1);
+  assert.equal(shaped.tests[0].kind, 'exam');
+});
+
+test('a prescription recommendation with no medicine in it is not a prescription', () => {
+  assert.equal(shapeResults({ recommendation: 'prescription', prescription: { items: [] } }), null);
+  assert.equal(shapeResults({ recommendation: 'otc', otc: {} }), null);
+  assert.equal(shapeResults({ recommendation: 'nonsense' }), null);
+  const ok = shapeResults({ recommendation: 'prescription', prescription: { items: [{ drug: 'A', dose: '5mg', route: 'oral', frequency: 'daily', duration: '3 days' }], basis: 'b' } });
+  assert.equal(ok.prescription.items.length, 1);
+});
+
+test('self-care advice is not carried when the recommendation is not self-care', () => {
+  const shaped = shapeResults({
+    recommendation: 'prescription',
+    otc: { name: 'paracetamol', dose: '500mg' },
+    prescription: { items: [{ drug: 'A', dose: '5mg' }] },
+  });
+  assert.equal(shaped.otc, null);
+});
+
+// The route must never answer a request it did not understand with a verdict.
+import { onRequestPost as triagePost } from '../functions/api/homz/triage.js';
+
+const postTriage = (body) => triagePost({
+  request: new Request('https://atlasworkbench.pages.dev/api/homz/triage', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+});
+
+test('a request with no text field is a 400, never a routine verdict', async () => {
+  const cases = [
+    ['missing entirely', {}],
+    ['wrong field name', { story: 'وجع في صدري وضيق نفس' }],
+    ['empty string', { text: '' }],
+    ['whitespace only', { text: '   \n\t  ' }],
+    ['not a string', { text: 42 }],
+  ];
+  for (const [label, body] of cases) {
+    const response = await postTriage(body);
+    const data = await response.json();
+    assert.equal(response.status, 400, label);
+    assert.ok(!('level' in data), label + ' must not carry a level');
+    assert.match(String(data.message), /text/i, label);
+  }
+});
+
+test('a request that does carry text is screened normally', async () => {
+  const response = await postTriage({ text: 'وجع في صدري من امبارح وضيق نفس وعرق بارد', lang: 'ar' });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.level, 'emergency');
+  assert.match(data.line, /١٢٣/);
+  assert.ok(data.caveat);
+});

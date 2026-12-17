@@ -701,6 +701,8 @@ export function caseSummary(record) {
     status: record.status,
     main: record.intake.main,
     triage: record.triage ? record.triage.level : '',
+    assessment: record.assessment ? record.assessment.severity_class : '',
+    prescription: record.prescription ? record.prescription.status : '',
     appointment: record.intake.appointment || '',
     age: record.intake.age,
     sex: record.intake.sex,

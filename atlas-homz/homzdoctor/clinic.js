@@ -1,7 +1,7 @@
 // The clinician's page: sign in, read the queue, approve a case or write down
 // what needs correcting. Every decision is stored on the server with the
 // reviewer's name and time, and the person sees it on their own page.
-import { renderCase, statusBanner, t, esc, when, lang } from './render.js';
+import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { clinician: null, cases: [], selected: null, corrections: [], mode: null };
@@ -93,6 +93,8 @@ function drawQueue(counts) {
       <span class="hd-queue-main"><b>${esc(c.main || '—')}</b>
         <small>${esc(t('age.' + c.age) || '')} · ${esc(t('dur.' + c.duration) || '')} · ${esc(t('lSeverity'))} <span dir="ltr">${esc(c.severity)}/10</span></small></span>
       <span class="hd-queue-meta">
+        ${c.triage === 'emergency' ? `<span class="hd-flag" data-flag="high">${esc(t('triageEmergency'))}</span>` : c.triage === 'urgent' ? `<span class="hd-flag" data-flag="unknown">${esc(t('triageUrgent'))}</span>` : ''}
+        ${c.prescription === 'draft' ? `<span class="hd-flag" data-flag="unknown">${esc(t('rxTitle'))}</span>` : ''}
         <span class="hd-flag" data-flag="${c.status === 'waiting' ? 'unknown' : c.status === 'approved' ? 'normal' : 'high'}">${esc(t(c.status === 'approved' ? 'approved' : c.status === 'corrections' ? 'corrections' : 'statusWaiting'))}</span>
         ${c.labs_flagged ? `<span class="tag sample">${c.labs_flagged} ${esc(t('secLabs'))}</span>` : ''}
         ${c.interactions ? `<span class="tag sample">${c.interactions} ${esc(t('interactionWarn'))}</span>` : ''}
@@ -119,16 +121,79 @@ async function openCase(id) {
 function drawDetail() {
   const record = state.selected;
   const imageUrl = (i) => `/api/homz/clinic/image?id=${encodeURIComponent(record.id)}&n=${i}`;
-  $('hd-banner').innerHTML = statusBanner(record);
-  $('hd-case').innerHTML = renderCase(record, { imageUrl });
+  $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record);
+  $('hd-case').innerHTML = renderCase(record, { imageUrl, clinician: true });
+  drawRx();
   $('hd-meta').textContent = `${t('caseRef')} ${record.id.slice(0, 8)} · ${when(record.created_at)}`;
   $('hd-review-note').value = '';
   drawCorrections();
   $('hd-review-actions').hidden = false;
   $('hd-review-note-wrap').hidden = true;
   $('hd-correction-wrap').hidden = true;
+  // A pending prescription is this case's decision: approving the case above it
+  // would leave the prescription unreleased, so that button steps aside and says
+  // where the real approval is.
+  const rxPending = Boolean(record.prescription && record.prescription.status === 'draft');
+  $('hd-approve').hidden = rxPending;
   $('hd-approve').disabled = record.status === 'approved';
   $('hd-request').disabled = record.status === 'approved';
+  $('hd-rx-note-line').hidden = !rxPending;
+}
+
+// The prescription draft, with every field editable. Approving here is the
+// clinical decision the case was waiting for: it releases the prescription to the
+// person and records who did it, in what version, and when.
+function drawRx() {
+  const record = state.selected;
+  const rx = record && record.prescription;
+  const box = $('hd-rx-panel');
+  if (!box) return;
+  if (!rx) { box.innerHTML = ''; return; }
+  const ar = lang === 'ar';
+  if (rx.status !== 'draft') {
+    box.innerHTML = `<section class="hd-card hd-rx" data-status="${esc(rx.status)}"><div class="hd-card-head"><h2>${esc(t('rxTitle'))}</h2>
+      <span class="hd-flag" data-flag="${rx.status === 'approved' ? 'normal' : 'high'}">${esc(rx.status === 'approved' ? t('rxApproved') : t('rxRejected'))}</span></div>
+      <p class="sub">${esc(rx.reviewed_by ? rx.reviewed_by.name : '')} · ${esc(when(rx.reviewed_at))}${rx.note ? ' · ' + esc(rx.note) : ''}</p></section>`;
+    return;
+  }
+  const fields = ['drug', 'dose', 'route', 'frequency', 'duration', 'notes'];
+  box.innerHTML = `<section class="hd-card hd-rx" data-status="draft"><div class="hd-card-head"><h2>${esc(t('rxTitle'))}</h2>
+  <span class="hd-flag" data-flag="unknown">${esc(ar ? 'مسودة' : 'draft')}</span></div>
+  <p class="sub">${esc(rx.basis || '')}</p>
+  <p class="sub">${esc(rx.prepared_by || '')}</p>
+  <ul class="hd-rx-items">${(rx.items || []).map((row, i) => `<li>${fields.map((f) => `<label><span class="sub">${esc(f)}</span>
+    <input data-rx="${i}" data-f="${f}" value="${esc(row[f] || '')}" aria-label="${esc(f)} ${i + 1}"></label>`).join('')}</li>`).join('')}</ul>
+  <div class="field" style="margin-top:12px"><label for="hd-rx-note">${esc(ar ? 'ملاحظة للصيدلي أو للمريض' : 'Note for the person or the pharmacy')}</label>
+    <textarea id="hd-rx-note" rows="2"></textarea></div>
+  <div class="actions" style="margin-top:10px">
+    <button class="btn small" type="button" data-rx-act="approved">${esc(ar ? 'اعتمد الروشتة' : 'Approve the prescription')}</button>
+    <button class="btn ghost small" type="button" data-rx-act="rejected">${esc(ar ? 'ارفض' : 'Refuse')}</button>
+  </div></section>`;
+
+  for (const button of box.querySelectorAll('[data-rx-act]')) {
+    button.addEventListener('click', async () => {
+      const decision = button.dataset.rxAct;
+      const note = ($('hd-rx-note') && $('hd-rx-note').value.trim()) || '';
+      if (decision === 'rejected' && !note) return say(ar ? 'اكتب سبب الرفض.' : 'Say why it is being refused.', true);
+      const items = [...box.querySelectorAll('[data-rx]')].reduce((acc, input) => {
+        const index = Number(input.dataset.rx);
+        acc[index] = acc[index] || {};
+        acc[index][input.dataset.f] = input.value.trim();
+        return acc;
+      }, []).filter(Boolean);
+      button.disabled = true;
+      const result = await api('/api/homz/clinic/prescription', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: record.id, decision, note, items }),
+      });
+      button.disabled = false;
+      if (!result.ok) return say(result.data.message || 'That decision was not saved.', true);
+      state.selected = result.data.case;
+      say(ar ? 'الروشتة اتسجلت.' : 'The prescription decision is saved.');
+      drawDetail();
+      await loadQueue();
+    });
+  }
 }
 
 function drawCorrections() {

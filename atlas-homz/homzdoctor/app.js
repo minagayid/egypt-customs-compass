@@ -6,7 +6,7 @@ const ar = lang === 'ar';
 
 const KEY = 'homzdoctor.case.v1';
 const $ = (id) => document.getElementById(id);
-const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false, screen: null };
+const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false, screen: null, aiConfigured: null, assessTried: new Set(), assessing: false };
 
 const live = $('hd-live');
 function say(message, bad) {
@@ -344,12 +344,19 @@ function showCase(record) {
   if ($('hd-head')) $('hd-head').hidden = true;
   $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record);
   const imageUrl = (i) => `/api/homz/image?id=${encodeURIComponent(record.id)}&n=${i}&token=${encodeURIComponent(state.token)}`;
-  $('hd-case').innerHTML = renderCase(record, { imageUrl });
+  $('hd-case').innerHTML = renderCase(record, { imageUrl, aiConfigured: state.aiConfigured });
   $('hd-corrections').hidden = record.status !== 'corrections';
   $('hd-poll').hidden = record.status !== 'waiting';
   $('hd-meta').textContent = `${t('preparedAt')} ${when(record.created_at)} · ${t('caseRef')} ${record.id.slice(0, 8)}`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (record.status === 'waiting') startPolling(); else stopPolling();
+  // The clinical check runs once per case by itself, because asking a worried
+  // person to find a button before anything is read is the wrong way round. It
+  // never runs twice for the same case, and it never blocks the case itself.
+  if (state.aiConfigured && !record.assessment && !state.assessTried.has(record.id)) {
+    state.assessTried.add(record.id);
+    setTimeout(() => runAssess(false), 300);
+  }
 }
 
 function startPolling() {
@@ -382,6 +389,56 @@ async function refresh(quiet) {
     if (!quiet) say(lang === 'ar' ? 'مش قادر يجيب الحالة دلوقتي.' : 'Could not reach the case right now.', true);
   }
 }
+
+/* --------------------------------------------------------- clinical check */
+async function runAssess(force) {
+  if (state.assessing || !state.id || !state.token) return;
+  state.assessing = true;
+  say(ar ? 'بيقرا الحالة…' : 'Reading the case…');
+  try {
+    const response = await fetch('/api/homz/assess', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: state.id, token: state.token, force: Boolean(force) }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) { say(data.message || t('assessmentFailed'), true); return; }
+    if (data.case) showCase(data.case);
+    say('');
+  } catch {
+    say(t('assessmentFailed'), true);
+  } finally {
+    state.assessing = false;
+  }
+}
+
+async function sendResults() {
+  const findings = [...document.querySelectorAll('#hd-case [data-finding]')]
+    .map((field) => ({ test: field.dataset.test, result: field.value.trim() }))
+    .filter((row) => row.result);
+  if (!findings.length) return say(ar ? 'اكتب نتيجة واحدة على الأقل.' : 'Type at least one result first.', true);
+  say(ar ? 'بيضيّق الاحتمالات…' : 'Narrowing with the results…');
+  try {
+    const response = await fetch('/api/homz/assess', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: state.id, token: state.token, stage: 'results', findings }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) { say(data.message || t('assessmentFailed'), true); return; }
+    if (data.case) showCase(data.case);
+    say('');
+  } catch {
+    say(t('assessmentFailed'), true);
+  }
+}
+
+$('hd-case').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-act]');
+  if (!button) return;
+  if (button.dataset.act === 'assess') runAssess(true);
+  if (button.dataset.act === 'narrow') sendResults();
+});
 
 /* -------------------------------------------------------------- actions */
 $('hd-form').addEventListener('submit', async (event) => {
@@ -460,7 +517,18 @@ $('hd-delete').addEventListener('click', async () => {
 $('hd-print').addEventListener('click', () => window.print());
 
 /* ----------------------------------------------------------------- boot */
+async function askConfigured() {
+  try {
+    const response = await fetch('/api/homz/assess', { cache: 'no-store' });
+    const data = await response.json();
+    state.aiConfigured = Boolean(data.configured);
+  } catch {
+    state.aiConfigured = null;
+  }
+}
+
 async function boot() {
+  await askConfigured();
   const saved = localStorage.getItem(KEY);
   if (saved) {
     try {

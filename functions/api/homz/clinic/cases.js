@@ -6,12 +6,24 @@ export async function onRequestGet({ request, env }) {
     const clinician = await currentClinician(env, request);
     if (!clinician) return fail(401, 'signed_out', 'Sign in to read the waiting list.');
     const records = await listCases(env);
+    // Urgent first, then what the screening flagged, then the rest, newest
+    // first inside each band. The queue is a queue for a reason.
+    const rank = (r) => {
+      const triage = r.triage && r.triage.level;
+      if (triage === 'emergency') return 3;
+      const assessed = r.assessment && r.assessment.severity_class;
+      if (triage === 'urgent' || assessed === 'emergency' || assessed === 'urgent') return 2;
+      return 1;
+    };
+    records.sort((a, b) => rank(b) - rank(a) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
     return json({
       clinician,
       counts: {
         waiting: records.filter((r) => r.status === 'waiting').length,
         approved: records.filter((r) => r.status === 'approved').length,
         corrections: records.filter((r) => r.status === 'corrections').length,
+        flagged: records.filter((r) => r.triage && r.triage.level && r.triage.level !== 'routine').length,
+        prescriptions: records.filter((r) => r.prescription && r.prescription.status === 'draft').length,
       },
       cases: records.map(caseSummary),
     });
