@@ -278,6 +278,171 @@
     say(L('cases_done', 'Cases downloaded.'), 'ok');
   });
 
+  /* Medicine suggestions. A product dictionary, not a clinical tool: it offers
+     the published name, strength and form for the word being typed, and says in
+     the same breath what it is not. The note above the list is part of the
+     answer, not a footer. */
+  function initDrugSuggest() {
+    var box = document.getElementById('hd-drug-list');
+    var note = document.getElementById('hd-drug-note');
+    if (!meds || !box || !note) return;
+    var shards = {}, meta = null, rows = [], active = -1, span = null, timer = null, seq = 0;
+    /* The note is also rendered into the page, so the sentence that qualifies a
+       suggestion survives a missing runtime string instead of leaving the list
+       standing alone. */
+    var noteDefault = note.innerHTML;
+    var STORE = '/data/drugs/us/';
+
+    function getJSON(url) {
+      return fetch(url, { credentials: 'omit' }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).catch(function () { return null; });
+    }
+
+    function noteHTML() {
+      var tpl = L('drug_note', '') || noteDefault;
+      var cov = meta && meta.coverage ? esc(meta.coverage) : L('none', 'not stated');
+      return tpl.replace('{coverage}', cov);
+    }
+
+    function close() {
+      rows = []; active = -1;
+      box.hidden = true; box.innerHTML = '';
+      note.hidden = true;
+      meds.setAttribute('aria-expanded', 'false');
+      meds.removeAttribute('aria-activedescendant');
+    }
+
+    function token() {
+      var v = meds.value;
+      var pos = meds.selectionStart == null ? v.length : meds.selectionStart;
+      var m = v.slice(0, pos).match(/([A-Za-z][A-Za-z0-9-]*)$/);
+      if (!m) return null;
+      return { text: m[1], start: pos - m[1].length, end: pos };
+    }
+
+    function strengthOf(r) {
+      /* openFDA writes strengths as "500 mg/1"; the trailing "/1" is packaging
+         bookkeeping, not part of the strength a clinician reads. */
+      return (r.ingredients || []).map(function (x) { return (x[1] || '').replace(/\/1$/, '').trim(); })
+        .filter(Boolean).join(' + ');
+    }
+
+    function label(r) {
+      /* Some listed names already carry the strength ("Metformin ER 500 mg"),
+         so do not print it twice. */
+      var g = r.generic_name || '', st = strengthOf(r);
+      var parts = [g];
+      if (st && g.toLowerCase().indexOf(st.toLowerCase()) < 0) parts.push(st);
+      if (r.dosage_form) parts.push(r.dosage_form);
+      return parts.filter(Boolean).join(' ');
+    }
+
+    function brandsOf(r) {
+      var g = (r.generic_name || '').toLowerCase();
+      return (r.brand_names || []).filter(function (b) { return b && b.toLowerCase() !== g; }).slice(0, 2);
+    }
+
+    function paint() {
+      if (!rows.length) { close(); return; }
+      box.innerHTML = rows.map(function (r, i) {
+        var brands = brandsOf(r);
+        /* The name is its own block and the brand its own line: a Latin brand run
+           left hanging off the last wrapped line reads as a centred row, even
+           when every line is flush to the right edge. */
+        return '<li role="option" id="hd-drug-opt-' + i + '" aria-selected="' + (i === active ? 'true' : 'false') + '" data-i="' + i + '">' +
+          '<span class="hd-drug-name"><bdi dir="ltr">' + esc(label(r)) + '</bdi></span>' +
+          (brands.length ? '<span class="hd-drug-brand"><bdi dir="ltr">' + esc(brands.join(', ')) + '</bdi></span>' : '') +
+          '</li>';
+      }).join('');
+      box.hidden = false;
+      note.innerHTML = noteHTML();
+      note.hidden = false;
+      meds.setAttribute('aria-expanded', 'true');
+      if (active >= 0) meds.setAttribute('aria-activedescendant', 'hd-drug-opt-' + active);
+      else meds.removeAttribute('aria-activedescendant');
+    }
+
+    function pick(i) {
+      var r = rows[i];
+      if (!r || !span) return;
+      var v = meds.value;
+      var insert = label(r);
+      meds.value = v.slice(0, span.start) + insert + v.slice(span.end);
+      var caret = span.start + insert.length;
+      meds.setSelectionRange(caret, caret);
+      close();
+      meds.focus();
+    }
+
+    function look(q) {
+      var pre = q.toLowerCase().slice(0, 2).replace(/[^a-z]/g, '');
+      var key = pre.length === 2 ? pre : 'xx';
+      var mine = ++seq;
+      var get = shards[key] ? Promise.resolve(shards[key]) : getJSON(STORE + 'g-' + key + '.json');
+      return get.then(function (list) {
+        if (list) shards[key] = list;
+        if (mine !== seq) return null;
+        if (!list) return [];
+        var ql = q.toLowerCase(), out = [];
+        for (var i = 0; i < list.length && out.length < 8; i++) {
+          var r = list[i], g = (r.generic_name || '').toLowerCase();
+          if (g.indexOf(ql) === 0) { out.push(r); continue; }
+          for (var b = 0; b < (r.brand_names || []).length; b++) {
+            if ((r.brand_names[b] || '').toLowerCase().indexOf(ql) === 0) { out.push(r); break; }
+          }
+        }
+        return out;
+      });
+    }
+
+    function onInput() {
+      var t = token();
+      span = t;
+      if (!t || t.text.length < 2) { close(); return; }
+      look(t.text).then(function (list) {
+        if (!list) return;
+        rows = list; active = -1;
+        if (!list.length) {
+          box.hidden = true; box.innerHTML = '';
+          note.innerHTML = noteHTML() + ' ' + esc(L('drug_none', ''));
+          note.hidden = false;
+          meds.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        paint();
+      });
+    }
+
+    meds.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(onInput, 120);
+    });
+    meds.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        active = e.key === 'ArrowDown'
+          ? Math.min(rows.length - 1, active + 1)
+          : Math.max(0, active - 1);
+        paint();
+      } else if (e.key === 'Enter' && active >= 0) {
+        e.preventDefault(); pick(active);
+      } else if (e.key === 'Escape') {
+        close();
+      }
+    });
+    box.addEventListener('mousedown', function (e) {
+      var li = e.target.closest ? e.target.closest('li[data-i]') : null;
+      if (li) { e.preventDefault(); pick(Number(li.getAttribute('data-i'))); }
+    });
+    meds.addEventListener('blur', function () { setTimeout(close, 150); });
+
+    getJSON(STORE + 'index.json').then(function (d) { meta = d; });
+  }
+
+  initDrugSuggest();
+
   paintCases();
   paintHint();
   if (restore()) say(L('restored', 'Draft restored from this device.'), '');

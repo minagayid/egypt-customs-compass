@@ -227,6 +227,41 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         else:
             z.write(path, name)
 
+    # Tariff stores the customs page reads: the manifest plus the stores it names.
+    # A jurisdiction with no store is simply absent, and the page says so. Only what the
+    # manifest lists is copied, so crawl state and part files never reach the bundle.
+    tariffs = root / 'data' / 'tariffs'
+    if (tariffs / 'index.json').is_file():
+        z.write(tariffs / 'index.json', 'data/tariffs/index.json')
+        manifest = json.loads((tariffs / 'index.json').read_text(encoding='utf-8'))
+        for store in manifest.get('stores', []):
+            store_dir = tariffs / store['path']
+            for chapter in store.get('chapters') or []:
+                chapter_path = store_dir / 'chapters' / f'ch-{chapter}.json'
+                if not chapter_path.is_file():
+                    raise SystemExit(
+                        f'manifest advertises {store["jurisdiction"]} chapter {chapter} '
+                        f'but {chapter_path} is not in the tree; commit the store or '
+                        'rebuild the manifest from what is on disk')
+            for path in sorted(store_dir.rglob('*.json')):
+                z.write(path, 'data/tariffs/' + store['path'] + '/' + str(path.relative_to(store_dir)))
+
+    drugs = root / 'data' / 'drugs'
+    if drugs.is_dir():
+        for store_dir in sorted(p for p in drugs.iterdir() if p.is_dir()):
+            index_path = store_dir / 'index.json'
+            if not index_path.is_file():
+                continue
+            index = json.loads(index_path.read_text(encoding='utf-8'))
+            for shard in (index.get('shards') or {}).values():
+                if not (store_dir / shard).is_file():
+                    raise SystemExit(
+                        f'drug store {store_dir.name} lists shard {shard} in its index '
+                        'but the file is not in the tree')
+            z.write(index_path, 'data/drugs/' + store_dir.name + '/index.json')
+            for shard in (index.get('shards') or {}).values():
+                z.write(store_dir / shard, 'data/drugs/' + store_dir.name + '/' + shard)
+
     # Icons, share card. robots.txt is written below so the build owns it.
     static = root / 'site-static'
     for path in sorted(static.rglob('*')):

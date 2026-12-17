@@ -206,7 +206,9 @@ def demo_homzdoctor(t):
           <button type="button" data-v="tired" aria-pressed="false">{t['sym7']}</button>
         </div></div>
       <div class="field" style="margin-top:14px"><label for="hd-meds">{t['meds_label']}</label>
-        <textarea id="hd-meds" placeholder="{t['meds_ph']}"></textarea></div>
+        <textarea id="hd-meds" placeholder="{t['meds_ph']}" aria-autocomplete="list" aria-controls="hd-drug-list" aria-expanded="false"></textarea>
+        <ul id="hd-drug-list" class="hd-drugs" role="listbox" aria-label="{t['drug_list_label']}" hidden></ul>
+        <div id="hd-drug-note" class="hd-drug-note" hidden>{t['drug_note']}</div></div>
       <div class="row two" style="margin-top:14px">
         <div class="field"><label for="hd-allergy">{t['allergy_label']}</label><input id="hd-allergy" type="text" autocomplete="off"></div>
         <div class="field"><label for="hd-history">{t['history_label']}</label><input id="hd-history" type="text" autocomplete="off"></div>
@@ -318,6 +320,11 @@ def demo_procad(t):
 def demo_customs(t):
     return f'''
 <div class="tool">
+  <div class="field" style="margin-bottom:10px">
+    <label for="cc-dest">{t['dest_label']}</label>
+    <select id="cc-dest"></select>
+  </div>
+  <p class="sub" id="cc-attrib" aria-live="polite">{t['eg_note']}</p>
   <div class="searchrow">
     <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}" aria-label="{t['code_label']}">
   </div>
@@ -329,8 +336,10 @@ def demo_customs(t):
     <dl class="kv">
       <dt>{t['r_code']}</dt><dd><span id="cc-r-code" class="mono"></span></dd>
       <dt>{t['r_desc']}</dt><dd id="cc-r-desc"></dd>
-      <dt>{t['r_rate']}</dt><dd id="cc-r-rate"></dd>
-      <dt>{t['r_eff']}</dt><dd id="cc-r-eff"></dd>
+      <dt id="cc-l-rate">{t['r_rate']}</dt><dd id="cc-r-rate"></dd>
+      <dt id="cc-l-origin" hidden>{t['r_origin']}</dt><dd id="cc-r-origin" hidden></dd>
+      <dt id="cc-l-eff">{t['r_eff']}</dt><dd id="cc-r-eff"></dd>
+      <dt id="cc-l-status" hidden>{t['r_status']}</dt><dd id="cc-r-status" hidden></dd>
       <dt>{t['r_seen']}</dt><dd id="cc-r-seen"></dd>
     </dl>
     <p class="status" id="cc-r-links" style="margin-top:10px"></p>
@@ -339,7 +348,7 @@ def demo_customs(t):
     <button class="btn small" id="cc-add" type="button">{t['add_line']}</button>
     <button class="btn ghost small" id="cc-download" type="button">{t['download']}</button>
   </div>
-  <details class="adv">
+  <details class="adv" id="cc-value-block">
     <summary>{t['value_title']} <span class="adv-note">{t['value_note']}</span></summary>
     <div class="adv-body">
       <div class="row three">
@@ -483,6 +492,8 @@ PROJECTS = [
         worse_label='Worse with', better_label='Better with', symptoms_label='Anything else going on',
         sym1='Fever', sym2='Cough', sym3='Swelling', sym4='Rash', sym5='Dizziness', sym6='Vomiting', sym7='Unusual tiredness',
         meds_label='Medicines taken now', meds_ph='Name, dose and how often, one per line',
+        drug_list_label='Medicine name suggestions',
+        drug_note='Names only. A product dictionary from the U.S. FDA <bdi dir="ltr">openFDA</bdi> drug directory, snapshot <bdi dir="ltr">{coverage}</bdi>. This is not clinical guidance: no dosing, no indications, no interactions, no advice, and nothing here is checked against this case. Brand names are U.S. ones; Egyptian trade names differ, so read the box. <bdi dir="ltr">openFDA</bdi> states its data is not validated for clinical decisions. <bdi dir="ltr">openFDA</bdi> data is public domain under <bdi dir="ltr">CC0 1.0</bdi>, which is what lets us publish it. <bdi dir="ltr">RxCUI</bdi> codes courtesy of the U.S. National Library of Medicine; <bdi dir="ltr">NLM</bdi> is not responsible for this product and does not endorse it.',
         allergy_label='Allergies', history_label='Long-term conditions',
         have_label='What you already have', h1='Photos', h2='Lab or test results', h3='A list of medicines', h4='Past history',
         build='Build summary', reset='Reset', out_title='Summary to hand over', copy='Copy summary', download='Download .txt', print='Print',
@@ -508,6 +519,8 @@ PROJECTS = [
         worse_label='بيزيد مع', better_label='بيخف مع', symptoms_label='في حاجة تانية',
         sym1='سخونية', sym2='كحة', sym3='تورم', sym4='طفح', sym5='دوخة', sym6='ترجيع', sym7='تعب غير معتاد',
         meds_label='أدوية بتاخدها دلوقتي', meds_ph='الاسم والجرعة وكل قد إيه، كل واحد في سطر',
+        drug_list_label='اقتراحات أسماء أدوية',
+        drug_note='أسماء بس. قاموس منتجات من دليل الأدوية بتاع إدارة الغذاء والدواء الأمريكية <bdi dir="ltr">openFDA</bdi>، نسخة <bdi dir="ltr">{coverage}</bdi>. ده مش إرشاد طبي: مفيش جرعات، ولا دواعي استعمال، ولا تداخلات، ولا نصايح، ومفيش حاجة هنا متطابقة مع الحالة دي. الأسماء التجارية أمريكية؛ الأسماء التجارية المصرية مختلفة، فاقرا العلبة. <bdi dir="ltr">openFDA</bdi> بتقول إن بياناتها مش متحققة عشان قرارات طبية. بيانات <bdi dir="ltr">openFDA</bdi> ملك عام تحت <bdi dir="ltr">CC0 1.0</bdi>، وده اللي بيسمح لنا ننشرها. أكواد <bdi dir="ltr">RxCUI</bdi> من المكتبة الوطنية الأمريكية للطب؛ <bdi dir="ltr">NLM</bdi> مش مسؤولة عن المنتج ده ومش بتوصي بيه.',
         allergy_label='حساسية', history_label='أمراض مزمنة',
         have_label='إيه اللي معاك دلوقتي', h1='صور', h2='تحاليل أو نتايج', h3='قايمة أدوية', h4='تاريخ مرضي',
         build='طلّع الملخّص', reset='إعادة', out_title='ملخّص للتسليم', copy='انسخ الملخّص', download='نزّل ملف نصي', print='اطبع',
@@ -574,8 +587,32 @@ PROJECTS = [
      eyebrow='Trade and customs', h1='Customs Compass', lede='Pick a commodity code, read the published rate with the gazette page it came from, and work out the customs value from invoice, freight and insurance. Add the lines of a shipment to one worksheet and take it away as a CSV. No duty total, no checkout.',
      tags=['Official data', 'No estimate'], t=dict(demo_title='Tariff worksheet', src='customs.gov.eg',
         code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only lines read from the published tariff.',
+        dest_label='Importing country',
+        eg_note='Egypt: five checked sample lines against Egyptian Customs. A lookup opens the authority\u2019s own page.',
+        comp_duty='Import duty', comp_vat='VAT',
+        scope_as_published='as published', scope_most_favoured_nation='most-favoured-nation',
+        loaded_note='Loaded: {n} in {chapters}. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
+        loaded_partial_note='Loaded so far: {n} in {chapters}, and the rest of the schedule is not read yet. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
+        source_tag='Source tag <bdi dir="ltr">{tag}</bdi>.',
+        extract_dated='Extract from the published tariff taken {date} at {time}',
+        extract_headings='Headings covered: {list}',
+        extract_chapters='Chapters covered: {list}',
+        extract_named='Published extract: {tag}',
+        chapter_not_covered='Chapter {chapter} is not in this store, which holds {n} lines across chapters {chapters}. That is our coverage, not a statement about the tariff: a code outside it is not covered here, and no rate is substituted.',
+        not_loaded_title='No schedule loaded for this country',
+        not_loaded_body='We have not loaded an official schedule for {country} yet, and we do not show an HS6 rate we may not publish.',
+        prefix_note='The duty is set at the eight-digit line {code}; that is the rate shown.',
+        no_desc='No description for this line in this extract; the code is the publisher\u2019s identifier.',
+        not_found='That code is not in the loaded chapter. No rate is substituted for it.',
+        cite_label='Citation',
+        store_hint='Type a code, then pick the line you want.',
+     drug_list_label='Medicine name suggestions',
+     drug_note='Names only. A product dictionary from the U.S. FDA <bdi dir="ltr">openFDA</bdi> drug directory, snapshot <bdi dir="ltr">{coverage}</bdi>. This is not clinical guidance: no dosing, no indications, no interactions, no advice, and nothing here is checked against this case. Brand names are U.S. ones; Egyptian trade names differ, so read the box. <bdi dir="ltr">openFDA</bdi> states its data is not validated for clinical decisions. <bdi dir="ltr">openFDA</bdi> data is public domain under <bdi dir="ltr">CC0 1.0</bdi>, which is what lets us publish it. <bdi dir="ltr">RxCUI</bdi> codes courtesy of the U.S. National Library of Medicine; <bdi dir="ltr">NLM</bdi> is not responsible for this product and does not endorse it.',
+     drug_none='No name in the dictionary starts with that. Type it as free text; a product missing from the dictionary is not evidence it does not exist.',
         inv='Invoice value (EGP)', frt='Freight (EGP)', ins='Insurance (EGP)',
         rate_title='Published rate for this code', r_code='Code', r_desc='Description', r_rate='Ordinary import rate', r_eff='Gazette effective from', r_seen='Rate read on',
+        r_rate_pref='Preferential rate', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
+        origin_only='{scope} only', origin_all='All origins', in_force='In force', not_in_force='Not yet in force, from {date}',
         value_title='Customs value (CIF)', value_note='invoice, freight, insurance', v_inv='Invoice', v_frt='Freight', v_ins='Insurance', v_cif='Customs value',
         no_duty='The duty amount is not calculated here. It depends on the declaration and the assessment, and this page will not guess it.',
         missing_title='What a declaration still needs',
@@ -598,8 +635,28 @@ PROJECTS = [
      eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع صفحة الجريدة اللي جه منها، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. مفيش إجمالي جمارك ومفيش دفع.',
      tags=['بيانات رسمية', 'من غير تقدير'], t=dict(demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
         code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
+        dest_label='بلد الاستيراد',
+        eg_note='مصر: خمسة بنود موثّقة مقارنة بمصلحة الجمارك، والاستعلام المباشر يفتح موقع المصلحة.',
+     comp_duty='ضريبة الوارد', comp_vat='ضريبة القيمة المضافة',
+     scope_as_published='كما نُشر', scope_most_favoured_nation='الدولة الأولى بالرعاية',
+        loaded_note='محمّل: {n} في {chapters}. الإصدار ساري من {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
+        loaded_partial_note='محمّل لحد دلوقتي: {n} في {chapters}، والباقي من التعريفة لسه ما اتقراش. الإصدار ساري من {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
+        source_tag='وسم المصدر <bdi dir="ltr">{tag}</bdi>.',
+        chapter_not_covered='الفصل {chapter} مش في المخزن ده، اللي فيه {n} بند في الفصول {chapters}. دي تغطيتنا، مش كلام عن التعريفة: أي كود براها مش مغطّى هنا، ومش بنحط رسم بديل.',
+        not_loaded_title='لا توجد جدولة محمّلة لهذا البلد',
+        not_loaded_body='لم نحمّل جدولة رسمية لـ{country} بعد، ولن نعرض بند HS6 قد لا يُسمح لنا بنشره.',
+        prefix_note='الرسم معرّف عند البند {code} من ثمانية أرقام، وهو ما نعرضه.',
+        no_desc='لا يوجد وصف لهذا البند في هذه النسخة؛ الكود هو المعرّف المنشور.',
+        not_found='البند مش موجود في الفصل المحمّل. مش بنحط رسم بديل.',
+        cite_label='الاستشهاد',
+        store_hint='اكتب كود، وبعدين اختار البند اللي عايزه.',
+     drug_list_label='اقتراحات أسماء أدوية',
+     drug_note='أسماء بس. قاموس منتجات من دليل الأدوية بتاع إدارة الغذاء والدواء الأمريكية <bdi dir="ltr">openFDA</bdi>، نسخة <bdi dir="ltr">{coverage}</bdi>. ده مش إرشاد طبي: مفيش جرعات، ولا دواعي استعمال، ولا تداخلات، ولا نصايح، ومفيش حاجة هنا متطابقة مع الحالة دي. الأسماء التجارية أمريكية؛ الأسماء التجارية المصرية مختلفة، فاقرا العلبة. <bdi dir="ltr">openFDA</bdi> بتقول إن بياناتها مش متحققة عشان قرارات طبية. بيانات <bdi dir="ltr">openFDA</bdi> ملك عام تحت <bdi dir="ltr">CC0 1.0</bdi>، وده اللي بيسمح لنا ننشرها. أكواد <bdi dir="ltr">RxCUI</bdi> من المكتبة الوطنية الأمريكية للطب؛ <bdi dir="ltr">NLM</bdi> مش مسؤولة عن المنتج ده ومش بتوصي بيه.',
+     drug_none='مفيش اسم في القاموس بيبدأ بكده. اكتبه نص عادي؛ منتج مش موجود في القاموس مش معناه إنه مش موجود.',
         inv='قيمة الفاتورة (جنيه)', frt='الشحن (جنيه)', ins='التأمين (جنيه)',
         rate_title='السعر المنشور للبند ده', r_code='البند', r_desc='الوصف', r_rate='سعر الاستيراد العادي', r_eff='الجريدة سارية من', r_seen='السعر اتقرا في',
+        r_rate_pref='سعر تفضيلي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
+        origin_only='{scope} فقط', origin_all='كل المناشئ', in_force='ساري', not_in_force='لم يسري بعد، من {date}',
         value_title='القيمة الجمركية (سيف)', value_note='الفاتورة، الشحن، التأمين', v_inv='الفاتورة', v_frt='الشحن', v_ins='التأمين', v_cif='القيمة الجمركية',
         no_duty='قيمة الضريبة مش محسوبة هنا. بتتحدد بالإقرار والتقييم، والصفحة دي مش هتخمّنها.',
         missing_title='الإقرار لسه محتاج إيه',
@@ -846,7 +903,9 @@ I18N = {
      case_saved='Case saved on this device.', case_saved_full='Case saved. The oldest of the ten was removed to keep ten.',
      cases_empty='No saved cases yet.', cases_done='Cases downloaded.', cases_filename='atlas-homzdoctor-cases.txt',
      cases_footer='Saved in one browser only. Not a diagnosis and not medical advice.',
-     hint_missing='Still needed for a summary: {v}', hint_ready='Everything a summary needs is filled in.'),
+     hint_missing='Still needed for a summary: {v}', hint_ready='Everything a summary needs is filled in.',
+     drug_list_label='Medicine name suggestions', drug_note='Names only. A product dictionary from the U.S. FDA <bdi dir="ltr">openFDA</bdi> drug directory, snapshot <bdi dir="ltr">{coverage}</bdi>. This is not clinical guidance: no dosing, no indications, no interactions, no advice, and nothing here is checked against this case. Brand names are U.S. ones; Egyptian trade names differ, so read the box. <bdi dir="ltr">openFDA</bdi> states its data is not validated for clinical decisions. <bdi dir="ltr">openFDA</bdi> data is public domain under <bdi dir="ltr">CC0 1.0</bdi>, which is what lets us publish it. <bdi dir="ltr">RxCUI</bdi> codes courtesy of the U.S. National Library of Medicine; <bdi dir="ltr">NLM</bdi> is not responsible for this product and does not endorse it.',
+     drug_none='No name in the dictionary starts with that. Type it as free text; a product missing from the dictionary is not evidence it does not exist.'),
    'ar': dict(need='ضيف الفئة العمرية والشكوى الأساسية الأول.', built='الملخّص جاهز. مفيش حاجة طلعت من الصفحة دي.',
      copy='اتنسخ الملخّص.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', reset='اتفضّى.',
      h_age='الفئة العمرية', h_concern='الشكوى الأساسية', h_dur='المدة', h_notes='ملاحظات', h_have='المرفق', h_missing='لسه ناقص',
@@ -860,7 +919,9 @@ I18N = {
      case_saved='الحالة اتحفظت على الجهاز ده.', case_saved_full='الحالة اتحفظت. أقدم واحدة من العشر اتشالت عشان يفضلوا عشرة.',
      cases_empty='مفيش حالات محفوظة لسه.', cases_done='الحالات اتنزّلت.', cases_filename='atlas-homzdoctor-cases.txt',
      cases_footer='محفوظة في متصفح واحد بس. مش تشخيص ولا نصيحة طبية.',
-     hint_missing='لسه محتاج للملخّص: {v}', hint_ready='كل اللي الملخّص محتاجه متملّي.')},
+     hint_missing='لسه محتاج للملخّص: {v}', hint_ready='كل اللي الملخّص محتاجه متملّي.',
+     drug_list_label='اقتراحات أسماء أدوية', drug_note='أسماء بس. قاموس منتجات من دليل الأدوية بتاع إدارة الغذاء والدواء الأمريكية <bdi dir="ltr">openFDA</bdi>، نسخة <bdi dir="ltr">{coverage}</bdi>. ده مش إرشاد طبي: مفيش جرعات، ولا دواعي استعمال، ولا تداخلات، ولا نصايح، ومفيش حاجة هنا متطابقة مع الحالة دي. الأسماء التجارية أمريكية؛ الأسماء التجارية المصرية مختلفة، فاقرا العلبة. <bdi dir="ltr">openFDA</bdi> بتقول إن بياناتها مش متحققة عشان قرارات طبية. بيانات <bdi dir="ltr">openFDA</bdi> ملك عام تحت <bdi dir="ltr">CC0 1.0</bdi>، وده اللي بيسمح لنا ننشرها. أكواد <bdi dir="ltr">RxCUI</bdi> من المكتبة الوطنية الأمريكية للطب؛ <bdi dir="ltr">NLM</bdi> مش مسؤولة عن المنتج ده ومش بتوصي بيه.',
+     drug_none='مفيش اسم في القاموس بيبدأ بكده. اكتبه نص عادي؛ منتج مش موجود في القاموس مش معناه إنه مش موجود.')},
  'procad': {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
      closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',
@@ -889,18 +950,66 @@ I18N = {
  'customs': {
    'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
      partial='Fill invoice, freight and insurance to see the customs value.', missing='{n} items still open', allset='Every item on the checklist is ticked.',
-     egp='{v} EGP', nomatch='No line in the recorded set matches that.', count='{n} lines recorded', picked='{code} selected.',
-     show_all='Show all {n} lines', matches='{n} matching lines',
+     egp='{v} EGP', nomatch='No line in the recorded set matches that.', count='{n} recorded', picked='{code} selected.',
+     show_all='Show all {n}', matches='{n}',
      download='Line note downloaded.', downloadname='atlas-tariff-line.txt',
      added='Line added to the worksheet.', removed='Line removed.', csvdone='Worksheet downloaded as CSV.',
-     csvname='atlas-tariff-worksheet.csv', remove='Remove'),
+     csvname='atlas-tariff-worksheet.csv', remove='Remove',
+     dest_label='Importing country',
+     eg_note='Egypt: five checked sample lines against Egyptian Customs. A lookup opens the authority\u2019s own page.',
+     loaded_note='Loaded: {n} in {chapters}. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
+     loaded_partial_note='Loaded so far: {n} in {chapters}, and the rest of the schedule is not read yet. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
+     source_tag='Source tag <bdi dir="ltr">{tag}</bdi>.',
+     extract_dated='Extract from the published tariff taken {date} at {time}',
+     extract_headings='Headings covered: {list}',
+     extract_chapters='Chapters covered: {list}',
+     extract_named='Published extract: {tag}',
+     chapter_not_covered='Chapter {chapter} is not in this store, which holds {n} lines across chapters {chapters}. That is our coverage, not a statement about the tariff: a code outside it is not covered here, and no rate is substituted.',
+     not_loaded_title='No schedule loaded for this country',
+     not_loaded_body='We have not loaded an official schedule for {country} yet, and we do not show an HS6 rate we may not publish.',
+     prefix_note='The duty is set at the eight-digit line {code}; that is the rate shown.',
+     no_desc='No description for this line in this extract; the code is the publisher\u2019s identifier.',
+     not_found='That code is not in the loaded chapter. No rate is substituted for it.',
+     store_hint='Type a code, then pick the line you want.',
+     drug_list_label='Medicine name suggestions',
+     drug_note='Names only. A product dictionary from the U.S. FDA <bdi dir="ltr">openFDA</bdi> drug directory, snapshot <bdi dir="ltr">{coverage}</bdi>. This is not clinical guidance: no dosing, no indications, no interactions, no advice, and nothing here is checked against this case. Brand names are U.S. ones; Egyptian trade names differ, so read the box. <bdi dir="ltr">openFDA</bdi> states its data is not validated for clinical decisions. <bdi dir="ltr">openFDA</bdi> data is public domain under <bdi dir="ltr">CC0 1.0</bdi>, which is what lets us publish it. <bdi dir="ltr">RxCUI</bdi> codes courtesy of the U.S. National Library of Medicine; <bdi dir="ltr">NLM</bdi> is not responsible for this product and does not endorse it.',
+     drug_none='No name in the dictionary starts with that. Type it as free text; a product missing from the dictionary is not evidence it does not exist.',
+     r_rate_pref='Preferential rate', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
+     origin_only='{scope} only', origin_all='All origins', in_force='In force',
+     not_in_force='Not yet in force, from {date}',
+     comp_duty='Import duty', comp_vat='VAT',
+     scope_as_published='as published'),
    'ar': dict(pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
      partial='املا الفاتورة والشحن والتأمين عشان تشوف القيمة الجمركية.', missing='{n} بند لسه مفتوح', allset='كل بنود القايمة متأشّرة.',
-     egp='{v} جنيه', nomatch='مفيش بند في المسجّل بيطابق ده.', count='{n} بند مسجّل', picked='اتختار {code}.',
-     show_all='اعرض كل الـ {n} بند', matches='{n} بند مطابق',
+     egp='{v} جنيه', nomatch='مفيش بند في المسجّل بيطابق ده.', count='{n} مسجّل', picked='اتختار {code}.',
+     show_all='اعرض كل الـ {n}', matches='{n}',
      download='مذكرة البند اتنزّلت.', downloadname='atlas-tariff-line.txt',
      added='البند اتضاف لورقة العمل.', removed='البند اتشال.', csvdone='ورقة العمل اتنزّلت CSV.',
-     csvname='atlas-tariff-worksheet.csv', remove='شيل')},
+     csvname='atlas-tariff-worksheet.csv', remove='شيل',
+     dest_label='بلد الاستيراد',
+     eg_note='مصر: خمسة بنود موثّقة مقارنة بمصلحة الجمارك، والاستعلام المباشر يفتح موقع المصلحة.',
+     loaded_note='محمّل: {n} في {chapters}. الإصدار ساري من {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
+     loaded_partial_note='محمّل لحد دلوقتي: {n} في {chapters}، والباقي من التعريفة لسه ما اتقراش. الإصدار ساري من {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
+     source_tag='وسم المصدر <bdi dir="ltr">{tag}</bdi>.',
+     extract_dated='مقتطف من التعريفة المنشورة بتاريخ {date} الساعة {time}',
+     extract_headings='البنود الرئيسية المغطّاة: {list}',
+     extract_chapters='الفصول المغطّاة: {list}',
+     extract_named='المقتطف المنشور: {tag}',
+     chapter_not_covered='الفصل {chapter} مش في المخزن ده، اللي فيه {n} بند في الفصول {chapters}. دي تغطيتنا، مش كلام عن التعريفة: أي كود براها مش مغطّى هنا، ومش بنحط رسم بديل.',
+     not_loaded_title='لا توجد جدولة محمّلة لهذا البلد',
+     not_loaded_body='لم نحمّل جدولة رسمية لـ{country} بعد، ولن نعرض بند HS6 قد لا يُسمح لنا بنشره.',
+     prefix_note='الرسم معرّف عند البند {code} من ثمانية أرقام، وهو ما نعرضه.',
+     no_desc='لا يوجد وصف لهذا البند في هذه النسخة؛ الكود هو المعرّف المنشور.',
+     not_found='البند مش موجود في الفصل المحمّل. مش بنحط رسم بديل.',
+     store_hint='اكتب كود، وبعدين اختار البند اللي عايزه.',
+     drug_list_label='اقتراحات أسماء أدوية',
+     drug_note='أسماء بس. قاموس منتجات من دليل الأدوية بتاع إدارة الغذاء والدواء الأمريكية <bdi dir="ltr">openFDA</bdi>، نسخة <bdi dir="ltr">{coverage}</bdi>. ده مش إرشاد طبي: مفيش جرعات، ولا دواعي استعمال، ولا تداخلات، ولا نصايح، ومفيش حاجة هنا متطابقة مع الحالة دي. الأسماء التجارية أمريكية؛ الأسماء التجارية المصرية مختلفة، فاقرا العلبة. <bdi dir="ltr">openFDA</bdi> بتقول إن بياناتها مش متحققة عشان قرارات طبية. بيانات <bdi dir="ltr">openFDA</bdi> ملك عام تحت <bdi dir="ltr">CC0 1.0</bdi>، وده اللي بيسمح لنا ننشرها. أكواد <bdi dir="ltr">RxCUI</bdi> من المكتبة الوطنية الأمريكية للطب؛ <bdi dir="ltr">NLM</bdi> مش مسؤولة عن المنتج ده ومش بتوصي بيه.',
+     drug_none='مفيش اسم في القاموس بيبدأ بكده. اكتبه نص عادي؛ منتج مش موجود في القاموس مش معناه إنه مش موجود.',
+     r_rate_pref='سعر تفضيلي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
+     origin_only='{scope} فقط', origin_all='كل المناشئ', in_force='ساري',
+     not_in_force='لم يسري بعد، من {date}',
+     comp_duty='ضريبة الوارد', comp_vat='ضريبة القيمة المضافة',
+     scope_as_published='كما نُشر')},
 }
 
 def project_page(lang, p):
