@@ -484,7 +484,7 @@ PROJECTS = [
  dict(key='homzdoctor', icon='homzdoctor', js='homzdoctor.js',
    en=dict(name='HomzDoctor', cat='Case intake', short='A few answers become one clean summary to hand to a clinician.',
      eyebrow='Structured intake', h1='HomzDoctor', lede='A structured intake that turns a few answers into one clean summary you can hand to a clinician. It is a sample form, and it says so.',
-     tags=['Sample form', 'Works offline'], t=dict(demo_title='Case intake', offline='offline · sample',
+     tags=['Sample form', 'Works offline'], t=dict(demo_title='Case intake', app_note='The intake form and the clinician page are in English and Arabic only. Everything else on this page is in your language.', offline='offline · sample',
         age_label='Age band', age1='0–1', age2='2–11', age3='12–17', age4='18–64', age5='65+',
         sex_label='Sex', sex_f='Female', sex_m='Male', sex_n='Rather not say',
         main_label='Main concern', main_ph='knee pain when climbing stairs', dur_label='How long',
@@ -511,7 +511,7 @@ PROJECTS = [
        ('Where the data comes from', ['The answers you type. Nothing else. There is no external service behind this page.'])]),
      ar=dict(name='HomzDoctor', cat='استمارة حالة', short='شوية إجابات بيبقوا ملخّص واحد نضيف تسلّمه للدكتور.',
      eyebrow='استمارة منظّمة', h1='HomzDoctor', lede='استمارة منظّمة بتحوّل كام إجابة لملخّص واحد نضيف تسلّمه للطبيب. دي استمارة نموذج، وبتقول كده بصراحة.',
-     tags=['استمارة نموذج', 'بتشتغل أوفلاين'], t=dict(demo_title='استمارة الحالة', offline='أوفلاين · نموذج',
+     tags=['استمارة نموذج', 'بتشتغل أوفلاين'], t=dict(app_note='استمارة الحالة وصفحة الدكتور بالإنجليزي والعربي بس. باقي الصفحة بلغتك.', demo_title='استمارة الحالة', offline='أوفلاين · نموذج',
         age_label='الفئة العمرية', age1='٠‎–‎١', age2='٢‎–‎١١', age3='١٢‎–‎١٧', age4='١٨‎–‎٦٤', age5='+٦٥',
         sex_label='النوع', sex_f='أنثى', sex_m='ذكر', sex_n='مش عايز أقول',
         main_label='الشكوى الأساسية', main_ph='وجع في الركبة وقت طلوع السلالم', dur_label='بقالها قد إيه',
@@ -1159,9 +1159,12 @@ def project_page(lang, p):
     # language links to them where they are.
     if p['key'] == 'homzdoctor':
         a1, a2 = CTA[lang]['homzdoctor']
+        # The app is English and Arabic only, so the reader is told before they
+        # land there rather than after.
         cta = (f'<div class="actions" style="margin-top:16px">'
                f'<a class="btn" href="/homzdoctor/app/">{a1}</a>'
-               f'<a class="btn ghost" href="/homzdoctor/clinic/">{a2}</a></div>')
+               f'<a class="btn ghost" href="/homzdoctor/clinic/">{a2}</a></div>'
+               f'<p class="note-inline" style="margin-top:8px">{t["app_note"]}</p>')
     elif p['key'] == 'procad':
         a1 = CTA[lang]['procad'][0]
         cta = (f'<div class="actions" style="margin-top:16px">'
