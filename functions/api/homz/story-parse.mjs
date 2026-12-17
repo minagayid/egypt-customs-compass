@@ -104,6 +104,31 @@ export function readStory(text) {
     }
   }
 
+  // Age is read before duration, because "I am 55 years old" carries a unit and
+  // the duration pass would take 55 years as how long the symptom has lasted.
+  // A duration preposition in front of the number keeps it out of the age rule.
+  const AGE_CUES = new Set(['عندي', 'عنده', 'عندها', 'عمره', 'عمرها', 'سن', 'عمر', 'am', 'is', 'are', 'aged']);
+  const DURATION_CUES = new Set(['for', 'من', 'بقالي', 'بقاله', 'بقالها', 'since', 'over', 'about', 'خلال', 'في', 'in']);
+  for (let i = 0; i < words.length; i++) {
+    if (used[i] || !/^\d{1,3}$/.test(words[i])) continue;
+    const years = Number(words[i]);
+    if (years < 0 || years > 120) continue;
+    const before = words[i - 1];
+    const after = words[i + 1];
+    const cueBefore = AGE_CUES.has(before);
+    const yearsOld = YEAR_UNITS.has(after) && words[i + 2] === 'old';
+    const englishAfter = after === 'yo' || after === 'yrs';
+    const bareYears = YEAR_UNITS.has(after) && !DURATION_CUES.has(before);
+    if (!cueBefore && !yearsOld && !englishAfter && !bareYears) continue;
+    if (!cueBefore && DURATION_CUES.has(before)) continue;
+    read.age = { band: bandForAge(years), years, source: words.slice(Math.max(0, i - 1), i + 2).join(' ') };
+    used[i] = true;
+    break;
+  }
+  if (!read.age && words.some((word) => ['رضيع', 'رضيعه', 'بيبي', 'مولود', 'newborn', 'infant'].some((cue) => wordMatches(word, cue)))) {
+    read.age = { band: '0-1', years: null, source: 'رضيع' };
+  }
+
   // Duration. "من امبارح" and "today" are read first because they are exact and
   // because a sentence can carry both them and an appointment ("موعدي بعد ٣
   // شهور"), and the appointment is not how long the symptom has been there.
@@ -113,7 +138,7 @@ export function readStory(text) {
   }
 
   // A number after "بعد" is time still to come, not time gone by.
-  const FUTURE = new Set(['بعد', 'after', 'خلال', 'within', 'كمان', 'in']);
+  const FUTURE = new Set(['بعد', 'after', 'خلال', 'within', 'كمان']);
 
   // "اسبوعين" and "شهرين" carry both the number and the unit in one word, so
   // they are read before the number-and-unit pass.
@@ -144,6 +169,10 @@ export function readStory(text) {
     // A number that follows "عندي" or "عمره" is an age, not a duration.
     if (['عندي', 'عنده', 'عندها', 'عمره', 'عمرها', 'سن'].includes(before)) continue;
     if (FUTURE.has(before)) continue;
+    // "appointment in two months" is time still to come; "weight loss in two
+    // months" is how long it has been going on. The word before the number
+    // decides which, so the appointment has to be in earshot.
+    if (words.slice(Math.max(0, i - 3), i).some((w) => w === 'appointment' || w === 'موعد' || w === 'موعدي')) continue;
     const unit = unitAfter ? after : before;
     const days = daysFrom(value, unit);
     if (days == null) continue;
@@ -159,34 +188,6 @@ export function readStory(text) {
     } else if (has(['شهر', 'month'])) {
       read.duration = { band: 'd4', days: 30, source: 'شهر' };
     }
-  }
-
-  // Age: only with a possessive or "years old" cue, and never a number the
-  // duration rule took.
-  /* "I am 58" is how most English speakers give an age, and it carries no unit
-     after the number and no Arabic possessive before it, so the cue list has to
-     name the English forms too. Without them a person who wrote one sentence had
-     to open the details block and pick an age band, which is the form we removed. */
-  const AGE_CUES = new Set(['عندي', 'عنده', 'عندها', 'عمره', 'عمرها', 'سن', 'عمر',
-    'am', 'im', 'i\u2019m', "i'm", 'aged', 'age']);
-  for (let i = 0; i < words.length; i++) {
-    if (used[i] || !/^\d{1,3}$/.test(words[i])) continue;
-    const years = Number(words[i]);
-    if (years < 0 || years > 120) continue;
-    const before = words[i - 1];
-    const after = words[i + 1];
-    const cueBefore = AGE_CUES.has(before);
-    const unitAfter = YEAR_UNITS.has(after);
-    const englishAfter = after === 'years' || after === 'year' || after === 'yo' || after === 'yrs';
-    if (!cueBefore && !unitAfter && !englishAfter) continue;
-    if (!cueBefore && before === 'من') continue; // "من ٣ سنين" is a duration
-    read.age = { band: bandForAge(years), years, source: words.slice(Math.max(0, i - 1), i + 2).join(' ') };
-    used[i] = true;
-    break;
-  }
-  // A baby named as one is younger than any number people type.
-  if (!read.age && words.some((word) => ['رضيع', 'رضيعه', 'بيبي', 'مولود', 'newborn', 'infant'].some((cue) => wordMatches(word, cue)))) {
-    read.age = { band: '0-1', years: null, source: 'رضيع' };
   }
 
   const symptoms = [];

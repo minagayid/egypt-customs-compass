@@ -235,7 +235,15 @@
     var chapter = Number(r.code.slice(0, 2));
     return 'https://customs.gov.eg/Services/Tarif?type=1&chapterId=' + chapter + '&textSearch=' + encodeURIComponent(r.code);
   }
-  function gazetteUrl(r) { return 'https://customs.gov.eg/Upload/ECAAdminace/' + GAZETTE[r.year] + '.pdf#page=' + r.page; }
+  /* The gazette link is only ever built from a year and a page that the source
+     actually printed. The description index carries neither, so the link is
+     empty there and nothing is rendered, instead of an "undefined.pdf" that
+     looks like a citation and is not one. */
+  function gazetteUrl(r) {
+    var file = r && GAZETTE[r.year];
+    if (!file || !r.page) return '';
+    return 'https://customs.gov.eg/Upload/ECAAdminace/' + file + '.pdf#page=' + r.page;
+  }
 
   /* Search aids, not classification advice. Fold Arabic letter variants and
      Arabic-Indic digits so typing looks like typing, and map the everyday words
@@ -328,12 +336,14 @@
     document.getElementById('cc-r-seen').textContent = '2026-12-12';
     document.getElementById('cc-r-links').innerHTML =
       '<a class="textlink" href="' + tariffUrl(r) + '" rel="noopener">' +
-      (LANG === 'ar' ? 'خدمة التعريفة على customs.gov.eg' : 'The tariff service on customs.gov.eg') + ' ↗</a> · ' +
-      '<a class="textlink" href="' + gazetteUrl(r) + '" rel="noopener">' +
-      (LANG === 'ar' ? 'الجريدة الرسمية، صفحة ' + r.page : 'Official gazette, page ' + r.page) + ' ↗</a>' +
-      '<br><span class="mono" style="font-size:11.5px;color:var(--muted)">' + (r.year === 2022
-        ? (LANG === 'ar' ? 'جريدة ٢٠٢٢ — راجع التعريفة السارية' : '2022 gazette — check the current tariff')
-        : (LANG === 'ar' ? 'جريدة ٢٠٢٣' : '2023 gazette')) + '</span>';
+      (LANG === 'ar' ? 'خدمة التعريفة على customs.gov.eg' : 'The tariff service on customs.gov.eg') + ' ↗</a>' +
+      (gazetteUrl(r)
+        ? ' · <a class="textlink" href="' + gazetteUrl(r) + '" rel="noopener">' +
+          (LANG === 'ar' ? 'الجريدة الرسمية، صفحة ' + r.page : 'Official gazette, page ' + r.page) + ' ↗</a>' +
+          '<br><span class="mono" style="font-size:11.5px;color:var(--muted)">' + (r.year === 2022
+            ? (LANG === 'ar' ? 'جريدة ٢٠٢٢ — راجع التعريفة السارية' : '2022 gazette — check the current tariff')
+            : (LANG === 'ar' ? 'جريدة ٢٠٢٣' : '2023 gazette')) + '</span>'
+        : '');
     actions.hidden = false;
     status.textContent = fmt(t.picked, { code: r.code });
     status.setAttribute('data-state', 'ok');
@@ -519,7 +529,7 @@
       lines.push('Gazette: ' + selected.year + ', page ' + selected.page + ', effective ' + selected.eff);
       lines.push('Rate read on: 2026-12-12');
       lines.push('Tariff record: ' + tariffUrl(selected));
-      lines.push('Gazette page: ' + gazetteUrl(selected));
+      if (gazetteUrl(selected)) lines.push('Gazette page: ' + gazetteUrl(selected));
     } else {
       lines.push('Commodity code: not selected');
     }
@@ -635,14 +645,15 @@
     var digits = value.toLocaleString('en-US');
     if (LANG === 'ar') {
       if (kind === 'lines') return digits + ' بند';
+      if (kind === 'rates') return digits + ' سعر منشور';
       if (kind === 'chapters') {
         var form = value === 1 ? 'فصل' : (value === 2 ? 'فصلين' : (value <= 10 ? 'فصول' : 'فصلاً'));
         return digits + ' ' + form;
       }
       return digits + ' ' + (value === 1 ? AR_SINGULAR.matches : AR_PLURAL.matches);
     }
-    var one = { lines: 'line', chapters: 'chapter', matches: 'matching line' }[kind] || '';
-    var many = { lines: 'lines', chapters: 'chapters', matches: 'matching lines' }[kind] || '';
+    var one = { lines: 'line', chapters: 'chapter', matches: 'matching line', rates: 'published rate' }[kind] || '';
+    var many = { lines: 'lines', chapters: 'chapters', matches: 'matching lines', rates: 'published rates' }[kind] || '';
     return digits + ' ' + (value === 1 ? L(kind + '_one', one) : L(kind + '_many', many));
   }
 
@@ -715,8 +726,17 @@
       .trim();
   }
 
-  function componentsHtml(rows, code) {
-    var mine = rows.filter(function (r) { return r.national_code === code; });
+  function componentsHtml(rows, code, regime) {
+    /* Only the duty of the column the card is showing. A United States line
+       carries a General (MFN) duty and a Column 2 duty under one code, so
+       listing both under a card that says 16.5% reads as a contradiction on
+       one screen. VAT, levies and fixed charges are the same whichever column
+       the duty comes from, so they stay. */
+    var mine = rows.filter(function (r) {
+      if (r.national_code !== code) return false;
+      if (regime && r.component === 'duty' && r.regime && r.regime !== regime) return false;
+      return true;
+    });
     if (!mine.length) return null;
     mine.sort(function (a, b) {
       var oa = COMPONENT_ORDER[a.component], ob = COMPONENT_ORDER[b.component];
@@ -801,6 +821,30 @@
     return scope + ' only';
   }
   function originHtml(row) { return esc(originText(row)); }
+  /* The publisher's own column names. A United States line carries a General
+     (MFN) rate, a Special (preferential) rate and a Column 2 rate for
+     non-normal trade relations; printing the store's internal word "mfn" or,
+     worse, calling a Column 2 rate the ordinary one, misreads the schedule. */
+  function regimeWord(row) {
+    var r = String((row && row.regime) || '');
+    if (r === 'mfn') return L('regime_mfn', 'General (MFN)');
+    if (r === 'column-2') return L('regime_col2', 'Column 2 (non-normal trade relations)');
+    if (r === 'preferential') return L('regime_pref', 'Preferential');
+    if (r === 'additional-duty') return L('regime_add', 'Additional duty');
+    return r;
+  }
+  /* The order a schedule prints its columns in, and the order a reader needs
+     them: the ordinary rate first, the agreement rate next, the rate for
+     non-normal trade relations last. Sorting by it means a typed code opens on
+     the ordinary rate instead of whichever row the file happened to list first. */
+  function regimeRank(row) {
+    var r = String((row && row.regime) || '');
+    if (r === 'mfn') return 0;
+    if (r === 'preferential') return 1;
+    if (r === 'additional-duty') return 2;
+    if (r === 'column-2') return 3;
+    return 4;
+  }
   /* The date in a status sentence is one token: "2026-12-17" broken after the
      month reads as two numbers on a page about rates and dates. The sentence is
      localized too, so the Arabic card no longer prints an English status. */
@@ -808,6 +852,15 @@
     return row.effective_from > today
       ? fmt(L('not_in_force', 'Not yet in force, from {date}'), { date: row.effective_from })
       : L('in_force', 'In force') + ', ' + row.effective_from;
+  }
+  /* Every date on this page is one token, wherever it is printed. "2026-12-17"
+     broken after the month reads as two numbers, and on a page about rates and
+     dates that is a wrong reading rather than a cosmetic one. Runs on text that
+     has already been escaped: a date carries no markup of its own, so wrapping
+     it afterwards cannot re-escape anything. */
+  function keepDates(escapedText) {
+    return String(escapedText == null ? '' : escapedText).replace(/(\d{4}-\d{2}-\d{2})/g,
+      '<bdi dir="ltr" style="white-space:nowrap">$1</bdi>');
   }
   function whenHtml(row) {
     /* Isolated and left-to-right: inside an Arabic sentence a bare "2026-12-17"
@@ -901,19 +954,22 @@
        never be read as the whole tariff. */
     var whole = String(store.release.coverage || '') === 'full-schedule';
     attrib.innerHTML = fmt(L(whole ? 'loaded_note' : 'loaded_partial_note', ''), {
-      n: bdi(counted(store.counts.lines, 'lines')),
+      /* The number a store counts is published rates, one per row, not distinct
+         tariff lines: a code can carry a duty rate, a VAT rate and a levy. Saying
+         "lines" here contradicted the About page, which counts both. */
+      n: bdi(counted(store.counts.lines, 'rates')),
       chapters: bdi(counted((store.chapters || []).length, 'chapters')),
       eff: bdi(store.release.schedule_effective_from),
       extract: cover.words
     }) + (cover.tag ? ' ' + fmt(L('source_tag', ''), { tag: bdi(cover.tag) }) : '');
     setStatus(L('store_hint', ''), '');
   }
-  function paintComponents(rows, code) {
+  function paintComponents(rows, code, regime) {
     var box = document.getElementById('cc-components');
     var list = document.getElementById('cc-components-list');
     var note = document.getElementById('cc-components-note');
     if (!box || !list || !note) return;
-    var built = rows ? componentsHtml(rows, code) : null;
+    var built = rows ? componentsHtml(rows, code, regime) : null;
     if (!built) { box.hidden = true; return; }
     box.hidden = false;
     list.innerHTML = built.list;
@@ -977,7 +1033,10 @@
     document.getElementById('cc-r-seen').textContent = store.release.as_of_date;
     document.getElementById('cc-l-eff').textContent = L('r_eff_store', 'Effective from');
     document.getElementById('cc-l-rate').textContent = row.regime === 'preferential'
-      ? L('r_rate_pref', 'Preferential rate') : L('r_rate', 'Ordinary import rate');
+      ? L('r_rate_pref', 'Preferential rate')
+      : row.regime === 'column-2'
+        ? L('r_rate_col2', 'Column 2 rate (non-normal trade relations)')
+        : L('r_rate', 'Ordinary import rate');
     document.getElementById('cc-l-origin').hidden = false;
     document.getElementById('cc-r-origin').hidden = false;
     document.getElementById('cc-r-origin').innerHTML = originHtml(row);
@@ -987,8 +1046,8 @@
     var html = esc(row.legal_citation);
     if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
     html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
-    document.getElementById('cc-r-links').innerHTML = html;
-    paintComponents(rows, row.national_code);
+    document.getElementById('cc-r-links').innerHTML = keepDates(html);
+    paintComponents(rows, row.national_code, row.regime);
     /* The worksheet belongs to this mode too. The add button and the CSV work
        from the picked line, so picking one has to set the same record the
        sample path sets and show the controls that use it. Hiding them here is
@@ -1044,6 +1103,8 @@
         }
         list.innerHTML = '';
         if (!hits.length) { setStatus(L('not_found', ''), 'warn'); return; }
+        /* Stable sort: rows of one regime keep the order the publisher printed. */
+        hits = hits.slice().sort(function (a, b) { return regimeRank(a) - regimeRank(b); });
         hits.forEach(function (row) {
           var li = document.createElement('li');
           var button = document.createElement('button');
@@ -1055,7 +1116,7 @@
           /* Duty and VAT are two rows on one line, so each row says which one it is: two rates
              under one code with no labels reads as a contradiction. */
           button.innerHTML = '<span class="mono">' + esc(row.national_code) + '</span> · ' +
-            esc(componentText(row)) + ' · ' + esc(rowRateText(row)) + ' · ' + esc(row.regime || '') +
+            esc(componentText(row)) + ' · ' + esc(rowRateText(row)) + ' · ' + esc(regimeWord(row)) +
             '<br><span style="font-size:11.5px;opacity:.85">' + originHtml(row) +
             ' · ' + when + '</span>';
           button.addEventListener('click', function () { paintStore(row, store, parent, rows); });
@@ -1273,7 +1334,7 @@
         head.textContent = answer.headline || '';
       }
     }
-    if (cite) cite.textContent = (line.citation || '') + (line.effective_from ? ' \u00b7 ' + line.effective_from : '');
+    if (cite) cite.innerHTML = keepDates(esc(line.citation || '') + (line.effective_from ? ' \u00b7 ' + line.effective_from : ''));
     /* The rate the answer actually used, printed with the publisher and the
        date it belongs to. It is the same rate the value block shows, because
        both read one cached answer, but the number beside the money is the one

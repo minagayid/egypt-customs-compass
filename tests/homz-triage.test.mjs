@@ -201,6 +201,16 @@ test('an urgent case never ends in self-care, and an emergency never ends at all
   assert.equal(decideRecommendation('routine', otc).recommendation, 'otc');
 });
 
+test('a raise from the clinical check reaches the decision, not only the banner', () => {
+  // QA finding: the page said "needs care today" at the top and offered
+  // self-care advice below, because the decision read only the pattern screen.
+  const otc = { recommendation: 'otc', dangerous_left: false, differential: [{ condition: 'a', dangerous: false }] };
+  assert.equal(floorLevel('routine', 'urgent'), 'urgent');
+  assert.equal(decideRecommendation(floorLevel('routine', 'urgent'), otc).recommendation, 'prescription');
+  // A model may not talk a screen down.
+  assert.equal(floorLevel('emergency', 'routine'), 'emergency');
+});
+
 test('a differential that still lists something dangerous is not "nothing dangerous left"', () => {
   const shaped = { recommendation: 'otc', dangerous_left: false, differential: [{ condition: 'angina', dangerous: true }] };
   const decision = decideRecommendation('routine', shaped);
@@ -221,4 +231,20 @@ test('an urgent case cannot reach a prescription until a clinician has opened it
   assert.equal(withholdPrescription('urgent', false, true), false);
   // A routine case with nothing dangerous left is not held.
   assert.equal(withholdPrescription('routine', false, false), false);
+});
+
+import { drugDetailsAllowed } from '../functions/api/homz/assess.js';
+
+test('no drug name or dose until allergies, medicines and a clinician are all there', () => {
+  const bare = { intake: { allergies: '', meds: [] } };
+  assert.equal(drugDetailsAllowed(bare).allowed, false);
+  assert.deepEqual(drugDetailsAllowed(bare).missing, ['allergies', 'medicines', 'clinician']);
+
+  const halfKnown = { intake: { allergies: 'penicillin', meds: [] }, clinician_opened_at: '2026-12-17T00:00:00Z' };
+  assert.equal(drugDetailsAllowed(halfKnown).allowed, false);
+  assert.deepEqual(drugDetailsAllowed(halfKnown).missing, ['medicines']);
+
+  const full = { intake: { allergies: 'none', meds: ['metformin 500mg'] }, clinician_opened_at: '2026-12-17T00:00:00Z' };
+  assert.equal(drugDetailsAllowed(full).allowed, true);
+  assert.deepEqual(drugDetailsAllowed(full).missing, []);
 });

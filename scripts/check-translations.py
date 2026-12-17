@@ -40,13 +40,17 @@ ROUTE_CODE = {'zh': 'zh-hans'}
 # that language rather than an identifier. Every entry needs its reason.
 ALLOW = {
     'de': {'delo'},      # the dossier filename keeps its Russian stem
-    'zh': {'X',          # X 光片 is how Chinese writes an X-ray
+    'zh': {'DG', 'Taxation', 'Customs', 'Union', 'and',  # the Commission's DG keeps its English name
+           'EU',        # (ЕС) is the EU regulation number, written (EU)
+           'X',          # X 光片 is how Chinese writes an X-ray
            'hemoglobin', 'insulin',  # UniProt is searched in English
            'Da',         # Да is the dalton symbol, written Da
            'KB', 'MB',   # КБ and МБ are written KB and MB
            'alpha', 'beta',          # haemoglobin subunits are named in Latin
            'FDA', 'U.S', 'National', 'Library', 'Medicine', 'of'},  # U.S. body keeps its English name
-    'hi': {'GI',        # ЖКТ is written GI in Hindi, the same body system
+    'hi': {'MFN',       # РНБ is the most-favoured-nation rate, written MFN
+           'EU',        # (ЕС) is the EU regulation number, written (EU)
+           'GI',        # ЖКТ is written GI in Hindi, the same body system
            'Da',        # Да is the dalton symbol, written Da
            'EPO',       # ЕПВ is the European Patent Office, written EPO
            'KB', 'MB',  # КБ and МБ are written KB and MB

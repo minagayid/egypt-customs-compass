@@ -65,6 +65,9 @@ const T = {
     rxHeld: 'A clinician has to open this case before any prescription is prepared for it, because of how urgent it was screened.',
     'sevClass.emergency': 'Emergency', 'sevClass.urgent': 'Needs care today', 'sevClass.routine': 'No urgency flagged',
     lConditions: 'conditions', callNow: 'Call 123', findNearby: 'Find the nearest emergency department',
+    triageFromAssessment: 'The fixed warning-pattern check found none of its patterns in your words. The clinical check below read it as urgent, and this page follows the more cautious of the two.',
+    triageDisagreement: 'The pattern check found nothing in these words; the clinical check read the case as above. Neither one is a diagnosis, and the more cautious reading is the one this page acts on.',
+    otcWithheld: 'No medicine is named here, and no dose: your allergies and the medicines you take now are not both known yet, and a clinician has not opened this case. Ask a pharmacist or the clinician what is safe for you.',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
     lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
     lAllergy: 'Allergies', lHistory: 'Long-term conditions', lValue: 'Value', lInterval: 'Interval applied', lRead: 'Reading',
@@ -144,6 +147,9 @@ const T = {
     rxHeld: 'دكتور لازم يفتح الحالة الأول قبل ما تتكتب أي روشتة، بسبب درجة الاستعجال اللي اتفحصت بيها.',
     'sevClass.emergency': 'طارئ', 'sevClass.urgent': 'محتاج رعاية النهاردة', 'sevClass.routine': 'مفيش خطورة',
     lConditions: 'احتمالات', callNow: 'اتصل بـ١٢٣', findNearby: 'أقرب استقبال طوارئ فين',
+    triageFromAssessment: 'الفحص الثابت للكلمات ما لقاش أي نمط من عنده. الفحص السريري تحت قراها مستعجلة، والصفحة بتمشي على الأكثر حذرًا من الاتنين.',
+    triageDisagreement: 'فحص الكلمات ما لقاش حاجة؛ والفحص السريري قرا الحالة زي اللي فوق. ولا واحد فيهم تشخيص، والصفحة بتتصرف على القراءة الأكثر حذرًا.',
+    otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
     lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
@@ -190,10 +196,25 @@ function rows(pairs) {
 // The red-flag line, above everything else on the page, in the same words the
 // person saw while typing. It is drawn from the stored screening, so a case that
 // was flagged stays flagged after a reload, in the queue, and in print.
+// The loudest thing anything said about this case. The pattern screen and the
+// clinical check each produce a level, and a page that shows both without
+// reconciling them says "emergency" and "no warning pattern found" at once, which
+// is what QA found. So the banner takes the higher of the two, and when the higher
+// one came from the clinical check the banner says so.
+export function effectiveLevel(record) {
+  if (record && record.assessment && record.assessment.effective_level) return record.assessment.effective_level;
+  const rank = { routine: 0, urgent: 1, emergency: 2 };
+  const screened = (record && record.triage && record.triage.level) || 'routine';
+  const assessed = (record && record.assessment && record.assessment.severity_class) || 'routine';
+  return rank[assessed] > rank[screened] ? assessed : screened;
+}
+
 export function triageBanner(record) {
-  const triage = record && record.triage;
-  if (!triage || !triage.level || triage.level === 'routine') return '';
-  const emergency = triage.level === 'emergency';
+  const level = effectiveLevel(record);
+  if (!level || level === 'routine') return '';
+  const screened = (record.triage && record.triage.level) || 'routine';
+  const fromAssessment = level !== screened;
+  const emergency = level === 'emergency';
   const head = emergency ? t('triageEmergency') : t('triageUrgent');
   const line = emergency
     ? (lang === 'ar'
@@ -207,8 +228,10 @@ export function triageBanner(record) {
     <button class="btn ghost small" type="button" data-act="nearby">${esc(t('findNearby'))}</button>
   </div>
   <div class="hd-nearby" hidden></div>` : '';
+  const source = fromAssessment ? `<p class="sub">${esc(t('triageFromAssessment'))}</p>` : '';
   return `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
   <p class="hd-emergency-head">${esc(head)}</p>
+  ${source}
   <p>${esc(line)}</p>
   <p class="sub">${esc(t('triageCaveat'))}</p>
   ${actions}
@@ -250,6 +273,9 @@ export function assessmentCard(record, options = {}) {
       : rec === 'prescription' ? (narrowed.withheld ? t('recPrescriptionHeld') : t('recPrescription'))
         : t('recOtc');
     out.push(`<div class="hd-recommend" data-rec="${esc(rec)}"><p><b>${esc(t('recommendation'))}:</b> ${esc(recText)}</p></div>`);
+    if (narrowed.otc_withheld) {
+      out.push(`<p class="sub">${esc(t('otcWithheld'))}</p>`);
+    }
     if (narrowed.otc) {
       out.push(`<h3 class="hd-sub">${esc(t('otcTitle'))}</h3>
       <dl class="kv hd-kv">${rows([
@@ -442,12 +468,16 @@ export function renderCase(record, options = {}) {
 
   if (record.triage) {
     const matched = (record.triage.matches || []).map((m) => (lang === 'ar' ? m.ar : m.en)).filter(Boolean);
+    const assessed = record.assessment && record.assessment.severity_class;
+    const disagreed = assessed && assessed !== record.triage.level && record.triage.level === 'routine';
     out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secTriage'))}</h2>
     <span class="hd-flag" data-flag="${record.triage.level === 'emergency' ? 'high' : record.triage.level === 'urgent' ? 'unknown' : 'normal'}">${esc(t('triage' + (record.triage.level || 'none').charAt(0).toUpperCase() + (record.triage.level || 'none').slice(1)))}</span></div>
     <dl class="kv hd-kv">${rows([
       [t('lScreened'), esc(when(record.triage.screened_at))],
       [t('lPatterns'), esc(matched.length ? matched.join(' · ') : t('triageNone'))],
-    ])}</dl></section>`);
+      disagreed ? [t('secAssessment'), esc(t('sevClass.' + assessed))] : null,
+    ])}</dl>
+    ${disagreed ? `<p class="sub">${esc(t('triageDisagreement'))}</p>` : ''}</section>`);
   }
 
   out.push(`<p class="sub hd-boundary">${esc(t('notDiagnosis'))}</p>`);

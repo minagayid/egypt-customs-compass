@@ -592,17 +592,50 @@ $('hd-new').addEventListener('click', () => {
   showForm(false);
   say('');
 });
+// Deleting the case. No modal: window.confirm is dismissed silently by some
+// embedded and automated browsers, which made the button look dead, and a dialog
+// that cannot be seen cannot be answered. The button asks twice in its own label
+// instead, and the local copy is only cleared after the server has answered.
+let deleteArmed = 0;
 $('hd-delete').addEventListener('click', async () => {
   if (!state.id || !state.token) return;
-  const sure = window.confirm(lang === 'ar' ? 'تحذف الحالة من السيرفر؟ مش هينفع ترجع.' : 'Delete this case from the server? This cannot be undone.');
-  if (!sure) return;
+  const label = $('hd-delete');
+  if (!deleteArmed) {
+    deleteArmed = Date.now();
+    label.dataset.armed = '1';
+    label.textContent = ar ? 'دوس تاني عشان تحذف' : 'Tap again to delete';
+    say(ar ? 'دوس تاني خلال ٥ ثواني، والحذف مش هينفع يترجع.' : 'Tap it once more within five seconds. This cannot be undone.', true);
+    setTimeout(() => {
+      if (Date.now() - deleteArmed >= 4500) {
+        deleteArmed = 0;
+        label.dataset.armed = '';
+        label.textContent = ar ? 'احذف الحالة دي' : 'Delete this case';
+      }
+    }, 5000);
+    return;
+  }
+  deleteArmed = 0;
+  label.dataset.armed = '';
+  label.disabled = true;
+  label.textContent = ar ? 'بيحذف…' : 'Deleting…';
   try {
-    await fetch(`/api/homz/case?id=${encodeURIComponent(state.id)}&token=${encodeURIComponent(state.token)}`, { method: 'DELETE' });
-  } catch {}
-  localStorage.removeItem(KEY);
-  state.id = state.token = state.record = null;
-  $('hd-new').click();
-  say(lang === 'ar' ? 'الحالة اتحذفت.' : 'The case was deleted.');
+    const response = await fetch(`/api/homz/case?id=${encodeURIComponent(state.id)}&token=${encodeURIComponent(state.token)}`, { method: 'DELETE' });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || (ar ? 'السيرفر ما حذفهاش.' : 'The server did not delete it.'));
+    }
+    localStorage.removeItem(KEY);
+    state.id = state.token = state.record = null;
+    $('hd-new').click();
+    say(ar ? 'الحالة اتحذفت من السيرفر.' : 'The case was deleted from the server.');
+  } catch (error) {
+    // Nothing local is cleared: the case is still on the server, and the page
+    // must not pretend otherwise.
+    say((error && error.message) || (ar ? 'الحذف ما تمّش.' : 'That delete did not go through.'), true);
+  } finally {
+    label.disabled = false;
+    label.textContent = ar ? 'احذف الحالة دي' : 'Delete this case';
+  }
 });
 $('hd-print').addEventListener('click', () => window.print());
 

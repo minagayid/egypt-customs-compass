@@ -59,6 +59,24 @@ export function decideRecommendation(screened, shaped) {
  * Until then the draft is kept on the assessment, where the clinician sees it,
  * and nowhere else.
  */
+/**
+ * Whether a medicine may be named at all, to anyone. Main's rule after the QA
+ * finding: no drug name and no dose in any recommendation unless allergies and
+ * current medicines are both known and a clinician has opened the case. It is
+ * the same gate for the self-care line and for the prescription draft, because a
+ * dose is a dose whether it is printed under "usually safe" or under "draft".
+ */
+export function drugDetailsAllowed(record) {
+  const allergies = String((record && record.intake && record.intake.allergies) || '').trim();
+  const meds = record && record.intake && Array.isArray(record.intake.meds) ? record.intake.meds.filter(Boolean) : [];
+  const opened = Boolean(record && record.clinician_opened_at);
+  const missing = [];
+  if (!allergies) missing.push('allergies');
+  if (!meds.length) missing.push('medicines');
+  if (!opened) missing.push('clinician');
+  return { allowed: missing.length === 0, missing };
+}
+
 export function withholdPrescription(screened, stillDangerous, clinicianOpened) {
   if (clinicianOpened) return false;
   return screened === 'urgent' || screened === 'emergency' || Boolean(stillDangerous);
@@ -237,6 +255,9 @@ export async function onRequestPost({ request, env }) {
       const assessment = {
         ...shaped,
         severity_class: floor,
+        // The one level the page acts on, stored rather than recomputed in two
+        // places: the higher of the pattern screen and this reading.
+        effective_level: floor,
         model_said: overruled ? shaped.severity_class : null,
         stage: 'initial',
         revision: record.revision || 1,
@@ -283,7 +304,14 @@ export async function onRequestPost({ request, env }) {
     const shaped = shapeResults(data);
     if (!shaped) throw new ModelError('bad_json', 'the answer did not carry the fields asked for', provider);
 
-    const screened = record.triage && record.triage.level ? record.triage.level : 'routine';
+    // The decision uses the same level the page shows. When the clinical check
+    // raised a routine screen to urgent, the raise belongs to this call too,
+    // otherwise the page says "needs care today" in one line and hands out
+    // self-care advice in the next.
+    const screened = floorLevel(
+      record.triage && record.triage.level ? record.triage.level : 'routine',
+      record.assessment && record.assessment.severity_class,
+    );
     // The same floor as the first call, applied to the decision: an emergency
     // stays an emergency, an urgent case never ends in self-care, and a
     // differential that still lists something dangerous cannot report that
@@ -293,10 +321,13 @@ export async function onRequestPost({ request, env }) {
     // A prescription exists as a draft with a status, so the queue has something
     // to approve and the patient has nothing to read until a clinician does. For
     // an urgent case the draft is held back until a clinician opens the case.
+    const drugGate = drugDetailsAllowed(record);
     let prescription = record.prescription || null;
     let withheld = null;
     if (recommendation === 'prescription') {
-      if (!shaped.prescription) {
+      if (!drugGate.allowed) {
+        withheld = 'needs_' + drugGate.missing.join('_');
+      } else if (!shaped.prescription) {
         // The floor raised the decision to a prescription the model did not
         // write. Nothing is invented here: a clinician prepares it.
         withheld = 'needs_clinician_to_prepare';
@@ -323,14 +354,23 @@ export async function onRequestPost({ request, env }) {
       withheld,
       // When the screen or a dangerous entry overrules the model's self-care
       // advice, the advice is dropped rather than shown next to it.
-      otc: recommendation === 'otc' ? shaped.otc : null,
+      // No drug name or dose to the person unless allergies, medicines and a
+      // clinician are all in place. What is left is advice without a product.
+      otc: recommendation === 'otc' && drugGate.allowed ? shaped.otc : null,
+      otc_withheld: recommendation === 'otc' && !drugGate.allowed ? drugGate.missing : null,
       prescription: recommendation === 'prescription' ? shaped.prescription : null,
       findings,
       provider,
       model,
       at: now,
     };
-    const assessment = { ...record.assessment, stage: 'results', narrowed, at: now };
+    const assessment = {
+      ...record.assessment,
+      stage: 'results',
+      narrowed,
+      at: now,
+      effective_level: floorLevel(screened, narrowed.recommendation === 'emergency' ? 'emergency' : record.assessment.severity_class),
+    };
 
 
     const updated = {

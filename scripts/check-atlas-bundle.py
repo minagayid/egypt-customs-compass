@@ -196,7 +196,10 @@ with ZipFile(argv[1]) as bundle:
         must(code in customs, "Missing verified tariff code " + code)
     must(customs.count('"rate"') >= 19, "The recorded tariff set shrank")
     must("customs.gov.eg/Upload/ECAAdminace/" in customs, "Gazette source missing")
-    must("No duty total" in read("customs/index.html"), "Customs page no longer states its limit")
+    # The limit moved with the engine: the page now works out the charges and the
+    # total for Egypt only, and says so where the money is shown. Asserting the
+    # old "No duty total" sentence would have kept a false claim in place.
+    must("Egypt only" in read("customs/index.html"), "Customs page no longer states where the money is worked out")
     must("simulate payment" not in "".join(read(n).lower() for n in html_pages),
          "A simulated payment step is back")
 
