@@ -11,6 +11,7 @@
 // it. Nothing here guesses: a field it did not find stays empty and the page
 // asks for it.
 import { normalize, wordMatches } from './redflags.mjs';
+import { readSymptoms } from './negation.mjs';
 
 const BANDS = [
   { max: 1, band: '0-1' },
@@ -41,7 +42,7 @@ const MONTH_UNITS = new Set(['شهر', 'شهور', 'شهرين', 'month', 'month
 const YEAR_UNITS = new Set(['سنه', 'سنين', 'سنوات', 'سنتين', 'year', 'years']);
 const HOUR_UNITS = new Set(['ساعه', 'ساعات', 'ساعتين', 'hour', 'hours']);
 
-const SYMPTOM_WORDS = [
+export const SYMPTOM_WORDS = [
   { id: 'fever', words: ['سخونيه', 'سخونه', 'حراره', 'حمي', 'سخن', 'fever', 'temperature'] },
   { id: 'cough', words: ['كحه', 'كحة', 'بكح', 'cough', 'coughing'] },
   { id: 'swelling', words: ['تورم', 'ورم', 'منتفخ', 'swelling', 'swollen'] },
@@ -190,12 +191,19 @@ export function readStory(text) {
     }
   }
 
-  const symptoms = [];
-  for (const entry of SYMPTOM_WORDS) {
-    const hit = entry.words.some((needle) => words.some((word) => wordMatches(word, needle)));
-    if (hit) symptoms.push(entry.id);
+  // Symptoms carry polarity now: "no fever, no cough" is two absent symptoms and
+  // «مفيش حرارة» is one. The reader is in negation.mjs and the words it read are
+  // returned with each mention, so the page can show the person what was
+  // understood before the case is prepared.
+  const parsed = readSymptoms(text, SYMPTOM_WORDS);
+  if (parsed.present.length || parsed.denied.length) {
+    read.symptoms = {
+      ids: parsed.present,
+      denied: parsed.denied,
+      source: parsed.mentions.map((m) => m.source).join(' | '),
+      mentions: parsed.mentions.map((m) => ({ id: m.id, present: m.present, word: m.word, source: m.source })),
+    };
   }
-  if (symptoms.length) read.symptoms = { ids: symptoms, source: symptoms.join(' ') };
 
   // The appointment, when the sentence mentions one, is shown to the person
   // rather than parsed: "بعد شهرين" is not a date, and guessing one would put a

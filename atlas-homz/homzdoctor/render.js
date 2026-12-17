@@ -77,7 +77,7 @@ const T = {
     none: 'None given', notGiven: 'Not given', yes: 'Yes', no: 'No',
     approved: 'Approved', corrections: 'Corrections requested', interactionWarn: 'The product label names the other medicine',
     adultIntervals: 'Adult reference intervals, as published in standard laboratory references. The laboratory that ran the test publishes the interval that governs this report.',
-    notDiagnosis: 'This page prepares a case for a clinician. It does not diagnose, and nothing here is certified.',
+    notDiagnosis: 'This page reads what you write, flags warning patterns, and prepares a case with a list of possibilities and the tests that would rule out the dangerous ones. That is decision support, not a diagnosis: it can be wrong, it does not examine you, and no medicine reaches you without a clinician approving it. It is not a certified medical device.',
     preparedAt: 'Prepared', caseRef: 'Case', photosNote: 'Stored with the case and shown to the clinician who reviews it.',
     labName: 'Test name', labValue: 'Value', unit: 'Unit',
     labRefToggle: 'Range printed on the report', labRef: 'Lowest', labRefHigh: 'Highest',
@@ -87,6 +87,19 @@ const T = {
     'field.onset': 'How it started', 'field.symptoms': 'Symptoms', 'field.meds': 'Medicines',
     'field.allergies': 'Allergies', 'field.history': 'Long-term conditions', 'field.labs': 'Lab values',
     'field.images': 'Photographs', 'field.other': 'Something else',
+    labValueBad: 'That value is not a number. Write it as it appears on the report, for example 12.5, or leave it empty.',
+    exampleNote: 'An example is filled in. Change anything you like, and it is your case once you press Prepare.',
+    detailsGiven: '{filled} of {total} details given',
+    storyTruncated: 'That is longer than the 4,000 characters one case holds. The first 4,000 are kept and the case is marked as shortened, so a clinician knows the note is not all of what you wrote.',
+    storyCount: '{n} of {max} characters',
+    'cases.title': 'Your cases on this device',
+    'cases.note': 'Kept on this device only, up to {max}. A case you delete here is deleted on the server too.',
+    'cases.open': 'Open', 'cases.delete': 'Delete',
+    'cases.deleteArmed': 'Tap again to delete',
+    'cases.deleting': 'Deleting…',
+    'cases.deleted': 'Deleted from the server.',
+    'cases.gone': 'It was already gone from the server, so it is off the list.',
+    'cases.kept': 'The server did not confirm the delete, so the case is still listed.',
   },
   ar: {
     appTitle: 'HomzDoctor',
@@ -160,7 +173,7 @@ const T = {
     none: 'مفيش', notGiven: 'مش مكتوب', yes: 'أيوه', no: 'لأ',
     approved: 'معتمدة', corrections: 'مطلوب تصحيح', interactionWarn: 'نشرة الدواء بتذكر الدوا التاني',
     adultIntervals: 'مديات مرجعية للكبار، زي ما هي منشورة في المراجع المعملية المعتادة. المعمل اللي عمل التحليل هو اللي مداه هو الحاكم في التقرير ده.',
-    notDiagnosis: 'الصفحة دي بتجهّز حالة للدكتور. مش بتشخّص، ومفيش حاجة هنا معتمدة.',
+    notDiagnosis: 'الصفحة دي بتقرا اللي بتكتبه، وبتنبّه على كلمات الإنذار، وبتجهّز حالة فيها قايمة احتمالات والتحاليل اللي تستبعد الخطير. ده دعم للقرار مش تشخيص: ممكن يغلط، ومش بيكشف عليك، ومفيش دوا بيوصلك غير بعد ما دكتور يعتمده. ومش جهاز طبي معتمد.',
     preparedAt: 'اتجهّزت', caseRef: 'الحالة', photosNote: 'متخزنة مع الحالة وبتتعرض على الدكتور اللي بيراجعها.',
     labName: 'اسم التحليل', labValue: 'القيمة', unit: 'الوحدة',
     labRefToggle: 'المدى المكتوب في التقرير', labRef: 'الأقل', labRefHigh: 'الأعلى',
@@ -170,6 +183,19 @@ const T = {
     'field.onset': 'البداية', 'field.symptoms': 'الأعراض', 'field.meds': 'الأدوية',
     'field.allergies': 'الحساسية', 'field.history': 'أمراض مزمنة', 'field.labs': 'التحاليل',
     'field.images': 'الصور', 'field.other': 'حاجة تانية',
+    labValueBad: 'القيمة دي مش رقم. اكتبها زي ما هي في التقرير، مثلاً ١٢٫٥، أو سيبها فاضية.',
+    exampleNote: 'حطينا مثال. غيّر فيه اللي تحبه، وبمجرد ما تدوس جهّز الحالة يبقى حالتك انت.',
+    detailsGiven: '{filled} من {total} تفصيلة مكتوبة',
+    storyTruncated: 'الكلام أطول من ٤٠٠٠ حرف، وده اللي الحالة الواحدة بتاخده. أول ٤٠٠٠ حرف هما اللي بيتحفظوا، والحالة بتتعلّم إن الكلام مختصر، عشان الدكتور يعرف إن ده مش كل اللي كتبته.',
+    storyCount: '{n} من {max} حرف',
+    'cases.title': 'حالاتك على الجهاز ده',
+    'cases.note': 'محفوظة على الجهاز ده بس، لغاية {max} حالة. اللي بتحذفه هنا بيتحذف من السيرفر كمان.',
+    'cases.open': 'افتح', 'cases.delete': 'احذف',
+    'cases.deleteArmed': 'دوس تاني عشان تحذف',
+    'cases.deleting': 'بيحذف…',
+    'cases.deleted': 'اتحذفت من السيرفر.',
+    'cases.gone': 'كانت اتحذفت من السيرفر خلاص، فشلناها من القايمة.',
+    'cases.kept': 'السيرفر ما أكّدش الحذف، فالحالة لسه في القايمة.',
   },
 };
 
@@ -177,6 +203,16 @@ export function t(key, params) {
   let value = (T[lang] && T[lang][key]) || (T.en && T.en[key]) || key;
   if (params) for (const [k, v] of Object.entries(params)) value = value.split('{' + k + '}').join(String(v));
   return value;
+}
+
+// Whether a medicine name or a dose may be printed at all. The server already
+// refuses to send one without allergies, current medicines and a clinician who
+// has opened the case; this is the page's own copy of the same rule, so a record
+// that arrives with an otc block anyway cannot put a dose in front of a person.
+export function doseAllowed(record) {
+  const allergies = String((record && record.intake && record.intake.allergies) || '').trim();
+  const meds = record && record.intake && Array.isArray(record.intake.meds) ? record.intake.meds.filter(Boolean) : [];
+  return Boolean(allergies && meds.length && record && record.clinician_opened_at);
 }
 
 export function esc(value) {
@@ -287,10 +323,11 @@ export function assessmentCard(record, options = {}) {
       : rec === 'prescription' ? (narrowed.withheld ? t('recPrescriptionHeld') : t('recPrescription'))
         : t('recOtc');
     out.push(`<div class="hd-recommend" data-rec="${esc(rec)}"><p><b>${esc(t('recommendation'))}:</b> ${esc(recText)}</p></div>`);
-    if (narrowed.otc_withheld) {
+    const otcShown = Boolean(narrowed.otc) && doseAllowed(record);
+    if (narrowed.otc_withheld || (narrowed.otc && !otcShown)) {
       out.push(`<p class="sub">${esc(t('otcWithheld'))}</p>`);
     }
-    if (narrowed.otc) {
+    if (otcShown) {
       out.push(`<h3 class="hd-sub">${esc(t('otcTitle'))}</h3>
       <dl class="kv hd-kv">${rows([
         [t('otcTitle'), esc(narrowed.otc.name)],
@@ -438,7 +475,7 @@ export function renderCase(record, options = {}) {
 
   const missing = (record.completeness && record.completeness.missing) || [];
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secMissing'))}</h2>
-  <span class="tag num">${record.completeness ? record.completeness.filled : 0} / ${record.completeness ? record.completeness.total : 9}</span></div>
+  <span class="tag num">${esc(t('detailsGiven', { filled: record.completeness ? record.completeness.filled : 0, total: record.completeness ? record.completeness.total : 9 }))}</span></div>
   ${missing.length ? `<ul class="dlist">${missing.map((m) => `<li>${esc(t('miss.' + m))}</li>`).join('')}</ul>` : `<p class="sub">${esc(t('none'))}</p>`}
   <h3 class="hd-sub">${esc(t('secQuestions'))}</h3>
   <ul class="dlist">${questions(record).map((q) => `<li>${esc(q)}</li>`).join('')}</ul></section>`);

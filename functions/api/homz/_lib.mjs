@@ -303,10 +303,18 @@ function appointmentDate(raw) {
   return value;
 }
 
+// A description is a person thinking out loud, and 1,200 characters is about two
+// paragraphs. The cap is higher now, and when it is hit the record says so, so a
+// clinician is never handed a shortened story that looks complete.
+export const STORY_MAX = 4000;
+
 export function validateIntake(input) {
   const source = input && typeof input === 'object' ? input : {};
+  const storyRaw = String(source.story == null ? '' : source.story).replace(/\s+/g, ' ').trim();
   const intake = {
-    story: text(source.story, 1200),
+    story: storyRaw.slice(0, STORY_MAX),
+    story_length: storyRaw.length,
+    story_truncated: storyRaw.length > STORY_MAX,
     appointment: appointmentDate(source.appointment),
     no_appointment: Boolean(source.no_appointment),
     age: AGE_BANDS.includes(source.age) ? source.age : '',

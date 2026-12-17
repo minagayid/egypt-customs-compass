@@ -36,7 +36,7 @@
   <p class="eyebrow">HomzDoctor · استمارة حالة</p>
   <h1>جهّز حالة للدكتور</h1>
   <p class="lede">احكي اللي حاسس بيه بكلامك. الصفحة بتقرا الجملة وتطلع منها حالة واحدة منظّمة: بتدوّر على كلمات إنذار في كلامك ولو لقت حاجة بتحط التنبيه فوق، وبتقارن التحاليل بمديات مرجعية، وبتتعرّف على الأدوية، وبتكتب اللي لسه ناقص. الحالة بتتحفظ عشان دكتور يراجعها لو موجود.</p>
-  <p class="hd-boundary">الصفحة دي بتجهّز حالة للدكتور. مش بتشخّص، ومش جهاز طبي، ومفيش حاجة هنا معتمدة. لو الحالة طارئة اتصل بالإسعاف.</p>
+  <p class="hd-boundary">الصفحة دي بتقرا اللي بتكتبه، وبتنبّه على كلمات الإنذار، وبتجهّز حالة فيها قايمة احتمالات والتحاليل اللي تستبعد الخطير. ده دعم للقرار مش تشخيص: ممكن يغلط، ومش بيكشف عليك، ومفيش دوا بيوصلك غير بعد ما دكتور يعتمده. ومش جهاز طبي معتمد. لو الحالة طارئة اتصل بالإسعاف.</p>
 </section>
 
 <div id="hd-form-view" hidden>
@@ -45,10 +45,12 @@
       <div class="hd-card-head"><h2>١ · إيه اللي بيحصل</h2></div>
       <div class="field">
         <label for="hd-story">احكيها بكلامك انت</label>
-        <textarea id="hd-story" rows="5" maxlength="1200" autocomplete="off" placeholder="وجع في الركبة وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، وموعدي ٣ مارس"></textarea>
+        <textarea id="hd-story" rows="5" maxlength="4000" autocomplete="off" placeholder="وجع في الركبة وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، وموعدي ٣ مارس"></textarea>
         <p class="sub">بالعربي أو بالإنجليزي أو خلط الاتنين. اكتبها زي ما هتقولها لحد. السن، وبقالها قد إيه، وشدتها، والأعراض كلها بتتقرا من الجملة دي.</p>
       </div>
+              <p class="sub" id="hd-story-note" hidden></p>
       <div id="hd-read" class="hd-read" hidden></div>
+      <p class="sub" style="margin-top:8px"><button class="btn ghost small" id="hd-example" type="button">وريني مثال</button></p>
       <div class="field" style="margin-top:14px"><label for="hd-appt">تاريخ الموعد</label><input id="hd-appt" type="date" autocomplete="off"></div>
       <label class="hd-check" for="hd-no-appt"><input id="hd-no-appt" type="checkbox"> <span>لسه معنديش موعد</span></label>
       <p class="sub" style="margin-top:8px">التاريخ بيتحفظ عشان الدكتور يشوف الانتظار قد إيه. مش بيحدد أي حاجة تانية.</p>
@@ -163,11 +165,17 @@
   </div>
 </div>
 
+<section class="panel" id="hd-cases-wrap" hidden>
+  <h2 id="hd-cases-title">حالاتك على الجهاز ده</h2>
+  <p class="sub" id="hd-cases-note"></p>
+  <ul class="hd-cases" id="hd-cases"></ul>
+</section>
+
 <p class="status" id="hd-live" role="status" aria-live="polite"></p>
 </div>
 </main>
 <footer class="site"><div class="wrap">
-  <p class="fine">HomzDoctor بتجهّز حالة للدكتور. مش بتشخّص. مش تابعة لأي جهة حكومية ومش معتمدة كجهاز طبي.</p>
+  <p class="fine">HomzDoctor بيقرا كلامك، وبيبّنه على كلمات الإنذار، وبيجهّز حالة للدكتور. ده دعم للقرار، مش تشخيص، ومش جهاز طبي معتمد.</p>
 </div></footer>
 <script type="module" src="/homzdoctor/app.js?v={{V}}"></script>
 </body>

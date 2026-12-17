@@ -25,6 +25,13 @@ function clearSignInError() {
   signInError('');
 }
 
+// A blank panel while the queue loads reads as "nothing here" or as a broken
+// page. It says which one it is.
+function loading(where, message) {
+  const box = $(where);
+  if (box) box.innerHTML = `<p class="sub" role="status">${esc(message)}</p>`;
+}
+
 async function api(path, options = {}) {
   const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...options });
   let data = {};
@@ -303,8 +310,14 @@ $('hd-back').addEventListener('click', async () => { await loadQueue(); });
 
 /* ------------------------------------------------------------------ boot */
 async function boot() {
+  loading('hd-queue', lang === 'ar' ? 'بنجيب الطابور…' : 'Loading the queue…');
   const setup = await api('/api/homz/clinic/setup');
-  if (setup.ok && setup.data.needs_setup) { panel('hd-setup-view'); signedIn(null); return; }
+  if (!setup.ok) {
+    loading('hd-queue', (setup.data && setup.data.message) || (lang === 'ar' ? 'السيرفر ما ردش. جرّب تحديث الصفحة.' : 'The server did not answer. Reload the page.'));
+    panel('hd-queue-view');
+    return;
+  }
+  if (setup.data.needs_setup) { panel('hd-setup-view'); signedIn(null); return; }
   await loadQueue();
 }
 boot();

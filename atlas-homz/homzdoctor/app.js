@@ -1,10 +1,15 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
 import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
+import {
+  CASES_KEY, CURRENT_KEY, MAX_CASES, addCase, deleteDecision, findCase, makeEntry, removeCase, rowFor, updateStatus,
+} from './cases-list.mjs';
 
 const ar = lang === 'ar';
 
-const KEY = 'homzdoctor.case.v1';
+// The case this page is showing. The list of cases lives under CASES_KEY, so
+// starting a new case no longer forgets the last one.
+const KEY = CURRENT_KEY;
 const $ = (id) => document.getElementById(id);
 const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false, screen: null, aiConfigured: null, assessTried: new Set(), assessing: false };
 
@@ -12,6 +17,124 @@ const live = $('hd-live');
 function say(message, bad) {
   live.textContent = message || '';
   live.dataset.state = bad ? 'bad' : message ? 'ok' : '';
+}
+
+/* ----------------------------------------------------------- case list */
+function loadCases() {
+  try { return JSON.parse(localStorage.getItem(CASES_KEY) || '[]'); } catch { return []; }
+}
+function saveCases(list) {
+  try { localStorage.setItem(CASES_KEY, JSON.stringify(list)); } catch {}
+  drawCases();
+}
+function remember(record, token) {
+  saveCases(addCase(loadCases(), makeEntry({
+    id: record.id,
+    token,
+    headline: (record.intake && (record.intake.story || record.intake.main)) || '',
+    status: record.status || 'waiting',
+    created_at: record.created_at,
+  })));
+}
+function forget(id) {
+  saveCases(removeCase(loadCases(), id));
+}
+
+// Drawn from the list, so a case can be reopened or deleted after a reload, a
+// new case, or a second visit.
+function drawCases() {
+  const wrap = $('hd-cases-wrap');
+  const list = $('hd-cases');
+  if (!wrap || !list) return;
+  const entries = loadCases();
+  wrap.hidden = entries.length === 0;
+  if ($('hd-cases-title')) $('hd-cases-title').textContent = t('cases.title');
+  if ($('hd-cases-note')) $('hd-cases-note').textContent = t('cases.note', { max: MAX_CASES });
+  list.textContent = '';
+  for (const entry of entries) {
+    const row = rowFor(entry, { lang, currentId: state.id });
+    const li = document.createElement('li');
+    li.className = 'hd-case-row' + (row.isCurrent ? ' is-current' : '');
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'btn ghost small';
+    open.textContent = t('cases.open');
+    open.addEventListener('click', () => openCase(entry.id));
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn ghost small';
+    del.textContent = t('cases.delete');
+    del.dataset.id = entry.id;
+    del.addEventListener('click', () => armDelete(del, entry.id));
+    const text = document.createElement('div');
+    text.className = 'hd-case-text';
+    const head = document.createElement('b');
+    head.textContent = row.headline;
+    const meta = document.createElement('span');
+    meta.className = 'sub';
+    meta.textContent = `${row.when} · ${row.statusLabel}`;
+    text.append(head, meta);
+    li.append(text, open, del);
+    list.append(li);
+  }
+}
+
+async function openCase(id) {
+  const entry = findCase(loadCases(), id);
+  if (!entry) return;
+  state.id = entry.id;
+  state.token = entry.token;
+  state.record = null;
+  try { localStorage.setItem(KEY, JSON.stringify({ id: entry.id, token: entry.token })); } catch {}
+  await refresh(false);
+  drawCases();
+}
+
+// Two taps, in the row itself: a dialog that some embedded browsers swallow is
+// worse than a label that asks again.
+function armDelete(button, id) {
+  if (button.dataset.armed === '1') {
+    button.dataset.armed = '';
+    button.disabled = true;
+    button.textContent = t('cases.deleting');
+    deleteCase(id)
+      .then((outcome) => {
+        if (outcome === 'removed' || outcome === 'already_gone') {
+          forget(id);
+          if (state.id === id) {
+            state.id = state.token = state.record = null;
+            try { localStorage.removeItem(KEY); } catch {}
+            showForm(false);
+          }
+          say(outcome === 'removed' ? t('cases.deleted') : t('cases.gone'));
+        } else {
+          say(t('cases.kept'), true);
+        }
+      })
+      .catch(() => say(t('cases.kept'), true))
+      .finally(() => { button.disabled = false; button.textContent = t('cases.delete'); });
+    return;
+  }
+  button.dataset.armed = '1';
+  button.textContent = t('cases.deleteArmed');
+  setTimeout(() => {
+    if (button.dataset.armed === '1') {
+      button.dataset.armed = '';
+      button.textContent = t('cases.delete');
+    }
+  }, 5000);
+}
+
+// The server's answer decides, not the click.
+async function deleteCase(id) {
+  const entry = findCase(loadCases(), id) || (state.id === id ? { id, token: state.token } : null);
+  if (!entry) return 'kept';
+  try {
+    const response = await fetch(`/api/homz/case?id=${encodeURIComponent(entry.id)}&token=${encodeURIComponent(entry.token)}`, { method: 'DELETE' });
+    return deleteDecision(response);
+  } catch {
+    return 'kept';
+  }
 }
 
 /* ---------------------------------------------------------------- chips */
@@ -35,6 +158,59 @@ const pressed = (group) => {
 };
 const pressedAll = (group) => group ? [...group.querySelectorAll('button[aria-pressed="true"]')].map((b) => b.dataset.v) : [];
 
+// A long description is never cut silently: the field counts what it holds and
+// says when the case will keep only the first 4,000 characters.
+const STORY_MAX = 4000;
+if ($('hd-story')) {
+  const note = $('hd-story-note');
+  const updateStoryNote = () => {
+    if (!note) return;
+    const n = $('hd-story').value.length;
+    if (n > STORY_MAX) {
+      note.hidden = false;
+      note.textContent = t('storyTruncated');
+    } else if (n > STORY_MAX * 0.8) {
+      note.hidden = false;
+      note.textContent = t('storyCount', { n, max: STORY_MAX });
+    } else {
+      note.hidden = true;
+      note.textContent = '';
+    }
+  };
+  $('hd-story').addEventListener('input', updateStoryNote);
+  updateStoryNote();
+}
+
+// Every field keeps the draft, so the language switch and a reload both land on
+// the same words.
+for (const id of ['hd-story', 'hd-worse', 'hd-better', 'hd-meds', 'hd-allergy', 'hd-history', 'hd-appt']) {
+  if ($(id)) $(id).addEventListener('input', () => saveDraft());
+}
+for (const id of ['hd-dur', 'hd-sev']) {
+  if ($(id)) $(id).addEventListener('change', () => saveDraft());
+}
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a.chip-link[hreflang]');
+  if (link) saveDraft();
+});
+
+// An example, so the form is not the first thing a person has to invent words for.
+if ($('hd-example')) {
+  $('hd-example').addEventListener('click', () => {
+    const sample = ar
+      ? { story: 'وجع في الركبة اليمين وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، شدته ٤ من ١٠', age: '18-64', dur: 'd3', sev: '4' }
+      : { story: 'Pain in my right knee when I climb stairs, for two weeks now, I am 45, about 4 out of 10', age: '18-64', dur: 'd3', sev: '4' };
+    if (STORY) STORY.value = sample.story;
+    chipSet($('hd-age'), sample.age);
+    if ($('hd-dur')) $('hd-dur').value = sample.dur;
+    if ($('hd-sev')) { $('hd-sev').value = sample.sev; if ($('hd-sev-val')) $('hd-sev-val').textContent = sample.sev; }
+    if (!document.querySelector('#hd-labs .hd-lab-row')) addLabRow('CRP', '12', 'mg/L');
+    screenStory();
+    saveDraft();
+    say(t('exampleNote'));
+  });
+}
+
 // The severity slider shows its own number as it moves.
 if ($('hd-sev')) {
   $('hd-sev').addEventListener('input', (event) => {
@@ -44,6 +220,30 @@ if ($('hd-sev')) {
 }
 
 /* ----------------------------------------------------------------- labs */
+
+// "abc" in a value box is not a value. The server refuses it, but a round trip to
+// find out is the wrong way round: the row is marked as the person types, and the
+// form will not send while a row is marked.
+function labNumber(text) {
+  const raw = String(text == null ? '' : text)
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/٫/g, '.')
+    .replace(/\s+/g, '');
+  if (!raw) return { ok: true, value: null };
+  if (!/^[+-]?\d*\.?\d+$/.test(raw)) return { ok: false, value: null };
+  return { ok: true, value: Number(raw) };
+}
+
+function markLabRow(row) {
+  const field = row.querySelector('[data-f="value"]');
+  if (!field) return true;
+  const result = labNumber(field.value);
+  const bad = !result.ok;
+  field.setAttribute('aria-invalid', bad ? 'true' : 'false');
+  if (bad) field.title = t('labValueBad');
+  return !bad;
+}
+
 const LAB_HINTS = ['Hemoglobin', 'WBC', 'Platelets', 'CRP', 'Glucose', 'HbA1c', 'Creatinine', 'TSH', 'Ferritin', 'Sodium', 'Potassium', 'ALT'];
 function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', marker = '') {
   const wrap = $('hd-labs');
@@ -65,6 +265,8 @@ function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', 
       </select>
     </div>`;
   row.querySelector('.icon-btn').addEventListener('click', () => row.remove());
+  const valueField = row.querySelector('[data-f="value"]');
+  if (valueField) valueField.addEventListener('input', () => markLabRow(row));
   const more = row.querySelector('.hd-lab-ref');
   const toggle = row.querySelector('.hd-lab-ref-toggle');
   const open = () => {
@@ -154,6 +356,46 @@ $('hd-photos').addEventListener('change', async (event) => {
 // model, and the fields that were read out of the sentence. Both are shown, and
 // everything read is written into the details block where it can be corrected.
 const STORY = $('hd-story');
+
+// A draft belongs to the person, not to the language they are reading it in. The
+// language control is a link to the other tree, so the form is written down
+// before the page leaves and read back on arrival.
+const DRAFT_KEY = 'homzdoctor.draft.v1';
+function saveDraft() {
+  try {
+    const body = payload();
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...body, saved_at: new Date().toISOString() }));
+  } catch { /* a draft is a convenience, never a requirement */ }
+}
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch {}
+}
+function restoreDraft() {
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch { draft = null; }
+  if (!draft || !draft.intake) return false;
+  const intake = draft.intake;
+  if (!intake.story && !intake.age) return false;
+  if (STORY && !STORY.value) STORY.value = intake.story || '';
+  if (intake.age) chipSet($('hd-age'), intake.age);
+  if (intake.sex) chipSet($('hd-sex'), intake.sex);
+  if (intake.onset) chipSet($('hd-onset'), intake.onset);
+  if (intake.symptoms && intake.symptoms.length) chipPick($('hd-sym'), intake.symptoms);
+  if ($('hd-dur') && intake.duration) $('hd-dur').value = intake.duration;
+  if ($('hd-sev') && intake.severity != null) {
+    $('hd-sev').value = String(intake.severity);
+    if ($('hd-sev-val')) $('hd-sev-val').textContent = String(intake.severity);
+  }
+  for (const [id, key] of [['hd-worse', 'worse'], ['hd-better', 'better'], ['hd-allergy', 'allergies'], ['hd-history', 'history']]) {
+    if ($(id) && intake[key]) $(id).value = intake[key];
+  }
+  if ($('hd-meds') && Array.isArray(intake.meds) && intake.meds.length) $('hd-meds').value = intake.meds.join('\n');
+  if ($('hd-appt') && intake.appointment) $('hd-appt').value = intake.appointment;
+  for (const lab of draft.labs || []) addLabRow(lab.name, lab.value, lab.unit, lab.ref_low, lab.ref_high, lab.marker);
+  if (STORY && STORY.value) screenStory();
+  return true;
+}
+
 let screenTimer = null;
 let screenSeq = 0;
 
@@ -358,6 +600,7 @@ function showCase(record) {
   const imageUrl = (i) => `/api/homz/image?id=${encodeURIComponent(record.id)}&n=${i}&token=${encodeURIComponent(state.token)}`;
   $('hd-case').innerHTML = renderCase(record, { imageUrl, aiConfigured: state.aiConfigured });
   $('hd-corrections').hidden = record.status !== 'corrections';
+  if ($('hd-cases-wrap')) drawCases();
   $('hd-poll').hidden = record.status !== 'waiting';
   $('hd-meta').textContent = `${t('preparedAt')} ${when(record.created_at)} · ${t('caseRef')} ${record.id.slice(0, 8)}`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -395,6 +638,7 @@ async function refresh(quiet) {
     if (!response.ok) throw new Error(data.message || 'failed');
     const changed = !state.record || state.record.status !== data.case.status || state.record.updated_at !== data.case.updated_at;
     showCase(data.case);
+    saveCases(updateStatus(loadCases(), data.case.id, data.case.status));
     if (!quiet) say('');
     else if (changed) say(lang === 'ar' ? 'في جديد في الحالة.' : 'The case has an update.');
   } catch (error) {
@@ -533,6 +777,15 @@ $('hd-case').addEventListener('click', (event) => {
 /* -------------------------------------------------------------- actions */
 $('hd-form').addEventListener('submit', async (event) => {
   event.preventDefault();
+  // A lab row that cannot be read as a number stops the case here, with the row
+  // marked, instead of being dropped or bouncing off the server.
+  const badLab = [...document.querySelectorAll('#hd-labs .hd-lab-row')].find((row) => !markLabRow(row));
+  if (badLab) {
+    const field = badLab.querySelector('[data-f="value"]');
+    say(t('labValueBad'), true);
+    if (field) { field.scrollIntoView({ block: 'center', behavior: 'smooth' }); field.focus(); }
+    return;
+  }
   const body = payload();
   // One field is the interface, so a missing answer is asked for rather than
   // refused: the details block opens on the fields that are actually missing.
@@ -565,7 +818,9 @@ $('hd-form').addEventListener('submit', async (event) => {
       state.id = data.id;
       state.token = data.token;
       localStorage.setItem(KEY, JSON.stringify({ id: data.id, token: data.token }));
+      remember(data.case, data.token);
     }
+    clearDraft();
     say('');
     showCase(data.case);
   } catch (error) {
@@ -582,6 +837,8 @@ $('hd-edit').addEventListener('click', () => {
   showForm(true);
 });
 $('hd-new').addEventListener('click', () => {
+  // The list stays: the case that was open is still on the server and can be
+  // reopened or deleted from the list below.
   localStorage.removeItem(KEY);
   state.id = state.token = state.record = null;
   state.photos = [];
@@ -624,6 +881,7 @@ $('hd-delete').addEventListener('click', async () => {
       const data = await response.json().catch(() => ({}));
       throw new Error(data.message || (ar ? 'السيرفر ما حذفهاش.' : 'The server did not delete it.'));
     }
+    forget(state.id);
     localStorage.removeItem(KEY);
     state.id = state.token = state.record = null;
     $('hd-new').click();
@@ -675,6 +933,7 @@ async function boot() {
     } catch {}
   }
   showForm(false);
-  takeHandoff();
+  drawCases();
+  if (!takeHandoff()) restoreDraft();
 }
 boot();

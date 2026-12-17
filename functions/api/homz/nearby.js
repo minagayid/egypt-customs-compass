@@ -55,17 +55,27 @@ const km = (a, b) => {
 export async function onRequestGet({ request }) {
   try {
     const url = new URL(request.url);
-    let lat = Number(url.searchParams.get('lat'));
-    let lon = Number(url.searchParams.get('lon'));
+    // Number(null) is 0, which is a real coordinate in the Gulf of Guinea. An
+    // absent lat/lon has to be NaN or the place-name branch below never runs and
+    // a search for Cairo is answered from 0,0: "the map service did not answer",
+    // when in fact it was asked about the wrong place.
+    const param = (name) => {
+      const raw = url.searchParams.get(name);
+      return raw == null || raw.trim() === '' ? NaN : Number(raw);
+    };
+    let lat = param('lat');
+    let lon = param('lon');
     const place = String(url.searchParams.get('place') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     let resolvedBy = 'browser';
 
+    let resolvedName = '';
     if ((!Number.isFinite(lat) || !Number.isFinite(lon)) && place) {
       const geo = await timedJson(`${NOMINATIM}?q=${encodeURIComponent(place)}&format=json&limit=1`, { headers: { 'user-agent': UA } }, 8000);
       const hit = geo.ok && Array.isArray(geo.data) ? geo.data[0] : null;
       if (!hit) return fail(404, 'place_not_found', 'That place could not be found. Try the city or the district.');
       lat = Number(hit.lat);
       lon = Number(hit.lon);
+      resolvedName = String(hit.display_name || place).split(',')[0].trim();
       resolvedBy = 'place name';
     }
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
@@ -73,7 +83,10 @@ export async function onRequestGet({ request }) {
     }
 
     const radius = 12000;
-    const query = `[out:json][timeout:12];(nwr(around:${radius},${lat},${lon})[amenity=hospital];nwr(around:${radius},${lat},${lon})[amenity=clinic][emergency=yes];);out center 25;`;
+    // healthcare=hospital is how a lot of Egyptian and Indian hospitals are
+    // tagged, and a query that only asks for amenity=hospital finds a thinner map
+    // than the one that exists.
+    const query = `[out:json][timeout:12];(nwr(around:${radius},${lat},${lon})[amenity=hospital];nwr(around:${radius},${lat},${lon})[healthcare=hospital];nwr(around:${radius},${lat},${lon})[amenity=clinic][emergency=yes];);out center 25;`;
 
     let elements = null;
     let source = 'OpenStreetMap · Overpass';
@@ -106,12 +119,16 @@ export async function onRequestGet({ request }) {
     }
 
     if (!elements || !elements.length) {
+      // Two different failures with two different sentences: a search that ran
+      // and found nothing is not the same as a service that did not answer, and
+      // telling a person the map is down when it answered would be a lie.
+      const where = resolvedName || `${lat.toFixed(3)}, ${lon.toFixed(3)}`;
       return json({
         ok: false,
-        error: 'lookup_failed',
-        message: 'The map service did not answer, so no hospitals were listed. Call the emergency number instead of waiting for this.',
-        origin: { lat, lon, resolved_by: resolvedBy },
-      }, 502);
+        error: 'no_hospitals_nearby',
+        message: `No hospitals came back within ${radius / 1000} km of ${where}. Call the emergency number instead of waiting for this.`,
+        origin: { lat, lon, resolved_by: resolvedBy, name: resolvedName || null },
+      }, 200);
     }
 
     const places = elements
@@ -133,7 +150,7 @@ export async function onRequestGet({ request }) {
 
     return json({
       ok: true,
-      origin: { lat, lon, resolved_by: resolvedBy },
+      origin: { lat, lon, resolved_by: resolvedBy, name: resolvedName || null },
       radius_km: radius / 1000,
       places,
       source,

@@ -151,7 +151,7 @@
 .hd-consent { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 25%, var(--line)); }
 
 @media print {
-  .top, .navbar, .site, .actions, .hd-session, #hd-poll, #hd-new, #hd-delete, #hd-edit { display: none !important; }
+  .top, .navbar, .site, .actions, .hd-session, #hd-poll, #hd-new, #hd-delete, #hd-edit, #hd-cases-wrap { display: none !important; }
   .hd-card { break-inside: avoid; border-color: #ccc; }
   body { background: #fff; color: #000; }
 }
@@ -284,3 +284,16 @@
 .hd-places { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
 .hd-places li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .hd-places a { text-decoration: underline; text-underline-offset: .2em; }
+
+/* The list of cases this device has made. A row is text plus two buttons, so a
+   phone at 390 gets a full-width row rather than a squeezed table. */
+.hd-cases { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.hd-case-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line, #d8dee9); border-radius: 10px; background: var(--card, #fff); }
+.hd-case-row.is-current { border-color: var(--accent, #1f6feb); }
+.hd-case-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.hd-case-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hd-case-row .btn { flex: none; }
+@media (max-width: 430px) {
+  .hd-case-row { flex-wrap: wrap; }
+  .hd-case-text { flex-basis: 100%; }
+}
