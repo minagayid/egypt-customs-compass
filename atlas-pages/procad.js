@@ -254,6 +254,22 @@
       closedEl.setAttribute('data-state', integ.open === 0 ? 'ok' : 'warn');
     }
     state.integrity = integ;
+    /* The canvas is the main object on the page and role=img gives a screen reader
+       one short label. This writes a real sentence about the shape, using the same
+       localised labels the measurements use, so it needs no new translations. */
+    var desc = document.getElementById('pc-desc');
+    if (desc) {
+      var lab = state.labelWords || [L('m1', 'Crown width'), L('m2', 'Crown height'), L('m3', 'Depth')];
+      var badgeEl = document.getElementById('pc-badge');
+      var what = (name && name !== 'example') ? name : (badgeEl ? badgeEl.textContent.trim() : 'example mesh');
+      var hintEl = document.getElementById('pc-hint') || document.querySelector('.tool p.status:last-of-type');
+      var h1 = document.querySelector('h1');
+      desc.textContent = (h1 ? h1.textContent.trim() : 'ProCAD') + ': ' + what + '. ' +
+        lab[0] + ' ' + n1(f.maxX - f.minX) + ' mm, ' + lab[1] + ' ' + n1(f.maxY - f.minY) + ' mm, ' +
+        lab[2] + ' ' + n1(f.maxZ - f.minZ) + ' mm, ' + L('m4', 'Triangles') + ' ' + tr.length.toLocaleString(LOC) + ', ' +
+        (integ.open === 0 ? L('closed_yes', 'closed mesh') : L('closed_no', 'open edges, volume is approximate')) + '. ' +
+        (hintEl ? hintEl.textContent.trim() : '');
+    }
     var badge = document.getElementById('pc-badge');
     if (badge) badge.textContent = (name && name !== 'example') ? name : (badge.getAttribute('data-example') || '');
     paintSlice();
@@ -264,7 +280,7 @@
   var yaw = -0.55, pitch = 0.38, zoom = 1, spin = false, raf = null;
   function project(p) {
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var scale = (Math.min(W, H) * 0.78 * state.scale) * zoom;
+    var scale = (Math.min(W, H) * 0.66 * state.scale) * zoom;
     var x = p[0] * cy - p[2] * sy;
     var z = p[0] * sy + p[2] * cy;
     var y = p[1] * cp - z * sp;
