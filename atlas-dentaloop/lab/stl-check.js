@@ -16,8 +16,8 @@
   var MAXMM = 500;          // mm. No dental scan is half a metre across.
   var MIN_AREA = 1e-9;      // mm^2. Below this a triangle has no usable area.
 
-  function result(ok, code, triangles, box) {
-    return {ok: ok, code: code, triangles: triangles || 0, box: box || null};
+  function result(ok, code, triangles, box, degenerate) {
+    return {ok: ok, code: code, triangles: triangles || 0, box: box || null, degenerate: degenerate || 0};
   }
 
   function num(text) {
@@ -57,7 +57,7 @@
     var n = view.getUint32(80, true);
     if (n === 0) return result(false, 'struct');
     if (84 + n * 50 !== bytes) return null;   // not this shape of file; try ASCII
-    var pts = [], any = false, i, k;
+    var pts = [], any = false, bad = 0, i, k;
     for (i = 0; i < n; i++) {
       var base = 84 + i * 50 + 12;            // skip the stored normal
       var tri = [];
@@ -69,11 +69,11 @@
         }
         tri.push(a);
       }
-      if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) any = true;
+      if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) any = true; else bad++;
       pts.push(tri[0], tri[1], tri[2]);
     }
-    if (!any) return result(false, 'degenerate');
-    return result(true, 'binary', n, boxOf(pts, n));
+    if (!any) return result(false, 'degenerate', 0, null, n);
+    return result(true, 'binary', n, boxOf(pts, n), bad);
   }
 
   // ASCII STL: solid, then facet blocks of exactly outer loop, three vertices,
@@ -81,7 +81,7 @@
   function fromAscii(bytes) {
     var s = new TextDecoder('utf-8', {fatal: false}).decode(bytes);
     if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
-    var lines = s.split(/\r?\n/), i = 0, n = 0, any = false;
+    var lines = s.split(/\r?\n/), i = 0, n = 0, any = false, bad = 0;
     var pts = [];
     function next() {
       while (i < lines.length && lines[i].trim() === '') i++;
@@ -117,13 +117,13 @@
       }
       if (!/^endloop$/.test(next() || '')) return result(false, 'struct');
       if (!/^endfacet$/.test(next() || '')) return result(false, 'struct');
-      if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) any = true;
+      if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) any = true; else bad++;
       pts.push(tri[0], tri[1], tri[2]);
       n++;
     }
     if (n === 0) return result(false, 'struct');
-    if (!any) return result(false, 'degenerate');
-    return result(true, 'ascii', n, boxOf(pts, n));
+    if (!any) return result(false, 'degenerate', 0, null, n);
+    return result(true, 'ascii', n, boxOf(pts, n), bad);
   }
 
   function validate(buffer, sizeBytes) {

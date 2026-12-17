@@ -242,6 +242,58 @@
     Object.keys(RD[l]).forEach(function (k) { S[l][k] = RD[l][k]; });
   });
 
+
+  /* Added 17 Dec 2026: zero-area triangles, in the plural form each language
+     actually uses. Intl.PluralRules picks the form; every language carries the
+     same six keys so the key count stays equal across languages. */
+  var DG = {
+    en: {zero:'{n} triangles have no area and are ignored.', one:'1 triangle has no area and is ignored.', two:'{n} triangles have no area and are ignored.', few:'{n} triangles have no area and are ignored.', many:'{n} triangles have no area and are ignored.', other:'{n} triangles have no area and are ignored.'},
+    fr: {zero:'{n} triangles n’ont pas de surface et sont ignorés.', one:'1 triangle n’a pas de surface et est ignoré.', two:'{n} triangles n’ont pas de surface et sont ignorés.', few:'{n} triangles n’ont pas de surface et sont ignorés.', many:'{n} triangles n’ont pas de surface et sont ignorés.', other:'{n} triangles n’ont pas de surface et sont ignorés.'},
+    es: {zero:'{n} triángulos no tienen área y se ignoran.', one:'1 triángulo no tiene área y se ignora.', two:'{n} triángulos no tienen área y se ignoran.', few:'{n} triángulos no tienen área y se ignoran.', many:'{n} triángulos no tienen área y se ignoran.', other:'{n} triángulos no tienen área y se ignoran.'},
+    de: {zero:'{n} Dreiecke haben keine Fläche und werden ignoriert.', one:'1 Dreieck hat keine Fläche und wird ignoriert.', two:'{n} Dreiecke haben keine Fläche und werden ignoriert.', few:'{n} Dreiecke haben keine Fläche und werden ignoriert.', many:'{n} Dreiecke haben keine Fläche und werden ignoriert.', other:'{n} Dreiecke haben keine Fläche und werden ignoriert.'},
+    ru: {zero:'{n} треугольников без площади, они игнорируются.', one:'1 треугольник без площади, он игнорируется.', two:'{n} треугольников без площади, они игнорируются.', few:'{n} треугольника без площади, они игнорируются.', many:'{n} треугольников без площади, они игнорируются.', other:'{n} треугольников без площади, они игнорируются.'},
+    ar: {zero:'لا توجد مثلثات بلا مساحة.', one:'مثلث واحد بلا مساحة ويتم تجاهله.', two:'مثلثان بلا مساحة ويتم تجاهلهما.', few:'{n} مثلثات بلا مساحة ويتم تجاهلها.', many:'{n} مثلثًا بلا مساحة ويتم تجاهلها.', other:'{n} مثلثًا بلا مساحة ويتم تجاهلها.'},
+    hi: {zero:'{n} त्रिभुजों का कोई क्षेत्र नहीं है, उन्हें छोड़ दिया जाता है।', one:'1 त्रिभुज का कोई क्षेत्र नहीं है, उसे छोड़ दिया जाता है।', two:'{n} त्रिभुजों का कोई क्षेत्र नहीं है, उन्हें छोड़ दिया जाता है।', few:'{n} त्रिभुजों का कोई क्षेत्र नहीं है, उन्हें छोड़ दिया जाता है।', many:'{n} त्रिभुजों का कोई क्षेत्र नहीं है, उन्हें छोड़ दिया जाता है।', other:'{n} त्रिभुजों का कोई क्षेत्र नहीं है, उन्हें छोड़ दिया जाता है।'},
+    'zh-hans': {zero:'{n} 个三角形没有面积，已忽略。', one:'{n} 个三角形没有面积，已忽略。', two:'{n} 个三角形没有面积，已忽略。', few:'{n} 个三角形没有面积，已忽略。', many:'{n} 个三角形没有面积，已忽略。', other:'{n} 个三角形没有面积，已忽略。'},
+  };
+  Object.keys(DG).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(DG[l]).forEach(function (k) { S[l]['stl_degen_' + k] = DG[l][k]; });
+  });
+
+  /* Added 17 Dec 2026: a copy that finished after the case had changed. */
+  var CS = {
+    en: {copy_stale:'The case changed while copying, so nothing was copied.'},
+    ar: {copy_stale:'تغيّرت الحالة أثناء النسخ، لذا لم يتم نسخ أي شيء.'},
+    fr: {copy_stale:'Le cas a changé pendant la copie, donc rien n’a été copié.'},
+    es: {copy_stale:'El caso cambió durante la copia, así que no se copió nada.'},
+    de: {copy_stale:'Der Fall hat sich beim Kopieren geändert, es wurde nichts kopiert.'},
+    ru: {copy_stale:'Случай изменился во время копирования, поэтому ничего не скопировано.'},
+    hi: {copy_stale:'कॉपी करते समय केस बदल गया, इसलिए कुछ भी कॉपी नहीं हुआ।'},
+    'zh-hans': {copy_stale:'复制过程中病例已更改，因此没有复制任何内容。'}
+  };
+  Object.keys(CS).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(CS[l]).forEach(function (k) { S[l][k] = CS[l][k]; });
+  });
+
+  /* Added 18 Dec 2026: the name of the primary/permanent switch, so the two
+     buttons have a group label rather than standing bare. */
+  var DN = {
+    en: {dentition:'Dentition'},
+    ar: {dentition:'نوع الأسنان'},
+    fr: {dentition:'Dentition'},
+    es: {dentition:'Dentición'},
+    de: {dentition:'Gebiss'},
+    ru: {dentition:'Тип зубов'},
+    hi: {dentition:'दांत का प्रकार'},
+    'zh-hans': {dentition:'牙列'}
+  };
+  Object.keys(DN).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(DN[l]).forEach(function (k) { S[l][k] = DN[l][k]; });
+  });
+
   var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;
 })(typeof self !== 'undefined' ? self : this);
