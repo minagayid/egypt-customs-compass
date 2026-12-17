@@ -72,6 +72,37 @@ test('durable gate blocks rapid EFetch starts and carries a cooldown',async()=>{
   await gate('cooldown',120);assert.ok(map.get('next')-Date.now()>110000);
   await assert.rejects(createNcbiGate(null)('admit'),{message:'unavailable'});
 });
+test('search exposes only a bounded UniProt cursor and continues the same scoped query',async()=>{
+  const requests=[];
+  const fn=createHandler({fetcher:(url)=>{
+    const u=new URL(url);requests.push(u);
+    if(u.searchParams.has('cursor'))return json({results:[{...h[0],primaryAccession:'P12345'}]},{'X-Total-Results':'2'});
+    const next=new URL(url);next.searchParams.set('cursor','cursor-example_123');
+    return json({results:h},{'X-Total-Results':'2',Link:`<${next}>; rel="next"`});
+  }});
+  const first=await (await fn(r('q=insulin'))).json();
+  assert.equal(first.nextCursor,'cursor-example_123');assert.equal(first.total,2);
+  const second=await (await fn(r('q=insulin&cursor=cursor-example_123'))).json();
+  assert.equal(second.nextCursor,null);assert.equal(second.candidates[0].id,'P12345');
+  assert.equal(requests[0].searchParams.get('query'),requests[1].searchParams.get('query'));
+  assert.match(requests[1].searchParams.get('query'),/reviewed:true AND organism_id:9606/);
+});
+test('cursor does not become an upstream URL or accept a Link for a different query',async()=>{
+  let n=0;
+  const fn=createHandler({fetcher:(url)=>{n++;const link=new URL(url);link.searchParams.set('query','wrong');link.searchParams.set('cursor','shadow');return json({results:h},{Link:`<${link}>; rel="next"`});}});
+  for(const q of ['q=X&cursor=https%3A%2F%2Fexample.invalid%2F','id=P02144&cursor=ABC','q=X&cursor=ABC&cursor=DEF','q=X&cursor='])assert.equal((await fn(r(q))).status,400);
+  assert.equal(n,0);
+  assert.equal((await (await fn(r('q=MB'))).json()).nextCursor,null);
+});
+
+test('transcript reports an unbound gate, fails closed, and distinguishes a gate exception',async()=>{
+  const fn=profileFixture([ref],{efetch:()=>assert.fail('Should not call EFetch without gate')});
+  const a=await (await fn(r('id=P02144'),{ncbiGate:createNcbiGate(null)})).json();
+  assert.equal(a.rna.stage,'gateUnbound');assert.equal(a.rna.status,'unavailable');assert.ok(!('start' in a.rna));
+  const b=await (await fn(r('id=P02144'),{ncbiGate:createNcbiGate({getByName(){throw new Error('unreachable');}})})).json();
+  assert.equal(b.rna.stage,'gate');assert.equal(b.rna.status,'unavailable');
+});
+
 test('NCBI 429 is a panel limit, not an absent record, and is not cached',async()=>{
   const fn=profileFixture([ref],{efetch:()=>new Response(null,{status:429,headers:{'Retry-After':'45'}})});
   const res=await fn(r('id=P02144'));assert.equal(res.headers.get('Cache-Control'),'no-store');const result=await res.json();assert.equal(result.rna.status,'limited');assert.equal(result.rna.retryAfter,45);

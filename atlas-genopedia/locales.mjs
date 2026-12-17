@@ -26,3 +26,18 @@ export const copy=Object.fromEntries(Object.entries(rows).map(([lang,text])=>{
  if(entries.length!==all.length)throw new Error(`${lang}: ${entries.length} strings, expected ${all.length}`);
  return [lang,Object.fromEntries(all.map((k,i)=>[k,entries[i]]))];
 }));
+
+const pagination={
+  en:['Show more results','Showing {n} of {total} results. Ordered by UniProt.','Showing {n} results. Ordered by UniProt.','More results could not be loaded.','No more results are available on this page.','The transcript service is temporarily unavailable. The RefSeq record is linked below.'],
+  ar:['عرض نتائج إضافية','عرض {n} من {total} نتيجة بترتيب UniProt.','عرض {n} نتيجة بترتيب UniProt.','تعذّر تحميل نتائج إضافية.','لا تتوفر نتائج إضافية في هذه الصفحة.','خدمة النسخ غير متاحة مؤقتًا. رابط سجل RefSeq أدناه.'],
+  fr:['Afficher plus de résultats','{n} résultats sur {total}, dans l’ordre d’UniProt.','{n} résultats affichés dans l’ordre d’UniProt.','Impossible de charger la suite.','Aucun autre résultat n’est disponible sur cette page.','Le service de transcrits est temporairement indisponible. La fiche RefSeq est accessible ci-dessous.'],
+  es:['Mostrar más resultados','Se muestran {n} de {total} resultados en el orden de UniProt.','Se muestran {n} resultados en el orden de UniProt.','No se pudieron cargar más resultados.','No hay más resultados disponibles en esta página.','El servicio de transcritos no está disponible temporalmente. El registro RefSeq está enlazado abajo.'],
+  de:['Weitere Treffer anzeigen','{n} von {total} Treffern in der UniProt-Reihenfolge.','{n} Treffer in der UniProt-Reihenfolge.','Weitere Treffer konnten nicht geladen werden.','Auf dieser Seite sind keine weiteren Treffer verfügbar.','Der Transkriptdienst ist vorübergehend nicht verfügbar. Der RefSeq-Eintrag ist unten verlinkt.'],
+  ru:['Показать ещё результаты','Показано {n} из {total} результатов в порядке UniProt.','Показано {n} результатов в порядке UniProt.','Не удалось загрузить другие результаты.','На этой странице нет других доступных результатов.','Сервис транскриптов временно недоступен. Ссылка на запись RefSeq ниже.'],
+  hi:['अधिक नतीजे दिखाएँ','UniProt के क्रम में {total} में से {n} नतीजे दिख रहे हैं।','UniProt के क्रम में {n} नतीजे दिख रहे हैं।','अधिक नतीजे लोड नहीं हो सके।','इस पेज पर और नतीजे उपलब्ध नहीं हैं।','ट्रांसक्रिप्ट सेवा कुछ समय के लिए उपलब्ध नहीं है। RefSeq रिकॉर्ड का लिंक नीचे है।'],
+  'zh-hans':['显示更多结果','按 UniProt 顺序显示 {total} 条中的 {n} 条。','按 UniProt 顺序显示 {n} 条结果。','无法加载更多结果。','此页面没有更多可用结果。','转录本服务暂时不可用。下方提供 RefSeq 记录链接。'],
+};
+for(const [lang,strings] of Object.entries(pagination)){
+  const keys=['showMore','resultCount','resultCountUnknown','moreFailed','moreEnd','transcriptUnavailable'];
+  Object.assign(copy[lang],Object.fromEntries(keys.map((key,i)=>[key,strings[i]])));
+}

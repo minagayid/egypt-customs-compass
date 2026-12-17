@@ -10,6 +10,7 @@ const routeLang=(location.pathname.split('/')[1]||'').toLowerCase();
 let lang=Object.hasOwn(copy,url.searchParams.get('lang'))?url.searchParams.get('lang')
   :(Object.hasOwn(copy,routeLang)?routeLang:'en');
 let query=initial, selected='', coverage=null, result=null, profile=null, phase='idle', generation=0;
+let morePhase='idle';
 let yaw=24,pitch=-18;
 const NS='http://www.w3.org/2000/svg';
 const hosts=new Set(['www.uniprot.org','www.rcsb.org','models.rcsb.org','alphafold.ebi.ac.uk','www.ncbi.nlm.nih.gov','www.ensembl.org','creativecommons.org','www.kaggle.com']);
@@ -42,17 +43,30 @@ function uniSearch(text){const link=new URL('https://www.uniprot.org/uniprotkb')
 function updateURL(){url.searchParams.set('lang',lang);if(selected)url.searchParams.set('protein',selected);else url.searchParams.delete('protein');history.replaceState(null,'',url);}
 function request(args){return fetch(`${staticPath}?${new URLSearchParams(args)}`,{credentials:'omit',headers:{Accept:'application/json'}}).then(r=>r.json());}
 async function search(q,focus=true){
-  const turn=++generation;query=q;selected='';profile=null;result=null;phase='loading';updateURL();render(focus?'q':null);
+  const turn=++generation;query=q;selected='';profile=null;result=null;morePhase='idle';phase='loading';updateURL();render(focus?'q':null);
   let data;try{data=await request({q});}catch{data={status:'failed'};}
   if(turn!==generation)return;
   if(data.status==='ok'){
-    result=data;const candidates=data.candidates??[], upper=q.trim().toUpperCase();
+    result={...data,query:q};const candidates=data.candidates??[], upper=q.trim().toUpperCase();
     const exact=candidates.filter(a=>a.id===upper||a.genes.some(g=>g.toUpperCase()===upper)||a.name.toUpperCase()===upper);
-    if(candidates.length===1&&data.total===1)return select(candidates[0].id,focus);
-    if(exact.length===1&&data.total===candidates.length)return select(exact[0].id,focus);
+    if(!data.nextCursor&&candidates.length===1&&data.total===1)return select(candidates[0].id,focus);
+    if(!data.nextCursor&&exact.length===1&&data.total===candidates.length)return select(exact[0].id,focus);
     phase='choose';
   }else phase=data.status==='unavailable'?'failed':data.status;
   render(focus?(phase==='choose'?'choices':null):null);
+}
+async function showMore(){
+  if(!result?.nextCursor||morePhase==='loading')return;
+  const turn=generation, cursor=result.nextCursor, source=result;
+  morePhase='loading';render('more-results');
+  let data;try{data=await request({q:source.query,cursor});}catch{data={status:'failed'};}
+  if(turn!==generation||result!==source)return;
+  if(data.status==='ok'&&Array.isArray(data.candidates)){
+    const seen=new Set(result.candidates.map(x=>x.id));
+    const fresh=data.candidates.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;});
+    result={...data,query:source.query,candidates:[...result.candidates,...fresh],nextCursor:data.nextCursor===cursor?null:data.nextCursor};
+    morePhase='idle';render(fresh.length?'result-'+fresh[0].id:'page-status');
+  }else{morePhase=data.status==='limited'?'limited':'failed';render('more-results');}
 }
 async function select(id,focus=true){
   const turn=++generation;phase='loading';profile=null;render();
@@ -108,7 +122,7 @@ function transcript(r){
   const linkRows=sourceLinks(ncbi(r.id),ncbi(r.refProtein,'protein'),ensembl);
   const map=interval?el('article',{},el('strong',{},code(r.id)),svg('svg',{class:'rna-map',viewBox:'0 0 1000 15',preserveAspectRatio:'none',role:'img','aria-label':val('cds')},svg('rect',{width:1000,height:15,rx:7,fill:'#43586b'}),svg('rect',{x:1000*(r.start-1)/r.length,width:1000*(r.end-r.start+1)/r.length,height:15,fill:'#73efce'})),el('div',{class:'rna-foot'},code('5′'),el('span',{},val('cds'),': ',code(`${num(r.start)}–${num(r.end)}`)),el('span',{},code(num(r.length)),' ',val('nt')),code('3′')),
     note(val(r.nonHuman?'notHuman':ensembl?'mane':'noMane')),r.total>1?note(val('shownTranscript',{n:num(r.total)})):null):null;
-  const body=section(val('rnaTitle'),interval?[note(val('rnaScope'),'muted'),map]:[readout(r.status==='noCrossRef'?'noRefseq':r.status,r),r.nonHuman?note(val('notHuman')):null],linkRows,note(val('rnaNote')));body.classList.add('rna');return body;
+  const body=section(val('rnaTitle'),interval?[note(val('rnaScope'),'muted'),map]:[readout(r.status==='noCrossRef'?'noRefseq':r.status==='unavailable'?'transcriptUnavailable':r.status,r),r.nonHuman?note(val('notHuman')):null],linkRows,note(val('rnaNote')));body.classList.add('rna');return body;
 }
 function proteinView(p){
   const heading=el('h2',{id:'protein-title',tabindex:'-1'},code(p.name));
@@ -135,8 +149,11 @@ function render(focus){
   else if(phase==='outOfScope')append(status,[note(val('outside'),'muted'),query?uniSearch(query):null]);
   else if(!['idle','choose','profile'].includes(phase))append(status,[note(val(phase),'muted')]);
   const choose=phase==='choose'&&result?el('section',{class:'choices','aria-labelledby':'choices'},el('h2',{id:'choices',tabindex:'-1'},val('choose')),
-    result.total>result.candidates.length?note(val('partial',{n:num(result.candidates.length),total:num(result.total)})):null,
-    result.candidates.map(p=>{const b=el('button',{type:'button'},code(p.name),el('span',{},code([p.id,...p.genes,p.organism].join(' · '))));b.onclick=()=>{void select(p.id);};return b;})):null;
+    el('p',{id:'page-status',tabindex:'-1',role:'status',class:'note'},Number.isSafeInteger(result.total)?val('resultCount',{n:num(result.candidates.length),total:num(result.total)}):val('resultCountUnknown',{n:num(result.candidates.length)})),
+    result.candidates.map(p=>{const b=el('button',{type:'button',id:`result-${p.id}`},code(p.name),el('span',{},code([p.id,...p.genes,p.organism].join(' · '))));b.onclick=()=>{void select(p.id);};return b;}),
+    ['failed','limited'].includes(morePhase)?el('p',{role:'status',class:'note'},val(morePhase==='limited'?'limited':'moreFailed')):null,
+    result.nextCursor?el('button',{id:'more-results',type:'button','aria-disabled':morePhase==='loading'?'true':null},val(morePhase==='loading'?'loading':morePhase==='idle'?'showMore':'retry')):result.total>result.candidates.length?[note(val('moreEnd')),uniSearch(result.query)]:null):null;
+  if(choose?.querySelector('#more-results'))choose.querySelector('#more-results').onclick=()=>{void showMore();};
   const content=document.createDocumentFragment();
   append(content,[el('div',{class:'gp-top'},el('span',{class:'brand'},'GenoPedia'),' ',el('label',{for:'lang',class:'label gp-language'},el('span',{},val('language')),language)),
     el('header',{class:'gp-hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
