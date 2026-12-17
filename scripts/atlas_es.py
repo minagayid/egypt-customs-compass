@@ -462,4 +462,4 @@ I18N['homzdoctor'].update(dict(
 ))
 
 # The hub names the sixth project and says what it is: an early shell.
-HOME.update(dict(sixth="Un sexto proyecto, Denta Loop, es un armazón temprano y lo dice: el render es real, la canalización aún no está construida. <a href=\"/dentaloop/\">Abrir Denta Loop</a>."))
+HOME.update(dict(sixth="Un sexto proyecto, Denta Loop, es un armazón temprano y lo dice: el render es real, la canalización aún no está construida. <a href=\"/es/dentaloop/\">Abrir Denta Loop</a>."))

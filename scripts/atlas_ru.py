@@ -461,4 +461,4 @@ I18N['homzdoctor'].update(dict(
 ))
 
 # The hub names the sixth project and says what it is: an early shell.
-HOME.update(dict(sixth="Шестой проект, Denta Loop, — ранняя оболочка, и говорит об этом прямо: рендер настоящий, конвейер ещё не построен. <a href=\"/dentaloop/\">Открыть Denta Loop</a>."))
+HOME.update(dict(sixth="Шестой проект, Denta Loop, — ранняя оболочка, и говорит об этом прямо: рендер настоящий, конвейер ещё не построен. <a href=\"/ru/dentaloop/\">Открыть Denta Loop</a>."))
