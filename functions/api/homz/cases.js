@@ -1,13 +1,13 @@
 import {
   BadInput, medicineProvenance, StoreMissing, caseSummary, completeness, getKV, interpretLabs, json, lookupMedicines,
-  publicCase, putCase, putImage, randomId, randomToken, readJson, sameOrigin, sha256Hex,
+  publicCase, putCase, putImage, randomId, randomToken, readJson, sameOrigin, scheduleMedicineRetry, sha256Hex,
   validateImages, validateIntake, validateLabs, fail, guard,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
 import { readStory } from './story-parse.mjs';
 
 // Create a case: validate, interpret the labs, resolve the medicines, store it.
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);
@@ -22,7 +22,12 @@ export async function onRequestPost({ request, env }) {
     const triage = screen(story, { age: intake.age });
     const storyRead = readStory(story);
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
-    const meds = intake.meds.length ? await lookupMedicines(intake.meds) : { rows: [], interactions: [], steps: [] };
+    // The case is the product; the medicine check is an addition. It runs with a
+    // budget and reports whether it finished, and the create request answers either
+    // way.
+    const meds = intake.meds.length
+      ? await lookupMedicines(intake.meds)
+      : { rows: [], interactions: [], steps: [], timed_out: false };
 
     const id = randomId();
     const token = randomToken(24);
@@ -32,6 +37,7 @@ export async function onRequestPost({ request, env }) {
       { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: true, detail: triage.level + ' · ' + triage.matches.length + ' pattern' + (triage.matches.length === 1 ? '' : 's') },
       { step: 'labs', source: 'typical adult reference intervals', at: now, ok: Boolean(labs), detail: labs ? labs.rows.length + ' values interpreted' : 'no values supplied' },
       ...medicineProvenance(meds.steps, now),
+      { step: 'medicines-budget', source: 'rxnav.nlm.nih.gov', at: now, ok: !meds.timed_out, detail: meds.timed_out ? 'the check ran out of its budget; interactions are not confirmed' : 'the check finished' },
       { step: 'images', source: 'uploaded photographs', at: now, ok: images.length > 0, detail: images.length + ' stored' },
     ];
 
@@ -55,6 +61,9 @@ export async function onRequestPost({ request, env }) {
     };
     for (let i = 0; i < images.length; i++) await putImage(env, id, i, images[i].data, images[i].mime);
     await putCase(env, record);
+    // A check that ran out of its budget gets one more try behind the response, so
+    // a slow lookup is delayed rather than lost. The case has already been answered.
+    if (meds.timed_out) await scheduleMedicineRetry(env, id, waitUntil);
     return json({ id, token, case: publicCase(record), summary: caseSummary(record) }, 201);
   } catch (error) {
     return guard(error);

@@ -4,7 +4,10 @@ import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './re
 import {
   CASES_KEY, CURRENT_KEY, MAX_CASES, addCase, deleteDecision, findCase, makeEntry, removeCase, rowFor, updateStatus,
 } from './cases-list.mjs';
-import { medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
+import { createDraftSaver, medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
+import {
+  ASSESS_TIMEOUT_MS, CASE_TIMEOUT_MS, CREATE_TIMEOUT_MS, WaitTimeout, createTimedOutMessage, medicinesIncompleteMessage, withTimeout,
+} from './waits.mjs';
 
 const ar = lang === 'ar';
 
@@ -18,6 +21,9 @@ const live = $('hd-live');
 function say(message, bad) {
   live.textContent = message || '';
   live.dataset.state = bad ? 'bad' : message ? 'ok' : '';
+  // While it runs, the line is pinned to the bottom of the screen: a message
+  // below the fold during a long wait looks like a frozen page.
+  if (live) live.dataset.busy = message && !bad ? '1' : '';
 }
 
 /* ----------------------------------------------------------- case list */
@@ -183,13 +189,20 @@ if ($('hd-story')) {
 }
 
 // Every field keeps the draft, so the language switch and a reload both land on
-// the same words.
+// the same words. The save happens on the keystroke, not only on a timer: a
+// debounce that has not fired is text that does not exist yet, and a reload two
+// seconds after typing is exactly what a person does.
+const draftSaver = createDraftSaver({ save: saveDraft });
 for (const id of ['hd-story', 'hd-worse', 'hd-better', 'hd-meds', 'hd-allergy', 'hd-history', 'hd-appt']) {
-  if ($(id)) $(id).addEventListener('input', () => saveDraft());
+  if ($(id)) $(id).addEventListener('input', () => draftSaver.touch());
 }
 for (const id of ['hd-dur', 'hd-sev']) {
-  if ($(id)) $(id).addEventListener('change', () => saveDraft());
+  if ($(id)) $(id).addEventListener('change', () => draftSaver.touch());
 }
+// The last keystrokes before the page goes away: a reload, a tab closed, a phone
+// switching apps. Nothing pending may be left to a timer that will not run.
+for (const event of ['pagehide', 'beforeunload']) window.addEventListener(event, () => draftSaver.flush());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') draftSaver.flush(); });
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a.chip-link[hreflang]');
   if (link) saveDraft();
@@ -638,8 +651,11 @@ async function refresh(quiet) {
   if (!state.id || !state.token) return;
   if (!quiet) say(lang === 'ar' ? 'بيسأل على المراجعة…' : 'Checking for the review…');
   try {
-    const response = await fetch(`/api/homz/case?id=${encodeURIComponent(state.id)}&token=${encodeURIComponent(state.token)}`, { cache: 'no-store' });
-    const data = await response.json().catch(() => ({}));
+    // The poll has a floor too. "Checking for the review…" is the line a clinician
+    // sits on waiting to hear whether a prescription was approved, and a wait with
+    // no end is the same failure as the one on Prepare.
+    const response = await withTimeout(fetch(`/api/homz/case?id=${encodeURIComponent(state.id)}&token=${encodeURIComponent(state.token)}`, { cache: 'no-store' }), CASE_TIMEOUT_MS, 'case');
+    const data = await withTimeout(response.json(), 8000, 'case-body').catch(() => ({}));
     if (!response.ok) {
       const failure = new Error(data.message || 'failed');
       failure.response = response;
@@ -651,6 +667,8 @@ async function refresh(quiet) {
     if (!quiet) say('');
     else if (changed) say(lang === 'ar' ? 'في جديد في الحالة.' : 'The case has an update.');
   } catch (error) {
+    // A quiet poll that hangs is not worth a sentence, and must not stack.
+    if (error instanceof WaitTimeout && quiet) return;
     if (staleCaseAction(error && error.response, Boolean(state.id)) === 'clear') {
       // Expired, deleted, or wiped by a deploy. Say so, forget the dead id, and
       // put a form in front of the person instead of a page with nothing on it.
@@ -749,17 +767,17 @@ async function runAssess(force) {
   state.assessing = true;
   say(ar ? 'بيقرا الحالة…' : 'Reading the case…');
   try {
-    const response = await fetch('/api/homz/assess', {
+    const response = await withTimeout(fetch('/api/homz/assess', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ id: state.id, token: state.token, force: Boolean(force) }),
-    });
+    }), ASSESS_TIMEOUT_MS, 'assess');
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { say(data.message || t('assessmentFailed'), true); return; }
     if (data.case) showCase(data.case);
     say('');
-  } catch {
-    say(t('assessmentFailed'), true);
+  } catch (error) {
+    say(error instanceof WaitTimeout ? t('assessmentTimedOut') : t('assessmentFailed'), true);
   } finally {
     state.assessing = false;
   }
@@ -826,12 +844,14 @@ $('hd-form').addEventListener('submit', async (event) => {
   say(lang === 'ar' ? 'بيبعت الحالة وبيدوّر على الأدوية…' : 'Sending the case and looking the medicines up…');
   try {
     const editing = state.editing && state.id && state.token;
-    const response = await fetch(editing ? '/api/homz/case' : '/api/homz/cases', {
+    // A create that never answers is the one behaviour that is never acceptable on
+    // the button that produces the result, so it has a floor under it.
+    const response = await withTimeout(fetch(editing ? '/api/homz/case' : '/api/homz/cases', {
       method: editing ? 'PATCH' : 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(editing ? { id: state.id, token: state.token, intake: body.intake, labs: body.labs } : body),
-    });
-    const data = await response.json();
+    }), CREATE_TIMEOUT_MS, 'create');
+    const data = await withTimeout(response.json(), 8000, 'create-body').catch(() => ({}));
     if (!response.ok) throw new Error(data.message || 'failed');
     if (!editing) {
       state.id = data.id;
@@ -840,10 +860,12 @@ $('hd-form').addEventListener('submit', async (event) => {
       remember(data.case, data.token);
     }
     clearDraft();
-    say('');
+    const medsIncomplete = Boolean(data.case && data.case.medicines && data.case.medicines.timed_out);
+    say(medsIncomplete ? medicinesIncompleteMessage(lang) : '', medsIncomplete);
     showCase(data.case);
   } catch (error) {
-    say(error.message || (lang === 'ar' ? 'مش اتبعتت. جرّب تاني.' : 'That did not send. Try again.'), true);
+    if (error instanceof WaitTimeout) say(createTimedOutMessage(lang), true);
+    else say(error.message || (lang === 'ar' ? 'مش اتبعتت. جرّب تاني.' : 'That did not send. Try again.'), true);
   } finally {
     button.disabled = false;
   }

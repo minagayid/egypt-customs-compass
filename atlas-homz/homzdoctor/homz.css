@@ -297,3 +297,15 @@
   .hd-case-row { flex-wrap: wrap; }
   .hd-case-text { flex-basis: 100%; }
 }
+
+/* A wait that runs for a while has to be visible where the person is looking.
+   The status line pins itself to the bottom of the screen while it is working. */
+#hd-live[data-busy="1"] {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 10px 12px;
+  background: var(--card, #fff);
+  border-top: 1px solid var(--line, #d8dee9);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+}

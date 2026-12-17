@@ -4,7 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { medsText, staleCaseAction, staleCaseMessage } from '../atlas-homz/homzdoctor/form-draft.mjs';
+import {
+  DRAFT_SAVE_DELAY_MS, createDraftSaver, medsText, staleCaseAction, staleCaseMessage,
+} from '../atlas-homz/homzdoctor/form-draft.mjs';
 
 test('a medicines value survives as a string', () => {
   assert.equal(medsText('ibuprofen 400 mg\nwarfarin 5 mg'), 'ibuprofen 400 mg\nwarfarin 5 mg');
@@ -50,4 +52,52 @@ test('the person is told the case is gone, in their language', () => {
   assert.match(staleCaseMessage('ar'), /مش موجودة على السيرفر/);
   // And it says what to do next rather than stopping at the bad news.
   assert.match(staleCaseMessage('en'), /form is open for a new one/);
+});
+
+// The reload a person actually does: type into a box, then reload. A save that
+// only exists on a timer is text that does not exist yet, and the deploy owner
+// measured a couple of seconds of it. These pin the timing from both sides.
+function fakeTimers() {
+  const timers = new Map();
+  let next = 1;
+  return {
+    setTimer: (fn) => { const id = next++; timers.set(id, fn); return id; },
+    clearTimer: (id) => { timers.delete(id); },
+    fireAll: () => { for (const [id, fn] of [...timers]) { timers.delete(id); fn(); } },
+    count: () => timers.size,
+  };
+}
+
+test('the draft is written on the keystroke itself, not only when a timer fires', () => {
+  const clock = fakeTimers();
+  let saves = 0;
+  const saver = createDraftSaver({ save: () => { saves += 1; }, setTimer: clock.setTimer, clearTimer: clock.clearTimer });
+  saver.touch();
+  assert.equal(saves, 1, 'the first keystroke did not reach storage');
+});
+
+test('a burst of keystrokes leaves one trailing save, not one per keystroke', () => {
+  const clock = fakeTimers();
+  let saves = 0;
+  const saver = createDraftSaver({ save: () => { saves += 1; }, setTimer: clock.setTimer, clearTimer: clock.clearTimer });
+  for (let i = 0; i < 5; i += 1) saver.touch();
+  assert.equal(clock.count(), 1, 'the trailing timers stacked up');
+  clock.fireAll();
+  assert.equal(saves, 6, 'five immediate saves and one trailing save');
+  assert.equal(clock.count(), 0);
+});
+
+test('a page going away flushes a save that is still pending', () => {
+  const clock = fakeTimers();
+  let saves = 0;
+  const saver = createDraftSaver({ save: () => { saves += 1; }, setTimer: clock.setTimer, clearTimer: clock.clearTimer });
+  saver.touch();
+  assert.equal(saver.pending(), true);
+  saver.flush();
+  assert.equal(saver.pending(), false);
+  assert.equal(saves, 2, 'the pending save did not run before the page went away');
+});
+
+test('the trailing delay is a few hundred milliseconds, not seconds', () => {
+  assert.ok(DRAFT_SAVE_DELAY_MS <= 400, `draft save delay is ${DRAFT_SAVE_DELAY_MS}ms`);
 });

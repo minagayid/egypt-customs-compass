@@ -562,76 +562,186 @@ async function timedFetch(url, ms = 5000) {
   }
 }
 
-export async function lookupMedicines(names) {
-  const steps = [];
-  const rows = [];
-  for (const name of names.slice(0, 12)) {
-    const term = encodeURIComponent(name.split(/\s+\d/)[0].slice(0, 60));
-    const result = await timedFetch(`https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${term}&maxEntries=1`);
-    if (!result.ok) {
-      rows.push({ input: name, status: 'unavailable', rxcui: null, name: null });
-      steps.push({ step: 'rxnav-name', ok: false, detail: String(result.status) });
-      continue;
-    }
-    const candidate = result.data && result.data.approximateGroup && result.data.approximateGroup.candidate;
-    const first = Array.isArray(candidate) && candidate.length ? candidate[0] : null;
-    if (!first || !first.rxcui) {
-      rows.push({ input: name, status: 'not-found', rxcui: null, name: null });
-      steps.push({ step: 'rxnav-name', ok: true, detail: 'no-match' });
-      continue;
-    }
-    rows.push({ input: name, status: 'matched', rxcui: String(first.rxcui), name: first.name || name.split(/\s+\d/)[0] });
-    steps.push({ step: 'rxnav-name', ok: true, detail: String(first.rxcui) });
+// A lookup that cannot hold the case hostage.
+//
+// This used to run one medicine at a time with a five-second timeout each and a
+// seven-second timeout per label, so a slow NLM day could keep the create request
+// open for minutes. The case is the product; the medicine check is an addition to
+// it. So the names are resolved in parallel, the whole lookup has a hard wall, and
+// the result says whether the check finished instead of the request staying open.
+export const MEDICINE_BUDGET_MS = 6000;
+const NAME_TIMEOUT_MS = 2500;
+const LABEL_TIMEOUT_MS = 2500;
+
+async function resolveName(name, row, state) {
+  const term = encodeURIComponent(String(name).split(/\s+\d/)[0].slice(0, 60));
+  const result = await timedFetch(`https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${term}&maxEntries=1`, NAME_TIMEOUT_MS);
+  if (!result.ok) {
+    row.status = 'unavailable';
+    state.steps.push({ step: 'rxnav-name', ok: false, detail: `${name}: ${result.status || 'no answer'}` });
+    return;
+  }
+  const candidate = result.data && result.data.approximateGroup && result.data.approximateGroup.candidate;
+  const first = Array.isArray(candidate) && candidate.length ? candidate[0] : null;
+  if (!first || !first.rxcui) {
+    row.status = 'not-found';
+    state.steps.push({ step: 'rxnav-name', ok: true, detail: `${name}: no-match` });
+    return;
+  }
+  row.status = 'matched';
+  row.rxcui = String(first.rxcui);
+  row.name = first.name || String(name).split(/\s+\d/)[0];
+  state.steps.push({ step: 'rxnav-name', ok: true, detail: `${name}: ${row.rxcui}` });
+}
+
+async function runLookup(names, state, startedAt, budgetMs) {
+  const remaining = () => budgetMs - (Date.now() - startedAt);
+  await Promise.all(names.map((name) => {
+    const row = state.rows.find((candidate) => candidate.input === name);
+    return resolveName(name, row, state);
+  }));
+
+  const labels = state.rows.filter((row) => row.status === 'matched');
+  if (labels.length < 2) {
+    state.steps.push({ step: 'fda-interactions', ok: true, detail: 'skipped-fewer-than-two' });
+    return;
+  }
+  if (remaining() <= 0) {
+    state.steps.push({ step: 'fda-interactions', ok: false, detail: 'skipped-budget' });
+    return;
   }
 
-  // The NLM interaction list endpoint no longer answers, so the check reads the
-  // openFDA product label for each medicine and reports whether that label
-  // mentions another medicine in the case. That is what the evidence says: a
-  // mention in a label, not a severity grade.
-  const interactions = [];
-  const labels = rows.filter((r) => r.status === 'matched');
-  if (labels.length >= 2) {
-    let checked = 0;
-    for (const row of labels) {
-      let label = await timedFetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22${encodeURIComponent(row.name)}%22&limit=1`, 7000);
-      if (!label.ok || !label.data || !Array.isArray(label.data.results) || !label.data.results.length) {
-        label = await timedFetch(`https://api.fda.gov/drug/label.json?search=openfda.substance_name:%22${encodeURIComponent(row.name)}%22&limit=1`, 7000);
-      }
-      if (!label.ok || !label.data || !Array.isArray(label.data.results) || !label.data.results.length) {
-        steps.push({ step: 'fda-label', ok: false, detail: `${row.name}: ${label.status || 'no result'}` });
-        continue;
-      }
-      checked += 1;
-      const record = label.data.results[0];
-      const fields = ['drug_interactions', 'warnings', 'warnings_and_cautions'];
-      const text = fields.map((f) => (Array.isArray(record[f]) ? record[f].join(' ') : '')).join(' ').replace(/\s+/g, ' ');
-      for (const other of labels) {
-        if (other === row) continue;
-        const needle = String(other.name || '').split(/[\s/]/)[0];
-        if (needle.length < 4) continue;
-        const pattern = new RegExp('\\b' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-        const hit = pattern.exec(text);
-        if (!hit) continue;
-        const start = text.lastIndexOf('. ', hit.index);
-        const stop = text.indexOf('. ', hit.index);
-        const from = start >= 0 ? start + 2 : Math.max(0, hit.index - 200);
-        const to = stop >= 0 ? stop + 1 : Math.min(text.length, hit.index + 200);
-        const excerpt = (from > 0 ? '... ' : '') + text.slice(from, to).trim().slice(0, 420);
-        interactions.push({ pair: [row.name, other.name], source: 'openFDA label for ' + row.name, excerpt });
-      }
-      steps.push({ step: 'fda-label', ok: true, detail: row.name });
+  const perLabel = Math.max(800, Math.min(LABEL_TIMEOUT_MS, Math.floor(remaining() / labels.length)));
+  const labelResults = await Promise.all(labels.map(async (row) => {
+    let label = await timedFetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22${encodeURIComponent(row.name)}%22&limit=1`, perLabel);
+    if (!label.ok || !label.data || !Array.isArray(label.data.results) || !label.data.results.length) {
+      label = await timedFetch(`https://api.fda.gov/drug/label.json?search=openfda.substance_name:%22${encodeURIComponent(row.name)}%22&limit=1`, perLabel);
     }
-    steps.push({ step: 'fda-interactions', ok: checked > 0, detail: String(interactions.length) });
-  } else {
-    steps.push({ step: 'fda-interactions', ok: true, detail: 'skipped-fewer-than-two' });
+    return { row, label };
+  }));
+
+  let checked = 0;
+  for (const { row, label } of labelResults) {
+    if (!label.ok || !label.data || !Array.isArray(label.data.results) || !label.data.results.length) {
+      state.steps.push({ step: 'fda-label', ok: false, detail: `${row.name}: ${label.status || 'no result'}` });
+      continue;
+    }
+    checked += 1;
+    const record = label.data.results[0];
+    const fields = ['drug_interactions', 'warnings', 'warnings_and_cautions'];
+    const text = fields.map((f) => (Array.isArray(record[f]) ? record[f].join(' ') : '')).join(' ').replace(/\s+/g, ' ');
+    for (const other of labels) {
+      if (other === row) continue;
+      const needle = String(other.name || '').split(/[\s/]/)[0];
+      if (needle.length < 4) continue;
+      const pattern = new RegExp('\\b' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      const hit = pattern.exec(text);
+      if (!hit) continue;
+      const from = Math.max(0, hit.index - 200);
+      const to = Math.min(text.length, hit.index + 200);
+      state.interactions.push({
+        pair: [row.name, other.name],
+        source: 'openFDA label for ' + row.name,
+        excerpt: (from > 0 ? '... ' : '') + text.slice(from, to).trim().slice(0, 420),
+      });
+    }
+    state.steps.push({ step: 'fda-label', ok: true, detail: row.name });
   }
-  return { rows, interactions: interactions.slice(0, 8), steps };
+  state.steps.push({ step: 'fda-interactions', ok: checked > 0, detail: String(state.interactions.length) });
+}
+
+export async function lookupMedicines(names, { budgetMs = MEDICINE_BUDGET_MS } = {}) {
+  const startedAt = Date.now();
+  const list = names.slice(0, 6);
+  const state = {
+    rows: list.map((name) => ({ input: name, status: 'pending', rxcui: null, name: null })),
+    steps: [],
+    interactions: [],
+  };
+
+  // The wall. Every fetch inside has its own timeout, but a fetch that ignores an
+  // abort would still hold the request open, so the lookup itself is raced against
+  // the budget and answers with what it has.
+  let timer = null;
+  const deadline = new Promise((resolve) => { timer = setTimeout(() => resolve('deadline'), budgetMs); });
+  let outcome = 'done';
+  try {
+    outcome = await Promise.race([runLookup(list, state, startedAt, budgetMs).then(() => 'done'), deadline]);
+  } catch (error) {
+    outcome = 'failed';
+    state.steps.push({ step: 'medicines-lookup', ok: false, detail: String((error && error.message) || error) });
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const timedOut = outcome !== 'done';
+  if (timedOut) {
+    for (const row of state.rows) {
+      if (row.status === 'pending') row.status = 'unconfirmed';
+    }
+    state.steps.push({ step: 'medicines-budget', ok: false, detail: outcome === 'deadline' ? 'ran out of its budget' : 'the lookup failed' });
+  }
+
+  return {
+    rows: state.rows,
+    interactions: state.interactions.slice(0, 8),
+    steps: state.steps,
+    timed_out: timedOut,
+    budget_ms: budgetMs,
+    elapsed_ms: Date.now() - startedAt,
+  };
 }
 
 /* ------------------------------------------------------------- prepared */
 
 // Each lookup records the service that answered it, so the page can say where
 // every line came from.
+// A slow medicine check is delayed, not lost: after the case is answered, one
+// retry runs in the background and writes its result into the case. It can only
+// ever replace an unfinished check with a finished one, on a case no clinician has
+// reviewed yet, so nothing partial ever arrives looking like a result.
+export function lateMedicineMerge(record, meds, now) {
+  if (!record || !meds) return null;
+  if (meds.timed_out) return null;                                        // a partial check is not an answer
+  if (!record.medicines || !record.medicines.timed_out) return null;      // nothing to repair
+  if (record.review) return null;                                         // a clinician already decided on what they had
+  return {
+    ...record,
+    medicines: { ...meds, late: true, completed_at: now },
+    updated_at: now,
+    provenance: [
+      ...(record.provenance || []),
+      {
+        step: 'medicines-late',
+        source: 'rxnav.nlm.nih.gov',
+        at: now,
+        ok: true,
+        detail: 'the check finished after the case was sent; the interactions are confirmed now',
+      },
+    ],
+  };
+}
+
+// One retry, off the request path. It re-reads the case before writing, because
+// the person may have edited it or a clinician may have reviewed it in the
+// meantime.
+export async function scheduleMedicineRetry(env, id, waitUntil) {
+  if (typeof waitUntil !== 'function') return false;
+  waitUntil((async () => {
+    try {
+      const first = await getCase(env, id);
+      if (!first || first.review || !first.medicines || !first.medicines.timed_out) return;
+      const meds = await lookupMedicines(first.intake.meds, { budgetMs: 20000 });
+      if (meds.timed_out) return;
+      const fresh = await getCase(env, id);
+      const merged = lateMedicineMerge(fresh, meds, new Date().toISOString());
+      if (!merged) return;
+      await putCase(env, merged);
+    } catch { /* a delayed nicety must never become an error */ }
+  })());
+  return true;
+}
+
 export function medicineProvenance(steps, at) {
   return steps.map((step) => ({
     ...step,

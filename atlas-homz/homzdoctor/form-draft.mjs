@@ -25,3 +25,36 @@ export function staleCaseMessage(lang = 'en') {
     ? 'الحالة اللي كانت مفتوحة مش موجودة على السيرفر. ممكن تكون انتهت مدتها أو اتحذفت، فالاستمارة فاضية لحالة جديدة.'
     : 'The case you had open is no longer on the server. It may have expired or been deleted, so the form is open for a new one.';
 }
+
+// A draft that survives the reload a person actually does: type, then reload.
+//
+// The save runs on the keystroke itself and again a moment later, coalescing a
+// burst. It is never only on a timer, because a timer that has not fired yet is a
+// keystroke that does not exist, and on a phone a reload can kill the page before
+// any timer runs. The trailing save is short: a few hundred milliseconds, not the
+// couple of seconds that lost typed text.
+export const DRAFT_SAVE_DELAY_MS = 250;
+
+export function createDraftSaver({ save, delayMs = DRAFT_SAVE_DELAY_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+  let timer = null;
+  let savedAt = 0;
+  const run = () => {
+    if (timer) { clearTimer(timer); timer = null; }
+    savedAt = Date.now();
+    try { save(); } catch { /* a draft is a convenience, never a requirement */ }
+  };
+  return {
+    // Called on every input event. Saves now, and once more when the burst ends.
+    touch() {
+      run();
+      if (timer) clearTimer(timer);
+      timer = setTimer(() => { timer = null; try { save(); } catch {} }, delayMs);
+    },
+    // Called when the page is going away, where a pending timer would be lost.
+    flush() {
+      if (timer || !savedAt) run();
+    },
+    pending() { return Boolean(timer); },
+    delayMs,
+  };
+}

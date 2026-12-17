@@ -1,6 +1,6 @@
 import {
   BadInput, StoreMissing, caseSummary, completeness, deleteCase, getCase, getKV, guard, interpretLabs,
-  json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
+  json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, scheduleMedicineRetry, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
 import { readStory } from './story-parse.mjs';
@@ -24,7 +24,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 // The person sends a corrected case back for review.
-export async function onRequestPatch({ request, env }) {
+export async function onRequestPatch({ request, env, waitUntil }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);
@@ -55,6 +55,9 @@ export async function onRequestPatch({ request, env }) {
       review_history: previous ? [...(record.review_history || []), previous] : (record.review_history || []),
     };
     await putCase(env, updated);
+    // Same as create: a check that ran out of its budget is retried once behind the
+    // response rather than lost.
+    if (meds.timed_out) await scheduleMedicineRetry(env, record.id, waitUntil);
     return json({ case: publicCase(updated), summary: caseSummary(updated) });
   } catch (error) {
     return guard(error);

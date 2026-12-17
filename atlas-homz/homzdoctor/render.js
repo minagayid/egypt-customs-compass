@@ -53,6 +53,7 @@ const T = {
     assessmentRun: 'Run the clinical check', assessmentRunning: 'Reading the case…',
     assessmentOff: 'The clinical check is not set up on this deployment, so this case has only the fields you wrote and the lab readings. Nothing is missing from the case because of it.',
     assessmentFailed: 'The clinical check did not finish, so nothing was added to this case. The case itself is saved.',
+    assessmentTimedOut: 'The clinical check did not answer in time, so nothing was added to this case. The case itself is saved, and you can press the check again.',
     sendResults: 'Send the results back', resultsNote: 'Type what each result said, in your own words. The differential is narrowed from them, and a clinician sees both.',
     narrowedTitle: 'After the results', recommendation: 'What the next step looks like',
     recEmergency: 'Something dangerous is still possible. Go to the nearest emergency department now rather than waiting.',
@@ -68,6 +69,8 @@ const T = {
     lConditions: 'conditions', callNow: 'Call 123', findNearby: 'Find the nearest emergency department',
     triageFromAssessment: 'The fixed warning-pattern check found none of its patterns in your words. The clinical check below read it as urgent, and this page follows the more cautious of the two.',
     triageDisagreement: 'The pattern check found nothing in these words; the clinical check read the case as above. Neither one is a diagnosis, and the more cautious reading is the one this page acts on.',
+    medicinesIncomplete: 'The medicine check did not finish, so interactions between these medicines are not confirmed. A pharmacist or the prescriber should check them.',
+    medicinesLate: 'The medicine check finished after the case was sent, so these results are newer than the case.',
     otcWithheld: 'No medicine is named here, and no dose: your allergies and the medicines you take now are not both known yet, and a clinician has not opened this case. Ask a pharmacist or the clinician what is safe for you.',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
     lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
@@ -149,6 +152,7 @@ const T = {
     assessmentRun: 'شغّل الفحص السريري', assessmentRunning: 'بيقرا الحالة…',
     assessmentOff: 'الفحص السريري مش متظبط على النسخة دي، فالحالة فيها بس اللي انت كتبته وقراءة التحاليل. مفيش حاجة ناقصة في الحالة بسبب كده.',
     assessmentFailed: 'الفحص السريري ما كملش، فمفيش حاجة اتضافت للحالة. الحالة نفسها محفوظة.',
+    assessmentTimedOut: 'الفحص السريري ما ردش في الوقت المتوقع، فمفيش حاجة اتضافت للحالة. الحالة نفسها محفوظة، وتقدر تدوس على الفحص تاني.',
     sendResults: 'ابعت النتايج', resultsNote: 'اكتب كل نتيجة قالت إيه بكلامك. الترشيح بيتضيّق على أساسها، والدكتور بيشوف الاتنين.',
     narrowedTitle: 'بعد النتايج', recommendation: 'الخطوة الجاية شكلها إيه',
     recEmergency: 'لسه في احتمال خطر. روح أقرب استقبال طوارئ دلوقتي بدل ما تستنى.',
@@ -164,6 +168,8 @@ const T = {
     lConditions: 'احتمالات', callNow: 'اتصل بـ١٢٣', findNearby: 'أقرب استقبال طوارئ فين',
     triageFromAssessment: 'الفحص الثابت للكلمات ما لقاش أي نمط من عنده. الفحص السريري تحت قراها مستعجلة، والصفحة بتمشي على الأكثر حذرًا من الاتنين.',
     triageDisagreement: 'فحص الكلمات ما لقاش حاجة؛ والفحص السريري قرا الحالة زي اللي فوق. ولا واحد فيهم تشخيص، والصفحة بتتصرف على القراءة الأكثر حذرًا.',
+    medicinesIncomplete: 'مراجعة الأدوية ما كملتش، فالتفاعلات بين الأدوية دي مش متأكدين منها. الصيدلي أو الدكتور لازم يراجعوها.',
+    medicinesLate: 'مراجعة الأدوية كملت بعد ما الحالة اتبعتت، فالنتايج دي أحدث من الحالة.',
     otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
@@ -432,10 +438,16 @@ export function renderCase(record, options = {}) {
 
   if (intake.meds && intake.meds.length) {
     out.push(`<h3 class="hd-sub">${esc(t('secMedicines'))}</h3><ul class="dlist hd-chips">${intake.meds.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`);
-    if (meds && meds.rows && meds.rows.length) {
+    // When the check ran out of its budget, the case says so plainly and shows no
+    // matched names: a partial reading presented as a result is the failure this
+    // whole path exists to avoid.
+    if (meds && meds.timed_out) {
+      out.push(`<div class="hd-alert" data-meds="incomplete"><b>${esc(t('medicinesIncomplete'))}</b></div>`);
+    } else if (meds && meds.rows && meds.rows.length) {
+      if (meds.late) out.push(`<p class="sub" data-meds="late">${esc(t('medicinesLate'))}</p>`);
       out.push(`<dl class="kv hd-kv">${rows(meds.rows.map((r) => [r.input, `${esc(r.name || '—')} <span class="hd-flag" data-flag="${r.status === 'matched' ? 'normal' : 'unknown'}">${esc(t('med.' + r.status))}</span>${r.rxcui ? ` <span class="mono">RxCUI ${esc(r.rxcui)}</span>` : ''}`]))}</dl>`);
     }
-    if (meds && meds.interactions && meds.interactions.length) {
+    if (meds && !meds.timed_out && meds.interactions && meds.interactions.length) {
       out.push(`<div class="hd-alert"><b>${esc(t('interactionWarn'))}</b><ul class="dlist">${meds.interactions.map((i) => `<li><b>${esc((i.pair || []).join(' + '))}</b><br><span class="sub">${esc(i.excerpt || '')}</span><br><span class="sub mono">${esc(i.source || '')}</span></li>`).join('')}</ul></div>`);
     }
   }
@@ -562,7 +574,9 @@ export function questions(record) {
     const off = record.labs.rows.filter((r) => r.flag === 'high' || r.flag === 'low');
     if (off.length) list.push(ar ? `التحاليل دي بره المدى: ${off.map((r) => r.name).join('، ')}. اسأل عن سببها.` : `These values sit outside the interval: ${off.map((r) => r.name).join(', ')}. Ask what explains them.`);
   }
-  if (record.medicines && record.medicines.interactions.length) {
+  if (record.medicines && record.medicines.timed_out) {
+    list.push(ar ? 'مراجعة الأدوية ما كملتش. الدكتور لازم يراجع التداخلات بنفسه.' : 'The medicine check did not finish. A prescriber has to check the interactions themselves.');
+  } else if (record.medicines && record.medicines.interactions && record.medicines.interactions.length) {
     list.push(ar ? 'في تداخل محتمل بين الأدوية. اسأل لو لازم يتغيّر حاجة.' : 'A possible interaction was flagged. Ask whether anything needs to change.');
   }
   if (!list.length) list.push(ar ? 'الحالة كاملة من ناحية البيانات. اسأل عن الخطوة الجاية.' : 'The case is complete as data. Ask what the next step is.');
