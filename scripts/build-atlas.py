@@ -35,7 +35,7 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 # Innovator concept panel calls this site's own /api/innovator/concepts, which is 'self'.
 # The Function behind it reaches the model server-side, so no other origin is allowed out.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.crossref.org https://rest.uniprot.org; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://image.pollinations.ai; font-src 'self'; connect-src 'self' https://api.crossref.org https://rest.uniprot.org; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff

@@ -43,6 +43,19 @@ test('the prompt carries the records, their ids and the rules that forbid a nove
   assert.match(messages[1].content, /"basedOn"/);
 });
 
+test('the words typed in the search box reach the prompt as the intent', () => {
+  const messages = buildMessages({
+    items: [{ doi: '10.1000/a', id: 'doi:10.1000/a', title: 'Panel soiling' }],
+    field: '',
+    query: 'passive cooling panel for a dental clinic in Cairo',
+    sources: [{ doi: '10.1000/a', kind: 'abstract', text: 'Panels were cleaned with a rotating brush.' }],
+  });
+  /* The search words used to be dropped, so the model answered the records'
+     own topic instead of what the person asked for. */
+  assert.match(messages[1].content, /FIELD AND INTENT: passive cooling panel for a dental clinic in Cairo/);
+  assert.match(messages[0].content, /Answer the intent that was stated/);
+});
+
 test('a concept that cites none of the selection is dropped, and three sourced concepts are required', () => {
   const allowed = ['doi:10.1000/a', 'doi:10.1000/b'];
   const unsourced = parseConcepts({ concepts: [concept({ basedOn: ['doi:10.1000/zzz'] }), concept(), concept()] }, allowed);

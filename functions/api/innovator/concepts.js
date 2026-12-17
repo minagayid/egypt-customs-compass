@@ -84,7 +84,7 @@ export const onRequestPost = async ({ request, env }) => {
   // failure this step exists to avoid.
   const readableIds = new Set(readable.map((s) => s.doi));
   const withText = req.items.filter((i) => readableIds.has(i.doi));
-  const messages = buildMessages({ items: withText, field: req.field, sources });
+  const messages = buildMessages({ items: withText, field: req.field, query: req.query, sources });
   let raw;
   try {
     const out = await Promise.race([
@@ -110,7 +110,7 @@ export const onRequestPost = async ({ request, env }) => {
      more chance, with the ticked ids named, before it tells a person no. */
   if (!parsed.ok) {
     try {
-      const retryMessages = buildRetryMessages({ items: withText, field: req.field, sources });
+      const retryMessages = buildRetryMessages({ items: withText, field: req.field, query: req.query, sources });
       const again = await Promise.race([
         env.AI.run(CONCEPT_MODEL, { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
         new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS)),

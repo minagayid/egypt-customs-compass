@@ -10,9 +10,10 @@
  *      uses. Free allocation is 10,000 neurons a day; this model costs 4.80
  *      neurons per 512x512 tile plus 9.60 per step, so four steps is about 43
  *      neurons, roughly 230 images a day before the text generation is counted.
- *   2. No binding: hand back a Pollinations URL for the browser to load from the
- *      visitor's own address. No key, one image every 45 seconds per network.
- *   3. Neither: say so, and the page keeps the labelled schematic.
+ *   2. The model failed, returned nothing, or has no binding: hand back a
+ *      Pollinations URL for the browser to load from the visitor's own address.
+ *      No key, one image every 45 seconds per network.
+ *   3. Only a prompt too short to draw: say so, and the page keeps its schematic.
  */
 
 export const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
@@ -77,13 +78,15 @@ export async function generateImage(input, env, options = {}) {
       if (base64 && base64.length > 512) {
         return { kind: 'workers_ai', model: IMAGE_MODEL, seed, dataUrl: `data:image/jpeg;base64,${base64}` };
       }
-      return { kind: 'none', reason: 'empty_image' };
+      // An empty answer is a failed attempt, not the end of the road.
+      return { kind: 'pollinations', url: pollinationsUrl(prompt, seed), seed, reason: 'empty_image' };
     } catch (error) {
       const reason = limitReason(error && error.message);
-      // A used-up allowance is not a broken page: fall through to the URL the
-      // browser can try from its own address.
-      if (reason !== 'allowance_used') return { kind: 'none', reason };
-      return { kind: 'pollinations', url: pollinationsUrl(prompt, seed), seed, reason: 'allowance_used' };
+      /* The bound model is the first try, not the only one. The no-key service
+         needs no allowance and is loaded from the visitor's own address, so any
+         failure of the model hands back that URL and the reason stays on the
+         answer for anyone reading it. */
+      return { kind: 'pollinations', url: pollinationsUrl(prompt, seed), seed, reason };
     }
   }
 

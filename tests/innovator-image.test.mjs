@@ -39,19 +39,24 @@ test('without the binding the browser is handed a no-key URL instead', async () 
   assert.equal(pollinationsUrl('a b', 3).includes('a%20b'), true);
 });
 
-test('a used-up free allowance falls through to the URL, and a broken model is reported as broken', async () => {
+test('every failed model call falls through to the no-key URL, with its reason kept', async () => {
   const used = { AI: { run: async () => { throw new Error('daily allocation of 10000 neurons exceeded'); } } };
   const out = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, used);
   assert.equal(out.kind, 'pollinations');
   assert.equal(out.reason, 'allowance_used');
 
+  /* A broken model is not a missing picture: the no-key service still draws one
+     from the visitor's own address, and the reason says which attempt failed. */
   const broken = { AI: { run: async () => { throw new Error('upstream 500'); } } };
   const bad = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, broken);
-  assert.equal(bad.kind, 'none');
+  assert.equal(bad.kind, 'pollinations');
   assert.equal(bad.reason, 'model_failed');
+  assert.match(bad.url, /^https:\/\/image\.pollinations\.ai\/prompt\//);
 
   const empty = { AI: { run: async () => ({}) } };
-  assert.equal((await generateImage({ prompt: 'a rail with a brush on it, plain background' }, empty)).reason, 'empty_image');
+  const blank = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, empty);
+  assert.equal(blank.kind, 'pollinations');
+  assert.equal(blank.reason, 'empty_image');
 });
 
 test('the route refuses anything but a concept and labels what it returns', async () => {

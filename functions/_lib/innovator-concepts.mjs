@@ -43,7 +43,7 @@ export function validateConceptRequest(body) {
   return { items, field, query };
 }
 
-export function buildMessages({ items, field, sources }) {
+export function buildMessages({ items, field, query, sources }) {
   const byDoi = new Map(sources.map((s) => [s.doi, s]));
   const docs = items.map((item, i) => {
     const doc = byDoi.get(item.doi) || { kind: 'none', text: '' };
@@ -64,13 +64,20 @@ ${body}`;
     '4. The description is an ordered build sequence: steps a workshop could follow, in order, each one action.',
     '5. The use statement says where this would be used in the stated field and what it replaces.',
     '6. For every record you cite, add it to "takenFrom" with the exact element you took from that record: the part, number, material, step or finding, quoted or close to it. A concept whose takenFrom does not name every cited record is discarded.',
+    '7. Answer the intent that was stated. Every concept must be a way of doing what FIELD AND INTENT describes, built from these records. A concept that would answer a different need, however plausible, is not an answer: do not write it. Its use statement says in one sentence how it serves that intent.',
     'Answer with JSON only, no prose around it.',
   ].join('\n');
 
   const schema = `{"concepts":[{"title":"short name","abstract":"3-5 sentences","description":["step 1","step 2"],"use":"where it is used in the field","parts":["part name"],"basedOn":["doi:10.xxxx/yyyy"],"takenFrom":[{"id":"doi:10.xxxx/yyyy","element":"the element, number or step taken from that record"}]}]}`;
 
+  /* The words a person typed in the search box are the clearest statement of
+     what they want; the optional field is a second one. Dropping the search words
+     let the model answer the records' own topic instead of the person's. */
+  const intent = [field, query].map((x) => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
   const user = [
-    field ? `FIELD AND INTENT: ${field}` : 'FIELD AND INTENT: not stated; infer the field from the records and say so in the use statement.',
+    intent.length
+      ? `FIELD AND INTENT: ${intent.join(' | ')}`
+      : 'FIELD AND INTENT: not stated; infer the field from the records and say so in the use statement.',
     `Write ${MIN_CONCEPTS} to ${MAX_CONCEPTS} concepts. Fewer is a failure; do not pad with near-duplicates.`,
     `Return JSON in exactly this shape: ${schema}`,
     '',
@@ -157,13 +164,14 @@ export function elementSupported(element, recordText) {
  * fewer than three surviving concepts is a refusal. The citation rule is not
  * loosened - only restated in terms it cannot miss.
  */
-export function buildRetryMessages({ items, field, sources }) {
-  const base = buildMessages({ items, field, sources });
+export function buildRetryMessages({ items, field, query, sources }) {
+  const base = buildMessages({ items, field, query, sources });
   const ids = items.map((i) => i.id);
   const asked = [
     'Your previous answer was discarded: a concept that does not cite the ticked records is dropped, and fewer than three that do is a refusal.',
     `Cite these records, using these ids exactly: ${ids.join(', ')}.`,
     'Every concept must have "basedOn" containing at least one of those ids, and "takenFrom" naming, for each id it cites, the element, number or step it took from that record.',
+    'Every concept must serve the stated FIELD AND INTENT, not the records own topic.',
     `Write ${MIN_CONCEPTS} to ${MAX_CONCEPTS} concepts that each cite at least one of those ids. JSON only, same shape as before.`,
   ].join('\n');
   return [
