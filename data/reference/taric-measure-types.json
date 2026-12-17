@@ -1,0 +1,17 @@
+{
+  "_comment": "TARIC publishes a numeric measure type on every measure. This file is the only place a type becomes a regime, so a rate can never be published under a type we have not named. Only types whose published DUTY field is a rate are listed here: 145 and 146 carry a condition string, 488 and 490 carry a value per unit, 564 and 724 are controls. Those are counted as unnamed by the loader, never published as a rate.",
+  "_provenance": "Labels read on 2026-12-16 from HMRC's published Trade Tariff measure-type list (https://www.trade-tariff.service.gov.uk/api/v2/measure_types, 245 entries), which uses the shared TARIC measure-type code space. DG TAXUD's own measure-type reference sits behind CIRCABC (circabc.europa.eu/ui/group/0e5f18c2-4b2f-42e9-aed4-dfe50ae1263b), which refuses unauthenticated access, and the EU open-data entry for TARIC points only to CIRCABC and the TARIC consultation page. Replace this list with DG TAXUD's when it can be reached; the loader reads nothing else.",
+  "_format": {
+    "<measure type id>": {
+      "regime": "mfn | preferential | vat | excise | other",
+      "origin_scope": "optional; omit to use the measure's geographical area code",
+      "component": "duty | vat | fixed_charge | exemption",
+      "origin_evidence_required": "0 or 1"
+    }
+  },
+  "measure_types": {
+    "103": { "regime": "mfn", "component": "duty", "origin_evidence_required": 0 },
+    "142": { "regime": "preferential", "component": "duty", "origin_evidence_required": 1 },
+    "143": { "regime": "preferential", "component": "duty", "origin_evidence_required": 1 }
+  }
+}

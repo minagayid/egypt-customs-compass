@@ -4,3 +4,15 @@ __pycache__/
 *.sqlite-wal
 *.sqlite-shm
 atlas.zip
+
+# A store that ships must be committed: the deployer builds from a commit, so a
+# chapter file left untracked is a jurisdiction the manifest advertises and the
+# build cannot answer. Nothing under data/tariffs/<jurisdiction>/ or data/drugs/
+# is ignored. Only the UK crawl's working directory is, because it is partial
+# by design and is replaced by a committed store when the crawl finishes.
+data/tariffs/gb/
+
+# The Egyptian crawl's working directory and its state file: the store under
+# data/tariffs/eg/chapters is the artifact, the parts are how it was earned.
+data/tariffs/eg/parts/
+data/tariffs/eg/state.json

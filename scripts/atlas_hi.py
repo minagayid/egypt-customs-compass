@@ -382,8 +382,8 @@ BRIEF_CLOSING = dict(title='यह पृष्ठ क्या नहीं द
 
 
 # Labels added after this module was written (the customs rewrite and the
-# medicine list). Keys are sorted so every module appends them in the same
-# order, which keeps a positional comparison between modules meaningful.
+# medicine list). Each key goes where the English copy keeps it, label or demo
+# string, sorted so every module appends in the same order.
 PROJECTS['customs']['t'].update(dict(
     chapter_not_covered="अध्याय {chapter} इस संग्रह में नहीं है, जिसमें अध्याय {chapters} की {n} पंक्तियाँ हैं। यह हमारी कवरेज है, टैरिफ़ पर कोई दावा नहीं: इसके बाहर का कोड यहाँ कवर नहीं है, और कोई दर नहीं रखी जाती।",
     cite_label="उद्धरण",
@@ -418,7 +418,43 @@ PROJECTS['customs']['t'].update(dict(
     source_tag="स्रोत टैग <bdi dir=\"ltr\">{tag}</bdi>.",
     store_hint="कोड लिखें, फिर अपनी पंक्ति चुनें।",
 ))
+I18N['customs'].update(dict(
+    chapter_not_covered="अध्याय {chapter} इस संग्रह में नहीं है, जिसमें अध्याय {chapters} की {n} पंक्तियाँ हैं। यह हमारी कवरेज है, टैरिफ़ पर कोई दावा नहीं: इसके बाहर का कोड यहाँ कवर नहीं है, और कोई दर नहीं रखी जाती।",
+    comp_duty="आयात शुल्क",
+    comp_vat="वैट",
+    dest_label="आयात करने वाला देश",
+    drug_list_label="दवा के नाम के सुझाव",
+    drug_none="शब्दकोश में कोई नाम ऐसा शुरू नहीं होता। इसे खुले पाठ के रूप में लिखें; शब्दकोश में उत्पाद न होना यह सबूत नहीं कि वह मौजूद ही नहीं।",
+    drug_note="केवल नाम। अमेरिकी FDA की <bdi dir=\"ltr\">openFDA</bdi> औषध निर्देशिका से उत्पाद शब्दकोश, स्नैपशॉट <bdi dir=\"ltr\">{coverage}</bdi>। यह नैदानिक मार्गदर्शन नहीं है: न खुराक, न संकेत, न पारस्परिक क्रिया, न सलाह, और यहाँ कुछ भी इस केस से नहीं मिलाया जाता। ब्रांड नाम अमेरिकी हैं; मिस्र के व्यापारिक नाम अलग हैं, इसलिए डिब्बा पढ़ें। <bdi dir=\"ltr\">openFDA</bdi> कहता है कि उसका डेटा नैदानिक निर्णयों के लिए सत्यापित नहीं है। <bdi dir=\"ltr\">openFDA</bdi> का डेटा <bdi dir=\"ltr\">CC0 1.0</bdi> के अंतर्गत सार्वजनिक है, इसी से हम उसे प्रकाशित कर पाते हैं। <bdi dir=\"ltr\">RxCUI</bdi> कोड U.S. National Library of Medicine के सौजन्य से; <bdi dir=\"ltr\">NLM</bdi> इस उत्पाद के लिए ज़िम्मेदार नहीं है और इसका समर्थन नहीं करता।",
+    eg_note="मिस्र: मिस्र सीमा शुल्क के सामने जाँची गई पाँच नमूना पंक्तियाँ। कोई खोज प्राधिकरण के अपने पृष्ठ को खोलती है।",
+    extract_chapters="कवर किए अध्याय: {list}",
+    extract_dated="प्रकाशित टैरिफ़ से अंश, {date} को {time} पर लिया गया",
+    extract_headings="कवर की गई पोज़िशन: {list}",
+    extract_named="प्रकाशित अंश: {tag}",
+    in_force="लागू",
+    loaded_note="लोड हुआ: {chapters} में {n}। संस्करण {eff} से लागू। {extract}। नीचे हर दर अपना स्रोत, लागू होने की तारीख़ और स्थिति रखती है, प्रकाशक और लाइसेंस के साथ।",
+    loaded_partial_note="अब तक लोड हुआ: {chapters} में {n}, और टैरिफ़ का बाकी हिस्सा अभी पढ़ा नहीं गया। संस्करण {eff} से लागू। {extract}। नीचे हर दर अपना स्रोत, लागू होने की तारीख़ और स्थिति रखती है, प्रकाशक और लाइसेंस के साथ।",
+    no_desc="इस अंश में इस पंक्ति का कोई विवरण नहीं; कोड प्रकाशक का पहचानकर्ता है।",
+    not_found="यह कोड लोड किए अध्याय में नहीं है। कोई दर नहीं रखी जाती।",
+    not_in_force="अभी लागू नहीं, {date} से",
+    not_loaded_body="{country} के लिए हमने अभी कोई आधिकारिक टैरिफ़ लोड नहीं किया, और ऐसी HS6 दर नहीं दिखाते जिसे शायद हम प्रकाशित न कर सकें।",
+    not_loaded_title="इस देश के लिए कोई टैरिफ़ लोड नहीं",
+    origin_all="सभी उद्गम",
+    origin_only="केवल {scope}",
+    prefix_note="शुल्क आठ अंकों की पंक्ति {code} पर तय होता है; यही दिखाई गई दर है।",
+    r_eff_store="लागू होने की तारीख़",
+    r_origin="उद्गम का दायरा",
+    r_rate_pref="तरजीही दर",
+    r_status="स्थिति",
+    scope_as_published="जैसा प्रकाशित",
+    source_tag="स्रोत टैग <bdi dir=\"ltr\">{tag}</bdi>.",
+    store_hint="कोड लिखें, फिर अपनी पंक्ति चुनें।",
+))
 PROJECTS['homzdoctor']['t'].update(dict(
+    drug_list_label="दवा के नाम के सुझाव",
+    drug_note="केवल नाम। अमेरिकी FDA की <bdi dir=\"ltr\">openFDA</bdi> औषध निर्देशिका से उत्पाद शब्दकोश, स्नैपशॉट <bdi dir=\"ltr\">{coverage}</bdi>। यह नैदानिक मार्गदर्शन नहीं है: न खुराक, न संकेत, न पारस्परिक क्रिया, न सलाह, और यहाँ कुछ भी इस केस से नहीं मिलाया जाता। ब्रांड नाम अमेरिकी हैं; मिस्र के व्यापारिक नाम अलग हैं, इसलिए डिब्बा पढ़ें। <bdi dir=\"ltr\">openFDA</bdi> कहता है कि उसका डेटा नैदानिक निर्णयों के लिए सत्यापित नहीं है। <bdi dir=\"ltr\">openFDA</bdi> का डेटा <bdi dir=\"ltr\">CC0 1.0</bdi> के अंतर्गत सार्वजनिक है, इसी से हम उसे प्रकाशित कर पाते हैं। <bdi dir=\"ltr\">RxCUI</bdi> कोड U.S. National Library of Medicine के सौजन्य से; <bdi dir=\"ltr\">NLM</bdi> इस उत्पाद के लिए ज़िम्मेदार नहीं है और इसका समर्थन नहीं करता।",
+))
+I18N['homzdoctor'].update(dict(
     drug_list_label="दवा के नाम के सुझाव",
     drug_none="शब्दकोश में कोई नाम ऐसा शुरू नहीं होता। इसे खुले पाठ के रूप में लिखें; शब्दकोश में उत्पाद न होना यह सबूत नहीं कि वह मौजूद ही नहीं।",
     drug_note="केवल नाम। अमेरिकी FDA की <bdi dir=\"ltr\">openFDA</bdi> औषध निर्देशिका से उत्पाद शब्दकोश, स्नैपशॉट <bdi dir=\"ltr\">{coverage}</bdi>। यह नैदानिक मार्गदर्शन नहीं है: न खुराक, न संकेत, न पारस्परिक क्रिया, न सलाह, और यहाँ कुछ भी इस केस से नहीं मिलाया जाता। ब्रांड नाम अमेरिकी हैं; मिस्र के व्यापारिक नाम अलग हैं, इसलिए डिब्बा पढ़ें। <bdi dir=\"ltr\">openFDA</bdi> कहता है कि उसका डेटा नैदानिक निर्णयों के लिए सत्यापित नहीं है। <bdi dir=\"ltr\">openFDA</bdi> का डेटा <bdi dir=\"ltr\">CC0 1.0</bdi> के अंतर्गत सार्वजनिक है, इसी से हम उसे प्रकाशित कर पाते हैं। <bdi dir=\"ltr\">RxCUI</bdi> कोड U.S. National Library of Medicine के सौजन्य से; <bdi dir=\"ltr\">NLM</bdi> इस उत्पाद के लिए ज़िम्मेदार नहीं है और इसका समर्थन नहीं करता।",

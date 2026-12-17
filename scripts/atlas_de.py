@@ -384,8 +384,8 @@ BRIEF_CLOSING = dict(title='Was diese Seite nicht zeigt',
 
 
 # Labels added after this module was written (the customs rewrite and the
-# medicine list). Keys are sorted so every module appends them in the same
-# order, which keeps a positional comparison between modules meaningful.
+# medicine list). Each key goes where the English copy keeps it, label or demo
+# string, sorted so every module appends in the same order.
 PROJECTS['customs']['t'].update(dict(
     chapter_not_covered="Kapitel {chapter} liegt nicht in diesem Bestand, der {n} Positionen aus den Kapiteln {chapters} enthält. Das ist unsere Abdeckung, keine Aussage über den Tarif: ein Code außerhalb ist hier nicht abgedeckt, und es wird kein Satz ersetzt.",
     cite_label="Fundstelle",
@@ -420,7 +420,43 @@ PROJECTS['customs']['t'].update(dict(
     source_tag="Quellkennzeichen <bdi dir=\"ltr\">{tag}</bdi>.",
     store_hint="Geben Sie einen Code ein und wählen Sie die Zeile.",
 ))
+I18N['customs'].update(dict(
+    chapter_not_covered="Kapitel {chapter} liegt nicht in diesem Bestand, der {n} Positionen aus den Kapiteln {chapters} enthält. Das ist unsere Abdeckung, keine Aussage über den Tarif: ein Code außerhalb ist hier nicht abgedeckt, und es wird kein Satz ersetzt.",
+    comp_duty="Einfuhrzoll",
+    comp_vat="MwSt.",
+    dest_label="Einfuhrland",
+    drug_list_label="Vorschläge für Arzneimittelnamen",
+    drug_none="Kein Name im Wörterbuch beginnt so. Schreiben Sie ihn als Freitext; ein Produkt, das im Wörterbuch fehlt, ist kein Beweis, dass es nicht existiert.",
+    drug_note="Nur Namen. Ein Produktwörterbuch aus dem Arzneimittelverzeichnis <bdi dir=\"ltr\">openFDA</bdi> der U.S. FDA, Stand <bdi dir=\"ltr\">{coverage}</bdi>. Das ist keine klinische Orientierung: keine Dosierung, keine Indikationen, keine Wechselwirkungen, keine Beratung, und nichts davon wird gegen diesen Fall geprüft. Markennamen sind US-amerikanisch; ägyptische Handelsnamen weichen ab, lesen Sie die Packung. <bdi dir=\"ltr\">openFDA</bdi> erklärt, dass seine Daten nicht für klinische Entscheidungen validiert sind. Die Daten von <bdi dir=\"ltr\">openFDA</bdi> sind gemeinfrei unter <bdi dir=\"ltr\">CC0 1.0</bdi>, was ihre Veröffentlichung erlaubt. <bdi dir=\"ltr\">RxCUI</bdi>-Codes mit freundlicher Genehmigung der U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> ist für dieses Produkt nicht verantwortlich und befürwortet es nicht.",
+    eg_note="Ägypten: fünf geprüfte Beispielpositionen gegen den ägyptischen Zoll. Eine Abfrage öffnet die Seite der Behörde selbst.",
+    extract_chapters="Abgedeckte Kapitel: {list}",
+    extract_dated="Auszug aus dem veröffentlichten Tarif, abgerufen am {date} um {time}",
+    extract_headings="Abgedeckte Positionen: {list}",
+    extract_named="Veröffentlichter Auszug: {tag}",
+    in_force="In Kraft",
+    loaded_note="Geladen: {n} in {chapters}. Fassung in Kraft seit {eff}. {extract}. Jeder Satz unten trägt seinen eigenen Ursprung, sein Wirksamkeitsdatum und seinen Status, mit Herausgeber und Lizenz.",
+    loaded_partial_note="Bisher geladen: {n} in {chapters}, der Rest des Tarifs ist noch nicht gelesen. Fassung in Kraft seit {eff}. {extract}. Jeder Satz unten trägt seinen eigenen Ursprung, sein Wirksamkeitsdatum und seinen Status, mit Herausgeber und Lizenz.",
+    no_desc="Keine Beschreibung für diese Zeile in diesem Auszug; der Code ist die Kennung des Herausgebers.",
+    not_found="Dieser Code liegt nicht im geladenen Kapitel. Es wird kein Satz ersetzt.",
+    not_in_force="Noch nicht in Kraft, ab {date}",
+    not_loaded_body="Für {country} haben wir noch keinen amtlichen Tarif geladen, und wir zeigen keinen HS6-Satz, den wir vielleicht nicht veröffentlichen dürfen.",
+    not_loaded_title="Für dieses Land ist kein Tarif geladen",
+    origin_all="Alle Ursprünge",
+    origin_only="Nur {scope}",
+    prefix_note="Der Zoll wird auf der achtstelligen Zeile {code} festgesetzt; das ist der gezeigte Satz.",
+    r_eff_store="Wirksam ab",
+    r_origin="Ursprungsbereich",
+    r_rate_pref="Präferenzsatz",
+    r_status="Status",
+    scope_as_published="wie veröffentlicht",
+    source_tag="Quellkennzeichen <bdi dir=\"ltr\">{tag}</bdi>.",
+    store_hint="Geben Sie einen Code ein und wählen Sie die Zeile.",
+))
 PROJECTS['homzdoctor']['t'].update(dict(
+    drug_list_label="Vorschläge für Arzneimittelnamen",
+    drug_note="Nur Namen. Ein Produktwörterbuch aus dem Arzneimittelverzeichnis <bdi dir=\"ltr\">openFDA</bdi> der U.S. FDA, Stand <bdi dir=\"ltr\">{coverage}</bdi>. Das ist keine klinische Orientierung: keine Dosierung, keine Indikationen, keine Wechselwirkungen, keine Beratung, und nichts davon wird gegen diesen Fall geprüft. Markennamen sind US-amerikanisch; ägyptische Handelsnamen weichen ab, lesen Sie die Packung. <bdi dir=\"ltr\">openFDA</bdi> erklärt, dass seine Daten nicht für klinische Entscheidungen validiert sind. Die Daten von <bdi dir=\"ltr\">openFDA</bdi> sind gemeinfrei unter <bdi dir=\"ltr\">CC0 1.0</bdi>, was ihre Veröffentlichung erlaubt. <bdi dir=\"ltr\">RxCUI</bdi>-Codes mit freundlicher Genehmigung der U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> ist für dieses Produkt nicht verantwortlich und befürwortet es nicht.",
+))
+I18N['homzdoctor'].update(dict(
     drug_list_label="Vorschläge für Arzneimittelnamen",
     drug_none="Kein Name im Wörterbuch beginnt so. Schreiben Sie ihn als Freitext; ein Produkt, das im Wörterbuch fehlt, ist kein Beweis, dass es nicht existiert.",
     drug_note="Nur Namen. Ein Produktwörterbuch aus dem Arzneimittelverzeichnis <bdi dir=\"ltr\">openFDA</bdi> der U.S. FDA, Stand <bdi dir=\"ltr\">{coverage}</bdi>. Das ist keine klinische Orientierung: keine Dosierung, keine Indikationen, keine Wechselwirkungen, keine Beratung, und nichts davon wird gegen diesen Fall geprüft. Markennamen sind US-amerikanisch; ägyptische Handelsnamen weichen ab, lesen Sie die Packung. <bdi dir=\"ltr\">openFDA</bdi> erklärt, dass seine Daten nicht für klinische Entscheidungen validiert sind. Die Daten von <bdi dir=\"ltr\">openFDA</bdi> sind gemeinfrei unter <bdi dir=\"ltr\">CC0 1.0</bdi>, was ihre Veröffentlichung erlaubt. <bdi dir=\"ltr\">RxCUI</bdi>-Codes mit freundlicher Genehmigung der U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> ist für dieses Produkt nicht verantwortlich und befürwortet es nicht.",

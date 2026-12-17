@@ -383,8 +383,8 @@ BRIEF_CLOSING = dict(title='Lo que esta página no muestra',
 
 
 # Labels added after this module was written (the customs rewrite and the
-# medicine list). Keys are sorted so every module appends them in the same
-# order, which keeps a positional comparison between modules meaningful.
+# medicine list). Each key goes where the English copy keeps it, label or demo
+# string, sorted so every module appends in the same order.
 PROJECTS['customs']['t'].update(dict(
     chapter_not_covered="El capítulo {chapter} no está en este almacén, que contiene {n} líneas de los capítulos {chapters}. Eso es nuestra cobertura, no una afirmación sobre el arancel: un código fuera de ella no está cubierto aquí y no se sustituye ninguna tasa.",
     cite_label="Cita",
@@ -419,7 +419,43 @@ PROJECTS['customs']['t'].update(dict(
     source_tag="Etiqueta de origen <bdi dir=\"ltr\">{tag}</bdi>.",
     store_hint="Escribe un código y elige la línea que quieras.",
 ))
+I18N['customs'].update(dict(
+    chapter_not_covered="El capítulo {chapter} no está en este almacén, que contiene {n} líneas de los capítulos {chapters}. Eso es nuestra cobertura, no una afirmación sobre el arancel: un código fuera de ella no está cubierto aquí y no se sustituye ninguna tasa.",
+    comp_duty="Arancel de importación",
+    comp_vat="IVA",
+    dest_label="País importador",
+    drug_list_label="Sugerencias de nombre de medicamento",
+    drug_none="Ningún nombre del diccionario empieza así. Escríbelo como texto libre; que un producto falte en el diccionario no prueba que no exista.",
+    drug_note="Solo nombres. Un diccionario de productos del directorio de medicamentos <bdi dir=\"ltr\">openFDA</bdi> de la FDA de EE. UU., instantánea <bdi dir=\"ltr\">{coverage}</bdi>. Esto no es orientación clínica: sin dosis, sin indicaciones, sin interacciones, sin consejo, y nada de esto se comprueba contra este caso. Los nombres comerciales son estadounidenses; los egipcios difieren, así que lee la caja. <bdi dir=\"ltr\">openFDA</bdi> declara que sus datos no están validados para decisiones clínicas. Los datos de <bdi dir=\"ltr\">openFDA</bdi> son de dominio público bajo <bdi dir=\"ltr\">CC0 1.0</bdi>, que es lo que nos permite publicarlos. Códigos <bdi dir=\"ltr\">RxCUI</bdi> por cortesía de la U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> no es responsable de este producto y no lo respalda.",
+    eg_note="Egipto: cinco líneas de muestra verificadas contra la Aduana egipcia. Una consulta abre la página de la propia autoridad.",
+    extract_chapters="Capítulos cubiertos: {list}",
+    extract_dated="Extracto del arancel publicado tomado el {date} a las {time}",
+    extract_headings="Partidas cubiertas: {list}",
+    extract_named="Extracto publicado: {tag}",
+    in_force="En vigor",
+    loaded_note="Cargado: {n} en {chapters}. Publicación efectiva desde {eff}. {extract}. Cada tasa de abajo lleva su propio origen, fecha de efecto y estado, con el editor y la licencia.",
+    loaded_partial_note="Cargado hasta ahora: {n} en {chapters}, y el resto del arancel aún no se ha leído. Publicación efectiva desde {eff}. {extract}. Cada tasa de abajo lleva su propio origen, fecha de efecto y estado, con el editor y la licencia.",
+    no_desc="Sin descripción para esta línea en este extracto; el código es el identificador del editor.",
+    not_found="Ese código no está en el capítulo cargado. No se sustituye ninguna tasa.",
+    not_in_force="Todavía no en vigor, desde el {date}",
+    not_loaded_body="Aún no hemos cargado un arancel oficial de {country}, y no mostramos una tasa HS6 que quizá no podamos publicar.",
+    not_loaded_title="Sin arancel cargado para este país",
+    origin_all="Todos los orígenes",
+    origin_only="Solo {scope}",
+    prefix_note="El arancel se fija en la línea de ocho dígitos {code}; esa es la tasa mostrada.",
+    r_eff_store="Efectiva desde",
+    r_origin="Ámbito de origen",
+    r_rate_pref="Tasa preferencial",
+    r_status="Estado",
+    scope_as_published="según publicación",
+    source_tag="Etiqueta de origen <bdi dir=\"ltr\">{tag}</bdi>.",
+    store_hint="Escribe un código y elige la línea que quieras.",
+))
 PROJECTS['homzdoctor']['t'].update(dict(
+    drug_list_label="Sugerencias de nombre de medicamento",
+    drug_note="Solo nombres. Un diccionario de productos del directorio de medicamentos <bdi dir=\"ltr\">openFDA</bdi> de la FDA de EE. UU., instantánea <bdi dir=\"ltr\">{coverage}</bdi>. Esto no es orientación clínica: sin dosis, sin indicaciones, sin interacciones, sin consejo, y nada de esto se comprueba contra este caso. Los nombres comerciales son estadounidenses; los egipcios difieren, así que lee la caja. <bdi dir=\"ltr\">openFDA</bdi> declara que sus datos no están validados para decisiones clínicas. Los datos de <bdi dir=\"ltr\">openFDA</bdi> son de dominio público bajo <bdi dir=\"ltr\">CC0 1.0</bdi>, que es lo que nos permite publicarlos. Códigos <bdi dir=\"ltr\">RxCUI</bdi> por cortesía de la U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> no es responsable de este producto y no lo respalda.",
+))
+I18N['homzdoctor'].update(dict(
     drug_list_label="Sugerencias de nombre de medicamento",
     drug_none="Ningún nombre del diccionario empieza así. Escríbelo como texto libre; que un producto falte en el diccionario no prueba que no exista.",
     drug_note="Solo nombres. Un diccionario de productos del directorio de medicamentos <bdi dir=\"ltr\">openFDA</bdi> de la FDA de EE. UU., instantánea <bdi dir=\"ltr\">{coverage}</bdi>. Esto no es orientación clínica: sin dosis, sin indicaciones, sin interacciones, sin consejo, y nada de esto se comprueba contra este caso. Los nombres comerciales son estadounidenses; los egipcios difieren, así que lee la caja. <bdi dir=\"ltr\">openFDA</bdi> declara que sus datos no están validados para decisiones clínicas. Los datos de <bdi dir=\"ltr\">openFDA</bdi> son de dominio público bajo <bdi dir=\"ltr\">CC0 1.0</bdi>, que es lo que nos permite publicarlos. Códigos <bdi dir=\"ltr\">RxCUI</bdi> por cortesía de la U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> no es responsable de este producto y no lo respalda.",

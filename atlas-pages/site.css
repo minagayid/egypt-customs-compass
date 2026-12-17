@@ -508,3 +508,16 @@ details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis
 .pd .pd-rule{margin:0 0 12px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:10px;background:var(--gold-soft);color:var(--gold);font-size:12.8px;line-height:1.5}
 .pd .pd-serve{margin:4px 0 0;font-size:12.2px;color:var(--muted);unicode-bidi:isolate;text-align:start;overflow-wrap:anywhere}
 .pd .pd-cut{margin:7px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+
+/* HomzDoctor medicine suggestions. The list and the note that qualifies it are
+   one block: a suggestion without the note would read as advice. */
+.hd-drugs { list-style: none; margin: 6px 0 0; padding: 4px; max-height: 15rem; overflow-y: auto;
+  border: 1px solid rgba(0,0,0,.14); border-radius: 10px; background: rgba(255,255,255,.72);
+  /* A list of options follows the writing direction: start-aligned, which is
+     right-aligned in Arabic. Centred rows read as a stray block, not a choice. */
+  text-align: start; }
+.hd-drugs li { padding: 6px 8px; border-radius: 7px; cursor: pointer; line-height: 1.35; text-align: start; }
+.hd-drugs li[aria-selected="true"], .hd-drugs li:hover { background: rgba(0,0,0,.06); }
+.hd-drug-name { display: block; font-weight: 600; }
+.hd-drug-brand { display: block; opacity: .7; font-size: .9em; }
+.hd-drug-note { margin-top: 6px; font-size: .82rem; line-height: 1.45; opacity: .82; text-align: start; }

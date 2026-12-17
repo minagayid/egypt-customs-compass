@@ -1,0 +1,148 @@
+/* Strings for Denta Lab. Keys match the Atlas locale keys: en, ar, fr, es, de, ru, hi, zh-hans. */
+(function (root) {
+  'use strict';
+  var S = {};
+  S.en = { name:'English', title:'Denta Lab', sub:'Tooth numbering, case builder and a scan-file check',
+    det:'This page is the deterministic half: fixed tables, no model. It converts tooth numbers and builds a case list. It does not read X-rays or find teeth in an image.',
+    conv:'Convert a tooth number', system:'Numbering system', fdi:'FDI', universal:'Universal', palmer:'Palmer', input:'Tooth', ph:'e.g. 16, 3, UR6',
+    invalid:'Not a valid tooth in this system.', type:'Type', arch:'Arch', upper:'Upper', lower:'Lower', primary:'Primary', permanent:'Permanent',
+    incisor:'Incisor', canine:'Canine', premolar:'Premolar', molar:'Molar',
+    chart:'Tooth chart', chart_hint:'Tap teeth to add or remove them from the case.', right:'Patient right', left:'Patient left',
+    selected:'Selected teeth', none:'No teeth selected.', clear:'Clear',
+    cased:'Case builder', role:'I am a', clinic:'Clinic', lab:'Lab', ind:'Indication', crown:'Crown', bridge:'Bridge', inlay:'Inlay / onlay', veneer:'Veneer', other:'Other',
+    stl:'Scan file (STL)', stl_local:'The file is read in your browser only. Nothing is uploaded or saved.', stl_ok:'Binary STL, {n} triangles, {kb} KB.', stl_ascii:'ASCII STL, {n} facets, {kb} KB.', stl_bad:'This does not look like an STL file.',
+    w_bridge_n:'A bridge needs at least three teeth in the case.', w_bridge_a:'A bridge spans one arch. These teeth are in both arches.', w_mix:'The case mixes primary and permanent teeth.',
+    summary:'Case summary', copy:'Copy', copied:'Copied', s_role:'From', s_ind:'Indication', s_teeth:'Teeth (FDI / Universal / Palmer)', s_file:'Scan', s_none:'none attached',
+    labs:'Lab list', labs_warn:'These are leads from a research workbook, not partners. No lab here has agreed to receive cases and none is ready for routing. Check with the lab yourself before sending anything.',
+    f_all:'All leads', f_stl:'STL intake advertised', search:'Search by name', status:'Status in workbook', optin:'No opt-in verified', routing:'Not ready',
+    src:'Source', checked:'Checked', claim:'Workbook note (original text)', count:'{n} of {t} leads', formats:'Formats', city:'Area', unk:'not listed', lang:'Language',
+    foot:'Research tool. Not a medical device. Numbering uses fixed tables; lab data comes from DentaLoop Final.xlsx (checked 3 to 9 Dec 2026).' };
+  S.ar = { name:'العربية', title:'Denta Lab', sub:'ترقيم الأسنان وباني الحالة وفحص ملف سكان',
+    det:'هذه الصفحة هي الجزء الحتمي: جداول ثابتة بدون نموذج ذكاء اصطناعي. تحوّل أرقام الأسنان وتبني قائمة الحالة. لا تقرأ الأشعة ولا تكتشف الأسنان في الصورة.',
+    conv:'حوّل رقم سنّ', system:'نظام الترقيم', fdi:'FDI', universal:'العالمي', palmer:'بالمر', input:'السن', ph:'مثلًا 16 أو 3 أو UR6',
+    invalid:'ليس سنًّا صحيحًا في هذا النظام.', type:'النوع', arch:'الفك', upper:'العلوي', lower:'السفلي', primary:'لبني', permanent:'دائم',
+    incisor:'قاطع', canine:'ناب', premolar:'ضاحك', molar:'طاحن',
+    chart:'مخطط الأسنان', chart_hint:'اضغط على السن لإضافته إلى الحالة أو إزالته.', right:'يمين المريض', left:'يسار المريض',
+    selected:'الأسنان المختارة', none:'لم يتم اختيار أسنان.', clear:'مسح',
+    cased:'بناء الحالة', role:'أنا', clinic:'عيادة', lab:'معمل', ind:'نوع العمل', crown:'تاج', bridge:'جسر', inlay:'حشوة داخلية / خارجية', veneer:'قشرة', other:'أخرى',
+    stl:'ملف المسح (STL)', stl_local:'يُقرأ الملف داخل متصفحك فقط. لا يُرفع ولا يُحفظ أي شيء.', stl_ok:'STL ثنائي، {n} مثلث، {kb} كيلوبايت.', stl_ascii:'STL نصي، {n} وجه، {kb} كيلوبايت.', stl_bad:'هذا لا يبدو ملف STL.',
+    w_bridge_n:'الجسر يحتاج ثلاثة أسنان على الأقل في الحالة.', w_bridge_a:'الجسر يمتد في فك واحد، وهذه الأسنان في الفكين.', w_mix:'الحالة تخلط بين أسنان لبنية ودائمة.',
+    summary:'ملخص الحالة', copy:'نسخ', copied:'تم النسخ', s_role:'من', s_ind:'نوع العمل', s_teeth:'الأسنان (FDI / عالمي / بالمر)', s_file:'المسح', s_none:'لا يوجد ملف',
+    labs:'قائمة المعامل', labs_warn:'هذه قائمة عملاء محتملين من ملف بحث، وليست شركاء. لم يوافق أي معمل هنا على استقبال حالات، ولا يوجد معمل جاهز للتوجيه. تواصل مع المعمل بنفسك قبل إرسال أي شيء.',
+    f_all:'كل القائمة', f_stl:'يعلن قبول ملفات STL', search:'ابحث بالاسم', status:'الحالة في الملف', optin:'لا توجد موافقة مؤكدة', routing:'غير جاهز',
+    src:'المصدر', checked:'تاريخ الفحص', claim:'ملاحظة الملف (النص الأصلي)', count:'{n} من {t}', formats:'الصيغ', city:'المنطقة', unk:'غير مذكور', lang:'اللغة',
+    foot:'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة، وبيانات المعامل من DentaLoop Final.xlsx (فُحصت من 3 إلى 9 ديسمبر 2026).' };
+  S.fr = { name:'Français', title:'Denta Lab', sub:'Numérotation des dents, dossier de cas et vérification d’un fichier de scan',
+    det:'Cette page est la partie déterministe : des tables fixes, aucun modèle. Elle convertit les numéros de dents et prépare une liste de cas. Elle ne lit pas les radiographies et ne repère pas les dents sur une image.',
+    conv:'Convertir un numéro de dent', system:'Système de numérotation', fdi:'FDI', universal:'Universel', palmer:'Palmer', input:'Dent', ph:'ex. 16, 3, UR6',
+    invalid:'Dent non valide dans ce système.', type:'Type', arch:'Arcade', upper:'Supérieure', lower:'Inférieure', primary:'Temporaire', permanent:'Permanente',
+    incisor:'Incisive', canine:'Canine', premolar:'Prémolaire', molar:'Molaire',
+    chart:'Schéma dentaire', chart_hint:'Touchez les dents pour les ajouter au cas ou les retirer.', right:'Droite du patient', left:'Gauche du patient',
+    selected:'Dents sélectionnées', none:'Aucune dent sélectionnée.', clear:'Effacer',
+    cased:'Constructeur de cas', role:'Je suis', clinic:'Cabinet', lab:'Laboratoire', ind:'Indication', crown:'Couronne', bridge:'Bridge', inlay:'Inlay / onlay', veneer:'Facette', other:'Autre',
+    stl:'Fichier de scan (STL)', stl_local:'Le fichier est lu dans votre navigateur uniquement. Rien n’est envoyé ni enregistré.', stl_ok:'STL binaire, {n} triangles, {kb} Ko.', stl_ascii:'STL ASCII, {n} facettes, {kb} Ko.', stl_bad:'Ce fichier ne ressemble pas à un STL.',
+    w_bridge_n:'Un bridge demande au moins trois dents dans le cas.', w_bridge_a:'Un bridge couvre une seule arcade. Ces dents sont sur les deux.', w_mix:'Le cas mélange dents temporaires et permanentes.',
+    summary:'Résumé du cas', copy:'Copier', copied:'Copié', s_role:'De', s_ind:'Indication', s_teeth:'Dents (FDI / Universel / Palmer)', s_file:'Scan', s_none:'aucun joint',
+    labs:'Liste des laboratoires', labs_warn:'Ce sont des pistes tirées d’un classeur de recherche, pas des partenaires. Aucun laboratoire ici n’a accepté de recevoir des cas et aucun n’est prêt pour l’acheminement. Contactez vous-même le laboratoire avant d’envoyer quoi que ce soit.',
+    f_all:'Toutes les pistes', f_stl:'Réception STL annoncée', search:'Rechercher par nom', status:'Statut dans le classeur', optin:'Aucun accord vérifié', routing:'Pas prêt',
+    src:'Source', checked:'Vérifié le', claim:'Note du classeur (texte d’origine)', count:'{n} sur {t} pistes', formats:'Formats', city:'Zone', unk:'non indiqué', lang:'Langue',
+    foot:'Outil de recherche, pas un dispositif médical. La numérotation vient de tables fixes ; les données des laboratoires viennent de DentaLoop Final.xlsx (vérifiées du 3 au 9 déc. 2026).' };
+  S.es = { name:'Español', title:'Denta Lab', sub:'Numeración dental, creador de casos y comprobación de un archivo de escaneo',
+    det:'Esta página es la parte determinista: tablas fijas, sin modelo. Convierte números de dientes y arma la lista de un caso. No lee radiografías ni encuentra dientes en una imagen.',
+    conv:'Convertir un número de diente', system:'Sistema de numeración', fdi:'FDI', universal:'Universal', palmer:'Palmer', input:'Diente', ph:'p. ej. 16, 3, UR6',
+    invalid:'No es un diente válido en este sistema.', type:'Tipo', arch:'Arcada', upper:'Superior', lower:'Inferior', primary:'Temporal', permanent:'Permanente',
+    incisor:'Incisivo', canine:'Canino', premolar:'Premolar', molar:'Molar',
+    chart:'Odontograma', chart_hint:'Toca los dientes para añadirlos al caso o quitarlos.', right:'Derecha del paciente', left:'Izquierda del paciente',
+    selected:'Dientes seleccionados', none:'Ningún diente seleccionado.', clear:'Borrar',
+    cased:'Creador de casos', role:'Soy', clinic:'Clínica', lab:'Laboratorio', ind:'Indicación', crown:'Corona', bridge:'Puente', inlay:'Incrustación / onlay', veneer:'Carilla', other:'Otra',
+    stl:'Archivo de escaneo (STL)', stl_local:'El archivo se lee solo en tu navegador. No se sube ni se guarda nada.', stl_ok:'STL binario, {n} triángulos, {kb} KB.', stl_ascii:'STL ASCII, {n} facetas, {kb} KB.', stl_bad:'Esto no parece un archivo STL.',
+    w_bridge_n:'Un puente necesita al menos tres dientes en el caso.', w_bridge_a:'Un puente abarca una sola arcada. Estos dientes están en las dos.', w_mix:'El caso mezcla dientes temporales y permanentes.',
+    summary:'Resumen del caso', copy:'Copiar', copied:'Copiado', s_role:'De', s_ind:'Indicación', s_teeth:'Dientes (FDI / Universal / Palmer)', s_file:'Escaneo', s_none:'ninguno adjunto',
+    labs:'Lista de laboratorios', labs_warn:'Son pistas de un libro de investigación, no socios. Ningún laboratorio de aquí ha aceptado recibir casos y ninguno está listo para derivación. Consulta tú mismo con el laboratorio antes de enviar nada.',
+    f_all:'Todas las pistas', f_stl:'Anuncian recepción de STL', search:'Buscar por nombre', status:'Estado en el libro', optin:'Sin aceptación verificada', routing:'No listo',
+    src:'Fuente', checked:'Revisado', claim:'Nota del libro (texto original)', count:'{n} de {t} pistas', formats:'Formatos', city:'Zona', unk:'no indicado', lang:'Idioma',
+    foot:'Herramienta de investigación, no un producto sanitario. La numeración usa tablas fijas; los datos de laboratorios vienen de DentaLoop Final.xlsx (revisados del 3 al 9 dic. 2026).' };
+  S.de = { name:'Deutsch', title:'Denta Lab', sub:'Zahnnummerierung, Fallerfassung und Prüfung einer Scan-Datei',
+    det:'Diese Seite ist der deterministische Teil: feste Tabellen, kein Modell. Sie rechnet Zahnnummern um und stellt eine Fallliste zusammen. Sie liest keine Röntgenbilder und erkennt keine Zähne in einem Bild.',
+    conv:'Zahnnummer umrechnen', system:'Nummerierungssystem', fdi:'FDI', universal:'Universal', palmer:'Palmer', input:'Zahn', ph:'z. B. 16, 3, UR6',
+    invalid:'In diesem System kein gültiger Zahn.', type:'Typ', arch:'Kiefer', upper:'Oberkiefer', lower:'Unterkiefer', primary:'Milchzahn', permanent:'Bleibender Zahn',
+    incisor:'Schneidezahn', canine:'Eckzahn', premolar:'Prämolar', molar:'Molar',
+    chart:'Zahnschema', chart_hint:'Zähne antippen, um sie dem Fall hinzuzufügen oder zu entfernen.', right:'Rechts des Patienten', left:'Links des Patienten',
+    selected:'Gewählte Zähne', none:'Keine Zähne gewählt.', clear:'Leeren',
+    cased:'Fallerfassung', role:'Ich bin', clinic:'Praxis', lab:'Labor', ind:'Indikation', crown:'Krone', bridge:'Brücke', inlay:'Inlay / Onlay', veneer:'Veneer', other:'Sonstiges',
+    stl:'Scandatei (STL)', stl_local:'Die Datei wird nur in Ihrem Browser gelesen. Nichts wird hochgeladen oder gespeichert.', stl_ok:'Binäres STL, {n} Dreiecke, {kb} KB.', stl_ascii:'ASCII-STL, {n} Facetten, {kb} KB.', stl_bad:'Das sieht nicht nach einer STL-Datei aus.',
+    w_bridge_n:'Eine Brücke braucht mindestens drei Zähne im Fall.', w_bridge_a:'Eine Brücke liegt in einem Kiefer. Diese Zähne liegen in beiden.', w_mix:'Der Fall mischt Milchzähne und bleibende Zähne.',
+    summary:'Fallübersicht', copy:'Kopieren', copied:'Kopiert', s_role:'Von', s_ind:'Indikation', s_teeth:'Zähne (FDI / Universal / Palmer)', s_file:'Scan', s_none:'keiner angehängt',
+    labs:'Labliste', labs_warn:'Das sind Hinweise aus einer Recherchetabelle, keine Partner. Kein Labor hier hat zugesagt, Fälle anzunehmen, und keines ist für die Weiterleitung bereit. Fragen Sie das Labor selbst, bevor Sie etwas senden.',
+    f_all:'Alle Hinweise', f_stl:'STL-Annahme angegeben', search:'Nach Namen suchen', status:'Status in der Tabelle', optin:'Keine Zusage belegt', routing:'Nicht bereit',
+    src:'Quelle', checked:'Geprüft', claim:'Tabellenvermerk (Originaltext)', count:'{n} von {t} Hinweisen', formats:'Formate', city:'Gebiet', unk:'nicht angegeben', lang:'Sprache',
+    foot:'Forschungswerkzeug, kein Medizinprodukt. Die Nummerierung nutzt feste Tabellen; die Labordaten stammen aus DentaLoop Final.xlsx (geprüft 3. bis 9. Dez. 2026).' };
+  S.ru = { name:'Русский', title:'Denta Lab', sub:'Нумерация зубов, карточка случая и проверка файла сканирования',
+    det:'Эта страница — детерминированная часть: фиксированные таблицы, без модели. Она переводит номера зубов и собирает список случая. Она не читает рентгеновские снимки и не находит зубы на изображении.',
+    conv:'Перевести номер зуба', system:'Система нумерации', fdi:'FDI', universal:'Универсальная', palmer:'Палмер', input:'Зуб', ph:'напр. 16, 3, UR6',
+    invalid:'Для этой системы такого зуба нет.', type:'Тип', arch:'Челюсть', upper:'Верхняя', lower:'Нижняя', primary:'Молочный', permanent:'Постоянный',
+    incisor:'Резец', canine:'Клык', premolar:'Премоляр', molar:'Моляр',
+    chart:'Схема зубов', chart_hint:'Нажимайте на зубы, чтобы добавить их в случай или убрать.', right:'Справа от пациента', left:'Слева от пациента',
+    selected:'Выбранные зубы', none:'Зубы не выбраны.', clear:'Очистить',
+    cased:'Карточка случая', role:'Я', clinic:'Клиника', lab:'Лаборатория', ind:'Показание', crown:'Коронка', bridge:'Мост', inlay:'Вкладка / накладка', veneer:'Винир', other:'Другое',
+    stl:'Файл скана (STL)', stl_local:'Файл читается только в вашем браузере. Ничего не загружается и не сохраняется.', stl_ok:'Двоичный STL, треугольников: {n}, {kb} КБ.', stl_ascii:'Текстовый STL, граней: {n}, {kb} КБ.', stl_bad:'Это не похоже на файл STL.',
+    w_bridge_n:'Для моста в случае нужно не меньше трёх зубов.', w_bridge_a:'Мост находится на одной челюсти. Эти зубы на обеих.', w_mix:'В случае смешаны молочные и постоянные зубы.',
+    summary:'Сводка случая', copy:'Копировать', copied:'Скопировано', s_role:'От', s_ind:'Показание', s_teeth:'Зубы (FDI / универсальная / Палмер)', s_file:'Скан', s_none:'не прикреплён',
+    labs:'Список лабораторий', labs_warn:'Это наводки из исследовательской таблицы, а не партнёры. Ни одна лаборатория здесь не согласилась принимать случаи, и ни одна не готова к передаче. Свяжитесь с лабораторией сами, прежде чем что-либо отправлять.',
+    f_all:'Все наводки', f_stl:'Заявлен приём STL', search:'Поиск по названию', status:'Статус в таблице', optin:'Согласие не подтверждено', routing:'Не готова',
+    src:'Источник', checked:'Проверено', claim:'Заметка таблицы (оригинал)', count:'{n} из {t}', formats:'Форматы', city:'Район', unk:'не указано', lang:'Язык',
+    foot:'Исследовательский инструмент, не медицинское изделие. Нумерация — по фиксированным таблицам; данные лабораторий из DentaLoop Final.xlsx (проверены 3–9 дек. 2026).' };
+  S.hi = { name:'हिन्दी', title:'Denta Lab', sub:'दाँतों की नंबरिंग, केस बिल्डर और स्कैन फ़ाइल की जाँच',
+    det:'यह पेज निश्चित हिस्सा है: तय तालिकाएँ, कोई मॉडल नहीं। यह दाँत के नंबर बदलता है और केस की सूची बनाता है। यह एक्स-रे नहीं पढ़ता और तस्वीर में दाँत नहीं ढूँढता।',
+    conv:'दाँत का नंबर बदलें', system:'नंबरिंग प्रणाली', fdi:'FDI', universal:'यूनिवर्सल', palmer:'पामर', input:'दाँत', ph:'जैसे 16, 3, UR6',
+    invalid:'इस प्रणाली में यह सही दाँत नहीं है।', type:'प्रकार', arch:'जबड़ा', upper:'ऊपरी', lower:'निचला', primary:'दूध का', permanent:'स्थायी',
+    incisor:'कृंतक', canine:'रदनक', premolar:'अग्रचर्वणक', molar:'चर्वणक',
+    chart:'दाँतों का चार्ट', chart_hint:'केस में जोड़ने या हटाने के लिए दाँत पर टैप करें।', right:'मरीज़ का दायाँ', left:'मरीज़ का बायाँ',
+    selected:'चुने हुए दाँत', none:'कोई दाँत नहीं चुना।', clear:'साफ़ करें',
+    cased:'केस बिल्डर', role:'मैं हूँ', clinic:'क्लिनिक', lab:'लैब', ind:'काम का प्रकार', crown:'क्राउन', bridge:'ब्रिज', inlay:'इनले / ऑनले', veneer:'वीनियर', other:'अन्य',
+    stl:'स्कैन फ़ाइल (STL)', stl_local:'फ़ाइल सिर्फ़ आपके ब्राउज़र में पढ़ी जाती है। कुछ भी अपलोड या सेव नहीं होता।', stl_ok:'बाइनरी STL, {n} त्रिभुज, {kb} KB।', stl_ascii:'ASCII STL, {n} फलक, {kb} KB।', stl_bad:'यह STL फ़ाइल जैसी नहीं लगती।',
+    w_bridge_n:'ब्रिज के लिए केस में कम से कम तीन दाँत चाहिए।', w_bridge_a:'ब्रिज एक ही जबड़े में होता है। ये दाँत दोनों जबड़ों में हैं।', w_mix:'केस में दूध के और स्थायी दाँत मिले हैं।',
+    summary:'केस का सार', copy:'कॉपी', copied:'कॉपी हो गया', s_role:'की ओर से', s_ind:'काम का प्रकार', s_teeth:'दाँत (FDI / यूनिवर्सल / पामर)', s_file:'स्कैन', s_none:'कोई संलग्न नहीं',
+    labs:'प्रयोगशाला सूची', labs_warn:'ये एक शोध वर्कबुक से मिले सुराग हैं, साझेदार नहीं। यहाँ किसी लैब ने केस लेने की सहमति नहीं दी है और कोई भी भेजने के लिए तैयार नहीं है। कुछ भी भेजने से पहले लैब से खुद बात करें।',
+    f_all:'सभी सुराग', f_stl:'STL लेने का दावा', search:'नाम से खोजें', status:'वर्कबुक में स्थिति', optin:'सहमति की पुष्टि नहीं', routing:'तैयार नहीं',
+    src:'स्रोत', checked:'जाँच की तारीख़', claim:'वर्कबुक का नोट (मूल पाठ)', count:'{t} में से {n}', formats:'फ़ॉर्मेट', city:'क्षेत्र', unk:'दर्ज नहीं', lang:'भाषा',
+    foot:'शोध उपकरण, चिकित्सा उपकरण नहीं। नंबरिंग तय तालिकाओं से है; लैब डेटा DentaLoop Final.xlsx से है (3 से 9 दिसंबर 2026 को जाँचा गया)।' };
+  S['zh-hans'] = { name:'简体中文', title:'Denta Lab', sub:'牙位编号、病例整理与扫描文件检查',
+    det:'本页是确定性的部分：固定对照表，不使用模型。它换算牙位编号并整理病例清单，不读取 X 光片，也不会在图像中识别牙齿。',
+    conv:'换算牙位编号', system:'编号系统', fdi:'FDI', universal:'通用制', palmer:'Palmer', input:'牙位', ph:'例如 16、3、UR6',
+    invalid:'在此系统中不是有效牙位。', type:'类型', arch:'牙弓', upper:'上颌', lower:'下颌', primary:'乳牙', permanent:'恒牙',
+    incisor:'切牙', canine:'尖牙', premolar:'前磨牙', molar:'磨牙',
+    chart:'牙位图', chart_hint:'点按牙齿即可加入或移出病例。', right:'患者右侧', left:'患者左侧',
+    selected:'已选牙齿', none:'尚未选择牙齿。', clear:'清除',
+    cased:'病例整理', role:'我是', clinic:'诊所', lab:'技工所', ind:'修复类型', crown:'牙冠', bridge:'牙桥', inlay:'嵌体 / 高嵌体', veneer:'贴面', other:'其他',
+    stl:'扫描文件（STL）', stl_local:'文件只在你的浏览器中读取，不会上传或保存。', stl_ok:'二进制 STL，{n} 个三角面，{kb} KB。', stl_ascii:'ASCII STL，{n} 个面片，{kb} KB。', stl_bad:'这看起来不是 STL 文件。',
+    w_bridge_n:'牙桥至少需要病例中有三颗牙。', w_bridge_a:'牙桥只在一个牙弓内，这些牙齿分布在上下两个牙弓。', w_mix:'病例中混有乳牙和恒牙。',
+    summary:'病例摘要', copy:'复制', copied:'已复制', s_role:'来自', s_ind:'修复类型', s_teeth:'牙位（FDI / 通用制 / Palmer）', s_file:'扫描', s_none:'未附文件',
+    labs:'技工所名单', labs_warn:'这些是研究表格中的线索，不是合作伙伴。这里没有任何技工所同意接收病例，也没有任何一家已可转送。发送任何东西之前，请自己先联系技工所。',
+    f_all:'全部线索', f_stl:'声称接收 STL', search:'按名称搜索', status:'表格中的状态', optin:'未核实同意', routing:'未就绪',
+    src:'来源', checked:'核查日期', claim:'表格备注（原文）', count:'共 {t} 条中的 {n} 条', formats:'格式', city:'地区', unk:'未列出', lang:'语言',
+    foot:'研究工具，不是医疗器械。编号来自固定对照表；技工所数据来自 DentaLoop Final.xlsx（2026 年 12 月 3 日至 9 日核查）。' };
+
+  // The lab list is outreach data. It is not published with this page, so every
+  // locale says that in its own words instead of showing an empty panel.
+  S.en.labs_private = 'The lab list is not published here. It is 45 rows taken from public listings, no lab has agreed to receive cases and no opt-in is verified, so it stays in private storage and is never part of this page.';
+  S.ar.labs_private = 'قائمة المعامل مش منشورة هنا. هي ٤٥ صف من إعلانات عامة، ولا معمل وافق على استقبال حالات ولا فيه موافقة متحقق منها، فبتفضل في تخزين خاص ومش جزء من الصفحة دي.';
+  S.fr.labs_private = 'La liste des laboratoires n’est pas publiée ici. Ce sont 45 lignes tirées d’annonces publiques : aucun laboratoire n’a accepté de recevoir des cas et aucun consentement n’est vérifié, elle reste donc dans un stockage privé et ne fait jamais partie de cette page.';
+  S.es.labs_private = 'La lista de laboratorios no se publica aquí. Son 45 filas tomadas de anuncios públicos: ningún laboratorio ha aceptado recibir casos y ningún consentimiento está verificado, así que se queda en almacenamiento privado y no forma parte de esta página.';
+  S.de.labs_private = 'Die Labliste wird hier nicht veröffentlicht. Es sind 45 Zeilen aus öffentlichen Anzeigen: kein Labor hat zugestimmt, Fälle zu erhalten, und keine Einwilligung ist geprüft. Sie bleibt in einem privaten Speicher und ist nie Teil dieser Seite.';
+  S.ru.labs_private = 'Список лабораторий здесь не публикуется. Это 45 строк из открытых объявлений: ни одна лаборатория не согласилась принимать случаи, и ни одно согласие не подтверждено, поэтому он хранится в закрытом хранилище и не является частью этой страницы.';
+  S.hi.labs_private = 'प्रयोगशाला सूची यहाँ प्रकाशित नहीं है। ये सार्वजनिक सूचनाओं से लिए गए 45 रिकॉर्ड हैं; किसी प्रयोगशाला ने केस लेने की सहमति नहीं दी और कोई सहमति सत्यापित नहीं है, इसलिए यह निजी संग्रह में रहती है और इस पृष्ठ का हिस्सा नहीं है।';
+  S['zh-hans'].labs_private = '技工所名单不在此发布。这些是来自公开信息的 45 条记录：没有任何技工所同意接收病例，也没有经过核实的同意，因此名单保存在私有存储中，不属于本页面。';
+
+  S.en.foot_private = 'Research tool. Not a medical device. Numbering uses fixed tables. The lab list is held privately and is not part of this page.';
+  S.ar.foot_private = 'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة. قائمة المعامل محفوطة بشكل خاص ومش جزء من الصفحة دي.';
+  S.fr.foot_private = 'Outil de recherche, pas un dispositif médical. La numérotation vient de tables fixes. La liste des laboratoires est conservée en privé et ne fait pas partie de cette page.';
+  S.es.foot_private = 'Herramienta de investigación, no un producto sanitario. La numeración usa tablas fijas. La lista de laboratorios se guarda en privado y no forma parte de esta página.';
+  S.de.foot_private = 'Forschungswerkzeug, kein Medizinprodukt. Die Nummerierung nutzt feste Tabellen. Die Labliste wird privat gehalten und ist nicht Teil dieser Seite.';
+  S.ru.foot_private = 'Исследовательский инструмент, не медицинское изделие. Нумерация по фиксированным таблицам. Список лабораторий хранится отдельно и не является частью этой страницы.';
+  S.hi.foot_private = 'शोध उपकरण, चिकित्सा उपकरण नहीं। नंबरिंग निश्चित तालिकाओं से होती है। प्रयोगशाला सूची निजी रूप से रखी जाती है और इस पृष्ठ का हिस्सा नहीं है।';
+  S['zh-hans'].foot_private = '研究工具，不是医疗器械。编号来自固定对照表。技工所名单单独保存，不属于本页面。';
+
+  var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;
+})(typeof self !== 'undefined' ? self : this);

@@ -445,6 +445,7 @@
   }
   var showAll = false;
   function drawList() {
+    if (!legacySample) return;
     var term = fold((search.value || '').trim());
     var digits = term.replace(/[^0-9]/g, '');
     var want = term ? needles(term) : [];
@@ -476,13 +477,13 @@
       var more = document.createElement('li');
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'showall';
-      b.textContent = fmt(t.show_all || 'Show all {n}', { n: hits.length });
+      b.textContent = fmt(L('show_all', ''), { n: counted(hits.length, 'line_one', 'lines_many', 'line', 'lines') });
       b.addEventListener('click', function () { showAll = true; drawList(); });
       more.appendChild(b); list.appendChild(more);
     }
     status.textContent = term
-      ? fmt(t.matches || '{n} matching lines', { n: hits.length })
-      : fmt(t.count, { n: ROWS.length });
+      ? fmt(L('matches', ''), { n: counted(hits.length, 'matches') })
+      : fmt(L('count', ''), { n: counted(ROWS.length, 'lines') });
     status.setAttribute('data-state', term ? 'ok' : '');
   }
 
@@ -656,5 +657,288 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     status.textContent = t.download; status.setAttribute('data-state', 'ok');
   });
+
+  /* ---- other jurisdictions: the generated tariff stores ------------------
+     The stores live at /data/tariffs/<jurisdiction>/ as an index plus one file
+     per HS chapter, so a lookup downloads one chapter. A country with no store
+     answers with that fact and no number: we do not publish an HS6 rate we may
+     not redistribute. */
+  var dest = document.getElementById('cc-dest');
+  var attrib = document.getElementById('cc-attrib');
+  var valueBlock = document.getElementById('cc-value-block');
+  var manifest = { stores: [] };
+  var mode = 'EG';
+  /* Egypt used to be the one hand-checked sample set. Once its store exists, Egypt is a
+     store like any other and only the sample mode keeps the old behaviour. */
+  var legacySample = false;
+  var KNOWN = [['US', 'United States', 'الولايات المتحدة'], ['GB', 'United Kingdom', 'المملكة المتحدة'],
+               ['EU', 'European Union', 'الاتحاد الأوروبي'], ['CA', 'Canada', 'كندا']];
+
+  function storeFor(code) {
+    for (var i = 0; i < (manifest.stores || []).length; i += 1) {
+      if (manifest.stores[i].jurisdiction === code) return manifest.stores[i];
+    }
+    return null;
+  }
+  function storeName(store) { return LANG === 'ar' ? (store.name_ar || store.name_en) : store.name_en; }
+  /* A Latin run inside an Arabic sentence: a code, a rate, a date, an acronym. */
+  function bdi(value) { return '<bdi dir="ltr">' + esc(value) + '</bdi>'; }
+  /* Counts read as words, and agree in number: "1 line", "9 lines", "1 chapter", and in
+     Arabic "154 بند" with فصول for three to ten. A grammar slip on a page about the customs
+     tariff reads as carelessness even when the number is right. */
+  var AR_PLURAL = { chapters: 'فصول', matches: 'بنود مطابقة' };
+  var AR_SINGULAR = { chapters: 'فصل', matches: 'بند مطابق' };
+  function counted(n, kind) {
+    var value = Number(n) || 0;
+    /* Plain text: every caller either writes it into textContent or wraps it in bdi itself,
+       so markup here would surface as escaped tags on the page. */
+    var digits = value.toLocaleString('en-US');
+    if (LANG === 'ar') {
+      if (kind === 'lines') return digits + ' بند';
+      if (kind === 'chapters') {
+        var form = value === 1 ? 'فصل' : (value === 2 ? 'فصلين' : (value <= 10 ? 'فصول' : 'فصلاً'));
+        return digits + ' ' + form;
+      }
+      return digits + ' ' + (value === 1 ? AR_SINGULAR.matches : AR_PLURAL.matches);
+    }
+    var one = { lines: 'line', chapters: 'chapter', matches: 'matching line' }[kind] || '';
+    var many = { lines: 'lines', chapters: 'chapters', matches: 'matching lines' }[kind] || '';
+    return digits + ' ' + (value === 1 ? L(kind + '_one', one) : L(kind + '_many', many));
+  }
+
+  /* Coverage comes out of the store as a machine tag ("daily-extract:2026-12-15 19:17",
+     "headings:0101,0102"). A page for importers says the same thing in words; the raw tag
+     stays visible in the licence line, where a reader does not have to parse it. */
+  var MONTHS = {
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+      'September', 'October', 'November', 'December'],
+    ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس',
+      'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+  };
+  function coverageWords(raw, store) {
+    raw = String(raw || '');
+    var months = MONTHS[LANG === 'ar' ? 'ar' : 'en'];
+    var m = /^daily-extract:(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(raw);
+    if (m) {
+      var date = Number(m[3]) + ' ' + months[Number(m[2]) - 1] + ' ' + m[1];
+      return { words: fmt(L('extract_dated', ''), { date: bdi(date), time: bdi(m[4] + ':' + m[5]) }),
+               tag: raw };
+    }
+    var h = /^headings:(.+)$/.exec(raw);
+    /* The whole list is one left-to-right run, so a comma-separated set of numbers keeps the
+       authority's order in Arabic instead of being mirrored by the bidi algorithm. */
+    if (h) return { words: fmt(L('extract_headings', ''), { list: bdi(h[1].replace(/,/g, ', ')) }), tag: '' };
+    var c = /^chapters:(.+)$/.exec(raw);
+    if (c) return { words: fmt(L('extract_chapters', ''), { list: bdi(c[1].replace(/,/g, ', ')) }), tag: '' };
+    /* A named extract is its title in words, and the raw tag would only repeat it. */
+    var title = (store && store.release && store.release.title) || raw;
+    return { words: fmt(L('extract_named', ''), { tag: title }), tag: '' };
+  }
+
+  var LTR_FIELDS = ['cc-r-code', 'cc-r-desc', 'cc-r-rate', 'cc-r-origin', 'cc-r-eff', 'cc-r-status', 'cc-r-seen', 'cc-r-links'];
+  var today = new Date().toISOString().slice(0, 10);
+  /* Scopes that mean "every origin" rather than one country or one agreement. */
+  var GENERIC_SCOPES = { 'most-favoured-nation': 1, 'normal-trade-relations': 1, 'erga-omnes': 1,
+    'general-tariff': 1, 'non-normal-trade-relations': 1, 'as-published': 1, 'standard-rate': 1,
+    'excise-duty': 1, 'tariff-preference': 1, 'preferential-tariff-quota': 1 };
+  /* These two values stay in English in both languages, because they are the publisher's
+     own wording for a rate's scope and status, and a mixed-direction sentence is exactly
+     where a customs rate gets misread. */
+  function componentText(row) {
+    if (row.component === 'duty') return L('comp_duty', 'Import duty');
+    if (row.component === 'vat') return L('comp_vat', 'VAT');
+    return row.component || '';
+  }
+  function originText(row) {
+    var scope = String(row.origin_scope || '').trim();
+    if (!scope) return 'All origins';
+    if (GENERIC_SCOPES[scope]) {
+      var words = L('scope_' + scope.replace(/-/g, '_'), '');
+      return L('origin_all', 'All origins') + (words ? ' (' + words + ')' : '');
+    }
+    return scope + ' only';
+  }
+  function originHtml(row) { return esc(originText(row)); }
+  function setStatus(msg, state) { status.textContent = msg; status.setAttribute('data-state', state || ''); }
+  function rateText(row) {
+    if (row.method === 'exempt') return LANG === 'ar' ? 'معفى' : 'Free';
+    if (row.method === 'ad_valorem') return (row.rate_bps / 100).toFixed(2).replace(/\.?0+$/, '') + '%';
+    if (row.method === 'per_unit') return (row.amount_minor / 100) + ' ' + row.currency + '/' + row.unit;
+    return row.raw_rate_text || '';
+  }
+  function buildDest() {
+    var opts = storeFor('EG') ? [] : ['<option value="EG">' + esc(LANG === 'ar' ? 'مصر' : 'Egypt') + '</option>'];
+    (manifest.stores || []).forEach(function (store) {
+      opts.push('<option value="' + esc(store.jurisdiction) + '">' + esc(storeName(store)) + '</option>');
+    });
+    KNOWN.forEach(function (entry) {
+      if (storeFor(entry[0])) return;
+      var name = LANG === 'ar' ? entry[2] : entry[1];
+      opts.push('<option value="' + entry[0] + '">' + esc(name + ' — ' +
+        (LANG === 'ar' ? 'غير محمّلة' : 'not loaded')) + '</option>');
+    });
+    dest.innerHTML = opts.join('');
+  }
+  function enterMode(code) {
+    mode = code;
+    rateBox.hidden = true; actions.hidden = true; list.innerHTML = ''; search.value = '';
+    var store = storeFor(code);
+    legacySample = (code === 'EG' && !storeFor(code));
+    if (legacySample) {
+      if (valueBlock) valueBlock.hidden = false;
+      if (sheetBox) sheetBox.hidden = false;
+      attrib.textContent = L('eg_note', '');
+      attrib.removeAttribute('dir');
+      ['cc-l-origin', 'cc-r-origin', 'cc-l-status', 'cc-r-status'].forEach(function (id) {
+        var el = document.getElementById(id); if (el) el.hidden = true;
+      });
+      var rateLabel = document.getElementById('cc-l-rate');
+      if (rateLabel) rateLabel.textContent = L('r_rate', 'Ordinary import rate');
+      var effLabel = document.getElementById('cc-l-eff');
+      if (effLabel) effLabel.textContent = L('r_eff', 'Gazette effective from');
+      setStatus('', '');
+      drawList();
+      return;
+    }
+    if (valueBlock) valueBlock.hidden = true;
+    if (sheetBox) sheetBox.hidden = true;
+    if (!store) {
+      attrib.innerHTML = '<strong>' + esc(L('not_loaded_title', 'No schedule loaded for this country')) +
+        '</strong><br>' + esc(L('not_loaded_body', '')).replace('{country}', bdi(code));
+      setStatus('', '');
+      return;
+    }
+    /* A store that carries its own label wins: that sentence is written where the data is
+       known, and it is what keeps a set of published measures from being read as the tariff. */
+    var ownLabel = LANG === 'ar' ? store.release.label_ar : store.release.label_en;
+    var cover = ownLabel
+      ? { words: esc(ownLabel.replace(/\.$/, '')), tag: '' }
+      : coverageWords(store.release.coverage, store);
+    /* The line count is only "the schedule" when the store holds the whole schedule. A store
+       that is still being read says so in the same sentence as the number, so the number can
+       never be read as the whole tariff. */
+    var whole = String(store.release.coverage || '') === 'full-schedule';
+    attrib.innerHTML = fmt(L(whole ? 'loaded_note' : 'loaded_partial_note', ''), {
+      n: bdi(counted(store.counts.lines, 'lines')),
+      chapters: bdi(counted((store.chapters || []).length, 'chapters')),
+      eff: bdi(store.release.schedule_effective_from),
+      extract: cover.words
+    }) + (cover.tag ? ' ' + fmt(L('source_tag', ''), { tag: bdi(cover.tag) }) : '');
+    setStatus(L('store_hint', ''), '');
+  }
+  function paintStore(row, store, parent) {
+    rateBox.hidden = false;
+    LTR_FIELDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute('dir', 'ltr');
+    });
+    document.getElementById('cc-r-code').textContent = row.national_code;
+    document.getElementById('cc-r-desc').textContent = row.label_en || L('no_desc', '');
+    document.getElementById('cc-r-rate').textContent = rateText(row);
+    document.getElementById('cc-r-eff').textContent = row.effective_from;
+    document.getElementById('cc-r-seen').textContent = store.release.as_of_date;
+    document.getElementById('cc-l-eff').textContent = L('r_eff_store', 'Effective from');
+    document.getElementById('cc-l-rate').textContent = row.regime === 'preferential'
+      ? L('r_rate_pref', 'Preferential rate') : L('r_rate', 'Ordinary import rate');
+    document.getElementById('cc-l-origin').hidden = false;
+    document.getElementById('cc-r-origin').hidden = false;
+    document.getElementById('cc-r-origin').innerHTML = originHtml(row);
+    document.getElementById('cc-l-status').hidden = false;
+    document.getElementById('cc-r-status').hidden = false;
+    document.getElementById('cc-r-status').textContent = row.effective_from > today
+      ? 'Not yet in force, from ' + row.effective_from
+      : 'In force, from ' + row.effective_from;
+    var html = esc(row.legal_citation);
+    if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
+    html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
+    document.getElementById('cc-r-links').innerHTML = html;
+    actions.hidden = true;
+  }
+  function lookupStore(autoPick) {
+    var store = storeFor(mode);
+    if (!store) return;
+    var code = String(search.value || '').replace(/[^0-9]/g, '');
+    if (!/^[0-9]{6,10}$/.test(code)) { list.innerHTML = ''; setStatus(L('store_hint', ''), ''); return; }
+    var chapter = code.slice(0, 2);
+    if ((store.chapters || []).indexOf(chapter) === -1) {
+      /* The chapter was never loaded. Saying "not found" here would read as a statement about
+         the tariff, so say what this store covers and how big it is, and say plainly that the
+         limit is ours. */
+      list.innerHTML = '';
+      setStatus(fmt(L('chapter_not_covered', ''), {
+        chapter: chapter,
+        n: Number(store.counts.lines).toLocaleString('en-US'),
+        /* Plain text: fmt() escapes its values, so markup here would print literally. The
+           list reads in RTL order for an Arabic reader, which is the order it was built in. */
+        chapters: (store.chapters || []).join(', ')
+      }), 'warn');
+      return;
+    }
+    fetch('/data/tariffs/' + store.path + '/chapters/ch-' + chapter + '.json', { credentials: 'omit' })
+      .then(function (response) { if (!response.ok) throw new Error('unavailable'); return response.json(); })
+      .then(function (rows) {
+        var hits = rows.filter(function (row) { return row.national_code === code; });
+        var parent = false;
+        if (!hits.length && code.length === 10) {
+          hits = rows.filter(function (row) { return row.national_code === code.slice(0, 8); });
+          parent = hits.length > 0;
+        }
+        /* A shorter code is a heading, not a mistake: 870321 is the parent of several national
+           lines, so list what sits under it instead of saying nothing was found. */
+        if (!hits.length && code.length < 10) {
+          hits = rows.filter(function (row) { return row.national_code.indexOf(code) === 0; })
+            .slice(0, 25);
+          parent = true;
+        }
+        list.innerHTML = '';
+        if (!hits.length) { setStatus(L('not_found', ''), 'warn'); return; }
+        hits.forEach(function (row) {
+          var li = document.createElement('li');
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.setAttribute('dir', 'ltr');
+          var when = row.effective_from > today
+            ? fmt(L('not_in_force', ''), { date: row.effective_from })
+            : L('in_force', 'In force') + ', ' + row.effective_from;
+          /* Duty and VAT are two rows on one line, so each row says which one it is: two rates
+             under one code with no labels reads as a contradiction. */
+          button.innerHTML = '<span class="mono">' + esc(row.national_code) + '</span> · ' +
+            esc(componentText(row)) + ' · ' + esc(rateText(row)) + ' · ' + esc(row.regime || '') +
+            '<br><span style="font-size:11.5px;opacity:.85">' + originHtml(row) +
+            ' · ' + esc(when) + '</span>';
+          button.addEventListener('click', function () { paintStore(row, store, parent); });
+          li.appendChild(button); list.appendChild(li);
+        });
+        if (autoPick) paintStore(hits[0], store, parent);
+        setStatus(fmt(L('matches', ''), { n: counted(hits.length, 'matches') }), 'ok');
+      })
+      .catch(function () { setStatus(L('not_found', ''), 'warn'); });
+  }
+  if (dest) {
+    dest.addEventListener('change', function () { enterMode(dest.value); });
+    search.addEventListener('keydown', function (event) {
+      if (!legacySample && event.key === 'Enter') { event.preventDefault(); lookupStore(); }
+    });
+    search.addEventListener('input', function () { if (!legacySample) list.innerHTML = ''; });
+    fetch('/data/tariffs/index.json', { credentials: 'omit' })
+      .then(function (response) { if (!response.ok) throw new Error('no manifest'); return response.json(); })
+      .then(function (loaded) { manifest = loaded; })
+      .catch(function () { manifest = { stores: [] }; })
+      .then(function () {
+        buildDest();
+        var params = new URLSearchParams(location.search);
+        var wantDest = (params.get('dest') || '').toUpperCase();
+        var wantCode = (params.get('code') || '').replace(/\D/g, '');
+        if (wantDest && wantCode && dest.querySelector('option[value="' + wantDest + '"]')) {
+          dest.value = wantDest;
+          enterMode(wantDest);
+          search.value = wantCode;
+          lookupStore(true);
+          return;
+        }
+        enterMode('EG');
+      });
+  }
+
   drawList(); paintValue(); paintMissing(); sheetRows();
 })();

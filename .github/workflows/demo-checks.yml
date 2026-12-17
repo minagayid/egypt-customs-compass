@@ -12,6 +12,10 @@ on:
         description: Pages project for the demo mirror (leave empty to skip; atlas-workbench-backup in normal use)
         required: false
         default: ""
+      preview_branch:
+        description: Branch alias for a preview deployment of the main project. Preview only, never production. Leave empty in normal use.
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -28,6 +32,18 @@ jobs:
       - name: Check browser scripts
         run: |
           for file in site/*.js; do node --check "$file"; done
+      - name: Refuse a redirect mode the Workers runtime cannot take
+        run: |
+          # redirect: 'error' is legal in Node and throws in the Workers runtime
+          # before the request leaves the isolate, which made Crossref and OpenAlex
+          # report themselves unreachable. 'manual' returns the 3xx and lets the
+          # caller decide. This check fails CI rather than relying on a reader.
+          if grep -rnE "redirect:[[:space:]]*['\"]error['\"]" functions/; then
+            echo "::error::redirect: 'error' throws in the Workers runtime; use 'manual' and handle the 3xx."
+            exit 1
+          fi
+      - name: Install function dependencies
+        run: npm install --no-save --no-audit --no-fund molstar@5.14.0
       - name: Run synthetic workflow and settlement checks
         run: node --test
       - name: Validate the public Atlas bundle
@@ -36,7 +52,7 @@ jobs:
           unzip -t atlas.zip
           python3 scripts/check-atlas-bundle.py atlas.zip
   publish:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.event.inputs.project != '')
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.project != '' || github.event.inputs.preview_branch != ''))
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -64,6 +80,8 @@ jobs:
           python3 scripts/build-atlas.py atlas.zip
           rm -rf dist
           python3 -m zipfile -e atlas.zip dist
+      - name: Install function dependencies
+        run: npm install --no-save --no-audit --no-fund molstar@5.14.0
       - name: Install pinned Wrangler
         run: npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.59.2
       - name: Refuse to publish a stale main
@@ -77,10 +95,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ATLAS_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
           PROJECT: ${{ github.event.inputs.project }}
+          PREVIEW_BRANCH: ${{ github.event.inputs.preview_branch }}
         run: |
           target="${PROJECT:-atlasworkbench}"
-          echo "Deploying this commit to $target"
-          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist --project-name="$target" --branch=main --commit-hash="$GITHUB_SHA"
+          # A branch alias is a preview deployment: it gets its own URL and never
+          # becomes the production deployment, which stays on branch main.
+          branch="${PREVIEW_BRANCH:-main}"
+          echo "Deploying this commit to $target on branch $branch"
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist --project-name="$target" --branch="$branch" --commit-hash="$GITHUB_SHA"
   publish-backup:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.event.inputs.backup_project != '')
     needs: test
@@ -105,6 +127,8 @@ jobs:
             echo "::error::ATLAS_PAGES_TOKEN and ATLAS_ACCOUNT_ID must be set on this repository"
             exit 1
           fi
+      - name: Install function dependencies
+        run: npm install --no-save --no-audit --no-fund molstar@5.14.0
       - name: Install pinned Wrangler
         run: npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.59.2
       - name: Refuse to publish a stale main

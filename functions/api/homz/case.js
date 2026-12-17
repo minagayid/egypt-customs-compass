@@ -1,12 +1,12 @@
 import {
   BadInput, StoreMissing, caseSummary, completeness, deleteCase, getCase, getKV, guard, interpretLabs,
-  json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, sha256Hex, validateIntake, validateLabs, fail,
+  json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
 } from './_lib.mjs';
 
 async function loadAuthorised(env, id, token) {
   const record = await getCase(env, id);
   if (!record || !token) return null;
-  return (await sha256Hex(String(token))) === record.token_hash ? record : null;
+  return timingSafeEqualHex(await sha256Hex(String(token)), record.token_hash) ? record : null;
 }
 
 export async function onRequestGet({ request, env }) {

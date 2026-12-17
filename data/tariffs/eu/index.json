@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "loader_version": "1.0.0",
+  "generated_utc": "2026-12-16T17:13:22Z",
+  "release": {
+    "id": "EU-eu-taric-extract-2026-12-16-2026-12-16",
+    "publisher": "European Commission, DG Taxation and Customs Union",
+    "source_url": "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp",
+    "jurisdiction": "EU",
+    "title": "EU TARIC extract 2026-12-16",
+    "attribution": "TARIC, European Commission, Directorate-General for Taxation and Customs Union",
+    "licence": "Commission reuse policy (Decision 2011/833/EU), standard licence CC BY 4.0: reuse with acknowledgement.",
+    "licence_url": "https://commission.europa.eu/legal-notice_en",
+    "as_of_date": "2026-12-16",
+    "schedule_effective_from": "2027-01-01",
+    "acquired_utc": "2026-12-16T17:13:22Z",
+    "checksum_sha256": "c52548c840848c00b758a792afa09d254df13bd9030537ec5911151aeb8281d1",
+    "reuse_status": "redistributable",
+    "source_type": "legal",
+    "access": "Official daily TARIC extraction (ZIP) and daily updates; full database via CIRCABC",
+    "update_cadence": "daily",
+    "name_en": "European Union",
+    "name_ar": "الاتحاد الأوروبي",
+    "coverage": "daily-extract:2026-12-15 19:17",
+    "skipped": {
+      "unnamed_measure_type": 146,
+      "no_duty_text": 0,
+      "no_effective_date": 0,
+      "code_length": 0,
+      "no_description_in_extract": 160,
+      "second_measure_same_key": 6,
+      "conditional_measure": 251
+    },
+    "label_en": "Measures published on 15 December 2026, taking effect from 2027-01-01. This is the day's publication, not the rates in force.",
+    "label_ar": "تدابير منشورة في 15 ديسمبر 2026، سارية من 2027-01-01. ده منشور اليوم، مش الرسوم السارية.",
+    "notes": "Loaded from the official TARIC daily publication extract. It carries the measures published that day, which are future-dated because EU regulations start on the first of a coming month; it carries no third-country (MFN) duty and is not a snapshot of the tariff on any date. Measure types not named in data/reference/taric-measure-types.json are counted in skipped, not published."
+  },
+  "counts": {
+    "lines": 154,
+    "by_method": {
+      "ad_valorem": 145,
+      "per_unit": 9
+    },
+    "by_regime": {
+      "preferential": 154
+    },
+    "chapters": 9
+  },
+  "chapters": {
+    "01": {
+      "lines": 10,
+      "sha256": "ef3bcd3b4be04507cea27c7aba222a83df13926bb4240eae470baff0963fe2eb"
+    },
+    "02": {
+      "lines": 3,
+      "sha256": "0529e52d5436a8773cc6cc9a92a0c46e9b72e03d1175223a67c9f80ed0af5930"
+    },
+    "06": {
+      "lines": 18,
+      "sha256": "210620ca810f00210562d69231cd708a4f0a19063d15c53b6dc94b32a3f8301d"
+    },
+    "07": {
+      "lines": 22,
+      "sha256": "464a3b4fefc9955bfc1e9ffbc4a7eefb7e2fe05b4c9c40fc0da3a00b316b6a00"
+    },
+    "08": {
+      "lines": 85,
+      "sha256": "454e4c6ab82bb069d3b87ed38e22baae9b8907269b33e88e3a3c2101d3f0006c"
+    },
+    "11": {
+      "lines": 1,
+      "sha256": "a576091bcbdd316658d2ba0a8b878a653ac3ffc7f832662136e86e5217fa91bd"
+    },
+    "15": {
+      "lines": 3,
+      "sha256": "21d2121e8a1d7dd56ab6c0c20c5f104c0026b0538ec4fce129c33867bc3491bf"
+    },
+    "16": {
+      "lines": 8,
+      "sha256": "10d0d61a4ba039b677f9fc2516d8752f1664554caf2176f0aed4dd938af0b663"
+    },
+    "20": {
+      "lines": 4,
+      "sha256": "11de94e6da733884cf556ad163f7475fe5daf5ac81d388d97d7aee8469af54aa"
+    }
+  }
+}
