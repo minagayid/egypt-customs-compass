@@ -239,7 +239,14 @@ PROJECTS['customs'] = dict(name='Boussole douanière', cat='Tarif douanier égyp
         ask_noanswer='Cela n’a pas pu être lu comme un produit. Décrivez-le avec des mots.',
         ask_choice='Plusieurs lignes publiées correspondent. Choisissez-en une :',
         ask_offline='Le service de lecture n’a pas répondu. La recherche par code fonctionne toujours.',
-     inv='Valeur de la facture (EGP)', frt='Fret (EGP)', ins='Assurance (EGP)',
+     inv='Valeur de la facture', frt='Fret', ins='Assurance',
+     fx_label='Devise',
+     fx_reading='Lecture du taux…',
+     fx_read='lu {time}',
+     fx_cif='Valeur en douane = {v} EGP, convertie à 1 {base} = {rate} EGP.',
+     fx_caveat='Un taux de référence. Une déclaration utilise le taux fixé par l’administration le jour de la déclaration ; la valeur déclarée peut donc différer.',
+     fx_fail='Le taux en direct n’a pas pu être lu, la valeur n’a donc pas été convertie. Réessayez, ou saisissez la valeur en EGP.',
+     ask_country_ready="Ce pays n'est pas encore chiffré. Ses taux publiés sont ci-dessous ; le montant ne concerne que l'Égypte pour l'instant, parce que seule l'Égypte a toutes les composantes d'un total.",
      rate_title='Taux publié pour ce code', r_code='Code', r_desc='Description', r_rate='Taux d’importation ordinaire',
      r_eff='Journal officiel en vigueur depuis', r_seen='Taux lu le',
      value_title='Valeur en douane (CIF)', value_note='facture, fret',
@@ -567,3 +574,11 @@ I18N['customs'].update(dict(comp_input_cc='la cylindrée (cc)', comp_brackets='T
 I18N['customs'].update(dict(ask_total='{total} sur une valeur en douane de {value} ({pct}%)'))
 I18N['customs'].update(dict(ask_partial='Certains droits de cette ligne n’ont pas pu être calculés ; voici ce qui est calculé à ce stade.'))
 I18N['customs'].update(dict(origin_under='taux selon'))
+
+I18N['customs'].update(dict(
+    fx_reading='Lecture du taux…', fx_read='lu {time}',
+    fx_cif='Valeur en douane = {v} EGP, convertie à 1 {base} = {rate} EGP.',
+    fx_caveat='Un taux de référence. Une déclaration utilise le taux fixé par l’administration le jour de la déclaration ; la valeur déclarée peut donc différer.',
+    fx_fail='Le taux en direct n’a pas pu être lu, la valeur n’a donc pas été convertie. Réessayez, ou saisissez la valeur en EGP.'))
+
+I18N['customs'].update(dict(ask_country_ready="Ce pays n'est pas encore chiffré. Ses taux publiés sont ci-dessous ; le montant ne concerne que l'Égypte pour l'instant, parce que seule l'Égypte a toutes les composantes d'un total."))

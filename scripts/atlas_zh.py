@@ -239,7 +239,14 @@ PROJECTS['customs'] = dict(name='海关指南针', cat='埃及关税税率',
         ask_noanswer='无法将其作为商品读取。请用文字描述。',
         ask_choice='有多个公布的税则行符合。请选择一个：',
         ask_offline='读取服务没有响应。编码搜索仍然可用。',
-     inv='发票金额（EGP）', frt='运费（EGP）', ins='保险（EGP）',
+     inv='发票金额', frt='运费', ins='保险',
+     fx_label='货币',
+     fx_reading='正在读取汇率…',
+     fx_read='读取于 {time}',
+     fx_cif='完税价格 = {v} EGP，按 1 {base} = {rate} EGP 折算。',
+     fx_caveat='这是参考汇率。报关使用的是主管机关在申报当日确定的汇率，因此申报价格可能不同。',
+     fx_fail='未能读取实时汇率，金额未折算。请重试，或以 EGP 填写金额。',
+     ask_country_ready='这个国家暂不计算金额。其公布的税率在下方；金额目前只适用于埃及，因为只有埃及具备总额所需的全部组成部分。',
      rate_title='该编码的已公布税率', r_code='编码', r_desc='描述', r_rate='普通进口税率',
      r_eff='公报生效日期', r_seen='税率读取于',
      value_title='完税价格（CIF）', value_note='发票、运费',
@@ -567,3 +574,11 @@ I18N['customs'].update(dict(comp_input_cc='发动机排量（cc）', comp_bracke
 I18N['customs'].update(dict(ask_total='{total}，海关价值 {value}（{pct}%）'))
 I18N['customs'].update(dict(ask_partial='该税则行的部分费用无法计算，这是目前算出的金额。'))
 I18N['customs'].update(dict(origin_under='税率依据'))
+
+I18N['customs'].update(dict(
+    fx_reading='正在读取汇率…', fx_read='读取于 {time}',
+    fx_cif='完税价格 = {v} EGP，按 1 {base} = {rate} EGP 折算。',
+    fx_caveat='这是参考汇率。报关使用的是主管机关在申报当日确定的汇率，因此申报价格可能不同。',
+    fx_fail='未能读取实时汇率，金额未折算。请重试，或以 EGP 填写金额。'))
+
+I18N['customs'].update(dict(ask_country_ready='这个国家暂不计算金额。其公布的税率在下方；金额目前只适用于埃及，因为只有埃及具备总额所需的全部组成部分。'))

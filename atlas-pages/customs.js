@@ -342,15 +342,115 @@
     paintValue();
   }
 
+  /* ---- the money, in the currency the invoice is written in -------------
+     Mina's ask at 17:52: the rate is read at the moment the order is worked
+     out, not typed in once and left to go stale. /api/customs/fx reads a
+     key-free source and caches it for an hour at the edge, and the line under
+     the inputs prints the rate, the date the publisher gives it, the publisher
+     and the time we read it, so the figure can be checked rather than trusted.
+     When no rate comes back nothing is converted and the page says so: a
+     foreign amount with an invented rate is worse than no answer. */
+  var curEl = document.getElementById('cc-cur');
+  var fxLine = document.getElementById('cc-fx');
+  var FX_CODES = ['EGP', 'USD', 'EUR', 'GBP', 'AUD', 'CAD', 'CNY', 'AED', 'SAR'];
+  var fx = { base: 'EGP', rate: null, as_of: '', source: null, read_at: '', state: 'idle' };
+
+  function fxStamp() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function fxRateText() {
+    var n = Number(fx.rate);
+    if (!(n > 0)) return '';
+    return String(Number(n.toFixed(4)));
+  }
+  function fxPaint() {
+    if (!fxLine) return;
+    if (fx.base === 'EGP') { fxLine.hidden = true; fxLine.innerHTML = ''; return; }
+    fxLine.hidden = false;
+    if (fx.state === 'reading') { fxLine.textContent = L('fx_reading', 'Reading the rate\u2026'); return; }
+    if (fx.state === 'error' || !(fx.rate > 0)) {
+      fxLine.textContent = L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.');
+      fxLine.setAttribute('data-state', 'warn');
+      return;
+    }
+    fxLine.setAttribute('data-state', 'ok');
+    /* Three lines, not one run of bdi fragments: in an Arabic paragraph a row of
+       Latin runs separated by " · " reorders around the Arabic and the
+       publisher's name ends up on both sides of the rate. Each line is its own
+       block, and the Latin ones are marked dir="ltr" so the rate and the
+       publisher read in the order they were written. */
+    var rows = [
+      '<span dir="ltr" style="display:block;font-weight:600">1 ' + esc(fx.base) + ' = ' + esc(fxRateText()) + ' EGP</span>',
+    ];
+    if (fx.source && fx.source.name) {
+      rows.push('<span dir="ltr" style="display:block">' + esc(fx.source.name) +
+        (fx.as_of ? ' \u00b7 <span style="white-space:nowrap">' + esc(fx.as_of) + '</span>' : '') + '</span>');
+    } else if (fx.as_of) {
+      rows.push('<span dir="ltr" style="display:block">' + esc(fx.as_of) + '</span>');
+    }
+    rows.push('<span style="display:block">' + (fx.read_at ? esc(fmt(L('fx_read', 'read {time}'), { time: fx.read_at })) + ' \u00b7 ' : '') +
+      esc(L('fx_caveat', 'A reference rate. A declaration uses the rate the authority sets on the day you declare, so the declared value can differ.')) + '</span>');
+    fxLine.innerHTML = rows.join('');
+  }
+  function fxLoad(base, then) {
+    fx.base = base;
+    if (base === 'EGP') {
+      fx.rate = null; fx.as_of = ''; fx.source = null; fx.read_at = ''; fx.state = 'idle';
+      fxPaint(); paintValue(); if (then) then(); return;
+    }
+    fx.state = 'reading'; fx.rate = null; fxPaint(); paintValue();
+    fetch('/api/customs/fx?base=' + encodeURIComponent(base) + '&quote=EGP', { credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok && Number(j.rate) > 0) {
+          fx.rate = Number(j.rate);
+          fx.as_of = j.as_of || '';
+          fx.source = j.source || null;
+          fx.read_at = fxStamp();
+          fx.state = 'ready';
+        } else {
+          fx.state = 'error';
+        }
+        fxPaint(); paintValue(); if (then) then();
+      })
+      .catch(function () { fx.state = 'error'; fxPaint(); paintValue(); if (then) then(); });
+  }
+  /* The customs value is EGP because every published rate is a percentage of
+     it. A foreign amount becomes EGP here, and stays null when there is no rate
+     to convert it with. */
+  function toEgp(v) {
+    if (fx.base === 'EGP') return v;
+    if (!(fx.rate > 0)) return null;
+    return Math.round(v * fx.rate * 100) / 100;
+  }
+  function cifEgp() {
+    var ea = toEgp(num(inv)), eb = toEgp(num(frt)), ec = toEgp(num(ins));
+    if (ea == null || eb == null || ec == null) return null;
+    return Math.round((ea + eb + ec) * 100) / 100;
+  }
+
   function paintValue() {
     var a = num(inv), b = num(frt), c = num(ins);
     if (!a && !b && !c) { valueBox.hidden = true; return; }
     valueBox.hidden = false;
-    document.getElementById('cc-v-inv').textContent = money(a);
-    document.getElementById('cc-v-frt').textContent = money(b);
-    document.getElementById('cc-v-ins').textContent = money(c);
-    document.getElementById('cc-v-cif').textContent = money(a + b + c);
-    document.getElementById('cc-formula').textContent = a ? fmt(t.cif, { v: money(a + b + c) }) : t.partial;
+    var ea = toEgp(a), eb = toEgp(b), ec = toEgp(c);
+    var unit = fx.base === 'EGP' ? '' : ' ' + fx.base;
+    document.getElementById('cc-v-inv').textContent = ea == null ? money(a) + unit : money(ea);
+    document.getElementById('cc-v-frt').textContent = eb == null ? money(b) + unit : money(eb);
+    document.getElementById('cc-v-ins').textContent = ec == null ? money(c) + unit : money(ec);
+    document.getElementById('cc-v-cif').textContent = (ea == null || eb == null || ec == null) ? '\u2014' : money(ea + eb + ec);
+    var formula = document.getElementById('cc-formula');
+    if (ea == null || eb == null || ec == null) {
+      formula.textContent = L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.');
+    } else if (!a) {
+      formula.textContent = t.partial;
+    } else if (fx.base === 'EGP') {
+      formula.textContent = fmt(t.cif, { v: money(ea + eb + ec) });
+    } else {
+      formula.textContent = fmt(L('fx_cif', 'Customs value = {v} EGP, converted at 1 {base} = {rate} EGP.'),
+        { v: money(ea + eb + ec), base: fx.base, rate: fxRateText() });
+    }
   }
 
   function paintMissing() {
@@ -410,6 +510,8 @@
   }
   function worksheet() {
     var a = num(inv), b = num(frt), c = num(ins);
+    var ea = toEgp(a), eb = toEgp(b), ec = toEgp(c);
+    var converted = ea != null && eb != null && ec != null;
     var lines = ['Atlas Workbench · Customs Compass worksheet · ' + new Date().toISOString().slice(0, 10), ''];
     if (selected) {
       lines.push('Commodity code: ' + selected.code + ' — ' + label(selected));
@@ -422,10 +524,19 @@
       lines.push('Commodity code: not selected');
     }
     lines.push('');
-    lines.push('Invoice: ' + money(a) + ' EGP');
-    lines.push('Freight: ' + money(b) + ' EGP');
-    lines.push('Insurance: ' + money(c) + ' EGP');
-    lines.push('Customs value (invoice + freight + insurance): ' + money(a + b + c) + ' EGP');
+    if (fx.base !== 'EGP') {
+      lines.push('Given in ' + fx.base + ': invoice ' + money(a) + ', freight ' + money(b) + ', insurance ' + money(c));
+      lines.push(converted
+        ? 'Exchange rate: 1 ' + fx.base + ' = ' + fxRateText() + ' EGP, ' + (fx.source && fx.source.name ? fx.source.name : 'source not named') +
+          (fx.as_of ? ', ' + fx.as_of : '') + (fx.read_at ? ', read ' + fx.read_at : '') +
+          '. A reference rate: a declaration uses the rate the authority sets on the day you declare.'
+        : 'Exchange rate: not read, so the value was not converted.');
+    }
+    lines.push('Invoice: ' + (converted ? money(ea) : money(a) + ' ' + fx.base) + ' EGP');
+    lines.push('Freight: ' + (converted ? money(eb) : money(b) + ' ' + fx.base) + ' EGP');
+    lines.push('Insurance: ' + (converted ? money(ec) : money(c) + ' ' + fx.base) + ' EGP');
+    lines.push('Customs value (invoice + freight + insurance): ' +
+      (converted ? money(ea + eb + ec) + ' EGP' : 'not converted'));
     lines.push('');
     lines.push('The duty amount is not calculated here. It depends on the declaration and the assessment.');
     lines.push('This is not a classification opinion and not affiliated with any authority.');
@@ -440,11 +551,17 @@
   if (addBtn) addBtn.addEventListener('click', function () {
     if (sheetBox) sheetBox.open = true;
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
-    var cif = num(inv) + num(frt) + num(ins);
+    var cif = cifEgp();
+    if (cif == null) {
+      status.textContent = L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.');
+      status.setAttribute('data-state', 'error');
+      return;
+    }
     sheet = (function () { try { var v = JSON.parse(localStorage.getItem(SHEET) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
     sheet.push({ code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
                  rateLabel: selected.rateLabel, year: selected.year, page: selected.page,
-                 eff: selected.eff, cif: cif });
+                 eff: selected.eff, cif: cif,
+                 fx: fx.base === 'EGP' ? null : { base: fx.base, rate: fx.rate, as_of: fx.as_of, source: fx.source ? fx.source.name : null } });
     saveSheet(); sheetRows();
     status.textContent = L('added', 'Line added to the worksheet.'); status.setAttribute('data-state', 'ok');
   });
@@ -460,6 +577,15 @@
     sheet = []; saveSheet(); sheetRows();
     status.textContent = L('removed', 'Worksheet cleared.'); status.setAttribute('data-state', '');
   });
+  if (curEl) {
+    FX_CODES.forEach(function (code) {
+      var opt = document.createElement('option');
+      opt.value = code; opt.textContent = code;
+      curEl.appendChild(opt);
+    });
+    curEl.value = fx.base;
+    curEl.addEventListener('change', function () { fxLoad(curEl.value); });
+  }
   search.addEventListener('input', drawList);
   [inv, frt, ins].forEach(function (el) { el.addEventListener('input', paintValue); });
   missing.addEventListener('change', paintMissing);
@@ -798,7 +924,25 @@
     });
     document.getElementById('cc-r-code').textContent = row.national_code;
     var descText = row.label_en || L('no_desc', '');
-    document.getElementById('cc-r-desc').textContent = descText;
+    var descEl = document.getElementById('cc-r-desc');
+    descEl.textContent = descText;
+    /* A published description is the publisher's own words in the publisher's own
+       language. On the Arabic page an English description is a quotation, not a
+       sentence of ours, so it is set as a block in its own direction rather than
+       left to the bidi algorithm to arrange inside an Arabic line. */
+    if (isArabic(descText)) {
+      descEl.setAttribute('dir', 'rtl');
+      descEl.setAttribute('lang', 'ar');
+      descEl.style.cssText = '';
+    } else if (LANG === 'ar') {
+      descEl.setAttribute('dir', 'ltr');
+      descEl.setAttribute('lang', 'en');
+      descEl.style.cssText = 'display:block;text-align:left;padding-inline-start:10px;border-inline-start:3px solid rgba(15,107,82,.35)';
+    } else {
+      descEl.setAttribute('dir', 'ltr');
+      descEl.removeAttribute('lang');
+      descEl.style.cssText = '';
+    }
     descLabel(descText);
     document.getElementById('cc-r-rate').textContent = rateText(row);
     document.getElementById('cc-r-eff').textContent = row.effective_from;
@@ -991,7 +1135,10 @@
       b.type = 'button';
       b.className = 'pick';
       b.innerHTML = '<span class="mono">' + esc(c.code) + '</span> · ' +
-        esc(c.description_ar || '') + (c.duty ? ' · ' + esc(c.duty) : '');
+        (isArabic(c.description_ar)
+          ? '<span dir="rtl" lang="ar">' + esc(c.description_ar) + '</span>'
+          : esc(c.description_ar || '')) +
+        (c.duty ? ' · ' + (isArabic(c.duty) ? '<span dir="rtl" lang="ar">' + esc(c.duty) + '</span>' : esc(c.duty)) : '');
       b.addEventListener('click', function () {
         if (search) { search.value = c.code; }
         lookupStore(true);
@@ -1017,7 +1164,14 @@
     var head = document.getElementById('cc-a-headline');
     var cite = document.getElementById('cc-a-cite');
     if (code) code.textContent = line.code || '';
-    if (desc) desc.textContent = line.description_ar || '';
+    if (desc) {
+      desc.textContent = line.description_ar || '';
+      /* A published description is Arabic on an English page. Marked as its own
+         right-to-left run, so a bracket or a trailing word cannot be flipped to
+         the other end of the cell. */
+      if (isArabic(line.description_ar)) { desc.setAttribute('dir', 'rtl'); desc.setAttribute('lang', 'ar'); }
+      else { desc.removeAttribute('dir'); desc.removeAttribute('lang'); }
+    }
     if (head) {
       /* The engine's sentences are English. On the Arabic page the summary is
          built here from the same numbers, in Arabic, and the card below lists
@@ -1038,6 +1192,26 @@
       }
     }
     if (cite) cite.textContent = (line.citation || '') + (line.effective_from ? ' \u00b7 ' + line.effective_from : '');
+    /* The rate the answer actually used, printed with the publisher and the
+       date it belongs to. It is the same rate the value block shows, because
+       both read one cached answer, but the number beside the money is the one
+       the money was worked out at. */
+    var fxEl = document.getElementById('cc-a-fx');
+    if (fxEl) {
+      if (answer.fx && Number(answer.fx.rate) > 0) {
+        fxEl.hidden = false;
+        fxEl.innerHTML = '<span dir="ltr" style="display:block;font-weight:600">1 ' + esc(answer.fx.base) + ' = ' +
+          esc(String(Number(Number(answer.fx.rate).toFixed(4)))) + ' EGP</span>' +
+          (answer.fx.source && answer.fx.source.name
+            ? '<span dir="ltr" style="display:block">' + esc(answer.fx.source.name) +
+              (answer.fx.as_of ? ' \u00b7 <span style="white-space:nowrap">' + esc(answer.fx.as_of) + '</span>' : '') + '</span>'
+            : (answer.fx.as_of ? '<span dir="ltr" style="display:block">' + esc(answer.fx.as_of) + '</span>' : '')) +
+          '<span style="display:block">' + esc(L('fx_caveat', 'A reference rate. A declaration uses the rate the authority sets on the day you declare, so the declared value can differ.')) + '</span>';
+      } else {
+        fxEl.hidden = true;
+        fxEl.innerHTML = '';
+      }
+    }
     if (askList) {
       askList.innerHTML = '';
       if (LANG !== 'ar') (answer.breakdown || []).forEach(function (row) {
@@ -1054,19 +1228,35 @@
     if (!askEl) return;
     var text = String(askEl.value || '').trim();
     if (!text) { askSay(L('ask_hint', ''), 'warn'); return; }
+    /* A foreign value with no rate is not sent: the answer would have to guess,
+       and this page does not guess. Read the rate first, then ask again. */
+    if (fx.base !== 'EGP' && !(fx.rate > 0)) {
+      askSay(L('fx_reading', 'Reading the rate\u2026'), '');
+      fxLoad(fx.base, function () {
+        if (fx.rate > 0) { askSubmit(); return; }
+        askSay(L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.'), 'warn');
+      });
+      return;
+    }
     askSay(L('ask_reading', 'Reading it…'), '');
     fetch('/api/customs/estimate', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         input: text,
-        value: { invoice: askNum('cc-inv'), freight: askNum('cc-frt'), insurance: askNum('cc-ins'), currency: 'EGP' }
+        /* The country the reader chose, not Egypt by default: a selector that
+           silently falls back to Egyptian numbers for a country we cannot price
+           is worse than one that says it cannot price it. */
+        jurisdiction: mode,
+        value: { invoice: askNum('cc-inv'), freight: askNum('cc-frt'), insurance: askNum('cc-ins'), currency: fx.base }
       })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.ok) { askRender(j); return; }
       var err = (j && j.error) || {};
       if (askBox) askBox.hidden = false;
       askClear();
+      if (err.code === 'jurisdiction_not_ready') { askSay(L('ask_country_ready', 'This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.'), 'warn'); return; }
+      if (err.code === 'fx_unavailable') { askSay(L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.'), 'warn'); return; }
       if (err.code === 'link_not_read') { askSay(L('ask_nolink', ''), 'warn'); return; }
       if (err.code === 'no_match' || err.code === 'empty' || err.code === 'too_long') {
         askSay(L('ask_noanswer', ''), 'warn'); return;

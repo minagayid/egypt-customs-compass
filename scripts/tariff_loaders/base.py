@@ -82,6 +82,20 @@ JURISDICTIONS = {
         "update_cadence": "daily",
         "redistributable": True,
     },
+    "AU": {
+        "name_en": "Australia",
+        "name_ar": "أستراليا",
+        "authority": "Australian Border Force, Department of Home Affairs",
+        "source_url": "https://www.abf.gov.au/importing-exporting-and-manufacturing/tariff-classification/current-tariff",
+        "access": "Online Working Tariff, one HTML page per chapter of Schedule 3, no key",
+        "licence": ("Creative Commons Attribution 3.0 Australia, per the Department of Home Affairs copyright "
+                    "notice; attribute the Australian Government Department of Home Affairs. Logos, the "
+                    "Commonwealth Coat of Arms and third-party material are excluded."),
+        "licence_url": "https://www.homeaffairs.gov.au/access-and-accountability/using-our-website/copyright-and-disclaimer",
+        "attribution": "Australian Border Force Working Tariff, Australian Government Department of Home Affairs, licensed under CC BY 3.0 AU",
+        "update_cadence": "consolidated current version; changed by tariff proposals and indexation, no dated feed",
+        "redistributable": True,
+    },
     "CA": {
         "name_en": "Canada",
         "name_ar": "كندا",

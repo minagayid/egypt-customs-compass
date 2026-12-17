@@ -241,7 +241,14 @@ PROJECTS['customs'] = dict(name='Zollkompass', cat='Ägyptischer Zolltarif',
         ask_noanswer='Das ließ sich nicht als Produkt lesen. Beschreiben Sie es mit Worten.',
         ask_choice='Mehrere veröffentlichte Positionen passen. Wählen Sie eine:',
         ask_offline='Der Lesedienst hat nicht geantwortet. Die Codesuche funktioniert weiter.',
-     inv='Rechnungswert (EGP)', frt='Fracht (EGP)', ins='Versicherung (EGP)',
+     inv='Rechnungswert', frt='Fracht', ins='Versicherung',
+     fx_label='Währung',
+     fx_reading='Wechselkurs wird gelesen…',
+     fx_read='gelesen {time}',
+     fx_cif='Zollwert = {v} EGP, umgerechnet zu 1 {base} = {rate} EGP.',
+     fx_caveat='Ein Referenzkurs. Eine Zollanmeldung nutzt den Kurs, den die Behörde am Tag der Anmeldung festsetzt; der angemeldete Wert kann deshalb abweichen.',
+     fx_fail='Der aktuelle Kurs konnte nicht gelesen werden, deshalb wurde der Betrag nicht umgerechnet. Versuchen Sie es erneut oder tragen Sie den Betrag in EGP ein.',
+     ask_country_ready='Für dieses Land ist noch kein Betrag berechnet. Die veröffentlichten Sätze stehen unten; der Betrag gilt vorerst nur für Ägypten, weil nur Ägypten alle Bestandteile einer Summe hat.',
      rate_title='Veröffentlichter Satz für diese Nummer', r_code='Nummer', r_desc='Beschreibung', r_rate='Ordentlicher Einfuhrzollsatz',
      r_eff='Amtsblatt gültig ab', r_seen='Satz gelesen am',
      value_title='Zollwert (CIF)', value_note='Rechnung, Fracht',
@@ -569,3 +576,11 @@ I18N['customs'].update(dict(comp_input_cc='den Hubraum (cc)', comp_brackets='Sta
 I18N['customs'].update(dict(ask_total='{total} auf einen Zollwert von {value} ({pct}%)'))
 I18N['customs'].update(dict(ask_partial='Einige Abgaben dieser Position ließen sich nicht berechnen; das ist der bisher errechnete Betrag.'))
 I18N['customs'].update(dict(origin_under='Satz nach'))
+
+I18N['customs'].update(dict(
+    fx_reading='Wechselkurs wird gelesen…', fx_read='gelesen {time}',
+    fx_cif='Zollwert = {v} EGP, umgerechnet zu 1 {base} = {rate} EGP.',
+    fx_caveat='Ein Referenzkurs. Eine Zollanmeldung nutzt den Kurs, den die Behörde am Tag der Anmeldung festsetzt; der angemeldete Wert kann deshalb abweichen.',
+    fx_fail='Der aktuelle Kurs konnte nicht gelesen werden, deshalb wurde der Betrag nicht umgerechnet. Versuchen Sie es erneut oder tragen Sie den Betrag in EGP ein.'))
+
+I18N['customs'].update(dict(ask_country_ready='Für dieses Land ist noch kein Betrag berechnet. Die veröffentlichten Sätze stehen unten; der Betrag gilt vorerst nur für Ägypten, weil nur Ägypten alle Bestandteile einer Summe hat.'))

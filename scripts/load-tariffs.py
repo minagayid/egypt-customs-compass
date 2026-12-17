@@ -19,7 +19,7 @@ from pathlib import Path
 from sys import exit as exit_process
 from urllib.request import Request, urlopen
 
-from tariff_loaders import canada, eu_taric, uk_tariff, us_hts
+from tariff_loaders import au, canada, eu_taric, uk_tariff, us_hts
 from tariff_loaders.base import JURISDICTIONS, LoaderError, read_store, write_store
 
 TARIC_DAILY = "https://ec.europa.eu/taxation_customs/dds2/taric/daily_publications.jsp?Lang=en"
@@ -64,6 +64,15 @@ def run(args):
             coverage = f"daily-extract:{stamp}"
         return eu_taric.load(payload, as_of_date=args.as_of, coverage=coverage,
                              published_on=args.published_on)
+    if args.jurisdiction == "AU":
+        chapters = [int(part.strip()) for part in (args.chapters or "").split(",") if part.strip()] or None
+        if args.from_file:
+            html_text = Path(args.from_file).read_text(encoding="utf-8")
+            found, _skipped = au.parse_chapter(html_text, chapter=(chapters or [1])[0], as_of_date=args.as_of)
+            release = au.load([], as_of_date=args.as_of)[0]
+            return release, found
+        return au.load(chapters, as_of_date=args.as_of, sleep_seconds=1.0,
+                       progress=lambda chapter, n: print(f"  chapter {chapter:02d}: {n} lines", flush=True))
     if args.jurisdiction == "GB":
         chapters = [part.strip().zfill(2) for part in (args.chapters or "01").split(",") if part.strip()]
         return uk_tariff.load(chapters, as_of_date=args.as_of, max_requests=args.max_requests)
@@ -72,7 +81,7 @@ def run(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("jurisdiction", choices=["US", "GB", "EU", "CA"])
+    parser.add_argument("jurisdiction", choices=["US", "GB", "EU", "CA", "AU"])
     parser.add_argument("--out", type=Path, required=True, help="Store directory, e.g. data/tariffs/us")
     parser.add_argument("--effective-from", help="Date the loaded revision took effect (YYYY-MM-DD); US only")
     parser.add_argument("--as-of", default=date.today().isoformat(), help="Date we observed the source")

@@ -17,3 +17,6 @@ data/tariffs/gb/
 data/tariffs/eg/parts/
 data/tariffs/eg/state.json
 node_modules/
+
+# The built bundle: CI unzips atlas.zip into dist and deploys it, never the tree.
+dist/

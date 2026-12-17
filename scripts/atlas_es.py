@@ -240,7 +240,14 @@ PROJECTS['customs'] = dict(name='Brújula aduanera', cat='Consulta del arancel e
         ask_noanswer='No se pudo leer como producto. Descríbelo con palabras, con el material o el uso.',
         ask_choice='Varias líneas publicadas encajan. Elige una:',
         ask_offline='El servicio de lectura no respondió. La búsqueda por código sigue funcionando.',
-     inv='Valor de la factura (EGP)', frt='Transporte (EGP)', ins='Seguro (EGP)',
+     inv='Valor de la factura', frt='Transporte', ins='Seguro',
+     fx_label='Moneda',
+     fx_reading='Leyendo el tipo de cambio…',
+     fx_read='leído {time}',
+     fx_cif='Valor en aduana = {v} EGP, convertido a 1 {base} = {rate} EGP.',
+     fx_caveat='Es un tipo de referencia. La declaración usa el tipo que fija la autoridad el día en que se declara, así que el valor declarado puede diferir.',
+     fx_fail='No se pudo leer el tipo de cambio en vivo, así que el valor no se convirtió. Inténtalo otra vez o escribe el valor en EGP.',
+     ask_country_ready='Este país todavía no tiene precio calculado. Sus tipos publicados están abajo; el importe es solo para Egipto por ahora, porque solo Egipto tiene todos los componentes que necesita un total.',
      rate_title='Tipo publicado para este código', r_code='Código', r_desc='Descripción', r_rate='Tipo de importación ordinario',
      r_eff='Boletín vigente desde', r_seen='Tipo leído el',
      value_title='Valor en aduana (CIF)', value_note='factura, transporte, seguro',
@@ -568,3 +575,11 @@ I18N['customs'].update(dict(comp_input_cc='la cilindrada (cc)', comp_brackets='T
 I18N['customs'].update(dict(ask_total='{total} sobre un valor en aduana de {value} ({pct}%)'))
 I18N['customs'].update(dict(ask_partial='Algunos cargos de esta línea no se pudieron calcular, así que esto es lo calculado hasta ahora.'))
 I18N['customs'].update(dict(origin_under='tasa según'))
+
+I18N['customs'].update(dict(
+    fx_reading='Leyendo el tipo de cambio…', fx_read='leído {time}',
+    fx_cif='Valor en aduana = {v} EGP, convertido a 1 {base} = {rate} EGP.',
+    fx_caveat='Es un tipo de referencia. La declaración usa el tipo que fija la autoridad el día en que se declara, así que el valor declarado puede diferir.',
+    fx_fail='No se pudo leer el tipo de cambio en vivo, así que el valor no se convirtió. Inténtalo otra vez o escribe el valor en EGP.'))
+
+I18N['customs'].update(dict(ask_country_ready='Este país todavía no tiene precio calculado. Sus tipos publicados están abajo; el importe es solo para Egipto por ahora, porque solo Egipto tiene todos los componentes que necesita un total.'))

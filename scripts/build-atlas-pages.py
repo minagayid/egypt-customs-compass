@@ -256,6 +256,7 @@ def demo_customs(t):
           <dt>{t['ask_estimate']}</dt><dd><span id="cc-a-headline"></span></dd>
         </dl>
         <p class="sub" id="cc-a-cite" style="margin-top:8px"></p>
+        <p class="sub" id="cc-a-fx" hidden style="margin-top:8px"></p>
       </div>
       <ul class="dlog" id="cc-answer-list"></ul>
       <p class="status" id="cc-a-covers"></p>
@@ -292,6 +293,11 @@ def demo_customs(t):
   <details class="adv" id="cc-value-block">
     <summary>{t['value_title']} <span class="adv-note">{t['value_note']}</span></summary>
     <div class="adv-body">
+      <div class="field" style="margin-bottom:10px">
+        <label for="cc-cur">{t['fx_label']}</label>
+        <select id="cc-cur"></select>
+      </div>
+      <p class="sub" id="cc-fx" aria-live="polite" hidden style="margin:0 0 14px"></p>
       <div class="row three">
         <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01"></div>
         <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="number" inputmode="decimal" min="0" step="0.01"></div>
@@ -544,6 +550,7 @@ PROJECTS = [
         ask_noanswer='That could not be read as a product. Describe it in words, with the material or the use, and it will try again.',
         ask_choice='Several published lines fit that. Pick one:',
         ask_offline='The reading service did not answer. The code search below still works.',
+        ask_country_ready='This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.',
         dest_label='Importing country',
         eg_note='Egypt: the full published schedule, 8,868 lines across 97 chapters, carrying 17,700 published rates, from the Egyptian Customs Authority, retrieved 17 December 2026. A lookup opens the authority’s own page.',
         comp_duty='Import duty', comp_vat='VAT',
@@ -566,7 +573,13 @@ PROJECTS = [
      drug_list_label='Medicine name suggestions',
      drug_note='Names only. A product dictionary from the U.S. FDA <bdi dir="ltr">openFDA</bdi> drug directory, snapshot <bdi dir="ltr">{coverage}</bdi>. This is not clinical guidance: no dosing, no indications, no interactions, no advice, and nothing here is checked against this case. Brand names are U.S. ones; Egyptian trade names differ, so read the box. <bdi dir="ltr">openFDA</bdi> states its data is not validated for clinical decisions. <bdi dir="ltr">openFDA</bdi> data is public domain under <bdi dir="ltr">CC0 1.0</bdi>, which is what lets us publish it. <bdi dir="ltr">RxCUI</bdi> codes courtesy of the U.S. National Library of Medicine; <bdi dir="ltr">NLM</bdi> is not responsible for this product and does not endorse it.',
      drug_none='No name in the dictionary starts with that. Type it as free text; a product missing from the dictionary is not evidence it does not exist.',
-        inv='Invoice value (EGP)', frt='Freight (EGP)', ins='Insurance (EGP)',
+        inv='Invoice value', frt='Freight', ins='Insurance',
+        fx_label='Currency',
+        fx_reading='Reading the rate\u2026',
+        fx_read='read {time}',
+        fx_cif='Customs value = {v} EGP, converted at 1 {base} = {rate} EGP.',
+        fx_caveat='A reference rate. A declaration uses the rate the authority sets on the day you declare, so the declared value can differ.',
+        fx_fail='The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.',
         rate_title='Published rate for this code', r_code='Code', r_desc='Description', r_rate='Ordinary import rate', r_eff='Gazette effective from', r_seen='Rate read on',
         r_rate_pref='Preferential rate', r_origin='Origin scope', r_status='Status', r_eff_store='Effective from',
         origin_only='{scope} only', origin_all='All origins', in_force='In force', not_in_force='Not yet in force, from {date}',
@@ -604,6 +617,7 @@ PROJECTS = [
         ask_noanswer='ده مقروش كمنتج. اوصفه بالكلام، بالخامة أو الاستخدام، وهو هيحاول تاني.',
         ask_choice='أكتر من بند منشور ينطبق على ده. اختار واحد:',
         ask_offline='خدمة القراية مردّتش. البحث بالكود تحت لسه شغال.',
+        ask_country_ready='البلد ده لسه مش محسوب. رسومه المنشورة تحت؛ الفلوس لمصر بس دلوقتي، لأن مصر هي اللي كل مكوّنات الإجمالي فيها.',
         dest_label='بلد الاستيراد',
         eg_note='مصر: التعريفة المنشورة كاملة، ٨٨٦٨ بند في ٩٧ فصل، فيهم ١٧٧٠٠ سعر منشور، من مصلحة الجمارك المصرية، اتقرت في ١٧ ديسمبر ٢٠٢٦. الاستعلام بيفتح صفحة المصلحة نفسها.',
      comp_duty='ضريبة الوارد', comp_vat='ضريبة القيمة المضافة',
@@ -622,7 +636,13 @@ PROJECTS = [
      drug_list_label='اقتراحات أسماء أدوية',
      drug_note='أسماء بس. قاموس منتجات من دليل الأدوية بتاع إدارة الغذاء والدواء الأمريكية <bdi dir="ltr">openFDA</bdi>، نسخة <bdi dir="ltr">{coverage}</bdi>. ده مش إرشاد طبي: مفيش جرعات، ولا دواعي استعمال، ولا تداخلات، ولا نصايح، ومفيش حاجة هنا متطابقة مع الحالة دي. الأسماء التجارية أمريكية؛ الأسماء التجارية المصرية مختلفة، فاقرا العلبة. <bdi dir="ltr">openFDA</bdi> بتقول إن بياناتها مش متحققة عشان قرارات طبية. بيانات <bdi dir="ltr">openFDA</bdi> ملك عام تحت <bdi dir="ltr">CC0 1.0</bdi>، وده اللي بيسمح لنا ننشرها. أكواد <bdi dir="ltr">RxCUI</bdi> من المكتبة الوطنية الأمريكية للطب؛ <bdi dir="ltr">NLM</bdi> مش مسؤولة عن المنتج ده ومش بتوصي بيه.',
      drug_none='مفيش اسم في القاموس بيبدأ بكده. اكتبه نص عادي؛ منتج مش موجود في القاموس مش معناه إنه مش موجود.',
-        inv='قيمة الفاتورة (جنيه)', frt='الشحن (جنيه)', ins='التأمين (جنيه)',
+        inv='قيمة الفاتورة', frt='الشحن', ins='التأمين',
+        fx_label='العملة',
+        fx_reading='بيقرا سعر الصرف…',
+        fx_read='اتقرا {time}',
+        fx_cif='القيمة الجمركية = {v} جنيه، محوّلة على 1 {base} = {rate} جنيه.',
+        fx_caveat='ده سعر مرجعي. الإقرار بيستخدم السعر اللي الجهة بتحدده يوم التخليص، فالقيمة المعلنة ممكن تختلف.',
+        fx_fail='سعر الصرف الحي مقروش، فالمبلغ ما اتحولش. جرّب تاني، أو اكتب المبلغ بالجنيه.',
         rate_title='السعر المنشور للبند ده', r_code='البند', r_desc='الوصف', r_rate='سعر الاستيراد العادي', r_eff='الجريدة سارية من', r_seen='السعر اتقرا في',
         r_rate_pref='سعر تفضيلي', r_origin='نطاق المنشأ', r_status='الحالة', r_eff_store='تاريخ السريان',
         origin_only='{scope} فقط', origin_all='كل المناشئ', in_force='ساري', not_in_force='لم يسري بعد، من {date}',
@@ -1047,7 +1067,12 @@ I18N = {
      origin_only='{scope} only', origin_all='All origins', in_force='In force',
      not_in_force='Not yet in force, from {date}',
      comp_duty='Import duty', comp_vat='VAT',
-     scope_as_published='as published'),
+     scope_as_published='as published',
+     fx_reading='Reading the rate\u2026', fx_read='read {time}',
+     fx_cif='Customs value = {v} EGP, converted at 1 {base} = {rate} EGP.',
+     fx_caveat='A reference rate. A declaration uses the rate the authority sets on the day you declare, so the declared value can differ.',
+     fx_fail='The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.',
+     ask_country_ready='This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.'),
    'ar': dict(r_desc_store='الوصف (كما نشرته مصلحة الجمارك المصرية، بالعربي)', pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
      partial='املا الفاتورة والشحن والتأمين عشان تشوف القيمة الجمركية.', missing='{n} بند لسه مفتوح', allset='كل بنود القايمة متأشّرة.',
      egp='{v} جنيه', nomatch='مفيش بند في المسجّل بيطابق ده.', count='{n} مسجّل', picked='اتختار {code}.',
@@ -1078,7 +1103,12 @@ I18N = {
      origin_only='{scope} فقط', origin_all='كل المناشئ', in_force='ساري',
      not_in_force='لم يسري بعد، من {date}',
      comp_duty='ضريبة الوارد', comp_vat='ضريبة القيمة المضافة',
-     scope_as_published='كما نُشر')},
+     scope_as_published='كما نُشر',
+     fx_reading='بيقرا سعر الصرف…', fx_read='اتقرا {time}',
+     fx_cif='القيمة الجمركية = {v} جنيه، محوّلة على 1 {base} = {rate} جنيه.',
+     fx_caveat='ده سعر مرجعي. الإقرار بيستخدم السعر اللي الجهة بتحدده يوم التخليص، فالقيمة المعلنة ممكن تختلف.',
+     fx_fail='سعر الصرف الحي مقروش، فالمبلغ ما اتحولش. جرّب تاني، أو اكتب المبلغ بالجنيه.',
+     ask_country_ready='البلد ده لسه مش محسوب. رسومه المنشورة تحت؛ الفلوس لمصر بس دلوقتي، لأن مصر هي اللي كل مكوّنات الإجمالي فيها.')},
 }
 
 # The Innovator claims panel is built on feat/innovator-groq. Its strings sit in the

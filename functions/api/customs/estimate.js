@@ -14,8 +14,10 @@
 import { createClassifier } from '../../../lib/customs/classify.mjs';
 import { createHttpStore } from '../../../lib/customs/store.mjs';
 import { handleEstimate } from '../../../lib/customs/handler.mjs';
+import { createFxResolver } from '../../../lib/customs/fx.mjs';
 
 let ready = null;
+const resolveFx = createFxResolver();
 
 async function loadJson(url) {
   const res = await fetch(url, { cf: { cacheTtl: 86400, cacheEverything: true } });
@@ -64,7 +66,10 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const { classifier, getChapter } = await engine(origin);
-    const answer = await handleEstimate(body, { classifier, getChapter, env });
+    const answer = await handleEstimate(body, {
+      classifier, getChapter, env,
+      resolveFx: (base, quote) => resolveFx(base, quote, origin),
+    });
     return json(answer, answer.ok ? 200 : 422);
   } catch (e) {
     return json({ ok: false, error: { code: 'engine_failed', message: 'the engine could not answer' } }, 500);

@@ -18,7 +18,14 @@ STORES = ROOT / "data" / "tariffs"
 # because it looks like coverage and behaves like a dead end. The data and the loader stay;
 # only the listing is gated, so a store comes back the day it can speak. Egypt ships on
 # Article 141 of Law 82 of 2002: the schedule is an official document, reproduced whole.
-SHIPPED = ("US", "EG")
+# A store ships when its loader has run and its licence allows us to publish the
+# rates: US (no copyright claimed), EG (official document, Law 82/2002 art. 141),
+# AU (CC BY 3.0 AU, attributed to the Department of Home Affairs).
+SHIPPED = ("US", "EG", "AU", "EU")
+# Two European stores can exist: "eu" is a day's TARIC publication (a delta, useful
+# for nothing but the day it was taken) and "eu-cn" is the Combined Nomenclature
+# annex, which is the schedule. Only the schedule ships.
+SKIP_STORES = {"eu"}
 
 
 def main():
@@ -27,6 +34,8 @@ def main():
     for index_path in sorted(STORES.glob("*/index.json")):
         index = json.loads(index_path.read_text(encoding="utf-8"))
         release = index["release"]
+        if index_path.parent.name in SKIP_STORES:
+            continue
         if release["jurisdiction"] not in SHIPPED:
             held_back.append({
                 "jurisdiction": release["jurisdiction"],
@@ -56,7 +65,10 @@ def main():
                 "as_of_date": release["as_of_date"],
                 "schedule_effective_from": release["schedule_effective_from"],
                 "reuse_status": release["reuse_status"],
-                "coverage": release.get("coverage", "full-schedule"),
+                # A store that holds the whole published schedule says so in one word, so
+                # the page prints the full-schedule sentence rather than "the rest is not
+                # read yet" about a schedule that has been read to the end.
+                "coverage": "full-schedule" if release.get("complete_scope", True) else release.get("coverage", "partial"),
                 "label_en": release.get("label_en"),
                 "label_ar": release.get("label_ar"),
                 "notes": release.get("notes"),
