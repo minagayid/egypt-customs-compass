@@ -148,106 +148,20 @@ def demo_genopedia(t):
 </div>'''
 
 def demo_homzdoctor(t):
+    # One field, one button, and the case page does the rest. The landing page is
+    # not a second intake form: a person who writes a sentence here lands on the
+    # assessment, which is the only thing this project is for.
     return f'''
 <div class="tool">
   <div class="field">
-    <label>{t['age_label']}</label>
-    <div class="chips" id="hd-age" role="group" aria-label="{t['age_label']}">
-      <button type="button" data-v="0-1" aria-pressed="false">{t['age1']}</button>
-      <button type="button" data-v="2-11" aria-pressed="false">{t['age2']}</button>
-      <button type="button" data-v="12-17" aria-pressed="false">{t['age3']}</button>
-      <button type="button" data-v="18-64" aria-pressed="false">{t['age4']}</button>
-      <button type="button" data-v="65+" aria-pressed="false">{t['age5']}</button>
-    </div>
+    <label for="hd-one">{t['main_label']}</label>
+    <textarea id="hd-one" rows="4" maxlength="1200" autocomplete="off" placeholder="{t['main_ph']}"></textarea>
   </div>
-  <div class="field" style="margin-top:14px">
-    <label for="hd-main">{t['main_label']}</label>
-    <input id="hd-main" type="text" placeholder="{t['main_ph']}" autocomplete="off">
-  </div>
-  <div class="row tight" style="margin-top:14px">
-    <div class="field"><label for="hd-dur">{t['dur_label']}</label>
-      <select id="hd-dur">
-        <option value="">{t['choose']}</option>
-        <option value="d1">{t['d1']}</option>
-        <option value="d2">{t['d2']}</option>
-        <option value="d3">{t['d3']}</option>
-        <option value="d4">{t['d4']}</option>
-      </select></div>
-    <div class="field"><label for="hd-sev">{t['sev_label']} <span class="hint" id="hd-sev-val">–</span></label>
-      <div class="slider" style="margin-top:0"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="{t['sev_label']}"></div></div>
-  </div>
-  <details class="adv">
-    <summary>{t['more']} <span class="adv-note">{t['more_note']}</span></summary>
-    <div class="adv-body">
-      <div class="row two">
-        <div class="field"><label>{t['sex_label']}</label>
-          <div class="chips" id="hd-sex" role="group" aria-label="{t['sex_label']}">
-            <button type="button" data-v="f" aria-pressed="false">{t['sex_f']}</button>
-            <button type="button" data-v="m" aria-pressed="false">{t['sex_m']}</button>
-            <button type="button" data-v="n" aria-pressed="false">{t['sex_n']}</button>
-          </div></div>
-        <div class="field"><label>{t['onset_label']}</label>
-          <div class="chips" id="hd-onset" role="group" aria-label="{t['onset_label']}">
-            <button type="button" data-v="sudden" aria-pressed="false">{t['onset_sudden']}</button>
-            <button type="button" data-v="gradual" aria-pressed="false">{t['onset_gradual']}</button>
-          </div></div>
-      </div>
-      <div class="row two" style="margin-top:14px">
-        <div class="field"><label for="hd-worse">{t['worse_label']}</label><input id="hd-worse" type="text" autocomplete="off"></div>
-        <div class="field"><label for="hd-better">{t['better_label']}</label><input id="hd-better" type="text" autocomplete="off"></div>
-      </div>
-      <div class="field" style="margin-top:14px"><label>{t['symptoms_label']}</label>
-        <div class="chips" id="hd-sym" role="group" aria-label="{t['symptoms_label']}">
-          <button type="button" data-v="fever" aria-pressed="false">{t['sym1']}</button>
-          <button type="button" data-v="cough" aria-pressed="false">{t['sym2']}</button>
-          <button type="button" data-v="swelling" aria-pressed="false">{t['sym3']}</button>
-          <button type="button" data-v="rash" aria-pressed="false">{t['sym4']}</button>
-          <button type="button" data-v="dizzy" aria-pressed="false">{t['sym5']}</button>
-          <button type="button" data-v="vomit" aria-pressed="false">{t['sym6']}</button>
-          <button type="button" data-v="tired" aria-pressed="false">{t['sym7']}</button>
-        </div></div>
-      <div class="field" style="margin-top:14px"><label for="hd-meds">{t['meds_label']}</label>
-        <textarea id="hd-meds" placeholder="{t['meds_ph']}" aria-autocomplete="list" aria-controls="hd-drug-list" aria-expanded="false"></textarea>
-        <ul id="hd-drug-list" class="hd-drugs" role="listbox" aria-label="{t['drug_list_label']}" hidden></ul>
-        <div id="hd-drug-note" class="hd-drug-note" hidden>{t['drug_note']}</div></div>
-      <div class="row two" style="margin-top:14px">
-        <div class="field"><label for="hd-allergy">{t['allergy_label']}</label><input id="hd-allergy" type="text" autocomplete="off"></div>
-        <div class="field"><label for="hd-history">{t['history_label']}</label><input id="hd-history" type="text" autocomplete="off"></div>
-      </div>
-      <div style="margin-top:14px"><label class="sub" style="display:block;margin-bottom:4px">{t['have_label']}</label>
-        <div id="hd-have">
-          <label class="check"><input type="checkbox" value="photos"><span>{t['h1']}</span></label>
-          <label class="check"><input type="checkbox" value="labs"><span>{t['h2']}</span></label>
-          <label class="check"><input type="checkbox" value="meds"><span>{t['h3']}</span></label>
-          <label class="check"><input type="checkbox" value="history"><span>{t['h4']}</span></label>
-        </div>
-      </div>
-    </div>
-  </details>
   <div class="actions" style="margin-top:14px">
-    <button class="btn" id="hd-build" type="button">{t['build']}</button>
-    <button class="btn ghost small" id="hd-reset" type="button">{t['reset']}</button>
+    <button class="btn" id="hd-one-go" type="button">{t['one_btn']}</button>
   </div>
-  <p class="status" id="hd-hint" role="status" aria-live="polite"></p>
-  <p class="status" id="hd-status" role="status" aria-live="polite"></p>
-  <div class="out" id="hd-out" hidden>
-    <h4>{t['out_title']}</h4>
-    <pre id="hd-text"></pre>
-    <div class="actions" style="margin-top:12px">
-      <button class="btn small" id="hd-copy" type="button">{t['copy']}</button>
-      <button class="btn ghost small" id="hd-save" type="button">{t['save_case']}</button>
-      <button class="btn ghost small" id="hd-download" type="button">{t['download']}</button>
-      <button class="btn ghost small" id="hd-print" type="button">{t['print']}</button>
-    </div>
-  </div>
-  <div class="out" id="hd-cases" hidden style="margin-top:12px">
-    <h4>{t['cases_title']}</h4>
-    <ul class="sheetlist" id="hd-cases-list"></ul>
-    <div class="actions" style="margin-top:10px">
-      <button class="btn ghost small" id="hd-cases-download" type="button">{t['cases_download']}</button>
-    </div>
-    <p class="sub" style="margin-top:10px">{t['cases_note']}</p>
-  </div>
+  <p class="status" id="hd-one-hint" role="status" aria-live="polite"></p>
+  <p class="sub" style="margin-top:10px">{t['one_note']}</p>
 </div>'''
 
 def demo_procad(t):
@@ -512,9 +426,9 @@ PROJECTS = [
         'صفحات السجلات على uniprot.org فيها تاريخ المراجعة والمراجع.',
         'الإحداثيات التجريبية من RCSB PDB، سجل واحد مرتبط لكل سجل، وأول موديل من السلاسل المودعة. وموديل AlphaFold بيتقرا من نسخة RCSB من AlphaFold DB، برخصة CC BY 4.0.'])])),
  dict(key='homzdoctor', icon='homzdoctor', js='homzdoctor.js',
-   en=dict(name='HomzDoctor', cat='Case intake', short='A few answers become one clean summary to hand to a clinician.',
-     eyebrow='Structured intake', h1='HomzDoctor', lede='A structured intake that turns a few answers into one clean summary you can hand to a clinician. It is a sample form, and it says so.',
-     tags=['Sample form', 'Works offline'], t=dict(demo_title='Case intake', app_note='The intake form and the clinician page are in English and Arabic only. Everything else on this page is in your language.', offline='offline · sample',
+   en=dict(name='HomzDoctor', cat='Case intake', short='One sentence becomes a case: screened for warning signs, read, and put in front of a clinician.',
+     eyebrow='One field', h1='HomzDoctor', lede='Write what is happening in one sentence, in your own words. This page reads it, checks it against a fixed list of emergency warning signs, and builds the case a clinician will review. If it matches a warning sign it says so at the top and tells you where the nearest emergency department is.',
+     tags=['One field', 'Reads the sentence'], t=dict(demo_title='Case intake', app_note='The intake form and the clinician page are in English and Arabic only. Everything else on this page is in your language.', offline='offline · sample',
         age_label='Age band', age1='0–1', age2='2–11', age3='12–17', age4='18–64', age5='65+',
         sex_label='Sex', sex_f='Female', sex_m='Male', sex_n='Rather not say',
         main_label='Main concern', main_ph='knee pain when climbing stairs', dur_label='How long',
@@ -539,9 +453,9 @@ PROJECTS = [
         'It is not a medical device and it is not a substitute for seeing a clinician.',
         'The example case is a sample; the form is the product.']),
        ('Where the data comes from', ['The answers you type. Nothing else. There is no external service behind this page.'])]),
-     ar=dict(name='HomzDoctor', cat='استمارة حالة', short='شوية إجابات بيبقوا ملخّص واحد نضيف تسلّمه للدكتور.',
-     eyebrow='استمارة منظّمة', h1='HomzDoctor', lede='استمارة منظّمة بتحوّل كام إجابة لملخّص واحد نضيف تسلّمه للطبيب. دي استمارة نموذج، وبتقول كده بصراحة.',
-     tags=['استمارة نموذج', 'بتشتغل أوفلاين'], t=dict(app_note='استمارة الحالة وصفحة الدكتور بالإنجليزي والعربي بس. باقي الصفحة بلغتك.', demo_title='استمارة الحالة', offline='أوفلاين · نموذج',
+     ar=dict(name='HomzDoctor', cat='استمارة حالة', short='جملة واحدة تبقى حالة: بتتفحص على علامات إنذار، وبتتقرا، وبتوصل للدكتور.',
+     eyebrow='خانة واحدة', h1='HomzDoctor', lede='اكتب اللي بيحصل في جملة واحدة بكلامك. الصفحة بتقراها، وبتدوّر فيها على علامات إنذار من قايمة ثابتة، وبتجهّز الحالة اللي الدكتور هيراجعها. ولو لقيت علامة إنذار بتقولها فوق وبتقولك أقرب استقبال طوارئ فين.',
+     tags=['خانة واحدة', 'بتقرا الجملة'], t=dict(app_note='استمارة الحالة وصفحة الدكتور بالإنجليزي والعربي بس. باقي الصفحة بلغتك.', demo_title='استمارة الحالة', offline='أوفلاين · نموذج',
         age_label='الفئة العمرية', age1='٠‎–‎١', age2='٢‎–‎١١', age3='١٢‎–‎١٧', age4='١٨‎–‎٦٤', age5='+٦٥',
         sex_label='النوع', sex_f='أنثى', sex_m='ذكر', sex_n='مش عايز أقول',
         main_label='الشكوى الأساسية', main_ph='وجع في الركبة وقت طلوع السلالم', dur_label='بقالها قد إيه',
@@ -743,7 +657,7 @@ SAMPLE_SUFFIX = {'en': 'sample form', 'ar': 'استمارة نموذج', 'es': '
 
 FOOTER = {
  'en': 'Working tools by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.',
- 'ar': 'خمس أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.',
+ 'ar': 'ست أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.',
 }
 # Buttons that leave the page for a service page of its own. Those pages are
 # English, so every language points at the same URL and only the label changes.
@@ -1336,9 +1250,13 @@ I18N['customs']['ar'].update(dict(ask_partial='في رسوم على البند �
 # same words the page already shows, so the fallback can never disagree with it.
 I18N['customs']['en'].update(dict(r_desc='Description', r_eff='Gazette effective from', r_rate='Ordinary import rate', s_cif='Customs value'))
 I18N['homzdoctor']['en'].update(dict(cases_title='Saved cases'))
+I18N['homzdoctor']['en'].update(dict(one_btn='Start',
+  one_note='One sentence is enough. The next screen reads it, checks it for warning signs, and tells you what to do next. Nothing is sent anywhere until you press that button.'))
 I18N['procad']['en'].update(dict(svg_title='ProCAD section', svg_desc='Outline of the cut, 1 mm = 1 unit, seen from above.'))
 I18N['customs']['ar'].update(dict(r_desc='الوصف', r_eff='الجريدة سارية من', r_rate='سعر الاستيراد العادي', s_cif='القيمة الجمركية'))
 I18N['homzdoctor']['ar'].update(dict(cases_title='حالات محفوظة'))
+I18N['homzdoctor']['ar'].update(dict(one_btn='ابدأ',
+  one_note='جملة واحدة تكفي. الشاشة اللي بعدها بتقراها، وبتدوّر فيها على علامات إنذار، وبتقولك الخطوة الجاية. مفيش حاجة بتتبعت لحد قبل ما تدوس الزرار ده.'))
 I18N['procad']['ar'].update(dict(svg_title='مقطع ProCAD', svg_desc='حدود القطع، 1 mm = وحدة واحدة، من الأعلى.'))
 
 
@@ -1788,6 +1706,37 @@ for _code in LOCALE_MODULES:
         _p[_code] = _m.PROJECTS[_p['key']]
     for _k, _v in _m.I18N.items():
         I18N[_k][_code] = _v
+
+I18N['homzdoctor']['es'].update(dict(one_btn='Empezar',
+  one_note='Una frase es suficiente. La pantalla siguiente la lee, busca señales de alarma y te dice qué hacer después. No se envía nada hasta que pulses ese botón.'))
+I18N['homzdoctor']['de'].update(dict(one_btn='Starten',
+  one_note='Ein Satz genügt. Der nächste Bildschirm liest ihn, prüft ihn auf Warnzeichen und sagt dir, was als Nächstes zu tun ist. Nichts wird gesendet, bevor du auf diesen Knopf drückst.'))
+I18N['homzdoctor']['fr'].update(dict(one_btn='Commencer',
+  one_note='Une phrase suffit. L’écran suivant la lit, y cherche des signes d’alerte et vous dit quoi faire ensuite. Rien n’est envoyé avant que vous appuyiez sur ce bouton.'))
+I18N['homzdoctor']['ru'].update(dict(one_btn='Начать',
+  one_note='Одного предложения достаточно. Следующий экран прочитает его, проверит на тревожные признаки и скажет, что делать дальше. Ничего не отправляется, пока вы не нажмёте эту кнопку.'))
+I18N['homzdoctor']['hi'].update(dict(one_btn='शुरू करें',
+  one_note='एक वाक्य काफ़ी है। अगली स्क्रीन उसे पढ़ती है, चेतावनी के संकेत देखती है और बताती है कि आगे क्या करना है। जब तक आप वह बटन नहीं दबाते, कुछ नहीं भेजा जाता।'))
+I18N['homzdoctor']['zh-hans'].update(dict(one_btn='开始',
+  one_note='一句话就够了。下一页会读取它，检查危险信号，并告诉你下一步该做什么。在你按下那个按钮之前，什么都不会发送。'))
+
+# The landing page's own two strings, kept here because the demo labels come from
+# the per-language modules and this block is the only copy of the page's shape.
+ONE_FIELD = {
+  'en': ('Start', 'One sentence is enough. The next screen reads it, checks it for warning signs, and tells you what to do next. Nothing is sent anywhere until you press that button.'),
+  'ar': ('ابدأ', 'جملة واحدة تكفي. الشاشة اللي بعدها بتقراها، وبتدوّر فيها على علامات إنذار، وبتقولك الخطوة الجاية. مفيش حاجة بتتبعت لحد قبل ما تدوس الزرار ده.'),
+  'es': ('Empezar', 'Una frase es suficiente. La pantalla siguiente la lee, busca señales de alarma y te dice qué hacer después. No se envía nada hasta que pulses ese botón.'),
+  'de': ('Starten', 'Ein Satz genügt. Der nächste Bildschirm liest ihn, prüft ihn auf Warnzeichen und sagt dir, was als Nächstes zu tun ist. Nichts wird gesendet, bevor du auf diesen Knopf drückst.'),
+  'fr': ('Commencer', 'Une phrase suffit. L’écran suivant la lit, y cherche des signes d’alerte et vous dit quoi faire ensuite. Rien n’est envoyé avant que vous appuyiez sur ce bouton.'),
+  'ru': ('Начать', 'Одного предложения достаточно. Следующий экран прочитает его, проверит на тревожные признаки и скажет, что делать дальше. Ничего не отправляется, пока вы не нажмёте эту кнопку.'),
+  'hi': ('शुरू करें', 'एक वाक्य काफ़ी है। अगली स्क्रीन उसे पढ़ती है, चेतावनी के संकेत देखती है और बताती है कि आगे क्या करना है। जब तक आप वह बटन नहीं दबाते, कुछ नहीं भेजा जाता।'),
+  'zh-hans': ('开始', '一句话就够了。下一页会读取它，检查危险信号，并告诉你下一步该做什么。在你按下那个按钮之前，什么都不会发送。'),
+}
+for _code in LANGS:
+    for _p in PROJECTS:
+        if _p['key'] == 'homzdoctor':
+            _btn, _note = ONE_FIELD.get(_code, ONE_FIELD['en'])
+            _p[_code]['t'].update(dict(one_btn=_btn, one_note=_note))
 
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.

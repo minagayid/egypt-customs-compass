@@ -422,10 +422,15 @@ function drawPlaces(box, data) {
       : 'No hospitals came back for that area on the map. Call the number above.'))}</p>`;
     return;
   }
+  // A hospital whose OpenStreetMap name is Latin-only is shown as the map wrote
+  // it rather than transliterated badly, and the list says once, at the foot,
+  // that those names are the map's.
+  const latin = data.places.filter((p) => !/[\u0600-\u06ff]/.test(String(p.name)));
   box.innerHTML = `<ul class="hd-places">${data.places.map((p) => `<li>
-    <b>${esc(p.name)}</b> <span class="sub">${esc(ar ? String(p.km).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(p.km))} ${esc(ar ? 'كم' : 'km')}</span>
+    <b${/[\u0600-\u06ff]/.test(String(p.name)) ? '' : ' dir="ltr" lang="en"'}>${esc(p.name)}</b> <span class="sub">${esc(ar ? String(p.km).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(p.km))} ${esc(ar ? 'كم' : 'km')}</span>
     <a class="sub" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.lat + ',' + p.lon)}" target="_blank" rel="noopener noreferrer">${esc(ar ? 'الطريق' : 'Directions')}</a>
   </li>`).join('')}</ul>
+  ${ar && latin.length ? `<p class="sub">الأسماء اللي بالإنجليزي مكتوبة زي ما هي على الخريطة.</p>` : ''}
   <p class="sub">${esc(ar
     ? 'المسافة على الخط المستقيم، مش زمن السواقة. الخريطة مش دليل مستشفيات: مستشفى مش ظاهر هنا معناه ناقص في الخريطة، مش إنه مش موجود.'
     : (data.caveat || ''))}</p>`;
@@ -601,6 +606,19 @@ async function askConfigured() {
   }
 }
 
+// A sentence typed on the landing page arrives here, is screened at once, and is
+// cleared from storage so a second visit does not resurrect it.
+function takeHandoff() {
+  if (!STORY) return false;
+  let text = '';
+  try { text = localStorage.getItem('homzdoctor.story.v1') || ''; } catch { text = ''; }
+  if (!text) return false;
+  try { localStorage.removeItem('homzdoctor.story.v1'); } catch {}
+  STORY.value = text.slice(0, 1200);
+  screenStory();
+  return true;
+}
+
 async function boot() {
   await askConfigured();
   const saved = localStorage.getItem(KEY);
@@ -613,5 +631,6 @@ async function boot() {
     } catch {}
   }
   showForm(false);
+  takeHandoff();
 }
 boot();

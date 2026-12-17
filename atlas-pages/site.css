@@ -418,6 +418,10 @@ html[dir="rtl"] .tool-list .chev svg{transform:scaleX(-1)}
 .about>summary::-webkit-details-marker{display:none}
 .about>summary::after{content:"";width:8px;height:8px;margin-inline-start:auto;border-inline-end:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(45deg);opacity:.55;transition:transform .15s ease}
 .about[open]>summary::after{transform:rotate(-135deg)}
+/* The chevron is drawn from two borders, and in RTL the inline-end border moves
+   to the left, so the same rotation points the wrong way. Flip it back. */
+[dir="rtl"] .about>summary::after{transform:rotate(-45deg)}
+[dir="rtl"] .about[open]>summary::after{transform:rotate(135deg)}
 .about[open]>summary{border-bottom:1px solid var(--line)}
 .about .about-body{padding:4px 16px 16px}
 .about .notes{border:0;background:transparent;padding:14px 0 0;border-radius:0}
