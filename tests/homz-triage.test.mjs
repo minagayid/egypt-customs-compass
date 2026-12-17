@@ -191,3 +191,34 @@ test('reads an English age written as "I am 58"', () => {
   const read = readStory('I am 58, dry cough for three weeks, about 4 out of 10');
   assert.equal(read.age?.band, '18-64');
 });
+
+import { decideRecommendation } from '../functions/api/homz/assess.js';
+
+test('an urgent case never ends in self-care, and an emergency never ends at all', () => {
+  const otc = { recommendation: 'otc', dangerous_left: false, differential: [{ condition: 'a', dangerous: false }] };
+  assert.equal(decideRecommendation('urgent', otc).recommendation, 'prescription');
+  assert.equal(decideRecommendation('emergency', otc).recommendation, 'emergency');
+  assert.equal(decideRecommendation('routine', otc).recommendation, 'otc');
+});
+
+test('a differential that still lists something dangerous is not "nothing dangerous left"', () => {
+  const shaped = { recommendation: 'otc', dangerous_left: false, differential: [{ condition: 'angina', dangerous: true }] };
+  const decision = decideRecommendation('routine', shaped);
+  assert.equal(decision.stillDangerous, true);
+  assert.equal(decision.recommendation, 'prescription');
+  assert.equal(decision.raised, true);
+});
+
+import { withholdPrescription } from '../functions/api/homz/assess.js';
+
+test('an urgent case cannot reach a prescription until a clinician has opened it', () => {
+  // Main's decision, and the clinical reason: a normal ECG and a negative
+  // troponin do not buy a nitrate for exertional chest pain without a face.
+  assert.equal(withholdPrescription('urgent', false, false), true);
+  assert.equal(withholdPrescription('emergency', false, false), true);
+  assert.equal(withholdPrescription('routine', true, false), true);
+  // Once a clinician has opened the case, the draft is released.
+  assert.equal(withholdPrescription('urgent', false, true), false);
+  // A routine case with nothing dangerous left is not held.
+  assert.equal(withholdPrescription('routine', false, false), false);
+});

@@ -56,11 +56,13 @@ const T = {
     narrowedTitle: 'After the results', recommendation: 'What the next step looks like',
     recEmergency: 'Something dangerous is still possible. Go to the nearest emergency department now rather than waiting.',
     recPrescription: 'A medicine is needed and a clinician has to approve it before it reaches you. It is in their queue now.',
+    recPrescriptionHeld: 'A medicine may be needed, and nothing is prescribed yet: a clinician has to open this case and decide first.',
     recOtc: 'Nothing dangerous is left in the list. What follows is general self-care information, not a prescription: check it with a pharmacist, and come back if it gets worse.',
     otcTitle: 'Usually safe to take', otcDose: 'Usual dose', otcSafety: 'Before you take it',
     rxTitle: 'Prescription', rxDraft: 'A clinician is reviewing this prescription. Nothing is released until they approve it.',
     rxApproved: 'Approved by a clinician', rxRejected: 'A clinician refused this prescription', rxReviewedBy: 'Reviewed by',
     rxEmpty: 'No prescription has been written for this case.',
+    rxHeld: 'A clinician has to open this case before any prescription is prepared for it, because of how urgent it was screened.',
     'sevClass.emergency': 'Emergency', 'sevClass.urgent': 'Needs care today', 'sevClass.routine': 'No urgency flagged',
     lConditions: 'conditions', callNow: 'Call 123', findNearby: 'Find the nearest emergency department',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
@@ -133,11 +135,13 @@ const T = {
     narrowedTitle: 'بعد النتايج', recommendation: 'الخطوة الجاية شكلها إيه',
     recEmergency: 'لسه في احتمال خطر. روح أقرب استقبال طوارئ دلوقتي بدل ما تستنى.',
     recPrescription: 'محتاج دوا، ودكتور لازم يعتمده قبل ما يوصلك. الحالة في طابوره دلوقتي.',
+    recPrescriptionHeld: 'ممكن تحتاج دوا، ومفيش حاجة اتكتبت لسه: دكتور لازم يفتح الحالة ويقرر الأول.',
     recOtc: 'مفيش حاجة خطرة فاضلة في القايمة. اللي جاي معلومة عامة للرعاية الذاتية، مش روشتة: راجعها مع صيدلي، وارجع لو الحالة زادت.',
     otcTitle: 'غالبًا آمن', otcDose: 'الجرعة المعتادة', otcSafety: 'قبل ما تاخده',
     rxTitle: 'الروشتة', rxDraft: 'دكتور بيراجع الروشتة دي. مفيش حاجة بتطلع لحد ما يعتمدها.',
     rxApproved: 'دكتور اعتمدها', rxRejected: 'دكتور رفض الروشتة دي', rxReviewedBy: 'راجعها',
     rxEmpty: 'مفيش روشتة مكتوبة للحالة دي.',
+    rxHeld: 'دكتور لازم يفتح الحالة الأول قبل ما تتكتب أي روشتة، بسبب درجة الاستعجال اللي اتفحصت بيها.',
     'sevClass.emergency': 'طارئ', 'sevClass.urgent': 'محتاج رعاية النهاردة', 'sevClass.routine': 'مفيش خطورة',
     lConditions: 'احتمالات', callNow: 'اتصل بـ١٢٣', findNearby: 'أقرب استقبال طوارئ فين',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
@@ -242,7 +246,9 @@ export function assessmentCard(record, options = {}) {
     const remaining = narrowed.differential || [];
     out.push(`<ul class="dlist hd-diff">${remaining.map((row) => `<li><b>${esc(row.condition)}</b>${row.dangerous ? ` <span class="hd-flag" data-flag="high">${esc(t('lDangerous'))}</span>` : ''}<br><span class="sub">${esc(row.why)}</span></li>`).join('') || `<li>${esc(t('none'))}</li>`}</ul>`);
     const rec = narrowed.recommendation;
-    const recText = rec === 'emergency' ? t('recEmergency') : rec === 'prescription' ? t('recPrescription') : t('recOtc');
+    const recText = rec === 'emergency' ? t('recEmergency')
+      : rec === 'prescription' ? (narrowed.withheld ? t('recPrescriptionHeld') : t('recPrescription'))
+        : t('recOtc');
     out.push(`<div class="hd-recommend" data-rec="${esc(rec)}"><p><b>${esc(t('recommendation'))}:</b> ${esc(recText)}</p></div>`);
     if (narrowed.otc) {
       out.push(`<h3 class="hd-sub">${esc(t('otcTitle'))}</h3>

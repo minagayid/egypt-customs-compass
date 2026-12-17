@@ -37,6 +37,33 @@ export function floorLevel(screened, model) {
   return RANK[a] >= RANK[b] ? a : b;
 }
 
+/**
+ * The decision stage's floor. An emergency stays an emergency; an urgent case
+ * never ends in self-care; a differential that still lists something dangerous
+ * cannot be reported as having nothing dangerous left.
+ */
+export function decideRecommendation(screened, shaped) {
+  const stillDangerous = Boolean(shaped && shaped.dangerous_left)
+    || Boolean(shaped && (shaped.differential || []).some((row) => row && row.dangerous));
+  let recommendation = shaped && shaped.recommendation;
+  if (screened === 'emergency') recommendation = 'emergency';
+  else if (recommendation === 'otc' && (screened === 'urgent' || stillDangerous)) recommendation = 'prescription';
+  return { recommendation, stillDangerous, raised: recommendation !== (shaped && shaped.recommendation) };
+}
+
+/**
+ * When the model's prescription may become a draft in the queue. Main's decision,
+ * and a clinical one rather than a technical one: a normal ECG and a negative
+ * troponin do not buy a nitrate for exertional chest pain, so a case the screen
+ * called urgent can reach a prescription only after a clinician has opened it.
+ * Until then the draft is kept on the assessment, where the clinician sees it,
+ * and nowhere else.
+ */
+export function withholdPrescription(screened, stillDangerous, clinicianOpened) {
+  if (clinicianOpened) return false;
+  return screened === 'urgent' || screened === 'emergency' || Boolean(stillDangerous);
+}
+
 const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
 
 async function loadAuthorised(env, request, body) {
@@ -157,6 +184,16 @@ function casePrompt(record) {
   }, null, 0);
 }
 
+// The patient's language is a fact about the input, so it is stated in the
+// instruction instead of being inferred. The first deployed run answered an
+// Arabic case in English, which is a correct differential nobody can read.
+function languageRule(story) {
+  const arabic = /[\u0600-\u06ff]/.test(String(story || ''));
+  return arabic
+    ? 'The patient wrote in Arabic. Write every human-readable string in your answer in Arabic script, including condition names and the summary.'
+    : 'The patient wrote in English. Write every human-readable string in your answer in English.';
+}
+
 async function run(env, messages) {
   const answer = await ask(env, messages, { max_tokens: 1600, temperature: 0.1 });
   const data = extractJson(answer.content);
@@ -185,7 +222,7 @@ export async function onRequestPost({ request, env }) {
         return json({ assessment: record.assessment, cached: true });
       }
       const { data, provider, model } = await run(env, [
-        { role: 'system', content: SYSTEM },
+        { role: 'system', content: SYSTEM + '\n\n' + languageRule(record.intake && (record.intake.story || record.intake.main)) },
         { role: 'user', content: 'The case:\n' + casePrompt(record) },
       ]);
       const shaped = shapeInitial(data);
@@ -234,7 +271,7 @@ export async function onRequestPost({ request, env }) {
     if (!findings.length) return fail(400, 'no_findings', 'Add at least one result before narrowing.');
 
     const { data, provider, model } = await run(env, [
-      { role: 'system', content: SYSTEM_RESULTS },
+      { role: 'system', content: SYSTEM_RESULTS + '\n\n' + languageRule(record.intake && (record.intake.story || record.intake.main)) },
       {
         role: 'user',
         content: 'The case:\n' + casePrompt(record)
@@ -247,17 +284,47 @@ export async function onRequestPost({ request, env }) {
     if (!shaped) throw new ModelError('bad_json', 'the answer did not carry the fields asked for', provider);
 
     const screened = record.triage && record.triage.level ? record.triage.level : 'routine';
-    // An emergency stays an emergency, whatever the model recommends.
-    const raised = screened === 'emergency' && shaped.recommendation !== 'emergency';
-    const recommendation = raised ? 'emergency' : shaped.recommendation;
+    // The same floor as the first call, applied to the decision: an emergency
+    // stays an emergency, an urgent case never ends in self-care, and a
+    // differential that still lists something dangerous cannot report that
+    // nothing dangerous is left.
+    const { recommendation, stillDangerous, raised } = decideRecommendation(screened, shaped);
     const now = new Date().toISOString();
+    // A prescription exists as a draft with a status, so the queue has something
+    // to approve and the patient has nothing to read until a clinician does. For
+    // an urgent case the draft is held back until a clinician opens the case.
+    let prescription = record.prescription || null;
+    let withheld = null;
+    if (recommendation === 'prescription') {
+      if (!shaped.prescription) {
+        // The floor raised the decision to a prescription the model did not
+        // write. Nothing is invented here: a clinician prepares it.
+        withheld = 'needs_clinician_to_prepare';
+      } else if (withholdPrescription(screened, stillDangerous, Boolean(record.clinician_opened_at))) {
+        withheld = 'urgent_requires_clinician_review';
+      } else {
+        prescription = {
+          status: 'draft',
+          items: shaped.prescription.items,
+          basis: shaped.prescription.basis,
+          prepared_at: now,
+          prepared_by: 'model · ' + provider + ' · ' + model,
+          reviewed_by: null,
+          reviewed_at: null,
+          note: '',
+          history: record.prescription && record.prescription.history ? record.prescription.history : [],
+        };
+      }
+    }
+
     const narrowed = {
       ...shaped,
       recommendation,
-      // When the screen holds the case at emergency, the model's self-care
-      // advice is dropped rather than shown next to "go now".
-      otc: raised ? null : shaped.otc,
-      prescription: raised ? null : shaped.prescription,
+      withheld,
+      // When the screen or a dangerous entry overrules the model's self-care
+      // advice, the advice is dropped rather than shown next to it.
+      otc: recommendation === 'otc' ? shaped.otc : null,
+      prescription: recommendation === 'prescription' ? shaped.prescription : null,
       findings,
       provider,
       model,
@@ -265,22 +332,6 @@ export async function onRequestPost({ request, env }) {
     };
     const assessment = { ...record.assessment, stage: 'results', narrowed, at: now };
 
-    // A prescription exists as a draft with a status, so the queue has something
-    // to approve and the patient has nothing to read until a clinician does.
-    let prescription = record.prescription || null;
-    if (recommendation === 'prescription' && shaped.prescription) {
-      prescription = {
-        status: 'draft',
-        items: shaped.prescription.items,
-        basis: shaped.prescription.basis,
-        prepared_at: now,
-        prepared_by: 'model · ' + provider + ' · ' + model,
-        reviewed_by: null,
-        reviewed_at: null,
-        note: '',
-        history: record.prescription && record.prescription.history ? record.prescription.history : [],
-      };
-    }
 
     const updated = {
       ...record,
@@ -292,7 +343,9 @@ export async function onRequestPost({ request, env }) {
         source: provider + ' · ' + model,
         at: now,
         ok: true,
-        detail: recommendation + ' · ' + shaped.differential.length + ' conditions left' + (shaped.dangerous_left ? ' · something dangerous remains' : ''),
+        detail: recommendation + ' · ' + shaped.differential.length + ' conditions left'
+        + (stillDangerous ? ' · something dangerous remains' : '')
+        + (withheld ? ' · prescription held until a clinician opens the case' : ''),
       }],
     };
     await putCase(env, updated);
