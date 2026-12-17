@@ -100,7 +100,8 @@ PROJECTS['genopedia'] = dict(name='GenoPedia', cat='Fiches de protéines',
      'La séquence se copie et se télécharge en FASTA, la fiche entière se copie en texte brut pour vos notes, et chaque fiche renvoie toujours à l’entrée UniProt elle-même, qui fait référence.']),
     ('Ce qu’elle ne fait pas', ['Ce n’est pas un outil clinique ni diagnostique, et elle n’affirme rien sur la santé d’une personne.',
      'Elle n’interprète pas les variants, ne prédit pas la structure et ne remplace pas un compte rendu génétique.',
-     'UniProt met ses fiches à jour en continu ; la date de la requête s’affiche à l’écran.']),
+     'UniProt met ses fiches à jour en continu ; la date de la requête s’affiche à l’écran.',
+     'Les nombres à l’écran comptent les fiches humaines relues, pas toutes les protéines d’UniProt ; si vous retirez le filtre des fiches relues, les nombres changent.']),
     ('D’où viennent les données', ['API REST d’UniProt, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, sans clé.',
      'Les pages de fiches sur uniprot.org portent l’historique de curation et les citations.'])])
 
@@ -269,7 +270,7 @@ SOURCES = dict(h1='D’où viennent les données',
    ('Serveur de publications de l’OEB', 'Recherche de brevets par numéro de publication', 'Le registre exige une clé ; lié, non interrogé', '15 déc. 2026'),
   ],
   note_h='Ce qui manque volontairement',
-  notes=['Deux petites fonctions serveur répondent ici : le relais de consultation du tarif et le service de dossiers cliniques. Toutes les autres recherches vont de votre navigateur au registre, qui voit donc la requête.',
+  notes=['Deux fonctions serveur existent : le service de dossiers cliniques et un relais de consultation du tarif utilisé par la page de référence des droits. La recherche douanière n’utilise ni l’un ni l’autre : votre navigateur lit directement les fichiers tarifaires publiés sous /data/tariffs/, aucun relais ne voit donc le code consulté.',
     'Les registres de brevets exigent une clé enregistrée. Plutôt que de simuler une recherche, la page Innovator renvoie au registre public.'],
   back='Tous les projets')
 
@@ -348,7 +349,7 @@ BRIEF = dict(title='Atlas Workbench · note aux investisseurs',
      'Pas de scanner et pas de données de patients.']),
    dict(name='Boussole douanière', kind='Taux du tarif douanier égyptien publiés, avec une feuille de travail',
     problem='Avant de chiffrer un envoi, il me faut le taux publié du bon code, avec la page du journal officiel d’où il vient, et je dois garder ensemble les lignes d’un envoi. Je n’ai pas besoin d’un chiffre de plus que je ne peux pas défendre.',
-    does=['Cherche dans un ensemble consigné de lignes tarifaires par code ou par description, dans chaque langue du site, et affiche le taux avec sa page du journal officiel, sa date d’effet et la date à laquelle le taux a été lu.',
+    does=['Cherche dans un ensemble consigné de lignes tarifaires par code, en arabe et en anglais, et affiche le taux avec sa page du journal officiel, sa date d’effet et la date à laquelle le taux a été lu.',
      'Calcule la valeur en douane à partir de la facture, du fret et de l’assurance, et montre le calcul.',
      'Réunit des lignes dans une feuille de travail avec la valeur en douane totale et la télécharge en CSV.'],
     measured=['21 lignes tarifaires consignées, chacune avec sa page du journal officiel et sa date d’effet ; les taux ont été lus dans le tarif le 12 décembre 2026.',
@@ -462,3 +463,63 @@ I18N['homzdoctor'].update(dict(
 
 # The hub names the sixth project and says what it is: an early shell.
 HOME.update(dict(sixth="Un sixième projet, Denta Loop, est une coquille précoce et le dit : le rendu est réel, la chaîne de traitement n’est pas encore construite. <a href=\"/fr/dentaloop/\">Ouvrir Denta Loop</a>."))
+
+# The Innovator claims panel is built on feat/innovator-groq. Its strings sit in
+# the same dict as the rest of the page, so the panel is translated the day it lands.
+I18N['innovator'].update(dict(
+    cl_title='Revendications à partir d’un exposé',
+    cl_note='Écrivez l’exposé, lisez les éléments qu’il nomme, vérifiez et corrigez cette liste, puis écrivez les revendications à partir d’elle. Rien n’est revendiqué pour un élément absent de la liste.',
+    cl_rule='Anglais uniquement : le modèle lit l’anglais, et les revendications reviennent en anglais pour qu’une personne les vérifie.',
+    cl_limit='Offre gratuite : environ 50 exécutions par jour, puis elle s’arrête jusqu’à 00:00 UTC.',
+    cl_label='L’exposé (à écrire en anglais)',
+    cl_ph='Un séchoir solaire avec un canal d’air passif et une cheminée qui règle le débit',
+    cl_read='Lire les éléments',
+    cl_clear='Effacer',
+    cl_features='Éléments nommés dans l’exposé',
+    cl_features_hint='Chaque élément porte les mots dont il vient. Corrigez un nom, retirez un élément que l’exposé ne nomme pas, ajoutez-en un qu’il a manqué, puis écrivez les revendications.',
+    cl_write='Écrire les revendications depuis cette liste',
+    cl_claims='Revendications',
+    cl_checks='Vérifications',
+    cl_legal='Un brouillon à vérifier par une personne. Pas un dépôt, pas une recherche d’antériorité, pas un conseil juridique.',
+    cl_need='Écrivez d’abord l’exposé.',
+    cl_short='C’est trop court pour en lire des éléments. Décrivez le dispositif en quelques phrases.',
+    cl_reading='Lecture des éléments...',
+    cl_refused='Aucune revendication n’a été écrite. {r}',
+    cl_noparts='Aucun élément n’a été lu dans cet exposé, donc aucune revendication n’a été écrite.',
+    cl_failed='Le modèle n’a pas répondu, rien n’a été écrit. Réessayez.',
+    cl_writing='Écriture des revendications depuis votre liste...',
+    cl_ready='Revendications écrites en {n} s.',
+    cl_unchecked='Certaines vérifications n’ont pas passé, et ce qui a échoué est marqué plus bas.',
+    cl_unsourced='nommé dans les revendications mais absent de l’exposé : {l}',
+    cl_truncated='s’arrête avant la fin',
+    cl_covers='repris dans la revendication {l}',
+    cl_recites='reprend : {l}',
+    cl_nocover='repris dans aucune revendication',
+    cl_allgood='Chaque élément de la liste est repris, et rien dans les revendications ne sort de l’exposé.',
+    cl_src_title='Recherche associée',
+    cl_src_note='Interrogez des bases publiques avec quelques mots de recherche publics. Ne collez pas l’exposé : une invention non déposée n’est pas publique, et un champ de recherche est une divulgation.',
+    cl_src_label='Mots de recherche (publics)',
+    cl_src_ph='nettoyage poussière panneau photovoltaïque brosse rotative',
+    cl_src_run='Chercher dans les sources',
+    cl_src_busy='Recherche...',
+    cl_src_patents='Brevets délivrés',
+    cl_src_papers='Articles',
+    cl_src_sources='Sources',
+    cl_src_nopatents='Aucune correspondance dans le pilote local. Il contient {n} brevets de nettoyage de panneaux photovoltaïques, de {a} à {b}, et ce n’est pas une recherche sur tous les brevets.',
+    cl_src_nopapers='Aucun article ne correspond à ces mots.',
+    cl_src_papersfail='Les sources d’articles n’ont pas répondu, ce n’est donc pas un résultat nul.',
+    cl_src_ok='a répondu',
+    cl_src_failed='n’a pas répondu : {r}',
+    cl_src_notconf='pas encore configuré',
+    cl_src_coverage='{n} notices, de {a} à {b}',
+    cl_src_needed='Saisissez d’abord quelques mots de recherche publics.',
+    cl_src_short='Utilisez deux à huit mots courts, pas une description de l’invention.',
+    cl_src_fail='L’interrogation des sources n’a pas répondu, rien n’a été ajouté.',
+))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs'].update(dict(r_desc='Description', r_eff='Journal officiel en vigueur depuis', r_rate='Taux d’importation ordinaire', s_cif='Valeur en douane'))
+I18N['homzdoctor'].update(dict(cases_title='Cas enregistrés'))
+I18N['procad'].update(dict(svg_title='Coupe ProCAD', svg_desc='Contour de la coupe, 1 mm = 1 unité, vue de dessus.'))
+

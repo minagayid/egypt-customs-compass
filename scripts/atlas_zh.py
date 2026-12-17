@@ -100,7 +100,8 @@ PROJECTS['genopedia'] = dict(name='GenoPedia', cat='蛋白卡片',
      '序列可以复制并下载为 FASTA，整张卡片可以复制成纯文本做笔记，每条记录仍然链接到 UniProt 自己的条目，也就是原始出处。']),
     ('它不做什么', ['这不是临床或诊断工具，也不对任何人的健康状况作任何断言。',
      '它不解读变异，不预测结构，也不替代基因报告。',
-     'UniProt 会持续更新条目；查询日期显示在屏幕上。']),
+     'UniProt 会持续更新条目；查询日期显示在屏幕上。',
+     '屏幕上的数字是已审阅的人类条目数，不是 UniProt 的全部蛋白质数；关掉“已审阅”筛选，数字就会变。']),
     ('数据从哪来', ['UniProt API，<a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>，无需密钥。',
      'uniprot.org 上的条目页面带有审核历史和链接。'])])
 
@@ -269,7 +270,7 @@ SOURCES = dict(h1='数据从哪来',
    ('欧洲专利局公布服务器', '按公布号检索专利', '登记库需要密钥；只提供链接，不检索', '2026 年 12 月 15 日'),
   ],
   note_h='这里故意没有什么',
-  notes=['这里只有两个小型服务器函数在回应：一个代取税率的中间层，和一个临床病例服务。其余检索都从你的浏览器直接到登记库，所以登记库能看到这次查询。',
+  notes=['这里有两个小型服务器函数：临床病例服务，以及一个供税率参考页使用的税率查询中间层。海关检索两者都不用；你的浏览器直接读取 /data/tariffs/ 下已发布的税率文件，所以中间层看不到你查的编码。',
     '专利登记库需要注册密钥。Innovator 页面不假装能检索，而是链接到公开登记库。'],
   back='所有项目')
 
@@ -348,7 +349,7 @@ BRIEF = dict(title='Atlas Workbench · 投资人说明',
      '不是扫描仪，也没有病人数据。']),
    dict(name='海关指南针', kind='埃及税则的已公布税率，带工作表',
     problem='在报出一个货件的价格之前，我需要正确编码的已公布税率，连同它出自的那页公报，而且要把货运行放在一起。我不需要再多一个自己辩护不了的数字。',
-    does=['在记录的税则行里按编码或描述检索，用网站上的任何一种语言，并显示税率、公报页面、生效日期，以及读到税率的日期。',
+    does=['在记录的税则行里按编码检索，用阿拉伯语和英语，并显示税率、公报页面、生效日期，以及读到税率的日期。',
      '用发票、运费和保险算出完税价格，并显示算式。',
      '把多行拼成一张带完税价格合计的工作表，并下载为 CSV。'],
     measured=['21 条记录的税则行，每一条都带公报页面和生效日期；税率于 2026 年 12 月 12 日从税则中读取。',
@@ -462,3 +463,63 @@ I18N['homzdoctor'].update(dict(
 
 # The hub names the sixth project and says what it is: an early shell.
 HOME.update(dict(sixth="第六个项目 Denta Loop 是一个早期外壳，它自己也这么说：渲染是真的，流程还没有建起来。<a href=\"/zh-hans/dentaloop/\">打开 Denta Loop</a>。"))
+
+# The Innovator claims panel is built on feat/innovator-groq. Its strings sit in
+# the same dict as the rest of the page, so the panel is translated the day it lands.
+I18N['innovator'].update(dict(
+    cl_title='从简述写出权利要求',
+    cl_note='写下简述，读出它提到的部件，核对并修改这份清单，再从清单写出权利要求。清单上没有的部件，不会被写成权利要求。',
+    cl_rule='仅英文：模型只读英文，权利要求也以英文返回，供人核对。',
+    cl_limit='免费方案：每天约 50 次，之后暂停，直到 UTC 00:00。',
+    cl_label='简述（用英文写）',
+    cl_ph='带被动风道和决定流量烟囱的太阳能干燥器',
+    cl_read='读部件',
+    cl_clear='清空',
+    cl_features='简述提到的部件',
+    cl_features_hint='每个部件都带着它出自的原词。改正名称，删掉简述没有提到的部件，补上漏掉的，然后写权利要求。',
+    cl_write='按这份清单写权利要求',
+    cl_claims='权利要求',
+    cl_checks='核对',
+    cl_legal='供人核对的草稿。不是申请，不是新颖性检索，也不是法律意见。',
+    cl_need='先写简述。',
+    cl_short='太短了，读不出部件。用几句话描述这个装置。',
+    cl_reading='正在读部件...',
+    cl_refused='没有写出权利要求。{r}',
+    cl_noparts='这份简述没有读出任何部件，所以没有写权利要求。',
+    cl_failed='模型没有回答，所以什么都没写。再试一次。',
+    cl_writing='正在按你的清单写权利要求...',
+    cl_ready='权利要求在 {n} 秒内写完。',
+    cl_unchecked='有些核对没有通过，未通过的部分在下面标出。',
+    cl_unsourced='在权利要求里出现，但简述里没有：{l}',
+    cl_truncated='在结尾前就停了',
+    cl_covers='在权利要求 {l} 中重述',
+    cl_recites='重述：{l}',
+    cl_nocover='没有在任何权利要求中重述',
+    cl_allgood='清单上每个部件都被重述，权利要求里也没有超出简述的内容。',
+    cl_src_title='相关研究',
+    cl_src_note='用几个公开的检索词搜索公开数据库。不要把简述粘进去：未申请的发明并不公开，检索框就是一次披露。',
+    cl_src_label='检索词（公开）',
+    cl_src_ph='光伏板 除尘 旋转刷',
+    cl_src_run='检索来源',
+    cl_src_busy='正在检索...',
+    cl_src_patents='授权专利',
+    cl_src_papers='论文',
+    cl_src_sources='来源',
+    cl_src_nopatents='本地试点没有匹配。它收录 {n} 件光伏板清洁专利，{a} 至 {b}，这不是全部专利的检索。',
+    cl_src_nopapers='没有论文匹配这些词。',
+    cl_src_papersfail='论文来源没有回答，所以这不是零结果。',
+    cl_src_ok='已回答',
+    cl_src_failed='没有回答：{r}',
+    cl_src_notconf='尚未配置',
+    cl_src_coverage='{n} 条记录，{a} 至 {b}',
+    cl_src_needed='先输入几个公开检索词。',
+    cl_src_short='用两到八个短词，不要写发明的描述。',
+    cl_src_fail='来源查询没有回答，所以没有添加任何内容。',
+))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs'].update(dict(r_desc='描述', r_eff='公报生效日期', r_rate='普通进口税率', s_cif='完税价格'))
+I18N['homzdoctor'].update(dict(cases_title='已保存的病例'))
+I18N['procad'].update(dict(svg_title='ProCAD 剖面', svg_desc='切口轮廓，1 毫米 = 1 单位，俯视。'))
+

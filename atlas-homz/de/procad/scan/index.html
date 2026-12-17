@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de" dir="ltr" data-page="/procad/scan/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ProCAD · aus zwei Röntgenbildern eine 3D-Form</title>
+<meta name="description" content="Zwei versetzte Röntgenbilder eines einzelnen Zahns genügen, und der veröffentlichte Checkpoint für wenige Ansichten schätzt im Browser eine 3D-Form, deren Netz sich herunterladen lässt.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/de/procad/scan/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/"><link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/"><link rel="alternate" hreflang="es" href="https://atlasworkbench.pages.dev/es/procad/scan/"><link rel="alternate" hreflang="de" href="https://atlasworkbench.pages.dev/de/procad/scan/"><link rel="alternate" hreflang="fr" href="https://atlasworkbench.pages.dev/fr/procad/scan/"><link rel="alternate" hreflang="ru" href="https://atlasworkbench.pages.dev/ru/procad/scan/"><link rel="alternate" hreflang="hi" href="https://atlasworkbench.pages.dev/hi/procad/scan/"><link rel="alternate" hreflang="zh-hans" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/"><link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/de/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/de/procad/">ProCAD</a>
+    <details class="langs"><summary class="chip-link" aria-label="Language: Deutsch"><span>Deutsch</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/procad/scan/" hreflang="en" lang="en"><span>English</span></a></li><li><a href="/ar/procad/scan/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/procad/scan/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/procad/scan/" hreflang="de" lang="de" aria-current="true"><span>Deutsch</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/fr/procad/scan/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/procad/scan/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/procad/scan/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/procad/scan/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">ProCAD · Formschätzung aus wenigen Ansichten</p>
+  <h1>Zwei Röntgenbilder hinein, eine 3D-Form heraus</h1>
+  <p class="lede">Gib zwei versetzte Ansichten eines einzelnen Zahns, bei etwa −10° und +10°, und der veröffentlichte Checkpoint für wenige Ansichten schätzt hier im Browser eine äußere 3D-Oberfläche. Das Netz wird gezeichnet, gedreht und heruntergeladen. Nichts wird hochgeladen.</p>
+  <p class="hd-boundary">Nur eine Forschungsschätzung. Es ist keine CT, es trägt keinen physikalischen Maßstab, es ist kein Medizinprodukt, und es darf nicht für Diagnose, Messungen oder Behandlungsplanung verwendet werden.</p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>Die beiden Ansichten</h2><span class="tag">gleiche Größe, gleicher Zahn</span></div>
+  <div class="row two">
+    <div class="field"><label for="pc-a">Ansicht A · mesial, etwa −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-c">Ansicht C · distal, etwa +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+  </div>
+  <div class="row two" style="margin-top:12px">
+    <div class="field"><label for="pc-angle-a">Winkel A (°)</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
+    <div class="field"><label for="pc-angle-c">Winkel C (°)</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
+  </div>
+  <p class="sub" style="margin-top:10px">Der Checkpoint setzt ein Feld von 36 mm, einen Abstand zur Quelle von 220 mm und einen Schwenk von ±10° voraus. Winkel, die mehr als ±2° von den nominalen abweichen, werden abgelehnt statt geraten. PNG und JPEG werden hier gelesen; 8-Bit-Bilder sind der erkundende Weg, den die Forschungsseite selbst beschreibt.</p>
+  <div class="actions">
+    <button class="btn" id="pc-run" type="button" disabled>Die Form schätzen</button>
+    <button class="btn ghost" id="pc-example" type="button">Das ACTA-DIRECT-Beispiel verwenden</button>
+    <button class="btn ghost" id="pc-reset" type="button">Leeren</button>
+  </div>
+  <p class="status" id="pc-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>Die Form</h2><span class="tag">32³-Raster</span></div>
+  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="Die geschätzte Zahnoberfläche, drehbar durch Ziehen"></canvas></div>
+  <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
+  <div class="actions">
+    <button class="btn small" id="pc-obj" type="button" disabled>Das Netz herunterladen (.obj)</button>
+    <button class="btn ghost small" id="pc-manifest" type="button" disabled>Das Manifest herunterladen</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">Automatisch drehen</button>
+  </div>
+  <p class="sub">Zum Drehen ziehen. Die Koordinaten sind auf das Modellraster normalisiert, die Zahlen beschreiben also Form, nicht Millimeter eines Menschen.</p>
+</section>
+
+<details class="adv" id="pc-notes" hidden>
+  <summary>Was das getan hat, und was es nicht kann <span class="adv-note">die Grenzen des Checkpoints selbst</span></summary>
+  <div class="adv-body">
+    <ul class="dlist">
+      <li><b>Echtes Modell, gleiche Zahlen.</b> Die Seite führt den Checkpoint aus, der in Mina Gayids ProCAD-Space veröffentlicht ist. Sein Vorwärtsdurchlauf wurde nach reinem JavaScript übertragen und gegen ONNX Runtime mit denselben Eingaben geprüft: größte absolute Abweichung 6e-6 und dieselben 1.913 belegten Voxel beim mitgelieferten Beispiel.</li>
+      <li><b>Derselbe Eingabevertrag.</b> Jede Ansicht wird um den Zahn beschnitten, auf 64×64 neu abgetastet, mit 1/4095 skaliert und bei −10°, 0° und +10° kegelförmig in ein 32³-Volumen mit 6 Kanälen rückprojiziert. Diese Aufbereitung wurde gegen den Code des Space selbst geprüft und stimmt genau überein.</li>
+      <li><b>Womit das Modell trainiert wurde.</b> Simulierte Projektionen extrahierter Zähne mit bekannter Geometrie. Zwei versetzte Ansichten erreichten 0,7345 Dice auf 20 zurückgehaltenen Zähnen, die mittlere Trainingsform 0,6679, der Gewinn gegenüber einer generischen Zahnform ist also echt, aber bescheiden.</li>
+      <li><b>Was es nicht tut.</b> Kein physikalischer Maßstab, keine CT-Schwächung, keine innere Anatomie, keine Prüfung an Patienten. Der Checkpoint wurde nicht auf echten Röntgenbildern trainiert. Das Bild selbst zählt sehr: Setzt man die Intensitäten auf null, fällt Dice von 0,7345 auf 0,246. Was die zweite Ansicht nicht leistet, ist wenig, denn die Ausgabe ist zu etwa 97 Prozent von einem einzigen Röntgenbild bestimmt. Ein Röntgenbild erledigt also fast die ganze Arbeit, und die ehrliche Lesart ist „eine Formschätzung aus einer Ansicht und einem Prior“, nicht „zwei Ansichten rekonstruieren diesen Patienten“.</li>
+      <li><b>Lizenz und Nachweis.</b> Checkpoint und Demo-Code: <a class="textlink" href="https://huggingface.co/minagayid/procad-tooth-shape-research" rel="noopener">minagayid/procad-tooth-shape-research</a>, CC BY-NC-SA 4.0. Beispiel-Röntgenbilder: ACTA-DIRECT v2, Gonzalez Valenzuela et al., Vrije Universiteit Amsterdam, CC BY 4.0. Modellkarte: <a class="textlink" href="https://huggingface.co/minagayid/procad-toothfairy2-sparse-view" rel="noopener">procad-toothfairy2-sparse-view</a>.</li>
+    </ul>
+  </div>
+</details>
+
+<p class="backlink"><a class="textlink" href="/de/procad/">Zurück zu ProCAD</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">ProCAD schätzt eine Form für die Forschung. Es ist kein Medizinprodukt und keine Diagnose.</p>
+</div></footer>
+<script type="module" src="/procad/scan.js?v={{V}}"></script>
+</body>
+</html>

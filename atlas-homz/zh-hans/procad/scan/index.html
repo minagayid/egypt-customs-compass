@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-hans" dir="ltr" data-page="/procad/scan/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ProCAD · 从两张 X 光片到 3D 形状</title>
+<meta name="description" content="给一张离体牙的两张错开 X 光片，已发布的稀疏视角模型就在这个浏览器里估计出 3D 形状，网格可直接下载。">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/"><link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/"><link rel="alternate" hreflang="es" href="https://atlasworkbench.pages.dev/es/procad/scan/"><link rel="alternate" hreflang="de" href="https://atlasworkbench.pages.dev/de/procad/scan/"><link rel="alternate" hreflang="fr" href="https://atlasworkbench.pages.dev/fr/procad/scan/"><link rel="alternate" hreflang="ru" href="https://atlasworkbench.pages.dev/ru/procad/scan/"><link rel="alternate" hreflang="hi" href="https://atlasworkbench.pages.dev/hi/procad/scan/"><link rel="alternate" hreflang="zh-hans" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/"><link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/zh-hans/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/zh-hans/procad/">ProCAD</a>
+    <details class="langs"><summary class="chip-link" aria-label="Language: 简体中文"><span>简体中文</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/procad/scan/" hreflang="en" lang="en"><span>English</span></a></li><li><a href="/ar/procad/scan/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/procad/scan/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/procad/scan/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/procad/scan/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/procad/scan/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/procad/scan/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/procad/scan/" hreflang="zh-hans" lang="zh-hans" aria-current="true"><span>简体中文</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li></ul></details>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">ProCAD · 少视角形状估计</p>
+  <h1>两张 X 光片进，一个 3D 形状出</h1>
+  <p class="lede">给出一颗独立牙齿的两个错开视角，约 −10° 和 +10°，已发表的少视角模型就在这个浏览器里估计出外部 3D 表面。网格会绘制、旋转并可下载。不上传任何东西。</p>
+  <p class="hd-boundary">仅限研究性估计。它不是 CT，不带物理尺度，不是医疗器械，不得用于诊断、测量或治疗计划。</p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>两个视角</h2><span class="tag">同一尺寸，同一颗牙</span></div>
+  <div class="row two">
+    <div class="field"><label for="pc-a">视角 A · 近中，约 −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-c">视角 C · 远中，约 +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+  </div>
+  <div class="row two" style="margin-top:12px">
+    <div class="field"><label for="pc-angle-a">角度 A（°）</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
+    <div class="field"><label for="pc-angle-c">角度 C（°）</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
+  </div>
+  <p class="sub" style="margin-top:10px">模型假定 36 mm 视野、220 mm 源距和 ±10° 扫描。偏离标称值超过 ±2° 的角度会被拒绝，而不是猜一个。这里读取 PNG 和 JPEG；8 位图像是研究页面自己描述的探索路径。</p>
+  <div class="actions">
+    <button class="btn" id="pc-run" type="button" disabled>估计形状</button>
+    <button class="btn ghost" id="pc-example" type="button">使用 ACTA-DIRECT 示例</button>
+    <button class="btn ghost" id="pc-reset" type="button">清除</button>
+  </div>
+  <p class="status" id="pc-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>形状</h2><span class="tag">32³ 网格</span></div>
+  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="估计出的牙齿表面，可拖动旋转"></canvas></div>
+  <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
+  <div class="actions">
+    <button class="btn small" id="pc-obj" type="button" disabled>下载网格（.obj）</button>
+    <button class="btn ghost small" id="pc-manifest" type="button" disabled>下载清单</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">自动旋转</button>
+  </div>
+  <p class="sub">拖动可旋转。坐标已按模型网格归一化，所以这些数字描述的是形状，不是某个人的毫米数。</p>
+</section>
+
+<details class="adv" id="pc-notes" hidden>
+  <summary>这一步做了什么，以及它做不到什么 <span class="adv-note">模型自身的边界</span></summary>
+  <div class="adv-body">
+    <ul class="dlist">
+      <li><b>真实模型，同样的数字。</b> 页面运行的是 Mina Gayid 的 ProCAD Space 中已发表的模型。它的前向计算被移植成纯 JavaScript，并在相同输入上与 ONNX Runtime 比对：最大绝对差 6e-6，内置示例上同样是 1,913 个被占据的体素。</li>
+      <li><b>相同的输入约定。</b> 每个视角围绕牙齿裁剪、重采样到 64×64、按 1/4095 缩放，并在 −10°、0°、+10° 做锥束反投影进入 6 通道 32³ 体积。这一步准备已与该 Space 自己的代码比对，完全一致。</li>
+      <li><b>模型是用什么训练的。</b> 已知几何的离体牙模拟投影。两个错开视角在 20 颗留出牙上得到 0.7345 Dice，平均训练形状得到 0.6679，所以相对通用牙形的提升是真实的，但不大。</li>
+      <li><b>它不做什么。</b> 没有物理尺度，没有 CT 衰减，没有内部解剖，没有患者验证。模型没有在真实 X 光片上训练过。图像本身影响很大：把强度清零会让 Dice 从 0.7345 掉到 0.246。第二个视角贡献不多，因为输出约有 97% 由一张 X 光片决定。也就是说几乎全部工作由一张片子完成，诚实的说法是「一个视角加一个先验得到的形状估计」，而不是「两个视角重建了这位患者」。</li>
+      <li><b>许可与署名。</b> 模型与演示代码： <a class="textlink" href="https://huggingface.co/minagayid/procad-tooth-shape-research" rel="noopener">minagayid/procad-tooth-shape-research</a>，CC BY-NC-SA 4.0。示例 X 光片：ACTA-DIRECT v2，Gonzalez Valenzuela 等，阿姆斯特丹自由大学，CC BY 4.0。模型卡： <a class="textlink" href="https://huggingface.co/minagayid/procad-toothfairy2-sparse-view" rel="noopener">procad-toothfairy2-sparse-view</a>.</li>
+    </ul>
+  </div>
+</details>
+
+<p class="backlink"><a class="textlink" href="/zh-hans/procad/">返回 ProCAD</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">ProCAD 为研究估计形状。它不是医疗器械，也不是诊断。</p>
+</div></footer>
+<script type="module" src="/procad/scan.js?v={{V}}"></script>
+</body>
+</html>

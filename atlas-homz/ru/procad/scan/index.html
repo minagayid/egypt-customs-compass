@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru" dir="ltr" data-page="/procad/scan/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ProCAD · из двух рентгеновских снимков в 3D-форму</title>
+<meta name="description" content="Два смещённых рентгеновских снимка одного зуба, и опубликованная модель для разреженных видов оценивает 3D-форму прямо в браузере, а сетку можно скачать.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/ru/procad/scan/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/"><link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/"><link rel="alternate" hreflang="es" href="https://atlasworkbench.pages.dev/es/procad/scan/"><link rel="alternate" hreflang="de" href="https://atlasworkbench.pages.dev/de/procad/scan/"><link rel="alternate" hreflang="fr" href="https://atlasworkbench.pages.dev/fr/procad/scan/"><link rel="alternate" hreflang="ru" href="https://atlasworkbench.pages.dev/ru/procad/scan/"><link rel="alternate" hreflang="hi" href="https://atlasworkbench.pages.dev/hi/procad/scan/"><link rel="alternate" hreflang="zh-hans" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/"><link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">К содержимому</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/ru/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/ru/procad/">ProCAD</a>
+    <details class="langs"><summary class="chip-link" aria-label="Language: Русский"><span>Русский</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/procad/scan/" hreflang="en" lang="en"><span>English</span></a></li><li><a href="/ar/procad/scan/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/procad/scan/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/procad/scan/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/procad/scan/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/procad/scan/" hreflang="ru" lang="ru" aria-current="true"><span>Русский</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/hi/procad/scan/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/procad/scan/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">ProCAD · оценка формы по разреженным видам</p>
+  <h1>Два снимка на входе, 3D-форма на выходе</h1>
+  <p class="lede">Дайте два смещённых вида одного изолированного зуба, примерно −10° и +10°, и опубликованная модель для разреженных видов оценит здесь, в браузере, внешнюю 3D-поверхность. Сетка рисуется, вращается и скачивается. Ничего не загружается на сервер.</p>
+  <p class="hd-boundary">Только исследовательская оценка. Это не КТ, в ней нет физического масштаба, это не медицинское изделие, и её нельзя использовать для диагностики, измерений или планирования лечения.</p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>Два вида</h2><span class="tag">тот же размер, тот же зуб</span></div>
+  <div class="row two">
+    <div class="field"><label for="pc-a">Вид A · мезиальный, около −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-c">Вид C · дистальный, около +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+  </div>
+  <div class="row two" style="margin-top:12px">
+    <div class="field"><label for="pc-angle-a">Угол A (°)</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
+    <div class="field"><label for="pc-angle-c">Угол C (°)</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
+  </div>
+  <p class="sub" style="margin-top:10px">Модель рассчитана на поле 36 мм, расстояние до источника 220 мм и разворот ±10°. Углы, отличающиеся от номинальных более чем на ±2°, отклоняются, а не угадываются. Здесь читаются PNG и JPEG; 8-битные изображения — это исследовательский путь, который описывает сама страница.</p>
+  <div class="actions">
+    <button class="btn" id="pc-run" type="button" disabled>Оценить форму</button>
+    <button class="btn ghost" id="pc-example" type="button">Взять пример ACTA-DIRECT</button>
+    <button class="btn ghost" id="pc-reset" type="button">Очистить</button>
+  </div>
+  <p class="status" id="pc-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="hd-card">
+  <div class="hd-card-head"><h2>Форма</h2><span class="tag">сетка 32³</span></div>
+  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="Оценённая поверхность зуба, вращается перетаскиванием"></canvas></div>
+  <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
+  <div class="actions">
+    <button class="btn small" id="pc-obj" type="button" disabled>Скачать сетку (.obj)</button>
+    <button class="btn ghost small" id="pc-manifest" type="button" disabled>Скачать манифест</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">Автоповорот</button>
+  </div>
+  <p class="sub">Потяните, чтобы повернуть. Координаты нормированы по сетке модели, поэтому числа описывают форму, а не миллиметры человека.</p>
+</section>
+
+<details class="adv" id="pc-notes" hidden>
+  <summary>Что это сделало и чего не может <span class="adv-note">собственные границы модели</span></summary>
+  <div class="adv-body">
+    <ul class="dlist">
+      <li><b>Настоящая модель, те же числа.</b> Страница запускает модель, опубликованную в ProCAD Space Мины Гайид. Прямой проход перенесён на чистый JavaScript и сверен с ONNX Runtime на тех же входах: максимальное абсолютное расхождение 6e-6 и те же 1 913 занятых вокселей на встроенном примере.</li>
+      <li><b>Тот же контракт входа.</b> Каждый вид обрезается вокруг зуба, пересчитывается в 64×64, масштабируется на 1/4095 и конусно обратно проецируется при −10°, 0° и +10° в объём 32³ с 6 каналами. Эта подготовка сверена с кодом самого Space и совпадает точно.</li>
+      <li><b>На чём обучена модель.</b> Смоделированные проекции удалённых зубов с известной геометрией. Два смещённых вида дали 0,7345 Dice на 20 отложенных зубах, а средняя форма обучения — 0,6679, так что выигрыш над обобщённой формой зуба реальный, но скромный.</li>
+      <li><b>Чего она не делает.</b> Никакого физического масштаба, никакого ослабления КТ, никакой внутренней анатомии, никакой проверки на пациентах. Модель не обучалась на настоящих рентгеновских снимках. Само изображение значит очень много: если обнулить интенсивности, Dice падает с 0,7345 до 0,246. Второй вид добавляет мало, потому что выход примерно на 97 процентов определяется одним снимком. То есть один снимок делает почти всю работу, и честное чтение — «оценка формы по одному виду и априорной модели», а не «два вида восстанавливают этого пациента».</li>
+      <li><b>Лицензия и указание авторства.</b> Модель и код демо: <a class="textlink" href="https://huggingface.co/minagayid/procad-tooth-shape-research" rel="noopener">minagayid/procad-tooth-shape-research</a>, CC BY-NC-SA 4.0. Примеры снимков: ACTA-DIRECT v2, Gonzalez Valenzuela et al., Vrije Universiteit Amsterdam, CC BY 4.0. Карта модели: <a class="textlink" href="https://huggingface.co/minagayid/procad-toothfairy2-sparse-view" rel="noopener">procad-toothfairy2-sparse-view</a>.</li>
+    </ul>
+  </div>
+</details>
+
+<p class="backlink"><a class="textlink" href="/ru/procad/">Назад в ProCAD</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">ProCAD оценивает форму для исследований. Это не медицинское изделие и не диагноз.</p>
+</div></footer>
+<script type="module" src="/procad/scan.js?v={{V}}"></script>
+</body>
+</html>

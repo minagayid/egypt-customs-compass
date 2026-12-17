@@ -102,7 +102,8 @@ PROJECTS['genopedia'] = dict(name='GenoPedia', cat='Protein-Einträge',
      'Die Sequenz lässt sich kopieren und als FASTA herunterladen, der ganze Eintrag als reiner Text für Notizen kopieren, und jeder Eintrag verlinkt weiterhin auf den UniProt-Eintrag selbst, also auf die maßgebliche Quelle.']),
     ('Was sie nicht tut', ['Sie ist kein klinisches oder diagnostisches Werkzeug und sagt nichts über die Gesundheit einer Person aus.',
      'Sie interpretiert keine Varianten, sagt keine Struktur voraus und ersetzt keinen genetischen Befund.',
-     'UniProt aktualisiert seine Einträge laufend; das Datum der Abfrage steht auf dem Bildschirm.']),
+     'UniProt aktualisiert seine Einträge laufend; das Datum der Abfrage steht auf dem Bildschirm.',
+     'Die Zahlen auf dem Bildschirm zählen geprüfte menschliche Einträge, nicht alle Proteine in UniProt; ohne den Filter für geprüfte Einträge ändern sich die Zahlen.']),
     ('Woher die Daten kommen', ['UniProt REST-API, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, ohne Schlüssel.',
      'Die Eintragsseiten auf uniprot.org führen die Kuratierungsgeschichte und die Zitate.'])])
 
@@ -271,7 +272,7 @@ SOURCES = dict(h1='Woher die Daten kommen',
    ('EPO-Veröffentlichungsserver', 'Patentrecherche nach Veröffentlichungsnummer', 'Das Register verlangt einen Schlüssel; verlinkt, nicht durchsucht', '15. Dez. 2026'),
   ],
   note_h='Was bewusst fehlt',
-  notes=['Hier antworten zwei kleine Serverfunktionen: der Vermittler für die Tarifabfrage und der Fallservice für die klinische Prüfung. Jede andere Suche geht von Ihrem Browser an das Register, das Register sieht also die Anfrage.',
+  notes=['Es gibt zwei kleine Serverfunktionen: den Fallservice für die klinische Prüfung und einen Vermittler für die Tarifabfrage, den die Seite mit der Zollreferenz nutzt. Die Zollsuche nutzt keine von beiden: Ihr Browser liest die veröffentlichten Tarifdateien unter /data/tariffs/ direkt, kein Vermittler sieht also den gesuchten Code.',
     'Patentregister verlangen einen registrierten Schlüssel. Statt eine Suche vorzutäuschen, verlinkt die Innovator-Seite das öffentliche Register.'],
   back='Alle Projekte')
 
@@ -350,7 +351,7 @@ BRIEF = dict(title='Atlas Workbench · Investorenbrief',
      'Kein Scanner und keine Patientendaten.']),
    dict(name='Zollkompass', kind='Veröffentlichte ägyptische Zollsätze, mit einem Arbeitsblatt',
     problem='Bevor ich eine Sendung anbiete, brauche ich den veröffentlichten Satz für die richtige Nummer, mit der Amtsblattseite, aus der er stammt, und ich muss die Positionen einer Sendung beisammenhalten. Ich brauche keine weitere Zahl, die ich nicht vertreten kann.',
-    does=['Durchsucht einen festgehaltenen Satz von Tarifpositionen nach Nummer oder Beschreibung, in jeder Sprache der Seite, und zeigt den Satz mit Amtsblattseite, Gültigkeitsdatum und dem Datum, an dem der Satz gelesen wurde.',
+    does=['Durchsucht einen festgehaltenen Satz von Tarifpositionen nach Nummer, auf Arabisch und Englisch, und zeigt den Satz mit Amtsblattseite, Gültigkeitsdatum und dem Datum, an dem der Satz gelesen wurde.',
      'Berechnet den Zollwert aus Rechnung, Fracht und Versicherung und zeigt die Rechnung.',
      'Fasst Positionen in einem Arbeitsblatt mit dem gesamten Zollwert zusammen und lädt es als CSV herunter.'],
     measured=['21 festgehaltene Tarifpositionen, jede mit Amtsblattseite und Gültigkeitsdatum; die Sätze wurden am 12. Dezember 2026 aus dem Tarif gelesen.',
@@ -464,3 +465,63 @@ I18N['homzdoctor'].update(dict(
 
 # The hub names the sixth project and says what it is: an early shell.
 HOME.update(dict(sixth="Ein sechstes Projekt, Denta Loop, ist eine frühe Hülle und sagt das auch: das Rendering ist echt, die Verarbeitungskette ist noch nicht gebaut. <a href=\"/de/dentaloop/\">Denta Loop öffnen</a>."))
+
+# The Innovator claims panel is built on feat/innovator-groq. Its strings sit in
+# the same dict as the rest of the page, so the panel is translated the day it lands.
+I18N['innovator'].update(dict(
+    cl_title='Ansprüche aus einer Kurzbeschreibung',
+    cl_note='Schreiben Sie die Kurzbeschreibung, lesen Sie die genannten Teile, prüfen und ändern Sie diese Liste, und schreiben Sie dann die Ansprüche daraus. Nichts wird aus einem Teil beansprucht, das nicht auf der Liste steht.',
+    cl_rule='Nur Englisch: Das Modell liest Englisch, und die Ansprüche kommen auf Englisch zurück, damit ein Mensch sie prüft.',
+    cl_limit='Kostenloser Tarif: etwa 50 Läufe pro Tag, danach pausiert es bis 00:00 UTC.',
+    cl_label='Die Kurzbeschreibung (auf Englisch schreiben)',
+    cl_ph='Ein Solartrockner mit passivem Luftkanal und einem Kamin, der den Durchfluss bestimmt',
+    cl_read='Teile lesen',
+    cl_clear='Leeren',
+    cl_features='Teile, die die Kurzbeschreibung nennt',
+    cl_features_hint='Jeder Teil trägt die Wörter, aus denen er stammt. Korrigieren Sie einen Namen, entfernen Sie einen Teil, den die Kurzbeschreibung nicht nennt, ergänzen Sie einen fehlenden, und schreiben Sie dann die Ansprüche.',
+    cl_write='Ansprüche aus dieser Liste schreiben',
+    cl_claims='Ansprüche',
+    cl_checks='Prüfungen',
+    cl_legal='Ein Entwurf zum Prüfen durch einen Menschen. Keine Anmeldung, keine Neuheitssuche und keine Rechtsberatung.',
+    cl_need='Schreiben Sie zuerst die Kurzbeschreibung.',
+    cl_short='Das ist zu kurz, um Teile daraus zu lesen. Beschreiben Sie die Vorrichtung in ein paar Sätzen.',
+    cl_reading='Teile werden gelesen...',
+    cl_refused='Es wurden keine Ansprüche geschrieben. {r}',
+    cl_noparts='Aus dieser Kurzbeschreibung wurden keine Teile gelesen, also wurden keine Ansprüche geschrieben.',
+    cl_failed='Das Modell hat nicht geantwortet, es wurde nichts geschrieben. Versuchen Sie es erneut.',
+    cl_writing='Ansprüche werden aus Ihrer Liste geschrieben...',
+    cl_ready='Ansprüche in {n} s geschrieben.',
+    cl_unchecked='Einige Prüfungen sind nicht bestanden, das Gescheiterte ist unten markiert.',
+    cl_unsourced='in den Ansprüchen genannt, aber nicht in der Kurzbeschreibung: {l}',
+    cl_truncated='endet vor dem Schluss',
+    cl_covers='in Anspruch {l} wiedergegeben',
+    cl_recites='gibt wieder: {l}',
+    cl_nocover='in keinem Anspruch wiedergegeben',
+    cl_allgood='Jeder Teil der Liste ist wiedergegeben, und nichts in den Ansprüchen steht außerhalb der Kurzbeschreibung.',
+    cl_src_title='Verwandte Forschung',
+    cl_src_note='Durchsuchen Sie öffentliche Datenbanken mit wenigen öffentlichen Suchwörtern. Fügen Sie die Kurzbeschreibung nicht ein: eine nicht angemeldete Erfindung ist nicht öffentlich, und ein Suchfeld ist eine Offenbarung.',
+    cl_src_label='Suchwörter (öffentlich)',
+    cl_src_ph='Photovoltaikmodul Staubreinigung rotierende Bürste',
+    cl_src_run='Quellen durchsuchen',
+    cl_src_busy='Wird gesucht...',
+    cl_src_patents='Erteilte Patente',
+    cl_src_papers='Aufsätze',
+    cl_src_sources='Quellen',
+    cl_src_nopatents='Keine Treffer im lokalen Piloten. Er enthält {n} Patente zur Reinigung von Photovoltaikmodulen, {a} bis {b}, und es ist keine Suche über alle Patente.',
+    cl_src_nopapers='Keine Aufsätze passten zu diesen Wörtern.',
+    cl_src_papersfail='Die Aufsatzquellen haben nicht geantwortet, das ist also kein Nullergebnis.',
+    cl_src_ok='hat geantwortet',
+    cl_src_failed='hat nicht geantwortet: {r}',
+    cl_src_notconf='noch nicht eingerichtet',
+    cl_src_coverage='{n} Einträge, {a} bis {b}',
+    cl_src_needed='Geben Sie zuerst ein paar öffentliche Suchwörter ein.',
+    cl_src_short='Verwenden Sie zwei bis acht kurze Wörter, keine Beschreibung der Erfindung.',
+    cl_src_fail='Die Quellenabfrage hat nicht geantwortet, es wurde nichts hinzugefügt.',
+))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs'].update(dict(r_desc='Beschreibung', r_eff='Amtsblatt gültig ab', r_rate='Ordentlicher Einfuhrzollsatz', s_cif='Zollwert'))
+I18N['homzdoctor'].update(dict(cases_title='Gespeicherte Fälle'))
+I18N['procad'].update(dict(svg_title='ProCAD-Schnitt', svg_desc='Umriss des Schnitts, 1 mm = 1 Einheit, von oben gesehen.'))
+

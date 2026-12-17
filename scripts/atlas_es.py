@@ -101,7 +101,8 @@ PROJECTS['genopedia'] = dict(name='GenoPedia', cat='Registros de proteínas',
      'La secuencia se copia y se descarga en FASTA, el registro completo se copia como texto plano para tus notas, y cada registro sigue enlazando a la entrada de UniProt, que es el registro autorizado.']),
     ('Qué no hace', ['No es una herramienta clínica ni diagnóstica y no afirma nada sobre la salud de ninguna persona.',
      'No interpreta variantes, no predice la estructura ni sustituye un informe genético.',
-     'UniProt actualiza sus registros sin parar; la fecha de la consulta aparece en pantalla.']),
+     'UniProt actualiza sus registros sin parar; la fecha de la consulta aparece en pantalla.',
+     'Las cifras en pantalla cuentan entradas humanas revisadas, no todas las proteínas de UniProt; si quitas el filtro de revisadas, los números cambian.']),
     ('De dónde vienen los datos', ['API REST de UniProt, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, sin clave.',
      'Las páginas de registro en uniprot.org llevan el historial de curación y las citas.'])])
 
@@ -270,7 +271,7 @@ SOURCES = dict(h1='De dónde vienen los datos',
    ('Servidor de publicaciones de la EPO', 'Consulta de patentes por número de publicación', 'El registro pide una clave; enlazado, no consultado', '15 dic 2026'),
   ],
   note_h='Lo que falta a propósito',
-  notes=['Aquí responden dos funciones pequeñas del servidor: el proxy de consulta del arancel y el servicio de casos clínicos. Todas las demás búsquedas van de tu navegador al registro, así que el registro ve la consulta.',
+  notes=['Hay dos funciones de servidor: el servicio de casos clínicos y un relé de consulta de aranceles que usa la página de referencia de derechos. La búsqueda de aduanas no usa ninguna de las dos: tu navegador lee directamente los archivos publicados en /data/tariffs/, así que ningún relé ve el código que consultas.',
     'Los registros de patentes piden una clave registrada. En vez de fingir una búsqueda, la página de Innovator enlaza al registro público.'],
   back='Todos los proyectos')
 
@@ -349,7 +350,7 @@ BRIEF = dict(title='Atlas Workbench · informe para inversores',
      'Sin escáner y sin datos de pacientes.']),
    dict(name='Brújula aduanera', kind='Tipos arancelarios egipcios publicados, con hoja de trabajo',
     problem='Antes de cotizar un envío necesito el tipo publicado para el código correcto, con la página del boletín de la que sale, y necesito mantener juntas las líneas de un envío. No necesito otro número que no pueda defender.',
-    does=['Busca en un conjunto registrado de líneas arancelarias por código o descripción, en árabe e inglés, y muestra el tipo con su página del boletín, su fecha de vigencia y la fecha en que se leyó el tipo.',
+    does=['Busca en un conjunto registrado de líneas arancelarias por código, en árabe e inglés, y muestra el tipo con su página del boletín, su fecha de vigencia y la fecha en que se leyó el tipo.',
      'Calcula el valor en aduana a partir de factura, transporte y seguro, y muestra la aritmética.',
      'Reúne líneas en una hoja de trabajo con el valor en aduana total y la descarga en CSV.'],
     measured=['21 líneas arancelarias registradas, cada una con su página del boletín y su fecha de vigencia; los tipos se leyeron del arancel el 12 de diciembre de 2026.',
@@ -463,3 +464,63 @@ I18N['homzdoctor'].update(dict(
 
 # The hub names the sixth project and says what it is: an early shell.
 HOME.update(dict(sixth="Un sexto proyecto, Denta Loop, es un armazón temprano y lo dice: el render es real, la canalización aún no está construida. <a href=\"/es/dentaloop/\">Abrir Denta Loop</a>."))
+
+# The Innovator claims panel is built on feat/innovator-groq. Its strings sit in
+# the same dict as the rest of the page, so the panel is translated the day it lands.
+I18N['innovator'].update(dict(
+    cl_title='Reivindicaciones a partir de un resumen',
+    cl_note='Escribe el resumen, lee las partes que nombra, revisa y corrige esa lista, y después escribe las reivindicaciones a partir de ella. No se reivindica nada de una parte que no esté en la lista.',
+    cl_rule='Solo en inglés: el modelo lee inglés y las reivindicaciones vuelven en inglés para que una persona las revise.',
+    cl_limit='Plan gratuito: unas 50 ejecuciones al día y después se detiene hasta las 00:00 UTC.',
+    cl_label='El resumen (escríbelo en inglés)',
+    cl_ph='Un secador solar con un canal de aire pasivo y una chimenea que fija el caudal',
+    cl_read='Leer las partes',
+    cl_clear='Borrar',
+    cl_features='Partes que nombra el resumen',
+    cl_features_hint='Cada parte lleva las palabras de las que salió. Corrige un nombre, quita una parte que el resumen no nombra, añade una que se le pasó y después escribe las reivindicaciones.',
+    cl_write='Escribir reivindicaciones desde esta lista',
+    cl_claims='Reivindicaciones',
+    cl_checks='Comprobaciones',
+    cl_legal='Un borrador para que lo revise una persona. No es una solicitud, ni una búsqueda de novedad, ni asesoramiento jurídico.',
+    cl_need='Escribe primero el resumen.',
+    cl_short='Es demasiado corto para leer partes. Describe el dispositivo en unas frases.',
+    cl_reading='Leyendo las partes...',
+    cl_refused='No se escribió ninguna reivindicación. {r}',
+    cl_noparts='No se leyó ninguna parte de este resumen, así que no se escribió ninguna reivindicación.',
+    cl_failed='El modelo no respondió, así que no se escribió nada. Inténtalo otra vez.',
+    cl_writing='Escribiendo reivindicaciones desde tu lista...',
+    cl_ready='Reivindicaciones escritas en {n} s.',
+    cl_unchecked='Algunas comprobaciones no pasaron, y lo que falló está marcado abajo.',
+    cl_unsourced='nombrado en las reivindicaciones pero no en el resumen: {l}',
+    cl_truncated='se corta antes del final',
+    cl_covers='recitado en la reivindicación {l}',
+    cl_recites='recita: {l}',
+    cl_nocover='no recitado en ninguna reivindicación',
+    cl_allgood='Todas las partes de la lista están recitadas y nada de las reivindicaciones queda fuera del resumen.',
+    cl_src_title='Investigación relacionada',
+    cl_src_note='Busca en bases de datos públicas con unas pocas palabras públicas. No pegues el resumen: una invención no presentada no es pública, y un buscador es una divulgación.',
+    cl_src_label='Palabras de búsqueda (públicas)',
+    cl_src_ph='limpieza de polvo en paneles fotovoltaicos cepillo giratorio',
+    cl_src_run='Buscar en fuentes',
+    cl_src_busy='Buscando...',
+    cl_src_patents='Patentes concedidas',
+    cl_src_papers='Artículos',
+    cl_src_sources='Fuentes',
+    cl_src_nopatents='Ninguna coincidencia en el piloto local. Contiene {n} concesiones de limpieza de paneles fotovoltaicos, de {a} a {b}, y no es una búsqueda en todas las patentes.',
+    cl_src_nopapers='Ningún artículo coincidió con esas palabras.',
+    cl_src_papersfail='Las fuentes de artículos no respondieron, así que esto no es un resultado cero.',
+    cl_src_ok='respondió',
+    cl_src_failed='no respondió: {r}',
+    cl_src_notconf='aún sin configurar',
+    cl_src_coverage='{n} registros, de {a} a {b}',
+    cl_src_needed='Escribe primero unas pocas palabras públicas de búsqueda.',
+    cl_src_short='Usa de dos a ocho palabras cortas, no una descripción de la invención.',
+    cl_src_fail='La consulta a las fuentes no respondió, así que no se añadió nada.',
+))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs'].update(dict(r_desc='Descripción', r_eff='Boletín vigente desde', r_rate='Tipo ordinario de importación', s_cif='Valor en aduana'))
+I18N['homzdoctor'].update(dict(cases_title='Casos guardados'))
+I18N['procad'].update(dict(svg_title='Sección de ProCAD', svg_desc='Contorno del corte, 1 mm = 1 unidad, visto desde arriba.'))
+

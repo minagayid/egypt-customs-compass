@@ -465,7 +465,8 @@ PROJECTS = [
         'The sequence copies out and downloads as FASTA, the whole record copies as plain text for notes, and every record still links to the UniProt entry itself, which is the authoritative record.']),
        ('What it does not do', ['It is not a clinical or diagnostic tool and makes no claim about any person\u2019s health.',
         'It does not interpret variants, predict structure or replace a genetic report.',
-        'UniProt updates its records continuously; the date of the query is shown on screen.']),
+        'UniProt updates its records continuously; the date of the query is shown on screen.',
+        'The counts on screen are counts of reviewed human entries, not of every protein in UniProt; switch the reviewed filter off and the numbers change.']),
        ('Where the data comes from', ['UniProt REST API, <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>, no key required.',
         'Record pages at uniprot.org carry the curation history and citations.'])]),
      ar=dict(name='GenoPedia', cat='سجلات البروتين', short='دوّر في بروتينات الإنسان على UniProt واقرا السجل هنا.',
@@ -478,7 +479,8 @@ PROJECTS = [
         'التسلسل بيتنسخ ويتنزّل بصيغة FASTA، والسجل كله بيتنسخ كنص عادي للملاحظات، وكل سجل ليه رابط لسجل UniProt نفسه، وده المرجع الرسمي.']),
        ('الصفحة دي مش بتعمل إيه', ['مش أداة إكلينيكية أو تشخيصية، ومبتقولش أي حاجة عن صحة أي شخص.',
         'مش بتفسّر الطفرات ولا بتتوقع الشكل ثلاثي الأبعاد ولا بتغني عن تقرير وراثي.',
-        'UniProt بيحدّث سجلاته باستمرار؛ تاريخ البحث ظاهر على الشاشة.']),
+        'UniProt بيحدّث سجلاته باستمرار؛ تاريخ البحث ظاهر على الشاشة.',
+        'الأرقام اللي على الشاشة هي عدد السجلات البشرية المراجَعة، مش كل البروتينات في UniProt؛ لو شلت فلتر المراجَعة الأرقام بتتغير.']),
        ('البيانات جاية منين', ['واجهة UniProt، <a class="textlink" href="https://rest.uniprot.org/uniprotkb/P04637" rel="noopener">rest.uniprot.org</a>، من غير مفتاح.',
         'صفحات السجلات على uniprot.org فيها تاريخ المراجعة والمراجع.'])])),
  dict(key='homzdoctor', icon='homzdoctor', js='homzdoctor.js',
@@ -1113,6 +1115,120 @@ I18N = {
      scope_as_published='كما نُشر')},
 }
 
+# The Innovator claims panel is built on feat/innovator-groq. Its strings sit in the
+# same dict as the rest of the page, so the panel is translated the day it lands and the
+# L() default check finds no English default without a dict entry behind it.
+I18N['innovator']['en'].update(dict(
+    cl_title='Claims from a brief',
+    cl_note='Write the brief, read the parts it names, check and edit that list, then write the claims from it. Nothing is claimed from a part that is not on the list.',
+    cl_rule='English only: the model reads English, and the claims come back in English for a human to check.',
+    cl_limit='Free plan: about 50 runs a day, then it stops until 00:00 UTC.',
+    cl_label='The brief (write in English)',
+    cl_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
+    cl_read='Read the parts',
+    cl_clear='Clear',
+    cl_features='Parts the brief names',
+    cl_features_hint='Each part carries the words it came from. Fix a name, remove a part the brief does not name, add one it missed, then write the claims.',
+    cl_write='Write claims from this list',
+    cl_claims='Claims',
+    cl_checks='Checks',
+    cl_legal='A draft for a human to check. Not a filing, not a novelty search, and not legal advice.',
+    cl_need='Write the brief first.',
+    cl_short='That is too short to read parts from. Describe the device in a few sentences.',
+    cl_reading='Reading the parts...',
+    cl_refused='No claims were written. {r}',
+    cl_noparts='No parts were read from this brief, so no claims were written.',
+    cl_failed='The model did not answer, so nothing was written. Try again.',
+    cl_writing='Writing claims from your list...',
+    cl_ready='Claims written in {n}s.',
+    cl_unchecked='Some checks did not pass, and what failed is marked below.',
+    cl_unsourced='named in the claims but not in the brief: {l}',
+    cl_truncated='stops before the end',
+    cl_covers='recited in claim {l}',
+    cl_recites='recites: {l}',
+    cl_nocover='not recited in any claim',
+    cl_allgood='Every part on the list is recited, and nothing in the claims is outside the brief.',
+    cl_src_title='Related research',
+    cl_src_note='Search public databases with a few public search words. Do not paste the brief: an unfiled invention is not public, and a search box is a disclosure.',
+    cl_src_label='Search words (public)',
+    cl_src_ph='photovoltaic panel dust cleaning rotating brush',
+    cl_src_run='Search sources',
+    cl_src_busy='Searching...',
+    cl_src_patents='Patent grants',
+    cl_src_papers='Papers',
+    cl_src_sources='Sources',
+    cl_src_nopatents='No matches in the local pilot. It holds {n} photovoltaic panel-cleaning grants, {a} to {b}, and it is not a search of all patents.',
+    cl_src_nopapers='No papers matched those words.',
+    cl_src_papersfail='The paper sources did not answer, so this is not a zero result.',
+    cl_src_ok='answered',
+    cl_src_failed='did not answer: {r}',
+    cl_src_notconf='not configured yet',
+    cl_src_coverage='{n} records, {a} to {b}',
+    cl_src_needed='Type a few public search words first.',
+    cl_src_short='Use two to eight short words, not a description of the invention.',
+    cl_src_fail='The source lookup did not answer, so nothing was added.',
+))
+I18N['innovator']['ar'].update(dict(
+    cl_title='مطالبات من وصف',
+    cl_note='اكتب الوصف، اقرا الأجزاء اللي بيسمّيها، راجع القائمة وعدّلها، وبعدين اكتب المطالبات منها. مفيش جزء بيتطالب بيه وهو مش في القائمة.',
+    cl_rule='إنجليزي بس: الموديل بيقرا إنجليزي، والمطالبات بترجع بالإنجليزي لمراجعة إنسان.',
+    cl_limit='مجاني: حوالي 50 مرة في اليوم، وبعد كده بيقف لحد 00:00 بتوقيت UTC.',
+    cl_label='الوصف (اكتب بالإنجليزي)',
+    cl_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
+    cl_read='اقرا الأجزاء',
+    cl_clear='فضّي',
+    cl_features='الأجزاء اللي الوصف سمّاها',
+    cl_features_hint='كل جزء جنبه الكلام اللي جه منه. صلّح الاسم، شيل جزء الوصف مش سمّاه، ضيف جزء فاته، وبعدين اكتب المطالبات.',
+    cl_write='اكتب المطالبات من القائمة دي',
+    cl_claims='المطالبات',
+    cl_checks='الفحص',
+    cl_legal='مسوّدة لمراجعة إنسان. مش تقديم براءة، ولا بحث حداثة، ولا رأي قانوني.',
+    cl_need='اكتب الوصف الأول.',
+    cl_short='ده قصير أوي على قراءة أجزاء. اوصف الجهاز في كام جملة.',
+    cl_reading='بندوّر على الأجزاء...',
+    cl_refused='مفيش مطالبات اتكتبت. {r}',
+    cl_noparts='مفيش أجزاء اتقرت من الوصف، فمفيش مطالبات اتكتبت.',
+    cl_failed='الموديل مجاوبش، فمفيش حاجة اتكتبت. جرّب تاني.',
+    cl_writing='بيكتب المطالبات من قائمتك...',
+    cl_ready='المطالبات اتكتبت في {n} ثانية.',
+    cl_unchecked='في فحص ما عدّاش، واللي فشل متعلّم تحت.',
+    cl_unsourced='مذكور في المطالبات ومش في الوصف: {l}',
+    cl_truncated='واقف قبل الآخر',
+    cl_covers='مذكور في المطالبة {l}',
+    cl_recites='بيذكر: {l}',
+    cl_nocover='مش مذكور في أي مطالبة',
+    cl_allgood='كل جزء في القائمة مذكور، ومفيش حاجة في المطالبات برّه الوصف.',
+    cl_src_title='أبحاث قريبة',
+    cl_src_note='دوّر في قواعد بيانات عامة بكام كلمة بحث عامة. ما تلزقش الوصف: الاختراع اللي ما اتسجلش مش عام، وخانة البحث إفصاح.',
+    cl_src_label='كلمات البحث (عامة)',
+    cl_src_ph='photovoltaic panel dust cleaning rotating brush',
+    cl_src_run='دوّر في المصادر',
+    cl_src_busy='بندوّر...',
+    cl_src_patents='براءات ممنوحة',
+    cl_src_papers='أبحاث',
+    cl_src_sources='المصادر',
+    cl_src_nopatents='مفيش نتايج في العيّنة المحلية. فيها {n} براءة ممنوحة لتنضيف ألواح شمسية، من {a} لـ {b}، ودي مش بحث في كل البراءات.',
+    cl_src_nopapers='مفيش أبحاث طابقت الكلمات دي.',
+    cl_src_papersfail='مصادر الأبحاث مجاوبتش، فده مش معناه إن مفيش نتايج.',
+    cl_src_ok='جاوب',
+    cl_src_failed='مجاوبش: {r}',
+    cl_src_notconf='لسه مش متظبّط',
+    cl_src_coverage='{n} سجل، من {a} لـ {b}',
+    cl_src_needed='اكتب كام كلمة بحث عامة الأول.',
+    cl_src_short='استخدم من كلمتين لتمانية كلمات قصيرة، مش وصف للاختراع.',
+    cl_src_fail='بحث المصادر مجاوبش، فمفيش حاجة اتضافت.',
+))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs']['en'].update(dict(r_desc='Description', r_eff='Gazette effective from', r_rate='Ordinary import rate', s_cif='Customs value'))
+I18N['homzdoctor']['en'].update(dict(cases_title='Saved cases'))
+I18N['procad']['en'].update(dict(svg_title='ProCAD section', svg_desc='Outline of the cut, 1 mm = 1 unit, seen from above.'))
+I18N['customs']['ar'].update(dict(r_desc='الوصف', r_eff='الجريدة سارية من', r_rate='سعر الاستيراد العادي', s_cif='القيمة الجمركية'))
+I18N['homzdoctor']['ar'].update(dict(cases_title='حالات محفوظة'))
+I18N['procad']['ar'].update(dict(svg_title='مقطع ProCAD', svg_desc='حدود القطع، 1 mm = وحدة واحدة، من الأعلى.'))
+
+
 # A held-back page is never a silent redirect: the reader is told, in their own
 # language, where the tool is, and every other part of the site stays in that
 # language. That is what makes an empty FROZEN table an honest state to ship.
@@ -1128,7 +1244,9 @@ NOTICE = {
 
 def notice_page(lang, p):
     n = NOTICE[lang]
-    body = ('<div class="wrap">\n<section class="hero"><span class="eyebrow">%s</span>'
+    # The hero carries a marker so the route checker can tell a notice from the
+    # tool itself: the same route answered in a language is two different facts.
+    body = ('<div class="wrap">\n<section class="hero notice-page"><span class="eyebrow">%s</span>'
             '<h1>%s</h1><p class="lede">%s</p>'
             '<div class="actions"><a class="btn" href="/innovator/">%s</a>'
             '<a class="btn ghost" href="%s/">%s</a></div>\n</section></div>'
@@ -1168,7 +1286,7 @@ def project_page(lang, p):
     elif p['key'] == 'procad':
         a1 = CTA[lang]['procad'][0]
         cta = (f'<div class="actions" style="margin-top:16px">'
-               f'<a class="btn" href="/procad/scan/">{a1}</a></div>')
+               f'<a class="btn" href="{pre}/procad/scan/">{a1}</a></div>')
     body = f'''<div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">{d['eyebrow']}</p>
@@ -1203,7 +1321,7 @@ SOURCES = {
     ('EPO European Publication Server', 'Patent lookup by publication number', 'Register requires a key; linked, not searched', '15 Dec 2026'),
    ],
    note_h='What is deliberately missing',
-   notes=['Two small server functions answer here: the tariff lookup proxy and the clinician case service. Every other search goes from your browser to the register, so the register can see the query.',
+   notes=['Two small server functions exist: the clinician case service, and a tariff lookup proxy that the duty reference page uses. The customs search uses neither; your browser reads the published tariff files under /data/tariffs/ directly, so no proxy sees the code you look up.',
      'Patent registers need a registered key. Rather than fake a search, the Innovator page links to the public register.'],
    back='All projects'),
  'ar': dict(h1='البيانات جاية منين', lede='كل رقم حي في الموقع ده جاي من واحد من السجلات دي. تواريخ القراءة هي تواريخ فحص الصفحات، مش تاريخ آخر تعديل في السجل.',
@@ -1216,7 +1334,7 @@ SOURCES = {
     ('سجل النشر الأوروبي EPO', 'البحث برقم النشر', 'السجل محتاج مفتاح؛ بنحيل عليه ومبنبحثش فيه', '١٥ ديسمبر ٢٠٢٦'),
    ],
    note_h='اللي ناقص عن قصد',
-   notes=['في وظيفتين صغيرتين على السيرفر بيشتغلوا هنا: وسيط بحث التعريفة وخدمة حالات الدكتور. أي بحث تاني بيروح من متصفحك للسجل، فالسجل بيشوف الاستعلام.',
+   notes=['في دالتين سيرفر صغيرين: خدمة حالات الأطباء، ووسيط بحث عن التعريفة بتستخدمه صفحة مرجع الرسوم. بحث الجمارك مش بيستخدم ولا واحدة منهم؛ متصفحك بيقرا ملفات التعريفة المنشورة تحت /data/tariffs/ على طول، فمفيش وسيط بيشوف الكود اللي بتدوّر عليه.',
      'سجلات البراءات محتاجة مفتاح مسجّل. بدل ما نعمل بحث وهمي، صفحة Innovator بتحيل على السجل العام.'],
    back='كل المشاريع')}
 
@@ -1320,7 +1438,7 @@ BRIEF = {
                'No scanner and no patient data.']),
     dict(name='Customs Compass', kind='Published Egyptian tariff rates, with a worksheet',
       problem='Before I quote a shipment I need the published rate for the right code, with the page of the gazette it came from, and I need to keep the lines of a shipment together. I do not need another number I cannot defend.',
-      does=['Searches a recorded set of tariff lines by code or description, in Arabic and English, and shows the rate with its gazette page, its effective date and the date the rate was read.',
+      does=['Searches a recorded set of tariff lines by code, in Arabic and English, and shows the rate with its gazette page, its effective date and the date the rate was read.',
             'Works out the customs value from invoice, freight and insurance, and shows the arithmetic.',
             'Collects lines into one worksheet with the total customs value, and downloads it as a CSV.'],
       measured=['21 recorded tariff lines, each with its gazette page and effective date; the rates were read from the tariff on 12 December 2026.',
@@ -1419,7 +1537,7 @@ BRIEF = {
                'مفيش ماسح ولا بيانات مرضى.']),
     dict(name='بوصلة الجمارك', kind='أسعار التعريفة المصرية المنشورة، مع ورقة عمل',
       problem='قبل ما أقول سعر شحنة، محتاج السعر المنشور للبند الصح، مع صفحة الجريدة اللي جه منها، ومحتاج أجمّع بنود الشحنة مع بعض. مش محتاج رقم تاني مش عارف أدافع عنه.',
-      does=['بتبحث في مجموعة مسجّلة من بنود التعريفة بالكود أو الوصف، بالعربي والإنجليزي، وبتعرض السعر مع صفحة الجريدة وتاريخ السريان وتاريخ قراءة السعر.',
+      does=['بتبحث في مجموعة مسجّلة من بنود التعريفة بالكود، بالعربي والإنجليزي، وبتعرض السعر مع صفحة الجريدة وتاريخ السريان وتاريخ قراءة السعر.',
             'بتحسب القيمة الجمركية من الفاتورة والشحن والتأمين، وبتعرض الحسبة.',
             'بتجمّع البنود في ورقة عمل واحدة بإجمالي القيمة الجمركية، وبتنزّلها CSV.'],
       measured=['٢١ بند تعريفة مسجّل، كل واحد بصفحة الجريدة وتاريخ السريان؛ والأسعار اتقرت من التعريفة في ١٢ ديسمبر ٢٠٢٦.',
