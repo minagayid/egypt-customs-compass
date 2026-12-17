@@ -948,4 +948,131 @@
   }
 
   drawList(); paintValue(); paintMissing(); sheetRows();
+
+  /* ---- one box: a code, a link, or a description ------------------------
+     Mina's brief at 17:39: do not make people find a code. One field, written
+     normally, and the data comes out of what is written. The engine behind it
+     answers with the line, the components and the money; the card below is the
+     same card the code search fills, so the two can never disagree. */
+  var askEl = document.getElementById('cc-ask');
+  var askGo = document.getElementById('cc-ask-go');
+  var askBox = document.getElementById('cc-answer');
+  var askStatus = document.getElementById('cc-answer-status');
+  var askHead = document.getElementById('cc-answer-head');
+  var askList = document.getElementById('cc-answer-list');
+  var askCovers = document.getElementById('cc-a-covers');
+
+  function askSay(msg, state) {
+    if (!askStatus) return;
+    askStatus.textContent = msg || '';
+    askStatus.setAttribute('data-state', state || '');
+  }
+  function moneyText(n, currency) {
+    var v = Number(n);
+    if (!isFinite(v)) return '\u2014';
+    return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (currency || 'EGP');
+  }
+  function askNum(id) {
+    var el = document.getElementById(id);
+    var v = el ? Number(el.value) : 0;
+    return isFinite(v) ? v : 0;
+  }
+  function askClear() {
+    if (askHead) askHead.hidden = true;
+    if (askList) askList.innerHTML = '';
+    if (askCovers) askCovers.textContent = '';
+  }
+  function askCandidates(list) {
+    if (!askList) return;
+    askList.innerHTML = '';
+    (list || []).forEach(function (c) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick';
+      b.innerHTML = '<span class="mono">' + esc(c.code) + '</span> · ' +
+        esc(c.description_ar || '') + (c.duty ? ' · ' + esc(c.duty) : '');
+      b.addEventListener('click', function () {
+        if (search) { search.value = c.code; }
+        lookupStore(true);
+        askSay('', '');
+      });
+      li.appendChild(b);
+      askList.appendChild(li);
+    });
+  }
+  function askRender(answer) {
+    if (askBox) askBox.hidden = false;
+    var line = answer.line;
+    if (!line) {
+      if (askHead) askHead.hidden = true;
+      if (askCovers) askCovers.textContent = '';
+      askSay(answer.message || L('ask_choice', 'Several published lines fit that. Pick one:'), 'warn');
+      askCandidates(answer.candidates);
+      return;
+    }
+    if (askHead) askHead.hidden = false;
+    var code = document.getElementById('cc-a-code');
+    var desc = document.getElementById('cc-a-desc');
+    var head = document.getElementById('cc-a-headline');
+    var cite = document.getElementById('cc-a-cite');
+    if (code) code.textContent = line.code || '';
+    if (desc) desc.textContent = line.description_ar || '';
+    if (head) {
+      /* The engine's sentences are English. On the Arabic page the summary is
+         built here from the same numbers, in Arabic, and the card below lists
+         every charge in the authority's own words. */
+      var est = answer.estimate || {};
+      if (LANG === 'ar' && est.customs_value != null) {
+        head.textContent = fmt(L('ask_total', ''), {
+          total: bdi(moneyText(est.total, est.currency)),
+          value: bdi(moneyText(est.customs_value, est.currency)),
+          pct: bdi(est.total_percent_of_customs_value != null ? est.total_percent_of_customs_value + '%' : '—')
+        });
+      } else {
+        head.textContent = answer.headline || '';
+      }
+    }
+    if (cite) cite.textContent = (line.citation || '') + (line.effective_from ? ' \u00b7 ' + line.effective_from : '');
+    if (askList) {
+      askList.innerHTML = '';
+      if (LANG !== 'ar') (answer.breakdown || []).forEach(function (row) {
+        var li = document.createElement('li');
+        li.textContent = row;
+        askList.appendChild(li);
+      });
+    }
+    if (askCovers) askCovers.textContent = LANG === 'ar' ? '' : (answer.covers || '');
+    askSay('', '');
+    if (line.code && search) { search.value = line.code; lookupStore(true); }
+  }
+  function askSubmit() {
+    if (!askEl) return;
+    var text = String(askEl.value || '').trim();
+    if (!text) { askSay(L('ask_hint', ''), 'warn'); return; }
+    askSay(L('ask_reading', 'Reading it…'), '');
+    fetch('/api/customs/estimate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        input: text,
+        value: { invoice: askNum('cc-inv'), freight: askNum('cc-frt'), insurance: askNum('cc-ins'), currency: 'EGP' }
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { askRender(j); return; }
+      var err = (j && j.error) || {};
+      if (askBox) askBox.hidden = false;
+      askClear();
+      if (err.code === 'link_not_read') { askSay(L('ask_nolink', ''), 'warn'); return; }
+      if (err.code === 'no_match' || err.code === 'empty' || err.code === 'too_long') {
+        askSay(L('ask_noanswer', ''), 'warn'); return;
+      }
+      askSay(err.message || L('ask_noanswer', ''), 'warn');
+    }).catch(function () { askSay(L('ask_offline', ''), 'warn'); });
+  }
+  if (askGo) askGo.addEventListener('click', askSubmit);
+  if (askEl) askEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSubmit(); }
+  });
+
 })();

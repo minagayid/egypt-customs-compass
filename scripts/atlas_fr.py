@@ -227,6 +227,18 @@ PROJECTS['customs'] = dict(name='Boussole douanière', cat='Tarif douanier égyp
   tags=['Données officielles', 'Aucune estimation'],
   t=dict(comp_title='Ce que prélève la frontière', demo_title='Feuille de travail tarifaire', src='customs.gov.eg',
      code_label='Code de marchandise', code_ph='Choisir un code vérifié', code_hint='Uniquement les lignes lues dans le tarif publié.',
+        ask_label='Qu’importez-vous ?',
+        ask_ph='Un code, un lien ou le produit avec vos mots',
+        ask_go='Lire',
+        ask_hint='Un seul champ. Un code, un lien de produit ou une description.',
+        ask_line='Ligne tarifaire',
+        ask_desc='Description publiée',
+        ask_estimate='Ce que prend la douane',
+        ask_reading='Lecture…',
+        ask_nolink='Ce lien n’a pas pu être lu : la boutique ne répond pas à une requête depuis un serveur. Collez le titre ou la description du produit.',
+        ask_noanswer='Cela n’a pas pu être lu comme un produit. Décrivez-le avec des mots.',
+        ask_choice='Plusieurs lignes publiées correspondent. Choisissez-en une :',
+        ask_offline='Le service de lecture n’a pas répondu. La recherche par code fonctionne toujours.',
      inv='Valeur de la facture (EGP)', frt='Fret (EGP)', ins='Assurance (EGP)',
      rate_title='Taux publié pour ce code', r_code='Code', r_desc='Description', r_rate='Taux d’importation ordinaire',
      r_eff='Journal officiel en vigueur depuis', r_seen='Taux lu le',
@@ -536,5 +548,21 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='hors de la base de la redevance et de la TVA', comp_why='Pourquoi ce chiffre'))
 I18N['customs'].update(dict(comp_needs_cc='selon la cylindrée (cc)'))
+I18N['customs'].update(dict(
+    ask_label='Qu’importez-vous ?',
+    ask_ph='Un code, un lien ou le produit avec vos mots — par exemple : écouteurs sans fil, 40 dollars, de Chine',
+    ask_go='Lire',
+    ask_hint='Un seul champ. Un code, un lien de produit ou une description. Il lit ce que vous avez écrit et affiche la ligne, le pourcentage et la somme due.',
+    ask_line='Ligne tarifaire',
+    ask_desc='Description publiée',
+    ask_estimate='Ce que prend la douane',
+    ask_reading='Lecture…',
+    ask_nolink='Ce lien n’a pas pu être lu : la boutique ne répond pas à une requête depuis un serveur, ce qui est le cas d’AliExpress et de Temu. Collez le titre ou la description du produit que vous voyez sur la page.',
+    ask_noanswer='Cela n’a pas pu être lu comme un produit. Décrivez-le avec des mots, la matière ou l’usage.',
+    ask_choice='Plusieurs lignes publiées correspondent. Choisissez-en une :',
+    ask_offline='Le service de lecture n’a pas répondu. La recherche par code ci-dessous fonctionne toujours.',
+))
+
 I18N['customs'].update(dict(comp_input_cc='la cylindrée (cc)', comp_brackets='Tranches selon la cylindrée : {v}'))
+I18N['customs'].update(dict(ask_total='{total} sur une valeur en douane de {value} ({pct}%)'))
 I18N['customs'].update(dict(origin_under='taux selon'))

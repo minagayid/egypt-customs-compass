@@ -326,6 +326,27 @@ def demo_customs(t):
     <select id="cc-dest"></select>
   </div>
   <p class="sub" id="cc-attrib" aria-live="polite">{t['eg_note']}</p>
+  <div class="askbox">
+    <label for="cc-ask">{t['ask_label']}</label>
+    <textarea id="cc-ask" rows="2" autocomplete="off" placeholder="{t['ask_ph']}" aria-describedby="cc-ask-hint"></textarea>
+    <div class="searchrow">
+      <button class="btn" id="cc-ask-go" type="button">{t['ask_go']}</button>
+    </div>
+    <p class="hint" id="cc-ask-hint">{t['ask_hint']}</p>
+    <div id="cc-answer" hidden>
+      <p class="status" id="cc-answer-status" role="status" aria-live="polite"></p>
+      <div class="out" id="cc-answer-head" hidden>
+        <dl class="kv">
+          <dt>{t['ask_line']}</dt><dd><span id="cc-a-code" class="mono"></span></dd>
+          <dt>{t['ask_desc']}</dt><dd id="cc-a-desc"></dd>
+          <dt>{t['ask_estimate']}</dt><dd><span id="cc-a-headline"></span></dd>
+        </dl>
+        <p class="sub" id="cc-a-cite" style="margin-top:8px"></p>
+      </div>
+      <ul class="dlog" id="cc-answer-list"></ul>
+      <p class="status" id="cc-a-covers"></p>
+    </div>
+  </div>
   <div class="searchrow">
     <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}" aria-label="{t['code_label']}">
   </div>
@@ -597,6 +618,18 @@ PROJECTS = [
      eyebrow='Trade and customs', h1='Customs Compass', lede='Pick a commodity code, read the published rate with the gazette page it came from, and work out the customs value from invoice, freight and insurance. Add the lines of a shipment to one worksheet and take it away as a CSV. No duty total, no checkout.',
      tags=['Official data', 'No estimate'], t=dict(comp_title='What the border takes', demo_title='Tariff worksheet', src='customs.gov.eg',
         code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only lines read from the published tariff.',
+        ask_label='What are you importing?',
+        ask_ph='A code, a link, or the product in your own words — for example: wireless earbuds, 40 dollars, from China',
+        ask_go='Read it',
+        ask_hint='One box. A code, a product link or a description in words. It reads what you wrote and shows the line, the percentage and the money owed.',
+        ask_line='Tariff line',
+        ask_desc='Published description',
+        ask_estimate='What the border takes',
+        ask_reading='Reading it…',
+        ask_nolink='That link could not be read: the shop does not answer a request from a server, which is true of AliExpress and Temu. Paste the product title or description you can see on the page and it will read that instead.',
+        ask_noanswer='That could not be read as a product. Describe it in words, with the material or the use, and it will try again.',
+        ask_choice='Several published lines fit that. Pick one:',
+        ask_offline='The reading service did not answer. The code search below still works.',
         dest_label='Importing country',
         eg_note='Egypt: the full published schedule, 8,868 lines across 97 chapters, carrying 17,700 published rates, from the Egyptian Customs Authority, retrieved 17 December 2026. A lookup opens the authority’s own page.',
         comp_duty='Import duty', comp_vat='VAT',
@@ -645,6 +678,18 @@ PROJECTS = [
      eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع صفحة الجريدة اللي جه منها، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. مفيش إجمالي جمارك ومفيش دفع.',
      tags=['بيانات رسمية', 'من غير تقدير'], t=dict(comp_title='اللي الحدود بتاخده', demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
         code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
+        ask_label='بتستورد إيه؟',
+        ask_ph='كود، أو لينك، أو وصف المنتج بكلامك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
+        ask_go='اقراها',
+        ask_hint='خانة واحدة. كود، أو لينك منتج، أو وصف بالكلام. بيقرا اللي كتبته وبيوريك البند والنسبة والفلوس اللي عليك.',
+        ask_line='البند الجمركي',
+        ask_desc='الوصف المنشور',
+        ask_estimate='اللي الحدود بتاخده',
+        ask_reading='بيدوّر…',
+        ask_nolink='اللينك ده مقروش: الموقع مش بيرد على طلب من سيرفر، وده حال علي إكسبريس وتيمو. الصق اسم المنتج أو وصفه اللي شايفه في الصفحة وهو هيقرا ده بداله.',
+        ask_noanswer='ده مقروش كمنتج. اوصفه بالكلام، بالخامة أو الاستخدام، وهو هيحاول تاني.',
+        ask_choice='أكتر من بند منشور ينطبق على ده. اختار واحد:',
+        ask_offline='خدمة القراية مردّتش. البحث بالكود تحت لسه شغال.',
         dest_label='بلد الاستيراد',
         eg_note='مصر: التعريفة المنشورة كاملة، ٨٨٦٨ بند في ٩٧ فصل، فيهم ١٧٧٠٠ سعر منشور، من مصلحة الجمارك المصرية، اتقرت في ١٧ ديسمبر ٢٠٢٦. الاستعلام بيفتح صفحة المصلحة نفسها.',
      comp_duty='ضريبة الوارد', comp_vat='ضريبة القيمة المضافة',
@@ -1251,11 +1296,39 @@ I18N['customs']['ar'].update(dict(
 I18N['customs']['en'].update(dict(comp_outside='outside the levy and VAT base', comp_why='Why this number'))
 I18N['customs']['ar'].update(dict(comp_outside='خارج قاعدة الضريبة', comp_why='ليه الرقم ده'))
 I18N['customs']['en'].update(dict(comp_needs_cc='depends on engine capacity (cc)'))
+I18N['customs']['en'].update(dict(
+    ask_label='What are you importing?',
+    ask_ph='A code, a link, or the product in your own words — for example: wireless earbuds, 40 dollars, from China',
+    ask_go='Read it',
+    ask_hint='One box. A code, a product link or a description in words. It reads what you wrote and shows the line, the percentage and the money owed.',
+    ask_line='Tariff line',
+    ask_desc='Published description',
+    ask_estimate='What the border takes',
+    ask_reading='Reading it…',
+    ask_nolink='That link could not be read: the shop does not answer a request from a server, which is true of AliExpress and Temu. Paste the product title or description you can see on the page and it will read that instead.',
+    ask_noanswer='That could not be read as a product. Describe it in words, with the material or the use, and it will try again.',
+    ask_choice='Several published lines fit that. Pick one:',
+    ask_offline='The reading service did not answer. The code search below still works.'))
 I18N['customs']['en'].update(dict(comp_input_cc='engine capacity (cc)', comp_brackets='Brackets by engine capacity: {v}'))
+I18N['customs']['en'].update(dict(ask_total='{total} on a customs value of {value} ({pct}%)'))
 I18N['customs']['en'].update(dict(origin_under='rate under'))
 I18N['customs']['ar'].update(dict(origin_under='بموجب'))
 I18N['customs']['ar'].update(dict(comp_needs_cc='بيتوقف على سعة الموتور (cc)'))
+I18N['customs']['ar'].update(dict(
+    ask_label='بتستورد إيه؟',
+    ask_ph='كود، أو لينك، أو وصف المنتج بكلامك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
+    ask_go='اقراها',
+    ask_hint='خانة واحدة. كود، أو لينك منتج، أو وصف بالكلام. بيقرا اللي كتبته وبيوريك البند والنسبة والفلوس اللي عليك.',
+    ask_line='البند الجمركي',
+    ask_desc='الوصف المنشور',
+    ask_estimate='اللي الحدود بتاخده',
+    ask_reading='بيدوّر…',
+    ask_nolink='اللينك ده مقروش: الموقع مش بيرد على طلب من سيرفر، وده حال علي إكسبريس وتيمو. الصق اسم المنتج أو وصفه اللي شايفه في الصفحة وهو هيقرا ده بداله.',
+    ask_noanswer='ده مقروش كمنتج. اوصفه بالكلام، بالخامة أو الاستخدام، وهو هيحاول تاني.',
+    ask_choice='أكتر من بند منشور ينطبق على ده. اختار واحد:',
+    ask_offline='خدمة القراية مردّتش. البحث بالكود تحت لسه شغال.'))
 I18N['customs']['ar'].update(dict(comp_input_cc='سعة الموتور (cc)', comp_brackets='الشرائح حسب سعة الموتور: {v}'))
+I18N['customs']['ar'].update(dict(ask_total='{total} على قيمة جمركية {value} ({pct}%)'))
 
 # The defaults these pages fall back to when a dictionary is short. They are the
 # same words the page already shows, so the fallback can never disagree with it.

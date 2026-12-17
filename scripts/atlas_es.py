@@ -228,6 +228,18 @@ PROJECTS['customs'] = dict(name='Brújula aduanera', cat='Consulta del arancel e
   tags=['Datos oficiales', 'Sin estimaciones'],
   t=dict(comp_title='Lo que cobra la frontera', demo_title='Hoja de trabajo arancelaria', src='customs.gov.eg',
      code_label='Código de mercancía', code_ph='Elige un código verificado', code_hint='Solo líneas leídas del arancel publicado.',
+        ask_label='¿Qué vas a importar?',
+        ask_ph='Un código, un enlace o el producto con tus palabras',
+        ask_go='Léelo',
+        ask_hint='Una sola casilla. Un código, un enlace de producto o una descripción.',
+        ask_line='Línea arancelaria',
+        ask_desc='Descripción publicada',
+        ask_estimate='Lo que cobra la aduana',
+        ask_reading='Leyendo…',
+        ask_nolink='No se pudo leer ese enlace: la tienda no responde a una petición desde un servidor. Pega el título o la descripción que ves en la página.',
+        ask_noanswer='No se pudo leer como producto. Descríbelo con palabras, con el material o el uso.',
+        ask_choice='Varias líneas publicadas encajan. Elige una:',
+        ask_offline='El servicio de lectura no respondió. La búsqueda por código sigue funcionando.',
      inv='Valor de la factura (EGP)', frt='Transporte (EGP)', ins='Seguro (EGP)',
      rate_title='Tipo publicado para este código', r_code='Código', r_desc='Descripción', r_rate='Tipo de importación ordinario',
      r_eff='Boletín vigente desde', r_seen='Tipo leído el',
@@ -537,5 +549,21 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='fuera de la base del impuesto y del IVA', comp_why='Por qué esta cifra'))
 I18N['customs'].update(dict(comp_needs_cc='depende de la cilindrada (cc)'))
+I18N['customs'].update(dict(
+    ask_label='¿Qué vas a importar?',
+    ask_ph='Un código, un enlace o el producto con tus palabras — por ejemplo: auriculares inalámbricos, 40 dólares, de China',
+    ask_go='Léelo',
+    ask_hint='Una sola casilla. Un código, un enlace de producto o una descripción. Lee lo que escribiste y muestra la línea, el porcentaje y el dinero que se debe.',
+    ask_line='Línea arancelaria',
+    ask_desc='Descripción publicada',
+    ask_estimate='Lo que cobra la aduana',
+    ask_reading='Leyendo…',
+    ask_nolink='No se pudo leer ese enlace: la tienda no responde a una petición desde un servidor, y eso pasa con AliExpress y Temu. Pega el título o la descripción del producto que ves en la página y leerá eso.',
+    ask_noanswer='No se pudo leer como producto. Descríbelo con palabras, con el material o el uso, y lo intentará otra vez.',
+    ask_choice='Varias líneas publicadas encajan. Elige una:',
+    ask_offline='El servicio de lectura no respondió. La búsqueda por código de abajo sigue funcionando.',
+))
+
 I18N['customs'].update(dict(comp_input_cc='la cilindrada (cc)', comp_brackets='Tramos según la cilindrada: {v}'))
+I18N['customs'].update(dict(ask_total='{total} sobre un valor en aduana de {value} ({pct}%)'))
 I18N['customs'].update(dict(origin_under='tasa según'))

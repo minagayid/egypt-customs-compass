@@ -229,6 +229,18 @@ PROJECTS['customs'] = dict(name='Zollkompass', cat='Ägyptischer Zolltarif',
   tags=['Amtliche Daten', 'Keine Schätzung'],
   t=dict(comp_title='Was die Grenze erhebt', demo_title='Zolltarif-Arbeitsblatt', src='customs.gov.eg',
      code_label='Warennummer', code_ph='Geprüfte Nummer wählen', code_hint='Nur Positionen aus dem veröffentlichten Tarif.',
+        ask_label='Was importieren Sie?',
+        ask_ph='Ein Code, ein Link oder das Produkt in Ihren Worten',
+        ask_go='Lesen',
+        ask_hint='Ein Feld. Ein Code, ein Produktlink oder eine Beschreibung.',
+        ask_line='Tarifposition',
+        ask_desc='Veröffentlichte Beschreibung',
+        ask_estimate='Was der Zoll nimmt',
+        ask_reading='Wird gelesen…',
+        ask_nolink='Der Link konnte nicht gelesen werden: Der Shop antwortet keiner Anfrage von einem Server. Fügen Sie den Produkttitel oder die Beschreibung ein.',
+        ask_noanswer='Das ließ sich nicht als Produkt lesen. Beschreiben Sie es mit Worten.',
+        ask_choice='Mehrere veröffentlichte Positionen passen. Wählen Sie eine:',
+        ask_offline='Der Lesedienst hat nicht geantwortet. Die Codesuche funktioniert weiter.',
      inv='Rechnungswert (EGP)', frt='Fracht (EGP)', ins='Versicherung (EGP)',
      rate_title='Veröffentlichter Satz für diese Nummer', r_code='Nummer', r_desc='Beschreibung', r_rate='Ordentlicher Einfuhrzollsatz',
      r_eff='Amtsblatt gültig ab', r_seen='Satz gelesen am',
@@ -538,5 +550,21 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='außerhalb der Abgabe- und Mehrwertsteuerbasis', comp_why='Warum diese Zahl'))
 I18N['customs'].update(dict(comp_needs_cc='abhängig vom Hubraum (cc)'))
+I18N['customs'].update(dict(
+    ask_label='Was importieren Sie?',
+    ask_ph='Ein Code, ein Link oder das Produkt in Ihren Worten — zum Beispiel: kabellose Ohrhörer, 40 Dollar, aus China',
+    ask_go='Lesen',
+    ask_hint='Ein Feld. Ein Code, ein Produktlink oder eine Beschreibung. Es liest, was Sie geschrieben haben, und zeigt die Position, den Prozentsatz und den geschuldeten Betrag.',
+    ask_line='Tarifposition',
+    ask_desc='Veröffentlichte Beschreibung',
+    ask_estimate='Was der Zoll nimmt',
+    ask_reading='Wird gelesen…',
+    ask_nolink='Der Link konnte nicht gelesen werden: Der Shop antwortet keiner Anfrage von einem Server, das gilt für AliExpress und Temu. Fügen Sie den Produkttitel oder die Beschreibung ein, die Sie auf der Seite sehen.',
+    ask_noanswer='Das ließ sich nicht als Produkt lesen. Beschreiben Sie es mit Worten, mit Material oder Verwendung.',
+    ask_choice='Mehrere veröffentlichte Positionen passen. Wählen Sie eine:',
+    ask_offline='Der Lesedienst hat nicht geantwortet. Die Codesuche unten funktioniert weiter.',
+))
+
 I18N['customs'].update(dict(comp_input_cc='den Hubraum (cc)', comp_brackets='Staffel nach Hubraum: {v}'))
+I18N['customs'].update(dict(ask_total='{total} auf einen Zollwert von {value} ({pct}%)'))
 I18N['customs'].update(dict(origin_under='Satz nach'))

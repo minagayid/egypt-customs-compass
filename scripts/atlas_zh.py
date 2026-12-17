@@ -227,6 +227,18 @@ PROJECTS['customs'] = dict(name='海关指南针', cat='埃及关税税率',
   tags=['官方数据', '不作估算'],
   t=dict(comp_title='边境收取什么', demo_title='关税工作表', src='customs.gov.eg',
      code_label='商品编码', code_ph='选择已核对的编码', code_hint='只包含从已公布税则中读到的行。',
+        ask_label='你要进口什么？',
+        ask_ph='一个编码、一个链接，或用你自己的话描述商品',
+        ask_go='读取',
+        ask_hint='只有一个输入框。编码、商品链接或文字描述。',
+        ask_line='税则行',
+        ask_desc='公布的描述',
+        ask_estimate='海关收取的费用',
+        ask_reading='正在读取…',
+        ask_nolink='无法读取该链接：商店不回应来自服务器的请求。请粘贴页面上看到的商品标题或描述。',
+        ask_noanswer='无法将其作为商品读取。请用文字描述。',
+        ask_choice='有多个公布的税则行符合。请选择一个：',
+        ask_offline='读取服务没有响应。编码搜索仍然可用。',
      inv='发票金额（EGP）', frt='运费（EGP）', ins='保险（EGP）',
      rate_title='该编码的已公布税率', r_code='编码', r_desc='描述', r_rate='普通进口税率',
      r_eff='公报生效日期', r_seen='税率读取于',
@@ -536,5 +548,21 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='在收费与增值税基数之外', comp_why='为什么是这个数字'))
 I18N['customs'].update(dict(comp_needs_cc='取决于发动机排量（cc）'))
+I18N['customs'].update(dict(
+    ask_label='你要进口什么？',
+    ask_ph='一个编码、一个链接，或用你自己的话描述商品——例如：无线耳机，40 美元，来自中国',
+    ask_go='读取',
+    ask_hint='只有一个输入框。编码、商品链接或文字描述。它读取你写的内容，给出税则行、百分比和应缴金额。',
+    ask_line='税则行',
+    ask_desc='公布的描述',
+    ask_estimate='海关收取的费用',
+    ask_reading='正在读取…',
+    ask_nolink='无法读取该链接：商店不回应来自服务器的请求，AliExpress 和 Temu 都是这样。请粘贴页面上看到的商品标题或描述。',
+    ask_noanswer='无法将其作为商品读取。请用文字描述，说明材料或用途。',
+    ask_choice='有多个公布的税则行符合。请选择一个：',
+    ask_offline='读取服务没有响应。下方的编码搜索仍然可用。',
+))
+
 I18N['customs'].update(dict(comp_input_cc='发动机排量（cc）', comp_brackets='按发动机排量分档：{v}'))
+I18N['customs'].update(dict(ask_total='{total}，海关价值 {value}（{pct}%）'))
 I18N['customs'].update(dict(origin_under='税率依据'))

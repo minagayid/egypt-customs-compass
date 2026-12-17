@@ -1,0 +1,79 @@
+// POST /api/customs/estimate
+//
+//   { "input": "<code | description | link>", "kind": "code|text|link|image",
+//     "image": "data:image/jpeg;base64,...",
+//     "value": { "invoice": 0, "freight": 0, "insurance": 0, "currency": "EGP" } }
+//
+// Returns the tariff line, the percentage it carries, and the amount owed on the
+// value given. Nothing is stored, nothing is sent anywhere except the page or
+// the model used to read a link or a photograph.
+//
+// The tariff is read from the store the site already publishes; only the
+// heading wording and the two word lists are shipped alongside this route.
+
+import { createClassifier } from '../../../lib/customs/classify.mjs';
+import { createHttpStore } from '../../../lib/customs/store.mjs';
+import { handleEstimate } from '../../../lib/customs/handler.mjs';
+
+let ready = null;
+
+async function loadJson(url) {
+  const res = await fetch(url, { cf: { cacheTtl: 86400, cacheEverything: true } });
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function engine(origin) {
+  if (!ready) {
+    ready = (async () => {
+      const base = `${origin}/data/customs`;
+      const [headings, aliases, bilingual] = await Promise.all([
+        loadJson(`${base}/headings.json`),
+        loadJson(`${base}/aliases.json`),
+        loadJson(`${base}/bilingual.json`),
+      ]);
+      const getChapter = createHttpStore({ baseUrl: origin, headings: headings.headings });
+      return {
+        classifier: createClassifier({ headings: headings.headings, aliases, bilingual, getChapter }),
+        getChapter,
+      };
+    })();
+  }
+  return ready;
+}
+
+const json = (body, status = 200) => new Response(JSON.stringify(body, null, 2), {
+  status,
+  headers: {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  },
+});
+
+export async function onRequestPost({ request, env }) {
+  const origin = new URL(request.url).origin;
+  const type = request.headers.get('content-type') || '';
+  if (!/application\/json/i.test(type)) return json({ ok: false, error: { code: 'bad_content_type', message: 'send application/json' } }, 415);
+
+  const raw = await request.text();
+  if (raw.length > 3 * 1024 * 1024) return json({ ok: false, error: { code: 'too_large', message: 'the request is too large' } }, 413);
+
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ ok: false, error: { code: 'bad_json', message: 'the body is not JSON' } }, 400); }
+
+  try {
+    const { classifier, getChapter } = await engine(origin);
+    const answer = await handleEstimate(body, { classifier, getChapter, env });
+    return json(answer, answer.ok ? 200 : 422);
+  } catch (e) {
+    return json({ ok: false, error: { code: 'engine_failed', message: 'the engine could not answer' } }, 500);
+  }
+}
+
+export async function onRequestGet() {
+  return json({
+    ok: false,
+    error: { code: 'method', message: 'POST a JSON body: { "input": "iPhone 15" }' },
+  }, 405);
+}

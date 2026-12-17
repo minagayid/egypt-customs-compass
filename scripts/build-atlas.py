@@ -277,6 +277,13 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             for path in sorted(store_dir.rglob('*.json')):
                 z.write(path, 'data/tariffs/' + store['path'] + '/' + str(path.relative_to(store_dir)))
 
+    # The engine's word lists: heading wording, consumer aliases, the English to
+    # Arabic bridge. The route fetches these from /data/customs/.
+    customs_data = root / 'data' / 'customs'
+    if customs_data.is_dir():
+        for path in sorted(customs_data.glob('*.json')):
+            z.write(path, 'data/customs/' + path.name)
+
     drugs = root / 'data' / 'drugs'
     if drugs.is_dir():
         for store_dir in sorted(p for p in drugs.iterdir() if p.is_dir()):
