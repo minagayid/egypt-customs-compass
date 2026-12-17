@@ -287,9 +287,24 @@
     if (!text) return { ok: true, value: 0, empty: true };
     text = text.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
                .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+               /* The Arabic decimal and thousands separators are part of the input
+                  language, not typos. */
+               .replace(/\u066B/g, '.').replace(/\u066C/g, ',')
                .replace(/[\s\u00A0\u202F]/g, '');
-    if (!/^[0-9][0-9,]*(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'invalid' };
-    var v = Number(text.replace(/,/g, ''));
+    /* A comma is a thousands separator only where it groups three digits.
+       "1,2" is not 12: it is ambiguous, and this page refuses rather than
+       inventing a number ten times too large. */
+    var hasDot = text.indexOf('.') !== -1;
+    var hasComma = text.indexOf(',') !== -1;
+    if (hasComma) {
+      var grouped = /^[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$/.test(text);
+      if (!grouped) return { ok: false, code: 'ambiguous' };
+      text = text.replace(/,/g, '');
+    } else if (hasDot && !/^[0-9]+(\.[0-9]+)?$/.test(text)) {
+      return { ok: false, code: 'invalid' };
+    }
+    if (!/^[0-9]+(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'invalid' };
+    var v = Number(text);
     if (!isFinite(v)) return { ok: false, code: 'invalid' };
     if (v > MAX_AMOUNT) return { ok: false, code: 'too_large' };
     return { ok: true, value: round2(v) };
@@ -538,9 +553,30 @@
     mcount.textContent = open ? fmt(t.missing, { n: open }) : t.allset;
   }
 
+  function marketSubtotal(market) {
+    return sheet.reduce(function (a, r) {
+      return (r.jurisdiction || 'unknown') === market ? a + (Number(r.cif) || 0) : a;
+    }, 0);
+  }
+  /* A row with no market was priced against no schedule we can name, so it is
+     not added to a total that says what the sheet is worth. It stays in the
+     sheet, counted and named, and the label says it is out. */
+  function knownRows() {
+    return sheet.filter(function (r) { return r.jurisdiction && r.jurisdiction !== 'unknown'; });
+  }
   function sheetTotalNow() {
-    var total = sheet.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
-    sheetTotal.textContent = money(total);
+    var known = knownRows();
+    var total = known.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
+    var markets = {};
+    known.forEach(function (r) { markets[r.jurisdiction] = 1; });
+    var span = Object.keys(markets).length > 1;
+    /* Rows priced against different countries are different questions. The
+       number is still shown, but when it spans more than one market the label
+       says so, and each market's own subtotal sits in its heading. */
+    var out = sheet.length - known.length;
+    sheetTotal.textContent = money(total) +
+      (span ? ' ' + L('total_all_markets', '(all markets)') : '') +
+      (out ? ' ' + fmt(L('total_excl_unknown', '\u00b7 {n} with no market, not counted'), { n: counted(out, 'rows') }) : '');
     sheetCount.textContent = String(sheet.length);
   }
   function sheetRows() {
@@ -553,9 +589,10 @@
       var head = '';
       if (market !== lastMarket) {
         lastMarket = market;
-        head = '<div class="smarket"><b>' + esc(market === 'unknown'
-          ? L('sheet_unknown', 'Market unknown (saved before the sheet recorded markets)')
-          : market) + '</b></div>';
+        var headLabel = market === 'unknown'
+          ? L('sheet_unknown', 'Market unknown (saved before the sheet recorded markets)') + ' \u2014 ' + L('not_in_total', 'not in the total')
+          : market;
+        head = '<div class="smarket"><b>' + esc(headLabel) + '</b> <span class="mono">' + esc(money(marketSubtotal(market))) + ' EGP</span></div>';
       }
       /* Every row says which market, which column of that schedule and which
          date it came from: two rows priced against two countries are not the
@@ -570,7 +607,14 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.addEventListener('click', function () {
-        sheet = readSheet(); sheet.splice(i, 1); saveSheet(); sheetRows();
+        sheet = readSheet(); sheet.splice(i, 1);
+        var okRemove = saveSheet();
+        sheetRows();
+        if (!okRemove) {
+          status.textContent = L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.');
+          status.setAttribute('data-state', 'error');
+          return;
+        }
         status.textContent = L('removed', 'Line removed.'); status.setAttribute('data-state', '');
       });
       li.appendChild(b);
@@ -587,7 +631,11 @@
           return;
         }
         sheet[i].cif = p.value;
-        saveSheet(); sheetTotalNow();
+        var okEdit = saveSheet();
+        sheetTotalNow();
+        if (!okEdit) {
+          setStatus(L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.'), 'error');
+        }
       });
     });
     sheetTotalNow();
@@ -617,8 +665,10 @@
                  csvCell(row.code), csvCell(row.en), csvCell(rate), csvCell(row.currency) || 'EGP',
                  Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff)]);
     });
-    var total = sheet.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
-    rows.push(['', '', '', '', 'TOTAL customs value (duties are not summed here)', '', 'EGP', total.toFixed(2), '', '', '']);
+    var known = knownRows();
+    var total = known.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
+    rows.push(['', '', '', '', L('csv_total', 'TOTAL customs value (duties are not summed here; rows with no market are not in this total)'),
+      '', 'EGP', total.toFixed(2), '', '', '']);
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n') + '\r\n';
@@ -631,8 +681,15 @@
     if (selected) {
       lines.push('Commodity code: ' + selected.code + ' — ' + label(selected));
       lines.push('Published ordinary import rate: ' + (selected.rateLabel != null ? selected.rateLabel : selected.rate + '%'));
-      lines.push('Gazette: ' + selected.year + ', page ' + selected.page + ', effective ' + selected.eff);
-      lines.push('Rate read on: 2026-12-12');
+      /* "Gazette: , page ," told a reader the fields were empty rather than
+         absent, and the read date was typed in once and left behind by the next
+         release. */
+      if (selected.year || selected.page) {
+        lines.push('Gazette: ' + [selected.year,
+          selected.page ? 'page ' + selected.page : '',
+          selected.eff ? 'effective ' + selected.eff : ''].filter(Boolean).join(', '));
+      }
+      if (selected.read_on) lines.push('Rate read on: ' + selected.read_on);
       lines.push('Tariff record: ' + tariffUrl(selected));
       if (gazetteUrl(selected)) lines.push('Gazette page: ' + gazetteUrl(selected));
     } else {
@@ -666,6 +723,22 @@
   if (addBtn) addBtn.addEventListener('click', function () {
     if (sheetBox) sheetBox.open = true;
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
+    /* The line's own amounts are checked before anything is stored. Adding a row
+       from a negative invoice used to store the freight and insurance as if the
+       invoice were zero, and report success. */
+    var badField = ['cc-inv', 'cc-frt', 'cc-ins'].filter(function (id) {
+      var el = document.getElementById(id);
+      return el && !parseAmount(el.value).ok;
+    });
+    if (badField.length) {
+      badField.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.setAttribute('aria-invalid', 'true');
+      });
+      status.textContent = L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.');
+      status.setAttribute('data-state', 'error');
+      return;
+    }
     var cif = cifEgp();
     if (cif == null) {
       status.textContent = L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.');
@@ -776,6 +849,7 @@
        so markup here would surface as escaped tags on the page. */
     var digits = value.toLocaleString('en-US');
     if (LANG === 'ar') {
+      if (kind === 'rows') return digits + ' ' + (value === 1 ? 'صف' : 'صفوف');
       if (kind === 'lines') return digits + ' بند';
       if (kind === 'rates') return digits + ' سعر منشور';
       if (kind === 'chapters') {
@@ -858,6 +932,36 @@
       .trim();
   }
 
+  /* The authority's lookup prints the VAT label as "ضريبة قيمه مضافه" and the
+     correct Arabic is "ضريبة القيمة المضافة". The correction is made where the
+     label is printed, so the stored row keeps the publisher's own text. */
+  function arSpelling(text) {
+    return String(text == null ? '' : text)
+      .replace(/ضريبه?\s+قيمه?\s+مضافه/g, 'ضريبة القيمة المضافة');
+  }
+  /* One numeral system in the interface: a sentence that prints "19,303" beside
+     "١٧ ديسمبر" is read as two different numbers by everyone who stops to look.
+     ISO dates stay Latin, and Arabic-Indic digits in a label we print become
+     Latin ones. */
+  function latinDigits(text) {
+    return String(text == null ? '' : text)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/\u066B/g, '.').replace(/\u066C/g, ',');
+  }
+  /* A store covers 96 chapters; listing them all put 700 characters in the
+     status line. A range says the same thing. */
+  function chapterSpan(list) {
+    var nums = (list || []).map(String).sort();
+    if (!nums.length) return '';
+    var out = [], start = nums[0], prev = nums[0];
+    for (var i = 1; i <= nums.length; i += 1) {
+      var cur = nums[i];
+      if (cur && Number(cur) === Number(prev) + 1) { prev = cur; continue; }
+      out.push(start === prev ? start : start + '-' + prev);
+      start = cur; prev = cur;
+    }
+    return out.join(', ');
+  }
   function componentsHtml(rows, code, regime) {
     /* Only the duty of the column the card is showing. A United States line
        carries a General (MFN) duty and a Column 2 duty under one code, so
@@ -897,7 +1001,7 @@
       if (row.component_label_ar && arNorm(row.component_label_ar) !== plainName) arParts.push(row.component_label_ar);
       if (row.regime === 'preferential' && row.origin_scope) arParts.push(row.origin_scope);
       var authority = arParts.length
-        ? '<span dir="rtl" lang="ar">' + esc(arParts.join(' — ')) + '</span>' : '';
+        ? '<span dir="rtl" lang="ar">' + esc(arSpelling(arParts.join(' — '))) + '</span>' : '';
       /* A bracket schedule is not a rate. Printing "2.5% / 1.75% / 1% / 0.25%"
          invites a reader to pick one, so a line that needs an input says what it
          needs and keeps the brackets in the disclosure. */
@@ -927,8 +1031,12 @@
       if (row.base_note_ar) detail.push('<p dir="rtl" lang="ar" class="sub">' + esc(row.base_note_ar) + '</p>');
       /* Only this component's own citation: completeness_detail lists every
          charge the line excludes, and its citations belong to those rows. */
-      var cite = row.legal_citation || row.legal_citation_ar;
-      if (cite) detail.push('<p class="sub" style="font-size:11.5px">' + esc(cite) + '</p>');
+      /* The Arabic citation sits in the store beside the English one. It was
+         the last English sentence under an Arabic card. */
+      var cite = LANG === 'ar'
+        ? (row.legal_citation_ar || row.legal_citation)
+        : row.legal_citation;
+      if (cite) detail.push('<p class="sub" style="font-size:11.5px">' + esc(latinDigits(cite)) + '</p>');
       var more = detail.length
         ? '<details style="margin-top:2px"><summary style="font-size:11.5px;cursor:pointer">' +
           esc(L('comp_why', 'Why this number')) + '</summary>' + detail.join('') + '</details>'
@@ -1048,6 +1156,13 @@
     if (askBox) askBox.hidden = true;
     rateBox.hidden = true; actions.hidden = true; list.innerHTML = ''; search.value = '';
     var store = storeFor(code);
+    /* The badge under the title names the publisher of the schedule on screen.
+       It said customs.gov.eg over a United States HTS line. */
+    var hostEl = document.getElementById('cc-host');
+    if (hostEl) {
+      hostEl.textContent = store && store.release && store.release.source_url
+        ? String(store.release.source_url).replace(/^https?:\/\//, '').split('/')[0] : '';
+    }
     legacySample = (code === 'EG' && !storeFor(code));
     if (legacySample) {
       if (valueBlock) valueBlock.hidden = false;
@@ -1174,8 +1289,11 @@
     document.getElementById('cc-r-origin').innerHTML = originHtml(row);
     document.getElementById('cc-l-status').hidden = false;
     document.getElementById('cc-r-status').hidden = false;
-    document.getElementById('cc-r-status').innerHTML = whenHtml(row);
-    var html = esc(row.legal_citation);
+    /* The card already prints the effective date one row up, so the status says
+       the state and not the same date a third time. */
+    document.getElementById('cc-r-status').textContent = row.effective_from > today
+      ? L('in_force_short', 'Not yet in force') : L('in_force', 'In force');
+    var html = esc(latinDigits(LANG === 'ar' ? (row.legal_citation_ar || row.legal_citation) : row.legal_citation));
     if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
     html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
     document.getElementById('cc-r-links').innerHTML = keepDates(html);
@@ -1195,6 +1313,7 @@
       year: '',
       page: '',
       eff: row.effective_from || '',
+      read_on: (store.release && store.release.as_of_date) || '',
       cif: 0
     };
     actions.hidden = false;
@@ -1215,10 +1334,15 @@
         n: Number(store.counts.lines).toLocaleString('en-US'),
         /* Plain text: fmt() escapes its values, so markup here would print literally. The
            list reads in RTL order for an Arabic reader, which is the order it was built in. */
-        chapters: (store.chapters || []).join(', ')
+        chapters: chapterSpan(store.chapters)
       }), 'warn');
       return;
     }
+    /* Seven to ten seconds on a phone with nothing on screen reads as a page
+       that did nothing. The status says what is happening before the request
+       leaves. */
+    list.innerHTML = '';
+    setStatus(L('store_loading', 'Reading the chapter\u2026'), 'load');
     fetch('/data/tariffs/' + store.path + '/chapters/ch-' + chapter + '.json', { credentials: 'omit' })
       .then(function (response) { if (!response.ok) throw new Error('unavailable'); return response.json(); })
       .then(function (rows) {
@@ -1259,12 +1383,12 @@
         /* Opening the card on its own is only safe when the typed code names one
            line: a shorter code is a heading, and opening its first child would
            answer a question the reader did not ask. */
-        if (autoPick) {
-          var codes = {};
-          hits.forEach(function (r) { codes[r.national_code] = 1; });
-          if (Object.keys(codes).length === 1) paintStore(hits[0], store, parent, rows);
-        }
-        setStatus(fmt(L('matches', ''), { n: counted(hits.length, 'matches') }), 'ok');
+        var codes = {};
+        hits.forEach(function (r) { codes[r.national_code] = 1; });
+        if (autoPick && Object.keys(codes).length === 1) paintStore(hits[0], store, parent, rows);
+        /* Duty and VAT are two rows of one code, so they are one tariff line:
+           counting rows printed "2 matching lines" over a single line. */
+        setStatus(fmt(L('matches', ''), { n: counted(Object.keys(codes).length, 'matches') }), 'ok');
       })
       .catch(function () { setStatus(L('not_found', ''), 'warn'); });
   }
@@ -1329,12 +1453,24 @@
   var confirmBox = document.getElementById('cc-a-confirm');
   var confirmText = document.getElementById('cc-a-confirm-text');
   var confirmGo = document.getElementById('cc-a-confirm-go');
+  var confirmNo = document.getElementById('cc-a-confirm-no');
   var exclBox = document.getElementById('cc-a-excludes');
   var exclList = document.getElementById('cc-a-excludes-list');
   var pendingMoney = null;
   if (confirmGo) confirmGo.addEventListener('click', function () {
     if (pendingMoney && pendingMoney.answer) showMoney(pendingMoney.answer);
     pendingMoney = null;
+  });
+  /* A line matched from words is a guess, and until now the only button on the
+     guess was "yes". Refusing it clears the match and asks for the code. */
+  if (confirmNo) confirmNo.addEventListener('click', function () {
+    pendingMoney = null;
+    if (confirmBox) confirmBox.hidden = true;
+    askClear();
+    if (askBox) askBox.hidden = true;
+    if (askHead) askHead.hidden = true;
+    if (askEl) { askEl.value = ''; askEl.focus(); }
+    askSay(L('confirm_no_done', 'Nothing was accepted. Type the code if you know it, or describe the product again in different words.'), 'warn');
   });
 
   function askSay(msg, state) {
@@ -1408,7 +1544,7 @@
     var currency = est.currency || 'EGP';
     comps.forEach(function (c) {
       var li = document.createElement('li');
-      var name = LANG === 'ar' ? (c.label_ar || c.category_en || '') : (c.category_en || c.label_ar || '');
+      var name = latinDigits(arSpelling(LANG === 'ar' ? (c.label_ar || c.category_en || '') : (c.category_en || c.label_ar || '')));
       var shown = isArabic(name) ? '<span dir="rtl" lang="ar">' + esc(name) + '</span>' : esc(name);
       if (c.status !== 'applied') {
         li.innerHTML = shown + ' \u00b7 ' + esc(L('ask_not_priced', 'not priced in this answer'));
@@ -1483,11 +1619,23 @@
           pct: bdi(est.total_percent_of_customs_value != null ? String(est.total_percent_of_customs_value) : '—')
         });
         head.innerHTML = totalAr + (est.complete === false ? ' ' + esc(L('ask_partial', '')) : '');
+      } else if (LANG === 'ar') {
+        head.innerHTML = arRateHeadline(answer, line);
       } else {
         head.textContent = answer.headline || '';
       }
     }
-    if (cite) cite.innerHTML = keepDates(esc(line.citation || '') + (line.effective_from ? ' \u00b7 ' + line.effective_from : ''));
+    if (cite) {
+      /* The one sentence of provenance under the answer, in the page's language;
+         and the date is added only when the citation does not carry it, because
+         "... (read 2026-12-17) · 2026-12-17" printed it twice. */
+      var citeText = latinDigits(LANG === 'ar' ? (line.citation_ar || line.citation || '') : (line.citation || ''));
+      /* A citation that already carries a date carries it in its own language
+         ("(read 2026-12-17)" in English, "(اتقرا في 17 ديسمبر 2026)" in Arabic),
+         so any year in it means the date is already said once. */
+      var extra = line.effective_from && !/\d{4}/.test(citeText) ? ' \u00b7 ' + line.effective_from : '';
+      cite.innerHTML = keepDates(esc(citeText + extra));
+    }
     /* The rate the answer actually used, printed with the publisher and the
        date it belongs to. It is the same rate the value block shows, because
        both read one cached answer, but the number beside the money is the one
@@ -1586,10 +1734,49 @@
     }
     if (askCovers) askCovers.textContent = LANG === 'ar' ? '' : (answer.covers || '');
   }
+  /* The engine's sentence is English. On the Arabic page it was the one line
+     that said what the border takes, printed untranslated: "Line 6109100000:
+     Import duty (ضريبة الوارد) 40%, VAT (ضريبة قيمه مضافه) 14%". Built here from
+     the same parts the English sentence is built from. */
+  function arRateHeadline(answer, line) {
+    var code = String((line && line.code) || '');
+    var parts = ((answer.rates && answer.rates.parts) || []).filter(function (p) { return p.applied; });
+    var head = esc('البند ') + '<bdi dir="ltr" style="white-space:nowrap">' + esc(code) + '</bdi>';
+    if (!parts.length) return head + esc('. مفيش سعر عليه ينفع كنسبة من القيمة.');
+    var items = parts.map(function (p) {
+      var name = p.category_en === 'Import duty' ? L('comp_duty', 'Import duty')
+        : p.category_en === 'VAT' ? L('comp_vat', 'VAT')
+        : (p.label_ar || p.category_en || '');
+      var rate = p.percent == null ? String(p.rate_text || '') : String(p.percent) + '%';
+      return esc(arSpelling(name)) + ' ' + bdi(rate);
+    });
+    return head + esc(': ') + items.join(esc('، ')) + '.';
+  }
+  var askSeq = 0;
   function askSubmit() {
     if (!askEl) return;
     var text = String(askEl.value || '').trim();
     if (!text) { askSay(L('ask_hint', ''), 'warn'); return; }
+    /* The box is on every country and outside Egypt it did nothing: the request
+       went to an engine that prices Egypt only and the reader got a sentence
+       about typing a code. A code now reads that market's own store, and words
+       say plainly that descriptions are read for Egypt only. */
+    if (String(mode).toUpperCase() !== 'EG') {
+      var typedDigits = String(text).replace(/[^0-9]/g, '');
+      var bare = String(text).replace(/[\s-]/g, '');
+      var other = storeFor(mode);
+      var country = other ? (LANG === 'ar' ? other.name_ar : other.name_en) : mode;
+      if (/^[0-9]{6,10}$/.test(typedDigits) && typedDigits === bare) {
+        if (search) search.value = typedDigits;
+        if (askHead) askHead.hidden = true;
+        if (askBox) askBox.hidden = true;
+        askSay(fmt(L('ask_other_code', ''), { country: country }), 'ok');
+        lookupStore(true);
+        return;
+      }
+      askSay(fmt(L('ask_other_words', ''), { country: country }), 'warn');
+      return;
+    }
     /* A foreign value with no rate is not sent: the answer would have to guess,
        and this page does not guess. Read the rate first, then ask again. */
     if (fx.base !== 'EGP' && !(fx.rate > 0)) {
@@ -1606,6 +1793,7 @@
       return;
     }
     askSay(L('ask_reading', 'Reading it…'), '');
+    var seq = ++askSeq;
     fetch('/api/customs/estimate', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -1618,6 +1806,9 @@
         value: { invoice: amounts.value.invoice, freight: amounts.value.freight, insurance: amounts.value.insurance, currency: fx.base }
       })
     }).then(function (r) { return r.json(); }).then(function (j) {
+      /* The newest question wins. A slower, older answer used to land last and
+         put a stale number under a newer one. */
+      if (seq !== askSeq) return;
       if (j && j.ok) { askRender(j); return; }
       var err = (j && j.error) || {};
       if (askBox) askBox.hidden = false;

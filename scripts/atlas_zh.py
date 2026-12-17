@@ -442,8 +442,11 @@ PROJECTS['customs']['t'].update(dict(
     r_eff_store="生效日期",
     r_origin="原产地范围",
     r_rate_pref="优惠税率",
+    total_all_markets="(所有市场)",
     confirm_q="你输入的是文字，因此为你匹配了这一行：{code} — {desc}。这是你要进口的东西吗？",
     confirm_yes="是，就是这一行",
+    confirm_no='不是，不是这一行',
+    download_btn='下载此行说明（.txt）',
     excl_title="这个估算不包含什么",
     estimate_kind="根据已公布税则行做的估算。它不是申报，也不是归类裁定。",
     sheet_local="只保存在此设备上的这个浏览器里。用完后请用下面的按钮清除。",
@@ -491,8 +494,10 @@ I18N['customs'].update(dict(
     r_eff_store="生效日期",
     r_origin="原产地范围",
     r_rate_pref="优惠税率",
+    total_all_markets="(所有市场)",
     confirm_q="你输入的是文字，因此为你匹配了这一行：{code} — {desc}。这是你要进口的东西吗？",
     confirm_yes="是，就是这一行",
+    confirm_no='不是，不是这一行',
     excl_title="这个估算不包含什么",
     estimate_kind="根据已公布税则行做的估算。它不是申报，也不是归类裁定。",
     sheet_local="只保存在此设备上的这个浏览器里。用完后请用下面的按钮清除。",
@@ -801,3 +806,19 @@ I18N['innovator'].update(dict(cc_secs='{n} 秒'))
 I18N['innovator'].update(dict(ai_fail='模型没有回应。没有写出任何内容。'))
 I18N['innovator'].update(dict(cc_too_few='只有 {n} 个构想引用了你勾选的记录，需要三个。请勾选有全文的记录后再试。'))
 I18N['innovator'].update(dict(cc_model_failed='模型调用失败，没有写出任何构想。请稍后再试。'))
+
+
+I18N['customs'].update(dict(
+    store_loading='正在读取章节…',
+    total_excl_unknown='· {n} 行无市场，未计入',
+    not_in_total='不计入合计',
+    rows_one='行',
+    rows_many='行',
+    in_force_short='尚未生效',
+    ask_head_line='税则号 {code}：{list}。',
+    ask_head_none='税则号 {code}。其中没有可按价值百分比表示的税率。',
+    ask_other_code='{country}：该编码的公布税率见下方。费用和合计只按埃及计算。',
+    ask_other_words='{country} 在此框中读取商品编码。文字和链接只按埃及读取：请输入编码，或使用下方搜索。',
+    confirm_no_done='未接受任何结果。知道编码就请输入，或用不同的说法重新描述产品。',
+    csv_total='合计完税价格（此处不累加关税；无市场的行不计入此合计）',
+))

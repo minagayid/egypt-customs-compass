@@ -442,8 +442,11 @@ PROJECTS['customs']['t'].update(dict(
     r_eff_store="En vigueur depuis",
     r_origin="Portée d’origine",
     r_rate_pref="Taux préférentiel",
+    total_all_markets="(tous les marchés)",
     confirm_q="Vous avez écrit des mots, donc cette ligne a été rapprochée pour vous : {code} — {desc}. Est-ce bien ce que vous importez ?",
     confirm_yes="Oui, c’est cette ligne",
+    confirm_no="Non, ce n'est pas la ligne",
+    download_btn='Télécharger la note de cette ligne (.txt)',
     excl_title="Ce que cette estimation ne couvre pas",
     estimate_kind="Une estimation à partir de la ligne publiée. Ce n’est ni une déclaration ni une décision.",
     sheet_local="Enregistré dans ce navigateur seulement, sur cet appareil. Effacez-le avec le bouton ci-dessous.",
@@ -491,8 +494,10 @@ I18N['customs'].update(dict(
     r_eff_store="En vigueur depuis",
     r_origin="Portée d’origine",
     r_rate_pref="Taux préférentiel",
+    total_all_markets="(tous les marchés)",
     confirm_q="Vous avez écrit des mots, donc cette ligne a été rapprochée pour vous : {code} — {desc}. Est-ce bien ce que vous importez ?",
     confirm_yes="Oui, c’est cette ligne",
+    confirm_no="Non, ce n'est pas la ligne",
     excl_title="Ce que cette estimation ne couvre pas",
     estimate_kind="Une estimation à partir de la ligne publiée. Ce n’est ni une déclaration ni une décision.",
     sheet_local="Enregistré dans ce navigateur seulement, sur cet appareil. Effacez-le avec le bouton ci-dessous.",
@@ -801,3 +806,19 @@ I18N['innovator'].update(dict(cc_secs='{n} s'))
 I18N['innovator'].update(dict(ai_fail='Le modèle n’a pas répondu. Rien n’a été écrit.'))
 I18N['innovator'].update(dict(cc_too_few='Seuls {n} concepts ont cité les notices cochées et il en faut trois. Cochez des notices avec texte intégral et réessayez.'))
 I18N['innovator'].update(dict(cc_model_failed='L’appel au modèle a échoué, donc aucun concept n’a été écrit. Réessayez dans un instant.'))
+
+
+I18N['customs'].update(dict(
+    store_loading='Lecture du chapitre…',
+    total_excl_unknown='· {n} sans marché, non comptées',
+    not_in_total='pas dans le total',
+    rows_one='ligne',
+    rows_many='lignes',
+    in_force_short='Pas encore en vigueur',
+    ask_head_line='Ligne {code} : {list}.',
+    ask_head_none="Ligne {code}. Aucun taux ne peut s'exprimer en pourcentage de la valeur.",
+    ask_other_code='{country} : le taux publié de ce code est lu ci-dessous. Les droits et le total sont calculés pour l’Égypte seulement.',
+    ask_other_words='{country} lit un code de marchandise dans ce champ. Les mots et les liens ne sont lus que pour l’Égypte : saisissez le code ou utilisez la recherche ci-dessous.',
+    confirm_no_done="Rien n'a été accepté. Saisissez le code si vous le connaissez, ou décrivez le produit avec d'autres mots.",
+    csv_total='TOTAL valeur en douane (les droits ne sont pas additionnés ici ; les lignes sans marché ne sont pas dans ce total)',
+))

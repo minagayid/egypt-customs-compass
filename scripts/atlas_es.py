@@ -443,8 +443,11 @@ PROJECTS['customs']['t'].update(dict(
     r_eff_store="Efectiva desde",
     r_origin="Ámbito de origen",
     r_rate_pref="Tasa preferencial",
+    total_all_markets="(todos los mercados)",
     confirm_q="Escribiste palabras, así que esta línea se ha emparejado por ti: {code} — {desc}. ¿Es lo que vas a importar?",
     confirm_yes="Sí, esa es la línea",
+    confirm_no='No, esa no es la línea',
+    download_btn='Descargar la nota de esta línea (.txt)',
     excl_title="Lo que esta estimación no cubre",
     estimate_kind="Una estimación a partir de la línea publicada. No es una declaración ni un criterio.",
     sheet_local="Guardado solo en este navegador, en este dispositivo. Bórralo con el botón de abajo al terminar.",
@@ -492,8 +495,10 @@ I18N['customs'].update(dict(
     r_eff_store="Efectiva desde",
     r_origin="Ámbito de origen",
     r_rate_pref="Tasa preferencial",
+    total_all_markets="(todos los mercados)",
     confirm_q="Escribiste palabras, así que esta línea se ha emparejado por ti: {code} — {desc}. ¿Es lo que vas a importar?",
     confirm_yes="Sí, esa es la línea",
+    confirm_no='No, esa no es la línea',
     excl_title="Lo que esta estimación no cubre",
     estimate_kind="Una estimación a partir de la línea publicada. No es una declaración ni un criterio.",
     sheet_local="Guardado solo en este navegador, en este dispositivo. Bórralo con el botón de abajo al terminar.",
@@ -802,3 +807,19 @@ I18N['innovator'].update(dict(cc_secs='{n} s'))
 I18N['innovator'].update(dict(ai_fail='El modelo no respondió. No se escribió nada.'))
 I18N['innovator'].update(dict(cc_too_few='Solo {n} conceptos citaron los registros que marcaste y hacen falta tres. Marca registros con texto completo y vuelve a intentarlo.'))
 I18N['innovator'].update(dict(cc_model_failed='La llamada al modelo falló, así que no se escribió ningún concepto. Inténtalo en un momento.'))
+
+
+I18N['customs'].update(dict(
+    store_loading='Leyendo el capítulo…',
+    total_excl_unknown='· {n} sin mercado, no contadas',
+    not_in_total='no está en el total',
+    rows_one='fila',
+    rows_many='filas',
+    in_force_short='Aún no vigente',
+    ask_head_line='Línea {code}: {list}.',
+    ask_head_none='Línea {code}. Ninguna tasa de ella puede expresarse como porcentaje del valor.',
+    ask_other_code='{country}: la tasa publicada de este código se lee abajo. Los cargos y el total se calculan solo para Egipto.',
+    ask_other_words='{country} lee un código de mercancía en esta casilla. Las palabras y los enlaces se leen solo para Egipto: escriba el código o use la búsqueda de abajo.',
+    confirm_no_done='No se aceptó nada. Escriba el código si lo sabe, o describa el producto otra vez con otras palabras.',
+    csv_total='TOTAL valor en aduana (los derechos no se suman aquí; las filas sin mercado no están en este total)',
+))

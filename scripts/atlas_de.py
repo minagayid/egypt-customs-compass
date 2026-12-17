@@ -444,8 +444,11 @@ PROJECTS['customs']['t'].update(dict(
     r_eff_store="Wirksam ab",
     r_origin="Ursprungsbereich",
     r_rate_pref="Präferenzsatz",
+    total_all_markets="(alle Märkte)",
     confirm_q="Sie haben Wörter eingegeben, deshalb wurde diese Position zugeordnet: {code} — {desc}. Ist das Ihre Ware?",
     confirm_yes="Ja, das ist die Position",
+    confirm_no='Nein, das ist nicht die Position',
+    download_btn='Notiz zu dieser Position herunterladen (.txt)',
     excl_title="Was diese Schätzung nicht abdeckt",
     estimate_kind="Eine Schätzung aus der veröffentlichten Position. Keine Anmeldung und keine Einreihung.",
     sheet_local="Nur in diesem Browser auf diesem Gerät gespeichert. Löschen Sie es mit der Schaltfläche unten.",
@@ -493,8 +496,10 @@ I18N['customs'].update(dict(
     r_eff_store="Wirksam ab",
     r_origin="Ursprungsbereich",
     r_rate_pref="Präferenzsatz",
+    total_all_markets="(alle Märkte)",
     confirm_q="Sie haben Wörter eingegeben, deshalb wurde diese Position zugeordnet: {code} — {desc}. Ist das Ihre Ware?",
     confirm_yes="Ja, das ist die Position",
+    confirm_no='Nein, das ist nicht die Position',
     excl_title="Was diese Schätzung nicht abdeckt",
     estimate_kind="Eine Schätzung aus der veröffentlichten Position. Keine Anmeldung und keine Einreihung.",
     sheet_local="Nur in diesem Browser auf diesem Gerät gespeichert. Löschen Sie es mit der Schaltfläche unten.",
@@ -803,3 +808,19 @@ I18N['innovator'].update(dict(cc_secs='{n} s'))
 I18N['innovator'].update(dict(ai_fail='Das Modell hat nicht geantwortet. Es wurde nichts geschrieben.'))
 I18N['innovator'].update(dict(cc_too_few='Nur {n} Konzepte haben die markierten Einträge zitiert, drei sind nötig. Wählen Sie Einträge mit Volltext und versuchen Sie es erneut.'))
 I18N['innovator'].update(dict(cc_model_failed='Der Modellaufruf ist fehlgeschlagen, es wurde kein Konzept geschrieben. Versuchen Sie es gleich noch einmal.'))
+
+
+I18N['customs'].update(dict(
+    store_loading='Kapitel wird gelesen…',
+    total_excl_unknown='· {n} ohne Markt, nicht gezählt',
+    not_in_total='nicht in der Summe',
+    rows_one='Zeile',
+    rows_many='Zeilen',
+    in_force_short='Noch nicht in Kraft',
+    ask_head_line='Position {code}: {list}.',
+    ask_head_none='Position {code}. Kein Satz darauf lässt sich als Prozentsatz des Werts ausdrücken.',
+    ask_other_code='{country}: der veröffentlichte Satz für diesen Code steht unten. Abgaben und Summe werden nur für Ägypten berechnet.',
+    ask_other_words='{country} liest in diesem Feld einen Warencode. Wörter und Links werden nur für Ägypten gelesen: Geben Sie den Code ein oder nutzen Sie die Suche unten.',
+    confirm_no_done='Nichts wurde übernommen. Geben Sie den Code ein, wenn Sie ihn kennen, oder beschreiben Sie das Produkt mit anderen Worten.',
+    csv_total='SUMME Zollwert (Abgaben werden hier nicht summiert; Zeilen ohne Markt sind nicht in dieser Summe)',
+))

@@ -535,10 +535,15 @@ details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis
 .askbox { margin: 14px 0 4px; }
 .askbox label { display: block; font-weight: 600; margin-bottom: 6px; }
 .askbox textarea {
-  width: 100%; box-sizing: border-box; min-height: 64px; resize: vertical;
-  font: inherit; line-height: 1.45; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid var(--line, #cfd6d2); background: var(--field, #fff); color: inherit;
+  /* --field was never defined, so the fallback white stayed white on the dark
+     page with a placeholder at 2.9:1 on it. The box is a surface, and its
+     placeholder is set in the muted ink the theme defines for both. */
+  width: 100%; box-sizing: border-box; min-height: 108px; resize: vertical;
+  font: inherit; font-size: 16px; line-height: 1.45; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line-2, var(--line, #cfd6d2));
+  background: var(--surface, var(--paper, #fff)); color: var(--ink, inherit);
 }
+.askbox textarea::placeholder { color: var(--muted, #5f6e66); opacity: 1; }
 .askbox textarea:focus { outline: 2px solid var(--accent, #0f6b52); outline-offset: 1px; }
 .askbox .searchrow { margin-top: 8px; }
 

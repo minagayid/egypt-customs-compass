@@ -92,3 +92,17 @@ test('a missing csv cell is empty, never the word undefined', () => {
   assert.equal(csvCell('EG'), 'EG');
   assert.equal(csvCell(0), '0');
 });
+
+test('a comma that is not a thousands group is refused, never read as a bigger number', () => {
+  assert.equal(parseAmount('1,2').ok, false);
+  assert.equal(parseAmount('12,5').ok, false);
+  assert.equal(parseAmount('1,23').ok, false);
+  assert.equal(parseAmount('1,234').value, 1234);
+  assert.equal(parseAmount('1,234.56').value, 1234.56);
+});
+
+test('the Arabic decimal and thousands separators are read', () => {
+  assert.equal(parseAmount('١٢٫٥٠').value, 12.5);
+  assert.equal(parseAmount('١٬٢٣٤').value, 1234);
+  assert.equal(parseAmount('١٢٫٥').value, 12.5);
+});
