@@ -1,7 +1,16 @@
 'use strict';
-/* Innovator: prior-art search over Crossref, with the filters the work needs,
-   a dossier that survives the tab, and a search log so the dossier shows how
-   each record was found. */
+/* Innovator: one box, as much of the field as the free registers will return,
+   and a concept step built from the records a person ticks.
+
+   Search goes through this site's own /api/innovator/papers, which asks Crossref
+   and OpenAlex and returns each one's own match count and its own status. A
+   source that failed keeps a failed line: it never becomes "no results".
+   Patents are not searched, and the page says so.
+
+   The concept step posts the ticked records to /api/innovator/concepts, which
+   reads their full text where a free open-access copy exists and returns three
+   to five concepts. Every concept shows what it was built from, and the
+   schematic is labelled illustrative: it is not a manufacturing drawing. */
 (function () {
   var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
@@ -12,6 +21,9 @@
   var rowsEl = document.getElementById('iv-rows');
   var runBtn = document.getElementById('iv-run'), clearBtn = document.getElementById('iv-clear');
   var statusEl = document.getElementById('iv-status'), listEl = document.getElementById('iv-results');
+  var elInterpret = document.getElementById('iv-interpret');
+  var srcEl = document.getElementById('iv-sources'), moreBtn = document.getElementById('iv-more');
+  var selBar = document.getElementById('iv-selection'), selCount = document.getElementById('iv-selcount');
   var box = document.getElementById('iv-dossier'), dlist = document.getElementById('iv-dossier-list');
   var copyBtn = document.getElementById('iv-copy'), emptyBtn = document.getElementById('iv-empty'), dlBtn = document.getElementById('iv-download');
   var dstatus = document.getElementById('iv-dossier-status');
@@ -19,6 +31,7 @@
   var logCopy = document.getElementById('iv-log-copy'), logClear = document.getElementById('iv-log-clear');
   var DSTORE = 'atlas.innovator.dossier.v1', LSTORE = 'atlas.innovator.log.v1';
   var papers = [], dossier = readArr(DSTORE), log = readArr(LSTORE), ctrl = null;
+  var sources = [], hasMore = false, page = 0, picked = {}, lastParams = null, futureDropped = 0;
 
   function readArr(k) { try { var v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function writeArr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -32,25 +45,41 @@
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
+  function num(n) { return Number(n || 0).toLocaleString(); }
 
-  function parse(row) {
-    var title = (row.title && row.title[0] || '').replace(/\s+/g, ' ').trim();
-    if (!title) return null;
-    var parts = row.issued && row.issued['date-parts'] && row.issued['date-parts'][0];
-    var y = parts && parts[0] ? String(parts[0]) : '';
-    var iso = parts && parts[0] ? parts.map(function (v, i) { return String(v).padStart(i === 0 ? 4 : 2, '0'); }).join('-') : '';
-    var authors = (row.author || []).map(function (a) { return a.family || a.name; }).filter(Boolean);
-    return {
-      title: title, doi: row.DOI || '', year: y, iso: iso,
-      journal: (row['container-title'] && row['container-title'][0] || '').trim(),
-      author: authors[0] || '', authors: authors.length, type: row.type || '',
-      cited: Number(row['is-referenced-by-count'] || 0),
-      abstract: plain(row.abstract).slice(0, 900)
-    };
-  }
   function keep(p) {
-    return { title: p.title, doi: p.doi, year: p.year, iso: p.iso, journal: p.journal,
-             author: p.author, authors: p.authors, type: p.type, cited: p.cited, added: stamp().slice(0, 10) };
+    return { title: p.title, doi: p.doi, year: p.year, iso: p.date, journal: p.journal,
+             author: p.author, authors: p.authorCount, type: p.type, cited: p.cited, added: stamp().slice(0, 10) };
+  }
+
+  function pickedIds() { return Object.keys(picked).filter(function (id) { return picked[id]; }); }
+  function paintSelection() {
+    var n = pickedIds().length;
+    if (selBar) selBar.hidden = n === 0;
+    if (selCount) selCount.textContent = fmt(L('sel_count', '{n} selected'), { n: n });
+    var btn = document.getElementById('cc-run');
+    if (btn) btn.disabled = n === 0;
+  }
+
+  function renderSources() {
+    if (!srcEl) return;
+    var lines = sources.map(function (s) {
+      if (s.status === 'ok') {
+        return '<li data-state="ok"><strong>' + esc(s.name) + '</strong> · ' +
+          esc(fmt(L('src_matches', '{n} matches'), { n: num(s.count) })) + ' · ' +
+          esc(fmt(L('src_returned', '{n} on this page'), { n: num(s.returned) })) + '</li>';
+      }
+      return '<li data-state="error"><strong>' + esc(s.name) + '</strong> · ' +
+        esc(fmt(L('src_failed', 'did not answer ({s})'), { s: s.reason || 'error' })) + '</li>';
+    });
+    if (futureDropped > 0) {
+      lines.push('<li data-state="note">' + esc(fmt(L('iv_future',
+        '{n} records were left out because the registry gives them a publication date in the future.'),
+        { n: num(futureDropped) })) + '</li>');
+    }
+    lines.push('<li data-state="note">' + esc(L('patents_line',
+      'Patents are not searched. A free patent register API needs a registered key, which this page does not have yet.')) + '</li>');
+    srcEl.innerHTML = lines.join('');
   }
 
   function renderResults() {
@@ -58,16 +87,37 @@
     papers.forEach(function (p) {
       var has = p.doi && dossier.some(function (d) { return d.doi === p.doi; });
       var li = document.createElement('li');
+      /* Each fact is its own span: the row's flex gap spaces them, so a narrow
+         screen wraps between facts instead of running them together. */
+      var meta = [
+        p.author ? esc(p.author) + (p.authorCount > 1 ? ' +' + (p.authorCount - 1) : '') : '',
+        p.journal ? esc(p.journal) : '',
+        p.year ? esc(p.year) : '',
+        p.type ? esc(p.type) : '',
+        p.cited ? esc(fmt(L('cited', 'cited {n}'), { n: p.cited })) : '',
+        p.oa ? esc(L('oa', 'open access copy')) : ''
+      ].filter(Boolean).map(function (x) { return '<span>' + x + '</span>'; }).join('');
       li.innerHTML = '<p class="rt">' + esc(p.title) + '</p>' +
-        '<div class="rm">' +
-        (p.author ? '<span>' + esc(p.author) + (p.authors > 1 ? ' +' + (p.authors - 1) : '') + '</span><span class="sep">·</span>' : '') +
-        (p.journal ? '<span>' + esc(p.journal) + '</span><span class="sep">·</span>' : '') +
-        (p.year ? '<span>' + esc(p.year) + '</span>' : '') +
-        (p.type ? '<span class="sep">·</span><span>' + esc(p.type) + '</span>' : '') +
-        (p.cited ? '<span class="sep">·</span><span>' + esc(fmt(L('cited', 'cited {n}'), { n: p.cited })) + '</span>' : '') +
-        (p.doi ? '<span class="sep">·</span><a href="' + doiUrl(p.doi) + '" rel="noopener">' + esc(p.doi) + '</a>' : '') +
+        '<div class="rm">' + meta +
+        (p.doi ? '<span><a href="' + doiUrl(p.doi) + '" rel="noopener">' + esc(p.doi) + '</a></span>' : '') +
         '</div>' + (p.abstract ? '<p class="abs" hidden>' + esc(p.abstract) + '</p>' : '');
       var acts = document.createElement('div'); acts.className = 'acts';
+      var tick = document.createElement('label'); tick.className = 'tick';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = !!picked[p.id];
+      cb.setAttribute('aria-label', fmt(L('pick_one', 'Select {s}'), { s: p.title }));
+      cb.addEventListener('change', function () {
+        if (cb.checked && pickedIds().length >= 8) {
+          cb.checked = false;
+          say(statusEl, L('sel_max', 'Eight records at a time. Untick one first.'), 'warn');
+          return;
+        }
+        picked[p.id] = cb.checked;
+        paintSelection();
+      });
+      tick.appendChild(cb);
+      tick.appendChild(document.createTextNode(' ' + L('pick', 'Select')));
+      acts.appendChild(tick);
       if (p.abstract) {
         var ab = document.createElement('button');
         ab.type = 'button'; ab.className = 'btn ghost small'; ab.textContent = L('absShow', 'Abstract');
@@ -102,7 +152,7 @@
         (p.doi ? '\n   https://doi.org/' + p.doi : '');
     });
     var out = [head, '', body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
-      'Records from the Crossref public API (api.crossref.org).'];
+      'Records from Crossref and OpenAlex. Patents are not searched.'];
     if (log.length) {
       out.push('', L('log_title', 'Search log'));
       out.push(logText());
@@ -179,28 +229,13 @@
       from: fromEl ? fromEl.value : '',
       cut: cutEl ? cutEl.value : '',
       type: typeEl ? typeEl.value : '',
-      sort: sortEl ? sortEl.value : 'new',
-      rows: rowsEl ? rowsEl.value : '20'
+      sort: sortEl ? sortEl.value : 'rel',
+      rows: rowsEl ? rowsEl.value : '50'
     };
-  }
-  function buildUrl(p) {
-    var field = p.mode === 'title' ? 'query.title' : 'query.bibliographic';
-    var filters = [];
-    if (p.from) filters.push('from-pub-date:' + p.from);
-    if (p.cut) filters.push('until-pub-date:' + p.cut);
-    if (p.type) filters.push('type:' + p.type);
-    var url = 'https://api.crossref.org/works?rows=' + (Number(p.rows) > 0 ? Number(p.rows) : 20) +
-      '&select=DOI,title,container-title,issued,author,type,abstract,is-referenced-by-count' +
-      '&' + field + '=' + encodeURIComponent(p.q);
-    if (filters.length) url += '&filter=' + filters.join(',');
-    if (p.sort === 'new') url += '&sort=published&order=desc';
-    else if (p.sort === 'old') url += '&sort=published&order=asc';
-    else if (p.sort === 'cited') url += '&sort=is-referenced-by-count&order=desc';
-    return url;
   }
   function setHash(p) {
     var parts = [['q', p.q], ['m', p.mode === 'title' ? 'title' : ''], ['f', p.from], ['c', p.cut], ['t', p.type],
-      ['s', p.sort === 'new' ? '' : p.sort], ['n', p.rows && p.rows !== '20' ? p.rows : '']]
+      ['s', p.sort === 'rel' ? '' : p.sort], ['n', p.rows && p.rows !== '50' ? p.rows : '']]
       .filter(function (x) { return x[1]; })
       .map(function (x) { return x[0] + '=' + encodeURIComponent(x[1]); });
     try { history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search); } catch (e) {}
@@ -224,70 +259,168 @@
     return got;
   }
 
-  function doiOpen(doi) {
-    say(statusEl, L('searching', 'Searching Crossref…'));
-    skeleton();
-    runBtn.disabled = true;
-    fetch('https://api.crossref.org/works/' + doi.split('/').map(encodeURIComponent).join('/'), { headers: { Accept: 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (data) {
-        var one = parse((data && data.message) || {});
-        if (!one) { say(statusEl, L('none', 'No records matched.'), 'error'); return; }
-        papers = [one]; renderResults();
-        say(statusEl, L('doi_found', 'That DOI is one record, shown below.'), 'ok');
-        log.unshift({ at: stamp(), q: 'DOI ' + doi, mode: 'doi', from: '', cut: '', type: '', n: 1 });
-        log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
-      })
-      .catch(function () {
-        listEl.innerHTML = '';
-        say(statusEl, navigator.onLine === false ? L('offline', 'No connection. Crossref needs the network.') : L('failed', 'Crossref did not answer. Check the connection and try again.'), 'error');
-      })
-      .then(function () { runBtn.disabled = false; });
+  function post(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j || {} }; }); });
   }
-  function search() {
-    var p = readParams();
-    if (!p.q) { say(statusEl, L('need', 'Type a topic first.'), 'error'); q.focus(); return; }
-    if (/^10\.[0-9]{4,9}\/\S+$/.test(p.q)) { doiOpen(p.q); return; }
-    if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
-    say(statusEl, L('searching', 'Searching Crossref…'), '');
-    skeleton();
+
+  function requestBody(p, nextPage) {
+    var body = { query: p.q, page: nextPage, perPage: Number(p.rows) || 50, sort: p.sort || 'rel' };
+    if (p.from) body.from = p.from;
+    if (p.cut) body.to = p.cut;
+    if (p.type) body.type = p.type;
+    return body;
+  }
+
+  function mergePage(rows) {
+    var seen = {};
+    papers.forEach(function (p) { seen[p.id] = true; });
+    rows.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = true; papers.push(p); } });
+  }
+
+  function run(nextPage) {
+    var p = lastParams;
+    say(statusEl, L('searching', 'Searching Crossref and OpenAlex…'), '');
+    if (nextPage === 1) { papers = []; skeleton(); }
     runBtn.disabled = true;
+    if (moreBtn) moreBtn.disabled = true;
     if (ctrl) ctrl.abort();
     ctrl = window.AbortController ? new AbortController() : null;
     var started = performance.now();
-    fetch(buildUrl(p), { headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (data) {
+    return fetch('/api/innovator/papers', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(requestBody(p, nextPage)),
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j || {} }; }); })
+      .then(function (res) {
         var took = Math.round(performance.now() - started);
-        var items = (data && data.message && data.message.items) || [];
-        papers = items.map(parse).filter(Boolean).filter(function (x) {
-          if (p.from && x.iso && x.iso.slice(0, 10) < p.from) return false;
-          if (p.cut && x.iso && x.iso.slice(0, 10) > p.cut) return false;
-          return true;
-        });
+        var data = res.body || {};
+        if (!res.ok || data.error) {
+          listEl.innerHTML = '';
+          say(statusEl, L('failed', 'The search did not come back. Check the connection and try again.'), 'error');
+          return;
+        }
+        page = nextPage;
+        sources = data.sources || [];
+        futureDropped = Number(data.futureDropped || 0);
+        hasMore = !!data.hasMore;
+        mergePage(data.rows || []);
         renderResults();
-        setHash(p);
-        if (!papers.length) { say(statusEl, L('none', 'No records matched.'), 'error'); return; }
-        say(statusEl, fmt(t.results || '{n} records', { n: papers.length }) + ' · ' + fmt(t.took || '{n} ms', { n: took }), 'ok');
-        log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
-        log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
+        renderSources();
+        if (moreBtn) { moreBtn.hidden = !hasMore; moreBtn.disabled = false; }
+        paintSelection();
+        if (!papers.length) { say(statusEl, L('none', 'No records matched. Try a broader topic or widen the dates.'), 'error'); return; }
+        var okCount = sources.filter(function (s) { return s.status === 'ok'; }).length;
+        var answered = okCount === 1 ? L('results_source_one', '1 source answered')
+          : fmt(L('results_sources', '{n} sources answered'), { n: okCount });
+        say(statusEl, fmt(L('results', '{n} records'), { n: papers.length }) + ' · ' + answered + ' · ' +
+          fmt(t.took || '{n} ms', { n: took }), okCount ? 'ok' : 'warn');
+        if (nextPage === 1) {
+          log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
+          log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
+        }
       })
       .catch(function (err) {
         if (err && err.name === 'AbortError') return;
         listEl.innerHTML = '';
-        say(statusEl, navigator.onLine === false ? L('offline', 'No connection. Crossref needs the network.') : L('failed', 'Crossref did not answer. Check the connection and try again.'), 'error');
+        say(statusEl, navigator.onLine === false ? L('offline', 'No connection. The registers need the network.')
+          : L('failed', 'The search did not come back. Check the connection and try again.'), 'error');
       })
-      .then(function () { runBtn.disabled = false; });
+      .then(function () { runBtn.disabled = false; if (moreBtn && hasMore) moreBtn.disabled = false; });
+  }
+
+  /* One field: a person writes what they are interested in, and the page works
+     out what that is. A DOI opens its record, a patent number is answered
+     honestly (patents are not searched here), a link is searched by its own
+     words, and a sentence is cut down to the few words that carry meaning before
+     anything leaves the browser. The sentence itself never goes to a search
+     endpoint. */
+  var STOP = ('a an the and or of for with without to in on at by from as is are was were be been being that this these those it its into over under about after before during while how what which who whom why where when i you he she we they my your our their can could should would may might must do does did not no than then there here also such more most less very much many any all some each other same own so if but because between within across per via using use used make makes made get gets got').split(' ');
+  var STOP_AR = ('في من على إلى عن مع بدون عند قبل بعد بين خلال حتى كيف ما ماذا متى أين لماذا هو هي هم أنا نحن أنت التي الذي الذين هذا هذه ذلك تلك كان كانت يكون تكون ليس ليست كل بعض أي أو ثم لكن لأن إذا قد لقد و إزاي إنه اللي ده دي عشان علشان بتاع بتاعة مش ليه فيها فيه').split(' ');
+  function keywords(sentence) {
+    var seen = {}, out = [];
+    String(sentence).toLowerCase().split(/[^\p{L}\p{N}]+/u).forEach(function (w) {
+      if (!w || w.length < 3) return;
+      if (STOP.indexOf(w) >= 0 || STOP_AR.indexOf(w) >= 0) return;
+      if (/^\d+$/.test(w)) return;
+      if (seen[w]) return;
+      seen[w] = 1; out.push(w);
+    });
+    return out.slice(0, 8);
+  }
+  function interpret(text) {
+    var raw = String(text || '').trim();
+    var doi = raw.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '');
+    if (/^10\.\d{4,9}\/\S+$/.test(doi)) return { kind: 'doi', value: doi };
+    if (/^(?:US|EP)\s?\d{6,11}\s?[A-Z]\d?$/i.test(raw)) return { kind: 'patent', value: raw.toUpperCase().replace(/\s+/g, '') };
+    if (/^https?:\/\//i.test(raw)) {
+      var words = keywords(raw.replace(/^https?:\/\/[^/]+/i, '').replace(/[-_/]+/g, ' '));
+      if (!words.length) {
+        words = keywords(String(raw.split('/')[2] || '').replace(/^www\./i, '').replace(/\.[a-z.]+$/i, '').replace(/[-_.]+/g, ' '));
+      }
+      return { kind: 'url', value: words.join(' '), words: words };
+    }
+    var words = keywords(raw);
+    return { kind: 'topic', value: words.join(' '), words: words, sentence: raw.split(/\s+/).length > words.length };
+  }
+  function explain(plan) {
+    if (!elInterpret) return;
+    if (plan.kind === 'patent') {
+      elInterpret.textContent = L('iv_patent', 'That looks like a patent number. Patents are not searched on this page; open it in the register instead.');
+      elInterpret.setAttribute('data-state', 'warn');
+      return;
+    }
+    if (plan.kind === 'doi') {
+      elInterpret.textContent = fmt(L('iv_doi', 'That is a DOI. Opening its record: {s}'), { s: plan.value });
+      elInterpret.setAttribute('data-state', 'ok');
+      return;
+    }
+    if (!plan.value) { elInterpret.textContent = ''; elInterpret.setAttribute('data-state', ''); return; }
+    var line = fmt(L('iv_interp', 'Searching for: {s}'), { s: plan.value });
+    if (plan.sentence) line += ' · ' + L('iv_from_sentence', 'the words that carry meaning from what you wrote');
+    elInterpret.textContent = line;
+    elInterpret.setAttribute('data-state', 'ok');
+  }
+
+  function search() {
+    var p = readParams();
+    if (!p.q) { say(statusEl, L('need', 'Type a topic, a sentence, a DOI or a link.'), 'error'); q.focus(); return; }
+    if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
+    var plan = interpret(p.q);
+    explain(plan);
+    if (plan.kind === 'patent') { say(statusEl, L('iv_patent_short', 'No search was run: patents are not searched on this page.'), 'warn'); return; }
+    if (plan.kind === 'doi') { p.q = plan.value; }
+    else if (plan.value) { p.q = plan.value; }
+    lastParams = p;
+    picked = {};
+    setHash(p);
+    run(1);
   }
 
   runBtn.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
   [fromEl, cutEl, typeEl, sortEl, modeEl, rowsEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });
+  if (moreBtn) moreBtn.addEventListener('click', function () { if (lastParams && hasMore) run(page + 1); });
+  /* Clear the options, not the search. The words someone typed are theirs; wiping
+     the field when they asked to clear a date or a type is the page throwing away
+     their work. With a term still in the box the search runs again without the
+     options, so the button does exactly what it says. */
   clearBtn.addEventListener('click', function () {
-    q.value = ''; if (fromEl) fromEl.value = ''; if (cutEl) cutEl.value = '';
-    if (typeEl) typeEl.value = ''; if (sortEl) sortEl.value = 'new'; if (modeEl) modeEl.value = 'bibliographic';
-    if (rowsEl) rowsEl.value = '20';
-    papers = []; listEl.innerHTML = ''; say(statusEl, ''); setHash({ q: '', mode: '', from: '', cut: '', type: '', sort: 'new' });
+    if (fromEl) fromEl.value = ''; if (cutEl) cutEl.value = '';
+    if (typeEl) typeEl.value = ''; if (sortEl) sortEl.value = 'rel'; if (modeEl) modeEl.value = 'bibliographic';
+    if (rowsEl) rowsEl.value = '50';
+    /* Re-run with the options gone but the selection kept: clearing a date is not
+       a reason to throw away the records someone ticked. */
+    if (q.value.trim()) {
+      var p = readParams();
+      lastParams = p; setHash(p); run(1);
+      return;
+    }
+    papers = []; sources = []; picked = {}; hasMore = false; page = 0; futureDropped = 0;
+    listEl.innerHTML = ''; if (srcEl) srcEl.innerHTML = ''; if (moreBtn) moreBtn.hidden = true;
+    say(statusEl, ''); paintSelection(); setHash({ q: '', mode: '', from: '', cut: '', type: '', sort: 'rel' });
     q.focus();
   });
   Array.prototype.forEach.call(document.querySelectorAll('#iv-examples button'), function (b) {
@@ -362,7 +495,7 @@
     log = []; writeArr(LSTORE, log); paintLog(); say(dstatus, L('logclear', 'Log cleared.'), 'ok');
   });
 
-  paintDossier(); paintLog();
+  paintDossier(); paintLog(); paintSelection();
   var restored = applyHash();
   if (restored.q) search();
   /* A link with a search in it is a same-document navigation, so the script
@@ -371,90 +504,423 @@
     var got = applyHash();
     if (got.q) search();
   });
-})();
 
-/* Patent draft panel. Calls this site's own /api/patent-draft, which proxies the
-   published adapter, so the browser never talks to another origin. A sleeping model
-   answers "waking": that is said on screen and retried, never shown as an empty box. */
-(function () {
-  var t = window.atlasI18n() || {};
-  function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
-  var brief = document.getElementById('pd-brief');
-  if (!brief) return;
-  var run = document.getElementById('pd-run'), clear = document.getElementById('pd-clear');
-  var statusEl = document.getElementById('pd-status'), out = document.getElementById('pd-out');
-  var draftEl = document.getElementById('pd-draft'), metaEl = document.getElementById('pd-meta'), serveEl = document.getElementById('pd-serve');
-  var cutEl = document.getElementById('pd-cut');
-  var busy = false, tick = null;
+  /* The concept step reads the ticked records. Kept in this scope so it shares
+     the selection with the result list. */
+  var ccRun = document.getElementById('cc-run');
+  if (!ccRun) return;
+  var ccField = document.getElementById('cc-field');
+  var ccStatus = document.getElementById('cc-status');
+  var ccOut = document.getElementById('cc-out');
+  var ccList = document.getElementById('cc-concepts');
+  var ccSources = document.getElementById('cc-sources');
+  var ccDropped = document.getElementById('cc-dropped');
+  var busy = false;
 
-  function fill(s, v) { return String(s).replace(/\{n\}/g, v).replace(/\{s\}/g, v); }
-  function say(msg, state) { statusEl.textContent = msg || ''; statusEl.setAttribute('data-state', state || ''); }
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  /* The model takes about fifteen seconds for a full draft, so the working line counts
-     the seconds out loud instead of sitting on one sentence and looking hung. */
-  function startTick() {
-    var t0 = Date.now();
-    stopTick();
-    say(fill(L('pd_writing', 'Writing the draft… {n}s'), 0), 'busy');
-    tick = setInterval(function () { say(fill(L('pd_writing', 'Writing the draft… {n}s'), Math.round((Date.now() - t0) / 1000)), 'busy'); }, 1000);
+  function tick() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return p(d.getMinutes()) + ':' + p(d.getSeconds());
   }
-  function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
-  function done(b) { busy = b; if (!b) stopTick(); run.disabled = b; run.setAttribute('aria-busy', b ? 'true' : 'false'); }
-
-  function render(d) {
-    draftEl.textContent = d.draft || '';
-    /* The adapter stops at its token limit, which can land mid-sentence. Say so under
-       the draft instead of letting a cut-off sentence read as a fault. */
-    if (cutEl) cutEl.hidden = /[.!?\u061F]\s*$/.test(draftEl.textContent);
-    /* Seconds stay in the page language; the served-by label is English text, so it
-       keeps its own left-to-right run and does not get reordered inside Arabic. */
-    metaEl.textContent = typeof d.seconds === 'number' ? fill(L('pd_ready', 'Draft ready in {n}s.'), d.seconds) : '';
-    serveEl.textContent = d.serving ? fill(L('pd_serving', 'Served by {s}.'), d.serving) : '';
-    out.hidden = false;
-    say(L('pd_done', 'Check every sentence before you use it.'), 'ok');
-  }
-
-  async function ask() {
-    var res = await fetch('/api/patent-draft', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ brief: brief.value.trim(), max_new_tokens: 96 })
+  /* Wrap a part name onto at most three short lines inside its box. */
+  function wrap(label, per) {
+    var words = String(label || '').split(' ').filter(Boolean), lines = [], line = '';
+    words.forEach(function (w) {
+      if ((line + ' ' + w).trim().length > per && line) { lines.push(line); line = w; }
+      else line = (line + ' ' + w).trim();
     });
-    var data = null;
-    try { data = await res.json(); } catch (e) { data = null; }
-    return { ok: res.ok, status: res.status, data: data || {} };
+    if (line) lines.push(line);
+    return lines.slice(0, 3);
   }
-
-  async function go() {
-    if (busy) return;
-    if (!brief.value.trim()) { say(L('pd_need', 'Describe the invention first.'), 'warn'); brief.focus(); return; }
-    if (brief.value.length > 4000) { say(L('pd_long', 'Keep the brief under 4000 characters.'), 'warn'); return; }
-    done(true); out.hidden = true; startTick();
-    for (var i = 0; i < 4; i++) {
-      var r;
-      try { r = await ask(); }
-      catch (e) { done(false); say(L('pd_offline', 'No connection. The draft needs the network.'), 'error'); return; }
-      if (r.ok && r.data.draft) { render(r.data); done(false); return; }
-      var state = r.data.state || '';
-      if (state === 'waking' || r.status === 503) {
-        stopTick();
-        var wait = Math.max(3, Math.min(30, Number(r.data.retry_after_seconds) || 10));
-        for (var s = wait; s > 0; s--) { say(fill(L('pd_waking', 'The model is waking up. Trying again in {n}s…'), s), 'busy'); await sleep(1000); }
-        startTick();
-        continue;
+  /* A schematic of the parts the concept names. Boxes and arrows only: this is a
+     reading aid, not a drawing, and it says so under itself. */
+  function schematic(parts) {
+    var list = (parts || []).filter(Boolean).slice(0, 8);
+    if (!list.length) return '';
+    var cols = list.length > 4 ? 2 : 1, rows = Math.ceil(list.length / cols);
+    var bw = 210, bh = 62, gapX = 46, gapY = 26, pad = 12;
+    var w = cols * bw + (cols - 1) * gapX + pad * 2;
+    var h = rows * bh + (rows - 1) * gapY + pad * 2;
+    var out = ['<svg class="sch" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' +
+      esc(L('cc_sch_alt', 'Schematic of the parts named in this concept')) + '">'];
+    list.forEach(function (p, i) {
+      var c = i % cols, r = Math.floor(i / cols);
+      var x = pad + c * (bw + gapX), y = pad + r * (bh + gapY);
+      out.push('<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="6"/>');
+      wrap(p, 26).forEach(function (line, li, arr) {
+        var ty = y + bh / 2 + (li - (arr.length - 1) / 2) * 14 + 4;
+        out.push('<text x="' + (x + bw / 2) + '" y="' + ty + '">' + esc(line) + '</text>');
+      });
+      if (i < list.length - 1) {
+        var nx = pad + ((i + 1) % cols) * (bw + gapX), ny = pad + Math.floor((i + 1) / cols) * (bh + gapY);
+        if ((i + 1) % cols === 0) {
+          out.push('<path d="M' + (x + bw / 2) + ' ' + (y + bh) + ' v' + gapY + '" marker-end="url(#a)"/>');
+        } else {
+          out.push('<path d="M' + (x + bw) + ' ' + (y + bh / 2) + ' h' + gapX + '" marker-end="url(#a)"/>');
+        }
       }
-      if (state === 'unsupported_language') { done(false); say(L('pd_english', 'The model reads English only. Write the brief in English.'), 'warn'); return; }
-      done(false);
-      say(state === 'timeout' ? L('pd_slow', 'The model took too long. Try again.') : L('pd_failed', 'The draft did not come back. Try again.'), 'error');
-      return;
-    }
-    done(false);
-    say(L('pd_failed', 'The draft did not come back. Try again.'), 'error');
+    });
+    out.push('<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">' +
+      '<path d="M0 0 L8 4 L0 8 z"/></marker></defs>');
+    out.push('</svg>');
+    return out.join('');
   }
 
-  run.addEventListener('click', go);
-  clear.addEventListener('click', function () {
-    brief.value = ''; out.hidden = true; draftEl.textContent = ''; metaEl.textContent = ''; serveEl.textContent = ''; if (cutEl) cutEl.hidden = true; say('', ''); brief.focus();
+  function figureList(figures) {
+    if (!figures || !figures.length) return '';
+    return '<div class="cc-figs"><h5>' + esc(L('cc_figs', 'Figures in the source article')) + '</h5><ul>' +
+      figures.map(function (f) {
+        var href = f.figureUrl || f.articleUrl || '';
+        return '<li>' + esc(f.label) + (f.caption ? ' — ' + esc(f.caption) : '') +
+          (href ? ' <a href="' + esc(href) + '" rel="noopener">' + esc(L('cc_fig_open', 'open figure')) + '</a>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+  }
+
+  function render(data) {
+    var concepts = data.concepts || [];
+    ccList.innerHTML = concepts.map(function (c) {
+      var warn = (c.warnings || []).indexOf('novelty_language') >= 0
+        ? '<p class="cc-warn">' + esc(L('cc_warn', 'This concept uses novelty wording. It is not a novelty finding.')) + '</p>' : '';
+      return '<article class="cc-card">' +
+        '<h4>' + esc(c.title) + '</h4>' +
+        '<p class="cc-badge">' + esc(L('cc_based', 'Built from the prior art above')) + '</p>' +
+        warn +
+        '<p lang="en" dir="ltr">' + esc(c.abstract) + '</p>' +
+        '<h5>' + esc(L('cc_steps', 'Build steps')) + '</h5>' +
+        '<ol lang="en" dir="ltr">' + c.description.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+        '<h5>' + esc(L('cc_use', 'Where it is used')) + '</h5><p lang="en" dir="ltr">' + esc(c.use) + '</p>' +
+        (c.parts.length ? '<h5>' + esc(L('cc_parts', 'Parts')) + '</h5><p class="cc-parts">' +
+          c.parts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</p>' : '') +
+        schematic(c.parts) +
+        (c.parts.length ? '<p class="cc-note">' + esc(L('cc_schematic',
+          'Illustrative schematic. Not to scale. Not a manufacturing drawing.')) + '</p>' : '') +
+        '<figure class="cc-figure">' +
+        '<img class="cc-img" alt="' + esc(fmt(L('cc_img_alt', 'Generated illustration of {s}'), { s: c.title })) + '" hidden>' +
+        '<p class="cc-imgstate" data-state="busy">' + esc(L('cc_img_loading', 'Drawing an illustration of this concept...')) + '</p>' +
+        '<figcaption>' + esc(L('cc_img_note', 'A generated illustration. Not to scale. Not a drawing of the actual device.')) + '</figcaption>' +
+        '</figure>' +
+        '<p class="cc-note">' + esc(L('cc_novelty', 'Novelty not assessed. Freedom to operate not assessed.')) + '</p>' +
+        '<h5>' + esc(L('cc_sources', 'What the model read')) + '</h5>' +
+        '<ul class="cc-src">' + c.basedOn.map(function (id) {
+          var s = (data.sources || []).filter(function (x) { return 'doi:' + x.doi === id; })[0] || {};
+          var item = papers.filter(function (p) { return p.id === id; })[0] || {};
+          var kind = s.kind === 'pmc_fulltext' ? L('cc_full', 'full text')
+            : s.kind === 'abstract' ? L('cc_abs', 'abstract only') : L('cc_none', 'no text found');
+          return '<li><a href="' + doiUrl(item.doi || s.doi) + '" rel="noopener">' + esc(item.title || s.doi) + '</a> · ' +
+            esc(kind) + (s.chars ? ' · ' + esc(fmt(L('cc_chars', '{n} characters'), { n: num(s.chars) })) : '') +
+            (s.via && s.via.name ? ' · ' + esc(s.via.name) : '') + figureList(s.figures) + '</li>';
+        }).join('') + '</ul>' +
+        '</article>';
+    }).join('');
+    if (ccSources) {
+      ccSources.innerHTML = (data.sources || []).map(function (s) {
+        var kind = s.kind === 'pmc_fulltext' ? L('cc_full', 'full text')
+          : s.kind === 'abstract' ? L('cc_abs', 'abstract only') : L('cc_none', 'no text found');
+        var why = s.reason ? ' (' + esc(s.reason) + ')' : '';
+        return '<li>' + esc(s.doi) + ' · ' + esc(kind) + why + '</li>';
+      }).join('');
+    }
+    if (ccDropped) {
+      var dropped = (data.dropped || []).length;
+      ccDropped.textContent = dropped ? fmt(L('cc_dropped',
+        '{n} concept(s) were dropped because they cited none of the ticked records or were incomplete.'), { n: dropped }) : '';
+    }
+    ccOut.hidden = false;
+    drawImages(concepts);
+  }
+
+  /* One image per concept, asked for after the text is on screen so a slow image
+     never holds up the answer. Workers AI returns a data URI; without a binding
+     the browser tries the no-key service from the visitor's own address. If both
+     fail, the labelled schematic above stays as the picture. */
+  function drawImages(concepts) {
+    var imgs = ccList.querySelectorAll('figure.cc-figure');
+    concepts.forEach(function (c, i) {
+      var fig = imgs[i];
+      if (!fig) return;
+      var img = fig.querySelector('img');
+      var state = fig.querySelector('.cc-imgstate');
+      post('/api/innovator/image', { concept: { title: c.title, parts: c.parts, use: c.use } })
+        .then(function (res) {
+          var data = res.body || {};
+          if (data.dataUrl) { show(data.dataUrl, ''); return; }
+          if (data.url) {
+            var probe = new Image();
+            probe.onload = function () { show(data.url, ''); };
+            probe.onerror = function () { fail(L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.')); };
+            probe.src = data.url;
+            return;
+          }
+          fail(data.reason === 'allowance_used'
+            ? L('cc_img_allowance', 'The free image allowance for today is used. The labelled schematic is shown instead.')
+            : L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'));
+        })
+        .catch(function () { fail(L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.')); });
+
+      function show(src, note) {
+        img.src = src;
+        img.hidden = false;
+        if (state) { state.textContent = note; state.hidden = !note; state.setAttribute('data-state', note ? 'warn' : 'ok'); }
+        fig.setAttribute('data-ready', '1');
+      }
+      function fail(note) {
+        if (img) img.hidden = true;
+        if (state) { state.textContent = note; state.hidden = false; state.setAttribute('data-state', 'warn'); }
+      }
+    });
+  }
+
+  function go() {
+    if (busy) return;
+    var ids = pickedIds();
+    if (!ids.length) { say(ccStatus, L('sel_none', 'Tick results to combine them.'), 'warn'); return; }
+    var items = ids.map(function (id) {
+      var p = papers.filter(function (x) { return x.id === id; })[0] || {};
+      return { doi: p.doi, title: p.title };
+    }).filter(function (x) { return x.doi; });
+    if (!items.length) { say(ccStatus, L('sel_none', 'Tick results to combine them.'), 'warn'); return; }
+    busy = true; ccRun.disabled = true; ccOut.hidden = true;
+    say(ccStatus, fmt(L('cc_running', 'Reading {n} records, then writing the concepts…'), { n: items.length }), 'busy');
+    var started = Date.now();
+    post('/api/innovator/concepts', { items: items, field: (ccField && ccField.value || '').trim(), query: lastParams ? lastParams.q : '' })
+      .then(function (res) {
+        var data = res.body || {};
+        var secs = Math.round((Date.now() - started) / 1000);
+        if (data.error === 'ai_not_configured') { say(ccStatus, L('cc_no_model', 'The model is not bound to this deployment, so no concepts were written.'), 'error'); return; }
+        if (data.reason === 'no_open_text') { say(ccStatus, L('cc_no_text', 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.'), 'warn'); return; }
+        if (!res.ok || data.error || data.status === 'refused') {
+          say(ccStatus, L('cc_failed', 'The concepts did not come back. Try again.'), 'error');
+          return;
+        }
+        render(data);
+        say(ccStatus, fmt(L('cc_ready', '{n} concepts, built from the ticked prior art.'), { n: (data.concepts || []).length }) +
+          ' · ' + fmt(L('cc_secs', '{n}s'), { n: secs }), 'ok');
+      })
+      .catch(function () { say(ccStatus, L('cc_failed', 'The concepts did not come back. Try again.'), 'error'); })
+      .then(function () { busy = false; ccRun.disabled = false; });
+  }
+
+  ccRun.addEventListener('click', go);
+  var ccClear = document.getElementById('cc-clear');
+  if (ccClear) ccClear.addEventListener('click', function () {
+    picked = {}; paintSelection(); renderResults();
+    ccList.innerHTML = ''; if (ccSources) ccSources.innerHTML = '';
+    if (ccDropped) ccDropped.textContent = '';
+    ccOut.hidden = true; say(ccStatus, '', '');
   });
-  brief.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); go(); } });
+})();
+/* ---- The conversation: a rough idea in, a described and illustrated invention out ----
+   Self-contained so it cannot disturb the prior-art panel above it. It talks to
+   /api/innovator/talk, which asks at most one question per turn, and to
+   /api/innovator/image once the invention is written. Nothing here claims novelty:
+   the labels say what the thing is and what it is not. */
+(function () {
+  var panel = document.getElementById('tk-panel');
+  if (!panel) return;
+  var thread = document.getElementById('tk-thread');
+  var input = document.getElementById('tk-input');
+  var sendBtn = document.getElementById('tk-send');
+  var composeBtn = document.getElementById('tk-compose');
+  var micBtn = document.getElementById('tk-mic');
+  var statusEl = document.getElementById('tk-status');
+  var out = document.getElementById('tk-out');
+  var i18n = {};
+  /* The page's i18n block is flat; some builds nest it under the project name. */
+  try {
+    var parsed = JSON.parse((document.getElementById('i18n') || {}).textContent || '{}');
+    i18n = parsed.innovator || parsed || {};
+  } catch (e) { i18n = {}; }
+  var L = function (k, d) { return i18n[k] || d; };
+  var lang = (document.documentElement.lang || 'en').slice(0, 2);
+  var messages = [];
+  var current = null;      /* the written invention, once there is one */
+  var busy = false;
+  var STORE = 'atlas.innovator.talk.v1';
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ messages: messages, invention: current }));
+    } catch (e) { /* a full or blocked store must not break the page */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      (data.messages || []).forEach(function (m) { bubble(m.role === 'user' ? 'user' : 'assistant', m.content); });
+      messages = data.messages || [];
+      if (data.invention && data.invention.title) { current = data.invention; renderInvention(current); composeBtn.hidden = true; }
+    } catch (e) { /* a bad store is treated as empty */ }
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function say(el, text, state) {
+    if (!el) return;
+    el.textContent = text || '';
+    if (state) el.setAttribute('data-state', state); else el.removeAttribute('data-state');
+  }
+  function bubble(role, text) {
+    var d = document.createElement('div');
+    d.className = 'tk-msg tk-' + role;
+    d.innerHTML = '<span class="tk-who">' + esc(role === 'user' ? L('tk_you', 'You') : L('tk_it', 'It')) + '</span>' +
+      '<p>' + esc(text) + '</p>';
+    thread.appendChild(d);
+    thread.scrollTop = thread.scrollHeight;
+  }
+  function post(url, body) {
+    return fetch(url, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); });
+  }
+
+  function send() {
+    var text = (input.value || '').trim();
+    if (!text || busy) return;
+    bubble('user', text);
+    messages.push({ role: 'user', content: text });
+    input.value = '';
+    busy = true; sendBtn.disabled = true;
+    say(statusEl, L('tk_thinking', 'Thinking...'), '');
+    if (current) { revise(); return; }
+    post('/api/innovator/talk', { mode: 'talk', messages: messages, language: lang })
+      .then(function (res) {
+        if (!res.ok) {
+          say(statusEl, res.data && res.data.error === 'ai_not_configured'
+            ? L('cc_no_model', 'The model is not bound to this deployment, so no concepts were written.')
+            : L('tk_err', 'It did not answer. Try again.'), 'error');
+          return;
+        }
+        bubble('assistant', res.data.reply);
+        messages.push({ role: 'assistant', content: res.data.reply });
+        if (res.data.ready) {
+          composeBtn.hidden = false;
+          say(statusEl, L('tk_ready', 'The idea has what it needs. Write it up when you are ready.'), 'ok');
+        } else if (res.data.missing && res.data.missing.length) {
+          say(statusEl, L('tk_still', 'Still open: ') + res.data.missing.join(' · '), '');
+        } else {
+          say(statusEl, '', '');
+        }
+      })
+      .catch(function () { say(statusEl, L('tk_err', 'It did not answer. Try again.'), 'error'); })
+      .then(function () { busy = false; sendBtn.disabled = false; input.focus(); save(); });
+  }
+
+  /* One revision turn: the instruction is the last thing the person said, the
+     invention is what is on screen, and what comes back replaces it. */
+  function revise() {
+    post('/api/innovator/talk', { mode: 'revise', messages: messages, invention: current, language: lang })
+      .then(function (res) {
+        if (!res.ok) {
+          say(statusEl, res.data && res.data.error === 'incomplete_invention'
+            ? L('tk_incomplete', 'It could not write the whole invention yet. Answer one more question.')
+            : L('tk_err', 'It did not answer. Try again.'), 'error');
+          return;
+        }
+        current = res.data;
+        renderInvention(current);
+        var changed = (res.data.changed || []).filter(Boolean);
+        say(statusEl, changed.length
+          ? L('tk_changed', 'Changed: ') + changed.join(' · ')
+          : L('tk_revised', 'Revised.'), 'ok');
+        if (changed.length) bubble('assistant', (L('tk_changed', 'Changed: ')) + changed.join(' · '));
+        save();
+      })
+      .catch(function () { say(statusEl, L('tk_err', 'It did not answer. Try again.'), 'error'); })
+      .then(function () { busy = false; sendBtn.disabled = false; input.focus(); });
+  }
+
+  function renderInvention(inv) {
+    /* Each part is a block, not a table row: four columns do not fit a 390px
+       screen, and a table that scrolls sideways hides the thing being described. */
+    var parts = (inv.parts || []).map(function (p) {
+      return '<div class="tk-part"><p class="tk-part-name">' + esc(p.name) + '</p>' +
+        '<p class="tk-part-meta">' + [esc(p.material), esc(p.size)].filter(Boolean).join(' · ') + '</p>' +
+        (p.role ? '<p class="tk-part-role">' + esc(p.role) + '</p>' : '') + '</div>';
+    }).join('');
+    out.innerHTML = '<article class="tk-inv">' +
+      '<h3>' + esc(inv.title) + '</h3>' +
+      '<p class="cc-badge">' + esc(L('tk_label', 'Written from your description. Not a novelty search.')) + '</p>' +
+      '<p lang="en" dir="ltr">' + esc(inv.summary) + '</p>' +
+      '<h4>' + esc(L('cc_parts', 'Parts')) + '</h4>' +
+      '<div class="tk-parts">' + parts + '</div>' +
+      '<h4>' + esc(L('cc_steps', 'Build steps')) + '</h4><ol lang="en" dir="ltr">' +
+      (inv.assembly || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+      '<h4>' + esc(L('cc_use', 'Where it is used')) + '</h4><p lang="en" dir="ltr">' + esc(inv.use) + '</p>' +
+      (inv.toMeasure && inv.toMeasure.length ? '<h4>' + esc(L('tk_measure', 'Measure or choose before building')) + '</h4><ul>' +
+        inv.toMeasure.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+      (inv.limits && inv.limits.length ? '<h4>' + esc(L('tk_limits', 'What this does not settle')) + '</h4><ul>' +
+        inv.limits.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+      '<figure class="cc-figure"><img class="cc-img" alt="' + esc(inv.title) + '" hidden>' +
+      '<p class="cc-imgstate" data-state="busy">' + esc(L('cc_img_loading', 'Drawing an illustration of this concept...')) + '</p>' +
+      '<figcaption>' + esc(L('cc_img_note', 'A generated illustration. Not to scale. Not a drawing of the actual device.')) + '</figcaption></figure>' +
+      '<p class="cc-note">' + esc(L('cc_novelty', 'Novelty not assessed. Freedom to operate not assessed.')) + '</p>' +
+      '</article>';
+    var img = out.querySelector('img.cc-img');
+    var state = out.querySelector('.cc-imgstate');
+    post('/api/innovator/image', { concept: { title: inv.title, parts: (inv.parts || []).map(function (p) { return p.name; }), use: inv.use } })
+      .then(function (res) {
+        var url = res.ok && res.data && (res.data.url || res.data.dataUrl);
+        if (!url) throw new Error('none');
+        var probe = new Image();
+        probe.onload = function () { img.src = url; img.hidden = false; if (state) state.hidden = true; };
+        probe.onerror = function () { if (state) { state.textContent = L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'); state.setAttribute('data-state', 'error'); } };
+        probe.src = url;
+      })
+      .catch(function () {
+        if (state) { state.textContent = L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'); state.setAttribute('data-state', 'error'); }
+      });
+  }
+
+  function compose() {
+    if (busy) return;
+    busy = true; composeBtn.disabled = true;
+    say(statusEl, L('tk_thinking', 'Thinking...'), '');
+    post('/api/innovator/talk', { mode: 'compose', messages: messages, language: lang })
+      .then(function (res) {
+        if (!res.ok) {
+          say(statusEl, res.data && res.data.error === 'incomplete_invention'
+            ? L('tk_incomplete', 'It could not write the whole invention yet. Answer one more question.')
+            : L('tk_err', 'It did not answer. Try again.'), 'error');
+          return;
+        }
+        current = res.data;
+        renderInvention(current);
+        composeBtn.hidden = true;
+        say(statusEl, L('tk_written', 'Written. Say what to change and it changes.'), 'ok');
+        save();
+      })
+      .catch(function () { say(statusEl, L('tk_err', 'It did not answer. Try again.'), 'error'); })
+      .then(function () { busy = false; composeBtn.disabled = false; });
+  }
+
+  if (input) input.placeholder = L('tk_ph', input.placeholder);
+  load();
+  sendBtn.addEventListener('click', send);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+  composeBtn.addEventListener('click', compose);
+
+  /* Voice in: the browser's own recogniser, no service and no key. Where the
+     browser has none the button stays hidden rather than failing when pressed. */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    micBtn.hidden = false;
+    micBtn.addEventListener('click', function () {
+      var rec = new SR();
+      rec.lang = document.documentElement.lang || 'en';
+      rec.interimResults = false;
+      micBtn.disabled = true;
+      say(statusEl, L('tk_listening', 'Listening...'), '');
+      rec.onresult = function (ev) {
+        var text = '';
+        for (var i = 0; i < ev.results.length; i += 1) text += ev.results[i][0].transcript;
+        input.value = (input.value ? input.value + ' ' : '') + text.trim();
+      };
+      rec.onerror = function () { say(statusEl, L('tk_mic_err', 'The microphone did not answer. Type instead.'), 'warn'); };
+      rec.onend = function () { micBtn.disabled = false; say(statusEl, '', ''); input.focus(); };
+      try { rec.start(); } catch (e) { micBtn.disabled = false; }
+    });
+  }
 })();

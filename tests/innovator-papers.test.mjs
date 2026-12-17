@@ -1,0 +1,135 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  crossrefUrl, futureDated, mergeRows, openAlexUrl, searchPapers, validatePaperSearch,
+} from '../functions/_lib/innovator-papers.mjs';
+
+const json = (x, status = 200) => Response.json(x, { status });
+const crBody = (items, total) => ({ status: 'ok', message: { items, 'total-results': total } });
+const oaBody = (results, count) => ({ meta: { count }, results });
+const crItem = (doi, title) => ({
+  DOI: doi, title: [title], type: 'journal-article', issued: { 'date-parts': [[2021, 5, 4]] },
+  'container-title': ['Solar Energy'], author: [{ family: 'Hassan' }, { given: 'A', name: 'A. Ali' }],
+  'is-referenced-by-count': 12, abstract: '<jats:p>Dust cuts output.</jats:p>',
+});
+const oaItem = (doi, title) => ({
+  doi: `https://doi.org/${doi}`, display_name: title, type: 'article', publication_date: '2021-05-04',
+  cited_by_count: 3, primary_location: { source: { display_name: 'Solar Energy' } },
+  best_oa_location: { pdf_url: 'https://example.test/paper.pdf', license: 'cc-by', version: 'publishedVersion' },
+});
+
+test('a search body is bounded keywords plus an optional date range; briefs and unknown keys are refused', () => {
+  const ok = validatePaperSearch({ query: '  solar   panel cleaning ' });
+  assert.equal(ok.query, 'solar panel cleaning');
+  assert.deepEqual([ok.page, ok.perPage, ok.sort, ok.type, ok.from, ok.to], [1, 50, 'rel', '', '', '']);
+  assert.equal(validatePaperSearch({ query: 'solar', from: '2015', to: '2023', sort: 'cited', type: 'journal-article' }).sort, 'cited');
+  for (const bad of [
+    { query: 'solar', brief: 'the secret mechanism' },
+    { brief: 'solar panel cleaning' },
+    { query: 'solar', from: '2024', to: '2015' },
+    { query: 'solar', from: '2021-13-01' },
+    { query: 'solar', page: 0 },
+    { query: 'solar', page: 101 },
+    { query: 'solar', perPage: 500 },
+    { query: 'solar', sort: 'random' },
+    { query: 'solar', type: 'patent' },
+    { query: 'a'.repeat(101) },
+    { query: 'solar\npanel' },
+    { query: 'https://example.test/x' },
+  ]) {
+    assert.equal(validatePaperSearch(bad), null, JSON.stringify(bad));
+  }
+});
+
+test('each provider gets its own URL: date bounds, type mapping, sort mapping and page offset', () => {
+  const params = validatePaperSearch({ query: 'solar cleaning', from: '2015', to: '2023', sort: 'cited', type: 'posted-content', page: 3, perPage: 100 });
+  const cr = crossrefUrl(params);
+  assert.equal(cr.hostname, 'api.crossref.org');
+  assert.equal(cr.searchParams.get('query.bibliographic'), 'solar cleaning');
+  assert.equal(cr.searchParams.get('rows'), '100');
+  assert.equal(cr.searchParams.get('offset'), '200');
+  assert.equal(cr.searchParams.get('filter'), 'from-pub-date:2015,until-pub-date:2023,type:posted-content');
+  assert.equal(cr.searchParams.get('sort'), 'is-referenced-by-count');
+
+  const oa = openAlexUrl(params);
+  assert.equal(oa.hostname, 'api.openalex.org');
+  assert.equal(oa.searchParams.get('search'), 'solar cleaning');
+  assert.equal(oa.searchParams.get('page'), '3');
+  assert.equal(oa.searchParams.get('per_page'), '100');
+  assert.equal(oa.searchParams.get('filter'), 'from_publication_date:2015-01-01,to_publication_date:2023-12-31,type:preprint');
+  assert.equal(oa.searchParams.get('sort'), 'cited_by_count:desc');
+});
+
+test('one row per DOI, remembering both providers and keeping the open-access copy', () => {
+  const { rows, duplicates } = mergeRows(
+    [{ id: 'doi:10.1000/a', doi: '10.1000/a', sources: ['Crossref'], title: 'A', abstract: 'x', oa: null }],
+    [{ id: 'doi:10.1000/a', doi: '10.1000/a', sources: ['OpenAlex'], title: 'A', abstract: '', oa: { url: 'https://example.test/a.pdf' } },
+      { id: 'doi:10.1000/b', doi: '10.1000/b', sources: ['OpenAlex'], title: 'B', abstract: '', oa: null }],
+  );
+  assert.equal(rows.length, 2);
+  assert.equal(duplicates, 1);
+  assert.deepEqual(rows[0].sources, ['Crossref', 'OpenAlex']);
+  assert.equal(rows[0].oa.url, 'https://example.test/a.pdf');
+  assert.equal(rows[1].id, 'doi:10.1000/b');
+});
+
+test('a record whose registry date is decades ahead is left out and counted, not shown', async () => {
+  const params = validatePaperSearch({ query: 'solar dryer' });
+  const items = [
+    crItem('10.1000/now', 'A solar dryer with a chimney'),
+    { ...crItem('10.1000/far', 'Consumers buying behaviour towards local food'), issued: { 'date-parts': [[2116, 4, 1]] } },
+    { ...crItem('10.1000/near', 'A dryer controller'), issued: { 'date-parts': [[2028, 2, 1]] } },
+  ];
+  const fetcher = async (url) => (String(url).includes('openalex')
+    ? json(oaBody([], 0))
+    : json(crBody(items, 3)));
+  const out = await searchPapers(params, fetcher);
+  assert.deepEqual(out.rows.map((r) => r.doi), ['10.1000/now'], 'only the plausible record is shown');
+  assert.equal(out.futureDropped, 2, 'the dropped ones are counted, not hidden');
+
+  assert.equal(futureDated({ year: '2116' }, new Date('2026-12-17T00:00:00Z')), true);
+  assert.equal(futureDated({ year: '2027' }, new Date('2026-12-17T00:00:00Z')), false, 'next year is a normal in-press date');
+  assert.equal(futureDated({ year: '' }), false);
+});
+
+test('a page carries each source own total and its own status; a failure never reads as zero results', async () => {
+  const seen = [];
+  const data = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async (url) => {
+    seen.push(url.hostname);
+    if (url.hostname === 'api.crossref.org') {
+      return json(crBody([crItem('10.1000/ABC', '<i>Panel</i> soiling'), crItem('10.1000/xyz', 'Second')], 1842));
+    }
+    return json(oaBody([oaItem('10.1000/abc', 'Panel soiling'), oaItem('10.1000/new', 'Only here')], 913));
+  });
+  assert.deepEqual(seen.sort(), ['api.crossref.org', 'api.openalex.org']);
+  assert.deepEqual(data.sources.map((s) => [s.id, s.status, s.count, s.returned]), [
+    ['crossref', 'ok', 1842, 2],
+    ['openalex', 'ok', 913, 2],
+  ]);
+  assert.equal(data.rows.length, 3, 'the shared DOI appears once');
+  assert.equal(data.duplicates, 1);
+  assert.equal(data.rows[0].title, 'Panel soiling');
+  assert.deepEqual(data.rows[0].sources, ['Crossref', 'OpenAlex']);
+  assert.equal(data.rows[0].author, 'Hassan');
+  assert.equal(data.rows[0].abstract, 'Dust cuts output.');
+  assert.deepEqual(data.patents, {
+    status: 'not_searched',
+    reason: 'free_patent_api_requires_registration',
+    note: 'No free, unauthenticated patent register API exists. Patents are not searched on this page.',
+  });
+
+  const partial = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async (url) => (
+    url.hostname === 'api.crossref.org' ? json({}, 429) : json(oaBody([oaItem('10.1000/only', 'Only')], 1))
+  ));
+  assert.deepEqual(partial.sources.map((s) => [s.id, s.status, s.reason, s.count]), [
+    ['crossref', 'failed', 'rate_limited', 0],
+    ['openalex', 'ok', undefined, 1],
+  ]);
+  assert.equal(partial.rows.length, 1);
+  assert.equal(partial.hasMore, false, 'one row and a total of one means there is no next page');
+
+  const dead = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async () => json({}, 500));
+  assert.equal(dead.rows.length, 0);
+  assert.equal(dead.hasMore, false);
+  assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed']);
+});

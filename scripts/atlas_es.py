@@ -609,3 +609,175 @@ I18N['customs'].update(dict(
     fx_fail='No se pudo leer el tipo de cambio en vivo, así que el valor no se convirtió. Inténtalo otra vez o escribe el valor en EGP.'))
 
 I18N['customs'].update(dict(ask_country_ready='Este país todavía no tiene precio calculado. Sus tipos publicados están abajo; el importe es solo para Egipto por ahora, porque solo Egipto tiene todos los componentes que necesita un total.'))
+
+
+# Innovator: the concept panel, its labels, and the retired patent-draft keys.
+
+PROJECTS['innovator']['t'].update(dict(
+    cc_abs='solo resumen',
+    cc_based='Construido a partir de la técnica anterior de arriba',
+    cc_chars='{n} caracteres',
+    cc_clear='Borrar selección',
+    cc_dropped='Se descartaron {n} conceptos porque no citaban ninguno de los registros marcados o estaban incompletos.',
+    cc_failed='Los conceptos no llegaron. Inténtalo de nuevo.',
+    cc_field_label='Qué vas a construir y para qué',
+    cc_field_ph='Un cepillo de limpieza de paneles que un taller pueda fabricar',
+    cc_fig_open='abrir figura',
+    cc_figs='Figuras del artículo original',
+    cc_full='texto completo',
+    cc_no_model='El modelo no está vinculado a esta implementación, así que no se escribió ningún concepto.',
+    cc_no_text='Ninguno de los registros marcados tiene texto completo o resumen gratuito que podamos leer, así que no se escribió ningún concepto.',
+    cc_none='sin texto',
+    cc_note='Marca hasta ocho registros arriba y combínalos. Cada concepto se construye a partir de esos registros, los cita y dice dónde se usaría. No es una búsqueda de novedad ni una solicitud de patente. Los conceptos vuelven en inglés.',
+    cc_novelty='Novedad no evaluada. Libertad de explotación no evaluada.',
+    cc_parts='Piezas',
+    cc_ready='{n} conceptos, construidos a partir de la técnica anterior marcada.',
+    cc_run='Combinar los registros marcados en conceptos',
+    cc_running='Leyendo {n} registros y escribiendo los conceptos…',
+    cc_sch_alt='Esquema de las piezas nombradas en este concepto',
+    cc_schematic='Esquema ilustrativo. No a escala. No es un plano de fabricación.',
+    cc_sources='Qué leyó el modelo',
+    cc_steps='Pasos de montaje',
+    cc_title='Conceptos a partir de los registros que marques',
+    cc_use='Dónde se usa',
+    cc_warn='Este concepto usa lenguaje de novedad. No es una conclusión de novedad.',
+    more='Mostrar más',
+    oa='copia de acceso abierto',
+    patents_line='Las patentes no se buscan. Una API gratuita de registro de patentes exige una clave registrada, y esta página aún no la tiene.',
+    pick='Elegir',
+    pick_one='Elegir {s}',
+    results_source_one='1 fuente respondió',
+    results_sources='{n} fuentes respondieron',
+    sel_count='{n} elegidos',
+    sel_max='Ocho registros a la vez. Desmarca uno primero.',
+    sel_none='Marca resultados para combinarlos.',
+    src_failed='no respondió ({s})',
+    src_matches='{n} coincidencias',
+    src_returned='{n} en esta página',
+))
+I18N['innovator'].update(dict(
+    cc_abs='solo resumen',
+    cc_based='Construido a partir de la técnica anterior de arriba',
+    cc_chars='{n} caracteres',
+    cc_dropped='Se descartaron {n} conceptos porque no citaban ninguno de los registros marcados o estaban incompletos.',
+    cc_failed='Los conceptos no llegaron. Inténtalo de nuevo.',
+    cc_fig_open='abrir figura',
+    cc_figs='Figuras del artículo original',
+    cc_full='texto completo',
+    cc_img_allowance='La cuota gratuita de imágenes de hoy está agotada. Se muestra el esquema rotulado.',
+    cc_img_alt='Ilustración de {s}',
+    cc_img_loading='Dibujando una ilustración de este concepto…',
+    cc_img_note='Una ilustración del concepto, no un plano de ingeniería, y no a escala.',
+    cc_img_unavailable='El servicio de imágenes no está disponible hoy. Se muestra el esquema rotulado.',
+    cc_no_model='El modelo no está vinculado a esta implementación, así que no se escribió ningún concepto.',
+    cc_no_text='Ninguno de los registros marcados tiene texto completo o resumen gratuito que podamos leer, así que no se escribió ningún concepto.',
+    cc_none='sin texto',
+    cc_novelty='Novedad no evaluada. Libertad de explotación no evaluada.',
+    cc_parts='Piezas',
+    cc_ready='{n} conceptos, construidos a partir de la técnica anterior marcada.',
+    cc_running='Leyendo {n} registros y escribiendo los conceptos…',
+    cc_sch_alt='Esquema de las piezas nombradas en este concepto',
+    cc_schematic='Esquema ilustrativo. No a escala. No es un plano de fabricación.',
+    cc_sources='Qué leyó el modelo',
+    cc_steps='Pasos de montaje',
+    cc_use='Dónde se usa',
+    cc_warn='Este concepto usa lenguaje de novedad. No es una conclusión de novedad.',
+    more='Mostrar más',
+    oa='copia de acceso abierto',
+    patents_line='Las patentes no se buscan. Una API gratuita de registro de patentes exige una clave registrada, y esta página aún no la tiene.',
+    pick='Elegir',
+    pick_one='Elegir {s}',
+    results_source_one='1 fuente respondió',
+    results_sources='{n} fuentes respondieron',
+    sel_count='{n} elegidos',
+    sel_max='Ocho registros a la vez. Desmarca uno primero.',
+    sel_none='Marca resultados para combinarlos.',
+    src_failed='no respondió ({s})',
+    src_matches='{n} coincidencias',
+    src_returned='{n} en esta página',
+))
+for _d in (PROJECTS['innovator']['t'], I18N['innovator']):
+    for _k in [k for k in list(_d) if k.startswith(('pd_', 'cl_'))]:
+        del _d[_k]
+PROJECTS['innovator']['notes'][1][1].append('Los conceptos vuelven solo en inglés, también en la página en español: el modelo lee y escribe inglés, así que los resúmenes, los pasos de montaje y las frases de uso están en inglés mientras la página que los rodea sigue en su idioma.')
+
+# Innovator notes: the bullets the English list gained, and the two that still
+# described the old Crossref-only page.
+_inn_notes = PROJECTS['innovator']['notes']
+_inn_notes[0][1][0] = 'Busca en dos registros gratuitos desde una sola caja, Crossref y OpenAlex, y muestra cuántas coincidencias declara cada uno junto a lo que está en pantalla.'
+_inn_sentence = 'Marcar registros los combina en tres a cinco conceptos, cada uno con un resumen, una secuencia de montaje ordenada y una frase de uso. Cada concepto nombra los registros de los que salió.'
+if len(_inn_notes[0][1]) == 4:
+    _inn_notes[0][1][3] = _inn_sentence
+elif _inn_sentence not in _inn_notes[0][1]:
+    _inn_notes[0][1].append(_inn_sentence)
+_inn_notes[1][1].extend(['El esquema de un concepto es ilustrativo: no a escala y no es un plano de fabricación. Las cotas y tolerancias no se pueden recuperar del texto de la técnica anterior.', 'Las figuras se muestran como referencias exactas al artículo original, con su pie, no como copias.'])
+_inn_notes[2][1][0] = 'API REST de Crossref, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, y OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Ninguna pide clave ni tarjeta.'
+_inn_notes[2][1].append('El texto completo viene de la API de texto completo de Europe PMC cuando existe una copia de acceso abierto; si no, solo se lee el resumen, y la página dice cuál leyó.')
+I18N['innovator'].update(dict(
+    iv_interp='Buscando: {s}',
+    iv_from_sentence='las palabras con significado de lo que escribiste',
+    iv_doi='Eso es un DOI. Abriendo su registro: {s}',
+    iv_patent='Eso parece un número de patente. Aquí no se buscan patentes; ábrelo en el registro.',
+    iv_patent_short='No se ejecutó ninguna búsqueda: aquí no se buscan patentes.',
+))
+I18N['innovator'].update(dict(
+    cc_img_note='Ilustración generada. No a escala. No es un dibujo del dispositivo real.',
+    cc_img_alt='Ilustración generada de {s}',
+    cc_no_text='Estos registros no tienen texto completo abierto ni resumen que esta página pueda leer, así que no se escribió ningún concepto. Marca registros con texto completo o busca de nuevo.',
+))
+I18N['innovator'].update(dict(iv_future='{n} registros se dejaron fuera porque el registro les da una fecha de publicación en el futuro.'))
+I18N['innovator'].update(dict(
+     tk_h='Hablarlo',
+     tk_lede='Di la idea con tus palabras, escribiendo o hablando. Pregunta lo que falta, tú respondes, y cuando la idea está clara escribe el invento completo con una imagen.',
+     tk_ph='Describe la idea o responde a su pregunta',
+     tk_send='Enviar',
+     tk_mic='Hablar',
+     tk_compose='Escribir el invento completo',
+     tk_thinking='Pensando...',
+))
+PROJECTS['innovator']['t'].update(dict(
+    tk_h='Hablarlo',
+    tk_lede='Di la idea con tus palabras, escribiendo o hablando. Pregunta lo que falta, tú respondes, y cuando la idea está clara escribe el invento completo con una imagen.',
+    tk_ph='Describe la idea o responde a su pregunta',
+    tk_send='Enviar',
+    tk_mic='Hablar',
+    tk_compose='Escribir el invento completo',
+    tk_thinking='Pensando...',
+))
+I18N['innovator'].update(dict(
+    tk_you='Tú',
+    tk_it='Él',
+    tk_ready='La idea ya tiene lo que necesita. Escríbela cuando quieras.',
+    tk_still='Falta: ',
+    tk_err='No respondió. Inténtalo otra vez.',
+    tk_measure='Medir o elegir antes de construir',
+    tk_limits='Lo que esto no resuelve',
+    tk_label='Escrito a partir de tu descripción. No es una búsqueda de novedad.',
+    tk_incomplete='Todavía no pudo escribir el invento completo. Responde una pregunta más.',
+    tk_listening='Escuchando...',
+    tk_mic_err='El micrófono no respondió. Escribe en su lugar.',
+))
+PROJECTS['innovator']['t'].update(dict(
+    tk_you='Tú',
+    tk_it='Él',
+    tk_ready='La idea ya tiene lo que necesita. Escríbela cuando quieras.',
+    tk_still='Falta: ',
+    tk_err='No respondió. Inténtalo otra vez.',
+    tk_measure='Medir o elegir antes de construir',
+    tk_limits='Lo que esto no resuelve',
+    tk_label='Escrito a partir de tu descripción. No es una búsqueda de novedad.',
+    tk_incomplete='Todavía no pudo escribir el invento completo. Responde una pregunta más.',
+    tk_listening='Escuchando...',
+    tk_mic_err='El micrófono no respondió. Escribe en su lugar.',
+))
+I18N['innovator'].update(dict(
+    tk_changed='Cambiado: ',
+    tk_revised='Revisado.',
+    tk_written='Escrito. Dinos qué cambiar y cambia.',
+))
+PROJECTS['innovator']['t'].update(dict(
+    tk_changed='Cambiado: ',
+    tk_revised='Revisado.',
+    tk_written='Escrito. Dinos qué cambiar y cambia.',
+))
+I18N['innovator'].update(dict(cc_secs='{n} s'))

@@ -235,7 +235,7 @@ export function triageBanner(record) {
   const source = fromAssessment
     ? `<p class="sub">${esc(lang === 'ar'
       ? 'الفحص السريري تحت قرا الحالة ' + t('sevClass.' + level) + '، وده أعلى من الفحص الثابت للكلمات، والصفحة بتمشي على الأكثر حذرًا من الاتنين.'
-      : 'The clinical check below read this case as ' + ({ emergency: 'an emergency', urgent: 'needing care today' }[level] || 'routine') + ', which is more cautious than the fixed pattern screen, and this page follows the more cautious of the two.')}</p>`
+      : 'The clinical check below read this case as ' + t('sevClass.' + level).toLowerCase() + ', which is more cautious than the fixed pattern screen, and this page follows the more cautious of the two.')}</p>`
     : '';
   return `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
   <p class="hd-emergency-head">${esc(head)}</p>
