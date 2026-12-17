@@ -740,7 +740,7 @@ def chrome(lang, active, body, title, desc, canonical_path, extra_head='', noind
 {body}
 </main>
 <footer class="site"><div class="wrap">
-  <p class="fine">{'Five working tools by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.' if lang=='en' else 'خمس أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.'}</p>
+  <p class="fine">{'Working tools by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.' if lang=='en' else 'أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.'}</p>
 </div></footer>
 </body></html>'''
 
