@@ -799,3 +799,5 @@ PROJECTS['innovator']['t'].update(dict(
 ))
 I18N['innovator'].update(dict(cc_secs='{n} с'))
 I18N['innovator'].update(dict(ai_fail='Модель не ответила. Ничего не написано.'))
+I18N['innovator'].update(dict(cc_too_few='Только {n} концепций сослались на отмеченные записи, а нужно три. Отметьте записи с полным текстом и попробуйте снова.'))
+I18N['innovator'].update(dict(cc_model_failed='Вызов модели не удался, поэтому концепции не написаны. Попробуйте через минуту.'))

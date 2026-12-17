@@ -801,3 +801,5 @@ PROJECTS['innovator']['t'].update(dict(
 ))
 I18N['innovator'].update(dict(cc_secs='{n} s'))
 I18N['innovator'].update(dict(ai_fail='Das Modell hat nicht geantwortet. Es wurde nichts geschrieben.'))
+I18N['innovator'].update(dict(cc_too_few='Nur {n} Konzepte haben die markierten Einträge zitiert, drei sind nötig. Wählen Sie Einträge mit Volltext und versuchen Sie es erneut.'))
+I18N['innovator'].update(dict(cc_model_failed='Der Modellaufruf ist fehlgeschlagen, es wurde kein Konzept geschrieben. Versuchen Sie es gleich noch einmal.'))

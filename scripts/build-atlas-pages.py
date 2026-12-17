@@ -194,7 +194,8 @@ def demo_procad(t):
   </div>
   <p class="hint" style="margin:-4px 0 12px">{t['file_hint']}</p>
   <div class="stage" id="pc-stage">
-    <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}"></canvas>
+    <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}" aria-describedby="pc-desc"></canvas>
+    <p class="visually-hidden" id="pc-desc"></p>
     <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
   </div>
   <ul class="stats">
@@ -760,7 +761,7 @@ FOOTER = {
 # Buttons that leave the page for a service page of its own. Those pages are
 # English, so every language points at the same URL and only the label changes.
 CTA = {
- 'en': {'homzdoctor': ('Open the case service', 'Clinician page'), 'procad': ('Two radiographs to a shape',)},
+ 'en': {'homzdoctor': ('Open the case service', 'Clinician page'), 'procad': ('Build a shape from two radiographs',)},
  'ar': {'homzdoctor': ('افتح خدمة الحالات', 'صفحة الدكتور'), 'procad': ('صورتين إشعة لشكل ثلاثي الأبعاد',)},
  'de': {'homzdoctor': ('Fallservice öffnen', 'Seite für Ärztinnen und Ärzte'), 'procad': ('Zwei Röntgenbilder zu einer Form',)},
  'fr': {'homzdoctor': ('Ouvrir le service de dossiers', 'Page pour les soignants'), 'procad': ('Deux radiographies vers une forme',)},
@@ -846,6 +847,8 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
         cur = ' aria-current="page"' if href == active else ''
         ic = I[icon] if icon else ''
         nav += f'<li><a href="{href}"{cur}>{ic}<span>{label}</span></a></li>'
+    foot_links = ''.join(
+        '<li><a href="%s">%s</a></li>' % (href, label) for href, label, _icon in nav_items(lang))
     canon = SITE + pref(lang) + path
     lang_items = ''.join(
         '<li><a href="%s%s" hreflang="%s" lang="%s"%s><span>%s</span>%s</a></li>'
@@ -899,6 +902,10 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 {body}
 </main>
 <footer class="site"><div class="wrap">
+  <ul class="foot-links">
+    <li><a href="{pref(lang)}/">{t['projects']}</a></li>
+    {foot_links}
+  </ul>
   <p class="fine">{FOOTER[lang]}</p>
 </div></footer>
 </body></html>'''
@@ -1531,27 +1538,47 @@ def project_page(lang, p):
 
 # ---------------------------------------------------------------- sources page
 SOURCES = {
- 'en': dict(h1='Where the data comes from', lede='Every live figure on this site comes from one of these registers. Read dates are the dates the pages were checked, not the date the register last changed.',
+ 'en': dict(h1='Where the data comes from', lede='Every live figure on this site comes from one of the sources below. Read dates are the dates the pages were checked, not the date the source last changed. Two of them are not registers: the model that writes the concepts, and the tariff files the Customs page prices against.',
    th=['Source', 'Used for', 'Access', 'Checked'],
    rows=[
-    ('Crossref REST API', 'Paper search on Innovator', 'api.crossref.org/works, no key', '15 Dec 2026'),
-    ('UniProt REST API', 'Human protein records on GenoPedia', 'rest.uniprot.org/uniprotkb, no key', '15 Dec 2026'),
-    ('Egyptian Customs tariff', 'Published import rates on Customs Compass', 'customs.gov.eg/Services/Tarif, no API', '12 Dec 2026'),
-    ('Nafeza tariff lookup', 'Official lookup link, Arabic and English', 'nafeza.gov.eg/ar/tariff, no API', '12 Dec 2026'),
-    ('EPO European Publication Server', 'Patent lookup by publication number', 'Register requires a key; linked, not searched', '15 Dec 2026'),
+    ('Crossref REST API', 'Paper search on Innovator', 'api.crossref.org/works, no key', '17 Dec 2026', 'https://api.crossref.org/works'),
+    ('OpenAlex API', 'Second paper search on Innovator. It answers only while the free daily budget shared per network lasts, and the page says when it did not', 'api.openalex.org/works, no key, shared daily budget', '17 Dec 2026', 'https://api.openalex.org/works'),
+    ('arXiv API', 'Preprints on Innovator, so a search still answers when OpenAlex is out of budget', 'export.arxiv.org/api/query, no key', '17 Dec 2026', 'https://info.arxiv.org/help/api/index.html'),
+    ('Europe PMC', 'Full text and figures behind a concept, where an open-access copy exists', 'ebi.ac.uk/europepmc/webservices/rest, no key', '17 Dec 2026', 'https://europepmc.org/'),
+    ('Cloudflare Workers AI', 'The model that writes the concepts and the conversation on Innovator. Not a register: it is the model, and it runs on the deployment\u2019s own binding, no card', 'llama-3.3-70b-instruct, Workers AI binding', '17 Dec 2026', 'https://developers.cloudflare.com/workers-ai/'),
+    ('UniProt REST API', 'Human protein records on GenoPedia', 'rest.uniprot.org/uniprotkb, no key', '17 Dec 2026', 'https://www.uniprot.org/help/api'),
+    ('PDB', 'Experimental structures on GenoPedia, read through its own gate', 'rcsb.org, no key', '17 Dec 2026', 'https://www.rcsb.org/'),
+    ('AlphaFold DB', 'Predicted structures on GenoPedia, read through its own gate', 'alphafold.ebi.ac.uk, no key', '17 Dec 2026', 'https://alphafold.ebi.ac.uk/'),
+    ('RefSeq (NCBI)', 'The transcript map on GenoPedia, read through its own gate', 'ncbi.nlm.nih.gov/refseq, no key', '17 Dec 2026', 'https://www.ncbi.nlm.nih.gov/refseq/'),
+    ('Egyptian Customs tariff', 'Published import rates on Customs Compass', 'customs.gov.eg/Services/Tarif, no API', '17 Dec 2026', 'https://www.customs.gov.eg/Services/Tarif'),
+    ('Nafeza tariff lookup', 'Official lookup link, Arabic and English', 'nafeza.gov.eg/ar/tariff, no API', '17 Dec 2026', 'https://www.nafeza.gov.eg/ar/tariff'),
+    ('United States HTS', 'The US rates Customs Compass prices against, loaded as published files', 'hts.usitc.gov, no API', '17 Dec 2026', 'https://hts.usitc.gov/'),
+    ('European Union TARIC', 'The EU rates Customs Compass prices against, loaded as published files', 'taxation-customs.ec.europa.eu, no API', '17 Dec 2026', 'https://taxation-customs.ec.europa.eu/customs-4/calculation-customs-duties/customs-tariff/eu-customs-tariff_en'),
+    ('Australian customs tariff', 'The Australian rates Customs Compass prices against, loaded as published files', 'abf.gov.au, no API', '17 Dec 2026', 'https://www.abf.gov.au/importing-exporting-and-manufacturing/importing/tariff-classification'),
+    ('EPO European Publication Server', 'Patent lookup by publication number', 'Register requires a key; linked, not searched', '17 Dec 2026', 'https://data.epo.org/publication-server/'),
    ],
    note_h='What is deliberately missing',
    notes=['Two small server functions exist: the clinician case service, and a tariff lookup proxy that the duty reference page uses. The customs search uses neither; your browser reads the published tariff files under /data/tariffs/ directly, so no proxy sees the code you look up.',
-     'Patent registers need a registered key. Rather than fake a search, the Innovator page links to the public register.'],
+     'Patent registers need a registered key. Rather than fake a search, the Innovator page links to the public register and says patents are not searched.', 'OpenAlex answers only while the free daily budget shared per network lasts. A free key would give it its own budget, and that needs an account, so it is a decision rather than a fix.'],
    back='All projects'),
- 'ar': dict(h1='البيانات جاية منين', lede='كل رقم حي في الموقع ده جاي من واحد من السجلات دي. تواريخ القراءة هي تواريخ فحص الصفحات، مش تاريخ آخر تعديل في السجل.',
+ 'ar': dict(h1='البيانات جاية منين', lede='كل رقم حي في الموقع ده جاي من واحد من المصادر دي. تواريخ القراءة هي تواريخ فحص الصفحات، مش تاريخ آخر تعديل في المصدر. اتنين منهم مش سجلات: الموديل اللي بيكتب الأفكار، وملفات التعريفة اللي صفحة الجمارك بتحسب بيها.',
    th=['المصدر', 'بيستخدم في', 'الوصول', 'اتفحص في'],
    rows=[
-    ('واجهة Crossref', 'بحث الأبحاث في Innovator', 'api.crossref.org/works، من غير مفتاح', '١٥ ديسمبر ٢٠٢٦'),
-    ('واجهة UniProt', 'سجلات بروتين الإنسان في GenoPedia', 'rest.uniprot.org/uniprotkb، من غير مفتاح', '١٥ ديسمبر ٢٠٢٦'),
-    ('التعريفة الجمركية المصرية', 'أسعار الاستيراد المنشورة في بوصلة الجمارك', 'customs.gov.eg/Services/Tarif، مفيش API', '١٢ ديسمبر ٢٠٢٦'),
-    ('بحث التعريفة في نافذة', 'رابط البحث الرسمي بالعربي والإنجليزي', 'nafeza.gov.eg/ar/tariff، مفيش API', '١٢ ديسمبر ٢٠٢٦'),
-    ('سجل النشر الأوروبي EPO', 'البحث برقم النشر', 'السجل محتاج مفتاح؛ بنحيل عليه ومبنبحثش فيه', '١٥ ديسمبر ٢٠٢٦'),
+    ('واجهة Crossref', 'بحث الأبحاث في Innovator', 'api.crossref.org/works، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://api.crossref.org/works'),
+    ('واجهة OpenAlex', 'بحث تاني للأبحاث في Innovator. بيجاوب بس طول ما الحصة اليومية المجانية المشتركة على الشبكة فاضلة، والصفحة بتقول لما مجاوبش', 'api.openalex.org/works، من غير مفتاح، حصة يومية مشتركة', '١٧ ديسمبر ٢٠٢٦', 'https://api.openalex.org/works'),
+    ('واجهة arXiv', 'أبحاث مبدئية (preprints) في Innovator، عشان البحث يفضل يجاوب لما OpenAlex تخلص حصته', 'export.arxiv.org/api/query، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://info.arxiv.org/help/api/index.html'),
+    ('Europe PMC', 'النص الكامل والصور اللي الفكرة بتتبني عليها، لو فيه نسخة مفتوحة', 'ebi.ac.uk/europepmc/webservices/rest، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://europepmc.org/'),
+    ('Cloudflare Workers AI', 'الموديل اللي بيكتب الأفكار والمحادثة في Innovator. مش سجل بيانات: ده الموديل نفسه، وبيشتغل على ربط النشر، من غير كارت', 'llama-3.3-70b-instruct على Workers AI', '١٧ ديسمبر ٢٠٢٦', 'https://developers.cloudflare.com/workers-ai/'),
+    ('واجهة UniProt', 'سجلات بروتين الإنسان في GenoPedia', 'rest.uniprot.org/uniprotkb، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://www.uniprot.org/help/api'),
+    ('PDB', 'التراكيب التجريبية في GenoPedia، بتتقري من بوابتها', 'rcsb.org، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://www.rcsb.org/'),
+    ('AlphaFold DB', 'التراكيب المتوقعة في GenoPedia، بتتقري من بوابتها', 'alphafold.ebi.ac.uk، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://alphafold.ebi.ac.uk/'),
+    ('RefSeq (NCBI)', 'خريطة النسخ في GenoPedia، بتتقري من بوابتها', 'ncbi.nlm.nih.gov/refseq، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://www.ncbi.nlm.nih.gov/refseq/'),
+    ('التعريفة الجمركية المصرية', 'أسعار الاستيراد المنشورة في بوصلة الجمارك', 'customs.gov.eg/Services/Tarif، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://www.customs.gov.eg/Services/Tarif'),
+    ('بحث التعريفة في نافذة', 'رابط البحث الرسمي بالعربي والإنجليزي', 'nafeza.gov.eg/ar/tariff، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://www.nafeza.gov.eg/ar/tariff'),
+    ('تعريفة الولايات المتحدة HTS', 'أسعار أمريكا اللي بوصلة الجمارك بتحسب بيها، محمّلة كملفات منشورة', 'hts.usitc.gov، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://hts.usitc.gov/'),
+    ('تعريفة الاتحاد الأوروبي TARIC', 'أسعار الاتحاد الأوروبي اللي بوصلة الجمارك بتحسب بيها، محمّلة كملفات منشورة', 'taxation-customs.ec.europa.eu، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://taxation-customs.ec.europa.eu/customs-4/calculation-customs-duties/customs-tariff/eu-customs-tariff_en'),
+    ('تعريفة أستراليا', 'أسعار أستراليا اللي بوصلة الجمارك بتحسب بيها، محمّلة كملفات منشورة', 'abf.gov.au، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://www.abf.gov.au/importing-exporting-and-manufacturing/importing/tariff-classification'),
+    ('سجل النشر الأوروبي EPO', 'البحث برقم النشر', 'السجل محتاج مفتاح؛ بنحيل عليه ومبنبحثش فيه', '١٧ ديسمبر ٢٠٢٦', 'https://data.epo.org/publication-server/'),
    ],
    note_h='اللي ناقص عن قصد',
    notes=['في دالتين سيرفر صغيرين: خدمة حالات الأطباء، ووسيط بحث عن التعريفة بتستخدمه صفحة مرجع الرسوم. بحث الجمارك مش بيستخدم ولا واحدة منهم؛ متصفحك بيقرا ملفات التعريفة المنشورة تحت /data/tariffs/ على طول، فمفيش وسيط بيشوف الكود اللي بتدوّر عليه.',
@@ -1560,10 +1587,12 @@ SOURCES = {
 
 def sources_page(lang):
     s = SOURCES[lang]; pre = pref(lang)
-    rows = ''.join(
-        f'<li><b>{a}</b><span class="src-use">{b}</span><span class="src-access mono">{c}</span>'
-        f'<span class="src-checked">{s["th"][3]} {d}</span></li>'
-        for a, b, c, d in s['rows'])
+    def _row(a, b, c, d, url=''):
+        name = (f'<a href="{html.escape(url)}" rel="noopener">{a}</a>' if url else a)
+        return (f'<li><b>{name}</b><span class="src-use">{b}</span>'
+                f'<span class="src-access mono">{c}</span>'
+                f'<span class="src-checked">{s["th"][3]} {d}</span></li>')
+    rows = ''.join(_row(*r) for r in s['rows'])
     body = f'''<div class="wrap narrow">
 <section class="page-head"><p class="eyebrow">{NAV[lang]['sources']}</p><h1>{s['h1']}</h1><p class="lede">{s['lede']}</p></section>
 <section class="band" style="padding-top:6px">
@@ -1841,8 +1870,8 @@ def brief_page(lang):
 def not_found():
     body = '''<div class="wrap">
 <section class="hero"><span class="eyebrow">404</span><h1>This page does not exist.</h1>
-<p class="lede">The link is broken or the page moved. The five demos are one tap away.</p>
-<div class="actions"><a class="btn" href="/">Back to the five</a><a class="btn ghost" href="/sources/">Data sources</a></div>
+<p class="lede">The link is broken or the page moved. The six projects are one tap away.</p>
+<div class="actions"><a class="btn" href="/">Back to the six</a><a class="btn ghost" href="/sources/">Data sources</a></div>
 </section></div>'''
     page = chrome('en', '/', body, 'Page not found · Atlas Workbench', 'This page does not exist.', '/')
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
@@ -1974,6 +2003,12 @@ I18N['innovator']['ar'].update(dict(cc_secs='{n} ث'))
 
 I18N['innovator']['en'].update(dict(ai_fail='The model did not answer. Nothing was written.'))
 I18N['innovator']['ar'].update(dict(ai_fail='الموديل مجاوبش. مفيش حاجة اتكتبت.'))
+
+I18N['innovator']['en'].update(dict(cc_too_few='Only {n} concepts cited the records you ticked and three are needed. Tick records with full text and try again.'))
+I18N['innovator']['ar'].update(dict(cc_too_few='عدد {n} فكرة بس اللي استشهدت بالسجلات اللي اخترتها، ومحتاجين تلاتة. اختار سجلات ليها نص كامل وجرّب تاني.'))
+
+I18N['innovator']['en'].update(dict(cc_model_failed='The model call failed, so no concepts were written. Try again in a moment.'))
+I18N['innovator']['ar'].update(dict(cc_model_failed='نداء الموديل فشل، فمفيش أفكار اتكتبت. جرّب تاني بعد شوية.'))
 
 MODULE_FOR = {'zh-hans': 'zh'}
 

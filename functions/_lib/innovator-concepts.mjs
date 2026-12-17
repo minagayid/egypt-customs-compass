@@ -151,6 +151,45 @@ export function elementSupported(element, recordText) {
   return matched >= need;
 }
 
+/**
+ * The second ask. The first answer is not thrown away: the model is told exactly
+ * which records it must cite, that a concept without one is discarded, and that
+ * fewer than three surviving concepts is a refusal. The citation rule is not
+ * loosened - only restated in terms it cannot miss.
+ */
+export function buildRetryMessages({ items, field, sources }) {
+  const base = buildMessages({ items, field, sources });
+  const ids = items.map((i) => i.id);
+  const asked = [
+    'Your previous answer was discarded: a concept that does not cite the ticked records is dropped, and fewer than three that do is a refusal.',
+    `Cite these records, using these ids exactly: ${ids.join(', ')}.`,
+    'Every concept must have "basedOn" containing at least one of those ids, and "takenFrom" naming, for each id it cites, the element, number or step it took from that record.',
+    `Write ${MIN_CONCEPTS} to ${MAX_CONCEPTS} concepts that each cite at least one of those ids. JSON only, same shape as before.`,
+  ].join('\n');
+  return [
+    base[0],
+    base[1],
+    { role: 'assistant', content: '{"concepts":[]}' },
+    { role: 'user', content: asked },
+  ];
+}
+
+/** What a person can do about a refusal, in one sentence. */
+export function refusalMessage(parsed, ticked) {
+  const kept = (parsed.concepts || []).length;
+  const dropped = (parsed.dropped || []).length;
+  if (parsed.reason === 'too_few_sourced_concepts') {
+    return `Only ${kept} of the concepts cited the records you ticked and three are needed, so nothing was shown rather than something unsourced. Tick records with full text and try again, or tick different ones.`;
+  }
+  if (parsed.reason === 'no_open_text') {
+    return 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.';
+  }
+  if (parsed.reason === 'model_failed' || parsed.reason === 'unreadable_model_output') {
+    return 'The model did not answer in a shape this page can use. Try again.';
+  }
+  return `Nothing was shown: ${dropped} concept(s) were dropped and ${kept} survived, which is fewer than three. Try again, or tick records with full text.`;
+}
+
 function textOf(raw) {
   if (typeof raw === 'string') {
     const trimmed = raw.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '');

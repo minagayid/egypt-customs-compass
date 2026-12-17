@@ -799,3 +799,5 @@ PROJECTS['innovator']['t'].update(dict(
 ))
 I18N['innovator'].update(dict(cc_secs='{n} से'))
 I18N['innovator'].update(dict(ai_fail='मॉडल ने जवाब नहीं दिया। कुछ नहीं लिखा गया।'))
+I18N['innovator'].update(dict(cc_too_few='{n} अवधारणाओं ने ही चुने गए रिकॉर्ड का हवाला दिया और तीन चाहिए। पूरा पाठ वाले रिकॉर्ड चुनें और फिर कोशिश करें।'))
+I18N['innovator'].update(dict(cc_model_failed='मॉडल कॉल विफल रहा, इसलिए कोई अवधारणा नहीं लिखी गई। थोड़ी देर में फिर कोशिश करें।'))

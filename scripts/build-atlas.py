@@ -154,6 +154,10 @@ REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 /ar/projects/homzdoctor/   /ar/homzdoctor/   301
 /ar/projects/procad/   /ar/procad/   301
 /ar/projects/customs/   /ar/customs/   301
+
+# Chinese is served from /zh-hans/ ; /zh/... is the short form people type.
+/zh/*   /zh-hans/:splat   301
+
 /ar/projects/   /ar/   301
 
 # Old demo routes fold into the project pages that now hold the demo.

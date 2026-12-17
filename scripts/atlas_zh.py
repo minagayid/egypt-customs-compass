@@ -799,3 +799,5 @@ PROJECTS['innovator']['t'].update(dict(
 ))
 I18N['innovator'].update(dict(cc_secs='{n} 秒'))
 I18N['innovator'].update(dict(ai_fail='模型没有回应。没有写出任何内容。'))
+I18N['innovator'].update(dict(cc_too_few='只有 {n} 个构想引用了你勾选的记录，需要三个。请勾选有全文的记录后再试。'))
+I18N['innovator'].update(dict(cc_model_failed='模型调用失败，没有写出任何构想。请稍后再试。'))

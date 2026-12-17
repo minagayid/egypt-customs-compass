@@ -52,7 +52,12 @@ SITE_HOST = "atlasworkbench.pages.dev"
 SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "rest.uniprot.org",
                 "www.uniprot.org", "pmc.ncbi.nlm.nih.gov", "www.ebi.ac.uk", "europepmc.org",
                 "customs.gov.eg", "www.nafeza.gov.eg", "worldwide.espacenet.com",
-                "huggingface.co")
+                "huggingface.co",
+                # the sources page now links every register it lists
+                "info.arxiv.org", "developers.cloudflare.com", "www.rcsb.org",
+                "alphafold.ebi.ac.uk", "www.ncbi.nlm.nih.gov", "hts.usitc.gov",
+                "taxation-customs.ec.europa.eu", "www.abf.gov.au", "data.epo.org",
+                "www.customs.gov.eg")
 
 
 class Page(HTMLParser):

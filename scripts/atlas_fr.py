@@ -799,3 +799,5 @@ PROJECTS['innovator']['t'].update(dict(
 ))
 I18N['innovator'].update(dict(cc_secs='{n} s'))
 I18N['innovator'].update(dict(ai_fail='Le modèle n’a pas répondu. Rien n’a été écrit.'))
+I18N['innovator'].update(dict(cc_too_few='Seuls {n} concepts ont cité les notices cochées et il en faut trois. Cochez des notices avec texte intégral et réessayez.'))
+I18N['innovator'].update(dict(cc_model_failed='L’appel au modèle a échoué, donc aucun concept n’a été écrit. Réessayez dans un instant.'))

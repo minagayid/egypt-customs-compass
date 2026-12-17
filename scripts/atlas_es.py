@@ -800,3 +800,5 @@ PROJECTS['innovator']['t'].update(dict(
 ))
 I18N['innovator'].update(dict(cc_secs='{n} s'))
 I18N['innovator'].update(dict(ai_fail='El modelo no respondió. No se escribió nada.'))
+I18N['innovator'].update(dict(cc_too_few='Solo {n} conceptos citaron los registros que marcaste y hacen falta tres. Marca registros con texto completo y vuelve a intentarlo.'))
+I18N['innovator'].update(dict(cc_model_failed='La llamada al modelo falló, así que no se escribió ningún concepto. Inténtalo en un momento.'))

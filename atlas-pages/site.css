@@ -479,7 +479,8 @@ details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis
   .tool-list a{padding:16px 18px}
 }
 .results .rm{gap:3px 10px}
-.results .rm span{white-space:nowrap}
+.results .rm{flex-wrap:wrap;min-width:0}
+.results .rm span{white-space:normal;overflow-wrap:anywhere}
 .results .rm .sep{display:none}
 @media (min-width:760px){
   body.sub .top .wrap,body.sub .navbar .wrap{max-width:780px}

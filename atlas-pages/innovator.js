@@ -695,6 +695,21 @@
         var secs = Math.round((Date.now() - started) / 1000);
         if (data.error === 'ai_not_configured') { say(ccStatus, L('cc_no_model', 'The model is not bound to this deployment, so no concepts were written.'), 'error'); return; }
         if (data.reason === 'no_open_text') { say(ccStatus, L('cc_no_text', 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.'), 'warn'); return; }
+        /* A refusal that says how many survived and what to do, not only that it refused. */
+        if (data.reason === 'too_few_sourced_concepts') {
+          say(ccStatus, data.message || fmt(L('cc_too_few', 'Only {n} concepts cited the records you ticked and three are needed. Tick records with full text and try again.'), { n: data.kept || 0 }), 'warn');
+          return;
+        }
+        /* Each failure gets its own sentence: a retry cannot fix an unbound model,
+           and telling someone to try again when the cause is the deployment is a lie. */
+        if (data.error === 'ai_not_configured') {
+          say(ccStatus, L('cc_no_model', 'The model is not bound to this deployment, so no concepts were written.'), 'error');
+          return;
+        }
+        if (data.error === 'model_failed' || data.reason === 'model_failed') {
+          say(ccStatus, L('cc_model_failed', 'The model call failed, so no concepts were written. Try again in a moment.'), 'error');
+          return;
+        }
         if (!res.ok || data.error || data.status === 'refused') {
           say(ccStatus, L('cc_failed', 'The concepts did not come back. Try again.'), 'error');
           return;

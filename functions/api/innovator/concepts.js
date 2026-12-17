@@ -15,7 +15,7 @@
 
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import {
-  CONCEPT_MODEL, buildMessages, conceptResult, parseConcepts, validateConceptRequest,
+  CONCEPT_MODEL, buildMessages, buildRetryMessages, conceptResult, parseConcepts, refusalMessage, validateConceptRequest,
 } from '../../_lib/innovator-concepts.mjs';
 
 const MAX_BODY = 6144;
@@ -104,8 +104,33 @@ export const onRequestPost = async ({ request, env }) => {
   // The retrieved text of each record, so a named element can be checked against
   // what the record actually says rather than taken on the model's word.
   const texts = new Map(readable.map((s) => [`doi:${s.doi}`, s.text || '']));
-  const parsed = parseConcepts(raw, withText.map((i) => i.id), texts);
-  return response(conceptResult(parsed, sources), parsed.ok ? 200 : 422);
+  let parsed = parseConcepts(raw, withText.map((i) => i.id), texts);
+
+  /* The citation rule stays. What changes is that the pipeline gives itself one
+     more chance, with the ticked ids named, before it tells a person no. */
+  if (!parsed.ok) {
+    try {
+      const retryMessages = buildRetryMessages({ items: withText, field: req.field, sources });
+      const again = await Promise.race([
+        env.AI.run(CONCEPT_MODEL, { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
+        new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS)),
+      ]);
+      const rawAgain = again && again.response !== undefined ? again.response : again;
+      const second = parseConcepts(rawAgain, withText.map((i) => i.id), texts);
+      if (second.ok || (second.concepts || []).length > (parsed.concepts || []).length) parsed = second;
+    } catch (error) {
+      /* the first answer still stands */
+    }
+  }
+
+  const body = conceptResult(parsed, sources);
+  if (!parsed.ok) {
+    body.message = refusalMessage(parsed, withText.length);
+    body.needed = 3;
+    body.kept = (parsed.concepts || []).length;
+    body.ticked = withText.length;
+  }
+  return response(body, parsed.ok ? 200 : 422);
 };
 
 export const onRequest = (context) => context.request.method === 'POST'
