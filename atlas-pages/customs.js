@@ -752,12 +752,29 @@
     search.addEventListener('keydown', function (event) {
       if (!legacySample && event.key === 'Enter') { event.preventDefault(); lookupStore(); }
     });
+    // Typing is enough: a code of four or more digits searches itself, so a phone
+    // keyboard that never sends Enter is not a dead end. The card from the previous
+    // query is cleared at the same time, so nothing old can pass for an answer.
+    var searchButton = document.createElement('button');
+    searchButton.type = 'button';
+    searchButton.className = 'btn';
+    searchButton.style.marginTop = '8px';
+    searchButton.textContent = LANG === 'ar' ? 'ابحث' : 'Search';
+    searchButton.addEventListener('click', function () {
+      if (!legacySample) lookupStore();
+    });
+    if (search.parentNode) search.parentNode.insertBefore(searchButton, search.nextSibling);
+    var searchTimer = null;
     search.addEventListener('input', function () {
       if (legacySample) return;
       list.innerHTML = '';
       // The previous code's card must not stay on screen as if it answered this query.
       rateBox.hidden = true; actions.hidden = true; selected = null;
-      setStatus('', '');
+      var digits = (search.value || '').replace(/\D/g, '');
+      if (digits.length < 4) { setStatus('', ''); return; }
+      setStatus(LANG === 'ar' ? 'بندوّر…' : 'Searching…', '');
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () { lookupStore(); }, 350);
     });
     fetch('/data/tariffs/index.json', { credentials: 'omit' })
       .then(function (response) { if (!response.ok) throw new Error('no manifest'); return response.json(); })
