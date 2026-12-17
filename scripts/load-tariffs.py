@@ -19,7 +19,7 @@ from pathlib import Path
 from sys import exit as exit_process
 from urllib.request import Request, urlopen
 
-from tariff_loaders import au, canada, eu_taric, uk_tariff, us_hts
+from tariff_loaders import au, canada, eu_cn, eu_taric, uk_tariff, us_hts
 from tariff_loaders.base import JURISDICTIONS, LoaderError, read_store, write_store
 
 TARIC_DAILY = "https://ec.europa.eu/taxation_customs/dds2/taric/daily_publications.jsp?Lang=en"
@@ -55,6 +55,10 @@ def run(args):
     if args.jurisdiction == "CA":
         payload = Path(args.from_file).read_bytes() if args.from_file else fetch_bytes(canada.WORKBOOK_URL)
         return canada.load(payload, as_of_date=args.as_of, revision=args.revision or canada.REVISION)
+    if args.jurisdiction == "EU" and args.annex:
+        # The schedule: Annex I of the Combined Nomenclature, replaced each January.
+        payload = Path(args.from_file).read_text(encoding="utf-8") if args.from_file else None
+        return eu_cn.load(as_of_date=args.as_of, payload=payload)
     if args.jurisdiction == "EU":
         if args.from_file:
             payload = Path(args.from_file).read_bytes()
@@ -89,6 +93,8 @@ def main(argv=None):
     parser.add_argument("--currency", default="USD", help="Currency for specific duties (US only)")
     parser.add_argument("--from-file", type=Path, help="Read a saved payload instead of fetching")
     parser.add_argument("--latest", action="store_true", help="EU: take the newest daily publication")
+    parser.add_argument("--annex", action="store_true",
+                        help="EU: load Annex I of the Combined Nomenclature (the schedule) instead of a daily TARIC extract")
     parser.add_argument("--chapters", help="GB: comma-separated chapter numbers to crawl")
     parser.add_argument("--max-requests", type=int, default=4000, help="GB: request budget for the crawl")
     parser.add_argument("--limit", type=int, help="Stop after N published lines (smoke runs only)")

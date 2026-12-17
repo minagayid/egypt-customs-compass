@@ -125,3 +125,34 @@ class ScheduleShapeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EuropeanAnnexTests(unittest.TestCase):
+    """The EU store is the Combined Nomenclature annex, and it says which year."""
+
+    def test_the_citation_carries_the_annex_year_and_the_regulation(self):
+        from tariff_loaders import eu_cn
+        text = eu_cn.citation("85183000")
+        self.assertIn("Combined Nomenclature 2026", text)
+        self.assertIn("2025/1926", text)
+        self.assertIn("OJ L, 2025/1926", text)
+        self.assertIn("8518 30 00", text)
+        self.assertEqual(eu_cn.ANNEX["effective_from"], "2026-01-01")
+
+    def test_the_rate_column_reads_a_bare_number_as_a_percentage(self):
+        from tariff_loaders import eu_cn
+        self.assertEqual(eu_cn.parse_rate("7,5")["rate_bps"], 750)
+        self.assertEqual(eu_cn.parse_rate("10")["rate_bps"], 1000)
+        self.assertEqual(eu_cn.parse_rate("Free")["method"], "exempt")
+        # A specific duty keeps its own currency and stays as printed.
+        self.assertEqual(eu_cn.parse_rate("10,2 + 93,1 \u20ac/100 kg/net")["method"], "compound")
+
+    def test_the_committed_eu_store_is_the_annex_and_not_a_days_extract(self):
+        path = ROOT / "data" / "tariffs" / "eu-cn" / "index.json"
+        if not path.is_file():
+            self.skipTest("no Combined Nomenclature store in this checkout")
+        index = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(index["release"]["annex"]["year"], 2026)
+        self.assertEqual(index["release"]["schedule_effective_from"], "2026-01-01")
+        self.assertGreater(index["counts"]["lines"], 9000)
+        self.assertEqual(index["counts"]["by_regime"], {"mfn": index["counts"]["lines"]})
