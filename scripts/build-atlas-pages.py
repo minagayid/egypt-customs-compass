@@ -843,8 +843,8 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 # ---------------------------------------------------------------- home copy
 HOME = {
  'en': dict(title='Atlas Workbench · six projects, five of them running',
-   desc='Five tools that do their job on the page: a Crossref search, UniProt protein records, a structured case intake, a 3D shape viewer and an Egyptian tariff worksheet.',
-   h1='Five tools that actually run. A sixth that says it is early.',
+   desc='Six projects: five tools that do their job on the page, a Crossref search, UniProt protein records, a structured case intake, a 3D shape viewer and an Egyptian tariff worksheet, and a sixth, Denta Loop, that says it is an early shell.',
+   h1='Six projects: five that actually run, and one that says it is early.',
    lede='Search a register, read a record, do the arithmetic. Each one works on the page, with its source and its limits on screen.',
    p1='<b>3</b> live public sources', p2='{NLANGS} languages',
    list_h='Pick a tool', open='Open',
@@ -858,8 +858,8 @@ HOME = {
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
    sixth='A sixth project, Denta Loop, is an early shell and says so: the render is real, the pipeline is not built yet. <a href="/dentaloop/">Open Denta Loop</a>.'),
  'ar': dict(title='Atlas Workbench · ستة مشاريع، خمسة شغالين',
-   desc='خمس أدوات بتعمل شغلها جوه الصفحة: بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية.',
-   h1='خمس أدوات بتشتغل فعلاً، وسادس بيقول إنه لسه بدري.',
+   desc='ستة مشاريع: خمس أدوات بتعمل شغلها جوه الصفحة، بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية، وسادس، Denta Loop، بيقول إنه لسه بدري.',
+   h1='ستة مشاريع: خمسة بيشتغلوا فعلاً، وواحد بيقول إنه لسه بدري.',
    lede='دوّر في سجل، اقرا سجل، اعمل الحسبة. كلها شغالة جوه الصفحة، والمصدر والحدود ظاهرين على الشاشة.',
    p1='<b>٣</b> مصادر عامة شغالة', p2='{NLANGS} لغات',
    list_h='اختار أداة', open='افتح',
