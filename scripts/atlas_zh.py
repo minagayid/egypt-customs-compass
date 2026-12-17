@@ -828,3 +828,8 @@ I18N['innovator'].update(dict(
     search_slow='{n} 秒内没有响应。Crossref、OpenAlex 和 arXiv 都没有及时回答，所以没有显示任何内容。',
     search_failed='搜索没有返回。已询问 Crossref、OpenAlex 和 arXiv，都没有回答。再试一次。',
 ))
+
+I18N['innovator'].update(dict(
+    cc_img_retry='绘制这张图',
+    cc_img_queue='免费图像服务一次只画一张，所以这里保留标注示意图。等服务空闲时单独请求这一张。',
+))

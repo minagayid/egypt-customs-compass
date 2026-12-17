@@ -628,6 +628,7 @@
         '<figure class="cc-figure">' +
         '<img class="cc-img" alt="' + esc(fmt(L('cc_img_alt', 'Generated illustration of {s}'), { s: c.title })) + '" hidden>' +
         '<p class="cc-imgstate" data-state="busy">' + esc(L('cc_img_loading', 'Drawing an illustration of this concept...')) + '</p>' +
+        '<button class="btn ghost small cc-imgretry" type="button" hidden>' + esc(L('cc_img_retry', 'Draw this picture')) + '</button>' +
         '<figcaption>' + esc(L('cc_img_note', 'A generated illustration. Not to scale. Not a drawing of the actual device.')) + '</figcaption>' +
         '</figure>' +
         '<p class="cc-note">' + esc(L('cc_novelty', 'Novelty not assessed. Freedom to operate not assessed.')) + '</p>' +
@@ -665,41 +666,100 @@
      the browser tries the no-key service from the visitor's own address. If both
      fail, the labelled schematic above stays as the picture. */
   function drawImages(concepts) {
-    var imgs = ccList.querySelectorAll('figure.cc-figure');
-    concepts.forEach(function (c, i) {
-      var fig = imgs[i];
-      if (!fig) return;
-      var img = fig.querySelector('img');
-      var state = fig.querySelector('.cc-imgstate');
-      post('/api/innovator/image', { concept: { title: c.title, parts: c.parts, use: c.use } })
+    var figs = [].slice.call(ccList.querySelectorAll('figure.cc-figure'));
+    var items = [];
+    concepts.forEach(function (c, i) { if (figs[i]) items.push({ c: c, fig: figs[i], done: false }); });
+    if (!items.length) return;
+
+    var reason = {
+      allowance: L('cc_img_allowance', 'The free image allowance for today is used. The labelled schematic is shown instead.'),
+      unavailable: L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'),
+      queue: L('cc_img_queue', 'The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.')
+    };
+
+    function parts(item) {
+      var img = item.fig.querySelector('img'), state = item.fig.querySelector('.cc-imgstate');
+      var again = item.fig.querySelector('.cc-imgretry');
+      return { img: img, state: state, again: again };
+    }
+    function show(item, src) {
+      var el = parts(item);
+      item.done = true;
+      if (el.img) { el.img.src = src; el.img.hidden = false; }
+      if (el.state) { el.state.textContent = ''; el.state.hidden = true; el.state.setAttribute('data-state', 'ok'); }
+      if (el.again) el.again.hidden = true;
+      item.fig.setAttribute('data-ready', '1');
+    }
+    function fail(item, note) {
+      var el = parts(item);
+      if (el.img) el.img.hidden = true;
+      if (el.state) { el.state.textContent = note; el.state.hidden = false; el.state.setAttribute('data-state', 'warn'); }
+      if (el.again) el.again.hidden = false;
+    }
+
+    /* One at a time, in the order the concepts are shown. A picture that comes
+       back as a data URI (the bound model) is fast, so the rest go together; a
+       picture that has to be fetched from the no-key service costs that service
+       a slot per network, so the rest keep the schematic and offer themselves
+       one by one rather than five broken figures. */
+    var i = 0, stopped = false;
+    function draw(item, then) {
+      var el = parts(item);
+      if (el.state) { el.state.textContent = L('cc_img_loading', 'Drawing an illustration of this concept...'); el.state.hidden = false; el.state.setAttribute('data-state', 'busy'); }
+      if (el.again) el.again.hidden = true;
+      post('/api/innovator/image', { concept: { title: item.c.title, parts: item.c.parts, use: item.c.use } })
         .then(function (res) {
           var data = res.body || {};
-          if (data.dataUrl) { show(data.dataUrl, ''); return; }
+          if (data.dataUrl) { show(item, data.dataUrl); then('inline'); return; }
           if (data.url) {
             var probe = new Image();
-            probe.onload = function () { show(data.url, ''); };
-            probe.onerror = function () { fail(L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.')); };
+            probe.onload = function () { show(item, data.url); then('remote'); };
+            probe.onerror = function () { fail(item, reason.unavailable); then('failed'); };
             probe.src = data.url;
             return;
           }
-          fail(data.reason === 'allowance_used'
-            ? L('cc_img_allowance', 'The free image allowance for today is used. The labelled schematic is shown instead.')
-            : L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'));
+          fail(item, data.reason === 'allowance_used' ? reason.allowance : reason.unavailable);
+          then('failed');
         })
-        .catch(function () { fail(L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.')); });
+        .catch(function () { fail(item, reason.unavailable); then('failed'); });
+    }
 
-      function show(src, note) {
-        img.src = src;
-        img.hidden = false;
-        if (state) { state.textContent = note; state.hidden = !note; state.setAttribute('data-state', note ? 'warn' : 'ok'); }
-        fig.setAttribute('data-ready', '1');
-      }
-      function fail(note) {
-        if (img) img.hidden = true;
-        if (state) { state.textContent = note; state.hidden = false; state.setAttribute('data-state', 'warn'); }
-      }
+    function rest() {
+      for (var k = i; k < items.length; k += 1) if (!items[k].done) fail(items[k], reason.queue);
+    }
+
+    function next() {
+      if (stopped || i >= items.length) return;
+      var item = items[i];
+      i += 1;
+      draw(item, function (how) {
+        if (how === 'inline') { next(); return; }
+        if (how === 'remote') { rest(); return; }
+        /* The first attempt failed: try the second, and if that fails too stop
+           asking and leave the rest with the honest line and their own button. */
+        if (i < items.length) {
+          var second = items[i];
+          i += 1;
+          draw(second, function (how2) {
+            if (how2 === 'inline') { next(); return; }
+            rest();
+          });
+          return;
+        }
+        rest();
+      });
+    }
+
+    items.forEach(function (item) {
+      var el = parts(item);
+      if (el.again) el.again.addEventListener('click', function () {
+        if (item.done) return;
+        draw(item, function () {});
+      });
     });
+    next();
   }
+
 
   function go() {
     if (busy) return;

@@ -829,3 +829,8 @@ I18N['innovator'].update(dict(
     search_slow='Sin respuesta en {n} segundos. Crossref, OpenAlex y arXiv no respondieron a tiempo, así que no se muestra nada.',
     search_failed='La búsqueda no volvió. Se preguntó a Crossref, OpenAlex y arXiv y ninguno respondió. Reintentar.',
 ))
+
+I18N['innovator'].update(dict(
+    cc_img_retry='Dibujar esta imagen',
+    cc_img_queue='El servicio gratuito de imágenes dibuja una imagen cada vez, así que esta conserva el esquema etiquetado. Pídesela sola cuando el servicio se libere.',
+))
