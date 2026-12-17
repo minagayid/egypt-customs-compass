@@ -536,4 +536,5 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='hors de la base de la redevance et de la TVA', comp_why='Pourquoi ce chiffre'))
 I18N['customs'].update(dict(comp_needs_cc='selon la cylindrée (cc)'))
+I18N['customs'].update(dict(comp_input_cc='la cylindrée (cc)', comp_brackets='Tranches selon la cylindrée : {v}'))
 I18N['customs'].update(dict(origin_under='taux selon'))

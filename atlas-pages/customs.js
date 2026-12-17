@@ -634,7 +634,17 @@
       var inline = row.base_relation === 'outside-levy-and-vat-base'
         ? ' · <span class="sub">' + esc(L('comp_outside', 'outside the levy and VAT base')) + '</span>' : '';
       var detail = [];
-      if (wantsInput && row.raw_rate_text) detail.push('<p dir="rtl" lang="ar" class="sub">' + esc(row.raw_rate_text) + '</p>');
+      if (wantsInput && row.raw_rate_text) {
+        /* The store words the brackets in English ("by engine capacity"). On the
+           Arabic page that English would sit inside an Arabic card, so the
+           numbers stay and the words around them are ours in Arabic. The levy
+           names and conditions above are the authority's and are never touched. */
+        var raw = String(row.raw_rate_text);
+        var nums = (raw.match(/[0-9]+(?:\.[0-9]+)?\s*%(?:\s*\/\s*[0-9]+(?:\.[0-9]+)?\s*%)*/) || [raw])[0];
+        detail.push('<p class="sub">' + (LANG === 'ar'
+          ? fmt(L('comp_brackets', ''), { v: bdi(nums) })
+          : esc(raw)) + '</p>');
+      }
       if (row.condition_ar) detail.push('<p dir="rtl" lang="ar" class="sub">' + esc(row.condition_ar) + '</p>');
       if (row.base_note_ar) detail.push('<p dir="rtl" lang="ar" class="sub">' + esc(row.base_note_ar) + '</p>');
       /* Only this component's own citation: completeness_detail lists every
@@ -671,6 +681,20 @@
     if (row.method === 'ad_valorem') return (row.rate_bps / 100).toFixed(2).replace(/\.?0+$/, '') + '%';
     if (row.method === 'per_unit') return (row.amount_minor / 100) + ' ' + row.currency + '/' + row.unit;
     return row.raw_rate_text || '';
+  }
+  /* A charge whose rate depends on a fact the reader has not given is not a rate
+     yet. Printing "0.25% / 1% / 1.75% / 2.5% by engine capacity" invites a reader
+     to pick one, so every surface says what the charge needs and carries no
+     percentage; the bracket schedule stays in the disclosure. */
+  function inputWords(k) {
+    return k === 'engine_capacity_cc' ? L('comp_input_cc', 'engine capacity (cc)')
+      : String(k || '').replace(/_/g, ' ');
+  }
+  function rowRateText(row) {
+    if (row.requires_input && row.requires_input.length) {
+      return L('comp_needs_cc', 'depends on engine capacity (cc)');
+    }
+    return rateText(row);
   }
   function buildDest() {
     var opts = storeFor('EG') ? [] : ['<option value="EG">' + esc(LANG === 'ar' ? 'مصر' : 'Egypt') + '</option>'];
@@ -749,9 +773,7 @@
        at the wrong engine bracket is the worst number this page could print. */
     if (built.needs.length) {
       /* The store names the fact it wants as a key; the reader gets words. */
-      var words = built.needs.map(function (k) {
-        return k === 'engine_capacity_cc' ? 'engine capacity (cc)' : String(k).replace(/_/g, ' ');
-      });
+      var words = built.needs.map(inputWords);
       note.textContent = fmt(L('comp_needs', 'This line needs {v} before any number can be given.'),
         { v: words.join(', ') });
       note.setAttribute('data-state', 'warn');
@@ -863,7 +885,7 @@
           /* Duty and VAT are two rows on one line, so each row says which one it is: two rates
              under one code with no labels reads as a contradiction. */
           button.innerHTML = '<span class="mono">' + esc(row.national_code) + '</span> · ' +
-            esc(componentText(row)) + ' · ' + esc(rateText(row)) + ' · ' + esc(row.regime || '') +
+            esc(componentText(row)) + ' · ' + esc(rowRateText(row)) + ' · ' + esc(row.regime || '') +
             '<br><span style="font-size:11.5px;opacity:.85">' + originHtml(row) +
             ' · ' + esc(when) + '</span>';
           button.addEventListener('click', function () { paintStore(row, store, parent, rows); });

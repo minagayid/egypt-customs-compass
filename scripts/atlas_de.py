@@ -538,4 +538,5 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='außerhalb der Abgabe- und Mehrwertsteuerbasis', comp_why='Warum diese Zahl'))
 I18N['customs'].update(dict(comp_needs_cc='abhängig vom Hubraum (cc)'))
+I18N['customs'].update(dict(comp_input_cc='den Hubraum (cc)', comp_brackets='Staffel nach Hubraum: {v}'))
 I18N['customs'].update(dict(origin_under='Satz nach'))

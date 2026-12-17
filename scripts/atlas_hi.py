@@ -536,4 +536,5 @@ I18N['customs'].update(dict(
 ))
 I18N['customs'].update(dict(comp_outside='उपकर और वैट आधार से बाहर', comp_why='यह संख्या क्यों'))
 I18N['customs'].update(dict(comp_needs_cc='इंजन क्षमता (cc) पर निर्भर'))
+I18N['customs'].update(dict(comp_input_cc='इंजन क्षमता (cc)', comp_brackets='इंजन क्षमता के अनुसार दरें: {v}'))
 I18N['customs'].update(dict(origin_under='दर के तहत'))
