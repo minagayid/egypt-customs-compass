@@ -838,9 +838,9 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 
 # ---------------------------------------------------------------- home copy
 HOME = {
- 'en': dict(title='Atlas Workbench · five working tools',
+ 'en': dict(title='Atlas Workbench · six projects, five of them running',
    desc='Five tools that do their job on the page: a Crossref search, UniProt protein records, a structured case intake, a 3D shape viewer and an Egyptian tariff worksheet.',
-   h1='Five tools that actually run.',
+   h1='Five tools that actually run. A sixth that says it is early.',
    lede='Search a register, read a record, do the arithmetic. Each one works on the page, with its source and its limits on screen.',
    p1='<b>3</b> live public sources', p2='{NLANGS} languages',
    list_h='Pick a tool', open='Open',
@@ -853,9 +853,9 @@ HOME = {
    n3='<strong>No account needed.</strong> Every tool works without signing in, and nothing here takes payment. The clinician review page is the one exception: it keeps a clinician account and the cases sent to it, and cases expire after 120 days.',
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
    sixth='A sixth project, Denta Loop, is an early shell and says so: the render is real, the pipeline is not built yet. <a href="/dentaloop/">Open Denta Loop</a>.'),
- 'ar': dict(title='Atlas Workbench · خمس أدوات شغالة',
+ 'ar': dict(title='Atlas Workbench · ستة مشاريع، خمسة شغالين',
    desc='خمس أدوات بتعمل شغلها جوه الصفحة: بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية.',
-   h1='خمس أدوات بتشتغل فعلاً.',
+   h1='خمس أدوات بتشتغل فعلاً، وسادس بيقول إنه لسه بدري.',
    lede='دوّر في سجل، اقرا سجل، اعمل الحسبة. كلها شغالة جوه الصفحة، والمصدر والحدود ظاهرين على الشاشة.',
    p1='<b>٣</b> مصادر عامة شغالة', p2='{NLANGS} لغات',
    list_h='اختار أداة', open='افتح',
@@ -880,6 +880,12 @@ def home_page(lang):
         rows += f'''<li><a href="{pre}/{p['key']}/">
   <span class="ico">{I[p['icon']]}</span>
   <span class="tl-main"><b>{d['name']}</b><small>{cat}</small></span>
+  <span class="chev">{I['arrow']}</span>
+</a></li>'''
+    if lang in ('en', 'ar'):
+        rows += f'''<li><a href="{pre}/dentaloop/">
+  <span class="ico">{I['arrow']}</span>
+  <span class="tl-main"><b>Denta Loop</b><small>{'Dental lab loop · early shell' if lang == 'en' else 'حلقة معمل الأسنان · نسخة أولية'}</small></span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
     body = f'''<div class="wrap">
