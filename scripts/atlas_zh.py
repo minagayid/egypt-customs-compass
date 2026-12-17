@@ -238,15 +238,15 @@ PROJECTS['customs'] = dict(name='海关指南针', cat='埃及关税税率',
      s_total='完税价格合计', s_count='行数',
      sheet_note='只有完税价格。这里不计算税额：税额取决于申报和估价。',
      s_csv='下载 CSV', s_clear='清空工作表'),
-  notes=[('这个页面做什么', ['从埃及海关税则中读取一小组商品编码的普通进口税率，每一行都带公报页面和生效日期。',
+  notes=[('这个页面做什么', ['从我们已经载入的两份税则中读取一个商品编码的已公布进口税率：埃及，97 章共 17,700 行；美国，98 章共 37,295 行。欧盟、英国和加拿大只列出、未载入，我们不为其显示税率。每条税率都带自己的原产地范围、状态和生效日期，以及发布者和再次使用所依据的许可；只有主管机构公布了优惠税率时才会出现优惠税率，并标明为优惠。',
      '把发票、运费和保险相加得到完税价格，并显示所用的算式。',
      '在你输入数字时，把真实报关还需要什么留在屏幕上。',
      '把多行拼成一张带完税价格合计的工作表，并下载成任何表格软件都能打开的 CSV。']),
-    ('它不做什么', ['不计算关税、增值税和最终金额。应缴金额由申报和估价决定，这个页面不会去猜。',
+    ('它不做什么', ['不给出应缴金额。页面显示每一条已公布的税率，但不把它们合成一个关税、一个增值税数字或最终成本；金额由申报和估价决定。',
      '没有付款步骤，也没有模拟收银台。这里不会把任何数据发到任何地方。',
-     '它与埃及海关总署以及任何政府机构都没有关系，也不是归类意见。']),
-    ('数据从哪来', ['埃及海关总署税则，<a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>，读取于 2026 年 12 月 12 日，连同公报页面和响应的哈希一起记录。',
-     '阿拉伯文和英文的官方税率核对：<a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>。'])])
+     '它与埃及海关总署、美国国际贸易委员会以及任何政府机构都没有关系，也不是归类意见。']),
+    ('数据从哪来', ['埃及：埃及海关总署税则，<a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>，2026 年 12 月 17 日获取，97 章共 17,700 行。这是埃及《2002 年第 82 号知识产权法》第 141 条下的官方文件，整份再次发布，保持主管机构自己的顺序，我们没有做任何挑选，也不主张对其享有权利。其中 28 行只印增值税，8 行既不印关税也不印增值税，这些行我们不声称任何税率。协定税率、表列税以及印在行旁的收费行未载入。阿拉伯文和英文的官方核对：<a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>。',
+     '美国：美国协调关税表（Harmonized Tariff Schedule of the United States），2026 年第 24 次修订，2026 年 1 月 1 日生效，98 章共 37,295 行，来自美国国际贸易委员会。这是联邦政府出版物，依据 17 U.S.C. 105 在美国不主张版权。第 99 章中没有自己税率的行只计入、不发布，统计后缀沿用其母行的税率。'])])
 
 I18N['customs'] = dict(pick='选择一个编码以读取它已公布的税率。',
    cif='完税价格 = 发票 + 运费 + 保险 = {v} EGP。',
@@ -393,7 +393,7 @@ PROJECTS['customs']['t'].update(dict(
     drug_list_label="药品名称建议",
     drug_none="词典里没有以这些字开头的名称。请按自由文本输入；词典里没有某个产品，不能证明它不存在。",
     drug_note="仅名称。产品词典取自美国 FDA 的 <bdi dir=\"ltr\">openFDA</bdi> 药品目录，快照 <bdi dir=\"ltr\">{coverage}</bdi>。这不是临床指导：没有剂量、没有适应症、没有相互作用、没有建议，这里的内容也没有与本病例核对。品牌名是美国名称；埃及的商品名不同，请读包装。<bdi dir=\"ltr\">openFDA</bdi> 声明其数据未经过临床决策验证。<bdi dir=\"ltr\">openFDA</bdi> 的数据依 <bdi dir=\"ltr\">CC0 1.0</bdi> 属公有领域，我们因此才能发布它。<bdi dir=\"ltr\">RxCUI</bdi> 代码由美国国家医学图书馆提供；<bdi dir=\"ltr\">NLM</bdi> 不对本产品负责，也不为其背书。",
-    eg_note="埃及：五条经埃及海关核对的样本行。查询会打开该机构自己的页面。",
+    eg_note='埃及：完整的已公布税则，97 章共 17,700 行，来自埃及海关总署，2026 年 12 月 17 日获取。核对会打开主管机构自己的页面。',
     extract_chapters="覆盖章节：{list}",
     extract_dated="取自 {date} {time} 的已公布税则摘录",
     extract_headings="覆盖品目：{list}",
@@ -426,7 +426,7 @@ I18N['customs'].update(dict(
     drug_list_label="药品名称建议",
     drug_none="词典里没有以这些字开头的名称。请按自由文本输入；词典里没有某个产品，不能证明它不存在。",
     drug_note="仅名称。产品词典取自美国 FDA 的 <bdi dir=\"ltr\">openFDA</bdi> 药品目录，快照 <bdi dir=\"ltr\">{coverage}</bdi>。这不是临床指导：没有剂量、没有适应症、没有相互作用、没有建议，这里的内容也没有与本病例核对。品牌名是美国名称；埃及的商品名不同，请读包装。<bdi dir=\"ltr\">openFDA</bdi> 声明其数据未经过临床决策验证。<bdi dir=\"ltr\">openFDA</bdi> 的数据依 <bdi dir=\"ltr\">CC0 1.0</bdi> 属公有领域，我们因此才能发布它。<bdi dir=\"ltr\">RxCUI</bdi> 代码由美国国家医学图书馆提供；<bdi dir=\"ltr\">NLM</bdi> 不对本产品负责，也不为其背书。",
-    eg_note="埃及：五条经埃及海关核对的样本行。查询会打开该机构自己的页面。",
+    eg_note='埃及：完整的已公布税则，97 章共 17,700 行，来自埃及海关总署，2026 年 12 月 17 日获取。核对会打开主管机构自己的页面。',
     extract_chapters="覆盖章节：{list}",
     extract_dated="取自 {date} {time} 的已公布税则摘录",
     extract_headings="覆盖品目：{list}",
@@ -461,4 +461,4 @@ I18N['homzdoctor'].update(dict(
 ))
 
 # The hub names the sixth project and says what it is: an early shell.
-HOME.update(dict(sixth="第六个项目 Denta Loop 是一个早期外壳，它自己也这么说：渲染是真的，流程还没有建起来。<a href=\"/dentaloop/\">打开 Denta Loop</a>。"))
+HOME.update(dict(sixth="第六个项目 Denta Loop 是一个早期外壳，它自己也这么说：渲染是真的，流程还没有建起来。<a href=\"/zh-hans/dentaloop/\">打开 Denta Loop</a>。"))

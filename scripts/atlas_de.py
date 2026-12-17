@@ -240,15 +240,15 @@ PROJECTS['customs'] = dict(name='Zollkompass', cat='Ägyptischer Zolltarif',
      s_total='Zollwert insgesamt', s_count='Positionen',
      sheet_note='Nur der Zollwert. Der Zollbetrag wird hier nicht berechnet: er hängt von der Anmeldung und der Bewertung ab.',
      s_csv='CSV herunterladen', s_clear='Arbeitsblatt leeren'),
-  notes=[('Was diese Seite tut', ['Liest den ordentlichen Einfuhrzollsatz für eine kleine Gruppe von Warennummern aus dem ägyptischen Zolltarif, mit der Amtsblattseite und dem Gültigkeitsdatum zu jeder.',
+  notes=[('Was diese Seite tut', ['Liest den veröffentlichten Einfuhrzollsatz für eine Warennummer aus den beiden Zolltarifen, die wir geladen haben: Ägypten mit 17.700 Positionen in 97 Kapiteln und die Vereinigten Staaten mit 37.295 Positionen in 98 Kapiteln. Die Europäische Union, das Vereinigte Königreich und Kanada sind gelistet und nicht geladen, und für sie zeigen wir keinen Satz. Jeder Satz trägt seinen eigenen Ursprungsbereich, seinen Status und sein Gültigkeitsdatum, mit dem Herausgeber und der Lizenz, unter der er wiederverwendet wird, und ein Vorzugssatz erscheint nur, wo die Behörde einen veröffentlicht, als Vorzugssatz gekennzeichnet.',
      'Addiert Rechnung, Fracht und Versicherung zum Zollwert und zeigt die Rechnung, die sie verwendet hat.',
      'Hält die Liste dessen, was eine echte Anmeldung noch braucht, beim Ausfüllen auf dem Bildschirm.',
      'Fasst mehrere Positionen in einem Arbeitsblatt mit dem gesamten Zollwert zusammen und lädt es als CSV herunter, das jede Tabellenkalkulation öffnet.']),
-    ('Was sie nicht tut', ['Kein Zollbetrag, keine Mehrwertsteuer und keine Gesamtkosten. Der geschuldete Betrag kommt aus der Anmeldung und der Bewertung, und diese Seite rät nicht.',
+    ('Was sie nicht tut', ['Kein geschuldeter Betrag. Die Seite zeigt jeden veröffentlichten Satz und rechnet sie nicht zu einem Zoll, einem Mehrwertsteuerbetrag oder Gesamtkosten zusammen; der Betrag kommt aus der Anmeldung und der Bewertung.',
      'Kein Zahlungsschritt und keine simulierte Kasse. Nichts hier sendet Daten irgendwohin.',
-     'Sie ist weder mit der ägyptischen Zollbehörde noch mit einer anderen öffentlichen Stelle verbunden und ist kein Einreihungsgutachten.']),
-    ('Woher die Daten kommen', ['Zolltarif der ägyptischen Zollbehörde, <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>, gelesen am 12. Dezember 2026 und mit Amtsblattseite und einem Hash der Antwort festgehalten.',
-     'Amtliche Tarifauskunft auf Arabisch und Englisch: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.'])])
+     'Sie ist weder mit der ägyptischen Zollbehörde noch mit der U.S. International Trade Commission noch mit einer anderen öffentlichen Stelle verbunden und ist kein Einreihungsgutachten.']),
+    ('Woher die Daten kommen', ['Ägypten: Zolltarif der ägyptischen Zollbehörde, <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>, abgerufen am 17. Dezember 2026, 17.700 Positionen in 97 Kapiteln. Ein amtliches Dokument nach dem ägyptischen Gesetz über geistiges Eigentum Nr. 82 von 2002, Artikel 141, vollständig wieder veröffentlicht, in der Reihenfolge der Behörde selbst, ohne Auswahl von uns und ohne Anspruch auf Rechte daran. 28 Positionen drucken nur Mehrwertsteuer und 8 drucken weder Zoll noch Mehrwertsteuer, und für diese wird kein Satz behauptet. Abkommenssätze, Tabellensteuer und die neben einer Position gedruckten Gebührenzeilen sind nicht geladen. Amtliche Auskunft auf Arabisch und Englisch: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.',
+     'Vereinigte Staaten: Harmonized Tariff Schedule of the United States, Revision 24 von 2026, in Kraft seit 1. Januar 2026, 37.295 Positionen in 98 Kapiteln, von der U.S. International Trade Commission. Eine Veröffentlichung der Bundesregierung, in den Vereinigten Staaten nach 17 U.S.C. 105 kein Urheberrecht beansprucht. Positionen des Kapitels 99 ohne eigenen Satz werden gezählt und nicht veröffentlicht, und statistische Suffixe erben den Satz ihrer Mutterzeile.'])])
 
 I18N['customs'] = dict(pick='Wählen Sie eine Nummer, um ihren veröffentlichten Satz zu lesen.',
    cif='Zollwert = Rechnung + Fracht + Versicherung = {v} EGP.',
@@ -395,7 +395,7 @@ PROJECTS['customs']['t'].update(dict(
     drug_list_label="Vorschläge für Arzneimittelnamen",
     drug_none="Kein Name im Wörterbuch beginnt so. Schreiben Sie ihn als Freitext; ein Produkt, das im Wörterbuch fehlt, ist kein Beweis, dass es nicht existiert.",
     drug_note="Nur Namen. Ein Produktwörterbuch aus dem Arzneimittelverzeichnis <bdi dir=\"ltr\">openFDA</bdi> der U.S. FDA, Stand <bdi dir=\"ltr\">{coverage}</bdi>. Das ist keine klinische Orientierung: keine Dosierung, keine Indikationen, keine Wechselwirkungen, keine Beratung, und nichts davon wird gegen diesen Fall geprüft. Markennamen sind US-amerikanisch; ägyptische Handelsnamen weichen ab, lesen Sie die Packung. <bdi dir=\"ltr\">openFDA</bdi> erklärt, dass seine Daten nicht für klinische Entscheidungen validiert sind. Die Daten von <bdi dir=\"ltr\">openFDA</bdi> sind gemeinfrei unter <bdi dir=\"ltr\">CC0 1.0</bdi>, was ihre Veröffentlichung erlaubt. <bdi dir=\"ltr\">RxCUI</bdi>-Codes mit freundlicher Genehmigung der U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> ist für dieses Produkt nicht verantwortlich und befürwortet es nicht.",
-    eg_note="Ägypten: fünf geprüfte Beispielpositionen gegen den ägyptischen Zoll. Eine Abfrage öffnet die Seite der Behörde selbst.",
+    eg_note='Ägypten: der vollständige veröffentlichte Tarif, 17.700 Positionen in 97 Kapiteln, von der ägyptischen Zollbehörde, abgerufen am 17. Dezember 2026. Eine Abfrage öffnet die Seite der Behörde selbst.',
     extract_chapters="Abgedeckte Kapitel: {list}",
     extract_dated="Auszug aus dem veröffentlichten Tarif, abgerufen am {date} um {time}",
     extract_headings="Abgedeckte Positionen: {list}",
@@ -428,7 +428,7 @@ I18N['customs'].update(dict(
     drug_list_label="Vorschläge für Arzneimittelnamen",
     drug_none="Kein Name im Wörterbuch beginnt so. Schreiben Sie ihn als Freitext; ein Produkt, das im Wörterbuch fehlt, ist kein Beweis, dass es nicht existiert.",
     drug_note="Nur Namen. Ein Produktwörterbuch aus dem Arzneimittelverzeichnis <bdi dir=\"ltr\">openFDA</bdi> der U.S. FDA, Stand <bdi dir=\"ltr\">{coverage}</bdi>. Das ist keine klinische Orientierung: keine Dosierung, keine Indikationen, keine Wechselwirkungen, keine Beratung, und nichts davon wird gegen diesen Fall geprüft. Markennamen sind US-amerikanisch; ägyptische Handelsnamen weichen ab, lesen Sie die Packung. <bdi dir=\"ltr\">openFDA</bdi> erklärt, dass seine Daten nicht für klinische Entscheidungen validiert sind. Die Daten von <bdi dir=\"ltr\">openFDA</bdi> sind gemeinfrei unter <bdi dir=\"ltr\">CC0 1.0</bdi>, was ihre Veröffentlichung erlaubt. <bdi dir=\"ltr\">RxCUI</bdi>-Codes mit freundlicher Genehmigung der U.S. National Library of Medicine; <bdi dir=\"ltr\">NLM</bdi> ist für dieses Produkt nicht verantwortlich und befürwortet es nicht.",
-    eg_note="Ägypten: fünf geprüfte Beispielpositionen gegen den ägyptischen Zoll. Eine Abfrage öffnet die Seite der Behörde selbst.",
+    eg_note='Ägypten: der vollständige veröffentlichte Tarif, 17.700 Positionen in 97 Kapiteln, von der ägyptischen Zollbehörde, abgerufen am 17. Dezember 2026. Eine Abfrage öffnet die Seite der Behörde selbst.',
     extract_chapters="Abgedeckte Kapitel: {list}",
     extract_dated="Auszug aus dem veröffentlichten Tarif, abgerufen am {date} um {time}",
     extract_headings="Abgedeckte Positionen: {list}",
@@ -463,4 +463,4 @@ I18N['homzdoctor'].update(dict(
 ))
 
 # The hub names the sixth project and says what it is: an early shell.
-HOME.update(dict(sixth="Ein sechstes Projekt, Denta Loop, ist eine frühe Hülle und sagt das auch: das Rendering ist echt, die Verarbeitungskette ist noch nicht gebaut. <a href=\"/dentaloop/\">Denta Loop öffnen</a>."))
+HOME.update(dict(sixth="Ein sechstes Projekt, Denta Loop, ist eine frühe Hülle und sagt das auch: das Rendering ist echt, die Verarbeitungskette ist noch nicht gebaut. <a href=\"/de/dentaloop/\">Denta Loop öffnen</a>."))

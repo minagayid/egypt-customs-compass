@@ -26,6 +26,10 @@ root = Path(__file__).resolve().parents[1]
 # writes data/index.html or data/en/index.html; the CSV and JSON exports stay.
 DROP_DATA_PAGES = ('data/index.html', 'data/en/index.html')
 
+# Every language the site is built in. Used where a committed tree carries a
+# translated copy under its own code, as atlas-dentaloop does.
+LANG_CODES = ('ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
+
 HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 # One CSP for the whole site. The demos call two public APIs from the browser, and the
 # Innovator patent panel calls this site's own /api/patent-draft, which is 'self'. The
@@ -229,8 +233,14 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if not path.is_file() or path.name == 'README.md':
             continue
         rel = str(path.relative_to(dentaloop))
-        # The Arabic copy lives at /ar/dentaloop/ so the language switch resolves.
-        name = ('ar/dentaloop/' + rel[3:]) if rel.startswith('ar/') else ('dentaloop/' + rel)
+        # A translated copy lives at /<lang>/dentaloop/ so the language switch
+        # resolves. Any first path segment that is a language code is a copy;
+        # assets and lab stay where they are.
+        first, _, rest = rel.partition('/')
+        if first in LANG_CODES and rest:
+            name = first + '/dentaloop/' + rest
+        else:
+            name = 'dentaloop/' + rel
         if path.suffix == '.html':
             z.writestr(name, path.read_text(encoding='utf-8').replace('{{V}}', version))
         else:
