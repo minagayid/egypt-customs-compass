@@ -314,6 +314,19 @@ export function validateIntake(input) {
   return intake;
 }
 
+// Digits and separators as they arrive from an Arabic keyboard or an Egyptian
+// report: ٤٠٠ is four hundred, ٩٫١ is nine point one, ١٬٢٠٠ is one thousand two
+// hundred. They are translated before parsing, not refused.
+const ARABIC_DIGITS = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+function normalizeLabNumber(raw) {
+  return String(raw == null ? '' : raw)
+    .replace(/[٠-٩]/g, (digit) => ARABIC_DIGITS[digit])
+    .replace(/٫/g, '.')
+    .replace(/[٬،]/g, ',')
+    .replace(/[\u200e\u200f]/g, '')
+    .trim();
+}
+
 // 1,200 is one thousand two hundred; 9,1 is nine point one. Only a single comma
 // followed by one or two digits is a decimal separator. Anything else that is not
 // a plain number is refused rather than coerced, so a wrong number is never read.
@@ -324,16 +337,42 @@ function parseLabNumber(raw) {
   return Number(value);
 }
 
+// A reference interval the report printed itself, when it sent one. Kept off the
+// row entirely when absent, so a row without one looks exactly as it did before.
+function optionalNumber(raw) {
+  if (raw == null || raw === '') return null;
+  const value = parseLabNumber(normalizeLabNumber(raw));
+  return Number.isFinite(value) ? value : null;
+}
+
+// The report's own H/L marker, when it carries one.
+function optionalMarker(raw) {
+  const marker = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (['h', 'high', 'عالي', 'مرتفع', 'زائد'].includes(marker)) return 'high';
+  if (['l', 'low', 'منخفض', 'ناقص'].includes(marker)) return 'low';
+  return null;
+}
+
 export function validateLabs(input) {
   if (!Array.isArray(input)) return [];
   const rows = [];
   for (const row of input.slice(0, 12)) {
     const name = text(row && row.name, 60);
-    const raw = row && row.value != null ? String(row.value).trim() : '';
+    const raw = normalizeLabNumber(row && row.value);
     if (!name || !raw) continue;
     const value = parseLabNumber(raw);
     if (!Number.isFinite(value)) throw new BadInput(`"${raw}" is not a number for ${name}.`);
-    rows.push({ name, value, unit: text(row && row.unit, 24) });
+    const out = { name, value, unit: text(row && row.unit, 24) };
+    const low = optionalNumber(row && (row.ref_low != null ? row.ref_low : row.report_low));
+    const high = optionalNumber(row && (row.ref_high != null ? row.ref_high : row.report_high));
+    // Only a written interval counts, and only when it runs low to high.
+    if (low != null && high != null && low < high) {
+      out.refLow = low;
+      out.refHigh = high;
+    }
+    const marker = optionalMarker(row && row.marker);
+    if (marker) out.marker = marker;
+    rows.push(out);
   }
   return rows;
 }
@@ -391,11 +430,22 @@ function matchLab(name) {
 
 // The unit a value was given in decides the comparison. Values are compared in
 // the unit the reference interval is published in.
+// Spellings that mean the same unit. Only the names differ; the arithmetic below
+// is unchanged.
+const UNIT_SPELLINGS = new Map([
+  ['k/ul', '10^9/l'], ['x10^9/l', '10^9/l'], ['10*9/l', '10^9/l'], ['1000/ul', '10^9/l'], ['10^3/ul', '10^9/l'],
+  ['uiu/ml', 'miu/l'], ['iu/l', 'u/l'], ['µmol/l', 'umol/l'], ['μmol/l', 'umol/l'],
+]);
+function canonicalUnit(unit) {
+  const key = String(unit || '').toLowerCase().replace(/\s+/g, '');
+  return UNIT_SPELLINGS.get(key) || key;
+}
+
 function convert(value, givenUnit, lab) {
-  const unit = String(givenUnit || '').toLowerCase().replace(/\s+/g, '');
+  const unit = canonicalUnit(givenUnit);
   if (!unit) return { value, converted: false, unit: lab.unit };
-  const si = lab.si.toLowerCase().replace(/\s+/g, '');
-  const usual = lab.unit.toLowerCase().replace(/\s+/g, '');
+  const si = canonicalUnit(lab.si);
+  const usual = canonicalUnit(lab.unit);
   if (unit === usual) return { value, converted: false, unit: lab.unit };
   if (unit === si || unit === si.replace('umol', 'µmol')) return { value: value / lab.factor, converted: true, unit: lab.unit };
   // g/L for haemoglobin, x10^9/L spelled differently, and so on.
@@ -420,8 +470,10 @@ export function interpretLabs(rows, intake) {
       continue;
     }
     const converted = convert(row.value, row.unit, lab);
-    const low = lab.low ? lab.low[sex] : null;
-    const high = lab.high ? lab.high[sex] : null;
+    // A report that prints its own interval governs its own values.
+    const reportRange = row.refLow != null && row.refHigh != null;
+    const low = reportRange ? row.refLow : (lab.low ? lab.low[sex] : null);
+    const high = reportRange ? row.refHigh : (lab.high ? lab.high[sex] : null);
     let flag = 'unknown';
     let note = '';
     if (!adult) note = 'under-18';
@@ -430,6 +482,12 @@ export function interpretLabs(rows, intake) {
     else if (high != null && converted.value > high) flag = 'high';
     else flag = 'normal';
     if (converted.converted) note = note ? note + '+converted' : 'converted';
+    if (reportRange) note = note ? note + '+report-range' : 'report-range';
+    // The report's own H or L is shown when it disagrees with the interval that
+    // was applied; it never overrides the arithmetic.
+    if (row.marker && flag !== 'unknown' && row.marker !== flag) {
+      note = note ? note + '+report-marks-' + row.marker : 'report-marks-' + row.marker;
+    }
     out.push({
       name: row.name,
       key: lab.key,
