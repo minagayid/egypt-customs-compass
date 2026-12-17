@@ -234,7 +234,7 @@ export function triageBanner(record) {
   // even when the check had raised the case to an emergency.
   const source = fromAssessment
     ? `<p class="sub">${esc(lang === 'ar'
-      ? 'الفحص السريري تحت قرا الحالة ' + t('sevClass.' + level) + '، وده أعلى من الفحص الثابت للكلمات، والصفحة بتمشي على الأكثر حذرًا من الاتنين.'
+      ? 'الفحص السريري تحت قرا الحالة ' + ({ emergency: 'طارئة', urgent: 'محتاجة رعاية النهاردة' }[level] || 'عادية') + '، وده أعلى من الفحص الثابت للكلمات، والصفحة بتمشي على الأكثر حذرًا من الاتنين.'
       : 'The clinical check below read this case as ' + ({ emergency: 'an emergency', urgent: 'needing care today' }[level] || 'routine') + ', which is more cautious than the fixed pattern screen, and this page follows the more cautious of the two.')}</p>`
     : '';
   return `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
