@@ -576,6 +576,7 @@ I18N['customs'].update(dict(comp_input_cc='den Hubraum (cc)', comp_brackets='Sta
 I18N['customs'].update(dict(ask_total='{total} auf einen Zollwert von {value} ({pct}%)'))
 I18N['customs'].update(dict(ask_partial='Einige Abgaben dieser Position ließen sich nicht berechnen; das ist der bisher errechnete Betrag.'))
 I18N['customs'].update(dict(ask_charges_total='Abgaben insgesamt'))
+I18N['customs'].update(dict(ask_not_priced='in dieser Antwort nicht berechnet'))
 I18N['customs'].update(dict(ask_landed_total='Zollwert zuzuglich Abgaben'))
 I18N['customs'].update(dict(origin_under='Satz nach'))
 

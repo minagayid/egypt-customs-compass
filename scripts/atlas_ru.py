@@ -574,6 +574,7 @@ I18N['customs'].update(dict(comp_input_cc='объём двигателя (cc)', 
 I18N['customs'].update(dict(ask_total='{total} при таможенной стоимости {value} ({pct}%)'))
 I18N['customs'].update(dict(ask_partial='Часть сборов по этой строке рассчитать не удалось, поэтому это сумма на данный момент.'))
 I18N['customs'].update(dict(ask_charges_total='Всего сборов'))
+I18N['customs'].update(dict(ask_not_priced='в этом ответе не рассчитано'))
 I18N['customs'].update(dict(ask_landed_total='Таможенная стоимость плюс сборы'))
 I18N['customs'].update(dict(origin_under='ставка по'))
 

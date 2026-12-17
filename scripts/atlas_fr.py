@@ -574,6 +574,7 @@ I18N['customs'].update(dict(comp_input_cc='la cylindrée (cc)', comp_brackets='T
 I18N['customs'].update(dict(ask_total='{total} sur une valeur en douane de {value} ({pct}%)'))
 I18N['customs'].update(dict(ask_partial='Certains droits de cette ligne n’ont pas pu être calculés ; voici ce qui est calculé à ce stade.'))
 I18N['customs'].update(dict(ask_charges_total='Droits et taxes au total'))
+I18N['customs'].update(dict(ask_not_priced='non chiffre dans cette reponse'))
 I18N['customs'].update(dict(ask_landed_total='Valeur en douane plus droits et taxes'))
 I18N['customs'].update(dict(origin_under='taux selon'))
 

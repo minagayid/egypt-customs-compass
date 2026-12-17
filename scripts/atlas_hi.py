@@ -574,6 +574,7 @@ I18N['customs'].update(dict(comp_input_cc='इंजन क्षमता (cc)'
 I18N['customs'].update(dict(ask_total='{total}, सीमा शुल्क मूल्य {value} पर ({pct}%)'))
 I18N['customs'].update(dict(ask_partial='इस पंक्ति के कुछ शुल्क नहीं निकाले जा सके, इसलिए यह अब तक की गणना है।'))
 I18N['customs'].update(dict(ask_charges_total='कुल शुल्क'))
+I18N['customs'].update(dict(ask_not_priced='इस उत्तर में कीमत नहीं'))
 I18N['customs'].update(dict(ask_landed_total='सीमा शुल्क मूल्य और शुल्क'))
 I18N['customs'].update(dict(origin_under='दर के तहत'))
 

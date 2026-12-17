@@ -1258,6 +1258,7 @@ I18N['customs']['en'].update(dict(ask_total='{total} on a customs value of {valu
 I18N['customs']['en'].update(dict(ask_partial='Some charges on this line could not be priced, so this is what is worked out so far.'))
 I18N['customs']['en'].update(dict(ask_charges_total='Total charges'))
 I18N['customs']['en'].update(dict(ask_landed_total='Customs value plus charges'))
+I18N['customs']['en'].update(dict(ask_not_priced='not priced in this answer'))
 I18N['customs']['en'].update(dict(origin_under='rate under'))
 I18N['customs']['ar'].update(dict(origin_under='بموجب'))
 I18N['customs']['ar'].update(dict(comp_needs_cc='بيتوقف على سعة الموتور (cc)'))
@@ -1279,6 +1280,7 @@ I18N['customs']['ar'].update(dict(ask_total='{total} على قيمة جمركي�
 I18N['customs']['ar'].update(dict(ask_partial='في رسوم على البند ده محسوبة ناقصة، فالرقم ده اللي اتحسب لحد دلوقتي.'))
 I18N['customs']['ar'].update(dict(ask_charges_total='إجمالي الرسوم'))
 I18N['customs']['ar'].update(dict(ask_landed_total='القيمة الجمركية زائد الرسوم'))
+I18N['customs']['ar'].update(dict(ask_not_priced='مش محسوب في الإجابة دي'))
 
 # The defaults these pages fall back to when a dictionary is short. They are the
 # same words the page already shows, so the fallback can never disagree with it.
