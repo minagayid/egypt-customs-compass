@@ -41,10 +41,12 @@
 <div id="hd-signin-view" hidden>
   <form class="hd-card" id="hd-signin-form" novalidate>
     <div class="hd-card-head"><h2>تسجيل الدخول</h2></div>
-    <div class="field"><label for="hd-email">الإيميل</label><input id="hd-email" type="email" autocomplete="username" required></div>
-    <div class="field" style="margin-top:12px"><label for="hd-password">الباسورد</label><input id="hd-password" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="hd-email">الإيميل</label><input id="hd-email" type="email" autocomplete="username" aria-describedby="hd-signin-error" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-password">الباسورد</label><input id="hd-password" type="password" autocomplete="current-password" aria-describedby="hd-signin-error" required></div>
+    <p class="hd-alert" id="hd-signin-error" role="alert" hidden></p>
     <div class="actions"><button class="btn" type="submit">دخول</button></div>
     <p class="sub" style="margin-top:10px">الحساب بيتعمل مرة واحدة، من أول دكتور على النسخة دي. مفيش تسجيل عام.</p>
+    <p class="sub" style="margin-top:6px">تفضل مسجّل الدخول على المتصفح ده ١٠ ساعات، وبعدها تسجّل الدخول تاني. الحالات اللي بتوصل للعيادة بتتحفظ على السيرفر ١٢٠ يوم وبعدها بتتمسح. الباسوردات الغلط بتتحسب، ولو كترت من نفس الاتصال الدخول بيتوقف شوية.</p>
   </form>
 </div>
 

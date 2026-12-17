@@ -41,10 +41,12 @@
 <div id="hd-signin-view" hidden>
   <form class="hd-card" id="hd-signin-form" novalidate>
     <div class="hd-card-head"><h2>Sign in</h2></div>
-    <div class="field"><label for="hd-email">Email</label><input id="hd-email" type="email" autocomplete="username" required></div>
-    <div class="field" style="margin-top:12px"><label for="hd-password">Password</label><input id="hd-password" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="hd-email">Email</label><input id="hd-email" type="email" autocomplete="username" aria-describedby="hd-signin-error" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-password">Password</label><input id="hd-password" type="password" autocomplete="current-password" aria-describedby="hd-signin-error" required></div>
+    <p class="hd-alert" id="hd-signin-error" role="alert" hidden></p>
     <div class="actions"><button class="btn" type="submit">Sign in</button></div>
     <p class="sub" style="margin-top:10px">Accounts are created once, by the first clinician on this deployment. There is no public sign-up.</p>
+    <p class="sub" style="margin-top:6px">You stay signed in on this browser for 10 hours, then you sign in again. Cases sent to this clinic are kept on the server for 120 days and then deleted. Wrong passwords are counted, and too many from one connection pause sign-in.</p>
   </form>
 </div>
 

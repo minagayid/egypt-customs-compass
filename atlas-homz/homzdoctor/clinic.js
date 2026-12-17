@@ -12,6 +12,19 @@ function say(message, bad) {
   live.dataset.state = bad ? 'bad' : message ? 'ok' : '';
 }
 
+// Sign-in problems belong beside the fields, not in the status line under the whole
+// card: the person is looking at the password box when it fails.
+function signInError(message) {
+  const box = $('hd-signin-error');
+  if (!box) return say(message, true);
+  box.textContent = message || '';
+  box.hidden = !message;
+}
+
+function clearSignInError() {
+  signInError('');
+}
+
 async function api(path, options = {}) {
   const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...options });
   let data = {};
@@ -35,13 +48,26 @@ $('hd-signin-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const email = $('hd-email').value.trim();
   const password = $('hd-password').value;
-  if (!email || !password) return say(lang === 'ar' ? 'اكتب الإيميل والباسورد.' : 'Enter the email and the password.', true);
+  clearSignInError();
+  if (!email || !password) return signInError(lang === 'ar' ? 'اكتب الإيميل والباسورد.' : 'Enter the email and the password.');
   say(lang === 'ar' ? 'بيدخل…' : 'Signing in…');
   const result = await api('/api/homz/clinic/login', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }),
   });
-  if (!result.ok) return say(result.data.message || (lang === 'ar' ? 'الدخول مش نافع.' : 'That sign-in did not work.'), true);
+  if (!result.ok) {
+    let message = result.data.message || (lang === 'ar' ? 'الدخول مش نافع.' : 'That sign-in did not work.');
+    // The server counts wrong passwords per connection and answers 429 when the count is
+    // spent. A 401 is the moment to say the count exists, so the next failure is not a
+    // surprise.
+    if (result.status === 401) {
+      message += lang === 'ar'
+        ? ' المحاولات من الاتصال ده محدودة: ٨ محاولات، وبعدها الدخول بيتوقف عشر دقايق.'
+        : ' Attempts from this connection are limited: eight, then sign-in pauses for ten minutes.';
+    }
+    return signInError(message);
+  }
   $('hd-password').value = '';
+  clearSignInError();
   say('');
   await loadQueue();
 });

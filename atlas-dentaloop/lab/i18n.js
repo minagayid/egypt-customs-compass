@@ -225,6 +225,23 @@
     Object.keys(X[l]).forEach(function (k) { S[l][k] = X[l][k]; });
   });
 
+
+  /* Added 17 Dec 2026: a read in progress, and a read that failed. */
+  var RD = {
+    en: {stl_reading:'Reading the file…', why_read:'The browser could not read the file. Try choosing it again.'},
+    ar: {stl_reading:'جارٍ قراءة الملف…', why_read:'لم يتمكن المتصفح من قراءة الملف. حاول اختياره مرة أخرى.'},
+    fr: {stl_reading:'Lecture du fichier…', why_read:'Le navigateur n’a pas pu lire le fichier. Essayez de le choisir à nouveau.'},
+    es: {stl_reading:'Leyendo el archivo…', why_read:'El navegador no pudo leer el archivo. Inténtalo de nuevo.'},
+    de: {stl_reading:'Datei wird gelesen…', why_read:'Der Browser konnte die Datei nicht lesen. Bitte erneut auswählen.'},
+    ru: {stl_reading:'Чтение файла…', why_read:'Браузер не смог прочитать файл. Выберите его снова.'},
+    hi: {stl_reading:'फ़ाइल पढ़ी जा रही है…', why_read:'ब्राउज़र फ़ाइल नहीं पढ़ सका। कृपया इसे फिर से चुनें।'},
+    'zh-hans': {stl_reading:'正在读取文件…', why_read:'浏览器无法读取该文件，请重新选择。'}
+  };
+  Object.keys(RD).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(RD[l]).forEach(function (k) { S[l][k] = RD[l][k]; });
+  });
+
   var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;
 })(typeof self !== 'undefined' ? self : this);
