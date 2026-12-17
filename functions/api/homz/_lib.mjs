@@ -387,7 +387,7 @@ const LABS = [
   { key: 'wbc', aliases: ['wbc', 'white blood cells', 'leukocytes', 'leucocytes', 'كريات بيضاء'], unit: '10^9/L', si: '10^9/L', factor: 1, low: { m: 4.0, f: 4.0, n: 4.0 }, high: { m: 11.0, f: 11.0, n: 11.0 } },
   { key: 'platelets', aliases: ['platelets', 'plt', 'platelet count', 'صفائح'], unit: '10^9/L', si: '10^9/L', factor: 1, low: { m: 150, f: 150, n: 150 }, high: { m: 400, f: 400, n: 400 } },
   { key: 'crp', aliases: ['crp', 'c-reactive protein', 'سي ار بي'], unit: 'mg/L', si: 'mg/L', factor: 1, low: null, high: { m: 5, f: 5, n: 5 } },
-  { key: 'glucose', aliases: ['glucose', 'fasting glucose', 'fbg', 'سكر صائم', 'جلوكوز'], unit: 'mg/dL', si: 'mmol/L', factor: 1 / 18.018, low: { m: 70, f: 70, n: 70 }, high: { m: 99, f: 99, n: 99 } },
+  { key: 'glucose', label: 'fasting', aliases: ['glucose', 'fasting glucose', 'fbg', 'سكر صائم', 'جلوكوز'], unit: 'mg/dL', si: 'mmol/L', factor: 1 / 18.018, low: { m: 70, f: 70, n: 70 }, high: { m: 99, f: 99, n: 99 } },
   { key: 'hba1c', aliases: ['hba1c', 'a1c', 'glycated hemoglobin', 'سكر تراكمي'], unit: '%', si: '%', factor: 1, low: { m: 4.0, f: 4.0, n: 4.0 }, high: { m: 5.6, f: 5.6, n: 5.6 } },
   { key: 'creatinine', aliases: ['creatinine', 'كرياتينين'], unit: 'mg/dL', si: 'umol/L', factor: 88.4, low: { m: 0.74, f: 0.59, n: 0.6 }, high: { m: 1.35, f: 1.04, n: 1.2 } },
   { key: 'tsh', aliases: ['tsh', 'thyroid stimulating hormone', 'هرمون الغدة'], unit: 'mIU/L', si: 'mIU/L', factor: 1, low: { m: 0.4, f: 0.4, n: 0.4 }, high: { m: 4.0, f: 4.0, n: 4.0 } },
@@ -441,6 +441,11 @@ function canonicalUnit(unit) {
   return UNIT_SPELLINGS.get(key) || key;
 }
 
+const dpOf = (n) => { const s = String(n); const i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; };
+const roundTo = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+// A range that differs between the sexes cannot be applied to a blank sex.
+const sexSplit = (lab) => Boolean(lab.low && lab.high && (lab.low.m !== lab.low.f || lab.high.m !== lab.high.f));
+
 function convert(value, givenUnit, lab) {
   const unit = canonicalUnit(givenUnit);
   if (!unit) return { value, converted: false, unit: lab.unit };
@@ -472,14 +477,22 @@ export function interpretLabs(rows, intake) {
     const converted = convert(row.value, row.unit, lab);
     // A report that prints its own interval governs its own values.
     const reportRange = row.refLow != null && row.refHigh != null;
-    const low = reportRange ? row.refLow : (lab.low ? lab.low[sex] : null);
-    const high = reportRange ? row.refHigh : (lab.high ? lab.high[sex] : null);
+    const split = !reportRange && sex === 'n' && sexSplit(lab);
+    const low = reportRange ? row.refLow : (split ? null : (lab.low ? lab.low[sex] : null));
+    const high = reportRange ? row.refHigh : (split ? null : (lab.high ? lab.high[sex] : null));
+    // Compare at the precision the interval is published in, so a converted
+    // value is not called out on the third decimal of a rounding artefact.
+    const dp = low != null || high != null
+      ? Math.max(low != null ? dpOf(low) : 0, high != null ? dpOf(high) : 0)
+      : 3;
+    const cmpValue = roundTo(converted.value, dp);
     let flag = 'unknown';
     let note = '';
     if (!adult) note = 'under-18';
     else if (converted.unknown_unit) note = 'unit-not-recognised';
-    else if (low != null && converted.value < low) flag = 'low';
-    else if (high != null && converted.value > high) flag = 'high';
+    else if (split) note = 'sex-range';
+    else if (low != null && cmpValue < low) flag = 'low';
+    else if (high != null && cmpValue > high) flag = 'high';
     else flag = 'normal';
     if (converted.converted) note = note ? note + '+converted' : 'converted';
     if (reportRange) note = note ? note + '+report-range' : 'report-range';
@@ -493,9 +506,12 @@ export function interpretLabs(rows, intake) {
       key: lab.key,
       value: row.value,
       given_unit: row.unit || lab.unit,
-      value_usual: Math.round(converted.value * 1000) / 1000,
+      value_usual: converted.converted ? roundTo(converted.value, Math.max(dp, 1)) : Math.round(converted.value * 1000) / 1000,
       unit: lab.unit,
       low, high,
+      interval_label: lab.label || '',
+      range_m: split ? { low: lab.low.m, high: lab.high.m } : null,
+      range_f: split ? { low: lab.low.f, high: lab.high.f } : null,
       flag,
       note,
     });
