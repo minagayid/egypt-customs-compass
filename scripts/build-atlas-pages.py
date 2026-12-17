@@ -1259,11 +1259,14 @@ def notice_page(lang, p):
 
 def project_page(lang, p):
     d = p[lang]; t = d['t']; pre = pref(lang)
+    head_extra = ''
     if p['key'] == 'genopedia':
         # The live protein lookup owns this route: a mount point, its stylesheet
-        # and its module. It keeps the page's navigation and language switch.
-        demo = ('<link rel="stylesheet" href="/genopedia/profile.css">'
-                '<div id="profile"></div>'
+        # and its module. The stylesheet goes in the head, not in the body: a
+        # stylesheet fetched from the body flashes the page unstyled on a slow
+        # connection, which is a defect nobody sees on a fast one.
+        head_extra = '<link rel="stylesheet" href="/genopedia/profile.css">'
+        demo = ('<div id="profile"></div>'
                 '<script type="module" src="/genopedia/profile.mjs"></script>')
     else:
         demo = {'innovator': demo_innovator, 'homzdoctor': demo_homzdoctor,
@@ -1309,7 +1312,8 @@ def project_page(lang, p):
 <script type="application/json" id="i18n">{i18n}</script>
 <script src="/site/{p['js']}?v={V}" defer></script>'''
     title = f"{d['name']} · Atlas Workbench"
-    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/')
+    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/',
+                  extra_head=head_extra)
 
 # ---------------------------------------------------------------- sources page
 SOURCES = {
