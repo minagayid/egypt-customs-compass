@@ -13,7 +13,12 @@
 // on the page says all three.
 import { fail, guard, json } from './_lib.mjs';
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
+// overpass-api.de is the reference instance and it answers "at capacity" with a
+// 502 whenever its queue is full, which is often. A second instance and, failing
+// both, a bounded Nominatim search mean the button keeps its promise instead of
+// being a button that always fails. Only the endpoints are tried in order; the
+// shape the page gets back does not change.
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const UA = 'HomzDoctor/1.0 (atlasworkbench.pages.dev)';
 
@@ -29,6 +34,14 @@ async function timedJson(url, options, ms) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// A usable Overpass answer is JSON with an elements array. A busy instance
+// answers 502 with an HTML page, and a mirror with a broken database answers 200
+// with an XML error, so the status code alone is not enough.
+export function readOverpass(payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  return Array.isArray(payload.elements) ? payload.elements : null;
 }
 
 const km = (a, b) => {
@@ -61,13 +74,32 @@ export async function onRequestGet({ request }) {
 
     const radius = 12000;
     const query = `[out:json][timeout:12];(nwr(around:${radius},${lat},${lon})[amenity=hospital];nwr(around:${radius},${lat},${lon})[amenity=clinic][emergency=yes];);out center 25;`;
-    const result = await timedJson(OVERPASS, {
-      method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: 'data=' + encodeURIComponent(query),
-    }, 14000);
 
-    if (!result.ok) {
+    let elements = null;
+    let source = 'OpenStreetMap · Overpass';
+    for (const endpoint of OVERPASS) {
+      const result = await timedJson(endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(query),
+      }, 6000);
+      const read = result.ok ? readOverpass(result.data) : null;
+      if (read && read.length) { elements = read; break; }
+    }
+
+    // Both Overpass instances down: ask Nominatim for hospitals inside a box
+    // around the point. It is a geocoder, not a directory, so this is a thinner
+    // answer, and the page says which service the list came from.
+    if (!elements) {
+      const d = 0.12;
+      const box = `${lon - d},${lat - d},${lon + d},${lat + d}`;
+      const near = await timedJson(`${NOMINATIM}?q=hospital&format=json&limit=25&bounded=1&viewbox=${box}`, { headers: { 'user-agent': UA } }, 6000);
+      const hits = near.ok && Array.isArray(near.data) ? near.data : [];
+      elements = hits.map((h) => ({ lat: Number(h.lat), lon: Number(h.lon), tags: { name: h.display_name ? String(h.display_name).split(',')[0] : h.name } }));
+      if (elements.length) source = 'OpenStreetMap · Nominatim';
+    }
+
+    if (!elements || !elements.length) {
       return json({
         ok: false,
         error: 'lookup_failed',
@@ -76,7 +108,7 @@ export async function onRequestGet({ request }) {
       }, 502);
     }
 
-    const places = (Array.isArray(result.data && result.data.elements) ? result.data.elements : [])
+    const places = elements
       .map((el) => {
         const center = el.center || el;
         const tags = el.tags || {};
@@ -98,7 +130,7 @@ export async function onRequestGet({ request }) {
       origin: { lat, lon, resolved_by: resolvedBy },
       radius_km: radius / 1000,
       places,
-      source: 'OpenStreetMap · Overpass',
+      source,
       caveat: 'Straight-line distance, not driving time. OpenStreetMap is not a hospital directory: a hospital missing from this list is a gap in the map, not a hospital that does not exist.',
     });
   } catch (error) {
