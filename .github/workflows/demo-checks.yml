@@ -32,6 +32,16 @@ jobs:
       - name: Check browser scripts
         run: |
           for file in site/*.js; do node --check "$file"; done
+      - name: Refuse a redirect mode the Workers runtime cannot take
+        run: |
+          # redirect: 'error' is legal in Node and throws in the Workers runtime
+          # before the request leaves the isolate, which made Crossref and OpenAlex
+          # report themselves unreachable. 'manual' returns the 3xx and lets the
+          # caller decide. This check fails CI rather than relying on a reader.
+          if grep -rnE "redirect:[[:space:]]*['\"]error['\"]" functions/; then
+            echo "::error::redirect: 'error' throws in the Workers runtime; use 'manual' and handle the 3xx."
+            exit 1
+          fi
       - name: Install function dependencies
         run: npm install --no-save --no-audit --no-fund molstar@5.14.0
       - name: Run synthetic workflow and settlement checks

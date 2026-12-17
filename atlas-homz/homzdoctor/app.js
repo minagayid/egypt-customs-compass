@@ -44,7 +44,7 @@ if ($('hd-sev')) {
 
 /* ----------------------------------------------------------------- labs */
 const LAB_HINTS = ['Hemoglobin', 'WBC', 'Platelets', 'CRP', 'Glucose', 'HbA1c', 'Creatinine', 'TSH', 'Ferritin', 'Sodium', 'Potassium', 'ALT'];
-function addLabRow(name = '', value = '', unit = '') {
+function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', marker = '') {
   const wrap = $('hd-labs');
   if (wrap.children.length >= 6) return;
   const row = document.createElement('div');
@@ -52,8 +52,31 @@ function addLabRow(name = '', value = '', unit = '') {
   row.innerHTML = `<input type="text" list="hd-lab-names" placeholder="${esc(t('labName'))}" aria-label="${esc(t('labName'))}" value="${esc(name)}" data-f="name">
     <input type="text" inputmode="decimal" placeholder="${esc(t('labValue'))}" aria-label="${esc(t('labValue'))}" value="${esc(value)}" data-f="value">
     <input type="text" placeholder="${esc(t('unit'))}" aria-label="${esc(t('unit'))}" value="${esc(unit)}" data-f="unit">
-    <button type="button" class="icon-btn" aria-label="remove">×</button>`;
-  row.querySelector('button').addEventListener('click', () => row.remove());
+    <button type="button" class="icon-btn" aria-label="remove">×</button>
+    <button type="button" class="hd-lab-ref-toggle" aria-expanded="false">${esc(t('labRefToggle'))}</button>
+    <div class="hd-lab-ref" hidden title="${esc(t('labRefHint'))}">
+      <input type="text" inputmode="decimal" placeholder="${esc(t('labRef'))}" aria-label="${esc(t('labRef'))}" value="${esc(refLow)}" data-f="ref_low">
+      <input type="text" inputmode="decimal" placeholder="${esc(t('labRefHigh'))}" aria-label="${esc(t('labRefHigh'))}" value="${esc(refHigh)}" data-f="ref_high">
+      <select data-f="marker" aria-label="${esc(t('labMarker'))}">
+        <option value="">${esc(t('labMarker'))}</option>
+        <option value="H">H</option>
+        <option value="L">L</option>
+      </select>
+    </div>`;
+  row.querySelector('.icon-btn').addEventListener('click', () => row.remove());
+  const more = row.querySelector('.hd-lab-ref');
+  const toggle = row.querySelector('.hd-lab-ref-toggle');
+  const open = () => {
+    more.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.hidden = true;
+  };
+  toggle.addEventListener('click', open);
+  const markerSelect = more.querySelector('[data-f="marker"]');
+  if (marker) markerSelect.value = marker;
+  // A row restored from a case that carries a printed range or a marker opens
+  // the range line by itself, so nothing the report said is dropped on edit.
+  if (refLow || refHigh || marker) open();
   wrap.appendChild(row);
 }
 $('hd-add-lab').addEventListener('click', () => addLabRow());
@@ -62,8 +85,20 @@ for (const row of document.querySelectorAll('#hd-labs .hd-lab-row')) {
 }
 function readLabs() {
   return [...document.querySelectorAll('#hd-labs .hd-lab-row')].map((row) => {
-    const get = (f) => row.querySelector(`[data-f="${f}"]`).value.trim();
-    return { name: get('name'), value: get('value'), unit: get('unit') };
+    const get = (f) => {
+      const field = row.querySelector(`[data-f="${f}"]`);
+      return field ? field.value.trim() : '';
+    };
+    const lab = { name: get('name'), value: get('value'), unit: get('unit') };
+    // The report's own interval and its H or L, when the person typed them.
+    // Absent fields are left off entirely, so a plain row looks as it did before.
+    const low = get('ref_low');
+    const high = get('ref_high');
+    const marker = get('marker');
+    if (low) lab.ref_low = low;
+    if (high) lab.ref_high = high;
+    if (marker) lab.marker = marker;
+    return lab;
   }).filter((row) => row.name && row.value);
 }
 
@@ -145,7 +180,15 @@ function fillForm(record) {
   for (const button of document.querySelectorAll('#hd-sym button[data-v]')) button.setAttribute('aria-pressed', String((intake.symptoms || []).includes(button.dataset.v)));
   for (const button of document.querySelectorAll('#hd-have button[data-v]')) button.setAttribute('aria-pressed', String((intake.have || []).includes(button.dataset.v)));
   $('hd-labs').innerHTML = '';
-  for (const row of (record.labs && record.labs.rows) || []) addLabRow(row.name, row.value, row.given_unit || row.unit || '');
+  for (const row of (record.labs && record.labs.rows) || []) {
+    const note = row.note || '';
+    const printed = note.includes('report-range');
+    const marked = /report-marks-(high|low)/.exec(note);
+    addLabRow(row.name, row.value, row.given_unit || row.unit || '',
+      printed ? String(row.low == null ? '' : row.low) : '',
+      printed ? String(row.high == null ? '' : row.high) : '',
+      marked ? (marked[1] === 'high' ? 'H' : 'L') : '');
+  }
   const stored = (i) => `/api/homz/image?id=${encodeURIComponent(record.id)}&n=${i}&token=${encodeURIComponent(state.token)}`;
   state.photos = (record.images || []).map((img, i) => ({ name: img.name, width: img.width, height: img.height, data: stored(i), existing: true }));
   drawPhotos();
