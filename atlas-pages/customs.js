@@ -837,6 +837,15 @@
   }
   function enterMode(code) {
     mode = code;
+    /* One rule with no exceptions: the money on screen belongs to the country
+       that was selected when it was worked out. A new country clears the answer
+       rather than leaving Egypt's total under another flag, and the selector is
+       set from the mode so the two can never disagree about which country is
+       being priced. */
+    if (dest && dest.value !== code) dest.value = code;
+    if (typeof askClear === 'function') askClear();
+    if (askHead) askHead.hidden = true;
+    if (askBox) askBox.hidden = true;
     rateBox.hidden = true; actions.hidden = true; list.innerHTML = ''; search.value = '';
     var store = storeFor(code);
     legacySample = (code === 'EG' && !storeFor(code));
@@ -1196,6 +1205,15 @@
     }
   }
   function askRender(answer) {
+    /* An answer is only printed under the country it was worked out for. If the
+       two disagree the page refuses in words instead of showing a number. */
+    var answered = String((answer && answer.jurisdiction) || '').toUpperCase();
+    if (answered && answered !== String(mode).toUpperCase()) {
+      if (askBox) askBox.hidden = true;
+      if (askHead) askHead.hidden = true;
+      askSay(L('ask_country_ready', 'This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.'), 'warn');
+      return;
+    }
     if (askBox) askBox.hidden = false;
     var line = answer.line;
     if (!line) {
