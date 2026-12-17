@@ -48,6 +48,8 @@ test('a reader can pick a published line and put it on the worksheet', async (t)
     await page.click('#cc-list button');
     assert.ok(await page.isVisible('#cc-value-block'), 'the customs value block is on screen');
     assert.ok(await page.isVisible('#cc-add'), 'the add button is visible after picking a line');
+    const descLabel = (await page.textContent('#cc-l-desc')) || '';
+    assert.match(descLabel, /as published/, 'the description label names the publisher');
 
     await page.click('#cc-value-block > summary');
     await page.waitForTimeout(150);
@@ -65,6 +67,10 @@ test('a reader can pick a published line and put it on the worksheet', async (t)
       page.click('#cc-sheet-csv'),
     ]);
     assert.match(download.suggestedFilename(), /\.csv$/, 'the CSV downloads');
+    const { readFile } = await import('node:fs/promises');
+    const csv = await readFile(await download.path(), 'utf8');
+    assert.match(csv.split('\r\n')[0], /description_as_published_in_source_language/,
+      'the CSV header says whose words the description column holds');
   } finally {
     await browser.close();
     server.close();

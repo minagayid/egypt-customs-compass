@@ -34,3 +34,17 @@ test('the picked store line carries what the worksheet prints', () => {
   const js = read('../atlas-pages/customs.js');
   assert.match(js, /rateLabel: selected\.rateLabel/, 'the added line keeps that rate label');
 });
+
+test('the description says whose words it prints, and the CSV says so too', () => {
+  /* The Egyptian store carries the authority's Arabic descriptions word for
+     word. Under a bare "Description" a reader takes them for this page's own
+     words, and a spreadsheet outlives the page that explained them. */
+  const js = read('../atlas-pages/customs.js');
+  const body = paintStoreBody();
+  assert.match(body, /descLabel\(descText\)/, 'the store path labels the description it prints');
+  assert.match(js, /r_desc_store/, 'there is a string that names the publisher');
+  assert.match(js, /description_as_published_in_source_language/,
+    'the CSV header says the description is the source language, not ours');
+  assert.doesNotMatch(js, /'code', 'description', 'published_rate_percent'/,
+    'the CSV header no longer calls it a plain description');
+});

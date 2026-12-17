@@ -218,6 +218,17 @@
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function label(r) { return LANG === 'ar' ? r.ar : r.en; }
+  /* The Egyptian authority publishes its line descriptions in Arabic, and the
+     store keeps them word for word. Printing them under a bare "Description"
+     reads as if this page had translated them, so the label says whose words
+     they are whenever the text is the publisher's Arabic. */
+  function isArabic(s) { return /[\u0600-\u06FF]/.test(String(s == null ? '' : s)); }
+  function descLabel(text) {
+    var el = document.getElementById('cc-l-desc');
+    if (!el) return;
+    el.textContent = isArabic(text) ? L('r_desc_store', 'Description (as published by the Egyptian Customs Authority, in Arabic)')
+                                    : L('r_desc', 'Description');
+  }
   function money(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function num(el) { var v = parseFloat(String(el.value).replace(/,/g, '')); return isFinite(v) && v > 0 ? v : 0; }
   function tariffUrl(r) {
@@ -311,6 +322,7 @@
     rateBox.hidden = false;
     document.getElementById('cc-r-code').textContent = r.code;
     document.getElementById('cc-r-desc').textContent = label(r);
+    descLabel(label(r));
     document.getElementById('cc-r-rate').textContent = r.rate + '%';
     document.getElementById('cc-r-eff').textContent = r.eff;
     document.getElementById('cc-r-seen').textContent = '2026-12-12';
@@ -379,8 +391,13 @@
     });
     sheetTotalNow();
   }
+  /* The columns are the same for every line, whatever it came from. A store line
+     carries an effective date and a legal citation but no gazette page, so its
+     gazette_year and gazette_page cells are empty. Empty means not known here,
+     and never means the column was dropped for that row: a spreadsheet that
+     reads the same file every week should not have to guess its shape. */
   function sheetCsv() {
-    var rows = [['code', 'description', 'published_rate_percent', 'customs_value_egp', 'gazette_year', 'gazette_page', 'effective_from']];
+    var rows = [['code', 'description_as_published_in_source_language', 'published_rate_percent', 'customs_value_egp', 'gazette_year', 'gazette_page', 'effective_from']];
     sheet.forEach(function (row) {
       var rate = Number(row.rate) > 0 ? String(row.rate) : String(row.rateLabel == null ? row.rate : row.rateLabel);
       rows.push([row.code, row.en, rate, row.cif.toFixed(2), String(row.year), String(row.page), row.eff]);
@@ -632,7 +649,9 @@
       if (el) el.setAttribute('dir', 'ltr');
     });
     document.getElementById('cc-r-code').textContent = row.national_code;
-    document.getElementById('cc-r-desc').textContent = row.label_en || L('no_desc', '');
+    var descText = row.label_en || L('no_desc', '');
+    document.getElementById('cc-r-desc').textContent = descText;
+    descLabel(descText);
     document.getElementById('cc-r-rate').textContent = rateText(row);
     document.getElementById('cc-r-eff').textContent = row.effective_from;
     document.getElementById('cc-r-seen').textContent = store.release.as_of_date;

@@ -336,7 +336,7 @@ def demo_customs(t):
     <h4>{t['rate_title']}</h4>
     <dl class="kv">
       <dt>{t['r_code']}</dt><dd><span id="cc-r-code" class="mono"></span></dd>
-      <dt>{t['r_desc']}</dt><dd id="cc-r-desc"></dd>
+      <dt id="cc-l-desc">{t['r_desc']}</dt><dd id="cc-r-desc"></dd>
       <dt id="cc-l-rate">{t['r_rate']}</dt><dd id="cc-r-rate"></dd>
       <dt id="cc-l-origin" hidden>{t['r_origin']}</dt><dd id="cc-r-origin" hidden></dd>
       <dt id="cc-l-eff">{t['r_eff']}</dt><dd id="cc-r-eff"></dd>
@@ -1049,7 +1049,7 @@ I18N = {
      verify_area='السطح: المقاس {area}، والمظبوط {areaexact}',
      verify_note='الشكلين مبنيين من نفس نوع المثلثات اللي الصفحة بتقيس بيها أي ملف. الكرة المبنيّة من مثلثات مسطّحة بتطلع أصغر شوية، والفرق ده هو مقدار قرب المجسم من الانحناء.')},
  'customs': {
-   'en': dict(pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
+   'en': dict(r_desc_store='Description (as published by the Egyptian Customs Authority, in Arabic)', pick='Choose a code to read its published rate.', cif='Customs value = invoice + freight + insurance = {v} EGP.',
      partial='Fill invoice, freight and insurance to see the customs value.', missing='{n} items still open', allset='Every item on the checklist is ticked.',
      egp='{v} EGP', nomatch='No line in the recorded set matches that.', count='{n} recorded', picked='{code} selected.',
      show_all='Show all {n}', matches='{n}',
@@ -1080,7 +1080,7 @@ I18N = {
      not_in_force='Not yet in force, from {date}',
      comp_duty='Import duty', comp_vat='VAT',
      scope_as_published='as published'),
-   'ar': dict(pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
+   'ar': dict(r_desc_store='الوصف (كما نشرته مصلحة الجمارك المصرية، بالعربي)', pick='اختار بند عشان تقرا سعره المنشور.', cif='القيمة الجمركية = الفاتورة + الشحن + التأمين = {v} جنيه.',
      partial='املا الفاتورة والشحن والتأمين عشان تشوف القيمة الجمركية.', missing='{n} بند لسه مفتوح', allset='كل بنود القايمة متأشّرة.',
      egp='{v} جنيه', nomatch='مفيش بند في المسجّل بيطابق ده.', count='{n} مسجّل', picked='اتختار {code}.',
      show_all='اعرض كل الـ {n}', matches='{n}',
