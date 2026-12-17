@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHandler, cleanQuery, readGenbank, createNcbiGate} from '../lib/service.mjs';
-import {NcbiGate} from '../ops/ncbi-gate/worker.mjs';
+import gateWorker,{NcbiGate} from '../ops/ncbi-gate/worker.mjs';
 import {copy,languages} from '../atlas-genopedia/locales.mjs';
 const r=q=>new Request(`https://local.invalid/api/genopedia?${q}`);
 const json=(data,headers)=>Response.json(data,{headers});
@@ -101,6 +101,30 @@ test('transcript reports an unbound gate, fails closed, and distinguishes a gate
   assert.equal(a.rna.stage,'gateUnbound');assert.equal(a.rna.status,'unavailable');assert.ok(!('start' in a.rna));
   const b=await (await fn(r('id=P02144'),{ncbiGate:createNcbiGate({getByName(){throw new Error('unreachable');}})})).json();
   assert.equal(b.rna.stage,'gate');assert.equal(b.rna.status,'unavailable');
+});
+
+test('Pages uses the private service binding, fails closed on errors, and does not retry via the old namespace',async()=>{
+  const old={getByName(){assert.fail('not a second route');}};
+  const service={fetch:async(url,init)=>{assert.equal(url,'https://gate.internal/admit');assert.equal(init.method,'POST');assert.equal(init.body,undefined);return new Response(null,{status:204});}};
+  const d=await (await profileFixture([ref,maneref])(r('id=P02144'),{ncbiGate:createNcbiGate(old,service)})).json();
+  assert.equal(d.rna.status,'ok');assert.equal(d.rna.ensembl,'ENST00000397326.7');
+  const broken=createNcbiGate(old,{fetch:()=>new Response(null,{status:200})});
+  await assert.rejects(broken('admit'),{message:'unavailable',stage:'gate'});
+});
+test('private Worker forwards only gate operations to the fixed rate object and relays cooldown',async()=>{
+  let forwards=0;
+  const env={GENOPEDIA_NCBI_GATE:{idFromName(name){assert.equal(name,'efetch-v1');return 'test';},get(id){assert.equal(id,'test');return {fetch:(url,init)=>{
+    forwards++;assert.match(url,/^https:\/\/gate\.internal\/(admit|cooldown)$/);assert.equal(init.body,undefined);
+    if(url.endsWith('cooldown'))assert.deepEqual(init.headers,{'Retry-After':'123'});
+    return new Response(null,{status:204});
+  }};}}};
+  for(const url of ['https://example.invalid/admit','https://gate.internal/other','https://gate.internal/admit?x=1']){
+    assert.equal((await gateWorker.fetch(new Request(url,{method:'POST'}),env)).status,404);
+  }
+  assert.equal((await gateWorker.fetch(new Request('https://gate.internal/admit'),env)).status,404);
+  assert.equal((await gateWorker.fetch(new Request('https://gate.internal/cooldown',{method:'POST'}),env)).status,400);
+  const service={fetch:(url,init)=>gateWorker.fetch(new Request(url,init),env)};
+  await createNcbiGate(null,service)('admit');await createNcbiGate(null,service)('cooldown',123);assert.equal(forwards,2);
 });
 
 test('NCBI 429 is a panel limit, not an absent record, and is not cached',async()=>{

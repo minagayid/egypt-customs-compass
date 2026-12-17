@@ -20,23 +20,22 @@ Production uses scoped, normalized keys in the Cloudflare Cache API; edge caches
 
 NCBI documents [3 requests per second without a key](https://www.ncbi.nlm.nih.gov/books/NBK25497/). The EFetch path selects only one transcript and first applies a per-isolate minimum spacing, then uses a single shared `NcbiGate` object for the entire deployment, with one admitted start every 400 ms. The global gate rejects bursts and remembers upstream retry time. If it cannot be reached or is unbound, the Pages Function does not send requests to EFetch and the transcript panel reports unavailability. The standalone local test uses the in-process minimum spacing only, since all calls come from one process. Other project applications that use the same outbound arrangement should share the gate or keep their own aggregate below the provider limit. If the operator has registered `tool=GenoPedia` and a service developer contact with NCBI, set optional `GENOPEDIA_NCBI_EMAIL` to that registered developer address. Do not set it to a reader or any unapproved address. No email was sent for this work.
 
-### Pages binding
+### Deployment: bind the private gate Worker as a service
 
-Cloudflare [requires a separate Worker for the Durable Object](https://developers.cloudflare.com/pages/functions/bindings/); new SQLite-backed objects are [available on Workers Free within its limits](https://developers.cloudflare.com/durable-objects/platform/pricing/). Confirm the actual account plan and existing app config before deployment. From `ops/ncbi-gate/`, deploy `worker.mjs` with its `wrangler.toml` (no public route). Add a Pages binding for both preview and production as appropriate:
+The latest public failure was `rna.stage=gateUnbound`. The direct namespace binding was removed during deployment. Cloudflare supports an external Durable Object namespace binding in general, but [Pages cannot define and deploy its own Durable Object class or migration](https://developers.cloudflare.com/pages/functions/bindings/). Use the documented Pages **Service binding** path instead. It preserves the gate Worker, SQLite migration `v1`, object name `efetch-v1`, and shared cooldown. The new Worker `fetch` front admits only the two internal gate operations and does not serve data. Keep `workers_dev = false`, `preview_urls = false` and `routes = []`; the Worker does not need a public endpoint or custom domain.
 
-```toml
-[[durable_objects.bindings]]
-name = "GENOPEDIA_NCBI_GATE"
-class_name = "NcbiGate"
-script_name = "genopedia-ncbi-gate"
-```
+Do these in order, after the deploy owner has permission:
 
-If the project uses dashboard-managed bindings, set that variable name there rather than overwriting its Wrangler source of truth. Re-deploy Pages to activate a new binding. Verify on a preview that RefSeq returns `ok`, fail-closed behavior is visible without a binding, and a burst returns a throttle status rather than issuing extra EFetch requests. No deployment or live Cloudflare binding verification has been performed here.
+1. Deploy the updated Worker from `ops/ncbi-gate/` to the existing account and name `genopedia-ncbi-gate`, using the current config (e.g. run `wrangler deploy --config ops/ncbi-gate/wrangler.toml` from the repo root). This changes the front only; do not rename the Worker or create a second namespace/migration.
+2. In Cloudflare **Workers & Pages → atlasworkbench → Settings → Bindings**, create a **Service binding** named `GENOPEDIA_NCBI_GATE_SERVICE` pointing at `genopedia-ncbi-gate` in Preview and Production. Preserve unrelated bindings. Do not add the old `GENOPEDIA_NCBI_GATE` Durable Object namespace binding if it blocked deployment. If the project is managed via Wrangler rather than the dashboard, merge the equivalent block into its existing Pages configuration in each environment; do not introduce a competing project config:
 
-### Audit restoration check
+   ```toml
+   [[services]]
+   binding = "GENOPEDIA_NCBI_GATE_SERVICE"
+   service = "genopedia-ncbi-gate"
+   ```
 
-The current public route failed live QA with `rna.status=unavailable`; the public response at the time did not say whether the gate was missing, unreachable, or the provider had failed. A direct bounded fetch of NM_005368.3 succeeded. This change tags transient panel failures with `rna.stage` (`gateUnbound`, `gate`, or `efetch`) so the preview can distinguish them. The tag intentionally exposes no provider errors or private binding details. The panel stays honest, links the named RefSeq record, and does not invent a map. The binding is required to restore live maps; do not silently bypass it.
+3. With both bindings in place, publish the Pages code to an isolated preview. The API prefers the service binding. It does not retry through a leftover namespace if the service fails, because the prior call may already have been admitted. A previously working direct namespace is still supported when no service binding is configured.
+4. On the preview, GET `/api/genopedia?id=P02144`. Require `rna.status=ok`, `NM_005368.3`, `NP_005359.1`, `ENST00000397326.7`, coordinates 73–537 and 1,070 nt; HTTP 200 alone does not pass. Open the built `/genopedia/` at phone width, search `P02144` and inspect the visible RefSeq map. If `gateUnbound`, check the deployment environment and binding name. If `gate`, inspect the Service binding target, Worker deployment and logs or 429/Retry-After. If `efetch`, inspect NCBI's outbound response or cooldown. Do not bypass the gate. Only after preview approval apply the normal production deployment, then repeat the same checks. Pagination is independent and can be checked with the existing insulin query.
 
-After the deploy owner has approved the external work: confirm or deploy `ops/ncbi-gate/` as `genopedia-ncbi-gate` on the existing Cloudflare Free account and confirm `GENOPEDIA_NCBI_GATE` is set for both Preview and Production on the `atlasworkbench` Pages project. Keep any existing bindings. Add or repair it through the project's existing dashboard or declaration, not a second competing project-wide config. Redeploy the preview after binding. Test a fresh GET `/api/genopedia?id=P02144` on that preview and require `rna.status=ok`, `NM_005368.3`, `NP_005359.1`, `ENST00000397326.7`, coordinates 73–537 and 1,070 nt; a 200 alone does not pass. If `gateUnbound`, add/correct the Pages binding; if `gate`, inspect the named Worker, namespace, and logs in the same account; if `efetch`, inspect outbound HTTP status and Retry-After (with no bypass). Repeat a verified known record in the phone-width visual check on the built preview.
-
-Binding state: GENOPEDIA_NCBI_GATE -> genopedia-ncbi-gate / NcbiGate was applied to the atlasworkbench Pages project production environment on 2026-12-17, and the Worker was deployed in the same account.
+The provider rate policy remains unchanged. No paid service, NCBI key, new Cloudflare domain or public gate endpoint is needed. This runbook does not authorize deployment.
