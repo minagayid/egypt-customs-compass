@@ -82,26 +82,63 @@ def demo_innovator(t):
     </div>
     <p class="status" id="iv-dossier-status" role="status" aria-live="polite"></p>
   </div>
-  <div class="pd" id="pd-panel">
-    <h3>{t['pd_title']}</h3>
-    <p class="pd-note">{t['pd_note']}</p>
-    <p class="pd-rule">{t['pd_rule']}</p>
+  <div class="pd" id="pd-panel"
+    data-msg-need="{t['cl_need']}" data-msg-short="{t['cl_short']}" data-msg-reading="{t['cl_reading']}"
+    data-msg-refused="{t['cl_refused']}" data-msg-noparts="{t['cl_noparts']}" data-msg-failed="{t['cl_failed']}"
+    data-msg-writing="{t['cl_writing']}" data-msg-ready="{t['cl_ready']}" data-msg-unchecked="{t['cl_unchecked']}"
+    data-msg-unsourced="{t['cl_unsourced']}" data-msg-truncated="{t['cl_truncated']}" data-msg-covers="{t['cl_covers']}"
+    data-msg-recites="{t['cl_recites']}" data-msg-nocover="{t['cl_nocover']}" data-msg-allgood="{t['cl_allgood']}">
+    <h3>{t['cl_title']}</h3>
+    <p class="pd-note">{t['cl_note']}</p>
+    <p class="pd-rule">{t['cl_rule']}</p>
     <div class="field">
-      <label for="pd-brief">{t['pd_label']}</label>
-      <textarea id="pd-brief" rows="3" maxlength="4000" spellcheck="false" lang="en" dir="ltr" placeholder="{t['pd_ph']}"></textarea>
+      <label for="cl-brief">{t['cl_label']}</label>
+      <textarea id="cl-brief" rows="4" maxlength="4000" spellcheck="false" lang="en" dir="ltr" placeholder="{t['cl_ph']}"></textarea>
     </div>
     <div class="actions" style="margin-top:10px">
-      <button class="btn" id="pd-run" type="button">{t['pd_run']}</button>
-      <button class="btn ghost small" id="pd-clear" type="button">{t['pd_clear']}</button>
+      <button class="btn" id="cl-read" type="button">{t['cl_read']}</button>
+      <button class="btn ghost small" id="cl-clear" type="button">{t['cl_clear']}</button>
     </div>
-    <p class="status" id="pd-status" role="status" aria-live="polite"></p>
-    <div class="out" id="pd-out" hidden>
-      <p class="pd-draft" id="pd-draft" lang="en" dir="ltr"></p>
-      <p class="pd-cut" id="pd-cut" hidden>{t['pd_cut']}</p>
-      <p class="pd-meta" id="pd-meta"></p>
-      <p class="pd-serve" id="pd-serve" lang="en" dir="ltr"></p>
+    <p class="status" id="cl-status" role="status" aria-live="polite"></p>
+    <div id="cl-features-wrap" hidden>
+      <h4 class="pd-note" style="margin-bottom:4px">{t['cl_features']}</h4>
+      <p class="pd-rule">{t['cl_features_hint']}</p>
+      <ol class="dlog" id="cl-features"></ol>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" id="cl-write" type="button">{t['cl_write']}</button>
+      </div>
     </div>
-    <p class="pd-legal">{t['pd_legal']}</p>
+    <div id="cl-src-wrap"
+      data-msg-busy="{t['cl_src_busy']}" data-msg-needed="{t['cl_src_needed']}" data-msg-short="{t['cl_src_short']}"
+      data-msg-fail="{t['cl_src_fail']}" data-msg-nopatents="{t['cl_src_nopatents']}" data-msg-nopapers="{t['cl_src_nopapers']}"
+      data-msg-ok="{t['cl_src_ok']}" data-msg-failed="{t['cl_src_failed']}" data-msg-notconf="{t['cl_src_notconf']}" data-msg-papersfail="{t['cl_src_papersfail']}"
+      data-msg-coverage="{t['cl_src_coverage']}">
+      <h4 class="pd-note" style="margin:14px 0 4px">{t['cl_src_title']}</h4>
+      <p class="pd-rule">{t['cl_src_note']}</p>
+      <div class="field">
+        <label for="cl-kw">{t['cl_src_label']}</label>
+        <input id="cl-kw" type="text" maxlength="120" spellcheck="false" lang="en" dir="ltr" placeholder="{t['cl_src_ph']}">
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn ghost small" id="cl-src-run" type="button">{t['cl_src_run']}</button>
+      </div>
+      <p class="status" id="cl-src-status" role="status" aria-live="polite"></p>
+      <div class="out" id="cl-src-out" hidden>
+        <h4 class="pd-note" style="margin-bottom:4px">{t['cl_src_patents']}</h4>
+        <ol class="dlog" id="cl-patents" lang="en" dir="ltr"></ol>
+        <h4 class="pd-note" style="margin:12px 0 4px">{t['cl_src_papers']}</h4>
+        <ol class="dlog" id="cl-papers" lang="en" dir="ltr"></ol>
+        <h4 class="pd-note" style="margin:12px 0 4px">{t['cl_src_sources']}</h4>
+        <ul class="dlog" id="cl-src-list"></ul>
+      </div>
+    </div>
+    <div class="out" id="cl-out" hidden>
+      <h4 class="pd-note" style="margin-bottom:4px">{t['cl_claims']}</h4>
+      <ol class="dlog" id="cl-claims" lang="en" dir="ltr"></ol>
+      <h4 class="pd-note" style="margin:12px 0 4px">{t['cl_checks']}</h4>
+      <ul class="dlog" id="cl-checks"></ul>
+    </div>
+    <p class="pd-legal">{t['cl_legal']}</p>
   </div>
   <details class="adv" id="iv-log" hidden>
     <summary>{t['log_title']}</summary>
@@ -413,12 +450,28 @@ PROJECTS = [
         log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV', ris='Download .ris',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier',
         opts='Options', opts_note='dates, type, sort, results',
-        pd_title='Patent draft', pd_note='Describe the invention in a sentence or two. The model writes a first claim set, in English, for you to check.',
-        pd_cut='The model stops at its token limit, so the last sentence is unfinished.',
-        pd_rule='The model reads English only. Write the brief in English; the draft comes back in English.',
-        pd_label='What does it do? (write in English)', pd_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
-        pd_run='Write a draft', pd_clear='Clear',
-        pd_legal='A draft for a human to check. Not a filing, not a novelty search, and not legal advice. The model was trained on English patents only, so the brief and the draft are in English.'),
+        cl_title='Claims from a brief', cl_note='Write the brief, read the parts it names, check and edit that list, then write the claims from it. Nothing is claimed from a part that is not on the list.',
+        cl_rule='English only: the model reads English, and the claims come back in English for a human to check.',
+        cl_label='The brief (write in English)', cl_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
+        cl_read='Read the parts', cl_clear='Clear', cl_features='Parts the brief names',
+        cl_features_hint='Each part carries the words it came from. Fix a name, remove a part the brief does not name, add one it missed, then write the claims.',
+        cl_write='Write claims from this list', cl_claims='Claims', cl_checks='Checks',
+        cl_legal='A draft for a human to check. Not a filing, not a novelty search, and not legal advice.',
+        cl_need='Write the brief first.', cl_short='That is too short to read parts from. Describe the device in a few sentences.',
+        cl_reading='Reading the parts...', cl_refused='No claims were written. {r}', cl_noparts='No parts were read from this brief, so no claims were written.',
+        cl_failed='The model did not answer, so nothing was written. Try again.', cl_writing='Writing claims from your list...',
+        cl_ready='Claims written in {n}s.', cl_unchecked='Some checks did not pass, and what failed is marked below.',
+        cl_unsourced='named in the claims but not in the brief: {l}', cl_truncated='stops before the end',
+        cl_covers='recited in claim {l}', cl_recites='recites: {l}', cl_nocover='not recited in any claim',
+        cl_allgood='Every part on the list is recited, and nothing in the claims is outside the brief.',
+        cl_src_title='Related research', cl_src_note='Search public databases with a few public search words. Do not paste the brief: an unfiled invention is not public, and a search box is a disclosure.',
+        cl_src_label='Search words (public)', cl_src_ph='photovoltaic panel dust cleaning rotating brush', cl_src_run='Search sources',
+        cl_src_busy='Searching...', cl_src_patents='Patent grants', cl_src_papers='Papers', cl_src_sources='Sources',
+        cl_src_nopatents='No matches in the local pilot. It holds {n} photovoltaic panel-cleaning grants, {a} to {b}, and it is not a search of all patents.',
+        cl_src_nopapers='No papers matched those words.', cl_src_papersfail='The paper sources did not answer, so this is not a zero result.', cl_src_ok='answered', cl_src_failed='did not answer: {r}', cl_src_notconf='not configured yet',
+        cl_src_coverage='{n} records, {a} to {b}', cl_src_needed='Type a few public search words first.',
+        cl_src_short='Use two to eight short words, not a description of the invention.',
+        cl_src_fail='The source lookup did not answer, so nothing was added.'),
      notes=[('What this does', ['Searches the Crossref public API directly from your browser and returns up to 20 records per search.',
         'Filters by publication date and record type, and sorts newest, oldest or by relevance.',
         'Keeps the records you attach in a dossier stored in this browser, and records each search in a log, so the dossier shows how each record was found. The dossier copies and downloads as plain text with that log at the end.']),
@@ -439,12 +492,28 @@ PROJECTS = [
         log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف',
         opts='خيارات', opts_note='التواريخ، النوع، الترتيب',
-        pd_title='مسوّدة براءة', pd_note='اوصف الاختراع في جملة أو جملتين. الموديل بيكتب مسوّدة أولى بالإنجليزي، وإنت تراجعها.',
-        pd_cut='الموديل بيقف عند حد التوكنز، فآخر جملة ناقصة.',
-        pd_rule='الموديل بيقرا إنجليزي بس. اكتب الوصف بالإنجليزي، والمسوّدة هترجع بالإنجليزي.',
-        pd_label='بيعمل إيه؟ (اكتب بالإنجليزي)', pd_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
-        pd_run='اكتب المسوّدة', pd_clear='فضّي',
-        pd_legal='مسوّدة لمراجعة إنسان. مش تقديم براءة، ولا بحث حداثة، ولا رأي قانوني. الموديل اتدرّب على براءات إنجليزي بس، فالوصف والمسوّدة بالإنجليزي.'),
+        cl_title='مطالبات من وصف', cl_note='اكتب الوصف، اقرا الأجزاء اللي بيسمّيها، راجع القائمة وعدّلها، وبعدين اكتب المطالبات منها. مفيش جزء بيتطالب بيه وهو مش في القائمة.',
+        cl_rule='إنجليزي بس: الموديل بيقرا إنجليزي، والمطالبات بترجع بالإنجليزي لمراجعة إنسان.',
+        cl_label='الوصف (اكتب بالإنجليزي)', cl_ph='A solar dryer with a passive air channel and a chimney that sets the flow',
+        cl_read='اقرا الأجزاء', cl_clear='فضّي', cl_features='الأجزاء اللي الوصف سمّاها',
+        cl_features_hint='كل جزء جنبه الكلام اللي جه منه. صلّح الاسم، شيل جزء الوصف مش سمّاه، ضيف جزء فاته، وبعدين اكتب المطالبات.',
+        cl_write='اكتب المطالبات من القائمة دي', cl_claims='المطالبات', cl_checks='الفحص',
+        cl_legal='مسوّدة لمراجعة إنسان. مش تقديم براءة، ولا بحث حداثة، ولا رأي قانوني.',
+        cl_need='اكتب الوصف الأول.', cl_short='ده قصير أوي على قراءة أجزاء. اوصف الجهاز في كام جملة.',
+        cl_reading='بندوّر على الأجزاء...', cl_refused='مفيش مطالبات اتكتبت. {r}', cl_noparts='مفيش أجزاء اتقرت من الوصف، فمفيش مطالبات اتكتبت.',
+        cl_failed='الموديل مجاوبش، فمفيش حاجة اتكتبت. جرّب تاني.', cl_writing='بيكتب المطالبات من قائمتك...',
+        cl_ready='المطالبات اتكتبت في {n} ثانية.', cl_unchecked='في فحص ما عدّاش، واللي فشل متعلّم تحت.',
+        cl_unsourced='مذكور في المطالبات ومش في الوصف: {l}', cl_truncated='واقف قبل الآخر',
+        cl_covers='مذكور في المطالبة {l}', cl_recites='بيذكر: {l}', cl_nocover='مش مذكور في أي مطالبة',
+        cl_allgood='كل جزء في القائمة مذكور، ومفيش حاجة في المطالبات برّه الوصف.',
+        cl_src_title='أبحاث قريبة', cl_src_note='دوّر في قواعد بيانات عامة بكام كلمة بحث عامة. ما تلزقش الوصف: الاختراع اللي ما اتسجلش مش عام، وخانة البحث إفصاح.',
+        cl_src_label='كلمات البحث (عامة)', cl_src_ph='photovoltaic panel dust cleaning rotating brush', cl_src_run='دوّر في المصادر',
+        cl_src_busy='بندوّر...', cl_src_patents='براءات ممنوحة', cl_src_papers='أبحاث', cl_src_sources='المصادر',
+        cl_src_nopatents='مفيش نتايج في العيّنة المحلية. فيها {n} براءة ممنوحة لتنضيف ألواح شمسية، من {a} لـ {b}، ودي مش بحث في كل البراءات.',
+        cl_src_nopapers='مفيش أبحاث طابقت الكلمات دي.', cl_src_papersfail='مصادر الأبحاث مجاوبتش، فده مش معناه إن مفيش نتايج.', cl_src_ok='جاوب', cl_src_failed='مجاوبش: {r}', cl_src_notconf='لسه مش متظبّط',
+        cl_src_coverage='{n} سجل، من {a} لـ {b}', cl_src_needed='اكتب كام كلمة بحث عامة الأول.',
+        cl_src_short='استخدم من كلمتين لتمانية كلمات قصيرة، مش وصف للاختراع.',
+        cl_src_fail='بحث المصادر مجاوبش، فمفيش حاجة اتضافت.'),
      notes=[('الصفحة دي بتعمل إيه', ['بتبحث في واجهة Crossref العامة مباشرة من المتصفح، وبترجّع لحد ٢٠ سجل في البحث.',
         'بتفلتر بتاريخ النشر ونوع السجل، وترتّب بالأحدث أو الأقدم أو الأكثر صلة.',
         'بتحفظ السجلات اللي تختارها في ملف جوه المتصفح، وبتسجّل كل بحث في سجل، فالملف يوضّح إزاي وصلت لكل سجل. الملف بيتنسخ ويتنزّل كنص عادي وسجل البحث في آخره.']),
