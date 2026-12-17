@@ -19,3 +19,6 @@ pre.d-sum{white-space:pre-wrap;background:var(--d-soft);border-radius:6px;paddin
 .d-lab{border:1px solid var(--d-line);border-radius:8px;padding:12px;margin:10px 0}.d-lab h3{margin:0 0 4px;font-size:1.05rem}.d-chip{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;background:var(--d-warn);border:1px solid var(--d-warn-line);margin-inline-end:6px}.d-chip.g{background:var(--d-soft);border-color:var(--d-green)}
 .d-meta{color:var(--d-ink2);font-size:.88rem;overflow-wrap:anywhere}.d-foot{margin-top:36px;color:var(--d-ink2);font-size:.85rem}
 @media(max-width:560px){.d-t{font-size:.68rem}h1{font-size:1.5rem}}
+
+/* Copy is disabled when there is nothing to copy: it must look disabled too. */
+.d-btn:disabled,.d-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}

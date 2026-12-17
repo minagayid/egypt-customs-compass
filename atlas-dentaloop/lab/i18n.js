@@ -143,6 +143,88 @@
   S.hi.foot_private = 'शोध उपकरण, चिकित्सा उपकरण नहीं। नंबरिंग निश्चित तालिकाओं से होती है। प्रयोगशाला सूची निजी रूप से रखी जाती है और इस पृष्ठ का हिस्सा नहीं है।';
   S['zh-hans'].foot_private = '研究工具，不是医疗器械。编号来自固定对照表。技工所名单单独保存，不属于本页面。';
 
+
+  /* Added 17 Dec 2026: the copy gate and the STL structure check. Same author,
+     same unreviewed status as the rest of the translations. */
+  var X = {
+    en: {w_empty:'No teeth are selected, so there is nothing to copy.',
+         copy_blocked:'Select at least one tooth to copy the case.',
+         checks:'Checks to confirm', s_ref:'Scan ref',
+         stl_limit:'STL only, up to 5 MB. Coordinates are read as millimetres. Nothing is uploaded.',
+         stl_box:'Extent {x} × {y} × {z} mm.',
+         why_size:'The file is over the 5 MB limit.',
+         why_struct:'The file is not a well-formed STL: the structure stops before it is complete.',
+         why_coords:'A coordinate is missing, is not a number, or is far outside a dental scan.',
+         why_degenerate:'The triangles have no area, so there is no surface to read.'},
+    ar: {w_empty:'لا توجد أسنان مختارة، لذا لا يوجد ما يُنسخ.',
+         copy_blocked:'اختر سنًا واحدًا على الأقل لنسخ الحالة.',
+         checks:'تحقق من الآتي', s_ref:'مرجع المسح',
+         stl_limit:'ملفات STL فقط، حتى 5 ميجابايت. تُقرأ الإحداثيات بالمليمتر. لا يُرفع أي شيء.',
+         stl_box:'المدى {x} × {y} × {z} مم.',
+         why_size:'حجم الملف يتجاوز 5 ميجابايت.',
+         why_struct:'الملف ليس STL سليم البنية: البنية تتوقف قبل أن تكتمل.',
+         why_coords:'إحداثي مفقود أو ليس رقمًا أو بعيد جدًا عن مسح أسنان.',
+         why_degenerate:'المثلثات بلا مساحة، فلا يوجد سطح يُقرأ.'},
+    fr: {w_empty:'Aucune dent sélectionnée : il n’y a rien à copier.',
+         copy_blocked:'Sélectionnez au moins une dent pour copier le cas.',
+         checks:'Points à confirmer', s_ref:'Réf. du scan',
+         stl_limit:'STL uniquement, jusqu’à 5 Mo. Les coordonnées sont lues en millimètres. Rien n’est envoyé.',
+         stl_box:'Étendue {x} × {y} × {z} mm.',
+         why_size:'Le fichier dépasse la limite de 5 Mo.',
+         why_struct:'Ce n’est pas un STL bien formé : la structure s’arrête avant la fin.',
+         why_coords:'Une coordonnée manque, n’est pas un nombre, ou sort largement d’un scan dentaire.',
+         why_degenerate:'Les triangles n’ont pas de surface : il n’y a rien à lire.'},
+    es: {w_empty:'No hay dientes seleccionados, así que no hay nada que copiar.',
+         copy_blocked:'Selecciona al menos un diente para copiar el caso.',
+         checks:'Comprobaciones que confirmar', s_ref:'Ref. del escaneo',
+         stl_limit:'Solo STL, hasta 5 MB. Las coordenadas se leen en milímetros. No se sube nada.',
+         stl_box:'Extensión {x} × {y} × {z} mm.',
+         why_size:'El archivo supera el límite de 5 MB.',
+         why_struct:'No es un STL bien formado: la estructura se corta antes de terminar.',
+         why_coords:'Falta una coordenada, no es un número o está muy fuera de un escaneo dental.',
+         why_degenerate:'Los triángulos no tienen área, así que no hay superficie que leer.'},
+    de: {w_empty:'Keine Zähne ausgewählt, es gibt nichts zu kopieren.',
+         copy_blocked:'Wähle mindestens einen Zahn, um den Fall zu kopieren.',
+         checks:'Zu bestätigende Prüfungen', s_ref:'Scan-Ref.',
+         stl_limit:'Nur STL, bis 5 MB. Koordinaten werden als Millimeter gelesen. Nichts wird hochgeladen.',
+         stl_box:'Ausdehnung {x} × {y} × {z} mm.',
+         why_size:'Die Datei überschreitet die Grenze von 5 MB.',
+         why_struct:'Das ist kein wohlgeformtes STL: die Struktur bricht vor dem Ende ab.',
+         why_coords:'Eine Koordinate fehlt, ist keine Zahl oder liegt weit außerhalb eines Zahnscans.',
+         why_degenerate:'Die Dreiecke haben keine Fläche, es gibt also keine Oberfläche zu lesen.'},
+    ru: {w_empty:'Зубы не выбраны, копировать нечего.',
+         copy_blocked:'Выберите хотя бы один зуб, чтобы скопировать случай.',
+         checks:'Что нужно подтвердить', s_ref:'Номер скана',
+         stl_limit:'Только STL, до 5 МБ. Координаты читаются в миллиметрах. Ничего не загружается.',
+         stl_box:'Габариты {x} × {y} × {z} мм.',
+         why_size:'Файл больше 5 МБ.',
+         why_struct:'Это не корректный STL: структура обрывается, не дойдя до конца.',
+         why_coords:'Координата отсутствует, не является числом или сильно выходит за пределы зубного скана.',
+         why_degenerate:'У треугольников нет площади, читать нечего.'},
+    hi: {w_empty:'कोई दांत चुना नहीं गया है, इसलिए कॉपी करने के लिए कुछ नहीं है।',
+         copy_blocked:'केस कॉपी करने के लिए कम से कम एक दांत चुनें।',
+         checks:'इनकी पुष्टि करें', s_ref:'स्कैन संदर्भ',
+         stl_limit:'केवल STL, 5 MB तक। निर्देशांक मिलीमीटर में पढ़े जाते हैं। कुछ भी अपलोड नहीं होता।',
+         stl_box:'विस्तार {x} × {y} × {z} मिमी।',
+         why_size:'फ़ाइल 5 MB की सीमा से बड़ी है।',
+         why_struct:'यह सही बनावट वाला STL नहीं है: बनावट पूरी होने से पहले रुक जाती है।',
+         why_coords:'कोई निर्देशांक गायब है, संख्या नहीं है, या दंत स्कैन से बहुत बाहर है।',
+         why_degenerate:'त्रिभुजों का कोई क्षेत्र नहीं है, इसलिए पढ़ने के लिए सतह नहीं है।'},
+    'zh-hans': {w_empty:'没有选择牙齿，因此没有可复制的内容。',
+         copy_blocked:'请至少选择一颗牙齿再复制病例。',
+         checks:'需要确认的检查', s_ref:'扫描编号',
+         stl_limit:'仅支持 STL，最大 5 MB。坐标按毫米读取。不会上传任何内容。',
+         stl_box:'范围 {x} × {y} × {z} 毫米。',
+         why_size:'文件超过 5 MB 的限制。',
+         why_struct:'这不是结构完整的 STL：结构在结束前中断。',
+         why_coords:'某个坐标缺失、不是数字，或远超牙科扫描的范围。',
+         why_degenerate:'三角形没有面积，因此没有可读取的表面。'}
+  };
+  Object.keys(X).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(X[l]).forEach(function (k) { S[l][k] = X[l][k]; });
+  });
+
   var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;
 })(typeof self !== 'undefined' ? self : this);
