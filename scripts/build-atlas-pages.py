@@ -22,7 +22,6 @@ I = {
  'sun': svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2m0 14.6v2.2M2.5 12h2.2m14.6 0h2.2M5.2 5.2l1.6 1.6m10.4 10.4 1.6 1.6m0-13.6-1.6 1.6M6.8 17.2l-1.6 1.6"/>'),
  'moon': svg('<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/>'),
  'check': svg('<path d="m5 12.5 4.5 4.5L19 7"/>', '2'),
- 'chev': svg('<path d="m6 9.5 6 6 6-6"/>', '2'),
 }
 
 # ---------------------------------------------------------------- projects
@@ -589,7 +588,7 @@ PROJECTS = [
      tags=['Official data', 'No estimate'], t=dict(demo_title='Tariff worksheet', src='customs.gov.eg',
         code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only lines read from the published tariff.',
         dest_label='Importing country',
-        eg_note='Egypt: the full published schedule, 17,700 lines across 97 chapters, from the Egyptian Customs Authority, retrieved 17 December 2026. A lookup opens the authority\u2019s own page.',
+        eg_note='Egypt: five checked sample lines against Egyptian Customs. A lookup opens the authority\u2019s own page.',
         comp_duty='Import duty', comp_vat='VAT',
         scope_as_published='as published', scope_most_favoured_nation='most-favoured-nation',
         loaded_note='Loaded: {n} in {chapters}. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
@@ -623,15 +622,15 @@ PROJECTS = [
         sheet_note='Customs value only. The duty amount is not calculated here: it depends on the declaration and the assessment.',
         s_csv='Download CSV', s_clear='Clear worksheet',
 ),
-     notes=[('What this does', ['Reads the published import rate for a commodity code from the two schedules we have loaded: Egypt, 17,700 lines across 97 chapters, and the United States, 37,295 lines across 98 chapters. The European Union, the United Kingdom and Canada are listed and not loaded, and we show no rate for them. Each rate carries its own origin scope, status and effective date, with the publisher and the licence it is reused under, and a preferential rate appears only where the authority publishes one, labelled as preferential.',
+     notes=[('What this does', ['Reads the ordinary import rate for a small set of commodity codes from the Egyptian Customs tariff, with the gazette page and effective date for each.',
         'Adds invoice, freight and insurance to give the customs value, and shows the arithmetic it used.',
         'Keeps the checklist of what a real declaration still needs, on screen, while you fill the numbers.',
         'Collects several lines into one worksheet with the total customs value, and downloads it as a CSV a spreadsheet opens.']),
-       ('What it does not do', ['No amount owed. The page shows each published rate and does not combine them into a duty, a VAT figure or a landed cost; the amount comes from the declaration and the assessment.',
+       ('What it does not do', ['No duty, VAT or landed-cost total. The amount owed comes from the declaration and the assessment, and this page will not guess it.',
         'No payment step and no simulated checkout. Nothing here sends data anywhere.',
-        'It is not affiliated with the Egyptian Customs Authority, the U.S. International Trade Commission, or any government body, and it is not a classification opinion.']),
-       ('Where the data comes from', ['Egypt: Egyptian Customs Authority tariff, <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>, retrieved 17 December 2026, 17,700 lines across 97 chapters. An official document under Egyptian Intellectual Property Law No. 82 of 2002, Article 141, republished whole, in the authority\u2019s own order, with no selection of ours and no claim of rights in it. 28 lines print VAT only and 8 print neither duty nor VAT, and no rate is claimed for those. Agreement rates, table tax and the fee lines printed beside a line are not loaded. Official lookup in Arabic and English: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.',
-        'United States: Harmonized Tariff Schedule of the United States, 2026 Revision 24, effective 1 January 2026, 37,295 lines across 98 chapters, from the U.S. International Trade Commission. A federal government publication, no copyright claimed in the United States under 17 U.S.C. 105. Chapter 99 lines without a rate of their own are counted and not published, and statistical suffixes inherit their parent line\u2019s rate.'])]),
+        'It is not affiliated with the Egyptian Customs Authority or any government body, and it is not a classification opinion.']),
+       ('Where the data comes from', ['Egyptian Customs Authority tariff, <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>, read on 12 December 2026 and recorded with the gazette page and a hash of the response.',
+        'Official tariff lookup in Arabic and English: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.'])]),
      ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اختار بند سلعي واقرا سعر استيراده المنشور.',
      eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع صفحة الجريدة اللي جه منها، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. مفيش إجمالي جمارك ومفيش دفع.',
      tags=['بيانات رسمية', 'من غير تقدير'], t=dict(demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
@@ -677,101 +676,19 @@ PROJECTS = [
        ('البيانات جاية منين', ['تعريفة مصلحة الجمارك المصرية، <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>، اتقرت في ١٢ ديسمبر ٢٠٢٦ ومسجّلة مع صفحة الجريدة وبصمة للرد.',
         'البحث الرسمي في التعريفة بالعربي والإنجليزي: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.'])]))]
 
-NAV_LABEL = {'customs': {'en': 'Customs', 'ar': 'الجمارك', 'es': 'Aduanas', 'de': 'Zoll',
-                          'fr': 'Douane', 'ru': 'Таможня', 'hi': 'सीमा शुल्क',
-                          'zh-hans': '海关'}}
-NAV = {'en': dict(projects='Projects', sources='Sources', home='Home', theme='Toggle theme', skip='Skip to content', back='All projects'),
-       'ar': dict(projects='المشاريع', sources='المصادر', home='الرئيسية', theme='تبديل الوضع', skip='تخطى للمحتوى', back='كل المشاريع', about='عن الأداة')}
+NAV_LABEL = {'customs': {'en': 'Customs', 'ar': 'الجمارك'}}
+NAV = {'en': dict(projects='Projects', sources='Sources', home='Home', lang='العربية', lang_href='/ar/', theme='Toggle theme', skip='Skip to content', back='All projects'),
+       'ar': dict(projects='المشاريع', sources='المصادر', home='الرئيسية', lang='English', lang_href='/', theme='تبديل الوضع', skip='تخطى للمحتوى', back='كل المشاريع', about='عن الأداة')}
 NAV['en']['about'] = 'About this tool'
-SAMPLE_SUFFIX = {'en': 'sample form', 'ar': 'استمارة نموذج', 'es': 'formulario de muestra',
-                 'de': 'Musterformular', 'fr': 'formulaire d’exemple', 'ru': 'образец формы',
-                 'hi': 'नमूना फ़ॉर्म', 'zh-hans': '表单样例'}
-
-FOOTER = {
- 'en': 'Working tools by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.',
- 'ar': 'خمس أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.',
-}
-# Buttons that leave the page for a service page of its own. Those pages are
-# English, so every language points at the same URL and only the label changes.
-CTA = {
- 'en': {'homzdoctor': ('Open the case service', 'Clinician page'), 'procad': ('Two radiographs to a shape',)},
- 'ar': {'homzdoctor': ('افتح خدمة الحالات', 'صفحة الدكتور'), 'procad': ('صورتين إشعة لشكل ثلاثي الأبعاد',)},
- 'de': {'homzdoctor': ('Fallservice öffnen', 'Seite für Ärztinnen und Ärzte'), 'procad': ('Zwei Röntgenbilder zu einer Form',)},
- 'fr': {'homzdoctor': ('Ouvrir le service de dossiers', 'Page pour les soignants'), 'procad': ('Deux radiographies vers une forme',)},
- 'ru': {'homzdoctor': ('Открыть сервис случаев', 'Страница для врачей'), 'procad': ('Два снимка в одну форму',)},
- 'hi': {'homzdoctor': ('केस सेवा खोलें', 'चिकित्सकों के लिए पृष्ठ'), 'procad': ('दो रेडियोग्राफ़, एक फ़ॉर्म',)},
- 'zh-hans': {'homzdoctor': ('打开病例服务', '医生页面'), 'procad': ('两张 X 光片变一个形状',)},
-}
-
-# A page can be held back in one language while its shape is still moving. The
-# Innovator page is getting a feature-extraction and claim-checking flow, so
-# Hindi waits for that UI and comes back with the other languages afterwards.
-FROZEN = {'hi': ('innovator',), 'zh-hans': ('innovator',)}
-
-
-def serves(lang, path):
-    """Whether this language tree carries a page, given FROZEN holds."""
-    return path.strip('/') not in FROZEN.get(lang, ())
 SRC = {'innovator': 'api.crossref.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
 
-# ---------------------------------------------------------------- languages
-# English is the default tree at the root, every other language sits under its
-# own prefix. The pilot added Spanish; LANGS is the one list that decides which
-# trees are built, which alternates each page advertises and what the switcher
-# offers.
-LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
-# Every language after English and Arabic ships as scripts/atlas_<code>.py and
-# is merged in below; this tuple is the only place the list is written down.
-LOCALE_MODULES = ('es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
-LANG_LABEL = {'en': 'English', 'ar': 'العربية', 'es': 'Español', 'de': 'Deutsch',
-              'fr': 'Français', 'ru': 'Русский', 'hi': 'हिन्दी', 'zh-hans': '简体中文'}
-# The control's accessible name contains the visible text, so voice control and
-# screen readers agree on what to call it.
-LANG_ARIA = {'en': 'Language: English', 'ar': 'اللغة: العربية', 'es': 'Idioma: Español',
-             'de': 'Sprache: Deutsch', 'fr': 'Langue : français', 'ru': 'Язык: русский',
-             'hi': 'भाषा: हिन्दी', 'zh-hans': '语言：简体中文'}
-# Names of the languages as they are written inside a sentence of each language,
-# so a page never has to spell the list out by hand and never goes stale.
-LANG_NAMES = {
- 'en': {'en': 'English', 'ar': 'Arabic', 'es': 'Spanish', 'de': 'German', 'fr': 'French', 'ru': 'Russian', 'hi': 'Hindi', 'zh-hans': 'Chinese (Simplified)'},
- 'ar': {'en': 'الإنجليزية', 'ar': 'العربية', 'es': 'الإسبانية', 'de': 'الألمانية', 'fr': 'الفرنسية', 'ru': 'الروسية', 'hi': 'الهندية', 'zh-hans': 'الصينية'},
- 'es': {'en': 'inglés', 'ar': 'árabe', 'es': 'español', 'de': 'alemán', 'fr': 'francés', 'ru': 'ruso', 'hi': 'hindi', 'zh-hans': 'chino'},
- 'de': {'en': 'Englisch', 'ar': 'Arabisch', 'es': 'Spanisch', 'de': 'Deutsch', 'fr': 'Französisch', 'ru': 'Russisch', 'hi': 'Hindi', 'zh-hans': 'Chinesisch'},
- 'fr': {'en': 'anglais', 'ar': 'arabe', 'es': 'espagnol', 'de': 'allemand', 'fr': 'français', 'ru': 'russe', 'hi': 'hindi', 'zh-hans': 'chinois'},
- 'ru': {'en': 'английском', 'ar': 'арабском', 'es': 'испанском', 'de': 'немецком', 'fr': 'французском', 'ru': 'русском', 'hi': 'хинди', 'zh-hans': 'китайском'},
- 'hi': {'en': 'अंग्रेज़ी', 'ar': 'अरबी', 'es': 'स्पेनिश', 'de': 'जर्मन', 'fr': 'फ़्रेंच', 'ru': 'रूसी', 'hi': 'हिन्दी', 'zh-hans': 'चीनी'},
- 'zh-hans': {'en': '英语', 'ar': '阿拉伯语', 'es': '西班牙语', 'de': '德语', 'fr': '法语', 'ru': '俄语', 'hi': '印地语', 'zh-hans': '简体中文'},
-}
-LIST_AND = {'en': 'and', 'ar': 'و', 'es': 'y', 'de': 'und', 'fr': 'et', 'ru': 'и', 'hi': 'और', 'zh-hans': '和'}
-
-
-def lang_list(lang):
-    """The languages the site ships, named inside a sentence of one language."""
-    names = [LANG_NAMES[lang][other] for other in LANGS]
-    if lang == 'ar':
-        return names[0] + ''.join(' و' + n for n in names[1:])
-    if len(names) == 1:
-        return names[0]
-    return ', '.join(names[:-1]) + ' ' + LIST_AND[lang] + ' ' + names[-1]
-
-
-def fill(text, lang):
-    """Replace the two language tokens a page may carry."""
-    return text.replace('{LANGS}', lang_list(lang)).replace('{NLANGS}', str(len(LANGS)))
-
-def pref(lang):
-    """URL prefix for a language tree; English lives at the root."""
-    return '' if lang == 'en' else '/' + lang
-
-
 def nav_items(lang):
-    pre = pref(lang)
-    items = [(pre + '/' + p['key'] + '/',
-              NAV_LABEL.get(p['key'], {}).get(lang) or p[lang]['name'], None) for p in PROJECTS]
+    pre = '/ar' if lang == 'ar' else ''
+    items = [(pre + '/' + p['key'] + '/', NAV_LABEL.get(p['key'], {}).get(lang) or p[lang]['name'], None) for p in PROJECTS]
     items.append((pre + '/sources/', NAV[lang]['sources'], None))
     return items
 
-def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
+def chrome(lang, active, body, title, desc, canonical_path, extra_head='', noindex=False):
     t = NAV[lang]
     dir_ = 'rtl' if lang == 'ar' else 'ltr'
     nav = ''
@@ -779,20 +696,9 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
         cur = ' aria-current="page"' if href == active else ''
         ic = I[icon] if icon else ''
         nav += f'<li><a href="{href}"{cur}>{ic}<span>{label}</span></a></li>'
-    canon = SITE + pref(lang) + path
-    lang_items = ''.join(
-        '<li><a href="%s%s" hreflang="%s" lang="%s"%s><span>%s</span>%s</a></li>'
-        % (pref(other), path, other, other,
-           ' aria-current="true"' if other == lang else '',
-           LANG_LABEL[other], I['check'] if other == lang else '')
-        for other in LANGS)
-    switch = ('<details class="langs"><summary class="chip-link" aria-label="%s">'
-              '<span>%s</span>%s</summary><ul class="langs-list">%s</ul></details>'
-              % (LANG_ARIA[lang], LANG_LABEL[lang], I['chev'], lang_items))
-    alternates = ''.join(
-        f'<link rel="alternate" hreflang="{other}" href="{SITE}{pref(other)}{path}">\n'
-        for other in LANGS)
-    alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE}{path}">'
+    canon = SITE + canonical_path
+    alt = ('/ar' + canonical_path) if lang == 'en' else (canonical_path[3:] or '/')
+    switch = alt
     robots = '<meta name="robots" content="noindex, nofollow">' if noindex else ''
     return f'''<!doctype html>
 <html lang="{lang}" dir="{dir_}" data-page="{active}">
@@ -803,7 +709,9 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{canon}">
-{alternates}
+<link rel="alternate" hreflang="en" href="{SITE}{canonical_path if lang=='en' else alt}">
+<link rel="alternate" hreflang="ar" href="{SITE}{(alt if lang=='en' else canonical_path)}">
+<link rel="alternate" hreflang="x-default" href="{SITE}{canonical_path if lang=='en' else alt}">
 {robots}
 <meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
@@ -821,9 +729,9 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 <body{'' if active in ('/', '/ar/') else ' class="sub"'}>
 <a class="skip" href="#main">{t['skip']}</a>
 <header class="top"><div class="wrap top-in">
-  <a class="wordmark" href="{pref(lang)}/">{I['mark']}<span>Atlas Workbench</span></a>
+  <a class="wordmark" href="{'/ar/' if lang=='ar' else '/'}">{I['mark']}<span>Atlas Workbench</span></a>
   <div class="top-tools">
-    {switch}
+    <a class="chip-link" href="{switch}" hreflang="{'ar' if lang=='en' else 'en'}" lang="{'ar' if lang=='en' else 'en'}">{t['lang']}</a>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="{t['theme']}" title="{t['theme']}">{I['moon']}{I['sun']}</button>
   </div>
 </div>
@@ -832,17 +740,17 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 {body}
 </main>
 <footer class="site"><div class="wrap">
-  <p class="fine">{FOOTER[lang]}</p>
+  <p class="fine">{'Working tools by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.' if lang=='en' else 'أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.'}</p>
 </div></footer>
 </body></html>'''
 
 # ---------------------------------------------------------------- home copy
 HOME = {
- 'en': dict(title='Atlas Workbench · five working tools',
-   desc='Five tools that do their job on the page: a Crossref search, UniProt protein records, a structured case intake, a 3D shape viewer and an Egyptian tariff worksheet.',
-   h1='Five tools that actually run.',
+ 'en': dict(title='Atlas Workbench · six projects, five of them running',
+   desc='Five tools that do their job on the page, plus a sixth project that says it is an early shell: a Crossref search, UniProt protein records, a structured case intake, a 3D shape viewer, an Egyptian tariff worksheet, and Denta Loop.',
+   h1='Five tools that actually run. A sixth that says it is early.',
    lede='Search a register, read a record, do the arithmetic. Each one works on the page, with its source and its limits on screen.',
-   p1='<b>3</b> live public sources', p2='{NLANGS} languages',
+   p1='<b>3</b> live public sources', p2='English and <b>Arabic</b>',
    list_h='Pick a tool', open='Open',
    more_h='How this is built', less_h='What is not built',
    f1h='Sources on screen', f1p='Every number names the register it came from, with the date it was read.',
@@ -853,11 +761,11 @@ HOME = {
    n3='<strong>No account needed.</strong> Every tool works without signing in, and nothing here takes payment. The clinician review page is the one exception: it keeps a clinician account and the cases sent to it, and cases expire after 120 days.',
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
    sixth='A sixth project, Denta Loop, is an early shell and says so: the render is real, the pipeline is not built yet. <a href="/dentaloop/">Open Denta Loop</a>.'),
- 'ar': dict(title='Atlas Workbench · خمس أدوات شغالة',
-   desc='خمس أدوات بتعمل شغلها جوه الصفحة: بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية.',
-   h1='خمس أدوات بتشتغل فعلاً.',
+ 'ar': dict(title='Atlas Workbench · ستة مشاريع، خمسة شغالين',
+   desc='خمس أدوات بتعمل شغلها جوه الصفحة، ومعاهم مشروع سادس بيقول إنه لسه نسخة أولية: بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية، وDenta Loop.',
+   h1='خمس أدوات بتشتغل فعلاً، وسادس بيقول إنه لسه بدري.',
    lede='دوّر في سجل، اقرا سجل، اعمل الحسبة. كلها شغالة جوه الصفحة، والمصدر والحدود ظاهرين على الشاشة.',
-   p1='<b>٣</b> مصادر عامة شغالة', p2='{NLANGS} لغات',
+   p1='<b>٣</b> مصادر عامة شغالة', p2='عربي و<b>إنجليزي</b>',
    list_h='اختار أداة', open='افتح',
    more_h='الموقع مبني إزاي', less_h='اللي مش مبني',
    f1h='المصدر على الشاشة', f1p='كل رقم بيقول جه من أنهي سجل، مع تاريخ القراءة.',
@@ -870,23 +778,28 @@ HOME = {
    sixth='فيه مشروع سادس، Denta Loop، نسخة أولية وبيقول كده: الرندر حقيقي، لكن خط الإنتاج نفسه لسه مش مبني. <a href="/ar/dentaloop/">افتح Denta Loop</a>.')}
 
 def home_page(lang):
-    h = HOME[lang]; pre = pref(lang)
+    h = HOME[lang]; pre = '/ar' if lang == 'ar' else ''
     rows = ''
     for p in PROJECTS:
         d = p[lang]
         cat = d['cat']
         if p['key'] == 'homzdoctor':
-            cat += ' · ' + SAMPLE_SUFFIX[lang]
+            cat += ' · ' + ('sample form' if lang == 'en' else 'استمارة نموذج')
         rows += f'''<li><a href="{pre}/{p['key']}/">
   <span class="ico">{I[p['icon']]}</span>
   <span class="tl-main"><b>{d['name']}</b><small>{cat}</small></span>
+  <span class="chev">{I['arrow']}</span>
+</a></li>'''
+    rows += f'''<li><a href="{pre}/dentaloop/">
+  <span class="ico">{I['arrow']}</span>
+  <span class="tl-main"><b>Denta Loop</b><small>{'Dental lab loop · early shell' if lang=='en' else 'حلقة معمل الأسنان · نسخة أولية'}</small></span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
     body = f'''<div class="wrap">
 <section class="hero home">
   <h1>{h['h1']}</h1>
   <p class="lede">{h['lede']}</p>
-  <div class="hero-meta"><span class="pill"><span class="dot"></span>{h['p1']}</span><span class="pill">{fill(h['p2'], lang)}</span></div>
+  <div class="hero-meta"><span class="pill"><span class="dot"></span>{h['p1']}</span><span class="pill">{h['p2']}</span></div>
 </section>
 <section class="band" style="padding-top:6px">
   <h2 class="visually-hidden">{h['list_h']}</h2>
@@ -906,7 +819,7 @@ def home_page(lang):
   </div></details>
 </section>
 </div>'''
-    return chrome(lang, pref(lang) + '/', body, h['title'], h['desc'], '/')
+    return chrome(lang, '/' if lang=='en' else '/ar/', body, h['title'], h['desc'], '/' if lang=='en' else '/ar/')
 
 # ---------------------------------------------------------------- i18n for demo scripts
 I18N = {
@@ -1051,7 +964,7 @@ I18N = {
      added='Line added to the worksheet.', removed='Line removed.', csvdone='Worksheet downloaded as CSV.',
      csvname='atlas-tariff-worksheet.csv', remove='Remove',
      dest_label='Importing country',
-     eg_note='Egypt: the full published schedule, 17,700 lines across 97 chapters, from the Egyptian Customs Authority, retrieved 17 December 2026. A lookup opens the authority\u2019s own page.',
+     eg_note='Egypt: five checked sample lines against Egyptian Customs. A lookup opens the authority\u2019s own page.',
      loaded_note='Loaded: {n} in {chapters}. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
      loaded_partial_note='Loaded so far: {n} in {chapters}, and the rest of the schedule is not read yet. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
      source_tag='Source tag <bdi dir="ltr">{tag}</bdi>.',
@@ -1107,32 +1020,8 @@ I18N = {
      scope_as_published='كما نُشر')},
 }
 
-# A held-back page is never a silent redirect: the reader is told, in their own
-# language, where the tool is, and every other part of the site stays in that
-# language. That is what makes an empty FROZEN table an honest state to ship.
-NOTICE = {
- 'hi': dict(title='Innovator अभी हिन्दी में नहीं है',
-            lede='यह टूल अभी हिन्दी में उपलब्ध नहीं है। यह अंग्रेज़ी में खुलता है; बाकी साइट हिन्दी में ही रहती है।',
-            cta='Innovator अंग्रेज़ी में खोलें'),
- 'zh-hans': dict(title='Innovator 暂无简体中文版',
-            lede='这个工具目前还没有简体中文版。它在英文页面打开，站点其余部分仍是简体中文。',
-            cta='在英文页面打开 Innovator'),
-}
-
-
-def notice_page(lang, p):
-    n = NOTICE[lang]
-    body = ('<div class="wrap">\n<section class="hero"><span class="eyebrow">%s</span>'
-            '<h1>%s</h1><p class="lede">%s</p>'
-            '<div class="actions"><a class="btn" href="/innovator/">%s</a>'
-            '<a class="btn ghost" href="%s/">%s</a></div>\n</section></div>'
-            % (p[lang]['name'], n['title'], n['lede'], n['cta'], pref(lang) or '', NAV[lang]['home']))
-    return chrome(lang, '/' + p['key'] + '/', body, n['title'] + ' · Atlas Workbench',
-                  n['lede'], '/' + p['key'] + '/')
-
-
 def project_page(lang, p):
-    d = p[lang]; t = d['t']; pre = pref(lang)
+    d = p[lang]; t = d['t']; pre = '/ar' if lang == 'ar' else ''
     if p['key'] == 'genopedia':
         # The live protein lookup owns this route: a mount point, its stylesheet
         # and its module. It keeps the page's navigation and language switch.
@@ -1149,17 +1038,16 @@ def project_page(lang, p):
         notes += f'<div class="notes"><h3>{h3}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul></div>'
     i18n = json.dumps(I18N[p['key']][lang], ensure_ascii=False)
     cta = ''
-    # The case service and the scan page are English pages of their own, so every
-    # language links to them where they are.
     if p['key'] == 'homzdoctor':
-        a1, a2 = CTA[lang]['homzdoctor']
+        a1 = 'Open the case service' if lang == 'en' else 'افتح خدمة الحالات'
+        a2 = 'Clinician page' if lang == 'en' else 'صفحة الدكتور'
         cta = (f'<div class="actions" style="margin-top:16px">'
-               f'<a class="btn" href="/homzdoctor/app/">{a1}</a>'
-               f'<a class="btn ghost" href="/homzdoctor/clinic/">{a2}</a></div>')
+               f'<a class="btn" href="{pre}/homzdoctor/app/">{a1}</a>'
+               f'<a class="btn ghost" href="{pre}/homzdoctor/clinic/">{a2}</a></div>')
     elif p['key'] == 'procad':
-        a1 = CTA[lang]['procad'][0]
+        a1 = 'Two radiographs to a shape' if lang == 'en' else 'صورتين إشعة لشكل ثلاثي الأبعاد'
         cta = (f'<div class="actions" style="margin-top:16px">'
-               f'<a class="btn" href="/procad/scan/">{a1}</a></div>')
+               f'<a class="btn" href="{pre}/procad/scan/">{a1}</a></div>')
     body = f'''<div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">{d['eyebrow']}</p>
@@ -1180,7 +1068,7 @@ def project_page(lang, p):
 <script type="application/json" id="i18n">{i18n}</script>
 <script src="/site/{p['js']}?v={V}" defer></script>'''
     title = f"{d['name']} · Atlas Workbench"
-    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/')
+    return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], pre + '/' + p['key'] + '/')
 
 # ---------------------------------------------------------------- sources page
 SOURCES = {
@@ -1189,7 +1077,7 @@ SOURCES = {
    rows=[
     ('Crossref REST API', 'Paper search on Innovator', 'api.crossref.org/works, no key', '15 Dec 2026'),
     ('UniProt REST API', 'Human protein records on GenoPedia', 'rest.uniprot.org/uniprotkb, no key', '15 Dec 2026'),
-    ('Egyptian Customs tariff', 'Published import rates on Customs Compass', 'customs.gov.eg/Services/Tarif, no API', '12 Dec 2026'),
+    ('Egyptian Customs tariff', 'Published import rates on Customs Compass', 'customs.gov.eg/Services/Tarif, no API', '17 Dec 2026'),
     ('Nafeza tariff lookup', 'Official lookup link, Arabic and English', 'nafeza.gov.eg/ar/tariff, no API', '12 Dec 2026'),
     ('EPO European Publication Server', 'Patent lookup by publication number', 'Register requires a key; linked, not searched', '15 Dec 2026'),
    ],
@@ -1202,7 +1090,7 @@ SOURCES = {
    rows=[
     ('واجهة Crossref', 'بحث الأبحاث في Innovator', 'api.crossref.org/works، من غير مفتاح', '١٥ ديسمبر ٢٠٢٦'),
     ('واجهة UniProt', 'سجلات بروتين الإنسان في GenoPedia', 'rest.uniprot.org/uniprotkb، من غير مفتاح', '١٥ ديسمبر ٢٠٢٦'),
-    ('التعريفة الجمركية المصرية', 'أسعار الاستيراد المنشورة في بوصلة الجمارك', 'customs.gov.eg/Services/Tarif، مفيش API', '١٢ ديسمبر ٢٠٢٦'),
+    ('التعريفة الجمركية المصرية', 'أسعار الاستيراد المنشورة في بوصلة الجمارك', 'customs.gov.eg/Services/Tarif، مفيش API', '١٧ ديسمبر ٢٠٢٦'),
     ('بحث التعريفة في نافذة', 'رابط البحث الرسمي بالعربي والإنجليزي', 'nafeza.gov.eg/ar/tariff، مفيش API', '١٢ ديسمبر ٢٠٢٦'),
     ('سجل النشر الأوروبي EPO', 'البحث برقم النشر', 'السجل محتاج مفتاح؛ بنحيل عليه ومبنبحثش فيه', '١٥ ديسمبر ٢٠٢٦'),
    ],
@@ -1212,7 +1100,7 @@ SOURCES = {
    back='كل المشاريع')}
 
 def sources_page(lang):
-    s = SOURCES[lang]; pre = pref(lang)
+    s = SOURCES[lang]; pre = '/ar' if lang == 'ar' else ''
     rows = ''.join(
         f'<li><b>{a}</b><span class="src-use">{b}</span><span class="src-access mono">{c}</span>'
         f'<span class="src-checked">{s["th"][3]} {d}</span></li>'
@@ -1227,7 +1115,7 @@ def sources_page(lang):
   <p class="backlink"><a class="textlink" href="{pre}/">{s['back']}</a></p>
 </section>
 </div>'''
-    return chrome(lang, pre + '/sources/', body, (s['h1'] + ' · Atlas Workbench'), s['lede'], '/sources/')
+    return chrome(lang, pre + '/sources/', body, (s['h1'] + ' · Atlas Workbench'), s['lede'], pre + '/sources/')
 
 # ---------------------------------------------------------------- 404
 # ---------------------------------------------------------------- investor brief
@@ -1238,8 +1126,6 @@ def sources_page(lang):
 # estimated, and where something was not verified the page says so.
 BRIEF = {
  'en': dict(
-   title='Atlas Workbench · investor brief',
-   desc='What the six projects do today, the figures measured on 15 and 16 December 2026, and what is missing.',
    eyebrow='Investor brief',
    h1='What the six projects do today, measured',
    lede='Five working demos that run in a browser, and a sixth project that trains on public surgical video: the number each one produced on 15 and 16 December 2026, and what is honestly missing.',
@@ -1248,9 +1134,9 @@ BRIEF = {
      'Every figure below was measured, not estimated. The five demos were measured on the live site at atlasworkbench.pages.dev on 15 and 16 December 2026 at a phone width of 390 pixels; the robotic surgery numbers come from the training runs recorded in that project\u2019s repository on 16 December 2026. Where something was not verified, the page says which part.',
      'The problem statements are written from the user\u2019s side. They are not interview transcripts: no user interviews have been run yet, and this page does not pretend otherwise.',
      'There is no market size, no revenue model, no pricing and no roadmap on this page, because none of them exist yet.',
-     'The five browser tools run in the page, in {LANGS}, without signing in. The clinician review page is the exception: it keeps a clinician account and the cases sent to it on the site server, and cases expire after 120 days. The sixth, robotic surgery, is not a page and not a demo: its results come from training runs recorded in a separate repository, there is nothing in that section to click, and nothing in it drives hardware.',
+     'The five browser tools run in the page, in English and in Arabic, without signing in. The clinician review page is the exception: it keeps a clinician account and the cases sent to it on the site server, and cases expire after 120 days. The sixth, robotic surgery, is not a page and not a demo: its results come from training runs recorded in a separate repository, there is nothing in that section to click, and nothing in it drives hardware.',
      'A project page\u2019s own files, the HTML with its CSS and its script, come to 14 to 18 KB compressed (measured on the built bundle on 15 December 2026), and none of them loads a framework or a web font.',
-     'All 20 pages, in both languages, were opened at a phone width of 390 pixels on 16 December 2026 with no console error and no sideways scrolling; the slowest of them finished loading in 0.7 seconds. The pages in every other language were opened at 390 and 1280 pixels on 16 December 2026, also with no console error and no sideways scrolling.',
+     'All 20 pages, in both languages, were opened at a phone width of 390 pixels on 16 December 2026 with no console error and no sideways scrolling; the slowest of them finished loading in 0.7 seconds.',
      'Text on all 20 pages measures at least 4.8 to 1 against its background in the light theme and 5.9 to 1 in the dark, checked element by element on 16 December 2026; the AA threshold for body text is 4.5 to 1.',
      'The 228 buttons, links and fields on the seven main pages all carry a name a screen reader can read (checked on 16 December 2026).'],
    labels=dict(problem='The problem, from the user\u2019s side', does='What it does today',
@@ -1337,8 +1223,6 @@ BRIEF = {
                'Nothing here drives hardware, and the learned model sits outside any control loop by design: a robot would need a deterministic motion layer with hard limits and an independent safety controller that can stop the arm without asking the model.',
                'No multi-site data, no consent or ethics approval, no inter-annotator agreement and no regulatory file. The surgical datasets are non-commercial or author-held, and the weights sit in a private repository because nothing about publication has been decided.'])]),
  'ar': dict(
-   title='Atlas Workbench · investor brief',
-   desc='What the six projects do today, the figures measured on 15 and 16 December 2026, and what is missing.',
    eyebrow='ملف للمستثمر',
    h1='الست مشاريع بتعمل إيه النهاردة، بالأرقام',
    lede='خمس أدوات شغالة جوه المتصفح، ومشروع سادس بيتدرّب على فيديو عمليات عام: الأرقام اللي كل واحد طلّعها في ١٥ و١٦ ديسمبر ٢٠٢٦، والناقص بصراحة.',
@@ -1347,9 +1231,9 @@ BRIEF = {
      'كل رقم هنا اتقاس، مش تقدير. الخمس أدوات اتقاست على الموقع الحقيقي على atlasworkbench.pages.dev في ١٥ و١٦ ديسمبر ٢٠٢٦ على عرض موبايل ٣٩٠ بكسل؛ وأرقام جراحة الروبوت جاية من تشغيلات التدريب المسجّلة في ريبو المشروع في ١٦ ديسمبر ٢٠٢٦. وأي حاجة ما اتأكدتش، الصفحة بتقول الجزء اللي ما اتأكدش.',
      'وصف المشكلة مكتوب من ناحية المستخدم. مش نص مقابلة: مفيش مقابلات مستخدمين اتعملت لسه، والصفحة مش بتدّعي غير كده.',
      'مفيش حجم سوق ولا نموذج إيراد ولا تسعير ولا خطة طريق على الصفحة دي، لأن ولا واحد منهم موجود لسه.',
-     'الخمس أدوات بتشتغل جوه الصفحة، بـ{LANGS}، من غير تسجيل دخول. الاستثناء صفحة مراجعة الدكتور: بتحتفظ بحساب الدكتور والحالات اللي بتبعت لها على سيرفر الموقع، والحالات بتتمسح بعد ١٢٠ يوم. والسادس، جراحة الروبوت، مش صفحة ومش أداة تتكلم معاها: نتايجه جاية من تشغيلات تدريب مسجّلة في ريبو تاني، ومفيش في القسم ده حاجة تتضغط، ومفيش فيه حاجة بتشغّل هاردوير.',
+     'الخمس أدوات بتشتغل جوه الصفحة، بالعربي والإنجليزي، من غير تسجيل دخول. الاستثناء صفحة مراجعة الدكتور: بتحتفظ بحساب الدكتور والحالات اللي بتبعت لها على سيرفر الموقع، والحالات بتتمسح بعد ١٢٠ يوم. والسادس، جراحة الروبوت، مش صفحة ومش أداة تتكلم معاها: نتايجه جاية من تشغيلات تدريب مسجّلة في ريبو تاني، ومفيش في القسم ده حاجة تتضغط، ومفيش فيه حاجة بتشغّل هاردوير.',
      'ملفات صفحة المشروع نفسها، الـHTML مع الـCSS والسكربت بتاعها، بتيجي في ١٤ لـ ١٨ كيلوبايت مضغوطة (اتقاس على النسخة اللي بترفع في ١٥ ديسمبر ٢٠٢٦)، ومفيش فيها فريمورك ولا خط ويب.',
-     'العشرين صفحة كلها، بالعربي والإنجليزي، اتفتحت على عرض موبايل ٣٩٠ بكسل في ١٦ ديسمبر ٢٠٢٦ من غير أي خطأ في المتصفح ومن غير سحب أفقي؛ وأبطأ واحدة فيهم خلّصت التحميل في ٠.٧ ثانية. وصفحات اللغات التانية كلها اتفتحت على ٣٩٠ و١٢٨٠ بكسل في نفس اليوم، برضه من غير أخطاء ومن غير سحب أفقي.',
+     'العشرين صفحة كلها، بالعربي والإنجليزي، اتفتحت على عرض موبايل ٣٩٠ بكسل في ١٦ ديسمبر ٢٠٢٦ من غير أي خطأ في المتصفح ومن غير سحب أفقي؛ وأبطأ واحدة فيهم خلّصت التحميل في ٠.٧ ثانية.',
      'الكلام في العشرين صفحة كلها مقاس على ٤.٨ لـ ١ على الأقل مع خلفيته في الوضع الفاتح، و٥.٩ لـ ١ في الوضع الغامق، عنصر عنصر في ١٦ ديسمبر ٢٠٢٦؛ والحد المقبول للنص العادي ٤.٥ لـ ١.',
      'الـ٢٢٨ زرار ولينك وحقل في السبع صفحات الرئيسية كلهم ليهم اسم يقدر قارئ الشاشة يقراه (اتأكد في ١٦ ديسمبر ٢٠٢٦).'],
    labels=dict(problem='المشكلة، من ناحية المستخدم', does='بيعمل إيه النهاردة',
@@ -1451,8 +1335,8 @@ BRIEF = {
 def brief_page(lang):
     b = BRIEF[lang]
     lab = b['labels']
-    pre = pref(lang)
-    how = ''.join(f'<li>{fill(x, lang)}</li>' for x in b['how_items'])
+    pre = '/ar' if lang == 'ar' else ''
+    how = ''.join(f'<li>{x}</li>' for x in b['how_items'])
     blocks = ''
     for it in b['items']:
         does = ''.join(f'<li>{x}</li>' for x in it['does'])
@@ -1468,7 +1352,7 @@ def brief_page(lang):
   <div class="notes" style="margin-top:14px"><h3>{lab['measured']}</h3><ul>{measured}</ul></div>
   <div class="notes" style="margin-top:14px"><h3>{lab['missing']}</h3><ul>{missing}</ul></div>
 </section>'''
-    c = BRIEF['closing_' + lang]
+    c = BRIEF['closing_en' if lang == 'en' else 'closing_ar']
     closing = ''.join(f'<li>{x}</li>' for x in c['items'])
     body = f'''<div class="wrap">
 <section class="hero">
@@ -1485,10 +1369,9 @@ def brief_page(lang):
   <p style="margin-top:18px"><a class="textlink" href="{pre}/">{NAV[lang]['back']}</a></p>
 </section>
 </div>'''
-    return chrome(lang, '', body,
-                  b.get('title') or 'Atlas Workbench · investor brief',
-                  b.get('desc') or 'What the six projects do today, the figures measured on 15 and 16 December 2026, and what is missing.',
-                  '/brief/', noindex=True)
+    return chrome(lang, '', body, 'Atlas Workbench · investor brief',
+                  'What the six projects do today, the figures measured on 15 and 16 December 2026, and what is missing.',
+                  pre + '/brief/', noindex=True)
 
 
 def not_found():
@@ -1515,64 +1398,6 @@ def asset_version(root):
     return h.hexdigest()[:8]
 
 
-# ---------------------------------------------------------------- translated trees
-# Each language after English and Arabic lives in scripts/atlas_<code>.py, one
-# reviewable file of copy, and is merged here so every language goes through the
-# same layout, the same demos and the same checks.
-import importlib
-
-
-def _same_keys(where, en, other):
-    missing = set(en) - set(other)
-    extra = set(other) - set(en)
-    assert not missing, '%s is missing %s' % (where, sorted(missing))
-    assert not extra, '%s has extra keys %s' % (where, sorted(extra))
-
-
-MODULE_FOR = {'zh-hans': 'zh'}
-
-for _code in LOCALE_MODULES:
-    _m = importlib.import_module('atlas_' + MODULE_FOR.get(_code, _code))
-    NAV[_code] = _m.NAV
-    FOOTER[_code] = _m.FOOTER
-    CTA[_code] = _m.CTA
-    HOME[_code] = _m.HOME
-    SOURCES[_code] = _m.SOURCES
-    BRIEF[_code] = _m.BRIEF
-    BRIEF['closing_' + _code] = _m.BRIEF_CLOSING
-    for _p in PROJECTS:
-        _p[_code] = _m.PROJECTS[_p['key']]
-    for _k, _v in _m.I18N.items():
-        I18N[_k][_code] = _v
-
-# Every language must carry every key the English copy carries, or a page would
-# ship with a blank label. This runs on every build, for every language.
-for _code in LANGS:
-    if _code in ('en', 'ar'):
-        continue
-    _same_keys(_code + ' HOME', HOME['en'], HOME[_code])
-    _same_keys(_code + ' NAV', NAV['en'], NAV[_code])
-    for _p in PROJECTS:
-        _same_keys(_code + ' ' + _p['key'], _p['en'], _p[_code])
-        _same_keys(_code + ' ' + _p['key'] + ' demo labels', _p['en']['t'], _p[_code]['t'])
-        assert len(_p['en']['notes']) == len(_p[_code]['notes']), 'atlas_%s: notes differ on %s' % (_code, _p['key'])
-        for (_h_en, _i_en), (_h_x, _i_x) in zip(_p['en']['notes'], _p[_code]['notes']):
-            assert len(_i_en) == len(_i_x), 'atlas_%s: note items differ on %s' % (_code, _p['key'])
-        _same_keys(_code + ' ' + _p['key'] + ' demo strings', I18N[_p['key']]['en'], I18N[_p['key']][_code])
-    _same_keys(_code + ' SOURCES', SOURCES['en'], SOURCES[_code])
-    _same_keys(_code + ' BRIEF', BRIEF['en'], BRIEF[_code])
-    _same_keys(_code + ' BRIEF closing', BRIEF['closing_en'], BRIEF['closing_' + _code])
-    for _l in LANGS:
-        assert _l in LANG_NAMES[_code], 'atlas_%s: LANG_NAMES misses %s' % (_code, _l)
-assert set(LOCALE_MODULES) == set(LANGS) - {'en', 'ar'}, 'LOCALE_MODULES and LANGS disagree'
-
-
-def page_path(lang, route):
-    """Archive path for a route, in the tree of one language."""
-    inner = (pref(lang) + route).strip('/')
-    return inner + '/index.html' if inner else 'index.html'
-
-
 def make_pages(root):
     """Return {archive path: text} for every page this site serves, plus its assets."""
     global V
@@ -1580,14 +1405,15 @@ def make_pages(root):
     pages_dir = root / 'atlas-pages'
     V = asset_version(root)
     pages = {}
-    for lang in LANGS:
-        pages[page_path(lang, '/')] = home_page(lang)
-        for p in PROJECTS:
-            pages[page_path(lang, '/' + p['key'] + '/')] = (
-                project_page(lang, p) if serves(lang, '/' + p['key'] + '/')
-                else notice_page(lang, p))
-        pages[page_path(lang, '/sources/')] = sources_page(lang)
-        pages[page_path(lang, '/brief/')] = brief_page(lang)
+    pages['index.html'] = home_page('en')
+    pages['ar/index.html'] = home_page('ar')
+    for p in PROJECTS:
+        pages[p['key'] + '/index.html'] = project_page('en', p)
+        pages['ar/' + p['key'] + '/index.html'] = project_page('ar', p)
+    pages['sources/index.html'] = sources_page('en')
+    pages['ar/sources/index.html'] = sources_page('ar')
+    pages['brief/index.html'] = brief_page('en')
+    pages['ar/brief/index.html'] = brief_page('ar')
     pages['404.html'] = not_found()
     for name in ASSET_FILES:
         pages['site/' + name] = (pages_dir / name).read_text(encoding='utf-8')
@@ -1598,20 +1424,16 @@ def make_sitemap(paths):
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for u in paths:
-        en = u
-        for other in LANGS[1:]:
-            if u == '/' + other + '/' or u.startswith('/' + other + '/'):
-                en = u[len(other) + 1:]
-                break
-        alts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s%s"/>'
-                       % (other, SITE, pref(other) + en) for other in LANGS)
-        out.append('  <url><loc>%s%s</loc><lastmod>2026-12-16</lastmod>%s</url>'
-                   % (SITE, u, alts))
+        ar = u.startswith('/ar/')
+        en = '/' + u[4:] if ar else u
+        out.append('  <url><loc>%s%s</loc><lastmod>2026-12-15</lastmod>'
+                   '<xhtml:link rel="alternate" hreflang="en" href="%s%s"/>'
+                   '<xhtml:link rel="alternate" hreflang="ar" href="%s/ar%s"/>'
+                   '</url>' % (SITE, u, SITE, en, SITE, en))
     out.append('</urlset>')
     return '\n'.join(out) + '\n'
 
 
-ROUTES = tuple(pref(lang) + '/' for lang in LANGS) + tuple(
-    pref(lang) + '/%s/' % key for lang in LANGS
-    for key in ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'sources')
-    if serves(lang, '/' + key + '/'))
+ROUTES = ('/', '/ar/') + tuple(
+    p for key in ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'sources')
+    for p in ('/%s/' % key, '/ar/%s/' % key))
