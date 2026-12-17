@@ -1030,7 +1030,7 @@
         var totalAr = fmt(L('ask_total', ''), {
           total: bdi(moneyText(est.total_charges, est.currency)),
           value: bdi(moneyText(est.customs_value, est.currency)),
-          pct: bdi(est.total_percent_of_customs_value != null ? est.total_percent_of_customs_value + '%' : '—')
+          pct: bdi(est.total_percent_of_customs_value != null ? String(est.total_percent_of_customs_value) : '—')
         });
         head.innerHTML = totalAr + (est.complete === false ? ' ' + esc(L('ask_partial', '')) : '');
       } else {
