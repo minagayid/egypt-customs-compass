@@ -128,3 +128,55 @@ test('round2 is the same rule for a computed amount', () => {
   assert.equal(round2(0.1 + 0.2), 0.3);
   assert.equal(round2(-10.075), -10.08);
 });
+
+
+// The duplicate rule is keyed on market, code and component, never on the amount,
+// and it runs on the list read back from storage: a stored row at 10.08 and a new
+// one at 0.00 are the same line, which is how the audit's duplicate got through.
+const duplicateOf = new Function(extract('duplicateOf') + '\nreturn duplicateOf;')();
+
+test('a stored row is found whatever value the new one carries', () => {
+  const stored = [{ jurisdiction: 'EG', code: '6109100000', component: 'duty', cif: 10.08 }];
+  assert.equal(duplicateOf(stored, 'EG', '6109100000', 'duty').cif, 10.08);
+  assert.equal(duplicateOf(stored, 'EG', 6109100000, 'duty').cif, 10.08, 'a numeric code is the same code');
+  assert.equal(duplicateOf(stored, 'EG', '6109100000', 'vat'), null, 'VAT is a different row');
+  assert.equal(duplicateOf(stored, 'US', '6109100000', 'duty'), null, 'another market is another row');
+  assert.equal(duplicateOf([], 'EG', '6109100000', 'duty'), null);
+  assert.equal(duplicateOf(null, 'EG', '6109100000', 'duty'), null);
+});
+
+test('a row saved before markets existed is not treated as this market', () => {
+  const legacy = [{ code: '6109100000', component: 'duty', cif: 5 }];
+  assert.equal(duplicateOf(legacy, 'EG', '6109100000', 'duty'), null);
+  assert.equal(duplicateOf(legacy, 'unknown', '6109100000', 'duty').cif, 5);
+});
+
+
+// The refusal must not depend on the worksheet having been drawn. These run the
+// page's own readSheet against a seeded store, the way a returning user arrives:
+// rows in storage, sheet never rendered, then the same code added.
+const readSheetFactory = new Function(
+  "var SHEET_PREFIX = 'atlas.customs.sheet.v2.';\n" +
+  "var SHEET_LEGACY = 'atlas.customs.sheet.v1';\n" +
+  "var MARKETS = ['EG', 'US', 'AU', 'EU', 'unknown'];\n" +
+  extract('marketKey') + '\n' + extract('readKey') + '\n' + extract('readSheet') + '\n' +
+  'return readSheet;'
+);
+
+test('a stored row is found before the worksheet has ever been rendered', () => {
+  const store = {};
+  globalThis.localStorage = {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = v; },
+  };
+  const readSheet = readSheetFactory();
+  store['atlas.customs.sheet.v2.EG'] = JSON.stringify([
+    { jurisdiction: 'EG', code: '6109100000', component: 'duty', cif: 10.08 },
+  ]);
+  // nothing has rendered; the add path reads storage itself
+  const rows = readSheet();
+  assert.equal(rows.length, 1);
+  assert.equal(duplicateOf(rows, 'EG', '6109100000', 'duty').cif, 10.08);
+  assert.equal(duplicateOf(rows, 'EG', '6109100000', 'duty', 0).cif, 10.08);
+  delete globalThis.localStorage;
+});

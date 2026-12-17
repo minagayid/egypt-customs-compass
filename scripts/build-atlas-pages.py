@@ -1419,7 +1419,7 @@ I18N['customs']['en'].update(dict(
     ask_offline='The reading service did not answer. The code search below still works.'))
 I18N['customs']['en'].update(dict(comp_input_cc='engine capacity (cc)', comp_brackets='Brackets by engine capacity: {v}'))
 I18N['customs']['en'].update(dict(ask_total='{total} on a customs value of {value} ({pct}%)'))
-I18N['customs']['en'].update(dict(dup_line='That line is already in the worksheet with the same value, so it was not added twice. Change the value, or remove the old row first.'))
+I18N['customs']['en'].update(dict(dup_line='That line is already in the worksheet at {v} EGP, so it was not added again. Change that row’s value, or remove it first.'))
 I18N['customs']['en'].update(dict(
     csv_subtotal='Subtotal',
     csv_market_note='{market} only',
@@ -1461,7 +1461,7 @@ I18N['customs']['ar'].update(dict(
     ask_offline='خدمة القراية مردّتش. البحث بالكود تحت لسه شغال.'))
 I18N['customs']['ar'].update(dict(comp_input_cc='سعة الموتور (cc)', comp_brackets='الشرائح حسب سعة الموتور: {v}'))
 I18N['customs']['ar'].update(dict(ask_total='{total} على قيمة جمركية {value} ({pct}%)'))
-I18N['customs']['ar'].update(dict(dup_line='البند ده موجود في ورقة العمل بنفس القيمة، فماتضافش مرتين. غيّر القيمة، أو شيل البند القديم الأول.'))
+I18N['customs']['ar'].update(dict(dup_line='البند ده موجود في ورقة العمل بقيمة {v} جنيه، فماتضافش تاني. غيّر قيمة الصف ده، أو شيله الأول.'))
 I18N['customs']['ar'].update(dict(
     csv_subtotal='إجمالي فرعي',
     csv_market_note='{market} بس',

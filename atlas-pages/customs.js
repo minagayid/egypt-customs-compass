@@ -768,6 +768,23 @@
     return lines.join('\n');
   }
 
+  /* A line already in the worksheet, whatever value it carries. Keyed on the
+     market, the code and the component and never on the amount: a returning user
+     adding the same line at a different value is exactly the duplicate that got
+     through, because the stored row was at 10.08 and the new one came in at 0.00.
+     `rows` is the list read back from storage at the moment of adding. */
+  function duplicateOf(rows, market, code, component) {
+    var wantMarket = market || 'unknown';
+    var wantCode = String(code == null ? '' : code);
+    var wantComponent = component || 'duty';
+    var list = rows || [];
+    for (var i = 0; i < list.length; i += 1) {
+      var r = list[i];
+      if ((r.jurisdiction || 'unknown') === wantMarket && String(r.code) === wantCode &&
+          (r.component || 'duty') === wantComponent) return r;
+    }
+    return null;
+  }
   if (addBtn) addBtn.addEventListener('click', function () {
     if (sheetBox) sheetBox.open = true;
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
@@ -795,13 +812,17 @@
     }
     sheet = readSheet();
     var market = mode || 'EG';
-    var same = sheet.filter(function (r) {
-      return (r.jurisdiction || 'unknown') === market && r.code === selected.code &&
-        (r.component || 'duty') === (selected.component || 'duty') &&
-        Number(r.cif || 0) === Number(cif);
-    });
-    if (same.length) {
-      status.textContent = fmt(L('dup_line', 'That line is already in the worksheet with the same value, so it was not added twice. Change the value, or remove the old row first.'), {});
+    /* A line already in the worksheet is not added again, whatever value the new
+       one carries. Keying this on the value too let a returning user add a second
+       row for the same line at a different amount, which is exactly the silent
+       duplicate the audit found: the stored row was at 10.08 and the new one came
+       in at 0.00, so the comparison missed it and the page said it had added the
+       line. The comparison runs on the list read back from storage at this
+       moment, not on whatever was on screen before. */
+    var same = duplicateOf(sheet, market, selected.code, selected.component);
+    if (same) {
+      status.textContent = fmt(L('dup_line', 'That line is already in the worksheet at {v} EGP, so it was not added again. Change that row\u2019s value, or remove it first.'),
+        { v: money(same.cif) });
       status.setAttribute('data-state', 'warn');
       return;
     }

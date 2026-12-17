@@ -845,3 +845,5 @@ I18N['customs'].update(dict(
 ))
 
 I18N['customs'].update(dict(dup_line='Diese Position steht mit demselben Wert schon in der Tabelle und wurde nicht doppelt hinzugefügt. Ändern Sie den Wert oder löschen Sie die alte Zeile.'))
+
+I18N['customs'].update(dict(dup_line='Diese Position steht mit {v} EGP schon in der Tabelle und wurde nicht erneut hinzugefügt. Ändern Sie den Wert dieser Zeile oder löschen Sie sie.'))

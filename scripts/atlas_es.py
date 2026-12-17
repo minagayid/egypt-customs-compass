@@ -844,3 +844,5 @@ I18N['customs'].update(dict(
 ))
 
 I18N['customs'].update(dict(dup_line='Esa línea ya está en la hoja con el mismo valor, así que no se añadió dos veces. Cambie el valor o borre la fila antigua.'))
+
+I18N['customs'].update(dict(dup_line='Esa línea ya está en la hoja con {v} EGP, así que no se añadió otra vez. Cambie el valor de esa fila o bórrela.'))

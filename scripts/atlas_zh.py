@@ -843,3 +843,5 @@ I18N['customs'].update(dict(
 ))
 
 I18N['customs'].update(dict(dup_line='该行已以相同金额在表格中，未重复添加。请修改金额或先删除旧行。'))
+
+I18N['customs'].update(dict(dup_line='该行已以 {v} EGP 在表格中，未再次添加。请修改该行金额或先删除该行。'))
