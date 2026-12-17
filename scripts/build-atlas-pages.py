@@ -851,7 +851,8 @@ HOME = {
    n1='<strong>No payments.</strong> There is no checkout, no card form and no simulated release anywhere on this site.',
    n2='<strong>No patent search.</strong> Patent registers need a registered API key, so Innovator links to the public register and says so.',
    n3='<strong>No account needed.</strong> Every tool works without signing in, and nothing here takes payment. The clinician review page is the one exception: it keeps a clinician account and the cases sent to it, and cases expire after 120 days.',
-   n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.'),
+   n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
+   sixth='A sixth project, Denta Loop, is an early shell and says so: the render is real, the pipeline is not built yet. <a href="/dentaloop/">Open Denta Loop</a>.'),
  'ar': dict(title='Atlas Workbench · خمس أدوات شغالة',
    desc='خمس أدوات بتعمل شغلها جوه الصفحة: بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية.',
    h1='خمس أدوات بتشتغل فعلاً.',
@@ -865,7 +866,8 @@ HOME = {
    n1='<strong>مفيش دفع.</strong> مفيش صفحة دفع ولا فورم كارت ولا إفراج محاكى في الموقع كله.',
    n2='<strong>مفيش بحث براءات.</strong> سجلات البراءات محتاجة مفتاح API مسجّل، فـ Innovator بتحيل على السجل العام وبتقول كده.',
    n3='<strong>مفيش حساب مطلوب.</strong> كل الأدوات شغالة من غير تسجيل دخول، ومفيش دفع في أي مكان. الاستثناء الوحيد صفحة مراجعة الدكتور: بتحتفظ بحساب الدكتور والحالات اللي بتبعت لها، والحالات بتتمسح بعد ١٢٠ يوم.',
-   n4='<strong>مفيش صلة حكومية.</strong> Atlas Workbench مش تابع لمصلحة الجمارك المصرية ولا لأي جهة عامة تانية.')}
+   n4='<strong>مفيش صلة حكومية.</strong> Atlas Workbench مش تابع لمصلحة الجمارك المصرية ولا لأي جهة عامة تانية.',
+   sixth='فيه مشروع سادس، Denta Loop، نسخة أولية وبيقول كده: الرندر حقيقي، لكن خط الإنتاج نفسه لسه مش مبني. <a href="/ar/dentaloop/">افتح Denta Loop</a>.')}
 
 def home_page(lang):
     h = HOME[lang]; pre = pref(lang)
@@ -889,6 +891,7 @@ def home_page(lang):
 <section class="band" style="padding-top:6px">
   <h2 class="visually-hidden">{h['list_h']}</h2>
   <ul class="tool-list">{rows}</ul>
+  <p class="fine" style="margin:16px 4px 0">{h['sixth']}</p>
 </section>
 <section class="band" style="padding-top:0">
   <details class="about"><summary>{h['more_h']}</summary><div class="about-body">

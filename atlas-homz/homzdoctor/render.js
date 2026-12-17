@@ -24,13 +24,15 @@ const T = {
     'note.unit-not-recognised': 'Unit not recognised, so this value was not compared.',
     'note.converted': 'Converted to the unit of the interval.',
     'note.not-in-table': 'Not one of the values this page interprets. A clinician reads it.',
+    'note.sex-range': 'Not compared: the interval depends on sex. Add the sex.',
+    sexF: 'Female', sexM: 'Male', 'interval.fasting': 'fasting',
     'med.matched': 'resolved', 'med.not-found': 'not found in RxNav', 'med.unavailable': 'RxNav unreachable',
     'prov.intake': 'Form validated', 'prov.labs': 'Lab values interpreted', 'prov.rxnav-name': 'Medicine name resolved',
     'prov.fda-label': 'Product label read', 'prov.fda-interactions': 'Label mentions checked', 'prov.images': 'Photographs stored',
-    statusWaiting: 'Waiting for a clinician',
+    statusWaiting: 'Saved for review',
     statusApproved: 'Reviewed and approved by a clinician',
     statusCorrections: 'A clinician has asked for corrections',
-    'statusNote.waiting': 'Your case is stored and queued. A clinician reads it and answers here.',
+    'statusNote.waiting': 'Your case is saved. No clinician is on call, so nobody will reply on this page. If you are worried, or it gets worse, contact a doctor or your local emergency number now. You can print this page and take it with you.',
     'statusNote.approved': 'A clinician has read this case and approved it as complete. Their note is below.',
     'statusNote.corrections': 'A clinician has read this case and listed what needs correcting. Fix those and send it back.',
     secPresentation: 'Presentation', secSymptoms: 'Symptoms', secMedicines: 'Medicines',
@@ -75,13 +77,15 @@ const T = {
     'note.unit-not-recognised': 'الوحدة مش معروفة، فالرقم ده مش اتقارن.',
     'note.converted': 'اتحوّل لوحدة المدى.',
     'note.not-in-table': 'مش من القيم اللي الصفحة بتفسّرها. الدكتور هو اللي يقراها.',
+    'note.sex-range': 'مش اتقارن: المدى بيعتمد على النوع. ضيف النوع.',
+    sexF: 'أنثى', sexM: 'ذكر', 'interval.fasting': 'صايم',
     'med.matched': 'اتعرّف عليه', 'med.not-found': 'مش موجود في RxNav', 'med.unavailable': 'RxNav مش متاح',
     'prov.intake': 'الاستمارة اتأكدت', 'prov.labs': 'التحاليل اتفسّرت', 'prov.rxnav-name': 'اسم الدواء اتعرّف عليه',
     'prov.fda-label': 'نشرة الدواء اتقرت', 'prov.fda-interactions': 'اتفحص ذكر الدوا التاني', 'prov.images': 'الصور اتخزنت',
-    statusWaiting: 'مستنية مراجعة الدكتور',
+    statusWaiting: 'اتحفظت للمراجعة',
     statusApproved: 'الدكتور راجعها واعتمدها',
     statusCorrections: 'الدكتور طلب تصحيحات',
-    'statusNote.waiting': 'الحالة متخزنة وفي الطابور. الدكتور بيقراها ويرد هنا.',
+    'statusNote.waiting': 'الحالة اتحفظت. مفيش دكتور متاح دلوقتي، يعني محدش هيرد هنا. لو قلقان أو الحالة بتزيد، كلّم دكتور أو اتصل بالإسعاف دلوقتي. تقدر تطبع الصفحة وتاخدها معاك.',
     'statusNote.approved': 'الدكتور قرا الحالة واعتمدها كاملة. ملاحظته تحت.',
     'statusNote.corrections': 'الدكتور قرا الحالة وكتب اللي محتاج تصحيح. صحّحه وابعتها تاني.',
     secPresentation: 'العرض', secSymptoms: 'الأعراض', secMedicines: 'الأدوية',
@@ -180,11 +184,15 @@ export function renderCase(record, options = {}) {
 
   if (labs && labs.rows && labs.rows.length) {
     const body = labs.rows.map((r) => {
-      const interval = r.low != null && r.high != null ? `${r.low}–${r.high}` : r.high != null ? `< ${r.high}` : r.low != null ? `> ${r.low}` : '—';
+      const sep = lang === 'ar' ? '، ' : ', ';
+      const interval = r.range_f && r.range_m
+        ? `${esc(t('sexF'))} ${r.range_f.low}–${r.range_f.high}${sep}${esc(t('sexM'))} ${r.range_m.low}–${r.range_m.high}`
+        : r.low != null && r.high != null ? `${r.low}–${r.high}` : r.high != null ? `< ${r.high}` : r.low != null ? `> ${r.low}` : '—';
+      const intervalUnit = `${esc(r.unit || '')}${r.interval_label ? ' ' + esc(t('interval.' + r.interval_label)) : ''}`;
       const noteKey = 'note.' + (r.note || '').split('+')[0];
       const note = r.note ? `<br><span class="sub">${esc(t(noteKey))}</span>` : '';
       return `<tr><th scope="row">${esc(r.name)}</th><td class="mono">${esc(r.value)} <span class="sub">${esc(r.given_unit || '')}</span></td>
-      <td class="mono">${esc(interval)} <span class="sub">${esc(r.unit || '')}</span></td>
+      <td class="mono">${esc(interval)} <span class="sub">${intervalUnit}</span></td>
       <td><span class="hd-flag" data-flag="${esc(r.flag)}">${esc(t('flag.' + r.flag))}</span>${note}</td></tr>`;
     }).join('');
     out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secLabs'))}</h2>
@@ -213,13 +221,25 @@ export function renderCase(record, options = {}) {
   const stepLabel = (step) => { const key = 'prov.' + step; const value = t(key); return value === key ? String(step).replace(/[-_]/g, ' ') : value; };
   // The step decides the service that answered it, so a case stored before a
   // lookup moved still names the right one.
+  const arDigits = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const AR_SOURCE = { 'this form': 'الاستمارة دي', 'typical adult reference intervals': 'مديات مرجعية للكبار', 'uploaded photographs': 'الصور المرفوعة' };
+  const AR_DETAIL = { 'validated on the server': 'اتأكدت على السيرفر' };
   const stepSource = (p) => {
     const step = String(p.step || '');
     if (step.startsWith('fda')) return 'api.fda.gov';
     if (step.startsWith('rxnav')) return 'rxnav.nlm.nih.gov';
-    return p.source || '';
+    const raw = p.source || '';
+    return lang === 'ar' && AR_SOURCE[raw] ? AR_SOURCE[raw] : raw;
   };
-  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(p.detail || '')}</td></tr>`).join('');
+  const stepDetail = (p) => {
+    const raw = p.detail || '';
+    if (lang !== 'ar') return raw;
+    if (AR_DETAIL[raw]) return AR_DETAIL[raw];
+    const stored = /^(\d+) stored$/.exec(raw);
+    if (stored) return arDigits(stored[1]) + ' اتخزنت';
+    return raw;
+  };
+  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}</td><td class="mono">${esc(when(p.at))}</td><td>${esc(stepDetail(p))}</td></tr>`).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
   <div class="hd-scroll"><table class="hd-table"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lWhen'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
 

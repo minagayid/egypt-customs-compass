@@ -38,6 +38,7 @@ const pressedAll = (group) => group ? [...group.querySelectorAll('button[aria-pr
 // The severity slider shows its own number as it moves.
 if ($('hd-sev')) {
   $('hd-sev').addEventListener('input', (event) => {
+    $('hd-sev').dataset.touched = '1';
     if ($('hd-sev-val')) $('hd-sev-val').textContent = event.target.value;
   });
 }
@@ -151,7 +152,9 @@ function payload() {
   return {
     intake: {
       age: pressed($('hd-age')), sex: pressed($('hd-sex')), main: $('hd-main').value.trim(),
-      duration: $('hd-dur').value, severity: Number($('hd-sev').value), onset: pressed($('hd-onset')),
+      duration: $('hd-dur').value,
+      severity: $('hd-sev') && $('hd-sev').dataset.touched ? Number($('hd-sev').value) : null,
+      onset: pressed($('hd-onset')),
       worse: $('hd-worse').value, better: $('hd-better').value, symptoms: pressedAll($('hd-sym')),
       meds: $('hd-meds').value, allergies: $('hd-allergy').value, history: $('hd-history').value,
       have: pressedAll($('hd-have')),
@@ -168,8 +171,9 @@ function fillForm(record) {
     for (const button of group.querySelectorAll('button[data-v]')) button.setAttribute('aria-pressed', String(button.dataset.v === value));
   };
   set($('hd-age'), intake.age); set($('hd-sex'), intake.sex); set($('hd-onset'), intake.onset);
-  if ($('hd-sev-wrap')) $('hd-sev-val').textContent = intake.severity != null ? intake.severity : '0';
+  if ($('hd-sev-wrap')) $('hd-sev-val').textContent = intake.severity != null ? intake.severity : '—';
   $('hd-sev').value = intake.severity != null ? intake.severity : 0;
+  if (intake.severity != null) $('hd-sev').dataset.touched = '1'; else delete $('hd-sev').dataset.touched;
   $('hd-main').value = intake.main || '';
   $('hd-dur').value = intake.duration || '';
   $('hd-worse').value = intake.worse || '';
