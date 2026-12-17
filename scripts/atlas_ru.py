@@ -516,3 +516,10 @@ I18N['innovator'].update(dict(
     cl_src_short='Используйте от двух до восьми коротких слов, а не описание изобретения.',
     cl_src_fail='Запрос к источникам не ответил, поэтому ничего не добавлено.',
 ))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs'].update(dict(r_desc='Описание', r_eff='Вестник действует с', r_rate='Обычная ставка ввоза', s_cif='Таможенная стоимость'))
+I18N['homzdoctor'].update(dict(cases_title='Сохранённые случаи'))
+I18N['procad'].update(dict(svg_title='Сечение ProCAD', svg_desc='Контур разреза, 1 мм = 1 единица, вид сверху.'))
+

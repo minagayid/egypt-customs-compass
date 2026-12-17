@@ -1219,6 +1219,16 @@ I18N['innovator']['ar'].update(dict(
     cl_src_fail='بحث المصادر مجاوبش، فمفيش حاجة اتضافت.',
 ))
 
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs']['en'].update(dict(r_desc='Description', r_eff='Gazette effective from', r_rate='Ordinary import rate', s_cif='Customs value'))
+I18N['homzdoctor']['en'].update(dict(cases_title='Saved cases'))
+I18N['procad']['en'].update(dict(svg_title='ProCAD section', svg_desc='Outline of the cut, 1 mm = 1 unit, seen from above.'))
+I18N['customs']['ar'].update(dict(r_desc='الوصف', r_eff='الجريدة سارية من', r_rate='سعر الاستيراد العادي', s_cif='القيمة الجمركية'))
+I18N['homzdoctor']['ar'].update(dict(cases_title='حالات محفوظة'))
+I18N['procad']['ar'].update(dict(svg_title='مقطع ProCAD', svg_desc='حدود القطع، 1 mm = وحدة واحدة، من الأعلى.'))
+
+
 # A held-back page is never a silent redirect: the reader is told, in their own
 # language, where the tool is, and every other part of the site stays in that
 # language. That is what makes an empty FROZEN table an honest state to ship.

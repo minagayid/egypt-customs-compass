@@ -518,3 +518,10 @@ I18N['innovator'].update(dict(
     cl_src_short='Verwenden Sie zwei bis acht kurze Wörter, keine Beschreibung der Erfindung.',
     cl_src_fail='Die Quellenabfrage hat nicht geantwortet, es wurde nichts hinzugefügt.',
 ))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs'].update(dict(r_desc='Beschreibung', r_eff='Amtsblatt gültig ab', r_rate='Ordentlicher Einfuhrzollsatz', s_cif='Zollwert'))
+I18N['homzdoctor'].update(dict(cases_title='Gespeicherte Fälle'))
+I18N['procad'].update(dict(svg_title='ProCAD-Schnitt', svg_desc='Umriss des Schnitts, 1 mm = 1 Einheit, von oben gesehen.'))
+

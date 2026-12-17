@@ -516,3 +516,10 @@ I18N['innovator'].update(dict(
     cl_src_short='दो से आठ छोटे शब्द इस्तेमाल करें, आविष्कार का वर्णन नहीं।',
     cl_src_fail='स्रोत खोज ने जवाब नहीं दिया, इसलिए कुछ नहीं जोड़ा गया।',
 ))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs'].update(dict(r_desc='विवरण', r_eff='गजट से लागू', r_rate='सामान्य आयात दर', s_cif='सीमा शुल्क मूल्य'))
+I18N['homzdoctor'].update(dict(cases_title='सेव किए गए केस'))
+I18N['procad'].update(dict(svg_title='ProCAD काट', svg_desc='कट की रूपरेखा, 1 मिमी = 1 इकाई, ऊपर से देखी गई।'))
+

@@ -516,3 +516,10 @@ I18N['innovator'].update(dict(
     cl_src_short='用两到八个短词，不要写发明的描述。',
     cl_src_fail='来源查询没有回答，所以没有添加任何内容。',
 ))
+
+# The defaults these pages fall back to when a dictionary is short. They are the
+# same words the page already shows, so the fallback can never disagree with it.
+I18N['customs'].update(dict(r_desc='描述', r_eff='公报生效日期', r_rate='普通进口税率', s_cif='完税价格'))
+I18N['homzdoctor'].update(dict(cases_title='已保存的病例'))
+I18N['procad'].update(dict(svg_title='ProCAD 剖面', svg_desc='切口轮廓，1 毫米 = 1 单位，俯视。'))
+
