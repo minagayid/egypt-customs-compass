@@ -742,7 +742,14 @@
           button.addEventListener('click', function () { paintStore(row, store, parent); });
           li.appendChild(button); list.appendChild(li);
         });
-        if (autoPick) paintStore(hits[0], store, parent);
+        /* Opening the card on its own is only safe when the typed code names one
+           line: a shorter code is a heading, and opening its first child would
+           answer a question the reader did not ask. */
+        if (autoPick) {
+          var codes = {};
+          hits.forEach(function (r) { codes[r.national_code] = 1; });
+          if (Object.keys(codes).length === 1) paintStore(hits[0], store, parent);
+        }
         setStatus(fmt(L('matches', ''), { n: counted(hits.length, 'matches') }), 'ok');
       })
       .catch(function () { setStatus(L('not_found', ''), 'warn'); });
@@ -752,29 +759,24 @@
     search.addEventListener('keydown', function (event) {
       if (!legacySample && event.key === 'Enter') { event.preventDefault(); lookupStore(); }
     });
-    // Typing is enough: a code of four or more digits searches itself, so a phone
-    // keyboard that never sends Enter is not a dead end. The card from the previous
-    // query is cleared at the same time, so nothing old can pass for an answer.
-    var searchButton = document.createElement('button');
-    searchButton.type = 'button';
-    searchButton.className = 'btn';
-    searchButton.style.marginTop = '8px';
-    searchButton.textContent = LANG === 'ar' ? 'ابحث' : 'Search';
-    searchButton.addEventListener('click', function () {
-      if (!legacySample) lookupStore();
-    });
-    if (search.parentNode) search.parentNode.insertBefore(searchButton, search.nextSibling);
-    var searchTimer = null;
+    var lookupTimer = null;
     search.addEventListener('input', function () {
       if (legacySample) return;
       list.innerHTML = '';
       // The previous code's card must not stay on screen as if it answered this query.
       rateBox.hidden = true; actions.hidden = true; selected = null;
-      var digits = (search.value || '').replace(/\D/g, '');
-      if (digits.length < 4) { setStatus('', ''); return; }
-      setStatus(LANG === 'ar' ? 'بندوّر…' : 'Searching…', '');
-      if (searchTimer) clearTimeout(searchTimer);
-      searchTimer = setTimeout(function () { lookupStore(); }, 350);
+      setStatus('', '');
+      /* A complete code is not a half-typed query. Waiting for Enter here is a
+         step the page never asks for out loud, and a reader who types a full
+         code and sees nothing reads the tool as broken. Look it up once the
+         typing stops; a partial code says what is still needed. */
+      var digits = String(search.value || '').replace(/[^0-9]/g, '');
+      clearTimeout(lookupTimer);
+      if (/^[0-9]{6,10}$/.test(digits)) {
+        lookupTimer = setTimeout(function () { lookupStore(true); }, 300);
+      } else if (String(search.value || '').trim()) {
+        setStatus(L('store_hint', ''), '');
+      }
     });
     fetch('/data/tariffs/index.json', { credentials: 'omit' })
       .then(function (response) { if (!response.ok) throw new Error('no manifest'); return response.json(); })

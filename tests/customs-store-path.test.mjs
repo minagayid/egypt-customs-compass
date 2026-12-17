@@ -76,3 +76,52 @@ test('a reader can pick a published line and put it on the worksheet', async (t)
     server.close();
   }
 });
+
+/* A complete code is a finished question. Before this, the page accepted it and
+   did nothing until Enter, with an empty status line, which reads as a broken
+   tool to anyone typing a code they already know. Typed only, no Enter. */
+test('a complete code opens its line without pressing Enter', async (t) => {
+  const pw = await playwright();
+  if (!pw) return t.skip('playwright-core is not installed');
+  if (!existsSync(CHROME)) return t.skip('no browser at ' + CHROME);
+  if (!existsSync(BUNDLE + '/customs/index.html')) return t.skip('no built bundle at ' + BUNDLE);
+
+  const { createServer } = await import('node:http');
+  const { readFile } = await import('node:fs/promises');
+  const { extname, join } = await import('node:path');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+  const server = createServer(async (req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0]);
+    const file = join(BUNDLE, url.endsWith('/') ? url + 'index.html' : url);
+    try {
+      const body = await readFile(file);
+      res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' });
+      res.end(body);
+    } catch { res.writeHead(404).end('not found'); }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  const browser = await pw.chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+  const page = await browser.newPage();
+  try {
+    await page.goto(base + '/customs/', { waitUntil: 'networkidle' });
+    await page.click('#cc-search');
+    await page.keyboard.type('4819100010', { delay: 30 });
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#cc-r-rate');
+      return el && el.textContent.trim().length > 0;
+    }, { timeout: 10000 });
+    assert.match(await page.textContent('#cc-r-code'), /4819100010/, 'the line that was typed is open');
+    assert.ok((await page.textContent('#cc-status')).trim().length > 0, 'the status line says what happened');
+
+    // A partial code is not a finished question: it must say what is still needed.
+    await page.fill('#cc-search', '4819');
+    await page.waitForTimeout(400);
+    assert.ok((await page.textContent('#cc-status')).trim().length > 0,
+      'a partial code leaves a status line rather than silence');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});

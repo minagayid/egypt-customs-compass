@@ -248,6 +248,19 @@ with ZipFile(argv[1]) as bundle:
              "Unexpected record URL in " + slug)
 
     must(all("vercel.app" not in read(n).lower() for n in html_pages), "Found a Vercel dependency")
+    # A stylesheet belongs in the head. One emitted from the body renders fine on
+    # a fast connection and flashes the page unstyled on a slow one, which no
+    # page audit for claims would catch because nothing on the page is untrue.
+    late = []
+    for n in html_pages:
+        page = read(n)
+        body_at = page.find("<body")
+        if body_at < 0:
+            continue
+        for m in re.finditer(r'<link[^>]+rel="stylesheet"[^>]*>', page[body_at:]):
+            late.append("%s: %s" % (n, m.group(0)[:60]))
+    must(not late, "Stylesheet link inside the body: %s" % late[:3])
+
     must("Disallow: /hub/" in read("robots.txt"), "robots.txt does not hide the hub")
 
 # A language tree may never redirect into another language: a reader who picked
