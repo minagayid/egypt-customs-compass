@@ -1,0 +1,53 @@
+// The two defects QA found on the live build by typing into it at 390 in Arabic:
+// the medicines box came back empty after a reload and after a language switch,
+// and a returning visitor whose case 404s was left on a page with nothing to press.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { medsText, staleCaseAction, staleCaseMessage } from '../atlas-homz/homzdoctor/form-draft.mjs';
+
+test('a medicines value survives as a string', () => {
+  assert.equal(medsText('ibuprofen 400 mg\nwarfarin 5 mg'), 'ibuprofen 400 mg\nwarfarin 5 mg');
+});
+
+test('a medicines value survives as an array', () => {
+  assert.equal(medsText(['ibuprofen 400 mg', 'warfarin 5 mg']), 'ibuprofen 400 mg\nwarfarin 5 mg');
+  assert.equal(medsText(['']), '');
+});
+
+test('a medicines value written in Arabic survives', () => {
+  assert.equal(medsText('وارفارين ٥ مجم\nبنسلين'), 'وارفارين ٥ مجم\nبنسلين');
+});
+
+test('the draft round trip keeps the medicines box exactly as typed', () => {
+  // What the page stores: payload().intake.meds is the textarea's string.
+  const stored = { intake: { story: 'knee pain', meds: 'وارفارين ٥ مجم\nبانادول' } };
+  assert.equal(medsText(stored.intake.meds), 'وارفارين ٥ مجم\nبانادول');
+
+  // And what it reads back after the language switch, where the same value may
+  // arrive as an array from a different code path.
+  const switched = { intake: { story: 'knee pain', meds: ['وارفارين ٥ مجم', 'بانادول'] } };
+  assert.equal(medsText(switched.intake.meds), 'وارفارين ٥ مجم\nبانادول');
+});
+
+test('an absent medicines value is empty, not the word undefined', () => {
+  assert.equal(medsText(undefined), '');
+  assert.equal(medsText(null), '');
+});
+
+test('a 404 on the stored case clears it, and nothing else does', () => {
+  assert.equal(staleCaseAction({ status: 404 }, true), 'clear');
+  assert.equal(staleCaseAction({ status: 500 }, true), 'keep');
+  assert.equal(staleCaseAction({ status: 403 }, true), 'keep');
+  assert.equal(staleCaseAction({ status: 200 }, true), 'keep');
+  assert.equal(staleCaseAction(null, true), 'keep');
+  // Nothing stored means nothing to clear.
+  assert.equal(staleCaseAction({ status: 404 }, false), 'keep');
+});
+
+test('the person is told the case is gone, in their language', () => {
+  assert.match(staleCaseMessage('en'), /no longer on the server/);
+  assert.match(staleCaseMessage('ar'), /مش موجودة على السيرفر/);
+  // And it says what to do next rather than stopping at the bad news.
+  assert.match(staleCaseMessage('en'), /form is open for a new one/);
+});

@@ -4,6 +4,7 @@ import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './re
 import {
   CASES_KEY, CURRENT_KEY, MAX_CASES, addCase, deleteDecision, findCase, makeEntry, removeCase, rowFor, updateStatus,
 } from './cases-list.mjs';
+import { medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
 
 const ar = lang === 'ar';
 
@@ -389,7 +390,11 @@ function restoreDraft() {
   for (const [id, key] of [['hd-worse', 'worse'], ['hd-better', 'better'], ['hd-allergy', 'allergies'], ['hd-history', 'history']]) {
     if ($(id) && intake[key]) $(id).value = intake[key];
   }
-  if ($('hd-meds') && Array.isArray(intake.meds) && intake.meds.length) $('hd-meds').value = intake.meds.join('\n');
+  // The payload stores the medicines box as the string that was typed; an older
+  // draft or another code path may hold an array. Both are the same thing, and
+  // accepting only one of them is why this field came back empty.
+  const meds = medsText(intake.meds);
+  if ($('hd-meds') && meds) $('hd-meds').value = meds;
   if ($('hd-appt') && intake.appointment) $('hd-appt').value = intake.appointment;
   for (const lab of draft.labs || []) addLabRow(lab.name, lab.value, lab.unit, lab.ref_low, lab.ref_high, lab.marker);
   if (STORY && STORY.value) screenStory();
@@ -634,14 +639,28 @@ async function refresh(quiet) {
   if (!quiet) say(lang === 'ar' ? 'بيسأل على المراجعة…' : 'Checking for the review…');
   try {
     const response = await fetch(`/api/homz/case?id=${encodeURIComponent(state.id)}&token=${encodeURIComponent(state.token)}`, { cache: 'no-store' });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.message || 'failed');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const failure = new Error(data.message || 'failed');
+      failure.response = response;
+      throw failure;
+    }
     const changed = !state.record || state.record.status !== data.case.status || state.record.updated_at !== data.case.updated_at;
     showCase(data.case);
     saveCases(updateStatus(loadCases(), data.case.id, data.case.status));
     if (!quiet) say('');
     else if (changed) say(lang === 'ar' ? 'في جديد في الحالة.' : 'The case has an update.');
   } catch (error) {
+    if (staleCaseAction(error && error.response, Boolean(state.id)) === 'clear') {
+      // Expired, deleted, or wiped by a deploy. Say so, forget the dead id, and
+      // put a form in front of the person instead of a page with nothing on it.
+      forget(state.id);
+      try { localStorage.removeItem(KEY); } catch {}
+      state.id = state.token = state.record = null;
+      showForm(false);
+      say(staleCaseMessage(lang), true);
+      return;
+    }
     if (!quiet) say(lang === 'ar' ? 'مش قادر يجيب الحالة دلوقتي.' : 'Could not reach the case right now.', true);
   }
 }
