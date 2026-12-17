@@ -163,7 +163,12 @@ export function readStory(text) {
 
   // Age: only with a possessive or "years old" cue, and never a number the
   // duration rule took.
-  const AGE_CUES = new Set(['عندي', 'عنده', 'عندها', 'عمره', 'عمرها', 'سن', 'عمر']);
+  /* "I am 58" is how most English speakers give an age, and it carries no unit
+     after the number and no Arabic possessive before it, so the cue list has to
+     name the English forms too. Without them a person who wrote one sentence had
+     to open the details block and pick an age band, which is the form we removed. */
+  const AGE_CUES = new Set(['عندي', 'عنده', 'عندها', 'عمره', 'عمرها', 'سن', 'عمر',
+    'am', 'im', 'i\u2019m', "i'm", 'aged', 'age']);
   for (let i = 0; i < words.length; i++) {
     if (used[i] || !/^\d{1,3}$/.test(words[i])) continue;
     const years = Number(words[i]);

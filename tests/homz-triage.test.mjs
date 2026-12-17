@@ -184,3 +184,10 @@ test('a request that does carry text is screened normally', async () => {
   assert.match(data.line, /١٢٣/);
   assert.ok(data.caveat);
 });
+
+// "I am 58" carries no unit after the number and no Arabic possessive before
+// it, and it is how most English speakers give an age. Read it as an age.
+test('reads an English age written as "I am 58"', () => {
+  const read = readStory('I am 58, dry cough for three weeks, about 4 out of 10');
+  assert.equal(read.age?.band, '18-64');
+});
