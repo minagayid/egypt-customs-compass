@@ -95,7 +95,13 @@ export async function onRequestGet({ request }) {
       const box = `${lon - d},${lat - d},${lon + d},${lat + d}`;
       const near = await timedJson(`${NOMINATIM}?q=hospital&format=json&limit=25&bounded=1&viewbox=${box}`, { headers: { 'user-agent': UA } }, 6000);
       const hits = near.ok && Array.isArray(near.data) ? near.data : [];
-      elements = hits.map((h) => ({ lat: Number(h.lat), lon: Number(h.lon), tags: { name: h.display_name ? String(h.display_name).split(',')[0] : h.name } }));
+      const mapped = hits.map((h) => ({ lat: Number(h.lat), lon: Number(h.lon), tags: { name: h.display_name ? String(h.display_name).split(',')[0] : h.name } }));
+      // OpenStreetMap tags plenty of single-room clinics as amenity=hospital, so a
+      // list headed "nearest emergency department" opened with a dermatology
+      // clinic. Those go last, and only if nothing else came back.
+      const clinics = /(عياده|عيادة|clinic|polyclinic|مركز|center|centre|مختبر|\blab\b|صيدليه|صيدلية|pharmacy)/i;
+      const hospitals = mapped.filter((place) => !clinics.test(String(place.tags.name || '')));
+      elements = hospitals.length ? hospitals : mapped;
       if (elements.length) source = 'OpenStreetMap · Nominatim';
     }
 
