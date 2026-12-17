@@ -344,6 +344,11 @@ def demo_customs(t):
       <dt>{t['r_seen']}</dt><dd id="cc-r-seen"></dd>
     </dl>
     <p class="status" id="cc-r-links" style="margin-top:10px"></p>
+    <div id="cc-components" hidden style="margin-top:12px">
+      <h4 style="margin:0 0 6px">{t['comp_title']}</h4>
+      <ul class="dlog" id="cc-components-list"></ul>
+      <p class="status" id="cc-components-note" role="status" aria-live="polite"></p>
+    </div>
   </div>
   <div class="actions" id="cc-actions" hidden>
     <button class="btn small" id="cc-add" type="button">{t['add_line']}</button>
@@ -590,7 +595,7 @@ PROJECTS = [
  dict(key='customs', icon='customs', js='customs.js',
    en=dict(name='Customs Compass', cat='Egyptian tariff lookup', short='Pick a commodity code and read its published import rate.',
      eyebrow='Trade and customs', h1='Customs Compass', lede='Pick a commodity code, read the published rate with the gazette page it came from, and work out the customs value from invoice, freight and insurance. Add the lines of a shipment to one worksheet and take it away as a CSV. No duty total, no checkout.',
-     tags=['Official data', 'No estimate'], t=dict(demo_title='Tariff worksheet', src='customs.gov.eg',
+     tags=['Official data', 'No estimate'], t=dict(comp_title='What the border takes', demo_title='Tariff worksheet', src='customs.gov.eg',
         code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only lines read from the published tariff.',
         dest_label='Importing country',
         eg_note='Egypt: the full published schedule, 8,868 lines across 97 chapters, carrying 17,700 published rates, from the Egyptian Customs Authority, retrieved 17 December 2026. A lookup opens the authority’s own page.',
@@ -638,7 +643,7 @@ PROJECTS = [
         'United States: Harmonized Tariff Schedule of the United States, 2026 Revision 24, effective 1 January 2026, 14,415 lines across 98 chapters, carrying 37,295 published rates (column 2, MFN and preferential printed separately), from the U.S. International Trade Commission. A federal government publication, no copyright claimed in the United States under 17 U.S.C. 105. Chapter 99 lines without a rate of their own are counted and not published, and statistical suffixes inherit their parent line\u2019s rate.'])]),
      ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اختار بند سلعي واقرا سعر استيراده المنشور.',
      eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع صفحة الجريدة اللي جه منها، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. مفيش إجمالي جمارك ومفيش دفع.',
-     tags=['بيانات رسمية', 'من غير تقدير'], t=dict(demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
+     tags=['بيانات رسمية', 'من غير تقدير'], t=dict(comp_title='اللي الحدود بتاخده', demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
         code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
         dest_label='بلد الاستيراد',
         eg_note='مصر: التعريفة المنشورة كاملة، ٨٨٦٨ بند في ٩٧ فصل، فيهم ١٧٧٠٠ سعر منشور، من مصلحة الجمارك المصرية، اتقرت في ١٧ ديسمبر ٢٠٢٦. الاستعلام بيفتح صفحة المصلحة نفسها.',
@@ -1219,6 +1224,26 @@ I18N['innovator']['ar'].update(dict(
     cl_src_needed='اكتب كام كلمة بحث عامة الأول.',
     cl_src_short='استخدم من كلمتين لتمانية كلمات قصيرة، مش وصف للاختراع.',
     cl_src_fail='بحث المصادر مجاوبش، فمفيش حاجة اتضافت.',
+))
+
+# The customs store prints five components; these name them for the reader.
+I18N['customs']['en'].update(dict(
+    comp_title='What the border takes',
+    comp_pref='Preferential duty',
+    comp_table='Schedule tax',
+    comp_fixed='Fixed charge',
+    comp_safeguard='Safeguard duty',
+    comp_excluded='This line’s rate is not in the tariff we hold, so there is no total. Excluded: ',
+    comp_needs='This line needs {v} before any number can be given.',
+))
+I18N['customs']['ar'].update(dict(
+    comp_title='اللي الحدود بتاخده',
+    comp_pref='ضريبة وارد تفضيلية',
+    comp_table='ضريبة الجدول',
+    comp_fixed='رسم ثابت',
+    comp_safeguard='رسم وقائي',
+    comp_excluded='سعر البند ده مش في التعريفة اللي معانا، فمفيش إجمالي. المستبعد: ',
+    comp_needs='البند ده محتاج {v} قبل أي رقم.',
 ))
 
 # The defaults these pages fall back to when a dictionary is short. They are the

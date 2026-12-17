@@ -558,10 +558,55 @@
   /* These two values stay in English in both languages, because they are the publisher's
      own wording for a rate's scope and status, and a mixed-direction sentence is exactly
      where a customs rate gets misread. */
+  /* The store prints five components, not two. The category name is ours and the
+     label beside it is the authority's own Arabic, because a chamber levy or a
+     ministry's charge is something an importer recognises in Arabic and a
+     translation of it would be our word for their money. */
   function componentText(row) {
-    if (row.component === 'duty') return L('comp_duty', 'Import duty');
+    if (row.component === 'duty') {
+      return row.regime === 'preferential' ? L('comp_pref', 'Preferential duty') : L('comp_duty', 'Import duty');
+    }
     if (row.component === 'vat') return L('comp_vat', 'VAT');
+    if (row.component === 'table_tax') return L('comp_table', 'Schedule tax');
+    if (row.component === 'fixed_charge') return L('comp_fixed', 'Fixed charge');
+    if (row.component === 'safeguard') return L('comp_safeguard', 'Safeguard duty');
     return row.component || '';
+  }
+  var COMPONENT_ORDER = { duty: 0, table_tax: 1, fixed_charge: 2, safeguard: 3, vat: 4 };
+  /* Every component the line prints, in the order the money is charged: duty,
+     schedule tax, fixed charge, safeguard, then VAT last because it is charged
+     on the rest. A line we cannot total says so instead of showing a number. */
+  function componentsHtml(rows, code) {
+    var mine = rows.filter(function (r) { return r.national_code === code; });
+    if (!mine.length) return null;
+    mine.sort(function (a, b) {
+      var oa = COMPONENT_ORDER[a.component], ob = COMPONENT_ORDER[b.component];
+      return (oa === undefined ? 9 : oa) - (ob === undefined ? 9 : ob);
+    });
+    var excluded = [], needs = [], out = [], seen = {};
+    mine.forEach(function (row) {
+      (row.completeness_detail || []).forEach(function (d) {
+        /* Duty and VAT rows of one line carry the same excluded charge, so name it once. */
+        if (d && d.state === 'excluded' && !seen[d.code + '|' + (d.label_ar || '')]) {
+          seen[d.code + '|' + (d.label_ar || '')] = 1;
+          excluded.push(d);
+        }
+      });
+      (row.requires_input || []).forEach(function (k) { if (needs.indexOf(k) === -1) needs.push(k); });
+      var label = '<b>' + esc(componentText(row)) + '</b>';
+      var authority = row.component_label_ar
+        ? ' <span dir="rtl" lang="ar">' + esc(row.component_label_ar) + '</span>' : '';
+      var agreement = (row.regime === 'preferential' && row.origin_scope)
+        ? ' <span dir="rtl" lang="ar">' + esc(row.origin_scope) + '</span>' : '';
+      var rate = row.rate_bps === null || row.rate_bps === undefined
+        ? '<span dir="rtl" lang="ar">' + esc(row.raw_rate_text || '') + '</span>' : esc(rateText(row));
+      var note = row.base_note_ar
+        ? '<br><span class="sub" dir="rtl" lang="ar" style="font-size:11.5px">' + esc(row.base_note_ar) + '</span>' : '';
+      var cond = row.condition_ar
+        ? '<br><span class="sub" dir="rtl" lang="ar" style="font-size:11.5px">' + esc(row.condition_ar) + '</span>' : '';
+      out.push('<li>' + label + authority + agreement + ' · ' + rate + note + cond + '</li>');
+    });
+    return { list: out.join(''), excluded: excluded, needs: needs };
   }
   function originText(row) {
     var scope = String(row.origin_scope || '').trim();
@@ -642,7 +687,41 @@
     }) + (cover.tag ? ' ' + fmt(L('source_tag', ''), { tag: bdi(cover.tag) }) : '');
     setStatus(L('store_hint', ''), '');
   }
-  function paintStore(row, store, parent) {
+  function paintComponents(rows, code) {
+    var box = document.getElementById('cc-components');
+    var list = document.getElementById('cc-components-list');
+    var note = document.getElementById('cc-components-note');
+    if (!box || !list || !note) return;
+    var built = rows ? componentsHtml(rows, code) : null;
+    if (!built) { box.hidden = true; return; }
+    box.hidden = false;
+    list.innerHTML = built.list;
+    note.textContent = '';
+    note.setAttribute('data-state', '');
+    /* Rule: a line that needs a fact refuses rather than assuming it. A car levy
+       at the wrong engine bracket is the worst number this page could print. */
+    if (built.needs.length) {
+      /* The store names the fact it wants as a key; the reader gets words. */
+      var words = built.needs.map(function (k) {
+        return k === 'engine_capacity_cc' ? 'engine capacity (cc)' : String(k).replace(/_/g, ' ');
+      });
+      note.textContent = fmt(L('comp_needs', 'This line needs {v} before any number can be given.'),
+        { v: words.join(', ') });
+      note.setAttribute('data-state', 'warn');
+      return;
+    }
+    /* Rule: a line whose rate we do not hold shows no total, and names what is
+       missing instead of footnoting it. */
+    if (built.excluded.length) {
+      var named = built.excluded.map(function (d) {
+        return (d.label_ar || '') + (d.code ? ' (' + d.code + ')' : '');
+      }).join('، ');
+      note.innerHTML = esc(L('comp_excluded', 'This line’s rate is not in the tariff we hold, so there is no total. Excluded: ')) +
+        '<span dir="rtl" lang="ar">' + esc(named) + '</span>';
+      note.setAttribute('data-state', 'warn');
+    }
+  }
+  function paintStore(row, store, parent, rows) {
     rateBox.hidden = false;
     LTR_FIELDS.forEach(function (id) {
       var el = document.getElementById(id);
@@ -670,6 +749,7 @@
     if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
     html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
     document.getElementById('cc-r-links').innerHTML = html;
+    paintComponents(rows, row.national_code);
     /* The worksheet belongs to this mode too. The add button and the CSV work
        from the picked line, so picking one has to set the same record the
        sample path sets and show the controls that use it. Hiding them here is
@@ -739,7 +819,7 @@
             esc(componentText(row)) + ' · ' + esc(rateText(row)) + ' · ' + esc(row.regime || '') +
             '<br><span style="font-size:11.5px;opacity:.85">' + originHtml(row) +
             ' · ' + esc(when) + '</span>';
-          button.addEventListener('click', function () { paintStore(row, store, parent); });
+          button.addEventListener('click', function () { paintStore(row, store, parent, rows); });
           li.appendChild(button); list.appendChild(li);
         });
         /* Opening the card on its own is only safe when the typed code names one
@@ -748,7 +828,7 @@
         if (autoPick) {
           var codes = {};
           hits.forEach(function (r) { codes[r.national_code] = 1; });
-          if (Object.keys(codes).length === 1) paintStore(hits[0], store, parent);
+          if (Object.keys(codes).length === 1) paintStore(hits[0], store, parent, rows);
         }
         setStatus(fmt(L('matches', ''), { n: counted(hits.length, 'matches') }), 'ok');
       })

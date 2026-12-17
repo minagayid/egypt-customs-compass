@@ -225,7 +225,7 @@ PROJECTS['customs'] = dict(name='सीमा शुल्क कम्पास
   eyebrow='व्यापार और सीमा शुल्क', h1='सीमा शुल्क कम्पास',
   lede='माल का कोड चुनें, उसकी प्रकाशित दर उसी गजट पृष्ठ के साथ पढ़ें जहाँ से वह ली गई है, और चालान, ढुलाई और बीमा से सीमा शुल्क मूल्य निकालें। खेप की पंक्तियों को एक वर्कशीट में जोड़ें और उसे CSV में ले जाएँ। कोई अंतिम शुल्क नहीं और कोई कैश काउंटर नहीं।',
   tags=['आधिकारिक डेटा', 'कोई अनुमान नहीं'],
-  t=dict(demo_title='टैरिफ़ वर्कशीट', src='customs.gov.eg',
+  t=dict(comp_title='सीमा पर क्या लगता है', demo_title='टैरिफ़ वर्कशीट', src='customs.gov.eg',
      code_label='माल का कोड', code_ph='सत्यापित कोड चुनें', code_hint='केवल वे पंक्तियाँ जो प्रकाशित टैरिफ़ में पढ़ी गई हैं।',
      inv='चालान मूल्य (EGP)', frt='ढुलाई (EGP)', ins='बीमा (EGP)',
      rate_title='इस कोड की प्रकाशित दर', r_code='कोड', r_desc='विवरण', r_rate='सामान्य आयात दर',
@@ -524,3 +524,13 @@ I18N['customs'].update(dict(r_desc='विवरण', r_eff='गजट से �
 I18N['homzdoctor'].update(dict(cases_title='सेव किए गए केस'))
 I18N['procad'].update(dict(svg_title='ProCAD काट', svg_desc='कट की रूपरेखा, 1 मिमी = 1 इकाई, ऊपर से देखी गई।'))
 
+# The customs store prints five components; these name them for the reader.
+I18N['customs'].update(dict(
+    comp_title='सीमा पर क्या लगता है',
+    comp_pref='तरजीही शुल्क',
+    comp_table='तालिका कर',
+    comp_fixed='निश्चित शुल्क',
+    comp_safeguard='संरक्षण शुल्क',
+    comp_excluded='इस पंक्ति की दर हमारे पास के टैरिफ़ में नहीं है, इसलिए कोई कुल नहीं। शामिल नहीं: ',
+    comp_needs='कोई भी संख्या देने से पहले इस पंक्ति के लिए {v} चाहिए।',
+))

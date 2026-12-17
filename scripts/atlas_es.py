@@ -226,7 +226,7 @@ PROJECTS['customs'] = dict(name='Brújula aduanera', cat='Consulta del arancel e
   eyebrow='Comercio y aduanas', h1='Brújula aduanera',
   lede='Elige un código de mercancía, lee el tipo publicado con la página del boletín de la que sale y calcula el valor en aduana a partir de la factura, el transporte y el seguro. Añade las líneas de un envío a una hoja de trabajo y llévatela en CSV. Sin total de derechos y sin caja de pago.',
   tags=['Datos oficiales', 'Sin estimaciones'],
-  t=dict(demo_title='Hoja de trabajo arancelaria', src='customs.gov.eg',
+  t=dict(comp_title='Lo que cobra la frontera', demo_title='Hoja de trabajo arancelaria', src='customs.gov.eg',
      code_label='Código de mercancía', code_ph='Elige un código verificado', code_hint='Solo líneas leídas del arancel publicado.',
      inv='Valor de la factura (EGP)', frt='Transporte (EGP)', ins='Seguro (EGP)',
      rate_title='Tipo publicado para este código', r_code='Código', r_desc='Descripción', r_rate='Tipo de importación ordinario',
@@ -525,3 +525,13 @@ I18N['customs'].update(dict(r_desc='Descripción', r_eff='Boletín vigente desde
 I18N['homzdoctor'].update(dict(cases_title='Casos guardados'))
 I18N['procad'].update(dict(svg_title='Sección de ProCAD', svg_desc='Contorno del corte, 1 mm = 1 unidad, visto desde arriba.'))
 
+# The customs store prints five components; these name them for the reader.
+I18N['customs'].update(dict(
+    comp_title='Lo que cobra la frontera',
+    comp_pref='Derecho preferencial',
+    comp_table='Impuesto de tabla',
+    comp_fixed='Cargo fijo',
+    comp_safeguard='Derecho de salvaguardia',
+    comp_excluded='El tipo de esta línea no está en el arancel que tenemos, así que no hay total. Excluido: ',
+    comp_needs='Esta línea necesita {v} antes de dar cualquier cifra.',
+))

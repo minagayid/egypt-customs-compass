@@ -225,7 +225,7 @@ PROJECTS['customs'] = dict(name='海关指南针', cat='埃及关税税率',
   eyebrow='贸易与海关', h1='海关指南针',
   lede='选择商品编码，连同它出自的那一页公报一起读取已公布的税率，再用发票、运费和保险算出完税价格。把货运行拼成一张工作表，导出为 CSV。不给应缴税额，也没有收银台。',
   tags=['官方数据', '不作估算'],
-  t=dict(demo_title='关税工作表', src='customs.gov.eg',
+  t=dict(comp_title='边境收取什么', demo_title='关税工作表', src='customs.gov.eg',
      code_label='商品编码', code_ph='选择已核对的编码', code_hint='只包含从已公布税则中读到的行。',
      inv='发票金额（EGP）', frt='运费（EGP）', ins='保险（EGP）',
      rate_title='该编码的已公布税率', r_code='编码', r_desc='描述', r_rate='普通进口税率',
@@ -524,3 +524,13 @@ I18N['customs'].update(dict(r_desc='描述', r_eff='公报生效日期', r_rate=
 I18N['homzdoctor'].update(dict(cases_title='已保存的病例'))
 I18N['procad'].update(dict(svg_title='ProCAD 剖面', svg_desc='切口轮廓，1 毫米 = 1 单位，俯视。'))
 
+# The customs store prints five components; these name them for the reader.
+I18N['customs'].update(dict(
+    comp_title='边境收取什么',
+    comp_pref='优惠关税',
+    comp_table='表列税',
+    comp_fixed='固定收费',
+    comp_safeguard='保障措施关税',
+    comp_excluded='这一行的税率不在我们持有的税则里，所以没有合计。未计入：',
+    comp_needs='这一行需要 {v} 才能给出任何数字。',
+))

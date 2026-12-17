@@ -227,7 +227,7 @@ PROJECTS['customs'] = dict(name='Zollkompass', cat='Ägyptischer Zolltarif',
   eyebrow='Handel und Zoll', h1='Zollkompass',
   lede='Wählen Sie eine Warennummer, lesen Sie den veröffentlichten Satz mit der Amtsblattseite, aus der er stammt, und berechnen Sie den Zollwert aus Rechnung, Fracht und Versicherung. Fassen Sie die Positionen einer Sendung in einem Arbeitsblatt zusammen und nehmen Sie es als CSV mit. Kein Zollbetrag insgesamt, keine Kasse.',
   tags=['Amtliche Daten', 'Keine Schätzung'],
-  t=dict(demo_title='Zolltarif-Arbeitsblatt', src='customs.gov.eg',
+  t=dict(comp_title='Was die Grenze erhebt', demo_title='Zolltarif-Arbeitsblatt', src='customs.gov.eg',
      code_label='Warennummer', code_ph='Geprüfte Nummer wählen', code_hint='Nur Positionen aus dem veröffentlichten Tarif.',
      inv='Rechnungswert (EGP)', frt='Fracht (EGP)', ins='Versicherung (EGP)',
      rate_title='Veröffentlichter Satz für diese Nummer', r_code='Nummer', r_desc='Beschreibung', r_rate='Ordentlicher Einfuhrzollsatz',
@@ -526,3 +526,13 @@ I18N['customs'].update(dict(r_desc='Beschreibung', r_eff='Amtsblatt gültig ab',
 I18N['homzdoctor'].update(dict(cases_title='Gespeicherte Fälle'))
 I18N['procad'].update(dict(svg_title='ProCAD-Schnitt', svg_desc='Umriss des Schnitts, 1 mm = 1 Einheit, von oben gesehen.'))
 
+# The customs store prints five components; these name them for the reader.
+I18N['customs'].update(dict(
+    comp_title='Was die Grenze erhebt',
+    comp_pref='Präferenzzoll',
+    comp_table='Tabellensteuer',
+    comp_fixed='Festgebühr',
+    comp_safeguard='Schutzmaßnahmenzoll',
+    comp_excluded='Der Satz dieser Position steht nicht im vorliegenden Tarif, daher gibt es keine Summe. Ausgenommen: ',
+    comp_needs='Diese Position braucht {v}, bevor eine Zahl möglich ist.',
+))
