@@ -48,6 +48,13 @@ def routes_in(zf):
     return routes
 
 
+NOTICE = 'class="hero notice-page"'
+
+
+def is_notice(zf, name):
+    return NOTICE in zf.read(name).decode('utf-8', 'ignore')
+
+
 def main(argv):
     if len(argv) != 2:
         raise SystemExit('usage: check-route-languages.py <bundle.zip>')
@@ -55,27 +62,40 @@ def main(argv):
     routes = routes_in(zf)
     pages = sum(len(v) for v in routes.values())
 
-    full, partial, exempt = [], [], []
+    with_tool, as_notice, partial, exempt = [], [], [], []
     for base in sorted(routes):
         have = routes[base]
         if base in EXEMPT:
             exempt.append((base, sorted(have), EXEMPT[base]))
-        elif len(have) == len(LANGS):
-            full.append(base)
+            continue
+        missing = [l for l in LANGS if l not in have]
+        notices = [l for l, n in sorted(have.items()) if is_notice(zf, n)]
+        if missing:
+            partial.append((base, missing))
+        elif notices:
+            as_notice.append((base, notices))
         else:
-            partial.append((base, sorted(have)))
+            with_tool.append(base)
 
-    print('%d routes, %d pages, %d languages' % (len(routes), pages, len(LANGS)))
-    print('%d routes in all %d languages' % (len(full), len(LANGS)))
+    # Four categories, each counted on its own. There is no single number that
+    # stands for "languages": a route answered by a notice and a route answered
+    # by the tool are different facts, and the clinical routes are a decision.
+    print('%d routes, %d pages, %d languages in the build' % (len(routes), pages, len(LANGS)))
+    print('%d routes in all %d languages with the tool: %s'
+          % (len(with_tool), len(LANGS), ', '.join('/%s/' % b.strip('/') if b.strip('/') else '/' for b in with_tool)))
+    print('%d route(s) in all %d languages, but as a notice in some of them:'
+          % (len(as_notice), len(LANGS)))
+    for base, notices in as_notice:
+        print('    /%s/ is the tool in the rest, and a notice in %s' % (base.strip('/'), ', '.join(notices)))
+    print('%d clinical route(s) in English and Arabic by decision:' % len(exempt))
     for base, have, why in exempt:
-        print('exempt  /%s  %s  (%s)' % (base, ', '.join(have), why))
+        print('    /%s/  %s  (%s)' % (base.strip('/'), ', '.join(have), why))
     if partial:
-        for base, have in partial:
-            missing = [l for l in LANGS if l not in have]
-            print('FAIL    /%s is missing %s' % (base, ', '.join(missing)))
+        for base, missing in partial:
+            print('FAIL    /%s is missing %s' % (base.strip('/'), ', '.join(missing)))
         return 1
-    print('PASS: every route the build emits is served in every language, '
-          'except the %d that say why above' % len(exempt))
+    print('PASS: every route the build emits answers in every language, in the category it '
+          'belongs to above')
     return 0
 
 

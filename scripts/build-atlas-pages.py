@@ -1234,7 +1234,9 @@ NOTICE = {
 
 def notice_page(lang, p):
     n = NOTICE[lang]
-    body = ('<div class="wrap">\n<section class="hero"><span class="eyebrow">%s</span>'
+    # The hero carries a marker so the route checker can tell a notice from the
+    # tool itself: the same route answered in a language is two different facts.
+    body = ('<div class="wrap">\n<section class="hero notice-page"><span class="eyebrow">%s</span>'
             '<h1>%s</h1><p class="lede">%s</p>'
             '<div class="actions"><a class="btn" href="/innovator/">%s</a>'
             '<a class="btn ghost" href="%s/">%s</a></div>\n</section></div>'
