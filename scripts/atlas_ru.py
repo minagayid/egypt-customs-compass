@@ -565,4 +565,5 @@ I18N['customs'].update(dict(
 
 I18N['customs'].update(dict(comp_input_cc='объём двигателя (cc)', comp_brackets='Ставки по объёму двигателя: {v}'))
 I18N['customs'].update(dict(ask_total='{total} при таможенной стоимости {value} ({pct}%)'))
+I18N['customs'].update(dict(ask_partial='Часть сборов по этой строке рассчитать не удалось, поэтому это сумма на данный момент.'))
 I18N['customs'].update(dict(origin_under='ставка по'))

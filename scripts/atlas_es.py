@@ -566,4 +566,5 @@ I18N['customs'].update(dict(
 
 I18N['customs'].update(dict(comp_input_cc='la cilindrada (cc)', comp_brackets='Tramos según la cilindrada: {v}'))
 I18N['customs'].update(dict(ask_total='{total} sobre un valor en aduana de {value} ({pct}%)'))
+I18N['customs'].update(dict(ask_partial='Algunos cargos de esta línea no se pudieron calcular, así que esto es lo calculado hasta ahora.'))
 I18N['customs'].update(dict(origin_under='tasa según'))

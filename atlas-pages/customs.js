@@ -1024,11 +1024,15 @@
          every charge in the authority's own words. */
       var est = answer.estimate || {};
       if (LANG === 'ar' && est.customs_value != null) {
-        head.textContent = fmt(L('ask_total', ''), {
-          total: bdi(moneyText(est.total, est.currency)),
+        /* innerHTML, because bdi() is markup: the numbers stay left to right
+           inside an Arabic sentence. A total that could not price every charge
+           on the line says so in the same breath. */
+        var totalAr = fmt(L('ask_total', ''), {
+          total: bdi(moneyText(est.total_charges, est.currency)),
           value: bdi(moneyText(est.customs_value, est.currency)),
           pct: bdi(est.total_percent_of_customs_value != null ? est.total_percent_of_customs_value + '%' : '—')
         });
+        head.innerHTML = totalAr + (est.complete === false ? ' ' + esc(L('ask_partial', '')) : '');
       } else {
         head.textContent = answer.headline || '';
       }
