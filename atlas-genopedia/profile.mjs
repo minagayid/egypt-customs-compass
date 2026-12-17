@@ -1,11 +1,7 @@
 import {copy,languages} from './locales.mjs';
 const main=document.querySelector('main'), url=new URL(location.href);
 const initial=url.searchParams.get('protein')||'';
-const pageLang=(document.documentElement.lang||'en').slice(0,2);
-let lang=Object.hasOwn(copy,url.searchParams.get('lang'))?url.searchParams.get('lang'):(Object.hasOwn(copy,pageLang)?pageLang:'en');
-// The stylesheet link sits inside the section this module replaces, so it has to
-// be put where it cannot be removed with the content.
-if(!document.head.querySelector('link[href*="profile.css"]')){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='/genopedia/profile.css';document.head.appendChild(sheet);}
+let lang=Object.hasOwn(copy,url.searchParams.get('lang'))?url.searchParams.get('lang'):'en';
 let query=initial, selected='', coverage=null, result=null, profile=null, phase='idle', generation=0;
 let yaw=24,pitch=-18;
 const NS='http://www.w3.org/2000/svg';

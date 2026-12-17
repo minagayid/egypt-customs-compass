@@ -358,7 +358,7 @@
     sheet.forEach(function (row, i) {
       var li = document.createElement('li');
       li.innerHTML = '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
-        '<span class="srate">' + row.rate + '%</span>' +
+        '<span class="srate">' + esc(row.rateLabel != null ? row.rateLabel : row.rate + '%') + '</span>' +
         '<input class="sval" type="number" inputmode="decimal" min="0" step="0.01" value="' + Number(row.cif || 0).toFixed(2) +
         '" aria-label="' + esc(L('s_cif', 'Customs value')) + '"></div>' +
         '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>';
@@ -382,7 +382,8 @@
   function sheetCsv() {
     var rows = [['code', 'description', 'published_rate_percent', 'customs_value_egp', 'gazette_year', 'gazette_page', 'effective_from']];
     sheet.forEach(function (row) {
-      rows.push([row.code, row.en, String(row.rate), row.cif.toFixed(2), String(row.year), String(row.page), row.eff]);
+      var rate = Number(row.rate) > 0 ? String(row.rate) : String(row.rateLabel == null ? row.rate : row.rateLabel);
+      rows.push([row.code, row.en, rate, row.cif.toFixed(2), String(row.year), String(row.page), row.eff]);
     });
     var total = sheet.reduce(function (a, r) { return a + r.cif; }, 0);
     rows.push(['', 'TOTAL customs value (duty not calculated)', '', total.toFixed(2), '', '', '']);
@@ -395,7 +396,7 @@
     var lines = ['Atlas Workbench · Customs Compass worksheet · ' + new Date().toISOString().slice(0, 10), ''];
     if (selected) {
       lines.push('Commodity code: ' + selected.code + ' — ' + label(selected));
-      lines.push('Published ordinary import rate: ' + selected.rate + '%');
+      lines.push('Published ordinary import rate: ' + (selected.rateLabel != null ? selected.rateLabel : selected.rate + '%'));
       lines.push('Gazette: ' + selected.year + ', page ' + selected.page + ', effective ' + selected.eff);
       lines.push('Rate read on: 2026-12-12');
       lines.push('Tariff record: ' + tariffUrl(selected));
@@ -425,7 +426,8 @@
     var cif = num(inv) + num(frt) + num(ins);
     sheet = (function () { try { var v = JSON.parse(localStorage.getItem(SHEET) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
     sheet.push({ code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
-                 year: selected.year, page: selected.page, eff: selected.eff, cif: cif });
+                 rateLabel: selected.rateLabel, year: selected.year, page: selected.page,
+                 eff: selected.eff, cif: cif });
     saveSheet(); sheetRows();
     status.textContent = L('added', 'Line added to the worksheet.'); status.setAttribute('data-state', 'ok');
   });
@@ -649,7 +651,22 @@
     if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
     html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
     document.getElementById('cc-r-links').innerHTML = html;
-    actions.hidden = true;
+    /* The worksheet belongs to this mode too. The add button and the CSV work
+       from the picked line, so picking one has to set the same record the
+       sample path sets and show the controls that use it. Hiding them here is
+       what left the worksheet on the page and out of reach. */
+    selected = {
+      code: row.national_code,
+      en: row.label_en || '',
+      ar: row.label_ar || '',
+      rate: row.method === 'ad_valorem' ? row.rate_bps / 100 : 0,
+      rateLabel: rateText(row),
+      year: '',
+      page: '',
+      eff: row.effective_from || '',
+      cif: 0
+    };
+    actions.hidden = false;
   }
   function lookupStore(autoPick) {
     var store = storeFor(mode);
