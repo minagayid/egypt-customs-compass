@@ -9,6 +9,51 @@
   var LOC = { es: 'es-ES', de: 'de-DE', fr: 'fr-FR', ru: 'ru-RU', hi: 'hi-IN', 'zh-hans': 'zh-Hans-CN' }[document.documentElement.lang] || 'en-US';
   function n1(v) { return Number(v).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
   function n0(v) { return Math.round(Number(v)).toLocaleString(LOC); }
+  /* ---- what the three numbers are called, and which way a section is cut ----
+     With no finish line in the file there is no anatomical axis to find, so the
+     labels are the file's own extents and the section is cut along a named file
+     axis. With a finish line, the crown axis is the normal of its best-fit
+     plane and the section is cut perpendicular to that. */
+  var LANG = (document.documentElement.lang || 'en').toLowerCase();
+  var WORDS = {
+    'en':      { ext: ['X extent', 'Y extent', 'Z extent'], noMargin: 'cut ⟂ file Y · not clinical', margin: 'cut ⟂ finish line' },
+    'ar':      { ext: ['امتداد X', 'امتداد Y', 'امتداد Z'], noMargin: 'قطع ⟂ محور Y · ليس سريريًا', margin: 'قطع ⟂ خط الإنهاء' },
+    'fr':      { ext: ['étendue X', 'étendue Y', 'étendue Z'], noMargin: 'coupe ⟂ axe Y · non clinique', margin: 'coupe ⟂ ligne de finition' },
+    'es':      { ext: ['extensión X', 'extensión Y', 'extensión Z'], noMargin: 'corte ⟂ eje Y · no clínico', margin: 'corte ⟂ línea de terminación' },
+    'de':      { ext: ['Ausdehnung X', 'Ausdehnung Y', 'Ausdehnung Z'], noMargin: 'Schnitt ⟂ Datei-Y · nicht klinisch', margin: 'Schnitt ⟂ Präparationsgrenze' },
+    'ru':      { ext: ['протяжённость X', 'протяжённость Y', 'протяжённость Z'], noMargin: 'срез ⟂ ось Y · не клинический', margin: 'срез ⟂ граница препарирования' },
+    'hi':      { ext: ['X विस्तार', 'Y विस्तार', 'Z विस्तार'], noMargin: 'कट ⟂ फ़ाइल Y · नैदानिक नहीं', margin: 'कट ⟂ फ़िनिश लाइन' },
+    'zh-hans': { ext: ['X 范围', 'Y 范围', 'Z 范围'], noMargin: '截面 ⟂ 文件 Y 轴 · 非临床', margin: '截面 ⟂ 预备体边缘' }
+  };
+  var AXW = WORDS[LANG] || WORDS['en'];
+  function setLabel(i, text) {
+    var id = ['pc-w', 'pc-h', 'pc-d'][i];
+    var el = document.getElementById(id);
+    if (!el || !el.parentNode) return;
+    var lab = el.parentNode.nextElementSibling;
+    if (lab) lab.textContent = text;
+  }
+  function unit(a) { var l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  /* Area-weighted normal of a closed loop of points: the finish line's plane. */
+  function loopNormal(pts) {
+    var c = [0, 0, 0], i;
+    for (i = 0; i < pts.length; i++) { c[0] += pts[i][0]; c[1] += pts[i][1]; c[2] += pts[i][2]; }
+    c = [c[0] / pts.length, c[1] / pts.length, c[2] / pts.length];
+    var n = [0, 0, 0];
+    for (i = 0; i < pts.length; i++) {
+      var p = sub(pts[i], c), q = sub(pts[(i + 1) % pts.length], c);
+      var x = cross(p, q);
+      n[0] += x[0]; n[1] += x[1]; n[2] += x[2];
+    }
+    if (len(n) < 1e-12) return null;
+    return unit(n);
+  }
+  function frameFrom(n) {
+    var ref = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+    var u = unit(cross(ref, n));
+    return { n: n, u: u, w: unit(cross(n, u)) };
+  }
+
   var cv = document.getElementById('pc-canvas');
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
@@ -42,6 +87,9 @@
   }
 
   var verts0 = verts.slice(), tris0 = tris.slice();
+  /* The example crown's own cervical edge: the ring at h = 0. Passing it as a
+     finish line makes the demo exercise the margin path. */
+  var exampleRim = verts.slice(0, NU).map(function (p) { return p.slice(); });
   var state = { verts: verts, tris: tris, draw: verts, scale: 1, name: 'example', minY: 0, maxY: 0, height: 0 };
 
   /* ---- measurements from the mesh itself ---- */
@@ -89,7 +137,7 @@
     return res;
   }
   function sliceOnce(planeY) {
-    var v = state.verts, tr = state.tris, segs = [];
+    var v = state.frameVerts || state.verts, tr = state.tris, segs = [];
     var EPS = 1e-9;
     function cut(A, B) {
       var da = A[1] - planeY, db = B[1] - planeY;
@@ -158,24 +206,42 @@
     put('pc-slice-perim', n1(res.perimeter));
     put('pc-slice-wd', res.loops.length ? n1(res.width) + ' × ' + n1(res.depth) : '–');
     var badge = document.getElementById('pc-section-badge');
-    if (badge) badge.textContent = L('section_at', 'section at') + ' ' + n1(hmm) + ' mm';
+    if (badge) badge.textContent = L('section_at', 'section at') + ' ' + n1(hmm) + ' mm' + (state.sliceNote ? ' \u00b7 ' + state.sliceNote : '');
     drawSection();
     var exact = document.getElementById('pc-slice-mm');
     if (exact && document.activeElement !== exact) exact.value = hmm.toFixed(1);
   }
 
-  function apply(v, tr, name) {
+  function apply(v, tr, name, margin) {
     var m = measure(v, tr);
+    var axis = (margin && margin.length >= 3) ? loopNormal(margin) : null;
+    if (axis) {
+      var c0 = [(m.minX + m.maxX) / 2, (m.minY + m.maxY) / 2, (m.minZ + m.maxZ) / 2];
+      if (dot(axis, sub(c0, margin[0])) < 0) axis = [-axis[0], -axis[1], -axis[2]];
+      var fr = frameFrom(axis);
+      state.frameVerts = v.map(function (p) { return [dot(p, fr.u), dot(p, fr.n), dot(p, fr.w)]; });
+      state.sliceNote = AXW.margin;
+      state.labelWords = [L('m1', 'Crown width'), L('m2', 'Crown height'), L('m3', 'Depth')];
+      setLabel(0, state.labelWords[0]); setLabel(1, state.labelWords[1]); setLabel(2, state.labelWords[2]);
+    } else {
+      state.frameVerts = v;
+      state.sliceNote = AXW.noMargin;
+      state.labelWords = AXW.ext.slice();
+      setLabel(0, AXW.ext[0]); setLabel(1, AXW.ext[1]); setLabel(2, AXW.ext[2]);
+    }
+    var f = measure(state.frameVerts, tr);
+    state.hasMargin = !!axis;
+    state.marginCount = axis ? margin.length : 0;
     var cx = (m.minX + m.maxX) / 2, cy = (m.minY + m.maxY) / 2, cz = (m.minZ + m.maxZ) / 2;
     state.draw = v.map(function (p) { return [p[0] - cx, p[1] - cy, p[2] - cz]; });
     state.verts = v; state.tris = tr; state.name = name;
-    state.minY = m.minY; state.maxY = m.maxY; state.height = m.maxY - m.minY;
+    state.minY = f.minY; state.maxY = f.maxY; state.height = f.maxY - f.minY;
     state.center = [cx, cy, cz];
     var extent = Math.max(m.maxX - m.minX, m.maxY - m.minY, m.maxZ - m.minZ) || 1;
     state.scale = 1 / extent;
-    put('pc-w', n1(m.maxX - m.minX));
-    put('pc-h', n1(m.maxY - m.minY));
-    put('pc-d', n1(m.maxZ - m.minZ));
+    put('pc-w', n1(f.maxX - f.minX));
+    put('pc-h', n1(f.maxY - f.minY));
+    put('pc-d', n1(f.maxZ - f.minZ));
     put('pc-tris', tr.length.toLocaleString(LOC));
     put('pc-vol', n0(m.vol));
     put('pc-area', n0(m.area));
@@ -192,7 +258,7 @@
     if (badge) badge.textContent = (name && name !== 'example') ? name : (badge.getAttribute('data-example') || '');
     paintSlice();
   }
-  apply(verts, tris, 'example');
+  apply(verts, tris, 'example', exampleRim);
 
   /* ---- render ---- */
   var yaw = -0.55, pitch = 0.38, zoom = 1, spin = false, raf = null;
@@ -470,9 +536,9 @@
     lines.push('File: ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name));
     lines.push('Read ' + new Date().toISOString().slice(0, 10) + ' · units: millimetres (STL convention)');
     lines.push('');
-    lines.push(L('m1', 'Crown width') + ': ' + (document.getElementById('pc-w') || {}).textContent + ' mm');
-    lines.push(L('m2', 'Crown height') + ': ' + (document.getElementById('pc-h') || {}).textContent + ' mm');
-    lines.push(L('m3', 'Depth') + ': ' + (document.getElementById('pc-d') || {}).textContent + ' mm');
+    lines.push((state.labelWords && state.labelWords[0] || L('m1', 'Crown width')) + ': ' + (document.getElementById('pc-w') || {}).textContent + ' mm');
+    lines.push((state.labelWords && state.labelWords[1] || L('m2', 'Crown height')) + ': ' + (document.getElementById('pc-h') || {}).textContent + ' mm');
+    lines.push((state.labelWords && state.labelWords[2] || L('m3', 'Depth')) + ': ' + (document.getElementById('pc-d') || {}).textContent + ' mm');
     lines.push(L('m4', 'Triangles') + ': ' + (document.getElementById('pc-tris') || {}).textContent);
     lines.push(L('m5', 'Mesh volume') + ': ' + (document.getElementById('pc-vol') || {}).textContent + ' mm³');
     lines.push(L('m6', 'Surface area') + ': ' + (document.getElementById('pc-area') || {}).textContent + ' mm²');
@@ -506,10 +572,11 @@
 
   window.atlasProCAD = {
     apply: apply,
+    loopNormal: loopNormal,
     draw: draw,
     slice: function (frac) { sliceFrac = frac; paintSlice(); draw(); return lastSlice; },
     integrity: function () { return state.integrity; },
-    example: function () { apply(verts0.slice(), tris0.slice(), 'example'); draw(); }
+    example: function () { apply(verts0.slice(), tris0.slice(), 'example', exampleRim); draw(); }
   };
   draw();
 })();
