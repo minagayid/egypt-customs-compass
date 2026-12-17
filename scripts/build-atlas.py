@@ -31,9 +31,9 @@ DROP_DATA_PAGES = ('data/index.html', 'data/en/index.html')
 LANG_CODES = ('ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 
 HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
-# One CSP for the whole site. The demos call their public APIs from the browser, and the
-# Innovator concept panel calls this site's own /api/innovator/concepts, which is 'self'.
-# The Function behind it reaches the model server-side, so no other origin is allowed out.
+# One CSP for the whole site. The demos call two public APIs from the browser, and the
+# Innovator patent panel calls this site's own /api/patent-draft, which is 'self'. The
+# Function behind it reaches the model Space server-side, so no other origin is allowed out.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.crossref.org https://rest.uniprot.org; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains

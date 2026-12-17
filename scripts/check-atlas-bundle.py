@@ -49,8 +49,7 @@ def strip_markup(block):
     return re.sub(r"<[^>]+>", "", block)
 # The only origins a page may link to: the registers it cites.
 SITE_HOST = "atlasworkbench.pages.dev"
-SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "rest.uniprot.org",
-                "www.uniprot.org", "pmc.ncbi.nlm.nih.gov", "www.ebi.ac.uk", "europepmc.org",
+SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "doi.org", "rest.uniprot.org", "www.uniprot.org",
                 "customs.gov.eg", "www.nafeza.gov.eg", "worldwide.espacenet.com",
                 "huggingface.co")
 
