@@ -301,7 +301,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                 html = re.sub(r'<html lang="[a-z-]*" dir="(?:ltr|rtl)" data-page="[^"]*">',
                               '<html lang="%s" dir="%s" data-page="/%s">'
                               % (code, 'rtl' if code == 'ar' else 'ltr',
-                                 '/' + target.replace('index.html', '').lstrip('/')),
+                                 target.replace('index.html', '').lstrip('/')),
                               html, count=1)
                 if '<footer class="site">' not in html:
                     links = ''.join('<li><a href="%s">%s</a></li>' % (href, label)
