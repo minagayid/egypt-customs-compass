@@ -844,6 +844,9 @@ def nav_items(lang):
     pre = pref(lang)
     items = [(pre + '/' + p['key'] + '/',
               NAV_LABEL.get(p['key'], {}).get(lang) or p[lang]['name'], None) for p in PROJECTS]
+    # DentaLoop is a committed shell rather than a generated project, so it is not in
+    # PROJECTS; it belongs in the navigation all the same, in every language.
+    items.append((pre + '/dentaloop/', 'DentaLoop', None))
     items.append((pre + '/sources/', NAV[lang]['sources'], None))
     return items
 
@@ -2327,7 +2330,7 @@ def make_sitemap(paths):
 
 ROUTES = tuple(pref(lang) + '/' for lang in LANGS) + tuple(
     pref(lang) + '/%s/' % key for lang in LANGS
-    for key in ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'sources')
+    for key in ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'dentaloop', 'sources')
     if serves(lang, '/' + key + '/'))
 
 # --- customs special-use guard: page copy, ported from the owner build ---
