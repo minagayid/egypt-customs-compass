@@ -856,23 +856,29 @@ $('hd-case').addEventListener('click', (event) => {
 const STORE_NOTE = {
   en: {
     clinic: 'Your answers and photographs are stored on this site\'s server so a clinician can review them, and you can delete the case from your own page at any time.',
+    photoClinic: 'Up to two photographs, resized in this browser before they are sent. Do not photograph anything you would not want a clinician to store.',
   },
   ar: {
     clinic: 'إجاباتك وصورك بتتخزن على سيرفر الموقع علشان الدكتور يراجعها، وتقدر تحذف الحالة من صفحتك في أي وقت.',
+    photoClinic: 'لحد صورتين، وبتتصغّر في المتصفح قبل ما تتبعت. متصوّرش حاجة مش عايز الدكتور يخزّنها.',
   },
 };
 (async function () {
   const note = document.getElementById('hd-store-note');
-  if (!note) return;
+  const photo = document.getElementById('hd-photo-note');
+  if (!note && !photo) return;
   try {
     const response = await fetch('/api/homz/health', { cache: 'no-store' });
     const data = await response.json();
-    if (data && data.mode === 'clinic') {
+    if (data && data.keeps_cases === true) {
       const words = STORE_NOTE[lang === 'ar' ? 'ar' : 'en'];
-      note.textContent = words.clinic;
+      if (note) note.textContent = words.clinic;
+      /* The caution about photographs presupposed storage too: it told a person not
+         to photograph what they would not want stored, on a page that stores nothing. */
+      if (photo) photo.textContent = words.photoClinic;
     }
   } catch (error) {
-    /* An unanswered check leaves the demonstration sentence in place: the page never
+    /* An unanswered check leaves the demonstration sentences in place: the page never
        claims to keep something it has not been told it keeps. */
   }
 })();

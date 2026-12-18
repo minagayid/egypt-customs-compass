@@ -14,5 +14,16 @@ export async function onRequestGet({ env }) {
   /* The page asks this before it says anything about what happens to a case. A
      demonstration deployment keeps nothing, and a page that promises storage it
      does not do is worse than a page that says nothing at all. */
-  return json({ service: 'homzdoctor', mode: isDemo(env) ? 'demo' : 'clinic', storage, detail, at: new Date().toISOString() });
+  /* `storage` used to mean "a KV binding answered", and it read as "this deployment
+     keeps cases" — the same mistake the page copy made, one layer down. The field is
+     now named for the thing it tests, and keeps_cases is the question anyone reading
+     this route actually has. */
+  return json({
+    service: 'homzdoctor',
+    mode: isDemo(env) ? 'demo' : 'clinic',
+    keeps_cases: !isDemo(env) && storage,
+    kv_bound: storage,
+    detail,
+    at: new Date().toISOString(),
+  });
 }
