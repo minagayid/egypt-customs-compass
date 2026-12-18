@@ -178,7 +178,13 @@ export function parseCompose(raw) {
   const toMeasure = strList(data.toMeasure, 200, 12);
   const limits = strList(data.limits, 240, 8);
   if (!title || !summary || parts.length < 3 || assembly.length < 6 || !use) {
-    return { ok: false, reason: 'incomplete_invention' };
+    /* The counts go back with the refusal: "it did not answer" tells a person
+       nothing, and it told the page nothing it could act on either. */
+    return {
+      ok: false,
+      reason: 'incomplete_invention',
+      detail: { title: !!title, summary: !!summary, parts: parts.length, assembly: assembly.length, use: !!use },
+    };
   }
   const changed = strList(data.changed, 160, 8);
   const warnings = NOVELTY.test(`${title} ${summary} ${use}`) ? ['novelty_language'] : [];

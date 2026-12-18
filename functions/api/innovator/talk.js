@@ -63,7 +63,7 @@ export const onRequestPost = async ({ request, env }) => {
   let raw;
   try {
     const out = await Promise.race([
-      env.AI.run(TALK_MODEL, { messages, max_tokens: req.mode === 'talk' ? 900 : 2600, temperature: req.mode === 'talk' ? 0.5 : 0.35 }),
+      env.AI.run(TALK_MODEL, { messages, max_tokens: req.mode === 'talk' ? 900 : 4000, temperature: req.mode === 'talk' ? 0.5 : 0.35 }),
       new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS)),
     ]);
     raw = out && out.response !== undefined ? out.response : out;
@@ -71,9 +71,40 @@ export const onRequestPost = async ({ request, env }) => {
     return response({ error: 'model_failed', state: (error && error.reason) || 'failed', message: 'The model call failed, so nothing was written.' }, 502);
   }
 
-  const parsed = req.mode === 'talk' ? parseTalk(raw) : parseCompose(raw);
+  let parsed = req.mode === 'talk' ? parseTalk(raw) : parseCompose(raw);
+
+  /* The whole invention is the end of the flow, so a short or unreadable answer
+     gets one more ask with the shortfall named before it becomes a refusal. */
+  if (!parsed.ok && req.mode !== 'talk') {
+    const d = parsed.detail || {};
+    const shortfall = [
+      d.parts !== undefined ? `you returned ${d.parts} named parts and at least 3 are needed` : '',
+      d.assembly !== undefined ? `you returned ${d.assembly} assembly steps and at least 6 are needed` : '',
+      !d.title ? 'the title was missing' : '',
+      !d.summary ? 'the summary was missing' : '',
+      !d.use ? 'the use statement was missing' : '',
+    ].filter(Boolean).join('; ');
+    const nudge = `Your previous answer could not be used: ${shortfall || parsed.reason}. `
+      + 'Return the whole invention again as JSON only, in the same shape, with a title, a summary, at least three named parts, at least six ordered assembly steps, and a use statement.';
+    try {
+      const again = await Promise.race([
+        env.AI.run(TALK_MODEL, { messages: messages.concat([{ role: 'user', content: nudge }]), max_tokens: 4000, temperature: 0.25 }),
+        new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS)),
+      ]);
+      const rawAgain = again && again.response !== undefined ? again.response : again;
+      const second = parseCompose(rawAgain);
+      if (second.ok) parsed = second;
+    } catch (error) {
+      /* the first answer stands */
+    }
+  }
+
   if (!parsed.ok) {
-    return response({ error: parsed.reason, message: 'The model did not answer in a shape this page can use. Try again.' }, 422);
+    return response({
+      error: parsed.reason,
+      detail: parsed.detail || null,
+      message: 'The model did not answer in a shape this page can use. Try again.',
+    }, 422);
   }
   return response(req.mode === 'talk' ? parsed.turn : parsed.invention);
 };

@@ -117,3 +117,31 @@ test('an unsourced model answer is a refusal, and a model error is reported as o
     globalThis.fetch = original;
   }
 });
+
+test('a ticked record with no readable text is named as unused, not left out silently', async () => {
+  const original = globalThis.fetch;
+  /* One record has an abstract, the other has nothing anywhere. */
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('europepmc')) return Response.json({ resultList: { result: [] } });
+    if (u.includes('10.1000/b')) return Response.json({ id: 'https://openalex.org/W9', abstract_inverted_index: null, best_oa_location: null });
+    return abstractOnly(url);
+  };
+  const env = {
+    AI: { run: async () => ({ response: JSON.stringify({ concepts: [concept, concept, concept] }) }) },
+  };
+  try {
+    const res = await onRequestPost({
+      request: post({ items: [{ doi: '10.1000/a', title: 'A' }, { doi: '10.1000/b', title: 'B' }], query: 'a cooling panel' }),
+      env,
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.ticked, 2);
+    assert.equal(body.used, 1);
+    assert.equal(body.unused.length, 1);
+    assert.equal(body.unused[0].doi, '10.1000/b');
+  } finally {
+    globalThis.fetch = original;
+  }
+});

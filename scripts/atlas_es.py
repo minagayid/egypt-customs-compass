@@ -846,3 +846,7 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(dup_line='Esa línea ya está en la hoja con el mismo valor, así que no se añadió dos veces. Cambie el valor o borre la fila antigua.'))
 
 I18N['customs'].update(dict(dup_line='Esa línea ya está en la hoja con {v} EGP, así que no se añadió otra vez. Cambie el valor de esa fila o bórrela.'))
+
+I18N['innovator'].update(dict(cc_unused='{n} de los {total} registros marcados no tenían texto legible y no se usaron: {list}. Los conceptos de abajo se basan solo en los registros que se leyeron.'))
+I18N['innovator'].update(dict(tk_no_model='El modelo no está vinculado a este despliegue, así que no se escribió nada.', tk_model_failed='La llamada al modelo falló, así que no se escribió nada.', tk_incomplete_detail='La respuesta llegó corta: {parts} piezas y {steps} pasos de montaje, y se necesitan al menos 3 piezas y 6 pasos.', tk_unreadable='El modelo respondió en una forma que esta página no puede leer.'))
+I18N['innovator'].update(dict(cc_img_placeholder='El servicio gratuito de imágenes respondió con un aviso de límite en lugar de una imagen, así que esta conserva el esquema etiquetado. Inténtalo de nuevo en un minuto.'))

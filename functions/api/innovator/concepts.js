@@ -61,6 +61,15 @@ export const onRequestPost = async ({ request, env }) => {
 
   const sources = await resolveAll(req.items);
   const readable = sources.filter((s) => s.chars >= 200);
+  /* A tick that could not be read is not the same as a tick that was used. It is
+     named on the answer, so the page can say how many of the ticked records the
+     concepts were actually built from. */
+  const readableIds0 = new Set(readable.map((s) => s.doi));
+  const unused = req.items.filter((i) => !readableIds0.has(i.doi)).map((i) => ({
+    doi: i.doi,
+    title: i.title,
+    reason: (sources.find((x) => x.doi === i.doi) || {}).reason || 'no_open_text',
+  }));
   if (!readable.length) {
     return response({
       status: 'refused',
@@ -68,6 +77,9 @@ export const onRequestPost = async ({ request, env }) => {
       concepts: [],
       message: 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.',
       sources: conceptResult({ ok: false, reason: 'no_open_text', concepts: [], dropped: [] }, sources).sources,
+      unused,
+      used: 0,
+      ticked: req.items.length,
     }, 422);
   }
 
@@ -124,6 +136,9 @@ export const onRequestPost = async ({ request, env }) => {
   }
 
   const body = conceptResult(parsed, sources);
+  body.unused = unused;
+  body.used = withText.length;
+  body.ticked = req.items.length;
   if (!parsed.ok) {
     body.message = refusalMessage(parsed, withText.length);
     body.needed = 3;

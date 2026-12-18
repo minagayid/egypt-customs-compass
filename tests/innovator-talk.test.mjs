@@ -137,3 +137,35 @@ test('the endpoint refuses a bad body, refuses without the binding, and answers 
   assert.equal(composed.status, 200);
   assert.equal((await composed.json()).title, 'Cabinet solar dryer');
 });
+
+test('a short first answer is asked for again before the whole invention is refused', async () => {
+  const short = { title: 'Cabinet dryer', summary: 'A box.', parts: [{ name: 'box' }], assembly: ['build it'], use: 'drying' };
+  let calls = 0;
+  const res = await onRequestPost({
+    request: post({ mode: 'compose', messages: [{ role: 'user', content: 'a solar dryer' }] }),
+    env: {
+      AI: {
+        run: async () => {
+          calls += 1;
+          return { response: JSON.stringify(calls === 1 ? short : invention) };
+        },
+      },
+    },
+  });
+  assert.equal(calls, 2, 'the model is asked once more before a refusal');
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).title, 'Cabinet solar dryer');
+});
+
+test('two short answers are refused with the counts that were short', async () => {
+  const short = { title: 'Cabinet dryer', summary: 'A box.', parts: [{ name: 'box' }], assembly: ['build it'], use: 'drying' };
+  const res = await onRequestPost({
+    request: post({ mode: 'compose', messages: [{ role: 'user', content: 'a solar dryer' }] }),
+    env: { AI: { run: async () => ({ response: JSON.stringify(short) }) } },
+  });
+  assert.equal(res.status, 422);
+  const body = await res.json();
+  assert.equal(body.error, 'incomplete_invention');
+  assert.equal(body.detail.parts, 1);
+  assert.equal(body.detail.assembly, 1);
+});

@@ -547,6 +547,7 @@
   var ccList = document.getElementById('cc-concepts');
   var ccSources = document.getElementById('cc-sources');
   var ccDropped = document.getElementById('cc-dropped');
+  var ccUnused = document.getElementById('cc-unused');
   var busy = false;
 
   function tick() {
@@ -652,6 +653,15 @@
         return '<li>' + esc(s.doi) + ' · ' + esc(kind) + why + '</li>';
       }).join('');
     }
+    if (ccUnused) {
+      /* A person who ticks three records and gets concepts built from one has
+         been misled about what they selected unless the page says so. */
+      var unused = data.unused || [];
+      ccUnused.textContent = unused.length ? fmt(L('cc_unused',
+        '{n} of the {total} ticked records had no readable text and were not used: {list}. The concepts below are built only from the records that were read.'),
+        { n: unused.length, total: data.ticked || (unused.length + (data.used || 0)),
+          list: unused.map(function (u) { return u.doi; }).join(', ') }) : '';
+    }
     if (ccDropped) {
       var dropped = (data.dropped || []).length;
       ccDropped.textContent = dropped ? fmt(L('cc_dropped',
@@ -674,7 +684,11 @@
     var reason = {
       allowance: L('cc_img_allowance', 'The free image allowance for today is used. The labelled schematic is shown instead.'),
       unavailable: L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'),
-      queue: L('cc_img_queue', 'The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.')
+      queue: L('cc_img_queue', 'The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.'),
+      /* The free service answers a limit notice instead of a picture when its
+         allowance is gone. That is not an illustration of anything, and it must
+         never be shown as one. */
+      placeholder: L('cc_img_placeholder', 'The free image service answered with a limit notice instead of a picture, so this keeps the labelled schematic. Try again in a minute.')
     };
 
     function parts(item) {
@@ -712,10 +726,29 @@
           var data = res.body || {};
           if (data.dataUrl) { show(item, data.dataUrl); then('inline'); return; }
           if (data.url) {
-            var probe = new Image();
-            probe.onload = function () { show(item, data.url); then('remote'); };
-            probe.onerror = function () { fail(item, reason.unavailable); then('failed'); };
-            probe.src = data.url;
+            /* The service can answer 200 with a picture, 402 with a limit notice,
+               or a card drawn as an image. All three are checked: the answer must
+               be an image, at the size the page asked for, or it is not a picture
+               of this concept and is not shown as one. */
+            fetch(data.url, { mode: 'cors', cache: 'no-store' })
+              .then(function (r) {
+                var ct = (r.headers.get('content-type') || '').toLowerCase();
+                if (!r.ok || ct.indexOf('image/') !== 0) throw new Error('placeholder');
+                return r.blob();
+              })
+              .then(function (blob) {
+                var obj = URL.createObjectURL(blob);
+                var probe = new Image();
+                probe.onload = function () {
+                  if (probe.naturalWidth !== 768 || probe.naturalHeight !== 512) {
+                    URL.revokeObjectURL(obj); fail(item, reason.placeholder); then('failed'); return;
+                  }
+                  show(item, obj); then('remote');
+                };
+                probe.onerror = function () { URL.revokeObjectURL(obj); fail(item, reason.unavailable); then('failed'); };
+                probe.src = obj;
+              })
+              .catch(function () { fail(item, reason.placeholder); then('failed'); });
             return;
           }
           fail(item, data.reason === 'allowance_used' ? reason.allowance : reason.unavailable);
@@ -812,6 +845,7 @@
     picked = {}; paintSelection(); renderResults();
     ccList.innerHTML = ''; if (ccSources) ccSources.innerHTML = '';
     if (ccDropped) ccDropped.textContent = '';
+    if (ccUnused) ccUnused.textContent = '';
     ccOut.hidden = true; say(ccStatus, '', '');
   });
 })();
@@ -827,6 +861,7 @@
   var input = document.getElementById('tk-input');
   var sendBtn = document.getElementById('tk-send');
   var composeBtn = document.getElementById('tk-compose');
+  var retryBtn = document.getElementById('tk-retry');
   var micBtn = document.getElementById('tk-mic');
   var statusEl = document.getElementById('tk-status');
   var out = document.getElementById('tk-out');
@@ -974,7 +1009,13 @@
         var url = res.ok && res.data && (res.data.url || res.data.dataUrl);
         if (!url) throw new Error('none');
         var probe = new Image();
-        probe.onload = function () { img.src = url; img.hidden = false; if (state) state.hidden = true; };
+        probe.onload = function () {
+          if (!res.data.dataUrl && (probe.naturalWidth !== 768 || probe.naturalHeight !== 512)) {
+            if (state) { state.textContent = L('cc_img_placeholder', 'The free image service answered with a limit notice instead of a picture, so this keeps the labelled schematic. Try again in a minute.'); state.setAttribute('data-state', 'warn'); }
+            return;
+          }
+          img.src = url; img.hidden = false; if (state) state.hidden = true;
+        };
         probe.onerror = function () { if (state) { state.textContent = L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'); state.setAttribute('data-state', 'error'); } };
         probe.src = url;
       })
@@ -983,30 +1024,44 @@
       });
   }
 
+  /* Every failure says which failure it is and leaves a button that runs it
+     again, because a dead end here is the end of the whole flow. */
+  function talkFailed(res) {
+    var body = (res && res.data) || {};
+    var code = body.error || '';
+    var msg = code === 'ai_not_configured' ? L('tk_no_model', 'The model is not bound to this deployment, so nothing was written.')
+      : code === 'model_failed' ? L('tk_model_failed', 'The model call failed, so nothing was written.')
+        : code === 'incomplete_invention' ? L('tk_incomplete_detail',
+          'The answer came back short: {parts} parts and {steps} build steps, and at least 3 parts and 6 steps are needed.')
+          .replace('{parts}', String((body.detail && body.detail.parts) || 0))
+          .replace('{steps}', String((body.detail && body.detail.assembly) || 0))
+          : code === 'unreadable_model_output' ? L('tk_unreadable', 'The model answered in a shape this page cannot read.')
+            : (body.message || L('tk_err', 'It did not answer. Try again.'));
+    say(statusEl, msg, 'error');
+    if (retryBtn) retryBtn.hidden = false;
+  }
+
   function compose() {
     if (busy) return;
     busy = true; composeBtn.disabled = true;
+    if (retryBtn) retryBtn.hidden = true;
     say(statusEl, L('tk_thinking', 'Thinking...'), '');
     post('/api/innovator/talk', { mode: 'compose', messages: messages, language: lang })
       .then(function (res) {
-        if (!res.ok) {
-          say(statusEl, res.data && res.data.error === 'incomplete_invention'
-            ? L('tk_incomplete', 'It could not write the whole invention yet. Answer one more question.')
-            : L('tk_err', 'It did not answer. Try again.'), 'error');
-          return;
-        }
+        if (!res.ok) { talkFailed(res); return; }
         current = res.data;
         renderInvention(current);
         composeBtn.hidden = true;
         say(statusEl, L('tk_written', 'Written. Say what to change and it changes.'), 'ok');
         save();
       })
-      .catch(function () { say(statusEl, L('tk_err', 'It did not answer. Try again.'), 'error'); })
+      .catch(function () { talkFailed(null); })
       .then(function () { busy = false; composeBtn.disabled = false; });
   }
 
   if (input) input.placeholder = L('tk_ph', input.placeholder);
   load();
+  if (retryBtn) retryBtn.addEventListener('click', function () { if (composeBtn && !composeBtn.hidden) compose(); else send(); });
   sendBtn.addEventListener('click', send);
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
   composeBtn.addEventListener('click', compose);

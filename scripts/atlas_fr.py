@@ -845,3 +845,7 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(dup_line='Cette ligne est déjà dans la feuille avec la même valeur : elle n’a pas été ajoutée deux fois. Changez la valeur ou supprimez l’ancienne ligne.'))
 
 I18N['customs'].update(dict(dup_line='Cette ligne est déjà dans la feuille à {v} EGP : elle n’a pas été ajoutée de nouveau. Changez la valeur de cette ligne ou supprimez-la.'))
+
+I18N['innovator'].update(dict(cc_unused='{n} des {total} notices cochées n’avaient pas de texte lisible et n’ont pas été utilisées : {list}. Les concepts ci-dessous ne reposent que sur les notices qui ont été lues.'))
+I18N['innovator'].update(dict(tk_no_model='Le modèle n’est pas lié à ce déploiement, donc rien n’a été écrit.', tk_model_failed='L’appel au modèle a échoué, donc rien n’a été écrit.', tk_incomplete_detail='La réponse est trop courte : {parts} pièces et {steps} étapes de montage, alors qu’il en faut au moins 3 et 6.', tk_unreadable='Le modèle a répondu dans une forme que cette page ne peut pas lire.'))
+I18N['innovator'].update(dict(cc_img_placeholder='Le service d’images gratuit a répondu par un avis de limite au lieu d’une image, donc celle-ci garde le schéma légendé. Réessayez dans une minute.'))

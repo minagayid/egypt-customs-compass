@@ -847,3 +847,7 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(dup_line='Diese Position steht mit demselben Wert schon in der Tabelle und wurde nicht doppelt hinzugefügt. Ändern Sie den Wert oder löschen Sie die alte Zeile.'))
 
 I18N['customs'].update(dict(dup_line='Diese Position steht mit {v} EGP schon in der Tabelle und wurde nicht erneut hinzugefügt. Ändern Sie den Wert dieser Zeile oder löschen Sie sie.'))
+
+I18N['innovator'].update(dict(cc_unused='{n} der {total} markierten Einträge hatten keinen lesbaren Text und wurden nicht verwendet: {list}. Die Konzepte unten beruhen nur auf den Einträgen, die gelesen wurden.'))
+I18N['innovator'].update(dict(tk_no_model='Das Modell ist an diese Bereitstellung nicht gebunden, deshalb wurde nichts geschrieben.', tk_model_failed='Der Modellaufruf ist fehlgeschlagen, deshalb wurde nichts geschrieben.', tk_incomplete_detail='Die Antwort kam zu kurz: {parts} Teile und {steps} Montageschritte, nötig sind mindestens 3 Teile und 6 Schritte.', tk_unreadable='Das Modell hat in einer Form geantwortet, die diese Seite nicht lesen kann.'))
+I18N['innovator'].update(dict(cc_img_placeholder='Der kostenlose Bilddienst hat einen Limit-Hinweis statt eines Bildes geliefert, deshalb bleibt hier die beschriftete Skizze. Versuchen Sie es in einer Minute erneut.'))

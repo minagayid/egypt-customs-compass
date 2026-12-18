@@ -845,3 +845,7 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(dup_line='该行已以相同金额在表格中，未重复添加。请修改金额或先删除旧行。'))
 
 I18N['customs'].update(dict(dup_line='该行已以 {v} EGP 在表格中，未再次添加。请修改该行金额或先删除该行。'))
+
+I18N['innovator'].update(dict(cc_unused='{total} 条勾选记录中有 {n} 条没有可读全文，未被使用：{list}。下面的概念只基于已读取的记录。'))
+I18N['innovator'].update(dict(tk_no_model='模型未绑定到此次部署，因此没有写入任何内容。', tk_model_failed='模型调用失败，因此没有写入任何内容。', tk_incomplete_detail='回答太短：{parts} 个部件、{steps} 个装配步骤，至少需要 3 个部件和 6 个步骤。', tk_unreadable='模型的回答格式本页无法读取。'))
+I18N['innovator'].update(dict(cc_img_placeholder='免费图像服务返回的是限额提示而不是图片，所以这里保留标注示意图。请一分钟后再试。'))

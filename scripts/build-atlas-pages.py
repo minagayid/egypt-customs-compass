@@ -41,6 +41,7 @@ def demo_innovator(t):
     <button class="btn" id="tk-compose" type="button" hidden>{t['tk_compose']}</button>
   </div>
   <p class="cc-status" id="tk-status" role="status" aria-live="polite"></p>
+  <button class="btn ghost small" id="tk-retry" type="button" hidden>{t['retry']}</button>
   <div id="tk-out"></div>
 </section>
 <div class="tool">
@@ -120,6 +121,7 @@ def demo_innovator(t):
     <div class="out" id="cc-out" hidden>
       <p class="pd-legal">{t['cc_novelty']}</p>
       <p class="status" id="cc-dropped" role="status"></p>
+      <p class="status" id="cc-unused" role="status"></p>
       <div id="cc-concepts"></div>
       <h4 class="pd-note" style="margin:14px 0 4px">{t['cc_sources']}</h4>
       <ul class="dlog" id="cc-sources"></ul>
@@ -2056,8 +2058,14 @@ I18N['innovator']['en'].update(dict(cc_too_few='Only {n} concepts cited the reco
 I18N['innovator']['ar'].update(dict(cc_too_few='عدد {n} فكرة بس اللي استشهدت بالسجلات اللي اخترتها، ومحتاجين تلاتة. اختار سجلات ليها نص كامل وجرّب تاني.'))
 
 I18N['innovator']['en'].update(dict(cc_model_failed='The model call failed, so no concepts were written. Try again in a moment.'))
+I18N['innovator']['en'].update(dict(cc_unused='{n} of the {total} ticked records had no readable text and were not used: {list}. The concepts below are built only from the records that were read.'))
+I18N['innovator']['en'].update(dict(cc_img_placeholder='The free image service answered with a limit notice instead of a picture, so this keeps the labelled schematic. Try again in a minute.'))
+I18N['innovator']['en'].update(dict(tk_no_model='The model is not bound to this deployment, so nothing was written.', tk_model_failed='The model call failed, so nothing was written.', tk_incomplete_detail='The answer came back short: {parts} parts and {steps} build steps, and at least 3 parts and 6 steps are needed.', tk_unreadable='The model answered in a shape this page cannot read.'))
 I18N['innovator']['en'].update(dict(cc_img_retry='Draw this picture', cc_img_queue='The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.'))
 I18N['innovator']['ar'].update(dict(cc_model_failed='نداء الموديل فشل، فمفيش أفكار اتكتبت. جرّب تاني بعد شوية.'))
+I18N['innovator']['ar'].update(dict(cc_unused='{n} من {total} سجل اللي أشّرت عليهم ملهومش نص مقروء ومستخدمهناش: {list}. الأفكار اللي تحت مبنية بس من السجلات اللي اتقرت.'))
+I18N['innovator']['ar'].update(dict(cc_img_placeholder='خدمة الصور المجانية ردّت بإشعار حد أقصى بدل صورة، فالصورة دي بتفضل بالرسم التوضيحي. جرّب تاني بعد دقيقة.'))
+I18N['innovator']['ar'].update(dict(tk_no_model='الموديل مش مربوط بالنسخة دي، فمفيش حاجة اتكتبت.', tk_model_failed='نداء الموديل فشل، فمفيش حاجة اتكتبت.', tk_incomplete_detail='الإجابة رجعت ناقصة: {parts} أجزاء و{steps} خطوات تنفيذ، والمطلوب ٣ أجزاء و٦ خطوات على الأقل.', tk_unreadable='الموديل رد بشكل مش مقروء للصفحة دي.'))
 I18N['innovator']['ar'].update(dict(cc_img_retry='ارسم الصورة دي', cc_img_queue='خدمة الصور المجانية بترسم صورة واحدة كل مرة، فالصورة دي بتفضل بالرسم التوضيحي. جرّب ترسمها لوحدها لما الخدمة تفضى.'))
 
 MODULE_FOR = {'zh-hans': 'zh'}
