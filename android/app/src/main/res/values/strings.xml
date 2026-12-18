@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The relationship between the app and the site, read by Chrome when it decides whether
+      to show an address bar. The site answers with /.well-known/assetlinks.json, which lists
+      the same six package names against the signing certificate.
+    -->
+    <string name="assetStatements">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {
+                \"namespace\": \"web\",
+                \"site\": \"https://atlasworkbench.pages.dev\"
+            }
+        }]
+    </string>
+</resources>

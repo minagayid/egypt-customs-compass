@@ -1,0 +1,5 @@
+// One Android project, six apps. Each app is a product flavor declared in apps.json,
+// so the six package ids, names, colours and icons are data, not six copies of a project.
+plugins {
+    id 'com.android.application' version '8.9.1' apply false
+}

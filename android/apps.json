@@ -1,0 +1,50 @@
+[
+  {
+    "key": "innovator",
+    "name": "Innovator",
+    "packageId": "io.github.minagayid.atlas.innovator",
+    "path": "/innovator/",
+    "color": "#284983",
+    "colorDark": "#1d355e"
+  },
+  {
+    "key": "genopedia",
+    "name": "GenoPedia",
+    "packageId": "io.github.minagayid.atlas.genopedia",
+    "path": "/genopedia/",
+    "color": "#196154",
+    "colorDark": "#12463c"
+  },
+  {
+    "key": "homzdoctor",
+    "name": "HomzDoctor",
+    "packageId": "io.github.minagayid.atlas.homzdoctor",
+    "path": "/homzdoctor/",
+    "color": "#6f3e66",
+    "colorDark": "#502d49"
+  },
+  {
+    "key": "procad",
+    "name": "ProCAD",
+    "packageId": "io.github.minagayid.atlas.procad",
+    "path": "/procad/",
+    "color": "#2c5671",
+    "colorDark": "#203e51"
+  },
+  {
+    "key": "customs",
+    "name": "Customs Compass",
+    "packageId": "io.github.minagayid.atlas.customs",
+    "path": "/customs/",
+    "color": "#715122",
+    "colorDark": "#513a18"
+  },
+  {
+    "key": "dentaloop",
+    "name": "DentaLoop",
+    "packageId": "io.github.minagayid.atlas.dentaloop",
+    "path": "/dentaloop/",
+    "color": "#1f4f57",
+    "colorDark": "#16393f"
+  }
+]

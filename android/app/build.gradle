@@ -1,0 +1,97 @@
+// Six apps, one module. Every per-app value comes from ../apps.json, so adding a seventh
+// project is one entry there and nothing here.
+//
+// Signing comes from the environment, never from a file in the repo. The workflow writes
+// the keystore from the ATLAS_KEYSTORE_B64 secret and passes ATLAS_KEYSTORE_PATH, so a
+// checkout of this repo alone cannot produce a signed build.
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+def apps = new JsonSlurper().parse(rootProject.file('apps.json')) as List
+
+def keystorePath = System.getenv('ATLAS_KEYSTORE_PATH')
+def buildVersionCode = (System.getenv('ATLAS_VERSION_CODE') ?: '1') as Integer
+def buildVersionName = System.getenv('ATLAS_VERSION_NAME') ?: '1.0.0'
+
+android {
+    namespace 'io.github.minagayid.atlas'
+    compileSdk 36
+
+    defaultConfig {
+        minSdk 24
+        targetSdk 36
+        versionCode buildVersionCode
+        versionName buildVersionName
+
+        // The site these apps open. One origin, so one assetlinks.json covers all six.
+        resValue "string", "hostName", "atlasworkbench.pages.dev"
+        // customtabs: if the phone cannot verify the app against the site, the page still
+        // opens, in a Custom Tab with an address bar, instead of showing nothing.
+        resValue "string", "fallbackType", "customtabs"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('ATLAS_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ATLAS_KEY_ALIAS')
+                keyPassword System.getenv('ATLAS_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    flavorDimensions += 'project'
+
+    productFlavors {
+        apps.each { a ->
+            create(a.key as String) {
+                dimension 'project'
+                applicationId a.packageId as String
+                resValue "string", "appName", a.name as String
+                resValue "string", "launcherName", a.name as String
+                resValue "string", "launchUrl", ('https://atlasworkbench.pages.dev' + a.path) as String
+                resValue "string", "launchPath", a.path as String
+                resValue "string", "appKey", a.key as String
+                resValue "string", "providerAuthority", (a.packageId + '.fileprovider') as String
+                resValue "color", "colorPrimary", a.color as String
+                resValue "color", "colorPrimaryDark", a.colorDark as String
+                resValue "color", "navigationColor", a.color as String
+                resValue "color", "navigationColorDark", a.colorDark as String
+                resValue "color", "backgroundColor", a.color as String
+            }
+        }
+    }
+
+    sourceSets {
+        apps.each { a ->
+            getByName(a.key as String).res.srcDirs += rootProject.file("icons/${a.key}")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    // Trusted Web Activity launcher, FocusActivity and WebViewFallbackActivity.
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
