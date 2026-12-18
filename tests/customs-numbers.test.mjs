@@ -180,3 +180,29 @@ test('a stored row is found before the worksheet has ever been rendered', () => 
   assert.equal(duplicateOf(rows, 'EG', '6109100000', 'duty', 0).cif, 10.08);
   delete globalThis.localStorage;
 });
+
+
+// The confirmation is written into #cc-answer, so a branch that hides the panel
+// while writing the question into it leaves the question in the DOM and off the
+// screen: a broker types a description and sees nothing at all. This is the rule
+// that was broken twice in one morning, in two different branches.
+const render = extract('askRender');
+test('no branch writes into #cc-answer while hiding it', () => {
+  const start = render.indexOf('if (fromDescription && confirmBox)');
+  assert.notEqual(start, -1, 'the confirmation branch is gone');
+  const branch = render.slice(start, render.indexOf('} else {', start));
+  assert.ok(!/askBox\.hidden\s*=\s*true/.test(branch),
+    'the confirmation lives inside #cc-answer: hiding the panel hides the question');
+  assert.ok(/askBox\.hidden\s*=\s*false/.test(branch),
+    'the confirm branch must open the panel it writes into');
+});
+test('the refusal branch shows the panel before it writes the sentence', () => {
+  const inv = extract('invalidateMoney');
+  const at = inv.indexOf('if (message)');
+  assert.notEqual(at, -1, 'invalidateMoney no longer takes a message');
+  const tail = inv.slice(at);
+  const show = tail.indexOf('askBox.hidden = false');
+  const say = tail.indexOf('askSay(message');
+  assert.ok(show !== -1 && say !== -1 && show < say,
+    'the sentence goes into a child of #cc-answer, so the panel must be open first');
+});

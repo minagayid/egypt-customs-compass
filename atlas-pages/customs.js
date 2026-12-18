@@ -1782,7 +1782,10 @@
       /* The question is not an answer: whatever the last line's money was, it is
          not this line's, so nothing is on screen until it is confirmed. */
       if (askList) askList.innerHTML = '';
-      if (askBox) askBox.hidden = true;
+      /* The panel stays open: the confirmation lives inside it, and hiding the
+         panel to hide the money hid the question with it, so a broker typed a
+         description and saw nothing at all. Only the money parts go. */
+      if (askBox) askBox.hidden = false;
       if (askHead) askHead.hidden = true;
       if (exclBox) exclBox.hidden = true;
       confirmBox.hidden = false;
