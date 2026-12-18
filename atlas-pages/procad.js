@@ -116,16 +116,60 @@
   function put(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
 
   /* ---- is the mesh closed? an open mesh has an approximate volume ---- */
+  /* Is this a single closed surface? Four things can make it not one, and each of them changes
+     what a volume means, so each is counted separately and named on the page:
+
+       open          an edge belongs to one facet, so there is a hole
+       nonManifold   an edge belongs to three or more facets, so the surface branches
+       inconsistent  an edge belongs to two facets that run the same way, so the normals disagree
+       duplicate     the same three vertices bound more than one facet, which counts a region twice
+                     and doubles the volume while every edge still looks closed
+
+     The check is linear in the triangle count. Past the cap the page says it did not check rather
+     than implying it did. */
+  var CHECK_LIMIT = 2000000;
   function integrity(tr) {
-    var seen = {}, open = 0;
+    if (tr.length > CHECK_LIMIT) {
+      return { open: 0, edges: 0, nonManifold: 0, inconsistent: 0, duplicate: 0, valid: false, checked: false };
+    }
+    var edges = {}, faces = {}, open = 0, nonManifold = 0, inconsistent = 0, duplicate = 0;
     tr.forEach(function (t2) {
+      var fk = [t2[0], t2[1], t2[2]].slice().sort(function (a, b) { return a - b; }).join(':');
+      if (faces[fk]) duplicate++; else faces[fk] = 1;
       [[t2[0], t2[1]], [t2[1], t2[2]], [t2[2], t2[0]]].forEach(function (e) {
-        var k = e[0] < e[1] ? e[0] + ':' + e[1] : e[1] + ':' + e[0];
-        seen[k] = (seen[k] || 0) + 1;
+        var lo = Math.min(e[0], e[1]), hi = Math.max(e[0], e[1]);
+        var k = lo + ':' + hi;
+        var rec = edges[k] || (edges[k] = { n: 0, fwd: 0 });
+        rec.n++;
+        if (e[0] === lo) rec.fwd++;
       });
     });
-    Object.keys(seen).forEach(function (k) { if (seen[k] === 1) open++; });
-    return { open: open, edges: Object.keys(seen).length };
+    Object.keys(edges).forEach(function (k) {
+      var r = edges[k];
+      if (r.n === 1) open++;
+      else if (r.n > 2) nonManifold++;
+      else if (r.fwd !== 1) inconsistent++;
+    });
+    return {
+      open: open, edges: Object.keys(edges).length, nonManifold: nonManifold,
+      inconsistent: inconsistent, duplicate: duplicate, checked: true,
+      valid: open === 0 && nonManifold === 0 && inconsistent === 0 && duplicate === 0,
+    };
+  }
+
+  /* The badge says which defect it found, so a reader does not have to guess why a volume is
+     missing. */
+  function meshStateWords(integ) {
+    /* One of a thing reads badly in English, and the counts here are often 1. */
+    var count = function (n, oneKey, manyKey, oneWord, manyWord) {
+      return n.toLocaleString('en-US') + ' ' + (n === 1 ? L(oneKey, oneWord) : L(manyKey, manyWord));
+    };
+    if (!integ.checked) return L('mesh_unchecked', 'too many facets to check · volume and area withheld');
+    if (integ.duplicate) return count(integ.duplicate, 'mesh_duplicate_one', 'mesh_duplicate', 'repeated facet · volume and area withheld', 'repeated facets · volume and area withheld');
+    if (integ.nonManifold) return count(integ.nonManifold, 'mesh_nonmanifold_one', 'mesh_nonmanifold', 'edge shared by more than two facets · volume and area withheld', 'edges shared by more than two facets · volume and area withheld');
+    if (integ.inconsistent) return count(integ.inconsistent, 'mesh_winding_one', 'mesh_winding', 'edge wound the same way twice · volume and area withheld', 'edges wound the same way twice · volume and area withheld');
+    if (integ.open) return count(integ.open, 'mesh_open_one', 'mesh_open', 'open edge · volume and area withheld', 'open edges · volume and area withheld');
+    return L('closed_yes', 'closed mesh');
   }
 
   /* ---- slice the mesh with a horizontal plane and measure the cut ---- */
@@ -243,17 +287,23 @@
     put('pc-h', n1(f.maxY - f.minY));
     put('pc-d', n1(f.maxZ - f.minZ));
     put('pc-tris', tr.length.toLocaleString(LOC));
-    put('pc-vol', n0(m.vol));
-    put('pc-area', n0(m.area));
     var integ = integrity(tr);
+    state.integrity = integ;
+    /* Volume and surface area are both sums over every facet in the file, so a defect that makes
+       one of them meaningless makes the other meaningless too: a duplicated facet doubles both.
+       They are withheld together. The slice values are a different computation over one
+       cross-section, and they stand. */
+    put('pc-vol', integ.valid ? n0(m.vol) : L('vol_withheld', 'withheld'));
+    put('pc-area', integ.valid ? n0(m.area) : L('vol_withheld', 'withheld'));
+    var volUnit = document.getElementById('pc-vol-unit');
+    if (volUnit) volUnit.hidden = !integ.valid;   /* "withheld mm³" is not a measurement */
+    var areaUnit = document.getElementById('pc-area-unit');
+    if (areaUnit) areaUnit.hidden = !integ.valid;
     var closedEl = document.getElementById('pc-closed');
     if (closedEl) {
-      closedEl.textContent = integ.open === 0
-        ? L('closed_yes', 'closed mesh')
-        : integ.open.toLocaleString('en-US') + ' ' + L('closed_no', 'open edges · volume is approximate');
-      closedEl.setAttribute('data-state', integ.open === 0 ? 'ok' : 'warn');
+      closedEl.textContent = meshStateWords(integ);
+      closedEl.setAttribute('data-state', integ.valid ? 'ok' : 'warn');
     }
-    state.integrity = integ;
     /* The canvas is the main object on the page and role=img gives a screen reader
        one short label. This writes a real sentence about the shape, using the same
        localised labels the measurements use, so it needs no new translations. */
@@ -561,8 +611,12 @@
     lines.push((state.labelWords && state.labelWords[1] || L('m2', 'Crown height')) + ': ' + (document.getElementById('pc-h') || {}).textContent + ' mm');
     lines.push((state.labelWords && state.labelWords[2] || L('m3', 'Depth')) + ': ' + (document.getElementById('pc-d') || {}).textContent + ' mm');
     lines.push(L('m4', 'Triangles') + ': ' + (document.getElementById('pc-tris') || {}).textContent);
-    lines.push(L('m5', 'Mesh volume') + ': ' + (document.getElementById('pc-vol') || {}).textContent + ' mm³');
-    lines.push(L('m6', 'Surface area') + ': ' + (document.getElementById('pc-area') || {}).textContent + ' mm²');
+    lines.push(L('m5', 'Mesh volume') + ': ' + (state.integrity && state.integrity.valid
+      ? (document.getElementById('pc-vol') || {}).textContent + ' mm³'
+      : L('vol_withheld', 'withheld') + ' - ' + (state.integrity ? meshStateWords(state.integrity) : L('mesh_unchecked', 'not checked'))));
+    lines.push(L('m6', 'Surface area') + ': ' + (state.integrity && state.integrity.valid
+      ? (document.getElementById('pc-area') || {}).textContent + ' mm²'
+      : L('vol_withheld', 'withheld') + ' - ' + (state.integrity ? meshStateWords(state.integrity) : L('mesh_unchecked', 'not checked'))));
   lines.push('');
   lines.push('Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.');
     if (lastSlice) {
@@ -573,7 +627,9 @@
       lines.push(L('slice_wd', 'Width × depth at the slice') + ': ' + lastSlice.width.toFixed(1) + ' × ' + lastSlice.depth.toFixed(1) + ' mm');
     }
     lines.push('');
-    lines.push(L('closed_yes', 'closed mesh') + ': ' + (state.integrity ? (state.integrity.open === 0 ? L('yes', 'yes') : L('no', 'no') + ' (' + state.integrity.open + ' ' + L('open_edges', 'open edges') + ')') : '–'));
+    lines.push(L('closed_yes', 'closed mesh') + ': ' + (state.integrity
+      ? (state.integrity.valid ? L('yes', 'yes') : L('no', 'no') + ' (' + meshStateWords(state.integrity) + ')')
+      : '–'));
     lines.push('');
     lines.push(L('export_note', 'Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist’s own software and judgement decide fit.'));
     var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
@@ -678,7 +734,7 @@
     var head = new Uint8Array(buffer, 0, Math.min(84, buffer.byteLength));
     var asText = '';
     for (var i = 0; i < head.length; i++) asText += String.fromCharCode(head[i]);
-    if (/^\s*solid/i.test(asText) && buffer.byteLength > 84 && !/facet/i.test(String.fromCharCode.apply(null, new Uint8Array(buffer, 0, 400)))) {
+    if (/^\s*solid/i.test(asText) && buffer.byteLength > 84 && !/facet/i.test(String.fromCharCode.apply(null, new Uint8Array(buffer, 0, Math.min(400, buffer.byteLength))))) {
       /* fall through to binary below */
     }
     var isBinary = true;

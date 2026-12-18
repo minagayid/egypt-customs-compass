@@ -223,8 +223,8 @@ def demo_procad(t):
       <div class="row two" style="margin-top:10px">
         <dl class="kv">
           <dt>{t['m4']}</dt><dd><span id="pc-tris">–</span></dd>
-          <dt>{t['m5']}</dt><dd><span id="pc-vol">–</span> mm³</dd>
-          <dt>{t['m6']}</dt><dd><span id="pc-area">–</span> mm²</dd>
+          <dt>{t['m5']}</dt><dd><span id="pc-vol">–</span> <span id="pc-vol-unit">mm³</span></dd>
+          <dt>{t['m6']}</dt><dd><span id="pc-area">–</span> <span id="pc-area-unit">mm²</span></dd>
         </dl>
         <dl class="kv">
           <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> mm²</dd>
@@ -2795,4 +2795,103 @@ I18N['procad']['zh-hans'].update(dict(
     scale_large='这个网格最大尺寸为 {x} 毫米，比任何牙科部件都大；请检查文件是否用了别的单位。',
     export_units='单位：按毫米假定。STL 文件不带单位，因此用其他单位建模的网格会得出错误的面积和体积。',
     export_bench='算术基准：另在边长 20 毫米的立方体和半径 10 毫米的球上检验，答案精确。这检验的是页面，不是这个文件。',
+))
+
+
+# --- ProCAD integrity gate copy, the owner's ten keys in all eight languages ---
+I18N['procad']['en'].update(dict(
+    vol_withheld='withheld',
+    mesh_unchecked='too many facets to check · volume withheld',
+    mesh_duplicate_one='repeated facet · volume withheld',
+    mesh_duplicate='repeated facets · volume withheld',
+    mesh_nonmanifold_one='edge shared by more than two facets · volume withheld',
+    mesh_nonmanifold='edges shared by more than two facets · volume withheld',
+    mesh_winding_one='edge wound the same way twice · volume withheld',
+    mesh_winding='edges wound the same way twice · volume withheld',
+    mesh_open_one='open edge · volume withheld',
+    mesh_open='open edges · volume withheld',
+))
+I18N['procad']['ar'].update(dict(
+    vol_withheld='محجوب',
+    mesh_unchecked='مثلثات أكتر من اللازم للفحص · الحجم والمساحة محجوبين',
+    mesh_duplicate_one='وش مثلث مكرر · الحجم والمساحة محجوبين',
+    mesh_duplicate='أوش مثلثات مكررة · الحجم والمساحة محجوبين',
+    mesh_nonmanifold_one='ضلع مشترك في أكتر من وشّين · الحجم والمساحة محجوبين',
+    mesh_nonmanifold='ضلوع مشتركة في أكتر من وشّين · الحجم والمساحة محجوبين',
+    mesh_winding_one='ضلع متلف لفّة واحدة مرتين · الحجم والمساحة محجوبين',
+    mesh_winding='ضلوع متلفة لفّة واحدة مرتين · الحجم والمساحة محجوبين',
+    mesh_open_one='ضلع مفتوح · الحجم والمساحة محجوبين',
+    mesh_open='ضلوع مفتوحة · الحجم والمساحة محجوبين',
+))
+I18N['procad']['de'].update(dict(
+    vol_withheld='zurückgehalten',
+    mesh_unchecked='zu viele Facetten zum Prüfen · Volumen und Fläche zurückgehalten',
+    mesh_duplicate_one='wiederholte Facette · Volumen und Fläche zurückgehalten',
+    mesh_duplicate='wiederholte Facetten · Volumen und Fläche zurückgehalten',
+    mesh_nonmanifold_one='Kante von mehr als zwei Facetten geteilt · Volumen und Fläche zurückgehalten',
+    mesh_nonmanifold='Kanten von mehr als zwei Facetten geteilt · Volumen und Fläche zurückgehalten',
+    mesh_winding_one='Kante zweimal gleich herum · Volumen und Fläche zurückgehalten',
+    mesh_winding='Kanten zweimal gleich herum · Volumen und Fläche zurückgehalten',
+    mesh_open_one='offene Kante · Volumen und Fläche zurückgehalten',
+    mesh_open='offene Kanten · Volumen und Fläche zurückgehalten',
+))
+I18N['procad']['es'].update(dict(
+    vol_withheld='no mostrado',
+    mesh_unchecked='demasiadas facetas para comprobar · volumen y superficie no mostrados',
+    mesh_duplicate_one='faceta repetida · volumen y superficie no mostrados',
+    mesh_duplicate='facetas repetidas · volumen y superficie no mostrados',
+    mesh_nonmanifold_one='arista compartida por más de dos facetas · volumen y superficie no mostrados',
+    mesh_nonmanifold='aristas compartidas por más de dos facetas · volumen y superficie no mostrados',
+    mesh_winding_one='arista recorrida dos veces en el mismo sentido · volumen y superficie no mostrados',
+    mesh_winding='aristas recorridas dos veces en el mismo sentido · volumen y superficie no mostrados',
+    mesh_open_one='arista abierta · volumen y superficie no mostrados',
+    mesh_open='aristas abiertas · volumen y superficie no mostrados',
+))
+I18N['procad']['fr'].update(dict(
+    vol_withheld='non affiché',
+    mesh_unchecked='trop de facettes pour vérifier · volume et surface non affichés',
+    mesh_duplicate_one='facette répétée · volume et surface non affichés',
+    mesh_duplicate='facettes répétées · volume et surface non affichés',
+    mesh_nonmanifold_one='arête partagée par plus de deux facettes · volume et surface non affichés',
+    mesh_nonmanifold='arêtes partagées par plus de deux facettes · volume et surface non affichés',
+    mesh_winding_one='arête parcourue deux fois dans le même sens · volume et surface non affichés',
+    mesh_winding='arêtes parcourues deux fois dans le même sens · volume et surface non affichés',
+    mesh_open_one='arête ouverte · volume et surface non affichés',
+    mesh_open='arêtes ouvertes · volume et surface non affichés',
+))
+I18N['procad']['ru'].update(dict(
+    vol_withheld='не показан',
+    mesh_unchecked='слишком много граней для проверки · объём и площадь не показаны',
+    mesh_duplicate_one='повторяющаяся грань · объём и площадь не показаны',
+    mesh_duplicate='повторяющиеся грани · объём и площадь не показаны',
+    mesh_nonmanifold_one='ребро принадлежит более чем двум граням · объём и площадь не показаны',
+    mesh_nonmanifold='рёбра принадлежат более чем двум граням · объём и площадь не показаны',
+    mesh_winding_one='ребро дважды в одном направлении · объём и площадь не показаны',
+    mesh_winding='рёбра дважды в одном направлении · объём и площадь не показаны',
+    mesh_open_one='открытое ребро · объём и площадь не показаны',
+    mesh_open='открытые рёбра · объём и площадь не показаны',
+))
+I18N['procad']['hi'].update(dict(
+    vol_withheld='नहीं दिखाया गया',
+    mesh_unchecked='जाँच के लिए बहुत अधिक फलक · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+    mesh_duplicate_one='दोहराया फलक · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+    mesh_duplicate='दोहराए फलक · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+    mesh_nonmanifold_one='दो से अधिक फलकों में साझा कोर · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+    mesh_nonmanifold='दो से अधिक फलकों में साझा कोरें · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+    mesh_winding_one='एक ही दिशा में दो बार कोर · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+    mesh_winding='एक ही दिशा में दो बार कोरें · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+    mesh_open_one='खुला कोर · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+    mesh_open='खुले कोर · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
+))
+I18N['procad']['zh-hans'].update(dict(
+    vol_withheld='未显示',
+    mesh_unchecked='三角面过多，未检查 · 体积和表面积未显示',
+    mesh_duplicate_one='重复的三角面 · 体积和表面积未显示',
+    mesh_duplicate='重复的三角面 · 体积和表面积未显示',
+    mesh_nonmanifold_one='被两个以上三角面共用的边 · 体积和表面积未显示',
+    mesh_nonmanifold='被两个以上三角面共用的边 · 体积和表面积未显示',
+    mesh_winding_one='同向重复的边 · 体积和表面积未显示',
+    mesh_winding='同向重复的边 · 体积和表面积未显示',
+    mesh_open_one='开口边 · 体积和表面积未显示',
+    mesh_open='开口边 · 体积和表面积未显示',
 ))

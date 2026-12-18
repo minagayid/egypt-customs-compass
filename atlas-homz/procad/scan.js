@@ -20,6 +20,7 @@ const T = {
     angle: 'Keep the angles within ±2° of −10° and +10°, which is what the checkpoint was trained on.',
     failed: 'The estimate could not finish: ',
     example: 'Loading the ACTA-DIRECT example…', reset: 'Cleared.',
+    stale: 'The views changed while this run was going, so its result was thrown away. Run it again.',
   },
   ar: {
     reading: 'بيقرا الصورتين…', running: 'بيشغّل الموديل جوه المتصفح…',
@@ -31,6 +32,7 @@ const T = {
     angle: 'خلّي الزوايا في حدود ±٢° من −١٠° و+١٠°، لأن الموديل اتدرب عليها.',
     failed: 'التقدير مكملش: ',
     example: 'بيحمّل مثال ACTA-DIRECT…', reset: 'اتفضّى.',
+    stale: 'الصور اتغيّرت والنتيجة بتتحسب، فالنتيجة دي اترمت. شغّلها تاني.',
   },
 }[ar ? 'ar' : 'en'];
 
@@ -190,6 +192,7 @@ async function loadFile(input, slot) {
   decoded.sha256 = await digest(buffer);
   decoded.bytes = buffer.byteLength;
   state[slot] = decoded;
+  invalidate();
   updateReady();
 }
 
@@ -211,6 +214,24 @@ function updateReady() {
   $('pc-run').disabled = !ready;
 }
 
+/* An estimate belongs to the pair it was made from. When either view, either angle or the whole
+   page changes, the estimate on screen and the two files it can be exported as stop describing
+   anything, so they go: a disabled button is better than an artifact with the wrong provenance. */
+function invalidate() {
+  state.surface = null;
+  state.obj = null;
+  state.manifest = null;
+  state.runId = 0;
+  const obj = $('pc-obj');
+  const man = $('pc-manifest');
+  const stats = $('pc-stats-wrap');
+  const notes = $('pc-notes');
+  if (obj) obj.disabled = true;
+  if (man) man.disabled = true;
+  if (stats) stats.hidden = true;
+  if (notes) notes.hidden = true;
+}
+
 $('pc-example').addEventListener('click', async () => {
   say(T.example);
   try {
@@ -226,6 +247,7 @@ $('pc-example').addEventListener('click', async () => {
       decoded.bytes = buffer.byteLength;
       state[slot] = decoded;
     }
+    invalidate();
     $('pc-angle-a').value = '-10';
     $('pc-angle-c').value = '10';
     updateReady();
@@ -238,6 +260,7 @@ $('pc-example').addEventListener('click', async () => {
 /* ---------------------------------------------------------------- run */
 const worker = new Worker('/procad/worker.js', { type: 'module' });
 let jobId = 0;
+let runSeq = 0;
 let pending = null;
 
 worker.addEventListener('message', (event) => {
@@ -268,11 +291,22 @@ $('pc-run').addEventListener('click', async () => {
   updateReady();
   $('pc-run').disabled = true;
   say(T.reading);
+  /* Everything this run uses is copied once, here: the images, their hashes, the angles. A view
+     replaced while the model is running cannot reach the result or the manifest, because neither
+     reads state again. */
+  const run = {
+    id: ++runSeq,
+    a: { name: state.a.name, sha256: state.a.sha256, width: state.a.width, height: state.a.height, values: state.a.values },
+    c: { name: state.c.name, sha256: state.c.sha256, width: state.c.width, height: state.c.height, values: state.c.values },
+    angleA: angleA,
+    angleC: angleC,
+  };
+  state.runId = run.id;
   try {
-    const views = [state.a.values, null, state.c.values];
+    const views = [run.a.values, null, run.c.values];
     let prepared;
     try {
-      prepared = prepareImages(views, state.a.width, state.a.height);
+      prepared = prepareImages(views, run.a.width, run.a.height);
     } catch (error) {
       throw new Error(error.message && error.message.includes('tooth-shaped') ? T.noRegion : error.message);
     }
@@ -280,6 +314,9 @@ $('pc-run').addEventListener('click', async () => {
     await new Promise((r) => setTimeout(r, 30));
     const features = backprojectViews(prepared, [0, 2]);
     const logits = await runModel(features, 5);
+    /* If the page moved on while the model ran, this result belongs to a pair that is no longer on
+       screen. It is thrown away rather than shown, and the buttons stay disabled. */
+    if (run.id !== state.runId) { say(T.stale, 'bad'); return; }
     say(T.building);
     const surface = surfaceFromLogits(logits);
     state.surface = surface;
@@ -289,10 +326,11 @@ $('pc-run').addEventListener('click', async () => {
       tool: 'ProCAD scan, Atlas Workbench',
       model: 'minagayid/procad-tooth-shape-research (32^3 occupancy checkpoint, CC BY-NC-SA 4.0)',
       model_sha256: '85b36c1e88b8113ee7cd3335b5bbc6b37733f498a3b3001cb5620e8c13cbb22e',
-      parity: 'JavaScript forward pass agrees with ONNX Runtime on this input to 6e-6 max absolute difference',
+      inference: 'the forward pass runs in this browser, in a worker, on the two images named here; nothing is uploaded',
+      run_id: run.id,
       views: [
-        { slot: 'A', name: state.a.name, width: state.a.width, height: state.a.height, angle_deg: angleA, sha256: state.a.sha256 },
-        { slot: 'C', name: state.c.name, width: state.c.width, height: state.c.height, angle_deg: angleC, sha256: state.c.sha256 },
+        { slot: 'A', name: run.a.name, width: run.a.width, height: run.a.height, angle_deg: run.angleA, sha256: run.a.sha256 },
+        { slot: 'C', name: run.c.name, width: run.c.width, height: run.c.height, angle_deg: run.angleC, sha256: run.c.sha256 },
       ],
       grid: [SIZE, SIZE, SIZE],
       crop_pixels: PIXELS,
