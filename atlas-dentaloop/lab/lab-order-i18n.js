@@ -1066,6 +1066,23 @@
     Object.keys(MORE[l]).forEach(function (k) { LO[l][k] = MORE[l][k]; });
   });
 
+  /* Added 18 Dec 2026: the line under Record and Print, which names what is still
+     missing rather than leaving a dead button. */
+  var MS = {
+    en: {lo_missing:'Add {fields} before this can be recorded or printed.'},
+    ar: {lo_missing:'أضف {fields} قبل تسجيل الطلب أو طباعته.'},
+    fr: {lo_missing:'Ajoutez {fields} avant de pouvoir enregistrer ou imprimer.'},
+    es: {lo_missing:'Añade {fields} antes de poder registrar o imprimir.'},
+    de: {lo_missing:'Ergänzen Sie {fields}, bevor gespeichert oder gedruckt werden kann.'},
+    ru: {lo_missing:'Добавьте {fields}, прежде чем записывать или печатать.'},
+    hi: {lo_missing:'दर्ज या प्रिंट करने से पहले {fields} जोड़ें।'},
+    'zh-hans': {lo_missing:'记录或打印前请填写 {fields}。'}
+  };
+  Object.keys(MS).forEach(function (l) {
+    if (!LO[l]) return;
+    Object.keys(MS[l]).forEach(function (k) { LO[l][k] = MS[l][k]; });
+  });
+
   var LANGS = ['en', 'ar', 'fr', 'es', 'de', 'ru', 'hi', 'zh-hans'];
 
   /* Lookup with a fall back to English, and {name} substitution for the few

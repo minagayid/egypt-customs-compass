@@ -63,3 +63,24 @@ textarea{width:100%;min-height:56px;padding:8px;border:1px solid var(--d-line);b
 .d-arch-wrap{position:relative}
 .d-arch-fade{position:absolute;top:0;bottom:6px;width:36px;right:0;pointer-events:none;opacity:0;transition:opacity .15s;background:linear-gradient(to left,var(--d-bg),transparent)}
 .d-arch-wrap.more .d-arch-fade{opacity:1}
+/* On a phone the single row of sixteen teeth was a horizontal scroller inside the
+   card, with the patient-left quadrant hidden behind an inner scrollbar. Narrow
+   screens lay the arch out as a grid instead: no inner scroll, every tooth on
+   screen, and cells wide enough to keep a 44 px target. The single row with the
+   fade stays for wider screens, where there is room for it. */
+@media (max-width:560px){
+  .d-arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;justify-content:stretch;padding-bottom:0}
+  .d-arch-fade{display:none}
+  .d-t{min-height:44px;width:100%}
+  /* The quadrant label sits above its own block, and the midline is drawn across
+     the whole row between patient right and patient left. */
+  .d-quad{grid-column:1/-1;font-size:.72rem;color:var(--d-ink2);margin:8px 0 0;direction:ltr}
+  .d-quad.q2{margin-top:10px}
+  .d-arch .d-mid{grid-column:1/-1;width:auto;height:2px;margin:6px 0;background:var(--d-line)}
+  /* The two labels above the charts would sit over a stacked layout and mean the
+     wrong thing there, so the per-quadrant captions replace them. */
+  .d-sides{display:none}
+}
+@media (min-width:561px){
+  .d-quad{display:none}
+}

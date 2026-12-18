@@ -44,7 +44,17 @@ function nextRef(){st.ref=(st.ref||0)+1;return 'STL-'+st.ref}
 // it the row looks finished at the last tooth that happens to fit, and the teeth
 // off screen are exactly the ones a case often needs. The fade is switched off at
 // the end of the row, so it never dims the last tooth once you have scrolled to it.
-function chart(ids,cls){var h='<div class="d-arch-wrap"><div class="d-arch '+cls+'">';ids.forEach(function(f,i){if(i===ids.length/2)h+='<span class="d-mid"></span>';var on=st.sel.indexOf(f)>=0;h+='<button type="button" class="d-t" data-f="'+f+'" aria-pressed="'+on+'" aria-label="'+f+'">'+f+'</button>'});return h+'</div><span class="d-arch-fade" aria-hidden="true"></span></div>'}
+// The chart is wider than a phone. At wide widths it is one row with a fade at the
+// end; at narrow widths it becomes the quadrant layout a paper chart uses: each
+// quadrant on its own lines, patient right above patient left, with the midline
+// drawn between them and each half labelled. The captions and the midline are in
+// the markup at every width and only shown in the grid, so the reading order and
+// the tab order are the same in both layouts.
+function chart(ids,cls){var h='<div class="d-arch-wrap"><div class="d-arch '+cls+'">';ids.forEach(function(f,i){
+ if(i===0)h+='<span class="d-quad q1">'+esc(T('right'))+'</span>';
+ if(i===ids.length/2)h+='<span class="d-mid"></span><span class="d-quad q2">'+esc(T('left'))+'</span>';
+ var on=st.sel.indexOf(f)>=0;h+='<button type="button" class="d-t" data-f="'+f+'" aria-pressed="'+on+'" aria-label="'+f+'">'+f+'</button>'});
+ return h+'</div><span class="d-arch-fade" aria-hidden="true"></span></div>'}
 function archMore(){
  var ws=document.querySelectorAll('.d-arch-wrap');
  for(var i=0;i<ws.length;i++){(function(w){
@@ -63,7 +73,7 @@ function labsView(){if(st.labsDown)return '';var q=st.search.trim().toLowerCase(
  L.forEach(function(l){h+='<article class="d-lab"><h3 dir="auto">'+esc(l.name)+'</h3><p><span class="d-chip">'+T('optin')+'</span><span class="d-chip">'+T('routing')+'</span>'+(l.stl?'<span class="d-chip g">STL</span>':'')+'</p><p class="d-meta">'+T('city')+': '+esc(l.city||T('unk'))+' · '+T('formats')+': '+esc(l.formats||T('unk'))+' · '+T('checked')+': '+esc(l.checked)+'</p><p class="d-meta" dir="auto">'+T('claim')+': '+esc(l.claim)+'</p><p class="d-meta"><a href="'+esc(l.url)+'" rel="noopener noreferrer nofollow" target="_blank">'+T('src')+'</a></p></article>'});return h}
 function sumHtml(){var rows=summary().split('\n'),nt=st.sel.length,o=[];rows.forEach(function(r,i){var teeth=nt&&i>=3&&i<3+nt;o.push(teeth?'<bdi dir="ltr">'+esc(r)+'</bdi>':esc(r))});return o.join('\n')}
 function summary(){var t=[T('s_role')+': '+T(st.role),T('s_ind')+': '+T(st.ind),T('s_teeth')+':',st.sel.length?teethText():T('none')],f=st.file,w=warns();
- if(f)t.push(T('s_ref')+': '+f.ref+(f.ok?' · '+f.info:' · '+(f.why==='read'?T('why_read'):T('stl_bad')+' '+T('why_'+f.why))));
+ if(f)t.push(T('s_ref')+': '+f.ref+(f.ok?' · '+f.info:' · '+fileWhyText(f)));
  if(w.length){t.push('');t.push(T('checks')+':');w.forEach(function(x){t.push('- '+x)})}
  return t.join('\n')}
 
@@ -108,6 +118,15 @@ function loSel(id,keys,val,label,prefix){return '<label>'+esc(lt(label))+'<selec
 function loInput(id,val,label,type){return '<label>'+esc(lt(label))+'<input id="'+id+'" type="'+(type||'text')+'" dir="auto" value="'+esc(val||'')+'"'+(type==='date'?'':' autocomplete="off"')+'></label>'}
 function loText(id,val,label){return '<label>'+esc(lt(label))+'<textarea id="'+id+'" rows="2" dir="auto">'+esc(val||'')+'</textarea></label>'}
 function loFindings(){return LO().validate(st.order)}
+// A lab order that names nobody is not an order. These four are what makes the
+// document answerable to a person, so record and print stay shut until they are
+// filled, and the line under the buttons says which ones are missing by name.
+function loMissing(o){
+ var need=[],f=[['dentist','lo_dentist'],['practice','lo_practice'],['contact','lo_contact'],['lab','lo_lab']];
+ for(var i=0;i<f.length;i++){var v=o[f[i][0]];if(!v||!String(v).trim())need.push(lt(f[i][1]))}
+ return need;
+}
+function loJoin(list){return list.join(st.lang==='ar'?'، ':st.lang==='zh-hans'?'、':', ')}
 function loFindHtml(){
  var f=loFindings();if(!f.length)return '<p class="d-ok">'+esc(lt('lo_ok'))+'</p>';
  return f.map(function(x){
@@ -196,7 +215,9 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
  h+='<div class="d-row">'+loSel('lo_delivery',LO().DELIVERY,o.delivery,'lo_delivery','del_')+loInput('lo_delivery_address',o.delivery_address,'lo_delivery_address')+'</div>';
  h+=loText('lo_allergies',o.allergies,'lo_allergies')+loText('lo_notes',o.notes,'lo_notes');
  h+='<h3>'+esc(lt('lo_findings'))+'</h3><div id="lo-find">'+loFindHtml()+'</div>';
- h+='<div class="d-row"><button type="button" class="d-btn sec" id="lo-issue">'+esc(lt('lo_issue'))+'</button><button type="button" class="d-btn sec" id="lo-printbtn">'+esc(lt('lo_print'))+'</button></div>';
+ var miss=loMissing(o),shut=miss.length>0;
+ h+='<div class="d-row"><button type="button" class="d-btn sec" id="lo-issue"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_issue'))+'</button><button type="button" class="d-btn sec" id="lo-printbtn"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_print'))+'</button></div>';
+ h+='<p class="d-w" id="lo-need"'+(shut?'':' hidden')+'>'+esc(shut?lt('lo_missing',{fields:loJoin(miss)}):'')+'</p>';
  h+='<h3>'+esc(lt('lo_versions'))+'</h3><div id="lo-vers">'+loVersHtml()+'</div>';
  h+='<p class="d-meta">'+esc(lt('lo_legal'))+'</p>';
  h+='<p class="d-meta">'+esc(lt('lo_retention'))+'</p>';
@@ -205,6 +226,12 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
 }
 function loRefresh(){
  if(!loOn())return;
+ var miss=loMissing(st.order),shut=miss.length>0;
+ var nb=document.getElementById('lo-need');
+ if(nb){nb.hidden=!shut;nb.textContent=shut?lt('lo_missing',{fields:loJoin(miss)}):''}
+ var ib=document.getElementById('lo-issue'),pb=document.getElementById('lo-printbtn');
+ if(ib){ib.disabled=shut;ib.setAttribute('aria-disabled',String(shut))}
+ if(pb){pb.disabled=shut;pb.setAttribute('aria-disabled',String(shut))}
  var f=document.getElementById('lo-find');if(f)f.innerHTML=loFindHtml();
  var s=document.getElementById('lo-sum');if(s)s.textContent=loSummaryText();
  var v=document.getElementById('lo-vers');if(v)v.innerHTML=loVersHtml();
@@ -230,10 +257,11 @@ function loBind(){
   st.order.enclosures=list;loRefresh();
  };
  var issue=$('lo-issue');if(issue)issue.onclick=function(){
+  if(loMissing(st.order).length){loRefresh();return}
   var res=LO().amend(st.order,{},st.order.dentist||'',new Date().toISOString());
   st.order=res.order;st.orderBase=JSON.parse(JSON.stringify(st.order));render();
  };
- var pr=$('lo-printbtn');if(pr)pr.onclick=function(){window.print()};
+ var pr=$('lo-printbtn');if(pr)pr.onclick=function(){if(loMissing(st.order).length){loRefresh();return}window.print()};
 }
 
 function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
@@ -247,7 +275,15 @@ function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-
  h+=loSection();
  h+='<h2>'+T('labs')+'</h2>'+(st.labsDown?'<div class="d-note">'+T('labs_private')+'</div>':('<div class="d-warn">'+T('labs_warn')+'</div><div class="d-row"><label>'+T('search')+'<input type="search" id="ls" value="'+esc(st.search)+'"></label><label>&nbsp;<select id="lf"><option value="all"'+(st.filter==='all'?' selected':'')+'>'+T('f_all')+'</option><option value="stl"'+(st.filter==='stl'?' selected':'')+'>'+T('f_stl')+'</option></select></label></div><div id="labs">'+labsView()+'</div>'))+'<p class="d-foot">'+T(st.labsDown?'foot_private':'foot')+'</p>';
  document.getElementById('app').innerHTML=h;bind();archMore()}
-function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>':'<p class="d-w">'+esc(f.ref)+' · '+(f.why==='read'?T('why_read'):T('stl_bad')+' '+T('why_'+f.why))+'</p>'}
+// A refusal has to name the real reason. A file that is a perfectly good STL and
+// simply too big used to be told "this does not look like an STL file", which
+// misdiagnoses the one case a lab hits most often.
+function fileWhyText(f){
+ if(f.why==='size')return T('why_size',{size:f.sizeMB||'?',limit:f.limitMB||'?'});
+ if(f.why==='read')return T('why_read');
+ return T('stl_bad')+' '+T('why_'+f.why);
+}
+function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
 function partial(){
  // Any change to the case takes the Copied badge away: it belonged to the case as
  // it was when the copy was made, not to the case on screen now.
@@ -269,11 +305,16 @@ function readStl(f){
  st.file=null;st.pending=true;refreshFile();
  // If the checker did not load, refuse rather than claim a file is fine.
  if(typeof DentaStl==='undefined'){st.pending=false;st.file={ok:false,ref:nextRef(),info:'',why:'struct'};refreshFile();return}
- if(f.size>DentaStl.LIMIT){st.pending=false;st.file={ok:false,ref:nextRef(),info:'',why:'size'};refreshFile();return}
+ if(f.size>DentaStl.LIMIT){st.pending=false;
+  st.file={ok:false,ref:nextRef(),info:'',why:'size',
+   sizeMB:(f.size/1048576).toFixed(1),limitMB:(DentaStl.LIMIT/1048576).toFixed(0)};
+  refreshFile();return}
  var r=new FileReader();
  r.onload=function(){if(gen!==st.gen)return;st.pending=false;var v=DentaStl.validate(r.result,f.size),kb=Math.max(1,Math.round(f.size/1024)),info='';
   if(v.ok){info=T(v.code==='ascii'?'stl_ascii':'stl_ok',{n:v.triangles,kb:kb})+' '+T('stl_box',{x:v.box.x.toFixed(1),y:v.box.y.toFixed(1),z:v.box.z.toFixed(1)});
-   if(v.degenerate>0)info+=' '+degenText(v.degenerate)}
+   if(v.degenerate>0)info+=' '+degenText(v.degenerate);
+   // Over 20 MB the read is slow enough on a phone that saying so is fair.
+   if(f.size>20971520)info+=' '+T('stl_large',{size:(f.size/1048576).toFixed(1)})}
   st.file={ok:v.ok,ref:nextRef(),info:info,why:v.code,degenerate:v.degenerate||0};refreshFile()};
  // A read that dies must say so and leave nothing behind, rather than freeze the
  // page on "reading" with the last good file still in memory.

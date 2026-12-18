@@ -182,7 +182,6 @@ for (const group of document.querySelectorAll('[data-chips]')) {
     } else {
       button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
     }
-    if (group.id === 'hd-sev-wrap') $('hd-sev-val').textContent = button.dataset.v;
   });
 }
 const pressed = (group) => {
@@ -578,7 +577,6 @@ function payload() {
       onset: pressed($('hd-onset')),
       worse: $('hd-worse').value, better: $('hd-better').value, symptoms: pressedAll($('hd-sym')),
       meds: $('hd-meds').value, allergies: $('hd-allergy').value, history: $('hd-history').value,
-      have: pressedAll($('hd-have')),
     },
     labs: readLabs(),
     images: state.photos.filter((photo) => !photo.existing),
@@ -592,7 +590,9 @@ function fillForm(record) {
     for (const button of group.querySelectorAll('button[data-v]')) button.setAttribute('aria-pressed', String(button.dataset.v === value));
   };
   set($('hd-age'), intake.age); set($('hd-sex'), intake.sex); set($('hd-onset'), intake.onset);
-  if ($('hd-sev-wrap')) $('hd-sev-val').textContent = intake.severity != null ? intake.severity : '—';
+  // The guard here used to be an element that does not exist, so the label kept the
+  // previous number while the slider moved. Set it directly.
+  if ($('hd-sev-val')) $('hd-sev-val').textContent = intake.severity != null ? intake.severity : '—';
   $('hd-sev').value = intake.severity != null ? intake.severity : 0;
   if (intake.severity != null) $('hd-sev').dataset.touched = '1'; else delete $('hd-sev').dataset.touched;
   if ($('hd-story')) $('hd-story').value = intake.story || intake.main || '';
@@ -605,7 +605,6 @@ function fillForm(record) {
   $('hd-allergy').value = intake.allergies || '';
   $('hd-history').value = intake.history || '';
   for (const button of document.querySelectorAll('#hd-sym button[data-v]')) button.setAttribute('aria-pressed', String((intake.symptoms || []).includes(button.dataset.v)));
-  for (const button of document.querySelectorAll('#hd-have button[data-v]')) button.setAttribute('aria-pressed', String((intake.have || []).includes(button.dataset.v)));
   $('hd-labs').innerHTML = '';
   for (const row of (record.labs && record.labs.rows) || []) {
     const note = row.note || '';

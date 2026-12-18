@@ -12,7 +12,11 @@
 (function (root) {
   'use strict';
 
-  var LIMIT = 5000000;      // bytes. Stated on the page, enforced before reading.
+  /* 50 MB. Intraoral scans a lab actually owns run from about 5 MB to 60 MB, so a
+     5 MB cap refused nearly every real scan while the page claimed the file was
+     not an STL. The size is checked before a byte is read, so a file over the
+     limit is never loaded into memory. */
+  var LIMIT = 52428800;     // bytes. Stated on the page, enforced before reading.
   var MAXMM = 500;          // mm. No dental scan is half a metre across.
   var MIN_AREA = 1e-9;      // mm^2. Below this a triangle has no usable area.
 
