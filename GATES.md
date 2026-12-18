@@ -37,12 +37,14 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
 - [x] G7: the eight Denta Lab trees carry the same behaviour and the case survives a reload in each
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-dentaloop-trees.mjs
   EXPECT: dentaloop trees passed
-  EVIDENCE: automatic-evidence=v1; definition-sha256=36980f92ba8217ffdb6dfeaedb46e645e8f5524e0ac5caaff2508f440ad24a93; exit=0; EXPECT=matched; output-sha256=5ca81e571be1fa10b9abfa9c65067dd70d112c2ee35d01f8956c3bb3a1197df4; output-bytes=138; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=36980f92ba8217ffdb6dfeaedb46e645e8f5524e0ac5caaff2508f440ad24a93; exit=0; EXPECT=matched; output-sha256=f9c2cf229b8a8f754a094005dc39b96882a0945ed0ad785421265603575aa4ed; output-bytes=186; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G8: an empty sent date reads as missing, not invalid, in all eight Denta Lab trees, and a stored non-date still reads as invalid
+- [x] G8: an empty sent date reads as missing, not invalid, in all eight Denta Lab trees, and a stored non-date still reads as invalid
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-dentaloop-missing-wording.mjs
   EXPECT: dentaloop missing wording passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=020efed66e0748c072b0fee326ca69164f3a69d913154a8d9956fd484a548c18; exit=0; EXPECT=matched; output-sha256=0cdf61f71806f67470a4764b49fdcde810442cb747b60259bdc85d0e20a8d205; output-bytes=135; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G9: the HomzDoctor landing promises only what this deployment keeps, and a demonstration case says nothing was stored, before and after a reload
+- [x] G9: the HomzDoctor landing promises only what this deployment keeps, and a demonstration case says nothing was stored, before and after a reload
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-homz-storage-truth.mjs
   EXPECT: homz storage truth passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=e08065dd0a08206f76dcda2ddf80757a83af0126d382b66bcbfd53fcbb6bfaa8; exit=0; EXPECT=matched; output-sha256=11c586ee317222126494aa9afbff39d78150eb59b557632bfecd70431bcbd5e9; output-bytes=198; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
