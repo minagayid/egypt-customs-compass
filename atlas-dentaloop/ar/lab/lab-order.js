@@ -176,7 +176,11 @@
     if (!order.contact.trim()) add('error', 'need_contact');
     if (!order.lab.trim()) add('error', 'need_lab');
 
-    if (!isDate(order.sent)) add('error', 'bad_sent_date');
+    /* An empty field is missing, not invalid. "The sent date is not a date" about a field
+       nobody typed into reads as an accusation, and it was the only line in the list that
+       did not say what to do. */
+    if (!String(order.sent || '').trim()) add('error', 'need_sent_date');
+    else if (!isDate(order.sent)) add('error', 'bad_sent_date');
     if (!isDate(order.due)) add('error', 'need_due_date');
     if (order.appointment && !isDate(order.appointment)) add('error', 'bad_appointment_date');
     /* A date in the past is its own problem, and saying "only 0 days between sent

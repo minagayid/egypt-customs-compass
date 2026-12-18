@@ -39,11 +39,15 @@ try {
     const shape = await page.evaluate(() => {
       const cells = [...document.querySelectorAll('.d-t')];
       const src = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')).find((s) => /denta\.js/.test(s)) || null;
+      const orderSrc = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')).find((s) => /lab-order\.js/.test(s)) || null;
+      const i18nSrc = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')).find((s) => /lab-order-i18n\.js/.test(s)) || null;
       return {
         src,
         cells: cells.length,
         withData: cells.filter((c) => c.dataset && c.dataset.f != null).length,
         withLabel: cells.filter((c) => (c.getAttribute('aria-label') || c.textContent || '').trim().length > 0).length,
+        orderSrc,
+        i18nSrc,
       };
     });
 
@@ -64,6 +68,28 @@ try {
       if (!re.test(js)) fail(lang + ' loads ' + absolute + ', which has no ' + name);
     }
 
+    /* The wording lives in per-language files, so it is checked per tree: the order script
+       this tree loads must ask for a missing sent date, and its dictionary must carry the
+       sentence in every locale block, not only in English. */
+    if (!shape.orderSrc) fail(lang + 'dentaloop/lab/ loads no lab-order.js');
+    if (!shape.i18nSrc) fail(lang + 'dentaloop/lab/ loads no lab-order-i18n.js');
+    for (const [what, rel] of [['lab-order.js', shape.orderSrc], ['lab-order-i18n.js', shape.i18nSrc]]) {
+      const u = new URL(rel, url).href;
+      if (!scripts.has(u)) {
+        const res = await fetch(u, { headers: { 'cache-control': 'no-cache' } });
+        if (!res.ok) fail('the script ' + u + ' answered ' + res.status);
+        scripts.set(u, await res.text());
+      }
+      const body = scripts.get(u);
+      if (what === 'lab-order.js') {
+        if (!/need_sent_date/.test(body)) fail(lang + 'lab-order.js has no need_sent_date');
+        if (!/!String\(order\.sent \|\| ''\)\.trim\(\)/.test(body)) fail(lang + 'lab-order.js still calls an empty sent date invalid');
+      } else {
+        const hits = (body.match(/m_need_sent_date:/g) || []).length;
+        if (hits !== 8) fail(lang + 'lab-order-i18n.js carries m_need_sent_date in ' + hits + ' of 8 locale blocks');
+      }
+    }
+
     // The behaviour, not just the markers: a tooth must survive the reload in this tree.
     await page.evaluate(() => {
       const b = [...document.querySelectorAll('.d-t')].find((el) => el.dataset.f === '16');
@@ -77,7 +103,7 @@ try {
     await page.evaluate(() => localStorage.clear());
   }
 
-  console.log('dentaloop trees passed: 8 trees, 32 labelled teeth each, one behaviour set, the case survives a reload in every tree (' + scripts.size + ' distinct scripts)');
+  console.log('dentaloop trees passed: 8 trees, 32 labelled teeth each, one behaviour set, the missing sent date worded in all 8 locales, the case survives a reload in every tree (' + scripts.size + ' distinct scripts)');
 } finally {
   await browser.close();
 }
