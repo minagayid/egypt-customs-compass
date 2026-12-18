@@ -15,6 +15,8 @@ COPY = {
     'in_email': 'Email',
     'in_pass': 'Password',
     'in_go': 'Sign in',
+    'signed_in': 'You are signed in to this project.',
+    'out_go': 'Sign out of this project',
     'up_name': 'Name',
     'up_org': 'Organisation (optional)',
     'up_go': 'Create the account',
@@ -25,7 +27,7 @@ COPY = {
     'holds_h': 'What the account holds',
     'holds': ['Your email, your name, and your organisation if you give one.',
               'What you did here: that you ran a search, made an estimate, opened a record.',
-              'When you signed in, so you can sign out everywhere if you ever need to.'],
+              'When you signed in. Signing out here ends the session for this project.'],
     'never_h': 'What it never holds',
     'never': 'No patient records, no scans, no symptoms, no test results are kept in the Atlas account store.',
     'separate': 'Signing in here signs you in to this site only. The other Atlas sites have their own.',
@@ -47,6 +49,8 @@ COPY = {
     'in_email': 'الإيميل',
     'in_pass': 'الباسورد',
     'in_go': 'ادخل',
+    'signed_in': 'إنت مسجّل دخول في المشروع ده.',
+    'out_go': 'اخرج من المشروع ده',
     'up_name': 'الاسم',
     'up_org': 'الجهة (اختياري)',
     'up_go': 'اعمل الحساب',
@@ -57,7 +61,7 @@ COPY = {
     'holds_h': 'الحساب بيحتفظ بإيه',
     'holds': ['إيميلك، اسمك، والجهة لو كتبتها.',
               'اللي عملته هنا: إنك عملت بحث، أو حسبت تقدير، أو فتحت سجل.',
-              'وقت تسجيل الدخول، عشان تقدر تخرج من كل الأجهزة لو احتجت.'],
+              'وقت تسجيل الدخول. الخروج من هنا بينهي جلسة المشروع ده.'],
     'never_h': 'ومش بيحتفظ بإيه',
     'never': 'مفيش سجلات مرضى، ولا سكانات، ولا أعراض، ولا نتايج تحاليل في مخزن حساب أطلس.',
     'separate': 'تسجيل الدخول هنا بيفتح الموقع ده بس. باقي مواقع Atlas ليها حساباتها لوحدها.',
@@ -96,7 +100,7 @@ def account_body(lang, key, name, path):
     back = ('/ar' if code == 'ar' else '') + path.removesuffix('account/')
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
-        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'working', 'reset_done', 'in_go')},
+        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go')},
     }, ensure_ascii=False), quote=True)
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">

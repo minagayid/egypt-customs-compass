@@ -33,6 +33,7 @@
   // A reset link carries its token in the query string. It is read once, kept in memory and
   // removed from the address bar and the history entry straight away.
   var resetToken = null;
+  var currentSession = false;
   (function takeReset() {
     var url = new URL(window.location.href);
     var token = url.searchParams.get('reset');
@@ -106,7 +107,7 @@
         if (side) side.hidden = true;
         return;
       }
-      var open = Boolean(data && data.signup === true);
+      var open = Boolean(!currentSession && data && data.signup === true);
       var tabs = document.querySelector('.acc-tabs');
       var tab = $('acc-tab-up');
       var link = $('acc-switch-up');
@@ -115,7 +116,7 @@
       if (tabs) tabs.hidden = !open;
       if (tab) tab.hidden = !open;
       if (link) link.hidden = !open;
-      if (open && wantsCreate && !resetToken) showTab('up');
+      if (open && wantsCreate && !resetToken && !$('acc-in').hidden) showTab('up');
     })
     .catch(function () {});
 
@@ -186,18 +187,46 @@
     }
   });
 
-  // Already signed in for this site? Say so, rather than show a form that would do nothing.
-  if (tenant) {
-    fetch('/api/auth/me?tenant=' + encodeURIComponent(tenant), { credentials: 'same-origin', cache: 'no-store' })
+  // Show the current project's session without touching other projects or the reset form.
+  if (tenant && !resetToken) {
+    var suffix = '?tenant=' + encodeURIComponent(tenant);
+    fetch('/api/auth/me' + suffix, { credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.signed_in) return;
-        var card = document.querySelector('.acc-card');
+        currentSession = true;
+        var card = $('acc-signin-card');
         if (!card) return;
+        var formIn = $('acc-in');
+        var formUp = $('acc-up');
+        var tabs = card.querySelector('.acc-tabs');
         var line = document.createElement('p');
         line.className = 'acc-alert';
-        line.textContent = (cfg.lang === 'ar' ? 'انت داخل باسم ' : 'You are signed in as ') + data.email;
-        card.insertBefore(line, card.firstChild);
+        line.setAttribute('role', 'status');
+        line.textContent = S.signed_in;
+        card.insertBefore(line, formIn);
+        var signout = document.createElement('button');
+        signout.type = 'button';
+        signout.className = 'btn';
+        signout.textContent = S.out_go;
+        card.insertBefore(signout, formIn);
+        formIn.hidden = true;
+        formUp.hidden = true;
+        if (tabs) tabs.hidden = true;
+        signout.addEventListener('click', async function () {
+          if (signout.disabled) return;
+          signout.disabled = true;
+          say('');
+          try {
+            var out = await post('/api/auth/signout' + suffix, {});
+            if (!out.ok || out.data.signed_out !== true) { say(S.err_generic); return; }
+            window.location.reload();
+          } catch (_) {
+            say(S.err_generic);
+          } finally {
+            signout.disabled = false;
+          }
+        });
       })
       .catch(function () {});
   }
