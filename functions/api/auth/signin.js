@@ -1,7 +1,7 @@
 // Sign in to one site. A correct password with no membership in this site joins it, because
 // that is what the person is doing by signing in here.
 import {
-  ITERATIONS, addMembership, fail, findUserByEmail, getKV, guard, hashPassword, issueSession, json,
+  ITERATIONS, fail, findUserByEmail, getKV, getMembership, guard, hashPassword, issueSession,
   normaliseEmail, readJson, sameOrigin, tenantOf, timingSafeEqualHex,
 } from './_lib.mjs';
 
@@ -22,7 +22,8 @@ export async function onRequestPost({ request, env }) {
     if (!user || !timingSafeEqualHex(hash, user.hash)) {
       return fail(401, 'bad_credentials', 'That email and password do not match an account.');
     }
-    const membership = await addMembership(env, tenant.id, user.id, 'member');
+    const membership = await getMembership(env, tenant.id, user.id);
+    if (!membership) return fail(403, 'membership_required', 'This account is not enabled for this project. Ask the Atlas owner for access.');
     return new Response(JSON.stringify({
       signed_in: true, tenant: tenant.id, email: user.email, name: user.name, org: user.org || '',
       member_since: membership.joined_at,
