@@ -62,8 +62,15 @@ for (const lang of TREES) {
   const js = await get('/' + lang + 'dentaloop/lab/denta.js');
   if (!/localStorage\.setItem\(CASE_KEY/.test(js)) fail(lang + 'dentaloop/lab/denta.js never writes the case');
   if (!/function restoreCase/.test(js)) fail(lang + 'dentaloop/lab/denta.js never reads the case back');
-  if (!/saveCase\(\)/.test(js.split('function render()')[1] || '')) fail(lang + 'dentaloop/lab/denta.js does not save on render');
-  if (!/saveCase\(\)/.test((js.split('function partial()')[1] || '').slice(0, 200))) fail(lang + 'dentaloop/lab/denta.js does not save when the chart changes');
+  const body = (name) => {
+    const at = js.indexOf('function ' + name + '(');
+    if (at < 0) return '';
+    const next = js.indexOf('\nfunction ', at + 1);
+    return js.slice(at, next < 0 ? undefined : next);
+  };
+  if (!/saveCase\(\)/.test(body('render'))) fail(lang + 'dentaloop/lab/denta.js does not save on render');
+  if (!/saveCase\(\)/.test(body('partial'))) fail(lang + 'dentaloop/lab/denta.js does not save when the chart changes');
+  if (!/saveCase\(\)/.test(body('loRefresh'))) fail(lang + 'dentaloop/lab/denta.js does not save when the order changes');
 }
 
 // ---- 3: the sign-in chip ------------------------------------------------------
