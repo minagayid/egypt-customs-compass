@@ -40,7 +40,20 @@ function canCopy(){return !st.pending&&errors().length===0}
 // about selecting a tooth while two are selected.
 function blockReason(){var e=errors();if(!e.length)return '';return st.sel.length?e[0]:T('copy_blocked')}
 function nextRef(){st.ref=(st.ref||0)+1;return 'STL-'+st.ref}
-function chart(ids,cls){var h='<div class="d-arch '+cls+'">';ids.forEach(function(f,i){if(i===ids.length/2)h+='<span class="d-mid"></span>';var on=st.sel.indexOf(f)>=0;h+='<button type="button" class="d-t" data-f="'+f+'" aria-pressed="'+on+'" aria-label="'+f+'">'+f+'</button>'});return h+'</div>'}
+// The chart is wider than a phone. It scrolls, and a faded edge says so: without
+// it the row looks finished at the last tooth that happens to fit, and the teeth
+// off screen are exactly the ones a case often needs. The fade is switched off at
+// the end of the row, so it never dims the last tooth once you have scrolled to it.
+function chart(ids,cls){var h='<div class="d-arch-wrap"><div class="d-arch '+cls+'">';ids.forEach(function(f,i){if(i===ids.length/2)h+='<span class="d-mid"></span>';var on=st.sel.indexOf(f)>=0;h+='<button type="button" class="d-t" data-f="'+f+'" aria-pressed="'+on+'" aria-label="'+f+'">'+f+'</button>'});return h+'</div><span class="d-arch-fade" aria-hidden="true"></span></div>'}
+function archMore(){
+ var ws=document.querySelectorAll('.d-arch-wrap');
+ for(var i=0;i<ws.length;i++){(function(w){
+  var s=w.querySelector('.d-arch');if(!s)return;
+  var hidden=s.scrollWidth-s.clientWidth;
+  var atEnd=Math.abs(s.scrollLeft)>=hidden-2;
+  if(hidden>2&&!atEnd)w.classList.add('more');else w.classList.remove('more');
+ })(ws[i])}
+}
 function conv(){var t=st.q?N.parse(st.sys,st.q):null,h='';
  if(st.q&&!t)h='<p class="d-w">'+T('invalid')+'</p>';
  else if(t)h='<div class="d-res"><div><b>'+T('fdi')+'</b><span>'+t.fdi+'</span></div><div><b>'+T('universal')+'</b><span>'+(t.universal!=null?t.universal:t.letter)+'</span></div><div><b>'+T('palmer')+'</b><span dir="ltr">'+t.palmer+'</span></div><div><b>'+T('type')+'</b><span>'+kindL(t)+'</span></div><div><b>'+T('arch')+'</b><span>'+T(t.arch)+(st.lang==='ar'?'، ':', ')+T(t.primary?'primary':'permanent')+'</span></div></div>';
@@ -233,7 +246,7 @@ function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-
  h+='<div id="warn">'+warns().map(function(w){return'<p class="d-w">'+w+'</p>'}).join('')+'</div><h3>'+T('summary')+'</h3><pre class="d-sum" id="sum" dir="auto">'+sumHtml()+'</pre><div class="d-row"><button type="button" class="d-btn" id="cp"'+(!canCopy()?' disabled aria-disabled="true"':'')+'>'+T('copy')+'</button><button type="button" class="d-btn sec" id="cl">'+T('clear')+'</button></div><p class="d-meta" id="cph">'+(!canCopy()?blockReason():'')+'</p>';
  h+=loSection();
  h+='<h2>'+T('labs')+'</h2>'+(st.labsDown?'<div class="d-note">'+T('labs_private')+'</div>':('<div class="d-warn">'+T('labs_warn')+'</div><div class="d-row"><label>'+T('search')+'<input type="search" id="ls" value="'+esc(st.search)+'"></label><label>&nbsp;<select id="lf"><option value="all"'+(st.filter==='all'?' selected':'')+'>'+T('f_all')+'</option><option value="stl"'+(st.filter==='stl'?' selected':'')+'>'+T('f_stl')+'</option></select></label></div><div id="labs">'+labsView()+'</div>'))+'<p class="d-foot">'+T(st.labsDown?'foot_private':'foot')+'</p>';
- document.getElementById('app').innerHTML=h;bind()}
+ document.getElementById('app').innerHTML=h;bind();archMore()}
 function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>':'<p class="d-w">'+esc(f.ref)+' · '+(f.why==='read'?T('why_read'):T('stl_bad')+' '+T('why_'+f.why))+'</p>'}
 function partial(){
  // Any change to the case takes the Copied badge away: it belonged to the case as
@@ -300,6 +313,8 @@ function bind(){var $=function(i){return document.getElementById(i)};
   });
  };
  if($('ls'))$('ls').oninput=function(){st.search=this.value;$('labs').innerHTML=labsView()};if($('lf'))$('lf').onchange=function(){st.filter=this.value;$('labs').innerHTML=labsView()};
+ var ars=document.querySelectorAll('.d-arch');for(var a2=0;a2<ars.length;a2++)ars[a2].onscroll=archMore;
+ window.addEventListener('resize',archMore);
  var bs=document.querySelectorAll('.d-t');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
   var f=Number(this.dataset.f),k=st.sel.indexOf(f);if(k>=0)st.sel.splice(k,1);else st.sel.push(f);partial();
   // The order's units follow the chart, so they have to follow it here too
