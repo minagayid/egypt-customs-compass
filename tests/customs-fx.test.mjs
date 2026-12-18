@@ -148,6 +148,20 @@ const classifier = {
 const chapter = { lines: [line] };
 const getChapter = async () => chapter;
 
+test('the citation the page prints is a code the box can read back', async () => {
+  const seen = [];
+  const recorder = {
+    async byCode(code) { seen.push(code); return { status: 'code', lines: [line] }; },
+    async byText() { return { status: 'text', candidates: [] }; },
+  };
+  const answer = await handleEstimate(
+    { input: '39/26/90/90/15', kind: 'text' },
+    { classifier: recorder, getChapter, resolveFx: async () => ({ ok: true, rate: 1 }) },
+  );
+  assert.deepEqual(seen, ['39/26/90/90/15'], 'the authority grouping reaches the code reader');
+  assert.equal(answer.ok, true);
+});
+
 test('a code typed with its dots and spaces is read as a code, not as words', async () => {
   const answer = await handleEstimate(
     { input: '8518.30.00', kind: 'text' },

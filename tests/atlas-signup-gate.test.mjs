@@ -76,7 +76,8 @@ test('the header chip ships hidden, and only a bound store reveals it', async ()
   const chip = readFileSync(new URL('../atlas-pages/signin.js', import.meta.url), 'utf8');
   assert.match(gen, /id="nav-signin"[^>]*hidden/, 'the chip is hidden in the markup');
   assert.match(gen, /signin\.js/, 'the page loads the script that decides');
-  assert.match(chip, /data\.storage === true/, 'the chip needs a bound store, not just an answer');
+  assert.match(chip, /data\.storage !== true/, 'the chip needs a bound store, not just an answer');
+  assert.match(chip, /data\.accounts === true \|\| data\.signup === true/, 'and a door that can open: an account, or registration');
   assert.match(chip, /chip\.hidden = false/, 'and it is the only thing that reveals it');
 });
 
