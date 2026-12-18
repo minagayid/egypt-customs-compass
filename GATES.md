@@ -4,32 +4,37 @@ OWNS: scripts/gate-*.mjs, atlas-dentaloop/**, atlas-homz/homzdoctor/app.js, atla
 
 Scope: every claim made tonight about atlasworkbench.pages.dev holds when read from the served site, not from the source.
 
-- [ ] G1: the Denta Lab case survives a reload and a language switch
+- [x] G1: the Denta Lab case survives a reload and a language switch
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-dentaloop-persist.mjs
   EXPECT: dentaloop persistence passed
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=7a9c88661c4acc019aa546b4a79f9aa673248b1a8bdd39b08e4444136e31b674; exit=0; EXPECT=matched; output-sha256=df07a21016648313943e7a241f8efe58a64d50124e074145576581a0a20badee; output-bytes=108; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G2: the served claims about sources, the badge, the chip and the citation all hold
+- [x] G2: the served claims about sources, the badge, the chip and the citation all hold
   CHECK: node scripts/gate-served-claims.mjs
   EXPECT: served claims passed
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=1ca313df7b2962a2de02cda0b70ee8a586eed3c2c89127f8e3b2f55540629009; exit=0; EXPECT=matched; output-sha256=c5d165c2d91f9cacd7123a56d0e0466a2227ecbb680c714758e89ddd12d8cebf; output-bytes=105; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G3: Show an example then Prepare on HomzDoctor produces a case without touching the slider
+- [x] G3: Show an example then Prepare on HomzDoctor produces a case without touching the slider
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-homz-example.mjs
   EXPECT: homzdoctor example passed
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=0b401b749f8cc19efb9ff881be0619dd524ea43d5b019204f822a575589135c6; exit=0; EXPECT=matched; output-sha256=ff6873b66b493aa3c618c2abb5f0d1eff3f103bdc55ab64f064f44d8856ce374; output-bytes=87; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G4: the served clinic pages name the deployment they describe and match what health reports
+- [x] G4: the served clinic pages name the deployment they describe and match what health reports
   CHECK: node scripts/gate-clinic-copy.mjs
   EXPECT: clinic copy passed
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=c2c06e2bbc628af36ba17ea8dbf363380dba16e9fe4171935ec2c8fe293febc4; exit=0; EXPECT=matched; output-sha256=3f1908fa6888883fdc0850da33d1e405fb3b0220e5f8b716097c83454d371e5c; output-bytes=98; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G5: the Innovator Chat panel carries the disclosure and a reachable consent control, and Send leaves only after it is ticked
+- [x] G5: the Innovator Chat panel carries the disclosure and a reachable consent control, and Send leaves only after it is ticked
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-innovator-chat.mjs
   EXPECT: innovator chat passed
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=f092c35871287e1ae4fea3f6ba869fb6279efb41b17780717dc7a4ee856dafc8; exit=0; EXPECT=matched; output-sha256=34f170922493823782bcfa5bac44aaf953b51e3232360a9777b842dad65333f5; output-bytes=143; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G6: the note beside the charge components claims no language in any served page
+- [x] G6: the note beside the charge components claims no language in any served page
   CHECK: node scripts/gate-charge-names-note.mjs
   EXPECT: charge names note passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=87fd0211f4a5c1863638ff8a0febc52f53dd1373448273d580ec5d5c3bbaaebf; exit=0; EXPECT=matched; output-sha256=4f23eda586f44faadb98f34ee9408a92d8f7a0ede15f5244c5c0249ed5a9ecf2; output-bytes=93; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
+
+- [ ] G7: the eight Denta Lab trees carry the same behaviour and the case survives a reload in each
+  CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-dentaloop-trees.mjs
+  EXPECT: dentaloop trees passed
   EVIDENCE: pending
