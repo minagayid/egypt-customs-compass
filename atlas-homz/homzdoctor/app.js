@@ -282,7 +282,15 @@ if ($('hd-example')) {
     if (STORY) STORY.value = sample.story;
     chipSet($('hd-age'), sample.age);
     if ($('hd-dur')) $('hd-dur').value = sample.dur;
-    if ($('hd-sev')) { $('hd-sev').value = sample.sev; if ($('hd-sev-val')) $('hd-sev-val').textContent = sample.sev; }
+    /* The example is a filled form, not a suggestion. Setting the slider's position
+       without marking where the number came from left payload() sending severity null,
+       so Prepare answered "I need how bad it is from 0 to 10" while the slider under it
+       read 4. The same mark the sentence reader uses says this number is an answer. */
+    if ($('hd-sev')) {
+      $('hd-sev').value = sample.sev;
+      $('hd-sev').dataset.auto = '1';
+      if ($('hd-sev-val')) $('hd-sev-val').textContent = sample.sev;
+    }
     if (!document.querySelector('#hd-labs .hd-lab-row')) addLabRow('CRP', '12', 'mg/L');
     screenStory();
     saveDraft();
@@ -462,6 +470,9 @@ function restoreDraft() {
   if ($('hd-dur') && intake.duration) $('hd-dur').value = intake.duration;
   if ($('hd-sev') && intake.severity != null) {
     $('hd-sev').value = String(intake.severity);
+    // A severity in a draft was saved because it was an answer; restoring it must not
+    // put the page back in the state where it prints a number and then asks for one.
+    $('hd-sev').dataset.auto = '1';
     if ($('hd-sev-val')) $('hd-sev-val').textContent = String(intake.severity);
   }
   for (const [id, key] of [['hd-worse', 'worse'], ['hd-better', 'better'], ['hd-allergy', 'allergies'], ['hd-history', 'history']]) {
