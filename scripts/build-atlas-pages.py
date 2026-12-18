@@ -2335,6 +2335,65 @@ def make_sitemap(paths):
     return '\n'.join(out) + '\n'
 
 
+
+# --- customs stale-response guard and typed-line guard: the page copy the owner wrote ---
+I18N['customs']['en'].update(dict(
+    stale_card='This card was read for a different market or currency, so nothing is taken from it. Pick the line again.',
+    csv_empty='There is nothing in the worksheet to export yet.',
+    su_typed_body='This is the line for medical use. Its rate applies only to goods that are the medical article its description names, and a code typed here is not evidence of that, so nothing is applied and the line is not added. Take the line and your documents to a customs broker.',
+    su_typed_answered='Your answer is kept as what you told us about the product, not as proof. The line is still not added.',
+    su_broker_typed='Take the line and your documents to a customs broker, or read the ordinary line for the same goods instead.',
+))
+I18N['customs']['ar'].update(dict(
+    stale_card='الكارت ده اتقرا لسوق أو عملة تانية، فمفيش حاجة بتتاخد منه. اختار البند تاني.',
+    csv_empty='مفيش حاجة في ورقة العمل تتنزّل لسه.',
+    su_typed_body='ده بند الاستخدام الطبي. سعره بيتطبق بس على الأصناف اللي هي نفس الصنف اللي وصفه بيقوله، وكود مكتوب هنا مش دليل على كده، فمفيش حاجة بتتطبق والبند مش بيتضاف. خد البند والمستندات لمخلص جمركي.',
+    su_typed_answered='إجابتك محفوظة كلامك عن المنتج، مش دليل. البند لسه مش بيتضاف.',
+    su_broker_typed='خد البند والمستندات لمخلص جمركي، أو اقرا البند العادي لنفس البضاعة بداله.',
+))
+I18N['customs']['es'].update(dict(
+    stale_card='Esta ficha se leyó para otro mercado o moneda, así que no se toma nada de ella. Elige la línea otra vez.',
+    csv_empty='Todavía no hay nada en la hoja para exportar.',
+    su_typed_body='Esta es la línea de uso médico. Su tarifa solo se aplica a mercancías que son el artículo médico que describe su descripción, y un código escrito aquí no es prueba de ello, así que no se aplica nada y la línea no se añade. Lleva la línea y tus documentos a un agente de aduanas.',
+    su_typed_answered='Tu respuesta se guarda como lo que nos dijiste del producto, no como prueba. La línea sigue sin añadirse.',
+    su_broker_typed='Lleva la línea y tus documentos a un agente de aduanas, o lee la línea ordinaria para las mismas mercancías.',
+))
+I18N['customs']['de'].update(dict(
+    stale_card='Diese Karte wurde für einen anderen Markt oder eine andere Währung gelesen, deshalb wird nichts daraus übernommen. Wählen Sie die Position erneut.',
+    csv_empty='In der Liste steht noch nichts zum Exportieren.',
+    su_typed_body='Das ist die Position für medizinische Zwecke. Ihr Satz gilt nur für Waren, die der medizinische Artikel sind, den ihre Beschreibung nennt, und ein hier eingetippter Code ist kein Nachweis dafür. Es wird also nichts angewandt und die Position nicht hinzugefügt. Bringen Sie die Position und Ihre Unterlagen zu einem Zollagenten.',
+    su_typed_answered='Ihre Antwort steht hier als Ihre Aussage zum Produkt, nicht als Nachweis. Die Position wird weiterhin nicht hinzugefügt.',
+    su_broker_typed='Bringen Sie die Position und Ihre Unterlagen zu einem Zollagenten, oder lesen Sie die gewöhnliche Position für dieselben Waren.',
+))
+I18N['customs']['fr'].update(dict(
+    stale_card='Cette fiche a été lue pour un autre marché ou une autre devise ; rien n’en est repris. Choisissez la ligne à nouveau.',
+    csv_empty='Il n’y a encore rien à exporter dans la feuille.',
+    su_typed_body='C’est la ligne pour usage médical. Son taux ne s’applique qu’aux marchandises qui sont l’article médical que décrit son libellé, et un code saisi ici n’en est pas la preuve : rien n’est appliqué et la ligne n’est pas ajoutée. Portez la ligne et vos documents à un courtier en douane.',
+    su_typed_answered='Votre réponse est gardée comme ce que vous nous avez dit du produit, pas comme une preuve. La ligne n’est toujours pas ajoutée.',
+    su_broker_typed='Portez la ligne et vos documents à un courtier en douane, ou lisez la ligne ordinaire pour les mêmes marchandises.',
+))
+I18N['customs']['ru'].update(dict(
+    stale_card='Эта карточка прочитана для другого рынка или валюты, поэтому из неё ничего не берётся. Выберите позицию снова.',
+    csv_empty='В таблице пока нечего выгружать.',
+    su_typed_body='Это позиция для медицинского применения. Её ставка применяется только к товарам, которые являются медицинским изделием, названным в описании, а введённый здесь код не является доказательством. Поэтому ничего не применяется и позиция не добавляется. Отнесите позицию и документы таможенному брокеру.',
+    su_typed_answered='Ваш ответ сохранён как то, что вы сказали о товаре, а не как доказательство. Позиция по-прежнему не добавляется.',
+    su_broker_typed='Отнесите позицию и документы таможенному брокеру или посмотрите обычную позицию для тех же товаров.',
+))
+I18N['customs']['hi'].update(dict(
+    stale_card='यह कार्ड किसी दूसरे बाज़ार या मुद्रा के लिए पढ़ा गया था, इसलिए इससे कुछ नहीं लिया जाता। पंक्ति फिर से चुनें।',
+    csv_empty='निर्यात करने के लिए वर्कशीट में अभी कुछ नहीं है।',
+    su_typed_body='यह चिकित्सकीय उपयोग की पंक्ति है। इसकी दर केवल उन्हीं वस्तुओं पर लागू होती है जो इसके विवरण में बताया गया चिकित्सकीय सामान हैं, और यहाँ लिखा गया कोड उसका प्रमाण नहीं है, इसलिए कुछ लागू नहीं होता और पंक्ति नहीं जोड़ी जाती। पंक्ति और दस्तावेज़ सीमा शुल्क ब्रोकर के पास ले जाएँ।',
+    su_typed_answered='आपका उत्तर उत्पाद के बारे में आपके कथन के रूप में रखा है, प्रमाण के रूप में नहीं। पंक्ति अब भी नहीं जोड़ी जाती।',
+    su_broker_typed='पंक्ति और अपने दस्तावेज़ सीमा शुल्क ब्रोकर के पास ले जाएँ, या उन्हीं वस्तुओं के लिए सामान्य पंक्ति देखें।',
+))
+I18N['customs']['zh-hans'].update(dict(
+    stale_card='此卡片是按另一市场或另一币种读取的，因此不会从中取用任何内容。请重新选择该行。',
+    csv_empty='清单中还没有可导出的内容。',
+    su_typed_body='这是医疗用途的那一行。其税率只适用于符合其描述所述医疗用品的货物，而在此输入的编码并不能证明这一点，因此不适用任何税率，也不会添加该行。请将该行和文件交给报关行。',
+    su_typed_answered='您的回答仅记录为您对产品的说明，不是证明。该行仍不会被添加。',
+    su_broker_typed='请将该行和您的文件交给报关行，或查看同一货物的普通行。',
+))
+
 ROUTES = tuple(pref(lang) + '/' for lang in LANGS) + tuple(
     pref(lang) + '/%s/' % key for lang in LANGS
     for key in ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'dentaloop', 'sources')
