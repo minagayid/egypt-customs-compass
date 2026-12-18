@@ -35,7 +35,7 @@
 <section class="page-head" id="hd-head">
   <p class="eyebrow">HomzDoctor · case intake</p>
   <h1>Prepare a case for a clinician</h1>
-  <p class="lede">Write what is happening in your own words. This page reads the sentence into one structured case: it checks the words against a list of emergency warning signs and puts the warning at the top if it finds one, reads any lab values against reference intervals, looks the medicines up, and writes down what is still missing. The case is saved so a clinician can review it if one is available.</p>
+  <p class="lede">Write what is happening in your own words. This page reads the sentence into one structured case: it checks the words against a list of emergency warning signs and puts the warning at the top if it finds one, reads any lab values against reference intervals, looks the medicines up, and writes down what is still missing. The case is prepared for a clinician to review.</p>
   <p class="hd-boundary">This page reads what you write, flags warning patterns, and prepares a case with a list of possibilities and the tests that would rule out the dangerous ones. That is decision support, not a diagnosis: it can be wrong, it does not examine you, and no medicine reaches you without a clinician approving it. It is not a certified medical device. If this is an emergency, contact emergency services.</p>
 </section>
 
@@ -138,7 +138,12 @@
     </section>
 
     <section class="hd-card hd-consent">
-      <p class="sub">Your answers and photographs are stored on this site's server so a clinician can review them, and you can delete the case from your own page at any time.</p>
+      <!-- What this deployment does with a case decides what the page may promise.
+           The default here is the demonstration sentence, which is true on the public
+           site and the safe thing to show if the mode check never answers; app.js
+           swaps in the clinic sentence only when the server says it keeps cases. -->
+      <p class="sub" id="hd-store-note">This deployment is a demonstration: it does not keep cases. Nothing you type or attach is saved on the server, and nothing is kept after the page answers.</p>
+      <label class="hd-ack" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="hd-ack"> <span id="hd-ack-text">I have read where this goes, and I want to prepare the case.</span></label>
     </section>
 
     <div class="actions">

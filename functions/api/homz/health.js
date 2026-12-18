@@ -1,4 +1,4 @@
-import { json, getKV } from './_lib.mjs';
+import { json, getKV, isDemo } from './_lib.mjs';
 
 export async function onRequestGet({ env }) {
   let storage = false;
@@ -11,5 +11,8 @@ export async function onRequestGet({ env }) {
   } catch (error) {
     detail = String(error && error.message ? error.message : error);
   }
-  return json({ service: 'homzdoctor', storage, detail, at: new Date().toISOString() });
+  /* The page asks this before it says anything about what happens to a case. A
+     demonstration deployment keeps nothing, and a page that promises storage it
+     does not do is worse than a page that says nothing at all. */
+  return json({ service: 'homzdoctor', mode: isDemo(env) ? 'demo' : 'clinic', storage, detail, at: new Date().toISOString() });
 }

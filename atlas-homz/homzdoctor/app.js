@@ -848,8 +848,50 @@ $('hd-case').addEventListener('click', (event) => {
 });
 
 /* -------------------------------------------------------------- actions */
+/* What the page may promise about a case is a property of the deployment, not of the
+   build: the public site is a demonstration and keeps nothing, a clinic deployment
+   keeps the case for a clinician. The markup ships the demonstration sentence, which
+   is true here and is the safe default if this check never answers, and the clinic
+   sentence is only swapped in when the server says it keeps cases. */
+const STORE_NOTE = {
+  en: {
+    clinic: 'Your answers and photographs are stored on this site\'s server so a clinician can review them, and you can delete the case from your own page at any time.',
+  },
+  ar: {
+    clinic: 'إجاباتك وصورك بتتخزن على سيرفر الموقع علشان الدكتور يراجعها، وتقدر تحذف الحالة من صفحتك في أي وقت.',
+  },
+};
+(async function () {
+  const note = document.getElementById('hd-store-note');
+  if (!note) return;
+  try {
+    const response = await fetch('/api/homz/health', { cache: 'no-store' });
+    const data = await response.json();
+    if (data && data.mode === 'clinic') {
+      const words = STORE_NOTE[lang === 'ar' ? 'ar' : 'en'];
+      note.textContent = words.clinic;
+    }
+  } catch (error) {
+    /* An unanswered check leaves the demonstration sentence in place: the page never
+       claims to keep something it has not been told it keeps. */
+  }
+})();
+
+const ackBox = document.getElementById('hd-ack');
+function acknowledged() { return !ackBox || ackBox.checked; }
+const ACK_REFUSAL = ar
+  ? 'محتاج تأشّر على الخانة فوق الأول: مفيش حاجة اتبعتت.'
+  : 'Tick the box above first: nothing has been sent.';
+
 $('hd-form').addEventListener('submit', async (event) => {
   event.preventDefault();
+  // No free text and no photograph leaves this page before the person has said they
+  // understand what happens to it, and the refusal says why where they are looking.
+  if (!acknowledged()) {
+    say(ACK_REFUSAL, true);
+    if (ackBox) { ackBox.scrollIntoView({ block: 'center', behavior: 'smooth' }); ackBox.focus(); }
+    return;
+  }
   // A lab row that cannot be read as a number stops the case here, with the row
   // marked, instead of being dropped or bouncing off the server.
   const badLab = [...document.querySelectorAll('#hd-labs .hd-lab-row')].find((row) => !markLabRow(row));
