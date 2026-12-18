@@ -181,38 +181,24 @@ REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 /install/   /   301
 /install/*   /   301
 
-# The investor brief is withdrawn, so the path is closed at the edge rather than left to a cache.
-/brief/   /   301
-/brief/*   /   301
-/ar/brief/   /ar/   301
-/ar/brief/*   /ar/   301
-
-# The brand hub is an internal review page, not a public one: the path is closed at the edge.
-/hub/   /   301
-/hub/*   /   301
-/ar/hub/   /ar/   301
-/ar/hub/*   /ar/   301
-/es/hub/   /es/   301
-/es/hub/*   /es/   301
-/de/hub/   /de/   301
-/de/hub/*   /de/   301
-/fr/hub/   /fr/   301
-/fr/hub/*   /fr/   301
-/ru/hub/   /ru/   301
-/ru/hub/*   /ru/   301
-/es/brief/   /es/   301
-/es/brief/*   /es/   301
-/de/brief/   /de/   301
-/de/brief/*   /de/   301
-/fr/brief/   /fr/   301
-/fr/brief/*   /fr/   301
-/ru/brief/   /ru/   301
-/ru/brief/*   /ru/   301
-
 # The site ships six languages: English at the root, Arabic under /ar/,
 # Spanish under /es/, German under /de/, French under /fr/ and Russian under
 # /ru/. The two locale trees below still point at English.
 """
+# Retired paths, derived from LANG_CODES so a new language cannot be half-added.
+# /brief/ is the withdrawn investor brief; /hub/ is an internal review page that
+# reached production. Both are closed at the edge in every language tree, because
+# a deploy does not evict a cached path that no longer exists in the build.
+RETIRED = ('brief', 'hub')
+_retire = ['', '# Retired paths, closed in every language tree.']
+for _path in RETIRED:
+    _retire.append('/%s/   /   301' % _path)
+    _retire.append('/%s/*   /   301' % _path)
+    for _code in LANG_CODES:
+        _retire.append('/%s/%s/   /%s/   301' % (_code, _path, _code))
+        _retire.append('/%s/%s/*   /%s/   301' % (_code, _path, _code))
+REDIRECTS = REDIRECTS + '\n'.join(_retire) + '\n'
+
 
 ROBOTS = """# atlasworkbench.pages.dev
 User-agent: *
