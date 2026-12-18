@@ -1,6 +1,10 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
 import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
+// The warning list and its matcher, shipped to the browser so screening a sentence
+// costs no request. The same file runs on the server; a test fails if the two copies
+// differ.
+import { caveat, screen, triageLine } from './redflags.mjs';
 import {
   CASES_KEY, CURRENT_KEY, DRAFT_KEY, MAX_CASES, addCase, bootPlan, casesPanelState, clearLocalState, deleteDecision,
   draftOffer, findCase, makeEntry, removeCase, rowFor, updateStatus,
@@ -475,7 +479,6 @@ function restoreDraft() {
 }
 
 let screenTimer = null;
-let screenSeq = 0;
 
 const chipSet = (group, value) => {
   if (!group) return;
@@ -508,74 +511,26 @@ function renderFlag(data) {
   paintNearby();
 }
 
-function renderRead(read) {
-  const box = $('hd-read');
-  if (!box) return;
-  const parts = [];
-  if (read.age) parts.push([ar ? 'السن' : 'Age', t('age.' + read.age.band), read.age.source]);
-  if (read.duration) parts.push([ar ? 'بقالها' : 'Going on for', t('dur.' + read.duration.band), read.duration.source]);
-  if (read.severity) parts.push([ar ? 'الشدة' : 'How bad', String(read.severity.value) + ' / 10', read.severity.source]);
-  if (read.symptoms && read.symptoms.ids && read.symptoms.ids.length) {
-    parts.push([ar ? 'أعراض' : 'Symptoms', read.symptoms.ids.map((id) => t('sym.' + id)).join(ar ? '، ' : ', '), '']);
-  }
-  if (!parts.length) {
-    box.innerHTML = `<p class="sub">${esc(ar
-      ? 'لسه مقريناش حاجة من الجملة. اكتب السن وبقالها قد إيه وشدتها في الجملة، أو ضيفهم تحت.'
-      : 'Nothing has been read from the sentence yet. Write the age, how long it has been going on and how bad it is in the sentence, or add them below.')}</p>`;
-    box.hidden = false;
-    return;
-  }
-  const show = (text) => (ar ? String(text).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(text));
-  box.innerHTML = `<p class="hd-read-head">${esc(ar ? 'اللي اتقرا من كلامك' : 'Read from your sentence')}</p>
-  <ul class="hd-read-list">${parts.map(([label, value, source]) => `<li><span class="sub">${esc(label)}</span> <b>${esc(value)}</b>${source ? ` <span class="sub">· ${esc(show(source))}</span>` : ''}</li>`).join('')}</ul>
-  <p class="sub">${esc(ar ? 'لو حاجة اتقرت غلط، افتح "راجع اللي اتقرا" وعدّلها.' : 'If something was read wrong, open "Check what was read" and change it.')}</p>`;
-  box.hidden = false;
-}
 
-// Written into the details block only when the person has not touched that
-// field themselves, so the reader never overwrites an answer somebody gave.
-function applyRead(read) {
-  if (read.age && $('hd-age') && !pressed($('hd-age'))) chipSet($('hd-age'), read.age.band);
-  if (read.duration && $('hd-dur') && !$('hd-dur').value) { $('hd-dur').value = read.duration.band; $('hd-dur').dataset.auto = '1'; }
-  // A number the reader set is dropped when the sentence no longer says one, so a
-  // stale 4 cannot ride along after the story was rewritten.
-  if (!read.severity && $('hd-sev') && $('hd-sev').dataset.auto && !$('hd-sev').dataset.touched) {
-    $('hd-sev').dataset.auto = '';
-    $('hd-sev').value = '0';
-    if ($('hd-sev-val')) $('hd-sev-val').textContent = '—';
-  }
-  if (read.severity && $('hd-sev') && !$('hd-sev').dataset.touched) {
-    $('hd-sev').value = String(read.severity.value);
-    $('hd-sev-val').textContent = String(read.severity.value);
-    $('hd-sev').dataset.auto = '1';
-  }
-  if (read.symptoms && read.symptoms.ids && read.symptoms.ids.length && $('hd-sym') && !pressedAll($('hd-sym')).length) {
-    chipPick($('hd-sym'), read.symptoms.ids);
-  }
-}
-
-async function screenStory() {
+// The warning line, computed here in the page.
+//
+// It used to POST the sentence to the screening endpoint on a 450 ms debounce, which
+// meant the words a person was still typing left their browser before they pressed
+// anything. The list is fixed, so the match runs locally: same table, same rules,
+// same banner, and nothing on the wire until the button.
+function screenStory() {
   const text = (STORY && STORY.value || '').trim();
   if (!text) { state.screen = null; renderFlag(null); if ($('hd-read')) $('hd-read').hidden = true; return; }
-  const seq = ++screenSeq;
-  try {
-    const response = await fetch('/api/homz/triage', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text, lang, age: pressed($('hd-age')) }),
-    });
-    if (!response.ok) throw new Error('failed');
-    const data = await response.json();
-    if (seq !== screenSeq) return;
-    state.screen = data;
-    renderFlag(data);
-    renderRead(data.read || {});
-    applyRead(data.read || {});
-  } catch {
-    // A check that could not run says nothing rather than saying "all clear".
-    if (seq !== screenSeq) return;
-    renderFlag(null);
-  }
+  const result = screen(text, { age: pressed($('hd-age')) });
+  state.screen = {
+    level: result.level,
+    matches: result.matches,
+    line: triageLine(result.level, lang),
+    caveat: caveat(lang),
+    checked_at: result.screened_at,
+  };
+  renderFlag(state.screen);
+  if ($('hd-read')) $('hd-read').hidden = true;
 }
 
 if (STORY) {
@@ -945,7 +900,13 @@ $('hd-form').addEventListener('submit', async (event) => {
     say(medsIncomplete ? medicinesIncompleteMessage(lang) : '', medsIncomplete);
     // The case is shown first, whatever the medicine check is doing.
     showCase(data.case);
-    if (data.case && data.case.medicines && data.case.medicines.pending) checkMedicines();
+    // A pending medicine check must never throw. The check itself is off until the
+    // over-the-counter decision is made, so this asks for it only if it exists: an
+    // absent function used to surface to the patient as "checkMedicines is not
+    // defined" in the error line, and the case's medicine block stayed unresolved.
+    // Nothing here names a medicine or a dose; the pending line says the check did
+    // not complete and that a pharmacist or the prescriber should look at interactions.
+    if (data.case && data.case.medicines && data.case.medicines.pending && typeof checkMedicines === 'function') checkMedicines();
   } catch (error) {
     if (error instanceof WaitTimeout) say(createTimedOutMessage(lang), true);
     else say(error.message || (lang === 'ar' ? 'مش اتبعتت. جرّب تاني.' : 'That did not send. Try again.'), true);
