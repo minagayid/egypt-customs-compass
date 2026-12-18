@@ -181,6 +181,20 @@ REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 /install/   /   301
 /install/*   /   301
 
+# The investor brief is withdrawn, so the path is closed at the edge rather than left to a cache.
+/brief/   /   301
+/brief/*   /   301
+/ar/brief/   /ar/   301
+/ar/brief/*   /ar/   301
+/es/brief/   /es/   301
+/es/brief/*   /es/   301
+/de/brief/   /de/   301
+/de/brief/*   /de/   301
+/fr/brief/   /fr/   301
+/fr/brief/*   /fr/   301
+/ru/brief/   /ru/   301
+/ru/brief/*   /ru/   301
+
 # The site ships six languages: English at the root, Arabic under /ar/,
 # Spanish under /es/, German under /de/, French under /fr/ and Russian under
 # /ru/. The two locale trees below still point at English.
