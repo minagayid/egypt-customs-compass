@@ -124,7 +124,7 @@ function fakeEnv() {
   const store = new Map();
   return {
     store,
-    env: { HOMZ_KV: { get: async (key) => (store.has(key) ? store.get(key) : null), put: async (key, value) => { store.set(key, value); } } },
+    env: { HOMZ_MODE: 'clinic', HOMZ_KV: { get: async (key) => (store.has(key) ? store.get(key) : null), put: async (key, value) => { store.set(key, value); } } },
   };
 }
 

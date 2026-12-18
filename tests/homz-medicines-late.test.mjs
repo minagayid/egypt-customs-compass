@@ -14,6 +14,8 @@ function fakeEnv() {
   return {
     store,
     env: {
+      // These tests drive the storing path, so they say what the deployment is.
+      HOMZ_MODE: 'clinic',
       HOMZ_KV: {
         get: async (key) => (store.has(key) ? store.get(key) : null),
         put: async (key, value) => { store.set(key, value); },

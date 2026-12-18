@@ -1,7 +1,7 @@
 import {
   BadInput, medicineProvenance, StoreMissing, caseSummary, completeness, getKV, interpretLabs, json, lookupMedicines,
-  deferredMedicines, publicCase, putCase, putImage, randomId, randomToken, readJson, sameOrigin, scheduleMedicineRetry, sha256Hex,
-  validateImages, validateIntake, validateLabs, fail, guard,
+  deferredMedicines, isDemo, publicCase, putCase, putImage, randomId, randomToken, readJson, sameOrigin,
+  scheduleMedicineRetry, sha256Hex, validateImages, validateIntake, validateLabs, fail, guard,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
 import { readStory } from './story-parse.mjs';
@@ -14,6 +14,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const body = await readJson(request);
     const intake = validateIntake(body.intake);
     const labsInput = validateLabs(body.labs);
+    // A demonstration refuses the attachment itself, before looking at its bytes: what
+    // it will not do is store a photograph, and that is true of any photograph.
+    if (isDemo(env) && Array.isArray(body.images) && body.images.length) {
+      return fail(400, 'attachments_refused', 'Photographs are not accepted on this demonstration, and nothing was stored. Run it with HOMZ_MODE=clinic to attach a photograph.');
+    }
     const images = await validateImages(body.images);
     // Screening runs on the person's own words, before anything else about the
     // case is built, and its verdict is stored with the case rather than shown
@@ -29,6 +34,46 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // the medicines fill in behind it. A lookup must never be the reason a person
     // waits to see their own case.
     const defer = body.medicines === 'defer';
+
+    // A demonstration deployment answers the same request without keeping it. The
+    // screening, the reading of the sentence, the lab interpretation and the shape of
+    // the case are all computed, so the page shows what it would show, and the
+    // response says plainly that nothing was stored and hands out no token, because a
+    // token would imply a case that can be fetched later.
+    if (isDemo(env)) {
+      const now = new Date().toISOString();
+      const preview = {
+        id: null,
+        created_at: now,
+        updated_at: now,
+        revision: 0,
+        status: 'demo',
+        intake,
+        triage,
+        story_read: storyRead,
+        labs,
+        medicines: { rows: [], interactions: [], steps: [], timed_out: false, pending: false },
+        images: [],
+        completeness: completeness(intake, labsInput, []),
+        provenance: [
+          { step: 'intake', source: 'the sentence you wrote', at: now, ok: true, detail: 'validated on the server' },
+          { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: true, detail: triage.level + ' · ' + triage.matches.length + ' pattern' + (triage.matches.length === 1 ? '' : 's') },
+          { step: 'labs', source: 'typical adult reference intervals', at: now, ok: Boolean(labs), detail: labs ? labs.rows.length + ' values interpreted' : 'no values supplied' },
+          { step: 'medicines', source: 'not run on a demonstration', at: now, ok: false, detail: 'the medicine lookup is skipped because nothing is stored' },
+          { step: 'storage', source: 'this deployment', at: now, ok: false, detail: 'demonstration: nothing was written' },
+        ],
+        review: null,
+        review_history: [],
+      };
+      return json({
+        demo: true,
+        persisted: false,
+        notice: 'Demonstration: this case was prepared and shown, and nothing was stored. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.',
+        case: publicCase(preview),
+        summary: caseSummary(preview),
+      });
+    }
+
     const meds = !intake.meds.length
       ? { rows: [], interactions: [], steps: [], timed_out: false }
       : defer ? deferredMedicines() : await lookupMedicines(intake.meds);

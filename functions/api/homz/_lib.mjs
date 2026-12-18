@@ -42,9 +42,31 @@ export function guard(error) {
   if (error instanceof StoreMissing) {
     return fail(503, 'storage_not_configured', 'Case storage is not bound on this deployment yet.');
   }
+  if (error instanceof DemoReadOnly) return demoRefusal();
   if (error instanceof BadInput) return fail(400, 'bad_input', error.message);
   if (error instanceof TooLarge) return fail(413, 'too_large', error.message);
   return fail(500, 'server_error', 'The case service could not finish this request.');
+}
+
+// What this deployment is allowed to do with a patient's case.
+//
+// The public site is a demonstration and must not become a store of real people's
+// words, so the default is demo: a deployment that has not said otherwise writes
+// nothing. Only an explicit HOMZ_MODE=clinic turns storage on, which is a separate
+// deployment behind its own session.
+export const HOMZ_MODES = ['demo', 'clinic'];
+export function homzMode(env) {
+  const raw = String((env && env.HOMZ_MODE) || '').trim().toLowerCase();
+  return HOMZ_MODES.includes(raw) ? raw : 'demo';
+}
+export const isDemo = (env) => homzMode(env) !== 'clinic';
+
+// The refusal every write path answers with on a demonstration deployment. Typed,
+// because a silent success would be the page claiming to have kept something it
+// threw away.
+export class DemoReadOnly extends Error {}
+export function demoRefusal() {
+  return fail(403, 'demo_read_only', 'This deployment is a demonstration: it does not store cases, so nothing was saved. Run it with HOMZ_MODE=clinic to keep a case.');
 }
 
 export class BadInput extends Error {}
@@ -146,6 +168,9 @@ export function clientKey(request) {
 /* ---------------------------------------------------------------- storage */
 
 export async function putCase(env, record) {
+  // The one place every case write goes through, whatever route or stale client asked
+  // for it. On a demonstration deployment this is where the write stops.
+  if (isDemo(env)) throw new DemoReadOnly('case-write');
   await getKV(env).put('case:' + record.id, JSON.stringify(record), { expirationTtl: CASE_TTL });
   return record;
 }
@@ -175,6 +200,7 @@ export async function listCases(env) {
 }
 
 export async function putImage(env, caseId, index, bytes, mime) {
+  if (isDemo(env)) throw new DemoReadOnly('image-write');
   await getKV(env).put(`img:${caseId}:${index}`, bytes, {
     expirationTtl: CASE_TTL,
     metadata: { mime: mime || 'application/octet-stream' },
@@ -189,6 +215,7 @@ export async function getImage(env, caseId, index) {
 }
 
 export async function deleteCase(env, id) {
+  if (isDemo(env)) throw new DemoReadOnly('case-delete');
   const kv = getKV(env);
   const record = await getCase(env, id);
   if (record && record.images) {

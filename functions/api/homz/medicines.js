@@ -5,13 +5,16 @@
 // once with the check marked pending, and the page asks for it here. A wall on this
 // request costs a warning line, never the case.
 import {
-  getCase, json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, guard,
+  getCase, json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, guard, isDemo, demoRefusal,
   lateMedicineMerge, scheduleMedicineRetry,
 } from './_lib.mjs';
 
 const BUDGET_MS = 8000;
 
 export async function onRequestPost({ request, env, waitUntil }) {
+  // A demonstration deployment keeps nothing, so a write path says so before it does
+  // anything else: a stale page gets a typed refusal rather than a silent success.
+  if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     const body = await readJson(request);

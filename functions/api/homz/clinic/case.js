@@ -1,4 +1,4 @@
-import { currentClinician, getCase, getKV, guard, json, publicCase, putCase, fail } from '../_lib.mjs';
+import { currentClinician, getCase, getKV, guard, json, publicCase, putCase, fail, isDemo, demoRefusal } from '../_lib.mjs';
 
 // Opening a case is itself the gate for one thing: a prescription draft the model
 // prepared for an urgent case is held back until a clinician has actually looked
@@ -6,6 +6,9 @@ import { currentClinician, getCase, getKV, guard, json, publicCase, putCase, fai
 // normal draft with a status, and the review endpoint is still the only thing
 // that can approve it.
 export async function onRequestGet({ request, env }) {
+  // A demonstration deployment keeps nothing, so a write path says so before it does
+  // anything else: a stale page gets a typed refusal rather than a silent success.
+  if (isDemo(env)) return demoRefusal();
   try {
     getKV(env);
     const clinician = await currentClinician(env, request);

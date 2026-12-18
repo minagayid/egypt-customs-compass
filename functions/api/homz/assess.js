@@ -16,7 +16,7 @@
 //   - A partial answer is thrown away. If the shape is not the shape we asked
 //     for, the case keeps the fields it had and the page says the check failed.
 import {
-  BadInput, currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail,
+  BadInput, currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, isDemo, demoRefusal,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
 import { ask, extractJson, failureBody, modelReady, ModelError } from './model.mjs';
@@ -220,6 +220,9 @@ async function run(env, messages) {
 }
 
 export async function onRequestPost({ request, env }) {
+  // A demonstration deployment keeps nothing, so a write path says so before it does
+  // anything else: a stale page gets a typed refusal rather than a silent success.
+  if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);

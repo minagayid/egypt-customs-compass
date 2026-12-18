@@ -636,7 +636,11 @@ function showCase(record) {
   $('hd-corrections').hidden = record.status !== 'corrections';
   if ($('hd-cases-wrap')) drawCases();
   $('hd-poll').hidden = record.status !== 'waiting';
-  $('hd-meta').textContent = `${t('preparedAt')} ${when(record.created_at)} · ${t('caseRef')} ${record.id.slice(0, 8)}`;
+  // A demonstration case has no id, because nothing was stored. Printing an id there
+  // would be the page inventing a reference to a record that does not exist.
+  $('hd-meta').textContent = record.id
+    ? `${t('preparedAt')} ${when(record.created_at)} · ${t('caseRef')} ${record.id.slice(0, 8)}`
+    : `${t('preparedAt')} ${when(record.created_at)} · ${t('demoRef')}`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (record.status === 'waiting') startPolling(); else stopPolling();
   // The medicine check can land after the case and re-render this view; a hospital
@@ -889,6 +893,18 @@ $('hd-form').addEventListener('submit', async (event) => {
     }), CREATE_TIMEOUT_MS, 'create');
     const data = await withTimeout(response.json(), 8000, 'create-body').catch(() => ({}));
     if (!response.ok) throw new Error(data.message || 'failed');
+    // A demonstration deployment computes the case and keeps nothing. There is no id
+    // and no token to remember, no case to poll and nothing to delete, so the page must
+    // not pretend otherwise: it shows the case, says what it is, and leaves the device
+    // as clean as it found it.
+    if (data.demo) {
+      state.id = state.token = null;
+      state.record = null;
+      clearDraft();
+      showCase(data.case);
+      say(data.notice || t('demoNotice'), false);
+      return;
+    }
     if (!editing) {
       state.id = data.id;
       state.token = data.token;

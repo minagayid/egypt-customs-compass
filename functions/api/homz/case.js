@@ -1,6 +1,6 @@
 import {
   BadInput, StoreMissing, caseSummary, completeness, deleteCase, getCase, getKV, guard, interpretLabs,
-  deferredMedicines, json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, scheduleMedicineRetry, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
+  deferredMedicines, isDemo, demoRefusal, json, lookupMedicines, publicCase, putCase, readJson, sameOrigin, scheduleMedicineRetry, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
 import { readStory } from './story-parse.mjs';
@@ -25,6 +25,9 @@ export async function onRequestGet({ request, env }) {
 
 // The person sends a corrected case back for review.
 export async function onRequestPatch({ request, env, waitUntil }) {
+  // A demonstration deployment keeps nothing, so a write path says so before it does
+  // anything else: a stale page gets a typed refusal rather than a silent success.
+  if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);
@@ -69,6 +72,9 @@ export async function onRequestPatch({ request, env, waitUntil }) {
 }
 
 export async function onRequestDelete({ request, env }) {
+  // A demonstration deployment keeps nothing, so a write path says so before it does
+  // anything else: a stale page gets a typed refusal rather than a silent success.
+  if (isDemo(env)) return demoRefusal();
   try {
     getKV(env);
     const url = new URL(request.url);
