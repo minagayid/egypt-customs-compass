@@ -44,6 +44,7 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
   Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, s-maxage=0, must-revalidate
 
 # The emergency panel asks for a location only when the person presses "find the
 # nearest emergency department", and geolocation is closed for the whole site by
@@ -105,7 +106,7 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
   Cache-Control: public, max-age=3600
 
 /*.html
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=0, s-maxage=0, must-revalidate
 
 # Private review hub: never index, never follow.
 /hub/*
