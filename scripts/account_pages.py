@@ -35,6 +35,7 @@ COPY = {
     'err_generic': 'That did not work. Check the details and try again.',
     'err_password': 'Use at least 10 characters for the password.',
     'err_email': 'Enter an email address.',
+    'no_accounts': 'No accounts have been created on this site yet. Accounts are opened by the site owner: ask the person who sent you this link.',
     'working': 'Working...',
     'reset_h': 'Set a new password',
     'reset_note': 'This link was issued for one account. It works once, expires thirty minutes after it was made, and signs the account out everywhere.',
@@ -69,6 +70,7 @@ COPY = {
     'err_generic': 'مش اشتغل. راجع البيانات وجرّب تاني.',
     'err_password': 'الباسورد ١٠ حروف على الأقل.',
     'err_email': 'اكتب إيميل.',
+    'no_accounts': 'مفيش حسابات على الموقع ده لسه. الحسابات بيفتحها صاحب الموقع: اسأل اللي بعتلك اللينك ده.',
     'working': 'بيشتغل...',
     'reset_h': 'اعمل باسورد جديد',
     'reset_note': 'الرابط ده اتعمل لحساب واحد. بيشتغل مرة واحدة، وبينتهي بعد تلاتين دقيقة، وبيخرج الحساب من كل الأجهزة.',
@@ -100,7 +102,7 @@ def account_body(lang, key, name, path):
     back = ('/ar' if code == 'ar' else '') + path.removesuffix('account/')
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
-        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go')},
+        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go')},
     }, ensure_ascii=False), quote=True)
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">
@@ -122,6 +124,7 @@ def account_body(lang, key, name, path):
         <button type="button" role="tab" id="acc-tab-in" aria-selected="true" aria-controls="acc-in" data-tab="in">{c['in_h']}</button>
         <button type="button" role="tab" id="acc-tab-up" aria-selected="false" aria-controls="acc-up" data-tab="up" hidden>{c['up_h']}</button>
       </div>
+      <p class="acc-alert" id="acc-noaccounts" role="status" hidden></p>
       <p class="acc-alert" id="acc-error" role="alert" hidden></p>
       <form id="acc-in" method="post" novalidate data-tenant="{key}">
         <div class="field"><label for="in-email">{c['in_email']}</label><input id="in-email" name="email" type="email" autocomplete="username" inputmode="email" required></div>

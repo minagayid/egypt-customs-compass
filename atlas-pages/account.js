@@ -107,6 +107,13 @@
         if (side) side.hidden = true;
         return;
       }
+      /* The store is bound and holds no account, and registration is closed: nobody can
+       sign in because no account has been made, not because they mistyped. Say that
+       where the person is looking, and leave the form and the chip alone. */
+      if (data && data.storage !== false && data.signup !== true && data.accounts === false) {
+        var note = $('acc-noaccounts');
+        if (note) { note.textContent = S.no_accounts || ''; note.hidden = !S.no_accounts; }
+      }
       var open = Boolean(!currentSession && data && data.signup === true);
       var tabs = document.querySelector('.acc-tabs');
       var tab = $('acc-tab-up');
@@ -152,7 +159,7 @@
     try {
       var result = await post('/api/auth/signin', { tenant: tenant, email: email, password: password });
       if (result.ok) return after();
-      say(result.data.message || S.err_generic);
+      say(result.data.error === 'no_accounts' ? S.no_accounts : (result.data.message || S.err_generic));
     } catch (e) {
       say(S.err_generic);
     } finally {

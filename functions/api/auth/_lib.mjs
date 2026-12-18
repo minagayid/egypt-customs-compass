@@ -88,6 +88,14 @@ export async function findUserByEmail(env, email) {
   return raw ? JSON.parse(raw) : null;
 }
 
+/* Whether the store holds any account at all. A sign-in page that answers "wrong
+   password" when no account has ever been created tells the person they mistyped
+   something, which is not what happened. */
+export async function accountsExist(env) {
+  const page = await getKV(env).list({ prefix: 'user:', limit: 1 });
+  return Boolean(page && page.keys && page.keys.length);
+}
+
 export async function putUser(env, user) {
   const kv = getKV(env);
   await kv.put(userKey(user.id), JSON.stringify(user));

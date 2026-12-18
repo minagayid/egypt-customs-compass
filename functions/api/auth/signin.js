@@ -1,7 +1,7 @@
 // Sign in to one site. A correct password with no membership in this site joins it, because
 // that is what the person is doing by signing in here.
 import {
-  ITERATIONS, addMembership, fail, findUserByEmail, getKV, guard, hashPassword, issueSession, json,
+  ITERATIONS, accountsExist, addMembership, fail, findUserByEmail, getKV, guard, hashPassword, issueSession, json,
   normaliseEmail, readJson, sameOrigin, tenantOf, timingSafeEqualHex,
 } from './_lib.mjs';
 
@@ -15,6 +15,12 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 20000);
     const tenant = tenantOf(body.tenant);
     if (!tenant) return fail(404, 'not_found', 'No such site.');
+    /* No account has been created here yet. "That email and password do not match an
+       account" would send the person away believing they mistyped it. */
+    if (!(await accountsExist(env))) {
+      return fail(409, 'no_accounts',
+        'No accounts have been created on this site yet. Accounts are opened by the site owner.');
+    }
     const email = normaliseEmail(body.email);
     const password = String(body.password || '');
     const user = await findUserByEmail(env, email);

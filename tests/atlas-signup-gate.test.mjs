@@ -37,9 +37,23 @@ test('with nothing set, creating an account is refused and nothing is written', 
 test('the setup endpoint tells the page the door is shut, without needing a session', async () => {
   const env = { ATLAS_ACCOUNTS_KV: memKV() };
   const closed = await (await setup({ env })).json();
-  assert.deepEqual(closed, { signup: false, storage: true });
+  assert.deepEqual(closed, { signup: false, storage: true, accounts: false });
   const open = await (await setup({ env: { ...env, ATLAS_SIGNUP: 'on' } })).json();
-  assert.deepEqual(open, { signup: true, storage: true });
+  assert.deepEqual(open, { signup: true, storage: true, accounts: false });
+});
+
+test('an empty store is a different answer from a wrong password', async () => {
+  const kv = memKV();
+  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const empty = await signin({ request: post('/api/auth/signin', { tenant: 'customs', email: person.email, password: person.password }), env });
+  assert.equal(empty.status, 409, 'nothing to sign in to');
+  assert.equal((await empty.json()).error, 'no_accounts');
+
+  await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: { ...env, ATLAS_SIGNUP: 'on' } });
+  assert.equal((await (await setup({ env })).json()).accounts, true, 'the answer follows the store');
+  const wrong = await signin({ request: post('/api/auth/signin', { tenant: 'customs', email: person.email, password: 'not-the-password' }), env });
+  assert.equal(wrong.status, 401, 'now a wrong password is a wrong password');
+  assert.equal((await wrong.json()).error, 'bad_credentials');
 });
 
 test('opening the switch opens exactly the create path, and sign-in works either way', async () => {

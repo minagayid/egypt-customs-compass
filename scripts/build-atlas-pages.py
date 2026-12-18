@@ -2210,9 +2210,12 @@ for _p in PROJECTS:
         _label, _notice, _privacy = PUBLIC_DEMO[_code]
         _project = _p[_code]
         _project.update(short=_label, eyebrow=_label, lede=_notice, tags=[_label])
-        _project['t']['one_note'] = _notice
         _notes = _project['notes']
-        _notes[0][1][:] = [_notice]
+        # The notice is the lede, once. It was also written over the note under the
+        # one-field button and over the first item of "What this does", so the same
+        # sentence appeared three times down one page and read as a template that had
+        # failed to render. The button keeps its own note and the section keeps its
+        # own first item.
         _notes[2][1][:] = [_privacy]
 
 I18N['customs']['en'].update(dict(store_loading='Reading the chapter\u2026', total_excl_unknown='\u00b7 {n} with no market, not counted', not_in_total='not in the total', rows_one='row', rows_many='rows', in_force_short='Not yet in force', ask_head_line='Line {code}: {list}.', ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.', ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.', ask_other_words='{country} reads a commodity code in this box. Words and links are read for Egypt only: type the code, or use the search below.', confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.', csv_total='TOTAL customs value (duties are not summed here; rows with no market are not in this total)'))
