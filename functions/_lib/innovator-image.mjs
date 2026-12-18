@@ -16,6 +16,8 @@
  *   3. Only a prompt too short to draw: say so, and the page keeps its schematic.
  */
 
+import { gatewayId } from './innovator-ai.mjs';
+
 export const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 export const MAX_PROMPT = 900;
 const IMAGE_STEPS = 4;
@@ -73,7 +75,7 @@ export async function generateImage(input, env, options = {}) {
 
   if (env && env.AI && typeof env.AI.run === 'function') {
     try {
-      const out = await env.AI.run(IMAGE_MODEL, { prompt, seed, steps: IMAGE_STEPS });
+      const out = await env.AI.run(IMAGE_MODEL, { prompt, seed, steps: IMAGE_STEPS }, { gateway: { id: gatewayId(env) } });
       const base64 = typeof out?.image === 'string' ? out.image : '';
       if (base64 && base64.length > 512) {
         return { kind: 'workers_ai', model: IMAGE_MODEL, seed, dataUrl: `data:image/jpeg;base64,${base64}` };

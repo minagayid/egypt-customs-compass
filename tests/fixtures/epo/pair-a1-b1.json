@@ -1,0 +1,79 @@
+{
+ "ops:world-patent-data": {
+  "ops:biblio-search": {
+   "@total-result-count": "2",
+   "ops:search-result": {
+    "exchange-documents": [
+     {
+      "exchange-document": {
+       "@country": "EP",
+       "@doc-number": "95901961",
+       "@kind": "B2",
+       "bibliographic-data": {
+        "publication-reference": {
+         "document-id": [
+          {
+           "@document-id-type": "docdb",
+           "country": {
+            "$": "EP"
+           },
+           "doc-number": {
+            "$": "1000000"
+           },
+           "kind": {
+            "$": "A1"
+           },
+           "date": {
+            "$": "20000517"
+           }
+          }
+         ]
+        },
+        "invention-title": [
+         {
+          "@lang": "en",
+          "$": "Application publication"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "exchange-document": {
+       "@country": "EP",
+       "@doc-number": "95901961",
+       "@kind": "B2",
+       "bibliographic-data": {
+        "publication-reference": {
+         "document-id": [
+          {
+           "@document-id-type": "docdb",
+           "country": {
+            "$": "EP"
+           },
+           "doc-number": {
+            "$": "1000000"
+           },
+           "kind": {
+            "$": "B1"
+           },
+           "date": {
+            "$": "20030212"
+           }
+          }
+         ]
+        },
+        "invention-title": [
+         {
+          "@lang": "en",
+          "$": "Granted publication"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

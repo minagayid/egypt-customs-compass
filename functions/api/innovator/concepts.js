@@ -14,6 +14,7 @@
  */
 
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
+import { aiReady, aiRun } from '../../_lib/innovator-ai.mjs';
 import {
   CONCEPT_MODEL, buildMessages, buildRetryMessages, conceptResult, parseConcepts, refusalMessage, validateConceptRequest,
 } from '../../_lib/innovator-concepts.mjs';
@@ -83,7 +84,7 @@ export const onRequestPost = async ({ request, env }) => {
     }, 422);
   }
 
-  if (!env || !env.AI || typeof env.AI.run !== 'function') {
+  if (!aiReady(env)) {
     return response({
       error: 'ai_not_configured',
       message: 'The model is not bound to this deployment, so no concepts were written.',
@@ -100,8 +101,14 @@ export const onRequestPost = async ({ request, env }) => {
   let raw;
   try {
     const out = await Promise.race([
-      env.AI.run(CONCEPT_MODEL, { messages, max_tokens: 2600, temperature: 0.35 }),
-      new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS)),
+      aiRun(env, CONCEPT_MODEL, { messages, max_tokens: 2600, temperature: 0.35 }),
+      new Promise((_, reject) => {
+        /* The loser of the race keeps its timer pending, which is fine in a Worker and
+           keeps a Node test process alive for the whole timeout. unref lets the runner
+           exit; it is absent in the Workers runtime, so the guard is the whole change. */
+        const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
+        if (t && typeof t.unref === 'function') t.unref();
+      }),
     ]);
     raw = out && out.response !== undefined ? out.response : out;
   } catch (error) {
@@ -124,8 +131,14 @@ export const onRequestPost = async ({ request, env }) => {
     try {
       const retryMessages = buildRetryMessages({ items: withText, field: req.field, query: req.query, sources });
       const again = await Promise.race([
-        env.AI.run(CONCEPT_MODEL, { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
-        new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS)),
+        aiRun(env, CONCEPT_MODEL, { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
+        new Promise((_, reject) => {
+        /* The loser of the race keeps its timer pending, which is fine in a Worker and
+           keeps a Node test process alive for the whole timeout. unref lets the runner
+           exit; it is absent in the Workers runtime, so the guard is the whole change. */
+        const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
+        if (t && typeof t.unref === 'function') t.unref();
+      }),
       ]);
       const rawAgain = again && again.response !== undefined ? again.response : again;
       const second = parseConcepts(rawAgain, withText.map((i) => i.id), texts);

@@ -12,6 +12,8 @@
  * The model is injected as `run` in the endpoint, so every rule here is testable.
  */
 
+import { normalizeDoi } from './innovator-papers.mjs';
+
 export const TALK_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 export const MAX_TURNS = 24;
 const MAX_TURN_CHARS = 2000;
@@ -24,7 +26,7 @@ const NOVELTY = /\b(?:novel(?:ty)?|patentab\w*|patent(?:ed|ing)?|non-?obvious|in
 /** The conversation the page may send. */
 export function validateTalk(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const allowed = ['mode', 'messages', 'field', 'language', 'invention'];
+  const allowed = ['mode', 'messages', 'field', 'language', 'invention', 'items'];
   if (Object.keys(body).some((k) => !allowed.includes(k))) return null;
   const mode = body.mode === 'compose' || body.mode === 'revise' ? body.mode
     : body.mode == null || body.mode === 'talk' ? 'talk' : null;
@@ -58,7 +60,18 @@ export function validateTalk(body) {
     };
     if (!invention.title || !invention.summary || invention.parts.length < 3 || invention.assembly.length < 6) return null;
   }
-  return { mode, messages, field: clean(body.field, 200), language: clean(body.language, 12) || 'en', invention };
+  /* The records the person ticked travel with every turn, so the conversation is
+     about the sources in front of them and not about the subject in general. */
+  let items = [];
+  if (Array.isArray(body.items)) {
+    for (const item of body.items.slice(0, 8)) {
+      const doi = normalizeDoi(typeof item === 'string' ? item : item?.doi);
+      if (!doi) continue;
+      if (items.some((x) => x.doi === doi)) continue;
+      items.push({ doi, id: `doi:${doi}`, title: clean(item?.title, 300) });
+    }
+  }
+  return { mode, messages, field: clean(body.field, 200), language: clean(body.language, 12) || 'en', invention, items };
 }
 
 const TALK_RULES = [
@@ -70,19 +83,33 @@ const TALK_RULES = [
   'When you restate the idea, restate only what the person actually said.',
 ];
 
-export function buildTalkMessages({ messages, field, language }) {
+export function buildTalkMessages({ messages, field, language, records }) {
+  const block = recordsBlock(records);
   const system = [
     ...TALK_RULES,
+    block ? 'The person ticked these records. When a reply uses one, put its id in "cited"; when it uses none, leave cited empty. Never describe a record you were not given.' : '',
     language && language !== 'en' ? `Write in the language of this code: ${language}.` : 'Write in English.',
     field ? `The person put this in the field box: ${field}` : '',
     'Answer with JSON only, in exactly this shape:',
-    '{"reply":"what you say to the person","missing":["one short phrase per thing still unknown"],"ready":false,"brief":{"problem":"","field":"","parts":[],"constraints":[],"users":""}}',
+    '{"reply":"what you say to the person","cited":["doi:10.xxxx/yyyy"],"missing":["one short phrase per thing still unknown"],"ready":false,"brief":{"problem":"","field":"","parts":[],"constraints":[],"users":""}}',
     'Set ready to true only when the parts, the constraints that matter and the use are all known. Keep reply under 120 words.',
   ].filter(Boolean).join('\n');
   return [
     { role: 'system', content: system },
+    ...(block ? [{ role: 'system', content: block }] : []),
     ...messages.map((m) => ({ role: m.role, content: m.content })),
   ];
+}
+
+/* The records themselves, cut to what a conversation needs: the id to cite, the
+   title, and the text the page could actually read. */
+export function recordsBlock(records) {
+  if (!Array.isArray(records) || !records.length) return '';
+  return records.map((r, i) => `--- RECORD ${i + 1} id=${r.id}
+TITLE: ${r.title || '(title not supplied)'}
+TEXT SOURCE: ${r.kind || 'none'}
+TEXT:
+${(r.text || '(no open text was retrieved for this record)').slice(0, 1400)}`).join('\n\n');
 }
 
 export function buildComposeMessages({ messages, field, language }) {
@@ -132,7 +159,7 @@ function jsonOf(raw) {
 const strList = (x, max, n) => [...new Set((Array.isArray(x) ? x : []).map((v) => clean(String(v), max)).filter(Boolean))].slice(0, n);
 
 /** One turn of the conversation, checked. */
-export function parseTalk(raw) {
+export function parseTalk(raw, offered) {
   const data = jsonOf(raw);
   if (!data) return { ok: false, reason: 'unreadable_model_output' };
   const reply = clean(data.reply, 1200);
@@ -145,10 +172,15 @@ export function parseTalk(raw) {
     users: clean(data.brief.users, 300),
   } : null;
   const warnings = NOVELTY.test(reply) ? ['novelty_language'] : [];
+  /* Only the records that were actually offered can be cited: a model that names
+     a record it never saw is not a citation. */
+  const allowed = new Set(Array.isArray(offered) ? offered : []);
+  const cited = strList(data.cited, 200, 8).filter((id) => !allowed.size || allowed.has(id));
   return {
     ok: true,
     turn: {
       reply,
+      cited,
       missing: strList(data.missing, 120, 8),
       ready: data.ready === true,
       brief,

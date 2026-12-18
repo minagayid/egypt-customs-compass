@@ -13,7 +13,10 @@
 import { normalizeDoi } from './innovator-papers.mjs';
 import { imagePrompt, seedFor } from './innovator-image.mjs';
 
-export const CONCEPT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+/* GLM-4.7-Flash: multilingual, 131k context, and about six times the free
+   requests a day on the same neuron allowance as the 70B model it replaces.
+   Mina approved the move; the triage path stays on 70B. */
+export const CONCEPT_MODEL = '@cf/zai-org/glm-4.7-flash';
 export const MAX_ITEMS = 8;
 export const MIN_CONCEPTS = 3;
 export const MAX_CONCEPTS = 5;

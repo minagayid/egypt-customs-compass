@@ -169,3 +169,36 @@ test('two short answers are refused with the counts that were short', async () =
   assert.equal(body.detail.parts, 1);
   assert.equal(body.detail.assembly, 1);
 });
+
+test('the whole invention comes back for a normal, a long and an Arabic brief', async () => {
+  const env = { AI: { run: async () => ({ response: JSON.stringify(invention) }) } };
+  const briefs = {
+    normal: 'A passive cooling panel for a dental clinic in Cairo, from fired clay and a water channel.',
+    long: 'A passive cooling panel for a dental clinic in Cairo. '.repeat(40),
+    arabic: 'لوح تبريد سلبي لعيادة أسنان في القاهرة، من طين محروق ومجرى ميه.',
+  };
+  for (const [name, content] of Object.entries(briefs)) {
+    const res = await onRequestPost({
+      request: post({ mode: 'compose', messages: [{ role: 'user', content }] }),
+      env,
+    });
+    assert.equal(res.status, 200, name + ' brief is accepted');
+    const body = await res.json();
+    assert.ok(body.title && body.parts.length >= 3 && body.assembly.length >= 6, name + ' comes back whole');
+  }
+});
+
+test('the conversation is grounded in the ticked records, and only they can be cited', async () => {
+  const { buildTalkMessages, parseTalk } = await import('../functions/_lib/innovator-talk.mjs');
+  const messages = buildTalkMessages({
+    messages: [{ role: 'user', content: 'what could I build from this?' }],
+    records: [{ id: 'doi:10.1000/a', title: 'Hollow clay panel', kind: 'abstract', text: 'A clay panel with an air gap.' }],
+  });
+  const all = messages.map((m) => m.content).join('\n');
+  assert.match(all, /id=doi:10\.1000\/a/);
+  assert.match(all, /A clay panel with an air gap/);
+  assert.match(all, /put its id in "cited"/);
+
+  const offered = parseTalk(JSON.stringify({ reply: 'Use the air gap.', cited: ['doi:10.1000/a', 'doi:9.9/never-offered'] }), ['doi:10.1000/a']);
+  assert.deepEqual(offered.turn.cited, ['doi:10.1000/a']);
+});

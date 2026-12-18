@@ -10,6 +10,8 @@
  */
 
 import { TALK_MODEL, buildComposeMessages, buildReviseMessages, buildTalkMessages, parseCompose, parseTalk, validateTalk } from '../../_lib/innovator-talk.mjs';
+import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
+import { aiReady, aiRun } from '../../_lib/innovator-ai.mjs';
 
 const MAX_BODY = 65536;
 const MODEL_TIMEOUT_MS = 45000;
@@ -48,30 +50,46 @@ export const onRequestPost = async ({ request, env }) => {
   if (!req) {
     return response({ error: 'conversation_required', message: 'Send the conversation so far, ending with your own message.' }, 400);
   }
-  if (!env || !env.AI || typeof env.AI.run !== 'function') {
+  if (!aiReady(env)) {
     return response({
       error: 'ai_not_configured',
       message: 'The model is not bound to this deployment, so nothing was written.',
     }, 503);
   }
 
+  /* The conversation is grounded in the records the person ticked, the same way
+     the concept step is: their own text, read here, with ids the reply can cite. */
+  let records = [];
+  if (req.mode === 'talk' && req.items.length) {
+    const sources = await resolveAll(req.items);
+    records = req.items.map((item) => {
+      const s = sources.find((x) => x.doi === item.doi) || {};
+      return { id: item.id, title: item.title || s.doi || item.doi, kind: s.kind || 'none', text: s.text || '' };
+    });
+  }
   const messages = req.mode === 'compose'
     ? buildComposeMessages(req)
     : req.mode === 'revise'
       ? buildReviseMessages(req)
-      : buildTalkMessages(req);
+      : buildTalkMessages({ ...req, records });
   let raw;
   try {
     const out = await Promise.race([
-      env.AI.run(TALK_MODEL, { messages, max_tokens: req.mode === 'talk' ? 900 : 4000, temperature: req.mode === 'talk' ? 0.5 : 0.35 }),
-      new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS)),
+      aiRun(env, TALK_MODEL, { messages, max_tokens: req.mode === 'talk' ? 900 : 4000, temperature: req.mode === 'talk' ? 0.5 : 0.35 }),
+      new Promise((_, reject) => {
+        /* The loser of the race keeps its timer pending, which is fine in a Worker and
+           keeps a Node test process alive for the whole timeout. unref lets the runner
+           exit; it is absent in the Workers runtime, so the guard is the whole change. */
+        const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
+        if (t && typeof t.unref === 'function') t.unref();
+      }),
     ]);
     raw = out && out.response !== undefined ? out.response : out;
   } catch (error) {
     return response({ error: 'model_failed', state: (error && error.reason) || 'failed', message: 'The model call failed, so nothing was written.' }, 502);
   }
 
-  let parsed = req.mode === 'talk' ? parseTalk(raw) : parseCompose(raw);
+  let parsed = req.mode === 'talk' ? parseTalk(raw, records.map((r) => r.id)) : parseCompose(raw);
 
   /* The whole invention is the end of the flow, so a short or unreadable answer
      gets one more ask with the shortfall named before it becomes a refusal. */
@@ -88,8 +106,14 @@ export const onRequestPost = async ({ request, env }) => {
       + 'Return the whole invention again as JSON only, in the same shape, with a title, a summary, at least three named parts, at least six ordered assembly steps, and a use statement.';
     try {
       const again = await Promise.race([
-        env.AI.run(TALK_MODEL, { messages: messages.concat([{ role: 'user', content: nudge }]), max_tokens: 4000, temperature: 0.25 }),
-        new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS)),
+        aiRun(env, TALK_MODEL, { messages: messages.concat([{ role: 'user', content: nudge }]), max_tokens: 4000, temperature: 0.25 }),
+        new Promise((_, reject) => {
+        /* The loser of the race keeps its timer pending, which is fine in a Worker and
+           keeps a Node test process alive for the whole timeout. unref lets the runner
+           exit; it is absent in the Workers runtime, so the guard is the whole change. */
+        const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
+        if (t && typeof t.unref === 'function') t.unref();
+      }),
       ]);
       const rawAgain = again && again.response !== undefined ? again.response : again;
       const second = parseCompose(rawAgain);

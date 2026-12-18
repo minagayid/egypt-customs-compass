@@ -1,0 +1,45 @@
+{
+ "ops:world-patent-data": {
+  "ops:biblio-search": {
+   "@total-result-count": "1",
+   "ops:search-result": {
+    "exchange-documents": [
+     {
+      "exchange-document": {
+       "@country": "EP",
+       "@doc-number": "95901961",
+       "@kind": "B2",
+       "bibliographic-data": {
+        "publication-reference": {
+         "document-id": [
+          {
+           "@document-id-type": "docdb",
+           "country": {
+            "$": "EP"
+           },
+           "doc-number": {
+            "$": "0729353"
+           },
+           "kind": {
+            "$": "B2"
+           },
+           "date": {
+            "$": "20120912"
+           }
+          }
+         ]
+        },
+        "invention-title": [
+         {
+          "@lang": "en",
+          "$": "Condensation foil"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

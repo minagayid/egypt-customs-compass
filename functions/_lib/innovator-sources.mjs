@@ -1,4 +1,5 @@
 import { PILOT_GRANTS, PILOT_SCOPE } from './innovator-pilot-grants.mjs';
+import { availability } from './innovator-availability.mjs';
 
 const REQUEST_MS = 4000;
 const MAX_RESULTS = 8;
@@ -124,25 +125,39 @@ export function normalizeOps(payload) {
   if (!container || ![...exchangeDocs(container)].length) throw upstreamError('invalid_response');
   const grants = [];
   for (const row of exchangeDocs(container)) {
-    const country = row?.['@country'];
-    const kind = row?.['@kind'];
-    const serial = row?.['@doc-number'];
+    /* The root attributes of an exchange-document are not the publication identity.
+       In the EPO REST guide the root identifier is EP95901961B2, while the real
+       publication is EP0729353B2: country, document number and kind come from the
+       separate fields of the publication-reference, and the document number keeps its
+       leading zero. Reading the root is how the page showed the wrong number. */
+    const bibRow = row?.['bibliographic-data'];
+    const pubDocs = asArray(bibRow?.['publication-reference']?.['document-id']);
+    const docdb = pubDocs.find(x => x?.['@document-id-type'] === 'docdb')
+      || pubDocs.find(x => x?.['@document-id-type'] === 'epodoc')
+      || pubDocs[0];
+    const country = docdb?.['country']?.['$'] || docdb?.['@country'] || row?.['@country'];
+    const kind = docdb?.['kind']?.['$'] || docdb?.['@kind'] || row?.['@kind'];
+    const serial = docdb?.['doc-number']?.['$'] || docdb?.['@doc-number'] || row?.['@doc-number'];
     // Deliberately narrow: do not infer grant status from foreign kind codes,
     // PCT publications, US reissues, or non-grant application publications.
-    if (!['EP', 'US'].includes(country) || !/^B[12]$/.test(kind) || !/^\d{5,11}$/.test(String(serial))) continue;
-    const bib = row?.['bibliographic-data'];
+    /* B1/B2 are grants; A1/A2 are application publications and are kept as such
+       rather than dropped, so a publication pair such as EP1000000A1 and
+       EP1000000B1 keeps both halves with their own dates and kinds. */
+    if (!['EP', 'US'].includes(country) || !/^[AB][12]$/.test(kind) || !/^\d{5,11}$/.test(String(serial))) continue;
+    const bib = bibRow;
     const titles = asArray(bib?.['invention-title']);
     const title = clean((titles.find(x => x?.['@lang'] === 'en') || titles[0])?.['$']);
-    const publications = asArray(bib?.['publication-reference']?.['document-id']);
-    const doc = publications.find(x => x?.['@document-id-type'] === 'docdb' && x?.['kind']?.['$'] === kind);
+    const doc = docdb;
     const rawDate = doc?.date?.['$'];
     const iso = typeof rawDate === 'string' && /^\d{8}$/.test(rawDate) ? dateString(rawDate.slice(0, 4), rawDate.slice(4, 6), rawDate.slice(6, 8)) : '';
     if (!title || iso.length !== 10) continue;
-    const number = `${country}${serial}${kind}`;
+    // Keep the document number exactly as the register gives it, leading zero included.
+    const number = `${country}${String(serial)}${kind}`;
     // Official grant links, using the EPO EPS REST format or USPTO PDF format.
     const url = country === 'EP' ? `https://data.epo.org/publication-server/rest/v1.2/patents/EP${serial.padStart(7, '0')}NW${kind}/document.pdf`
       : `https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/${serial}`;
-    grants.push({ id: `patent:${number}`, title, source: 'EPO OPS', number, date: iso, url, type: 'grant' });
+    grants.push({ id: `patent:${number}`, title, source: 'EPO OPS', number, date: iso, url,
+      type: kind[0] === 'B' ? 'grant' : 'application', country, kind });
   }
   return grants;
 }
@@ -182,7 +197,17 @@ export async function lookupSources(query, env = {}, fetcher = fetch) {
   const dates = PILOT_GRANTS.map(row => row[2]).sort();
   const local = { ...report('pilot-grants', 'Local grant pilot', 'patent', PILOT_SCOPE, 'ok', pilot.length),
     coverage: { recordCount: PILOT_GRANTS.length, startDate: dates[0], endDate: dates.at(-1), exhaustive: false } };
-  return { patents: distinct([...grants.rows, ...pilot]).slice(0, MAX_RESULTS),
+  /* Every patent row carries its availability, so the page and the exports can say
+     what kind of answer it is: present, unreadable, withdrawn, number unused,
+     document missing, snapshot miss or timeout. A row with no state is a bug. */
+  const patents = distinct([...grants.rows, ...pilot]).slice(0, MAX_RESULTS).map((row) => ({
+    ...row,
+    availability: row.availability || availability({ status: row.status, snapshot: row.snapshot,
+      readable: row.readable !== false, answered: true }),
+    readable: row.readable !== false,
+    kind: row.kind || (String(row.number || '').match(/[A-Z]\d$/) || [''])[0].replace(/\d$/, ''),
+  }));
+  return { patents: patents,
     papers: distinct(cr.rows.flatMap((row, i) => [row, oa.rows[i]].filter(Boolean)).concat(oa.rows.slice(cr.rows.length))).slice(0, MAX_RESULTS),
     sources: [grants.source, local, cr.source, oa.source] };
 }

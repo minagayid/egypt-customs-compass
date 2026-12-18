@@ -67,11 +67,11 @@ test('a redirect is refused by name instead of being followed or read as zero', 
   assert.equal(crossref.reason, 'redirect');
 });
 
-test('OPS normalizes single or repeated exchange records, excludes applications and rejects broken envelopes', () => {
+test('OPS normalizes single or repeated exchange records, keeps a publication pair and rejects broken envelopes', () => {
   const ep = doc('EP','3817222','B1','20231213');
   const us = doc('US','11738448','B2','20230829');
   assert.deepEqual(normalizeOps(wrap(5,[{'exchange-document':ep},{'exchange-document':[us,doc('EP','3822442','A1','20231112'),
-    doc('WO','3456112','A2','20230601'),doc('CN','123456789','B','20230601')]}])).map(x=>x.number),['EP3817222B1','US11738448B2']);
+    doc('WO','3456112','A2','20230601'),doc('CN','123456789','B','20230601')]}])).map(x=>x.number),['EP3817222B1','US11738448B2','EP3822442A1']);
   assert.equal(normalizeOps(wrap(1, {'exchange-document':ep}))[0].title,'Cleaning machine');
   assert.deepEqual(normalizeOps(wrap(0)), []);
   assert.throws(()=>normalizeOps(wrap(3)),/invalid_response/);
