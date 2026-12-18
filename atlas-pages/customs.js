@@ -218,6 +218,10 @@
   var MARKETS = ['EG', 'US', 'AU', 'EU', 'unknown'];
   var sheetSaved = true;
   var selected = null;
+  /* The line the answer panel settled, kept here because the panel's own text is
+     cleared the moment an amount changes and the re-price still needs to know which
+     line it is re-pricing. A new question clears it in clearLine(). */
+  var lastSettledCode = '';
   function marketKey(j) { return SHEET_PREFIX + String(j || 'unknown'); }
   function readKey(key) {
     try { var v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
@@ -1898,6 +1902,7 @@
     var head = document.getElementById('cc-a-headline');
     var cite = document.getElementById('cc-a-cite');
     if (code) code.textContent = line.code || '';
+    lastSettledCode = String(line.code || '').replace(/[^0-9]/g, '');
     if (desc) {
       desc.textContent = line.description_ar || '';
       /* A published description is Arabic on an English page. Marked as its own
@@ -2529,6 +2534,7 @@
   function settledCode() {
     if (selected && selected.code) return String(selected.code);
     if (bound && bound.code) return String(bound.code);
+    if (/^[0-9]{6,10}$/.test(lastSettledCode)) return lastSettledCode;
     return '';
   }
   function repriceSoon() {
@@ -2560,6 +2566,7 @@
   var searchFromAnswer = false;
   function clearLine() {
     selected = null;
+    lastSettledCode = '';
     bound = null; cardSrc = null; syncActions();
     renderCardSpecial(null);
     /* The answer path copies the line it found into the code box. That copy is
