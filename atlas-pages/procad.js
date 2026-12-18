@@ -471,7 +471,11 @@
   var rs = document.getElementById('pc-reset');
   if (rs) rs.addEventListener('click', function () {
     /* Reset the view and the slice: resetting only the camera left the cut where it was,
-       which is not what a button labelled Reset does. */
+       which is not what a button labelled Reset does. A reset also cancels a mesh that is
+       still being read: a result that arrives after the person asked to start over must
+       never be written into the panel, because the panel would then offer a download for
+       a computation they had already cancelled. */
+    if (window.atlasProCAD && window.atlasProCAD.cancelPending) window.atlasProCAD.cancelPending();
     yaw = -0.55; pitch = 0.38; zoom = 1; if (z) z.value = 100;
     sliceFrac = 0.5; if (slice) slice.value = 50;
     paintSlice(); draw();
@@ -786,9 +790,38 @@
     return { verts: verts, tris: faces };
   }
 
+  /* One mesh at a time, and the newest request wins. Every read carries the generation it
+     started in; a read whose generation is no longer current is dropped without touching the
+     page, and the read itself is aborted when a reset or another file takes over. Without
+     this, pressing Reset while a large STL was still being read let that file land after the
+     reset and write its measurements into the panel, downloadable, for a computation the
+     person had already cancelled. */
+  var meshGen = 0, pending = null;
+  function downloads(on) {
+    ['pc-export', 'pc-svg'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      if (on) b.removeAttribute('disabled'); else b.setAttribute('disabled', '');
+    });
+  }
+  function cancelPending() {
+    meshGen++;
+    if (pending) { try { pending.abort(); } catch (e) {} pending = null; }
+    /* whatever mesh is on the page now is the one that was applied, so its own numbers stand */
+    downloads(true);
+  }
+  window.atlasProCAD.cancelPending = cancelPending;
+
   function load(file) {
+    var gen = ++meshGen;
+    /* A read in flight means the inputs are changing, so neither download is offered until
+       the page knows which mesh the numbers belong to. */
+    downloads(false);
     var reader = new FileReader();
+    pending = reader;
     reader.onload = function () {
+      if (gen !== meshGen) return;   /* cancelled by a reset or by a newer file */
+      pending = null;
       try {
         var mesh = /\.obj$/i.test(file.name) ? parseOBJ(String(reader.result)) : parseSTL(reader.result);
         if (!mesh.tris.length || !mesh.verts.length) throw new Error('empty');
@@ -801,6 +834,7 @@
         say(String(t.loaded || '{name}: {n} triangles').replace('{name}', file.name)
           .replace('{n}', mesh.tris.length.toLocaleString('en-US'))
           .replace('{v}', mesh.verts.length.toLocaleString('en-US')));
+        downloads(true);
       } catch (e) {
         /* a failed load leaves the previous mesh on screen, so its scale warning must go with
            the note: a warning about the last file beside an error about this one reads as one
@@ -808,9 +842,16 @@
         var sw = document.getElementById('pc-scale-warn');
         if (sw) { sw.textContent = ''; sw.hidden = true; }
         say(t.badfile || 'That file could not be read.', true);
+        /* the mesh on the page is the previous one and its numbers still describe it */
+        downloads(true);
       }
     };
-    reader.onerror = function () { say(t.badfile || 'That file could not be read.', true); };
+    reader.onerror = function () {
+      if (gen !== meshGen) return;   /* an abort we asked for is not an error to report */
+      pending = null;
+      downloads(true);
+      say(t.badfile || 'That file could not be read.', true);
+    };
     if (/\.obj$/i.test(file.name)) reader.readAsText(file); else reader.readAsArrayBuffer(file);
   }
 
@@ -819,6 +860,8 @@
   });
   var ex = document.getElementById('pc-example');
   if (ex) ex.addEventListener('click', function () {
+    /* back to the example means the file that was being read is no longer wanted */
+    if (window.atlasProCAD.cancelPending) window.atlasProCAD.cancelPending();
     window.atlasProCAD.example();
     say(t.example || 'Example mesh restored.');
     input.value = '';
