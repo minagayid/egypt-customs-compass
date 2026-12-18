@@ -2535,8 +2535,14 @@
     if (selected && selected.code) return String(selected.code);
     if (bound && bound.code) return String(bound.code);
     if (/^[0-9]{6,10}$/.test(lastSettledCode)) return lastSettledCode;
-    return '';
+    /* The panel's own code cell is the last resort, read before the invalidate
+       wipes the panel: the line the reader settled is on screen there even when
+       neither the search selection nor the bound card is set. */
+    var el = document.getElementById('cc-a-code');
+    var shown = el ? String(el.textContent || '').replace(/[^0-9]/g, '') : '';
+    return /^[0-9]{6,10}$/.test(shown) ? shown : '';
   }
+  var pendingCode = '';
   function repriceSoon() {
     clearTimeout(repriceTimer);
     repriceTimer = setTimeout(function () {
@@ -2546,7 +2552,7 @@
          back a different line from the one the reader had settled. The panel has
          already been invalidated with a message by the input handler, so with no
          settled line there is nothing to re-price and nothing to re-ask. */
-      var code = settledCode();
+      var code = pendingCode || settledCode();
       if (code) askSubmit(code);
     }, 500);
   }
@@ -2556,8 +2562,10 @@
     /* The cancellation is immediate and the recompute waits for the typing to
        stop: a number that no longer matches what was priced is not on screen
        for the length of a debounce. */
-    el.addEventListener('input', function () { invalidateMoney(); repriceSoon(); });
-    el.addEventListener('change', function () { invalidateMoney(); repriceSoon(); });
+    /* The line is captured before the invalidate clears the panel: after it there
+       is nothing on screen left to say which line the new amounts belong to. */
+    el.addEventListener('input', function () { pendingCode = settledCode(); invalidateMoney(); repriceSoon(); });
+    el.addEventListener('change', function () { pendingCode = settledCode(); invalidateMoney(); repriceSoon(); });
   });
   /* A new question, or one that could not be read, leaves no line on screen. The
      card and the worksheet controls belong to the line that was settled, and a
