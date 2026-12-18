@@ -28,6 +28,13 @@ I = {
 # ---------------------------------------------------------------- projects
 def demo_innovator(t):
     return f'''
+<nav class="iv-tabs" role="tablist" aria-label="{t['tabs_label']}">
+  <button class="iv-tabbtn" type="button" role="tab" id="iv-tab-sources" aria-controls="iv-pane-sources" aria-selected="true">{t['tab_sources']}</button>
+  <button class="iv-tabbtn" type="button" role="tab" id="iv-tab-chat" aria-controls="iv-pane-chat" aria-selected="false">{t['tab_chat']}</button>
+  <button class="iv-tabbtn" type="button" role="tab" id="iv-tab-studio" aria-controls="iv-pane-studio" aria-selected="false">{t['tab_studio']}</button>
+</nav>
+<div class="iv-pane" id="iv-pane-chat" role="tabpanel" aria-labelledby="iv-tab-chat" hidden>
+<p class="status" id="tk-mode" role="status" aria-live="polite"></p>
 <section class="talk" id="tk-panel">
   <h2>{t['tk_h']}</h2>
   <p class="lede">{t['tk_lede']}</p>
@@ -39,12 +46,15 @@ def demo_innovator(t):
   <div class="tk-acts">
     <button class="btn ghost small" id="tk-mic" type="button" hidden>{t['tk_mic']}</button>
     <button class="btn" id="tk-compose" type="button" hidden>{t['tk_compose']}</button>
+    <button class="btn ghost small" id="tk-clear" type="button" hidden>{t['tk_clear']}</button>
   </div>
   <p class="cc-status" id="tk-status" role="status" aria-live="polite"></p>
   <button class="btn ghost small" id="tk-retry" type="button" hidden>{t['retry']}</button>
   <div id="tk-out"></div>
 </section>
+</div>
 <div class="tool">
+<div class="iv-pane" id="iv-pane-sources" role="tabpanel" aria-labelledby="iv-tab-sources">
   <div class="searchrow">
     <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
     <button class="btn" id="iv-run" type="button">{t['search']}</button>
@@ -74,8 +84,8 @@ def demo_innovator(t):
       </div>
       <div class="row two" style="margin-top:12px">
         <div class="field"><label for="iv-sort">{t['sort_label']}</label>
-          <select id="iv-sort"><option value="new">{t['sort_new']}</option><option value="old">{t['sort_old']}</option>
-            <option value="rel">{t['sort_rel']}</option>
+          <select id="iv-sort"><option value="rel" selected>{t['sort_rel']}</option><option value="new">{t['sort_new']}</option>
+            <option value="old">{t['sort_old']}</option>
             <option value="cited">{t['sort_cited']}</option></select></div>
         <div class="field"><label for="iv-rows">{t['rows_label']}</label>
           <select id="iv-rows"><option value="50">{t['rows_50']}</option><option value="100">{t['rows_100']}</option>
@@ -106,13 +116,20 @@ def demo_innovator(t):
     <button class="btn ghost small" id="iv-more" type="button" hidden>{t['more']}</button>
   </div>
   <p class="selbar" id="iv-selection" hidden><span id="iv-selcount"></span></p>
+</div>
+<div class="iv-pane" id="iv-pane-studio" role="tabpanel" aria-labelledby="iv-tab-studio" hidden>
   <div class="pd cc" id="cc-panel">
     <h3>{t['cc_title']}</h3>
     <p class="pd-note">{t['cc_note']}</p>
     <div class="field">
       <label for="cc-field">{t['cc_field_label']} <span class="hint">{t['optional']}</span></label>
       <input id="cc-field" type="text" maxlength="300" placeholder="{t['cc_field_ph']}">
+      <p class="pd-note" id="cc-field-note">{t['iv_field_note']}</p>
     </div>
+    <p class="pd-note" id="cc-disclose">{t['iv_disclose']}</p>
+    <label class="check"><input type="checkbox" id="cc-consent"> {t['iv_consent']}</label>
+    <h4 class="pd-note" style="margin:14px 0 4px">{t['cc_sources']}</h4>
+    <ul class="dlog" id="cc-evidence"></ul>
     <div class="actions" style="margin-top:10px">
       <button class="btn" id="cc-run" type="button" disabled>{t['cc_run']}</button>
       <button class="btn ghost small" id="cc-clear" type="button">{t['cc_clear']}</button>
@@ -138,6 +155,7 @@ def demo_innovator(t):
       </div>
     </div>
   </details>
+</div>
 </div>'''
 
 def demo_genopedia(t):
@@ -402,14 +420,14 @@ ACCOUNT_DESC = {
 
 PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
-   en=dict(name='Innovator', cat='Prior-art search', short='Search two free research registers, keep what matters in a dossier, and combine the records you tick into concepts a factory could evaluate.',
+   en=dict(name='Innovator', cat='Prior-art search', short='Search three free research registers, keep what matters in a dossier, and combine the records you tick into concepts a factory could evaluate.',
      eyebrow='Prior art', h1='Innovator', lede='Search Crossref and OpenAlex from one box, 189,934,018 records in Crossref when it was checked on 16 December 2026, cut the list by publication date, keep what matters in a dossier, and combine the records you tick into three to five concepts with build steps.',
      tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
-        examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear',
+        examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear', iv_field_note='This text stays on this page and in your browser. It is never sent to the search registers, only your search words are, and nothing is stored on the server. The one place it goes is the model, after you tick the box below.', iv_disclose='Before anything leaves this page: the record titles and DOIs you ticked, your question, and the field text go to Cloudflare Workers AI through this account gateway. Nothing else does.', iv_consent='I understand what is sent',
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
         type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint',
         sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant', sort_cited='Most cited',
-        rows_label='Results per search', rows_20='20', rows_50='50', rows_100='100', retry='Try again',
+        rows_label='Results per search', rows_20='20', rows_50='50', rows_100='100', retry='Try again', tabs_label='Innovator sections', tab_sources='Sources', tab_chat='Chat', tab_studio='Studio', tk_clear='Clear',
         log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
         log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV', ris='Download .ris',
         idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier',
@@ -437,7 +455,7 @@ PROJECTS = [
         cc_sources='What the model read', cc_full='full text', cc_abs='abstract only', cc_none='no text found',
         cc_chars='{n} characters', cc_figs='Figures in the source article', cc_fig_open='open figure',
         cc_warn='This concept uses novelty wording. It is not a novelty finding.'),
-     notes=[('What this does', ['Searches two free registers from one box, Crossref and OpenAlex, and shows how many matches each one reports next to what is on screen.',
+     notes=[('What this does', ['Searches three free registers from one box, Crossref, OpenAlex and arXiv, and shows how many matches each one reports next to what is on screen.',
         'Pages through the results as far as the registers will return them, and cuts the list by publication date and record type.',
         'Keeps the records you attach in a dossier stored in this browser, and records each search in a log, so the dossier shows how each record was found.',
         'Ticking records combines them into three to five concepts, each with an abstract, an ordered build sequence and a use statement. Every concept names the records it came from.']),
@@ -450,14 +468,14 @@ PROJECTS = [
        ('Where the data comes from', ['Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, and OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Neither needs a key or a card.',
         'Full text comes from the Europe PMC full-text API when an open-access copy exists; otherwise only the abstract is read, and the page says which one it read.',
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
-     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في سجلين بحث مجانيين، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
+     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في تلات سجلات بحث مجانية، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
      eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في Crossref و OpenAlex من خانة واحدة، ١٨٩٬٩٣٤٬٠١٨ سجل في Crossref وقت الفحص في ١٦ ديسمبر ٢٠٢٦، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في تلاتة لخمسة أفكار بخطوات تنفيذ.',
      tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
-        examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح',
+        examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='النص ده بيفضل في الصفحة وفي المتصفح بتاعك. مش بيتبعت لمسجلات البحث، اللي بيتبعت بس كلمات البحث، ومفيش حاجة بتتخزن على السيرفر. المكان الوحيد اللي بيروح له هو الموديل، بعد ما تأشّر على الخانة تحت.', iv_disclose='قبل أي حاجة تخرج من الصفحة: عناوين السجلات وDOIs اللي أشّرت عليها، وسؤالك، ونص الخانة بيروحوا لـ Cloudflare Workers AI عن طريق بوابة الحساب ده. مفيش حاجة تانية بتخرج.', iv_consent='فاهم اللي بيتبعت',
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
         type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
         sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة', sort_cited='الأكثر استشهادًا',
-        rows_label='نتايج في البحث', rows_20='٢٠', rows_50='٥٠', rows_100='١٠٠', retry='جرّب تاني',
+        rows_label='نتايج في البحث', rows_20='٢٠', rows_50='٥٠', rows_100='١٠٠', retry='جرّب تاني', tabs_label='أقسام Innovator', tab_sources='المصادر', tab_chat='المحادثة', tab_studio='الاستوديو', tk_clear='امسح',
         log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
         log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
         idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف',
@@ -485,7 +503,7 @@ PROJECTS = [
         cc_sources='الموديل قرا إيه', cc_full='النص الكامل', cc_abs='الملخص بس', cc_none='مفيش نص',
         cc_chars='{n} حرف', cc_figs='صور في المقال الأصلي', cc_fig_open='افتح الصورة',
         cc_warn='الفكرة دي فيها كلام عن الحداثة. ده مش نتيجة حداثة.'),
-     notes=[('الصفحة دي بتعمل إيه', ['بتبحث في سجلين مجانيين من خانة واحدة، Crossref و OpenAlex، وبتوضّح كام نتيجة في كل واحد جنب اللي معروض على الشاشة.',
+     notes=[('الصفحة دي بتعمل إيه', ['بتبحث في تلات سجلات مجانية من خانة واحدة، Crossref و OpenAlex و arXiv، وبتوضّح كام نتيجة في كل واحد جنب اللي معروض على الشاشة.',
         'بتكمل الصفحات لحد ما السجلات ترجّع، وبتقصّر القايمة بتاريخ النشر ونوع السجل.',
         'بتحفظ السجلات اللي تختارها في ملف جوه المتصفح، وبتسجّل كل بحث في سجل، فالملف يوضّح إزاي وصلت لكل سجل.',
         'لما تأشّر على سجلات، بتتجمع في تلاتة لخمسة أفكار، كل فكرة فيها ملخص وخطوات تنفيذ بالترتيب وجملة استخدام، وبتسمّي السجلات اللي جت منها.']),
@@ -2114,11 +2132,23 @@ I18N['innovator']['ar'].update(dict(cc_too_few='عدد {n} فكرة بس الل�
 I18N['innovator']['en'].update(dict(cc_model_failed='The model call failed, so no concepts were written. Try again in a moment.'))
 I18N['innovator']['en'].update(dict(cc_unused='{n} of the {total} ticked records had no readable text and were not used: {list}. The concepts below are built only from the records that were read.'))
 I18N['innovator']['en'].update(dict(cc_img_placeholder='The free image service answered with a limit notice instead of a picture, so this keeps the labelled schematic. Try again in a minute.'))
+I18N['innovator']['en'].update(dict(iv_window='{n} records were left out because their date is outside the dates you chose; {m} had no date and could not be placed.'))
+I18N['innovator']['en'].update(dict(tk_grounded_one='Grounded in the 1 record you ticked ({s}).', tk_render_failed='The reply arrived but could not be shown. Try again.'))
+I18N['innovator']['en'].update(dict(tk_grounded='Grounded in the {n} records you ticked ({s}).', tk_general='General conversation: no records ticked, so nothing here is grounded in a source. Tick records in Sources to ground it.', tk_no_register='register not given', type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint'))
+I18N['innovator']['en'].update(dict(tk_cited='From the records you ticked: '))
+I18N['innovator']['en'].update(dict(tk_clear='Clear', tk_cleared='Cleared. Start again in your own words.'))
+I18N['innovator']['en'].update(dict(none_but_failed='No records came back, and {n} of the sources did not answer: {list}. This is not a statement that nothing exists.', reason_rate_limited='out of its free daily budget', reason_timeout='too slow to answer', reason_upstream='answered with an error', reason_request='could not be reached', reason_unknown='no answer'))
 I18N['innovator']['en'].update(dict(tk_no_model='The model is not bound to this deployment, so nothing was written.', tk_model_failed='The model call failed, so nothing was written.', tk_incomplete_detail='The answer came back short: {parts} parts and {steps} build steps, and at least 3 parts and 6 steps are needed.', tk_unreadable='The model answered in a shape this page cannot read.'))
 I18N['innovator']['en'].update(dict(cc_img_retry='Draw this picture', cc_img_queue='The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.'))
 I18N['innovator']['ar'].update(dict(cc_model_failed='نداء الموديل فشل، فمفيش أفكار اتكتبت. جرّب تاني بعد شوية.'))
 I18N['innovator']['ar'].update(dict(cc_unused='{n} من {total} سجل اللي أشّرت عليهم ملهومش نص مقروء ومستخدمهناش: {list}. الأفكار اللي تحت مبنية بس من السجلات اللي اتقرت.'))
 I18N['innovator']['ar'].update(dict(cc_img_placeholder='خدمة الصور المجانية ردّت بإشعار حد أقصى بدل صورة، فالصورة دي بتفضل بالرسم التوضيحي. جرّب تاني بعد دقيقة.'))
+I18N['innovator']['ar'].update(dict(iv_window='استبعدنا {n} سجل لأن تاريخهم برة التواريخ اللي اخترتها؛ و{m} مالهمش تاريخ ومش عارفين نحطهم فين.'))
+I18N['innovator']['ar'].update(dict(tk_grounded_one='مبني على سجل واحد أشّرت عليه ({s}).', tk_render_failed='الرد وصل بس مش قادرين نعرضه. جرّب تاني.'))
+I18N['innovator']['ar'].update(dict(tk_grounded='مبني على {n} سجل أشّرت عليهم ({s}).', tk_general='محادثة عامة: مفيش سجلات متأشرة، فمفيش حاجة هنا مبنية على مصدر. أشّر على سجلات في المصادر عشان تبقى مبنية على مصدر.', tk_no_register='السجل مش محدد', type_journal='مقالة في مجلة', type_proc='ورقة مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية'))
+I18N['innovator']['ar'].update(dict(tk_cited='من السجلات اللي أشّرت عليها: '))
+I18N['innovator']['ar'].update(dict(tk_clear='امسح', tk_cleared='اتمسح. ابدأ تاني بكلامك.'))
+I18N['innovator']['ar'].update(dict(none_but_failed='مفيش سجلات رجعت، و{n} من المصادر مجاوبتش: {list}. ده مش معناه إن مفيش حاجة موجودة.', reason_rate_limited='خلصت حصته اليومية المجانية', reason_timeout='اتأخر عن الرد', reason_upstream='رد بخطأ', reason_request='مش قادر أوصله', reason_unknown='مفيش رد'))
 I18N['innovator']['ar'].update(dict(tk_no_model='الموديل مش مربوط بالنسخة دي، فمفيش حاجة اتكتبت.', tk_model_failed='نداء الموديل فشل، فمفيش حاجة اتكتبت.', tk_incomplete_detail='الإجابة رجعت ناقصة: {parts} أجزاء و{steps} خطوات تنفيذ، والمطلوب ٣ أجزاء و٦ خطوات على الأقل.', tk_unreadable='الموديل رد بشكل مش مقروء للصفحة دي.'))
 I18N['innovator']['ar'].update(dict(cc_img_retry='ارسم الصورة دي', cc_img_queue='خدمة الصور المجانية بترسم صورة واحدة كل مرة، فالصورة دي بتفضل بالرسم التوضيحي. جرّب ترسمها لوحدها لما الخدمة تفضى.'))
 
@@ -2126,6 +2156,19 @@ MODULE_FOR = {'zh-hans': 'zh'}
 
 I18N['innovator']['en'].update(dict(iv_window='{n} records were left out because their date is outside the dates you chose; {m} had no date and could not be placed.'))
 I18N['innovator']['ar'].update(dict(iv_window='استبعدنا {n} سجل لأن تاريخهم برة التواريخ اللي اخترتها؛ و{m} مالهمش تاريخ ومش عارفين نحطهم فين.'))
+
+# Patent availability states, in words: five different answers, five sentences.
+I18N['innovator']['en'].update(dict(iv_patents_head='Patents', iv_state_present='The register has this record and its text could be read.', iv_state_unreadable='The register has this record, but its claims or abstract could not be read.', iv_state_withdrawn='This publication was withdrawn, so it says nothing either way about prior art.', iv_state_number_unused='This number was never used, so there is no publication behind it.', iv_state_document_missing='The register has this record but not its document, so nothing could be read.', iv_state_snapshot_miss='This dated snapshot does not contain the record: a miss, not an absence.', iv_state_timeout='The register did not answer for this record, so nothing is known about it.'))
+I18N['innovator']['ar'].update(dict(iv_patents_head='براءات', iv_state_present='السجل موجود عند المكتب ونصّه اتقرأ.', iv_state_unreadable='السجل موجود، لكن المطالب أو الملخص مش مقروءين.', iv_state_withdrawn='المنشور ده اتسحب، فمش بيقول حاجة عن حالة الفن السابق.', iv_state_number_unused='الرقم ده ما استُخدمش، فمفيش منشور وراه.', iv_state_document_missing='المكتب عنده السجل بس مش عنده مستنده، فمفيش حاجة اتقرأت.', iv_state_snapshot_miss='اللقطة المؤرخة دي مش فيها السجل: غياب عن اللقطة مش غياب للسجل.', iv_state_timeout='المكتب مردّش على السجل ده، فمفيش حاجة معروفة عنه.'))
+
+I18N['innovator']['en'].update(dict(cc_evidence_none='Tick a record to see the evidence Studio would use.'))
+I18N['innovator']['ar'].update(dict(cc_evidence_none='أشّر على سجل عشان تشوف الدليل اللي الاستوديو هيستخدمه.'))
+
+I18N['innovator']['en'].update(dict(iv_disclose_short='Nothing has been sent. Read what would leave this page above, then tick the box.'))
+I18N['innovator']['ar'].update(dict(iv_disclose_short='مفيش حاجة اتبعتت. اقرأ اللي هيخرج من الصفحة فوق، وبعدين أشّر على الخانة.'))
+
+I18N['innovator']['en'].update(dict(cc_model_timeout='The model did not answer in time, so nothing was written. Your records are still ticked; run it again.', cc_model_failed='The model failed while writing, so nothing was written. Run it again.'))
+I18N['innovator']['ar'].update(dict(cc_model_timeout='الموديل مردّش في الوقت، فمفيش حاجة اتكتبت. السجلات لسه متأشرة؛ جرّب تاني.', cc_model_failed='الموديل وقع وهو بيكتب، فمفيش حاجة اتكتبت. جرّب تاني.'))
 
 for _code in LOCALE_MODULES:
     _m = importlib.import_module('atlas_' + MODULE_FOR.get(_code, _code))
