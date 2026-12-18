@@ -2380,7 +2380,11 @@ for _lang, _src in SOURCES.items():
 
 # The charge names under "what the border takes" are the tariff's own Arabic, and
 # an English reader is owed one line saying so rather than an unexplained label.
-_COMP_SRC_NOTE = {'en': 'The charge names are the published tariff’s own wording, in Arabic.', 'ar': 'أسماء الرسوم دي هي صياغة التعريفة المنشورة نفسها، بالعربي.', 'es': 'Los nombres de los cargos son la redacción del propio arancel publicado, en árabe.', 'de': 'Die Bezeichnungen der Abgaben sind der Wortlaut des veröffentlichten Tarifs, auf Arabisch.', 'fr': 'Les noms des taxes sont la formulation du tarif publié lui-même, en arabe.', 'ru': 'Названия сборов приведены в формулировке самого опубликованного тарифа, по-арабски.', 'hi': 'शुल्कों के नाम प्रकाशित टैरिफ के अपने शब्दों में, अरबी में हैं।', 'zh-hans': '各项费用的名称沿用公布税则的原文，为阿拉伯文。'}
+# The note sits on every result, and the store it describes is not always Egyptian:
+# Australia and the United States publish their tariffs in English. Saying "in Arabic"
+# there was a false sentence about the source, so the sentence now says only what is true
+# of every store: the names are the published tariff's own wording, not ours.
+_COMP_SRC_NOTE = {'en': 'The charge names are the published tariff’s own wording.', 'ar': 'أسماء الرسوم دي هي صياغة التعريفة المنشورة نفسها.', 'es': 'Los nombres de los cargos son la redacción del propio arancel publicado.', 'de': 'Die Bezeichnungen der Abgaben sind der Wortlaut des veröffentlichten Tarifs.', 'fr': 'Les noms des taxes sont la formulation du tarif publié lui-même.', 'ru': 'Названия сборов приведены в формулировке самого опубликованного тарифа.', 'hi': 'शुल्कों के नाम प्रकाशित टैरिफ के अपने शब्दों में हैं।', 'zh-hans': '各项费用的名称沿用公布税则的原文。'}
 for _p in PROJECTS:
     if _p['key'] != 'customs':
         continue

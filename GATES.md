@@ -28,3 +28,8 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-innovator-chat.mjs
   EXPECT: innovator chat passed
   EVIDENCE: pending
+
+- [ ] G6: the note beside the charge components claims no language in any served page
+  CHECK: node scripts/gate-charge-names-note.mjs
+  EXPECT: charge names note passed
+  EVIDENCE: pending
