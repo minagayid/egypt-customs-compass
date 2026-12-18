@@ -3,6 +3,29 @@ var N=DentaNumbering,I=DentaI18n,S=I.S,LANGS=I.LANGS;
 var root=typeof self!=='undefined'?self:this;
 var st={lang:'en',sys:'fdi',q:'',perm:true,sel:[],dropped:0,role:'clinic',ind:'crown',file:null,ref:0,gen:0,pending:false,copied:false,filter:'all',search:'',labs:[]};
 var copySeq=0;
+/* الحالة مش حاجة تتكتب تاني. الرسمة والسنّة والدور والتوصية وأمر المعمل كله بيتحفظوا في
+   المتصفح ده وإنت بتبنيهم، وبيترجعوا عند التحميل، زي ما ورقة الجمارك بتعمل. مفتاح واحد
+   لكل اللغات، لأن تغيير اللغة بيعيد تحميل الصفحة على شجرة تانية ولازم الحالة تعدّي معاه.
+   مفيش حاجة بتخرج من المتصفح: ده localStorage على جهاز القارئ. */
+var CASE_KEY='atlas.dentaloop.case';
+function saveCase(){
+ try{
+  localStorage.setItem(CASE_KEY, JSON.stringify({v:1,sys:st.sys,perm:st.perm,sel:st.sel,role:st.role,ind:st.ind,ref:st.ref,order:st.order||null}));
+ }catch(e){}
+}
+function restoreCase(){
+ var d=null;
+ try{d=JSON.parse(localStorage.getItem(CASE_KEY)||'null')}catch(e){d=null}
+ if(!d||d.v!==1)return false;
+ if(d.sys==='fdi'||d.sys==='universal'||d.sys==='palmer')st.sys=d.sys;
+ if(typeof d.perm==='boolean')st.perm=d.perm;
+ if(Object.prototype.toString.call(d.sel)==='[object Array]')st.sel=d.sel.filter(function(f){return typeof f==='number'});
+ if(typeof d.role==='string')st.role=d.role;
+ if(typeof d.ind==='string')st.ind=d.ind;
+ if(typeof d.ref==='number')st.ref=d.ref;
+ if(d.order&&typeof d.order==='object'){st.order=d.order;st.orderBase=JSON.parse(JSON.stringify(d.order))}
+ return Boolean(st.sel.length||st.order);
+}
 function pickLang(){var u=new URLSearchParams(location.search).get('lang'),m=/^\/(ar|fr|es|de|ru|hi|zh-hans)(\/|$)/.exec(location.pathname),h=document.documentElement.getAttribute('lang');
  var c=[u,m&&m[1],h].concat(navigator.languages||[]).filter(Boolean).map(function(x){x=String(x).toLowerCase();return x==='zh'||x.indexOf('zh-')===0?'zh-hans':x.split('-')[0]});
  for(var i=0;i<c.length;i++)if(LANGS.indexOf(c[i])>=0)return c[i];return 'en'}
@@ -308,6 +331,7 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
 }
 function loRefresh(){
  if(!loOn())return;
+ saveCase();
  var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  var nb=document.getElementById('lo-need');
  if(nb){nb.hidden=!shut;nb.textContent=shut?(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix')):''}
@@ -347,7 +371,7 @@ function loBind(){
  var pr=$('lo-printbtn');if(pr)pr.onclick=function(){if(loBlockers().names.length||loBlockers().fix.length){loRefresh();return}printDocFill();window.print()};
 }
 
-function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
+function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
  // The site header owns the language menu now, so the in-page select is optional.
  var sel=document.getElementById('lang');if(sel){sel.innerHTML=LANGS.map(function(l){return'<option value="'+l+'"'+(l===st.lang?' selected':'')+'>'+S[l].name+'</option>'}).join('');var ll=document.getElementById('lang-l');if(ll)ll.textContent=T('lang')}
  var h='<h1>'+T('title')+'</h1><p class="d-sub">'+T('sub')+'</p><p class="d-note">'+T('det')+'</p>';
@@ -359,7 +383,7 @@ function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-
  if(st.dropped)h+='<p class="d-w" id="dent-note">'+esc(dentText(st.dropped))+'</p>';
  h+='<div class="d-sides"><span>'+T('right')+'</span><span>'+T('left')+'</span></div>'+(st.perm?chart(N.ORDER.upper,'')+chart(N.ORDER.lower,''):chart(N.ORDER.upperP,'p')+chart(N.ORDER.lowerP,'p'));
  h+='<h2>'+T('cased')+'</h2><div class="d-row"><label>'+T('role')+'<select id="role">'+['clinic','lab'].map(function(r){return'<option value="'+r+'"'+(r===st.role?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('ind')+'<select id="ind">'+['crown','bridge','inlay','veneer','other'].map(function(r){return'<option value="'+r+'"'+(r===st.ind?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('stl')+'<input type="file" id="stl" accept=".stl"></label></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo">'+fileInfo()+'</div>';
- h+='<div id="warn">'+warns().map(function(w){return'<p class="d-w">'+w+'</p>'}).join('')+'</div><h3>'+T('summary')+'</h3><pre class="d-sum" id="sum" dir="auto" aria-live="polite">'+sumHtml()+'</pre><div class="d-row"><button type="button" class="d-btn" id="cp"'+(!canCopy()?' disabled aria-disabled="true"':'')+'>'+T('copy')+'</button><button type="button" class="d-btn sec" id="cl">'+T('clear')+'</button></div><p class="d-meta" id="cph">'+(!canCopy()?blockReason():'')+'</p>';
+ h+='<div id="warn">'+warns().map(function(w){return'<p class="d-w">'+w+'</p>'}).join('')+'</div><h3>'+T('summary')+'</h3><pre class="d-sum" id="sum" dir="auto" aria-live="polite">'+sumHtml()+'</pre><div class="d-row"><button type="button" class="d-btn" id="cp"'+(!canCopy()?' disabled aria-disabled="true"':'')+'>'+T('copy')+'</button><button type="button" class="d-btn sec" id="cl">'+T('clear')+'</button></div><p class="d-meta">'+T('case_kept')+'</p><p class="d-meta" id="cph">'+(!canCopy()?blockReason():'')+'</p>';
  h+=loSection();
  h+='<h2>'+T('labs')+'</h2>'+(st.labsDown?'<div class="d-note">'+T('labs_private')+'</div>':('<div class="d-warn">'+T('labs_warn')+'</div><div class="d-row"><label>'+T('search')+'<input type="search" id="ls" value="'+esc(st.search)+'"></label><label>&nbsp;<select id="lf"><option value="all"'+(st.filter==='all'?' selected':'')+'>'+T('f_all')+'</option><option value="stl"'+(st.filter==='stl'?' selected':'')+'>'+T('f_stl')+'</option></select></label></div><div id="labs">'+labsView()+'</div>'))+'<p class="d-foot">'+T(st.labsDown?'foot_private':'foot')+'</p>';
  document.getElementById('app').innerHTML=h;bind();archMore()}
@@ -388,6 +412,9 @@ function fileWhyText(f){
 }
 function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
 function partial(){
+ // كل إعادة رسم للحالة هي تغيير فيها، والتغيير ده اللي المتصفح بيحفظه. الضغط على سنّة
+ // بيعدّي من هنا مش من render()، فالحفظ في render() لوحده كان بيسيب الرسمة من غير حفظ.
+ saveCase();
  // Any change to the case takes the Copied badge away: it belonged to the case as
  // it was when the copy was made, not to the case on screen now.
  if(st.copied){st.copied=false;var cpb=document.getElementById('cp');if(cpb)cpb.textContent=T('copy')}
@@ -491,5 +518,5 @@ st.lang=pickLang();
 // this page and is not fetched from here: the page says that in words, in each
 // language, where the list would be. Nothing is requested, so nothing fails
 // quietly and no empty panel is left behind.
-st.labs=[];st.labsDown=true;render();
+st.labs=[];st.labsDown=true;restoreCase();render();
 })();
