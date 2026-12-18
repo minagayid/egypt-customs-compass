@@ -127,6 +127,37 @@ test('private Worker forwards only gate operations to the fixed rate object and 
   await createNcbiGate(null,service)('admit');await createNcbiGate(null,service)('cooldown',123);assert.equal(forwards,2);
 });
 
+test('reviewed absence can offer an explicit unreviewed widening without assembling a profile',async()=>{
+  const unreviewed={...h[0],entryType:'UniProtKB unreviewed (TrEMBL)',primaryAccession:'Q9NP10'};
+  const seen=[];
+  const fn=createHandler({fetcher:url=>{
+    const u=new URL(url),q=u.searchParams.get('query');seen.push(u);
+    if(!u.pathname.endsWith('/search'))assert.fail('unreviewed profile fetched');
+    if(q.includes('reviewed:false'))return json({results:[]},{'X-Total-Results':'1'});
+    if(q.includes('reviewed:true'))return json({results:[]},{'X-Total-Results':'0'});
+    return json({results:[unreviewed,{...unreviewed,organism:{taxonId:10090}}]},{'X-Total-Results':'1'});
+  }});
+  const def=await (await fn(r('q=Q9NP10'))).json();assert.equal(def.status,'outOfScope');assert.equal(def.unreviewedStatus,'hasMatches');
+  const all=await (await fn(r('q=Q9NP10&scope=all'))).json();assert.deepEqual(all.candidates.map(c=>[c.id,c.reviewed]),[['Q9NP10',false]]);
+  const noProfile=await fn(r('id=Q9NP10'));assert.equal(noProfile.status,404);
+  assert.equal(seen.length,4);assert.ok(seen.every(u=>u.searchParams.get('query').includes('organism_id:9606')));
+});
+test('unreviewed source errors are not treated as no matches',async()=>{
+  const fn=createHandler({fetcher:url=>new URL(url).searchParams.get('query').includes('reviewed:false')?new Response(null,{status:502}):json({results:[]},{'X-Total-Results':'0'})});
+  const response=await fn(r('q=wide'));
+  assert.equal((await response.json()).unreviewedStatus,'unavailable');assert.equal(response.headers.get('Cache-Control'),'no-store');
+});
+
+test('raw Arabic has its own no-upstream outcome in both review scopes, even with a cursor',async()=>{
+  const fn=createHandler({fetcher:()=>assert.fail('Unmapped Arabic must never reach UniProt')});
+  for(const scope of ['reviewed','all'])for(const q of ['غير معروف','خريطة جين TP53','TP٥٣','العربية؟']){
+    const p=new URLSearchParams({q,scope,cursor:'valid-cursor-example'});
+    const response=await fn(r(p));
+    assert.equal(response.status,422);
+    assert.deepEqual(await response.json(),{status:'unmappedArabic',hint:'englishNameGeneOrAccession'});
+  }
+});
+
 test('NCBI 429 is a panel limit, not an absent record, and is not cached',async()=>{
   const fn=profileFixture([ref],{efetch:()=>new Response(null,{status:429,headers:{'Retry-After':'45'}})});
   const res=await fn(r('id=P02144'));assert.equal(res.headers.get('Cache-Control'),'no-store');const result=await res.json();assert.equal(result.rna.status,'limited');assert.equal(result.rna.retryAfter,45);

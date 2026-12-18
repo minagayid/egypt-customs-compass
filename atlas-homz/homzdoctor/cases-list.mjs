@@ -100,10 +100,15 @@ export function savedCountText(count, lang = 'en') {
 
 // What the panel shows. Nothing that carries a patient's words is visible until
 // the list is opened, and the state is kept in memory only: a reload starts closed.
-export function casesPanelState({ count = 0, open = false, lang = 'en' } = {}) {
+export function casesPanelState({ count = 0, open = false, hasDraft = false, lang = 'en' } = {}) {
   const n = Number.isFinite(Number(count)) ? Math.max(0, Math.round(Number(count))) : 0;
+  // A saved draft is reason enough for the panel to exist. The person who typed
+  // something and left before submitting has no case yet, which is exactly when the
+  // offer to get their words back matters, and hiding the panel on a count of zero
+  // hid the offer with it.
+  const wanted = n > 0 || Boolean(hasDraft);
   return {
-    visible: n > 0,
+    visible: wanted,
     listVisible: n > 0 && Boolean(open),
     summary: savedCountText(n, lang),
   };
@@ -133,9 +138,12 @@ export function clearLocalState(storage) {
 // case stays where it is, one tap away, and a draft is not put into the form either:
 // it is the words of whoever typed last.
 export function bootPlan({ hasStoredCase = false, hasDraft = false, hasHandoff = false, action = 'boot' } = {}) {
+  // Nothing is put into the form by any path. Start a new case clears it, and a saved
+  // draft is offered as something a person can see and press. A button labelled "start
+  // a new case" that arrives pre-filled is how two complaints end up in one box with
+  // nobody noticing, and it was live until 18 December.
   if (action === 'new') {
-    // Starting a new case is a deliberate act, so that is where a draft comes back.
-    return { openStoredCase: false, restoreDraft: Boolean(hasDraft) && !hasHandoff, showForm: true, casesClosed: true };
+    return { openStoredCase: false, restoreDraft: false, showForm: true, casesClosed: true, draftOffered: Boolean(hasDraft) };
   }
   return {
     openStoredCase: false,
@@ -144,5 +152,20 @@ export function bootPlan({ hasStoredCase = false, hasDraft = false, hasHandoff =
     // The panel is shown closed, saying how many, when this device holds a case.
     casesClosed: true,
     hasStoredCase: Boolean(hasStoredCase),
+    draftOffered: Boolean(hasDraft) && !hasHandoff,
+  };
+}
+
+// Whether the panel offers a saved draft, and what it says. A draft nobody can see is
+// a draft the next person loses by pressing Start a new case, so it is shown whenever
+// one exists, whether the list is open or closed.
+export function draftOffer({ hasDraft = false, lang = 'en' } = {}) {
+  if (!hasDraft) return { show: false, line: '', action: '' };
+  return {
+    show: true,
+    line: lang === 'ar'
+      ? 'في مسودة محفوظة على الجهاز ده من مرة سابقة، ومش ظاهرة في الخانة.'
+      : 'A draft from an earlier visit is saved on this device, and it is not in the form.',
+    action: lang === 'ar' ? 'افتح المسودة' : 'Open the draft',
   };
 }

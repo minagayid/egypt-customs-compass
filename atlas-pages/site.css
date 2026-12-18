@@ -532,6 +532,27 @@ details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis
 .hd-drug-note { margin-top: 6px; font-size: .82rem; line-height: 1.45; opacity: .82; text-align: start; }
 
 /* One box: a code, a link, or a description. Mina's brief at 17:39. */
+/* The classification sheet: five blocks of prose, not a two-column key/value
+   grid. In a grid the labels and the sentences fight for the same narrow
+   column and the text turns into a tower at 390. */
+/* A review build says so, in the page, so a screenshot cannot be mistaken for
+   the live tool. */
+.fixture-banner { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: #fdf3d8; border: 1px solid #e6c56a; color: #4a3a08; font-weight: 700; font-size: 12.5px; }
+html[data-theme="dark"] .fixture-banner { background: #2a2318; border-color: #7a6428; color: #f0dfae; }
+
+.sheet-blocks { display: block; }
+.sheet-block { display: block; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line, #e3e1d7); }
+.sheet-block:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.sheet-block h5 { margin: 0 0 4px; font-size: 12.5px; letter-spacing: .02em; text-transform: none; color: var(--muted, #5f6e66); font-weight: 700; }
+.sheet-block ul { margin: 0; padding-inline-start: 18px; }
+.sheet-block li { margin: 2px 0; font-size: 13.5px; line-height: 1.5; }
+.sheet-block p { margin: 0; font-size: 13.5px; }
+/* A conditional candidate is not a result: it sits apart from the reading, and
+   its heading says in words that nothing on it is applied. */
+.sheet-candidate { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line, #e3e1d7); border-radius: 10px; background: var(--surface, transparent); }
+.sheet-candidate h4 { margin: 0 0 6px; font-size: 13px; }
+.sheet-candidate .sheet-block { border-top: 0; padding-top: 0; margin-top: 0; }
+
 .askbox { margin: 14px 0 4px; }
 .askbox label { display: block; font-weight: 600; margin-bottom: 6px; }
 .askbox textarea {

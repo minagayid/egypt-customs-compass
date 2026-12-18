@@ -3,7 +3,7 @@
 import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 import {
   CASES_KEY, CURRENT_KEY, DRAFT_KEY, MAX_CASES, addCase, bootPlan, casesPanelState, clearLocalState, deleteDecision,
-  findCase, makeEntry, removeCase, rowFor, updateStatus,
+  draftOffer, findCase, makeEntry, removeCase, rowFor, updateStatus,
 } from './cases-list.mjs';
 import { createDraftSaver, medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
 import { askLocation, locationMessage, nearbyPanelHtml, nearbyView, placeQuery } from './nearby-ui.mjs';
@@ -59,7 +59,8 @@ function drawCases() {
   const list = $('hd-cases');
   if (!wrap || !list) return;
   const entries = loadCases();
-  const panel = casesPanelState({ count: entries.length, open: state.casesOpen, lang });
+  const hasDraft = hasSavedDraft();
+  const panel = casesPanelState({ count: entries.length, open: state.casesOpen, hasDraft, lang });
   wrap.hidden = !panel.visible;
   if ($('hd-cases-title')) $('hd-cases-title').textContent = t('cases.title');
   // The first paint says how many, never which: on a shared tablet the next person
@@ -83,6 +84,17 @@ function drawCases() {
     clear.disabled = false;
   }
   if ($('hd-cases-clear-note')) $('hd-cases-clear-note').textContent = '';
+  // The saved draft is visible even while the list is closed, and it is never
+  // applied to the form unless someone presses the control.
+  const offer = draftOffer({ hasDraft, lang });
+  if ($('hd-draft-line')) {
+    $('hd-draft-line').hidden = !offer.show;
+    $('hd-draft-line').textContent = offer.line;
+  }
+  if ($('hd-draft-open')) {
+    $('hd-draft-open').hidden = !offer.show;
+    $('hd-draft-open').textContent = offer.action;
+  }
   list.textContent = '';
   if (!panel.listVisible) return;
   for (const entry of entries) {
@@ -111,6 +123,29 @@ function drawCases() {
     li.append(text, open, del);
     list.append(li);
   }
+}
+
+// Whether this device holds a usable draft. Read from storage each time, because the
+// draft is written on every keystroke.
+function hasSavedDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    return Boolean(draft && draft.intake && (draft.intake.story || draft.intake.age));
+  } catch {
+    return false;
+  }
+}
+
+// The only path from a saved draft into the form. It fills what it can, keeps the
+// draft in storage, and says what happened; if the draft cannot be read the person is
+// told rather than left with an empty box and no explanation.
+if ($('hd-draft-open')) {
+  $('hd-draft-open').addEventListener('click', () => {
+    showForm(false);
+    const restored = restoreDraft();
+    drawCases();
+    say(restored ? t('cases.draftOpened') : t('cases.draftUnreadable'), !restored);
+  });
 }
 
 async function openCase(id) {
@@ -936,9 +971,9 @@ $('hd-new').addEventListener('click', () => {
   $('hd-labs').innerHTML = '';
   drawPhotos();
   showForm(false);
-  // Starting a new case is a deliberate act, so this is where a draft comes back.
-  const plan = bootPlan({ action: 'new', hasDraft: Boolean(localStorage.getItem(DRAFT_KEY)) });
-  if (plan.restoreDraft) restoreDraft();
+  // Start a new case means an empty form. A saved draft is offered in the panel, not
+  // dropped into the box: this button says "new", and it has to be new.
+  drawCases();
   say('');
 });
 // Deleting the case. No modal: window.confirm is dismissed silently by some
@@ -1062,10 +1097,8 @@ async function boot() {
   // not be the first thing the next one sees. The case is one tap away in the list.
   showForm(false);
   drawCases();
-  if (!plan.restoreDraft) {
-    // A handoff from the landing page is this person's own sentence from seconds
-    // ago and clears itself; a draft is not restored here.
-    takeHandoff();
-  }
+  // A handoff from the landing page is this person's own sentence from seconds ago and
+  // clears itself; a draft is never restored here, and never on any other path either.
+  takeHandoff();
 }
 boot();

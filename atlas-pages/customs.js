@@ -810,6 +810,16 @@
   if (addBtn) addBtn.addEventListener('click', function () {
     if (sheetBox) sheetBox.open = true;
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
+    /* A conditional candidate is not a line the worksheet may take: its rate
+       applies only to goods its own description names, and the page holds no
+       evidence of that. The guard is on the record, not on the sentence, so a
+       stale card or a redrawn button cannot get around it. A code the reader
+       types themselves is their choice and is not blocked here. */
+    if (specialUse && specialUse.fromWords && specialUse.code && String(selected.code) === String(specialUse.code)) {
+      status.textContent = L('su_no_add', 'This line is a conditional candidate: its rate applies only to goods its description names, and this page has no evidence of that. It is not added to the worksheet. Take it to a customs broker.');
+      status.setAttribute('data-state', 'warn');
+      return;
+    }
     /* The line's own amounts are checked before anything is stored. Adding a row
        from a negative invoice used to store the freight and insurance as if the
        invoice were zero, and report success. */
@@ -1401,6 +1411,15 @@
     if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
     html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
     document.getElementById('cc-r-links').innerHTML = keepDates(html);
+    /* The coverage sentence belongs to the card, not to the confirmation: a
+       reader who typed a code is an experienced reader and is not asked the
+       novice's questions, but they still need to know what the page does not
+       price. One line, always in the same place. */
+    var coverEl = document.getElementById('cc-r-coverage');
+    if (coverEl) {
+      coverEl.innerHTML = '<b>' + esc(L('coverage_title', 'What this page prices, and what it does not')) + '</b> ' +
+        esc(L('coverage_line', 'It prices the rates the line publishes and the customs value you enter. Not included: anti-dumping and countervailing duties, minimum fees, charges the line carries in its instruction codes but does not print, and clearance, storage and broker charges. These are unknown here, not zero.')); 
+    }
     paintComponents(rows, row.national_code, row.regime);
     /* The worksheet belongs to this mode too. The add button and the CSV work
        from the picked line, so picking one has to set the same record the
@@ -1504,6 +1523,9 @@
     var lookupTimer = null;
     search.addEventListener('input', function () {
       if (legacySample) return;
+      /* A code typed here is the reader's own choice of line, not an answer
+         about their product, so the words-reading guard does not follow it. */
+      if (specialUse) specialUse.fromWords = false;
       list.innerHTML = '';
       // The previous code's card must not stay on screen as if it answered this query.
       rateBox.hidden = true; actions.hidden = true; selected = null;
@@ -1789,9 +1811,50 @@
       if (askHead) askHead.hidden = true;
       if (exclBox) exclBox.hidden = true;
       confirmBox.hidden = false;
-      confirmText.textContent = fmt(L('confirm_q', 'You typed words, so this line was matched for you: {code} — {desc}. Is that what you are importing?'),
-        { code: line.code || '', desc: line.description_ar || '' }) + ' ' +
-        L('confirm_gate', 'Nothing is added to the worksheet until you answer.');
+      /* The special-use candidate is fixed for this reading before anything is
+         drawn. An answer already given to the same question on the same words
+         is kept (typing a value in the boxes re-reads the same description); a
+         new description starts from no answer. */
+      var candidate = specialUseCandidate(answer, line);
+      var text = String((askEl && askEl.value) || '');
+      var kept = candidate && String(specialUse.text) === text && String(specialUse.code) === String(candidate.code)
+        ? specialUse.answer : null;
+      specialUse = { answer: kept, code: candidate ? candidate.code : null, text: text, fromWords: !!candidate };
+      drawAnswerSheet();
+      renderSpecial(candidate);
+      /* A line the page cannot settle is not one the reader may accept on our
+         word: the accept button stays shut and the list goes to a broker. */
+      var altsNow = ((answer.classification || {}).alternatives || []).filter(function (a) { return a.code !== line.code; });
+      var rates = ((answer.rates || {}).parts || []).filter(function (p) { return p.applied; });
+      var differNow = altsNow.some(function (a) { return String(a.duty) !== String((rates[0] || {}).rate_text || ''); });
+      var hasQuestion = !!(candidate && !candidate.applied);
+      if (candidate && candidate.applied) {
+        /* The reading itself rests on special use the reader asserted, so there
+           is no ordinary line here to accept: the accept button is not offered,
+           and the candidate, what it needs and the broker route are the answer.
+           Nothing is priced and nothing can be added. */
+        if (confirmGo) {
+          confirmGo.disabled = true;
+          confirmGo.setAttribute('aria-disabled', 'true');
+          confirmGo.hidden = true;
+        }
+        confirmText.textContent = specialUseText(candidate, null);
+      } else {
+        if (confirmGo) {
+          confirmGo.hidden = false;
+          confirmGo.disabled = !!(differNow && !hasQuestion);
+          confirmGo.setAttribute('aria-disabled', confirmGo.disabled ? 'true' : 'false');
+        }
+        if (differNow && !hasQuestion) {
+          /* Not a question the reader can answer: the page says what it cannot
+             settle and where the list goes instead. */
+          confirmText.textContent = L('broker_only', 'Add is unavailable for this one: the words fit more than one published line at different rates and we will not choose for you. Take the list to a customs broker.');
+        } else {
+          confirmText.textContent = fmt(L('confirm_q', 'You typed words, so this line was matched for you: {code} — {desc}. Is that what you are importing?'),
+            { code: line.code || '', desc: line.description_ar || '' }) + ' ' +
+            L('confirm_gate', 'Nothing is added to the worksheet until you answer.');
+        }
+      }
       /* The line is not settled, so the worksheet is not open for it: a live
          "add this line" that silently does nothing because no value has been
          worked out reads as a page that is broken or, worse, as a line that was
@@ -1799,6 +1862,8 @@
          button, together. */
       clearLine();
     } else {
+      specialUse = { answer: null, code: null, text: '', fromWords: false };
+      renderSpecial(null);
       showMoney(answer);
       if (line.code && search) { search.value = line.code; searchFromAnswer = true; lookupStore(true); }
     }
@@ -1849,6 +1914,65 @@
     if (!entry) return key;
     return entry[LANG] || key;
   }
+  /* Redraw the sheet from the answer already on screen. The special-use answer
+     changes nothing else: no request, no re-price, no new line, and the applied
+     line is exactly the one that was read. */
+  function drawAnswerSheet() {
+    var el = document.getElementById('cc-a-sheet');
+    var answer = pendingMoney && pendingMoney.answer;
+    if (!el || !answer || !answer.line) return;
+    el.innerHTML = classifySheet(answer, answer.line);
+    Array.prototype.forEach.call(el.querySelectorAll('[data-medical]'), function (b) {
+      b.addEventListener('click', function () { answerSpecialUse(b.getAttribute('data-medical')); });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-su-undo]'), function (b) {
+      b.addEventListener('click', function () { answerSpecialUse(null); });
+    });
+  }
+  function answerSpecialUse(value) {
+    if (!specialUse || !specialUse.code) return;
+    /* The answer is recorded against the candidate and nothing else moves. What
+       the reader says about their product is not evidence for the rate the other
+       line carries, so it cannot become the applied rate by being given. */
+    specialUse.answer = value || null;
+    drawAnswerSheet();
+    renderSpecial(specialUseCandidate(pendingMoney && pendingMoney.answer, pendingMoney && pendingMoney.answer && pendingMoney.answer.line));
+    askSay('', '');
+  }
+  /* The candidate, in its own block outside the confirmation, so it stays on
+     screen after the reader accepts the ordinary line. It names the line, the
+     rates published on it, what the line needs, and where the decision goes. */
+  function renderSpecial(candidate) {
+    var el = document.getElementById('cc-a-special');
+    if (!el) return;
+    /* Nothing is shown before the reader answers: a zero-duty alternative on
+       screen while the question is open is an offer, however it is ordered.
+       The block appears once an answer is recorded, or straight away when the
+       reading itself is the special-use line and there is no question to ask. */
+    var answered = !!(specialUse && specialUse.answer);
+    if (!candidate || (!candidate.applied && !answered)) { el.hidden = true; el.innerHTML = ''; return; }
+    var rate = [];
+    if (candidate.duty) rate.push(esc(L('comp_duty', 'Import duty')) + ' ' + bdi(candidate.duty));
+    if (candidate.vat) rate.push(esc(L('comp_vat', 'VAT')) + ' ' + bdi(candidate.vat));
+    /* The candidate's own rates are printed last, after the line, the reason it
+       is not applied, what it needs and where the decision goes. A rate at the
+       top of a block the page will not apply reads as an offer; read after the
+       condition it is only what the published line says. */
+    el.innerHTML = '<h4 style="margin:0 0 6px;font-size:13px">' + esc(L('su_candidate_title', 'Conditional candidate, not applied')) + '</h4>' +
+      '<div class="sheet-block">' +
+        '<div><bdi dir="ltr" style="white-space:nowrap">' + esc(candidate.code) + '</bdi></div>' +
+        (candidate.desc
+          ? '<div class="sub" style="margin-top:4px"' + (isArabic(candidate.desc) ? ' dir="rtl" lang="ar"' : '') + '>' + esc(latinDigits(candidate.desc)) + '</div>'
+          : '') +
+        '<p style="margin:8px 0 0">' + esc(fmt(L('su_candidate_body', 'That line carries those rates only for goods that are the medical article its description names. Your answer is what you told us about the product, not evidence of it, so the rate is not applied and nothing from this line goes into the worksheet.'), { code: candidate.code })) + '</p>' +
+        '<p style="margin:6px 0 0">' + esc(L('su_needs', 'What the line needs: documents that show the goods are the article the description names. This page does not check them, and the customs officer decides whether they are enough.')) + '</p>' +
+        '<p style="margin:6px 0 0">' + esc(L('su_broker', 'Take the line and your documents to a customs broker, or import under the ordinary line above.')) + '</p>' +
+        (rate.length
+          ? '<p class="sub" style="margin:8px 0 0">' + esc(L('su_published_prefix', 'Published on that line, not applied:')) + ' ' + rate.join(esc(' \u00b7 ')) + '</p>'
+          : '') +
+      '</div>';
+    el.hidden = false;
+  }
   function showMoney(answer) {
     if (confirmBox) confirmBox.hidden = true;
     askMoney(answer);
@@ -1884,6 +2008,214 @@
     });
     return head + esc(': ') + items.join(esc('، ')) + '.';
   }
+  /* A code the reader cannot read is not a choice they can confirm. Before the
+     line is used, the page says what the reading rests on: what the published
+     tariff confirms, what we assumed to get there, what is still missing, and
+     what only a person or a declaration can settle. The reader is agreeing to a
+     set of facts, not to a number they have no way to check. */
+  /* What the reader's own words already said, kept as hints and never as facts.
+     "from China" is where the goods may ship from, not a verified origin, and
+     "40 dollars" is not a customs value until an invoice, freight and insurance
+     are given. Both are shown so the reader sees we heard them, and labelled so
+     neither is read as a confirmed input. */
+  var PLACES = {
+    'china': 'China', 'chinese': 'China', 'turkey': 'Turkey', 'turkish': 'Turkey',
+    'india': 'India', 'indian': 'India', 'germany': 'Germany', 'german': 'Germany',
+    'usa': 'United States', 'us': 'United States', 'america': 'United States', 'american': 'United States',
+    'italy': 'Italy', 'italian': 'Italy', 'uae': 'United Arab Emirates', 'emirates': 'United Arab Emirates',
+    'saudi': 'Saudi Arabia', 'egypt': 'Egypt', 'egyptian': 'Egypt', 'vietnam': 'Vietnam',
+    'poland': 'Poland', 'spain': 'Spain', 'france': 'France', 'uk': 'United Kingdom',
+    'japan': 'Japan', 'korea': 'South Korea', 'taiwan': 'Taiwan', 'morocco': 'Morocco',
+    'الصين': 'الصين', 'تركيا': 'تركيا', 'الهند': 'الهند', 'ألمانيا': 'ألمانيا', 'امريكا': 'أمريكا',
+    'أمريكا': 'أمريكا', 'إيطاليا': 'إيطاليا', 'ايطاليا': 'إيطاليا', 'الإمارات': 'الإمارات',
+    'السعودية': 'السعودية', 'مصر': 'مصر', 'فيتنام': 'فيتنام', 'بولندا': 'بولندا',
+    'إسبانيا': 'إسبانيا', 'فرنسا': 'فرنسا', 'بريطانيا': 'بريطانيا', 'اليابان': 'اليابان',
+    'كوريا': 'كوريا', 'تايوان': 'تايوان', 'المغرب': 'المغرب'
+  };
+  var MONEY = /([0-9][0-9.,]*)\s*(dollars?|usd|\$|euros?|eur|pounds?|gbp|yuan|rmb|dirhams?|ريال|درهم|دولار|يورو|جنيه|جنية)/i;
+  function detectHints(text) {
+    var out = { places: [], amount: null };
+    var raw = String(text || '');
+    var low = raw.toLowerCase();
+    Object.keys(PLACES).forEach(function (k) {
+      if (out.places.indexOf(PLACES[k]) === -1 &&
+          new RegExp('(^|[^\\p{L}])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^\\p{L}]|$)', 'iu').test(low)) {
+        out.places.push(PLACES[k]);
+      }
+    });
+    var m = MONEY.exec(raw);
+    if (m) out.amount = m[0].trim();
+    return out;
+  }
+  /* ---- special use: a claim about the product, never a rate ----------------
+     A published line can turn on what the goods are for ("for medical uses"),
+     and such a line carries its own rate. What the reader says about their own
+     product is a claim, not evidence that the goods are the article the
+     description names. So the page keeps that line as a conditional candidate:
+     it names the line and the rates published on it, says what the line needs,
+     and applies nothing, prices nothing and adds nothing from the answer alone.
+     The state lives here, in the page, so no button and no re-render can turn
+     the answer into the applied rate. */
+  var specialUse = { answer: null, code: null, text: '', fromWords: false };
+  function specialUseLine(line) {
+    /* The distinction comes from the authority's own Arabic in the published
+       description, not from an English gloss of it: «طبي» and its forms are the
+       words the schedule uses. */
+    return /طبي/.test(String((line && (line.description_ar || line.description)) || ''));
+  }
+  function specialUseCandidate(answer, line) {
+    var parts = ((answer && answer.rates && answer.rates.parts) || []).filter(function (p) { return p.applied; });
+    function rateOf(component) {
+      var p = parts.filter(function (x) { return x.component === component; })[0] || {};
+      if (p.percent != null) return String(p.percent) + '%';
+      return String(p.rate_text || '');
+    }
+    /* The line the reading settled on, when that line itself turns on special
+       use: it is the candidate, and there is no ordinary line here to accept. */
+    if (specialUseLine(line)) {
+      return { code: String((line && line.code) || ''), duty: rateOf('duty'), vat: rateOf('vat'),
+               desc: (line && (line.description_ar || line.description)) || '', applied: true };
+    }
+    /* Otherwise the special-use line standing beside the one that was read. */
+    var alt = (((answer && answer.classification) || {}).alternatives || []).filter(function (a) {
+      return a.code !== (line && line.code) && specialUseLine(a);
+    })[0];
+    if (!alt) return null;
+    return { code: String(alt.code || ''), duty: String(alt.duty || ''), vat: String(alt.vat || ''),
+             desc: alt.description_ar || alt.description || '', applied: false };
+  }
+  function specialUseText(candidate, given) {
+    if (candidate.applied) {
+      return fmt(L('su_applied_body', 'This reading points to {code} because your words said the goods are for medical use. That is your claim about the product, not evidence that it is the article the line describes, so the rate is not applied and nothing is added. Describe the product again without that claim, or take the line and your documents to a customs broker.'), { code: candidate.code });
+    }
+    if (!given) return '';
+    if (given === 'yes') return L('su_answered_yes', 'You said the product is for medical use. That is kept here as your description of the product, not as proof, so the rate shown above is still the ordinary one.');
+    if (given === 'no') return L('su_answered_no', 'You said it is ordinary use, so the medical line is set aside. Nothing above changed.');
+    return L('su_answered_unsure', 'No answer recorded. The medical line stays a candidate until someone can show the goods are the article it describes.');
+  }
+  function classifySheet(answer, line) {
+    var cls = (answer && answer.classification) || {};
+    var parts = ((answer.rates && answer.rates.parts) || []).filter(function (p) { return p.applied; });
+    var store = storeFor(mode);
+    var market = store ? (LANG === 'ar' ? store.name_ar : store.name_en) : mode;
+    var rows = [];
+
+    /* 1. What the published tariff confirms. */
+    var tariff = [];
+    tariff.push('<bdi dir="ltr" style="white-space:nowrap">' + esc(String(line.code || '')) + '</bdi>' +
+      (line.description_ar ? ' · <span dir="rtl" lang="ar">' + esc(latinDigits(line.description_ar)) + '</span>' : ''));
+    if (parts.length) {
+      tariff.push(parts.map(function (p) {
+        var name = LANG === 'ar' ? (p.label_ar || p.category_en || '') : (p.category_en || '');
+        var rate = p.percent == null ? String(p.rate_text || '') : String(p.percent) + '%';
+        return esc(arSpelling(name)) + ' ' + bdi(rate);
+      }).join(esc(' · ')));
+    }
+    tariff.push(esc(market) + ' · ' + esc(L('r_eff_store', 'Effective from')) + ' ' +
+      '<bdi dir="ltr" style="white-space:nowrap">' + esc(String(line.effective_from || '')) + '</bdi>');
+    rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_tariff', 'From the published tariff')) + '</h5><div>' + tariff.join('<br>') + '</div></div>');
+
+    /* 2. What the words already said, as hints, and what we assumed. */
+    var values = askAmounts().value;
+    var hints = detectHints(String((askEl && askEl.value) || ''));
+    var said = [];
+    /* Each hint is built as HTML so a Latin amount stays left-to-right inside an
+       Arabic sentence: "40 dollars" printed through an RTL run came out as
+       "dollars 40". */
+    function fill(tpl, key, value) {
+      var bits = String(tpl).split(key);
+      return esc(bits[0]) + '<bdi dir="ltr" style="white-space:nowrap">' + esc(String(value)) + '</bdi>' +
+        esc(bits.slice(1).join(key));
+    }
+    hints.places.forEach(function (p) {
+      said.push(fill(L('hint_origin', '{place} — mentioned as where it comes from. That is a hint, not a verified origin, and no agreement rate applies until the origin is evidenced.'), '{place}', p));
+    });
+    if (hints.amount) {
+      said.push(fill(L('hint_money', '{amount} — mentioned in your words. That is not a customs value: the value comes from the invoice, freight and insurance you enter.'), '{amount}', hints.amount));
+    }
+    if (said.length) {
+      rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_mentioned', 'What you mentioned')) + '</h5><ul>' +
+        said.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>');
+    }
+
+    /* 3. What we assumed to get there. */
+    var assumed = [L('assume_words', 'The line was read from your words, not from a code you chose.')];
+    if (!(Number(values.invoice) > 0) && !(Number(values.freight) > 0) && !(Number(values.insurance) > 0)) {
+      assumed.push(L('assume_value', 'No invoice, freight or insurance was given, so no amount is worked out yet.'));
+    }
+    if (!hints.places.length) {
+      assumed.push(L('assume_origin', 'No origin was given, so the ordinary rate is shown; an agreement rate may be lower.'));
+    }
+    assumed.push(L('pref_needs_proof', 'A preferential rate needs evidence of origin before it applies; until then the ordinary rate is the one shown.'));
+    rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_assumed', 'What we assumed')) + '</h5><ul>' +
+      assumed.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>');
+
+    /* 3. What is still missing. */
+    var missing = [];
+    if (!(Number(values.invoice) > 0)) missing.push(L('s_cif', 'Customs value'));
+    var needs = [];
+    ((answer.estimate && answer.estimate.components) || []).forEach(function (c) {
+      (c.requires_input || []).forEach(function (k) { if (needs.indexOf(k) === -1) needs.push(k); });
+    });
+    parts.forEach(function (p) { if (p.percent == null && p.rate_text) needs.push(p.rate_text); });
+    rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_missing', 'What is still missing')) + '</h5>' +
+      (missing.length || needs.length
+        ? '<ul>' + missing.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
+          needs.map(function (x) { return '<li>' + esc(String(x)) + '</li>'; }).join('') + '</ul>'
+        : '<p>' + esc(L('sheet_none', 'Nothing in this reading is still open.')) + '</p>') + '</div>');
+
+    /* 4. What this page cannot price, so the coverage is visible even before any
+       amount is worked out. The engine names these four; they are its words,
+       mapped once in EXCL. */
+    var notCovered = Object.keys(EXCL).map(function (k) { return exclText(k); });
+    rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_notcovered', 'Not covered here')) + '</h5><ul>' +
+      notCovered.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>');
+
+    /* 5. What needs a person. */
+    var expert = [L('expert_opinion', 'This is a reading of your description, not a classification opinion. The declaration and the customs officer decide the duty.')];
+    var alts = (cls.alternatives || []).filter(function (a) { return a.code !== line.code; }).slice(0, 3);
+    var differ = alts.some(function (a) { return String(a.duty) !== String((parts[0] || {}).rate_text || ''); });
+    /* The one question worth asking is the one the published descriptions
+       themselves turn on: if a line's own text says "for medical use", asking
+       about that is a grounded distinction, not a guess. The answer is kept as
+       a claim about the product and never as a reason to re-read the box: the
+       candidate line and its rates are named beside the question, and nothing
+       on that line is applied by answering. */
+    var candidate = specialUseCandidate(answer, line);
+    if (differ) {
+      /* The words fit more than one line and the lines carry different rates, so
+         this is not something the page can settle. It says so, keeps the list,
+         and sends the reader to a broker rather than asking them to pick. */
+      expert.push(L('sheet_ambiguous', 'These words fit more than one published line at different rates. The closest is shown, and the others are listed. If you cannot tell which one is your item, take this list to a customs broker rather than choosing here.'));
+    }
+    if (candidate && !candidate.applied) {
+      /* A fact about the product the reader can answer from the box, not a code
+         they are asked to confirm. */
+      var given = specialUse && String(specialUse.code) === String(candidate.code) ? specialUse.answer : null;
+      var q = '<div class="sheet-block sheet-question"><h5>' + esc(L('ask_medical', 'Does the product say it is for medical use?')) + '</h5>' +
+        '<p><button type="button" class="btn small" data-medical="yes">' + esc(L('ask_medical_yes', 'Yes, it says medical use')) + '</button> ' +
+        '<button type="button" class="btn ghost small" data-medical="no">' + esc(L('ask_medical_no', 'No, it is ordinary use')) + '</button> ' +
+        '<button type="button" class="btn ghost small" data-medical="unsure">' + esc(L('ask_medical_unsure', 'I do not know')) + '</button></p>';
+      if (given) {
+        q += '<p class="sub" style="margin:6px 0 0">' + esc(specialUseText(candidate, given)) + ' ' +
+          '<button type="button" class="btn ghost small" data-su-undo="1">' + esc(L('su_undo', 'Change this answer')) + '</button></p>';
+      }
+      q += '</div>';
+      rows.push(q);
+    }
+    rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_expert', 'Needs expert confirmation')) + '</h5><ul>' +
+      expert.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      (alts.length
+        ? '<p class="sub" style="margin:6px 0 4px">' + esc(L('sheet_alt', 'Other published lines that also fit, at other rates')) + '</p><ul>' +
+          alts.map(function (a) {
+            return '<li><bdi dir="ltr" style="white-space:nowrap">' + esc(String(a.code)) + '</bdi> · ' +
+              bdi(String(a.duty || '')) + ' · ' + bdi(String(a.vat || '')) + '</li>';
+          }).join('') + '</ul>'
+        : '') + '</div>');
+
+    return '<h4 style="margin:0 0 8px">' + esc(L('sheet_title', 'What this reading rests on')) + '</h4>' +
+      '<div class="sheet-blocks">' + rows.join('') + '</div>';
+  }
   var askSeq = 0;
   /* Any change to what an answer was worked out from cancels it. The request in
      flight is dropped (the sequence moves), the money on screen goes, and
@@ -1893,6 +2225,11 @@
   function invalidateMoney(message, state) {
     askSeq += 1;
     pendingMoney = null;
+    /* Nothing is on screen for the last reading, so the candidate goes with it.
+       The answer given to the special-use question is kept by its own words and
+       comes back with the same reading; it is never carried onto another one. */
+    if (specialUse) specialUse.fromWords = false;
+    renderSpecial(null);
     if (confirmBox) confirmBox.hidden = true;
     if (askList) askList.innerHTML = '';
     if (askCovers) askCovers.textContent = '';

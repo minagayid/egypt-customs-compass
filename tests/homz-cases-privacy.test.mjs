@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  CASES_KEY, CURRENT_KEY, DRAFT_KEY, bootPlan, casesPanelState, clearLocalState, savedCountText,
+  CASES_KEY, CURRENT_KEY, DRAFT_KEY, bootPlan, casesPanelState, clearLocalState, draftOffer, savedCountText,
 } from '../atlas-homz/homzdoctor/cases-list.mjs';
 
 function fakeStorage(initial = {}) {
@@ -41,6 +41,18 @@ test('the first paint shows a count and not the cases', () => {
 test('opening the list is a decision, not the default', () => {
   assert.equal(casesPanelState({ count: 3, open: true, lang: 'en' }).listVisible, true);
   assert.equal(casesPanelState({ count: 0, open: true, lang: 'en' }).visible, false);
+});
+
+test('a saved draft is enough for the panel to exist, with no case at all', () => {
+  // The person who typed something and left before submitting has no case yet, which
+  // is exactly when the offer to get their words back matters. Hiding the panel on a
+  // count of zero hid the offer with it.
+  const none = casesPanelState({ count: 0, open: false, hasDraft: true, lang: 'en' });
+  assert.equal(none.visible, true);
+  assert.equal(none.listVisible, false, 'the list itself stays shut');
+  assert.equal(casesPanelState({ count: 0, hasDraft: false }).visible, false, 'nothing to show and nothing saved');
+  assert.equal(casesPanelState({ count: 1, hasDraft: false }).visible, true);
+  assert.equal(casesPanelState({ count: 1, open: true, hasDraft: true }).listVisible, true);
 });
 
 test('the first paint contains no patient words', async () => {
@@ -99,11 +111,33 @@ test('a stored case is one tap away, not gone', () => {
   assert.equal(bootPlan({ hasStoredCase: true }).hasStoredCase, true);
 });
 
-test('starting a new case is where a draft comes back', () => {
-  assert.equal(bootPlan({ action: 'new', hasDraft: true }).restoreDraft, true);
-  assert.equal(bootPlan({ action: 'new', hasDraft: false }).restoreDraft, false);
-  // A handoff from the landing page wins: it is the sentence they just typed.
-  assert.equal(bootPlan({ action: 'new', hasDraft: true, hasHandoff: true }).restoreDraft, false);
+test('starting a new case never puts a draft in the form', () => {
+  // It did until 18 December, and the button then said "new" over someone else's words.
+  assert.equal(bootPlan({ action: 'new', hasDraft: true }).restoreDraft, false);
+  assert.equal(bootPlan({ action: 'new', hasDraft: true }).draftOffered, true, 'the draft must still be offered');
+  assert.equal(bootPlan({ action: 'new', hasDraft: false }).draftOffered, false);
+});
+
+test('a saved draft is offered where a person can see it, in both languages', () => {
+  assert.equal(draftOffer({ hasDraft: false }).show, false);
+  const en = draftOffer({ hasDraft: true, lang: 'en' });
+  assert.match(en.line, /not in the form/);
+  assert.match(en.action, /Open the draft/);
+  const ar = draftOffer({ hasDraft: true, lang: 'ar' });
+  assert.match(ar.line, /مسودة محفوظة/);
+  assert.match(ar.action, /افتح المسودة/);
+});
+
+test('no code path restores a draft except the control the person presses', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../atlas-homz/homzdoctor/app.js', import.meta.url), 'utf8');
+  // The declaration does not count: only assignments of a call do.
+  const calls = [...source.matchAll(/=\s*restoreDraft\(\)/g)].length;
+  assert.equal(calls, 1, 'restoreDraft is called from more than one place');
+  const anchor = source.indexOf("$('hd-draft-open').addEventListener");
+  assert.ok(anchor > 0, 'the draft control has no handler');
+  const handler = source.slice(anchor, anchor + 400);
+  assert.match(handler, /restoreDraft\(\)/, 'the only call is not in the draft control');
 });
 
 test('the boot path does not call refresh on a stored case', async () => {
