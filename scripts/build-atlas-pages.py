@@ -2171,6 +2171,25 @@ for _code in LOCALE_MODULES:
     for _k, _v in _m.I18N.items():
         I18N[_k][_code] = _v
 
+# One list of sources, not seven. The six locales that are neither English nor Arabic
+# carried a hand-written five-row version with no URLs at all, so their Sources page
+# listed a third of the sources and linked none of them, on the page that is supposed to
+# say where every claim comes from. The rows now come from the one list that is kept
+# current; the heading, the column labels and the notes stay translated, and one line in
+# each language says why the source names themselves are in English.
+_SOURCE_ROWS = SOURCES['en']['rows']
+_SOURCE_EN_NOTE = {
+    'de': 'Die Namen und Beschreibungen der Quellen stehen auf Englisch: es sind die Namen, die die Quellen selbst verwenden.',
+    'es': 'Los nombres y las descripciones de las fuentes están en inglés: son los nombres que las propias fuentes usan.',
+    'fr': 'Les noms et les descriptions des sources sont en anglais : ce sont les noms que les sources emploient elles-mêmes.',
+    'ru': 'Названия и описания источников даны по-английски: это названия, которые используют сами источники.',
+    'hi': 'स्रोतों के नाम और विवरण अंग्रेज़ी में हैं: ये वही नाम हैं जो स्रोत स्वयं उपयोग करते हैं।',
+    'zh-hans': '来源的名称和说明保留英文：这些是来源本身使用的名称。',
+}
+for _code, _line in _SOURCE_EN_NOTE.items():
+    SOURCES[_code]['rows'] = _SOURCE_ROWS
+    SOURCES[_code]['notes'] = [_line] + list(SOURCES[_code]['notes'])
+
 I18N['homzdoctor']['es'].update(dict(one_btn='Empezar',
   one_note='Una frase es suficiente. La pantalla siguiente la lee, busca señales de alarma y te dice qué hacer después. No se envía nada hasta que pulses ese botón.'))
 I18N['homzdoctor']['de'].update(dict(one_btn='Starten',
