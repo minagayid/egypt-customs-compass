@@ -166,9 +166,19 @@
 </div>
 
 <section class="panel" id="hd-cases-wrap" hidden>
-  <h2 id="hd-cases-title">Your cases on this device</h2>
-  <p class="sub" id="hd-cases-note"></p>
-  <ul class="hd-cases" id="hd-cases"></ul>
+  <div class="hd-card-head">
+    <h2 id="hd-cases-title">Your cases on this device</h2>
+    <button class="btn ghost small" id="hd-cases-toggle" type="button" aria-expanded="false">Show the cases</button>
+  </div>
+  <p class="sub" id="hd-cases-summary"></p>
+  <!-- Closed on the first paint: a shared device must not show one patient's words
+       to the next one before anything is pressed. -->
+  <div id="hd-cases-body" hidden>
+    <p class="sub" id="hd-cases-note"></p>
+    <ul class="hd-cases" id="hd-cases"></ul>
+    <p class="sub" id="hd-cases-clear-note"></p>
+    <button class="btn ghost small" id="hd-cases-clear" type="button"></button>
+  </div>
 </section>
 
 <p class="status" id="hd-live" role="status" aria-live="polite"></p>

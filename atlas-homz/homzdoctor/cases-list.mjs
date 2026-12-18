@@ -10,6 +10,7 @@
 
 export const CASES_KEY = 'homzdoctor.cases.v2';
 export const CURRENT_KEY = 'homzdoctor.case.v1';
+export const DRAFT_KEY = 'homzdoctor.draft.v1';
 export const MAX_CASES = 10;
 
 const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
@@ -76,3 +77,72 @@ export function rowFor(entry, { lang = 'en', currentId = null } = {}) {
 
 const STATUS_EN = { waiting: 'waiting for review', approved: 'reviewed', corrections: 'needs correcting' };
 const STATUS_AR = { waiting: 'مستنية مراجعة', approved: 'اتراجعت', corrections: 'محتاجة تصحيح' };
+
+// How many cases this device is holding, said without naming any of them.
+//
+// The list used to be open on the first paint, so a clinic reception tablet showed
+// the next patient the previous patient's words before anyone touched it. The first
+// paint says a number now, and the words are behind a control.
+export function savedCountText(count, lang = 'en') {
+  const n = Number.isFinite(Number(count)) ? Math.max(0, Math.round(Number(count))) : 0;
+  if (lang !== 'ar') {
+    if (n === 0) return 'No cases are saved on this device.';
+    if (n === 1) return '1 case is saved on this device.';
+    return `${n} cases are saved on this device.`;
+  }
+  const digits = (value) => String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  if (n === 0) return 'مفيش حالات محفوظة على الجهاز ده.';
+  if (n === 1) return 'حالة واحدة محفوظة على الجهاز ده.';
+  if (n === 2) return 'حالتين محفوظين على الجهاز ده.';
+  if (n <= 10) return `${digits(n)} حالات محفوظة على الجهاز ده.`;
+  return `${digits(n)} حالة محفوظة على الجهاز ده.`;
+}
+
+// What the panel shows. Nothing that carries a patient's words is visible until
+// the list is opened, and the state is kept in memory only: a reload starts closed.
+export function casesPanelState({ count = 0, open = false, lang = 'en' } = {}) {
+  const n = Number.isFinite(Number(count)) ? Math.max(0, Math.round(Number(count))) : 0;
+  return {
+    visible: n > 0,
+    listVisible: n > 0 && Boolean(open),
+    summary: savedCountText(n, lang),
+  };
+}
+
+// Clearing this device removes what this device remembers about cases: the list,
+// the case the page would reopen by itself, and any draft. It touches no network
+// and no server, and it says so.
+export function clearLocalState(storage) {
+  const keys = [CASES_KEY, CURRENT_KEY, DRAFT_KEY];
+  let cleared = 0;
+  for (const key of keys) {
+    try {
+      if (storage.getItem(key) != null) { storage.removeItem(key); cleared += 1; }
+    } catch { /* a storage that refuses is not a reason to throw */ }
+  }
+  return { cleared, keys };
+}
+
+// What the page does when it loads.
+//
+// It used to reopen the last case by itself, which is right on a person's own phone
+// and wrong everywhere this product is actually used: a clinic reception tablet or
+// a kiosk, where the next patient picks up the device. Landing inside the previous
+// patient's symptom text before touching anything is the worst version of showing
+// the list, so the page never opens a case on load in either language. The stored
+// case stays where it is, one tap away, and a draft is not put into the form either:
+// it is the words of whoever typed last.
+export function bootPlan({ hasStoredCase = false, hasDraft = false, hasHandoff = false, action = 'boot' } = {}) {
+  if (action === 'new') {
+    // Starting a new case is a deliberate act, so that is where a draft comes back.
+    return { openStoredCase: false, restoreDraft: Boolean(hasDraft) && !hasHandoff, showForm: true, casesClosed: true };
+  }
+  return {
+    openStoredCase: false,
+    restoreDraft: false,
+    showForm: true,
+    // The panel is shown closed, saying how many, when this device holds a case.
+    casesClosed: true,
+    hasStoredCase: Boolean(hasStoredCase),
+  };
+}

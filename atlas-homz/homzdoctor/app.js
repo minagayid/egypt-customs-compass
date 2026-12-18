@@ -2,7 +2,8 @@
 // clinician's review comes back to the same page.
 import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 import {
-  CASES_KEY, CURRENT_KEY, MAX_CASES, addCase, deleteDecision, findCase, makeEntry, removeCase, rowFor, updateStatus,
+  CASES_KEY, CURRENT_KEY, DRAFT_KEY, MAX_CASES, addCase, bootPlan, casesPanelState, clearLocalState, deleteDecision,
+  findCase, makeEntry, removeCase, rowFor, updateStatus,
 } from './cases-list.mjs';
 import { createDraftSaver, medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
 import { askLocation, locationMessage, nearbyPanelHtml, nearbyView, placeQuery } from './nearby-ui.mjs';
@@ -17,7 +18,9 @@ const ar = lang === 'ar';
 // starting a new case no longer forgets the last one.
 const KEY = CURRENT_KEY;
 const $ = (id) => document.getElementById(id);
-const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false, screen: null, aiConfigured: null, assessTried: new Set(), assessing: false };
+// casesOpen is memory only: the list is closed on every load, which is what a
+// shared device needs.
+const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false, screen: null, aiConfigured: null, assessTried: new Set(), assessing: false, casesOpen: false };
 
 const live = $('hd-live');
 function say(message, bad) {
@@ -56,10 +59,32 @@ function drawCases() {
   const list = $('hd-cases');
   if (!wrap || !list) return;
   const entries = loadCases();
-  wrap.hidden = entries.length === 0;
+  const panel = casesPanelState({ count: entries.length, open: state.casesOpen, lang });
+  wrap.hidden = !panel.visible;
   if ($('hd-cases-title')) $('hd-cases-title').textContent = t('cases.title');
-  if ($('hd-cases-note')) $('hd-cases-note').textContent = t('cases.note', { max: MAX_CASES });
+  // The first paint says how many, never which: on a shared tablet the next person
+  // must not read the last person's words before pressing anything.
+  if ($('hd-cases-summary')) $('hd-cases-summary').textContent = panel.summary;
+  if ($('hd-cases-body')) $('hd-cases-body').hidden = !panel.listVisible;
+  if ($('hd-cases-toggle')) {
+    const toggle = $('hd-cases-toggle');
+    toggle.textContent = panel.listVisible ? t('cases.hide') : t('cases.show');
+    toggle.setAttribute('aria-expanded', String(panel.listVisible));
+    toggle.hidden = !panel.visible;
+  }
+  // The Arabic page writes numbers in Arabic-Indic digits everywhere else, so the
+  // limit is written that way too.
+  const maxShown = ar ? String(MAX_CASES).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(MAX_CASES);
+  if ($('hd-cases-note')) $('hd-cases-note').textContent = t('cases.note', { max: maxShown });
+  if ($('hd-cases-clear')) {
+    const clear = $('hd-cases-clear');
+    clear.textContent = t('cases.clear');
+    clear.dataset.armed = '';
+    clear.disabled = false;
+  }
+  if ($('hd-cases-clear-note')) $('hd-cases-clear-note').textContent = '';
   list.textContent = '';
+  if (!panel.listVisible) return;
   for (const entry of entries) {
     const row = rowFor(entry, { lang, currentId: state.id });
     const li = document.createElement('li');
@@ -376,7 +401,6 @@ const STORY = $('hd-story');
 // A draft belongs to the person, not to the language they are reading it in. The
 // language control is a link to the other tree, so the form is written down
 // before the page leaves and read back on arrival.
-const DRAFT_KEY = 'homzdoctor.draft.v1';
 function saveDraft() {
   try {
     const body = payload();
@@ -913,6 +937,9 @@ $('hd-new').addEventListener('click', () => {
   $('hd-labs').innerHTML = '';
   drawPhotos();
   showForm(false);
+  // Starting a new case is a deliberate act, so this is where a draft comes back.
+  const plan = bootPlan({ action: 'new', hasDraft: Boolean(localStorage.getItem(DRAFT_KEY)) });
+  if (plan.restoreDraft) restoreDraft();
   say('');
 });
 // Deleting the case. No modal: window.confirm is dismissed silently by some
@@ -963,6 +990,45 @@ $('hd-delete').addEventListener('click', async () => {
 });
 $('hd-print').addEventListener('click', () => window.print());
 
+// The list is closed until it is asked for.
+if ($('hd-cases-toggle')) {
+  $('hd-cases-toggle').addEventListener('click', () => {
+    state.casesOpen = !state.casesOpen;
+    drawCases();
+  });
+}
+
+// Removing the cases from this device: two taps, because it throws away the list
+// and the case the page reopens by itself. It never touches the server, and the
+// sentence after the first tap says so.
+let clearArmed = 0;
+if ($('hd-cases-clear')) {
+  $('hd-cases-clear').addEventListener('click', () => {
+    const button = $('hd-cases-clear');
+    if (!clearArmed) {
+      clearArmed = Date.now();
+      button.dataset.armed = '1';
+      button.textContent = t('cases.clearArmed');
+      setTimeout(() => {
+        if (Date.now() - clearArmed >= 8500) {
+          clearArmed = 0;
+          button.dataset.armed = '';
+          button.textContent = t('cases.clear');
+        }
+      }, 9000);
+      return;
+    }
+    clearArmed = 0;
+    clearLocalState(window.localStorage);
+    // Nothing local refers to a case any more, so the page stops claiming one is open.
+    state.id = state.token = state.record = null;
+    state.casesOpen = false;
+    showForm(false);
+    drawCases();
+    say(t('cases.cleared'));
+  });
+}
+
 /* ----------------------------------------------------------------- boot */
 async function askConfigured() {
   try {
@@ -990,16 +1056,17 @@ function takeHandoff() {
 async function boot() {
   await askConfigured();
   const saved = localStorage.getItem(KEY);
-  if (saved) {
-    try {
-      const { id, token } = JSON.parse(saved);
-      state.id = id; state.token = token;
-      await refresh(false);
-      return;
-    } catch {}
-  }
+  const hasDraft = Boolean(localStorage.getItem(DRAFT_KEY));
+  const plan = bootPlan({ hasStoredCase: Boolean(saved), hasDraft });
+  // Never open a case on load, and never put a draft into the form on load: this
+  // page is used on shared clinic devices, and the previous patient's words must
+  // not be the first thing the next one sees. The case is one tap away in the list.
   showForm(false);
   drawCases();
-  if (!takeHandoff()) restoreDraft();
+  if (!plan.restoreDraft) {
+    // A handoff from the landing page is this person's own sentence from seconds
+    // ago and clears itself; a draft is not restored here.
+    takeHandoff();
+  }
 }
 boot();
