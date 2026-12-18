@@ -38,3 +38,11 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-dentaloop-trees.mjs
   EXPECT: dentaloop trees passed
   EVIDENCE: automatic-evidence=v1; definition-sha256=36980f92ba8217ffdb6dfeaedb46e645e8f5524e0ac5caaff2508f440ad24a93; exit=0; EXPECT=matched; output-sha256=5ca81e571be1fa10b9abfa9c65067dd70d112c2ee35d01f8956c3bb3a1197df4; output-bytes=138; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
+
+- [ ] G8: an empty sent date reads as missing, not invalid, in all eight Denta Lab trees, and a stored non-date still reads as invalid
+  CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-dentaloop-missing-wording.mjs
+  EXPECT: dentaloop missing wording passed
+
+- [ ] G9: the HomzDoctor landing promises only what this deployment keeps, and a demonstration case says nothing was stored, before and after a reload
+  CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-homz-storage-truth.mjs
+  EXPECT: homz storage truth passed
