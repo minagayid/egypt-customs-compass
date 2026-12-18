@@ -659,6 +659,10 @@
     draw: draw,
     slice: function (frac) { sliceFrac = frac; paintSlice(); draw(); return lastSlice; },
     integrity: function () { return state.integrity; },
+    /* The example is on the page before anyone loads anything. Its numbers are
+       real numbers about the example, and they are not a measurement of a file the
+       person chose, so the load side needs to know which one is on screen. */
+    meshName: function () { return state.name; },
     example: function () { apply(verts0.slice(), tris0.slice(), 'example', exampleRim); draw(); }
   };
   draw();
@@ -797,13 +801,18 @@
      reset and write its measurements into the panel, downloadable, for a computation the
      person had already cancelled. */
   var meshGen = 0, pending = null;
-  function downloads(on) {
-    ['pc-export', 'pc-svg'].forEach(function (id) {
-      var b = document.getElementById(id);
-      if (!b) return;
-      if (on) b.removeAttribute('disabled'); else b.setAttribute('disabled', '');
-    });
+  /* Measurements can only be exported for a mesh the person loaded. The example is
+     always on the page, so before this the button was live on a fresh page and gave
+     a file of example numbers with nothing on screen saying so. A read in flight
+     closes both downloads, because the inputs are changing. */
+  function syncDownloads(busy) {
+    var real = window.atlasProCAD.meshName && window.atlasProCAD.meshName() !== 'example';
+    var exp = document.getElementById('pc-export');
+    var svg = document.getElementById('pc-svg');
+    if (exp) { if (busy || !real) exp.setAttribute('disabled', ''); else exp.removeAttribute('disabled'); }
+    if (svg) { if (busy) svg.setAttribute('disabled', ''); else svg.removeAttribute('disabled'); }
   }
+  function downloads(on) { syncDownloads(!on); }
   function cancelPending() {
     meshGen++;
     if (pending) { try { pending.abort(); } catch (e) {} pending = null; }
@@ -858,11 +867,13 @@
   input.addEventListener('change', function () {
     if (input.files && input.files[0]) load(input.files[0]);
   });
+  syncDownloads(false);
   var ex = document.getElementById('pc-example');
   if (ex) ex.addEventListener('click', function () {
     /* back to the example means the file that was being read is no longer wanted */
     if (window.atlasProCAD.cancelPending) window.atlasProCAD.cancelPending();
     window.atlasProCAD.example();
+    syncDownloads(false);
     say(t.example || 'Example mesh restored.');
     input.value = '';
   });
