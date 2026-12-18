@@ -13,6 +13,7 @@ from html import escape
 from sys import argv
 from importlib import import_module
 import hashlib
+import re
 import json
 
 make_pages = import_module('build-atlas-pages').make_pages
@@ -260,9 +261,11 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if not path.is_file() or path.name == 'README.md':
             continue
         rel = str(path.relative_to(dentaloop))
+        if rel == 'lab' or rel.startswith('lab/') or rel.startswith('ar/lab/'):
+            continue  # the lab is written per locale by the block below, not copied twice
         # A translated copy lives at /<lang>/dentaloop/ so the language switch
         # resolves. Any first path segment that is a language code is a copy;
-        # assets and lab stay where they are.
+        # assets stay where they are.
         first, _, rest = rel.partition('/')
         if first in LANG_CODES and rest:
             name = first + '/dentaloop/' + rest
@@ -278,12 +281,41 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # following Denta Lab from the Spanish page lands on the English one.
     lab_dir = dentaloop / 'lab'
     if lab_dir.is_dir():
-        for code in LANG_CODES:
-            if code == 'ar':
-                continue  # the Arabic lab copy is committed with the page
-            for path in sorted(lab_dir.rglob('*')):
-                if path.is_file() and not path.is_symlink():
-                    z.write(path, '%s/dentaloop/lab/%s' % (code, path.relative_to(lab_dir)))
+        pages_mod = import_module('build-atlas-pages')
+        for code in ('en',) + LANG_CODES:
+            # Arabic keeps its own committed copy; every other locale, English included,
+            # is the English file with its locale written into it.
+            source = dentaloop / 'ar' / 'lab' if code == 'ar' else lab_dir
+            prefix = 'dentaloop/lab/' if code == 'en' else '%s/dentaloop/lab/' % code
+            for path in sorted(source.rglob('*')):
+                if not path.is_file() or path.is_symlink():
+                    continue
+                target = prefix + str(path.relative_to(source))
+                if path.name != 'index.html':
+                    z.write(path, target)
+                    continue
+                html = path.read_text(encoding='utf-8')
+                # One lab file serves every locale, so the locale has to be written into it:
+                # the html language and direction, the page it says it is, and the footer the
+                # rest of the site has and this page did not.
+                html = re.sub(r'<html lang="[a-z-]*" dir="(?:ltr|rtl)" data-page="[^"]*">',
+                              '<html lang="%s" dir="%s" data-page="/%s">'
+                              % (code, 'rtl' if code == 'ar' else 'ltr',
+                                 '/' + target.replace('index.html', '')),
+                              html, count=1)
+                if '<footer class="site">' not in html:
+                    links = ''.join('<li><a href="%s">%s</a></li>' % (href, label)
+                                    for href, label, _icon in pages_mod.nav_items(code))
+                    fine = ('أدوات عمل من مينا جايد. مش تابعة لأي جهة حكومية. مفيش تشخيص، '
+                            'ولا تقدير جمركي ملزم، ولا دفع.' if code == 'ar' else
+                            'Working tools by Mina Gayid. Not affiliated with any government '
+                            'body. No clinical claim, no binding duty estimate, no payment.')
+                    html = html.replace('</body>',
+                                        '<footer class="site"><div class="wrap">\n'
+                                        '  <ul class="foot-links">%s</ul>\n'
+                                        '  <p class="fine">%s</p>\n</div></footer>\n</body>'
+                                        % (links, fine), 1)
+                z.writestr(target, html)
 
     # Tariff stores the customs page reads: the manifest plus the stores it names.
     # A jurisdiction with no store is simply absent, and the page says so. Only what the
