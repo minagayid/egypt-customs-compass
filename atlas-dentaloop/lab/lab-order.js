@@ -202,6 +202,16 @@
       seen[u.fdi] = true;
     });
 
+    /* An implant case with no implant, or a removable case with no base, is the
+       same class of mistake as a bridge with no pontic. */
+    if (order.indication === 'implant' && order.units.length &&
+        !order.units.some(function (u) { return u.role === 'implant'; })) add('error', 'implant_needs_implant');
+    if (order.indication === 'removable' && order.units.length &&
+        !order.units.some(function (u) { return u.role === 'base'; })) add('error', 'removable_needs_base');
+    /* The case at the top of the page and the order have to describe the same work. */
+    if (order.case_indication && order.case_indication !== order.indication) {
+      add('error', 'indication_mismatch', { a: order.case_indication, b: order.indication });
+    }
     if (order.indication === 'bridge') {
       var pontics = order.units.filter(function (u) { return u.role === 'pontic'; }).length;
       var abutments = order.units.filter(function (u) { return u.role === 'abutment'; }).length;

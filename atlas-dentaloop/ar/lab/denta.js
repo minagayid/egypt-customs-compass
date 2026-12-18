@@ -1,7 +1,7 @@
 (function(){'use strict';
 var N=DentaNumbering,I=DentaI18n,S=I.S,LANGS=I.LANGS;
 var root=typeof self!=='undefined'?self:this;
-var st={lang:'en',sys:'fdi',q:'',perm:true,sel:[],role:'clinic',ind:'crown',file:null,ref:0,gen:0,pending:false,copied:false,filter:'all',search:'',labs:[]};
+var st={lang:'en',sys:'fdi',q:'',perm:true,sel:[],dropped:0,role:'clinic',ind:'crown',file:null,ref:0,gen:0,pending:false,copied:false,filter:'all',search:'',labs:[]};
 var copySeq=0;
 function pickLang(){var u=new URLSearchParams(location.search).get('lang'),m=/^\/(ar|fr|es|de|ru|hi|zh-hans)(\/|$)/.exec(location.pathname),h=document.documentElement.getAttribute('lang');
  var c=[u,m&&m[1],h].concat(navigator.languages||[]).filter(Boolean).map(function(x){x=String(x).toLowerCase();return x==='zh'||x.indexOf('zh-')===0?'zh-hans':x.split('-')[0]});
@@ -95,6 +95,7 @@ function loEnsure(){if(!st.order){st.order=LO().makeOrder();st.orderBase=JSON.pa
 function syncOrder(){
  if(!loOn())return;loEnsure();var o=st.order;
  o.case_teeth=st.sel.slice();
+ o.case_indication=(st.ind==='crown'||st.ind==='bridge'||st.ind==='inlay'||st.ind==='veneer')?st.ind:'';
  var allowed=LO().ROLES[o.indication]||['unit'],kept=[];
  st.sel.forEach(function(f){
   var had=null;for(var i=0;i<o.units.length;i++)if(o.units[i].fdi===f)had=o.units[i];
@@ -127,13 +128,31 @@ function loMissing(o){
  return need;
 }
 function loJoin(list){return list.join(st.lang==='ar'?'، ':st.lang==='zh-hans'?'、':', ')}
+// Everything validation refuses blocks Record and Print, not only the four names.
+// A gate that lets an invalid bridge, a shade from the wrong system, a past date or
+// a missing attestation through is a suggestion, and this is the last moment before
+// a lab reads the order.
+function loBlockers(){
+ var miss=loMissing(st.order);
+ if(miss.length)return {names:miss,fix:[]};
+ var errs=LO().errors(loFindings()),fix=[];
+ for(var i=0;i<errs.length;i++)fix.push(lt('m_'+errs[i].code,loVars(errs[i].params))||errs[i].code);
+ return {names:[],fix:fix};
+}
+function loVars(params){var v={};Object.keys(params||{}).forEach(function(k){
+ var x=params[k];
+ // values that name something on the page are shown in the reader's language
+ if(k==='field'&&params.group)v[k]=lt('cond_'+x);
+ else if((k==='a'||k==='b'||k==='indication')&&LO().INDICATIONS.indexOf(x)>=0)v[k]=lt('ind_'+x);
+ else if(k==='material'&&LO().MATERIALS.indexOf(x)>=0)v[k]=lt('mat_'+x);
+ else v[k]=x});return v}
+function loIsClean(){return LO().errors(loFindings()).length===0 && st.order.attested}
 function loFindHtml(){
  var f=loFindings();if(!f.length)return '<p class="d-ok">'+esc(lt('lo_ok'))+'</p>';
  return f.map(function(x){
-  var vars={};Object.keys(x.params||{}).forEach(function(k){
-   vars[k]=(k==='field'&&x.params.group&&x.params[k])?lt('cond_'+x.params[k]):x.params[k];
-  });
-  var msg=lt('m_'+x.code,vars)||x.code;
+  // one place builds the values, so a message cannot show "crown" in Arabic here
+  // and the translated word in the line under the buttons
+  var msg=lt('m_'+x.code,loVars(x.params))||x.code;
   return '<p class="'+(x.level==='error'?'d-w':'d-warn')+'">'+esc(msg)+'</p>';
  }).join('');
 }
@@ -168,6 +187,9 @@ function loVersHtml(){
 }
 function loSummaryText(){
  var o=st.order,t=LI(),L=[],w=LO().warnings(loFindings());
+ // A summary that looks the same whether or not the order is confirmed is how an
+ // unconfirmed order gets printed and sent. The first line says which it is.
+ L.push(loIsClean()?t.text(st.lang,'lo_confirmed'):t.text(st.lang,'lo_draft'));
  function l(k,v){L.push(t.text(st.lang,k)+': '+v)}
  l('lo_case',o.id);
  l('lo_dentist',o.dentist);l('lo_practice',o.practice);l('lo_contact',o.contact);
@@ -186,7 +208,9 @@ function loSummaryText(){
   if(o.conditional[k])l('cond_'+k,o.conditional[k]);
  })});
  if(o.enclosures.length)l('lo_enclosures',o.enclosures.map(function(k){return t.text(st.lang,'encl_'+k)}).join(', '));
- l('lo_delivery',t.text(st.lang,'del_'+o.delivery)+(o.delivery_address?' · '+o.delivery_address:''));
+ // For pickup there is no address to print: carrying one over from a courier order
+ // leaks where the clinic is into a document that does not need it.
+ l('lo_delivery',t.text(st.lang,'del_'+o.delivery)+(o.delivery!=='pickup'&&o.delivery_address?' · '+o.delivery_address:''));
  if(o.allergies)l('lo_allergies',o.allergies);
  if(o.notes)l('lo_notes',o.notes);
  if(w.length){L.push('');L.push(t.text(st.lang,'lo_findings')+':');w.forEach(function(x){L.push('- '+(t.text(st.lang,'m_'+x.code,x.params)||x.code))})}
@@ -215,9 +239,9 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
  h+='<div class="d-row">'+loSel('lo_delivery',LO().DELIVERY,o.delivery,'lo_delivery','del_')+loInput('lo_delivery_address',o.delivery_address,'lo_delivery_address')+'</div>';
  h+=loText('lo_allergies',o.allergies,'lo_allergies')+loText('lo_notes',o.notes,'lo_notes');
  h+='<h3>'+esc(lt('lo_findings'))+'</h3><div id="lo-find">'+loFindHtml()+'</div>';
- var miss=loMissing(o),shut=miss.length>0;
+ var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  h+='<div class="d-row"><button type="button" class="d-btn sec" id="lo-issue"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_issue'))+'</button><button type="button" class="d-btn sec" id="lo-printbtn"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_print'))+'</button></div>';
- h+='<p class="d-w" id="lo-need"'+(shut?'':' hidden')+'>'+esc(shut?lt('lo_missing',{fields:loJoin(miss)}):'')+'</p>';
+ h+='<p class="d-w" id="lo-need"'+(shut?'':' hidden')+'>'+esc(shut?(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix')):'')+'</p>';
  h+='<h3>'+esc(lt('lo_versions'))+'</h3><div id="lo-vers">'+loVersHtml()+'</div>';
  h+='<p class="d-meta">'+esc(lt('lo_legal'))+'</p>';
  h+='<p class="d-meta">'+esc(lt('lo_retention'))+'</p>';
@@ -226,9 +250,9 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
 }
 function loRefresh(){
  if(!loOn())return;
- var miss=loMissing(st.order),shut=miss.length>0;
+ var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  var nb=document.getElementById('lo-need');
- if(nb){nb.hidden=!shut;nb.textContent=shut?lt('lo_missing',{fields:loJoin(miss)}):''}
+ if(nb){nb.hidden=!shut;nb.textContent=shut?(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix')):''}
  var ib=document.getElementById('lo-issue'),pb=document.getElementById('lo-printbtn');
  if(ib){ib.disabled=shut;ib.setAttribute('aria-disabled',String(shut))}
  if(pb){pb.disabled=shut;pb.setAttribute('aria-disabled',String(shut))}
@@ -245,7 +269,7 @@ function loBind(){
  });
  // These change which fields exist, so they redraw the section rather than only
  // the checks under it.
- ['urgency','stage','delivery'].forEach(function(k){var el=$('lo_'+k);if(el)el.onchange=function(){st.order[k]=this.value;loRefresh()}});
+ ['urgency','stage','delivery','substitution'].forEach(function(k){var el=$('lo_'+k);if(el)el.onchange=function(){st.order[k]=this.value;loRefresh()}});
  ['indication','material'].forEach(function(k){var el=$('lo_'+k);if(el)el.onchange=function(){st.order[k]=this.value;render()}});
  var sh=$('lo_shade_system');if(sh)sh.onchange=function(){st.order.shade_system=this.value;render()};
  var at=$('lo_attest');if(at)at.onchange=function(){st.order.attested=this.checked;loRefresh()};
@@ -257,11 +281,11 @@ function loBind(){
   st.order.enclosures=list;loRefresh();
  };
  var issue=$('lo-issue');if(issue)issue.onclick=function(){
-  if(loMissing(st.order).length){loRefresh();return}
+  if(loBlockers().names.length||loBlockers().fix.length){loRefresh();return}
   var res=LO().amend(st.order,{},st.order.dentist||'',new Date().toISOString());
   st.order=res.order;st.orderBase=JSON.parse(JSON.stringify(st.order));render();
  };
- var pr=$('lo-printbtn');if(pr)pr.onclick=function(){if(loMissing(st.order).length){loRefresh();return}window.print()};
+ var pr=$('lo-printbtn');if(pr)pr.onclick=function(){if(loBlockers().names.length||loBlockers().fix.length){loRefresh();return}window.print()};
 }
 
 function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
@@ -269,7 +293,9 @@ function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-
  var sel=document.getElementById('lang');if(sel){sel.innerHTML=LANGS.map(function(l){return'<option value="'+l+'"'+(l===st.lang?' selected':'')+'>'+S[l].name+'</option>'}).join('');var ll=document.getElementById('lang-l');if(ll)ll.textContent=T('lang')}
  var h='<h1>'+T('title')+'</h1><p class="d-sub">'+T('sub')+'</p><p class="d-note">'+T('det')+'</p>';
  h+='<h2>'+T('conv')+'</h2><div class="d-row"><label>'+T('system')+'<select id="sys">'+['fdi','universal','palmer'].map(function(s){return'<option value="'+s+'"'+(s===st.sys?' selected':'')+'>'+T(s)+'</option>'}).join('')+'</select></label><label>'+T('input')+'<input type="text" id="q" value="'+esc(st.q)+'" placeholder="'+esc(T('ph'))+'" autocomplete="off" inputmode="text" dir="ltr" maxlength="5"></label></div><div id="conv">'+conv()+'</div>';
- h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row" role="group" aria-label="'+esc(T('dentition'))+'"><button type="button" class="d-btn sec d-dent" id="tp0" data-d="0" aria-pressed="'+(!st.perm)+'">'+T('primary')+'</button><button type="button" class="d-btn sec d-dent" id="tp1" data-d="1" aria-pressed="'+st.perm+'">'+T('permanent')+'</button></div><div class="d-sides"><span>'+T('right')+'</span><span>'+T('left')+'</span></div>'+(st.perm?chart(N.ORDER.upper,'')+chart(N.ORDER.lower,''):chart(N.ORDER.upperP,'p')+chart(N.ORDER.lowerP,'p'));
+ h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row" role="group" aria-label="'+esc(T('dentition'))+'"><button type="button" class="d-btn sec d-dent" id="tp0" data-d="0" aria-pressed="'+(!st.perm)+'">'+T('primary')+'</button><button type="button" class="d-btn sec d-dent" id="tp1" data-d="1" aria-pressed="'+st.perm+'">'+T('permanent')+'</button></div>';
+ if(st.dropped)h+='<p class="d-w" id="dent-note">'+esc(dentText(st.dropped))+'</p>';
+ h+='<div class="d-sides"><span>'+T('right')+'</span><span>'+T('left')+'</span></div>'+(st.perm?chart(N.ORDER.upper,'')+chart(N.ORDER.lower,''):chart(N.ORDER.upperP,'p')+chart(N.ORDER.lowerP,'p'));
  h+='<h2>'+T('cased')+'</h2><div class="d-row"><label>'+T('role')+'<select id="role">'+['clinic','lab'].map(function(r){return'<option value="'+r+'"'+(r===st.role?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('ind')+'<select id="ind">'+['crown','bridge','inlay','veneer','other'].map(function(r){return'<option value="'+r+'"'+(r===st.ind?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('stl')+'<input type="file" id="stl" accept=".stl"></label></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo">'+fileInfo()+'</div>';
  h+='<div id="warn">'+warns().map(function(w){return'<p class="d-w">'+w+'</p>'}).join('')+'</div><h3>'+T('summary')+'</h3><pre class="d-sum" id="sum" dir="auto">'+sumHtml()+'</pre><div class="d-row"><button type="button" class="d-btn" id="cp"'+(!canCopy()?' disabled aria-disabled="true"':'')+'>'+T('copy')+'</button><button type="button" class="d-btn sec" id="cl">'+T('clear')+'</button></div><p class="d-meta" id="cph">'+(!canCopy()?blockReason():'')+'</p>';
  h+=loSection();
@@ -278,6 +304,15 @@ function render(){var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-
 // A refusal has to name the real reason. A file that is a perfectly good STL and
 // simply too big used to be told "this does not look like an STL file", which
 // misdiagnoses the one case a lab hits most often.
+// The count of removed teeth in the plural form the language uses, the same way the
+// zero-area sentence is written: "1 tooth", "3 teeth", and the Arabic and Russian
+// forms in between.
+function dentText(n){
+ var cat='other';
+ try{cat=new Intl.PluralRules(st.lang).select(n)}catch(e){}
+ var dd=S[st.lang]||S.en,s2=dd['dent_dropped_'+cat]||dd.dent_dropped_other||S.en.dent_dropped_other;
+ return String(s2).replace('{n}',n);
+}
 function fileWhyText(f){
  if(f.why==='size')return T('why_size',{size:f.sizeMB||'?',limit:f.limitMB||'?'});
  if(f.why==='read')return T('why_read');
@@ -324,13 +359,27 @@ function readStl(f){
 function bind(){var $=function(i){return document.getElementById(i)};
  $('sys').onchange=function(){st.sys=this.value;$('conv').innerHTML=conv()};
  $('q').oninput=function(){st.q=this.value;$('conv').innerHTML=conv()};
- var ds=document.querySelectorAll('.d-dent');for(var i=0;i<ds.length;i++)ds[i].onclick=function(){var v=this.getAttribute('data-d')==='1';if(v===st.perm)return;st.perm=v;render()};
+ var ds=document.querySelectorAll('.d-dent');for(var i=0;i<ds.length;i++)ds[i].onclick=function(){
+  var v=this.getAttribute('data-d')==='1';if(v===st.perm)return;st.perm=v;
+  // A selection made in one dentition is not a selection in the other: teeth that
+  // are not in the arch now on screen would stay in the case unseen.
+  var live=(st.perm?N.ORDER.upper.concat(N.ORDER.lower):N.ORDER.upperP.concat(N.ORDER.lowerP));
+  var before=st.sel.length;
+  st.sel=st.sel.filter(function(f){return live.indexOf(f)>=0});
+  // A selection that disappears without a word looks like a bug to the person who
+  // made it, so the page says how many teeth the switch took out of the case.
+  st.dropped=before-st.sel.length;
+  render()};
  $('role').onchange=function(){st.role=this.value;partial()};$('ind').onchange=function(){st.ind=this.value;partial()};
  $('stl').onchange=function(){if(this.files[0])readStl(this.files[0])};
  $('cl').onclick=function(){st.gen++;st.pending=false;st.sel=[];st.file=null;st.role='clinic';st.ind='crown';
   // Clear takes the converter and the dentition back to their starting state too.
   // Leaving them behind made the next case start with the previous case's tooth.
-  st.q='';st.sys='fdi';st.perm=true;st.copied=false;render()};
+  st.q='';st.sys='fdi';st.perm=true;st.copied=false;st.dropped=0;
+  // Clear starts a new case, so the order goes with it: a fresh reference, no
+  // address, no attestation and no version history from the last patient.
+  if(loOn()){st.order=LO().makeOrder();st.orderBase=JSON.parse(JSON.stringify(st.order))}
+  render()};
  $('cp').onclick=function(){
   var b=this;if(!canCopy())return;
   var t=summary(),seq=++copySeq;
@@ -357,7 +406,9 @@ function bind(){var $=function(i){return document.getElementById(i)};
  var ars=document.querySelectorAll('.d-arch');for(var a2=0;a2<ars.length;a2++)ars[a2].onscroll=archMore;
  window.addEventListener('resize',archMore);
  var bs=document.querySelectorAll('.d-t');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
-  var f=Number(this.dataset.f),k=st.sel.indexOf(f);if(k>=0)st.sel.splice(k,1);else st.sel.push(f);partial();
+  var f=Number(this.dataset.f),k=st.sel.indexOf(f);if(k>=0)st.sel.splice(k,1);else st.sel.push(f);
+  st.dropped=0;var dn=document.getElementById('dent-note');if(dn)dn.remove();
+  partial();
   // The order's units follow the chart, so they have to follow it here too
   // rather than wait for the next full redraw.
   if(loOn()){syncOrder();var u=document.getElementById('lo-units');if(u)u.innerHTML=loUnitsHtml();loRefresh();loBind()}

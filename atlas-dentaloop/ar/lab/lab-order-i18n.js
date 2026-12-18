@@ -1083,6 +1083,47 @@
     Object.keys(MS[l]).forEach(function (k) { LO[l][k] = MS[l][k]; });
   });
 
+  /* Added 18 Dec 2026: the state of the order, and the line that says why Record
+     and Print are shut when the reason is the checks rather than a missing name. */
+  var ST = {
+    en: {lo_draft:'DRAFT · not confirmed', lo_confirmed:'Confirmed', lo_fix:'Fix the checks above before this can be recorded or printed.',
+         m_implant_needs_implant:'An implant case needs at least one unit marked as an implant.',
+         m_removable_needs_base:'A removable case needs at least one unit marked as a base.',
+         m_indication_mismatch:'The case above says {a} and the order says {b}. Make them agree.'},
+    ar: {lo_draft:'مسودة · غير مؤكدة', lo_confirmed:'مؤكدة', lo_fix:'أصلح الفحوص أعلاه قبل تسجيل الطلب أو طباعته.',
+         m_implant_needs_implant:'حالة الزرعة تحتاج وحدة واحدة على الأقل محددة كزرعة.',
+         m_removable_needs_base:'الحالة المتحركة تحتاج وحدة واحدة على الأقل محددة كقاعدة.',
+         m_indication_mismatch:'الحالة أعلاه تقول {a} والطلب يقول {b}. اجعلهما متوافقين.'},
+    fr: {lo_draft:'BROUILLON · non confirmé', lo_confirmed:'Confirmé', lo_fix:'Corrigez les vérifications ci-dessus avant d’enregistrer ou d’imprimer.',
+         m_implant_needs_implant:'Un cas implantaire a besoin d’au moins une unité marquée comme implant.',
+         m_removable_needs_base:'Un cas amovible a besoin d’au moins une unité marquée comme base.',
+         m_indication_mismatch:'Le cas ci-dessus indique {a} et la commande indique {b}. Il faut les accorder.'},
+    es: {lo_draft:'BORRADOR · sin confirmar', lo_confirmed:'Confirmado', lo_fix:'Corrige las comprobaciones de arriba antes de registrar o imprimir.',
+         m_implant_needs_implant:'Un caso de implante necesita al menos una unidad marcada como implante.',
+         m_removable_needs_base:'Un caso removible necesita al menos una unidad marcada como base.',
+         m_indication_mismatch:'El caso de arriba dice {a} y el pedido dice {b}. Hazlos coincidir.'},
+    de: {lo_draft:'ENTWURF · unbestätigt', lo_confirmed:'Bestätigt', lo_fix:'Beheben Sie die Prüfungen oben, bevor gespeichert oder gedruckt wird.',
+         m_implant_needs_implant:'Ein Implantatfall braucht mindestens eine Einheit, die als Implantat gekennzeichnet ist.',
+         m_removable_needs_base:'Ein herausnehmbarer Fall braucht mindestens eine Einheit, die als Basis gekennzeichnet ist.',
+         m_indication_mismatch:'Der Fall oben sagt {a}, der Auftrag sagt {b}. Beides muss übereinstimmen.'},
+    ru: {lo_draft:'ЧЕРНОВИК · не подтверждён', lo_confirmed:'Подтверждён', lo_fix:'Исправьте проверки выше, прежде чем записывать или печатать.',
+         m_implant_needs_implant:'Для имплантационного случая нужна хотя бы одна единица с ролью имплантата.',
+         m_removable_needs_base:'Для съёмного случая нужна хотя бы одна единица с ролью базы.',
+         m_indication_mismatch:'Случай выше указывает {a}, а заказ — {b}. Приведите их в соответствие.'},
+    hi: {lo_draft:'ड्राफ़्ट · पुष्टि नहीं हुई', lo_confirmed:'पुष्टि हुई', lo_fix:'दर्ज या प्रिंट करने से पहले ऊपर की जाँच ठीक करें।',
+         m_implant_needs_implant:'इम्प्लांट केस में कम से कम एक इकाई इम्प्लांट के रूप में चिह्नित होनी चाहिए।',
+         m_removable_needs_base:'हटाने योग्य केस में कम से कम एक इकाई बेस के रूप में चिह्नित होनी चाहिए।',
+         m_indication_mismatch:'ऊपर का केस {a} कहता है और ऑर्डर {b}। दोनों एक जैसे करें।'},
+    'zh-hans': {lo_draft:'草稿 · 未确认', lo_confirmed:'已确认', lo_fix:'请先修正上方的检查，再记录或打印。',
+         m_implant_needs_implant:'种植病例至少需要一个标记为种植体的单位。',
+         m_removable_needs_base:'可摘病例至少需要一个标记为基托的单位。',
+         m_indication_mismatch:'上方病例为 {a}，订单为 {b}。请保持一致。'}
+  };
+  Object.keys(ST).forEach(function (l) {
+    if (!LO[l]) return;
+    Object.keys(ST[l]).forEach(function (k) { LO[l][k] = ST[l][k]; });
+  });
+
   var LANGS = ['en', 'ar', 'fr', 'es', 'de', 'ru', 'hi', 'zh-hans'];
 
   /* Lookup with a fall back to English, and {name} substitution for the few

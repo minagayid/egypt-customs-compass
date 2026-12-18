@@ -312,6 +312,36 @@
     Object.keys(LG[l]).forEach(function (k) { S[l][k] = LG[l][k]; });
   });
 
+  /* Added 18 Dec 2026: the dentition switch takes teeth out of the case when they
+     are not in the arch now on screen, and says so rather than letting a selection
+     vanish. The count is spoken in the plural form each language uses, so it reads
+     "1 tooth" and not "1 teeth". */
+  var DD = {
+    en: {one:'Switching dentition removed 1 tooth from the case, because it is not in this arch.',
+         other:'Switching dentition removed {n} teeth from the case, because they are not in this arch.'},
+    ar: {one:'تغيير نوع الأسنان أزال سنًا واحدًا من الحالة لأنه ليس في هذا الفك.',
+         two:'تغيير نوع الأسنان أزال سنين من الحالة لأنهما ليسا في هذا الفك.',
+         few:'تغيير نوع الأسنان أزال {n} أسنان من الحالة لأنها ليست في هذا الفك.',
+         other:'تغيير نوع الأسنان أزال {n} سنًا من الحالة لأنها ليست في هذا الفك.'},
+    fr: {one:'Le changement de dentition a retiré 1 dent du cas, car elle n’est pas dans cette arcade.',
+         other:'Le changement de dentition a retiré {n} dents du cas, car elles ne sont pas dans cette arcade.'},
+    es: {one:'El cambio de dentición quitó 1 diente del caso, porque no está en esta arcada.',
+         other:'El cambio de dentición quitó {n} dientes del caso, porque no están en esta arcada.'},
+    de: {one:'Der Wechsel des Gebisses hat 1 Zahn aus dem Fall entfernt, weil er nicht in diesem Zahnbogen liegt.',
+         other:'Der Wechsel des Gebisses hat {n} Zähne aus dem Fall entfernt, weil sie nicht in diesem Zahnbogen liegen.'},
+    ru: {one:'Смена прикуса убрала 1 зуб из случая: его нет в этой дуге.',
+         few:'Смена прикуса убрала {n} зуба из случая: их нет в этой дуге.',
+         other:'Смена прикуса убрала {n} зубов из случая: их нет в этой дуге.'},
+    hi: {one:'दाँत का प्रकार बदलने पर 1 दाँत केस से हट गया, क्योंकि वह इस आर्च में नहीं है।',
+         other:'दाँत का प्रकार बदलने पर {n} दाँत केस से हट गए, क्योंकि वे इस आर्च में नहीं हैं।'},
+    'zh-hans': {other:'切换牙列后有 {n} 颗牙已从当前病例中移除，因为它们不在当前牙弓内。'}
+  };
+  Object.keys(DD).forEach(function (l) {
+    if (!S[l]) return;
+    var t = DD[l];
+    Object.keys(t).forEach(function (k) { S[l]['dent_dropped_' + k] = t[k]; });
+  });
+
   var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;
 })(typeof self !== 'undefined' ? self : this);
