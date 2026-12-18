@@ -68,7 +68,7 @@ export function doiUrl(doi) {
 /** Validate the JSON body of a paper search. Unknown keys are refused. */
 export function validatePaperSearch(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const allowed = ['query', 'from', 'to', 'page', 'perPage', 'sort', 'type'];
+  const allowed = ['query', 'from', 'to', 'page', 'perPage', 'sort', 'type', 'mode'];
   if (Object.keys(body).some((k) => !allowed.includes(k))) return null;
   const query = normalizeKeywords(body.query);
   if (!query) return null;
@@ -82,7 +82,11 @@ export function validatePaperSearch(body) {
   if (!SORTS.has(sort)) return null;
   const type = body.type == null || body.type === '' ? '' : String(body.type);
   if (type && !CROSSREF_TYPES.has(type)) return null;
-  return { query, from: range.from, to: range.to, page, perPage, sort, type };
+  /* Title mode used to be dropped here, so it changed the arXiv query and the label
+     and nothing else. It is part of the search now. */
+  const mode = body.mode == null || body.mode === '' ? 'all' : String(body.mode);
+  if (!['all', 'title'].includes(mode)) return null;
+  return { query, from: range.from, to: range.to, page, perPage, sort, type, mode };
 }
 
 export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
@@ -128,14 +132,27 @@ export function openAlexUrl({ query, from, to, page, perPage, sort, type }) {
   return url;
 }
 
-export function arxivUrl({ query, page, perPage }) {
+/* arXiv is asked in the terms the page offers, not with one loose `all:` match:
+   every word must appear, the field is the title when the person chose title
+   only, and a date range becomes its submittedDate range. Sorting is arXiv's own
+   two orders; there is no citation sort because it has no citation counts. */
+export function arxivUrl({ query, page, perPage, from, to, sort, mode }) {
   const url = new URL('https://export.arxiv.org/api/query');
-  url.search = new URLSearchParams({
-    search_query: `all:${query}`,
+  const words = String(query || '').trim().split(/\s+/).filter(Boolean).slice(0, 12);
+  const field = mode === 'title' ? 'ti' : 'all';
+  const parts = words.map((w) => `${field}:${w}`);
+  if (from || to) {
+    const stamp = (d, tail) => `${String(d).replace(/-/g, '')}${tail}`;
+    parts.push(`submittedDate:[${stamp(from || '1991-01-01', '0000')} TO ${stamp(to || '2100-12-31', '2359')}]`);
+  }
+  const params = {
+    search_query: parts.length ? parts.join(' AND ') : 'all:*',
     start: String((page - 1) * perPage),
     max_results: String(perPage),
-    sortBy: 'relevance',
-  });
+    sortBy: sort === 'new' || sort === 'old' ? 'submittedDate' : 'relevance',
+  };
+  if (sort === 'old') params.sortOrder = 'ascending';
+  url.search = new URLSearchParams(params);
   return url;
 }
 
@@ -167,6 +184,7 @@ export function arxivRow(block) {
     journal: 'arXiv',
     author: authors[0] || '',
     authorCount: authors.length,
+    authorList: authors.slice(0, 20),
     cited: 0,
     abstract: xmlText(block, 'summary').slice(0, 1200),
     url: `https://arxiv.org/abs/${key}`,
@@ -194,6 +212,7 @@ function crossrefRow(item) {
     journal: text(asArray(item?.['container-title'])[0]),
     author: authors[0] || '',
     authorCount: authors.length,
+    authorList: authors.slice(0, 20),
     cited: Number(item?.['is-referenced-by-count'] || 0),
     abstract: text(item?.abstract).slice(0, 1200),
     url: doiUrl(doi),
@@ -208,6 +227,7 @@ function openAlexRow(item) {
   if (!doi || !title || !OPENALEX_TYPES.has(type)) return null;
   const date = /^\d{4}(-\d{2}-\d{2})?$/.test(String(item?.publication_date || '')) ? String(item.publication_date) : '';
   const oa = item?.best_oa_location;
+  const authors = asArray(item?.authorships).map((a) => text(a?.author?.display_name)).filter(Boolean);
   return {
     id: `doi:${doi}`,
     doi,
@@ -218,8 +238,9 @@ function openAlexRow(item) {
     source: 'OpenAlex',
     sources: ['OpenAlex'],
     journal: text(item?.primary_location?.source?.display_name),
-    author: '',
-    authorCount: 0,
+    author: authors[0] || '',
+    authorCount: authors.length,
+    authorList: authors.slice(0, 20),
     cited: Number(item?.cited_by_count || 0),
     abstract: '',
     url: doiUrl(doi),
@@ -310,6 +331,12 @@ export function futureDated(row, now = new Date()) {
 }
 
 async function arxivPage(params, fetcher) {
+  /* arXiv holds preprints. Asking it for journal articles or book chapters and
+     showing what comes back is how fifty solar-physics preprints appeared under
+     a mango-dryer search. An honest zero is the right answer. */
+  if (params.type && params.type !== 'any' && params.type !== 'preprint') {
+    return { rows: [], total: 0 };
+  }
   const res = await fetcher(arxivUrl(params), {
     redirect: 'manual',
     signal: AbortSignal.timeout(REQUEST_MS),
@@ -366,11 +393,26 @@ export async function searchPapers(params, fetcher = fetch) {
   // the page look broken. Those records are left out and counted, never shown.
   const kept = merged.rows.filter((row) => !futureDated(row));
   const futureDropped = merged.rows.length - kept.length;
-  /* The dates a person chose are applied to every merged row, not only to the providers
-     that honour them. arXiv ignored the window entirely, which is how a 2026 preprint
-     appeared under a 2020 cutoff. */
+
+  /* The dates a person chose are applied to every merged row, not only to the
+     providers that honour them. arXiv ignored the window entirely, which is how a
+     2026 preprint appeared under a 2020 cutoff. The boundary is inclusive at both
+     ends: a record dated the cutoff day stays. A record with no date cannot be
+     placed inside a window, so it is left out and counted separately. */
   const window = applyDateWindow(kept, { from: params.from, to: params.to });
-  const finalRows = window.rows;
+  /* Title mode has to change what is returned, not only what is asked for. A provider
+     that matches the term in an abstract still returns the record, so the filter is
+     applied to the rows as well as to the query. */
+  const titleTokens = params.mode === 'title'
+    ? String(params.query || '').toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const titled = titleTokens.length
+    ? window.rows.filter((row) => {
+      const title = String(row.title || '').toLowerCase();
+      return titleTokens.every((tok) => title.includes(tok));
+    })
+    : window.rows;
+  const titleDropped = window.rows.length - titled.length;
+  const finalRows = titled;
   const dateDropped = window.dateDropped;
   const noDateDropped = window.noDateDropped;
   const bothFailed = [cr.source, oa.source, ax.source].every((x) => x.status === 'failed');
@@ -385,6 +427,7 @@ export async function searchPapers(params, fetcher = fetch) {
     futureDropped,
     dateDropped,
     noDateDropped,
+    titleDropped,
     hasMore: !bothFailed && (finalRows.length === params.perPage
       || cr.source.count > params.page * params.perPage
       || oa.source.count > params.page * params.perPage

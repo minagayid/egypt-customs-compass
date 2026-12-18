@@ -15,6 +15,25 @@
   var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   var q = document.getElementById('iv-q');
+  /* Three panes, one at a time: sources, the conversation, and the studio. */
+  var tabBtns = [].slice.call(document.querySelectorAll('.iv-tabbtn'));
+  var panes = {
+    sources: document.getElementById('iv-pane-sources'),
+    chat: document.getElementById('iv-pane-chat'),
+    studio: document.getElementById('iv-pane-studio')
+  };
+  function showTab(name) {
+    if (!panes[name]) return;
+    tabBtns.forEach(function (b) {
+      var on = b.id === 'iv-tab-' + name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Object.keys(panes).forEach(function (k) { if (panes[k]) panes[k].hidden = (k !== name); });
+  }
+  tabBtns.forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.id.replace('iv-tab-', '')); });
+  });
+
   if (!q) return;
   var fromEl = document.getElementById('iv-from'), cutEl = document.getElementById('iv-cut');
   var modeEl = document.getElementById('iv-mode'), typeEl = document.getElementById('iv-type'), sortEl = document.getElementById('iv-sort');
@@ -33,6 +52,7 @@
   var DSTORE = 'atlas.innovator.dossier.v1', LSTORE = 'atlas.innovator.log.v1';
   var papers = [], dossier = readArr(DSTORE), log = readArr(LSTORE), ctrl = null;
   var sources = [], hasMore = false, page = 0, picked = {}, lastParams = null, futureDropped = 0, dateDropped = 0, noDateDropped = 0;
+  var patents = [];
   var SLOW_MS = 20000, seq = 0, timer = null, timedOut = false;
   function showRetry(on) { if (retryBtn) retryBtn.hidden = !on; }
 
@@ -50,18 +70,100 @@
   }
   function num(n) { return Number(n || 0).toLocaleString(); }
 
+  /* The type in the person's language; the register as its own name, which is a
+     proper noun and is not translated. */
+  function typeLabel(type) {
+    var map = {
+      'journal-article': L('type_journal', 'Journal article'),
+      'proceedings-article': L('type_proc', 'Conference paper'),
+      'book-chapter': L('type_chapter', 'Book chapter'),
+      'posted-content': L('type_preprint', 'Preprint'),
+      'preprint': L('type_preprint', 'Preprint')
+    };
+    return map[type] || type;
+  }
+  function provLine(rec) {
+    var bits = [];
+    if (rec.register) bits.push(rec.register);
+    if (rec.type) bits.push(typeLabel(rec.type));
+    return bits.join(' · ');
+  }
+
+  /* A record carries where it came from and what it is, all the way: the card,
+     the dossier and the chat payload. A preprint and a published article from two
+     registers are not the same thing and must not read as one. */
   function keep(p) {
     return { title: p.title, doi: p.doi, year: p.year, iso: p.date, journal: p.journal,
-             author: p.author, authors: p.authorCount, type: p.type, cited: p.cited, added: stamp().slice(0, 10) };
+             author: p.author, authors: p.authorCount, authorList: p.authorList || [],
+             type: p.type, register: p.source || '', cited: p.cited, added: stamp().slice(0, 10) };
   }
 
   function pickedIds() { return Object.keys(picked).filter(function (id) { return picked[id]; }); }
+  /* The chat panel is in the next closure. What it needs from this one — the
+     ticked records, with their register and type — is published here. */
+  function tickedItems() {
+    return pickedIds().map(function (id) {
+      var p = papers.filter(function (x) { return x.id === id; })[0] || {};
+      return { doi: (p.doi || String(id).replace(/^doi:/, '')), title: p.title || '',
+               register: p.source || '', type: p.type || '' };
+    }).filter(function (x) { return x.doi; });
+  }
+  window.atlasInnovatorTicked = tickedItems;
   function paintSelection() {
+    if (window.atlasInnovatorMode) window.atlasInnovatorMode();
     var n = pickedIds().length;
     if (selBar) selBar.hidden = n === 0;
     if (selCount) selCount.textContent = fmt(L('sel_count', '{n} selected'), { n: n });
     var btn = document.getElementById('cc-run');
     if (btn) btn.disabled = n === 0;
+  }
+
+  /* Five different answers must read as five different sentences. A withdrawn
+     publication, a number that was never used, a document the office cannot serve,
+     a snapshot that missed and a timeout are not the same thing as an absent record,
+     and only the unused number says there is nothing there. */
+  var STATE_KEY = { present: 'iv_state_present', unreadable: 'iv_state_unreadable',
+    withdrawn: 'iv_state_withdrawn', number_unused: 'iv_state_number_unused',
+    document_missing: 'iv_state_document_missing', snapshot_miss: 'iv_state_snapshot_miss',
+    timeout: 'iv_state_timeout' };
+  var STATE_DEFAULT = { present: 'Record present', unreadable: 'Record exists, text could not be read',
+    withdrawn: 'Withdrawn publication', number_unused: 'Number never used',
+    document_missing: 'Document missing at the office', snapshot_miss: 'Not in this dated snapshot',
+    timeout: 'The office did not answer' };
+  /* Studio is where a person assembles their evidence, so it has to show what kind of
+     document each record is and whether it could be read, not only its number. */
+  function patentLine(pt) {
+    var av = pt.availability || {};
+    var meta = [pt.kind, pt.date, pt.source].filter(Boolean).join(' \u00b7 ');
+    var when = av.retrieved ? ' \u00b7 ' + esc(av.retrieved) : '';
+    return '<li data-state="patent" data-availability="' + esc(av.state || '') + '"><strong>' +
+      esc(pt.number || '') + '</strong>' + (meta ? ' \u00b7 ' + esc(meta) : '') + ' \u2014 ' +
+      esc(stateText(av.state)) + (av.snapshot ? ' (' + esc(av.snapshot) + ')' : '') + when + '</li>';
+  }
+  function paintEvidence() {
+    if (!ccEvidence) return;
+    var lines = [];
+    tickedItems().forEach(function (it) {
+      lines.push('<li>' + esc(it.doi) + ' \u00b7 ' + esc(it.register || '') +
+        (it.type ? ' \u00b7 ' + esc(it.type) : '') + '</li>');
+    });
+    patents.forEach(function (pt) { lines.push(patentLine(pt)); });
+    /* Studio shows the evidence it would use before anything is run, so a person can
+       see what kind of document each record is without generating a concept first. */
+    ccEvidence.innerHTML = lines.length ? lines.join('')
+      : '<li data-state="note">' + esc(L('cc_evidence_none',
+        'Tick a record to see the evidence Studio would use.')) + '</li>';
+  }
+
+
+  /* Nothing leaves the page until the person has been told what leaves and where it goes.
+     The flag is per browser session: it is a disclosure, not a signature. */
+  function consented() {
+    try { return sessionStorage.getItem('atlas.innovator.consent') === '1'; } catch (e) { return false; }
+  }
+
+  function stateText(state) {
+    return L(STATE_KEY[state] || 'iv_state_present', STATE_DEFAULT[state] || STATE_DEFAULT.present);
   }
 
   function renderSources() {
@@ -85,9 +187,40 @@
         '{n} records were left out because the registry gives them a publication date in the future.'),
         { n: num(futureDropped) })) + '</li>');
     }
-    lines.push('<li data-state="note">' + esc(L('patents_line',
-      'Patents are not searched. A free patent register API needs a registered key, which this page does not have yet.')) + '</li>');
+    if (patents.length) {
+      lines.push('<li data-state="head">' + esc(L('iv_patents_head', 'Patents')) + '</li>');
+      patents.forEach(function (pt) {
+        var av = pt.availability || {};
+        var meta = [pt.kind || '', pt.date || '', pt.source || ''].filter(Boolean).join(' \u00b7 ');
+        lines.push('<li data-state="patent" data-availability="' + esc(av.state || '') + '">' +
+          '<a href="' + esc(pt.url || '#') + '" target="_blank" rel="noopener"><strong>' + esc(pt.number || '') + '</strong></a> ' +
+          esc(pt.title || '') +
+          '<br><span class="iv-meta">' + esc(meta) + '</span>' +
+          '<br><span class="iv-state" data-state="' + esc(av.state || '') + '">' + esc(stateText(av.state)) +
+          (av.snapshot ? ' \u00b7 ' + esc(av.snapshot) : '') + (av.retrieved ? ' \u00b7 ' + esc(av.retrieved) : '') +
+          '</span></li>');
+      });
+    } else {
+      lines.push('<li data-state="note">' + esc(L('patents_line',
+        'No patent record came back for this query. That is not a statement that no patent exists.')) + '</li>');
+    }
     srcEl.innerHTML = lines.join('');
+  }
+
+  function loadPatents(query) {
+    if (!query) { patents = []; renderSources(); return; }
+    var mine = seq;
+    fetch('/api/innovator/sources', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ query: query }) }).then(function (r) { return r.json(); }).then(function (d) {
+      if (mine !== seq) return;
+      patents = (d && d.patents) || [];
+      renderSources();
+      paintEvidence();
+    }).catch(function () {
+      if (mine !== seq) return;
+      patents = [];
+      renderSources();
+    });
   }
 
   function renderResults() {
@@ -101,7 +234,8 @@
         p.author ? esc(p.author) + (p.authorCount > 1 ? ' +' + (p.authorCount - 1) : '') : '',
         p.journal ? esc(p.journal) : '',
         p.year ? esc(p.year) : '',
-        p.type ? esc(p.type) : '',
+        p.type ? esc(typeLabel(p.type)) : '',
+        p.source ? '<bdi class="prov">' + esc(p.source) + '</bdi>' : '',
         p.cited ? esc(fmt(L('cited', 'cited {n}'), { n: p.cited })) : '',
         p.oa ? esc(L('oa', 'open access copy')) : ''
       ].filter(Boolean).map(function (x) { return '<span>' + x + '</span>'; }).join('');
@@ -187,7 +321,8 @@
     dossier.forEach(function (p, i) {
       var li = document.createElement('li');
       li.innerHTML = '<span class="mono">' + (i + 1) + '.</span> <span>' + esc(p.title) + '</span>' +
-        '<span class="dmeta">' + esc([p.author, p.journal, p.year].filter(Boolean).join(' · ')) + '</span>';
+        '<span class="dmeta">' + esc([p.author, p.journal, p.year].filter(Boolean).join(' · ')) + '</span>' +
+        (provLine(p) ? '<span class="dmeta prov">' + esc(provLine(p)) + '</span>' : '');
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.addEventListener('click', function () {
@@ -278,6 +413,9 @@
     if (p.from) body.from = p.from;
     if (p.cut) body.to = p.cut;
     if (p.type) body.type = p.type;
+    /* Title mode is a search parameter, not a label: without this line the page asked
+       the register for titles only in its own display and searched everything anyway. */
+    if (p.mode === 'title') body.mode = 'title';
     return body;
   }
 
@@ -330,17 +468,42 @@
         mergePage(data.rows || []);
         renderResults();
         renderSources();
+        /* Patents are a separate register with their own answers, so they are asked
+           separately and each row carries its own availability. A failure here leaves
+           the paper list alone and says so in the patent block. */
+        loadPatents(data.query || (lastParams && lastParams.q) || '');
         if (moreBtn) { moreBtn.hidden = !hasMore; moreBtn.disabled = false; }
         paintSelection();
-        if (!papers.length) { say(statusEl, L('none', 'No records matched. Try a broader topic or widen the dates.'), 'error'); return; }
+        var failedNow = sources.filter(function (s) { return s.status !== 'ok'; });
+        if (!papers.length) {
+          /* A register that never answered is not a register with nothing in it.
+             Saying "no records matched" over a failed source tells a person the
+             field is empty when the truth is that the field was not read. */
+          if (failedNow.length) {
+            say(statusEl, fmt(L('none_but_failed',
+              'No records came back, and {n} of the sources did not answer: {list}. This is not a statement that nothing exists.'),
+              { n: failedNow.length, list: failedNow.map(function (s) { return s.name; }).join(', ') }), 'warn');
+            showRetry(true);
+            return;
+          }
+          say(statusEl, L('none', 'No records matched. Try a broader topic or widen the dates.'), 'error');
+          return;
+        }
         var okCount = sources.filter(function (s) { return s.status === 'ok'; }).length;
         var answered = okCount === 1 ? L('results_source_one', '1 source answered')
           : fmt(L('results_sources', '{n} sources answered'), { n: okCount });
         /* A source that did not answer is named here, not only counted: "1 source
            answered" alone reads as if that were the whole picture. */
         var failed = sources.filter(function (s) { return s.status !== 'ok'; });
+        var reasonWords = {
+          rate_limited: L('reason_rate_limited', 'out of its free daily budget'),
+          timeout: L('reason_timeout', 'too slow to answer'),
+          upstream_error: L('reason_upstream', 'answered with an error'),
+          request_failed: L('reason_request', 'could not be reached')
+        };
         var failures = failed.map(function (s) {
-          return s.name + ' ' + fmt(L('src_failed', 'did not answer ({s})'), { s: s.reason || 'error' });
+          return s.name + ' ' + fmt(L('src_failed', 'did not answer ({s})'),
+            { s: reasonWords[s.reason] || L('reason_unknown', 'no answer') });
         }).join(' · ');
         say(statusEl, fmt(L('results', '{n} records'), { n: papers.length }) + ' · ' + answered + ' · ' +
           fmt(t.took || '{n} ms', { n: took }) + (failures ? ' · ' + failures : ''),
@@ -472,11 +635,24 @@
     dossier = []; writeArr(DSTORE, dossier); paintDossier(); renderResults();
     say(dstatus, L('removed', 'Dossier emptied.'), 'ok');
   });
+  /* A dossier that names prior art without saying what kind of document it is, when
+     it was published and where it came from cannot be defended, so the shape carries
+     all of it: kind, published date, source, availability state and snapshot date. */
   function dossierCsv() {
-    var rows = [['title', 'first_author', 'author_count', 'journal', 'year', 'type', 'doi', 'cited_by', 'added']];
+    var rows = [['title', 'authors', 'first_author', 'author_count', 'journal', 'year', 'type', 'doi', 'cited_by', 'added',
+                 'kind', 'published', 'source', 'state', 'snapshot', 'number', 'readable', 'retrieved']];
     dossier.forEach(function (p) {
-      rows.push([p.title, p.author || '', String(p.authors || 1), p.journal || '', p.year || '', p.type || '',
-                 p.doi || '', String(p.cited || 0), p.added || '']);
+      var names = (p.authorList && p.authorList.length) ? p.authorList : (p.author ? [p.author] : []);
+      rows.push([p.title, names.join('; '), p.author || '', String(p.authors || names.length || 1),
+                 p.journal || '', p.year || '', p.type || '', p.doi || '', String(p.cited || 0), p.added || '',
+                 p.kind || '', p.published || '', p.source || '', '', '', '', '', '']);
+    });
+    patents.forEach(function (pt) {
+      var av = pt.availability || {};
+      rows.push([pt.title || '', '', pt.number || '', '0', pt.source || '', (pt.date || '').slice(0, 4),
+                 'patent', '', '0', '', pt.kind || '', pt.date || '', pt.source || '',
+                 av.state || '', av.snapshot || '', pt.number || '',
+                 av.readable === true ? 'readable' : 'unreadable', av.retrieved || '']);
     });
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
@@ -488,10 +664,24 @@
     var kinds = { 'journal-article': 'JOUR', 'proceedings-article': 'CPAPER', 'book-chapter': 'CHAP',
       'book': 'BOOK', 'posted-content': 'UNPB', 'dataset': 'DATA', 'report': 'RPRT', 'dissertation': 'THES' };
     var out = [];
+    patents.forEach(function (pt) {
+      var av = pt.availability || {};
+      out.push('TY  - PAT');
+      out.push('TI  - ' + (pt.title || ''));
+      out.push('ID  - ' + (pt.number || ''));
+      out.push('PB  - ' + (pt.source || ''));
+      if (pt.date) out.push('DA  - ' + pt.date);
+      if (pt.kind) out.push('M3  - kind ' + pt.kind);
+      if (av.state) out.push('N1  - availability: ' + av.state + (av.snapshot ? ' (' + av.snapshot + ')' : ''));
+      out.push('N1  - text: ' + (av.readable === true ? 'readable' : 'unreadable'));
+      if (av.retrieved) out.push('Y2  - retrieved ' + av.retrieved);
+      out.push('ER  - ');
+    });
     dossier.forEach(function (p) {
       out.push('TY  - ' + (kinds[p.type] || 'GEN'));
       if (p.title) out.push('TI  - ' + p.title);
-      if (p.author) out.push('AU  - ' + p.author);
+      var names = (p.authorList && p.authorList.length) ? p.authorList : (p.author ? [p.author] : []);
+      names.forEach(function (n) { if (n) out.push('AU  - ' + n); });
       if (p.year) out.push('PY  - ' + p.year);
       if (p.journal) out.push('JO  - ' + p.journal);
       if (p.doi) out.push('DO  - ' + p.doi);
@@ -501,7 +691,7 @@
   }
   var risBtn = document.getElementById('iv-ris');
   if (risBtn) risBtn.addEventListener('click', function () {
-    if (!dossier.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
+    if (!dossier.length && !patents.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
     var blob = new Blob([risText()], { type: 'application/x-research-info-systems;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = L('risname', 'atlas-innovator-dossier.ris');
@@ -509,9 +699,14 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     say(dstatus, L('risdone', 'Dossier downloaded as RIS.'), 'ok');
   });
+  var consentEl = document.getElementById('cc-consent');
+  if (consentEl) consentEl.addEventListener('change', function () {
+    try { sessionStorage.setItem('atlas.innovator.consent', consentEl.checked ? '1' : '0'); } catch (e) {}
+  });
+
   var csvBtn = document.getElementById('iv-csv');
   if (csvBtn) csvBtn.addEventListener('click', function () {
-    if (!dossier.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
+    if (!dossier.length && !patents.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
     var blob = new Blob(['\ufeff' + dossierCsv()], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = L('csvname', 'atlas-innovator-dossier.csv');
@@ -553,6 +748,7 @@
   var ccOut = document.getElementById('cc-out');
   var ccList = document.getElementById('cc-concepts');
   var ccSources = document.getElementById('cc-sources');
+  var ccEvidence = document.getElementById('cc-evidence');
   var ccDropped = document.getElementById('cc-dropped');
   var ccUnused = document.getElementById('cc-unused');
   var busy = false;
@@ -658,7 +854,16 @@
           : s.kind === 'abstract' ? L('cc_abs', 'abstract only') : L('cc_none', 'no text found');
         var why = s.reason ? ' (' + esc(s.reason) + ')' : '';
         return '<li>' + esc(s.doi) + ' · ' + esc(kind) + why + '</li>';
-      }).join('');
+      }).join('') + patents.map(patentLine).join('');
+    }
+    if (ccUnused) {
+      /* A person who ticks three records and gets concepts built from one has
+         been misled about what they selected unless the page says so. */
+      var unused = data.unused || [];
+      ccUnused.textContent = unused.length ? fmt(L('cc_unused',
+        '{n} of the {total} ticked records had no readable text and were not used: {list}. The concepts below are built only from the records that were read.'),
+        { n: unused.length, total: data.ticked || (unused.length + (data.used || 0)),
+          list: unused.map(function (u) { return u.doi; }).join(', ') }) : '';
     }
     if (ccUnused) {
       /* A person who ticks three records and gets concepts built from one has
@@ -803,6 +1008,13 @@
 
   function go() {
     if (busy) return;
+    showTab('studio');
+    if (!consented()) {
+      var box = document.getElementById('cc-consent');
+      if (box) box.focus();
+      say(ccStatus, L('iv_disclose_short', 'Nothing has been sent. Read what would leave this page above, then tick the box.'), 'warn');
+      return;
+    }
     var ids = pickedIds();
     if (!ids.length) { say(ccStatus, L('sel_none', 'Tick results to combine them.'), 'warn'); return; }
     var items = ids.map(function (id) {
@@ -818,6 +1030,15 @@
         var data = res.body || {};
         var secs = Math.round((Date.now() - started) / 1000);
         if (data.error === 'ai_not_configured') { say(ccStatus, L('cc_no_model', 'The model is not bound to this deployment, so no concepts were written.'), 'error'); return; }
+        /* Three different failures, three different sentences: no model bound, the model
+           did not answer in time, the model answered with something unusable. Telling them
+           apart is the difference between "ask again" and "this will never work here". */
+        if (data.error === 'model_failed') {
+          say(ccStatus, data.state === 'timeout'
+            ? L('cc_model_timeout', 'The model did not answer in time, so nothing was written. Your records are still ticked; run it again.')
+            : L('cc_model_failed', 'The model failed while writing, so nothing was written. Run it again.'), 'error');
+          return;
+        }
         if (data.reason === 'no_open_text') { say(ccStatus, L('cc_no_text', 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.'), 'warn'); return; }
         /* A refusal that says how many survived and what to do, not only that it refused. */
         if (data.reason === 'too_few_sourced_concepts') {
@@ -869,6 +1090,8 @@
   var sendBtn = document.getElementById('tk-send');
   var composeBtn = document.getElementById('tk-compose');
   var retryBtn = document.getElementById('tk-retry');
+  var clearBtn = document.getElementById('tk-clear');
+  var tkMode = document.getElementById('tk-mode');
   var micBtn = document.getElementById('tk-mic');
   var statusEl = document.getElementById('tk-status');
   var out = document.getElementById('tk-out');
@@ -911,13 +1134,64 @@
     el.textContent = text || '';
     if (state) el.setAttribute('data-state', state); else el.removeAttribute('data-state');
   }
-  function bubble(role, text) {
+  function bubble(role, text, cited, snapshot) {
     var d = document.createElement('div');
     d.className = 'tk-msg tk-' + role;
+    var extra = '';
+    try { extra = citedLine(cited, snapshot); } catch (e) { extra = ''; }
     d.innerHTML = '<span class="tk-who">' + esc(role === 'user' ? L('tk_you', 'You') : L('tk_it', 'It')) + '</span>' +
-      '<p>' + esc(text) + '</p>';
+      '<p>' + esc(text) + '</p>' + extra;
     thread.appendChild(d);
     thread.scrollTop = thread.scrollHeight;
+  }
+  /* A reply that used a record says which one, as a link a person can open. */
+  /* This closure's own copies: a function defined in the search closure is not
+     visible here, and calling one threw inside the render and turned a good reply
+     into a failure message. */
+  function talkTypeLabel(type) {
+    var map = {
+      'journal-article': L('type_journal', 'Journal article'),
+      'proceedings-article': L('type_proc', 'Conference paper'),
+      'book-chapter': L('type_chapter', 'Book chapter'),
+      'posted-content': L('type_preprint', 'Preprint'),
+      'preprint': L('type_preprint', 'Preprint')
+    };
+    return map[type] || type || '';
+  }
+  function talkProv(rec) {
+    var bits = [];
+    if (rec && rec.register) bits.push(rec.register);
+    if (rec && rec.type) bits.push(talkTypeLabel(rec.type));
+    return bits.join(' · ');
+  }
+  function citedLine(cited, snapshot) {
+    if (!cited || !cited.length) return '';
+    /* Only records from this turn's own selection are shown, and each one carries
+       its register and type. A DOI is isolated so it does not reverse in Arabic. */
+    var known = function (id) { return (snapshot || []).some(function (it) { return 'doi:' + it.doi === id; }); };
+    var find = function (id) { return (snapshot || []).filter(function (it) { return 'doi:' + it.doi === id; })[0] || null; };
+    var links = cited.filter(known).map(function (id) {
+      var doi = String(id).replace(/^doi:/, '');
+      var it = find(id) || {};
+      var prov = talkProv(it);
+      /* doiUrl lives in the search closure; this builds the link here. */
+      var href = doi ? 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/') : '';
+      return '<a href="' + href + '" rel="noopener"><bdi dir="ltr">' + esc(doi) + '</bdi></a>' +
+        (prov ? ' <span class="prov">' + esc(prov) + '</span>' : '');
+    }).join(' · ');
+    if (!links) return '';
+    return '<p class="tk-cited">' + esc(L('tk_cited', 'From the records you ticked: ')) + links + '</p>';
+  }
+  function tickedItems() {
+    return window.atlasInnovatorTicked ? window.atlasInnovatorTicked() : [];
+  }
+  /* The snapshot a turn was sent with: a citation can only name one of these. */
+  var turnItems = [];
+  function citationKnown(id) {
+    return turnItems.some(function (it) { return 'doi:' + it.doi === id; });
+  }
+  function itemFor(id) {
+    return turnItems.filter(function (it) { return 'doi:' + it.doi === id; })[0] || null;
   }
   function post(url, body) {
     return fetch(url, {
@@ -925,16 +1199,53 @@
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); });
   }
 
+  /* What this conversation is grounded in, said before anyone types. A general
+     conversation is allowed, but it is labelled as one. */
+  function paintMode() {
+    if (!tkMode) return;
+    var items = tickedItems();
+    var regs = [];
+    items.forEach(function (it) { if (it.register && regs.indexOf(it.register) < 0) regs.push(it.register); });
+    if (items.length) {
+      /* fmt lives in the other closure; this line builds its own string. */
+      var tpl = items.length === 1
+        ? L('tk_grounded_one', 'Grounded in the 1 record you ticked ({s}).')
+        : L('tk_grounded', 'Grounded in the {n} records you ticked ({s}).');
+      tkMode.textContent = tpl
+        .replace('{n}', String(items.length))
+        .replace('{s}', regs.join(', ') || L('tk_no_register', 'register not given'));
+      tkMode.setAttribute('data-state', 'ok');
+    } else {
+      tkMode.textContent = L('tk_general',
+        'General conversation: no records ticked, so nothing here is grounded in a source. Tick records in Sources to ground it.');
+      tkMode.setAttribute('data-state', 'warn');
+    }
+  }
+  window.atlasInnovatorMode = paintMode;
+
   function send() {
     var text = (input.value || '').trim();
     if (!text || busy) return;
+    /* The chat sends the ticked records and the question to the model, so it asks the
+       same question the studio does, and it keeps its own copy of the check: the panes
+       are separate closures and a helper defined in one does not exist in the other. */
+    var allowed = false;
+    try { allowed = sessionStorage.getItem('atlas.innovator.consent') === '1'; } catch (e) { allowed = false; }
+    if (!allowed) {
+      var box = document.getElementById('cc-consent');
+      if (box) box.focus();
+      say(statusEl, L('iv_disclose_short', 'Nothing has been sent. Read what would leave this page above, then tick the box.'), 'warn');
+      return;
+    }
     bubble('user', text);
     messages.push({ role: 'user', content: text });
     input.value = '';
     busy = true; sendBtn.disabled = true;
     say(statusEl, L('tk_thinking', 'Thinking...'), '');
     if (current) { revise(); return; }
-    post('/api/innovator/talk', { mode: 'talk', messages: messages, language: lang })
+    var snapshot = tickedItems();
+    turnItems = snapshot;
+    post('/api/innovator/talk', { mode: 'talk', messages: messages, language: lang, items: snapshot })
       .then(function (res) {
         if (!res.ok) {
           /* Its own line: "so no concepts were written" describes the concept panel,
@@ -944,7 +1255,9 @@
             : L('tk_err', 'It did not answer. Try again.'), 'error');
           return;
         }
-        bubble('assistant', res.data.reply);
+        if (clearBtn) clearBtn.hidden = false;
+        try { bubble('assistant', res.data.reply, res.data.cited, snapshot); }
+        catch (e) { say(statusEl, L('tk_render_failed', 'The reply arrived but could not be shown. Copy it from the log above.'), 'error'); }
         messages.push({ role: 'assistant', content: res.data.reply });
         if (res.data.ready) {
           composeBtn.hidden = false;
@@ -1069,6 +1382,20 @@
   if (input) input.placeholder = L('tk_ph', input.placeholder);
   load();
   if (retryBtn) retryBtn.addEventListener('click', function () { if (composeBtn && !composeBtn.hidden) compose(); else send(); });
+  /* Starting again is a control, not a reload: the conversation, the written
+     invention and the stored copy all go, and the panel goes back to its start. */
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    messages.length = 0;
+    current = null;
+    if (thread) thread.innerHTML = '';
+    if (out) out.innerHTML = '';
+    composeBtn.hidden = true;
+    if (retryBtn) retryBtn.hidden = true;
+    clearBtn.hidden = true;
+    say(statusEl, L('tk_cleared', 'Cleared. Start again in your own words.'), 'ok');
+    try { localStorage.removeItem('atlas.innovator.talk.v1'); } catch (e) {}
+    save();
+  });
   sendBtn.addEventListener('click', send);
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
   composeBtn.addEventListener('click', compose);

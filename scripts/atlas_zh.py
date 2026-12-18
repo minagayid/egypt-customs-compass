@@ -42,12 +42,12 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='现有技术检索',
   t=dict(demo_title='现有技术检索', q_label='主题或标题', q_ph='passive cooling buildings',
      cut_label='发表于此前', from_label='发表于此后', optional='可选',
      examples='检索示例', ex1='被动降温', ex2='纸质包装', ex3='太阳能板积尘',
-     search='检索', clear='清空',
+     search='检索', clear='清空', iv_field_note='这段文字留在本页和你的浏览器中。它绝不会发送到检索登记库，只有你的检索词会，服务器上不会保存任何内容。它唯一会去的地方是模型，在你勾选方框之后。', iv_disclose='在有任何内容离开此页之前：你勾选记录的标题与 DOI、你的问题以及字段文本，会通过本账户的网关发送到 Cloudflare Workers AI。除此之外不会发送任何内容。', iv_consent='我明白会发送什么',
      mode_label='检索范围', mode_bib='标题、作者或期刊', mode_title='仅标题',
      type_label='条目类型', type_any='任意类型',
      type_journal='期刊论文', type_proc='会议论文', type_chapter='图书章节', type_preprint='预印本',
      sort_label='排序', sort_new='最新优先', sort_old='最早优先', sort_rel='按相关度', sort_cited='按被引次数',
-     rows_label='每次检索结果数', rows_20='20', rows_50='50', rows_100='100', retry='再试一次',
+     rows_label='每次检索结果数', rows_20='20', rows_50='50', rows_100='100', tabs_label='Innovator 分区', tab_sources='来源', tab_chat='对话', tab_studio='工作台', tk_clear='清空', retry='再试一次',
      log_title='检索日志', log_hint='每次检索都会记在这里，这样案卷能显示每条记录是怎么找到的。',
      log_copy='复制日志', log_clear='清空日志', download='下载 .txt', csv='下载 CSV', ris='下载 .ris',
      idle='输入主题，或选一个示例。', dossier='案卷', copy='复制案卷', empty='清空案卷',
@@ -822,6 +822,9 @@ I18N['customs'].update(dict(
     confirm_no_done='未接受任何结果。知道编码就请输入，或用不同的说法重新描述产品。',
     csv_total='合计完税价格（此处不累加关税；无市场的行不计入此合计）',
 ))
+I18N['innovator'].update(dict(cc_too_few='只有 {n} 个构想引用了你勾选的记录，需要三个。请勾选有全文的记录后再试。'))
+I18N['innovator'].update(dict(cc_model_failed='模型调用失败，没有写出任何构想。请稍后再试。'))
+
 I18N['innovator'].update(dict(
     retry='再试一次',
     searching='正在检索 Crossref、OpenAlex 和 arXiv…',
@@ -858,3 +861,29 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(confirm_gate='在您回答之前，不会向表格添加任何内容。'))
 
 I18N['innovator'].update(dict(iv_window='有 {n} 条记录因日期在你选择的日期之外而未列出；另有 {m} 条没有日期，无法归入。'))
+I18N['innovator'].update(dict(cc_unused='{total} 条勾选记录中有 {n} 条没有可读全文，未被使用：{list}。下面的概念只基于已读取的记录。'))
+
+I18N['innovator'].update(dict(tk_no_model='模型未绑定到此次部署，因此没有写入任何内容。', tk_model_failed='模型调用失败，因此没有写入任何内容。', tk_incomplete_detail='回答太短：{parts} 个部件、{steps} 个装配步骤，至少需要 3 个部件和 6 个步骤。', tk_unreadable='模型的回答格式本页无法读取。'))
+
+I18N['innovator'].update(dict(cc_img_placeholder='免费图像服务返回的是限额提示而不是图片，所以这里保留标注示意图。请一分钟后再试。'))
+
+I18N['innovator'].update(dict(none_but_failed='没有返回任何记录，且有 {n} 个来源没有响应：{list}。这并不表示不存在相关内容。', reason_rate_limited='免费每日额度已用完', reason_timeout='响应太慢', reason_upstream='返回了错误', reason_request='无法连接', reason_unknown='没有响应'))
+
+I18N['innovator'].update(dict(tk_clear='清空', tk_cleared='已清空。请用你自己的话重新开始。'))
+
+I18N['innovator'].update(dict(tk_cited='来自你勾选的记录：'))
+
+I18N['innovator'].update(dict(tk_grounded='基于你勾选的 {n} 条记录（{s}）。', tk_general='一般对话：没有勾选记录，因此这里的内容不基于任何来源。请在“来源”中勾选记录。', tk_no_register='未注明来源', type_journal='期刊论文', type_proc='会议论文', type_chapter='书籍章节', type_preprint='预印本'))
+
+I18N['innovator'].update(dict(tk_grounded_one='基于你勾选的那一条记录（{s}）。', tk_render_failed='回复已到达，但无法显示。请重试。'))
+
+I18N['innovator'].update(dict(iv_window='有 {n} 条记录因日期在你选择的日期之外而未列出；另有 {m} 条没有日期，无法归入。'))
+
+
+I18N['innovator'].update(dict(iv_patents_head='专利', iv_state_present='主管局的记录中有这一条，且其文本可以读取。', iv_state_unreadable='主管局的记录中有这一条，但其权利要求或摘要无法读取。', iv_state_withdrawn='该公布已被撤回，因此对现有技术状况没有任何说明。', iv_state_number_unused='该号码从未使用，其后没有公布。', iv_state_document_missing='记录中有这一条，但没有其文件，因此无法读取任何内容。', iv_state_snapshot_miss='该日期的快照中没有这一条：这是快照中的缺失，而不是记录不存在。', iv_state_timeout='主管局对该条未作回应，因此对它一无所知。'))
+
+I18N['innovator'].update(dict(cc_evidence_none='勾选一条记录，即可看到工作室将使用的证据。'))
+
+I18N['innovator'].update(dict(iv_disclose_short='尚未发送任何内容。请先阅读上方会离开此页的内容，然后勾选方框。'))
+
+I18N['innovator'].update(dict(cc_model_timeout='模型没有及时回应，因此没有写出任何内容。你的记录仍处于勾选状态；请再运行一次。', cc_model_failed='模型在撰写时失败，因此没有写出任何内容。请再运行一次。'))

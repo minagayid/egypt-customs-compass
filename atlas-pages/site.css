@@ -633,3 +633,16 @@ html[data-theme="dark"] .fixture-banner { background: #2a2318; border-color: #7a
 .tk-part-name { margin: 0; font-weight: 600; }
 .tk-part-meta { margin: 0.1rem 0 0; font-size: 0.82rem; color: var(--muted, #5b6472); overflow-wrap: anywhere; }
 .tk-part-role { margin: 0.2rem 0 0; font-size: 0.88rem; }
+/* Innovator reads as three places, the way a research notebook does: the sources
+   you collected, the conversation about them, and the studio where the concepts
+   are made. One tab shows at a time on a phone. */
+.iv-tabs{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.iv-tabbtn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.iv-tabbtn:hover{border-color:var(--accent);color:var(--accent-ink)}
+.iv-tabbtn[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.iv-pane[hidden]{display:none}
+.iv-pane{min-width:0}
+.tk-cited{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.tk-cited a{color:var(--accent-ink)}
+.prov{font-size:12.5px;color:var(--muted)}
+#tk-mode{font-size:13px}

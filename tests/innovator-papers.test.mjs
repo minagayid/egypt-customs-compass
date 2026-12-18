@@ -91,7 +91,7 @@ test('arXiv is a keyless source: its Atom entries become rows with their own ids
   const params = validatePaperSearch({ query: 'passive radiative cooling paint' });
   const url = arxivUrl(params);
   assert.equal(url.hostname, 'export.arxiv.org');
-  assert.equal(url.searchParams.get('search_query'), 'all:passive radiative cooling paint');
+  assert.equal(url.searchParams.get('search_query'), 'all:passive AND all:radiative AND all:cooling AND all:paint');
 
   const row = arxivRow(atomEntry('2304.01234', 'Cooling paint on steel').replace(/<entry>|<\/entry>/g, ''));
   assert.equal(row.id, 'arxiv:2304.01234');
@@ -220,6 +220,21 @@ test('a page carries each source own total and its own status; a failure never r
   assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed']);
 });
 
+test('arXiv is asked in the terms the page offers, not one loose match', async () => {
+  const { arxivUrl } = await import('../functions/_lib/innovator-papers.mjs');
+  const plain = new URL(arxivUrl({ query: 'mango dryer', page: 1, perPage: 50 }));
+  assert.match(plain.searchParams.get('search_query'), /all:mango AND all:dryer/);
+  assert.equal(plain.searchParams.get('sortBy'), 'relevance');
+
+  const dated = new URL(arxivUrl({ query: 'mango dryer', page: 1, perPage: 50, from: '2020-01-01', to: '2024-12-31', sort: 'old' }));
+  assert.match(dated.searchParams.get('search_query'), /submittedDate:\[202001010000 TO 202412312359\]/);
+  assert.equal(dated.searchParams.get('sortBy'), 'submittedDate');
+  assert.equal(dated.searchParams.get('sortOrder'), 'ascending');
+
+  const titled = new URL(arxivUrl({ query: 'mango dryer', page: 1, perPage: 50, mode: 'title' }));
+  assert.match(titled.searchParams.get('search_query'), /^ti:mango AND ti:dryer/);
+});
+
 test('the chosen dates apply to every row, boundary day included and undated rows counted', async () => {
   const { applyDateWindow } = await import('../functions/_lib/innovator-papers.mjs');
   const rows = [
@@ -232,15 +247,20 @@ test('the chosen dates apply to every row, boundary day included and undated row
   const out = applyDateWindow(rows, { from: '2019-01-01', to: '2020-12-31' });
   const titles = out.rows.map((r) => r.title);
   assert.ok(titles.includes('cutoff day'), 'a record dated the cutoff day stays');
-  assert.ok(titles.includes('year only, inside'));
+  assert.ok(titles.includes('year only, inside'), 'a year-only date inside the window stays');
   assert.ok(!titles.includes('one day later'), 'one day past the cutoff is dropped');
-  assert.ok(!titles.includes('no date'));
+  assert.ok(!titles.includes('no date'), 'an undated record is not shown as inside a window');
   assert.equal(out.dateDropped, 1);
   assert.equal(out.noDateDropped, 1);
-  assert.equal(applyDateWindow(rows, {}).rows.length, rows.length);
+
+  const none = applyDateWindow(rows, {});
+  assert.equal(none.rows.length, rows.length, 'with no window nothing is dropped');
 });
 
 test('a provider that ignores the date cannot leak a record past the cutoff', async () => {
+  /* arXiv is asked for a date range, and here it answers with a 2026 entry anyway,
+     which is what the live register did under a 2020 cutoff. The combined filter
+     has to hold whatever the provider does. */
   const data = await searchPapers(validatePaperSearch({ query: 'solar dryer', to: '2020-12-31' }), async (u) => {
     if (u.hostname === 'export.arxiv.org') {
       return new Response(atomBody([
@@ -248,10 +268,10 @@ test('a provider that ignores the date cannot leak a record past the cutoff', as
         atomEntry('2601.00002', 'Past the cutoff', '2026-11-08T00:00:00Z'),
       ], 2), { headers: { 'content-type': 'application/atom+xml' } });
     }
-    return Response.json({}, { status: 429 });
+    return json({}, 429);
   });
   const dates = data.rows.map((r) => r.date);
-  assert.ok(dates.includes('2020-12-31'));
-  assert.ok(!dates.some((d) => d > '2020-12-31'));
+  assert.ok(dates.includes('2020-12-31'), 'the cutoff day stays');
+  assert.ok(!dates.some((d) => d > '2020-12-31'), 'nothing after the cutoff is shown');
   assert.equal(data.dateDropped, 1);
 });
