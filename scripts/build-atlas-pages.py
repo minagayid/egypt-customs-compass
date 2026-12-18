@@ -2395,105 +2395,6 @@ I18N['customs']['zh-hans'].update(dict(
 ))
 
 
-# --- ProCAD page copy, the owner's corrected strings for all eight languages ---
-# units_line and reset_btn are the page markup; reset is the announcement; the rest are read by procad.js.
-I18N['procad']['en'].update(dict(
-    units='millimetres assumed — an STL carries no units',
-    reset='Reset view and slice',
-    reset_done='View and slice reset.',
-    verify='Run the benchmark on known shapes',
-    verify_title='Benchmark: shapes with an exact answer',
-    verify_note="This tests the page's own arithmetic against two shapes whose answer is exact: a 20 mm cube and a 10 mm sphere. It says nothing about the accuracy of a file you open.",
-    scale_small='This mesh measures {x} mm across, which usually means it is in metres rather than millimetres. The numbers here are in the units the file carries, not millimetres of a tooth.',
-    scale_large='This mesh measures {x} mm across, which is larger than any dental part; check whether the file is in another unit.',
-    export_units='Units: millimetres assumed. An STL carries no units, so a mesh modelled in another unit gives wrong areas and volumes.',
-    export_bench='Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.',
-))
-I18N['procad']['ar'].update(dict(
-    units='افتراض المليمتر — ملف STL مفيهوش وحدة',
-    reset='أعد الضبط للعرض والقطع',
-    reset_done='اترجع العرض والقطع.',
-    verify='شغّل المقارنة على أشكال معروفة',
-    verify_title='مقارنة: أشكال إجابتها مضبوطة',
-    verify_note='ده بيختبر حساب الصفحة نفسها على شكلين إجابتهم مضبوطة: مكعب ٢٠ مم وكورة نصف قطرها ١٠ مم. مش بيقول حاجة عن دقة أي ملف تفتحه.',
-    scale_small='المجسم ده أكبر عرض فيه {x} مم، وده غالبًا معناه إن الملف بالمتر مش بالمليمتر. الأرقام هنا بالوحدة اللي في الملف، مش بمليمترات سنة.',
-    scale_large='المجسم ده أكبر عرض فيه {x} مم، وده أكبر من أي جزء من الأسنان؛ شوف إذا كان الملف بوحدة تانية.',
-    export_units='الوحدات: افتراض المليمتر. ملف STL مفيهوش وحدة، فأي مجسم معمول بوحدة تانية هيطلع مساحات وأحجام غلط.',
-    export_bench='مقارنة الحساب: معمولة بشكل منفصل على مكعب ٢٠ مم وكورة نصف قطرها ١٠ مم، إجابتهم مضبوطة. ده بيختبر الصفحة، مش الملف ده.',
-))
-I18N['procad']['de'].update(dict(
-    units='Millimeter angenommen — eine STL-Datei trägt keine Einheit',
-    reset='Ansicht und Schnitt zurücksetzen',
-    reset_done='Ansicht und Schnitt zurückgesetzt.',
-    verify='Den Benchmark an bekannten Formen laufen lassen',
-    verify_title='Benchmark: Formen mit exaktem Ergebnis',
-    verify_note='Das prüft die Rechnung der Seite selbst an zwei Formen mit exaktem Ergebnis: ein Würfel mit 20 mm Kantenlänge und eine Kugel mit 10 mm Radius. Über die Genauigkeit einer Datei, die du öffnest, sagt es nichts.',
-    scale_small='Dieses Netz misst {x} mm in der größten Ausdehnung. Das heißt meist, es ist in Metern statt in Millimetern modelliert. Die Zahlen hier stehen in den Einheiten der Datei, nicht in Millimetern eines Zahns.',
-    scale_large='Dieses Netz misst {x} mm in der größten Ausdehnung und ist damit größer als jedes Zahnteil; prüfe, ob die Datei in einer anderen Einheit vorliegt.',
-    export_units='Einheiten: Millimeter angenommen. Eine STL-Datei trägt keine Einheit; ein in einer anderen Einheit modelliertes Netz ergibt falsche Flächen und Volumen.',
-    export_bench='Rechen-Benchmark: getrennt geprüft an einem 20-mm-Würfel und einer Kugel mit 10 mm Radius, wo das Ergebnis exakt ist. Das prüft die Seite, nicht diese Datei.',
-))
-I18N['procad']['es'].update(dict(
-    units='milímetros supuestos — un STL no lleva unidades',
-    reset='Reiniciar la vista y el corte',
-    reset_done='Vista y corte reiniciados.',
-    verify='Ejecutar la prueba con formas conocidas',
-    verify_title='Prueba: formas con respuesta exacta',
-    verify_note='Esto prueba el cálculo de la propia página con dos formas cuya respuesta es exacta: un cubo de 20 mm de lado y una esfera de 10 mm de radio. No dice nada sobre la exactitud de un archivo que abras.',
-    scale_small='Esta malla mide {x} mm en su mayor dimensión, lo que suele significar que está en metros y no en milímetros. Las cifras de aquí están en las unidades del archivo, no en milímetros de un diente.',
-    scale_large='Esta malla mide {x} mm en su mayor dimensión, más que cualquier pieza dental; comprueba si el archivo está en otra unidad.',
-    export_units='Unidades: milímetros supuestos. Un STL no lleva unidades, así que una malla modelada en otra unidad da áreas y volúmenes falsos.',
-    export_bench='Prueba aritmética: comprobada aparte con un cubo de 20 mm y una esfera de 10 mm de radio, donde la respuesta es exacta. Eso prueba la página, no este archivo.',
-))
-I18N['procad']['fr'].update(dict(
-    units="millimètres supposés — un STL ne porte pas d'unité",
-    reset='Réinitialiser la vue et la coupe',
-    reset_done='Vue et coupe réinitialisées.',
-    verify='Lancer le test sur des formes connues',
-    verify_title='Test : formes à résultat exact',
-    verify_note="Ceci teste le calcul de la page sur deux formes dont le résultat est exact : un cube de 20 mm de côté et une sphère de 10 mm de rayon. Cela ne dit rien de la précision d'un fichier que vous ouvrez.",
-    scale_small="Ce maillage mesure {x} mm dans sa plus grande dimension, ce qui veut dire en général qu'il est en mètres et non en millimètres. Les chiffres ici sont dans l'unité du fichier, pas en millimètres d'une dent.",
-    scale_large="Ce maillage mesure {x} mm dans sa plus grande dimension, plus grand que n'importe quelle pièce dentaire ; vérifiez si le fichier est dans une autre unité.",
-    export_units="Unités : millimètres supposés. Un STL ne porte pas d'unité ; un maillage modélisé dans une autre unité donne des surfaces et des volumes faux.",
-    export_bench='Test arithmétique : vérifié séparément sur un cube de 20 mm et une sphère de 10 mm de rayon, où le résultat est exact. Cela teste la page, pas ce fichier.',
-))
-I18N['procad']['ru'].update(dict(
-    units='предполагаются миллиметры — STL не несёт единиц',
-    reset='Сбросить вид и срез',
-    reset_done='Вид и срез сброшены.',
-    verify='Запустить проверку на известных формах',
-    verify_title='Проверка: формы с точным ответом',
-    verify_note='Это проверяет собственный расчёт страницы на двух формах с точным ответом: куб с ребром 20 мм и сфера радиусом 10 мм. О точности файла, который вы откроете, это не говорит ничего.',
-    scale_small='Наибольший размер этой сетки — {x} мм, и это обычно значит, что она в метрах, а не в миллиметрах. Числа здесь в тех единицах, что в файле, а не в миллиметрах зуба.',
-    scale_large='Наибольший размер этой сетки — {x} мм, это больше любой зубной детали; проверьте, не в другой ли единице файл.',
-    export_units='Единицы: предполагаются миллиметры. STL не несёт единиц, поэтому сетка, построенная в другой единице, даёт неверные площади и объёмы.',
-    export_bench='Проверка арифметики: отдельно, на кубе с ребром 20 мм и сфере радиусом 10 мм, где ответ точный. Это проверяет страницу, а не этот файл.',
-))
-I18N['procad']['hi'].update(dict(
-    units='मिलीमीटर माने गए हैं — STL फ़ाइल में कोई इकाई नहीं होती',
-    reset='दृश्य और कट रीसेट करें',
-    reset_done='दृश्य और कट रीसेट हो गए।',
-    verify='ज्ञात आकृतियों पर बेंचमार्क चलाएँ',
-    verify_title='बेंचमार्क: जिन आकृतियों का उत्तर सटीक है',
-    verify_note='यह पृष्ठ के अपने गणित को दो आकृतियों पर जाँचता है जिनका उत्तर सटीक है: 20 मिमी का घन और 10 मिमी त्रिज्या का गोला। आप जो फ़ाइल खोलते हैं उसकी सटीकता के बारे में यह कुछ नहीं कहता।',
-    scale_small='इस मेश का सबसे बड़ा फैलाव {x} मिमी है, जिसका आम मतलब है कि यह मीटर में है, मिलीमीटर में नहीं। यहाँ के अंक फ़ाइल की इकाई में हैं, दाँत के मिलीमीटर में नहीं।',
-    scale_large='इस मेश का सबसे बड़ा फैलाव {x} मिमी है, जो किसी भी दंत भाग से बड़ा है; देखें कि फ़ाइल किसी दूसरी इकाई में तो नहीं।',
-    export_units='इकाइयाँ: मिलीमीटर माने गए हैं। STL में कोई इकाई नहीं होती, इसलिए किसी दूसरी इकाई में बना मेश ग़लत क्षेत्रफल और आयतन देता है।',
-    export_bench='गणित का बेंचमार्क: 20 मिमी के घन और 10 मिमी त्रिज्या के गोले पर अलग से जाँचा गया, जहाँ उत्तर सटीक है। यह पृष्ठ को जाँचता है, इस फ़ाइल को नहीं।',
-))
-I18N['procad']['zh-hans'].update(dict(
-    units='按毫米假定 — STL 文件不带单位',
-    reset='重置视图和切片',
-    reset_done='视图和切片已重置。',
-    verify='在已知形状上运行基准检验',
-    verify_title='基准：答案精确的形状',
-    verify_note='这项检验用两个答案精确的形状来测试页面自身的计算：边长 20 毫米的立方体和半径 10 毫米的球。它并不说明你打开的文件有多准确。',
-    scale_small='这个网格最大尺寸为 {x} 毫米，通常说明文件用的是米而不是毫米。这里的数字用的是文件自带的单位，不是牙齿的毫米。',
-    scale_large='这个网格最大尺寸为 {x} 毫米，比任何牙科部件都大；请检查文件是否用了别的单位。',
-    export_units='单位：按毫米假定。STL 文件不带单位，因此用其他单位建模的网格会得出错误的面积和体积。',
-    export_bench='算术基准：另在边长 20 毫米的立方体和半径 10 毫米的球上检验，答案精确。这检验的是页面，不是这个文件。',
-))
-
 ROUTES = tuple(pref(lang) + '/' for lang in LANGS) + tuple(
     pref(lang) + '/%s/' % key for lang in LANGS
     for key in ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'dentaloop', 'sources')
@@ -2795,4 +2696,103 @@ I18N['customs']['zh-hans'].update(dict(
     su_no_add='该行是有条件的候选：其税率只适用于其描述所指的货物，本页没有相关证明。它不会加入清单。请交给报关行。',
     su_published_prefix='该行公布的税率，未适用：',
     sheet_none='本次解读没有未完成的事项。',
+))
+
+# --- ProCAD page copy, the owner's corrected strings for all eight languages ---
+# units_line and reset_btn are the page markup; reset is the announcement; the rest are read by procad.js.
+I18N['procad']['en'].update(dict(
+    units='millimetres assumed — an STL carries no units',
+    reset='Reset view and slice',
+    reset_done='View and slice reset.',
+    verify='Run the benchmark on known shapes',
+    verify_title='Benchmark: shapes with an exact answer',
+    verify_note="This tests the page's own arithmetic against two shapes whose answer is exact: a 20 mm cube and a 10 mm sphere. It says nothing about the accuracy of a file you open.",
+    scale_small='This mesh measures {x} mm across, which usually means it is in metres rather than millimetres. The numbers here are in the units the file carries, not millimetres of a tooth.',
+    scale_large='This mesh measures {x} mm across, which is larger than any dental part; check whether the file is in another unit.',
+    export_units='Units: millimetres assumed. An STL carries no units, so a mesh modelled in another unit gives wrong areas and volumes.',
+    export_bench='Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.',
+))
+I18N['procad']['ar'].update(dict(
+    units='افتراض المليمتر — ملف STL مفيهوش وحدة',
+    reset='أعد الضبط للعرض والقطع',
+    reset_done='اترجع العرض والقطع.',
+    verify='شغّل المقارنة على أشكال معروفة',
+    verify_title='مقارنة: أشكال إجابتها مضبوطة',
+    verify_note='ده بيختبر حساب الصفحة نفسها على شكلين إجابتهم مضبوطة: مكعب ٢٠ مم وكورة نصف قطرها ١٠ مم. مش بيقول حاجة عن دقة أي ملف تفتحه.',
+    scale_small='المجسم ده أكبر عرض فيه {x} مم، وده غالبًا معناه إن الملف بالمتر مش بالمليمتر. الأرقام هنا بالوحدة اللي في الملف، مش بمليمترات سنة.',
+    scale_large='المجسم ده أكبر عرض فيه {x} مم، وده أكبر من أي جزء من الأسنان؛ شوف إذا كان الملف بوحدة تانية.',
+    export_units='الوحدات: افتراض المليمتر. ملف STL مفيهوش وحدة، فأي مجسم معمول بوحدة تانية هيطلع مساحات وأحجام غلط.',
+    export_bench='مقارنة الحساب: معمولة بشكل منفصل على مكعب ٢٠ مم وكورة نصف قطرها ١٠ مم، إجابتهم مضبوطة. ده بيختبر الصفحة، مش الملف ده.',
+))
+I18N['procad']['de'].update(dict(
+    units='Millimeter angenommen — eine STL-Datei trägt keine Einheit',
+    reset='Ansicht und Schnitt zurücksetzen',
+    reset_done='Ansicht und Schnitt zurückgesetzt.',
+    verify='Den Benchmark an bekannten Formen laufen lassen',
+    verify_title='Benchmark: Formen mit exaktem Ergebnis',
+    verify_note='Das prüft die Rechnung der Seite selbst an zwei Formen mit exaktem Ergebnis: ein Würfel mit 20 mm Kantenlänge und eine Kugel mit 10 mm Radius. Über die Genauigkeit einer Datei, die du öffnest, sagt es nichts.',
+    scale_small='Dieses Netz misst {x} mm in der größten Ausdehnung. Das heißt meist, es ist in Metern statt in Millimetern modelliert. Die Zahlen hier stehen in den Einheiten der Datei, nicht in Millimetern eines Zahns.',
+    scale_large='Dieses Netz misst {x} mm in der größten Ausdehnung und ist damit größer als jedes Zahnteil; prüfe, ob die Datei in einer anderen Einheit vorliegt.',
+    export_units='Einheiten: Millimeter angenommen. Eine STL-Datei trägt keine Einheit; ein in einer anderen Einheit modelliertes Netz ergibt falsche Flächen und Volumen.',
+    export_bench='Rechen-Benchmark: getrennt geprüft an einem 20-mm-Würfel und einer Kugel mit 10 mm Radius, wo das Ergebnis exakt ist. Das prüft die Seite, nicht diese Datei.',
+))
+I18N['procad']['es'].update(dict(
+    units='milímetros supuestos — un STL no lleva unidades',
+    reset='Reiniciar la vista y el corte',
+    reset_done='Vista y corte reiniciados.',
+    verify='Ejecutar la prueba con formas conocidas',
+    verify_title='Prueba: formas con respuesta exacta',
+    verify_note='Esto prueba el cálculo de la propia página con dos formas cuya respuesta es exacta: un cubo de 20 mm de lado y una esfera de 10 mm de radio. No dice nada sobre la exactitud de un archivo que abras.',
+    scale_small='Esta malla mide {x} mm en su mayor dimensión, lo que suele significar que está en metros y no en milímetros. Las cifras de aquí están en las unidades del archivo, no en milímetros de un diente.',
+    scale_large='Esta malla mide {x} mm en su mayor dimensión, más que cualquier pieza dental; comprueba si el archivo está en otra unidad.',
+    export_units='Unidades: milímetros supuestos. Un STL no lleva unidades, así que una malla modelada en otra unidad da áreas y volúmenes falsos.',
+    export_bench='Prueba aritmética: comprobada aparte con un cubo de 20 mm y una esfera de 10 mm de radio, donde la respuesta es exacta. Eso prueba la página, no este archivo.',
+))
+I18N['procad']['fr'].update(dict(
+    units="millimètres supposés — un STL ne porte pas d'unité",
+    reset='Réinitialiser la vue et la coupe',
+    reset_done='Vue et coupe réinitialisées.',
+    verify='Lancer le test sur des formes connues',
+    verify_title='Test : formes à résultat exact',
+    verify_note="Ceci teste le calcul de la page sur deux formes dont le résultat est exact : un cube de 20 mm de côté et une sphère de 10 mm de rayon. Cela ne dit rien de la précision d'un fichier que vous ouvrez.",
+    scale_small="Ce maillage mesure {x} mm dans sa plus grande dimension, ce qui veut dire en général qu'il est en mètres et non en millimètres. Les chiffres ici sont dans l'unité du fichier, pas en millimètres d'une dent.",
+    scale_large="Ce maillage mesure {x} mm dans sa plus grande dimension, plus grand que n'importe quelle pièce dentaire ; vérifiez si le fichier est dans une autre unité.",
+    export_units="Unités : millimètres supposés. Un STL ne porte pas d'unité ; un maillage modélisé dans une autre unité donne des surfaces et des volumes faux.",
+    export_bench='Test arithmétique : vérifié séparément sur un cube de 20 mm et une sphère de 10 mm de rayon, où le résultat est exact. Cela teste la page, pas ce fichier.',
+))
+I18N['procad']['ru'].update(dict(
+    units='предполагаются миллиметры — STL не несёт единиц',
+    reset='Сбросить вид и срез',
+    reset_done='Вид и срез сброшены.',
+    verify='Запустить проверку на известных формах',
+    verify_title='Проверка: формы с точным ответом',
+    verify_note='Это проверяет собственный расчёт страницы на двух формах с точным ответом: куб с ребром 20 мм и сфера радиусом 10 мм. О точности файла, который вы откроете, это не говорит ничего.',
+    scale_small='Наибольший размер этой сетки — {x} мм, и это обычно значит, что она в метрах, а не в миллиметрах. Числа здесь в тех единицах, что в файле, а не в миллиметрах зуба.',
+    scale_large='Наибольший размер этой сетки — {x} мм, это больше любой зубной детали; проверьте, не в другой ли единице файл.',
+    export_units='Единицы: предполагаются миллиметры. STL не несёт единиц, поэтому сетка, построенная в другой единице, даёт неверные площади и объёмы.',
+    export_bench='Проверка арифметики: отдельно, на кубе с ребром 20 мм и сфере радиусом 10 мм, где ответ точный. Это проверяет страницу, а не этот файл.',
+))
+I18N['procad']['hi'].update(dict(
+    units='मिलीमीटर माने गए हैं — STL फ़ाइल में कोई इकाई नहीं होती',
+    reset='दृश्य और कट रीसेट करें',
+    reset_done='दृश्य और कट रीसेट हो गए।',
+    verify='ज्ञात आकृतियों पर बेंचमार्क चलाएँ',
+    verify_title='बेंचमार्क: जिन आकृतियों का उत्तर सटीक है',
+    verify_note='यह पृष्ठ के अपने गणित को दो आकृतियों पर जाँचता है जिनका उत्तर सटीक है: 20 मिमी का घन और 10 मिमी त्रिज्या का गोला। आप जो फ़ाइल खोलते हैं उसकी सटीकता के बारे में यह कुछ नहीं कहता।',
+    scale_small='इस मेश का सबसे बड़ा फैलाव {x} मिमी है, जिसका आम मतलब है कि यह मीटर में है, मिलीमीटर में नहीं। यहाँ के अंक फ़ाइल की इकाई में हैं, दाँत के मिलीमीटर में नहीं।',
+    scale_large='इस मेश का सबसे बड़ा फैलाव {x} मिमी है, जो किसी भी दंत भाग से बड़ा है; देखें कि फ़ाइल किसी दूसरी इकाई में तो नहीं।',
+    export_units='इकाइयाँ: मिलीमीटर माने गए हैं। STL में कोई इकाई नहीं होती, इसलिए किसी दूसरी इकाई में बना मेश ग़लत क्षेत्रफल और आयतन देता है।',
+    export_bench='गणित का बेंचमार्क: 20 मिमी के घन और 10 मिमी त्रिज्या के गोले पर अलग से जाँचा गया, जहाँ उत्तर सटीक है। यह पृष्ठ को जाँचता है, इस फ़ाइल को नहीं।',
+))
+I18N['procad']['zh-hans'].update(dict(
+    units='按毫米假定 — STL 文件不带单位',
+    reset='重置视图和切片',
+    reset_done='视图和切片已重置。',
+    verify='在已知形状上运行基准检验',
+    verify_title='基准：答案精确的形状',
+    verify_note='这项检验用两个答案精确的形状来测试页面自身的计算：边长 20 毫米的立方体和半径 10 毫米的球。它并不说明你打开的文件有多准确。',
+    scale_small='这个网格最大尺寸为 {x} 毫米，通常说明文件用的是米而不是毫米。这里的数字用的是文件自带的单位，不是牙齿的毫米。',
+    scale_large='这个网格最大尺寸为 {x} 毫米，比任何牙科部件都大；请检查文件是否用了别的单位。',
+    export_units='单位：按毫米假定。STL 文件不带单位，因此用其他单位建模的网格会得出错误的面积和体积。',
+    export_bench='算术基准：另在边长 20 毫米的立方体和半径 10 毫米的球上检验，答案精确。这检验的是页面，不是这个文件。',
 ))
