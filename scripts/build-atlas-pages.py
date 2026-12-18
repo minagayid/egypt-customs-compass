@@ -1588,7 +1588,7 @@ def project_page(lang, p):
 
 # ---------------------------------------------------------------- sources page
 SOURCES = {
- 'en': dict(h1='Where the data comes from', lede='Every live figure on this site comes from one of the sources below. Read dates are the dates the pages were checked, not the date the source last changed. Two of them are not registers: the model that writes the concepts, and the tariff files the Customs page prices against.',
+ 'en': dict(h1='Where the data comes from', lede='Every live figure on this site comes from one of the sources below. Read dates are the dates the pages were checked, not the date the source last changed. Three of them are not registers: the model that writes the concepts, the image service that draws the illustrations, and the tariff files the Customs page prices against.',
    th=['Source', 'Used for', 'Access', 'Checked'],
    rows=[
     ('Crossref REST API', 'Paper search on Innovator', 'api.crossref.org/works, no key', '17 Dec 2026', 'https://api.crossref.org/works'),
@@ -1596,6 +1596,7 @@ SOURCES = {
     ('arXiv API', 'Preprints on Innovator, so a search still answers when OpenAlex is out of budget', 'export.arxiv.org/api/query, no key', '17 Dec 2026', 'https://info.arxiv.org/help/api/index.html'),
     ('Europe PMC', 'Full text and figures behind a concept, where an open-access copy exists', 'ebi.ac.uk/europepmc/webservices/rest, no key', '17 Dec 2026', 'https://europepmc.org/'),
     ('Cloudflare Workers AI', 'The model that writes the concepts and the conversation on Innovator. Not a register: it is the model, and it runs on the deployment\u2019s own binding, no card', 'llama-3.3-70b-instruct, Workers AI binding', '17 Dec 2026', 'https://developers.cloudflare.com/workers-ai/'),
+    ('Pollinations image service', 'The pictures on Innovator when the deployment\u2019s own image model does not answer. Not a register: it draws an illustration from the concept\u2019s own parts, and the page says so on every figure', 'image.pollinations.ai, no key, one image every 45 seconds per network', '18 Dec 2026', 'https://pollinations.ai/'),
     ('UniProt REST API', 'Human protein records on GenoPedia', 'rest.uniprot.org/uniprotkb, no key', '17 Dec 2026', 'https://www.uniprot.org/help/api'),
     ('PDB', 'Experimental structures on GenoPedia, read through its own gate', 'rcsb.org, no key', '17 Dec 2026', 'https://www.rcsb.org/'),
     ('AlphaFold DB', 'Predicted structures on GenoPedia, read through its own gate', 'alphafold.ebi.ac.uk, no key', '17 Dec 2026', 'https://alphafold.ebi.ac.uk/'),
@@ -1611,7 +1612,7 @@ SOURCES = {
    notes=['Two small server functions exist: the clinician case service, and a tariff lookup proxy that the duty reference page uses. The customs search uses neither; your browser reads the published tariff files under /data/tariffs/ directly, so no proxy sees the code you look up.',
      'Patent registers need a registered key. Rather than fake a search, the Innovator page links to the public register and says patents are not searched.', 'OpenAlex answers only while the free daily budget shared per network lasts. A free key would give it its own budget, and that needs an account, so it is a decision rather than a fix.'],
    back='All projects'),
- 'ar': dict(h1='البيانات جاية منين', lede='كل رقم حي في الموقع ده جاي من واحد من المصادر دي. تواريخ القراءة هي تواريخ فحص الصفحات، مش تاريخ آخر تعديل في المصدر. اتنين منهم مش سجلات: الموديل اللي بيكتب الأفكار، وملفات التعريفة اللي صفحة الجمارك بتحسب بيها.',
+ 'ar': dict(h1='البيانات جاية منين', lede='كل رقم حي في الموقع ده جاي من واحد من المصادر دي. تواريخ القراءة هي تواريخ فحص الصفحات، مش تاريخ آخر تعديل في المصدر. تلاتة منهم مش سجلات: الموديل اللي بيكتب الأفكار، وخدمة الصور اللي بترسم الرسومات، وملفات التعريفة اللي صفحة الجمارك بتحسب بيها.',
    th=['المصدر', 'بيستخدم في', 'الوصول', 'اتفحص في'],
    rows=[
     ('واجهة Crossref', 'بحث الأبحاث في Innovator', 'api.crossref.org/works، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://api.crossref.org/works'),
@@ -1619,6 +1620,7 @@ SOURCES = {
     ('واجهة arXiv', 'أبحاث مبدئية (preprints) في Innovator، عشان البحث يفضل يجاوب لما OpenAlex تخلص حصته', 'export.arxiv.org/api/query، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://info.arxiv.org/help/api/index.html'),
     ('Europe PMC', 'النص الكامل والصور اللي الفكرة بتتبني عليها، لو فيه نسخة مفتوحة', 'ebi.ac.uk/europepmc/webservices/rest، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://europepmc.org/'),
     ('Cloudflare Workers AI', 'الموديل اللي بيكتب الأفكار والمحادثة في Innovator. مش سجل بيانات: ده الموديل نفسه، وبيشتغل على ربط النشر، من غير كارت', 'llama-3.3-70b-instruct على Workers AI', '١٧ ديسمبر ٢٠٢٦', 'https://developers.cloudflare.com/workers-ai/'),
+    ('خدمة صور Pollinations', 'الصور في Innovator لما موديل الصور بتاع النشر مجاوبش. مش سجل بيانات: بترسم رسمة توضيحية من أجزاء الفكرة نفسها، والصفحة بتقول ده على كل صورة', 'image.pollinations.ai، من غير مفتاح، صورة كل ٤٥ ثانية لكل شبكة', '١٨ ديسمبر ٢٠٢٦', 'https://pollinations.ai/'),
     ('واجهة UniProt', 'سجلات بروتين الإنسان في GenoPedia', 'rest.uniprot.org/uniprotkb، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://www.uniprot.org/help/api'),
     ('PDB', 'التراكيب التجريبية في GenoPedia، بتتقري من بوابتها', 'rcsb.org، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://www.rcsb.org/'),
     ('AlphaFold DB', 'التراكيب المتوقعة في GenoPedia، بتتقري من بوابتها', 'alphafold.ebi.ac.uk، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://alphafold.ebi.ac.uk/'),
