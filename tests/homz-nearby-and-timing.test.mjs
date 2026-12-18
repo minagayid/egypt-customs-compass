@@ -5,13 +5,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { askLocation, locationMessage, locationReason, placeQuery } from '../atlas-homz/homzdoctor/nearby-ui.mjs';
+import { askLocation, locationMessage, locationReason, nearbyPanelHtml, nearbyView, placeQuery } from '../atlas-homz/homzdoctor/nearby-ui.mjs';
 
 // render.js reads the document language at import time, so the document exists
 // before it is loaded.
 globalThis.document = { documentElement: { lang: 'en' } };
-const { detailsGivenText, renderCase } = await import('../atlas-homz/homzdoctor/render.js');
+const { detailsMissingText, renderCase } = await import('../atlas-homz/homzdoctor/render.js');
 const { onRequestPost: createCase } = await import('../functions/api/homz/cases.js');
+const { onRequestGet: nearbyRoute } = await import('../functions/api/homz/nearby.js');
+const { insideCountry, countryCode } = await import('../functions/api/homz/geo.mjs');
 
 const never = () => new Promise(() => {});
 
@@ -84,28 +86,36 @@ test('the place field is rendered with the emergency actions, not only after a f
 /* ------------------------------------------------------- the detail count */
 
 test('a case with nothing missing says so, in both languages', () => {
-  assert.equal(detailsGivenText(9, 9, 'en'), 'Every detail is given');
-  assert.equal(detailsGivenText(9, 9, 'ar'), 'كل التفاصيل مكتوبة');
+  assert.equal(detailsMissingText(0, 9, 'en'), 'Nothing is missing');
+  assert.equal(detailsMissingText(0, 9, 'ar'), 'مفيش حاجة ناقصة');
 });
 
-test('the Arabic count uses Arabic-Indic digits and the right plural', () => {
-  const five = detailsGivenText(5, 9, 'ar');
-  assert.doesNotMatch(five, /[0-9]/, `Latin digits in an Arabic sentence: ${five}`);
-  assert.match(five, /تفاصيل/);
-  const twelve = detailsGivenText(12, 20, 'ar');
-  assert.match(twelve, /تفصيلة/, '11 and up take the singular');
-  assert.match(detailsGivenText(0, 9, 'ar'), /٩/);
+test('both languages count the same thing: what is still missing', () => {
+  assert.match(detailsMissingText(9, 9, 'en'), /9 of 9 details still to add/);
+  assert.match(detailsMissingText(9, 9, 'ar'), /٩/);
+  assert.doesNotMatch(detailsMissingText(9, 9, 'ar'), /[0-9]/, 'Latin digits in an Arabic sentence');
+});
+
+test('the Arabic noun takes the form the count requires', () => {
+  // 3 to 10 take the plural, 11 and up take the singular, and one and two are said
+  // without a counted noun at all.
+  assert.match(detailsMissingText(9, 9, 'ar'), /تفاصيل/);
+  assert.match(detailsMissingText(3, 9, 'ar'), /تفاصيل/);
+  assert.match(detailsMissingText(12, 20, 'ar'), /تفصيلة/);
+  assert.match(detailsMissingText(1, 9, 'ar'), /تفصيلة واحدة/);
+  assert.match(detailsMissingText(2, 9, 'ar'), /تفصيلتين/);
+  assert.doesNotMatch(detailsMissingText(9, 9, 'ar'), /تفصيلة/, 'nine is in the plural range');
 });
 
 test('a case that carries no completeness block claims no number', () => {
   const html = renderCase({ id: 'x', revision: 1, intake: { story: 'headache' }, labs: null, triage: { level: 'routine' } });
   assert.doesNotMatch(html, /0 of 9/, 'the counter invented a zero');
-  assert.doesNotMatch(html, /Every detail is given/);
+  assert.doesNotMatch(html, /Nothing is missing/);
 });
 
 test('the counter appears when there is something to count', () => {
   const html = renderCase({ id: 'x', revision: 1, intake: { story: 'headache' }, labs: null, triage: { level: 'routine' }, completeness: { filled: 3, total: 9, missing: ['labs'] } });
-  assert.match(html, /3 of 9 details given/);
+  assert.match(html, /1 of 9 details still to add/);
 });
 
 /* ------------------------------------------- the case before the lookup */
@@ -169,4 +179,123 @@ test('a pending check is shown as pending, with no medicine named', () => {
   });
   assert.match(html, /data-meds="pending"/);
   assert.doesNotMatch(html, /RxCUI/);
+});
+
+/* ------------------------------------- the panel that arrived and showed nothing */
+
+const goodAnswer = {
+  ok: true,
+  origin: { lat: 30.0389, lon: 31.2126, resolved_by: 'place name', name: 'الدقي' },
+  radius_km: 12,
+  places: [
+    { name: 'مستشفى الجلاء التعليمى', lat: 30.05, lon: 31.22, km: 3 },
+    { name: 'Finy', lat: 30.04, lon: 31.21, km: 0.3 },
+  ],
+  source: 'OpenStreetMap · Overpass',
+  caveat: 'Straight-line distance, not driving time. OpenStreetMap is not a hospital directory: a hospital missing from this list is a gap in the map, not a hospital that does not exist.',
+};
+
+test('a good nearby answer reaches the panel: name, distance and caveat', () => {
+  const view = nearbyView(goodAnswer, 'en', 'الدقي');
+  assert.equal(view.kind, 'places');
+  const html = nearbyPanelHtml(view, 'en');
+  assert.match(html, /مستشفى الجلاء التعليمى/, 'the place name is not in the panel');
+  assert.match(html, /0\.3 km/, 'the distance is not in the panel');
+  assert.match(html, /Straight-line distance, not driving time/, 'the caveat is not in the panel');
+  assert.match(html, /google\.com\/maps\/dir/, 'no way to get there');
+});
+
+test('the Arabic panel uses Arabic-Indic distances and keeps the caveat', () => {
+  const html = nearbyPanelHtml(nearbyView(goodAnswer, 'ar', 'الدقي'), 'ar');
+  assert.match(html, /٠٫٣ كم/, 'Arabic-Indic digits and the Arabic decimal separator');
+  assert.doesNotMatch(html, /Straight-line distance/);
+  assert.match(html, /الخط المستقيم/);
+});
+
+test('a failure reaches the panel as a sentence, never as an empty panel', () => {
+  const cases = [
+    { ok: false, error: 'no_hospitals_nearby', message: 'No hospitals came back within 12 km.' },
+    { ok: false, error: 'place_not_local' },
+    { ok: false, error: 'place_not_found' },
+    null,
+    { ok: true, places: [] },
+  ];
+  for (const answer of cases) {
+    const html = nearbyPanelHtml(nearbyView(answer, 'en', 'الدقي'), 'en');
+    assert.ok(html.length > 20, `empty panel for ${JSON.stringify(answer)}`);
+    assert.match(html, /data-bad="1"/);
+  }
+});
+
+test('the case view repaints the panel after it re-renders', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../atlas-homz/homzdoctor/app.js', import.meta.url), 'utf8');
+  const showCase = source.slice(source.indexOf('function showCase(record)'));
+  const body = showCase.slice(0, showCase.indexOf('\n}\n'));
+  assert.match(body, /paintNearby\(\)/, 'a re-render would wipe a hospital list that is on screen');
+});
+
+/* --------------------------------------------------- the country a search belongs to */
+
+test('the districts that went to Yemen are now refused or resolved inside Egypt', async () => {
+  // The two coordinates the auditor got back for «الدقي» and «المعادي» on their own.
+  assert.equal(insideCountry(13.7357, 44.3694, 'eg'), false);
+  assert.equal(insideCountry(15.9948, 44.6623, 'eg'), false);
+  // And the ones that were right.
+  assert.equal(insideCountry(30.0389, 31.2126, 'eg'), true);
+  assert.equal(insideCountry(30.0521, 31.3422, 'eg'), true);
+});
+
+test('a country code that is not known falls back to the site country, not to no bias', () => {
+  assert.equal(countryCode('zz'), 'eg');
+  assert.equal(countryCode(''), 'eg');
+  assert.equal(countryCode('gb'), 'gb');
+});
+
+test('the geocode is asked for one country, and a hit outside it is refused', async () => {
+  const restore = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(String(url));
+    // Nominatim answering «الدقي» with a point in Yemen.
+    if (String(url).includes('nominatim')) {
+      return { ok: true, status: 200, json: async () => [{ lat: '13.7357', lon: '44.3694', display_name: 'محربه، اليمن' }] };
+    }
+    return { ok: true, status: 200, json: async () => ({ elements: [] }) };
+  };
+  try {
+    const request = new Request('https://homz.test/api/homz/nearby?place=' + encodeURIComponent('الدقي') + '&country=eg&lang=ar');
+    const response = await nearbyRoute({ request });
+    const body = await response.json();
+    assert.equal(body.ok, false);
+    assert.equal(body.error, 'place_not_local');
+    assert.equal(body.places, undefined, 'a clinic in another country was offered');
+    assert.match(body.message, /الجيزة/);
+    assert.ok(seen.some((url) => url.includes('countrycodes=eg')), 'the geocode was not biased to a country');
+  } finally {
+    globalThis.fetch = restore;
+  }
+});
+
+test('a Cairo district inside the country still returns hospitals', async () => {
+  const restore = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('nominatim')) {
+      return { ok: true, status: 200, json: async () => [{ lat: '30.0389', lon: '31.2126', display_name: 'الدقي، الجيزة، مصر' }] };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ elements: [{ lat: 30.05, lon: 31.22, tags: { name: 'مستشفى الجلاء التعليمى' } }] }),
+    };
+  };
+  try {
+    const request = new Request('https://homz.test/api/homz/nearby?place=' + encodeURIComponent('الدقي') + '&country=eg');
+    const body = await (await nearbyRoute({ request })).json();
+    assert.equal(body.ok, true);
+    assert.equal(body.places.length, 1);
+    assert.equal(body.origin.resolved_by, 'place name');
+  } finally {
+    globalThis.fetch = restore;
+  }
 });

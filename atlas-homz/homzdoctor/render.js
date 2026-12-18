@@ -424,27 +424,26 @@ export function statusBanner(record) {
 </div>`;
 }
 
-// How far a case has got, said the way the language says it.
+// What is still missing, said the way each language says it.
 //
-// Two defects lived here. When a case carried no completeness block the tag fell
-// back to a literal "0 of 9", which is a number nothing measured, and it sat under
-// a heading that reads "what is still missing". And the Arabic used Latin digits
-// with a singular noun for every count. Both are the same fault: a sentence that
-// states a fact the data does not support, in a form the language does not use.
-export function detailsGivenText(filled, total, lang = 'en') {
-  const n = Number.isFinite(Number(filled)) ? Math.max(0, Math.round(Number(filled))) : 0;
-  const m = Number.isFinite(Number(total)) && Number(total) > 0 ? Math.round(Number(total)) : 0;
-  if (!m) return '';
-  if (n >= m) return lang === 'ar' ? 'كل التفاصيل مكتوبة' : 'Every detail is given';
-  if (lang !== 'ar') return `${n} of ${m} details given`;
+// Two faults lived here. A case with no completeness block fell back to a literal
+// "0 of 9", a number nothing had measured, under a heading that reads "what is
+// still missing". And the two languages counted different things: English counted
+// what was given, Arabic what was missing, so a reader switching language was told
+// a different fact. This counts what is missing in both, because that is what the
+// card is about and what the list underneath it shows, and it uses the Arabic form
+// each count actually takes: one, two, three to ten, and eleven and up.
+export function detailsMissingText(missing, total, lang = 'en') {
+  const m = Number.isFinite(Number(missing)) ? Math.max(0, Math.round(Number(missing))) : 0;
+  const all = Number.isFinite(Number(total)) && Number(total) > 0 ? Math.round(Number(total)) : 0;
+  if (!all) return '';
+  if (m === 0) return lang === 'ar' ? 'مفيش حاجة ناقصة' : 'Nothing is missing';
+  if (lang !== 'ar') return `${m} of ${all} details still to add`;
   const digits = (value) => String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-  // 3 to 10 take the plural, 11 and up take the singular, and one and two are said
-  // without a counted noun because Arabic counts them differently.
-  if (n === 0) return `${digits(m)} تفصيلة لسه ناقصة`;
-  if (n === 1) return `واحدة من ${digits(m)} مكتوبة`;
-  if (n === 2) return `اتنين من ${digits(m)} مكتوبين`;
-  const noun = n <= 10 ? 'تفاصيل' : 'تفصيلة';
-  return `${digits(n)} من ${digits(m)} ${noun} مكتوبة`;
+  if (m === 1) return 'تفصيلة واحدة لسه ناقصة';
+  if (m === 2) return 'تفصيلتين لسه ناقصين';
+  if (m <= 10) return `${digits(m)} تفاصيل لسه ناقصة`;
+  return `${digits(m)} تفصيلة لسه ناقصة`;
 }
 
 export function renderCase(record, options = {}) {
@@ -535,7 +534,7 @@ export function renderCase(record, options = {}) {
   // No completeness block means nothing was measured, so nothing is claimed: no
   // tag, rather than a zero standing in for a number.
   const counted = record.completeness
-    ? detailsGivenText(record.completeness.filled, record.completeness.total, lang)
+    ? detailsMissingText(missing.length, record.completeness.total, lang)
     : '';
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secMissing'))}</h2>
   ${counted ? `<span class="tag num">${esc(counted)}</span>` : ''}</div>

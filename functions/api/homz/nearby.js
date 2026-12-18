@@ -12,6 +12,7 @@
 // the map, not a fact about the city; and nothing here books anything. The copy
 // on the page says all three.
 import { fail, guard, json } from './_lib.mjs';
+import { countryCode, insideCountry, outsideCountryMessage } from './geo.mjs';
 
 // overpass-api.de is the reference instance and it answers "at capacity" with a
 // 502 whenever its queue is full, which is often. A second instance and, failing
@@ -66,15 +67,28 @@ export async function onRequestGet({ request }) {
     let lat = param('lat');
     let lon = param('lon');
     const place = String(url.searchParams.get('place') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    // The country the search belongs to. Without it a bare district name is a
+    // worldwide guess, and «الدقي» was answered from Yemen.
+    const country = countryCode(url.searchParams.get('country'));
+    const lang = url.searchParams.get('lang') === 'ar' ? 'ar' : 'en';
     let resolvedBy = 'browser';
 
     let resolvedName = '';
     if ((!Number.isFinite(lat) || !Number.isFinite(lon)) && place) {
-      const geo = await timedJson(`${NOMINATIM}?q=${encodeURIComponent(place)}&format=json&limit=1`, { headers: { 'user-agent': UA } }, 8000);
+      const geo = await timedJson(`${NOMINATIM}?q=${encodeURIComponent(place)}&format=json&limit=1&countrycodes=${country}`, { headers: { 'user-agent': UA } }, 8000);
       const hit = geo.ok && Array.isArray(geo.data) ? geo.data[0] : null;
-      if (!hit) return fail(404, 'place_not_found', 'That place could not be found. Try the city or the district.');
+      if (!hit) {
+        // 404 keeps its old meaning here: the search ran and found nothing, which is
+        // not a service that did not answer.
+        return json({ ok: false, error: 'place_not_found', message: outsideCountryMessage(country, lang, place) }, 404);
+      }
       lat = Number(hit.lat);
       lon = Number(hit.lon);
+      // A hit outside the country is not a hospital list with a caveat, it is a
+      // wrong answer. Nothing is offered from it.
+      if (!insideCountry(lat, lon, country)) {
+        return json({ ok: false, error: 'place_not_local', message: outsideCountryMessage(country, lang, place) }, 200);
+      }
       resolvedName = String(hit.display_name || place).split(',')[0].trim();
       resolvedBy = 'place name';
     }

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 globalThis.document = { documentElement: { lang: 'en' } };
 
 const { validateLabs, BadInput } = await import('../functions/api/homz/_lib.mjs');
-const { renderCase, t } = await import('../atlas-homz/homzdoctor/render.js');
+const { detailsMissingText, renderCase, t } = await import('../atlas-homz/homzdoctor/render.js');
 
 test('a lab value of "abc" is refused, and the message names the value', () => {
   assert.throws(
@@ -46,7 +46,7 @@ test('the details counter and the list under it come from one array', () => {
     images: [],
   }, {});
 
-  const tag = t('detailsGiven', { filled: completeness.filled, total: completeness.total });
+  const tag = detailsMissingText(completeness.missing.length, completeness.total, 'en');
   assert.match(html, new RegExp(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   // The number in the tag is total minus the rows printed under it.
   assert.equal(completeness.total - completeness.missing.length, completeness.filled);
@@ -57,6 +57,6 @@ test('the details counter and the list under it come from one array', () => {
 });
 
 test('the counter is a sentence, not a bare 0 / 9', () => {
-  assert.match(t('detailsGiven', { filled: 0, total: 9 }), /0 of 9 details given/);
-  assert.equal(t('detailsGiven', { filled: 0, total: 9 }).includes('/'), false);
+  assert.match(detailsMissingText(9, 9, 'en'), /9 of 9 details still to add/);
+  assert.equal(detailsMissingText(9, 9, 'en').includes('/'), false);
 });

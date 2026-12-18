@@ -5,7 +5,7 @@ import {
   CASES_KEY, CURRENT_KEY, MAX_CASES, addCase, deleteDecision, findCase, makeEntry, removeCase, rowFor, updateStatus,
 } from './cases-list.mjs';
 import { createDraftSaver, medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
-import { askLocation, locationMessage, placeQuery } from './nearby-ui.mjs';
+import { askLocation, locationMessage, nearbyPanelHtml, nearbyView, placeQuery } from './nearby-ui.mjs';
 import {
   ASSESS_TIMEOUT_MS, CASE_TIMEOUT_MS, CREATE_TIMEOUT_MS, MEDICINES_TIMEOUT_MS, NEARBY_TIMEOUT_MS,
   WaitTimeout, createTimedOutMessage, medicinesIncompleteMessage, withTimeout,
@@ -447,6 +447,7 @@ function renderFlag(data) {
   <p class="sub">${esc(data.caveat || '')}</p>
   ${emergency ? emergencyActions() : ''}
 </div>`;
+  paintNearby();
 }
 
 function renderRead(read) {
@@ -625,6 +626,9 @@ function showCase(record) {
   $('hd-meta').textContent = `${t('preparedAt')} ${when(record.created_at)} · ${t('caseRef')} ${record.id.slice(0, 8)}`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (record.status === 'waiting') startPolling(); else stopPolling();
+  // The medicine check can land after the case and re-render this view; a hospital
+  // list already on screen must survive that.
+  paintNearby();
   // The clinical check runs once per case by itself, because asking a worried
   // person to find a button before anything is read is the wrong way round. It
   // never runs twice for the same case, and it never blocks the case itself.
@@ -692,105 +696,89 @@ async function refresh(quiet) {
 // endpoint, which asks OpenStreetMap, and the location is only asked for when
 // this button is pressed - never on load.
 
-// Never silent. Whatever happens to the location request - refused, unavailable, a
-// browser that never calls back - the box gets one line saying what happened, and
-// the place field underneath is still there to type into.
-function showNearbyNote(box, message, bad = false) {
+// Never silent, and never thrown away.
+//
+// Two failures lived here. The button did nothing when location was refused, and
+// then, once it had something to say, the answer to a place search was written into
+// a panel that had already been replaced: the medicine check lands a second after
+// the case and re-renders the whole view, so a good hospital list arrived and the
+// screen stayed empty, with the typed place cleared. So the panel's content is kept
+// in one place and repainted after every render.
+const COUNTRY = 'eg'; // the site's country: the country a place search is biased to
+const nearbyState = { place: '', view: null, busy: false };
+
+function nearbyBox() {
+  const boxes = [...document.querySelectorAll('.hd-emergency .hd-nearby')];
+  return boxes.find((box) => box.offsetParent !== null) || boxes[0] || null;
+}
+
+function setNearby(view, place) {
+  nearbyState.view = view;
+  if (place != null) nearbyState.place = place;
+  paintNearby();
+}
+
+function paintNearby() {
+  const box = nearbyBox();
+  const view = nearbyState.view;
+  if (!box || !view) return;
   box.hidden = false;
-  box.innerHTML = `<p class="sub"${bad ? ' data-bad="1"' : ''}>${esc(message)}</p>`;
+  box.innerHTML = nearbyPanelHtml(view, lang);
+  // The typed place stays in the field: a re-render must not look like the page
+  // forgot what was asked.
+  const form = box.parentElement && box.parentElement.querySelector('[data-place]');
+  const field = form && form.querySelector('input[name="place"]');
+  if (field && !field.value && nearbyState.place) field.value = nearbyState.place;
 }
 
-function drawPlaces(box, data) {
-  if (!data || !data.ok || !data.places || !data.places.length) {
-    box.innerHTML = `<p class="sub">${esc((data && data.message) || (ar
-      ? 'مفيش مستشفيات ظاهرة حوالين المكان ده على الخريطة. اتصل بالرقم فوق.'
-      : 'No hospitals came back for that area on the map. Call the number above.'))}</p>`;
-    return;
-  }
-  // A hospital whose OpenStreetMap name is Latin-only is shown as the map wrote
-  // it rather than transliterated badly, and the list says once, at the foot,
-  // that those names are the map's.
-  const latin = data.places.filter((p) => !/[\u0600-\u06ff]/.test(String(p.name)));
-  box.innerHTML = `<ul class="hd-places">${data.places.map((p) => `<li>
-    <b${/[\u0600-\u06ff]/.test(String(p.name)) ? '' : ' dir="ltr" lang="en"'}>${esc(p.name)}</b> <span class="sub">${esc(ar ? String(p.km).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(p.km))} ${esc(ar ? 'كم' : 'km')}</span>
-    <a class="sub" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.lat + ',' + p.lon)}" target="_blank" rel="noopener noreferrer">${esc(ar ? 'الطريق' : 'Directions')}</a>
-  </li>`).join('')}</ul>
-  ${ar && latin.length ? `<p class="sub">الأسماء اللي بالإنجليزي مكتوبة زي ما هي على الخريطة.</p>` : ''}
-  <p class="sub">${esc(ar
-    ? 'المسافة على الخط المستقيم، مش زمن السواقة. الخريطة مش دليل مستشفيات: مستشفى مش ظاهر هنا معناه ناقص في الخريطة، مش إنه مش موجود.'
-    : (data.caveat || ''))}</p>`;
-}
+const nearbyParams = () => `country=${COUNTRY}&lang=${lang}`;
 
-async function findNearby(box) {
-  if (box.dataset.busy === '1') return;
-  box.dataset.busy = '1';
-  showNearbyNote(box, ar ? 'بيدوّر على أقرب مستشفيات…' : 'Looking for hospitals near you…');
-  const ask = (params) => withTimeout(fetch('/api/homz/nearby?' + params, { cache: 'no-store' }), NEARBY_TIMEOUT_MS, 'nearby')
-    .then((response) => response.json())
-    .catch(() => null);
+async function askNearby(params) {
   try {
-    const place = await askLocation(navigator.geolocation);
-    if (!place.ok) {
-      // The one thing this button may never do is nothing.
-      showNearbyNote(box, locationMessage(lang, place.reason), true);
-      const field = box.parentElement && box.parentElement.querySelector('[data-place] input[name="place"]');
+    const response = await withTimeout(fetch('/api/homz/nearby?' + params, { cache: 'no-store' }), NEARBY_TIMEOUT_MS, 'nearby');
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+async function findNearby() {
+  if (nearbyState.busy) return;
+  nearbyState.busy = true;
+  setNearby({ kind: 'message', note: ar ? 'بيدوّر على أقرب مستشفيات…' : 'Looking for hospitals near you…', bad: false });
+  try {
+    const here = await askLocation(navigator.geolocation);
+    if (!here.ok) {
+      setNearby({ kind: 'message', note: locationMessage(lang, here.reason), bad: true });
+      const box = nearbyBox();
+      const form = box && box.parentElement && box.parentElement.querySelector('[data-place]');
+      const field = form && form.querySelector('input[name="place"]');
       if (field) field.focus();
       return;
     }
-    const data = await ask(`lat=${place.lat}&lon=${place.lon}`);
-    drawPlaces(box, data);
+    const data = await askNearby(`lat=${here.lat}&lon=${here.lon}&${nearbyParams()}`);
+    setNearby(nearbyView(data, lang, ''), '');
   } finally {
-    box.dataset.busy = '';
+    nearbyState.busy = false;
   }
 }
 
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-act="nearby"]');
   if (!button) return;
-  const panel = button.closest('.hd-emergency');
-  const box = panel && panel.querySelector('.hd-nearby');
-  if (box) findNearby(box);
+  findNearby();
 });
 
 document.addEventListener('submit', async (event) => {
   const form = event.target.closest('[data-place]');
   if (!form) return;
   event.preventDefault();
-  const panel = form.closest('.hd-emergency');
-  const box = (panel && panel.querySelector('.hd-nearby')) || null;
   const place = placeQuery(form.querySelector('input[name="place"]').value);
-  if (!place) { if (box) showNearbyNote(box, t('placeBad'), true); return; }
-  if (box) showNearbyNote(box, ar ? 'بيدوّر…' : 'Looking…');
-  try {
-    const response = await withTimeout(fetch('/api/homz/nearby?place=' + encodeURIComponent(place), { cache: 'no-store' }), NEARBY_TIMEOUT_MS, 'nearby');
-    const data = await response.json().catch(() => null);
-    if (box) drawPlaces(box, data);
-  } catch {
-    if (box) showNearbyNote(box, ar
-      ? 'معرفناش نجيب المستشفيات دلوقتي. اتصل بـ١٢٣ فوق، وجرّب تاني بعد شوية.'
-      : 'The hospital list did not come back just now. Call 123 above, and try again in a moment.', true);
-  }
+  if (!place) { setNearby({ kind: 'message', note: t('placeBad'), bad: true }); return; }
+  setNearby({ kind: 'message', note: ar ? 'بيدوّر…' : 'Looking…', bad: false }, place);
+  const data = await askNearby(`place=${encodeURIComponent(place)}&${nearbyParams()}`);
+  setNearby(nearbyView(data, lang, place), place);
 });
-
-// The medicine check, asked for after the case is already on screen. If it does not
-// finish, the case keeps the honest line and a prescriber is told to check the
-// interactions themselves; nothing partial is ever shown as a result.
-async function checkMedicines() {
-  if (!state.id || !state.token) return;
-  try {
-    const response = await withTimeout(fetch('/api/homz/medicines', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: state.id, token: state.token }),
-    }), MEDICINES_TIMEOUT_MS, 'medicines');
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.case) throw new Error('failed');
-    showCase(data.case);
-    if (data.timed_out) say(medicinesIncompleteMessage(lang), true);
-  } catch {
-    say(medicinesIncompleteMessage(lang), true);
-  }
-}
 
 /* --------------------------------------------------------- clinical check */
 async function runAssess(force) {
