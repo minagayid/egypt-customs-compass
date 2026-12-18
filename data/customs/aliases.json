@@ -1598,6 +1598,34 @@
    "hs4": [
     "8215"
    ]
+  },
+  {
+   "terms": [
+    "paracetamol",
+    "acetaminophen",
+    "ibuprofen",
+    "amoxicillin",
+    "antibiotic",
+    "painkiller",
+    "medicine",
+    "medicament",
+    "tablets",
+    "capsules",
+    "باراسيتامول",
+    "بنادول",
+    "مسكن",
+    "مضاد حيوي",
+    "دواء",
+    "أدوية",
+    "اقراص",
+    "كبسولات"
+   ],
+   "hs4": [
+    "3004"
+   ],
+   "hs6": [
+    "300490"
+   ]
   }
  ]
 }
