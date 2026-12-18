@@ -386,6 +386,20 @@ def demo_customs(t):
   </details>
 </div>'''
 
+# The credential screens live in their own module so the copy and the layout can be read
+# without scrolling through the site generator.
+import importlib.util as _ilu
+import pathlib as _pl
+_spec = _ilu.spec_from_file_location('account_pages', _pl.Path(__file__).resolve().parent / 'account_pages.py')
+_account_module = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(_account_module)
+_account_body = _account_module.account_body
+ACCOUNT_TITLE = {'en': 'account', 'ar': 'الحساب'}
+ACCOUNT_DESC = {
+  'en': 'Sign in or create an account. The account keeps your email, your name, your organisation and what you did here. It never holds patient records.',
+  'ar': 'ادخل أو اعمل حساب. الحساب بيحتفظ بإيميلك واسمك وجهتك واللي عملته هنا. ومش بيحتفظ بسجلات مرضى.',
+}
+
 PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
    en=dict(name='Innovator', cat='Prior-art search', short='Search two free research registers, keep what matters in a dossier, and combine the records you tick into concepts a factory could evaluate.',
@@ -851,7 +865,7 @@ def nav_items(lang):
     items.append((pre + '/sources/', NAV[lang]['sources'], None))
     return items
 
-def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
+def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, langs=None):
     t = NAV[lang]
     dir_ = 'rtl' if lang == 'ar' else 'ltr'
     nav = ''
@@ -867,13 +881,24 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
         % (pref(other), path, other, other,
            ' aria-current="true"' if other == lang else '',
            LANG_LABEL[other], I['check'] if other == lang else '')
-        for other in LANGS)
+        for other in (langs or LANGS))
+    # A way in from the site itself. Only the sites that have a credential screen, and only
+    # the two languages that screen is written in; the rest link here in English.
+    slug = (active or '').strip('/').split('/')[0]
+    signin = ''
+    if slug in ('innovator', 'genopedia', 'customs', 'procad', 'homzdoctor'):
+        label = 'Sign in' if lang != 'ar' else 'الدخول'
+        target = ('/ar' if lang == 'ar' else '') + '/' + slug + '/account/'
+        # Shipped hidden: the header must not advertise a sign-in that cannot work. The
+        # script below reveals it only when the deployment reports a bound account store.
+        signin = '<a class="chip-link" id="nav-signin" href="%s" hidden>%s</a>' % (target, label)
+    signin_script = ('<script src="/site/signin.js?v=%s" defer></script>' % V) if signin else ''
     switch = ('<details class="langs"><summary class="chip-link" aria-label="%s">'
               '<span>%s</span>%s</summary><ul class="langs-list">%s</ul></details>'
               % (LANG_ARIA[lang], LANG_LABEL[lang], I['chev'], lang_items))
     alternates = ''.join(
         f'<link rel="alternate" hreflang="{other}" href="{SITE}{pref(other)}{path}">\n'
-        for other in LANGS)
+        for other in (langs or LANGS))
     alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE}{path}">'
     robots = '<meta name="robots" content="noindex, nofollow">' if noindex else ''
     return f'''<!doctype html>
@@ -898,6 +923,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 <script src="/site/theme.js?v={V}"></script>
 <link rel="stylesheet" href="/site/site.css?v={V}">
 <script src="/site/site.js?v={V}" defer></script>
+{signin_script}
 {extra_head}
 </head>
 <body{'' if active in ('/', '/ar/') else ' class="sub"'}>
@@ -905,6 +931,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 <header class="top"><div class="wrap top-in">
   <a class="wordmark" href="{pref(lang)}/">{I['mark']}<span>Atlas Workbench</span></a>
   <div class="top-tools">
+    {signin}
     {switch}
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="{t['theme']}" title="{t['theme']}">{I['moon']}{I['sun']}</button>
   </div>
@@ -1718,7 +1745,7 @@ BRIEF = {
                 'In a 50-record sample, newest first, every record carried a DOI, 2 carried an abstract from Crossref and 1 had a citation count: abstracts and citation counts appear where the register has them, not everywhere.'],
       missing=['No patent registers. They need a registered key, and the page links to the public one instead of faking a search.',
                'No full text and no claim comparison, so it cannot give a novelty opinion. It reads Crossref metadata only.',
-               'Up to 100 results per search and no paging beyond that; no saved lists, no accounts and no sync between devices.']),
+               'Up to 100 results per search and no paging beyond that; no saved lists and no sync between devices.']),
     dict(name='GenoPedia', kind='Human protein records from UniProt',
       problem='I need to know what a protein does, where it sits and what its sequence looks like, and I need it in one place instead of six tabs. The register is authoritative; reading it is the slow part.',
       does=['Searches reviewed human protein records on UniProt, with a switch to include unreviewed entries and 10, 25 or 50 results per search.',
@@ -1949,7 +1976,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
 
 
 def asset_version(root):
@@ -2308,6 +2335,17 @@ def make_pages(root):
                 project_page(lang, p) if serves(lang, '/' + p['key'] + '/')
                 else notice_page(lang, p))
         pages[page_path(lang, '/sources/')] = sources_page(lang)
+        # The credential screens, in the two languages the sites are read in by their owner.
+        # A site's account page is its own: /customs/account/ signs in to Customs only.
+        if lang in ('en', 'ar'):
+            for p in PROJECTS:
+                ap = '/' + p['key'] + '/account/'
+                pages[page_path(lang, ap)] = chrome(
+                    lang, ap,
+                    _account_body(lang, p['key'], p[lang]['name'], ap),
+                    title=f"{p[lang]['name']} · {ACCOUNT_TITLE[lang]}",
+                    desc=ACCOUNT_DESC[lang],
+                    path=ap, noindex=True, langs=('en', 'ar'))
         # The investor brief is not part of the public build. It is investor material, and
         # robots.txt plus a noindex header were never access control: anyone with the URL
         # read it. It goes back on a public origin when it sits behind a session, and until
