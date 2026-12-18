@@ -42,12 +42,12 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche d’antériorité'
   t=dict(demo_title='Recherche d’antériorité', q_label='Sujet ou titre', q_ph='passive cooling buildings',
      cut_label='Publié jusqu’au', from_label='Publié depuis', optional='facultatif',
      examples='Recherches d’exemple', ex1='Refroidissement passif', ex2='Emballages papier', ex3='Salissure des panneaux solaires',
-     search='Chercher', clear='Effacer',
+     search='Chercher', clear='Effacer', iv_field_note='Ce texte reste sur cette page et dans votre navigateur. Il ne part jamais vers les registres de recherche, seuls vos mots de recherche le font, et rien n est conserve sur le serveur. Le seul endroit ou il va est le modele, apres avoir coche la case.', iv_disclose='Avant que quoi que ce soit ne quitte cette page : les titres et DOI des notices cochees, votre question et le texte du champ partent vers Cloudflare Workers AI via la passerelle de ce compte. Rien d autre.', iv_consent='Je comprends ce qui est envoye',
      mode_label='Chercher dans', mode_bib='Titre, auteur ou revue', mode_title='Titre seulement',
      type_label='Type de notice', type_any='Tous les types',
      type_journal='Article de revue', type_proc='Communication en congrès', type_chapter='Chapitre d’ouvrage', type_preprint='Prépublication',
      sort_label='Trier par', sort_new='Les plus récentes', sort_old='Les plus anciennes', sort_rel='Pertinence', sort_cited='Les plus citées',
-     rows_label='Résultats par recherche', rows_20='20', rows_50='50', rows_100='100', retry='Réessayer',
+     rows_label='Résultats par recherche', rows_20='20', rows_50='50', rows_100='100', tabs_label='Sections d’Innovator', tab_sources='Sources', tab_chat='Conversation', tab_studio='Studio', tk_clear='Effacer', retry='Réessayer',
      log_title='Journal des recherches', log_hint='Chaque recherche est notée ici, pour que le dossier montre comment chaque notice a été trouvée.',
      log_copy='Copier le journal', log_clear='Vider le journal', download='Télécharger le .txt', csv='Télécharger le CSV', ris='Télécharger le .ris',
      idle='Saisissez un sujet ou prenez un exemple.', dossier='Dossier', copy='Copier le dossier', empty='Vider le dossier',
@@ -822,6 +822,9 @@ I18N['customs'].update(dict(
     confirm_no_done="Rien n'a été accepté. Saisissez le code si vous le connaissez, ou décrivez le produit avec d'autres mots.",
     csv_total='TOTAL valeur en douane (les droits ne sont pas additionnés ici ; les lignes sans marché ne sont pas dans ce total)',
 ))
+I18N['innovator'].update(dict(cc_too_few='Seuls {n} concepts ont cité les notices cochées et il en faut trois. Cochez des notices avec texte intégral et réessayez.'))
+I18N['innovator'].update(dict(cc_model_failed='L’appel au modèle a échoué, donc aucun concept n’a été écrit. Réessayez dans un instant.'))
+
 I18N['innovator'].update(dict(
     retry='Réessayer',
     searching='Recherche dans Crossref, OpenAlex et arXiv…',
@@ -858,3 +861,29 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(confirm_gate='Rien n’est ajouté à la feuille avant votre réponse.'))
 
 I18N['innovator'].update(dict(iv_window='{n} notices ont été écartées parce que leur date sort des dates choisies ; {m} n’avaient pas de date et n’ont pas pu être placées.'))
+I18N['innovator'].update(dict(cc_unused='{n} des {total} notices cochées n’avaient pas de texte lisible et n’ont pas été utilisées : {list}. Les concepts ci-dessous ne reposent que sur les notices qui ont été lues.'))
+
+I18N['innovator'].update(dict(tk_no_model='Le modèle n’est pas lié à ce déploiement, donc rien n’a été écrit.', tk_model_failed='L’appel au modèle a échoué, donc rien n’a été écrit.', tk_incomplete_detail='La réponse est trop courte : {parts} pièces et {steps} étapes de montage, alors qu’il en faut au moins 3 et 6.', tk_unreadable='Le modèle a répondu dans une forme que cette page ne peut pas lire.'))
+
+I18N['innovator'].update(dict(cc_img_placeholder='Le service d’images gratuit a répondu par un avis de limite au lieu d’une image, donc celle-ci garde le schéma légendé. Réessayez dans une minute.'))
+
+I18N['innovator'].update(dict(none_but_failed='Aucune notice n’est revenue, et {n} des sources n’ont pas répondu : {list}. Cela ne veut pas dire que rien n’existe.', reason_rate_limited='quota quotidien gratuit épuisé', reason_timeout='trop lente pour répondre', reason_upstream='a répondu par une erreur', reason_request='injoignable', reason_unknown='pas de réponse'))
+
+I18N['innovator'].update(dict(tk_clear='Effacer', tk_cleared='Effacé. Reprenez avec vos propres mots.'))
+
+I18N['innovator'].update(dict(tk_cited='D’après les notices que vous avez cochées : '))
+
+I18N['innovator'].update(dict(tk_grounded='Fondé sur les {n} notices cochées ({s}).', tk_general='Conversation générale : aucune notice cochée, donc rien ici ne s’appuie sur une source. Cochez des notices dans Sources.', tk_no_register='source non indiquée', type_journal='Article de revue', type_proc='Communication', type_chapter='Chapitre d’ouvrage', type_preprint='Prépublication'))
+
+I18N['innovator'].update(dict(tk_grounded_one='Fondé sur la seule notice cochée ({s}).', tk_render_failed='La réponse est arrivée mais n’a pas pu être affichée. Réessayez.'))
+
+I18N['innovator'].update(dict(iv_window='{n} notices ont été écartées parce que leur date sort des dates choisies ; {m} n’avaient pas de date et n’ont pas pu être placées.'))
+
+
+I18N['innovator'].update(dict(iv_patents_head='Brevets', iv_state_present='L’office détient cette notice et son texte a pu être lu.', iv_state_unreadable='L’office détient cette notice, mais ses revendications ou son abrégé n’ont pas pu être lus.', iv_state_withdrawn='Cette publication a été retirée : elle ne dit rien de l’état de la technique.', iv_state_number_unused='Ce numéro n’a jamais été utilisé : il n’y a aucune publication derrière.', iv_state_document_missing='L’office détient la notice mais pas son document ; rien n’a pu être lu.', iv_state_snapshot_miss='Cet instantané daté ne contient pas la notice : une absence dans l’instantané, pas une absence de notice.', iv_state_timeout='L’office n’a pas répondu pour cette notice ; on n’en sait rien.'))
+
+I18N['innovator'].update(dict(cc_evidence_none='Cochez une notice pour voir les preuves que le Studio utiliserait.'))
+
+I18N['innovator'].update(dict(iv_disclose_short='Rien n’a été envoyé. Lisez ci-dessus ce qui quitterait cette page, puis cochez la case.'))
+
+I18N['innovator'].update(dict(cc_model_timeout='Le modele n a pas repondu a temps, rien n a ete ecrit. Vos notices restent cochees ; relancez.', cc_model_failed='Le modele a echoue pendant la redaction, rien n a ete ecrit. Relancez.'))
