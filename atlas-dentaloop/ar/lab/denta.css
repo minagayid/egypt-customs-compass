@@ -45,19 +45,33 @@ textarea{width:100%;min-height:56px;padding:8px;border:1px solid var(--d-line);b
   #lo-print{display:block}
   #lo-print>h2{display:none!important}
   #lo-print>*:not(#printdoc){display:none!important}
-  #printdoc{display:block!important}
-  #printdoc .p-head{display:flex;justify-content:space-between;align-items:baseline;
-    border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:4px}
+  /* The paper is the page box. Resetting the page margins here shifted the Arabic
+     document off its right edge, so the page keeps its own margins and only the
+     document inside it is constrained. */
+  #printdoc{display:block!important;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+  #printdoc *{max-width:100%;box-sizing:border-box}
+  /* no form control ever reaches paper, wherever it sits in the tree */
+  input,select,textarea{display:none!important}
+  #lo-print h2{display:none!important}
+  /* The brand and the document title are two separate things with a real separator
+     between them. They are inline, not flex items: a flex container drops the
+     whitespace between items, which is how "DentaLoopLab order" happened. */
+  #printdoc .p-head{display:block;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:4px}
+  #printdoc .p-head b{font-size:18pt;letter-spacing:.2px;unicode-bidi:isolate}
+  #printdoc .p-head .p-sep{font-weight:400}
+  #printdoc .p-head span{font-size:11pt;unicode-bidi:isolate}
   #printdoc .p-head b{font-size:18pt;letter-spacing:.2px}
   #printdoc .p-head span{font-size:11pt}
   #printdoc .p-meta{margin:2px 0 10px;font-size:10pt;display:flex;flex-wrap:wrap;gap:0 10px}
   #printdoc .p-meta span{white-space:nowrap}
   #printdoc .p-status{margin:0 0 10px;font-size:10pt;letter-spacing:.4px;text-transform:uppercase}
   #printdoc .p-draft{border:1.5px solid #000;padding:4px 6px;font-weight:700}
-  #printdoc .p-tab{width:100%;border-collapse:collapse;font-size:10pt}
-  #printdoc .p-tab th{text-align:start;font-weight:600;width:34%;vertical-align:top;
-    padding:3px 8px 3px 0;color:#000}
-  #printdoc .p-tab td{padding:3px 0;vertical-align:top}
+  /* A fixed layout with a bounded label column, and values that wrap instead of
+     running off the page. A clipped value on a lab order is a wrong value. */
+  #printdoc .p-tab{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:10pt}
+  #printdoc .p-tab th{text-align:start;font-weight:600;width:34%;max-width:34%;vertical-align:top;
+    padding:3px 8px 3px 0;color:#000;overflow-wrap:anywhere}
+  #printdoc .p-tab td{padding:3px 0;vertical-align:top;width:66%;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
   #printdoc .p-tab tr{border-bottom:.5px solid #bbb}
 }
 /* The order's selects were collapsing to their arrow in the flex row, which left

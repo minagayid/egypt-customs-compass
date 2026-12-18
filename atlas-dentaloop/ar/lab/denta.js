@@ -231,7 +231,7 @@ function printDocHtml(){
  var units=o.units.map(function(u){return u.fdi+' · '+t.text(st.lang,'role_'+u.role)}).join(st.lang==='ar'?'، ':st.lang==='zh-hans'?'、':', ');
  var printed='';
  try{printed=new Intl.DateTimeFormat(st.lang,{day:'numeric',month:'short',year:'numeric'}).format(new Date())}catch(e){printed=''}
- var h='<div class="p-head"><b>DentaLoop</b><span>'+esc(t.text(st.lang,'lab_order'))+'</span></div>';
+ var h='<div class="p-head"><b>DentaLoop</b><span class="p-sep"> · </span><span>'+esc(t.text(st.lang,'lab_order'))+'</span></div>';
  h+='<p class="p-meta"><span class="p-ref">'+esc(o.id)+'</span>'+(printed?'<span class="p-date">'+esc(printed)+'</span>':'')+'</p>';
  h+='<p class="p-status'+(loIsClean()?'':' p-draft')+'">'+esc(loIsClean()?t.text(st.lang,'lo_confirmed'):t.text(st.lang,'lo_draft'))+'</p>';
  h+='<table class="p-tab">';
