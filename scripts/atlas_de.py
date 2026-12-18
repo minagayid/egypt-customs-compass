@@ -44,12 +44,12 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche zum Stand der Tech
   t=dict(demo_title='Recherche zum Stand der Technik', q_label='Thema oder Titel', q_ph='passive cooling buildings',
      cut_label='Veröffentlicht bis', from_label='Veröffentlicht ab', optional='optional',
      examples='Beispielsuchen', ex1='Passive Kühlung', ex2='Papierverpackungen', ex3='Verschmutzung von Solarmodulen',
-     search='Suchen', clear='Leeren',
+     search='Suchen', clear='Leeren', iv_field_note='Dieser Text bleibt auf dieser Seite und in Ihrem Browser. Er geht nie an die Suchregister, nur Ihre Suchwoerter, und auf dem Server wird nichts gespeichert. Die einzige Stelle, an die er geht, ist das Modell, nachdem Sie das Haekchen gesetzt haben.', iv_disclose='Bevor etwas diese Seite verlaesst: die Titel und DOIs der gewaehlten Eintraege, Ihre Frage und der Feldtext gehen ueber das Gateway dieses Kontos an Cloudflare Workers AI. Sonst nichts.', iv_consent='Ich verstehe, was gesendet wird',
      mode_label='Suchen in', mode_bib='Titel, Autor oder Zeitschrift', mode_title='Nur Titel',
      type_label='Eintragstyp', type_any='Alle Typen',
      type_journal='Zeitschriftenartikel', type_proc='Konferenzbeitrag', type_chapter='Buchkapitel', type_preprint='Preprint',
      sort_label='Sortieren nach', sort_new='Neueste zuerst', sort_old='Älteste zuerst', sort_rel='Relevanz', sort_cited='Meistzitiert',
-     rows_label='Treffer pro Suche', rows_20='20', rows_50='50', rows_100='100', retry='Erneut versuchen',
+     rows_label='Treffer pro Suche', rows_20='20', rows_50='50', rows_100='100', tabs_label='Bereiche von Innovator', tab_sources='Quellen', tab_chat='Gespräch', tab_studio='Studio', tk_clear='Löschen', retry='Erneut versuchen',
      log_title='Suchprotokoll', log_hint='Jede Suche wird hier festgehalten, damit die Akte zeigt, wie jeder Eintrag gefunden wurde.',
      log_copy='Protokoll kopieren', log_clear='Protokoll leeren', download='.txt herunterladen', csv='CSV herunterladen', ris='.ris herunterladen',
      idle='Thema eingeben oder ein Beispiel wählen.', dossier='Akte', copy='Akte kopieren', empty='Akte leeren',
@@ -824,6 +824,9 @@ I18N['customs'].update(dict(
     confirm_no_done='Nichts wurde übernommen. Geben Sie den Code ein, wenn Sie ihn kennen, oder beschreiben Sie das Produkt mit anderen Worten.',
     csv_total='SUMME Zollwert (Abgaben werden hier nicht summiert; Zeilen ohne Markt sind nicht in dieser Summe)',
 ))
+I18N['innovator'].update(dict(cc_too_few='Nur {n} Konzepte haben die markierten Einträge zitiert, drei sind nötig. Wählen Sie Einträge mit Volltext und versuchen Sie es erneut.'))
+I18N['innovator'].update(dict(cc_model_failed='Der Modellaufruf ist fehlgeschlagen, es wurde kein Konzept geschrieben. Versuchen Sie es gleich noch einmal.'))
+
 I18N['innovator'].update(dict(
     retry='Erneut versuchen',
     searching='Suche in Crossref, OpenAlex und arXiv…',
@@ -860,3 +863,29 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(confirm_gate='Nichts wird der Tabelle hinzugefügt, bis Sie antworten.'))
 
 I18N['innovator'].update(dict(iv_window='{n} Einträge wurden ausgelassen, weil ihr Datum außerhalb der gewählten Daten liegt; {m} hatten kein Datum und konnten nicht eingeordnet werden.'))
+I18N['innovator'].update(dict(cc_unused='{n} der {total} markierten Einträge hatten keinen lesbaren Text und wurden nicht verwendet: {list}. Die Konzepte unten beruhen nur auf den Einträgen, die gelesen wurden.'))
+
+I18N['innovator'].update(dict(tk_no_model='Das Modell ist an diese Bereitstellung nicht gebunden, deshalb wurde nichts geschrieben.', tk_model_failed='Der Modellaufruf ist fehlgeschlagen, deshalb wurde nichts geschrieben.', tk_incomplete_detail='Die Antwort kam zu kurz: {parts} Teile und {steps} Montageschritte, nötig sind mindestens 3 Teile und 6 Schritte.', tk_unreadable='Das Modell hat in einer Form geantwortet, die diese Seite nicht lesen kann.'))
+
+I18N['innovator'].update(dict(cc_img_placeholder='Der kostenlose Bilddienst hat einen Limit-Hinweis statt eines Bildes geliefert, deshalb bleibt hier die beschriftete Skizze. Versuchen Sie es in einer Minute erneut.'))
+
+I18N['innovator'].update(dict(none_but_failed='Es kamen keine Einträge zurück, und {n} der Quellen haben nicht geantwortet: {list}. Das heißt nicht, dass es nichts gibt.', reason_rate_limited='kostenloses Tageskontingent aufgebraucht', reason_timeout='zu langsam für eine Antwort', reason_upstream='mit einem Fehler geantwortet', reason_request='nicht erreichbar', reason_unknown='keine Antwort'))
+
+I18N['innovator'].update(dict(tk_clear='Löschen', tk_cleared='Gelöscht. Beginnen Sie neu mit Ihren eigenen Worten.'))
+
+I18N['innovator'].update(dict(tk_cited='Aus den von Ihnen markierten Einträgen: '))
+
+I18N['innovator'].update(dict(tk_grounded='Gestützt auf die {n} markierten Einträge ({s}).', tk_general='Allgemeines Gespräch: keine Einträge markiert, deshalb stützt sich hier nichts auf eine Quelle. Markieren Sie Einträge unter Quellen.', tk_no_register='Quelle nicht angegeben', type_journal='Zeitschriftenartikel', type_proc='Konferenzbeitrag', type_chapter='Buchkapitel', type_preprint='Preprint'))
+
+I18N['innovator'].update(dict(tk_grounded_one='Gestützt auf den einen markierten Eintrag ({s}).', tk_render_failed='Die Antwort kam an, konnte aber nicht angezeigt werden. Versuchen Sie es erneut.'))
+
+I18N['innovator'].update(dict(iv_window='{n} Einträge wurden ausgelassen, weil ihr Datum außerhalb der gewählten Daten liegt; {m} hatten kein Datum und konnten nicht eingeordnet werden.'))
+
+
+I18N['innovator'].update(dict(iv_patents_head='Patente', iv_state_present='Das Register führt diesen Eintrag und sein Text war lesbar.', iv_state_unreadable='Das Register führt diesen Eintrag, aber Ansprüche oder Zusammenfassung waren nicht lesbar.', iv_state_withdrawn='Diese Veröffentlichung wurde zurückgezogen und sagt daher nichts über den Stand der Technik.', iv_state_number_unused='Diese Nummer wurde nie verwendet, es gibt also keine Veröffentlichung dahinter.', iv_state_document_missing='Das Register führt den Eintrag, aber nicht sein Dokument; es war nichts lesbar.', iv_state_snapshot_miss='Dieser datierte Schnappschuss enthält den Eintrag nicht: ein Fehlen im Schnappschuss, kein Fehlen des Eintrags.', iv_state_timeout='Das Register hat zu diesem Eintrag nicht geantwortet, es ist nichts darüber bekannt.'))
+
+I18N['innovator'].update(dict(cc_evidence_none='Wähle einen Eintrag, um die Belege zu sehen, die das Studio nutzen würde.'))
+
+I18N['innovator'].update(dict(iv_disclose_short='Es wurde nichts gesendet. Lies oben, was diese Seite verlassen würde, und setze dann das Häkchen.'))
+
+I18N['innovator'].update(dict(cc_model_timeout='Das Modell hat nicht rechtzeitig geantwortet, es wurde nichts geschrieben. Die Eintraege sind weiterhin gewaehlt; starten Sie erneut.', cc_model_failed='Das Modell ist beim Schreiben gescheitert, es wurde nichts geschrieben. Starten Sie erneut.'))
