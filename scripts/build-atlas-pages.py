@@ -189,21 +189,8 @@ def demo_genopedia(t):
 </div>'''
 
 def demo_homzdoctor(t):
-    # One field, one button, and the case page does the rest. The landing page is
-    # not a second intake form: a person who writes a sentence here lands on the
-    # assessment, which is the only thing this project is for.
-    return f'''
-<div class="tool">
-  <div class="field">
-    <label for="hd-one">{t['main_label']}</label>
-    <textarea id="hd-one" rows="4" maxlength="1200" autocomplete="off" placeholder="{t['main_ph']}"></textarea>
-  </div>
-  <div class="actions" style="margin-top:14px">
-    <button class="btn" id="hd-one-go" type="button">{t['one_btn']}</button>
-  </div>
-  <p class="status" id="hd-one-hint" role="status" aria-live="polite"></p>
-  <p class="sub" style="margin-top:10px">{t['one_note']}</p>
-</div>'''
+    # The landing page does not accept health information. The linked demo is separate.
+    return '<div class="tool"><p class="sub" data-homz-demo-notice>' + t['one_note'] + '</p></div>'
 
 def demo_procad(t):
     return f'''
@@ -2214,6 +2201,19 @@ for _code in LANGS:
         if _p['key'] == 'homzdoctor':
             _btn, _note = ONE_FIELD.get(_code, ONE_FIELD['en'])
             _p[_code]['t'].update(dict(one_btn=_btn, one_note=_note))
+
+from atlas_homz_demo_copy import PUBLIC_DEMO
+for _p in PROJECTS:
+    if _p['key'] != 'homzdoctor':
+        continue
+    for _code in LANGS:
+        _label, _notice, _privacy = PUBLIC_DEMO[_code]
+        _project = _p[_code]
+        _project.update(short=_label, eyebrow=_label, lede=_notice, tags=[_label])
+        _project['t']['one_note'] = _notice
+        _notes = _project['notes']
+        _notes[0][1][:] = [_notice]
+        _notes[2][1][:] = [_privacy]
 
 I18N['customs']['en'].update(dict(store_loading='Reading the chapter\u2026', total_excl_unknown='\u00b7 {n} with no market, not counted', not_in_total='not in the total', rows_one='row', rows_many='rows', in_force_short='Not yet in force', ask_head_line='Line {code}: {list}.', ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.', ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.', ask_other_words='{country} reads a commodity code in this box. Words and links are read for Egypt only: type the code, or use the search below.', confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.', csv_total='TOTAL customs value (duties are not summed here; rows with no market are not in this total)'))
 I18N['customs']['ar'].update(dict(store_loading='بنقرا الفصل\u2026', total_excl_unknown='\u00b7 {n} من غير بلد، مش محسوبين', not_in_total='مش داخلين في الإجمالي', rows_one='بند', rows_many='بنود', in_force_short='لم يسري بعد', ask_head_line='البند {code}: {list}.', ask_head_none='البند {code}. مفيش سعر عليه ينفع كنسبة من القيمة.', ask_other_code='{country}: السعر المنشور للبند ده تحت. الرسوم والإجمالي بيتحسبوا لمصر بس.', ask_other_words='{country} بتقرا كود بند في الخانة دي. الكلام واللينكات بتتقرا لمصر بس: اكتب الكود، أو استخدم البحث تحت.', confirm_no_done='مفيش حاجة اتقبلت. اكتب الكود لو عارفه، أو اوصف المنتج تاني بكلام تاني.', csv_total='إجمالي القيمة الجمركية (الرسوم مش بتتجمع هنا؛ والبنود اللي من غير بلد مش داخلة في الإجمالي ده)'))
