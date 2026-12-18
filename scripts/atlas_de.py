@@ -232,7 +232,7 @@ PROJECTS['customs'] = dict(name='Zollkompass', cat='Ägyptischer Zolltarif',
         ask_label='Was importieren Sie?',
         ask_ph='Ein Code, ein Link oder das Produkt in Ihren Worten',
         ask_go='Lesen',
-        ask_hint='Ein Feld. Ein Code, ein Produktlink oder eine Beschreibung.',
+        ask_hint='Ein Feld. Ein Code, ein Produktlink oder eine Beschreibung. Es liest, was Sie geschrieben haben, und zeigt den veröffentlichten Satz dieser Position und für Ägypten den Zollwert aus Ihren Angaben. Die Abgaben ergeben sich aus der Anmeldung und der Bewertung, nicht aus dieser Seite.',
         ask_line='Tarifposition',
         ask_desc='Veröffentlichte Beschreibung',
         ask_estimate='Was der Zoll nimmt',
@@ -607,7 +607,7 @@ I18N['customs'].update(dict(
     ask_label='Was importieren Sie?',
     ask_ph='Ein Code, ein Link oder das Produkt in Ihren Worten — zum Beispiel: kabellose Ohrhörer, 40 Dollar, aus China',
     ask_go='Lesen',
-    ask_hint='Ein Feld. Ein Code, ein Produktlink oder eine Beschreibung. Es liest, was Sie geschrieben haben, und zeigt die Position, den Prozentsatz und den geschuldeten Betrag.',
+    ask_hint='Ein Feld. Ein Code, ein Produktlink oder eine Beschreibung. Es liest, was Sie geschrieben haben, und zeigt den veröffentlichten Satz dieser Position und für Ägypten den Zollwert aus Ihren Angaben. Die Abgaben ergeben sich aus der Anmeldung und der Bewertung, nicht aus dieser Seite. Es liest, was Sie geschrieben haben, und zeigt den veröffentlichten Satz dieser Position und für Ägypten den Zollwert aus Ihren Angaben. Die Abgaben ergeben sich aus der Anmeldung und der Bewertung, nicht aus dieser Seite.',
     ask_line='Tarifposition',
     ask_desc='Veröffentlichte Beschreibung',
     ask_estimate='Was der Zoll nimmt',
@@ -851,3 +851,10 @@ I18N['customs'].update(dict(dup_line='Diese Position steht mit {v} EGP schon in 
 I18N['innovator'].update(dict(cc_unused='{n} der {total} markierten Einträge hatten keinen lesbaren Text und wurden nicht verwendet: {list}. Die Konzepte unten beruhen nur auf den Einträgen, die gelesen wurden.'))
 I18N['innovator'].update(dict(tk_no_model='Das Modell ist an diese Bereitstellung nicht gebunden, deshalb wurde nichts geschrieben.', tk_model_failed='Der Modellaufruf ist fehlgeschlagen, deshalb wurde nichts geschrieben.', tk_incomplete_detail='Die Antwort kam zu kurz: {parts} Teile und {steps} Montageschritte, nötig sind mindestens 3 Teile und 6 Schritte.', tk_unreadable='Das Modell hat in einer Form geantwortet, die diese Seite nicht lesen kann.'))
 I18N['innovator'].update(dict(cc_img_placeholder='Der kostenlose Bilddienst hat einen Limit-Hinweis statt eines Bildes geliefert, deshalb bleibt hier die beschriftete Skizze. Versuchen Sie es in einer Minute erneut.'))
+I18N['customs'].update(dict(
+    total_not_added='nicht addiert: {list} sind in verschiedenen Währungen bepreist. Die Zwischensumme jedes Markts steht über seinen Zeilen.',
+    total_stale='nicht aktualisiert: ein Wert oben ist keine Zahl',
+    csv_not_added='Keine Gesamtsumme: {list} sind in verschiedenen Währungen bepreist. Die Zwischensummen oben gelten je Markt.',
+))
+
+I18N['customs'].update(dict(confirm_gate='Nichts wird der Tabelle hinzugefügt, bis Sie antworten.'))

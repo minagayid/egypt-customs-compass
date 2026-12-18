@@ -230,7 +230,7 @@ PROJECTS['customs'] = dict(name='海关指南针', cat='埃及关税税率',
         ask_label='你要进口什么？',
         ask_ph='一个编码、一个链接，或用你自己的话描述商品',
         ask_go='读取',
-        ask_hint='只有一个输入框。编码、商品链接或文字描述。',
+        ask_hint='只有一个输入框。编码、商品链接或文字描述。它读取你写的内容，给出该税则行的公布税率，并按埃及计算你输入的金额对应的完税价格。关税本身由申报与估价决定，不由本页决定。',
         ask_line='税则行',
         ask_desc='公布的描述',
         ask_estimate='海关收取的费用',
@@ -605,7 +605,7 @@ I18N['customs'].update(dict(
     ask_label='你要进口什么？',
     ask_ph='一个编码、一个链接，或用你自己的话描述商品——例如：无线耳机，40 美元，来自中国',
     ask_go='读取',
-    ask_hint='只有一个输入框。编码、商品链接或文字描述。它读取你写的内容，给出税则行、百分比和应缴金额。',
+    ask_hint='只有一个输入框。编码、商品链接或文字描述。它读取你写的内容，给出该税则行的公布税率，并按埃及计算你输入的金额对应的完税价格。关税本身由申报与估价决定，不由本页决定。它读取你写的内容，给出该税则行的公布税率，并按埃及计算你输入的金额对应的完税价格。关税本身由申报与估价决定，不由本页决定。',
     ask_line='税则行',
     ask_desc='公布的描述',
     ask_estimate='海关收取的费用',
@@ -849,3 +849,10 @@ I18N['customs'].update(dict(dup_line='该行已以 {v} EGP 在表格中，未再
 I18N['innovator'].update(dict(cc_unused='{total} 条勾选记录中有 {n} 条没有可读全文，未被使用：{list}。下面的概念只基于已读取的记录。'))
 I18N['innovator'].update(dict(tk_no_model='模型未绑定到此次部署，因此没有写入任何内容。', tk_model_failed='模型调用失败，因此没有写入任何内容。', tk_incomplete_detail='回答太短：{parts} 个部件、{steps} 个装配步骤，至少需要 3 个部件和 6 个步骤。', tk_unreadable='模型的回答格式本页无法读取。'))
 I18N['innovator'].update(dict(cc_img_placeholder='免费图像服务返回的是限额提示而不是图片，所以这里保留标注示意图。请一分钟后再试。'))
+I18N['customs'].update(dict(
+    total_not_added='未相加：{list} 以不同货币计价。各市场的小计显示在其行上方。',
+    total_stale='未更新：上方有金额不是数字',
+    csv_not_added='没有总计：{list} 以不同货币计价。上方的小计按市场分别列出。',
+))
+
+I18N['customs'].update(dict(confirm_gate='在您回答之前，不会向表格添加任何内容。'))

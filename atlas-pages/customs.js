@@ -576,19 +576,31 @@
   function knownRows() {
     return sheet.filter(function (r) { return r.jurisdiction && r.jurisdiction !== 'unknown'; });
   }
+  function sheetMarkets() {
+    var seen = [];
+    knownRows().forEach(function (r) {
+      if (seen.indexOf(r.jurisdiction) === -1) seen.push(r.jurisdiction);
+    });
+    return seen;
+  }
   function sheetTotalNow() {
     var known = knownRows();
-    var total = known.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
-    var markets = {};
-    known.forEach(function (r) { markets[r.jurisdiction] = 1; });
-    var span = Object.keys(markets).length > 1;
-    /* Rows priced against different countries are different questions. The
-       number is still shown, but when it spans more than one market the label
-       says so, and each market's own subtotal sits in its heading. */
+    var markets = sheetMarkets();
     var out = sheet.length - known.length;
-    sheetTotal.textContent = money(total) +
-      (span ? ' ' + L('total_all_markets', '(all markets)') : '') +
-      (out ? ' ' + fmt(L('total_excl_unknown', '\u00b7 {n} with no market, not counted'), { n: counted(out, 'rows') }) : '');
+    /* Two markets are two currencies and two schedules. Adding a United States
+       line's value to an Egyptian one produced a number in EGP that neither
+       market had quoted, so the sum is not printed at all: each market's own
+       subtotal is in its heading, and the total line says why there is no grand
+       total. One market keeps a plain total, because that sum is real. */
+    if (markets.length > 1) {
+      sheetTotal.textContent = '\u2014 ' + fmt(L('total_not_added',
+        'not added up: {list} are priced in different currencies. Each market\u2019s subtotal is above its rows.'),
+        { list: markets.join(' + ') });
+    } else {
+      var total = known.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
+      sheetTotal.textContent = money(total) +
+        (out ? ' ' + fmt(L('total_excl_unknown', '\u00b7 {n} with no market, not counted'), { n: counted(out, 'rows') }) : '');
+    }
     sheetCount.textContent = String(sheet.length);
   }
   /* Each market's heading carries its own subtotal. Editing a value changed the
@@ -650,6 +662,10 @@
         var p = parseAmount(field.value);
         field.setAttribute('aria-invalid', p.ok ? 'false' : 'true');
         if (!p.ok) {
+          /* The totals were worked out from the value that was there before this
+             keystroke, so they are not this row's totals any more. They go in the
+             same beat as the error rather than sitting under it looking current. */
+          sheetTotal.textContent = '\u2014 ' + L('total_stale', 'not updated: a value above is not a number');
           setStatus(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'), 'error');
           return;
         }
@@ -712,11 +728,17 @@
         un.toFixed(2), '', '', '']);
     }
     var total = known.reduce(function (a, r) { return a + (Number(r.cif) || 0); }, 0);
-    var totalLabel = L('csv_total', 'TOTAL customs value (duties are not summed here)') + ' \u2014 ' +
-      (priced.length > 1
-        ? fmt(L('csv_span_note', 'spans {list}'), { list: priced.join(' + ') })
-        : fmt(L('csv_market_note', '{market} only'), { market: priced[0] || '\u2014' }));
-    rows.push(['', '', '', '', totalLabel, '', 'EGP', total.toFixed(2), '', '', '']);
+    if (priced.length > 1) {
+      /* The subtotals above are each market's own sum. There is no grand total to
+         put under them, because two currencies are not one number. */
+      rows.push(['', '', '', '', fmt(L('csv_not_added',
+        'No grand total: {list} are priced in different currencies. The subtotals above are per market.'),
+        { list: priced.join(' + ') }), '', 'EGP', '', '', '', '']);
+    } else {
+      var totalLabel = L('csv_total', 'TOTAL customs value (duties are not summed here)') + ' \u2014 ' +
+        fmt(L('csv_market_note', '{market} only'), { market: priced[0] || '\u2014' });
+      rows.push(['', '', '', '', totalLabel, '', 'EGP', total.toFixed(2), '', '', '']);
+    }
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n') + '\r\n';
@@ -1015,8 +1037,11 @@
      correct Arabic is "ضريبة القيمة المضافة". The correction is made where the
      label is printed, so the stored row keeps the publisher's own text. */
   function arSpelling(text) {
+    /* The label carries a final ta-marbuta in one word and a ha in another, and
+       an Arabic reader types either: match both, or the correction silently does
+       nothing on the row it was written for. */
     return String(text == null ? '' : text)
-      .replace(/ضريبه?\s+قيمه?\s+مضافه/g, 'ضريبة القيمة المضافة');
+      .replace(/ضريب[ةه]?\s+قيم[ةه]?\s+مضاف[ةه]/g, 'ضريبة القيمة المضافة');
   }
   /* One numeral system in the interface: a sentence that prints "19,303" beside
      "١٧ ديسمبر" is read as two different numbers by everyone who stops to look.
@@ -1537,7 +1562,13 @@
   var exclList = document.getElementById('cc-a-excludes-list');
   var pendingMoney = null;
   if (confirmGo) confirmGo.addEventListener('click', function () {
-    if (pendingMoney && pendingMoney.answer) showMoney(pendingMoney.answer);
+    var answer = pendingMoney && pendingMoney.answer;
+    if (answer) {
+      showMoney(answer);
+      /* Now that the line is agreed to, the card and the worksheet open on it. */
+      var code = (answer.line && answer.line.code) || '';
+      if (code && search) { search.value = code; searchFromAnswer = true; lookupStore(true); }
+    }
     pendingMoney = null;
   });
   /* A line matched from words is a guess, and until now the only button on the
@@ -1667,6 +1698,12 @@
       if (askCovers) askCovers.textContent = '';
       askSay(answer.message || L('ask_choice', 'Several published lines fit that. Pick one:'), 'warn');
       askCandidates(answer.candidates);
+      /* While the reader is choosing, the line chosen a moment ago is not the
+         line under discussion. Nothing from it may be added: the worksheet and
+         the value boxes are for a line that is settled. */
+      selected = null;
+      if (actions) actions.hidden = true;
+      if (rateBox) rateBox.hidden = true;
       return;
     }
     if (askHead) askHead.hidden = false;
@@ -1750,12 +1787,19 @@
       if (exclBox) exclBox.hidden = true;
       confirmBox.hidden = false;
       confirmText.textContent = fmt(L('confirm_q', 'You typed words, so this line was matched for you: {code} — {desc}. Is that what you are importing?'),
-        { code: line.code || '', desc: line.description_ar || '' });
+        { code: line.code || '', desc: line.description_ar || '' }) + ' ' +
+        L('confirm_gate', 'Nothing is added to the worksheet until you answer.');
+      /* The line is not settled, so the worksheet is not open for it: a live
+         "add this line" that silently does nothing because no value has been
+         worked out reads as a page that is broken or, worse, as a line that was
+         added. The confirmation is what unlocks the card, the value and the
+         button, together. */
+      clearLine();
     } else {
       showMoney(answer);
+      if (line.code && search) { search.value = line.code; searchFromAnswer = true; lookupStore(true); }
     }
     askSay('', '');
-    if (line.code && search) { search.value = line.code; lookupStore(true); }
   }
   /* The engine names what a total leaves out in English. On a page in another
      language that reads as a half-translated page, so the four charges it can
@@ -1853,7 +1897,13 @@
     if (askHead) askHead.hidden = true;
     if (askBox) askBox.hidden = true;
     if (askStatus && askStatus.getAttribute('data-state') === 'reading') askSay('', '');
-    if (message) askSay(message, state || 'warn');
+    if (message) {
+      /* #cc-answer-status lives inside #cc-answer, so writing the sentence after
+         hiding the panel put it in a hidden element: the page said nothing while
+         looking like it had. The panel comes back for the sentence alone. */
+      if (askBox) askBox.hidden = false;
+      askSay(message, state || 'warn');
+    }
   }
   function askSubmit() {
     if (!askEl) return;
@@ -1917,12 +1967,14 @@
       askClear();
       if (err.code === 'jurisdiction_not_ready') { invalidateMoney(L('ask_country_ready', 'This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.'), 'warn'); return; }
       if (err.code === 'fx_unavailable') { invalidateMoney(L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.'), 'warn'); return; }
-      if (err.code === 'link_not_read') { invalidateMoney(L('ask_nolink', '')); return; }
+      if (err.code === 'link_not_read') { clearLine(); invalidateMoney(L('ask_nolink', '')); return; }
       if (err.code === 'no_match' || err.code === 'empty' || err.code === 'too_long') {
+        clearLine();
         invalidateMoney(L('ask_noanswer', '')); return;
       }
+      clearLine();
       invalidateMoney(err.message || L('ask_noanswer', ''));
-    }).catch(function () { invalidateMoney(L('ask_offline', '')); });
+    }).catch(function () { clearLine(); invalidateMoney(L('ask_offline', '')); });
   }
   /* A value typed after the line was read has to change the answer. Without
      this the page showed the rates and waited for a second press, which reads as
@@ -1947,7 +1999,30 @@
     el.addEventListener('input', function () { invalidateMoney(); repriceSoon(); });
     el.addEventListener('change', function () { invalidateMoney(); repriceSoon(); });
   });
-  if (askEl) askEl.addEventListener('input', function () { invalidateMoney(); });
+  /* A new question, or one that could not be read, leaves no line on screen. The
+     card and the worksheet controls belong to the line that was settled, and a
+     card still showing 8518309010 under the words "that could not be read as a
+     product" is the page answering a question nobody asked. */
+  var searchFromAnswer = false;
+  function clearLine() {
+    selected = null;
+    /* The answer path copies the line it found into the code box. That copy is
+       not a result once the line is dropped: left there, it reads as one. A code
+       the reader typed themselves is theirs and stays. */
+    if (searchFromAnswer && search) { search.value = ''; searchFromAnswer = false; }
+    if (actions) actions.hidden = true;
+    if (rateBox) rateBox.hidden = true;
+    /* The code search keeps its own list, and the answer path fills it with the
+       line it found. Leaving that list under "that could not be read as a
+       product" showed 8518309010 and "1 matching line" as if it were the answer
+       to a question the page had just said it could not read. */
+    if (list) list.innerHTML = '';
+    setStatus('', '');
+  }
+  if (askEl) askEl.addEventListener('input', function () {
+    invalidateMoney();
+    clearLine();
+  });
   if (askGo) askGo.addEventListener('click', askSubmit);
   if (askEl) askEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSubmit(); }

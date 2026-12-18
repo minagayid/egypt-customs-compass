@@ -317,6 +317,7 @@ def demo_customs(t):
     <div id="cc-components" hidden style="margin-top:12px">
       <h4 style="margin:0 0 6px">{t['comp_title']}</h4>
       <ul class="dlog" id="cc-components-list"></ul>
+      <p class="sub" id="cc-components-src" style="margin:6px 0 0">{t['comp_src_note']}</p>
       <p class="status" id="cc-components-note" role="status" aria-live="polite"></p>
     </div>
   </div>
@@ -615,12 +616,12 @@ PROJECTS = [
  dict(key='customs', icon='customs', js='customs.js',
    en=dict(name='Customs Compass', cat='Egyptian tariff lookup', short='Pick a commodity code and read its published import rate.',
      eyebrow='Trade and customs', h1='Customs Compass', lede='Pick a commodity code, read the published rate with its publisher and the date it was read, and work out the customs value from invoice, freight and insurance. Add the lines of a shipment to one worksheet and take it away as a CSV. The charges and the total are worked out for Egypt only; no checkout.',
-     tags=['Official data', 'No estimate'], t=dict(comp_title='What the border takes', demo_title='Tariff worksheet', src='customs.gov.eg',
+     tags=['Official data', 'Published rates'], t=dict(comp_title='What the border takes', demo_title='Tariff worksheet', src='customs.gov.eg',
         code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only lines read from the published tariff.',
         ask_label='What are you importing?',
         ask_ph='A code, a link, or the product in your own words — for example: wireless earbuds, 40 dollars, from China',
         ask_go='Read it',
-        ask_hint='One box. A code, a product link or a description in words. It reads what you wrote and shows the line and the published rate, and for Egypt the charges and the total.',
+        ask_hint='One box. A code, a product link or a description in words. It reads what you wrote and shows the published rate for that line, and for Egypt the customs value from what you enter. The duty itself comes from the declaration and the assessment, not from this page.',
         ask_line='Tariff line',
         ask_desc='Published description',
         ask_estimate='What the border takes',
@@ -684,12 +685,12 @@ PROJECTS = [
         'European Union: Combined Nomenclature 2026, conventional duty, Commission Implementing Regulation (EU) 2025/1926 (OJ L 2025/1926, 31 October 2025), in force 1 January 2026, 9,439 published rates across 97 chapters, from the European Commission, Directorate-General for Taxation and Customs Union. Reused under the Commission reuse policy (Decision 2011/833/EU), standard licence CC BY 4.0, with acknowledgement. National VAT and excise are not part of the schedule and are not shown.'])]),
      ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اختار بند سلعي واقرا سعر استيراده المنشور.',
      eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع الناشر وتاريخ القراءة، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. الرسوم والإجمالي بيتحسبوا لمصر بس؛ مفيش دفع.',
-     tags=['بيانات رسمية', 'من غير تقدير'], t=dict(comp_title='اللي الحدود بتاخده', demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
+     tags=['بيانات رسمية', 'أسعار منشورة'], t=dict(comp_title='اللي الحدود بتاخده', demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
         code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
         ask_label='بتستورد إيه؟',
         ask_ph='كود، أو لينك، أو وصف المنتج بكلامك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
         ask_go='اقراها',
-        ask_hint='خانة واحدة. كود، أو لينك منتج، أو وصف بالكلام. بيقرا اللي كتبته وبيوريك البند والسعر المنشور، ولمصر الرسوم والإجمالي.',
+        ask_hint='خانة واحدة. كود، أو لينك منتج، أو وصف بكلامك. بيقرا اللي كتبته وبيعرض السعر المنشور للبند، ولمصر بيحسب القيمة الجمركية من اللي بتدخله. الجمارك نفسها بتتحدد من الإقرار والتقييم، مش من الصفحة دي.',
         ask_line='البند الجمركي',
         ask_desc='الوصف المنشور',
         ask_estimate='اللي الحدود بتاخده',
@@ -1410,7 +1411,7 @@ I18N['customs']['en'].update(dict(
     ask_label='What are you importing?',
     ask_ph='A code, a link, or the product in your own words — for example: wireless earbuds, 40 dollars, from China',
     ask_go='Read it',
-    ask_hint='One box. A code, a product link or a description in words. It reads what you wrote and shows the line and the published rate, and for Egypt the charges and the total.',
+    ask_hint='One box. A code, a product link or a description in words. It reads what you wrote and shows the published rate for that line, and for Egypt the customs value from what you enter. The duty itself comes from the declaration and the assessment, not from this page.',
     ask_line='Tariff line',
     ask_desc='Published description',
     ask_estimate='What the border takes',
@@ -1421,6 +1422,12 @@ I18N['customs']['en'].update(dict(
     ask_offline='The reading service did not answer. The code search below still works.'))
 I18N['customs']['en'].update(dict(comp_input_cc='engine capacity (cc)', comp_brackets='Brackets by engine capacity: {v}'))
 I18N['customs']['en'].update(dict(ask_total='{total} on a customs value of {value} ({pct}%)'))
+I18N['customs']['en'].update(dict(confirm_gate='Nothing is added to the worksheet until you answer.'))
+I18N['customs']['en'].update(dict(
+    total_not_added='not added up: {list} are priced in different currencies. Each market’s subtotal is above its rows.',
+    total_stale='not updated: a value above is not a number',
+    csv_not_added='No grand total: {list} are priced in different currencies. The subtotals above are per market.',
+))
 I18N['customs']['en'].update(dict(dup_line='That line is already in the worksheet at {v} EGP, so it was not added again. Change that row’s value, or remove it first.'))
 I18N['customs']['en'].update(dict(
     csv_subtotal='Subtotal',
@@ -1452,7 +1459,7 @@ I18N['customs']['ar'].update(dict(
     ask_label='بتستورد إيه؟',
     ask_ph='كود، أو لينك، أو وصف المنتج بكلامك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
     ask_go='اقراها',
-    ask_hint='خانة واحدة. كود، أو لينك منتج، أو وصف بالكلام. بيقرا اللي كتبته وبيوريك البند والسعر المنشور، ولمصر الرسوم والإجمالي.',
+    ask_hint='خانة واحدة. كود، أو لينك منتج، أو وصف بكلامك. بيقرا اللي كتبته وبيعرض السعر المنشور للبند، ولمصر بيحسب القيمة الجمركية من اللي بتدخله. الجمارك نفسها بتتحدد من الإقرار والتقييم، مش من الصفحة دي.',
     ask_line='البند الجمركي',
     ask_desc='الوصف المنشور',
     ask_estimate='اللي الحدود بتاخده',
@@ -1463,6 +1470,12 @@ I18N['customs']['ar'].update(dict(
     ask_offline='خدمة القراية مردّتش. البحث بالكود تحت لسه شغال.'))
 I18N['customs']['ar'].update(dict(comp_input_cc='سعة الموتور (cc)', comp_brackets='الشرائح حسب سعة الموتور: {v}'))
 I18N['customs']['ar'].update(dict(ask_total='{total} على قيمة جمركية {value} ({pct}%)'))
+I18N['customs']['ar'].update(dict(confirm_gate='مفيش حاجة بتتضاف لورقة العمل قبل ما ترد.'))
+I18N['customs']['ar'].update(dict(
+    total_not_added='مش بيتجمعوا: {list} أسعارهم بعملات مختلفة. إجمالي كل سوق فوق بنوده.',
+    total_stale='مش متحدّث: فيه قيمة فوق مش رقم',
+    csv_not_added='مفيش إجمالي عام: {list} أسعارهم بعملات مختلفة. الإجماليات اللي فوق لكل سوق.',
+))
 I18N['customs']['ar'].update(dict(dup_line='البند ده موجود في ورقة العمل بقيمة {v} جنيه، فماتضافش تاني. غيّر قيمة الصف ده، أو شيله الأول.'))
 I18N['customs']['ar'].update(dict(
     csv_subtotal='إجمالي فرعي',
@@ -2232,6 +2245,16 @@ for _lang, _src in SOURCES.items():
         continue
     _src['rows'] = [tuple(list(_r[:3]) + [_row_checked(_lang, _r[2])] + list(_r[4:]))
                     if len(_r) >= 4 else _r for _r in _rows]
+
+
+# The charge names under "what the border takes" are the tariff's own Arabic, and
+# an English reader is owed one line saying so rather than an unexplained label.
+_COMP_SRC_NOTE = {'en': 'The charge names are the published tariff’s own wording, in Arabic.', 'ar': 'أسماء الرسوم دي هي صياغة التعريفة المنشورة نفسها، بالعربي.', 'es': 'Los nombres de los cargos son la redacción del propio arancel publicado, en árabe.', 'de': 'Die Bezeichnungen der Abgaben sind der Wortlaut des veröffentlichten Tarifs, auf Arabisch.', 'fr': 'Les noms des taxes sont la formulation du tarif publié lui-même, en arabe.', 'ru': 'Названия сборов приведены в формулировке самого опубликованного тарифа, по-арабски.', 'hi': 'शुल्कों के नाम प्रकाशित टैरिफ के अपने शब्दों में, अरबी में हैं।', 'zh-hans': '各项费用的名称沿用公布税则的原文，为阿拉伯文。'}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _lang, _text in _COMP_SRC_NOTE.items():
+        _p[_lang]['t']['comp_src_note'] = _text
 
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.

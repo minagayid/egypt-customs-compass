@@ -231,7 +231,7 @@ PROJECTS['customs'] = dict(name='Brújula aduanera', cat='Consulta del arancel e
         ask_label='¿Qué vas a importar?',
         ask_ph='Un código, un enlace o el producto con tus palabras',
         ask_go='Léelo',
-        ask_hint='Una sola casilla. Un código, un enlace de producto o una descripción.',
+        ask_hint='Una sola casilla. Un código, un enlace de producto o una descripción. Lee lo que escribiste y muestra el tipo publicado de esa línea y, para Egipto, el valor en aduana de lo que introduces. Los derechos los fija la declaración y la valoración, no esta página.',
         ask_line='Línea arancelaria',
         ask_desc='Descripción publicada',
         ask_estimate='Lo que cobra la aduana',
@@ -606,7 +606,7 @@ I18N['customs'].update(dict(
     ask_label='¿Qué vas a importar?',
     ask_ph='Un código, un enlace o el producto con tus palabras — por ejemplo: auriculares inalámbricos, 40 dólares, de China',
     ask_go='Léelo',
-    ask_hint='Una sola casilla. Un código, un enlace de producto o una descripción. Lee lo que escribiste y muestra la línea, el porcentaje y el dinero que se debe.',
+    ask_hint='Una sola casilla. Un código, un enlace de producto o una descripción. Lee lo que escribiste y muestra el tipo publicado de esa línea y, para Egipto, el valor en aduana de lo que introduces. Los derechos los fija la declaración y la valoración, no esta página. Lee lo que escribiste y muestra el tipo publicado de esa línea y, para Egipto, el valor en aduana de lo que introduces. Los derechos los fija la declaración y la valoración, no esta página.',
     ask_line='Línea arancelaria',
     ask_desc='Descripción publicada',
     ask_estimate='Lo que cobra la aduana',
@@ -850,3 +850,10 @@ I18N['customs'].update(dict(dup_line='Esa línea ya está en la hoja con {v} EGP
 I18N['innovator'].update(dict(cc_unused='{n} de los {total} registros marcados no tenían texto legible y no se usaron: {list}. Los conceptos de abajo se basan solo en los registros que se leyeron.'))
 I18N['innovator'].update(dict(tk_no_model='El modelo no está vinculado a este despliegue, así que no se escribió nada.', tk_model_failed='La llamada al modelo falló, así que no se escribió nada.', tk_incomplete_detail='La respuesta llegó corta: {parts} piezas y {steps} pasos de montaje, y se necesitan al menos 3 piezas y 6 pasos.', tk_unreadable='El modelo respondió en una forma que esta página no puede leer.'))
 I18N['innovator'].update(dict(cc_img_placeholder='El servicio gratuito de imágenes respondió con un aviso de límite en lugar de una imagen, así que esta conserva el esquema etiquetado. Inténtalo de nuevo en un minuto.'))
+I18N['customs'].update(dict(
+    total_not_added='no se suman: {list} tienen precios en monedas distintas. El subtotal de cada mercado está sobre sus filas.',
+    total_stale='sin actualizar: un valor de arriba no es un número',
+    csv_not_added='Sin total general: {list} tienen precios en monedas distintas. Los subtotales de arriba son por mercado.',
+))
+
+I18N['customs'].update(dict(confirm_gate='Nada se añade a la hoja hasta que responda.'))
