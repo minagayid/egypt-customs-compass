@@ -46,9 +46,11 @@
     }
   }
 
-  function boxOf(points, tris) {
-    var box = {min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity]};
-    for (var i = 0; i < tris; i++) for (var j = 0; j < 3; j++) grow(box, points[i * 3 + j]);
+  function emptyBounds() {
+    return {min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity]};
+  }
+
+  function dimensions(box) {
     return {
       x: box.max[0] - box.min[0],
       y: box.max[1] - box.min[1],
@@ -61,7 +63,7 @@
     var n = view.getUint32(80, true);
     if (n === 0) return result(false, 'struct');
     if (84 + n * 50 !== bytes) return null;   // not this shape of file; try ASCII
-    var pts = [], any = false, bad = 0, i, k;
+    var box = emptyBounds(), any = false, bad = 0, i, k;
     for (i = 0; i < n; i++) {
       var base = 84 + i * 50 + 12;            // skip the stored normal
       var tri = [];
@@ -74,10 +76,10 @@
         tri.push(a);
       }
       if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) any = true; else bad++;
-      pts.push(tri[0], tri[1], tri[2]);
+      grow(box, tri[0]); grow(box, tri[1]); grow(box, tri[2]);
     }
     if (!any) return result(false, 'degenerate', 0, null, n);
-    return result(true, 'binary', n, boxOf(pts, n), bad);
+    return result(true, 'binary', n, dimensions(box), bad);
   }
 
   // ASCII STL: solid, then facet blocks of exactly outer loop, three vertices,
@@ -86,7 +88,7 @@
     var s = new TextDecoder('utf-8', {fatal: false}).decode(bytes);
     if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
     var lines = s.split(/\r?\n/), i = 0, n = 0, any = false, bad = 0;
-    var pts = [];
+    var box = emptyBounds();
     function next() {
       while (i < lines.length && lines[i].trim() === '') i++;
       return i < lines.length ? lines[i++].trim() : null;
@@ -122,18 +124,18 @@
       if (!/^endloop$/.test(next() || '')) return result(false, 'struct');
       if (!/^endfacet$/.test(next() || '')) return result(false, 'struct');
       if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) any = true; else bad++;
-      pts.push(tri[0], tri[1], tri[2]);
+      grow(box, tri[0]); grow(box, tri[1]); grow(box, tri[2]);
       n++;
     }
     if (n === 0) return result(false, 'struct');
     if (!any) return result(false, 'degenerate', 0, null, n);
-    return result(true, 'ascii', n, boxOf(pts, n), bad);
+    return result(true, 'ascii', n, dimensions(box), bad);
   }
 
   function validate(buffer, sizeBytes) {
     var bytes = buffer ? buffer.byteLength : 0;
     var size = (sizeBytes == null) ? bytes : sizeBytes;
-    if (size > LIMIT) return result(false, 'size');
+    if (bytes > LIMIT || size > LIMIT) return result(false, 'size');
     if (!bytes) return result(false, 'struct');
     if (bytes >= 84) {
       var bin = fromBinary(new DataView(buffer), bytes);
