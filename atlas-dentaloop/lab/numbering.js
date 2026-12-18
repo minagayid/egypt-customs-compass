@@ -30,12 +30,19 @@
     for (var q in m) { var i = m[q].indexOf(c); if (i >= 0) return fromFdi(Number(q) * 10 + i + 1); }
     return null;
   }
+  /* Digits typed in Arabic-Indic (U+0660-0669) or Extended Arabic-Indic (U+06F0-06F9) mean the
+     same numbers as ASCII. An Arabic keyboard produces them by default, so a tooth typed as ٥٥
+     is tooth 55 and must not be refused. Only the digits are normalised; letters are untouched. */
+  function normalizeDigits(s) {
+    return String(s).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+                    .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); });
+  }
   function fromPalmer(s) {
     /* Palmer letters are the primary dentition, A to E within the quadrant: A is the central
        incisor and E the second primary molar. A letter outside A-E is refused rather than read
        as a Universal letter, because the two systems number the primary teeth in opposite
        directions and guessing one is how a wrong tooth gets treated. */
-    var m = /^(UR|UL|LL|LR)\s*([1-8A-E])$/i.exec(String(s).trim());
+    var m = /^(UR|UL|LL|LR)\s*([1-8A-E])$/i.exec(normalizeDigits(s).trim());
     if (!m) return null;
     var side = m[1].toUpperCase(), x = m[2].toUpperCase();
     if (/[1-8]/.test(x)) return fromFdi(({UR: 1, UL: 2, LL: 3, LR: 4})[side] * 10 + Number(x));
@@ -43,7 +50,7 @@
   }
   /* system: 'fdi' | 'universal' | 'palmer'. Universal also accepts a primary letter A-T. */
   function parse(system, text) {
-    text = String(text).trim();
+    text = normalizeDigits(text).trim();
     if (!text) return null;
     if (system === 'fdi') return /^\d{2}$/.test(text) ? fromFdi(Number(text)) : null;
     if (system === 'universal') return /^\d{1,2}$/.test(text) ? fromUniversal(Number(text)) : (/^[A-Ta-t]$/.test(text) ? fromLetter(text) : null);
