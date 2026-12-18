@@ -40,7 +40,8 @@ export function signupOpen(env) {
   return flag === 'on' || flag === 'true' || flag === '1';
 }
 
-export const SESSION_DAYS = 30;
+export const SESSION_SECONDS = 12 * 60 * 60;
+const SESSION_MS = SESSION_SECONDS * 1000;
 export const MIN_PASSWORD = 10;
 export const ITERATIONS = 100000;
 
@@ -115,6 +116,7 @@ export async function addMembership(env, tenant, userId, role = 'member') {
 
 async function sessionSecret(env) {
   const kv = getKV(env);
+  if (env.ATLAS_SESSION_SECRET) return env.ATLAS_SESSION_SECRET;
   let secret = await kv.get('meta:session_key');
   if (!secret) {
     secret = randomToken(32);
@@ -130,13 +132,13 @@ export async function issueSession(env, user, tenant) {
   await kv.put(sessionKey(tenant, sid), JSON.stringify({
     sid, tenant, user_id: user.id, created_at: new Date(now).toISOString(),
     last_seen: new Date(now).toISOString(), revoked_at: null,
-  }), { expirationTtl: SESSION_DAYS * 86400 });
+  }), { expirationTtl: SESSION_SECONDS });
   const secret = await sessionSecret(env);
   const payload = b64url(new TextEncoder().encode(JSON.stringify({
-    sid, tenant, sub: user.id, ep: Number(user.epoch || 0), exp: now + SESSION_DAYS * 86400000,
+    sid, tenant, sub: user.id, ep: Number(user.epoch || 0), exp: now + SESSION_MS,
   })));
   const signature = await sign(secret, payload);
-  return `${cookieName(tenant)}=${payload}.${signature}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}`;
+  return `${cookieName(tenant)}=${payload}.${signature}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_SECONDS}`;
 }
 
 export function clearSession(tenant) {
@@ -151,45 +153,39 @@ function readCookie(request, name) {
 
 /* The session is only valid for its own tenant: a Customs cookie presented to HomzDoctor
  * finds no cookie of that name at all. */
-export async function currentUser(env, request, tenant) {
+export async function currentUser(env, request, tenant, { allowExpired = false } = {}) {
   const raw = readCookie(request, cookieName(tenant));
   if (!raw) return null;
   const [payload, signature] = raw.split('.');
-  if (!payload || !signature) return null;
+  if (!payload || !signature || raw.split('.').length !== 2) return null;
   const secret = await sessionSecret(env);
   if (!(await verify(secret, payload, signature))) return null;
   let claims;
   try { claims = JSON.parse(new TextDecoder().decode(fromB64url(payload))); } catch { return null; }
   if (!claims || claims.tenant !== tenant) return null;
-  if (typeof claims.exp !== 'number' || claims.exp < Date.now()) return null;
+  if (!claims.sid || !claims.sub || !Number.isFinite(claims.exp)) return null;
+  if (!allowExpired && claims.exp <= Date.now()) return null;
   const record = await getKV(env).get(sessionKey(tenant, claims.sid));
   if (!record) return null;
   const session = JSON.parse(record);
-  if (session.revoked_at) return null;
+  if (session.revoked_at || session.tenant !== tenant || session.sid !== claims.sid || session.user_id !== claims.sub) return null;
+  const created = Date.parse(session.created_at);
+  if (!allowExpired && (!Number.isFinite(created) || created + SESSION_MS <= Date.now())) return null;
   const userRaw = await getKV(env).get(userKey(claims.sub));
   if (!userRaw) return null;
   const user = JSON.parse(userRaw);
   if (Number(claims.ep || 0) !== Number(user.epoch || 0)) return null;
   const membership = await getMembership(env, tenant, user.id);
   if (!membership) return null;
-  // Touching last_seen is what an idle timeout would read later; it costs one write a request.
+  // Absolute cap only; this path never refreshes the session or incurs a KV write.
   return { user, membership, session };
 }
 
 export async function revokeSession(env, request, tenant) {
-  const raw = readCookie(request, cookieName(tenant));
-  if (!raw) return false;
-  const [payload] = raw.split('.');
-  try {
-    const claims = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
-    if (!claims || !claims.sid) return false;
-    const key = sessionKey(tenant, claims.sid);
-    const record = await getKV(env).get(key);
-    if (!record) return false;
-    const session = JSON.parse(record);
-    await getKV(env).put(key, JSON.stringify({ ...session, revoked_at: new Date().toISOString() }));
-    return true;
-  } catch { return false; }
+  const current = await currentUser(env, request, tenant, { allowExpired: true });
+  if (!current) return false;
+  await getKV(env).delete(sessionKey(tenant, current.session.sid));
+  return true;
 }
 
 /* ---------------------------------------------------------------- events */

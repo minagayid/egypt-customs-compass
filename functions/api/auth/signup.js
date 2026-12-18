@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
       // One answer for "this address already has an account", with the way forward in it.
       // Signing in with the right password joins this site from the same account.
       return fail(409, 'account_exists',
-        'If that address already has an account, sign in here with the same password and this site is added to it.');
+        'If that address already has an account, sign in where it is enabled or ask the Atlas owner for access to this project.');
     }
 
     const salt = newSalt();

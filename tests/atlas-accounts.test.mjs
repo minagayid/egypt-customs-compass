@@ -7,7 +7,7 @@ import { onRequestPost as signin } from '../functions/api/auth/signin.js';
 import { onRequestPost as signout } from '../functions/api/auth/signout.js';
 import { onRequestGet as me } from '../functions/api/auth/me.js';
 import { onRequestPost as event } from '../functions/api/auth/event.js';
-import { tenantCounts, findUserByEmail } from '../functions/api/auth/_lib.mjs';
+import { tenantCounts, findUserByEmail, addMembership, sessionKey, SESSION_SECONDS } from '../functions/api/auth/_lib.mjs';
 
 const BASE = 'https://atlasworkbench.pages.dev';
 
@@ -40,6 +40,8 @@ test('a sign-up creates one account, one membership, one session', async () => {
   const e = env();
   const response = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
   assert.equal(response.status, 201);
+  assert.match(response.headers.get('set-cookie'), /HttpOnly; Secure; SameSite=Lax/);
+  assert.match(response.headers.get('set-cookie'), new RegExp('Max-Age=' + SESSION_SECONDS));
   const cookie = cookieOf(response);
   assert.match(cookie, /^atlas_customs=/);
   const who = await (await me({ request: get('/api/auth/me?tenant=customs', cookie), env: e })).json();
@@ -71,10 +73,17 @@ test('signing in to one site does not sign you in to another', async () => {
   assert.equal(same.signed_in, true);
 });
 
-test('a second site with the same password joins it without creating a second account', async () => {
+test('a second site requires an owner-provisioned membership and reuses the identity', async () => {
   const e = env();
   await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
-  const second = await signin({ request: post('/api/auth/signin', { tenant: 'procad', email: person.email, password: person.password }), env: e });
+  const form = { tenant: 'procad', email: person.email, password: person.password };
+  const blocked = await signin({ request: post('/api/auth/signin', form), env: e });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.headers.get('set-cookie'), null);
+  assert.equal((await blocked.json()).error, 'membership_required');
+  assert.equal((await tenantCounts(e, 'procad')).members, 0);
+  await addMembership(e, 'procad', (await findUserByEmail(e, person.email)).id);
+  const second = await signin({ request: post('/api/auth/signin', form), env: e });
   assert.equal(second.status, 200);
   const procadCookie = cookieOf(second);
   assert.match(procadCookie, /^atlas_procad=/);
@@ -105,7 +114,7 @@ test('a second sign-up with the same address answers neutrally and creates nothi
   assert.equal(again.status, 409);
   const body = await again.json();
   assert.equal(body.error, 'account_exists');
-  assert.match(body.message, /sign in here with the same password/);
+  assert.match(body.message, /ask the Atlas owner for access/);
   assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('user:')).length, 1);
 });
 
@@ -175,4 +184,16 @@ test('an account can be found by address and the lookup is by hash, not by a pla
   assert.equal(found.email, person.email, 'the address is normalised before the lookup');
   const keys = [...e.ATLAS_ACCOUNTS_KV.map.keys()];
   assert.ok(!keys.some((k) => k.includes(person.email)), 'no key contains the address itself');
+});
+
+test('an existing session over the new absolute cap is invalid', async () => {
+  const e = env();
+  const created = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
+  const cookie = cookieOf(created);
+  const [entry] = [...e.ATLAS_ACCOUNTS_KV.map].filter(([k]) => k.startsWith('session:'));
+  const session = JSON.parse(entry[1].value);
+  session.created_at = new Date(Date.now() - SESSION_SECONDS * 1000 - 60000).toISOString();
+  await e.ATLAS_ACCOUNTS_KV.put(sessionKey('customs', session.sid), JSON.stringify(session));
+  const response = await me({ request: get('/api/auth/me?tenant=customs', cookie), env: e });
+  assert.equal((await response.json()).signed_in, false);
 });
