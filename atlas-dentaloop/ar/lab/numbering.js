@@ -14,7 +14,8 @@
     else if (q === 3) universal = 55 - fdi; else if (q === 4) universal = fdi - 16;
     else letter = ({5: 'EDCBA', 6: 'FGHIJ', 7: 'ONMLK', 8: 'PQRST'})[q].charAt(p - 1);
     var side = ({1: 'UR', 2: 'UL', 3: 'LL', 4: 'LR', 5: 'UR', 6: 'UL', 7: 'LL', 8: 'LR'})[q];
-    return { fdi: fdi, universal: universal, letter: letter, palmer: side + (primary ? letter : p),
+    return { fdi: fdi, universal: universal, letter: letter,
+             palmer: side + (primary ? 'ABCDE'.charAt(p - 1) : p),
              primary: primary, arch: upper ? 'upper' : 'lower', kind: kind, side: side, position: p };
   }
   function fromUniversal(n) {
@@ -30,12 +31,15 @@
     return null;
   }
   function fromPalmer(s) {
-    var m = /^(UR|UL|LL|LR)\s*([1-8A-T])$/i.exec(String(s).trim());
+    /* Palmer letters are the primary dentition, A to E within the quadrant: A is the central
+       incisor and E the second primary molar. A letter outside A-E is refused rather than read
+       as a Universal letter, because the two systems number the primary teeth in opposite
+       directions and guessing one is how a wrong tooth gets treated. */
+    var m = /^(UR|UL|LL|LR)\s*([1-8A-E])$/i.exec(String(s).trim());
     if (!m) return null;
     var side = m[1].toUpperCase(), x = m[2].toUpperCase();
     if (/[1-8]/.test(x)) return fromFdi(({UR: 1, UL: 2, LL: 3, LR: 4})[side] * 10 + Number(x));
-    var t = fromLetter(x);
-    return t && t.side === side ? t : null;
+    return fromFdi(({UR: 5, UL: 6, LL: 7, LR: 8})[side] * 10 + ('ABCDE'.indexOf(x) + 1));
   }
   /* system: 'fdi' | 'universal' | 'palmer'. Universal also accepts a primary letter A-T. */
   function parse(system, text) {
