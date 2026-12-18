@@ -1,6 +1,6 @@
 """Generate the Atlas Workbench pages: English and Arabic from one content source."""
 # -*- coding: utf-8 -*-
-import json, html, hashlib
+import json, html, hashlib, re
 from pathlib import Path
 
 SITE = 'https://atlasworkbench.pages.dev'
@@ -2189,6 +2189,28 @@ _SOURCE_EN_NOTE = {
 for _code, _line in _SOURCE_EN_NOTE.items():
     SOURCES[_code]['rows'] = _SOURCE_ROWS
     SOURCES[_code]['notes'] = [_line] + list(SOURCES[_code]['notes'])
+
+# The hub badge counted something else. It said "3 live public sources" and linked to a
+# page that lists sixteen, so a reader who clicked saw three become sixteen and had to
+# decide which was wrong. It now counts what that page lists, and the count is read from
+# the list rather than typed, so the two cannot drift apart again.
+_SOURCE_COUNT = len(_SOURCE_ROWS)
+# "live" was the other half of the wrong claim: the list holds registers read live, tariff
+# files read once, and two model services. The badge counts the list and says what it is.
+_SOURCE_BADGE = {
+    'en': 'sources, all named',
+    'ar': 'مصدر، كلهم مسمّين',
+    'es': 'fuentes, todas nombradas',
+    'de': 'Quellen, alle benannt',
+    'fr': 'sources, toutes nommées',
+    'ru': 'источника, все названы',
+    'hi': 'स्रोत, सबके नाम',
+    'zh-hans': '个来源，逐一列出',
+}
+for _code in LANGS:
+    _digits = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669' if _code == 'ar' else '0123456789'
+    _n = ''.join(_digits[int(d)] for d in str(_SOURCE_COUNT))
+    HOME[_code]['p1'] = '<b>%s</b> %s' % (_n, _SOURCE_BADGE[_code])
 
 I18N['homzdoctor']['es'].update(dict(one_btn='Empezar',
   one_note='Una frase es suficiente. La pantalla siguiente la lee, busca señales de alarma y te dice qué hacer después. No se envía nada hasta que pulses ese botón.'))
