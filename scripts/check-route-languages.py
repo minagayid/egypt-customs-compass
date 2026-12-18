@@ -27,6 +27,7 @@ EXEMPT = {
     # The credential screens are written in the two languages their owner reads; the
     # account form itself is not machine-translated. The header chip on every other
     # language points at the English screen, so no language gets a dead end.
+    'dentaloop/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'customs/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'genopedia/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'homzdoctor/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',

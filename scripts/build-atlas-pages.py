@@ -909,7 +909,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
         _seg = _seg[1:]
     slug = _seg[0] if _seg else ''
     signin = ''
-    if slug in ('innovator', 'genopedia', 'customs', 'procad', 'homzdoctor'):
+    if slug in ('innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'):
         label = 'Sign in' if lang != 'ar' else 'الدخول'
         target = ('/ar' if lang == 'ar' else '') + '/' + slug + '/account/'
         # Shipped hidden: the header must not advertise a sign-in that cannot work. The
@@ -1999,7 +1999,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
 
 
 def asset_version(root):
@@ -2373,6 +2373,7 @@ def make_pages(root):
     """Return {archive path: text} for every page this site serves, plus its assets."""
     global V
     root = Path(root)
+    account_style = f'<link rel="stylesheet" href="/site/account.css?v={asset_version(root)}">'
     pages_dir = root / 'atlas-pages'
     V = asset_version(root)
     pages = {}
@@ -2390,10 +2391,17 @@ def make_pages(root):
                 ap = '/' + p['key'] + '/account/'
                 pages[page_path(lang, ap)] = chrome(
                     lang, ap,
-                    _account_body(lang, p['key'], p[lang]['name'], ap),
+                    _account_body(lang, p['key'], p[lang]['name'], ap).replace('{{V}}', asset_version(root)),
                     title=f"{p[lang]['name']} · {ACCOUNT_TITLE[lang]}",
-                    desc=ACCOUNT_DESC[lang],
+                    desc=ACCOUNT_DESC[lang], extra_head=account_style,
                     path=ap, noindex=True, langs=('en', 'ar'))
+            ap = '/dentaloop/account/'
+            pages[page_path(lang, ap)] = chrome(
+                lang, ap,
+                _account_body(lang, 'dentaloop', 'DentaLoop', ap).replace('{{V}}', asset_version(root)),
+                title=f"DentaLoop · {ACCOUNT_TITLE[lang]}",
+                desc=ACCOUNT_DESC[lang], extra_head=account_style,
+                path=ap, noindex=True, langs=('en', 'ar'))
         # The investor brief is not part of the public build. It is investor material, and
         # robots.txt plus a noindex header were never access control: anyone with the URL
         # read it. It goes back on a public origin when it sits behind a session, and until

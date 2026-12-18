@@ -238,15 +238,13 @@ with ZipFile(argv[1]) as bundle:
     must("/brief/*" in headers and headers.count("X-Robots-Tag: noindex, nofollow") >= 3,
          "The brief lost its X-Robots-Tag rule")
 
-    # The committed brand hub is present and self-contained.
-    for hub in ("hub/index.html", "ar/hub/index.html", "hub/calendar/index.html", "ar/hub/calendar/index.html"):
-        must(hub in names, "Missing hub page " + hub)
-        parsed = Page(read(hub))
-        for ref in parsed.links + parsed.refs:
-            if ref.startswith(("/",)) and not ref.startswith("//"):
-                must(exists(ref) or redirected(ref), "Dead hub link %s in %s" % (ref, hub))
-    for asset in ("hub/hub.css", "hub/assets/clip-en.mp4", "hub/assets/clip-ar.mp4"):
-        must(asset in names, "Missing hub asset " + asset)
+    # Retired content must not exist in a production ZIP, even on its hashed preview URL.
+    for locale in ("", "ar/", "es/", "de/", "fr/", "ru/", "hi/", "zh-hans/"):
+        for private in ("hub", "brief"):
+            root = locale + private + "/"
+            must(not any(p.startswith(root) for p in names), "Retired content leaked: " + root)
+            must(redirected("/" + root), "Retired route missing redirect: " + root)
+    must(not any(p.lower().endswith(".apk") for p in names), "Unverified review APK leaked into the public ZIP")
 
     # Reference data exports stay intact.
     for slug in PROJECTS:

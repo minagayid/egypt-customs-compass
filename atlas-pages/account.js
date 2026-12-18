@@ -5,7 +5,9 @@
  * exists: the server's own sentence is shown, and it is the same sentence either way.
  */
 (function () {
-  var cfg = window.ATLAS_ACCOUNT || {};
+  var cfg;
+  try { cfg = JSON.parse(document.getElementById('acc-config').dataset.config); }
+  catch (_) { return; }
   var S = cfg.strings || {};
   var tenant = cfg.tenant || '';
 
@@ -60,6 +62,7 @@
       if (!resetToken) return bad(S.err_generic);
       if (password.length < 10) return bad(S.err_password);
       var button = this.querySelector('button[type=submit]');
+      if (button.disabled) return;
       button.disabled = true;
       try {
         var result = await post('/api/auth/reset', { token: resetToken, password: password });
@@ -112,7 +115,7 @@
       if (tabs) tabs.hidden = !open;
       if (tab) tab.hidden = !open;
       if (link) link.hidden = !open;
-      if (open && wantsCreate) showTab('up');
+      if (open && wantsCreate && !resetToken) showTab('up');
     })
     .catch(function () {});
 
@@ -133,8 +136,7 @@
 
   function after() {
     // Back to the site the account belongs to, now signed in.
-    var back = document.body.getAttribute('data-back') || '/';
-    window.location.href = back;
+    window.location.assign(cfg.back);
   }
 
   $('acc-in').addEventListener('submit', async function (event) {
@@ -144,6 +146,7 @@
     var password = $('in-pass').value;
     if (!email) return say(S.err_email);
     var button = this.querySelector('button[type=submit]');
+    if (button.disabled) return;
     button.disabled = true; button.textContent = S.working || 'Working...';
     try {
       var result = await post('/api/auth/signin', { tenant: tenant, email: email, password: password });
@@ -152,7 +155,8 @@
     } catch (e) {
       say(S.err_generic);
     } finally {
-      button.disabled = false; button.textContent = (cfg.lang === 'ar' ? 'ادخل' : 'Sign in');
+      $('in-pass').value = '';
+      button.disabled = false; button.textContent = S.in_go;
     }
   });
 
