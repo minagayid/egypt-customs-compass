@@ -420,7 +420,11 @@
   });
   var rs = document.getElementById('pc-reset');
   if (rs) rs.addEventListener('click', function () {
-    yaw = -0.55; pitch = 0.38; zoom = 1; if (z) z.value = 100; draw();
+    /* Reset the view and the slice: resetting only the camera left the cut where it was,
+       which is not what a button labelled Reset does. */
+    yaw = -0.55; pitch = 0.38; zoom = 1; if (z) z.value = 100;
+    sliceFrac = 0.5; if (slice) slice.value = 50;
+    paintSlice(); draw();
   });
   var sp = document.getElementById('pc-spin');
   if (sp) sp.addEventListener('click', function () {
@@ -550,7 +554,8 @@
     var lines = [];
     lines.push('Atlas Workbench · ProCAD measurements');
     lines.push('File: ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name));
-    lines.push('Read ' + new Date().toISOString().slice(0, 10) + ' · units: millimetres (STL convention)');
+    lines.push('Read ' + new Date().toISOString().slice(0, 10));
+  lines.push('Units: millimetres assumed. An STL carries no units, so a mesh modelled in another unit gives wrong areas and volumes.');
     lines.push('');
     lines.push((state.labelWords && state.labelWords[0] || L('m1', 'Crown width')) + ': ' + (document.getElementById('pc-w') || {}).textContent + ' mm');
     lines.push((state.labelWords && state.labelWords[1] || L('m2', 'Crown height')) + ': ' + (document.getElementById('pc-h') || {}).textContent + ' mm');
@@ -558,6 +563,8 @@
     lines.push(L('m4', 'Triangles') + ': ' + (document.getElementById('pc-tris') || {}).textContent);
     lines.push(L('m5', 'Mesh volume') + ': ' + (document.getElementById('pc-vol') || {}).textContent + ' mm³');
     lines.push(L('m6', 'Surface area') + ': ' + (document.getElementById('pc-area') || {}).textContent + ' mm²');
+  lines.push('');
+  lines.push('Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.');
     if (lastSlice) {
       lines.push('');
       lines.push(L('slice_label', 'Slice') + ': ' + lastSlice.h.toFixed(1) + ' mm');
@@ -615,11 +622,50 @@
     el.setAttribute('data-state', bad ? 'error' : 'ok');
   }
 
+  /* This runs in the file-loading closure, which holds the page dictionary as `t` and not
+   the L() helper from the measurement module: calling L() here threw, and the throw was
+   caught by the loader's try/catch, which reported a good file as unreadable. */
+  function scaleWarning() {
+    /* An STL carries no units. A dental part is millimetres: a crown is roughly 6 to 12 mm across,
+       a whole arch under 80 mm. A mesh that comes out at 0.0 mm or at hundreds of mm is almost
+       certainly modelled in metres or in inches, and saying so beside the numbers is more use than
+       leaving a reader to notice the unit sentence further down the page.
+
+       The extents are read from the three fields the page already shows, so the warning is about
+       the same numbers a person is looking at. */
+    var el = document.getElementById('pc-scale-warn');
+    if (!el) return;
+    function num(id) {
+      var t = String((document.getElementById(id) || {}).textContent || '');
+      if (!/[0-9]/.test(t)) return null;          // the field still shows a dash: no mesh yet
+      var v = parseFloat(t.replace(/[^0-9.\-]/g, ''));
+      return isFinite(v) ? Math.abs(v) : null;
+    }
+    var vals = [num('pc-w'), num('pc-h'), num('pc-d')].filter(function (v) { return v !== null; });
+    if (!vals.length) { el.hidden = true; return; }
+    var largest = Math.max.apply(null, vals);
+    var msg = '';
+    /* A field that reads 0.0 is not a missing measurement: it is a mesh whose units are wrong. */
+    if (largest < 0.1) {
+      msg = (t.scale_small || 'This mesh measures {x} mm across, which usually means it is in metres rather than millimetres. The numbers here are in the units the file carries, not millimetres of a tooth.')
+        .replace('{x}', largest < 0.005 ? 'under 0.01' : largest.toFixed(3));
+    } else if (largest > 200) {
+      msg = (t.scale_large || 'This mesh measures {x} mm across, which is larger than any dental part; check whether the file is in another unit.')
+        .replace('{x}', Math.round(largest).toLocaleString('en-US'));
+    }
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
   function dedupe(triples) {
     var map = {}, outV = [], outT = [];
     triples.forEach(function (tri) {
       var idx = tri.map(function (p) {
-        var key = p.map(function (n) { return n.toFixed(4); }).join(',');
+        var key = p.map(function (n) {
+        /* Exact coordinates, not rounded to four decimals: rounding collapsed every vertex of a
+           metre-scale mesh into one point, so a valid file in the wrong unit was reported as
+           unreadable instead of as the wrong scale. */
+        return String(n);
+      }).join(',');
         if (map[key] === undefined) { map[key] = outV.length; outV.push(p); }
         return map[key];
       });
@@ -690,12 +736,21 @@
       try {
         var mesh = /\.obj$/i.test(file.name) ? parseOBJ(String(reader.result)) : parseSTL(reader.result);
         if (!mesh.tris.length || !mesh.verts.length) throw new Error('empty');
+        /* a successful load must clear an earlier failure, or a rendered mesh sits under a
+           red error left by the file before it */
+        say('');
         window.atlasProCAD.apply(mesh.verts, mesh.tris, file.name);
         window.atlasProCAD.draw();
+        scaleWarning();
         say(String(t.loaded || '{name}: {n} triangles').replace('{name}', file.name)
           .replace('{n}', mesh.tris.length.toLocaleString('en-US'))
           .replace('{v}', mesh.verts.length.toLocaleString('en-US')));
       } catch (e) {
+        /* a failed load leaves the previous mesh on screen, so its scale warning must go with
+           the note: a warning about the last file beside an error about this one reads as one
+           problem when there are two */
+        var sw = document.getElementById('pc-scale-warn');
+        if (sw) { sw.textContent = ''; sw.hidden = true; }
         say(t.badfile || 'That file could not be read.', true);
       }
     };

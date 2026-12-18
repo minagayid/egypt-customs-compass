@@ -236,6 +236,7 @@ def demo_procad(t):
         <dl class="kv">
           <dt>{t['closed_label']}</dt><dd><span id="pc-closed">–</span></dd>
           <dt>{t['units_label']}</dt><dd>{t['units']}</dd>
+          <p class="status" id="pc-scale-warn" hidden style="margin:-4px 0 8px"></p>
         </dl>
       </div>
       <div class="stage" style="margin-top:14px">
@@ -575,15 +576,15 @@ PROJECTS = [
      tags=['In-browser 3D'], t=dict(demo_title='Example crown mesh', src='canvas 2D', badge='example mesh',
         alt='A rotating three-dimensional example tooth crown',
         zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
-        reset='Reset view', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
+        reset='Reset view and slice', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
         slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
-        closed_label='Mesh', units_label='Units', units='millimetres (STL)', export='Download measurements',
+        closed_label='Mesh', units_label='Units', units='millimetres assumed — an STL carries no units', export='Download measurements',
         section_label='the cut, from above', section_alt='The cross-section of the mesh at the chosen height, seen from above',
         svg='Download the section as SVG',
         file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Use the example',
         more='Slice and full measurements', more_note='slice, volume, area, export',
-        verify='Check the maths on known shapes', verify_title='Checked against shapes with an exact answer',
-        verify_note='Both shapes are built from the same kind of triangles the page measures in a file. A sphere built from flat triangles always comes out a little small, and that gap is how closely the mesh follows the curve.'),
+        verify='Run the benchmark on known shapes', verify_title='Benchmark: shapes with an exact answer',
+        verify_note='This tests the page’s own arithmetic against two shapes whose answer is exact: a 20 mm cube and a 10 mm sphere. It says nothing about the accuracy of a file you open.'),
      notes=[('What this does', ['Draws a parametric crown mesh and measures it: bounding box, surface area, enclosed volume and triangle count.',
         'Opens your own .stl or .obj and measures that instead, then slices it at any height and reports the area and perimeter of the cut.',
         'Says whether the mesh is closed, because an open mesh has an approximate volume, and the numbers download as a text file.',
@@ -598,14 +599,14 @@ PROJECTS = [
      tags=['ثلاثي الأبعاد في المتصفح'], t=dict(demo_title='شكل تاج نموذجي', src='كانفس ٢د', badge='شكل نموذجي',
         alt='تاج سنة ثلاثي الأبعاد بيلف',
         zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
-        reset='إعادة الضبط', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
+        reset='أعد الضبط للعرض والقطع', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
         slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
-        closed_label='المجسم', units_label='الوحدة', units='مليمتر (STL)', export='نزّل القياسات',
+        closed_label='المجسم', units_label='الوحدة', units='افتراض المليمتر — ملف STL مفيهوش وحدة', export='نزّل القياسات',
         section_label='القطع من فوق', section_alt='مقطع المجسم على الارتفاع المختار، من فوق',
         svg='نزّل القطع SVG',
         file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='استخدم المثال',
         more='القطع والقياسات الكاملة', more_note='القطع والتصدير',
-        verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
+        verify='شغّل المقارنة على أشكال معروفة', verify_title='مقارنة: أشكال إجابتها مضبوطة',
         verify_note='الشكلين مبنيين من نفس نوع المثلثات اللي الصفحة بتقيس بيها أي ملف. الكرة المبنيّة من مثلثات مسطّحة بتطلع أصغر شوية، والفرق ده هو مقدار قرب المجسم من الانحناء.'),
      notes=[('الصفحة دي بتعمل إيه', ['بترسم شكل تاج محسوب رياضيًا وبتقيسه: الأبعاد، مساحة السطح، الحجم، وعدد المثلثات.',
         'بتفتح ملف stl أو obj من عندك وتقيسه هو، وتقطعه على أي ارتفاع وتقول مساحة ومحيط القطع.',
@@ -1192,11 +1193,11 @@ I18N = {
      example_name='example crown mesh', exported='Measurements downloaded.', section_at='section at',
      svgdone='Section downloaded as SVG.', svgnone='Choose a height inside the mesh first.', svgname='atlas-section.svg',
      export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.',
-     verify='Check the maths on known shapes', verify_title='Checked against shapes with an exact answer',
+     verify='Run the benchmark on known shapes', verify_title='Benchmark: shapes with an exact answer',
      verify_cube='Cube, 20 mm side', verify_sphere='Sphere, 10 mm radius',
      verify_vol='Volume {vol} measured, {exact} exact, {pct} off',
      verify_area='Surface {area} measured, {areaexact} exact',
-     verify_note='Both shapes are built from the same kind of triangles the page measures in a file. A sphere built from flat triangles always comes out a little small, and that gap is how closely the mesh follows the curve.'),
+     verify_note='This tests the page’s own arithmetic against two shapes whose answer is exact: a 20 mm cube and a 10 mm sphere. It says nothing about the accuracy of a file you open.'),
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
      closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
      slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
@@ -1204,7 +1205,7 @@ I18N = {
      example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.', section_at='القطع على',
      svgdone='القطع اتنزّل SVG.', svgnone='اختار ارتفاع جوه المجسم الأول.', svgname='atlas-section.svg',
      export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.',
-     verify='اختبر الحساب على أشكال معروفة', verify_title='متحسوب على أشكال إجابتها معروفة',
+     verify='شغّل المقارنة على أشكال معروفة', verify_title='مقارنة: أشكال إجابتها مضبوطة',
      verify_cube='مكعب ضلعه ٢٠ مليمتر', verify_sphere='كرة نصف قطرها ١٠ مليمتر',
      verify_vol='الحجم: المقاس {vol}، والمظبوط {exact}، فرق {pct}',
      verify_area='السطح: المقاس {area}، والمظبوط {areaexact}',
@@ -2333,65 +2334,6 @@ def make_sitemap(paths):
     out.append('</urlset>')
     return '\n'.join(out) + '\n'
 
-
-
-# --- customs stale-response guard and typed-line guard: the page copy the owner wrote ---
-I18N['customs']['en'].update(dict(
-    stale_card='This card was read for a different market or currency, so nothing is taken from it. Pick the line again.',
-    csv_empty='There is nothing in the worksheet to export yet.',
-    su_typed_body='This is the line for medical use. Its rate applies only to goods that are the medical article its description names, and a code typed here is not evidence of that, so nothing is applied and the line is not added. Take the line and your documents to a customs broker.',
-    su_typed_answered='Your answer is kept as what you told us about the product, not as proof. The line is still not added.',
-    su_broker_typed='Take the line and your documents to a customs broker, or read the ordinary line for the same goods instead.',
-))
-I18N['customs']['ar'].update(dict(
-    stale_card='الكارت ده اتقرا لسوق أو عملة تانية، فمفيش حاجة بتتاخد منه. اختار البند تاني.',
-    csv_empty='مفيش حاجة في ورقة العمل تتنزّل لسه.',
-    su_typed_body='ده بند الاستخدام الطبي. سعره بيتطبق بس على الأصناف اللي هي نفس الصنف اللي وصفه بيقوله، وكود مكتوب هنا مش دليل على كده، فمفيش حاجة بتتطبق والبند مش بيتضاف. خد البند والمستندات لمخلص جمركي.',
-    su_typed_answered='إجابتك محفوظة كلامك عن المنتج، مش دليل. البند لسه مش بيتضاف.',
-    su_broker_typed='خد البند والمستندات لمخلص جمركي، أو اقرا البند العادي لنفس البضاعة بداله.',
-))
-I18N['customs']['es'].update(dict(
-    stale_card='Esta ficha se leyó para otro mercado o moneda, así que no se toma nada de ella. Elige la línea otra vez.',
-    csv_empty='Todavía no hay nada en la hoja para exportar.',
-    su_typed_body='Esta es la línea de uso médico. Su tarifa solo se aplica a mercancías que son el artículo médico que describe su descripción, y un código escrito aquí no es prueba de ello, así que no se aplica nada y la línea no se añade. Lleva la línea y tus documentos a un agente de aduanas.',
-    su_typed_answered='Tu respuesta se guarda como lo que nos dijiste del producto, no como prueba. La línea sigue sin añadirse.',
-    su_broker_typed='Lleva la línea y tus documentos a un agente de aduanas, o lee la línea ordinaria para las mismas mercancías.',
-))
-I18N['customs']['de'].update(dict(
-    stale_card='Diese Karte wurde für einen anderen Markt oder eine andere Währung gelesen, deshalb wird nichts daraus übernommen. Wählen Sie die Position erneut.',
-    csv_empty='In der Liste steht noch nichts zum Exportieren.',
-    su_typed_body='Das ist die Position für medizinische Zwecke. Ihr Satz gilt nur für Waren, die der medizinische Artikel sind, den ihre Beschreibung nennt, und ein hier eingetippter Code ist kein Nachweis dafür. Es wird also nichts angewandt und die Position nicht hinzugefügt. Bringen Sie die Position und Ihre Unterlagen zu einem Zollagenten.',
-    su_typed_answered='Ihre Antwort steht hier als Ihre Aussage zum Produkt, nicht als Nachweis. Die Position wird weiterhin nicht hinzugefügt.',
-    su_broker_typed='Bringen Sie die Position und Ihre Unterlagen zu einem Zollagenten, oder lesen Sie die gewöhnliche Position für dieselben Waren.',
-))
-I18N['customs']['fr'].update(dict(
-    stale_card='Cette fiche a été lue pour un autre marché ou une autre devise ; rien n’en est repris. Choisissez la ligne à nouveau.',
-    csv_empty='Il n’y a encore rien à exporter dans la feuille.',
-    su_typed_body='C’est la ligne pour usage médical. Son taux ne s’applique qu’aux marchandises qui sont l’article médical que décrit son libellé, et un code saisi ici n’en est pas la preuve : rien n’est appliqué et la ligne n’est pas ajoutée. Portez la ligne et vos documents à un courtier en douane.',
-    su_typed_answered='Votre réponse est gardée comme ce que vous nous avez dit du produit, pas comme une preuve. La ligne n’est toujours pas ajoutée.',
-    su_broker_typed='Portez la ligne et vos documents à un courtier en douane, ou lisez la ligne ordinaire pour les mêmes marchandises.',
-))
-I18N['customs']['ru'].update(dict(
-    stale_card='Эта карточка прочитана для другого рынка или валюты, поэтому из неё ничего не берётся. Выберите позицию снова.',
-    csv_empty='В таблице пока нечего выгружать.',
-    su_typed_body='Это позиция для медицинского применения. Её ставка применяется только к товарам, которые являются медицинским изделием, названным в описании, а введённый здесь код не является доказательством. Поэтому ничего не применяется и позиция не добавляется. Отнесите позицию и документы таможенному брокеру.',
-    su_typed_answered='Ваш ответ сохранён как то, что вы сказали о товаре, а не как доказательство. Позиция по-прежнему не добавляется.',
-    su_broker_typed='Отнесите позицию и документы таможенному брокеру или посмотрите обычную позицию для тех же товаров.',
-))
-I18N['customs']['hi'].update(dict(
-    stale_card='यह कार्ड किसी दूसरे बाज़ार या मुद्रा के लिए पढ़ा गया था, इसलिए इससे कुछ नहीं लिया जाता। पंक्ति फिर से चुनें।',
-    csv_empty='निर्यात करने के लिए वर्कशीट में अभी कुछ नहीं है।',
-    su_typed_body='यह चिकित्सकीय उपयोग की पंक्ति है। इसकी दर केवल उन्हीं वस्तुओं पर लागू होती है जो इसके विवरण में बताया गया चिकित्सकीय सामान हैं, और यहाँ लिखा गया कोड उसका प्रमाण नहीं है, इसलिए कुछ लागू नहीं होता और पंक्ति नहीं जोड़ी जाती। पंक्ति और दस्तावेज़ सीमा शुल्क ब्रोकर के पास ले जाएँ।',
-    su_typed_answered='आपका उत्तर उत्पाद के बारे में आपके कथन के रूप में रखा है, प्रमाण के रूप में नहीं। पंक्ति अब भी नहीं जोड़ी जाती।',
-    su_broker_typed='पंक्ति और अपने दस्तावेज़ सीमा शुल्क ब्रोकर के पास ले जाएँ, या उन्हीं वस्तुओं के लिए सामान्य पंक्ति देखें।',
-))
-I18N['customs']['zh-hans'].update(dict(
-    stale_card='此卡片是按另一市场或另一币种读取的，因此不会从中取用任何内容。请重新选择该行。',
-    csv_empty='清单中还没有可导出的内容。',
-    su_typed_body='这是医疗用途的那一行。其税率只适用于符合其描述所述医疗用品的货物，而在此输入的编码并不能证明这一点，因此不适用任何税率，也不会添加该行。请将该行和文件交给报关行。',
-    su_typed_answered='您的回答仅记录为您对产品的说明，不是证明。该行仍不会被添加。',
-    su_broker_typed='请将该行和您的文件交给报关行，或查看同一货物的普通行。',
-))
 
 ROUTES = tuple(pref(lang) + '/' for lang in LANGS) + tuple(
     pref(lang) + '/%s/' % key for lang in LANGS
