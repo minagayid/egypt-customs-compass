@@ -209,6 +209,12 @@ Disallow: /brief/
 Sitemap: https://atlasworkbench.pages.dev/sitemap.xml
 """
 
+def public_path(name):
+    parts = name.split('/')
+    if parts[0] in LANG_CODES:
+        parts = parts[1:]
+    return not parts or parts[0] not in RETIRED
+
 with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     pages = make_pages(root)
 
@@ -228,7 +234,8 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             pages['genopedia/' + rel] = path.read_bytes()
 
     for name, content in sorted(pages.items()):
-        z.writestr(name, content)
+        if public_path(name):
+            z.writestr(name, content)
 
     # Reference data exports, without the two catalogue pages /sources/ replaces.
     for name, content in sorted(make_data_assets(root / 'atlas-data').items()):
@@ -245,6 +252,8 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if not path.is_file() or path.is_symlink() or path.name == 'README.md':
             continue
         name = str(path.relative_to(hub_site))
+        if not public_path(name):
+            continue
         if path.suffix in {'.html', '.css'}:
             z.writestr(name, path.read_text(encoding='utf-8').replace('{{V}}', version))
         else:
@@ -287,7 +296,14 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         else:
             name = 'dentaloop/' + rel
         if path.suffix == '.html':
-            z.writestr(name, path.read_text(encoding='utf-8').replace('{{V}}', version))
+            content = path.read_text(encoding='utf-8').replace('{{V}}', version)
+            if path.name == 'index.html':
+                prefix = '/ar' if first == 'ar' else ''
+                label = 'الدخول' if first == 'ar' else 'Sign in'
+                chip = f'<a class="chip-link" id="nav-signin" href="{prefix}/dentaloop/account/" hidden>{label}</a>'
+                content = content.replace('</div></header>', chip + '</div></header>', 1)
+                content = content.replace('</head>', f'<script src="/site/signin.js?v={version}" defer></script></head>', 1)
+            z.writestr(name, content)
         else:
             z.write(path, name)
 
