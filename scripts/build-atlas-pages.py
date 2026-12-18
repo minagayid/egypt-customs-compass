@@ -1661,8 +1661,8 @@ SOURCES = {
     ('Egyptian Customs tariff', 'Published import rates on Customs Compass', 'customs.gov.eg/Services/Tarif, no API', '17 Dec 2026', 'https://www.customs.gov.eg/Services/Tarif'),
     ('Nafeza tariff lookup', 'Official lookup link, Arabic and English', 'nafeza.gov.eg/ar/tariff, no API', '17 Dec 2026', 'https://www.nafeza.gov.eg/ar/tariff'),
     ('United States HTS', 'The US rates Customs Compass prices against, loaded as published files', 'hts.usitc.gov, no API', '17 Dec 2026', 'https://hts.usitc.gov/'),
-    ('European Union TARIC', 'The EU rates Customs Compass prices against, loaded as published files', 'taxation-customs.ec.europa.eu, no API', '17 Dec 2026', 'https://taxation-customs.ec.europa.eu/customs-4/calculation-customs-duties/customs-tariff/eu-customs-tariff_en'),
-    ('Australian customs tariff', 'The Australian rates Customs Compass prices against, loaded as published files', 'abf.gov.au, no API', '17 Dec 2026', 'https://www.abf.gov.au/importing-exporting-and-manufacturing/importing/tariff-classification'),
+    ('European Union TARIC', 'The EU rates Customs Compass prices against, loaded as published files', 'taxation-customs.ec.europa.eu, no API', '17 Dec 2026', 'https://taxation-customs.ec.europa.eu/online-services/online-services-and-databases-customs/eu-customs-tariff-taric_en'),
+    ('Australian customs tariff', 'The Australian rates Customs Compass prices against, loaded as published files', 'abf.gov.au, no API', '17 Dec 2026', 'https://www.abf.gov.au/importing-exporting-and-manufacturing/tariff-classification/current-tariff'),
     ('EPO European Publication Server', 'Patent lookup by publication number', 'Register requires a key; linked, not searched', '17 Dec 2026', 'https://data.epo.org/publication-server/'),
    ],
    note_h='What is deliberately missing',
@@ -1685,8 +1685,8 @@ SOURCES = {
     ('التعريفة الجمركية المصرية', 'أسعار الاستيراد المنشورة في بوصلة الجمارك', 'customs.gov.eg/Services/Tarif، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://www.customs.gov.eg/Services/Tarif'),
     ('بحث التعريفة في نافذة', 'رابط البحث الرسمي بالعربي والإنجليزي', 'nafeza.gov.eg/ar/tariff، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://www.nafeza.gov.eg/ar/tariff'),
     ('تعريفة الولايات المتحدة HTS', 'أسعار أمريكا اللي بوصلة الجمارك بتحسب بيها، محمّلة كملفات منشورة', 'hts.usitc.gov، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://hts.usitc.gov/'),
-    ('تعريفة الاتحاد الأوروبي TARIC', 'أسعار الاتحاد الأوروبي اللي بوصلة الجمارك بتحسب بيها، محمّلة كملفات منشورة', 'taxation-customs.ec.europa.eu، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://taxation-customs.ec.europa.eu/customs-4/calculation-customs-duties/customs-tariff/eu-customs-tariff_en'),
-    ('تعريفة أستراليا', 'أسعار أستراليا اللي بوصلة الجمارك بتحسب بيها، محمّلة كملفات منشورة', 'abf.gov.au، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://www.abf.gov.au/importing-exporting-and-manufacturing/importing/tariff-classification'),
+    ('تعريفة الاتحاد الأوروبي TARIC', 'أسعار الاتحاد الأوروبي اللي بوصلة الجمارك بتحسب بيها، محمّلة كملفات منشورة', 'taxation-customs.ec.europa.eu، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://taxation-customs.ec.europa.eu/online-services/online-services-and-databases-customs/eu-customs-tariff-taric_en'),
+    ('تعريفة أستراليا', 'أسعار أستراليا اللي بوصلة الجمارك بتحسب بيها، محمّلة كملفات منشورة', 'abf.gov.au، مفيش API', '١٧ ديسمبر ٢٠٢٦', 'https://www.abf.gov.au/importing-exporting-and-manufacturing/tariff-classification/current-tariff'),
     ('سجل النشر الأوروبي EPO', 'البحث برقم النشر', 'السجل محتاج مفتاح؛ بنحيل عليه ومبنبحثش فيه', '١٧ ديسمبر ٢٠٢٦', 'https://data.epo.org/publication-server/'),
    ],
    note_h='اللي ناقص عن قصد',
@@ -2170,25 +2170,6 @@ for _code in LOCALE_MODULES:
         _p[_code] = _m.PROJECTS[_p['key']]
     for _k, _v in _m.I18N.items():
         I18N[_k][_code] = _v
-
-# One list of sources, not seven. The six locales that are neither English nor Arabic
-# carried a hand-written five-row version with no URLs at all, so their Sources page
-# listed a third of the sources and linked none of them, on the page that is supposed to
-# say where every claim comes from. The rows now come from the one list that is kept
-# current; the heading, the column labels and the notes stay translated, and one line in
-# each language says why the source names themselves are in English.
-_SOURCE_ROWS = SOURCES['en']['rows']
-_SOURCE_EN_NOTE = {
-    'de': 'Die Namen und Beschreibungen der Quellen stehen auf Englisch: es sind die Namen, die die Quellen selbst verwenden.',
-    'es': 'Los nombres y las descripciones de las fuentes están en inglés: son los nombres que las propias fuentes usan.',
-    'fr': 'Les noms et les descriptions des sources sont en anglais : ce sont les noms que les sources emploient elles-mêmes.',
-    'ru': 'Названия и описания источников даны по-английски: это названия, которые используют сами источники.',
-    'hi': 'स्रोतों के नाम और विवरण अंग्रेज़ी में हैं: ये वही नाम हैं जो स्रोत स्वयं उपयोग करते हैं।',
-    'zh-hans': '来源的名称和说明保留英文：这些是来源本身使用的名称。',
-}
-for _code, _line in _SOURCE_EN_NOTE.items():
-    SOURCES[_code]['rows'] = _SOURCE_ROWS
-    SOURCES[_code]['notes'] = [_line] + list(SOURCES[_code]['notes'])
 
 I18N['homzdoctor']['es'].update(dict(one_btn='Empezar',
   one_note='Una frase es suficiente. La pantalla siguiente la lee, busca señales de alarma y te dice qué hacer después. No se envía nada hasta que pulses ese botón.'))
