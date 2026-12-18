@@ -2458,7 +2458,9 @@
     /* A re-price passes the code of the line already settled, so the same engine
        prices the same line against the new amounts without reading the description
        again. The description is read when the reader asks, and only then. */
-    var text = String(inputOverride == null ? (askEl.value || '') : inputOverride).trim();
+    /* Only a string is an input to price. Anything else (a click event reaching
+       here by mistake) falls back to what is in the box. */
+    var text = String(typeof inputOverride === 'string' ? inputOverride : (askEl.value || '')).trim();
     if (!text) { invalidateMoney(L('ask_hint', '')); return; }
     /* The box is on every country and outside Egypt it did nothing: the request
        went to an engine that prices Egypt only and the reader got a sentence
@@ -2594,7 +2596,12 @@
     invalidateMoney();
     clearLine();
   });
-  if (askGo) askGo.addEventListener('click', askSubmit);
+  /* The button passes its click event to whatever it is given, and askSubmit now
+     takes the input to price as its first argument. Bound directly, the button
+     sent String(event) as the question: every click posted
+     {"input":"[object PointerEvent]"} and came back "could not be read as a
+     product", while Enter, which calls it with no argument, worked. */
+  if (askGo) askGo.addEventListener('click', function () { askSubmit(); });
   if (askEl) askEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askSubmit(); }
   });
