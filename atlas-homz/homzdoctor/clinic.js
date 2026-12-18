@@ -41,7 +41,7 @@ async function api(path, options = {}) {
 
 /* ---------------------------------------------------------------- views */
 function panel(name) {
-  for (const id of ['hd-signin-view', 'hd-setup-view', 'hd-queue-view', 'hd-detail-view']) $(id).hidden = id !== name;
+  for (const id of ['hd-signin-view', 'hd-setup-view', 'hd-reset-view', 'hd-queue-view', 'hd-detail-view']) $(id).hidden = id !== name;
   if (name === 'hd-queue-view') $('hd-detail-view').hidden = true;
 }
 
@@ -91,6 +91,31 @@ $('hd-setup-form').addEventListener('submit', async (event) => {
   $('hd-setup-password').value = '';
   say('');
   await loadQueue();
+});
+
+// A reset link carries its token in the query string. It is read once, kept in memory, and
+// removed from the address bar and the history entry immediately, so it does not sit in a
+// log, a bookmark or a shared screen. The page never acts on the token by itself: only the
+// submit below redeems it.
+let resetToken = null;
+
+$('hd-reset-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const box = $('hd-reset-error');
+  const password = $('hd-reset-password').value;
+  const bad = (message) => { box.textContent = message; box.hidden = !message; };
+  bad('');
+  if (!resetToken) return bad(lang === 'ar' ? 'الرابط مش كامل. اطلب رابط جديد.' : 'That link is incomplete. Ask for a new one.');
+  if (password.length < 10) return bad(lang === 'ar' ? 'الباسورد ١٠ حروف على الأقل.' : 'Use at least 10 characters for the new password.');
+  const result = await api('/api/homz/clinic/reset', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ token: resetToken, password }),
+  });
+  if (!result.ok) return bad(result.data.message || (lang === 'ar' ? 'الباسورد مش اتغيّر.' : 'The password was not changed.'));
+  resetToken = null;
+  $('hd-reset-password').value = '';
+  panel('hd-signin-view');
+  say(lang === 'ar' ? 'الباسورد اتغيّر. سجّل الدخول بالباسورد الجديد.' : 'Password set. Sign in with the new one.');
 });
 
 $('hd-signout').addEventListener('click', async () => {
@@ -309,7 +334,18 @@ $('hd-submit-review').addEventListener('click', async () => {
 $('hd-back').addEventListener('click', async () => { await loadQueue(); });
 
 /* ------------------------------------------------------------------ boot */
+function takeResetToken() {
+  const url = new URL(window.location.href);
+  const token = url.searchParams.get('reset');
+  if (!token) return null;
+  url.searchParams.delete('reset');
+  window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
+  return token;
+}
+
 async function boot() {
+  resetToken = takeResetToken();
+  if (resetToken) { panel('hd-reset-view'); signedIn(null); return; }
   loading('hd-queue', lang === 'ar' ? 'بنجيب الطابور…' : 'Loading the queue…');
   const setup = await api('/api/homz/clinic/setup');
   if (!setup.ok) {

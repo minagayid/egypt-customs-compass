@@ -50,6 +50,17 @@
   </form>
 </div>
 
+<div id="hd-reset-view" hidden>
+  <form class="hd-card" id="hd-reset-form" novalidate>
+    <div class="hd-card-head"><h2>Set a new password</h2><span class="tag sample">once</span></div>
+    <p class="sub">The clinic owner issued this link for one account. It works once, it expires thirty minutes after it was made, and setting the password signs out every other browser.</p>
+    <div class="field" style="margin-top:12px"><label for="hd-reset-password">New password (at least 10 characters)</label><input id="hd-reset-password" type="password" autocomplete="new-password" minlength="10" aria-describedby="hd-reset-error" required></div>
+    <p class="hd-alert" id="hd-reset-error" role="alert" hidden></p>
+    <div class="actions"><button class="btn" type="submit">Set the password</button></div>
+    <p class="sub" style="margin-top:10px">Nothing happens to this account until you submit: opening the link does not sign anyone in and does not change anything.</p>
+  </form>
+</div>
+
 <div id="hd-setup-view" hidden>
   <form class="hd-card" id="hd-setup-form" novalidate>
     <div class="hd-card-head"><h2>Create the clinician account</h2><span class="tag sample">once</span></div>

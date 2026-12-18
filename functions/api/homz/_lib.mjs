@@ -217,6 +217,9 @@ export async function issueSession(env, account) {
   const payload = b64url(enc.encode(JSON.stringify({
     sub: account.email,
     name: account.name,
+    // The account's epoch at the moment of signing. A password reset bumps it, which is how
+    // every session that existed before the reset stops working.
+    ep: Number(account.epoch || 0),
     exp: Date.now() + SESSION_HOURS * 3600 * 1000,
   })));
   const signature = await sign(secret, payload);
@@ -245,6 +248,9 @@ export async function currentClinician(env, request) {
   if (!claims || typeof claims.exp !== 'number' || claims.exp < Date.now()) return null;
   const account = await getAccount(env, claims.sub);
   if (!account) return null;
+  // A session signed before the account's last reset is refused, even though its signature
+  // is still valid and its expiry has not passed.
+  if (Number(claims.ep || 0) !== Number(account.epoch || 0)) return null;
   return { email: account.email, name: account.name };
 }
 
