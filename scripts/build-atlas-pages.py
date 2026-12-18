@@ -884,7 +884,12 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
         for other in (langs or LANGS))
     # A way in from the site itself. Only the sites that have a credential screen, and only
     # the two languages that screen is written in; the rest link here in English.
-    slug = (active or '').strip('/').split('/')[0]
+    # The slug is the site, not the language. On /de/procad/ the first segment of the path is
+    # the language, and reading that as the site is how the chip came to exist in English only.
+    _seg = [s for s in (active or '').strip('/').split('/') if s]
+    if _seg and _seg[0] in LANGS:
+        _seg = _seg[1:]
+    slug = _seg[0] if _seg else ''
     signin = ''
     if slug in ('innovator', 'genopedia', 'customs', 'procad', 'homzdoctor'):
         label = 'Sign in' if lang != 'ar' else 'الدخول'
