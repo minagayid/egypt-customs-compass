@@ -41,6 +41,7 @@ def demo_innovator(t):
   <div class="tk-thread" id="tk-thread" role="log" aria-live="polite"></div>
   <p class="pd-note" id="tk-disclose">{t['iv_disclose']}</p>
   <label class="check"><input type="checkbox" id="tk-consent"> {t['iv_consent']}</label>
+  <p class="pd-note" id="tk-consent-note" role="status" hidden>{t['iv_consent_earlier']}</p>
   <div class="searchrow">
     <input id="tk-input" type="text" autocomplete="off" placeholder="{t['tk_ph']}" aria-label="{t['tk_ph']}">
     <button class="btn" id="tk-send" type="button">{t['tk_send']}</button>
@@ -2156,6 +2157,7 @@ I18N['innovator']['ar'].update(dict(cc_evidence_none='أشّر على سجل ع�
 I18N['innovator']['en'].update(dict(iv_disclose_short='Nothing has been sent. Read what would leave this page above, then tick the box.'))
 I18N['innovator']['ar'].update(dict(iv_disclose_short='مفيش حاجة اتبعتت. اقرأ اللي هيخرج من الصفحة فوق، وبعدين أشّر على الخانة.'))
 
+
 I18N['innovator']['en'].update(dict(cc_model_timeout='The model did not answer in time, so nothing was written. Your records are still ticked; run it again.', cc_model_failed='The model failed while writing, so nothing was written. Run it again.'))
 I18N['innovator']['ar'].update(dict(cc_model_timeout='الموديل مردّش في الوقت، فمفيش حاجة اتكتبت. السجلات لسه متأشرة؛ جرّب تاني.', cc_model_failed='الموديل وقع وهو بيكتب، فمفيش حاجة اتكتبت. جرّب تاني.'))
 
@@ -2172,6 +2174,23 @@ for _code in LOCALE_MODULES:
         _p[_code] = _m.PROJECTS[_p['key']]
     for _k, _v in _m.I18N.items():
         I18N[_k][_code] = _v
+
+_CONSENT_EARLIER = {
+ 'en': 'You ticked this box earlier in this session, so Send will send. The disclosure above is the one you saw then; tick again after a new session.',
+ 'ar': 'إنت أشّرت على الخانة دي قبل كده في الجلسة، فـ إرسال هيبعت. الإفصاح اللي فوق هو نفسه اللي شفته وقتها؛ أشّر تاني بعد جلسة جديدة.',
+ 'es': 'Marcaste esta casilla antes en esta sesión, así que Enviar enviará. El aviso de arriba es el que viste entonces; vuelve a marcarla en una sesión nueva.',
+ 'de': 'Sie haben dieses Kästchen früher in dieser Sitzung angekreuzt, deshalb wird Senden senden. Der Hinweis oben ist der, den Sie damals gesehen haben; in einer neuen Sitzung erneut ankreuzen.',
+ 'fr': 'Vous avez coché cette case plus tôt dans cette session, donc Envoyer enverra. L’avis ci-dessus est celui que vous avez vu alors ; à recocher dans une nouvelle session.',
+ 'ru': 'Вы отметили этот флажок раньше в этой сессии, поэтому «Отправить» отправит. Уведомление выше — то, которое вы тогда видели; в новой сессии отметьте снова.',
+ 'hi': 'आपने इस सत्र में पहले यह बॉक्स चुना था, इसलिए भेजें भेज देगा। ऊपर दी सूचना वही है जो तब दिखी थी; नए सत्र में फिर चुनें।',
+ 'zh-hans': '你在本次会话早些时候勾选过此框，因此“发送”会发出。上方的说明就是当时看到的那一段；新会话中需要重新勾选。',
+}
+for _c, _v in _CONSENT_EARLIER.items():
+    I18N['innovator'][_c]['iv_consent_earlier'] = _v
+    # The project page renders from its own copy of the strings, made before this point.
+    for _p in PROJECTS:
+        if _p['key'] == 'innovator':
+            _p[_c]['t']['iv_consent_earlier'] = _v
 
 # One list of sources, not seven. The six locales that are neither English nor Arabic
 # carried a hand-written five-row version with no URLs at all, so their Sources page

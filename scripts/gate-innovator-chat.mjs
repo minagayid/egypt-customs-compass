@@ -50,14 +50,42 @@ try {
   if (requests.length) fail('something left the page before consent: ' + requests.join(', '));
   if (!/nothing has been sent/i.test(refused)) fail('the refusal was not shown in the chat panel: ' + JSON.stringify(refused.slice(0, 120)));
 
-  // 3. tick, then send: it leaves
+  // 3. the box a reader never ticked arrives empty
+  const fresh = await page.evaluate(() => {
+    const b = document.getElementById('tk-consent');
+    const note = document.getElementById('tk-consent-note');
+    return { checked: b.checked, noteShown: note ? !note.hidden : null };
+  });
+  if (fresh.checked) fail('the consent box was pre-ticked on a load where the reader never ticked it');
+  if (fresh.noteShown) fail('the earlier-in-session line showed before anything was ticked');
+
+  // 4. tick, then send: it leaves
   await page.evaluate(() => { const b = document.getElementById('tk-consent'); b.click(); });
   await new Promise((r) => setTimeout(r, 300));
   await page.evaluate(() => document.getElementById('tk-send').click());
   await new Promise((r) => setTimeout(r, 6000));
   if (!requests.length) fail('after consenting, Send still sent nothing');
 
-  console.log('innovator chat passed: disclosure and consent in the panel, blocked before, sent after (' + requests.length + ' request)');
+  // 5. after a reload the box is still empty and a line says the session carries the tick
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.getElementById('iv-tab-chat').click());
+  await new Promise((r) => setTimeout(r, 400));
+  const after = await page.evaluate(() => {
+    const b = document.getElementById('tk-consent');
+    const note = document.getElementById('tk-consent-note');
+    const disclose = document.getElementById('tk-disclose');
+    return {
+      checked: b.checked,
+      noteShown: note ? !note.hidden : null,
+      noteText: note ? note.innerText.slice(0, 60) : '',
+      disclosureShown: Boolean(disclose && disclose.getBoundingClientRect().height > 0),
+    };
+  });
+  if (after.checked) fail('after the reload the box came back ticked');
+  if (!after.noteShown) fail('after the reload nothing said the session already carries the tick');
+  if (!after.disclosureShown) fail('after the reload the disclosure was not readable');
+
+  console.log('innovator chat passed: disclosure and consent in the panel, blocked before, sent after, reload shows the line and not a ticked box (' + requests.length + ' request)');
 } finally {
   await browser.close();
 }

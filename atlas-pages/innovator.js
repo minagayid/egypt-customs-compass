@@ -709,10 +709,15 @@
      reader who starts there can see what leaves the page without leaving the tab. */
   var tkConsent = document.getElementById('tk-consent');
   if (tkConsent) {
-    if (consented()) tkConsent.checked = true;
+    /* Never pre-tick. A box the reader did not tick must arrive empty, or the page is
+       claiming an agreement they never gave. If the session already carries their tick,
+       the box stays empty and a line says so, with the disclosure still above it. */
+    var earlier = document.getElementById('tk-consent-note');
+    if (earlier) earlier.hidden = !consented();
     tkConsent.addEventListener('change', function () {
       try { sessionStorage.setItem('atlas.innovator.consent', tkConsent.checked ? '1' : '0'); } catch (e) {}
       if (consentEl) consentEl.checked = tkConsent.checked;
+      if (earlier) earlier.hidden = true;
     });
   }
 
