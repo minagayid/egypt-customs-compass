@@ -148,6 +148,15 @@ const classifier = {
 const chapter = { lines: [line] };
 const getChapter = async () => chapter;
 
+test('a code typed with its dots and spaces is read as a code, not as words', async () => {
+  const answer = await handleEstimate(
+    { input: '8518.30.00', kind: 'text' },
+    { classifier, getChapter, resolveFx: async () => ({ ok: true, rate: 1 }) },
+  );
+  assert.equal(answer.ok, true);
+  assert.equal(answer.line.code, '8518.30.00', 'the box posts kind=text for whatever is typed');
+});
+
 test('a value in dollars is converted at the live rate, and the answer carries the rate it used', async () => {
   const answer = await handleEstimate(
     { input: '8518.30.00', value: { invoice: 100, freight: 20, insurance: 0, currency: 'USD' } },
