@@ -702,7 +702,19 @@
   var consentEl = document.getElementById('cc-consent');
   if (consentEl) consentEl.addEventListener('change', function () {
     try { sessionStorage.setItem('atlas.innovator.consent', consentEl.checked ? '1' : '0'); } catch (e) {}
+    var twin = document.getElementById('tk-consent');
+    if (twin) twin.checked = consentEl.checked;
   });
+  /* One consent, two panels: the Chat tab shows the same disclosure and the same box, so a
+     reader who starts there can see what leaves the page without leaving the tab. */
+  var tkConsent = document.getElementById('tk-consent');
+  if (tkConsent) {
+    if (consented()) tkConsent.checked = true;
+    tkConsent.addEventListener('change', function () {
+      try { sessionStorage.setItem('atlas.innovator.consent', tkConsent.checked ? '1' : '0'); } catch (e) {}
+      if (consentEl) consentEl.checked = tkConsent.checked;
+    });
+  }
 
   var csvBtn = document.getElementById('iv-csv');
   if (csvBtn) csvBtn.addEventListener('click', function () {
@@ -1232,7 +1244,10 @@
     var allowed = false;
     try { allowed = sessionStorage.getItem('atlas.innovator.consent') === '1'; } catch (e) { allowed = false; }
     if (!allowed) {
-      var box = document.getElementById('cc-consent');
+      /* The consent lives in this panel too now. Pointing at the Studio checkbox sent a
+         reader to a control that was not on their screen and could not be reached from
+         this tab. */
+      var box = document.getElementById('tk-consent');
       if (box) box.focus();
       say(statusEl, L('iv_disclose_short', 'Nothing has been sent. Read what would leave this page above, then tick the box.'), 'warn');
       return;

@@ -1,6 +1,6 @@
 # Gates: overnight Atlas fixes, measured on served bytes
 
-OWNS: scripts/gate-*.mjs, atlas-dentaloop/lab/**, atlas-homz/homzdoctor/app.js, atlas-pages/signin.js, scripts/build-atlas-pages.py
+OWNS: scripts/gate-*.mjs, atlas-dentaloop/**, atlas-homz/homzdoctor/app.js, atlas-pages/innovator.js, atlas-pages/signin.js, scripts/build-atlas-pages.py
 
 Scope: every claim made tonight about atlasworkbench.pages.dev holds when read from the served site, not from the source.
 
@@ -22,4 +22,9 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
 - [ ] G4: the served clinic pages name the deployment they describe and match what health reports
   CHECK: node scripts/gate-clinic-copy.mjs
   EXPECT: clinic copy passed
+  EVIDENCE: pending
+
+- [ ] G5: the Innovator Chat panel carries the disclosure and a reachable consent control, and Send leaves only after it is ticked
+  CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-innovator-chat.mjs
+  EXPECT: innovator chat passed
   EVIDENCE: pending

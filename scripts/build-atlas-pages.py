@@ -39,6 +39,8 @@ def demo_innovator(t):
   <h2>{t['tk_h']}</h2>
   <p class="lede">{t['tk_lede']}</p>
   <div class="tk-thread" id="tk-thread" role="log" aria-live="polite"></div>
+  <p class="pd-note" id="tk-disclose">{t['iv_disclose']}</p>
+  <label class="check"><input type="checkbox" id="tk-consent"> {t['iv_consent']}</label>
   <div class="searchrow">
     <input id="tk-input" type="text" autocomplete="off" placeholder="{t['tk_ph']}" aria-label="{t['tk_ph']}">
     <button class="btn" id="tk-send" type="button">{t['tk_send']}</button>
