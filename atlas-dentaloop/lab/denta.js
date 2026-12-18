@@ -332,6 +332,9 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
 }
 function loRefresh(){
  if(!loOn())return;
+ // The order is edited field by field and redrawn here, not through render(), so this
+ // is where its changes reach the browser.
+ saveCase();
  var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  var nb=document.getElementById('lo-need');
  if(nb){nb.hidden=!shut;nb.textContent=shut?(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix')):''}
@@ -412,6 +415,10 @@ function fileWhyText(f){
 }
 function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
 function partial(){
+ // Every partial redraw is a change to the case, and a change to the case is what the
+ // browser keeps. Ticking a tooth goes through here, not through render(), so saving
+ // only in render() left the chart unwritten and the reload empty.
+ saveCase();
  // Any change to the case takes the Copied badge away: it belonged to the case as
  // it was when the copy was made, not to the case on screen now.
  if(st.copied){st.copied=false;var cpb=document.getElementById('cp');if(cpb)cpb.textContent=T('copy')}
