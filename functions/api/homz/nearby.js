@@ -13,6 +13,7 @@
 // on the page says all three.
 import { fail, guard, json } from './_lib.mjs';
 import { countryCode, insideCountry, outsideCountryMessage } from './geo.mjs';
+import { classifyFacility, rankFacilities } from './facilities.mjs';
 
 // overpass-api.de is the reference instance and it answers "at capacity" with a
 // 502 whenever its queue is full, which is often. A second instance and, failing
@@ -145,28 +146,34 @@ export async function onRequestGet({ request }) {
       }, 200);
     }
 
-    const places = elements
-      .map((el) => {
-        const center = el.center || el;
-        const tags = el.tags || {};
-        return {
-          name: String(tags.name || tags['name:en'] || tags['name:ar'] || 'Unnamed hospital').slice(0, 120),
-          lat: center.lat,
-          lon: center.lon,
-          km: km({ lat, lon }, { lat: center.lat, lon: center.lon }),
-          emergency: tags.emergency === 'yes' || tags.healthcare === 'hospital' ? true : null,
-          phone: String(tags.phone || tags['contact:phone'] || '').slice(0, 40),
-        };
-      })
-      .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
-      .sort((a, b) => a.km - b.km)
-      .slice(0, 8);
+    // What each row is, before anything is shown. A pharmacy or a lab is counted
+    // and kept out of the main list; a name that is only a number is dropped.
+    const excluded = { pharmacy: 0, laboratory: 0, unnamed: 0 };
+    const classified = [];
+    for (const el of elements) {
+      const center = el.center || el;
+      const tags = el.tags || {};
+      if (!Number.isFinite(Number(center.lat)) || !Number.isFinite(Number(center.lon))) continue;
+      const facility = classifyFacility(el);
+      if (!facility.keep) { excluded[facility.kind] += 1; continue; }
+      classified.push({
+        name: facility.name,
+        kind: facility.kind,
+        emergency: facility.emergency || tags.healthcare === 'hospital' ? true : null,
+        lat: center.lat,
+        lon: center.lon,
+        km: km({ lat, lon }, { lat: center.lat, lon: center.lon }),
+        phone: String(tags.phone || tags['contact:phone'] || '').slice(0, 40),
+      });
+    }
+    const places = rankFacilities(classified).slice(0, 8);
 
     return json({
       ok: true,
       origin: { lat, lon, resolved_by: resolvedBy, name: resolvedName || null },
       radius_km: radius / 1000,
       places,
+      excluded,
       source,
       caveat: 'Straight-line distance, not driving time. OpenStreetMap is not a hospital directory: a hospital missing from this list is a gap in the map, not a hospital that does not exist.',
     });

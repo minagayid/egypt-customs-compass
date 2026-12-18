@@ -313,3 +313,10 @@
   border-top: 1px solid var(--line, #d8dee9);
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
 }
+
+/* Each hospital row says what it is before it says how far: a kind that runs into a
+   distance reads as part of the name. */
+.hd-places li { margin-bottom: 10px; text-align: start; }
+.hd-place-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 3px; text-align: start; }
+.hd-place-meta .tag { flex: 0 0 auto; }
+.hd-places li > b { display: inline-block; }

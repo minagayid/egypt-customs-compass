@@ -70,6 +70,22 @@ export function placeQuery(value) {
   return text.length >= 2 ? text.slice(0, 80) : '';
 }
 
+// What each row is, said on the row. The list is under a heading that says these
+// are emergency departments, so a row that is a clinic, or a place the map does not
+// confirm as a hospital at all, has to say so itself.
+export function facilityLabel(kind, lang = 'en') {
+  const labels = {
+    hospital: { en: 'Hospital', ar: 'مستشفى' },
+    oncology: { en: 'Cancer centre', ar: 'مركز أورام' },
+    clinic: { en: 'Clinic', ar: 'عيادة' },
+    unknown: { en: 'Not confirmed as a hospital', ar: 'مش متأكدين إنه مستشفى' },
+    pharmacy: { en: 'Pharmacy', ar: 'صيدلية' },
+    laboratory: { en: 'Laboratory', ar: 'معمل' },
+  };
+  const entry = labels[kind] || labels.unknown;
+  return entry[lang === 'ar' ? 'ar' : 'en'];
+}
+
 // What the panel shows for an answer from the nearby route.
 //
 // The page dropped a good answer on the floor: the request came back with a place
@@ -95,7 +111,14 @@ export function nearbyView(result, lang = 'en', place = '') {
   }
   const places = (Array.isArray(result.places) ? result.places : [])
     .filter((p) => p && Number.isFinite(Number(p.km)))
-    .map((p) => ({ name: String(p.name || ''), km: Number(p.km), lat: Number(p.lat), lon: Number(p.lon) }));
+    .map((p) => ({
+      name: String(p.name || ''),
+      kind: p.kind || 'unknown',
+      emergency: Boolean(p.emergency),
+      km: Number(p.km),
+      lat: Number(p.lat),
+      lon: Number(p.lon),
+    }));
   if (!places.length) {
     return message(ar ? 'مفيش مستشفيات ظاهرة حوالين المكان ده على الخريطة. اتصل بالرقم فوق.' : 'No hospitals came back for that area on the map. Call the number above.');
   }
@@ -106,6 +129,9 @@ export function nearbyView(result, lang = 'en', place = '') {
     places,
     origin: result.origin || null,
     source: result.source || '',
+    // What was kept out of the list, so the page can say so instead of pretending
+    // the map had nothing else.
+    excluded: result.excluded || null,
     // The caveat is a safety line, so an Arabic reader gets it in Arabic: the
     // route's own copy is English, and printing English under an Arabic hospital
     // list is the same fault as printing nothing.
@@ -131,10 +157,18 @@ export function nearbyPanelHtml(view, lang = 'en') {
     return `<p class="sub"${view.bad ? ' data-bad="1"' : ''}>${esc(view.note)}</p>`;
   }
   const latin = view.places.filter((place) => !/[\u0600-\u06ff]/.test(place.name));
+  const leftOut = view.excluded && (Number(view.excluded.pharmacy) || 0) + (Number(view.excluded.laboratory) || 0) > 0;
   return `<ul class="hd-places">${view.places.map((place) => `<li>
-    <b${/[\u0600-\u06ff]/.test(place.name) ? '' : ' dir="ltr" lang="en"'}>${esc(place.name)}</b> <span class="sub">${esc(digits(place.km))} ${esc(ar ? 'كم' : 'km')}</span>
-    <a class="sub" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.lat + ',' + place.lon)}" target="_blank" rel="noopener noreferrer">${esc(ar ? 'الطريق' : 'Directions')}</a>
+    <b${/[\u0600-\u06ff]/.test(place.name) ? '' : ' dir="ltr" lang="en"'}>${esc(place.name)}</b>
+    <div class="hd-place-meta">
+      <span class="tag" data-kind="${esc(place.kind)}">${esc(facilityLabel(place.kind, lang))}</span>
+      <span class="sub">${esc(digits(place.km))} ${esc(ar ? 'كم' : 'km')}</span>
+      <a class="sub" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.lat + ',' + place.lon)}" target="_blank" rel="noopener noreferrer">${esc(ar ? 'الطريق' : 'Directions')}</a>
+    </div>
   </li>`).join('')}</ul>
-  ${ar && latin.length ? `<p class="sub">الأسماء اللي بالإنجليزي مكتوبة زي ما هي على الخريطة.</p>` : ''}
+  ${leftOut ? `<p class="sub">${esc(ar
+    ? 'فيه صيدليات أو معامل قريبة منك ما اتعرضتش هنا، لأنها مش أماكن علاج. اتصل بالرقم فوق أو روح أقرب مستشفى.'
+    : 'Pharmacies and laboratories near you are left out of this list: they cannot treat an emergency. Call the number above or go to the nearest hospital.')}</p>` : ''}
+  ${ar && latin.length ? `<p class="sub">الأسماء اللي بالإنجليزية مكتوبة زي ما هي على الخريطة.</p>` : ''}
   <p class="sub">${esc(view.caveat)}</p>`;
 }
