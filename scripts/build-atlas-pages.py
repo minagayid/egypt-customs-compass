@@ -2304,7 +2304,13 @@ def make_pages(root):
                 project_page(lang, p) if serves(lang, '/' + p['key'] + '/')
                 else notice_page(lang, p))
         pages[page_path(lang, '/sources/')] = sources_page(lang)
-        pages[page_path(lang, '/brief/')] = brief_page(lang)
+        # The investor brief is not part of the public build. It is investor material, and
+        # robots.txt plus a noindex header were never access control: anyone with the URL
+        # read it. It goes back on a public origin when it sits behind a session, and until
+        # then it can be built locally as a file with ATLAS_BUILD_BRIEF=1.
+        import os as _os
+        if _os.environ.get('ATLAS_BUILD_BRIEF') == '1':
+            pages[page_path(lang, '/brief/')] = brief_page(lang)
     pages['404.html'] = not_found()
     for name in ASSET_FILES:
         pages['site/' + name] = (pages_dir / name).read_text(encoding='utf-8')

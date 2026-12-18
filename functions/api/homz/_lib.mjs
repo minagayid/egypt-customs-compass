@@ -217,11 +217,13 @@ export async function getImage(env, caseId, index) {
 export async function deleteCase(env, id) {
   if (isDemo(env)) throw new DemoReadOnly('case-delete');
   const kv = getKV(env);
-  const record = await getCase(env, id);
-  if (record && record.images) {
-    for (let i = 0; i < record.images.length; i++) await kv.delete(`img:${id}:${i}`);
-  }
-  await kv.delete('case:' + id);
+  const key = String(id || '');
+  // The photographs are deleted by prefix, not from the record's own list. A delete
+  // that has to read the case first leaves every photograph behind when the read
+  // fails, which is the one case where someone believes their photographs are gone.
+  const page = await kv.list({ prefix: `img:${key}:` });
+  for (const entry of page.keys || []) await kv.delete(entry.name);
+  await kv.delete('case:' + key);
 }
 
 /* ---------------------------------------------------------------- sessions */
