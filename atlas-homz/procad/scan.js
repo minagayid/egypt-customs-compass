@@ -183,29 +183,36 @@ $('pc-spin').addEventListener('click', (event) => {
 });
 
 /* --------------------------------------------------------------- files */
+const loadEpoch = { a: 0, b: 0, c: 0 };
+
 async function loadFile(input, slot) {
+  const epoch = ++loadEpoch[slot];
   const file = input.files && input.files[0];
-  if (!file) { state[slot] = null; return; }
+  state[slot] = null;
+  invalidate();
+  updateReady();
+  draw();
+  if (!file) return;
+  try {
   const buffer = await file.arrayBuffer();
   const decoded = await decodeBlob(new Blob([buffer], { type: file.type }), file.name);
   decoded.name = file.name;
   decoded.sha256 = await digest(buffer);
   decoded.bytes = buffer.byteLength;
+  if (loadEpoch[slot] !== epoch) return;
   state[slot] = decoded;
-  invalidate();
   updateReady();
+  say('');
+  } catch (error) {
+    if (loadEpoch[slot] === epoch) say(String(error.message || error), 'bad');
+  }
 }
 
 for (const [id, slot] of [['pc-a', 'a'], ['pc-b', 'b'], ['pc-c', 'c']]) {
   const input = $(id);
   if (!input) continue;
   input.addEventListener('change', async (event) => {
-    try {
-      await loadFile(event.target, slot);
-      say('');
-    } catch (error) {
-      say(String(error.message || error), 'bad');
-    }
+    await loadFile(event.target, slot);
   });
 }
 
@@ -233,28 +240,46 @@ function invalidate() {
 }
 
 $('pc-example').addEventListener('click', async () => {
+  const epochs = { a: ++loadEpoch.a, c: ++loadEpoch.c };
+  const current = () => loadEpoch.a === epochs.a && loadEpoch.c === epochs.c;
+  invalidate();
+  state.a = state.c = null;
+  updateReady();
+  draw();
   say(T.example);
   try {
     const [a, c] = await Promise.all([
-      fetch('/procad/example-a.png').then((r) => r.blob()),
-      fetch('/procad/example-c.png').then((r) => r.blob()),
+      ...['a','c'].map(async (slot) => {
+        const response = await fetch('/procad/example-' + slot + '.png');
+        if (!response.ok) throw new Error('Example image not available');
+        return response.blob();
+      }),
     ]);
+    const decodedViews = {};
     for (const [blob, slot, name] of [[a, 'a', 'ACTA-DIRECT 0058.1'], [c, 'c', 'ACTA-DIRECT 0058.5']]) {
       const buffer = await blob.arrayBuffer();
       const decoded = await decodeBlob(new Blob([buffer], { type: 'image/png' }), name);
       decoded.name = name;
       decoded.sha256 = await digest(buffer);
       decoded.bytes = buffer.byteLength;
-      state[slot] = decoded;
+      if (!current()) return;
+      decodedViews[slot] = decoded;
     }
+    if (!current()) return;
+    Object.assign(state, decodedViews);
     invalidate();
     $('pc-angle-a').value = '-10';
     $('pc-angle-c').value = '10';
     updateReady();
     say(ar ? 'المثال اتحمّل. دوس «قدّر الشكل».' : 'Example loaded. Press Estimate the shape.');
   } catch (error) {
-    say(String(error.message || error), 'bad');
+    if (current()) say(String(error.message || error), 'bad');
   }
+});
+
+for (const id of ['pc-angle-a', 'pc-angle-c']) $(id).addEventListener('input', () => {
+  invalidate();
+  draw();
 });
 
 /* ---------------------------------------------------------------- run */
@@ -282,7 +307,7 @@ function runModel(features, fdi) {
 }
 
 $('pc-run').addEventListener('click', async () => {
-  if (!state.a || !state.c) return say(T.needBoth, 'bad');
+  if (state.busy || !state.a || !state.c) return say(T.needBoth, 'bad');
   const angleA = Number($('pc-angle-a').value);
   const angleC = Number($('pc-angle-c').value);
   if (!Number.isFinite(angleA) || !Number.isFinite(angleC) || Math.abs(angleA + 10) > 2 || Math.abs(angleC - 10) > 2) return say(T.angle, 'bad');
@@ -316,7 +341,7 @@ $('pc-run').addEventListener('click', async () => {
     const logits = await runModel(features, 5);
     /* If the page moved on while the model ran, this result belongs to a pair that is no longer on
        screen. It is thrown away rather than shown, and the buttons stay disabled. */
-    if (run.id !== state.runId) { say(T.stale, 'bad'); return; }
+    if (run.id !== state.runId) return;
     say(T.building);
     const surface = surfaceFromLogits(logits);
     state.surface = surface;
@@ -355,7 +380,7 @@ $('pc-run').addEventListener('click', async () => {
     draw();
     say(T.done, 'ok');
   } catch (error) {
-    say(T.failed + String((error && error.message) || error), 'bad');
+    if (run.id === state.runId) say(T.failed + String((error && error.message) || error), 'bad');
   } finally {
     state.busy = false;
     updateReady();
@@ -386,7 +411,9 @@ function save(text, name, type) {
 $('pc-obj').addEventListener('click', () => state.obj && save(state.obj, 'procad-shape-estimate.obj', 'text/plain'));
 $('pc-manifest').addEventListener('click', () => state.manifest && save(JSON.stringify(state.manifest, null, 2) + '\n', 'procad-manifest.json', 'application/json'));
 $('pc-reset').addEventListener('click', () => {
-  state.a = state.b = state.c = state.surface = state.obj = state.manifest = null;
+  for (const slot of Object.keys(loadEpoch)) ++loadEpoch[slot];
+  invalidate();
+  state.a = state.b = state.c = null;
   state.rot = { x: -0.45, y: 0.55 };
   state.zoom = 1;
   for (const id of ['pc-a', 'pc-b', 'pc-c']) $(id).value = '';
