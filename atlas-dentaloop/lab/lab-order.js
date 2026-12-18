@@ -10,7 +10,9 @@
  *      prescription and does not claim it is not one. The interface shows a
  *      placeholder where that sentence goes (PLACEHOLDER_LEGAL), and no text in
  *      this file states either position.
- *   2. A retention period. Cases are deleted after 120 days, as they are today.
+ *   2. A retention period. Nothing is stored on a server, so nothing is deleted after any
+ *      period and no retention claim is made. If retention is ever enforced, this note changes
+ *      with it.
  *      A lab's own copy may not be a sufficient record for a custom-made device
  *      under EU rules, so that deletion must not be treated as the record of
  *      last resort. The retention question is flagged (RETENTION_NOTE) and left
@@ -25,7 +27,9 @@
   /* The two open questions, exported so the interface and the tests can see
      that they are open rather than silently missing. */
   var PLACEHOLDER_LEGAL = 'legal_status_pending';
-  var RETENTION_NOTE = 'cases are deleted after 120 days; a lab copy may not be a sufficient record';
+  /* Retention is not enforced: nothing is stored on a server, so nothing is deleted after
+     any period. The old sentence promised a 120-day deletion that never happens. */
+  var RETENTION_NOTE = 'this is a local draft; nothing is stored on a server and no retention period is enforced';
 
   /* Vocabulary. Values are stored in English and translated at render time, so a
      stored case keeps its meaning when the interface language changes. */
@@ -121,7 +125,9 @@
       id: newCaseId(),
       dentist: '', practice: '', contact: '', attested: false,
       lab: '',
-      sent: today(), due: '', appointment: '',
+      /* A new draft has NOT been sent. Stamping today's date here made an unsent
+         draft read as sent, which is the false sent state the audit found. */
+      sent: '', due: '', appointment: '',
       urgency: 'routine',
       indication: 'crown',
       units: [],
