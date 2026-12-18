@@ -186,6 +186,20 @@ REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 /brief/*   /   301
 /ar/brief/   /ar/   301
 /ar/brief/*   /ar/   301
+
+# The brand hub is an internal review page, not a public one: the path is closed at the edge.
+/hub/   /   301
+/hub/*   /   301
+/ar/hub/   /ar/   301
+/ar/hub/*   /ar/   301
+/es/hub/   /es/   301
+/es/hub/*   /es/   301
+/de/hub/   /de/   301
+/de/hub/*   /de/   301
+/fr/hub/   /fr/   301
+/fr/hub/*   /fr/   301
+/ru/hub/   /ru/   301
+/ru/hub/*   /ru/   301
 /es/brief/   /es/   301
 /es/brief/*   /es/   301
 /de/brief/   /de/   301

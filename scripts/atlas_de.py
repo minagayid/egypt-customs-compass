@@ -181,7 +181,7 @@ I18N['homzdoctor'] = dict(need='Wählen Sie zuerst eine Altersgruppe und eine Ha
    cases_footer='Nur in einem Browser gespeichert. Keine Diagnose und kein medizinischer Rat.',
    hint_missing='Für die Zusammenfassung fehlt noch: {v}', hint_ready='Alles, was eine Zusammenfassung braucht, ist ausgefüllt.')
 
-PROJECTS['procad'] = dict(name='ProCAD', cat='3D-Formbetrachter',
+PROJECTS['procad'] = dict(name='ProCAD', cat='Messung aus zwei Röntgenbildern',
   short='Ein Dentalscan öffnen, oder das Beispiel nehmen, und hier vermessen.',
   eyebrow='Vermessung dentaler Netze', h1='ProCAD',
   lede='Eine Beispiel-Zahnkrone, die Sie mit dem Finger drehen können, mit Maßen direkt aus dem Netz. Das Netz wird im Browser erzeugt und ist als Beispiel gekennzeichnet.',

@@ -571,7 +571,7 @@ PROJECTS = [
         'الحالة المعروضة نموذج؛ المنتج هو الاستمارة.']),
        ('البيانات جاية منين', ['الإجابات اللي بتكتبها. مش أكتر. مفيش خدمة خارجية ورا الصفحة دي.'])])),
  dict(key='procad', icon='procad', js='procad.js',
-   en=dict(name='ProCAD', cat='3D shape viewer', short='Open a dental mesh, or use the example, and measure it here.',
+   en=dict(name='ProCAD', cat='Measurement from two radiographs', short='Open a dental mesh, or use the example, and measure it here.',
      eyebrow='Dental mesh measurement', h1='ProCAD', lede='An example tooth crown you can rotate with a finger, with dimensions measured from the mesh itself. The mesh is generated in the browser and labelled as an example.',
      tags=['In-browser 3D'], t=dict(demo_title='Example crown mesh', src='canvas 2D', badge='example mesh',
         alt='A rotating three-dimensional example tooth crown',
@@ -925,7 +925,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False):
 # ---------------------------------------------------------------- home copy
 HOME = {
  'en': dict(title='Atlas Workbench · six projects, five of them running',
-   desc='Six projects: five tools that do their job on the page, a Crossref search, UniProt protein records, a structured case intake, a 3D shape viewer and an Egyptian tariff worksheet, and a sixth, Denta Loop, that says it is an early shell.',
+   desc='Six working tools: a Crossref literature search, UniProt protein records, a structured case intake, tooth measurement from two radiographs, an Egyptian tariff worksheet, and a dental lab loop for crowns.',
    h1='Six projects: five that actually run, and one that says it is early.',
    lede='Search a register, read a record, do the arithmetic. Each one works on the page, with its source and its limits on screen.',
    p1='<b>3</b> live public sources', p2='{NLANGS} languages',
@@ -938,7 +938,7 @@ HOME = {
    n2='<strong>No patent search.</strong> Patent registers need a registered API key, so Innovator links to the public register and says so.',
    n3='<strong>No account needed.</strong> Every tool works without signing in, and nothing here takes payment. The clinician review page is the one exception: it keeps a clinician account and the cases sent to it, and cases expire after 120 days.',
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
-   sixth='A sixth project, Denta Loop, is an early shell and says so: the render is real, the pipeline is not built yet. <a href="/dentaloop/">Open Denta Loop</a>.'),
+   sixth=''),
  'ar': dict(title='Atlas Workbench · ستة مشاريع، خمسة شغالين',
    desc='ستة مشاريع: خمس أدوات بتعمل شغلها جوه الصفحة، بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية، وسادس، Denta Loop، بيقول إنه لسه بدري.',
    h1='ستة مشاريع: خمسة بيشتغلوا فعلاً، وواحد بيقول إنه لسه بدري.',
@@ -971,7 +971,7 @@ def home_page(lang):
     if lang in ('en', 'ar'):
         rows += f'''<li><a href="{pre}/dentaloop/">
   <span class="ico">{I['arrow']}</span>
-  <span class="tl-main"><b>Denta Loop</b><small>{'Dental lab loop · early shell' if lang == 'en' else 'حلقة معمل الأسنان · نسخة أولية'}</small></span>
+  <span class="tl-main"><b>Denta Loop</b><small>{'Dental lab loop' if lang == 'en' else 'حلقة معمل الأسنان'}</small></span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
     body = f'''<div class="wrap">

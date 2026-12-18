@@ -179,7 +179,7 @@ I18N['homzdoctor'] = dict(need='请先选择年龄组和主要症状。',
    cases_footer='只存在一个浏览器里。这不是诊断，也不是医疗建议。',
    hint_missing='摘要还缺：{v}', hint_ready='摘要需要的内容都填好了。')
 
-PROJECTS['procad'] = dict(name='ProCAD', cat='3D 形态查看',
+PROJECTS['procad'] = dict(name='ProCAD', cat='由两张 X 光片测量',
   short='打开牙科网格，或取一个示例，在这里测量。',
   eyebrow='牙科网格测量', h1='ProCAD',
   lede='一颗可以用手指转动的牙冠示例，尺寸都从网格本身量出。网格在浏览器里生成，并标注为示例。',
