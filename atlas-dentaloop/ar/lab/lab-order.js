@@ -173,10 +173,15 @@
     if (!isDate(order.sent)) add('error', 'bad_sent_date');
     if (!isDate(order.due)) add('error', 'need_due_date');
     if (order.appointment && !isDate(order.appointment)) add('error', 'bad_appointment_date');
+    /* A date in the past is its own problem, and saying "only 0 days between sent
+       and due" about two dates in 2020 describes the wrong one. */
+    var now = today();
+    if (isDate(order.sent) && order.sent < now) add('error', 'sent_in_past');
+    if (isDate(order.due) && order.due < now) add('error', 'due_in_past');
     if (isDate(order.sent) && isDate(order.due)) {
       var lead = daysBetween(order.sent, order.due);
       if (lead < 0) add('error', 'due_before_sent');
-      else if (lead < 2) add('warn', 'short_lead', { days: lead });
+      else if (lead < 2 && order.due >= now) add('warn', 'short_lead', { days: lead });
     }
     if (isDate(order.sent) && isDate(order.appointment) && daysBetween(order.sent, order.appointment) < 0) {
       add('error', 'appointment_before_sent');

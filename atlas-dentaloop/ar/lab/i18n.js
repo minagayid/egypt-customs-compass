@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var S = {};
-  S.en = { name:'English', title:'Denta Lab', sub:'Tooth numbering, case builder and a scan-file check',
+  S.en = { name:'English', title:'DentaLoop', sub:'Tooth numbering, case builder and a scan-file check',
     det:'This page is the deterministic half: fixed tables, no model. It converts tooth numbers and builds a case list. It does not read X-rays or find teeth in an image.',
     conv:'Convert a tooth number', system:'Numbering system', fdi:'FDI', universal:'Universal', palmer:'Palmer', input:'Tooth', ph:'e.g. 16, 3, UR6',
     invalid:'Not a valid tooth in this system.', type:'Type', arch:'Arch', upper:'Upper', lower:'Lower', primary:'Primary', permanent:'Permanent',
@@ -17,7 +17,7 @@
     f_all:'All leads', f_stl:'STL intake advertised', search:'Search by name', status:'Status in workbook', optin:'No opt-in verified', routing:'Not ready',
     src:'Source', checked:'Checked', claim:'Workbook note (original text)', count:'{n} of {t} leads', formats:'Formats', city:'Area', unk:'not listed', lang:'Language',
     foot:'Research tool. Not a medical device. Numbering uses fixed tables; lab data comes from DentaLoop Final.xlsx (checked 3 to 9 Dec 2026).' };
-  S.ar = { name:'العربية', title:'Denta Lab', sub:'ترقيم الأسنان، وإنشاء الحالة، وفحص ملف المسح',
+  S.ar = { name:'العربية', title:'DentaLoop', sub:'ترقيم الأسنان، وإنشاء الحالة، وفحص ملف المسح',
     det:'هذا الجزء يعمل بقواعد ثابتة: جداول محسوبة، وبدون أي نموذج ذكاء اصطناعي. يحوّل أرقام الأسنان ويبني قائمة الحالة. لا يقرأ الأشعة ولا يكتشف الأسنان في الصورة.',
     conv:'تحويل رقم السن', system:'نظام الترقيم', fdi:'FDI', universal:'العالمي', palmer:'بالمر', input:'السن', ph:'مثلًا 16 أو 3 أو UR6',
     invalid:'ليس سنًّا صحيحًا في هذا النظام.', type:'النوع', arch:'الفك', upper:'العلوي', lower:'السفلي', primary:'أسنان لبنية', permanent:'أسنان دائمة',
@@ -32,7 +32,7 @@
     f_all:'الكل', f_stl:'يعلن قبول ملفات STL', search:'ابحث بالاسم', status:'الحالة في الملف', optin:'لا توجد موافقة مؤكدة', routing:'غير جاهز',
     src:'المصدر', checked:'تاريخ الفحص', claim:'ملاحظة الملف (النص الأصلي)', count:'{n} من {t}', formats:'الصيغ', city:'المنطقة', unk:'غير مذكور', lang:'اللغة',
     foot:'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة، وبيانات المعامل من DentaLoop Final.xlsx (فُحصت من 3 إلى 9 ديسمبر 2026).' };
-  S.fr = { name:'Français', title:'Denta Lab', sub:'Numérotation des dents, dossier de cas et vérification d’un fichier de scan',
+  S.fr = { name:'Français', title:'DentaLoop', sub:'Numérotation des dents, dossier de cas et vérification d’un fichier de scan',
     det:'Cette page est la partie déterministe : des tables fixes, aucun modèle. Elle convertit les numéros de dents et prépare une liste de cas. Elle ne lit pas les radiographies et ne repère pas les dents sur une image.',
     conv:'Convertir un numéro de dent', system:'Système de numérotation', fdi:'FDI', universal:'Universel', palmer:'Palmer', input:'Dent', ph:'ex. 16, 3, UR6',
     invalid:'Dent non valide dans ce système.', type:'Type', arch:'Arcade', upper:'Supérieure', lower:'Inférieure', primary:'Temporaire', permanent:'Permanente',
@@ -47,7 +47,7 @@
     f_all:'Toutes les pistes', f_stl:'Réception STL annoncée', search:'Rechercher par nom', status:'Statut dans le classeur', optin:'Aucun accord vérifié', routing:'Pas prêt',
     src:'Source', checked:'Vérifié le', claim:'Note du classeur (texte d’origine)', count:'{n} sur {t} pistes', formats:'Formats', city:'Zone', unk:'non indiqué', lang:'Langue',
     foot:'Outil de recherche, pas un dispositif médical. La numérotation vient de tables fixes ; les données des laboratoires viennent de DentaLoop Final.xlsx (vérifiées du 3 au 9 déc. 2026).' };
-  S.es = { name:'Español', title:'Denta Lab', sub:'Numeración dental, creador de casos y comprobación de un archivo de escaneo',
+  S.es = { name:'Español', title:'DentaLoop', sub:'Numeración dental, creador de casos y comprobación de un archivo de escaneo',
     det:'Esta página es la parte determinista: tablas fijas, sin modelo. Convierte números de dientes y arma la lista de un caso. No lee radiografías ni encuentra dientes en una imagen.',
     conv:'Convertir un número de diente', system:'Sistema de numeración', fdi:'FDI', universal:'Universal', palmer:'Palmer', input:'Diente', ph:'p. ej. 16, 3, UR6',
     invalid:'No es un diente válido en este sistema.', type:'Tipo', arch:'Arcada', upper:'Superior', lower:'Inferior', primary:'Temporal', permanent:'Permanente',
@@ -62,7 +62,7 @@
     f_all:'Todas las pistas', f_stl:'Anuncian recepción de STL', search:'Buscar por nombre', status:'Estado en el libro', optin:'Sin aceptación verificada', routing:'No listo',
     src:'Fuente', checked:'Revisado', claim:'Nota del libro (texto original)', count:'{n} de {t} pistas', formats:'Formatos', city:'Zona', unk:'no indicado', lang:'Idioma',
     foot:'Herramienta de investigación, no un producto sanitario. La numeración usa tablas fijas; los datos de laboratorios vienen de DentaLoop Final.xlsx (revisados del 3 al 9 dic. 2026).' };
-  S.de = { name:'Deutsch', title:'Denta Lab', sub:'Zahnnummerierung, Fallerfassung und Prüfung einer Scan-Datei',
+  S.de = { name:'Deutsch', title:'DentaLoop', sub:'Zahnnummerierung, Fallerfassung und Prüfung einer Scan-Datei',
     det:'Diese Seite ist der deterministische Teil: feste Tabellen, kein Modell. Sie rechnet Zahnnummern um und stellt eine Fallliste zusammen. Sie liest keine Röntgenbilder und erkennt keine Zähne in einem Bild.',
     conv:'Zahnnummer umrechnen', system:'Nummerierungssystem', fdi:'FDI', universal:'Universal', palmer:'Palmer', input:'Zahn', ph:'z. B. 16, 3, UR6',
     invalid:'In diesem System kein gültiger Zahn.', type:'Typ', arch:'Kiefer', upper:'Oberkiefer', lower:'Unterkiefer', primary:'Milchzahn', permanent:'Bleibender Zahn',
@@ -77,7 +77,7 @@
     f_all:'Alle Hinweise', f_stl:'STL-Annahme angegeben', search:'Nach Namen suchen', status:'Status in der Tabelle', optin:'Keine Zusage belegt', routing:'Nicht bereit',
     src:'Quelle', checked:'Geprüft', claim:'Tabellenvermerk (Originaltext)', count:'{n} von {t} Hinweisen', formats:'Formate', city:'Gebiet', unk:'nicht angegeben', lang:'Sprache',
     foot:'Forschungswerkzeug, kein Medizinprodukt. Die Nummerierung nutzt feste Tabellen; die Labordaten stammen aus DentaLoop Final.xlsx (geprüft 3. bis 9. Dez. 2026).' };
-  S.ru = { name:'Русский', title:'Denta Lab', sub:'Нумерация зубов, карточка случая и проверка файла сканирования',
+  S.ru = { name:'Русский', title:'DentaLoop', sub:'Нумерация зубов, карточка случая и проверка файла сканирования',
     det:'Эта страница — детерминированная часть: фиксированные таблицы, без модели. Она переводит номера зубов и собирает список случая. Она не читает рентгеновские снимки и не находит зубы на изображении.',
     conv:'Перевести номер зуба', system:'Система нумерации', fdi:'FDI', universal:'Универсальная', palmer:'Палмер', input:'Зуб', ph:'напр. 16, 3, UR6',
     invalid:'Для этой системы такого зуба нет.', type:'Тип', arch:'Челюсть', upper:'Верхняя', lower:'Нижняя', primary:'Молочный', permanent:'Постоянный',
@@ -92,7 +92,7 @@
     f_all:'Все наводки', f_stl:'Заявлен приём STL', search:'Поиск по названию', status:'Статус в таблице', optin:'Согласие не подтверждено', routing:'Не готова',
     src:'Источник', checked:'Проверено', claim:'Заметка таблицы (оригинал)', count:'{n} из {t}', formats:'Форматы', city:'Район', unk:'не указано', lang:'Язык',
     foot:'Исследовательский инструмент, не медицинское изделие. Нумерация — по фиксированным таблицам; данные лабораторий из DentaLoop Final.xlsx (проверены 3–9 дек. 2026).' };
-  S.hi = { name:'हिन्दी', title:'Denta Lab', sub:'दाँतों की नंबरिंग, केस बिल्डर और स्कैन फ़ाइल की जाँच',
+  S.hi = { name:'हिन्दी', title:'DentaLoop', sub:'दाँतों की नंबरिंग, केस बिल्डर और स्कैन फ़ाइल की जाँच',
     det:'यह पेज निश्चित हिस्सा है: तय तालिकाएँ, कोई मॉडल नहीं। यह दाँत के नंबर बदलता है और केस की सूची बनाता है। यह एक्स-रे नहीं पढ़ता और तस्वीर में दाँत नहीं ढूँढता।',
     conv:'दाँत का नंबर बदलें', system:'नंबरिंग प्रणाली', fdi:'FDI', universal:'यूनिवर्सल', palmer:'पामर', input:'दाँत', ph:'जैसे 16, 3, UR6',
     invalid:'इस प्रणाली में यह सही दाँत नहीं है।', type:'प्रकार', arch:'जबड़ा', upper:'ऊपरी', lower:'निचला', primary:'दूध का', permanent:'स्थायी',
@@ -107,7 +107,7 @@
     f_all:'सभी सुराग', f_stl:'STL लेने का दावा', search:'नाम से खोजें', status:'वर्कबुक में स्थिति', optin:'सहमति की पुष्टि नहीं', routing:'तैयार नहीं',
     src:'स्रोत', checked:'जाँच की तारीख़', claim:'वर्कबुक का नोट (मूल पाठ)', count:'{t} में से {n}', formats:'फ़ॉर्मेट', city:'क्षेत्र', unk:'दर्ज नहीं', lang:'भाषा',
     foot:'शोध उपकरण, चिकित्सा उपकरण नहीं। नंबरिंग तय तालिकाओं से है; लैब डेटा DentaLoop Final.xlsx से है (3 से 9 दिसंबर 2026 को जाँचा गया)।' };
-  S['zh-hans'] = { name:'简体中文', title:'Denta Lab', sub:'牙位编号、病例整理与扫描文件检查',
+  S['zh-hans'] = { name:'简体中文', title:'DentaLoop', sub:'牙位编号、病例整理与扫描文件检查',
     det:'本页是确定性的部分：固定对照表，不使用模型。它换算牙位编号并整理病例清单，不读取 X 光片，也不会在图像中识别牙齿。',
     conv:'换算牙位编号', system:'编号系统', fdi:'FDI', universal:'通用制', palmer:'Palmer', input:'牙位', ph:'例如 16、3、UR6',
     invalid:'在此系统中不是有效牙位。', type:'类型', arch:'牙弓', upper:'上颌', lower:'下颌', primary:'乳牙', permanent:'恒牙',
@@ -316,6 +316,36 @@
      are not in the arch now on screen, and says so rather than letting a selection
      vanish. The count is spoken in the plural form each language uses, so it reads
      "1 tooth" and not "1 teeth". */
+  /* Added 18 Dec 2026: a dentition switch that would remove teeth asks first. */
+  var DA = {
+    en: {dent_ask_one:'This will remove 1 tooth from the case, because it is not in the other arch. It cannot be undone.',
+         dent_ask_other:'This will remove {n} teeth from the case, because they are not in the other arch. It cannot be undone.',
+         dent_ask_yes:'Switch and remove', dent_ask_no:'Keep this arch'},
+    ar: {dent_ask_one:'سيؤدي هذا إلى إزالة سن واحد من الحالة لأنه ليس في الفك الآخر. لا يمكن التراجع عن ذلك.',
+         dent_ask_two:'سيؤدي هذا إلى إزالة سنين من الحالة لأنهما ليسا في الفك الآخر. لا يمكن التراجع عن ذلك.',
+         dent_ask_few:'سيؤدي هذا إلى إزالة {n} أسنان من الحالة لأنها ليست في الفك الآخر. لا يمكن التراجع عن ذلك.',
+         dent_ask_other:'سيؤدي هذا إلى إزالة {n} سنًا من الحالة لأنها ليست في الفك الآخر. لا يمكن التراجع عن ذلك.',
+         dent_ask_yes:'بدّل وأزل', dent_ask_no:'أبقِ هذا الفك'},
+    fr: {dent_ask:'Cela retirera {n} dents du cas, car elles ne sont pas dans l’autre arcade. C’est irréversible.',
+         dent_ask_yes:'Changer et retirer', dent_ask_no:'Garder cette arcade'},
+    es: {dent_ask:'Esto quitará {n} dientes del caso, porque no están en la otra arcada. No se puede deshacer.',
+         dent_ask_yes:'Cambiar y quitar', dent_ask_no:'Mantener esta arcada'},
+    de: {dent_ask:'Dadurch werden {n} Zähne aus dem Fall entfernt, weil sie nicht im anderen Zahnbogen liegen. Das lässt sich nicht rückgängig machen.',
+         dent_ask_yes:'Wechseln und entfernen', dent_ask_no:'Diesen Bogen behalten'},
+    ru: {dent_ask_one:'Из случая будет убран 1 зуб: его нет в другой дуге. Отменить это нельзя.',
+         dent_ask_few:'Из случая будет убрано {n} зуба: их нет в другой дуге. Отменить это нельзя.',
+         dent_ask_other:'Из случая будет убрано {n} зубов: их нет в другой дуге. Отменить это нельзя.',
+         dent_ask_yes:'Сменить и убрать', dent_ask_no:'Оставить эту дугу'},
+    hi: {dent_ask:'इससे {n} दाँत केस से हट जाएँगे, क्योंकि वे दूसरे आर्च में नहीं हैं। इसे वापस नहीं लाया जा सकता।',
+         dent_ask_yes:'बदलें और हटाएँ', dent_ask_no:'यही आर्च रखें'},
+    'zh-hans': {dent_ask:'这将从病例中移除 {n} 颗牙，因为它们不在另一侧牙弓内。此操作无法撤销。',
+         dent_ask_yes:'切换并移除', dent_ask_no:'保留当前牙弓'}
+  };
+  Object.keys(DA).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(DA[l]).forEach(function (k) { S[l][k] = DA[l][k]; });
+  });
+
   var DD = {
     en: {one:'Switching dentition removed 1 tooth from the case, because it is not in this arch.',
          other:'Switching dentition removed {n} teeth from the case, because they are not in this arch.'},

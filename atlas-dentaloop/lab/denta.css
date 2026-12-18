@@ -35,12 +35,30 @@ pre.d-sum{white-space:pre-wrap;background:var(--d-soft);border-radius:6px;paddin
 .d-check input{min-width:20px;min-height:20px;margin-top:2px}
 textarea{width:100%;min-height:56px;padding:8px;border:1px solid var(--d-line);border-radius:6px;background:var(--d-bg);color:inherit;font:inherit}
 #lo-print textarea,#lo-print input,#lo-print select{max-width:100%}
+/* The paper is its own document (#printdoc), built from the order at print time.
+   Printing the form prints boxes, chevrons, mm/dd/yyyy placeholders and the page's
+   own refusal sentences, which is not an order a lab can read. Everything else in
+   the section is hidden on paper. */
 @media print{
   header.top,nav,.d-foot,.langs,#lo-print .d-row button{display:none!important}
   body>#app>*:not(#lo-print){display:none!important}
   #lo-print{display:block}
-  #lo-print input,#lo-print select,#lo-print textarea{border:0;background:transparent;padding:0}
-  #lo-sum{white-space:pre-wrap}
+  #lo-print>h2{display:none!important}
+  #lo-print>*:not(#printdoc){display:none!important}
+  #printdoc{display:block!important}
+  #printdoc .p-head{display:flex;justify-content:space-between;align-items:baseline;
+    border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:4px}
+  #printdoc .p-head b{font-size:18pt;letter-spacing:.2px}
+  #printdoc .p-head span{font-size:11pt}
+  #printdoc .p-meta{margin:2px 0 10px;font-size:10pt;display:flex;flex-wrap:wrap;gap:0 10px}
+  #printdoc .p-meta span{white-space:nowrap}
+  #printdoc .p-status{margin:0 0 10px;font-size:10pt;letter-spacing:.4px;text-transform:uppercase}
+  #printdoc .p-draft{border:1.5px solid #000;padding:4px 6px;font-weight:700}
+  #printdoc .p-tab{width:100%;border-collapse:collapse;font-size:10pt}
+  #printdoc .p-tab th{text-align:start;font-weight:600;width:34%;vertical-align:top;
+    padding:3px 8px 3px 0;color:#000}
+  #printdoc .p-tab td{padding:3px 0;vertical-align:top}
+  #printdoc .p-tab tr{border-bottom:.5px solid #bbb}
 }
 /* The order's selects were collapsing to their arrow in the flex row, which left
    Urgency, Work and Stage with no visible value. Give them a floor and let the

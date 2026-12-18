@@ -1085,6 +1085,31 @@
 
   /* Added 18 Dec 2026: the state of the order, and the line that says why Record
      and Print are shut when the reason is the checks rather than a missing name. */
+  /* Added 18 Dec 2026: the two group labels in the checks list, and the two date
+     messages that say a date is in the past rather than describing an interval. */
+  var CS = {
+    en: {lo_checks:'Checks — these block Record and Print', lo_advisories:'Advisories — these do not block',
+         m_sent_in_past:'The sent date is in the past.', m_due_in_past:'The due date is in the past.'},
+    ar: {lo_checks:'الفحوص — تمنع التسجيل والطباعة', lo_advisories:'تنبيهات — لا تمنع',
+         m_sent_in_past:'تاريخ الإرسال في الماضي.', m_due_in_past:'تاريخ الاستحقاق في الماضي.'},
+    fr: {lo_checks:'Vérifications — elles bloquent l’enregistrement et l’impression', lo_advisories:'Avertissements — ils ne bloquent pas',
+         m_sent_in_past:'La date d’envoi est dans le passé.', m_due_in_past:'La date d’échéance est dans le passé.'},
+    es: {lo_checks:'Comprobaciones — bloquean registrar e imprimir', lo_advisories:'Avisos — no bloquean',
+         m_sent_in_past:'La fecha de envío está en el pasado.', m_due_in_past:'La fecha de entrega está en el pasado.'},
+    de: {lo_checks:'Prüfungen — sie blockieren Speichern und Drucken', lo_advisories:'Hinweise — sie blockieren nicht',
+         m_sent_in_past:'Das Sendedatum liegt in der Vergangenheit.', m_due_in_past:'Das Fälligkeitsdatum liegt in der Vergangenheit.'},
+    ru: {lo_checks:'Проверки — блокируют запись и печать', lo_advisories:'Предупреждения — не блокируют',
+         m_sent_in_past:'Дата отправки в прошлом.', m_due_in_past:'Срок в прошлом.'},
+    hi: {lo_checks:'जाँच — ये दर्ज और प्रिंट रोकती हैं', lo_advisories:'सलाह — ये नहीं रोकतीं',
+         m_sent_in_past:'भेजने की तारीख बीत चुकी है।', m_due_in_past:'देय तारीख बीत चुकी है।'},
+    'zh-hans': {lo_checks:'检查项 — 会阻止记录与打印', lo_advisories:'提示 — 不会阻止',
+         m_sent_in_past:'发送日期已过。', m_due_in_past:'到期日期已过。'}
+  };
+  Object.keys(CS).forEach(function (l) {
+    if (!LO[l]) return;
+    Object.keys(CS[l]).forEach(function (k) { LO[l][k] = CS[l][k]; });
+  });
+
   var ST = {
     en: {lo_draft:'DRAFT · not confirmed', lo_confirmed:'Confirmed', lo_fix:'Fix the checks above before this can be recorded or printed.',
          m_implant_needs_implant:'An implant case needs at least one unit marked as an implant.',
