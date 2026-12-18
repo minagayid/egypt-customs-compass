@@ -856,3 +856,5 @@ I18N['customs'].update(dict(
 ))
 
 I18N['customs'].update(dict(confirm_gate='Rien n’est ajouté à la feuille avant votre réponse.'))
+
+I18N['innovator'].update(dict(iv_window='{n} notices ont été écartées parce que leur date sort des dates choisies ; {m} n’avaient pas de date et n’ont pas pu être placées.'))

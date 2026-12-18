@@ -856,3 +856,5 @@ I18N['customs'].update(dict(
 ))
 
 I18N['customs'].update(dict(confirm_gate='在您回答之前，不会向表格添加任何内容。'))
+
+I18N['innovator'].update(dict(iv_window='有 {n} 条记录因日期在你选择的日期之外而未列出；另有 {m} 条没有日期，无法归入。'))

@@ -285,6 +285,25 @@ async function openAlexPage(params, fetcher) {
 
 /** A publication year more than a year ahead is a registry error, not a date. */
 const PLAUSIBLE_AHEAD = 1;
+/* The date window a person chose, applied to every row whatever its provider did.
+   Inclusive at both ends; a row with no date cannot be placed and is counted apart. */
+export function applyDateWindow(rows, { from, to } = {}) {
+  const windowed = Boolean(from || to);
+  if (!windowed) return { rows, dateDropped: 0, noDateDropped: 0 };
+  const inside = (row) => {
+    const d = String(row.date || '');
+    if (!d) return false;
+    if (from && d < from) return false;
+    if (to && d > to) return false;
+    return true;
+  };
+  return {
+    rows: rows.filter(inside),
+    dateDropped: rows.filter((r) => r.date && !inside(r)).length,
+    noDateDropped: rows.filter((r) => !r.date).length,
+  };
+}
+
 export function futureDated(row, now = new Date()) {
   const year = Number(row && row.year);
   return Number.isFinite(year) && year > now.getUTCFullYear() + PLAUSIBLE_AHEAD;
@@ -347,6 +366,13 @@ export async function searchPapers(params, fetcher = fetch) {
   // the page look broken. Those records are left out and counted, never shown.
   const kept = merged.rows.filter((row) => !futureDated(row));
   const futureDropped = merged.rows.length - kept.length;
+  /* The dates a person chose are applied to every merged row, not only to the providers
+     that honour them. arXiv ignored the window entirely, which is how a 2026 preprint
+     appeared under a 2020 cutoff. */
+  const window = applyDateWindow(kept, { from: params.from, to: params.to });
+  const finalRows = window.rows;
+  const dateDropped = window.dateDropped;
+  const noDateDropped = window.noDateDropped;
   const bothFailed = [cr.source, oa.source, ax.source].every((x) => x.status === 'failed');
   return {
     query: params.query,
@@ -354,10 +380,12 @@ export async function searchPapers(params, fetcher = fetch) {
     to: params.to,
     page: params.page,
     perPage: params.perPage,
-    rows: kept,
+    rows: finalRows,
     duplicates: merged.duplicates,
     futureDropped,
-    hasMore: !bothFailed && (kept.length === params.perPage
+    dateDropped,
+    noDateDropped,
+    hasMore: !bothFailed && (finalRows.length === params.perPage
       || cr.source.count > params.page * params.perPage
       || oa.source.count > params.page * params.perPage
       || ax.source.count > params.page * params.perPage),

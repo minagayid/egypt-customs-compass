@@ -2092,6 +2092,9 @@ I18N['innovator']['ar'].update(dict(cc_img_retry='ارسم الصورة دي', c
 
 MODULE_FOR = {'zh-hans': 'zh'}
 
+I18N['innovator']['en'].update(dict(iv_window='{n} records were left out because their date is outside the dates you chose; {m} had no date and could not be placed.'))
+I18N['innovator']['ar'].update(dict(iv_window='استبعدنا {n} سجل لأن تاريخهم برة التواريخ اللي اخترتها؛ و{m} مالهمش تاريخ ومش عارفين نحطهم فين.'))
+
 for _code in LOCALE_MODULES:
     _m = importlib.import_module('atlas_' + MODULE_FOR.get(_code, _code))
     NAV[_code] = _m.NAV

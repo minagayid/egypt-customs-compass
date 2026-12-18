@@ -858,3 +858,5 @@ I18N['customs'].update(dict(
 ))
 
 I18N['customs'].update(dict(confirm_gate='Nichts wird der Tabelle hinzugefügt, bis Sie antworten.'))
+
+I18N['innovator'].update(dict(iv_window='{n} Einträge wurden ausgelassen, weil ihr Datum außerhalb der gewählten Daten liegt; {m} hatten kein Datum und konnten nicht eingeordnet werden.'))

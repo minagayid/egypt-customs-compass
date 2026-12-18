@@ -219,3 +219,39 @@ test('a page carries each source own total and its own status; a failure never r
   assert.equal(dead.hasMore, false);
   assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed']);
 });
+
+test('the chosen dates apply to every row, boundary day included and undated rows counted', async () => {
+  const { applyDateWindow } = await import('../functions/_lib/innovator-papers.mjs');
+  const rows = [
+    { date: '2020-12-31', title: 'cutoff day' },
+    { date: '2021-01-01', title: 'one day later' },
+    { date: '2020', title: 'year only, inside' },
+    { date: '', title: 'no date' },
+    { date: '2019-05-01', title: 'before' },
+  ];
+  const out = applyDateWindow(rows, { from: '2019-01-01', to: '2020-12-31' });
+  const titles = out.rows.map((r) => r.title);
+  assert.ok(titles.includes('cutoff day'), 'a record dated the cutoff day stays');
+  assert.ok(titles.includes('year only, inside'));
+  assert.ok(!titles.includes('one day later'), 'one day past the cutoff is dropped');
+  assert.ok(!titles.includes('no date'));
+  assert.equal(out.dateDropped, 1);
+  assert.equal(out.noDateDropped, 1);
+  assert.equal(applyDateWindow(rows, {}).rows.length, rows.length);
+});
+
+test('a provider that ignores the date cannot leak a record past the cutoff', async () => {
+  const data = await searchPapers(validatePaperSearch({ query: 'solar dryer', to: '2020-12-31' }), async (u) => {
+    if (u.hostname === 'export.arxiv.org') {
+      return new Response(atomBody([
+        atomEntry('2012.00001', 'Inside the window', '2020-12-31T00:00:00Z'),
+        atomEntry('2601.00002', 'Past the cutoff', '2026-11-08T00:00:00Z'),
+      ], 2), { headers: { 'content-type': 'application/atom+xml' } });
+    }
+    return Response.json({}, { status: 429 });
+  });
+  const dates = data.rows.map((r) => r.date);
+  assert.ok(dates.includes('2020-12-31'));
+  assert.ok(!dates.some((d) => d > '2020-12-31'));
+  assert.equal(data.dateDropped, 1);
+});

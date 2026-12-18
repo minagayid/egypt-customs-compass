@@ -857,3 +857,5 @@ I18N['customs'].update(dict(
 ))
 
 I18N['customs'].update(dict(confirm_gate='Nada se añade a la hoja hasta que responda.'))
+
+I18N['innovator'].update(dict(iv_window='Se dejaron fuera {n} registros porque su fecha queda fuera de las fechas que elegiste; {m} no tenían fecha y no se pudieron situar.'))

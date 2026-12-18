@@ -32,7 +32,7 @@
   var logCopy = document.getElementById('iv-log-copy'), logClear = document.getElementById('iv-log-clear');
   var DSTORE = 'atlas.innovator.dossier.v1', LSTORE = 'atlas.innovator.log.v1';
   var papers = [], dossier = readArr(DSTORE), log = readArr(LSTORE), ctrl = null;
-  var sources = [], hasMore = false, page = 0, picked = {}, lastParams = null, futureDropped = 0;
+  var sources = [], hasMore = false, page = 0, picked = {}, lastParams = null, futureDropped = 0, dateDropped = 0, noDateDropped = 0;
   var SLOW_MS = 20000, seq = 0, timer = null, timedOut = false;
   function showRetry(on) { if (retryBtn) retryBtn.hidden = !on; }
 
@@ -75,6 +75,11 @@
       return '<li data-state="error"><strong>' + esc(s.name) + '</strong> · ' +
         esc(fmt(L('src_failed', 'did not answer ({s})'), { s: s.reason || 'error' })) + '</li>';
     });
+    if (dateDropped > 0 || noDateDropped > 0) {
+      lines.push('<li data-state="note">' + esc(fmt(L('iv_window',
+        '{n} records were left out because their date is outside the dates you chose; {m} had no date and could not be placed.'),
+        { n: num(dateDropped), m: num(noDateDropped) })) + '</li>');
+    }
     if (futureDropped > 0) {
       lines.push('<li data-state="note">' + esc(fmt(L('iv_future',
         '{n} records were left out because the registry gives them a publication date in the future.'),
@@ -319,6 +324,8 @@
         page = nextPage;
         sources = data.sources || [];
         futureDropped = Number(data.futureDropped || 0);
+        dateDropped = Number(data.dateDropped || 0);
+        noDateDropped = Number(data.noDateDropped || 0);
         hasMore = !!data.hasMore;
         mergePage(data.rows || []);
         renderResults();
@@ -450,7 +457,7 @@
       lastParams = p; setHash(p); run(1);
       return;
     }
-    papers = []; sources = []; picked = {}; hasMore = false; page = 0; futureDropped = 0;
+    papers = []; sources = []; picked = {}; hasMore = false; page = 0; futureDropped = 0; dateDropped = 0; noDateDropped = 0;
     listEl.innerHTML = ''; if (srcEl) srcEl.innerHTML = ''; if (moreBtn) moreBtn.hidden = true;
     say(statusEl, ''); paintSelection(); setHash({ q: '', mode: '', from: '', cut: '', type: '', sort: 'rel' });
     q.focus();
