@@ -974,9 +974,9 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
 
 # ---------------------------------------------------------------- home copy
 HOME = {
- 'en': dict(title='Atlas Workbench · six projects, five of them running',
+ 'en': dict(title='Atlas Workbench · six projects on one workbench',
    desc='Six working tools: a Crossref literature search, UniProt protein records, a structured case intake, tooth measurement from two radiographs, an Egyptian tariff worksheet, and a dental lab loop for crowns.',
-   h1='Six projects: five that actually run, and one that says it is early.',
+   h1='Six projects, all early, all on one workbench.',
    lede='Search a register, read a record, do the arithmetic. Each one works on the page, with its source and its limits on screen.',
    p1='<b>3</b> live public sources', p2='{NLANGS} languages',
    list_h='Pick a tool', open='Open',
@@ -989,9 +989,9 @@ HOME = {
    n3='<strong>No account needed.</strong> Every tool works without signing in, and nothing here takes payment. The clinician review page is the one exception: it keeps a clinician account and the cases sent to it, and cases expire after 120 days.',
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
    sixth=''),
- 'ar': dict(title='Atlas Workbench · ستة مشاريع، خمسة شغالين',
+ 'ar': dict(title='Atlas Workbench · ستة مشاريع على منضدة واحدة',
    desc='ستة مشاريع: خمس أدوات بتعمل شغلها جوه الصفحة، بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية، وسادس، Denta Loop، بيقول إنه لسه بدري.',
-   h1='ستة مشاريع: خمسة بيشتغلوا فعلاً، وواحد بيقول إنه لسه بدري.',
+   h1='ستة مشاريع، كلها لسه بدري، وكلها على منضدة واحدة.',
    lede='دوّر في سجل، اقرا سجل، اعمل الحسبة. كلها شغالة جوه الصفحة، والمصدر والحدود ظاهرين على الشاشة.',
    p1='<b>٣</b> مصادر عامة شغالة', p2='{NLANGS} لغات',
    list_h='اختار أداة', open='افتح',
