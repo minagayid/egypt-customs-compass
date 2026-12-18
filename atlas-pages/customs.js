@@ -1680,6 +1680,12 @@
       /* A code typed here is the reader's own choice of line, not an answer
          about their product, so the words-reading guard does not follow it. */
       if (specialUse) specialUse.fromWords = false;
+      /* Every change of the code box moves the same generation the market switch
+         moves, and aborts the chapter request that is in flight. Without it,
+         typing a code and clearing the box left the request running, and a late
+         chapter painted "That code is not in the loaded chapter" over an empty
+         field: a statement about a code the reader had already deleted. */
+      bumpMarket();
       searchFromAnswer = false;
       list.innerHTML = '';
       // The previous code's card must not stay on screen as if it answered this query.
@@ -2442,9 +2448,12 @@
       askSay(message, state || 'warn');
     }
   }
-  function askSubmit() {
+  function askSubmit(inputOverride) {
     if (!askEl) return;
-    var text = String(askEl.value || '').trim();
+    /* A re-price passes the code of the line already settled, so the same engine
+       prices the same line against the new amounts without reading the description
+       again. The description is read when the reader asks, and only then. */
+    var text = String(inputOverride == null ? (askEl.value || '') : inputOverride).trim();
     if (!text) { invalidateMoney(L('ask_hint', '')); return; }
     /* The box is on every country and outside Egypt it did nothing: the request
        went to an engine that prices Egypt only and the reader got a sentence
@@ -2517,14 +2526,22 @@
      this the page showed the rates and waited for a second press, which reads as
      a page that cannot give a total at all. */
   var repriceTimer = null;
+  function settledCode() {
+    if (selected && selected.code) return String(selected.code);
+    if (bound && bound.code) return String(bound.code);
+    return '';
+  }
   function repriceSoon() {
     clearTimeout(repriceTimer);
     repriceTimer = setTimeout(function () {
-      /* The answer panel is hidden the moment an input changes, so gating the
-         recompute on it being visible meant a refused value produced no message
-         at all and a corrected one never came back. What decides is whether
-         there is still a question on screen to price. */
-      if (String((askEl && askEl.value) || '').trim()) askSubmit();
+      /* An amount edit re-prices the line already on screen, by its code. It used
+         to call the whole ask again, which sent the description back to the engine:
+         changing a freight figure re-read the product, and the reading could come
+         back a different line from the one the reader had settled. The panel has
+         already been invalidated with a message by the input handler, so with no
+         settled line there is nothing to re-price and nothing to re-ask. */
+      var code = settledCode();
+      if (code) askSubmit(code);
     }, 500);
   }
   ['cc-inv', 'cc-frt', 'cc-ins', 'cc-cur'].forEach(function (id) {
