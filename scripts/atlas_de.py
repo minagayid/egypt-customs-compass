@@ -19,9 +19,9 @@ FOOTER = ('Fünf funktionierende Werkzeuge von Mina Gayid. Mit keiner Behörde v
 CTA = {'homzdoctor': ('Fallservice öffnen', 'Seite für Ärztinnen und Ärzte'),
        'procad': ('Zwei Röntgenbilder zu einer Form',)}
 
-HOME = dict(title='Atlas Workbench · sechs Projekte, fünf davon laufen',
+HOME = dict(title='Atlas Workbench · sechs Projekte auf einer Werkbank',
   desc='Sechs Projekte: fünf Werkzeuge, die ihre Arbeit auf der Seite selbst erledigen (Crossref-Suche, Protein-Einträge aus UniProt, strukturierte Fallaufnahme, 3D-Formbetrachter, Arbeitsblatt zum ägyptischen Zolltarif) und ein sechstes, Denta Loop, das sagt, dass es eine frühe Hülle ist.',
-  h1='Sechs Projekte: fünf, die wirklich laufen, und eines, das sagt, es sei früh.',
+  h1='Sechs Projekte, alle früh, alle auf einer Werkbank.',
   lede='In einem Register suchen, einen Eintrag lesen, die Rechnung machen. Jedes Werkzeug arbeitet auf der Seite, mit Quelle und Grenzen auf dem Bildschirm.',
   p1='<b>3</b> Live-Quellen', p2='{NLANGS} Sprachen',
   list_h='Werkzeug wählen', open='Öffnen',
