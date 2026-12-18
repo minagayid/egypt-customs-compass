@@ -24,6 +24,14 @@ EXEMPT = {
     # one, so it stays English and Arabic and the page linking to it says so.
     'homzdoctor/app/': 'clinical intake: English and Arabic by decision, because a mistranslated clinical screen is worse than an English one',
     'homzdoctor/clinic/': 'clinician review: English and Arabic by decision, same reason as the intake app, and the HomzDoctor page says so before the link',
+    # The credential screens are written in the two languages their owner reads; the
+    # account form itself is not machine-translated. The header chip on every other
+    # language points at the English screen, so no language gets a dead end.
+    'customs/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
+    'genopedia/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
+    'homzdoctor/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
+    'innovator/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
+    'procad/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
 }
 
 
