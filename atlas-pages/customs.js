@@ -501,14 +501,27 @@
   }
   function fxLoad(base, then) {
     fx.base = base;
+    /* A currency change is a new read: the one in flight is aborted, and an
+       answer for another base or another market is refused on arrival. The card
+       was bound to the old currency, so the buttons shut the moment it changes. */
+    if (fxCtl) { try { fxCtl.abort(); } catch (e) {} fxCtl = null; }
     if (base === 'EGP') {
       fx.rate = null; fx.as_of = ''; fx.source = null; fx.read_at = ''; fx.state = 'idle';
-      fxPaint(); paintValue(); if (then) then(); return;
+      fxPaint(); paintValue();
+      if (cardSrc && selected) bindCard(cardSrc.row, cardSrc.store); else syncActions();
+      if (then) then(); return;
     }
-    fx.state = 'reading'; fx.rate = null; fxPaint(); paintValue();
-    fetch('/api/customs/fx?base=' + encodeURIComponent(base) + '&quote=EGP', { credentials: 'omit' })
+    fx.state = 'reading'; fx.rate = null; fxPaint(); paintValue(); syncActions();
+    var gen = marketGen;
+    var asked = base;
+    fxCtl = typeof AbortController === 'function' ? new AbortController() : null;
+    fetch('/api/customs/fx?base=' + encodeURIComponent(base) + '&quote=EGP', {
+      credentials: 'omit',
+      signal: fxCtl ? fxCtl.signal : undefined
+    })
       .then(function (r) { return r.json(); })
       .then(function (j) {
+        if (gen !== marketGen || asked !== fx.base) return;
         if (j && j.ok && Number(j.rate) > 0) {
           fx.rate = Number(j.rate);
           fx.as_of = j.as_of || '';
@@ -518,9 +531,17 @@
         } else {
           fx.state = 'error';
         }
-        fxPaint(); paintValue(); if (then) then();
+        fxPaint(); paintValue();
+        /* A new rate is a new binding for the card on screen; if no rate came
+           back the card stays unbound and the buttons stay shut. */
+        if (cardSrc && selected) bindCard(cardSrc.row, cardSrc.store); else syncActions();
+        if (then) then();
       })
-      .catch(function () { fx.state = 'error'; fxPaint(); paintValue(); if (then) then(); });
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        if (gen !== marketGen || asked !== fx.base) return;
+        fx.state = 'error'; fxPaint(); paintValue(); syncActions(); if (then) then();
+      });
   }
   /* The customs value is EGP because every published rate is a percentage of
      it. A foreign amount becomes EGP here, and stays null when there is no rate
@@ -617,6 +638,9 @@
   function sheetRows() {
     sheetList.innerHTML = '';
     sheetBox.hidden = !sheet.length;
+    /* The export follows the rows, not the card: what is already in the
+       worksheet is a bound record and cannot go stale. */
+    syncActions();
     var lastMarket = null;
     sheet.forEach(function (row, i) {
       var li = document.createElement('li');
@@ -810,12 +834,22 @@
   if (addBtn) addBtn.addEventListener('click', function () {
     if (sheetBox) sheetBox.open = true;
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
+    /* The card on screen is the only thing a row may be added from. If it was
+       read for another market or another currency, or a newer card replaced it,
+       nothing is stored: the number would belong to a page that is no longer
+       showing. */
+    if (!boundCurrent()) {
+      status.textContent = L('stale_card', 'This card was read for a different market or currency, so nothing is taken from it. Pick the line again.');
+      status.setAttribute('data-state', 'warn');
+      syncActions();
+      return;
+    }
     /* A conditional candidate is not a line the worksheet may take: its rate
        applies only to goods its own description names, and the page holds no
        evidence of that. The guard is on the record, not on the sentence, so a
        stale card or a redrawn button cannot get around it. A code the reader
        types themselves is their choice and is not blocked here. */
-    if (specialUse && specialUse.fromWords && specialUse.code && String(selected.code) === String(specialUse.code)) {
+    if (specialUse && specialUse.code && String(selected.code) === String(specialUse.code)) {
       status.textContent = L('su_no_add', 'This line is a conditional candidate: its rate applies only to goods its description names, and this page has no evidence of that. It is not added to the worksheet. Take it to a customs broker.');
       status.setAttribute('data-state', 'warn');
       return;
@@ -881,6 +915,14 @@
     status.textContent = L('added', 'Line added to the worksheet.'); status.setAttribute('data-state', 'ok');
   });
   if (csvBtn) csvBtn.addEventListener('click', function () {
+    /* The export carries each row's own market and currency, so it does not
+       depend on the card. Only an empty worksheet has nothing to export. */
+    if (!sheet || !sheet.length) {
+      status.textContent = L('csv_empty', 'There is nothing in the worksheet to export yet.');
+      status.setAttribute('data-state', 'warn');
+      syncActions();
+      return;
+    }
     var blob = new Blob(['\ufeff' + sheetCsv()], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = L('csvname', 'atlas-tariff-worksheet.csv');
@@ -934,6 +976,75 @@
   var valueBlock = document.getElementById('cc-value-block');
   var manifest = { stores: [] };
   var mode = 'EG';
+  /* ---- one generation per market, and a record of what the card was read from
+     A slow Egypt chapter used to land after a switch to the United States and
+     paint Egypt's line under the American flag, and a slow currency read did the
+     same to the rate. Every market change starts a new generation; a response
+     carries the generation and the market or the currency it was asked for, and
+     one that no longer matches returns without painting. The requests are
+     aborted as well, so the transfer stops instead of being ignored on arrival. */
+  var marketGen = 0;
+  var chapterCtl = null;
+  var fxCtl = null;
+  /* What the card on screen was painted from: market, code, currency, rate, the
+     date the schedule was read, and the generation. Add and the worksheet export
+     are live only while this still matches the page. */
+  var bound = null;
+  var cardSrc = null;
+  function abortInto() {
+    if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} chapterCtl = null; }
+    if (fxCtl) { try { fxCtl.abort(); } catch (e) {} fxCtl = null; }
+  }
+  function bumpMarket() {
+    marketGen += 1;
+    abortInto();
+    return marketGen;
+  }
+  function bindCard(row, store) {
+    bound = {
+      gen: marketGen,
+      market: mode,
+      code: String((row && row.national_code) || ''),
+      currency: fx.base,
+      rate: fx.base === 'EGP' ? null : (Number(fx.rate) > 0 ? Number(fx.rate) : null),
+      date: (store && store.release && store.release.as_of_date) || '',
+      at: new Date().toISOString()
+    };
+    syncActions();
+  }
+  /* The one test the card's buttons use. It compares the record against the page
+     as it is now, not against what was on screen when the card was painted. */
+  function boundCurrent() {
+    if (!bound || !selected) return false;
+    if (bound.gen !== marketGen) return false;
+    if (bound.market !== mode) return false;
+    if (String(selected.code) !== bound.code) return false;
+    /* A special-use line is never applied from this page, whether it was reached
+       by a description or typed in the code box. */
+    if (specialUse && specialUse.code && String(selected.code) === String(specialUse.code)) return false;
+    if (String(bound.currency) !== String(fx.base)) return false;
+    if (fx.base !== 'EGP') {
+      if (!(Number(fx.rate) > 0)) return false;
+      if (Number(fx.rate) !== Number(bound.rate)) return false;
+    }
+    return true;
+  }
+  /* One place decides whether the card's buttons are live, so the page cannot
+     show an enabled Add under a card that belongs to another market. Add follows
+     the card; the export follows the rows, because every row already carries the
+     market, currency and rate it was added under. */
+  function syncActions() {
+    var ok = boundCurrent();
+    if (addBtn) {
+      addBtn.disabled = !ok;
+      addBtn.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    }
+    if (csvBtn) {
+      var hasRows = !!(sheet && sheet.length);
+      csvBtn.disabled = !hasRows;
+      csvBtn.setAttribute('aria-disabled', hasRows ? 'false' : 'true');
+    }
+  }
   /* Egypt used to be the one hand-checked sample set. Once its store exists, Egypt is a
      store like any other and only the sample mode keeps the old behaviour. */
   var legacySample = false;
@@ -1258,6 +1369,9 @@
     dest.innerHTML = opts.join('');
   }
   function enterMode(code) {
+    /* A new market is a new generation: every request still in flight belongs to
+       the market the reader left, so it is aborted here and refused on arrival. */
+    bumpMarket();
     mode = code;
     /* One rule with no exceptions: the money on screen belongs to the country
        that was selected when it was worked out. A new country clears the answer
@@ -1269,6 +1383,11 @@
     if (askHead) askHead.hidden = true;
     if (askBox) askBox.hidden = true;
     rateBox.hidden = true; actions.hidden = true; list.innerHTML = ''; search.value = '';
+    /* The card and the worksheet controls belong to the market that was on
+       screen. Leaving `selected` from the old market is how Egypt's line could be
+       added under the United States. */
+    selected = null; bound = null; cardSrc = null; syncActions();
+    renderCardSpecial(null);
     var store = storeFor(code);
     /* The badge under the title names the publisher of the schedule on screen.
        It said customs.gov.eg over a United States HTS line. */
@@ -1440,6 +1559,20 @@
       cif: 0
     };
     actions.hidden = false;
+    /* The card is bound to the market, the code and the currency it was read
+       under; Add and the export are live only while that binding still holds. */
+    cardSrc = { row: row, store: store };
+    bindCard(row, store);
+    /* A line typed in the code box can be a special-use line too. The guard
+       follows the line, not the route into it: the card names the condition, the
+       question is asked, and the line is never added from the page. */
+    if (!searchFromAnswer) {
+      specialUse = specialUseLine(row)
+        ? { answer: null, code: String(row.national_code || ''), text: '', fromWords: false }
+        : { answer: null, code: null, text: '', fromWords: false };
+      renderCardSpecial(row);
+      syncActions();
+    }
   }
   function lookupStore(autoPick) {
     var store = storeFor(mode);
@@ -1466,9 +1599,24 @@
        leaves. */
     list.innerHTML = '';
     setStatus(L('store_loading', 'Reading the chapter\u2026'), 'load');
-    fetch('/data/tariffs/' + store.path + '/chapters/ch-' + chapter + '.json', { credentials: 'omit' })
-      .then(function (response) { if (!response.ok) throw new Error('unavailable'); return response.json(); })
+    /* The answer belongs to the market and the generation it was asked for. A
+       newer request or a market switch aborts this one and moves the generation,
+       and a late answer returns here and paints nothing. */
+    var gen = marketGen;
+    var asked = mode;
+    if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} }
+    chapterCtl = typeof AbortController === 'function' ? new AbortController() : null;
+    fetch('/data/tariffs/' + store.path + '/chapters/ch-' + chapter + '.json', {
+      credentials: 'omit',
+      signal: chapterCtl ? chapterCtl.signal : undefined
+    })
+      .then(function (response) {
+        if (gen !== marketGen || asked !== mode) return null;
+        if (!response.ok) throw new Error('unavailable');
+        return response.json();
+      })
       .then(function (rows) {
+        if (!rows || gen !== marketGen || asked !== mode) return;
         var hits = rows.filter(function (row) { return row.national_code === code; });
         var parent = false;
         if (!hits.length && code.length === 10) {
@@ -1513,7 +1661,13 @@
            counting rows printed "2 matching lines" over a single line. */
         setStatus(fmt(L('matches', ''), { n: counted(Object.keys(codes).length, 'matches') }), 'ok');
       })
-      .catch(function () { setStatus(L('not_found', ''), 'warn'); });
+      .catch(function (err) {
+        /* An aborted or superseded read is not a failure to report: the page has
+           already moved to the market the reader chose. */
+        if (err && err.name === 'AbortError') return;
+        if (gen !== marketGen || asked !== mode) return;
+        setStatus(L('not_found', ''), 'warn');
+      });
   }
   if (dest) {
     dest.addEventListener('change', function () { enterMode(dest.value); });
@@ -1526,9 +1680,11 @@
       /* A code typed here is the reader's own choice of line, not an answer
          about their product, so the words-reading guard does not follow it. */
       if (specialUse) specialUse.fromWords = false;
+      searchFromAnswer = false;
       list.innerHTML = '';
       // The previous code's card must not stay on screen as if it answered this query.
       rateBox.hidden = true; actions.hidden = true; selected = null;
+      bound = null; cardSrc = null; syncActions();
       setStatus('', '');
       /* A complete code is not a half-typed query. Waiting for Enter here is a
          step the page never asks for out loud, and a reader who types a full
@@ -1563,6 +1719,8 @@
   }
 
   drawList(); paintValue(); paintMissing(); sheetRows();
+  /* Nothing is bound at load: Add and the export wait for a card. */
+  syncActions();
 
   /* ---- one box: a code, a link, or a description ------------------------
      Mina's brief at 17:39: do not make people find a code. One field, written
@@ -1937,11 +2095,57 @@
     specialUse.answer = value || null;
     drawAnswerSheet();
     renderSpecial(specialUseCandidate(pendingMoney && pendingMoney.answer, pendingMoney && pendingMoney.answer && pendingMoney.answer.line));
+    renderCardSpecial(cardSrc && cardSrc.row);
     askSay('', '');
   }
   /* The candidate, in its own block outside the confirmation, so it stays on
      screen after the reader accepts the ordinary line. It names the line, the
      rates published on it, what the line needs, and where the decision goes. */
+  /* One builder for the candidate block, used by the answer panel and by the
+     card, so the two can never say different things. */
+  function specialHtml(candidate, typed) {
+    var given = specialUse && String(specialUse.code) === String(candidate.code) ? specialUse.answer : null;
+    var rate = [];
+    if (!typed) {
+      if (candidate.duty) rate.push(esc(L('comp_duty', 'Import duty')) + ' ' + bdi(candidate.duty));
+      if (candidate.vat) rate.push(esc(L('comp_vat', 'VAT')) + ' ' + bdi(candidate.vat));
+    }
+    var body = typed
+      ? L('su_typed_body', 'This is the line for medical use. Its rate applies only to goods that are the medical article its description names, and a code typed here is not evidence of that, so nothing is applied and the line is not added. Take the line and your documents to a customs broker.')
+      : fmt(L('su_candidate_body', 'That line carries those rates only for goods that are the medical article its description names. Your answer is what you told us about the product, not evidence of it, so the rate is not applied and nothing from this line goes into the worksheet.'), { code: candidate.code });
+    var html = '<h4 style="margin:0 0 6px;font-size:13px">' + esc(L('su_candidate_title', 'Conditional candidate, not applied')) + '</h4>' +
+      '<div class="sheet-block">' +
+        '<div><bdi dir="ltr" style="white-space:nowrap">' + esc(candidate.code) + '</bdi></div>' +
+        (candidate.desc
+          ? '<div class="sub" style="margin-top:4px"' + (isArabic(candidate.desc) ? ' dir="rtl" lang="ar"' : '') + '>' + esc(latinDigits(candidate.desc)) + '</div>'
+          : '') +
+        '<p style="margin:8px 0 0">' + esc(body) + '</p>' +
+        '<p style="margin:6px 0 0">' + esc(L('su_needs', 'What the line needs: documents that show the goods are the article the description names. This page does not check them, and the customs officer decides whether they are enough.')) + '</p>' +
+        '<p style="margin:6px 0 0">' + esc(typed
+          ? L('su_broker_typed', 'Take the line and your documents to a customs broker, or read the ordinary line for the same goods instead.')
+          : L('su_broker', 'Take the line and your documents to a customs broker, or import under the ordinary line above.')) + '</p>' +
+        (rate.length
+          ? '<p class="sub" style="margin:8px 0 0">' + esc(L('su_published_prefix', 'Published on that line, not applied:')) + ' ' + rate.join(esc(' \u00b7 ')) + '</p>'
+          : '');
+    if (typed) {
+      html += '<div class="sheet-question" style="margin-top:10px"><h5>' + esc(L('ask_medical', 'Does the product say it is for medical use?')) + '</h5>' +
+        (given
+          ? '<p class="sub" style="margin:6px 0 0">' + esc(L('su_typed_answered', 'Your answer is kept as what you told us about the product, not as proof. The line is still not added.')) + ' <button type="button" class="btn ghost small" data-su-undo="1">' + esc(L('su_undo', 'Change this answer')) + '</button></p>'
+          : '<p><button type="button" class="btn small" data-medical="yes">' + esc(L('ask_medical_yes', 'Yes, it says medical use')) + '</button> ' +
+            '<button type="button" class="btn ghost small" data-medical="no">' + esc(L('ask_medical_no', 'No, it is ordinary use')) + '</button> ' +
+            '<button type="button" class="btn ghost small" data-medical="unsure">' + esc(L('ask_medical_unsure', 'I do not know')) + '</button></p>') +
+        '</div>';
+    }
+    return html + '</div>';
+  }
+  function bindSpecialButtons(el) {
+    Array.prototype.forEach.call(el.querySelectorAll('[data-medical]'), function (b) {
+      b.addEventListener('click', function () { answerSpecialUse(b.getAttribute('data-medical')); });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-su-undo]'), function (b) {
+      b.addEventListener('click', function () { answerSpecialUse(null); });
+    });
+  }
   function renderSpecial(candidate) {
     var el = document.getElementById('cc-a-special');
     if (!el) return;
@@ -1951,26 +2155,19 @@
        reading itself is the special-use line and there is no question to ask. */
     var answered = !!(specialUse && specialUse.answer);
     if (!candidate || (!candidate.applied && !answered)) { el.hidden = true; el.innerHTML = ''; return; }
-    var rate = [];
-    if (candidate.duty) rate.push(esc(L('comp_duty', 'Import duty')) + ' ' + bdi(candidate.duty));
-    if (candidate.vat) rate.push(esc(L('comp_vat', 'VAT')) + ' ' + bdi(candidate.vat));
-    /* The candidate's own rates are printed last, after the line, the reason it
-       is not applied, what it needs and where the decision goes. A rate at the
-       top of a block the page will not apply reads as an offer; read after the
-       condition it is only what the published line says. */
-    el.innerHTML = '<h4 style="margin:0 0 6px;font-size:13px">' + esc(L('su_candidate_title', 'Conditional candidate, not applied')) + '</h4>' +
-      '<div class="sheet-block">' +
-        '<div><bdi dir="ltr" style="white-space:nowrap">' + esc(candidate.code) + '</bdi></div>' +
-        (candidate.desc
-          ? '<div class="sub" style="margin-top:4px"' + (isArabic(candidate.desc) ? ' dir="rtl" lang="ar"' : '') + '>' + esc(latinDigits(candidate.desc)) + '</div>'
-          : '') +
-        '<p style="margin:8px 0 0">' + esc(fmt(L('su_candidate_body', 'That line carries those rates only for goods that are the medical article its description names. Your answer is what you told us about the product, not evidence of it, so the rate is not applied and nothing from this line goes into the worksheet.'), { code: candidate.code })) + '</p>' +
-        '<p style="margin:6px 0 0">' + esc(L('su_needs', 'What the line needs: documents that show the goods are the article the description names. This page does not check them, and the customs officer decides whether they are enough.')) + '</p>' +
-        '<p style="margin:6px 0 0">' + esc(L('su_broker', 'Take the line and your documents to a customs broker, or import under the ordinary line above.')) + '</p>' +
-        (rate.length
-          ? '<p class="sub" style="margin:8px 0 0">' + esc(L('su_published_prefix', 'Published on that line, not applied:')) + ' ' + rate.join(esc(' \u00b7 ')) + '</p>'
-          : '') +
-      '</div>';
+    el.innerHTML = specialHtml(candidate, false);
+    bindSpecialButtons(el);
+    el.hidden = false;
+  }
+  /* The same block on the rate card, for a special-use line typed in the code
+     box. It is not shown when the card came from an answer: that path has its
+     own block in the answer panel. */
+  function renderCardSpecial(row) {
+    var el = document.getElementById('cc-r-special');
+    if (!el) return;
+    if (!row || searchFromAnswer || !specialUseLine(row)) { el.hidden = true; el.innerHTML = ''; return; }
+    el.innerHTML = specialHtml({ code: String(row.national_code || ''), duty: '', vat: '', desc: row.label_ar || '', applied: false }, true);
+    bindSpecialButtons(el);
     el.hidden = false;
   }
   function showMoney(answer) {
@@ -2060,8 +2257,8 @@
   function specialUseLine(line) {
     /* The distinction comes from the authority's own Arabic in the published
        description, not from an English gloss of it: «طبي» and its forms are the
-       words the schedule uses. */
-    return /طبي/.test(String((line && (line.description_ar || line.description)) || ''));
+       words the schedule uses. A store row carries it in label_ar. */
+    return /طبي/.test(String((line && (line.description_ar || line.description || line.label_ar || line.ar)) || ''));
   }
   function specialUseCandidate(answer, line) {
     var parts = ((answer && answer.rates && answer.rates.parts) || []).filter(function (p) { return p.applied; });
@@ -2346,6 +2543,8 @@
   var searchFromAnswer = false;
   function clearLine() {
     selected = null;
+    bound = null; cardSrc = null; syncActions();
+    renderCardSpecial(null);
     /* The answer path copies the line it found into the code box. That copy is
        not a result once the line is dropped: left there, it reads as one. A code
        the reader typed themselves is theirs and stays. */
