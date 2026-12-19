@@ -31,6 +31,33 @@ test('the count is a sentence, in both languages, with the right Arabic form', (
   assert.doesNotMatch(savedCountText(9, 'ar'), /[0-9]/, 'Latin digits in an Arabic sentence');
 });
 
+test('cases from an earlier build are named as such, and the demonstration line stays true', () => {
+  // A returning visitor's device: the count and the "this demonstration keeps no cases"
+  // sentence sat beside each other and contradicted each other. The cases are the
+  // visitor's own, so they are named, not deleted.
+  const one = savedCountText(1, 'en', { earlierBuild: true });
+  assert.match(one, /saved by an earlier version of this page/);
+  assert.match(one, /no longer keeps cases/);
+  assert.match(one, /open it or delete it here/);
+  const many = savedCountText(3, 'en', { earlierBuild: true });
+  assert.match(many, /^3 cases are saved/);
+  assert.match(many, /saved by an earlier version of this page/);
+  assert.match(many, /open or delete them/);
+
+  const arOne = savedCountText(1, 'ar', { earlierBuild: true });
+  assert.match(arOne, /حالة واحدة محفوظة على الجهاز ده/);
+  assert.match(arOne, /نسخة أقدم من الصفحة دي/);
+  assert.doesNotMatch(arOne, /[0-9]/, 'Latin digits in an Arabic sentence');
+  assert.match(savedCountText(2, 'ar', { earlierBuild: true }), /حالتين محفوظين.*أقدم/);
+  assert.match(savedCountText(7, 'ar', { earlierBuild: true }), /٧ حالات.*أقدم/);
+
+  // The ordinary sentence is untouched where the deployment does keep cases.
+  assert.equal(savedCountText(1, 'en'), '1 case is saved on this device.');
+  assert.equal(savedCountText(1, 'en', { earlierBuild: false }), '1 case is saved on this device.');
+  assert.equal(casesPanelState({ count: 1, lang: 'en' }).summary, '1 case is saved on this device.');
+  assert.match(casesPanelState({ count: 1, lang: 'en', earlierBuild: true }).summary, /earlier version/);
+});
+
 test('the first paint shows a count and not the cases', () => {
   const closed = casesPanelState({ count: 3, open: false, lang: 'en' });
   assert.equal(closed.visible, true);

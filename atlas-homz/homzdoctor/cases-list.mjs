@@ -83,24 +83,39 @@ const STATUS_AR = { waiting: 'مستنية مراجعة', approved: 'اتراج�
 // The list used to be open on the first paint, so a clinic reception tablet showed
 // the next patient the previous patient's words before anyone touched it. The first
 // paint says a number now, and the words are behind a control.
-export function savedCountText(count, lang = 'en') {
+/* A device that used an earlier build still holds the cases that build saved. This
+   deployment no longer keeps cases, so the count alone would contradict the sentence
+   beside it: "1 case is saved on this device" next to "this demonstration keeps no
+   cases". The cases are the visitor's own, so they are named as an earlier version's
+   and left where they are, one tap from reading or removing them. */
+export function savedCountText(count, lang = 'en', { earlierBuild = false } = {}) {
   const n = Number.isFinite(Number(count)) ? Math.max(0, Math.round(Number(count))) : 0;
   if (lang !== 'ar') {
     if (n === 0) return 'No cases are saved on this device.';
-    if (n === 1) return '1 case is saved on this device.';
-    return `${n} cases are saved on this device.`;
+    if (!earlierBuild) {
+      if (n === 1) return '1 case is saved on this device.';
+      return `${n} cases are saved on this device.`;
+    }
+    if (n === 1) return '1 case is saved on this device, saved by an earlier version of this page. This demonstration no longer keeps cases; you can open it or delete it here.';
+    return `${n} cases are saved on this device, saved by an earlier version of this page. This demonstration no longer keeps cases; you can open or delete them here.`;
   }
   const digits = (value) => String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
   if (n === 0) return 'مفيش حالات محفوظة على الجهاز ده.';
-  if (n === 1) return 'حالة واحدة محفوظة على الجهاز ده.';
-  if (n === 2) return 'حالتين محفوظين على الجهاز ده.';
-  if (n <= 10) return `${digits(n)} حالات محفوظة على الجهاز ده.`;
-  return `${digits(n)} حالة محفوظة على الجهاز ده.`;
+  const older = 'محفوظة بنسخة أقدم من الصفحة دي. العرض ده مابقاش بيحفظ حالات؛ تقدر تفتحها أو تمسحها من هنا.';
+  if (!earlierBuild) {
+    if (n === 1) return 'حالة واحدة محفوظة على الجهاز ده.';
+    if (n === 2) return 'حالتين محفوظين على الجهاز ده.';
+    if (n <= 10) return `${digits(n)} حالات محفوظة على الجهاز ده.`;
+    return `${digits(n)} حالة محفوظة على الجهاز ده.`;
+  }
+  if (n === 1) return `حالة واحدة محفوظة على الجهاز ده، ${older}`;
+  if (n === 2) return `حالتين محفوظين على الجهاز ده، محفوظين بنسخة أقدم من الصفحة دي. العرض ده مابقاش بيحفظ حالات؛ تقدر تفتحهم أو تمسحهم من هنا.`;
+  return `${digits(n)} حالات محفوظة على الجهاز ده، ${older}`;
 }
 
 // What the panel shows. Nothing that carries a patient's words is visible until
 // the list is opened, and the state is kept in memory only: a reload starts closed.
-export function casesPanelState({ count = 0, open = false, hasDraft = false, lang = 'en' } = {}) {
+export function casesPanelState({ count = 0, open = false, hasDraft = false, lang = 'en', earlierBuild = false } = {}) {
   const n = Number.isFinite(Number(count)) ? Math.max(0, Math.round(Number(count))) : 0;
   // A saved draft is reason enough for the panel to exist. The person who typed
   // something and left before submitting has no case yet, which is exactly when the
@@ -110,7 +125,7 @@ export function casesPanelState({ count = 0, open = false, hasDraft = false, lan
   return {
     visible: wanted,
     listVisible: n > 0 && Boolean(open),
-    summary: savedCountText(n, lang),
+    summary: savedCountText(n, lang, { earlierBuild }),
   };
 }
 

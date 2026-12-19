@@ -58,13 +58,18 @@ function forget(id) {
 
 // Drawn from the list, so a case can be reopened or deleted after a reload, a
 // new case, or a second visit.
+/* False until the deployment says it keeps cases. A device that used an earlier build
+   can hold cases this one will never add to, and the count line has to say whose they
+   are rather than sit next to "this demonstration keeps no cases" as if nothing happened. */
+let deploymentKeepsCases = false;
+
 function drawCases() {
   const wrap = $('hd-cases-wrap');
   const list = $('hd-cases');
   if (!wrap || !list) return;
   const entries = loadCases();
   const hasDraft = hasSavedDraft();
-  const panel = casesPanelState({ count: entries.length, open: state.casesOpen, hasDraft, lang });
+  const panel = casesPanelState({ count: entries.length, open: state.casesOpen, hasDraft, lang, earlierBuild: !deploymentKeepsCases });
   wrap.hidden = !panel.visible;
   if ($('hd-cases-title')) $('hd-cases-title').textContent = t('cases.title');
   // The first paint says how many, never which: on a shared tablet the next person
@@ -883,6 +888,8 @@ const STORE_NOTE = {
     const data = await response.json();
     if (data && data.keeps_cases === true) {
       const words = STORE_NOTE[lang === 'ar' ? 'ar' : 'en'];
+      deploymentKeepsCases = true;
+      if (typeof drawCases === 'function') drawCases();
       if (note) note.textContent = words.clinic;
       /* The caution about photographs presupposed storage too: it told a person not
          to photograph what they would not want stored, on a page that stores nothing. */
