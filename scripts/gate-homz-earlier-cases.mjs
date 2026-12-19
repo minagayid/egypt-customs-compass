@@ -80,6 +80,9 @@ try {
   if (after.rows !== 0) fail('the row is still listed after Delete: ' + JSON.stringify(after));
   if (after.stored && JSON.parse(after.stored).length) fail('the case is still on the device after Delete: ' + after.stored);
   if (!/no cases are saved/i.test(after.summary)) fail('after Delete the count does not say the device is empty: ' + JSON.stringify(after.summary));
+  /* The demonstration refuses every write at the storage choke point, so the case cannot
+     be deleted on the server from here. The line has to say that rather than imply it went. */
+  if (!/nothing was deleted on the server|removed from this device/i.test(after.live)) fail('after Delete the page does not say the removal was from this device only: ' + JSON.stringify(after.live));
 
   console.log('homz earlier cases passed: a case saved by an earlier build is named as such beside the demonstration sentence, listed with Open and Delete, and Delete removes it from the list and the device');
 } finally {

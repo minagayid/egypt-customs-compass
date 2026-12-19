@@ -177,14 +177,14 @@ function armDelete(button, id) {
     button.textContent = t('cases.deleting');
     deleteCase(id)
       .then((outcome) => {
-        if (outcome === 'removed' || outcome === 'already_gone') {
+        if (outcome === 'removed' || outcome === 'already_gone' || outcome === 'device_only') {
           forget(id);
           if (state.id === id) {
             state.id = state.token = state.record = null;
             try { localStorage.removeItem(KEY); } catch {}
             showForm(false);
           }
-          say(outcome === 'removed' ? t('cases.deleted') : t('cases.gone'));
+          say(outcome === 'removed' ? t('cases.deleted') : outcome === 'device_only' ? t('cases.cleared') : t('cases.gone'));
         } else {
           say(t('cases.kept'), true);
         }
@@ -204,11 +204,22 @@ function armDelete(button, id) {
 }
 
 // The server's answer decides, not the click.
+//
+// One answer is not a failure: a demonstration refuses every write at the storage choke
+// point, so a case saved by an earlier build cannot be deleted there at all. The person
+// pressed Delete on their own case, so it leaves this device, and the line says plainly
+// that nothing was deleted on the server. Without this the button was a dead end: the
+// row stayed, the case stayed, and the only way out was a control further down the panel.
 async function deleteCase(id) {
   const entry = findCase(loadCases(), id) || (state.id === id ? { id, token: state.token } : null);
   if (!entry) return 'kept';
   try {
     const response = await fetch(`/api/homz/case?id=${encodeURIComponent(entry.id)}&token=${encodeURIComponent(entry.token)}`, { method: 'DELETE' });
+    if (response.status === 403) {
+      let code = '';
+      try { code = (await response.clone().json()).error || ''; } catch { code = ''; }
+      if (code === 'demo_read_only') return 'device_only';
+    }
     return deleteDecision(response);
   } catch {
     return 'kept';
