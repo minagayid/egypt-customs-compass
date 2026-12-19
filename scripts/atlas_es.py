@@ -15,7 +15,7 @@ FOOTER = ('Cinco herramientas en funcionamiento de Mina Gayid. Sin vínculo con 
           'organismo público. Sin afirmaciones clínicas, sin estimación arancelaria '
           'vinculante y sin pagos.')
 
-CTA = {'homzdoctor': ('Abrir el servicio de casos', 'Página del médico'),
+CTA = {'homzdoctor': ('Abrir el servicio de casos', 'Acceso del médico'),
        'procad': ('Dos radiografías a una forma',)}
 
 HOME = dict(title='Atlas Workbench · seis proyectos en un mismo banco de trabajo',

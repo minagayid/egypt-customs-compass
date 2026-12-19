@@ -792,13 +792,13 @@ FOOTER = {
 # Buttons that leave the page for a service page of its own. Those pages are
 # English, so every language points at the same URL and only the label changes.
 CTA = {
- 'en': {'homzdoctor': ('Open the case service', 'Clinician page'), 'procad': ('Build a shape from two radiographs',)},
- 'ar': {'homzdoctor': ('افتح خدمة الحالات', 'صفحة الدكتور'), 'procad': ('صورتين إشعة لشكل ثلاثي الأبعاد',)},
- 'de': {'homzdoctor': ('Fallservice öffnen', 'Seite für Ärztinnen und Ärzte'), 'procad': ('Zwei Röntgenbilder zu einer Form',)},
- 'fr': {'homzdoctor': ('Ouvrir le service de dossiers', 'Page pour les soignants'), 'procad': ('Deux radiographies vers une forme',)},
- 'ru': {'homzdoctor': ('Открыть сервис случаев', 'Страница для врачей'), 'procad': ('Два снимка в одну форму',)},
- 'hi': {'homzdoctor': ('केस सेवा खोलें', 'चिकित्सकों के लिए पृष्ठ'), 'procad': ('दो रेडियोग्राफ़, एक फ़ॉर्म',)},
- 'zh-hans': {'homzdoctor': ('打开病例服务', '医生页面'), 'procad': ('两张 X 光片变一个形状',)},
+ 'en': {'homzdoctor': ('Open the case service', 'Clinician sign-in'), 'procad': ('Build a shape from two radiographs',)},
+ 'ar': {'homzdoctor': ('افتح خدمة الحالات', 'دخول الدكتور'), 'procad': ('صورتين إشعة لشكل ثلاثي الأبعاد',)},
+ 'de': {'homzdoctor': ('Fallservice öffnen', 'Anmeldung für Ärztinnen und Ärzte'), 'procad': ('Zwei Röntgenbilder zu einer Form',)},
+ 'fr': {'homzdoctor': ('Ouvrir le service de dossiers', 'Connexion soignant'), 'procad': ('Deux radiographies vers une forme',)},
+ 'ru': {'homzdoctor': ('Открыть сервис случаев', 'Вход для врачей'), 'procad': ('Два снимка в одну форму',)},
+ 'hi': {'homzdoctor': ('केस सेवा खोलें', 'चिकित्सक साइन-इन'), 'procad': ('दो रेडियोग्राफ़, एक फ़ॉर्म',)},
+ 'zh-hans': {'homzdoctor': ('打开病例服务', '医生登录'), 'procad': ('两张 X 光片变一个形状',)},
 }
 
 # A page can be held back in one language while its shape is still moving. The

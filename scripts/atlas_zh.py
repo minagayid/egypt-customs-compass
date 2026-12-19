@@ -14,7 +14,7 @@ NAV = dict(projects='项目', sources='来源', home='首页',
 FOOTER = ('米娜·加伊德做的五个可用工具。与任何政府机构无关。'
           '不作临床声明，不提供具有约束力的关税估算，不涉及付款。')
 
-CTA = {'homzdoctor': ('打开病例服务', '医生页面'),
+CTA = {'homzdoctor': ('打开病例服务', '医生登录'),
        'procad': ('两张 X 光片变一个形状',)}
 
 HOME = dict(title='Atlas Workbench · 六个项目，都在同一张工作台上',

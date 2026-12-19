@@ -14,7 +14,7 @@ NAV = dict(projects='Projets', sources='Sources', home='Accueil',
 FOOTER = ('Cinq outils qui fonctionnent, par Mina Gayid. Sans lien avec aucune administration. '
           'Aucune affirmation clinique, aucune estimation douanière opposable et aucun paiement.')
 
-CTA = {'homzdoctor': ('Ouvrir le service de dossiers', 'Page pour les soignants'),
+CTA = {'homzdoctor': ('Ouvrir le service de dossiers', 'Connexion soignant'),
        'procad': ('Deux radiographies vers une forme',)}
 
 HOME = dict(title='Atlas Workbench · six projets sur un même établi',
