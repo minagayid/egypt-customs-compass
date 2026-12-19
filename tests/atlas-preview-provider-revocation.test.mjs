@@ -60,3 +60,23 @@ test('revoked A is denied before re-login; provider outage is not a success; B a
  await s.logout(req(B),tenant);
  assert.equal(sql.prepare('SELECT count(*) AS n FROM preview_session_provider').get().n,0);
 });
+test('numeric Secure Token project number requires successful Firebase lookup for the configured project and user',async()=>{
+ const epoch=Math.floor(Date.now()/1000);
+ const claim={iss:'https://securetoken.google.com/'+projectId,aud:projectId,sub:'A',exp:epoch+600,auth_time:epoch,
+  firebase:{sign_in_provider:'password'}};
+ const proof=c=>'fixture.'+Buffer.from(JSON.stringify(c)).toString('base64url')+'.signature';
+ const key=await account('A');
+ for(const [c,current,status,expectedCalls] of [[claim,{localId:'A',email:'a@example.invalid',emailVerified:true,validSince:epoch},'valid',2],
+  [{...claim,aud:'fixture-foreign'},null,'revoked',1],
+  [claim,{localId:'B',email:'b@example.invalid',emailVerified:true,validSince:epoch},'revoked',2],
+  [claim,{localId:'A',email:'a@example.invalid',emailVerified:true,validSince:epoch+10},'revoked',2]]){
+  let calls=0;
+  const r=await recheckFirebaseSession({refresh:rawA,projectId,webApiKey:testKey,tenant,accountKey:key,providerFetch:async(url)=>{
+   calls++;
+   if(new URL(url).hostname==='securetoken.googleapis.com')return Response.json({project_id:'1234567890',user_id:'A',refresh_token:rawA,id_token:proof(c)});
+   assert.equal(new URL(url).hostname,'identitytoolkit.googleapis.com');
+   return Response.json({users:[current]});
+  }});
+  assert.equal(r.status,status);assert.equal(calls,expectedCalls);
+ }
+});
