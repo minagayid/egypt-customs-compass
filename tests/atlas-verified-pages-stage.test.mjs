@@ -28,3 +28,20 @@ test('stage serves the real form and relative script/style on same origin',async
  const h=await router({request:new Request(origin+'/api/auth/firebase-preview/me'),env});
  assert.deepEqual(await h.json(),{tenant:'genopedia',signed_in:false});
 });
+test('GenoPedia preview account requires its exact scoped session and never opens in production',async()=>{
+ const good='a'.repeat(64), bad='b'.repeat(64);
+ const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(good))).toString('hex');
+ const db={prepare(s){assert.match(s,/WHERE tenant=\? AND session_hash=\? AND expires>\?/);return {bind(tenant,digest,now){
+  assert.ok(Number.isInteger(now));return {first:async()=>tenant==='genopedia'&&digest===hash?{account_key:'synthetic-account-never-disclosed'}:null};}};}};
+ const env={...base,ATLAS_PAGES_ISOLATED_AUTH_DB:db,ATLAS_PAGES_VERIFIED_LIMIT_SECRET:'not-a-production-secret-012345678900'};
+ const router=stageGuard();
+ const path='/genopedia/verified-account/';
+ for(const [host,method,cookie,status] of [[origin,'GET','',401],[origin,'GET','atlas_verified_innovator='+good,401],
+  [origin,'GET','atlas_verified_genopedia='+bad,401],[origin,'GET','atlas_verified_genopedia='+good,200],
+  [origin,'POST','atlas_verified_genopedia='+good,404],['https://atlasworkbench.pages.dev','GET','atlas_verified_genopedia='+good,404]]) {
+   const r=await router({request:new Request(host+path,{method,headers:{Cookie:cookie}}),env});assert.equal(r.status,status);
+   assert.equal(r.headers.get('cache-control'),'no-store');const body=await r.text();
+   assert.doesNotMatch(body,/synthetic-account-never-disclosed/);
+   assert.equal(body.includes('Signed in to GenoPedia'),status===200);
+ }
+});
