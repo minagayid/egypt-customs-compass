@@ -58,7 +58,7 @@ test('exact key listing distinguishes absence from incomplete or unauthorized st
   const auth={account:'a'.repeat(32),namespace:'b'.repeat(32),token:'unit-only'};
   const reply=(status,body)=>new Response(JSON.stringify(body),{status});
   const miss=cloudflareKV({...auth,request: async(url,opts)=>{
-    assert.match(url,/\/keys\?limit=1&prefix=email%3Afixture$/);
+    assert.match(url,/\/keys\?limit=10&prefix=email%3Afixture$/);
     assert.equal(opts.method,'GET');
     return reply(200,{success:true,result:[],result_info:{cursor:''}});
   }});
