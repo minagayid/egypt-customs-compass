@@ -6,13 +6,11 @@ import {
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin sign-ups are not accepted.');
-  // The one gate. Closed by default: an account is created by the owner until this is opened.
-  if (!signupOpen(env)) return fail(403, 'signup_closed', 'Accounts are opened by the site owner. Ask for one.');
   try {
-    getKV(env);
     const body = await readJson(request, 20000);
-    const tenant = tenantOf(body.tenant);
-    if (!tenant) return fail(404, 'not_found', 'No such site.');
+    const tenant = tenantOf(body?.tenant);
+    if (!signupOpen(env, tenant?.id)) return fail(403, 'signup_closed', 'Accounts are opened by the site owner. Ask for one.');
+    getKV(env);
     const email = normaliseEmail(body.email);
     const name = String(body.name || '').trim().slice(0, 80);
     const org = String(body.org || '').trim().slice(0, 120);
@@ -24,9 +22,9 @@ export async function onRequestPost({ request, env }) {
     const existing = await findUserByEmail(env, email);
     if (existing) {
       // One answer for "this address already has an account", with the way forward in it.
-      // Signing in with the right password joins this site from the same account.
+      // Membership in another site is not created by sign-in.
       return fail(409, 'account_exists',
-        'If that address already has an account, sign in here with the same password and this site is added to it.');
+        'If you already have access to this site, sign in. Otherwise, ask the site owner for access.');
     }
 
     const salt = newSalt();

@@ -22,7 +22,7 @@ The Free plan allows **1,000 writes a day to different keys**. One account actio
 | Action | Writes |
 | --- | --- |
 | Sign in | 1 (the session record) |
-| First sign in to a new site | 2 (the session and the membership) |
+| First sign in without membership | 0 (no membership is created) |
 | Each usage event | 1 |
 
 So with people doing ten things per session, one session is 1 sign-in + 10 events = **11
@@ -39,15 +39,15 @@ they want to be anyway for a query a person can read.
 
 ## The registration switch
 
-Public registration is closed unless `ATLAS_SIGNUP` is `on`. One variable decides, and three
-things read it: `POST /api/auth/signup` refuses with `403 signup_closed`, `GET /api/auth/setup`
-reports `{signup:false}`, and the account page ships with the create-account tab and the
-"create one" line hidden, opening them only when setup says so. A visitor with no JavaScript
-sees a sign-in form and nothing else, and the server refuses regardless.
+Leave `ATLAS_SIGNUP_TENANTS` unset in production until verified enrollment and abuse
+controls are deployed. The old global `ATLAS_SIGNUP` toggle has no effect. In isolated QA,
+an explicit comma-separated set of tenant IDs controls only their registrations.
+`POST /api/auth/signup` denies all others; `GET /api/auth/setup?tenant=<id>` surfaces the
+same decision, and without a tenant it never advertises signup. The account form is hidden
+by default, and the server makes the access decision.
 
-Sign-in is not gated: an account the owner created keeps working with the switch closed. To
-create one while it is closed, run `scripts/account-create.mjs`, which prints the two records
-to write and never prints the password.
+An owner-created account with a membership can sign in with signup closed. Sign-in never
+creates a new membership; to provision one, follow the owner account tool instructions.
 
 ## Password reset
 

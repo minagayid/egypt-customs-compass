@@ -33,11 +33,10 @@ export function tenantOf(id) {
   return Object.prototype.hasOwnProperty.call(TENANTS, String(id || '')) ? TENANTS[String(id)] : null;
 }
 
-/* Public registration is closed unless the deployment says otherwise. One variable decides
- * it, and the create endpoint, the setup endpoint and the page all read the same answer. */
-export function signupOpen(env) {
-  const flag = String((env && env.ATLAS_SIGNUP) || '').trim().toLowerCase();
-  return flag === 'on' || flag === 'true' || flag === '1';
+/* An enabled tenant is explicit. A shared flag must never open another site's signup. */
+export function signupOpen(env, tenantId) {
+  return Boolean(tenantOf(tenantId) && String(env?.ATLAS_SIGNUP_TENANTS ?? '')
+    .split(',').map(value => value.trim()).includes(tenantId));
 }
 
 export const SESSION_DAYS = 30;

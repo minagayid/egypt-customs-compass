@@ -38,7 +38,7 @@ test('the setup endpoint tells the page the door is shut, without needing a sess
   const env = { ATLAS_ACCOUNTS_KV: memKV() };
   const closed = await (await setup({ env })).json();
   assert.deepEqual(closed, { signup: false, storage: true, accounts: false });
-  const open = await (await setup({ env: { ...env, ATLAS_SIGNUP: 'on' } })).json();
+  const open = await (await setup({ request: new Request(BASE + '/api/auth/setup?tenant=customs'), env: { ...env, ATLAS_SIGNUP_TENANTS: 'customs' } })).json();
   assert.deepEqual(open, { signup: true, storage: true, accounts: false });
 });
 
@@ -49,7 +49,7 @@ test('an empty store is a different answer from a wrong password', async () => {
   assert.equal(empty.status, 409, 'nothing to sign in to');
   assert.equal((await empty.json()).error, 'no_accounts');
 
-  await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: { ...env, ATLAS_SIGNUP: 'on' } });
+  await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: { ...env, ATLAS_SIGNUP_TENANTS: 'customs' } });
   assert.equal((await (await setup({ env })).json()).accounts, true, 'the answer follows the store');
   const wrong = await signin({ request: post('/api/auth/signin', { tenant: 'customs', email: person.email, password: 'not-the-password' }), env });
   assert.equal(wrong.status, 401, 'now a wrong password is a wrong password');
@@ -58,7 +58,7 @@ test('an empty store is a different answer from a wrong password', async () => {
 
 test('opening the switch opens exactly the create path, and sign-in works either way', async () => {
   const kv = memKV();
-  const open = { ATLAS_ACCOUNTS_KV: kv, ATLAS_SIGNUP: 'on' };
+  const open = { ATLAS_ACCOUNTS_KV: kv, ATLAS_SIGNUP_TENANTS: 'customs' };
   const created = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: open });
   assert.equal(created.status, 201);
   assert.ok(cookieOf(created).startsWith('atlas_customs='));
@@ -96,4 +96,16 @@ test('the page ships with the create-account door shut, and only the setup answe
   assert.match(js, /'\/api\/auth\/setup'/);
   assert.match(js, /data\.signup === true/);
   assert.match(js, /tabs\.hidden = !open/, 'the row only comes back when the second tab exists');
+});
+
+test('opening Customs does not offer or accept registration in other sites', async () => {
+  const kv = memKV();
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_SIGNUP_TENANTS: 'customs', ATLAS_SIGNUP: 'on' };
+  for (const tenant of ['homzdoctor', 'dentaloop', 'genopedia', 'innovator', 'procad']) {
+    const result = await setup({ request: new Request(BASE + '/api/auth/setup?tenant=' + tenant), env });
+    assert.equal((await result.json()).signup, false);
+    assert.equal((await signup({ request: post('/api/auth/signup', { tenant, ...person }), env })).status, 403);
+  }
+  assert.equal(kv.map.size, 0);
+  assert.equal((await (await setup({ request: new Request(BASE + '/api/auth/setup?tenant=customs'), env: { ATLAS_SIGNUP: 'on', ATLAS_ACCOUNTS_KV: kv } })).json()).signup, false);
 });

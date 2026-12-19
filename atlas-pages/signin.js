@@ -14,7 +14,8 @@
 (function () {
   var chip = document.getElementById('nav-signin');
   if (!chip) return;
-  fetch('/api/auth/setup', { credentials: 'same-origin', cache: 'no-store' })
+  var tenant = new URL(chip.href).pathname.split('/').filter(Boolean).slice(-2, -1)[0] || '';
+  fetch('/api/auth/setup' + '?tenant=' + encodeURIComponent(tenant), { credentials: 'same-origin', cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data || data.storage !== true) return;

@@ -1,7 +1,6 @@
-// Sign in to one site. A correct password with no membership in this site joins it, because
-// that is what the person is doing by signing in here.
+// Sign-in requires an existing membership in this site; it never enrolls an account.
 import {
-  ITERATIONS, accountsExist, addMembership, fail, findUserByEmail, getKV, guard, hashPassword, issueSession, json,
+  ITERATIONS, accountsExist, getMembership, fail, findUserByEmail, getKV, guard, hashPassword, issueSession, json,
   normaliseEmail, readJson, sameOrigin, tenantOf, timingSafeEqualHex,
 } from './_lib.mjs';
 
@@ -25,10 +24,10 @@ export async function onRequestPost({ request, env }) {
     const password = String(body.password || '');
     const user = await findUserByEmail(env, email);
     const hash = await hashPassword(password, user ? user.salt : DUMMY_SALT, (user && user.iterations) || ITERATIONS);
-    if (!user || !timingSafeEqualHex(hash, user.hash)) {
+    const membership = user ? await getMembership(env, tenant.id, user.id) : null;
+    if (!user || !timingSafeEqualHex(hash, user.hash) || !membership) {
       return fail(401, 'bad_credentials', 'That email and password do not match an account.');
     }
-    const membership = await addMembership(env, tenant.id, user.id, 'member');
     return new Response(JSON.stringify({
       signed_in: true, tenant: tenant.id, email: user.email, name: user.name, org: user.org || '',
       member_since: membership.joined_at,

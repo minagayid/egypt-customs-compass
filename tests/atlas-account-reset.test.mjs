@@ -31,7 +31,7 @@ const get = (path, cookie) => new Request(BASE + path, { headers: cookie ? { coo
 const cookieOf = (r) => String(r.headers.get('set-cookie') || '').split(';')[0];
 
 async function signedUp() {
-  const env = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP: 'on' };
+  const env = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP_TENANTS: 'customs' };
   const created = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env });
   return { env, cookie: cookieOf(created) };
 }

@@ -7,7 +7,7 @@ import { onRequestPost as signin } from '../functions/api/auth/signin.js';
 import { onRequestPost as signout } from '../functions/api/auth/signout.js';
 import { onRequestGet as me } from '../functions/api/auth/me.js';
 import { onRequestPost as event } from '../functions/api/auth/event.js';
-import { tenantCounts, findUserByEmail } from '../functions/api/auth/_lib.mjs';
+import { tenantCounts, findUserByEmail, addMembership } from '../functions/api/auth/_lib.mjs';
 
 const BASE = 'https://atlasworkbench.pages.dev';
 
@@ -24,7 +24,7 @@ function memKV() {
 
 // Registration is open in these tests because they exercise the account system itself.
 // The gate that closes it in production has its own tests in atlas-signup-gate.test.mjs.
-const env = () => ({ ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP: 'on' });
+const env = () => ({ ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP_TENANTS: 'customs,homzdoctor,genopedia' });
 
 const post = (path, body, cookie, headers = {}) => new Request(BASE + path, {
   method: 'POST',
@@ -71,19 +71,23 @@ test('signing in to one site does not sign you in to another', async () => {
   assert.equal(same.signed_in, true);
 });
 
-test('a second site with the same password joins it without creating a second account', async () => {
+test('a different site refuses valid credentials without a membership', async () => {
   const e = env();
   await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
   const second = await signin({ request: post('/api/auth/signin', { tenant: 'procad', email: person.email, password: person.password }), env: e });
-  assert.equal(second.status, 200);
-  const procadCookie = cookieOf(second);
-  assert.match(procadCookie, /^atlas_procad=/);
-  const who = await (await me({ request: get('/api/auth/me?tenant=procad', procadCookie), env: e })).json();
-  assert.equal(who.signed_in, true);
-  const members = [...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('member:'));
-  assert.equal(members.length, 2, 'one account, two memberships');
-  const users = [...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('user:'));
-  assert.equal(users.length, 1, 'still one account');
+  assert.equal(second.status, 401);
+  assert.equal(second.headers.has('set-cookie'), false);
+  assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('member:')).length, 1);
+  assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('user:')).length, 1);
+});
+test('a deliberately granted membership retains access', async () => {
+  const e = env();
+  await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
+  const user = await findUserByEmail(e, person.email);
+  await addMembership(e, 'procad', user.id);
+  const approved = await signin({ request: post('/api/auth/signin', { tenant: 'procad', email: person.email, password: person.password }), env: e });
+  assert.equal(approved.status, 200);
+  assert.match(cookieOf(approved), /^atlas_procad=/);
 });
 
 test('a wrong password and an unknown address give the same answer', async () => {
@@ -105,7 +109,7 @@ test('a second sign-up with the same address answers neutrally and creates nothi
   assert.equal(again.status, 409);
   const body = await again.json();
   assert.equal(body.error, 'account_exists');
-  assert.match(body.message, /sign in here with the same password/);
+  assert.match(body.message, /already have access to this site, sign in/);
   assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('user:')).length, 1);
 });
 
@@ -152,7 +156,7 @@ test('counts are per site, and the numbers are the ones a YC form would quote', 
 test('with no account store bound, nothing is served and nothing is written', async () => {
   // The gate is open here so the request reaches the storage check behind it: a closed
   // gate answers 403 without revealing whether the store exists, which is the right order.
-  const e = { ATLAS_SIGNUP: 'on' };
+  const e = { ATLAS_SIGNUP_TENANTS: 'customs,homzdoctor,genopedia' };
   const response = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
   assert.equal(response.status, 503);
   assert.equal((await response.json()).error, 'storage_unavailable');

@@ -91,7 +91,7 @@
    * create-account tab hidden, and only the setup answer opens it, so a visitor with no
    * JavaScript sees a sign-in form and nothing else. The server refuses regardless. */
   var wantsCreate = new URLSearchParams(window.location.search).get('tab') === 'up';
-  fetch('/api/auth/setup', { credentials: 'same-origin', cache: 'no-store' })
+  fetch('/api/auth/setup' + '?tenant=' + encodeURIComponent(tenant), { credentials: 'same-origin', cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       // No store, no form: a page that cannot sign anyone in should say so rather than
