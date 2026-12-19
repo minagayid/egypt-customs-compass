@@ -14,8 +14,9 @@
       chip.hidden = false;
       return;
     }
-    return read('/api/auth/setup?tenant=' + encodeURIComponent(tenant)).then(function (legacy) {
-      if (legacy && legacy.storage === true && (legacy.accounts === true || legacy.signup === true)) chip.hidden = false;
+    return read('/api/auth/setup?tenant=' + encodeURIComponent(tenant)).then(function (data) {
+      if (!data || data.storage !== true) return;
+      if (data.accounts === true || data.signup === true) chip.hidden = false;
     });
   });
 })();
