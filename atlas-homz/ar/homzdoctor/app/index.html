@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>HomzDoctor · جهّز حالة للدكتور</title>
-<meta name="description" content="املا استمارة واحدة، ضيف نتايج التحاليل وصورة، وطلع حالة منظّمة الدكتور يراجعها ويرد عليها.">
+<title>HomzDoctor · تجربة تجهيز حالة</title>
+<meta name="description" content="جرّب تجهيز حالة بمعلومات افتراضية فقط. النسخة العامة مش بتبعت الحالات لدكتور.">
 <link rel="canonical" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
 <link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
 <link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
@@ -34,9 +34,10 @@
 <div id="hd-flag" role="alert"></div>
 <section class="page-head" id="hd-head">
   <p class="eyebrow">HomzDoctor · استمارة حالة</p>
-  <h1>جهّز حالة للدكتور</h1>
-  <p class="lede">احكي اللي حاسس بيه بكلامك. الصفحة بتقرا الجملة وتطلع منها حالة واحدة منظّمة: بتدوّر على كلمات إنذار في كلامك ولو لقت حاجة بتحط التنبيه فوق، وبتقارن التحاليل بمديات مرجعية، وبتتعرّف على الأدوية، وبتكتب اللي لسه ناقص. الحالة بتتجهّز عشان دكتور يراجعها.</p>
-  <p class="hd-boundary">الصفحة دي بتقرا اللي بتكتبه، وبتنبّه على كلمات الإنذار، وبتجهّز حالة فيها قايمة احتمالات والتحاليل اللي تستبعد الخطير. ده دعم للقرار مش تشخيص: ممكن يغلط، ومش بيكشف عليك، ومفيش دوا بيوصلك غير بعد ما دكتور يعتمده. ومش جهاز طبي معتمد. لو الحالة طارئة اتصل بالإسعاف.</p>
+  <h1>جرّب تجهيز حالة بمثال افتراضي</h1>
+  <p class="lede">النسخة العامة بترتّب أعراض المثال وعلامات الإنذار والمعلومات الناقصة. الحالة مش بتتبعت لدكتور للمراجعة.</p>
+  <p class="hd-boundary" id="hd-demo-notice"><strong>استخدم معلومات افتراضية بس. ما تكتبش أسماء أو بيانات تواصل أو تاريخ طبي حقيقي، وما ترفعش صور مرضى.</strong></p>
+  <p class="sub">دي تجربة دعم للقرار، مش للتشخيص أو العلاج، ومش جهاز طبي معتمد. لو الحالة طارئة اتصل بالإسعاف.</p>
 </section>
 
 <div id="hd-form-view" hidden>
@@ -45,7 +46,7 @@
       <div class="hd-card-head"><h2>١ · إيه اللي بيحصل</h2></div>
       <div class="field">
         <label for="hd-story">احكيها بكلامك انت</label>
-        <textarea id="hd-story" rows="5" maxlength="4000" autocomplete="off" placeholder="وجع في الركبة وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، وموعدي ٣ مارس"></textarea>
+        <textarea id="hd-story" aria-describedby="hd-demo-notice" rows="5" maxlength="4000" autocomplete="off" placeholder="وجع في الركبة وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، وموعدي ٣ مارس"></textarea>
         <p class="sub">بالعربي أو بالإنجليزي أو خلط الاتنين. اكتبها زي ما هتقولها لحد. السن، وبقالها قد إيه، وشدتها، والأعراض كلها بتتقرا من الجملة دي.</p>
       </div>
               <p class="sub" id="hd-story-note" hidden></p>
@@ -133,7 +134,7 @@
       <div class="hd-card-head"><h2>٣ · صورة</h2><span class="tag">اختياري</span></div>
       <p class="sub" id="hd-photo-note">لحد صورتين، وبتتصغّر في المتصفح قبل ما تتبعت. النسخة دي مش بتخزّنهم: بيروحوا مع الحالة للقراية وبعدها بيتمسحوا.</p>
       <label class="btn ghost small" for="hd-photos">اختار صور</label>
-      <input id="hd-photos" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
+      <input id="hd-photos" aria-describedby="hd-demo-notice" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
       <ul class="hd-photos" id="hd-photo-list"></ul>
     </section>
 

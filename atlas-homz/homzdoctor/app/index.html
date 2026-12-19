@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>HomzDoctor · prepare a case for a clinician</title>
-<meta name="description" content="Fill one structured intake, attach lab values and photographs, and get a prepared case a clinician can review and answer.">
+<title>HomzDoctor · case builder demo</title>
+<meta name="description" content="Try the case builder with fictional information only. The public demo does not send cases for clinician review.">
 <link rel="canonical" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
 <link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
 <link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
@@ -34,9 +34,10 @@
 <div id="hd-flag" role="alert"></div>
 <section class="page-head" id="hd-head">
   <p class="eyebrow">HomzDoctor · case intake</p>
-  <h1>Prepare a case for a clinician</h1>
-  <p class="lede">Write what is happening in your own words. This page reads the sentence into one structured case: it checks the words against a list of emergency warning signs and puts the warning at the top if it finds one, reads any lab values against reference intervals, looks the medicines up, and writes down what is still missing. The case is prepared for a clinician to review.</p>
-  <p class="hd-boundary">This page reads what you write, flags warning patterns, and prepares a case with a list of possibilities and the tests that would rule out the dangerous ones. That is decision support, not a diagnosis: it can be wrong, it does not examine you, and no medicine reaches you without a clinician approving it. It is not a certified medical device. If this is an emergency, contact emergency services.</p>
+  <h1>Try the case builder with a fictional example</h1>
+  <p class="lede">The public demo organizes an example into symptoms, warning signs, and missing information. It does not send the case to a clinician for review.</p>
+  <p class="hd-boundary" id="hd-demo-notice"><strong>Use fictional information only. Do not enter names, contact details, real medical histories, or patient images.</strong></p>
+  <p class="sub">This demonstration is for decision support, not diagnosis or treatment. It is not a certified medical device. If this is an emergency, contact emergency services.</p>
 </section>
 
 <div id="hd-form-view" hidden>
@@ -45,7 +46,7 @@
       <div class="hd-card-head"><h2>1 · What is happening</h2></div>
       <div class="field">
         <label for="hd-story">Say it in your own words</label>
-        <textarea id="hd-story" rows="5" maxlength="4000" autocomplete="off" placeholder="وجع في الركبة وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، وموعدي ٣ مارس"></textarea>
+        <textarea id="hd-story" aria-describedby="hd-demo-notice" rows="5" maxlength="4000" autocomplete="off" placeholder="وجع في الركبة وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، وموعدي ٣ مارس"></textarea>
         <p class="sub">Arabic, English, or a mix of both. Write it the way you would say it out loud. Age, how long it has been going on, how bad it is and the symptoms are read out of this sentence.</p>
       </div>
               <p class="sub" id="hd-story-note" hidden></p>
@@ -53,7 +54,7 @@
       <p class="sub" style="margin-top:8px"><button class="btn ghost small" id="hd-example" type="button">Show an example</button></p>
       <div class="field" style="margin-top:14px"><label for="hd-appt">Your appointment date</label><input id="hd-appt" type="date" autocomplete="off"></div>
       <label class="hd-check" for="hd-no-appt"><input id="hd-no-appt" type="checkbox"> <span>I do not have one yet</span></label>
-      <p class="sub" style="margin-top:8px">The date is kept so a clinician can see how long the wait is. It is not used to decide anything.</p>
+      <p class="sub" style="margin-top:8px">An example date shows how long the wait would be. It does not affect the result.</p>
     </section>
 
     <details class="hd-card hd-more" id="hd-more">
@@ -133,7 +134,7 @@
       <div class="hd-card-head"><h2>3 · A photograph</h2><span class="tag">optional</span></div>
       <p class="sub" id="hd-photo-note">Up to two photographs, resized in this browser before they are sent. This deployment does not keep them: they go with the case for this reading and are then discarded.</p>
       <label class="btn ghost small" for="hd-photos">Choose photographs</label>
-      <input id="hd-photos" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
+      <input id="hd-photos" aria-describedby="hd-demo-notice" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
       <ul class="hd-photos" id="hd-photo-list"></ul>
     </section>
 

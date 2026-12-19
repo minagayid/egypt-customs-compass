@@ -137,3 +137,15 @@ test('a long description is kept up to the cap and marked as shortened', () => {
   assert.equal(short.story_truncated, false);
   assert.equal(short.story_length, 'knee pain for two days'.length);
 });
+
+test('public demo warns before collecting a story or photo in either language', () => {
+  for (const path of ['atlas-homz/homzdoctor/app/index.html', 'atlas-homz/ar/homzdoctor/app/index.html']) {
+    const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    const notice = html.indexOf('id="hd-demo-notice"');
+    assert.ok(notice >= 0 && notice < html.indexOf('id="hd-story"') &&
+      notice < html.indexOf('id="hd-photos"'), path);
+    assert.match(html, /id="hd-story" aria-describedby="hd-demo-notice"/, path);
+    assert.match(html, /id="hd-photos" aria-describedby="hd-demo-notice"/, path);
+    assert.match(html, /does not send the case to a clinician|الحالة مش بتتبعت لدكتور/, path);
+  }
+});
