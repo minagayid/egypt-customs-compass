@@ -18,17 +18,18 @@
      limit is never loaded into memory. */
   var LIMIT = 52428800;     // bytes. Stated on the page, enforced before reading.
   var MAXMM = 500;          // mm. No dental scan is half a metre across.
+  var MAX_COORD = 1000000; // Numerical sanity bound, not a size limit.
   var MIN_AREA = 1e-9;      // mm^2. Below this a triangle has no usable area.
 
   function result(ok, code, triangles, box, degenerate) {
     return {ok: ok, code: code, triangles: triangles || 0, box: box || null, degenerate: degenerate || 0};
   }
 
-  function num(text) {
+  function num(text, bound) {
     if (!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(text)) return null;
     var v = Number(text);
     if (!isFinite(v)) return null;
-    if (v > MAXMM || v < -MAXMM) return null;
+    if (v > bound || v < -bound) return null;
     return v;
   }
 
@@ -58,6 +59,12 @@
     };
   }
 
+  function boundedResult(code, n, box, bad) {
+    var d = dimensions(box);
+    if (d.x > MAXMM || d.y > MAXMM || d.z > MAXMM) return result(false, 'dimensions');
+    return result(true, code, n, d, bad);
+  }
+
   // Binary STL: 80-byte header, uint32 triangle count, then 50 bytes per triangle.
   function fromBinary(view, bytes) {
     var n = view.getUint32(80, true);
@@ -71,7 +78,7 @@
         var o = base + k * 12;
         var a = [view.getFloat32(o, true), view.getFloat32(o + 4, true), view.getFloat32(o + 8, true)];
         for (var m = 0; m < 3; m++) {
-          if (!isFinite(a[m]) || a[m] > MAXMM || a[m] < -MAXMM) return result(false, 'coords');
+          if (!isFinite(a[m]) || a[m] > MAX_COORD || a[m] < -MAX_COORD) return result(false, 'coords');
         }
         tri.push(a);
       }
@@ -79,7 +86,7 @@
       grow(box, tri[0]); grow(box, tri[1]); grow(box, tri[2]);
     }
     if (!any) return result(false, 'degenerate', 0, null, n);
-    return result(true, 'binary', n, dimensions(box), bad);
+    return boundedResult('binary', n, box, bad);
   }
 
   // ASCII STL: solid, then facet blocks of exactly outer loop, three vertices,
@@ -105,7 +112,7 @@
       if (!/^facet\s+normal\s/.test(line)) return result(false, 'struct');
       var f = line.replace(/^facet\s+normal\s+/, '').split(/\s+/);
       if (f.length !== 3) return result(false, 'struct');
-      for (var q = 0; q < 3; q++) if (num(f[q]) === null) return result(false, 'struct');
+      for (var q = 0; q < 3; q++) if (num(f[q], MAXMM) === null) return result(false, 'struct');
       if (!/^outer\s+loop$/.test(next() || '')) return result(false, 'struct');
       var tri = [];
       for (var v = 0; v < 3; v++) {
@@ -115,7 +122,7 @@
         if (parts.length !== 3) return result(false, 'struct');
         var a = [];
         for (var c = 0; c < 3; c++) {
-          var val = num(parts[c]);
+          var val = num(parts[c], MAX_COORD);
           if (val === null) return result(false, 'coords');
           a.push(val);
         }
@@ -129,7 +136,7 @@
     }
     if (n === 0) return result(false, 'struct');
     if (!any) return result(false, 'degenerate', 0, null, n);
-    return result(true, 'ascii', n, dimensions(box), bad);
+    return boundedResult('ascii', n, box, bad);
   }
 
   function validate(buffer, sizeBytes) {

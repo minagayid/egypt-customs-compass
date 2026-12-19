@@ -429,6 +429,7 @@ function dentText(n){
 function fileWhyText(f){
  if(f.why==='size')return T('why_size',{size:f.sizeMB||'?',limit:f.limitMB||'?'});
  if(f.why==='read')return T('why_read');
+ if(f.why==='dimensions')return T('why_dimensions');
  return T('stl_bad')+' '+T('why_'+f.why);
 }
 function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
