@@ -53,3 +53,8 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-homz-earlier-cases.mjs
   EXPECT: homz earlier cases passed
   EVIDENCE: automatic-evidence=v1; definition-sha256=c3598778456bd65f517644ff17edd4fbc4d9e0a9ac98df360a4ec91b6f9f96a7; exit=0; EXPECT=matched; output-sha256=d171089c135e9bdbb42357994cb63661efc8ddeb62f37aa0b7ed6e0686b93848; output-bytes=192; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
+
+- [x] G11: the HomzDoctor landing labels the clinician door as a sign-in in all eight languages, the old invitation is gone, and the page behind it asks for the clinic account without showing a stranger a case
+  CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-clinic-door.mjs
+  EXPECT: clinic door passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=de02fb9f1cfe5ce7a087c14371623a0bc2ba4c1f6d5ca7ee66499a78c5525a87; exit=0; EXPECT=matched; output-sha256=42938bfd32cbd9a7612a56f6c980afbced37952c93fdcad03976f0c17b64fe1b; output-bytes=173; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
