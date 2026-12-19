@@ -75,7 +75,7 @@ export function cloudflareKV({account, namespace, token, request = fetch}) {
   }
   return {
     async has(key) {
-      const suffix = `?limit=1&prefix=${encodeURIComponent(key)}`;
+      const suffix = `?limit=10&prefix=${encodeURIComponent(key)}`;
       const page = await call('GET', root + '/keys' + suffix);
       if (!Array.isArray(page.result)) throw new Error('Cloudflare KV result invalid');
       if (page.result.some((item) => item?.name === key)) return true;
