@@ -49,6 +49,7 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
   EXPECT: homz storage truth passed
   EVIDENCE: automatic-evidence=v1; definition-sha256=e08065dd0a08206f76dcda2ddf80757a83af0126d382b66bcbfd53fcbb6bfaa8; exit=0; EXPECT=matched; output-sha256=11c586ee317222126494aa9afbff39d78150eb59b557632bfecd70431bcbd5e9; output-bytes=198; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G10: a case saved by an earlier build is named as such on a demonstration deployment, listed with Open and Delete, and Delete removes it from the list and the device
+- [x] G10: a case saved by an earlier build is named as such on a demonstration deployment, listed with Open and Delete, and Delete removes it from the list and the device
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-homz-earlier-cases.mjs
   EXPECT: homz earlier cases passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=c3598778456bd65f517644ff17edd4fbc4d9e0a9ac98df360a4ec91b6f9f96a7; exit=0; EXPECT=matched; output-sha256=d171089c135e9bdbb42357994cb63661efc8ddeb62f37aa0b7ed6e0686b93848; output-bytes=192; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
