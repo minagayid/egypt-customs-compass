@@ -222,8 +222,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .out pre{white-space:pre-wrap;word-break:break-word;margin:0;font-family:var(--mono);font-size:12.8px;line-height:1.55;color:var(--ink)}
 .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;gap:2px;background:var(--surface)}
 .seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:7px 13px;border-radius:999px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
-html[data-theme="dark"] .seg button[aria-pressed="true"],@media (prefers-color-scheme:dark){}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:550;cursor:pointer}
 .chips button:hover{border-color:var(--accent);color:var(--accent-ink)}
