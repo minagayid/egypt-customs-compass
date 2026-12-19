@@ -13,7 +13,7 @@ test('production cannot be enabled via this adapter or via legacy flags',async()
 });
 test('only exact preview host is accepted; production KV is never forwarded',async()=>{
  let n=0;const bridge=stageGuard({fetch:(r,e)=>{n++;assert.equal(e.ATLAS_ACCOUNTS_KV,undefined);assert.deepEqual(e.PREVIEW_AUTH_DB,{preview:true});
- assert.equal(new URL(r.url).pathname,'/preview-ui.mjs');return new Response('OK');}});
+ assert.equal(new URL(r.url).pathname,'/preview-auth/preview-ui.mjs');return new Response('OK');}});
  assert.equal((await bridge({request:new Request(origin+'/preview-auth/preview-ui.mjs'),env:base})).status,200);
  assert.equal((await bridge({request:new Request('https://atlasworkbench.pages.dev/preview-auth/preview-ui.mjs'),env:base})).status,404);
  assert.equal(n,1);
@@ -44,4 +44,17 @@ test('GenoPedia preview account requires its exact scoped session and never open
    assert.doesNotMatch(body,/synthetic-account-never-disclosed/);
    assert.equal(body.includes('Signed in to GenoPedia'),status===200);
  }
+});
+
+test('static preview is inspectable when its backend is unavailable; no session action passes',async()=>{
+ const env={...base,ATLAS_PAGES_ISOLATED_AUTH_DB:undefined};
+ const f=stageGuard();
+ const form=await f({request:new Request(origin+'/preview-auth/'),env});
+ assert.equal(form.status,200);assert.match(await form.text(),/Atlas account preview/);
+ const configuration=await f({request:new Request(origin+'/api/auth/firebase-preview'),env});
+ assert.equal(configuration.status,503);assert.deepEqual(await configuration.json(),{code:'preview_storage_unavailable'});
+ const noLimit=await f({request:new Request(origin+'/api/auth/firebase-preview'),env:{...base,ATLAS_PAGES_ISOLATED_AUTH_DB:{prepare(){}}}});
+ assert.equal(noLimit.status,503);assert.deepEqual(await noLimit.json(),{code:'preview_limiter_unavailable'});
+ const outside=await f({request:new Request('https://atlasworkbench.pages.dev/preview-auth/'),env});
+ assert.equal(outside.status,404);assert.equal(await outside.text(),'');
 });
