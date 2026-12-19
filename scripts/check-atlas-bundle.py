@@ -57,6 +57,8 @@ SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "r
                 "info.arxiv.org", "developers.cloudflare.com", "www.rcsb.org",
                 "alphafold.ebi.ac.uk", "www.ncbi.nlm.nih.gov", "hts.usitc.gov", "pollinations.ai",
                 "taxation-customs.ec.europa.eu", "www.abf.gov.au", "data.epo.org",
+                # the exchange rate the customs money path converts at
+                "api.frankfurter.dev",
                 "www.customs.gov.eg")
 
 

@@ -58,3 +58,7 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-clinic-door.mjs
   EXPECT: clinic door passed
   EVIDENCE: automatic-evidence=v1; definition-sha256=de02fb9f1cfe5ce7a087c14371623a0bc2ba4c1f6d5ca7ee66499a78c5525a87; exit=0; EXPECT=matched; output-sha256=42938bfd32cbd9a7612a56f6c980afbced37952c93fdcad03976f0c17b64fe1b; output-bytes=173; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
+
+- [ ] G12: the exchange rate the customs money path converts at is a source the Sources page names and links in all eight languages, and the hub badge counts what that page lists
+  CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-fx-source.mjs
+  EXPECT: fx source passed
