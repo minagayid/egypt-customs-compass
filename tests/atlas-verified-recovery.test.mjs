@@ -42,7 +42,8 @@ test('verified sign-in after provider password change revokes only old sessions 
  const t='genopedia',k1='verified:'+'a'.repeat(64),k2='verified:'+'b'.repeat(64);
  const issue=(key,validSince=0)=>session.issue({tenant:t,key,identity:{validSince}});
  const a=(await issue(k1)).split(';')[0],b=(await issue(k2)).split(';')[0];time+=5000;
- const c=(await issue(k1,time/1000)).split(';')[0];
+ // Regression: providers can omit the revocation time on the live path.
+ const c=(await issue(k1,0)).split(';')[0];
  const req=cookie=>new Request(host,{headers:{cookie}});
  assert.equal(await session.lookup(req(a),t),null);
  assert.equal((await session.lookup(req(b),t)).accountKey,k2);
