@@ -149,7 +149,11 @@
     return Math.round((db - da) / 86400000);
   }
 
-  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')); }
+  function isDate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var at = Date.parse(s + 'T00:00:00Z');
+    return Number.isFinite(at) && new Date(at).toISOString().slice(0, 10) === s;
+  }
 
   /* FDI is the stored form: 11-48 permanent, 51-85 primary, second digit 1-8 and
      never 0, and the second digit never 9 (there is no ninth tooth in a quadrant). */

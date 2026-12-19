@@ -3,28 +3,32 @@ var N=DentaNumbering,I=DentaI18n,S=I.S,LANGS=I.LANGS;
 var root=typeof self!=='undefined'?self:this;
 var st={lang:'en',sys:'fdi',q:'',perm:true,sel:[],dropped:0,role:'clinic',ind:'crown',file:null,ref:0,gen:0,pending:false,copied:false,filter:'all',search:'',labs:[]};
 var copySeq=0;
-/* الحالة مش حاجة تتكتب تاني. الرسمة والسنّة والدور والتوصية وأمر المعمل كله بيتحفظوا في
-   المتصفح ده وإنت بتبنيهم، وبيترجعوا عند التحميل، زي ما ورقة الجمارك بتعمل. مفتاح واحد
-   لكل اللغات، لأن تغيير اللغة بيعيد تحميل الصفحة على شجرة تانية ولازم الحالة تعدّي معاه.
-   مفيش حاجة بتخرج من المتصفح: ده localStorage على جهاز القارئ. */
-var CASE_KEY='atlas.dentaloop.case';
+// Persist only chart controls, not the lab order or its free text.
+var OLD_CASE_KEY='atlas.dentaloop.case',CASE_KEY='atlas.dentaloop.chart.v2';
+var PRIVACY_TEXT={"en": ["Only the tooth chart is saved. Lab order details clear on reload. Do not enter patient data.", "An older draft is still on this device. This version does not reopen it.", "Delete older draft", "Permanently delete the older draft from this device?"], "ar": ["خريطة الأسنان بس هي اللي بتتحفظ. تفاصيل الطلب بتختفي بعد إعادة التحميل. ما تدخلش بيانات مرضى.", "فيه مسودة قديمة على الجهاز. النسخة دي مش بتفتحها.", "احذف المسودة القديمة", "تحذف المسودة القديمة من الجهاز نهائيًا؟"], "fr": ["Seul le schéma dentaire est conservé. Les détails du bon disparaissent au rechargement. Ne saisissez aucune donnée de patient.", "Un ancien brouillon reste sur cet appareil. Cette version ne le rouvre pas.", "Supprimer l’ancien brouillon", "Supprimer définitivement l’ancien brouillon ?"], "es": ["Solo se guarda el odontograma. Los datos del pedido se borran al recargar. No introduzca datos de pacientes.", "Hay un borrador anterior en el dispositivo. Esta versión no lo abre.", "Borrar el borrador anterior", "¿Borrar definitivamente el borrador anterior?"], "de": ["Nur das Zahnschema wird gespeichert. Auftragsdetails werden beim Neuladen verworfen. Keine Patientendaten eingeben.", "Ein älterer Entwurf liegt noch auf dem Gerät. Diese Version öffnet ihn nicht.", "Älteren Entwurf löschen", "Älteren Entwurf endgültig löschen?"], "ru": ["Сохраняется только зубная карта. Детали заказа удаляются при перезагрузке. Не вводите данные пациентов.", "На устройстве остался старый черновик. Эта версия не открывает его.", "Удалить старый черновик", "Окончательно удалить старый черновик?"], "hi": ["सिर्फ़ दाँतों का चार्ट सहेजा जाता है। पेज दोबारा लोड होने पर लैब ऑर्डर का विवरण मिट जाता है। मरीज़ की जानकारी न डालें।", "पुराना ड्राफ़्ट इस डिवाइस पर है। यह वर्शन उसे नहीं खोलता।", "पुराना ड्राफ़्ट हटाएँ", "क्या पुराना ड्राफ़्ट हमेशा के लिए हटाएँ?"], "zh-hans": ["只保存牙位图。重新加载会清除技工单详情。请勿输入患者信息。", "此设备仍有旧草稿。当前版本不会打开它。", "删除旧草稿", "永久删除旧草稿？"]};
+var LEGACY_ERROR={"en": "The older draft was not removed. Your chart or device data could not be saved safely.", "ar": "المسودة القديمة ما اتحذفتش. ما قدرناش نحفظ خريطة الأسنان أو بيانات الجهاز بأمان.", "fr": "L’ancien brouillon n’a pas été supprimé. L’enregistrement sur cet appareil a échoué.", "es": "No se borró el borrador anterior. No se pudo guardar el odontograma en este dispositivo.", "de": "Der ältere Entwurf wurde nicht gelöscht. Das Zahnschema konnte nicht sicher gespeichert werden.", "ru": "Старый черновик не удалён. Не удалось безопасно сохранить зубную карту на устройстве.", "hi": "पुराना ड्राफ़्ट नहीं हटाया गया। इस डिवाइस पर दाँतों का चार्ट सुरक्षित रूप से सहेजा नहीं जा सका।", "zh-hans": "旧草稿未删除。无法安全保存此设备上的牙位图。"};
+function privacyText(){return PRIVACY_TEXT[st.lang]||PRIVACY_TEXT.en}
+function hasOldDraft(){try{return localStorage.getItem(OLD_CASE_KEY)!==null}catch(e){return false}}
+function chartSnapshot(d){
+ if(!d||typeof d!=='object')return null;
+ var perm=typeof d.perm==='boolean'?d.perm:true;
+ var visible=perm?N.ORDER.upper.concat(N.ORDER.lower):N.ORDER.upperP.concat(N.ORDER.lowerP);
+ var listed=Array.isArray(d.sel)?d.sel:[];
+ return {v:2,sys:['fdi','universal','palmer'].indexOf(d.sys)>=0?d.sys:'fdi',perm:perm,
+ sel:visible.filter(function(f){return listed.indexOf(f)>=0}),
+ role:['clinic','lab'].indexOf(d.role)>=0?d.role:'clinic',
+ ind:['crown','bridge','inlay','veneer','other'].indexOf(d.ind)>=0?d.ind:'crown'};
+}
 function saveCase(){
- try{
-  localStorage.setItem(CASE_KEY, JSON.stringify({v:1,sys:st.sys,perm:st.perm,sel:st.sel,role:st.role,ind:st.ind,ref:st.ref,order:st.order||null}));
- }catch(e){}
+ try{var raw=JSON.stringify(chartSnapshot(st)); localStorage.setItem(CASE_KEY,raw); return localStorage.getItem(CASE_KEY)===raw}catch(e){return false}
 }
 function restoreCase(){
  var d=null;
- try{d=JSON.parse(localStorage.getItem(CASE_KEY)||'null')}catch(e){d=null}
- if(!d||d.v!==1)return false;
- if(d.sys==='fdi'||d.sys==='universal'||d.sys==='palmer')st.sys=d.sys;
- if(typeof d.perm==='boolean')st.perm=d.perm;
- if(Object.prototype.toString.call(d.sel)==='[object Array]')st.sel=d.sel.filter(function(f){return typeof f==='number'});
- if(typeof d.role==='string')st.role=d.role;
- if(typeof d.ind==='string')st.ind=d.ind;
- if(typeof d.ref==='number')st.ref=d.ref;
- if(d.order&&typeof d.order==='object'){st.order=d.order;st.orderBase=JSON.parse(JSON.stringify(d.order))}
- return Boolean(st.sel.length||st.order);
+ try{var raw=localStorage.getItem(CASE_KEY);d=JSON.parse(raw===null?localStorage.getItem(OLD_CASE_KEY)||'null':raw)}catch(e){}
+ if(!d||(d.v!==1&&d.v!==2))return false;
+ var chart=chartSnapshot(d);
+ st.sys=chart.sys;st.perm=chart.perm;st.sel=chart.sel;st.role=chart.role;st.ind=chart.ind;
+ return Boolean(st.sel.length);
 }
 function pickLang(){var u=new URLSearchParams(location.search).get('lang'),m=/^\/(ar|fr|es|de|ru|hi|zh-hans)(\/|$)/.exec(location.pathname),h=document.documentElement.getAttribute('lang');
  var c=[u,m&&m[1],h].concat(navigator.languages||[]).filter(Boolean).map(function(x){x=String(x).toLowerCase();return x==='zh'||x.indexOf('zh-')===0?'zh-hans':x.split('-')[0]});
@@ -302,6 +306,9 @@ function loSection(){
  // printed order is identifiable as a DentaLoop order.
  var h='<section id="lo-print"><h2>'+esc('DentaLoop · '+lt('lab_order'))+'</h2><div id="printdoc" aria-hidden="true"></div>';
  h+='<p class="d-meta"><b>'+esc(o.id)+'</b> · '+esc(lt('lo_case_note'))+'</p>';
+ var privacy=privacyText();
+ h+='<p class="d-meta" id="lo-storage-note">'+esc(privacy[0])+'</p>';
+ if(hasOldDraft())h+='<p class="d-meta">'+esc(privacy[1])+'</p><button type="button" class="d-btn sec" id="lo-clear-old">'+esc(privacy[2])+'</button><p class="d-w" id="lo-clear-old-error" role="status"></p>';
  h+='<div class="d-row">'+loInput('lo_dentist',o.dentist,'lo_dentist')+loInput('lo_practice',o.practice,'lo_practice')+'</div>';
  // Contact and the lab name each get a full row: a clinic's address is longer than
 // half a phone screen, and a field that cuts "nadia@example.test" in half hides
@@ -346,6 +353,18 @@ function loBind(){
  if(!window.__printdocBound){window.__printdocBound=1;window.addEventListener('beforeprint',printDocFill)}
  if(!loOn())return;
  var $=function(i){return document.getElementById(i)};
+ var oldButton=$('lo-clear-old');
+ if(oldButton)oldButton.onclick=function(){
+  if(!window.confirm(privacyText()[3]))return;
+  var message=$('lo-clear-old-error');
+  function blocked(){if(message)message.textContent=LEGACY_ERROR[st.lang]||LEGACY_ERROR.en}
+  if(!saveCase()){blocked();return}
+  try{
+   localStorage.removeItem(OLD_CASE_KEY);
+   if(localStorage.getItem(OLD_CASE_KEY)!==null){blocked();return}
+  }catch(e){blocked();return}
+  render();
+ };
  function set(k){return function(){st.order[k]=this.value;loRefresh()}}
  ['dentist','practice','contact','lab','sent','due','appointment','shade','override_reason','delivery_address','allergies','notes'].forEach(function(k){
   var el=$('lo_'+k);if(el)el.onchange=set(k);
