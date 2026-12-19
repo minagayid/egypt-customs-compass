@@ -1,25 +1,21 @@
-/* The header's Sign in chip.
- *
- * It ships hidden. It is revealed only when the deployment reports a store it can actually
- * sign someone in to: a bound store, and either an account that exists or a door that is
- * open to create one. A sign-in page whose button cannot work is worse than no sign-in
- * page: a stranger trying the tools would click it first and conclude the site is broken.
- *
- * The store being bound was the whole test until the empty store learned to say so. A
- * bound store with no account and registration closed is a door that opens onto a notice,
- * so the chip stays hidden and the notice is what someone finds if they reach the page.
- *
- * If the request fails, or the answer is neither of those, the chip stays hidden.
- */
+/* Prefer a working verified account page; keep legacy sign-in as a fallback. */
 (function () {
   var chip = document.getElementById('nav-signin');
   if (!chip) return;
-  var tenant = new URL(chip.href).pathname.split('/').filter(Boolean).slice(-2, -1)[0] || '';
-  fetch('/api/auth/setup' + '?tenant=' + encodeURIComponent(tenant), { credentials: 'same-origin', cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) {
-      if (!data || data.storage !== true) return;
-      if (data.accounts === true || data.signup === true) chip.hidden = false;
-    })
-    .catch(function () {});
+  var tenant = new URL(chip.href, window.location.origin).pathname.split('/').filter(Boolean).slice(-2, -1)[0] || '';
+  if (['innovator','genopedia','customs','procad','homzdoctor','dentaloop'].indexOf(tenant) === -1) return;
+  var options = { credentials: 'same-origin', cache: 'no-store' };
+  function read(path) {
+    return fetch(path, options).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  read('/api/auth/verified/' + tenant).then(function (verified) {
+    if (verified && verified.enabled === true && verified.tenant === tenant) {
+      chip.href = '/' + tenant + '/verified-register/';
+      chip.hidden = false;
+      return;
+    }
+    return read('/api/auth/setup?tenant=' + encodeURIComponent(tenant)).then(function (legacy) {
+      if (legacy && legacy.storage === true && (legacy.accounts === true || legacy.signup === true)) chip.hidden = false;
+    });
+  });
 })();
