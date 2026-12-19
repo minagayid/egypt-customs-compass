@@ -9,6 +9,7 @@ function fixture(failPrefix = null) {
   const map = new Map();
   const reads = [], writes = [];
   return {reads,writes,
+    async has(key) {reads.push(key); return map.has(key);},
     async get(key) {reads.push(key); return map.get(key) ?? null;},
     async put(key, value) {
       if (failPrefix && key.startsWith(failPrefix)) throw new Error('fixture write failed');
@@ -53,13 +54,21 @@ test('interrupted member creation does not publish the email index', async () =>
   assert.equal(await findUserByEmail({ATLAS_ACCOUNTS_KV:kv},'reviewer@example.test'),null);
 });
 
-test('unknown 404 is not absence; authenticated REST writes also need a success envelope', async () => {
+test('exact key listing distinguishes absence from incomplete or unauthorized storage', async () => {
   const auth={account:'a'.repeat(32),namespace:'b'.repeat(32),token:'unit-only'};
   const reply=(status,body)=>new Response(JSON.stringify(body),{status});
-  const missing=cloudflareKV({...auth,request: async () => reply(404,{errors:[{code:10009}]})});
-  assert.equal(await missing.get('email:fixture'), null);
-  const wrong=cloudflareKV({...auth,request: async () => reply(404,{errors:[{code:10013}]})});
-  await assert.rejects(wrong.get('email:fixture'),/404/);
+  const miss=cloudflareKV({...auth,request: async(url,opts)=>{
+    assert.match(url,/\/keys\?limit=1&prefix=email%3Afixture$/);
+    assert.equal(opts.method,'GET');
+    return reply(200,{success:true,result:[],result_info:{cursor:''}});
+  }});
+  assert.equal(await miss.has('email:fixture'), false);
+  const hit=cloudflareKV({...auth,request: async()=>reply(200,{success:true,result:[{name:'email:fixture'}]})});
+  assert.equal(await hit.has('email:fixture'), true);
+  const incomplete=cloudflareKV({...auth,request: async()=>reply(200,{success:true,result:[{name:'email:fixture-other'}],result_info:{cursor:'second-page'}})});
+  await assert.rejects(incomplete.has('email:fixture'),/incomplete/);
+  const wrong=cloudflareKV({...auth,request: async()=>reply(404,{errors:[{code:10009}]})});
+  await assert.rejects(wrong.has('email:fixture'),/404/);
   const rejected=cloudflareKV({...auth,request: async () => reply(200,{success:false})});
   await assert.rejects(rejected.put('key','value'),/not confirmed/);
   const accepted=cloudflareKV({...auth,request: async (url, opts) => {

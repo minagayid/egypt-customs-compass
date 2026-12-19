@@ -32,7 +32,7 @@ export async function provisionAccount(store, input, password) {
     throw new Error('Password does not meet the account limits');
 
   const lookup = emailKey(await sha256Hex(email));
-  if (await store.get(lookup) != null)
+  if (await store.has(lookup))
     throw new Error('Account already indexed; no changes made');
 
   const id = randomId(), salt = newSalt(), now = new Date().toISOString();
@@ -55,11 +55,11 @@ export async function provisionAccount(store, input, password) {
 export function cloudflareKV({account, namespace, token, request = fetch}) {
   if (!/^[\da-f]{32}$/i.test(account) || !/^[\da-f]{32}$/i.test(namespace) || !token)
     throw new Error('Authorized Cloudflare account ID, bound namespace ID and scoped token required');
-  const url = `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespace}/values/`;
-  async function call(method, key, value) {
+  const root = `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespace}`;
+  async function call(method, url, value) {
     let res;
     try {
-      res = await request(url + encodeURIComponent(key), {
+      res = await request(url, {
         method, headers: {
           Authorization: `Bearer ${token}`,
           ...(method === 'PUT' ? {'content-type': 'text/plain; charset=utf-8'} : {}),
@@ -68,20 +68,23 @@ export function cloudflareKV({account, namespace, token, request = fetch}) {
         redirect: 'error', signal: AbortSignal.timeout(10000),
       });
     } catch { throw new Error('Cloudflare KV request did not complete'); }
-    if (method === 'GET' && res.status === 404) {
-      // An invalid namespace or wrong route is not an absent key.
-      const body = await res.json().catch(() => null);
-      if (body?.errors?.some((x) => x.code === 10009)) return null;
-    }
     if (!res.ok) throw new Error(`Cloudflare KV ${method} failed (${res.status})`);
-    if (method === 'PUT') {
-      const body = await res.json().catch(() => null);
-      if (body?.success !== true) throw new Error('Cloudflare KV write not confirmed');
-      return;
-    }
-    return res.text();
+    const body = await res.json().catch(() => null);
+    if (body?.success !== true) throw new Error(`Cloudflare KV ${method} not confirmed`);
+    return body;
   }
-  return {get: (key) => call('GET', key), put: (key, value) => call('PUT', key, value)};
+  return {
+    async has(key) {
+      const suffix = `?limit=1&prefix=${encodeURIComponent(key)}`;
+      const page = await call('GET', root + '/keys' + suffix);
+      if (!Array.isArray(page.result)) throw new Error('Cloudflare KV result invalid');
+      if (page.result.some((item) => item?.name === key)) return true;
+      // A partial/truncated listing is not evidence the requested account is absent.
+      if (page.result_info?.cursor) throw new Error('Cloudflare KV lookup incomplete');
+      return false;
+    },
+    put: async (key, value) => { await call('PUT', root + '/values/' + encodeURIComponent(key), value); },
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
