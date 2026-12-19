@@ -1,54 +1,97 @@
 #!/usr/bin/env node
-// Owner-run: create one Atlas account and its membership in one site.
-//
-// This is how an account exists while public registration is closed. The password is read
-// from ATLAS_ACCOUNT_PASSWORD, never printed, never in shell history.
-//
-// Usage:
-//   ATLAS_ACCOUNT_PASSWORD='...' node scripts/account-create.mjs \
-//     --email m@example.com --name "Mina" --org "Atlas" --tenant customs [--namespace <id>]
-
-import { addMembership, hashPassword, ITERATIONS, newSalt, normaliseEmail, randomId, validEmail, MIN_PASSWORD } from '../functions/api/auth/_lib.mjs';
+// Owner-only provisioning with public registration left unchanged. Use one authorized
+// operator at a time: Cloudflare KV does not provide a conditional create or transactions.
+// Inject CLOUDFLARE_API_TOKEN and ATLAS_ACCOUNT_PASSWORD from an approved secret store.
+// Account and namespace IDs: CLOUDFLARE_ACCOUNT_ID and ATLAS_ACCOUNTS_NAMESPACE.
+// Example: node scripts/account-create.mjs --email name@example.test --name Reviewer --tenant customs
+import { pathToFileURL } from 'node:url';
+import {
+  emailKey, userKey, memberKey, sha256Hex, hashPassword, ITERATIONS,
+  newSalt, normaliseEmail, randomId, validEmail, MIN_PASSWORD, tenantOf,
+} from '../functions/api/auth/_lib.mjs';
 
 function parse(argv) {
-  const out = {};
-  for (let i = 0; i < argv.length; i += 1) {
-    const k = argv[i];
-    if (!k.startsWith('--')) throw new Error(`Unexpected argument: ${k}`);
-    const v = argv[i + 1];
-    if (v === undefined) throw new Error(`Missing value for ${k}`);
-    out[k.slice(2)] = v; i += 1;
+  const args = new Map();
+  for (let i = 0; i < argv.length; i += 2) {
+    const flag = argv[i], value = argv[i + 1];
+    if (!['--email', '--name', '--org', '--tenant'].includes(flag) || args.has(flag) ||
+        typeof value !== 'string' || value.startsWith('--')) throw new Error('Invalid account options');
+    args.set(flag, value);
   }
-  return out;
+  return Object.fromEntries([...args].map(([key, value]) => [key.slice(2), value]));
 }
-const die = (m) => { console.error(`\n  ${m}\n`); process.exit(1); };
 
-const args = parse(process.argv.slice(2));
-const email = normaliseEmail(args.email);
-const name = String(args.name || '').trim();
-const org = String(args.org || '').trim();
-const tenant = String(args.tenant || '').trim();
-const namespace = String(args.namespace || process.env.ATLAS_ACCOUNTS_NAMESPACE || '').trim();
-const password = String(process.env.ATLAS_ACCOUNT_PASSWORD || '');
-if (!validEmail(email)) die('--email is the account address');
-if (name.length < 2) die('--name is the name to show on the account');
-if (!tenant) die('--tenant is one of innovator, genopedia, customs, procad, homzdoctor');
-if (password.length < MIN_PASSWORD) die(`Set ATLAS_ACCOUNT_PASSWORD to at least ${MIN_PASSWORD} characters; it is read from the environment and never printed.`);
+export async function provisionAccount(store, input, password) {
+  const email = normaliseEmail(input.email);
+  const name = String(input.name ?? '').trim();
+  const org = String(input.org ?? '').trim();
+  const tenant = tenantOf(input.tenant)?.id;
+  if (!validEmail(email) || name.length < 2 || name.length > 120 || org.length > 120 || !tenant)
+    throw new Error('Invalid email, name, organisation or tenant');
+  if (typeof password !== 'string' || password.length < MIN_PASSWORD || password.length > 256)
+    throw new Error('Password does not meet the account limits');
 
-const salt = newSalt();
-const id = randomId();
-const now = new Date().toISOString();
-const user = { id, email, name, org, salt, iterations: ITERATIONS, hash: await hashPassword(password, salt), epoch: 0, created_at: now, verified_at: null };
-const membership = { tenant, user_id: id, role: 'member', joined_at: now };
-const ns = namespace || '<ATLAS_ACCOUNTS_KV namespace id>';
-const put = (key, value) => `npx wrangler kv key put --namespace-id ${ns} --remote '${key}' '${JSON.stringify(value)}'`;
+  const lookup = emailKey(await sha256Hex(email));
+  if (await store.get(lookup) != null)
+    throw new Error('Account already indexed; no changes made');
 
-console.log('\n  Atlas account\n');
-console.log(`  Account   ${email}  ${name}${org ? '  (' + org + ')' : ''}`);
-console.log(`  Site      ${tenant}`);
-console.log(`  Id        ${id}\n`);
-console.log('  1. Store the account and its one membership (the password is in neither record):\n');
-console.log(`     ${put('user:' + id, user)}\n`);
-console.log(`     ${put('member:' + tenant + ':' + id, membership)}\n`);
-console.log('  2. Hand the password over directly, not in a message that is kept.\n');
-console.log('  3. Registration stays closed until ATLAS_SIGNUP is set on the deployment.\n');
+  const id = randomId(), salt = newSalt(), now = new Date().toISOString();
+  const user = {id, email, name, org, salt, iterations: ITERATIONS,
+    hash: await hashPassword(password, salt), epoch: 0, created_at: now, verified_at: null};
+  const membership = {tenant, user_id: id, role: 'member', joined_at: now};
+
+  // Publish the index last so a partial prior write cannot sign anyone in.
+  // No destructive cleanup or blind retries after an incomplete/uncertain write.
+  try {
+    await store.put(userKey(id), JSON.stringify(user));
+    await store.put(memberKey(tenant, id), JSON.stringify(membership));
+    await store.put(lookup, id);
+  } catch {
+    throw new Error('Provisioning incomplete or uncertain; verify KV metadata securely before retrying');
+  }
+  return {id, tenant};
+}
+
+export function cloudflareKV({account, namespace, token, request = fetch}) {
+  if (!/^[\da-f]{32}$/i.test(account) || !/^[\da-f]{32}$/i.test(namespace) || !token)
+    throw new Error('Authorized Cloudflare account ID, bound namespace ID and scoped token required');
+  const url = `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespace}/values/`;
+  async function call(method, key, value) {
+    let res;
+    try {
+      res = await request(url + encodeURIComponent(key), {
+        method, headers: {
+          Authorization: `Bearer ${token}`,
+          ...(method === 'PUT' ? {'content-type': 'text/plain; charset=utf-8'} : {}),
+        },
+        ...(method === 'PUT' ? {body: value} : {}),
+        redirect: 'error', signal: AbortSignal.timeout(10000),
+      });
+    } catch { throw new Error('Cloudflare KV request did not complete'); }
+    if (method === 'GET' && res.status === 404) {
+      // An invalid namespace or wrong route is not an absent key.
+      const body = await res.json().catch(() => null);
+      if (body?.errors?.some((x) => x.code === 10009)) return null;
+    }
+    if (!res.ok) throw new Error(`Cloudflare KV ${method} failed (${res.status})`);
+    if (method === 'PUT') {
+      const body = await res.json().catch(() => null);
+      if (body?.success !== true) throw new Error('Cloudflare KV write not confirmed');
+      return;
+    }
+    return res.text();
+  }
+  return {get: (key) => call('GET', key), put: (key, value) => call('PUT', key, value)};
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const result = await provisionAccount(cloudflareKV({account: process.env.CLOUDFLARE_ACCOUNT_ID ?? '',
+      namespace: process.env.ATLAS_ACCOUNTS_NAMESPACE ?? '', token: process.env.CLOUDFLARE_API_TOKEN ?? ''}),
+      parse(process.argv.slice(2)), process.env.ATLAS_ACCOUNT_PASSWORD);
+    console.log(`Provisioning accepted for ${result.tenant}; verify private sign-in after KV propagation.`);
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 1;
+  }
+}

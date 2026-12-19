@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {provisionAccount, cloudflareKV} from '../scripts/account-create.mjs';
+import { findUserByEmail, getMembership, hashPassword, signupOpen } from '../functions/api/auth/_lib.mjs';
+
+const sample = {email:'  REVIEWER@EXAMPLE.TEST ', name:'Technical reviewer', tenant:'dentaloop'};
+const testPassword = 'unit-only-secret-fixture';
+function fixture(failPrefix = null) {
+  const map = new Map();
+  const reads = [], writes = [];
+  return {reads,writes,
+    async get(key) {reads.push(key); return map.get(key) ?? null;},
+    async put(key, value) {
+      if (failPrefix && key.startsWith(failPrefix)) throw new Error('fixture write failed');
+      writes.push(key); map.set(key, value);
+    },
+    values: () => [...map.values()],
+  };
+}
+
+test('owner-created account is discoverable by runtime email lookup, in one site only', async () => {
+  const kv = fixture(), env = {ATLAS_ACCOUNTS_KV:kv};
+  const created = await provisionAccount(kv, sample, testPassword);
+  assert.deepEqual(kv.writes.map(k => k.split(':')[0]), ['user','member','email']);
+  const user = await findUserByEmail(env, 'reviewer@example.test');
+  assert.equal(user.id, created.id);
+  assert.equal(user.hash, await hashPassword(testPassword,user.salt,user.iterations));
+  assert.ok(!kv.values().some(v => v.includes(testPassword)));
+  assert.equal((await getMembership(env,'dentaloop',user.id)).role,'member');
+  assert.equal(await getMembership(env,'customs',user.id),null);
+  assert.equal(signupOpen(env),false);
+});
+
+test('duplicate address cannot change its account or silently create another membership', async () => {
+  const kv=fixture();
+  await provisionAccount(kv,sample,testPassword);
+  await assert.rejects(provisionAccount(kv,{...sample,email:'reviewer@example.test',tenant:'customs'},testPassword),/already indexed/);
+  assert.equal(kv.writes.length,3);
+});
+
+test('invalid tenant, overlong display label and invalid password fail before storage', async () => {
+  const kv=fixture();
+  await assert.rejects(provisionAccount(kv,{...sample,tenant:'unknown'},testPassword),/Invalid/);
+  await assert.rejects(provisionAccount(kv,{...sample,name:'A'.repeat(121)},testPassword),/Invalid/);
+  await assert.rejects(provisionAccount(kv,sample,'short'),/Password/);
+  assert.equal(kv.writes.length + kv.reads.length,0);
+});
+
+test('interrupted member creation does not publish the email index', async () => {
+  const kv=fixture('member:');
+  await assert.rejects(provisionAccount(kv,sample,testPassword),/verify KV metadata/);
+  assert.equal(kv.writes.length,1);
+  assert.equal(await findUserByEmail({ATLAS_ACCOUNTS_KV:kv},'reviewer@example.test'),null);
+});
+
+test('unknown 404 is not absence; authenticated REST writes also need a success envelope', async () => {
+  const auth={account:'a'.repeat(32),namespace:'b'.repeat(32),token:'unit-only'};
+  const reply=(status,body)=>new Response(JSON.stringify(body),{status});
+  const missing=cloudflareKV({...auth,request: async () => reply(404,{errors:[{code:10009}]})});
+  assert.equal(await missing.get('email:fixture'), null);
+  const wrong=cloudflareKV({...auth,request: async () => reply(404,{errors:[{code:10013}]})});
+  await assert.rejects(wrong.get('email:fixture'),/404/);
+  const rejected=cloudflareKV({...auth,request: async () => reply(200,{success:false})});
+  await assert.rejects(rejected.put('key','value'),/not confirmed/);
+  const accepted=cloudflareKV({...auth,request: async (url, opts) => {
+    assert.match(url,/\/values\/key%3Atest$/);
+    assert.equal(opts.headers.Authorization,'Bearer unit-only');
+    assert.equal(opts.redirect,'error');
+    assert.equal(opts.body,'value');
+    return reply(200,{success:true});
+  }});
+  await accepted.put('key:test','value');
+});
