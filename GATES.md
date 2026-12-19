@@ -4,15 +4,15 @@ OWNS: scripts/gate-*.mjs, atlas-dentaloop/**, atlas-homz/homzdoctor/app.js, atla
 
 Scope: every claim made tonight about atlasworkbench.pages.dev holds when read from the served site, not from the source.
 
-- [x] G1: the Denta Lab case survives a reload and a language switch
+- [x] G1: the Denta Lab chart survives a reload and a language switch, and the lab order clears on reload as the page says
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-dentaloop-persist.mjs
   EXPECT: dentaloop persistence passed
-  EVIDENCE: automatic-evidence=v1; definition-sha256=7a9c88661c4acc019aa546b4a79f9aa673248b1a8bdd39b08e4444136e31b674; exit=0; EXPECT=matched; output-sha256=df07a21016648313943e7a241f8efe58a64d50124e074145576581a0a20badee; output-bytes=108; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=7a9c88661c4acc019aa546b4a79f9aa673248b1a8bdd39b08e4444136e31b674; exit=0; EXPECT=matched; output-sha256=d4926229a0e3a69816e52a032c50858252199cc44bf76157eebb4bfd32e1bce3; output-bytes=155; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
 - [x] G2: the served claims about sources, the badge, the chip and the citation all hold
   CHECK: node scripts/gate-served-claims.mjs
   EXPECT: served claims passed
-  EVIDENCE: automatic-evidence=v1; definition-sha256=1ca313df7b2962a2de02cda0b70ee8a586eed3c2c89127f8e3b2f55540629009; exit=0; EXPECT=matched; output-sha256=c5d165c2d91f9cacd7123a56d0e0466a2227ecbb680c714758e89ddd12d8cebf; output-bytes=105; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=1ca313df7b2962a2de02cda0b70ee8a586eed3c2c89127f8e3b2f55540629009; exit=0; EXPECT=matched; output-sha256=d552481479e76d13813fa27bade6cb96c2fc547291550173d1bea8ab1aa4014e; output-bytes=105; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
 - [x] G3: Show an example then Prepare on HomzDoctor produces a case without touching the slider
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-homz-example.mjs
@@ -39,10 +39,10 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
   EXPECT: dentaloop trees passed
   EVIDENCE: automatic-evidence=v1; definition-sha256=36980f92ba8217ffdb6dfeaedb46e645e8f5524e0ac5caaff2508f440ad24a93; exit=0; EXPECT=matched; output-sha256=f9c2cf229b8a8f754a094005dc39b96882a0945ed0ad785421265603575aa4ed; output-bytes=186; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [x] G8: an empty sent date reads as missing, not invalid, in all eight Denta Lab trees, and a stored non-date still reads as invalid
+- [x] G8: an empty sent date reads as missing, not invalid, in all eight Denta Lab trees, and the invalid check is still in the served script of every tree
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-dentaloop-missing-wording.mjs
   EXPECT: dentaloop missing wording passed
-  EVIDENCE: automatic-evidence=v1; definition-sha256=020efed66e0748c072b0fee326ca69164f3a69d913154a8d9956fd484a548c18; exit=0; EXPECT=matched; output-sha256=0cdf61f71806f67470a4764b49fdcde810442cb747b60259bdc85d0e20a8d205; output-bytes=135; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=020efed66e0748c072b0fee326ca69164f3a69d913154a8d9956fd484a548c18; exit=0; EXPECT=matched; output-sha256=105a297b3bdd8a7bfd8bf1beeb7bbbbaf8a6791bf511ce90a811a73a9cc71fcf; output-bytes=156; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
 - [x] G9: the HomzDoctor landing promises only what this deployment keeps, and a demonstration case says nothing was stored, before and after a reload
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-homz-storage-truth.mjs
@@ -59,6 +59,7 @@ Scope: every claim made tonight about atlasworkbench.pages.dev holds when read f
   EXPECT: clinic door passed
   EVIDENCE: automatic-evidence=v1; definition-sha256=de02fb9f1cfe5ce7a087c14371623a0bc2ba4c1f6d5ca7ee66499a78c5525a87; exit=0; EXPECT=matched; output-sha256=42938bfd32cbd9a7612a56f6c980afbced37952c93fdcad03976f0c17b64fe1b; output-bytes=173; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries
 
-- [ ] G12: the exchange rate the customs money path converts at is a source the Sources page names and links in all eight languages, and the hub badge counts what that page lists
+- [x] G12: the exchange rate the customs money path converts at is a source the Sources page names and links in all eight languages, and the hub badge counts what that page lists
   CHECK: GATE_MODULES_DIR=/tmp/gatekit node scripts/gate-fx-source.mjs
   EXPECT: fx source passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=77b861cf440d8d3680e6de48b6461b1b55c1c9dc9adff4a6362f892ea240ebf4; exit=0; EXPECT=matched; output-sha256=2b7d30361eecc30b7db35fae18114212d4a9905abd81c9fa8f23fdbb23493585; output-bytes=172; shell=/bin/sh; cwd=/tmp/atlE; path=a531d4f0af40/11 entries

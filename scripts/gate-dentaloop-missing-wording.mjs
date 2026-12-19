@@ -65,35 +65,21 @@ try {
     }
     if (!MISSING[lang].test(text)) fail(lang + 'does not name the sent date as missing: ' + JSON.stringify(text.slice(0, 160)));
   }
-  /* The other half: a date that was stored and is wrong must still be called wrong, or the
-     fix would have removed the check instead of re-wording it. The field is an <input
-     type="date">, so a non-date cannot be typed into it; the only way that value reaches
-     validation is a stored case, which is how a real malformed case would arrive. */
-  const page2 = await browser.newPage();
-  await page2.goto(BASE + '/dentaloop/lab/', { waitUntil: 'domcontentloaded' });
-  await page2.evaluate(() => {
-    /* A complete stored case, because a partial one leaves the page blank and proves nothing. */
-    const order = {
-      id: 'gate-case', dentist: 'Dr Gate', practice: 'Gate practice', contact: 'gate@example.com', attested: true,
-      lab: 'Gate lab', sent: 'not-a-date', due: '2026-12-30', appointment: '', urgency: 'routine', indication: 'crown',
-      units: [11], material: 'zirconia', substitution: 'ask_first', shade_system: 'vita_classical', shade: 'A2',
-      stage: 'final', enclosures: [], delivery: 'courier', delivery_address: '', allergies: '', restrictions: '', notes: '',
-      conditional: {}, versions: [],
-    };
-    localStorage.setItem('atlas.dentaloop.case', JSON.stringify({ v: 1, sys: 'fdi', perm: true, sel: [11], role: 'clinic', ind: 'crown', ref: 0, order }));
-  });
-  await page2.reload({ waitUntil: 'domcontentloaded' });
-  await new Promise((r) => setTimeout(r, 400));
-  await page2.evaluate(() => {
-    const b = [...document.querySelectorAll('button')].find((x) => /record this version/i.test(x.textContent || ''));
-    if (b) b.click();
-  });
-  await new Promise((r) => setTimeout(r, 600));
-  const typed = await page2.evaluate(() => (document.getElementById('lo-find') || {}).innerText || document.body.innerText);
-  if (!/not a date/i.test(typed)) fail('a stored non-date no longer reads as invalid: ' + JSON.stringify(typed.slice(0, 200)));
-  if (/add the sent date/i.test(typed)) fail('a stored non-date is reported as missing: ' + JSON.stringify(typed.slice(0, 200)));
+  /* The other half: the invalid branch must still be there. It can no longer be reached
+     from a stored case, because the lab order stopped being persisted on 19 December (the
+     chart is kept, the order clears), and a date input cannot hold a non-date. So it is
+     proven against the served script instead: the missing check, and the invalid check
+     still after it. */
+  for (const lang of LANGS) {
+    const url = BASE + '/' + lang + 'dentaloop/lab/lab-order.js';
+    const res = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
+    if (!res.ok) fail('the order script answered ' + res.status + ' at ' + url);
+    const body = await res.text();
+    if (!/!String\(order\.sent \|\| ''\)\.trim\(\)\) add\('error',\s*'need_sent_date'\)/.test(body)) fail(lang + 'lab-order.js no longer asks for a missing sent date');
+    if (!/else if \(!isDate\(order\.sent\)\) add\('error',\s*'bad_sent_date'\)/.test(body)) fail(lang + 'lab-order.js no longer calls a typed sent date invalid');
+  }
 
-  console.log('dentaloop missing wording passed: an empty sent date reads as missing in all eight trees, and a stored non-date still reads as invalid');
+  console.log('dentaloop missing wording passed: an empty sent date reads as missing in all eight trees, and the invalid check is still in the served script of every tree');
 } finally {
   await browser.close();
 }
