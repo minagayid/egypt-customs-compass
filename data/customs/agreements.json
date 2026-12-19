@@ -1,0 +1,1572 @@
+{
+  "schema_version": "1.0",
+  "generated": "2026-12-19",
+  "purpose": "Coverage map for the customs engine: which origins each trade agreement Egypt applies preferential rates under actually covers. Fills the empty eligibility_note on agreement rows and gives the origin-to-agreement lookup the engine was missing.",
+  "importer": "EG",
+  "scope_notes": [
+    "One entry per agreement in force under which Egypt applies a preferential import rate, with a published official source for its coverage.",
+    "The importing country (EG) is left out of every coverage list: these lists are origins that can claim the preference.",
+    "Coverage is the set of origins the agreement covers, not a statement that every product line gets a preference. Product scope, staging, quotas and origin rules are in each entry's conditions and eligibility_note.",
+    "Bilateral Arab free trade agreements that predate the Pan-Arab and Agadir agreements are not modelled separately: the same origins are covered by PAFTA and Agadir, which are the instruments the Egyptian Customs Authority applies.",
+    "Sources are official only: Egyptian government bodies, other governments, the WTO, the EU, EFTA, COMESA and the African Union. Two agreements (GSTP, PTN) could not be verified and are listed separately rather than guessed."
+  ],
+  "coverage_type_legend": {
+    "full": "the origin is a party and the agreement's preferences apply to it, subject to that agreement's product scope and staging",
+    "conditional": "only some parties get the full preference; see coverage.partial and coverage.no_preference",
+    "staged": "the origin is a party; the rate depends on the product and the schedule year",
+    "partial": "the origin is a party but gets only a reduced margin, not duty-free",
+    "none": "the origin is a member of the bloc but gets no preference under that agreement"
+  },
+  "agreements": [
+    {
+      "id": "eu-egypt-association",
+      "aliases": [
+        "eu",
+        "eu-eg",
+        "association-agreement",
+        "euro-med"
+      ],
+      "name_en": "Euro-Mediterranean Association Agreement establishing an association between the European Communities and their Member States, of the one part, and the Arab Republic of Egypt, of the other part (EU-Egypt Association Agreement)",
+      "name_ar": "اتفاقية الشراكة الأوروبية (اتفاقية الشراكة بين مصر والاتحاد الأوروبي)",
+      "name_ar_basis": "Term used by the Egyptian Customs Authority in its own notices ('اتفاقية الشراكة الاوربية')",
+      "authority": {
+        "name_en": "European Commission, DG Trade (publishes the agreement and its status)",
+        "name_ar": "المفوضية الأوروبية - المديرية العامة للتجارة",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "in_force_from": "2004-06-01",
+        "status": "in force"
+      },
+      "liberalisation": "mixed",
+      "coverage": {
+        "type": "full",
+        "iso_alpha2": [
+          "AT",
+          "BE",
+          "BG",
+          "HR",
+          "CY",
+          "CZ",
+          "DK",
+          "EE",
+          "FI",
+          "FR",
+          "DE",
+          "GR",
+          "HU",
+          "IE",
+          "IT",
+          "LV",
+          "LT",
+          "LU",
+          "MT",
+          "NL",
+          "PL",
+          "PT",
+          "RO",
+          "SK",
+          "SI",
+          "ES",
+          "SE"
+        ],
+        "blocs": [
+          "EU"
+        ],
+        "excluded": {
+          "GB": "left the EU on 31 Jan 2020; covered by the separate UK-Egypt association agreement"
+        }
+      },
+      "conditions": [
+        "Industrial products: customs duties are removed under a staged schedule running from entry into force; the European Commission describes the agreement as removing tariffs on industrial products.",
+        "Agricultural products: only partly liberalised ('making agricultural products easier to trade'); a separate agreement on agricultural, processed agricultural and fisheries products entered into force on 1 June 2010.",
+        "Preference depends on the goods meeting the agreement's rules of origin; the Egyptian Customs Authority publishes the Euro-Mediterranean origin rules it applies."
+      ],
+      "eligibility_note": "Goods originating in an EU member state can take the EU-Egypt association agreement rate if they meet the agreement's origin rules. Industrial lines are liberalised (staged); agricultural lines are only partly covered. The UK is not covered by this agreement.",
+      "sources": [
+        {
+          "url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/egypt_en",
+          "quote": "The EU-Egypt Association Agreement has been in force since 2004. It creates a free-trade area between the EU and Egypt by removing tariffs on industrial products and making agricultural products easier to trade.",
+          "supports": "parties (EU and Egypt), in-force date, product scope",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/egypt_en",
+          "quote": "Another agreement on agricultural, processed agricultural and fisheries products entered into force on 1 June 2010.",
+          "supports": "agriculture only partly covered",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://european-union.europa.eu/principles-countries-history/eu-countries_en",
+          "quote": "Pages (27)",
+          "supports": "the EU currently has 27 member states; the 27 country names were read from the same page (paged listing, 20 names on the first page and 7 on the following page)",
+          "loaded": "2026-12-19",
+          "note": "Both pages of the listing were opened: ?page=1 for Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden."
+        },
+        {
+          "url": "https://customs.gov.eg/Legislations/Manshorat?categoryId=3",
+          "quote": "قواعد اتلامنشأ الاورمتوسطيه | 0 | 02/10/2024",
+          "supports": "the Egyptian Customs Authority publishes the Euro-Mediterranean origin rules it applies",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| EU - Egypt | 03-Sep-2004 | 01-Jun-2004 | GATT Art. XXIV |",
+          "supports": "WTO record: entry into force 1 June 2004",
+          "loaded": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "uk-egypt-association",
+      "aliases": [
+        "uk",
+        "gb-eg",
+        "uk-eg",
+        "brexit-agreement"
+      ],
+      "name_en": "Association Agreement between the United Kingdom of Great Britain and Northern Ireland and the Arab Republic of Egypt (UK-Egypt Association Agreement)",
+      "name_ar": "اتفاقية الشراكة بين جمهورية مصر العربية والمملكة المتحدة",
+      "name_ar_basis": "Translation. No Egyptian primary notice naming the agreement in Arabic was loaded in this run; mark as unverified wording.",
+      "authority": {
+        "name_en": "UK Department for Business and Trade / GOV.UK (publishes the agreement and its status)",
+        "name_ar": "وزارة الأعمال والتجارة البريطانية",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "in_force_from": "2021-01-01",
+        "status": "in force"
+      },
+      "liberalisation": "mixed",
+      "coverage": {
+        "type": "full",
+        "iso_alpha2": [
+          "GB"
+        ],
+        "blocs": []
+      },
+      "conditions": [
+        "Replicates the trade provisions of the EU-Egypt Association Agreement, including preferential tariffs, tariff rate quotas and rules of origin; the quotas were tailored to the UK.",
+        "GOV.UK warns that in some cases the non-preferential (MFN) applied rate may be lower than the preferential rate, so the engine should compare both rather than assume the agreement rate is best.",
+        "Preference depends on the agreement's origin rules."
+      ],
+      "eligibility_note": "Origin GB qualifies under the UK-Egypt association agreement (in force 1 Jan 2021) for goods meeting its origin rules and within its product coverage; compare the preferential rate with the MFN rate, which is sometimes lower.",
+      "sources": [
+        {
+          "url": "https://www.gov.uk/guidance/summary-of-the-uk-egypt-association-agreement",
+          "quote": "The UK has signed an association agreement with Egypt, which is in effect.",
+          "supports": "the agreement exists and is in effect; parties UK and Egypt",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.gov.uk/guidance/summary-of-the-uk-egypt-association-agreement",
+          "quote": "This association agreement includes provisions on: - trade in goods - including provisions on preferential tariffs, tariff rate quotas and rules of origin",
+          "supports": "product scope and preference mechanics",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.gov.uk/guidance/summary-of-the-uk-egypt-association-agreement",
+          "quote": "However, in some cases, the non-preferential applied rates may, in fact, be lower because of changes in the UK's Most Favoured Nation tariff schedule.",
+          "supports": "MFN may beat the preferential rate",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| United Kingdom - Egypt | 31-Dec-2020 | 01-Jan-2021 | GATT Art. XXIV |",
+          "supports": "WTO record: entry into force 1 January 2021",
+          "loaded": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "efta-egypt",
+      "aliases": [
+        "efta",
+        "efta-eg",
+        "ifta"
+      ],
+      "name_en": "Free Trade Agreement between the EFTA States and the Arab Republic of Egypt",
+      "name_ar": "اتفاقية التجارة الحرة بين مصر ودول رابطة التجارة الحرة الأوروبية (إفتا)",
+      "name_ar_basis": "Egyptian Customs Authority uses 'اتفاقية الافتا' in its notices",
+      "authority": {
+        "name_en": "EFTA Secretariat (publishes the agreement and its status)",
+        "name_ar": "أمانة رابطة التجارة الحرة الأوروبية",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "signed": "2007-01-27",
+        "in_force_from": "2007-08-01",
+        "status": "in force"
+      },
+      "liberalisation": "mixed",
+      "coverage": {
+        "type": "full",
+        "iso_alpha2": [
+          "IS",
+          "LI",
+          "NO",
+          "CH"
+        ],
+        "blocs": [
+          "EFTA"
+        ]
+      },
+      "conditions": [
+        "Industrial products, including fish and other marine products, and processed agricultural products are covered; duties on almost all industrial products were to be eliminated by 1 January 2020.",
+        "Basic agricultural products are covered only through three separate bilateral agreements between Egypt and Iceland, Norway, and Switzerland/Liechtenstein, which form part of the instruments creating the free trade area.",
+        "Processed agricultural products are covered by Protocol A to the main agreement."
+      ],
+      "eligibility_note": "Origins IS, LI, NO and CH qualify under the EFTA-Egypt free trade agreement for industrial and processed agricultural goods meeting its origin rules; basic agricultural products are covered only to the extent of the separate bilateral agricultural agreements.",
+      "sources": [
+        {
+          "url": "https://www.efta.int/trade-relations/free-trade-network/egypt",
+          "quote": "The EFTA States signed a Free Trade Agreement with Egypt in Davos, Switzerland, on 27 January 2007. The Agreement entered into force on 1 August 2007.",
+          "supports": "parties and in-force date",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.efta.int/trade-relations/free-trade-network/egypt",
+          "quote": "The Agreement covers trade in industrial products, including fish and other marine products, and processed agricultural products. In addition, individual EFTA States and Egypt concluded bilateral agreements on basic agricultural products, which form part of the instruments creating the free trade area.",
+          "supports": "product scope and the agricultural carve-out",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.wto.org/english/tratop_e/region_e/region_areagroup_e.htm",
+          "quote": "| EFTA | European Free Trade Association | Iceland Liechtenstein Norway Switzerland |",
+          "supports": "the four EFTA states that the agreement covers",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| EFTA - Egypt | 17-Jul-2007 | 01-Aug-2007 | GATT Art. XXIV |",
+          "supports": "WTO record: entry into force 1 August 2007",
+          "loaded": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "egypt-turkiye",
+      "aliases": [
+        "tr",
+        "turkiye",
+        "turkey",
+        "eg-tr"
+      ],
+      "name_en": "Agreement Establishing a Free Trade Area between the Arab Republic of Egypt and the Republic of Türkiye",
+      "name_ar": "اتفاقية إقامة منطقة تجارة حرة بين جمهورية مصر العربية وجمهورية تركيا",
+      "name_ar_basis": "Egyptian Customs Authority uses 'اتفاقية مصر وتركيا' in its notices",
+      "authority": {
+        "name_en": "Republic of Türkiye Ministry of Trade (publishes the agreement and its status)",
+        "name_ar": "وزارة التجارة التركية",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "signed": "2005-12-27",
+        "in_force_from": "2007-03-01",
+        "status": "in force"
+      },
+      "liberalisation": "staged",
+      "coverage": {
+        "type": "full",
+        "iso_alpha2": [
+          "TR"
+        ],
+        "blocs": []
+      },
+      "conditions": [
+        "Egypt eliminated customs duties on industrial goods originating in Türkiye gradually, completing on 1 January 2020 under Protocol I.",
+        "Agricultural products get unlimited elimination/reduction, or reduction/elimination through tariff quotas, only for the products listed in Protocol II.",
+        "Preference depends on the rules of origin in Protocol III."
+      ],
+      "eligibility_note": "Origin TR qualifies under the Egypt-Türkiye free trade agreement; industrial lines are duty free since 1 January 2020, agricultural lines only where listed in Protocol II (some as quotas).",
+      "sources": [
+        {
+          "url": "https://www.trade.gov.tr/free-trade-agreements/egypt",
+          "quote": "\"The Free Trade Agreement (FTA) between the Republic of Turkey and the Arab Republic of Egypt\" was signed on 27 December 2005 in Cairo and entered into force on 1<sup>st</sup> March 2007.",
+          "supports": "parties, signature and in-force dates",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.trade.gov.tr/free-trade-agreements/egypt",
+          "quote": "Egypt abolished the customs duties on the industrial goods originating in Türkiye gradually by 1<sup>st</sup> January 2020 according to Protocol I.",
+          "supports": "staged industrial liberalisation completed 1 Jan 2020",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.trade.gov.tr/free-trade-agreements/egypt",
+          "quote": "Regarding the agricultural products, Türkiye and Egypt granted each other unlimited tariff elimination or reduction and/or tariff reduction or elimination in the form of tariff quotas for some agricultural products originating in the other Party. The agricultural products which are subject to tariff reduction or elimination are listed in Protocol II of the Agreement.",
+          "supports": "agriculture covered only per Protocol II, partly by quota",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| Egypt - Türkiye | 05-Oct-2007 | 01-Mar-2007 | Enabling Clause |",
+          "supports": "WTO record: entry into force 1 March 2007",
+          "loaded": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "agadir",
+      "aliases": [
+        "agadir-agreement",
+        "agadir-eg"
+      ],
+      "name_en": "Agadir Agreement - Agreement for the Establishment of a Free Trade Area between the Arab Mediterranean Countries",
+      "name_ar": "اتفاقية إقامة منطقة تجارة حرة بين الدول العربية المتوسطية (اتفاقية أغادير)",
+      "name_ar_basis": "Egyptian Customs Authority lists 'اتفاقية أغادير' among its agreements",
+      "authority": {
+        "name_en": "Agadir Technical Unit (Amman) and the member governments; Moroccan Ministry of Industry and Commerce publishes the status",
+        "name_ar": "الوحدة الفنية لاتفاقية أغادير",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "signed": "2004-02-25",
+        "in_force_from": "2007-03-27",
+        "status": "in force"
+      },
+      "liberalisation": "immediate",
+      "coverage": {
+        "type": "full",
+        "iso_alpha2": [
+          "JO",
+          "MA",
+          "TN"
+        ],
+        "blocs": [
+          "AGADIR"
+        ]
+      },
+      "conditions": [
+        "Duty-free treatment starts at entry into force for products originating in the member countries, except products excluded for health, safety or environmental reasons.",
+        "Industrial goods are liberalised; liberalisation of agricultural goods follows the Greater Arab Free Trade Area programme rather than Agadir itself.",
+        "Origin is governed by the Pan-Euro-Mediterranean rules, allowing diagonal cumulation with the EU and EFTA.",
+        "The Agadir Technical Unit's former website (agadiragreement.org) now serves unrelated gambling content, so no agreement text could be read there."
+      ],
+      "eligibility_note": "Origins JO, MA and TN qualify under the Agadir Agreement for industrial goods meeting the Pan-Euro-Mediterranean origin rules; agricultural goods are not liberalised by Agadir and fall back to the PAFTA rate.",
+      "sources": [
+        {
+          "url": "https://www.mcinet.gov.ma/en/node/7658",
+          "quote": "La Déclaration d'Agadir a été signée entre le Maroc, l'Egypte, la Tunisie et la Jordanie le 8 mai 2001. L'accord d'Agadir a été signé à Rabat Le 25 février 2004 et entré en vigueur le 27 mars 2007.",
+          "supports": "the four parties and the in-force date",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.mcinet.gov.ma/en/node/7658",
+          "quote": "A l'entrée en vigueur de l'accord : exonération totale et immédiate pour tous les produits originaires desdits pays à l'exception de ceux exclus pour des raisons de santé, de sécurité et d'environnement.",
+          "supports": "immediate duty-free with exclusions",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://admin.jordanexportportal.gov.jo/files/khaled/New%20Factsheet/Factsheet_2-Aghadeer-_English.pdf",
+          "quote": "Goods Tariffs: Imports of industrial goods originating in Jordan are free of customs duties, charges and quantitative restrictions. Agricultural goods' liberalization follows the Greater Arab Free Trade Area implementation program.",
+          "supports": "industrial goods free; agriculture left to PAFTA",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| Agadir Agreement | 22-Feb-2016 | 27-Mar-2007 | Enabling Clause |",
+          "supports": "WTO record: entry into force 27 March 2007",
+          "loaded": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "pafta",
+      "aliases": [
+        "pafta",
+        "gafta",
+        "arab-fta",
+        "greater-arab-fta"
+      ],
+      "name_en": "Agreement on Facilitating and Developing Trade among Arab States, and its Executive Programme for the Greater Arab Free Trade Area (PAFTA / GAFTA)",
+      "name_ar": "اتفاقية تيسير وتنمية التبادل التجاري بين الدول العربية (منطقة التجارة الحرة العربية الكبرى)",
+      "name_ar_basis": "Official Arabic title as published by the Egyptian General Organization for Export and Import Control (GOEIC)",
+      "authority": {
+        "name_en": "League of Arab States Economic and Social Council; Egyptian General Organization for Export and Import Control (GOEIC) publishes the Egyptian summary",
+        "name_ar": "جامعة الدول العربية - المجلس الاقتصادي والاجتماعي / الهيئة العامة للرقابة على الصادرات والواردات",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "in_force_from": "1998-01-01",
+        "status": "in force",
+        "full_liberalisation_from": "2005-01-01"
+      },
+      "liberalisation": "staged",
+      "coverage": {
+        "type": "full",
+        "iso_alpha2": [
+          "JO",
+          "AE",
+          "BH",
+          "TN",
+          "DZ",
+          "SA",
+          "SD",
+          "SY",
+          "IQ",
+          "PS",
+          "OM",
+          "QA",
+          "KW",
+          "LB",
+          "LY",
+          "MA",
+          "YE"
+        ],
+        "blocs": [
+          "ARAB_LEAGUE_PAFTA"
+        ],
+        "discrepancy": "GOEIC (Egypt) lists 18 members including Palestine and Algeria (Algeria since 2009). The WTO's PAFTA party list names 16, omitting Algeria and Palestine. The Egyptian list is used here."
+      },
+      "conditions": [
+        "Tariffs were cut by 10% a year from 1 January 1998, the cut was raised to 20% in 2004 and 2005 so that total reduction reached 80% at the start of 2004 and 100% at the start of 2005; the agricultural calendar was abolished at the start of 2005 and all agricultural goods were liberalised.",
+        "Goods produced inside free zones are treated as foreign and get no PAFTA exemption, even if they meet Arab origin rules (Economic and Social Council decision 1984, 13 Feb 2014).",
+        "Products banned in a member state for religious, health, security or quarantine reasons are excluded.",
+        "Yemen, Sudan and Palestine are treated as least developed, with their exemption timetable extended to 2012.",
+        "Algeria joined the agreement in 2009.",
+        "GOEIC lists Syria among the members. Whether Egypt currently applies the PAFTA rate to Syrian origin was not separately verified in this run."
+      ],
+      "eligibility_note": "Origins in the 18 PAFTA member states qualify for the Arab free trade area rate on goods with Arab origin, except goods produced in free zones; Yemen, Sudan and Palestine carry special (least-developed) treatment.",
+      "sources": [
+        {
+          "url": "https://www.goeic.gov.eg/en/documents/show/351",
+          "quote": "بلغ عدد الدول العربية التي انضمت حتى الآن 18 دولة عربية وهي: الأردن، الإمارات، البحرين، تونس، السعودية، سورية، العراق، سلطنة عمان، قطر، الكويت، لبنان، ليبيا، مصر، المغرب، السودان، فلسطين، اليمن، وقد إنضمت الجزائر للإتفاقية منذ عام 2009.",
+          "supports": "the 18 member states, including Algeria from 2009",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.goeic.gov.eg/en/documents/show/351",
+          "quote": "دخلت الاتفاقية حيز النفاذ في 1/1/1998",
+          "supports": "entry into force 1 January 1998",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.goeic.gov.eg/en/documents/show/351",
+          "quote": "تم تحرير كافة السلع العربية المتبادلة بين الدول الأطراف من الرسوم الجمركية والرسوم والضرائب الأخرى ذات الأثر المماثل وفقا لمبدأ التحرير التدريجي بنسب متساوية (10%) سنويا وذلك ابتداء من 1/1/1998",
+          "supports": "staged 10% annual cuts from 1998",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.goeic.gov.eg/en/documents/show/351",
+          "quote": "لاتخضع السلع و المنتجات التي يتم إنتاجها داخل المناطق الحرة لأحكام إتفاقية تيسير وتنمية التبادل التجاري وبرنامجها التنفيذي لإقامة منطقة تجارة حرة، أي لا تخضع لأى تخفيضات أو إعفاءات جمركية",
+          "supports": "free-zone goods excluded",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.wto.org/english/tratop_e/region_e/region_areagroup_e.htm",
+          "quote": "| PAN-ARAB | Pan-Arab Free Trade Area | Bahrain Egypt Iraq Jordan Kuwait Lebanon Libya Morocco Oman Qatar Saudi Arabia Sudan Syria Tunisia United Arab Emirates Yemen |",
+          "supports": "WTO party list for PAFTA (16 states, no Algeria or Palestine)",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| Pan-Arab Free Trade Area (PAFTA) | 03-Oct-2006 | 01-Jan-1998 | GATT Art. XXIV |",
+          "supports": "WTO record: entry into force 1 January 1998",
+          "loaded": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "comesa",
+      "aliases": [
+        "comesa-eg",
+        "comesa-accession"
+      ],
+      "name_en": "Treaty Establishing the Common Market for Eastern and Southern Africa (COMESA), including Egypt's accession",
+      "name_ar": "اتفاقية السوق المشتركة لشرق وجنوب أفريقيا (الكوميسا)",
+      "name_ar_basis": "Egyptian Customs Authority uses 'اتفاقية السوق المشتركة لشرق وجنوب افريقيا' and 'اتفاقية الكوميسا' in its notices",
+      "authority": {
+        "name_en": "COMESA Secretariat (publishes membership and FTA status)",
+        "name_ar": "أمانة الكوميسا",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "in_force_from": "1994-12-08",
+        "egypt_accession_in_force": "1999-02-17",
+        "status": "in force"
+      },
+      "liberalisation": "partial",
+      "coverage": {
+        "type": "conditional",
+        "iso_alpha2": [
+          "BI",
+          "KM",
+          "CD",
+          "DJ",
+          "ER",
+          "SZ",
+          "ET",
+          "KE",
+          "LY",
+          "MG",
+          "MW",
+          "MU",
+          "RW",
+          "SC",
+          "SO",
+          "SD",
+          "TN",
+          "UG",
+          "ZM",
+          "ZW"
+        ],
+        "blocs": [
+          "COMESA"
+        ],
+        "zero_duty": [
+          "BI",
+          "KM",
+          "DJ",
+          "KE",
+          "LY",
+          "MG",
+          "MW",
+          "MU",
+          "RW",
+          "SC",
+          "SD",
+          "TN",
+          "UG",
+          "ZM",
+          "ZW"
+        ],
+        "partial": {
+          "ET": "tariff reduced by 10%, not duty free",
+          "ER": "tariff reduced by 80%, not duty free",
+          "SZ": "derogation tied to COMESA-EAC-SADC TFTA implementation",
+          "CD": "reduced tariffs at a level COMESA does not publish",
+          "SO": "reduced tariffs at a level COMESA does not publish"
+        },
+        "no_preference": []
+      },
+      "conditions": [
+        "COMESA has 21 member states, but only 16 participate fully in the COMESA Free Trade Area (duty-free). As of April 2026 COMESA reports 16 member states in the FTA, with Ethiopia at a 10% reduction and Eritrea at 80%, and Eswatini under a derogation tied to the COMESA-EAC-SADC Tripartite FTA.",
+        "The other five members (DR Congo, Eritrea, Eswatini, Ethiopia, Somalia) are not fully in the FTA: COMESA says they 'have reduced tariffs at different levels' and publishes the level only for Ethiopia (10%) and Eritrea (80%), and says Eswatini is under a derogation. The reduction level for DR Congo and Somalia is not published, so their treatment is unknown rather than zero.",
+        "Tunisia's accession took effect on 19 June 2019; Libya is a member and is counted among the FTA participants.",
+        "Preference depends on COMESA rules of origin and on the member's current FTA status at the date of import."
+      ],
+      "eligibility_note": "COMESA origin qualifies for the full preferential rate only for the 16 member states actually in the COMESA FTA. Ethiopia (10%) and Eritrea (80%) get only a partial cut, Eswatini is under a derogation, and DR Congo and Somalia get reduced tariffs at levels COMESA does not publish.",
+      "sources": [
+        {
+          "url": "https://www.comesa.int/members-2/",
+          "quote": "Member States: Burundi, Comoros, D.R Congo, Djibouti, Egypt, Eritrea, Eswatini, Ethiopia, Kenya, Libya, Madagascar, Malawi, Mauritius, Rwanda, Seychelles, Somalia, Sudan, Tunisia, Uganda, Zambia, Zimbabwe",
+          "supports": "the 21 COMESA member states (names read from the member-state cards on the page)",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.comesa.int/trade-customs-division-2/",
+          "quote": "COMESA established a Free Trade Area in 2000, setting the stage for the reduction of tariffs amongst Member States. As of April 2026, 16 Member States are participating in the FTA while the others have reduced tariffs at different levels: Ethiopia by 10% and Eritrea by 80%, while Eswatini is under derogation tied to the implementation of the COMESA-EAC-SADC Free Trade Area .",
+          "supports": "only 16 of 21 members are in the FTA; partial treatment for ET, ER, SZ",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| COMESA - Accession of Egypt | 03-Jan-2017 | 17-Feb-1999 | Enabling Clause |",
+          "supports": "Egypt's COMESA accession in force 17 February 1999",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| COMESA - Accession of Tunisia | 19-May-2025 | 19-Jun-2019 | Enabling Clause |",
+          "supports": "Tunisia's accession in force 19 June 2019",
+          "loaded": "2026-12-19"
+        }
+      ],
+      "unverified_detail": "COMESA's trade page names only three of the five members outside the FTA (Ethiopia, Eritrea, Eswatini) and says 'the others have reduced tariffs at different levels'. The zero_duty list here is derived as the 21 members minus those three and minus DR Congo and Somalia; that DR Congo and Somalia are the other two was not confirmed from a COMESA document in this run."
+    },
+    {
+      "id": "afcfta",
+      "aliases": [
+        "afcfta-eg",
+        "continental-fta"
+      ],
+      "name_en": "Agreement Establishing the African Continental Free Trade Area (AfCFTA)",
+      "name_ar": "اتفاقية منطقة التجارة الحرة القارية الأفريقية",
+      "name_ar_basis": "Translation of the AU title; no Egyptian primary notice was loaded in this run",
+      "authority": {
+        "name_en": "African Union (depositary and publisher of the ratification list)",
+        "name_ar": "الاتحاد الأفريقي",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "in_force_from": "2019-05-30",
+        "egypt_ratified": "2019-02-27",
+        "egypt_deposited": "2019-04-08",
+        "status": "in force"
+      },
+      "liberalisation": "staged",
+      "coverage": {
+        "type": "staged",
+        "iso_alpha2": [
+          "DZ",
+          "AO",
+          "BW",
+          "BF",
+          "BI",
+          "CM",
+          "CF",
+          "CV",
+          "TD",
+          "CI",
+          "KM",
+          "CG",
+          "DJ",
+          "CD",
+          "GQ",
+          "ET",
+          "GA",
+          "GM",
+          "GH",
+          "GW",
+          "GN",
+          "KE",
+          "LS",
+          "LR",
+          "MG",
+          "ML",
+          "MW",
+          "MA",
+          "MZ",
+          "MR",
+          "MU",
+          "NA",
+          "NG",
+          "NE",
+          "RW",
+          "ZA",
+          "EH",
+          "SN",
+          "SC",
+          "SL",
+          "ST",
+          "SZ",
+          "TZ",
+          "TG",
+          "TN",
+          "UG",
+          "ZM",
+          "ZW"
+        ],
+        "blocs": [
+          "AU_AFCFTA"
+        ],
+        "basis": "states that had deposited their instrument of ratification or accession as at 22 May 2026 (49 of 55 AU members)"
+      },
+      "conditions": [
+        "Only states parties that have deposited an instrument of ratification or accession are covered; the AU list as at 22 May 2026 shows 55 countries, 54 signatories, 49 ratifications and 49 deposits.",
+        "AfCFTA tariff preferences apply only to products covered by each party's schedule of tariff concessions, and the concessions are staged over different timelines by product category; Egypt's own schedule was not read in this run.",
+        "Benin, Eritrea, Libya, Somalia, South Sudan and Sudan had signed but not deposited as at 22 May 2026, so they are not covered.",
+        "The AU list includes the Sahrawi Arab Democratic Republic (EH) among the states that deposited."
+      ],
+      "eligibility_note": "African origins qualify under AfCFTA only if that state has deposited its ratification and the product is in Egypt's AfCFTA schedule at the applicable stage. Coverage is not automatic across the whole continent.",
+      "sources": [
+        {
+          "url": "https://www.au.int/sites/default/files/treaties/36437-sl-AGREEMENT_ESTABLISHING_THE_AFRICAN_CONTINENTAL_FREE_TRADE_AREA_1.pdf",
+          "quote": "| | Total countries : 55 | of signature : 54 | of ratification : 49 | of deposit : 49 |",
+          "supports": "counts of signatories, ratifications and deposits as at 22 May 2026",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.au.int/sites/default/files/treaties/36437-sl-AGREEMENT_ESTABLISHING_THE_AFRICAN_CONTINENTAL_FREE_TRADE_AREA_1.pdf",
+          "quote": "| 16 | Egypt | 21/03/2018 | 27/02/2019 | 08/04/2019 |",
+          "supports": "Egypt signed 21 March 2018, ratified 27 February 2019, deposited 8 April 2019",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.au.int/sites/default/files/treaties/36437-sl-AGREEMENT_ESTABLISHING_THE_AFRICAN_CONTINENTAL_FREE_TRADE_AREA_1.pdf",
+          "quote": "ENTERED INTO FORCE ON 30th MAY 2019",
+          "supports": "entry into force",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| African Continental Free Trade Area (AfCFTA) | 18-Jun-2025 | 30-May-2019 | Enabling Clause |",
+          "supports": "WTO record: entry into force 30 May 2019",
+          "loaded": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "mercosur-egypt",
+      "aliases": [
+        "mercosur",
+        "mercosul",
+        "eg-mercosur"
+      ],
+      "name_en": "Free Trade Agreement between the Southern Common Market (MERCOSUR) and the Arab Republic of Egypt",
+      "name_ar": "اتفاقية التجارة الحرة بين مصر وتجمع الميركسور",
+      "name_ar_basis": "Egyptian Customs Authority refers to 'الاتفاقية الميركسور' (Presidential Decree 404/2012)",
+      "authority": {
+        "name_en": "Brazilian Ministry of Foreign Affairs (MERCOSUR depositary information); Egyptian Customs Authority applies it",
+        "name_ar": "وزارة الخارجية البرازيلية / مصلحة الجمارك المصرية",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "signed": "2010-08",
+        "in_force_from": "2017-09-01",
+        "status": "in force"
+      },
+      "liberalisation": "staged",
+      "coverage": {
+        "type": "full",
+        "iso_alpha2": [
+          "AR",
+          "BR",
+          "PY",
+          "UY"
+        ],
+        "blocs": [
+          "MERCOSUR"
+        ],
+        "excluded": {
+          "VE": "MERCOSUR member since 2012 but suspended since December 2016; not covered"
+        }
+      },
+      "conditions": [
+        "Duties are eliminated in stages by product category: category A at entry into force, B in four equal annual stages, C in eight, D in ten, and E as the Joint Committee determines.",
+        "Only the four MERCOSUR member states are parties; Venezuela's membership is suspended, so Venezuelan origin is not covered."
+      ],
+      "eligibility_note": "Origins AR, BR, PY and UY qualify under the Egypt-MERCOSUR free trade agreement, with duties phased by product category; Venezuela is suspended from MERCOSUR and is not covered.",
+      "sources": [
+        {
+          "url": "https://www.gov.br/mre/pt-br/embaixada-cairo/ingles/promocao-comercial_en/alc-mercosul-egito",
+          "quote": "The Mercosur-Egypt Free Trade Agreement (FTA) is the South American bloc's first agreement with an African country. The Agreement was signed in August 2010, ratified by Brazil through Legislative Decree No. 216/2015, and entered into force on September 1, 2017.",
+          "supports": "parties and in-force date",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.gov.br/mre/pt-br/embaixada-cairo/ingles/promocao-comercial_en/alc-mercosul-egito",
+          "quote": "a) category A – upon entry into force of this Agreement; b) category B – in four (4) equal stages, the first one taking place on the date of entry into force of this Agreement and the three (3) following stages at 12-month intervals;",
+          "supports": "staged elimination by product category",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.gov.br/mre/en/subjects/international-mechanisms/regional-integration/mercosur",
+          "quote": "The founding members of MERCOSUR are Brazil, Argentina, Paraguay, and Uruguay, signatories to the Treaty of Asunción.",
+          "supports": "the four MERCOSUR member states",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://www.gov.br/mre/en/subjects/international-mechanisms/regional-integration/mercosur",
+          "quote": "Venezuela joined MERCOSUR in 2012, but it has been suspended since December 2016 for non-compliance with its Accession Protocol.",
+          "supports": "Venezuela not covered",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://rtais.wto.org/Print/PrintPreDefRepByWTOLegalCover.aspx",
+          "quote": "| MERCOSUR - Egypt | 19-Feb-2018 | 01-Sep-2017 | Enabling Clause |",
+          "supports": "WTO record: entry into force 1 September 2017",
+          "loaded": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "serbia-egypt",
+      "aliases": [
+        "rs",
+        "serbia",
+        "eg-rs"
+      ],
+      "name_en": "Free Trade Agreement between the Government of the Arab Republic of Egypt and the Government of the Republic of Serbia",
+      "name_ar": "اتفاقية التجارة الحرة بين حكومة جمهورية مصر العربية وحكومة جمهورية صربيا",
+      "name_ar_basis": "Egyptian Customs Authority notice names the two states and the customs procedures between them; the Arabic title itself is a translation",
+      "authority": {
+        "name_en": "Embassy of the Republic of Serbia in Cairo (Serbian government); Egyptian Customs Authority notice 31/2025",
+        "name_ar": "سفارة جمهورية صربيا بالقاهرة / مصلحة الجمارك المصرية",
+        "applies_in_egypt": "Egyptian Customs Authority"
+      },
+      "effective": {
+        "in_force_from": "2025-09-01",
+        "status": "in force"
+      },
+      "liberalisation": "staged",
+      "coverage": {
+        "type": "full",
+        "iso_alpha2": [
+          "RS"
+        ],
+        "blocs": []
+      },
+      "conditions": [
+        "The agreement covers liberalisation of trade in goods only; liberalisation of trade in services may be negotiated later.",
+        "The tariff schedule and staging were not read in this run, so product-level staging is unverified.",
+        "Egyptian Customs Authority published notice 31 of 2025 on 1 September 2025 on the customs information and procedures between Egypt and Serbia, the same date the agreement entered into force."
+      ],
+      "eligibility_note": "Origin RS qualifies under the Egypt-Serbia free trade agreement in force since 1 September 2025 for goods meeting its origin rules; product-level staging must be read from the agreement's schedule, which this file does not contain.",
+      "sources": [
+        {
+          "url": "https://cairo.mfa.gov.rs/en/press-service/activities/free-trade-agreement-between-government-republic-serbia-and-government-arab-republic-egypt",
+          "quote": "The Free Trade Agreement between the Government of the Republic of Serbia and the Government of the Arab Republic of Egypt, which enters into force on September 1, 2025, enables preferential access for products originating from Serbia to a market of over 112 million inhabitants.",
+          "supports": "parties and in-force date",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://cairo.mfa.gov.rs/en/press-service/activities/free-trade-agreement-between-government-republic-serbia-and-government-arab-republic-egypt",
+          "quote": "The Agreement covers the liberalization of trade in goods, while the liberalization of trade in services may be subject to future negotiations.",
+          "supports": "goods only",
+          "loaded": "2026-12-19"
+        },
+        {
+          "url": "https://customs.gov.eg/Legislations/Manshorat?categoryId=3",
+          "quote": "| بشان المعلومات والاجراءات المتعلقة بالجمارك بين جمهورية مصر العربية ودولة صربيا | 31 | 01/09/2025 |",
+          "supports": "Egyptian Customs Authority notice 31 of 2025 dated 1 September 2025 on Egypt-Serbia customs procedures",
+          "loaded": "2026-12-19"
+        }
+      ]
+    }
+  ],
+  "origin_index": {
+    "AT": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "BE": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "BG": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "HR": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "CY": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "CZ": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "DK": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "EE": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "FI": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "FR": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "DE": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "GR": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "HU": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "IE": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "IT": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "LV": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "LT": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "LU": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "MT": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "NL": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "PL": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "PT": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "RO": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "SK": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "SI": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "ES": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "SE": [
+      {
+        "agreement": "eu-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "GB": [
+      {
+        "agreement": "uk-egypt-association",
+        "preference": "full"
+      }
+    ],
+    "IS": [
+      {
+        "agreement": "efta-egypt",
+        "preference": "full"
+      }
+    ],
+    "LI": [
+      {
+        "agreement": "efta-egypt",
+        "preference": "full"
+      }
+    ],
+    "NO": [
+      {
+        "agreement": "efta-egypt",
+        "preference": "full"
+      }
+    ],
+    "CH": [
+      {
+        "agreement": "efta-egypt",
+        "preference": "full"
+      }
+    ],
+    "TR": [
+      {
+        "agreement": "egypt-turkiye",
+        "preference": "full"
+      }
+    ],
+    "JO": [
+      {
+        "agreement": "agadir",
+        "preference": "full"
+      },
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "MA": [
+      {
+        "agreement": "agadir",
+        "preference": "full"
+      },
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "TN": [
+      {
+        "agreement": "agadir",
+        "preference": "full"
+      },
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      },
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "AE": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "BH": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "DZ": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "SA": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "SD": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      },
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      }
+    ],
+    "SY": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "IQ": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "PS": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "OM": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "QA": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "KW": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "LB": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "LY": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      },
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      }
+    ],
+    "YE": [
+      {
+        "agreement": "pafta",
+        "preference": "full"
+      }
+    ],
+    "BI": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "KM": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "CD": [
+      {
+        "agreement": "comesa",
+        "preference": "partial"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "DJ": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "ER": [
+      {
+        "agreement": "comesa",
+        "preference": "partial"
+      }
+    ],
+    "SZ": [
+      {
+        "agreement": "comesa",
+        "preference": "partial"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "ET": [
+      {
+        "agreement": "comesa",
+        "preference": "partial"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "KE": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "MG": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "MW": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "MU": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "RW": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "SC": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "SO": [
+      {
+        "agreement": "comesa",
+        "preference": "partial"
+      }
+    ],
+    "UG": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "ZM": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "ZW": [
+      {
+        "agreement": "comesa",
+        "preference": "full"
+      },
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "AO": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "BW": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "BF": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "CM": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "CF": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "CV": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "TD": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "CI": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "CG": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "GQ": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "GA": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "GM": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "GH": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "GW": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "GN": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "LS": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "LR": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "ML": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "MZ": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "MR": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "NA": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "NG": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "NE": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "ZA": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "EH": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "SN": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "SL": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "ST": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "TZ": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "TG": [
+      {
+        "agreement": "afcfta",
+        "preference": "staged"
+      }
+    ],
+    "AR": [
+      {
+        "agreement": "mercosur-egypt",
+        "preference": "full"
+      }
+    ],
+    "BR": [
+      {
+        "agreement": "mercosur-egypt",
+        "preference": "full"
+      }
+    ],
+    "PY": [
+      {
+        "agreement": "mercosur-egypt",
+        "preference": "full"
+      }
+    ],
+    "UY": [
+      {
+        "agreement": "mercosur-egypt",
+        "preference": "full"
+      }
+    ],
+    "RS": [
+      {
+        "agreement": "serbia-egypt",
+        "preference": "full"
+      }
+    ]
+  },
+  "known_gaps": [
+    "AfCFTA: the product-level schedule and staging Egypt applies were not read; coverage is the states-party list only.",
+    "Serbia: the tariff schedule and staging were not read; only the existence and in-force date are verified.",
+    "COMESA: the tariff reduction level for DR Congo and Somalia is not published by COMESA, and which two members make up the five outside the FTA is inferred, not confirmed by a COMESA page opened in this run.",
+    "EU: agricultural concessions and tariff-rate quotas are line-level and are not enumerated here.",
+    "PAFTA: the Egyptian list (18 members) and the WTO list (16) disagree on Algeria and Palestine; the Egyptian list is used.",
+    "Two preferential schemes Egypt is listed under at the WTO (GSTP, PTN) are not modelled; see unverified_agreements."
+  ],
+  "unverified_agreements": [
+    {
+      "id": "gstp",
+      "name_en": "Global System of Trade Preferences among Developing Countries (GSTP)",
+      "why": "The WTO lists Egypt as a participant and publishes a 44-country participant list, but the list is a 1989/1990s area-group list that still contains Yugoslavia and Romania (now an EU member), and no Egyptian customs instrument applying GSTP preferences was found. Coverage is therefore not verified and is left out rather than filled in.",
+      "source": "https://www.wto.org/english/tratop_e/region_e/region_areagroup_e.htm",
+      "quote": "| GSTP | General System of Trade Preferences among Developing Countries | Algeria Argentina Bangladesh Benin Bolivia Brazil Cameroon Chile Colombia Cuba Democratic People's Republic of Korea Ecuador Egypt Ghana Guinea Guyana India Indonesia Islamic Republic of Iran Iraq Libya Malaysia Mexico Morocco Mozambique Myanmar Nicaragua Nigeria Pakistan Peru Philippines Republic of Korea Romania Singapore Sri Lanka Sudan Thailand Trinidad and Tobago Tunisia United Republic of Tanzania Venezuela Vietnam Yugoslavia Zimbabwe |",
+      "recommendation": "Do not offer a GSTP preference until an Egyptian instrument applying it is found."
+    },
+    {
+      "id": "ptn",
+      "name_en": "Protocol relating to Trade Negotiations among Developing Countries (PTN)",
+      "why": "The WTO lists Egypt as a participant and publishes a 16-country list that still contains Yugoslavia and Romania (now an EU member). No Egyptian customs instrument applying PTN preferences was found, and the list is stale, so coverage is not verified.",
+      "source": "https://www.wto.org/english/tratop_e/region_e/region_areagroup_e.htm",
+      "quote": "| PTN | Protocol relating to Trade Negotiations among Developing Countries | Bangladesh Brazil Chile Egypt Israel Mexico Pakistan Paraguay Peru Philippines Republic of Korea Romania Tunisia Turkey Uruguay Yugoslavia |",
+      "recommendation": "Do not offer a PTN preference until an Egyptian instrument applying it is found."
+    }
+  ],
+  "not_applicable": [
+    {
+      "id": "qiz",
+      "name_en": "Egypt-Israel-United States Qualifying Industrial Zones (QIZ) Protocol",
+      "why": "This gives duty-free entry into the United States for goods made in designated Egyptian zones with Israeli content. It is not a preference Egypt grants on its own imports, so it cannot produce an Egyptian import rate.",
+      "source": "https://www.trade.gov/qiz-egypt",
+      "quote": "On March 3, 2013, the Office of the U.S. Trade Representative liberalized the designation of the existing QIZs in Egypt to make all production facilities, present and future, located in these zones potentially eligible to export goods duty-free to the United States."
+    },
+    {
+      "id": "eaeu",
+      "name_en": "Egypt - Eurasian Economic Union free trade agreement",
+      "why": "No agreement is in force; negotiations are paused. Nothing to model.",
+      "source": "https://iz.ru/en/node/2007220",
+      "quote": "We are currently on pause with Egypt due to the economic situation in Egypt. There is no agreement with Egypt yet",
+      "caveat": "This is a news interview, used only to establish that no agreement is in force, not as a coverage source."
+    }
+  ]
+}
