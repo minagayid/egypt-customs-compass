@@ -444,6 +444,7 @@
 
   function run(nextPage) {
     var p = lastParams;
+    if (lastPlan) explain(lastPlan);
     say(statusEl, L('searching', 'Searching Crossref, OpenAlex and arXiv…'), '');
     if (nextPage === 1) { papers = []; skeleton(); }
     runBtn.disabled = true;
@@ -466,11 +467,12 @@
     })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j || {} }; }); })
       .then(function (res) {
-        if (timer) { clearTimeout(timer); timer = null; }
         if (mySeq !== seq) return;
+        if (timer) { clearTimeout(timer); timer = null; }
         var took = Math.round(performance.now() - started);
         var data = res.body || {};
         if (!res.ok || data.error) {
+          settleInterpret('warn');
           listEl.innerHTML = '';
           say(statusEl, L('search_failed', 'The search did not come back. Crossref, OpenAlex and arXiv were asked and none answered. Try again.'), 'error');
           showRetry(true);
@@ -484,6 +486,7 @@
         hasMore = !!data.hasMore;
         mergePage(data.rows || []);
         renderResults();
+        settleInterpret(sources.some(function(s) { return s.status === 'ok'; }) ? 'ok' : 'warn');
         renderSources();
         /* Patents are a separate register with their own answers, so they are asked
            separately and each row carries its own availability. A failure here leaves
@@ -531,9 +534,10 @@
         }
       })
       .catch(function (err) {
-        if (timer) { clearTimeout(timer); timer = null; }
         if (mySeq !== seq) return;
+        if (timer) { clearTimeout(timer); timer = null; }
         if (timedOut) {
+          settleInterpret('warn');
           listEl.innerHTML = '';
           say(statusEl, fmt(L('search_slow', 'No answer in {n} seconds. Crossref, OpenAlex and arXiv did not reply in time, so nothing is shown.'),
             { n: Math.round(SLOW_MS / 1000) }), 'error');
@@ -541,12 +545,13 @@
           return;
         }
         if (err && err.name === 'AbortError') return;
+        settleInterpret('warn');
         listEl.innerHTML = '';
         say(statusEl, navigator.onLine === false ? L('offline', 'No connection. The registers need the network.')
           : L('search_failed', 'The search did not come back. Crossref, OpenAlex and arXiv were asked and none answered. Try again.'), 'error');
         showRetry(true);
       })
-      .then(function () { runBtn.disabled = false; if (moreBtn && hasMore) moreBtn.disabled = false; });
+      .then(function () { if (mySeq !== seq) return; runBtn.disabled = false; if (moreBtn && hasMore) moreBtn.disabled = false; });
   }
 
   /* One field: a person writes what they are interested in, and the page works
@@ -583,7 +588,21 @@
     var words = keywords(raw);
     return { kind: 'topic', value: words.join(' '), words: words, sentence: raw.split(/\s+/).length > words.length };
   }
+  /* The interpret line said "Searching for: ..." and stayed in that tense after the
+     records arrived, so a finished search looked like it was still running. The same
+     sentence moves to the past tense once results are on screen, and back to the
+     present tense on the next search. */
+  var lastPlan = null;
+  function settleInterpret(state) {
+    if (!elInterpret || !lastPlan || !lastPlan.value) return;
+    if (lastPlan.kind === 'doi' || lastPlan.kind === 'patent') return;
+    var line = fmt(L('iv_interp_done', 'Searched for: {s}'), { s: lastPlan.value });
+    if (lastPlan.sentence) line += ' · ' + L('iv_from_sentence', 'the words that carry meaning from what you wrote');
+    elInterpret.textContent = line;
+    elInterpret.setAttribute('data-state', state);
+  }
   function explain(plan) {
+    lastPlan = plan;
     if (!elInterpret) return;
     if (plan.kind === 'patent') {
       elInterpret.textContent = L('iv_patent', 'That looks like a patent number. Patents are not searched on this page; open it in the register instead.');
@@ -602,7 +621,7 @@
     elInterpret.setAttribute('data-state', 'ok');
   }
 
-  function search() {
+  function search(keepSelection) {
     var p = readParams();
     if (!p.q) { say(statusEl, L('need', 'Type a topic, a sentence, a DOI or a link.'), 'error'); q.focus(); return; }
     if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
@@ -612,7 +631,7 @@
     if (plan.kind === 'doi') { p.q = plan.value; }
     else if (plan.value) { p.q = plan.value; }
     lastParams = p;
-    picked = {};
+    if (keepSelection !== true) picked = {};
     setHash(p);
     run(1);
   }
@@ -633,10 +652,11 @@
     /* Re-run with the options gone but the selection kept: clearing a date is not
        a reason to throw away the records someone ticked. */
     if (q.value.trim()) {
-      var p = readParams();
-      lastParams = p; setHash(p); run(1);
+      search(true);
       return;
     }
+    ++seq; if (ctrl) ctrl.abort(); if (timer) { clearTimeout(timer); timer = null; }
+    runBtn.disabled = false; lastParams = null; explain({kind:'topic',value:''});
     papers = []; sources = []; picked = {}; hasMore = false; page = 0; futureDropped = 0; dateDropped = 0; noDateDropped = 0;
     listEl.innerHTML = ''; if (srcEl) srcEl.innerHTML = ''; if (moreBtn) moreBtn.hidden = true;
     say(statusEl, ''); paintSelection(); setHash({ q: '', mode: '', from: '', cut: '', type: '', sort: 'rel' });

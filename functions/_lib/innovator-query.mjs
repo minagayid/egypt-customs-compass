@@ -27,7 +27,10 @@ export function normalizeKeywords(value) {
 export function normalizeDate(value) {
   if (value === '' || value == null) return '';
   if (typeof value !== 'string') return null;
-  if (/^\d{4}$/.test(value)) return value;
+  if (/^\d{4}$/.test(value)) {
+    const year = Number(value);
+    return year >= 1000 && year <= 2200 ? value : null;
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const [y, m, d] = value.split('-').map(Number);
   if (y < 1000 || y > 2200 || m < 1 || m > 12 || d < 1) return null;
@@ -35,11 +38,16 @@ export function normalizeDate(value) {
   return value;
 }
 
+// Compare a year-only request to the whole calendar year, not a string prefix.
+export function fullDateBound(date, edge) {
+  return /^\d{4}$/.test(date || '') ? `${date}-${edge === 'start' ? '01-01' : '12-31'}` : date;
+}
+
 /** A bounded, ordered date range, or null when a bound is malformed or reversed. */
 export function normalizeRange(from, to) {
   const a = normalizeDate(from);
   const b = normalizeDate(to);
   if (a === null || b === null) return null;
-  if (a && b && a > b) return null;
+  if (a && b && fullDateBound(a, 'start') > fullDateBound(b, 'end')) return null;
   return { from: a, to: b };
 }

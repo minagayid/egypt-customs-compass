@@ -738,7 +738,7 @@ _inn_notes[1][1].extend(['Die Skizze eines Konzepts ist erläuternd: nicht maßs
 _inn_notes[2][1][0] = 'Crossref-REST-API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, und OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Keine der beiden verlangt einen Schlüssel oder eine Karte.'
 _inn_notes[2][1].append('Der Volltext kommt aus der Volltext-API von Europe PMC, wenn eine Open-Access-Kopie existiert; sonst wird nur die Zusammenfassung gelesen, und die Seite sagt, was gelesen wurde.')
 I18N['innovator'].update(dict(
-    iv_interp='Suche nach: {s}',
+    iv_interp='Suche nach: {s}', iv_interp_done='Gesucht nach: {s}',
     iv_from_sentence='die bedeutungstragenden Wörter aus Ihrem Text',
     iv_doi='Das ist ein DOI. Sein Eintrag wird geöffnet: {s}',
     iv_patent='Das sieht nach einer Patentnummer aus. Patente werden hier nicht durchsucht; öffnen Sie sie im Register.',

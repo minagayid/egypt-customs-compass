@@ -10,7 +10,7 @@
  * the page says so rather than dressing a paper result as a patent result.
  */
 
-import { normalizeKeywords, normalizeRange } from './innovator-query.mjs';
+import { fullDateBound, normalizeDate, normalizeKeywords, normalizeRange } from './innovator-query.mjs';
 
 const REQUEST_MS = 9000;
 export const DEFAULT_PER_PAGE = 50;
@@ -92,8 +92,8 @@ export function validatePaperSearch(body) {
 export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
   const url = new URL('https://api.crossref.org/works');
   const filters = [];
-  if (from) filters.push(`from-pub-date:${from}`);
-  if (to) filters.push(`until-pub-date:${to}`);
+  if (from) filters.push(`from-pub-date:${fullDateBound(from, 'start')}`);
+  if (to) filters.push(`until-pub-date:${fullDateBound(to, 'end')}`);
   if (type) filters.push(`type:${type}`);
   url.search = new URLSearchParams({
     'query.bibliographic': query,
@@ -113,9 +113,8 @@ export function openAlexUrl({ query, from, to, page, perPage, sort, type }) {
   const filters = [];
   // OpenAlex wants a full date; a year alone is widened to its first and last day
   // rather than sent as-is, which it rejects.
-  const day = (value, edge) => (/^\d{4}$/.test(value) ? `${value}-${edge === 'start' ? '01-01' : '12-31'}` : value);
-  if (from) filters.push(`from_publication_date:${day(from, 'start')}`);
-  if (to) filters.push(`to_publication_date:${day(to, 'end')}`);
+  if (from) filters.push(`from_publication_date:${fullDateBound(from, 'start')}`);
+  if (to) filters.push(`to_publication_date:${fullDateBound(to, 'end')}`);
   // OpenAlex spells a few types differently from Crossref; map or drop the filter.
   const mapped = { 'journal-article': 'article', 'posted-content': 'preprint', 'report': 'report', 'dissertation': 'dissertation' }[type] || type;
   if (mapped && OPENALEX_TYPES.has(mapped)) filters.push(`type:${mapped}`);
@@ -143,7 +142,7 @@ export function arxivUrl({ query, page, perPage, from, to, sort, mode }) {
   const parts = words.map((w) => `${field}:${w}`);
   if (from || to) {
     const stamp = (d, tail) => `${String(d).replace(/-/g, '')}${tail}`;
-    parts.push(`submittedDate:[${stamp(from || '1991-01-01', '0000')} TO ${stamp(to || '2100-12-31', '2359')}]`);
+    parts.push(`submittedDate:[${stamp(fullDateBound(from, 'start') || '1991-01-01', '0000')} TO ${stamp(fullDateBound(to, 'end') || '2100-12-31', '2359')}]`);
   }
   const params = {
     search_query: parts.length ? parts.join(' AND ') : 'all:*',
@@ -306,23 +305,51 @@ async function openAlexPage(params, fetcher) {
 
 /** A publication year more than a year ahead is a registry error, not a date. */
 const PLAUSIBLE_AHEAD = 1;
-/* The date window a person chose, applied to every row whatever its provider did.
-   Inclusive at both ends; a row with no date cannot be placed and is counted apart. */
+// Treat year/month precision as intervals; only proven-in-window records pass.
+function publishedInterval(date) {
+  const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(String(date || ''));
+  if (!m || normalizeDate(m[1]) == null) return null;
+  if (m[3]) return normalizeDate(m[0]) ? [m[0], m[0]] : null;
+  if (!m[2]) return [fullDateBound(m[0], 'start'), fullDateBound(m[0], 'end')];
+  const month = Number(m[2]);
+  if (month < 1 || month > 12) return null;
+  const lastDay = new Date(Date.UTC(Number(m[1]), month, 0)).getUTCDate();
+  return [`${m[0]}-01`, `${m[0]}-${lastDay}`];
+}
+
+/** Inclusive bounds. Missing or ambiguous dates cannot prove cutoff eligibility. */
 export function applyDateWindow(rows, { from, to } = {}) {
-  const windowed = Boolean(from || to);
-  if (!windowed) return { rows, dateDropped: 0, noDateDropped: 0 };
-  const inside = (row) => {
-    const d = String(row.date || '');
-    if (!d) return false;
-    if (from && d < from) return false;
-    if (to && d > to) return false;
-    return true;
-  };
-  return {
-    rows: rows.filter(inside),
-    dateDropped: rows.filter((r) => r.date && !inside(r)).length,
-    noDateDropped: rows.filter((r) => !r.date).length,
-  };
+  if (!from && !to) return { rows, dateDropped: 0, noDateDropped: 0, impreciseDateDropped: 0 };
+  const lower = fullDateBound(from, 'start');
+  const upper = fullDateBound(to, 'end');
+  const kept = [];
+  let dateDropped = 0;
+  let noDateDropped = 0;
+  let impreciseDateDropped = 0;
+  for (const row of rows) {
+    const interval = publishedInterval(row.date);
+    if (!interval) { noDateDropped += 1; continue; }
+    const [start, end] = interval;
+    if ((!lower || start >= lower) && (!upper || end <= upper)) {
+      kept.push(row);
+    } else {
+      dateDropped += 1;
+      if (start !== end && (!lower || end >= lower) && (!upper || start <= upper)) {
+        impreciseDateDropped += 1;
+      }
+    }
+  }
+  return { rows: kept, dateDropped, noDateDropped, impreciseDateDropped };
+}
+
+// Don't match Latin 'solar' within 'solarium'. Spaces are not reliable word
+// delimiters for compact East Asian text, so preserve substring search there.
+const lexemes = (value) => String(value || '').normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) || [];
+const compact = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+function includesTitleWords(title, query) {
+  const canonical = String(title || '').normalize('NFKC').toLowerCase();
+  const words = new Set(lexemes(canonical));
+  return lexemes(query).every((word) => words.has(word) || (compact.test(word) && canonical.includes(word)));
 }
 
 export function futureDated(row, now = new Date()) {
@@ -403,13 +430,8 @@ export async function searchPapers(params, fetcher = fetch) {
   /* Title mode has to change what is returned, not only what is asked for. A provider
      that matches the term in an abstract still returns the record, so the filter is
      applied to the rows as well as to the query. */
-  const titleTokens = params.mode === 'title'
-    ? String(params.query || '').toLowerCase().split(/\s+/).filter(Boolean) : [];
-  const titled = titleTokens.length
-    ? window.rows.filter((row) => {
-      const title = String(row.title || '').toLowerCase();
-      return titleTokens.every((tok) => title.includes(tok));
-    })
+  const titled = params.mode === 'title'
+    ? window.rows.filter((row) => includesTitleWords(row.title, params.query))
     : window.rows;
   const titleDropped = window.rows.length - titled.length;
   const finalRows = titled;
@@ -427,6 +449,7 @@ export async function searchPapers(params, fetcher = fetch) {
     futureDropped,
     dateDropped,
     noDateDropped,
+    impreciseDateDropped: window.impreciseDateDropped,
     titleDropped,
     hasMore: !bothFailed && (finalRows.length === params.perPage
       || cr.source.count > params.page * params.perPage

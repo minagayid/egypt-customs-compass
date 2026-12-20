@@ -736,7 +736,7 @@ _inn_notes[1][1].extend(['Схема концепции пояснительна
 _inn_notes[2][1][0] = 'REST API Crossref, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, и OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Ни один не требует ключа или карты.'
 _inn_notes[2][1].append('Полный текст берётся из API полного текста Europe PMC, когда есть открытая копия; иначе читается только аннотация, и страница говорит, что именно прочитано.')
 I18N['innovator'].update(dict(
-    iv_interp='Ищем: {s}',
+    iv_interp='Ищем: {s}', iv_interp_done='Искали: {s}',
     iv_from_sentence='смысловые слова из вашего текста',
     iv_doi='Это DOI. Открываем его запись: {s}',
     iv_patent='Похоже на номер патента. Патенты здесь не ищутся; откройте его в реестре.',

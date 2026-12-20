@@ -62,7 +62,7 @@ test('each provider gets its own URL: date bounds, type mapping, sort mapping an
   assert.equal(cr.searchParams.get('query.bibliographic'), 'solar cleaning');
   assert.equal(cr.searchParams.get('rows'), '100');
   assert.equal(cr.searchParams.get('offset'), '200');
-  assert.equal(cr.searchParams.get('filter'), 'from-pub-date:2015,until-pub-date:2023,type:posted-content');
+  assert.equal(cr.searchParams.get('filter'), 'from-pub-date:2015-01-01,until-pub-date:2023-12-31,type:posted-content');
   assert.equal(cr.searchParams.get('sort'), 'is-referenced-by-count');
 
   const oa = openAlexUrl(params);

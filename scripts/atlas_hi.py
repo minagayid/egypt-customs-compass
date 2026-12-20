@@ -736,7 +736,7 @@ _inn_notes[1][1].extend(['धारणा का आरेख दृष्टा
 _inn_notes[2][1][0] = 'Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, और OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>। किसी के लिए कुंजी या कार्ड नहीं चाहिए।'
 _inn_notes[2][1].append('पूरा पाठ Europe PMC के पूर्ण-पाठ API से आता है जब खुली पहुँच प्रति मौजूद हो; वरना केवल सार पढ़ा जाता है, और पृष्ठ बताता है कि क्या पढ़ा गया।')
 I18N['innovator'].update(dict(
-    iv_interp='खोज: {s}',
+    iv_interp='खोज: {s}', iv_interp_done='खोजा: {s}',
     iv_from_sentence='आपके लिखे से अर्थ रखने वाले शब्द',
     iv_doi='यह एक DOI है। इसका रिकॉर्ड खोल रहे हैं: {s}',
     iv_patent='यह पेटेंट संख्या जैसा लगता है। यहाँ पेटेंट नहीं खोजे जाते; इसे रजिस्टर में खोलें।',

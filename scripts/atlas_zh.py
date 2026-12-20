@@ -736,7 +736,7 @@ _inn_notes[1][1].extend(['概念的示意图只是示意：不按比例，也不
 _inn_notes[2][1][0] = 'Crossref REST API，<a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>，以及 OpenAlex，<a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>。两者都不需要密钥或银行卡。'
 _inn_notes[2][1].append('有开放获取副本时，全文来自 Europe PMC 的全文 API；否则只读取摘要，页面会说明读的是哪一种。')
 I18N['innovator'].update(dict(
-    iv_interp='正在检索：{s}',
+    iv_interp='正在检索：{s}', iv_interp_done='已检索：{s}',
     iv_from_sentence='从你写的内容中提取的有意义的词',
     iv_doi='这是一个 DOI。正在打开它的记录：{s}',
     iv_patent='这看起来像专利号。本页不检索专利；请在注册库中打开它。',

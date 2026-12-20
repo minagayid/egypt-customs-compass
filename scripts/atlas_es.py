@@ -737,7 +737,7 @@ _inn_notes[1][1].extend(['El esquema de un concepto es ilustrativo: no a escala 
 _inn_notes[2][1][0] = 'API REST de Crossref, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, y OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Ninguna pide clave ni tarjeta.'
 _inn_notes[2][1].append('El texto completo viene de la API de texto completo de Europe PMC cuando existe una copia de acceso abierto; si no, solo se lee el resumen, y la página dice cuál leyó.')
 I18N['innovator'].update(dict(
-    iv_interp='Buscando: {s}',
+    iv_interp='Buscando: {s}', iv_interp_done='Buscado: {s}',
     iv_from_sentence='las palabras con significado de lo que escribiste',
     iv_doi='Eso es un DOI. Abriendo su registro: {s}',
     iv_patent='Eso parece un número de patente. Aquí no se buscan patentes; ábrelo en el registro.',
