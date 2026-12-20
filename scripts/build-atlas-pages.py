@@ -284,8 +284,11 @@ def demo_customs(t, lang):
     <script src="/site/customs-photo.js?v={V}" defer></script>
     <div class="searchrow">
       <button class="btn" id="cc-ask-go" type="button">{t['ask_go']}</button>
+      <input type="file" id="cc-ask-photo" accept="image/*" hidden>
+      <button class="btn" id="cc-ask-photo-btn" type="button">{t['ask_photo']}</button>
     </div>
     <p class="hint" id="cc-ask-hint">{t['ask_hint']}</p>
+    <p class="hint" id="cc-ask-photo-hint" hidden>{t['ask_photo_hint']}</p>
     <div id="cc-answer" hidden>
       <p class="status" id="cc-answer-status" role="status" aria-live="polite"></p>
       <div id="cc-a-confirm" hidden>
@@ -654,6 +657,8 @@ PROJECTS = [
         ask_label='What are you importing?',
         ask_ph='A code, a link, or the product in your own words — for example: wireless earbuds, 40 dollars, from China',
         ask_go='Read it',
+        ask_photo='Upload a photo',
+        ask_photo_hint='A photo cannot show what the goods are made of.',
         ask_hint='One box. A code, a product link or a description in words. It reads what you wrote and shows the published rate for that line, and for Egypt the customs value from what you enter. The duty itself comes from the declaration and the assessment, not from this page.',
         ask_line='Tariff line',
         ask_desc='Published description',
@@ -723,6 +728,8 @@ PROJECTS = [
         ask_label='بتستورد إيه؟',
         ask_ph='كود، أو لينك، أو وصف المنتج بكلامك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
         ask_go='اقراها',
+        ask_photo='ارفع صورة',
+        ask_photo_hint='الصورة مش هتوضح اللي البضاعة مصنوعة منه.',
         ask_hint='خانة واحدة. كود، أو لينك منتج، أو وصف بكلامك. بيقرا اللي كتبته وبيعرض السعر المنشور للبند، ولمصر بيحسب القيمة الجمركية من اللي بتدخله. الجمارك نفسها بتتحدد من الإقرار والتقييم، مش من الصفحة دي.',
         ask_line='البند الجمركي',
         ask_desc='الوصف المنشور',
@@ -1458,6 +1465,8 @@ I18N['customs']['en'].update(dict(
     ask_label='What are you importing?',
     ask_ph='A code, a link, or the product in your own words — for example: wireless earbuds, 40 dollars, from China',
     ask_go='Read it',
+    ask_photo='Upload a photo',
+    ask_photo_hint='A photo cannot show what the goods are made of.',
     ask_hint='One box. A code, a product link or a description in words. It reads what you wrote and shows the published rate for that line, and for Egypt the customs value from what you enter. The duty itself comes from the declaration and the assessment, not from this page.',
     ask_line='Tariff line',
     ask_desc='Published description',
@@ -1524,6 +1533,8 @@ I18N['customs']['ar'].update(dict(
     ask_label='بتستورد إيه؟',
     ask_ph='كود، أو لينك، أو وصف المنتج بكلامك — مثلاً: سماعات بلوتوث، 40 دولار، من الصين',
     ask_go='اقراها',
+    ask_photo='ارفع صورة',
+    ask_photo_hint='الصورة مش هتوضح اللي البضاعة مصنوعة منه.',
     ask_hint='خانة واحدة. كود، أو لينك منتج، أو وصف بكلامك. بيقرا اللي كتبته وبيعرض السعر المنشور للبند، ولمصر بيحسب القيمة الجمركية من اللي بتدخله. الجمارك نفسها بتتحدد من الإقرار والتقييم، مش من الصفحة دي.',
     ask_line='البند الجمركي',
     ask_desc='الوصف المنشور',
