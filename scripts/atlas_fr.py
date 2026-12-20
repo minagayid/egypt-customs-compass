@@ -18,7 +18,7 @@ CTA = {'homzdoctor': ('Ouvrir le service de dossiers', 'Connexion soignant'),
        'procad': ('Deux radiographies vers une forme',)}
 
 HOME = dict(title='Atlas Workbench · six projets sur un même établi',
-  desc='Six projets : cinq outils qui font leur travail dans la page (recherche Crossref, fiches de protéines UniProt, recueil de cas structuré, visionneuse de formes 3D, feuille de travail sur le tarif douanier égyptien) et un sixième, Denta Loop, qui dit être une coquille précoce.',
+  desc='Six projets : cinq outils qui font leur travail dans la page (recherche Crossref, fiches de protéines UniProt, recueil de cas structuré, visionneuse de formes 3D, feuille de travail sur le tarif douanier égyptien) et un sixième, DentaLoop, qui dit être une coquille précoce.',
   h1='Six projets, tous à leurs débuts, sur un même établi.',
   lede='Chercher dans un registre, lire une fiche, faire le calcul. Chacun travaille dans la page, avec sa source et ses limites à l’écran.',
   p1='<b>3</b> sources publiques en direct', p2='{NLANGS} langues',
@@ -39,7 +39,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche d’antériorité'
   eyebrow='État de la technique', h1='Innovator',
   lede='Chercher dans tout le registre Crossref, 189 934 018 notices lors de la vérification du 16 décembre 2026, depuis cette page, resserrer la liste par date de publication et garder l’essentiel dans un dossier que vous pouvez emporter.',
   tags=['Données en direct'],
-  t=dict(demo_title='Recherche d’antériorité', q_label='Sujet ou titre', q_ph='passive cooling buildings',
+  t=dict(demo_title='Recherche d’antériorité', q_label='Sujet ou titre', q_ph='bâtiments à refroidissement passif',
      cut_label='Publié jusqu’au', from_label='Publié depuis', optional='facultatif',
      examples='Recherches d’exemple', ex1='Refroidissement passif', ex2='Emballages papier', ex3='Salissure des panneaux solaires',
      search='Chercher', clear='Effacer', iv_field_note='Ce texte reste sur cette page et dans votre navigateur. Il ne part jamais vers les registres de recherche, seuls vos mots de recherche le font, et rien n est conserve sur le serveur. Le seul endroit ou il va est le modele, apres avoir coche la case.', iv_disclose='Avant que quoi que ce soit ne quitte cette page : les titres et DOI des notices cochees, votre question et le texte du champ partent vers Cloudflare Workers AI via la passerelle de ce compte. Rien d autre.', iv_consent='Je comprends ce qui est envoye',
@@ -190,7 +190,7 @@ PROJECTS['procad'] = dict(name='ProCAD', cat='Visionneuse de formes 3D',
      reset='Réinitialiser la vue et la coupe', spin='Rotation automatique', hint='Faites glisser pour tourner, pincez ou utilisez le curseur pour zoomer.',
      slice_label='Hauteur de coupe', slice_exact='Ou saisir une hauteur en mm',
      slice_area='Aire de la coupe', slice_perim='Périmètre de la coupe', slice_wd='Largeur × profondeur à la coupe',
-     closed_label='Maillage', units_label='Unités', units='millimètres supposés — un STL ne porte pas d’unité', export='Télécharger les mesures',
+     closed_label='Maillage', units_label='Unités', units='millimètres supposés — un STL ne porte pas d’unité', export='Télécharger les mesures', export_why='L’exemple est un exemple calculé, pas une mesure de votre fichier. Ouvrez votre propre maillage et le téléchargement apparaît.',
      section_label='la coupe, vue de dessus', section_alt='La section du maillage à la hauteur choisie, vue de dessus',
      svg='Télécharger la section en SVG',
      file_label='Ouvrir votre propre maillage', file_hint='Un fichier .stl ou .obj est lu dans ce navigateur et jamais téléversé.',
@@ -528,7 +528,7 @@ I18N['homzdoctor'].update(dict(
 ))
 
 # The hub names the sixth project and says what it is: an early shell.
-HOME.update(dict(sixth="Un sixième projet, Denta Loop, est une coquille précoce et le dit : le rendu est réel, la chaîne de traitement n’est pas encore construite. <a href=\"/fr/dentaloop/\">Ouvrir Denta Loop</a>."))
+HOME.update(dict(sixth="Un sixième projet, DentaLoop, est une coquille précoce et le dit : le rendu est réel, la chaîne de traitement n’est pas encore construite. <a href=\"/fr/dentaloop/\">Ouvrir DentaLoop</a>."))
 
 # The Innovator claims panel is built on feat/innovator-groq. Its strings sit in
 # the same dict as the rest of the page, so the panel is translated the day it lands.
@@ -887,3 +887,4 @@ I18N['innovator'].update(dict(cc_evidence_none='Cochez une notice pour voir les 
 I18N['innovator'].update(dict(iv_disclose_short='Rien n’a été envoyé. Lisez ci-dessus ce qui quitterait cette page, puis cochez la case.'))
 
 I18N['innovator'].update(dict(cc_model_timeout='Le modele n a pas repondu a temps, rien n a ete ecrit. Vos notices restent cochees ; relancez.', cc_model_failed='Le modele a echoue pendant la redaction, rien n a ete ecrit. Relancez.'))
+I18N['innovator'].update(dict(tk_need_text='Écrivez d’abord une question, puis envoyez-la.'))

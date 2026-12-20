@@ -27,11 +27,28 @@
     tabBtns.forEach(function (b) {
       var on = b.id === 'iv-tab-' + name;
       b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
     });
     Object.keys(panes).forEach(function (k) { if (panes[k]) panes[k].hidden = (k !== name); });
   }
-  tabBtns.forEach(function (b) {
+  tabBtns.forEach(function (b, i) {
     b.addEventListener('click', function () { showTab(b.id.replace('iv-tab-', '')); });
+    b.addEventListener('keydown', function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      var next;
+      var rtl = getComputedStyle(b).direction === 'rtl';
+      switch (event.key) {
+        case 'Home': next = 0; break;
+        case 'End': next = tabBtns.length - 1; break;
+        case 'ArrowLeft': next = i + (rtl ? 1 : -1); break;
+        case 'ArrowRight': next = i + (rtl ? -1 : 1); break;
+        default: return;
+      }
+      event.preventDefault();
+      var target = tabBtns[(next + tabBtns.length) % tabBtns.length];
+      showTab(target.id.replace('iv-tab-', ''));
+      target.focus();
+    });
   });
 
   if (!q) return;
@@ -1242,7 +1259,14 @@
 
   function send() {
     var text = (input.value || '').trim();
-    if (!text || busy) return;
+    /* An empty box used to do nothing at all: no message, no focus, no reason.
+       Say what is missing and put the cursor where the person has to type. */
+    if (!text) {
+      say(statusEl, L('tk_need_text', 'Type a question first, then send.'), 'warn');
+      input.focus();
+      return;
+    }
+    if (busy) return;
     /* The chat sends the ticked records and the question to the model, so it asks the
        same question the studio does, and it keeps its own copy of the check: the panes
        are separate closures and a helper defined in one does not exist in the other. */

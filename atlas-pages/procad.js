@@ -250,7 +250,16 @@
     put('pc-slice-perim', n1(res.perimeter));
     put('pc-slice-wd', res.loops.length ? n1(res.width) + ' × ' + n1(res.depth) : '–');
     var badge = document.getElementById('pc-section-badge');
-    if (badge) badge.textContent = L('section_at', 'section at') + ' ' + n1(hmm) + ' mm' + (state.sliceNote ? ' \u00b7 ' + state.sliceNote : '');
+    if (badge) {
+      /* "4.3 mm" flipped to "mm 4.3" in Arabic: the number and the unit are two
+         bidi runs, and an RTL paragraph puts the unit first. One <bdi> keeps them
+         in reading order without touching the Arabic around them. */
+      badge.textContent = L('section_at', 'section at') + ' ';
+      var bdi = document.createElement('bdi');
+      bdi.textContent = n1(hmm) + ' mm';
+      badge.appendChild(bdi);
+      if (state.sliceNote) badge.appendChild(document.createTextNode(' \u00b7 ' + state.sliceNote));
+    }
     drawSection();
     var exact = document.getElementById('pc-slice-mm');
     if (exact && document.activeElement !== exact) exact.value = hmm.toFixed(1);
@@ -810,6 +819,8 @@
     var exp = document.getElementById('pc-export');
     var svg = document.getElementById('pc-svg');
     if (exp) { if (busy || !real) exp.setAttribute('disabled', ''); else exp.removeAttribute('disabled'); }
+    var why = document.getElementById('pc-export-why');
+    if (why) why.hidden = Boolean(real);
     if (svg) { if (busy) svg.setAttribute('disabled', ''); else svg.removeAttribute('disabled'); }
   }
   function downloads(on) { syncDownloads(!on); }

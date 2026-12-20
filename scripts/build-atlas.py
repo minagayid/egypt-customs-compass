@@ -301,7 +301,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                 prefix = '/ar' if first == 'ar' else ''
                 label = 'الدخول' if first == 'ar' else 'Sign in'
                 chip = f'<a class="chip-link" id="nav-signin" href="{prefix}/dentaloop/account/" hidden>{label}</a>'
-                content = content.replace('</div></header>', chip + '</div></header>', 1)
+                content = content.replace('</details>', '</details>' + chip, 1)
                 content = content.replace('</head>', f'<script src="/site/signin.js?v={version}" defer></script></head>', 1)
             z.writestr(name, content)
         else:

@@ -30,8 +30,8 @@ def demo_innovator(t):
     return f'''
 <nav class="iv-tabs" role="tablist" aria-label="{t['tabs_label']}">
   <button class="iv-tabbtn" type="button" role="tab" id="iv-tab-sources" aria-controls="iv-pane-sources" aria-selected="true">{t['tab_sources']}</button>
-  <button class="iv-tabbtn" type="button" role="tab" id="iv-tab-chat" aria-controls="iv-pane-chat" aria-selected="false">{t['tab_chat']}</button>
-  <button class="iv-tabbtn" type="button" role="tab" id="iv-tab-studio" aria-controls="iv-pane-studio" aria-selected="false">{t['tab_studio']}</button>
+  <button class="iv-tabbtn" type="button" role="tab" id="iv-tab-chat" tabindex="-1" aria-controls="iv-pane-chat" aria-selected="false">{t['tab_chat']}</button>
+  <button class="iv-tabbtn" type="button" role="tab" id="iv-tab-studio" tabindex="-1" aria-controls="iv-pane-studio" aria-selected="false">{t['tab_studio']}</button>
 </nav>
 <div class="iv-pane" id="iv-pane-chat" role="tabpanel" aria-labelledby="iv-tab-chat" hidden>
 <p class="status" id="tk-mode" role="status" aria-live="polite"></p>
@@ -219,6 +219,7 @@ def demo_procad(t):
     <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
     <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">{t['spin']}</button>
   </div>
+  <p class="fine" id="pc-export-why" hidden>{t['export_why']}</p>
   <details class="adv">
     <summary>{t['more']} <span class="adv-note">{t['more_note']}</span></summary>
     <div class="adv-body">
@@ -460,7 +461,7 @@ PROJECTS = [
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
      ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في تلات سجلات بحث مجانية، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
      eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في Crossref و OpenAlex من خانة واحدة، ١٨٩٬٩٣٤٬٠١٨ سجل في Crossref وقت الفحص في ١٦ ديسمبر ٢٠٢٦، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في تلاتة لخمسة أفكار بخطوات تنفيذ.',
-     tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='passive cooling buildings', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
+     tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='مباني بتبريد سلبي', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='النص ده بيفضل في الصفحة وفي المتصفح بتاعك. مش بيتبعت لمسجلات البحث، اللي بيتبعت بس كلمات البحث، ومفيش حاجة بتتخزن على السيرفر. المكان الوحيد اللي بيروح له هو الموديل، بعد ما تأشّر على الخانة تحت.', iv_disclose='قبل أي حاجة تخرج من الصفحة: عناوين السجلات وDOIs اللي أشّرت عليها، وسؤالك، ونص الخانة بيروحوا لـ Cloudflare Workers AI عن طريق بوابة الحساب ده. مفيش حاجة تانية بتخرج.', iv_consent='فاهم اللي بيتبعت',
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
         type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
@@ -600,7 +601,7 @@ PROJECTS = [
         zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
         reset='Reset view and slice', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
         slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
-        closed_label='Mesh', units_label='Units', units='millimetres assumed — an STL carries no units', export='Download measurements',
+        closed_label='Mesh', units_label='Units', units='millimetres assumed — an STL carries no units', export='Download measurements', export_why='The example is a worked example, not a measurement of your file. Open your own mesh and the download appears.',
         section_label='the cut, from above', section_alt='The cross-section of the mesh at the chosen height, seen from above',
         svg='Download the section as SVG',
         file_label='Open your own mesh', file_hint='An .stl or .obj file is read in this browser and never uploaded.', example='Use the example',
@@ -623,7 +624,7 @@ PROJECTS = [
         zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
         reset='أعد الضبط للعرض والقطع', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
         slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
-        closed_label='المجسم', units_label='الوحدة', units='افتراض المليمتر — ملف STL مفيهوش وحدة', export='نزّل القياسات',
+        closed_label='المجسم', units_label='الوحدة', units='افتراض المليمتر — ملف STL مفيهوش وحدة', export='نزّل القياسات', export_why='المثال ده مثال محلول، مش قياس لملفك. افتح ملفك والتحميل هيظهر.',
         section_label='القطع من فوق', section_alt='مقطع المجسم على الارتفاع المختار، من فوق',
         svg='نزّل القطع SVG',
         file_label='افتح شكل من عندك', file_hint='ملف stl أو obj بيتقرا في المتصفح ومبيترفعش لأي مكان.', example='استخدم المثال',
@@ -949,7 +950,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="{t['theme']}" title="{t['theme']}">{I['moon']}{I['sun']}</button>
   </div>
 </div>
-<nav class="navbar" aria-label="{t['projects']}"><div class="wrap"><ul>{nav}</ul></div></nav></header>
+<nav class="navbar atlas-project-nav" aria-label="{t['projects']}"><div class="wrap"><ul>{nav}</ul></div></nav></header>
 <main id="main" tabindex="-1">
 {body}
 </main>
@@ -978,9 +979,9 @@ HOME = {
    n2='<strong>No patent search.</strong> Patent registers need a registered API key, so Innovator links to the public register and says so.',
    n3='<strong>No account needed.</strong> Every tool works without signing in, and nothing here takes payment. The clinician review page is the one exception: it keeps a clinician account and the cases sent to it, and cases expire after 120 days.',
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
-   sixth=''),
+   sixth='A sixth project, DentaLoop, is an early shell and says so: the render is real, the production line is not built yet. <a href="/dentaloop/">Open DentaLoop</a>.'),
  'ar': dict(title='Atlas Workbench · ستة مشاريع على منضدة واحدة',
-   desc='ستة مشاريع: خمس أدوات بتعمل شغلها جوه الصفحة، بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية، وسادس، Denta Loop، بيقول إنه لسه بدري.',
+   desc='ستة مشاريع: خمس أدوات بتعمل شغلها جوه الصفحة، بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية، وسادس، DentaLoop، بيقول إنه لسه بدري.',
    h1='ستة مشاريع، كلها لسه بدري، وكلها على منضدة واحدة.',
    lede='دوّر في سجل، اقرا سجل، اعمل الحسبة. كلها شغالة جوه الصفحة، والمصدر والحدود ظاهرين على الشاشة.',
    p1='<b>٣</b> مصادر عامة شغالة', p2='{NLANGS} لغات',
@@ -993,7 +994,7 @@ HOME = {
    n2='<strong>مفيش بحث براءات.</strong> سجلات البراءات محتاجة مفتاح API مسجّل، فـ Innovator بتحيل على السجل العام وبتقول كده.',
    n3='<strong>مفيش حساب مطلوب.</strong> كل الأدوات شغالة من غير تسجيل دخول، ومفيش دفع في أي مكان. الاستثناء الوحيد صفحة مراجعة الدكتور: بتحتفظ بحساب الدكتور والحالات اللي بتبعت لها، والحالات بتتمسح بعد ١٢٠ يوم.',
    n4='<strong>مفيش صلة حكومية.</strong> Atlas Workbench مش تابع لمصلحة الجمارك المصرية ولا لأي جهة عامة تانية.',
-   sixth='فيه مشروع سادس، Denta Loop، نسخة أولية وبيقول كده: الرندر حقيقي، لكن خط الإنتاج نفسه لسه مش مبني. <a href="/ar/dentaloop/">افتح Denta Loop</a>.')}
+   sixth='فيه مشروع سادس، DentaLoop، نسخة أولية وبيقول كده: الرندر حقيقي، لكن خط الإنتاج نفسه لسه مش مبني. <a href="/ar/dentaloop/">افتح DentaLoop</a>.')}
 
 def home_page(lang):
     h = HOME[lang]; pre = pref(lang)
@@ -1011,7 +1012,7 @@ def home_page(lang):
     if lang in ('en', 'ar'):
         rows += f'''<li><a href="{pre}/dentaloop/">
   <span class="ico">{I['arrow']}</span>
-  <span class="tl-main"><b>Denta Loop</b><small>{'Dental lab loop' if lang == 'en' else 'حلقة معمل الأسنان'}</small></span>
+  <span class="tl-main"><b>DentaLoop</b><small>{'Dental lab loop' if lang == 'en' else 'حلقة معمل الأسنان'}</small></span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
     body = f'''<div class="wrap">
@@ -2129,6 +2130,7 @@ I18N['innovator']['en'].update(dict(tk_grounded_one='Grounded in the 1 record yo
 I18N['innovator']['en'].update(dict(tk_grounded='Grounded in the {n} records you ticked ({s}).', tk_general='General conversation: no records ticked, so nothing here is grounded in a source. Tick records in Sources to ground it.', tk_no_register='register not given', type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint'))
 I18N['innovator']['en'].update(dict(tk_cited='From the records you ticked: '))
 I18N['innovator']['en'].update(dict(tk_clear='Clear', tk_cleared='Cleared. Start again in your own words.'))
+I18N['innovator']['en'].update(dict(tk_need_text='Type a question first, then send.'))
 I18N['innovator']['en'].update(dict(none_but_failed='No records came back, and {n} of the sources did not answer: {list}. This is not a statement that nothing exists.', reason_rate_limited='out of its free daily budget', reason_timeout='too slow to answer', reason_upstream='answered with an error', reason_request='could not be reached', reason_unknown='no answer'))
 I18N['innovator']['en'].update(dict(tk_no_model='The model is not bound to this deployment, so nothing was written.', tk_model_failed='The model call failed, so nothing was written.', tk_incomplete_detail='The answer came back short: {parts} parts and {steps} build steps, and at least 3 parts and 6 steps are needed.', tk_unreadable='The model answered in a shape this page cannot read.'))
 I18N['innovator']['en'].update(dict(cc_img_retry='Draw this picture', cc_img_queue='The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.'))
@@ -2140,6 +2142,7 @@ I18N['innovator']['ar'].update(dict(tk_grounded_one='مبني على سجل وا
 I18N['innovator']['ar'].update(dict(tk_grounded='مبني على {n} سجل أشّرت عليهم ({s}).', tk_general='محادثة عامة: مفيش سجلات متأشرة، فمفيش حاجة هنا مبنية على مصدر. أشّر على سجلات في المصادر عشان تبقى مبنية على مصدر.', tk_no_register='السجل مش محدد', type_journal='مقالة في مجلة', type_proc='ورقة مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية'))
 I18N['innovator']['ar'].update(dict(tk_cited='من السجلات اللي أشّرت عليها: '))
 I18N['innovator']['ar'].update(dict(tk_clear='امسح', tk_cleared='اتمسح. ابدأ تاني بكلامك.'))
+I18N['innovator']['ar'].update(dict(tk_need_text='اكتب سؤالك الأول، وبعدين ابعت.'))
 I18N['innovator']['ar'].update(dict(none_but_failed='مفيش سجلات رجعت، و{n} من المصادر مجاوبتش: {list}. ده مش معناه إن مفيش حاجة موجودة.', reason_rate_limited='خلصت حصته اليومية المجانية', reason_timeout='اتأخر عن الرد', reason_upstream='رد بخطأ', reason_request='مش قادر أوصله', reason_unknown='مفيش رد'))
 I18N['innovator']['ar'].update(dict(tk_no_model='الموديل مش مربوط بالنسخة دي، فمفيش حاجة اتكتبت.', tk_model_failed='نداء الموديل فشل، فمفيش حاجة اتكتبت.', tk_incomplete_detail='الإجابة رجعت ناقصة: {parts} أجزاء و{steps} خطوات تنفيذ، والمطلوب ٣ أجزاء و٦ خطوات على الأقل.', tk_unreadable='الموديل رد بشكل مش مقروء للصفحة دي.'))
 I18N['innovator']['ar'].update(dict(cc_img_retry='ارسم الصورة دي', cc_img_queue='خدمة الصور المجانية بترسم صورة واحدة كل مرة، فالصورة دي بتفضل بالرسم التوضيحي. جرّب ترسمها لوحدها لما الخدمة تفضى.'))

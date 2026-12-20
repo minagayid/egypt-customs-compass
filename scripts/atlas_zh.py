@@ -18,7 +18,7 @@ CTA = {'homzdoctor': ('打开病例服务', '医生登录'),
        'procad': ('两张 X 光片变一个形状',)}
 
 HOME = dict(title='Atlas Workbench · 六个项目，都在同一张工作台上',
-  desc='六个项目：五个在页面上直接干活的工具（Crossref 检索、UniProt 蛋白卡片、结构化病史采集、3D 形态查看器、埃及关税税率工作表），以及第六个 Denta Loop，它自己说是早期外壳。',
+  desc='六个项目：五个在页面上直接干活的工具（Crossref 检索、UniProt 蛋白卡片、结构化病史采集、3D 形态查看器、埃及关税税率工作表），以及第六个 DentaLoop，它自己说是早期外壳。',
   h1='六个项目，都还在早期，都在同一张工作台上。',
   lede='检索登记库、阅读卡片、完成计算。每个工具都在页面上运行，来源和边界都显示在屏幕上。',
   p1='<b>3</b> 个实时公开来源', p2='{NLANGS} 种语言',
@@ -39,7 +39,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='现有技术检索',
   eyebrow='现有技术', h1='Innovator',
   lede='直接在这个页面上检索整个 Crossref 登记库（2026 年 12 月 16 日核对时为 189,934,018 条记录），按发表日期缩小范围，把重要条目存进可以带走的案卷。',
   tags=['实时数据'],
-  t=dict(demo_title='现有技术检索', q_label='主题或标题', q_ph='passive cooling buildings',
+  t=dict(demo_title='现有技术检索', q_label='主题或标题', q_ph='采用被动冷却的建筑',
      cut_label='发表于此前', from_label='发表于此后', optional='可选',
      examples='检索示例', ex1='被动降温', ex2='纸质包装', ex3='太阳能板积尘',
      search='检索', clear='清空', iv_field_note='这段文字留在本页和你的浏览器中。它绝不会发送到检索登记库，只有你的检索词会，服务器上不会保存任何内容。它唯一会去的地方是模型，在你勾选方框之后。', iv_disclose='在有任何内容离开此页之前：你勾选记录的标题与 DOI、你的问题以及字段文本，会通过本账户的网关发送到 Cloudflare Workers AI。除此之外不会发送任何内容。', iv_consent='我明白会发送什么',
@@ -190,7 +190,7 @@ PROJECTS['procad'] = dict(name='ProCAD', cat='由两张 X 光片测量',
      reset='重置视图与切片', spin='自动旋转', hint='拖动即可旋转；双指捏合或拖动滑块缩放。',
      slice_label='截面高度', slice_exact='或输入高度（毫米）',
      slice_area='截面面积', slice_perim='截面周长', slice_wd='截面上的宽 × 深',
-     closed_label='网格', units_label='单位', units='按毫米假定 — STL 文件不带单位', export='下载测量值',
+     closed_label='网格', units_label='单位', units='按毫米假定 — STL 文件不带单位', export='下载测量值', export_why='示例是算好的示例，不是对您文件的测量。打开您自己的网格后即可下载。',
      section_label='截面，俯视', section_alt='所选高度上的网格截面，俯视',
      svg='下载截面 SVG',
      file_label='打开自己的网格', file_hint='.stl 或 .obj 文件在这个浏览器里读取，从不上传到服务器。',
@@ -528,7 +528,7 @@ I18N['homzdoctor'].update(dict(
 ))
 
 # The hub names the sixth project and says what it is: an early shell.
-HOME.update(dict(sixth="第六个项目 Denta Loop 是一个早期外壳，它自己也这么说：渲染是真的，流程还没有建起来。<a href=\"/zh-hans/dentaloop/\">打开 Denta Loop</a>。"))
+HOME.update(dict(sixth="第六个项目 DentaLoop 是一个早期外壳，它自己也这么说：渲染是真的，流程还没有建起来。<a href=\"/zh-hans/dentaloop/\">打开 DentaLoop</a>。"))
 
 # The Innovator claims panel is built on feat/innovator-groq. Its strings sit in
 # the same dict as the rest of the page, so the panel is translated the day it lands.
@@ -887,3 +887,4 @@ I18N['innovator'].update(dict(cc_evidence_none='勾选一条记录，即可看�
 I18N['innovator'].update(dict(iv_disclose_short='尚未发送任何内容。请先阅读上方会离开此页的内容，然后勾选方框。'))
 
 I18N['innovator'].update(dict(cc_model_timeout='模型没有及时回应，因此没有写出任何内容。你的记录仍处于勾选状态；请再运行一次。', cc_model_failed='模型在撰写时失败，因此没有写出任何内容。请再运行一次。'))
+I18N['innovator'].update(dict(tk_need_text='先输入问题，再发送。'))

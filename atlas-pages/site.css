@@ -645,3 +645,17 @@ html[data-theme="dark"] .fixture-banner { background: #2a2318; border-color: #7a
 .tk-cited a{color:var(--accent-ink)}
 .prov{font-size:12.5px;color:var(--muted)}
 #tk-mode{font-size:13px}
+
+/* ---------- UX audit fixes, 20 Dec ---------- */
+/* Arabic ascenders were clipped in the hero h1 (48px type in a 60px line box) */
+[dir="rtl"] .hero h1{line-height:1.4}
+/* footer project links sat at 18px tall; WCAG 2.5.8 asks for 24px */
+footer.site a{display:inline-block;min-height:24px;padding-block:3px}
+/* ProCAD readouts: "9.3 mm" bidi-flipped to "mm 9.3" in Arabic */
+.stats b{display:inline-block;unicode-bidi:isolate;direction:ltr}
+/* Keep every project link visible on focus on narrow screens. */
+@media (max-width:430px){
+  .atlas-project-nav ul{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:8px 0;overflow:visible;mask-image:none}
+  .atlas-project-nav li{min-width:0;max-width:100%}
+  .atlas-project-nav a{min-height:34px;padding:6px 11px;font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
+}
