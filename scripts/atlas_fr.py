@@ -28,8 +28,6 @@ HOME = dict(title='Atlas Workbench · six projets sur un même établi',
   f2h='Les limites par écrit', f2p='Chaque outil dit ce qu’il ne fait pas. La page douanière ne vous donnera pas de droits à payer.',
   f3h='Pas d’impasse', f3p='La recherche renvoie des fiches, le formulaire un résumé, la visionneuse des mesures.',
   n1='<strong>Aucun paiement.</strong> Il n’y a ni caisse, ni formulaire de carte, ni mainlevée simulée nulle part sur le site.',
-  n2='<strong>Aucune recherche de brevets.</strong> Les registres de brevets exigent une clé enregistrée, alors Innovator renvoie au registre public et le dit.',
-  n3='<strong>Aucun compte requis.</strong> Tous les outils fonctionnent sans connexion, et rien ici ne coûte de l’argent. La seule exception est la page de relecture clinique : elle tient un compte soignant et les cas qui lui sont envoyés, et les cas expirent au bout de 120 jours.',
   n4='<strong>Aucun lien avec l’État.</strong> Atlas Workbench n’est affilié ni à l’Autorité douanière égyptienne ni à aucun autre organisme public.')
 
 PROJECTS = {}
@@ -179,9 +177,9 @@ I18N['homzdoctor'] = dict(need='Choisissez d’abord une tranche d’âge et un 
    cases_footer='Enregistrés dans un seul navigateur. Ce n’est pas un diagnostic ni un avis médical.',
    hint_missing='Il manque encore pour le résumé : {v}', hint_ready='Tout ce qu’un résumé demande est rempli.')
 
-PROJECTS['procad'] = dict(name='Atlas Form', cat='Visionneuse de formes 3D',
+PROJECTS['procad'] = dict(name='Brocade', cat='Visionneuse de formes 3D',
   short='Ouvrir un maillage dentaire, ou prendre l’exemple, et le mesurer ici.',
-  eyebrow='Mesure de maillages dentaires', h1='Atlas Form',
+  eyebrow='Mesure de maillages dentaires', h1='Brocade',
   lede='Une couronne dentaire d’exemple que vous faites tourner au doigt, avec des dimensions mesurées sur le maillage lui-même. Le maillage est généré dans le navigateur et signalé comme exemple.',
   tags=['3D dans le navigateur'],
   t=dict(demo_title='Maillage de couronne d’exemple', src='canvas 2D', badge='maillage d’exemple',
@@ -361,7 +359,7 @@ BRIEF = dict(title='Atlas Workbench · note aux investisseurs',
     missing=['Pas de diagnostic, pas de triage et pas de score de gravité ; la page le dit à chaque écran.',
      'Pas d’annuaire de soignants dans le formulaire ; dix cas au plus, et ils restent dans ce navigateur jusqu’à ce que vous téléchargiez le fichier vous-même. Envoyer un cas à la page de relecture est la seule étape qui l’enregistre sur le serveur, et les cas expirent au bout de 120 jours.',
      'Le bouton d’impression est câblé et chaque sélecteur de la feuille de style d’impression correspond au résumé quand il est construit (vérifié sur la page en ligne le 15 décembre 2026) ; la mise en page papier elle-même n’a pas été vue dans un aperçu avant impression.']),
-   dict(name='Atlas Form', kind='Mesure et section d’un maillage dentaire dans le navigateur',
+   dict(name='Brocade', kind='Mesure et section d’un maillage dentaire dans le navigateur',
     problem='Quand quelqu’un m’envoie un fichier de couronne, il me faut ses dimensions, son volume et une coupe à une hauteur que je choisis. Une visionneuse me montre la forme et s’arrête là.',
     does=['Ouvre votre propre .stl (binaire ou ASCII) ou .obj et mesure étendue, volume, surface et nombre de triangles à partir du fichier.',
      'Dit si le maillage est fermé, car un maillage ouvert n’a qu’un volume approché.',

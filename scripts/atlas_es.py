@@ -29,8 +29,6 @@ HOME = dict(title='Atlas Workbench · seis proyectos en un mismo banco de trabaj
   f2h='Los límites, por escrito', f2p='Cada herramienta dice qué no hace. La página de aduanas no te va a dar una liquidación de derechos.',
   f3h='Sin callejones sin salida', f3p='La búsqueda devuelve registros, el formulario devuelve un resumen y el visor devuelve medidas.',
   n1='<strong>Sin pagos.</strong> No hay caja de pago, ni formulario de tarjeta, ni levante simulado en ninguna parte del sitio.',
-  n2='<strong>Sin búsqueda de patentes.</strong> Los registros de patentes piden una clave de API registrada, así que Innovator enlaza al registro público y lo dice.',
-  n3='<strong>Sin cuenta.</strong> Todas las herramientas funcionan sin iniciar sesión y nada aquí cobra. La única excepción es la página de revisión clínica: guarda una cuenta de médico y los casos que se le envían, y los casos caducan a los 120 días.',
   n4='<strong>Sin vínculo con el gobierno.</strong> Atlas Workbench no está afiliado a la Autoridad Aduanera Egipcia ni a ningún otro organismo público.')
 
 PROJECTS = {}
@@ -180,9 +178,9 @@ I18N['homzdoctor'] = dict(need='Añade una franja de edad y un motivo principal 
    cases_footer='Guardados en un solo navegador. No es un diagnóstico ni consejo médico.',
    hint_missing='Todavía falta para el resumen: {v}', hint_ready='Todo lo que necesita un resumen está relleno.')
 
-PROJECTS['procad'] = dict(name='Atlas Form', cat='Visor de formas 3D',
+PROJECTS['procad'] = dict(name='Brocade', cat='Visor de formas 3D',
   short='Abre una malla dental, o usa el ejemplo, y mídela aquí.',
-  eyebrow='Medición de mallas dentales', h1='Atlas Form',
+  eyebrow='Medición de mallas dentales', h1='Brocade',
   lede='Una corona dental de ejemplo que puedes girar con el dedo, con las dimensiones medidas sobre la propia malla. La malla se genera en el navegador y está etiquetada como ejemplo.',
   tags=['3D en el navegador'],
   t=dict(demo_title='Malla de corona de ejemplo', src='canvas 2D', badge='malla de ejemplo',
@@ -362,7 +360,7 @@ BRIEF = dict(title='Atlas Workbench · informe para inversores',
     missing=['Sin diagnóstico, sin triaje y sin puntuación de gravedad; la página lo dice en cada pantalla.',
      'Sin directorio de médicos en el formulario; diez casos como máximo, y se quedan en este navegador hasta que descargas el archivo tú mismo. Enviar un caso a la página de revisión es el único paso que lo guarda en el servidor, y los casos caducan a los 120 días.',
      'El botón de imprimir está conectado y todos los selectores de la hoja de estilos de impresión coinciden con el resumen cuando se construye (comprobado en la página en vivo el 15 de diciembre de 2026); la maquetación en papel no se ha visto en una vista previa de impresión.']),
-   dict(name='Atlas Form', kind='Medición y seccionado de una malla dental en el navegador',
+   dict(name='Brocade', kind='Medición y seccionado de una malla dental en el navegador',
     problem='Cuando alguien me manda un archivo de corona necesito sus dimensiones, su volumen y una sección a la altura que yo elija. Un visor me enseña la forma y se detiene ahí.',
     does=['Abre tu propio .stl (binario o ASCII) o .obj y mide extensión, volumen, área de superficie y número de triángulos a partir del archivo.',
      'Dice si la malla está cerrada, porque una malla abierta solo tiene un volumen aproximado.',

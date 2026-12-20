@@ -30,8 +30,6 @@ HOME = dict(title='Atlas Workbench · sechs Projekte auf einer Werkbank',
   f2h='Grenzen schriftlich', f2p='Jedes Werkzeug sagt, was es nicht tut. Die Zollseite nennt Ihnen keinen Zollbetrag.',
   f3h='Keine Sackgassen', f3p='Die Suche liefert Einträge, das Formular eine Zusammenfassung, der Betrachter Messwerte.',
   n1='<strong>Keine Zahlungen.</strong> Es gibt keine Kasse, kein Kartenformular und nirgends auf der Seite eine simulierte Freigabe.',
-  n2='<strong>Keine Patentsuche.</strong> Patentregister verlangen einen registrierten Schlüssel, deshalb verlinkt Innovator das öffentliche Register und sagt das auch.',
-  n3='<strong>Kein Konto nötig.</strong> Alle Werkzeuge funktionieren ohne Anmeldung, und nichts hier kostet Geld. Die einzige Ausnahme ist die Seite für die klinische Prüfung: sie führt ein Konto für Ärztinnen und Ärzte und die dorthin gesendeten Fälle, und Fälle verfallen nach 120 Tagen.',
   n4='<strong>Keine Verbindung zum Staat.</strong> Atlas Workbench ist weder mit der ägyptischen Zollbehörde noch mit einer anderen öffentlichen Stelle verbunden.')
 
 PROJECTS = {}
@@ -181,9 +179,9 @@ I18N['homzdoctor'] = dict(need='Wählen Sie zuerst eine Altersgruppe und eine Ha
    cases_footer='Nur in einem Browser gespeichert. Keine Diagnose und kein medizinischer Rat.',
    hint_missing='Für die Zusammenfassung fehlt noch: {v}', hint_ready='Alles, was eine Zusammenfassung braucht, ist ausgefüllt.')
 
-PROJECTS['procad'] = dict(name='Atlas Form', cat='Messung aus zwei Röntgenbildern',
+PROJECTS['procad'] = dict(name='Brocade', cat='Messung aus zwei Röntgenbildern',
   short='Ein Dentalscan öffnen, oder das Beispiel nehmen, und hier vermessen.',
-  eyebrow='Vermessung dentaler Netze', h1='Atlas Form',
+  eyebrow='Vermessung dentaler Netze', h1='Brocade',
   lede='Eine Beispiel-Zahnkrone, die Sie mit dem Finger drehen können, mit Maßen direkt aus dem Netz. Das Netz wird im Browser erzeugt und ist als Beispiel gekennzeichnet.',
   tags=['3D im Browser'],
   t=dict(demo_title='Beispielnetz einer Krone', src='canvas 2D', badge='Beispielnetz',
@@ -363,7 +361,7 @@ BRIEF = dict(title='Atlas Workbench · Investorenbrief',
     missing=['Keine Diagnose, keine Ersteinschätzung und keine Schweregradskala; die Seite sagt das auf jedem Bildschirm.',
      'Kein Verzeichnis von Praxen im Formular; höchstens zehn Fälle, und sie bleiben in diesem Browser, bis Sie die Datei selbst herunterladen. Einen Fall an die Prüfseite zu senden ist der eine Schritt, der ihn auf dem Server speichert, und Fälle verfallen nach 120 Tagen.',
      'Die Drucktaste ist verdrahtet, und jeder Selektor im Druck-Stylesheet trifft die Zusammenfassung, wenn sie gebaut wird (geprüft auf der Live-Seite am 15. Dezember 2026); das Papierlayout selbst wurde in keiner Druckvorschau gesehen.']),
-   dict(name='Atlas Form', kind='Vermessung und Schnitt eines dentalen Netzes im Browser',
+   dict(name='Brocade', kind='Vermessung und Schnitt eines dentalen Netzes im Browser',
     problem='Wenn mir jemand eine Kronendatei schickt, brauche ich ihre Maße, ihr Volumen und einen Querschnitt auf einer Höhe, die ich wähle. Ein Viewer zeigt mir die Form und hört dort auf.',
     does=['Öffnet eine eigene .stl (binär oder ASCII) oder .obj und misst Ausdehnung, Volumen, Oberfläche und Zahl der Dreiecke aus der Datei.',
      'Sagt, ob das Netz geschlossen ist, denn ein offenes Netz hat nur ein ungefähres Volumen.',

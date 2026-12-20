@@ -41,7 +41,7 @@ def gallery(lang, version):
     )
     return f'''<section class="tool atlas-anatomy" data-anatomy-gallery aria-labelledby="atlas-anatomy-h"
       data-loading="{loading}" data-ready="{ready}" data-failed="{failed}" data-unavailable="{unavailable}">
-      <h2 id="atlas-anatomy-h">{title}</h2>
+      <h2 id="atlas-anatomy-h">Atlas Form · {title}</h2>
       <p class="sub">{note} {escape(SCALE_NOTE[lang])}</p>
       <div class="actions">{buttons}</div>
       <div class="anatomy-stage">

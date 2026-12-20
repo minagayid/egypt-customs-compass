@@ -599,8 +599,8 @@ PROJECTS = [
         'الحالة المعروضة نموذج؛ المنتج هو الاستمارة.']),
        ('البيانات جاية منين', ['الإجابات اللي بتكتبها. مش أكتر. مفيش خدمة خارجية ورا الصفحة دي.'])])),
  dict(key='procad', icon='procad', js='procad.js',
-   en=dict(name='Atlas Form', cat='Measurement from two radiographs', short='Open a dental mesh, or use the example, and measure it here.',
-     eyebrow='Dental mesh measurement', h1='Atlas Form', lede='An example tooth crown you can rotate with a finger, with dimensions measured from the mesh itself. The mesh is generated in the browser and labelled as an example.',
+   en=dict(name='Brocade', cat='Measurement from two radiographs', short='Open a dental mesh, or use the example, and measure it here.',
+     eyebrow='Dental mesh measurement', h1='Brocade', lede='An example tooth crown you can rotate with a finger, with dimensions measured from the mesh itself. The mesh is generated in the browser and labelled as an example.',
      tags=['In-browser 3D'], t=dict(demo_title='Example crown mesh', src='canvas 2D', badge='example mesh',
         alt='A rotating three-dimensional example tooth crown',
         zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
@@ -622,8 +622,8 @@ PROJECTS = [
         'Measurements are in millimetres of model space. They are not a clinical measurement, and a dentist\u2019s own software decides fit.',
         'No upload happens, so no scan leaves the device.']),
        ('Where the data comes from', ['Generated in this page by a small parametric surface function. The triangle, area and volume figures are computed from the vertices.'])]),
-     ar=dict(name='Atlas Form', cat='عارض أشكال ثلاثية الأبعاد', short='افتح مجسّم أسنان، أو استخدم المثال، وقيسه هنا.',
-     eyebrow='قياس مجسّمات الأسنان', h1='Atlas Form', lede='تاج سنة نموذجي تقدر تلفّه بصبعك، والمقاسات محسوبة من الشكل نفسه. الشكل بيتولّد جوه المتصفح ومكتوب عليه إنه نموذج.',
+     ar=dict(name='Brocade', cat='عارض أشكال ثلاثية الأبعاد', short='افتح مجسّم أسنان، أو استخدم المثال، وقيسه هنا.',
+     eyebrow='قياس مجسّمات الأسنان', h1='Brocade', lede='تاج سنة نموذجي تقدر تلفّه بصبعك، والمقاسات محسوبة من الشكل نفسه. الشكل بيتولّد جوه المتصفح ومكتوب عليه إنه نموذج.',
      tags=['ثلاثي الأبعاد في المتصفح'], t=dict(demo_title='شكل تاج نموذجي', src='كانفس ٢د', badge='شكل نموذجي',
         alt='تاج سنة ثلاثي الأبعاد بيلف',
         zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
@@ -981,12 +981,10 @@ HOME = {
    f2h='Limits in writing', f2p='Each tool says what it does not do. The Customs worksheet gives an estimate, not a customs decision.',
    f3h='No dead ends', f3p='Search returns records, forms return a summary, the viewer returns measurements.',
    n1='<strong>No payments.</strong> There is no checkout, no card form and no simulated release anywhere on this site.',
-   n2='<strong>No patent search.</strong> Patent registers need a registered API key, so Innovator links to the public register and says so.',
-   n3='<strong>No account needed.</strong> Every tool works without signing in, and nothing here takes payment. The clinician review page is the one exception: it keeps a clinician account and the cases sent to it, and cases expire after 120 days.',
    n4='<strong>No government link.</strong> Atlas Workbench is not affiliated with the Egyptian Customs Authority or any other public body.',
    sixth='A sixth project, DentaLoop, is an early shell and says so: the render is real, the production line is not built yet. <a href="/dentaloop/">Open DentaLoop</a>.'),
  'ar': dict(title='Atlas Workbench · ستة مشاريع على منضدة واحدة',
-   desc='ستة مشاريع: خمس أدوات بتعمل شغلها جوه الصفحة، بحث في Crossref، سجلات بروتين من UniProt، استمارة حالة منظّمة، عارض شكل ثلاثي الأبعاد، وورقة عمل للتعريفة المصرية، وسادس، DentaLoop، بيقول إنه لسه بدري.',
+   desc='ست أدوات للبحث وفحص ملفات السكان وعرض المجسّمات وتحضير حالة تجريبية وتقدير الجمارك.',
    h1='اختار أداة أطلس حسب اللي معاك.',
    lede='معاك موضوع بحث، ملف سكان، رقم بروتين أو كود جمركي؟ كل بطاقة بتقولك الأداة بتاخد إيه وإيه النتيجة اللي هتطلعها.',
    p1='<b>٣</b> مصادر عامة شغالة', p2='{NLANGS} لغات',
@@ -996,8 +994,6 @@ HOME = {
    f2h='الحدود مكتوبة', f2p='كل أداة بتقول هي مش بتعمل إيه. ورقة الجمارك بتديك تقدير، مش قرار جمركي.',
    f3h='مفيش طريق مسدود', f3p='البحث بيرجّع سجلات، الاستمارة بترجّع ملخّص، والعارض بيرجّع مقاسات.',
    n1='<strong>مفيش دفع.</strong> مفيش صفحة دفع ولا فورم كارت ولا إفراج محاكى في الموقع كله.',
-   n2='<strong>مفيش بحث براءات.</strong> سجلات البراءات محتاجة مفتاح API مسجّل، فـ Innovator بتحيل على السجل العام وبتقول كده.',
-   n3='<strong>مفيش حساب مطلوب.</strong> كل الأدوات شغالة من غير تسجيل دخول، ومفيش دفع في أي مكان. الاستثناء الوحيد صفحة مراجعة الدكتور: بتحتفظ بحساب الدكتور والحالات اللي بتبعت لها، والحالات بتتمسح بعد ١٢٠ يوم.',
    n4='<strong>مفيش صلة حكومية.</strong> Atlas Workbench مش تابع لمصلحة الجمارك المصرية ولا لأي جهة عامة تانية.',
    sixth='فيه مشروع سادس، DentaLoop، نسخة أولية وبيقول كده: الرندر حقيقي، لكن خط الإنتاج نفسه لسه مش مبني. <a href="/ar/dentaloop/">افتح DentaLoop</a>.')}
 
@@ -1037,7 +1033,7 @@ def home_page(lang):
     </div>
   </div></details>
   <details class="about" style="margin-top:10px"><summary>{h['less_h']}</summary><div class="about-body">
-    <div class="notes" style="border:0;padding:0;background:none"><ul><li>{h['n1']}</li><li>{h['n2']}</li><li>{h['n3']}</li><li>{h['n4']}</li></ul></div>
+    <div class="notes" style="border:0;padding:0;background:none"><ul><li>{h['n1']}</li><li>{h['n4']}</li></ul></div>
   </div></details>
 </section>
 </div>'''
@@ -1815,7 +1811,7 @@ BRIEF = {
       missing=['No diagnosis, no triage and no severity scoring; the page says so on every screen.',
                'No clinician directory in the form; ten cases at most, and they stay in this browser until you download the file yourself. Sending a case to the review page is the one step that stores it on the server, and cases expire after 120 days.',
                'The print button is wired, and every selector in the print stylesheet matches the summary when it is built (checked on the live page, 15 December 2026); the paper layout itself has not been seen in a print preview.']),
-    dict(name='Atlas Form', kind='Measurement and sectioning of a dental mesh in the browser',
+    dict(name='Brocade', kind='Measurement and sectioning of a dental mesh in the browser',
       problem='When someone sends me a crown file I need its dimensions, its volume and a cross-section at a height I choose. A viewer shows me the shape and stops there.',
       does=['Opens your own .stl (binary or ASCII) or .obj and measures extent, volume, surface area and triangle count from the file.',
             'Says whether the mesh is closed, because an open mesh has only an approximate volume.',
@@ -1914,7 +1910,7 @@ BRIEF = {
       missing=['مفيش تشخيص ولا تصنيف خطورة ولا حساب شدة؛ والصفحة بتقول كده في كل شاشة.',
                'مفيش دليل أطباء جوه الاستمارة؛ عشر حالات بحد أقصى، ومكانها المتصفح ده لحد ما تنزّل الملف بنفسك. الخطوة الوحيدة اللي بتخزّن الحالة على السيرفر هي بعتها لصفحة المراجعة، والحالات بتتمسح بعد ١٢٠ يوم.',
                'زرار الطباعة شغال، وقواعد الطباعة كلها بتلاقي عناصرها لما الملخّص يتبني (اتأكد على الصفحة الحقيقية في ١٥ ديسمبر ٢٠٢٦)؛ لكن شكل الورق نفسه ما اتشافش في معاينة طباعة.']),
-    dict(name='Atlas Form', kind='قياس وتقطيع مجسم أسنان جوه المتصفح',
+    dict(name='Brocade', kind='قياس وتقطيع مجسم أسنان جوه المتصفح',
       problem='لما حد يبعتلي ملف تاج، محتاج أبعاده وحجمه ومقطع على الارتفاع اللي أنا اختاره. العارض بيوريني الشكل وبس.',
       does=['بتفتح ملف stl (ثنائي أو نصي) أو obj من عندك وبتقيس الأبعاد والحجم ومساحة السطح وعدد المثلثات من الملف.',
             'بتقول لو المجسم مقفول ولا لأ، لأن المجسم المفتوح حجمه تقديري.',
