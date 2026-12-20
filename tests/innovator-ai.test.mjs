@@ -30,13 +30,13 @@ test('the gateway id comes from the deployment and falls back to the default gat
   assert.equal(aiReady({ AI: { run: async () => ({}) } }), true);
 });
 
-test('aiRun always passes a gateway, so no call can bypass the cache', async () => {
+test('aiRun disables gateway logging and caching for every request', async () => {
   const { env, calls } = recorder({ response: 'x' });
   await aiRun(env, '@cf/test/model', { prompt: 'hi' });
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].options.gateway.id, 'default');
-  await aiRun({ ...env, AI_GATEWAY_ID: 'atlas-prod' }, '@cf/test/model', { prompt: 'hi' });
-  assert.equal(calls[1].options.gateway.id, 'atlas-prod');
+  assert.deepEqual(calls[0].options.gateway, { id: 'default', skipCache: true, collectLog: false });
+  await aiRun({ ...env, AI_GATEWAY_ID: 'atlas-prod' }, '@cf/test/model', { prompt: 'hi' }, { gateway: { id: 'other', skipCache: false, collectLog: true } });
+  assert.deepEqual(calls[1].options.gateway, { id: 'atlas-prod', skipCache: true, collectLog: false });
 });
 
 test('the concept step runs GLM-4.7-Flash through the gateway', async () => {
@@ -87,5 +87,5 @@ test('the conversation and the image call also go through the gateway', async ()
 
   const img = recorder({ image: 'x'.repeat(600) });
   await generateImage({ prompt: 'a rail with a brush on it, plain background' }, img.env);
-  assert.equal(img.calls[0].options.gateway.id, 'default');
+  assert.deepEqual(img.calls[0].options.gateway, { id: 'default', skipCache: true, collectLog: false });
 });

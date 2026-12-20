@@ -1,22 +1,6 @@
-/**
- * An illustration of the concept, generated on the free allowance.
- *
- * The picture is a picture of the idea, not a drawing of it. Every surface that
- * shows one carries the same line: an illustration, not an engineering drawing,
- * not to scale. The exact figures stay the source documents' own references.
- *
- * Order of attempts:
- *   1. Workers AI, flux-1-schnell, through the AI binding the concept step already
- *      uses. Free allocation is 10,000 neurons a day; this model costs 4.80
- *      neurons per 512x512 tile plus 9.60 per step, so four steps is about 43
- *      neurons, roughly 230 images a day before the text generation is counted.
- *   2. The model failed, returned nothing, or has no binding: hand back a
- *      Pollinations URL for the browser to load from the visitor's own address.
- *      No key, one image every 45 seconds per network.
- *   3. Only a prompt too short to draw: say so, and the page keeps its schematic.
- */
+/** Generate the concept illustration with Workers AI; otherwise keep the schematic. */
 
-import { gatewayId } from './innovator-ai.mjs';
+import { aiReady, aiRun } from './innovator-ai.mjs';
 
 export const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 export const MAX_PROMPT = 900;
@@ -49,15 +33,6 @@ export function seedFor(text) {
   return Math.abs(h) % 2147483647;
 }
 
-export function pollinationsUrl(prompt, seed) {
-  const url = new URL(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`);
-  url.searchParams.set('width', '768');
-  url.searchParams.set('height', '512');
-  url.searchParams.set('seed', String(seed));
-  url.searchParams.set('nologo', 'true');
-  return url.toString();
-}
-
 const limitReason = (message) => {
   const m = String(message || '').toLowerCase();
   if (m.includes('neuron') || m.includes('allocation') || m.includes('quota') || m.includes('limit')) return 'allowance_used';
@@ -68,29 +43,24 @@ const limitReason = (message) => {
  * Resolve one image. Never throws: the caller gets a kind and, when there is a
  * reason, a reason the page can translate.
  */
-export async function generateImage(input, env, options = {}) {
+export async function generateImage(input, env) {
   const prompt = String(input?.prompt || imagePrompt(input?.concept || {})).replace(/\s+/g, ' ').trim().slice(0, MAX_PROMPT);
   if (prompt.length < 20) return { kind: 'none', reason: 'prompt_too_short' };
   const seed = Number.isInteger(input?.seed) ? input.seed : seedFor(prompt);
 
-  if (env && env.AI && typeof env.AI.run === 'function') {
+  if (aiReady(env)) {
     try {
-      const out = await env.AI.run(IMAGE_MODEL, { prompt, seed, steps: IMAGE_STEPS }, { gateway: { id: gatewayId(env) } });
+      const out = await aiRun(env, IMAGE_MODEL, { prompt, seed, steps: IMAGE_STEPS });
       const base64 = typeof out?.image === 'string' ? out.image : '';
       if (base64 && base64.length > 512) {
         return { kind: 'workers_ai', model: IMAGE_MODEL, seed, dataUrl: `data:image/jpeg;base64,${base64}` };
       }
-      // An empty answer is a failed attempt, not the end of the road.
-      return { kind: 'pollinations', url: pollinationsUrl(prompt, seed), seed, reason: 'empty_image' };
+      return { kind: 'none', seed, reason: 'empty_image' };
     } catch (error) {
       const reason = limitReason(error && error.message);
-      /* The bound model is the first try, not the only one. The no-key service
-         needs no allowance and is loaded from the visitor's own address, so any
-         failure of the model hands back that URL and the reason stays on the
-         answer for anyone reading it. */
-      return { kind: 'pollinations', url: pollinationsUrl(prompt, seed), seed, reason };
+      return { kind: 'none', seed, reason };
     }
   }
 
-  return { kind: 'pollinations', url: pollinationsUrl(prompt, seed), seed, reason: 'no_model_binding' };
+  return { kind: 'none', seed, reason: 'no_model_binding' };
 }

@@ -2,8 +2,7 @@
  * POST /api/innovator/image
  *
  * Body: { concept: { title, parts, use } } or { prompt }.
- * Returns { kind: 'workers_ai', dataUrl } or { kind: 'pollinations', url } or
- * { kind: 'none', reason }. The page labels every result as an illustration and
+ * Returns { kind: 'workers_ai', dataUrl } or { kind: 'none', reason }. The page labels every result as an illustration and
  * keeps its schematic when this comes back empty.
  */
 
