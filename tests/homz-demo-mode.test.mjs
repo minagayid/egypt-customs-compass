@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.document = { documentElement: { lang: 'en' } };
+const { renderCase } = await import('../atlas-homz/homzdoctor/render.js');
 const { onRequestPost: createCase } = await import('../functions/api/homz/cases.js');
 const { onRequestPatch: updateCase } = await import('../functions/api/homz/case.js');
 const { homzMode, putCase, putImage, deleteCase, DemoReadOnly } = await import('../functions/api/homz/_lib.mjs');
@@ -116,4 +117,15 @@ test('the clinic deployment stores, exactly once, so the gate is a switch and no
   assert.ok(data.id && data.token, 'the clinic deployment must hand back a case');
   const puts = writes().filter(([kind, key]) => kind === 'put' && key.startsWith('case:'));
   assert.equal(puts.length, 1, 'expected exactly one case write, saw ' + JSON.stringify(writes()));
+});
+
+
+test('the fictional case does not present a clinical assessment action or model claim', async () => {
+  const { env } = countingEnv();
+  const response = await createCase({ request: post({ intake, medicines: 'defer' }), env, waitUntil: () => {} });
+  const { case: record } = await response.json();
+  assert.equal(record.status, 'demo');
+  const demo = renderCase(record, { aiConfigured: true });
+  assert.doesNotMatch(demo, /data-act="assess"|drafted by a model/i);
+  assert.match(renderCase({ ...record, id: 'fixture', status: 'waiting' }, { aiConfigured: true }), /data-act="assess"/);
 });

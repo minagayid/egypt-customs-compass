@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · 3D-анатомия зубов и Denta Lab</title>
-<meta name="description" content="Изучите моляр и верхнюю зубную дугу в 3D, посмотрите пример коронки на синтетической модели или откройте Denta Lab для учебного случая. Не вводите данные пациентов.">
+<title>DentaLoop · Учебный эскиз коронки и моста</title>
+<meta name="description" content="Используйте синтетические STL для учебной работы с коронками и мостами. Измерьте каждый ввод и проследите, как меняется 3D-оболочка.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -28,6 +28,8 @@ h2{margin-top:30px}
 </style>
 <link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
 <script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
+<link rel="stylesheet" href="/dentaloop/assets/practice-v1.css?v={{V}}">
+<script type="module" src="/dentaloop/assets/practice-v1.mjs?v={{V}}"></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -41,26 +43,21 @@ h2{margin-top:30px}
   <p class="eyebrow">Зуботехнический цикл</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">Учебный просмотр</span></p>
-  <p class="dl-lead">Изучите моляр и верхнюю зубную дугу в 3D, посмотрите пример коронки на синтетической модели или откройте Denta Lab для учебного случая. Не вводите данные пациентов.</p>
+  <p class="dl-lead">Используйте синтетические STL для учебной работы с коронками и мостами. Измерьте каждый ввод и проследите, как меняется 3D-оболочка.</p>
 
-  <section id="denta-anatomy" class="denta-anatomy"></section>
-  <h2>Первая коронка движка</h2>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="Белая коронка на бежевой синтетической культе, вид в три четверти.">
-    <figcaption>Первая коронка движка на синтетической культе. Замкнутая и многообразная, пришеечный край ложится на линию препарирования. У формы пока нет бугров и фиссур, потому что библиотека, из которой они брались бы, не построена, так что это синтетический шаблон, а не зуб.</figcaption>
-  </figure>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-alone.png" width="900" height="900" loading="lazy" alt="Та же коронка отдельно на белом фоне, тот же ракурс.">
-    <figcaption>Та же коронка отдельно, тот же ракурс. Одна замкнутая поверхность, пришеечный край на линии препарирования, и по-прежнему без бугров и фиссур.</figcaption>
-  </figure>
 
   <h2>Denta Lab</h2>
   <p>Denta Lab работает и запускается в браузере. Он переводит номера зубов в FDI, Universal и Palmer; собирает список случая из зубов, показания и роли и копирует сводку случая; и читает файл сканирования STL на вашем устройстве, чтобы проверить, что он разбирается, ничего не загружая. Страница доступна на восьми языках.</p>
   <p><a class="dl-cta" href="/ru/dentaloop/lab/">Открыть Denta Lab</a></p>
+  <section class="denta-practice" id="denta-practice"><h2>Учебный эскиз коронки и моста</h2><p>Прежние изображения двигателя синтетические, это не результаты этого упражнения. Клинический и производственный процессы недоступны.</p></section>
 
-  <h2>Чего здесь ещё нет</h2>
-  <p>Движок прошёл от начала до конца только на синтетических препаратах, и один зашумлённый синтетический случай пока не проходит. Библиотека форм зубов не построена. Список лабораторий, для которого задумывался Denta Lab, не опубликован: это контактные данные без подтверждённого согласия, поэтому они остаются в приватном хранилище, и страница говорит об этом там, где был бы список.</p>
-  <p class="dl-note">Заявление от 16 декабря 2026 года. Когда что-то из этого перестанет быть верным, эта страница изменится вместе с ним.</p>
+  <details class="denta-practice-history"><summary>Анатомическая справка (необязательно)</summary>
+
+  <section id="denta-anatomy" class="denta-anatomy"></section>
+  </details>
+
+  <h2>Пока недоступно</h2>
+  <p>Модели анатомии служат справкой. Denta Lab проверяет файлы локально и не создаёт проверенные проекты для фрезеровки. Каталог лабораторий закрыт.</p>
   <p><a class="textlink" href="/ru/">Назад в Atlas Workbench</a></p>
 </div>
 </main>

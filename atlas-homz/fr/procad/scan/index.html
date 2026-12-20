@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>ProCAD · de deux radiographies à une forme 3D</title>
+<title>Atlas Form · de deux radiographies à une forme 3D</title>
 <meta name="description" content="Deux radiographies décalées d'une dent isolée suffisent : le modèle publié à vues éparses estime une forme 3D dans ce navigateur, avec le maillage prêt à télécharger.">
 <link rel="canonical" href="https://atlasworkbench.pages.dev/fr/procad/scan/">
 <link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/"><link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/"><link rel="alternate" hreflang="es" href="https://atlasworkbench.pages.dev/es/procad/scan/"><link rel="alternate" hreflang="de" href="https://atlasworkbench.pages.dev/de/procad/scan/"><link rel="alternate" hreflang="fr" href="https://atlasworkbench.pages.dev/fr/procad/scan/"><link rel="alternate" hreflang="ru" href="https://atlasworkbench.pages.dev/ru/procad/scan/"><link rel="alternate" hreflang="hi" href="https://atlasworkbench.pages.dev/hi/procad/scan/"><link rel="alternate" hreflang="zh-hans" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/"><link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
@@ -22,7 +22,7 @@
 <header class="top"><div class="wrap top-in">
   <a class="wordmark" href="/fr/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
   <div class="top-tools">
-    <a class="chip-link" href="/fr/procad/">ProCAD</a>
+    <a class="chip-link" href="/fr/procad/">Atlas Form</a>
     <details class="langs"><summary class="chip-link" aria-label="Language: Français"><span>Français</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/procad/scan/" hreflang="en" lang="en"><span>English</span></a></li><li><a href="/ar/procad/scan/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/procad/scan/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/procad/scan/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/procad/scan/" hreflang="fr" lang="fr" aria-current="true"><span>Français</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/ru/procad/scan/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/procad/scan/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/procad/scan/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
   </div>
@@ -30,7 +30,7 @@
 <main id="main" tabindex="-1">
 <div class="wrap narrow">
 <section class="page-head">
-  <p class="eyebrow">ProCAD · estimation de forme à vues éparses</p>
+  <p class="eyebrow">Atlas Form · estimation de forme à vues éparses</p>
   <h1>Deux radiographies en entrée, une forme 3D en sortie</h1>
   <p class="lede">Donnez deux vues décalées d’une dent isolée, à environ −10° et +10°, et le point de contrôle à vues éparses publié estime ici, dans ce navigateur, une surface 3D externe. Le maillage s’affiche, tourne et se télécharge. Rien n’est envoyé.</p>
   <p class="hd-boundary">Estimation de recherche uniquement. Ce n’est pas un scanner, il ne porte aucune échelle physique, ce n’est pas un dispositif médical, et il ne doit pas servir au diagnostic, à des mesures ni à la planification d’un traitement.</p>
@@ -39,17 +39,18 @@
 <section class="hd-card">
   <div class="hd-card-head"><h2>Les deux vues</h2><span class="tag">même taille, même dent</span></div>
   <div class="row two">
-    <div class="field"><label for="pc-a">Vue A · mésiale, environ −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
-    <div class="field"><label for="pc-c">Vue C · distale, environ +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-a">Vue A · mésiale, environ −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg" aria-describedby="pc-input-contract"></div>
+    <div class="field"><label for="pc-c">Vue C · distale, environ +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg" aria-describedby="pc-input-contract"></div>
   </div>
   <div class="row two" style="margin-top:12px">
     <div class="field"><label for="pc-angle-a">Angle A (°)</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
     <div class="field"><label for="pc-angle-c">Angle C (°)</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
   </div>
-  <p class="sub" style="margin-top:10px">Le modèle suppose un champ de 36 mm, une distance source de 220 mm et un balayage de ±10°. Les angles à plus de ±2° des valeurs nominales sont refusés plutôt que devinés. PNG et JPEG sont lus ici ; les images 8 bits sont la voie exploratoire que décrit la page de recherche elle-même.</p>
+  <p class="sub" id="pc-input-contract" style="margin-top:10px">Choisissez deux vues PNG ou JPEG différentes et désidentifiées de la même dent isolée, de dimensions identiques (au moins 64 × 64 pixels, maximum 6 mégapixels et 20 Mio par image). Le modèle utilise les angles fixes −10° / +10° ; les champs vérifient seulement les angles déclarés (±2°). Pas de DICOM, d’arcade complète ni d’os entier.</p>
+  <p id="pc-input-source" class="fine" data-own="Vos fichiers · choisissez deux vues" data-sample="Paire d’exemple ACTA-DIRECT intégrée" data-bad-format="Choisissez un fichier PNG ou JPEG." data-bad-size="Par image : au moins 64 × 64 pixels, au plus 6 mégapixels et 20 Mio." data-same-file="Choisissez deux vues différentes, pas deux fois le même fichier." aria-live="polite">Vos fichiers · choisissez deux vues</p>
   <div class="actions">
     <button class="btn" id="pc-run" type="button" disabled>Estimer la forme</button>
-    <button class="btn ghost" id="pc-example" type="button">Utiliser l’exemple ACTA-DIRECT</button>
+    <button class="btn ghost" id="pc-example" type="button">Charger la paire d’exemple ACTA-DIRECT</button>
     <button class="btn ghost" id="pc-reset" type="button">Effacer</button>
   </div>
   <p class="status" id="pc-status" role="status" aria-live="polite"></p>
@@ -57,12 +58,14 @@
 
 <section class="hd-card">
   <div class="hd-card-head"><h2>La forme</h2><span class="tag">grille 32³</span></div>
-  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="La surface dentaire estimée, pivotable en faisant glisser"></canvas></div>
+  <p class="sub" id="pc-result-empty">Pas encore de résultat. Les fichiers OBJ et JSON sont disponibles seulement si l’estimation de la paire actuelle réussit. Les coordonnées sont normalisées, pas en millimètres.</p>
+  <p class="tag" id="pc-result-source" data-own="Calculé à partir de vos fichiers sélectionnés" data-sample="Calculé à partir de la paire ACTA-DIRECT" aria-live="polite" hidden></p>
+  <div class="hd-stage" id="pc-result-stage" hidden><canvas id="pc-canvas" tabindex="0" role="img" aria-label="La surface dentaire estimée, pivotable en faisant glisser"></canvas></div>
   <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
   <div class="actions">
     <button class="btn small" id="pc-obj" type="button" disabled>Télécharger le maillage (.obj)</button>
     <button class="btn ghost small" id="pc-manifest" type="button" disabled>Télécharger le manifeste</button>
-    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">Rotation automatique</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false" disabled>Rotation automatique</button>
   </div>
   <p class="sub">Faites glisser pour tourner. Les coordonnées sont normalisées sur la grille du modèle : les nombres décrivent une forme, pas des millimètres d’une personne.</p>
 </section>

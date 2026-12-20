@@ -267,7 +267,9 @@ def demo_procad(t):
   <p class="status">{t['hint']}</p>
 </div>'''
 
-def demo_customs(t):
+from atlas_customs_privacy import TEXT as CUSTOMS_ESTIMATE_PRIVACY
+
+def demo_customs(t, lang):
     return f'''
 <div class="tool">
   <div class="field" style="margin-bottom:10px">
@@ -277,7 +279,8 @@ def demo_customs(t):
   <p class="sub" id="cc-attrib" aria-live="polite">{t['eg_note']}</p>
   <div class="askbox">
     <label for="cc-ask">{t['ask_label']}</label>
-    <textarea id="cc-ask" rows="3" autocomplete="off" placeholder="{t['ask_ph']}" aria-describedby="cc-ask-hint"></textarea>
+    <textarea id="cc-ask" rows="3" autocomplete="off" placeholder="{t['ask_ph']}" aria-describedby="cc-ask-hint cc-ask-privacy"></textarea>
+    <p class="hint" id="cc-ask-privacy">{html.escape(CUSTOMS_ESTIMATE_PRIVACY[lang])}</p>
     <div class="searchrow">
       <button class="btn" id="cc-ask-go" type="button">{t['ask_go']}</button>
     </div>
@@ -414,7 +417,7 @@ ACCOUNT_DESC = {
 PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
    en=dict(name='Innovator', cat='Prior-art search', short='Search three free research registers, keep what matters in a dossier, and combine the records you tick into concepts a factory could evaluate.',
-     eyebrow='Prior art', h1='Innovator', lede='Search Crossref and OpenAlex from one box, 189,934,018 records in Crossref when it was checked on 16 December 2026, cut the list by publication date, keep what matters in a dossier, and combine the records you tick into three to five concepts with build steps.',
+     eyebrow='Prior art', h1='Innovator', lede='Search publication sources from one box, 189,934,018 records in Crossref when it was checked on 16 December 2026, cut the list by publication date, keep what matters in a dossier, and combine the records you tick into three to five concepts with build steps.',
      tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
         examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear', iv_field_note='This text stays on this page and in your browser. It is never sent to the search registers, only your search words are, and nothing is stored on the server. The one place it goes is the model, after you tick the box below.', iv_disclose='Before anything leaves this page: the record titles and DOIs you ticked, your question, and the field text go to Cloudflare Workers AI through this account gateway. Nothing else does.', iv_consent='I understand what is sent',
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
@@ -448,7 +451,7 @@ PROJECTS = [
         cc_sources='What the model read', cc_full='full text', cc_abs='abstract only', cc_none='no text found',
         cc_chars='{n} characters', cc_figs='Figures in the source article', cc_fig_open='open figure',
         cc_warn='This concept uses novelty wording. It is not a novelty finding.'),
-     notes=[('What this does', ['Searches three free registers from one box, Crossref, OpenAlex and arXiv, and shows how many matches each one reports next to what is on screen.',
+     notes=[('What this does', ['Searches Crossref, OpenAlex, arXiv and DataCite from one box, and shows how many matches each one reports next to what is on screen.',
         'Pages through the results as far as the registers will return them, and cuts the list by publication date and record type.',
         'Keeps the records you attach in a dossier stored in this browser, and records each search in a log, so the dossier shows how each record was found.',
         'Ticking records combines them into three to five concepts, each with an abstract, an ordered build sequence and a use statement. Every concept names the records it came from.']),
@@ -458,10 +461,10 @@ PROJECTS = [
         'A concept schematic is illustrative: not to scale, and not a manufacturing drawing. Dimensions and tolerances are not recoverable from prior art text.',
         'Figures are shown as exact references to the source article, with their captions, not as copies.',
         'The dossier lives in this browser only. Clearing site data clears it.']),
-       ('Where the data comes from', ['Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, and OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Neither needs a key or a card.',
+       ('Where the data comes from', ['DataCite adds public DOI metadata such as titles, dates and authors. It does not supply patents or the full text. Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, and OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Neither needs a key or a card.',
         'Full text comes from the Europe PMC full-text API when an open-access copy exists; otherwise only the abstract is read, and the page says which one it read.',
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
-     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في تلات سجلات بحث مجانية، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
+     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في أربع فهارس بحث، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
      eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في Crossref و OpenAlex من خانة واحدة، ١٨٩٬٩٣٤٬٠١٨ سجل في Crossref وقت الفحص في ١٦ ديسمبر ٢٠٢٦، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في تلاتة لخمسة أفكار بخطوات تنفيذ.',
      tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='مباني بتبريد سلبي', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='النص ده بيفضل في الصفحة وفي المتصفح بتاعك. مش بيتبعت لمسجلات البحث، اللي بيتبعت بس كلمات البحث، ومفيش حاجة بتتخزن على السيرفر. المكان الوحيد اللي بيروح له هو الموديل، بعد ما تأشّر على الخانة تحت.', iv_disclose='قبل أي حاجة تخرج من الصفحة: عناوين السجلات وDOIs اللي أشّرت عليها، وسؤالك، ونص الخانة بيروحوا لـ Cloudflare Workers AI عن طريق بوابة الحساب ده. مفيش حاجة تانية بتخرج.', iv_consent='فاهم اللي بيتبعت',
@@ -496,7 +499,7 @@ PROJECTS = [
         cc_sources='الموديل قرا إيه', cc_full='النص الكامل', cc_abs='الملخص بس', cc_none='مفيش نص',
         cc_chars='{n} حرف', cc_figs='صور في المقال الأصلي', cc_fig_open='افتح الصورة',
         cc_warn='الفكرة دي فيها كلام عن الحداثة. ده مش نتيجة حداثة.'),
-     notes=[('الصفحة دي بتعمل إيه', ['بتبحث في تلات سجلات مجانية من خانة واحدة، Crossref و OpenAlex و arXiv، وبتوضّح كام نتيجة في كل واحد جنب اللي معروض على الشاشة.',
+     notes=[('الصفحة دي بتعمل إيه', ['بتبحث من خانة واحدة في Crossref وOpenAlex وarXiv وDataCite، وبتوضّح كام نتيجة في كل واحد جنب اللي معروض على الشاشة.',
         'بتكمل الصفحات لحد ما السجلات ترجّع، وبتقصّر القايمة بتاريخ النشر ونوع السجل.',
         'بتحفظ السجلات اللي تختارها في ملف جوه المتصفح، وبتسجّل كل بحث في سجل، فالملف يوضّح إزاي وصلت لكل سجل.',
         'لما تأشّر على سجلات، بتتجمع في تلاتة لخمسة أفكار، كل فكرة فيها ملخص وخطوات تنفيذ بالترتيب وجملة استخدام، وبتسمّي السجلات اللي جت منها.']),
@@ -506,7 +509,7 @@ PROJECTS = [
         'الرسم التوضيحي للفكرة مش بمقياس ومش رسم تصنيع. المقاسات والتفاوتات مش موجودة في نصوص الأعمال السابقة.',
         'الصور بتتعرض كإحالة دقيقة للمقال الأصلي مع تعليقها، مش كنسخة.',
         'الملف عايش جوه المتصفح ده بس. مسح بيانات الموقع بيمسحه.']),
-       ('البيانات منين', ['واجهة Crossref، <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>، و OpenAlex، <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. مفيش مفتاح ولا كارت.',
+       ('البيانات منين', ['DataCite بيضيف بيانات DOI عامة زي العنوان والتاريخ والمؤلفين. مش نص البحث الكامل ومش براءات. واجهة Crossref، <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>، و OpenAlex، <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. مفيش مفتاح ولا كارت.',
         'النص الكامل بييجي من واجهة Europe PMC لما تكون فيه نسخة مفتوحة، وإلا بيُقرا الملخص بس، والصفحة بتقول قرأت إيه.',
         'كل نتيجة بتحيل على سجل الـ DOI بتاعها على doi.org، وهو سجل الناشر نفسه.'])])),
  dict(key='genopedia', icon='genopedia', js='genopedia.js',
@@ -706,7 +709,7 @@ PROJECTS = [
         'Keeps the checklist of what a real declaration still needs, on screen, while you fill the numbers.',
         'Collects several lines into one worksheet with the total customs value, and downloads it as a CSV a spreadsheet opens.']),
        ('What it does not do', ['Money is worked out for Egypt only. Egypt\u2019s total combines the published import duty, VAT, schedule tax, fixed charges and the state development levy, each on the base the line states for it, and the page lists what that total does not cover. Australia, the European Union and the United States show published rates and no money, because a total needs every component and those schedules do not carry them here.',
-        'No payment step and no simulated checkout. Nothing here sends data anywhere.',
+        'No payment step and no simulated checkout.',
         'It is not affiliated with the Egyptian Customs Authority, the U.S. International Trade Commission, or any government body, and it is not a classification opinion.']),
        ('Where the data comes from', ['Egypt: Egyptian Customs Authority tariff, <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>, retrieved 17 December 2026, 8,868 codes carrying 19,303 published rates across 97 chapters. An official document under Egyptian Intellectual Property Law No. 82 of 2002, Article 141, republished whole, in the authority\u2019s own order, with no selection of ours and no claim of rights in it. 28 lines print VAT only and 8 print neither duty nor VAT, and no rate is claimed for those. Agreement rates, table tax and the fee lines printed beside a line are not loaded. Official lookup in Arabic and English: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.',
         'United States: Harmonized Tariff Schedule of the United States, 2026 Revision 24, effective 1 January 2026, 14,415 lines across 98 chapters, carrying 37,295 published rates (column 2, MFN and preferential printed separately), from the U.S. International Trade Commission. A federal government publication, no copyright claimed in the United States under 17 U.S.C. 105. Chapter 99 lines without a rate of their own are counted and not published, and statistical suffixes inherit their parent line\u2019s rate.',
@@ -771,7 +774,7 @@ PROJECTS = [
      'بتحفظ قايمة اللي الإقرار الحقيقي لسه محتاجه، على الشاشة، وانت بتكتب الأرقام.',
      'بتجمّع كذا بند في ورقة عمل واحدة بإجمالي القيمة الجمركية، وبتنزّلها CSV بيفتح في أي جدول.']),
     ('الصفحة دي مش بتعمل إيه', ['الفلوس بتتحسب لمصر بس. إجمالي مصر بيجمع ضريبة الوارد وضريبة القيمة المضافة وضريبة الجدول والرسوم الثابتة ورسم تنمية الموارد المالية للدولة، كل واحد على الأساس اللي البند بيقوله، والصفحة بتوضح اللي الإجمالي ده مش مغطيه. أستراليا والاتحاد الأوروبي وأمريكا بيعرضوا الأسعار المنشورة من غير فلوس، لأن الإجمالي محتاج كل المكوّنات والجداول دي مش شايلة المكوّنات هنا.',
-     'مفيش خطوة دفع ولا محاكاة دفع. ولا حاجة هنا بترسل بيانات لأي مكان.',
+     'مفيش خطوة دفع ولا محاكاة دفع.',
      'مش تابعة لمصلحة الجمارك المصرية ولا للجنة التجارة الدولية الأمريكية ولا لأي جهة حكومية، ومش رأي في التصنيف.']),
     ('البيانات جاية منين', ['مصر: تعريفة مصلحة الجمارك المصرية، <a class="textlink" href="https://customs.gov.eg/Services/Tarif?type=1" rel="noopener">customs.gov.eg</a>، اتقرت في ١٧ ديسمبر ٢٠٢٦، ٨٨٦٨ كود فيهم ١٩٣٠٣ سعر منشور في ٩٧ فصل. مستند رسمي بموجب قانون حماية الملكية الفكرية المصري رقم ٨٢ لسنة ٢٠٠٢، المادة ١٤١، منشور تاني بالكامل، بترتيب المصلحة نفسها، من غير أي اختيار مننا ومن غير أي مطالبة بحقوق فيه. ٢٨ بند فيهم ضريبة قيمة مضافة بس و٨ من غير جمارك ولا ضريبة قيمة مضافة، ومفيش سعر بنقوله عنهم. أسعار الاتفاقيات وضريبة الجدول وبنود الرسوم المطبوعة جانب البند مش محمّلة. الاستعلام الرسمي بالعربي والإنجليزي: <a class="textlink" href="https://www.nafeza.gov.eg/ar/tariff" rel="noopener">nafeza.gov.eg/ar/tariff</a>.',
      'أمريكا: الجدول المنسّق للتعريفة الجمركية الأمريكية، مراجعة ٢٠٢٦ رقم ٢٤، ساري من ١ يناير ٢٠٢٦، ١٤٤١٥ بند في ٩٨ فصل، فيهم ٣٧٢٩٥ سعر منشور (العمود ٢، والدولة الأولى بالرعاية، والتفضيلي، كل واحد لوحده)، من لجنة التجارة الدولية الأمريكية. منشور حكومي فيدرالي، مفيش حقوق نشر مطالب بيها في أمريكا بموجب 17 U.S.C. 105. بنود الفصل ٩٩ اللي ملهاش سعر خاص بتتحسب ومش بتتنشر، واللواحق الإحصائية بتاخد سعر بندها الأصلي.',
@@ -998,23 +1001,21 @@ HOME = {
    n4='<strong>مفيش صلة حكومية.</strong> Atlas Workbench مش تابع لمصلحة الجمارك المصرية ولا لأي جهة عامة تانية.',
    sixth='فيه مشروع سادس، DentaLoop، نسخة أولية وبيقول كده: الرندر حقيقي، لكن خط الإنتاج نفسه لسه مش مبني. <a href="/ar/dentaloop/">افتح DentaLoop</a>.')}
 
+from atlas_tool_io import tool_io
+
 def home_page(lang):
     h = HOME[lang]; pre = pref(lang)
     rows = ''
     for p in PROJECTS:
         d = p[lang]
-        cat = d['cat']
-        if p['key'] == 'homzdoctor':
-            cat += ' · ' + SAMPLE_SUFFIX[lang]
         rows += f'''<li><a href="{pre}/{p['key']}/">
   <span class="ico">{I[p['icon']]}</span>
-  <span class="tl-main"><b>{d['name']}</b><small>{cat}</small></span>
+  <span class="tl-main"><b>{d['name']}</b>{tool_io(lang, p['key'])}</span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
-    if lang in ('en', 'ar'):
-        rows += f'''<li><a href="{pre}/dentaloop/">
+    rows += f'''<li><a href="{pre}/dentaloop/">
   <span class="ico">{I['arrow']}</span>
-  <span class="tl-main"><b>DentaLoop</b><small>{'Dental lab loop' if lang == 'en' else 'حلقة معمل الأسنان'}</small></span>
+  <span class="tl-main"><b>DentaLoop</b>{tool_io(lang, 'dentaloop')}</span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
     body = f'''<div class="wrap">
@@ -1026,7 +1027,6 @@ def home_page(lang):
 <section class="band" style="padding-top:6px">
   <h2 class="visually-hidden">{h['list_h']}</h2>
   <ul class="tool-list">{rows}</ul>
-  <p class="fine" style="margin:16px 4px 0">{h['sixth']}</p>
 </section>
 <section class="band" style="padding-top:0">
   <details class="about"><summary>{h['more_h']}</summary><div class="about-body">
@@ -1046,7 +1046,7 @@ def home_page(lang):
 # ---------------------------------------------------------------- i18n for demo scripts
 I18N = {
  'innovator': {
-   'en': dict(searching='Searching Crossref, OpenAlex and arXiv…', results='{n} records', none='No records matched. Try a broader topic or widen the dates.',
+   'en': dict(searching='Searching publication sources…', results='{n} records', none='No records matched. Try a broader topic or widen the dates.',
      failed='Crossref did not answer. Check the connection and try again.', offline='No connection. Crossref needs the network.',
      dateorder='The start date is after the end date.', attach='Add to dossier', added='In dossier', remove='Remove',
      copy='Dossier copied.', copyfail='Copy failed. Select the text and copy it by hand.', dossier_empty='Nothing in the dossier yet.',
@@ -1058,8 +1058,8 @@ I18N = {
      risdone='Dossier downloaded as RIS.', risname='atlas-innovator-dossier.ris',
      doi_found='That DOI is one record, shown below.',
      retry='Try again',
-     search_slow='No answer in {n} seconds. Crossref, OpenAlex and arXiv did not reply in time, so nothing is shown.',
-     search_failed='The search did not come back. Crossref, OpenAlex and arXiv were asked and none answered. Try again.',
+     search_slow='No answer in {n} seconds. The publication sources did not reply in time, so nothing is shown.',
+     search_failed='The search did not come back. The publication sources did not answer. Try again.',
      pd_need='Describe the invention first.', pd_writing='Writing the draft… {n}s', pd_waking='The model is waking up. Trying again in {n}s…',
      pd_ready='Draft ready in {n}s.', pd_serving='Served by {s}.', pd_done='Check every sentence before you use it.',
      pd_english='The model reads English only. Write the brief in English.', pd_long='Keep the brief under 4000 characters.',
@@ -1100,7 +1100,7 @@ I18N = {
      tk_mic='Speak',
      tk_compose='Write the whole invention',
      tk_thinking='Thinking...',),
-   'ar': dict(searching='بندوّر في Crossref وOpenAlex وarXiv…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
+   'ar': dict(searching='بندوّر في فهارس الأبحاث…', results='{n} سجل', none='مفيش سجلات مطابقة. جرّب موضوع أوسع أو وسّع التواريخ.',
      failed='Crossref مجاوبش. اتأكد من الاتصال وجرّب تاني.', offline='مفيش اتصال. Crossref محتاج نت.',
      dateorder='تاريخ البداية بعد تاريخ النهاية.', attach='ضيف للملف', added='في الملف', remove='شيل',
      copy='اتنسخ الملف.', copyfail='النسخ فشل. اختار النص وانسخه بالإيد.', dossier_empty='الملف فاضي لسه.',
@@ -1112,8 +1112,8 @@ I18N = {
      risdone='الملف اتنزّل RIS.', risname='atlas-innovator-dossier.ris',
      doi_found='الـ DOI ده سجل واحد، ومعروض تحت.',
      retry='جرّب تاني',
-     search_slow='مفيش رد في {n} ثانية. Crossref وOpenAlex وarXiv مجاوبوش في الوقت، فمفيش حاجة معروضة.',
-     search_failed='البحث مجاش. اتسأل Crossref وOpenAlex وarXiv ومحدش جاوب. جرّب تاني.',
+     search_slow='مفيش رد في {n} ثانية. فهارس الأبحاث ما ردّتش في الوقت، فمفيش حاجة معروضة.',
+     search_failed='البحث مجاش. فهارس الأبحاث ما ردّتش. جرّب تاني.',
      pd_need='اوصف الاختراع الأول.', pd_writing='بيكتب المسوّدة… {n} ثانية', pd_waking='الموديل بيصحى. هيجرّب تاني بعد {n} ثانية…',
      pd_ready='المسوّدة جاهزة في {n} ثانية.', pd_serving='شغّال من {s}.', pd_done='راجع كل جملة قبل ما تستخدمها.',
      pd_english='الموديل بيقرا إنجليزي بس. اكتب الوصف بالإنجليزي.', pd_long='خلّي الوصف أقل من ٤٠٠٠ حرف.',
@@ -1620,12 +1620,17 @@ def project_page(lang, p):
         head_extra = '<link rel="stylesheet" href="/genopedia/profile.css">'
         demo = ('<div id="profile"></div>'
                 '<script type="module" src="/genopedia/profile.mjs"></script>')
+    elif p['key'] == 'customs':
+        demo = demo_customs(t, lang)
     else:
         demo = {'innovator': demo_innovator, 'homzdoctor': demo_homzdoctor,
-                'procad': demo_procad, 'customs': demo_customs}[p['key']](t)
+                'procad': demo_procad}[p['key']](t)
     if p['key'] == 'procad':
         head_extra += f'<link rel="stylesheet" href="/site/anatomy-gallery.css?v={V}">'
-        demo = atlas_form_gallery(lang, V) + demo + (
+        inspect_labels = {'en': 'Inspect your own STL or OBJ', 'ar': 'افحص ملف STL أو OBJ من عندك', 'de': 'Eigene STL- oder OBJ-Datei untersuchen', 'fr': 'Inspecter votre fichier STL ou OBJ', 'es': 'Inspeccionar tu STL u OBJ', 'ru': 'Проверить свой STL или OBJ', 'hi': 'अपनी STL या OBJ फ़ाइल जाँचें', 'zh-hans': '检查自己的 STL 或 OBJ'}
+        demo = atlas_form_gallery(lang, V) + (
+            f'<details class="adv atlas-form-inspector"><summary>{inspect_labels[lang]}</summary>'
+            f'<div class="adv-body">{demo}</div></details>'
             f'<script type="module" src="/site/anatomy-gallery.js?v={V}"></script>')
     tags = ''.join(f'<span class="tag {"sample" if p["key"]=="homzdoctor" else ""}">{x}</span>' for x in d['tags'])
     host = SRC.get(p['key'], '')
@@ -2029,7 +2034,7 @@ def asset_version(root):
             h.update(f.name.encode('utf-8'))
             h.update(f.read_bytes())
     root = Path(root)
-    for folder, pattern in (('atlas-dentaloop/assets', 'anatomy-v1.*'), ('site-static/assets/anatomy', '*')):
+    for folder, pattern in (('atlas-dentaloop/assets', 'anatomy-v1.*'), ('atlas-dentaloop/assets', 'practice-*.mjs'), ('atlas-dentaloop/assets', 'practice-*.css'), ('site-static/assets/anatomy', '*')):
         for asset in sorted((root / folder).glob(pattern)):
             h.update(asset.relative_to(root).as_posix().encode('utf-8'))
             h.update(asset.read_bytes())

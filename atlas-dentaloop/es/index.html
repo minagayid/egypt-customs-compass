@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · Anatomía dental en 3D y Denta Lab</title>
-<meta name="description" content="Explora un molar y una arcada superior en 3D, consulta un ejemplo sintético de corona o abre Denta Lab para registrar un caso de práctica. No introduzcas datos de pacientes.">
+<title>DentaLoop · Práctica de coronas y puentes</title>
+<meta name="description" content="Practica con coronas y puentes en archivos STL sintéticos. Mide cada entrada y observa cómo cambia la envolvente 3D.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -28,6 +28,8 @@ h2{margin-top:30px}
 </style>
 <link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
 <script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
+<link rel="stylesheet" href="/dentaloop/assets/practice-v1.css?v={{V}}">
+<script type="module" src="/dentaloop/assets/practice-v1.mjs?v={{V}}"></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -41,26 +43,21 @@ h2{margin-top:30px}
   <p class="eyebrow">Bucle de laboratorio dental</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">Vista educativa</span></p>
-  <p class="dl-lead">Explora un molar y una arcada superior en 3D, consulta un ejemplo sintético de corona o abre Denta Lab para registrar un caso de práctica. No introduzcas datos de pacientes.</p>
+  <p class="dl-lead">Practica con coronas y puentes en archivos STL sintéticos. Mide cada entrada y observa cómo cambia la envolvente 3D.</p>
 
-  <section id="denta-anatomy" class="denta-anatomy"></section>
-  <h2>La primera corona del motor</h2>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="Una corona blanca asentada en un muñón sintético beige, vista de tres cuartos.">
-    <figcaption>La primera corona del motor, asentada en un muñón sintético. Cerrada y manifold, con el borde cervical apoyado en la línea del margen. La forma todavía no tiene cúspides ni fisuras porque la biblioteca de la que las tomaría no está construida, así que es una plantilla sintética, no un diente.</figcaption>
-  </figure>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-alone.png" width="900" height="900" loading="lazy" alt="La misma corona sola sobre fondo blanco, mismo ángulo.">
-    <figcaption>La misma corona sola, mismo ángulo. Una sola superficie cerrada, el borde cervical en la línea del margen, y todavía sin cúspides ni fisuras.</figcaption>
-  </figure>
 
   <h2>Denta Lab</h2>
   <p>Denta Lab está en vivo y funciona en el navegador. Convierte números de diente en FDI, Universal y Palmer; arma una lista de caso con dientes, indicación y rol y copia un resumen del caso; y lee un archivo de escaneo STL en tu dispositivo para comprobar que se analiza, sin subir nada. La página tiene ocho idiomas.</p>
   <p><a class="dl-cta" href="/es/dentaloop/lab/">Abrir Denta Lab</a></p>
+  <section class="denta-practice" id="denta-practice"><h2>Práctica de coronas y puentes</h2><p>Las imágenes antiguas del motor son sintéticas y no proceden de esta práctica. No hay flujo clínico ni de fabricación.</p></section>
 
-  <h2>Lo que todavía no está aquí</h2>
-  <p>El motor solo ha corrido de principio a fin con preparaciones sintéticas, y un caso sintético con ruido todavía falla. La biblioteca de formas de diente no está construida. La lista de laboratorios para la que se diseñó Denta Lab no está publicada: son datos de contacto sin consentimiento verificado, así que se quedan en almacenamiento privado y la página lo dice donde iría la lista.</p>
-  <p class="dl-note">Declaración fechada el 16 de diciembre de 2026. Cuando algo de esto deje de ser cierto, esta página cambia con ello.</p>
+  <details class="denta-practice-history"><summary>Referencia anatómica (opcional)</summary>
+
+  <section id="denta-anatomy" class="denta-anatomy"></section>
+  </details>
+
+  <h2>Aún no disponible</h2>
+  <p>Los modelos anatómicos son de referencia, no para diseñar prótesis. Denta Lab comprueba archivos localmente; no genera diseños validados para fresado. El directorio de laboratorios es privado.</p>
   <p><a class="textlink" href="/es/">Volver a Atlas Workbench</a></p>
 </div>
 </main>

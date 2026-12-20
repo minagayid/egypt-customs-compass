@@ -42,3 +42,30 @@ test('an unchanged run still offers both downloads',async()=>{
   assert.match(h.state.obj,/test/); assert.equal(h.state.manifest.research_only,true);
   assert.equal(h.node('pc-obj').disabled,false); assert.equal(h.node('pc-manifest').disabled,false);
 });
+test('switching to a selected image forgets both halves of the bundled example', async () => {
+  const h=harness(); h.supply(); h.state.source='sample';
+  h.node('pc-c').value='sample-C';
+  await h.node('pc-a').handlers.change({target:{files:[]}});
+  assert.equal(h.state.source,'own');
+  assert.equal(h.state.a,null);
+  assert.equal(h.state.c,null);
+  assert.equal(h.node('pc-c').value,'');
+  assert.equal(h.node('pc-run').disabled,true);
+});
+test('matching file hashes cannot be used as two views', async () => {
+  const h=harness(); h.supply(); h.state.c.sha256=h.state.a.sha256;
+  await h.start();
+  assert.equal(h.state.surface,null);
+  assert.equal(h.node('pc-status').dataset.state,'bad');
+  assert.equal(h.state.manifest,null);
+});
+test('sample result labels its own provenance; clearing hides it and disables rotation', async () => {
+  const h=harness(); h.supply(); h.state.source='sample';
+  const work=h.start(); await h.wait(); h.finish(); await work;
+  assert.equal(h.state.manifest.input_source,'bundled_acta_direct');
+  assert.equal(h.node('pc-result-stage').hidden,false);
+  h.node('pc-reset').handlers.click();
+  assert.equal(h.node('pc-result-stage').hidden,true);
+  assert.equal(h.node('pc-result-source').hidden,true);
+  assert.equal(h.node('pc-spin').disabled,true);
+});

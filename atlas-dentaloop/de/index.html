@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · 3D-Zahnanatomie und Denta Lab</title>
-<meta name="description" content="Erkunden Sie einen Backenzahn und den oberen Zahnbogen in 3D, betrachten Sie ein synthetisches Kronenbeispiel oder dokumentieren Sie einen Übungsfall in Denta Lab. Geben Sie keine Patientendaten ein.">
+<title>DentaLoop · Kronen- und Brückenübung</title>
+<meta name="description" content="Üben Sie einen Kronen- oder Brückenablauf mit synthetischen STL-Dateien. Messen Sie jede Eingabe und sehen Sie, wie sich die 3D-Hülle ändert.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -28,6 +28,8 @@ h2{margin-top:30px}
 </style>
 <link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
 <script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
+<link rel="stylesheet" href="/dentaloop/assets/practice-v1.css?v={{V}}">
+<script type="module" src="/dentaloop/assets/practice-v1.mjs?v={{V}}"></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -41,26 +43,21 @@ h2{margin-top:30px}
   <p class="eyebrow">Zahntechnik-Kreislauf</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">Lernansicht</span></p>
-  <p class="dl-lead">Erkunden Sie einen Backenzahn und den oberen Zahnbogen in 3D, betrachten Sie ein synthetisches Kronenbeispiel oder dokumentieren Sie einen Übungsfall in Denta Lab. Geben Sie keine Patientendaten ein.</p>
+  <p class="dl-lead">Üben Sie einen Kronen- oder Brückenablauf mit synthetischen STL-Dateien. Messen Sie jede Eingabe und sehen Sie, wie sich die 3D-Hülle ändert.</p>
 
-  <section id="denta-anatomy" class="denta-anatomy"></section>
-  <h2>Die erste Krone der Engine</h2>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="Eine weiße Krone auf einem beigen synthetischen Präparationsstumpf, Dreiviertelansicht.">
-    <figcaption>Die erste Krone der Engine, auf einem synthetischen Präparationsstumpf sitzend. Geschlossen und manifold, mit der zervikalen Kante auf der Präparationsgrenze. Die Form hat noch keine Höcker und Fissuren, weil die Bibliothek, aus der sie kämen, nicht gebaut ist, also ist das eine synthetische Vorlage, kein Zahn.</figcaption>
-  </figure>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-alone.png" width="900" height="900" loading="lazy" alt="Dieselbe Krone allein auf weißem Grund, gleicher Winkel.">
-    <figcaption>Dieselbe Krone allein, gleicher Winkel. Eine geschlossene Fläche, die zervikale Kante auf der Präparationsgrenze, und weiterhin keine Höcker und Fissuren.</figcaption>
-  </figure>
 
   <h2>Denta Lab</h2>
   <p>Denta Lab ist live und läuft im Browser. Es rechnet Zahnnummern in FDI, Universal und Palmer um; es baut eine Fallliste aus Zähnen, Indikation und Rolle und kopiert eine Fallzusammenfassung; und es liest eine STL-Scanndatei auf deinem Gerät, um zu prüfen, ob sie sich parsen lässt, ohne etwas hochzuladen. Die Seite gibt es in acht Sprachen.</p>
   <p><a class="dl-cta" href="/de/dentaloop/lab/">Denta Lab öffnen</a></p>
+  <section class="denta-practice" id="denta-practice"><h2>Kronen- und Brückenübung</h2><p>Die früheren Bilder der Engine zeigen synthetische Beispiele, keine Ergebnisse dieser Übung. Kein klinischer Ablauf oder Fertigungsablauf.</p></section>
 
-  <h2>Was hier noch fehlt</h2>
-  <p>Die Engine ist nur mit synthetischen Präparationen durchgelaufen, und ein verrauschter synthetischer Fall scheitert noch. Die Bibliothek der Zahnformen ist nicht gebaut. Die Laborliste, für die Denta Lab gedacht war, ist nicht veröffentlicht: es sind Kontaktdaten ohne bestätigte Einwilligung, also bleiben sie im privaten Speicher, und die Seite sagt das dort, wo die Liste stünde.</p>
-  <p class="dl-note">Aussage vom 16. Dezember 2026. Wenn etwas davon nicht mehr stimmt, ändert sich diese Seite mit.</p>
+  <details class="denta-practice-history"><summary>Anatomische Referenz (optional)</summary>
+
+  <section id="denta-anatomy" class="denta-anatomy"></section>
+  </details>
+
+  <h2>Noch nicht verfügbar</h2>
+  <p>Die Anatomiemodelle sind Referenzen, keine Bibliothek für Zahnersatz. Denta Lab prüft Dateien lokal und erzeugt keine validierten Fräsentwürfe. Das Laborverzeichnis bleibt privat.</p>
   <p><a class="textlink" href="/de/">Zurück zu Atlas Workbench</a></p>
 </div>
 </main>

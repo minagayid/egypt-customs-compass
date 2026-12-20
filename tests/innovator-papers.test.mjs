@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  arxivRow, arxivUrl, crossrefUrl, decodeEntities, futureDated, mergeRows, openAlexUrl, searchPapers, validatePaperSearch,
+  arxivRow, arxivUrl, crossrefUrl, dataCiteUrl, decodeEntities, futureDated, mergeRows, openAlexUrl, searchPapers, validatePaperSearch,
 } from '../functions/_lib/innovator-papers.mjs';
 
 const json = (x, status = 200) => Response.json(x, { status });
@@ -109,7 +109,7 @@ test('arXiv is a keyless source: its Atom entries become rows with their own ids
     return json({}, 429);
   });
   assert.equal(data.rows.length, 1, 'the page still answers from arXiv when both other sources throttle');
-  assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'failed'], ['arxiv', 'ok']]);
+  assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'failed'], ['arxiv', 'ok'], ['datacite', 'failed']]);
 });
 
 test('OpenAlex is retried once on a throttle, and a spent budget still reports as rate limited', async () => {
@@ -124,7 +124,7 @@ test('OpenAlex is retried once on a throttle, and a spent budget still reports a
     return json({}, 429);
   });
   assert.equal(calls, 2, 'one retry, not a loop');
-  assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'ok'], ['arxiv', 'ok']]);
+  assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'ok'], ['arxiv', 'ok'], ['datacite', 'failed']]);
 
   let spent = 0;
   const throttled = await searchPapers(validatePaperSearch({ query: 'solar' }), async (u) => {
@@ -183,11 +183,12 @@ test('a page carries each source own total and its own status; a failure never r
     if (url.hostname === 'export.arxiv.org') return new Response(atomBody([atomEntry('2304.01234', 'Cooling paint on steel')], 41), { headers: { 'content-type': 'application/atom+xml' } });
     return json(oaBody([oaItem('10.1000/abc', 'Panel soiling'), oaItem('10.1000/new', 'Only here')], 913));
   });
-  assert.deepEqual(seen.sort(), ['api.crossref.org', 'api.openalex.org', 'export.arxiv.org']);
+  assert.deepEqual(seen.sort(), ['api.crossref.org', 'api.datacite.org', 'api.openalex.org', 'export.arxiv.org']);
   assert.deepEqual(data.sources.map((s) => [s.id, s.status, s.count, s.returned]), [
     ['crossref', 'ok', 1842, 2],
     ['openalex', 'ok', 913, 2],
     ['arxiv', 'ok', 41, 1],
+    ['datacite', 'failed', 0, 0],
   ]);
   assert.equal(data.rows.length, 4, 'the shared DOI appears once, the preprint is its own record');
   assert.equal(data.duplicates, 1);
@@ -210,6 +211,7 @@ test('a page carries each source own total and its own status; a failure never r
     ['crossref', 'failed', 'rate_limited', 0],
     ['openalex', 'ok', undefined, 1],
     ['arxiv', 'ok', undefined, 0],
+    ['datacite', 'failed', 'invalid_response', 0],
   ]);
   assert.equal(partial.rows.length, 1);
   assert.equal(partial.hasMore, false, 'one row and a total of one means there is no next page');
@@ -217,7 +219,7 @@ test('a page carries each source own total and its own status; a failure never r
   const dead = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async () => json({}, 500));
   assert.equal(dead.rows.length, 0);
   assert.equal(dead.hasMore, false);
-  assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed']);
+  assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed', 'failed']);
 });
 
 test('arXiv is asked in the terms the page offers, not one loose match', async () => {
@@ -274,4 +276,62 @@ test('a provider that ignores the date cannot leak a record past the cutoff', as
   assert.ok(dates.includes('2020-12-31'), 'the cutoff day stays');
   assert.ok(!dates.some((d) => d > '2020-12-31'), 'nothing after the cutoff is shown');
   assert.equal(data.dateDropped, 1);
+});
+
+
+const dcItem = (id, title, date, kind = 'JournalArticle') => ({
+  type: 'dois', attributes: {doi:'10.99999/' + id, titles:[{title}],
+    publicationYear:2020, dates:date ? [{dateType:'Issued',date}] : [],
+    types:{resourceTypeGeneral:kind}, creators:[{name:'A. Engineer'}], citationCount:2},
+});
+
+test('DataCite lists bounded title metadata with documented sorting and no key', () => {
+  const url = dataCiteUrl(validatePaperSearch({query:'solar panel', mode:'title', from:'2019', to:'2020-12-31',
+    sort:'cited',type:'journal-article',page:3,perPage:20}));
+  assert.equal(url.hostname,'api.datacite.org');
+  assert.equal(url.searchParams.get('query'),'titles.title:("solar" AND "panel") AND publicationYear:[2019 TO 2020]');
+  assert.equal(url.searchParams.get('resource-type-id'),'journal-article');
+  assert.equal(url.searchParams.get('sort'),'-citation-count');
+  assert.equal(url.searchParams.get('page[number]'),'3');
+  assert.equal(url.searchParams.get('page[size]'),'20');
+  assert.equal(url.searchParams.has('api_key'),false);
+});
+
+test('DataCite survives other source outages without dropping strict title/date boundaries or inventing attribution', async () => {
+  const params=validatePaperSearch({query:'solar panel',mode:'title',from:'2020-01-01',to:'2020-12-30',type:'journal-article'});
+  const out=await searchPapers(params, async (url, opts)=>{
+    assert.equal(Object.hasOwn(opts.headers,'Authorization'),false);
+    if (url.hostname !== 'api.datacite.org') return json({},503);
+    return json({meta:{total:12},data:[
+      dcItem('hit','Solar-panel calibration','2020-12-30'),
+      dcItem('late','Solar panel safety','2020-12-31'),
+      dcItem('nodate','Solar panel maintenance',null),
+      dcItem('other','Solarium panel','2020-10-20'),
+      dcItem('wrongtype','Solar panel array','2020-10-20','Dataset'),
+    ]});
+  });
+  assert.deepEqual(out.rows.map((r)=>r.id),['doi:10.99999/hit']);
+  assert.equal(out.rows[0].url,'https://doi.org/10.99999/hit');
+  assert.deepEqual(out.rows[0].sources,['DataCite']);
+  assert.equal(out.rows[0].abstract,'');
+  assert.equal(out.rows[0].oa,null);
+  assert.equal(out.rows[0].date,'2020-12-30');
+  assert.equal(out.impreciseDateDropped,1);
+  assert.equal(out.titleDropped,1);
+  assert.equal(out.patents.status,'not_searched');
+  assert.deepEqual(out.sources.map((v)=>[v.id,v.status]),[['crossref','failed'],['openalex','failed'],['arxiv','ok'],['datacite','ok']]);
+});
+
+test('DataCite duplicate adds actual provenance without changing existing Crossref date or priority', async () => {
+  const params=validatePaperSearch({query:'solar panel'});
+  const out=await searchPapers(params,async (url)=>{
+    if(url.hostname==='api.crossref.org') return json(crBody([crItem('10.99999/shared','Solar panel')],1));
+    if(url.hostname==='api.datacite.org') return json({meta:{total:1},data:[dcItem('shared','Solar panel revised','2020-12-30')]});
+    return json({},503);
+  });
+  assert.equal(out.duplicates,1);
+  assert.equal(out.rows.length,1);
+  assert.deepEqual(out.rows[0].sources,['Crossref','DataCite']);
+  assert.equal(out.rows[0].source,'Crossref');
+  assert.equal(out.rows[0].date,'2021-05-04');
 });

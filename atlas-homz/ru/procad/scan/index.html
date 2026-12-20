@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>ProCAD · из двух рентгеновских снимков в 3D-форму</title>
+<title>Atlas Form · из двух рентгеновских снимков в 3D-форму</title>
 <meta name="description" content="Два смещённых рентгеновских снимка одного зуба, и опубликованная модель для разреженных видов оценивает 3D-форму прямо в браузере, а сетку можно скачать.">
 <link rel="canonical" href="https://atlasworkbench.pages.dev/ru/procad/scan/">
 <link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/"><link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/"><link rel="alternate" hreflang="es" href="https://atlasworkbench.pages.dev/es/procad/scan/"><link rel="alternate" hreflang="de" href="https://atlasworkbench.pages.dev/de/procad/scan/"><link rel="alternate" hreflang="fr" href="https://atlasworkbench.pages.dev/fr/procad/scan/"><link rel="alternate" hreflang="ru" href="https://atlasworkbench.pages.dev/ru/procad/scan/"><link rel="alternate" hreflang="hi" href="https://atlasworkbench.pages.dev/hi/procad/scan/"><link rel="alternate" hreflang="zh-hans" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/"><link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
@@ -22,7 +22,7 @@
 <header class="top"><div class="wrap top-in">
   <a class="wordmark" href="/ru/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
   <div class="top-tools">
-    <a class="chip-link" href="/ru/procad/">ProCAD</a>
+    <a class="chip-link" href="/ru/procad/">Atlas Form</a>
     <details class="langs"><summary class="chip-link" aria-label="Language: Русский"><span>Русский</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/procad/scan/" hreflang="en" lang="en"><span>English</span></a></li><li><a href="/ar/procad/scan/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/procad/scan/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/procad/scan/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/procad/scan/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/procad/scan/" hreflang="ru" lang="ru" aria-current="true"><span>Русский</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/hi/procad/scan/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/procad/scan/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
   </div>
@@ -30,7 +30,7 @@
 <main id="main" tabindex="-1">
 <div class="wrap narrow">
 <section class="page-head">
-  <p class="eyebrow">ProCAD · оценка формы по разреженным видам</p>
+  <p class="eyebrow">Atlas Form · оценка формы по разреженным видам</p>
   <h1>Два снимка на входе, 3D-форма на выходе</h1>
   <p class="lede">Дайте два смещённых вида одного изолированного зуба, примерно −10° и +10°, и опубликованная модель для разреженных видов оценит здесь, в браузере, внешнюю 3D-поверхность. Сетка рисуется, вращается и скачивается. Ничего не загружается на сервер.</p>
   <p class="hd-boundary">Только исследовательская оценка. Это не КТ, в ней нет физического масштаба, это не медицинское изделие, и её нельзя использовать для диагностики, измерений или планирования лечения.</p>
@@ -39,17 +39,18 @@
 <section class="hd-card">
   <div class="hd-card-head"><h2>Два вида</h2><span class="tag">тот же размер, тот же зуб</span></div>
   <div class="row two">
-    <div class="field"><label for="pc-a">Вид A · мезиальный, около −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
-    <div class="field"><label for="pc-c">Вид C · дистальный, около +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-a">Вид A · мезиальный, около −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg" aria-describedby="pc-input-contract"></div>
+    <div class="field"><label for="pc-c">Вид C · дистальный, около +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg" aria-describedby="pc-input-contract"></div>
   </div>
   <div class="row two" style="margin-top:12px">
     <div class="field"><label for="pc-angle-a">Угол A (°)</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
     <div class="field"><label for="pc-angle-c">Угол C (°)</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
   </div>
-  <p class="sub" style="margin-top:10px">Модель рассчитана на поле 36 мм, расстояние до источника 220 мм и разворот ±10°. Углы, отличающиеся от номинальных более чем на ±2°, отклоняются, а не угадываются. Здесь читаются PNG и JPEG; 8-битные изображения — это исследовательский путь, который описывает сама страница.</p>
+  <p class="sub" id="pc-input-contract" style="margin-top:10px">Выберите два разных обезличенных снимка одного отдельно видимого зуба в PNG или JPEG. Размеры должны совпадать: от 64 × 64 пикселей, до 6 мегапикселей и 20 МиБ на снимок. Модель использует фиксированные −10° / +10°; поля лишь проверяют указанные углы (±2°). DICOM, снимки всей челюсти и моделирование целой кости не поддерживаются.</p>
+  <p id="pc-input-source" class="fine" data-own="Ваши файлы · выберите два снимка" data-sample="Встроенная пара ACTA-DIRECT" data-bad-format="Выберите PNG или JPEG." data-bad-size="На изображение: от 64 × 64 пикселей, не более 6 мегапикселей и 20 МиБ." data-same-file="Выберите два разных снимка, а не один файл дважды." aria-live="polite">Ваши файлы · выберите два снимка</p>
   <div class="actions">
     <button class="btn" id="pc-run" type="button" disabled>Оценить форму</button>
-    <button class="btn ghost" id="pc-example" type="button">Взять пример ACTA-DIRECT</button>
+    <button class="btn ghost" id="pc-example" type="button">Загрузить встроенную пару ACTA-DIRECT</button>
     <button class="btn ghost" id="pc-reset" type="button">Очистить</button>
   </div>
   <p class="status" id="pc-status" role="status" aria-live="polite"></p>
@@ -57,12 +58,14 @@
 
 <section class="hd-card">
   <div class="hd-card-head"><h2>Форма</h2><span class="tag">сетка 32³</span></div>
-  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="Оценённая поверхность зуба, вращается перетаскиванием"></canvas></div>
+  <p class="sub" id="pc-result-empty">Результата пока нет. OBJ и JSON доступны после успешной оценки текущей пары. Координаты нормированы, не в миллиметрах.</p>
+  <p class="tag" id="pc-result-source" data-own="Рассчитано по выбранным вами файлам" data-sample="Рассчитано по встроенной паре ACTA-DIRECT" aria-live="polite" hidden></p>
+  <div class="hd-stage" id="pc-result-stage" hidden><canvas id="pc-canvas" tabindex="0" role="img" aria-label="Оценённая поверхность зуба, вращается перетаскиванием"></canvas></div>
   <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
   <div class="actions">
     <button class="btn small" id="pc-obj" type="button" disabled>Скачать сетку (.obj)</button>
     <button class="btn ghost small" id="pc-manifest" type="button" disabled>Скачать манифест</button>
-    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">Автоповорот</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false" disabled>Автоповорот</button>
   </div>
   <p class="sub">Потяните, чтобы повернуть. Координаты нормированы по сетке модели, поэтому числа описывают форму, а не миллиметры человека.</p>
 </section>

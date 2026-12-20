@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · 三维牙齿解剖与 Denta Lab</title>
-<meta name="description" content="以三维方式查看单颗磨牙和上颌牙弓，了解合成模型上的牙冠示例，或打开 Denta Lab 记录练习病例。请勿输入患者信息。">
+<title>DentaLoop · 牙冠与牙桥练习</title>
+<meta name="description" content="使用合成 STL 文件练习牙冠或牙桥流程。测量各项输入并查看它如何改变三维包络。">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -28,6 +28,8 @@ h2{margin-top:30px}
 </style>
 <link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
 <script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
+<link rel="stylesheet" href="/dentaloop/assets/practice-v1.css?v={{V}}">
+<script type="module" src="/dentaloop/assets/practice-v1.mjs?v={{V}}"></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -41,26 +43,21 @@ h2{margin-top:30px}
   <p class="eyebrow">牙科实验室闭环</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">教学预览</span></p>
-  <p class="dl-lead">以三维方式查看单颗磨牙和上颌牙弓，了解合成模型上的牙冠示例，或打开 Denta Lab 记录练习病例。请勿输入患者信息。</p>
+  <p class="dl-lead">使用合成 STL 文件练习牙冠或牙桥流程。测量各项输入并查看它如何改变三维包络。</p>
 
-  <section id="denta-anatomy" class="denta-anatomy"></section>
-  <h2>引擎的第一颗牙冠</h2>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="一颗白色牙冠放在米色合成代型上，四分之三视角。">
-    <figcaption>引擎的第一颗牙冠，放在合成代型上。封闭且流形，颈部边缘落在预备边缘线上。这个形状还没有牙尖和沟裂，因为要画它们的库还没建起来，所以这是合成模板，不是一颗牙。</figcaption>
-  </figure>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-alone.png" width="900" height="900" loading="lazy" alt="同一颗牙冠单独放在白色背景上，同一角度。">
-    <figcaption>同一颗牙冠单独放置，同一角度。一个封闭曲面，颈部边缘落在预备边缘线上，仍然没有牙尖和沟裂。</figcaption>
-  </figure>
 
   <h2>Denta Lab</h2>
   <p>Denta Lab 已上线，在浏览器里运行。它把牙位编号在 FDI、Universal 和 Palmer 之间转换；用牙齿、适应证和角色建一份病例清单并复制病例摘要；它在你的设备上读取 STL 扫描文件以检查能否解析，不上传任何东西。这个页面有八种语言。</p>
   <p><a class="dl-cta" href="/zh-hans/dentaloop/lab/">打开 Denta Lab</a></p>
+  <section class="denta-practice" id="denta-practice"><h2>牙冠与牙桥练习</h2><p>以前的引擎图像为合成示例，并非本练习的输出。此工具不提供临床或制造流程。</p></section>
 
-  <h2>这里还没有什么</h2>
-  <p>引擎只在合成代型上跑通过全流程，还有一个带噪声的合成病例仍然失败。牙齿形状库还没建。Denta Lab 原本围绕的实验室名单没有公布：那是不带已验证同意的外联数据，所以留在私有存储里，页面在名单该出现的地方说明了这一点。</p>
-  <p class="dl-note">声明日期 2026 年 12 月 16 日。当其中任何一条不再成立时，这个页面会随之改变。</p>
+  <details class="denta-practice-history"><summary>可选解剖参考</summary>
+
+  <section id="denta-anatomy" class="denta-anatomy"></section>
+  </details>
+
+  <h2>暂不可用</h2>
+  <p>解剖模型仅供参考。Denta Lab 在本地检查文件，不生成经过验证的铣削设计。实验室目录未公开。</p>
   <p><a class="textlink" href="/zh-hans/">返回 Atlas Workbench</a></p>
 </div>
 </main>

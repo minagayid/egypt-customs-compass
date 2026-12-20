@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · 3D दंत संरचना और Denta Lab</title>
-<meta name="description" content="एक दाढ़ और ऊपरी दंत चाप को 3D में देखें, कृत्रिम क्राउन का उदाहरण देखें या Denta Lab में अभ्यास के लिए दंत चार्ट बनाएँ। मरीज़ की जानकारी दर्ज न करें।">
+<title>DentaLoop · क्राउन और ब्रिज अभ्यास</title>
+<meta name="description" content="सिंथेटिक STL फ़ाइलों से क्राउन या ब्रिज की प्रक्रिया का अभ्यास करें। हर इनपुट का माप और 3D आकार पर उसका असर देखें।">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -28,6 +28,8 @@ h2{margin-top:30px}
 </style>
 <link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
 <script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
+<link rel="stylesheet" href="/dentaloop/assets/practice-v1.css?v={{V}}">
+<script type="module" src="/dentaloop/assets/practice-v1.mjs?v={{V}}"></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -41,26 +43,21 @@ h2{margin-top:30px}
   <p class="eyebrow">डेंटल लैब लूप</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">शैक्षिक पूर्वावलोकन</span></p>
-  <p class="dl-lead">एक दाढ़ और ऊपरी दंत चाप को 3D में देखें, कृत्रिम क्राउन का उदाहरण देखें या Denta Lab में अभ्यास के लिए दंत चार्ट बनाएँ। मरीज़ की जानकारी दर्ज न करें।</p>
+  <p class="dl-lead">सिंथेटिक STL फ़ाइलों से क्राउन या ब्रिज की प्रक्रिया का अभ्यास करें। हर इनपुट का माप और 3D आकार पर उसका असर देखें।</p>
 
-  <section id="denta-anatomy" class="denta-anatomy"></section>
-  <h2>इंजन का पहला क्राउन</h2>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="बेज रंग की कृत्रिम प्रेपरेशन डाई पर रखा सफ़ेद क्राउन, तीन-चौथाई दृश्य।">
-    <figcaption>इंजन का पहला क्राउन, एक कृत्रिम प्रेपरेशन डाई पर बैठा हुआ। बंद और manifold, ग्रीवा किनारा मार्जिन लाइन पर टिका हुआ। आकृति में अभी कस्प और फ़िशर नहीं हैं क्योंकि जिस लाइब्रेरी से वे आते, वह बनी नहीं है, इसलिए यह एक कृत्रिम टेम्पलेट है, दाँत नहीं।</figcaption>
-  </figure>
-  <figure class="dl-fig">
-    <img src="/dentaloop/assets/crown-alone.png" width="900" height="900" loading="lazy" alt="वही क्राउन अकेला, सफ़ेद पृष्ठभूमि पर, उसी कोण से।">
-    <figcaption>वही क्राउन अकेला, उसी कोण से। एक बंद सतह, ग्रीवा किनारा मार्जिन लाइन पर, और अभी भी बिना कस्प और फ़िशर।</figcaption>
-  </figure>
 
   <h2>Denta Lab</h2>
   <p>Denta Lab लाइव है और ब्राउज़र में चलता है। यह दाँतों की संख्या FDI, Universal और Palmer में बदलता है; दाँत, संकेत और भूमिका से केस की सूची बनाता है और केस सारांश कॉपी करता है; और आपके डिवाइस पर STL स्कैन फ़ाइल पढ़कर जाँचता है कि वह पार्स होती है, बिना कुछ अपलोड किए। पृष्ठ आठ भाषाओं में है।</p>
   <p><a class="dl-cta" href="/hi/dentaloop/lab/">Denta Lab खोलें</a></p>
+  <section class="denta-practice" id="denta-practice"><h2>क्राउन और ब्रिज अभ्यास</h2><p>इंजन की पुरानी तस्वीरें सिंथेटिक हैं, इस प्रीव्यू के परिणाम नहीं। क्लिनिकल उपयोग या निर्माण की सुविधा नहीं है।</p></section>
 
-  <h2>यहाँ अभी क्या नहीं है</h2>
-  <p>इंजन सिर्फ़ कृत्रिम प्रेपरेशन पर शुरू से अंत तक चला है, और एक शोर वाला कृत्रिम केस अभी भी विफल होता है। दाँतों की आकृतियों की लाइब्रेरी बनी नहीं है। जिस लैब सूची के लिए Denta Lab बनाया गया था वह प्रकाशित नहीं है: वह संपर्क डेटा है जिसमें कोई सत्यापित सहमति नहीं, इसलिए वह निजी संग्रह में रहता है और पृष्ठ वहीं बताता है जहाँ सूची होती।</p>
-  <p class="dl-note">कथन 16 दिसंबर 2026 का। जब इसमें से कुछ सच नहीं रहेगा, यह पृष्ठ उसके साथ बदलेगा।</p>
+  <details class="denta-practice-history"><summary>वैकल्पिक शारीरिक संदर्भ</summary>
+
+  <section id="denta-anatomy" class="denta-anatomy"></section>
+  </details>
+
+  <h2>अभी उपलब्ध नहीं</h2>
+  <p>शारीरिक मॉडल केवल संदर्भ के लिए हैं। Denta Lab फ़ाइल की स्थानीय जाँच करता है और मिलिंग के लिए सत्यापित डिज़ाइन नहीं बनाता। लैब निर्देशिका निजी है।</p>
   <p><a class="textlink" href="/hi/">Atlas Workbench पर वापस</a></p>
 </div>
 </main>

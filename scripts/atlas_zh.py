@@ -268,7 +268,7 @@ PROJECTS['customs'] = dict(name='海关指南针', cat='埃及关税税率',
     ]),
     ('它不做什么', [
         '金额只对埃及计算：进口关税、增值税、表税、固定费用和国家资源发展费，各自按该行说明的计税基础计算，页面会说明这个总额不覆盖什么。澳大利亚、欧盟和美国只显示已公布的税率，不给金额。',
-        '没有付款步骤，也没有模拟收银台。这里不会把任何数据发到任何地方。',
+        '没有付款步骤，也没有模拟收银台。',
         '它与埃及海关总署、美国国际贸易委员会以及任何政府机构都没有关系，也不是归类意见。'
     ]),
     ('数据从哪来', [
@@ -735,7 +735,7 @@ PROJECTS['innovator']['notes'][1][1].append('概念只用英文返回，中文�
 # Innovator notes: the bullets the English list gained, and the two that still
 # described the old Crossref-only page.
 _inn_notes = PROJECTS['innovator']['notes']
-_inn_notes[0][1][0] = '在一个输入框里同时检索两个免费登记库，Crossref 和 OpenAlex，并把每个库报告的匹配数显示在结果旁边。'
+_inn_notes[0][1][0] = '通过一个输入框检索 Crossref、OpenAlex、arXiv 和 DataCite，并显示每个来源报告的匹配数量。'
 _inn_sentence = '勾选记录会把它们组合成三到五个概念，每个概念都有摘要、按顺序的装配步骤和用途说明，并注明它来自哪些记录。'
 if len(_inn_notes[0][1]) == 4:
     _inn_notes[0][1][3] = _inn_sentence
@@ -836,9 +836,9 @@ I18N['innovator'].update(dict(cc_model_failed='模型调用失败，没有写出
 
 I18N['innovator'].update(dict(
     retry='再试一次',
-    searching='正在检索 Crossref、OpenAlex 和 arXiv…',
-    search_slow='{n} 秒内没有响应。Crossref、OpenAlex 和 arXiv 都没有及时回答，所以没有显示任何内容。',
-    search_failed='搜索没有返回。已询问 Crossref、OpenAlex 和 arXiv，都没有回答。再试一次。',
+    searching='正在检索出版物来源…',
+    search_slow='{n} 秒内没有响应。出版物来源未能及时响应，因此不显示任何内容。',
+    search_failed='出版物来源没有响应。请重试。',
 ))
 
 I18N['innovator'].update(dict(

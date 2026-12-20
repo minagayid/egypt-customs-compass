@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>ProCAD · 从两张 X 光片到 3D 形状</title>
+<title>Atlas Form · 从两张 X 光片到 3D 形状</title>
 <meta name="description" content="给一张离体牙的两张错开 X 光片，已发布的稀疏视角模型就在这个浏览器里估计出 3D 形状，网格可直接下载。">
 <link rel="canonical" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/">
 <link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/"><link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/"><link rel="alternate" hreflang="es" href="https://atlasworkbench.pages.dev/es/procad/scan/"><link rel="alternate" hreflang="de" href="https://atlasworkbench.pages.dev/de/procad/scan/"><link rel="alternate" hreflang="fr" href="https://atlasworkbench.pages.dev/fr/procad/scan/"><link rel="alternate" hreflang="ru" href="https://atlasworkbench.pages.dev/ru/procad/scan/"><link rel="alternate" hreflang="hi" href="https://atlasworkbench.pages.dev/hi/procad/scan/"><link rel="alternate" hreflang="zh-hans" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/"><link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
@@ -22,7 +22,7 @@
 <header class="top"><div class="wrap top-in">
   <a class="wordmark" href="/zh-hans/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
   <div class="top-tools">
-    <a class="chip-link" href="/zh-hans/procad/">ProCAD</a>
+    <a class="chip-link" href="/zh-hans/procad/">Atlas Form</a>
     <details class="langs"><summary class="chip-link" aria-label="Language: 简体中文"><span>简体中文</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/procad/scan/" hreflang="en" lang="en"><span>English</span></a></li><li><a href="/ar/procad/scan/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/procad/scan/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/procad/scan/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/procad/scan/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/procad/scan/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/procad/scan/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/procad/scan/" hreflang="zh-hans" lang="zh-hans" aria-current="true"><span>简体中文</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li></ul></details>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
   </div>
@@ -30,7 +30,7 @@
 <main id="main" tabindex="-1">
 <div class="wrap narrow">
 <section class="page-head">
-  <p class="eyebrow">ProCAD · 少视角形状估计</p>
+  <p class="eyebrow">Atlas Form · 少视角形状估计</p>
   <h1>两张 X 光片进，一个 3D 形状出</h1>
   <p class="lede">给出一颗独立牙齿的两个错开视角，约 −10° 和 +10°，已发表的少视角模型就在这个浏览器里估计出外部 3D 表面。网格会绘制、旋转并可下载。不上传任何东西。</p>
   <p class="hd-boundary">仅限研究性估计。它不是 CT，不带物理尺度，不是医疗器械，不得用于诊断、测量或治疗计划。</p>
@@ -39,17 +39,18 @@
 <section class="hd-card">
   <div class="hd-card-head"><h2>两个视角</h2><span class="tag">同一尺寸，同一颗牙</span></div>
   <div class="row two">
-    <div class="field"><label for="pc-a">视角 A · 近中，约 −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
-    <div class="field"><label for="pc-c">视角 C · 远中，约 +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-a">视角 A · 近中，约 −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg" aria-describedby="pc-input-contract"></div>
+    <div class="field"><label for="pc-c">视角 C · 远中，约 +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg" aria-describedby="pc-input-contract"></div>
   </div>
   <div class="row two" style="margin-top:12px">
     <div class="field"><label for="pc-angle-a">角度 A（°）</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
     <div class="field"><label for="pc-angle-c">角度 C（°）</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
   </div>
-  <p class="sub" style="margin-top:10px">模型假定 36 mm 视野、220 mm 源距和 ±10° 扫描。偏离标称值超过 ±2° 的角度会被拒绝，而不是猜一个。这里读取 PNG 和 JPEG；8 位图像是研究页面自己描述的探索路径。</p>
+  <p class="sub" id="pc-input-contract" style="margin-top:10px">请选择同一颗孤立牙齿去标识化后的两张不同 PNG 或 JPEG 图像。图像尺寸必须一致：最小 64 × 64 像素，每张最多 600 万像素、20 MiB。模型使用固定的 −10° / +10°；输入栏仅核对填写的角度（±2°）。不支持 DICOM、全牙弓或整块骨骼估算。</p>
+  <p id="pc-input-source" class="fine" data-own="您的文件 · 请选择两个视图" data-sample="内置 ACTA-DIRECT 示例对" data-bad-format="请选择 PNG 或 JPEG 文件。" data-bad-size="每张图至少 64 × 64 像素，最多 600 万像素、20 MiB。" data-same-file="请选择两个不同的视图，不要重复选择同一文件。" aria-live="polite">您的文件 · 请选择两个视图</p>
   <div class="actions">
     <button class="btn" id="pc-run" type="button" disabled>估计形状</button>
-    <button class="btn ghost" id="pc-example" type="button">使用 ACTA-DIRECT 示例</button>
+    <button class="btn ghost" id="pc-example" type="button">加载 ACTA-DIRECT 示例对</button>
     <button class="btn ghost" id="pc-reset" type="button">清除</button>
   </div>
   <p class="status" id="pc-status" role="status" aria-live="polite"></p>
@@ -57,12 +58,14 @@
 
 <section class="hd-card">
   <div class="hd-card-head"><h2>形状</h2><span class="tag">32³ 网格</span></div>
-  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="估计出的牙齿表面，可拖动旋转"></canvas></div>
+  <p class="sub" id="pc-result-empty">暂无结果。当前图像对估算成功后才可下载 OBJ 与 JSON。坐标已归一化，单位不是毫米。</p>
+  <p class="tag" id="pc-result-source" data-own="基于您选择的文件计算" data-sample="基于 ACTA-DIRECT 示例对计算" aria-live="polite" hidden></p>
+  <div class="hd-stage" id="pc-result-stage" hidden><canvas id="pc-canvas" tabindex="0" role="img" aria-label="估计出的牙齿表面，可拖动旋转"></canvas></div>
   <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
   <div class="actions">
     <button class="btn small" id="pc-obj" type="button" disabled>下载网格（.obj）</button>
     <button class="btn ghost small" id="pc-manifest" type="button" disabled>下载清单</button>
-    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">自动旋转</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false" disabled>自动旋转</button>
   </div>
   <p class="sub">拖动可旋转。坐标已按模型网格归一化，所以这些数字描述的是形状，不是某个人的毫米数。</p>
 </section>

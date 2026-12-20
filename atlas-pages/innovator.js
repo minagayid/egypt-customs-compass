@@ -312,7 +312,7 @@
         (p.doi ? '\n   https://doi.org/' + p.doi : '');
     });
     var out = [head, '', body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
-      'Records from Crossref and OpenAlex. Patents are not searched.'];
+      'Records can come from Crossref, OpenAlex, arXiv or DataCite. Patents are not searched.'];
     if (log.length) {
       out.push('', L('log_title', 'Search log'));
       out.push(logText());
@@ -445,7 +445,7 @@
   function run(nextPage) {
     var p = lastParams;
     if (lastPlan) explain(lastPlan);
-    say(statusEl, L('searching', 'Searching Crossref, OpenAlex and arXiv…'), '');
+    say(statusEl, L('searching', 'Searching publication sources…'), '');
     if (nextPage === 1) { papers = []; skeleton(); }
     runBtn.disabled = true;
     if (moreBtn) moreBtn.disabled = true;
@@ -474,7 +474,7 @@
         if (!res.ok || data.error) {
           settleInterpret('warn');
           listEl.innerHTML = '';
-          say(statusEl, L('search_failed', 'The search did not come back. Crossref, OpenAlex and arXiv were asked and none answered. Try again.'), 'error');
+          say(statusEl, L('search_failed', 'The search did not come back. The publication sources did not answer. Try again.'), 'error');
           showRetry(true);
           return;
         }
@@ -539,7 +539,7 @@
         if (timedOut) {
           settleInterpret('warn');
           listEl.innerHTML = '';
-          say(statusEl, fmt(L('search_slow', 'No answer in {n} seconds. Crossref, OpenAlex and arXiv did not reply in time, so nothing is shown.'),
+          say(statusEl, fmt(L('search_slow', 'No answer in {n} seconds. The publication sources did not reply in time, so nothing is shown.'),
             { n: Math.round(SLOW_MS / 1000) }), 'error');
           showRetry(true);
           return;
@@ -548,7 +548,7 @@
         settleInterpret('warn');
         listEl.innerHTML = '';
         say(statusEl, navigator.onLine === false ? L('offline', 'No connection. The registers need the network.')
-          : L('search_failed', 'The search did not come back. Crossref, OpenAlex and arXiv were asked and none answered. Try again.'), 'error');
+          : L('search_failed', 'The search did not come back. The publication sources did not answer. Try again.'), 'error');
         showRetry(true);
       })
       .then(function () { if (mySeq !== seq) return; runBtn.disabled = false; if (moreBtn && hasMore) moreBtn.disabled = false; });

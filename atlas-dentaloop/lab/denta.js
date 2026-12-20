@@ -396,6 +396,7 @@ function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh
  // The site header owns the language menu now, so the in-page select is optional.
  var sel=document.getElementById('lang');if(sel){sel.innerHTML=LANGS.map(function(l){return'<option value="'+l+'"'+(l===st.lang?' selected':'')+'>'+S[l].name+'</option>'}).join('');var ll=document.getElementById('lang-l');if(ll)ll.textContent=T('lang')}
  var h='<h1>'+T('title')+'</h1><p class="d-sub">'+T('sub')+'</p><p class="d-note">'+T('det')+'</p>';
+ h+='<section class="d-preflight" aria-labelledby="stl-heading"><h2 id="stl-heading">'+T('stl')+'</h2><div class="d-row"><input type="file" id="stl" accept=".stl" aria-labelledby="stl-heading"></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo" aria-live="polite">'+fileInfo()+'</div></section>';
  h+='<h2>'+T('conv')+'</h2><div class="d-row"><label>'+T('system')+'<select id="sys">'+['fdi','universal','palmer'].map(function(s){return'<option value="'+s+'"'+(s===st.sys?' selected':'')+'>'+T(s)+'</option>'}).join('')+'</select></label><label>'+T('input')+'<input type="text" id="q" value="'+esc(st.q)+'" placeholder="'+esc(T('ph'))+'" autocomplete="off" inputmode="text" dir="ltr" maxlength="5"></label></div><div id="conv">'+conv()+'</div>';
  h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row" role="group" aria-label="'+esc(T('dentition'))+'"><button type="button" class="d-btn sec d-dent" id="tp0" data-d="0" aria-pressed="'+(!st.perm)+'">'+T('primary')+'</button><button type="button" class="d-btn sec d-dent" id="tp1" data-d="1" aria-pressed="'+st.perm+'">'+T('permanent')+'</button></div>';
  if(st.ask)h+='<div class="d-w" id="dent-ask" role="alertdialog" aria-label="'+esc(T('dentition'))+'"><p>'+esc(pluralText('dent_ask_',st.ask.count))+'</p>'+
@@ -403,7 +404,7 @@ function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh
   '<button type="button" class="d-btn" id="dent-no">'+esc(T('dent_ask_no'))+'</button></div></div>';
  if(st.dropped)h+='<p class="d-w" id="dent-note">'+esc(dentText(st.dropped))+'</p>';
  h+='<div class="d-sides"><span>'+T('right')+'</span><span>'+T('left')+'</span></div>'+(st.perm?chart(N.ORDER.upper,'')+chart(N.ORDER.lower,''):chart(N.ORDER.upperP,'p')+chart(N.ORDER.lowerP,'p'));
- h+='<h2>'+T('cased')+'</h2><div class="d-row"><label>'+T('role')+'<select id="role">'+['clinic','lab'].map(function(r){return'<option value="'+r+'"'+(r===st.role?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('ind')+'<select id="ind">'+['crown','bridge','inlay','veneer','other'].map(function(r){return'<option value="'+r+'"'+(r===st.ind?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('stl')+'<input type="file" id="stl" accept=".stl"></label></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo">'+fileInfo()+'</div>';
+ h+='<h2>'+T('cased')+'</h2><div class="d-row"><label>'+T('role')+'<select id="role">'+['clinic','lab'].map(function(r){return'<option value="'+r+'"'+(r===st.role?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('ind')+'<select id="ind">'+['crown','bridge','inlay','veneer','other'].map(function(r){return'<option value="'+r+'"'+(r===st.ind?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label></div>';
  h+='<div id="warn">'+warns().map(function(w){return'<p class="d-w">'+w+'</p>'}).join('')+'</div><h3>'+T('summary')+'</h3><pre class="d-sum" id="sum" dir="auto" aria-live="polite">'+sumHtml()+'</pre><div class="d-row"><button type="button" class="d-btn" id="cp"'+(!canCopy()?' disabled aria-disabled="true"':'')+'>'+T('copy')+'</button><button type="button" class="d-btn sec" id="cl">'+T('clear')+'</button></div><p class="d-meta">'+T('case_kept')+'</p><p class="d-meta" id="cph">'+(!canCopy()?blockReason():'')+'</p>';
  h+=loSection();
  h+='<h2>'+T('labs')+'</h2>'+(st.labsDown?'<div class="d-note">'+T('labs_private')+'</div>':('<div class="d-warn">'+T('labs_warn')+'</div><div class="d-row"><label>'+T('search')+'<input type="search" id="ls" value="'+esc(st.search)+'"></label><label>&nbsp;<select id="lf"><option value="all"'+(st.filter==='all'?' selected':'')+'>'+T('f_all')+'</option><option value="stl"'+(st.filter==='stl'?' selected':'')+'>'+T('f_stl')+'</option></select></label></div><div id="labs">'+labsView()+'</div>'))+'<p class="d-foot">'+T(st.labsDown?'foot_private':'foot')+'</p>';
@@ -432,7 +433,16 @@ function fileWhyText(f){
  if(f.why==='dimensions')return T('why_dimensions');
  return T('stl_bad')+' '+T('why_'+f.why);
 }
-function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
+var FILE_REPORT_LABEL={en:'Download file check (JSON)',ar:'نزّل تقرير فحص الملف (JSON)',es:'Descargar comprobación (JSON)',de:'Dateiprüfung herunterladen (JSON)',fr:'Télécharger le contrôle (JSON)',hi:'फ़ाइल जाँच डाउनलोड करें (JSON)',ru:'Скачать проверку файла (JSON)','zh-hans':'下载文件检查结果 (JSON)'};
+function exportFileCheck(){
+ var f=st.file;
+ if(st.pending||!f||!f.ok||!f.report)return;
+ var report=JSON.stringify(f.report,null,2)+'\n';
+ var url=URL.createObjectURL(new Blob([report],{type:'application/json'}));
+ var a=document.createElement('a');a.href=url;a.download='dentaloop-stl-file-check.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p><button type="button" class="d-btn sec" id="stl-file-report">'+esc(FILE_REPORT_LABEL[st.lang]||FILE_REPORT_LABEL.en)+'</button>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
 function partial(){
  // Every partial redraw is a change to the case, and a change to the case is what the
  // browser keeps. Ticking a tooth goes through here, not through render(), so saving
@@ -468,7 +478,10 @@ function readStl(f){
    if(v.degenerate>0)info+=' '+degenText(v.degenerate);
    // Over 20 MB the read is slow enough on a phone that saying so is fair.
    if(f.size>20971520)info+=' '+T('stl_large',{size:(f.size/1048576).toFixed(1)})}
-  st.file={ok:v.ok,ref:nextRef(),info:info,why:v.code,degenerate:v.degenerate||0};refreshFile()};
+  st.file={ok:v.ok,ref:nextRef(),info:info,why:v.code,degenerate:v.degenerate||0,
+    report:v.ok?{schema:'atlas-dentaloop-stl-file-check/v1',scope:'file structure only; not clinical or manufacturing validation',
+      encoding:v.code,bytes:f.size,triangles:v.triangles,degenerate_triangles:v.degenerate,
+      extent_assuming_mm:{x:v.box.x,y:v.box.y,z:v.box.z}}:null};refreshFile()};
  // A read that dies must say so and leave nothing behind, rather than freeze the
  // page on "reading" with the last good file still in memory.
  function failed(){if(gen!==st.gen)return;st.pending=false;st.file={ok:false,ref:nextRef(),info:'',why:'read'};refreshFile()}
@@ -541,5 +554,8 @@ st.lang=pickLang();
 // this page and is not fetched from here: the page says that in words, in each
 // language, where the list would be. Nothing is requested, so nothing fails
 // quietly and no empty panel is left behind.
+document.getElementById('app').addEventListener('click',function(event){
+ if(event.target&&event.target.id==='stl-file-report')exportFileCheck();
+});
 st.labs=[];st.labsDown=true;restoreCase();render();
 })();

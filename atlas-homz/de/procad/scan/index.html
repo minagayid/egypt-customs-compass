@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>ProCAD · aus zwei Röntgenbildern eine 3D-Form</title>
+<title>Atlas Form · aus zwei Röntgenbildern eine 3D-Form</title>
 <meta name="description" content="Zwei versetzte Röntgenbilder eines einzelnen Zahns genügen, und der veröffentlichte Checkpoint für wenige Ansichten schätzt im Browser eine 3D-Form, deren Netz sich herunterladen lässt.">
 <link rel="canonical" href="https://atlasworkbench.pages.dev/de/procad/scan/">
 <link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/procad/scan/"><link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/procad/scan/"><link rel="alternate" hreflang="es" href="https://atlasworkbench.pages.dev/es/procad/scan/"><link rel="alternate" hreflang="de" href="https://atlasworkbench.pages.dev/de/procad/scan/"><link rel="alternate" hreflang="fr" href="https://atlasworkbench.pages.dev/fr/procad/scan/"><link rel="alternate" hreflang="ru" href="https://atlasworkbench.pages.dev/ru/procad/scan/"><link rel="alternate" hreflang="hi" href="https://atlasworkbench.pages.dev/hi/procad/scan/"><link rel="alternate" hreflang="zh-hans" href="https://atlasworkbench.pages.dev/zh-hans/procad/scan/"><link rel="alternate" hreflang="x-default" href="https://atlasworkbench.pages.dev/procad/scan/">
@@ -22,7 +22,7 @@
 <header class="top"><div class="wrap top-in">
   <a class="wordmark" href="/de/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
   <div class="top-tools">
-    <a class="chip-link" href="/de/procad/">ProCAD</a>
+    <a class="chip-link" href="/de/procad/">Atlas Form</a>
     <details class="langs"><summary class="chip-link" aria-label="Language: Deutsch"><span>Deutsch</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/procad/scan/" hreflang="en" lang="en"><span>English</span></a></li><li><a href="/ar/procad/scan/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/procad/scan/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/procad/scan/" hreflang="de" lang="de" aria-current="true"><span>Deutsch</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/fr/procad/scan/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/procad/scan/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/procad/scan/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/procad/scan/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
   </div>
@@ -30,7 +30,7 @@
 <main id="main" tabindex="-1">
 <div class="wrap narrow">
 <section class="page-head">
-  <p class="eyebrow">ProCAD · Formschätzung aus wenigen Ansichten</p>
+  <p class="eyebrow">Atlas Form · Formschätzung aus wenigen Ansichten</p>
   <h1>Zwei Röntgenbilder hinein, eine 3D-Form heraus</h1>
   <p class="lede">Gib zwei versetzte Ansichten eines einzelnen Zahns, bei etwa −10° und +10°, und der veröffentlichte Checkpoint für wenige Ansichten schätzt hier im Browser eine äußere 3D-Oberfläche. Das Netz wird gezeichnet, gedreht und heruntergeladen. Nichts wird hochgeladen.</p>
   <p class="hd-boundary">Nur eine Forschungsschätzung. Es ist keine CT, es trägt keinen physikalischen Maßstab, es ist kein Medizinprodukt, und es darf nicht für Diagnose, Messungen oder Behandlungsplanung verwendet werden.</p>
@@ -39,17 +39,18 @@
 <section class="hd-card">
   <div class="hd-card-head"><h2>Die beiden Ansichten</h2><span class="tag">gleiche Größe, gleicher Zahn</span></div>
   <div class="row two">
-    <div class="field"><label for="pc-a">Ansicht A · mesial, etwa −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg"></div>
-    <div class="field"><label for="pc-c">Ansicht C · distal, etwa +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg"></div>
+    <div class="field"><label for="pc-a">Ansicht A · mesial, etwa −10°</label><input id="pc-a" type="file" accept="image/png,image/jpeg" aria-describedby="pc-input-contract"></div>
+    <div class="field"><label for="pc-c">Ansicht C · distal, etwa +10°</label><input id="pc-c" type="file" accept="image/png,image/jpeg" aria-describedby="pc-input-contract"></div>
   </div>
   <div class="row two" style="margin-top:12px">
     <div class="field"><label for="pc-angle-a">Winkel A (°)</label><input id="pc-angle-a" type="number" step="0.1" value="-10"></div>
     <div class="field"><label for="pc-angle-c">Winkel C (°)</label><input id="pc-angle-c" type="number" step="0.1" value="10"></div>
   </div>
-  <p class="sub" style="margin-top:10px">Der Checkpoint setzt ein Feld von 36 mm, einen Abstand zur Quelle von 220 mm und einen Schwenk von ±10° voraus. Winkel, die mehr als ±2° von den nominalen abweichen, werden abgelehnt statt geraten. PNG und JPEG werden hier gelesen; 8-Bit-Bilder sind der erkundende Weg, den die Forschungsseite selbst beschreibt.</p>
+  <p class="sub" id="pc-input-contract" style="margin-top:10px">Zwei unterschiedliche anonymisierte PNG- oder JPEG-Ansichten desselben isolierten Zahns wählen, mit identischen Abmessungen ab 64 × 64 Pixeln, maximal 6 Megapixel und 20 MiB je Bild. Das Modell arbeitet mit festen −10° / +10°; die Felder prüfen nur die angegebenen Winkel (±2°). Kein DICOM, kein Ganzkiefer- oder Knochenmodell.</p>
+  <p id="pc-input-source" class="fine" data-own="Eigene Dateien · zwei Ansichten wählen" data-sample="Mitgeliefertes ACTA-DIRECT-Beispielpaar" data-bad-format="PNG- oder JPEG-Datei auswählen." data-bad-size="Je Bild: mindestens 64 × 64 Pixel, maximal 6 Megapixel und 20 MiB." data-same-file="Zwei verschiedene Ansichten auswählen, nicht dieselbe Datei zweimal." aria-live="polite">Eigene Dateien · zwei Ansichten wählen</p>
   <div class="actions">
     <button class="btn" id="pc-run" type="button" disabled>Die Form schätzen</button>
-    <button class="btn ghost" id="pc-example" type="button">Das ACTA-DIRECT-Beispiel verwenden</button>
+    <button class="btn ghost" id="pc-example" type="button">ACTA-DIRECT-Beispielpaar laden</button>
     <button class="btn ghost" id="pc-reset" type="button">Leeren</button>
   </div>
   <p class="status" id="pc-status" role="status" aria-live="polite"></p>
@@ -57,12 +58,14 @@
 
 <section class="hd-card">
   <div class="hd-card-head"><h2>Die Form</h2><span class="tag">32³-Raster</span></div>
-  <div class="hd-stage"><canvas id="pc-canvas" role="img" aria-label="Die geschätzte Zahnoberfläche, drehbar durch Ziehen"></canvas></div>
+  <p class="sub" id="pc-result-empty">Noch kein Ergebnis. OBJ und JSON sind erst nach erfolgreicher Schätzung für das aktuelle Paar verfügbar. Die Koordinaten sind normiert, nicht in Millimetern.</p>
+  <p class="tag" id="pc-result-source" data-own="Aus Ihren ausgewählten Dateien berechnet" data-sample="Aus dem ACTA-DIRECT-Beispielpaar berechnet" aria-live="polite" hidden></p>
+  <div class="hd-stage" id="pc-result-stage" hidden><canvas id="pc-canvas" tabindex="0" role="img" aria-label="Die geschätzte Zahnoberfläche, drehbar durch Ziehen"></canvas></div>
   <div id="pc-stats-wrap" hidden><ul class="hd-stats" id="pc-stats"></ul></div>
   <div class="actions">
     <button class="btn small" id="pc-obj" type="button" disabled>Das Netz herunterladen (.obj)</button>
     <button class="btn ghost small" id="pc-manifest" type="button" disabled>Das Manifest herunterladen</button>
-    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false">Automatisch drehen</button>
+    <button class="btn ghost small" id="pc-spin" type="button" aria-pressed="false" disabled>Automatisch drehen</button>
   </div>
   <p class="sub">Zum Drehen ziehen. Die Koordinaten sind auf das Modellraster normalisiert, die Zahlen beschreiben also Form, nicht Millimeter eines Menschen.</p>
 </section>

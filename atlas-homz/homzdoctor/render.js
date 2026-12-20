@@ -333,6 +333,8 @@ export function emergencyActions() {
 // dangerous entries out. Every string here says "a clinician will consider",
 // never "you have", because the model drafted it and a person has not seen it.
 export function assessmentCard(record, options = {}) {
+  // A public demo has no persisted case identity or permission to run the clinical model.
+  if (record?.status === 'demo') return '';
   const assessment = record && record.assessment;
   const narrowed = assessment && assessment.narrowed;
   // The same level the banner shows. The results stage can raise it (the model

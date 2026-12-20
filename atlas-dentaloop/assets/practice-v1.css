@@ -1,0 +1,30 @@
+.dl-wrap:has(.denta-practice){max-width:1010px}
+.denta-practice{margin-block:1.25rem;padding:clamp(.8rem,3vw,1.5rem);border:1px solid var(--line);border-radius:18px;background:var(--surface,var(--panel,transparent))}
+.denta-practice h2{margin:0;font-size:clamp(1.3rem,3.5vw,1.9rem);letter-spacing:-.02em}
+.denta-practice p{margin:.65rem 0}
+.denta-practice .practice-warning{border-inline-start:3px solid var(--accent);padding-inline-start:.65rem;color:var(--muted)}
+.practice-layout{display:grid;grid-template-columns:minmax(13.5rem,1fr) minmax(0,2.45fr);gap:clamp(.85rem,2vw,1.2rem);margin-block:1.2rem}
+.practice-controls,.practice-visual{min-inline-size:0}
+.practice-controls label{display:block;font-weight:650;margin-block:.35rem .65rem}
+.practice-controls select,.practice-controls input[type=range]{display:block;width:100%;box-sizing:border-box;margin-block:.35rem}
+.practice-controls select,.denta-practice button,.denta-practice-history summary{min-block-size:44px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;padding:.45rem .65rem}
+.denta-practice button{cursor:pointer}
+.denta-practice button:focus-visible,.denta-practice select:focus-visible,.denta-practice-history summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.practice-controls button{display:block;width:100%;margin-block:.5rem}
+.practice-controls button:hover,.practice-view-controls button:hover{border-color:var(--accent)}
+.practice-controls p,.practice-legend{font-size:.84rem;color:var(--muted)}
+.practice-offset-value{display:block;font-weight:500}
+#practice-status{min-height:1.4em;overflow-wrap:anywhere}
+#practice-canvas{display:block;width:100%;height:clamp(240px,41vw,380px);background:#0b1b2a;border-radius:12px;cursor:grab;touch-action:pan-y}
+#practice-canvas:active{cursor:grabbing}
+.practice-view-controls,.practice-legend{display:flex;flex-wrap:wrap;gap:.45rem;margin-block:.6rem}
+.practice-legend span::before{content:'';display:inline-block;width:.78em;height:.78em;border-radius:100%;margin-inline-end:.3em;background:#66ddeb;vertical-align:baseline}
+.practice-legend .practice-prep-legend::before{background:#ddbb84}
+.practice-measures{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.45rem;margin-block:1rem}
+.practice-measures div{border:1px solid var(--line);border-radius:9px;padding:.62rem;min-inline-size:0}
+.practice-measures dt{font-size:.82rem;color:var(--muted)}
+.practice-measures dd{font-variant-numeric:tabular-nums;margin:0;font-weight:650;overflow-wrap:anywhere}
+.denta-practice-history{margin-block:1.3rem}
+.denta-practice-history summary{cursor:pointer;padding-block:.65rem;box-sizing:border-box}
+.denta-practice-history .dl-fig img{max-width:510px}
+@media(max-width:620px){.practice-layout{grid-template-columns:1fr}.practice-controls{grid-row:2}.practice-view-controls button{flex:1 0 auto}#practice-canvas{height:255px}}

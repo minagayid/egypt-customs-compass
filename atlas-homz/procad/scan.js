@@ -4,6 +4,14 @@ import { prepareImages, backprojectViews, surfaceFromLogits, toObj, lumaToValues
 
 const $ = (id) => document.getElementById(id);
 const ar = (document.documentElement.lang || 'en').startsWith('ar');
+const strings = $('pc-input-source').dataset;
+const maxFileBytes = 20 * 1024 * 1024;
+function imageType(bytes) {
+  const b = new Uint8Array(bytes);
+  if ([137,80,78,71,13,10,26,10].every((v,i) => b[i] === v)) return 'image/png';
+  if (b[0] === 255 && b[1] === 216 && b[2] === 255) return 'image/jpeg';
+  return null;
+}
 const say = (message, state) => {
   const el = $('pc-status');
   el.textContent = message || '';
@@ -45,17 +53,17 @@ async function decodeBlob(blob, label) {
   try {
     bitmap = await createImageBitmap(blob);
   } catch {
-    throw new Error(label + ': ' + (ar ? 'مش صورة PNG أو JPEG.' : 'not a PNG or JPEG image.'));
+    throw new Error(strings.badFormat);
   }
   const { width, height } = bitmap;
-  bitmap.close();
-  if (width < 64 || height < 64) throw new Error(T.small);
-  if (width * height > 6000000) throw new Error(ar ? 'الصورة كبيرة أوي.' : 'That image is too large.');
-  const bitmap2 = await createImageBitmap(blob);
-  canvas.width = width;
-  canvas.height = height;
-  ctx.drawImage(bitmap2, 0, 0);
-  bitmap2.close();
+  try {
+    if (width < 64 || height < 64 || width * height > 6000000) throw new Error(strings.badSize);
+    canvas.width = width;
+    canvas.height = height;
+    ctx.drawImage(bitmap, 0, 0);
+  } finally {
+    bitmap.close();
+  }
   const data = ctx.getImageData(0, 0, width, height).data;
   return { values: lumaToValues(data, width, height), width, height };
 }
@@ -70,7 +78,7 @@ async function digest(buffer) {
 }
 
 /* --------------------------------------------------------------- state */
-const state = { a: null, b: null, c: null, surface: null, obj: null, manifest: null, rot: { x: -0.45, y: 0.55 }, zoom: 1, spin: false, busy: false };
+const state = { a: null, b: null, c: null, surface: null, obj: null, manifest: null, rot: { x: -0.45, y: 0.55 }, zoom: 1, spin: false, busy: false, source: 'own' };
 
 /* -------------------------------------------------------------- render */
 const view = $('pc-canvas');
@@ -149,19 +157,37 @@ function draw() {
 
 let pointer = null;
 view.addEventListener('pointerdown', (event) => {
-  pointer = { x: event.clientX, y: event.clientY };
+  if (!state.surface || event.button !== 0 || pointer) return;
+  view.focus();
+  pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
   view.setPointerCapture(event.pointerId);
 });
 view.addEventListener('pointermove', (event) => {
-  if (!pointer) return;
+  if (event.pointerId !== pointer?.id) return;
   state.rot.y += (event.clientX - pointer.x) * 0.01;
   state.rot.x += (event.clientY - pointer.y) * 0.01;
-  pointer = { x: event.clientX, y: event.clientY };
+  pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
   draw();
 });
-view.addEventListener('pointerup', () => { pointer = null; });
-view.addEventListener('pointercancel', () => { pointer = null; });
+for (const event of ['pointerup','pointercancel','lostpointercapture']) view.addEventListener(event, e => {
+  if (pointer?.id === e.pointerId) pointer = null;
+});
+view.addEventListener('keydown', event => {
+  if (!state.surface || event.altKey || event.ctrlKey || event.metaKey) return;
+  const k = event.key;
+  if (k === 'ArrowLeft') state.rot.y -= .15;
+  else if (k === 'ArrowRight') state.rot.y += .15;
+  else if (k === 'ArrowUp') state.rot.x -= .15;
+  else if (k === 'ArrowDown') state.rot.x += .15;
+  else if (k === '+' || k === '=') state.zoom = Math.min(2.4, state.zoom * 1.12);
+  else if (k === '-') state.zoom = Math.max(.5, state.zoom / 1.12);
+  else if (k === 'Home') { state.zoom = 1; state.rot = { x: -.45, y: .55 }; }
+  else return;
+  event.preventDefault();
+  draw();
+});
 view.addEventListener('wheel', (event) => {
+  if (!state.surface || document.activeElement !== view) return;
   event.preventDefault();
   state.zoom = Math.max(0.5, Math.min(2.4, state.zoom * (event.deltaY > 0 ? 0.94 : 1.06)));
   draw();
@@ -176,6 +202,7 @@ function spinLoop() {
   spinFrame = requestAnimationFrame(spinLoop);
 }
 $('pc-spin').addEventListener('click', (event) => {
+  if (!state.surface) return;
   state.spin = !state.spin;
   event.currentTarget.setAttribute('aria-pressed', String(state.spin));
   if (state.spin) spinLoop();
@@ -183,32 +210,58 @@ $('pc-spin').addEventListener('click', (event) => {
 });
 
 /* --------------------------------------------------------------- files */
-const loadEpoch = { a: 0, b: 0, c: 0 };
+const loadEpoch = { a: 0, c: 0 };
+function showSource() {
+  const source = $('pc-input-source');
+  source.textContent = source.dataset[state.source];
+}
+function switchSource(source) {
+  state.source = source;
+  for (const slot of ['a','c']) {
+    ++loadEpoch[slot];
+    state[slot] = null;
+    $(`pc-${slot}`).value = '';
+  }
+  showSource();
+}
 
 async function loadFile(input, slot) {
-  const epoch = ++loadEpoch[slot];
   const file = input.files && input.files[0];
+  // A picked file must never be paired with one half of the reference example.
+  if (state.source === 'sample') {
+    state.source = 'own';
+    for (const key of ['a','c']) {
+      ++loadEpoch[key];
+      state[key] = null;
+      if (key !== slot) $(`pc-${key}`).value = '';
+    }
+    showSource();
+  }
+  const epoch = ++loadEpoch[slot];
   state[slot] = null;
   invalidate();
   updateReady();
   draw();
   if (!file) return;
   try {
-  const buffer = await file.arrayBuffer();
-  const decoded = await decodeBlob(new Blob([buffer], { type: file.type }), file.name);
-  decoded.name = file.name;
-  decoded.sha256 = await digest(buffer);
-  decoded.bytes = buffer.byteLength;
-  if (loadEpoch[slot] !== epoch) return;
-  state[slot] = decoded;
-  updateReady();
-  say('');
+    if (file.size > maxFileBytes) throw new Error(strings.badSize);
+    const buffer = await file.arrayBuffer();
+    const type = imageType(buffer);
+    if (!type) throw new Error(strings.badFormat);
+    const decoded = await decodeBlob(new Blob([buffer], { type }), file.name);
+    decoded.name = file.name;
+    decoded.sha256 = await digest(buffer);
+    decoded.bytes = buffer.byteLength;
+    if (loadEpoch[slot] !== epoch) return;
+    state[slot] = decoded;
+    updateReady();
+    say('');
   } catch (error) {
     if (loadEpoch[slot] === epoch) say(String(error.message || error), 'bad');
   }
 }
 
-for (const [id, slot] of [['pc-a', 'a'], ['pc-b', 'b'], ['pc-c', 'c']]) {
+for (const [id, slot] of [['pc-a', 'a'], ['pc-c', 'c']]) {
   const input = $(id);
   if (!input) continue;
   input.addEventListener('change', async (event) => {
@@ -229,6 +282,13 @@ function invalidate() {
   state.obj = null;
   state.manifest = null;
   state.runId = 0;
+  $('pc-result-stage').hidden = true;
+  $('pc-result-empty').hidden = false;
+  $('pc-result-source').hidden = true;
+  const spin = $('pc-spin');
+  if (spin) { spin.disabled = true; spin.setAttribute('aria-pressed', 'false'); }
+  state.spin = false;
+  cancelAnimationFrame(spinFrame);
   const obj = $('pc-obj');
   const man = $('pc-manifest');
   const stats = $('pc-stats-wrap');
@@ -240,10 +300,10 @@ function invalidate() {
 }
 
 $('pc-example').addEventListener('click', async () => {
-  const epochs = { a: ++loadEpoch.a, c: ++loadEpoch.c };
+  switchSource('sample');
+  const epochs = { a: loadEpoch.a, c: loadEpoch.c };
   const current = () => loadEpoch.a === epochs.a && loadEpoch.c === epochs.c;
   invalidate();
-  state.a = state.c = null;
   updateReady();
   draw();
   say(T.example);
@@ -312,6 +372,7 @@ $('pc-run').addEventListener('click', async () => {
   const angleC = Number($('pc-angle-c').value);
   if (!Number.isFinite(angleA) || !Number.isFinite(angleC) || Math.abs(angleA + 10) > 2 || Math.abs(angleC - 10) > 2) return say(T.angle, 'bad');
   if (state.a.width !== state.c.width || state.a.height !== state.c.height) return say(T.sameSize, 'bad');
+  if (state.a.sha256 && state.a.sha256 === state.c.sha256) return say(strings.sameFile, 'bad');
   state.busy = true;
   updateReady();
   $('pc-run').disabled = true;
@@ -321,6 +382,7 @@ $('pc-run').addEventListener('click', async () => {
      reads state again. */
   const run = {
     id: ++runSeq,
+    source: state.source,
     a: { name: state.a.name, sha256: state.a.sha256, width: state.a.width, height: state.a.height, values: state.a.values },
     c: { name: state.c.name, sha256: state.c.sha256, width: state.c.width, height: state.c.height, values: state.c.values },
     angleA: angleA,
@@ -346,9 +408,10 @@ $('pc-run').addEventListener('click', async () => {
     const surface = surfaceFromLogits(logits);
     state.surface = surface;
     const box = bounds(surface.points);
-    state.obj = toObj(surface, { views: 'A and C' });
+    state.obj = toObj(surface, { views: run.source === 'sample' ? 'bundled ACTA-DIRECT pair (A and C)' : 'user-selected pair (A and C)' });
     state.manifest = {
-      tool: 'ProCAD scan, Atlas Workbench',
+      tool: 'Atlas Form scan, Atlas Workbench',
+      input_source: run.source === 'sample' ? 'bundled_acta_direct' : 'user_selected',
       model: 'minagayid/procad-tooth-shape-research (32^3 occupancy checkpoint, CC BY-NC-SA 4.0)',
       model_sha256: '85b36c1e88b8113ee7cd3335b5bbc6b37733f498a3b3001cb5620e8c13cbb22e',
       inference: 'the forward pass runs in this browser, in a worker, on the two images named here; nothing is uploaded',
@@ -372,7 +435,13 @@ $('pc-run').addEventListener('click', async () => {
       [surface.indices.length / 3, ar ? 'مثلث' : 'triangles'],
       [box.map((v) => v.toFixed(2)).join(' × '), ar ? 'المدى (وحدات الشبكة)' : 'extent (grid units)'],
     ].map(([value, label]) => `<li><b>${value}</b><span>${label}</span></li>`).join('');
+    const source = $('pc-result-source');
+    source.hidden = false;
+    source.textContent = source.dataset[run.source];
+    $('pc-result-stage').hidden = false;
+    $('pc-result-empty').hidden = true;
     $('pc-stats-wrap').hidden = false;
+    $('pc-spin').disabled = false;
     $('pc-obj').disabled = false;
     $('pc-manifest').disabled = false;
     $('pc-notes').hidden = false;
@@ -411,16 +480,12 @@ function save(text, name, type) {
 $('pc-obj').addEventListener('click', () => state.obj && save(state.obj, 'procad-shape-estimate.obj', 'text/plain'));
 $('pc-manifest').addEventListener('click', () => state.manifest && save(JSON.stringify(state.manifest, null, 2) + '\n', 'procad-manifest.json', 'application/json'));
 $('pc-reset').addEventListener('click', () => {
-  for (const slot of Object.keys(loadEpoch)) ++loadEpoch[slot];
+  switchSource('own');
   invalidate();
-  state.a = state.b = state.c = null;
   state.rot = { x: -0.45, y: 0.55 };
   state.zoom = 1;
-  for (const id of ['pc-a', 'pc-b', 'pc-c']) $(id).value = '';
-  $('pc-stats-wrap').hidden = true;
-  $('pc-obj').disabled = true;
-  $('pc-manifest').disabled = true;
-  $('pc-notes').hidden = true;
+  $('pc-angle-a').value = '-10';
+  $('pc-angle-c').value = '10';
   updateReady();
   draw();
   say(T.reset);

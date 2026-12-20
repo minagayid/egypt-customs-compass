@@ -208,5 +208,11 @@
   canvas.addEventListener('webglcontextrestored',()=>{initGpu();if(gpu)load(state.key);});
   if(typeof ResizeObserver==='function')new ResizeObserver(schedule).observe(canvas);
   else window.addEventListener('resize',schedule);
-  load('molar');
+  const history = host.closest('details');
+  if(!history || history.open)load('molar');
+  else history.addEventListener('toggle',function firstOpen(){
+    if(!history.open)return;
+    history.removeEventListener('toggle',firstOpen);
+    load('molar');
+  });
 })();

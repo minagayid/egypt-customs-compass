@@ -1,5 +1,5 @@
 /**
- * Paged paper search across two free, keyless registers, with a real count from
+ * Paged paper search across public paper metadata sources, with a real count from
  * each one.
  *
  * The point of this module is that "how many exist" and "what am I looking at"
@@ -259,13 +259,73 @@ export function mergeRows(crossrefRows, openAlexRows) {
     const seen = byId.get(row.id);
     if (!seen) { byId.set(row.id, row); continue; }
     duplicates += 1;
-    seen.sources = [...new Set([...seen.sources, 'OpenAlex'])];
+    seen.sources = [...new Set([...seen.sources, ...row.sources])];
     if (!seen.oa && row.oa) seen.oa = row.oa;
     if (!seen.abstract && row.abstract) seen.abstract = row.abstract;
     if (!seen.journal && row.journal) seen.journal = row.journal;
     if (!seen.cited && row.cited) seen.cited = row.cited;
   }
   return { rows: [...byId.values()], duplicates };
+}
+
+
+/** DataCite returns public DOI metadata, not full text or patent documents. */
+const DC_TYPES = {
+  JournalArticle: ['journal-article', 'journal-article'],
+  ConferencePaper: ['proceedings-article', 'conference-paper'],
+  BookChapter: ['book-chapter', 'book-chapter'],
+  Preprint: ['posted-content', 'preprint'],
+  Report: ['report', 'report'],
+  Dissertation: ['dissertation', 'dissertation'],
+};
+export function dataCiteUrl({ query, from, to, page, perPage, sort, type, mode }) {
+  const url = new URL('https://api.datacite.org/dois');
+  const terms = String(query || '').trim().split(/\s+/).filter(Boolean).map((w) => JSON.stringify(w));
+  const field = mode === 'title' ? 'titles.title:' : '';
+  const filters = [field + '(' + terms.join(' AND ') + ')'];
+  if (from || to) filters.push('publicationYear:[' + (from ? from.slice(0,4) : '*') + ' TO ' + (to ? to.slice(0,4) : '*') + ']');
+  url.search = new URLSearchParams({
+    query: filters.join(' AND '),
+    'page[size]': String(perPage),
+    'page[number]': String(page),
+    'resource-type-id': Object.values(DC_TYPES).filter(([key]) => !type || key === type).map(([, id]) => id).join(','),
+    'fields[dois]': 'doi,titles,types,dates,publicationYear,creators,publisher,citationCount',
+    sort: {new:'-published', old:'published', cited:'-citation-count'}[sort] || 'relevance',
+  });
+  return url;
+}
+
+function dataCiteRow(record, params) {
+  const item = record?.attributes;
+  const doi = normalizeDoi(item?.doi);
+  const declared = item?.types?.resourceTypeGeneral;
+  const type = Object.hasOwn(DC_TYPES, declared) ? DC_TYPES[declared][0] : '';
+  const titles = asArray(item?.titles);
+  const title = text((titles.find((x) => !x?.titleType) || titles[0])?.title);
+  if (!doi || !title || !type || (params.type && type !== params.type)) return null;
+  // Ignore registration/creation timestamps. One valid issued date supplies the
+  // precision; conflicting issue dates reduce to the registered publication year
+  // only when every stated date agrees with it, otherwise there is no proven date.
+  const rawYear = String(item?.publicationYear || '');
+  const year = /^\d{4}$/.test(rawYear) && normalizeDate(rawYear) ? rawYear : '';
+  const issues = [...new Set(asArray(item?.dates).filter((x) => x?.dateType === 'Issued').map((x) => String(x.date || '')))];
+  const issue = issues.length === 1 && publishedInterval(issues[0]) ? issues[0] : '';
+  const sharedYear = year && issues.every((d) => publishedInterval(d) && d.slice(0,4) === year);
+  const date = issue && (!year || issue.slice(0,4) === year) ? issue : sharedYear ? year : '';
+  const authorList = asArray(item?.creators).map((a) => text(a?.name || a?.familyName)).filter(Boolean);
+  const cite = Number(item?.citationCount);
+  return {id:'doi:' + doi, doi, title, date, year:date.slice(0,4), type, source:'DataCite',
+    sources:['DataCite'], journal:'', author:authorList[0] || '', authorCount:authorList.length,
+    authorList:authorList.slice(0,20), cited:Number.isSafeInteger(cite) && cite >= 0 ? cite : 0,
+    abstract:'', url:doiUrl(doi), oa:null};
+}
+
+async function dataCitePage(params, fetcher) {
+  const data = await fetchJson(fetcher, dataCiteUrl(params));
+  if (!Array.isArray(data?.data) || !Number.isSafeInteger(data?.meta?.total) || data.meta.total < 0) {
+    throw upstreamError('invalid_response');
+  }
+  return { rows:data.data.slice(0,params.perPage).map((r) => dataCiteRow(r,params)).filter(Boolean), total:data.meta.total };
 }
 
 function upstreamError(reason) {
@@ -399,7 +459,7 @@ async function runSource(id, name, lookup) {
  * its own status. `patents` is always present and always says it was not searched.
  */
 export async function searchPapers(params, fetcher = fetch) {
-  const [cr, oa, ax] = await Promise.all([
+  const [cr, oa, ax, dc] = await Promise.all([
     runSource('crossref', 'Crossref', () => crossrefPage(params, fetcher)),
     // OpenAlex meters unkeyed callers on a shared daily budget per IP and answers
     // 429 when it is spent; one retry covers a burst, not a spent budget.
@@ -413,8 +473,11 @@ export async function searchPapers(params, fetcher = fetch) {
       }
     }),
     runSource('arxiv', 'arXiv', () => arxivPage(params, fetcher)),
+    runSource('datacite', 'DataCite', () => dataCitePage(params, fetcher)),
   ]);
-  const merged = mergeRows(cr.rows, mergeRows(oa.rows, ax.rows).rows);
+  const existing = mergeRows(cr.rows, mergeRows(oa.rows, ax.rows).rows);
+  const merged = mergeRows(existing.rows, dc.rows);
+  merged.duplicates += existing.duplicates;
   // Crossref and OpenAlex both carry records whose issued date sits decades ahead:
   // a 2103 or 2116 is a registry error, and showing it as a publication date makes
   // the page look broken. Those records are left out and counted, never shown.
@@ -437,7 +500,8 @@ export async function searchPapers(params, fetcher = fetch) {
   const finalRows = titled;
   const dateDropped = window.dateDropped;
   const noDateDropped = window.noDateDropped;
-  const bothFailed = [cr.source, oa.source, ax.source].every((x) => x.status === 'failed');
+  const sources = [cr.source, oa.source, ax.source, dc.source];
+  const allFailed = sources.every((x) => x.status === 'failed');
   return {
     query: params.query,
     from: params.from,
@@ -451,11 +515,9 @@ export async function searchPapers(params, fetcher = fetch) {
     noDateDropped,
     impreciseDateDropped: window.impreciseDateDropped,
     titleDropped,
-    hasMore: !bothFailed && (finalRows.length === params.perPage
-      || cr.source.count > params.page * params.perPage
-      || oa.source.count > params.page * params.perPage
-      || ax.source.count > params.page * params.perPage),
-    sources: [cr.source, oa.source, ax.source],
+    hasMore: !allFailed && (finalRows.length === params.perPage
+      || sources.some((source) => source.count > params.page * params.perPage)),
+    sources,
     patents: {
       status: 'not_searched',
       reason: 'free_patent_api_requires_registration',

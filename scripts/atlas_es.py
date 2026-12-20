@@ -269,7 +269,7 @@ PROJECTS['customs'] = dict(name='Brújula aduanera', cat='Consulta del arancel e
     ]),
     ('Qué no hace', [
         'El dinero se calcula solo para Egipto: derechos de importación, IVA, impuesto de tabla, cargos fijos y la tasa de desarrollo de recursos del Estado, cada uno sobre la base que la línea declara, y la página dice qué no cubre ese total. Australia, la Unión Europea y Estados Unidos muestran sus tipos publicados y ningún importe.',
-        'Sin paso de pago y sin caja de pago simulada. Nada aquí envía datos a ningún sitio.',
+        'Sin paso de pago y sin caja de pago simulada.',
         'No está afiliada a la Autoridad Aduanera Egipcia, a la Comisión de Comercio Internacional de Estados Unidos ni a ningún organismo público, y no es un dictamen de clasificación.'
     ]),
     ('De dónde vienen los datos', [
@@ -736,7 +736,7 @@ PROJECTS['innovator']['notes'][1][1].append('Los conceptos vuelven solo en ingl�
 # Innovator notes: the bullets the English list gained, and the two that still
 # described the old Crossref-only page.
 _inn_notes = PROJECTS['innovator']['notes']
-_inn_notes[0][1][0] = 'Busca en dos registros gratuitos desde una sola caja, Crossref y OpenAlex, y muestra cuántas coincidencias declara cada uno junto a lo que está en pantalla.'
+_inn_notes[0][1][0] = 'Busca en Crossref, OpenAlex, arXiv y DataCite desde un solo campo y muestra los resultados que declara cada fuente.'
 _inn_sentence = 'Marcar registros los combina en tres a cinco conceptos, cada uno con un resumen, una secuencia de montaje ordenada y una frase de uso. Cada concepto nombra los registros de los que salió.'
 if len(_inn_notes[0][1]) == 4:
     _inn_notes[0][1][3] = _inn_sentence
@@ -837,9 +837,9 @@ I18N['innovator'].update(dict(cc_model_failed='La llamada al modelo falló, así
 
 I18N['innovator'].update(dict(
     retry='Reintentar',
-    searching='Buscando en Crossref, OpenAlex y arXiv…',
-    search_slow='Sin respuesta en {n} segundos. Crossref, OpenAlex y arXiv no respondieron a tiempo, así que no se muestra nada.',
-    search_failed='La búsqueda no volvió. Se preguntó a Crossref, OpenAlex y arXiv y ninguno respondió. Reintentar.',
+    searching='Buscando en fuentes de publicaciones…',
+    search_slow='Sin respuesta en {n} segundos. Las fuentes de publicaciones no respondieron a tiempo; no se muestra nada.',
+    search_failed='Las fuentes de publicaciones no respondieron. Vuelve a intentarlo.',
 ))
 
 I18N['innovator'].update(dict(

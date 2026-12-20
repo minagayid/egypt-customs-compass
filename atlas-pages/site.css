@@ -406,6 +406,8 @@ details.adv .adv-body{padding-top:10px}
 .tool-list b{display:block;font-size:15.5px;font-weight:650;letter-spacing:-.01em;font-family:var(--serif)}
 :lang(ar) .tool-list b{font-family:var(--sans)}
 .tool-list small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.tool-list .tl-io{margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
+.tool-list .tl-io strong{color:var(--ink);font-weight:650}
 .tool-list .chev{flex:none;color:var(--muted);display:inline-flex}
 .tool-list .chev svg{width:16px;height:16px}
 html[dir="rtl"] .tool-list .chev svg{transform:scaleX(-1)}
