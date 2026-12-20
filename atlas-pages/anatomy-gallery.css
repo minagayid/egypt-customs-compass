@@ -1,0 +1,14 @@
+.atlas-anatomy { margin: 0 0 1rem; }
+.atlas-anatomy h2 { margin: 0 0 .4rem; }
+.atlas-anatomy .actions { margin-block: .85rem; flex-wrap: wrap; }
+.atlas-anatomy .btn[aria-pressed=true] { background: var(--accent, #12684d); color: var(--on-accent, #fff); border-color: transparent; }
+.atlas-anatomy .anatomy-stage { position: relative; border-radius: 1rem; overflow: hidden; min-height: 14rem; background: radial-gradient(ellipse at 50% 48%, #304454, #192c39 64%, #101a23); border: 1px solid #415867; }
+.atlas-anatomy canvas { display: block; width: 100%; height: clamp(14rem, 55vw, 27rem); cursor: grab; touch-action: none; }
+.atlas-anatomy canvas.dragging { cursor: grabbing; }
+.atlas-anatomy canvas:focus-visible { outline: 3px solid #8bffe2; outline-offset: -5px; }
+.atlas-anatomy .anatomy-model { pointer-events: none; position: absolute; inset-block-start: .65rem; inset-inline-start: .65rem; background: #101a23; color: #f1f6fa; padding: .4rem .65rem; border-radius: .45rem; }
+.atlas-anatomy .anatomy-view-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-block: .6rem; }
+.atlas-anatomy .anatomy-range { flex: 1 1 12rem; display: flex; align-items: center; gap: .65rem; max-width: 23rem; }
+.atlas-anatomy .anatomy-range input { min-width: 4rem; width: 100%; }
+.atlas-anatomy [hidden] { display: none; }
+.atlas-anatomy [role=status] { min-height: 1.4em; margin-block: .35rem; overflow-wrap: anywhere; }

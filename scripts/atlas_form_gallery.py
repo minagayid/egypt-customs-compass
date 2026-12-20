@@ -1,0 +1,47 @@
+"""Localized, separately labelled Atlas Form reference samples."""
+from html import escape
+
+# Fields: title, boundary, models (skull, tibia, molar), zoom, reset,
+# interaction help, loading, ready, read failure, graphics unavailable.
+COPY = {
+    'en': ('Explore anatomy in 3D', 'These are reference meshes, not results from a scan. The mesh inspector below is separate. Not for clinical use.', 'Skull', 'Tibia', 'Molar', 'Zoom', 'Reset view', 'Drag or use the arrow keys to rotate. Use the zoom slider or + / − keys.', 'Loading anatomy…', 'Anatomy loaded.', 'Could not load this model. Select it again to retry.', '3D is unavailable on this device.'),
+    'ar': ('استكشف التشريح ثلاثي الأبعاد', 'هذه نماذج تشريحية مرجعية وليست نتائج أشعة أو مسح. عارض ملفاتك بالأسفل منفصل. ليست للاستخدام السريري.', 'الجمجمة', 'قصبة الساق', 'ضرس', 'التكبير', 'إعادة ضبط العرض', 'اسحب النموذج أو حرّكه بمفاتيح الأسهم. قرّب أو بعّد بمنزلق التكبير أو مفتاحَي + و−.', 'جارٍ تحميل النموذج…', 'تم تحميل النموذج.', 'تعذّر تحميل النموذج. اختره مرة أخرى لإعادة المحاولة.', 'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز.'),
+    'de': ('Anatomie in 3D erkunden', 'Dies sind Referenznetze, keine Scanergebnisse. Die Dateiansicht unten ist getrennt. Nicht zur klinischen Verwendung.', 'Schädel', 'Schienbein', 'Backenzahn', 'Zoom', 'Ansicht zurücksetzen', 'Ziehen oder Pfeiltasten zum Drehen. Zoomen mit dem Regler oder + / −.', 'Anatomie wird geladen…', 'Anatomie geladen.', 'Modell konnte nicht geladen werden. Zum Wiederholen erneut auswählen.', '3D ist auf diesem Gerät nicht verfügbar.'),
+    'fr': ('Explorer l’anatomie en 3D', 'Ces maillages servent de référence et ne sont pas les résultats d’un scan. L’inspecteur ci-dessous est distinct. Pas d’usage clinique.', 'Crâne', 'Tibia', 'Molaire', 'Zoom', 'Réinitialiser la vue', 'Faites glisser ou utilisez les flèches pour tourner. Zoomez avec le curseur ou + / −.', 'Chargement de l’anatomie…', 'Anatomie chargée.', 'Impossible de charger le modèle. Sélectionnez-le de nouveau.', 'La 3D n’est pas disponible sur cet appareil.'),
+    'es': ('Explorar anatomía en 3D', 'Son mallas de referencia, no resultados de un escaneo. El inspector de archivos de abajo es independiente. No apto para uso clínico.', 'Cráneo', 'Tibia', 'Molar', 'Zoom', 'Restablecer vista', 'Arrastra o usa las flechas para girar. Ajusta el zoom con el control o + / −.', 'Cargando anatomía…', 'Anatomía cargada.', 'No se ha podido cargar el modelo. Vuelve a seleccionarlo.', 'El 3D no está disponible en este dispositivo.'),
+    'ru': ('Анатомия в 3D', 'Это справочные модели, а не результаты сканирования. Просмотр ваших файлов ниже работает отдельно. Не для клинического применения.', 'Череп', 'Большеберцовая кость', 'Моляр', 'Масштаб', 'Сбросить вид', 'Вращайте перетаскиванием или стрелками. Масштаб меняется ползунком или клавишами + / −.', 'Загрузка модели…', 'Модель загружена.', 'Не удалось загрузить модель. Выберите её снова.', '3D недоступно на этом устройстве.'),
+    'hi': ('3D में शरीर रचना देखें', 'ये संदर्भ मॉडल हैं, स्कैन के परिणाम नहीं। नीचे अपना फ़ाइल व्यूअर अलग है। नैदानिक उपयोग के लिए नहीं।', 'खोपड़ी', 'टिबिया', 'दाढ़', 'ज़ूम', 'दृश्य रीसेट करें', 'घुमाने के लिए खींचें या तीर कुंजियाँ दबाएँ। ज़ूम के लिए स्लाइडर या + / − दबाएँ।', 'मॉडल लोड हो रहा है…', 'मॉडल लोड हो गया।', 'मॉडल लोड नहीं हुआ। फिर से चुनकर प्रयास करें।', 'इस डिवाइस पर 3D उपलब्ध नहीं है।'),
+    'zh-hans': ('探索三维解剖模型', '以下是参考网格，不是扫描结果。下方的文件查看器独立运行。不得用于临床。', '颅骨', '胫骨', '磨牙', '缩放', '重置视图', '拖动或按方向键旋转；用滑块或 + / − 键缩放。', '正在加载模型…', '模型已加载。', '无法加载模型，请重新选择。', '此设备不支持三维视图。'),
+}
+
+SOURCES = (
+    ('skull', 'BodyParts3D model via Wikimedia Commons · CC BY-SA 2.1 JP', 'https://commons.wikimedia.org/wiki/File:BodyParts3D_Skull.stl', .32, -.18),
+    ('tibia', 'BodyParts3D FMA24477 · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .5, -.13),
+    ('molar', 'BodyParts3D FMA55698 · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .3, -.17),
+)
+
+def gallery(lang, version):
+    title, note, skull, tibia, molar, zoom, reset, help_, loading, ready, failed, unavailable = map(escape, COPY[lang])
+    buttons = ''.join(
+        f'<button class="btn ghost small" type="button" aria-pressed="{str(i == 0).lower()}" '
+        f'data-mesh="/assets/anatomy/{slug}.obj?v={version}" data-credit="{escape(link)}" '
+        f'data-credit-text="{escape(credit)}" data-yaw="{yaw}" data-pitch="{pitch}">{name}</button>'
+        for i, (name, (slug, credit, link, yaw, pitch)) in enumerate(zip((skull, tibia, molar), SOURCES))
+    )
+    return f'''<section class="tool atlas-anatomy" data-anatomy-gallery aria-labelledby="atlas-anatomy-h"
+      data-loading="{loading}" data-ready="{ready}" data-failed="{failed}" data-unavailable="{unavailable}">
+      <h2 id="atlas-anatomy-h">{title}</h2>
+      <p class="sub">{note}</p>
+      <div class="actions">{buttons}</div>
+      <div class="anatomy-stage">
+        <canvas tabindex="0" role="img" aria-label="{skull}" aria-describedby="atlas-anatomy-help"></canvas>
+        <span class="anatomy-model" data-model-label aria-hidden="true">{skull}</span>
+      </div>
+      <p class="fine" id="atlas-anatomy-help">{help_}</p>
+      <div class="anatomy-view-controls">
+        <label class="anatomy-range"><span>{zoom}</span><input type="range" min="65" max="230" value="100"></label>
+        <button type="button" class="btn ghost small" data-reset>{reset}</button>
+      </div>
+      <p class="status" role="status" aria-live="polite"></p>
+      <a class="textlink fine" data-model-credit hidden></a>
+    </section>'''

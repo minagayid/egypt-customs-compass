@@ -117,8 +117,18 @@ function controls(){
   const reset=el('button',{type:'button'},val('reset'));reset.onclick=()=>{sliders[0].value=24;sliders[1].value=-18;reDraw();};
   return el('div',{class:'controls',role:'group','aria-label':val('controls')},el('label',{for:'yaw'},val('yaw'),sliders[0]),el('label',{for:'pitch'},val('pitch'),sliders[1]),reset);
 }
+const depositedStructureCaution = {
+  en: 'Deposited structures can contain mutations, extra chains or missing residues. Check the linked PDB entry before comparing with the canonical sequence.',
+  ar: 'قد تتضمن البُنى المودَعة طفرات أو سلاسل إضافية أو بقايا مفقودة. راجع سجل PDB المرتبط قبل المقارنة بالتسلسل المرجعي.',
+  fr: 'Les structures déposées peuvent présenter des mutations, des chaînes supplémentaires ou des résidus manquants. Consultez l’entrée PDB avant toute comparaison avec la séquence canonique.',
+  es: 'Las estructuras depositadas pueden contener mutaciones, cadenas adicionales o residuos ausentes. Consulta la entrada PDB antes de compararlas con la secuencia canónica.',
+  de: 'Hinterlegte Strukturen können Mutationen, zusätzliche Ketten oder fehlende Reste enthalten. Prüfen Sie vor einem Vergleich mit der kanonischen Sequenz den verlinkten PDB-Eintrag.',
+  ru: 'Депонированные структуры могут содержать мутации, дополнительные цепи или пропуски остатков. Перед сравнением с канонической последовательностью откройте запись PDB.',
+  hi: 'जमा की गई संरचनाओं में उत्परिवर्तन, अतिरिक्त शृंखलाएँ या अनुपस्थित अवशेष हो सकते हैं। मानक अनुक्रम से तुलना से पहले लिंक की गई PDB प्रविष्टि जाँचें।',
+  'zh-hans': '已存档的结构可能包含突变、额外的链或缺失的残基。与标准序列比较前，请查看链接的 PDB 条目。'
+};
 function experimental(x){
-  return section(val('experiments'),x.status==='ok'?[el('span',{class:'tag'},x.methods.join(' / '),x.resolution?[' · ',code(`${num(x.resolution,2)} Å`)]:null),icon('pdb',`${val('experiments')} ${x.id}`),note(val('experimentScope'))]:readout(x.status==='noCrossRef'?'noPdb':x.status,x),x.id?sourceLinks(rcsb(x.id)):null);
+  return section(val('experiments'),x.status==='ok'?[el('span',{class:'tag'},x.methods.join(' / '),x.resolution?[' · ',code(`${num(x.resolution,2)} Å`)]:null),icon('pdb',`${val('experiments')} ${x.id}`),note(val('experimentScope')),note(depositedStructureCaution[lang]||depositedStructureCaution.en)]:readout(x.status==='noCrossRef'?'noPdb':x.status,x),x.id?sourceLinks(rcsb(x.id)):null);
 }
 function predicted(x,id){
   const alpha=acc.test(id)?anchor(`https://alphafold.ebi.ac.uk/entry/${id}`,code('AlphaFold DB')):null;

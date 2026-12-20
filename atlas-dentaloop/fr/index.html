@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · coquille précoce, une couronne et Denta Lab</title>
-<meta name="description" content="DentaLoop au stade de la coquille : la première couronne du moteur, rendue sur un moignon de préparation synthétique, et Denta Lab, un outil de numérotation dentaire et de dossiers. Sans comptes, sans place de marché, sans données de cas collectées.">
+<title>DentaLoop · Anatomie dentaire en 3D et Denta Lab</title>
+<meta name="description" content="Explorez une molaire et l’arcade supérieure en 3D, voyez un exemple synthétique de couronne ou ouvrez Denta Lab pour un cas d’entraînement. Ne saisissez aucune donnée de patient.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -26,6 +26,8 @@ h2{margin-top:30px}
 .dl-note{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .dl-num{direction:ltr;unicode-bidi:isolate}
 </style>
+<link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
+<script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -38,9 +40,10 @@ h2{margin-top:30px}
 <div class="dl-wrap">
   <p class="eyebrow">Boucle de laboratoire dentaire</p>
   <h1>DentaLoop</h1>
-  <p><span class="dl-stage">Coquille précoce</span></p>
-  <p class="dl-lead">Deux choses sont ici utilisables : la première couronne du moteur, et Denta Lab, l’outil de numérotation dentaire et de dossiers. Sans comptes, sans place de marché, sans données de cas collectées.</p>
+  <p><span class="dl-stage">Aperçu pédagogique</span></p>
+  <p class="dl-lead">Explorez une molaire et l’arcade supérieure en 3D, voyez un exemple synthétique de couronne ou ouvrez Denta Lab pour un cas d’entraînement. Ne saisissez aucune donnée de patient.</p>
 
+  <section id="denta-anatomy" class="denta-anatomy"></section>
   <h2>La première couronne du moteur</h2>
   <figure class="dl-fig">
     <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="Une couronne blanche posée sur un moignon de préparation synthétique beige, vue de trois quarts.">

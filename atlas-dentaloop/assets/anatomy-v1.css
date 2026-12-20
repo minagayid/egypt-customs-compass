@@ -1,0 +1,15 @@
+.denta-anatomy{margin:1.25rem 0 2rem;padding:clamp(.75rem,3vw,1.25rem);border:1px solid var(--line);border-radius:20px;background:var(--surface,var(--panel,transparent));min-inline-size:0}
+.denta-anatomy h2{margin:0;font-size:clamp(1.25rem,4vw,1.65rem);letter-spacing:-.02em}
+.denta-anatomy p{margin:.6rem 0;color:var(--muted);line-height:1.5}
+.denta-anatomy-choice,.denta-anatomy-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0}
+.denta-anatomy-controls{direction:ltr;justify-content:start}
+.denta-anatomy button{min-block-size:44px;min-inline-size:44px;padding:.35rem .68rem;border:1px solid var(--line);border-radius:9px;background:transparent;font:inherit;color:inherit;cursor:pointer}
+.denta-anatomy button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:650}
+.denta-anatomy button:disabled{opacity:.48;cursor:default}
+.denta-anatomy button:focus-visible,.denta-anatomy canvas:focus-visible,.denta-anatomy a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.denta-anatomy canvas{display:block;width:100%;height:clamp(230px,58vw,390px);background:#0e1925;border-radius:12px;outline-offset:3px;cursor:grab;touch-action:none}
+.denta-anatomy canvas:active{cursor:grabbing}
+.denta-anatomy canvas[data-denta-state=error]{height:0;visibility:hidden}
+.denta-anatomy [role=status]{font-size:.9rem;min-height:1.45em}
+.denta-anatomy a{text-underline-offset:.2em}
+.denta-anatomy-license{margin-inline-start:.55rem}

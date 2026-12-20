@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 import json, html, hashlib, re
 from pathlib import Path
+from atlas_form_gallery import gallery as atlas_form_gallery
 
 SITE = 'https://atlasworkbench.pages.dev'
 
@@ -1622,6 +1623,10 @@ def project_page(lang, p):
     else:
         demo = {'innovator': demo_innovator, 'homzdoctor': demo_homzdoctor,
                 'procad': demo_procad, 'customs': demo_customs}[p['key']](t)
+    if p['key'] == 'procad':
+        head_extra += f'<link rel="stylesheet" href="/site/anatomy-gallery.css?v={V}">'
+        demo = atlas_form_gallery(lang, V) + demo + (
+            f'<script type="module" src="/site/anatomy-gallery.js?v={V}"></script>')
     tags = ''.join(f'<span class="tag {"sample" if p["key"]=="homzdoctor" else ""}">{x}</span>' for x in d['tags'])
     host = SRC.get(p['key'], '')
     notes = ''
@@ -1633,11 +1638,12 @@ def project_page(lang, p):
     # language links to them where they are.
     if p['key'] == 'homzdoctor':
         a1, a2 = CTA[lang]['homzdoctor']
+        hd_prefix = '/ar' if lang == 'ar' else ''
         # The app is English and Arabic only, so the reader is told before they
         # land there rather than after.
         cta = (f'<div class="actions" style="margin-top:16px">'
-               f'<a class="btn" href="/homzdoctor/app/">{a1}</a>'
-               f'<a class="btn ghost" href="/homzdoctor/clinic/">{a2}</a></div>'
+               f'<a class="btn" href="{hd_prefix}/homzdoctor/app/">{a1}</a>'
+               f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/clinic/">{a2}</a></div>'
                f'<p class="note-inline" style="margin-top:8px">{t["app_note"]}</p>')
     elif p['key'] == 'procad':
         a1 = CTA[lang]['procad'][0]
@@ -2011,7 +2017,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'anatomy-gallery.css', 'anatomy-gallery.js')
 
 
 def asset_version(root):
@@ -2022,6 +2028,11 @@ def asset_version(root):
         if f.suffix in ('.css', '.js'):
             h.update(f.name.encode('utf-8'))
             h.update(f.read_bytes())
+    root = Path(root)
+    for folder, pattern in (('atlas-dentaloop/assets', 'anatomy-v1.*'), ('site-static/assets/anatomy', '*.obj')):
+        for asset in sorted((root / folder).glob(pattern)):
+            h.update(asset.relative_to(root).as_posix().encode('utf-8'))
+            h.update(asset.read_bytes())
     return h.hexdigest()[:8]
 
 

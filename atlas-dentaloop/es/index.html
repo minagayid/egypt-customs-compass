@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · armazón temprano, una corona y Denta Lab</title>
-<meta name="description" content="DentaLoop en la fase de armazón: la primera corona del motor, renderizada sobre un muñón sintético, y Denta Lab, una herramienta de numeración dental y de casos. Sin cuentas, sin mercado y sin datos de casos recogidos.">
+<title>DentaLoop · Anatomía dental en 3D y Denta Lab</title>
+<meta name="description" content="Explora un molar y una arcada superior en 3D, consulta un ejemplo sintético de corona o abre Denta Lab para registrar un caso de práctica. No introduzcas datos de pacientes.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -26,6 +26,8 @@ h2{margin-top:30px}
 .dl-note{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .dl-num{direction:ltr;unicode-bidi:isolate}
 </style>
+<link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
+<script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -38,9 +40,10 @@ h2{margin-top:30px}
 <div class="dl-wrap">
   <p class="eyebrow">Bucle de laboratorio dental</p>
   <h1>DentaLoop</h1>
-  <p><span class="dl-stage">Armazón temprano</span></p>
-  <p class="dl-lead">Aquí hay dos cosas usables: la primera corona del motor y Denta Lab, la herramienta de numeración dental y de casos. Sin cuentas, sin mercado y sin datos de casos recogidos.</p>
+  <p><span class="dl-stage">Vista educativa</span></p>
+  <p class="dl-lead">Explora un molar y una arcada superior en 3D, consulta un ejemplo sintético de corona o abre Denta Lab para registrar un caso de práctica. No introduzcas datos de pacientes.</p>
 
+  <section id="denta-anatomy" class="denta-anatomy"></section>
   <h2>La primera corona del motor</h2>
   <figure class="dl-fig">
     <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="Una corona blanca asentada en un muñón sintético beige, vista de tres cuartos.">

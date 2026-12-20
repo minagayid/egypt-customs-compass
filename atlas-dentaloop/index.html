@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · early shell, one crown and Denta Lab</title>
-<meta name="description" content="DentaLoop at the shell stage: the engine's first crown, rendered on a synthetic preparation die, and Denta Lab, a tooth numbering and case tool. No accounts, no marketplace, no case data collected.">
+<title>DentaLoop · 3D dental anatomy and Denta Lab</title>
+<meta name="description" content="Explore a molar and an upper dental arch in 3D, see a synthetic crown example, or open Denta Lab to chart a sample case. Do not enter patient information.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -26,6 +26,8 @@ h2{margin-top:30px}
 .dl-note{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .dl-num{direction:ltr;unicode-bidi:isolate}
 </style>
+<link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
+<script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -38,9 +40,10 @@ h2{margin-top:30px}
 <div class="dl-wrap">
   <p class="eyebrow">Dental lab loop</p>
   <h1>DentaLoop</h1>
-  <p><span class="dl-stage">Early shell</span></p>
-  <p class="dl-lead">Two things are here and usable: the engine's first crown, and Denta Lab, the tooth numbering and case tool. No accounts, no marketplace, no case data collected.</p>
+  <p><span class="dl-stage">Educational preview</span></p>
+  <p class="dl-lead">Explore a molar and an upper dental arch in 3D, see a synthetic crown example, or open Denta Lab to chart a sample case. Do not enter patient information.</p>
 
+  <section id="denta-anatomy" class="denta-anatomy"></section>
   <h2>The engine's first crown</h2>
   <figure class="dl-fig">
     <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="A white crown seated on a beige synthetic preparation die, three-quarter view.">

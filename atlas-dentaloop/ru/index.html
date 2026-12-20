@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · ранняя оболочка, одна коронка и Denta Lab</title>
-<meta name="description" content="DentaLoop на стадии оболочки: первая коронка движка, отрендеренная на синтетической культе, и Denta Lab — инструмент нумерации зубов и карт случаев. Без аккаунтов, без площадки, данные случаев не собираются.">
+<title>DentaLoop · 3D-анатомия зубов и Denta Lab</title>
+<meta name="description" content="Изучите моляр и верхнюю зубную дугу в 3D, посмотрите пример коронки на синтетической модели или откройте Denta Lab для учебного случая. Не вводите данные пациентов.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -26,6 +26,8 @@ h2{margin-top:30px}
 .dl-note{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .dl-num{direction:ltr;unicode-bidi:isolate}
 </style>
+<link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
+<script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -38,9 +40,10 @@ h2{margin-top:30px}
 <div class="dl-wrap">
   <p class="eyebrow">Зуботехнический цикл</p>
   <h1>DentaLoop</h1>
-  <p><span class="dl-stage">Ранняя оболочка</span></p>
-  <p class="dl-lead">Здесь две вещи пригодны к работе: первая коронка движка и Denta Lab — инструмент нумерации зубов и карт случаев. Без аккаунтов, без площадки, данные случаев не собираются.</p>
+  <p><span class="dl-stage">Учебный просмотр</span></p>
+  <p class="dl-lead">Изучите моляр и верхнюю зубную дугу в 3D, посмотрите пример коронки на синтетической модели или откройте Denta Lab для учебного случая. Не вводите данные пациентов.</p>
 
+  <section id="denta-anatomy" class="denta-anatomy"></section>
   <h2>Первая коронка движка</h2>
   <figure class="dl-fig">
     <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="Белая коронка на бежевой синтетической культе, вид в три четверти.">

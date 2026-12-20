@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>DentaLoop · शुरुआती खोल, एक क्राउन और Denta Lab</title>
-<meta name="description" content="DentaLoop खोल के चरण में: इंजन का पहला क्राउन, एक कृत्रिम प्रेपरेशन डाई पर रेंडर किया हुआ, और Denta Lab, दाँतों की संख्या और केस का औज़ार। कोई खाता नहीं, कोई मार्केटप्लेस नहीं, केस का डेटा इकट्ठा नहीं होता।">
+<title>DentaLoop · 3D दंत संरचना और Denta Lab</title>
+<meta name="description" content="एक दाढ़ और ऊपरी दंत चाप को 3D में देखें, कृत्रिम क्राउन का उदाहरण देखें या Denta Lab में अभ्यास के लिए दंत चार्ट बनाएँ। मरीज़ की जानकारी दर्ज न करें।">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -26,6 +26,8 @@ h2{margin-top:30px}
 .dl-note{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .dl-num{direction:ltr;unicode-bidi:isolate}
 </style>
+<link rel="stylesheet" href="/dentaloop/assets/anatomy-v1.css?v={{V}}">
+<script src="/dentaloop/assets/anatomy-v1.js?v={{V}}" defer></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap top-in">
@@ -38,9 +40,10 @@ h2{margin-top:30px}
 <div class="dl-wrap">
   <p class="eyebrow">डेंटल लैब लूप</p>
   <h1>DentaLoop</h1>
-  <p><span class="dl-stage">शुरुआती खोल</span></p>
-  <p class="dl-lead">यहाँ दो चीज़ें काम की हैं: इंजन का पहला क्राउन, और Denta Lab, दाँतों की संख्या और केस का औज़ार। कोई खाता नहीं, कोई मार्केटप्लेस नहीं, केस का डेटा इकट्ठा नहीं होता।</p>
+  <p><span class="dl-stage">शैक्षिक पूर्वावलोकन</span></p>
+  <p class="dl-lead">एक दाढ़ और ऊपरी दंत चाप को 3D में देखें, कृत्रिम क्राउन का उदाहरण देखें या Denta Lab में अभ्यास के लिए दंत चार्ट बनाएँ। मरीज़ की जानकारी दर्ज न करें।</p>
 
+  <section id="denta-anatomy" class="denta-anatomy"></section>
   <h2>इंजन का पहला क्राउन</h2>
   <figure class="dl-fig">
     <img src="/dentaloop/assets/crown-on-die.png" width="900" height="900" loading="lazy" alt="बेज रंग की कृत्रिम प्रेपरेशन डाई पर रखा सफ़ेद क्राउन, तीन-चौथाई दृश्य।">
