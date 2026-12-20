@@ -32,7 +32,7 @@ function mount(host) {
   const help=add('p',controls,t[10]);help.id='practice-help';
   const file=add('input',controls);file.type='file';file.accept='.stl,model/stl';file.hidden=true;file.id='practice-file';
   btn(controls,t[7],download);btn(controls,t[8],()=>file.click());
-  const status=add('p',controls,t[27]);status.setAttribute('role','status');status.id='practice-status';
+  const status=add('p',controls,t[26]);status.setAttribute('role','status');status.id='practice-status';
   const canvas=add('canvas',visual,t[23]);canvas.id='practice-canvas';canvas.setAttribute('aria-label',t[23]);
   const ctx=canvas.getContext('2d');
   const viewBar=box('div',visual,'practice-view-controls'),turn=[t[19],t[20],t[21],t[22]];
@@ -45,7 +45,7 @@ function mount(host) {
     result.id='practice-'+key;return result;
   }
   const values={input:measure(11,'dimensions'),output:measure(12,'envelope'),faces:measure(15,'facets'),span:measure(16,'gap')};
-  add('p',host,t[26]);
+  add('p',host,t[25]);
   let state=null,buff=null,epoch=0,yaw=0,pitch=0,drag=null;
   function home(){yaw=.68;pitch=.63;}
   function calc(){
@@ -53,7 +53,7 @@ function mount(host) {
     if(!buff){state=null;values.span.parentElement.hidden=true;for(const x of Object.values(values))x.textContent='–';draw();return;}
     const kind=choice.value==='bridge'?'bridge':'crown';
     try {state=solvePreview(buff,kind,Number(slider.value));}
-    catch {state=null;status.textContent=t[29];}
+    catch {state=null;status.textContent=t[28];}
     const size=b=>b.size.map(fmt.format).join(' × ')+' mm';
     values.input.textContent=state?size(state.inputBounds):'–';
     values.output.textContent=state?size(state.previewBounds):'–';
