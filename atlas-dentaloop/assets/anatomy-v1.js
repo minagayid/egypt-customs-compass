@@ -16,6 +16,7 @@
   if (!words) return;
   const [title, molar, arch, instructions, zin, zout, reset, wait, ready, error, limitation, archDesc, source, left, right, up, down, canvasLabel] = words;
   const adaptations={en:'Meshes separated or assembled and oriented for this viewer.',ar:'اتجمّعت أو اتفصلت المجسّمات واتعدّل اتجاهها للعرض.',de:'Netze für die Anzeige getrennt oder zusammengesetzt und ausgerichtet.',es:'Mallas separadas o ensambladas y orientadas para este visor.',fr:'Maillages séparés ou assemblés et orientés pour cette visionneuse.',ru:'Сетки разделены или собраны и ориентированы для просмотра.',hi:'मेश को दर्शक के लिए अलग या संयोजित कर उचित दिशा में रखा गया है।','zh-hans':'网格经拆分或组装并调整方向以便显示。'};
+  const scaleNote = {"en": "Each sample is sized to fit the viewer, not shown to scale.", "ar": "كل عينة بتتظبط على مساحة العرض، مش بمقياس الحجم الحقيقي.", "de": "Jedes Modell wird an die Ansicht angepasst und nicht maßstabsgetreu dargestellt.", "es": "Cada modelo se ajusta al visor; no se muestra a escala.", "fr": "Chaque modèle est ajusté à la vue et n’est pas affiché à l’échelle.", "ru": "Размер каждой модели подогнан под окно просмотра, масштаб не соблюдён.", "hi": "हर नमूने का आकार व्यूअर के अनुसार बदला गया है; यह वास्तविक माप में नहीं है।", "zh-hans": "每个模型都单独缩放以适应视窗，并非按实际比例显示。"};
   const buildTag = document.currentScript ? new URL(document.currentScript.src, location.href).search : '';
   const paths = {molar:'/assets/anatomy/molar.obj', arch:'/assets/anatomy/upper-arch.obj'};
   const MAX_BYTES = 8_000_000, MAX_FACES = 120_000;
@@ -27,7 +28,7 @@
   };
   const heading = add('h2',host,title); heading.id = 'denta-anatomy-heading';
   host.setAttribute('aria-labelledby',heading.id);
-  const note = add('p',host,limitation); note.className = 'denta-anatomy-note';
+  const note = add('p',host,limitation+' '+scaleNote[ln]); note.className = 'denta-anatomy-note';
   const choice = add('div',host); choice.className = 'denta-anatomy-choice';
   const modelBtns = {};
   function button(parent,label,visual,fn) {

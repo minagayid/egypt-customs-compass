@@ -14,6 +14,17 @@ COPY = {
     'zh-hans': ('探索三维解剖模型', '以下是参考网格，不是扫描结果。下方的文件查看器独立运行。不得用于临床。', '颅骨', '胫骨', '磨牙', '缩放', '重置视图', '拖动或按方向键旋转；用滑块或 + / − 键缩放。', '正在加载模型…', '模型已加载。', '无法加载模型，请重新选择。', '此设备不支持三维视图。'),
 }
 
+SCALE_NOTE = {
+    "en": "Each sample is sized to fit the viewer, not shown to scale.",
+    "ar": "كل عينة بتتظبط على مساحة العرض، مش بمقياس الحجم الحقيقي.",
+    "de": "Jedes Modell wird an die Ansicht angepasst und nicht maßstabsgetreu dargestellt.",
+    "es": "Cada modelo se ajusta al visor; no se muestra a escala.",
+    "fr": "Chaque modèle est ajusté à la vue et n’est pas affiché à l’échelle.",
+    "ru": "Размер каждой модели подогнан под окно просмотра, масштаб не соблюдён.",
+    "hi": "हर नमूने का आकार व्यूअर के अनुसार बदला गया है; यह वास्तविक माप में नहीं है।",
+    "zh-hans": "每个模型都单独缩放以适应视窗，并非按实际比例显示。"
+}
+
 SOURCES = (
     ('skull', 'BodyParts3D model via Wikimedia Commons · CC BY-SA 2.1 JP', 'https://commons.wikimedia.org/wiki/File:BodyParts3D_Skull.stl', .32, -.18),
     ('tibia', 'BodyParts3D FMA24477 · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .5, -.13),
@@ -31,7 +42,7 @@ def gallery(lang, version):
     return f'''<section class="tool atlas-anatomy" data-anatomy-gallery aria-labelledby="atlas-anatomy-h"
       data-loading="{loading}" data-ready="{ready}" data-failed="{failed}" data-unavailable="{unavailable}">
       <h2 id="atlas-anatomy-h">{title}</h2>
-      <p class="sub">{note}</p>
+      <p class="sub">{note} {escape(SCALE_NOTE[lang])}</p>
       <div class="actions">{buttons}</div>
       <div class="anatomy-stage">
         <canvas tabindex="0" role="img" aria-label="{skull}" aria-describedby="atlas-anatomy-help"></canvas>
