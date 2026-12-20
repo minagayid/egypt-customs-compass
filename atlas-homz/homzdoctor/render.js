@@ -27,7 +27,11 @@ const T = {
     'note.sex-range': 'Not compared: the interval depends on sex. Add the sex.',
     sexF: 'Female', sexM: 'Male', 'interval.fasting': 'fasting',
     'med.matched': 'resolved', 'med.not-found': 'not found in RxNav', 'med.unavailable': 'RxNav unreachable',
-    'prov.intake': 'Form validated', 'prov.labs': 'Lab values interpreted', 'prov.rxnav-name': 'Medicine name resolved',
+    'prov.intake': 'Form validated', 'prov.red-flags': 'Warning patterns checked', 'prov.labs': 'Lab values interpreted',
+    'prov.medicines': 'Medicine lookup', 'prov.medicines-lookup': 'Medicine lookup', 'prov.medicines-budget': 'Interaction check timing',
+    'prov.medicines-deferred': 'Interaction check deferred', 'prov.medicines-late': 'Interaction check finished',
+    'prov.storage': 'Case storage', 'prov.clinical-check': 'Clinical check', 'prov.clinical-narrowing': 'Clinical check narrowed',
+    'prov.rxnav-name': 'Medicine name resolved',
     'prov.fda-label': 'Product label read', 'prov.fda-interactions': 'Label mentions checked', 'prov.images': 'Photographs stored',
     statusWaiting: 'Saved for review',
     statusApproved: 'Reviewed and approved by a clinician',
@@ -148,7 +152,11 @@ const T = {
     'note.sex-range': 'مش اتقارن: المدى بيعتمد على النوع. ضيف النوع.',
     sexF: 'أنثى', sexM: 'ذكر', 'interval.fasting': 'صايم',
     'med.matched': 'اتعرّف عليه', 'med.not-found': 'مش موجود في RxNav', 'med.unavailable': 'RxNav مش متاح',
-    'prov.intake': 'الاستمارة اتأكدت', 'prov.labs': 'التحاليل اتفسّرت', 'prov.rxnav-name': 'اسم الدواء اتعرّف عليه',
+    'prov.intake': 'الاستمارة اتأكدت', 'prov.red-flags': 'اتفحصت أنماط الإنذار', 'prov.labs': 'التحاليل اتفسّرت',
+    'prov.medicines': 'بحث الأدوية', 'prov.medicines-lookup': 'بحث الأدوية', 'prov.medicines-budget': 'وقت فحص التفاعلات',
+    'prov.medicines-deferred': 'فحص التفاعلات مؤجل', 'prov.medicines-late': 'فحص التفاعلات خلص',
+    'prov.storage': 'تخزين الحالة', 'prov.clinical-check': 'الفحص السريري', 'prov.clinical-narrowing': 'الفحص السريري ضيّق الاحتمالات',
+    'prov.rxnav-name': 'اسم الدواء اتعرّف عليه',
     'prov.fda-label': 'نشرة الدواء اتقرت', 'prov.fda-interactions': 'اتفحص ذكر الدوا التاني', 'prov.images': 'الصور اتخزنت',
     statusWaiting: 'اتحفظت للمراجعة',
     statusApproved: 'الدكتور راجعها واعتمدها',
@@ -592,9 +600,56 @@ export function renderCase(record, options = {}) {
   const stepLabel = (step) => { const key = 'prov.' + step; const value = t(key); return value === key ? String(step).replace(/[-_]/g, ' ') : value; };
   // The step decides the service that answered it, so a case stored before a
   // lookup moved still names the right one.
+  // Arabic pages print Latin digits, main's rule of 17 December: the reader's own
+  // system may not have the Arabic-Indic forms, and a number is a number.
   const arDigits = (s) => String(s);
-  const AR_SOURCE = { 'this form': 'الاستمارة دي', 'the sentence you wrote': 'الجملة اللي كتبتها', 'typical adult reference intervals': 'مديات مرجعية للكبار', 'uploaded photographs': 'الصور المرفوعة' };
-  const AR_DETAIL = { 'validated on the server': 'اتأكدت على السيرفر' };
+  // Every string the worker can put in the provenance table is translated here, not
+  // left to the server: one stored case is rendered in both languages, so the page is
+  // the only place that knows which language it is being read in. A string this table
+  // does not know stays as it came, which is visible rather than silently English.
+  const AR_SOURCE = {
+    'this form': 'الاستمارة دي',
+    'the sentence you wrote': 'الجملة اللي كتبتها',
+    'typical adult reference intervals': 'مديات مرجعية للكبار',
+    'uploaded photographs': 'الصور المرفوعة',
+    'fixed warning-pattern list, Arabic and English': 'قائمة إنذارات ثابتة، عربي وإنجليزي',
+    'not run on a demonstration': 'مش بيشتغل في العرض التجريبي',
+    'this deployment': 'النشر ده',
+  };
+  const AR_LEVEL = { routine: 'روتيني', urgent: 'عاجل', emergency: 'طارئ' };
+  const AR_CALL = { otc: 'من غير وصفة', prescription: 'بوصفة', emergency: 'طارئ' };
+  const AR_DETAIL = {
+    'validated on the server': 'اتأكدت على السيرفر',
+    'no values supplied': 'مفيش قيم اتقدمت',
+    'the medicine lookup is skipped because nothing is stored': 'بحث الأدوية اتخطى لأن مفيش حاجة متخزنة',
+    'demonstration: nothing was written': 'عرض تجريبي: مفيش حاجة اتكتبت',
+    'the check finished': 'الفحص خلص',
+    'the check is deferred and runs after the case is answered': 'الفحص مؤجل وبيتشغل بعد ما الحالة تتجاوب',
+    'the check ran out of its budget; interactions are not confirmed': 'الفحص خلص وقته؛ التفاعلات مش متأكدة',
+    'the check runs after the case is answered': 'الفحص بيتشغل بعد ما الحالة تتجاوب',
+    'the check finished after the case was sent; the interactions are confirmed now': 'الفحص خلص بعد ما الحالة اتبعتت؛ التفاعلات اتأكدت دلوقتي',
+    'ran out of its budget': 'خلص وقته',
+    'the lookup failed': 'البحث فشل',
+    'skipped-budget': 'اتخطى: الوقت خلص',
+    'skipped-fewer-than-two': 'اتخطى: أقل من دواين',
+    'no-match': 'مفيش تطابق',
+  };
+  const detailAr = (raw) => {
+    const text = String(raw == null ? '' : raw).trim();
+    if (!text || AR_DETAIL[text]) return AR_DETAIL[text] || text;
+    let m;
+    if ((m = /^(\d+) values interpreted$/.exec(text))) return arDigits(m[1]) + ' قيمة اتفسّرت';
+    if ((m = /^(\d+) stored$/.exec(text))) return m[1] === '0' ? 'مفيش حاجة اتخزنت' : arDigits(m[1]) + ' اتخزنت';
+    if ((m = /^(routine|urgent|emergency) · (\d+) patterns?$/.exec(text))) return AR_LEVEL[m[1]] + ' · ' + arDigits(m[2]) + ' نمط';
+    if ((m = /^(routine|urgent|emergency) · (\d+) conditions · (\d+) tests( · model answer raised to the screened level)?$/.exec(text))) {
+      return AR_LEVEL[m[1]] + ' · ' + arDigits(m[2]) + ' احتمال · ' + arDigits(m[3]) + ' تحليل' + (m[4] ? ' · إجابة الموديل اترفعت لمستوى الفرز' : '');
+    }
+    if ((m = /^(otc|prescription|emergency) · (\d+) conditions left( · something dangerous remains)?( · prescription held until a clinician opens the case)?$/.exec(text))) {
+      return AR_CALL[m[1]] + ' · ' + arDigits(m[2]) + ' احتمال فاضل' + (m[3] ? ' · فيه حاجة خطيرة لسه' : '') + (m[4] ? ' · الوصفة متوقفة لحد ما دكتور يفتح الحالة' : '');
+    }
+    if ((m = /^([^:]{1,40}): no-match$/.exec(text))) return m[1] + ': مفيش تطابق';
+    return text;
+  };
   const stepSource = (p) => {
     const step = String(p.step || '');
     if (step.startsWith('fda')) return 'api.fda.gov';
@@ -602,14 +657,7 @@ export function renderCase(record, options = {}) {
     const raw = p.source || '';
     return lang === 'ar' && AR_SOURCE[raw] ? AR_SOURCE[raw] : raw;
   };
-  const stepDetail = (p) => {
-    const raw = p.detail || '';
-    if (lang !== 'ar') return raw;
-    if (AR_DETAIL[raw]) return AR_DETAIL[raw];
-    const stored = /^(\d+) stored$/.exec(raw);
-    if (stored) return arDigits(stored[1]) + ' اتخزنت';
-    return raw;
-  };
+  const stepDetail = (p) => (lang === 'ar' ? detailAr(p.detail) : (p.detail || ''));
   const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}<br><span class="sub">${esc(when(p.at))}</span></td><td>${esc(stepDetail(p))}</td></tr>`).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
   <div class="hd-scroll"><table class="hd-table hd-prov"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
