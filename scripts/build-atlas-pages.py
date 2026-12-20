@@ -299,6 +299,7 @@ def demo_customs(t):
         <p class="hint" id="cc-a-kind">{t['estimate_kind']}</p>
         <p class="sub" id="cc-a-fx" hidden style="margin-top:8px"></p>
       </div>
+      <p class="hint" id="cc-answer-list-note" style="margin:8px 0 6px" hidden></p>
       <ul class="dlog" id="cc-answer-list"></ul>
       <p class="status" id="cc-a-covers"></p>
       <div id="cc-a-excludes" hidden>

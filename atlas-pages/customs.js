@@ -1383,6 +1383,7 @@
        set from the mode so the two can never disagree about which country is
        being priced. */
     if (dest && dest.value !== code) dest.value = code;
+    if (typeof invalidateMoney === 'function') invalidateMoney();
     if (typeof askClear === 'function') askClear();
     if (askHead) askHead.hidden = true;
     if (askBox) askBox.hidden = true;
@@ -1797,12 +1798,53 @@
     });
     return { ok: !bad, value: out };
   }
+  var candidateNoteGen = 0;
+  function clearCandidateNote() {
+    candidateNoteGen += 1;
+    var note = document.getElementById('cc-answer-list-note');
+    if (note) { note.hidden = true; note.textContent = ''; }
+  }
+  function confirmCandidateSource(candidates) {
+    var note = document.getElementById('cc-answer-list-note');
+    var store = storeFor('EG');
+    if (!note || !candidates.length || candidates.length > 10 || mode !== 'EG' ||
+        !store || store.path !== 'eg' ||
+        !/^https:\/\/(?:www\.)?customs\.gov\.eg\/Services\/Tarif(?:$|[?#])/i.test(String((store.release || {}).source_url || ''))) return;
+    var chapters = [];
+    if (!candidates.every(function (row) {
+      var code = row && String(row.code || '');
+      var chapter = code && code.slice(0, 2);
+      if (!/^\d{10}$/.test(code || '') || !row.description_ar || !isArabic(row.description_ar) ||
+          (store.chapters || []).indexOf(chapter) < 0) return false;
+      if (chapters.indexOf(chapter) < 0) chapters.push(chapter);
+      return true;
+    }) || chapters.length > 3) return;
+    var gen = candidateNoteGen, market = marketGen;
+    Promise.all(chapters.map(function (ch) {
+      return fetch('/data/tariffs/eg/chapters/ch-' + ch + '.json', { credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('catalogue unavailable'); return r.json(); });
+    })).then(function (groups) {
+      if (candidateNoteGen !== gen || marketGen !== market || mode !== 'EG' || (askBox && askBox.hidden)) return;
+      var official = [].concat.apply([], groups);
+      if (!candidates.every(function (row) {
+        return official.some(function (entry) {
+          return entry.jurisdiction === 'EG' && entry.national_code === String(row.code) &&
+            entry.label_ar === row.description_ar &&
+            /^Egyptian Customs Authority tariff lookup, line /i.test(entry.legal_citation || '');
+        });
+      })) return;
+      note.textContent = L('r_desc_store', 'Description (as published by the Egyptian Customs Authority, in Arabic)');
+      note.hidden = false;
+    }).catch(function () { /* A broken or missing catalogue is not provenance. */ });
+  }
   function askClear() {
+    clearCandidateNote();
     if (askHead) askHead.hidden = true;
     if (askList) askList.innerHTML = '';
     if (askCovers) askCovers.textContent = '';
   }
   function askCandidates(list) {
+    clearCandidateNote();
     if (!askList) return;
     askList.innerHTML = '';
     (list || []).forEach(function (c) {
@@ -1810,12 +1852,13 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'pick';
-      b.innerHTML = '<span class="mono">' + esc(c.code) + '</span> · ' +
+      b.innerHTML = '<bdi class="mono" dir="ltr">' + esc(c.code) + '</bdi> · ' +
         (isArabic(c.description_ar)
           ? '<span dir="rtl" lang="ar">' + esc(c.description_ar) + '</span>'
           : esc(c.description_ar || '')) +
-        (c.duty ? ' · ' + (isArabic(c.duty) ? '<span dir="rtl" lang="ar">' + esc(c.duty) + '</span>' : esc(c.duty)) : '');
+        (c.duty ? ' · ' + (isArabic(c.duty) ? '<span dir="rtl" lang="ar">' + esc(c.duty) + '</span>' : bdi(c.duty)) : '');
       b.addEventListener('click', function () {
+        askClear();
         if (search) { search.value = c.code; }
         lookupStore(true);
         askSay('', '');
@@ -1823,6 +1866,7 @@
       li.appendChild(b);
       askList.appendChild(li);
     });
+    confirmCandidateSource(list || []);
   }
   /* The money, from the engine's own components, in both languages. The English
      page used to print the engine's English sentence rows and the Arabic page
@@ -1875,7 +1919,9 @@
     /* An answer is only printed under the country it was worked out for. If the
        two disagree the page refuses in words instead of showing a number. */
     var answered = String((answer && answer.jurisdiction) || '').toUpperCase();
+    clearCandidateNote();
     if (answered && answered !== String(mode).toUpperCase()) {
+      askClear();
       if (askBox) askBox.hidden = true;
       if (askHead) askHead.hidden = true;
       askSay(L('ask_country_ready', 'This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.'), 'warn');
@@ -1886,12 +1932,20 @@
     if (!line) {
       if (askHead) askHead.hidden = true;
       if (askCovers) askCovers.textContent = '';
-      askSay(answer.message || L('ask_choice', 'Several published lines fit that. Pick one:'), 'warn');
-      askCandidates(answer.candidates);
+      var choices = Array.isArray(answer.candidates) ? answer.candidates : [];
+      var prompt = L('ask_choice', 'Several published lines fit that. Pick one:');
+      if (!choices.length) prompt = L('ask_noanswer', 'No matching published line could be shown.');
+      askSay(prompt, 'warn');
+      if (askStatus && choices.length && (document.documentElement.lang === 'ar' || document.documentElement.lang === 'en')) {
+        var arChoices = document.documentElement.lang === 'ar';
+        var count = choices.length.toLocaleString(arChoices ? 'ar-EG' : 'en-US');
+        askStatus.innerHTML = esc(prompt) + ' ' + esc(arChoices ? 'عدد الخيارات المعروضة:' : 'Options shown:') + ' ' + bdi(count);
+      }
+      askCandidates(choices);
       /* While the reader is choosing, the line chosen a moment ago is not the
          line under discussion. Nothing from it may be added: the worksheet and
          the value boxes are for a line that is settled. */
-      selected = null;
+      selected = null; bound = null; cardSrc = null; syncActions();
       if (actions) actions.hidden = true;
       if (rateBox) rateBox.hidden = true;
       return;
@@ -2431,6 +2485,7 @@
      refused value is a change too: the warning sits alone instead of under an
      estimate that no longer matches what is in the boxes. */
   function invalidateMoney(message, state) {
+    clearCandidateNote();
     askSeq += 1;
     pendingMoney = null;
     /* Nothing is on screen for the last reading, so the candidate goes with it.
@@ -2497,8 +2552,10 @@
       invalidateMoney(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'));
       return;
     }
+    askClear();
     askSay(L('ask_reading', 'Reading it…'), 'reading');
     var seq = ++askSeq;
+    var startedMarket = marketGen;
     fetch('/api/customs/estimate', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -2513,7 +2570,7 @@
     }).then(function (r) { return r.json(); }).then(function (j) {
       /* The newest question wins. A slower, older answer used to land last and
          put a stale number under a newer one. */
-      if (seq !== askSeq) return;
+      if (seq !== askSeq || startedMarket !== marketGen) return;
       if (j && j.ok) { askRender(j); return; }
       var err = (j && j.error) || {};
       if (askBox) askBox.hidden = false;
@@ -2527,7 +2584,10 @@
       }
       clearLine();
       invalidateMoney(err.message || L('ask_noanswer', ''));
-    }).catch(function () { clearLine(); invalidateMoney(L('ask_offline', '')); });
+    }).catch(function () {
+      if (seq !== askSeq || startedMarket !== marketGen) return;
+      clearLine(); invalidateMoney(L('ask_offline', ''));
+    });
   }
   /* A value typed after the line was read has to change the answer. Without
      this the page showed the rates and waited for a second press, which reads as
