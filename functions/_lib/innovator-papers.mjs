@@ -249,25 +249,50 @@ function openAlexRow(item) {
   };
 }
 
-/** Merge two providers' rows, one row per DOI, remembering which providers had it. */
-export function mergeRows(crossrefRows, openAlexRows) {
+/** Merge duplicates without inventing a publication date or its source. */
+export function mergeRows(...providers) {
   const byId = new Map();
-  for (const row of crossrefRows) if (row) byId.set(row.id, row);
   let duplicates = 0;
-  for (const row of openAlexRows) {
+  for (const row of providers.flat()) {
     if (!row) continue;
+    const evidence = row.dateEvidence || (publishedInterval(row.date)
+      ? [{ source: row.source || row.sources[0], date: row.date }]
+      : []);
     const seen = byId.get(row.id);
-    if (!seen) { byId.set(row.id, row); continue; }
+    if (!seen) {
+      byId.set(row.id, { ...row, dateEvidence: [...evidence] });
+      continue;
+    }
     duplicates += 1;
     seen.sources = [...new Set([...seen.sources, ...row.sources])];
+    seen.dateEvidence.push(...evidence);
     if (!seen.oa && row.oa) seen.oa = row.oa;
     if (!seen.abstract && row.abstract) seen.abstract = row.abstract;
     if (!seen.journal && row.journal) seen.journal = row.journal;
     if (!seen.cited && row.cited) seen.cited = row.cited;
   }
+  for (const row of byId.values()) reconcileDate(row);
   return { rows: [...byId.values()], duplicates };
 }
 
+function reconcileDate(row) {
+  // Calendar years, months and days are nested or disjoint. When they agree,
+  // report the narrowest observed interval, not a date inferred from a bound.
+  const evidence = row.dateEvidence;
+  const unique = new Map(evidence.map((claim) => [JSON.stringify([claim.source, claim.date]), claim]));
+  row.dateEvidence = [...unique.values()];
+  const ordered = [...row.dateEvidence].sort((a, b) => b.date.length - a.date.length);
+  const preferred = ordered[0]?.date || '';
+  const interval = publishedInterval(preferred);
+  const conflict = interval && ordered.some(({ date }) => {
+    const [start, end] = publishedInterval(date);
+    return start > interval[0] || end < interval[1];
+  });
+  row.dateStatus = conflict ? 'conflicting' : preferred ? 'known' : 'unknown';
+  row.date = conflict ? '' : preferred;
+  row.year = row.date.slice(0, 4);
+  row.dateSources = row.date ? ordered.filter(({ date }) => date === row.date).map(({ source }) => source) : [];
+}
 
 /** DataCite returns public DOI metadata, not full text or patent documents. */
 const DC_TYPES = {
@@ -379,14 +404,16 @@ function publishedInterval(date) {
 
 /** Inclusive bounds. Missing or ambiguous dates cannot prove cutoff eligibility. */
 export function applyDateWindow(rows, { from, to } = {}) {
-  if (!from && !to) return { rows, dateDropped: 0, noDateDropped: 0, impreciseDateDropped: 0 };
+  if (!from && !to) return { rows, dateDropped: 0, noDateDropped: 0, impreciseDateDropped: 0, conflictingDateDropped: 0 };
   const lower = fullDateBound(from, 'start');
   const upper = fullDateBound(to, 'end');
   const kept = [];
   let dateDropped = 0;
   let noDateDropped = 0;
   let impreciseDateDropped = 0;
+  let conflictingDateDropped = 0;
   for (const row of rows) {
+    if (row.dateStatus === 'conflicting') { dateDropped += 1; conflictingDateDropped += 1; continue; }
     const interval = publishedInterval(row.date);
     if (!interval) { noDateDropped += 1; continue; }
     const [start, end] = interval;
@@ -399,7 +426,7 @@ export function applyDateWindow(rows, { from, to } = {}) {
       }
     }
   }
-  return { rows: kept, dateDropped, noDateDropped, impreciseDateDropped };
+  return { rows: kept, dateDropped, noDateDropped, impreciseDateDropped, conflictingDateDropped };
 }
 
 // Don't match Latin 'solar' within 'solarium'. Spaces are not reliable word
@@ -475,9 +502,7 @@ export async function searchPapers(params, fetcher = fetch) {
     runSource('arxiv', 'arXiv', () => arxivPage(params, fetcher)),
     runSource('datacite', 'DataCite', () => dataCitePage(params, fetcher)),
   ]);
-  const existing = mergeRows(cr.rows, mergeRows(oa.rows, ax.rows).rows);
-  const merged = mergeRows(existing.rows, dc.rows);
-  merged.duplicates += existing.duplicates;
+  const merged = mergeRows(cr.rows, oa.rows, ax.rows, dc.rows);
   // Crossref and OpenAlex both carry records whose issued date sits decades ahead:
   // a 2103 or 2116 is a registry error, and showing it as a publication date makes
   // the page look broken. Those records are left out and counted, never shown.
@@ -514,6 +539,7 @@ export async function searchPapers(params, fetcher = fetch) {
     dateDropped,
     noDateDropped,
     impreciseDateDropped: window.impreciseDateDropped,
+    conflictingDateDropped: window.conflictingDateDropped,
     titleDropped,
     hasMore: !allFailed && (finalRows.length === params.perPage
       || sources.some((source) => source.count > params.page * params.perPage)),

@@ -2223,6 +2223,18 @@ for _code, _label in {
 }.items():
     I18N['innovator'][_code]['tk_export'] = _label
 
+for _code, (_conflict, _count) in {
+ 'en': ('Sources disagree on the date', 'Excluded because sources disagree on the date: {n}.'),
+ 'ar': ('المصادر مختلفة على تاريخ النشر', 'استُبعدت سجلات لاختلاف المصادر على تاريخ النشر: {n}.'),
+ 'es': ('Las fuentes no coinciden en la fecha', 'Registros excluidos por discrepancia de fecha: {n}.'),
+ 'de': ('Quellen nennen unterschiedliche Daten', 'Wegen widersprüchlicher Datumsangaben ausgeschlossen: {n}.'),
+ 'fr': ('Les sources divergent sur la date', 'Notices exclues pour divergence de date : {n}.'),
+ 'ru': ('Даты в источниках расходятся', 'Исключено из-за расхождения дат: {n}.'),
+ 'hi': ('स्रोत तारीख पर सहमत नहीं हैं', 'तारीख में अंतर के कारण हटाए गए रिकॉर्ड: {n}।'),
+ 'zh-hans': ('来源记录的日期不一致', '因来源日期不一致而排除的记录：{n}。')
+}.items():
+    I18N['innovator'][_code].update(iv_date_conflict=_conflict, iv_date_conflicts=_count)
+
 _CONSENT_EARLIER = {
  'en': 'You ticked this box earlier in this session, so Send will send. The disclosure above is the one you saw then; tick again after a new session.',
  'ar': 'إنت أشّرت على الخانة دي قبل كده في الجلسة، فـ إرسال هيبعت. الإفصاح اللي فوق هو نفسه اللي شفته وقتها؛ أشّر تاني بعد جلسة جديدة.',

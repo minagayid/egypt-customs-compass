@@ -322,7 +322,7 @@ test('DataCite survives other source outages without dropping strict title/date 
   assert.deepEqual(out.sources.map((v)=>[v.id,v.status]),[['crossref','failed'],['openalex','failed'],['arxiv','ok'],['datacite','ok']]);
 });
 
-test('DataCite duplicate adds actual provenance without changing existing Crossref date or priority', async () => {
+test('DataCite duplicate preserves Crossref identity and discloses disjoint dates without selecting one', async () => {
   const params=validatePaperSearch({query:'solar panel'});
   const out=await searchPapers(params,async (url)=>{
     if(url.hostname==='api.crossref.org') return json(crBody([crItem('10.99999/shared','Solar panel')],1));
@@ -333,5 +333,80 @@ test('DataCite duplicate adds actual provenance without changing existing Crossr
   assert.equal(out.rows.length,1);
   assert.deepEqual(out.rows[0].sources,['Crossref','DataCite']);
   assert.equal(out.rows[0].source,'Crossref');
-  assert.equal(out.rows[0].date,'2021-05-04');
+  assert.equal(out.rows[0].date,'');
+  assert.equal(out.rows[0].year,'');
+  assert.equal(out.rows[0].dateStatus,'conflicting');
+  assert.deepEqual(out.rows[0].dateSources,[]);
+  assert.deepEqual(out.rows[0].dateEvidence,[
+    {source:'Crossref',date:'2021-05-04'}, {source:'DataCite',date:'2020-12-30'},
+  ]);
+});
+
+test('a year-only Crossref duplicate cannot hide an exact matching OpenAlex DOI in June', async () => {
+  const doi = '10.99999/precision';
+  const title = 'Solar panel calibration';
+  const params = validatePaperSearch({query:'solar panel',mode:'title',from:'2020-06-01',to:'2020-06-30'});
+  const fetcher = (withCrossref) => async (url) => {
+    if (url.hostname === 'api.crossref.org') return json(crBody(withCrossref ? [
+      {...crItem(doi,title),issued:{'date-parts':[[2020]]}},
+    ] : [], withCrossref ? 1 : 0));
+    if (url.hostname === 'api.openalex.org') return json(oaBody([
+      {...oaItem(doi,title),publication_date:'2020-06-04'},
+    ],1));
+    return json({},503);
+  };
+  const alone = await searchPapers(params,fetcher(false));
+  const merged = await searchPapers(params,fetcher(true));
+  assert.deepEqual(merged.rows.map((r)=>r.id),alone.rows.map((r)=>r.id));
+  assert.equal(merged.rows.length,1);
+  assert.equal(merged.duplicates,1);
+  assert.equal(merged.rows[0].date,'2020-06-04');
+  assert.equal(merged.rows[0].year,'2020');
+  assert.deepEqual(merged.rows[0].dateSources,['OpenAlex']);
+  assert.deepEqual(merged.rows[0].dateEvidence,[{source:'Crossref',date:'2020'},{source:'OpenAlex',date:'2020-06-04'}]);
+  assert.deepEqual(merged.rows[0].sources,['Crossref','OpenAlex']);
+});
+
+test('compatibility is order-independent and retains month precision and exact supporters', () => {
+  const row = (source,date) => ({id:'fixture',source,sources:[source],date});
+  const inputs = [[row('Crossref','2020')],[row('OpenAlex','2020-02')],[row('DataCite','2020-02')]];
+  for (const order of [inputs, [...inputs].reverse()]) {
+    const {rows:[r],duplicates} = mergeRows(...order);
+    assert.equal(duplicates,2);
+    assert.equal(r.date,'2020-02');
+    assert.deepEqual(new Set(r.dateSources),new Set(['OpenAlex','DataCite']));
+  }
+  const r = mergeRows([row('Crossref','2020-02-31')],[row('OpenAlex','2020-02-29')]).rows[0];
+  assert.equal(r.date,'2020-02-29');
+  assert.deepEqual(r.dateEvidence,[{source:'OpenAlex',date:'2020-02-29'}]);
+});
+
+test('disjoint dates are excluded even if both would otherwise fit the bounded search', async () => {
+  const doi = '10.99999/conflict';
+  const title = 'Solar panel calibration';
+  const base = {query:'solar panel',mode:'title'};
+  const fetcher = async (url) => {
+    if (url.hostname === 'api.crossref.org') return json(crBody([
+      {...crItem(doi,title),issued:{'date-parts':[[2020,6,3]]}},
+    ],1));
+    if (url.hostname === 'api.openalex.org') return json(oaBody([
+      {...oaItem(doi,title),publication_date:'2020-06-04'},
+    ],1));
+    if (url.hostname === 'api.datacite.org') return json({meta:{total:1},data:[dcItem('conflict',title,'2020')]});
+    return json({},503);
+  };
+  const bounded = await searchPapers(validatePaperSearch({...base,from:'2020-06-01',to:'2020-06-30'}),fetcher);
+  assert.deepEqual(bounded.rows,[]);
+  assert.equal(bounded.dateDropped,1);
+  assert.equal(bounded.conflictingDateDropped,1);
+  assert.equal(bounded.noDateDropped,0);
+  assert.equal(bounded.impreciseDateDropped,0);
+  const unbounded = await searchPapers(validatePaperSearch(base),fetcher);
+  assert.equal(unbounded.rows.length,1);
+  assert.equal(unbounded.rows[0].dateStatus,'conflicting');
+  assert.equal(unbounded.rows[0].date,'');
+  assert.equal(unbounded.rows[0].year,'');
+  assert.deepEqual(unbounded.rows[0].dateSources,[]);
+  assert.equal(unbounded.rows[0].dateEvidence.length,3);
+  assert.deepEqual(unbounded.rows[0].sources,['Crossref','OpenAlex','DataCite']);
 });
