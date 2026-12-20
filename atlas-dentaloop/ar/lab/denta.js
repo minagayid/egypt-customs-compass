@@ -432,12 +432,48 @@ function fileWhyText(f){
  return T('stl_bad')+' '+T('why_'+f.why);
 }
 var FILE_REPORT_LABEL={en:'Download file check (JSON)',ar:'نزّل تقرير فحص الملف (JSON)',es:'Descargar comprobación (JSON)',de:'Dateiprüfung herunterladen (JSON)',fr:'Télécharger le contrôle (JSON)',hi:'फ़ाइल जाँच डाउनलोड करें (JSON)',ru:'Скачать проверку файла (JSON)','zh-hans':'下载文件检查结果 (JSON)'};
+var RECEIPT_COPY={
+ en:['Download check with file fingerprint','Generated here, without uploading. It identifies the exact STL bytes, not fit or approval.','Computing file fingerprint…','Could not fingerprint this file. The plain check is still available.'],
+ ar:['نزّل تقرير الفحص مع بصمة الملف','البصمة بتتحسب هنا من غير رفع. بتطابق نفس ملف STL، مش دليل على الملاءمة أو الاعتماد.','بنحسب بصمة الملف…','ما قدرناش نحسب البصمة. تقدر تنزّل التقرير العادي.'],
+ de:['Prüfbericht mit Datei-Fingerabdruck','Wird lokal ohne Upload erstellt. Identifiziert die exakte STL-Datei, nicht Passform oder Zulassung.','Datei-Fingerabdruck wird berechnet…','Kein Fingerabdruck verfügbar. Der Standardbericht ist weiter verfügbar.'],
+ es:['Descargar comprobación con huella','Se genera aquí sin subir el archivo. Identifica el STL exacto, no el ajuste ni la aprobación.','Calculando la huella…','No se pudo calcular la huella. La comprobación simple sigue disponible.'],
+ fr:['Télécharger le contrôle avec empreinte','Calculée ici sans envoi. Identifie le STL exact, pas son ajustement ni son approbation.','Calcul de l’empreinte…','Empreinte indisponible. Le contrôle simple reste disponible.'],
+ hi:['फ़ाइल फ़िंगरप्रिंट के साथ जाँच डाउनलोड करें','बिना अपलोड यहीं बनता है। यह सटीक STL फ़ाइल पहचानता है, फ़िट या मंज़ूरी नहीं।','फ़िंगरप्रिंट बन रहा है…','फ़िंगरप्रिंट उपलब्ध नहीं है। सामान्य जाँच अभी भी डाउनलोड कर सकते हैं।'],
+ ru:['Скачать проверку с отпечатком файла','Создаётся здесь без отправки. Идентифицирует точный файл STL, но не подтверждает посадку или допуск.','Вычисляем отпечаток файла…','Не удалось получить отпечаток. Обычный отчёт доступен.'],
+ 'zh-hans':['下载带文件指纹的检查报告','在本机生成，无需上传。仅标识准确的 STL 文件，不代表适合度或获准使用。','正在计算文件指纹…','无法生成指纹。仍可下载普通报告。']
+};
+function receiptWords(){return RECEIPT_COPY[st.lang]||RECEIPT_COPY.en}
+function receiptStatus(text){var node=document.getElementById('stl-receipt-status');if(node)node.textContent=text}
+async function exportFingerprintedCheck(){
+ var f=st.file, stamp=st.gen, words=receiptWords();
+ if(st.pending||!f||!f.ok||!f.report||!f.sourceFile||f.hashing)return;
+ var sub=globalThis.crypto?.subtle;
+ if(!sub){receiptStatus(words[3]);return}
+ f.hashing=true;receiptStatus(words[2]);
+ try{
+  var data=await f.sourceFile.arrayBuffer();
+  if(st.gen!==stamp||st.file!==f)return;
+  var digest=new Uint8Array(await sub.digest('SHA-256',data));
+  if(st.gen!==stamp||st.file!==f)return;
+  var hex=Array.from(digest,function(byte){return byte.toString(16).padStart(2,'0')}).join('');
+  var report=Object.assign({},f.report,{schema:'atlas-dentaloop-stl-file-check/v2',file_identity:{algorithm:'SHA-256',hex:hex,scope:'exact STL bytes only; not a signature'}});
+  receiptStatus('');saveFileReport(report,'dentaloop-stl-file-receipt.json');
+ }catch(e){if(st.gen===stamp&&st.file===f)receiptStatus(words[3])}
+ finally{f.hashing=false}
+}
+function receiptControls(){
+ var t=receiptWords();
+ return '<button type="button" class="d-btn sec" id="stl-file-receipt" aria-describedby="stl-receipt-note">'+esc(t[0])+'</button><p class="d-meta" id="stl-receipt-note">'+esc(t[1])+'</p><p class="d-meta" id="stl-receipt-status" role="status"></p>';
+}
 function exportFileCheck(){
  var f=st.file;
  if(st.pending||!f||!f.ok||!f.report)return;
- var report=JSON.stringify(f.report,null,2)+'\n';
+ saveFileReport(f.report,'dentaloop-stl-file-check.json');
+}
+function saveFileReport(data,name){
+ var report=JSON.stringify(data,null,2)+'\n';
  var url=URL.createObjectURL(new Blob([report],{type:'application/json'}));
- var a=document.createElement('a');a.href=url;a.download='dentaloop-stl-file-check.json';
+ var a=document.createElement('a');a.href=url;a.download=name;
  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
 }
 var EDGE_COPY={
@@ -459,7 +495,7 @@ function edgeInfo(t){
    '<dt>'+esc(text[2])+'</dt><dd>'+fmt.format(t.non_manifold_edges)+'</dd>'+
    '<dt>'+esc(text[3])+'</dt><dd>'+fmt.format(t.same_direction_pairs)+'</dd></dl>':'<p>'+esc(text[4])+'</p>')+'</details>';
 }
-function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>'+edgeInfo(f.report?.topology)+'<button type="button" class="d-btn sec" id="stl-file-report">'+esc(FILE_REPORT_LABEL[st.lang]||FILE_REPORT_LABEL.en)+'</button>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
+function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>'+edgeInfo(f.report?.topology)+'<button type="button" class="d-btn sec" id="stl-file-report">'+esc(FILE_REPORT_LABEL[st.lang]||FILE_REPORT_LABEL.en)+'</button>'+receiptControls():'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
 function partial(){
  // كل إعادة رسم للحالة هي تغيير فيها، والتغيير ده اللي المتصفح بيحفظه. الضغط على سنّة
  // بيعدّي من هنا مش من render()، فالحفظ في render() لوحده كان بيسيب الرسمة من غير حفظ.
@@ -495,7 +531,7 @@ function readStl(f){
    // Over 20 MB the read is slow enough on a phone that saying so is fair.
    if(f.size>20971520)info+=' '+T('stl_large',{size:(f.size/1048576).toFixed(1)})}
   st.file={ok:v.ok,ref:nextRef(),info:info,why:v.code,degenerate:v.degenerate||0,
-    report:v.ok?{schema:'atlas-dentaloop-stl-file-check/v1',scope:'file structure only; not clinical or manufacturing validation',
+    sourceFile:v.ok?f:null,report:v.ok?{schema:'atlas-dentaloop-stl-file-check/v1',scope:'file structure only; not clinical or manufacturing validation',
       encoding:v.code,bytes:f.size,triangles:v.triangles,degenerate_triangles:v.degenerate,
       extent_assuming_mm:{x:v.box.x,y:v.box.y,z:v.box.z},topology:v.topology}:null};refreshFile()};
  // A read that dies must say so and leave nothing behind, rather than freeze the
@@ -572,6 +608,7 @@ st.lang=pickLang();
 // quietly and no empty panel is left behind.
 document.getElementById('app').addEventListener('click',function(event){
  if(event.target&&event.target.id==='stl-file-report')exportFileCheck();
+ if(event.target&&event.target.id==='stl-file-receipt')exportFingerprintedCheck();
 });
 st.labs=[];st.labsDown=true;restoreCase();render();
 })();
