@@ -5,6 +5,11 @@ import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when,
 // costs no request. The same file runs on the server; a test fails if the two copies
 // differ.
 import { caveat, screen, triageLine } from './redflags.mjs';
+// The sentence reader, shipped to the browser for the same reason the warning list
+// is: the page says the age, the duration and the severity are read out of the
+// sentence, so they are read as the person types, with no request. It is the same
+// file the server runs; a test fails if the two copies differ.
+import { readStory } from './story-parse.mjs';
 import {
   CASES_KEY, CURRENT_KEY, DRAFT_KEY, MAX_CASES, addCase, bootPlan, casesPanelState, clearLocalState, deleteDecision,
   draftOffer, findCase, makeEntry, removeCase, rowFor, updateStatus,
@@ -575,9 +580,33 @@ function renderFlag(data) {
 // meant the words a person was still typing left their browser before they pressed
 // anything. The list is fixed, so the match runs locally: same table, same rules,
 // same banner, and nothing on the wire until the button.
+// The page promises the sentence is read for the age, the duration, the severity and
+// the symptoms. It was read for the warning signs only, so the form then asked for
+// three fields the person had already said out loud. What the reader fills is marked
+// auto, and the first touch of a field by hand ends it for good.
+function fillFromSentence(text) {
+  const read = readStory(text);
+  const ageGroup = $('hd-age');
+  if (ageGroup && !ageGroup.dataset.hand && read.age && read.age.band) chipSet(ageGroup, read.age.band);
+  const dur = $('hd-dur');
+  if (dur && !dur.dataset.hand && read.duration && read.duration.band) dur.value = read.duration.band;
+  const sev = $('hd-sev');
+  if (sev && !sev.dataset.hand && read.severity && Number.isFinite(read.severity.value)) {
+    sev.value = String(read.severity.value);
+    sev.dataset.auto = '1';
+    if ($('hd-sev-val')) $('hd-sev-val').textContent = String(read.severity.value);
+  }
+  const symGroup = $('hd-sym');
+  if (symGroup && !symGroup.dataset.hand && read.symptoms && read.symptoms.ids && read.symptoms.ids.length) {
+    chipPick(symGroup, read.symptoms.ids);
+  }
+  return read;
+}
+
 function screenStory() {
   const text = (STORY && STORY.value || '').trim();
   if (!text) { state.screen = null; renderFlag(null); if ($('hd-read')) $('hd-read').hidden = true; return; }
+  fillFromSentence(text);
   const result = screen(text, { age: pressed($('hd-age')) });
   state.screen = {
     level: result.level,
@@ -598,11 +627,15 @@ if (STORY) {
 }
 // Touching a field by hand takes it out of the reader's hands for good.
 for (const group of document.querySelectorAll('[data-chips]')) {
-  group.addEventListener('click', () => { for (const button of group.querySelectorAll('button[data-v]')) button.dataset.auto = ''; });
+  group.addEventListener('click', () => {
+    // Touching a field by hand takes it out of the reader's hands for good.
+    group.dataset.hand = '1';
+    for (const button of group.querySelectorAll('button[data-v]')) button.dataset.auto = '';
+  });
 }
 for (const id of ['hd-dur', 'hd-sev']) {
   const field = $(id);
-  if (field) field.addEventListener('change', () => { field.dataset.auto = ''; });
+  if (field) field.addEventListener('change', () => { field.dataset.auto = ''; field.dataset.hand = '1'; });
 }
 
 /* ----------------------------------------------------------------- form */
