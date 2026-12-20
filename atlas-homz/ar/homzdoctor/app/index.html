@@ -132,14 +132,16 @@
 
     <section class="hd-card">
       <div class="hd-card-head"><h2>٣ · صورة</h2><span class="tag">اختياري</span></div>
-      <p class="sub" id="hd-photo-note">لحد صورتين، وبتتصغّر في المتصفح قبل ما تتبعت. النسخة دي مش بتخزّنهم: بيروحوا مع الحالة للقراية وبعدها بيتمسحوا.</p>
-      <label class="btn ghost small" for="hd-photos">اختار صور</label>
-      <input id="hd-photos" aria-describedby="hd-demo-notice" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
+      <p class="sub" id="hd-photo-note">النسخة التجريبية دي مش بتقبل صور. استخدم نص تجريبي أو قيم تحاليل افتراضية بدل الصور.</p>
+      <div id="hd-photo-controls" hidden>
+        <label class="btn ghost small" for="hd-photos">اختار صور</label>
+        <input id="hd-photos" aria-describedby="hd-photo-note hd-demo-notice" type="file" accept="image/png,image/jpeg,image/webp" multiple disabled class="visually-hidden">
+      </div>
       <ul class="hd-photos" id="hd-photo-list"></ul>
     </section>
 
     <section class="hd-card hd-consent">
-      <p class="sub" id="hd-store-note">النسخة دي للعرض: مفيش حالات بتتخزن. اللي بتكتبه أو ترفعه مش بيتحفظ على السيرفر، ومفيش حاجة بتفضل بعد ما الصفحة ترد.</p>
+      <p class="sub" id="hd-store-note">دي نسخة تجريبية. استخدم بيانات افتراضية بس. السيرفر مش بيحتفظ بالحالات. المتصفح ممكن يحتفظ بمسودة الاستمارة من غير صور.</p>
       <label class="hd-ack" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="hd-ack"> <span id="hd-ack-text">قريت اللي بيحصل للحالة، وعايز أجهّزها.</span></label>
     </section>
 

@@ -409,6 +409,22 @@ function readLabs() {
 }
 
 /* --------------------------------------------------------------- photos */
+let photoGeneration = 0;
+function canAttachPhotos() {
+  return deploymentKeepsCases && !state.editing;
+}
+function syncPhotoPicker() {
+  const allowed = canAttachPhotos();
+  $('hd-photo-controls').hidden = !allowed;
+  $('hd-photos').disabled = !allowed;
+  if (!allowed) $('hd-photos').value = '';
+}
+function clearPhotoSelection() {
+  photoGeneration++;
+  state.photos = [];
+  $('hd-photos').value = '';
+}
+
 function readPhoto(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -438,17 +454,21 @@ function drawPhotos() {
 }
 
 $('hd-photos').addEventListener('change', async (event) => {
+  if (!canAttachPhotos()) { event.target.value = ''; return; }
+  const generation = ++photoGeneration;
   const files = [...event.target.files].slice(0, 2 - state.photos.length);
+  event.target.value = '';
   for (const file of files) {
-    if (!/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) { say(lang === 'ar' ? 'الصور تكون PNG أو JPEG.' : 'Photographs have to be PNG or JPEG.', true); continue; }
+    if (!/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) { say(lang === 'ar' ? 'الصور تكون PNG أو JPEG أو WebP.' : 'Photographs have to be PNG, JPEG or WebP.', true); continue; }
     try {
       const photo = await readPhoto(file);
+      if (generation !== photoGeneration || !canAttachPhotos()) return;
       state.photos.push(photo);
     } catch {
+      if (generation !== photoGeneration || !canAttachPhotos()) return;
       say(lang === 'ar' ? 'الصورة دي مش اتقرت.' : 'That photograph could not be read.', true);
     }
   }
-  event.target.value = '';
   drawPhotos();
 });
 
@@ -465,12 +485,22 @@ const STORY = $('hd-story');
 // before the page leaves and read back on arrival.
 function saveDraft() {
   try {
-    const body = payload();
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...body, saved_at: new Date().toISOString() }));
+    const { intake, labs } = payload();
+    // A browser draft preserves form fields, never photo bytes or filenames.
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ intake, labs, saved_at: new Date().toISOString() }));
   } catch { /* a draft is a convenience, never a requirement */ }
 }
 function clearDraft() {
   try { localStorage.removeItem(DRAFT_KEY); } catch {}
+}
+function scrubLegacyDraftPhotos() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (!draft || !Object.hasOwn(draft, 'images')) return;
+    delete draft.images;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }
+    catch { localStorage.removeItem(DRAFT_KEY); }
+  } catch { /* unreadable storage is not needed to use the demo */ }
 }
 function restoreDraft() {
   let draft = null;
@@ -596,7 +626,7 @@ function payload() {
       meds: $('hd-meds').value, allergies: $('hd-allergy').value, history: $('hd-history').value,
     },
     labs: readLabs(),
-    images: state.photos.filter((photo) => !photo.existing),
+    ...(canAttachPhotos() ? { images: state.photos.filter((photo) => !photo.existing) } : {}),
   };
 }
 
@@ -633,13 +663,17 @@ function fillForm(record) {
       marked ? (marked[1] === 'high' ? 'H' : 'L') : '');
   }
   const stored = (i) => `/api/homz/image?id=${encodeURIComponent(record.id)}&n=${i}&token=${encodeURIComponent(state.token)}`;
-  state.photos = (record.images || []).map((img, i) => ({ name: img.name, width: img.width, height: img.height, data: stored(i), existing: true }));
+  clearPhotoSelection();
+  if (deploymentKeepsCases) {
+    state.photos = (record.images || []).map((img, i) => ({ name: img.name, width: img.width, height: img.height, data: stored(i), existing: true }));
+  }
   drawPhotos();
 }
 
 /* --------------------------------------------------------------- views */
 function showForm(editing) {
   state.editing = Boolean(editing);
+  syncPhotoPicker();
   $('hd-form-view').hidden = false;
   $('hd-case-view').hidden = true;
   if ($('hd-head')) $('hd-head').hidden = false;
@@ -897,9 +931,10 @@ const STORE_NOTE = {
   try {
     const response = await fetch('/api/homz/health', { cache: 'no-store' });
     const data = await response.json();
-    if (data && data.keeps_cases === true) {
+    if (response.ok && data?.mode === 'clinic' && data.keeps_cases === true) {
       const words = STORE_NOTE[lang === 'ar' ? 'ar' : 'en'];
       deploymentKeepsCases = true;
+      syncPhotoPicker();
       if (typeof drawCases === 'function') drawCases();
       if (note) note.textContent = words.clinic;
       /* The caution about photographs presupposed storage too: it told a person not
@@ -1019,7 +1054,7 @@ $('hd-new').addEventListener('click', () => {
   // reopened or deleted from the list below.
   localStorage.removeItem(KEY);
   state.id = state.token = state.record = null;
-  state.photos = [];
+  clearPhotoSelection();
   $('hd-form').reset();
   for (const button of document.querySelectorAll('[data-chips] button[data-v]')) button.setAttribute('aria-pressed', 'false');
   $('hd-labs').innerHTML = '';
@@ -1111,6 +1146,8 @@ if ($('hd-cases-clear')) {
     // Nothing local refers to a case any more, so the page stops claiming one is open.
     state.id = state.token = state.record = null;
     state.casesOpen = false;
+    clearPhotoSelection();
+    drawPhotos();
     showForm(false);
     drawCases();
     say(t('cases.cleared'));
@@ -1142,6 +1179,7 @@ function takeHandoff() {
 }
 
 async function boot() {
+  scrubLegacyDraftPhotos();
   await askConfigured();
   const saved = localStorage.getItem(KEY);
   const hasDraft = Boolean(localStorage.getItem(DRAFT_KEY));

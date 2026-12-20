@@ -132,9 +132,11 @@
 
     <section class="hd-card">
       <div class="hd-card-head"><h2>3 · A photograph</h2><span class="tag">optional</span></div>
-      <p class="sub" id="hd-photo-note">Up to two photographs, resized in this browser before they are sent. This deployment does not keep them: they go with the case for this reading and are then discarded.</p>
-      <label class="btn ghost small" for="hd-photos">Choose photographs</label>
-      <input id="hd-photos" aria-describedby="hd-demo-notice" type="file" accept="image/png,image/jpeg,image/webp" multiple class="visually-hidden">
+      <p class="sub" id="hd-photo-note">Photographs are not accepted in this demonstration. Use fictional text or enter made-up lab values instead.</p>
+      <div id="hd-photo-controls" hidden>
+        <label class="btn ghost small" for="hd-photos">Choose photographs</label>
+        <input id="hd-photos" aria-describedby="hd-photo-note hd-demo-notice" type="file" accept="image/png,image/jpeg,image/webp" multiple disabled class="visually-hidden">
+      </div>
       <ul class="hd-photos" id="hd-photo-list"></ul>
     </section>
 
@@ -143,7 +145,7 @@
            The default here is the demonstration sentence, which is true on the public
            site and the safe thing to show if the mode check never answers; app.js
            swaps in the clinic sentence only when the server says it keeps cases. -->
-      <p class="sub" id="hd-store-note">This deployment is a demonstration: it does not keep cases. Nothing you type or attach is saved on the server, and nothing is kept after the page answers.</p>
+      <p class="sub" id="hd-store-note">This is a demonstration. Use fictional information only. The server does not keep cases. This browser may keep a draft of the form, without photos.</p>
       <label class="hd-ack" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="hd-ack"> <span id="hd-ack-text">I have read where this goes, and I want to prepare the case.</span></label>
     </section>
 

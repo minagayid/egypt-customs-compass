@@ -145,7 +145,8 @@ test('public demo warns before collecting a story or photo in either language', 
     assert.ok(notice >= 0 && notice < html.indexOf('id="hd-story"') &&
       notice < html.indexOf('id="hd-photos"'), path);
     assert.match(html, /id="hd-story" aria-describedby="hd-demo-notice"/, path);
-    assert.match(html, /id="hd-photos" aria-describedby="hd-demo-notice"/, path);
+    assert.match(html, /id="hd-photo-controls" hidden/, path);
+    assert.match(html, /id="hd-photos" aria-describedby="hd-photo-note hd-demo-notice"[^>]*\bdisabled\b/, path);
     assert.match(html, /does not send the case to a clinician|الحالة مش بتتبعت لدكتور/, path);
   }
 });
