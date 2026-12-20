@@ -563,7 +563,7 @@
 
   /* One field: a person writes what they are interested in, and the page works
      out what that is. A DOI opens its record, a patent number is answered
-     honestly (patents are not searched here), a link is searched by its own
+     by its exact supported European publication number, a link by its own
      words, and a sentence is cut down to the few words that carry meaning before
      anything leaves the browser. The sentence itself never goes to a search
      endpoint. */
@@ -584,7 +584,7 @@
     var raw = String(text || '').trim();
     var doi = raw.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '');
     if (/^10\.\d{4,9}\/\S+$/.test(doi)) return { kind: 'doi', value: doi };
-    if (/^(?:US|EP)\s?\d{6,11}\s?[A-Z]\d?$/i.test(raw)) return { kind: 'patent', value: raw.toUpperCase().replace(/\s+/g, '') };
+    if (/^(?:US|EP)[ -]?\d{6,11}[ -]?[A-Z]\d?$/i.test(raw)) return { kind: 'patent', value: raw.toUpperCase().replace(/[ -]+/g, '') };
     if (/^https?:\/\//i.test(raw)) {
       var words = keywords(raw.replace(/^https?:\/\/[^/]+/i, '').replace(/[-_/]+/g, ' '));
       if (!words.length) {
@@ -612,7 +612,7 @@
     lastPlan = plan;
     if (!elInterpret) return;
     if (plan.kind === 'patent') {
-      elInterpret.textContent = L('iv_patent', 'That looks like a patent number. Patents are not searched on this page; open it in the register instead.');
+      elInterpret.textContent = '';
       elInterpret.setAttribute('data-state', 'warn');
       return;
     }
@@ -628,13 +628,67 @@
     elInterpret.setAttribute('data-state', 'ok');
   }
 
+  var EXACT_COPY = {
+    en:['Checking the exact European publication…','Exact European publication. This is not a full patent search.','No verified result for this number in the selected dates.','Exact lookup did not complete. Use the official register.','Only complete European publication numbers such as EP4369598A1 are supported here. Use the official register for other numbers.','Open the EPO document','Open Espacenet'],
+    ar:['بندور على رقم النشر الأوروبي بالضبط…','ده سجل نشر أوروبي واحد، مش بحث شامل في البراءات.','مفيش نتيجة مؤكدة للرقم ده في التواريخ المحددة.','البحث بالرقم ما كملش. استخدم السجل الرسمي.','هنا بندعم رقم نشر أوروبي كامل زي EP4369598A1. لباقي الأرقام استخدم السجل الرسمي.','افتح وثيقة المكتب الأوروبي','افتح Espacenet'],
+    es:['Consultando la publicación europea exacta…','Publicación europea exacta. No es una búsqueda completa de patentes.','No hay resultado verificado para ese número y esas fechas.','La consulta no terminó. Use el registro oficial.','Solo se admiten números europeos completos como EP4369598A1.','Abrir el documento de la OEP','Abrir Espacenet'],
+    fr:['Vérification de la publication européenne exacte…','Publication européenne exacte, pas une recherche complète de brevets.','Aucun résultat vérifié pour ce numéro et ces dates.','La consultation a échoué. Utilisez le registre officiel.','Seuls les numéros européens complets tels que EP4369598A1 sont pris en charge.','Ouvrir le document de l’OEB','Ouvrir Espacenet'],
+    de:['Genaue europäische Veröffentlichung wird geprüft…','Genaue europäische Veröffentlichung, keine vollständige Patentrecherche.','Kein bestätigter Treffer für diese Nummer im gewählten Zeitraum.','Der Abruf ist fehlgeschlagen. Nutzen Sie das amtliche Register.','Nur vollständige EP-Nummern wie EP4369598A1 werden unterstützt.','EPA-Dokument öffnen','Espacenet öffnen'],
+    ru:['Проверяем точный номер европейской публикации…','Точная европейская публикация, не полный патентный поиск.','Нет подтверждённой записи с этим номером в выбранные даты.','Проверка не завершилась. Откройте официальный реестр.','Здесь поддерживаются только полные европейские номера, например EP4369598A1.','Открыть документ ЕПВ','Открыть Espacenet']
+  };
+  function exactPatent(id, p) {
+    var t = EXACT_COPY[document.documentElement.lang] || EXACT_COPY.en;
+    var ticket = ++seq;
+    if (ctrl) ctrl.abort();
+    if (timer) { clearTimeout(timer); timer = null; }
+    ctrl = null; lastParams = null; picked = {}; papers = []; patents = []; sources = []; hasMore = false; page = 0;
+    futureDropped = 0; dateDropped = 0; noDateDropped = 0; conflictingDateDropped = 0;
+    listEl.replaceChildren(); if (srcEl) srcEl.replaceChildren();
+    if (moreBtn) moreBtn.hidden = true;
+    showRetry(false); runBtn.disabled = false;
+    paintSelection(); setHash(p);
+    function link(label, href) {
+      var a = document.createElement('a'); a.textContent = label; a.href = href; a.rel = 'noopener'; return a;
+    }
+    function show(msg, state, record) {
+      if (ticket !== seq) return;
+      say(statusEl, msg, state); listEl.replaceChildren();
+      var li = document.createElement('li');
+      if (record) {
+        var label = document.createElement('p'); label.className = 'rt'; label.dir = 'auto';
+        label.textContent = id + ' · ' + record.date + ' · EPO Publication Server'; li.append(label);
+        li.append(link(t[5], record.url));
+      } else { li.append(link(t[6], 'https://worldwide.espacenet.com/')); }
+      listEl.append(li);
+    }
+    if (!/^EP\d{7}[AB][1-9]$/.test(id)) { show(t[4], 'warn'); return; }
+    say(statusEl, t[0], ''); runBtn.disabled = true;
+    var local = new AbortController(); ctrl = local;
+    var handle = setTimeout(function () { local.abort(); }, 10000);
+    timer = handle;
+    var params = new URLSearchParams({q: id}); if (p.cut) params.set('until', p.cut);
+    fetch('/api/patent?' + params, {signal: local.signal, cache: 'no-store'}).then(async function (r) {
+      if (!r.ok) throw Error('lookup');
+      var data = await r.json();
+      if (ticket !== seq) return;
+      if (data?.coverage?.patents !== 'exact_ep_document_only' || !Array.isArray(data.patents)) throw Error('coverage');
+      var match = data.patents.find(function (x) { return x.publicationNumber === id && x.source === 'EPO Publication Server' && /^\d{4}-\d{2}-\d{2}$/.test(x.dates?.publication || ''); });
+      if (!match || (p.from && match.dates.publication < p.from) || (p.cut && match.dates.publication > p.cut)) { show(t[2], 'warn'); return; }
+      var url = 'https://data.epo.org/publication-server/rest/v1.2/patents/' + id.slice(0,9) + 'NW' + id.slice(9) + '/document.html';
+      show(t[1], 'ok', {date: match.dates.publication, url: url});
+    }).catch(function () { show(t[3], 'warn'); }).finally(function () {
+      clearTimeout(handle);
+      if (ticket === seq) { timer = null; runBtn.disabled = false; }
+    });
+  }
+
   function search(keepSelection) {
     var p = readParams();
     if (!p.q) { say(statusEl, L('need', 'Type a topic, a sentence, a DOI or a link.'), 'error'); q.focus(); return; }
     if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
     var plan = interpret(p.q);
     explain(plan);
-    if (plan.kind === 'patent') { say(statusEl, L('iv_patent_short', 'No search was run: patents are not searched on this page.'), 'warn'); return; }
+    if (plan.kind === 'patent') { exactPatent(plan.value, p); return; }
     if (plan.kind === 'doi') { p.q = plan.value; }
     else if (plan.value) { p.q = plan.value; }
     lastParams = p;
