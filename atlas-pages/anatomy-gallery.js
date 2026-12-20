@@ -130,15 +130,42 @@ export function mountGallery(root) {
   const label = root.querySelector('[data-model-label]');
   const credit = root.querySelector('[data-model-credit]');
   const status = root.querySelector('[role="status"]');
+  const still = root.querySelector('[data-anatomy-still]');
   const zoomControl = root.querySelector('input[type="range"]');
   const reset = root.querySelector('[data-reset]');
-  const controls = [...root.querySelectorAll('[data-mesh], [data-reset], input[type="range"]')];
+  const controls = [zoomControl, reset];
+  function choose(button) {
+    active = button;
+    const name = button.textContent.trim();
+    choices.forEach(choice => choice.setAttribute('aria-pressed', String(button === choice)));
+    label.textContent = name;
+    canvas.setAttribute('aria-label',name);
+    return name;
+  }
+  function creditModel(button) {
+    credit.href = button.dataset.credit;
+    credit.textContent = button.dataset.creditText;
+    credit.hidden = false;
+  }
+  function showStill(button, message) {
+    const name = choose(button);
+    status.textContent = message;
+    root.dataset.state = 'error';
+    const url = new URL(button.dataset.mesh, location.href);
+    url.pathname = url.pathname.replace(/\.obj$/, '.webp');
+    still.src = url.href;
+    still.alt = name;
+    still.hidden = false;
+    canvas.hidden = true;
+    controls.forEach(control => { control.disabled = true; });
+    creditModel(button);
+  }
   let renderer, pending, frame, active, yaw, pitch, zoom;
-  let drag;
+  let drag, contextLost = false;
   const cache = new Map();
   function draw() {
     if (frame != null) return;
-    frame = requestAnimationFrame(() => { frame = null; renderer.render(yaw, pitch, zoom); });
+    frame = requestAnimationFrame(() => { frame = null; if (!contextLost) renderer.render(yaw, pitch, zoom); });
   }
   function setZoom(value) {
     zoom = Math.min(2.3, Math.max(.65, value));
@@ -151,21 +178,21 @@ export function mountGallery(root) {
   }
   try { renderer = initRenderer(canvas); }
   catch {
-    status.textContent = root.dataset.unavailable;
-    controls.forEach(control => { control.disabled = true; });
-    canvas.removeAttribute('tabindex');
+    choices.forEach(button => button.addEventListener('click', () => showStill(button, root.dataset.unavailable)));
+    showStill(choices[0], root.dataset.unavailable);
     return;
   }
   async function load(button) {
+    if (contextLost) { showStill(button, root.dataset.unavailable); return; }
     pending?.abort();
     pending = new AbortController();
     const request = pending;
-    active = button;
-    choices.forEach(choice => choice.setAttribute('aria-pressed', String(button === choice)));
+    choose(button);
     status.textContent = root.dataset.loading;
     root.dataset.state = 'loading';
-    label.textContent = button.textContent.trim();
-    canvas.setAttribute('aria-label', label.textContent);
+    canvas.hidden = false;
+    still.hidden = true;
+    controls.forEach(control => { control.disabled = true; });
     credit.hidden = true;
     renderer.clear();
     resetView();
@@ -184,13 +211,11 @@ export function mountGallery(root) {
       draw();
       status.textContent = root.dataset.ready;
       root.dataset.state = 'ready';
-      credit.href = button.dataset.credit;
-      credit.textContent = button.dataset.creditText;
-      credit.hidden = false;
+      controls.forEach(control => { control.disabled = false; });
+      creditModel(button);
     } catch {
       if (request.signal.aborted) return;
-      status.textContent = root.dataset.failed;
-      root.dataset.state = 'error';
+      showStill(button, root.dataset.failed);
     }
   }
   choices.forEach(button => button.addEventListener('click', () => load(button)));
@@ -228,12 +253,12 @@ export function mountGallery(root) {
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(draw).observe(canvas);
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
+    contextLost = true;
     pending?.abort();
-    status.textContent = root.dataset.unavailable;
-    root.dataset.state = 'error';
+    showStill(active || choices[0], root.dataset.unavailable);
   });
   canvas.addEventListener('webglcontextrestored', () => {
-    try { renderer = initRenderer(canvas); load(active); } catch {}
+    try { renderer = initRenderer(canvas); contextLost = false; load(active); } catch {}
   });
   load(choices[0]);
 }

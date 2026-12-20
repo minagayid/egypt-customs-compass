@@ -13,3 +13,6 @@
 .denta-anatomy [role=status]{font-size:.9rem;min-height:1.45em}
 .denta-anatomy a{text-underline-offset:.2em}
 .denta-anatomy-license{margin-inline-start:.55rem}
+
+.denta-anatomy .denta-anatomy-still{display:block;width:100%;height:clamp(230px,58vw,390px);object-fit:contain;background:#0e1925;border-radius:12px}
+.denta-anatomy [hidden]{display:none!important}

@@ -41,6 +41,7 @@
   canvas.setAttribute('aria-label',canvasLabel);
   canvas.setAttribute('aria-describedby','denta-anatomy-guide');
   canvas.dataset.dentaState='loading';
+  const still=add('img',host); still.className='denta-anatomy-still'; still.hidden=true; still.alt=''; still.decoding='async';
   const controls=add('div',host); controls.className='denta-anatomy-controls';
   const guide=add('p',host,instructions); guide.id='denta-anatomy-guide';
   const status=add('p',host,wait); status.className='denta-anatomy-status'; status.setAttribute('role','status');
@@ -102,7 +103,8 @@
   const gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true});
   const state={key:'molar',yaw:.55,pitch:-.3,zoom:1,seq:0,count:0,frame:0,drag:null,abort:null};
   let gpu;
-  if(gl) {
+  function initGpu() {
+    if(!gl) return;
     try {
       const vertex=shader(gl.VERTEX_SHADER,`
         attribute vec3 a; attribute vec3 b;
@@ -131,6 +133,7 @@
       gpu={yaw:gl.getUniformLocation(program,'yaw'),pitch:gl.getUniformLocation(program,'pit'),fit:gl.getUniformLocation(program,'fit')};
     } catch {gpu=null;}
   }
+  initGpu();
   function shader(kind,src){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('shader');return s;}
   function draw() {
     state.frame=0;
@@ -152,7 +155,17 @@
   function rotate(x,y){state.yaw+=x;state.pitch+=y;schedule();}
   function scale(f){state.zoom=Math.min(3.5,Math.max(.55,state.zoom*f));schedule();}
   function resetView(){state.yaw=state.key==='arch'?.30:.55;state.pitch=state.key==='arch'?-1.05:-.30;state.zoom=state.key==='arch'?1.3:1;schedule();}
-  function setState(value,label){canvas.dataset.dentaState=value;status.textContent=label;viewButtons.forEach(b=>{b.disabled=value!=='ready';});}
+  function setState(value,label){
+    canvas.dataset.dentaState=value; status.textContent=label;
+    viewButtons.forEach(b=>{b.disabled=value!=='ready';});
+    const fallback=value==='error';
+    canvas.hidden=fallback; still.hidden=!fallback;
+    if(fallback){
+      const url=paths[state.key].replace(/\.obj$/,'.webp')+buildTag;
+      still.src=url;
+      still.alt=modelBtns[state.key].textContent;
+    }
+  }
   async function load(key) {
     state.key=key;const seq=++state.seq;
     state.abort?.abort();state.abort=null;
@@ -190,7 +203,8 @@
     if(!Object.hasOwn(ops,e.key))return;
     e.preventDefault();ops[e.key]();
   });
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;state.abort?.abort();setState('error',error);});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;state.seq++;state.abort?.abort();setState('error',error);});
+  canvas.addEventListener('webglcontextrestored',()=>{initGpu();if(gpu)load(state.key);});
   if(typeof ResizeObserver==='function')new ResizeObserver(schedule).observe(canvas);
   else window.addEventListener('resize',schedule);
   load('molar');

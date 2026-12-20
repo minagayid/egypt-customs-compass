@@ -35,6 +35,7 @@ def gallery(lang, version):
       <div class="actions">{buttons}</div>
       <div class="anatomy-stage">
         <canvas tabindex="0" role="img" aria-label="{skull}" aria-describedby="atlas-anatomy-help"></canvas>
+        <img data-anatomy-still class="anatomy-still" alt="" decoding="async" hidden>
         <span class="anatomy-model" data-model-label aria-hidden="true">{skull}</span>
       </div>
       <p class="fine" id="atlas-anatomy-help">{help_}</p>

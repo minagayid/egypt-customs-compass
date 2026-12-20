@@ -15,3 +15,6 @@ FMA IDs: 55697 55698 55688 55689 55798 55680 55681 55682 55683 55799 55690 55691
 Transformations: STL to triangulated OBJ; reorientation (x,z,-y) for skull, tibia and arch, and (x,-z,y) for the isolated molar; face reduction; removal of any zero-area faces. Renderer normalizes display size; sample is not suitable for measurement, diagnosis, or manufacturing.
 
 Original database index and license: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+
+The matching .webp files are rendered still previews of these same adapted meshes.
+They carry the same credit and CC BY-SA 2.1 Japan license.

@@ -2029,7 +2029,7 @@ def asset_version(root):
             h.update(f.name.encode('utf-8'))
             h.update(f.read_bytes())
     root = Path(root)
-    for folder, pattern in (('atlas-dentaloop/assets', 'anatomy-v1.*'), ('site-static/assets/anatomy', '*.obj')):
+    for folder, pattern in (('atlas-dentaloop/assets', 'anatomy-v1.*'), ('site-static/assets/anatomy', '*')):
         for asset in sorted((root / folder).glob(pattern)):
             h.update(asset.relative_to(root).as_posix().encode('utf-8'))
             h.update(asset.read_bytes())
