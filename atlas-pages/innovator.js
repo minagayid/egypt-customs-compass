@@ -1131,11 +1131,9 @@
     ccOut.hidden = true; say(ccStatus, '', '');
   });
 })();
-/* ---- The conversation: a rough idea in, a described and illustrated invention out ----
-   Self-contained so it cannot disturb the prior-art panel above it. It talks to
-   /api/innovator/talk, which asks at most one question per turn, and to
-   /api/innovator/image once the invention is written. Nothing here claims novelty:
-   the labels say what the thing is and what it is not. */
+/* ---- The conversation: a rough idea in, a structured invention draft out.
+   Rendering a new or restored draft performs no automatic picture request.
+   The draft gives a parts index, not spatial relationships or fabrication geometry. */
 (function () {
   var panel = document.getElementById('tk-panel');
   if (!panel) return;
@@ -1363,17 +1361,17 @@
   function renderInvention(inv) {
     /* Each part is a block, not a table row: four columns do not fit a 390px
        screen, and a table that scrolls sideways hides the thing being described. */
-    var parts = (inv.parts || []).map(function (p) {
-      return '<div class="tk-part"><p class="tk-part-name">' + esc(p.name) + '</p>' +
+    var parts = (Array.isArray(inv.parts) ? inv.parts : []).filter(Boolean).map(function (p, i) {
+      return '<li class="tk-part"><p class="tk-part-name"><span class="tk-part-number" aria-hidden="true">' + (i + 1) + '</span>' + esc(p.name) + '</p>' +
         '<p class="tk-part-meta">' + [esc(p.material), esc(p.size)].filter(Boolean).join(' · ') + '</p>' +
-        (p.role ? '<p class="tk-part-role">' + esc(p.role) + '</p>' : '') + '</div>';
+        (p.role ? '<p class="tk-part-role">' + esc(p.role) + '</p>' : '') + '</li>';
     }).join('');
     out.innerHTML = '<article class="tk-inv">' +
       '<h3>' + esc(inv.title) + '</h3>' +
       '<p class="cc-badge">' + esc(L('tk_label', 'Written from your description. Not a novelty search.')) + '</p>' +
       '<p lang="en" dir="ltr">' + esc(inv.summary) + '</p>' +
       '<h4>' + esc(L('cc_parts', 'Parts')) + '</h4>' +
-      '<div class="tk-parts">' + parts + '</div>' +
+      '<ol class="tk-parts">' + parts + '</ol>' +
       '<h4>' + esc(L('cc_steps', 'Build steps')) + '</h4><ol lang="en" dir="ltr">' +
       (inv.assembly || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
       '<h4>' + esc(L('cc_use', 'Where it is used')) + '</h4><p lang="en" dir="ltr">' + esc(inv.use) + '</p>' +
@@ -1381,31 +1379,33 @@
         inv.toMeasure.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
       (inv.limits && inv.limits.length ? '<h4>' + esc(L('tk_limits', 'What this does not settle')) + '</h4><ul>' +
         inv.limits.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-      '<figure class="cc-figure"><img class="cc-img" alt="' + esc(inv.title) + '" hidden>' +
-      '<p class="cc-imgstate" data-state="busy">' + esc(L('cc_img_loading', 'Drawing an illustration of this concept...')) + '</p>' +
-      '<figcaption>' + esc(L('cc_img_note', 'A generated illustration. Not to scale. Not a drawing of the actual device.')) + '</figcaption></figure>' +
+      '<div class="tk-output-actions"><button type="button" class="btn ghost small" data-tk-export>' +
+      esc(L('tk_export', 'Download technical draft (JSON)')) + '</button></div>' +
       '<p class="cc-note">' + esc(L('cc_novelty', 'Novelty not assessed. Freedom to operate not assessed.')) + '</p>' +
       '</article>';
-    var img = out.querySelector('img.cc-img');
-    var state = out.querySelector('.cc-imgstate');
-    post('/api/innovator/image', { concept: { title: inv.title, parts: (inv.parts || []).map(function (p) { return p.name; }), use: inv.use } })
-      .then(function (res) {
-        var url = res.ok && res.data && (res.data.url || res.data.dataUrl);
-        if (!url) throw new Error('none');
-        var probe = new Image();
-        probe.onload = function () {
-          if (!res.data.dataUrl && (probe.naturalWidth !== 768 || probe.naturalHeight !== 512)) {
-            if (state) { state.textContent = L('cc_img_placeholder', 'The free image service answered with a limit notice instead of a picture, so this keeps the labelled schematic. Try again in a minute.'); state.setAttribute('data-state', 'warn'); }
-            return;
-          }
-          img.src = url; img.hidden = false; if (state) state.hidden = true;
-        };
-        probe.onerror = function () { if (state) { state.textContent = L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'); state.setAttribute('data-state', 'error'); } };
-        probe.src = url;
-      })
-      .catch(function () {
-        if (state) { state.textContent = L('cc_img_unavailable', 'The image service is not available today. The labelled schematic is shown instead.'); state.setAttribute('data-state', 'error'); }
-      });
+    out.querySelector('[data-tk-export]').addEventListener('click', function () {
+      var asText = function (x) { return typeof x === 'string' ? x : ''; };
+      var textList = function (x) { return Array.isArray(x) ? x.filter(function (v) { return typeof v === 'string'; }) : []; };
+      var draft = {
+        format: 'atlas-innovator-technical-draft/v1',
+        status: 'unverified_draft',
+        novelty_assessed: false,
+        fabrication_ready: false,
+        title: asText(inv.title),
+        summary: asText(inv.summary),
+        parts: (Array.isArray(inv.parts) ? inv.parts : []).filter(Boolean).map(function (p, i) {
+          return { index: i + 1, name: asText(p.name), material: asText(p.material), size: asText(p.size), role: asText(p.role) };
+        }),
+        assembly: textList(inv.assembly),
+        use: asText(inv.use),
+        to_measure: textList(inv.toMeasure),
+        limits: textList(inv.limits)
+      };
+      var url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2) + '\n'], {type:'application/json'}));
+      var link = document.createElement('a'); link.href = url; link.download = 'atlas-technical-draft.json';
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
   }
 
   /* Every failure says which failure it is and leaves a button that runs it
