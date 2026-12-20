@@ -343,6 +343,20 @@ function appointmentDate(raw) {
 // clinician is never handed a shortened story that looks complete.
 export const STORY_MAX = 4000;
 
+// A demonstration reads the age band, the duration and the severity out of the
+// sentence, because the landing page has one field. It only fills what the person
+// left empty, and it never invents a value: a sentence with none of the three still
+// fails validation, so the person is asked rather than given a number nobody chose.
+// A clinic case is not built this way.
+export function demoIntakeFill(input, read) {
+  const source = input && typeof input === 'object' ? { ...input } : {};
+  const parsed = read && typeof read === 'object' ? read : {};
+  if (!source.age && parsed.age && parsed.age.band && AGE_BANDS.includes(parsed.age.band)) source.age = parsed.age.band;
+  if (!source.duration && parsed.duration && parsed.duration.band && DURATIONS.includes(parsed.duration.band)) source.duration = parsed.duration.band;
+  if ((source.severity == null || source.severity === '') && parsed.severity && Number.isFinite(parsed.severity.value)) source.severity = parsed.severity.value;
+  return source;
+}
+
 export function validateIntake(input) {
   const source = input && typeof input === 'object' ? input : {};
   const storyRaw = String(source.story == null ? '' : source.story).replace(/\s+/g, ' ').trim();

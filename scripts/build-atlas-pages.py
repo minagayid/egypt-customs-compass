@@ -192,9 +192,33 @@ def demo_genopedia(t):
   <ol class="results" id="gp-results"></ol>
 </div>'''
 
-def demo_homzdoctor(t):
-    # The landing page does not accept health information. The linked demo is separate.
-    return '<div class="tool"><p class="sub" data-homz-demo-notice>' + t['one_note'] + '</p></div>'
+def demo_homzdoctor(t, lang):
+    # The landing page takes the sentence and returns the case. It is the same pipeline
+    # the case page uses, on the page the person landed on, because a project page that
+    # shows a picture of a pipeline and links to the real one is a brochure, not a
+    # product. Every language carries the same markup: the case service itself writes in
+    # English and Arabic, and the six other languages say so in one line above the
+    # answer rather than being given a page with no way to use it.
+    app = '/ar/homzdoctor/app/' if lang == 'ar' else '/homzdoctor/app/'
+    return f'''
+<div class="tool hd-landing">
+  <label class="visually-hidden" for="hd-one">{t['one_label']}</label>
+  <textarea id="hd-one" rows="3" maxlength="1200" autocomplete="off" placeholder="{t['one_ph']}"></textarea>
+  <div class="row two" style="margin-top:10px">
+    <div class="field"><label for="hd-one-age">{t['age_label']}</label>
+      <select id="hd-one-age"><option value="">{t['choose']}</option><option value="0-1">{t['age1']}</option><option value="2-11">{t['age2']}</option><option value="12-17">{t['age3']}</option><option value="18-64">{t['age4']}</option><option value="65+">{t['age5']}</option></select></div>
+    <div class="field"><label for="hd-one-dur">{t['dur_label']}</label>
+      <select id="hd-one-dur"><option value="">{t['choose']}</option><option value="d1">{t['d1']}</option><option value="d2">{t['d2']}</option><option value="d3">{t['d3']}</option><option value="d4">{t['d4']}</option></select></div>
+  </div>
+  <div class="field" style="margin-top:10px"><label for="hd-one-sev">{t['sev_label']} <span class="hint" id="hd-one-sev-val">–</span></label>
+    <div class="slider" style="margin-top:0"><input id="hd-one-sev" type="range" min="0" max="10" step="1" value="0" aria-label="{t['sev_label']}"></div></div>
+  <div class="actions" style="margin-top:12px"><button class="btn" id="hd-one-go" type="button">{t['one_go']}</button></div>
+  <p class="sub" id="hd-one-note">{t['one_note']}</p>
+  <p class="sub"><a class="textlink" href="{app}">{t['one_link']}</a></p>
+  <p class="status" id="hd-one-status" role="status" aria-live="polite"></p>
+  <div id="hd-one-out" hidden></div>
+</div>'''
+
 
 def demo_procad(t):
     return f'''
@@ -1606,13 +1630,19 @@ I18N['customs']['ar'].update(dict(ask_not_priced='مش محسوب في الإج�
 # same words the page already shows, so the fallback can never disagree with it.
 I18N['customs']['en'].update(dict(r_desc='Description', r_eff='Gazette effective from', r_rate='Ordinary import rate', s_cif='Customs value'))
 I18N['homzdoctor']['en'].update(dict(cases_title='Saved cases'))
-I18N['homzdoctor']['en'].update(dict(one_btn='Start',
-  one_note='One sentence is enough. The next screen reads it, checks it for warning signs, and tells you what to do next. Nothing is sent anywhere until you press that button.'))
+I18N['homzdoctor']['en'].update(dict(one_link='Open the full case service', one_label='Say it in your own words',
+  one_ph='sore throat and fever for three days, worse when swallowing',
+  one_go='Prepare the case',
+  one_btn='Start',
+  one_note='One sentence is enough. This page reads it, checks it for warning signs, and builds the case below. Nothing is stored, and nothing is sent anywhere until you press that button.'))
 I18N['procad']['en'].update(dict(svg_title='ProCAD section', svg_desc='Outline of the cut, 1 mm = 1 unit, seen from above.'))
 I18N['customs']['ar'].update(dict(r_desc='الوصف', r_eff='الجريدة سارية من', r_rate='سعر الاستيراد العادي', s_cif='القيمة الجمركية'))
 I18N['homzdoctor']['ar'].update(dict(cases_title='حالات محفوظة'))
-I18N['homzdoctor']['ar'].update(dict(one_btn='ابدأ',
-  one_note='جملة واحدة تكفي. الشاشة اللي بعدها بتقراها، وبتدوّر فيها على علامات إنذار، وبتقولك الخطوة الجاية. مفيش حاجة بتتبعت لحد قبل ما تدوس الزرار ده.'))
+I18N['homzdoctor']['ar'].update(dict(one_link='افتح خدمة الحالات كاملة', one_label='قولها بكلامك',
+  one_ph='التهاب في الزور وحرارة بقالهم تلات أيام، بيسوءوا وقت البلع',
+  one_go='جهّز الحالة',
+  one_btn='ابدأ',
+  one_note='جملة واحدة تكفي. الصفحة دي بتقراها، وبتدوّر فيها على علامات إنذار، وبتجهّز الحالة تحت. مفيش حاجة بتتخزن، ومفيش حاجة بتتبعت لحد قبل ما تدوس الزرار ده.'))
 I18N['procad']['ar'].update(dict(svg_title='مقطع ProCAD', svg_desc='حدود القطع، 1 mm = وحدة واحدة، من الأعلى.'))
 
 
@@ -1655,9 +1685,17 @@ def project_page(lang, p):
                 '<script type="module" src="/genopedia/profile.mjs"></script>')
     elif p['key'] == 'customs':
         demo = demo_customs(t, lang)
+    elif p['key'] == 'homzdoctor':
+        # The form needs the field labels from the project copy and the button and
+        # note from the page strings, so it reads both rather than guessing which
+        # dictionary a key landed in.
+        demo = demo_homzdoctor({**t, **I18N['homzdoctor'][lang]}, lang)
     else:
-        demo = {'innovator': demo_innovator, 'homzdoctor': demo_homzdoctor,
-                'procad': demo_procad}[p['key']](t)
+        demo = {'innovator': demo_innovator, 'procad': demo_procad}[p['key']](t)
+    if p['key'] == 'homzdoctor':
+        # The case view rendered on the landing page is the same markup the case page
+        # renders, so it needs the same stylesheet; without it the output lands unstyled.
+        head_extra += f'<link rel="stylesheet" href="/homzdoctor/homz.css?v={V}">'
     if p['key'] == 'procad':
         head_extra += f'<link rel="stylesheet" href="/site/anatomy-gallery.css?v={V}">'
         # The mesh tool is the reason this page exists, so it comes first and it
@@ -2373,18 +2411,18 @@ for _code in LANGS:
     # page prints a number, in Latin digits, in every language including Arabic.
     HOME[_code]['p1'] = '<b>%d</b> %s' % (_SOURCE_COUNT, _SOURCE_BADGE[_code])
 
-I18N['homzdoctor']['es'].update(dict(one_btn='Empezar',
-  one_note='Una frase es suficiente. La pantalla siguiente la lee, busca señales de alarma y te dice qué hacer después. No se envía nada hasta que pulses ese botón.'))
-I18N['homzdoctor']['de'].update(dict(one_btn='Starten',
-  one_note='Ein Satz genügt. Der nächste Bildschirm liest ihn, prüft ihn auf Warnzeichen und sagt dir, was als Nächstes zu tun ist. Nichts wird gesendet, bevor du auf diesen Knopf drückst.'))
-I18N['homzdoctor']['fr'].update(dict(one_btn='Commencer',
-  one_note='Une phrase suffit. L’écran suivant la lit, y cherche des signes d’alerte et vous dit quoi faire ensuite. Rien n’est envoyé avant que vous appuyiez sur ce bouton.'))
-I18N['homzdoctor']['ru'].update(dict(one_btn='Начать',
-  one_note='Одного предложения достаточно. Следующий экран прочитает его, проверит на тревожные признаки и скажет, что делать дальше. Ничего не отправляется, пока вы не нажмёте эту кнопку.'))
-I18N['homzdoctor']['hi'].update(dict(one_btn='शुरू करें',
-  one_note='एक वाक्य काफ़ी है। अगली स्क्रीन उसे पढ़ती है, चेतावनी के संकेत देखती है और बताती है कि आगे क्या करना है। जब तक आप वह बटन नहीं दबाते, कुछ नहीं भेजा जाता।'))
-I18N['homzdoctor']['zh-hans'].update(dict(one_btn='开始',
-  one_note='一句话就够了。下一页会读取它，检查危险信号，并告诉你下一步该做什么。在你按下那个按钮之前，什么都不会发送。'))
+I18N['homzdoctor']['es'].update(dict(one_label='Dilo con tus palabras', one_ph='dolor de garganta y fiebre desde hace tres días, empeora al tragar', one_go='Preparar el caso', one_link='Abrir el servicio de casos en inglés', one_btn='Empezar',
+  one_note='Una frase es suficiente. Esta página la lee, busca señales de alarma y prepara el caso abajo. No se guarda nada y no se envía nada hasta que pulses ese botón.'))
+I18N['homzdoctor']['de'].update(dict(one_label='Sagen Sie es mit Ihren Worten', one_ph='Halsschmerzen und Fieber seit drei Tagen, schlimmer beim Schlucken', one_go='Den Fall vorbereiten', one_link='Den Fallservice auf Englisch öffnen', one_btn='Starten',
+  one_note='Ein Satz genügt. Diese Seite liest ihn, prüft ihn auf Warnzeichen und baut den Fall unten auf. Nichts wird gespeichert, und nichts wird gesendet, bevor Sie auf diesen Knopf drücken.'))
+I18N['homzdoctor']['fr'].update(dict(one_label='Dites-le avec vos mots', one_ph='mal de gorge et fièvre depuis trois jours, pire en avalant', one_go='Préparer le cas', one_link='Ouvrir le service de dossiers en anglais', one_btn='Commencer',
+  one_note='Une phrase suffit. Cette page la lit, y cherche des signes d’alerte et prépare le cas ci-dessous. Rien n’est conservé et rien n’est envoyé avant que vous appuyiez sur ce bouton.'))
+I18N['homzdoctor']['ru'].update(dict(one_label='Скажите своими словами', one_ph='боль в горле и температура три дня, хуже при глотании', one_go='Подготовить случай', one_link='Открыть сервис случаев на английском', one_btn='Начать',
+  one_note='Одной фразы достаточно. Эта страница прочитает её, проверит на признаки опасности и подготовит случай ниже. Ничего не сохраняется и ничего не отправляется, пока вы не нажмёте эту кнопку.'))
+I18N['homzdoctor']['hi'].update(dict(one_label='अपने शब्दों में कहिए', one_ph='तीन दिन से गले में दर्द और बुखार, निगलने पर ज़्यादा', one_go='केस तैयार करें', one_link='केस सेवा अंग्रेज़ी में खोलें', one_btn='शुरू करें',
+  one_note='एक वाक्य काफ़ी है। यह पेज उसे पढ़ता है, खतरे के संकेत देखता है और नीचे केस तैयार करता है। कुछ भी सहेजा नहीं जाता, और जब तक आप वह बटन नहीं दबाते कुछ भी नहीं भेजा जाता।'))
+I18N['homzdoctor']['zh-hans'].update(dict(one_label='用自己的话说', one_ph='喉咙痛和发烧三天了，吞咽时更疼', one_go='准备病例', one_link='打开英文版病例服务', one_btn='开始',
+  one_note='一句话就够。本页会读取它、检查警示信号，并在下方生成病例。不会保存任何内容，按下按钮之前也不会发送任何内容。'))
 
 # The landing page's own two strings, kept here because the demo labels come from
 # the per-language modules and this block is the only copy of the page's shape.

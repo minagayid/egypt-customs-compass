@@ -1,5 +1,5 @@
 import {
-  BadInput, medicineProvenance, StoreMissing, caseSummary, completeness, getKV, interpretLabs, json, lookupMedicines,
+  BadInput, demoIntakeFill, medicineProvenance, StoreMissing, caseSummary, completeness, getKV, interpretLabs, json, lookupMedicines,
   deferredMedicines, isDemo, publicCase, putCase, putImage, randomId, randomToken, readJson, sameOrigin,
   scheduleMedicineRetry, sha256Hex, validateImages, validateIntake, validateLabs, fail, guard,
 } from './_lib.mjs';
@@ -11,7 +11,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);
-    const body = await readJson(request);
+    let body = await readJson(request);
+    // The landing page has one field. This demonstration reads the age band, the
+    // duration and the severity out of the sentence, the same reader the case page
+    // uses, so a person who typed one sentence and nothing else still gets a case
+    // rather than a form to fill in. A clinic case is not built this way: it asks the
+    // person to state them, because a case a clinician will act on must not carry a
+    // number nobody chose.
+    if (isDemo(env)) {
+      const storyText = String(body.intake && body.intake.story != null ? body.intake.story : '');
+      body = { ...body, intake: demoIntakeFill(body.intake, readStory(storyText)) };
+    }
     const intake = validateIntake(body.intake);
     const labsInput = validateLabs(body.labs);
     // A demonstration refuses the attachment itself, before looking at its bytes: what
