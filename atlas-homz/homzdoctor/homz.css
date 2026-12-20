@@ -334,3 +334,29 @@
 .filepick-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:6px;cursor:pointer;font:inherit;font-weight:600;max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .filepick:focus-within .filepick-btn{outline:2px solid currentColor;outline-offset:2px}
 .filepick>input[type=file]:disabled+.filepick-btn{opacity:.45;cursor:not-allowed}
+/* The handover sheet: the case as a form a clinician completes and signs, so what the
+   person takes to the visit is a document rather than a screen. Ruled blank fields,
+   because an empty box is a question and a filled one would be an answer nobody gave. */
+.hd-handover .hd-form { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.hd-handover .hd-form th, .hd-handover .hd-form td { border-bottom: 1px solid var(--line, #d8d5cc); padding: 10px 8px; vertical-align: bottom; text-align: start; }
+.hd-handover .hd-form th { width: 42%; font-weight: 600; font-size: 13.5px; }
+.hd-handover .hd-blank { height: 26px; }
+.hd-handover .hd-handover-rule { margin-top: 12px; font-weight: 600; }
+/* On a phone the two-column label/value grid squeezes the person's own sentence into a
+   narrow ribbon. Stacked, label above value, it reads like a form; on paper it stays a
+   table, because that is what a clinician expects to read down. */
+@media (max-width: 560px) {
+  .hd-handover .hd-kv { grid-template-columns: 1fr; gap: 2px 0; }
+  .hd-handover .hd-kv dt { font-size: 12.5px; margin-top: 8px; }
+}
+@media print {
+  .hd-print-hide, header, nav, .actions, .hd-cases, .hd-more, .backlink, footer { display: none !important; }
+  .hd-handover { break-inside: avoid; page-break-inside: avoid; border: 1px solid #000; box-shadow: none; }
+  .hd-handover .hd-form th, .hd-handover .hd-form td { border-bottom: 1px solid #000; }
+  /* The sheet's own button prints the sheet alone: one page, which is what someone
+     hands across a desk. */
+  body.hd-printing-sheet .hd-card:not(.hd-handover) { display: none !important; }
+  body.hd-printing-sheet .hd-boundary { display: none !important; }
+  /* "print this" belongs on the screen, not on the paper it produced. */
+  .hd-handover .tag { display: none !important; }
+}

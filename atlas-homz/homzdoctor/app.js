@@ -693,7 +693,14 @@ function showCase(record) {
   if ($('hd-head')) $('hd-head').hidden = true;
   $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record);
   const imageUrl = (i) => `/api/homz/image?id=${encodeURIComponent(record.id)}&n=${i}&token=${encodeURIComponent(state.token)}`;
-  $('hd-case').innerHTML = renderCase(record, { imageUrl, aiConfigured: state.aiConfigured });
+  // A demonstration case has no id and no token, so the clinical check cannot run on it.
+  // The renderer says that in words instead of drawing a button that would do nothing.
+  $('hd-case').innerHTML = renderCase(record, {
+    imageUrl,
+    aiConfigured: state.aiConfigured,
+    patient: true,
+    canAssess: Boolean(state.id && state.token),
+  });
   $('hd-corrections').hidden = record.status !== 'corrections';
   if ($('hd-cases-wrap')) drawCases();
   $('hd-poll').hidden = record.status !== 'waiting';
@@ -906,6 +913,13 @@ $('hd-case').addEventListener('click', (event) => {
   if (!button) return;
   if (button.dataset.act === 'assess') runAssess(true);
   if (button.dataset.act === 'narrow') sendResults();
+  // Printing the sheet prints the sheet: the rest of the case stays on screen, and the
+  // page's own Print button above still prints the whole case when that is what is wanted.
+  if (button.dataset.act === 'print') {
+    document.body.classList.add('hd-printing-sheet');
+    window.print();
+    setTimeout(() => document.body.classList.remove('hd-printing-sheet'), 1000);
+  }
 });
 
 /* -------------------------------------------------------------- actions */

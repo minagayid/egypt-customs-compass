@@ -55,6 +55,15 @@ const T = {
     assessmentNote: 'This is drafted by a model from your words, for a clinician to review. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription.',
     assessmentRun: 'Run the clinical check', assessmentRunning: 'Reading the case…',
     assessmentOff: 'The clinical check is not set up on this deployment, so this case has only the fields you wrote and the lab readings. Nothing is missing from the case because of it.',
+    assessmentNeedsCase: 'The clinical check runs on a stored case, so a clinician can read what it produced and answer it. This demonstration keeps nothing, so it stops at the screening above and the handover sheet below.',
+    handoverTitle: 'Handover sheet', handoverTag: 'print this',
+    handoverNote: 'The case on one sheet, for the visit. The clinician fills the fields below and signs.',
+    handoverScreen: 'Screening', handoverRef: 'Case reference', handoverNoRef: 'none: this demonstration stored nothing',
+    handoverClinician: 'For the clinician', handoverImpression: 'Impression or diagnosis',
+    handoverMedicine: 'Medicine and dose', handoverInstructions: 'Instructions to the person',
+    handoverFollowUp: 'Follow-up', handoverName: 'Name and registration', handoverSignature: 'Signature',
+    handoverDate: 'Date', handoverRule: 'Not a prescription. Nothing here may be dispensed until a clinician has filled this in, signed it and approved the case.',
+    handoverPrint: 'Print this sheet',
     assessmentFailed: 'The clinical check did not finish, so nothing was added to this case. The case itself is saved.',
     assessmentTimedOut: 'The clinical check did not answer in time, so nothing was added to this case. The case itself is saved, and you can press the check again.',
     sendResults: 'Send the results back', resultsNote: 'Type what each result said, in your own words. The differential is narrowed from them, and a clinician sees both.',
@@ -167,6 +176,15 @@ const T = {
     assessmentNote: 'ده مكتوب بموديل من كلامك، عشان دكتور يراجعه. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة.',
     assessmentRun: 'شغّل الفحص السريري', assessmentRunning: 'بيقرا الحالة…',
     assessmentOff: 'الفحص السريري مش متظبط على النسخة دي، فالحالة فيها بس اللي انت كتبته وقراءة التحاليل. مفيش حاجة ناقصة في الحالة بسبب كده.',
+    assessmentNeedsCase: 'الفحص السريري بيشتغل على حالة متخزّنة، عشان الدكتور يقرا اللي طلع منها ويرد عليه. النسخة دي مش بتخزّن حاجة، فبتوقف عند الفحص اللي فوق والورقة اللي تحت.',
+    handoverTitle: 'ورقة الزيارة', handoverTag: 'اطبعها',
+    handoverNote: 'الحالة في ورقة واحدة، تاخدها معاك للزيارة. الدكتور بيكمّل الخانات اللي تحت ويمضي.',
+    handoverScreen: 'الفحص', handoverRef: 'رقم الحالة', handoverNoRef: 'مفيش: النسخة دي مش بتخزّن حاجة',
+    handoverClinician: 'للدكتور', handoverImpression: 'الانطباع أو التشخيص',
+    handoverMedicine: 'الدوا والجرعة', handoverInstructions: 'تعليمات للمريض',
+    handoverFollowUp: 'المتابعة', handoverName: 'الاسم ورقم التسجيل', handoverSignature: 'التوقيع',
+    handoverDate: 'التاريخ', handoverRule: 'دي مش روشتة. مفيش حاجة تتصرف من الورقة دي قبل ما الدكتور يكمّلها ويمضيها ويعتمد الحالة.',
+    handoverPrint: 'اطبع الورقة',
     assessmentFailed: 'الفحص السريري ما كملش، فمفيش حاجة اتضافت للحالة. الحالة نفسها محفوظة.',
     assessmentTimedOut: 'الفحص السريري ما ردش في الوقت المتوقع، فمفيش حاجة اتضافت للحالة. الحالة نفسها محفوظة، وتقدر تدوس على الفحص تاني.',
     sendResults: 'ابعت النتايج', resultsNote: 'اكتب كل نتيجة قالت إيه بكلامك. الترشيح بيتضيّق على أساسها، والدكتور بيشوف الاتنين.',
@@ -353,8 +371,15 @@ export function assessmentCard(record, options = {}) {
       out.push(`<p class="sub">${esc(t('assessmentOff'))}</p></section>`);
       return out.join('\n');
     }
-    out.push(`<p class="sub" data-assess-note>${esc(t('assessmentNote'))}</p>
+    if (options.canAssess === false) {
+      // A demonstration case has no id and no token, so the request behind this button
+      // cannot be answered. A button that does nothing when pressed reads as a page that
+      // ignored the person; the sentence says why instead.
+      out.push(`<p class="sub" data-assess-note>${esc(t('assessmentNeedsCase'))}</p>`);
+    } else {
+      out.push(`<p class="sub" data-assess-note>${esc(t('assessmentNote'))}</p>
     <div class="actions" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="assess">${esc(t('assessmentRun'))}</button></div>`);
+    }
     out.push('</section>');
     return out.join('\n');
   }
@@ -617,8 +642,49 @@ export function renderCase(record, options = {}) {
     ${disagreed ? `<p class="sub">${esc(t('triageDisagreement'))}</p>` : ''}</section>`);
   }
 
+  if (options.patient) out.push(handoverCard(record, options));
   out.push(`<p class="sub hd-boundary">${esc(t('notDiagnosis'))}</p>`);
   return out.join('\n');
+}
+
+// What the person leaves with. Not a diagnosis and not a prescription: the case on one
+// sheet they can hand over, with the fields a clinician fills and signs. The clinic page
+// fills them after review; this page never prints a medicine a clinician has not
+// approved, and the sheet says so on its face.
+export function handoverCard(record, options = {}) {
+  const intake = (record && record.intake) || {};
+  const triage = record && record.triage;
+  const level = record && record.assessment ? effectiveLevel(record) : (triage && triage.level) || 'routine';
+  const reference = record && record.id ? String(record.id).slice(0, 8) : '';
+  const line = (label) => `<tr><th scope="row">${esc(label)}</th><td class="hd-blank"></td></tr>`;
+  // A number and its slash must read in the order they were written: inside an
+  // Arabic paragraph "6 / 10" comes out as "10 / 6" without an explicit direction.
+  const ltr = (value) => `<bdi dir="ltr">${esc(value)}</bdi>`;
+  const levelKey = 'triage' + (level || 'routine').charAt(0).toUpperCase() + (level || 'routine').slice(1);
+  return `<section class="hd-card hd-handover" data-handover="1">
+  <div class="hd-card-head"><h2>${esc(t('handoverTitle'))}</h2><span class="tag">${esc(t('handoverTag'))}</span></div>
+  <p class="sub">${esc(t('handoverNote'))}</p>
+  <dl class="kv hd-kv">${rows([
+    [t('lStory'), esc(intake.story || t('notGiven'))],
+    [t('lAge'), esc(t('age.' + intake.age) || t('notGiven'))],
+    [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
+    [t('lSeverity'), intake.severity != null ? ltr(`${intake.severity} / 10`) : ''],
+    [t('handoverScreen'), esc(t(levelKey))],
+    [t('handoverRef'), reference ? ltr(reference) : esc(t('handoverNoRef'))],
+  ])}</dl>
+  <h3 class="hd-sub">${esc(t('handoverClinician'))}</h3>
+  <table class="hd-form"><tbody>
+    ${line(t('handoverImpression'))}
+    ${line(t('handoverMedicine'))}
+    ${line(t('handoverInstructions'))}
+    ${line(t('handoverFollowUp'))}
+    ${line(t('handoverName'))}
+    ${line(t('handoverSignature'))}
+    ${line(t('handoverDate'))}
+  </tbody></table>
+  <p class="sub hd-handover-rule">${esc(t('handoverRule'))}</p>
+  <div class="actions hd-print-hide" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="print">${esc(t('handoverPrint'))}</button></div>
+</section>`;
 }
 
 // Questions are derived from what the case does not say, so they are real and
