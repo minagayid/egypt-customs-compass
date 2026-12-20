@@ -440,7 +440,26 @@ function exportFileCheck(){
  var a=document.createElement('a');a.href=url;a.download='dentaloop-stl-file-check.json';
  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
 }
-function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p><button type="button" class="d-btn sec" id="stl-file-report">'+esc(FILE_REPORT_LABEL[st.lang]||FILE_REPORT_LABEL.en)+'</button>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
+var EDGE_COPY={
+ en:['Mesh edges (exact coordinates)','Boundary edges','Non-manifold edges','Same-direction pairs','Not measured: over 100,000 triangles.'],
+ ar:['حواف المجسّم (بمطابقة الإحداثيات)','حواف مفتوحة','حواف مشتركة بين أكتر من سطحين','أزواج بنفس الاتجاه','الفحص ده ما اتعملش: أكتر من ١٠٠ ألف مثلث.'],
+ es:['Aristas (coordenadas exactas)','Aristas de borde','Aristas no manifold','Pares en el mismo sentido','No medido: más de 100.000 triángulos.'],
+ de:['Netzkanten (exakte Koordinaten)','Randkanten','Nicht-manifold Kanten','Gleichgerichtete Paare','Nicht gemessen: mehr als 100.000 Dreiecke.'],
+ fr:['Arêtes (coordonnées exactes)','Arêtes de bord','Arêtes non-manifold','Paires de même sens','Non mesuré : plus de 100 000 triangles.'],
+ hi:['मेश किनारे (सटीक निर्देशांक)','सीमा वाले किनारे','नॉन-मैनिफ़ोल्ड किनारे','एक ही दिशा वाले जोड़े','माप नहीं हुआ: 1,00,000 से अधिक त्रिकोण।'],
+ ru:['Рёбра (точные координаты)','Граничные рёбра','Немногообразные рёбра','Однонаправленные пары','Не измерено: более 100 000 треугольников.'],
+ 'zh-hans':['网格边（精确坐标）','边界边','非流形边','同向边对','未测量：三角面超过 100,000。']
+};
+function edgeInfo(t){
+ if(!t)return'';
+ var text=EDGE_COPY[st.lang]||EDGE_COPY.en;
+ var fmt=new Intl.NumberFormat(st.lang);
+ return '<details class="d-meta" id="stl-edge-info"><summary>'+esc(text[0])+'</summary>'+
+  (t.status==='checked_exact_edges'?'<dl><dt>'+esc(text[1])+'</dt><dd>'+fmt.format(t.boundary_edges)+'</dd>'+
+   '<dt>'+esc(text[2])+'</dt><dd>'+fmt.format(t.non_manifold_edges)+'</dd>'+
+   '<dt>'+esc(text[3])+'</dt><dd>'+fmt.format(t.same_direction_pairs)+'</dd></dl>':'<p>'+esc(text[4])+'</p>')+'</details>';
+}
+function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>'+edgeInfo(f.report?.topology)+'<button type="button" class="d-btn sec" id="stl-file-report">'+esc(FILE_REPORT_LABEL[st.lang]||FILE_REPORT_LABEL.en)+'</button>':'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
 function partial(){
  // كل إعادة رسم للحالة هي تغيير فيها، والتغيير ده اللي المتصفح بيحفظه. الضغط على سنّة
  // بيعدّي من هنا مش من render()، فالحفظ في render() لوحده كان بيسيب الرسمة من غير حفظ.
@@ -478,7 +497,7 @@ function readStl(f){
   st.file={ok:v.ok,ref:nextRef(),info:info,why:v.code,degenerate:v.degenerate||0,
     report:v.ok?{schema:'atlas-dentaloop-stl-file-check/v1',scope:'file structure only; not clinical or manufacturing validation',
       encoding:v.code,bytes:f.size,triangles:v.triangles,degenerate_triangles:v.degenerate,
-      extent_assuming_mm:{x:v.box.x,y:v.box.y,z:v.box.z}}:null};refreshFile()};
+      extent_assuming_mm:{x:v.box.x,y:v.box.y,z:v.box.z},topology:v.topology}:null};refreshFile()};
  // A read that dies must say so and leave nothing behind, rather than freeze the
  // page on "reading" with the last good file still in memory.
  function failed(){if(gen!==st.gen)return;st.pending=false;st.file={ok:false,ref:nextRef(),info:'',why:'read'};refreshFile()}

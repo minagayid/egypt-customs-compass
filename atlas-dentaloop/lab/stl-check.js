@@ -21,8 +21,42 @@
   var MAX_COORD = 1000000; // Numerical sanity bound, not a size limit.
   var MIN_AREA = 1e-9;      // mm^2. Below this a triangle has no usable area.
 
-  function result(ok, code, triangles, box, degenerate) {
-    return {ok: ok, code: code, triangles: triangles || 0, box: box || null, degenerate: degenerate || 0};
+  // File structure only. Coincident coordinates are exact; no snapping or
+  // judgement about clinical fit or manufacturability is made.
+  var EDGE_LIMIT = 100000;
+  function makeEdges() {
+    var vertices=new Map(), edges=new Map();
+    function vertex(p) {
+      var key=p.join(','), id=vertices.get(key);
+      if (id===undefined) {id=vertices.size; vertices.set(key,id)}
+      return id;
+    }
+    return {
+      face: function (tri) {
+        var ids=tri.map(vertex);
+        for (var i=0;i<3;i++) {
+          var a=ids[i],b=ids[(i+1)%3],forward=a<b,key=(forward?a:b)+':'+(forward?b:a);
+          var entry=edges.get(key);
+          if (!entry) {entry=[0,0]; edges.set(key,entry)}
+          entry[0]++;entry[1]+=forward?1:-1;
+        }
+      },
+      report: function () {
+        var report={status:'checked_exact_edges',vertex_count:vertices.size,edge_count:edges.size,
+          boundary_edges:0,non_manifold_edges:0,same_direction_pairs:0};
+        edges.forEach(function (e) {
+          if (e[0]===1) report.boundary_edges++;
+          else if (e[0]>2) report.non_manifold_edges++;
+          else if (e[1]!==0) report.same_direction_pairs++;
+        });
+        return report;
+      }
+    };
+  }
+
+  function result(ok, code, triangles, box, degenerate, edges) {
+    return {ok: ok, code: code, triangles: triangles || 0, box: box || null, degenerate: degenerate || 0,
+      topology:ok?(edges?edges.report():{status:'skipped_triangle_budget',max_triangles:EDGE_LIMIT}):null};
   }
 
   function num(text, bound) {
@@ -59,10 +93,10 @@
     };
   }
 
-  function boundedResult(code, n, box, bad) {
+  function boundedResult(code, n, box, bad, edges) {
     var d = dimensions(box);
     if (d.x > MAXMM || d.y > MAXMM || d.z > MAXMM) return result(false, 'dimensions');
-    return result(true, code, n, d, bad);
+    return result(true, code, n, d, bad, edges);
   }
 
   // Binary STL: 80-byte header, uint32 triangle count, then 50 bytes per triangle.
@@ -71,6 +105,7 @@
     if (n === 0) return result(false, 'struct');
     if (84 + n * 50 !== bytes) return null;   // not this shape of file; try ASCII
     var box = emptyBounds(), any = false, bad = 0, i, k;
+    var edges = n <= EDGE_LIMIT ? makeEdges() : null;
     for (i = 0; i < n; i++) {
       var base = 84 + i * 50 + 12;            // skip the stored normal
       var tri = [];
@@ -82,11 +117,11 @@
         }
         tri.push(a);
       }
-      if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) any = true; else bad++;
+      if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) {any=true; if(edges)edges.face(tri)} else bad++;
       grow(box, tri[0]); grow(box, tri[1]); grow(box, tri[2]);
     }
     if (!any) return result(false, 'degenerate', 0, null, n);
-    return boundedResult('binary', n, box, bad);
+    return boundedResult('binary', n, box, bad, edges);
   }
 
   // ASCII STL: solid, then facet blocks of exactly outer loop, three vertices,
@@ -96,6 +131,7 @@
     if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
     var lines = s.split(/\r?\n/), i = 0, n = 0, any = false, bad = 0;
     var box = emptyBounds();
+    var edges = makeEdges();
     function next() {
       while (i < lines.length && lines[i].trim() === '') i++;
       return i < lines.length ? lines[i++].trim() : null;
@@ -110,6 +146,7 @@
         break;
       }
       if (!/^facet\s+normal\s/.test(line)) return result(false, 'struct');
+      if(n >= EDGE_LIMIT)edges=null;
       var f = line.replace(/^facet\s+normal\s+/, '').split(/\s+/);
       if (f.length !== 3) return result(false, 'struct');
       for (var q = 0; q < 3; q++) if (num(f[q], MAXMM) === null) return result(false, 'struct');
@@ -130,13 +167,13 @@
       }
       if (!/^endloop$/.test(next() || '')) return result(false, 'struct');
       if (!/^endfacet$/.test(next() || '')) return result(false, 'struct');
-      if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) any = true; else bad++;
+      if (area2(tri[0], tri[1], tri[2]) > 4 * MIN_AREA * MIN_AREA) {any=true; if(edges)edges.face(tri)} else bad++;
       grow(box, tri[0]); grow(box, tri[1]); grow(box, tri[2]);
       n++;
     }
     if (n === 0) return result(false, 'struct');
     if (!any) return result(false, 'degenerate', 0, null, n);
-    return boundedResult('ascii', n, box, bad);
+    return boundedResult('ascii', n, box, bad, edges);
   }
 
   function validate(buffer, sizeBytes) {
