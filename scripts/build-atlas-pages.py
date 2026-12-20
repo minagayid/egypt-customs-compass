@@ -1503,6 +1503,24 @@ I18N['customs']['en'].update(dict(ask_landed_total='Customs value plus charges')
 I18N['customs']['en'].update(dict(ask_not_priced='not priced in this answer'))
 I18N['customs']['en'].update(dict(origin_under='rate under'))
 I18N['customs']['ar'].update(dict(origin_under='بموجب'))
+
+# A reading that fails says so in the page's own language. The engine sends a
+# code, and for a photograph a cause; its English `message` is for a reader of
+# the route, never for the page.
+I18N['customs']['en'].update(dict(
+    ask_photo_bad='That file is not an image this page can read. Use a JPEG, PNG or WebP photograph of 2 MiB or less, or describe the product in words.',
+    ask_photo_none='The photograph did not show a product, so no line was searched. Describe it in words.',
+    ask_invalid_code="That tariff code is not valid. Check its digits and try again.",
+    ask_chapter_unavailable="The chapter for that code could not be loaded. No rate was substituted.",
+    ask_read_failed="This request could not be read. Check the input, or search by code below.",
+    ask_photo_off="Photo reading is not available right now. Try describing the product in words."))
+I18N['customs']['ar'].update(dict(
+    ask_photo_bad='الملف ده مش صورة الصفحة تقدر تقراها. استخدم صورة JPEG أو PNG أو WebP بحجم 2 ميبيبايت (MiB) أو أقل، أو اوصف المنتج بالكلام.',
+    ask_photo_none='الصورة مش فيها منتج واضح، فمفيش بند اتقرا. اوصفه بالكلام.',
+    ask_invalid_code="كود التعريفة ده مش صالح. راجع أرقامه وجرّب تاني.",
+    ask_chapter_unavailable="تعذّر تحميل الفصل الخاص بالكود ده. ما اتحطّش أي رسم بديل.",
+    ask_read_failed="مقدرناش نقرا الطلب ده. راجع اللي كتبته أو ابحث بالكود تحت.",
+    ask_photo_off="قراية الصور مش متاحة دلوقتي. جرّب توصف المنتج بالكلام."))
 I18N['customs']['ar'].update(dict(comp_needs_cc='بيتوقف على سعة الموتور (cc)'))
 I18N['customs']['ar'].update(dict(
     ask_label='بتستورد إيه؟',

@@ -635,6 +635,15 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(ask_country_ready='Für dieses Land ist noch kein Betrag berechnet. Die veröffentlichten Sätze stehen unten; der Betrag gilt vorerst nur für Ägypten, weil nur Ägypten alle Bestandteile einer Summe hat.'))
 
 
+# A reading that fails says so in this language, from the code the engine sends.
+I18N['customs'].update(dict(
+    ask_photo_bad='Diese Datei ist kein Bild, das diese Seite lesen kann. Verwenden Sie ein Foto als JPEG, PNG oder WebP mit höchstens 2 MiB, oder beschreiben Sie das Produkt mit Worten.',
+    ask_photo_none='Auf dem Foto war kein Produkt zu erkennen, deshalb wurde keine Position gesucht. Beschreiben Sie es mit Worten.',
+    ask_invalid_code="Dieser Zolltarifcode ist ungültig. Prüfen Sie die Ziffern und versuchen Sie es erneut.",
+    ask_chapter_unavailable="Das Kapitel für diesen Code konnte nicht geladen werden. Es wurde kein Ersatzsatz verwendet.",
+    ask_read_failed="Diese Anfrage konnte nicht gelesen werden. Prüfen Sie die Eingabe oder suchen Sie unten nach dem Code.",
+    ask_photo_off="Das Lesen von Fotos ist derzeit nicht verfügbar. Versuchen Sie, das Produkt mit Worten zu beschreiben."))
+
 # Innovator: the concept panel, its labels, and the retired patent-draft keys.
 
 PROJECTS['innovator']['t'].update(dict(

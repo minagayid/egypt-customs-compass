@@ -634,6 +634,15 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(ask_country_ready='Este país todavía no tiene precio calculado. Sus tipos publicados están abajo; el importe es solo para Egipto por ahora, porque solo Egipto tiene todos los componentes que necesita un total.'))
 
 
+# A reading that fails says so in this language, from the code the engine sends.
+I18N['customs'].update(dict(
+    ask_photo_bad='Ese archivo no es una imagen que esta página pueda leer. Use una foto JPEG, PNG o WebP de 2 MiB o menos, o describa el producto con palabras.',
+    ask_photo_none='La foto no mostraba un producto, así que no se buscó ninguna línea. Descríbalo con palabras.',
+    ask_invalid_code="Ese código arancelario no es válido. Revise los dígitos e inténtelo de nuevo.",
+    ask_chapter_unavailable="No se pudo cargar el capítulo de ese código. No se aplicó ningún tipo sustitutivo.",
+    ask_read_failed="No se pudo leer esta solicitud. Revise lo introducido o busque por código más abajo.",
+    ask_photo_off="La lectura de fotos no está disponible ahora. Pruebe a describir el producto con palabras."))
+
 # Innovator: the concept panel, its labels, and the retired patent-draft keys.
 
 PROJECTS['innovator']['t'].update(dict(

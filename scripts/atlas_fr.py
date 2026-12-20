@@ -633,6 +633,15 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(ask_country_ready="Ce pays n'est pas encore chiffré. Ses taux publiés sont ci-dessous ; le montant ne concerne que l'Égypte pour l'instant, parce que seule l'Égypte a toutes les composantes d'un total."))
 
 
+# A reading that fails says so in this language, from the code the engine sends.
+I18N['customs'].update(dict(
+    ask_photo_bad='Ce fichier n’est pas une image que cette page peut lire. Utilisez une photo JPEG, PNG ou WebP de 2 MiB au plus, ou décrivez le produit avec des mots.',
+    ask_photo_none='La photo ne montrait pas de produit, donc aucune ligne n’a été cherchée. Décrivez-le avec des mots.',
+    ask_invalid_code="Ce code tarifaire n’est pas valide. Vérifiez les chiffres et réessayez.",
+    ask_chapter_unavailable="Le chapitre de ce code n’a pas pu être chargé. Aucun taux de remplacement n’a été appliqué.",
+    ask_read_failed="Cette demande n’a pas pu être lue. Vérifiez la saisie ou cherchez par code ci-dessous.",
+    ask_photo_off="La lecture des photos n’est pas disponible pour le moment. Essayez de décrire le produit avec des mots."))
+
 # Innovator: the concept panel, its labels, and the retired patent-draft keys.
 
 PROJECTS['innovator']['t'].update(dict(

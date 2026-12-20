@@ -2478,6 +2478,20 @@
     return '<h4 style="margin:0 0 8px">' + esc(L('sheet_title', 'What this reading rests on')) + '</h4>' +
       '<div class="sheet-blocks">' + rows.join('') + '</div>';
   }
+  /* Only a local dictionary sentence is rendered; never echo raw API copy. */
+  function failureSentence(err) {
+    var code = String((err && err.code) || '');
+    if (code === 'invalid_code') return L('ask_invalid_code', 'That tariff code is not valid. Check its digits and try again.');
+    if (code === 'chapter_missing') return L('ask_chapter_unavailable', 'The chapter for that code could not be loaded. No rate was substituted.');
+    if (code === 'code_not_found') return L('not_found', 'That code is not in the loaded chapter. No rate is substituted for it.');
+    if (code === 'image_not_read') {
+      var cause = String((err && err.cause) || '');
+      if (cause === 'invalid_image') return L('ask_photo_bad', 'That file is not an image this page can read. Use a JPEG, PNG or WebP photograph of 2 MiB or less, or describe the product in words.');
+      if (cause === 'not_a_product') return L('ask_photo_none', 'The photograph did not show a product, so no line was searched. Describe it in words.');
+      return L('ask_photo_off', 'Photo reading is not available right now. Try describing the product in words.');
+    }
+    return L('ask_read_failed', 'This request could not be read. Check the input, or search by code below.');
+  }
   var askSeq = 0;
   /* Any change to what an answer was worked out from cancels it. The request in
      flight is dropped (the sequence moves), the money on screen goes, and
@@ -2583,7 +2597,7 @@
         invalidateMoney(L('ask_noanswer', '')); return;
       }
       clearLine();
-      invalidateMoney(err.message || L('ask_noanswer', ''));
+      invalidateMoney(failureSentence(err));
     }).catch(function () {
       if (seq !== askSeq || startedMarket !== marketGen) return;
       clearLine(); invalidateMoney(L('ask_offline', ''));

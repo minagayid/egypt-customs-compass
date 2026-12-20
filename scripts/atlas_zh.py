@@ -633,6 +633,15 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(ask_country_ready='这个国家暂不计算金额。其公布的税率在下方；金额目前只适用于埃及，因为只有埃及具备总额所需的全部组成部分。'))
 
 
+# A reading that fails says so in this language, from the code the engine sends.
+I18N['customs'].update(dict(
+    ask_photo_bad='该文件不是本页能读取的图片。请使用 JPEG、PNG 或 WebP 照片，大小不超过 2 MiB，或用文字描述产品。',
+    ask_photo_none='照片中没有识别出产品，因此没有检索税则行。请用文字说明。',
+    ask_invalid_code="该税则号无效。请检查数字后重试。",
+    ask_chapter_unavailable="无法加载该税号对应的章节，未使用替代税率。",
+    ask_read_failed="无法读取此请求。请检查输入，或在下方按税号搜索。",
+    ask_photo_off="照片读取当前不可用。请尝试用文字描述产品。"))
+
 # Innovator: the concept panel, its labels, and the retired patent-draft keys.
 
 PROJECTS['innovator']['t'].update(dict(

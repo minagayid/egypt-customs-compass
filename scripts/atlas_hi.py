@@ -633,6 +633,15 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(ask_country_ready='इस देश के लिए अभी राशि नहीं निकाली जाती। उसकी प्रकाशित दरें नीचे हैं; राशि अभी केवल मिस्र के लिए है, क्योंकि कुल योग के सभी हिस्से केवल मिस्र में हैं।'))
 
 
+# A reading that fails says so in this language, from the code the engine sends.
+I18N['customs'].update(dict(
+    ask_photo_bad='यह फ़ाइल ऐसी छवि नहीं है जिसे यह पेज पढ़ सके। JPEG, PNG या WebP फ़ोटो लें, 2 MiB या उससे छोटी, या उत्पाद को शब्दों में बताएँ।',
+    ask_photo_none='फ़ोटो में कोई उत्पाद नहीं दिखा, इसलिए कोई पंक्ति नहीं खोजी गई। इसे शब्दों में बताएँ।',
+    ask_invalid_code="यह शुल्क कोड मान्य नहीं है। अंक जाँचें और फिर कोशिश करें।",
+    ask_chapter_unavailable="इस कोड का अध्याय लोड नहीं हो सका। उसकी जगह कोई दूसरी दर नहीं लगाई गई।",
+    ask_read_failed="यह अनुरोध पढ़ा नहीं जा सका। दर्ज जानकारी जाँचें या नीचे कोड से खोजें।",
+    ask_photo_off="फ़ोटो पढ़ना अभी उपलब्ध नहीं है। उत्पाद को शब्दों में बताने की कोशिश करें।"))
+
 # Innovator: the concept panel, its labels, and the retired patent-draft keys.
 
 PROJECTS['innovator']['t'].update(dict(

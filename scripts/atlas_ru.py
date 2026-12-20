@@ -633,6 +633,15 @@ I18N['customs'].update(dict(
 I18N['customs'].update(dict(ask_country_ready='Для этой страны сумма пока не считается. Опубликованные ставки ниже; денежная сумма пока только по Египту, потому что только у Египта есть все составляющие итога.'))
 
 
+# A reading that fails says so in this language, from the code the engine sends.
+I18N['customs'].update(dict(
+    ask_photo_bad='Этот файл не является изображением, которое страница может прочитать. Используйте фотографию JPEG, PNG или WebP не больше 2 MiB или опишите товар словами.',
+    ask_photo_none='На фотографии не видно товара, поэтому ни одна строка не искалась. Опишите его словами.',
+    ask_invalid_code="Недопустимый тарифный код. Проверьте цифры и повторите попытку.",
+    ask_chapter_unavailable="Не удалось загрузить группу для этого кода. Замещающая ставка не применялась.",
+    ask_read_failed="Не удалось обработать запрос. Проверьте введённые данные или выполните поиск по коду ниже.",
+    ask_photo_off="Чтение фотографий сейчас недоступно. Попробуйте описать товар словами."))
+
 # Innovator: the concept panel, its labels, and the retired patent-draft keys.
 
 PROJECTS['innovator']['t'].update(dict(
