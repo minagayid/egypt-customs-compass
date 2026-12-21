@@ -64,6 +64,8 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = JSON.parse(raw); } catch { return json({ ok: false, error: { code: 'bad_json', message: 'the body is not JSON' } }, 400); }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ok:false,error:{code:'bad_json'}},400);
+  if (Object.hasOwn(body,'image') || String(body.kind||'').toLowerCase()==='image') return json({ok:false,error:{code:'review_photo_first'}},422);
   try {
     const { classifier, getChapter } = await engine(origin);
     const answer = await handleEstimate(body, {

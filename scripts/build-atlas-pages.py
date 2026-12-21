@@ -281,6 +281,7 @@ def demo_customs(t, lang):
     <label for="cc-ask">{t['ask_label']}</label>
     <textarea id="cc-ask" rows="3" autocomplete="off" placeholder="{t['ask_ph']}" aria-describedby="cc-ask-hint cc-ask-privacy"></textarea>
     <p class="hint" id="cc-ask-privacy">{html.escape(CUSTOMS_ESTIMATE_PRIVACY[lang])}</p>
+    <script src="/site/customs-photo.js?v={V}" defer></script>
     <div class="searchrow">
       <button class="btn" id="cc-ask-go" type="button">{t['ask_go']}</button>
     </div>
@@ -2018,7 +2019,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'anatomy-gallery.css', 'anatomy-gallery.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js')
 
 
 def asset_version(root):
