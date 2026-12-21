@@ -17,6 +17,19 @@ COPY = {
 # Tooth samples from the Denta Lab library, in the same order as the SOURCES entries
 # below that follow the three body meshes: incisor, canine, maxillary molar,
 # mandibular molar.
+# The sentence that points at the mesh inspector is only true on the page that
+# has one (ProCAD). Pages that show the gallery on its own pass inspector=False
+# and the sentence is left out instead of pointing at nothing.
+INSPECTOR_CLAUSE = {
+    'en': 'The mesh inspector above is separate.',
+    'ar': 'عارض ملفاتك بالأعلى منفصل.',
+    'de': 'Die Dateiansicht oben ist getrennt.',
+    'fr': 'L’inspecteur ci-dessus est distinct.',
+    'es': 'El inspector de archivos de arriba es independiente.',
+    'ru': 'Просмотр ваших файлов выше работает отдельно.',
+    'hi': 'ऊपर अपना फ़ाइल व्यूअर अलग है।',
+    'zh-hans': '上方的文件查看器独立运行。',
+}
 TOOTH_NAMES = {
     'en': ('Incisor', 'Canine', 'Maxillary molar', 'Mandibular molar'),
     'ar': ('قاطع', 'ناب', 'ضرس علوي', 'ضرس سفلي'),
@@ -49,14 +62,19 @@ SOURCES = (
     ('tooth-mandibular-molar', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .26, -.3),
 )
 
-def gallery(lang, version):
+def gallery(lang, version, inspector=True, skip=()):
     title, note, skull, tibia, molar, zoom, reset, help_, loading, ready, failed, unavailable = map(escape, COPY[lang])
+    if not inspector:
+        note = ' '.join(note.replace(escape(INSPECTOR_CLAUSE[lang]), '').split())
     names = (skull, tibia, molar) + tuple(map(escape, TOOTH_NAMES[lang]))
+    # A page about teeth does not offer a shin bone, so a caller can leave
+    # samples out by slug instead of carrying a second copy of this markup.
+    pairs = [(n, src) for n, src in zip(names, SOURCES) if src[0] not in skip]
     buttons = ''.join(
         f'<button class="btn ghost small" type="button" aria-pressed="{str(i == 0).lower()}" '
         f'data-mesh="/assets/anatomy/{slug}.obj?v={version}" data-credit="{escape(link)}" '
         f'data-credit-text="{escape(credit)}" data-yaw="{yaw}" data-pitch="{pitch}">{name}</button>'
-        for i, (name, (slug, credit, link, yaw, pitch)) in enumerate(zip(names, SOURCES))
+        for i, (name, (slug, credit, link, yaw, pitch)) in enumerate(pairs)
     )
     return f'''<section class="tool atlas-anatomy" data-anatomy-gallery aria-labelledby="atlas-anatomy-h"
       data-loading="{loading}" data-ready="{ready}" data-failed="{failed}" data-unavailable="{unavailable}">
