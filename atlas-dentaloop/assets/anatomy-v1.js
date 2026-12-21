@@ -26,6 +26,8 @@ const COPY = {
     type: 'Tooth', auto: 'Auto', molar: 'Molar', premolar: 'Premolar', anterior: 'Anterior',
     mesial: 'Contact, mesial side', distal: 'Contact, distal side', noneNear: 'none in this scan',
     anatomy: 'Occlusal anatomy', generated: 'generated, not from the scan',
+    licensed: 'Open the licensed scan (specimen 36, uncropped)',
+    credit: 'Real prepared specimen, uncropped: tooth 36 with 35 and 37, so the numbers describe the whole strip. He et al. 2026, figshare 34067511, CC BY 4.0.',
     dlwarn: 'This STL is a demonstration shape, not a manufacturing file. Do not mill it and do not use it on a patient.',
     dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.', noSurface: 'This scan has no usable surface: every dimension is zero, so there is nothing to design on. Check that the file is the prepared tooth and not an empty or placeholder mesh.', tooBig: 'That file is larger than 64 MB, which is the most this page reads in the browser. Export the prepared tooth on its own and try again.',
     failed: 'That file could not be read. Export the prepared tooth as STL or OBJ and try again.',
@@ -46,6 +48,8 @@ const COPY = {
     type: 'السن', auto: 'تلقائي', molar: 'ضرس', premolar: 'ضاحك', anterior: 'أمامي',
     mesial: 'التلامس من الجهة الحوشية', distal: 'التلامس من الجهة الوحشية', noneNear: 'لا يوجد في هذا السكان',
     anatomy: 'تشريح السطح الإطباقي', generated: 'مولَّد، وليس من السكان',
+    licensed: 'افتح السكان المرخّص (عينة 36، غير مقصوصة)',
+    credit: 'عينة حقيقية غير مقصوصة: السن 36 مع 35 و37، فالقياسات بتوصف الشريحة كلها. He et al. 2026، figshare 34067511، رخصة CC BY 4.0.',
     dlwarn: 'ملف STL ده شكل للعرض، مش ملف تصنيع. ما تفرمهوش وما تستخدمهوش على مريض.',
     dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.', noSurface: 'السكان ده مفيش فيه سطح صالح: كل المقاسات صفر، فمفيش حاجة تتصمم عليها. اتأكد إن الملف هو السن المحضّر مش ملف فاضي.', tooBig: 'الملف أكبر من 64 ميجابايت، وده أقصى حجم الصفحة بتقراه في المتصفح. صدّر السن المحضّر لوحده وجرب تاني.',
     failed: 'تعذّرت قراءة الملف. صدّر السن المحضّر بصيغة STL أو OBJ وحاول مرة أخرى.',
@@ -658,6 +662,7 @@ function mount(root) {
     <div class="cs-actions">
       <label class="btn small">${t.open}<input type="file" accept=".stl,.obj" hidden></label>
       <button class="btn ghost small" type="button" data-example>${t.example}</button>
+      <button class="btn ghost small" type="button" data-licensed>${t.licensed}</button>
       <button class="btn ghost small" type="button" data-scan-toggle aria-pressed="true">${t.scan}</button>
     </div>
     <div class="cs-stage"><canvas role="img" aria-label="${t.label}"></canvas><span class="cs-tag" data-tag></span></div>
@@ -671,7 +676,8 @@ function mount(root) {
     <dl class="cs-out"><div class="cs-cap">${t.out}</div></dl>
     <div><button class="btn small" type="button" data-download disabled>${t.dl}</button></div>
     <p class="cs-warn" role="note">${t.dlwarn}</p>
-    <p class="cs-fine">${t.fine}</p>`;
+    <p class="cs-fine">${t.fine}</p>
+    <p class="cs-fine cs-credit"><a href="https://doi.org/10.6084/m9.figshare.34067511" rel="noopener">${t.credit}</a></p>`;
   root.replaceChildren(wrap);
 
   const canvas = wrap.querySelector('canvas');
@@ -888,6 +894,19 @@ function mount(root) {
   }
 
   wrap.querySelector('[data-example]').addEventListener('click', () => { clearResult(); status.textContent = t.loading; loadScan(exampleScan()); });
+  /* The licensed scan is a real prepared tooth from a published study. It is fetched and
+     parsed by the same code as a visitor's own file: same parser, same design, same numbers. */
+  const LICENSED_SCAN = '/dentaloop/assets/prepared-36-G1-R-1-A.stl';
+  wrap.querySelector('[data-licensed]').addEventListener('click', async () => {
+    clearResult(); status.textContent = t.loading;
+    try {
+      const res = await fetch(LICENSED_SCAN);
+      if (!res.ok) throw new Error('fetch');
+      const data = parseSTL(await res.arrayBuffer());
+      if (!data.pos.length || !data.idx.length) throw new Error('empty');
+      loadScan(data);
+    } catch (err) { status.textContent = t.failed; }
+  });
   async function useFile(f) {
     if (!f) return;
     clearResult();
