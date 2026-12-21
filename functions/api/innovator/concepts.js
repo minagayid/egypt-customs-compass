@@ -20,7 +20,10 @@ import {
 } from '../../_lib/innovator-concepts.mjs';
 
 const MAX_BODY = 6144;
-const MODEL_TIMEOUT_MS = 45000;
+/* Per model, not per request: a chain of four at 45 s each would outlast any page
+   waiting on it. One model gets 18 s, and the whole chain is given 75 s. */
+const MODEL_TIMEOUT_MS = 18000;
+const CHAIN_BUDGET_MS = 75000;
 const response = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -104,7 +107,9 @@ export const onRequestPost = async ({ request, env }) => {
   let raw;
   let modelUsed = '';
   const attempts = [];
+  const chainStart = Date.now();
   for (const model of CONCEPT_MODELS) {
+    if (Date.now() - chainStart > CHAIN_BUDGET_MS) { attempts.push({ model, state: 'skipped_budget' }); continue; }
     try {
       const out = await Promise.race([
         aiRun(env, model, { messages, max_tokens: 2600, temperature: 0.35 }),
