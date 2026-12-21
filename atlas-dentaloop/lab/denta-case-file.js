@@ -76,7 +76,10 @@
     });
   }
 
+  var lastStatus = { msg: '', bad: false };
+
   function status(msg, bad) {
+    lastStatus = { msg: msg, bad: !!bad };
     var el = $('dl-case-status');
     if (!el) return;
     el.textContent = msg;
@@ -121,9 +124,21 @@
     reader.readAsText(file);
   }
 
-  function init() {
+  function labels(tt) {
+    var box = $('dl-case-file');
+    if (!box) return;
+    var h = box.querySelector('h2'); if (h) h.textContent = tt.label;
+    var ex = $('dl-case-export'); if (ex) ex.textContent = tt.export;
+    var lb = box.querySelector('label.btn'); if (lb && lb.firstChild) lb.firstChild.nodeValue = tt.import;
+    var lm = $('dl-case-limits'); if (lm) lm.textContent = tt.limits;
+    var st = $('dl-case-status');
+    if (st && lastStatus.msg) { st.textContent = lastStatus.msg; st.style.color = lastStatus.bad ? '#8a1c1c' : ''; }
+  }
+
+  function mount() {
+    if ($('dl-case-file')) return false;
     var host = $('stl') ? $('stl').closest('section, div') : null;
-    if (!host || $('dl-case-file')) return;
+    if (!host) return false;
     var box = document.createElement('section');
     box.id = 'dl-case-file';
     box.style.cssText = 'margin-top:14px;padding:14px;border:1px solid rgba(0,0,0,.12);border-radius:10px';
@@ -139,25 +154,35 @@
     $('dl-case-input').addEventListener('change', function (e) {
       if (e.target.files && e.target.files[0]) importCase(e.target.files[0]);
     });
-    // The lab page switches language in place, so the block has to follow it.
-    function relabel() {
-      var l = document.documentElement.lang || 'en';
-      if (!T[l]) l = l.indexOf('zh') === 0 ? 'zh-hans' : 'en';
-      var tt = T[l];
-      var h = box.querySelector('h2'); if (h) h.textContent = tt.label;
-      var ex = $('dl-case-export'); if (ex) ex.textContent = tt.export;
-      var lb = box.querySelector('label.btn'); if (lb && lb.firstChild) lb.firstChild.nodeValue = tt.import;
-      var lm = $('dl-case-limits'); if (lm) lm.textContent = tt.limits;
-    }
-    if (window.MutationObserver) {
-      new MutationObserver(relabel).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    }
+    // A re-mounted block comes back in the reader's language, with the last message still showing.
+    var l = document.documentElement.lang || 'en';
+    if (!T[l]) l = l.indexOf('zh') === 0 ? 'zh-hans' : 'en';
+    labels(T[l]);
+    return true;
   }
 
   var tries = 0;
   var timer = setInterval(function () {
     tries++;
-    if ($('stl')) { clearInterval(timer); init(); }
-    else if (tries > 40) clearInterval(timer);
+    if (mount() || tries > 40) clearInterval(timer);
   }, 250);
+
+  // The lab form re-renders when a case is imported: the block is rebuilt into place rather
+  // than left missing, and the import message goes back up with it.
+  if (window.MutationObserver) {
+    var queued = false;
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      setTimeout(function () {
+        queued = false;
+        if (!$('dl-case-file') && $('stl')) mount();
+      }, 60);
+    }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () {
+      var l = document.documentElement.lang || 'en';
+      if (!T[l]) l = l.indexOf('zh') === 0 ? 'zh-hans' : 'en';
+      labels(T[l]);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
 })();
