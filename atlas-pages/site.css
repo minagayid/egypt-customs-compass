@@ -363,6 +363,11 @@ details.adv[open]>summary::after{transform:rotate(-135deg)}
 details.adv>summary:hover{color:var(--ink)}
 details.adv>summary .adv-note{font-weight:400;color:var(--muted);font-size:12.5px}
 details.adv .adv-body{padding-top:10px}
+/* A closed panel must not keep a box. Chrome lays the body out anyway, so a
+   control inside a collapsed panel keeps coordinates that nothing is drawn at:
+   a click aimed there lands on whatever is painted in that spot instead. The
+   Clear button sat exactly there, over the sources list. */
+details.adv:not([open])>.adv-body{display:none}
 .tool details.adv{margin-top:14px}
 .tool .out{border:0;background:transparent;padding:0;margin-top:12px}
 .tool .out:first-of-type{border-top:1px solid var(--line);padding-top:12px}
