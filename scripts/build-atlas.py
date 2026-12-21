@@ -19,7 +19,7 @@ import json
 make_pages = import_module('build-atlas-pages').make_pages
 make_sitemap = import_module('build-atlas-pages').make_sitemap
 asset_version = import_module('build-atlas-pages').asset_version
-ROUTES = import_module('build-atlas-pages').ROUTES + ('/robotic/',)
+ROUTES = import_module('build-atlas-pages').ROUTES
 make_data_assets = import_module('build-atlas-data').make_data_assets
 root = Path(__file__).resolve().parents[1]
 

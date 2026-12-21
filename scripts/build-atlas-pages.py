@@ -1059,17 +1059,6 @@ def home_page(lang):
   <span class="tl-main"><b>DentaLoop</b>{tool_io(lang, 'dentaloop')}</span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
-    # The robotic surgery page is committed HTML, in English only for now, so the
-    # card says so in the reader's own language rather than pretending otherwise.
-    robotic_label = 'جراحة روبوتية (بالإنجليزي)' if lang == 'ar' else 'Robotic surgery'
-    robotic_note = ('حالة النظام الحقيقية: إيه اللي شغال، وإيه اللي لسه هيكل، وورقة تقدر تطبعها وتصوّرها.'
-                    if lang == 'ar' else
-                    'What runs today, what is still a stub, and a sheet to print and photograph.')
-    rows += f'''<li><a href="/robotic/">
-  <span class="ico">{I['arrow']}</span>
-  <span class="tl-main"><b>{robotic_label}</b><span class="tl-note">{robotic_note}</span></span>
-  <span class="chev">{I['arrow']}</span>
-</a></li>'''
     body = f'''<div class="wrap">
 <section class="hero home">
   <h1>{h['h1']}</h1>
