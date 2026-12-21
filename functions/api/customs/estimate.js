@@ -70,6 +70,10 @@ export async function onRequestPost({ request, env }) {
     const { classifier, getChapter } = await engine(origin);
     const answer = await handleEstimate(body, {
       classifier, getChapter, env,
+      /* The agreement coverage file is read from this site's own origin. A
+         worker cannot resolve a path-only URL, so the origin travels with the
+         call instead of being left for fetch to guess. */
+      baseUrl: origin,
       resolveFx: (base, quote) => resolveFx(base, quote, origin),
     });
     return json(answer, answer.ok ? 200 : 422);
