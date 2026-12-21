@@ -233,6 +233,23 @@
     return L(STATE_KEY[state] || 'iv_state_present', STATE_DEFAULT[state] || STATE_DEFAULT.present);
   }
 
+  var REASON_TEXT = {
+    reason_rate_limited: 'out of its free daily budget',
+    reason_timeout: 'too slow to answer',
+    reason_upstream: 'answered with an error',
+    reason_request: 'could not be reached',
+    reason_unknown: 'no answer',
+    reason_access_denied: 'refused this deployment',
+    reason_key_refused: 'refused this deployment\u2019s key',
+    reason_blocked: 'refused automated queries',
+    reason_not_configured: 'not configured on this deployment',
+  };
+  function reasonText(reason) {
+    var key = 'reason_' + String(reason || 'unknown');
+    if (REASON_TEXT[key]) return L(key, REASON_TEXT[key]);
+    return reason ? String(reason).replace(/_/g, ' ') : L('reason_unknown', 'no answer');
+  }
+
   function renderSources() {
     if (!srcEl) return;
     var lines = sources.map(function (s) {
@@ -241,8 +258,12 @@
           esc(fmt(L('src_matches', '{n} matches'), { n: num(s.count) })) + ' · ' +
           esc(fmt(L('src_returned', '{n} on this page'), { n: num(s.returned) })) + '</li>';
       }
+      /* The reason was printed as the API's own token: "did not answer
+         (rate_limited)" on a Spanish page, and on an English one. A reader gets a
+         phrase they can act on, in their own language, or the token as a last
+         resort. */
       return '<li data-state="error"><strong>' + esc(s.name) + '</strong> · ' +
-        esc(fmt(L('src_failed', 'did not answer ({s})'), { s: s.reason || 'error' })) + '</li>';
+        esc(fmt(L('src_failed', 'did not answer ({s})'), { s: reasonText(s.reason) })) + '</li>';
     });
     if (conflictingDateDropped > 0) {
       lines.push('<li data-state="note">' + esc(fmt(L('iv_date_conflicts', 'Excluded because sources disagree on the date: {n}.'), { n: num(conflictingDateDropped) })) + '</li>');
