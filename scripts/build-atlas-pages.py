@@ -2636,7 +2636,7 @@ _PRIVACY_BY_MARKET = {
         'hi': '{country} की दर के लिए Atlas को आप जो कोड या विवरण लिखते हैं और आपका चुना बाज़ार मिलता है, इसके अलावा कुछ नहीं। कोई राशि नहीं भेजी जाती: यह पृष्ठ उस देश के टैरिफ़ में छपी दर दिखाता है, आयात की कुल लागत नहीं। केवल सार्वजनिक लिंक डालें; Atlas उस पृष्ठ को खोल सकता है। आपकी सहेजी गई वर्कशीट इसी ब्राउज़र में रहती है।',
         'zh-hans': '查询 {country} 的税率时，Atlas 只会收到你输入的编码或描述以及你选择的市场，别的不会。不发送任何金额：本页显示该国税则公布的税率，不是到岸成本。请只输入公开链接；Atlas 可能会打开该页面。已保存的工作表留在本浏览器中。'},
     'privacy_local_note': {
-        'en': 'For {country}, the rate is read from the published schedule inside your browser, and nothing you type is sent anywhere. A public link you enter may be fetched. Your saved worksheet stays in this browser.',
+        'en': 'In {country}, the rate is read from the published schedule inside your browser, and nothing you type is sent anywhere. A public link you enter may be fetched. Your saved worksheet stays in this browser.',
         'ar': 'بالنسبة لـ{country}، السعر بيتقرا من الجدول المنشور جوه المتصفح، ومش أي حاجة بتكتبها بتتبعت. اللينك العام اللي تكتبه ممكن يتفتح. ورقة العمل المحفوظة بتفضل في المتصفح ده.',
         'es': 'Para {country}, el tipo se lee del arancel publicado dentro de tu navegador y nada de lo que escribes se envía. Un enlace público que introduzcas puede abrirse. Tu hoja de trabajo guardada permanece en este navegador.',
         'de': 'Für {country} wird der Satz aus dem veröffentlichten Tarif in Ihrem Browser gelesen, und nichts, was Sie eingeben, wird gesendet. Ein eingegebener öffentlicher Link kann abgerufen werden. Ihre gespeicherte Arbeitsliste bleibt in diesem Browser.',
