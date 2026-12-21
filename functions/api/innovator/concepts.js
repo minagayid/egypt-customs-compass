@@ -20,10 +20,13 @@ import {
 } from '../../_lib/innovator-concepts.mjs';
 
 const MAX_BODY = 6144;
-/* Per model, not per request: a chain of four at 45 s each would outlast any page
-   waiting on it. One model gets 18 s, and the whole chain is given 75 s. */
-const MODEL_TIMEOUT_MS = 18000;
-const CHAIN_BUDGET_MS = 75000;
+/* The first model gets 45 s, because the same payload was measured at about 40 on
+   it and an 18 s cap guaranteed a timeout for every model strong enough to do the
+   job. The fallbacks share what is left of the request budget instead of each
+   holding a slice of their own. */
+const FIRST_MODEL_MS = 45000;
+const FALLBACK_MS = 25000;
+const CHAIN_BUDGET_MS = 85000;
 const response = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -108,13 +111,17 @@ export const onRequestPost = async ({ request, env }) => {
   let modelUsed = '';
   const attempts = [];
   const chainStart = Date.now();
+  let first = true;
   for (const model of CONCEPT_MODELS) {
-    if (Date.now() - chainStart > CHAIN_BUDGET_MS) { attempts.push({ model, state: 'skipped_budget' }); continue; }
+    const left = CHAIN_BUDGET_MS - (Date.now() - chainStart);
+    if (left < 5000) { attempts.push({ model, state: 'skipped_budget' }); continue; }
+    const cap = Math.min(first ? FIRST_MODEL_MS : FALLBACK_MS, left);
+    first = false;
     try {
       const out = await Promise.race([
         aiRun(env, model, { messages, max_tokens: 2600, temperature: 0.35 }),
         new Promise((_, reject) => {
-          const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
+          const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), cap);
           if (t && typeof t.unref === 'function') t.unref();
         }),
       ]);
@@ -158,7 +165,7 @@ export const onRequestPost = async ({ request, env }) => {
         /* The loser of the race keeps its timer pending, which is fine in a Worker and
            keeps a Node test process alive for the whole timeout. unref lets the runner
            exit; it is absent in the Workers runtime, so the guard is the whole change. */
-        const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
+        const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), FALLBACK_MS);
         if (t && typeof t.unref === 'function') t.unref();
       }),
       ]);

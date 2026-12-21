@@ -34,7 +34,11 @@ export const CONCEPT_MODEL = CONCEPT_MODELS[0];
 export const MAX_ITEMS = 8;
 export const MIN_CONCEPTS = 3;
 export const MAX_CONCEPTS = 5;
-const MAX_SOURCE_CHARS = 4000;
+/* 1,500 characters, not 4,000: the same payload was measured at about 40 seconds
+   on the flash model at 4,000, which no free allocation will answer inside a
+   request. What a concept needs from a record is what it does, what it replaces
+   and what is new; the rest of an abstract does not change the concept. */
+const MAX_SOURCE_CHARS = 1500;
 
 const clean = (x, max) => (typeof x === 'string'
   ? x.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
