@@ -82,6 +82,8 @@ test('the crown the download button writes is a closed solid in millimetres', ()
   assert.equal(crown.overSharedEdges, 0);
   const mesh = readStl(studio.toSTL(crown.pos, crown.idx));
   assert.ok(mesh.triangles > 1000, `a crown of ${mesh.triangles} triangles is a surface, not a file`);
+  // the page tells the reader the mesh is coarse for milling and prints this number, so it moves here
+  assert.equal(mesh.triangles, 2304, 'the triangle count the crown note quotes');
   assert.equal(mesh.boundary, 0, 'no open edge: every edge is shared by two triangles');
   assert.equal(mesh.overShared, 0, 'no edge shared by more than two triangles');
   assert.equal(mesh.oneWay, 0, 'winding is consistent: every edge is walked once each way');
