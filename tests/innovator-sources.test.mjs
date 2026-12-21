@@ -106,11 +106,23 @@ test('configured free OPS sends key only to OPS token host, uses Bearer, dedupes
   assert.equal(denied.patents.length,0);
 });
 
-test('Public topic endpoint stays offline without free-only opt-in, even with credentials', async () => {
+test('Public topic endpoint keeps the credential-gated register offline without opt-in', async () => {
+  /* Google Patents needs no credentials, so it is asked; EPO OPS must not be
+     called at all without the free-only opt-in, even when credentials exist. */
+  const called = [];
   const out = await lookupSources('passive cooling', {EPO_OPS_KEY:'fixture',EPO_OPS_SECRET:'fixture'},
-    async () => assert.fail('no provider may be called'), {publicPatentOnly:true});
-  assert.deepEqual(out.patents, []);
-  assert.deepEqual(out.sources.map(s=>[s.id,s.status]), [['epo-ops','not_configured']]);
+    async (url) => {
+      called.push(url.hostname);
+      if (url.hostname === 'patents.google.com') {
+        return json({results:{cluster:[{result:[{patent:{title:'Cooling panel',publication_number:'US1A1',publication_date:'2020-01-01',snippet:'a panel'}}]}]}});
+      }
+      return assert.fail('the credential-gated register may not be called');
+    }, {publicPatentOnly:true});
+  assert.deepEqual(called, ['patents.google.com']);
+  assert.equal(out.patents.length, 1);
+  assert.equal(out.patents[0].source, 'Google Patents');
+  assert.equal(out.sources.find(s=>s.id==='epo-ops').status,'not_configured');
+  assert.equal(out.sources.find(s=>s.id==='google-patents').status,'ok');
 });
 
 test('three public terms normalize without dropping a term and a fourth is refused before provider access', async () => {
@@ -131,22 +143,25 @@ test('public patent display cap and metadata-only provenance are truthful; a pro
   const inspect = [];
   const data = await lookupSources('solar panel cleaning', env, async (url, init) => {
     inspect.push(url.hostname);
+    if (url.hostname === 'patents.google.com') return json({results:{cluster:[{result:[]}]}});
     if (url.pathname.endsWith('/accesstoken')) return json({access_token:'fixture-token'});
     assert.equal(init.headers.authorization,'Bearer fixture-token');
     assert.equal(url.searchParams.get('q'),'ta="solar" AND ta="panel" AND ta="cleaning"');
     return json(wrap(9, {'exchange-document': Array.from({length:9},(_,i)=>doc('EP',String(4000000+i),'A1','20251219'))}));
   }, {publicPatentOnly:true});
-  assert.deepEqual(inspect,['ops.epo.org','ops.epo.org']);
+  assert.deepEqual(inspect.slice().sort(),['ops.epo.org','ops.epo.org','patents.google.com']);
   assert.equal(data.patents.length, 8);
-  assert.equal(data.sources[0].count,9);
-  assert.equal(data.sources[0].returned,8);
+  const ops = data.sources.find(s=>s.id==='epo-ops');
+  assert.equal(ops.count,9);
+  assert.equal(ops.returned,8);
   assert.equal(data.patents[0].availability.state,'metadata_only');
   assert.equal(data.patents[0].availability.readable,null);
   assert.match(data.patents[0].availability.retrieved,/^\d{4}-\d{2}-\d{2}$/);
-  assert.match(data.sources[0].scope,/legal status are not checked/);
+  assert.match(ops.scope,/legal status are not checked/);
   const limited = await lookupSources('solar panel cleaning',env,async url=>url.pathname.endsWith('/accesstoken')
     ?json({access_token:'fixture-token'}):json({},429), {publicPatentOnly:true});
-  assert.deepEqual(limited.patents,[]);
-  assert.equal(limited.sources[0].reason,'rate_limited');
-  assert.equal(limited.sources[0].status,'failed');
+  const limitedOps = limited.sources.find(s=>s.id==='epo-ops');
+  assert.equal(limitedOps.reason,'rate_limited');
+  assert.equal(limitedOps.status,'failed');
+  assert.equal(limited.sources.find(s=>s.id==='google-patents').status,'failed');
 });

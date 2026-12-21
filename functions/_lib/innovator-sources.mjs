@@ -71,8 +71,12 @@ function rankedPilot(query) {
 
 function upstreamError(reason) { return Object.assign(new Error(reason), { reason }); }
 async function fetchJson(fetcher, url, init = {}) {
-  const res = await fetcher(url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(REQUEST_MS),
-    headers: { accept: 'application/json', ...init.headers } });
+  /* A caller may need longer than the four seconds the paper registers get:
+     Google Patents answers in one to three seconds but builds the page's own
+     result list, so it is given room rather than being cut off mid-answer. */
+  const { timeoutMs = REQUEST_MS, ...rest } = init;
+  const res = await fetcher(url, { ...rest, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs),
+    headers: { accept: 'application/json', ...rest.headers } });
   if (res.status >= 300 && res.status < 400) throw upstreamError('redirect');
   if (!res.ok) throw upstreamError(res.status === 429 ? 'rate_limited' :
     res.status === 401 || res.status === 403 ? 'access_denied' : 'upstream_error');
@@ -183,6 +187,60 @@ async function epoOps(query, fetcher, env) {
   }}));
 }
 
+/* Google Patents is the one free patent source that answered a topic query: its
+   own result page asks this endpoint for the list, and it returns a title, an
+   abstract snippet, the publication number and its date, and the assignee where
+   it has one. No key, no registration, no card. It is a single source, so the
+   page names it and says what it does not cover instead of implying a family of
+   patent registers. */
+const GOOGLE_PATENTS_SCOPE = 'Publication titles and abstract snippets that Google Patents indexes, worldwide, up to 8 records from the first page of matches. Google does not publish how complete or how fresh that index is. Legal status and full document text are not checked.';
+
+const stripTags = (x) => clean(String(x || '').replace(/<[^>]+>/g, ' '));
+
+export function normalizeGooglePatents(payload) {
+  const clusters = payload?.results?.cluster;
+  if (!Array.isArray(clusters)) throw upstreamError('invalid_response');
+  const rows = [];
+  for (const cluster of clusters) {
+    for (const entry of asArray(cluster?.result)) {
+      const p = entry?.patent;
+      const number = clean(p?.publication_number).toUpperCase();
+      const title = stripTags(p?.title);
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(p?.publication_date || '')) ? p.publication_date : '';
+      if (!number || !title) continue;
+      const country = (number.match(/^[A-Z]{2}/) || [''])[0];
+      const kind = (number.match(/([A-Z]\d?)$/) || ['', ''])[1];
+      rows.push({
+        id: `patent:${number}`,
+        title,
+        abstract: stripTags(p?.snippet),
+        source: 'Google Patents',
+        number,
+        date,
+        assignee: stripTags(p?.assignee),
+        inventor: stripTags(p?.inventor),
+        country,
+        kind,
+        type: /B\d?$/.test(number) ? 'grant' : 'application',
+        url: `https://patents.google.com/patent/${encodeURIComponent(number)}/en`,
+      });
+    }
+  }
+  return rows;
+}
+
+async function googlePatents(query, fetcher) {
+  const keywordQuery = validateSourceQuery({ query });
+  if (!keywordQuery) throw upstreamError('public_keywords_required');
+  const url = new URL('https://patents.google.com/xhr/query');
+  url.searchParams.set('url', 'q=' + keywordQuery);
+  const data = await fetchJson(fetcher, url, { timeoutMs: 12000 });
+  const retrieved = new Date().toISOString().slice(0, 10);
+  return normalizeGooglePatents(data).map((row) => ({ ...row, availability: {
+    state: 'metadata_only', exists: true, readable: null, retrieved,
+  } }));
+}
+
 const distinct = (rows) => rows.filter((x, idx) => rows.findIndex(y => x.id === y.id) === idx);
 const report = (id, name, kind, scope, status, count, reason) => ({ id, name, kind, scope, status, count, ...(reason ? { reason } : {}) });
 async function run(id, name, kind, scope, lookup) {
@@ -203,8 +261,22 @@ export async function lookupSources(query, env = {}, fetcher = fetch, {publicPat
     ? run('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, () => epoOps(query, fetcher, env))
     : { rows: [], source: report('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, 'not_configured', 0, 'free_credentials_required') };
   if (publicPatentOnly) {
-    const live = await ops;
-    return { patents: live.rows.slice(0, MAX_RESULTS), sources: [{...live.source, returned: Math.min(live.rows.length, MAX_RESULTS)}] };
+    /* Google Patents first, because it is the one that answers without a key.
+       EPO OPS joins in only on a deployment that holds free credentials, and its
+       own line says so either way: a source that is not configured is not a
+       source that found nothing. */
+    const [gp, live] = await Promise.all([
+      run('google-patents', 'Google Patents', 'patent', GOOGLE_PATENTS_SCOPE, () => googlePatents(query, fetcher)),
+      ops,
+    ]);
+    const rows = distinct([...gp.rows, ...live.rows]).slice(0, MAX_RESULTS);
+    return {
+      patents: rows,
+      sources: [
+        { ...gp.source, returned: Math.min(gp.rows.length, MAX_RESULTS), coverage: { lag: 'not published by the source', scope: GOOGLE_PATENTS_SCOPE } },
+        { ...live.source, returned: Math.min(live.rows.length, MAX_RESULTS) },
+      ],
+    };
   }
   const [grants, cr, oa] = await Promise.all([
     ops,

@@ -624,9 +624,12 @@ export async function searchPapers(params, fetcher = fetch) {
       || sources.some((source) => source.count > params.page * params.perPage)),
     sources,
     patents: {
+      /* A patent topic search does exist now, in its own box on the same page,
+         against Google Patents. It is not merged into these results: a patent and
+         a paper are different evidence, and mixing them would hide which is which. */
       status: 'not_searched',
-      reason: 'free_patent_api_requires_registration',
-      note: 'No free, unauthenticated patent register API exists. Patents are not searched on this page.',
+      reason: 'separate_topic_search',
+      note: 'Patent topic search runs on its own box on this page, against Google Patents. These results are publications, not patents.',
     },
   };
 }

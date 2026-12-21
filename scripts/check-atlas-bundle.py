@@ -61,6 +61,8 @@ SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "r
                 "api.frankfurter.dev",
                 # the model provider Innovator asks first when the key is set
                 "console.groq.com",
+                # the patent topic source the Innovator page searches
+                "patents.google.com",
                 "www.customs.gov.eg")
 
 
