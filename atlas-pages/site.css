@@ -35,6 +35,9 @@ body{overflow-x:clip}
 .top-in{display:flex;align-items:center;gap:14px;min-height:58px;flex-wrap:wrap;row-gap:6px}
 .wordmark{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;letter-spacing:-.015em;font-size:15.5px;white-space:nowrap}
 .wordmark svg{width:21px;height:21px;flex:none;color:var(--accent)}
+/* The mark is light-on-navy artwork, so it brings its own tile and reads the same in both
+   themes: no light-theme surface has to be invented for it. */
+.wordmark .brand-mark{width:28px;height:28px;flex:none;border-radius:7px;display:block}
 .top-tools{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .chip-link,.icon-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:550;text-decoration:none;cursor:pointer;white-space:nowrap}
 .chip-link:hover,.icon-btn:hover{border-color:var(--accent);color:var(--ink)}
