@@ -77,3 +77,52 @@ test('a mild toothache is not escalated', () => {
 test('a spreading infection is not silenced by a denial of something else beside it', () => {
   assert.equal(level('No fever, but my face is swelling and my jaw is locked.'), 'emergency');
 });
+
+// QA's six cases on the served app, 21 December: four right, two wrong, both dental and both
+// phrased the way a person actually types. A post-extraction bleed that has not stopped for
+// four hours, and an abscess with the face already swollen — the same condition the spreading
+// rule catches when the person happens to say "spreading".
+test('the two dental cases QA found are emergencies now', () => {
+  const cases = [
+    'bleeding after a tooth extraction that has not stopped for four hours',
+    'I have a dental abscess and my face is swollen',
+  ];
+  for (const text of cases) {
+    assert.equal(level(text), 'emergency', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+  }
+  assert.ok(ids('bleeding after a tooth extraction that has not stopped for four hours').includes('dental-bleeding'));
+  assert.ok(ids('I have a dental abscess and my face is swollen').includes('dental-abscess-swelling'));
+});
+
+test('the same two in Arabic, including the glued conjunction', () => {
+  const cases = [
+    ['نزيف بعد خلع الضرس من اربع ساعات', 'emergency'],
+    ['عندي خراج في الضرس ووشي وارم', 'emergency'],
+    ['عندي خراج في الضرس', 'urgent'],
+  ];
+  for (const [text, want] of cases) {
+    assert.equal(level(text), want, text + ' → ' + level(text) + ' [' + ids(text) + ']');
+  }
+  assert.ok(ids('عندي خراج في الضرس ووشي وارم').includes('dental-abscess-swelling'));
+});
+
+test('an abscess alone is a case for care today, not a routine one', () => {
+  assert.equal(level('I have a dental abscess'), 'urgent');
+  assert.equal(level('tooth abscess under my molar'), 'urgent');
+  assert.ok(ids('I have a dental abscess').includes('dental-abscess'));
+});
+
+test('the denials stay silent on both new patterns', () => {
+  const silent = [
+    'no dental abscess',
+    'I do not have an abscess',
+    'no bleeding after the extraction',
+    'the bleeding stopped after the extraction',
+    'مفيش خراج',
+    'ورم في وشي ومفيش خراج',
+    'الدم وقف بعد الخلع',
+  ];
+  for (const text of silent) {
+    assert.equal(level(text), 'routine', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+  }
+});

@@ -39,18 +39,7 @@ export function normalize(value) {
     .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
-  // Arabic glues "and" onto the next word, and that is how people type it: «ومش قادر
-  // افتح بقي», «ومفيش ورم», «ومقفول». The table is written with the word standing on
-  // its own, so a glued conjunction made the whole phrase miss: "ورم في وشي ومش قادر
-  // افتح بقي" came back routine while the English sentence with the same meaning
-  // fired. Splitting it on both sides, text and phrase, keeps them seeing the same
-  // tokens; leaving it glued means the loudest Arabic sentence on the page is silent.
-  return text
-    .split(' ')
-    .map((word) => (word.length >= 3 && word.startsWith('و') && /[\u0621-\u064a]/.test(word[1])
-      ? 'و ' + word.slice(1)
-      : word))
-    .join(' ');
+  return text;
 }
 
 // Phrases are written the way a person writes them and normalized here, so the
@@ -94,6 +83,29 @@ export const RULES = [
     ar: 'ورم في الوش أو تحت الفك مع سخونية',
     en: 'swelling of the face or under the jaw with a fever',
   },
+  // QA, 21 December: "I have a dental abscess and my face is swollen" came back routine. It is
+  // the same condition the spreading rule catches when the person happens to say "spreading",
+  // and an abscess with facial swelling is the presentation that becomes the spreading
+  // infection, so it cannot depend on that word. The abscess alone is a case for care today.
+  {
+    id: 'dental-abscess-swelling',
+    level: 'emergency',
+    groups: [
+      ['خراج في الضرس', 'خراج في اللثة', 'خراج سني', 'خراج', 'صديد في اللثة', 'صديد في الضرس', 'dental abscess', 'tooth abscess', 'abscess in my tooth', 'abscess in my gum', 'abscess under my tooth', 'abscess under my tooth', 'gum abscess', 'abscess tooth'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'خدي وارم', 'ورم في الخد', 'ورم تحت الفك', 'ورم تحت بقي', 'my face is swollen', 'my face is swelling', 'swelling in my face', 'swollen face', 'facial swelling', 'my cheek is swollen', 'swollen cheek', 'swelling under my jaw'],
+    ],
+    ar: 'خراج سنّي مع ورم في الوش أو الخد',
+    en: 'a dental abscess with swelling of the face or cheek',
+  },
+  {
+    id: 'dental-abscess',
+    level: 'urgent',
+    groups: [
+      ['خراج في الضرس', 'خراج في اللثة', 'خراج سني', 'خراج', 'صديد في اللثة', 'صديد في الضرس', 'dental abscess', 'tooth abscess', 'abscess in my tooth', 'abscess in my gum', 'abscess under my tooth', 'gum abscess', 'abscess tooth'],
+    ],
+    ar: 'خراج سنّي محتاج دكتور أسنان النهاردة',
+    en: 'a dental abscess, which needs a dentist today',
+  },
   {
     id: 'dental-swelling-spreading',
     level: 'emergency',
@@ -107,7 +119,7 @@ export const RULES = [
     id: 'dental-bleeding',
     level: 'emergency',
     groups: [
-      ['نزيف بعد الخلع', 'بعد ما خلعت', 'الدم مش بيوقف', 'لسه بينزف', 'نزيف مش بيوقف', 'نزيف من مكان الضرس', 'bleeding after extraction', 'bleeding after my extraction', 'bleeding wont stop', 'bleeding will not stop', 'the bleeding will not stop', 'the bleeding wont stop', 'keeps bleeding', 'still bleeding', 'heavy bleeding after extraction', 'blood wont stop after extraction'],
+      ['نزيف بعد الخلع', 'نزيف بعد خلع', 'بعد ما خلعت', 'الدم مش بيوقف', 'الدم مش وقف', 'لسه بينزف', 'لسه الدم بينزل', 'نزيف مش بيوقف', 'نزيف من مكان الضرس', 'bleeding after extraction', 'bleeding after an extraction', 'bleeding after the extraction', 'bleeding after my extraction', 'bleeding after a tooth extraction', 'bleeding after tooth extraction', 'bleeding after a tooth was pulled', 'bleeding after the tooth was pulled', 'bleeding wont stop', 'bleeding will not stop', 'bleeding has not stopped', 'bleeding hasnt stopped', 'bleeding that has not stopped', 'the bleeding will not stop', 'the bleeding wont stop', 'the bleeding has not stopped', 'keeps bleeding', 'still bleeding', 'heavy bleeding after extraction', 'blood wont stop after extraction'],
     ],
     ar: 'نزيف بعد الخلع مش بيوقف',
     en: 'bleeding after an extraction that will not stop',
@@ -322,7 +334,8 @@ const ARABIC_WORD = /[\u0600-\u06ff]/;
 
 export function wordMatches(hay, needle) {
   if (hay === needle) return true;
-  if (!ARABIC_WORD.test(needle) || needle.length < 3) return false;
+  // Two letters, not three: "مش" is two, and "ومش" is how the conjunction arrives glued to it.
+  if (!ARABIC_WORD.test(needle) || needle.length < 2) return false;
   for (const prefix of AR_PREFIXES) {
     if (hay === prefix + needle) return true;
     if (needle.startsWith(prefix) && hay === needle.slice(prefix.length)) return true;
@@ -402,10 +415,15 @@ function clauseStates(words) {
   let pending = false;
   for (let i = 0; i < words.length; i++) {
     const word = bare(words[i]);
+    // The conjunction is glued to the next word in Arabic, so the cue is checked with and
+    // without it: «ومفيش ورم» denies the swelling exactly as «مفيش ورم» does.
+    const unglued = word.length > 2 && word.startsWith('و') ? word.slice(1) : word;
     const next = words[i + 1];
-    const bigram = NEGATOR_PAIRS.find(([a, b]) => a === word && b === bare(next));
+    const nextBare = next === undefined ? '' : bare(next);
+    const nextUnglued = nextBare.length > 2 && nextBare.startsWith('و') ? nextBare.slice(1) : nextBare;
+    const bigram = NEGATOR_PAIRS.find(([a, b]) => (a === word || a === unglued) && (b === nextBare || b === nextUnglued));
     if (CONTRAST.has(word)) { negated = false; doubleNegated = false; lastWasCue = false; pending = false; continue; }
-    const isCue = NEGATORS.has(word) || Boolean(bigram);
+    const isCue = NEGATORS.has(word) || NEGATORS.has(unglued) || Boolean(bigram);
     if (!isCue && TERMINATORS.has(word)) {
       if (!pending) { negated = false; doubleNegated = false; }
       lastWasCue = false;
@@ -413,7 +431,9 @@ function clauseStates(words) {
     }
     if (isCue) {
       const afterCue = bigram ? words[i + 2] : next;
-      if (ABILITY.has(afterCue)) { lastWasCue = false; i += bigram ? 1 : 0; continue; }
+      const afterCueBare = afterCue === undefined ? '' : bare(afterCue);
+      const afterCueUnglued = afterCueBare.length > 2 && afterCueBare.startsWith('و') ? afterCueBare.slice(1) : afterCueBare;
+      if (ABILITY.has(afterCueBare) || ABILITY.has(afterCueUnglued)) { lastWasCue = false; i += bigram ? 1 : 0; continue; }
       if (lastWasCue) { doubleNegated = true; negated = false; }
       else { negated = true; doubleNegated = false; }
       lastWasCue = true;
