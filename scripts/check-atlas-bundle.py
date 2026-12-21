@@ -232,7 +232,7 @@ with ZipFile(argv[1]) as bundle:
 
     # Redirects keep every retired URL alive.
     for old in ("/projects/innovator/", "/ar/projects/customs/", "/innovator/demo/",
-                "/customs/demo/en/", "/data/en/", "/install/innovator/", "/data/en"):
+                "/customs/demo/en/", "/data/en/", "/data/en"):
         must(redirected(old), "Retired URL not redirected: " + old)
 
     # Sitemap is exactly the routes the build wrote, and the hub stays out.

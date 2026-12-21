@@ -177,9 +177,10 @@ REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 /data/en/   /sources/   301
 /data/en   /sources/   301
 
-# Install pages are gone: the demos run in the page, nothing to install.
-/install/   /   301
-/install/*   /   301
+# The install pages are back: /install/<project>/ is the install page, its manifest
+# sits beside it and at the project's own route, and /download/ is the index. The two
+# rules that closed this path when the demos were the whole product are gone, so the
+# pages this build writes are reachable instead of being redirected to the homepage.
 
 # The site ships six languages: English at the root, Arabic under /ar/,
 # Spanish under /es/, German under /de/, French under /fr/ and Russian under
