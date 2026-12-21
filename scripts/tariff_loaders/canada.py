@@ -106,4 +106,6 @@ def load(payload, *, as_of_date: str, revision: str = REVISION, source_url: str 
                              source_url=source_url)
     release["notes"] = ("Each trade-agreement column is its own regime. Preferential columns require "
                         "origin evidence; the workbook does not record eligibility conditions.")
+    # Preferences go to their own file per chapter; see write_store().
+    release["store_layout"] = "split-preferential"
     return release, validate_lines(lines, "CA")

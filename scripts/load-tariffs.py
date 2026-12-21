@@ -19,9 +19,11 @@ from pathlib import Path
 from sys import exit as exit_process
 from urllib.request import Request, urlopen
 
-from tariff_loaders import au, canada, eu_cn, eu_taric, uk_tariff, us_hts
+from tariff_loaders import au, canada, eu_cn, eu_taric, uk_bulk, uk_tariff, us_hts
 from tariff_loaders.base import JURISDICTIONS, LoaderError, read_store, write_store
 
+GB_BULK_URL = ("https://data.api.trade.gov.uk/v1/datasets/uk-tariff-2021-01-01/versions/{version}"
+               "/reports/measures-on-declarable-commodities/data?format=csv&download")
 TARIC_DAILY = "https://ec.europa.eu/taxation_customs/dds2/taric/daily_publications.jsp?Lang=en"
 TARIC_DOWNLOAD = ("https://ec.europa.eu/taxation_customs/dds2/taric/taric_management.jsp"
                   "?publicationDate={stamp}&message=extract")
@@ -78,6 +80,15 @@ def run(args):
         return au.load(chapters, as_of_date=args.as_of, sleep_seconds=1.0,
                        progress=lambda chapter, n: print(f"  chapter {chapter:02d}: {n} lines", flush=True))
     if args.jurisdiction == "GB":
+        # The bulk report is the whole schedule in one file, versioned by the publisher. The
+        # API crawl stays for a scoped check of a chapter or two, but a full load comes from
+        # the download: the unauthenticated API will not serve fifteen thousand requests.
+        if args.from_file and str(args.from_file).lower().endswith(".csv"):
+            if not args.bulk_version:
+                raise LoaderError("--bulk-version is required with the bulk report: the store has to say "
+                                  "which version of the tariff it holds")
+            return uk_bulk.load(args.from_file, as_of_date=args.as_of, version=args.bulk_version,
+                                source_url=GB_BULK_URL.format(version=args.bulk_version))
         chapters = [part.strip().zfill(2) for part in (args.chapters or "01").split(",") if part.strip()]
         return uk_tariff.load(chapters, as_of_date=args.as_of, max_requests=args.max_requests)
     raise LoaderError(f"no loader wired for {args.jurisdiction}")
@@ -97,6 +108,7 @@ def main(argv=None):
                         help="EU: load Annex I of the Combined Nomenclature (the schedule) instead of a daily TARIC extract")
     parser.add_argument("--chapters", help="GB: comma-separated chapter numbers to crawl")
     parser.add_argument("--max-requests", type=int, default=4000, help="GB: request budget for the crawl")
+    parser.add_argument("--bulk-version", help="GB: the bulk download version the CSV came from, e.g. v4.0.1690")
     parser.add_argument("--limit", type=int, help="Stop after N published lines (smoke runs only)")
     parser.add_argument("--published-on", default=None,
                         help="EU only: the publication date the extract was taken for, as the store prints it")
