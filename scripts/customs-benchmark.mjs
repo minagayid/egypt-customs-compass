@@ -57,7 +57,9 @@ export function depsFor(market) {
   const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
   const bilingual = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'bilingual.json'))) : {};
   const aliases = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json'))) : {};
-  const strict = market === 'GB' || market === 'CA';
+  /* Australia is strict for the same reason as the other two: its schedule is printed in the
+     reader's own language, so a thin match is a matching failure, not a translation gap. */
+  const strict = market === 'GB' || market === 'CA' || market === 'AU';
   /* The route loads the trained second opinion and hands it to the handler, so a ruler that
      leaves it out measures a pipeline nobody runs: it reported 26% for GB where the page does
      28%, and it counted refusals the page answers with a list. Load it when it is there. */

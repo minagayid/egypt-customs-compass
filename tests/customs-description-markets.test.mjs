@@ -56,3 +56,13 @@ test('a rate-only answer carries no total and says what it leaves out', async ()
   assert.match(answer.line.description_ar, /wine/i);
   assert.ok((answer.excludes || []).length >= 2);
 });
+
+test('changing the market empties the answer before the new request goes out', () => {
+  /* A rate belongs to the country it was read for. Leaving the previous market's line on screen
+     while the selector says another country is a wrong-country rate, which is the money error
+     this page exists to prevent. */
+  const body = /function bumpMarket\(\) \{([\s\S]*?)\n  \}/.exec(page);
+  assert.ok(body, 'bumpMarket is missing from the page');
+  assert.match(body[1], /askClear\(\)/, 'the answer area must be emptied on a market change');
+  assert.match(body[1], /invalidateMoney\(/, 'the money line must be emptied on a market change');
+});

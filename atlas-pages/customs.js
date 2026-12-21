@@ -998,6 +998,15 @@
   function bumpMarket() {
     marketGen += 1;
     abortInto();
+    /* A rate belongs to the country it was read for. When the reader changes country mid-answer
+       the answer on screen is already stale, and leaving it there is worse than an empty box: a
+       Canadian selector above a United Kingdom rate is a money error of exactly the kind this
+       page exists to prevent. Empty it here, before the new request goes out, rather than relying
+       on the sequence guard to refuse the old render and leave the old line visible. */
+    if (typeof askClear === 'function') askClear();
+    if (typeof clearLine === 'function') clearLine();
+    if (typeof invalidateMoney === 'function') invalidateMoney('');
+    if (typeof askSay === 'function') askSay('', '');
     return marketGen;
   }
   function bindCard(row, store) {

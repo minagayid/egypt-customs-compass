@@ -38,7 +38,7 @@ test('the baseline, as measured on 21 December 2026 with the served pipeline', a
      the exact number counts the code the supplier printed, which is always the lower of the two. */
   const expected = {
     EG: [38, 18, 98, 43, 29, 22],
-    AU: [85, 21, 69, 11, 15, 10],
+    AU: [32, 11, 122, 27, 18, 13],
     GB: [28, 11, 118, 48, 28, 15],
     CA: [33, 8, 137, 50, 28, 21],
   };

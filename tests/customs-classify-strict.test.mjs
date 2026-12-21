@@ -56,7 +56,7 @@ function deps(market) {
   const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
   const bilingual = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'bilingual.json'))) : {};
   const aliases = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json'))) : {};
-  const strict = market === 'GB' || market === 'CA';
+  const strict = market === 'GB' || market === 'CA' || market === 'AU';
   return { classifier: createClassifier({ headings, aliases, bilingual, getChapter: store, strict }), getChapterFor: () => store, env: {} };
 }
 
@@ -88,14 +88,19 @@ test('the strict markets answer on a wide margin only, and their single lines ar
   assert.ok(result.GB.candidates + result.CA.candidates >= 12, 'uncertain readings come back as candidates');
 });
 
-test('Egypt and Australia are untouched by the strict rule', async () => {
+test('Egypt is untouched by the strict rule, and Australia now has it', async () => {
   const result = await measure(['EG', 'AU']);
-  // These two numbers moved with the head-noun rule, not with the strict rule: the head is now
-  // the last noun the schedule prints a heading for, which turned two AU titles and one EG title
-  // that used to come back as lists into single answers. Egypt's answers are still 6 right of 8.
+  // Egypt reads in its own language through the glossary, so the strict margin does not apply
+  // there and its answers must not move with it.
   assert.equal(result.EG.answered, 8, 'Egypt keeps the answers it gave before');
   assert.equal(result.EG.right, 6);
-  assert.equal(result.AU.answered, 10);
+  /* Australia is strict for the same reason as the United Kingdom and Canada: its schedule is
+     printed in English, so a thin match there is a matching failure rather than a translation
+     gap. On the 208-title set it moved single-line answers 85 -> 32 while right-line-present
+     went 15% -> 18%, and it turned a confident wrong answer (radio receivers for thermometers)
+     into a list. */
+  assert.ok(result.AU.candidates >= 12, 'an uncertain Australian reading comes back as lines');
+  assert.ok(result.AU.answered <= 40, 'Australia answers one line only on a wide margin');
 });
 
 test('the descriptions the classifier is confidently wrong about are still wrong, and that is the finding', async () => {

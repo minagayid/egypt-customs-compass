@@ -55,7 +55,7 @@ for (const [market, dir] of Object.entries(MARKETS)) {
     const aliases = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json'))) : {};
     const model = JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'heading-model.json'), 'utf8'));
     const server = {
-      classifier: createClassifier({ headings, aliases, bilingual, getChapter: store, getShards: shards, strict: market === 'GB' || market === 'CA' }),
+      classifier: createClassifier({ headings, aliases, bilingual, getChapter: store, getShards: shards, strict: market === 'GB' || market === 'CA' || market === 'AU' }),
       getChapterFor: () => store,
       env: {},
       trained: createTrained(model),
