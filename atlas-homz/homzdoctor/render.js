@@ -2,6 +2,7 @@
 // page render the same record, so what the clinician approves is exactly what
 // the person sees.
 
+import { disposition } from './disposition.mjs';
 export const lang = (document.documentElement.lang || 'en').startsWith('ar') ? 'ar' : 'en';
 
 const T = {
@@ -46,7 +47,7 @@ const T = {
     secPresentation: 'Presentation', secSymptoms: 'Symptoms', secMedicines: 'Medicines',
     secLabs: 'Lab values', secPhotos: 'Photographs', secMissing: 'What is still missing',
     secQuestions: 'Questions to bring to the visit', secProvenance: 'What this page did, and where it looked',
-    secReview: 'Clinician review', secTriage: 'Emergency check',
+    secReview: 'Clinician review', secTriage: 'Emergency check', lDisposition: 'What this page decided',
     lAppointment: 'Appointment', lStory: 'In their words', noAppointment: 'No appointment given',
     triageEmergency: 'This was flagged as an emergency', triageUrgent: 'This was flagged as needing care today',
     triageNone: 'No warning pattern was found in the words typed', triageRoutine: 'No warning pattern found',
@@ -171,7 +172,7 @@ const T = {
     secPresentation: 'العرض', secSymptoms: 'الأعراض', secMedicines: 'الأدوية',
     secLabs: 'التحاليل', secPhotos: 'الصور', secMissing: 'اللي لسه ناقص',
     secQuestions: 'أسئلة تاخدها معاك للزيارة', secProvenance: 'الصفحة عملت إيه، وبصّت فين',
-    secReview: 'مراجعة الدكتور', secTriage: 'فحص الطوارئ',
+    secReview: 'مراجعة الدكتور', secTriage: 'فحص الطوارئ', lDisposition: 'الصفحة قررت إيه',
     lAppointment: 'الموعد', lStory: 'بكلامه', noAppointment: 'مفيش موعد مكتوب',
     triageEmergency: 'اتحط عليه علامة طارئ', triageUrgent: 'اتحط عليه علامة محتاج رعاية النهاردة',
     triageNone: 'مفيش كلمة إنذار اتلقت في الكلام المكتوب', triageRoutine: 'مفيش تنبيه',
@@ -303,6 +304,20 @@ export function effectiveLevel(record) {
   const screened = (record && record.triage && record.triage.level) || 'routine';
   const assessed = (record && record.assessment && record.assessment.severity_class) || 'routine';
   return rank[assessed] > rank[screened] ? assessed : screened;
+}
+
+// The line under a disposition. A rule layer is not a clinician either, and the page says so
+// in the same place it says what it decided.
+function dispositionCaveat(level, code) {
+  const ar = code === 'ar';
+  if (level === 'routine') {
+    return ar
+      ? 'ده مش تشخيص. القايمة الثابتة مش بتمسك كل حاجة، ولو الحالة زادت أو قلقان، اطلب رعاية.'
+      : 'This is not a diagnosis. The fixed list cannot catch everything, and if it gets worse or you are worried, seek care.';
+  }
+  return ar
+    ? 'القرار ده مبني على الكلمات اللي كتبتها وعلى الأرقام اللي اخترتها، مش على فحص.'
+    : 'This is based on the words you wrote and the numbers you chose, not on an examination.';
 }
 
 export function triageBanner(record) {
@@ -679,14 +694,19 @@ export function renderCase(record, options = {}) {
     // The level the page actually acts on, so this card cannot say "needs care
     // today" under a banner that says emergency.
     const assessed = record.assessment ? effectiveLevel(record) : null;
+    // A case stored before the disposition existed still gets one, from the same rules the
+    // service runs, so the page never shows a screening with no answer attached to it.
+    const decided = record.disposition || disposition(record.intake || {}, record.triage);
     const disagreed = assessed && assessed !== record.triage.level && record.triage.level === 'routine';
     out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secTriage'))}</h2>
     <span class="hd-flag" data-flag="${record.triage.level === 'emergency' ? 'high' : record.triage.level === 'urgent' ? 'unknown' : 'normal'}">${esc(t('triage' + (record.triage.level || 'none').charAt(0).toUpperCase() + (record.triage.level || 'none').slice(1)))}</span></div>
     <dl class="kv hd-kv">${rows([
       [t('lScreened'), esc(when(record.triage.screened_at))],
       [t('lPatterns'), esc(matched.length ? matched.join(' · ') : t('triageNone'))],
+      decided ? [t('lDisposition'), esc(lang === 'ar' ? decided.reason.ar : decided.reason.en)] : null,
       disagreed ? [t('secAssessment'), esc(t('sevClass.' + assessed))] : null,
     ])}</dl>
+    ${decided ? `<p class="sub" data-disposition="${esc(decided.code)}">${esc(dispositionCaveat(decided.level, lang))}</p>` : ''}
     ${disagreed ? `<p class="sub">${esc(t('triageDisagreement'))}</p>` : ''}</section>`);
   }
 

@@ -4,7 +4,19 @@ import {
   scheduleMedicineRetry, sha256Hex, validateImages, validateIntake, validateLabs, fail, guard,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
+import { disposition } from './disposition.mjs';
 import { readStory } from './story-parse.mjs';
+
+// The line the page shows under the case. It is written here, in the language the page is
+// being read in, because it is the one sentence on a demonstration that says what did not
+// happen to the person's words: an Arabic page printing it in English was a defect of its own.
+const DEMO_NOTICE = {
+  en: 'Demonstration: this case was prepared and shown, and nothing was stored. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.',
+  ar: 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومفيش حاجة اتخزنت. مفيش معرّف للحالة، يعني مش هينفع تتفتح تاني، ولا دكتور يراجعها، ولا تتحذف، لأن مفيش حاجة تتحذف أصلًا.',
+};
+function demoNotice(lang) {
+  return lang === 'ar' ? DEMO_NOTICE.ar : DEMO_NOTICE.en;
+}
 
 // Create a case: validate, interpret the labs, resolve the medicines, store it.
 export async function onRequestPost({ request, env, waitUntil }) {
@@ -35,6 +47,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // once and forgotten.
     const story = intake.story || intake.main;
     const triage = screen(story, { age: intake.age });
+    // The step the page was missing: from the patterns and the numbers to a disposition with
+    // the sentence that produced it. Stored with the case so the clinician reads the same
+    // reason the person did.
+    const decided = disposition(intake, triage);
     const storyRead = readStory(story);
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
     // The case is the product; the medicine check is an addition. It runs with a
@@ -60,6 +76,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         status: 'demo',
         intake,
         triage,
+        disposition: decided,
         story_read: storyRead,
         labs,
         medicines: { rows: [], interactions: [], steps: [], timed_out: false, pending: false },
@@ -78,7 +95,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       return json({
         demo: true,
         persisted: false,
-        notice: 'Demonstration: this case was prepared and shown, and nothing was stored. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.',
+        notice: demoNotice(body.lang),
         case: publicCase(preview),
         summary: caseSummary(preview),
       });
@@ -109,6 +126,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       status: 'waiting',
       intake,
       triage,
+      disposition: decided,
       story_read: storyRead,
       labs,
       medicines: meds,

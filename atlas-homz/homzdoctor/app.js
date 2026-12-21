@@ -658,6 +658,9 @@ function payload() {
       worse: $('hd-worse').value, better: $('hd-better').value, symptoms: pressedAll($('hd-sym')),
       meds: $('hd-meds').value, allergies: $('hd-allergy').value, history: $('hd-history').value,
     },
+    // The page tells the service which language it is being read in, so the one line the
+    // service writes back - the demonstration notice - arrives in that language.
+    lang: ar ? 'ar' : 'en',
     labs: readLabs(),
     ...(canAttachPhotos() ? { images: state.photos.filter((photo) => !photo.existing) } : {}),
   };
