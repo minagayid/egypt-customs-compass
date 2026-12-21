@@ -751,7 +751,7 @@ PROJECTS['innovator']['notes'][1][1].append('Die Konzepte kommen nur auf Englisc
 # Innovator notes: the bullets the English list gained, and the two that still
 # described the old Crossref-only page.
 _inn_notes = PROJECTS['innovator']['notes']
-_inn_notes[0][1][0] = 'Durchsucht Crossref, OpenAlex, arXiv und DataCite aus einem Feld und zeigt die Trefferzahl jeder Quelle neben den angezeigten Ergebnissen.'
+_inn_notes[0][1][0] = 'Durchsucht Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar und Europe PMC aus einem Feld und zeigt die Trefferzahl jeder Quelle neben den angezeigten Ergebnissen.'
 _inn_sentence = 'Das Markieren von Einträgen kombiniert sie zu drei bis fünf Konzepten, jedes mit einer Zusammenfassung, einer geordneten Bausequenz und einem Verwendungssatz. Jedes Konzept nennt die Einträge, aus denen es stammt.'
 if len(_inn_notes[0][1]) == 4:
     _inn_notes[0][1][3] = _inn_sentence

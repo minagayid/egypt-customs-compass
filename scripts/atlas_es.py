@@ -750,7 +750,7 @@ PROJECTS['innovator']['notes'][1][1].append('Los conceptos vuelven solo en ingl√
 # Innovator notes: the bullets the English list gained, and the two that still
 # described the old Crossref-only page.
 _inn_notes = PROJECTS['innovator']['notes']
-_inn_notes[0][1][0] = 'Busca en Crossref, OpenAlex, arXiv y DataCite desde un solo campo y muestra los resultados que declara cada fuente.'
+_inn_notes[0][1][0] = 'Busca en Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar y Europe PMC desde un solo campo y muestra los resultados que declara cada fuente.'
 _inn_sentence = 'Marcar registros los combina en tres a cinco conceptos, cada uno con un resumen, una secuencia de montaje ordenada y una frase de uso. Cada concepto nombra los registros de los que sali√≥.'
 if len(_inn_notes[0][1]) == 4:
     _inn_notes[0][1][3] = _inn_sentence

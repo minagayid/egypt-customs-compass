@@ -749,7 +749,7 @@ PROJECTS['innovator']['notes'][1][1].append('概念只用英文返回，中文�
 # Innovator notes: the bullets the English list gained, and the two that still
 # described the old Crossref-only page.
 _inn_notes = PROJECTS['innovator']['notes']
-_inn_notes[0][1][0] = '通过一个输入框检索 Crossref、OpenAlex、arXiv 和 DataCite，并显示每个来源报告的匹配数量。'
+_inn_notes[0][1][0] = '通过一个输入框检索 Crossref、OpenAlex、arXiv、DataCite、Semantic Scholar 和 Europe PMC，并显示每个来源报告的匹配数量。'
 _inn_sentence = '勾选记录会把它们组合成三到五个概念，每个概念都有摘要、按顺序的装配步骤和用途说明，并注明它来自哪些记录。'
 if len(_inn_notes[0][1]) == 4:
     _inn_notes[0][1][3] = _inn_sentence

@@ -749,7 +749,7 @@ PROJECTS['innovator']['notes'][1][1].append('Les concepts reviennent uniquement 
 # Innovator notes: the bullets the English list gained, and the two that still
 # described the old Crossref-only page.
 _inn_notes = PROJECTS['innovator']['notes']
-_inn_notes[0][1][0] = 'Interroge Crossref, OpenAlex, arXiv et DataCite depuis un seul champ et affiche le nombre de résultats signalé par chaque source.'
+_inn_notes[0][1][0] = 'Interroge Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar et Europe PMC depuis un seul champ et affiche le nombre de résultats signalé par chaque source.'
 _inn_sentence = 'Cocher des notices les combine en trois à cinq concepts, chacun avec un résumé, une suite de montage ordonnée et une phrase d’usage. Chaque concept nomme les notices dont il vient.'
 if len(_inn_notes[0][1]) == 4:
     _inn_notes[0][1][3] = _inn_sentence

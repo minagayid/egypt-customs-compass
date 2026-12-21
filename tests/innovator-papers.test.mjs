@@ -524,6 +524,34 @@ test('a spent OpenAlex budget is covered by Semantic Scholar instead of thinning
   assert.equal(data.sources.find((s) => s.id === 'openalex').status, 'failed');
 });
 
+test('the two fallbacks are asked together, and both sets of records reach the page', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const asked = [];
+  const data = await searchPapers(validatePaperSearch({ query: 'dental implant guide' }), async (url) => {
+    asked.push(url.hostname);
+    if (url.hostname === 'api.openalex.org') return json({}, 429);
+    if (url.hostname === 'api.semanticscholar.org') return json({ total: 1, data: [{
+      title: 'Guided implant placement in resin', abstract: 'A printed guide placed the implant within 0.4 mm.',
+      year: 2024, publicationDate: '2024-03-02', venue: 'Clinical Oral Implants Research', citationCount: 4,
+      authors: [{ name: 'Hassan' }], externalIds: { DOI: '10.1000/s2side' }, publicationTypes: ['JournalArticle'],
+    }] });
+    if (url.hostname === 'www.ebi.ac.uk') return json({ hitCount: 1, resultList: { result: [{
+      doi: '10.1000/pmcside', title: 'A dental implant surgical guide printed for a single tooth',
+      pubYear: '2023', journalTitle: 'Journal of Dentistry', authorString: 'Nour B',
+      citedByCount: 2, abstractText: 'The guide was printed in resin and seated on the tooth.',
+    }] } });
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  });
+  assert.ok(asked.includes('api.semanticscholar.org') && asked.includes('www.ebi.ac.uk'),
+    'both fallbacks were asked, not one after the other');
+  assert.ok(data.rows.some((r) => r.doi === '10.1000/s2side'), 'the Semantic Scholar record is on the page');
+  assert.ok(data.rows.some((r) => r.doi === '10.1000/pmcside'), 'the Europe PMC record is on the page too, not only when the first refused');
+  assert.equal(data.sources.find((s) => s.id === 'europepmc').status, 'ok');
+  assert.equal(data.sources.find((s) => s.id === 'semanticscholar').status, 'ok');
+});
+
 test('a working OpenAlex means Semantic Scholar is never asked', async () => {
   const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   const asked = [];
@@ -539,6 +567,7 @@ test('a working OpenAlex means Semantic Scholar is never asked', async () => {
     return json({ data: [], meta: { total: 0 } });
   });
   assert.ok(!asked.includes('api.semanticscholar.org'), 'no fallback call when OpenAlex answered');
+  assert.ok(!asked.includes('www.ebi.ac.uk'), 'and Europe PMC is not called either');
   assert.equal(data.sources.some((s) => s.id === 'semanticscholar'), false);
   assert.equal(data.rows.length, 1);
 });

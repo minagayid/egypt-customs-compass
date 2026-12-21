@@ -627,8 +627,10 @@ async function semanticPage(params, fetcher) {
     data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 9000 });
   } catch (err) {
     if (err.reason !== 'rate_limited') throw err;
+    /* The second attempt is shorter than the first: Europe PMC is already being
+       asked beside this one, so a long retry here only adds to the page's wait. */
     await new Promise((r) => setTimeout(r, 1200));
-    data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 9000 });
+    data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 6000 });
   }
   if (!Array.isArray(data?.data)) throw upstreamError('invalid_response');
   const rows = data.data.map((r) => semanticRow(r, params)).filter(Boolean);
@@ -638,10 +640,11 @@ async function semanticPage(params, fetcher) {
 /* ---- Europe PMC, the second fallback --------------------------------------
    Semantic Scholar's keyless endpoint is shared by every unauthenticated caller
    in the world and answers 429 whenever that pool is busy, which is often. It is
-   still the better first fallback because its coverage is general, so it is tried
-   first and once more after a short wait. If it is still refusing, Europe PMC
-   answers a query with no key at all, and for a biomedical or dental question it
-   is the better index anyway. Both are only reached when OpenAlex gave nothing. */
+   still the better first fallback because its coverage is general, so it gets one
+   retry after a short wait. Europe PMC answers a query with no key at all and is
+   asked beside it rather than after it, so a refused pool costs a line on the page
+   and not the page's whole wait; for a biomedical or dental question it is the
+   better index anyway. Neither is reached while OpenAlex answers. */
 export function europePmcUrl({ query, page, perPage }) {
   const url = new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
   url.search = new URLSearchParams({
@@ -730,13 +733,18 @@ export async function searchPapers(params, fetcher = fetch) {
   const oaThin = oa.source.status !== 'ok' || oa.rows.length === 0;
   const extra = [];
   if (oaThin) {
-    const s2 = await runSource('semanticscholar', 'Semantic Scholar', () => semanticPage(params, fetcher));
-    extra.push(s2);
-    /* Still nothing usable? Europe PMC is asked too, and its line stays on the
-       answer whether it answered or not. */
-    if (s2.source.status !== 'ok' || s2.rows.length === 0) {
-      extra.push(await runSource('europepmc', 'Europe PMC', () => europePmcPage(params, fetcher)));
-    }
+    /* Both fallbacks are asked at the same moment, not one after the other. In
+       series their timeouts stacked on top of the registers' own time and the
+       page's twenty-second wait: on a day when both upstreams were refusing, a
+       reader waited out the whole queue to be told the page had not answered.
+       The trigger is unchanged - neither is asked while OpenAlex answers - and
+       only the waiting is shared. Each source's line stays on the answer whether
+       it answered or not, and both sets of records are merged when both do. */
+    const [s2, epmc] = await Promise.all([
+      runSource('semanticscholar', 'Semantic Scholar', () => semanticPage(params, fetcher)),
+      runSource('europepmc', 'Europe PMC', () => europePmcPage(params, fetcher)),
+    ]);
+    extra.push(s2, epmc);
   }
   const merged = mergeRows(cr.rows, oa.rows, ax.rows, dc.rows, ...extra.map((e) => e.rows));
   // Crossref and OpenAlex both carry records whose issued date sits decades ahead:

@@ -749,7 +749,7 @@ PROJECTS['innovator']['notes'][1][1].append('धारणाएँ केवल 
 # Innovator notes: the bullets the English list gained, and the two that still
 # described the old Crossref-only page.
 _inn_notes = PROJECTS['innovator']['notes']
-_inn_notes[0][1][0] = 'एक ही खोज से Crossref, OpenAlex, arXiv और DataCite के परिणाम मिलते हैं, और हर स्रोत की बताई संख्या दिखाई जाती है।'
+_inn_notes[0][1][0] = 'एक ही खोज से Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar और Europe PMC के परिणाम मिलते हैं, और हर स्रोत की बताई संख्या दिखाई जाती है।'
 _inn_sentence = 'रिकॉर्ड चुनने पर वे तीन से पाँच धारणाओं में जुड़ते हैं, हर एक में सार, क्रम में निर्माण के चरण और उपयोग का वाक्य। हर धारणा उन रिकॉर्ड का नाम लेती है जिनसे वह बनी।'
 if len(_inn_notes[0][1]) == 4:
     _inn_notes[0][1][3] = _inn_sentence

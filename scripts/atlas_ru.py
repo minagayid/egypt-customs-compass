@@ -749,7 +749,7 @@ PROJECTS['innovator']['notes'][1][1].append('Концепции возвраща
 # Innovator notes: the bullets the English list gained, and the two that still
 # described the old Crossref-only page.
 _inn_notes = PROJECTS['innovator']['notes']
-_inn_notes[0][1][0] = 'Ищет в Crossref, OpenAlex, arXiv и DataCite из одного поля и показывает число результатов, которое сообщает каждый источник.'
+_inn_notes[0][1][0] = 'Ищет в Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar и Europe PMC из одного поля и показывает число результатов, которое сообщает каждый источник.'
 _inn_sentence = 'Отметка записей объединяет их в три–пять концепций: у каждой аннотация, упорядоченная последовательность сборки и фраза о применении. Каждая концепция называет записи, из которых она собрана.'
 if len(_inn_notes[0][1]) == 4:
     _inn_notes[0][1][3] = _inn_sentence
