@@ -230,3 +230,15 @@ for(const [locale,row] of Object.entries(structureAltCopy)){
   copy[locale].structureAltDeposited=deposited;
   copy[locale].structureAltPredicted=predicted;
 }
+
+const seqTextCopy={
+ en:'This looks like text, not a sequence: it has spaces and its words are not the even blocks a pasted sequence comes in. Paste a nucleotide or protein sequence, or search UniProt for this text instead.',
+ ar:'يبدو هذا نصًا لا تسلسلًا: فيه مسافات وكلماته ليست الكتل المتساوية التي يأتي بها التسلسل المُلصَق. ألصق تسلسل نيوكليوتيدات أو بروتين، أو ابحث عن هذا النص في UniProt بدلًا من ذلك.',
+ fr:'Ceci ressemble à du texte, pas à une séquence : il contient des espaces et ses mots ne forment pas les blocs réguliers d’une séquence collée. Collez une séquence nucléotidique ou protéique, ou cherchez ce texte dans UniProt.',
+ es:'Esto parece texto, no una secuencia: tiene espacios y sus palabras no forman los bloques regulares de una secuencia pegada. Pegue una secuencia de nucleótidos o de proteína, o busque este texto en UniProt.',
+ de:'Das sieht nach Text aus, nicht nach einer Sequenz: Er enthält Leerzeichen und seine Wörter bilden nicht die gleichmäßigen Blöcke einer eingefügten Sequenz. Fügen Sie eine Nukleotid- oder Proteinsequenz ein oder suchen Sie diesen Text in UniProt.',
+ ru:'Похоже на текст, а не на последовательность: есть пробелы, и слова не образуют ровных блоков, в которых вставляют последовательность. Вставьте последовательность нуклеотидов или белка либо найдите этот текст в UniProt.',
+ hi:'यह पाठ जैसा लगता है, अनुक्रम नहीं: इसमें स्पेस हैं और शब्द चिपकाए गए अनुक्रम जैसे समान खंड नहीं बनाते। न्यूक्लियोटाइड या प्रोटीन अनुक्रम चिपकाएँ, या यह पाठ UniProt में खोजें।',
+ 'zh-hans':'这看起来是文本，不是序列：其中有空格，且词不是粘贴序列那样的等长区块。请粘贴核苷酸或蛋白质序列，或在 UniProt 中搜索这段文本。',
+};
+for(const [locale,row] of Object.entries(seqTextCopy))copy[locale].seqLooksLikeText=row;

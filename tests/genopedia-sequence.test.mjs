@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cleanSequence,detectKind,translate,reverseComplement,readingFrames,proteinProperties,buildIndex,findPeptide,analyseSequence} from '../atlas-genopedia/sequence.mjs';
+import {cleanSequence, detectKind, translate, reverseComplement, readingFrames, proteinProperties, buildIndex, findPeptide, analyseSequence, looksLikeText} from '../atlas-genopedia/sequence.mjs';
 
 const HBB='MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH';
 const CDS='ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGCTGCTGGTGGTCTACCCTTGGACCCAGAGGTTCTTTGAGTCCTTTGGGGATCTGTCCACTCCTGATGCTGTTATGGGCAACCCTAAGGTGAAGGCTCATGGCAAGAAAGTGCTCGGTGCCTTTAGTGATGGCCTGGCTCACCTGGACAACCTCAAGGGCACCTTTGCCACACTGAGTGAGCTGCACTGTGACAAGCTGCACGTGGATCCTGAGAACTTCAGGCTCCTGGGCAACGTGCTGGTCTGTGTGCTGGCCCATCATTTTGGCAAAGAATTCACCCCACCAGTGCAGGCTGCCTATCAGAAAGTGGTGGCTGGTGTGGCTAATGCCCTGGCCCACAAGTATCACTAA';
@@ -79,4 +79,12 @@ test('a protein input reports properties and the exact match, and a miss reports
   const miss=analyseSequence({sequence:'WWWWWWWWWWWWWWWWWWWW',kind:'protein',ref:{index}});
   assert.equal(miss.match.count,0);
   assert.equal(miss.props.length,20);
+});
+
+test('prose is refused as text, while a short peptide and a spaced sequence still work',()=>{
+  assert.equal(looksLikeText('zzzz nonsense qqq lorem ipsum'),true);
+  assert.equal(looksLikeText('this is not a sequence at all'),true);
+  assert.equal(looksLikeText('MKV'),false);
+  assert.equal(looksLikeText('MVHLTPEEKS AVTALWGKVN VDEVGGEALG KVLGAFSDGL'),false);
+  assert.equal(looksLikeText('ATGGTGCATCTGACTCCTGAGGAGAAGT'),false);
 });

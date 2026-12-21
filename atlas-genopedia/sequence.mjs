@@ -31,6 +31,19 @@ export function cleanSequence(raw){
 }
 
 /* Decide what the letters are, and say when the answer is an assumption. */
+/* Words, not a sequence: it has spaces, its tokens are not the even blocks a
+   pasted sequence arrives in, and it is short enough that a spaced sequence
+   would have been longer. "MKV" has no spaces, so a short peptide still works. */
+export function looksLikeText(raw){
+  const text=String(raw??'').trim();
+  if(!/\s/.test(text))return false;
+  const letters=text.replace(/[^A-Za-z]/g,'');
+  if(letters.length>=60)return false;
+  const tokens=text.split(/\s+/).map(t=>t.replace(/[^A-Za-z]/g,'')).filter(Boolean);
+  if(tokens.length<2)return false;
+  return !tokens.every(t=>t.length===tokens[0].length);
+}
+
 export function detectKind(sequence){
   if(!sequence)return {kind:'empty'};
   if(NUCLEOTIDE.test(sequence)&&sequence.length>=20){

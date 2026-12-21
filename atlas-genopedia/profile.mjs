@@ -1,6 +1,6 @@
 import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
-import {cleanSequence,detectKind,analyseSequence,buildIndex} from './sequence.mjs';
+import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex} from './sequence.mjs';
 const main=document.querySelector('main'), url=new URL(location.href);
 const initial=url.searchParams.get('protein')||'';
 main.classList.add('gp-viewer');
@@ -366,6 +366,7 @@ async function runAnalysis(){
   if(field)seq.text=field.value;
   const {sequence,dropped}=cleanSequence(seq.text);
   if(!sequence){seq.phase='empty';seq.result=null;render('seq-input');return;}
+  if(looksLikeText(seq.text)){seq.phase='textLike';seq.result=null;render('seq-input');return;}
   const kind=detectKind(sequence);
   if(kind.kind==='invalid'||kind.kind==='ambiguous'||kind.kind==='empty'){seq.phase=kind.kind;seq.result=null;seq.dropped=dropped;render('seq-input');return;}
   seq.phase='loading';seq.result=null;render('seq-status');
@@ -420,7 +421,9 @@ function sequencePanel(){
   const run=el('button',{id:'seq-run',type:'button'},val('seqRun'));
   run.onclick=()=>{void runAnalysis();};
   const status=el('p',{id:'seq-status',class:'note',role:'status',tabindex:'-1'});
-  if(seq.phase==='loading')status.textContent=val('seqLoading',{mb:'6.6'});
+  if(seq.phase==='textLike'){
+    status.replaceChildren(note(val('seqLooksLikeText'),'muted'),(()=>{const b=el('button',{type:'button'},val('seqForce'));b.onclick=()=>{void search(query,true,true);};return b;})());
+  }else if(seq.phase==='loading')status.textContent=val('seqLoading',{mb:'6.6'});
   else if(seq.phase==='failed')status.textContent=val('seqRefFailed');
   else if(seq.phase==='empty')status.textContent=val('seqEmpty');
   else if(seq.phase==='ambiguous')status.textContent=val('seqKindAmbiguous');
@@ -552,10 +555,10 @@ function render(focus){
     const widen=scope==='reviewed'&&['hasMatches','unavailable'].includes(unreviewedStatus)?el('button',{id:'widen-scope',type:'button'},val('widenScope')):null;
     if(widen)widen.onclick=()=>{scope='all';void search(query);};
     append(status,[note(val(text,annotated?{n:num(property.data.total??property.data.candidates.length),term:property.data.term.name}:{}),'muted'),widen,annotated?null:(query?uniSearch(mapping??query):null)]);
-  }else if(phase==='sequenceInput'){
+  }else if(phase==='sequenceInput'||phase==='textLike'){
     const force=el('button',{type:'button',id:'force-search'},val('seqForce'));
     force.onclick=()=>{void search(query,true,true);};
-    append(status,[note(val('seqRedirect'),'muted'),force]);
+    append(status,[note(val(phase==='textLike'?'seqLooksLikeText':'seqRedirect'),'muted'),force]);
   }else if(!['idle','choose','profile'].includes(phase)){
     const retry=['failed','limited'].includes(phase)?el('button',{type:'button'},val('retry')):null;
     if(retry)retry.onclick=()=>{void search(query);};
