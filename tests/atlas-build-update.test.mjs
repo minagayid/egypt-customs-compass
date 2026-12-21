@@ -59,3 +59,9 @@ test('the build writes the token the check reads, and never lets it be cached', 
   assert.match(build, /z\.writestr\('version\.json', json\.dumps\(\{'build': version\}\)\)/);
   assert.match(build, /\/version\.json\n  Cache-Control: no-store/);
 });
+
+test('the Arabic install index lands on the Arabic download index, not on a 404', () => {
+  const build = fs.readFileSync(new URL('../scripts/build-atlas.py', import.meta.url), 'utf8');
+  assert.match(build, /\/ar\/install\/   \/ar\/download\/   301/, 'the Arabic install path redirects');
+  assert.match(build, /\/install\/   \/download\/   301/, 'and the English one still does');
+});

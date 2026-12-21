@@ -185,7 +185,10 @@ REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 # sits beside it and at the project's own route, and /download/ is the index. The two
 # rules that closed this path when the demos were the whole product are gone, so the
 # pages this build writes are reachable instead of being redirected to the homepage.
+# The index exists at the root and in Arabic, and nowhere else: a reader who guesses
+# /ar/install/ after seeing /install/ should land on the Arabic index, not on a 404.
 /install/   /download/   301
+/ar/install/   /ar/download/   301
 
 # The site ships six languages: English at the root, Arabic under /ar/,
 # Spanish under /es/, German under /de/, French under /fr/ and Russian under
