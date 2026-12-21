@@ -2704,6 +2704,10 @@
       askSay(message, state || 'warn');
     }
   }
+  /* The markets whose engine reads a description and answers with the rate their own schedule
+     prints. Kept beside the ask path because it is a property of the engine, not of the copy. */
+  var WORDS_MARKETS = ['GB', 'CA'];
+
   function askSubmit(inputOverride, stamp) {
     if (!askEl) return;
     if (stamp && (repriceGate !== stamp || stamp.market !== marketGen)) return;
@@ -2734,6 +2738,38 @@
         if (askBox) askBox.hidden = true;
         askSay(fmt(L('ask_other_code', ''), { country: country }), 'ok');
         lookupStore(true);
+        return;
+      }
+      /* Two of the markets read words in the engine: the United Kingdom and Canada, each from
+         its own headings and its own chapters. Their answer is the rate the line publishes and
+         no total, because the taxes they add at import vary by place, so nothing here needs an
+         amount or a currency. Every other market still says plainly that words are read for
+         Egypt only, rather than refusing in words that read like a fault. */
+      if (WORDS_MARKETS.indexOf(String(mode).toUpperCase()) !== -1) {
+        askClear();
+        askSay(L('ask_reading', 'Reading it\u2026'), 'reading');
+        var wseq = ++askSeq;
+        var wmarket = marketGen;
+        fetch('/api/customs/estimate', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ input: text, kind: 'text', jurisdiction: mode })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          if (wseq !== askSeq || wmarket !== marketGen) return;
+          if (j && j.ok) { askRender(j, false); return; }
+          var werr = (j && j.error) || {};
+          if (askBox) askBox.hidden = false;
+          askClear();
+          if (werr.code === 'no_match' || werr.code === 'empty' || werr.code === 'too_long') {
+            clearLine();
+            invalidateMoney(L('ask_noanswer', '')); return;
+          }
+          clearLine();
+          invalidateMoney(failureSentence(werr));
+        }).catch(function () {
+          if (wseq !== askSeq || wmarket !== marketGen) return;
+          clearLine(); invalidateMoney(L('ask_offline', ''));
+        });
         return;
       }
       invalidateMoney(fmt(L('ask_other_words', ''), { country: country }));

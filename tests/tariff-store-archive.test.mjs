@@ -14,9 +14,9 @@ const script = path.join(root, 'scripts', 'tariff-store-archive.py');
 
 test('both large stores are committed as one archive each, and both unpack verifiably', () => {
   for (const name of ['gb', 'ca']) {
-    const archive = path.join(root, 'data', 'tariffs', `${name}.tar.gz`);
-    assert.ok(fs.existsSync(archive), `${name}.tar.gz is not in the tree`);
-    assert.ok(fs.statSync(archive).size < 12 * 1024 * 1024, `${name}.tar.gz is too large to travel`);
+    const archive = path.join(root, 'data', 'tariffs', `${name}.tar.xz`);
+    assert.ok(fs.existsSync(archive), `${name}.tar.xz is not in the tree`);
+    assert.ok(fs.statSync(archive).size < 12 * 1024 * 1024, `${name}.tar.xz is too large to travel`);
   }
   const out = execFileSync('python3', [script, '--check'], { cwd: root, encoding: 'utf8' });
   assert.match(out, /gb: verified \d+ rows/);
@@ -45,9 +45,9 @@ m.pack('ca')
 # only source left, exactly as it is on a fresh clone.
 import io, shutil, tarfile
 src = m.archive_path('ca')
-with tarfile.open(src, 'r:gz') as tar:
+with tarfile.open(src, 'r:xz') as tar:
     items = [(i.name, tar.extractfile(i).read()) for i in tar.getmembers() if i.isfile()]
-with tarfile.open(src, 'w:gz') as tar:
+with tarfile.open(src, 'w:xz') as tar:
     for name, data in items:
         if name == 'chapters/ch-01.json':
             data = data.replace(b'0101', b'0102')
@@ -75,7 +75,7 @@ m.unpack('gb')
 `;
   const result = spawnSync('python3', ['-c', py], { encoding: 'utf8' });
   assert.notEqual(result.returncode, 0);
-  assert.match(`${result.stdout || ''}${result.stderr || ''}`, /gb\.tar\.gz is missing/);
+  assert.match(`${result.stdout || ''}${result.stderr || ''}`, /gb\.tar\.xz is missing/);
 });
 
 test('the manifest names the preferential file per chapter, and only where there is one', () => {
@@ -84,11 +84,17 @@ test('the manifest names the preferential file per chapter, and only where there
   for (const id of ['GB', 'CA']) {
     const pref = byId[id].preferential || {};
     assert.ok(Object.keys(pref).length > 50, `${id} should carry preferential files per chapter`);
-    for (const [chapter, file] of Object.entries(pref)) {
-      assert.equal(file, `ch-${chapter}.pref.json`);
-      assert.ok(fs.existsSync(path.join(root, 'data', 'tariffs', byId[id].path, 'chapters', file)),
-        `${id} ${file} is named in the manifest but not on disk`);
+    let files = 0;
+    for (const [chapter, agreements] of Object.entries(pref)) {
+      for (const [slug, spec] of Object.entries(agreements)) {
+        assert.match(spec.file, new RegExp(`^ch-${chapter}\\.pref-${slug}\\.json$`));
+        const onDisk = path.join(root, 'data', 'tariffs', byId[id].path, 'chapters', spec.file);
+        assert.ok(fs.existsSync(onDisk), `${id} ${spec.file} is named in the manifest but not on disk`);
+        assert.ok(fs.statSync(onDisk).size < 25 * 1024 * 1024, `${spec.file} is over the static-host limit`);
+        files += 1;
+      }
     }
+    assert.ok(files > 500, `${id} should carry one file per agreement, not one per chapter`);
   }
   for (const id of ['EG', 'AU', 'US', 'EU']) {
     assert.deepEqual(byId[id].preferential || {}, {}, `${id} keeps its single-file store`);
