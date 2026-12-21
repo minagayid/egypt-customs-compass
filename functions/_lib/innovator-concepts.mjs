@@ -25,9 +25,13 @@ import { imagePrompt, seedFor } from './innovator-image.mjs';
    named in the answer, so a refusal says which model wrote nothing rather than
    hiding behind one word. All of them are Workers AI's free allocation. */
 export const CONCEPT_MODELS = [
+  /* First because it is the one measured writing concepts that pass the source
+     check: at 10:11 it produced two on the same records. It gets the 45 second
+     first slot. The flash model answers but writes an empty list; the others have
+     not answered yet. */
+  '@cf/qwen/qwen2.5-coder-32b-instruct',
   '@cf/zai-org/glm-4.7-flash',
   '@cf/meta/llama-3.1-8b-instruct',
-  '@cf/qwen/qwen2.5-coder-32b-instruct',
   '@cf/mistralai/mistral-small-3.1-24b-instruct',
 ];
 export const CONCEPT_MODEL = CONCEPT_MODELS[0];
