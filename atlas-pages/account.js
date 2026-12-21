@@ -178,6 +178,8 @@
       org: $('up-org').value.trim(),
       password: $('up-pass').value,
     };
+    // Only DentaLoop asks this, and only it sends it: everywhere else the account has one kind.
+    if ($('up-role')) body.role = $('up-role').value;
     if (!body.email) return say(S.err_email);
     if (body.password.length < 10) return say(S.err_password);
     var button = this.querySelector('button[type=submit]');
