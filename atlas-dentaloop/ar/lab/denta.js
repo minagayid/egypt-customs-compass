@@ -292,7 +292,10 @@ function loSummaryText(){
  // unconfirmed order gets printed and sent. The first line says which it is.
  L.push(loIsClean()?t.text(st.lang,'lo_confirmed'):t.text(st.lang,'lo_draft'));
  function l(k,v){L.push(t.text(st.lang,k)+': '+v)}
- l('lo_case',o.id);
+ // Once the case is filed, the reference the lab can look up is the server's. The local
+ // id is a draft id: it is generated in this tab and the store has never seen it, so a card
+ // that keeps printing it sends people to a reference nobody can find.
+ l('lo_case',o.reference||o.id);
  l('lo_dentist',o.dentist);l('lo_practice',o.practice);l('lo_contact',o.contact);
  l('lo_lab',o.lab);
  l('lo_sent',o.sent);l('lo_due',o.due);
@@ -323,7 +326,7 @@ function loSection(){
  // The document that leaves the building names the product as well as itself, so a
  // printed order is identifiable as a DentaLoop order.
  var h='<section id="lo-print"><h2>'+esc('DentaLoop · '+lt('lab_order'))+'</h2><div id="printdoc" aria-hidden="true"></div>';
- h+='<p class="d-meta"><b>'+esc(o.id)+'</b> · '+esc(lt('lo_case_note'))+'</p>';
+ h+='<p class="d-meta"><b>'+esc(o.reference||o.id)+'</b> · '+esc(lt('lo_case_note'))+'</p>';
  var privacy=privacyText();
  h+='<p class="d-meta" id="lo-storage-note">'+esc(privacy[0])+'</p>';
  if(hasOldDraft())h+='<p class="d-meta">'+esc(privacy[1])+'</p><button type="button" class="d-btn sec" id="lo-clear-old">'+esc(privacy[2])+'</button><p class="d-w" id="lo-clear-old-error" role="status"></p>';
