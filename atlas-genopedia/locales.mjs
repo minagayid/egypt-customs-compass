@@ -112,6 +112,23 @@ for(const [locale,row] of Object.entries(anatomyCopy)){
   Object.assign(copy[locale],Object.fromEntries(anatomyKeys.map((k,i)=>[k,values[i]])));
 }
 
+const structuresCopy={
+ en:'Structures this record links|{n} deposited entries ({methods})|Showing {n} of {total}|Show more entries|Also linked: {list}|Listed from the record\'s own cross-references. Only the entry marked drawn here is plotted on this page.|drawn here|This record links no structure source.',
+ ar:'الهياكل التي يربطها هذا السجل|{n} مدخلًا مُودَعًا ({methods})|عرض {n} من {total}|عرض المزيد من المدخلات|مرتبط أيضًا: {list}|مأخوذة من إحالات السجل نفسه. المدخل المعلَّم «مرسوم هنا» فقط هو ما يُرسم في هذه الصفحة.|مرسوم هنا|هذا السجل لا يربط أي مصدر هياكل.',
+ fr:'Structures liées à cette fiche|{n} entrées déposées ({methods})|Affichage de {n} sur {total}|Afficher plus d’entrées|Également lié : {list}|Tirées des références croisées de la fiche elle-même. Seule l’entrée marquée « tracée ici » est dessinée sur cette page.|tracée ici|Cette fiche ne lie aucune source de structure.',
+ es:'Estructuras que enlaza este registro|{n} entradas depositadas ({methods})|Mostrando {n} de {total}|Mostrar más entradas|También enlazado: {list}|Tomadas de las referencias cruzadas del propio registro. Solo la entrada marcada como dibujada aquí se representa en esta página.|dibujada aquí|Este registro no enlaza ninguna fuente de estructura.',
+ de:'Strukturen, die dieser Eintrag verlinkt|{n} hinterlegte Einträge ({methods})|{n} von {total} angezeigt|Weitere Einträge anzeigen|Ebenfalls verlinkt: {list}|Aus den Querverweisen des Eintrags selbst. Nur der hier als gezeichnet markierte Eintrag wird auf dieser Seite dargestellt.|hier gezeichnet|Dieser Eintrag verlinkt keine Strukturquelle.',
+ ru:'Структуры, на которые ссылается запись|{n} депонированных записей ({methods})|Показано {n} из {total}|Показать больше записей|Также связано: {list}|Взято из перекрёстных ссылок самой записи. На этой странице нарисована только запись с пометкой «нарисовано здесь».|нарисовано здесь|Эта запись не ссылается ни на один источник структур.',
+ hi:'इस रिकॉर्ड से जुड़ी संरचनाएँ|{n} जमा प्रविष्टियाँ ({methods})|{total} में से {n} दिखाई जा रही हैं|और प्रविष्टियाँ दिखाएँ|यह भी जुड़ा है: {list}|रिकॉर्ड के अपने क्रॉस-रेफ़रेंस से। इस पृष्ठ पर केवल «यहाँ बनाई गई» चिह्नित प्रविष्टि ही खींची गई है।|यहाँ बनाई गई|यह रिकॉर्ड किसी संरचना स्रोत से नहीं जुड़ा है।',
+ 'zh-hans':'该记录关联的结构|{n} 条已存缴条目（{methods}）|显示第 {n} 条，共 {total} 条|显示更多条目|同时关联：{list}|取自该记录自身的交叉引用。本页只绘制标注为“此处绘制”的那一条。|此处绘制|该记录未关联任何结构来源。',
+};
+const structuresKeys='structuresTitle structuresCount structuresShowing structuresMore structuresOther structuresNote structuresDrawn structuresNone'.split(' ');
+for(const [locale,row] of Object.entries(structuresCopy)){
+  const values=row.split('|');
+  if(values.length!==structuresKeys.length)throw new Error(`structures copy: ${locale} has ${values.length} of ${structuresKeys.length}`);
+  Object.assign(copy[locale],Object.fromEntries(structuresKeys.map((k,i)=>[k,values[i]])));
+}
+
 /* Property search: the answer to "what does this protein do", kept separate
    from the answer to "what is this protein called". */
 const propertyCopy={

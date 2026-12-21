@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler, cleanQuery, readGenbank, createNcbiGate} from '../lib/service.mjs';
+import {createHandler, cleanQuery, readGenbank, createNcbiGate, inventory} from '../lib/service.mjs';
 import gateWorker,{NcbiGate} from '../ops/ncbi-gate/worker.mjs';
 import {copy,languages} from '../atlas-genopedia/locales.mjs';
 const r=q=>new Request(`https://local.invalid/api/genopedia?${q}`);
@@ -171,3 +171,21 @@ test('UniProt 429 carries Retry-After and opens a circuit without retrying',asyn
   res=await fn(r('q=FTL'));assert.equal(res.status,429);assert.equal(n,1);
 });
 
+test('structure inventory counts every source the record links, without inventing one',()=>{
+  const refs=[
+    {database:'PDB',id:'1A00',properties:[{key:'Method',value:'X-ray'},{key:'Resolution',value:'2.00 A'},{key:'Chains',value:'B/D=2-147'}]},
+    {database:'PDB',id:'2DN1',properties:[{key:'Method',value:'X-ray'},{key:'Resolution',value:'-'},{key:'Chains',value:'A/B=1-141'}]},
+    {database:'PDB',id:'BADID',properties:[]},
+    {database:'EMDB',id:'EMD-1234',properties:[]},
+    {database:'AlphaFoldDB',id:'AF-P68871-F1',properties:[]},
+    {database:'GeneID',id:'3043',properties:[]}
+  ];
+  const inv=inventory(refs);
+  assert.equal(inv.pdb.total,2);
+  assert.deepEqual(inv.pdb.entries.map(e=>e.id),['1A00','2DN1']);
+  assert.deepEqual(inv.pdb.methods,{'X-ray':2});
+  assert.equal(inv.pdb.entries[1].resolution,null);
+  assert.deepEqual(inv.others,[{source:'EMDB',count:1},{source:'AlphaFold DB',count:1}]);
+  assert.equal(inventory([]).pdb.total,0);
+  assert.deepEqual(inventory([]).others,[]);
+});

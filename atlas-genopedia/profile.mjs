@@ -245,13 +245,40 @@ function choice(p){
   const button=el('button',{type:'button',id:`result-${p.id}`},code(p.name),meta,label);
   button.onclick=()=>{void select(p.id);};return button;
 }
+/* Every structure source the record links, with the count, so a reader can see
+   that the one plotted entry is one of many rather than "the" structure. */
+function structures(x){
+  const inv=x.structures;if(!inv)return null;
+  const pdb=inv.pdb??{total:0,methods:{},entries:[]},others=inv.others??[];
+  if(!pdb.total&&!others.length)return null;
+  const wrap=el('div',{class:'structures'});
+  append(wrap,[el('h3',{},val('structuresTitle'))]);
+  if(pdb.total){
+    const breakdown=Object.entries(pdb.methods).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`${m} ${num(n)}`).join(' · ');
+    append(wrap,[el('p',{class:'anatomy-sub'},val('structuresCount',{n:num(pdb.total),methods:breakdown}))]);
+    const list=el('ol',{class:'exon-list'}),shown=el('p',{class:'note'});
+    const PAGE=8;let n=0;
+    const add=()=>{
+      for(const e of pdb.entries.slice(n,n+PAGE)){
+        list.append(el('li',{},rcsb(e.id)??code(e.id),e.method?[' · ',e.method]:null,e.resolution?[' · ',code(e.resolution.replace(/^([\d.]+) A$/,'$1 \u00c5'))]:null,e.chains?[' · ',code(e.chains)]:null,e.id===x.drawnId?[' ',el('span',{class:'tag'},val('structuresDrawn'))]:null));
+        n+=1;
+      }
+      shown.textContent=val('structuresShowing',{n:num(n),total:num(pdb.total)});
+    };
+    add();
+    append(wrap,[list,shown]);
+    if(n<pdb.total){const more=el('button',{type:'button'},val('structuresMore'));more.onclick=()=>{add();if(n>=pdb.total)more.remove();};append(wrap,[more]);}
+  } else append(wrap,[note(val('structuresNone'))]);
+  if(others.length)append(wrap,[el('p',{class:'anatomy-sub'},val('structuresOther',{list:others.map(o=>`${o.source} ${num(o.count)}`).join(' · ')}))]);
+  return append(wrap,[note(val('structuresNote'))]);
+}
 function proteinView(p){
   const heading=el('h2',{id:'protein-title',tabindex:'-1'},code(p.name));
   const seq=sequenceDisclosure(p);
   return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`))),seq,
     p.experimental.status==='ok'||p.predicted.status==='ok'?controls():null,
     el('div',{class:'duo'},experimental(p.experimental),predicted(p.predicted,p.id)),
-    p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,transcript(p.rna,p));
+    p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p));
 }
 function research(){
   const body=section(val('research'),note(val('researchInfo'),'muted'),note(val('researchEvidencePending')),note(val('limit')));
