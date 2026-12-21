@@ -1050,7 +1050,7 @@ function mount(root) {
   for (const el of [gapEl, thickEl, tiltEl]) el.addEventListener('input', design);
   if (kindEl) kindEl.addEventListener('change', design);
   dl.addEventListener('click', () => {
-    if (!crownData) return;
+    if (!crownData || !crownData.manifold) return;
     const buf = toSTL(crownData.pos, crownData.idx);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([buf], { type: 'model/stl' }));

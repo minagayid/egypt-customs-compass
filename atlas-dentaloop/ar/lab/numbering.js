@@ -96,6 +96,7 @@ const COPY = {
     credit: 'Real prepared specimen, uncropped: tooth 36 with 35 and 37, so the numbers describe the whole strip. He et al. 2026, figshare 34067511, CC BY 4.0.',
     dlwarn: 'This STL is a demonstration shape, not a manufacturing file. Do not mill it and do not use it on a patient.',
     dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.',
+    notSolid: 'This design does not close into a solid: a surface is missing or the mesh folds back on itself, so there is nothing to export.',
     failed: 'That file could not be read. Export the prepared tooth as STL or OBJ and try again.',
     none: 'No scan yet. Open one, or use the worked example.',
     label: 'Prepared tooth with the designed crown',
@@ -116,6 +117,7 @@ const COPY = {
     credit: 'عينة حقيقية غير مقصوصة: السن 36 مع 35 و37، فالقياسات بتوصف الشريحة كلها. He et al. 2026، figshare 34067511، رخصة CC BY 4.0.',
     dlwarn: 'ملف STL ده شكل للعرض، مش ملف تصنيع. ما تفرمهوش وما تستخدمهوش على مريض.',
     dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.',
+    notSolid: 'التصميم ده مش بيقفل جسم مصمت: في وش ناقص أو الشبكة بتترجع على نفسها، فمفيش حاجة تتنزّل.',
     failed: 'تعذّرت قراءة الملف. صدّر السن المحضّر بصيغة STL أو OBJ وحاول مرة أخرى.',
     none: 'لا يوجد سكان بعد. افتح ملفاً أو استخدم المثال.',
     label: 'سن محضّر مع التاج المصمم',
@@ -452,11 +454,97 @@ function compact(scan) {
   return { pos, idx };
 }
 
+function snapAxis(pos) {
+  let cy = 0, n = 0;
+  for (let i = 0; i < pos.length; i += 3) if (Math.hypot(pos[i], pos[i + 2]) < 0.05) { cy += pos[i + 1]; n++; }
+  if (!n) return pos;
+  cy /= n;
+  for (let i = 0; i < pos.length; i += 3) if (Math.hypot(pos[i], pos[i + 2]) < 0.05) { pos[i] = 0; pos[i + 1] = cy; pos[i + 2] = 0; }
+  return pos;
+}
+const FAN_CAP = 64;
+function solidTopology(pos, idx) {
+  const map = new Map(), canon = new Int32Array(pos.length / 3);
+  for (let i = 0; i < pos.length / 3; i++) {
+    const k = `${Math.round(pos[i * 3] * 1e4)}:${Math.round(pos[i * 3 + 1] * 1e4)}:${Math.round(pos[i * 3 + 2] * 1e4)}`;
+    let c = map.get(k);
+    if (c === undefined) { c = map.size; map.set(k, c); }
+    canon[i] = c;
+  }
+  const tris = [];
+  for (let i = 0; i < idx.length; i += 3) tris.push([canon[idx[i]], canon[idx[i + 1]], canon[idx[i + 2]]]);
+  const use = new Map();
+  for (const t of tris) {
+    for (let k = 0; k < 3; k++) {
+      const a = t[k], b = t[(k + 1) % 3];
+      const key = a < b ? a + ':' + b : b + ':' + a;
+      use.set(key, (use.get(key) || 0) + 1);
+    }
+  }
+  let boundary = 0, overShared = 0;
+  for (const n of use.values()) { if (n === 1) boundary++; else if (n > 2) overShared++; }
+
+  /* A reversed duplicate is a fold: the same three vertices twice, wound opposite ways. Every
+     edge still has two uses, so the edge pairing above says nothing about it, and a mill reads
+     it as a wall of no thickness. */
+  const byTriple = new Map();
+  let reversed = 0;
+  for (const t of tris) {
+    const sorted = [...t].sort((x, y) => x - y).join(':');
+    const order = t.join(':');
+    const seen = byTriple.get(sorted);
+    if (seen === undefined) byTriple.set(sorted, order);
+    else if (seen !== order) reversed++;
+  }
+
+  /* The triangles around a vertex must form one closed ring. Two rings at one vertex are two
+     shells joined at a point, which cannot be made; a ring that does not close is non-manifold
+     in another way. Both pass the edge checks, so they are counted here. */
+  const around = new Map();
+  tris.forEach((t, n) => { for (const v of t) { if (!around.has(v)) around.set(v, []); around.get(v).push(n); } });
+  let splitVertices = 0, openFans = 0, bigFans = 0;
+  for (const [v, list] of around) {
+    const parent = new Map(list.map((n) => [n, n]));
+    const find = (n) => { while (parent.get(n) !== n) { parent.set(n, parent.get(parent.get(n))); n = parent.get(n); } return n; };
+    /* Two triangles are neighbours at this vertex when they share an edge that runs through it.
+       The edge is kept as a list: both of its triangles live in it, and the pair has to be
+       visible from either side. */
+    const edgeTo = new Map();
+    const edgeOf = (t, n) => {
+      const pairs = [];
+      for (let k = 0; k < 3; k++) {
+        const a = t[k], b = t[(k + 1) % 3];
+        if (a === v && b !== v) pairs.push(b);
+        else if (b === v && a !== v) pairs.push(a);
+      }
+      return pairs;
+    };
+    for (const n of list) {
+      for (const other of edgeOf(tris[n], n)) {
+        const key = v + ':' + other;
+        if (!edgeTo.has(key)) edgeTo.set(key, []);
+        edgeTo.get(key).push(n);
+      }
+    }
+    for (const list2 of edgeTo.values()) if (list2.length === 2) parent.set(find(list2[0]), find(list2[1]));
+    if (new Set(list.map(find)).size > 1) { splitVertices++; continue; }
+    if (list.length > FAN_CAP) bigFans++;
+    let broken = false;
+    for (const n of list) {
+      const neighbours = new Set();
+      for (const other of edgeOf(tris[n], n)) for (const m of edgeTo.get(v + ':' + other)) if (m !== n) neighbours.add(m);
+      if (neighbours.size !== 2) { broken = true; break; }
+    }
+    if (broken) openFans++;
+  }
+  return { boundary, overShared, reversed, splitVertices, openFans, bigFans, fanCap: FAN_CAP };
+}
+
 function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
   const { pos, idx } = compact(scanIn);
   const nor = vertexNormals(pos, idx);
-  const inner = offset(pos, nor, gap);
-  const outer = addAnatomy(offset(pos, nor, gap + wall), idx, kind);
+  const inner = snapAxis(offset(pos, nor, gap));
+  const outer = snapAxis(addAnatomy(offset(pos, nor, gap + wall), idx, kind));
   const loops = boundaryLoops(idx);
   const margin = loops.reduce((s, loop) => {
     let p = 0;
@@ -490,7 +578,7 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
   // Both surfaces are wound outward, so each is closed with a forward cap and the
   // material is the difference of the two enclosed solids.
   const vOuter = volOf(outer, false), vInner = volOf(inner, false);
-  const crownVolume = Math.max(0, vOuter - vInner);
+  let crownVolume = Math.max(0, vOuter - vInner);
 
   // the solid to draw and to export: outer surface, inner surface reversed, rim at the margin
   const outPos = [], outIdx = [];
@@ -504,6 +592,20 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
       outIdx.push(bo + a, bi + a, bi + b, bo + a, bi + b, bo + b);
     }
   }
+  // Snapping the apex leaves triangles that ran to the old ring points with no area. They are
+  // not surface, they are the fan folding onto itself, and a file with them is closed but not
+  // manifold. Dropping them changes no vertex.
+  const keyOf = (v) => `${Math.round(outPos[v * 3] * 1e5)}:${Math.round(outPos[v * 3 + 1] * 1e5)}:${Math.round(outPos[v * 3 + 2] * 1e5)}`;
+  const kept = [];
+  for (let i = 0; i < outIdx.length; i += 3) {
+    const ka = keyOf(outIdx[i]), kb = keyOf(outIdx[i + 1]), kc = keyOf(outIdx[i + 2]);
+    if (ka === kb || kb === kc || ka === kc) continue;
+    kept.push(outIdx[i], outIdx[i + 1], outIdx[i + 2]);
+  }
+  const solid = new Uint32Array(kept);
+  // the material is measured from the file that is exported, one mesh and one number
+  crownVolume = enclosedVolume(new Float32Array(outPos), solid);
+  const topo = solidTopology(outPos, solid);
   // contacts: how close the designed crown comes to the rest of the scan
   let mesial = Infinity, distal = Infinity;
   if (others && others.length) {
@@ -521,9 +623,14 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
     }
   }
   return {
-    pos: new Float32Array(outPos), idx: new Uint32Array(outIdx), mesial, distal,
+    pos: new Float32Array(outPos), idx: solid, mesial, distal,
     inner, outer, nor, loops,
-    margin, crownVolume, area: areaOf(outer, idx)
+    margin, crownVolume, area: areaOf(outer, idx),
+    boundaryEdges: topo.boundary, overSharedEdges: topo.overShared,
+    reversedFaces: topo.reversed, splitVertices: topo.splitVertices,
+    openFans: topo.openFans, bigFans: topo.bigFans, fanCap: topo.fanCap,
+    manifold: topo.boundary === 0 && topo.overShared === 0 && topo.reversed === 0 &&
+      topo.splitVertices === 0 && topo.openFans === 0 && topo.bigFans === 0
   };
 }
 
@@ -746,6 +853,14 @@ function mount(root) {
       [t.distal, contact(crownData.distal)],
       [t.anatomy, t.generated + (kindEl && kindEl.value === 'auto' ? ' · ' + ({ molar: t.molar, premolar: t.premolar, anterior: t.anterior })[kind] : '')]
     ]);
+    if (!crownData.manifold) {
+      rows([]);
+      tag.innerHTML = '';
+      status.textContent = t.notSolid;
+      dl.disabled = true;
+      apply();
+      return;
+    }
     tag.innerHTML = `${t.label}`;
     status.textContent = t.ready;
     dl.disabled = false;
@@ -823,7 +938,7 @@ function mount(root) {
   for (const el of [gapEl, thickEl, tiltEl]) el.addEventListener('input', design);
   if (kindEl) kindEl.addEventListener('change', design);
   dl.addEventListener('click', () => {
-    if (!crownData) return;
+    if (!crownData || !crownData.manifold) return;
     const buf = toSTL(crownData.pos, crownData.idx);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([buf], { type: 'model/stl' }));
