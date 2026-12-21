@@ -28,7 +28,7 @@ const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
  * between catching a sentence and missing it.
  */
 export function normalize(value) {
-  return String(value == null ? '' : value)
+  const text = String(value == null ? '' : value)
     .toLowerCase()
     .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا')
@@ -39,6 +39,18 @@ export function normalize(value) {
     .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
+  // Arabic glues "and" onto the next word, and that is how people type it: «ومش قادر
+  // افتح بقي», «ومفيش ورم», «ومقفول». The table is written with the word standing on
+  // its own, so a glued conjunction made the whole phrase miss: "ورم في وشي ومش قادر
+  // افتح بقي" came back routine while the English sentence with the same meaning
+  // fired. Splitting it on both sides, text and phrase, keeps them seeing the same
+  // tokens; leaving it glued means the loudest Arabic sentence on the page is silent.
+  return text
+    .split(' ')
+    .map((word) => (word.length >= 3 && word.startsWith('و') && /[\u0621-\u064a]/.test(word[1])
+      ? 'و ' + word.slice(1)
+      : word))
+    .join(' ');
 }
 
 // Phrases are written the way a person writes them and normalized here, so the
@@ -52,6 +64,111 @@ const p = (list) => list.map(normalize).filter(Boolean);
  * emergency next to breathlessness.
  */
 export const RULES = [
+  // ---------------------------------------------------------------- dental
+  // The list had no dental content at all. A mutation audit sent six dental cases to the
+  // served page and five came back routine with no pattern matched: a spreading facial
+  // infection with a fever, swelling under the jaw with trismus, bleeding after an
+  // extraction that would not stop, a knocked-out front tooth, and a throbbing molar.
+  // A dental product that calls a spreading dental infection routine is worse than one that
+  // abstains, because it looks like an answer.
+  //
+  // Two rules of the house apply here as everywhere: the pattern is words, not a diagnosis,
+  // and it only ever escalates.
+  {
+    id: 'dental-airway',
+    level: 'emergency',
+    groups: [
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
+      ['مش قادر أتنفس', 'ضيق نفس', 'مش قادر أبلع', 'صعوبة في البلع', 'البلع صعب', 'مش قادر أفتح بقي', 'بقي مقفول', 'مقفول بقي', 'بقي مش بيفتح', 'مش بيفتح بقي', 'الفك مقفول', 'الفك مش بيفتح', 'difficulty breathing', 'cannot breathe', 'cant breathe', 'difficulty swallowing', 'cannot swallow', 'cant swallow', 'it hurts to swallow', 'painful swallowing', 'cannot open my mouth', 'cant open my mouth', 'my jaw is locked', 'locked jaw', 'trismus', 'jaw wont open'],
+    ],
+    ar: 'ورم في الوش أو تحت الفك مع صعوبة في التنفس أو البلع أو فتح البق',
+    en: 'swelling of the face or under the jaw with difficulty breathing, swallowing, or opening the mouth',
+  },
+  {
+    id: 'dental-spreading-infection',
+    level: 'emergency',
+    groups: [
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
+      ['سخونية', 'حرارة', 'حمي', 'fever', 'temperature of 39', '39 degrees', 'high temperature'],
+    ],
+    ar: 'ورم في الوش أو تحت الفك مع سخونية',
+    en: 'swelling of the face or under the jaw with a fever',
+  },
+  {
+    id: 'dental-swelling-spreading',
+    level: 'emergency',
+    groups: [
+      ['الورم وصل لعيني', 'ورم بينزل على رقبتي', 'الورم بيكبر', 'ورم في وشي وبيكبر', 'ورم تحت اللسان', 'swelling that closes my eye', 'swelling closes my eye', 'swelling spreading down my neck', 'swelling down my neck', 'the swelling is spreading', 'swelling is spreading', 'swelling under my tongue'],
+    ],
+    ar: 'ورم بيقفل العين أو بينزل على الرقبة أو تحت اللسان',
+    en: 'swelling that closes the eye, spreads down the neck, or is under the tongue',
+  },
+  {
+    id: 'dental-bleeding',
+    level: 'emergency',
+    groups: [
+      ['نزيف بعد الخلع', 'بعد ما خلعت', 'الدم مش بيوقف', 'لسه بينزف', 'نزيف مش بيوقف', 'نزيف من مكان الضرس', 'bleeding after extraction', 'bleeding after my extraction', 'bleeding wont stop', 'bleeding will not stop', 'the bleeding will not stop', 'the bleeding wont stop', 'keeps bleeding', 'still bleeding', 'heavy bleeding after extraction', 'blood wont stop after extraction'],
+    ],
+    ar: 'نزيف بعد الخلع مش بيوقف',
+    en: 'bleeding after an extraction that will not stop',
+  },
+  {
+    id: 'dental-avulsion',
+    level: 'emergency',
+    groups: [
+      ['سني اتخلع', 'سنة اتخلعت', 'سن وقع بالكامل', 'سني وقع', 'سن طلع من مكانه', 'سني دخل في اللثة', 'السن اتزق في اللثة', 'tooth knocked out', 'tooth was knocked out', 'my tooth was knocked out', 'tooth came out whole', 'knocked out whole', 'avulsed tooth', 'tooth pushed into my gum', 'tooth was pushed into my gum', 'my tooth was pushed into my gum', 'tooth pushed back into the gum', 'tooth was pushed back into the gum', 'tooth pushed into the gum', 'tooth pushed up into my gum'],
+    ],
+    ar: 'سن اتخلع بالكامل أو اتزق في اللثة: لازم ترجع السن مكانه أو توصل لدكتور أسنان في خلال ساعة',
+    en: 'a tooth knocked out whole or pushed into the gum: put it back or reach a dentist within the hour',
+  },
+  {
+    id: 'dental-jaw-fracture',
+    level: 'emergency',
+    groups: [
+      ['فكي مكسور', 'الفك مكسور', 'كسر في الفك', 'كسر في فكي', 'الفك اتكسر', 'فكي اتكسر', 'خبطة في الفك', 'خبطة قوية على الفك', 'broken jaw', 'jaw fracture', 'fractured jaw', 'my jaw is broken', 'jaw is broken', 'jaw is fractured', 'hit in the jaw', 'blow to my jaw'],
+    ],
+    ar: 'كسر في الفك أو خبطة قوية على الفك',
+    en: 'a broken jaw or a hard blow to the jaw',
+  },
+  {
+    id: 'dental-pain-fever-swelling',
+    level: 'urgent',
+    groups: [
+      ['وجع شديد في سني', 'وجع شديد في الضرس', 'ألم شديد في الضرس', 'وجع ضرس شديد', 'ضرسي بيوجعني بشدة', 'severe toothache', 'throbbing toothache', 'severe tooth pain', 'severe molar pain', 'throbbing molar pain', 'unbearable toothache'],
+      ['سخونية', 'حرارة', 'حمي', 'fever', 'temperature of 39', '39 degrees', 'high temperature'],
+      ['ورم', 'متورم', 'swelling', 'swollen'],
+    ],
+    ar: 'وجع سن شديد مع سخونية وورم',
+    en: 'severe tooth pain with a fever and swelling',
+  },
+  {
+    id: 'dental-pain-fever',
+    level: 'urgent',
+    groups: [
+      ['وجع شديد في سني', 'وجع شديد في الضرس', 'ألم شديد في الضرس', 'وجع ضرس شديد', 'ضرسي بيوجعني بشدة', 'severe toothache', 'throbbing toothache', 'severe tooth pain', 'severe molar pain', 'throbbing molar pain', 'unbearable toothache'],
+      ['سخونية', 'حرارة', 'حمي', 'fever', 'temperature of 39', '39 degrees', 'high temperature'],
+    ],
+    ar: 'وجع سن شديد مع سخونية',
+    en: 'severe tooth pain with a fever',
+  },
+  {
+    id: 'dental-pain-persistent',
+    level: 'urgent',
+    groups: [
+      ['وجع شديد في سني', 'وجع شديد في الضرس', 'ألم شديد في الضرس', 'وجع ضرس شديد', 'ضرسي بيوجعني بشدة', 'وجع ضرس من تلات ايام', 'وجع سن من كام يوم', 'ضرسي بيوجعني من ايام', 'وجع مستمر في الضرس', 'severe toothache', 'throbbing toothache', 'severe tooth pain', 'severe molar pain', 'throbbing molar pain', 'unbearable toothache', 'toothache for three days', 'toothache for days', 'constant toothache'],
+    ],
+    ar: 'وجع سن شديد أو مستمر: محتاج دكتور أسنان النهاردة',
+    en: 'severe or persistent tooth pain: see a dentist today',
+  },
+  {
+    id: 'dental-pulp',
+    level: 'urgent',
+    groups: [
+      ['السن مكسور', 'ضرسي مكسور', 'الضرس مكسور', 'العصب مكشوف', 'العصب باين', 'الوجع بيصحيني بالليل', 'وجع الضرس بيصحيني بالليل', 'broken tooth', 'tooth is broken', 'broken molar', 'my tooth broke', 'exposed pulp', 'pulp is exposed', 'nerve is exposed', 'toothache wakes me at night', 'the toothache wakes me at night'],
+    ],
+    ar: 'سن مكسور أو العصب مكشوف أو وجع بيصحّي بالليل',
+    en: 'a broken tooth, exposed pulp, or toothache that wakes you at night',
+  },
   {
     id: 'chest-pain-with-features',
     level: 'emergency',

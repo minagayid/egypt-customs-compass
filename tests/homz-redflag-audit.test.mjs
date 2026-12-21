@@ -74,6 +74,73 @@ test('a denial of one rule does not silence a different rule said beside it', ()
   }
 });
 
+// Arabic glues "and" onto the next word, so a phrase is as often written "ومش قادر" as it is
+// "و مش قادر". This sweep prefixes the conjunction the way people type it, and holds that the
+// glued form still fires; the second one glues a denial on and holds that it stays silent. The
+// pair is what makes the fix safe: ignoring "و" everywhere would pass the first sweep and fail
+// the second.
+const isArabic = (phrase) => /[\u0621-\u064a]/.test(phrase);
+
+test('every Arabic rule still fires with the conjunction glued onto its phrases', () => {
+  const failures = [];
+  for (const rule of RULES) {
+    // One phrase per group, so a two-group rule gets both halves, and every one of them
+    // carries the glued conjunction: «وورم في وشي ومش قادر افتح بقي» is how it is typed.
+    const parts = rule.groups.map((group) => group.find((phrase) => {
+      if (!isArabic(phrase)) return false;
+      const words = normalize(phrase).split(' ');
+      return !words.some((word) => CUE_WORDS.has(word)) && !words[0].startsWith('و');
+    }));
+    if (parts.some((phrase) => !phrase)) continue;
+    const text = parts.map((phrase) => 'و' + phrase).join(' ');
+    if (!ids(text).includes(rule.id)) failures.push(rule.id + ': ' + text);
+  }
+  assert.deepEqual(failures, [], 'rules that go quiet behind a glued conjunction: ' + failures.slice(0, 5).join(' | '));
+});
+
+test('every single Arabic phrase fires when the conjunction is glued to it', () => {
+  // The sweep above proves one phrase per group. This one takes every phrase in the table,
+  // one at a time, and pairs it with the other groups it needs, because the airway set had
+  // two phrases glued and there was no reason to think it stopped at two.
+  const usable = (phrase) => {
+    if (!isArabic(phrase)) return false;
+    const words = normalize(phrase).split(' ');
+    return !words.some((word) => CUE_WORDS.has(word)) && !words[0].startsWith('و');
+  };
+  const failures = [];
+  for (const rule of RULES) {
+    for (let g = 0; g < rule.groups.length; g += 1) {
+      for (const phrase of rule.groups[g]) {
+        if (!usable(phrase)) continue;
+        const others = rule.groups
+          .filter((_, i) => i !== g)
+          .map((group) => group.find(usable))
+          .filter(Boolean);
+        if (others.length !== rule.groups.length - 1) continue;
+        const text = ['و' + phrase, ...others.map((other) => 'و' + other)].join(' ');
+        if (!ids(text).includes(rule.id)) failures.push(rule.id + ': ' + text);
+      }
+    }
+  }
+  assert.deepEqual(failures, [], 'phrases that go quiet when the conjunction is glued: ' + failures.slice(0, 5).join(' | '));
+});
+
+test('every Arabic phrase is still silent when the denial is glued to it', () => {
+  const failures = [];
+  for (const rule of RULES) {
+    for (const group of rule.groups) {
+      for (const phrase of group) {
+        if (!isArabic(phrase)) continue;
+        const words = normalize(phrase).split(' ');
+        if (words.some((word) => CUE_WORDS.has(word))) continue;
+        const text = 'ومفيش ' + phrase;
+        if (ids(text).includes(rule.id)) failures.push(rule.id + ': ' + text);
+      }
+    }
+  }
+  assert.deepEqual(failures, [], 'phrases that fire through a glued denial: ' + failures.slice(0, 5).join(' | '));
+});
+
 test('the table has not been emptied or left with a rule that can never match', () => {
   assert.ok(RULES.length >= 15, 'rules went missing: ' + RULES.length);
   for (const rule of RULES) {
