@@ -70,8 +70,13 @@ ${body}`;
     '4. The description is an ordered build sequence: steps a workshop could follow, in order, each one action.',
     '5. The use statement says where this would be used in the stated field and what it replaces.',
     '6. For every record you cite, add it to "takenFrom" with the exact element you took from that record: the part, number, material, step or finding, quoted or close to it. A concept whose takenFrom does not name every cited record is discarded.',
+    /* The model was reading "do not invent an element" as "write nothing", and
+       returned an empty list three times on live records. The TEXT block is the
+       record: a phrase from it is a real element, and saying so is not loosening
+       the check, which still compares every element against that text. */
+    '7. The TEXT under each record is what you have. An element taken from a sentence of that text is a real element, and a quote from it is the safest kind. Write the concepts; do not answer with an empty list because a record is short.',
     '7. Answer the intent that was stated. Every concept must be a way of doing what FIELD AND INTENT describes, built from these records. A concept that would answer a different need, however plausible, is not an answer: do not write it. Its use statement says in one sentence how it serves that intent.',
-    'Answer with JSON only, no prose around it.',
+    'Answer with JSON only, no prose around it. Always answer with concepts: an empty list is a failure.',
   ].join('\n');
 
   const schema = `{"concepts":[{"title":"short name","abstract":"3-5 sentences","description":["step 1","step 2"],"use":"where it is used in the field","parts":["part name"],"basedOn":["doi:10.xxxx/yyyy"],"takenFrom":[{"id":"doi:10.xxxx/yyyy","element":"the element, number or step taken from that record"}]}]}`;
