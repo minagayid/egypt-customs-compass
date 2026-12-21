@@ -141,3 +141,5 @@ body.sub .gp-viewer .unreviewed-result .review-label{color:var(--gold)}
 .gp-viewer .structure-identity{display:grid;gap:5px;margin:8px 0;padding:0;list-style:none;font-size:.84rem;overflow-wrap:anywhere}
 .gp-viewer .structure-identity li{padding:6px 8px;border:1px solid var(--edge);border-radius:7px}
 .gp-viewer .identity-alert{background:var(--gold-soft,#322619);color:var(--gold,#ffdc9f);font-size:.83rem;font-weight:700;border-inline-start:3px solid currentColor;padding:7px 9px}
+.method-filter{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gp-viewer .method-filter button[aria-pressed="true"],body.sub .gp-viewer .method-filter button[aria-pressed="true"]{background:#17392f;border-color:#73efce;color:#b0ffe9}

@@ -155,6 +155,10 @@ const transcriptUnverified={
   'zh-hans':'未能核实所关联的转录本与蛋白质注释是否一致。',
 };
 for(const [locale,text] of Object.entries(transcriptUnverified))copy[locale].transcriptUnverified=text;
+const structuresFilterCopy={
+ en:'All {n}',ar:'الكل {n}',fr:'Toutes {n}',es:'Todas {n}',de:'Alle {n}',ru:'Все {n}',hi:'सभी {n}','zh-hans':'全部 {n}',
+};
+for(const [locale,row] of Object.entries(structuresFilterCopy))copy[locale].structuresAll=row;
 
 /* Property search: the answer to "what does this protein do", kept separate
    from the answer to "what is this protein called". */
