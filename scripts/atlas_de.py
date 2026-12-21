@@ -911,6 +911,7 @@ I18N['innovator'].update(dict(cc_evidence_none='Wähle einen Eintrag, um die Bel
 
 I18N['innovator'].update(dict(iv_disclose_short='Es wurde nichts gesendet. Lies oben, was diese Seite verlassen würde, und setze dann das Häkchen.'))
 
+I18N['innovator'].update(dict(cc_model_busy='Das Modell ist gerade besetzt, es wurde nichts geschrieben. Die Eintraege sind weiterhin gewaehlt; starten Sie es in einer Minute erneut.', cc_model_busy_quota='Das Modell war gerade besetzt und das kostenlose Tageskontingent ist aufgebraucht, es wurde nichts geschrieben. Starten Sie es in einer Minute erneut oder spaeter heute nach Mitternacht UTC.', cc_model_quota='Das kostenlose Kontingent fuer heute ist aufgebraucht, es wurde nichts geschrieben. Es kommt nach Mitternacht UTC zurueck.'))
 I18N['innovator'].update(dict(cc_model_timeout='Das Modell hat nicht rechtzeitig geantwortet, es wurde nichts geschrieben. Die Eintraege sind weiterhin gewaehlt; starten Sie erneut.', cc_model_failed='Das Modell ist beim Schreiben gescheitert, es wurde nichts geschrieben. Starten Sie erneut.'))
 I18N['innovator'].update(dict(tk_need_text='Schreiben Sie zuerst eine Frage und senden Sie sie dann.'))
 

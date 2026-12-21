@@ -909,6 +909,7 @@ I18N['innovator'].update(dict(cc_evidence_none='Cochez une notice pour voir les 
 
 I18N['innovator'].update(dict(iv_disclose_short='Rien n’a été envoyé. Lisez ci-dessus ce qui quitterait cette page, puis cochez la case.'))
 
+I18N['innovator'].update(dict(cc_model_busy='Le modele est occupe un instant, rien n a ete ecrit. Vos notices restent cochees ; relancez dans une minute.', cc_model_busy_quota='Le modele a ete occupe un instant et le quota gratuit du jour est epuise, rien n a ete ecrit. Relancez dans une minute, ou plus tard aujourd hui apres minuit UTC.', cc_model_quota='Le quota gratuit du jour est epuise, rien n a ete ecrit. Il revient apres minuit UTC.'))
 I18N['innovator'].update(dict(cc_model_timeout='Le modele n a pas repondu a temps, rien n a ete ecrit. Vos notices restent cochees ; relancez.', cc_model_failed='Le modele a echoue pendant la redaction, rien n a ete ecrit. Relancez.'))
 I18N['innovator'].update(dict(tk_need_text='Écrivez d’abord une question, puis envoyez-la.'))
 

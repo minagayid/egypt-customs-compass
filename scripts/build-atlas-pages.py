@@ -2239,6 +2239,8 @@ I18N['innovator']['en'].update(dict(iv_disclose_short='Nothing has been sent. Re
 I18N['innovator']['ar'].update(dict(iv_disclose_short='مفيش حاجة اتبعتت. اقرأ اللي هيخرج من الصفحة فوق، وبعدين أشّر على الخانة.'))
 
 
+I18N['innovator']['en'].update(dict(cc_model_busy='The model is busy for a moment, so nothing was written. Your records are still ticked; run it again in a minute.', cc_model_busy_quota="The model was busy for the moment and today's free allowance is used up, so nothing was written. Run it again in a minute, or later today after midnight UTC.", cc_model_quota='The free model allowance for today is used up, so nothing was written. It comes back after midnight UTC.'))
+I18N['innovator']['ar'].update(dict(cc_model_busy='الموديل مشغول لحظة، فمفيش حاجة اتكتبت. السجلات لسه متأشرة؛ جرّب تاني بعد دقيقة.', cc_model_busy_quota='الموديل كان مشغول لحظة والحد المجاني بتاع النهاردة خلص، فمفيش حاجة اتكتبت. جرّب تاني بعد دقيقة، أو بعد نص الليل UTC.', cc_model_quota='الحد المجاني بتاع النهاردة خلص، فمفيش حاجة اتكتبت. بيرجع بعد نص الليل UTC.'))
 I18N['innovator']['en'].update(dict(cc_model_timeout='The model did not answer in time, so nothing was written. Your records are still ticked; run it again.', cc_model_failed='The model failed while writing, so nothing was written. Run it again.'))
 I18N['innovator']['ar'].update(dict(cc_model_timeout='الموديل مردّش في الوقت، فمفيش حاجة اتكتبت. السجلات لسه متأشرة؛ جرّب تاني.', cc_model_failed='الموديل وقع وهو بيكتب، فمفيش حاجة اتكتبت. جرّب تاني.'))
 

@@ -909,6 +909,7 @@ I18N['innovator'].update(dict(cc_evidence_none='勾选一条记录，即可看�
 
 I18N['innovator'].update(dict(iv_disclose_short='尚未发送任何内容。请先阅读上方会离开此页的内容，然后勾选方框。'))
 
+I18N['innovator'].update(dict(cc_model_busy='模型暂时繁忙，因此没有写出任何内容。你的记录仍处于勾选状态；请一分钟后再次运行。', cc_model_busy_quota='模型刚才繁忙，且今天的免费额度已用完，因此没有写出任何内容。请一分钟后再次运行，或在今天 UTC 午夜之后运行。', cc_model_quota='今天的免费额度已用完，因此没有写出任何内容。UTC 午夜之后会恢复。'))
 I18N['innovator'].update(dict(cc_model_timeout='模型没有及时回应，因此没有写出任何内容。你的记录仍处于勾选状态；请再运行一次。', cc_model_failed='模型在撰写时失败，因此没有写出任何内容。请再运行一次。'))
 I18N['innovator'].update(dict(tk_need_text='先输入问题，再发送。'))
 

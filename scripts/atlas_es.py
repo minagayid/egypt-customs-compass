@@ -910,6 +910,7 @@ I18N['innovator'].update(dict(cc_evidence_none='Marca un registro para ver la ev
 
 I18N['innovator'].update(dict(iv_disclose_short='No se ha enviado nada. Lee arriba qué saldría de esta página y luego marca la casilla.'))
 
+I18N['innovator'].update(dict(cc_model_busy='El modelo esta ocupado un momento, asi que no se escribio nada. Tus registros siguen marcados; vuelve a ejecutarlo en un minuto.', cc_model_busy_quota='El modelo estaba ocupado un momento y el limite gratuito de hoy esta agotado, asi que no se escribio nada. Vuelve a ejecutarlo en un minuto, o mas tarde hoy despues de medianoche UTC.', cc_model_quota='El limite gratuito de hoy esta agotado, asi que no se escribio nada. Vuelve despues de medianoche UTC.'))
 I18N['innovator'].update(dict(cc_model_timeout='El modelo no respondio a tiempo, asi que no se escribio nada. Tus registros siguen marcados; vuelve a ejecutarlo.', cc_model_failed='El modelo fallo al escribir, asi que no se escribio nada. Vuelve a ejecutarlo.'))
 I18N['innovator'].update(dict(tk_need_text='Escribe una pregunta primero y luego envíala.'))
 
