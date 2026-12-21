@@ -555,9 +555,10 @@ function toSTL(pos, idx) {
 
 /* ---------------- the slot ---------------- */
 const CSS = `
-.cs-wrap{display:grid;gap:12px}
-.cs-actions{display:flex;gap:8px;flex-wrap:wrap}
-.cs-stage{position:relative;border:1px solid var(--line,#e3e1d7);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fff,#f6f5f0)}
+.cs-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.cs-actions{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.cs-actions .btn{white-space:normal;text-align:start;max-width:100%}
+.cs-stage{position:relative;min-width:0;border:1px solid var(--line,#e3e1d7);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fff,#f6f5f0)}
 .cs-stage canvas{display:block;width:100%;height:400px;cursor:grab;touch-action:none}
 .cs-tag{position:absolute;inset-block-start:10px;inset-inline-start:12px;font-size:13px;font-weight:600;color:var(--muted,#5f6e66)}
 .cs-tag b{color:var(--ink,#111d18)}
@@ -565,10 +566,10 @@ const CSS = `
 .cs-controls label{display:flex;gap:8px;align-items:center}
 .cs-controls input[type=range]{width:120px}
 .cs-controls b{color:var(--ink,#111d18);font-variant-numeric:tabular-nums}
-.cs-box{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;border:1px solid var(--line,#e3e1d7);border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
+.cs-box{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;gap:4px 14px;margin:0;border:1px solid var(--line,#e3e1d7);border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
 .cs-out{display:contents;margin:0}
 .cs-out dt{color:var(--muted,#5f6e66);font-size:13.5px}
-.cs-out dd{margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums}
+.cs-out dd{margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .cs-cap{grid-column:1/-1;color:var(--muted,#5f6e66);font-size:12.5px}
 .cs-fine{font-size:12.5px;color:var(--muted,#5f6e66);margin:0}
 .cs-warn{margin:0;padding:9px 11px;border:1px solid #d9a3a3;border-left-width:4px;border-radius:8px;background:#fdf3f3;color:#7a1f1f;font-size:13px;font-weight:600;line-height:1.45}

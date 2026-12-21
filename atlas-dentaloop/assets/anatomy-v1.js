@@ -661,9 +661,10 @@ function toSTL(pos, idx) {
 
 /* ---------------- the slot ---------------- */
 const CSS = `
-.cs-wrap{display:grid;gap:12px}
-.cs-actions{display:flex;gap:8px;flex-wrap:wrap}
-.cs-stage{position:relative;border:1px solid var(--line,#e3e1d7);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fff,#f6f5f0)}
+.cs-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.cs-actions{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.cs-actions .btn{white-space:normal;text-align:start;max-width:100%}
+.cs-stage{position:relative;min-width:0;border:1px solid var(--line,#e3e1d7);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fff,#f6f5f0)}
 .cs-stage canvas{display:block;width:100%;height:400px;cursor:grab;touch-action:none}
 .cs-tag{position:absolute;inset-block-start:10px;inset-inline-start:12px;font-size:13px;font-weight:600;color:var(--muted,#5f6e66)}
 .cs-tag b{color:var(--ink,#111d18)}
@@ -671,13 +672,14 @@ const CSS = `
 .cs-controls label{display:flex;gap:8px;align-items:center}
 .cs-controls input[type=range]{width:120px}
 .cs-controls b{color:var(--ink,#111d18);font-variant-numeric:tabular-nums}
-.cs-box{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;border:1px solid var(--line,#e3e1d7);border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
+.cs-box{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;gap:4px 14px;margin:0;border:1px solid var(--line,#e3e1d7);border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
 .cs-out{display:contents;margin:0}
 .cs-out dt{color:var(--muted,#5f6e66);font-size:13.5px}
-.cs-out dd{margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums}
+.cs-out dd{margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .cs-cap{grid-column:1/-1;color:var(--muted,#5f6e66);font-size:12.5px}
 .cs-fine{font-size:12.5px;color:var(--muted,#5f6e66);margin:0}
-.cs-panel{margin-top:18px;padding-top:16px;border-top:1px solid var(--line,#e6e2da)}
+.cs-panel{margin-top:18px;padding-top:16px;border-top:1px solid var(--line,#e6e2da);min-width:0}
+.cs-tablewrap{min-width:0;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cs-panel h3{margin:0 0 6px;font-size:15px}
 .cs-src{font-size:12px;line-height:1.5;color:var(--muted,#5f6e66);margin:0 0 4px}
 .cs-src a{color:inherit}
@@ -725,10 +727,10 @@ function mount(root) {
       <h3 id="cs-panel-h">${t.panel_h}</h3>
       <p class="cs-src">${t.panel_src}</p>
       <p class="cs-src">${t.panel_sub}</p>
-      <table class="cs-table"><thead>
+      <div class="cs-tablewrap" tabindex="0" role="group" aria-label="${t.panel_h}"><table class="cs-table"><thead>
         <tr><th rowspan="2">${t.col_region}</th><th colspan="2">${t.col_study}</th><th>${t.col_ours}</th></tr>
         <tr><th>${t.col_gap}</th><th>${t.col_prep}</th><th>${t.col_area}</th></tr>
-      </thead><tbody data-panel-rows></tbody></table>
+      </thead><tbody data-panel-rows></tbody></table></div>
       <p class="cs-src" data-panel-marg></p>
       <p class="cs-src" data-panel-crown></p>
       <details class="cs-specimens"><summary>${t.specimens}</summary>
