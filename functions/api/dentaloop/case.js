@@ -386,7 +386,9 @@ export async function onRequestPatch({ request, env }) {
 export async function onRequestDelete({ request, env }) {
   try {
     const url = new URL(request.url);
-    const out = await dropCase(url.searchParams.get('ref'), request.headers.get('x-lab-token'), env);
+    const out = await dropCase(url.searchParams.get('ref'), request.headers.get('x-lab-token'), env,
+      request.headers.get('x-owner-token'));
+    if (out.code === 'owner_only') return json(out, 403);
     return json(out, out.ok ? 200 : out.code === 'bad_token' || out.code === 'need_token' ? 401 : 404);
   } catch (error) {
     return json({ ok: false, code: 'store_unavailable' }, 503);
