@@ -476,14 +476,6 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             for shard in (index.get('shards') or {}).values():
                 z.write(store_dir / shard, 'data/drugs/' + store_dir.name + '/' + shard)
 
-    # HomzDoctor's two reference files: MedlinePlus topics and openFDA labels. The page
-    # fetches each once and prefix-matches in the browser, so they are plain static files
-    # under /data/homzdoctor/. They carry their own source, licence and count at the top.
-    homz_data = root / 'data' / 'homzdoctor'
-    if homz_data.is_dir():
-        for path in sorted(homz_data.glob('*.json')):
-            z.write(path, 'data/homzdoctor/' + path.name)
-
     # Cloudflare Pages Functions: every /api/* route the pages call, plus the
     # shared library they import. A bundle without them deploys as static assets
     # only, and Pages then drops the whole API from the deployment: GET answers
