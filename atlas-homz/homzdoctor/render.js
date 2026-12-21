@@ -328,6 +328,11 @@ export function effectiveLevel(record) {
 
 // The line under a disposition. A rule layer is not a clinician either, and the page says so
 // in the same place it says what it decided.
+//
+// This is the template for every decision line the page shows: say what the decision is based on
+// ("the words you wrote and the numbers you chose"), and say what it is not ("not an examination").
+// Mina asked for that phrasing to be kept, so a new decision line reuses this function rather than
+// writing a fifth variation of the same sentence.
 function dispositionCaveat(level, code) {
   const ar = code === 'ar';
   if (level === 'routine') {
