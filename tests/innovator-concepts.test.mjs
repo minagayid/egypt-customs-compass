@@ -4,16 +4,25 @@ import {
   MAX_ITEMS, buildMessages, conceptResult, elementSupported, parseConcepts, validateConceptRequest,
 } from '../functions/_lib/innovator-concepts.mjs';
 
-const concept = (over = {}) => ({
-  title: 'Rotating brush head',
-  abstract: 'A brush head that follows panel tilt.',
-  description: ['Mount the rail.', 'Fit the brush.', 'Set the flow.'],
-  use: 'Cleaning rows of panels in a desert site.',
-  parts: ['rail', 'brush', 'pump'],
-  basedOn: ['doi:10.1000/a'],
-  takenFrom: [{ id: 'doi:10.1000/a', element: 'a rotating brush on a rail at two litres a minute' }],
-  ...over,
-});
+/* Each call is a different machine. The fixtures used to be identical, which was
+   fine until the parser started dropping a concept that restates one already kept;
+   now a fixture that is meant to be a second idea has to read like one. */
+let conceptSeq = 0;
+const MARKS = ['steel', 'nylon', 'ceramic', 'carbon', 'glass', 'copper'];
+const concept = (over = {}) => {
+  conceptSeq += 1;
+  const mark = MARKS[conceptSeq % MARKS.length];
+  return {
+    title: `Rotating brush head ${mark}`,
+    abstract: `A brush head that follows panel tilt, built around ${mark} bearings.`,
+    description: [`Mount the ${mark} rail.`, `Fit the ${mark} brush.`, `Set the ${mark} flow.`],
+    use: 'Cleaning rows of panels in a desert site.',
+    parts: ['rail', 'brush', 'pump'],
+    basedOn: ['doi:10.1000/a'],
+    takenFrom: [{ id: 'doi:10.1000/a', element: 'a rotating brush on a rail at two litres a minute' }],
+    ...over,
+  };
+};
 
 test('a selection is one to eight DOIs, deduplicated; anything else is refused', () => {
   const ok = validateConceptRequest({ items: [{ doi: '10.1000/A', title: 'A' }, { doi: '10.1000/a' }], field: '  a brush  ' });

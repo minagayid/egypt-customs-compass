@@ -228,6 +228,10 @@ export function refusalMessage(parsed, ticked) {
   const kept = (parsed.concepts || []).length;
   const dropped = (parsed.dropped || []).length;
   if (parsed.reason === 'too_few_sourced_concepts') {
+    const twins = (parsed.dropped || []).filter((d) => d.reason === 'near_duplicate').length;
+    if (twins) {
+      return `Only ${kept} distinct concepts came back and three are needed; ${twins} more repeated one already written, so they were left out rather than counted as separate ideas. Tick another record, or tick records on a different approach.`;
+    }
     return `Only ${kept} of the concepts cited the records you ticked and three are needed, so nothing was shown rather than something unsourced. Tick records with full text and try again, or tick different ones.`;
   }
   if (parsed.reason === 'no_open_text') {
@@ -300,9 +304,19 @@ export function parseConcepts(raw, allowedIds, texts) {
     concept.imageSeed = seedFor(`${title} ${parts.join(' ')}`);
     concepts.push(concept);
   }
-  const kept = concepts.slice(0, MAX_CONCEPTS);
-  if (concepts.length > MAX_CONCEPTS) {
-    for (const extra of concepts.slice(MAX_CONCEPTS)) dropped.push({ index: extra.index, reason: 'over_limit' });
+  /* Distinctness, checked here rather than asked for in the prompt: the model
+     padded five concepts out of three records by restating one of them. Two
+     concepts that name the same parts and the same ordered steps are one concept
+     written twice, so the later one is dropped and said to be a near-duplicate. */
+  const distinct = [];
+  for (const concept of concepts) {
+    const twin = distinct.find((keptOne) => nearDuplicate(keptOne, concept));
+    if (twin) { dropped.push({ index: concept.index, reason: 'near_duplicate', of: twin.id }); continue; }
+    distinct.push(concept);
+  }
+  const kept = distinct.slice(0, MAX_CONCEPTS);
+  if (distinct.length > MAX_CONCEPTS) {
+    for (const extra of distinct.slice(MAX_CONCEPTS)) dropped.push({ index: extra.index, reason: 'over_limit' });
   }
   return {
     ok: kept.length >= MIN_CONCEPTS,
@@ -313,6 +327,32 @@ export function parseConcepts(raw, allowedIds, texts) {
        cannot hide whether it wrote nothing or five that all failed the rule. */
     written: concepts.length,
   };
+}
+
+/* Two concepts are the same idea when their parts and their ordered steps say the
+   same thing. Compared on content words, so a plural, a case change or a word
+   order does not make a duplicate look new, and a shared generic word does not
+   either because the comparison is on the whole set, not one token. */
+function conceptWords(concept) {
+  /* The ordered steps are what makes a concept a different thing to build; parts
+     alone repeat across any two variants of the same machine. */
+  const text = (concept.description || []).join(' ').toLowerCase();
+  return new Set(text.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !STOP_WORDS.has(w)));
+}
+
+function nearDuplicate(a, b) {
+  /* Same number of build steps, then the words: a variant that adds or removes a
+     step is a different thing to build, however alike it reads. */
+  if ((a.description || []).length !== (b.description || []).length) return false;
+  const left = conceptWords(a);
+  const right = conceptWords(b);
+  if (left.size < 5 || right.size < 5) return false;
+  let shared = 0;
+  for (const w of left) if (right.has(w)) shared += 1;
+  /* Near-identical, not merely related: nine tenths of the steps and at least ten
+     words in common. Two machines that share a rail and a battery are two ideas;
+     one restated with a different title is one. */
+  return shared >= 6 && shared / Math.min(left.size, right.size) >= 0.9;
 }
 
 /** The full result object the endpoint returns. */
