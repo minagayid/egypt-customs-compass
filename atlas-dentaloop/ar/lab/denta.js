@@ -436,7 +436,7 @@ function loBind(){
 // browser and nowhere else, and the lab it named never saw it. It now goes to the store
 // the lab's queue reads, and the version is recorded there, by the server, at the moment
 // the clinic records it.
-// The scan the clinic already loaded is what makes the case mill-ready, so it goes with
+// The scan the clinic already loaded is what the case is measured against, so it goes with
 // the case: posted to the case's own upload token, stored against its reference, and
 // downloaded by the lab from its queue.
 function uploadScan(ref,token,file,sent){

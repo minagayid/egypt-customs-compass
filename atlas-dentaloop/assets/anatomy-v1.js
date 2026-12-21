@@ -631,6 +631,17 @@ function mount(root) {
     }
   }
 
+  /* A result must not outlive the file that produced it. Called before a new file is parsed,
+     so a read that fails leaves nothing of the previous crown on screen, numbers included. */
+  function clearResult() {
+    crownData = null;
+    if (crownMesh) { crownGroup.remove(crownMesh); crownMesh.geometry.dispose(); crownMesh = null; }
+    rows([]);
+    tag.innerHTML = '';
+    dl.disabled = true;
+    apply();
+  }
+
   function design() {
     if (!scanData) return;
     const gap = Number(gapEl.value) / 1000, wall = Number(thickEl.value) / 100;
@@ -727,9 +738,10 @@ function mount(root) {
     design();
   }
 
-  wrap.querySelector('[data-example]').addEventListener('click', () => { status.textContent = t.loading; loadScan(exampleScan()); });
+  wrap.querySelector('[data-example]').addEventListener('click', () => { clearResult(); status.textContent = t.loading; loadScan(exampleScan()); });
   async function useFile(f) {
     if (!f) return;
+    clearResult();
     status.textContent = t.loading;
     try {
       const buf = await f.arrayBuffer();
