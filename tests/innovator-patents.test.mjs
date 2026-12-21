@@ -55,5 +55,5 @@ test('the papers response tells the reader patents were not covered and where to
   assert.equal(data.patents.status, 'not_searched');
   assert.match(data.patents.note, /cannot get without a key/);
   assert.match(data.patents.note, /needs a registered key/);
-  assert.match(data.patents.note, /Crossref, OpenAlex, arXiv and DataCite/);
+  assert.match(data.patents.note, /Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC/);
 });
