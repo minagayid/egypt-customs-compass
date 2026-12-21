@@ -13,6 +13,10 @@ let lang=Object.hasOwn(copy,url.searchParams.get('lang'))?url.searchParams.get('
   :(Object.hasOwn(copy,routeLang)?routeLang:'en');
 let query=initial, selected='', coverage=null, result=null, profile=null, phase='idle', generation=0;
 let morePhase='idle',scope='reviewed',mapping=null,unreviewedStatus=null;
+/* Property search runs beside the name search: the same phrase can match a name
+   and an annotation, and they are different questions. */
+let property={phase:'idle',data:null,params:null},propMore='idle';
+let filter={open:false,phrase:'',lengthMin:'',lengthMax:'',massMin:'',massMax:'',location:'',phase:'idle'};
 /* Sequence analysis. The pasted text stays in this variable and in the page; the
    reference set is a static file fetched once, and nothing is sent anywhere. */
 const seqRefUrl='/genopedia/seqref.tsv.gz', seqMetaUrl='/genopedia/seqref.json';
@@ -20,7 +24,7 @@ let seq={open:false,text:'',phase:'idle',result:null,ref:null,meta:null};
 let seqRefPromise=null;
 let yaw=24,pitch=-18;
 const NS='http://www.w3.org/2000/svg';
-const hosts=new Set(['www.uniprot.org','www.rcsb.org','models.rcsb.org','alphafold.ebi.ac.uk','www.ncbi.nlm.nih.gov','www.ensembl.org','creativecommons.org','www.kaggle.com']);
+const hosts=new Set(['www.uniprot.org','www.rcsb.org','models.rcsb.org','alphafold.ebi.ac.uk','www.ncbi.nlm.nih.gov','www.ensembl.org','creativecommons.org','www.kaggle.com','www.ebi.ac.uk']);
 const staticPath='/api/genopedia';
 const palette=['#78f1d0','#f9aac9','#84bfff','#ffd390'];
 const acc=/^[A-Z0-9]{6,10}$/;
@@ -75,8 +79,15 @@ async function search(q,focus=true,force=false){
   if(phase!=='loading')return;
   const keepFocus=searchFocusGuard();
   const submittedScope=scope;
+  property={phase:'idle',data:null};propMore='idle';
+  const propertyPromise=request({property:name}).catch(()=>({status:'failed'}));
   let data;try{data=await request({q:lookup.source,scope:submittedScope});}catch{data={status:'failed'};}
   if(turn!==generation)return;
+  propertyPromise.then(prop=>{
+    if(turn!==generation)return;
+    property={phase:prop?.status??'failed',data:prop,params:{property:name}};
+    render();
+  });
   if(data.status==='ok'){
     result={...data,query:lookup.source,scope:submittedScope};const candidates=data.candidates??[], upper=lookup.source.toUpperCase();
     const exact=candidates.filter(a=>a.reviewed&&(a.id===upper||a.genes.some(g=>g.toUpperCase()===upper)||a.name.toUpperCase()===upper));
@@ -344,6 +355,82 @@ function sequencePanel(){
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
   return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),field,el('div',{class:'seq-actions'},run),status,out]);
 }
+function propertyTermLine(term){
+  const link=/^GO:\d{7}$/.test(term.id)?anchor(`https://www.ebi.ac.uk/QuickGO/term/${term.id}`,code(term.id)):code(term.id);
+  return el('p',{class:'property-term'},el('strong',{},term.name),' · ',link,term.aspect?` · ${term.aspect}`:null);
+}
+function propertySection(){
+  if(property.phase==='idle')return null;
+  const data=property.data;
+  if(!data||data.status==='failed'||data.status==='unavailable'||data.status==='limited')return section(val('propTitle'),note(val('propFailed')));
+  if(data.status==='noTerm')return section(val('propTitle'),note(val('propNoTerm')));
+  if(data.status==='none')return section(val('filterTitle'),note(val('propNoFilter')));
+  const term=data.term;
+  if(data.status==='noAnnotation')return section(val('propTitle'),propertyTermLine(term),note(val('propNone',{term:term.name,id:term.id})));
+  if(data.status!=='ok'||!Array.isArray(data.candidates))return section(val('propTitle'),note(val('propFailed')));
+  const count=Number.isSafeInteger(data.total)?val('propCount',{n:num(data.candidates.length),total:num(data.total)}):val('propCountUnknown',{n:num(data.candidates.length)});
+  const rows=data.candidates.map(c=>{
+    const button=el('button',{type:'button',class:'property-row',id:`result-${c.id}`},
+      el('span',{class:'property-name'},code(c.name)),
+      el('span',{},code([c.id,...c.genes,c.organism].join(' · '))),
+      (c.annotations??[]).map(a=>el('span',{class:'property-annotation'},`${a.term} (${a.id})`,a.evidence?` · ${val('propEvidence',{code:a.evidence})}`:'')));
+    button.onclick=()=>{void select(c.id);};
+    return el('li',{},button);
+  });
+  const more=data.nextCursor?el('button',{type:'button',id:'property-more','aria-disabled':propMore==='loading'?'true':null},val(propMore==='loading'?'loading':propMore==='idle'?'propMore':'retry')):null;
+  if(more)more.onclick=()=>{void showMoreProperty();};
+  const title=term?val('propTitle'):val('filterTitle');
+  return section(title,term?propertyTermLine(term):null,note(count),el('ul',{class:'property-hits'},rows),more,note(term?val('propIntro'):val('filterIntro')),note(val('propLimit')));
+}
+async function showMoreProperty(){
+  const data=property.data;
+  if(!data?.nextCursor||propMore==='loading')return;
+  propMore='loading';render('property-more');
+  let next;try{next=await request({...property.params,cursor:data.nextCursor});}catch{next={status:'failed'};}
+  if(next.status!=='ok'||!Array.isArray(next.candidates)){propMore=next.status==='limited'?'limited':'failed';render('property-more');return;}
+  const seen=new Set(data.candidates.map(c=>c.id));
+  const fresh=next.candidates.filter(c=>!seen.has(c.id));
+  property={phase:'ok',data:{...data,candidates:[...data.candidates,...fresh],nextCursor:next.nextCursor===data.nextCursor?null:next.nextCursor},params:property.params};
+  propMore='idle';render(fresh.length?'result-'+fresh[0].id:'property-more');
+}
+function filterPanel(){
+  const details=el('details',{class:'seq-analyse prop-filter',id:'prop-panel'},el('summary',{},val('filterTitle')));
+  if(filter.open)details.setAttribute('open','');
+  details.ontoggle=()=>{filter.open=details.open;};
+  const field=(id,label,attrs={})=>{
+    const input=el('input',{id,type:'text',inputmode:attrs.inputmode??'text',autocomplete:'off',value:filter[attrs.key]??''});
+    input.oninput=()=>{filter[attrs.key]=input.value;};
+    return el('label',{class:'filter-field',for:id},el('span',{},label),input);
+  };
+  const grid=el('div',{class:'filter-grid'},
+    field('prop-phrase',val('filterPhrase'),{key:'phrase'}),
+    field('prop-location',val('filterLocation'),{key:'location'}),
+    field('prop-length-min',val('filterLengthMin'),{key:'lengthMin',inputmode:'numeric'}),
+    field('prop-length-max',val('filterLengthMax'),{key:'lengthMax',inputmode:'numeric'}),
+    field('prop-mass-min',val('filterMassMin'),{key:'massMin',inputmode:'numeric'}),
+    field('prop-mass-max',val('filterMassMax'),{key:'massMax',inputmode:'numeric'}));
+  const run=el('button',{id:'prop-run',type:'button'},val('filterRun'));
+  run.onclick=()=>{void runFilter();};
+  const status=el('p',{id:'prop-status',class:'note',role:'status',tabindex:'-1'});
+  if(filter.phase==='loading')status.textContent=val('loading');
+  else if(filter.phase==='empty')status.textContent=val('filterEmpty');
+  return append(details,[note(val('filterIntro')),grid,el('div',{class:'seq-actions'},run),status,note(val('filterCannot'))]);
+}
+async function runFilter(){
+  for(const [id,key] of [['prop-phrase','phrase'],['prop-location','location'],['prop-length-min','lengthMin'],['prop-length-max','lengthMax'],['prop-mass-min','massMin'],['prop-mass-max','massMax']]){
+    const field=document.getElementById(id);if(field)filter[key]=field.value.trim();
+  }
+  const params={};
+  if(filter.phrase)params.property=filter.phrase;
+  for(const key of ['lengthMin','lengthMax','massMin','massMax'])if(filter[key])params[key]=filter[key];
+  if(filter.location)params.location=filter.location;
+  if(!Object.keys(params).length){filter.phase='empty';render('prop-run');return;}
+  filter.phase='loading';property={phase:'idle',data:null,params};propMore='idle';
+  phase='idle';result=null;profile=null;selected='';query='';updateURL();render('prop-status');
+  let data;try{data=await request(params);}catch{data={status:'failed'};}
+  property={phase:data.status??'failed',data,params};filter.phase='done';
+  render('property-hits');
+}
 function render(focus){
   const prior=activeInput();
   const active=document.activeElement;
@@ -368,10 +455,11 @@ function render(focus){
   const status=el('div',{class:'lookup-status',role:'status'});
   if(phase==='loading')append(status,[note(val('loading'),'muted')]);
   else if(phase==='outOfScope'){
-    const text=scope==='all'?'outsideAll':unreviewedStatus==='hasMatches'?'widerFound':unreviewedStatus==='unavailable'?'widerUnknown':'outside';
+    const annotated=property.data?.status==='ok'&&property.data.term;
+    const text=annotated?'propNoNameMatch':scope==='all'?'outsideAll':unreviewedStatus==='hasMatches'?'widerFound':unreviewedStatus==='unavailable'?'widerUnknown':'outside';
     const widen=scope==='reviewed'&&['hasMatches','unavailable'].includes(unreviewedStatus)?el('button',{id:'widen-scope',type:'button'},val('widenScope')):null;
     if(widen)widen.onclick=()=>{scope='all';void search(query);};
-    append(status,[note(val(text),'muted'),widen,query?uniSearch(mapping??query):null]);
+    append(status,[note(val(text,annotated?{n:num(property.data.total??property.data.candidates.length),term:property.data.term.name}:{}),'muted'),widen,annotated?null:(query?uniSearch(mapping??query):null)]);
   }else if(phase==='sequenceInput'){
     const force=el('button',{type:'button',id:'force-search'},val('seqForce'));
     force.onclick=()=>{void search(query,true,true);};
@@ -386,7 +474,7 @@ function render(focus){
   const content=document.createDocumentFragment();
   append(content,[el('div',{class:'gp-top'},el('span',{class:'brand'},'GenoPedia'),' ',el('label',{for:'lang',class:'label gp-language'},el('span',{},val('language')),language)),
     el('header',{class:'gp-hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
-    form,status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),choose,profile?proteinView(profile):null,research()]);
+    form,status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),filterPanel(),choose,propertySection(),profile?proteinView(profile):null,research()]);
   main.replaceChildren(content);
   draw();
   // Search responses rerender the complete panel. Preserve the current draft

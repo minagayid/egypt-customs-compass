@@ -170,3 +170,4 @@ test('UniProt 429 carries Retry-After and opens a circuit without retrying',asyn
   let res=await fn(r('q=MB'));assert.equal(res.status,429);assert.equal(res.headers.get('Retry-After'),'42');assert.equal(res.headers.get('Cache-Control'),'no-store');
   res=await fn(r('q=FTL'));assert.equal(res.status,429);assert.equal(n,1);
 });
+

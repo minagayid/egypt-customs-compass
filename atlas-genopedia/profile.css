@@ -123,3 +123,18 @@ body.sub .gp-viewer .unreviewed-result .review-label{color:var(--gold)}
 .gp-viewer .seq-props li,.gp-viewer .seq-hits li,.gp-viewer .seq-frames li{margin-block:2px}
 .gp-viewer .seq-frame-hit{margin-block:8px;padding-block-start:6px;border-block-start:1px solid var(--edge)}
 .gp-viewer .seq-out h3{font-size:.92rem;margin:8px 0 2px}
+
+/* Property results: one row per annotated entry, with the annotation that matched. */
+.gp-viewer .property-term{margin:2px 0 6px;font-size:.92rem}
+.gp-viewer .property-hits{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.gp-viewer .property-row{display:grid;gap:2px;width:100%;min-height:44px;padding:8px 10px;text-align:start}
+.gp-viewer .property-row .property-name{font-weight:660}
+.gp-viewer .property-row span{font-size:.86rem;overflow-wrap:anywhere}
+.gp-viewer .property-annotation{color:var(--teal)}
+
+/* The filter panel: six short fields, two of them numeric. */
+.gp-viewer .filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:10px}
+.gp-viewer .filter-field{display:grid;gap:3px;font-size:.82rem;color:var(--muted);min-width:0}
+.gp-viewer .filter-field input{font:inherit;font-size:.9rem;padding:7px 9px;border-radius:7px;border:1px solid #506b80;background:var(--panel);color:var(--ink);min-width:0}
+.gp-viewer .filter-field:first-child,.gp-viewer .filter-field:nth-child(2){grid-column:1/-1}
+@media(max-width:420px){.gp-viewer .filter-grid{grid-template-columns:1fr}}
