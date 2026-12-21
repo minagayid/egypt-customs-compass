@@ -8,8 +8,6 @@ must show next to a rate (publisher, licence, attribution, as-of date, coverage)
 jurisdiction with no store is simply absent, and the site says so instead of showing a rate.
 """
 import json
-import subprocess
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,26 +21,14 @@ STORES = ROOT / "data" / "tariffs"
 # A store ships when its loader has run and its licence allows us to publish the
 # rates: US (no copyright claimed), EG (official document, Law 82/2002 art. 141),
 # AU (CC BY 3.0 AU, attributed to the Department of Home Affairs).
-SHIPPED = ("US", "EG", "AU", "EU", "GB", "CA")
+SHIPPED = ("US", "EG", "AU", "EU")
 # Two European stores can exist: "eu" is a day's TARIC publication (a delta, useful
 # for nothing but the day it was taken) and "eu-cn" is the Combined Nomenclature
 # annex, which is the schedule. Only the schedule ships.
 SKIP_STORES = {"eu"}
 
 
-def ensure_archived_stores() -> None:
-    """Unpack the stores that travel as a compressed archive, and stop if one cannot be read.
-
-    A manifest that lists a country whose chapters are not on disk advertises a rate the build
-    cannot answer, so a failed unpack is fatal here rather than a warning."""
-    result = subprocess.run([sys.executable, str(ROOT / "scripts" / "tariff-store-archive.py"), "--check"],
-                            capture_output=True, text=True)
-    if result.returncode != 0:
-        raise SystemExit("tariff stores could not be unpacked:\n" + (result.stderr or result.stdout))
-
-
 def main():
-    ensure_archived_stores()
     stores = []
     held_back = []
     for index_path in sorted(STORES.glob("*/index.json")):
@@ -67,13 +53,6 @@ def main():
             "name_en": release.get("name_en", release["jurisdiction"]),
             "name_ar": release.get("name_ar", release["jurisdiction"]),
             "chapters": sorted(index["chapters"]),
-            # Preferences live in their own file per chapter where the schedule prints one row
-            # per agreement (the UK and Canada stores). The page fetches that file only when a
-            # reader asks for rates by origin, so a code lookup does not carry 30 MB of
-            # preferences nobody asked for.
-            "preferential": {chapter: entry["preferential"]["file"]
-                             for chapter, entry in index["chapters"].items()
-                             if (entry.get("preferential") or {}).get("file")},
             "counts": index["counts"],
             "release": {
                 "id": release["id"],
