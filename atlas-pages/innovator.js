@@ -430,12 +430,23 @@
     });
   }
 
+  function patentDossierRows() {
+    return patents.map(function (pt) {
+      return { number: pt.number, kind: pt.kind, date: pt.date, source: pt.source, url: pt.url,
+        state: 'metadata_only', text: 'not checked', retrieved: pt.retrieved };
+    });
+  }
+
   function dossierText() {
     var head = 'Atlas Workbench · Innovator dossier · ' + stamp().slice(0, 10);
     var body = dossier.map(function (p, i) {
       return (i + 1) + '. ' + p.title + '\n   ' + [p.author, p.journal, p.year].filter(Boolean).join(' · ') +
         (p.cited ? ' · ' + fmt(L('cited', 'cited {n}'), { n: p.cited }) : '') +
         (p.doi ? '\n   https://doi.org/' + p.doi : '');
+    });
+    patentDossierRows().forEach(function (pt) {
+      body.push([pt.number, pt.kind, pt.date, pt.source, pt.state, 'text: ' + pt.text].join(' · ') +
+        '\n   ' + pt.url + '\n   retrieved: ' + pt.retrieved);
     });
     var out = [head, '', body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
       'Records can come from Crossref, OpenAlex, arXiv or DataCite. This dossier is not a comprehensive patent search.'];
@@ -459,7 +470,7 @@
 
   function paintDossier() {
     dlist.innerHTML = '';
-    if (!dossier.length) { box.hidden = true; return; }
+    if (!dossier.length && !patents.length) { box.hidden = true; return; }
     box.hidden = false;
     dossier.forEach(function (p, i) {
       var li = document.createElement('li');
@@ -475,7 +486,23 @@
       });
       li.appendChild(b); dlist.appendChild(li);
     });
-    say(dstatus, fmt(t.count || '{n} in dossier', { n: dossier.length }), '');
+    patentDossierRows().forEach(function (pt) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = pt.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = pt.number;
+      var meta = document.createElement('span'); meta.className = 'dmeta';
+      meta.textContent = [pt.kind, pt.date, pt.source, stateText(pt.state)].join(' · ');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
+      b.setAttribute('aria-label', b.textContent + ' ' + pt.number);
+      b.addEventListener('click', function () {
+        patents = patents.filter(function (p) { return p.number !== pt.number; });
+        updatePatentDossier();
+        var remaining = dlist.querySelector('button'); (remaining || q).focus();
+      });
+      li.append(a, meta, b); dlist.appendChild(li);
+    });
+    say(dstatus, fmt(t.count || '{n} in dossier', { n: dossier.length + patents.length }), '');
   }
 
   function paintLog() {
@@ -770,12 +797,20 @@
     de:['Genaue europäische Veröffentlichung wird geprüft…','Genaue europäische Veröffentlichung, keine vollständige Patentrecherche.','Kein bestätigter Treffer für diese Nummer im gewählten Zeitraum.','Der Abruf ist fehlgeschlagen. Nutzen Sie das amtliche Register.','Nur vollständige EP-Nummern wie EP4369598A1 werden unterstützt.','EPA-Dokument öffnen','Espacenet öffnen'],
     ru:['Проверяем точный номер европейской публикации…','Точная европейская публикация, не полный патентный поиск.','Нет подтверждённой записи с этим номером в выбранные даты.','Проверка не завершилась. Откройте официальный реестр.','Здесь поддерживаются только полные европейские номера, например EP4369598A1.','Открыть документ ЕПВ','Открыть Espacenet']
   };
+  var patentAddButton = null, patentAddNumber = '';
+  function updatePatentDossier() {
+    paintDossier(); renderSources(); paintEvidence();
+    if (patentAddButton && patentAddButton.isConnected) {
+      patentAddButton.disabled = patents.some(function (pt) { return pt.number === patentAddNumber; });
+      patentAddButton.textContent = patentAddButton.disabled ? L('added', 'In dossier') : L('attach', 'Add to dossier');
+    }
+  }
   function exactPatent(id, p) {
     var t = EXACT_COPY[document.documentElement.lang] || EXACT_COPY.en;
     var ticket = ++seq;
     if (ctrl) ctrl.abort();
     if (timer) { clearTimeout(timer); timer = null; }
-    ctrl = null; lastParams = null; picked = {}; papers = []; patents = []; sources = []; hasMore = false; page = 0;
+    ctrl = null; lastParams = null; picked = {}; papers = []; sources = []; hasMore = false; page = 0;
     futureDropped = 0; dateDropped = 0; noDateDropped = 0; conflictingDateDropped = 0;
     listEl.replaceChildren(); if (srcEl) srcEl.replaceChildren();
     if (moreBtn) moreBtn.hidden = true;
@@ -792,6 +827,16 @@
         var label = document.createElement('p'); label.className = 'rt'; label.dir = 'auto';
         label.textContent = id + ' · ' + record.date + ' · EPO Publication Server'; li.append(label);
         li.append(link(t[5], record.url));
+        var add = document.createElement('button');
+        add.type = 'button'; add.className = 'btn ghost small';
+        patentAddButton = add; patentAddNumber = record.number;
+        add.disabled = patents.some(function (pt) { return pt.number === record.number; });
+        add.textContent = add.disabled ? L('added', 'In dossier') : L('attach', 'Add to dossier');
+        add.addEventListener('click', function () {
+          if (ticket !== seq || patents.some(function (pt) { return pt.number === record.number; })) return;
+          patents.push(record); updatePatentDossier();
+        });
+        li.append(add);
       } else { li.append(link(t[6], 'https://worldwide.espacenet.com/')); }
       listEl.append(li);
     }
@@ -815,19 +860,20 @@
          register has the publication and offers its document, and nothing here has
          read that document's text - so that is the state it carries, rather than
          "present", which would claim the text was read. */
-      patents = [{
+      var record = {
         id: 'patent:' + id,
         number: id,
         kind: (id.match(/([AB][1-9])$/) || ['', ''])[1],
         date: match.dates.publication,
         source: 'EPO Publication Server',
         url: url,
+        retrieved: new Date().toISOString().slice(0, 10),
         availability: { state: 'metadata_only', exists: true, readable: null,
           retrieved: new Date().toISOString().slice(0, 10) },
-      }];
+      };
       renderSources();
       paintEvidence();
-      show(t[1], 'ok', {date: match.dates.publication, url: url});
+      show(t[1], 'ok', record);
     }).catch(function () { show(t[3], 'warn'); }).finally(function () {
       clearTimeout(handle);
       if (ticket === seq) { timer = null; runBtn.disabled = false; }
@@ -882,30 +928,26 @@
     window.atlasCopy(dossierText(), function () { say(dstatus, L('copy', 'Dossier copied.'), 'ok'); }, function () { say(dstatus, L('copyfail', 'Copy failed. Select the text and copy it by hand.'), 'error'); });
   });
   emptyBtn.addEventListener('click', function () {
-    dossier = []; writeArr(DSTORE, dossier); paintDossier(); renderResults();
+    dossier = []; patents = []; writeArr(DSTORE, dossier); updatePatentDossier();
+    if (!(patentAddButton && patentAddButton.isConnected)) renderResults();
     say(dstatus, L('removed', 'Dossier emptied.'), 'ok');
   });
   /* A dossier that names prior art without saying what kind of document it is, when
      it was published and where it came from cannot be defended, so the shape carries
      all of it: kind, published date, source, availability state and snapshot date. */
-  function exportPatentText(av) {
-    return av.readable === true ? 'readable' : av.readable === false ? 'unreadable' : 'not checked';
-  }
   function dossierCsv() {
     var rows = [['title', 'authors', 'first_author', 'author_count', 'journal', 'year', 'type', 'doi', 'cited_by', 'added',
-                 'kind', 'published', 'source', 'state', 'snapshot', 'number', 'readable', 'retrieved']];
+                 'kind', 'published', 'source', 'state', 'snapshot', 'number', 'readable', 'retrieved', 'source_url']];
     dossier.forEach(function (p) {
       var names = (p.authorList && p.authorList.length) ? p.authorList : (p.author ? [p.author] : []);
       rows.push([p.title, names.join('; '), p.author || '', String(p.authors || names.length || 1),
                  p.journal || '', p.year || '', p.type || '', p.doi || '', String(p.cited || 0), p.added || '',
-                 p.kind || '', p.published || '', p.source || '', '', '', '', '', '']);
+                 p.kind || '', p.published || '', p.source || '', '', '', '', '', '', doiUrl(p.doi)]);
     });
-    patents.forEach(function (pt) {
-      var av = pt.availability || {};
-      rows.push([pt.title || '', '', pt.number || '', '0', pt.source || '', (pt.date || '').slice(0, 4),
-                 'patent', '', '0', '', pt.kind || '', pt.date || '', pt.source || '',
-                 av.state || '', av.snapshot || '', pt.number || '',
-                 exportPatentText(av), av.retrieved || '']);
+    patentDossierRows().forEach(function (pt) {
+      rows.push(['', '', '', '0', '', pt.date.slice(0, 4),
+                 'patent', '', '0', '', pt.kind, pt.date, pt.source,
+                 pt.state, '', pt.number, pt.text, pt.retrieved, pt.url]);
     });
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
@@ -917,18 +959,10 @@
     var kinds = { 'journal-article': 'JOUR', 'proceedings-article': 'CPAPER', 'book-chapter': 'CHAP',
       'book': 'BOOK', 'posted-content': 'UNPB', 'dataset': 'DATA', 'report': 'RPRT', 'dissertation': 'THES' };
     var out = [];
-    patents.forEach(function (pt) {
-      var av = pt.availability || {};
-      out.push('TY  - PAT');
-      out.push('TI  - ' + (pt.title || ''));
-      out.push('ID  - ' + (pt.number || ''));
-      out.push('PB  - ' + (pt.source || ''));
-      if (pt.date) out.push('DA  - ' + pt.date);
-      if (pt.kind) out.push('M3  - kind ' + pt.kind);
-      if (av.state) out.push('N1  - availability: ' + av.state + (av.snapshot ? ' (' + av.snapshot + ')' : ''));
-      out.push('N1  - text: ' + exportPatentText(av));
-      if (av.retrieved) out.push('Y2  - retrieved ' + av.retrieved);
-      out.push('ER  - ');
+    patentDossierRows().forEach(function (pt) {
+      out.push('TY  - PAT', 'ID  - ' + pt.number, 'PB  - ' + pt.source, 'DA  - ' + pt.date,
+        'M3  - kind ' + pt.kind, 'UR  - ' + pt.url, 'N1  - availability: ' + pt.state,
+        'N1  - text: ' + pt.text, 'Y2  - ' + pt.retrieved, 'ER  - ');
     });
     dossier.forEach(function (p) {
       out.push('TY  - ' + (kinds[p.type] || 'GEN'));
