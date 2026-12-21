@@ -1659,11 +1659,13 @@ def project_page(lang, p):
                 'procad': demo_procad}[p['key']](t)
     if p['key'] == 'procad':
         head_extra += f'<link rel="stylesheet" href="/site/anatomy-gallery.css?v={V}">'
-        inspect_labels = {'en': 'Inspect your own STL or OBJ', 'ar': 'افحص ملف STL أو OBJ من عندك', 'de': 'Eigene STL- oder OBJ-Datei untersuchen', 'fr': 'Inspecter votre fichier STL ou OBJ', 'es': 'Inspeccionar tu STL u OBJ', 'ru': 'Проверить свой STL или OBJ', 'hi': 'अपनी STL या OBJ फ़ाइल जाँचें', 'zh-hans': '检查自己的 STL 或 OBJ'}
-        demo = atlas_form_gallery(lang, V) + (
-            f'<details class="adv atlas-form-inspector"><summary>{inspect_labels[lang]}</summary>'
-            f'<div class="adv-body">{demo}</div></details>'
-            f'<script type="module" src="/site/anatomy-gallery.js?v={V}"></script>')
+        # The mesh tool is the reason this page exists, so it comes first and it
+        # is not folded away behind a disclosure: a visitor reads "open a dental
+        # mesh" and the control to do it is right there. The Atlas Form gallery
+        # follows it, with its own heading and disclaimer, and only the slice and
+        # full measurements stay collapsed, inside demo_procad's own details.
+        demo = (demo + atlas_form_gallery(lang, V)
+                + f'<script type="module" src="/site/anatomy-gallery.js?v={V}"></script>')
     tags = ''.join(f'<span class="tag {"sample" if p["key"]=="homzdoctor" else ""}">{x}</span>' for x in d['tags'])
     host = SRC.get(p['key'], '')
     notes = ''
