@@ -19,7 +19,18 @@ import { imagePrompt, seedFor } from './innovator-image.mjs';
 /* The stronger llama-3.3 model is not available to this deployment's Workers AI
    binding: the call came back model_failed after 53 seconds on live records.
    This one answers, so the repair turn gets a model that is actually reachable. */
-export const CONCEPT_MODEL = '@cf/zai-org/glm-4.7-flash';
+/* A chain, not one model. The flash model answers but writes nothing on short
+   abstracts, and the stronger llama model is not reachable through this
+   deployment's binding (model_failed after 53 s on live records). Each attempt is
+   named in the answer, so a refusal says which model wrote nothing rather than
+   hiding behind one word. All of them are Workers AI's free allocation. */
+export const CONCEPT_MODELS = [
+  '@cf/zai-org/glm-4.7-flash',
+  '@cf/meta/llama-3.1-8b-instruct',
+  '@cf/qwen/qwen2.5-coder-32b-instruct',
+  '@cf/mistralai/mistral-small-3.1-24b-instruct',
+];
+export const CONCEPT_MODEL = CONCEPT_MODELS[0];
 export const MAX_ITEMS = 8;
 export const MIN_CONCEPTS = 3;
 export const MAX_CONCEPTS = 5;

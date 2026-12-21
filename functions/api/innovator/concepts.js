@@ -16,7 +16,7 @@
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { aiReady, aiRun } from '../../_lib/innovator-ai.mjs';
 import {
-  CONCEPT_MODEL, buildMessages, buildRetryMessages, conceptResult, parseConcepts, refusalMessage, validateConceptRequest,
+  CONCEPT_MODELS, buildMessages, buildRetryMessages, conceptResult, parseConcepts, refusalMessage, validateConceptRequest,
 } from '../../_lib/innovator-concepts.mjs';
 
 const MAX_BODY = 6144;
@@ -98,24 +98,35 @@ export const onRequestPost = async ({ request, env }) => {
   const readableIds = new Set(readable.map((s) => s.doi));
   const withText = req.items.filter((i) => readableIds.has(i.doi));
   const messages = buildMessages({ items: withText, field: req.field, query: req.query, sources });
+  /* A chain, not one model: each is tried until one returns text. The model that
+     answered is named on the answer, and a chain that produced nothing names every
+     model it asked and what each one did. */
   let raw;
-  try {
-    const out = await Promise.race([
-      aiRun(env, CONCEPT_MODEL, { messages, max_tokens: 2600, temperature: 0.35 }),
-      new Promise((_, reject) => {
-        /* The loser of the race keeps its timer pending, which is fine in a Worker and
-           keeps a Node test process alive for the whole timeout. unref lets the runner
-           exit; it is absent in the Workers runtime, so the guard is the whole change. */
-        const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
-        if (t && typeof t.unref === 'function') t.unref();
-      }),
-    ]);
-    raw = out && out.response !== undefined ? out.response : out;
-  } catch (error) {
+  let modelUsed = '';
+  const attempts = [];
+  for (const model of CONCEPT_MODELS) {
+    try {
+      const out = await Promise.race([
+        aiRun(env, model, { messages, max_tokens: 2600, temperature: 0.35 }),
+        new Promise((_, reject) => {
+          const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
+          if (t && typeof t.unref === 'function') t.unref();
+        }),
+      ]);
+      const text = out && out.response !== undefined ? out.response : out;
+      if (String(text || '').trim()) { raw = text; modelUsed = model; attempts.push({ model, state: 'answered' }); break; }
+      attempts.push({ model, state: 'empty' });
+    } catch (error) {
+      attempts.push({ model, state: (error && error.reason) || 'failed' });
+    }
+  }
+  if (!raw) {
     return response({
       error: 'model_failed',
-      state: (error && error.reason) || 'failed',
-      message: 'The model call failed, so no concepts were written.',
+      provider: 'Workers AI',
+      models: attempts,
+      state: 'all_models_failed',
+      message: 'No model in the Workers AI chain answered with anything usable, so no concepts were written.',
       sources: conceptResult({ ok: false, reason: 'model_failed', concepts: [], dropped: [] }, sources).sources,
     }, 502);
   }
@@ -137,7 +148,7 @@ export const onRequestPost = async ({ request, env }) => {
       if (!problems.length) problems.push(parsed.written ? 'every concept was dropped' : 'you wrote no concepts at all');
       const retryMessages = buildRetryMessages({ items: withText, field: req.field, query: req.query, sources, previousRaw: raw, problems });
       const again = await Promise.race([
-        aiRun(env, CONCEPT_MODEL, { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
+        aiRun(env, modelUsed || CONCEPT_MODELS[0], { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
         new Promise((_, reject) => {
         /* The loser of the race keeps its timer pending, which is fine in a Worker and
            keeps a Node test process alive for the whole timeout. unref lets the runner
@@ -156,6 +167,9 @@ export const onRequestPost = async ({ request, env }) => {
 
   const body = conceptResult(parsed, sources);
   body.written = parsed.written || 0;
+  body.provider = 'Workers AI';
+  body.model = modelUsed;
+  body.attempts = attempts;
   body.unused = unused;
   body.used = withText.length;
   body.ticked = req.items.length;
