@@ -183,11 +183,15 @@ async function run(id, name, kind, scope, lookup) {
   }
 }
 
-export async function lookupSources(query, env = {}, fetcher = fetch) {
-  const opsScope = 'US and European B1/B2 grant records among up to 30 EPO OPS title/abstract matches; not a complete prior-art or legal-status search.';
-  const ops = env.EPO_OPS_KEY && env.EPO_OPS_SECRET
+export async function lookupSources(query, env = {}, fetcher = fetch, {publicPatentOnly = false} = {}) {
+  const opsScope = 'US and European A1/A2/B1/B2 publication records among up to 30 EPO OPS title/abstract matches; not a complete prior-art or legal-status search.';
+  const ops = env.EPO_OPS_KEY && env.EPO_OPS_SECRET && (!publicPatentOnly || env.EPO_OPS_FREE_ONLY === 'true')
     ? run('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, () => epoOps(query, fetcher, env))
     : { rows: [], source: report('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, 'not_configured', 0, 'free_credentials_required') };
+  if (publicPatentOnly) {
+    const live = await ops;
+    return { patents: live.rows.slice(0, MAX_RESULTS), sources: [live.source] };
+  }
   const [grants, cr, oa] = await Promise.all([
     ops,
     run('crossref', 'Crossref', 'paper', 'Live DOI metadata; up to 8 matches. A DOI does not mean open full text.', () => crossref(query, fetcher)),

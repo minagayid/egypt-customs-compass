@@ -105,3 +105,10 @@ test('configured free OPS sends key only to OPS token host, uses Bearer, dedupes
   assert.equal(denied.sources[0].reason,'access_denied');
   assert.equal(denied.patents.length,0);
 });
+
+test('Public topic endpoint stays offline without free-only opt-in, even with credentials', async () => {
+  const out = await lookupSources('passive cooling', {EPO_OPS_KEY:'fixture',EPO_OPS_SECRET:'fixture'},
+    async () => assert.fail('no provider may be called'), {publicPatentOnly:true});
+  assert.deepEqual(out.patents, []);
+  assert.deepEqual(out.sources.map(s=>[s.id,s.status]), [['epo-ops','not_configured']]);
+});

@@ -273,20 +273,41 @@
     srcEl.innerHTML = lines.join('');
   }
 
-  function loadPatents(query) {
-    if (!query) { patents = []; renderSources(); return; }
-    var mine = seq;
-    fetch('/api/innovator/sources', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ query: query }) }).then(function (r) { return r.json(); }).then(function (d) {
-      if (mine !== seq) return;
-      patents = (d && d.patents) || [];
-      renderSources();
-      paintEvidence();
-    }).catch(function () {
-      if (mine !== seq) return;
-      patents = [];
-      renderSources();
-    });
+  if (srcEl) {
+    var epCopy = document.documentElement.lang === 'ar'
+      ? ['البحث عن موضوع في البراءات', 'اكتب لحد ٣ كلمات عامة فقط. المكتب الأوروبي ممكن يسجّل البحث؛ ما تكتبش معلومات سرية.', 'ابحث بكلمات عامة', 'افتح Espacenet للبحث اليدوي', 'البحث المباشر غير مفعّل. تقدر تبحث يدويًا على Espacenet.', 'البحث ما ردّش. مفيش نتيجة مؤكدة.', 'ما ظهرش تطابق في النطاق اللي اتفحص.', 'نتائج في النطاق المتاح. ده مش بحث شامل.', 'اكتب من كلمة لتلات كلمات عامة.', 'جاري البحث…']
+      : ['Patent topic search', 'Use up to three public keywords. The European Patent Office may log searches. Do not enter confidential information.', 'Search public keywords', 'Open Espacenet for manual search', 'In-app topic search is not connected. You can search manually on Espacenet.', 'The search could not complete. This does not mean there are no matches.', 'No match in the records searched.', 'Matches in the available scope. This is not a comprehensive patent search.', 'Enter one to three public words.', 'Searching…'];
+    var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p');
+    epTitle.textContent = epCopy[0]; epIntro.textContent = epCopy[1];
+    var epInput = document.createElement('input'), epRun = document.createElement('button'), epManual = document.createElement('a'), epStatus = document.createElement('p');
+    epInput.type = 'search'; epInput.maxLength = 100; epInput.autocomplete = 'off'; epInput.setAttribute('aria-label', epCopy[2]);
+    epRun.type = 'button'; epRun.className = 'btn ghost small'; epRun.textContent = epCopy[2];
+    epManual.href = 'https://worldwide.espacenet.com/'; epManual.rel = 'noopener noreferrer'; epManual.target = '_blank'; epManual.textContent = epCopy[3];
+    epStatus.setAttribute('role', 'status'); epStatus.textContent = epCopy[4];
+    epPanel.id = 'iv-public-patents'; epPanel.append(epTitle, epIntro, epInput, epRun, epStatus, epManual); srcEl.before(epPanel);
+    var epSeq = 0;
+    epInput.addEventListener('input', function () { epSeq++; epRun.disabled = false; patents = []; renderSources(); epStatus.textContent = ''; });
+    function runPublicPatent() {
+      if (epRun.disabled) return;
+      var query = epInput.value.trim(), words = query.split(/\s+/);
+      if (!query || words.length > 3) { epStatus.textContent = epCopy[8]; return; }
+      var mine = ++epSeq;
+      patents = []; renderSources(); epRun.disabled = true; epStatus.textContent = epCopy[9];
+      fetch('/api/innovator/sources', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:query}), signal: AbortSignal.timeout(12000)})
+      .then(function (r) { if (!r.ok) throw Error('office'); return r.json(); }).then(function (data) {
+        if (mine !== epSeq) return;
+        var office = (data.sources || []).find(function (x) { return x.id === 'epo-ops'; });
+        if (office && office.status === 'ok') {
+          patents = Array.isArray(data.patents) ? data.patents : [];
+          renderSources(); epStatus.textContent = epCopy[patents.length ? 7 : 6];
+        } else {
+          epStatus.textContent = epCopy[office && office.status === 'not_configured' ? 4 : 5];
+        }
+      }).catch(function () { if (mine === epSeq) epStatus.textContent = epCopy[5]; })
+        .finally(function () { if (mine === epSeq) epRun.disabled = false; });
+    }
+    epRun.addEventListener('click', runPublicPatent);
+    epInput.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); runPublicPatent(); } });
   }
 
   function renderResults() {
@@ -541,10 +562,6 @@
         renderResults();
         settleInterpret(sources.some(function(s) { return s.status === 'ok'; }) ? 'ok' : 'warn');
         renderSources();
-        /* Patents are a separate register with their own answers, so they are asked
-           separately and each row carries its own availability. A failure here leaves
-           the paper list alone and says so in the patent block. */
-        loadPatents(data.query || (lastParams && lastParams.q) || '');
         if (moreBtn) { moreBtn.hidden = !hasMore; moreBtn.disabled = false; }
         paintSelection();
         var failedNow = sources.filter(function (s) { return s.status !== 'ok'; });

@@ -25,7 +25,7 @@ const onRequestPost = async ({ request, env }) => {
   }
   const query = validateSourceQuery(body);
   if (!query) return response({ error: 'public_keywords_required', message: 'Use up to eight short public search words. Do not include an invention brief or any private details.' }, 400);
-  return response(await lookupSources(query, env));
+  return response(await lookupSources(query, env, fetch, {publicPatentOnly: true}));
 };
 export const onRequest = (context) => context.request.method === 'POST'
   ? onRequestPost(context)
