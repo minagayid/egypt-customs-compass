@@ -429,7 +429,12 @@ async function crossrefPage(params, fetcher) {
 }
 
 async function openAlexPage(params, fetcher) {
-  const data = await fetchJson(fetcher, openAlexUrl(params));
+  /* The contact address comes from the deployment when it sets one, so it can be
+     changed without a code change; the constant is only the fallback. It does not
+     raise the budget - OpenAlex's own answer says the mailto parameter does not -
+     so a spent budget stays spent until a key is activated or the network's own
+     daily reset comes round. */
+  const data = await fetchJson(fetcher, openAlexUrl({ ...params, contact: params.contact }));
   if (!Array.isArray(data?.results) || !Number.isFinite(Number(data?.meta?.count))) throw upstreamError('invalid_response');
   return { rows: data.results.map(openAlexRow).filter(Boolean), total: Number(data.meta.count) };
 }
@@ -675,7 +680,12 @@ function europePmcRow(item) {
 }
 
 async function europePmcPage(params, fetcher) {
-  const data = await fetchJson(fetcher, europePmcUrl(params), { timeoutMs: 9000 });
+  /* Its own ceiling is the round's budget, not a second less. At 9 s against a
+     10 s round it was giving up just before the round would have stopped it, and
+     on 21 December 2026 it timed out on every probe of one query while answering
+     48 to 50 rows on another minutes earlier: a slow but working source was being
+     reported as silent. */
+  const data = await fetchJson(fetcher, europePmcUrl(params), { timeoutMs: FALLBACK_BUDGET_MS });
   const list = data?.resultList?.result;
   if (!Array.isArray(list)) throw upstreamError('invalid_response');
   const rows = list.map(europePmcRow).filter(Boolean);

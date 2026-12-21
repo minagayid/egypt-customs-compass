@@ -34,7 +34,7 @@ async function readBody(request) {
   }
 }
 
-export const onRequestPost = async ({ request }) => {
+export const onRequestPost = async ({ request, env }) => {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
     return response({ error: 'json_required' }, 415);
   }
@@ -47,7 +47,11 @@ export const onRequestPost = async ({ request }) => {
       message: 'Use up to eight short public search words and an optional date range. Do not send an invention brief.',
     }, 400);
   }
-  return response(await searchPapers(params));
+  /* The OpenAlex contact is a deployment value, not a constant in the code, so the
+     address can be changed in the dashboard without a rebuild. It is sent on every
+     OpenAlex request because that service asks callers to identify themselves. */
+  const contact = String(env?.OPENALEX_CONTACT || '').trim();
+  return response(await searchPapers(contact ? { ...params, contact } : params));
 };
 
 export const onRequest = (context) => context.request.method === 'POST'
