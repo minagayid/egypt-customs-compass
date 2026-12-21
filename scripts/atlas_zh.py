@@ -841,7 +841,7 @@ I18N['customs'].update(dict(
     ask_head_line='税则号 {code}：{list}。',
     ask_head_none='税则号 {code}。其中没有可按价值百分比表示的税率。',
     ask_other_code='{country}：该编码的公布税率见下方。费用和合计只按埃及计算。',
-    ask_other_words='{country} 在此框中读取商品编码。文字和链接只按埃及读取：请输入编码，或使用下方搜索。',
+    ask_other_words='{country} 在此框中读取商品编码。文字和链接按 {words} 读取：请输入编码，或使用下方搜索。',
     confirm_no_done='未接受任何结果。知道编码就请输入，或用不同的说法重新描述产品。',
     csv_total='合计完税价格（此处不累加关税；无市场的行不计入此合计）',
 ))

@@ -841,7 +841,7 @@ I18N['customs'].update(dict(
     ask_head_line='Ligne {code} : {list}.',
     ask_head_none="Ligne {code}. Aucun taux ne peut s'exprimer en pourcentage de la valeur.",
     ask_other_code='{country} : le taux publié de ce code est lu ci-dessous. Les droits et le total sont calculés pour l’Égypte seulement.',
-    ask_other_words='{country} lit un code de marchandise dans ce champ. Les mots et les liens ne sont lus que pour l’Égypte : saisissez le code ou utilisez la recherche ci-dessous.',
+    ask_other_words='{country} lit un code de marchandise dans ce champ. Les mots et les liens sont lus pour {words} : saisissez le code ou utilisez la recherche ci-dessous.',
     confirm_no_done="Rien n'a été accepté. Saisissez le code si vous le connaissez, ou décrivez le produit avec d'autres mots.",
     csv_total='TOTAL valeur en douane (les droits ne sont pas additionnés ici ; les lignes sans marché ne sont pas dans ce total)',
 ))

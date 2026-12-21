@@ -13,16 +13,32 @@ const page = fs.readFileSync(path.join(root, 'atlas-pages', 'customs.js'), 'utf8
 test('the description box reaches the engine in the markets it can answer', () => {
   const list = /var WORDS_MARKETS = \[([^\]]*)\]/.exec(page);
   assert.ok(list, 'WORDS_MARKETS is missing from the page');
-  for (const market of ['GB', 'CA']) {
+  for (const market of ['GB', 'CA', 'AU']) {
     assert.ok(list[1].includes(`'${market}'`), `${market} is not read in the description box`);
   }
   assert.match(page, /jurisdiction: mode/, 'the request must carry the market the reader chose');
 });
 
-test('a market the engine cannot read words in still says so, per market', () => {
+test('a market the engine cannot read words in names the markets that can', () => {
   assert.match(page, /ask_other_words/, 'the plain sentence for the other markets must stay');
+  /* The sentence is built from WORDS_MARKETS rather than written by hand: "read for Egypt only"
+     was true when it was written and became false as each market gained the engine. */
+  assert.match(page, /words: listJoin\(wordsMarketNames\(\)\)/, 'the sentence must list the markets from the list');
   const copy = fs.readFileSync(path.join(root, 'scripts', 'build-atlas-pages.py'), 'utf8');
-  assert.match(copy, /Words and links are read for Egypt only/);
+  assert.match(copy, /Words and links are read for \{words\}/);
+  assert.ok(!/read for Egypt only/.test(copy), 'the stale sentence must not survive in any language file');
+  for (const file of ['atlas_es.py', 'atlas_de.py', 'atlas_fr.py', 'atlas_hi.py', 'atlas_ru.py', 'atlas_zh.py']) {
+    const text = fs.readFileSync(path.join(root, 'scripts', file), 'utf8');
+    assert.ok(text.includes('ask_other_words') && text.includes('{words}'), `${file} still names a single market`);
+  }
+});
+
+test('the privacy sentence under the box matches what the page does', () => {
+  /* Every market but Egypt reads the description in the browser, so no market but Egypt may
+     claim that Atlas receives the words. */
+  assert.match(page, /privacy_local_note/, 'the browser sentence must be the one used');
+  assert.ok(!/privacy_rate_note', ''\), \{ country: marketName \}/.test(page),
+    'no market may claim its description is sent while the engine runs in the page');
 });
 
 test('a rate-only answer carries no total and says what it leaves out', async () => {

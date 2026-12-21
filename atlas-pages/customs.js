@@ -1428,16 +1428,17 @@
        free-word search, and silence there reads as a broken page. The note says
        which search works before the reader types, and it follows the market the
        same way the money does. */
-    /* The paragraph under the box used to describe an Egypt estimate on every page, including
-       a page set to the United Kingdom. Each market now says what it actually does with what the
-       reader types. */
+    /* The paragraph under the box says what this page actually does with what the reader types.
+       Every market but Egypt now reads the description in the browser - the words are scored
+       against the published tariff without being sent anywhere - so every market but Egypt gets
+       the sentence that says so. Egypt still posts its amounts for a priced answer, and keeps the
+       sentence written for it in the markup. The old split, "a rate" versus "in your browser",
+       described a page that posted the description to a Worker, which it no longer does. */
     var privacyEl = document.getElementById('cc-ask-privacy');
     if (privacyEl) {
       var marketName = store ? storeName(store) : code;
       if (code === 'EG') {
         privacyEl.textContent = privacyDefault;
-      } else if (WORDS_MARKETS.indexOf(String(code).toUpperCase()) !== -1) {
-        privacyEl.textContent = fmt(L('privacy_rate_note', ''), { country: marketName });
       } else {
         privacyEl.textContent = fmt(L('privacy_local_note', ''), { country: marketName });
       }
@@ -2786,7 +2787,23 @@
   }
   /* The markets whose engine reads a description and answers with the rate their own schedule
      prints. Kept beside the ask path because it is a property of the engine, not of the copy. */
-  var WORDS_MARKETS = ['GB', 'CA'];
+  var WORDS_MARKETS = ['GB', 'CA', 'AU'];
+  /* The sentence for a market whose engine cannot read words names the markets that can, and it
+     is built from that list rather than written by hand: "read for Egypt only" was true when it
+     was written and became false as each market gained the engine, and a reader in one market
+     being told words are another market's business is how a page loses trust. */
+  function wordsMarketNames() {
+    return ['EG'].concat(WORDS_MARKETS).map(function (code) {
+      var s = storeFor(code);
+      if (!s) return code;
+      return LANG === 'ar' ? (s.name_ar || code) : (s.name_en || code);
+    });
+  }
+  function listJoin(names) {
+    if (names.length <= 1) return names.join('');
+    var head = names.slice(0, -1).join(LANG === 'ar' ? '، ' : ', ');
+    return head + (LANG === 'ar' ? ' و' : ' and ') + names[names.length - 1];
+  }
   /* The Egypt paragraph is written in the HTML by the build, in the page's own language; it is
      kept here so switching markets away and back restores the exact sentence. */
   var privacyDefault = (document.getElementById('cc-ask-privacy') || {}).textContent || '';
@@ -2823,11 +2840,11 @@
         lookupStore(true);
         return;
       }
-      /* Two of the markets read words in the engine: the United Kingdom and Canada, each from
-         its own headings and its own chapters. Their answer is the rate the line publishes and
-         no total, because the taxes they add at import vary by place, so nothing here needs an
-         amount or a currency. Every other market still says plainly that words are read for
-         Egypt only, rather than refusing in words that read like a fault. */
+      /* The markets that read words in the engine: the United Kingdom, Canada and Australia,
+         each from its own headings and its own chapters. Their answer is the rate the line
+         publishes and no total, because the taxes they add at import vary by place, so nothing
+         here needs an amount or a currency. A market the engine cannot read words in says which
+         markets can, built from WORDS_MARKETS rather than written by hand. */
       if (WORDS_MARKETS.indexOf(String(mode).toUpperCase()) !== -1) {
         askClear();
         askSay(L('ask_reading', 'Reading it\u2026'), 'reading');
@@ -2851,7 +2868,7 @@
         });
         return;
       }
-      invalidateMoney(fmt(L('ask_other_words', ''), { country: country }));
+      invalidateMoney(fmt(L('ask_other_words', ''), { country: country, words: listJoin(wordsMarketNames()) }));
       return;
     }
     /* A foreign value with no rate is not sent: the answer would have to guess,

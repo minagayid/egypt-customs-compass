@@ -1550,7 +1550,7 @@ I18N['customs']['en'].update(dict(
     ask_head_line='Line {code}: {list}.',
     ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.',
     ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.',
-    ask_other_words='{country} reads a commodity code in this box. Words and links are read for Egypt only: type the code, or use the search below.',
+    ask_other_words='{country} reads a commodity code in this box. Words and links are read for {words}: type the code, or use the search below.',
     confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.',
     csv_total='TOTAL customs value (duties are not summed here)'))
 I18N['customs']['en'].update(dict(ask_partial='Some charges on this line could not be priced, so this is what is worked out so far.'))
@@ -1624,7 +1624,7 @@ I18N['customs']['ar'].update(dict(
     ask_head_line='البند {code}: {list}.',
     ask_head_none='البند {code}. مفيش سعر عليه ينفع كنسبة من القيمة.',
     ask_other_code='{country}: السعر المنشور للبند ده تحت. الرسوم والإجمالي بيتحسبوا لمصر بس.',
-    ask_other_words='{country} بتقرا كود بند في الخانة دي. الكلام واللينكات بتتقرا لمصر بس: اكتب الكود، أو استخدم البحث تحت.',
+    ask_other_words='{country} بتقرا كود بند في الخانة دي. الكلام واللينكات بتتقرا في {words}: اكتب الكود، أو استخدم البحث تحت.',
     confirm_no_done='مفيش حاجة اتقبلت. اكتب الكود لو عارفه، أو اوصف المنتج تاني بكلام تاني.',
     csv_total='إجمالي القيمة الجمركية (الرسوم مش بتتجمع هنا)'))
 I18N['customs']['ar'].update(dict(ask_partial='في رسوم على البند ده محسوبة ناقصة، فالرقم ده اللي اتحسب لحد دلوقتي.'))
@@ -2475,8 +2475,8 @@ for _p in PROJECTS:
         # own first item.
         _notes[2][1][:] = [_privacy]
 
-I18N['customs']['en'].update(dict(store_loading='Reading the chapter\u2026', total_excl_unknown='\u00b7 {n} with no market, not counted', not_in_total='not in the total', rows_one='row', rows_many='rows', in_force_short='Not yet in force', ask_head_line='Line {code}: {list}.', ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.', ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.', ask_other_words='{country} reads a commodity code in this box. Words and links are read for Egypt only: type the code, or use the search below.', confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.', csv_total='TOTAL customs value (duties are not summed here; rows with no market are not in this total)'))
-I18N['customs']['ar'].update(dict(store_loading='بنقرا الفصل\u2026', total_excl_unknown='\u00b7 {n} من غير بلد، مش محسوبين', not_in_total='مش داخلين في الإجمالي', rows_one='بند', rows_many='بنود', in_force_short='لم يسري بعد', ask_head_line='البند {code}: {list}.', ask_head_none='البند {code}. مفيش سعر عليه ينفع كنسبة من القيمة.', ask_other_code='{country}: السعر المنشور للبند ده تحت. الرسوم والإجمالي بيتحسبوا لمصر بس.', ask_other_words='{country} بتقرا كود بند في الخانة دي. الكلام واللينكات بتتقرا لمصر بس: اكتب الكود، أو استخدم البحث تحت.', confirm_no_done='مفيش حاجة اتقبلت. اكتب الكود لو عارفه، أو اوصف المنتج تاني بكلام تاني.', csv_total='إجمالي القيمة الجمركية (الرسوم مش بتتجمع هنا؛ والبنود اللي من غير بلد مش داخلة في الإجمالي ده)'))
+I18N['customs']['en'].update(dict(store_loading='Reading the chapter\u2026', total_excl_unknown='\u00b7 {n} with no market, not counted', not_in_total='not in the total', rows_one='row', rows_many='rows', in_force_short='Not yet in force', ask_head_line='Line {code}: {list}.', ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.', ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.', ask_other_words='{country} reads a commodity code in this box. Words and links are read for {words}: type the code, or use the search below.', confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.', csv_total='TOTAL customs value (duties are not summed here; rows with no market are not in this total)'))
+I18N['customs']['ar'].update(dict(store_loading='بنقرا الفصل\u2026', total_excl_unknown='\u00b7 {n} من غير بلد، مش محسوبين', not_in_total='مش داخلين في الإجمالي', rows_one='بند', rows_many='بنود', in_force_short='لم يسري بعد', ask_head_line='البند {code}: {list}.', ask_head_none='البند {code}. مفيش سعر عليه ينفع كنسبة من القيمة.', ask_other_code='{country}: السعر المنشور للبند ده تحت. الرسوم والإجمالي بيتحسبوا لمصر بس.', ask_other_words='{country} بتقرا كود بند في الخانة دي. الكلام واللينكات بتتقرا في {words}: اكتب الكود، أو استخدم البحث تحت.', confirm_no_done='مفيش حاجة اتقبلت. اكتب الكود لو عارفه، أو اوصف المنتج تاني بكلام تاني.', csv_total='إجمالي القيمة الجمركية (الرسوم مش بتتجمع هنا؛ والبنود اللي من غير بلد مش داخلة في الإجمالي ده)'))
 
 for _p in PROJECTS:
     if _p['key'] == 'customs':
@@ -2627,7 +2627,7 @@ _MARKET_SEARCH_NOTE = {
 # including a page set to the United Kingdom. Each market now says what it actually does.
 _PRIVACY_BY_MARKET = {
     'privacy_rate_note': {
-        'en': 'For a {country} rate, Atlas receives the code or description you type and the market you selected, and nothing else. No amounts are sent: this page shows the rate that country\'s schedule publishes, not a landed cost. Enter a public link only; Atlas may fetch that page. Your saved worksheet stays in this browser.',
+        'en': 'For {country} rates, Atlas receives the code or description you type and the market you selected, and nothing else. No amounts are sent: this page shows the rate that country\'s schedule publishes, not a landed cost. Enter a public link only; Atlas may fetch that page. Your saved worksheet stays in this browser.',
         'ar': 'عشان سعر {country}، Atlas بيستلم الكود أو الوصف اللي بتكتبه والسوق اللي اخترته، ومش أي حاجة تانية. مفيش مبالغ بتتبعت: الصفحة دي بتعرض السعر اللي جدول الدولة دي بينشره، مش تكلفة وصول. اكتب لينك عام بس؛ الصفحة ممكن تفتحه. ورقة العمل المحفوظة بتفضل في المتصفح ده.',
         'es': 'Para un tipo de {country}, Atlas recibe el código o la descripción que escribes y el mercado que has elegido, y nada más. No se envían importes: esta página muestra el tipo que publica el arancel de ese país, no un coste de importación. Introduce solo un enlace público; Atlas puede abrir esa página. Tu hoja de trabajo guardada permanece en este navegador.',
         'de': 'Für einen Satz aus {country} erhält Atlas den Code oder die Beschreibung, die Sie eingeben, und den gewählten Markt, sonst nichts. Es werden keine Beträge gesendet: Diese Seite zeigt den Satz, den der Tarif dieses Landes veröffentlicht, keine Einfuhrabgaben insgesamt. Geben Sie nur einen öffentlichen Link ein; Atlas ruft diese Seite gegebenenfalls ab. Ihre gespeicherte Arbeitsliste bleibt in diesem Browser.',

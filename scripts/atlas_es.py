@@ -842,7 +842,7 @@ I18N['customs'].update(dict(
     ask_head_line='Línea {code}: {list}.',
     ask_head_none='Línea {code}. Ninguna tasa de ella puede expresarse como porcentaje del valor.',
     ask_other_code='{country}: la tasa publicada de este código se lee abajo. Los cargos y el total se calculan solo para Egipto.',
-    ask_other_words='{country} lee un código de mercancía en esta casilla. Las palabras y los enlaces se leen solo para Egipto: escriba el código o use la búsqueda de abajo.',
+    ask_other_words='{country} lee un código de mercancía en esta casilla. Las palabras y los enlaces se leen para {words}: escriba el código o use la búsqueda de abajo.',
     confirm_no_done='No se aceptó nada. Escriba el código si lo sabe, o describa el producto otra vez con otras palabras.',
     csv_total='TOTAL valor en aduana (los derechos no se suman aquí; las filas sin mercado no están en este total)',
 ))

@@ -843,7 +843,7 @@ I18N['customs'].update(dict(
     ask_head_line='Position {code}: {list}.',
     ask_head_none='Position {code}. Kein Satz darauf lässt sich als Prozentsatz des Werts ausdrücken.',
     ask_other_code='{country}: der veröffentlichte Satz für diesen Code steht unten. Abgaben und Summe werden nur für Ägypten berechnet.',
-    ask_other_words='{country} liest in diesem Feld einen Warencode. Wörter und Links werden nur für Ägypten gelesen: Geben Sie den Code ein oder nutzen Sie die Suche unten.',
+    ask_other_words='{country} liest in diesem Feld einen Warencode. Wörter und Links werden für {words} gelesen: Geben Sie den Code ein oder nutzen Sie die Suche unten.',
     confirm_no_done='Nichts wurde übernommen. Geben Sie den Code ein, wenn Sie ihn kennen, oder beschreiben Sie das Produkt mit anderen Worten.',
     csv_total='SUMME Zollwert (Abgaben werden hier nicht summiert; Zeilen ohne Markt sind nicht in dieser Summe)',
 ))
