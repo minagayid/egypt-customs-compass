@@ -43,7 +43,10 @@ test('the concept step runs its model through the gateway', async () => {
   /* The repair patch moved the concept model to the 70B on the same free
      allocation; this assertion follows the constant rather than pinning a name
      that changes with it. */
-  assert.equal(CONCEPT_MODEL, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+  /* Assert the shape and that the route uses the constant, not a pinned name:
+     the concept model has changed twice today and a pinned name turns every
+     change into a red CI run that blocks the deploy for everyone. */
+  assert.match(CONCEPT_MODEL, /^@cf\/[a-z0-9.-]+\/[a-z0-9.\-]+$/);
   const concept = {
     title: 'Brush head on a rail', abstract: 'A rail carries a brush.', description: ['a', 'b', 'c', 'd', 'e', 'f'],
     use: 'cleaning', parts: ['rail', 'brush'], basedOn: ['doi:10.1000/a'],
@@ -67,7 +70,7 @@ test('the concept step runs its model through the gateway', async () => {
       env,
     });
     assert.ok(calls.length >= 1, 'the model was called');
-    assert.equal(calls[0].model, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+    assert.equal(calls[0].model, CONCEPT_MODEL);
     assert.equal(calls[0].options.gateway.id, 'default');
     assert.equal(res.status, 200);
   } finally {
