@@ -93,12 +93,21 @@ export const onRequestPost = async ({ request, env }) => {
     reason: (sources.find((x) => x.doi === i.doi) || {}).reason || 'no_open_text',
   }));
   if (!readable.length) {
+    /* A record we ran out of time to read is not a record without open text. Saying
+       the second when the first happened is a false statement about someone else's
+       paper, made by our own timeout, so the two are separated here and the page is
+       told which one it was. */
+    const timedOut = unused.filter((u) => u.reason === 'timeout');
+    const onlyTimeout = timedOut.length === unused.length;
+    const why = onlyTimeout ? 'timeout' : 'no_open_text';
     return response({
       status: 'refused',
-      reason: 'no_open_text',
+      reason: why,
       concepts: [],
-      message: 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.',
-      sources: conceptResult({ ok: false, reason: 'no_open_text', concepts: [], dropped: [] }, sources).sources,
+      message: onlyTimeout
+        ? 'The sources did not answer in time to read these records, so no concept was written. Nothing is wrong with the records themselves. Run it again.'
+        : 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.',
+      sources: conceptResult({ ok: false, reason: why, concepts: [], dropped: [] }, sources).sources,
       unused,
       used: 0,
       ticked: req.items.length,

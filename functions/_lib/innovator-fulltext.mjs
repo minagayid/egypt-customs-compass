@@ -17,7 +17,7 @@
 
 import { decodeEntities, normalizeDoi } from './innovator-papers.mjs';
 
-const REQUEST_MS = 12000;
+const REQUEST_MS = 9000;
 /* The Europe PMC full-text endpoint is slow, and it used to get 28 seconds of its
    own. Measured on the served site on 21 December 2026: a concept request spent
    22 seconds in this step before the model was even asked. It is now held inside
@@ -220,7 +220,7 @@ export async function resolveFullText(input, fetcher = fetch) {
    the abstract, so a request could sit for half a minute before the model was
    asked. When the budget runs out the records that were read are kept and the
    rest say they were too slow, which the page can print. */
-export const EVIDENCE_BUDGET_MS = 8000;
+export const EVIDENCE_BUDGET_MS = 14000;
 
 export async function resolveAll(items, fetcher = fetch, options = {}) {
   const budgetMs = Number.isFinite(options.budgetMs) && options.budgetMs > 0 ? options.budgetMs : EVIDENCE_BUDGET_MS;
