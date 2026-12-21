@@ -104,7 +104,7 @@ ${body}`;
     intent.length
       ? `FIELD AND INTENT: ${intent.join(' | ')}`
       : 'FIELD AND INTENT: not stated; infer the field from the records and say so in the use statement.',
-    `Write ${MIN_CONCEPTS} to ${MAX_CONCEPTS} concepts. Fewer is a failure; do not pad with near-duplicates.`,
+    `Write ${MAX_CONCEPTS} concepts, not ${MIN_CONCEPTS}: the page keeps three, so a list of exactly three leaves nothing when one fails the source check. Do not pad with near-duplicates.`,
     `Return JSON in exactly this shape: ${schema}`,
     '',
     docs,
@@ -209,7 +209,7 @@ export function buildRetryMessages({ items, field, query, sources, previousRaw, 
     'Every concept needs "basedOn" with at least one of those ids, and "takenFrom" with one entry per cited id, whose "element" is a phrase that appears in that record text (a part, a number, a material or a step you read there).',
     'If a concept cannot name a real element from a record, drop that concept rather than invent one.',
     'Every concept must serve the stated FIELD AND INTENT, not the records own topic.',
-    `Write ${MIN_CONCEPTS} to ${MAX_CONCEPTS} concepts that each cite at least one of those ids.`,
+    `Write ${MAX_CONCEPTS} concepts that each cite at least one of those ids; the page keeps ${MIN_CONCEPTS}, so write the full ${MAX_CONCEPTS}.`,
   ].join('\n');
   return [
     base[0],
