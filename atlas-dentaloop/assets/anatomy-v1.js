@@ -320,6 +320,7 @@ function addAnatomy(outer, idx, kind) {
     if (t <= 0.42) continue;
     const f = smoothstep(0.42, 0.96, t);
     const r = Math.hypot(x, z), th = Math.atan2(z, x);
+    if (r < 0.02) continue;
     const cusp = spec.amp * Math.cos(spec.cusps * th) * f;
     const fossa = -spec.fossa * Math.exp(-Math.pow(r / (0.26 * R), 2)) * f;
     const ring = -spec.groove * Math.exp(-Math.pow((r - 0.62 * R) / (0.1 * R), 2)) * f;
@@ -368,11 +369,25 @@ function compact(scan) {
   return { pos, idx };
 }
 
+
+/* A ring that collapses onto the axis leaves several vertices in the same place, and
+   offsetting each along its own normal spreads them into a line. The fan around that line
+   has edges shared by eight triangles, which CAM software flags and repairs. A closed solid
+   wants one apex per surface, so every vertex near the axis is snapped to a single point.
+   Nothing off the axis moves, so no dimension changes. */
+function snapAxis(pos) {
+  let cy = 0, n = 0;
+  for (let i = 0; i < pos.length; i += 3) if (Math.hypot(pos[i], pos[i + 2]) < 0.05) { cy += pos[i + 1]; n++; }
+  if (!n) return pos;
+  cy /= n;
+  for (let i = 0; i < pos.length; i += 3) if (Math.hypot(pos[i], pos[i + 2]) < 0.05) { pos[i] = 0; pos[i + 1] = cy; pos[i + 2] = 0; }
+  return pos;
+}
 function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
   const { pos, idx } = compact(scanIn);
   const nor = vertexNormals(pos, idx);
-  const inner = offset(pos, nor, gap);
-  const outer = addAnatomy(offset(pos, nor, gap + wall), idx, kind);
+  const inner = snapAxis(offset(pos, nor, gap));
+  const outer = snapAxis(addAnatomy(offset(pos, nor, gap + wall), idx, kind));
   const loops = boundaryLoops(idx);
   const margin = loops.reduce((s, loop) => {
     let p = 0;
@@ -420,6 +435,17 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
       outIdx.push(bo + a, bi + a, bi + b, bo + a, bi + b, bo + b);
     }
   }
+  // Snapping the apex leaves the triangles that ran to the old ring points with no area.
+  // They are not surface: they are the fan folding onto itself. Dropping them is what makes
+  // the file manifold rather than merely closed, and no vertex moves.
+  const keyOf = (v) => `${Math.round(outPos[v * 3] * 1e5)}:${Math.round(outPos[v * 3 + 1] * 1e5)}:${Math.round(outPos[v * 3 + 2] * 1e5)}`;
+  const kept = [];
+  for (let i = 0; i < outIdx.length; i += 3) {
+    const ka = keyOf(outIdx[i]), kb = keyOf(outIdx[i + 1]), kc = keyOf(outIdx[i + 2]);
+    if (ka === kb || kb === kc || ka === kc) continue;
+    kept.push(outIdx[i], outIdx[i + 1], outIdx[i + 2]);
+  }
+  const solid = new Uint32Array(kept);
   // contacts: how close the designed crown comes to the rest of the scan
   let mesial = Infinity, distal = Infinity;
   if (others && others.length) {
@@ -437,7 +463,7 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
     }
   }
   return {
-    pos: new Float32Array(outPos), idx: new Uint32Array(outIdx), mesial, distal,
+    pos: new Float32Array(outPos), idx: solid, mesial, distal,
     inner, outer, nor, loops,
     margin, crownVolume, area: areaOf(outer, idx)
   };
