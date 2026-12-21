@@ -1181,7 +1181,7 @@
     en: {
       lo_pick: 'The lab this case goes to',
       lo_ref_lab: 'DentaLoop reference lab',
-      lo_ref_note: 'Reference lab: it exists so this path is real from end to end. No customer work goes to it.',
+      lo_ref_note: 'Reference lab — a test lab for this path, not a customer lab.',
       lo_other: 'A lab that is not in this list',
       lo_nominate_note: 'The case goes to the lab you name, and you get a claim link to forward. The lab opens its queue with that link. No account is created for it here.',
       lo_lab_email: 'Lab email (optional)',
@@ -1195,7 +1195,7 @@
     ar: {
       lo_pick: 'المعمل اللي الحالة رايحة له',
       lo_ref_lab: 'معمل DentaLoop المرجعي',
-      lo_ref_note: 'معمل مرجعي: موجود عشان المسار ده يبقى حقيقي من أوله لآخره. مفيش شغل عملاء بيتبعت له.',
+      lo_ref_note: 'معمل مرجعي — معمل تجريبي للمسار ده، مش معمل عملاء.',
       lo_other: 'معمل مش في القائمة دي',
       lo_nominate_note: 'الحالة بتروح للمعمل اللي بتسمّيه، وبتاخد لينك مطالبة تبعته له. المعمل بيفتح قائمته باللينك ده. مفيش حساب بيتعمل له هنا.',
       lo_lab_email: 'بريد المعمل (اختياري)',
@@ -1209,7 +1209,7 @@
     de: {
       lo_pick: 'Das Labor, an das dieser Fall geht',
       lo_ref_lab: 'DentaLoop-Referenzlabor',
-      lo_ref_note: 'Referenzlabor: es existiert, damit dieser Weg von Anfang bis Ende wirklich läuft. Es erhält keine Kundenarbeit.',
+      lo_ref_note: 'Referenzlabor — ein Testlabor für diesen Weg, kein Kundenlabor.',
       lo_other: 'Ein Labor, das nicht in dieser Liste steht',
       lo_nominate_note: 'Der Fall geht an das Labor, das Sie nennen, und Sie erhalten einen Anspruchslink zum Weiterleiten. Mit diesem Link öffnet das Labor seine Warteschlange. Ein Konto wird hier nicht angelegt.',
       lo_lab_email: 'E-Mail des Labors (optional)',
@@ -1223,7 +1223,7 @@
     fr: {
       lo_pick: 'Le laboratoire à qui ce cas est adressé',
       lo_ref_lab: 'Laboratoire de référence DentaLoop',
-      lo_ref_note: 'Laboratoire de référence : il existe pour que ce chemin fonctionne de bout en bout. Aucun travail client ne lui est adressé.',
+      lo_ref_note: 'Laboratoire de référence — un laboratoire de test pour ce parcours, pas un laboratoire client.',
       lo_other: 'Un laboratoire qui n’est pas dans cette liste',
       lo_nominate_note: 'Le cas va au laboratoire que vous nommez, et vous recevez un lien de revendication à transmettre. Le laboratoire ouvre sa file avec ce lien. Aucun compte n’est créé ici.',
       lo_lab_email: 'E-mail du laboratoire (facultatif)',
@@ -1237,7 +1237,7 @@
     es: {
       lo_pick: 'El laboratorio al que va este caso',
       lo_ref_lab: 'Laboratorio de referencia de DentaLoop',
-      lo_ref_note: 'Laboratorio de referencia: existe para que este camino funcione de principio a fin. No recibe trabajo de clientes.',
+      lo_ref_note: 'Laboratorio de referencia: un laboratorio de prueba para este recorrido, no un laboratorio de clientes.',
       lo_other: 'Un laboratorio que no está en esta lista',
       lo_nominate_note: 'El caso va al laboratorio que nombres, y recibes un enlace de reclamación para reenviar. El laboratorio abre su cola con ese enlace. Aquí no se crea ninguna cuenta.',
       lo_lab_email: 'Correo del laboratorio (opcional)',
@@ -1251,7 +1251,7 @@
     ru: {
       lo_pick: 'Лаборатория, куда идёт этот случай',
       lo_ref_lab: 'Справочная лаборатория DentaLoop',
-      lo_ref_note: 'Справочная лаборатория: она существует, чтобы этот путь работал от начала до конца. Работа клиентов сюда не поступает.',
+      lo_ref_note: 'Справочная лаборатория — тестовая лаборатория для этого пути, не лаборатория клиентов.',
       lo_other: 'Лаборатория, которой нет в этом списке',
       lo_nominate_note: 'Случай уходит в названную вами лабораторию, а вы получаете ссылку для передачи. По этой ссылке лаборатория открывает свою очередь. Учётная запись здесь не создаётся.',
       lo_lab_email: 'Почта лаборатории (необязательно)',
@@ -1265,7 +1265,7 @@
     hi: {
       lo_pick: 'यह केस जिस लैब को जाएगा',
       lo_ref_lab: 'DentaLoop संदर्भ लैब',
-      lo_ref_note: 'संदर्भ लैब: यह इसलिए है कि यह रास्ता शुरू से अंत तक असली हो। इसे कोई ग्राहक काम नहीं भेजा जाता।',
+      lo_ref_note: 'संदर्भ लैब — इस रास्ते के लिए एक परीक्षण लैब, ग्राहक लैब नहीं।',
       lo_other: 'ऐसी लैब जो इस सूची में नहीं है',
       lo_nominate_note: 'केस उसी लैब को जाता है जिसका नाम आप देते हैं, और आपको आगे भेजने के लिए दावा-लिंक मिलता है। लैब उसी लिंक से अपनी कतार खोलती है। यहाँ कोई खाता नहीं बनता।',
       lo_lab_email: 'लैब ईमेल (वैकल्पिक)',
@@ -1279,7 +1279,7 @@
     'zh-hans': {
       lo_pick: '本病例发往的实验室',
       lo_ref_lab: 'DentaLoop 参考实验室',
-      lo_ref_note: '参考实验室：它的存在是为了让这条路径真正跑通。不接收客户工作。',
+      lo_ref_note: '参考实验室 — 用于测试此流程的实验室，不是客户实验室。',
       lo_other: '不在此列表中的实验室',
       lo_nominate_note: '病例会发往你填写的实验室，并给你一条可转发的认领链接。实验室用该链接打开队列。此处不为它创建账户。',
       lo_lab_email: '实验室邮箱（可选）',
