@@ -26,7 +26,9 @@ test('with the binding, the image comes back as a data URI from the model', asyn
   assert.equal(out.kind, 'workers_ai');
   assert.match(out.dataUrl, /^data:image\/jpeg;base64,A+/);
   assert.equal(seen[0][0], '@cf/black-forest-labs/flux-1-schnell');
-  assert.equal(seen[0][1].seed, 5);
+  /* The seed is not sent: the model's schema rejects it and the call fails. */
+  assert.equal('seed' in seen[0][1], false);
+  assert.equal(out.seed, 5);
   assert.equal(seen[0][1].steps, 4);
 });
 

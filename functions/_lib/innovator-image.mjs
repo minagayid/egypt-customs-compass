@@ -55,7 +55,13 @@ export async function generateImage(input, env) {
 
   if (aiReady(env)) {
     try {
-      const out = await aiRun(env, IMAGE_MODEL, { prompt, seed, steps: IMAGE_STEPS });
+      /* No seed on the wire. The model's input schema rejects it - the live
+         failure was "5006: Additional or unevaluated properties '/seed' at '/'
+         not allowed" - so every image attempt has been failing on a schema
+         error that read as a generic failure. The seed still travels in the
+         answer, because it is what makes the same concept reproducible if the
+         model ever takes it. */
+      const out = await aiRun(env, IMAGE_MODEL, { prompt, steps: IMAGE_STEPS });
       const base64 = typeof out?.image === 'string' ? out.image : '';
       if (base64 && base64.length > 512) {
         return { kind: 'workers_ai', model: IMAGE_MODEL, seed, dataUrl: `data:image/jpeg;base64,${base64}` };
