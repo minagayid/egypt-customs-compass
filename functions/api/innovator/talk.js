@@ -16,6 +16,12 @@ import { failureMessage, failureReason, failureRetryAfter, failureStatus, provid
 const MAX_BODY = 65536;
 /* One provider's slot. Two providers, so a turn can take up to twice this. */
 const MODEL_TIMEOUT_MS = 35000;
+/* 3,000 for a compose turn, not 4,000: on Groq's 8,000-token minute a 4,000-token
+   answer plus its own input can never share the minute with anything else. A
+   compose answer cut at 3,000 degrades one answer; a 429 degrades the route. */
+const COMPOSE_TOKENS = 3000;
+/* Groq's free tier allows 8,000 tokens a minute, shared with the concept step. */
+const GROQ_TOKENS_PER_MINUTE = 8000;
 const response = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -79,7 +85,10 @@ export const onRequestPost = async ({ request, env }) => {
      Groq per-minute limit hands over to the binding instead of failing the turn. */
   const schema = req.mode === 'talk' ? TALK_SCHEMA : COMPOSE_SCHEMA;
   const ask = (msgs, extra = {}) => runChain(env, msgs, {
-    maxTokens: req.mode === 'talk' ? 900 : 4000,
+    /* 3,000 for a compose turn, not 4,000: on Groq's 8,000-token minute a 4,000-token
+       answer plus its own input can never share the minute with anything else. A
+       compose answer cut at 3,000 degrades one answer; a 429 degrades the route. */
+    maxTokens: req.mode === 'talk' ? 900 : COMPOSE_TOKENS,
     temperature: req.mode === 'talk' ? 0.4 : 0.35,
     firstMs: MODEL_TIMEOUT_MS,
     nextMs: MODEL_TIMEOUT_MS,
@@ -127,6 +136,17 @@ export const onRequestPost = async ({ request, env }) => {
       ? `Your previous answer could not be used: ${parsed.reason}. Return one reply as JSON only, in exactly the shape asked for, with a "reply" string, a "missing" list, a boolean "ready", and a "brief" object.`
       : `Your previous answer could not be used: ${shortfall || parsed.reason}. `
         + 'Return the whole invention again as JSON only, in the same shape, with a title, a summary of at most four sentences, at least three named parts, at least eight ordered assembly steps, and a use statement.';
+    /* The same minute guard as the concept step: a second call that would cross
+       the minute waits for the window instead of earning a 429 the person sees. */
+    if (providerUsed === 'groq') {
+      const spent = (chain.attempts || []).reduce((n, a) => n + ((a.tokens && a.tokens.total) || 0), 0);
+      const estimate = 1400 + (req.mode === 'talk' ? 900 : COMPOSE_TOKENS);
+      if (spent + estimate > GROQ_TOKENS_PER_MINUTE) {
+        const hint = (chain.attempts || []).reduce((n, a) => Math.max(n, Number(a.resetMs) || 0), 0);
+        const waitMs = hint > 0 ? hint + 200 : (60000 - (Date.now() % 60000)) + 200;
+        if (waitMs > 0 && waitMs <= 20000) await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
+    }
     try {
       const again = await ask(messages.concat([{ role: 'user', content: nudge }]), {
         temperature: 0.25,
