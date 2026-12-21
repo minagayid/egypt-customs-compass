@@ -33,15 +33,6 @@ EXEMPT = {
     'homzdoctor/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'innovator/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'procad/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
-    # The install pages are one English document that carries its copy for all eight
-    # languages in settings.js and swaps it in the browser, together with the target
-    # page for that language, so a reader lands on their own language without eight
-    # copies of the same markup.
-    'install/innovator/': 'install page: one document, its copy and target swapped in the browser from settings.js in all eight languages',
-    'install/genopedia/': 'install page: one document, its copy and target swapped in the browser from settings.js in all eight languages',
-    'install/homzdoctor/': 'install page: one document, its copy and target swapped in the browser from settings.js in all eight languages',
-    'install/procad/': 'install page: one document, its copy and target swapped in the browser from settings.js in all eight languages',
-    'install/customs/': 'install page: one document, its copy and target swapped in the browser from settings.js in all eight languages',
 }
 
 

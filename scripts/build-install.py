@@ -70,21 +70,26 @@ def make_install_assets(base, publish_apk=False):
         assets[route[1:]+"app.webmanifest"]=json.dumps({"name":title,"short_name":title,"id":route,"start_url":route,"scope":"/","display":"standalone","background_color":"#f6f7fa","theme_color":color,"icons":icons})
         data={"copy":INSTALL_COPY,"prefs":prefs,"scope":PROCAD_SCOPE if slug=="procad" else None,"targets":{l:destination(slug,l) for l in INSTALL_COPY}}
         assets[route[1:]+"settings.js"]="window.ATLAS_INSTALL="+json.dumps(data,ensure_ascii=False).replace("<","\\u003c")+";"
-        a,b,c,d,e,f,g,h=map(escape,INSTALL_COPY["en"])
-        apk_anchor = (f'<a id="apk" download="{filename}" href="/install/apk/{filename}" data-copy="3">{d}</a>'
-                      f'<p class="d-meta" id="apk-review" data-copy="7">{h}</p>'
-                      if publish_apk else
-                      f'<span id="apk" class="pending" data-copy="3">{d} · not published yet</span>')
-        scope = f'<p data-scope>{escape(PROCAD_SCOPE["en"])}</p>' if slug == "procad" else ""
-        assets[route[1:]+"index.html"]=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+        for lang in INSTALL_COPY:
+            a, b, c, d, e, f, g, h = map(escape, INSTALL_COPY[lang])
+            folder = DL_DIR[lang]
+            prefix = ('/' + folder) if folder else ''
+            direction = ' dir="rtl"' if lang == 'ar' else ''
+            scope = (f'<p data-scope>{escape(PROCAD_SCOPE[lang])}</p>' if slug == 'procad' else '')
+            apk_anchor = (f'<a id="apk" download="{filename}" href="/install/apk/{filename}" data-copy="3">{d}</a>'
+                          f'<p class="d-meta" id="apk-review" data-copy="7">{h}</p>'
+                          if publish_apk else
+                          f'<span id="apk" class="pending" data-copy="3">{d} · not published yet</span>')
+            path = (folder + '/' if folder else '') + 'install/' + slug + '/index.html'
+            assets[path] = f'''<!doctype html><html lang="{lang}"{direction}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>{escape(title)} · Atlas Workbench</title><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
-<link rel="stylesheet" href="/site/site.css"><link rel="stylesheet" href="/install/install.css"><script src="/site/theme.js"></script><script src="./settings.js" defer></script><script src="/install/install.js" defer></script></head>
-<body><header class="wrap top"><a class="wordmark" href="/">Atlas Workbench</a><div class="install-prefs" id="install-prefs" hidden>
+<title>{escape(title)} · Atlas Workbench</title><link rel="manifest" href="/install/{slug}/app.webmanifest"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
+<link rel="stylesheet" href="/site/site.css"><link rel="stylesheet" href="/install/install.css"><script src="/site/theme.js"></script><script src="/install/{slug}/settings.js" defer></script><script src="/install/install.js" defer></script></head>
+<body><header class="wrap top"><a class="wordmark" href="{prefix}/">Atlas Workbench</a><div class="install-prefs" id="install-prefs" hidden>
 <label><span data-pref="0">Language</span><select id="atlas-install-language">{options}</select></label>
 <label><span data-pref="1">Appearance</span><select id="atlas-theme"><option value="system" data-pref="2">System</option><option value="light" data-pref="3">Light</option><option value="dark" data-pref="4">Dark</option></select></label></div></header><main class="wrap install"><section class="note">
 <img src="/install/icons/{slug}-192.png" alt="" width="68" height="68"><span class="eyebrow" data-copy="0">{a}</span><h1>{escape(title)}</h1>
-<p data-copy="5">{f}</p><div class="install-actions"><a class="open" id="open" href="{escape(destination(slug,'en'),quote=True)}" data-copy="1">{b}</a><button id="prompt" hidden type="button" data-copy="2">{c}</button>
+<p data-copy="5">{f}</p><div class="install-actions"><a class="open" id="open" href="{escape(destination(slug, lang), quote=True)}" data-copy="1">{b}</a><button id="prompt" hidden type="button" data-copy="2">{c}</button>
 {apk_anchor}</div>
 <p id="instructions" data-copy="4">{e}</p><p data-copy="6">{g}</p>{scope}<details class="version"><summary>APK · {escape(row["version"])}</summary><p><bdi>{escape(row["sha256"])}</bdi></p></details>
 </section></main></body></html>'''
@@ -104,6 +109,8 @@ DOWNLOAD_COPY = {
  'hi': ('डाउनलोड', 'Android समीक्षा बिल्ड, हाथ से इंस्टॉल करने के लिए। ये स्टोर रिलीज़ नहीं हैं और अपने आप अपडेट नहीं होते। हर एक साइट खोलता है; चेकसम फ़ाइल का अपना SHA-256 है।', 'ऐप', 'वर्शन', 'आकार', 'SHA-256', 'इंस्टॉल पेज', 'कंप्यूटर पर इंस्टॉल वेब ऐप है: कोई प्रोजेक्ट खोलें और ब्राउज़र का अपना इंस्टॉल इस्तेमाल करें, जो प्रोजेक्ट के रूट पर मैनिफ़ेस्ट पढ़ता है।'),
  'zh-hans': ('下载', 'Android 测试版，需手动安装。这些不是应用商店版本，也不会自动更新。每一个都会打开网站；校验和是文件本身的 SHA-256。', '应用', '版本', '大小', 'SHA-256', '安装页面', '电脑上的安装就是网页应用：打开一个项目，使用浏览器自带的安装，它会读取该项目路径下的清单文件。'),
 }
+UNITS = {'en': 'bytes', 'ar': 'بايت', 'fr': 'octets', 'es': 'bytes', 'de': 'Bytes', 'ru': 'байт', 'hi': 'बाइट', 'zh-hans': '字节'}
+NO_ANDROID = {'en': 'DentaLoop has no Android build yet. It runs in the browser, and the web app install is the way to keep it on a phone.', 'ar': 'DentaLoop لسه ملهاش نسخة أندرويد. بتشتغل في المتصفح، وتثبيت تطبيق الويب هو طريقة تخليها على الموبايل.', 'fr': 'DentaLoop n’a pas encore de version Android. Il tourne dans le navigateur, et l’installation de l’application web est le moyen de le garder sur un téléphone.', 'es': 'DentaLoop aún no tiene versión para Android. Funciona en el navegador, y la instalación de la aplicación web es la forma de tenerlo en un teléfono.', 'de': 'DentaLoop hat noch keine Android-Version. Es läuft im Browser, und die Installation der Web-App ist der Weg, es auf einem Telefon zu behalten.', 'ru': 'У DentaLoop пока нет сборки для Android. Он работает в браузере, и установка веб-приложения — способ держать его на телефоне.', 'hi': 'DentaLoop का अभी Android बिल्ड नहीं है। यह ब्राउज़र में चलता है, और वेब ऐप इंस्टॉल इसे फ़ोन पर रखने का तरीका है।', 'zh-hans': 'DentaLoop 目前没有 Android 版本。它在浏览器中运行，安装网页应用可以让它留在手机上。'}
 DL_DIR = {'en': '', 'ar': 'ar', 'es': 'es', 'de': 'de', 'fr': 'fr', 'ru': 'ru', 'hi': 'hi', 'zh-hans': 'zh-hans'}
 
 # The install half has three entry points a browser or a phone asks for directly:
@@ -151,13 +158,35 @@ def make_site_install_assets(root, publish_apk=False):
         return '<a href="%s" download>%s</a>' % (href, title)
 
     for lang, (title, lede, col_app, col_ver, col_size, col_sha, col_page, note) in DOWNLOAD_COPY.items():
-        rows = ''.join(
-            f'<tr><th scope="row">{name_cell(x)}</th>'
-            f'<td>{escape(releases[x]["version"])}</td>'
-            f'<td>{releases[x]["bytes"]:,}</td>'
-            f'<td><code>{escape(releases[x]["sha256"][:16])}…</code></td>'
-            f'<td><a href="/install/{x}/">{escape(col_page)}</a></td></tr>'
-            for x in releases)
+        unit = UNITS[lang]
+        rows = []
+        cards = []
+        for key in releases:
+            row = releases[key]
+            app_name = escape(APPS[key][0])
+            size = f'{row["bytes"]:,} {unit}'
+            if publish_apk:
+                name_html = ('<a href="/install/apk/%s" download>%s</a>'
+                             % (escape(row['filename']), app_name))
+                button = ('<a class="dl-btn" href="/install/apk/%s" download>%s</a>'
+                          % (escape(row['filename']), escape(INSTALL_COPY[lang][3])))
+            else:
+                name_html = app_name
+                button = '<span class="dl-btn pending">%s</span>' % escape(INSTALL_COPY[lang][3])
+            install_href = (('/' + DL_DIR[lang]) if DL_DIR[lang] else '') + '/install/' + key + '/'
+            rows.append(
+                f'<tr><th scope="row">{name_html}</th>'
+                f'<td>{escape(row["version"])}</td>'
+                f'<td>{size}</td>'
+                f'<td><code>{escape(row["sha256"][:16])}…</code></td>'
+                f'<td><a href="{install_href}">{escape(col_page)}</a></td></tr>')
+            cards.append(
+                f'<li class="dl-card"><h2>{name_html}</h2>'
+                f'<dl><dt>{escape(col_ver)}</dt><dd>{escape(row["version"])}</dd>'
+                f'<dt>{escape(col_size)}</dt><dd>{size}</dd>'
+                f'<dt>{escape(col_sha)}</dt><dd><code>{escape(row["sha256"][:16])}…</code></dd></dl>'
+                f'<div class="dl-card-actions">{button}'
+                f'<a class="dl-install" href="{install_href}">{escape(col_page)}</a></div></li>')
         folder = DL_DIR[lang]
         prefix = ('/' + folder) if folder else ''
         direction = ' dir="rtl"' if lang == 'ar' else ''
@@ -165,11 +194,32 @@ def make_site_install_assets(root, publish_apk=False):
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>{escape(title)} · Atlas Workbench</title>
 <link rel="stylesheet" href="/site/site.css">
+<style>
+/* A five-column table on a phone is the wrong shape even when it scrolls: the column
+   that reaches the download falls off the screen. Below the breakpoint each app is a
+   card instead, with its own button, and the table stays for the wide view. */
+.dl-cards{{display:none;list-style:none;padding:0;margin:18px 0}}
+.dl-card{{border:1px solid var(--line,#d7dbe2);border-radius:10px;padding:14px 16px;margin:0 0 12px}}
+.dl-card h2{{margin:0 0 8px;font-size:1.05rem}}
+.dl-card dl{{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:.92rem}}
+.dl-card dt{{color:var(--ink2,#556);}}
+.dl-card dd{{margin:0}}
+.dl-card-actions{{display:flex;flex-wrap:wrap;gap:10px;align-items:center}}
+.dl-btn{{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--green,#0f6b52);color:#fff;text-decoration:none;font-weight:600}}
+.dl-btn.pending{{background:transparent;border:1px solid currentColor;color:inherit;opacity:.6}}
+.dl-install{{min-height:44px;display:inline-flex;align-items:center}}
+@media (max-width:720px){{
+  table.dl{{display:none}}
+  .dl-cards{{display:block}}
+}}
+</style>
 </head><body class="sub"><header class="top"><div class="wrap top-in"><a class="wordmark" href="{prefix}/">Atlas Workbench</a></div></header>
 <main class="wrap narrow"><h1>{escape(title)}</h1>
 <p class="lede">{escape(lede)}</p>
 <table class="dl"><thead><tr><th scope="col">{escape(col_app)}</th><th scope="col">{escape(col_ver)}</th><th scope="col">{escape(col_size)}</th><th scope="col">{escape(col_sha)}</th><th scope="col">{escape(col_page)}</th></tr></thead>
-<tbody>{rows}</tbody></table>
+<tbody>{''.join(rows)}</tbody></table>
+<ul class="dl-cards">{''.join(cards)}</ul>
+<p class="d-meta">{escape(NO_ANDROID[lang])}</p>
 <p class="d-meta">{escape(note)}</p>
 <p class="d-meta">{escape(INSTALL_COPY[lang][7])}</p>
 </main></body></html>'''
