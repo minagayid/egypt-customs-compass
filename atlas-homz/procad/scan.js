@@ -51,7 +51,7 @@ const T = {
    report.mjs; this is only the card that offers it. */
 const RC = {
   en: {
-    title: 'The report', tag: 'for a clinician',
+    title: 'The report', tag: 'a page you can send',
     lede: 'A one-page report built from this estimate: the dimensions and the axis each is measured on, what the geometry supports, what it cannot resolve, and what a clinician or technician would need next. It says what it was made from and what it is not.',
     extent: 'extent, X × Y × Z (grid units)', closed: 'closed surface', open: 'open surface',
     yes: 'yes', no: 'no',
@@ -62,7 +62,7 @@ const RC = {
     note: 'The report carries no millimetre value, no internal anatomy and no named landmarks, and it says so in the file. It also carries the two image names and hashes, the model hashes, and the date.',
   },
   ar: {
-    title: 'التقرير', tag: 'للطبيب',
+    title: 'التقرير', tag: 'صفحة قابلة للإرسال',
     lede: 'تقرير من صفحة واحدة مبني على هذا التقدير: الأبعاد والمحور الذي قُيست عليه، وما تدعمه الهندسة، وما لا تستطيع تحديده، وما يحتاجه الطبيب أو الفنّي بعد ذلك. يقول مما صُنع وما ليس هو.',
     extent: 'المدى، X × Y × Z (وحدات الشبكة)', closed: 'سطح مغلق', open: 'سطح مفتوح',
     yes: 'نعم', no: 'لا',
