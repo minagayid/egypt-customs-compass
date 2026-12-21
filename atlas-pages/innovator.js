@@ -212,6 +212,26 @@
     studioSelection().items.forEach(function (it) {
       lines.push('<li>' + esc(it.doi) + ' · ' + esc(it.title) + '</li>');
     });
+    /* A patent in the dossier is printed with its identity and its state. The
+       payload has carried both since the identity work landed, but this panel only
+       ever showed the publications that go to the model, so a reader could not see
+       that a patent was there, which number it was, or whether the register had it.
+       It also says plainly that patents are not sent to the model, because the
+       heading above this list is "What the model read". */
+    if (patents.length) {
+      lines.push('<li data-state="head">' + esc(L('cc_patents_head', 'Patents in the dossier')) + '</li>');
+      patents.forEach(function (pt) {
+        var av = pt.availability || {};
+        var meta = [pt.kind, pt.date, pt.source].filter(Boolean).join(' · ');
+        lines.push('<li data-state="patent" data-availability="' + esc(av.state || '') + '">' +
+          '<a href="' + esc(pt.url || '#') + '" rel="noopener" target="_blank">' + esc(pt.number || '') + '</a>' +
+          (meta ? ' · ' + esc(meta) : '') + ' \u2014 ' + esc(stateText(av.state)) +
+          (av.snapshot ? ' (' + esc(av.snapshot) + ')' : '') +
+          (av.retrieved ? ' · ' + esc(av.retrieved) : '') + '</li>');
+      });
+      lines.push('<li data-state="note">' + esc(L('cc_patents_not_sent',
+        'Patents are listed with their number and status. They are not sent to the model: concepts are built from the publications you tick.')) + '</li>');
+    }
     /* Studio shows the evidence it would use before anything is run, so a person can
        see what kind of document each record is without generating a concept first. */
     ccEvidence.innerHTML = lines.length ? lines.join('')

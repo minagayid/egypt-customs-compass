@@ -2229,6 +2229,11 @@ I18N['innovator']['en'].update(dict(cc_partial='{n} of {need} concepts came back
 I18N['innovator']['ar'].update(dict(cc_partial='رجع {n} من {need} أفكار، ومعروضين تحت. جرّب تاني عشان تيجي أفكار أكتر.'))
 
 # A field no source carried is said once for the search, not on every card.
+# A patent in the dossier is shown with its number and its register state, and the
+# panel says it is not what the model reads.
+I18N['innovator']['en'].update(dict(cc_patents_head='Patents in the dossier', cc_patents_not_sent='Patents are listed with their number and status. They are not sent to the model: concepts are built from the publications you tick.'))
+I18N['innovator']['ar'].update(dict(cc_patents_head='البراءات في الملف', cc_patents_not_sent='البراءات معروضة برقمها وحالتها. مش بتبعت للموديل: الأفكار بتتبني من المنشورات اللي بتعلّم عليها.'))
+
 I18N['innovator']['en'].update(dict(iv_no_abstract='{n} of the {m} records on this page came back without an abstract; the sources that carry one did not have it for those.', iv_no_venue='{n} of the {m} records on this page came back without a journal or venue.'))
 I18N['innovator']['ar'].update(dict(iv_no_abstract='{n} من {m} سجل في الصفحة دي رجعوا من غير ملخص؛ المصادر اللي بتحمل ملخص مكانش عندها ملخص للسجلات دي.', iv_no_venue='{n} من {m} سجل في الصفحة دي رجعوا من غير مجلة أو مكان نشر.'))
 

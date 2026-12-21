@@ -918,3 +918,5 @@ I18N['innovator'].update(dict(tk_need_text='Escribe una pregunta primero y luego
 I18N['innovator'].update(dict(cc_partial='Volvieron {n} de {need} conceptos y se muestran abajo. Ejecútalo otra vez para conseguir más.'))
 
 I18N['innovator'].update(dict(iv_no_abstract='{n} de los {m} registros de esta página llegaron sin resumen; las fuentes que lo llevan no lo tenían para esos.', iv_no_venue='{n} de los {m} registros de esta página llegaron sin revista o lugar de publicación.'))
+
+I18N['innovator'].update(dict(cc_patents_head='Patentes en el expediente', cc_patents_not_sent='Las patentes se listan con su número y su estado. No se envían al modelo: los conceptos se construyen con las publicaciones que marcas.'))

@@ -917,3 +917,5 @@ I18N['innovator'].update(dict(tk_need_text='先输入问题，再发送。'))
 I18N['innovator'].update(dict(cc_partial='返回了 {need} 个概念中的 {n} 个，显示在下方。再次运行可获得更多。'))
 
 I18N['innovator'].update(dict(iv_no_abstract='本页 {m} 条记录中有 {n} 条没有摘要；提供摘要的来源对这些记录也没有摘要。', iv_no_venue='本页 {m} 条记录中有 {n} 条没有期刊或发表出处。'))
+
+I18N['innovator'].update(dict(cc_patents_head='档案中的专利', cc_patents_not_sent='专利按其编号和登记状态列出。它们不会发送给模型：概念由你勾选的出版物构建。'))

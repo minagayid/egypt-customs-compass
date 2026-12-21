@@ -917,3 +917,5 @@ I18N['innovator'].update(dict(tk_need_text='Écrivez d’abord une question, pui
 I18N['innovator'].update(dict(cc_partial='{n} concepts sur {need} sont revenus et sont affichés ci-dessous. Relancez pour en obtenir plus.'))
 
 I18N['innovator'].update(dict(iv_no_abstract='{n} des {m} notices de cette page sont revenues sans résumé ; les sources qui en portent un n’en avaient pas pour celles-là.', iv_no_venue='{n} des {m} notices de cette page sont revenues sans revue ni lieu de publication.'))
+
+I18N['innovator'].update(dict(cc_patents_head='Brevets dans le dossier', cc_patents_not_sent='Les brevets sont listés avec leur numéro et leur état. Ils ne sont pas envoyés au modèle : les concepts se construisent à partir des publications que vous cochez.'))
