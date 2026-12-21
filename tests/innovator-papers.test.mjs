@@ -479,3 +479,21 @@ test('an OpenAlex abstract is rebuilt from its inverted index, so the row is jud
   assert.equal(data.rows.length, 1);
   assert.equal(data.rows[0].abstract, 'Dust cuts output by a fifth');
 });
+
+test('a DataCite abstract is carried on the row, not thrown away', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const dc = { meta: { total: 1 }, data: [{ attributes: {
+    doi: '10.5281/zenodo.1', types: { resourceTypeGeneral: 'JournalArticle' }, titles: [{ title: 'Panel soiling trial' }],
+    publicationYear: 2024, dates: [{ dateType: 'Issued', date: '2024-05-01' }],
+    creators: [{ name: 'Hassan' }], citationCount: 2,
+    descriptions: [{ descriptionType: 'Abstract', description: 'Dust cost 12% of yield over six weeks.' }],
+  } }] };
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    if (url.hostname === 'api.datacite.org') return json(dc);
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ results: [], meta: { count: 0 } });
+  });
+  assert.equal(data.rows.length, 1);
+  assert.match(data.rows[0].abstract, /Dust cost 12% of yield/);
+});

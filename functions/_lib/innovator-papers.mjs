@@ -333,7 +333,10 @@ export function dataCiteUrl({ query, from, to, page, perPage, sort, type, mode }
     'page[size]': String(perPage),
     'page[number]': String(page),
     'resource-type-id': Object.values(DC_TYPES).filter(([key]) => !type || key === type).map(([, id]) => id).join(','),
-    'fields[dois]': 'doi,titles,types,dates,publicationYear,creators,publisher,citationCount',
+    /* descriptions is where DataCite keeps the abstract. It is not returned
+       unless it is named here, which is why every DataCite row used to arrive
+       with an empty abstract. */
+    'fields[dois]': 'doi,titles,types,dates,publicationYear,creators,publisher,citationCount,descriptions',
     sort: {new:'-published', old:'published', cited:'-citation-count'}[sort] || 'relevance',
   });
   return url;
@@ -361,7 +364,11 @@ function dataCiteRow(record, params) {
   return {id:'doi:' + doi, doi, title, date, year:date.slice(0,4), type, source:'DataCite',
     sources:['DataCite'], journal:'', author:authorList[0] || '', authorCount:authorList.length,
     authorList:authorList.slice(0,20), cited:Number.isSafeInteger(cite) && cite >= 0 ? cite : 0,
-    abstract:'', url:doiUrl(doi), oa:null};
+    /* DataCite hands back the abstract in descriptions, and every record in the
+       three topics measured had one. Leaving it out made the row a title and a
+       date when the source had a paragraph a person could judge. */
+    abstract: text((asArray(item?.descriptions).find((d) => d?.descriptionType === 'Abstract') || {}).description).slice(0, 1200),
+    url:doiUrl(doi), oa:null};
 }
 
 async function dataCitePage(params, fetcher) {
