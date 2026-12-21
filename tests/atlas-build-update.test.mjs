@@ -70,3 +70,9 @@ test('the Arabic install index lands on the Arabic download index, not on a 404'
   assert.match(build, /\/ar\/install\/   \/ar\/download\/   301/, 'the Arabic install path redirects');
   assert.match(build, /\/install\/   \/download\/   301/, 'and the English one still does');
 });
+
+test('the build refuses a bundle with a file over the Pages ceiling, naming it', () => {
+  const build = fs.readFileSync(new URL('../scripts/build-atlas.py', import.meta.url), 'utf8');
+  assert.match(build, /PAGE_FILE_CEILING = 25 \* 1024 \* 1024/, 'the ceiling is written down');
+  assert.match(build, /Pages refuses any file over/, 'and the failure says why');
+});

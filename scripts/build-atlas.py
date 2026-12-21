@@ -507,6 +507,17 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     z.writestr('_headers', HEADERS)
     z.writestr('_redirects', REDIRECTS)
     z.writestr('robots.txt', ROBOTS)
+
+    # Pages refuses a deployment when any single file is over 25 MiB, and it refuses the whole
+    # deployment rather than the one file: on 21 December a 51.7 MiB tariff chapter took a push
+    # that also carried two clinical fixes down with it, and nobody found out until the upload.
+    # The ceiling is checked here, at build time, naming the file and its size.
+    PAGE_FILE_CEILING = 25 * 1024 * 1024
+    for info in z.infolist():
+        if info.file_size > PAGE_FILE_CEILING:
+            raise SystemExit(
+                f'{info.filename} is {info.file_size / 1048576:.1f} MiB; Pages refuses any file over '
+                f'25 MiB and refuses the whole deployment with it. Shard or compress it before shipping.')
     z.writestr('sitemap.xml', make_sitemap(ROUTES))
 
     assert all(route.strip('/') + '/index.html' in z.namelist() for route in ROUTES if route != '/')
