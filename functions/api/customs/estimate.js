@@ -52,8 +52,11 @@ async function engine(origin) {
       const classifiers = {
         EG: createClassifier({ headings: headings.headings, aliases, bilingual, getChapter }),
         AU: createClassifier({ headings: headingsAu.headings, aliases: {}, bilingual: {}, getChapter: getChapterAu }),
-        GB: createClassifier({ headings: headingsGb.headings, aliases: {}, bilingual: {}, getChapter: getChapterGb }),
-        CA: createClassifier({ headings: headingsCa.headings, aliases: {}, bilingual: {}, getChapter: getChapterCa }),
+        /* Strict: their schedules are printed in the reader's own language, so a thin match
+           there is a matching failure rather than a translation gap, and an uncertain reading
+           comes back as lines to choose from instead of one confident line. */
+        GB: createClassifier({ headings: headingsGb.headings, aliases: {}, bilingual: {}, getChapter: getChapterGb, strict: true }),
+        CA: createClassifier({ headings: headingsCa.headings, aliases: {}, bilingual: {}, getChapter: getChapterCa, strict: true }),
       };
       /* The trained heading classifier is a second opinion for descriptions the
          word lists cannot place. It is two megabytes of weights, fetched once

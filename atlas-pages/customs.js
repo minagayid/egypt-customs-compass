@@ -2037,6 +2037,19 @@
     clearCandidateNote();
     if (!askList) return;
     askList.innerHTML = '';
+    /* The reader's own words, above the lines. A candidate set is a reading of what they wrote,
+       and they are the only one who can tell at a glance that it is reading the wrong thing:
+       "electric motor" over a list of vehicle lines is visibly wrong to the person who typed it,
+       and invisible to a list of codes alone. */
+    var words = String((askEl && askEl.value) || '').trim();
+    if (words) {
+      var head = document.createElement('li');
+      head.className = 'status';
+      head.setAttribute('data-state', 'load');
+      head.setAttribute('dir', 'auto');
+      head.textContent = fmt(L('ask_you_typed', 'You typed: {words}'), { words: words });
+      askList.appendChild(head);
+    }
     (list || []).forEach(function (c) {
       var li = document.createElement('li');
       var b = document.createElement('button');

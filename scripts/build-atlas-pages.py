@@ -2653,6 +2653,21 @@ for _p in PROJECTS:
             _p[_lang]['t'][_key] = _text
             I18N['customs'].setdefault(_lang, {})[_key] = _text
 
+_CANDIDATE_COPY = {
+    'ask_you_typed': {
+        'en': 'You typed: {words}', 'ar': 'إنت كتبت: {words}',
+        'es': 'Has escrito: {words}', 'de': 'Sie haben eingegeben: {words}',
+        'fr': 'Vous avez saisi : {words}', 'ru': 'Вы ввели: {words}',
+        'hi': 'आपने लिखा: {words}', 'zh-hans': '你输入的是：{words}'},
+}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _key, _texts in _CANDIDATE_COPY.items():
+        for _lang, _text in _texts.items():
+            _p[_lang]['t'][_key] = _text
+            I18N['customs'].setdefault(_lang, {})[_key] = _text
+
 _NOT_FOUND_COPY = {
     'not_found_market': {
         'en': '{country} does not print the code {code}, so no rate is shown. No rate is substituted for it.',
