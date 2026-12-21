@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  arxivRow, arxivUrl, crossrefUrl, dataCiteUrl, decodeEntities, futureDated, mergeRows, openAlexUrl, searchPapers, validatePaperSearch,
+  arxivRow, arxivUrl, crossrefUrl, dataCiteUrl, decodeEntities, futureDated, mergeRows, openAlexUrl, orderLoadedPapers, searchPapers, validatePaperSearch,
 } from '../functions/_lib/innovator-papers.mjs';
 
 const json = (x, status = 200) => Response.json(x, { status });
@@ -409,4 +409,48 @@ test('disjoint dates are excluded even if both would otherwise fit the bounded s
   assert.deepEqual(unbounded.rows[0].dateSources,[]);
   assert.equal(unbounded.rows[0].dateEvidence.length,3);
   assert.deepEqual(unbounded.rows[0].sources,['Crossref','OpenAlex','DataCite']);
+});
+
+
+test('newest and oldest are global across the merged provider page, not separate provider blocks', async () => {
+  const fixture = (url) => {
+    if (url.hostname === 'api.crossref.org') return json(crBody([
+      {...crItem('10.1000/older', 'A surface test'), issued:{'date-parts':[[2020, 5, 1]]}},
+      {...crItem('10.1000/unknown', 'A missing date'), issued:undefined},
+    ], 2));
+    if (url.hostname === 'api.openalex.org') return json(oaBody([
+      {...oaItem('10.1000/newer', 'A new surface test'), publication_date:'2024-02-29'},
+      {...oaItem('10.1000/unknown', 'A recovered date'), publication_date:'2022-01-08'},
+    ], 2));
+    if (url.hostname === 'export.arxiv.org') return new Response(atomBody([],0));
+    return json({meta:{total:0},data:[]});
+  };
+  for (const [sort,expected] of [
+    ['old', ['10.1000/older','10.1000/unknown','10.1000/newer']],
+    ['new', ['10.1000/newer','10.1000/unknown','10.1000/older']],
+    ['rel', ['10.1000/older','10.1000/unknown','10.1000/newer']],
+  ]) {
+    const data = await searchPapers(validatePaperSearch({query:'surface tests',sort}),fixture);
+    assert.deepEqual(data.rows.map(x=>x.doi),expected);
+    assert.equal(data.duplicates,1);
+    const recovered=data.rows.find(x=>x.doi==='10.1000/unknown');
+    assert.equal(recovered.date,'2022-01-08');
+    assert.deepEqual(recovered.sources,['Crossref','OpenAlex']);
+    assert.deepEqual(recovered.dateSources,['OpenAlex']);
+  }
+});
+
+test('date uncertainty goes last and partial display dates remain unchanged', () => {
+  const rows=[
+    {id:'unknown',date:'',dateStatus:'unknown'},
+    {id:'conflict',date:'2099',dateStatus:'conflicting'},
+    {id:'feb',date:'2024-02',dateStatus:'known'},
+    {id:'mid',date:'2024-02-15',dateStatus:'known'},
+    {id:'march',date:'2024-03-01',dateStatus:'known'},
+    {id:'year',date:'2024',dateStatus:'known'},
+  ];
+  assert.deepEqual(orderLoadedPapers(rows,'new').map(x=>x.id),['year','march','feb','mid','unknown','conflict']);
+  assert.deepEqual(orderLoadedPapers(rows,'old').map(x=>x.id),['year','feb','mid','march','unknown','conflict']);
+  assert.deepEqual(rows.map(x=>x.date),['','2099','2024-02','2024-02-15','2024-03-01','2024']);
+  assert.equal(orderLoadedPapers(rows,'rel'),rows);
 });

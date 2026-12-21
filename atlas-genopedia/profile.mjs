@@ -194,8 +194,7 @@ function proteinView(p){
     p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,transcript(p.rna));
 }
 function research(){
-  const metric=(key,x)=>el('div',{},el('dt',{},val(key)),el('dd',{},code(num(x,4))));
-  const body=section(val('research'),note(val('researchInfo'),'muted'),el('p',{},val('tested')),el('dl',{},metric('classifier',0.8491),metric('baseline',0.8057)),note(val('limit')),sourceLinks(anchor('https://www.kaggle.com/code/minagayid/genopedia-coding-status-cnn-refseq-grch38','Kaggle')));
+  const body=section(val('research'),note(val('researchInfo'),'muted'),note(val('researchEvidencePending')),note(val('limit')));
   body.classList.add('research');return body;
 }
 function render(focus){

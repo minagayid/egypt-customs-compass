@@ -19,3 +19,14 @@ test('FASTA headers use only validated accessions; export preserves and wraps se
   assert.equal(exportSequence({id:'P02144',sequence:'ACD ',length:4}),null);
   assert.equal(exportSequence({id:'P02144',sequence:'ACA',length:2}),null);
 });
+
+test('specific Arabic chain names resolve to reviewed human accessions without assuming an ambiguous chain',()=>{
+  for(const [term,source] of [
+    ['الهيموغلوبين أَلْفَا','P69905'], ['أَلْفَا غـلُوبيـن','P69905'], ['جين هيموجلوبين آلفا','P69905'],
+    ['الهيموجلوبين بِيْتَا','P68871'], ['بروتين هيموغلوبين بِيْتَا','P68871'], ['سلسلة بيتا للهيموغلوبين','P68871'],
+  ])assert.deepEqual(resolveLookup(term),{source,mapped:true});
+  assert.deepEqual(resolveLookup('خضاب الدم'),{source:'hemoglobin',mapped:true});
+  for(const term of ['الهيموغلوبين الجنيني','هيموغلوبين ألفا بيتا','هيموغلوبين دلتا','مستوى الهيموغلوبين','علاج فقر الدم']) {
+    assert.deepEqual(resolveLookup(term),{source:null});
+  }
+});

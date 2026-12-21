@@ -1,6 +1,12 @@
 // Exact lookup aliases, not general translation or an annotation/medical search.
 const aliases=new Map([
   ['هيموغلوبين','hemoglobin'],['هيموجلوبين','hemoglobin'],['هيموغلوبين الدم','hemoglobin'],['هيموجلوبين الدم','hemoglobin'],['خضاب الدم','hemoglobin'],
+  // Exact chain names from reviewed human alpha/beta globin. Generic
+  // hemoglobin, fetal hemoglobin and alpha/beta mixtures are not collapsed.
+  ['هيموغلوبين الفا','P69905'],['هيموجلوبين الفا','P69905'],['الفا غلوبين','P69905'],['الفا جلوبين','P69905'],
+  ['وحدة الفا للهيموغلوبين','P69905'],['سلسلة الفا للهيموغلوبين','P69905'],
+  ['هيموغلوبين بيتا','P68871'],['هيموجلوبين بيتا','P68871'],['بيتا غلوبين','P68871'],['بيتا جلوبين','P68871'],
+  ['وحدة بيتا للهيموغلوبين','P68871'],['سلسلة بيتا للهيموغلوبين','P68871'],
   ['ميوغلوبين','myoglobin'],['ميوجلوبين','myoglobin'],
   ['انسولين','insulin'],['كولاجين','collagen'],['فيريتين','ferritin'],['كيراتين','keratin'],['البومين','albumin'],['البيومين','albumin'],['اكتين','actin'],
 ]);

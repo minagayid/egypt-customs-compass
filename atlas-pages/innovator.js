@@ -516,6 +516,23 @@
     var seen = {};
     papers.forEach(function (p) { seen[p.id] = true; });
     rows.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = true; papers.push(p); } });
+    var sort = lastParams && lastParams.sort;
+    if (sort !== 'new' && sort !== 'old') return;
+    var newest = sort === 'new';
+    function sortKey(row) {
+      var date = row.date;
+      if (!date || row.dateStatus === 'conflicting') return '';
+      if (/^\d{4}$/.test(date)) return date + (newest ? '-12-31' : '-01-01');
+      if (/^\d{4}-\d{2}$/.test(date)) {
+        var lastDay = new Date(Date.UTC(+date.slice(0,4), +date.slice(5,7), 0)).getUTCDate();
+        return date + (newest ? '-' + String(lastDay).padStart(2,'0') : '-01');
+      }
+      return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
+    }
+    papers = papers.map(function (p) { return { paper: p, key: sortKey(p) }; }).sort(function (a,b) {
+      if (!a.key || !b.key) return Number(Boolean(b.key)) - Number(Boolean(a.key));
+      return (newest ? -1 : 1) * a.key.localeCompare(b.key);
+    }).map(function (item) { return item.paper; });
   }
 
   function run(nextPage) {

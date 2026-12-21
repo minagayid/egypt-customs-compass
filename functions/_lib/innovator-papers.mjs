@@ -481,6 +481,21 @@ async function runSource(id, name, lookup) {
   }
 }
 
+/** Chronological order of the records actually loaded, not of an entire index. */
+export function orderLoadedPapers(rows, sort) {
+  if (sort !== 'old' && sort !== 'new') return rows;
+  const newest = sort === 'new';
+  const key = (row) => {
+    if (row.dateStatus === 'conflicting') return '';
+    const interval = publishedInterval(row.date);
+    return interval ? interval[newest ? 1 : 0] : '';
+  };
+  return rows.map((row) => ({ row, date: key(row) })).sort((a,b) => {
+    if (!a.date || !b.date) return Number(Boolean(b.date)) - Number(Boolean(a.date));
+    return (newest ? -1 : 1) * a.date.localeCompare(b.date);
+  }).map(({row})=>row);
+}
+
 /**
  * One page of results from each paper source, with each source's own total and
  * its own status. `patents` is always present and always says it was not searched.
@@ -522,7 +537,10 @@ export async function searchPapers(params, fetcher = fetch) {
     ? window.rows.filter((row) => includesTitleWords(row.title, params.query))
     : window.rows;
   const titleDropped = window.rows.length - titled.length;
-  const finalRows = titled;
+  // Provider sort order applies separately to each source page. Apply the chosen
+  // chronology again after union/filtering, without changing source claims or
+  // pretending an imprecise date is an exact day. Unknown dates follow known.
+  const finalRows = orderLoadedPapers(titled, params.sort);
   const dateDropped = window.dateDropped;
   const noDateDropped = window.noDateDropped;
   const sources = [cr.source, oa.source, ax.source, dc.source];
