@@ -401,7 +401,19 @@ export const RULES = [
 const AR_PREFIXES = ['ال', 'بال', 'وال', 'فال', 'لل', 'و', 'ف', 'ب', 'ل', 'ك'];
 const ARABIC_WORD = /[\u0600-\u06ff]/;
 
-export function wordMatches(hay, needle) {
+/**
+ * The endings that carry possession or number, and nothing else.
+ *
+ * A closed list, because stripping suffixes by rule is how a matcher turns «سنة» (a year) into
+ * «سن» (a tooth). These are the forms people actually glue onto a body part or a symptom: my, your,
+ * his, her, our, their, the dual and the plural.
+ */
+const AR_SUFFIXES = ['ي', 'ك', 'ه', 'ها', 'نا', 'هم', 'هما', 'كم', 'كن', 'ات', 'ين', 'ون'];
+
+/** The shortest stem a suffix may be stripped down to. Two letters is never a stem: «سن» is a tooth and «سنة» is a year. */
+const AR_MIN_STEM = 3;
+
+export function wordMatches(hay, needle, depth = 0) {
   if (hay === needle) return true;
   // Two letters, not three: "مش" is two, and "ومش" is how the conjunction arrives glued to it.
   if (!ARABIC_WORD.test(needle) || needle.length < 2) return false;
@@ -409,9 +421,19 @@ export function wordMatches(hay, needle) {
     if (hay === prefix + needle) return true;
     if (needle.startsWith(prefix) && hay === needle.slice(prefix.length)) return true;
   }
-  // Two prefixes stack: "وبضرسي" is "و" + "ب" + "ضرسي", and a table that only knows one prefix
-  // loses the most ordinary way people join a sentence. Strip the conjunction and ask again.
-  if (hay.startsWith('و') && hay.length > needle.length) return wordMatches(hay.slice(1), needle);
+  // Prefixes stack: "وبضرسي" is "و" + "ب" + "ضرسي", and "كالضرس" is "ك" + "ال" + "ضرس". A matcher
+  // that knows one prefix loses the most ordinary ways people join a sentence. Bounded to two
+  // strips, so a word cannot be dismantled until something matches by accident.
+  if (depth < 2 && hay.length > needle.length) {
+    for (const prefix of AR_PREFIXES) {
+      if (hay.startsWith(prefix) && hay.length > prefix.length && wordMatches(hay.slice(prefix.length), needle, depth + 1)) return true;
+    }
+  }
+  // A suffix is stripped only when what is left is already a word the tables use (the needle), and
+  // only when that stem is long enough to be a word. «أسناني» reaches «أسنان»; «سنة» never reaches
+  // «سن», because two letters is not a stem.
+  if (needle.length >= AR_MIN_STEM && hay.length > needle.length && hay.startsWith(needle)
+    && AR_SUFFIXES.includes(hay.slice(needle.length))) return true;
   return false;
 }
 
