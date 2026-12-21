@@ -339,7 +339,7 @@ function research(){
   const [before,after]=val('researchKernel').split('__KERNEL__');
   const kernel=anchor('https://www.kaggle.com/code/minagayid/genopedia-coding-status-cnn-refseq-grch38',code('minagayid/genopedia-coding-status-cnn-refseq-grch38'));
   const kernelLine=el('p',{class:'note'},before??'',kernel,after??'');
-  const body=section(val('research'),note(val('researchInfo'),'muted'),table,note(val('researchMethod')),kernelLine,note(val('researchNotUsed')),note(val('limit')));
+  const body=section(val('research'),note(val('researchInfo'),'muted'),table,note(val('researchMethod')),kernelLine,note(val('researchNotUsed')),note(val('researchLicence')),note(val('limit')));
   body.classList.add('research');return body;
 }
 function sequenceGuess(text){

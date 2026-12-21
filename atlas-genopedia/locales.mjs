@@ -257,6 +257,18 @@ for(const [locale,row] of Object.entries(researchCopy)){
   [copy[locale].researchMethod,copy[locale].researchKernel,copy[locale].researchNotUsed]=row;
 }
 
+const researchLicenceCopy={
+ en:'The model is Apache 2.0 and the sequences are RefSeq, public with no restriction, so this is usable commercially with attribution. The k-mer classifier scores near chance on a gene split it has not seen, which is why the CNN number is the one to quote.',
+ ar:'النموذج برخصة Apache 2.0 والتسلسلات من RefSeq، متاحة للعامة بلا قيود، فالعمل قابل للاستخدام التجاري مع ذكر المصدر. مصنّف k-mer يقترب من الصدفة على تقسيم جيني لم يره، ولذلك رقم الـCNN هو اللي يتذكر.',
+ fr:'Le modèle est sous Apache 2.0 et les séquences viennent de RefSeq, public et sans restriction : l’ensemble est utilisable commercialement avec attribution. Le classifieur k-mer est proche du hasard sur une séparation de gènes qu’il n’a pas vue, d’où le choix du chiffre du CNN.',
+ es:'El modelo es Apache 2.0 y las secuencias son de RefSeq, públicas y sin restricción, así que el trabajo puede usarse comercialmente con atribución. El clasificador k-mer queda cerca del azar en una partición de genes que no ha visto, y por eso la cifra que se cita es la de la CNN.',
+ de:'Das Modell steht unter Apache 2.0, die Sequenzen stammen aus RefSeq und sind öffentlich ohne Einschränkung: kommerzielle Nutzung mit Namensnennung ist möglich. Der k-mer-Klassifikator liegt nahe am Zufall bei Genen, die er nicht gesehen hat, deshalb wird die CNN-Zahl zitiert.',
+ ru:'Модель под Apache 2.0, последовательности из RefSeq — публичные, без ограничений, поэтому работу можно использовать коммерчески с указанием авторства. Классификатор k-mer близок к случайному на разбиении по генам, которого он не видел, поэтому цитируется число CNN.',
+ hi:'मॉडल Apache 2.0 है और अनुक्रम RefSeq से हैं, सार्वजनिक और बिना किसी प्रतिबंध के, इसलिए यह काम श्रेय के साथ व्यावसायिक रूप से उपयोग योग्य है। k-mer क्लासिफ़ायर उस जीन विभाजन पर लगभग संयोग जितना है जो उसने नहीं देखा, इसलिए CNN का आंकड़ा उद्धृत किया जाता है।',
+ 'zh-hans':'模型为 Apache 2.0，序列来自 RefSeq，公开且无使用限制，因此在署名后可商用。k-mer 分类器在未见的基因划分上接近随机，因此引用的是 CNN 的数值。'
+};
+for(const [locale,line] of Object.entries(researchLicenceCopy)) copy[locale].researchLicence=line;
+
 const researchBaselineCopy={
  en:'Length + GC baseline',
  ar:'خط أساس الطول مع GC',
