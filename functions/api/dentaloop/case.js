@@ -192,7 +192,7 @@ export async function loadCase(kv, tenant, ref) {
   return { record: JSON.parse(raw), slug };
 }
 
-export async function queueFor(slug, token, env) {
+export async function queueFor(slug, token, env, opts = {}) {
   const kv = kvOf(env);
   const parsed = parseToken(token);
   if (!parsed) return { ok: false, code: 'need_token', message: 'This queue opens with the claim link the lab was sent.' };
@@ -209,6 +209,10 @@ export async function queueFor(slug, token, env) {
     const got = await kv.get(key.name);
     if (!got) continue;
     const c = JSON.parse(got);
+    /* A demonstration case is not a lab job. It stays in the store, with its scan and its
+       reference, and it is reachable with ?demo=1, but it never appears in the queue a
+       clinic or a lab opens. */
+    if (c.demo === true && !opts.includeDemo) continue;
     cases.push({
       reference: c.reference, created_at: c.created_at, status: c.status, lab_kind: c.lab_kind,
       teeth: (c.order && c.order.case_teeth) || [],
@@ -267,10 +271,45 @@ export async function onRequestGet({ request, env }) {
       if (!who.ok || !who.user) return json({ ok: false, code: 'sign_in_required' }, 401);
       return json(await mineFor(who.tenant, who.user, env));
     }
-    const out = await queueFor(url.searchParams.get('lab'), request.headers.get('x-lab-token'), env);
+    const out = await queueFor(url.searchParams.get('lab'), request.headers.get('x-lab-token'), env, { includeDemo: url.searchParams.get('demo') === '1' });
     return json(out, out.ok ? 200 : out.code === 'bad_token' || out.code === 'need_token' ? 401 : 404);
   } catch (error) {
     return json({ ok: false, code: 'store_unavailable', message: String((error && error.message) || error) }, 503);
+  }
+}
+
+/* Mark a case as a demonstration, or clear the mark. The claim link that opens the queue is
+   the only key that can do this, and it can only reach cases of its own lab. The record, its
+   versions, its scan and its reference all stay; only the flag changes. */
+export async function markCase(ref, token, env, demo) {
+  const kv = kvOf(env);
+  const parsed = parseToken(token);
+  if (!parsed) return { ok: false, code: 'need_token', message: 'This queue opens with the claim link the lab was sent.' };
+  const clean = String(ref || '').trim();
+  if (!clean) return { ok: false, code: 'no_case' };
+  const found = await loadCase(kv, parsed.tenant, clean);
+  if (!found) return { ok: false, code: 'no_case' };
+  const lab = await findLab(kv, parsed.tenant, found.slug);
+  if (!lab) return { ok: false, code: 'no_lab' };
+  if (await sha256Hex(parsed.secret) !== lab.lab.token_hash) return { ok: false, code: 'bad_token', message: 'That claim link does not open this queue.' };
+  const record = found.record;
+  const wanted = demo !== false;
+  if (record.demo !== wanted) {
+    record.demo = wanted;
+    record.demo_marked_at = new Date().toISOString();
+    await kv.put(tenantKey(parsed.tenant, 'case', found.slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at } });
+  }
+  return { ok: true, reference: record.reference, demo: record.demo === true };
+}
+
+export async function onRequestPatch({ request, env }) {
+  try {
+    const url = new URL(request.url);
+    const demo = url.searchParams.get('demo') !== '0';
+    const out = await markCase(url.searchParams.get('ref'), request.headers.get('x-lab-token'), env, demo);
+    return json(out, out.ok ? 200 : out.code === 'bad_token' || out.code === 'need_token' ? 401 : 404);
+  } catch (error) {
+    return json({ ok: false, code: 'store_unavailable' }, 503);
   }
 }
 
