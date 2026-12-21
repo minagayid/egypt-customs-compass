@@ -91,7 +91,20 @@ export async function resolveWriter(request, env, url, body) {
   if (!tenant) return { ok: false, code: 'unknown_tenant' };
   let user = null;
   try { user = await currentUser(env, request, tenant); } catch (e) { user = null; }
-  if (tenant !== SITE_TENANT && !user) return { ok: false, code: 'sign_in_required', tenant };
+  if (tenant !== SITE_TENANT) return user ? { ok: true, tenant, user } : { ok: false, code: 'sign_in_required', tenant };
+
+  /* The site's own tenant takes anonymous submissions, because the lab page is public and a
+     clinic can prepare a case before it has an account. What it does not do is let a session
+     from another tenant write here as if it were anonymous: someone signed in elsewhere gets
+     told so, rather than having their case filed as nobody's. */
+  if (!user) {
+    for (const other of TENANTS) {
+      if (other === tenant) continue;
+      let elsewhere = null;
+      try { elsewhere = await currentUser(env, request, other); } catch (e) { elsewhere = null; }
+      if (elsewhere) return { ok: false, code: 'wrong_tenant', tenant: other, message: 'This session belongs to ' + other + '. Sign in to ' + tenant + ' to record a case here, or sign out.' };
+    }
+  }
   return { ok: true, tenant, user };
 }
 

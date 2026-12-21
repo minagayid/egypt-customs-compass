@@ -25,7 +25,7 @@
   if (!T[lang]) lang = lang.indexOf('zh') === 0 ? 'zh-hans' : 'en';
   var t = T[lang];
 
-  var FIELDS = ['lo_dentist', 'lo_practice', 'lo_contact', 'lo_lab', 'lo_sent', 'lo_due', 'lo_appointment',
+  var FIELDS = ['lo_lab_slug', 'lo_lab_email', 'lo_lab_city', 'lo_dentist', 'lo_practice', 'lo_contact', 'lo_lab', 'lo_sent', 'lo_due', 'lo_appointment',
     'lo_urgency', 'lo_indication', 'lo_stage', 'lo_material', 'lo_shade_system', 'lo_shade', 'lo_delivery',
     'lo_delivery_address', 'lo_c_margin', 'lo_c_thickness', 'lo_c_contacts', 'lo_c_occlusion', 'lo_allergies',
     'lo_notes', 'lo_substitution'];
@@ -57,7 +57,7 @@
     }
     var selects = {};
     ['sys', 'role', 'ind'].forEach(function (id) { var e = $(id); if (e) selects[id] = e.value; });
-    return { fields: fields, teeth: teeth.sort(), scan: scan, selects: selects, summary: ($('sum') || {}).textContent || '' };
+    return { fields: fields, teeth: teeth.sort(), scan: scan, selects: selects };
   }
 
   function apply(doc) {
@@ -74,6 +74,22 @@
       var e = $(id);
       if (e) { e.value = doc.fields[id]; e.dispatchEvent(new Event('change', { bubbles: true })); }
     });
+    /* A file written before the lab became a choice carries the lab's name and no slug.
+       Restoring it as "no lab chosen" would show a case that names a lab while the page
+       says it has none, so the name is put back into the chooser as a lab that is not in
+       the list. What the page then says about the case is computed from the case as it is
+       now, not from what the file said about it when it was written. */
+    var named = (doc.fields && doc.fields.lo_lab || '').trim();
+    var slug = (doc.fields && doc.fields.lo_lab_slug || '').trim();
+    var pick = $('lo_lab_pick');
+    if (pick) {
+      var want = slug && slug !== '__other' ? slug : (named ? '__other' : '');
+      if (pick.value !== want) { pick.value = want; pick.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (want === '__other') {
+        var f = $('lo_lab');
+        if (f && named) { f.value = named; f.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+    }
   }
 
   var lastStatus = { msg: '', bad: false };
