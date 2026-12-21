@@ -223,6 +223,7 @@ function switchSource(source) {
     ++loadEpoch[slot];
     state[slot] = null;
     $(`pc-${slot}`).value = '';
+    syncPickName(`pc-${slot}`);
   }
   showSource();
 }
@@ -263,10 +264,25 @@ async function loadFile(input, slot) {
   }
 }
 
+/* The native file input is hidden, so its own filename line is gone too: the button
+   beside it carries the page's wording, and takes the chosen file's name once there
+   is one. */
+function syncPickName(id) {
+  const input = $(id);
+  if (!input) return;
+  const btn = input.parentElement && input.parentElement.querySelector('.filepick-btn');
+  if (!btn) return;
+  if (!btn.dataset.pick) btn.dataset.pick = btn.textContent;
+  const picked = input.files && input.files[0];
+  btn.textContent = picked ? picked.name : btn.dataset.pick;
+  if (picked) btn.title = picked.name; else btn.removeAttribute('title');
+}
+
 for (const [id, slot] of [['pc-a', 'a'], ['pc-c', 'c']]) {
   const input = $(id);
   if (!input) continue;
   input.addEventListener('change', async (event) => {
+    syncPickName(id);
     await loadFile(event.target, slot);
   });
 }

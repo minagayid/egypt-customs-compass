@@ -320,3 +320,13 @@
 .hd-place-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 3px; text-align: start; }
 .hd-place-meta .tag { flex: 0 0 auto; }
 .hd-places li > b { display: inline-block; }
+
+/* A file input's own text is the browser's, not the page's: an Arabic page shows
+   "Choose File" in whatever language the browser runs in. So the native control is
+   visually hidden and the label beside it carries the page's own wording. The input
+   stays focusable, and :focus-within puts the ring on the button a reader sees. */
+.filepick{position:relative;display:inline-flex;align-items:center}
+.filepick>input[type=file]{position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
+.filepick-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:6px;cursor:pointer;font:inherit;font-weight:600;max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filepick:focus-within .filepick-btn{outline:2px solid currentColor;outline-offset:2px}
+.filepick>input[type=file]:disabled+.filepick-btn{opacity:.45;cursor:not-allowed}
