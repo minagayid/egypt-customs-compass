@@ -102,7 +102,7 @@ export const RULES = [
     id: 'consciousness',
     level: 'emergency',
     groups: [
-      ['فقدت الوعي', 'أغمى عليا', 'اغمي عليا', 'وقعت ومش فاكر', 'جالي تشنجات', 'تشنجات', 'passed out', 'lost consciousness', 'seizure', 'fit', 'unresponsive'],
+      ['فقدت الوعي', 'أغمى عليا', 'اغمي عليا', 'وقعت ومش فاكر', 'تشنجات', 'passed out', 'lost consciousness', 'seizure', 'fit', 'unresponsive'],
     ],
     ar: 'فقدان وعي أو تشنجات',
     en: 'loss of consciousness or a seizure',
@@ -217,52 +217,132 @@ export function wordMatches(hay, needle) {
    pattern and told the reader to seek urgent care for something they said they do not have,
    which is the fastest way to teach somebody to ignore the banner.
 
-   The check is deliberately narrow. A negator counts only when it sits immediately before the
-   phrase, or one word before through a short list of fillers ("any", "signs of", "history of",
-   "عندي"). Anything further back is treated as unrelated, so "not sure but chest pain" still
-   fires. A sentence that mentions the symptom twice, once denied and once not, fires: a false
-   alarm is safer than a missed one, and only the positive mention has to survive. */
-const NEGATORS = new Set(['no', 'not', 'without', 'denies', 'denied', 'never', 'none', 'مش', 'مفيش', 'بدون', 'بلا', 'نفي', 'معدش']);
-const NEGATOR_PAIRS = [['من', 'غير'], ['لا', 'يوجد'], ['free', 'of'], ['ruled', 'out'], ['never', 'had'], ['no', 'signs'], ['no', 'evidence'], ['no', 'history'], ['لا', 'يوجد']];
+   The other direction is worse, and the first version of this guard had it: a negator that
+   reached back across a sentence silenced a plain mention. "No fever. Chest pain now." came
+   back routine, and so did "I do not have a cough. I have chest pain." and «مفيش سخونية. عندي
+   وجع في صدري». A missed alarm is the one failure this page cannot have.
+
+   So the scope is read the way a clinician reads a note, and it is the same scope the symptom
+   reader in negation.mjs uses, because the two cannot be allowed to disagree:
+     - a cue covers the rest of its sentence, including a list ("no fever, no cough");
+     - a contrast ends it ("no chest pain but chest pain on stairs");
+     - an affirmation ends it ("no fever and I have a cough");
+     - two cues in a row affirm ("not without chest pain");
+     - a denial followed by a plain mention fires ("no chest pain, chest pain started");
+     - "مش قادر" negates the ability, which is the symptom itself, not a denial of it.
+   A phrase can also be denied from behind ("chest pain ruled out"), which is its own table. */
+const NEGATORS = new Set(['no', 'not', 'without', 'denies', 'denied', 'deny', 'never', 'none', 'nor', 'neither',
+  'dont', 'doesnt', 'didnt', 'isnt', 'arent', 'wasnt', 'werent', 'hasnt', 'havent', 'hadnt',
+  'negative', 'absent', 'absence',
+  'مش', 'مفيش', 'مافيش', 'بدون', 'بلا', 'نفي', 'معدش', 'لا', 'ولا', 'غير', 'مو']);
+const NEGATOR_PAIRS = [['من', 'غير'], ['لا', 'يوجد'], ['ما', 'فيه'], ['ما', 'فيش'], ['free', 'of'], ['ruled', 'out'],
+  ['never', 'had'], ['no', 'signs'], ['no', 'evidence'], ['no', 'history'], ['don', 't'], ['doesn', 't'], ['didn', 't'], ['isn', 't'], ['aren', 't']];
 const FILLERS = new Set(['any', 'signs', 'sign', 'symptoms', 'symptom', 'evidence', 'history', 'of', 'عندي', 'عندى', 'فيه', 'اي']);
 
 const CONTRAST = new Set(['but', 'however', 'although', 'though', 'except', 'بس', 'لكن', 'الا', 'إلا']);
 const NEGATOR_AFTER = [['ruled', 'out'], ['نفي'], ['excluded'], ['negative'], ['مش', 'موجود']];
 
-/* Scoped like a reader scopes it: a negator reaches forward through the rest of its clause and
-   stops at a contrast word. "Denies chest pain and shortness of breath" denies both; "not sure
-   what it is, but chest pain" denies nothing after the but. A phrase can also be denied from
-   behind - "chest pain ruled out". */
-function negatedAt(tokens, start, length = 1) {
-  for (const pair of NEGATOR_AFTER) {
-    const at = start + length;
-    if (at + pair.length > tokens.length) continue;
-    if (pair.every((w, i) => wordMatches(tokens[at + i], w))) return true;
-  }
-  for (let back = 1; back <= 6; back++) {
-    const at = start - back;
-    if (at < 0) break;
-    if (CONTRAST.has(tokens[at])) return false;
-    if (NEGATORS.has(tokens[at])) return true;
-    for (const pair of NEGATOR_PAIRS) {
-      const pAt = at - pair.length + 1;
-      if (pAt < 0) continue;
-      if (pair.every((w, i) => wordMatches(tokens[pAt + i], w))) return true;
+// A cue in front of one of these negates an ability, not a symptom: «مش قادر أتنفس» is the
+// symptom itself.
+const ABILITY = new Set(['قادر', 'قادره', 'قادرين', 'اقدر', 'تقدر', 'نقدر', 'اتحمل', 'تتحمل', 'able', 'manage', 'tolerate']);
+
+// An affirmation ends the scope too: "no fever and I have a cough" is one absent symptom and
+// one present one.
+const TERMINATORS = new Set(['have', 'has', 'had', 'having', 'with', 'reports', 'reported', 'experiencing', 'feels', 'felt',
+  'started', 'start', 'starts', 'began', 'begins', 'developed', 'came', 'comes', 'returned',
+  'عنده', 'عندها', 'عندهم', 'معايا', 'معاي', 'حاسس', 'حاسه', 'بحس', 'بيجيلي', 'جالي', 'جاتلي', 'بدا', 'بدات', 'يوجد', 'موجود', 'رجع', 'رجعت']);
+
+// A mention followed by an onset verb is a report, whatever came before it in the sentence.
+const ONSET = new Set(['started', 'start', 'starts', 'began', 'begin', 'begins', 'returned', 'came', 'back', 'جالي', 'جاتلي', 'بدا', 'بدات', 'رجع', 'رجعت']);
+
+// Sentence ends only: a comma is how a denied list is written ("no fever, no cough"), so it
+// cannot end the scope.
+const CLAUSE_SPLIT = /[.!?؟;؛\n]+/;
+
+// Arabic attaches و (and) to the next word, so «وكحة» is «و» + «كحة».
+function bare(token) {
+  return /^و[\u0600-\u06ff]{2,}$/.test(token) ? token.slice(1) : token;
+}
+
+function clauses(text) {
+  return String(text == null ? '' : text)
+    .split(CLAUSE_SPLIT)
+    .map((part) => part && part.trim())
+    .filter(Boolean)
+    .map((part) => normalize(part).split(' ').filter(Boolean));
+}
+
+// For each word in a sentence, whether a denial is in scope at that word.
+function clauseStates(words) {
+  const states = new Array(words.length).fill(false);
+  let negated = false;
+  let doubleNegated = false;
+  let lastWasCue = false;
+  let pending = false;
+  for (let i = 0; i < words.length; i++) {
+    const word = bare(words[i]);
+    const next = words[i + 1];
+    const bigram = NEGATOR_PAIRS.find(([a, b]) => a === word && b === bare(next));
+    if (CONTRAST.has(word)) { negated = false; doubleNegated = false; lastWasCue = false; pending = false; continue; }
+    const isCue = NEGATORS.has(word) || Boolean(bigram);
+    if (!isCue && TERMINATORS.has(word)) {
+      if (!pending) { negated = false; doubleNegated = false; }
+      lastWasCue = false;
+      continue;
     }
+    if (isCue) {
+      const afterCue = bigram ? words[i + 2] : next;
+      if (ABILITY.has(afterCue)) { lastWasCue = false; i += bigram ? 1 : 0; continue; }
+      if (lastWasCue) { doubleNegated = true; negated = false; }
+      else { negated = true; doubleNegated = false; }
+      lastWasCue = true;
+      pending = true;
+      if (bigram) i += 1;
+      continue;
+    }
+    lastWasCue = false;
+    if (FILLERS.has(word)) continue;
+    pending = false;
+    states[i] = negated && !doubleNegated;
+  }
+  return states;
+}
+
+// Denied from behind: "chest pain ruled out", «الوجع نفي».
+function deniedAfter(words, at) {
+  for (const pair of NEGATOR_AFTER) {
+    if (at + pair.length > words.length) continue;
+    if (pair.every((w, i) => wordMatches(words[at + i], w))) return true;
   }
   return false;
 }
 
-function phraseMatches(tokens, phrase) {
-  if (!phrase.length) return false;
-  for (let start = 0; start + phrase.length <= tokens.length; start++) {
-    let hit = true;
-    for (let i = 0; i < phrase.length; i++) {
-      if (!wordMatches(tokens[start + i], phrase[i])) { hit = false; break; }
+/**
+ * Whether a phrase is denied wherever it appears, and whether it is ever said plainly.
+ * `positive` is what a warning needs: at least one mention that is not inside a denial.
+ */
+function phrasePolarity(text, phrase) {
+  let positive = false;
+  if (!phrase || !phrase.length) return false;
+  for (const words of clauses(text)) {
+    const states = clauseStates(words);
+    for (let start = 0; start + phrase.length <= words.length; start++) {
+      let hit = true;
+      for (let i = 0; i < phrase.length; i++) {
+        if (!wordMatches(words[start + i], phrase[i])) { hit = false; break; }
+      }
+      if (!hit) continue;
+      if (deniedAfter(words, start + phrase.length)) continue;
+      if (!states[start]) { positive = true; continue; }
+      const after = words.slice(start + phrase.length, start + phrase.length + 3).map(bare);
+      if (after.some((word) => ONSET.has(word))) positive = true;
     }
-    if (hit && !negatedAt(tokens, start, phrase.length)) return true;
   }
-  return false;
+  return positive;
+}
+
+function phraseMatches(text, phrase) {
+  return phrasePolarity(text, phrase);
 }
 
 const tokens = (value) => normalize(value).split(' ').filter(Boolean);
@@ -319,7 +399,7 @@ export function screen(text, options = {}) {
     let all = true;
     let phrase = '';
     for (const group of rule.groups) {
-      const hit = group.find((candidate) => phraseMatches(words, candidate));
+      const hit = group.find((candidate) => phraseMatches(text, candidate));
       if (!hit) { all = false; break; }
       if (!phrase) phrase = hit.join(' ');
     }
@@ -330,7 +410,7 @@ export function screen(text, options = {}) {
   const band = String(options.age || '');
   if (band === '0-1') {
     const fever = words.findIndex((w) => /^(سخونيه|سخونه|حراره|حمي|fever|temperature)$/.test(w));
-    if (fever >= 0 && !negatedAt(words, fever)) {
+    if (fever >= 0 && phrasePolarity(text, [words[fever]])) {
       matches.push({ id: 'infant-fever', level: 'urgent', phrase: 'fever in a baby under one', ar: 'سخونية في طفل تحت سنة', en: 'fever in a baby under one' });
     }
   }
