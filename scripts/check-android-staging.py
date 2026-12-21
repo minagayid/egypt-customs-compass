@@ -1,4 +1,5 @@
-"""Verify each of the six builds with Android SDK, no APK upload or secrets output."""
+"""Verify each of the six builds with the Android SDK; the workflow uploads the
+verified packages as artifacts, and nothing here prints a secret."""
 import hashlib
 import json
 import os

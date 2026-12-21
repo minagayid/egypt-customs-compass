@@ -76,5 +76,30 @@ jobs:
           "$RUNNER_TEMP/gradle-8.11.1/bin/gradle" --no-daemon -p android :app:assembleRelease
           unset ATLAS_KEYSTORE_PASSWORD ATLAS_KEY_PASSWORD ATLAS_KEY_ALIAS
           python3 scripts/check-android-staging.py signed
-      - name: Record QA manifest (never publicly release an APK)
+      - name: Collect the six packages
+        if: success()
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/atlas-apk"
+          mkdir -p "$out"
+          n=0
+          while IFS= read -r f; do
+            cp "$f" "$out/$(basename "$f")"
+            n=$((n+1))
+          done < <(find android/app/build/outputs/apk -name '*.apk' -type f | sort)
+          echo "collected $n packages"
+          if [ "$n" -ne 6 ]; then
+            echo "::error::expected six packages, found $n"
+            exit 1
+          fi
+          ls -l "$out"
+      - name: Publish the packages as artifacts
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atlas-apk-${{ github.run_number }}
+          path: ${{ runner.temp }}/atlas-apk/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record QA manifest
         run: cat android-qa/manifest.json >> "$GITHUB_STEP_SUMMARY"
