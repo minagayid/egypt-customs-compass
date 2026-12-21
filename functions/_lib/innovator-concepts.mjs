@@ -38,6 +38,11 @@ export const CONCEPT_MODEL = CONCEPT_MODELS[0];
 export const MAX_ITEMS = 8;
 export const MIN_CONCEPTS = 3;
 export const MAX_CONCEPTS = 5;
+/* What the page asks for. Five at 2,600 tokens came back cut off at exactly the
+   cap, twice, so the answer was two concepts and a repair that also hit the cap.
+   Three is what the page keeps, and three that survive the source check beat
+   five of which two were truncated. */
+export const ASK_CONCEPTS = MIN_CONCEPTS;
 /* 1,500 characters, not 4,000: the same payload was measured at about 40 seconds
    on the flash model at 4,000, which no free allocation will answer inside a
    request. What a concept needs from a record is what it does, what it replaces
@@ -109,7 +114,7 @@ ${body}`;
     intent.length
       ? `FIELD AND INTENT: ${intent.join(' | ')}`
       : 'FIELD AND INTENT: not stated; infer the field from the records and say so in the use statement.',
-    `Write ${MAX_CONCEPTS} concepts, not ${MIN_CONCEPTS}: the page keeps three, so a list of exactly three leaves nothing when one fails the source check. Do not pad with near-duplicates.`,
+    `Write exactly ${ASK_CONCEPTS} concepts. Each one must pass the source check on its own: every concept needs a real element from every record it cites. Do not pad the list with near-duplicates.`,
     `Return JSON in exactly this shape: ${schema}`,
     '',
     docs,
@@ -216,7 +221,7 @@ export function buildRetryMessages({ items, field, query, sources, previousRaw, 
     'Every concept needs "basedOn" with at least one of those ids, and "takenFrom" with one entry per cited id, whose "element" is a phrase that appears in that record text.',
     'If a concept cannot name a real element from a record, drop that concept and write another.',
     'Every concept must serve the stated FIELD AND INTENT, not the records own topic.',
-    `Write ${MAX_CONCEPTS} concepts that each cite at least one of those ids; the page keeps ${MIN_CONCEPTS}, so write the full ${MAX_CONCEPTS}.`,
+    `Write exactly ${ASK_CONCEPTS} concepts that each cite at least one of those ids.`,
   ].join('\n');
   return [base[0], base[1], { role: 'user', content: asked }];
 }

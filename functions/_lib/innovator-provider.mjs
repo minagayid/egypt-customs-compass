@@ -160,7 +160,13 @@ async function callGroq(env, messages, options) {
     if (typeof content !== 'string' || !content.trim()) {
       throw new ProviderError('empty', 'the provider returned no text', GROQ.name, GROQ.model);
     }
-    return { content, provider: GROQ.name, model: GROQ.model, tokens: tokensFrom(payload && payload.usage) };
+    return {
+      content, provider: GROQ.name, model: GROQ.model,
+      tokens: tokensFrom(payload && payload.usage),
+      /* When the minute's tokens come back, so a caller can wait instead of
+         earning a 429 it can see coming. */
+      resetMs: retryAfterFrom(response.headers),
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -261,10 +267,10 @@ export async function runChain(env, messages, options = {}) {
           const judged = typeof options.judge === 'function' ? options.judge(out.content) : { accept: true };
           const tokens = out.tokens || null;
           if (judged && judged.accept) {
-            attempts.push({ provider, model, state: judged.stop ? (judged.note || 'guard_rejected') : 'answered', detail: '', ms, tokens });
+            attempts.push({ provider, model, state: judged.stop ? (judged.note || 'guard_rejected') : 'answered', detail: '', ms, tokens, ...(out.resetMs ? { resetMs: out.resetMs } : {}) });
             return { ok: true, content: out.content, provider, model, attempts, providers: ready, value: judged.value, stopped: Boolean(judged.stop), ms };
           }
-          attempts.push({ provider, model, state: (judged && judged.note) || 'no_answer', detail: '', ms, tokens });
+          attempts.push({ provider, model, state: (judged && judged.note) || 'no_answer', detail: '', ms, tokens, ...(out.resetMs ? { resetMs: out.resetMs } : {}) });
           break;
         } catch (error) {
           const state = (error && error.state) || 'failed';

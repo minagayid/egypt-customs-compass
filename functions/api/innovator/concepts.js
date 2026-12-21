@@ -34,6 +34,14 @@ const FALLBACK_MS = 15000;
 const CHAIN_BUDGET_MS = 45000;
 /* One repair, on the provider that answered, inside what is left of the request. */
 const REPAIR_MS = 15000;
+/* Output caps: the first answer asks for three concepts at 2,800 tokens, the
+   repair for 1,600, because 2,600 came back cut off at the cap twice. */
+const FIRST_TOKENS = 2800;
+const REPAIR_TOKENS = 1600;
+/* Groq's free tier allows 8,000 tokens a minute. A first answer plus a repair
+   crosses that on its own, and the second call would earn a 429 the person
+   sees, so the repair waits for the minute instead. */
+const GROQ_TOKENS_PER_MINUTE = 8000;
 const response = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -118,7 +126,7 @@ export const onRequestPost = async ({ request, env }) => {
   const texts = new Map(readable.map((s) => [`doi:${s.doi}`, s.text || '']));
   const allowedIds = withText.map((i) => i.id);
   const chain = await runChain(env, messages, {
-    maxTokens: 2600,
+    maxTokens: FIRST_TOKENS,
     temperature: 0.35,
     firstMs: FIRST_MODEL_MS,
     nextMs: FALLBACK_MS,
@@ -179,8 +187,17 @@ export const onRequestPost = async ({ request, env }) => {
       const skipped = allowedIds.filter((id) => !usedIds.has(id));
       if (skipped.length) problems.push('no concept used these ticked records: ' + skipped.join(', '));
       const retryMessages = buildRetryMessages({ items: withText, field: req.field, query: req.query, sources, previousRaw: raw, problems });
+      /* Wait out the minute rather than spend it on a 429. Four seconds is
+         invisible to the person; a rate-limit error is not. */
+      const spent = attempts.reduce((n, a) => n + ((a.tokens && a.tokens.total) || 0), 0);
+      const estimate = 1400 + REPAIR_TOKENS;
+      if (providerUsed === 'groq' && spent + estimate > GROQ_TOKENS_PER_MINUTE) {
+        const hint = attempts.reduce((n, a) => Math.max(n, Number(a.resetMs) || 0), 0);
+        const waitMs = hint > 0 ? hint + 200 : (60000 - (Date.now() % 60000)) + 200;
+        if (waitMs > 0 && waitMs <= 20000) await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
       const again = await runChain(env, retryMessages, {
-        maxTokens: 2600,
+        maxTokens: REPAIR_TOKENS,
         temperature: 0.25,
         firstMs: REPAIR_MS,
         budgetMs: REPAIR_MS,
