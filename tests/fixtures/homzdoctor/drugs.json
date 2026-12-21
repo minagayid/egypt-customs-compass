@@ -1,0 +1,35 @@
+{
+ "source": "openFDA drug labels (U.S. Food and Drug Administration)",
+ "licence": "public domain",
+ "retrieved": "2026-12-21",
+ "count": 3,
+ "labels": [
+  {
+   "b": "Ibuprofen",
+   "g": "IBUPROFEN",
+   "m": "Aurobindo Pharma Limited",
+   "p": "HUMAN PRESCRIPTION DRUG",
+   "i": "INDICATIONS AND USAGE Carefully consider the potential benefits and risks of ibuprofen tablets and other treatment options before deciding to use ibuprofen. Use the lowest effective dose for the shortest duration consistent with individual patient treatment goals (see WARNINGS ). Ibuprofen tablets are indicated for relief of the signs and symptoms of rheumatoid arthritis and osteoarthritis. Ibuprofen tablets are indicated for relief of mild to moderate pain. Ibuprofen tablets are also indicated for the treatment of primary dysmenorrhea. Controlled clinical trials to establish the safety and ef",
+   "d": "DOSAGE AND ADMINISTRATION Carefully consider the potential benefits and risks of ibuprofen tablets and other treatment options before deciding to use ibuprofen tablets. Use the lowest effective dose for the shortest duration consistent with individual patient treatment goals (see WARNINGS ). After observing the response to initial therapy with ibuprofen tablets, the dose and frequency should be ad",
+   "w": "WARNINGS Cardiovascular Effects Cardiovascular Thrombotic Events Clinical trials of several COX-2 selective and nonselective NSAIDs of up to three years duration have shown an increased risk of serious cardiovascular (CV) thrombotic events, including myocardial infarction (MI) and stroke, which can be fatal. Based on available data, it is unclear that the risk for CV thrombotic events is similar for all NSAIDs. The relative increase in serious CV thrombotic events over baseline conferred by NSAID use appears to be similar in those with and without known CV disease or risk factors for CV diseas"
+  },
+  {
+   "b": "TYLENOL Extra Strength",
+   "g": "ACETAMINOPHEN",
+   "m": "Kenvue Brands LLC",
+   "p": "HUMAN OTC DRUG",
+   "i": "Uses temporarily relieves minor aches and pains due to: the common cold headache backache minor pain of arthritis toothache muscular aches premenstrual and menstrual cramps temporarily reduces fever",
+   "d": "Directions do not take more than directed (see overdose warning ) adults and children 12 years and over take 2 tablets every 6 hours while symptoms last do not take more than 6 tablets in 24 hours, unless directed by a doctor do not use for more than 10 days unless directed by a doctor children under 12 years ask a doctor",
+   "w": "Warnings Liver warning This product contains acetaminophen. Severe liver damage may occur if you take more than 4,000 mg of acetaminophen in 24 hours with other drugs containing acetaminophen 3 or more alcoholic drinks every day while using this product Allergy alert: acetaminophen may cause severe skin reactions. Symptoms may include: skin reddening blisters rash If a skin reaction occurs, stop use and seek medical help right away. Do not use with any other drug containing acetaminophen (prescription or nonprescription). If you are not sure whether a drug contains acetaminophen, ask a doctor "
+  },
+  {
+   "b": "Acetaminophen",
+   "g": "ACETAMINOPHEN",
+   "m": "WALMART INC.",
+   "p": "HUMAN OTC DRUG",
+   "i": "Uses temporarily relieves minor aches and pains due to: minor pain of arthritis muscular aches backache premenstrual and menstrual cramp toothache the common cold headache toothache temporarily reduces fever",
+   "d": "Directions do not take more than directed (see overdose warning). Adults: take 2 tablets every 8 hours with water swallow whole; do not crush, chew, split or dissolve do not take more than 6 tablets in 24 hours do not use for more than 10 days unless directed by a doctor. Under 18 years of age: ask a doctor",
+   "w": "Warnings Liver warning: This product contains acetaminophen. Severe liver damage may occur if you take more than 6 tablets in 24 hours, which is the maximum daily amount with other drugs containing acetaminophen 3 or more alcoholic drinks every day while using this product Allergy alert: acetaminophen may cause severe skin reactions. Symptoms may include: skin reddening blisters rash If a skin reaction occurs, stop use and seek medical help right away."
+  }
+ ]
+}

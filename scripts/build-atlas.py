@@ -451,6 +451,15 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         for path in sorted(customs_data.glob('*.json')):
             z.write(path, 'data/customs/' + path.name)
 
+    # The HomzDoctor reference files: MedlinePlus topics and openFDA drug labels, both
+    # public domain, fetched by the page itself from /data/homzdoctor/. They are large and
+    # placed by the deploy owner, so an absent directory is not an error here - the page
+    # says the reference files are not on this deployment rather than pretending.
+    homz_data = root / 'data' / 'homzdoctor'
+    if homz_data.is_dir():
+        for path in sorted(homz_data.glob('*.json')):
+            z.write(path, 'data/homzdoctor/' + path.name)
+
     drugs = root / 'data' / 'drugs'
     if drugs.is_dir():
         for store_dir in sorted(p for p in drugs.iterdir() if p.is_dir()):

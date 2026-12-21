@@ -1,6 +1,7 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
 import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
+import { attribution, findLabels, findTopics, label, loadLabels, loadTopics, topic } from './data-lookup.mjs';
 // The warning list and its matcher, shipped to the browser so screening a sentence
 // costs no request. The same file runs on the server; a test fails if the two copies
 // differ.
@@ -619,10 +620,113 @@ function screenStory() {
   if ($('hd-read')) $('hd-read').hidden = true;
 }
 
+/* ------------------------------------------- the two public-domain files */
+// The page had nothing behind "what this might be" and its medicine line said the lookup was
+// skipped. Two files close both: MedlinePlus topics and openFDA drug labels, both public
+// domain, one fetch each from /data/homzdoctor/, no key and no server.
+//
+// What they are allowed to say is narrow, and the copy says it: a topic is MedlinePlus's own
+// prose for a title that starts with the person's words, a label is the manufacturer's own
+// text for a name that starts with what they typed, and neither is a diagnosis or advice for
+// them. The dosage-directions field in the label file is never read - see data-lookup.mjs.
+//
+// Nothing here leaves the browser: the fetch is for the file, the match runs on it locally.
+const refState = { topics: 0, labels: 0 };
+
+// The card belongs under the field it answers, not at the top of the page: anchored to the
+// alert box it pushed the whole intake down and sat above the heading, which read as a warning
+// rather than as an explanation of what was typed.
+function refBox(id, field, title) {
+  let box = $(id);
+  if (!box) {
+    box = document.createElement('div');
+    box.id = id;
+    box.className = 'hd-read hd-ref';
+    box.hidden = true;
+    const anchor = field ? (field.closest('.field') || field.parentNode) : null;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    else document.querySelector('main, form, body').appendChild(box);
+  }
+  box.dataset.title = title;
+  return box;
+}
+
+function refShell(box, title, payload, extra) {
+  const line = attribution(payload).line;
+  return `<p class="hd-read-head">${esc(title)}</p>
+  <ul class="hd-read-list">${extra}</ul>
+  <p class="sub">${esc(line)}</p>`;
+}
+
+function refUnavailable(box) {
+  box.hidden = false;
+  box.innerHTML = `<p class="sub">${esc(ar
+    ? 'ملفات المراجع مش موجودة على النشر ده، فالصفحة ما بتعرضش شرح. ده مش نقص في حالتك.'
+    : 'The reference files are not on this deployment, so the page shows no explanation. Nothing is missing from your case because of it.')}</p>`;
+}
+
+async function showTopics() {
+  const box = refBox('hd-topics', STORY, ar ? 'ده ممكن يكون إيه' : 'What this might be');
+  const text = (STORY && STORY.value || '').trim();
+  if (!box) return;
+  if (text.length < 3) { box.hidden = true; box.innerHTML = ''; return; }
+  const seq = ++refState.topics;
+  const loaded = await loadTopics();
+  if (seq !== refState.topics) return;
+  if (!loaded.ok) { refUnavailable(box); return; }
+  const hits = findTopics(loaded.payload, text, 2).map(topic).filter((hit) => hit && hit.title);
+  if (!hits.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const items = hits.map((hit) => `<li><a href="${esc(hit.url || '#')}" target="_blank" rel="noopener noreferrer">${esc(hit.title)}</a>${hit.url ? '' : ''}</li>
+    <li class="sub">${esc(hit.summary)}</li>`).join('');
+  box.innerHTML = refShell(box, box.dataset.title, loaded.payload, items)
+    + `<p class="sub">${esc(ar
+      ? 'مواضيع MedlinePlus اللي عنوانها يبدأ بالكلام اللي كتبته. النص إنجليزي، وده مش تشخيص.'
+      : 'MedlinePlus topics whose title starts with the words you wrote. The text is in English, and this is not a diagnosis.')}</p>`;
+  box.hidden = false;
+}
+
+async function showLabels() {
+  const field = $('hd-meds');
+  const box = refBox('hd-labels', field, ar ? 'الملصق بيقول إيه' : 'What the label says');
+  const text = (field && field.value || '').trim();
+  if (!box) return;
+  if (text.length < 3) { box.hidden = true; box.innerHTML = ''; return; }
+  const seq = ++refState.labels;
+  const loaded = await loadLabels();
+  if (seq !== refState.labels) return;
+  if (!loaded.ok) { refUnavailable(box); return; }
+  const hits = findLabels(loaded.payload, text, 2).map(label).filter(Boolean);
+  if (!hits.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const items = hits.map((hit) => {
+    const head = [hit.brand, hit.generic && hit.generic !== hit.brand ? hit.generic : '', hit.manufacturer, hit.product].filter(Boolean);
+    return `<li><strong>${esc(head[0] || '')}</strong>${head.slice(1).map((part) => ` <span class="sub">${esc(part)}</span>`).join('')}</li>`
+      + (hit.indications ? `<li class="sub">${esc((ar ? 'الاستخدام: ' : 'Indications: ') + hit.indications)}</li>` : '')
+      + (hit.warnings ? `<li class="sub">${esc((ar ? 'تحذيرات: ' : 'Warnings: ') + hit.warnings)}</li>` : '');
+  }).join('');
+  box.innerHTML = refShell(box, box.dataset.title, loaded.payload, items)
+    + `<p class="sub">${esc(ar
+      ? 'ده نص الملصق نفسه من الشركة المصنعة، منقول زي ما هو. مش نصيحة ليك، وما فيش جرعة هنا: اسأل صيدلي أو الدكتور.'
+      : 'The manufacturer\'s own label text, quoted. Not advice for you, and no dose is shown here: ask a pharmacist or the clinician.')}</p>`;
+  box.hidden = false;
+}
+
+let topicsTimer = 0;
+let labelsTimer = 0;
+function queueTopics() {
+  clearTimeout(topicsTimer);
+  topicsTimer = setTimeout(showTopics, 500);
+}
+if ($('hd-meds')) {
+  $('hd-meds').addEventListener('input', () => {
+    clearTimeout(labelsTimer);
+    labelsTimer = setTimeout(showLabels, 500);
+  });
+}
+
 if (STORY) {
   STORY.addEventListener('input', () => {
     clearTimeout(screenTimer);
-    screenTimer = setTimeout(screenStory, 450);
+    screenTimer = setTimeout(() => { screenStory(); queueTopics(); }, 450);
   });
 }
 // Touching a field by hand takes it out of the reader's hands for good.
