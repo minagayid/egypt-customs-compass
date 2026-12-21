@@ -1,7 +1,8 @@
 // Create an account for one site. One account, and a membership in this site only.
 import {
   ITERATIONS, MIN_PASSWORD, addMembership, currentUser, fail, findUserByEmail, getKV, guard, hashPassword,
-  issueSession, json, newSalt, normaliseEmail, putUser, randomId, readJson, sameOrigin, signupOpen, tenantOf, validEmail,
+  issueSession, json, newSalt, normaliseEmail, putUser, randomId, readJson, roleFor, sameOrigin, signupOpen, tenantOf,
+  validEmail,
 } from './_lib.mjs';
 
 export async function onRequestPost({ request, env }) {
@@ -10,6 +11,9 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 20000);
     const tenant = tenantOf(body?.tenant);
     if (!signupOpen(env, tenant?.id)) return fail(403, 'signup_closed', 'Accounts are opened by the site owner. Ask for one.');
+    // On a site with two sides, which side is part of the account and not a setting.
+    const role = roleFor(tenant.id, body?.role);
+    if (!role) return fail(400, 'role_required', 'Say whether this account is for a clinic or for a lab.');
     getKV(env);
     const email = normaliseEmail(body.email);
     const name = String(body.name || '').trim().slice(0, 80);
@@ -33,8 +37,8 @@ export async function onRequestPost({ request, env }) {
       salt, iterations: ITERATIONS, hash: await hashPassword(password, salt),
       epoch: 0, created_at: new Date().toISOString(), verified_at: null,
     });
-    await addMembership(env, tenant.id, user.id, 'member');
-    return new Response(JSON.stringify({ signed_in: true, tenant: tenant.id, email, name, org }), {
+    await addMembership(env, tenant.id, user.id, role);
+    return new Response(JSON.stringify({ signed_in: true, tenant: tenant.id, email, name, org, role }), {
       status: 201,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': await issueSession(env, user, tenant.id) },
     });

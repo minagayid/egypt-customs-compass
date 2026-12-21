@@ -362,6 +362,7 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
  h+='<h3>'+esc(lt('lo_findings'))+'</h3><div id="lo-find">'+loFindHtml()+'</div>';
  var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  h+='<div class="d-row"><button type="button" class="d-btn sec" id="lo-issue"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_issue'))+'</button><button type="button" class="d-btn sec" id="lo-printbtn"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_print'))+'</button></div>';
+ h+='<p class="d-note">'+esc(lt('lo_scan_link'))+'</p>';
  h+='<p class="d-w" id="lo-need"'+(shut?'':' hidden')+'>'+esc(shut?(st.practiceImported?pt(12):(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix'))):'')+'</p>';
  h+='<p class="d-meta" id="lo-sent" role="status"></p><div id="lo-invite" class="d-note" hidden></div>';
  h+='<h3>'+esc(lt('lo_versions'))+'</h3><div id="lo-vers">'+loVersHtml()+'</div>';

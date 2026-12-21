@@ -108,7 +108,7 @@
   }
 
   function load() {
-    api('GET', '/api/dentaloop/case?lab=' + encodeURIComponent(lab)).then(function (got) {
+    api('GET', '/api/dentaloop/case?lab=' + encodeURIComponent(lab) + (params.get('state') ? '&state=' + encodeURIComponent(params.get('state')) : '')).then(function (got) {
       var b = got.body || {};
       if (!b.ok) {
         $('q-status').textContent = b.code === 'bad_token' || b.code === 'need_token' ? t.bad : (b.message || t.bad);

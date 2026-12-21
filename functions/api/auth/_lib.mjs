@@ -39,6 +39,19 @@ export function signupOpen(env, tenantId) {
     .split(',').map(value => value.trim()).includes(tenantId));
 }
 
+/* Roles are per site. Only DentaLoop has two, because it has two sides: a clinic files a case
+ * and a lab receives it. Everywhere else a member is a member. A role is chosen once, at
+ * signup, and is not changed afterwards: an account that could switch sides would be able to
+ * read the other side's cases by editing one field. */
+export const ROLES = { dentaloop: ['clinic', 'lab'] };
+export function rolesFor(tenantId) { return ROLES[tenantId] || ['member']; }
+export function roleFor(tenantId, asked) {
+  const list = rolesFor(tenantId);
+  if (list.length === 1) return list[0];
+  const value = String(asked || '').trim().toLowerCase();
+  return list.includes(value) ? value : null;
+}
+
 export const SESSION_DAYS = 30;
 export const MIN_PASSWORD = 10;
 export const ITERATIONS = 100000;

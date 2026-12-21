@@ -9,6 +9,7 @@ export async function onRequestGet({ request, env }) {
     return json({
       signed_in: true, tenant: tenant.id,
       email: who.user.email, name: who.user.name, org: who.user.org || '',
+      role: who.membership.role || 'member',
       member_since: who.membership.joined_at, session_since: who.session.created_at,
     });
   } catch (error) {

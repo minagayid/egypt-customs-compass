@@ -25,7 +25,8 @@ const cookie = r => (r.headers.get('set-cookie')||'').split(';')[0];
 for (const id of sites) test(id+' signup, sign-in, all five session boundaries and logout', async () => {
   const kv=memory(), env={ATLAS_ACCOUNTS_KV:kv,ATLAS_SIGNUP_TENANTS:id};
   const address=id+'@atlas-pilot.example.invalid', password=randomBytes(20).toString('hex');
-  const body={tenant:id,email:address,password,name:'Atlas QA'};
+  // DentaLoop has two sides, so its account has to say which one it is.
+  const body={tenant:id,email:address,password,name:'Atlas QA',...(id==='dentaloop'?{role:'clinic'}:{})};
   for(const t of sites) assert.equal((await (await setup({env,request:req('setup',t)})).json()).signup,t===id);
   for(const t of sites.filter(t=>t!==id)) assert.equal((await signup({env,request:req('signup',t,{body:{...body,tenant:t}})})).status,403);
   assert.equal(kv.records.size,0);

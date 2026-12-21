@@ -15,6 +15,26 @@ import { currentUser } from '../auth/_lib.mjs';
 
 const TENANTS = ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'];
 const SITE_TENANT = 'dentaloop';
+
+/* A case is in exactly one state, and the state is what a lab queue filters on. Nothing is
+   ever deleted by a state change: junk and archived keep the row, the chart and the scan.
+
+     unclaimed  filed before anyone signed in. It exists, but no lab queue shows it until an
+                account claims it, which is what stops a case sitting in a queue as nobody's.
+     open       claimed by a clinic and waiting for the lab.
+     demo       a test case. Ours are all demo; a lab can hide them in one click.
+     junk       filed by mistake. Kept, never deleted.
+     archived   finished. Kept. */
+export const STATES = ['unclaimed', 'open', 'demo', 'junk', 'archived'];
+export const LAB_SETTABLE = ['demo', 'junk', 'archived', 'open'];
+
+/* Old rows have no `state`. They get one from what they already carry, so a record written
+   before this change reads correctly instead of being invisible or mislabelled. */
+export function stateOf(record) {
+  if (record && STATES.includes(record.state)) return record.state;
+  if (record && record.demo === true) return 'demo';
+  return record && record.by_user ? 'open' : 'unclaimed';
+}
 const MAX_BODY = 400000;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -106,9 +126,11 @@ export async function resolveWriter(request, env, url, body) {
   const asked = String((url && url.searchParams.get('tenant')) || (body && body.tenant) || SITE_TENANT);
   const tenant = TENANTS.includes(asked) ? asked : null;
   if (!tenant) return { ok: false, code: 'unknown_tenant' };
-  let user = null;
-  try { user = await currentUser(env, request, tenant); } catch (e) { user = null; }
-  if (tenant !== SITE_TENANT) return user ? { ok: true, tenant, user } : { ok: false, code: 'sign_in_required', tenant };
+  let who = null;
+  try { who = await currentUser(env, request, tenant); } catch (e) { who = null; }
+  const user = who ? who.user : null;
+  const membership = who ? who.membership : null;
+  if (tenant !== SITE_TENANT) return user ? { ok: true, tenant, user, membership } : { ok: false, code: 'sign_in_required', tenant };
 
   /* The site's own tenant takes anonymous submissions, because the lab page is public and a
      clinic can prepare a case before it has an account. What it does not do is let a session
@@ -122,7 +144,52 @@ export async function resolveWriter(request, env, url, body) {
       if (elsewhere) return { ok: false, code: 'wrong_tenant', tenant: other, message: 'This session belongs to ' + other + '. Sign in to ' + tenant + ' to record a case here, or sign out.' };
     }
   }
-  return { ok: true, tenant, user };
+  return { ok: true, tenant, user, membership };
+}
+
+/* Claiming and state, both of which change a case without ever deleting one. */
+
+/* A case filed before signing in has no author. The first clinic that signs in and claims it
+   becomes its author and it becomes open. Only those two facts are written, so a claim can
+   never destroy a case, and a case already claimed by someone else is refused rather than
+   taken. */
+export async function claimCase(ref, tenant, user, env, now = new Date()) {
+  const kv = kvOf(env);
+  const found = await loadCase(kv, tenant, String(ref || '').trim());
+  if (!found) return { ok: false, code: 'no_case' };
+  const { record, slug } = found;
+  if (record.by_user === user.id) return { ok: true, reference: record.reference, state: stateOf(record), already: true };
+  if (record.by_user) return { ok: false, code: 'already_claimed' };
+  if (stateOf(record) !== 'unclaimed') return { ok: false, code: 'not_claimable' };
+  record.by_user = user.id;
+  record.claimed_at = now.toISOString();
+  record.state = 'open';
+  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at } });
+  return { ok: true, reference: record.reference, state: 'open' };
+}
+
+/* Moving a case between states. The author may do it, and so may the lab that holds the claim
+   token. Nothing is deleted: a state is a label on a row that stays, with its chart and scan. */
+export async function setState(ref, wanted, { user = null, labToken = null } = {}, env) {
+  const kv = kvOf(env);
+  const state = String(wanted || '').toLowerCase();
+  if (!LAB_SETTABLE.includes(state)) return { ok: false, code: 'bad_state' };
+  const parsed = labToken ? parseToken(labToken) : null;
+  const tenant = parsed ? parsed.tenant : SITE_TENANT;
+  const found = await loadCase(kv, tenant, String(ref || '').trim());
+  if (!found) return { ok: false, code: 'no_case' };
+  const { record, slug } = found;
+  let allowed = Boolean(user && record.by_user && record.by_user === user.id);
+  if (!allowed && parsed) {
+    const foundLab = await findLab(kv, parsed.tenant, record.lab_slug);
+    if (foundLab && (await sha256Hex(parsed.secret)) === foundLab.lab.token_hash) allowed = true;
+  }
+  if (!allowed) return { ok: false, code: 'not_allowed' };
+  if (!record.by_user) return { ok: false, code: 'unclaimed' };
+  record.state = state;
+  record.state_at = new Date().toISOString();
+  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at } });
+  return { ok: true, reference: record.reference, state };
 }
 
 export async function submitCase(body, env, now = new Date(), tenant = SITE_TENANT, user = null) {
@@ -163,6 +230,10 @@ export async function submitCase(body, env, now = new Date(), tenant = SITE_TENA
     lab_slug: lab.slug, lab_name: lab.name, lab_kind: lab.kind,
     created_at: now.toISOString(), status: 'submitted',
     by_user: user ? user.id : null,
+    // A signed-in clinic's case is open. A case filed before signing in is unclaimed until
+    // an account claims it. A demo case says so from the first write.
+    state: body.demo === true ? 'demo' : (user ? 'open' : 'unclaimed'),
+    claimed_at: user ? now.toISOString() : null,
     order, versions,
     demo: body.demo === true,
     scan: body.scan && typeof body.scan === 'object'
@@ -203,18 +274,30 @@ export async function queueFor(slug, token, env, opts = {}) {
   const lab = found.lab;
   if (await sha256Hex(parsed.secret) !== lab.token_hash) return { ok: false, code: 'bad_token', message: 'That claim link does not open this queue.' };
 
+  /* A queue shows open cases by default. `state=demo`, `junk` or `archived` shows that one
+     state, and `state=all` shows every state except unclaimed: an unclaimed case is nobody's
+     yet and must never appear as work a lab could take. */
+  const show = String(wanted || 'open').toLowerCase();
+  const allowed = show === 'all' ? STATES.filter((x) => x !== 'unclaimed') : (LAB_SETTABLE.includes(show) ? [show] : ['open']);
   const list = await kv.list({ prefix: tenantKey(parsed.tenant, 'case', clean + ':') });
   const cases = [];
   for (const key of list.keys || []) {
     const got = await kv.get(key.name);
     if (!got) continue;
     const c = JSON.parse(got);
-    /* A demonstration case is not a lab job. It stays in the store, with its scan and its
-       reference, and it is reachable with ?demo=1, but it never appears in the queue a
-       clinic or a lab opens. */
-    if (c.demo === true && !opts.includeDemo) continue;
+    /* What this queue shows. `state` names one state; `all` means every state except
+       unclaimed, which belongs to nobody; `demo=1` is the older way of asking for demos and
+       still works. With neither, a queue shows open work, and a demonstration case is not a
+       lab job: it stays in the store, with its scan and its reference, and it never appears in
+       the queue a clinic or a lab opens. */
+    const show = String((opts && opts.state) || (opts && opts.includeDemo ? 'demo' : '')).toLowerCase();
+    const allowed = show === 'all'
+      ? STATES.filter((x) => x !== 'unclaimed')
+      : (LAB_SETTABLE.includes(show) ? [show] : ['open']);
+    if (!allowed.includes(stateOf(c))) continue;
     cases.push({
       reference: c.reference, created_at: c.created_at, status: c.status, lab_kind: c.lab_kind,
+      state: stateOf(c), author: c.by_user || null, claimed_at: c.claimed_at || null,
       teeth: (c.order && c.order.case_teeth) || [],
       material: (c.order && c.order.material) || '',
       shade: (c.order && c.order.shade) || '',
@@ -229,7 +312,7 @@ export async function queueFor(slug, token, env, opts = {}) {
     });
   }
   cases.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-  return { ok: true, lab: { slug: lab.slug, name: lab.name, kind: lab.kind }, cases };
+  return { ok: true, lab: { slug: lab.slug, name: lab.name, kind: lab.kind }, state: show, cases };
 }
 
 // A clinic's own cases, for the tenant its session belongs to. This is the read that makes
@@ -248,7 +331,10 @@ export async function mineFor(tenant, user, env) {
     if (!got) continue;
     const c = JSON.parse(got);
     if (c.by_user !== userId) continue;
-    out.push({ reference: c.reference, tenant: c.tenant, created_at: c.created_at, lab: c.lab_name, demo: c.demo === true, scan: c.scan || null });
+    out.push({
+      reference: c.reference, tenant: c.tenant, created_at: c.created_at, lab: c.lab_name,
+      state: stateOf(c), demo: c.demo === true, scan: c.scan || null,
+    });
   }
   return { ok: true, tenant, cases: out };
 }
@@ -260,6 +346,17 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     const who = await resolveWriter(request, env, url, body);
     if (!who.ok) return json({ ok: false, code: who.code, tenant: who.tenant }, who.code === 'sign_in_required' ? 401 : 400);
+    /* A lab account receives cases; it does not file them. Saying so beats filing a case
+       under an account that will never look at it. */
+    if (who.user && who.membership && who.membership.role === 'lab') {
+      return json({ ok: false, code: 'lab_account_cannot_file', message: 'This is a lab account. A lab receives cases; filing one needs a clinic account.' }, 403);
+    }
+    const claimRef = url.searchParams.get('claim');
+    if (claimRef) {
+      if (!who.user) return json({ ok: false, code: 'sign_in_required' }, 401);
+      const claimed = await claimCase(claimRef, who.tenant, who.user, env);
+      return json(claimed, claimed.ok ? 200 : (claimed.code === 'already_claimed' ? 409 : 404));
+    }
     const out = await submitCase(body, env, new Date(), who.tenant, who.user);
     return json(out, out.ok ? 200 : 400);
   } catch (error) {
@@ -275,7 +372,10 @@ export async function onRequestGet({ request, env }) {
       if (!who.ok || !who.user) return json({ ok: false, code: 'sign_in_required' }, 401);
       return json(await mineFor(who.tenant, who.user, env));
     }
-    const out = await queueFor(url.searchParams.get('lab'), request.headers.get('x-lab-token'), env, { includeDemo: url.searchParams.get('demo') === '1' });
+    const out = await queueFor(url.searchParams.get('lab'), request.headers.get('x-lab-token'), env, {
+      includeDemo: url.searchParams.get('demo') === '1',
+      state: url.searchParams.get('state'),
+    });
     return json(out, out.ok ? 200 : out.code === 'bad_token' || out.code === 'need_token' ? 401 : 404);
   } catch (error) {
     return json({ ok: false, code: 'store_unavailable', message: String((error && error.message) || error) }, 503);
@@ -300,15 +400,28 @@ export async function markCase(ref, token, env, demo) {
   const wanted = demo !== false;
   if (record.demo !== wanted) {
     record.demo = wanted;
+    // The state follows the mark, so the two can never disagree.
+    record.state = wanted ? 'demo' : (record.by_user ? 'open' : 'unclaimed');
     record.demo_marked_at = new Date().toISOString();
     await kv.put(tenantKey(parsed.tenant, 'case', found.slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at } });
   }
-  return { ok: true, reference: record.reference, demo: record.demo === true };
+  return { ok: true, reference: record.reference, demo: record.demo === true, state: stateOf(record) };
 }
 
 export async function onRequestPatch({ request, env }) {
   try {
     const url = new URL(request.url);
+    const body = await request.json().catch(() => ({}));
+    /* Two jobs, one route. Naming a state moves the case between states; naming nothing
+       keeps the older behaviour and sets or clears the demonstration mark. */
+    if (body && body.state) {
+      let who = null;
+      try { who = await currentUser(env, request, SITE_TENANT); } catch (e) { who = null; }
+      const out = await setState(url.searchParams.get('ref'), body.state, {
+        user: who ? who.user : null, labToken: request.headers.get('x-lab-token'),
+      }, env);
+      return json(out, out.ok ? 200 : (out.code === 'not_allowed' ? 403 : out.code === 'bad_state' ? 400 : 404));
+    }
     const demo = url.searchParams.get('demo') !== '0';
     const out = await markCase(url.searchParams.get('ref'), request.headers.get('x-lab-token'), env, demo);
     return json(out, out.ok ? 200 : out.code === 'bad_token' || out.code === 'need_token' ? 401 : 404);

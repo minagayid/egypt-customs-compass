@@ -1191,6 +1191,7 @@
       lo_invite: 'Send this link to the lab. It opens their queue, and anyone holding it can read their cases, so send it to the lab only.',
       lo_queue: 'Open the lab queue',
       lo_sending: 'Sending the case…',
+      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
     },
     ar: {
       lo_pick: 'المعمل اللي الحالة رايحة له',
@@ -1205,6 +1206,7 @@
       lo_invite: 'ابعت اللينك ده للمعمل. بيفتح قائمتهم، وأي حد معاه اللينك يقدر يقرا حالاتهم، فابعته للمعمل بس.',
       lo_queue: 'افتح قائمة المعمل',
       lo_sending: 'بيبعث الحالة…',
+      lo_scan_link: 'المسح لحد ٢٤ ميجابايت بيتبعت مع الحالة. المسح الأكبر بيتبعت كلينك: الصق لينك درايف أو WeTransfer في الملاحظات.',
     },
     de: {
       lo_pick: 'Das Labor, an das dieser Fall geht',
@@ -1219,6 +1221,7 @@
       lo_invite: 'Senden Sie diesen Link an das Labor. Er öffnet dessen Warteschlange, und wer ihn hat, kann dessen Fälle lesen; senden Sie ihn nur an das Labor.',
       lo_queue: 'Warteschlange des Labors öffnen',
       lo_sending: 'Fall wird gesendet…',
+      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
     },
     fr: {
       lo_pick: 'Le laboratoire à qui ce cas est adressé',
@@ -1233,6 +1236,7 @@
       lo_invite: 'Envoyez ce lien au laboratoire. Il ouvre sa file, et quiconque le détient peut lire ses cas : envoyez-le uniquement au laboratoire.',
       lo_queue: 'Ouvrir la file du laboratoire',
       lo_sending: 'Envoi du cas…',
+      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
     },
     es: {
       lo_pick: 'El laboratorio al que va este caso',
@@ -1247,6 +1251,7 @@
       lo_invite: 'Envía este enlace al laboratorio. Abre su cola, y quien lo tenga puede leer sus casos, así que envíalo solo al laboratorio.',
       lo_queue: 'Abrir la cola del laboratorio',
       lo_sending: 'Enviando el caso…',
+      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
     },
     ru: {
       lo_pick: 'Лаборатория, куда идёт этот случай',
@@ -1261,6 +1266,7 @@
       lo_invite: 'Отправьте эту ссылку лаборатории. Она открывает их очередь, и любой, у кого она есть, может читать их случаи, поэтому отправляйте её только лаборатории.',
       lo_queue: 'Открыть очередь лаборатории',
       lo_sending: 'Отправка случая…',
+      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
     },
     hi: {
       lo_pick: 'यह केस जिस लैब को जाएगा',
@@ -1275,6 +1281,7 @@
       lo_invite: 'यह लिंक लैब को भेजें। इससे उनकी कतार खुलती है, और जिसके पास यह होगा वह उनके केस पढ़ सकेगा, इसलिए इसे सिर्फ़ लैब को भेजें।',
       lo_queue: 'लैब कतार खोलें',
       lo_sending: 'केस भेजा जा रहा है…',
+      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
     },
     'zh-hans': {
       lo_pick: '本病例发往的实验室',
@@ -1289,6 +1296,7 @@
       lo_invite: '把这条链接发给实验室。它打开对方的队列，任何持有该链接的人都能读取其病例，因此只发给实验室。',
       lo_queue: '打开实验室队列',
       lo_sending: '正在发送病例…',
+      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
     },
   };
   Object.keys(EXTRA).forEach(function (l) {
