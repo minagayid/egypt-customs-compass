@@ -181,6 +181,60 @@ export const RULES = [
     ar: 'نزيف بعد الخلع مش بيوقف',
     en: 'bleeding after an extraction that will not stop',
   },
+  // A bleed after an extraction that is continuing, in the words people actually use.
+  //
+  // The emergency rule above needs an extraction AND a bleed nobody can stop, in the phrasings it
+  // was written for. "نزيف بعد خلع الضرس مستمر" and "bleeding after my tooth was pulled" carry the
+  // same story and neither reached it, so the person who had a tooth out an hour ago and is still
+  // bleeding got a routine reading. That is the reader this page exists to catch.
+  //
+  // Two rules, because the level depends on what else the sentence carries: a continuing bleed on
+  // its own is urgent, and the same bleed with a swelling, a fever or an airway word is an
+  // emergency. Both need the extraction and the continuing word, so «الدم وقف» — the bleed that
+  // stopped — matches neither.
+  // The plain form: bleeding after an extraction, said as one thought, without the word that means
+  // "still". "bleeding after my tooth was pulled" carries the complaint and nothing else, and it got
+  // no flag at all.
+  //
+  // It is written as paired phrasings rather than an extraction word plus a bleeding word, because
+  // the table cannot say "and not stopped": "الدم وقف بعد الخلع" and "the bleeding has stopped after
+  // the extraction" both carry an extraction and a bleed. Pairing the two in one phrase keeps the
+  // stopped sentence out without a negative condition.
+  {
+    id: 'dental-bleeding-after-extraction',
+    level: 'urgent',
+    groups: [
+      ['نزيف بعد الخلع', 'نزيف بعد خلع الضرس', 'نزيف بعد خلع السن', 'نزيف بعد ما خلعت', 'بعد الخلع بينزف', 'بعد خلع الضرس بينزف', 'الضرس اتخلع وبينزف', 'ضرسي اتخلع وبينزف', 'خلعت الضرس وبينزف', 'بعد الخلع فيه دم', 'بعد خلع الضرس فيه دم', 'الدم لسه بعد الخلع',
+       'bleeding after the extraction', 'bleeding after extraction', 'bleeding after my extraction', 'bleeding after my tooth was pulled', 'bleeding after the tooth was pulled', 'bleeding after my tooth came out', 'bleeding after the tooth came out', 'bleeding after having a tooth out', 'bleeding after i had my tooth out', 'blood after the extraction', 'still blood after the extraction'],
+    ],
+    ar: 'نزيف بعد خلع سن: محتاج دكتور أسنان النهاردة',
+    en: 'bleeding after an extraction: needs a dentist today',
+  },
+  {
+    id: 'dental-bleeding-continuing-signs',
+    level: 'emergency',
+    groups: [
+      ['خلع', 'بعد الخلع', 'بعد خلع الضرس', 'بعد خلع السن', 'بعد ما خلعت', 'خلعت الضرس', 'خلعت سني', 'شلت الضرس', 'شلت سني', 'الضرس اتخلع', 'ضرسي اتخلع', 'سن اتخلع', 'سني اتخلع', 'ضرسي اتشال', 'اتخلع ضرسي', 'مكان الضرس', 'الخلع', 'خلع الضرس', 'خلع سن',
+       'extraction', 'extracted', 'tooth extraction', 'after the tooth came out', 'tooth was pulled', 'tooth pulled', 'my tooth was pulled', 'pulled my tooth', 'had my tooth out', 'had a tooth out', 'after the extraction', 'after my extraction', 'my tooth came out'],
+      ['مستمر', 'بمستمر', 'نزيف مستمر', 'لسه بينزف', 'لسه الدم', 'لسه بيطلع', 'لسه بيطلع دم', 'والدم لسه', 'الدم مش بيوقف', 'الدم مش بيقف', 'مش بيوقف', 'مش بيقف', 'مش قادر أوقفه', 'مش قادر اوقفه', 'مش عارف أوقفه', 'مش عارف اوقف', 'بينزف من ساعة', 'بقاله ساعة بينزف', 'بقالي ساعة بينزف', 'مش راضي يوقف', 'مش راضي يقف',
+       'still bleeding', 'wont stop bleeding', 'will not stop bleeding', 'keeps bleeding', 'kept bleeding', 'bleeding a lot', 'bleeding a lot after', 'not stopping', 'has not stopped', 'hasnt stopped', 'bleeding since', 'bleeding for hours'],
+      ['ورم', 'متورم', 'تورم', 'swelling', 'swollen', 'سخونية', 'سخونه', 'حرارة', 'حمي', 'fever', 'مش قادر أبلع', 'مش قادر ابلع', 'صعوبة في البلع', 'البلع صعب', 'cannot swallow', 'difficulty swallowing', 'cant swallow', 'مش قادر أتنفس', 'ضيق نفس', 'cannot breathe', 'difficulty breathing', 'مش قادر افتح بقي', 'cannot open my mouth', 'my jaw is locked'],
+    ],
+    ar: 'نزيف مستمر بعد خلع سن مع ورم أو سخونية أو صعوبة في البلع أو التنفس',
+    en: 'bleeding that has not stopped after an extraction, with swelling, a fever, or difficulty swallowing or breathing',
+  },
+  {
+    id: 'dental-bleeding-continuing',
+    level: 'urgent',
+    groups: [
+      ['خلع', 'بعد الخلع', 'بعد خلع الضرس', 'بعد خلع السن', 'بعد ما خلعت', 'خلعت الضرس', 'خلعت سني', 'شلت الضرس', 'شلت سني', 'الضرس اتخلع', 'ضرسي اتخلع', 'سن اتخلع', 'سني اتخلع', 'ضرسي اتشال', 'اتخلع ضرسي', 'مكان الضرس', 'الخلع', 'خلع الضرس', 'خلع سن',
+       'extraction', 'extracted', 'tooth extraction', 'after the tooth came out', 'tooth was pulled', 'tooth pulled', 'my tooth was pulled', 'pulled my tooth', 'had my tooth out', 'had a tooth out', 'after the extraction', 'after my extraction', 'my tooth came out'],
+      ['مستمر', 'بمستمر', 'نزيف مستمر', 'لسه بينزف', 'لسه الدم', 'لسه بيطلع', 'لسه بيطلع دم', 'والدم لسه', 'الدم مش بيوقف', 'الدم مش بيقف', 'مش بيوقف', 'مش بيقف', 'مش قادر أوقفه', 'مش قادر اوقفه', 'مش عارف أوقفه', 'مش عارف اوقف', 'بينزف من ساعة', 'بقاله ساعة بينزف', 'بقالي ساعة بينزف', 'مش راضي يوقف', 'مش راضي يقف',
+       'still bleeding', 'wont stop bleeding', 'will not stop bleeding', 'keeps bleeding', 'kept bleeding', 'bleeding a lot', 'bleeding a lot after', 'not stopping', 'has not stopped', 'hasnt stopped', 'bleeding since', 'bleeding for hours'],
+    ],
+    ar: 'نزيف مستمر بعد خلع سن: محتاج دكتور أسنان النهاردة',
+    en: 'bleeding that has not stopped after an extraction: needs a dentist today',
+  },
   // The same bleed without an extraction in the sentence is still a case for care today: the
   // person may simply not have said where it is coming from, and "it will not stop" on its own
   // is not something to leave at routine.
