@@ -112,6 +112,14 @@ jobs:
           branch="${PREVIEW_BRANCH:-main}"
           echo "Deploying this commit to $target on branch $branch"
           "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist --project-name="$target" --branch="$branch" --commit-hash="$GITHUB_SHA"
+      - name: Check the edge is serving this build
+        if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
+        run: |
+          # The bundle checker proves the pages and the assets inside the zip agree.
+          # This proves the edge serves that zip: every /site/ link on every page
+          # carries this build's version token, and a page from an older build does
+          # not. Twice on 21 December a reader got a page older than its own script.
+          python3 scripts/check-served-version.py https://atlasworkbench.pages.dev 240
   publish-backup:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.event.inputs.backup_project != '')
     needs: test

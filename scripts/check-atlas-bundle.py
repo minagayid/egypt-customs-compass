@@ -299,5 +299,83 @@ for line in redirects.splitlines():
             crossing.append((src, dst))
 must(not crossing, "A language redirects into another language: %s" % crossing[:3])
 
+# ---- one build, one version token -------------------------------------------
+# Every page names its scripts and stylesheets as /site/x.js?v=HASH, and HASH is
+# computed from the shared assets themselves. A page generated from a different
+# build than the assets beside it is how the hub head came from one script and the
+# customs page from another on the 21st: the page ran against a file it was not
+# built with, and on a phone an old copy stayed behind its old URL. The token is
+# recomputed here from the tree the bundle was built from and compared with every
+# page, so a bundle whose pages and assets disagree cannot pass.
+import importlib.util as _ilu
+
+def _asset_version(root='.'):
+    # The same module the build uses, imported once: loading the file a second time
+    # under another name runs its locale merge again, and the parity assertions in it
+    # then compare a dict against itself.
+    import sys as _sys
+    if 'scripts' not in _sys.path:
+        _sys.path.insert(0, 'scripts')
+    import importlib as _im
+    mod = _im.import_module('build-atlas-pages')
+    return mod.asset_version(root)
+
+_tokens = {}
+_shared_wrong = []
+_missing_assets = []
+_b2 = ZipFile(argv[1])
+
+def _page_of(_n):
+    return _b2.read(_n).decode('utf-8')
+
+for _n in names:
+    if not _n.endswith('.html'):
+        continue
+    _page = _page_of(_n)
+    for _t in set(re.findall(r'\?v=([0-9a-f]{6,})', _page)):
+        _tokens.setdefault(_t, []).append(_n)
+    for _m in re.finditer(r'/site/[^"\s?]+\?v=([0-9a-f]{6,})', _page):
+        if _m.group(1) != _asset_version('.'):
+            _shared_wrong.append((_n, _m.group(1)))
+    for _m in re.finditer(r'(?:src|href)="(/(?:site|assets|dentaloop/assets)/[^"?]+)\?v=[0-9a-f]+"', _page):
+        _asset = _m.group(1).lstrip('/')
+        if _asset not in names and not any(x.startswith(_asset + '/') for x in names):
+            _missing_assets.append((_n, _asset))
+must(not _missing_assets, "A page names a versioned asset that is not in the bundle: %s" % _missing_assets[:3])
+must(not _shared_wrong,
+     "A page links a shared /site/ asset with a version that is not this build's: %s. "
+     "A change to that asset would not change the URL, and a phone would keep the old copy."
+     % _shared_wrong[:4])
+_expected = _asset_version('.')
+must(_expected in _tokens,
+     "No page carries this build's shared asset version %s (the pages carry %s): the pages were "
+     "generated from a different build than the assets beside them"
+     % (_expected, sorted(_tokens)[:4]))
+
+# ---- the ids a page's own scripts cannot work without ------------------------
+# A script that looks up an element the page does not have does not fail loudly:
+# it returns early, and a whole feature disappears in silence. That is how the
+# photo entry vanished for a morning. These are the ids whose absence disables a
+# feature rather than degrading it, with the feature each one carries.
+REQUIRED_IDS = {
+    'customs/index.html': {
+        'cc-ask': 'the one box that takes a code, a link or words',
+        'cc-ask-privacy': 'the privacy line the photo reader is attached to',
+        'cc-a-sheet': 'the block that says what a reading rests on',
+        'cc-search': 'the code search',
+        'cc-dest': 'the market selector',
+    },
+}
+for _n, _ids in REQUIRED_IDS.items():
+    if _n not in names:
+        continue
+    _page = _page_of(_n)
+    _absent = [k for k in _ids if ('id="%s"' % k) not in _page]
+    must(not _absent, "%s is missing %s, which its own scripts need for %s" % (
+        _n, _absent, [_ids[k] for k in _absent]))
+
+_b2.close()
+print("PASS: one asset version across every page, matching the assets in the tree.")
+
 print("PASS: %d files, %d routes in %d languages, every internal link resolves." % (len(names), len(ROUTES), len(LOCALES)))
 print("PASS: no frames, no simulated payment, sources and limits stated on every project page.")

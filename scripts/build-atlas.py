@@ -209,6 +209,19 @@ Disallow: /brief/
 Sitemap: https://atlasworkbench.pages.dev/sitemap.xml
 """
 
+def stamp_versions(text, shared, own):
+    """One page, two kinds of asset.
+
+    A link to /site/... is a shared asset and has to carry the shared version, or a
+    change to the stylesheet never changes that page's URL and a phone keeps the old
+    copy: that is how a committed page can be newer than the stylesheet it runs. A
+    link to the page's own scripts keeps the hash of the tree they live in, which is
+    what makes them fresh when they change. Both were being stamped with the second.
+    """
+    text = re.sub(r'(/site/[^"\s?]+\?v=)\{\{V\}\}', lambda m: m.group(1) + shared, text)
+    return text.replace('{{V}}', own)
+
+
 def public_path(name):
     parts = name.split('/')
     if parts[0] in LANG_CODES:
@@ -278,7 +291,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             continue
         name = str(path.relative_to(homz))
         if path.suffix in {'.html', '.css', '.js', '.mjs'}:
-            z.writestr(name, path.read_text(encoding='utf-8').replace('{{V}}', homz_version))
+            z.writestr(name, stamp_versions(path.read_text(encoding='utf-8'), version, homz_version))
         else:
             z.write(path, name)
 
