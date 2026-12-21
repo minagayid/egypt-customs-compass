@@ -1414,6 +1414,20 @@
       hostEl.textContent = store && store.release && store.release.source_url
         ? String(store.release.source_url).replace(/^https?:\/\//, '').split('/')[0] : '';
     }
+    /* A market whose schedule is printed in English cannot answer an Arabic or a
+       free-word search, and silence there reads as a broken page. The note says
+       which search works before the reader types, and it follows the market the
+       same way the money does. */
+    var searchNote = document.getElementById('cc-market-search-note');
+    if (searchNote) {
+      if (store && store.release && store.release.jurisdiction !== 'EG') {
+        searchNote.textContent = L('market_search_note', 'This market prints its schedule in English. A code search is exact. A word search reads only the English wording the schedule itself uses, so a word the tariff does not print finds nothing here.');
+        searchNote.hidden = false;
+      } else {
+        searchNote.textContent = '';
+        searchNote.hidden = true;
+      }
+    }
     legacySample = (code === 'EG' && !storeFor(code));
     if (legacySample) {
       if (valueBlock) valueBlock.hidden = false;

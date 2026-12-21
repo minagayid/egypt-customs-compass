@@ -318,6 +318,7 @@ def demo_customs(t, lang):
     <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}" aria-label="{t['code_label']}">
   </div>
   <p class="hint" style="margin-top:8px">{t['code_hint']}</p>
+  <p class="hint" id="cc-market-search-note" style="margin-top:6px" hidden></p>
   <ul class="results" id="cc-list" style="margin-top:10px"></ul>
   <p class="status" id="cc-status" role="status" aria-live="polite"></p>
   <div class="out" id="cc-rate" hidden>
@@ -2542,6 +2543,29 @@ for _p in PROJECTS:
         continue
     for _lang, _text in _COMP_SRC_NOTE.items():
         _p[_lang]['t']['comp_src_note'] = _text
+
+# A market whose schedule is printed in English cannot answer a word search in
+# the reader's own language, and silence there reads as a page that is broken.
+# The note follows the market the way the money does, and it is translated
+# rather than left in English on seven of the eight pages.
+_MARKET_SEARCH_NOTE = {
+    'en': 'This market prints its schedule in English. A code search is exact. A word search reads only the English wording the schedule itself uses, so a word the tariff does not print finds nothing here.',
+    'ar': 'السوق ده بنود التعريفة فيه مطبوعة بالإنجليزي. البحث بالكود دقيق. البحث بالكلمات بيقرا كلام التعريفة الإنجليزي بس، فأي كلمة التعريفة مش كاتبها مش هتلاقي حاجة هنا.',
+    'es': 'En este mercado el arancel se publica en inglés. La búsqueda por código es exacta. La búsqueda por palabras solo lee el texto inglés que usa el propio arancel, así que una palabra que el arancel no imprime no encuentra nada aquí.',
+    'de': 'In diesem Markt ist der Tarif auf Englisch veröffentlicht. Die Suche nach Code ist exakt. Die Suche nach Wörtern liest nur den englischen Wortlaut des Tarifs selbst; ein Wort, das der Tarif nicht enthält, findet hier nichts.',
+    'fr': 'Sur ce marché, le tarif est publié en anglais. La recherche par code est exacte. La recherche par mots ne lit que le texte anglais employé par le tarif lui-même : un mot que le tarif n’imprime pas ne trouve rien ici.',
+    'ru': 'На этом рынке тариф публикуется на английском. Поиск по коду точен. Поиск по словам читает только английские формулировки самого тарифа, поэтому слово, которого в тарифе нет, здесь ничего не найдёт.',
+    'hi': 'इस बाज़ार का टैरिफ़ अंग्रेज़ी में छपता है। कोड से खोज सटीक है। शब्दों से खोज सिर्फ़ टैरिफ़ के अपने अंग्रेज़ी शब्दों को पढ़ती है, इसलिए जो शब्द टैरिफ़ में नहीं छपा वह यहाँ कुछ नहीं ढूँढेगा।',
+    'zh-hans': '本市场的税则用英文发布。按编码搜索是精确的。按词语搜索只读取税则本身的英文表述，因此税则未印出的词在这里搜不到任何结果。',
+}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _lang, _text in _MARKET_SEARCH_NOTE.items():
+        _p[_lang]['t']['market_search_note'] = _text
+        # The note is read at run time, so it also has to reach the page's own
+        # string table; the template's copy only fills the HTML.
+        I18N['customs'].setdefault(_lang, {})['market_search_note'] = _text
 
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
