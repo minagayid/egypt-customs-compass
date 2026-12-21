@@ -57,7 +57,14 @@
     }
     var selects = {};
     ['sys', 'role', 'ind'].forEach(function (id) { var e = $(id); if (e) selects[id] = e.value; });
-    return { fields: fields, teeth: teeth.sort(), scan: scan, selects: selects };
+    // The units are data the case carries, not a verdict about it: which tooth is a crown,
+    // which is a pontic. Without them an imported case comes back with its teeth and is
+    // refused until the technician re-adds the unit.
+    var units = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.lo-role'), function (el) {
+      units.push({ i: Number(el.getAttribute('data-i')), role: el.value });
+    });
+    return { fields: fields, teeth: teeth.sort(), scan: scan, selects: selects, units: units };
   }
 
   function apply(doc) {
@@ -79,6 +86,12 @@
        says it has none, so the name is put back into the chooser as a lab that is not in
        the list. What the page then says about the case is computed from the case as it is
        now, not from what the file said about it when it was written. */
+    if (Array.isArray(doc.units)) {
+      doc.units.forEach(function (u) {
+        var el = document.querySelector('.lo-role[data-i="' + Number(u.i) + '"]');
+        if (el && u.role) { el.value = u.role; el.dispatchEvent(new Event('change', { bubbles: true })); }
+      });
+    }
     var named = (doc.fields && doc.fields.lo_lab || '').trim();
     var slug = (doc.fields && doc.fields.lo_lab_slug || '').trim();
     var pick = $('lo_lab_pick');
