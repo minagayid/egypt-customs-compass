@@ -26,6 +26,17 @@ const OPENROUTER = {
   model: 'meta-llama/llama-3.3-70b-instruct:free',
 };
 
+/* The binding the rest of the site already runs on. It is a provider in this
+   chain, last, so a deployment with no key at all still reads a case instead of
+   saying it cannot. Free allowance, no card, nothing to put in a secret. */
+const WORKERS_AI = {
+  name: 'workers-ai',
+  binding: true,
+  envKey: 'AI',
+  endpoint: null,
+  model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+};
+
 const PROVIDERS = [GROQ, OPENROUTER];
 const TIMEOUT_MS = 25000;
 
@@ -43,11 +54,42 @@ export function providersReady(env) {
   return PROVIDERS.filter((p) => env && typeof env[p.envKey] === 'string' && env[p.envKey].trim().length > 10);
 }
 
+export function workersAiReady(env) {
+  return Boolean(env && env.AI && typeof env.AI.run === 'function');
+}
+
 export function modelReady(env) {
-  return providersReady(env).length > 0;
+  return providersReady(env).length > 0 || workersAiReady(env);
+}
+
+async function callWorkersAi(env, messages, options) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const out = await env.AI.run(WORKERS_AI.model, {
+      messages,
+      max_tokens: (options && options.max_tokens) || 1400,
+      temperature: (options && options.temperature) || 0.1,
+      response_format: { type: 'json_object' },
+    }, { gateway: { id: (env && typeof env.AI_GATEWAY_ID === 'string' && env.AI_GATEWAY_ID.trim()) || 'default' } });
+    /* With JSON mode the binding hands back the parsed object in `response`, not
+       a string, and the callers parse text. Stringify it here rather than making
+       every caller handle two types. */
+    const raw = out && (out.response !== undefined ? out.response : out.result);
+    const content = typeof raw === 'string' ? raw : (raw && typeof raw === 'object' ? JSON.stringify(raw) : '');
+    if (!content.trim()) throw new ModelError('empty', 'the model returned no text', WORKERS_AI.name);
+    return { content, provider: WORKERS_AI.name, model: WORKERS_AI.model };
+  } catch (error) {
+    if (error instanceof ModelError) throw error;
+    const detail = String((error && error.message) || error).slice(0, 160);
+    throw new ModelError(/json/i.test(detail) ? 'bad_request' : 'provider', detail, WORKERS_AI.name);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function callOne(provider, env, messages, options) {
+  if (provider.binding) return callWorkersAi(env, messages, options);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let response;
@@ -99,8 +141,12 @@ async function callOne(provider, env, messages, options) {
  * does not silently become the next provider's problem.
  */
 export async function ask(env, messages, options) {
-  const ready = providersReady(env);
-  if (!ready.length) throw new ModelError('unconfigured', 'no model provider key is set on this deployment', null);
+  /* Keyed free providers first, the account's own binding last. The order is
+     the one that costs the least: a key that is present is the deployment's
+     chosen provider, and the binding is the floor that makes the route work
+     with no secrets at all. */
+  const ready = [...providersReady(env), ...(workersAiReady(env) ? [WORKERS_AI] : [])];
+  if (!ready.length) throw new ModelError('unconfigured', 'no model provider key is set on this deployment and the Workers AI binding is not bound', null);
   const failures = [];
   for (const provider of ready) {
     try {

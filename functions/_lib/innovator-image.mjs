@@ -9,8 +9,13 @@ const IMAGE_STEPS = 4;
 /** A prompt built only from what the concept itself says. */
 export function imagePrompt(concept) {
   const title = String(concept?.title || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  /* A part is either a string or the {name, material, size, role} object the
+     compose step returns. String(object) is "[object Object]", which reached
+     the image prompt as literal text on the live build of 20 December. */
   const parts = (Array.isArray(concept?.parts) ? concept.parts : [])
-    .map((p) => String(p || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 6);
+    .map((p) => (p && typeof p === 'object' ? String(p.name || p.title || '') : String(p || '')))
+    .map((p) => p.replace(/\s+/g, ' ').trim())
+    .filter(Boolean).slice(0, 6);
   const use = String(concept?.use || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   const sentence = [
     'Technical illustration of a single invention',
@@ -58,7 +63,10 @@ export async function generateImage(input, env) {
       return { kind: 'none', seed, reason: 'empty_image' };
     } catch (error) {
       const reason = limitReason(error && error.message);
-      return { kind: 'none', seed, reason };
+      /* "model_failed" on its own does not say what to fix. The provider's own
+         words travel with it, so one call names the cause. */
+      const detail = String((error && error.message) || error).replace(/\s+/g, ' ').trim().slice(0, 200);
+      return { kind: 'none', seed, reason, detail };
     }
   }
 

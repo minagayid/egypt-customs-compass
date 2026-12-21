@@ -39,8 +39,11 @@ test('aiRun disables gateway logging and caching for every request', async () =>
   assert.deepEqual(calls[1].options.gateway, { id: 'atlas-prod', skipCache: true, collectLog: false });
 });
 
-test('the concept step runs GLM-4.7-Flash through the gateway', async () => {
-  assert.equal(CONCEPT_MODEL, '@cf/zai-org/glm-4.7-flash');
+test('the concept step runs its model through the gateway', async () => {
+  /* The repair patch moved the concept model to the 70B on the same free
+     allocation; this assertion follows the constant rather than pinning a name
+     that changes with it. */
+  assert.equal(CONCEPT_MODEL, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
   const concept = {
     title: 'Brush head on a rail', abstract: 'A rail carries a brush.', description: ['a', 'b', 'c', 'd', 'e', 'f'],
     use: 'cleaning', parts: ['rail', 'brush'], basedOn: ['doi:10.1000/a'],
@@ -64,7 +67,7 @@ test('the concept step runs GLM-4.7-Flash through the gateway', async () => {
       env,
     });
     assert.ok(calls.length >= 1, 'the model was called');
-    assert.equal(calls[0].model, '@cf/zai-org/glm-4.7-flash');
+    assert.equal(calls[0].model, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
     assert.equal(calls[0].options.gateway.id, 'default');
     assert.equal(res.status, 200);
   } finally {

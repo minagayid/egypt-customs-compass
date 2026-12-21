@@ -1,0 +1,143 @@
+{
+  "talk": [
+    {
+      "id": "t1",
+      "message": "I want to make a device that stops a wheelchair tipping when it goes off a kerb."
+    },
+    {
+      "id": "t2",
+      "message": "An idea for a self-watering plant pot for people who travel a lot."
+    },
+    {
+      "id": "t3",
+      "message": "Something that helps a dental lab keep track of which crown belongs to which patient."
+    },
+    {
+      "id": "t4",
+      "message": "I want a cheap sensor that tells a farmer when a water pump has run dry."
+    },
+    {
+      "id": "t5",
+      "message": "A way to stop hospital trolleys rolling away on a sloped corridor."
+    },
+    {
+      "id": "t6",
+      "message": "Idea: a lamp that dims itself when the room gets dark, but only if someone is in the room."
+    },
+    {
+      "id": "t7",
+      "message": "A cheap way to stop a drip bag from being pulled off its stand when a patient walks away."
+    },
+    {
+      "id": "t8",
+      "message": "Something that tells a small shop owner when the fridge door has been left open."
+    },
+    {
+      "id": "t9",
+      "message": "A box that keeps bread fresh for a week without electricity."
+    },
+    {
+      "id": "t10",
+      "message": "A handle a blind person can find on a hospital door that says which room it is."
+    },
+    {
+      "id": "t11",
+      "message": "An idea to stop solar panels getting so dusty that output drops."
+    },
+    {
+      "id": "t12",
+      "message": "A clamp that holds a phone on a bike without the camera shaking."
+    }
+  ],
+  "compose": [
+    {
+      "id": "c1",
+      "messages": [
+        {
+          "role": "user",
+          "content": "A self-watering plant pot with a cotton wick and a 2 litre reservoir."
+        },
+        {
+          "role": "assistant",
+          "content": "What size pot?"
+        },
+        {
+          "role": "user",
+          "content": "About 20 cm across. Write it up."
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "messages": [
+        {
+          "role": "user",
+          "content": "A clip that holds a dental lab order sheet on a bench so it does not get wet."
+        },
+        {
+          "role": "assistant",
+          "content": "What material?"
+        },
+        {
+          "role": "user",
+          "content": "Not decided yet. Write it up."
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "messages": [
+        {
+          "role": "user",
+          "content": "A small alarm on a water pump that sounds when it runs dry."
+        },
+        {
+          "role": "assistant",
+          "content": "Mains or battery?"
+        },
+        {
+          "role": "user",
+          "content": "Battery. Write it up."
+        }
+      ]
+    }
+  ],
+  "image": [
+    {
+      "id": "i1",
+      "concept": {
+        "title": "Self-watering plant pot",
+        "parts": [
+          {
+            "name": "pot"
+          },
+          {
+            "name": "cotton wick"
+          },
+          {
+            "name": "reservoir"
+          }
+        ],
+        "use": "indoor plants"
+      }
+    },
+    {
+      "id": "i2",
+      "concept": {
+        "title": "Pump dry-run alarm",
+        "parts": [
+          {
+            "name": "flow sensor"
+          },
+          {
+            "name": "buzzer"
+          },
+          {
+            "name": "battery"
+          }
+        ],
+        "use": "irrigation pumps"
+      }
+    }
+  ]
+}

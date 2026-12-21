@@ -56,7 +56,9 @@ test('the prompt carries the rules that keep it honest and the conversation so f
 
   const compose = buildComposeMessages({ messages: [{ role: 'user', content: 'a solar dryer' }], field: '', language: 'en' });
   assert.match(compose[1].content, /CONVERSATION:/);
-  assert.match(compose[0].content, /six assembly steps/);
+  assert.match(compose[0].content, /eight assembly steps/);
+  assert.match(compose[0].content, /at most four sentences/);
+  assert.match(compose[0].content, /plays a crucial role/);
   assert.match(compose[0].content, /to be measured/);
 });
 
