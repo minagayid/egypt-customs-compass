@@ -16,7 +16,7 @@
     labs:'Lab list', labs_warn:'These are leads from a research workbook, not partners. No lab here has agreed to receive cases and none is ready for routing. Check with the lab yourself before sending anything.',
     f_all:'All leads', f_stl:'STL intake advertised', search:'Search by name', status:'Status in workbook', optin:'No opt-in verified', routing:'Not ready',
     src:'Source', checked:'Checked', claim:'Workbook note (original text)', count:'{n} of {t} leads', formats:'Formats', city:'Area', unk:'not listed', lang:'Language',
-    foot:'Research tool. Not a medical device. Numbering uses fixed tables; lab data comes from DentaLoop Final.xlsx (checked 3 to 9 Dec 2026).' };
+    foot:'Research tool. Not a medical device. Numbering uses fixed tables; lab data comes from DentaLoop Final.xlsx (checked 3 to 9 Dec 2026). Teeth segmentation model: 0.718 mIoU on its own held-out split as published; 0.662 IoU on a random 60 of the CC0 set, an upper bound because the original 518/80 split lives in the training notebook; on 12 radiographs from a different source it found a plausible 21% teeth area, with no masks to score against. Training data CC0, weights CC0, so the model is usable commercially.' };
   S.ar = { name:'العربية', title:'DentaLoop', sub:'ترقيم الأسنان، وإنشاء الحالة، وفحص ملف المسح',
     det:'هذا الجزء يعمل بقواعد ثابتة: جداول محسوبة، وبدون أي نموذج ذكاء اصطناعي. يحوّل أرقام الأسنان ويبني قائمة الحالة. لا يقرأ الأشعة ولا يكتشف الأسنان في الصورة.',
     conv:'تحويل رقم السن', system:'نظام الترقيم', fdi:'FDI', universal:'العالمي', palmer:'بالمر', input:'السن', ph:'مثلًا 16 أو 3 أو UR6',
@@ -31,7 +31,7 @@
     labs:'قائمة المعامل', labs_warn:'هذه قائمة عملاء محتملين من ملف بحث، وليست شركاء. لم يوافق أي معمل هنا على استقبال حالات، ولا يوجد معمل جاهز للتوجيه. تواصل مع المعمل بنفسك قبل إرسال أي شيء.',
     f_all:'الكل', f_stl:'يعلن قبول ملفات STL', search:'ابحث بالاسم', status:'الحالة في الملف', optin:'لا توجد موافقة مؤكدة', routing:'غير جاهز',
     src:'المصدر', checked:'تاريخ الفحص', claim:'ملاحظة الملف (النص الأصلي)', count:'{n} من {t}', formats:'الصيغ', city:'المنطقة', unk:'غير مذكور', lang:'اللغة',
-    foot:'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة، وبيانات المعامل من DentaLoop Final.xlsx (فُحصت من 3 إلى 9 ديسمبر 2026).' };
+    foot:'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة، وبيانات المعامل من DentaLoop Final.xlsx (فُحصت من 3 إلى 9 ديسمبر 2026). نموذج تقطيع الأسنان: ٠٫٧١٨ mIoU على التقسيم المحجوز كما نُشر؛ و٠٫٦٦٢ IoU على ٦٠ صورة عشوائية من مجموعة CC0، وهو حد أعلى لأن التقسيم الأصلي ٥١٨/٨٠ داخل دفتر التدريب؛ وعلى ١٢ صورة أشعة من مصدر آخر وجد مساحة أسنان معقولة ٢١٪، بدون أقنعة للحكم عليها. بيانات التدريب CC0 والأوزان CC0، فالنموذج صالح للاستخدام التجاري.' };
   S.fr = { name:'Français', title:'DentaLoop', sub:'Numérotation des dents, dossier de cas et vérification d’un fichier de scan',
     det:'Cette page est la partie déterministe : des tables fixes, aucun modèle. Elle convertit les numéros de dents et prépare une liste de cas. Elle ne lit pas les radiographies et ne repère pas les dents sur une image.',
     conv:'Convertir un numéro de dent', system:'Système de numérotation', fdi:'FDI', universal:'Universel', palmer:'Palmer', input:'Dent', ph:'ex. 16, 3, UR6',
