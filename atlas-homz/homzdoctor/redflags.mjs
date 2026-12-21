@@ -67,7 +67,7 @@ export const RULES = [
     id: 'dental-airway',
     level: 'emergency',
     groups: [
-      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'swelling of my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
       ['مش قادر أتنفس', 'ضيق نفس', 'مش قادر أبلع', 'صعوبة في البلع', 'البلع صعب', 'مش قادر أفتح بقي', 'بقي مقفول', 'مقفول بقي', 'بقي مش بيفتح', 'مش بيفتح بقي', 'الفك مقفول', 'الفك مش بيفتح', 'difficulty breathing', 'cannot breathe', 'cant breathe', 'difficulty swallowing', 'cannot swallow', 'cant swallow', 'it hurts to swallow', 'painful swallowing', 'cannot open my mouth', 'cant open my mouth', 'my jaw is locked', 'locked jaw', 'trismus', 'jaw wont open'],
     ],
     ar: 'ورم في الوش أو تحت الفك مع صعوبة في التنفس أو البلع أو فتح البق',
@@ -77,7 +77,7 @@ export const RULES = [
     id: 'dental-spreading-infection',
     level: 'emergency',
     groups: [
-      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'swelling of my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
       ['سخونية', 'حرارة', 'حمي', 'fever', 'temperature of 39', '39 degrees', 'high temperature'],
     ],
     ar: 'ورم في الوش أو تحت الفك مع سخونية',
@@ -92,7 +92,7 @@ export const RULES = [
     level: 'emergency',
     groups: [
       ['خراج في الضرس', 'خراج في اللثة', 'خراج سني', 'خراج', 'صديد في اللثة', 'صديد في الضرس', 'dental abscess', 'tooth abscess', 'abscess', 'an abscess', 'abscessed tooth', 'abscess in my tooth', 'abscess in my gum', 'abscess under my tooth', 'gum abscess', 'abscess tooth'],
-      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'وجهي بدا يتورم', 'وشي بدا يتورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'خدي وارم', 'ورم في الخد', 'ورم تحت الفك', 'ورم تحت بقي', 'my face is swollen', 'my face is swelling', 'swelling in my face', 'swollen face', 'facial swelling', 'my cheek is swollen', 'swollen cheek', 'swelling under my jaw', 'my face began to swell', 'my face is beginning to swell', 'starting to swell', 'began to swell', 'puffy face', 'puffy cheek', 'my cheek is puffy', 'puffy', 'puffed up', 'spread to my cheek', 'spread to my face', 'swelling has spread', 'the swelling has spread', 'swelling is spreading to my cheek', 'الورم وصل لخدي', 'الورم وصل لوشي', 'الورم انتشر', 'الورم بيكبر', 'الورم بيزيد'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'وجهي بدا يتورم', 'وشي بدا يتورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'خدي وارم', 'ورم في الخد', 'ورم تحت الفك', 'ورم تحت بقي', 'my face is swollen', 'my face is swelling', 'swelling in my face', 'swelling of my face', 'swollen face', 'facial swelling', 'my cheek is swollen', 'swollen cheek', 'swelling under my jaw', 'my face began to swell', 'my face is beginning to swell', 'starting to swell', 'began to swell', 'puffy face', 'puffy cheek', 'my cheek is puffy', 'puffy', 'puffed up', 'spread to my cheek', 'spread to my face', 'swelling has spread', 'the swelling has spread', 'swelling is spreading to my cheek', 'الورم وصل لخدي', 'الورم وصل لوشي', 'الورم انتشر', 'الورم بيكبر', 'الورم بيزيد'],
     ],
     ar: 'خراج سنّي مع ورم في الوش أو الخد',
     en: 'a dental abscess with swelling of the face or cheek',
@@ -105,6 +105,31 @@ export const RULES = [
     ],
     ar: 'خراج سنّي محتاج دكتور أسنان النهاردة',
     en: 'a dental abscess, which needs a dentist today',
+  },
+  // A swelling of the face, cheek or jaw with a bad tooth in the picture.
+  //
+  // This one is our judgement, not a guideline's. Every dental rule above needs a second thing
+  // before it fires: an airway word, a fever, or the word "abscess". So a person who says only
+  // "my face is swollen and this tooth hurts" got a routine reading, and that is the worst answer
+  // this page can give: a spreading dental infection is what kills people, and the cost of being
+  // wrong the other way is a dental visit. No guideline we can cite sets this threshold; it is
+  // Mina's call, and a clinician should review it.
+  //
+  // The distinction that makes the rule worth having is what it does NOT fire on. Swelling of the
+  // gum alone is a periodontal complaint, a lip is a lip, a gland is a gland, and a cheek swollen
+  // by a blow carries no dental word. A flag that fires on all of those teaches a reader to ignore
+  // it, which is its own failure. The emergencies above still outrank it: a match only escalates.
+  {
+    id: 'dental-swelling-face',
+    level: 'urgent',
+    groups: [
+      ['ورم في وشي', 'ورم في الوش', 'الوش وارم', 'وشي وارم', 'وشي متورم', 'وشي بقى وارم', 'وجهي وارم', 'وجهي متورم', 'ورم في وجهي', 'خدي وارم', 'خدي متورم', 'ورم في الخد', 'ورم في خدي', 'الخد وارم', 'ورم في الفك', 'الفك وارم', 'فكي وارم', 'ورم تحت الفك', 'ورم تحت بقي',
+       'my face is swollen', 'my face is swelling', 'my face has swollen', 'my face swelled up', 'swelling in my face', 'swelling of my face', 'facial swelling', 'swollen face', 'my cheek is swollen', 'my cheek is swelling', 'swollen cheek', 'swelling in my cheek', 'swelling of my cheek', 'my jaw is swollen', 'swollen jaw', 'swelling in my jaw', 'swelling of my jaw', 'swelling under my jaw', 'swelling under my chin', 'jaw swelling', 'cheek swelling'],
+      ['ضرس', 'ضرسي', 'ضروسي', 'ضرسك', 'ضرسه', 'سن', 'سني', 'سناني', 'أسناني', 'اسناني', 'حشو', 'حشوة', 'خراج', 'لثة', 'لثتي', 'جذور', 'عصب', 'تسوس', 'كسر في الضرس', 'طبيب أسنان', 'دكتور أسنان', 'أسنان',
+       'tooth', 'teeth', 'toothache', 'tooth pain', 'molar', 'filling', 'abscess', 'gum', 'gums', 'dental', 'dentist', 'cavity', 'root canal', 'wisdom tooth'],
+    ],
+    ar: 'ورم في الوش أو الخد أو الفك مع مشكلة في ضرس أو سن، ومحتاج دكتور أسنان النهاردة',
+    en: 'swelling of the face, cheek or jaw together with a tooth problem, which needs a dentist today',
   },
   {
     id: 'dental-swelling-spreading',
@@ -361,6 +386,9 @@ export function wordMatches(hay, needle) {
     if (hay === prefix + needle) return true;
     if (needle.startsWith(prefix) && hay === needle.slice(prefix.length)) return true;
   }
+  // Two prefixes stack: "وبضرسي" is "و" + "ب" + "ضرسي", and a table that only knows one prefix
+  // loses the most ordinary way people join a sentence. Strip the conjunction and ask again.
+  if (hay.startsWith('و') && hay.length > needle.length) return wordMatches(hay.slice(1), needle);
   return false;
 }
 
