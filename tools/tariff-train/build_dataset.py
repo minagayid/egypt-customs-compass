@@ -39,9 +39,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--jurisdiction', default='US', help='US, EG, AU or EU; ALL for every one')
     ap.add_argument('--min-examples', type=int, default=5, help='drop headings with fewer rows than this')
+    ap.add_argument('--skip-chapters', default='98,99',
+                    help='chapters that are not products: US 98 and 99 are special programmes, not goods')
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
 
+    skip = {c.strip() for c in args.skip_chapters.split(',') if c.strip()}
     seen = set()
     kept = []
     counts = {}
@@ -54,6 +57,8 @@ def main():
         if not text or len(code) < 4:
             continue
         heading = code[:4]
+        if heading[:2] in skip:
+            continue
         key = (text, code)
         if key in seen:
             continue

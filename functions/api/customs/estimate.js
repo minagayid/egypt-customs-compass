@@ -12,6 +12,7 @@
 // heading wording and the two word lists are shipped alongside this route.
 
 import { createClassifier } from '../../../lib/customs/classify.mjs';
+import { createTrained } from '../../../lib/customs/trained.mjs';
 import { createHttpStore } from '../../../lib/customs/store.mjs';
 import { handleEstimate } from '../../../lib/customs/handler.mjs';
 import { createFxResolver } from '../../../lib/customs/fx.mjs';
@@ -44,7 +45,15 @@ async function engine(origin) {
         EG: createClassifier({ headings: headings.headings, aliases, bilingual, getChapter }),
         AU: createClassifier({ headings: headingsAu.headings, aliases: {}, bilingual: {}, getChapter: getChapterAu }),
       };
+      /* The trained heading classifier is a second opinion for descriptions the
+         word lists cannot place. It is two megabytes of weights, fetched once
+         per isolate and cached with the rest of the engine. */
+      let trained = null;
+      try {
+        trained = createTrained(await loadJson(`${base}/heading-model.json`));
+      } catch { trained = null; }
       return {
+        trained,
         classifiers,
         getChapterFor: (jurisdiction) => (jurisdiction === 'AU' ? getChapterAu : getChapter),
         getChapter,
@@ -77,11 +86,11 @@ export async function onRequestPost({ request, env }) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ok:false,error:{code:'bad_json'}},400);
   if (Object.hasOwn(body,'image') || String(body.kind||'').toLowerCase()==='image') return json({ok:false,error:{code:'review_photo_first'}},422);
   try {
-    const { classifiers, getChapterFor } = await engine(origin);
+    const { classifiers, getChapterFor, trained } = await engine(origin);
     const jurisdiction = String(body.jurisdiction || 'EG').toUpperCase();
     const classifier = classifiers[jurisdiction] || classifiers.EG;
     const answer = await handleEstimate(body, {
-      classifier, getChapterFor, env,
+      classifier, getChapterFor, env, trained,
       /* The agreement coverage file is read from this site's own origin. A
          worker cannot resolve a path-only URL, so the origin travels with the
          call instead of being left for fetch to guess. */
