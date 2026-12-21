@@ -2136,7 +2136,13 @@ def asset_version(root):
             h.update(f.name.encode('utf-8'))
             h.update(f.read_bytes())
     root = Path(root)
-    for folder, pattern in (('atlas-dentaloop/assets', 'anatomy-v1.*'), ('atlas-dentaloop/assets', 'practice-*.mjs'), ('atlas-dentaloop/assets', 'practice-*.css'), ('site-static/assets/anatomy', '*')):
+    # The site's own stylesheets and scripts, and the install half's, are served to every
+    # page that links them. They were outside this hash, so a change to install.js moved
+    # the page without moving the token, and the token is what both of us use to decide
+    # whether a deploy is current.
+    for folder, pattern in (('site', '*.css'), ('site', '*.js'),
+                            ('site/install', '*.css'), ('site/install', '*.js'),
+                            ('atlas-dentaloop/assets', 'anatomy-v1.*'), ('atlas-dentaloop/assets', 'practice-*.mjs'), ('atlas-dentaloop/assets', 'practice-*.css'), ('site-static/assets/anatomy', '*')):
         for asset in sorted((root / folder).glob(pattern)):
             h.update(asset.relative_to(root).as_posix().encode('utf-8'))
             h.update(asset.read_bytes())
