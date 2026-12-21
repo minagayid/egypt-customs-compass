@@ -22,8 +22,8 @@ test('the session and retention notice carries the numbers the server enforces',
   assert.equal(CASE_DAYS, 120);
   assert.match(EN, new RegExp(`signed in on this browser for ${SESSION_HOURS} hours`));
   assert.match(EN, new RegExp(`kept on the server for ${CASE_DAYS} days`));
-  assert.match(AR, /١٠ ساعات/);
-  assert.match(AR, /١٢٠ يوم/);
+  assert.match(AR, /10 ساعات/);
+  assert.match(AR, /120 يوم/);
 });
 
 test('the page says wrong passwords are counted, in both languages', () => {
@@ -50,5 +50,5 @@ test('the script writes failures into that element and names the limit on a 401'
   assert.match(JS, /\$\('hd-signin-error'\)/);
   assert.match(JS, /result\.status === 401/);
   assert.match(JS, /eight, then sign-in pauses for ten minutes/);
-  assert.match(JS, /٨ محاولات/);
+  assert.match(JS, /8 محاولات/);
 });

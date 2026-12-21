@@ -2363,9 +2363,9 @@ _SOURCE_BADGE = {
     'zh-hans': '个来源，逐一列出',
 }
 for _code in LANGS:
-    _digits = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669' if _code == 'ar' else '0123456789'
-    _n = ''.join(_digits[int(d)] for d in str(_SOURCE_COUNT))
-    HOME[_code]['p1'] = '<b>%s</b> %s' % (_n, _SOURCE_BADGE[_code])
+    # One numeral system: the badge prints the count the way every control on the
+    # page prints a number, in Latin digits, in every language including Arabic.
+    HOME[_code]['p1'] = '<b>%d</b> %s' % (_SOURCE_COUNT, _SOURCE_BADGE[_code])
 
 I18N['homzdoctor']['es'].update(dict(one_btn='Empezar',
   one_note='Una frase es suficiente. La pantalla siguiente la lee, busca señales de alarma y te dice qué hacer después. No se envía nada hasta que pulses ese botón.'))
@@ -3326,3 +3326,32 @@ I18N['customs']['zh-hans'].update(dict(
     read_check='该行就是据此得出的。如果标题不是你要的商品，请粘贴页面上的标题，会重新读取。',
     read_url='页面本身',
 ))
+
+
+# One numeral system, on every page, in every language that has its own digits.
+# Mina's call on 17 December, made for the customs page: the interface prints
+# Latin digits, so the Arabic prose does too, or a page argues with its own
+# controls. The customs dictionaries were converted when he decided; this runs
+# the same rule over every other Arabic dictionary at the end of the module,
+# after all the per-language files have merged, so a string added tomorrow
+# cannot drift back.
+def _all_strings(value):
+    """Every string in a structure of dicts, lists and tuples."""
+    if isinstance(value, str):
+        return _latin_digits(value)
+    if isinstance(value, dict):
+        return {k: _all_strings(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_all_strings(v) for v in value]
+    if isinstance(value, tuple):
+        return tuple(_all_strings(v) for v in value)
+    return value
+
+
+for _project in PROJECTS:
+    _project['ar'] = _all_strings(_project['ar'])
+HOME['ar'] = _all_strings(HOME['ar'])
+SOURCES['ar'] = _all_strings(SOURCES['ar'])
+for _key in list(I18N):
+    if 'ar' in I18N[_key]:
+        I18N[_key]['ar'] = _all_strings(I18N[_key]['ar'])

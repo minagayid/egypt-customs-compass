@@ -120,9 +120,9 @@ const T = {
   ar: {
     appTitle: 'HomzDoctor',
     caseEyebrow: 'HomzDoctor · حالة',
-    'age.0-1': '٠‎–‎١', 'age.2-11': '٢‎–‎١١', 'age.12-17': '١٢‎–‎١٧', 'age.18-64': '١٨‎–‎٦٤', 'age.65+': '٦٥ وأكتر',
+    'age.0-1': '0‎–‎1', 'age.2-11': '2‎–‎11', 'age.12-17': '12‎–‎17', 'age.18-64': '18‎–‎64', 'age.65+': '65 وأكتر',
     'sex.f': 'أنثى', 'sex.m': 'ذكر', 'sex.n': 'مش عايز أقول',
-    'dur.d1': 'أقل من ٢٤ ساعة', 'dur.d2': 'من يوم لأسبوع', 'dur.d3': 'من أسبوع لأربع أسابيع', 'dur.d4': 'أكتر من شهر',
+    'dur.d1': 'أقل من 24 ساعة', 'dur.d2': 'من يوم لأسبوع', 'dur.d3': 'من أسبوع لأربع أسابيع', 'dur.d4': 'أكتر من شهر',
     'onset.sudden': 'مرة واحدة', 'onset.gradual': 'بالراحة',
     'sym.fever': 'سخونية', 'sym.cough': 'كحة', 'sym.swelling': 'تورم', 'sym.rash': 'طفح',
     'sym.dizzy': 'دوخة', 'sym.vomit': 'ترجيع', 'sym.tired': 'تعب غير معتاد',
@@ -181,7 +181,7 @@ const T = {
     rxEmpty: 'مفيش روشتة مكتوبة للحالة دي.',
     rxHeld: 'دكتور لازم يفتح الحالة الأول قبل ما تتكتب أي روشتة، بسبب درجة الاستعجال اللي اتفحصت بيها.',
     'sevClass.emergency': 'طارئ', 'sevClass.urgent': 'محتاج رعاية النهاردة', 'sevClass.routine': 'مفيش خطورة',
-    lConditions: 'احتمالات', callNow: 'اتصل بـ١٢٣', findNearby: 'أقرب استقبال طوارئ فين',
+    lConditions: 'احتمالات', callNow: 'اتصل بـ123', findNearby: 'أقرب استقبال طوارئ فين',
     triageFromAssessment: 'الفحص الثابت للكلمات ما لقاش أي نمط من عنده. الفحص السريري تحت قراها مستعجلة، والصفحة بتمشي على الأكثر حذرًا من الاتنين.',
     triageDisagreement: 'فحص الكلمات ما لقاش حاجة؛ والفحص السريري قرا الحالة زي اللي فوق. ولا واحد فيهم تشخيص، والصفحة بتتصرف على القراءة الأكثر حذرًا.',
     placeLabel: 'أو اكتب المنطقة أو علامة قريبة', placeHint: 'الدقي، الجيزة', placeSubmit: 'دوّر على الأقرب',
@@ -190,7 +190,7 @@ const T = {
     medicinesIncomplete: 'مراجعة الأدوية ما كملتش، فالتفاعلات بين الأدوية دي مش متأكدين منها. الصيدلي أو الدكتور لازم يراجعوها.',
     medicinesLate: 'مراجعة الأدوية كملت بعد ما الحالة اتبعتت، فالنتايج دي أحدث من الحالة.',
     otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
-    lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من ٠ لـ١٠',
+    lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من 0 لـ10',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
     lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
     lSource: 'المصدر', lWhen: 'الوقت', lResult: 'النتيجة', lStep: 'الخطوة', lReviewer: 'راجعها',
@@ -208,10 +208,10 @@ const T = {
     'field.onset': 'البداية', 'field.symptoms': 'الأعراض', 'field.meds': 'الأدوية',
     'field.allergies': 'الحساسية', 'field.history': 'أمراض مزمنة', 'field.labs': 'التحاليل',
     'field.images': 'الصور', 'field.other': 'حاجة تانية',
-    labValueBad: 'القيمة دي مش رقم. اكتبها زي ما هي في التقرير، مثلاً ١٢٫٥، أو سيبها فاضية.',
+    labValueBad: 'القيمة دي مش رقم. اكتبها زي ما هي في التقرير، مثلاً 12.5، أو سيبها فاضية.',
     exampleNote: 'حطينا مثال. غيّر فيه اللي تحبه، وبمجرد ما تدوس جهّز الحالة يبقى حالتك انت.',
     detailsGiven: '{filled} من {total} تفصيلة مكتوبة',
-    storyTruncated: 'الكلام أطول من ٤٠٠٠ حرف، وده اللي الحالة الواحدة بتاخده. أول ٤٠٠٠ حرف هما اللي بيتحفظوا، والحالة بتتعلّم إن الكلام مختصر، عشان الدكتور يعرف إن ده مش كل اللي كتبته.',
+    storyTruncated: 'الكلام أطول من 4000 حرف، وده اللي الحالة الواحدة بتاخده. أول 4000 حرف هما اللي بيتحفظوا، والحالة بتتعلّم إن الكلام مختصر، عشان الدكتور يعرف إن ده مش كل اللي كتبته.',
     storyCount: '{n} من {max} حرف',
     'cases.title': 'حالاتك على الجهاز ده',
     'cases.note': 'محفوظة على الجهاز ده بس، لغاية {max} حالة. اللي بتحذفه من حالة واحدة بيتحذف من السيرفر كمان، لكن مسح القايمة من الجهاز مش بيمسح حاجة من السيرفر.',
@@ -288,7 +288,7 @@ export function triageBanner(record) {
   const head = emergency ? t('triageEmergency') : t('triageUrgent');
   const line = emergency
     ? (lang === 'ar'
-      ? 'اتصل بـ١٢٣ دلوقتي لو انت في مصر (١١٢ في أوروبا، ٩١١ في أمريكا وكندا، ٩٩٩ في بريطانيا)، أو روح أقرب استقبال طوارئ. ما تستناش المراجعة ولا الموعد.'
+      ? 'اتصل بـ123 دلوقتي لو انت في مصر (112 في أوروبا، 911 في أمريكا وكندا، 999 في بريطانيا)، أو روح أقرب استقبال طوارئ. ما تستناش المراجعة ولا الموعد.'
       : 'Call 123 now if you are in Egypt (112 in the EU, 911 in the US and Canada, 999 in the UK), or go to the nearest emergency department. Do not wait for the review or for the appointment.')
     : (lang === 'ar'
       ? 'محتاج رعاية النهاردة. كلّم دكتور أو عيادة النهاردة بدل ما تستنى الموعد.'
@@ -461,7 +461,7 @@ export function detailsMissingText(missing, total, lang = 'en') {
   if (!all) return '';
   if (m === 0) return lang === 'ar' ? 'مفيش حاجة ناقصة' : 'Nothing is missing';
   if (lang !== 'ar') return `${m} of ${all} details still to add`;
-  const digits = (value) => String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  const digits = (value) => String(value);
   if (m === 1) return 'تفصيلة واحدة لسه ناقصة';
   if (m === 2) return 'تفصيلتين لسه ناقصين';
   if (m <= 10) return `${digits(m)} تفاصيل لسه ناقصة`;
@@ -567,7 +567,7 @@ export function renderCase(record, options = {}) {
   const stepLabel = (step) => { const key = 'prov.' + step; const value = t(key); return value === key ? String(step).replace(/[-_]/g, ' ') : value; };
   // The step decides the service that answered it, so a case stored before a
   // lookup moved still names the right one.
-  const arDigits = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const arDigits = (s) => String(s);
   const AR_SOURCE = { 'this form': 'الاستمارة دي', 'the sentence you wrote': 'الجملة اللي كتبتها', 'typical adult reference intervals': 'مديات مرجعية للكبار', 'uploaded photographs': 'الصور المرفوعة' };
   const AR_DETAIL = { 'validated on the server': 'اتأكدت على السيرفر' };
   const stepSource = (p) => {

@@ -242,7 +242,7 @@ export const EMERGENCY_NUMBERS = {
 
 export function emergencyLine(lang) {
   if (lang === 'ar') {
-    return 'اتصل بـ١٢٣ دلوقتي لو انت في مصر (١١٢ في أوروبا، ٩١١ في أمريكا وكندا، ٩٩٩ في بريطانيا)، أو روح أقرب استقبال طوارئ. ما تستناش الاستمارة دي ولا المراجعة ولا الموعد.';
+    return 'اتصل بـ123 دلوقتي لو انت في مصر (112 في أوروبا، 911 في أمريكا وكندا، 999 في بريطانيا)، أو روح أقرب استقبال طوارئ. ما تستناش الاستمارة دي ولا المراجعة ولا الموعد.';
   }
   return 'Call 123 now if you are in Egypt (112 in the EU, 911 in the US and Canada, 999 in the UK), or go to the nearest emergency department. Do not wait for this form, for a review, or for your appointment.';
 }

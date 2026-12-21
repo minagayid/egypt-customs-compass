@@ -72,7 +72,7 @@ $('hd-signin-form').addEventListener('submit', async (event) => {
     // surprise.
     if (result.status === 401) {
       message += lang === 'ar'
-        ? ' المحاولات من الاتصال ده محدودة: ٨ محاولات، وبعدها الدخول بيتوقف عشر دقايق.'
+        ? ' المحاولات من الاتصال ده محدودة: 8 محاولات، وبعدها الدخول بيتوقف عشر دقايق.'
         : ' Attempts from this connection are limited: eight, then sign-in pauses for ten minutes.';
     }
     return signInError(message);
@@ -86,7 +86,7 @@ $('hd-signin-form').addEventListener('submit', async (event) => {
 $('hd-setup-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const body = { name: $('hd-setup-name').value.trim(), email: $('hd-setup-email').value.trim(), password: $('hd-setup-password').value };
-  if (body.password.length < 10) return say(lang === 'ar' ? 'الباسورد ١٠ حروف على الأقل.' : 'Use at least 10 characters for the password.', true);
+  if (body.password.length < 10) return say(lang === 'ar' ? 'الباسورد 10 حروف على الأقل.' : 'Use at least 10 characters for the password.', true);
   say(lang === 'ar' ? 'بيعمل الحساب…' : 'Creating the account…');
   const result = await api('/api/homz/clinic/setup', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
@@ -110,7 +110,7 @@ $('hd-reset-form').addEventListener('submit', async (event) => {
   const bad = (message) => { box.textContent = message; box.hidden = !message; };
   bad('');
   if (!resetToken) return bad(lang === 'ar' ? 'الرابط مش كامل. اطلب رابط جديد.' : 'That link is incomplete. Ask for a new one.');
-  if (password.length < 10) return bad(lang === 'ar' ? 'الباسورد ١٠ حروف على الأقل.' : 'Use at least 10 characters for the new password.');
+  if (password.length < 10) return bad(lang === 'ar' ? 'الباسورد 10 حروف على الأقل.' : 'Use at least 10 characters for the new password.');
   const result = await api('/api/homz/clinic/reset', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ token: resetToken, password }),

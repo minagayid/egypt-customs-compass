@@ -92,8 +92,10 @@ test('a case with nothing missing says so, in both languages', () => {
 
 test('both languages count the same thing: what is still missing', () => {
   assert.match(detailsMissingText(9, 9, 'en'), /9 of 9 details still to add/);
-  assert.match(detailsMissingText(9, 9, 'ar'), /٩/);
-  assert.doesNotMatch(detailsMissingText(9, 9, 'ar'), /[0-9]/, 'Latin digits in an Arabic sentence');
+  // One numeral system on the page: the Arabic sentence prints the count the way
+  // every control beside it prints a number.
+  assert.match(detailsMissingText(9, 9, 'ar'), /9/);
+  assert.doesNotMatch(detailsMissingText(9, 9, 'ar'), /[٠-٩]/, 'Arabic-Indic digits in a page that prints Latin digits');
 });
 
 test('the Arabic noun takes the form the count requires', () => {
@@ -205,9 +207,10 @@ test('a good nearby answer reaches the panel: name, distance and caveat', () => 
   assert.match(html, /google\.com\/maps\/dir/, 'no way to get there');
 });
 
-test('the Arabic panel uses Arabic-Indic distances and keeps the caveat', () => {
+test('the Arabic panel prints its distance in the page numeral system and keeps the caveat', () => {
   const html = nearbyPanelHtml(nearbyView(goodAnswer, 'ar', 'الدقي'), 'ar');
-  assert.match(html, /٠٫٣ كم/, 'Arabic-Indic digits and the Arabic decimal separator');
+  assert.match(html, /0\.3 كم/, 'the distance is not printed as a plain number');
+  assert.doesNotMatch(html, /[٠-٩]/, 'Arabic-Indic digits in a page that prints Latin digits');
   assert.doesNotMatch(html, /Straight-line distance/);
   assert.match(html, /الخط المستقيم/);
 });

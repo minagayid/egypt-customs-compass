@@ -31,7 +31,7 @@
     return null;
   }
   /* Digits typed in Arabic-Indic (U+0660-0669) or Extended Arabic-Indic (U+06F0-06F9) mean the
-     same numbers as ASCII. An Arabic keyboard produces them by default, so a tooth typed as ٥٥
+     same numbers as ASCII. An Arabic keyboard produces them by default, so a tooth typed as 55
      is tooth 55 and must not be refused. Only the digits are normalised; letters are untouched. */
   function normalizeDigits(s) {
     return String(s).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
@@ -119,7 +119,10 @@ const COPY = {
 };
 const lang = () => (document.documentElement.lang || 'en').toLowerCase();
 const T = () => COPY[lang().startsWith('ar') ? 'ar' : 'en'];
-const arDigits = () => lang().startsWith('ar');
+/* One numeral system on a page: the interface prints Latin digits, so the prose
+   does too. Mina's call on 17 December, made for the customs page and true of
+   every page here, since every one of them shows Latin digits in its controls. */
+const arDigits = () => false;
 const fmt = (v, d = 1) => Number(v).toLocaleString(arDigits() ? 'ar-EG' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /* ---------------- mesh helpers ---------------- */

@@ -60,6 +60,7 @@ jobs:
           python3 scripts/check-atlas-bundle.py atlas.zip
           python3 scripts/check-route-languages.py atlas.zip
           python3 scripts/check-js-defaults.py atlas.zip
+          python3 scripts/check-arabic-digits.py atlas.zip
   publish:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.project != '' || github.event.inputs.preview_branch != ''))
     needs: test

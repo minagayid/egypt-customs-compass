@@ -31,7 +31,7 @@
     return null;
   }
   /* Digits typed in Arabic-Indic (U+0660-0669) or Extended Arabic-Indic (U+06F0-06F9) mean the
-     same numbers as ASCII. An Arabic keyboard produces them by default, so a tooth typed as ٥٥
+     same numbers as ASCII. An Arabic keyboard produces them by default, so a tooth typed as 55
      is tooth 55 and must not be refused. Only the digits are normalised; letters are untouched. */
   function normalizeDigits(s) {
     return String(s).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })

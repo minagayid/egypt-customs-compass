@@ -148,11 +148,8 @@ export function nearbyView(result, lang = 'en', place = '') {
 export function nearbyPanelHtml(view, lang = 'en') {
   if (!view) return '';
   const ar = lang === 'ar';
-  // Arabic-Indic digits and the Arabic decimal separator, the same way the rest of
-  // the Arabic page writes a number.
-  const digits = (value) => (ar
-    ? String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace('.', '٫')
-    : String(value));
+  // One numeral system on the page: Latin digits, in Arabic too.
+  const digits = (value) => String(value);
   if (view.kind !== 'places') {
     return `<p class="sub"${view.bad ? ' data-bad="1"' : ''}>${esc(view.note)}</p>`;
   }

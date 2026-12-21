@@ -99,7 +99,7 @@ export function savedCountText(count, lang = 'en', { earlierBuild = false } = {}
     if (n === 1) return '1 case is saved on this device, saved by an earlier version of this page. This demonstration no longer keeps cases; you can open it or delete it here.';
     return `${n} cases are saved on this device, saved by an earlier version of this page. This demonstration no longer keeps cases; you can open or delete them here.`;
   }
-  const digits = (value) => String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  const digits = (value) => String(value);
   if (n === 0) return 'مفيش حالات محفوظة على الجهاز ده.';
   const older = 'محفوظة بنسخة أقدم من الصفحة دي. العرض ده مابقاش بيحفظ حالات؛ تقدر تفتحها أو تمسحها من هنا.';
   if (!earlierBuild) {

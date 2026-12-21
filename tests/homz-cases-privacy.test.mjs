@@ -26,9 +26,11 @@ test('the count is a sentence, in both languages, with the right Arabic form', (
   assert.equal(savedCountText(0, 'ar'), 'مفيش حالات محفوظة على الجهاز ده.');
   assert.equal(savedCountText(1, 'ar'), 'حالة واحدة محفوظة على الجهاز ده.');
   assert.equal(savedCountText(2, 'ar'), 'حالتين محفوظين على الجهاز ده.');
-  assert.match(savedCountText(9, 'ar'), /٩ حالات/);
-  assert.match(savedCountText(12, 'ar'), /١٢ حالة/);
-  assert.doesNotMatch(savedCountText(9, 'ar'), /[0-9]/, 'Latin digits in an Arabic sentence');
+  // The site prints one numeral system, Latin digits, so the Arabic sentence does too
+  // (Mina's call on 17 December, recorded in scripts/build-atlas-pages.py).
+  assert.match(savedCountText(9, 'ar'), /9 حالات/);
+  assert.match(savedCountText(12, 'ar'), /12 حالة/);
+  assert.doesNotMatch(savedCountText(9, 'ar'), /[٠-٩]/, 'Arabic-Indic digits in a page that prints Latin digits');
 });
 
 test('cases from an earlier build are named as such, and the demonstration line stays true', () => {
@@ -49,7 +51,7 @@ test('cases from an earlier build are named as such, and the demonstration line 
   assert.match(arOne, /نسخة أقدم من الصفحة دي/);
   assert.doesNotMatch(arOne, /[0-9]/, 'Latin digits in an Arabic sentence');
   assert.match(savedCountText(2, 'ar', { earlierBuild: true }), /حالتين محفوظين.*أقدم/);
-  assert.match(savedCountText(7, 'ar', { earlierBuild: true }), /٧ حالات.*أقدم/);
+  assert.match(savedCountText(7, 'ar', { earlierBuild: true }), /7 حالات.*أقدم/);
 
   // The ordinary sentence is untouched where the deployment does keep cases.
   assert.equal(savedCountText(1, 'en'), '1 case is saved on this device.');

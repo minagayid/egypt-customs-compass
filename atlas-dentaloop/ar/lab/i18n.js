@@ -31,7 +31,7 @@
     labs:'قائمة المعامل', labs_warn:'هذه قائمة عملاء محتملين من ملف بحث، وليست شركاء. لم يوافق أي معمل هنا على استقبال حالات، ولا يوجد معمل جاهز للتوجيه. تواصل مع المعمل بنفسك قبل إرسال أي شيء.',
     f_all:'الكل', f_stl:'يعلن قبول ملفات STL', search:'ابحث بالاسم', status:'الحالة في الملف', optin:'لا توجد موافقة مؤكدة', routing:'غير جاهز',
     src:'المصدر', checked:'تاريخ الفحص', claim:'ملاحظة الملف (النص الأصلي)', count:'{n} من {t}', formats:'الصيغ', city:'المنطقة', unk:'غير مذكور', lang:'اللغة',
-    foot:'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة، وبيانات المعامل من DentaLoop Final.xlsx (فُحصت من 3 إلى 9 ديسمبر 2026). نموذج تقطيع الأسنان: ٠٫٧١٨ mIoU على التقسيم المحجوز كما نُشر؛ و٠٫٦٦٢ IoU على ٦٠ صورة عشوائية من مجموعة CC0، وهو حد أعلى لأن التقسيم الأصلي ٥١٨/٨٠ داخل دفتر التدريب؛ وعلى ١٢ صورة أشعة من مصدر آخر وجد مساحة أسنان معقولة ٢١٪، بدون أقنعة للحكم عليها. بيانات التدريب CC0 والأوزان CC0، فالنموذج صالح للاستخدام التجاري.' };
+    foot:'أداة بحثية وليست جهازًا طبيًا. الترقيم من جداول ثابتة، وبيانات المعامل من DentaLoop Final.xlsx (فُحصت من 3 إلى 9 ديسمبر 2026). نموذج تقطيع الأسنان: 0.718 mIoU على التقسيم المحجوز كما نُشر؛ و0.662 IoU على 60 صورة عشوائية من مجموعة CC0، وهو حد أعلى لأن التقسيم الأصلي 518/80 داخل دفتر التدريب؛ وعلى 12 صورة أشعة من مصدر آخر وجد مساحة أسنان معقولة 21٪، بدون أقنعة للحكم عليها. بيانات التدريب CC0 والأوزان CC0، فالنموذج صالح للاستخدام التجاري.' };
   S.fr = { name:'Français', title:'DentaLoop', sub:'Numérotation des dents, dossier de cas et vérification d’un fichier de scan',
     det:'Cette page est la partie déterministe : des tables fixes, aucun modèle. Elle convertit les numéros de dents et prépare une liste de cas. Elle ne lit pas les radiographies et ne repère pas les dents sur une image.',
     conv:'Convertir un numéro de dent', system:'Système de numérotation', fdi:'FDI', universal:'Universel', palmer:'Palmer', input:'Dent', ph:'ex. 16, 3, UR6',
@@ -126,7 +126,7 @@
   // The lab list is outreach data. It is not published with this page, so every
   // locale says that in its own words instead of showing an empty panel.
   S.en.labs_private = 'The lab list is not published here. It is 45 rows taken from public listings, no lab has agreed to receive cases and no opt-in is verified, so it stays in private storage and is never part of this page.';
-  S.ar.labs_private = 'قائمة المعامل غير منشورة هنا. هي ٤٥ صفًا من إعلانات عامة، ولم يوافق أي معمل على استقبال حالات، ولا توجد موافقة موثقة، لذا تبقى في تخزين خاص وليست جزءًا من هذه الصفحة.';
+  S.ar.labs_private = 'قائمة المعامل غير منشورة هنا. هي 45 صفًا من إعلانات عامة، ولم يوافق أي معمل على استقبال حالات، ولا توجد موافقة موثقة، لذا تبقى في تخزين خاص وليست جزءًا من هذه الصفحة.';
   S.fr.labs_private = 'La liste des laboratoires n’est pas publiée ici. Ce sont 45 lignes tirées d’annonces publiques : aucun laboratoire n’a accepté de recevoir des cas et aucun consentement n’est vérifié, elle reste donc dans un stockage privé et ne fait jamais partie de cette page.';
   S.es.labs_private = 'La lista de laboratorios no se publica aquí. Son 45 filas tomadas de anuncios públicos: ningún laboratorio ha aceptado recibir casos y ningún consentimiento está verificado, así que se queda en almacenamiento privado y no forma parte de esta página.';
   S.de.labs_private = 'Die Labliste wird hier nicht veröffentlicht. Es sind 45 Zeilen aus öffentlichen Anzeigen: kein Labor hat zugestimmt, Fälle zu erhalten, und keine Einwilligung ist geprüft. Sie bleibt in einem privaten Speicher und ist nie Teil dieser Seite.';
@@ -165,7 +165,7 @@
          why_size:'حجم الملف {size} ميجابايت، والحد الأقصى {limit} ميجابايت. يُفحص الحجم قبل قراءة الملف.',
          why_struct:'بنية الملف غير مكتملة: الملف يتوقف قبل أن يكتمل.',
          why_coords:'أحد الإحداثيات مفقود أو ليس رقمًا أو يقع بعيدًا جدًا عن نطاق مسح الأسنان.',
-         why_dimensions:'المجسم أكبر من ٥٠٠ مم على محور واحد على الأقل (بافتراض أن الوحدة هي المليمتر).',
+         why_dimensions:'المجسم أكبر من 500 مم على محور واحد على الأقل (بافتراض أن الوحدة هي المليمتر).',
          why_degenerate:'لا توجد مساحة للمثلثات، فلا يوجد سطح يمكن قراءته.'},
     fr: {w_empty:'Aucune dent sélectionnée : il n’y a rien à copier.',
          copy_blocked:'Sélectionnez au moins une dent pour copier le cas.',

@@ -340,7 +340,7 @@
   /* Search aids, not classification advice. Fold Arabic letter variants and
      Arabic-Indic digits so typing looks like typing, and map the everyday words
      people actually use onto the words these recorded lines are written in
-     ("قهوة" finds the coffee lines, "٠٩٠١" finds heading 09.01). */
+     ("قهوة" finds the coffee lines, "0901" finds heading 09.01). */
   var ALIAS = {
     'قهوه': 'بن', 'برتقان': 'برتقال', 'موبايل': 'هواتف', 'موبيل': 'هواتف',
     'تليفون': 'هواتف', 'موبايلات': 'هواتف', 'لابتوب': 'حاسوب', 'لاب توب': 'حاسوب',
@@ -433,8 +433,8 @@
         ? ' · <a class="textlink" href="' + gazetteUrl(r) + '" rel="noopener">' +
           (LANG === 'ar' ? 'الجريدة الرسمية، صفحة ' + r.page : 'Official gazette, page ' + r.page) + ' ↗</a>' +
           '<br><span class="mono" style="font-size:11.5px;color:var(--muted)">' + (r.year === 2022
-            ? (LANG === 'ar' ? 'جريدة ٢٠٢٢ — راجع التعريفة السارية' : '2022 gazette — check the current tariff')
-            : (LANG === 'ar' ? 'جريدة ٢٠٢٣' : '2023 gazette')) + '</span>'
+            ? (LANG === 'ar' ? 'جريدة 2022 — راجع التعريفة السارية' : '2022 gazette — check the current tariff')
+            : (LANG === 'ar' ? 'جريدة 2023' : '2023 gazette')) + '</span>'
         : '');
     actions.hidden = false;
     status.textContent = fmt(t.picked, { code: r.code });
@@ -1165,7 +1165,7 @@
       .replace(/ضريب[ةه]?\s+قيم[ةه]?\s+مضاف[ةه]/g, 'ضريبة القيمة المضافة');
   }
   /* One numeral system in the interface: a sentence that prints "19,303" beside
-     "١٧ ديسمبر" is read as two different numbers by everyone who stops to look.
+     "17 ديسمبر" is read as two different numbers by everyone who stops to look.
      ISO dates stay Latin, and Arabic-Indic digits in a label we print become
      Latin ones. */
   function latinDigits(text) {
@@ -1981,7 +1981,7 @@
       askSay(prompt, 'warn');
       if (askStatus && choices.length && (document.documentElement.lang === 'ar' || document.documentElement.lang === 'en')) {
         var arChoices = document.documentElement.lang === 'ar';
-        var count = choices.length.toLocaleString(arChoices ? 'ar-EG' : 'en-US');
+        var count = choices.length.toLocaleString('en-US');
         askStatus.innerHTML = esc(prompt) + ' ' + esc(arChoices ? 'عدد الخيارات المعروضة:' : 'Options shown:') + ' ' + bdi(count);
       }
       askCandidates(choices);
@@ -2441,7 +2441,7 @@
     if (read.at) {
       var when = new Date(String(read.at));
       if (!isNaN(when.getTime())) {
-        var stamp = when.toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        var stamp = when.toLocaleString(LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
         lines.push(esc(fmt(L('read_when', 'Read {when}.'), { when: stamp })));
       }
     }

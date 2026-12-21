@@ -82,9 +82,9 @@ function drawCases() {
     toggle.setAttribute('aria-expanded', String(panel.listVisible));
     toggle.hidden = !panel.visible;
   }
-  // The Arabic page writes numbers in Arabic-Indic digits everywhere else, so the
-  // limit is written that way too.
-  const maxShown = ar ? String(MAX_CASES).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(MAX_CASES);
+  // One numeral system on the page, Latin digits, so the limit reads the same in
+  // both languages.
+  const maxShown = String(MAX_CASES);
   if ($('hd-cases-note')) $('hd-cases-note').textContent = t('cases.note', { max: maxShown });
   if ($('hd-cases-clear')) {
     const clear = $('hd-cases-clear');
@@ -293,7 +293,7 @@ document.addEventListener('click', (event) => {
 if ($('hd-example')) {
   $('hd-example').addEventListener('click', () => {
     const sample = ar
-      ? { story: 'وجع في الركبة اليمين وقت طلوع السلالم، بقاله أسبوعين، عندي ٤٥ سنة، شدته ٤ من ١٠', age: '18-64', dur: 'd3', sev: '4' }
+      ? { story: 'وجع في الركبة اليمين وقت طلوع السلالم، بقاله أسبوعين، عندي 45 سنة، شدته 4 من 10', age: '18-64', dur: 'd3', sev: '4' }
       : { story: 'Pain in my right knee when I climb stairs, for two weeks now, I am 45, about 4 out of 10', age: '18-64', dur: 'd3', sev: '4' };
     if (STORY) STORY.value = sample.story;
     chipSet($('hd-age'), sample.age);
@@ -978,7 +978,7 @@ $('hd-form').addEventListener('submit', async (event) => {
   if (!body.intake.story) missing.push(ar ? 'احكي إيه اللي بيحصل' : 'what is happening, in your own words');
   if (!body.intake.age) missing.push(ar ? 'السن' : 'the age band');
   if (!body.intake.duration) missing.push(ar ? 'بقالها قد إيه' : 'how long it has been going on');
-  if (body.intake.severity == null) missing.push(ar ? 'شدتها من ٠ لـ١٠' : 'how bad it is from 0 to 10');
+  if (body.intake.severity == null) missing.push(ar ? 'شدتها من 0 لـ10' : 'how bad it is from 0 to 10');
   if (missing.length) {
     if ($('hd-more')) $('hd-more').open = true;
     const list = missing.join(ar ? '، و' : ', ');
@@ -1077,7 +1077,7 @@ $('hd-delete').addEventListener('click', async () => {
     deleteArmed = Date.now();
     label.dataset.armed = '1';
     label.textContent = ar ? 'دوس تاني عشان تحذف' : 'Tap again to delete';
-    say(ar ? 'دوس تاني خلال ٥ ثواني، والحذف مش هينفع يترجع.' : 'Tap it once more within five seconds. This cannot be undone.', true);
+    say(ar ? 'دوس تاني خلال 5 ثواني، والحذف مش هينفع يترجع.' : 'Tap it once more within five seconds. This cannot be undone.', true);
     setTimeout(() => {
       if (Date.now() - deleteArmed >= 4500) {
         deleteArmed = 0;

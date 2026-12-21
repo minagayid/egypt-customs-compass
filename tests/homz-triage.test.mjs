@@ -53,7 +53,7 @@ test('a fever in a baby under one is urgent once the age is known', () => {
 
 test('the words carry their own caveat and their own number', () => {
   assert.match(emergencyLine('en'), /123/);
-  assert.match(emergencyLine('ar'), /١٢٣/);
+  assert.match(emergencyLine('ar'), /123/);
   assert.match(caveat('en'), /not a diagnosis/i);
   assert.match(caveat('ar'), /مش تشخيص/);
   // The caveat has to admit the limit, because a clean screen is not a clean bill.
