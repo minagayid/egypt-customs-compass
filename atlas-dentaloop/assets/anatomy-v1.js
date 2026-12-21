@@ -29,6 +29,7 @@ const COPY = {
     dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.',
     failed: 'That file could not be read. Export the prepared tooth as STL or OBJ and try again.',
     none: 'No scan yet. Open one, or use the worked example.',
+    no3d: 'The 3D view cannot start in this browser, so the crown is not drawn. The design and the STL download still work.',
     label: 'Prepared tooth with the designed crown',
     fine: 'Worked example is a generated prepared molar, not a patient scan. Crop a full-arch scan to the prepared tooth first. Educational geometry, not a clinical design.',
     hint: 'Drag to rotate · scroll or pinch to zoom · right-drag or two fingers to pan'
@@ -46,6 +47,7 @@ const COPY = {
     dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.',
     failed: 'تعذّرت قراءة الملف. صدّر السن المحضّر بصيغة STL أو OBJ وحاول مرة أخرى.',
     none: 'لا يوجد سكان بعد. افتح ملفاً أو استخدم المثال.',
+    no3d: 'العرض ثلاثي الأبعاد مش شغال في المتصفح ده، فالتاج مش مرسوم. التصميم وتنزيل STL شغالين زي ما هما.',
     label: 'سن محضّر مع التاج المصمم',
     fine: 'المثال سن محضّر مولَّد، وليس سكان مريض. اقتطع السن المحضّر من سكان الفك الكامل أولاً. هندسة تعليمية وليست تصميماً سريرياً.',
     hint: 'اسحب للتدوير · عجلة أو قرص للتكبير · زر أيمن أو إصبعان للتحريك'
@@ -546,8 +548,15 @@ function mount(root) {
   const gapEl = wrap.querySelector('[data-gap]'), thickEl = wrap.querySelector('[data-thick]'), tiltEl = wrap.querySelector('[data-tilt]'), kindEl = wrap.querySelector('[data-kind]');
   const gapV = wrap.querySelector('[data-gapv]'), thickV = wrap.querySelector('[data-thickv]'), tiltV = wrap.querySelector('[data-tiltv]');
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  // WebGL is for drawing only. A browser that cannot give a context still gets a design and
+  // an export, so the failure is caught here rather than allowed to take the whole studio
+  // down and leave a page that says there is no scan when the real cause is the renderer.
+  let renderer = null;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  } catch (error) { renderer = null; }
+  const draws = () => renderer !== null;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 4000);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 1.15));
@@ -568,11 +577,11 @@ function mount(root) {
     const d = view.dist * view.factor, sp = Math.sin(view.phi);
     camera.position.set(view.target.x + d * sp * Math.sin(view.theta), view.target.y + d * Math.cos(view.phi), view.target.z + d * sp * Math.cos(view.theta));
     camera.up.set(0, 1, 0); camera.lookAt(view.target);
-    renderer.render(scene, camera);
+    if (draws()) renderer.render(scene, camera);
   }
   function resize() {
     const w = canvas.clientWidth || 600, h = canvas.clientHeight || 400;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); apply();
+    if (draws()) renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); apply();
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   window.addEventListener('resize', resize);
@@ -679,7 +688,7 @@ function mount(root) {
       [t.anatomy, t.generated + (kindEl && kindEl.value === 'auto' ? ' · ' + ({ molar: t.molar, premolar: t.premolar, anterior: t.anterior })[kind] : '')]
     ]);
     tag.innerHTML = `${t.label}`;
-    status.textContent = t.ready;
+    status.textContent = draws() ? t.ready : t.no3d;
     dl.disabled = false;
     apply();
   }
@@ -751,7 +760,7 @@ function mount(root) {
   });
 
   resize();
-  status.textContent = t.none;
+  if (!crownData) status.textContent = draws() ? t.none : t.no3d;
   // The worked example loads straight away so the slot is never an empty frame.
   loadScan(exampleScan());
 }
