@@ -5,12 +5,14 @@ __pycache__/
 *.sqlite-shm
 atlas.zip
 
-# A store that ships must be committed: the deployer builds from a commit, so a
-# chapter file left untracked is a jurisdiction the manifest advertises and the
-# build cannot answer. Nothing under data/tariffs/<jurisdiction>/ or data/drugs/
-# is ignored. Only the UK crawl's working directory is, because it is partial
-# by design and is replaced by a committed store when the crawl finishes.
+# A store that ships must be reachable from a commit: the deployer builds from a
+# commit, so a chapter file left untracked is a jurisdiction the manifest
+# advertises and the build cannot answer. Small stores are committed as JSON.
+# The two large ones travel as one compressed archive each, and the build
+# unpacks them (scripts/tariff-store-archive.py), so the working directory is
+# ignored and the .tar.xz beside it is tracked.
 data/tariffs/gb/
+data/tariffs/ca/
 
 # The Egyptian crawl's working directory and its state file: the store under
 # data/tariffs/eg/chapters is the artifact, the parts are how it was earned.

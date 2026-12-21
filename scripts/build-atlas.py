@@ -16,6 +16,8 @@ import hashlib
 import subprocess
 import re
 import json
+import subprocess
+import sys
 
 make_pages = import_module('build-atlas-pages').make_pages
 make_sitemap = import_module('build-atlas-pages').make_sitemap
@@ -425,10 +427,33 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                                         % (links, fine), 1)
                 z.writestr(target, html)
 
+    # A static host refuses the whole deployment when one file is over its limit (Cloudflare
+    # Pages: 25 MiB), and it refuses it at upload, after everything else has been built. That
+    # cost a deploy once. The ceiling is asserted here instead, naming the file and its size, so
+    # a bundle that cannot be served never leaves this script.
+    LIMIT = 25 * 1024 * 1024
+
+    def check_size(path, arcname):
+        size = path.stat().st_size
+        if size > LIMIT:
+            raise SystemExit(f'{arcname} is {size / (1024 * 1024):.1f} MiB, over the 25 MiB '
+                             f'static-host limit; split it before shipping')
+
     # Tariff stores the customs page reads: the manifest plus the stores it names.
     # A jurisdiction with no store is simply absent, and the page says so. Only what the
     # manifest lists is copied, so crawl state and part files never reach the bundle.
     tariffs = root / 'data' / 'tariffs'
+    # Two stores travel as a compressed archive each (the UK and Canada schedules are 606 MB of
+    # JSON between them). Unpack them here, and stop the build if an archive cannot be read or a
+    # chapter inside it does not match its checksum: a bundle that half-carries a store is worse
+    # than one that refuses to build.
+    archive_script = root / 'scripts' / 'tariff-store-archive.py'
+    if archive_script.is_file():
+        unpacked = subprocess.run([sys.executable, str(archive_script), '--check'],
+                                  capture_output=True, text=True)
+        if unpacked.returncode != 0:
+            raise SystemExit('tariff stores could not be unpacked:\n'
+                             + (unpacked.stderr or unpacked.stdout))
     if (tariffs / 'index.json').is_file():
         z.write(tariffs / 'index.json', 'data/tariffs/index.json')
         manifest = json.loads((tariffs / 'index.json').read_text(encoding='utf-8'))
@@ -442,7 +467,9 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                         f'but {chapter_path} is not in the tree; commit the store or '
                         'rebuild the manifest from what is on disk')
             for path in sorted(store_dir.rglob('*.json')):
-                z.write(path, 'data/tariffs/' + store['path'] + '/' + str(path.relative_to(store_dir)))
+                arcname = 'data/tariffs/' + store['path'] + '/' + str(path.relative_to(store_dir))
+                check_size(path, arcname)
+                z.write(path, arcname)
 
     # The engine's word lists: heading wording, consumer aliases, the English to
     # Arabic bridge. The route fetches these from /data/customs/.

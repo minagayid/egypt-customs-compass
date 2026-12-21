@@ -13,6 +13,9 @@ and what its licence allows. A loader may not invent either.
 """
 from __future__ import annotations
 
+import re
+import unicodedata
+
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from hashlib import sha256
@@ -310,6 +313,18 @@ def title_slug(title: str) -> str:
     return slug.strip("-")[:60] or "release"
 
 
+def slug(name: str) -> str:
+    """A file-name-safe form of an agreement's name, unique enough to sort beside its siblings.
+
+    "European Union" becomes european-union; a name that reduces to nothing becomes "other". The
+    index records the publisher's own wording beside the slug, so nothing is lost by shortening
+    the file name."""
+    text = unicodedata.normalize("NFKD", str(name or ""))
+    text = text.encode("ascii", "ignore").decode("ascii").lower()
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    return text[:60] or "other"
+
+
 def write_store(out_dir, release: dict, lines, keep_lines: bool = False) -> dict:
     """Write one jurisdiction's store: an index, one file per HS chapter, and a manifest.
 
@@ -319,7 +334,9 @@ def write_store(out_dir, release: dict, lines, keep_lines: bool = False) -> dict
     out_dir = Path(out_dir)
     chapters_dir = out_dir / "chapters"
     chapters_dir.mkdir(parents=True, exist_ok=True)
-    for stale in chapters_dir.glob("ch-*.json"):
+    # One glob: ch-*.json already matches the preferential files, and two globs listed the same
+    # file twice, so the second unlink raised on a file the first had removed.
+    for stale in list(chapters_dir.glob("ch-*.json")):
         stale.unlink()
 
     rows = sorted((line.as_row() for line in lines),
@@ -328,12 +345,46 @@ def write_store(out_dir, release: dict, lines, keep_lines: bool = False) -> dict
     for row in rows:
         by_chapter.setdefault(row["national_code"][:2], []).append(row)
 
+    # A schedule with a preference for every agreement lists one row per agreement per line:
+    # the United Kingdom is 21,875 duty rows and 878,790 preferential ones. Kept in one file
+    # per chapter, that is half a gigabyte the page would download to answer a question nobody
+    # asked yet. Split, the chapter file holds what applies without an origin, and the
+    # preferences arrive in their own file only once a reader names one. Nothing is dropped:
+    # both files are checksummed in the index and both are read back by read_store().
+    split = release.get("store_layout") == "split-preferential"
     chapters = {}
     for chapter, chapter_rows in sorted(by_chapter.items()):
-        body = dumps(chapter_rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        if split:
+            base_rows = [r for r in chapter_rows if r["regime"] != "preferential"]
+            pref_rows = [r for r in chapter_rows if r["regime"] == "preferential"]
+        else:
+            base_rows, pref_rows = chapter_rows, []
+        body = dumps(base_rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         (chapters_dir / f"ch-{chapter}.json").write_text(body, encoding="utf-8")
-        chapters[chapter] = {"lines": len(chapter_rows),
-                             "sha256": sha256(body.encode("utf-8")).hexdigest()}
+        entry = {"lines": len(base_rows), "sha256": sha256(body.encode("utf-8")).hexdigest()}
+        if split:
+            # One file per (chapter, agreement), not one per chapter. A single chapter's
+            # preferences run to tens of megabytes (chapter 29 alone is 51 MiB), which a static
+            # host refuses outright, and a reader asking about one origin needs one agreement,
+            # not every agreement ever signed. The unit is the question, and it is small by
+            # construction.
+            by_scope: dict[str, list] = {}
+            for row in pref_rows:
+                by_scope.setdefault(slug(row.get("origin_scope") or row.get("regime") or "other"), []).append(row)
+            files = {}
+            for scope_slug, rows_for_scope in sorted(by_scope.items()):
+                pref_body = dumps(rows_for_scope, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                name = f"ch-{chapter}.pref-{scope_slug}.json"
+                (chapters_dir / name).write_text(pref_body, encoding="utf-8")
+                files[scope_slug] = {
+                    "file": name,
+                    "lines": len(rows_for_scope),
+                    "sha256": sha256(pref_body.encode("utf-8")).hexdigest(),
+                    "origin_scope": rows_for_scope[0].get("origin_scope"),
+                }
+            if files:
+                entry["preferential"] = {"files": files, "lines": sum(f["lines"] for f in files.values())}
+        chapters[chapter] = entry
 
     by_method, by_regime = {}, {}
     for row in rows:
@@ -379,6 +430,19 @@ def read_store(path) -> dict:
         if len(rows) != entry["lines"]:
             raise LoaderError(f"{path}: {file.name} holds {len(rows)} rows, index says {entry['lines']}")
         total += len(rows)
+        pref = entry.get("preferential") or {}
+        for scope_slug, spec in (pref.get("files") or {}).items():
+            pref_file = path / "chapters" / spec["file"]
+            if not pref_file.exists():
+                raise LoaderError(f"{path}: missing preferential file {pref_file.name}")
+            pref_body = pref_file.read_text(encoding="utf-8")
+            if sha256(pref_body.encode("utf-8")).hexdigest() != spec["sha256"]:
+                raise LoaderError(f"{path}: {pref_file.name} does not match its checksum")
+            pref_rows = loads(pref_body)
+            if len(pref_rows) != spec["lines"]:
+                raise LoaderError(f"{path}: {pref_file.name} holds {len(pref_rows)} rows, "
+                                  f"index says {spec['lines']}")
+            total += len(pref_rows)
     if index["counts"]["lines"] != total:
         raise LoaderError(f"{path}: index counts {index['counts']['lines']} lines, chapters hold {total}")
     return index
