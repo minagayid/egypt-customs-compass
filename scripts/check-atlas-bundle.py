@@ -55,6 +55,8 @@ SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "r
                 "huggingface.co",
                 # the sources page now links every register it lists
                 "info.arxiv.org", "developers.cloudflare.com", "www.rcsb.org",
+                # the second and third paper search on Innovator
+                "api.semanticscholar.org", "api.datacite.org",
                 "alphafold.ebi.ac.uk", "www.ncbi.nlm.nih.gov", "hts.usitc.gov", "pollinations.ai",
                 "taxation-customs.ec.europa.eu", "www.abf.gov.au", "data.epo.org",
                 # the exchange rate the customs money path converts at

@@ -418,7 +418,7 @@ ACCOUNT_DESC = {
 
 PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
-   en=dict(name='Innovator', cat='Prior-art search', short='Search four publication indexes, keep what matters in a dossier, and combine the records you tick into concepts a factory could evaluate.',
+   en=dict(name='Innovator', cat='Prior-art search', short='Search six publication indexes, keep what matters in a dossier, and combine the records you tick into concepts a factory could evaluate.',
      eyebrow='Prior art', h1='Innovator', lede='Search publication sources from one box, 189,934,018 records in Crossref when it was checked on 16 December 2026, cut the list by publication date, keep what matters in a dossier, and combine the records you tick into three to five concepts with build steps.',
      # Not "live": OpenAlex refuses us on most days and arXiv and DataCite were not
      # named at all. The chip names the sources the page draws on, and the search
@@ -469,7 +469,7 @@ PROJECTS = [
        ('Where the data comes from', ['DataCite adds public DOI metadata such as titles, dates and authors. It does not supply patents or the full text. Crossref REST API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, and OpenAlex, <a class="textlink" href="https://api.openalex.org/works" rel="noopener">api.openalex.org</a>. Neither needs a key or a card.',
         'Full text comes from the Europe PMC full-text API when an open-access copy exists; otherwise only the abstract is read, and the page says which one it read.',
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
-     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في أربع فهارس بحث، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
+     ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في ستة فهارس بحث، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
      eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في Crossref وarXiv وOpenAlex وDataCite من خانة واحدة، ١٨٩٬٩٣٤٬٠١٨ سجل في Crossref وقت الفحص في ١٦ ديسمبر ٢٠٢٦، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في تلاتة لخمسة أفكار بخطوات تنفيذ.',
      tags=['مصادر مفتوحة'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='مباني بتبريد سلبي', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='النص ده بيفضل في الصفحة وفي المتصفح بتاعك. مش بيتبعت لمسجلات البحث، اللي بيتبعت بس كلمات البحث، ومفيش حاجة بتتخزن على السيرفر. المكان الوحيد اللي بيروح له هو الموديل، بعد ما تأشّر على الخانة تحت.', iv_disclose='قبل أي حاجة تخرج من الصفحة: عناوين السجلات وDOIs اللي أشّرت عليها، وسؤالك، ونص الخانة بيروحوا لـ Groq اللي بيكتب الرد، ولـ Cloudflare Workers AI لو Groq ما ردش. مفيش حاجة تانية بتخرج.', iv_consent='فاهم اللي بيتبعت',
@@ -838,7 +838,7 @@ def serves(lang, path):
     """Whether this language tree carries a page, given FROZEN holds."""
     return path.strip('/') not in FROZEN.get(lang, ())
 SRC = {'innovator': 'api.crossref.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
-SRC = {'innovator': 'api.crossref.org · api.openalex.org · export.arxiv.org · api.datacite.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
+SRC = {'innovator': 'api.crossref.org · api.openalex.org · export.arxiv.org · api.datacite.org · api.semanticscholar.org · ebi.ac.uk/europepmc', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
 
 # ---------------------------------------------------------------- languages
 # English is the default tree at the root, every other language sits under its
@@ -1740,8 +1740,9 @@ SOURCES = {
    rows=[
     ('Crossref REST API', 'Paper search on Innovator', 'api.crossref.org/works, no key', '17 Dec 2026', 'https://api.crossref.org/works'),
     ('OpenAlex API', 'Second paper search on Innovator. It answers only while the free daily budget shared per network lasts, and the page says when it did not', 'api.openalex.org/works, no key, shared daily budget', '17 Dec 2026', 'https://api.openalex.org/works'),
+    ('Semantic Scholar API', 'Paper search on Innovator, asked only when OpenAlex has nothing or is out of its budget. Its keyless pool is shared and often answers 429, so Europe PMC is asked after it', 'api.semanticscholar.org/graph/v1/paper/search, no key, shared pool', '21 Dec 2026', 'https://api.semanticscholar.org/'),
     ('arXiv API', 'Preprints on Innovator, so a search still answers when OpenAlex is out of budget', 'export.arxiv.org/api/query, no key', '17 Dec 2026', 'https://info.arxiv.org/help/api/index.html'),
-    ('Europe PMC', 'Full text and figures behind a concept, where an open-access copy exists', 'ebi.ac.uk/europepmc/webservices/rest, no key', '17 Dec 2026', 'https://europepmc.org/'),
+    ('Europe PMC', 'Paper search on Innovator when OpenAlex and Semantic Scholar do not answer, and full text and figures behind a concept where an open-access copy exists', 'ebi.ac.uk/europepmc/webservices/rest, no key', '17 Dec 2026', 'https://europepmc.org/'),
     ('Groq', 'The first model that writes the concepts and the conversation on Innovator, used when this deployment holds its key. Not a register: it is the model, and its free tier needs no card', 'openai/gpt-oss-120b, Groq free tier', '21 Dec 2026', 'https://console.groq.com/docs/'),
     ('Cloudflare Workers AI', 'The second model that writes the concepts and the conversation on Innovator, used when Groq is not configured or does not answer. Not a register: it is the model, and it runs on the deployment\u2019s own binding, no card', 'llama-3.3-70b-instruct, Workers AI binding', '17 Dec 2026', 'https://developers.cloudflare.com/workers-ai/'),
     ('Pollinations image service', 'The pictures on Innovator when the deployment\u2019s own image model does not answer. Not a register: it draws an illustration from the concept\u2019s own parts, and the page says so on every figure', 'image.pollinations.ai, no key, one image every 45 seconds per network', '18 Dec 2026', 'https://pollinations.ai/'),
@@ -1766,8 +1767,9 @@ SOURCES = {
    rows=[
     ('واجهة Crossref', 'بحث الأبحاث في Innovator', 'api.crossref.org/works، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://api.crossref.org/works'),
     ('واجهة OpenAlex', 'بحث تاني للأبحاث في Innovator. بيجاوب بس طول ما الحصة اليومية المجانية المشتركة على الشبكة فاضلة، والصفحة بتقول لما مجاوبش', 'api.openalex.org/works، من غير مفتاح، حصة يومية مشتركة', '١٧ ديسمبر ٢٠٢٦', 'https://api.openalex.org/works'),
+    ('واجهة Semantic Scholar', 'بحث الأبحاث في Innovator، بيتسأل بس لما OpenAlex مالاقيش حاجة أو حصته خلصت. الحصة من غير مفتاح مشتركة وكتير بترد 429، فبعدها بيتسأل Europe PMC', 'api.semanticscholar.org/graph/v1/paper/search، من غير مفتاح، حصة مشتركة', '٢١ ديسمبر ٢٠٢٦', 'https://api.semanticscholar.org/'),
     ('واجهة arXiv', 'أبحاث مبدئية (preprints) في Innovator، عشان البحث يفضل يجاوب لما OpenAlex تخلص حصته', 'export.arxiv.org/api/query، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://info.arxiv.org/help/api/index.html'),
-    ('Europe PMC', 'النص الكامل والصور اللي الفكرة بتتبني عليها، لو فيه نسخة مفتوحة', 'ebi.ac.uk/europepmc/webservices/rest، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://europepmc.org/'),
+    ('Europe PMC', 'بحث الأبحاث في Innovator لما OpenAlex و Semantic Scholar مايجاوبوش، والنص الكامل والصور اللي الفكرة بتتبني عليها لو فيه نسخة مفتوحة', 'ebi.ac.uk/europepmc/webservices/rest، من غير مفتاح', '١٧ ديسمبر ٢٠٢٦', 'https://europepmc.org/'),
     ('Groq', 'أول موديل بيكتب الأفكار والمحادثة في Innovator، بيستخدم لو النشر ده عنده المفتاح. مش سجل: ده الموديل، وحصته المجانية مش محتاجة كارت', 'openai/gpt-oss-120b، الحصة المجانية من Groq', '21 ديسمبر 2026', 'https://console.groq.com/docs/'),
     ('Cloudflare Workers AI', 'تانى موديل بيكتب الأفكار والمحادثة في Innovator، بيستخدم لما Groq مش متظبط أو مايردش. مش سجل بيانات: ده الموديل نفسه، وبيشتغل على ربط النشر، من غير كارت', 'llama-3.3-70b-instruct على Workers AI', '١٧ ديسمبر ٢٠٢٦', 'https://developers.cloudflare.com/workers-ai/'),
     ('خدمة صور Pollinations', 'الصور في Innovator لما موديل الصور بتاع النشر مجاوبش. مش سجل بيانات: بترسم رسمة توضيحية من أجزاء الفكرة نفسها، والصفحة بتقول ده على كل صورة', 'image.pollinations.ai، من غير مفتاح، صورة كل ٤٥ ثانية لكل شبكة', '١٨ ديسمبر ٢٠٢٦', 'https://pollinations.ai/'),
@@ -2502,6 +2504,10 @@ _CHECKED = {
     'taxation-customs.ec.europa.eu': ('store', 'EU'),
     'abf.gov.au': ('store', 'AU'),
     'api.crossref.org': ('date', '2026-12-15'),
+    # Both were asked today: Europe PMC answered paper search, Semantic Scholar's
+    # keyless pool answered 429 from the deployment and from a direct probe.
+    'api.semanticscholar.org': ('date', '2026-12-21'),
+    'ebi.ac.uk/europepmc': ('date', '2026-12-21'),
     'rest.uniprot.org': ('date', '2026-12-15'),
     'data.epo.org': ('date', '2026-12-15'),
 }

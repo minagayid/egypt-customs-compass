@@ -34,9 +34,9 @@ HOME = dict(title='Atlas Workbench · seis proyectos en un mismo banco de trabaj
 PROJECTS = {}
 
 PROJECTS['innovator'] = dict(name='Innovator', cat='Búsqueda de estado de la técnica',
-  short='Busca en el registro Crossref el estado de la técnica y guarda lo que importa en un expediente.',
+  short='Busca el estado de la técnica en seis índices de publicaciones y guarda lo que importa en un expediente.',
   eyebrow='Estado de la técnica', h1='Innovator',
-  lede='Busca en todo el registro Crossref, 189.934.018 registros cuando se comprobó el 16 de diciembre de 2026, desde esta página, acota la lista por fecha de publicación y guarda lo que importa en un expediente que puedes copiar.',
+  lede='Busca en seis índices de publicaciones, entre ellos el registro Crossref con 189.934.018 registros cuando se comprobó el 16 de diciembre de 2026, desde esta página, acota la lista por fecha de publicación y guarda lo que importa en un expediente que puedes copiar.',
   tags=['Fuentes abiertas'],
   t=dict(demo_title='Búsqueda de estado de la técnica', q_label='Tema o título', q_ph='edificios de refrigeración pasiva',
      cut_label='Publicado hasta', from_label='Publicado desde', optional='opcional',

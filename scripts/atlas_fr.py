@@ -33,9 +33,9 @@ HOME = dict(title='Atlas Workbench · six projets sur un même établi',
 PROJECTS = {}
 
 PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche d’antériorité',
-  short='Chercher l’antériorité dans le registre Crossref et garder l’essentiel dans un dossier.',
+  short='Chercher l’antériorité dans six index de publications et garder l’essentiel dans un dossier.',
   eyebrow='État de la technique', h1='Innovator',
-  lede='Chercher dans tout le registre Crossref, 189 934 018 notices lors de la vérification du 16 décembre 2026, depuis cette page, resserrer la liste par date de publication et garder l’essentiel dans un dossier que vous pouvez emporter.',
+  lede='Chercher dans six index de publications — dont le registre Crossref, 189 934 018 notices lors de la vérification du 16 décembre 2026 — depuis cette page, resserrer la liste par date de publication et garder l’essentiel dans un dossier que vous pouvez emporter.',
   tags=['Sources ouvertes'],
   t=dict(demo_title='Recherche d’antériorité', q_label='Sujet ou titre', q_ph='bâtiments à refroidissement passif',
      cut_label='Publié jusqu’au', from_label='Publié depuis', optional='facultatif',

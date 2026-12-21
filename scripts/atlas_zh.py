@@ -33,9 +33,9 @@ HOME = dict(title='Atlas Workbench · 六个项目，都在同一张工作台上
 PROJECTS = {}
 
 PROJECTS['innovator'] = dict(name='Innovator', cat='现有技术检索',
-  short='在 Crossref 登记库中检索现有技术，并把重要的条目存进案卷。',
+  short='在六个出版索引中检索现有技术，并把重要的条目存进案卷。',
   eyebrow='现有技术', h1='Innovator',
-  lede='直接在这个页面上检索整个 Crossref 登记库（2026 年 12 月 16 日核对时为 189,934,018 条记录），按发表日期缩小范围，把重要条目存进可以带走的案卷。',
+  lede='直接在这个页面上检索六个出版索引（其中包括 Crossref 登记库，2026 年 12 月 16 日核对时为 189,934,018 条记录），按发表日期缩小范围，把重要条目存进可以带走的案卷。',
   tags=['实时数据'],
   t=dict(demo_title='现有技术检索', q_label='主题或标题', q_ph='采用被动冷却的建筑',
      cut_label='发表于此前', from_label='发表于此后', optional='可选',
