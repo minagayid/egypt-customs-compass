@@ -61,6 +61,15 @@
     ru:['В разделе источников отметьте хотя бы одну публикацию с доступной аннотацией или полным текстом. Без источника студия не создаст концепцию.','К источникам','Общий поиск патентов по теме недоступен. Для точного поиска введите полный номер европейской публикации.']
   };
   var evidenceWords = EVIDENCE_HELP[document.documentElement.lang] || EVIDENCE_HELP.en;
+  var DOI_HELP = {
+    en: 'Studio needs a DOI. The following selections will not be sent:',
+    ar: 'الاستوديو محتاج رقم DOI. الاختيارات دي مش هتتبعت:',
+    de: 'Das Studio benötigt einen DOI. Diese ausgewählten Publikationen werden nicht gesendet:',
+    es: 'El estudio necesita un DOI. No se enviarán estas publicaciones seleccionadas:',
+    fr: 'Studio requiert un DOI. Ces publications sélectionnées ne seront pas envoyées :',
+    ru: 'Для студии нужен DOI. Эти выбранные публикации не будут отправлены:'
+  };
+  var doiHelpText = DOI_HELP[document.documentElement.lang] || DOI_HELP.en;
   var evidenceHelp = document.createElement('div');
   evidenceHelp.id = 'cc-evidence-help';
   var evidenceSentence = document.createElement('p');
@@ -68,7 +77,8 @@
   var evidenceButton = document.createElement('button');
   evidenceButton.type = 'button'; evidenceButton.className = 'btn ghost small'; evidenceButton.textContent = evidenceWords[1];
   evidenceButton.addEventListener('click', function () { showTab('sources'); q.focus(); });
-  evidenceHelp.append(evidenceSentence, evidenceButton);
+  var evidenceExcluded = document.createElement('ul');
+  evidenceHelp.append(evidenceSentence, evidenceExcluded, evidenceButton);
   var evidenceList = document.getElementById('cc-evidence');
   if (evidenceList) evidenceList.before(evidenceHelp);
 
@@ -146,14 +156,32 @@
     }).filter(function (x) { return x.doi; });
   }
   window.atlasInnovatorTicked = tickedItems;
+  function studioSelection() {
+    var items = [], excluded = [];
+    papers.forEach(function (p) {
+      if (!picked[p.id]) return;
+      if (String(p.doi || '').trim()) items.push({doi: p.doi.trim(), title: p.title});
+      else excluded.push(p.title || p.id);
+    });
+    return {items: items, excluded: excluded};
+  }
   function paintSelection() {
     if (window.atlasInnovatorMode) window.atlasInnovatorMode();
     var n = pickedIds().length;
     if (selBar) selBar.hidden = n === 0;
     if (selCount) selCount.textContent = fmt(L('sel_count', '{n} selected'), { n: n });
     var btn = document.getElementById('cc-run');
-    evidenceHelp.hidden = n > 0;
-    if (btn) btn.disabled = n === 0 || busy === true;
+    var studio = studioSelection();
+    evidenceHelp.hidden = studio.items.length > 0 && studio.excluded.length === 0;
+    evidenceSentence.textContent = studio.excluded.length ? doiHelpText : evidenceWords[0];
+    evidenceExcluded.replaceChildren();
+    evidenceExcluded.hidden = studio.excluded.length === 0;
+    studio.excluded.forEach(function (name) {
+      var li = document.createElement('li'); li.dir = 'auto'; li.textContent = name;
+      evidenceExcluded.appendChild(li);
+    });
+    if (btn) btn.disabled = studio.items.length === 0 || busy === true;
+    paintEvidence();
   }
 
   /* Five different answers must read as five different sentences. A withdrawn
@@ -181,11 +209,9 @@
   function paintEvidence() {
     if (!ccEvidence) return;
     var lines = [];
-    tickedItems().forEach(function (it) {
-      lines.push('<li>' + esc(it.doi) + ' \u00b7 ' + esc(it.register || '') +
-        (it.type ? ' \u00b7 ' + esc(it.type) : '') + '</li>');
+    studioSelection().items.forEach(function (it) {
+      lines.push('<li>' + esc(it.doi) + ' · ' + esc(it.title) + '</li>');
     });
-    patents.forEach(function (pt) { lines.push(patentLine(pt)); });
     /* Studio shows the evidence it would use before anything is run, so a person can
        see what kind of document each record is without generating a concept first. */
     ccEvidence.innerHTML = lines.length ? lines.join('')
@@ -989,7 +1015,7 @@
           : s.kind === 'abstract' ? L('cc_abs', 'abstract only') : L('cc_none', 'no text found');
         var why = s.reason ? ' (' + esc(s.reason) + ')' : '';
         return '<li>' + esc(s.doi) + ' · ' + esc(kind) + why + '</li>';
-      }).join('') + patents.map(patentLine).join('');
+      }).join('');
     }
     if (ccUnused) {
       /* A person who ticks three records and gets concepts built from one has
@@ -1150,13 +1176,8 @@
       say(ccStatus, L('iv_disclose_short', 'Nothing has been sent. Read what would leave this page above, then tick the box.'), 'warn');
       return;
     }
-    var ids = pickedIds();
-    if (!ids.length) { say(ccStatus, L('sel_none', 'Tick results to combine them.'), 'warn'); return; }
-    var items = ids.map(function (id) {
-      var p = papers.filter(function (x) { return x.id === id; })[0] || {};
-      return { doi: p.doi, title: p.title };
-    }).filter(function (x) { return x.doi; });
-    if (!items.length) { say(ccStatus, L('sel_none', 'Tick results to combine them.'), 'warn'); return; }
+    var items = studioSelection().items;
+    if (!items.length) { say(ccStatus, doiHelpText, 'warn'); return; }
     busy = true; ccRun.disabled = true; ccOut.hidden = true;
     say(ccStatus, fmt(L('cc_running', 'Reading {n} records, then writing the concepts…'), { n: items.length }), 'busy');
     var started = Date.now();
