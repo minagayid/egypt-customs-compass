@@ -317,7 +317,19 @@ function loSection(){
 // half a phone screen, and a field that cuts "nadia@example.test" in half hides
 // what was typed even though the value is right.
 h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
- h+='<div class="d-row">'+loInput('lo_lab',o.lab,'lo_lab')+'</div>';
+ var slug=o.lab_slug||'';
+ if(slug==='reference-lab')o.lab=lt('lo_ref_lab');
+ h+='<div class="d-row"><label>'+esc(lt('lo_pick'))+'<select id="lo_lab_pick">'+
+  '<option value="">'+esc(lt('lo_none'))+'</option>'+
+  '<option value="reference-lab"'+(slug==='reference-lab'?' selected':'')+'>'+esc(lt('lo_ref_lab'))+'</option>'+
+  '<option value="__other"'+(slug==='__other'?' selected':'')+'>'+esc(lt('lo_other'))+'</option>'+
+  '</select></label></div>';
+ if(slug==='reference-lab')h+='<p class="d-meta" id="lo-ref-note">'+esc(lt('lo_ref_note'))+'</p>';
+ if(slug==='__other'){
+  h+='<div class="d-row">'+loInput('lo_lab',o.lab,'lo_lab')+'</div>';
+  h+='<div class="d-row">'+loInput('lo_lab_email',o.lab_email||'','lo_lab_email')+loInput('lo_lab_city',o.lab_city||'','lo_lab_city')+'</div>';
+  h+='<p class="d-meta" id="lo-nominate-note">'+esc(lt('lo_nominate_note'))+'</p>';
+ }
  h+='<label class="d-check"><input type="checkbox" id="lo_attest"'+(o.attested?' checked':'')+'> '+esc(lt('lo_attest'))+'</label>';
  h+='<div class="d-row">'+loInput('lo_sent',o.sent,'lo_sent','date')+loInput('lo_due',o.due,'lo_due','date')+loInput('lo_appointment',o.appointment,'lo_appointment','date')+'</div>';
  h+='<div class="d-row">'+loSel('lo_urgency',LO().URGENCY,o.urgency,'lo_urgency','urgency_')+loSel('lo_indication',LO().INDICATIONS,o.indication,'lo_indication','ind_')+loSel('lo_stage',LO().STAGES,o.stage,'lo_stage','stage_')+'</div>';
@@ -333,6 +345,7 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
  var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  h+='<div class="d-row"><button type="button" class="d-btn sec" id="lo-issue"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_issue'))+'</button><button type="button" class="d-btn sec" id="lo-printbtn"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_print'))+'</button></div>';
  h+='<p class="d-w" id="lo-need"'+(shut?'':' hidden')+'>'+esc(shut?(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix')):'')+'</p>';
+ h+='<p class="d-meta" id="lo-sent" role="status"></p><div id="lo-invite" class="d-note" hidden></div>';
  h+='<h3>'+esc(lt('lo_versions'))+'</h3><div id="lo-vers">'+loVersHtml()+'</div>';
  h+='<p class="d-meta">'+esc(lt('lo_legal'))+'</p>';
  h+='<p class="d-meta">'+esc(lt('lo_retention'))+'</p>';
@@ -387,12 +400,54 @@ function loBind(){
   if(this.checked&&at2<0)list.push(v);if(!this.checked&&at2>=0)list.splice(at2,1);
   st.order.enclosures=list;loRefresh();
  };
+ var pick=$('lo_lab_pick');
+ if(pick)pick.onchange=function(){
+  st.order.lab_slug=this.value;
+  st.order.lab=this.value==='reference-lab'?lt('lo_ref_lab'):'';
+  render();
+ };
+ ['lo_lab_email','lo_lab_city'].forEach(function(k){var el=$(k);if(el)el.onchange=function(){st.order[k.slice(3)]=this.value;loRefresh()}});
  var issue=$('lo-issue');if(issue)issue.onclick=function(){
   if(loBlockers().names.length||loBlockers().fix.length){loRefresh();return}
   var res=LO().amend(st.order,{},st.order.dentist||'',new Date().toISOString());
   st.order=res.order;st.orderBase=JSON.parse(JSON.stringify(st.order));render();
+  sendCase();
  };
  var pr=$('lo-printbtn');if(pr)pr.onclick=function(){if(loBlockers().names.length||loBlockers().fix.length){loRefresh();return}printDocFill();window.print()};
+}
+
+// Recording a version used to end at the edge of the tab: the case was written to this
+// browser and nowhere else, and the lab it named never saw it. It now goes to the store
+// the lab's queue reads, and the version is recorded there, by the server, at the moment
+// the clinic records it.
+function sendCase(){
+ var sent=document.getElementById('lo-sent'),inv=document.getElementById('lo-invite');
+ if(sent){sent.textContent=lt('lo_sending');sent.className='d-meta'}
+ var o=st.order;
+ var lab={slug:(o.lab_slug&&o.lab_slug!=='__other')?o.lab_slug:'',name:o.lab||'',email:o.lab_email||'',city:o.lab_city||''};
+ var scan=st.file?{name:st.file.name,bytes:st.file.size,sha256:st.file.sha256||''}:null;
+ fetch('/api/dentaloop/case',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lab:lab,order:o,scan:scan})})
+  .then(function(r){return r.json().then(function(b){return {ok:r.ok,body:b||{}}})})
+  .then(function(got){
+   var b=got.body||{};
+   if(!got.ok||!b.ok){
+    if(sent){sent.textContent=lt('lo_sent_fail',{why:b.message||b.code||''});sent.className='d-w'}
+    return;
+   }
+   st.order.reference=b.reference;saveCase();
+   if(sent){
+    sent.textContent=lt('lo_sent_ok',{ref:b.reference,lab:b.lab.name,n:b.versions||1,at:String(b.recorded_at||'').slice(0,16).replace('T',' ')});
+    sent.className='d-meta';
+   }
+   if(b.invite&&inv){
+    var url=location.origin+'/dentaloop/lab/queue/?lab='+encodeURIComponent(b.lab.slug)+'#t='+encodeURIComponent(b.invite.token);
+    inv.hidden=false;
+    inv.innerHTML=esc(lt('lo_invite',{lab:b.lab.name}))+'<br><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(lt('lo_queue'))+'</a><br><code style="word-break:break-all;font-size:12px">'+esc(url)+'</code>';
+   }
+  })
+  .catch(function(){
+   if(sent){sent.textContent=lt('lo_sent_fail',{why:'network'});sent.className='d-w'}
+  });
 }
 
 function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
