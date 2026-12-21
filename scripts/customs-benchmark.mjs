@@ -12,6 +12,7 @@
 // sees, in an answer or in a list; that is the number a reader actually lives with, because a
 // list can be picked from and a wrong answer cannot.
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -25,6 +26,26 @@ const MARKETS = { EG: 'eg', AU: 'au', GB: 'gb', CA: 'ca' };
 export function loadItems() {
   return fs.readFileSync(path.join(root, 'data', 'customs', 'benchmark', 'supplier-titles.jsonl'), 'utf8')
     .trim().split('\n').map((line) => JSON.parse(line));
+}
+
+/* Which rows are for working and which are for reporting. The set was written
+   against three titles and the head rule was then measured on all of it, so from
+   that change the whole set is development data: a later change measured on it
+   would be scored on the rows it was fitted to. The split is by sha256 of the
+   title, so no one can steer it by choosing rows, and the first HELD_OUT by hash
+   are the only rows a reported number may use. */
+export const HELD_OUT = 70;
+
+export function partition(items, heldOut = HELD_OUT) {
+  const keyed = items.map((item) => ({
+    item,
+    h: crypto.createHash('sha256').update(item.text, 'utf8').digest('hex'),
+  }));
+  keyed.sort((a, b) => (a.h < b.h ? -1 : a.h > b.h ? 1 : 0));
+  return {
+    dev: keyed.slice(heldOut).map((k) => k.item),
+    heldout: keyed.slice(0, heldOut).map((k) => k.item),
+  };
 }
 
 export function depsFor(market) {
@@ -43,8 +64,7 @@ export function depsFor(market) {
   };
 }
 
-export async function run(markets = Object.keys(MARKETS)) {
-  const items = loadItems();
+export async function run(markets = Object.keys(MARKETS), items = loadItems()) {
   const out = {};
   for (const market of markets) {
     const deps = depsFor(market);
@@ -71,11 +91,17 @@ export async function run(markets = Object.keys(MARKETS)) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('customs-benchmark.mjs')) {
-  const result = await run();
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
-  for (const [market, t] of Object.entries(result)) {
-    console.log(`${market}: n=${t.n} single=${t.single} (${pct(t.singleRight, t.single)}% right) ` +
-      `candidates=${t.candidates} (right line present ${pct(t.candidatesRight, t.candidates)}%) ` +
-      `none=${t.none} | right line present overall ${pct(t.present, t.n)}%`);
+  /* --split reports the halves apart. A number that goes in front of a person
+     comes from the held-out half; the development half is for working. */
+  const split = process.argv.includes('--split');
+  const sets = split ? partition(loadItems()) : { all: loadItems() };
+  for (const [label, items] of Object.entries(sets)) {
+    const result = await run(Object.keys(MARKETS), items);
+    for (const [market, t] of Object.entries(result)) {
+      console.log(`${split ? `${label} ` : ''}${market}: n=${t.n} single=${t.single} (${pct(t.singleRight, t.single)}% right) ` +
+        `candidates=${t.candidates} (right line present ${pct(t.candidatesRight, t.candidates)}%) ` +
+        `none=${t.none} | right line present overall ${pct(t.present, t.n)}%`);
+    }
   }
 }
