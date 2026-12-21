@@ -154,7 +154,14 @@ function loFindings(){return LO().validate(st.order)}
 // filled, and the line under the buttons says which ones are missing by name.
 function loMissing(o){
  var need=[],f=[['dentist','lo_dentist'],['practice','lo_practice'],['contact','lo_contact'],['lab','lo_lab']];
- for(var i=0;i<f.length;i++){var v=o[f[i][0]];if(!v||!String(v).trim())need.push(lt(f[i][1]))}
+ for(var i=0;i<f.length;i++){
+  var v=o[f[i][0]];
+  // A lab is chosen if the chooser holds one, even when its name is not also sitting in the
+  // text field: the two are the same fact, and asking for the field as well is how a case
+  // that names a lab gets told it has none.
+  var chosen=f[i][0]==='lab'&&o.lab_slug&&o.lab_slug!=='__other';
+  if(!chosen&&(!v||!String(v).trim()))need.push(lt(f[i][1]));
+ }
  return need;
 }
 function loJoin(list){return list.join(st.lang==='ar'?'، ':st.lang==='zh-hans'?'、':', ')}
@@ -456,6 +463,10 @@ function sendCase(){
     return;
    }
    st.order.reference=b.reference;saveCase();
+   render();
+   // The section was just redrawn, so the two places the result goes are looked up again:
+   // writing into the old nodes would put the confirmation on a detached element.
+   sent=document.getElementById('lo-sent');inv=document.getElementById('lo-invite');
    var file=st.file&&st.file.ok?st.fileBlob:null;
    if(b.upload&&file)uploadScan(b.reference,b.upload.token,file,sent);
    if(sent){
