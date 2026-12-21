@@ -44,6 +44,21 @@ test('a compose turn asks for 3,000 output tokens, not 4,000', async () => {
   assert.equal(bodies[0].max_tokens, 3000);
 });
 
+test('a successful compose answer carries its provider, model and token counts', async () => {
+  const res = await withFetch(async () => Response.json({
+    choices: [{ message: { content: JSON.stringify(compose) } }],
+    usage: { prompt_tokens: 900, completion_tokens: 700, total_tokens: 1600 },
+  }, { headers: { 'x-ratelimit-reset-tokens': '12s' } }), () => onRequestPost({
+    request: post({ mode: 'compose', messages: [{ role: 'user', content: 'A brush that cleans solar panels on a rail.' }], field: 'cleaning', language: 'en' }),
+    env: { GROQ_API_KEY: KEY },
+  }));
+  const body = await res.json();
+  assert.equal(body.title, compose.title);
+  assert.equal(body.provider, 'groq');
+  assert.equal(body.model, 'openai/gpt-oss-120b');
+  assert.deepEqual(body.attempts[0].tokens, { in: 900, out: 700, total: 1600 });
+});
+
 test('a talk turn stays at 900 output tokens', async () => {
   const bodies = [];
   await withFetch(async (url, init) => {

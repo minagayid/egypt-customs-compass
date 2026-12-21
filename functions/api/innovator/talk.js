@@ -168,7 +168,11 @@ export const onRequestPost = async ({ request, env }) => {
       message: 'The model did not answer in a shape this page can use. Try again.',
     }, 422);
   }
-  return response(req.mode === 'talk' ? parsed.turn : parsed.invention);
+  /* The attempt records travel with a successful answer too, the way the concept
+     step already does it: a measurement that needs the provider, the model and
+     the tokens should not have to wait for a failure to get them. */
+  const answer = req.mode === 'talk' ? parsed.turn : parsed.invention;
+  return response({ ...answer, provider: providerUsed, model: chain.model, attempts: chain.attempts });
 };
 
 export const onRequest = (context) => context.request.method === 'POST'
