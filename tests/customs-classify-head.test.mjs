@@ -70,6 +70,16 @@ test('a product the schedule does not carry is refused, not guessed', async () =
   assert.match(r.reason || '', /nothing in the schedule is described as "reels"/);
 });
 
+test('a trade name the schedule itself prints is used, not guessed', async () => {
+  /* 0406901020 prints [شيدر - جودة - ايدام] in its own Arabic, so gouda has a
+     line in this schedule. It is the processed-cheese line, which is what the
+     authority published; the reader still confirms it. */
+  const gouda = await clf.byText('gouda cheese in vacuum packs, 5 kg');
+  assert.equal(top(gouda), '0406901020');
+  const cheddar = await clf.byText('cheddar cheese, 10 kg');
+  assert.equal(top(cheddar), '0406901020');
+});
+
 test('a product with a real head noun still answers', async () => {
   const sink = await clf.byText('stainless steel kitchen sink');
   assert.equal(top(sink).slice(0, 4), '7324', 'sinks are the sink line, not flat-rolled steel');
