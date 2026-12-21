@@ -90,9 +90,12 @@ test('the strict markets answer on a wide margin only, and their single lines ar
 
 test('Egypt and Australia are untouched by the strict rule', async () => {
   const result = await measure(['EG', 'AU']);
-  assert.equal(result.EG.answered, 7, 'Egypt keeps the answers it gave before');
+  // These two numbers moved with the head-noun rule, not with the strict rule: the head is now
+  // the last noun the schedule prints a heading for, which turned two AU titles and one EG title
+  // that used to come back as lists into single answers. Egypt's answers are still 6 right of 8.
+  assert.equal(result.EG.answered, 8, 'Egypt keeps the answers it gave before');
   assert.equal(result.EG.right, 6);
-  assert.equal(result.AU.answered, 8);
+  assert.equal(result.AU.answered, 10);
 });
 
 test('the descriptions the classifier is confidently wrong about are still wrong, and that is the finding', async () => {
