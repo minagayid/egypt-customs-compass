@@ -63,14 +63,14 @@ for(const [locale,row] of Object.entries(lookupAdditions)){
 // Keep the research note distinct from the reference lookup; only show scores
 // when the exact, independently retrievable benchmark artifact can be linked.
 const researchEvidencePending={
- en:'Benchmark results are not shown until a versioned notebook and evaluation can be verified. Reference lookup does not use this model.',
- ar:'نتائج التجربة مش معروضة لحد ما نتأكد من نسخة محددة من الدفتر وتقييمها. البحث المرجعي ما بيستخدمش الموديل ده.',
- fr:'Les résultats ne sont pas affichés tant qu’une version du notebook et son évaluation ne peuvent être vérifiées. La recherche de références n’utilise pas ce modèle.',
- es:'Los resultados no se muestran hasta poder verificar una versión del cuaderno y su evaluación. La consulta de referencias no usa este modelo.',
- de:'Die Ergebnisse werden erst angezeigt, wenn eine Notebook-Version und ihre Auswertung überprüft werden können. Die Referenzsuche nutzt dieses Modell nicht.',
- ru:'Результаты не показаны, пока нельзя проверить версию блокнота и оценку. Поиск по справочнику не использует эту модель.',
- hi:'जब तक नोटबुक के किसी निश्चित संस्करण और उसके मूल्यांकन की पुष्टि न हो, नतीजे नहीं दिखाए जाते। संदर्भ खोज इस मॉडल का उपयोग नहीं करती।',
- 'zh-hans':'在可核验笔记本具体版本及其评估之前，不显示实验结果。参考资料查询不使用此模型。',
+ en:'Benchmark results are not shown until a versioned notebook and evaluation can be verified. Reference lookup does not use this model. The training notebook and inference code for this benchmark are not published with the page.',
+ ar:'نتائج التجربة مش معروضة لحد ما نتأكد من نسخة محددة من الدفتر وتقييمها. البحث المرجعي ما بيستخدمش الموديل ده. دفتر التدريب وشيفرة الاستدلال لهذه التجربة غير منشورين مع الصفحة.',
+ fr:'Les résultats ne sont pas affichés tant qu’une version du notebook et son évaluation ne peuvent être vérifiées. La recherche de références n’utilise pas ce modèle. Le notebook d’entraînement et le code d’inférence de ce comparatif ne sont pas publiés avec la page.',
+ es:'Los resultados no se muestran hasta poder verificar una versión del cuaderno y su evaluación. La consulta de referencias no usa este modelo. El cuaderno de entrenamiento y el código de inferencia de esta comparación no se publican con la página.',
+ de:'Die Ergebnisse werden erst angezeigt, wenn eine Notebook-Version und ihre Auswertung überprüft werden können. Die Referenzsuche nutzt dieses Modell nicht. Das Trainings-Notebook und der Inferenzcode für diesen Vergleich sind nicht mit der Seite veröffentlicht.',
+ ru:'Результаты не показаны, пока нельзя проверить версию блокнота и оценку. Поиск по справочнику не использует эту модель. Блокнот обучения и код вывода для этого сравнения не опубликованы вместе со страницей.',
+ hi:'जब तक नोटबुक के किसी निश्चित संस्करण और उसके मूल्यांकन की पुष्टि न हो, नतीजे नहीं दिखाए जाते। संदर्भ खोज इस मॉडल का उपयोग नहीं करती।इस तुलना के लिए प्रशिक्षण नोटबुक और अनुमान कोड पेज के साथ प्रकाशित नहीं हैं।',
+ 'zh-hans':'在可核验笔记本具体版本及其评估之前，不显示实验结果。参考资料查询不使用此模型。本对比的训练笔记本和推理代码未随页面发布。',
 };
 for(const [locale,message] of Object.entries(researchEvidencePending))copy[locale].researchEvidencePending=message;
 
