@@ -20,6 +20,10 @@ COPY = {
     'up_name': 'Name',
     'up_org': 'Organisation (optional)',
     'up_go': 'Create the account',
+    'up_role': 'This account is for',
+    'up_role_clinic': 'A clinic that sends cases',
+    'up_role_lab': 'A lab that receives cases',
+    'up_role_note': 'Chosen once and not changed afterwards. If you pick the wrong one, ask the site owner to change it.',
     'no_account': 'No account yet?',
     'have_account': 'Already have one?',
     'switch_up': 'Create one',
@@ -55,6 +59,10 @@ COPY = {
     'up_name': 'الاسم',
     'up_org': 'الجهة (اختياري)',
     'up_go': 'اعمل الحساب',
+    'up_role': 'الحساب ده لـ',
+    'up_role_clinic': 'عيادة بتبعت حالات',
+    'up_role_lab': 'معمل بيستقبل حالات',
+    'up_role_note': 'بيتحدد مرة واحدة ومش بيتغير بعد كده. لو اخترت الغلط، اطلب من صاحب الموقع يعدّله.',
     'no_account': 'مفيش حساب؟',
     'have_account': 'عندك حساب؟',
     'switch_up': 'اعمل واحد',
@@ -98,6 +106,19 @@ def account_body(lang, key, name, path):
     c = COPY['ar' if lang == 'ar' else 'en']
     purpose = PURPOSE[key]['ar' if lang == 'ar' else 'en']
     holds = ''.join(f'<li>{x}</li>' for x in c['holds'])
+    # DentaLoop is the only site with two sides, so it is the only one whose sign-up asks
+    # which side the account is for. The choice is written into the membership once and is
+    # not a setting; the note says so, and says who can change it if it is wrong.
+    role_field = ''
+    if key == 'dentaloop':
+        role_field = (
+            f'        <div class="field"><label for="up-role">{c["up_role"]}</label>'
+            f'<select id="up-role" name="role" required>'
+            f'<option value="clinic">{c["up_role_clinic"]}</option>'
+            f'<option value="lab">{c["up_role_lab"]}</option>'
+            f'</select>'
+            f'<p class="acc-fine" style="margin:6px 0 0">{c["up_role_note"]}</p></div>\n'
+        )
     code = 'ar' if lang == 'ar' else 'en'
     back = ('/ar' if code == 'ar' else '') + path.removesuffix('account/')
     conf = escape(json.dumps({
@@ -136,6 +157,7 @@ def account_body(lang, key, name, path):
         <div class="field"><label for="up-name">{c['up_name']}</label><input id="up-name" name="name" type="text" autocomplete="name" required></div>
         <div class="field"><label for="up-email">{c['in_email']}</label><input id="up-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
         <div class="field"><label for="up-org">{c['up_org']}</label><input id="up-org" name="org" type="text" autocomplete="organization"></div>
+{role_field}
         <div class="field"><label for="up-pass">{c['in_pass']} (10+)</label><input id="up-pass" name="password" type="password" autocomplete="new-password" minlength="10" required></div>
         <button class="btn" type="submit">{c['up_go']}</button>
         <p class="acc-switch">{c['have_account']} <button type="button" data-tab="in">{c['switch_in']}</button></p>
