@@ -175,7 +175,7 @@ test('a record whose registry date is decades ahead is left out and counted, not
 
 test('a page carries each source own total and its own status; a failure never reads as zero results', async () => {
   const seen = [];
-  const data = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async (url) => {
+  const data = await searchPapers(validatePaperSearch({ query: 'solar' }), async (url) => {
     seen.push(url.hostname);
     if (url.hostname === 'api.crossref.org') {
       return json(crBody([crItem('10.1000/ABC', '<i>Panel</i> soiling'), crItem('10.1000/xyz', 'Second')], 1842));
@@ -202,7 +202,7 @@ test('a page carries each source own total and its own status; a failure never r
     note: 'No free, unauthenticated patent register API exists. Patents are not searched on this page.',
   });
 
-  const partial = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async (url) => {
+  const partial = await searchPapers(validatePaperSearch({ query: 'solar' }), async (url) => {
     if (url.hostname === 'api.crossref.org') return json({}, 429);
     if (url.hostname === 'export.arxiv.org') return new Response(atomBody([], 0), { headers: { 'content-type': 'application/atom+xml' } });
     return json(oaBody([oaItem('10.1000/only', 'Only')], 1));
@@ -216,7 +216,7 @@ test('a page carries each source own total and its own status; a failure never r
   assert.equal(partial.rows.length, 1);
   assert.equal(partial.hasMore, false, 'one row and a total of one means there is no next page');
 
-  const dead = await searchPapers(validatePaperSearch({ query: 'solar panel cleaning' }), async () => json({}, 500));
+  const dead = await searchPapers(validatePaperSearch({ query: 'solar' }), async () => json({}, 500));
   assert.equal(dead.rows.length, 0);
   assert.equal(dead.hasMore, false);
   assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed', 'failed']);
@@ -263,7 +263,7 @@ test('a provider that ignores the date cannot leak a record past the cutoff', as
   /* arXiv is asked for a date range, and here it answers with a 2026 entry anyway,
      which is what the live register did under a 2020 cutoff. The combined filter
      has to hold whatever the provider does. */
-  const data = await searchPapers(validatePaperSearch({ query: 'solar dryer', to: '2020-12-31' }), async (u) => {
+  const data = await searchPapers(validatePaperSearch({ query: 'solar', to: '2020-12-31' }), async (u) => {
     if (u.hostname === 'export.arxiv.org') {
       return new Response(atomBody([
         atomEntry('2012.00001', 'Inside the window', '2020-12-31T00:00:00Z'),
@@ -430,7 +430,7 @@ test('newest and oldest are global across the merged provider page, not separate
     ['new', ['10.1000/newer','10.1000/unknown','10.1000/older']],
     ['rel', ['10.1000/older','10.1000/unknown','10.1000/newer']],
   ]) {
-    const data = await searchPapers(validatePaperSearch({query:'surface tests',sort}),fixture);
+    const data = await searchPapers(validatePaperSearch({query:'surface',sort}),fixture);
     assert.deepEqual(data.rows.map(x=>x.doi),expected);
     assert.equal(data.duplicates,1);
     const recovered=data.rows.find(x=>x.doi==='10.1000/unknown');

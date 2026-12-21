@@ -98,7 +98,7 @@
   var logCopy = document.getElementById('iv-log-copy'), logClear = document.getElementById('iv-log-clear');
   var DSTORE = 'atlas.innovator.dossier.v1', LSTORE = 'atlas.innovator.log.v1';
   var papers = [], dossier = readArr(DSTORE), log = readArr(LSTORE), ctrl = null;
-  var sources = [], hasMore = false, page = 0, picked = {}, lastParams = null, futureDropped = 0, dateDropped = 0, noDateDropped = 0, conflictingDateDropped = 0;
+  var sources = [], hasMore = false, page = 0, picked = {}, lastParams = null, futureDropped = 0, dateDropped = 0, noDateDropped = 0, conflictingDateDropped = 0, relevanceDropped = 0;
   var patents = [];
   var SLOW_MS = 20000, seq = 0, timer = null, timedOut = false;
   function showRetry(on) { if (retryBtn) retryBtn.hidden = !on; }
@@ -251,6 +251,11 @@
       lines.push('<li data-state="note">' + esc(fmt(L('iv_window',
         '{n} records were left out because their date is outside the dates you chose; {m} had no date and could not be placed.'),
         { n: num(dateDropped), m: num(noDateDropped) })) + '</li>');
+    }
+    if (relevanceDropped > 0) {
+      lines.push('<li data-state="note">' + esc(fmt(L('iv_relevance',
+        '{n} records were left out because they carried too few of your words, so what is shown answers the question you asked.'),
+        { n: num(relevanceDropped) })) + '</li>');
     }
     if (futureDropped > 0) {
       lines.push('<li data-state="note">' + esc(fmt(L('iv_future',
@@ -577,6 +582,7 @@
         conflictingDateDropped = Number(data.conflictingDateDropped || 0);
         dateDropped = Math.max(0, Number(data.dateDropped || 0) - conflictingDateDropped);
         noDateDropped = Number(data.noDateDropped || 0);
+        relevanceDropped = Number(data.relevanceDropped || 0);
         hasMore = !!data.hasMore;
         mergePage(data.rows || []);
         renderResults();
@@ -801,7 +807,7 @@
     }
     ++seq; if (ctrl) ctrl.abort(); if (timer) { clearTimeout(timer); timer = null; }
     runBtn.disabled = false; lastParams = null; explain({kind:'topic',value:''});
-    papers = []; sources = []; picked = {}; hasMore = false; page = 0; futureDropped = 0; dateDropped = 0; noDateDropped = 0; conflictingDateDropped = 0;
+    papers = []; sources = []; picked = {}; hasMore = false; page = 0; futureDropped = 0; dateDropped = 0; noDateDropped = 0; conflictingDateDropped = 0; relevanceDropped = 0;
     listEl.innerHTML = ''; if (srcEl) srcEl.innerHTML = ''; if (moreBtn) moreBtn.hidden = true;
     say(statusEl, ''); paintSelection(); setHash({ q: '', mode: '', from: '', cut: '', type: '', sort: 'rel' });
     q.focus();

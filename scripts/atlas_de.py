@@ -876,7 +876,7 @@ I18N['innovator'].update(dict(tk_no_model='Das Modell ist an diese Bereitstellun
 
 I18N['innovator'].update(dict(cc_img_placeholder='Der kostenlose Bilddienst hat einen Limit-Hinweis statt eines Bildes geliefert, deshalb bleibt hier die beschriftete Skizze. Versuchen Sie es in einer Minute erneut.'))
 
-I18N['innovator'].update(dict(none_but_failed='Es kamen keine Einträge zurück, und {n} der Quellen haben nicht geantwortet: {list}. Das heißt nicht, dass es nichts gibt.', reason_rate_limited='kostenloses Tageskontingent aufgebraucht', reason_timeout='zu langsam für eine Antwort', reason_upstream='mit einem Fehler geantwortet', reason_request='nicht erreichbar', reason_unknown='keine Antwort', cc_model_failed_named='{p} hat die Konzepte nicht geschrieben, es wurde nichts gezeigt. Erneut versuchen oder die Antwort im Hinweis oben lesen.', cc_model_unknown='das Modell'))
+I18N['innovator'].update(dict(none_but_failed='Es kamen keine Einträge zurück, und {n} der Quellen haben nicht geantwortet: {list}. Das heißt nicht, dass es nichts gibt.', reason_rate_limited='kostenloses Tageskontingent aufgebraucht', reason_timeout='zu langsam für eine Antwort', reason_upstream='mit einem Fehler geantwortet', reason_request='nicht erreichbar', iv_relevance='{n} Einträge wurden weggelassen, weil sie zu wenige Ihrer Wörter enthielten; was steht, beantwortet Ihre Frage.', reason_unknown='keine Antwort', cc_model_failed_named='{p} hat die Konzepte nicht geschrieben, es wurde nichts gezeigt. Erneut versuchen oder die Antwort im Hinweis oben lesen.', cc_model_unknown='das Modell'))
 
 I18N['innovator'].update(dict(tk_clear='Löschen', tk_cleared='Gelöscht. Beginnen Sie neu mit Ihren eigenen Worten.'))
 

@@ -439,6 +439,63 @@ function includesTitleWords(title, query) {
   return lexemes(query).every((word) => words.has(word) || (compact.test(word) && canonical.includes(word)));
 }
 
+/* ---- Relevance, applied here and not left to the register -------------------
+   Crossref ranks by its own idea of relevance and ORs the words, so an Arabic
+   query for passive cooling in buildings put a basketball coaching paper first:
+   it matched the single word "passive". A record that answers one word of a
+   three-word question is not an answer, so every row has to carry a share of the
+   terms before it is shown, and the rows that carry more come first. */
+const AR_DIACRITICS = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+
+function matchWords(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(AR_DIACRITICS, '')
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .map((w) => w.replace(/^(?:وال|بال|كال|فال|لل|ال)/, '').replace(/^(?:و|ب|ك|ف|ل)/, ''))
+    .filter((w) => w.length >= 2);
+}
+
+function queryTerms(query) {
+  const seen = new Set();
+  return matchWords(query).filter((w) => w.length >= 3 && !seen.has(w) && seen.add(w));
+}
+
+/** How many of the question's distinct terms a row carries, and how many in its title. */
+export function relevanceOf(row, terms) {
+  if (!terms.length) return { terms: 1, titleHits: 0 };
+  const title = matchWords(row && row.title);
+  const body = matchWords([row && row.journal, row && row.abstract, row && row.author].filter(Boolean).join(' '));
+  let matched = 0;
+  let titleHits = 0;
+  for (const term of terms) {
+    const core = term.length > 4 ? term.slice(0, Math.max(4, term.length - 1)) : term;
+    if (title.some((w) => w.includes(core))) { matched += 1; titleHits += 1; }
+    else if (body.some((w) => w.includes(core))) matched += 1;
+  }
+  return { terms: matched, titleHits };
+}
+
+/**
+ * Keep the rows that carry enough of the question, best first. `enough` is a
+ * share of the terms, not all of them, and it counts distinct terms: a paper
+ * that says "passive cooling" and "building" is an answer, one that says only
+ * "passive" is not. The count left out is returned, never hidden.
+ */
+export function applyRelevance(rows, query) {
+  const terms = queryTerms(query);
+  if (terms.length < 2) return { rows, relevanceDropped: 0, terms };
+  const need = Math.max(2, Math.ceil(terms.length * 0.6));
+  const scored = rows.map((row, i) => ({ row, i, ...relevanceOf(row, terms) }));
+  const kept = scored.filter((x) => x.terms >= need);
+  kept.sort((a, b) => (b.terms - a.terms) || (b.titleHits - a.titleHits) || (a.i - b.i));
+  return { rows: kept.map((x) => x.row), relevanceDropped: rows.length - kept.length, terms };
+}
+
 export function futureDated(row, now = new Date()) {
   const year = Number(row && row.year);
   return Number.isFinite(year) && year > now.getUTCFullYear() + PLAUSIBLE_AHEAD;
@@ -540,7 +597,10 @@ export async function searchPapers(params, fetcher = fetch) {
   // Provider sort order applies separately to each source page. Apply the chosen
   // chronology again after union/filtering, without changing source claims or
   // pretending an imprecise date is an exact day. Unknown dates follow known.
-  const finalRows = orderLoadedPapers(titled, params.sort);
+  /* The question's own words decide what is shown, after the register has had its
+     say. Without this the top hit for an Arabic query was a basketball paper. */
+  const relevant = params.mode === 'title' ? { rows: titled, relevanceDropped: 0 } : applyRelevance(titled, params.query);
+  const finalRows = orderLoadedPapers(relevant.rows, params.sort);
   const dateDropped = window.dateDropped;
   const noDateDropped = window.noDateDropped;
   const sources = [cr.source, oa.source, ax.source, dc.source];
@@ -559,6 +619,7 @@ export async function searchPapers(params, fetcher = fetch) {
     impreciseDateDropped: window.impreciseDateDropped,
     conflictingDateDropped: window.conflictingDateDropped,
     titleDropped,
+    relevanceDropped: relevant.relevanceDropped,
     hasMore: !allFailed && (finalRows.length === params.perPage
       || sources.some((source) => source.count > params.page * params.perPage)),
     sources,

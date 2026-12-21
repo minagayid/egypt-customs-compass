@@ -874,7 +874,7 @@ I18N['innovator'].update(dict(tk_no_model='Le modèle n’est pas lié à ce dé
 
 I18N['innovator'].update(dict(cc_img_placeholder='Le service d’images gratuit a répondu par un avis de limite au lieu d’une image, donc celle-ci garde le schéma légendé. Réessayez dans une minute.'))
 
-I18N['innovator'].update(dict(none_but_failed='Aucune notice n’est revenue, et {n} des sources n’ont pas répondu : {list}. Cela ne veut pas dire que rien n’existe.', reason_rate_limited='quota quotidien gratuit épuisé', reason_timeout='trop lente pour répondre', reason_upstream='a répondu par une erreur', reason_request='injoignable', reason_unknown='pas de réponse', cc_model_failed_named='{p} n’a pas écrit les concepts, rien n’a été affiché. Réessayez ou lisez sa réponse dans l’avis ci-dessus.', cc_model_unknown='le modèle'))
+I18N['innovator'].update(dict(none_but_failed='Aucune notice n’est revenue, et {n} des sources n’ont pas répondu : {list}. Cela ne veut pas dire que rien n’existe.', reason_rate_limited='quota quotidien gratuit épuisé', reason_timeout='trop lente pour répondre', reason_upstream='a répondu par une erreur', reason_request='injoignable', iv_relevance='{n} notices ont été écartées parce qu’elles reprenaient trop peu de vos mots ; ce qui reste répond à votre question.', reason_unknown='pas de réponse', cc_model_failed_named='{p} n’a pas écrit les concepts, rien n’a été affiché. Réessayez ou lisez sa réponse dans l’avis ci-dessus.', cc_model_unknown='le modèle'))
 
 I18N['innovator'].update(dict(tk_clear='Effacer', tk_cleared='Effacé. Reprenez avec vos propres mots.'))
 
