@@ -92,6 +92,7 @@ const COPY = {
     type: 'Tooth', auto: 'Auto', molar: 'Molar', premolar: 'Premolar', anterior: 'Anterior',
     mesial: 'Contact, mesial side', distal: 'Contact, distal side', noneNear: 'none in this scan',
     anatomy: 'Occlusal anatomy', generated: 'generated, not from the scan',
+    dlwarn: 'This STL is a demonstration shape, not a manufacturing file. Do not mill it and do not use it on a patient.',
     dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.',
     failed: 'That file could not be read. Export the prepared tooth as STL or OBJ and try again.',
     none: 'No scan yet. Open one, or use the worked example.',
@@ -109,6 +110,7 @@ const COPY = {
     type: 'السن', auto: 'تلقائي', molar: 'ضرس', premolar: 'ضاحك', anterior: 'أمامي',
     mesial: 'التلامس من الجهة الحوشية', distal: 'التلامس من الجهة الوحشية', noneNear: 'لا يوجد في هذا السكان',
     anatomy: 'تشريح السطح الإطباقي', generated: 'مولَّد، وليس من السكان',
+    dlwarn: 'ملف STL ده شكل للعرض، مش ملف تصنيع. ما تفرمهوش وما تستخدمهوش على مريض.',
     dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.',
     failed: 'تعذّرت قراءة الملف. صدّر السن المحضّر بصيغة STL أو OBJ وحاول مرة أخرى.',
     none: 'لا يوجد سكان بعد. افتح ملفاً أو استخدم المثال.',
@@ -526,6 +528,10 @@ function toSTL(pos, idx) {
   const nTri = idx.length / 3;
   const buf = new ArrayBuffer(84 + nTri * 50);
   const dv = new DataView(buf);
+  /* The file travels away from the page, so the warning travels in it:
+     bytes 0-79 of a binary STL are a free-form header every reader ignores. */
+  const hdr = 'DentaLoop demonstration shape - NOT a manufacturing file - do not mill';
+  for (let i = 0; i < Math.min(80, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
   dv.setUint32(80, nTri, true);
   let o = 84;
   for (let i = 0; i < idx.length; i += 3) {
@@ -560,6 +566,7 @@ const CSS = `
 .cs-out dd{margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums}
 .cs-out .cs-cap{grid-column:1/-1;color:var(--muted,#5f6e66);font-size:12.5px}
 .cs-fine{font-size:12.5px;color:var(--muted,#5f6e66);margin:0}
+.cs-warn{margin:0;padding:9px 11px;border:1px solid #d9a3a3;border-left-width:4px;border-radius:8px;background:#fdf3f3;color:#7a1f1f;font-size:13px;font-weight:600;line-height:1.45}
 .cs-status{font-size:13px;color:var(--muted,#5f6e66);min-height:18px;margin:0}
 @media (max-width:520px){.cs-stage canvas{height:320px}.cs-controls input[type=range]{width:96px}}
 `;
@@ -587,6 +594,7 @@ function mount(root) {
     </div>
     <dl class="cs-out"><div class="cs-cap">${t.out}</div></dl>
     <div><button class="btn small" type="button" data-download disabled>${t.dl}</button></div>
+    <p class="cs-warn" role="note">${t.dlwarn}</p>
     <p class="cs-fine">${t.fine}</p>`;
   root.replaceChildren(wrap);
 
@@ -797,7 +805,7 @@ function mount(root) {
     const buf = toSTL(crownData.pos, crownData.idx);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([buf], { type: 'model/stl' }));
-    a.download = 'crown.stl';
+    a.download = 'dentaloop-demo-not-for-machining.stl';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   });
