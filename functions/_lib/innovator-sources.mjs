@@ -234,7 +234,16 @@ async function googlePatents(query, fetcher) {
   if (!keywordQuery) throw upstreamError('public_keywords_required');
   const url = new URL('https://patents.google.com/xhr/query');
   url.searchParams.set('url', 'q=' + keywordQuery);
-  const data = await fetchJson(fetcher, url, { timeoutMs: 12000 });
+  let data;
+  try {
+    data = await fetchJson(fetcher, url, { timeoutMs: 12000 });
+  } catch (err) {
+    /* Google answers automated queries with its "Sorry..." block page and a 503.
+       That is the source refusing this request, not an outage, and the page says
+       so and hands the person the manual route instead of an empty list. */
+    throw upstreamError(err.reason === 'upstream_error' || err.reason === 'access_denied'
+      ? 'blocked' : (err.reason || 'upstream_error'));
+  }
   const retrieved = new Date().toISOString().slice(0, 10);
   return normalizeGooglePatents(data).map((row) => ({ ...row, availability: {
     state: 'metadata_only', exists: true, readable: null, retrieved,

@@ -74,3 +74,12 @@ test('when Google Patents refuses, the source line says failed and no record is 
   assert.equal(gp.count, 0);
   assert.ok(gp.reason);
 });
+
+test('Google refusing an automated query is named as a refusal, not an outage', async () => {
+  const fetcher = async () => new Response('<html><title>Sorry...</title></html>', { status: 503 });
+  const out = await lookupSources('solar panel soiling', {}, fetcher, { publicPatentOnly: true });
+  const gp = out.sources.find((s) => s.id === 'google-patents');
+  assert.equal(gp.status, 'failed');
+  assert.equal(gp.reason, 'blocked');
+  assert.deepEqual(out.patents, []);
+});
