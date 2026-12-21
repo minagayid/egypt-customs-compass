@@ -11,6 +11,7 @@ The rule is structural, so it holds in every language: a file input either carri
 CSS hides it and shows the page's own button. Nothing about it depends on reading
 the rendered text, which is what makes it reliable across eight languages.
 """
+import posixpath
 import re
 import sys
 from zipfile import ZipFile
@@ -31,6 +32,53 @@ def hidden_by_wrapper(html, start):
     return before.rfind('</label>') < open_at
 
 
+LINK = re.compile(r'<link[^>]+rel="stylesheet"[^>]*>', re.I)
+SCRIPT = re.compile(r'<script[^>]+src="([^"]+)"[^>]*>', re.I)
+HREF = re.compile(r'href="([^"]+)"')
+
+
+def stylesheet_rule_missing(z, name, html):
+    """A page that ships a filepick label must link a stylesheet that hides the input.
+
+    The Arabic lab page links its own copy of denta.css, so the rule has to be in
+    that copy too. Checking the markup alone let a page pass while the native
+    control was still laid out and still printing the browser's words.
+    """
+    # The lab page builds its picker in JavaScript, so the page's own markup is not
+    # where the label is: a linked script that writes one counts the same.
+    css = ''
+    picker_in_page = '<label class="filepick"' in html
+    if not picker_in_page:
+        for src in SCRIPT.findall(html):
+            href = src.split('?')[0]
+            path = (href[1:] if href.startswith('/')
+                    else posixpath.normpath(posixpath.join(posixpath.dirname(name), href)))
+            try:
+                if '<label class="filepick"' in z.read(path).decode('utf-8', 'replace'):
+                    picker_in_page = True
+                    break
+            except KeyError:
+                continue
+    if not picker_in_page:
+        return None
+    for link in LINK.findall(html):
+        m = HREF.search(link)
+        if not m:
+            continue
+        href = m.group(1).split('?')[0]
+        if not href.endswith('.css'):
+            continue
+        path = (href[1:] if href.startswith('/')
+                else posixpath.normpath(posixpath.join(posixpath.dirname(name), href)))
+        try:
+            css += z.read(path).decode('utf-8', 'replace')
+        except KeyError:
+            continue
+    if '.filepick>input[type=file]' in css:
+        return None
+    return name
+
+
 def main(path):
     bad = []
     with ZipFile(path) as z:
@@ -47,6 +95,9 @@ def main(path):
                 if hidden_by_wrapper(html, m.start()):
                     continue
                 bad.append((name, tag[:120]))
+            missing_css = stylesheet_rule_missing(z, name, html)
+            if missing_css:
+                bad.append((missing_css, 'filepick label but no stylesheet hides the input'))
     if bad:
         print('FAIL: %d file inputs would print the browser\'s own words on the page:' % len(bad))
         for name, tag in bad[:12]:
