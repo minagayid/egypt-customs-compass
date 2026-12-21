@@ -10,9 +10,11 @@
  *      prescription and does not claim it is not one. The interface shows a
  *      placeholder where that sentence goes (PLACEHOLDER_LEGAL), and no text in
  *      this file states either position.
- *   2. A retention period. Nothing is stored on a server, so nothing is deleted after any
- *      period and no retention claim is made. If retention is ever enforced, this note changes
- *      with it.
+ *   2. A retention period. A recorded version is stored on the server, and the reference the
+ *      case is opened by is kept for 400 days (functions/api/dentaloop/case.js sets that TTL).
+ *      The page states both, because a clinic reads that line before it sends a case, and it
+ *      asked the reader to keep their own copy while the page was still saying nothing was
+ *      stored anywhere.
  *      A lab's own copy may not be a sufficient record for a custom-made device
  *      under EU rules, so that deletion must not be treated as the record of
  *      last resort. The retention question is flagged (RETENTION_NOTE) and left

@@ -1,0 +1,36 @@
+// The versions section tells a clinic what happens to a case after it is sent. It used to
+// say nothing was stored on a server, in the same section whose record button posts the
+// case to /api/dentaloop/case. That is the line a clinic would rely on, so it is held to
+// the route: the number in the copy is the number the route enforces, and the claim that
+// nothing is stored cannot come back.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+
+const root = new URL('../', import.meta.url);
+const read = (p) => readFile(new URL(p, root), 'utf8');
+
+test('the retention line states the period the case route enforces', async () => {
+  const route = await read('functions/api/dentaloop/case.js');
+  const ttl = /expirationTtl:\s*(\d+)\s*\*\s*86400/.exec(route);
+  assert.ok(ttl, 'the case route no longer sets a day-based TTL; the copy is describing something else now');
+  const days = String(Number(ttl[1]));
+
+  for (const path of ['atlas-dentaloop/lab/lab-order-i18n.js', 'atlas-dentaloop/ar/lab/lab-order-i18n.js']) {
+    const src = await read(path);
+    const lines = src.split('\n').filter((l) => l.includes('lo_retention:'));
+    assert.equal(lines.length, 8, path + ': expected the line in eight languages');
+    for (const line of lines) {
+      assert.match(line, new RegExp(days), path + ': the copy does not name the ' + days + ' days the route keeps');
+      assert.doesNotMatch(line, /nothing is stored on a server|لا يُخزَّن شيء على خادم/i,
+        path + ': the copy claims nothing is stored on a server, and the record button posts the case to one');
+    }
+  }
+});
+
+test('the Arabic retention line prints its number in the page numeral system', async () => {
+  const src = await read('atlas-dentaloop/lab/lab-order-i18n.js');
+  const ar = src.split('\n').find((l) => l.includes('lo_retention:') && /[\u0600-\u06ff]/.test(l));
+  assert.ok(ar);
+  assert.doesNotMatch(ar, /[\u0660-\u0669]/, 'Arabic-Indic digits in a page that prints Latin digits');
+});
