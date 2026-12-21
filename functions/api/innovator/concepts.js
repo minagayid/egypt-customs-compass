@@ -129,7 +129,13 @@ export const onRequestPost = async ({ request, env }) => {
      more chance, with the ticked ids named, before it tells a person no. */
   if (!parsed.ok) {
     try {
-      const retryMessages = buildRetryMessages({ items: withText, field: req.field, query: req.query, sources });
+      const problems = (parsed.dropped || []).slice(0, 8).map((d) => 'concept ' + (Number(d.index) + 1) + ': ' + (
+        d.reason === 'no_source' ? 'cites none of the ticked records'
+          : d.reason === 'no_derivation' ? 'cites a record without saying what it took from it'
+            : d.reason === 'incomplete' ? 'is missing a title, an abstract, three ordered steps or a use'
+              : d.reason === 'over_limit' ? 'is beyond the fifth concept' : String(d.reason)));
+      if (!problems.length) problems.push(parsed.written ? 'every concept was dropped' : 'you wrote no concepts at all');
+      const retryMessages = buildRetryMessages({ items: withText, field: req.field, query: req.query, sources, previousRaw: raw, problems });
       const again = await Promise.race([
         aiRun(env, CONCEPT_MODEL, { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
         new Promise((_, reject) => {
@@ -149,6 +155,7 @@ export const onRequestPost = async ({ request, env }) => {
   }
 
   const body = conceptResult(parsed, sources);
+  body.written = parsed.written || 0;
   body.unused = unused;
   body.used = withText.length;
   body.ticked = req.items.length;

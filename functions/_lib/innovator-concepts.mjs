@@ -16,7 +16,7 @@ import { imagePrompt, seedFor } from './innovator-image.mjs';
 /* GLM-4.7-Flash: multilingual, 131k context, and about six times the free
    requests a day on the same neuron allowance as the 70B model it replaces.
    Mina approved the move; the triage path stays on 70B. */
-export const CONCEPT_MODEL = '@cf/zai-org/glm-4.7-flash';
+export const CONCEPT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 export const MAX_ITEMS = 8;
 export const MIN_CONCEPTS = 3;
 export const MAX_CONCEPTS = 5;
@@ -167,20 +167,31 @@ export function elementSupported(element, recordText) {
  * fewer than three surviving concepts is a refusal. The citation rule is not
  * loosened - only restated in terms it cannot miss.
  */
-export function buildRetryMessages({ items, field, query, sources }) {
+/* A repair, not a rerun: the model is handed back its own answer, the exact ids
+   each concept must carry, and the reason each concept failed. A blind second
+   attempt repeats the same mistake with different words. */
+export function buildRetryMessages({ items, field, query, sources, previousRaw, problems }) {
   const base = buildMessages({ items, field, query, sources });
   const ids = items.map((i) => i.id);
+  const previous = String(previousRaw || '').trim().slice(0, 6000);
   const asked = [
-    'Your previous answer was discarded: a concept that does not cite the ticked records is dropped, and fewer than three that do is a refusal.',
-    `Cite these records, using these ids exactly: ${ids.join(', ')}.`,
-    'Every concept must have "basedOn" containing at least one of those ids, and "takenFrom" naming, for each id it cites, the element, number or step it took from that record.',
+    'Your previous answer was discarded. Here is exactly what you wrote:',
+    previous || '(nothing usable)',
+    '',
+    'What was wrong with it:',
+    (problems && problems.length ? problems : ['the concepts did not cite the ticked records']).slice(0, 8).map((x) => '- ' + x).join('\n'),
+    '',
+    'Answer again, JSON only, same shape, with these fixes:',
+    `Cite these records using these ids exactly: ${ids.join(', ')}.`,
+    'Every concept needs "basedOn" with at least one of those ids, and "takenFrom" with one entry per cited id, whose "element" is a phrase that appears in that record text (a part, a number, a material or a step you read there).',
+    'If a concept cannot name a real element from a record, drop that concept rather than invent one.',
     'Every concept must serve the stated FIELD AND INTENT, not the records own topic.',
-    `Write ${MIN_CONCEPTS} to ${MAX_CONCEPTS} concepts that each cite at least one of those ids. JSON only, same shape as before.`,
+    `Write ${MIN_CONCEPTS} to ${MAX_CONCEPTS} concepts that each cite at least one of those ids.`,
   ].join('\n');
   return [
     base[0],
     base[1],
-    { role: 'assistant', content: '{"concepts":[]}' },
+    { role: 'assistant', content: previous ? previous.slice(0, 6000) : '{"concepts":[]}' },
     { role: 'user', content: asked },
   ];
 }
@@ -271,6 +282,9 @@ export function parseConcepts(raw, allowedIds, texts) {
     reason: kept.length >= MIN_CONCEPTS ? '' : 'too_few_sourced_concepts',
     concepts: kept.map(({ index, ...rest }) => rest),
     dropped,
+    /* How many the model wrote before the guard took its share, so a refusal
+       cannot hide whether it wrote nothing or five that all failed the rule. */
+    written: concepts.length,
   };
 }
 
@@ -281,6 +295,7 @@ export function conceptResult(parsed, sources) {
     reason: parsed.reason || '',
     concepts: parsed.concepts,
     dropped: parsed.dropped,
+    written: parsed.written || 0,
     sources: sources.map((s) => ({
       doi: s.doi,
       kind: s.kind,
