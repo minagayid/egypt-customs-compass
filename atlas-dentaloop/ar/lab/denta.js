@@ -23,6 +23,7 @@ function chartSnapshot(d){
  ind:['crown','bridge','inlay','veneer','other'].indexOf(d.ind)>=0?d.ind:'crown'};
 }
 function saveCase(){
+ if(st.practiceImported)return true;
  try{var raw=JSON.stringify(chartSnapshot(st)); localStorage.setItem(CASE_KEY,raw); return localStorage.getItem(CASE_KEY)===raw}catch(e){return false}
 }
 function restoreCase(){
@@ -176,6 +177,7 @@ function loJoin(list){return list.join(st.lang==='ar'?'، ':st.lang==='zh-hans'?
 // a missing attestation through is a suggestion, and this is the last moment before
 // a lab reads the order.
 function loBlockers(){
+ if(st.practiceImported)return {names:[],fix:[pt(12)]};
  var miss=loMissing(st.order);
  if(miss.length)return {names:miss,fix:[]};
  var errs=LO().errors(loFindings()),fix=[];
@@ -357,7 +359,7 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
  h+='<h3>'+esc(lt('lo_findings'))+'</h3><div id="lo-find">'+loFindHtml()+'</div>';
  var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  h+='<div class="d-row"><button type="button" class="d-btn sec" id="lo-issue"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_issue'))+'</button><button type="button" class="d-btn sec" id="lo-printbtn"'+(shut?' disabled aria-disabled="true"':'')+'>'+esc(lt('lo_print'))+'</button></div>';
- h+='<p class="d-w" id="lo-need"'+(shut?'':' hidden')+'>'+esc(shut?(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix')):'')+'</p>';
+ h+='<p class="d-w" id="lo-need"'+(shut?'':' hidden')+'>'+esc(shut?(st.practiceImported?pt(12):(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix'))):'')+'</p>';
  h+='<p class="d-meta" id="lo-sent" role="status"></p><div id="lo-invite" class="d-note" hidden></div>';
  h+='<h3>'+esc(lt('lo_versions'))+'</h3><div id="lo-vers">'+loVersHtml()+'</div>';
  h+='<p class="d-meta">'+esc(lt('lo_legal'))+'</p>';
@@ -370,7 +372,7 @@ function loRefresh(){
  saveCase();
  var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  var nb=document.getElementById('lo-need');
- if(nb){nb.hidden=!shut;nb.textContent=shut?(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix')):''}
+ if(nb){nb.hidden=!shut;nb.textContent=shut?(st.practiceImported?pt(12):(blk.names.length?lt('lo_missing',{fields:loJoin(blk.names)}):lt('lo_fix'))):''}
  var ib=document.getElementById('lo-issue'),pb=document.getElementById('lo-printbtn');
  if(ib){ib.disabled=shut;ib.setAttribute('aria-disabled',String(shut))}
  if(pb){pb.disabled=shut;pb.setAttribute('aria-disabled',String(shut))}
@@ -453,6 +455,7 @@ function uploadScan(ref,token,file,sent){
 }
 
 function sendCase(){
+ if(st.practiceImported)return;
  // One press, one case. The button is shut while the case is in flight, because a second
  // press used to record a second version of the same case.
  var issueBtn=document.getElementById('lo-issue');
@@ -460,12 +463,13 @@ function sendCase(){
  if(issueBtn){issueBtn.disabled=true;issueBtn.setAttribute('aria-disabled','true')}
  var sent=document.getElementById('lo-sent'),inv=document.getElementById('lo-invite');
  if(sent){sent.textContent=lt('lo_sending');sent.className='d-meta'}
- var o=st.order;
+ var o=st.order, file=st.file&&st.file.ok?st.fileBlob:null;
  var lab={slug:(o.lab_slug&&o.lab_slug!=='__other')?o.lab_slug:'',name:o.lab||'',email:o.lab_email||'',city:o.lab_city||''};
  var scan=st.file&&st.file.ok?{bytes:st.file.size}:null;
  fetch('/api/dentaloop/case',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lab:lab,order:o,scan:scan,demo:/[?&]demo=1/.test(location.search)})})
   .then(function(r){return r.json().then(function(b){return {ok:r.ok,body:b||{}}})})
   .then(function(got){
+   if(st.order!==o)return;
    var b=got.body||{};
    if(!got.ok||!b.ok){
     if(sent){sent.textContent=lt('lo_sent_fail',{why:b.message||b.code||''});sent.className='d-w'}
@@ -478,7 +482,6 @@ function sendCase(){
    // The section was just redrawn, so the two places the result goes are looked up again:
    // writing into the old nodes would put the confirmation on a detached element.
    sent=document.getElementById('lo-sent');inv=document.getElementById('lo-invite');
-   var file=st.file&&st.file.ok?st.fileBlob:null;
    if(b.upload&&file)uploadScan(b.reference,b.upload.token,file,sent);
    if(sent){
     sent.textContent=lt('lo_sent_ok',{ref:b.reference,lab:b.lab.name,n:b.versions||1,at:String(b.recorded_at||'').slice(0,16).replace('T',' ')});
@@ -491,10 +494,82 @@ function sendCase(){
    }
   })
   .catch(function(){
+   if(st.order!==o)return;
    if(sent){sent.textContent=lt('lo_sent_fail',{why:'network'});sent.className='d-w'}
    var again=document.getElementById('lo-issue');
    if(again){again.disabled=false;again.setAttribute('aria-disabled','false')}
   });
+}
+
+// Practice case exchange carries only a validated technical snapshot. The
+// actual STL never leaves the device through this section.
+var practiceOp=0, practiceStatus='';
+var PRACTICE_COPY={
+ en:['Practice case file','Export practice case','Import practice case','Technical fields only. No patient details, lab contact or STL are exported. Use practice data only.','Select at least one tooth, and finish checking any attached STL.','Practice case exported. This file is not a signature or an order.','Replace this draft and remove its current scan and order details?','The practice case replaced this draft.','Select the matching STL separately to complete the handoff.','This STL does not match the practice case or could not be checked.','The selected STL matches the file bytes in this practice case.','Could not read this practice case. Use a version 2 export. Nothing changed.','Imported practice cases cannot be sent or printed as lab orders. Clear the draft to start over.','Checking file…'],
+ ar:['ملف حالة للتجربة','صدّر حالة للتجربة','استورد حالة للتجربة','بيانات فنية بس. الملف ما بيصدّرش بيانات مرضى أو بيانات تواصل المعمل أو ملف STL. استخدم بيانات تجريبية فقط.','اختار سن واحد على الأقل وكمّل فحص أي ملف STL مرفق.','اتصدّر ملف الحالة التجريبية. ده مش توقيع ولا طلب معمل.','تستبدل المسودة وتشيل ملف المسح وتفاصيل الطلب الحالي؟','الحالة التجريبية استبدلت المسودة الحالية.','اختار ملف STL المطابق بشكل منفصل عشان تكمّل النقل.','ملف STL مش مطابق للحالة التجريبية أو تعذّر فحصه.','ملف STL مطابق للملف المحدد في الحالة التجريبية.','ملف الحالة ما اتقراش. استخدم ملف مصدّر بالإصدار ٢. مفيش حاجة اتغيّرت.','الحالة التجريبية المستوردة ما تتبعتش أو تتطبع كطلب معمل. امسح المسودة للبدء من جديد.','جاري فحص الملف…'],
+ de:['Übungsfall','Übungsfall exportieren','Übungsfall importieren'],
+ fr:['Cas d’exercice','Exporter le cas d’exercice','Importer un cas d’exercice'],
+ es:['Caso de práctica','Exportar caso de práctica','Importar caso de práctica'],
+ ru:['Учебный случай','Экспорт учебного случая','Импорт учебного случая'],
+ hi:['अभ्यास केस','अभ्यास केस निर्यात करें','अभ्यास केस आयात करें'],
+ 'zh-hans':['练习病例','导出练习病例','导入练习病例']
+};
+function pt(i){return (PRACTICE_COPY[st.lang]||PRACTICE_COPY.en)[i]||PRACTICE_COPY.en[i]}
+function practiceSay(code){
+ practiceStatus=code;
+ var out=document.getElementById('dl-practice-status');if(out)out.textContent=code===''?'':pt(code);
+}
+function practiceSection(){
+ if(!root.DentaPracticeTransfer||!loOn())return '';
+ return '<section class="d-preflight" aria-labelledby="dl-practice-title"><h2 id="dl-practice-title">'+esc(pt(0))+'</h2><p class="d-meta" id="dl-practice-scope">'+esc(pt(3))+'</p>'+
+ '<div class="d-row"><button type="button" class="d-btn sec" id="dl-practice-export">'+esc(pt(1))+'</button>'+
+ '<label>'+esc(pt(2))+'<input type="file" id="dl-practice-input" accept=".json,application/json" aria-describedby="dl-practice-scope"></label></div>'+
+ '<p id="dl-practice-status" role="status" class="d-meta">'+(practiceStatus===''?'':esc(pt(practiceStatus)))+'</p></section>';
+}
+function practiceSnapshot(){
+ syncOrder();
+ var o=st.order;
+ return [{system:st.sys,permanent:st.perm,indication:st.ind,teeth:st.sel.slice()},
+ {indication:o.indication,material:o.material,units:o.units.map(function(u){return {fdi:u.fdi,role:u.role}})}];
+}
+async function exportPractice(){
+ if(!st.sel.length||st.pending||(st.file&&!st.file.ok)||(st.practiceExpected&&!st.file))return practiceSay(4);
+ var op=++practiceOp,gen=st.gen,snapshot=practiceSnapshot(),src=st.file?.sourceFile,scan=null;
+ try{
+  if(src)scan={bytes:src.size,sha256:await root.DentaPracticeTransfer.sha(await src.arrayBuffer())};
+  var doc=await root.DentaPracticeTransfer.pack(snapshot[0],snapshot[1],scan,LO(),DentaStl.LIMIT);
+  if(op!==practiceOp||gen!==st.gen||JSON.stringify(snapshot)!==JSON.stringify(practiceSnapshot()))return;
+  saveFileReport(doc,'dentaloop-practice-case-v2.json');practiceSay(5);
+ }catch(e){if(op===practiceOp)practiceSay(11)}
+}
+async function importPractice(file){
+ var op=++practiceOp;
+ try{
+  if(!file||file.size>root.DentaPracticeTransfer.maxCaseBytes)throw new Error('case_size');
+  var data=await root.DentaPracticeTransfer.unpack(await file.text(),LO(),DentaStl.LIMIT);
+  if(op!==practiceOp||!window.confirm(pt(6)))return;
+  // Replace the in-memory draft atomically. No field or scan may carry over.
+  st.gen++;copySeq++;st.pending=false;st.file=null;st.fileBlob=null;
+  st.q='';st.ask=null;st.dropped=0;st.copied=false;st.ref=0;
+  st.sys=data.chart.system;st.perm=data.chart.permanent;st.sel=data.chart.teeth;st.ind=data.chart.indication;st.role='lab';
+  st.order=LO().makeOrder();st.order.indication=data.design.indication;st.order.material=data.design.material;st.order.units=data.design.units;
+  st.orderBase=JSON.parse(JSON.stringify(st.order));st.orderLog=[];
+  st.practiceImported=true;st.practiceExpected=data.scan;
+  // On reload the practice draft is not restored as an ordinary, sendable order.
+  try{localStorage.setItem(CASE_KEY,JSON.stringify(chartSnapshot({})))}catch(e){}
+  practiceSay(data.scan?8:7);render();
+  document.getElementById('dl-practice-input')?.focus();
+ }catch(e){if(op===practiceOp)practiceSay(11)}
+}
+async function pickPracticeStl(file){
+ if(!st.practiceExpected){readStl(file);return}
+ var expected=st.practiceExpected;
+ removeStl();var gen=st.gen;st.pending=true;refreshFile();practiceSay(13);
+ var matched=false;
+ try{matched=await root.DentaPracticeTransfer.match(file,expected,DentaStl.LIMIT)}catch(e){}
+ if(gen!==st.gen||expected!==st.practiceExpected)return;
+ if(!matched){removeStl();practiceSay(9);return}
+ readStl(file);
 }
 
 function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
@@ -511,6 +586,7 @@ function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh
  h+='<div class="d-sides"><span>'+T('right')+'</span><span>'+T('left')+'</span></div>'+(st.perm?chart(N.ORDER.upper,'')+chart(N.ORDER.lower,''):chart(N.ORDER.upperP,'p')+chart(N.ORDER.lowerP,'p'));
  h+='<h2>'+T('cased')+'</h2><div class="d-row"><label>'+T('role')+'<select id="role">'+['clinic','lab'].map(function(r){return'<option value="'+r+'"'+(r===st.role?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label><label>'+T('ind')+'<select id="ind">'+['crown','bridge','inlay','veneer','other'].map(function(r){return'<option value="'+r+'"'+(r===st.ind?' selected':'')+'>'+T(r)+'</option>'}).join('')+'</select></label></div>';
  h+='<div id="warn">'+warns().map(function(w){return'<p class="d-w">'+w+'</p>'}).join('')+'</div><h3>'+T('summary')+'</h3><pre class="d-sum" id="sum" dir="auto" aria-live="polite">'+sumHtml()+'</pre><div class="d-row"><button type="button" class="d-btn" id="cp"'+(!canCopy()?' disabled aria-disabled="true"':'')+'>'+T('copy')+'</button><button type="button" class="d-btn sec" id="cl">'+T('clear')+'</button></div><p class="d-meta">'+T('case_kept')+'</p><p class="d-meta" id="cph">'+(!canCopy()?blockReason():'')+'</p>';
+ h+=practiceSection();
  h+=loSection();
  h+='<h2>'+T('labs')+'</h2>'+(st.labsDown?'<div class="d-note">'+T('labs_private')+'</div>':('<div class="d-warn">'+T('labs_warn')+'</div><div class="d-row"><label>'+T('search')+'<input type="search" id="ls" value="'+esc(st.search)+'"></label><label>&nbsp;<select id="lf"><option value="all"'+(st.filter==='all'?' selected':'')+'>'+T('f_all')+'</option><option value="stl"'+(st.filter==='stl'?' selected':'')+'>'+T('f_stl')+'</option></select></label></div><div id="labs">'+labsView()+'</div>'))+'<p class="d-foot">'+T(st.labsDown?'foot_private':'foot')+'</p>';
  document.getElementById('app').innerHTML=h;bind();archMore()}
@@ -654,13 +730,16 @@ function readStl(f){
   st.file={ok:v.ok,ref:nextRef(),info:info,why:v.code,degenerate:v.degenerate||0,
     sourceFile:v.ok?f:null,report:v.ok?{schema:'atlas-dentaloop-stl-file-check/v1',scope:'file structure only; not clinical or manufacturing validation',
       encoding:v.code,bytes:f.size,triangles:v.triangles,degenerate_triangles:v.degenerate,
-      extent_assuming_mm:{x:v.box.x,y:v.box.y,z:v.box.z},topology:v.topology}:null};refreshFile()};
+      extent_assuming_mm:{x:v.box.x,y:v.box.y,z:v.box.z},topology:v.topology}:null};refreshFile();if(st.practiceExpected)practiceSay(v.ok?10:9)};
  // A read that dies must say so and leave nothing behind, rather than freeze the
  // page on "reading" with the last good file still in memory.
- function failed(){if(gen!==st.gen)return;st.pending=false;st.file={ok:false,ref:nextRef(),info:'',why:'read'};refreshFile()}
+ function failed(){if(gen!==st.gen)return;st.pending=false;st.file={ok:false,ref:nextRef(),info:'',why:'read'};refreshFile();if(st.practiceExpected)practiceSay(9)}
  r.onerror=failed;r.onabort=failed;
  r.readAsArrayBuffer(f)}
 function bind(){var $=function(i){return document.getElementById(i)};
+ var pe=$('dl-practice-export'),pi=$('dl-practice-input');
+ if(pe)pe.onclick=exportPractice;
+ if(pi)pi.onchange=function(){var file=this.files&&this.files[0];this.value='';if(file)importPractice(file)};
  $('sys').onchange=function(){st.sys=this.value;$('conv').innerHTML=conv()};
  $('q').oninput=function(){st.q=this.value;$('conv').innerHTML=conv()};
  var ds=document.querySelectorAll('.d-dent');for(var i=0;i<ds.length;i++)ds[i].onclick=function(){
@@ -672,9 +751,9 @@ function bind(){var $=function(i){return document.getElementById(i)};
   if(would){st.ask={perm:v,count:would};render();return}
   st.perm=v;st.dropped=0;render()};
  $('role').onchange=function(){st.role=this.value;partial()};$('ind').onchange=function(){st.ind=this.value;partial()};
- $('stl').onchange=function(){if(this.files[0])readStl(this.files[0]);else removeStl()};
- $('stl-remove').onclick=function(){removeStl();$('stl').focus()};
- $('cl').onclick=function(){st.gen++;st.pending=false;st.sel=[];st.file=null;st.role='clinic';st.ind='crown';
+ $('stl').onchange=function(){if(this.files[0])pickPracticeStl(this.files[0]);else removeStl()};
+ $('stl-remove').onclick=function(){removeStl();if(st.practiceExpected)practiceSay(8);$('stl').focus()};
+ $('cl').onclick=function(){practiceOp++;practiceStatus='';st.practiceExpected=null;st.practiceImported=false;st.gen++;st.pending=false;st.sel=[];st.file=null;st.fileBlob=null;st.role='clinic';st.ind='crown';
   // Clear takes the converter and the dentition back to their starting state too.
   // Leaving them behind made the next case start with the previous case's tooth.
   st.q='';st.sys='fdi';st.perm=true;st.copied=false;st.dropped=0;
