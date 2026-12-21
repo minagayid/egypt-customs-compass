@@ -2388,12 +2388,63 @@
     if (given === 'no') return L('su_answered_no', 'You said it is ordinary use, so the medical line is set aside. Nothing above changed.');
     return L('su_answered_unsure', 'No answer recorded. The medical line stays a candidate until someone can show the goods are the article it describes.');
   }
+  /* What was read from a link, printed before anything that rests on it.
+     A reader who pasted a product link is owed the page that was read, what it
+     said, and what it did not say: a page that prints no price is the common
+     case, and it is the reason no amount is worked out from the link. Every
+     sentence here is this page's own; the API's English copy is never echoed. */
+  var READ_RUNG = {
+    plain: 'read_source_plain',
+    reader: 'read_source_reader',
+    browser: 'read_source_browser'
+  };
+  function readSheetBlock(read) {
+    if (!read || read.kind !== 'link') return '';
+    var title = String(read.title || '').trim();
+    var url = String(read.url || '').trim();
+    if (!title && !url) return '';
+    var lines = [];
+    if (title) lines.push('<bdi dir="ltr" style="white-space:nowrap">' + esc(title) + '</bdi>');
+    if (read.brand) lines.push(esc(fmt(L('read_brand', 'Brand on the page: {brand}'), { brand: String(read.brand) })));
+    if (read.price && read.price.as_printed) {
+      var printed = String(read.price.as_printed);
+      var cur = String(read.price.currency || '');
+      if (cur && cur !== 'EGP') {
+        lines.push(esc(fmt(L('read_price_other', 'The page printed {price}, which is not in EGP, so no customs value was taken from it.'), { price: printed })));
+      } else {
+        lines.push(esc(fmt(L('read_price', 'The page printed {price}, used as the invoice value.'), { price: printed })));
+      }
+    } else {
+      lines.push(esc(L('read_price_none', 'The page printed no price, so no customs value was taken from it.')));
+    }
+    var rung = ((read.tried || [])[0] || {}).rung;
+    var sourceKey = READ_RUNG[rung] || 'read_source_plain';
+    lines.push(esc(L(sourceKey, 'Read from the page by this site, not from a search result.')));
+    if (read.at) {
+      var when = new Date(String(read.at));
+      if (!isNaN(when.getTime())) {
+        var stamp = when.toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        lines.push(esc(fmt(L('read_when', 'Read {when}.'), { when: stamp })));
+      }
+    }
+    if (url) {
+      lines.push('<a class="textlink" href="' + esc(url) + '" rel="noopener">' + esc(L('read_url', 'The page itself')) + ' ↗</a>');
+    }
+    lines.push(esc(L('read_check', 'This is what the line was worked out from. If the title is not your item, paste the title from the page and it will be read again.')));
+    return '<div class="sheet-block"><h5>' + esc(L('read_title', 'What was read from the page')) + '</h5><div>' +
+      lines.join('<br>') + '</div></div>';
+  }
+
   function classifySheet(answer, line) {
     var cls = (answer && answer.classification) || {};
     var parts = ((answer.rates && answer.rates.parts) || []).filter(function (p) { return p.applied; });
     var store = storeFor(mode);
     var market = store ? (LANG === 'ar' ? store.name_ar : store.name_en) : mode;
     var rows = [];
+
+    /* 0. What was read from the link, before anything that rests on it. */
+    var readBlockHtml = readSheetBlock(answer && answer.read);
+    if (readBlockHtml) rows.push(readBlockHtml);
 
     /* 1. What the published tariff confirms. */
     var tariff = [];

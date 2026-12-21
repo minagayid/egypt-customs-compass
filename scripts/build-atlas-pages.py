@@ -3194,3 +3194,111 @@ I18N['procad']['zh-hans'].update(dict(
     mesh_open_one='开口边 · 体积和表面积未显示',
     mesh_open='开口边 · 体积和表面积未显示',
 ))
+
+# What was read from a link, printed above everything that rests on it. The API
+# returns the title, the brand, the price or its absence, the rung that read the
+# page and the time; these are the sentences the page prints for them.
+I18N['customs']['en'].update(dict(
+    read_title='What was read from the page',
+    read_brand='Brand on the page: {brand}',
+    read_price='The page printed {price}, used as the invoice value.',
+    read_price_other='The page printed {price}, which is not in EGP, so no customs value was taken from it.',
+    read_price_none='The page printed no price, so no customs value was taken from it.',
+    read_source_plain='Read from the page itself by this site, not from a search result.',
+    read_source_reader='The page would not open directly, so it was read through a text reader.',
+    read_source_browser='The page needed a browser to render, so it was read that way.',
+    read_when='Read {when}.',
+    read_check='This is what the line was worked out from. If the title is not your item, paste the title from the page and it will be read again.',
+    read_url='The page itself',
+))
+I18N['customs']['ar'].update(dict(
+    read_title='اللي اتقرا من الصفحة',
+    read_brand='الماركة على الصفحة: {brand}',
+    read_price='الصفحة كتبت {price}، واتاخد كقيمة الفاتورة.',
+    read_price_other='الصفحة كتبت {price}، وهي مش بالجنيه المصري، فمفيش قيمة جمركية اتاخدت منها.',
+    read_price_none='الصفحة مفيش فيها سعر، فمفيش قيمة جمركية اتاخدت منها.',
+    read_source_plain='اتقرت من الصفحة نفسها عن طريق الموقع ده، مش من نتيجة بحث.',
+    read_source_reader='الصفحة ما فتحتش مباشرة، فاتقرت عن طريق قارئ نصوص.',
+    read_source_browser='الصفحة احتاجت متصفح عشان تتعرض، فاتقرت بالطريقة دي.',
+    read_when='اتقرت {when}.',
+    read_check='ده اللي البند اتحسب منه. لو العنوان مش منتجك، الزق عنوان الصفحة وهيتقرا تاني.',
+    read_url='الصفحة نفسها',
+))
+I18N['customs']['es'].update(dict(
+    read_title='Lo que se leyó de la página',
+    read_brand='Marca en la página: {brand}',
+    read_price='La página mostraba {price}; se usa como valor de factura.',
+    read_price_other='La página mostraba {price}, que no está en EGP, así que no se tomó ningún valor en aduana.',
+    read_price_none='La página no mostraba precio, así que no se tomó ningún valor en aduana.',
+    read_source_plain='Leído de la página por este sitio, no de un resultado de búsqueda.',
+    read_source_reader='La página no se abrió directamente, así que se leyó con un lector de texto.',
+    read_source_browser='La página necesitó un navegador para mostrarse, y así se leyó.',
+    read_when='Leído el {when}.',
+    read_check='Esto es de lo que se calculó la línea. Si el título no es tu artículo, pega el título de la página y se leerá otra vez.',
+    read_url='La página',
+))
+I18N['customs']['de'].update(dict(
+    read_title='Was von der Seite gelesen wurde',
+    read_brand='Marke auf der Seite: {brand}',
+    read_price='Die Seite nannte {price}; das wird als Rechnungswert verwendet.',
+    read_price_other='Die Seite nannte {price}, nicht in EGP, daher wurde kein Zollwert daraus übernommen.',
+    read_price_none='Die Seite nannte keinen Preis, daher wurde kein Zollwert daraus übernommen.',
+    read_source_plain='Von dieser Seite selbst gelesen, nicht aus einem Suchergebnis.',
+    read_source_reader='Die Seite ließ sich nicht direkt öffnen und wurde über einen Textleser gelesen.',
+    read_source_browser='Die Seite brauchte einen Browser zur Darstellung und wurde so gelesen.',
+    read_when='Gelesen am {when}.',
+    read_check='Daraus wurde die Position ermittelt. Wenn der Titel nicht Ihre Ware ist, fügen Sie den Titel der Seite ein; er wird erneut gelesen.',
+    read_url='Die Seite selbst',
+))
+I18N['customs']['fr'].update(dict(
+    read_title='Ce qui a été lu sur la page',
+    read_brand='Marque sur la page : {brand}',
+    read_price='La page affichait {price} ; c’est utilisé comme valeur de facture.',
+    read_price_other='La page affichait {price}, qui n’est pas en EGP : aucune valeur en douane n’en a été tirée.',
+    read_price_none='La page n’affichait pas de prix : aucune valeur en douane n’en a été tirée.',
+    read_source_plain='Lu sur la page elle-même par ce site, pas depuis un résultat de recherche.',
+    read_source_reader='La page ne s’ouvrait pas directement ; elle a été lue par un lecteur de texte.',
+    read_source_browser='La page nécessitait un navigateur pour s’afficher ; elle a été lue ainsi.',
+    read_when='Lu le {when}.',
+    read_check='C’est à partir de cela que la ligne a été établie. Si le titre n’est pas votre article, collez le titre de la page et il sera relu.',
+    read_url='La page elle-même',
+))
+I18N['customs']['ru'].update(dict(
+    read_title='Что прочитано со страницы',
+    read_brand='Бренд на странице: {brand}',
+    read_price='На странице указано {price}; это взято как стоимость по счёту.',
+    read_price_other='На странице указано {price}, но не в EGP, поэтому таможенная стоимость из неё не взята.',
+    read_price_none='На странице нет цены, поэтому таможенная стоимость из неё не взята.',
+    read_source_plain='Прочитано с самой страницы этим сайтом, а не из результатов поиска.',
+    read_source_reader='Страница не открылась напрямую, поэтому прочитана через текстовый читатель.',
+    read_source_browser='Странице нужен браузер для отображения, так она и прочитана.',
+    read_when='Прочитано {when}.',
+    read_check='Из этого определена позиция. Если заголовок не ваш товар, вставьте заголовок страницы, и он будет прочитан снова.',
+    read_url='Сама страница',
+))
+I18N['customs']['hi'].update(dict(
+    read_title='पेज से क्या पढ़ा गया',
+    read_brand='पेज पर ब्रांड: {brand}',
+    read_price='पेज पर {price} लिखा था; इसे चालान मूल्य माना गया है।',
+    read_price_other='पेज पर {price} लिखा था, जो EGP में नहीं है, इसलिए इससे कोई सीमा शुल्क मूल्य नहीं लिया गया।',
+    read_price_none='पेज पर कोई कीमत नहीं थी, इसलिए इससे कोई सीमा शुल्क मूल्य नहीं लिया गया।',
+    read_source_plain='यह इस साइट द्वारा पेज से ही पढ़ा गया है, खोज परिणाम से नहीं।',
+    read_source_reader='पेज सीधे नहीं खुला, इसलिए इसे टेक्स्ट रीडर से पढ़ा गया।',
+    read_source_browser='पेज दिखाने के लिए ब्राउज़र चाहिए था, इसलिए उसी तरह पढ़ा गया।',
+    read_when='{when} को पढ़ा गया।',
+    read_check='इसी से यह पंक्ति निकाली गई है। अगर शीर्षक आपका सामान नहीं है, तो पेज का शीर्षक चिपकाएँ, वह फिर पढ़ा जाएगा।',
+    read_url='पेज स्वयं',
+))
+I18N['customs']['zh-hans'].update(dict(
+    read_title='从页面上读到的内容',
+    read_brand='页面上的品牌：{brand}',
+    read_price='页面上显示 {price}，已作为发票金额。',
+    read_price_other='页面上显示 {price}，但不是 EGP，因此没有从中取用任何海关价值。',
+    read_price_none='页面上没有价格，因此没有从中取用任何海关价值。',
+    read_source_plain='由本站从页面本身读取，不是来自搜索结果。',
+    read_source_reader='页面无法直接打开，因此通过文本读取器读取。',
+    read_source_browser='页面需要浏览器渲染，因此按该方式读取。',
+    read_when='读取于 {when}。',
+    read_check='该行就是据此得出的。如果标题不是你要的商品，请粘贴页面上的标题，会重新读取。',
+    read_url='页面本身',
+))
