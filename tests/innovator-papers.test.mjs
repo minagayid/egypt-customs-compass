@@ -201,7 +201,7 @@ test('a page carries each source own total and its own status; a failure never r
   assert.deepEqual(data.patents, {
     status: 'not_searched',
     reason: 'no_keyless_patent_topic_source',
-    note: 'Patent coverage is the one thing this page cannot get without a key: no free source will search patents by topic. These results are open publication data: Crossref, OpenAlex, arXiv and DataCite.',
+    note: 'Patent coverage is the one thing this page cannot get without a key: the free patent register needs a registered key, and this page does not have one yet. These results are open publication data: Crossref, OpenAlex, arXiv and DataCite.',
   });
 
   const partial = await searchPapers(validatePaperSearch({ query: 'solar' }), async (url) => {
