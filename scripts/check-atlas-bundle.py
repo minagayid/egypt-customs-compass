@@ -12,6 +12,7 @@ from sys import argv
 from zipfile import ZipFile
 import json
 import csv
+import hashlib
 from io import StringIO
 
 LOCALES = ("en", "ar", "es", "de", "fr", "ru", "hi", "zh-hans")
@@ -258,7 +259,30 @@ with ZipFile(argv[1]) as bundle:
             root = locale + private + "/"
             must(not any(p.startswith(root) for p in names), "Retired content leaked: " + root)
             must(redirected("/" + root), "Retired route missing redirect: " + root)
-    must(not any(p.lower().endswith(".apk") for p in names), "Unverified review APK leaked into the public ZIP")
+    # An APK may ship, and only the one this bundle declares: its size and SHA-256 have
+    # to match site/install/releases.json, and assetlinks.json has to name the package.
+    # The rule used to refuse every APK, which blocked the install the site offers
+    # instead of catching the leak it was written for.
+    releases = json.loads(read("install/releases.json"))
+    links = json.loads(read(".well-known/assetlinks.json"))
+    packages = {l["target"]["package_name"] for l in links}
+    declared = {row["filename"]: row for row in releases.values()}
+    for name in names:
+        if not name.lower().endswith(".apk"):
+            continue
+        base = name.rsplit("/", 1)[-1]
+        must(base in declared, "An APK shipped that releases.json does not declare: " + name)
+        blob = bundle.read(name)
+        row = declared[base]
+        must(len(blob) == row["bytes"], "Shipped APK size does not match releases.json: " + name)
+        must(hashlib.sha256(blob).hexdigest() == row["sha256"],
+             "Shipped APK hash does not match releases.json: " + name)
+        app = None
+        for key, row in releases.items():
+            if row["filename"] == base:
+                app = key
+        must(app is not None and any(p.endswith("." + app) for p in packages),
+             "No assetlinks entry covers the shipped APK: " + name)
 
     # Reference data exports stay intact.
     for slug in PROJECTS:

@@ -287,9 +287,9 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # signed with, and a plain download index.
     make_install_assets = import_module('build-install').make_install_assets
     make_site_install_assets = import_module('build-install').make_site_install_assets
-    for name, content in sorted(make_install_assets(root / 'site' / 'install').items()):
+    for name, content in sorted(make_install_assets(root / 'site' / 'install', publish_apk=True).items()):
         z.writestr(name, content)
-    for name, content in sorted(make_site_install_assets(root).items()):
+    for name, content in sorted(make_site_install_assets(root, publish_apk=True).items()):
         z.writestr(name, content)
 
     # The HomzDoctor case service pages and the ProCAD scan page: committed
