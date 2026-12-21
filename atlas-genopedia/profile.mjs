@@ -422,7 +422,15 @@ function sequencePanel(){
 }
 function propertyTermLine(term){
   const link=/^GO:\d{7}$/.test(term.id)?anchor(`https://www.ebi.ac.uk/QuickGO/term/${term.id}`,code(term.id)):code(term.id);
-  return el('p',{class:'property-term'},el('strong',{},term.name),' · ',link,term.aspect?` · ${term.aspect}`:null);
+  const line=el('p',{class:'property-term'},el('strong',{},term.name),' · ',link,term.aspect?` · ${term.aspect}`:null);
+  const alternatives=Array.isArray(term.alternatives)?term.alternatives.filter(a=>a&&a.name):[];
+  if(!alternatives.length)return line;
+  const row=el('div',{class:'term-alternatives'},el('span',{class:'note'},val('propClosest')),alternatives.map(a=>{
+    const button=el('button',{type:'button'},a.name);
+    button.onclick=()=>{void search(a.name);};
+    return button;
+  }));
+  return [line,row];
 }
 function propertySection(){
   if(property.phase==='idle')return null;
