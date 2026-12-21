@@ -30,7 +30,7 @@ export async function onRequestPost({ request, env }) {
     }
     return new Response(JSON.stringify({
       signed_in: true, tenant: tenant.id, email: user.email, name: user.name, org: user.org || '',
-      member_since: membership.joined_at,
+      role: membership.role || 'member', member_since: membership.joined_at,
     }), {
       status: 200,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': await issueSession(env, user, tenant.id) },
