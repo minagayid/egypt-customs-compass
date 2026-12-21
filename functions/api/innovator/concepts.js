@@ -110,6 +110,12 @@ export const onRequestPost = async ({ request, env }) => {
   let raw;
   let modelUsed = '';
   const attempts = [];
+  /* The retrieved text of each record, so a named element can be checked against
+     what the record actually says rather than taken on the model's word. Built
+     before the chain so each model's answer can be judged as it arrives. */
+  const texts = new Map(readable.map((s) => [`doi:${s.doi}`, s.text || '']));
+  const allowedIds = withText.map((i) => i.id);
+  let parsed = null;
   const chainStart = Date.now();
   let first = true;
   for (const model of CONCEPT_MODELS) {
@@ -126,8 +132,17 @@ export const onRequestPost = async ({ request, env }) => {
         }),
       ]);
       const text = out && out.response !== undefined ? out.response : out;
-      if (String(text || '').trim()) { raw = text; modelUsed = model; attempts.push({ model, state: 'answered' }); break; }
-      attempts.push({ model, state: 'empty' });
+      if (!String(text || '').trim()) { attempts.push({ model, state: 'empty' }); continue; }
+      /* An answer of {"concepts":[]} is not an answer. The flash model returns one
+         every time on short records, so the chain moves on to the next model
+         instead of stopping at the first reply that parses. */
+      const tried = parseConcepts(text, allowedIds, texts);
+      if ((tried.concepts || []).length) {
+        raw = text; modelUsed = model; parsed = tried;
+        attempts.push({ model, state: 'answered', written: tried.written || 0, kept: tried.concepts.length });
+        break;
+      }
+      attempts.push({ model, state: 'no_concepts', written: tried.written || 0 });
     } catch (error) {
       attempts.push({ model, state: (error && error.reason) || 'failed' });
     }
@@ -143,10 +158,7 @@ export const onRequestPost = async ({ request, env }) => {
     }, 502);
   }
 
-  // The retrieved text of each record, so a named element can be checked against
-  // what the record actually says rather than taken on the model's word.
-  const texts = new Map(readable.map((s) => [`doi:${s.doi}`, s.text || '']));
-  let parsed = parseConcepts(raw, withText.map((i) => i.id), texts);
+  if (!parsed) parsed = parseConcepts(raw, allowedIds, texts);
 
   /* The citation rule stays. What changes is that the pipeline gives itself one
      more chance, with the ticked ids named, before it tells a person no. */
