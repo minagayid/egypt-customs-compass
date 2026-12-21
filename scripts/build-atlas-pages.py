@@ -358,11 +358,6 @@ def demo_customs(t, lang):
     </dl>
     <p class="status" id="cc-r-links" style="margin-top:10px"></p>
     <p class="hint" id="cc-r-coverage" style="margin-top:6px"></p>
-    <div id="cc-pref" hidden style="margin-top:12px">
-      <button type="button" class="link" id="cc-pref-load">{t['pref_show']}</button>
-      <p class="status" id="cc-pref-status" role="status" aria-live="polite"></p>
-      <ul class="dlog" id="cc-pref-list"></ul>
-    </div>
     <div id="cc-components" hidden style="margin-top:12px">
       <h4 style="margin:0 0 6px">{t['comp_title']}</h4>
       <ul class="dlog" id="cc-components-list"></ul>
@@ -2622,49 +2617,6 @@ _MARKET_SEARCH_NOTE = {
     'hi': 'इस बाज़ार का टैरिफ़ अंग्रेज़ी में छपता है। कोड से खोज सटीक है। शब्दों से खोज सिर्फ़ टैरिफ़ के अपने अंग्रेज़ी शब्दों को पढ़ती है, इसलिए जो शब्द टैरिफ़ में नहीं छपा वह यहाँ कुछ नहीं ढूँढेगा।',
     'zh-hans': '本市场的税则用英文发布。按编码搜索是精确的。按词语搜索只读取税则本身的英文表述，因此税则未印出的词在这里搜不到任何结果。',
 }
-_PREF_COPY = {
-    'pref_show': {
-        'en': 'Rates by origin', 'ar': 'الأسعار حسب المنشأ',
-        'es': 'Tipos por origen', 'de': 'Sätze nach Ursprung',
-        'fr': 'Taux par origine', 'ru': 'Ставки по происхождению',
-        'hi': 'मूल के अनुसार दरें', 'zh-hans': '按原产地查看税率'},
-    'pref_loading': {
-        'en': 'Reading the rates by origin…', 'ar': 'بقرا الأسعار حسب المنشأ…',
-        'es': 'Leyendo los tipos por origen…', 'de': 'Sätze nach Ursprung werden gelesen…',
-        'fr': 'Lecture des taux par origine…', 'ru': 'Читаю ставки по происхождению…',
-        'hi': 'मूल के अनुसार दरें पढ़ी जा रही हैं…', 'zh-hans': '正在读取按原产地的税率…'},
-    'pref_count': {
-        'en': '{n} rates under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.',
-        'ar': '{n} سعر باتفاقية على البند ده. السعر التفضيلي ما ينفعش غير بإثبات المنشأ، وإلى أن يثبت السعر العادي هو المعمول به.',
-        'es': '{n} tipos bajo un acuerdo para esta línea. El tipo preferencial solo se aplica con prueba de origen; hasta entonces rige el tipo ordinario.',
-        'de': '{n} Sätze unter einem Abkommen für diese Tariflinie. Ein Vorzugssatz gilt nur mit Ursprungsnachweis; bis dahin gilt der ordentliche Satz.',
-        'fr': '{n} taux au titre d’un accord pour cette ligne. Le taux préférentiel ne s’applique qu’avec la preuve de l’origine ; jusque-là, c’est le taux ordinaire qui s’applique.',
-        'ru': '{n} ставок по соглашению для этой линии. Преференциальная ставка применяется только при подтверждении происхождения; до этого действует обычная ставка.',
-        'hi': 'इस पंक्ति के लिए किसी समझौते के तहत {n} दरें। तरजीही दर केवल मूल के प्रमाण के साथ लागू होती है; तब तक सामान्य दर ही मान्य है।',
-        'zh-hans': '该税目在协定下有 {n} 项税率。优惠税率须有原产地证明才适用；在此之前以普通税率为准。'},
-    'pref_none': {
-        'en': 'This line prints no rate under an agreement.', 'ar': 'البند ده ما عليهوش سعر باتفاقية.',
-        'es': 'Esta línea no publica ningún tipo bajo acuerdo.', 'de': 'Diese Tariflinie nennt keinen Satz unter einem Abkommen.',
-        'fr': 'Cette ligne ne prévoit aucun taux au titre d’un accord.', 'ru': 'Для этой линии ставок по соглашению не опубликовано.',
-        'hi': 'इस पंक्ति पर किसी समझौते के तहत कोई दर नहीं छपी है।', 'zh-hans': '该税目未印出任何协定税率。'},
-    'pref_failed': {
-        'en': 'The rates by origin could not be read. The ordinary rate above stands.',
-        'ar': 'الأسعار حسب المنشأ ما اتقرتش. السعر العادي اللي فوق هو المعمول به.',
-        'es': 'No se pudieron leer los tipos por origen. Sigue vigente el tipo ordinario de arriba.',
-        'de': 'Die Sätze nach Ursprung konnten nicht gelesen werden. Es gilt der ordentliche Satz oben.',
-        'fr': 'Les taux par origine n’ont pas pu être lus. Le taux ordinaire ci-dessus reste applicable.',
-        'ru': 'Не удалось прочитать ставки по происхождению. Выше действует обычная ставка.',
-        'hi': 'मूल के अनुसार दरें नहीं पढ़ी जा सकीं। ऊपर दी सामान्य दर ही मान्य है।',
-        'zh-hans': '无法读取按原产地的税率。以上普通税率仍然适用。'},
-}
-for _p in PROJECTS:
-    if _p['key'] != 'customs':
-        continue
-    for _key, _texts in _PREF_COPY.items():
-        for _lang, _text in _texts.items():
-            _p[_lang]['t'][_key] = _text
-            I18N['customs'].setdefault(_lang, {})[_key] = _text
-
 for _p in PROJECTS:
     if _p['key'] != 'customs':
         continue
