@@ -213,6 +213,46 @@ export function wordMatches(hay, needle) {
   return false;
 }
 
+/* A symptom a person has just denied is not a symptom. "No chest pain" matched the chest-pain
+   pattern and told the reader to seek urgent care for something they said they do not have,
+   which is the fastest way to teach somebody to ignore the banner.
+
+   The check is deliberately narrow. A negator counts only when it sits immediately before the
+   phrase, or one word before through a short list of fillers ("any", "signs of", "history of",
+   "عندي"). Anything further back is treated as unrelated, so "not sure but chest pain" still
+   fires. A sentence that mentions the symptom twice, once denied and once not, fires: a false
+   alarm is safer than a missed one, and only the positive mention has to survive. */
+const NEGATORS = new Set(['no', 'not', 'without', 'denies', 'denied', 'never', 'none', 'مش', 'مفيش', 'بدون', 'بلا', 'نفي', 'معدش']);
+const NEGATOR_PAIRS = [['من', 'غير'], ['لا', 'يوجد'], ['free', 'of'], ['ruled', 'out'], ['never', 'had'], ['no', 'signs'], ['no', 'evidence'], ['no', 'history'], ['لا', 'يوجد']];
+const FILLERS = new Set(['any', 'signs', 'sign', 'symptoms', 'symptom', 'evidence', 'history', 'of', 'عندي', 'عندى', 'فيه', 'اي']);
+
+const CONTRAST = new Set(['but', 'however', 'although', 'though', 'except', 'بس', 'لكن', 'الا', 'إلا']);
+const NEGATOR_AFTER = [['ruled', 'out'], ['نفي'], ['excluded'], ['negative'], ['مش', 'موجود']];
+
+/* Scoped like a reader scopes it: a negator reaches forward through the rest of its clause and
+   stops at a contrast word. "Denies chest pain and shortness of breath" denies both; "not sure
+   what it is, but chest pain" denies nothing after the but. A phrase can also be denied from
+   behind - "chest pain ruled out". */
+function negatedAt(tokens, start, length = 1) {
+  for (const pair of NEGATOR_AFTER) {
+    const at = start + length;
+    if (at + pair.length > tokens.length) continue;
+    if (pair.every((w, i) => wordMatches(tokens[at + i], w))) return true;
+  }
+  for (let back = 1; back <= 6; back++) {
+    const at = start - back;
+    if (at < 0) break;
+    if (CONTRAST.has(tokens[at])) return false;
+    if (NEGATORS.has(tokens[at])) return true;
+    for (const pair of NEGATOR_PAIRS) {
+      const pAt = at - pair.length + 1;
+      if (pAt < 0) continue;
+      if (pair.every((w, i) => wordMatches(tokens[pAt + i], w))) return true;
+    }
+  }
+  return false;
+}
+
 function phraseMatches(tokens, phrase) {
   if (!phrase.length) return false;
   for (let start = 0; start + phrase.length <= tokens.length; start++) {
@@ -220,7 +260,7 @@ function phraseMatches(tokens, phrase) {
     for (let i = 0; i < phrase.length; i++) {
       if (!wordMatches(tokens[start + i], phrase[i])) { hit = false; break; }
     }
-    if (hit) return true;
+    if (hit && !negatedAt(tokens, start, phrase.length)) return true;
   }
   return false;
 }
@@ -288,8 +328,11 @@ export function screen(text, options = {}) {
 
   // The infant rule needs the age band, so it cannot live in the table above.
   const band = String(options.age || '');
-  if (band === '0-1' && /(سخونيه|سخونه|حراره|حمي|fever)/.test(haystack)) {
-    matches.push({ id: 'infant-fever', level: 'urgent', phrase: 'fever in a baby under one', ar: 'سخونية في طفل تحت سنة', en: 'fever in a baby under one' });
+  if (band === '0-1') {
+    const fever = words.findIndex((w) => /^(سخونيه|سخونه|حراره|حمي|fever|temperature)$/.test(w));
+    if (fever >= 0 && !negatedAt(words, fever)) {
+      matches.push({ id: 'infant-fever', level: 'urgent', phrase: 'fever in a baby under one', ar: 'سخونية في طفل تحت سنة', en: 'fever in a baby under one' });
+    }
   }
 
   const level = matches.some((m) => m.level === 'emergency') ? 'emergency'
