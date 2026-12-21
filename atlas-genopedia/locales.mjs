@@ -242,3 +242,29 @@ const seqTextCopy={
  'zh-hans':'这看起来是文本，不是序列：其中有空格，且词不是粘贴序列那样的等长区块。请粘贴核苷酸或蛋白质序列，或在 UniProt 中搜索这段文本。',
 };
 for(const [locale,row] of Object.entries(seqTextCopy))copy[locale].seqLooksLikeText=row;
+
+const researchCopy={
+ en:['9,198 held-out transcripts, split by gene so no gene appears in both halves. The leaky split’s 0.8815 is not quoted.','Reproduction: Kaggle kernel minagayid/genopedia-coding-status-cnn-refseq-grch38; a CPU re-run of the published checkpoint matched AUROC 0.84912.','Reference lookup does not use this model.'],
+ ar:['9,198 نسخة محجوزة، مقسومة حسب الجين بحيث لا يظهر جين في النصفين. نسبة 0.8815 من التقسيم المتسرّب غير مذكورة.','إعادة الإنتاج: نواة Kaggle بالاسم minagayid/genopedia-coding-status-cnn-refseq-grch38؛ إعادة تشغيل على المعالج للنموذج المنشور طابقت AUROC 0.84912.','البحث المرجعي لا يستخدم هذا النموذج.'],
+ fr:['9 198 transcrits mis de côté, séparés par gène afin qu’aucun gène ne figure dans les deux moitiés. Le 0,8815 de la séparation fuyante n’est pas cité.','Reproduction : notebook Kaggle minagayid/genopedia-coding-status-cnn-refseq-grch38 ; une réexécution sur processeur du point de contrôle publié retrouve AUROC 0,84912.','La recherche de références n’utilise pas ce modèle.'],
+ es:['9.198 transcritos reservados, separados por gen para que ningún gen aparezca en ambas mitades. El 0,8815 de la partición con fuga no se cita.','Reproducción: cuaderno de Kaggle minagayid/genopedia-coding-status-cnn-refseq-grch38; una reejecución en CPU del punto de control publicado reproduce AUROC 0,84912.','La consulta de referencias no usa este modelo.'],
+ de:['9.198 zurückgehaltene Transkripte, nach Gen getrennt, sodass kein Gen in beiden Hälften vorkommt. Die 0,8815 der undichten Teilung wird nicht zitiert.','Reproduktion: Kaggle-Notebook minagayid/genopedia-coding-status-cnn-refseq-grch38; ein CPU-Lauf des veröffentlichten Checkpoints erreicht AUROC 0,84912.','Die Referenzsuche nutzt dieses Modell nicht.'],
+ ru:['9 198 отложенных транскриптов, разделённых по генам так, что ни один ген не встречается в обеих половинах. Значение 0,8815 из «протекающего» разбиения не приводится.','Воспроизведение: блокнот Kaggle minagayid/genopedia-coding-status-cnn-refseq-grch38; повторный запуск опубликованного чекпоинта на CPU даёт AUROC 0,84912.','Поиск по справочнику не использует эту модель.'],
+ hi:['9,198 आरक्षित ट्रांसक्रिप्ट, जीन के अनुसार विभाजित ताकि कोई जीन दोनों हिस्सों में न आए। लीकी विभाजन का 0.8815 नहीं दिया गया है।','पुनरुत्पादन: Kaggle नोटबुक minagayid/genopedia-coding-status-cnn-refseq-grch38; प्रकाशित चेकपॉइंट का CPU पुनः-रन AUROC 0.84912 देता है।','संदर्भ खोज इस मॉडल का उपयोग नहीं करती।'],
+ 'zh-hans':['9,198 条留出转录本，按基因划分，任一基因不会同时出现在两半中。泄漏划分的 0.8815 不予引用。','复现：Kaggle 笔记本 minagayid/genopedia-coding-status-cnn-refseq-grch38；已发布检查点在 CPU 上复跑得到 AUROC 0.84912。','参考资料查询不使用此模型。'],
+};
+for(const [locale,row] of Object.entries(researchCopy)){
+  [copy[locale].researchMethod,copy[locale].researchKernel,copy[locale].researchNotUsed]=row;
+}
+
+const researchBaselineCopy={
+ en:'Length + GC baseline',
+ ar:'خط أساس الطول مع GC',
+ fr:'Référence longueur + GC',
+ es:'Referencia longitud + GC',
+ de:'Referenz Länge + GC',
+ ru:'Базовая модель: длина + GC',
+ hi:'लंबाई + GC आधार',
+ 'zh-hans':'长度 + GC 基线',
+};
+for(const [locale,row] of Object.entries(researchBaselineCopy))copy[locale].researchBaselineLengthGC=row;

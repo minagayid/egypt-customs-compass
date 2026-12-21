@@ -326,7 +326,10 @@ function proteinView(p){
     p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p.id,{geneId:p.geneId,genes:p.genes}));
 }
 function research(){
-  const body=section(val('research'),note(val('researchInfo'),'muted'),note(val('researchEvidencePending')),note(val('limit')));
+  const score=(label,value)=>el('div',{class:'research-score'},el('span',{},label),el('strong',{},code(value)));
+  const table=el('div',{class:'research-scores'},el('p',{class:'research-caption'},val('tested')),
+    score(val('classifier'),'0.849'),score(val('baseline'),'0.804'),score(val('researchBaselineLengthGC'),'0.755'));
+  const body=section(val('research'),note(val('researchInfo'),'muted'),table,note(val('researchMethod')),note(val('researchKernel')),note(val('researchNotUsed')),note(val('limit')));
   body.classList.add('research');return body;
 }
 function sequenceGuess(text){
