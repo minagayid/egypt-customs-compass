@@ -449,6 +449,11 @@ function uploadScan(ref,token,file,sent){
 }
 
 function sendCase(){
+ // One press, one case. The button is shut while the case is in flight, because a second
+ // press used to record a second version of the same case.
+ var issueBtn=document.getElementById('lo-issue');
+ if(issueBtn&&issueBtn.disabled)return;
+ if(issueBtn){issueBtn.disabled=true;issueBtn.setAttribute('aria-disabled','true')}
  var sent=document.getElementById('lo-sent'),inv=document.getElementById('lo-invite');
  if(sent){sent.textContent=lt('lo_sending');sent.className='d-meta'}
  var o=st.order;
@@ -460,6 +465,8 @@ function sendCase(){
    var b=got.body||{};
    if(!got.ok||!b.ok){
     if(sent){sent.textContent=lt('lo_sent_fail',{why:b.message||b.code||''});sent.className='d-w'}
+    var again=document.getElementById('lo-issue');
+    if(again){again.disabled=false;again.setAttribute('aria-disabled','false')}
     return;
    }
    st.order.reference=b.reference;saveCase();
@@ -481,6 +488,8 @@ function sendCase(){
   })
   .catch(function(){
    if(sent){sent.textContent=lt('lo_sent_fail',{why:'network'});sent.className='d-w'}
+   var again=document.getElementById('lo-issue');
+   if(again){again.disabled=false;again.setAttribute('aria-disabled','false')}
   });
 }
 
