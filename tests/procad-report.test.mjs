@@ -87,6 +87,9 @@ test('the report says what the geometry is and what it is not', () => {
   assert.ok(text.includes('nothing about this patient'));
   assert.ok(text.includes('cc by-nc-sa 4.0'));
   assert.equal(r.generated_at, '2026-12-22T01:00:00.000Z');
+  assert.equal(r.page, 'https://atlasworkbench.pages.dev/procad/scan/');
+  const localized = buildReport({ geometry: g, views: [], at: '2026-12-22T01:00:00.000Z', page: 'https://atlasworkbench.pages.dev/ar/procad/scan/' });
+  assert.equal(localized.page, 'https://atlasworkbench.pages.dev/ar/procad/scan/');
 });
 
 test('the downloadable report is self-contained and escapes what it prints', () => {

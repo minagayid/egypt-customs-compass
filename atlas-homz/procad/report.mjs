@@ -239,7 +239,7 @@ export function buildReport(input) {
   return {
     report_version: REPORT_VERSION,
     tool: TOOL,
-    page: PAGE,
+    page: input.page || PAGE,
     generated_at: at.toISOString(),
     subject: {
       tooth_recorded: tooth || null,

@@ -504,6 +504,7 @@ $('pc-run').addEventListener('click', async () => {
           { slot: 'C', name: run.c.name, width: run.c.width, height: run.c.height, angle_deg: run.angleC, sha256: run.c.sha256 },
         ],
         input_source: run.source === 'sample' ? 'bundled_acta_direct' : 'user_selected',
+        page: location.origin + location.pathname,
         crop_pixels: PIXELS,
         weights_sha256: checkpoint.weights_sha256,
         metadata_sha256: checkpoint.metadata_sha256,
