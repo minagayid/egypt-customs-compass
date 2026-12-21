@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  failureMessage, failureStatus, groqReady, providersReady, runChain,
+  failureMessage, failureStatus, groqReady, providerReady, providersReady, runChain,
 } from '../functions/_lib/innovator-provider.mjs';
 
 const KEY = 'gsk_test_key_1234567890abcdef';
@@ -25,6 +25,7 @@ function recorder(handler, aiHandler) {
   };
   const env = { GROQ_API_KEY: KEY };
   if (aiHandler) {
+    env.WORKERS_AI_ENABLED = 'true';
     env.AI = { run: async (model, inputs, options) => { calls.push({ model, inputs, options }); return aiHandler(calls.length, inputs); } };
   }
   return { env, calls, restore: () => { globalThis.fetch = original; } };
@@ -53,6 +54,15 @@ test('a json_object hint is not sent when the messages never mention JSON', asyn
     await runChain(rec.env, [{ role: 'user', content: 'say hello' }], { jsonMode: true });
     assert.equal(rec.calls[0].body.response_format, undefined);
   } finally { rec.restore(); }
+});
+
+test('Workers AI is off unless the deployment turns it on', () => {
+  const binding = { AI: { run: async () => ({ response: '{}' }) } };
+  assert.equal(providersReady(binding).includes('workers-ai'), false, 'a binding alone is not permission');
+  assert.deepEqual(providersReady(binding), []);
+  assert.equal(providerReady(binding), false, 'nothing to call means the route says so');
+  assert.equal(providersReady({ ...binding, WORKERS_AI_ENABLED: 'true' }).includes('workers-ai'), true);
+  assert.equal(providersReady({ ...binding, WORKERS_AI_ENABLED: 'false' }).includes('workers-ai'), false);
 });
 
 test('a quota wall on Groq hands over to Workers AI and both attempts are recorded', async () => {

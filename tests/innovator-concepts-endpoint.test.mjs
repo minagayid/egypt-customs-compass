@@ -48,7 +48,7 @@ test('nothing readable in the selection is refused, not answered from titles', a
     ? Response.json({ resultList: { result: [] } })
     : Response.json({ id: 'https://openalex.org/W2', abstract_inverted_index: null, best_oa_location: null }));
   try {
-    const res = await onRequestPost({ request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }), env: { AI: { run: async () => ({ response: '{}' }) } } });
+    const res = await onRequestPost({ request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }), env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ response: '{}' }) } } });
     assert.equal(res.status, 422);
     const body = await res.json();
     assert.equal(body.reason, 'no_open_text');
@@ -77,6 +77,7 @@ test('a sourced concept set comes back with its sources and its labels', async (
   const original = globalThis.fetch;
   globalThis.fetch = abstractOnly;
   const env = {
+    WORKERS_AI_ENABLED: 'true',
     AI: {
       run: async () => ({
         response: JSON.stringify({ concepts: [concept, { ...concept, basedOn: ['doi:10.1000/a'] }, { ...concept }] }),
@@ -102,7 +103,7 @@ test('an unsourced model answer is a refusal, and a model error is reported as o
   try {
     const refused = await onRequestPost({
       request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }),
-      env: { AI: { run: async () => ({ response: JSON.stringify({ concepts: [{ ...concept, basedOn: [] }, concept, concept] }) }) } },
+      env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ response: JSON.stringify({ concepts: [{ ...concept, basedOn: [] }, concept, concept] }) }) } },
     });
     /* One concept passed every guard and the two repeats were dropped as
        near-duplicates. What survived is shown with a plain count instead of being
@@ -117,7 +118,7 @@ test('an unsourced model answer is a refusal, and a model error is reported as o
 
     const broken = await onRequestPost({
       request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }),
-      env: { AI: { run: async () => { throw new Error('model down'); } } },
+      env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => { throw new Error('model down'); } } },
     });
     assert.equal(broken.status, 502);
     assert.equal((await broken.json()).error, 'model_failed');
@@ -136,6 +137,7 @@ test('a ticked record with no readable text is named as unused, not left out sil
     return abstractOnly(url);
   };
   const env = {
+    WORKERS_AI_ENABLED: 'true',
     AI: { run: async () => ({ response: JSON.stringify({ concepts: [concept, concept, concept] }) }) },
   };
   try {
@@ -161,7 +163,7 @@ test('nothing that survives every guard is still a refusal, not an empty 200', a
   try {
     const res = await onRequestPost({
       request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }),
-      env: { AI: { run: async () => ({ response: JSON.stringify({ concepts: [unsourced, unsourced, unsourced] }) }) } },
+      env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ response: JSON.stringify({ concepts: [unsourced, unsourced, unsourced] }) }) } },
     });
     assert.equal(res.status, 422);
     const body = await res.json();
@@ -192,7 +194,7 @@ test('a rejected element is named in the retry, not just the rule that rejected 
   ];
   const invented = { ...concept, title: 'Robot arm', takenFrom: [{ id: 'doi:10.1000/a', element: 'cleaning robot' }] };
   const seen = [];
-  const env = { AI: { run: async (model, opts) => {
+  const env = { WORKERS_AI_ENABLED: 'true', AI: { run: async (model, opts) => {
     seen.push(opts);
     return { response: JSON.stringify({ concepts: seen.length === 1 ? [invented] : good }) };
   } } };

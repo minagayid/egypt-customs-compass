@@ -108,7 +108,7 @@ test('a revision carries the written invention and changes only what was asked',
 test('the endpoint revises and returns the whole changed invention', async () => {
   const res = await onRequestPost({
     request: post({ mode: 'revise', messages: [{ role: 'user', content: 'make the chimney taller' }], invention }),
-    env: { AI: { run: async () => ({ response: JSON.stringify({ ...invention, changed: ['chimney taller'] }) }) } },
+    env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ response: JSON.stringify({ ...invention, changed: ['chimney taller'] }) }) } },
   });
   assert.equal(res.status, 200);
   const body = await res.json();
@@ -125,7 +125,7 @@ test('the endpoint refuses a bad body, refuses without the binding, and answers 
 
   const answered = await onRequestPost({
     request: post({ messages: [{ role: 'user', content: 'I want to dry mangoes with the sun' }] }),
-    env: { AI: { run: async () => ({ response: JSON.stringify(turn) }) } },
+    env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ response: JSON.stringify(turn) }) } },
   });
   assert.equal(answered.status, 200);
   const body = await answered.json();
@@ -134,7 +134,7 @@ test('the endpoint refuses a bad body, refuses without the binding, and answers 
 
   const composed = await onRequestPost({
     request: post({ mode: 'compose', messages: [{ role: 'user', content: 'a solar dryer' }] }),
-    env: { AI: { run: async () => ({ response: JSON.stringify(invention) }) } },
+    env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ response: JSON.stringify(invention) }) } },
   });
   assert.equal(composed.status, 200);
   assert.equal((await composed.json()).title, 'Cabinet solar dryer');
@@ -146,6 +146,7 @@ test('a short first answer is asked for again before the whole invention is refu
   const res = await onRequestPost({
     request: post({ mode: 'compose', messages: [{ role: 'user', content: 'a solar dryer' }] }),
     env: {
+      WORKERS_AI_ENABLED: 'true',
       AI: {
         run: async () => {
           calls += 1;
@@ -163,7 +164,7 @@ test('two short answers are refused with the counts that were short', async () =
   const short = { title: 'Cabinet dryer', summary: 'A box.', parts: [{ name: 'box' }], assembly: ['build it'], use: 'drying' };
   const res = await onRequestPost({
     request: post({ mode: 'compose', messages: [{ role: 'user', content: 'a solar dryer' }] }),
-    env: { AI: { run: async () => ({ response: JSON.stringify(short) }) } },
+    env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ response: JSON.stringify(short) }) } },
   });
   assert.equal(res.status, 422);
   const body = await res.json();
@@ -173,7 +174,7 @@ test('two short answers are refused with the counts that were short', async () =
 });
 
 test('the whole invention comes back for a normal, a long and an Arabic brief', async () => {
-  const env = { AI: { run: async () => ({ response: JSON.stringify(invention) }) } };
+  const env = { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ response: JSON.stringify(invention) }) } };
   const briefs = {
     normal: 'A passive cooling panel for a dental clinic in Cairo, from fired clay and a water channel.',
     long: 'A passive cooling panel for a dental clinic in Cairo. '.repeat(40),

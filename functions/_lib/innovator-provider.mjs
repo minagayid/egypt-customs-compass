@@ -72,8 +72,15 @@ export function groqReady(env) {
   return Boolean(env && typeof env[GROQ.envKey] === 'string' && env[GROQ.envKey].trim().length > MIN_KEY);
 }
 
+/* Off unless the deployment sets WORKERS_AI_ENABLED=true. Switched off on
+   21 December 2026 while the account's plan is checked; Groq is free and stays
+   first, so concepts and talk keep working on it alone. */
+export function workersEnabled(env) {
+  return String(env && env.WORKERS_AI_ENABLED || '').trim().toLowerCase() === 'true';
+}
+
 export function workersReady(env) {
-  return Boolean(env && env.AI && typeof env.AI.run === 'function');
+  return workersEnabled(env) && Boolean(env && env.AI && typeof env.AI.run === 'function');
 }
 
 /** Which providers this deployment can call, in the order they are tried. */

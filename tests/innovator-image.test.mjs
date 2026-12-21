@@ -21,7 +21,7 @@ test('the seed is stable for the same concept', () => {
 
 test('with the binding, the image comes back as a data URI from the model', async () => {
   const seen = [];
-  const env = { AI: { run: async (model, input) => { seen.push([model, input]); return { image: 'A'.repeat(800) }; } } };
+  const env = { WORKERS_AI_ENABLED: 'true', AI: { run: async (model, input) => { seen.push([model, input]); return { image: 'A'.repeat(800) }; } } };
   const out = await generateImage({ prompt: 'a rail with a brush on it, plain background', seed: 5 }, env);
   assert.equal(out.kind, 'workers_ai');
   assert.match(out.dataUrl, /^data:image\/jpeg;base64,A+/);
@@ -41,18 +41,18 @@ test('without the binding no URL containing the prompt is returned', async () =>
 });
 
 test('failed image calls keep the schematic with the reason and no external URL', async () => {
-  const used = { AI: { run: async () => { throw new Error('daily allocation of 10000 neurons exceeded'); } } };
+  const used = { WORKERS_AI_ENABLED: 'true', AI: { run: async () => { throw new Error('daily allocation of 10000 neurons exceeded'); } } };
   const out = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, used);
   assert.equal(out.kind, 'none');
   assert.equal(out.reason, 'allowance_used');
 
-  const broken = { AI: { run: async () => { throw new Error('upstream 500'); } } };
+  const broken = { WORKERS_AI_ENABLED: 'true', AI: { run: async () => { throw new Error('upstream 500'); } } };
   const bad = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, broken);
   assert.equal(bad.kind, 'none');
   assert.equal(bad.reason, 'model_failed');
   assert.equal('url' in bad, false);
 
-  const empty = { AI: { run: async () => ({}) } };
+  const empty = { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({}) } };
   const blank = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, empty);
   assert.equal(blank.kind, 'none');
   assert.equal(blank.reason, 'empty_image');
@@ -67,7 +67,7 @@ test('the route refuses anything but a concept and labels what it returns', asyn
   assert.equal((await onRequestPost({ request: post({ brief: 'x' }), env: {} })).status, 400);
   assert.equal((await onRequestPost({ request: post({ concept: { title: 'x' } }), env: {} })).status, 400);
 
-  const res = await onRequestPost({ request: post({ concept }), env: { AI: { run: async () => ({ image: 'B'.repeat(900) }) } } });
+  const res = await onRequestPost({ request: post({ concept }), env: { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({ image: 'B'.repeat(900) }) } } });
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.kind, 'workers_ai');
