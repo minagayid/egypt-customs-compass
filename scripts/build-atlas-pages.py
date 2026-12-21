@@ -1710,6 +1710,10 @@ def project_page(lang, p):
         cta = (f'<div class="actions" style="margin-top:16px">'
                f'<a class="btn" href="#pc-inspector">{mesh}</a>'
                f'<a class="btn ghost" href="{pre}/procad/scan/">{research}</a></div>')
+    # The homzdoctor lede is the public-demo notice, printed under the heading, so About
+    # does not print the same sentence again; every other project keeps its paragraph.
+    about_lead = ('' if p['key'] == 'homzdoctor'
+                  else f'<p class="sub" style="margin-top:12px">{d["lede"]}</p>')
     body = f'''<div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">{d['eyebrow']}</p>
@@ -1721,7 +1725,7 @@ def project_page(lang, p):
 <section class="tool-wrap">{demo}</section>
 <section class="band" style="padding-top:18px">
   <details class="about"><summary>{NAV[lang]['about']}</summary><div class="about-body">
-    <p class="sub" style="margin-top:12px">{d['lede']}</p>
+    {about_lead}
     {notes}
   </div></details>
   <p class="backlink"><a class="textlink" href="{pre}/">{NAV[lang]['back']}</a></p>
@@ -2407,7 +2411,12 @@ for _p in PROJECTS:
     for _code in LANGS:
         _label, _notice, _privacy = PUBLIC_DEMO[_code]
         _project = _p[_code]
-        _project.update(short=_label, eyebrow=_label, lede=_notice, tags=[_label])
+        # The label says once what kind of page this is, as the eyebrow. The lede is the
+        # notice, because a page that asks for health information has to say at the top
+        # that it must be fictional and is not kept. The project's own chips and its own
+        # description stay: writing the label over them printed "Research demo" three
+        # times in four lines with the notice nowhere in sight.
+        _project.update(short=_notice, eyebrow=_label, lede=_notice)
         _notes = _project['notes']
         # The notice is the lede, once. It was also written over the note under the
         # one-field button and over the first item of "What this does", so the same
