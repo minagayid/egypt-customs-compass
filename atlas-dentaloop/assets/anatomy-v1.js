@@ -26,7 +26,7 @@ const COPY = {
     type: 'Tooth', auto: 'Auto', molar: 'Molar', premolar: 'Premolar', anterior: 'Anterior',
     mesial: 'Contact, mesial side', distal: 'Contact, distal side', noneNear: 'none in this scan',
     anatomy: 'Occlusal anatomy', generated: 'generated, not from the scan',
-    dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.',
+    dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.', noSurface: 'This scan has no usable surface: every dimension is zero, so there is nothing to design on. Check that the file is the prepared tooth and not an empty or placeholder mesh.', tooBig: 'That file is larger than 64 MB, which is the most this page reads in the browser. Export the prepared tooth on its own and try again.',
     failed: 'That file could not be read. Export the prepared tooth as STL or OBJ and try again.',
     none: 'No scan yet. Open one, or use the worked example.',
     no3d: 'The 3D view cannot start in this browser, so the crown is not drawn. The design and the STL download still work.',
@@ -44,7 +44,7 @@ const COPY = {
     type: 'السن', auto: 'تلقائي', molar: 'ضرس', premolar: 'ضاحك', anterior: 'أمامي',
     mesial: 'التلامس من الجهة الحوشية', distal: 'التلامس من الجهة الوحشية', noneNear: 'لا يوجد في هذا السكان',
     anatomy: 'تشريح السطح الإطباقي', generated: 'مولَّد، وليس من السكان',
-    dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.',
+    dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.', noSurface: 'السكان ده مفيش فيه سطح صالح: كل المقاسات صفر، فمفيش حاجة تتصمم عليها. اتأكد إن الملف هو السن المحضّر مش ملف فاضي.', tooBig: 'الملف أكبر من 64 ميجابايت، وده أقصى حجم الصفحة بتقراه في المتصفح. صدّر السن المحضّر لوحده وجرب تاني.',
     failed: 'تعذّرت قراءة الملف. صدّر السن المحضّر بصيغة STL أو OBJ وحاول مرة أخرى.',
     none: 'لا يوجد سكان بعد. افتح ملفاً أو استخدم المثال.',
     no3d: 'العرض ثلاثي الأبعاد مش شغال في المتصفح ده، فالتاج مش مرسوم. التصميم وتنزيل STL شغالين زي ما هما.',
@@ -633,6 +633,8 @@ function mount(root) {
 
   /* A result must not outlive the file that produced it. Called before a new file is parsed,
      so a read that fails leaves nothing of the previous crown on screen, numbers included. */
+  const MAX_BYTES = 64 * 1024 * 1024;
+
   function clearResult() {
     crownData = null;
     if (crownMesh) { crownGroup.remove(crownMesh); crownMesh.geometry.dispose(); crownMesh = null; }
@@ -668,6 +670,17 @@ function mount(root) {
 
     const bb = new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(crownData.pos, 3));
     const size = bb.getSize(new THREE.Vector3());
+    /* A mesh with triangles but no extent is not a design. Say so, show no numbers, and leave
+       the download shut, rather than print a headline over a row of zeros. */
+    const flat = !(size.x > 0.01 || size.y > 0.01 || size.z > 0.01);
+    if (flat || !(crownData.crownVolume > 0.001) || !(crownData.area > 0.001)) {
+      rows([]);
+      tag.innerHTML = '';
+      status.textContent = t.noSurface;
+      dl.disabled = true;
+      apply();
+      return;
+    }
     // undercut relative to the insertion axis (+Y, tilted with the crown)
     let under = 0, total = 0;
     for (let i = 0; i < scanData.idx.length; i += 3) {
@@ -742,6 +755,7 @@ function mount(root) {
   async function useFile(f) {
     if (!f) return;
     clearResult();
+    if (f.size > MAX_BYTES) { status.textContent = t.tooBig; return; }
     status.textContent = t.loading;
     try {
       const buf = await f.arrayBuffer();
