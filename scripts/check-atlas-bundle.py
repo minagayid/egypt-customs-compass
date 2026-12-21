@@ -59,6 +59,8 @@ SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "r
                 "taxation-customs.ec.europa.eu", "www.abf.gov.au", "data.epo.org",
                 # the exchange rate the customs money path converts at
                 "api.frankfurter.dev",
+                # the model provider Innovator asks first when the key is set
+                "console.groq.com",
                 "www.customs.gov.eg")
 
 
