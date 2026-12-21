@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-page="/robotic/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotic surgery: what runs today | Atlas Workbench</title>
+<meta name="description" content="A surgical-robot system in simulation: what is real, what is a stub, and the one page a visitor can print to turn a render into a measurement.">
+<style>
+:root { color-scheme: light dark; --ink:#16181d; --muted:#5b6270; --line:#d8dbe2; --bg:#fbfbf9; --card:#fff; --accent:#1f5f8b; }
+@media (prefers-color-scheme: dark) { :root { --ink:#e8e9ee; --muted:#a2a8b6; --line:#333844; --bg:#14161b; --card:#1b1e25; --accent:#7fb6dd; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+.wrap { max-width:62rem; margin:0 auto; padding:2rem 1.25rem 4rem; }
+a { color:var(--accent); }
+h1 { font-size:clamp(1.7rem,3vw,2.4rem); line-height:1.2; margin:.2rem 0 .6rem; }
+h2 { font-size:1.25rem; margin:2.4rem 0 .6rem; }
+p.lede { font-size:1.08rem; color:var(--muted); max-width:46rem; }
+.back { font-size:.9rem; }
+table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.94rem; }
+th, td { text-align:left; vertical-align:top; padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+thead th { font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+tbody th { font-weight:600; width:15rem; }
+.stub { color:#a3491b; }
+.numbers { display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); margin:1rem 0; }
+figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1rem; }
+figure b { display:block; font-size:1.6rem; line-height:1.1; }
+figure span { color:var(--muted); font-size:.9rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1.1rem 1.2rem; margin:1rem 0; }
+ul { padding-left:1.1rem; }
+.fine { color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="back"><a href="/">Atlas Workbench</a></p>
+<h1>Robotic surgery: what runs today</h1>
+<p class="lede">A surgical-robot system built in simulation, free and open. It moves an instrument through a trocar, runs eight surgical cases step by step, checks every command against a supervisor before it executes, and recovers a position from a printed sheet photographed by a camera. This page says what is real, what is a stub, and what it would take to move each one.</p>
+
+<div class="card">
+  <strong>What it is not.</strong> It is not a medical device and it makes no clinical claim. There is no patient, no tissue, no certification, and no regulator has seen it. The numbers below are simulation and software results, and each one names the sample it came from.
+</div>
+
+<h2>What has been measured</h2>
+<div class="numbers">
+  <figure><b>62%</b><span>Phase recognition accuracy, pooled over 15,686 test frames from 40 Cholec80 videos the model never trained on. Per-video mean 0.6298, spread 0.1422. Measured 16 December.</span></figure>
+  <figure><b>0.2209</b><span>Segmentation mIoU on two held-out laparoscopic videos (13 classes). Its pixel accuracy is 0.41, below the 0.85 of predicting background everywhere, which is the honest way to read it. Measured 16 December.</span></figure>
+  <figure><b>32/40</b><span>A learned block-transfer policy, scored on held-out episodes it never saw, chosen on a separate validation block. The shipped weights score 35/40 on the same block. Simulated, one instrument, no tissue.</span></figure>
+  <figure><b>20/20</b><span>A scripted expert solves the same transfer task in both physics engines, with the trocar constraint holding to 8e-15 mm. This says the control path works; it says nothing about surgery.</span></figure>
+</div>
+
+<h2>Print the target, photograph it, get a number</h2>
+<p>The perception path is built and has only ever run on rendered sheets. A printed page and one phone photograph turn it into a real measurement, and that is the next milestone: the correct reading for a red dot placed in the middle of the blue box is <b>82.0, 30.0 mm</b>, so the first real photograph produces a measured error rather than a claim.</p>
+<ul>
+  <li><a href="/robotic/phantom-target-120x90mm.pdf">Download the target sheet (PDF, A4)</a>. Print at 100% scale, not "fit to page"; a scaled print makes the millimetre check meaningless.</li>
+  <li>Check the 100 mm line with a ruler. If it does not measure 100 mm, reprint.</li>
+  <li>Put one small red dot in the middle of the blue box, photograph the whole sheet from straight above, and the reading is a number.</li>
+</ul>
+<p class="fine">The sheet is 120 x 90 mm inside an A4 page, with four corner markers, an orientation bar and a 100 mm scale line. The command that reads it is <code>python -m robotic_surgery photo --image &lt;file&gt;</code>.</p>
+
+<h2>What is real and what is a stub</h2>
+<p>One line per subsystem: what it does today, whether it runs on real input or a stub, and the single thing that would move it to real.</p>
+<table>
+  <thead><tr><th scope="col">Subsystem</th><th scope="col">What it does today</th><th scope="col">Real input or stub</th><th scope="col">What moves it to real</th></tr></thead>
+  <tbody>
+        <tr><th scope="row">Kinematics and robot models</th><td>Forward and inverse kinematics for a 7-DOF trocar-constrained arm; the remote centre of motion holds to about 1e-14 mm</td><td>Real mathematics, no hardware</td><td>A physical arm to command</td></tr>
+        <tr><th scope="row">Instruments</th><td>Catalogue, load and unload, single-use refusal, energy and rpm caps, sterility accounting</td><td>Real logic, modelled instruments</td><td>An instrument with a driver attached</td></tr>
+        <tr><th scope="row">Trajectory</th><td>Joint and Cartesian plans that respect velocity limits, and refusal of unreachable goals</td><td>Real planner over simulated dynamics</td><td>Execution on hardware with real timing</td></tr>
+        <tr><th scope="row">Supervisor and fixtures</th><td>Authorises, clamps or rejects every command against keep-out volumes, force and speed limits and interlocks</td><td>Real logic over modelled geometry</td><td>Force and torque sensing on a real arm</td></tr>
+        <tr><th scope="row">Procedure engine, 8 packs</th><td>Eight cases as step sequences with checkpoints</td><td>Real sequencing, no tissue</td><td>A surgeon reviewing one pack against the real operation</td></tr>
+        <tr><th scope="row">Patient model</th><td>Spheres with linear stiffness, penalty-spring contact, drives without dynamics</td><td>Stub, and says so</td><td>A deformable tissue model, which needs GPU or a large source build</td></tr>
+        <tr><th scope="row">Teleoperation</th><td>Motion-scaled master/slave mapping, clutch, one-euro tremor filter</td><td>Real algorithm, no master device</td><td>A real master console or haptic device</td></tr>
+        <tr><th scope="row">Hardware abstraction</th><td>Backend interface, simulated backend, CRC-framed serial protocol, loopback link</td><td>Real code, every test runs the simulated backend</td><td>One serial link to a real controller</td></tr>
+        <tr><th scope="row">Perception and tracking</th><td>Recovers the printed target's pose from an image: homography, tip projection, quality gates with plain-language refusals, radial distortion fit</td><td>Real algorithm; input so far is rendered sheets plus one JPEG of a render</td><td>One phone photograph of the printed target</td></tr>
+        <tr><th scope="row">Distortion correction</th><td>Fits a radial coefficient and corrects the pose; refuses a distorted frame until it is corrected</td><td>Real algorithm on synthetic barrel distortion</td><td>The same photograph</td></tr>
+        <tr><th scope="row">Verification suite</th><td>Fault injection, soak, journal replay, hash-chain integrity; three case journals committed</td><td>Real, against the simulated patient side</td><td>The same suite with hardware in the loop</td></tr>
+        <tr><th scope="row">Console</th><td>HTTP dashboard for a live simulated case</td><td>Real UI, simulated case</td><td>Pointing it at a hardware session</td></tr>
+        <tr><th scope="row">Render and phantom</th><td>Deterministic case views and the printable 120 x 90 mm target sheet</td><td>Real rendering of a synthetic scene</td><td>Nothing; its job is done</td></tr>
+        <tr><th scope="row">In-repo learning pipeline</th><td>Mock sources, nearest-neighbour policy, template planner, no optimisation</td><td>Stub</td><td>Wiring the real training checkpoints into its interface</td></tr>
+        <tr><th scope="row">Training scripts</th><td>U-Net segmentation on CholecSeg8k, Kvasir and dental radiographs; phase model on Cholec80</td><td>Real training on real data, run on a free Kaggle GPU outside this runtime</td><td>A corpus with suturing labels; the video for the one we found is 392 GB and abandoned for storage, and the other needs a signed request form</td></tr>
+        <tr><th scope="row">Offline int8 inference</th><td>NumPy forward pass, no framework, a guard that fails if the model opens a socket</td><td>Real code; the weights live in a private repository</td><td>Publishing the weights openly with their hash</td></tr>
+        <tr><th scope="row">Laparoscopic simulator</th><td>PyBullet and MuJoCo block transfer with a scripted expert and a learned policy</td><td>Real physics on CPU, still a simulation</td><td>Deformable tissue and two instruments; needs GPU or a large source build</td></tr>
+        <tr><th scope="row">Dexterity benchmark</th><td>Tactile record schema and deterministic trial metrics</td><td>Reference implementation, no sensor data</td><td>Real tactile sensor records</td></tr>
+  </tbody>
+</table>
+<p class="fine">Two lines are blocked by things this project cannot buy or sign for tonight: the corpus has no suturing labels, and the deformable-tissue model needs compute. Saying so is part of the table.</p>
+
+<h2>Read the work</h2>
+<ul>
+  <li><a href="https://github.com/minagayid/robotic-surgery">The repository</a>: code, tests and the evidence pages.</li>
+  <li><a href="https://github.com/minagayid/robotic-surgery/blob/main/docs/SUBSYSTEM_STATUS.md">Subsystem status</a>: the table above, with its reasoning.</li>
+  <li><a href="https://github.com/minagayid/robotic-surgery/blob/main/docs/EVIDENCE_RULES.md">Evidence rules</a>: the five rules this project wrote after finding three claims that could not be regenerated.</li>
+</ul>
+
+<footer class="site"><p class="fine">Working tool by Mina Gayid. Not affiliated with any government body or device manufacturer. No clinical claim, no diagnosis, no treatment, no patient data.</p></footer>
+</div>
+</body>
+</html>

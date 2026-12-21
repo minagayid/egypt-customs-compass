@@ -19,7 +19,7 @@ import json
 make_pages = import_module('build-atlas-pages').make_pages
 make_sitemap = import_module('build-atlas-pages').make_sitemap
 asset_version = import_module('build-atlas-pages').asset_version
-ROUTES = import_module('build-atlas-pages').ROUTES
+ROUTES = import_module('build-atlas-pages').ROUTES + ('/robotic/',)
 make_data_assets = import_module('build-atlas-data').make_data_assets
 root = Path(__file__).resolve().parents[1]
 
@@ -329,6 +329,17 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             z.writestr(name, stamp_versions(path.read_text(encoding='utf-8'), version, homz_version))
         else:
             z.write(path, name)
+
+    # Robotic surgery: a committed page, no generator, so it says what it says.
+    # It is the project's own status table plus the one thing a visitor can do
+    # tonight: print the target sheet and photograph it.
+    robotic = root / 'atlas-robotic'
+    assert robotic.is_dir()
+    for path in sorted(robotic.rglob('*')):
+        if not path.is_file() or path.name == 'README.md':
+            continue
+        rel = str(path.relative_to(robotic))
+        z.write(path, 'robotic/' + rel)
 
     # Denta Loop shell: a route he can open while the rest is built. Committed
     # HTML, no scripts, and it says in both languages that nothing runs yet.

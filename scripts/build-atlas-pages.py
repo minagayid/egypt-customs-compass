@@ -1059,6 +1059,17 @@ def home_page(lang):
   <span class="tl-main"><b>DentaLoop</b>{tool_io(lang, 'dentaloop')}</span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
+    # The robotic surgery page is committed HTML, in English only for now, so the
+    # card says so in the reader's own language rather than pretending otherwise.
+    robotic_label = 'جراحة روبوتية (بالإنجليزي)' if lang == 'ar' else 'Robotic surgery'
+    robotic_note = ('حالة النظام الحقيقية: إيه اللي شغال، وإيه اللي لسه هيكل، وورقة تقدر تطبعها وتصوّرها.'
+                    if lang == 'ar' else
+                    'What runs today, what is still a stub, and a sheet to print and photograph.')
+    rows += f'''<li><a href="/robotic/">
+  <span class="ico">{I['arrow']}</span>
+  <span class="tl-main"><b>{robotic_label}</b><span class="tl-note">{robotic_note}</span></span>
+  <span class="chev">{I['arrow']}</span>
+</a></li>'''
     body = f'''<div class="wrap">
 <section class="hero home">
   <h1>{h['h1']}</h1>
@@ -1871,7 +1882,7 @@ BRIEF = {
      'Every figure below was measured, not estimated. The five demos were measured on the live site at atlasworkbench.pages.dev on 15 and 16 December 2026 at a phone width of 390 pixels; the robotic surgery numbers come from the training runs recorded in that project\u2019s repository on 16 December 2026. Where something was not verified, the page says which part.',
      'The problem statements are written from the user\u2019s side. They are not interview transcripts: no user interviews have been run yet, and this page does not pretend otherwise.',
      'There is no market size, no revenue model, no pricing and no roadmap on this page, because none of them exist yet.',
-     'The five browser tools run in the page, in {LANGS}, without signing in. The clinician review page is the exception: it keeps a clinician account and the cases sent to it on the site server, and cases expire after 120 days. The sixth, robotic surgery, is not a page and not a demo: its results come from training runs recorded in a separate repository, there is nothing in that section to click, and nothing in it drives hardware.',
+     'The five browser tools run in the page, in {LANGS}, without signing in. The clinician review page is the exception: it keeps a clinician account and the cases sent to it on the site server, and cases expire after 120 days. The sixth, robotic surgery, now has one page of its own, in English: it states what that project runs on real input today and what is still a stub, and it offers the printed target sheet a visitor can photograph to turn a render into a measurement. It has no live demo and it drives no hardware.',
      'A project page\u2019s own files, the HTML with its CSS and its script, come to 14 to 18 KB compressed (measured on the built bundle on 15 December 2026), and none of them loads a framework or a web font.',
      'All 20 pages, in both languages, were opened at a phone width of 390 pixels on 16 December 2026 with no console error and no sideways scrolling; the slowest of them finished loading in 0.7 seconds. The pages in every other language were opened at 390 and 1280 pixels on 16 December 2026, also with no console error and no sideways scrolling.',
      'Text on all 20 pages measures at least 4.8 to 1 against its background in the light theme and 5.9 to 1 in the dark, checked element by element on 16 December 2026; the AA threshold for body text is 4.5 to 1.',

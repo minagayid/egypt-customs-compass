@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.890] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1450 >>
+stream
+BT 0.000 0.000 0.000 rg /F1 13.0 Tf 56.693 785.197 Td (Robotic surgery phantom target - 120 x 90 mm) Tj ET
+BT 0.000 0.000 0.000 rg /F1 9.0 Tf 56.693 765.354 Td (Print at 100% \(no fit-to-page, no scaling\). Measure the 100 mm line with a ruler before use.) Tj ET
+BT 0.000 0.000 0.000 rg /F1 9.0 Tf 56.693 748.346 Td (The four corner markers, the direction bar and the keep-out box are the registration reference.) Tj ET
+0.750 0.750 0.750 RG 0.567 w 127.559 62.362 340.157 255.118 re S
+0.000 0.000 0.000 rg 152.220 274.110 18.709 18.709 re f
+0.000 0.000 0.000 rg 416.693 266.457 34.016 34.016 re f
+0.000 0.000 0.000 rg 416.693 79.370 34.016 34.016 re f
+0.000 0.000 0.000 rg 144.567 79.370 34.016 34.016 re f
+0.000 0.000 0.000 rg 205.512 280.630 14.173 5.669 re f
+0.100 0.250 0.850 RG 1.134 w 337.323 209.764 45.354 45.354 re S
+BT 0.000 0.000 0.000 rg /F1 7.0 Tf 274.961 212.598 Td (keep-out) Tj ET
+0.000 0.000 0.000 RG 1.417 w 127.559 0.000 m 411.024 0.000 l S
+0.000 0.000 0.000 RG 1.417 w 127.559 -8.504 m 127.559 8.504 l S
+0.000 0.000 0.000 RG 1.417 w 269.291 -8.504 m 269.291 8.504 l S
+0.000 0.000 0.000 RG 1.417 w 411.024 -8.504 m 411.024 8.504 l S
+BT 0.000 0.000 0.000 rg /F1 9.0 Tf 127.559 -25.512 Td (100 mm - measure this line; if it is not 100 mm the page was rescaled) Tj ET
+BT 0.000 0.000 0.000 rg /F1 8.0 Tf 127.559 -45.354 Td (Sheet: 120 x 90 mm. Corner markers: 12 mm \(top-left 6.6 mm\). Direction bar: 5 x 2 mm at \(30, 12\) mm.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000249 00000 n 
+0000001751 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1821
+%%EOF
