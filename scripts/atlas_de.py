@@ -917,3 +917,5 @@ I18N['innovator'].update(dict(tk_need_text='Schreiben Sie zuerst eine Frage und 
 
 # Fewer than three concepts is shown, not refused, so the page says how many came back.
 I18N['innovator'].update(dict(cc_partial='{n} von {need} Konzepten sind zurückgekommen und stehen unten. Starte es erneut für mehr.'))
+
+I18N['innovator'].update(dict(iv_no_abstract='{n} der {m} Einträge auf dieser Seite kamen ohne Zusammenfassung zurück; die Quellen, die eine führen, hatten für diese keine.', iv_no_venue='{n} der {m} Einträge auf dieser Seite kamen ohne Zeitschrift oder Ort zurück.'))

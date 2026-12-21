@@ -108,7 +108,14 @@ export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
   return url;
 }
 
-export function openAlexUrl({ query, from, to, page, perPage, sort, type }) {
+/* OpenAlex meters unkeyed callers on a small daily budget shared across everyone
+   on the same network, and the page was printing its 429 as a source that did not
+   answer. Naming a contact address puts the caller in its polite pool, which is a
+   far larger allowance for the same free service and is the documented way to ask
+   without a key. */
+export const OPENALEX_CONTACT = 'minagayid@gmail.com';
+
+export function openAlexUrl({ query, from, to, page, perPage, sort, type, contact }) {
   const url = new URL('https://api.openalex.org/works');
   const filters = [];
   // OpenAlex wants a full date; a year alone is widened to its first and last day
@@ -122,6 +129,7 @@ export function openAlexUrl({ query, from, to, page, perPage, sort, type }) {
     search: query,
     per_page: String(perPage),
     page: String(page),
+    mailto: contact || OPENALEX_CONTACT,
     /* abstract_inverted_index is the only abstract OpenAlex gives away without a
        key, and it is the difference between a row a person can judge and a row
        that is just a title. Crossref carries an abstract on about one record in
@@ -362,7 +370,10 @@ function dataCiteRow(record, params) {
   const authorList = asArray(item?.creators).map((a) => text(a?.name || a?.familyName)).filter(Boolean);
   const cite = Number(item?.citationCount);
   return {id:'doi:' + doi, doi, title, date, year:date.slice(0,4), type, source:'DataCite',
-    sources:['DataCite'], journal:'', author:authorList[0] || '', authorCount:authorList.length,
+    /* DataCite has no journal, but it does have a publisher, and that is the only
+       venue-like field the source gives. A blank venue on a row that has one is a
+       card that says less than the record does. */
+    sources:['DataCite'], journal:text(item?.publisher), author:authorList[0] || '', authorCount:authorList.length,
     authorList:authorList.slice(0,20), cited:Number.isSafeInteger(cite) && cite >= 0 ? cite : 0,
     /* DataCite hands back the abstract in descriptions, and every record in the
        three topics measured had one. Leaving it out made the row a title and a
@@ -654,8 +665,8 @@ export async function searchPapers(params, fetcher = fetch) {
          when this deployment holds a free EPO OPS key. A reader who searched for
          an invention must not assume these rows covered patents too. */
       status: 'not_searched',
-      reason: 'separate_topic_search',
-      note: 'Patent topic search has its own box on this page: it needs a free EPO Open Patent Services key, and until that key is set it gives the manual Espacenet route. These results are publications, not patents.',
+      reason: 'no_keyless_patent_topic_source',
+      note: 'Patent coverage is the one thing this page cannot get without a key: no free source will search patents by topic. These results are open publication data: Crossref, OpenAlex, arXiv and DataCite.',
     },
   };
 }

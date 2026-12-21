@@ -1,4 +1,3 @@
-import { PILOT_GRANTS, PILOT_SCOPE } from './innovator-pilot-grants.mjs';
 import { availability } from './innovator-availability.mjs';
 
 const REQUEST_MS = 4000;
@@ -50,24 +49,6 @@ function paper(item, kind) {
   return { id: `doi:${number}`, title, source: kind, number, date, url: `https://doi.org/${encodedDoi}`, type };
 }
 
-function rankedPilot(query) {
-  const concepts = (x) => x.toLocaleLowerCase('en').match(/[\p{L}\p{N}]{2,}/gu) ?? [];
-  const aliases = new Map([
-    ['photovoltaic', 'solar'], ['pv', 'solar'], ['panels', 'panel'], ['modules', 'panel'], ['module', 'panel'],
-    ['washing', 'cleaning'], ['clean', 'cleaning'], ['robotic', 'robot'], ['brushes', 'brush'],
-    ['شمسي', 'solar'], ['شمسية', 'solar'], ['الشمسية', 'solar'], ['ألواح', 'panel'], ['الواح', 'panel'], ['تنظيف', 'cleaning'], ['غبار', 'dust'], ['فرشاة', 'brush'],
-  ]);
-  const stop = new Set(['the', 'with', 'from', 'and', 'for', 'device', 'system', 'method', 'apparatus']);
-  const keys = (x) => new Set(concepts(x).map(t => aliases.get(t) || t).filter(t => !stop.has(t)));
-  const terms = keys(query);
-  const relevant = /^(?:US|EP)\d+B[12]$/;
-  return PILOT_GRANTS.filter(([number]) => relevant.test(number)).map(([number, title, date, source, url, tags]) => {
-    const recordTerms = keys(`${title} ${tags}`);
-    const score = [...terms].filter(t => recordTerms.has(t)).length;
-    return { score, result: { id: `patent:${number}`, number, title, date, source, url, type: 'grant' } };
-  }).filter(({score, result}) => (score >= 2 && score >= terms.size / 2) || query.toUpperCase() === result.number)
-    .sort((a, b) => b.score - a.score || b.result.date.localeCompare(a.result.date)).map(a => a.result);
-}
 
 function upstreamError(reason) { return Object.assign(new Error(reason), { reason }); }
 async function fetchJson(fetcher, url, init = {}) {
@@ -232,14 +213,14 @@ export async function lookupSources(query, env = {}, fetcher = fetch, {publicPat
     run('crossref', 'Crossref', 'paper', 'Live DOI metadata; up to 8 matches. A DOI does not mean open full text.', () => crossref(query, fetcher)),
     run('openalex', 'OpenAlex', 'paper', 'Live DOI metadata; up to 8 matches on anonymous access. Can include preprints.', () => openAlex(query, fetcher)),
   ]);
-  const pilot = rankedPilot(query);
-  const dates = PILOT_GRANTS.map(row => row[2]).sort();
-  const local = { ...report('pilot-grants', 'Local grant pilot', 'patent', PILOT_SCOPE, 'ok', pilot.length),
-    coverage: { recordCount: PILOT_GRANTS.length, startDate: dates[0], endDate: dates.at(-1), exhaustive: false } };
+  /* No fixed set of grants is mixed into the answer. Seven hand-kept rows with a
+     number and a title and no abstract, assignee or legal status are not coverage;
+     they were a placeholder wearing a label, and a reader cannot tell a placeholder
+     from a result. The patent line in the answer says the coverage is absent. */
   /* Every patent row carries its availability, so the page and the exports can say
      what kind of answer it is: present, unreadable, withdrawn, number unused,
      document missing, snapshot miss or timeout. A row with no state is a bug. */
-  const patents = distinct([...grants.rows, ...pilot]).slice(0, MAX_RESULTS).map((row) => ({
+  const patents = distinct(grants.rows).slice(0, MAX_RESULTS).map((row) => ({
     ...row,
     availability: row.availability || availability({ status: row.status, snapshot: row.snapshot,
       readable: row.availability?.state === 'metadata_only' ? null : row.readable !== false, answered: true }),
@@ -248,5 +229,5 @@ export async function lookupSources(query, env = {}, fetcher = fetch, {publicPat
   }));
   return { patents: patents,
     papers: distinct(cr.rows.flatMap((row, i) => [row, oa.rows[i]].filter(Boolean)).concat(oa.rows.slice(cr.rows.length))).slice(0, MAX_RESULTS),
-    sources: [grants.source, local, cr.source, oa.source] };
+    sources: [grants.source, cr.source, oa.source] };
 }

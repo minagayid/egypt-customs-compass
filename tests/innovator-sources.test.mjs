@@ -45,14 +45,16 @@ test('papers dedupe by canonical DOI; failures and not-configured remain separat
   assert.equal(data.papers.length, 1);
   assert.deepEqual(data.papers[0],{id:'doi:10.1000/abc', number:'10.1000/abc', title:'PV research', source:'Crossref',
     date:'2025-04',url:'https://doi.org/10.1000/abc',type:'journal-article'});
-  assert.equal(data.patents.length, 7);
+  /* No fixed pilot set is mixed in any more: seven rows with a number and a title
+     are not coverage, and the answer says the patent register is not configured
+     instead of dressing a placeholder as a result. */
+  assert.deepEqual(data.patents, []);
   assert.equal(data.sources[0].status, 'not_configured');
-  assert.deepEqual(data.sources[1].coverage,{recordCount:7,startDate:'2012-08-14',endDate:'2023-12-13',exhaustive:false});
   const unrelated = await lookupSources('quantum cryptography', {}, async url => url.hostname === 'api.crossref.org'
     ? json({},429) : json({results:[]}));
   assert.deepEqual(unrelated.patents, []);
   assert.deepEqual(unrelated.sources.map(x=>[x.id,x.status,x.count,x.reason]),[
-    ['epo-ops','not_configured',0,'free_credentials_required'], ['pilot-grants','ok',0,undefined],
+    ['epo-ops','not_configured',0,'free_credentials_required'],
     ['crossref','failed',0,'rate_limited'], ['openalex','ok',0,undefined],
   ]);
 });
@@ -78,7 +80,7 @@ test('OPS normalizes single or repeated exchange records, keeps a publication pa
   assert.throws(()=>normalizeOps({}),/invalid_response/);
 });
 
-test('configured free OPS sends key only to OPS token host, uses Bearer, dedupes against pilot; 401 is not zero', async () => {
+test('configured free OPS sends key only to OPS token host, uses Bearer; a refused key is not zero', async () => {
   const env = {EPO_OPS_KEY:'mock-id',EPO_OPS_SECRET:'mock-secret',EPO_OPS_FREE_ONLY:'true'};
   const first = await lookupSources('photovoltaic panel cleaning', env, async (url, init) => {
     if (url.hostname === 'api.crossref.org') return json(cr([]));
@@ -97,7 +99,8 @@ test('configured free OPS sends key only to OPS token host, uses Bearer, dedupes
     return json(wrap(1,{'exchange-document':doc('EP','3817222','B1','20231213')}));
   });
   assert.equal(first.sources[0].status,'ok');
-  assert.equal(first.patents.length,7);
+  /* One record: the one the register returned. Nothing local is added to it. */
+  assert.equal(first.patents.length,1);
   assert.equal(first.patents[0].source,'EPO OPS');
   /* A refused key is refused at the token call. Different credentials so the
      token cache above cannot answer for it. */

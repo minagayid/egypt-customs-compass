@@ -200,8 +200,8 @@ test('a page carries each source own total and its own status; a failure never r
      are not merged into these results, and the note says so and where to go. */
   assert.deepEqual(data.patents, {
     status: 'not_searched',
-    reason: 'separate_topic_search',
-    note: 'Patent topic search has its own box on this page: it needs a free EPO Open Patent Services key, and until that key is set it gives the manual Espacenet route. These results are publications, not patents.',
+    reason: 'no_keyless_patent_topic_source',
+    note: 'Patent coverage is the one thing this page cannot get without a key: no free source will search patents by topic. These results are open publication data: Crossref, OpenAlex, arXiv and DataCite.',
   });
 
   const partial = await searchPapers(validatePaperSearch({ query: 'solar' }), async (url) => {

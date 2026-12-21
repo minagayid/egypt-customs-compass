@@ -915,3 +915,5 @@ I18N['innovator'].update(dict(tk_need_text='Сначала напишите во
 
 # Fewer than three concepts is shown, not refused, so the page says how many came back.
 I18N['innovator'].update(dict(cc_partial='Вернулось {n} из {need} концепций, они показаны ниже. Запустите ещё раз, чтобы получить больше.'))
+
+I18N['innovator'].update(dict(iv_no_abstract='{n} из {m} записей на этой странице пришли без аннотации; у источников, которые её дают, её не было для этих записей.', iv_no_venue='{n} из {m} записей на этой странице пришли без журнала или места публикации.'))

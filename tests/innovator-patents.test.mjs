@@ -53,7 +53,7 @@ test('the papers response tells the reader patents were not covered and where to
     return json({ results: [], meta: { count: 0 } });
   });
   assert.equal(data.patents.status, 'not_searched');
-  assert.match(data.patents.note, /free EPO Open Patent Services key/);
-  assert.match(data.patents.note, /Espacenet/);
-  assert.match(data.patents.note, /not patents/);
+  assert.match(data.patents.note, /cannot get without a key/);
+  assert.match(data.patents.note, /no free source will search patents by topic/);
+  assert.match(data.patents.note, /Crossref, OpenAlex, arXiv and DataCite/);
 });
