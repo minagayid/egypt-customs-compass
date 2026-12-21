@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createClassifier, headToken } from '../lib/customs/classify.mjs';
-import { createLocalStore } from '../lib/customs/store.mjs';
+import { createLocalStore } from '../lib/customs/store-local.mjs';
 
 const base = path.join(process.cwd(), 'data/customs');
 const headings = JSON.parse(fs.readFileSync(path.join(base, 'headings.json'), 'utf8'));

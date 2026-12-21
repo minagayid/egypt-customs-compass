@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { createClassifier } from '../lib/customs/classify.mjs';
-import { createLocalStore } from '../lib/customs/store.mjs';
+import { createLocalStore } from '../lib/customs/store-local.mjs';
 import { handleEstimate } from '../lib/customs/handler.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');

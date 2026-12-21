@@ -80,3 +80,14 @@ for (const file of files) {
   console.log(`${file}: ${rows.length} rows -> ${byHeading.size} shards, stats ${(fs.statSync(path.join(statsDir, `${base}.json`)).size / 1024).toFixed(0)} KB`);
 }
 console.log(`${market}: ${written} shard files written`);
+
+/* The index the browser scores first: the same headings with the field names shortened, and
+   nothing dropped. `k` stays because the hs6 wording is part of how a line is described, and a
+   trimmed index that changes an answer is not a trim. Written beside the customs data so the
+   page can fetch it the same way it fetches everything else. */
+{
+  const out = path.join(root, 'data', 'customs', `index-${market}.json`);
+  const trimmed = { market, headings: headings.map((h) => ({ h: h.hs4, c: h.ch, e: h.en, a: h.ar, s: (h.hs6 || []).map((x) => [x.k, x.d]) })) };
+  fs.writeFileSync(out, JSON.stringify(trimmed));
+  console.log(`${market}: index ${(fs.statSync(out).size / 1024).toFixed(0)} KB`);
+}

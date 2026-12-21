@@ -16,7 +16,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import { createClassifier } from '../lib/customs/classify.mjs';
-import { createLocalStore, createLocalShardStore } from '../lib/customs/store.mjs';
+import { createLocalStore, createLocalShardStore } from '../lib/customs/store-local.mjs';
 import { handleEstimate } from '../lib/customs/handler.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');

@@ -2833,11 +2833,7 @@
         askSay(L('ask_reading', 'Reading it\u2026'), 'reading');
         var wseq = ++askSeq;
         var wmarket = marketGen;
-        fetch('/api/customs/estimate', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ input: text, kind: 'text', jurisdiction: mode })
-        }).then(function (r) { return r.json(); }).then(function (j) {
+        askEstimate({ input: text, kind: 'text', jurisdiction: mode }).then(function (j) {
           if (wseq !== askSeq || wmarket !== marketGen) return;
           if (j && j.ok) { askRender(j, false); return; }
           var werr = (j && j.error) || {};
@@ -2890,12 +2886,38 @@
   /* Only text and confirmed tariff codes go to the estimate endpoint. */
   /* The reprice guard and the market it was started in belong to the caller, so
      they are passed in rather than read from a scope this function is not in. */
-  function askPost(payload, seq, stamp, startedMarket) {
-    fetch('/api/customs/estimate', {
+  /* The reader's engine, in the page. A Pages Function has 10 ms of CPU on the free plan and a
+     real supplier title needs more, so the route answered some of them with a Cloudflare error
+     instead of a tariff line. The page does the same work with the same modules and has no such
+     budget. If anything about it fails - no module support, a shard that will not load, a market
+     with no shards built - it falls back to the route, which still answers. */
+  var localEngine = null, localEngineMarket = '', localEngineDead = {};
+  function loadLocalEngine(market) {
+    if (localEngineDead[market]) return Promise.resolve(null);
+    if (localEngine && localEngineMarket === market) return Promise.resolve(localEngine);
+    return import('/lib/customs/browser-engine.mjs').then(function (mod) {
+      return mod.createBrowserEngine({ origin: '', market: market }).then(function (engine) {
+        localEngine = engine; localEngineMarket = market; return engine;
+      });
+    }).catch(function () { localEngineDead[market] = true; return null; });
+  }
+  function askViaRoute(payload) {
+    return fetch('/api/customs/estimate', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); }).then(function (j) {
+    }).then(function (r) { return r.json(); });
+  }
+  function askEstimate(payload) {
+    if (!payload || payload.kind !== 'text' || !payload.input) return askViaRoute(payload);
+    var mode = String(payload.jurisdiction || 'EG').toUpperCase();
+    return loadLocalEngine(mode).then(function (engine) {
+      if (!engine) return askViaRoute(payload);
+      return engine.estimate(payload.input, payload.value).catch(function () { return askViaRoute(payload); });
+    }).catch(function () { return askViaRoute(payload); });
+  }
+  function askPost(payload, seq, stamp, startedMarket) {
+    askEstimate(payload).then(function (j) {
       /* The newest question wins. A slower, older answer used to land last and
          put a stale number under a newer one. */
       if (seq !== askSeq || startedMarket !== marketGen) return;

@@ -70,7 +70,7 @@ test('the head noun is a noun the schedule prints a heading for', async () => {
     'the old head, kept as the fallback for words the schedule does not print');
 
   // And the material must not become the product: a glass bottle is not a duty on olive oil.
-  const { createLocalStore } = await import('../lib/customs/store.mjs');
+  const { createLocalStore } = await import('../lib/customs/store-local.mjs');
   const { handleEstimate } = await import('../lib/customs/handler.mjs');
   const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', 'gb', 'chapters'), headings });
   const d = {

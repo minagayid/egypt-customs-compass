@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { handleEstimate } from '../lib/customs/handler.mjs';
-import { createLocalStore } from '../lib/customs/store.mjs';
+import { createLocalStore } from '../lib/customs/store-local.mjs';
 
 const auHeadings = JSON.parse(fs.readFileSync(new URL('../data/customs/headings-au.json', import.meta.url))).headings;
 const auStore = createLocalStore({ egDir: new URL('../data/tariffs/au/chapters', import.meta.url).pathname, headings: auHeadings });

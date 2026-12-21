@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import { handleEstimate } from '../lib/customs/handler.mjs';
 import { createClassifier } from '../lib/customs/classify.mjs';
-import { createLocalStore } from '../lib/customs/store.mjs';
+import { createLocalStore } from '../lib/customs/store-local.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
