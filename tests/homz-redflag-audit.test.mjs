@@ -158,5 +158,5 @@ test('the known limit: a bare noun after a denial is read as part of the denial'
   // is covered. A new statement marked by a subject ("no chest pain, I am vomiting blood")
   // does fire, and that is what the test above holds.
   assert.deepEqual(ids('no chest pain, vomiting blood'), []);
-  assert.deepEqual(ids('مفيش سخونية، نزيف مش بيقف'), []);
+  assert.deepEqual(ids('مفيش سخونية، كحة'), []);
 });

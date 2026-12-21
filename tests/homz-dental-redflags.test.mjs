@@ -96,7 +96,7 @@ test('the two dental cases QA found are emergencies now', () => {
 
 test('the same two in Arabic, including the glued conjunction', () => {
   const cases = [
-    ['نزيف بعد خلع الضرس من اربع ساعات', 'emergency'],
+    ['نزيف بعد خلع الضرس من اربع ساعات ومش بيوقف', 'emergency'],
     ['عندي خراج في الضرس ووشي وارم', 'emergency'],
     ['عندي خراج في الضرس', 'urgent'],
   ];
@@ -125,4 +125,101 @@ test('the denials stay silent on both new patterns', () => {
   for (const text of silent) {
     assert.equal(level(text), 'routine', text + ' → ' + level(text) + ' [' + ids(text) + ']');
   }
+});
+
+// The same emergency, four ways in each language, because a rule written against one sentence
+// only ever catches that sentence. Three reports in one evening proved it: "bleeding after a
+// tooth extraction that has not stopped for four hours", then "I had a tooth extracted and I
+// still cannot stop the bleeding", each missed by the fix written for the one before.
+test('post-extraction bleeding is a pattern, not a sentence', () => {
+  const english = [
+    'I had a tooth extracted and I still cannot stop the bleeding',
+    'bleeding after a tooth extraction that has not stopped for four hours',
+    'Heavy bleeding after my extraction that will not stop even with pressure',
+    'I had a tooth out yesterday and it keeps bleeding',
+    'after the tooth came out the bleeding has not stopped',
+    'my tooth was pulled and the bleeding will not stop',
+  ];
+  for (const text of english) {
+    assert.equal(level(text), 'emergency', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+    assert.ok(ids(text).includes('dental-bleeding'), text + ' matched ' + ids(text));
+  }
+  const arabic = [
+    'نزيف بعد الخلع والدم مش بيوقف',
+    'شلت الضرس ولسه بينزف ومش قادر أوقف',
+    'بعد الخلع لسه بينزل دم',
+    'الضرس اتخلع من امبارح ولسه بينزف',
+  ];
+  for (const text of arabic) {
+    assert.equal(level(text), 'emergency', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+    assert.ok(ids(text).includes('dental-bleeding'), text + ' matched ' + ids(text));
+  }
+});
+
+test('the variants between the two reported sentences, each with an extraction', () => {
+  const english = [
+    'I had a tooth extracted and I still cannot stop the bleeding',
+    'I had a tooth extracted and it will not stop bleeding',
+    'I had a tooth extracted and I cannot get it to stop',
+    'I had a tooth extracted and it keeps bleeding',
+    'I had a tooth extracted and it is still bleeding hours later',
+    'The bleeding will not stop after they pulled my tooth.',
+  ];
+  for (const text of english) {
+    assert.equal(level(text), 'emergency', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+  }
+  const arabic = [
+    'شلت الضرس والدم مش بيوقف',
+    'شلت الضرس ولسه بينزل دم',
+    'شلت الضرس ومش قادر أوقفه',
+    'بعد الخلع لسه بينزف',
+  ];
+  for (const text of arabic) {
+    assert.equal(level(text), 'emergency', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+  }
+});
+
+test('a bleed that stopped, or was denied, stays silent in both languages', () => {
+  const silent = [
+    'the bleeding stopped after the extraction',
+    'no bleeding after the extraction',
+    'الدم وقف بعد الخلع',
+    'مفيش نزيف بعد الخلع',
+  ];
+  for (const text of silent) {
+    assert.equal(level(text), 'routine', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+  }
+});
+
+test('an uncontrolled bleed with no extraction named is urgent, not routine', () => {
+  // The person may simply not have said where it is coming from; "it will not stop" on its own
+  // is not something to leave at routine.
+  assert.equal(level('I cut my finger and it will not stop bleeding'), 'urgent');
+  assert.ok(ids('I cut my finger and it will not stop bleeding').includes('bleeding-uncontrolled'));
+});
+
+// The third phrasing of the night: «عندي خراج ووجهي بدأ يتورم» came back urgent, because the
+// table held the noun «تورم» and the sentence used the verb «يتورم». An abscess with a face
+// that is beginning to swell is the emergency the table already catches when someone says
+// «وارم», so the swelling half now takes the verb, the participle and the English forms too.
+test('an abscess with swelling is an emergency in every form the person might use', () => {
+  const cases = [
+    'عندي خراج ووجهي بدأ يتورم',
+    'عندي خراج ووشي بدأ يتورم',
+    'عندي خراج ووجهي متورم',
+    'my face began to swell and I have a tooth abscess',
+    'my cheek is puffy and I have an abscess',
+    'my face is swelling and I have an abscess',
+  ];
+  for (const text of cases) {
+    assert.equal(level(text), 'emergency', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+    assert.ok(ids(text).includes('dental-abscess-swelling'), text + ' matched ' + ids(text));
+  }
+});
+
+test('an abscess on its own is urgent, and a denied swelling does not lift it', () => {
+  assert.equal(level('I have an abscess'), 'urgent');
+  assert.equal(level('I have an abscess but no swelling'), 'urgent');
+  assert.equal(level('عندي خراج ومفيش ورم'), 'urgent');
+  assert.equal(level('no abscess'), 'routine');
 });

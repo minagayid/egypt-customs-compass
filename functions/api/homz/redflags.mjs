@@ -67,7 +67,7 @@ export const RULES = [
     id: 'dental-airway',
     level: 'emergency',
     groups: [
-      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
       ['مش قادر أتنفس', 'ضيق نفس', 'مش قادر أبلع', 'صعوبة في البلع', 'البلع صعب', 'مش قادر أفتح بقي', 'بقي مقفول', 'مقفول بقي', 'بقي مش بيفتح', 'مش بيفتح بقي', 'الفك مقفول', 'الفك مش بيفتح', 'difficulty breathing', 'cannot breathe', 'cant breathe', 'difficulty swallowing', 'cannot swallow', 'cant swallow', 'it hurts to swallow', 'painful swallowing', 'cannot open my mouth', 'cant open my mouth', 'my jaw is locked', 'locked jaw', 'trismus', 'jaw wont open'],
     ],
     ar: 'ورم في الوش أو تحت الفك مع صعوبة في التنفس أو البلع أو فتح البق',
@@ -91,8 +91,8 @@ export const RULES = [
     id: 'dental-abscess-swelling',
     level: 'emergency',
     groups: [
-      ['خراج في الضرس', 'خراج في اللثة', 'خراج سني', 'خراج', 'صديد في اللثة', 'صديد في الضرس', 'dental abscess', 'tooth abscess', 'abscess in my tooth', 'abscess in my gum', 'abscess under my tooth', 'abscess under my tooth', 'gum abscess', 'abscess tooth'],
-      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'خدي وارم', 'ورم في الخد', 'ورم تحت الفك', 'ورم تحت بقي', 'my face is swollen', 'my face is swelling', 'swelling in my face', 'swollen face', 'facial swelling', 'my cheek is swollen', 'swollen cheek', 'swelling under my jaw'],
+      ['خراج في الضرس', 'خراج في اللثة', 'خراج سني', 'خراج', 'صديد في اللثة', 'صديد في الضرس', 'dental abscess', 'tooth abscess', 'abscess', 'an abscess', 'abscessed tooth', 'abscess in my tooth', 'abscess in my gum', 'abscess under my tooth', 'gum abscess', 'abscess tooth'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'وجهي بدا يتورم', 'وشي بدا يتورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'خدي وارم', 'ورم في الخد', 'ورم تحت الفك', 'ورم تحت بقي', 'my face is swollen', 'my face is swelling', 'swelling in my face', 'swollen face', 'facial swelling', 'my cheek is swollen', 'swollen cheek', 'swelling under my jaw', 'my face began to swell', 'my face is beginning to swell', 'starting to swell', 'began to swell', 'puffy face', 'puffy cheek', 'my cheek is puffy', 'puffy', 'puffed up'],
     ],
     ar: 'خراج سنّي مع ورم في الوش أو الخد',
     en: 'a dental abscess with swelling of the face or cheek',
@@ -101,7 +101,7 @@ export const RULES = [
     id: 'dental-abscess',
     level: 'urgent',
     groups: [
-      ['خراج في الضرس', 'خراج في اللثة', 'خراج سني', 'خراج', 'صديد في اللثة', 'صديد في الضرس', 'dental abscess', 'tooth abscess', 'abscess in my tooth', 'abscess in my gum', 'abscess under my tooth', 'gum abscess', 'abscess tooth'],
+      ['خراج في الضرس', 'خراج في اللثة', 'خراج سني', 'خراج', 'صديد في اللثة', 'صديد في الضرس', 'dental abscess', 'tooth abscess', 'abscess', 'an abscess', 'abscessed tooth', 'abscess in my tooth', 'abscess in my gum', 'abscess under my tooth', 'gum abscess', 'abscess tooth'],
     ],
     ar: 'خراج سنّي محتاج دكتور أسنان النهاردة',
     en: 'a dental abscess, which needs a dentist today',
@@ -115,14 +115,35 @@ export const RULES = [
     ar: 'ورم بيقفل العين أو بينزل على الرقبة أو تحت اللسان',
     en: 'swelling that closes the eye, spreads down the neck, or is under the tongue',
   },
+  // Bleeding after an extraction, as a pattern rather than a sentence.
+  //
+  // Three reports in one evening, each phrased differently and each missed by a fix written
+  // against the one before: "bleeding after a tooth extraction that has not stopped for four
+  // hours", then "I had a tooth extracted and I still cannot stop the bleeding". A list of
+  // sentences loses that race forever. What makes it this emergency is a conjunction: an
+  // extraction in the picture, and a bleed nobody can stop. Both groups are written the way
+  // people say each half, so the phrasing can change and the pattern still holds.
   {
     id: 'dental-bleeding',
     level: 'emergency',
     groups: [
-      ['نزيف بعد الخلع', 'نزيف بعد خلع', 'بعد ما خلعت', 'الدم مش بيوقف', 'الدم مش وقف', 'لسه بينزف', 'لسه الدم بينزل', 'نزيف مش بيوقف', 'نزيف من مكان الضرس', 'bleeding after extraction', 'bleeding after an extraction', 'bleeding after the extraction', 'bleeding after my extraction', 'bleeding after a tooth extraction', 'bleeding after tooth extraction', 'bleeding after a tooth was pulled', 'bleeding after the tooth was pulled', 'bleeding wont stop', 'bleeding will not stop', 'bleeding has not stopped', 'bleeding hasnt stopped', 'bleeding that has not stopped', 'the bleeding will not stop', 'the bleeding wont stop', 'the bleeding has not stopped', 'keeps bleeding', 'still bleeding', 'heavy bleeding after extraction', 'blood wont stop after extraction'],
+      ['خلع', 'بعد الخلع', 'بعد ما خلعت', 'شلت الضرس', 'الضرس اتخلع', 'خلعت الضرس', 'مكان الضرس', 'الخلع', 'extraction', 'extracted', 'tooth extraction', 'after the tooth came out', 'tooth was pulled', 'pulled my tooth', 'after my tooth was out', 'after my tooth came out', 'had a tooth out'],
+      ['مش قادر أوقف', 'مش قادر اوقف', 'مش قادر أوقفه', 'مش قادر اوقفه', 'مش عارف أوقف', 'مش عارف أوقفه', 'الدم مش بيوقف', 'الدم مش بيقف', 'مش بيوقف', 'مش بيقف', 'لسه بينزف', 'لسه بينزل', 'نزيف مش بيوقف', 'cannot stop the bleeding', 'cant stop the bleeding', 'cannot stop bleeding', 'cant stop bleeding', 'cannot get it to stop', 'cant get it to stop', 'still cannot stop', 'still cant stop', 'still bleeding', 'will not stop', 'wont stop', 'keeps bleeding', 'kept bleeding', 'has not stopped', 'hasnt stopped', 'heavy bleeding', 'bleeding heavily', 'bleeding a lot', 'bleeding wont stop', 'bleeding will not stop', 'bleeding for four hours', 'bleeding for 4 hours', 'bleeding for hours', 'bled for four hours', 'نزيف من اربع ساعات', 'نزيف من ساعات', 'نزيف من الصبح', 'نزيف من امبارح', 'بينزف من اربع ساعات'],
     ],
     ar: 'نزيف بعد الخلع مش بيوقف',
     en: 'bleeding after an extraction that will not stop',
+  },
+  // The same bleed without an extraction in the sentence is still a case for care today: the
+  // person may simply not have said where it is coming from, and "it will not stop" on its own
+  // is not something to leave at routine.
+  {
+    id: 'bleeding-uncontrolled',
+    level: 'urgent',
+    groups: [
+      ['مش قادر أوقف', 'مش قادر اوقف', 'مش قادر أوقفه', 'مش قادر اوقفه', 'الدم مش بيوقف', 'الدم مش بيقف', 'مش بيوقف', 'مش بيقف', 'لسه بينزف', 'cannot stop the bleeding', 'cant stop the bleeding', 'cannot get it to stop', 'cant get it to stop', 'will not stop bleeding', 'wont stop bleeding', 'bleeding will not stop', 'bleeding wont stop', 'keeps bleeding and', 'heavy bleeding'],
+    ],
+    ar: 'نزيف مش راضي يوقف',
+    en: 'bleeding that will not stop',
   },
   {
     id: 'dental-avulsion',
@@ -398,7 +419,7 @@ function bare(token) {
   return /^و[\u0600-\u06ff]{2,}$/.test(token) ? token.slice(1) : token;
 }
 
-function clauses(text) {
+export function clauses(text) {
   return String(text == null ? '' : text)
     .split(CLAUSE_SPLIT)
     .map((part) => part && part.trim())
@@ -407,7 +428,7 @@ function clauses(text) {
 }
 
 // For each word in a sentence, whether a denial is in scope at that word.
-function clauseStates(words) {
+export function clauseStates(words) {
   const states = new Array(words.length).fill(false);
   let negated = false;
   let doubleNegated = false;
