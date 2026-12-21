@@ -875,7 +875,7 @@ I18N['innovator'].update(dict(tk_no_model='El modelo no está vinculado a este d
 
 I18N['innovator'].update(dict(cc_img_placeholder='El servicio gratuito de imágenes respondió con un aviso de límite en lugar de una imagen, así que esta conserva el esquema etiquetado. Inténtalo de nuevo en un minuto.'))
 
-I18N['innovator'].update(dict(none_but_failed='No volvió ningún registro, y {n} de las fuentes no respondieron: {list}. Esto no significa que no exista nada.', reason_rate_limited='sin cupo diario gratuito', reason_timeout='demasiado lenta para responder', reason_upstream='respondió con un error', reason_request='no se pudo alcanzar', reason_unknown='sin respuesta'))
+I18N['innovator'].update(dict(none_but_failed='No volvió ningún registro, y {n} de las fuentes no respondieron: {list}. Esto no significa que no exista nada.', reason_rate_limited='sin cupo diario gratuito', reason_timeout='demasiado lenta para responder', reason_upstream='respondió con un error', reason_request='no se pudo alcanzar', reason_unknown='sin respuesta', cc_model_failed_named='{p} no escribió los conceptos, así que no se mostró nada. Vuelve a intentarlo o lee su respuesta en el aviso de arriba.', cc_model_unknown='el modelo'))
 
 I18N['innovator'].update(dict(tk_clear='Borrar', tk_cleared='Borrado. Empieza otra vez con tus palabras.'))
 

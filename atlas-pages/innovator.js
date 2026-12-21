@@ -1232,7 +1232,10 @@
         if (data.error === 'model_failed') {
           say(ccStatus, data.state === 'timeout'
             ? L('cc_model_timeout', 'The model did not answer in time, so nothing was written. Your records are still ticked; run it again.')
-            : L('cc_model_failed', 'The model failed while writing, so nothing was written. Run it again.'), 'error');
+            /* Name the provider that failed. "The model failed" tells a reader nothing
+               about what happened, and the page names the model it uses elsewhere. */
+            : fmt(L('cc_model_failed_named', '{p} did not write the concepts, so nothing was shown. Run it again, or read what it answered in the notice above.'),
+              { p: [data.provider, data.model].filter(Boolean).join(' ') || L('cc_model_unknown', 'the model') }), 'error');
           return;
         }
         if (data.reason === 'no_open_text') { say(ccStatus, L('cc_no_text', 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.'), 'warn'); return; }
