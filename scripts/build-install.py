@@ -176,15 +176,15 @@ def make_site_install_assets(root, publish_apk=False):
             install_href = (('/' + DL_DIR[lang]) if DL_DIR[lang] else '') + '/install/' + key + '/'
             rows.append(
                 f'<tr><th scope="row">{name_html}</th>'
-                f'<td>{escape(row["version"])}</td>'
+                f'<td><bdi dir="ltr">{escape(row["version"])}</bdi></td>'
                 f'<td>{size}</td>'
-                f'<td><code>{escape(row["sha256"][:16])}…</code></td>'
+                f'<td><code dir="ltr">{escape(row["sha256"][:16])}…</code></td>'
                 f'<td><a href="{install_href}">{escape(col_page)}</a></td></tr>')
             cards.append(
                 f'<li class="dl-card"><h2>{name_html}</h2>'
-                f'<dl><dt>{escape(col_ver)}</dt><dd>{escape(row["version"])}</dd>'
+                f'<dl><dt>{escape(col_ver)}</dt><dd><bdi dir="ltr">{escape(row["version"])}</bdi></dd>'
                 f'<dt>{escape(col_size)}</dt><dd>{size}</dd>'
-                f'<dt>{escape(col_sha)}</dt><dd><code>{escape(row["sha256"][:16])}…</code></dd></dl>'
+                f'<dt>{escape(col_sha)}</dt><dd><code dir="ltr">{escape(row["sha256"][:16])}…</code></dd></dl>'
                 f'<div class="dl-card-actions">{button}'
                 f'<a class="dl-install" href="{install_href}">{escape(col_page)}</a></div></li>')
         folder = DL_DIR[lang]
