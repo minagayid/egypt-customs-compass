@@ -18,6 +18,18 @@ Everything here is measured against the deployment that was live at 10:15 on
 | ProCAD | none | geometry only | none | - | - |
 | DentaLoop | none | the library is geometry, not a model | none | - | - |
 
+## The rule for any chain anyone builds next
+
+A provider chain stops and says so rather than falling through when the next link is a provider it
+has no key for, or one it cannot price. Free only, nothing that could bill Mina, and an agent that
+thinks it is approaching a bill stops and asks.
+
+Written here on 21 December after a day of 429s, when the HomzDoctor chain's last link was the
+Workers AI binding: a rate limit on the free key silently became a different provider's problem,
+and nobody could say from the code whether that provider cost money. It turned out not to (Mina
+checked the account and it is on the free tier), so nothing was billed — the rule is not there
+because money was spent, it is there because the chain could not tell.
+
 So two projects call a hosted model, and one of the two cannot be measured from
 outside its own demo gate.
 
