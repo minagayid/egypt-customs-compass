@@ -70,7 +70,9 @@ test('the concept step runs its model through the gateway', async () => {
       env,
     });
     assert.ok(calls.length >= 1, 'the model was called');
-    assert.equal(calls[0].model, CONCEPT_MODEL);
+    /* The provider module owns the Workers AI model now, so the assertion follows
+       the shape rather than a name that changes when the chain changes. */
+    assert.match(calls[0].model, /^@cf\//);
     assert.equal(calls[0].options.gateway.id, 'default');
     assert.equal(res.status, 200);
   } finally {

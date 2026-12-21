@@ -11,10 +11,11 @@
 
 import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildReviseMessages, buildTalkMessages, parseCompose, parseTalk, validateTalk } from '../../_lib/innovator-talk.mjs';
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
-import { aiReady, aiRun } from '../../_lib/innovator-ai.mjs';
+import { failureMessage, failureStatus, providerReady, runChain } from '../../_lib/innovator-provider.mjs';
 
 const MAX_BODY = 65536;
-const MODEL_TIMEOUT_MS = 45000;
+/* One provider's slot. Two providers, so a turn can take up to twice this. */
+const MODEL_TIMEOUT_MS = 35000;
 const response = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -50,10 +51,10 @@ export const onRequestPost = async ({ request, env }) => {
   if (!req) {
     return response({ error: 'conversation_required', message: 'Send the conversation so far, ending with your own message.' }, 400);
   }
-  if (!aiReady(env)) {
+  if (!providerReady(env)) {
     return response({
       error: 'ai_not_configured',
-      message: 'The model is not bound to this deployment, so nothing was written.',
+      message: 'No model provider is configured on this deployment, so nothing was written.',
     }, 503);
   }
 
@@ -72,46 +73,39 @@ export const onRequestPost = async ({ request, env }) => {
     : req.mode === 'revise'
       ? buildReviseMessages(req)
       : buildTalkMessages({ ...req, records });
-  /* One call, bounded, through the gateway. JSON mode is asked for on every
-     call because the model this endpoint runs supports it; if the decoder
-     cannot meet the schema it says so, and that is a reason to ask again
-     without the constraint rather than to fail the turn. */
+  /* Groq first when the key is set, then the Workers AI binding, never in
+     parallel. Groq takes a json_object hint; the binding keeps the stricter
+     json_schema it already answers to. Each provider gets its own 35 s, so a
+     Groq per-minute limit hands over to the binding instead of failing the turn. */
   const schema = req.mode === 'talk' ? TALK_SCHEMA : COMPOSE_SCHEMA;
-  const bounded = (promise) => Promise.race([
-    promise,
-    new Promise((_, reject) => {
-      /* The loser of the race keeps its timer pending, which is fine in a Worker and
-         keeps a Node test process alive for the whole timeout. unref lets the runner
-         exit; it is absent in the Workers runtime, so the guard is the whole change. */
-      const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), MODEL_TIMEOUT_MS);
-      if (t && typeof t.unref === 'function') t.unref();
-    }),
-  ]);
+  const ask = (msgs, extra = {}) => runChain(env, msgs, {
+    maxTokens: req.mode === 'talk' ? 900 : 4000,
+    temperature: req.mode === 'talk' ? 0.4 : 0.35,
+    firstMs: MODEL_TIMEOUT_MS,
+    nextMs: MODEL_TIMEOUT_MS,
+    budgetMs: MODEL_TIMEOUT_MS * 2,
+    jsonMode: true,
+    workersFormat: { type: 'json_schema', json_schema: schema },
+    ...extra,
+  });
 
-  const runOnce = async (msgs, opts) => {
-    try {
-      return await bounded(aiRun(env, TALK_MODEL, {
-        messages: msgs,
-        ...opts,
-        response_format: { type: 'json_schema', json_schema: schema },
-      }));
-    } catch (error) {
-      const message = String((error && error.message) || error);
-      if (!/json/i.test(message)) throw error;
-      return bounded(aiRun(env, TALK_MODEL, { messages: msgs, ...opts }));
-    }
-  };
-
-  let raw;
+  let chain;
   try {
-    const out = await runOnce(messages, {
-      max_tokens: req.mode === 'talk' ? 900 : 4000,
-      temperature: req.mode === 'talk' ? 0.4 : 0.35,
-    });
-    raw = out && out.response !== undefined ? out.response : out;
+    chain = await ask(messages);
   } catch (error) {
-    return response({ error: 'model_failed', state: (error && error.reason) || 'failed', message: 'The model call failed, so nothing was written.' }, 502);
+    return response({ error: 'model_failed', state: 'all_models_failed', message: 'The model call failed, so nothing was written.' }, 502);
   }
+  if (!chain.ok) {
+    return response({
+      error: 'model_failed',
+      state: 'all_models_failed',
+      providers: chain.providers,
+      attempts: chain.attempts,
+      message: failureMessage(chain),
+    }, failureStatus(chain));
+  }
+  const raw = chain.content;
+  const providerUsed = chain.provider;
 
   let parsed = req.mode === 'talk' ? parseTalk(raw, records.map((r) => r.id)) : parseCompose(raw);
 
@@ -132,13 +126,14 @@ export const onRequestPost = async ({ request, env }) => {
       : `Your previous answer could not be used: ${shortfall || parsed.reason}. `
         + 'Return the whole invention again as JSON only, in the same shape, with a title, a summary of at most four sentences, at least three named parts, at least eight ordered assembly steps, and a use statement.';
     try {
-      const again = await runOnce(messages.concat([{ role: 'user', content: nudge }]), {
-        max_tokens: req.mode === 'talk' ? 900 : 4000,
+      const again = await ask(messages.concat([{ role: 'user', content: nudge }]), {
         temperature: 0.25,
+        order: [providerUsed],
       });
-      const rawAgain = again && again.response !== undefined ? again.response : again;
-      const second = req.mode === 'talk' ? parseTalk(rawAgain, records.map((r) => r.id)) : parseCompose(rawAgain);
-      if (second.ok) parsed = second;
+      if (again.ok) {
+        const second = req.mode === 'talk' ? parseTalk(again.content, records.map((r) => r.id)) : parseCompose(again.content);
+        if (second.ok) parsed = second;
+      }
     } catch (error) {
       /* the first answer stands */
     }

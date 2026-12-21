@@ -14,9 +14,9 @@
  */
 
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
-import { aiReady, aiRun } from '../../_lib/innovator-ai.mjs';
+import { failureMessage, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 import {
-  CONCEPT_MODELS, buildMessages, buildRetryMessages, conceptResult, parseConcepts, partialMessage, refusalMessage,
+  buildMessages, buildRetryMessages, conceptResult, parseConcepts, partialMessage, refusalMessage,
   validateConceptRequest,
 } from '../../_lib/innovator-concepts.mjs';
 
@@ -28,6 +28,8 @@ const MAX_BODY = 6144;
 const FIRST_MODEL_MS = 45000;
 const FALLBACK_MS = 25000;
 const CHAIN_BUDGET_MS = 85000;
+/* One repair, on the provider that answered, inside what is left of the request. */
+const REPAIR_MS = 25000;
 const response = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -91,10 +93,10 @@ export const onRequestPost = async ({ request, env }) => {
     }, 422);
   }
 
-  if (!aiReady(env)) {
+  if (!providerReady(env)) {
     return response({
       error: 'ai_not_configured',
-      message: 'The model is not bound to this deployment, so no concepts were written.',
+      message: 'No model provider is configured on this deployment, so no concepts were written.',
       sources: conceptResult({ ok: false, reason: 'ai_not_configured', concepts: [], dropped: [] }, sources).sources,
     }, 503);
   }
@@ -105,69 +107,46 @@ export const onRequestPost = async ({ request, env }) => {
   const readableIds = new Set(readable.map((s) => s.doi));
   const withText = req.items.filter((i) => readableIds.has(i.doi));
   const messages = buildMessages({ items: withText, field: req.field, query: req.query, sources });
-  /* A chain, not one model: each is tried until one returns text. The model that
-     answered is named on the answer, and a chain that produced nothing names every
-     model it asked and what each one did. */
-  let raw;
-  let modelUsed = '';
-  const attempts = [];
-  /* The retrieved text of each record, so a named element can be checked against
-     what the record actually says rather than taken on the model's word. Built
-     before the chain so each model's answer can be judged as it arrives. */
+  /* Two providers, in order: Groq when this deployment holds its key, then the
+     Workers AI binding. Whichever answers, the same guards judge it, and an
+     answer the guard rejected comes back here so the repair can name what was
+     wrong with it instead of another provider repeating the mistake. */
   const texts = new Map(readable.map((s) => [`doi:${s.doi}`, s.text || '']));
   const allowedIds = withText.map((i) => i.id);
-  let parsed = null;
-  const chainStart = Date.now();
-  let first = true;
-  for (const model of CONCEPT_MODELS) {
-    const left = CHAIN_BUDGET_MS - (Date.now() - chainStart);
-    if (left < 5000) { attempts.push({ model, state: 'skipped_budget' }); continue; }
-    const cap = Math.min(first ? FIRST_MODEL_MS : FALLBACK_MS, left);
-    first = false;
-    try {
-      const out = await Promise.race([
-        aiRun(env, model, { messages, max_tokens: 2600, temperature: 0.35 }),
-        new Promise((_, reject) => {
-          const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), cap);
-          if (t && typeof t.unref === 'function') t.unref();
-        }),
-      ]);
-      const text = out && out.response !== undefined ? out.response : out;
-      if (!String(text || '').trim()) { attempts.push({ model, state: 'empty' }); continue; }
-      /* An answer of {"concepts":[]} is not an answer. The flash model returns one
-         every time on short records, so the chain moves on to the next model
-         instead of stopping at the first reply that parses. */
+  const chain = await runChain(env, messages, {
+    maxTokens: 2600,
+    temperature: 0.35,
+    firstMs: FIRST_MODEL_MS,
+    nextMs: FALLBACK_MS,
+    budgetMs: CHAIN_BUDGET_MS,
+    jsonMode: true,
+    judge: (text) => {
       const tried = parseConcepts(text, allowedIds, texts);
-      if ((tried.concepts || []).length) {
-        raw = text; modelUsed = model; parsed = tried;
-        attempts.push({ model, state: 'answered', written: tried.written || 0, kept: tried.concepts.length });
-        break;
-      }
-      /* The model did answer, and the guard rejected what it wrote. That is worth one
-         repair with the rejection named, not another model making the same mistake:
-         hand this answer to the retry below instead of walking the chain. */
-      if ((tried.authored || 0) > 0) {
-        raw = text; modelUsed = model; parsed = tried;
-        attempts.push({ model, state: 'guard_rejected', authored: tried.authored || 0, kept: 0 });
-        break;
-      }
-      attempts.push({ model, state: 'no_concepts', written: tried.written || 0 });
-    } catch (error) {
-      attempts.push({ model, state: (error && error.reason) || 'failed' });
-    }
-  }
-  if (!raw) {
+      if ((tried.concepts || []).length) return { accept: true, value: tried };
+      /* The model answered and the guard rejected every concept. That is worth one
+         repair with the rejection named, not another provider making the same
+         mistake: hand this answer to the retry below. */
+      if ((tried.authored || 0) > 0) return { accept: true, stop: true, note: 'guard_rejected', value: tried };
+      /* An empty list is not an answer. Move to the next provider. */
+      return { accept: false, note: 'no_concepts' };
+    },
+  });
+  const attempts = chain.attempts;
+  if (!chain.ok) {
     return response({
       error: 'model_failed',
-      provider: 'Workers AI',
-      models: attempts,
       state: 'all_models_failed',
-      message: 'No model in the Workers AI chain answered with anything usable, so no concepts were written.',
+      provider: chain.providers.join(' then ') || 'none',
+      providers: chain.providers,
+      attempts,
+      message: failureMessage(chain),
       sources: conceptResult({ ok: false, reason: 'model_failed', concepts: [], dropped: [] }, sources).sources,
-    }, 502);
+    }, failureStatus(chain));
   }
-
-  if (!parsed) parsed = parseConcepts(raw, allowedIds, texts);
+  const raw = chain.content;
+  const modelUsed = chain.model;
+  const providerUsed = chain.provider;
+  let parsed = chain.value;
 
   /* The citation rule stays. What changes is that the pipeline gives itself one
      more chance, with the ticked ids named, before it tells a person no. */
@@ -193,19 +172,20 @@ export const onRequestPost = async ({ request, env }) => {
       const skipped = allowedIds.filter((id) => !usedIds.has(id));
       if (skipped.length) problems.push('no concept used these ticked records: ' + skipped.join(', '));
       const retryMessages = buildRetryMessages({ items: withText, field: req.field, query: req.query, sources, previousRaw: raw, problems });
-      const again = await Promise.race([
-        aiRun(env, modelUsed || CONCEPT_MODELS[0], { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
-        new Promise((_, reject) => {
-        /* The loser of the race keeps its timer pending, which is fine in a Worker and
-           keeps a Node test process alive for the whole timeout. unref lets the runner
-           exit; it is absent in the Workers runtime, so the guard is the whole change. */
-        const t = setTimeout(() => reject(Object.assign(new Error('timeout'), { reason: 'timeout' })), FALLBACK_MS);
-        if (t && typeof t.unref === 'function') t.unref();
-      }),
-      ]);
-      const rawAgain = again && again.response !== undefined ? again.response : again;
-      const second = parseConcepts(rawAgain, withText.map((i) => i.id), texts);
-      if (second.ok || (second.concepts || []).length > (parsed.concepts || []).length) parsed = second;
+      const again = await runChain(env, retryMessages, {
+        maxTokens: 2600,
+        temperature: 0.25,
+        firstMs: REPAIR_MS,
+        budgetMs: REPAIR_MS,
+        jsonMode: true,
+        order: [providerUsed],
+        judge: (text) => ({ accept: true, value: parseConcepts(text, allowedIds, texts) }),
+      });
+      for (const a of again.attempts) attempts.push({ ...a, phase: 'repair' });
+      if (again.ok) {
+        const second = again.value;
+        if (second.ok || (second.concepts || []).length > (parsed.concepts || []).length) parsed = second;
+      }
     } catch (error) {
       /* the first answer still stands */
     }
@@ -214,8 +194,9 @@ export const onRequestPost = async ({ request, env }) => {
   const body = conceptResult(parsed, sources);
   const keptCount = (parsed.concepts || []).length;
   body.written = parsed.written || 0;
-  body.provider = 'Workers AI';
+  body.provider = providerUsed;
   body.model = modelUsed;
+  body.providers = providersReady(env);
   body.attempts = attempts;
   body.unused = unused;
   body.used = withText.length;
