@@ -18,8 +18,12 @@
 import { decodeEntities, normalizeDoi } from './innovator-papers.mjs';
 
 const REQUEST_MS = 12000;
-// The Europe PMC full-text endpoint is slow: give it its own, longer ceiling.
-const XML_REQUEST_MS = 28000;
+/* The Europe PMC full-text endpoint is slow, and it used to get 28 seconds of its
+   own. Measured on the served site on 21 December 2026: a concept request spent
+   22 seconds in this step before the model was even asked. It is now held inside
+   the evidence round's own budget below, so a slow article costs its own line
+   instead of the whole answer. */
+const XML_REQUEST_MS = 8000;
 export const MAX_TEXT = 60000;
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -210,6 +214,30 @@ export async function resolveFullText(input, fetcher = fetch) {
   }
 }
 
-export async function resolveAll(items, fetcher = fetch) {
-  return Promise.all(items.map((item) => resolveFullText(item, fetcher)));
+/* One budget for reading the ticked records, not one per record. Without it a
+   slow article held the whole request: the round had no ceiling at all, and each
+   record could spend 12 seconds on the search, 8 on the full text and 12 more on
+   the abstract, so a request could sit for half a minute before the model was
+   asked. When the budget runs out the records that were read are kept and the
+   rest say they were too slow, which the page can print. */
+export const EVIDENCE_BUDGET_MS = 8000;
+
+export async function resolveAll(items, fetcher = fetch, options = {}) {
+  const budgetMs = Number.isFinite(options.budgetMs) && options.budgetMs > 0 ? options.budgetMs : EVIDENCE_BUDGET_MS;
+  const done = items.map(() => null);
+  const work = Promise.all(items.map((item, index) => resolveFullText(item, fetcher)
+    .then((result) => { done[index] = result; return result; })));
+  let timer;
+  const spent = new Promise((resolve) => { timer = setTimeout(() => resolve(null), budgetMs); });
+  const settled = await Promise.race([work, spent]);
+  clearTimeout(timer);
+  if (settled) return settled;
+  return items.map((item, index) => done[index] || {
+    doi: normalizeDoi(typeof item === 'string' ? item : item?.doi) || '',
+    kind: 'none',
+    reason: 'timeout',
+    text: '',
+    chars: 0,
+    figures: [],
+  });
 }

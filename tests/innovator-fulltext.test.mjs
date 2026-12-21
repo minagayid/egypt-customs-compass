@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  abstractFromInvertedIndex, jatsFigures, jatsToText, resolveFullText,
+  abstractFromInvertedIndex, jatsFigures, jatsToText, resolveAll, resolveFullText,
 } from '../functions/_lib/innovator-fulltext.mjs';
 
 const json = (x, status = 200) => Response.json(x, { status });
@@ -92,4 +92,25 @@ test('nothing readable is reported as nothing readable, never as an empty abstra
   assert.equal(failed.reason, 'rate_limited');
 
   assert.equal((await resolveFullText('not-a-doi', async () => json({}))).reason, 'invalid_doi');
+});
+
+test('one budget for reading the ticked records, and the ones that arrived are kept', async () => {
+  const started = Date.now();
+  const out = await resolveAll(['10.1371/journal.pone.001', '10.1000/slow'], async (url) => {
+    const u = decodeURIComponent(String(url));
+    if (u.includes('DOI:"10.1000/slow"')) {
+      return new Promise((resolve) => setTimeout(() => resolve(json({ resultList: { result: [] } })), 300));
+    }
+    if (u.includes('europepmc') && u.includes('search')) {
+      return json({ resultList: { result: [{ pmcid: 'PMC123456', inEPMC: 'Y', license: 'cc-by' }] } });
+    }
+    if (u.includes('fullTextXML')) return xmlResponse(XML);
+    return json({ id: 'https://openalex.org/W9', abstract_inverted_index: null, best_oa_location: null });
+  }, { budgetMs: 60 });
+  assert.ok(Date.now() - started < 2000, 'the round answered at the budget, not after the slow record');
+  assert.equal(out.length, 2, 'every ticked record still gets a line');
+  assert.equal(out[0].kind, 'pmc_fulltext', 'the record that was read is kept');
+  assert.ok(out[0].chars > 50);
+  assert.equal(out[1].reason, 'timeout', 'the record that was still being read says it was too slow');
+  assert.equal(out[1].doi, '10.1000/slow');
 });
