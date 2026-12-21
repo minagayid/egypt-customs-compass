@@ -170,6 +170,13 @@ export const onRequestPost = async ({ request, env }) => {
             : d.reason === 'incomplete' ? 'is missing a title, an abstract, three ordered steps or a use'
               : d.reason === 'over_limit' ? 'is beyond the fifth concept' : String(d.reason)));
       if (!problems.length) problems.push(parsed.written ? 'every concept was dropped' : 'you wrote no concepts at all');
+      /* Name the records the answer ignored. The model wrote two concepts from two
+         records and left the third untouched, which is why three were never
+         reached; telling it which id it skipped is more use than repeating the
+         count. */
+      const usedIds = new Set((parsed.concepts || []).flatMap((c) => c.basedOn || []));
+      const skipped = allowedIds.filter((id) => !usedIds.has(id));
+      if (skipped.length) problems.push('no concept used these ticked records: ' + skipped.join(', '));
       const retryMessages = buildRetryMessages({ items: withText, field: req.field, query: req.query, sources, previousRaw: raw, problems });
       const again = await Promise.race([
         aiRun(env, modelUsed || CONCEPT_MODELS[0], { messages: retryMessages, max_tokens: 2600, temperature: 0.25 }),
