@@ -1295,6 +1295,23 @@
     if (!LO[l]) return;
     Object.keys(EXTRA[l]).forEach(function (k) { LO[l][k] = EXTRA[l][k]; });
   });
+
+  /* The scan travels with the case, and the page says whether it did. */
+  var SCAN_COPY = {
+    en: { ok: 'The scan travelled with the case: {name}, {size}.', bad: 'The case is recorded, but the scan did not travel: {why}' },
+    ar: { ok: 'المسح اتبعت مع الحالة: {name}، {size}.', bad: 'الحالة اتسجلت، لكن المسح ما اتبعتش: {why}' },
+    de: { ok: 'Der Scan ist mit dem Fall mitgegangen: {name}, {size}.', bad: 'Der Fall ist aufgenommen, aber der Scan ist nicht mitgegangen: {why}' },
+    fr: { ok: 'Le scan a suivi le cas : {name}, {size}.', bad: 'Le cas est enregistré, mais le scan n’a pas suivi : {why}' },
+    es: { ok: 'El escaneo viajó con el caso: {name}, {size}.', bad: 'El caso está registrado, pero el escaneo no viajó: {why}' },
+    ru: { ok: 'Скан ушёл вместе со случаем: {name}, {size}.', bad: 'Случай записан, но скан не ушёл: {why}' },
+    hi: { ok: 'स्कैन केस के साथ गया: {name}, {size}।', bad: 'केस दर्ज हो गया, पर स्कैन नहीं गया: {why}' },
+    'zh-hans': { ok: '扫描文件已随病例发送：{name}，{size}。', bad: '病例已记录，但扫描文件未发送：{why}' },
+  };
+  Object.keys(SCAN_COPY).forEach(function (l) {
+    if (!LO[l]) return;
+    LO[l].lo_scan_ok = SCAN_COPY[l].ok;
+    LO[l].lo_scan_bad = SCAN_COPY[l].bad;
+  });
   function keyCount(lang) { return Object.keys(LO[lang] || {}).length; }
 
   return { LO: LO, LANGS: LANGS, text: text, keyCount: keyCount };

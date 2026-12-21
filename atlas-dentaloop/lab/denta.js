@@ -420,12 +420,33 @@ function loBind(){
 // browser and nowhere else, and the lab it named never saw it. It now goes to the store
 // the lab's queue reads, and the version is recorded there, by the server, at the moment
 // the clinic records it.
+// The scan the clinic already loaded is what makes the case mill-ready, so it goes with
+// the case: posted to the case's own upload token, stored against its reference, and
+// downloaded by the lab from its queue.
+function uploadScan(ref,token,file,sent){
+ var el=sent||document.getElementById('lo-sent');
+ function say(msg,cls){if(el){el.textContent=msg;el.className=cls}}
+ function sz(b){return b<1024?b+' B':b>=1048576?(b/1048576).toFixed(1)+' MB':Math.round(b/1024)+' KB'}
+ file.arrayBuffer().then(function(buf){
+  return fetch('/api/dentaloop/scan?ref='+encodeURIComponent(ref),{
+   method:'POST',
+   headers:{'x-upload-token':token,'content-type':'application/octet-stream'},
+   body:buf
+  }).then(function(r){return r.json();}).then(function(b){return b||{};});
+ }).then(function(b){
+  if(b&&b.ok)say((el?el.textContent:'')+' '+lt('lo_scan_ok',{name:b.scan.name,size:sz(b.scan.bytes)}),'d-meta');
+  else say((el?el.textContent:'')+' '+lt('lo_scan_bad',{why:(b&&b.message)||''}),'d-w');
+ }).catch(function(){
+  say((el?el.textContent:'')+' '+lt('lo_scan_bad',{why:'network'}),'d-w');
+ });
+}
+
 function sendCase(){
  var sent=document.getElementById('lo-sent'),inv=document.getElementById('lo-invite');
  if(sent){sent.textContent=lt('lo_sending');sent.className='d-meta'}
  var o=st.order;
  var lab={slug:(o.lab_slug&&o.lab_slug!=='__other')?o.lab_slug:'',name:o.lab||'',email:o.lab_email||'',city:o.lab_city||''};
- var scan=st.file?{name:st.file.name,bytes:st.file.size,sha256:st.file.sha256||''}:null;
+ var scan=st.file&&st.file.ok?{bytes:st.file.size}:null;
  fetch('/api/dentaloop/case',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lab:lab,order:o,scan:scan})})
   .then(function(r){return r.json().then(function(b){return {ok:r.ok,body:b||{}}})})
   .then(function(got){
@@ -435,6 +456,8 @@ function sendCase(){
     return;
    }
    st.order.reference=b.reference;saveCase();
+   var file=st.file&&st.file.ok?st.fileBlob:null;
+   if(b.upload&&file)uploadScan(b.reference,b.upload.token,file,sent);
    if(sent){
     sent.textContent=lt('lo_sent_ok',{ref:b.reference,lab:b.lab.name,n:b.versions||1,at:String(b.recorded_at||'').slice(0,16).replace('T',' ')});
     sent.className='d-meta';
@@ -576,7 +599,7 @@ function refreshFile(){
  if(el)el.innerHTML=fileInfo();if(remove)remove.disabled=!st.file&&!st.pending;partial();
 }
 function removeStl(){
- ++st.gen;st.file=null;st.pending=false;
+ ++st.gen;st.file=null;st.fileBlob=null;st.pending=false;
  var input=document.getElementById('stl');if(input)input.value='';
  refreshFile();
 }
@@ -586,6 +609,9 @@ function readStl(f){
  // The old reference leaves the summary immediately: a case must never offer to
  // copy a scan that is no longer the one the user chose.
  var gen=++st.gen;
+ // The File itself is kept so the scan can travel with the case; its name is not
+ // kept, because a scan file can be named after the patient.
+ st.fileBlob=f;
  st.file=null;st.pending=true;refreshFile();
  // If the checker did not load, refuse rather than claim a file is fine.
  if(typeof DentaStl==='undefined'){st.pending=false;st.file={ok:false,ref:nextRef(),info:'',why:'struct'};refreshFile();return}

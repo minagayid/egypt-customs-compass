@@ -11,6 +11,8 @@
 // creates an account: a lab that was nominated by a clinic is opened by its claim link,
 // which is weaker than a sign-in and is labelled that way on both sides.
 
+import { dropCase } from './scan.js';
+
 const PREFIX_LAB = 'dl:lab:';
 const PREFIX_CASE = 'dl:case:';
 const PREFIX_REF = 'dl:ref:';
@@ -123,6 +125,7 @@ export async function submitCase(body, env, now = new Date()) {
     status: 'submitted',
     order,
     versions,
+    demo: body.demo === true,
     scan: body.scan && typeof body.scan === 'object'
       ? { name: String(body.scan.name || '').slice(0, 200), bytes: Number(body.scan.bytes) || 0, sha256: String(body.scan.sha256 || '').slice(0, 64) }
       : null,
@@ -130,9 +133,14 @@ export async function submitCase(body, env, now = new Date()) {
   await kv.put(PREFIX_CASE + lab.slug + ':' + ref, JSON.stringify(record), { metadata: { at: record.created_at } });
   await kv.put(PREFIX_REF + ref, JSON.stringify({ lab_slug: lab.slug }), { expirationTtl: 400 * 86400 });
 
+  const upload = token();
+  record.upload_hash = await sha256Hex(upload);
+  await kv.put(PREFIX_CASE + lab.slug + ':' + ref, JSON.stringify(record), { metadata: { at: record.created_at } });
+
   return {
     ok: true,
     reference: ref,
+    upload: { token: upload, path: '/api/dentaloop/scan?ref=' + encodeURIComponent(ref) },
     lab: { slug: lab.slug, name: lab.name, kind: lab.kind, reference: lab.kind === 'reference' },
     versions: versions.length,
     recorded_at: record.created_at,
@@ -171,6 +179,7 @@ export async function queueFor(slug, secret, env) {
       versions: (c.versions || []).length,
       last_version: (c.versions || [])[(c.versions || []).length - 1] || null,
       scan: c.scan || null,
+      demo: c.demo === true,
       dentist: (c.order && c.order.dentist) || '',
       practice: (c.order && c.order.practice) || '',
     });
@@ -197,5 +206,15 @@ export async function onRequestGet({ request, env }) {
     return json(out, out.ok ? 200 : out.code === 'bad_token' || out.code === 'need_token' ? 401 : 404);
   } catch (error) {
     return json({ ok: false, code: 'store_unavailable', message: String(error && error.message || error) }, 503);
+  }
+}
+
+export async function onRequestDelete({ request, env }) {
+  try {
+    const url = new URL(request.url);
+    const out = await dropCase(url.searchParams.get('ref'), request.headers.get('x-lab-token'), env);
+    return json(out, out.ok ? 200 : out.code === 'bad_token' ? 401 : 404);
+  } catch (error) {
+    return json({ ok: false, code: 'store_unavailable' }, 503);
   }
 }
