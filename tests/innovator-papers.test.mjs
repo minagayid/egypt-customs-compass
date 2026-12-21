@@ -109,7 +109,8 @@ test('arXiv is a keyless source: its Atom entries become rows with their own ids
     return json({}, 429);
   });
   assert.equal(data.rows.length, 1, 'the page still answers from arXiv when both other sources throttle');
-  assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'failed'], ['arxiv', 'ok'], ['datacite', 'failed']]);
+  assert.deepEqual(data.sources.map((s) => [s.id, s.status]),
+    [['crossref', 'failed'], ['openalex', 'failed'], ['arxiv', 'ok'], ['datacite', 'failed'], ['semanticscholar', 'failed']]);
 });
 
 test('OpenAlex 429 is not retried and preserves available results from other providers', async () => {
@@ -177,7 +178,7 @@ test('a page carries each source own total and its own status; a failure never r
     ['openalex', 'ok', 913, 2],
     ['arxiv', 'ok', 41, 1],
     ['datacite', 'failed', 0, 0],
-  ]);
+  ], 'a working OpenAlex means the fallback is never asked');
   assert.equal(data.rows.length, 4, 'the shared DOI appears once, the preprint is its own record');
   assert.equal(data.duplicates, 1);
   assert.equal(data.rows[0].title, 'Panel soiling');
@@ -209,7 +210,9 @@ test('a page carries each source own total and its own status; a failure never r
   const dead = await searchPapers(validatePaperSearch({ query: 'solar' }), async () => json({}, 500));
   assert.equal(dead.rows.length, 0);
   assert.equal(dead.hasMore, false);
-  assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed', 'failed']);
+  /* Five when every source is dead, because OpenAlex answering nothing is exactly
+     the condition that asks the fallback. */
+  assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed', 'failed', 'failed']);
 });
 
 test('arXiv is asked in the terms the page offers, not one loose match', async () => {
@@ -309,7 +312,7 @@ test('DataCite survives other source outages without dropping strict title/date 
   assert.equal(out.impreciseDateDropped,1);
   assert.equal(out.titleDropped,1);
   assert.equal(out.patents.status,'not_searched');
-  assert.deepEqual(out.sources.map((v)=>[v.id,v.status]),[['crossref','failed'],['openalex','failed'],['arxiv','ok'],['datacite','ok']]);
+  assert.deepEqual(out.sources.map((v)=>[v.id,v.status]),[['crossref','failed'],['openalex','failed'],['arxiv','ok'],['datacite','ok'],['semanticscholar','failed']]);
 });
 
 test('DataCite duplicate preserves Crossref identity and discloses disjoint dates without selecting one', async () => {
@@ -484,4 +487,55 @@ test('a DataCite abstract is carried on the row, not thrown away', async () => {
   });
   assert.equal(data.rows.length, 1);
   assert.match(data.rows[0].abstract, /Dust cost 12% of yield/);
+});
+
+test('a spent OpenAlex budget is covered by Semantic Scholar instead of thinning the page', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const asked = [];
+  const s2 = { total: 1, data: [{
+    title: 'Dust losses on a photovoltaic panel', abstract: 'Soiling on the panel cut yield by 9% over six weeks.',
+    year: 2024, publicationDate: '2024-02-11', venue: 'Solar Energy', citationCount: 12,
+    authors: [{ name: 'Hassan' }, { name: 'Nour' }],
+    externalIds: { DOI: '10.1000/s2hit' }, publicationTypes: ['JournalArticle'],
+  }] };
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    asked.push(url.hostname);
+    if (url.hostname === 'api.openalex.org') return json({}, 429);
+    if (url.hostname === 'api.semanticscholar.org') return json(s2);
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  });
+  assert.ok(asked.includes('api.semanticscholar.org'), 'the fallback was asked when OpenAlex was out of budget');
+  const row = data.rows.find((r) => r.doi === '10.1000/s2hit');
+  assert.ok(row, 'the fallback record is on the page');
+  assert.equal(row.source, 'Semantic Scholar');
+  assert.equal(row.title, 'Dust losses on a photovoltaic panel');
+  assert.match(row.abstract, /Soiling on the panel cut yield by 9%/);
+  assert.equal(row.date, '2024-02-11');
+  assert.equal(row.journal, 'Solar Energy');
+  assert.equal(row.author, 'Hassan');
+  const line = data.sources.find((s) => s.id === 'semanticscholar');
+  assert.equal(line.status, 'ok');
+  assert.equal(line.returned, 1);
+  assert.equal(data.sources.find((s) => s.id === 'openalex').status, 'failed');
+});
+
+test('a working OpenAlex means Semantic Scholar is never asked', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const asked = [];
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    asked.push(url.hostname);
+    if (url.hostname === 'api.openalex.org') return json({ meta: { count: 1 }, results: [{
+      id: 'https://openalex.org/W1', doi: 'https://doi.org/10.1000/oa', display_name: 'Panel soiling losses', type: 'article',
+      publication_date: '2024-01-01', cited_by_count: 1, primary_location: { source: { display_name: 'Solar Energy' } },
+      authorships: [{ author: { display_name: 'Hassan' } }], abstract_inverted_index: null, best_oa_location: null,
+    }] });
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  });
+  assert.ok(!asked.includes('api.semanticscholar.org'), 'no fallback call when OpenAlex answered');
+  assert.equal(data.sources.some((s) => s.id === 'semanticscholar'), false);
+  assert.equal(data.rows.length, 1);
 });

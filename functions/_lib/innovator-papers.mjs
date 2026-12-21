@@ -567,6 +567,65 @@ async function arxivPage(params, fetcher) {
   return { rows: blocks.map(arxivRow).filter(Boolean), total };
 }
 
+/* ---- Semantic Scholar, the fallback behind OpenAlex ------------------------
+   OpenAlex meters unkeyed callers on a small daily budget shared per network and
+   answers 429 when it is spent. The page said so honestly, but it lost a source
+   and the results went thin, which reads as broken even when the page explains
+   why. Semantic Scholar's graph API takes a basic query with no key and returns
+   the title, abstract, year, venue, authors, citation count and the DOI - the
+   same shape the other sources are normalised into. It is asked only when
+   OpenAlex returned nothing or said it was out of budget, so a working OpenAlex
+   costs it nothing. */
+const S2_TYPES = {
+  JournalArticle: 'journal-article',
+  Conference: 'proceedings-article',
+  Review: 'journal-article',
+  CaseReport: 'journal-article',
+  Editorial: 'journal-article',
+  BookSection: 'book-chapter',
+  Book: 'book-chapter',
+};
+
+export function semanticUrl({ query, page, perPage }) {
+  const url = new URL('https://api.semanticscholar.org/graph/v1/paper/search');
+  url.search = new URLSearchParams({
+    query,
+    limit: String(Math.min(Math.max(perPage, 1), 100)),
+    offset: String(Math.max((page - 1) * perPage, 0)),
+    fields: 'title,abstract,year,venue,authors,citationCount,externalIds,publicationTypes,publicationDate',
+  });
+  return url;
+}
+
+function semanticRow(item, params) {
+  const doi = normalizeDoi(item?.externalIds?.DOI);
+  const title = text(item?.title);
+  const year = /^\d{4}$/.test(String(item?.year || '')) ? String(item.year) : '';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(item?.publicationDate || '')) ? item.publicationDate : year;
+  if (!doi || !title || !date) return null;
+  const types = asArray(item?.publicationTypes).map((t) => S2_TYPES[t]).filter(Boolean);
+  const type = types[0] || 'journal-article';
+  if (params.type && type !== params.type) return null;
+  const authors = asArray(item?.authors).map((a) => text(a?.name)).filter(Boolean);
+  const cited = Number(item?.citationCount);
+  return {
+    id: `doi:${doi}`, doi, title, date, year: date.slice(0, 4), type, source: 'Semantic Scholar',
+    sources: ['Semantic Scholar'], journal: text(item?.venue), author: authors[0] || '',
+    authorCount: authors.length, authorList: authors.slice(0, 20),
+    cited: Number.isSafeInteger(cited) && cited >= 0 ? cited : 0,
+    abstract: text(item?.abstract).slice(0, 1200), url: doiUrl(doi), oa: null,
+  };
+}
+
+async function semanticPage(params, fetcher) {
+  /* This endpoint is generous but not fast, and it is a fallback, so it gets more
+     time than the four seconds the register calls are held to. */
+  const data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 9000 });
+  if (!Array.isArray(data?.data)) throw upstreamError('invalid_response');
+  const rows = data.data.map((r) => semanticRow(r, params)).filter(Boolean);
+  return { rows, total: Number.isFinite(Number(data.total)) ? Number(data.total) : rows.length };
+}
+
 const sourceLine = (id, name, extra) => ({ id, name, kind: 'paper', status: 'ok', count: 0, returned: 0, ...extra });
 
 async function runSource(id, name, lookup) {
@@ -612,7 +671,14 @@ export async function searchPapers(params, fetcher = fetch) {
     runSource('arxiv', 'arXiv', () => arxivPage(params, fetcher)),
     runSource('datacite', 'DataCite', () => dataCitePage(params, fetcher)),
   ]);
-  const merged = mergeRows(cr.rows, oa.rows, ax.rows, dc.rows);
+  /* The fallback fires on the condition that actually costs coverage: OpenAlex
+     answered with nothing, or answered that its budget is spent. A working
+     OpenAlex means Semantic Scholar is never called. */
+  const oaThin = oa.source.status !== 'ok' || oa.rows.length === 0;
+  const s2 = oaThin
+    ? await runSource('semanticscholar', 'Semantic Scholar', () => semanticPage(params, fetcher))
+    : { rows: [], source: null };
+  const merged = mergeRows(cr.rows, oa.rows, ax.rows, dc.rows, s2.rows);
   // Crossref and OpenAlex both carry records whose issued date sits decades ahead:
   // a 2103 or 2116 is a registry error, and showing it as a publication date makes
   // the page look broken. Those records are left out and counted, never shown.
@@ -641,7 +707,7 @@ export async function searchPapers(params, fetcher = fetch) {
   const finalRows = orderLoadedPapers(relevant.rows, params.sort);
   const dateDropped = window.dateDropped;
   const noDateDropped = window.noDateDropped;
-  const sources = [cr.source, oa.source, ax.source, dc.source];
+  const sources = [cr.source, oa.source, ax.source, dc.source, ...(s2.source ? [s2.source] : [])];
   const allFailed = sources.every((x) => x.status === 'failed');
   return {
     query: params.query,
