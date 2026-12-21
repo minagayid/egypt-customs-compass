@@ -1,0 +1,80 @@
+name: Atlas Android package QA
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'scripts/check-android-staging.py', '.github/workflows/atlas-android-qa.yml']
+  workflow_dispatch:
+    inputs:
+      sign_existing:
+        description: 'Verify a candidate with the owner-controlled, existing signing identity; no public release'
+        type: boolean
+        default: false
+      version_code:
+        description: 'Optional explicit versionCode; signing requires a code above the documented baseline'
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: atlas-android-qa
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'minagayid/egypt-customs-compass' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify toolchain
+        run: |
+          set -euo pipefail
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          curl --proto '=https' --fail --silent --show-error --location --retry 2 --max-time 180 https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o "$RUNNER_TEMP/atlas-gradle.zip"
+          printf '%s  %s\n' f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6 "$RUNNER_TEMP/atlas-gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/atlas-gradle.zip" -d "$RUNNER_TEMP"
+      - name: Build six unsigned packages
+        if: github.event_name != 'workflow_dispatch' || !inputs.sign_existing
+        env:
+          REQUESTED_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export ATLAS_VERSION_CODE="${REQUESTED_CODE:-$GITHUB_RUN_NUMBER}"
+          [[ "$ATLAS_VERSION_CODE" =~ ^[1-9][0-9]{0,9}$ ]] && (( ATLAS_VERSION_CODE <= 2100000000 ))
+          export ATLAS_VERSION_NAME="1.0.$ATLAS_VERSION_CODE"
+          "$RUNNER_TEMP/gradle-8.11.1/bin/gradle" --no-daemon -p android :app:assembleRelease
+          python3 scripts/check-android-staging.py unsigned
+      - name: Verify an existing release signing identity
+        if: github.event_name == 'workflow_dispatch' && inputs.sign_existing
+        env:
+          REQUESTED_CODE: ${{ inputs.version_code }}
+          BASELINE_CODE: ${{ vars.ATLAS_ANDROID_BASELINE_VERSION_CODE }}
+          EXPECTED_CERT: ${{ vars.ATLAS_ANDROID_SIGNER_SHA256 }}
+          ATLAS_KEYSTORE_B64: ${{ secrets.ATLAS_KEYSTORE_B64 }}
+          ATLAS_KEYSTORE_PASSWORD: ${{ secrets.ATLAS_KEYSTORE_PASSWORD }}
+          ATLAS_KEY_ALIAS: ${{ secrets.ATLAS_KEY_ALIAS }}
+          ATLAS_KEY_PASSWORD: ${{ secrets.ATLAS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_CERT" =~ ^[0-9a-fA-F]{64}$ && "$BASELINE_CODE" =~ ^[0-9]{1,10}$ ]] || { echo 'Existing signer fingerprint and baseline version required.'; exit 1; }
+          test -n "$ATLAS_KEYSTORE_B64" && test -n "$ATLAS_KEYSTORE_PASSWORD" && test -n "$ATLAS_KEY_ALIAS" && test -n "$ATLAS_KEY_PASSWORD" || { echo 'Existing signing key is not configured.'; exit 1; }
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export ATLAS_VERSION_CODE="${REQUESTED_CODE:-$GITHUB_RUN_NUMBER}"
+          [[ "$ATLAS_VERSION_CODE" =~ ^[1-9][0-9]{0,9}$ ]] && (( ATLAS_VERSION_CODE <= 2100000000 && ATLAS_VERSION_CODE > 10#$BASELINE_CODE ))
+          export ATLAS_VERSION_NAME="1.0.$ATLAS_VERSION_CODE"
+          umask 077
+          ATLAS_KEYSTORE_PATH=$(mktemp "$RUNNER_TEMP/atlas-signing-XXXXXX")
+          export ATLAS_KEYSTORE_PATH
+          trap 'rm -f "$ATLAS_KEYSTORE_PATH"' EXIT
+          printf '%s' "$ATLAS_KEYSTORE_B64" | base64 --decode > "$ATLAS_KEYSTORE_PATH"
+          unset ATLAS_KEYSTORE_B64
+          "$RUNNER_TEMP/gradle-8.11.1/bin/gradle" --no-daemon -p android :app:assembleRelease
+          unset ATLAS_KEYSTORE_PASSWORD ATLAS_KEY_PASSWORD ATLAS_KEY_ALIAS
+          python3 scripts/check-android-staging.py signed
+      - name: Record QA manifest (never publicly release an APK)
+        run: cat android-qa/manifest.json >> "$GITHUB_STEP_SUMMARY"
