@@ -1401,6 +1401,8 @@
     if (askHead) askHead.hidden = true;
     if (askBox) askBox.hidden = true;
     rateBox.hidden = true; actions.hidden = true; list.innerHTML = ''; search.value = '';
+    var prefBox = document.getElementById('cc-pref');
+    if (prefBox) prefBox.hidden = true;
     /* The card and the worksheet controls belong to the market that was on
        screen. Leaving `selected` from the old market is how Egypt's line could be
        added under the United States. */
@@ -1482,6 +1484,83 @@
     }) + (cover.tag ? ' ' + fmt(L('source_tag', ''), { tag: bdi(cover.tag) }) : '');
     setStatus(L('store_hint', ''), '');
   }
+  /* A schedule that prints a preference for every agreement prints one row per agreement per
+     line: the United Kingdom's chapter 85 alone is 30 MB of them, Canada's 7 MB. They travel in
+     their own file per chapter, and this fetches it only when a reader asks for it, for the one
+     line on the card. Nothing is dropped from the store; it is only not downloaded until it is
+     wanted. A failure says so and leaves the ordinary rate standing. */
+  function paintPreferences(row, store) {
+    var box = document.getElementById('cc-pref');
+    var button = document.getElementById('cc-pref-load');
+    var status = document.getElementById('cc-pref-status');
+    var list = document.getElementById('cc-pref-list');
+    var picker = document.getElementById('cc-pref-agreement');
+    if (!box || !button || !status || !list || !picker) return;
+    var map = (store && store.preferential) || {};
+    var byAgreement = map[String(row.national_code || '').slice(0, 2)] || {};
+    var slugs = Object.keys(byAgreement);
+    list.innerHTML = '';
+    status.textContent = '';
+    status.setAttribute('data-state', '');
+    picker.innerHTML = '';
+    if (!slugs.length) { box.hidden = true; return; }
+    box.hidden = false;
+    button.hidden = false;
+    button.textContent = L('pref_show', 'Rates by origin');
+    /* One entry per agreement, because that is how the store holds them: a chapter's
+       preferences for every agreement run to tens of megabytes, which a static host refuses,
+       while one agreement's slice is small and is the only part a reader asking about one
+       origin needs. */
+    slugs.sort(function (a, b) {
+      return String(byAgreement[a].origin_scope || a).localeCompare(String(byAgreement[b].origin_scope || b));
+    });
+    slugs.forEach(function (slug) {
+      var option = document.createElement('option');
+      option.value = slug;
+      option.textContent = byAgreement[slug].origin_scope || slug;
+      picker.appendChild(option);
+    });
+    picker.hidden = false;
+    var asked = marketGen;
+    button.onclick = function () {
+      var entry = byAgreement[picker.value];
+      if (!entry) return;
+      button.hidden = true;
+      status.textContent = L('pref_loading', 'Reading the rates by origin\u2026');
+      status.setAttribute('data-state', 'load');
+      fetch('/data/tariffs/' + store.path + '/chapters/' + entry.file, { credentials: 'omit' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('unavailable');
+          return response.json();
+        })
+        .then(function (rows) {
+          if (asked !== marketGen) return;
+          var hits = rows.filter(function (r) { return r.national_code === row.national_code; });
+          list.innerHTML = '';
+          button.hidden = false;
+          if (!hits.length) {
+            status.textContent = L('pref_none', 'This line prints no rate under an agreement.');
+            status.setAttribute('data-state', 'warn');
+            return;
+          }
+          hits.forEach(function (r) {
+            var li = document.createElement('li');
+            li.innerHTML = '<span>' + esc(r.origin_scope || '') + '</span> \u2014 <b>' +
+              esc(rateText(r)) + '</b>';
+            list.appendChild(li);
+          });
+          status.textContent = fmt(L('pref_count', '{n} rates under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.'), { n: hits.length });
+          status.setAttribute('data-state', 'ok');
+        })
+        .catch(function () {
+          if (asked !== marketGen) return;
+          button.hidden = false;
+          status.textContent = L('pref_failed', 'The rates by origin could not be read. The ordinary rate above stands.');
+          status.setAttribute('data-state', 'error');
+        });
+    };
+  }
+
   function paintComponents(rows, code, regime) {
     var box = document.getElementById('cc-components');
     var list = document.getElementById('cc-components-list');
@@ -1579,6 +1658,7 @@
         esc(L('coverage_line', 'It prices the rates the line publishes and the customs value you enter. Not included: anti-dumping and countervailing duties, minimum fees, charges the line carries in its instruction codes but does not print, and clearance, storage and broker charges. These are unknown here, not zero.')); 
     }
     paintComponents(rows, row.national_code, row.regime);
+    paintPreferences(row, store);
     /* The worksheet belongs to this mode too. The add button and the CSV work
        from the picked line, so picking one has to set the same record the
        sample path sets and show the controls that use it. Hiding them here is
