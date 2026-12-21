@@ -113,7 +113,7 @@
     invalid:'在此系统中不是有效牙位。', type:'类型', arch:'牙弓', upper:'上颌', lower:'下颌', primary:'乳牙', permanent:'恒牙',
     incisor:'切牙', canine:'尖牙', premolar:'前磨牙', molar:'磨牙',
     chart:'牙位图', chart_hint:'点按牙齿即可加入或移出病例。', right:'患者右侧', left:'患者左侧',
-    selected:'已选牙齿', none:'尚未选择牙齿。', clear:'清除',
+    selected:'已选牙齿', none:'尚未选择牙齿。', clear:'清除', case_kept:'病例在填写过程中保存在本浏览器中，刷新页面或切换语言都不会丢失。清除即开始新病例。',
     cased:'病例整理', role:'我是', clinic:'诊所', lab:'技工所', ind:'修复类型', crown:'牙冠', bridge:'牙桥', inlay:'嵌体 / 高嵌体', veneer:'贴面', other:'其他',
     stl:'扫描文件（STL）', stl_pick:'选择 STL 文件', stl_local:'文件只在你的浏览器中读取，不会上传或保存。', stl_ok:'二进制 STL，{n} 个三角面，{kb} KB。', stl_ascii:'ASCII STL，{n} 个面片，{kb} KB。', stl_bad:'这看起来不是 STL 文件。',
     w_bridge_n:'牙桥至少需要病例中有三颗牙。', w_bridge_a:'牙桥只在一个牙弓内，这些牙齿分布在上下两个牙弓。', w_mix:'病例中混有乳牙和恒牙。',
