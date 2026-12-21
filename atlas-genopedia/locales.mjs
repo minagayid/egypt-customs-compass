@@ -214,3 +214,19 @@ for(const [locale,row] of Object.entries(filterCounts)){
   const [count,unknown]=row.split('|');
   copy[locale].filterCount=count;copy[locale].filterCountUnknown=unknown;
 }
+
+const structureAltCopy={
+ en:'The drawing shows {chains} chain(s): {points} Cα positions, residues {start}–{end} of {total} mapped. First model only.|The drawing shows one chain: {n} residues, mean pLDDT {mean} over the plotted residues.',
+ ar:'يُظهر الرسم {chains} سلسلة: {points} موضعًا من ذرات الكربون ألفا، والبقايا {start}–{end} من {total} مُعيَّنة. النموذج الأول فقط.|يُظهر الرسم سلسلة واحدة: {n} بقية، ومتوسط pLDDT {mean} على البقايا المرسومة.',
+ fr:'Le dessin montre {chains} chaîne(s) : {points} positions Cα, résidus {start}–{end} sur {total} cartographiés. Premier modèle uniquement.|Le dessin montre une chaîne : {n} résidus, pLDDT moyen {mean} sur les résidus tracés.',
+ es:'El dibujo muestra {chains} cadena(s): {points} posiciones Cα, residuos {start}–{end} de {total} mapeados. Solo el primer modelo.|El dibujo muestra una cadena: {n} residuos, pLDDT medio {mean} sobre los residuos dibujados.',
+ de:'Die Zeichnung zeigt {chains} Kette(n): {points} Cα-Positionen, Reste {start}–{end} von {total} zugeordnet. Nur das erste Modell.|Die Zeichnung zeigt eine Kette: {n} Reste, mittlerer pLDDT {mean} über die gezeichneten Reste.',
+ ru:'На рисунке {chains} цепь(и): {points} положений Cα, остатки {start}–{end} из {total} сопоставленных. Только первая модель.|На рисунке одна цепь: {n} остатков, средний pLDDT {mean} по нарисованным остаткам.',
+ hi:'चित्र में {chains} शृंखला(एँ): {points} Cα स्थितियाँ, {total} में से {start}–{end} अवशेष मैप किए गए। केवल पहला मॉडल।|चित्र में एक शृंखला: {n} अवशेष, खींचे गए अवशेषों पर औसत pLDDT {mean}।',
+ 'zh-hans':'图中显示 {chains} 条链：{points} 个 Cα 位置，{total} 个残基中已映射 {start}–{end}。仅第一个模型。|图中显示一条链：{n} 个残基，所绘残基的平均 pLDDT 为 {mean}。',
+};
+for(const [locale,row] of Object.entries(structureAltCopy)){
+  const [deposited,predicted]=row.split('|');
+  copy[locale].structureAltDeposited=deposited;
+  copy[locale].structureAltPredicted=predicted;
+}

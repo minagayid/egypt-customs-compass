@@ -186,14 +186,21 @@ function experimental(x){
     r.refStart?el('div',{},val('mappedCoverage',{start:num(r.refStart),end:num(r.refEnd),total:num(r.refLength)})):null,
     r.constructLength?el('div',{},val('constructSize',{n:num(r.constructLength)})):null)));
   return section(val('experiments'),el('span',{class:'tag'},x.methods.join(' / '),' · ',x.resolution?code(`${num(x.resolution,2)} Å`):val('resolutionUnavailable')),
-    marker,x.title?note(code(x.title)):null,identity,icon('pdb',`${val('experiments')} ${x.id}`),note(val('experimentScope')),note(depositedStructureCaution[lang]||depositedStructureCaution.en),
+    marker,x.title?note(code(x.title)):null,identity,icon('pdb',`${val('experiments')} ${x.id}`),
+    (()=>{
+      const drawn=Array.isArray(x.chains)?x.chains.reduce((n,c)=>n+(Array.isArray(c)?c.length:0),0):0;
+      const first=chains.find(r=>Number.isSafeInteger(r.refStart));
+      if(!drawn||!first)return null;
+      return el('p',{class:'note structure-alt'},val('structureAltDeposited',{chains:num(chains.length),points:num(drawn),start:num(first.refStart),end:num(first.refEnd),total:num(first.refLength)}));
+    })(),
+    note(val('experimentScope')),note(depositedStructureCaution[lang]||depositedStructureCaution.en),
     sourceLinks(rcsb(x.id),el('span',{},x.revision?val('pdbRevision',{v:x.revision}):val('revisionUnavailable'),x.date?[' · ',code(x.date)]:null)));
 }
 function predicted(x,id){
   const alpha=acc.test(id)?anchor(`https://alphafold.ebi.ac.uk/entry/${id}`,code('AlphaFold DB')):null;
   const mirror=model.test(x.mirror)?anchor(`https://models.rcsb.org/${x.mirror}.bcif`,code(x.mirror)):null;
   const scale=el('div',{class:'confidence-scale',dir:'ltr'},[90,70,50,0].map((s,i)=>el('span',{class:`tier tier-${i}`},['≥90','70–<90','50–<70','<50'][i])));
-  return section(val('prediction'),x.status==='ok'?[el('span',{class:'tag'},val('monomer'),' · ',val('plotted'),' ',code(num(x.mean,2))),note(x.canonicalMatch?val('canonicalPrediction',{n:num(x.coverage)}):val('matchUnverified')),icon('af',`${val('prediction')} ${x.entry}`),scale,sourceLinks(alpha,mirror,code(`v${x.revision}`)),sourceLinks(anchor('https://creativecommons.org/licenses/by/4.0/','AlphaFold DB (EMBL-EBI / Google DeepMind): CC BY 4.0'))]:[readout(x.status,x),sourceLinks(alpha,mirror)]);
+  return section(val('prediction'),x.status==='ok'?[el('span',{class:'tag'},val('monomer'),' · ',val('plotted'),' ',code(num(x.mean,2))),note(x.canonicalMatch?val('canonicalPrediction',{n:num(x.coverage)}):val('matchUnverified')),icon('af',`${val('prediction')} ${x.entry}`),x.status==='ok'&&Array.isArray(x.points)&&x.points.length?el('p',{class:'note structure-alt'},val('structureAltPredicted',{n:num(x.points.length),mean:num(x.mean,2)})):null,scale,sourceLinks(alpha,mirror,code(`v${x.revision}`)),sourceLinks(anchor('https://creativecommons.org/licenses/by/4.0/','AlphaFold DB (EMBL-EBI / Google DeepMind): CC BY 4.0'))]:[readout(x.status,x),sourceLinks(alpha,mirror)]);
 }
 function transcript(r,accession,gene={}){
   const interval=r.status==='ok'&&[r.start,r.end,r.length].every(Number.isSafeInteger)&&r.start>=1&&r.end>=r.start&&r.length>=r.end;
