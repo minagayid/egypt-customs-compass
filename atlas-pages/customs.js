@@ -1773,6 +1773,14 @@
     var answer = pendingMoney && pendingMoney.answer;
     if (answer) {
       showMoney(answer);
+      /* The confirmation branch hides the answer head to hold the money back.
+         Confirming brings it back, or the sentence carrying the total stays off
+         screen after the reader has said yes. */
+      if (askHead) askHead.hidden = false;
+      var hlBack = document.getElementById('cc-a-headline');
+      if (hlBack) hlBack.hidden = false;
+      var fxBack = document.getElementById('cc-a-fx');
+      if (fxBack) fxBack.hidden = false;
       /* Now that the line is agreed to, the card and the worksheet open on it. */
       var code = (answer.line && answer.line.code) || '';
       if (code && search) { search.value = code; searchFromAnswer = true; lookupStore(true); }
@@ -2037,7 +2045,11 @@
        reading of what they wrote. The money waits behind one confirmation, so a
        number is never shown for a line they have not agreed to. */
     var typed = String((askEl && askEl.value) || '').replace(/[^0-9]/g, '');
-    var fromDescription = !repricedCode && !/^[0-9]{6,10}$/.test(typed);
+    /* A photograph is a reading of the goods, not a code the reader typed, so it
+       takes the same confirmation the words take: one question in front of the
+       reader, and the amount behind it. */
+    var fromPhoto = !!(answer && answer.read && answer.read.kind === 'image');
+    var fromDescription = fromPhoto || (!repricedCode && !/^[0-9]{6,10}$/.test(typed));
     pendingMoney = { answer: answer, needed: fromDescription };
     if (fromDescription && confirmBox) {
       /* The question is not an answer: whatever the last line's money was, it is
@@ -2092,6 +2104,11 @@
           confirmText.textContent = fmt(L('confirm_q', 'You typed words, so this line was matched for you: {code} — {desc}. Is that what you are importing?'),
             { code: line.code || '', desc: line.description_ar || '' }) + ' ' +
             L('confirm_gate', 'Nothing is added to the worksheet until you answer.');
+          if (fromPhoto) {
+            confirmText.textContent = fmt(L('ask_photo_line', 'Recognised from a photograph: {code} — {desc}.'), { code: line.code || '', desc: line.description_ar || '' }) + ' ' +
+              L('ask_photo_confirm', 'If this is the goods, confirm and the amount is worked out for this line.') + ' ' +
+              L('confirm_gate', 'Nothing is added to the worksheet until you answer.');
+          }
         }
       }
       /* The line is not settled, so the worksheet is not open for it: a live
