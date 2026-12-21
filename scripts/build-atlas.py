@@ -453,6 +453,18 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if unpacked.returncode != 0:
             raise SystemExit('tariff stores could not be unpacked:\n'
                              + (unpacked.stderr or unpacked.stdout))
+    # The customs estimate route reads one heading shard per request instead of a whole chapter
+    # (a Canadian preferential chapter is 10.6 MB and parsing it per request was Error 1102). The
+    # shards are a build product, not a commit, so they are generated here: a deploy that skipped
+    # this step would ship the fallback and the 1102 would stay, with a green build and no error.
+    shards = root / 'scripts' / 'customs-shards.mjs'
+    if shards.is_file():
+        for market in ('eg', 'au', 'gb', 'ca'):
+            made = subprocess.run(['node', str(shards), market], cwd=str(root),
+                                  capture_output=True, text=True)
+            if made.returncode != 0:
+                raise SystemExit(f'tariff shards for {market} could not be built:\n'
+                                 + (made.stderr or made.stdout))
     if (tariffs / 'index.json').is_file():
         z.write(tariffs / 'index.json', 'data/tariffs/index.json')
         manifest = json.loads((tariffs / 'index.json').read_text(encoding='utf-8'))
