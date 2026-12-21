@@ -16,3 +16,5 @@
 
 .denta-anatomy .denta-anatomy-still{display:block;width:100%;height:clamp(230px,58vw,390px);object-fit:contain;background:#0e1925;border-radius:12px}
 .denta-anatomy [hidden]{display:none!important}
+
+.dl-crown-note{margin:.15rem 0 1rem;font-size:.88rem;line-height:1.5;color:var(--muted,#6b7280);max-width:66ch}
