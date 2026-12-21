@@ -60,7 +60,10 @@ for apk in paths:
     if mode == "signed":
         assert signer.returncode == 0, f"invalid signature on {app['key']}"
         certs = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})$", signer.stdout, re.M)
-        assert len(certs) == 1 and certs[0].lower() == os.environ["EXPECTED_CERT"].lower()
+        expected = os.environ["EXPECTED_CERT"].replace(":", "").lower()
+        assert len(certs) == 1 and certs[0].lower() == expected, (
+            "the package is signed with a different certificate than the recorded one: "
+            + certs[0] + " against " + expected)
         cert = certs[0].lower()
     else:
         assert signer.returncode != 0 and apk.name.endswith("-unsigned.apk")

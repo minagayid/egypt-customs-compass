@@ -55,13 +55,17 @@ jobs:
           REQUESTED_CODE: ${{ inputs.version_code }}
           BASELINE_CODE: ${{ vars.ATLAS_ANDROID_BASELINE_VERSION_CODE }}
           EXPECTED_CERT: ${{ vars.ATLAS_ANDROID_SIGNER_SHA256 }}
+          # Read as recorded, compared as hex: the variable holds
+          # 00:47:E6:... and the guard below wants 64 bare characters.
           ATLAS_KEYSTORE_B64: ${{ secrets.ATLAS_KEYSTORE_B64 }}
           ATLAS_KEYSTORE_PASSWORD: ${{ secrets.ATLAS_KEYSTORE_PASSWORD }}
           ATLAS_KEY_ALIAS: ${{ secrets.ATLAS_KEY_ALIAS }}
           ATLAS_KEY_PASSWORD: ${{ secrets.ATLAS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          [[ "$EXPECTED_CERT" =~ ^[0-9a-fA-F]{64}$ && "$BASELINE_CODE" =~ ^[0-9]{1,10}$ ]] || { echo 'Existing signer fingerprint and baseline version required.'; exit 1; }
+          EXPECTED_CERT="$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr 'a-f' 'A-F')"
+          [[ "$EXPECTED_CERT" =~ ^[0-9A-F]{64}$ && "$BASELINE_CODE" =~ ^[0-9]{1,10}$ ]] || { echo 'Existing signer fingerprint and baseline version required.'; exit 1; }
+          export EXPECTED_CERT
           test -n "$ATLAS_KEYSTORE_B64" && test -n "$ATLAS_KEYSTORE_PASSWORD" && test -n "$ATLAS_KEY_ALIAS" && test -n "$ATLAS_KEY_PASSWORD" || { echo 'Existing signing key is not configured.'; exit 1; }
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export ATLAS_VERSION_CODE="${REQUESTED_CODE:-$GITHUB_RUN_NUMBER}"
