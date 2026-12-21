@@ -187,69 +187,6 @@ async function epoOps(query, fetcher, env) {
   }}));
 }
 
-/* Google Patents is the one free patent source that answered a topic query: its
-   own result page asks this endpoint for the list, and it returns a title, an
-   abstract snippet, the publication number and its date, and the assignee where
-   it has one. No key, no registration, no card. It is a single source, so the
-   page names it and says what it does not cover instead of implying a family of
-   patent registers. */
-const GOOGLE_PATENTS_SCOPE = 'Publication titles and abstract snippets that Google Patents indexes, worldwide, up to 8 records from the first page of matches. Google does not publish how complete or how fresh that index is. Legal status and full document text are not checked.';
-
-const stripTags = (x) => clean(String(x || '').replace(/<[^>]+>/g, ' '));
-
-export function normalizeGooglePatents(payload) {
-  const clusters = payload?.results?.cluster;
-  if (!Array.isArray(clusters)) throw upstreamError('invalid_response');
-  const rows = [];
-  for (const cluster of clusters) {
-    for (const entry of asArray(cluster?.result)) {
-      const p = entry?.patent;
-      const number = clean(p?.publication_number).toUpperCase();
-      const title = stripTags(p?.title);
-      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(p?.publication_date || '')) ? p.publication_date : '';
-      if (!number || !title) continue;
-      const country = (number.match(/^[A-Z]{2}/) || [''])[0];
-      const kind = (number.match(/([A-Z]\d?)$/) || ['', ''])[1];
-      rows.push({
-        id: `patent:${number}`,
-        title,
-        abstract: stripTags(p?.snippet),
-        source: 'Google Patents',
-        number,
-        date,
-        assignee: stripTags(p?.assignee),
-        inventor: stripTags(p?.inventor),
-        country,
-        kind,
-        type: /B\d?$/.test(number) ? 'grant' : 'application',
-        url: `https://patents.google.com/patent/${encodeURIComponent(number)}/en`,
-      });
-    }
-  }
-  return rows;
-}
-
-async function googlePatents(query, fetcher) {
-  const keywordQuery = validateSourceQuery({ query });
-  if (!keywordQuery) throw upstreamError('public_keywords_required');
-  const url = new URL('https://patents.google.com/xhr/query');
-  url.searchParams.set('url', 'q=' + keywordQuery);
-  let data;
-  try {
-    data = await fetchJson(fetcher, url, { timeoutMs: 12000 });
-  } catch (err) {
-    /* Google answers automated queries with its "Sorry..." block page and a 503.
-       That is the source refusing this request, not an outage, and the page says
-       so and hands the person the manual route instead of an empty list. */
-    throw upstreamError(err.reason === 'upstream_error' || err.reason === 'access_denied'
-      ? 'blocked' : (err.reason || 'upstream_error'));
-  }
-  const retrieved = new Date().toISOString().slice(0, 10);
-  return normalizeGooglePatents(data).map((row) => ({ ...row, availability: {
-    state: 'metadata_only', exists: true, readable: null, retrieved,
-  } }));
-}
-
 const distinct = (rows) => rows.filter((x, idx) => rows.findIndex(y => x.id === y.id) === idx);
 const report = (id, name, kind, scope, status, count, reason) => ({ id, name, kind, scope, status, count, ...(reason ? { reason } : {}) });
 async function run(id, name, kind, scope, lookup) {
@@ -270,21 +207,16 @@ export async function lookupSources(query, env = {}, fetcher = fetch, {publicPat
     ? run('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, () => epoOps(query, fetcher, env))
     : { rows: [], source: report('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, 'not_configured', 0, 'free_credentials_required') };
   if (publicPatentOnly) {
-    /* Google Patents first, because it is the one that answers without a key.
-       EPO OPS joins in only on a deployment that holds free credentials, and its
-       own line says so either way: a source that is not configured is not a
-       source that found nothing. */
-    const [gp, live] = await Promise.all([
-      run('google-patents', 'Google Patents', 'patent', GOOGLE_PATENTS_SCOPE, () => googlePatents(query, fetcher)),
-      ops,
-    ]);
-    const rows = distinct([...gp.rows, ...live.rows]).slice(0, MAX_RESULTS);
+    /* One source, and only on a deployment that has opted in to the free
+       allowance. Google Patents is deliberately not here: its robots rules
+       disallow its search paths and Google's terms forbid automated access that
+       violates them, so the page links it for a person to search by hand and
+       never calls it. A source that is not configured is not a source that found
+       nothing, and the page says which of the two it is. */
+    const live = await ops;
     return {
-      patents: rows,
-      sources: [
-        { ...gp.source, returned: Math.min(gp.rows.length, MAX_RESULTS), coverage: { lag: 'not published by the source', scope: GOOGLE_PATENTS_SCOPE } },
-        { ...live.source, returned: Math.min(live.rows.length, MAX_RESULTS) },
-      ],
+      patents: live.rows.slice(0, MAX_RESULTS),
+      sources: [{ ...live.source, returned: Math.min(live.rows.length, MAX_RESULTS) }],
     };
   }
   const [grants, cr, oa] = await Promise.all([

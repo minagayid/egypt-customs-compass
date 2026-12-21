@@ -53,11 +53,11 @@
 
   if (!q) return;
   var EVIDENCE_HELP = {
-    en:['Start in Sources. Tick at least one publication with a readable abstract or full text. Without evidence, Studio will not write a concept.','Go to Sources','Patent topic search is in its own box above, on Google Patents. The results here are publications, not patents.'],
-    ar:['ابدأ من المصادر وعلّم على منشور واحد على الأقل بملخّص أو نص قابل للقراءة. من غير مصدر، الاستوديو مش هيكتب فكرة.','روح للمصادر','البحث عن موضوع في البراءات في صندوق لوحده فوق، على Google Patents. النتائج هنا منشورات علمية، مش براءات.'],
-    de:['Wählen Sie unter Quellen mindestens eine Publikation mit lesbarer Zusammenfassung oder Volltext. Ohne Beleg erstellt das Studio kein Konzept.','Zu den Quellen','Die Patentrecherche nach Thema steht im eigenen Feld oben, bei Google Patents. Diese Ergebnisse sind Publikationen, keine Patente.'],
-    es:['En Fuentes, marca al menos una publicación con resumen o texto completo legible. Sin evidencia, el estudio no redacta conceptos.','Ir a Fuentes','La búsqueda temática de patentes está en su propio cuadro de arriba, en Google Patents. Estos resultados son publicaciones, no patentes.'],
-    fr:['Dans Sources, cochez au moins une publication dont le résumé ou le texte intégral est lisible. Sans source, Studio ne rédige pas de concept.','Aller aux sources','La recherche thématique de brevets est dans son propre encadré ci-dessus, sur Google Patents. Ces résultats sont des publications, pas des brevets.'],
+    en:['Start in Sources. Tick at least one publication with a readable abstract or full text. Without evidence, Studio will not write a concept.','Go to Sources','Patent topic search has its own box above: it needs a free EPO Open Patent Services key, and until that key is set it gives you the manual Espacenet route. The results here are publications, not patents.'],
+    ar:['ابدأ من المصادر وعلّم على منشور واحد على الأقل بملخّص أو نص قابل للقراءة. من غير مصدر، الاستوديو مش هيكتب فكرة.','روح للمصادر','البحث عن موضوع في البراءات في صندوق لوحده فوق: محتاج مفتاح EPO Open Patent Services مجاني، ولحد ما المفتاح ده يتظبط بيديك طريق Espacenet اليدوي. النتائج هنا منشورات علمية، مش براءات.'],
+    de:['Wählen Sie unter Quellen mindestens eine Publikation mit lesbarer Zusammenfassung oder Volltext. Ohne Beleg erstellt das Studio kein Konzept.','Zu den Quellen','Die Patentrecherche nach Thema hat ihr eigenes Feld oben: Sie braucht einen kostenlosen Schlüssel für EPO Open Patent Services, und bis dahin führt sie über den manuellen Weg bei Espacenet. Diese Ergebnisse sind Publikationen, keine Patente.'],
+    es:['En Fuentes, marca al menos una publicación con resumen o texto completo legible. Sin evidencia, el estudio no redacta conceptos.','Ir a Fuentes','La búsqueda temática de patentes tiene su propio cuadro arriba: necesita una clave gratuita de EPO Open Patent Services y, hasta que exista, da el camino manual por Espacenet. Estos resultados son publicaciones, no patentes.'],
+    fr:['Dans Sources, cochez au moins une publication dont le résumé ou le texte intégral est lisible. Sans source, Studio ne rédige pas de concept.','Aller aux sources','La recherche thématique de brevets a son propre encadré ci-dessus : elle demande une clé gratuite EPO Open Patent Services et, tant qu’elle n’est pas configurée, elle renvoie vers la recherche manuelle sur Espacenet. Ces résultats sont des publications, pas des brevets.'],
     ru:['В разделе источников отметьте хотя бы одну публикацию с доступной аннотацией или полным текстом. Без источника студия не создаст концепцию.','К источникам','Общий поиск патентов по теме недоступен. Для точного поиска введите полный номер европейской публикации.']
   };
   var evidenceWords = EVIDENCE_HELP[document.documentElement.lang] || EVIDENCE_HELP.en;
@@ -284,8 +284,8 @@
 
   if (srcEl) {
     var epCopy = document.documentElement.lang === 'ar'
-      ? ['البحث عن موضوع في البراءات', 'بيدوّر في Google Patents على الكلمات اللي بتكتبها. جوجل بيفهرس عناوين النشر والملخصات على مستوى العالم، وبس مش بينشر مدى شمول الفهرس ده ولا مدى حداثته، ومفيش هنا فحص للوضع القانوني ولا لنص المستند. بنعرض لحد ٨ سجلات.', 'ابحث بكلمات عامة', 'افتح Espacenet للبحث اليدوي', 'مفيش مصدر براءات رد، فمفيش حاجة معروضة هنا. ده مش معناه إن مفيش براءة موجودة. ابحث بالكلمات دي على Espacenet أو Google Patents بإيدك.', 'البحث ما كمّلش. ده مش معناه إن مفيش تطابق.', 'ما ظهرش تطابق في اللي اتفحص.', 'نتائج في النطاق المتاح. ده مش بحث براءات شامل.', 'اكتب من كلمة لتلات كلمات عامة.', 'جاري البحث…', 'المصدر حدّد عدد الطلبات دلوقتي. افتح Espacenet أو جرّب لاحقًا.', 'Google Patents رفض البحث ده لأنه بيحدّد البحث الآلي. استخدم رابط البحث اليدوي تحت.']
-      : ['Patent topic search', 'Searches Google Patents for the words you type. Google indexes publication titles and abstracts worldwide, and it does not publish how complete or how fresh that index is; nothing here checks legal status or the full document. Shows up to 8 records.', 'Search public keywords', 'Open Espacenet for manual search', 'No patent source answered, so nothing is shown here. That is not a statement that no patent exists. Search Espacenet or Google Patents by hand for these words.', 'The search could not complete. This does not mean there are no matches.', 'No match in the records searched.', 'Matches in the available scope. This is not a comprehensive patent search.', 'Enter one to three public words.', 'Searching…', 'The source limited the requests. Try Espacenet or come back later.', 'Google Patents refused this search because it limits automated queries. Use the manual search link below.'];
+      ? ['البحث عن موضوع في البراءات', 'بيدوّر في سجل EPO Open Patent Services على الكلمات اللي بتكتبها، لما النشر ده يكون عنده مفتاح OPS المجاني. بيعرض عنوان النشر والملخص والرقم والتاريخ ومقدّم الطلب للسجلات الأمريكية والأوروبية؛ الوضع القانوني ونص المستند الكامل مش متفحصين.', 'ابحث بكلمات عامة', 'افتح Espacenet للبحث اليدوي', 'مفيش مصدر براءات متظبط على النشر ده، فمفيش بحث هنا. ده مش معناه إن مفيش براءة موجودة. ابحث بالكلمات دي على Espacenet بإيدك.', 'البحث ما كمّلش. ده مش معناه إن مفيش تطابق.', 'ما ظهرش تطابق في اللي اتفحص.', 'نتائج في النطاق المتاح. ده مش بحث براءات شامل.', 'اكتب من كلمة لتلات كلمات عامة.', 'جاري البحث…', 'السجل حدّد عدد الطلبات دلوقتي. افتح Espacenet أو جرّب لاحقًا.']
+      : ['Patent topic search', 'Searches the EPO Open Patent Services register for the words you type, when this deployment holds a free OPS key. It shows the publication title, abstract, number, date and applicant for US and European publications; legal status and the full document are not checked.', 'Search public keywords', 'Open Espacenet for manual search', 'No patent source is configured on this deployment, so nothing is searched here. That is not a statement that no patent exists. Search Espacenet by hand for these words.', 'The search could not complete. This does not mean there are no matches.', 'No match in the records searched.', 'Matches in the available scope. This is not a comprehensive patent search.', 'Enter one to three public words.', 'Searching…', 'The register limited the requests. Try Espacenet or come back later.'];
     var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p');
     epTitle.textContent = epCopy[0]; epIntro.textContent = epCopy[1];
     var epInput = document.createElement('input'), epRun = document.createElement('button'), epManual = document.createElement('a'), epStatus = document.createElement('p');
@@ -305,9 +305,9 @@
       fetch('/api/innovator/sources', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:query}), signal: AbortSignal.timeout(12000)})
       .then(function (r) { if (!r.ok) throw Error('office'); return r.json(); }).then(function (data) {
         if (mine !== epSeq) return;
-        /* Google Patents first: it is the one free source that answers a topic
-           query. EPO OPS only joins on a deployment that holds free credentials,
-           and a source that is not configured is not a source that found nothing. */
+        /* One patent source, and only on a deployment holding free OPS
+           credentials. A source that is not configured is not a source that found
+           nothing, and the box says which of the two it is. */
         var found = (data.sources || []).filter(function (x) { return x.kind === 'patent'; });
         var answered = found.filter(function (x) { return x.status === 'ok'; });
         if (answered.length) {
@@ -317,8 +317,7 @@
           epStatus.textContent = epCopy[4];
         } else {
           var limited = found.some(function (x) { return x.reason === 'rate_limited'; });
-          var blocked = found.some(function (x) { return x.reason === 'blocked'; });
-          epStatus.textContent = blocked ? epCopy[11] : limited ? epCopy[10] : epCopy[5];
+          epStatus.textContent = limited ? epCopy[10] : epCopy[5];
         }
       }).catch(function () { if (mine === epSeq) epStatus.textContent = epCopy[5]; })
         .finally(function () { if (mine === epSeq) epRun.disabled = false; });

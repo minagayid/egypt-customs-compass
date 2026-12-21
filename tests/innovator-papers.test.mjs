@@ -196,12 +196,12 @@ test('a page carries each source own total and its own status; a failure never r
   assert.deepEqual(data.rows[0].sources, ['Crossref', 'OpenAlex']);
   assert.equal(data.rows[0].author, 'Hassan');
   assert.equal(data.rows[0].abstract, 'Dust cuts output.');
-  /* Patents now have their own topic search on the same page, against Google
-     Patents. They are still not merged into these results, and the note says so. */
+  /* Patents have their own box on the same page, behind a free EPO OPS key. They
+     are not merged into these results, and the note says so and where to go. */
   assert.deepEqual(data.patents, {
     status: 'not_searched',
     reason: 'separate_topic_search',
-    note: 'Patent topic search runs on its own box on this page, against Google Patents. These results are publications, not patents.',
+    note: 'Patent topic search has its own box on this page: it needs a free EPO Open Patent Services key, and until that key is set it gives the manual Espacenet route. These results are publications, not patents.',
   });
 
   const partial = await searchPapers(validatePaperSearch({ query: 'solar' }), async (url) => {

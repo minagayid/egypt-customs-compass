@@ -624,12 +624,12 @@ export async function searchPapers(params, fetcher = fetch) {
       || sources.some((source) => source.count > params.page * params.perPage)),
     sources,
     patents: {
-      /* A patent topic search does exist now, in its own box on the same page,
-         against Google Patents. It is not merged into these results: a patent and
-         a paper are different evidence, and mixing them would hide which is which. */
+      /* Patents are searched by a different source, in their own box, and only
+         when this deployment holds a free EPO OPS key. A reader who searched for
+         an invention must not assume these rows covered patents too. */
       status: 'not_searched',
       reason: 'separate_topic_search',
-      note: 'Patent topic search runs on its own box on this page, against Google Patents. These results are publications, not patents.',
+      note: 'Patent topic search has its own box on this page: it needs a free EPO Open Patent Services key, and until that key is set it gives the manual Espacenet route. These results are publications, not patents.',
     },
   };
 }
