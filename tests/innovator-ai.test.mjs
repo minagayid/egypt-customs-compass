@@ -28,10 +28,8 @@ test('the gateway id comes from the deployment and falls back to the default gat
   assert.equal(gatewayId({ AI_GATEWAY_ID: '   ' }), 'default');
   assert.equal(gatewayId({ AI_GATEWAY_ID: 'atlas-prod' }), 'atlas-prod');
   assert.equal(aiReady({}), false);
-  /* A binding alone is not permission: Workers AI is off unless the deployment
-     turns it on. */
-  assert.equal(aiReady({ AI: { run: async () => ({}) } }), false);
-  assert.equal(aiReady({ AI: { run: async () => ({}) }, WORKERS_AI_ENABLED: 'true' }), true);
+  assert.equal(aiReady({ AI: { run: async () => ({}) } }), true, 'a binding is enough');
+  assert.equal(aiReady({ AI: { run: async () => ({}) }, WORKERS_AI_ENABLED: 'false' }), false, 'the kill switch turns it off');
 });
 
 test('aiRun disables gateway logging and caching for every request', async () => {

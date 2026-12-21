@@ -56,13 +56,14 @@ test('a json_object hint is not sent when the messages never mention JSON', asyn
   } finally { rec.restore(); }
 });
 
-test('Workers AI is off unless the deployment turns it on', () => {
+test('Workers AI is on by default and the switch turns it off', () => {
   const binding = { AI: { run: async () => ({ response: '{}' }) } };
-  assert.equal(providersReady(binding).includes('workers-ai'), false, 'a binding alone is not permission');
-  assert.deepEqual(providersReady(binding), []);
-  assert.equal(providerReady(binding), false, 'nothing to call means the route says so');
+  assert.equal(providersReady(binding).includes('workers-ai'), true, 'a binding is enough on the free plan');
+  assert.equal(providerReady(binding), true);
+  for (const off of ['false', 'FALSE', 'off', '0']) {
+    assert.equal(providersReady({ ...binding, WORKERS_AI_ENABLED: off }).includes('workers-ai'), false, 'off means off: ' + off);
+  }
   assert.equal(providersReady({ ...binding, WORKERS_AI_ENABLED: 'true' }).includes('workers-ai'), true);
-  assert.equal(providersReady({ ...binding, WORKERS_AI_ENABLED: 'false' }).includes('workers-ai'), false);
 });
 
 test('a quota wall on Groq hands over to Workers AI and both attempts are recorded', async () => {

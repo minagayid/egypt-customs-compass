@@ -72,11 +72,13 @@ export function groqReady(env) {
   return Boolean(env && typeof env[GROQ.envKey] === 'string' && env[GROQ.envKey].trim().length > MIN_KEY);
 }
 
-/* Off unless the deployment sets WORKERS_AI_ENABLED=true. Switched off on
-   21 December 2026 while the account's plan is checked; Groq is free and stays
-   first, so concepts and talk keep working on it alone. */
+/* On, on the free plan. Switched off for an hour on 21 December 2026 while the
+   account's plan was checked and found free; WORKERS_AI_ENABLED=false is the kill
+   switch, and no value at all leaves it on. Groq stays first because it is free
+   and faster. */
 export function workersEnabled(env) {
-  return String(env && env.WORKERS_AI_ENABLED || '').trim().toLowerCase() === 'true';
+  const flag = String((env && env.WORKERS_AI_ENABLED) || '').trim().toLowerCase();
+  return flag !== 'false' && flag !== 'off' && flag !== '0';
 }
 
 export function workersReady(env) {

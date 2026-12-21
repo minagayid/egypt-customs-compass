@@ -6,13 +6,15 @@ export function gatewayId(env) {
 }
 
 /** Cache and log overrides cannot be enabled for Innovator user inputs. */
-/* Workers AI is switched off across this deployment on 21 December 2026, at the
-   account owner's instruction, while the account's plan is checked after a day of
-   429s. Nothing below calls it unless the deployment sets WORKERS_AI_ENABLED=true:
-   absence of the variable means off, so a deployment that forgets it cannot spend
-   by accident. Groq is free and is unaffected; concepts and talk keep working. */
+/* Workers AI is on, on the free plan. It was switched off for an hour on
+   21 December 2026 while the account's plan was checked; the check found the free
+   tier, where exceeding the allocation fails the request instead of charging, so
+   it is back. The switch stays as a kill switch: WORKERS_AI_ENABLED=false turns
+   every call off without a code change, and anything else, including no value at
+   all, leaves it on. */
 export function workersEnabled(env) {
-  return String(env && env.WORKERS_AI_ENABLED || '').trim().toLowerCase() === 'true';
+  const flag = String((env && env.WORKERS_AI_ENABLED) || '').trim().toLowerCase();
+  return flag !== 'false' && flag !== 'off' && flag !== '0';
 }
 
 export function aiRun(env, model, inputs, opts = {}) {
