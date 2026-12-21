@@ -459,7 +459,12 @@ function propertyTermLine(term){
 function propertySection(){
   if(property.phase==='idle')return null;
   const data=property.data;
-  if(!data||data.status==='failed'||data.status==='unavailable'||data.status==='limited')return section(val('propTitle'),note(val('propFailed')));
+  if(data?.status==='limited'){
+    const retry=el('button',{type:'button',id:'property-retry'},val('retry'));
+    retry.onclick=()=>{void retryProperty();};
+    return section(val('propTitle'),readout('limited',data),retry);
+  }
+  if(!data||data.status==='failed'||data.status==='unavailable')return section(val('propTitle'),note(val('propFailed')));
   if(data.status==='noTerm'){
     const closest=Array.isArray(data.alternatives)?data.alternatives.filter(a=>a&&a.name):[];
     if(!closest.length)return section(val('propTitle'),note(val('propNoTerm')));
@@ -489,6 +494,12 @@ function propertySection(){
   if(more)more.onclick=()=>{void showMoreProperty();};
   const title=term?val('propTitle'):val('filterTitle');
   return section(title,term?propertyTermLine(term):null,note(count),el('ul',{class:'property-hits'},rows),more,note(term?val('propIntro'):val('filterIntro')),term?note(val('propLimit')):null);
+}
+async function retryProperty(){
+  const params=property.params||{};
+  property={phase:'loading',data:null,params};render('property-hits');
+  let data;try{data=await request(params);}catch{data={status:'failed'};}
+  property={phase:data.status??'failed',data,params};propMore='idle';render('property-hits');
 }
 async function showMoreProperty(){
   const data=property.data;
