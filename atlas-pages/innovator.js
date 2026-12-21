@@ -52,6 +52,26 @@
   });
 
   if (!q) return;
+  var EVIDENCE_HELP = {
+    en:['Start in Sources. Tick at least one publication with a readable abstract or full text. Without evidence, Studio will not write a concept.','Go to Sources','General patent topic coverage is not available here. Enter a complete European publication number for exact lookup.'],
+    ar:['ابدأ من المصادر وعلّم على منشور واحد على الأقل بملخّص أو نص قابل للقراءة. من غير مصدر، الاستوديو مش هيكتب فكرة.','روح للمصادر','البحث العام عن موضوع في البراءات مش متاح هنا. اكتب رقم نشر أوروبي كامل للبحث بالرقم.'],
+    de:['Wählen Sie unter Quellen mindestens eine Publikation mit lesbarer Zusammenfassung oder Volltext. Ohne Beleg erstellt das Studio kein Konzept.','Zu den Quellen','Keine allgemeine Patentrecherche nach Thema. Für die genaue Abfrage geben Sie eine vollständige EP-Veröffentlichungsnummer ein.'],
+    es:['En Fuentes, marca al menos una publicación con resumen o texto completo legible. Sin evidencia, el estudio no redacta conceptos.','Ir a Fuentes','No hay búsqueda temática general de patentes. Introduce un número completo de publicación europea para consultarlo.'],
+    fr:['Dans Sources, cochez au moins une publication dont le résumé ou le texte intégral est lisible. Sans source, Studio ne rédige pas de concept.','Aller aux sources','Pas de recherche générale de brevets par sujet. Saisissez un numéro de publication européenne complet pour le consulter.'],
+    ru:['В разделе источников отметьте хотя бы одну публикацию с доступной аннотацией или полным текстом. Без источника студия не создаст концепцию.','К источникам','Общий поиск патентов по теме недоступен. Для точного поиска введите полный номер европейской публикации.']
+  };
+  var evidenceWords = EVIDENCE_HELP[document.documentElement.lang] || EVIDENCE_HELP.en;
+  var evidenceHelp = document.createElement('div');
+  evidenceHelp.id = 'cc-evidence-help';
+  var evidenceSentence = document.createElement('p');
+  evidenceSentence.className = 'pd-note'; evidenceSentence.textContent = evidenceWords[0];
+  var evidenceButton = document.createElement('button');
+  evidenceButton.type = 'button'; evidenceButton.className = 'btn ghost small'; evidenceButton.textContent = evidenceWords[1];
+  evidenceButton.addEventListener('click', function () { showTab('sources'); q.focus(); });
+  evidenceHelp.append(evidenceSentence, evidenceButton);
+  var evidenceList = document.getElementById('cc-evidence');
+  if (evidenceList) evidenceList.before(evidenceHelp);
+
   var fromEl = document.getElementById('iv-from'), cutEl = document.getElementById('iv-cut');
   var modeEl = document.getElementById('iv-mode'), typeEl = document.getElementById('iv-type'), sortEl = document.getElementById('iv-sort');
   var rowsEl = document.getElementById('iv-rows');
@@ -132,7 +152,8 @@
     if (selBar) selBar.hidden = n === 0;
     if (selCount) selCount.textContent = fmt(L('sel_count', '{n} selected'), { n: n });
     var btn = document.getElementById('cc-run');
-    if (btn) btn.disabled = n === 0;
+    evidenceHelp.hidden = n > 0;
+    if (btn) btn.disabled = n === 0 || busy === true;
   }
 
   /* Five different answers must read as five different sentences. A withdrawn
@@ -221,8 +242,7 @@
           '</span></li>');
       });
     } else {
-      lines.push('<li data-state="note">' + esc(L('patents_line',
-        'No patent record came back for this query. That is not a statement that no patent exists.')) + '</li>');
+      lines.push('<li data-state="note">' + esc(evidenceWords[2]) + '</li>');
     }
     srcEl.innerHTML = lines.join('');
   }
@@ -318,7 +338,7 @@
         (p.doi ? '\n   https://doi.org/' + p.doi : '');
     });
     var out = [head, '', body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
-      'Records can come from Crossref, OpenAlex, arXiv or DataCite. Patents are not searched.'];
+      'Records can come from Crossref, OpenAlex, arXiv or DataCite. This dossier is not a comprehensive patent search.'];
     if (log.length) {
       out.push('', L('log_title', 'Search log'));
       out.push(logText());
@@ -1179,7 +1199,7 @@
           ' · ' + fmt(L('cc_secs', '{n}s'), { n: secs }), 'ok');
       })
       .catch(function () { say(ccStatus, L('cc_failed', 'The concepts did not come back. Try again.'), 'error'); })
-      .then(function () { busy = false; ccRun.disabled = false; });
+      .then(function () { busy = false; paintSelection(); });
   }
 
   ccRun.addEventListener('click', go);
