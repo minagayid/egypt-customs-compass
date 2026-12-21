@@ -26,6 +26,7 @@ const T = {
     small: 'Each view has to be at least 64 by 64 pixels.',
     noRegion: 'No tooth-shaped region was found in the view. Crop to one isolated tooth with margin around it.',
     angle: 'Keep the angles within ±2° of −10° and +10°, which is what the checkpoint was trained on.',
+    flat: 'One view is blank or has no contrast. Choose a different image.',
     failed: 'The estimate could not finish: ',
     example: 'Loading the ACTA-DIRECT example…', reset: 'Cleared.',
     stale: 'The views changed while this run was going, so its result was thrown away. Run it again.',
@@ -38,6 +39,7 @@ const T = {
     small: 'كل صورة لازم تكون ٦٤×٦٤ بكسل على الأقل.',
     noRegion: 'مفيش منطقة بشكل سنة في الصورة. اقصّ على سنة واحدة بس بهامش حواليها.',
     angle: 'خلّي الزوايا في حدود ±٢° من −١٠° و+١٠°، لأن الموديل اتدرب عليها.',
+    flat: 'في صورة فاضية أو كلها درجة واحدة. اختار صورة تانية.',
     failed: 'التقدير مكملش: ',
     example: 'بيحمّل مثال ACTA-DIRECT…', reset: 'اتفضّى.',
     stale: 'الصور اتغيّرت والنتيجة بتتحسب، فالنتيجة دي اترمت. شغّلها تاني.',
@@ -402,7 +404,9 @@ $('pc-run').addEventListener('click', async () => {
     try {
       prepared = prepareImages(views, run.a.width, run.a.height);
     } catch (error) {
-      throw new Error(error.message && error.message.includes('tooth-shaped') ? T.noRegion : error.message);
+      const message = error.code === 'flat_view' ? T.flat : error.code === 'same_view' ? strings.sameFile
+        : error.message && error.message.includes('tooth-shaped') ? T.noRegion : error.message;
+      throw new Error(message);
     }
     say(T.running);
     await new Promise((r) => setTimeout(r, 30));

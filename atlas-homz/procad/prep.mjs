@@ -75,6 +75,26 @@ export function prepareImages(views, width, height) {
   }
   const references = views[1] ? [views[1]] : [views[0], views[2]];
   if (references.some((v) => !v)) throw new Error('Two views are needed: A and C.');
+  // A flat exposure contains no spatial information. Reject it before padding
+  // or a model prior can turn the blank pixels into a plausible-looking shape.
+  for (const view of present) {
+    let lo = Infinity, hi = -Infinity;
+    for (const value of view) {
+      if (!Number.isFinite(value)) throw new Error('Invalid image intensity.');
+      if (value < lo) lo = value;
+      if (value > hi) hi = value;
+    }
+    if (lo === hi) throw Object.assign(new Error('A view is blank or entirely uniform.'), {code: 'flat_view'});
+  }
+  // Compare decoded intensities, not just the input file hash: metadata or a
+  // different lossless encoding does not make two copies independent views.
+  for (let i = 0; i < present.length; i++) {
+    for (let j = i + 1; j < present.length; j++) {
+      if (present[i].every((value, index) => value === present[j][index])) {
+        throw Object.assign(new Error('The same image was used for two views.'), {code: 'same_view'});
+      }
+    }
+  }
   const bounds = references.map((v) => largestRegionBounds(v, width, height));
   const minX = Math.min(...bounds.map((b) => b.minX));
   const maxX = Math.max(...bounds.map((b) => b.maxX));
