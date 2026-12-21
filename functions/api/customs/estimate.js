@@ -29,14 +29,24 @@ async function engine(origin) {
   if (!ready) {
     ready = (async () => {
       const base = `${origin}/data/customs`;
-      const [headings, aliases, bilingual] = await Promise.all([
+      const [headings, headingsAu, aliases, bilingual] = await Promise.all([
         loadJson(`${base}/headings.json`),
+        loadJson(`${base}/headings-au.json`),
         loadJson(`${base}/aliases.json`),
         loadJson(`${base}/bilingual.json`),
       ]);
       const getChapter = createHttpStore({ baseUrl: origin, headings: headings.headings });
+      const getChapterAu = createHttpStore({ baseUrl: origin, headings: headingsAu.headings, jurisdiction: 'au' });
+      /* The Australian schedule prints its line text in English, so the Egyptian
+         glossary and trade-name lists would only add words that cannot match.
+         Its classifier gets the headings and nothing else. */
+      const classifiers = {
+        EG: createClassifier({ headings: headings.headings, aliases, bilingual, getChapter }),
+        AU: createClassifier({ headings: headingsAu.headings, aliases: {}, bilingual: {}, getChapter: getChapterAu }),
+      };
       return {
-        classifier: createClassifier({ headings: headings.headings, aliases, bilingual, getChapter }),
+        classifiers,
+        getChapterFor: (jurisdiction) => (jurisdiction === 'AU' ? getChapterAu : getChapter),
         getChapter,
       };
     })();
@@ -67,9 +77,11 @@ export async function onRequestPost({ request, env }) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ok:false,error:{code:'bad_json'}},400);
   if (Object.hasOwn(body,'image') || String(body.kind||'').toLowerCase()==='image') return json({ok:false,error:{code:'review_photo_first'}},422);
   try {
-    const { classifier, getChapter } = await engine(origin);
+    const { classifiers, getChapterFor } = await engine(origin);
+    const jurisdiction = String(body.jurisdiction || 'EG').toUpperCase();
+    const classifier = classifiers[jurisdiction] || classifiers.EG;
     const answer = await handleEstimate(body, {
-      classifier, getChapter, env,
+      classifier, getChapterFor, env,
       /* The agreement coverage file is read from this site's own origin. A
          worker cannot resolve a path-only URL, so the origin travels with the
          call instead of being left for fetch to guess. */
