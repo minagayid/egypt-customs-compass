@@ -148,7 +148,13 @@ function loSel(id,keys,val,label,prefix){return '<label>'+esc(lt(label))+'<selec
 // left to right inside the right-to-left form instead of being reordered.
 function loInput(id,val,label,type){return '<label>'+esc(lt(label))+'<input id="'+id+'" type="'+(type||'text')+'" dir="auto" value="'+esc(val||'')+'"'+(type==='date'?'':' autocomplete="off"')+'></label>'}
 function loText(id,val,label){return '<label>'+esc(lt(label))+'<textarea id="'+id+'" rows="2" dir="auto">'+esc(val||'')+'</textarea></label>'}
-function loFindings(){return LO().validate(st.order)}
+function loFindings(){
+ var f=LO().validate(st.order);
+ // A scan that has been read and parsed is enclosed, whether or not the enclosed box
+ // was ticked. The page must never tell a clinic its scan is missing while the record
+ // underneath says the scan was sent with the case.
+ if(st.file&&st.file.ok)f=f.filter(function(x){return x.code!=='no_scan_enclosed'});
+ return f}
 // A lab order that names nobody is not an order. These four are what makes the
 // document answerable to a person, so record and print stay shut until they are
 // filled, and the line under the buttons says which ones are missing by name.
@@ -617,6 +623,9 @@ function partial(){
 function refreshFile(){
  var el=document.getElementById('fileinfo'),remove=document.getElementById('stl-remove');
  if(el)el.innerHTML=fileInfo();if(remove)remove.disabled=!st.file&&!st.pending;partial();
+ // The checks panel is about the case, and the scan is part of the case: attaching,
+ // removing or failing to read one has to recompute it, not leave the last verdict.
+ if(loOn())loRefresh();
 }
 function removeStl(){
  ++st.gen;st.file=null;st.fileBlob=null;st.pending=false;
