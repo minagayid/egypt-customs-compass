@@ -718,7 +718,14 @@ export function orderLoadedPapers(rows, sort) {
  * One page of results from each paper source, with each source's own total and
  * its own status. `patents` is always present and always says it was not searched.
  */
-export async function searchPapers(params, fetcher = fetch) {
+/* One budget for the two fallbacks together, not one each. Measured on the live
+   deployment on 21 December 2026: with two separate nine-second timeouts a query
+   took 18.1 s against a page that stops waiting at 20 s. */
+export const FALLBACK_BUDGET_MS = 10000;
+
+export async function searchPapers(params, fetcher = fetch, options = {}) {
+  const fallbackBudgetMs = Number.isFinite(options.fallbackBudgetMs) && options.fallbackBudgetMs > 0
+    ? options.fallbackBudgetMs : FALLBACK_BUDGET_MS;
   const [cr, oa, ax, dc] = await Promise.all([
     runSource('crossref', 'Crossref', () => crossrefPage(params, fetcher)),
     // A 429 may represent a spent shared budget. Preserve partial results
@@ -733,18 +740,38 @@ export async function searchPapers(params, fetcher = fetch) {
   const oaThin = oa.source.status !== 'ok' || oa.rows.length === 0;
   const extra = [];
   if (oaThin) {
-    /* Both fallbacks are asked at the same moment, not one after the other. In
-       series their timeouts stacked on top of the registers' own time and the
-       page's twenty-second wait: on a day when both upstreams were refusing, a
-       reader waited out the whole queue to be told the page had not answered.
-       The trigger is unchanged - neither is asked while OpenAlex answers - and
-       only the waiting is shared. Each source's line stays on the answer whether
-       it answered or not, and both sets of records are merged when both do. */
-    const [s2, epmc] = await Promise.all([
-      runSource('semanticscholar', 'Semantic Scholar', () => semanticPage(params, fetcher)),
-      runSource('europepmc', 'Europe PMC', () => europePmcPage(params, fetcher)),
+    /* Both fallbacks are asked at the same moment, not one after the other, and
+       the pair shares one budget rather than holding one each. In series their
+       timeouts stacked on top of the registers' own time and the page's
+       twenty-second wait: on a day when both upstreams were refusing, a reader
+       waited out the whole queue to be told the page had not answered. The
+       trigger is unchanged - neither is asked while OpenAlex answers.
+       When the shared budget runs out the round is not thrown away: whatever has
+       already arrived is kept, and the source that was still working gets its own
+       line saying it was too slow. A page with the records that did arrive and an
+       honest line beats a page that waits and then says nothing. */
+    const slots = [];
+    const ask = (id, name, lookup) => {
+      const slot = { id, name, value: null };
+      slots.push(slot);
+      return runSource(id, name, lookup).then((r) => { slot.value = r; return r; });
+    };
+    const pair = Promise.all([
+      ask('semanticscholar', 'Semantic Scholar', () => semanticPage(params, fetcher)),
+      ask('europepmc', 'Europe PMC', () => europePmcPage(params, fetcher)),
     ]);
-    extra.push(s2, epmc);
+    let timer;
+    const spent = new Promise((resolve) => { timer = setTimeout(() => resolve(null), fallbackBudgetMs); });
+    const settled = await Promise.race([pair, spent]);
+    clearTimeout(timer);
+    if (settled) {
+      extra.push(...settled);
+    } else {
+      extra.push(...slots.map((slot) => slot.value || {
+        rows: [],
+        source: sourceLine(slot.id, slot.name, { status: 'failed', reason: 'timeout' }),
+      }));
+    }
   }
   const merged = mergeRows(cr.rows, oa.rows, ax.rows, dc.rows, ...extra.map((e) => e.rows));
   // Crossref and OpenAlex both carry records whose issued date sits decades ahead:

@@ -552,6 +552,49 @@ test('the two fallbacks are asked together, and both sets of records reach the p
   assert.equal(data.sources.find((s) => s.id === 'semanticscholar').status, 'ok');
 });
 
+test('when the shared budget runs out, the records that arrived are kept and the slow source says so', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const slow = (body) => new Promise((resolve) => setTimeout(() => resolve(json(body)), 250));
+  const started = Date.now();
+  const data = await searchPapers(validatePaperSearch({ query: 'dental implant guide' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') return json({}, 429);
+    if (url.hostname === 'api.semanticscholar.org') return json({ total: 1, data: [{
+      title: 'Dental implant surgical guide printed in resin', abstract: 'The guide placed the implant within 0.4 mm.',
+      year: 2024, publicationDate: '2024-03-02', venue: 'Clinical Oral Implants Research', citationCount: 4,
+      authors: [{ name: 'Hassan' }], externalIds: { DOI: '10.1000/s2budget' }, publicationTypes: ['JournalArticle'],
+    }] });
+    if (url.hostname === 'www.ebi.ac.uk') return slow({ hitCount: 1, resultList: { result: [] } });
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  }, { fallbackBudgetMs: 60 });
+  assert.ok(Date.now() - started < 2000, 'the answer came back at the budget, not after the slow source');
+  assert.ok(data.rows.some((r) => r.doi === '10.1000/s2budget'), 'the record that arrived inside the budget is on the page');
+  assert.equal(data.sources.find((s) => s.id === 'semanticscholar').status, 'ok');
+  const epmc = data.sources.find((s) => s.id === 'europepmc');
+  assert.equal(epmc.status, 'failed');
+  assert.equal(epmc.reason, 'timeout', 'the slow source is named as too slow, not as empty');
+});
+
+test('when both fallbacks outlast the budget, the registers still answer and both lines say why', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const slow = (body) => new Promise((resolve) => setTimeout(() => resolve(json(body)), 250));
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') return json({}, 429);
+    if (url.hostname === 'api.semanticscholar.org') return slow({ total: 0, data: [] });
+    if (url.hostname === 'www.ebi.ac.uk') return slow({ hitCount: 0, resultList: { result: [] } });
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 1, items: [{
+      DOI: '10.1000/cr1', title: 'Soiling losses on a photovoltaic panel', issued: { 'date-parts': [[2024]] },
+      type: 'journal-article', 'container-title': ['Solar Energy'], author: [{ family: 'Hassan' }], 'is-referenced-by-count': 3,
+    }] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  }, { fallbackBudgetMs: 60 });
+  assert.equal(data.sources.find((s) => s.id === 'semanticscholar').reason, 'timeout');
+  assert.equal(data.sources.find((s) => s.id === 'europepmc').reason, 'timeout');
+  assert.ok(data.rows.some((r) => r.doi === '10.1000/cr1'), 'the register record still answers the search');
+});
+
 test('a working OpenAlex means Semantic Scholar is never asked', async () => {
   const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   const asked = [];
