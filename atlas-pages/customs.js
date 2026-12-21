@@ -1310,7 +1310,24 @@
   /* The date in a status sentence is one token: "2026-12-17" broken after the
      month reads as two numbers on a page about rates and dates. The sentence is
      localized too, so the Arabic card no longer prints an English status. */
+  function snapshotCopy(key) {
+    var phrases = {
+      en: ['Read on {date}; effective date not stated','Loaded: {n} in {chapters}. Retrieved {eff}; not an effective date. {extract}.','Not stated','Published snapshot; check the current rate'],
+      ar: ['اتقرا {date}؛ تاريخ السريان مش مذكور','محمّل: {n} في {chapters}. اتقرا {eff}؛ ده مش تاريخ السريان. {extract}.','مش مذكور','لقطة من المصلحة؛ راجع السعر الحالي'],
+      de: ['Abgerufen am {date}; Gültigkeitsbeginn nicht angegeben','Geladen: {n} in {chapters}. Abruf: {eff}; kein Gültigkeitsbeginn. {extract}.','Nicht angegeben','Veröffentlichter Stand; aktuellen Satz prüfen'],
+      es: ['Consultado el {date}; vigencia no indicada','Cargado: {n} en {chapters}. Consulta: {eff}; no es la fecha de vigencia. {extract}.','No indicada','Datos publicados; compruebe la tarifa actual'],
+      fr: ['Consulté le {date} ; date d’effet non indiquée','Chargé : {n} dans {chapters}. Consultation : {eff}, pas une date d’effet. {extract}.','Non indiquée','Données publiées ; vérifiez le taux actuel'],
+      ru: ['Получено {date}; дата вступления в силу не указана','Загружено: {n} в {chapters}. Получено {eff}; это не дата вступления в силу. {extract}.','Не указана','Опубликованный снимок; проверьте текущую ставку'],
+      hi: ['{date} को प्राप्त; प्रभावी तिथि नहीं दी गई','लोड: {chapters} में {n}। {eff} को प्राप्त; यह प्रभावी तिथि नहीं है। {extract}।','नहीं दी गई','प्रकाशित प्रति; मौजूदा दर की पुष्टि करें'],
+      'zh-Hans': ['获取于 {date}；未注明生效日期','已加载：{chapters}中的 {n}。获取日期 {eff}，不是生效日期。{extract}。','未注明','已发布快照；请核查当前税率']
+    };
+    return (phrases[LANG] || phrases[LANG.split('-')[0]] || (/^zh/i.test(LANG) ? phrases['zh-Hans'] : phrases.en))[key];
+  }
+  function lookupSnapshotRow(row) {
+    return row.jurisdiction === 'EG' && /no per-line effective date/i.test(row.eligibility_note || '');
+  }
   function whenText(row) {
+    if (lookupSnapshotRow(row)) return fmt(snapshotCopy(0), { date: row.effective_from });
     return row.effective_from > today
       ? fmt(L('not_in_force', 'Not yet in force, from {date}'), { date: row.effective_from })
       : L('in_force', 'In force') + ', ' + row.effective_from;
@@ -1328,8 +1345,7 @@
     /* Isolated and left-to-right: inside an Arabic sentence a bare "2026-12-17"
        comes out reading 17-12-2026, which is a different date to anyone who
        does not stop to work out why. */
-    return esc(whenText(row)).replace(esc(row.effective_from),
-      '<bdi dir="ltr" style="white-space:nowrap">' + esc(row.effective_from) + '</bdi>');
+    return keepDates(esc(whenText(row)));
   }
   function setStatus(msg, state) { status.textContent = msg; status.setAttribute('data-state', state || ''); }
   function rateText(row) {
@@ -1432,13 +1448,15 @@
        that is still being read says so in the same sentence as the number, so the number can
        never be read as the whole tariff. */
     var whole = String(store.release.coverage || '') === 'full-schedule';
-    attrib.innerHTML = fmt(L(whole ? 'loaded_note' : 'loaded_partial_note', ''), {
+    var lookup = store.release.jurisdiction === 'EG' && /^EG-egyptian-customs-authority-tariff-/.test(store.release.id || '');
+    var snapshotTemplate = snapshotCopy(1);
+    attrib.innerHTML = fmt(lookup ? L('lookup_snapshot', snapshotTemplate) : L(whole ? 'loaded_note' : 'loaded_partial_note', ''), {
       /* The number a store counts is published rates, one per row, not distinct
          tariff lines: a code can carry a duty rate, a VAT rate and a levy. Saying
          "lines" here contradicted the About page, which counts both. */
       n: bdi(counted(store.counts.lines, 'rates')),
       chapters: bdi(counted((store.chapters || []).length, 'chapters')),
-      eff: bdi(store.release.schedule_effective_from),
+      eff: bdi(lookup ? store.release.as_of_date : store.release.schedule_effective_from),
       extract: cover.words
     }) + (cover.tag ? ' ' + fmt(L('source_tag', ''), { tag: bdi(cover.tag) }) : '');
     setStatus(L('store_hint', ''), '');
@@ -1508,7 +1526,8 @@
     }
     descLabel(descText);
     document.getElementById('cc-r-rate').textContent = rateText(row);
-    document.getElementById('cc-r-eff').textContent = row.effective_from;
+    var lookupSnapshot = lookupSnapshotRow(row);
+    document.getElementById('cc-r-eff').textContent = lookupSnapshot ? snapshotCopy(2) : row.effective_from;
     document.getElementById('cc-r-seen').textContent = store.release.as_of_date;
     document.getElementById('cc-l-eff').textContent = L('r_eff_store', 'Effective from');
     document.getElementById('cc-l-rate').textContent = row.regime === 'preferential'
@@ -1523,7 +1542,7 @@
     document.getElementById('cc-r-status').hidden = false;
     /* The card already prints the effective date one row up, so the status says
        the state and not the same date a third time. */
-    document.getElementById('cc-r-status').textContent = row.effective_from > today
+    document.getElementById('cc-r-status').textContent = lookupSnapshot ? snapshotCopy(3) : row.effective_from > today
       ? L('in_force_short', 'Not yet in force') : L('in_force', 'In force');
     var html = esc(latinDigits(LANG === 'ar' ? (row.legal_citation_ar || row.legal_citation) : row.legal_citation));
     if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
@@ -1553,7 +1572,7 @@
       component: row.component || 'duty',
       year: '',
       page: '',
-      eff: row.effective_from || '',
+      eff: lookupSnapshot ? '' : (row.effective_from || ''),
       read_on: (store.release && store.release.as_of_date) || '',
       cif: 0
     };
