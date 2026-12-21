@@ -75,7 +75,7 @@ export const RULES = [
     id: 'stroke-signs',
     level: 'emergency',
     groups: [
-      ['وشي مايل', 'نص وشي واقع', 'وشي اتلخبط', 'مش قادر أتكلم', 'كلامي متلخبط', 'لساني تقل', 'مش قادر أحرك دراعي', 'دراعي وقع', 'تنميل في نص جسمي', 'نص جسمي مش حاسس بيه', 'شلل مفاجئ', 'face drooping', 'slurred speech', 'cant move my arm', 'weakness on one side', 'numb on one side'],
+      ['وشي مايل', 'نص وشي واقع', 'وشي اتلخبط', 'مش قادر أتكلم', 'كلامي متلخبط', 'لساني تقل', 'مش قادر أحرك دراعي', 'دراعي وقع', 'تنميل في نص جسمي', 'نص جسمي مش حاسس بيه', 'شلل مفاجئ', 'face drooping', 'face is drooping', 'my face is drooping', 'one side of my face', 'slurred speech', 'speech is slurred', 'my speech is slurred', 'cant move my arm', 'weakness on one side', 'numb on one side'],
     ],
     ar: 'علامات جلطة: وش مايل، أو كلام متلخبط، أو ضعف في نص الجسم',
     en: 'stroke signs: face drooping, slurred speech, or weakness on one side',
@@ -248,7 +248,11 @@ const ABILITY = new Set(['قادر', 'قادره', 'قادرين', 'اقدر', '
 
 // An affirmation ends the scope too: "no fever and I have a cough" is one absent symptom and
 // one present one.
-const TERMINATORS = new Set(['have', 'has', 'had', 'having', 'with', 'reports', 'reported', 'experiencing', 'feels', 'felt',
+// A sentence that starts a new statement after a comma is a report, not a list: "no chest
+// pain, I am vomiting blood" is one denial and one finding. The subject words are what marks
+// the new statement, and a negated list ("no fever, no cough") has none of them.
+const TERMINATORS = new Set(['i', 'im', 'am', 'my', 'he', 'she', 'they', 'we', 'you', 'your', 'his', 'her', 'their', 'our', 'there',
+  'have', 'has', 'had', 'having', 'with', 'reports', 'reported', 'experiencing', 'feels', 'felt',
   'started', 'start', 'starts', 'began', 'begins', 'developed', 'came', 'comes', 'returned',
   'عنده', 'عندها', 'عندهم', 'معايا', 'معاي', 'حاسس', 'حاسه', 'بحس', 'بيجيلي', 'جالي', 'جاتلي', 'بدا', 'بدات', 'يوجد', 'موجود', 'رجع', 'رجعت']);
 

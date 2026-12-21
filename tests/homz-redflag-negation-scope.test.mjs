@@ -73,7 +73,10 @@ test('every phrase in the table is silent when it is denied', () => {
   for (const rule of RULES) {
     for (const group of rule.groups) {
       for (const phrase of group) {
-        if (normalize(phrase).split(' ').some((word) => cues.has(word))) continue;
+        const words = normalize(phrase).split(' ');
+        if (words.some((word) => cues.has(word))) continue;
+        // A phrase that opens with its own subject cannot take a cue in front of it.
+        if (new Set(['i', 'im', 'am', 'my', 'he', 'she', 'they', 'we', 'you', 'your', 'his', 'her', 'their', 'our']).has(words[0])) continue;
         for (const denied of ['no ' + phrase, 'denies ' + phrase, 'without ' + phrase, 'مفيش ' + phrase, 'من غير ' + phrase]) {
           if (ids(denied).includes(rule.id)) failures.push(rule.id + ': ' + denied);
         }
