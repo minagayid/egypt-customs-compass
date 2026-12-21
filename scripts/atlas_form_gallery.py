@@ -14,6 +14,20 @@ COPY = {
     'zh-hans': ('探索三维解剖模型', '以下是参考网格，不是扫描结果。下方的文件查看器独立运行。不得用于临床。', '颅骨', '胫骨', '磨牙', '缩放', '重置视图', '拖动或按方向键旋转；用滑块或 + / − 键缩放。', '正在加载模型…', '模型已加载。', '无法加载模型，请重新选择。', '此设备不支持三维视图。'),
 }
 
+# Tooth samples from the Denta Lab library, in the same order as the SOURCES entries
+# below that follow the three body meshes: incisor, canine, maxillary molar,
+# mandibular molar.
+TOOTH_NAMES = {
+    'en': ('Incisor', 'Canine', 'Maxillary molar', 'Mandibular molar'),
+    'ar': ('قاطع', 'ناب', 'ضرس علوي', 'ضرس سفلي'),
+    'de': ('Schneidezahn', 'Eckzahn', 'Oberkiefermolar', 'Unterkiefermolar'),
+    'fr': ('Incisive', 'Canine', 'Molaire maxillaire', 'Molaire mandibulaire'),
+    'es': ('Incisivo', 'Canino', 'Molar maxilar', 'Molar mandibular'),
+    'ru': ('Резец', 'Клык', 'Моляр верхней челюсти', 'Моляр нижней челюсти'),
+    'hi': ('कृंतक', 'रदनक', 'ऊपरी जबड़े का दाढ़', 'निचले जबड़े का दाढ़'),
+    'zh-hans': ('切牙', '尖牙', '上颌磨牙', '下颌磨牙'),
+}
+
 SCALE_NOTE = {
     "en": "Each sample is sized to fit the viewer, not shown to scale.",
     "ar": "كل عينة بتتظبط على مساحة العرض، مش بمقياس الحجم الحقيقي.",
@@ -29,15 +43,20 @@ SOURCES = (
     ('skull', 'BodyParts3D model via Wikimedia Commons · CC BY-SA 2.1 JP', 'https://commons.wikimedia.org/wiki/File:BodyParts3D_Skull.stl', .32, -.18),
     ('tibia', 'BodyParts3D FMA24477 · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .5, -.13),
     ('molar', 'BodyParts3D FMA55698 · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .3, -.17),
+    ('tooth-incisor', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .34, -.22),
+    ('tooth-canine', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .3, -.26),
+    ('tooth-maxillary-molar', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .26, -.3),
+    ('tooth-mandibular-molar', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .26, -.3),
 )
 
 def gallery(lang, version):
     title, note, skull, tibia, molar, zoom, reset, help_, loading, ready, failed, unavailable = map(escape, COPY[lang])
+    names = (skull, tibia, molar) + tuple(map(escape, TOOTH_NAMES[lang]))
     buttons = ''.join(
         f'<button class="btn ghost small" type="button" aria-pressed="{str(i == 0).lower()}" '
         f'data-mesh="/assets/anatomy/{slug}.obj?v={version}" data-credit="{escape(link)}" '
         f'data-credit-text="{escape(credit)}" data-yaw="{yaw}" data-pitch="{pitch}">{name}</button>'
-        for i, (name, (slug, credit, link, yaw, pitch)) in enumerate(zip((skull, tibia, molar), SOURCES))
+        for i, (name, (slug, credit, link, yaw, pitch)) in enumerate(zip(names, SOURCES))
     )
     return f'''<section class="tool atlas-anatomy" data-anatomy-gallery aria-labelledby="atlas-anatomy-h"
       data-loading="{loading}" data-ready="{ready}" data-failed="{failed}" data-unavailable="{unavailable}">
