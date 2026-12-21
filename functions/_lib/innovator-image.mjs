@@ -76,5 +76,9 @@ export async function generateImage(input, env) {
     }
   }
 
-  return { kind: 'none', seed, reason: 'no_model_binding' };
+  /* Two different facts, said differently: the deployment has no binding, or the
+     binding is there and Workers AI is switched off on purpose. The second one is
+     what this deployment is doing on 21 December 2026. */
+  const hasBinding = Boolean(env && env.AI && typeof env.AI.run === 'function');
+  return { kind: 'none', seed, reason: hasBinding ? 'workers_ai_disabled' : 'no_model_binding' };
 }
