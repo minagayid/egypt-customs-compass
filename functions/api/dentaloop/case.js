@@ -236,6 +236,10 @@ export async function queueFor(slug, token, env, opts = {}) {
 // the tenant boundary checkable from outside: there is no parameter that reaches another
 // tenant's rows, because the tenant comes from the session.
 export async function mineFor(tenant, user, env) {
+  // Ownerless cases are never clinic-owned. Keep them out of the personal list
+  // without migrating, deleting, or assigning records here.
+  const userId = user?.id;
+  if (typeof userId !== 'string' || !userId.trim()) return { ok: true, tenant, cases: [] };
   const kv = kvOf(env);
   const list = await kv.list({ prefix: 'dl:' + tenant + ':case:' });
   const out = [];
@@ -243,7 +247,7 @@ export async function mineFor(tenant, user, env) {
     const got = await kv.get(key.name);
     if (!got) continue;
     const c = JSON.parse(got);
-    if (user && c.by_user && c.by_user !== user.id) continue;
+    if (c.by_user !== userId) continue;
     out.push({ reference: c.reference, tenant: c.tenant, created_at: c.created_at, lab: c.lab_name, demo: c.demo === true, scan: c.scan || null });
   }
   return { ok: true, tenant, cases: out };
