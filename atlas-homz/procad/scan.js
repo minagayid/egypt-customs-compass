@@ -1,6 +1,7 @@
 // The ProCAD scan page: two radiographs in, the published checkpoint's 3D shape
 // out, on the visitor's own device. No upload, no server inference, no fake mesh.
 import { prepareImages, backprojectViews, surfaceFromLogits, toObj, lumaToValues, PIXELS, SIZE } from './prep.mjs';
+import { buildReport, reportHtml, reportJson } from './report.mjs';
 
 const $ = (id) => document.getElementById(id);
 const ar = (document.documentElement.lang || 'en').startsWith('ar');
@@ -46,6 +47,33 @@ const T = {
   },
 }[ar ? 'ar' : 'en'];
 
+/* The report card's own wording. The report file carries its copy in
+   report.mjs; this is only the card that offers it. */
+const RC = {
+  en: {
+    title: 'The report', tag: 'for a clinician',
+    lede: 'A one-page report built from this estimate: the dimensions and the axis each is measured on, what the geometry supports, what it cannot resolve, and what a clinician or technician would need next. It says what it was made from and what it is not.',
+    extent: 'extent, X × Y × Z (grid units)', closed: 'closed surface', open: 'open surface',
+    yes: 'yes', no: 'no',
+    voxel: 'one voxel, of the longest axis',
+    tooth: 'Tooth, as recorded by you (optional)', toothHint: 'e.g. 16',
+    toothNote: 'The page does not read a tooth number from the radiographs: it passes a fixed class index to the model. So this field records what you say, not what the image shows.',
+    html: 'Download the report (.html)', json: 'Download the report data (.json)',
+    note: 'The report carries no millimetre value, no internal anatomy and no named landmarks, and it says so in the file. It also carries the two image names and hashes, the model hashes, and the date.',
+  },
+  ar: {
+    title: 'التقرير', tag: 'للطبيب',
+    lede: 'تقرير من صفحة واحدة مبني على هذا التقدير: الأبعاد والمحور الذي قُيست عليه، وما تدعمه الهندسة، وما لا تستطيع تحديده، وما يحتاجه الطبيب أو الفنّي بعد ذلك. يقول مما صُنع وما ليس هو.',
+    extent: 'المدى، X × Y × Z (وحدات الشبكة)', closed: 'سطح مغلق', open: 'سطح مفتوح',
+    yes: 'نعم', no: 'لا',
+    voxel: 'فوكسل واحد، من المحور الأطول',
+    tooth: 'السنة كما تسجّلها أنت (اختياري)', toothHint: 'مثال: 16',
+    toothNote: 'الصفحة لا تقرأ رقم السنة من الصورتين: تمرّر رقم صنف ثابتًا للموديل. فالحقل يسجّل ما تقوله أنت، لا ما تُظهره الصورة.',
+    html: 'نزّل التقرير (.html)', json: 'نزّل بيانات التقرير (.json)',
+    note: 'التقرير لا يحمل قيمة بالمليمتر ولا تشريحًا داخليًا ولا معالم مسمّاة، وهو يقول ذلك في الملف. ويحمل اسمي الصورتين وبصمتيهما وبصمات الموديل والتاريخ.',
+  },
+}[ar ? 'ar' : 'en'];
+
 /* ------------------------------------------------------------- decoding */
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -80,7 +108,7 @@ async function digest(buffer) {
 }
 
 /* --------------------------------------------------------------- state */
-const state = { a: null, b: null, c: null, surface: null, obj: null, manifest: null, rot: { x: -0.45, y: 0.55 }, zoom: 1, spin: false, busy: false, source: 'own' };
+const state = { a: null, b: null, c: null, surface: null, obj: null, manifest: null, report: null, rot: { x: -0.45, y: 0.55 }, zoom: 1, spin: false, busy: false, source: 'own' };
 
 /* -------------------------------------------------------------- render */
 const view = $('pc-canvas');
@@ -315,6 +343,13 @@ function invalidate() {
   if (man) man.disabled = true;
   if (stats) stats.hidden = true;
   if (notes) notes.hidden = true;
+  state.report = null;
+  const card = $('pc-report');
+  if (card) card.hidden = true;
+  for (const id of ['pc-report-html', 'pc-report-json']) {
+    const button = $(id);
+    if (button) button.disabled = true;
+  }
 }
 
 $('pc-example').addEventListener('click', async () => {
@@ -459,6 +494,26 @@ $('pc-run').addEventListener('click', async () => {
       research_only: true,
       at: new Date().toISOString(),
     };
+    /* The report is built from the same surface, the same hashes and the same
+       run as the manifest: one estimate, described twice, for two readers. */
+    try {
+      state.report = buildReport({
+        surface,
+        views: [
+          { slot: 'A', name: run.a.name, width: run.a.width, height: run.a.height, angle_deg: run.angleA, sha256: run.a.sha256 },
+          { slot: 'C', name: run.c.name, width: run.c.width, height: run.c.height, angle_deg: run.angleC, sha256: run.c.sha256 },
+        ],
+        input_source: run.source === 'sample' ? 'bundled_acta_direct' : 'user_selected',
+        crop_pixels: PIXELS,
+        weights_sha256: checkpoint.weights_sha256,
+        metadata_sha256: checkpoint.metadata_sha256,
+        run_id: run.id,
+        tooth: $('pc-tooth') ? $('pc-tooth').value : '',
+      });
+    } catch {
+      /* A report that cannot be built must not take the estimate down with it. */
+      state.report = null;
+    }
     $('pc-stats').innerHTML = [
       [surface.occupied, ar ? 'فوكسل مشغول' : 'occupied voxels'],
       [surface.indices.length / 3, ar ? 'مثلث' : 'triangles'],
@@ -474,6 +529,7 @@ $('pc-run').addEventListener('click', async () => {
     $('pc-obj').disabled = false;
     $('pc-manifest').disabled = false;
     $('pc-notes').hidden = false;
+    renderReportCard(state.report);
     resizeView();
     draw();
     say(T.done, 'ok');
@@ -518,6 +574,103 @@ $('pc-reset').addEventListener('click', () => {
   updateReady();
   draw();
   say(T.reset);
+});
+
+/* ------------------------------------------------------------- the report */
+/* Built here rather than in the page template so the eight localized routes
+   stay one template: the card only exists when there is an estimate to
+   describe. */
+const reportCard = document.createElement('section');
+reportCard.className = 'hd-card';
+reportCard.id = 'pc-report';
+reportCard.hidden = true;
+reportCard.innerHTML = [
+  `<div class="hd-card-head"><h2>${RC.title}</h2><span class="tag">${RC.tag}</span></div>`,
+  `<p class="sub">${RC.lede}</p>`,
+  '<ul class="hd-stats" id="pc-report-stats"></ul>',
+  `<div class="field" style="margin-top:14px"><label for="pc-tooth">${RC.tooth}</label>`,
+  `<input id="pc-tooth" type="text" maxlength="24" placeholder="${RC.toothHint}" autocomplete="off"></div>`,
+  `<p class="fine">${RC.toothNote}</p>`,
+  '<div class="actions">',
+  `<button class="btn small" id="pc-report-html" type="button" disabled>${RC.html}</button>`,
+  `<button class="btn ghost small" id="pc-report-json" type="button" disabled>${RC.json}</button>`,
+  '</div>',
+  `<p class="fine">${RC.note}</p>`,
+].join('');
+const notesBlock = $('pc-notes');
+if (notesBlock && notesBlock.parentNode) notesBlock.parentNode.insertBefore(reportCard, notesBlock);
+
+function renderReportCard(report) {
+  if (!report) return;
+  const g = report.geometry;
+  const box = g.extents.map((e) => e.extent.toFixed(2)).join(' × ');
+  const across = g.voxels_across_longest ? '1/' + Math.round(g.voxels_across_longest) : '-';
+  $('pc-report-stats').innerHTML = [
+    [box, RC.extent],
+    [g.closed ? RC.yes : RC.no, g.closed ? RC.closed : RC.open],
+    [across, RC.voxel],
+  ].map(([value, label]) => `<li><b>${value}</b><span>${label}</span></li>`).join('');
+  reportCard.hidden = false;
+  $('pc-report-html').disabled = false;
+  $('pc-report-json').disabled = false;
+}
+
+/* The report is generated at the moment it is downloaded, so its date and its
+   picture are the ones the reader actually got, not the ones from the run. */
+function reportImage() {
+  const full = document.createElement('canvas');
+  full.width = view.width;
+  full.height = view.height;
+  const c = full.getContext('2d');
+  c.fillStyle = '#f2efe7';
+  c.fillRect(0, 0, full.width, full.height);
+  try {
+    c.drawImage(view, 0, 0);
+    /* The canvas frames the whole model box, so most of it is paper. Crop to
+       what was actually drawn, or the report shows an empty field. */
+    const data = c.getImageData(0, 0, full.width, full.height).data;
+    let minX = full.width, minY = full.height, maxX = -1, maxY = -1;
+    for (let y = 0; y < full.height; y++) {
+      for (let x = 0; x < full.width; x++) {
+        const i = (y * full.width + x) * 4;
+        if (Math.abs(data[i] - 242) > 6 || Math.abs(data[i + 1] - 239) > 6 || Math.abs(data[i + 2] - 231) > 6) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return full.toDataURL('image/png');
+    const pad = Math.round(Math.min(full.width, full.height) * 0.06);
+    minX = Math.max(0, minX - pad);
+    minY = Math.max(0, minY - pad);
+    maxX = Math.min(full.width - 1, maxX + pad);
+    maxY = Math.min(full.height - 1, maxY + pad);
+    const cut = document.createElement('canvas');
+    cut.width = maxX - minX + 1;
+    cut.height = maxY - minY + 1;
+    cut.getContext('2d').drawImage(full, minX, minY, cut.width, cut.height, 0, 0, cut.width, cut.height);
+    return cut.toDataURL('image/png');
+  } catch {
+    return '';
+  }
+}
+$('pc-report-html').addEventListener('click', () => {
+  if (!state.report) return;
+  state.report.generated_at = new Date().toISOString();
+  save(reportHtml(state.report, { lang: ar ? 'ar' : 'en', image: reportImage() }), 'procad-shape-report.html', 'text/html');
+});
+$('pc-report-json').addEventListener('click', () => {
+  if (!state.report) return;
+  state.report.generated_at = new Date().toISOString();
+  save(reportJson(state.report), 'procad-shape-report.json', 'application/json');
+});
+$('pc-tooth').addEventListener('input', () => {
+  if (!state.report) return;
+  const value = $('pc-tooth').value.trim().slice(0, 24);
+  state.report.subject.tooth_recorded = value || null;
+  state.report.subject.tooth_source = value ? 'operator' : 'not recorded';
 });
 
 resizeView();
