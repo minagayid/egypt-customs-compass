@@ -299,28 +299,24 @@
     if (!text) return { ok: true, value: 0, empty: true };
     text = text.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
                .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
-               /* The Arabic decimal and thousands separators are part of the input
-                  language, not typos. */
-               .replace(/\u066B/g, '.').replace(/\u066C/g, ',')
-               .replace(/[\s\u00A0\u202F]/g, '');
-    /* A comma is a thousands separator only where it groups three digits.
-       "1,2" is not 12: it is ambiguous, and this page refuses rather than
-       inventing a number ten times too large. */
-    var hasDot = text.indexOf('.') !== -1;
-    var hasComma = text.indexOf(',') !== -1;
-    if (hasComma) {
-      var grouped = /^[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$/.test(text);
-      if (!grouped) return { ok: false, code: 'ambiguous' };
+               .replace(/\u066B/g, '.').replace(/\u066C/g, ',');
+    // Strip only correctly grouped thousands separators, never arbitrary gaps.
+    if (text.indexOf(',') !== -1) {
+      if (!/^[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'ambiguous' };
       text = text.replace(/,/g, '');
-    } else if (hasDot && !/^[0-9]+(\.[0-9]+)?$/.test(text)) {
-      return { ok: false, code: 'invalid' };
+    } else if (/[ \u00A0\u202F]/.test(text)) {
+      if (!/^[0-9]{1,3}([ \u00A0\u202F][0-9]{3})+(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'ambiguous' };
+      text = text.replace(/[ \u00A0\u202F]/g, '');
     }
     if (!/^[0-9]+(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'invalid' };
-    var v = Number(text);
-    if (!isFinite(v)) return { ok: false, code: 'invalid' };
-    if (v > MAX_AMOUNT) return { ok: false, code: 'too_large' };
-    return { ok: true, value: round2(v) };
+    var parts = text.split('.');
+    var whole = Number(parts[0]), fraction = parts[1] || '';
+    if (whole > MAX_AMOUNT || (whole === MAX_AMOUNT && /[1-9]/.test(fraction))) return { ok: false, code: 'too_large' };
+    var cents = whole * 100 + Number((fraction + '00').slice(0, 2));
+    if (fraction.length > 2 && fraction.charAt(2) >= '5') cents += 1;
+    return { ok: true, value: cents / 100 };
   }
+
   function num(el) {
     var p = parseAmount(el ? el.value : '');
     if (el) el.setAttribute('aria-invalid', p.ok ? 'false' : 'true');

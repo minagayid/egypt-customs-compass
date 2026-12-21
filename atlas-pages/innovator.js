@@ -5,7 +5,7 @@
    Search goes through this site's own /api/innovator/papers, which asks Crossref
    and OpenAlex and returns each one's own match count and its own status. A
    source that failed keeps a failed line: it never becomes "no results".
-   Patents are not searched, and the page says so.
+   A separate, explicit topic action uses the bounded patent metadata service when configured.
 
    The concept step posts the ticked records to /api/innovator/concepts, which
    reads their full text where a free open-access copy exists and returns three
@@ -227,6 +227,9 @@
   }
 
   function stateText(state) {
+    if (state === 'metadata_only') return document.documentElement.lang === 'ar'
+      ? 'بيانات النشر فقط؛ لم يتم فحص نص المستند'
+      : 'Publication metadata only; document text not checked';
     return L(STATE_KEY[state] || 'iv_state_present', STATE_DEFAULT[state] || STATE_DEFAULT.present);
   }
 
@@ -275,8 +278,8 @@
 
   if (srcEl) {
     var epCopy = document.documentElement.lang === 'ar'
-      ? ['البحث عن موضوع في البراءات', 'اكتب لحد ٣ كلمات عامة فقط. المكتب الأوروبي ممكن يسجّل البحث؛ ما تكتبش معلومات سرية.', 'ابحث بكلمات عامة', 'افتح Espacenet للبحث اليدوي', 'البحث المباشر غير مفعّل. تقدر تبحث يدويًا على Espacenet.', 'البحث ما ردّش. مفيش نتيجة مؤكدة.', 'ما ظهرش تطابق في النطاق اللي اتفحص.', 'نتائج في النطاق المتاح. ده مش بحث شامل.', 'اكتب من كلمة لتلات كلمات عامة.', 'جاري البحث…']
-      : ['Patent topic search', 'Use up to three public keywords. The European Patent Office may log searches. Do not enter confidential information.', 'Search public keywords', 'Open Espacenet for manual search', 'In-app topic search is not connected. You can search manually on Espacenet.', 'The search could not complete. This does not mean there are no matches.', 'No match in the records searched.', 'Matches in the available scope. This is not a comprehensive patent search.', 'Enter one to three public words.', 'Searching…'];
+      ? ['البحث عن موضوع في البراءات', 'اكتب لحد ٣ كلمات عامة فقط. المكتب الأوروبي ممكن يسجّل البحث؛ ما تكتبش معلومات سرية. بنعرض لحد ٨ سجلات نشر أمريكية وأوروبية من أول ٣٠ تطابق. ده مش فحص للنص أو للوضع القانوني.', 'ابحث بكلمات عامة', 'افتح Espacenet للبحث اليدوي', 'البحث المباشر غير مفعّل. تقدر تبحث يدويًا على Espacenet.', 'البحث ما ردّش. مفيش نتيجة مؤكدة.', 'ما ظهرش تطابق في النطاق اللي اتفحص.', 'نتائج في النطاق المتاح. ده مش بحث شامل.', 'اكتب من كلمة لتلات كلمات عامة.', 'جاري البحث…', 'المكتب محدد عدد الطلبات دلوقتي. افتح Espacenet أو جرّب لاحقًا.']
+      : ['Patent topic search', 'Use up to three public keywords. The European Patent Office may log searches. Do not enter confidential information. Shows at most 8 US and European publication records from the first 30 matches. Document text and legal status are not checked.', 'Search public keywords', 'Open Espacenet for manual search', 'In-app topic search is not connected. You can search manually on Espacenet.', 'The search could not complete. This does not mean there are no matches.', 'No match in the records searched.', 'Matches in the available scope. This is not a comprehensive patent search.', 'Enter one to three public words.', 'Searching…', 'The EPO limit has been reached. Try Espacenet or come back later.'];
     var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p');
     epTitle.textContent = epCopy[0]; epIntro.textContent = epCopy[1];
     var epInput = document.createElement('input'), epRun = document.createElement('button'), epManual = document.createElement('a'), epStatus = document.createElement('p');
@@ -290,7 +293,7 @@
     function runPublicPatent() {
       if (epRun.disabled) return;
       var query = epInput.value.trim(), words = query.split(/\s+/);
-      if (!query || words.length > 3) { epStatus.textContent = epCopy[8]; return; }
+      if (!query || words.length > 3 || /[^\p{L}\p{N}\p{M} -]/u.test(query) || !/\p{L}{2}/u.test(query)) { epStatus.textContent = epCopy[8]; return; }
       var mine = ++epSeq;
       patents = []; renderSources(); epRun.disabled = true; epStatus.textContent = epCopy[9];
       fetch('/api/innovator/sources', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:query}), signal: AbortSignal.timeout(12000)})
@@ -301,7 +304,7 @@
           patents = Array.isArray(data.patents) ? data.patents : [];
           renderSources(); epStatus.textContent = epCopy[patents.length ? 7 : 6];
         } else {
-          epStatus.textContent = epCopy[office && office.status === 'not_configured' ? 4 : 5];
+          epStatus.textContent = epCopy[office && office.status === 'not_configured' ? 4 : office && office.reason === 'rate_limited' ? 10 : 5];
         }
       }).catch(function () { if (mine === epSeq) epStatus.textContent = epCopy[5]; })
         .finally(function () { if (mine === epSeq) epRun.disabled = false; });
@@ -799,6 +802,9 @@
   /* A dossier that names prior art without saying what kind of document it is, when
      it was published and where it came from cannot be defended, so the shape carries
      all of it: kind, published date, source, availability state and snapshot date. */
+  function exportPatentText(av) {
+    return av.readable === true ? 'readable' : av.readable === false ? 'unreadable' : 'not checked';
+  }
   function dossierCsv() {
     var rows = [['title', 'authors', 'first_author', 'author_count', 'journal', 'year', 'type', 'doi', 'cited_by', 'added',
                  'kind', 'published', 'source', 'state', 'snapshot', 'number', 'readable', 'retrieved']];
@@ -813,7 +819,7 @@
       rows.push([pt.title || '', '', pt.number || '', '0', pt.source || '', (pt.date || '').slice(0, 4),
                  'patent', '', '0', '', pt.kind || '', pt.date || '', pt.source || '',
                  av.state || '', av.snapshot || '', pt.number || '',
-                 av.readable === true ? 'readable' : 'unreadable', av.retrieved || '']);
+                 exportPatentText(av), av.retrieved || '']);
     });
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
@@ -834,7 +840,7 @@
       if (pt.date) out.push('DA  - ' + pt.date);
       if (pt.kind) out.push('M3  - kind ' + pt.kind);
       if (av.state) out.push('N1  - availability: ' + av.state + (av.snapshot ? ' (' + av.snapshot + ')' : ''));
-      out.push('N1  - text: ' + (av.readable === true ? 'readable' : 'unreadable'));
+      out.push('N1  - text: ' + exportPatentText(av));
       if (av.retrieved) out.push('Y2  - retrieved ' + av.retrieved);
       out.push('ER  - ');
     });

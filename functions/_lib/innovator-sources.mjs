@@ -3,6 +3,7 @@ import { availability } from './innovator-availability.mjs';
 
 const REQUEST_MS = 4000;
 const MAX_RESULTS = 8;
+export const MAX_PUBLIC_PATENT_WORDS = 3;
 const PAPER_TYPES = new Set(['journal-article', 'proceedings-article', 'posted-content']);
 const OPENALEX_TYPES = new Set(['article', 'preprint', 'review']);
 const asArray = (x) => Array.isArray(x) ? x : x == null ? [] : [x];
@@ -26,7 +27,8 @@ import { normalizeKeywords } from './innovator-query.mjs';
 
 export function validateSourceQuery(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length !== 1 || typeof body.query !== 'string') return null;
-  return normalizeKeywords(body.query) || null;
+  const query = normalizeKeywords(body.query);
+  return query && query.split(' ').length <= MAX_PUBLIC_PATENT_WORDS ? query : null;
 }
 
 function doi(value) {
@@ -163,13 +165,22 @@ export function normalizeOps(payload) {
 }
 
 async function epoOps(query, fetcher, env) {
+  // Reject rather than silently omitting user-approved search terms. Validate before
+  // the token request so invalid searches do not consume any provider allowance.
+  const keywordQuery = validateSourceQuery({ query });
+  if (!keywordQuery) throw upstreamError('public_keywords_required');
   const token = await epoToken({ id: env.EPO_OPS_KEY, secret: env.EPO_OPS_SECRET }, fetcher);
   const url = new URL('https://ops.epo.org/3.2/rest-services/published-data/search/biblio');
   // Input is already validated. Use a small fixed result range on the free tier.
   // Match title/abstract terms, then verify jurisdiction and kind independently.
-  const terms = [...new Set(query.toLowerCase().split(' '))].slice(0, 3).map(term => `ta="${term}"`);
+  const terms = [...new Set(keywordQuery.toLowerCase().split(' '))].map(term => `ta="${term}"`);
   url.search = new URLSearchParams({ q: terms.join(' AND '), Range: '1-30' });
-  return normalizeOps(await fetchJson(fetcher, url, { headers: { authorization: `Bearer ${token}` } }));
+  const rows = normalizeOps(await fetchJson(fetcher, url, { headers: { authorization: `Bearer ${token}` } }));
+  const retrieved = new Date().toISOString().slice(0, 10);
+  // Biblio search supplies a record, not a proof the document text was readable.
+  return rows.map(row => ({...row, availability: {
+    state: 'metadata_only', exists: true, readable: null, retrieved,
+  }}));
 }
 
 const distinct = (rows) => rows.filter((x, idx) => rows.findIndex(y => x.id === y.id) === idx);
@@ -184,13 +195,16 @@ async function run(id, name, kind, scope, lookup) {
 }
 
 export async function lookupSources(query, env = {}, fetcher = fetch, {publicPatentOnly = false} = {}) {
-  const opsScope = 'US and European A1/A2/B1/B2 publication records among up to 30 EPO OPS title/abstract matches; not a complete prior-art or legal-status search.';
-  const ops = env.EPO_OPS_KEY && env.EPO_OPS_SECRET && (!publicPatentOnly || env.EPO_OPS_FREE_ONLY === 'true')
+  const opsScope = 'Up to 8 US and European A1/A2/B1/B2 bibliographic records from the first 30 EPO OPS title/abstract matches. Document text and legal status are not checked.';
+  if (publicPatentOnly && !validateSourceQuery({ query })) {
+    return { patents: [], sources: [report('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, 'failed', 0, 'public_keywords_required')] };
+  }
+  const ops = env.EPO_OPS_KEY && env.EPO_OPS_SECRET && env.EPO_OPS_FREE_ONLY === 'true'
     ? run('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, () => epoOps(query, fetcher, env))
     : { rows: [], source: report('epo-ops', 'EPO Open Patent Services', 'patent', opsScope, 'not_configured', 0, 'free_credentials_required') };
   if (publicPatentOnly) {
     const live = await ops;
-    return { patents: live.rows.slice(0, MAX_RESULTS), sources: [live.source] };
+    return { patents: live.rows.slice(0, MAX_RESULTS), sources: [{...live.source, returned: Math.min(live.rows.length, MAX_RESULTS)}] };
   }
   const [grants, cr, oa] = await Promise.all([
     ops,
@@ -207,8 +221,8 @@ export async function lookupSources(query, env = {}, fetcher = fetch, {publicPat
   const patents = distinct([...grants.rows, ...pilot]).slice(0, MAX_RESULTS).map((row) => ({
     ...row,
     availability: row.availability || availability({ status: row.status, snapshot: row.snapshot,
-      readable: row.readable !== false, answered: true }),
-    readable: row.readable !== false,
+      readable: row.availability?.state === 'metadata_only' ? null : row.readable !== false, answered: true }),
+    readable: row.availability?.state === 'metadata_only' ? null : row.readable !== false,
     kind: row.kind || (String(row.number || '').match(/[A-Z]\d$/) || [''])[0].replace(/\d$/, ''),
   }));
   return { patents: patents,

@@ -22,7 +22,7 @@ export function timingSafeEqualHex(a, b) {
 }
 
 export function getKV(env) {
-  const kv = env && env.HOMZ_KV;
+  const kv = env && (env.HOMZ_PILOT_MODE === 'synthetic-only' ? env.HOMZ_PILOT_KV : env.HOMZ_KV);
   if (!kv || typeof kv.get !== 'function') throw new StoreMissing('storage-not-configured');
   return kv;
 }
@@ -260,14 +260,14 @@ export function clearSession() {
   return `${COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/api/homz/clinic; Max-Age=0`;
 }
 
-export async function currentClinician(env, request) {
+export async function currentClinician(env, request, { readOnly = false } = {}) {
   const cookie = request.headers.get('cookie') || '';
   const match = cookie.match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)'));
   if (!match) return null;
   const [payload, signature] = match[1].split('.');
   if (!payload || !signature) return null;
-  const secret = await sessionSecret(env);
-  if (!(await verify(secret, payload, signature))) return null;
+  const secret = readOnly ? await getKV(env).get('meta:session_key') : await sessionSecret(env);
+  if (!secret || !(await verify(secret, payload, signature))) return null;
   let claims;
   try {
     claims = JSON.parse(new TextDecoder().decode(fromB64url(payload)));

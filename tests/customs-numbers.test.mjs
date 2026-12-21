@@ -206,3 +206,16 @@ test('the refusal branch shows the panel before it writes the sentence', () => {
   assert.ok(show !== -1 && say !== -1 && show < say,
     'the sentence goes into a child of #cc-answer, so the panel must be open first');
 });
+
+test('only correctly grouped spaces can separate currency thousands',()=>{
+  for(const invalid of ['12 34.56','1 2,345.67','0.0 05','1\t234','12 .34'])
+    assert.equal(parseAmount(invalid).ok,false,invalid);
+  for(const valid of ['1 234.56','١ ٢٣٤٫٥٦','1\u202f234.56'])
+    assert.equal(parseAmount(valid).value,1234.56,valid);
+});
+test('typed precision rounds exact cents and cannot exceed the upper bound invisibly',()=>{
+  assert.equal(parseAmount('1.0049999').value,1);
+  assert.equal(parseAmount('1.0050000').value,1.01);
+  assert.equal(parseAmount('1,000,000,000,000.000001').ok,false);
+  assert.equal(parseAmount('1000000000000.000000').value,1000000000000);
+});

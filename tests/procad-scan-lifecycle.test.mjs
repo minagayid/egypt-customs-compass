@@ -22,7 +22,7 @@ function harness() {
   const state=context.fixture;
   const supply=()=> { for(const slot of ['a','c']) state[slot]={name:slot,width:64,height:64,values:[1],sha256:slot}; };
   const start=()=>node('pc-run').handlers.click();
-  const finish=()=>worker.handlers.message({data:{id:worker.message.id,logits:[1]}});
+  const finish=(checkpoint={weights_sha256:'a'.repeat(64),metadata_sha256:'b'.repeat(64)})=>worker.handlers.message({data:{id:worker.message.id,logits:[1],checkpoint}});
   const wait=async()=>{for(let i=0;i<20&&!worker.message;i++) await new Promise(r=>setTimeout(r,5)); assert.ok(worker.message);};
   return {node,state,supply,start,finish,wait};
 }
@@ -40,6 +40,8 @@ test('an unchanged run still offers both downloads',async()=>{
   const h=harness(); h.supply();
   const work=h.start(); await h.wait(); h.finish(); await work;
   assert.match(h.state.obj,/test/); assert.equal(h.state.manifest.research_only,true);
+  assert.equal(h.state.manifest.model_sha256,'a'.repeat(64));
+  assert.equal(h.state.manifest.model_metadata_sha256,'b'.repeat(64));
   assert.equal(h.node('pc-obj').disabled,false); assert.equal(h.node('pc-manifest').disabled,false);
 });
 test('switching to a selected image forgets both halves of the bundled example', async () => {
@@ -68,4 +70,13 @@ test('sample result labels its own provenance; clearing hides it and disables ro
   assert.equal(h.node('pc-result-stage').hidden,true);
   assert.equal(h.node('pc-result-source').hidden,true);
   assert.equal(h.node('pc-spin').disabled,true);
+});
+
+
+test('ProCAD refuses to export when a worker has no verified provenance',async()=>{
+  const h=harness(); h.supply();const work=h.start();await h.wait();h.finish(null);await work;
+  assert.equal(h.state.obj,null);
+  assert.equal(h.state.manifest,null);
+  assert.equal(h.node('pc-status').dataset.state,'bad');
+  assert.equal(h.node('pc-obj').disabled,true);
 });

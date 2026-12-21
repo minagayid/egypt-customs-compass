@@ -343,15 +343,19 @@ for (const id of ['pc-angle-a', 'pc-angle-c']) $(id).addEventListener('input', (
 });
 
 /* ---------------------------------------------------------------- run */
-const worker = new Worker('/procad/worker.js', { type: 'module' });
+const worker = new Worker('/procad/worker.js?v=verified-artifacts-1', { type: 'module' });
 let jobId = 0;
 let runSeq = 0;
 let pending = null;
 
 worker.addEventListener('message', (event) => {
   if (!pending || event.data.id !== pending.id) return;
-  const { logits, error } = event.data;
-  pending.resolve(error ? Promise.reject(new Error(error)) : logits);
+  const { logits, checkpoint, error } = event.data;
+  if (error) pending.reject(new Error(error));
+  else if (!/^[0-9a-f]{64}$/.test(checkpoint?.weights_sha256 || '') ||
+           !/^[0-9a-f]{64}$/.test(checkpoint?.metadata_sha256 || '')) {
+    pending.reject(new Error('Checkpoint provenance is unavailable. Reload and try again.'));
+  } else pending.resolve({ logits, checkpoint });
   pending = null;
 });
 worker.addEventListener('error', () => {
@@ -373,6 +377,9 @@ $('pc-run').addEventListener('click', async () => {
   if (!Number.isFinite(angleA) || !Number.isFinite(angleC) || Math.abs(angleA + 10) > 2 || Math.abs(angleC - 10) > 2) return say(T.angle, 'bad');
   if (state.a.width !== state.c.width || state.a.height !== state.c.height) return say(T.sameSize, 'bad');
   if (state.a.sha256 && state.a.sha256 === state.c.sha256) return say(strings.sameFile, 'bad');
+  // Retrying is a new attempt; don't leave an earlier result available if this check fails.
+  invalidate();
+  draw();
   state.busy = true;
   updateReady();
   $('pc-run').disabled = true;
@@ -400,7 +407,7 @@ $('pc-run').addEventListener('click', async () => {
     say(T.running);
     await new Promise((r) => setTimeout(r, 30));
     const features = backprojectViews(prepared, [0, 2]);
-    const logits = await runModel(features, 5);
+    const { logits, checkpoint } = await runModel(features, 5);
     /* If the page moved on while the model ran, this result belongs to a pair that is no longer on
        screen. It is thrown away rather than shown, and the buttons stay disabled. */
     if (run.id !== state.runId) return;
@@ -413,7 +420,9 @@ $('pc-run').addEventListener('click', async () => {
       tool: 'ProCAD scan, Atlas Workbench',
       input_source: run.source === 'sample' ? 'bundled_acta_direct' : 'user_selected',
       model: 'minagayid/procad-tooth-shape-research (32^3 occupancy checkpoint, CC BY-NC-SA 4.0)',
-      model_sha256: '85b36c1e88b8113ee7cd3335b5bbc6b37733f498a3b3001cb5620e8c13cbb22e',
+      model_sha256: checkpoint.weights_sha256,
+      model_metadata_sha256: checkpoint.metadata_sha256,
+      model_digest_scope: 'browser weights.bin and weights.json; not the original ONNX package',
       inference: 'the forward pass runs in this browser, in a worker, on the two images named here; nothing is uploaded',
       run_id: run.id,
       views: [

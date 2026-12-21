@@ -1,3 +1,4 @@
+import { clinicGrants } from './_access.mjs';
 import { isDemo, demoRefusal,
   clearAttempts, clientKey, getAccount, getKV, guard, hashPassword, issueSession, json, readJson,
   sameOrigin, tooManyAttempts, fail,
@@ -13,7 +14,8 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 20000);
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
-    const account = await getAccount(env, email);
+    const eligible = clinicGrants(env.HOMZ_CLINIC_GRANTS)?.has(email);
+    const account = eligible ? await getAccount(env, email) : null;
     const hash = account ? await hashPassword(password, account.salt, account.iterations || 100000) : null;
     if (!account || hash !== account.hash) return fail(401, 'bad_credentials', 'That email and password do not match an account.');
     await clearAttempts(env, key);

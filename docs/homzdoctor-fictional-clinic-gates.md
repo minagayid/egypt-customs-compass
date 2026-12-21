@@ -1,0 +1,36 @@
+# HomzDoctor fictional clinic review: acceptance and release limits
+
+Production Atlas remains in demo mode. The clinic reviewer is a test lane, not a
+clinical service. Its backend requires an exact, separate HTTPS origin and a
+dedicated fixture KV binding. It is not enabled by this change. Do not populate
+either the public or test environment with patient data.
+
+- Provision a small, server-managed list of specialist test identities, tenant IDs,
+  and explicit case assignments. Never provide public role self-enrollment. Seed
+  fictional cases from an operator-controlled source; only seeded records with
+  the matching tenant and ID are eligible. A separate KV *namespace* is required
+  (two binding names alone do not prove separation). The test manifest is bounded
+  and not a substitute for an institution's identity or grant system.
+- A valid clinic login is not case access. Queue, case detail, image and source
+  review validate account, assignment, tenant and fixture provenance. Grants are
+  read on each request; changing a deployed manifest takes effect when config is
+  deployed. Review response bodies must not advertise previous model decisions
+  or leak credentials. No public diagnostics, prescriptions, provider calls or
+  patient uploads are exposed through pilot routing.
+- Compare the exact original FHIR fixture and four fields side by side. The
+  reviewer confirms each field; missing fields, versions that changed after
+  opening, and discrepancies do not get a receipt. An accepted receipt is
+  bound to source and extraction revision and records only the actor and review
+  metadata for 24 hours. It is not a treatment or prescribing gate that can
+  authorize release. Only the narrow supported, final quantity profile passes.
+- PDF/image text recognition remains unapproved. Offset, page, comparator,
+  units, script and precision must be checked against original records before
+  any dependent clinical inference. Validate with separately adjudicated,
+  authorized cases by modality/language, record abstention and false approval,
+  and require independent clinical and privacy sign-off. Never infer a medical
+  conclusion from the fictional sample tests.
+- Before any real pilot: review legal basis, data transfers/retention and processor
+  terms; implement durable institutional patient and clinician identities,
+  per-case transactional grants/revocation, consent, data-minimized logging and
+  audit, deletion and tested approval controls. The present fixture lane does
+  not satisfy any of those by itself.

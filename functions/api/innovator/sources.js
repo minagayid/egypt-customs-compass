@@ -1,4 +1,4 @@
-import { lookupSources, validateSourceQuery } from '../../_lib/innovator-sources.mjs';
+import { lookupSources, validateSourceQuery, MAX_PUBLIC_PATENT_WORDS } from '../../_lib/innovator-sources.mjs';
 
 const response = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const onRequestPost = async ({ request, env }) => {
@@ -24,7 +24,7 @@ const onRequestPost = async ({ request, env }) => {
     return response({ error: 'invalid_json' }, 400);
   }
   const query = validateSourceQuery(body);
-  if (!query) return response({ error: 'public_keywords_required', message: 'Use up to eight short public search words. Do not include an invention brief or any private details.' }, 400);
+  if (!query) return response({ error: 'public_keywords_required', message: `Use up to ${MAX_PUBLIC_PATENT_WORDS} short public search words. Do not include an invention brief or any private details.` }, 400);
   return response(await lookupSources(query, env, fetch, {publicPatentOnly: true}));
 };
 export const onRequest = (context) => context.request.method === 'POST'

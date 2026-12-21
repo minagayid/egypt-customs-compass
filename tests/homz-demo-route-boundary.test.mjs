@@ -8,6 +8,7 @@ const routes = [
   ['clinic/login', 'Post'], ['clinic/reset', 'Post'],
   ['clinic/setup', 'Get'], ['clinic/setup', 'Post'],
   ['clinic/review', 'Post'], ['clinic/prescription', 'Post'],
+  ['clinic/source-review','Get'], ['clinic/source-review','Post'],
 ];
 for (const [path, method] of routes) {
   test(`demo denies ${method} ${path} before storage, identity or response data`, async () => {

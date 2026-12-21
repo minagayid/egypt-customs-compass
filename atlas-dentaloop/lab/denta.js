@@ -3,6 +3,9 @@ var N=DentaNumbering,I=DentaI18n,S=I.S,LANGS=I.LANGS;
 var root=typeof self!=='undefined'?self:this;
 var st={lang:'en',sys:'fdi',q:'',perm:true,sel:[],dropped:0,role:'clinic',ind:'crown',file:null,ref:0,gen:0,pending:false,copied:false,filter:'all',search:'',labs:[]};
 var copySeq=0;
+// Removing a scan must not require losing the entire chart or order.
+var REMOVE_SCAN={en:'Remove selected STL',ar:'شيل ملف STL المختار',es:'Quitar el STL seleccionado',fr:'Retirer le STL sélectionné',de:'Ausgewählte STL-Datei entfernen',ru:'Убрать выбранный STL',hi:'चुनी गई STL फ़ाइल हटाएँ','zh-hans':'移除所选 STL'};
+
 // Persist only chart controls, not the lab order or its free text.
 var OLD_CASE_KEY='atlas.dentaloop.case',CASE_KEY='atlas.dentaloop.chart.v2';
 var PRIVACY_TEXT={"en": ["Only the tooth chart is saved. Lab order details clear on reload. Do not enter patient data.", "An older draft is still on this device. This version does not reopen it.", "Delete older draft", "Permanently delete the older draft from this device?"], "ar": ["خريطة الأسنان بس هي اللي بتتحفظ. تفاصيل الطلب بتختفي بعد إعادة التحميل. ما تدخلش بيانات مرضى.", "فيه مسودة قديمة على الجهاز. النسخة دي مش بتفتحها.", "احذف المسودة القديمة", "تحذف المسودة القديمة من الجهاز نهائيًا؟"], "fr": ["Seul le schéma dentaire est conservé. Les détails du bon disparaissent au rechargement. Ne saisissez aucune donnée de patient.", "Un ancien brouillon reste sur cet appareil. Cette version ne le rouvre pas.", "Supprimer l’ancien brouillon", "Supprimer définitivement l’ancien brouillon ?"], "es": ["Solo se guarda el odontograma. Los datos del pedido se borran al recargar. No introduzca datos de pacientes.", "Hay un borrador anterior en el dispositivo. Esta versión no lo abre.", "Borrar el borrador anterior", "¿Borrar definitivamente el borrador anterior?"], "de": ["Nur das Zahnschema wird gespeichert. Auftragsdetails werden beim Neuladen verworfen. Keine Patientendaten eingeben.", "Ein älterer Entwurf liegt noch auf dem Gerät. Diese Version öffnet ihn nicht.", "Älteren Entwurf löschen", "Älteren Entwurf endgültig löschen?"], "ru": ["Сохраняется только зубная карта. Детали заказа удаляются при перезагрузке. Не вводите данные пациентов.", "На устройстве остался старый черновик. Эта версия не открывает его.", "Удалить старый черновик", "Окончательно удалить старый черновик?"], "hi": ["सिर्फ़ दाँतों का चार्ट सहेजा जाता है। पेज दोबारा लोड होने पर लैब ऑर्डर का विवरण मिट जाता है। मरीज़ की जानकारी न डालें।", "पुराना ड्राफ़्ट इस डिवाइस पर है। यह वर्शन उसे नहीं खोलता।", "पुराना ड्राफ़्ट हटाएँ", "क्या पुराना ड्राफ़्ट हमेशा के लिए हटाएँ?"], "zh-hans": ["只保存牙位图。重新加载会清除技工单详情。请勿输入患者信息。", "此设备仍有旧草稿。当前版本不会打开它。", "删除旧草稿", "永久删除旧草稿？"]};
@@ -396,7 +399,7 @@ function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh
  // The site header owns the language menu now, so the in-page select is optional.
  var sel=document.getElementById('lang');if(sel){sel.innerHTML=LANGS.map(function(l){return'<option value="'+l+'"'+(l===st.lang?' selected':'')+'>'+S[l].name+'</option>'}).join('');var ll=document.getElementById('lang-l');if(ll)ll.textContent=T('lang')}
  var h='<h1>'+T('title')+'</h1><p class="d-sub">'+T('sub')+'</p><p class="d-note">'+T('det')+'</p>';
- h+='<section class="d-preflight" aria-labelledby="stl-heading"><h2 id="stl-heading">'+T('stl')+'</h2><div class="d-row"><input type="file" id="stl" accept=".stl" aria-labelledby="stl-heading"></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo" aria-live="polite">'+fileInfo()+'</div></section>';
+ h+='<section class="d-preflight" aria-labelledby="stl-heading"><h2 id="stl-heading">'+T('stl')+'</h2><div class="d-row"><input type="file" id="stl" accept=".stl" aria-labelledby="stl-heading"><button id="stl-remove" type="button" class="d-btn sec"'+(!st.file&&!st.pending?' disabled':'')+'>'+esc(REMOVE_SCAN[st.lang]||REMOVE_SCAN.en)+'</button></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo" aria-live="polite">'+fileInfo()+'</div></section>';
  h+='<h2>'+T('conv')+'</h2><div class="d-row"><label>'+T('system')+'<select id="sys">'+['fdi','universal','palmer'].map(function(s){return'<option value="'+s+'"'+(s===st.sys?' selected':'')+'>'+T(s)+'</option>'}).join('')+'</select></label><label>'+T('input')+'<input type="text" id="q" value="'+esc(st.q)+'" placeholder="'+esc(T('ph'))+'" autocomplete="off" inputmode="text" dir="ltr" maxlength="5"></label></div><div id="conv">'+conv()+'</div>';
  h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row" role="group" aria-label="'+esc(T('dentition'))+'"><button type="button" class="d-btn sec d-dent" id="tp0" data-d="0" aria-pressed="'+(!st.perm)+'">'+T('primary')+'</button><button type="button" class="d-btn sec d-dent" id="tp1" data-d="1" aria-pressed="'+st.perm+'">'+T('permanent')+'</button></div>';
  if(st.ask)h+='<div class="d-w" id="dent-ask" role="alertdialog" aria-label="'+esc(T('dentition'))+'"><p>'+esc(pluralText('dent_ask_',st.ask.count))+'</p>'+
@@ -513,7 +516,15 @@ function partial(){
 // named after the patient. The case carries a trial reference and the status only.
 // The size limit is checked before the bytes are read, so a huge file is refused
 // without being loaded into memory.
-function refreshFile(){var el=document.getElementById('fileinfo');if(el)el.innerHTML=fileInfo();partial()}
+function refreshFile(){
+ var el=document.getElementById('fileinfo'),remove=document.getElementById('stl-remove');
+ if(el)el.innerHTML=fileInfo();if(remove)remove.disabled=!st.file&&!st.pending;partial();
+}
+function removeStl(){
+ ++st.gen;st.file=null;st.pending=false;
+ var input=document.getElementById('stl');if(input)input.value='';
+ refreshFile();
+}
 function readStl(f){
  // Every read takes a generation number. A result that comes back after Clear, or
  // after a newer file was chosen, is from an older generation and is thrown away.
@@ -554,7 +565,8 @@ function bind(){var $=function(i){return document.getElementById(i)};
   if(would){st.ask={perm:v,count:would};render();return}
   st.perm=v;st.dropped=0;render()};
  $('role').onchange=function(){st.role=this.value;partial()};$('ind').onchange=function(){st.ind=this.value;partial()};
- $('stl').onchange=function(){if(this.files[0])readStl(this.files[0])};
+ $('stl').onchange=function(){if(this.files[0])readStl(this.files[0]);else removeStl()};
+ $('stl-remove').onclick=function(){removeStl();$('stl').focus()};
  $('cl').onclick=function(){st.gen++;st.pending=false;st.sel=[];st.file=null;st.role='clinic';st.ind='crown';
   // Clear takes the converter and the dentition back to their starting state too.
   // Leaving them behind made the next case start with the previous case's tooth.

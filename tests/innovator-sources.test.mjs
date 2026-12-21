@@ -17,7 +17,7 @@ const doc = (country, serial, kind, date) => ({'@country':country, '@doc-number'
 test('only bounded public keyword JSON is accepted; reject raw-brief fields, URLs, script and multiline prose', async () => {
   assert.equal(validateSourceQuery({query: '  ألواح   شمسية  '}), 'ألواح شمسية');
   for (const body of [{query, brief: 'do not disclose'}, {brief: query}, {query: ['panel']}, {query: 'https://example.com/x'},
-    {query: 'panel\ncleaning'}, {query:'<script>'}, {query: 'one two three four five six seven eight nine'}, {query:'a'.repeat(101)}]) {
+    {query: 'panel\ncleaning'}, {query:'solar panel cleaning brush'}, {query:'<script>'}, {query: 'one two three four five six seven eight nine'}, {query:'a'.repeat(101)}]) {
     assert.equal(validateSourceQuery(body), null);
     const res = await onRequest({request: new Request('https://example.test/api/innovator/sources', {
       method:'POST', headers:{'content-type':'application/json'},body:JSON.stringify(body),
@@ -79,8 +79,8 @@ test('OPS normalizes single or repeated exchange records, keeps a publication pa
 });
 
 test('configured free OPS sends key only to OPS token host, uses Bearer, dedupes against pilot; 401 is not zero', async () => {
-  const env = {EPO_OPS_KEY:'mock-id',EPO_OPS_SECRET:'mock-secret'};
-  const first = await lookupSources(query, env, async (url, init) => {
+  const env = {EPO_OPS_KEY:'mock-id',EPO_OPS_SECRET:'mock-secret',EPO_OPS_FREE_ONLY:'true'};
+  const first = await lookupSources('photovoltaic panel cleaning', env, async (url, init) => {
     if (url.hostname === 'api.crossref.org') return json(cr([]));
     if (url.hostname === 'api.openalex.org') return json({results:[]});
     assert.equal(url.hostname,'ops.epo.org');
@@ -93,7 +93,7 @@ test('configured free OPS sends key only to OPS token host, uses Bearer, dedupes
     assert.equal(init.headers.authorization,'Bearer fake-token');
     assert.equal(url.pathname,'/3.2/rest-services/published-data/search/biblio');
     assert.equal(url.searchParams.get('Range'),'1-30');
-    assert.ok(url.searchParams.get('q').includes('ta="photovoltaic"'));
+    assert.equal(url.searchParams.get('q'), 'ta="photovoltaic" AND ta="panel" AND ta="cleaning"');
     return json(wrap(1,{'exchange-document':doc('EP','3817222','B1','20231213')}));
   });
   assert.equal(first.sources[0].status,'ok');
@@ -111,4 +111,42 @@ test('Public topic endpoint stays offline without free-only opt-in, even with cr
     async () => assert.fail('no provider may be called'), {publicPatentOnly:true});
   assert.deepEqual(out.patents, []);
   assert.deepEqual(out.sources.map(s=>[s.id,s.status]), [['epo-ops','not_configured']]);
+});
+
+test('three public terms normalize without dropping a term and a fourth is refused before provider access', async () => {
+  assert.equal(validateSourceQuery({query:' Photovoltaic   dust cleaning '}), 'Photovoltaic dust cleaning');
+  const env = {EPO_OPS_KEY:'a', EPO_OPS_SECRET:'b', EPO_OPS_FREE_ONLY:'true'};
+  const tooLong = 'solar panel cleaning brush';
+  const direct = await lookupSources(tooLong, env, async () => assert.fail('no provider'), {publicPatentOnly:true});
+  assert.equal(direct.sources[0].reason, 'public_keywords_required');
+  const reply=await onRequest({request:new Request('https://example.test/api/innovator/sources', {
+    method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({query:tooLong})
+  }),env});
+  assert.equal(reply.status, 400);
+  assert.match((await reply.json()).message, /up to 3 short public/);
+});
+
+test('public patent display cap and metadata-only provenance are truthful; a provider limit stays a distinct outcome', async () => {
+  const env = {EPO_OPS_KEY:'public-fixture-id', EPO_OPS_SECRET:'fixture-secret', EPO_OPS_FREE_ONLY:'true'};
+  const inspect = [];
+  const data = await lookupSources('solar panel cleaning', env, async (url, init) => {
+    inspect.push(url.hostname);
+    if (url.pathname.endsWith('/accesstoken')) return json({access_token:'fixture-token'});
+    assert.equal(init.headers.authorization,'Bearer fixture-token');
+    assert.equal(url.searchParams.get('q'),'ta="solar" AND ta="panel" AND ta="cleaning"');
+    return json(wrap(9, {'exchange-document': Array.from({length:9},(_,i)=>doc('EP',String(4000000+i),'A1','20251219'))}));
+  }, {publicPatentOnly:true});
+  assert.deepEqual(inspect,['ops.epo.org','ops.epo.org']);
+  assert.equal(data.patents.length, 8);
+  assert.equal(data.sources[0].count,9);
+  assert.equal(data.sources[0].returned,8);
+  assert.equal(data.patents[0].availability.state,'metadata_only');
+  assert.equal(data.patents[0].availability.readable,null);
+  assert.match(data.patents[0].availability.retrieved,/^\d{4}-\d{2}-\d{2}$/);
+  assert.match(data.sources[0].scope,/legal status are not checked/);
+  const limited = await lookupSources('solar panel cleaning',env,async url=>url.pathname.endsWith('/accesstoken')
+    ?json({access_token:'fixture-token'}):json({},429), {publicPatentOnly:true});
+  assert.deepEqual(limited.patents,[]);
+  assert.equal(limited.sources[0].reason,'rate_limited');
+  assert.equal(limited.sources[0].status,'failed');
 });

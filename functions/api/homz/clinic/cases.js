@@ -1,12 +1,13 @@
-import { isDemo, demoRefusal, caseSummary, currentClinician, getKV, guard, json, listCases, fail } from '../_lib.mjs';
+import { assignedClinician, assignedCases, clinicianView, clinicianCaseView } from './_access.mjs';
+import { isDemo, demoRefusal, caseSummary, getKV, guard, json, fail } from '../_lib.mjs';
 
 export async function onRequestGet({ request, env }) {
   if (isDemo(env)) return demoRefusal();
   try {
     getKV(env);
-    const clinician = await currentClinician(env, request);
+    const clinician = await assignedClinician(env, request);
     if (!clinician) return fail(401, 'signed_out', 'Sign in to read the waiting list.');
-    const records = await listCases(env);
+    const records = (await assignedCases(env, clinician)).map(clinicianCaseView);
     // Urgent first, then what the screening flagged, then the rest, newest
     // first inside each band. The queue is a queue for a reason.
     const rank = (r) => {
@@ -18,7 +19,7 @@ export async function onRequestGet({ request, env }) {
     };
     records.sort((a, b) => rank(b) - rank(a) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
     return json({
-      clinician,
+      clinician: clinicianView(clinician),
       counts: {
         waiting: records.filter((r) => r.status === 'waiting').length,
         approved: records.filter((r) => r.status === 'approved').length,

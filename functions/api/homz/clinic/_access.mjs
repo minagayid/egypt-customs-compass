@@ -1,0 +1,52 @@
+// Server-administered case grants. No clinic route can self-assign cases.
+import { currentClinician, getCase } from '../_lib.mjs';
+const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+const TENANT=/^[a-z][a-z0-9-]{0,47}$/;
+const ID=/^[a-z][a-z0-9_-]{0,63}$/;
+const EMAIL=/^[^\s@]{1,64}@[^\s@]{1,190}$/;
+export function clinicGrants(raw) {
+  if (typeof raw !== 'string' || raw.length > 32000) return null;
+  try {
+    const value=JSON.parse(raw);
+    if (!value || !Array.isArray(value.grants) || value.version!==1 || value.grants.length>50) return null;
+    const emailSeen=new Set(), idSeen=new Set(), tenantByCase=new Map(), grants=new Map();
+    for (const g of value.grants) {
+      const {email,clinicianId,tenant,cases}=g || {};
+      if (typeof email!=='string'||!EMAIL.test(email)||email!==email.toLowerCase()||
+          typeof clinicianId!=='string'||!ID.test(clinicianId)||
+          typeof tenant!=='string'||!TENANT.test(tenant)||
+          !Array.isArray(cases)||cases.length>25||
+          emailSeen.has(email)||idSeen.has(clinicianId)) return null;
+      const ids=new Set();
+      for (const id of cases) {
+        if(typeof id!=='string'||!UUID.test(id)||ids.has(id)||(tenantByCase.has(id)&&tenantByCase.get(id)!==tenant)) return null;
+        ids.add(id);tenantByCase.set(id,tenant);
+      }
+      emailSeen.add(email);idSeen.add(clinicianId);
+      grants.set(email,{clinicianId,tenant,ids});
+    }
+    return grants;
+  } catch {return null;}
+}
+export async function assignedClinician(env,request) {
+  const grants=clinicGrants(env.HOMZ_CLINIC_GRANTS);
+  if (!grants) return null;
+  const person=await currentClinician(env,request,{readOnly:true});
+  const grant=person&&grants.get(person.email);
+  return grant ? {...person,...grant} : null;
+}
+export async function assignedCase(env,person,id) {
+  if(typeof id!=='string'||!person?.ids.has(id)) return null;
+  const item=await getCase(env,id);
+  return item?.id===id && item.clinic_tenant===person.tenant && item.fixture_class==='operator_seeded_synthetic' ? item : null;
+}
+export async function assignedCases(env,person) {
+  return (await Promise.all([...person.ids].map(id=>assignedCase(env,person,id)))).filter(Boolean);
+}
+export const clinicianView=(person)=>({name:person.name});
+
+export function clinicianCaseView(record) {
+  const { id, revision, created_at, updated_at, status, intake, triage, story_read, labs, images, completeness, review } = record;
+  return { id, revision, created_at, updated_at, status, intake, triage, story_read, labs, completeness, review,
+    images: Array.isArray(images) ? images.map(({data,...image})=>image) : [] };
+}

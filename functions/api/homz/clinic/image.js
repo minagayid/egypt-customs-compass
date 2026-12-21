@@ -1,13 +1,14 @@
-import { isDemo, demoRefusal, currentClinician, getCase, getImage, getKV, guard, fail } from '../_lib.mjs';
+import { assignedClinician, assignedCase } from './_access.mjs';
+import { isDemo, demoRefusal, getImage, getKV, guard, fail } from '../_lib.mjs';
 
 export async function onRequestGet({ request, env }) {
   if (isDemo(env)) return demoRefusal();
   try {
     getKV(env);
-    const clinician = await currentClinician(env, request);
+    const clinician = await assignedClinician(env, request);
     if (!clinician) return fail(401, 'signed_out', 'Sign in to see photographs.');
     const url = new URL(request.url);
-    const record = await getCase(env, url.searchParams.get('id'));
+    const record = await assignedCase(env, clinician, url.searchParams.get('id'));
     if (!record) return fail(404, 'not_found', 'That case is not in the clinic queue.');
     const index = Number(url.searchParams.get('n') || 0);
     if (!Number.isInteger(index) || index < 0 || index > 1) return fail(400, 'bad_index', 'Unknown photograph.');
