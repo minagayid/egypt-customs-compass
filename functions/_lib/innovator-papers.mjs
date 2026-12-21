@@ -110,6 +110,13 @@ export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
 
 /* OpenAlex meters unkeyed callers on a small daily budget shared across everyone on
    the same network, and the page prints its 429 as a source that did not answer.
+   One more thing about that budget, so nobody spends an hour rediscovering it: an
+   agent-requested key already exists for the account's email (issued 3 December
+   2026, ends in O1FK). It was never activated, its activation link expired on 10
+   December, and OpenAlex refuses to issue a second agent key while it stands. Only
+   the account owner can revoke it at https://openalex.org/settings/api-key, after
+   signing in with an emailed link. Until that happens this source will keep
+   answering rate_limited and the page will keep saying so.
    The contact address is sent because OpenAlex asks callers to identify themselves,
    and it is the right way to be a good citizen of a free service - but it is not a
    fix for the budget: OpenAlex says in its own response that "the mailto parameter

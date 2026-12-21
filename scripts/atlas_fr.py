@@ -36,7 +36,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche d’antériorité'
   short='Chercher l’antériorité dans le registre Crossref et garder l’essentiel dans un dossier.',
   eyebrow='État de la technique', h1='Innovator',
   lede='Chercher dans tout le registre Crossref, 189 934 018 notices lors de la vérification du 16 décembre 2026, depuis cette page, resserrer la liste par date de publication et garder l’essentiel dans un dossier que vous pouvez emporter.',
-  tags=['Données en direct'],
+  tags=['Sources ouvertes'],
   t=dict(demo_title='Recherche d’antériorité', q_label='Sujet ou titre', q_ph='bâtiments à refroidissement passif',
      cut_label='Publié jusqu’au', from_label='Publié depuis', optional='facultatif',
      examples='Recherches d’exemple', ex1='Refroidissement passif', ex2='Emballages papier', ex3='Salissure des panneaux solaires',

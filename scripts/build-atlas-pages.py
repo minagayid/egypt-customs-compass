@@ -422,7 +422,10 @@ PROJECTS = [
  dict(key='innovator', icon='innovator', js='innovator.js',
    en=dict(name='Innovator', cat='Prior-art search', short='Search four publication indexes, keep what matters in a dossier, and combine the records you tick into concepts a factory could evaluate.',
      eyebrow='Prior art', h1='Innovator', lede='Search publication sources from one box, 189,934,018 records in Crossref when it was checked on 16 December 2026, cut the list by publication date, keep what matters in a dossier, and combine the records you tick into three to five concepts with build steps.',
-     tags=['Live data'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
+     # Not "live": OpenAlex refuses us on most days and arXiv and DataCite were not
+     # named at all. The chip names the sources the page draws on, and the search
+     # itself says which of them answered.
+     tags=['Open sources'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
         examples='Example searches', ex1='Passive cooling', ex2='Paper packaging', ex3='Solar soiling', search='Search', clear='Clear', iv_field_note='This text stays on this page and in your browser. It is never sent to the search registers, only your search words are, and nothing is stored on the server. The one place it goes is the model, after you tick the box below.', iv_disclose='Before anything leaves this page: the record titles and DOIs you ticked, your question, and the field text go to Groq, which writes the answer, and to Cloudflare Workers AI when Groq does not answer. Nothing else does.', iv_consent='I understand what is sent',
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
         type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint',
@@ -470,7 +473,7 @@ PROJECTS = [
         'Each result links to its DOI record at doi.org, which is the publisher\u2019s own record.'])]),
      ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في أربع فهارس بحث، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
      eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في Crossref وarXiv وOpenAlex وDataCite من خانة واحدة، ١٨٩٬٩٣٤٬٠١٨ سجل في Crossref وقت الفحص في ١٦ ديسمبر ٢٠٢٦، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في تلاتة لخمسة أفكار بخطوات تنفيذ.',
-     tags=['بيانات حقيقية'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='مباني بتبريد سلبي', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
+     tags=['مصادر مفتوحة'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='مباني بتبريد سلبي', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
         examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تغليف ورقي', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='النص ده بيفضل في الصفحة وفي المتصفح بتاعك. مش بيتبعت لمسجلات البحث، اللي بيتبعت بس كلمات البحث، ومفيش حاجة بتتخزن على السيرفر. المكان الوحيد اللي بيروح له هو الموديل، بعد ما تأشّر على الخانة تحت.', iv_disclose='قبل أي حاجة تخرج من الصفحة: عناوين السجلات وDOIs اللي أشّرت عليها، وسؤالك، ونص الخانة بيروحوا لـ Groq اللي بيكتب الرد، ولـ Cloudflare Workers AI لو Groq ما ردش. مفيش حاجة تانية بتخرج.', iv_consent='فاهم اللي بيتبعت',
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
         type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
@@ -837,7 +840,7 @@ def serves(lang, path):
     """Whether this language tree carries a page, given FROZEN holds."""
     return path.strip('/') not in FROZEN.get(lang, ())
 SRC = {'innovator': 'api.crossref.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
-SRC = {'innovator': 'api.crossref.org · api.openalex.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
+SRC = {'innovator': 'api.crossref.org · api.openalex.org · export.arxiv.org · api.datacite.org', 'genopedia': 'rest.uniprot.org', 'homzdoctor': '', 'procad': '', 'customs': 'customs.gov.eg'}
 
 # ---------------------------------------------------------------- languages
 # English is the default tree at the root, every other language sits under its

@@ -37,7 +37,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Búsqueda de estado de la t�
   short='Busca en el registro Crossref el estado de la técnica y guarda lo que importa en un expediente.',
   eyebrow='Estado de la técnica', h1='Innovator',
   lede='Busca en todo el registro Crossref, 189.934.018 registros cuando se comprobó el 16 de diciembre de 2026, desde esta página, acota la lista por fecha de publicación y guarda lo que importa en un expediente que puedes copiar.',
-  tags=['Datos en vivo'],
+  tags=['Fuentes abiertas'],
   t=dict(demo_title='Búsqueda de estado de la técnica', q_label='Tema o título', q_ph='edificios de refrigeración pasiva',
      cut_label='Publicado hasta', from_label='Publicado desde', optional='opcional',
      examples='Búsquedas de ejemplo', ex1='Refrigeración pasiva', ex2='Envases de papel', ex3='Suciedad en paneles solares',

@@ -38,7 +38,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche zum Stand der Tech
   short='Im Register Crossref nach dem Stand der Technik suchen und das Wichtige in einer Akte sichern.',
   eyebrow='Stand der Technik', h1='Innovator',
   lede='Das gesamte Register Crossref durchsuchen, 189.934.018 Einträge bei der Prüfung am 16. Dezember 2026, direkt von dieser Seite, die Liste nach Erscheinungsdatum eingrenzen und das Wichtige in einer Akte sichern, die Sie mitnehmen können.',
-  tags=['Live-Daten'],
+  tags=['Offene Quellen'],
   t=dict(demo_title='Recherche zum Stand der Technik', q_label='Thema oder Titel', q_ph='Gebäude mit passiver Kühlung',
      cut_label='Veröffentlicht bis', from_label='Veröffentlicht ab', optional='optional',
      examples='Beispielsuchen', ex1='Passive Kühlung', ex2='Papierverpackungen', ex3='Verschmutzung von Solarmodulen',
