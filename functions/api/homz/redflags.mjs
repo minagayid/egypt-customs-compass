@@ -199,8 +199,10 @@ export const RULES = [
     groups: [
       ['سني اتخلع', 'ضرسي اتخلع', 'ضرس اتخلع', 'الضرس اتخلع', 'ضرسي وقع', 'ضرس وقع بالكامل', 'ضرسي طلع من مكانه', 'سنة اتخلعت', 'سن وقع بالكامل', 'سني وقع', 'سن طلع من مكانه', 'سني دخل في اللثة', 'السن اتزق في اللثة', 'tooth knocked out', 'tooth was knocked out', 'my tooth was knocked out', 'tooth came out whole', 'knocked out whole', 'avulsed tooth', 'tooth pushed into my gum', 'tooth was pushed into my gum', 'my tooth was pushed into my gum', 'tooth pushed back into the gum', 'tooth was pushed back into the gum', 'tooth pushed into the gum', 'tooth pushed up into my gum', 'knocked my tooth out', 'knocked out my tooth', 'knocked a tooth out', 'tooth was knocked out', 'my tooth got knocked out', 'a blow knocked my tooth out', 'blow knocked my tooth out', 'tooth came out after a blow'],
     ],
-    ar: 'سن اتخلع بالكامل أو اتزق في اللثة: لازم ترجع السن مكانه أو توصل لدكتور أسنان في خلال ساعة',
-    en: 'a tooth knocked out whole or pushed into the gum: put it back or reach a dentist within the hour',
+    // The instruction is conditional because the level is not: a tooth that came out on its own needs
+    // to go back in the socket, and a tooth a dentist pulled an hour ago must not be pushed anywhere.
+    ar: 'لو السن طلع من مكانه لوحده، رجّعه في مكانه وروح لدكتور أسنان في خلال ساعة.',
+    en: 'if the tooth came out on its own, put it back in the socket and get to a dentist within the hour',
   },
   {
     id: 'dental-jaw-fracture',

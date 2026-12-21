@@ -75,3 +75,17 @@ test('a toothache, a filling and a routine extraction sentence stay where they w
   assert.equal(level('عندي حشو قديم'), 'routine');
   assert.equal(level('my tooth hurts'), 'routine');
 });
+
+test('the avulsion sentence is conditional, so an extraction is not told to go back in', () => {
+  // The level is emergency for both, because missing an avulsion costs a tooth. The instruction is
+  // not the same for both: a tooth that came out on its own goes back in the socket, and a tooth a
+  // dentist pulled must not be pushed anywhere. The copy says "if", and this test keeps it saying
+  // "if" so a later edit cannot quietly restore an unconditional instruction.
+  const match = screen('ضرسي اتخلع').matches.find((m) => m.id === 'dental-avulsion');
+  assert.ok(match, 'the avulsion rule did not match');
+  assert.match(match.en, /^if the tooth came out on its own/);
+  assert.match(match.en, /put it back in the socket/);
+  assert.match(match.ar, /^لو السن طلع من مكانه لوحده/);
+  assert.ok(!/^a tooth knocked out/.test(match.en), 'the unconditional instruction is back');
+  assert.ok(!/لازم ترجع السن/.test(match.ar), 'the unconditional Arabic instruction is back');
+});
