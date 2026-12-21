@@ -599,7 +599,7 @@ test('a spent budget carries the time it comes back, so the page can print a clo
   const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
     if (url.hostname === 'api.openalex.org') {
-      return new Response('', { status: 429, headers: { 'x-ratelimit-reset': '1800', 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ reason: 'daily_budget' }), { status: 429, headers: { 'x-ratelimit-reset': '1800', 'content-type': 'application/json' } });
     }
     if (url.hostname === 'api.semanticscholar.org') return json({ message: 'Too Many Requests' }, 429);
     if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
@@ -610,6 +610,24 @@ test('a spent budget carries the time it comes back, so the page can print a clo
   assert.equal(openalex.status, 'failed');
   assert.equal(openalex.reason, 'rate_limited');
   assert.equal(openalex.resetInSeconds, 1800, 'the reset the source named reaches the page');
+});
+
+test('a one-second 429 is not dressed up as a spent daily budget', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') {
+      return new Response(JSON.stringify({ reason: 'requests_per_second', message: 'Too fast' }), {
+        status: 429, headers: { 'x-ratelimit-reset': '1800', 'retry-after': '1', 'content-type': 'application/json' },
+      });
+    }
+    if (url.hostname === 'api.semanticscholar.org') return json({ message: 'Too Many Requests' }, 429);
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  });
+  const openalex = data.sources.find((s) => s.id === 'openalex');
+  assert.equal(openalex.reason, 'rate_limited');
+  assert.equal(openalex.resetInSeconds, undefined, 'a too-fast answer carries no daily clock');
 });
 
 test('a working OpenAlex means Semantic Scholar is never asked', async () => {

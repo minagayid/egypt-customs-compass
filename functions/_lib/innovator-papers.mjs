@@ -438,8 +438,22 @@ async function fetchJson(fetcher, url, options = {}) {
   if (!res.ok) {
     const err = upstreamError(res.status === 429 ? 'rate_limited'
       : res.status === 401 || res.status === 403 ? 'access_denied' : 'upstream_error');
-    const reset = resetSeconds(res);
-    if (reset) err.resetInSeconds = reset;
+    /* Only a spent budget gets a clock. OpenAlex sends X-RateLimit-Reset on every
+       response, including a 429 that only means "too fast": its body names which
+       one it is. Attaching the daily reset to a one-second wait would print a
+       wrong time on the page, so the body decides, and a 429 with no body keeps
+       the plain wording it had. */
+    if (res.status === 429) {
+      let why = '';
+      try {
+        const body = await res.clone().json();
+        why = String(body?.reason || body?.meta?.reason || '');
+      } catch (e) { why = ''; }
+      if (!why || why === 'daily_budget') {
+        const reset = resetSeconds(res);
+        if (reset) err.resetInSeconds = reset;
+      }
+    }
     throw err;
   }
   return res.json();
