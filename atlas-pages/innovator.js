@@ -902,6 +902,9 @@
     run(1);
   }
 
+  /* Emptying the box is how a reader clears the search, so the examples come back
+     with it, before the Clear button in Options is ever opened. */
+  q.addEventListener('input', function () { if (exEl && !q.value.trim()) exEl.hidden = false; });
   runBtn.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
   [fromEl, cutEl, typeEl, sortEl, modeEl, rowsEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });
