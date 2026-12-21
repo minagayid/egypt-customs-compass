@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm';
 import {readFileSync} from 'node:fs';
 
 const source=readFileSync(new URL('../atlas-homz/procad/scan.js',import.meta.url),'utf8')
-  .replace(/^import .*$/m,'')+'\nglobalThis.fixture = state;';
+  .replace(/^import .*$/gm,'')+'\nglobalThis.fixture = state;';
 function harness() {
   const elements={}, renderer=new Proxy({}, {get:()=>()=>{}});
   const node=(id)=>elements[id]??={id,handlers:{},style:{},dataset:{},disabled:false,hidden:false,width:760,height:560,
