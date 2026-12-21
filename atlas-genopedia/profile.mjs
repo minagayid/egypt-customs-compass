@@ -336,7 +336,10 @@ function research(){
   const score=(label,value)=>el('div',{class:'research-score'},el('span',{},label),el('strong',{},code(value)));
   const table=el('div',{class:'research-scores'},el('p',{class:'research-caption'},val('tested')),
     score(val('classifier'),codingStatusScores.cnn),score(val('baseline'),codingStatusScores.kmer),score(val('researchBaselineLengthGC'),codingStatusScores.lengthGC));
-  const body=section(val('research'),note(val('researchInfo'),'muted'),table,note(val('researchMethod')),note(val('researchKernel')),note(val('researchNotUsed')),note(val('limit')));
+  const [before,after]=val('researchKernel').split('__KERNEL__');
+  const kernel=anchor('https://www.kaggle.com/code/minagayid/genopedia-coding-status-cnn-refseq-grch38',code('minagayid/genopedia-coding-status-cnn-refseq-grch38'));
+  const kernelLine=el('p',{class:'note'},before??'',kernel,after??'');
+  const body=section(val('research'),note(val('researchInfo'),'muted'),table,note(val('researchMethod')),kernelLine,note(val('researchNotUsed')),note(val('limit')));
   body.classList.add('research');return body;
 }
 function sequenceGuess(text){
