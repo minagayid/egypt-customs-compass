@@ -124,6 +124,15 @@ const T = () => COPY[lang().startsWith('ar') ? 'ar' : 'en'];
    every page here, since every one of them shows Latin digits in its controls. */
 const arDigits = () => false;
 const fmt = (v, d = 1) => Number(v).toLocaleString(arDigits() ? 'ar-EG' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/* A number and its unit are one left-to-right run: bdi dir=ltr keeps "7.3 mm" from reading
+   "mm 7.3" inside an Arabic paragraph. */
+function putValue(el, text) {
+  el.textContent = '';
+  const run = document.createElement('bdi');
+  run.setAttribute('dir', 'ltr');
+  run.textContent = text;
+  el.appendChild(run);
+}
 
 /* ---------------- mesh helpers ---------------- */
 function vertexNormals(pos, idx) {
@@ -669,9 +678,9 @@ function mount(root) {
     if (!scanData) return;
     const gap = Number(gapEl.value) / 1000, wall = Number(thickEl.value) / 100;
     const tilt = Number(tiltEl.value) * Math.PI / 180;
-    gapV.textContent = `${Number(gapEl.value).toLocaleString(arDigits() ? 'ar-EG' : 'en-US')} µm`;
-    thickV.textContent = `${fmt(wall, 2)} mm`;
-    tiltV.textContent = `${fmt(Number(tiltEl.value), 0)}°`;
+    putValue(gapV, `${Number(gapEl.value).toLocaleString('en-US')} µm`);
+    putValue(thickV, `${fmt(wall, 2)} mm`);
+    putValue(tiltV, `${fmt(Number(tiltEl.value), 0)}°`);
 
     // tooth type: from the measured width unless the page user picks one
     const pbb = new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(prepData.pos, 3));

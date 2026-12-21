@@ -74,6 +74,16 @@ const tx = (key) => { const full = lang(); const e = EXTRA[full] || EXTRA[full.s
    A reader comparing the screen with a lab's paperwork should not have to convert numerals. */
 const arDigits = () => false;
 const fmt = (v, d = 1) => Number(v).toLocaleString(arDigits() ? 'ar-EG' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/* A number and its unit are one left-to-right run. Inside an Arabic paragraph the bidi algorithm
+   otherwise moves the unit to the wrong side and a reader sees "mm 7.3". bdi dir=ltr isolates the
+   run, so the value reads 7.3 mm in every language. */
+function putValue(el, text) {
+  el.textContent = '';
+  const run = document.createElement('bdi');
+  run.setAttribute('dir', 'ltr');
+  run.textContent = text;
+  el.appendChild(run);
+}
 
 /* ---------------- mesh helpers ---------------- */
 function vertexNormals(pos, idx) {
@@ -681,7 +691,7 @@ function mount(root) {
     for (const old of [...out.querySelectorAll('dt,dd')]) old.remove();
     for (const [k, v] of list) {
       const dt = document.createElement('dt'); dt.textContent = k;
-      const dd = document.createElement('dd'); dd.textContent = v;
+      const dd = document.createElement('dd'); putValue(dd, v);
       out.append(dt, dd);
     }
   }
@@ -703,9 +713,9 @@ function mount(root) {
     if (!scanData) return;
     const gap = Number(gapEl.value) / 1000, wall = Number(thickEl.value) / 100;
     const tilt = Number(tiltEl.value) * Math.PI / 180;
-    gapV.textContent = `${Number(gapEl.value).toLocaleString(arDigits() ? 'ar-EG' : 'en-US')} µm`;
-    thickV.textContent = `${fmt(wall, 2)} mm`;
-    tiltV.textContent = `${fmt(Number(tiltEl.value), 0)}°`;
+    putValue(gapV, `${Number(gapEl.value).toLocaleString('en-US')} µm`);
+    putValue(thickV, `${fmt(wall, 2)} mm`);
+    putValue(tiltV, `${fmt(Number(tiltEl.value), 0)}°`);
 
     const kind = kindFor(prepData, kindEl && kindEl.value);
     crownData = buildCrown(prepData, gap, wall, kind, others, fullPos);
