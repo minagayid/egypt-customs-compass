@@ -67,7 +67,7 @@ export const RULES = [
     id: 'dental-airway',
     level: 'emergency',
     groups: [
-      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'swelling of my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'swelling of my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swelling around the tooth', 'swelling around my tooth', 'swelling over the tooth', 'swelling above the tooth', 'swelling below the tooth', 'swelling beside the tooth', 'swelling next to the tooth', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth', 'swelling around the tooth', 'swelling around my tooth', 'swelling over the tooth', 'swelling above the tooth', 'swelling below the tooth', 'swelling beside the tooth', 'swelling next to the tooth'],
       ['مش قادر أتنفس', 'ضيق نفس', 'مش قادر أبلع', 'صعوبة في البلع', 'البلع صعب', 'مش قادر أفتح بقي', 'بقي مقفول', 'مقفول بقي', 'بقي مش بيفتح', 'مش بيفتح بقي', 'الفك مقفول', 'الفك مش بيفتح', 'difficulty breathing', 'cannot breathe', 'cant breathe', 'difficulty swallowing', 'cannot swallow', 'cant swallow', 'it hurts to swallow', 'painful swallowing', 'cannot open my mouth', 'cant open my mouth', 'my jaw is locked', 'locked jaw', 'trismus', 'jaw wont open'],
     ],
     ar: 'ورم في الوش أو تحت الفك مع صعوبة في التنفس أو البلع أو فتح البق',
@@ -77,7 +77,7 @@ export const RULES = [
     id: 'dental-spreading-infection',
     level: 'emergency',
     groups: [
-      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'swelling of my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'ورم في الخد', 'خدي وارم', 'ورم في اللثة', 'اللثة وارمة', 'ورم حوالين الضرس', 'ورم حواليه', 'ورم حوالين سني', 'ورم فوق الضرس', 'ورم تحت الضرس', 'ورم جنب الضرس', 'تورم في اللثة', 'ورم تحت الفك', 'ورم تحت بقي', 'ورم في بقي', 'ورم في الفك', 'swelling in my face', 'swelling of my face', 'my face is swelling', 'my face is swollen', 'facial swelling', 'swollen face', 'swollen cheek', 'my cheek is swollen', 'swollen gum', 'my gum is swollen', 'swelling under my jaw', 'swelling under my chin', 'swelling in my mouth', 'swelling of the floor of my mouth', 'swelling around the tooth', 'swelling around my tooth', 'swelling over the tooth', 'swelling above the tooth', 'swelling below the tooth', 'swelling beside the tooth', 'swelling next to the tooth'],
       ['سخونية', 'حرارة', 'حمي', 'fever', 'temperature of 39', '39 degrees', 'high temperature'],
     ],
     ar: 'ورم في الوش أو تحت الفك مع سخونية',
@@ -105,6 +105,29 @@ export const RULES = [
     ],
     ar: 'خراج سنّي محتاج دكتور أسنان النهاردة',
     en: 'a dental abscess, which needs a dentist today',
+  },
+  // A swelling around the tooth itself, with pain or an abscess word.
+  //
+  // This is the second half of the same judgement, and our judgement again rather than a
+  // guideline's. The face is not involved and there is no systemic sign, so this is not an
+  // emergency. It is not routine either: a periapical abscess that hurts needs a dentist, and
+  // routine tells a reader there is no hurry. Mina set the level.
+  //
+  // It needs both halves on purpose. A swelling of the gum with no pain and no abscess word is a
+  // periodontal complaint or a bump, and a bump on its own is not a reason to send somebody to a
+  // dentist today. The face rule above still outranks nothing here: the emergencies above outrank
+  // both, because a match only ever escalates.
+  {
+    id: 'dental-swelling-local',
+    level: 'urgent',
+    groups: [
+      ['ورم حوالين الضرس', 'ورم حواليه', 'ورم حوالين سني', 'ورم في اللثة', 'ورم في لثتي', 'اللثة وارمة', 'اللثة منتفخة', 'لثتي وارمة', 'ورم فوق الضرس', 'ورم تحت الضرس', 'ورم جنب الضرس', 'ورم جانب الضرس', 'تورم في اللثة', 'تورم حوالين الضرس', 'ورم في اللثة عند الضرس',
+       'swelling around the tooth', 'swelling around my tooth', 'swollen around the tooth', 'gum swelling', 'swollen gum', 'my gum is swollen', 'my gums are swollen', 'swelling in my gum', 'swelling of my gum', 'swelling over the tooth', 'swelling above the tooth', 'swelling below the tooth', 'swelling beside the tooth', 'swelling next to the tooth', 'swelling next to my tooth', 'lump on my gum', 'bump on my gum'],
+      ['وجع', 'وجعني', 'وجعاني', 'وجعانه', 'بيوجعني', 'بتوجعني', 'بيوجع', 'بوجع', 'وجعان', 'مؤلم', 'ألم', 'الم', 'بتوجع', 'بيحرق',
+       'hurt', 'hurts', 'hurting', 'ache', 'aches', 'aching', 'pain', 'painful', 'sore', 'tender', 'throbbing', 'abscess', 'pus'],
+    ],
+    ar: 'ورم حوالين الضرس أو في اللثة مع وجع أو صديد، ومحتاج دكتور أسنان النهاردة',
+    en: 'swelling around the tooth or in the gum with pain or an abscess, which needs a dentist today',
   },
   // A swelling of the face, cheek or jaw with a bad tooth in the picture.
   //
