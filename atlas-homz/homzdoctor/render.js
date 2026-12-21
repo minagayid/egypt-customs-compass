@@ -399,8 +399,11 @@ export function emergencyActions() {
 // dangerous entries out. Every string here says "a clinician will consider",
 // never "you have", because the model drafted it and a person has not seen it.
 export function assessmentCard(record, options = {}) {
-  // A public demo has no persisted case identity or permission to run the clinical model.
-  if (record?.status === 'demo') return '';
+  // A public demo has no persisted case identity, so it cannot run the clinical check against a
+  // stored case. A reading that came back from the demonstration route is different: it was
+  // computed and handed to this page, and a card that hid it would be the page dropping an answer
+  // it was given.
+  if (record?.status === 'demo' && !record.assessment) return '';
   const assessment = record && record.assessment;
   const narrowed = assessment && assessment.narrowed;
   // The same level the banner shows. The results stage can raise it (the model
@@ -470,14 +473,18 @@ export function assessmentCard(record, options = {}) {
     }
     const tests = assessment.tests || [];
     if (tests.length) {
+      // Sending a result back is a write onto a stored case. A demonstration case has no id and
+      // no token, so the request behind that button could never be answered: the list of tests
+      // stays, and the field and the button that would fail are left out.
+      const canSendResults = options.canAssess !== false && record.status !== 'demo';
       out.push(`<h3 class="hd-sub">${esc(t('secTests'))}</h3>
-      <p class="sub">${esc(t('resultsNote'))}</p>
+      ${canSendResults ? `<p class="sub">${esc(t('resultsNote'))}</p>` : ''}
       <ul class="hd-tests">${tests.map((row, i) => `<li>
         <b>${esc(row.test)}</b> <span class="hd-flag" data-flag="unknown">${esc(row.kind)}</span>
         ${row.excludes && row.excludes.length ? `<br><span class="sub">${esc(t('lExcludes'))}: ${esc(row.excludes.join(' · '))}</span>` : ''}
-        <input type="text" data-finding="${i}" data-test="${esc(row.test)}" placeholder="${esc(t('lResult'))}" aria-label="${esc(row.test)} — ${esc(t('lResult'))}">
+        ${canSendResults ? `<input type="text" data-finding="${i}" data-test="${esc(row.test)}" placeholder="${esc(t('lResult'))}" aria-label="${esc(row.test)} — ${esc(t('lResult'))}">` : ''}
       </li>`).join('')}</ul>
-      <div class="actions" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="narrow">${esc(t('sendResults'))}</button></div>`);
+      ${canSendResults ? `<div class="actions" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="narrow">${esc(t('sendResults'))}</button></div>` : ''}`);
     }
   }
   out.push('</section>');
@@ -766,7 +773,7 @@ export function handoverCard(record, options = {}) {
     [t('handoverRef'), reference ? ltr(reference) : esc(t('handoverNoRef'))],
   ])}</dl>
   <h3 class="hd-sub">${esc(t('handoverClinician'))}</h3>
-  <table class="hd-form"><tbody>
+  <div class="hd-scroll"><table class="hd-form"><tbody>
     ${line(t('handoverImpression'))}
     ${line(t('handoverMedicine'))}
     ${line(t('handoverInstructions'))}
@@ -774,7 +781,7 @@ export function handoverCard(record, options = {}) {
     ${line(t('handoverName'))}
     ${line(t('handoverSignature'))}
     ${line(t('handoverDate'))}
-  </tbody></table>
+  </tbody></table></div>
   <p class="sub hd-handover-rule">${esc(t('handoverRule'))}</p>
   <div class="actions hd-print-hide" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="print">${esc(t('handoverPrint'))}</button></div>
 </section>`;

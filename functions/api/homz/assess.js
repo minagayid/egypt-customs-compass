@@ -96,7 +96,7 @@ async function loadAuthorised(env, request, body) {
   return null;
 }
 
-const SYSTEM = `You assist a triage record that a clinician reviews. You do not diagnose, you do not speak to the patient, and you answer with one JSON object and nothing else.
+export const SYSTEM = `You assist a triage record that a clinician reviews. You do not diagnose, you do not speak to the patient, and you answer with one JSON object and nothing else.
 
 Rules:
 - The differential lists 8 to 14 possible conditions, including the dangerous ones even when they are less likely. Mark dangerous true for anything that can kill or disable someone if it is missed.
@@ -185,7 +185,7 @@ export function shapeResults(data) {
 
 // The case, as the model sees it: the person's own words first, then the fields
 // that were read out of them, then what the page already computed.
-function casePrompt(record) {
+export function casePrompt(record) {
   const intake = record.intake || {};
   return JSON.stringify({
     words: intake.story || intake.main || '',
@@ -205,14 +205,14 @@ function casePrompt(record) {
 // The patient's language is a fact about the input, so it is stated in the
 // instruction instead of being inferred. The first deployed run answered an
 // Arabic case in English, which is a correct differential nobody can read.
-function languageRule(story) {
+export function languageRule(story) {
   const arabic = /[\u0600-\u06ff]/.test(String(story || ''));
   return arabic
     ? 'The patient wrote in Arabic. Write every human-readable string in your answer in Arabic script, including condition names and the summary.'
     : 'The patient wrote in English. Write every human-readable string in your answer in English.';
 }
 
-async function run(env, messages) {
+export async function run(env, messages) {
   const answer = await ask(env, messages, { max_tokens: 1600, temperature: 0.1 });
   const data = extractJson(answer.content);
   if (!data) throw new ModelError('bad_json', 'the answer was not JSON', answer.provider);

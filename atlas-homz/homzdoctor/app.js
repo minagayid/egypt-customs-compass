@@ -828,6 +828,46 @@ function showCase(record) {
   }
 }
 
+// The model reading on a demonstration deployment.
+//
+// Nothing about the person is stored: the case is built in memory, one model call is made, and the
+// reading is merged into what is already on screen. A refusal is shown as a refusal — the cap
+// reached, the check not configured, the check failed — and the case stays exactly as it was.
+async function runDemoReading(intake) {
+  try {
+    const response = await withTimeout(fetch('/api/homz/demo-assess', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ lang: lang === 'ar' ? 'ar' : 'en', intake }),
+    }), CREATE_TIMEOUT_MS, 'demo-assess');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.assessment) {
+      if (response.status === 429) {
+        say(ar
+          ? 'العرض التجريبي خلّص قراءات الموديل بتاعت النهاردة. الحالة زي ما هي، ومفيش حاجة اتخزنت.'
+          : 'The demonstration has used its model readings for today. The case stands as it is, and nothing was stored.', true);
+      } else {
+        say(ar
+          ? 'قراءة الموديل ما تمتش، والحالة زي ما هي. مفيش حاجة اتخزنت.'
+          : 'The model reading did not finish, and the case stands as it is. Nothing was stored.', true);
+      }
+      return;
+    }
+    if (state.record) {
+      state.record.assessment = data.assessment;
+      // Only a disposition that carries its sentence replaces the one on screen: a partial
+      // object here would leave the case with a level and no reason.
+      if (data.disposition && data.disposition.reason) state.record.disposition = data.disposition;
+      showCase(state.record);
+    }
+    say(data.notice || t('demoNotice'), false);
+  } catch (error) {
+    say(ar
+      ? 'قراءة الموديل ما تمتش، والحالة زي ما هي. مفيش حاجة اتخزنت.'
+      : 'The model reading did not finish, and the case stands as it is. Nothing was stored.', true);
+  }
+}
+
 function startPolling() {
   stopPolling();
   state.polls = 0;
@@ -1134,6 +1174,11 @@ $('hd-form').addEventListener('submit', async (event) => {
       clearDraft();
       showCase(data.case);
       say(data.notice || t('demoNotice'), false);
+      // A demonstration keeps nothing, so the clinical check has no case to write its reading
+      // back onto. It still reads: this route takes the same intake, builds the case in memory,
+      // runs one model call and returns the reading, and the page shows it. The only thing
+      // written anywhere is a daily count with no identifier in it.
+      runDemoReading(body.intake);
       return;
     }
     if (!editing) {

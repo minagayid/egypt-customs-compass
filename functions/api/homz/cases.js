@@ -6,6 +6,7 @@ import {
 import { screen } from './redflags.mjs';
 import { disposition } from './disposition.mjs';
 import { readStory } from './story-parse.mjs';
+import { demoCase } from './demo-case.mjs';
 
 // The line the page shows under the case. It is written here, in the language the page is
 // being read in, because it is the one sentence on a demonstration that says what did not
@@ -68,30 +69,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // token would imply a case that can be fetched later.
     if (isDemo(env)) {
       const now = new Date().toISOString();
-      const preview = {
-        id: null,
-        created_at: now,
-        updated_at: now,
-        revision: 0,
-        status: 'demo',
-        intake,
-        triage,
-        disposition: decided,
-        story_read: storyRead,
-        labs,
-        medicines: { rows: [], interactions: [], steps: [], timed_out: false, pending: false },
-        images: [],
-        completeness: completeness(intake, labsInput, []),
-        provenance: [
-          { step: 'intake', source: 'the sentence you wrote', at: now, ok: true, detail: 'validated on the server' },
-          { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: true, detail: triage.level + ' · ' + triage.matches.length + ' pattern' + (triage.matches.length === 1 ? '' : 's') },
-          { step: 'labs', source: 'typical adult reference intervals', at: now, ok: Boolean(labs), detail: labs ? labs.rows.length + ' values interpreted' : 'no values supplied' },
-          { step: 'medicines', source: 'not run on a demonstration', at: now, ok: false, detail: 'the medicine lookup is skipped because nothing is stored' },
-          { step: 'storage', source: 'this deployment', at: now, ok: false, detail: 'demonstration: nothing was written' },
-        ],
-        review: null,
-        review_history: [],
-      };
+      const preview = demoCase({ intake, triage, decided, storyRead, labs, labsInput, completeness, now });
       return json({
         demo: true,
         persisted: false,
