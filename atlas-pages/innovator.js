@@ -301,15 +301,23 @@
   if (srcEl) {
     /* No patent box. No free source will search patents by topic without a key,
        so a box here would promise a search this deployment cannot do. One line
-       says that, and the manual route is a link a person can actually use. */
-    var epCopy = document.documentElement.lang === 'ar'
-      ? ['تغطية البراءات هي الحاجة الوحيدة اللي الصفحة دي مش قادرة تجيبها من غير مفتاح: سجل البراءات المجاني محتاج مفتاح مسجّل، والصفحة دي مفيهاش مفتاح لسه. ابحث على Espacenet بإيدك. كل اللي فوق بيانات نشر مفتوحة: Crossref وOpenAlex وarXiv وDataCite.', 'افتح Espacenet للبحث اليدوي']
-      : ['Patent coverage is the one thing this page cannot get without a key: the free patent register needs a registered key, and this page does not have one yet. Search Espacenet by hand for patents. Everything above is open publication data: Crossref, OpenAlex, arXiv and DataCite.', 'Open Espacenet for manual search'];
+       says that, and the manual route is a link a person can actually use. The
+       line is translated in every language this page is written in, because a
+       paragraph that switches to English mid-panel reads as an unfinished page. */
+    var EP = {
+      en: ['Patents', 'Patent coverage is the one thing this page cannot get without a key: the free patent register needs a registered key, and this page does not have one yet. Search Espacenet by hand for patents. Everything above is open publication data: Crossref, OpenAlex, arXiv and DataCite.', 'Open Espacenet for manual search'],
+      ar: ['البراءات', 'تغطية البراءات هي الحاجة الوحيدة اللي الصفحة دي مش قادرة تجيبها من غير مفتاح: سجل البراءات المجاني محتاج مفتاح مسجّل، والصفحة دي مفيهاش مفتاح لسه. ابحث على Espacenet بإيدك. كل اللي فوق بيانات نشر مفتوحة: Crossref وOpenAlex وarXiv وDataCite.', 'افتح Espacenet للبحث اليدوي'],
+      es: ['Patentes', 'La cobertura de patentes es lo único que esta página no puede obtener sin una clave: el registro gratuito de patentes exige una clave registrada, y esta página todavía no la tiene. Busca en Espacenet a mano para las patentes. Todo lo de arriba son datos de publicación abiertos: Crossref, OpenAlex, arXiv y DataCite.', 'Abrir Espacenet para la búsqueda manual'],
+      de: ['Patente', 'Die Patentabdeckung ist das Einzige, was diese Seite ohne Schlüssel nicht liefern kann: Das kostenlose Patentregister verlangt einen registrierten Schlüssel, und diese Seite hat noch keinen. Suchen Sie Patente von Hand über Espacenet. Alles oben sind offene Publikationsdaten: Crossref, OpenAlex, arXiv und DataCite.', 'Espacenet für die manuelle Suche öffnen'],
+      fr: ['Brevets', 'La couverture des brevets est la seule chose que cette page ne peut pas obtenir sans clé : le registre gratuit des brevets demande une clé enregistrée, et cette page n’en a pas encore. Cherchez les brevets à la main sur Espacenet. Tout ce qui précède sont des données de publication ouvertes : Crossref, OpenAlex, arXiv et DataCite.', 'Ouvrir Espacenet pour la recherche manuelle'],
+      ru: ['Патенты', 'Патентное покрытие — единственное, чего эта страница не может получить без ключа: бесплатный патентный реестр требует зарегистрированного ключа, а на этой странице его пока нет. Ищите патенты вручную в Espacenet. Всё выше — открытые данные публикаций: Crossref, OpenAlex, arXiv и DataCite.', 'Открыть Espacenet для ручного поиска'],
+    };
+    var epCopy = EP[document.documentElement.lang] || EP.en;
     var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p'), epManual = document.createElement('a');
     epPanel.id = 'iv-public-patents';
-    epTitle.textContent = document.documentElement.lang === 'ar' ? 'البراءات' : 'Patents';
-    epIntro.textContent = epCopy[0];
-    epManual.href = 'https://worldwide.espacenet.com/'; epManual.rel = 'noopener noreferrer'; epManual.target = '_blank'; epManual.textContent = epCopy[1];
+    epTitle.textContent = epCopy[0];
+    epIntro.textContent = epCopy[1];
+    epManual.href = 'https://worldwide.espacenet.com/'; epManual.rel = 'noopener noreferrer'; epManual.target = '_blank'; epManual.textContent = epCopy[2];
     epPanel.append(epTitle, epIntro, epManual);
     srcEl.before(epPanel);
   }
