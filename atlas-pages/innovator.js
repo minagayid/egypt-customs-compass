@@ -252,6 +252,9 @@
 
   var REASON_TEXT = {
     reason_rate_limited: 'out of its free daily budget',
+    /* A shared pool with no reset time is not a daily budget: telling a reader to
+       come back tomorrow promises something the source never said. */
+    reason_shared_pool: 'its shared free pool is exhausted; it does not say when it refills',
     reason_timeout: 'too slow to answer',
     reason_upstream: 'answered with an error',
     reason_request: 'could not be reached',

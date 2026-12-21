@@ -647,6 +647,22 @@ test('the whole search has a ceiling, so a slow register phase cannot stack on t
   assert.equal(data.sources.find((s) => s.id === 'europepmc').reason, 'timeout');
 });
 
+test('a shared pool with no reset says so, and does not pretend to be a daily budget', async () => {
+  const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') return json({}, 429);
+    if (url.hostname === 'api.semanticscholar.org') return json({ message: 'Too Many Requests' }, 429);
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  });
+  const s2 = data.sources.find((s) => s.id === 'semanticscholar');
+  assert.equal(s2.status, 'failed');
+  assert.equal(s2.reason, 'shared_pool', 'its own reason, not the daily-budget one');
+  assert.equal(s2.resetInSeconds, undefined, 'and no clock, because it names none');
+  assert.equal(data.sources.find((s) => s.id === 'openalex').reason, 'rate_limited');
+});
+
 test('a working OpenAlex means Semantic Scholar is never asked', async () => {
   const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   const asked = [];

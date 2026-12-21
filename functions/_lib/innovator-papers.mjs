@@ -675,7 +675,16 @@ async function semanticPage(params, fetcher) {
     /* The second attempt is shorter than the first: Europe PMC is already being
        asked beside this one, so a long retry here only adds to the page's wait. */
     await new Promise((r) => setTimeout(r, 1200));
-    data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 6000 });
+    try {
+      data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 6000 });
+    } catch (again) {
+      /* A 429 here is not a daily budget. This pool is shared by every
+         unauthenticated caller in the world and the service does not say when it
+         refills, so the page must not tell a reader to come back tomorrow. The
+         reason travels as its own code and the page has its own sentence for it. */
+      if (again.reason === 'rate_limited') throw upstreamError('shared_pool');
+      throw again;
+    }
   }
   if (!Array.isArray(data?.data)) throw upstreamError('invalid_response');
   const rows = data.data.map((r) => semanticRow(r, params)).filter(Boolean);
