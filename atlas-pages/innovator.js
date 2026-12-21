@@ -818,6 +818,24 @@
       var match = data.patents.find(function (x) { return x.publicationNumber === id && x.source === 'EPO Publication Server' && /^\d{4}-\d{2}-\d{2}$/.test(x.dates?.publication || ''); });
       if (!match || (p.from && match.dates.publication < p.from) || (p.cut && match.dates.publication > p.cut)) { show(t[2], 'warn'); return; }
       var url = 'https://data.epo.org/publication-server/rest/v1.2/patents/' + id.slice(0,9) + 'NW' + id.slice(9) + '/document.html';
+      /* The record goes into the dossier with its identity, not only into a line
+         of results: the number, the kind, the publication date, the register it
+         came from and what we know about it. What we know is metadata only - the
+         register has the publication and offers its document, and nothing here has
+         read that document's text - so that is the state it carries, rather than
+         "present", which would claim the text was read. */
+      patents = [{
+        id: 'patent:' + id,
+        number: id,
+        kind: (id.match(/([AB][1-9])$/) || ['', ''])[1],
+        date: match.dates.publication,
+        source: 'EPO Publication Server',
+        url: url,
+        availability: { state: 'metadata_only', exists: true, readable: null,
+          retrieved: new Date().toISOString().slice(0, 10) },
+      }];
+      renderSources();
+      paintEvidence();
       show(t[1], 'ok', {date: match.dates.publication, url: url});
     }).catch(function () { show(t[3], 'warn'); }).finally(function () {
       clearTimeout(handle);
