@@ -108,11 +108,13 @@ export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
   return url;
 }
 
-/* OpenAlex meters unkeyed callers on a small daily budget shared across everyone
-   on the same network, and the page was printing its 429 as a source that did not
-   answer. Naming a contact address puts the caller in its polite pool, which is a
-   far larger allowance for the same free service and is the documented way to ask
-   without a key. */
+/* OpenAlex meters unkeyed callers on a small daily budget shared across everyone on
+   the same network, and the page prints its 429 as a source that did not answer.
+   The contact address is sent because OpenAlex asks callers to identify themselves,
+   and it is the right way to be a good citizen of a free service - but it is not a
+   fix for the budget: OpenAlex says in its own response that "the mailto parameter
+   doesn't raise this limit". Only a key raises it, and a key has to be issued to the
+   account's own email address. */
 export const OPENALEX_CONTACT = 'minagayid@gmail.com';
 
 export function openAlexUrl({ query, from, to, page, perPage, sort, type, contact }) {
