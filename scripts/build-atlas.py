@@ -275,7 +275,18 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # The build token as a file, so a page can ask what the site is serving. Every page
     # already carries the token in its asset URLs; this is the same value it can compare
     # against, which is what the update check on page open reads.
-    z.writestr('version.json', json.dumps({'build': version}))
+    #
+    # The functions get their own token. The page token hashes only the static assets, so
+    # a commit that touches functions/ alone leaves it unchanged, and on 21 December 2026
+    # that made a deployed function change indistinguishable from an undeployed one while
+    # a reader and a QA pass were comparing fingerprints. This second value moves when the
+    # functions move, and it is not used for asset URLs, so it busts no cache.
+    functions = hashlib.sha1()
+    for f in sorted((root / 'functions').rglob('*')):
+        if f.is_file() and f.suffix in ('.js', '.mjs'):
+            functions.update(str(f.relative_to(root)).encode('utf-8'))
+            functions.update(f.read_bytes())
+    z.writestr('version.json', json.dumps({'build': version, 'functions': functions.hexdigest()[:8]}))
     for path in sorted(hub_site.rglob('*')):
         if not path.is_file() or path.is_symlink() or path.name == 'README.md':
             continue
