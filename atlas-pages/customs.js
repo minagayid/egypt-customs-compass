@@ -1420,7 +1420,11 @@
        same way the money does. */
     var searchNote = document.getElementById('cc-market-search-note');
     if (searchNote) {
-      if (store && store.release && store.release.jurisdiction !== 'EG') {
+      /* The store's release block carries no jurisdiction of its own - the store
+         entry does - so testing release.jurisdiction put this note on Egypt too,
+         where the schedule is printed in Arabic and a word search does work. The
+         market on screen is the only thing that decides it. */
+      if (store && code !== 'EG') {
         searchNote.textContent = L('market_search_note', 'This market prints its schedule in English. A code search is exact. A word search reads only the English wording the schedule itself uses, so a word the tariff does not print finds nothing here.');
         searchNote.hidden = false;
       } else {
