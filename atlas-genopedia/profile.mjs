@@ -436,7 +436,16 @@ function propertySection(){
   if(property.phase==='idle')return null;
   const data=property.data;
   if(!data||data.status==='failed'||data.status==='unavailable'||data.status==='limited')return section(val('propTitle'),note(val('propFailed')));
-  if(data.status==='noTerm')return section(val('propTitle'),note(val('propNoTerm')));
+  if(data.status==='noTerm'){
+    const closest=Array.isArray(data.alternatives)?data.alternatives.filter(a=>a&&a.name):[];
+    if(!closest.length)return section(val('propTitle'),note(val('propNoTerm')));
+    const row=el('div',{class:'term-alternatives'},el('span',{class:'note'},val('propClosest')),closest.map(a=>{
+      const button=el('button',{type:'button'},a.name);
+      button.onclick=()=>{void search(a.name);};
+      return button;
+    }));
+    return section(val('propTitle'),note(val('propNoTerm')),row);
+  }
   if(data.status==='none')return section(val('filterTitle'),note(val('propNoFilter')));
   const term=data.term;
   if(data.status==='noAnnotation')return section(val('propTitle'),propertyTermLine(term),note(val('propNone',{term:term.name,id:term.id})));

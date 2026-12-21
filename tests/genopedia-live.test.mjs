@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler, cleanQuery, filterQuery, readGenbank, createNcbiGate, inventory, depositedIdentity} from '../lib/service.mjs';
+import {createHandler, cleanQuery, filterQuery, plausibleTerm, readGenbank, createNcbiGate, inventory, depositedIdentity} from '../lib/service.mjs';
 import gateWorker,{NcbiGate} from '../ops/ncbi-gate/worker.mjs';
 import {copy,languages} from '../atlas-genopedia/locales.mjs';
 const r=q=>new Request(`https://local.invalid/api/genopedia?${q}`);
@@ -219,4 +219,17 @@ test('two different property phrases produce two different cache keys',()=>{
   assert.match(ranged,/location=Nucleus/);
   // A name search keeps its own shape.
   assert.equal(filterQuery('q',[],'Myoglobin').toString(),'q=myoglobin');
+});
+
+test('a phrase that is not in the term name is refused, not answered',()=>{
+  assert.equal(plausibleTerm('regeneration','regeneration'),true);
+  assert.equal(plausibleTerm('kinase activity','kinase'),true);
+  assert.equal(plausibleTerm('execution phase of apoptosis','apoptosis'),true);
+  assert.equal(plausibleTerm('receptor internalization','receptor'),true);
+  assert.equal(plausibleTerm('photosynthesis, dark reactions','photosynthesis in the dark'),true);
+  assert.equal(plausibleTerm('translational readthrough','zzzz nonsense'),false);
+  assert.equal(plausibleTerm('nonsense-mediated decay complex','zzzz nonsense'),false);
+  assert.equal(plausibleTerm('translational readthrough','cheese'),false);
+  assert.equal(plausibleTerm('translational readthrough','asdfgh'),false);
+  assert.equal(plausibleTerm('','kinase'),false);
 });
