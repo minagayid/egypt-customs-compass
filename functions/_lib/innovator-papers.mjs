@@ -108,22 +108,8 @@ export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
   return url;
 }
 
-/* OpenAlex meters unkeyed callers on a small daily budget shared across everyone on
-   the same network, and the page prints its 429 as a source that did not answer.
-   One more thing about that budget, so nobody spends an hour rediscovering it: an
-   agent-requested key already exists for the account's email (issued 3 December
-   2026, ends in O1FK). It was never activated, its activation link expired on 10
-   December, and OpenAlex refuses to issue a second agent key while it stands. Only
-   the account owner can revoke it at https://openalex.org/settings/api-key, after
-   signing in with an emailed link. Until that happens this source will keep
-   answering rate_limited and the page will keep saying so.
-   The contact address is sent because OpenAlex asks callers to identify themselves,
-   and it is the right way to be a good citizen of a free service - but it is not a
-   fix for the budget: OpenAlex says in its own response that "the mailto parameter
-   doesn't raise this limit". Only a key raises it, and a key has to be issued to the
-   account's own email address. */
-export const OPENALEX_CONTACT = 'minagayid@gmail.com';
-
+/* OpenAlex is best-effort within its free allowance. An optional contact
+   comes from the server deployment, never from a hardcoded public default. */
 export function openAlexUrl({ query, from, to, page, perPage, sort, type, contact }) {
   const url = new URL('https://api.openalex.org/works');
   const filters = [];
@@ -138,13 +124,14 @@ export function openAlexUrl({ query, from, to, page, perPage, sort, type, contac
     search: query,
     per_page: String(perPage),
     page: String(page),
-    mailto: contact || OPENALEX_CONTACT,
     /* abstract_inverted_index is the only abstract OpenAlex gives away without a
        key, and it is the difference between a row a person can judge and a row
        that is just a title. Crossref carries an abstract on about one record in
        four; OpenAlex carries one on nearly all of them. */
     select: 'id,doi,display_name,publication_date,type,cited_by_count,primary_location,best_oa_location,abstract_inverted_index',
   });
+  const optionalContact = typeof contact === 'string' ? contact.trim() : '';
+  if (optionalContact) url.searchParams.set('mailto', optionalContact);
   if (filters.length) url.searchParams.set('filter', filters.join(','));
   if (sort === 'new') url.searchParams.set('sort', 'publication_date:desc');
   else if (sort === 'old') url.searchParams.set('sort', 'publication_date:asc');
@@ -786,9 +773,6 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
     ? options.totalBudgetMs : TOTAL_SEARCH_MS;
   const ownBudget = Number.isFinite(options.fallbackBudgetMs) && options.fallbackBudgetMs > 0
     ? options.fallbackBudgetMs : FALLBACK_BUDGET_MS;
-  /* No floor under the remaining time: when the registers have used nearly all of
-     it, the round answers at once with whatever has arrived and names the rest. */
-  const fallbackBudgetMs = Math.max(0, Math.min(ownBudget, totalMs - (Date.now() - started)));
   const [cr, oa, ax, dc] = await Promise.all([
     runSource('crossref', 'Crossref', () => crossrefPage(params, fetcher)),
     // A 429 may represent a spent shared budget. Preserve partial results
@@ -797,6 +781,9 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
     runSource('arxiv', 'arXiv', () => arxivPage(params, fetcher)),
     runSource('datacite', 'DataCite', () => dataCitePage(params, fetcher)),
   ]);
+  /* No floor under the remaining time: when the registers have used nearly all of
+     it, the round answers at once with whatever has arrived and names the rest. */
+  const fallbackBudgetMs = Math.max(0, Math.min(ownBudget, totalMs - (Date.now() - started)));
   /* The fallback fires on the condition that actually costs coverage: OpenAlex
      answered with nothing, or answered that its budget is spent. A working
      OpenAlex means Semantic Scholar is never called. */

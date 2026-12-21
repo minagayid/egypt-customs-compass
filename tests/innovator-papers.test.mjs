@@ -694,3 +694,36 @@ test('when Semantic Scholar is saturated too, Europe PMC answers instead', async
   assert.equal(data.sources.find((s) => s.id === 'semanticscholar').status, 'failed');
   assert.equal(data.sources.find((s) => s.id === 'europepmc').status, 'ok');
 });
+
+test('fallbacks get only the time remaining after the primary registers', async (t) => {
+  const realNow = Date.now();
+  let clock = realNow;
+  t.mock.method(Date, 'now', () => clock);
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') return json({}, 429);
+    if (url.hostname === 'api.crossref.org') {
+      await Promise.resolve();
+      clock = realNow + 195;
+      return json(crBody([crItem('10.1000/primary', 'Panel soiling losses')], 1));
+    }
+    if (url.hostname === 'export.arxiv.org') return new Response(atomBody([], 0));
+    if (url.hostname === 'www.ebi.ac.uk') {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return json({ hitCount: 1, resultList: { result: [{
+        doi: '10.1000/late', title: 'Panel soiling effects', pubYear: '2023',
+      }] } });
+    }
+    if (url.hostname === 'api.semanticscholar.org') return json({ total: 0, data: [] });
+    return json({ data: [], meta: { total: 0 } });
+  }, { totalBudgetMs: 200, fallbackBudgetMs: 150 });
+  assert.deepEqual(data.rows.map((row) => row.doi), ['10.1000/primary']);
+  assert.equal(data.sources.find((s) => s.id === 'europepmc').reason, 'timeout');
+});
+
+test('OpenAlex uses optional server contact only, never a public default', () => {
+  const params = validatePaperSearch({ query: 'panel soiling' });
+  assert.equal(openAlexUrl(params).searchParams.has('mailto'), false);
+  assert.equal(openAlexUrl({ ...params, contact: '   ' }).searchParams.has('mailto'), false);
+  const contact = 'example' + '@' + 'example.invalid';
+  assert.equal(openAlexUrl({ ...params, contact }).searchParams.get('mailto'), contact);
+});
