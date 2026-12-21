@@ -710,7 +710,7 @@ PROJECTS = [
         eg_note='Egypt: 8,868 commodity codes across 97 chapters, carrying 19,303 published rate rows, from the Egyptian Customs Authority, retrieved 17 December 2026. A lookup opens the authority’s own page. Egypt, the United States, Australia and the European Union are in the catalogue; the United Kingdom and Canada are not.',
         comp_duty='Import duty', comp_vat='VAT',
         scope_as_published='as published', scope_most_favoured_nation='most-favoured-nation',
-        loaded_note='Loaded: {n} in {chapters}. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
+        loaded_note='Loaded: {n} in {chapters}. Read on {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
         loaded_partial_note='Loaded so far: {n} in {chapters}, and the rest of the schedule is not read yet. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
         source_tag='Source tag <bdi dir="ltr">{tag}</bdi>.',
         extract_dated='Extract from the published tariff taken {date} at {time}',
@@ -787,7 +787,7 @@ PROJECTS = [
         eg_note='مصر: التعريفة المنشورة كاملة، ٨٨٦٨ بند في ٩٧ فصل، فيهم ١٧٧٠٠ سعر منشور، من مصلحة الجمارك المصرية، اتقرت في ١٧ ديسمبر ٢٠٢٦. الاستعلام بيفتح صفحة المصلحة نفسها.',
      comp_duty='ضريبة الوارد', comp_vat='ضريبة القيمة المضافة',
      scope_as_published='كما نُشر', scope_most_favoured_nation='الدولة الأولى بالرعاية',
-        loaded_note='محمّل: {n} في {chapters}. الإصدار ساري من {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
+        loaded_note='محمّل: {n} في {chapters}. متقرا في {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
         loaded_partial_note='محمّل لحد دلوقتي: {n} في {chapters}، والباقي من التعريفة لسه ما اتقراش. الإصدار ساري من {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
         source_tag='وسم المصدر <bdi dir="ltr">{tag}</bdi>.',
         chapter_not_covered='الفصل {chapter} مش في المخزن ده، اللي فيه {n} بند في الفصول {chapters}. دي تغطيتنا، مش كلام عن التعريفة: أي كود براها مش مغطّى هنا، ومش بنحط رسم بديل.',
@@ -1310,7 +1310,7 @@ I18N = {
      csvname='atlas-tariff-worksheet.csv', remove='Remove',
      dest_label='Importing country',
      eg_note='Egypt: the full published schedule, 8,868 lines across 97 chapters, carrying 19,303 published rates, from the Egyptian Customs Authority, retrieved 17 December 2026. A lookup opens the authority’s own page.',
-     loaded_note='Loaded: {n} in {chapters}. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
+     loaded_note='Loaded: {n} in {chapters}. Read on {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
      loaded_partial_note='Loaded so far: {n} in {chapters}, and the rest of the schedule is not read yet. Release effective {eff}. {extract}. Each rate below carries its own origin, effective date and status, with the publisher and the licence.',
      source_tag='Source tag <bdi dir="ltr">{tag}</bdi>.',
      extract_dated='Extract from the published tariff taken {date} at {time}',
@@ -1346,7 +1346,7 @@ I18N = {
      csvname='atlas-tariff-worksheet.csv', remove='شيل',
      dest_label='بلد الاستيراد',
      eg_note='مصر: التعريفة المنشورة كاملة، ٨٨٦٨ بند في ٩٧ فصل، فيهم ١٧٧٠٠ سعر منشور، من مصلحة الجمارك المصرية، اتقرت في ١٧ ديسمبر ٢٠٢٦. الاستعلام بيفتح صفحة المصلحة نفسها.',
-     loaded_note='محمّل: {n} في {chapters}. الإصدار ساري من {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
+     loaded_note='محمّل: {n} في {chapters}. متقرا في {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
      loaded_partial_note='محمّل لحد دلوقتي: {n} في {chapters}، والباقي من التعريفة لسه ما اتقراش. الإصدار ساري من {eff}. {extract}. كل رسم تحت بييجي مع منشأه وتاريخ سريانه وحالته، والناشر والرخصة.',
      source_tag='وسم المصدر <bdi dir="ltr">{tag}</bdi>.',
      extract_dated='مقتطف من التعريفة المنشورة بتاريخ {date} الساعة {time}',
@@ -2623,6 +2623,64 @@ _MARKET_SEARCH_NOTE = {
     'hi': 'इस बाज़ार का टैरिफ़ अंग्रेज़ी में छपता है। कोड से खोज सटीक है। शब्दों से खोज सिर्फ़ टैरिफ़ के अपने अंग्रेज़ी शब्दों को पढ़ती है, इसलिए जो शब्द टैरिफ़ में नहीं छपा वह यहाँ कुछ नहीं ढूँढेगा।',
     'zh-hans': '本市场的税则用英文发布。按编码搜索是精确的。按词语搜索只读取税则本身的英文表述，因此税则未印出的词在这里搜不到任何结果。',
 }
+# The paragraph under the box described what happens for an Egypt estimate on every page,
+# including a page set to the United Kingdom. Each market now says what it actually does.
+_PRIVACY_BY_MARKET = {
+    'privacy_rate_note': {
+        'en': 'For a {country} rate, Atlas receives the code or description you type and the market you selected, and nothing else. No amounts are sent: this page shows the rate that country\'s schedule publishes, not a landed cost. Enter a public link only; Atlas may fetch that page. Your saved worksheet stays in this browser.',
+        'ar': 'عشان سعر {country}، Atlas بيستلم الكود أو الوصف اللي بتكتبه والسوق اللي اخترته، ومش أي حاجة تانية. مفيش مبالغ بتتبعت: الصفحة دي بتعرض السعر اللي جدول الدولة دي بينشره، مش تكلفة وصول. اكتب لينك عام بس؛ الصفحة ممكن تفتحه. ورقة العمل المحفوظة بتفضل في المتصفح ده.',
+        'es': 'Para un tipo de {country}, Atlas recibe el código o la descripción que escribes y el mercado que has elegido, y nada más. No se envían importes: esta página muestra el tipo que publica el arancel de ese país, no un coste de importación. Introduce solo un enlace público; Atlas puede abrir esa página. Tu hoja de trabajo guardada permanece en este navegador.',
+        'de': 'Für einen Satz aus {country} erhält Atlas den Code oder die Beschreibung, die Sie eingeben, und den gewählten Markt, sonst nichts. Es werden keine Beträge gesendet: Diese Seite zeigt den Satz, den der Tarif dieses Landes veröffentlicht, keine Einfuhrabgaben insgesamt. Geben Sie nur einen öffentlichen Link ein; Atlas ruft diese Seite gegebenenfalls ab. Ihre gespeicherte Arbeitsliste bleibt in diesem Browser.',
+        'fr': 'Pour un taux de {country}, Atlas reçoit le code ou la description que vous saisissez et le marché choisi, rien de plus. Aucun montant n’est envoyé : cette page affiche le taux publié par le tarif de ce pays, pas un coût à l’importation. Ne saisissez qu’un lien public ; Atlas peut ouvrir cette page. Votre feuille de travail enregistrée reste dans ce navigateur.',
+        'ru': 'Для ставки {country} Atlas получает код или описание, которые вы ввели, и выбранный рынок, и ничего больше. Суммы не отправляются: эта страница показывает ставку, опубликованную тарифом этой страны, а не полную стоимость ввоза. Вводите только публичную ссылку; Atlas может открыть эту страницу. Сохранённый рабочий лист остаётся в этом браузере.',
+        'hi': '{country} की दर के लिए Atlas को आप जो कोड या विवरण लिखते हैं और आपका चुना बाज़ार मिलता है, इसके अलावा कुछ नहीं। कोई राशि नहीं भेजी जाती: यह पृष्ठ उस देश के टैरिफ़ में छपी दर दिखाता है, आयात की कुल लागत नहीं। केवल सार्वजनिक लिंक डालें; Atlas उस पृष्ठ को खोल सकता है। आपकी सहेजी गई वर्कशीट इसी ब्राउज़र में रहती है।',
+        'zh-hans': '查询 {country} 的税率时，Atlas 只会收到你输入的编码或描述以及你选择的市场，别的不会。不发送任何金额：本页显示该国税则公布的税率，不是到岸成本。请只输入公开链接；Atlas 可能会打开该页面。已保存的工作表留在本浏览器中。'},
+    'privacy_local_note': {
+        'en': 'For {country}, the rate is read from the published schedule inside your browser, and nothing you type is sent anywhere. A public link you enter may be fetched. Your saved worksheet stays in this browser.',
+        'ar': 'بالنسبة لـ{country}، السعر بيتقرا من الجدول المنشور جوه المتصفح، ومش أي حاجة بتكتبها بتتبعت. اللينك العام اللي تكتبه ممكن يتفتح. ورقة العمل المحفوظة بتفضل في المتصفح ده.',
+        'es': 'Para {country}, el tipo se lee del arancel publicado dentro de tu navegador y nada de lo que escribes se envía. Un enlace público que introduzcas puede abrirse. Tu hoja de trabajo guardada permanece en este navegador.',
+        'de': 'Für {country} wird der Satz aus dem veröffentlichten Tarif in Ihrem Browser gelesen, und nichts, was Sie eingeben, wird gesendet. Ein eingegebener öffentlicher Link kann abgerufen werden. Ihre gespeicherte Arbeitsliste bleibt in diesem Browser.',
+        'fr': 'Pour {country}, le taux est lu dans le tarif publié à l’intérieur de votre navigateur et rien de ce que vous saisissez n’est envoyé. Un lien public saisi peut être ouvert. Votre feuille de travail enregistrée reste dans ce navigateur.',
+        'ru': 'Для {country} ставка читается из опубликованного тарифа прямо в браузере, и ничего из введённого не отправляется. Введённая публичная ссылка может быть открыта. Сохранённый рабочий лист остаётся в этом браузере.',
+        'hi': '{country} के लिए दर आपके ब्राउज़र में ही प्रकाशित टैरिफ़ से पढ़ी जाती है और आप जो लिखते हैं वह कहीं नहीं भेजा जाता। आपका डाला सार्वजनिक लिंक खोला जा सकता है। आपकी सहेजी गई वर्कशीट इसी ब्राउज़र में रहती है।',
+        'zh-hans': '查询 {country} 时，税率在你的浏览器内从已公布的税则中读取，你输入的内容不会发送到任何地方。你输入的公开链接可能会被打开。已保存的工作表留在本浏览器中。'},
+}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _key, _texts in _PRIVACY_BY_MARKET.items():
+        for _lang, _text in _texts.items():
+            _p[_lang]['t'][_key] = _text
+            I18N['customs'].setdefault(_lang, {})[_key] = _text
+
+_NOT_FOUND_COPY = {
+    'not_found_market': {
+        'en': '{country} does not print the code {code}, so no rate is shown. No rate is substituted for it.',
+        'ar': '{country} مش بتطبع الكود {code}، فمفيش سعر بيتعرض. ومفيش سعر بيتحط مكانه.',
+        'es': '{country} no publica el código {code}, así que no se muestra ningún tipo. No se sustituye por otro.',
+        'de': '{country} führt den Code {code} nicht; es wird kein Satz angezeigt. Es wird kein Satz ersatzweise eingesetzt.',
+        'fr': '{country} ne publie pas le code {code} : aucun taux n’est affiché, et aucun taux n’est substitué.',
+        'ru': '{country} не публикует код {code}, поэтому ставка не показана. Другая ставка вместо неё не подставляется.',
+        'hi': '{country} में कोड {code} नहीं छपा है, इसलिए कोई दर नहीं दिखाई गई। इसकी जगह कोई दर नहीं लगाई जाती।',
+        'zh-hans': '{country} 的税则未印出编码 {code}，因此不显示税率，也不会用别的税率代替。'},
+    'not_found_stem': {
+        'en': '{country} does not print the code {code}. Its schedule prints these under {stem}:',
+        'ar': '{country} مش بتطبع الكود {code}. الجدول بتاعها بيطبع دول تحت {stem}:',
+        'es': '{country} no publica el código {code}. Su arancel publica estos bajo {stem}:',
+        'de': '{country} führt den Code {code} nicht. Ihr Tarif führt unter {stem}:',
+        'fr': '{country} ne publie pas le code {code}. Son tarif publie ceci sous {stem} :',
+        'ru': '{country} не публикует код {code}. В её тарифе под {stem} напечатано:',
+        'hi': '{country} में कोड {code} नहीं छपा है। उसका टैरिफ़ {stem} के नीचे ये छापता है:',
+        'zh-hans': '{country} 的税则未印出编码 {code}，其税则在 {stem} 下印出这些：'},
+}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _key, _texts in _NOT_FOUND_COPY.items():
+        for _lang, _text in _texts.items():
+            _p[_lang]['t'][_key] = _text
+            I18N['customs'].setdefault(_lang, {})[_key] = _text
+
 _PREF_COPY = {
     'pref_show': {
         'en': 'Rates by origin', 'ar': 'الأسعار حسب المنشأ',

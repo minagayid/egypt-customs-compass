@@ -88,6 +88,10 @@ def main():
                 "licence_url": release.get("licence_url"),
                 "source_url": release["source_url"],
                 "as_of_date": release["as_of_date"],
+                # Which version of the publisher's release this store holds, where the source
+                # publishes versions (the UK bulk download does, daily). A reader can judge
+                # staleness from a version they can look up; they cannot from a read date alone.
+                "bulk_version": release.get("bulk_version"),
                 "schedule_effective_from": release["schedule_effective_from"],
                 "reuse_status": release["reuse_status"],
                 # A store that holds the whole published schedule says so in one word, so

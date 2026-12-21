@@ -1420,6 +1420,20 @@
        free-word search, and silence there reads as a broken page. The note says
        which search works before the reader types, and it follows the market the
        same way the money does. */
+    /* The paragraph under the box used to describe an Egypt estimate on every page, including
+       a page set to the United Kingdom. Each market now says what it actually does with what the
+       reader types. */
+    var privacyEl = document.getElementById('cc-ask-privacy');
+    if (privacyEl) {
+      var marketName = store ? storeName(store) : code;
+      if (code === 'EG') {
+        privacyEl.textContent = privacyDefault;
+      } else if (WORDS_MARKETS.indexOf(String(code).toUpperCase()) !== -1) {
+        privacyEl.textContent = fmt(L('privacy_rate_note', ''), { country: marketName });
+      } else {
+        privacyEl.textContent = fmt(L('privacy_local_note', ''), { country: marketName });
+      }
+    }
     var searchNote = document.getElementById('cc-market-search-note');
     if (searchNote) {
       /* The store's release block carries no jurisdiction of its own - the store
@@ -1479,7 +1493,13 @@
          "lines" here contradicted the About page, which counts both. */
       n: bdi(counted(store.counts.lines, 'rates')),
       chapters: bdi(counted((store.chapters || []).length, 'chapters')),
-      eff: bdi(lookup ? store.release.as_of_date : store.release.schedule_effective_from),
+      /* The date a store was read, not the earliest date any line in it carries. A store
+         sets schedule_effective_from to the minimum over every row, so printing it here said
+         "Release effective 2021-01-01" about a schedule read today, and a reader has no way to
+         know the number means the oldest line rather than the whole schedule. Each card still
+         carries its own line's effective date, which is where that belongs. */
+      eff: bdi(store.release.as_of_date || ''),
+      version: store.release.bulk_version || store.release.id || '',
       extract: cover.words
     }) + (cover.tag ? ' ' + fmt(L('source_tag', ''), { tag: bdi(cover.tag) }) : '');
     setStatus(L('store_hint', ''), '');
@@ -1750,7 +1770,36 @@
           parent = true;
         }
         list.innerHTML = '';
-        if (!hits.length) { setStatus(L('not_found', ''), 'warn'); return; }
+        if (!hits.length) {
+          /* A code that another country's schedule prints, typed into this market, used to get
+             one grey sentence about "the loaded chapter", which reads as nothing happening. Say
+             which market this is, that its schedule does not print the code, and — when the
+             schedule does print something under the same six-digit stem — put those lines on
+             screen to pick from. A reader who typed an Egyptian code into the UK gets the UK
+             lines that exist, not silence. */
+          var stem = code.slice(0, 6);
+          var near = rows.filter(function (row) { return String(row.national_code).indexOf(stem) === 0; })
+            .slice(0, 6);
+          var market = storeName(store);
+          if (near.length) {
+            setStatus(fmt(L('not_found_stem', ''), { code: bdi(code), country: market, stem: bdi(stem) }), 'error');
+            near.forEach(function (row) {
+              var li = document.createElement('li');
+              var button = document.createElement('button');
+              button.type = 'button';
+              button.setAttribute('dir', 'ltr');
+              button.innerHTML = '<span class="mono">' + esc(row.national_code) + '</span> · ' +
+                esc(componentText(row)) + ' · ' + esc(rowRateText(row)) + ' · ' + esc(regimeWord(row)) +
+                '<br><span style="font-size:11.5px;opacity:.85">' + originHtml(row) +
+                ' · ' + whenHtml(row) + '</span>';
+              button.addEventListener('click', function () { paintStore(row, store, false, rows); });
+              li.appendChild(button); list.appendChild(li);
+            });
+            return;
+          }
+          setStatus(fmt(L('not_found_market', ''), { code: bdi(code), country: market }), 'error');
+          return;
+        }
         /* Stable sort: rows of one regime keep the order the publisher printed. */
         hits = hits.slice().sort(function (a, b) { return regimeRank(a) - regimeRank(b); });
         hits.forEach(function (row) {
@@ -2707,6 +2756,9 @@
   /* The markets whose engine reads a description and answers with the rate their own schedule
      prints. Kept beside the ask path because it is a property of the engine, not of the copy. */
   var WORDS_MARKETS = ['GB', 'CA'];
+  /* The Egypt paragraph is written in the HTML by the build, in the page's own language; it is
+     kept here so switching markets away and back restores the exact sentence. */
+  var privacyDefault = (document.getElementById('cc-ask-privacy') || {}).textContent || '';
 
   function askSubmit(inputOverride, stamp) {
     if (!askEl) return;
