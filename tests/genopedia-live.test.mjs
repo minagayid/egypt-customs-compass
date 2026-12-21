@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler, cleanQuery, readGenbank, createNcbiGate, inventory, depositedIdentity} from '../lib/service.mjs';
+import {createHandler, cleanQuery, filterQuery, readGenbank, createNcbiGate, inventory, depositedIdentity} from '../lib/service.mjs';
 import gateWorker,{NcbiGate} from '../ops/ncbi-gate/worker.mjs';
 import {copy,languages} from '../atlas-genopedia/locales.mjs';
 const r=q=>new Request(`https://local.invalid/api/genopedia?${q}`);
@@ -204,4 +204,19 @@ test('structure inventory counts every source the record links, without inventin
   assert.deepEqual(inv.others,[{source:'EMDB',count:1},{source:'AlphaFold DB',count:1}]);
   assert.equal(inventory([]).pdb.total,0);
   assert.deepEqual(inventory([]).others,[]);
+});
+
+test('two different property phrases produce two different cache keys',()=>{
+  const kept=phrase=>[['property',phrase]];
+  const a=filterQuery('property',kept('kinase'),'kinase').toString();
+  const b=filterQuery('property',kept('regeneration'),'regeneration').toString();
+  assert.notEqual(a,b);
+  assert.match(a,/property=kinase/);
+  assert.match(b,/property=regeneration/);
+  // Ranges and location survive into the key too.
+  const ranged=filterQuery('property',[['property','kinase'],['lengthMin','100'],['location','Nucleus']],'kinase').toString();
+  assert.match(ranged,/lengthMin=100/);
+  assert.match(ranged,/location=Nucleus/);
+  // A name search keeps its own shape.
+  assert.equal(filterQuery('q',[],'Myoglobin').toString(),'q=myoglobin');
 });

@@ -155,6 +155,8 @@ const transcriptUnverified={
   'zh-hans':'未能核实所关联的转录本与蛋白质注释是否一致。',
 };
 for(const [locale,text] of Object.entries(transcriptUnverified))copy[locale].transcriptUnverified=text;
+const propClosestCopy={en:'Closest terms',ar:'أقرب المصطلحات',fr:'Termes les plus proches',es:'Términos más cercanos',de:'Nächste Begriffe',ru:'Ближайшие термины',hi:'निकटतम शब्द','zh-hans':'最接近的术语'};
+for(const [locale,row] of Object.entries(propClosestCopy))copy[locale].propClosest=row;
 const structuresFilterCopy={
  en:'All {n}',ar:'الكل {n}',fr:'Toutes {n}',es:'Todas {n}',de:'Alle {n}',ru:'Все {n}',hi:'सभी {n}','zh-hans':'全部 {n}',
 };
