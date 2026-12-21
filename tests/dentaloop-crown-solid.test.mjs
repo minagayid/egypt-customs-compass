@@ -114,3 +114,10 @@ test('thin and thick walls both close', () => {
     assert.ok(Math.abs(mesh.volume - crown.crownVolume) < 0.5);
   }
 });
+
+test('the Arabic studio prints Latin digits, like every other page on the site', () => {
+  const src = fs.readFileSync(new URL('../atlas-dentaloop/assets/anatomy-v1.js', import.meta.url), 'utf8');
+  assert.match(src, /const arDigits = \(\) => false;/, 'the crown studio must not switch to Arabic-Indic numerals');
+  const lab = fs.readFileSync(new URL('../atlas-dentaloop/lab/numbering.js', import.meta.url), 'utf8');
+  assert.match(lab, /const arDigits = \(\) => false;/, 'the Denta Lab tool prints Latin digits too');
+});

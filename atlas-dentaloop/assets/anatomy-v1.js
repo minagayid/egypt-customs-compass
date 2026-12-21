@@ -69,7 +69,10 @@ const EXTRA = {
   'zh-hans': {noSurface: '该扫描没有可用表面：所有尺寸都是零，因此没有可设计的对象。请确认文件是预备牙，而不是空网格。', tooBig: '该文件超过 64 MB，这是本页在浏览器中读取的上限。请只导出预备牙后重试。'}
 };
 const tx = (key) => { const full = lang(); const e = EXTRA[full] || EXTRA[full.split('-')[0]]; return (e && e[key]) || T()[key]; };
-const arDigits = () => lang().startsWith('ar');
+/* One numeral system on the whole site: Latin digits everywhere, Arabic pages included. This is
+   Mina's call of 17 Dec on the Arabic pages, and the Denta Lab tool already prints Latin digits.
+   A reader comparing the screen with a lab's paperwork should not have to convert numerals. */
+const arDigits = () => false;
 const fmt = (v, d = 1) => Number(v).toLocaleString(arDigits() ? 'ar-EG' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /* ---------------- mesh helpers ---------------- */
