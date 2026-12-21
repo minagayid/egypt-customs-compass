@@ -249,6 +249,13 @@
       var el = document.getElementById(id);
       if (el) el.hidden = !unitKnown || (el.getAttribute('data-withheld') === '1');
     }
+    /* The other half of the same rule: with no millimetres to print, the card says what the
+       number IS, not only what it is not. Hiding " mm" alone left "9.3" over "Crown width",
+       which reads as millimetres to anyone who has seen a file that declares them. */
+    for (var mu of ['pc-mu-w', 'pc-mu-h', 'pc-mu-d']) {
+      var m = document.getElementById(mu);
+      if (m) m.hidden = unitKnown;
+    }
   }
 
   var mm = function (v) { return n1(v) + (unitKnown ? ' mm' : ''); };
@@ -338,7 +345,8 @@
       var h1 = document.querySelector('h1');
       desc.textContent = (h1 ? h1.textContent.trim() : 'ProCAD') + ': ' + what + '. ' +
         lab[0] + ' ' + n1(f.maxX - f.minX) + ', ' + lab[1] + ' ' + n1(f.maxY - f.minY) + ', ' +
-        lab[2] + ' ' + n1(f.maxZ - f.minZ) + '. Model units, not millimetres; this model carries no absolute size. ' +
+        lab[2] + ' ' + n1(f.maxZ - f.minZ) + '. ' +
+        (unitKnown ? '' : L('unit_note', 'Model units, not millimetres; this model carries no absolute size.') + ' ') +
         L('m4', 'Triangles') + ' ' + tr.length.toLocaleString(LOC) + ', ' +
         meshStateWords(integ) + '. ' +
         (hintEl ? hintEl.textContent.trim() : '');

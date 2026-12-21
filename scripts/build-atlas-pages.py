@@ -235,9 +235,9 @@ def demo_procad(t):
     <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
   </div>
   <ul class="stats">
-    <li><b><span id="pc-w">–</span><span id="pc-mm-w"> mm</span></b><span>{t['m1']}</span></li>
-    <li><b><span id="pc-h">–</span><span id="pc-mm-h"> mm</span></b><span>{t['m2']}</span></li>
-    <li><b><span id="pc-d">–</span><span id="pc-mm-d"> mm</span></b><span>{t['m3']}</span></li>
+    <li><b><span id="pc-w">–</span><span id="pc-mm-w"> mm</span><span id="pc-mu-w" hidden> {t['unit_model']}</span></b><span>{t['m1']}</span></li>
+    <li><b><span id="pc-h">–</span><span id="pc-mm-h"> mm</span><span id="pc-mu-h" hidden> {t['unit_model']}</span></b><span>{t['m2']}</span></li>
+    <li><b><span id="pc-d">–</span><span id="pc-mm-d"> mm</span><span id="pc-mu-d" hidden> {t['unit_model']}</span></b><span>{t['m3']}</span></li>
   </ul>
   <div class="actions" style="margin-top:12px">
     <button class="btn small" id="pc-export" type="button">{t['export']}</button>
@@ -638,7 +638,7 @@ PROJECTS = [
      eyebrow='Dental mesh measurement', h1='ProCAD', lede='An example tooth crown you can rotate with a finger, with dimensions measured from the mesh itself. The mesh is generated in the browser and labelled as an example.',
      tags=['In-browser 3D'], t=dict(demo_title='Example crown mesh', src='canvas 2D', badge='example mesh',
         alt='A rotating three-dimensional example tooth crown',
-        zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
+        zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area', unit_model='model units', unit_note='Model units, not millimetres; this model carries no absolute size.',
         reset='Reset view and slice', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
         slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
         closed_label='Mesh', units_label='Units', units='millimetres assumed — an STL carries no units', export='Download measurements', export_why='The example is a worked example, not a measurement of your file. Open your own mesh and the download appears.',
@@ -661,7 +661,7 @@ PROJECTS = [
      eyebrow='قياس مجسّمات الأسنان', h1='ProCAD', lede='تاج سنة نموذجي تقدر تلفّه بصبعك، والمقاسات محسوبة من الشكل نفسه. الشكل بيتولّد جوه المتصفح ومكتوب عليه إنه نموذج.',
      tags=['ثلاثي الأبعاد في المتصفح'], t=dict(demo_title='شكل تاج نموذجي', src='كانفس ٢د', badge='شكل نموذجي',
         alt='تاج سنة ثلاثي الأبعاد بيلف',
-        zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
+        zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح', unit_model='وحدات النموذج', unit_note='وحدات النموذج، مش ملليمترات؛ المجسم ده مفيهوش حجم مطلق.',
         reset='أعد الضبط للعرض والقطع', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
         slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
         closed_label='المجسم', units_label='الوحدة', units='افتراض المليمتر — ملف STL مفيهوش وحدة', export='نزّل القياسات', export_why='المثال ده مثال محلول، مش قياس لملفك. افتح ملفك والتحميل هيظهر.',
@@ -1279,7 +1279,7 @@ I18N = {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
      closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',
      slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
-     m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area',
+     m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area', unit_model='model units', unit_note='Model units, not millimetres; this model carries no absolute size.',
      example_name='example crown mesh', exported='Measurements downloaded.', section_at='section at',
      svgdone='Section downloaded as SVG.', svgnone='Choose a height inside the mesh first.', svgname='atlas-section.svg',
      export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.',
@@ -1291,7 +1291,7 @@ I18N = {
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
      closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
      slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
-     m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح',
+     m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح', unit_model='وحدات النموذج', unit_note='وحدات النموذج، مش ملليمترات؛ المجسم ده مفيهوش حجم مطلق.',
      example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.', section_at='القطع على',
      svgdone='القطع اتنزّل SVG.', svgnone='اختار ارتفاع جوه المجسم الأول.', svgname='atlas-section.svg',
      export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.',
