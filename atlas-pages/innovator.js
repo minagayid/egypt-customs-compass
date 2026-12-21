@@ -15,6 +15,12 @@
   var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   var q = document.getElementById('iv-q');
+  /* The three example chips are a starting point, and after a search they sit
+     directly under "Searched for: ..." with nothing between them, so read top to
+     bottom they look like the words the page took from the query. They are hidden
+     as soon as a search runs and come back when the query is cleared: after the
+     first search the reader has a better example than ours, which is their own. */
+  var exEl = document.getElementById('iv-examples');
   /* Three panes, one at a time: sources, the conversation, and the studio. */
   var tabBtns = [].slice.call(document.querySelectorAll('.iv-tabbtn'));
   var panes = {
@@ -884,6 +890,7 @@
     var p = readParams();
     if (!p.q) { say(statusEl, L('need', 'Type a topic, a sentence, a DOI or a link.'), 'error'); q.focus(); return; }
     if (p.from && p.cut && p.from > p.cut) { say(statusEl, L('dateorder', 'The start date is after the end date.'), 'error'); return; }
+    if (exEl) exEl.hidden = true;
     var plan = interpret(p.q);
     explain(plan);
     if (plan.kind === 'patent') { exactPatent(plan.value, p); return; }
@@ -919,6 +926,7 @@
     papers = []; sources = []; picked = {}; hasMore = false; page = 0; futureDropped = 0; dateDropped = 0; noDateDropped = 0; conflictingDateDropped = 0; relevanceDropped = 0;
     listEl.innerHTML = ''; if (srcEl) srcEl.innerHTML = ''; if (moreBtn) moreBtn.hidden = true;
     say(statusEl, ''); paintSelection(); setHash({ q: '', mode: '', from: '', cut: '', type: '', sort: 'rel' });
+    if (exEl) exEl.hidden = false;
     q.focus();
   });
   Array.prototype.forEach.call(document.querySelectorAll('#iv-examples button'), function (b) {
