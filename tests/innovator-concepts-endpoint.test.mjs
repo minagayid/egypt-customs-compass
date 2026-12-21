@@ -104,8 +104,16 @@ test('an unsourced model answer is a refusal, and a model error is reported as o
       request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }),
       env: { AI: { run: async () => ({ response: JSON.stringify({ concepts: [{ ...concept, basedOn: [] }, concept, concept] }) }) } },
     });
-    assert.equal(refused.status, 422);
-    assert.equal((await refused.json()).reason, 'too_few_sourced_concepts');
+    /* One concept passed every guard and the two repeats were dropped as
+       near-duplicates. What survived is shown with a plain count instead of being
+       refused: a 422 here threw away a concept that had passed every check. */
+    assert.equal(refused.status, 200);
+    const partial = await refused.json();
+    assert.equal(partial.status, 'partial');
+    assert.equal(partial.partial, true);
+    assert.equal(partial.concepts.length, 2);
+    assert.equal(partial.needed, 3);
+    assert.match(partial.message, /2 of 3 concepts came back/);
 
     const broken = await onRequestPost({
       request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }),
@@ -141,6 +149,62 @@ test('a ticked record with no readable text is named as unused, not left out sil
     assert.equal(body.used, 1);
     assert.equal(body.unused.length, 1);
     assert.equal(body.unused[0].doi, '10.1000/b');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('nothing that survives every guard is still a refusal, not an empty 200', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = abstractOnly;
+  const unsourced = { ...concept, basedOn: [], takenFrom: [] };
+  try {
+    const res = await onRequestPost({
+      request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }),
+      env: { AI: { run: async () => ({ response: JSON.stringify({ concepts: [unsourced, unsourced, unsourced] }) }) } },
+    });
+    assert.equal(res.status, 422);
+    const body = await res.json();
+    assert.equal(body.reason, 'too_few_sourced_concepts');
+    assert.equal(body.concepts.length, 0);
+    assert.equal(body.partial, undefined);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('a rejected element is named in the retry, not just the rule that rejected it', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = abstractOnly;
+  const good = [
+    { ...concept, title: 'Rail brush', parts: ['rail', 'brush'],
+      description: ['Mount the rail.', 'Fit the brush.', 'Drive the brush.'],
+      use: 'Cleaning panels on a desert site.',
+      takenFrom: [{ id: 'doi:10.1000/a', element: 'rotating brush on a rail' }] },
+    { ...concept, title: 'Flow limiter', parts: ['nozzle', 'flow meter'],
+      description: ['Measure the flow.', 'Cap it at two litres.', 'Log the pressure.'],
+      use: 'Keeping the glass below its pressure limit.',
+      takenFrom: [{ id: 'doi:10.1000/a', element: 'two litres a minute' }] },
+    { ...concept, title: 'Tilt keeper', parts: ['tilt frame', 'sensor'],
+      description: ['Sense the array angle.', 'Hold full tilt.', 'Report the angle.'],
+      use: 'Keeping the array at full tilt.',
+      takenFrom: [{ id: 'doi:10.1000/a', element: 'stayed at full tilt' }] },
+  ];
+  const invented = { ...concept, title: 'Robot arm', takenFrom: [{ id: 'doi:10.1000/a', element: 'cleaning robot' }] };
+  const seen = [];
+  const env = { AI: { run: async (model, opts) => {
+    seen.push(opts);
+    return { response: JSON.stringify({ concepts: seen.length === 1 ? [invented] : good }) };
+  } } };
+  try {
+    const res = await onRequestPost({ request: post({ items: [{ doi: '10.1000/a', title: 'A' }] }), env });
+    assert.equal(res.status, 200);
+    assert.equal(seen.length, 2);
+    const asked = JSON.stringify(seen[1].messages);
+    assert.match(asked, /cleaning robot/);
+    assert.match(asked, /doi:10\.1000\/a/);
+    assert.match(asked, /does not appear in the text/);
+    assert.equal((await res.json()).concepts.length, 3);
   } finally {
     globalThis.fetch = original;
   }

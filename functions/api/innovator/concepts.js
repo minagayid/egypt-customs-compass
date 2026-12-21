@@ -16,7 +16,8 @@
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { aiReady, aiRun } from '../../_lib/innovator-ai.mjs';
 import {
-  CONCEPT_MODELS, buildMessages, buildRetryMessages, conceptResult, parseConcepts, refusalMessage, validateConceptRequest,
+  CONCEPT_MODELS, buildMessages, buildRetryMessages, conceptResult, parseConcepts, partialMessage, refusalMessage,
+  validateConceptRequest,
 } from '../../_lib/innovator-concepts.mjs';
 
 const MAX_BODY = 6144;
@@ -142,6 +143,14 @@ export const onRequestPost = async ({ request, env }) => {
         attempts.push({ model, state: 'answered', written: tried.written || 0, kept: tried.concepts.length });
         break;
       }
+      /* The model did answer, and the guard rejected what it wrote. That is worth one
+         repair with the rejection named, not another model making the same mistake:
+         hand this answer to the retry below instead of walking the chain. */
+      if ((tried.authored || 0) > 0) {
+        raw = text; modelUsed = model; parsed = tried;
+        attempts.push({ model, state: 'guard_rejected', authored: tried.authored || 0, kept: 0 });
+        break;
+      }
       attempts.push({ model, state: 'no_concepts', written: tried.written || 0 });
     } catch (error) {
       attempts.push({ model, state: (error && error.reason) || 'failed' });
@@ -168,7 +177,13 @@ export const onRequestPost = async ({ request, env }) => {
         d.reason === 'no_source' ? 'cites none of the ticked records'
           : d.reason === 'no_derivation' ? 'cites a record without saying what it took from it'
             : d.reason === 'incomplete' ? 'is missing a title, an abstract, three ordered steps or a use'
-              : d.reason === 'over_limit' ? 'is beyond the fifth concept' : String(d.reason)));
+              : d.reason === 'over_limit' ? 'is beyond the fifth concept'
+              /* The guard knows which phrase was not found and in which record, so the
+                 retry says that instead of repeating the rule it just broke. */
+              : d.reason === 'element_not_in_record'
+                ? `says the record ${d.recordId} contains "${d.element}", and that phrase does not appear in the text that was read from it`
+                : d.reason === 'near_duplicate' ? `repeats concept ${d.of} with the same parts and the same steps`
+                  : String(d.reason)));
       if (!problems.length) problems.push(parsed.written ? 'every concept was dropped' : 'you wrote no concepts at all');
       /* Name the records the answer ignored. The model wrote two concepts from two
          records and left the third untouched, which is why three were never
@@ -197,6 +212,7 @@ export const onRequestPost = async ({ request, env }) => {
   }
 
   const body = conceptResult(parsed, sources);
+  const keptCount = (parsed.concepts || []).length;
   body.written = parsed.written || 0;
   body.provider = 'Workers AI';
   body.model = modelUsed;
@@ -205,12 +221,23 @@ export const onRequestPost = async ({ request, env }) => {
   body.used = withText.length;
   body.ticked = req.items.length;
   if (!parsed.ok) {
-    body.message = refusalMessage(parsed, withText.length);
     body.needed = 3;
-    body.kept = (parsed.concepts || []).length;
+    body.kept = keptCount;
     body.ticked = withText.length;
+    /* Fewer than three survived. If any survived, they are shown: a page that says
+       "two of three came back, run it again for the third" is usable, and a bare
+       refusal throws away concepts that passed every guard. Only a set with nothing
+       in it is refused outright. */
+    if (keptCount > 0) {
+      body.status = 'partial';
+      body.partial = true;
+      body.message = partialMessage(keptCount);
+      return response(body, 200);
+    }
+    body.message = refusalMessage(parsed, withText.length);
+    return response(body, 422);
   }
-  return response(body, parsed.ok ? 200 : 422);
+  return response(body, 200);
 };
 
 export const onRequest = (context) => context.request.method === 'POST'

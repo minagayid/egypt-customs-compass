@@ -895,3 +895,6 @@ I18N['innovator'].update(dict(iv_disclose_short='कुछ नहीं भे�
 
 I18N['innovator'].update(dict(cc_model_timeout='मॉडल ने समय पर उत्तर नहीं दिया, कुछ नहीं लिखा गया। आपकी प्रविष्टियाँ अभी भी चुनी हैं; फिर से चलाएँ।', cc_model_failed='लिखते समय मॉडल विफल रहा, कुछ नहीं लिखा गया। फिर से चलाएँ।'))
 I18N['innovator'].update(dict(tk_need_text='पहले सवाल लिखें, फिर भेजें।'))
+
+# Fewer than three concepts is shown, not refused, so the page says how many came back.
+I18N['innovator'].update(dict(cc_partial='{need} में से {n} कॉन्सेप्ट वापस आए और नीचे दिखाए गए हैं। और पाने के लिए इसे फिर चलाएँ।'))

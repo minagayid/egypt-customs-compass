@@ -212,6 +212,7 @@ export function buildRetryMessages({ items, field, query, sources, previousRaw, 
     `Cite these records using these ids exactly: ${ids.join(', ')}.`,
     'Every concept needs "basedOn" with at least one of those ids, and "takenFrom" with one entry per cited id, whose "element" is a phrase that appears in that record text (a part, a number, a material or a step you read there).',
     'If a concept cannot name a real element from a record, drop that concept rather than invent one.',
+    'Every "element" has to be a phrase that literally appears in the text of the record it cites. If an element was rejected as not being in the record, replace it with words copied from that record, or drop that concept and write another.',
     'Every concept must serve the stated FIELD AND INTENT, not the records own topic.',
     `Write ${MAX_CONCEPTS} concepts that each cite at least one of those ids; the page keeps ${MIN_CONCEPTS}, so write the full ${MAX_CONCEPTS}.`,
   ].join('\n');
@@ -224,6 +225,14 @@ export function buildRetryMessages({ items, field, query, sources, previousRaw, 
 }
 
 /** What a person can do about a refusal, in one sentence. */
+/* Fewer than three concepts came back but some did. They are worth showing: the
+   person keeps what passed every guard and is told plainly that a retry may add
+   more, instead of being handed a refusal after a 40-second wait. */
+export function partialMessage(kept) {
+  const n = Number(kept) || 0;
+  return `${n} of ${MIN_CONCEPTS} concepts came back and are shown below. Run it again for more, or tick another record.`;
+}
+
 export function refusalMessage(parsed, ticked) {
   const kept = (parsed.concepts || []).length;
   const dropped = (parsed.dropped || []).length;
@@ -262,7 +271,7 @@ function textOf(raw) {
 export function parseConcepts(raw, allowedIds, texts) {
   const allowed = new Set(allowedIds);
   const data = textOf(raw);
-  if (!data) return { ok: false, reason: 'unreadable_model_output', concepts: [], dropped: [] };
+  if (!data) return { ok: false, reason: 'unreadable_model_output', concepts: [], dropped: [], authored: 0 };
   const list = Array.isArray(data.concepts) ? data.concepts : [];
   const concepts = [];
   const dropped = [];
@@ -326,6 +335,10 @@ export function parseConcepts(raw, allowedIds, texts) {
     /* How many the model wrote before the guard took its share, so a refusal
        cannot hide whether it wrote nothing or five that all failed the rule. */
     written: concepts.length,
+    /* What the model actually wrote, before any guard ran. A model that answered
+       with five concepts and had all five rejected is a different case from one
+       that answered with an empty list, and the chain has to tell them apart. */
+    authored: list.length,
   };
 }
 

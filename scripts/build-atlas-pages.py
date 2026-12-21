@@ -2163,6 +2163,11 @@ I18N['innovator']['en'].update(dict(tk_grounded='Grounded in the {n} records you
 I18N['innovator']['en'].update(dict(tk_cited='From the records you ticked: '))
 I18N['innovator']['en'].update(dict(tk_clear='Clear', tk_cleared='Cleared. Start again in your own words.'))
 I18N['innovator']['en'].update(dict(tk_need_text='Type a question first, then send.'))
+# Fewer than three concepts is shown, not refused, so the page has to say how many
+# came back and that a retry may add the rest, in every language it serves.
+I18N['innovator']['en'].update(dict(cc_partial='{n} of {need} concepts came back and are shown below. Run it again for more.'))
+I18N['innovator']['ar'].update(dict(cc_partial='رجع {n} من {need} أفكار، ومعروضين تحت. جرّب تاني عشان تيجي أفكار أكتر.'))
+
 I18N['innovator']['en'].update(dict(none_but_failed='No records came back, and {n} of the sources did not answer: {list}. This is not a statement that nothing exists.', reason_rate_limited='out of its free daily budget', reason_timeout='too slow to answer', reason_upstream='answered with an error', reason_request='could not be reached', iv_relevance='{n} records were left out because they carried too few of your words, so what is shown answers the question you asked.', reason_unknown='no answer', cc_model_failed_named='{p} did not write the concepts, so nothing was shown. Run it again, or read what it answered in the notice above.', cc_model_unknown='the model'))
 I18N['innovator']['en'].update(dict(tk_no_model='The model is not bound to this deployment, so nothing was written.', tk_model_failed='The model call failed, so nothing was written.', tk_incomplete_detail='The answer came back short: {parts} parts and {steps} build steps, and at least 3 parts and 6 steps are needed.', tk_unreadable='The model answered in a shape this page cannot read.'))
 I18N['innovator']['en'].update(dict(cc_img_retry='Draw this picture', cc_img_queue='The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.'))

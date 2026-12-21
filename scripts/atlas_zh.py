@@ -895,3 +895,6 @@ I18N['innovator'].update(dict(iv_disclose_short='尚未发送任何内容。请�
 
 I18N['innovator'].update(dict(cc_model_timeout='模型没有及时回应，因此没有写出任何内容。你的记录仍处于勾选状态；请再运行一次。', cc_model_failed='模型在撰写时失败，因此没有写出任何内容。请再运行一次。'))
 I18N['innovator'].update(dict(tk_need_text='先输入问题，再发送。'))
+
+# Fewer than three concepts is shown, not refused, so the page says how many came back.
+I18N['innovator'].update(dict(cc_partial='返回了 {need} 个概念中的 {n} 个，显示在下方。再次运行可获得更多。'))

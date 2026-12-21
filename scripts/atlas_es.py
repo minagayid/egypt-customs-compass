@@ -896,3 +896,6 @@ I18N['innovator'].update(dict(iv_disclose_short='No se ha enviado nada. Lee arri
 
 I18N['innovator'].update(dict(cc_model_timeout='El modelo no respondio a tiempo, asi que no se escribio nada. Tus registros siguen marcados; vuelve a ejecutarlo.', cc_model_failed='El modelo fallo al escribir, asi que no se escribio nada. Vuelve a ejecutarlo.'))
 I18N['innovator'].update(dict(tk_need_text='Escribe una pregunta primero y luego envíala.'))
+
+# Fewer than three concepts is shown, not refused, so the page says how many came back.
+I18N['innovator'].update(dict(cc_partial='Volvieron {n} de {need} conceptos y se muestran abajo. Ejecútalo otra vez para conseguir más.'))

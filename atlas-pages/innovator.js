@@ -1245,6 +1245,15 @@
           return;
         }
         if (data.reason === 'no_open_text') { say(ccStatus, L('cc_no_text', 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.'), 'warn'); return; }
+        /* Fewer than three came back but some did: show them and say how many, so the
+           work that passed every check is not thrown away behind a refusal. */
+        if (data.status === 'partial') {
+          render(data);
+          say(ccStatus, fmt(L('cc_partial', '{n} of {need} concepts came back and are shown below. Run it again for more.'),
+            { n: (data.concepts || []).length, need: data.needed || 3 }) +
+            ' · ' + fmt(L('cc_secs', '{n}s'), { n: secs }), 'warn');
+          return;
+        }
         /* A refusal that says how many survived and what to do, not only that it refused. */
         if (data.reason === 'too_few_sourced_concepts') {
           say(ccStatus, data.message || fmt(L('cc_too_few', 'Only {n} concepts cited the records you ticked and three are needed. Tick records with full text and try again.'), { n: data.kept || 0 }), 'warn');
