@@ -2,6 +2,7 @@
 // clinician's review comes back to the same page.
 import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 import { attribution, findLabels, findTopics, label, loadLabels, loadTopics, topic } from './data-lookup.mjs';
+import { arabicTopicCard, loadArabicTopics, matchArabicTopics } from './arabic-topics.mjs';
 // The warning list and its matcher, shipped to the browser so screening a sentence
 // costs no request. The same file runs on the server; a test fails if the two copies
 // differ.
@@ -665,12 +666,36 @@ function refUnavailable(box) {
     : 'The reference files are not on this deployment, so the page shows no explanation. Nothing is missing from your case because of it.')}</p>`;
 }
 
+// The Arabic card reads a different file, because MedlinePlus is English: a dictionary of
+// Arabic labels from Wikidata, matched the same way and shown as label, one-line description and
+// a link. Nothing generated, nothing translated, and no Wikipedia text.
+async function showArabicTopics(box, text, seq) {
+  const loaded = await loadArabicTopics();
+  if (seq !== refState.topics) return;
+  if (!loaded.ok) { refUnavailable(box); return; }
+  const emergency = Boolean(state.screen && state.screen.level === 'emergency');
+  const cards = matchArabicTopics(loaded.payload, text, { limit: 2 })
+    .map((hit) => arabicTopicCard(hit.entry, { emergency }))
+    .filter((card) => card && card.title);
+  if (!cards.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const items = cards.map((card) => `<li><strong>${esc(card.title)}</strong></li>`
+    + (card.line ? `<li class="sub">${esc(card.line)}</li>` : '')
+    + (card.link ? `<li><a href="${esc(card.link)}" target="_blank" rel="noopener noreferrer">${esc(card.linkLabel)}</a></li>` : ''))
+    .join('');
+  const footer = cards.find((card) => card.footer);
+  box.innerHTML = `<p class="hd-read-head">${esc(box.dataset.title)}</p>
+  <ul class="hd-read-list">${items}</ul>`
+    + (footer ? `<p class="sub">${esc(footer.footer)}</p>` : '');
+  box.hidden = false;
+}
+
 async function showTopics() {
   const box = refBox('hd-topics', STORY, ar ? 'ده ممكن يكون إيه' : 'What this might be');
   const text = (STORY && STORY.value || '').trim();
   if (!box) return;
   if (text.length < 3) { box.hidden = true; box.innerHTML = ''; return; }
   const seq = ++refState.topics;
+  if (ar) { await showArabicTopics(box, text, seq); return; }
   const loaded = await loadTopics();
   if (seq !== refState.topics) return;
   if (!loaded.ok) { refUnavailable(box); return; }

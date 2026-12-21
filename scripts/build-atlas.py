@@ -13,7 +13,6 @@ from html import escape
 from sys import argv
 from importlib import import_module
 import hashlib
-import subprocess
 import re
 import json
 import subprocess
@@ -485,7 +484,19 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     homz_data = root / 'data' / 'homzdoctor'
     if homz_data.is_dir():
         for path in sorted(homz_data.glob('*.json')):
+            if path.name == 'arabic-topics.json':
+                continue  # written below, from the source, so the build owns its shape
             z.write(path, 'data/homzdoctor/' + path.name)
+        # The Arabic topics file is built from the Wikidata labels when the source is in the
+        # tree, and otherwise the committed build is shipped as it stands. A bundle that
+        # silently lost the card because a 1.4 MB source dump was not on the deploy machine
+        # would be the page quietly going quiet in Arabic.
+        arabic = homz_data / 'arabic-topics.json'
+        if (homz_data / 'medlineplus-arabic-labels.jsonl').is_file():
+            subprocess.run([sys.executable, str(root / 'scripts' / 'build-homz-arabic-topics.py')],
+                           check=True, cwd=str(root), stdout=subprocess.DEVNULL)
+        if arabic.is_file():
+            z.write(arabic, 'data/homzdoctor/arabic-topics.json')
 
     drugs = root / 'data' / 'drugs'
     if drugs.is_dir():

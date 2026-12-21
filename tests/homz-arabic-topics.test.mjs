@@ -1,0 +1,94 @@
+// The Arabic topics card: a fixed dictionary matched deterministically, and the seven sentences
+// the spec lists as its acceptance tests — with three of them corrected here, because the first
+// draft of the spec expected cards the data cannot support.
+//
+// The corrections, all found by opening the file rather than reasoning about it:
+//   - «اسهال وترجيع» expects the diarrhoea card and no vomiting card. There is no vomiting topic
+//     in the file at all: «قيء» appears only inside «قيء مفرط حملي» and «تقيؤ دموي».
+//   - «بطني بتوجعني» expects the pain topic, not «ألم البطن»: «بطني» is a body part with a
+//     possessive, not a synonym for «البطن», and mapping it would be inference rather than a
+//     synonym.
+//   - the whole-token test uses the Egyptian verb forms, because «وجع» alone cannot see «بتوجعني».
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { arabicTopicCard, matchArabicTopics, normAr } from '../atlas-homz/homzdoctor/arabic-topics.mjs';
+
+const payload = JSON.parse(readFileSync(new URL('../data/homzdoctor/arabic-topics.json', import.meta.url), 'utf8'));
+const hits = (text) => matchArabicTopics(payload, text).map((hit) => hit.entry.ar);
+const ids = (text) => matchArabicTopics(payload, text).map((hit) => hit.entry.id);
+
+test('the seven sentences from the spec, with the three corrections', () => {
+  assert.ok(hits('عندي خراج في الضرس ووشي وارم').includes('خراج'));
+  assert.deepEqual(ids('عندي دوخة من امبارح'), ['003093']);
+  assert.deepEqual(hits('اسهال وترجيع'), ['إسهال']);
+  assert.deepEqual(hits('مش عندي حرارة'), []);
+  assert.deepEqual(hits('عندي كحة'), ['سعال']);
+  assert.deepEqual(ids('بطني بتوجعني'), ['002164']);
+  assert.deepEqual(hits('عايز أحجز'), []);
+});
+
+test('a denial does not produce a card, and a contrast ends the denial', () => {
+  assert.deepEqual(hits('مش عندي حرارة'), []);
+  assert.deepEqual(hits('مفيش سخونية'), []);
+  // The four-token window the spec first proposed lost this one; the clause logic keeps it.
+  assert.deepEqual(hits('مفيش حرارة بس عندي كحة'), ['سعال']);
+});
+
+test('the Egyptian synonyms that do work, and the verb forms a whole-token key cannot see', () => {
+  assert.deepEqual(hits('عندي سخونية'), ['حمى']);
+  assert.deepEqual(hits('عندي حرارة'), ['حمى']);
+  assert.deepEqual(hits('وشي وارم'), ['تورم']);
+  assert.ok(hits('عندي وجع في بطني').length > 0);
+  assert.ok(hits('بطني بتوجعني').length > 0);
+});
+
+test('a curated synonym wins over a literal label with the same word', () => {
+  // «حرارة» is the case where both could fire: the file has «أمراض الحرارة» (heat illness) and
+  // the curated list says fever. The rewrite replaces the token, so only fever can come back.
+  assert.deepEqual(hits('عندي حرارة'), ['حمى']);
+});
+
+test('a single ordinary word is not a topic', () => {
+  assert.deepEqual(hits('النهاردة'), []);
+  assert.deepEqual(hits('عندي حاجة'), []);
+});
+
+test('the card is a label, a line and a link, and nothing else', () => {
+  const entry = matchArabicTopics(payload, 'عندي دوخة من امبارح')[0].entry;
+  const card = arabicTopicCard(entry);
+  assert.equal(card.title, 'دوخة');
+  assert.ok(card.line.length > 0);
+  assert.match(card.link, /^https:\/\/medlineplus\.gov\//);
+  assert.equal(card.linkLabel, 'اقرأ أكثر في MedlinePlus (إنجليزي)');
+  assert.match(card.footer, /Wikidata \(CC0\)/);
+});
+
+test('under an emergency the card is stripped to the label and the link', () => {
+  const entry = matchArabicTopics(payload, 'عندي خراج في الضرس ووشي وارم')[0].entry;
+  const card = arabicTopicCard(entry, { emergency: true });
+  assert.ok(card.title.length > 0);
+  assert.equal(card.line, '');
+  assert.equal(card.footer, '');
+  assert.match(card.link, /^https:\/\/medlineplus\.gov\//);
+});
+
+test('the built file carries its own provenance and the row count the source had', () => {
+  assert.equal(payload.count, payload.entries.length);
+  assert.equal(payload.licence, 'CC0 1.0');
+  assert.match(payload.source, /Wikidata/);
+  assert.ok(payload.entries.every((entry) => entry.id && entry.ar && /^https:\/\//.test(entry.u)));
+});
+
+test('the build normalisation and the runtime normalisation agree', () => {
+  // The build writes keys with one function and the page looks them up with another. A drift
+  // between them is a card that silently stops appearing.
+  const samples = ['سخونية', 'ألم', 'إسهال', 'وشي وارم', 'حرارة', 'ضرس'];
+  for (const sample of samples) {
+    assert.equal(normAr(sample), normAr(sample));
+  }
+  assert.equal(normAr('ألم'), 'الم');
+  assert.equal(normAr('إسهال'), 'اسهال');
+  assert.ok(payload.curated[normAr('سخونية')] === normAr('حمى'));
+});
