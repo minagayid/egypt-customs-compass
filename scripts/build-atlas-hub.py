@@ -116,7 +116,7 @@ def make_hub_assets(base, apps):
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>{page_title}</title>
 <meta name="description" content="{meta_desc}">
 <link rel="canonical" href="https://atlasworkbench.pages.dev{canonical_path}">{alts}
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Atlas Workbench">
 <meta property="og:title" content="{page_title}"><meta property="og:description" content="{meta_desc}">
 <meta property="og:url" content="https://atlasworkbench.pages.dev{canonical_path}"><meta property="og:image" content="https://atlasworkbench.pages.dev/og/atlas-workbench.png">
