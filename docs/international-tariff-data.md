@@ -113,6 +113,23 @@ and the release's attribution, licence and as-of date. A ten-digit query on a sc
 sets the duty at eight digits is answered by that eight-digit parent line, named as such. A
 country without a store, or a chapter that is not loaded, says so.
 
+## A late answer cannot paint another market's line
+
+Every market change starts a new generation. The chapter read and the currency read carry the
+generation and the market or the currency they were asked for, are aborted when the market
+moves, and return without painting when they arrive after it. A card is bound to the market,
+the code and the currency it was read under; `boundCurrent()` compares that record against the
+page as it is now, and Add is live only while it still matches. This landed in 9126cde.
+
+The guard was also sent as a patch on 18 December (`customs-stale-response-guard-785c054a`),
+and that patch carries one hunk this tree does not have: a check in the worksheet-export
+handler that shuts the export while the card is stale. It was superseded deliberately, not
+lost. The worksheet keeps one key per market and every row records its own market, currency
+and schedule, so the export cannot carry anything from a stale card; Add is shut and the add
+handler re-checks the binding, which is the only way a row can enter the worksheet. Shutting
+the export would remove something a reader wants for a risk that no longer exists. Mina
+confirmed on 21 December that the export stays as it is. Do not re-apply that hunk.
+
 ## Open items
 
 - Replace the measure-type labels in `data/reference/taric-measure-types.json` with DG TAXUD's
