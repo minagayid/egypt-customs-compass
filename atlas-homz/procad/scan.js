@@ -410,7 +410,7 @@ $('pc-run').addEventListener('click', async () => {
     const box = bounds(surface.points);
     state.obj = toObj(surface, { views: run.source === 'sample' ? 'bundled ACTA-DIRECT pair (A and C)' : 'user-selected pair (A and C)' });
     state.manifest = {
-      tool: 'Brocade scan, Atlas Workbench',
+      tool: 'ProCAD scan, Atlas Workbench',
       input_source: run.source === 'sample' ? 'bundled_acta_direct' : 'user_selected',
       model: 'minagayid/procad-tooth-shape-research (32^3 occupancy checkpoint, CC BY-NC-SA 4.0)',
       model_sha256: '85b36c1e88b8113ee7cd3335b5bbc6b37733f498a3b3001cb5620e8c13cbb22e',
