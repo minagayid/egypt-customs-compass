@@ -12,6 +12,7 @@ async function loadAuthorised(env, id, token) {
 }
 
 export async function onRequestGet({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   try {
     getKV(env);
     const url = new URL(request.url);

@@ -1,5 +1,5 @@
 // Redeem an owner-issued reset token. POST only, never signs anyone in.
-import { clientKey, fail, getKV, guard, hashPassword, newSalt, readJson, sameOrigin, tooManyAttempts } from '../_lib.mjs';
+import { isDemo, demoRefusal, clientKey, fail, getKV, guard, hashPassword, newSalt, readJson, sameOrigin, tooManyAttempts } from '../_lib.mjs';
 import { redeemReset } from '../../../../lib/clinic-reset.mjs';
 
 const MESSAGES = {
@@ -16,6 +16,7 @@ export async function onRequestGet() {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);

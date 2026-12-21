@@ -406,6 +406,7 @@ export async function onRequestPost({ request, env }) {
 // The page asks whether a check can run before offering it, so a deployment with
 // no key says so once instead of failing after the person has waited.
 export async function onRequestGet({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   try {
     const clinician = await currentClinician(env, request);
     return json({ configured: modelReady(env), clinician: Boolean(clinician) });

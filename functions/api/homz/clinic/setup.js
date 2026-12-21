@@ -1,4 +1,4 @@
-import {
+import { isDemo, demoRefusal,
   accountCount, getAccount, getKV, guard, hashPassword, issueSession, json, newSalt, putAccount,
   readJson, sameOrigin, fail,
 } from '../_lib.mjs';
@@ -6,6 +6,7 @@ import {
 // The first clinician account is created here, once, and never again from the
 // public page. After that the clinic page only signs in.
 export async function onRequestGet({ env }) {
+  if (isDemo(env)) return demoRefusal();
   try {
     const count = await accountCount(env);
     return json({ needs_setup: count === 0, accounts: count });
@@ -15,6 +16,7 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);

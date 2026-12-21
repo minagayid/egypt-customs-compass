@@ -1,6 +1,7 @@
-import { currentClinician, getCase, getImage, getKV, guard, fail } from '../_lib.mjs';
+import { isDemo, demoRefusal, currentClinician, getCase, getImage, getKV, guard, fail } from '../_lib.mjs';
 
 export async function onRequestGet({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   try {
     getKV(env);
     const clinician = await currentClinician(env, request);

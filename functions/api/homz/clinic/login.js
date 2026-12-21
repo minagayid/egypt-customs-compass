@@ -1,9 +1,10 @@
-import {
+import { isDemo, demoRefusal,
   clearAttempts, clientKey, getAccount, getKV, guard, hashPassword, issueSession, json, readJson,
   sameOrigin, tooManyAttempts, fail,
 } from '../_lib.mjs';
 
 export async function onRequestPost({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);

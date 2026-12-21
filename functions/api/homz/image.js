@@ -1,6 +1,7 @@
-import { getImage, getKV, guard, fail, sha256Hex, getCase } from './_lib.mjs';
+import { isDemo, demoRefusal, getImage, getKV, guard, fail, sha256Hex, getCase } from './_lib.mjs';
 
 export async function onRequestGet({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   try {
     getKV(env);
     const url = new URL(request.url);

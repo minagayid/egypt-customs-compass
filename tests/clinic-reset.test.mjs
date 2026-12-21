@@ -46,7 +46,7 @@ async function freshEnv({ epoch = 0 } = {}) {
     epoch,
     created_at: new Date().toISOString(),
   }));
-  return { env: { HOMZ_KV: kv }, kv };
+  return { env: { HOMZ_MODE: "clinic", HOMZ_KV: kv }, kv };
 }
 
 const issue = (kv, extra = {}) => issueReset(kv, { email: EMAIL, reason: 'forgot password, asked at the desk', issuedBy: 'Mina', ...extra });

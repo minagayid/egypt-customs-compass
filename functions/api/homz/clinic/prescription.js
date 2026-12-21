@@ -4,13 +4,14 @@
 // field can be changed here, the change is kept with the reviewer's name and the
 // time, and the version that was approved is what the person sees. Nothing is
 // released by the model alone.
-import {
+import { isDemo, demoRefusal,
   currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
 
 const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
 
 export async function onRequestPost({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);

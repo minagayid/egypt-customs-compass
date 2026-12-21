@@ -1,10 +1,11 @@
-import {
+import { isDemo, demoRefusal,
   currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
 
 const FIELDS = ['main', 'duration', 'severity', 'onset', 'symptoms', 'meds', 'allergies', 'history', 'labs', 'images', 'other'];
 
 export async function onRequestPost({ request, env }) {
+  if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);
