@@ -26,6 +26,21 @@ const COPY = {
     type: 'Tooth', auto: 'Auto', molar: 'Molar', premolar: 'Premolar', anterior: 'Anterior',
     mesial: 'Contact, mesial side', distal: 'Contact, distal side', noneNear: 'none in this scan',
     anatomy: 'Occlusal anatomy', generated: 'generated, not from the scan',
+    panel_h: 'What the study measured',
+    panel_src: 'He et al. 2026 · figshare 34067511 · CC BY 4.0 — an in-vitro study on 32 robot-prepared teeth, not a clinical benchmark.',
+    panel_sub: '32 robot-prepared teeth, four cement-space groups (40 / 60 / 80 / 100 µm), 8 per group.',
+    col_region: 'Region',
+    col_study: 'Study — the authors’ analysis',
+    col_gap: 'Internal gap, range over the four groups (mm)',
+    col_prep: 'Preparation error, mean ± SD (mm)',
+    col_ours: 'Computed here — from the region meshes',
+    col_area: 'Median area (mm²)',
+    panel_marg: 'Marginal gap by group, mean ± SD (mm):',
+    panel_crown: 'Crown accuracy: bias {b} mm, deviation {s} mm.',
+    panel_n: 'n = {n} per group',
+    whole: 'Whole tooth',
+    specimens: 'The 32 specimens',
+    sp_head: 'Specimen · marginal gap ± SD (mm) · IoU',
     licensed: 'Open the licensed scan (specimen 36, uncropped)',
     credit: 'Real prepared specimen, uncropped: tooth 36 with 35 and 37, so the numbers describe the whole strip. He et al. 2026, figshare 34067511, CC BY 4.0.',
     dlwarn: 'This STL is a demonstration shape, not a manufacturing file. Do not mill it and do not use it on a patient.',
@@ -48,6 +63,21 @@ const COPY = {
     type: 'السن', auto: 'تلقائي', molar: 'ضرس', premolar: 'ضاحك', anterior: 'أمامي',
     mesial: 'التلامس من الجهة الحوشية', distal: 'التلامس من الجهة الوحشية', noneNear: 'لا يوجد في هذا السكان',
     anatomy: 'تشريح السطح الإطباقي', generated: 'مولَّد، وليس من السكان',
+    panel_h: 'اللي الدراسة قاسته',
+    panel_src: 'He et al. 2026 · figshare 34067511 · CC BY 4.0 — دراسة معملية على 32 سنًا محضّرًا آليًا، مش معيار سريري.',
+    panel_sub: '32 سنًا محضّرًا آليًا، 4 مجموعات فراغ أسمنت (40 / 60 / 80 / 100 ميكرومتر)، 8 لكل مجموعة.',
+    col_region: 'المنطقة',
+    col_study: 'الدراسة — تحليل المؤلفين',
+    col_gap: 'الفجوة الداخلية، مدى المجموعات الأربع (مم)',
+    col_prep: 'انحراف التحضير، متوسط ± انحراف (مم)',
+    col_ours: 'محسوب هنا — من شبكات المناطق',
+    col_area: 'وسيط المساحة (مم²)',
+    panel_marg: 'الفجوة الحدية لكل مجموعة، متوسط ± انحراف (مم):',
+    panel_crown: 'دقة التاج: انحياز {b} مم، انحراف {s} مم.',
+    panel_n: 'n = {n} لكل مجموعة',
+    whole: 'السن كامل',
+    specimens: 'العينات الـ32',
+    sp_head: 'العينة · الفجوة الحدية ± الانحراف (مم) · IoU',
     licensed: 'افتح السكان المرخّص (عينة 36، غير مقصوصة)',
     credit: 'عينة حقيقية غير مقصوصة: السن 36 مع 35 و37، فالقياسات بتوصف الشريحة كلها. He et al. 2026، figshare 34067511، رخصة CC BY 4.0.',
     dlwarn: 'ملف STL ده شكل للعرض، مش ملف تصنيع. ما تفرمهوش وما تستخدمهوش على مريض.',
@@ -641,11 +671,24 @@ const CSS = `
 .cs-controls label{display:flex;gap:8px;align-items:center}
 .cs-controls input[type=range]{width:120px}
 .cs-controls b{color:var(--ink,#111d18);font-variant-numeric:tabular-nums}
-.cs-out{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;border:1px solid var(--line,#e3e1d7);border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
+.cs-box{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;border:1px solid var(--line,#e3e1d7);border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
+.cs-out{display:contents;margin:0}
 .cs-out dt{color:var(--muted,#5f6e66);font-size:13.5px}
 .cs-out dd{margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums}
-.cs-out .cs-cap{grid-column:1/-1;color:var(--muted,#5f6e66);font-size:12.5px}
+.cs-cap{grid-column:1/-1;color:var(--muted,#5f6e66);font-size:12.5px}
 .cs-fine{font-size:12.5px;color:var(--muted,#5f6e66);margin:0}
+.cs-panel{margin-top:18px;padding-top:16px;border-top:1px solid var(--line,#e6e2da)}
+.cs-panel h3{margin:0 0 6px;font-size:15px}
+.cs-src{font-size:12px;line-height:1.5;color:var(--muted,#5f6e66);margin:0 0 4px}
+.cs-src a{color:inherit}
+.cs-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0 8px}
+.cs-table th,.cs-table td{padding:6px 8px;border-bottom:1px solid var(--line,#eee9e1);text-align:start;vertical-align:top}
+.cs-table thead th{font-weight:600;color:var(--muted,#5f6e66);font-size:11.5px;line-height:1.35}
+.cs-table thead tr:first-child th{color:var(--ink,#22201d);font-size:12px}
+.cs-table td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-table tbody th{font-weight:600;white-space:nowrap}
+.cs-split{font-size:11.5px;color:var(--muted,#5f6e66);margin:0}
+@media (max-width:560px){.cs-table{font-size:11.5px}.cs-table th,.cs-table td{padding:5px 5px}}
 .cs-warn{margin:0;padding:9px 11px;border:1px solid #d9a3a3;border-left-width:4px;border-radius:8px;background:#fdf3f3;color:#7a1f1f;font-size:13px;font-weight:600;line-height:1.45}
 .cs-status{font-size:13px;color:var(--muted,#5f6e66);min-height:18px;margin:0}
 @media (max-width:520px){.cs-stage canvas{height:320px}.cs-controls input[type=range]{width:96px}}
@@ -673,11 +716,25 @@ function mount(root) {
       <label>${t.tilt} <input type="range" data-tilt min="-15" max="15" step="1" value="0"><b data-tiltv>0°</b></label>
       <label>${t.type} <select data-kind><option value="auto">${t.auto}</option><option value="molar">${t.molar}</option><option value="premolar">${t.premolar}</option><option value="anterior">${t.anterior}</option></select></label>
     </div>
-    <dl class="cs-out"><div class="cs-cap">${t.out}</div></dl>
+    <div class="cs-box"><div class="cs-cap">${t.out}</div><dl class="cs-out"></dl></div>
     <div><button class="btn small" type="button" data-download disabled>${t.dl}</button></div>
     <p class="cs-warn" role="note">${t.dlwarn}</p>
     <p class="cs-fine">${t.fine}</p>
-    <p class="cs-fine cs-credit"><a href="https://doi.org/10.6084/m9.figshare.34067511" rel="noopener">${t.credit}</a></p>`;
+    <p class="cs-fine cs-credit"><a href="https://doi.org/10.6084/m9.figshare.34067511" rel="noopener">${t.credit}</a></p>
+    <section class="cs-panel" aria-labelledby="cs-panel-h" data-panel hidden>
+      <h3 id="cs-panel-h">${t.panel_h}</h3>
+      <p class="cs-src">${t.panel_src}</p>
+      <p class="cs-src">${t.panel_sub}</p>
+      <table class="cs-table"><thead>
+        <tr><th rowspan="2">${t.col_region}</th><th colspan="2">${t.col_study}</th><th>${t.col_ours}</th></tr>
+        <tr><th>${t.col_gap}</th><th>${t.col_prep}</th><th>${t.col_area}</th></tr>
+      </thead><tbody data-panel-rows></tbody></table>
+      <p class="cs-src" data-panel-marg></p>
+      <p class="cs-src" data-panel-crown></p>
+      <details class="cs-specimens"><summary>${t.specimens}</summary>
+        <p class="cs-src">${t.sp_head}</p><ul class="cs-spec-list" data-panel-specimens></ul>
+      </details>
+    </section>`;
   root.replaceChildren(wrap);
 
   const canvas = wrap.querySelector('canvas');
@@ -907,6 +964,66 @@ function mount(root) {
       loadScan(data);
     } catch (err) { status.textContent = t.failed; }
   });
+
+  /* ---------------- the study panel ----------------
+     Two sources, two column groups, never merged: the study's own numbers (the
+     authors' analysis tables) and the geometry this project computed from the
+     same record's region meshes. A reader can tell which is which from the
+     column headings, and no number here is estimated or extrapolated. */
+  const REGION_NAMES = {
+    en: { F1: 'F1 shoulder', F2: 'F2 axial wall', F3: 'F3 buccal cusp reduction', F4: 'F4 lingual cusp reduction', F5: 'F5 buccal occlusal', F6: 'F6 lingual occlusal' },
+    ar: { F1: 'F1 الشفة', F2: 'F2 الجدار المحوري', F3: 'F3 الحدّ الشدقي', F4: 'F4 الحدّ اللساني', F5: 'F5 السطح الطاحن الشدقي', F6: 'F6 السطح الطاحن اللساني' }
+  };
+  const LANG_KEY = (document.documentElement.lang || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  const rn = REGION_NAMES[LANG_KEY];
+  const num = (v, d) => (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(d).replace('-', '−');
+  const panel = wrap.querySelector('[data-panel]');
+  (async () => {
+    try {
+      const res = await fetch('/dentaloop/assets/data/prepared-tooth-library.json');
+      if (!res.ok) return;
+      const lib = await res.json();
+      const gapByRegion = {};
+      for (const row of (lib.internal_gap_by_group_region || [])) {
+        const k = String(row.RegionShort);
+        const v = row['μ_gap (mm)_mean'];
+        if (!isFinite(v)) continue;
+        gapByRegion[k] = gapByRegion[k] || { lo: v, hi: v };
+        gapByRegion[k].lo = Math.min(gapByRegion[k].lo, v);
+        gapByRegion[k].hi = Math.max(gapByRegion[k].hi, v);
+      }
+      const area = {};
+      for (const [k, v] of Object.entries(lib.geometry_by_region || {})) {
+        if (v && isFinite(v.median_surface_area_mm2)) area[k] = v.median_surface_area_mm2;
+      }
+      const rows = (lib.preparation_error_by_region || []).map(row => {
+        const k = String(row.RegionShort);
+        const prep = String(row['μ_prep (mm)'] || '');
+        const m = prep.match(/^(-?[\d.]+)\s*±\s*(-?[\d.]+)$/);
+        const prepText = m ? num(m[1], 3) + ' ± ' + num(m[2], 3) : '—';
+        const g = gapByRegion[k];
+        const gapText = g ? num(g.lo, 3) + '–' + num(g.hi, 3) : '—';
+        const label = k === '36' ? t.whole : (rn[k] || k);
+        return '<tr><th scope="row">' + label + '</th><td class="num">' + gapText + '</td><td class="num">' + prepText + '</td><td class="num">' + (area[k] != null ? num(area[k], 1) : '—') + '</td></tr>';
+      });
+      wrap.querySelector('[data-panel-rows]').innerHTML = rows.join('');
+
+      const marg = Object.entries(lib.marginal_gap_by_group || {}).map(([g, v]) =>
+        g + ' ' + num(v.mean_mm, 3) + ' ± ' + num(v.sd_mm, 3) + ' (' + t.panel_n.replace('{n}', v.n) + ')').join(' · ');
+      wrap.querySelector('[data-panel-marg]').textContent = t.panel_marg + ' ' + marg;
+
+      const ca = Object.values(lib.crown_accuracy_by_group || {});
+      if (ca.length) {
+        const b = ca.map(v => v.mu_mean_mm), sd = ca.map(v => v.sigma_mean_mm);
+        wrap.querySelector('[data-panel-crown]').textContent = t.panel_crown
+          .replace('{b}', num(Math.min(...b), 4) + ' to ' + num(Math.max(...b), 4))
+          .replace('{s}', num(Math.min(...sd), 3) + '–' + num(Math.max(...sd), 3));
+      }
+      wrap.querySelector('[data-panel-specimens]').innerHTML = (lib.specimens || []).map(sp =>
+        '<li>' + sp.id + ' · ' + num(sp.marginal_gap_mean_mm, 3) + ' ± ' + num(sp.marginal_gap_sd_mm, 3) + ' · ' + num(sp.iou_xy, 3) + '</li>').join('');
+      panel.hidden = false;
+    } catch (err) { /* the studio works without the panel; no half-filled table */ }
+  })();
   async function useFile(f) {
     if (!f) return;
     clearResult();

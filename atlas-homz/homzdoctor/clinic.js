@@ -28,7 +28,13 @@ function clearSignInError() {
 // page. It says which one it is.
 function loading(where, message) {
   const box = $(where);
-  if (box) box.innerHTML = `<p class="sub" role="status">${esc(message)}</p>`;
+  if (!box) return;
+  // A status message dropped into the queue has to arrive as a list item, and the live
+  // region has to sit inside it: an <li role="status"> stops being a list item, which is
+  // its own violation.
+  box.innerHTML = /^(UL|OL)$/.test(box.tagName)
+    ? `<li class="sub"><span role="status">${esc(message)}</span></li>`
+    : `<p class="sub" role="status">${esc(message)}</p>`;
 }
 
 function clearClinicalView() {

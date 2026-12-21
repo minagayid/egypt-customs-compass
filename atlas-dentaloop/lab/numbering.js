@@ -565,10 +565,11 @@ const CSS = `
 .cs-controls label{display:flex;gap:8px;align-items:center}
 .cs-controls input[type=range]{width:120px}
 .cs-controls b{color:var(--ink,#111d18);font-variant-numeric:tabular-nums}
-.cs-out{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;border:1px solid var(--line,#e3e1d7);border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
+.cs-box{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;border:1px solid var(--line,#e3e1d7);border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
+.cs-out{display:contents;margin:0}
 .cs-out dt{color:var(--muted,#5f6e66);font-size:13.5px}
 .cs-out dd{margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums}
-.cs-out .cs-cap{grid-column:1/-1;color:var(--muted,#5f6e66);font-size:12.5px}
+.cs-cap{grid-column:1/-1;color:var(--muted,#5f6e66);font-size:12.5px}
 .cs-fine{font-size:12.5px;color:var(--muted,#5f6e66);margin:0}
 .cs-warn{margin:0;padding:9px 11px;border:1px solid #d9a3a3;border-left-width:4px;border-radius:8px;background:#fdf3f3;color:#7a1f1f;font-size:13px;font-weight:600;line-height:1.45}
 .cs-status{font-size:13px;color:var(--muted,#5f6e66);min-height:18px;margin:0}
@@ -597,7 +598,7 @@ function mount(root) {
       <label>${t.tilt} <input type="range" data-tilt min="-15" max="15" step="1" value="0"><b data-tiltv>0°</b></label>
       <label>${t.type} <select data-kind><option value="auto">${t.auto}</option><option value="molar">${t.molar}</option><option value="premolar">${t.premolar}</option><option value="anterior">${t.anterior}</option></select></label>
     </div>
-    <dl class="cs-out"><div class="cs-cap">${t.out}</div></dl>
+    <div class="cs-box"><div class="cs-cap">${t.out}</div><dl class="cs-out"></dl></div>
     <div><button class="btn small" type="button" data-download disabled>${t.dl}</button></div>
     <p class="cs-warn" role="note">${t.dlwarn}</p>
     <p class="cs-fine">${t.fine}</p>
