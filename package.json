@@ -8,7 +8,8 @@
     "test": "node --test",
     "start:pilot": "node server/main.mjs",
     "test:loaders": "python3 -m unittest discover -s tests -p 'test_*.py'",
-    "tariffs:manifest": "python3 scripts/build-tariff-manifest.py"
+    "tariffs:manifest": "python3 scripts/build-tariff-manifest.py",
+    "tariffs:shards": "node scripts/customs-shards.mjs eg && node scripts/customs-shards.mjs au && node scripts/customs-shards.mjs gb && node scripts/customs-shards.mjs ca"
   },
   "dependencies": {
     "molstar": "5.14.0"

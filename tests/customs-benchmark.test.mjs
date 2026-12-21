@@ -28,30 +28,28 @@ test('the set is what it says it is: rows with a source, and rejections with a r
   assert.equal(overlap, items.length, 'no duplicate rows');
 });
 
-test('the baseline, as measured on 21 December 2026 with the strict rule and the head-noun rule live', async () => {
+test('the baseline, as measured on 21 December 2026 with the served pipeline', async () => {
   const result = await run();
-  // [single answers, of those right, candidate lists, right line present in them, right present overall]
-  // Before the head-noun rule (same set, same day): EG [24,12,45,20,15] · AU [34,7,26,4,5]
-  //   GB [17,7,42,17,12] · CA [11,3,75,25,13].
-  // The rule moved the number that matters — right line present overall — up in all four markets:
-  //   EG 15% -> 27%, AU 5% -> 15%, GB 12% -> 26%, CA 13% -> 25%.
-  // It answered more titles outright in EG and AU and fewer in GB and CA; on those answers the
-  // hit rate fell slightly (EG 12/24 -> 18/38, GB 7/17 -> 11/28), because a title that used to
-  // fall through to a list now sometimes answers one line and is wrong. That is the trade the
-  // benchmark records, not a second tuning.
+  /* [single answers, of those right, candidate lists, right line present in them, right present
+     overall by chapter, right present overall by exact code]
+     Measured with the trained second opinion loaded, which is what the route hands the handler:
+     without it the ruler measures a pipeline nobody runs and reports 26% for GB where the page
+     does 28%. The chapter number counts the four-digit heading a reader checks the line against;
+     the exact number counts the code the supplier printed, which is always the lower of the two. */
   const expected = {
-    EG: [38, 18, 74, 39, 27],
-    AU: [85, 21, 53, 10, 15],
-    GB: [28, 11, 99, 43, 26],
-    CA: [33, 8, 121, 45, 25],
+    EG: [38, 18, 98, 43, 29, 22],
+    AU: [85, 21, 69, 11, 15, 10],
+    GB: [28, 11, 118, 48, 28, 15],
+    CA: [33, 8, 137, 50, 28, 21],
   };
-  for (const [market, [single, singleRight, candidates, candidatesRight, presentPct]] of Object.entries(expected)) {
+  for (const [market, [single, singleRight, candidates, candidatesRight, presentPct, exactPct]] of Object.entries(expected)) {
     const t = result[market];
     assert.equal(t.single, single, `${market} single-line answers`);
     assert.equal(t.singleRight, singleRight, `${market} of those right`);
     assert.equal(t.candidates, candidates, `${market} candidate lists`);
     assert.equal(t.candidatesRight, candidatesRight, `${market} with the right line present`);
-    assert.equal(Math.round((100 * t.present) / t.n), presentPct, `${market} right line present overall`);
+    assert.equal(Math.round((100 * t.present) / t.n), presentPct, `${market} right line present overall, by chapter`);
+    assert.equal(Math.round((100 * t.presentExact) / t.n), exactPct, `${market} right line present overall, exact code`);
   }
 });
 

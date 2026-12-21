@@ -17,7 +17,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { createClassifier } from '../lib/customs/classify.mjs';
-import { createLocalStore } from '../lib/customs/store.mjs';
+import { createTrained } from '../lib/customs/trained.mjs';
+import { createLocalStore, createLocalShardStore } from '../lib/customs/store.mjs';
 import { handleEstimate } from '../lib/customs/handler.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -57,10 +58,24 @@ export function depsFor(market) {
   const bilingual = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'bilingual.json'))) : {};
   const aliases = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json'))) : {};
   const strict = market === 'GB' || market === 'CA';
+  /* The route loads the trained second opinion and hands it to the handler, so a ruler that
+     leaves it out measures a pipeline nobody runs: it reported 26% for GB where the page does
+     28%, and it counted refusals the page answers with a list. Load it when it is there. */
+  let trained = null;
+  const modelPath = path.join(root, 'data', 'customs', 'heading-model.json');
+  if (fs.existsSync(modelPath)) {
+    try { trained = createTrained(JSON.parse(fs.readFileSync(modelPath, 'utf8'))); } catch { trained = null; }
+  }
+  /* The page reads heading shards and a statistics file; the ruler has to measure that path, not
+     the whole-chapter path it replaced, or it measures code nobody runs. */
+  let getShards = null;
+  try { getShards = createLocalShardStore({ dir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings }); }
+  catch { getShards = null; }
   return {
-    classifier: createClassifier({ headings, aliases, bilingual, getChapter: store, strict }),
+    classifier: createClassifier({ headings, aliases, bilingual, getChapter: store, getShards, strict }),
     getChapterFor: () => store,
     env: {},
+    trained,
   };
 }
 
@@ -68,22 +83,33 @@ export async function run(markets = Object.keys(MARKETS), items = loadItems()) {
   const out = {};
   for (const market of markets) {
     const deps = depsFor(market);
-    const tally = { n: 0, single: 0, singleRight: 0, candidates: 0, candidatesRight: 0, none: 0, present: 0 };
+    /* Two granularities, both named: "chapter" is the four-digit heading a reader checks the
+       line against, "exact" is the code the supplier printed. The exact number is always the
+       lower of the two and it is the one that means the page named the same line. */
+    const tally = { n: 0, single: 0, singleRight: 0, candidates: 0, candidatesRight: 0, none: 0,
+      present: 0, presentExact: 0, singleRightExact: 0, candidatesRightExact: 0 };
     for (const item of items) {
       const truth = item.code.slice(0, 4);
+      const exact = String(item.code);
       tally.n += 1;
       let answer;
       try { answer = await handleEstimate({ input: item.text, kind: 'text', jurisdiction: market }, deps); }
       catch { tally.none += 1; continue; }
+      const codes = answer.ok
+        ? (answer.needs_choice ? (answer.candidates || []).map((c) => String(c.code)) : [String(answer.line && answer.line.code)])
+        : [];
+      const chapterHit = codes.some((c) => c.slice(0, 4) === truth);
+      const exactHit = codes.some((c) => c.startsWith(exact));
       if (answer.ok && answer.needs_choice) {
         tally.candidates += 1;
-        if ((answer.candidates || []).some((c) => String(c.code).slice(0, 4) === truth)) {
-          tally.candidatesRight += 1; tally.present += 1;
-        }
+        if (chapterHit) { tally.candidatesRight += 1; tally.present += 1; }
+        if (exactHit) tally.candidatesRightExact += 1;
       } else if (answer.ok && answer.line) {
         tally.single += 1;
-        if (String(answer.line.code).slice(0, 4) === truth) { tally.singleRight += 1; tally.present += 1; }
+        if (chapterHit) { tally.singleRight += 1; tally.present += 1; }
+        if (exactHit) tally.singleRightExact += 1;
       } else tally.none += 1;
+      if (exactHit) tally.presentExact += 1;
     }
     out[market] = tally;
   }
@@ -101,7 +127,8 @@ if (process.argv[1] && process.argv[1].endsWith('customs-benchmark.mjs')) {
     for (const [market, t] of Object.entries(result)) {
       console.log(`${split ? `${label} ` : ''}${market}: n=${t.n} single=${t.single} (${pct(t.singleRight, t.single)}% right) ` +
         `candidates=${t.candidates} (right line present ${pct(t.candidatesRight, t.candidates)}%) ` +
-        `none=${t.none} | right line present overall ${pct(t.present, t.n)}%`);
+        `none=${t.none} | right line present overall ${pct(t.present, t.n)}% by chapter, ` +
+        `${pct(t.presentExact, t.n)}% exact`);
     }
   }
 }

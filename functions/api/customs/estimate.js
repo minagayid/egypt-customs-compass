@@ -13,7 +13,7 @@
 
 import { createClassifier } from '../../../lib/customs/classify.mjs';
 import { createTrained } from '../../../lib/customs/trained.mjs';
-import { createHttpStore } from '../../../lib/customs/store.mjs';
+import { createHttpStore, createHttpShardStore } from '../../../lib/customs/store.mjs';
 import { handleEstimate } from '../../../lib/customs/handler.mjs';
 import { createFxResolver } from '../../../lib/customs/fx.mjs';
 
@@ -49,14 +49,23 @@ async function engine(origin) {
          schedule prints. */
       const getChapterGb = createHttpStore({ baseUrl: origin, headings: headingsGb.headings, jurisdiction: 'gb' });
       const getChapterCa = createHttpStore({ baseUrl: origin, headings: headingsCa.headings, jurisdiction: 'ca' });
+      /* The reader's path reads heading shards and a statistics file instead of a whole chapter:
+         the same scores, a fraction of the bytes, and a few milliseconds of CPU instead of
+         forty, which is what a Pages Function has on the free plan. */
+      const shards = {
+        EG: createHttpShardStore({ baseUrl: origin, headings: headings.headings }),
+        AU: createHttpShardStore({ baseUrl: origin, headings: headingsAu.headings, jurisdiction: 'au' }),
+        GB: createHttpShardStore({ baseUrl: origin, headings: headingsGb.headings, jurisdiction: 'gb' }),
+        CA: createHttpShardStore({ baseUrl: origin, headings: headingsCa.headings, jurisdiction: 'ca' }),
+      };
       const classifiers = {
-        EG: createClassifier({ headings: headings.headings, aliases, bilingual, getChapter }),
-        AU: createClassifier({ headings: headingsAu.headings, aliases: {}, bilingual: {}, getChapter: getChapterAu }),
+        EG: createClassifier({ headings: headings.headings, aliases, bilingual, getChapter, getShards: shards.EG }),
+        AU: createClassifier({ headings: headingsAu.headings, aliases: {}, bilingual: {}, getChapter: getChapterAu, getShards: shards.AU }),
         /* Strict: their schedules are printed in the reader's own language, so a thin match
            there is a matching failure rather than a translation gap, and an uncertain reading
            comes back as lines to choose from instead of one confident line. */
-        GB: createClassifier({ headings: headingsGb.headings, aliases: {}, bilingual: {}, getChapter: getChapterGb, strict: true }),
-        CA: createClassifier({ headings: headingsCa.headings, aliases: {}, bilingual: {}, getChapter: getChapterCa, strict: true }),
+        GB: createClassifier({ headings: headingsGb.headings, aliases: {}, bilingual: {}, getChapter: getChapterGb, getShards: shards.GB, strict: true }),
+        CA: createClassifier({ headings: headingsCa.headings, aliases: {}, bilingual: {}, getChapter: getChapterCa, getShards: shards.CA, strict: true }),
       };
       /* The trained heading classifier is a second opinion for descriptions the
          word lists cannot place. It is two megabytes of weights, fetched once

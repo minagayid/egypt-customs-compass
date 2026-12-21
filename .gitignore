@@ -22,3 +22,8 @@ node_modules/
 
 # The built bundle: CI unzips atlas.zip into dist and deploys it, never the tree.
 dist/
+
+# Heading shards and chapter statistics are generated at build time (npm run tariffs:shards):
+# 5,600 small files that Pages counts against its file limit and that git does not need.
+data/tariffs/*/headings/
+data/tariffs/*/heading-stats/
