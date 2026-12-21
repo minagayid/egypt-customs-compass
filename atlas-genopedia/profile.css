@@ -138,3 +138,6 @@ body.sub .gp-viewer .unreviewed-result .review-label{color:var(--gold)}
 .gp-viewer .filter-field input{font:inherit;font-size:.9rem;padding:7px 9px;border-radius:7px;border:1px solid #506b80;background:var(--panel);color:var(--ink);min-width:0}
 .gp-viewer .filter-field:first-child,.gp-viewer .filter-field:nth-child(2){grid-column:1/-1}
 @media(max-width:420px){.gp-viewer .filter-grid{grid-template-columns:1fr}}
+.gp-viewer .structure-identity{display:grid;gap:5px;margin:8px 0;padding:0;list-style:none;font-size:.84rem;overflow-wrap:anywhere}
+.gp-viewer .structure-identity li{padding:6px 8px;border:1px solid var(--edge);border-radius:7px}
+.gp-viewer .identity-alert{background:var(--gold-soft,#322619);color:var(--gold,#ffdc9f);font-size:.83rem;font-weight:700;border-inline-start:3px solid currentColor;padding:7px 9px}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler, cleanQuery, readGenbank, createNcbiGate, inventory} from '../lib/service.mjs';
+import {createHandler, cleanQuery, readGenbank, createNcbiGate, inventory, depositedIdentity} from '../lib/service.mjs';
 import gateWorker,{NcbiGate} from '../ops/ncbi-gate/worker.mjs';
 import {copy,languages} from '../atlas-genopedia/locales.mjs';
 const r=q=>new Request(`https://local.invalid/api/genopedia?${q}`);
@@ -159,6 +159,22 @@ test('raw Arabic has its own no-upstream outcome in both review scopes, even wit
     assert.equal(response.status,422);
     assert.deepEqual(await response.json(),{status:'unmappedArabic',hint:'englishNameGeneOrAccession'});
   }
+});
+
+test('experimental identity distinguishes a mapped span, mutation metadata and reference drift',()=>{
+  const seq='ABCDEF';
+  const categories={
+    entity_poly:{entity_id:['1'],pdbx_seq_one_letter_code_can:['BCDE'],pdbx_strand_id:['A,B']},
+    entity:{id:['1'],pdbx_description:['Reference teaching construct'],pdbx_mutation:['?']},
+    struct:{title:['Reference teaching entry']},
+    struct_ref_seq:{pdbx_strand_id:['A','B'],pdbx_db_accession:['P02144','P02144'],seq_align_beg:['1','1'],seq_align_end:['4','4'],db_align_beg:['2','1'],db_align_end:['5','4']},
+    pdbx_audit_revision_history:{major_revision:['1','1'],minor_revision:['0','6'],revision_date:['2020-01-01','2026-01-01']},
+  };
+  const block={categories:Object.fromEntries(Object.entries(categories).map(([k,fields])=>[k,{getField:c=>fields[c]&&{toStringArray:()=>fields[c]}}]))};
+  const read=()=>depositedIdentity(block,'P02144',seq,new Set(['A','B']));
+  let result=read();assert.equal(result.revision,'1.6');assert.equal(result.chainInfo[0].match,'mappedMatch');assert.equal(result.chainInfo[1].match,'matchUnverified');assert.equal(result.chainInfo[0].mutation,false);
+  categories.entity_poly.pdbx_seq_one_letter_code_can=['BGDE'];categories.entity.pdbx_mutation=['reported'];categories.struct.title=['Deposited reference mutant'];
+  result=read();assert.equal(result.entryMutant,true);assert.equal(result.chainInfo[0].mutation,true);assert.equal(result.chainInfo[0].match,'sequenceDiffers');
 });
 
 test('NCBI 429 is a panel limit, not an absent record, and is not cached',async()=>{
