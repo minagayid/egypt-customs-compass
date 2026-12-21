@@ -284,8 +284,8 @@
 
   if (srcEl) {
     var epCopy = document.documentElement.lang === 'ar'
-      ? ['البحث عن موضوع في البراءات', 'بيدوّر في سجل EPO Open Patent Services على الكلمات اللي بتكتبها، لما النشر ده يكون عنده مفتاح OPS المجاني. بيعرض عنوان النشر والملخص والرقم والتاريخ ومقدّم الطلب للسجلات الأمريكية والأوروبية؛ الوضع القانوني ونص المستند الكامل مش متفحصين.', 'ابحث بكلمات عامة', 'افتح Espacenet للبحث اليدوي', 'مفيش مصدر براءات متظبط على النشر ده، فمفيش بحث هنا. ده مش معناه إن مفيش براءة موجودة. ابحث بالكلمات دي على Espacenet بإيدك.', 'البحث ما كمّلش. ده مش معناه إن مفيش تطابق.', 'ما ظهرش تطابق في اللي اتفحص.', 'نتائج في النطاق المتاح. ده مش بحث براءات شامل.', 'اكتب من كلمة لتلات كلمات عامة.', 'جاري البحث…', 'السجل حدّد عدد الطلبات دلوقتي. افتح Espacenet أو جرّب لاحقًا.']
-      : ['Patent topic search', 'Searches the EPO Open Patent Services register for the words you type, when this deployment holds a free OPS key. It shows the publication title, abstract, number, date and applicant for US and European publications; legal status and the full document are not checked.', 'Search public keywords', 'Open Espacenet for manual search', 'No patent source is configured on this deployment, so nothing is searched here. That is not a statement that no patent exists. Search Espacenet by hand for these words.', 'The search could not complete. This does not mean there are no matches.', 'No match in the records searched.', 'Matches in the available scope. This is not a comprehensive patent search.', 'Enter one to three public words.', 'Searching…', 'The register limited the requests. Try Espacenet or come back later.'];
+      ? ['البحث عن موضوع في البراءات', 'بيدوّر في سجل EPO Open Patent Services على الكلمات اللي بتكتبها، لما النشر ده يكون عنده مفتاح OPS المجاني. بيعرض عنوان النشر والملخص والرقم والتاريخ ومقدّم الطلب للسجلات الأمريكية والأوروبية؛ الوضع القانوني ونص المستند الكامل مش متفحصين.', 'ابحث بكلمات عامة', 'افتح Espacenet للبحث اليدوي', 'مفيش مصدر براءات متظبط على النشر ده، فمفيش بحث هنا. ده مش معناه إن مفيش براءة موجودة. ابحث بالكلمات دي على Espacenet بإيدك.', 'البحث ما كمّلش. ده مش معناه إن مفيش تطابق.', 'ما ظهرش تطابق في اللي اتفحص.', 'نتائج في النطاق المتاح. ده مش بحث براءات شامل.', 'اكتب من كلمة لتلات كلمات عامة.', 'جاري البحث…', 'السجل حدّد عدد الطلبات دلوقتي. افتح Espacenet أو جرّب لاحقًا.', 'السجل رفض مفتاح النشر ده، فمفيش بحث اتعمل هنا. دي مشكلة في الإعداد من ناحيتنا، مش معناه إن مفيش براءة موجودة.']
+      : ['Patent topic search', 'Searches the EPO Open Patent Services register for the words you type, when this deployment holds a free OPS key. It shows the publication title, abstract, number, date and applicant for US and European publications; legal status and the full document are not checked.', 'Search public keywords', 'Open Espacenet for manual search', 'No patent source is configured on this deployment, so nothing is searched here. That is not a statement that no patent exists. Search Espacenet by hand for these words.', 'The search could not complete. This does not mean there are no matches.', 'No match in the records searched.', 'Matches in the available scope. This is not a comprehensive patent search.', 'Enter one to three public words.', 'Searching…', 'The register limited the requests. Try Espacenet or come back later.', 'The register refused this deployment\u2019s key, so nothing was searched here. That is a setup problem on this side, not a statement that no patent exists.'];
     var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p');
     epTitle.textContent = epCopy[0]; epIntro.textContent = epCopy[1];
     var epInput = document.createElement('input'), epRun = document.createElement('button'), epManual = document.createElement('a'), epStatus = document.createElement('p');
@@ -317,7 +317,11 @@
           epStatus.textContent = epCopy[4];
         } else {
           var limited = found.some(function (x) { return x.reason === 'rate_limited'; });
-          epStatus.textContent = limited ? epCopy[10] : epCopy[5];
+          /* A refused key is a setup fault on this side and reads as one; "the
+             search could not complete" would hide a broken deployment behind a
+             sentence that sounds like the register's problem. */
+          var refused = found.some(function (x) { return x.reason === 'key_refused'; });
+          epStatus.textContent = refused ? epCopy[11] : limited ? epCopy[10] : epCopy[5];
         }
       }).catch(function () { if (mine === epSeq) epStatus.textContent = epCopy[5]; })
         .finally(function () { if (mine === epSeq) epRun.disabled = false; });

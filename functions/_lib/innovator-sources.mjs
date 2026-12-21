@@ -104,10 +104,18 @@ async function epoToken(credentials, fetcher) {
   if (cachedOpsToken?.id === credentials.id && cachedOpsToken?.secret === credentials.secret && cachedOpsToken.expiry > Date.now()) return cachedOpsToken.token;
   const bytes = new TextEncoder().encode(`${credentials.id}:${credentials.secret}`);
   const auth = `Basic ${btoa(String.fromCharCode(...bytes))}`;
-  const data = await fetchJson(fetcher, new URL('https://ops.epo.org/3.2/auth/accesstoken'), {
-    method: 'POST', headers: { authorization: auth, 'content-type': 'application/x-www-form-urlencoded' },
-    body: 'grant_type=client_credentials',
-  });
+  let data;
+  try {
+    data = await fetchJson(fetcher, new URL('https://ops.epo.org/3.2/auth/accesstoken'), {
+      method: 'POST', headers: { authorization: auth, 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=client_credentials',
+    });
+  } catch (err) {
+    /* A key that is wrong, revoked or mistyped is refused here, at the token call,
+       with 401 or 403. That is a setup fault on this deployment, not a register
+       with nothing in it, and the page has to say which one it is. */
+    throw upstreamError(err.reason === 'access_denied' ? 'key_refused' : (err.reason || 'request_failed'));
+  }
   if (typeof data?.access_token !== 'string' || !data.access_token) throw upstreamError('invalid_response');
   const ttl = Number(data.expires_in);
   if (Number.isFinite(ttl) && ttl > 45) cachedOpsToken = { ...credentials, token: data.access_token,

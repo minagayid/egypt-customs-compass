@@ -99,11 +99,21 @@ test('configured free OPS sends key only to OPS token host, uses Bearer, dedupes
   assert.equal(first.sources[0].status,'ok');
   assert.equal(first.patents.length,7);
   assert.equal(first.patents[0].source,'EPO OPS');
-  const denied = await lookupSources('metal coating', env, async (url) => url.hostname === 'ops.epo.org' ? json({},401) :
-    url.hostname === 'api.crossref.org' ? json(cr([])) : json({results:[]}));
+  /* A refused key is refused at the token call. Different credentials so the
+     token cache above cannot answer for it. */
+  const denied = await lookupSources('metal coating', { ...env, EPO_OPS_SECRET: 'revoked-secret' },
+    async (url) => url.hostname === 'ops.epo.org' ? json({},401) :
+      url.hostname === 'api.crossref.org' ? json(cr([])) : json({results:[]}));
   assert.equal(denied.sources[0].status,'failed');
-  assert.equal(denied.sources[0].reason,'access_denied');
+  assert.equal(denied.sources[0].reason,'key_refused');
   assert.equal(denied.patents.length,0);
+  /* A key the register accepts, but a search it then refuses, is a different
+     fault and keeps its own reason. */
+  const refusedSearch = await lookupSources('metal coating', { ...env, EPO_OPS_SECRET: 'second-secret' },
+    async (url) => url.hostname !== 'ops.epo.org' ? json({results:[]})
+      : url.pathname.endsWith('/accesstoken') ? json({access_token:'other-token',expires_in:'1200'}) : json({},401));
+  assert.equal(refusedSearch.sources[0].status,'failed');
+  assert.equal(refusedSearch.sources[0].reason,'access_denied');
 });
 
 test('Public topic endpoint stays offline without free-only opt-in, even with credentials', async () => {
