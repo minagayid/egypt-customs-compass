@@ -701,6 +701,7 @@ function mount(root) {
   const MAX_BYTES = 64 * 1024 * 1024;
 
   function clearResult() {
+    document.documentElement.removeAttribute('data-atlas-busy');
     crownData = null;
     if (crownMesh) { crownGroup.remove(crownMesh); crownMesh.geometry.dispose(); crownMesh = null; }
     rows([]);
@@ -784,6 +785,9 @@ function mount(root) {
     tag.innerHTML = `${t.label}`;
     status.textContent = draws() ? t.ready : t.no3d;
     dl.disabled = false;
+    /* A design exists, so a reload would throw it away: the update check offers the reload
+       instead of taking it. */
+    document.documentElement.setAttribute('data-atlas-busy', '1');
     apply();
   }
 

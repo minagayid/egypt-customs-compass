@@ -78,6 +78,10 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 /site/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# The build token must never be cached, or the check answers with yesterday's build.
+/version.json
+  Cache-Control: no-store
+
 /atlas-ui.css
   Cache-Control: public, max-age=0, must-revalidate
 
@@ -268,6 +272,10 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     hub_site = root / 'atlas-hub-site'
     assert hub_site.is_dir()
     version = asset_version(root)
+    # The build token as a file, so a page can ask what the site is serving. Every page
+    # already carries the token in its asset URLs; this is the same value it can compare
+    # against, which is what the update check on page open reads.
+    z.writestr('version.json', json.dumps({'build': version}))
     for path in sorted(hub_site.rglob('*')):
         if not path.is_file() or path.is_symlink() or path.name == 'README.md':
             continue

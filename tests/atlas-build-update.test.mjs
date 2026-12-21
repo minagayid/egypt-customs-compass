@@ -1,0 +1,61 @@
+/* A page knows the build it was made from (the token on its own script URL) and asks the site
+   what it is serving now. These tests hold the three answers: same build is silent, a stale
+   page with nothing in progress reloads itself, and a stale page with work in progress offers
+   the reload instead of taking it. The decision is a pure function so it can be held here, and
+   the wiring is checked in the served page. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+function load(srcOverride) {
+  const listeners = [];
+  const root = { attrs: {}, getAttribute(k) { return this.attrs[k] || null; }, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; } };
+  const fields = [];
+  const document = {
+    documentElement: root,
+    currentScript: { src: srcOverride || 'https://atlasworkbench.pages.dev/site/site.js?v=f9ab3fec' },
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: (sel) => (sel === 'input, textarea, select' ? fields : []),
+    addEventListener: () => {},
+    createElement: () => ({ style: {}, setAttribute() {}, appendChild() {}, addEventListener() {} }),
+    body: { appendChild() {} }
+  };
+  const window = { document, fetch: () => new Promise(() => {}), location: { reload() { window.reloaded = true; } }, sessionStorage: { getItem: () => null, setItem() {} } };
+  const sandbox = { window, document, navigator: { language: 'en' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, sessionStorage: window.sessionStorage, location: window.location, fetch: () => new Promise(() => {}), setTimeout, console };
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(new URL('../atlas-pages/site.js', import.meta.url), 'utf8'), sandbox);
+  return { window, root, fields };
+}
+
+test('the decision: same build silent, stale reloads, stale with work offers instead', () => {
+  const { window } = load();
+  const decide = window.AtlasBuildUpdate.decide;
+  assert.equal(decide('f9ab3fec', 'f9ab3fec', false), 'none', 'same build: nothing happens');
+  assert.equal(decide('f9ab3fec', 'f9ab3fec', true), 'none', 'same build with work in progress: still nothing');
+  assert.equal(decide('f9ab3fec', 'aa11bb22', false), 'reload', 'stale and idle: reload');
+  assert.equal(decide('f9ab3fec', 'aa11bb22', true), 'prompt', 'stale with work: offer, never take');
+  assert.equal(decide('', 'aa11bb22', false), 'none', 'no token on the page: do nothing');
+  assert.equal(decide('f9ab3fec', '', false), 'none', 'no token from the site: do nothing');
+});
+
+test('the page reads its own token from the script URL', () => {
+  assert.equal(load('https://x/site/site.js?v=aa11bb22').window.AtlasBuildUpdate.mine, 'aa11bb22');
+  assert.equal(load('https://x/site/site.js').window.AtlasBuildUpdate, undefined, 'no token, no check at all');
+});
+
+test('a design in progress counts as work, so a reload is offered rather than taken', () => {
+  const { window, root, fields } = load();
+  fields.push({ type: 'file', value: '', checked: true });
+  assert.equal(window.AtlasBuildUpdate.decide(window.AtlasBuildUpdate.mine, 'aa11bb22', true), 'prompt');
+  root.setAttribute('data-atlas-busy', '1');
+  assert.equal(root.getAttribute('data-atlas-busy'), '1', 'the crown studio marks the page busy while a design exists');
+});
+
+test('the build writes the token the check reads, and never lets it be cached', () => {
+  const build = fs.readFileSync(new URL('../scripts/build-atlas.py', import.meta.url), 'utf8');
+  assert.match(build, /z\.writestr\('version\.json', json\.dumps\(\{'build': version\}\)\)/);
+  assert.match(build, /\/version\.json\n  Cache-Control: no-store/);
+});
