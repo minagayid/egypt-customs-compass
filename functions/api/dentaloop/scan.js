@@ -20,6 +20,14 @@ function kvOf(env) {
   return kv;
 }
 
+function timingSafeEqualHex(a, b) {
+  const x = String(a || ''), y = String(b || '');
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i += 1) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return diff === 0;
+}
+
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -67,8 +75,19 @@ export async function readScan(ref, labToken, env) {
   return { ok: true, data, name: 'scan.stl', bytes: (record.scan && record.scan.bytes) || data.byteLength };
 }
 
-export async function dropCase(ref, labToken, env) {
+/* Destroying a case is the owner's action, not a lab's.
+ *
+ * A lab that received a scan must never be able to destroy the clinic's case: the clinic
+ * cannot recreate it, and no lab workflow needs that power. The queue page archives instead.
+ * This path stays for the owner, and it opens only with the owner token, which is a secret on
+ * the deployment and never handed to a lab. With no token set it refuses everything. */
+export async function dropCase(ref, labToken, env, ownerToken = null) {
   const kv = kvOf(env);
+  const configured = env && env.ATLAS_OWNER_TOKEN;
+  if (!configured) return { ok: false, code: 'owner_only' };
+  if (!ownerToken || !timingSafeEqualHex(await sha256Hex(String(ownerToken)), await sha256Hex(String(configured)))) {
+    return { ok: false, code: 'owner_only' };
+  }
   const parsed = parseToken(labToken);
   if (!parsed) return { ok: false, code: 'need_token' };
   const found = await loadCase(kv, parsed.tenant, String(ref || '').trim());

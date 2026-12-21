@@ -29,7 +29,7 @@ GET    /api/dentaloop/case?lab=<slug>      a lab's queue, open cases only
 GET    /api/dentaloop/case?lab=<slug>&state=demo|junk|archived|all
 GET    /api/dentaloop/case?mine=1          the signed-in clinic's own cases
 PATCH  /api/dentaloop/case?ref=<ref>       move a case between states; body {"state":"demo"}
-DELETE /api/dentaloop/case?ref=<ref>       the existing hard delete, still there
+DELETE /api/dentaloop/case?ref=<ref>       the owner's hard delete, needs x-owner-token
 ```
 
 The queue needs the lab's claim link in `x-lab-token`. `state=all` means every state except
@@ -54,6 +54,15 @@ have no role, and their memberships still say `member`.
 
 Signup on DentaLoop now requires the role (`400 role_required` without one). Nothing else
 about signup changed, and it is still closed unless `ATLAS_SIGNUP_TENANTS` names the tenant.
+
+## Deleting
+
+A lab must never be able to destroy a clinic's case: the clinic cannot recreate the scan, and
+no lab workflow needs that power. The queue's button archives (`PATCH state=archived`) and
+says so. The hard `DELETE` stays in the API for the owner and opens only with
+`x-owner-token` matching the deployment's `ATLAS_OWNER_TOKEN`; with no such secret set it
+refuses everything with `403 owner_only`. A lab holding a valid claim link still cannot call
+it.
 
 ## The scan
 

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as signup } from '../functions/api/auth/signup.js';
 import { onRequestGet as me } from '../functions/api/auth/me.js';
-import { onRequestPost as casePost, onRequestGet as caseGet, onRequestPatch as casePatch, stateOf } from '../functions/api/dentaloop/case.js';
+import { onRequestPost as casePost, onRequestGet as caseGet, onRequestPatch as casePatch, onRequestDelete as caseDelete, stateOf } from '../functions/api/dentaloop/case.js';
 
 const BASE = 'https://atlasworkbench.pages.dev';
 
@@ -244,4 +244,36 @@ test('an old record with no state reads as open when it has an author, unclaimed
   assert.equal(stateOf({ by_user: null }), 'unclaimed');
   assert.equal(stateOf({ by_user: 'u1', demo: true }), 'demo');
   assert.equal(stateOf({ by_user: 'u1', state: 'archived', demo: true }), 'archived', 'an explicit state wins');
+});
+
+test('a lab cannot destroy a case: only the owner token deletes, and the queue archives instead', async () => {
+  const e = env(); submitEnv = e;
+  const { cookie } = await signUpClinic(e, 'one@clinic.test');
+  const filed = await (await submit(cookie, { lab: 'Owned Lab' })).json();
+  const token = filed.invite.token;
+  const del = (owner) => caseDelete({
+    request: new Request(BASE + '/api/dentaloop/case?ref=' + encodeURIComponent(filed.reference), {
+      method: 'DELETE', headers: { 'x-lab-token': token, ...(owner ? { 'x-owner-token': owner } : {}) },
+    }),
+    env: e,
+  });
+
+  const noOwnerToken = await del(null);
+  assert.equal(noOwnerToken.status, 403, 'a lab holding the claim link still cannot delete');
+  assert.equal((await noOwnerToken.json()).code, 'owner_only');
+  const wrongOwner = await del('not-the-token');
+  assert.equal(wrongOwner.status, 403);
+
+  // The case is still there after both attempts.
+  assert.equal((await queue(e, filed.lab.slug, token)).body.cases.length, 1);
+
+  const ownerEnv = { ...e, ATLAS_OWNER_TOKEN: 'owner-secret-value' };
+  const asOwner = await caseDelete({
+    request: new Request(BASE + '/api/dentaloop/case?ref=' + encodeURIComponent(filed.reference), {
+      method: 'DELETE', headers: { 'x-lab-token': token, 'x-owner-token': 'owner-secret-value' },
+    }),
+    env: ownerEnv,
+  });
+  assert.equal(asOwner.status, 200);
+  assert.equal((await asOwner.json()).ok, true);
 });
