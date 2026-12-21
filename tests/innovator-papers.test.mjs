@@ -112,28 +112,16 @@ test('arXiv is a keyless source: its Atom entries become rows with their own ids
   assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'failed'], ['arxiv', 'ok'], ['datacite', 'failed']]);
 });
 
-test('OpenAlex is retried once on a throttle, and a spent budget still reports as rate limited', async () => {
+test('OpenAlex 429 is not retried and preserves available results from other providers', async () => {
   let calls = 0;
-  const data = await searchPapers(validatePaperSearch({ query: 'solar' }), async (u) => {
-    if (u.hostname === 'api.openalex.org') {
-      calls += 1;
-      if (calls === 1) return json({}, 429);
-      return json(oaBody([oaItem('10.1000/a', 'After retry')], 1));
-    }
-    if (u.hostname === 'export.arxiv.org') return new Response(atomBody([], 0), { headers: { 'content-type': 'application/atom+xml' } });
+  const data = await searchPapers(validatePaperSearch({ query: 'cooling paint' }), async (u) => {
+    if (u.hostname === 'api.openalex.org') { calls += 1; return json({}, 429); }
+    if (u.hostname === 'export.arxiv.org') return new Response(atomBody([atomEntry('2304.01234', 'Cooling paint on steel')], 1), { headers: { 'content-type': 'application/atom+xml' } });
     return json({}, 429);
   });
-  assert.equal(calls, 2, 'one retry, not a loop');
-  assert.deepEqual(data.sources.map((s) => [s.id, s.status]), [['crossref', 'failed'], ['openalex', 'ok'], ['arxiv', 'ok'], ['datacite', 'failed']]);
-
-  let spent = 0;
-  const throttled = await searchPapers(validatePaperSearch({ query: 'solar' }), async (u) => {
-    if (u.hostname === 'api.openalex.org') { spent += 1; return json({}, 429); }
-    if (u.hostname === 'export.arxiv.org') return new Response(atomBody([], 0), { headers: { 'content-type': 'application/atom+xml' } });
-    return json({}, 429);
-  });
-  assert.equal(spent, 2);
-  assert.equal(throttled.sources.find((s) => s.id === 'openalex').reason, 'rate_limited');
+  assert.equal(calls, 1);
+  assert.equal(data.rows.length, 1);
+  assert.equal(data.sources.find((s) => s.id === 'openalex').reason, 'rate_limited');
 });
 
 test('registry entities are decoded once, however many times they were encoded', async () => {

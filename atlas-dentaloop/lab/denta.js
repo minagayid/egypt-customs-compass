@@ -683,7 +683,8 @@ function edgeInfo(t){
    '<dt>'+esc(text[2])+'</dt><dd>'+fmt.format(t.non_manifold_edges)+'</dd>'+
    '<dt>'+esc(text[3])+'</dt><dd>'+fmt.format(t.same_direction_pairs)+'</dd></dl>':'<p>'+esc(text[4])+'</p>')+'</details>';
 }
-function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p>'+edgeInfo(f.report?.topology)+'<button type="button" class="d-btn sec" id="stl-file-report">'+esc(FILE_REPORT_LABEL[st.lang]||FILE_REPORT_LABEL.en)+'</button>'+receiptControls():'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
+var STL_SCOPE={"en": "Structural check only. STL units are assumed to be millimetres. Zero flagged edges does not rule out intersecting surfaces or confirm fit or milling readiness.", "ar": "ده فحص لبنية الملف بس، والمليمتر وحدة مفترضة. عدم وجود علامة على الحواف مش دليل إن الأسطح ما بتتقاطعش أو إن التركيبة ملائمة أو جاهزة للتفريز.", "de": "Nur Strukturprüfung. Die STL-Einheit wird als Millimeter angenommen. Keine gemeldeten Kantenfehler schließen Flächenüberschneidungen nicht aus und bestätigen weder Passform noch Fräsbarkeit.", "es": "Solo revisión estructural. Se supone que las unidades del STL son milímetros. La ausencia de alertas en las aristas no descarta intersecciones ni confirma el ajuste o la preparación para el fresado.", "fr": "Contrôle structurel uniquement. Les unités STL sont supposées être des millimètres. L’absence d’arêtes signalées n’exclut pas les intersections et ne valide ni l’ajustement ni l’usinage.", "hi": "केवल संरचना की जाँच। STL की इकाई मिलीमीटर मानी जाती है। किनारों पर कोई समस्या न दिखे, तो भी सतहें एक-दूसरे को काट सकती हैं; इससे फिट या मिलिंग की तैयारी साबित नहीं होती।", "ru": "Проверяется только структура. Единицы STL считаются миллиметрами. Отсутствие ошибок на рёбрах не исключает пересечение поверхностей и не подтверждает посадку или готовность к фрезеровке.", "zh-hans": "仅检查结构。STL 单位按毫米处理。未发现异常边不代表表面没有相交，也不表示适配或可铣削。"};
+function fileInfo(){var f=st.file;if(st.pending)return '<p class="d-meta">'+T('stl_reading')+'</p>';if(!f)return'';return f.ok?'<p class="d-ok">'+esc(f.ref)+' · '+esc(f.info)+'</p><p class="d-meta" id="stl-scope-note">'+esc(STL_SCOPE[st.lang]||STL_SCOPE.en)+'</p>'+edgeInfo(f.report?.topology)+'<button type="button" class="d-btn sec" id="stl-file-report">'+esc(FILE_REPORT_LABEL[st.lang]||FILE_REPORT_LABEL.en)+'</button>'+receiptControls():'<p class="d-w">'+esc(f.ref)+' · '+esc(fileWhyText(f))+'</p>'}
 function partial(){
  // Every partial redraw is a change to the case, and a change to the case is what the
  // browser keeps. Ticking a tooth goes through here, not through render(), so saving
@@ -734,7 +735,7 @@ function readStl(f){
    // Over 20 MB the read is slow enough on a phone that saying so is fair.
    if(f.size>20971520)info+=' '+T('stl_large',{size:(f.size/1048576).toFixed(1)})}
   st.file={ok:v.ok,ref:nextRef(),info:info,why:v.code,degenerate:v.degenerate||0,
-    sourceFile:v.ok?f:null,report:v.ok?{schema:'atlas-dentaloop-stl-file-check/v1',scope:'file structure only; not clinical or manufacturing validation',
+    sourceFile:v.ok?f:null,report:v.ok?{schema:'atlas-dentaloop-stl-file-check/v1',scope:'STL structure only; units assumed millimetres; exact-edge counts do not detect surface intersections or validate fit or milling readiness',
       encoding:v.code,bytes:f.size,triangles:v.triangles,degenerate_triangles:v.degenerate,
       extent_assuming_mm:{x:v.box.x,y:v.box.y,z:v.box.z},topology:v.topology}:null};refreshFile();if(st.practiceExpected)practiceSay(v.ok?10:9)};
  // A read that dies must say so and leave nothing behind, rather than freeze the

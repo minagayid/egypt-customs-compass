@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lookupSources } from '../functions/_lib/innovator-sources.mjs';
 
-test('the patent topic search never calls Google Patents', async () => {
+test('the patent topic search never calls Google Patents or The Lens', async () => {
   /* Google's robots rules disallow its search paths and its terms forbid
      automated access that violates them, so the page links it for a person and
      the code does not call it. This is the assertion that keeps it that way. */
   const called = [];
   const fetcher = async (url) => {
     called.push(url.hostname);
-    if (url.hostname === 'patents.google.com') throw new Error('Google Patents must not be called');
+    if (/^(?:patents\.google\.com|(?:.*\.)?lens\.org)$/.test(url.hostname)) throw new Error('Manual providers must not be called');
     return new Response(JSON.stringify({}), { status: 200, headers: { 'content-type': 'application/json' } });
   };
   const out = await lookupSources('solar panel soiling', {}, fetcher, { publicPatentOnly: true });

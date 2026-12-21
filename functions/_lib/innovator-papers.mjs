@@ -606,17 +606,9 @@ export function orderLoadedPapers(rows, sort) {
 export async function searchPapers(params, fetcher = fetch) {
   const [cr, oa, ax, dc] = await Promise.all([
     runSource('crossref', 'Crossref', () => crossrefPage(params, fetcher)),
-    // OpenAlex meters unkeyed callers on a shared daily budget per IP and answers
-    // 429 when it is spent; one retry covers a burst, not a spent budget.
-    runSource('openalex', 'OpenAlex', async () => {
-      try {
-        return await openAlexPage(params, fetcher);
-      } catch (err) {
-        if (err.reason !== 'rate_limited') throw err;
-        await new Promise((r) => setTimeout(r, 400));
-        return openAlexPage(params, fetcher);
-      }
-    }),
+    // A 429 may represent a spent shared budget. Preserve partial results
+    // rather than immediately repeating the same request.
+    runSource('openalex', 'OpenAlex', () => openAlexPage(params, fetcher)),
     runSource('arxiv', 'arXiv', () => arxivPage(params, fetcher)),
     runSource('datacite', 'DataCite', () => dataCitePage(params, fetcher)),
   ]);

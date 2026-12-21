@@ -198,7 +198,7 @@ def demo_homzdoctor(t):
 
 def demo_procad(t):
     return f'''
-<div class="tool">
+<div class="tool" id="pc-inspector">
   <div class="pc-open">
     <label class="btn small" for="pc-file">{t['file_label']}</label>
     <input id="pc-file" type="file" accept=".stl,.obj" class="visually-hidden">
@@ -1695,9 +1695,20 @@ def project_page(lang, p):
                f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/clinic/">{a2}</a></div>'
                f'<p class="note-inline" style="margin-top:8px">{t["app_note"]}</p>')
     elif p['key'] == 'procad':
-        a1 = CTA[lang]['procad'][0]
+        mesh_labels = {
+            'en': ('Open the local mesh inspector', 'X-ray research only (noncommercial)'),
+            'ar': ('افتح فاحص المجسمات المحلي', 'أبحاث الأشعة فقط (استخدام غير تجاري)'),
+            'de': ('Lokale Mesh-Prüfung öffnen', 'Röntgenforschung (nur nicht kommerziell)'),
+            'es': ('Abrir el inspector local de mallas', 'Investigación radiográfica (uso no comercial)'),
+            'fr': ('Ouvrir l’inspecteur local de maillages', 'Recherche radiographique (usage non commercial)'),
+            'hi': ('स्थानीय मेश निरीक्षक खोलें', 'एक्स-रे शोध (गैर-व्यावसायिक उपयोग)'),
+            'ru': ('Открыть локальную проверку сетки', 'Исследование рентгенограмм (некоммерческое использование)'),
+            'zh-hans': ('打开本地网格检查器', 'X 光研究（仅限非商业用途）')
+        }
+        mesh, research = mesh_labels[lang]
         cta = (f'<div class="actions" style="margin-top:16px">'
-               f'<a class="btn" href="{pre}/procad/scan/">{a1}</a></div>')
+               f'<a class="btn" href="#pc-inspector">{mesh}</a>'
+               f'<a class="btn ghost" href="{pre}/procad/scan/">{research}</a></div>')
     body = f'''<div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">{d['eyebrow']}</p>

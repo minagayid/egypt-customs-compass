@@ -326,20 +326,29 @@
        line is translated in every language this page is written in, because a
        paragraph that switches to English mid-panel reads as an unfinished page. */
     var EP = {
-      en: ['Patents', 'Patent coverage is the one thing this page cannot get without a key: the free patent register needs a registered key, and this page does not have one yet. Search Espacenet by hand for patents. Everything above is open publication data: Crossref, OpenAlex, arXiv and DataCite.', 'Open Espacenet for manual search'],
-      ar: ['البراءات', 'تغطية البراءات هي الحاجة الوحيدة اللي الصفحة دي مش قادرة تجيبها من غير مفتاح: سجل البراءات المجاني محتاج مفتاح مسجّل، والصفحة دي مفيهاش مفتاح لسه. ابحث على Espacenet بإيدك. كل اللي فوق بيانات نشر مفتوحة: Crossref وOpenAlex وarXiv وDataCite.', 'افتح Espacenet للبحث اليدوي'],
-      es: ['Patentes', 'La cobertura de patentes es lo único que esta página no puede obtener sin una clave: el registro gratuito de patentes exige una clave registrada, y esta página todavía no la tiene. Busca en Espacenet a mano para las patentes. Todo lo de arriba son datos de publicación abiertos: Crossref, OpenAlex, arXiv y DataCite.', 'Abrir Espacenet para la búsqueda manual'],
-      de: ['Patente', 'Die Patentabdeckung ist das Einzige, was diese Seite ohne Schlüssel nicht liefern kann: Das kostenlose Patentregister verlangt einen registrierten Schlüssel, und diese Seite hat noch keinen. Suchen Sie Patente von Hand über Espacenet. Alles oben sind offene Publikationsdaten: Crossref, OpenAlex, arXiv und DataCite.', 'Espacenet für die manuelle Suche öffnen'],
-      fr: ['Brevets', 'La couverture des brevets est la seule chose que cette page ne peut pas obtenir sans clé : le registre gratuit des brevets demande une clé enregistrée, et cette page n’en a pas encore. Cherchez les brevets à la main sur Espacenet. Tout ce qui précède sont des données de publication ouvertes : Crossref, OpenAlex, arXiv et DataCite.', 'Ouvrir Espacenet pour la recherche manuelle'],
-      ru: ['Патенты', 'Патентное покрытие — единственное, чего эта страница не может получить без ключа: бесплатный патентный реестр требует зарегистрированного ключа, а на этой странице его пока нет. Ищите патенты вручную в Espacenet. Всё выше — открытые данные публикаций: Crossref, OpenAlex, arXiv и DataCite.', 'Открыть Espacenet для ручного поиска'],
+      en: ['Patents', 'Patent coverage is the one thing this page cannot get without a key: the free patent register needs a registered key, and this page does not have one yet. Use the manual links below for public patent searches. No search text is passed to them. Everything above is open publication data: Crossref, OpenAlex, arXiv and DataCite.', 'Open Espacenet for manual search'],
+      ar: ['البراءات', 'تغطية البراءات هي الحاجة الوحيدة اللي الصفحة دي مش قادرة تجيبها من غير مفتاح: سجل البراءات المجاني محتاج مفتاح مسجّل، والصفحة دي مفيهاش مفتاح لسه. استخدم الروابط تحت للبحث اليدوي في البراءات المنشورة. نص البحث مش بيتبعت لهم. كل اللي فوق بيانات نشر مفتوحة: Crossref وOpenAlex وarXiv وDataCite.', 'افتح Espacenet للبحث اليدوي'],
+      es: ['Patentes', 'La cobertura de patentes es lo único que esta página no puede obtener sin una clave: el registro gratuito de patentes exige una clave registrada, y esta página todavía no la tiene. Usa los enlaces de abajo para buscar patentes publicadas; no se les envía el texto de búsqueda. Todo lo de arriba son datos de publicación abiertos: Crossref, OpenAlex, arXiv y DataCite.', 'Abrir Espacenet para la búsqueda manual'],
+      de: ['Patente', 'Die Patentabdeckung ist das Einzige, was diese Seite ohne Schlüssel nicht liefern kann: Das kostenlose Patentregister verlangt einen registrierten Schlüssel, und diese Seite hat noch keinen. Nutzen Sie die Links unten für die manuelle Suche nach veröffentlichten Patenten. Suchtext wird nicht übermittelt. Alles oben sind offene Publikationsdaten: Crossref, OpenAlex, arXiv und DataCite.', 'Espacenet für die manuelle Suche öffnen'],
+      fr: ['Brevets', 'La couverture des brevets est la seule chose que cette page ne peut pas obtenir sans clé : le registre gratuit des brevets demande une clé enregistrée, et cette page n’en a pas encore. Utilisez les liens ci-dessous pour rechercher des brevets publiés. Le texte de recherche ne leur est pas transmis. Tout ce qui précède sont des données de publication ouvertes : Crossref, OpenAlex, arXiv et DataCite.', 'Ouvrir Espacenet pour la recherche manuelle'],
+      ru: ['Патенты', 'Патентное покрытие — единственное, чего эта страница не может получить без ключа: бесплатный патентный реестр требует зарегистрированного ключа, а на этой странице его пока нет. Ищите опубликованные патенты вручную по ссылкам ниже. Текст запроса им не передаётся. Всё выше — открытые данные публикаций: Crossref, OpenAlex, arXiv и DataCite.', 'Открыть Espacenet для ручного поиска'],
     };
     var epCopy = EP[document.documentElement.lang] || EP.en;
-    var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p'), epManual = document.createElement('a');
+    var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p');
     epPanel.id = 'iv-public-patents';
     epTitle.textContent = epCopy[0];
     epIntro.textContent = epCopy[1];
-    epManual.href = 'https://worldwide.espacenet.com/'; epManual.rel = 'noopener noreferrer'; epManual.target = '_blank'; epManual.textContent = epCopy[2];
-    epPanel.append(epTitle, epIntro, epManual);
+    var epLinks = document.createElement('ul');
+    [
+      ['https://worldwide.espacenet.com/', epCopy[2]],
+      ['https://patents.google.com/', 'Google Patents'],
+      ['https://www.lens.org/lens/search/patent/structured', 'The Lens'],
+    ].forEach(function (link) {
+      var item = document.createElement('li'), anchor = document.createElement('a');
+      anchor.href = link[0]; anchor.rel = 'noopener noreferrer'; anchor.target = '_blank'; anchor.textContent = link[1];
+      item.append(anchor); epLinks.append(item);
+    });
+    epPanel.append(epTitle, epIntro, epLinks);
     srcEl.before(epPanel);
   }
 
