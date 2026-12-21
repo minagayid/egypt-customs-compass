@@ -286,10 +286,6 @@
      Math.round(v * 100) printed 10.07 while this page's rule, and the sentence
      above, says 10.08. Six decimals are enough to see the third one, and the
      third decimal decides. */
-  /* eslint-disable-next-line no-unused-vars -- the page's rounding rule, read out of
-     this source and run by tests/customs-numbers.test.mjs. Nothing in this file calls it
-     yet: the converted amount still rounds with Math.round, which is the float case this
-     helper exists to avoid. Reported, not changed here. */
   function round2(v) {
     var n = Number(v);
     if (!isFinite(n)) return n;
@@ -549,12 +545,15 @@
   function toEgp(v) {
     if (fx.base === 'EGP') return v;
     if (!(fx.rate > 0)) return null;
-    return Math.round(v * fx.rate * 100) / 100;
+    /* The page states one rounding rule, half up on the decimal that was typed,
+       and round2 is it: Math.round(v * 100) rounds the binary float, so a value
+       that lands on a half piastre can print a piastre less than the rule says. */
+    return round2(v * fx.rate);
   }
   function cifEgp() {
     var ea = toEgp(num(inv)), eb = toEgp(num(frt)), ec = toEgp(num(ins));
     if (ea == null || eb == null || ec == null) return null;
-    return Math.round((ea + eb + ec) * 100) / 100;
+    return round2(ea + eb + ec);
   }
 
   function paintValue() {
