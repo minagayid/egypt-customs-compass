@@ -447,7 +447,7 @@ function sendCase(){
  var o=st.order;
  var lab={slug:(o.lab_slug&&o.lab_slug!=='__other')?o.lab_slug:'',name:o.lab||'',email:o.lab_email||'',city:o.lab_city||''};
  var scan=st.file&&st.file.ok?{bytes:st.file.size}:null;
- fetch('/api/dentaloop/case',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lab:lab,order:o,scan:scan})})
+ fetch('/api/dentaloop/case',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lab:lab,order:o,scan:scan,demo:/[?&]demo=1/.test(location.search)})})
   .then(function(r){return r.json().then(function(b){return {ok:r.ok,body:b||{}}})})
   .then(function(got){
    var b=got.body||{};
