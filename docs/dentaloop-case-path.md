@@ -64,3 +64,11 @@ customer's, and the only way to hide one is to destroy it. The next piece of wor
 should start here: a state that hides a case from the queue while keeping the record, its scan
 and its reference intact, with a way back. Until that exists, do not delete a case to make a
 recording: ask the owner whether the case was theirs.
+
+**Every take that presses files a case.** Recording a demonstration of the submit path creates
+real records in the real queue, one per take, with whatever placeholder values the recorder
+typed. There is no recorder mode, no dry run, and no way to mark a case as a recording, so a
+video session leaves a queue that has to be tidied by hand and a case that may be a customer's
+sitting next to three that are not. This is the same missing state as above seen a third time:
+a case needs a kind that can be set, that the queue shows and filters on, and that a recording
+can carry from the moment it is filed.
