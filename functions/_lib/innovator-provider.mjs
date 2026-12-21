@@ -30,6 +30,9 @@ const WORKERS = {
 /* A key shorter than this is a placeholder, not a key. A deployment with none
    skips Groq silently rather than failing a request over it. */
 const MIN_KEY = 10;
+/* Low, not medium: the reasoning tokens come out of the same completion budget
+   as the answer, and on this task the answer is what the page needs. */
+const GROQ_REASONING_EFFORT = 'low';
 
 export class ProviderError extends Error {
   constructor(state, detail, provider, model, extra = {}) {
@@ -134,6 +137,12 @@ async function callGroq(env, messages, options) {
           messages,
           max_tokens: options.maxTokens || 1400,
           temperature: options.temperature === undefined ? 0.35 : options.temperature,
+          /* gpt-oss is a reasoning model and Groq counts its reasoning tokens in
+             completion_tokens. Measured on live records: 2,800 completion tokens
+             for two concepts whose visible text is about 450 tokens, so the cap
+             was cutting the third concept before it was written. Low effort
+             keeps the model and gives the budget back to the answer. */
+          ...(options.reasoningEffort === null ? {} : { reasoning_effort: options.reasoningEffort || GROQ_REASONING_EFFORT }),
           ...(format ? { response_format: format } : {}),
         }),
         signal: controller.signal,
@@ -147,6 +156,9 @@ async function callGroq(env, messages, options) {
       const state = classify(response.status, detail, response.headers);
       /* A 400 from the format hint is worth one more ask without it: the answer
          the model can give is usually fine, it is the constraint it refused. */
+      if (state === 'bad_request' && /reasoning_effort|reasoning/i.test(detail) && options.reasoningEffort !== null) {
+        return callGroq(env, messages, { ...options, reasoningEffort: null, retriedWithoutFormat: options.retriedWithoutFormat });
+      }
       if (state === 'bad_request' && format && !options.retriedWithoutFormat) {
         return callGroq(env, messages, { ...options, jsonMode: false, retriedWithoutFormat: true });
       }

@@ -89,3 +89,17 @@ test('the repair does not echo the rejected answer back', () => {
   assert.ok(!flat.includes('x'.repeat(901)));
   assert.equal(out.length, 3);
 });
+
+test('the Groq call asks for low reasoning effort, and a refusal of it is not fatal', async () => {
+  const bodies = [];
+  let n = 0;
+  const result = await withFetch(async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    n += 1;
+    if (n === 1) return Response.json({ error: { message: 'reasoning_effort is not supported for this model' } }, { status: 400 });
+    return groqAnswer('{"reply":"ok"}');
+  }, () => runChain({ GROQ_API_KEY: KEY }, messages, { jsonMode: true }));
+  assert.equal(bodies[0].reasoning_effort, 'low');
+  assert.equal(bodies[1].reasoning_effort, undefined);
+  assert.equal(result.ok, true);
+});
