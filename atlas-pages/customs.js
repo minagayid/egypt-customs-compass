@@ -218,10 +218,6 @@
   var MARKETS = ['EG', 'US', 'AU', 'EU', 'unknown'];
   var sheetSaved = true;
   var selected = null;
-  /* The line the answer panel settled, kept here because the panel's own text is
-     cleared the moment an amount changes and the re-price still needs to know which
-     line it is re-pricing. A new question clears it in clearLine(). */
-  var lastSettledCode = '';
   function marketKey(j) { return SHEET_PREFIX + String(j || 'unknown'); }
   function readKey(key) {
     try { var v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
@@ -842,7 +838,7 @@
        read for another market or another currency, or a newer card replaced it,
        nothing is stored: the number would belong to a page that is no longer
        showing. */
-    if (!boundCurrent()) {
+    if (repriceGate || !boundCurrent()) {
       status.textContent = L('stale_card', 'This card was read for a different market or currency, so nothing is taken from it. Pick the line again.');
       status.setAttribute('data-state', 'warn');
       syncActions();
@@ -994,6 +990,7 @@
      date the schedule was read, and the generation. Add and the worksheet export
      are live only while this still matches the page. */
   var bound = null;
+  var repriceGate = null;
   var cardSrc = null;
   function abortInto() {
     if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} chapterCtl = null; }
@@ -1038,7 +1035,7 @@
      the card; the export follows the rows, because every row already carries the
      market, currency and rate it was added under. */
   function syncActions() {
-    var ok = boundCurrent();
+    var ok = !repriceGate && boundCurrent();
     if (addBtn) {
       addBtn.disabled = !ok;
       addBtn.setAttribute('aria-disabled', ok ? 'false' : 'true');
@@ -1377,6 +1374,7 @@
        the market the reader left, so it is aborted here and refused on arrival. */
     bumpMarket();
     mode = code;
+    repriceGate = null;
     /* One rule with no exceptions: the money on screen belongs to the country
        that was selected when it was worked out. A new country clears the answer
        rather than leaving Egypt's total under another flag, and the selector is
@@ -1691,6 +1689,7 @@
          chapter painted "That code is not in the loaded chapter" over an empty
          field: a statement about a code the reader had already deleted. */
       bumpMarket();
+      repriceGate = null; clearTimeout(repriceTimer);
       searchFromAnswer = false;
       list.innerHTML = '';
       // The previous code's card must not stay on screen as if it answered this query.
@@ -1915,7 +1914,7 @@
       askList.appendChild(landed);
     }
   }
-  function askRender(answer) {
+  function askRender(answer, repricedCode) {
     /* An answer is only printed under the country it was worked out for. If the
        two disagree the page refuses in words instead of showing a number. */
     var answered = String((answer && answer.jurisdiction) || '').toUpperCase();
@@ -1956,7 +1955,6 @@
     var head = document.getElementById('cc-a-headline');
     var cite = document.getElementById('cc-a-cite');
     if (code) code.textContent = line.code || '';
-    lastSettledCode = String(line.code || '').replace(/[^0-9]/g, '');
     if (desc) {
       desc.textContent = line.description_ar || '';
       /* A published description is Arabic on an English page. Marked as its own
@@ -2021,7 +2019,7 @@
        reading of what they wrote. The money waits behind one confirmation, so a
        number is never shown for a line they have not agreed to. */
     var typed = String((askEl && askEl.value) || '').replace(/[^0-9]/g, '');
-    var fromDescription = !/^[0-9]{6,10}$/.test(typed);
+    var fromDescription = !repricedCode && !/^[0-9]{6,10}$/.test(typed);
     pendingMoney = { answer: answer, needed: fromDescription };
     if (fromDescription && confirmBox) {
       /* The question is not an answer: whatever the last line's money was, it is
@@ -2088,7 +2086,7 @@
       specialUse = { answer: null, code: null, text: '', fromWords: false };
       renderSpecial(null);
       showMoney(answer);
-      if (line.code && search) { search.value = line.code; searchFromAnswer = true; lookupStore(true); }
+      if (!repricedCode && line.code && search) { search.value = line.code; searchFromAnswer = true; lookupStore(true); }
     }
     askSay('', '');
   }
@@ -2522,8 +2520,14 @@
       askSay(message, state || 'warn');
     }
   }
-  function askSubmit(inputOverride) {
+  function askSubmit(inputOverride, stamp) {
     if (!askEl) return;
+    if (stamp && (repriceGate !== stamp || stamp.market !== marketGen)) return;
+    if (stamp && stamp.row !== selected) {
+      repriceGate = null; syncActions(); askSay('', ''); return;
+    }
+    if (!stamp && repriceGate) clearLine();
+
     /* A re-price passes the code of the line already settled, so the same engine
        prices the same line against the new amounts without reading the description
        again. The description is read when the reader asks, and only then. */
@@ -2556,7 +2560,7 @@
     if (fx.base !== 'EGP' && !(fx.rate > 0)) {
       askSay(L('fx_reading', 'Reading the rate\u2026'), 'reading');
       fxLoad(fx.base, function () {
-        if (fx.rate > 0) { askSubmit(); return; }
+        if (fx.rate > 0) { askSubmit(inputOverride, stamp); return; }
         invalidateMoney(L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.'));
       });
       return;
@@ -2585,7 +2589,20 @@
       /* The newest question wins. A slower, older answer used to land last and
          put a stale number under a newer one. */
       if (seq !== askSeq || startedMarket !== marketGen) return;
-      if (j && j.ok) { askRender(j); return; }
+      if (stamp && stamp.row !== selected) {
+        repriceGate = null; syncActions(); askSay('', ''); return;
+      }
+      if (j && j.ok) {
+        if (stamp && (stamp !== repriceGate || j.jurisdiction !== 'EG' || String(j.line?.code || '') !== stamp.code)) {
+          clearLine(); invalidateMoney(L('ask_noanswer', '')); return;
+        }
+        if (stamp) {
+          repriceGate = null;
+          syncActions();
+        }
+        askRender(j, stamp && stamp.code);
+        return;
+      }
       var err = (j && j.error) || {};
       if (askBox) askBox.hidden = false;
       askClear();
@@ -2607,41 +2624,44 @@
      this the page showed the rates and waited for a second press, which reads as
      a page that cannot give a total at all. */
   var repriceTimer = null;
-  function settledCode() {
-    if (selected && selected.code) return String(selected.code);
-    if (bound && bound.code) return String(bound.code);
-    if (/^[0-9]{6,10}$/.test(lastSettledCode)) return lastSettledCode;
-    /* The panel's own code cell is the last resort, read before the invalidate
-       wipes the panel: the line the reader settled is on screen there even when
-       neither the search selection nor the bound card is set. */
-    var el = document.getElementById('cc-a-code');
-    var shown = el ? String(el.textContent || '').replace(/[^0-9]/g, '') : '';
-    return /^[0-9]{6,10}$/.test(shown) ? shown : '';
-  }
-  var pendingCode = '';
-  function repriceSoon() {
+  var REPRICE_COPY = {
+    en:'Updating the estimate for tariff line {code}. The previous total is no longer valid.',
+    ar:'بنحدّث تقدير البند {code}. الإجمالي القديم ما ينفعش تستخدمه.',
+    de:'Die Schätzung für Tarifposition {code} wird aktualisiert. Die bisherige Summe ist nicht mehr gültig.',
+    es:'Actualizando la estimación de la partida {code}. El total previo ya no es válido.',
+    fr:'Mise à jour de l’estimation pour la ligne {code}. Le total précédent n’est plus valable.',
+    hi:'टैरिफ लाइन {code} का अनुमान अपडेट हो रहा है। पिछली कुल राशि अब मान्य नहीं है।',
+    ru:'Обновляем расчёт для позиции {code}. Предыдущая сумма больше не действительна.',
+    'zh-hans':'正在更新税目 {code} 的估算。上一次总额已失效。'
+  };
+  function repriceSelected() {
+    if (String(mode).toUpperCase() !== 'EG') return;
+    if (!selected || !bound || bound.gen !== marketGen) {
+      // A new amount invalidates an in-flight estimate even before a line
+      // was settled. Do not reuse a candidate the visitor has not accepted.
+      if (pendingMoney || askStatus?.getAttribute('data-state') === 'reading') {
+        invalidateMoney(LANG === 'ar' ? 'القيم اتغيّرت. اضغط زر التقدير تاني.' : 'The amounts changed. Run the estimate again.', 'warn');
+      }
+      return;
+    }
+    var code = String(selected.code || '');
+    if (!/^[0-9]{6,10}$/.test(code) || bound.code !== code) return;
+    // Never carry an unconfirmed or conditional classification into a reprice.
+    if (specialUse && (specialUse.fromWords || (specialUse.code && String(specialUse.code) === code))) return;
     clearTimeout(repriceTimer);
-    repriceTimer = setTimeout(function () {
-      /* An amount edit re-prices the line already on screen, by its code. It used
-         to call the whole ask again, which sent the description back to the engine:
-         changing a freight figure re-read the product, and the reading could come
-         back a different line from the one the reader had settled. The panel has
-         already been invalidated with a message by the input handler, so with no
-         settled line there is nothing to re-price and nothing to re-ask. */
-      var code = pendingCode || settledCode();
-      if (code) askSubmit(code);
-    }, 500);
+    var stamp = {code: code, market: marketGen, row: selected};
+    repriceGate = stamp;
+    invalidateMoney(fmt(REPRICE_COPY[LANG] || REPRICE_COPY.en, {code: code}), 'reading');
+    syncActions();
+    // Keep the published-rate card visible, but prevent recording a worksheet
+    // row while the server works out the new estimate for this same line.
+    repriceTimer = setTimeout(function () { askSubmit(code, stamp); }, 500);
   }
   ['cc-inv', 'cc-frt', 'cc-ins', 'cc-cur'].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
-    /* The cancellation is immediate and the recompute waits for the typing to
-       stop: a number that no longer matches what was priced is not on screen
-       for the length of a debounce. */
-    /* The line is captured before the invalidate clears the panel: after it there
-       is nothing on screen left to say which line the new amounts belong to. */
-    el.addEventListener('input', function () { pendingCode = settledCode(); invalidateMoney(); repriceSoon(); });
-    el.addEventListener('change', function () { pendingCode = settledCode(); invalidateMoney(); repriceSoon(); });
+    el.addEventListener('input', repriceSelected);
+    el.addEventListener('change', repriceSelected);
   });
   /* A new question, or one that could not be read, leaves no line on screen. The
      card and the worksheet controls belong to the line that was settled, and a
@@ -2649,8 +2669,9 @@
      product" is the page answering a question nobody asked. */
   var searchFromAnswer = false;
   function clearLine() {
+    repriceGate = null;
+    clearTimeout(repriceTimer);
     selected = null;
-    lastSettledCode = '';
     bound = null; cardSrc = null; syncActions();
     renderCardSpecial(null);
     /* The answer path copies the line it found into the code box. That copy is
