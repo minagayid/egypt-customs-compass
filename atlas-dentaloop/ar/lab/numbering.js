@@ -406,6 +406,7 @@ function addAnatomy(outer, idx, kind) {
     if (t <= 0.42) continue;
     const f = smoothstep(0.42, 0.96, t);
     const r = Math.hypot(x, z), th = Math.atan2(z, x);
+    if (r < 0.02) continue;
     const cusp = spec.amp * Math.cos(spec.cusps * th) * f;
     const fossa = -spec.fossa * Math.exp(-Math.pow(r / (0.26 * R), 2)) * f;
     const ring = -spec.groove * Math.exp(-Math.pow((r - 0.62 * R) / (0.1 * R), 2)) * f;
