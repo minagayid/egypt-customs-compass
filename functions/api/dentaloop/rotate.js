@@ -1,7 +1,7 @@
 // A lab replaces its own claim link. The token carries its tenant, so a lab in one tenant can
 // only ever rotate a lab in that same tenant.
 
-import { tenantKey, parseToken, makeToken } from './case.js';
+import { tenantKey, parseToken, findLab, makeToken } from './case.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -36,9 +36,9 @@ export async function onRequestPost({ request, env }) {
     if (!slug) return json({ ok: false, code: 'no_lab' }, 400);
     if (!parsed) return json({ ok: false, code: 'need_token' }, 401);
     const kv = kvOf(env);
-    const raw = await kv.get(tenantKey(parsed.tenant, 'lab', slug));
-    if (!raw) return json({ ok: false, code: 'no_lab' }, 404);
-    const lab = JSON.parse(raw);
+    const foundLab = await findLab(kv, parsed.tenant, slug);
+    if (!foundLab) return json({ ok: false, code: 'no_lab' }, 404);
+    const lab = foundLab.lab;
     if ((await sha256Hex(parsed.secret)) !== lab.token_hash) return json({ ok: false, code: 'bad_token' }, 401);
 
     const secret = fresh();

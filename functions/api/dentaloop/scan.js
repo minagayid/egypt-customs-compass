@@ -4,7 +4,7 @@
 // claim token carry their tenant, so neither can reach a row in another tenant. A reference
 // guessed in the wrong tenant is simply absent: the key is built from the token's tenant.
 
-import { tenantKey, parseToken, loadCase } from './case.js';
+import { tenantKey, parseToken, findLab, loadCase } from './case.js';
 
 const MAX_SCAN_BYTES = 24 * 1024 * 1024;
 export { MAX_SCAN_BYTES };
@@ -58,9 +58,9 @@ export async function readScan(ref, labToken, env) {
   const found = await loadCase(kv, parsed.tenant, String(ref || '').trim());
   if (!found) return { ok: false, code: 'no_case' };
   const { record } = found;
-  const labRaw = await kv.get(tenantKey(parsed.tenant, 'lab', found.slug));
-  if (!labRaw) return { ok: false, code: 'no_lab' };
-  const lab = JSON.parse(labRaw);
+  const foundLab = await findLab(kv, parsed.tenant, found.slug);
+  if (!foundLab) return { ok: false, code: 'no_lab' };
+  const lab = foundLab.lab;
   if ((await sha256Hex(parsed.secret)) !== lab.token_hash) return { ok: false, code: 'bad_token' };
   const data = await kv.get(tenantKey(parsed.tenant, 'scan', record.reference), 'arrayBuffer');
   if (!data) return { ok: false, code: 'no_scan' };

@@ -5,7 +5,7 @@
 // stranger cannot take it over. It is labelled on both sides as a reference lab and no
 // customer work goes to it.
 
-import { tenantKey, makeToken } from './case.js';
+import { tenantKey, makeToken, findLab } from './case.js';
 
 const TENANTS = ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'];
 
@@ -35,9 +35,9 @@ export async function onRequestGet({ request, env }) {
     const slug = slugify(url.searchParams.get('slug') || '');
     const tenant = TENANTS.includes(String(url.searchParams.get('tenant') || 'dentaloop')) ? String(url.searchParams.get('tenant') || 'dentaloop') : 'dentaloop';
     if (!slug) return json({ ok: false, code: 'no_lab' }, 400);
-    const raw = await kvOf(env).get(tenantKey(tenant, 'lab', slug));
-    if (!raw) return json({ ok: false, code: 'no_lab' }, 404);
-    const lab = JSON.parse(raw);
+    const foundLab = await findLab(kvOf(env), tenant, slug);
+    if (!foundLab) return json({ ok: false, code: 'no_lab' }, 404);
+    const lab = foundLab.lab;
     return json({ ok: true, lab: { slug: lab.slug, name: lab.name, kind: lab.kind, reference: lab.kind === 'reference' }, tenant });
   } catch (error) {
     return json({ ok: false, code: 'store_unavailable' }, 503);
@@ -56,7 +56,9 @@ export async function onRequestPost({ request, env }) {
     if (!slug || !name) return json({ ok: false, code: 'no_lab_name' }, 400);
     if (secret.length < 20) return json({ ok: false, code: 'weak_token', message: 'The claim token needs at least 20 characters.' }, 400);
     if (String(body.kind || '') !== 'reference') return json({ ok: false, code: 'reference_only', message: 'Only the reference lab is seeded here; a clinic nominates any other lab by submitting a case to it.' }, 400);
-    if (await kv.get(tenantKey(tenant, 'lab', slug))) return json({ ok: false, code: 'already_seeded' }, 409);
+    // A lab that already exists, under this build's key or an older one, is not seeded
+    // again: a second seed would mint a second token and kill a link someone is holding.
+    if (await findLab(kv, tenant, slug)) return json({ ok: false, code: 'already_seeded' }, 409);
     const lab = {
       slug, name, tenant,
       email: String(body.email || '').trim().slice(0, 160),

@@ -51,6 +51,23 @@ async function sha256Hex(text) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/* One lab, one token, one key. A store change adopts the record rather than writing a new
+   one: the token hash travels with it, so a link that worked before the change still works
+   after it. Nothing here mints a token. */
+export async function findLab(kv, tenant, slug) {
+  const current = tenantKey(tenant, 'lab', slug);
+  const raw = await kv.get(current);
+  if (raw) return { lab: JSON.parse(raw), key: current, migrated: false };
+  const legacyKey = 'dl:lab:' + slug;
+  const legacy = await kv.get(legacyKey);
+  if (!legacy) return null;
+  const lab = JSON.parse(legacy);
+  lab.tenant = tenant;
+  await kv.put(current, JSON.stringify(lab));
+  await kv.delete(legacyKey);
+  return { lab, key: current, migrated: true };
+}
+
 export function slugify(name) {
   return String(name || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 }
@@ -119,9 +136,9 @@ export async function submitCase(body, env, now = new Date(), tenant = SITE_TENA
 
   let lab = null;
   let invite = null;
-  const labRaw = await kv.get(tenantKey(tenant, 'lab', slug));
-  if (labRaw) {
-    lab = JSON.parse(labRaw);
+  const existing = await findLab(kv, tenant, slug);
+  if (existing) {
+    lab = existing.lab;
   } else {
     const name = String(asked.name || '').trim().slice(0, 120);
     if (!name) return { ok: false, code: 'no_lab_name', message: 'A nominated lab needs a name.' };
@@ -181,9 +198,9 @@ export async function queueFor(slug, token, env) {
   if (!parsed) return { ok: false, code: 'need_token', message: 'This queue opens with the claim link the lab was sent.' };
   const clean = slugify(slug || '');
   if (!clean) return { ok: false, code: 'no_lab', message: 'Name the lab whose queue you are opening.' };
-  const raw = await kv.get(tenantKey(parsed.tenant, 'lab', clean));
-  if (!raw) return { ok: false, code: 'no_lab', message: 'No such lab.' };
-  const lab = JSON.parse(raw);
+  const found = await findLab(kv, parsed.tenant, clean);
+  if (!found) return { ok: false, code: 'no_lab', message: 'No such lab.' };
+  const lab = found.lab;
   if (await sha256Hex(parsed.secret) !== lab.token_hash) return { ok: false, code: 'bad_token', message: 'That claim link does not open this queue.' };
 
   const list = await kv.list({ prefix: tenantKey(parsed.tenant, 'case', clean + ':') });
