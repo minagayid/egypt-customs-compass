@@ -59,7 +59,8 @@ test('the build writes the token the check reads, and never lets it be cached', 
   /* The token names both halves: the static build, and the functions. A commit that
      touches functions/ alone cannot move the static token, so a reader comparing
      fingerprints could not tell a deployed function change from an undeployed one. */
-  assert.match(build, /z\.writestr\('version\.json', json\.dumps\(\{'build': version, 'functions': functions\.hexdigest\(\)\[:8\]\}\)\)/);
+  assert.match(build, /z\.writestr\('version\.json', json\.dumps\(\{'build': version, 'commit': commit, 'functions': functions\.hexdigest\(\)\[:8\]\}\)\)/);
+  assert.match(build, /git', 'rev-parse', 'HEAD'/, 'the commit is read from the checkout, not invented');
   assert.match(build, /functions\.update\(str\(f\.relative_to\(root\)\)\.encode\('utf-8'\)\)/);
   assert.match(build, /\/version\.json\n  Cache-Control: no-store/);
 });

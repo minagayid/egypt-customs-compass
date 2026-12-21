@@ -13,6 +13,7 @@ from html import escape
 from sys import argv
 from importlib import import_module
 import hashlib
+import subprocess
 import re
 import json
 
@@ -289,7 +290,16 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if f.is_file() and f.suffix in ('.js', '.mjs'):
             functions.update(str(f.relative_to(root)).encode('utf-8'))
             functions.update(f.read_bytes())
-    z.writestr('version.json', json.dumps({'build': version, 'functions': functions.hexdigest()[:8]}))
+    # The commit is named beside the asset and function tokens: a served page that can say
+    # which commit it came from ends the argument about whether a change is live. The build
+    # runs in a checkout, so git has the answer; outside one it says unknown rather than
+    # inventing a value.
+    try:
+        commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(root), capture_output=True,
+                                text=True, timeout=10).stdout.strip() or 'unknown'
+    except Exception:
+        commit = 'unknown'
+    z.writestr('version.json', json.dumps({'build': version, 'commit': commit, 'functions': functions.hexdigest()[:8]}))
     for path in sorted(hub_site.rglob('*')):
         if not path.is_file() or path.is_symlink() or path.name == 'README.md':
             continue
@@ -456,6 +466,14 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             z.write(index_path, 'data/drugs/' + store_dir.name + '/index.json')
             for shard in (index.get('shards') or {}).values():
                 z.write(store_dir / shard, 'data/drugs/' + store_dir.name + '/' + shard)
+
+    # HomzDoctor's two reference files: MedlinePlus topics and openFDA labels. The page
+    # fetches each once and prefix-matches in the browser, so they are plain static files
+    # under /data/homzdoctor/. They carry their own source, licence and count at the top.
+    homz_data = root / 'data' / 'homzdoctor'
+    if homz_data.is_dir():
+        for path in sorted(homz_data.glob('*.json')):
+            z.write(path, 'data/homzdoctor/' + path.name)
 
     # Cloudflare Pages Functions: every /api/* route the pages call, plus the
     # shared library they import. A bundle without them deploys as static assets
