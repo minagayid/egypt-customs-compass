@@ -2,6 +2,11 @@ name: Customs demo checks
 on:
   push:
   pull_request:
+  # The demo mirror is a copy: it is deployed once a day rather than on every push. Deploying it
+  # per push doubled the account's Pages deployments (441 of 984 in December were the mirror) for
+  # no gain in freshness, and the monthly allowance is shared with the main site.
+  schedule:
+    - cron: '17 2 * * *'
   workflow_dispatch:
     inputs:
       project:
@@ -123,7 +128,7 @@ jobs:
           # not. Twice on 21 December a reader got a page older than its own script.
           python3 scripts/check-served-version.py https://atlasworkbench.pages.dev 240
   publish-backup:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.event.inputs.backup_project != '')
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.backup_project != '')
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -151,7 +156,7 @@ jobs:
       - name: Install pinned Wrangler
         run: npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.59.2
       - name: Refuse to publish a stale main
-        if: github.event_name == 'push'
+        if: github.event_name != 'workflow_dispatch'
         run: |
           latest=$(git ls-remote https://github.com/minagayid/egypt-customs-compass.git refs/heads/main | cut -f1)
           test "$latest" = "$GITHUB_SHA" || { echo "::error::Main has changed since this run started"; exit 1; }
