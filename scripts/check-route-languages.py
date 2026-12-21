@@ -33,6 +33,10 @@ EXEMPT = {
     'homzdoctor/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'innovator/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'procad/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
+    # A status report, not a tool: it states what runs on real input and what is a
+    # stub. Machine-translating that table would misstate it in seven languages,
+    # so it ships in English, is not in the navigation, and the page says so.
+    'robotic/': 'English only by decision: a status report whose table must not be machine-translated, unlinked from the navigation until the other languages are written',
 }
 
 
