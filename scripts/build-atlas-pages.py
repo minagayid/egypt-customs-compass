@@ -2019,7 +2019,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'three.module.js', 'three.core.js')
 
 
 def asset_version(root):
