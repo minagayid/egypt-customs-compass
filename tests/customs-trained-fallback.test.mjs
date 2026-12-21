@@ -33,7 +33,7 @@ test('a confident trained guess becomes a labelled suggestion, not a refusal', a
   assert.equal(answer.classification.status, 'suggested');
   assert.equal(answer.classification.confidence, 0.82);
   assert.equal(answer.classification.model.top1, 0.855);
-  assert.match(answer.message, /best guess is heading 8211/);
+  assert.match(answer.message, /suggests heading 8211/);
   assert.match(answer.message, /guess/);
 });
 
@@ -42,6 +42,16 @@ test('a guess the model is not sure of keeps the honest refusal', async () => {
     deps([{ heading: '8211', confidence: 0.31, margin: 0.2 }]));
   assert.equal(answer.ok, false);
   assert.equal(answer.error.code, 'no_match');
+});
+
+test('the band where the model is wrong more often than right never speaks', async () => {
+  /* Measured on the held-out fifth: confidence 0.6 to 0.8 is right 45 times in
+     100, 0.4 to 0.6 is right 30. A legal classification does not ship on those. */
+  for (const confidence of [0.45, 0.62, 0.79]) {
+    const answer = await handleEstimate({ input: 'a chef knife with a wooden handle', kind: 'text' },
+      deps([{ heading: '8211', confidence, margin: 1.2 }]));
+    assert.equal(answer.ok, false, `confidence ${confidence} should not speak`);
+  }
 });
 
 test('with no trained model at all the refusal is unchanged', async () => {
