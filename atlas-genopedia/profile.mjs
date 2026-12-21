@@ -332,22 +332,11 @@ function proteinView(p){
    0.8491287; k-mer (0.804) and length+GC (0.755) are the same split's baselines.
    The leaky split's 0.8815 is deliberately not here. */
 const codingStatusScores={cnn:'0.849',kmer:'0.804',lengthGC:'0.755'};
-/* The reproduction line names the Kaggle kernel. It is a real page and it resolves signed
-   out, so the slug is a link; if the string ever stops containing the slug, the plain note
-   is what renders. */
-const KERNEL='minagayid/genopedia-coding-status-cnn-refseq-grch38';
-const KERNEL_URL='https://www.kaggle.com/code/'+KERNEL;
-function kernelNote(){
-  const text=val('researchKernel');
-  const i=String(text).indexOf(KERNEL);
-  if(i<0)return note(text);
-  return el('p',{class:'note'},String(text).slice(0,i),anchor(KERNEL_URL,KERNEL),String(text).slice(i+KERNEL.length));
-}
 function research(){
   const score=(label,value)=>el('div',{class:'research-score'},el('span',{},label),el('strong',{},code(value)));
   const table=el('div',{class:'research-scores'},el('p',{class:'research-caption'},val('tested')),
     score(val('classifier'),codingStatusScores.cnn),score(val('baseline'),codingStatusScores.kmer),score(val('researchBaselineLengthGC'),codingStatusScores.lengthGC));
-  const body=section(val('research'),note(val('researchInfo'),'muted'),table,note(val('researchMethod')),kernelNote(),note(val('researchNotUsed')),note(val('limit')));
+  const body=section(val('research'),note(val('researchInfo'),'muted'),table,note(val('researchMethod')),note(val('researchKernel')),note(val('researchNotUsed')),note(val('limit')));
   body.classList.add('research');return body;
 }
 function sequenceGuess(text){
