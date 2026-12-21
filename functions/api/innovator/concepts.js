@@ -98,15 +98,20 @@ export const onRequestPost = async ({ request, env }) => {
        paper, made by our own timeout, so the two are separated here and the page is
        told which one it was. */
     const timedOut = unused.filter((u) => u.reason === 'timeout');
+    const outOfBudget = unused.filter((u) => u.reason === 'rate_limited');
     const onlyTimeout = timedOut.length === unused.length;
-    const why = onlyTimeout ? 'timeout' : 'no_open_text';
+    const allBusy = !onlyTimeout && unused.length > 0 && (timedOut.length + outOfBudget.length) === unused.length;
+    const why = onlyTimeout ? 'timeout' : allBusy ? 'sources_busy' : 'no_open_text';
+    const MESSAGES = {
+      timeout: 'The sources did not answer in time to read these records, so no concept was written. Nothing is wrong with the records themselves. Run it again.',
+      sources_busy: 'The sources that carry full text are out of their free budget or too slow right now, so nothing could be read and no concept was written. Nothing is wrong with the records themselves. Try again later.',
+      no_open_text: 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.',
+    };
     return response({
       status: 'refused',
       reason: why,
       concepts: [],
-      message: onlyTimeout
-        ? 'The sources did not answer in time to read these records, so no concept was written. Nothing is wrong with the records themselves. Run it again.'
-        : 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.',
+      message: MESSAGES[why],
       sources: conceptResult({ ok: false, reason: why, concepts: [], dropped: [] }, sources).sources,
       unused,
       used: 0,
