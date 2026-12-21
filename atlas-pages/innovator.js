@@ -704,12 +704,6 @@
         /* A source that did not answer is named here, not only counted: "1 source
            answered" alone reads as if that were the whole picture. */
         var failed = sources.filter(function (s) { return s.status !== 'ok'; });
-        var reasonWords = {
-          rate_limited: L('reason_rate_limited', 'out of its free daily budget'),
-          timeout: L('reason_timeout', 'too slow to answer'),
-          upstream_error: L('reason_upstream', 'answered with an error'),
-          request_failed: L('reason_request', 'could not be reached')
-        };
         var failures = failed.map(function (s) {
           return s.name + ' ' + fmt(L('src_failed', 'did not answer ({s})'),
             { s: reasonText(s) });
