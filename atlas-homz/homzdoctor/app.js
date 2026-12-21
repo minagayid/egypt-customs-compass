@@ -1,8 +1,7 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
 import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
-import { attribution, findLabels, findTopics, label, loadLabels, loadTopics, topic } from './data-lookup.mjs';
-import { arabicTopicCard, loadArabicTopics, matchArabicTopics } from './arabic-topics.mjs';
+import { HEADINGS, labelsHtml, topicsHtml } from './topic-cards.mjs';
 // The warning list and its matcher, shipped to the browser so screening a sentence
 // costs no request. The same file runs on the server; a test fails if the two copies
 // differ.
@@ -652,87 +651,28 @@ function refBox(id, field, title) {
   return box;
 }
 
-function refShell(box, title, payload, extra) {
-  const line = attribution(payload).line;
-  return `<p class="hd-read-head">${esc(title)}</p>
-  <ul class="hd-read-list">${extra}</ul>
-  <p class="sub">${esc(line)}</p>`;
-}
-
-function refUnavailable(box) {
-  box.hidden = false;
-  box.innerHTML = `<p class="sub">${esc(ar
-    ? 'ملفات المراجع مش موجودة على النشر ده، فالصفحة ما بتعرضش شرح. ده مش نقص في حالتك.'
-    : 'The reference files are not on this deployment, so the page shows no explanation. Nothing is missing from your case because of it.')}</p>`;
-}
-
-// The Arabic card reads a different file, because MedlinePlus is English: a dictionary of
-// Arabic labels from Wikidata, matched the same way and shown as label, one-line description and
-// a link. Nothing generated, nothing translated, and no Wikipedia text.
-async function showArabicTopics(box, text, seq) {
-  const loaded = await loadArabicTopics();
-  if (seq !== refState.topics) return;
-  if (!loaded.ok) { refUnavailable(box); return; }
-  const emergency = Boolean(state.screen && state.screen.level === 'emergency');
-  const cards = matchArabicTopics(loaded.payload, text, { limit: 2 })
-    .map((hit) => arabicTopicCard(hit.entry, { emergency }))
-    .filter((card) => card && card.title);
-  if (!cards.length) { box.hidden = true; box.innerHTML = ''; return; }
-  const items = cards.map((card) => `<li><strong>${esc(card.title)}</strong></li>`
-    + (card.line ? `<li class="sub">${esc(card.line)}</li>` : '')
-    + (card.link ? `<li><a href="${esc(card.link)}" target="_blank" rel="noopener noreferrer">${esc(card.linkLabel)}</a></li>` : ''))
-    .join('');
-  const footer = cards.find((card) => card.footer);
-  box.innerHTML = `<p class="hd-read-head">${esc(box.dataset.title)}</p>
-  <ul class="hd-read-list">${items}</ul>`
-    + (footer ? `<p class="sub">${esc(footer.footer)}</p>` : '');
-  box.hidden = false;
-}
-
 async function showTopics() {
-  const box = refBox('hd-topics', STORY, ar ? 'ده ممكن يكون إيه' : 'What this might be');
+  const box = refBox('hd-topics', STORY, HEADINGS.topics[ar ? 'ar' : 'en']);
   const text = (STORY && STORY.value || '').trim();
   if (!box) return;
-  if (text.length < 3) { box.hidden = true; box.innerHTML = ''; return; }
   const seq = ++refState.topics;
-  if (ar) { await showArabicTopics(box, text, seq); return; }
-  const loaded = await loadTopics();
+  const emergency = Boolean(state.screen && state.screen.level === 'emergency');
+  const { html } = await topicsHtml(text, { lang: ar ? 'ar' : 'en', emergency });
   if (seq !== refState.topics) return;
-  if (!loaded.ok) { refUnavailable(box); return; }
-  const hits = findTopics(loaded.payload, text, 2).map(topic).filter((hit) => hit && hit.title);
-  if (!hits.length) { box.hidden = true; box.innerHTML = ''; return; }
-  const items = hits.map((hit) => `<li><a href="${esc(hit.url || '#')}" target="_blank" rel="noopener noreferrer">${esc(hit.title)}</a>${hit.url ? '' : ''}</li>
-    <li class="sub">${esc(hit.summary)}</li>`).join('');
-  box.innerHTML = refShell(box, box.dataset.title, loaded.payload, items)
-    + `<p class="sub">${esc(ar
-      ? 'مواضيع MedlinePlus اللي عنوانها يبدأ بالكلام اللي كتبته. النص إنجليزي، وده مش تشخيص.'
-      : 'MedlinePlus topics whose title starts with the words you wrote. The text is in English, and this is not a diagnosis.')}</p>`;
-  box.hidden = false;
+  box.innerHTML = html;
+  box.hidden = !html;
 }
 
 async function showLabels() {
   const field = $('hd-meds');
-  const box = refBox('hd-labels', field, ar ? 'الملصق بيقول إيه' : 'What the label says');
+  const box = refBox('hd-labels', field, HEADINGS.labels[ar ? 'ar' : 'en']);
   const text = (field && field.value || '').trim();
   if (!box) return;
-  if (text.length < 3) { box.hidden = true; box.innerHTML = ''; return; }
   const seq = ++refState.labels;
-  const loaded = await loadLabels();
+  const { html } = await labelsHtml(text, { lang: ar ? 'ar' : 'en' });
   if (seq !== refState.labels) return;
-  if (!loaded.ok) { refUnavailable(box); return; }
-  const hits = findLabels(loaded.payload, text, 2).map(label).filter(Boolean);
-  if (!hits.length) { box.hidden = true; box.innerHTML = ''; return; }
-  const items = hits.map((hit) => {
-    const head = [hit.brand, hit.generic && hit.generic !== hit.brand ? hit.generic : '', hit.manufacturer, hit.product].filter(Boolean);
-    return `<li><strong>${esc(head[0] || '')}</strong>${head.slice(1).map((part) => ` <span class="sub">${esc(part)}</span>`).join('')}</li>`
-      + (hit.indications ? `<li class="sub">${esc((ar ? 'الاستخدام: ' : 'Indications: ') + hit.indications)}</li>` : '')
-      + (hit.warnings ? `<li class="sub">${esc((ar ? 'تحذيرات: ' : 'Warnings: ') + hit.warnings)}</li>` : '');
-  }).join('');
-  box.innerHTML = refShell(box, box.dataset.title, loaded.payload, items)
-    + `<p class="sub">${esc(ar
-      ? 'ده نص الملصق نفسه من الشركة المصنعة، منقول زي ما هو. مش نصيحة ليك، وما فيش جرعة هنا: اسأل صيدلي أو الدكتور.'
-      : 'The manufacturer\'s own label text, quoted. Not advice for you, and no dose is shown here: ask a pharmacist or the clinician.')}</p>`;
-  box.hidden = false;
+  box.innerHTML = html;
+  box.hidden = !html;
 }
 
 let topicsTimer = 0;

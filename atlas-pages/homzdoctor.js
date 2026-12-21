@@ -36,6 +36,55 @@
     status.dataset.bad = bad ? '1' : '';
   };
 
+  /* ---------------------------------------------------------- the reference cards */
+  // The same two cards the case page shows, on the page a person actually lands on. They live in
+  // homzdoctor/topic-cards.mjs because this page and the case page both show them, and a feature
+  // that exists on one page and cannot be reached from the other is the same failure as a rule
+  // that matches a phrasing nobody types.
+  //
+  // The modules are loaded on demand rather than up front: this page is one field, and a person
+  // who never types should not pay for 500 KB of dictionary. A dynamic import works from a
+  // classic script, which is what this page loads.
+  var cardsModule = null;
+  var cardsTimer = 0;
+  var cardsSeq = 0;
+  var topicsBox = null;
+  function ensureTopicsBox() {
+    if (topicsBox) return topicsBox;
+    topicsBox = document.createElement('div');
+    topicsBox.id = 'hd-one-topics';
+    topicsBox.className = 'hd-read hd-ref';
+    topicsBox.hidden = true;
+    var anchor = box.closest('.field') || box.parentNode;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(topicsBox, anchor.nextSibling);
+    return topicsBox;
+  }
+  function drawCards() {
+    var text = (box.value || '').trim();
+    var target = ensureTopicsBox();
+    if (text.length < 3) { target.hidden = true; target.innerHTML = ''; return; }
+    var seq = ++cardsSeq;
+    var ready = cardsModule ? Promise.resolve(cardsModule)
+      : import('/homzdoctor/topic-cards.mjs').then(function (mod) { cardsModule = mod; return mod; });
+    ready.then(function (mod) {
+      // The warning layer is the fixed table, and it runs here so an emergency strips the card
+      // to a label and a link exactly as it does on the case page.
+      var emergency = false;
+      try {
+        if (mod.screenForEmergency) emergency = mod.screenForEmergency(text);
+      } catch (error) { emergency = false; }
+      return mod.topicsHtml(text, { lang: ar ? 'ar' : 'en', emergency: emergency }).then(function (result) {
+        if (seq !== cardsSeq) return;
+        target.innerHTML = result.html || '';
+        target.hidden = !result.html;
+      });
+    }).catch(function () { /* a card is an addition: it never breaks the field */ });
+  }
+  box.addEventListener('input', function () {
+    clearTimeout(cardsTimer);
+    cardsTimer = setTimeout(drawCards, 450);
+  });
+
   // A slider that nobody touched must not answer "0": a severity the person did not
   // choose is a number the case would carry. It stays unstated until it is moved.
   if (sev && sevValue) {

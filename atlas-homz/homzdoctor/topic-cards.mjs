@@ -1,0 +1,110 @@
+// The two reference cards, built in one place so both pages can show them.
+//
+// The case app at /homzdoctor/app/ has its own story field and its own state; the one-field intake
+// at /homzdoctor/ has neither, and it is the page a person actually lands on. It could not show
+// either card, because the wiring lived inside app.js and app.js is not the script that page
+// loads. A feature that exists and a page that cannot reach it is the same failure as a rule that
+// matches and a phrasing that does not.
+//
+// So the markup and the matching live here, both pages call it, and the only thing each page
+// supplies is its field, its language and whether the case is an emergency.
+
+import { attribution, findLabels, findTopics, label, loadLabels, loadTopics, topic } from './data-lookup.mjs';
+import { arabicTopicCard, loadArabicTopics, matchArabicTopics } from './arabic-topics.mjs';
+import { screen } from './redflags.mjs';
+
+export function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+export const HEADINGS = {
+  topics: { en: 'What this might be', ar: 'ده ممكن يكون إيه' },
+  labels: { en: 'What the label says', ar: 'الملصق بيقول إيه' },
+};
+
+/**
+ * Whether the fixed warning table reads this sentence as an emergency.
+ *
+ * The card does not decide urgency; the table does, and both pages use the same one. The card
+ * only needs to know so it can strip itself down and leave the banner as the loudest thing.
+ */
+export function screenForEmergency(text) {
+  try {
+    return screen(String(text || '')).level === 'emergency';
+  } catch (error) {
+    return false;
+  }
+}
+
+export function unavailableHtml(lang) {
+  const ar = lang === 'ar';
+  return `<p class="sub">${esc(ar
+    ? 'ملفات المراجع مش موجودة على النشر ده، فالصفحة ما بتعرضش شرح. ده مش نقص في حالتك.'
+    : 'The reference files are not on this deployment, so the page shows no explanation. Nothing is missing from your case because of it.')}</p>`;
+}
+
+function shell(heading, items, footer) {
+  return `<p class="hd-read-head">${esc(heading)}</p>
+  <ul class="hd-read-list">${items}</ul>`
+    + (footer ? `<p class="sub">${esc(footer)}</p>` : '');
+}
+
+/** The topics card for a sentence, in the page's language. '' when nothing matched. */
+export async function topicsHtml(text, options = {}) {
+  const lang = options.lang === 'ar' ? 'ar' : 'en';
+  const heading = HEADINGS.topics[lang];
+  const trimmed = String(text || '').trim();
+  if (trimmed.length < 3) return { html: '' };
+  if (lang === 'ar') {
+    const loaded = await loadArabicTopics(options.path, options.fetchImpl);
+    if (!loaded.ok) return { html: unavailableHtml(lang), unavailable: true };
+    const cards = matchArabicTopics(loaded.payload, trimmed, { limit: 2 })
+      .map((hit) => arabicTopicCard(hit.entry, { emergency: Boolean(options.emergency) }))
+      .filter((card) => card && card.title);
+    if (!cards.length) return { html: '' };
+    const items = cards.map((card) => `<li><strong>${esc(card.title)}</strong></li>`
+      + (card.line ? `<li class="sub">${esc(card.line)}</li>` : '')
+      + (card.link ? `<li><a href="${esc(card.link)}" target="_blank" rel="noopener noreferrer">${esc(card.linkLabel)}</a></li>` : ''))
+      .join('');
+    const footer = cards.find((card) => card.footer);
+    return { html: shell(heading, items, footer && footer.footer) };
+  }
+  const loaded = await loadTopics(options.fetchImpl);
+  if (!loaded.ok) return { html: unavailableHtml(lang), unavailable: true };
+  const hits = findTopics(loaded.payload, trimmed, 2).map(topic).filter((hit) => hit && hit.title);
+  if (!hits.length) return { html: '' };
+  const items = hits.map((hit) => `<li><a href="${esc(hit.url || '#')}" target="_blank" rel="noopener noreferrer">${esc(hit.title)}</a></li>`
+    + `<li class="sub">${esc(hit.summary)}</li>`).join('');
+  return {
+    html: shell(heading, items, attribution(loaded.payload).line)
+      + `<p class="sub">${esc(lang === 'ar'
+        ? 'مواضيع MedlinePlus اللي عنوانها يبدأ بالكلام اللي كتبته. النص إنجليزي، وده مش تشخيص.'
+        : 'MedlinePlus topics whose title starts with the words you wrote. The text is in English, and this is not a diagnosis.')}</p>`,
+  };
+}
+
+/** The medicine label card for a list of medicines. '' when nothing matched. */
+export async function labelsHtml(text, options = {}) {
+  const lang = options.lang === 'ar' ? 'ar' : 'en';
+  const heading = HEADINGS.labels[lang];
+  const trimmed = String(text || '').trim();
+  if (trimmed.length < 3) return { html: '' };
+  const loaded = await loadLabels(options.fetchImpl);
+  if (!loaded.ok) return { html: unavailableHtml(lang), unavailable: true };
+  const hits = findLabels(loaded.payload, trimmed, 2).map(label).filter(Boolean);
+  if (!hits.length) return { html: '' };
+  const items = hits.map((hit) => {
+    const head = [hit.brand, hit.generic && hit.generic !== hit.brand ? hit.generic : '', hit.manufacturer, hit.product].filter(Boolean);
+    return `<li><strong>${esc(head[0] || '')}</strong>${head.slice(1).map((part) => ` <span class="sub">${esc(part)}</span>`).join('')}</li>`
+      + (hit.indications ? `<li class="sub">${esc((lang === 'ar' ? 'الاستخدام: ' : 'Indications: ') + hit.indications)}</li>` : '')
+      + (hit.warnings ? `<li class="sub">${esc((lang === 'ar' ? 'تحذيرات: ' : 'Warnings: ') + hit.warnings)}</li>` : '');
+  }).join('');
+  return {
+    html: shell(heading, items, attribution(loaded.payload).line)
+      + `<p class="sub">${esc(lang === 'ar'
+        ? 'ده نص الملصق نفسه من الشركة المصنعة، منقول زي ما هو. مش نصيحة ليك، وما فيش جرعة هنا: اسأل صيدلي أو الدكتور.'
+        : 'The label text is the manufacturer\'s own, quoted. Not advice for you, and no dose is shown here: ask a pharmacist or the clinician.')}</p>`,
+  };
+}
