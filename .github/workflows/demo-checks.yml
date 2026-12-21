@@ -56,6 +56,13 @@ jobs:
           # page that ships as it is written and in eight languages.
           npm install --no-save --no-audit --no-fund eslint@10.17.0
           node node_modules/eslint/bin/eslint.js atlas-pages
+      - name: Unpack the two archived tariff stores
+        run: |
+          # The UK and Canadian stores travel as one archive each; the tests read the chapter
+          # files, so they have to be unpacked before the suite runs. Without this step the
+          # customs tests fail on a missing chapter and take the deploy down with them.
+          python3 scripts/tariff-store-archive.py --unpack gb
+          python3 scripts/tariff-store-archive.py --unpack ca
       - name: Run synthetic workflow and settlement checks
         run: node --test
       - name: Validate the public Atlas bundle
