@@ -55,6 +55,18 @@ const COPY = {
 };
 const lang = () => (document.documentElement.lang || 'en').toLowerCase();
 const T = () => COPY[lang().startsWith('ar') ? 'ar' : 'en'];
+/* The two newest strings in the studio, in every language the site serves. COPY carries the
+   whole studio in English and Arabic only; these two are translated here so no reader gets an
+   English sentence on a page that promises their language. */
+const EXTRA = {
+  de: {noSurface: 'Dieser Scan hat keine brauchbare Oberfläche: alle Maße sind null, es gibt also nichts, worauf konstruiert werden könnte. Prüfen Sie, ob die Datei der präparierte Zahn ist und kein leeres Platzhalter-Netz.', tooBig: 'Die Datei ist größer als 64 MB, mehr liest diese Seite im Browser nicht. Exportieren Sie nur den präparierten Zahn und versuchen Sie es erneut.'},
+  fr: {noSurface: 'Ce scan n’a aucune surface exploitable : toutes les dimensions sont nulles, il n’y a donc rien sur quoi concevoir. Vérifiez que le fichier est bien la dent préparée et non un maillage vide.', tooBig: 'Ce fichier dépasse 64 Mo, la limite de lecture dans le navigateur sur cette page. Exportez uniquement la dent préparée et réessayez.'},
+  es: {noSurface: 'Este escaneo no tiene superficie utilizable: todas las dimensiones son cero, así que no hay nada sobre lo que diseñar. Comprueba que el archivo sea el diente preparado y no una malla vacía.', tooBig: 'El archivo supera los 64 MB, que es lo máximo que esta página lee en el navegador. Exporta solo el diente preparado y vuelve a intentarlo.'},
+  ru: {noSurface: 'В этом скане нет пригодной поверхности: все размеры нулевые, проектировать не на чем. Проверьте, что файл — это подготовленный зуб, а не пустой макет.', tooBig: 'Файл больше 64 МБ — это максимум, который страница читает в браузере. Экспортируйте только подготовленный зуб и повторите.'},
+  hi: {noSurface: 'इस स्कैन में कोई उपयोगी सतह नहीं है: सभी माप शून्य हैं, इसलिए डिज़ाइन करने के लिए कुछ नहीं है। जाँचें कि फ़ाइल तैयार किया दाँत है, खाली मेश नहीं।', tooBig: 'यह फ़ाइल 64 MB से बड़ी है, जो इस पेज की ब्राउज़र में पढ़ने की सीमा है। केवल तैयार किया दाँत निर्यात करें और फिर कोशिश करें।'},
+  'zh-hans': {noSurface: '该扫描没有可用表面：所有尺寸都是零，因此没有可设计的对象。请确认文件是预备牙，而不是空网格。', tooBig: '该文件超过 64 MB，这是本页在浏览器中读取的上限。请只导出预备牙后重试。'}
+};
+const tx = (key) => { const full = lang(); const e = EXTRA[full] || EXTRA[full.split('-')[0]]; return (e && e[key]) || T()[key]; };
 const arDigits = () => lang().startsWith('ar');
 const fmt = (v, d = 1) => Number(v).toLocaleString(arDigits() ? 'ar-EG' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -676,7 +688,7 @@ function mount(root) {
     if (flat || !(crownData.crownVolume > 0.001) || !(crownData.area > 0.001)) {
       rows([]);
       tag.innerHTML = '';
-      status.textContent = t.noSurface;
+      status.textContent = tx('noSurface');
       dl.disabled = true;
       apply();
       return;
@@ -755,7 +767,7 @@ function mount(root) {
   async function useFile(f) {
     if (!f) return;
     clearResult();
-    if (f.size > MAX_BYTES) { status.textContent = t.tooBig; return; }
+    if (f.size > MAX_BYTES) { status.textContent = tx('tooBig'); return; }
     status.textContent = t.loading;
     try {
       const buf = await f.arrayBuffer();
