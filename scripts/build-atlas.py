@@ -277,6 +277,20 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         else:
             z.write(path, name)
 
+    # The install half. scripts/build-install.py has built these pages since the
+    # 17 December request and nothing called it, so /download/, the per-route
+    # manifests and /.well-known/assetlinks.json were 404 for four days while the
+    # generator sat in the tree. It is called here, and the assets it returns are
+    # the bundle's: the install pages and their APKs, the manifest at each project's
+    # own route, the Digital Asset Links file built from the signer the APKs were
+    # signed with, and a plain download index.
+    make_install_assets = import_module('build-install').make_install_assets
+    make_site_install_assets = import_module('build-install').make_site_install_assets
+    for name, content in sorted(make_install_assets(root / 'site' / 'install').items()):
+        z.writestr(name, content)
+    for name, content in sorted(make_site_install_assets(root).items()):
+        z.writestr(name, content)
+
     # The HomzDoctor case service pages and the ProCAD scan page: committed
     # HTML and scripts this build owns. Their own hash keeps their URLs fresh.
     homz = root / 'atlas-homz'

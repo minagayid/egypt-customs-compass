@@ -3,6 +3,7 @@ from html import escape
 from pathlib import Path
 import hashlib
 import json
+import re
 
 # install CTA, open app, prompt, APK download, browser fallback, update scope, Android scope
 INSTALL_COPY = {
@@ -44,7 +45,7 @@ def destination(slug,lang):
         return "/customs/" if lang=="ar" else f"/customs/demo/{lang}/"
     return f"/{slug}/demo/?lang={code}"
 
-def make_install_assets(base):
+def make_install_assets(base, publish_apk=False):
     base=Path(base)
     releases=json.loads((base/"releases.json").read_text())
     labels=json.loads((base.parents[1]/"atlas-hub"/"copy.json").read_text())
@@ -59,7 +60,8 @@ def make_install_assets(base):
         row=releases[slug]
         assert filename==row["filename"] and row["bytes"]==len(apk) and row["sha256"]==hashlib.sha256(apk).hexdigest()
         assert apk[:4]==b"PK\x03\x04" and len(apk)<1_000_000
-        assets["install/apk/"+filename]=apk
+        if publish_apk:
+            assets["install/apk/"+filename]=apk
         for size in (192,512):
             n=f"icons/{slug}-{size}.png"
             assets["install/"+n]=(base/n).read_bytes()
@@ -69,17 +71,104 @@ def make_install_assets(base):
         data={"copy":INSTALL_COPY,"prefs":prefs,"scope":PROCAD_SCOPE if slug=="procad" else None,"targets":{l:destination(slug,l) for l in INSTALL_COPY}}
         assets[route[1:]+"settings.js"]="window.ATLAS_INSTALL="+json.dumps(data,ensure_ascii=False).replace("<","\\u003c")+";"
         a,b,c,d,e,f,g=map(escape,INSTALL_COPY["en"])
+        apk_anchor = (f'<a id="apk" download="{filename}" href="/install/apk/{filename}" data-copy="3">{d}</a>'
+                      if publish_apk else
+                      f'<span id="apk" class="pending" data-copy="3">{d} · not published yet</span>')
         scope = f'<p data-scope>{escape(PROCAD_SCOPE["en"])}</p>' if slug == "procad" else ""
         assets[route[1:]+"index.html"]=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>{escape(title)} · Atlas Workbench</title><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
-<link rel="stylesheet" href="/atlas-ui.css"><link rel="stylesheet" href="/install/install.css"><script src="/atlas-theme.js"></script><script src="./settings.js" defer></script><script src="/install/install.js" defer></script></head>
+<link rel="stylesheet" href="/site/site.css"><link rel="stylesheet" href="/install/install.css"><script src="/site/theme.js"></script><script src="./settings.js" defer></script><script src="/install/install.js" defer></script></head>
 <body><header class="wrap top"><a class="wordmark" href="/">Atlas Workbench</a><div class="install-prefs" id="install-prefs" hidden>
 <label><span data-pref="0">Language</span><select id="atlas-install-language">{options}</select></label>
 <label><span data-pref="1">Appearance</span><select id="atlas-theme"><option value="system" data-pref="2">System</option><option value="light" data-pref="3">Light</option><option value="dark" data-pref="4">Dark</option></select></label></div></header><main class="wrap install"><section class="note">
 <img src="/install/icons/{slug}-192.png" alt="" width="68" height="68"><span class="eyebrow" data-copy="0">{a}</span><h1>{escape(title)}</h1>
 <p data-copy="5">{f}</p><div class="install-actions"><a class="open" id="open" href="{escape(destination(slug,'en'),quote=True)}" data-copy="1">{b}</a><button id="prompt" hidden type="button" data-copy="2">{c}</button>
-<a id="apk" download="{filename}" href="/install/apk/{filename}" data-copy="3">{d}</a></div>
+{apk_anchor}</div>
 <p id="instructions" data-copy="4">{e}</p><p data-copy="6">{g}</p>{scope}<details class="version"><summary>APK · {escape(row["version"])}</summary><p><bdi>{escape(row["sha256"])}</bdi></p></details>
 </section></main></body></html>'''
+    return assets
+
+
+
+# The download index, in every language the site is built in. Six short lines, so it is
+# written here rather than machine-translated at build time.
+DOWNLOAD_COPY = {
+ 'en': ('Downloads', 'Android review builds, installed by hand. These are not store releases and they do not update themselves. Each one opens the site; the checksum is the file\u2019s own SHA-256.', 'App', 'Version', 'Size', 'SHA-256', 'Install page', 'The desktop install is the web app: open a project and use the browser\u2019s own install, which reads the manifest at that project\u2019s route.'),
+ 'ar': ('التنزيلات', 'نسخ أندرويد تجريبية بتتثبّت بإيدك. دي مش إصدارات متجر وما بتحدّثش نفسها. كل واحدة بتفتح الموقع، والبصمة هي SHA-256 بتاعة الملف نفسه.', 'التطبيق', 'الإصدار', 'الحجم', 'SHA-256', 'صفحة التثبيت', 'تثبيت الكمبيوتر هو تطبيق الويب: افتح مشروع واستخدم تثبيت المتصفح نفسه، اللي بيقرا المانيفست من مسار المشروع.'),
+ 'fr': ('Téléchargements', 'Versions Android d\u2019évaluation, à installer à la main. Ce ne sont pas des versions de boutique et elles ne se mettent pas à jour seules. Chacune ouvre le site ; l\u2019empreinte est le SHA-256 du fichier.', 'Application', 'Version', 'Taille', 'SHA-256', 'Page d\u2019installation', 'L\u2019installation sur ordinateur, c\u2019est l\u2019application web : ouvrez un projet et utilisez l\u2019installation du navigateur, qui lit le manifeste à la route du projet.'),
+ 'es': ('Descargas', 'Versiones de evaluación para Android, instaladas a mano. No son versiones de tienda y no se actualizan solas. Cada una abre el sitio; la huella es el SHA-256 del propio archivo.', 'Aplicación', 'Versión', 'Tamaño', 'SHA-256', 'Página de instalación', 'La instalación en ordenador es la aplicación web: abra un proyecto y use la instalación del navegador, que lee el manifiesto en la ruta del proyecto.'),
+ 'de': ('Downloads', 'Android-Testversionen, von Hand installiert. Keine Store-Versionen, und sie aktualisieren sich nicht selbst. Jede öffnet die Website; die Prüfsumme ist die SHA-256 der Datei selbst.', 'App', 'Version', 'Größe', 'SHA-256', 'Installationsseite', 'Die Installation auf dem Rechner ist die Web-App: Öffnen Sie ein Projekt und nutzen Sie die Installation des Browsers, der das Manifest unter der Route des Projekts liest.'),
+ 'ru': ('Загрузки', 'Тестовые сборки для Android, устанавливаются вручную. Это не версии из магазина, и сами они не обновляются. Каждая открывает сайт; контрольная сумма — SHA-256 самого файла.', 'Приложение', 'Версия', 'Размер', 'SHA-256', 'Страница установки', 'Установка на компьютер — это веб-приложение: откройте проект и используйте установку браузера, который читает манифест по адресу проекта.'),
+ 'hi': ('डाउनलोड', 'Android समीक्षा बिल्ड, हाथ से इंस्टॉल करने के लिए। ये स्टोर रिलीज़ नहीं हैं और अपने आप अपडेट नहीं होते। हर एक साइट खोलता है; चेकसम फ़ाइल का अपना SHA-256 है।', 'ऐप', 'वर्शन', 'आकार', 'SHA-256', 'इंस्टॉल पेज', 'कंप्यूटर पर इंस्टॉल वेब ऐप है: कोई प्रोजेक्ट खोलें और ब्राउज़र का अपना इंस्टॉल इस्तेमाल करें, जो प्रोजेक्ट के रूट पर मैनिफ़ेस्ट पढ़ता है।'),
+ 'zh-hans': ('下载', 'Android 测试版，需手动安装。这些不是应用商店版本，也不会自动更新。每一个都会打开网站；校验和是文件本身的 SHA-256。', '应用', '版本', '大小', 'SHA-256', '安装页面', '电脑上的安装就是网页应用：打开一个项目，使用浏览器自带的安装，它会读取该项目路径下的清单文件。'),
+}
+DL_DIR = {'en': '', 'ar': 'ar', 'es': 'es', 'de': 'de', 'fr': 'fr', 'ru': 'ru', 'hi': 'hi', 'zh-hans': 'zh-hans'}
+
+# The install half has three entry points a browser or a phone asks for directly:
+# a manifest at each project's own route, the Digital Asset Links file the Android
+# app verifies itself against, and a plain download index. They are built from the
+# same files the install pages are, so the site cannot serve a manifest for an APK
+# it does not ship, or a signer it did not sign with.
+def make_site_install_assets(root, publish_apk=False):
+    root = Path(root)
+    base = root / 'site' / 'install'
+    releases = json.loads((base / 'releases.json').read_text())
+    signer = json.loads((base / 'signer.json').read_text())
+    apps = {a['key']: a for a in json.loads((root / 'android' / 'apps.json').read_text())}
+    assert set(releases) <= set(apps), 'releases.json names an app android/apps.json does not'
+    fingerprint = signer['sha256']
+    assert re.fullmatch(r'(?:[0-9A-F]{2}:){31}[0-9A-F]{2}', fingerprint), 'signer.json sha256 is not a SHA-256 fingerprint'
+
+    assets = {}
+    links = []
+    for slug, (title, filename, color) in APPS.items():
+        row = releases[slug]
+        app = apps[slug]
+        route = app['path']
+        icons = [{"src": f"/install/icons/{slug}-{size}.png", "sizes": f"{size}x{size}",
+                  "type": "image/png", "purpose": "any"} for size in (192, 512)]
+        # The manifest at the project's own route: what a reader who installs from the
+        # project page gets, opening that page rather than the install page.
+        assets[route.lstrip('/') + 'app.webmanifest'] = json.dumps({
+            "name": title, "short_name": title, "id": route, "start_url": route,
+            "scope": route, "display": "standalone",
+            "background_color": "#f6f7fa", "theme_color": color, "icons": icons,
+        }, ensure_ascii=False)
+        links.append({"relation": ["delegate_permission/common.handle_all_urls"],
+                      "target": {"namespace": "android_app",
+                                 "package_name": app['packageId'],
+                                 "sha256_cert_fingerprints": [fingerprint]}})
+
+    assets['.well-known/assetlinks.json'] = json.dumps(links, indent=2) + '\n'
+
+    def name_cell(slug_key):
+        title = escape(APPS[slug_key][0])
+        if not publish_apk:
+            return title
+        href = '/install/apk/' + escape(releases[slug_key]['filename'])
+        return '<a href="%s" download>%s</a>' % (href, title)
+
+    for lang, (title, lede, col_app, col_ver, col_size, col_sha, col_page, note) in DOWNLOAD_COPY.items():
+        rows = ''.join(
+            f'<tr><th scope="row">{name_cell(x)}</th>'
+            f'<td>{escape(releases[x]["version"])}</td>'
+            f'<td>{releases[x]["bytes"]:,}</td>'
+            f'<td><code>{escape(releases[x]["sha256"][:16])}…</code></td>'
+            f'<td><a href="/install/{x}/">{escape(col_page)}</a></td></tr>'
+            for x in releases)
+        folder = DL_DIR[lang]
+        prefix = ('/' + folder) if folder else ''
+        direction = ' dir="rtl"' if lang == 'ar' else ''
+        assets[(folder + '/download/index.html' if folder else 'download/index.html')] = f'''<!doctype html><html lang="{lang}"{direction}><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>{escape(title)} · Atlas Workbench</title>
+<link rel="stylesheet" href="/site/site.css">
+</head><body class="sub"><header class="top"><div class="wrap top-in"><a class="wordmark" href="{prefix}/">Atlas Workbench</a></div></header>
+<main class="wrap narrow"><h1>{escape(title)}</h1>
+<p class="lede">{escape(lede)}</p>
+<table class="dl"><thead><tr><th scope="col">{escape(col_app)}</th><th scope="col">{escape(col_ver)}</th><th scope="col">{escape(col_size)}</th><th scope="col">{escape(col_sha)}</th><th scope="col">{escape(col_page)}</th></tr></thead>
+<tbody>{rows}</tbody></table>
+<p class="d-meta">{escape(note)}</p>
+</main></body></html>'''
     return assets

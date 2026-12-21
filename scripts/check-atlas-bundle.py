@@ -53,6 +53,11 @@ SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "r
                 "www.uniprot.org", "pmc.ncbi.nlm.nih.gov", "www.ebi.ac.uk", "europepmc.org",
                 "customs.gov.eg", "www.nafeza.gov.eg", "worldwide.espacenet.com",
                 "huggingface.co",
+                # the install page for GenoPedia opens the project on its own domain,
+                # which is where that project lives; the APK itself is served here
+                "genopedia-structure-atlas.pages.dev",
+                # and ProCAD opens on its own Space, for the same reason
+                "minagayid-procad-tooth-shape-research.static.hf.space",
                 # the sources page now links every register it lists
                 "info.arxiv.org", "developers.cloudflare.com", "www.rcsb.org",
                 # the second and third paper search on Innovator

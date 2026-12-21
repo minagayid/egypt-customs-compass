@@ -1,0 +1,6 @@
+{
+  "subject": "CN = Atlas Workbench Android Review",
+  "sha256": "E2:05:CB:70:8A:D8:3C:B6:F7:06:73:94:77:C3:C6:18:E5:A1:03:AD:FB:F7:CE:14:B9:95:E2:06:FA:6B:8E:86",
+  "source": "read from META-INF/ATLAS-PR.RSA inside each of the five APKs in site/install/apk on 21 December 2026; all five carry the same certificate",
+  "note": "The Digital Asset Links file is generated from this fingerprint, so the site claims exactly the signer the APKs it serves were signed with. A release-signed APK needs this file updated with its own certificate in the same change."
+}
