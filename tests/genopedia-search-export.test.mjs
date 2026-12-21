@@ -14,7 +14,7 @@ test('FASTA headers use only validated accessions; export preserves and wraps se
   const out=exportSequence({id:'P02144',length:sequence.length,sequence});
   assert.equal(out.filename,'P02144.fasta');assert.equal(out.sequence,sequence);
   const [header,line1,line2,end]=out.fasta.split('\n');
-  assert.equal(header,'>P02144');assert.equal(line1.length,60);assert.equal(line1+line2,sequence);assert.equal(end,'');
+  assert.equal(header,'>P02144 source=https://www.uniprot.org/uniprotkb/P02144/entry');assert.equal(header.split(' ')[0],'>P02144');assert.equal(line1.length,60);assert.equal(line1+line2,sequence);assert.equal(end,'');
   assert.equal(exportSequence({id:'P02144\n>bad',sequence,length:sequence.length}),null);
   assert.equal(exportSequence({id:'P02144',sequence:'ACD ',length:4}),null);
   assert.equal(exportSequence({id:'P02144',sequence:'ACA',length:2}),null);

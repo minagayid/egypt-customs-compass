@@ -1754,9 +1754,6 @@
      same card the code search fills, so the two can never disagree. */
   var askEl = document.getElementById('cc-ask');
   var askGo = document.getElementById('cc-ask-go');
-  var askPhotoBtn = document.getElementById('cc-ask-photo-btn');
-  var askPhotoInput = document.getElementById('cc-ask-photo');
-  var askPhotoHint = document.getElementById('cc-ask-photo-hint');
   var askBox = document.getElementById('cc-answer');
   var askStatus = document.getElementById('cc-answer-status');
   var askHead = document.getElementById('cc-answer-head');
@@ -2616,14 +2613,13 @@
          is worse than one that says it cannot price it. */
       jurisdiction: mode,
       value: { invoice: amounts.value.invoice, freight: amounts.value.freight, insurance: amounts.value.insurance, currency: fx.base }
-    }, seq, false, stamp, startedMarket);
+    }, seq, stamp, startedMarket);
   }
 
-  /* One place posts a question and one place reads the answer, so a photograph
-     and a typed line reach the same renderer instead of drifting apart. */
+  /* Only text and confirmed tariff codes go to the estimate endpoint. */
   /* The reprice guard and the market it was started in belong to the caller, so
      they are passed in rather than read from a scope this function is not in. */
-  function askPost(payload, seq, fromImage, stamp, startedMarket) {
+  function askPost(payload, seq, stamp, startedMarket) {
     fetch('/api/customs/estimate', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -2664,47 +2660,6 @@
     });
   }
 
-  /* The photograph leaves the page as a data URL and the engine reads it. A
-     downscale keeps a phone photo inside the request body limit without turning
-     the label text to mush. */
-  function askImage(file) {
-    if (!file) return;
-    if (String(mode).toUpperCase() !== 'EG') {
-      invalidateMoney(L('ask_other_words', ''));
-      return;
-    }
-    var amounts = askAmounts();
-    if (!amounts.ok) {
-      invalidateMoney(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'));
-      return;
-    }
-    var old = document.getElementById('cc-a-photo-ok');
-    if (old) old.remove();
-    askSay(L('ask_reading', 'Reading it…'), 'reading');
-    var seq = ++askSeq;
-    var reader = new FileReader();
-    reader.onload = function () {
-      askPost({
-        image: String(reader.result || ''),
-        jurisdiction: mode,
-        value: { invoice: amounts.value.invoice, freight: amounts.value.freight, insurance: amounts.value.insurance, currency: fx.base }
-      }, seq, true, null, marketGen);
-    };
-    reader.onerror = function () { invalidateMoney(L('ask_photo_fail', 'That file could not be read. Try another photograph.')); };
-    reader.readAsDataURL(file);
-  }
-
-  if (askPhotoBtn && askPhotoInput) {
-    askPhotoBtn.addEventListener('click', function () {
-      if (askPhotoHint) askPhotoHint.hidden = false;
-      askPhotoInput.click();
-    });
-    askPhotoInput.addEventListener('change', function () {
-      var f = askPhotoInput.files && askPhotoInput.files[0];
-      askPhotoInput.value = '';
-      askImage(f);
-    });
-  }
   /* A value typed after the line was read has to change the answer. Without
      this the page showed the rates and waited for a second press, which reads as
      a page that cannot give a total at all. */

@@ -1,7 +1,7 @@
 'use strict';
 /* ProCAD: a crown mesh you can rotate, measure, slice and take measurements
    out of. Everything is computed in the page from the triangles themselves;
-   units are millimetres, which is what an STL carries. */
+   STL has no unit metadata; this inspector treats file units as millimetres. */
 (function () {
   var t = window.atlasI18n() || {};
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
@@ -326,7 +326,7 @@
       desc.textContent = (h1 ? h1.textContent.trim() : 'ProCAD') + ': ' + what + '. ' +
         lab[0] + ' ' + n1(f.maxX - f.minX) + ' mm, ' + lab[1] + ' ' + n1(f.maxY - f.minY) + ' mm, ' +
         lab[2] + ' ' + n1(f.maxZ - f.minZ) + ' mm, ' + L('m4', 'Triangles') + ' ' + tr.length.toLocaleString(LOC) + ', ' +
-        (integ.open === 0 ? L('closed_yes', 'closed mesh') : L('closed_no', 'open edges, volume is approximate')) + '. ' +
+        meshStateWords(integ) + '. ' +
         (hintEl ? hintEl.textContent.trim() : '');
     }
     var badge = document.getElementById('pc-badge');

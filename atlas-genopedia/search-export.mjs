@@ -24,5 +24,6 @@ export function exportSequence({id,length,sequence}={}){
   const accession=/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$/;
   if(!accession.test(id??'')||typeof sequence!=='string'||!Number.isSafeInteger(length)||sequence.length!==length||length<1||length>20_000||!/^[A-Z]+$/.test(sequence))return null;
   const lines=sequence.match(/.{1,60}/g).join('\n');
-  return {sequence,fasta:`>${id}\n${lines}\n`,filename:`${id}.fasta`};
+  const sourceUrl=`https://www.uniprot.org/uniprotkb/${id}/entry`;
+  return {sequence,fasta:`>${id} source=${sourceUrl}\n${lines}\n`,filename:`${id}.fasta`};
 }

@@ -91,3 +91,13 @@ const suggested=await describeImage('data:image/jpeg;base64,'+jpeg.toString('bas
   return {response:'USB wall charger; USB device charging'};
 }}},{publicPhoto:true});
 assert.equal(suggested.description,'USB wall charger; USB device charging');
+
+// Keep exactly one photo chooser: the old control sent both the image and
+// the declared amounts directly to an endpoint that accepts text only.
+const pageBuilder=readFileSync(new URL('../scripts/build-atlas-pages.py',import.meta.url),'utf8');
+const estimateUI=readFileSync(new URL('../atlas-pages/customs.js',import.meta.url),'utf8');
+assert.doesNotMatch(pageBuilder,/id="cc-ask-photo(?:-btn|-hint)?"/);
+assert.doesNotMatch(estimateUI,/cc-ask-photo|\baskImage\s*\(|readAsDataURL\s*\(/);
+assert.match(pageBuilder,/\/site\/customs-photo\.js/);
+assert.match(UI,/fetch\('\/api\/customs\/photo'/);
+assert.doesNotMatch(UI,/\/api\/customs\/estimate/);

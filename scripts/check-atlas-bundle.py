@@ -149,7 +149,10 @@ with ZipFile(argv[1]) as bundle:
                 continue
             if ref.startswith(("http://", "https://", "//")):
                 host = ref.split("//", 1)[1].split("/", 1)[0]
-                must(host in SOURCE_HOSTS, "Unexpected external origin in %s: %s" % (page, ref))
+                official_visit_guide = (page in ("homzdoctor/visit-checklist.html", "ar/homzdoctor/visit-checklist.html")
+                                        and ref in parsed.links and ref not in parsed.refs
+                                        and ref == "https://www.nhs.uk/nhs-services/gps/what-to-ask-your-doctor/")
+                must(host in SOURCE_HOSTS or official_visit_guide, "Unexpected external origin in %s: %s" % (page, ref))
                 continue
             if ref.startswith("/"):
                 target = ref

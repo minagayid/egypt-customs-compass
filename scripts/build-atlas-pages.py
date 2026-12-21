@@ -284,11 +284,8 @@ def demo_customs(t, lang):
     <script src="/site/customs-photo.js?v={V}" defer></script>
     <div class="searchrow">
       <button class="btn" id="cc-ask-go" type="button">{t['ask_go']}</button>
-      <input type="file" id="cc-ask-photo" accept="image/*" hidden>
-      <button class="btn" id="cc-ask-photo-btn" type="button">{t['ask_photo']}</button>
     </div>
     <p class="hint" id="cc-ask-hint">{t['ask_hint']}</p>
-    <p class="hint" id="cc-ask-photo-hint" hidden>{t['ask_photo_hint']}</p>
     <div id="cc-answer" hidden>
       <p class="status" id="cc-answer-status" role="status" aria-live="polite"></p>
       <div id="cc-a-confirm" hidden>
@@ -1683,8 +1680,18 @@ def project_page(lang, p):
         hd_prefix = '/ar' if lang == 'ar' else ''
         # The app is English and Arabic only, so the reader is told before they
         # land there rather than after.
+        checklist = {
+            'en': 'Print a visit checklist', 'ar': 'اطبع ورقة التحضير للزيارة',
+            'de': 'Checkliste für den Arzttermin drucken (Englisch)',
+            'es': 'Imprimir la lista para la consulta (en inglés)',
+            'fr': 'Imprimer la fiche de consultation (en anglais)',
+            'hi': 'डॉक्टर से मुलाक़ात की सूची प्रिंट करें (अंग्रेज़ी में)',
+            'ru': 'Распечатать памятку к приёму (на английском)',
+            'zh-hans': '打印就诊准备清单（英语）'
+        }[lang]
         cta = (f'<div class="actions" style="margin-top:16px">'
-               f'<a class="btn" href="{hd_prefix}/homzdoctor/app/">{a1}</a>'
+               f'<a class="btn" href="{hd_prefix}/homzdoctor/visit-checklist.html">{checklist}</a>'
+               f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/app/">{a1}</a>'
                f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/clinic/">{a2}</a></div>'
                f'<p class="note-inline" style="margin-top:8px">{t["app_note"]}</p>')
     elif p['key'] == 'procad':
