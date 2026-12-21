@@ -68,11 +68,12 @@ export function validateConceptRequest(body) {
   return { items, field, query };
 }
 
-export function buildMessages({ items, field, query, sources }) {
+export function buildMessages({ items, field, query, sources, maxSourceChars }) {
   const byDoi = new Map(sources.map((s) => [s.doi, s]));
+  const cap = Number(maxSourceChars) > 0 ? Number(maxSourceChars) : MAX_SOURCE_CHARS;
   const docs = items.map((item, i) => {
     const doc = byDoi.get(item.doi) || { kind: 'none', text: '' };
-    const body = doc.text ? doc.text.slice(0, MAX_SOURCE_CHARS) : '(no open text was retrieved for this record)';
+    const body = doc.text ? doc.text.slice(0, cap) : '(no open text was retrieved for this record)';
     return `--- RECORD ${i + 1} id=${item.id}
 TITLE: ${item.title || '(title not supplied)'}
 TEXT SOURCE: ${doc.kind}${doc.via?.name ? ` via ${doc.via.name}` : ''}
@@ -198,30 +199,26 @@ export function elementSupported(element, recordText) {
    each concept must carry, and the reason each concept failed. A blind second
    attempt repeats the same mistake with different words. */
 export function buildRetryMessages({ items, field, query, sources, previousRaw, problems }) {
-  const base = buildMessages({ items, field, query, sources });
+  /* The repair is sent on a free tier, where a second full request can fill the
+     minute by itself. So it does not echo the rejected answer back (the problems
+     already name the exact phrase and record that failed) and it reads each
+     record at 900 characters instead of 1,500. What it keeps is everything the
+     answer has to be grounded in. */
+  const base = buildMessages({ items, field, query, sources, maxSourceChars: 900 });
   const ids = items.map((i) => i.id);
-  const previous = String(previousRaw || '').trim().slice(0, 6000);
   const asked = [
-    'Your previous answer was discarded. Here is exactly what you wrote:',
-    previous || '(nothing usable)',
-    '',
+    'The answer before this one was discarded. Write a new one; do not repeat it.',
     'What was wrong with it:',
     (problems && problems.length ? problems : ['the concepts did not cite the ticked records']).slice(0, 8).map((x) => '- ' + x).join('\n'),
     '',
     'Answer again, JSON only, same shape, with these fixes:',
     `Cite these records using these ids exactly: ${ids.join(', ')}.`,
-    'Every concept needs "basedOn" with at least one of those ids, and "takenFrom" with one entry per cited id, whose "element" is a phrase that appears in that record text (a part, a number, a material or a step you read there).',
-    'If a concept cannot name a real element from a record, drop that concept rather than invent one.',
-    'Every "element" has to be a phrase that literally appears in the text of the record it cites. If an element was rejected as not being in the record, replace it with words copied from that record, or drop that concept and write another.',
+    'Every concept needs "basedOn" with at least one of those ids, and "takenFrom" with one entry per cited id, whose "element" is a phrase that appears in that record text.',
+    'If a concept cannot name a real element from a record, drop that concept and write another.',
     'Every concept must serve the stated FIELD AND INTENT, not the records own topic.',
     `Write ${MAX_CONCEPTS} concepts that each cite at least one of those ids; the page keeps ${MIN_CONCEPTS}, so write the full ${MAX_CONCEPTS}.`,
   ].join('\n');
-  return [
-    base[0],
-    base[1],
-    { role: 'assistant', content: previous ? previous.slice(0, 6000) : '{"concepts":[]}' },
-    { role: 'user', content: asked },
-  ];
+  return [base[0], base[1], { role: 'user', content: asked }];
 }
 
 /** What a person can do about a refusal, in one sentence. */

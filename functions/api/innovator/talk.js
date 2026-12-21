@@ -11,7 +11,7 @@
 
 import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildReviseMessages, buildTalkMessages, parseCompose, parseTalk, validateTalk } from '../../_lib/innovator-talk.mjs';
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
-import { failureMessage, failureStatus, providerReady, runChain } from '../../_lib/innovator-provider.mjs';
+import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, runChain } from '../../_lib/innovator-provider.mjs';
 
 const MAX_BODY = 65536;
 /* One provider's slot. Two providers, so a turn can take up to twice this. */
@@ -101,6 +101,8 @@ export const onRequestPost = async ({ request, env }) => {
       state: 'all_models_failed',
       providers: chain.providers,
       attempts: chain.attempts,
+      reason: failureReason(chain),
+      retryAfterSeconds: failureRetryAfter(chain),
       message: failureMessage(chain),
     }, failureStatus(chain));
   }

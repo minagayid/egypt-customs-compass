@@ -32,13 +32,37 @@ const WORKERS = {
 const MIN_KEY = 10;
 
 export class ProviderError extends Error {
-  constructor(state, detail, provider, model) {
+  constructor(state, detail, provider, model, extra = {}) {
     super(detail || state);
     this.state = state;
     this.detail = String(detail || '').slice(0, 200);
     this.provider = provider || null;
     this.model = model || null;
+    /* How long the provider itself says to wait, so a per-minute limit is a
+       pause to honour rather than a failure to hand back to the person. */
+    this.retryAfterMs = Number(extra.retryAfterMs) > 0 ? Number(extra.retryAfterMs) : 0;
+    this.tokens = extra.tokens || null;
   }
+}
+
+/** The wait a provider asked for, in ms, from retry-after or Groq's reset hint. */
+function retryAfterFrom(headers) {
+  if (!headers || typeof headers.get !== 'function') return 0;
+  const after = headers.get('retry-after');
+  if (after) {
+    const secs = Number(after);
+    if (Number.isFinite(secs) && secs > 0) return Math.min(secs * 1000, 60000);
+  }
+  const reset = headers.get('x-ratelimit-reset-tokens') || headers.get('x-ratelimit-reset-requests');
+  if (reset) {
+    /* Groq prints this as 7.2s, 1m2.4s or 480ms. */
+    const m = String(reset).trim().match(/^(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?$/);
+    if (m && (m[1] || m[2] || m[3])) {
+      const ms = (Number(m[1] || 0) * 60000) + (Number(m[2] || 0) * 1000) + Number(m[3] || 0);
+      if (ms > 0) return Math.min(ms, 60000);
+    }
+  }
+  return 0;
 }
 
 export function groqReady(env) {
@@ -71,6 +95,16 @@ function textOf(messages) {
 /** Groq's json_object mode rejects a request whose messages never say JSON. */
 function asksForJson(messages) {
   return /json/i.test(textOf(messages));
+}
+
+/** The provider's own token count, kept so a spend can be measured, not guessed. */
+function tokensFrom(usage) {
+  if (!usage || typeof usage !== 'object') return null;
+  const prompt = Number(usage.prompt_tokens) || 0;
+  const completion = Number(usage.completion_tokens) || 0;
+  const total = Number(usage.total_tokens) || (prompt + completion);
+  if (!total) return null;
+  return { in: prompt, out: completion, total };
 }
 
 function classify(status, body, headers) {
@@ -116,7 +150,9 @@ async function callGroq(env, messages, options) {
       if (state === 'bad_request' && format && !options.retriedWithoutFormat) {
         return callGroq(env, messages, { ...options, jsonMode: false, retriedWithoutFormat: true });
       }
-      throw new ProviderError(state, detail, GROQ.name, GROQ.model);
+      throw new ProviderError(state, detail, GROQ.name, GROQ.model, {
+        retryAfterMs: state === 'rate' ? retryAfterFrom(response.headers) : 0,
+      });
     }
     const payload = await response.json().catch(() => null);
     const content = payload && payload.choices && payload.choices[0] && payload.choices[0].message
@@ -124,7 +160,7 @@ async function callGroq(env, messages, options) {
     if (typeof content !== 'string' || !content.trim()) {
       throw new ProviderError('empty', 'the provider returned no text', GROQ.name, GROQ.model);
     }
-    return { content, provider: GROQ.name, model: GROQ.model };
+    return { content, provider: GROQ.name, model: GROQ.model, tokens: tokensFrom(payload && payload.usage) };
   } finally {
     clearTimeout(timer);
   }
@@ -150,7 +186,7 @@ async function callWorkers(env, messages, options) {
     const raw = out && (out.response !== undefined ? out.response : out.result);
     const content = typeof raw === 'string' ? raw : (raw && typeof raw === 'object' ? JSON.stringify(raw) : '');
     if (!String(content).trim()) throw new ProviderError('empty', 'the binding returned no text', WORKERS.name, WORKERS.model);
-    return { content, provider: WORKERS.name, model: WORKERS.model };
+    return { content, provider: WORKERS.name, model: WORKERS.model, tokens: tokensFrom(out && out.usage) };
   } catch (error) {
     if (error instanceof ProviderError) throw error;
     const detail = String((error && (error.message || error)) || error).slice(0, 200);
@@ -193,57 +229,123 @@ export async function runChain(env, messages, options = {}) {
       error: new ProviderError('unconfigured', 'no model provider key is set on this deployment and the Workers AI binding is not bound', null, null),
     };
   }
-  const budget = options.budgetMs || 85000;
-  const firstMs = options.firstMs || 45000;
-  let first = true;
-  for (const provider of order) {
-    const left = budget - (Date.now() - started);
-    const cap = Math.min(first ? firstMs : (options.nextMs || firstMs), left);
-    first = false;
-    const model = provider === GROQ.name ? GROQ.model : WORKERS.model;
-    if (cap < 5000) {
-      attempts.push({ provider, model, state: 'skipped_budget', detail: 'no time left in the request budget', ms: 0 });
-      continue;
-    }
-    const t0 = Date.now();
-    try {
-      const out = await callOne(provider, env, messages, { ...options, timeoutMs: cap });
-      const ms = Date.now() - t0;
-      const judged = typeof options.judge === 'function' ? options.judge(out.content) : { accept: true };
-      if (judged && judged.accept) {
-        attempts.push({ provider, model, state: judged.stop ? (judged.note || 'guard_rejected') : 'answered', detail: '', ms });
-        return { ok: true, content: out.content, provider, model, attempts, providers: ready, value: judged.value, stopped: Boolean(judged.stop), ms };
+  const budget = options.budgetMs || 45000;
+  const firstMs = options.firstMs || 22000;
+  const nextMs = options.nextMs || firstMs;
+  /* A per-minute limit is a pause, not a wall. When the provider says how long
+     to wait, the chain waits that long once and asks the same provider again,
+     instead of spending the person's minute on a fallback that is also out. */
+  const RATE_WAIT_CAP_MS = 20000;
+  /* Not unref'd: this timer is the whole point of the pause, so the request must
+     stay alive for it (a test runner would otherwise end the process first). */
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /* One pass over the providers. Returns the success object, or null when every
+     provider in this pass failed. */
+  const onePass = async (caps) => {
+    let first = true;
+    for (const provider of order) {
+      const model = provider === GROQ.name ? GROQ.model : WORKERS.model;
+      for (let round = 0; round < 2; round += 1) {
+        const left = budget - (Date.now() - started);
+        const cap = Math.min(first ? caps.first : caps.next, left);
+        first = false;
+        if (cap < 4000) {
+          attempts.push({ provider, model, state: 'skipped_budget', detail: 'no time left in the request budget', ms: 0 });
+          break;
+        }
+        const t0 = Date.now();
+        try {
+          const out = await callOne(provider, env, messages, { ...options, timeoutMs: cap });
+          const ms = Date.now() - t0;
+          const judged = typeof options.judge === 'function' ? options.judge(out.content) : { accept: true };
+          const tokens = out.tokens || null;
+          if (judged && judged.accept) {
+            attempts.push({ provider, model, state: judged.stop ? (judged.note || 'guard_rejected') : 'answered', detail: '', ms, tokens });
+            return { ok: true, content: out.content, provider, model, attempts, providers: ready, value: judged.value, stopped: Boolean(judged.stop), ms };
+          }
+          attempts.push({ provider, model, state: (judged && judged.note) || 'no_answer', detail: '', ms, tokens });
+          break;
+        } catch (error) {
+          const state = (error && error.state) || 'failed';
+          const detail = String((error && (error.detail || error.message)) || error).slice(0, 200);
+          const ms = Date.now() - t0;
+          const asked = Number(error && error.retryAfterMs) || 0;
+          const pause = Math.min(asked || 6000, RATE_WAIT_CAP_MS);
+          const afterPause = budget - (Date.now() - started) - pause;
+          if (state === 'rate' && round === 0 && options.rateRetry !== false && afterPause > 4000) {
+            attempts.push({ provider, model, state: 'rate_wait', detail: detail + ' (waited ' + pause + ' ms and asked again)', ms, waitedMs: pause });
+            await wait(pause);
+            continue;
+          }
+          attempts.push({ provider, model, state, detail, ms, ...(asked ? { retryAfterMs: asked } : {}) });
+          break;
+        }
       }
-      attempts.push({ provider, model, state: (judged && judged.note) || 'no_answer', detail: '', ms });
-      continue;
-    } catch (error) {
-      const state = (error && error.state) || 'failed';
-      const detail = String((error && (error.detail || error.message)) || error).slice(0, 200);
-      attempts.push({ provider, model, state, detail, ms: Date.now() - t0 });
-      continue;
     }
-  }
+    return null;
+  };
+
+  const done = await onePass({ first: firstMs, next: nextMs });
+  if (done) return done;
+  /* A first pass that died fast is worth one more inside the same request: a
+     person should not have to press the button twice because a provider blipped.
+     A spent daily allowance is the one failure a second pass cannot fix, so it is
+     not tried. */
   const states = attempts.map((a) => a.state);
-  const onlyAllowance = states.length > 0 && states.every((s) => s === 'quota' || s === 'rate');
-  return { ok: false, attempts, providers: ready, error: new ProviderError(onlyAllowance ? 'quota' : 'failed', states.join(','), null, null) };
+  const hopeless = states.length > 0 && states.every((s) => s === 'quota');
+  const left = budget - (Date.now() - started);
+  if (options.secondPass !== false && !hopeless && left > 12000) {
+    const again = await onePass({ first: Math.min(10000, left), next: Math.min(10000, left) });
+    if (again) return again;
+  }
+  const all = attempts.map((a) => a.state);
+  const onlyAllowance = all.length > 0 && all.every((s) => s === 'quota' || s === 'rate' || s === 'rate_wait');
+  return { ok: false, attempts, providers: ready, error: new ProviderError(onlyAllowance ? 'quota' : 'failed', all.join(','), null, null) };
+}
+
+/** A short code for why the chain failed, so a page can pick its own sentence. */
+export function failureReason(result) {
+  const states = (result.attempts || []).map((a) => a.state);
+  if (!states.length) return 'unconfigured';
+  if (states.includes('key')) return 'key';
+  const busy = states.some((s) => s === 'rate' || s === 'rate_wait');
+  const spent = states.some((s) => s === 'quota');
+  if (busy && !spent) return 'busy';
+  if (spent && !busy) return 'quota';
+  if (busy && spent) return 'busy_then_quota';
+  if (states.every((s) => s === 'timeout')) return 'timeout';
+  return 'failed';
 }
 
 /** A sentence that names the reason, so a failure is not four dead models. */
 export function failureMessage(result) {
   const states = (result.attempts || []).map((a) => a.state);
   if (!states.length) return 'No model provider is configured on this deployment, so nothing was written.';
-  if (states.every((s) => s === 'quota' || s === 'rate')) {
-    return 'The free model allowance for today is used up, so nothing was written. It resets at 00:00 UTC.';
-  }
+  const busy = states.filter((s) => s === 'rate' || s === 'rate_wait').length;
+  const spent = states.filter((s) => s === 'quota').length;
   if (states.includes('key')) return 'The model provider refused this deployment\'s key, so nothing was written.';
   if (states.every((s) => s === 'timeout')) return 'Nothing answered in time, so nothing was written.';
-  if (states.includes('quota')) return 'The free model allowance ran out and the other provider did not answer, so nothing was written. It resets at 00:00 UTC.';
+  /* A per-minute limit clears in under a minute and a daily one clears at
+     midnight UTC. Telling someone their day is over when it is forty seconds
+     is how a person stops trying, so the two never share a sentence. */
+  if (busy && spent) return 'The model was busy for the moment and today\'s free allowance is used up, so nothing was written. Run it again in a minute, and the other provider is back after 00:00 UTC.';
+  if (busy) return 'The model is busy for the moment, so nothing was written. Run it again in a minute.';
+  if (spent) return 'The free allowance for today is used up, so nothing was written. It resets at 00:00 UTC.';
   return 'The model call failed, so nothing was written.';
 }
 
-/** The status a failed chain should answer with: 429 for allowance, else 502. */
+/** The status a failed chain should answer with: 429 for a pause, else 502. */
 export function failureStatus(result) {
   const states = (result.attempts || []).map((a) => a.state);
-  if (states.length && states.every((s) => s === 'quota' || s === 'rate')) return 429;
+  if (states.length && states.every((s) => s === 'quota' || s === 'rate' || s === 'rate_wait')) return 429;
   return 502;
+}
+
+/** Seconds to put in a retry-after, when the reason is a pause rather than a day. */
+export function failureRetryAfter(result) {
+  const states = (result.attempts || []).map((a) => a.state);
+  if (!states.length) return null;
+  if (states.every((s) => s === 'rate' || s === 'rate_wait')) return 60;
+  return null;
 }

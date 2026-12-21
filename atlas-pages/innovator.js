@@ -1248,12 +1248,22 @@
            did not answer in time, the model answered with something unusable. Telling them
            apart is the difference between "ask again" and "this will never work here". */
         if (data.error === 'model_failed') {
-          say(ccStatus, data.state === 'timeout'
-            ? L('cc_model_timeout', 'The model did not answer in time, so nothing was written. Your records are still ticked; run it again.')
-            /* Name the provider that failed. "The model failed" tells a reader nothing
-               about what happened, and the page names the model it uses elsewhere. */
-            : fmt(L('cc_model_failed_named', '{p} did not write the concepts, so nothing was shown. Run it again, or read what it answered in the notice above.'),
-              { p: [data.provider, data.model].filter(Boolean).join(' ') || L('cc_model_unknown', 'the model') }), 'error');
+          /* The reason the server sent decides the sentence. A busy model clears in
+             a minute and a spent allowance clears at midnight UTC, so telling
+             someone to wait until tomorrow when the answer is forty seconds away
+             is how a person stops trying. */
+          say(ccStatus, data.reason === 'busy'
+            ? L('cc_model_busy', 'The model is busy for a moment, so nothing was written. Your records are still ticked; run it again in a minute.')
+            : data.reason === 'busy_then_quota'
+              ? L('cc_model_busy_quota', 'The model was busy for the moment and today\'s free allowance is used up, so nothing was written. Run it again in a minute, or later today after midnight UTC.')
+              : data.reason === 'quota'
+                ? L('cc_model_quota', 'The free model allowance for today is used up, so nothing was written. It comes back after midnight UTC.')
+                : data.state === 'timeout'
+                  ? L('cc_model_timeout', 'The model did not answer in time, so nothing was written. Your records are still ticked; run it again.')
+                  /* Name the provider that failed. "The model failed" tells a reader nothing
+                     about what happened, and the page names the model it uses elsewhere. */
+                  : fmt(L('cc_model_failed_named', '{p} did not write the concepts, so nothing was shown. Run it again, or read what it answered in the notice above.'),
+                    { p: [data.provider, data.model].filter(Boolean).join(' ') || L('cc_model_unknown', 'the model') }), 'error');
           return;
         }
         if (data.reason === 'no_open_text') { say(ccStatus, L('cc_no_text', 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.'), 'warn'); return; }

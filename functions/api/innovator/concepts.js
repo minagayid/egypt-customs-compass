@@ -14,7 +14,7 @@
  */
 
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
-import { failureMessage, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
+import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 import {
   buildMessages, buildRetryMessages, conceptResult, parseConcepts, partialMessage, refusalMessage,
   validateConceptRequest,
@@ -25,11 +25,15 @@ const MAX_BODY = 6144;
    it and an 18 s cap guaranteed a timeout for every model strong enough to do the
    job. The fallbacks share what is left of the request budget instead of each
    holding a slice of their own. */
-const FIRST_MODEL_MS = 45000;
-const FALLBACK_MS = 25000;
-const CHAIN_BUDGET_MS = 85000;
+/* Groq answers these in 2.5-5 s, so 22 s is four times the margin; a provider
+   that has not answered by then is not going to save this attempt. */
+const FIRST_MODEL_MS = 22000;
+const FALLBACK_MS = 15000;
+/* 45 s, not 85: an 86-second first attempt is one an audience has already
+   given up on. Failing fast and saying why beats a slow silence. */
+const CHAIN_BUDGET_MS = 45000;
 /* One repair, on the provider that answered, inside what is left of the request. */
-const REPAIR_MS = 25000;
+const REPAIR_MS = 15000;
 const response = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -120,6 +124,7 @@ export const onRequestPost = async ({ request, env }) => {
     nextMs: FALLBACK_MS,
     budgetMs: CHAIN_BUDGET_MS,
     jsonMode: true,
+    secondPass: true,
     judge: (text) => {
       const tried = parseConcepts(text, allowedIds, texts);
       if ((tried.concepts || []).length) return { accept: true, value: tried };
@@ -139,6 +144,8 @@ export const onRequestPost = async ({ request, env }) => {
       provider: chain.providers.join(' then ') || 'none',
       providers: chain.providers,
       attempts,
+      reason: failureReason(chain),
+      retryAfterSeconds: failureRetryAfter(chain),
       message: failureMessage(chain),
       sources: conceptResult({ ok: false, reason: 'model_failed', concepts: [], dropped: [] }, sources).sources,
     }, failureStatus(chain));
