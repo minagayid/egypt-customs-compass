@@ -122,7 +122,11 @@ export function openAlexUrl({ query, from, to, page, perPage, sort, type }) {
     search: query,
     per_page: String(perPage),
     page: String(page),
-    select: 'id,doi,display_name,publication_date,type,cited_by_count,primary_location,best_oa_location',
+    /* abstract_inverted_index is the only abstract OpenAlex gives away without a
+       key, and it is the difference between a row a person can judge and a row
+       that is just a title. Crossref carries an abstract on about one record in
+       four; OpenAlex carries one on nearly all of them. */
+    select: 'id,doi,display_name,publication_date,type,cited_by_count,primary_location,best_oa_location,abstract_inverted_index',
   });
   if (filters.length) url.searchParams.set('filter', filters.join(','));
   if (sort === 'new') url.searchParams.set('sort', 'publication_date:desc');
@@ -219,6 +223,21 @@ function crossrefRow(item) {
   };
 }
 
+/* OpenAlex stores an abstract as a word-to-positions map. Putting it back in
+   order is the only way to read it; without this the row shows a title and no
+   abstract even though the source had one. */
+function rebuildAbstract(index) {
+  if (!index || typeof index !== 'object') return '';
+  const slots = [];
+  for (const [word, positions] of Object.entries(index)) {
+    for (const at of asArray(positions)) {
+      if (Number.isInteger(at) && at >= 0) slots[at] = word;
+    }
+  }
+  if (!slots.length) return '';
+  return text(slots.filter((w) => typeof w === 'string').join(' '));
+}
+
 function openAlexRow(item) {
   const doi = normalizeDoi(item?.doi);
   const title = text(item?.display_name);
@@ -241,7 +260,7 @@ function openAlexRow(item) {
     authorCount: authors.length,
     authorList: authors.slice(0, 20),
     cited: Number(item?.cited_by_count || 0),
-    abstract: '',
+    abstract: rebuildAbstract(item?.abstract_inverted_index).slice(0, 1200),
     url: doiUrl(doi),
     oa: oa && (oa.pdf_url || oa.landing_page_url)
       ? { url: String(oa.pdf_url || oa.landing_page_url), license: oa.license || '', version: oa.version || '' }

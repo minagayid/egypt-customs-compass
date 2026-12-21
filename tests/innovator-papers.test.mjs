@@ -456,3 +456,26 @@ test('date uncertainty goes last and partial display dates remain unchanged', ()
   assert.deepEqual(rows.map(x=>x.date),['','2099','2024-02','2024-02-15','2024-03-01','2024']);
   assert.equal(orderLoadedPapers(rows,'rel'),rows);
 });
+
+test('an OpenAlex abstract is rebuilt from its inverted index, so the row is judgeable', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const oa = {
+    meta: { count: 1 },
+    results: [{
+      id: 'https://openalex.org/W1', doi: 'https://doi.org/10.1000/oa1', display_name: 'Panel soiling',
+      publication_date: '2024-03-01', type: 'article', cited_by_count: 3,
+      primary_location: { source: { display_name: 'Solar Energy' } },
+      authorships: [{ author: { display_name: 'Hassan' } }],
+      abstract_inverted_index: { Dust: [0], cuts: [1], output: [2], 'by': [3], a: [4], fifth: [5] },
+      best_oa_location: null,
+    }],
+  };
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') return json(oa);
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  });
+  assert.equal(data.rows.length, 1);
+  assert.equal(data.rows[0].abstract, 'Dust cuts output by a fifth');
+});
