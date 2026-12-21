@@ -80,3 +80,14 @@ console.log('UI: 8 locale explicit-read, no-estimate, editable review and copy a
 const estimateResult=await estimate({request:new Request(base+'/api/customs/estimate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'image',image:'fake'})}),env:{}});
 assert.equal(estimateResult.status,422);
 assert.equal((await estimateResult.json()).error.code,'review_photo_first');
+
+const {describeImage}=await import('../lib/customs/vision.mjs');
+const suggested=await describeImage('data:image/jpeg;base64,'+jpeg.toString('base64'),{AI:{run:async (model, input)=>{
+  assert.equal(model,'@cf/meta/llama-3.2-11b-vision-instruct');
+  assert.equal(input.max_tokens,56);
+  assert.equal(input.temperature,0.1);
+  assert.match(input.prompt,/Do not guess/);
+  assert.match(input.prompt,/not a product/);
+  return {response:'USB wall charger; USB device charging'};
+}}},{publicPhoto:true});
+assert.equal(suggested.description,'USB wall charger; USB device charging');
