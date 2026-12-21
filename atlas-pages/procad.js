@@ -239,13 +239,26 @@
              width: loops.length ? maxX - minX : 0, depth: loops.length ? maxZ - minZ : 0 };
   }
 
+  /* The rule for every length on this page: it never asserts millimetres unless the file
+     declares them. STL and OBJ carry no unit, so a number here is in model units and the page
+     says so - "we assumed your file was in millimetres" is the assumption a technician must not
+     inherit silently. A file that does declare millimetres behaves as it did before. */
+  var unitKnown = false;
+  function hideStaticUnits() {
+    for (var id of ['pc-mm-w', 'pc-mm-h', 'pc-mm-d', 'pc-vol-unit', 'pc-area-unit']) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = !unitKnown || (el.getAttribute('data-withheld') === '1');
+    }
+  }
+
+  var mm = function (v) { return n1(v) + (unitKnown ? ' mm' : ''); };
   var sliceFrac = 0.5, sliceOn = true, lastSlice = null;
   function paintSlice() {
     if (!state.height) { put('pc-slice-area', '–'); put('pc-slice-perim', '–'); put('pc-slice-h', '–'); return; }
     var hmm = state.height * sliceFrac;
     var res = sliceAt(state.minY + hmm);
     lastSlice = { h: hmm, area: res.area, perimeter: res.perimeter, loops: res.loops.length, width: res.width, depth: res.depth };
-    put('pc-slice-h', n1(hmm) + ' mm');
+    put('pc-slice-h', mm(hmm));
     put('pc-slice-area', n1(res.area));
     put('pc-slice-perim', n1(res.perimeter));
     put('pc-slice-wd', res.loops.length ? n1(res.width) + ' × ' + n1(res.depth) : '–');
@@ -256,7 +269,7 @@
          in reading order without touching the Arabic around them. */
       badge.textContent = L('section_at', 'section at') + ' ';
       var bdi = document.createElement('bdi');
-      bdi.textContent = n1(hmm) + ' mm';
+      bdi.textContent = mm(hmm);
       badge.appendChild(bdi);
       if (state.sliceNote) badge.appendChild(document.createTextNode(' \u00b7 ' + state.sliceNote));
     }
@@ -305,9 +318,9 @@
     put('pc-vol', integ.valid ? n0(m.vol) : L('vol_withheld', 'withheld'));
     put('pc-area', integ.valid ? n0(m.area) : L('vol_withheld', 'withheld'));
     var volUnit = document.getElementById('pc-vol-unit');
-    if (volUnit) volUnit.hidden = !integ.valid;   /* "withheld mm³" is not a measurement */
+    if (volUnit) volUnit.hidden = !integ.valid || !unitKnown;   /* "withheld mm³" is not a measurement */
     var areaUnit = document.getElementById('pc-area-unit');
-    if (areaUnit) areaUnit.hidden = !integ.valid;
+    if (areaUnit) areaUnit.hidden = !integ.valid || !unitKnown;
     var closedEl = document.getElementById('pc-closed');
     if (closedEl) {
       closedEl.textContent = meshStateWords(integ);
@@ -324,13 +337,15 @@
       var hintEl = document.getElementById('pc-hint') || document.querySelector('.tool p.status:last-of-type');
       var h1 = document.querySelector('h1');
       desc.textContent = (h1 ? h1.textContent.trim() : 'ProCAD') + ': ' + what + '. ' +
-        lab[0] + ' ' + n1(f.maxX - f.minX) + ' mm, ' + lab[1] + ' ' + n1(f.maxY - f.minY) + ' mm, ' +
-        lab[2] + ' ' + n1(f.maxZ - f.minZ) + ' mm, ' + L('m4', 'Triangles') + ' ' + tr.length.toLocaleString(LOC) + ', ' +
+        lab[0] + ' ' + n1(f.maxX - f.minX) + ', ' + lab[1] + ' ' + n1(f.maxY - f.minY) + ', ' +
+        lab[2] + ' ' + n1(f.maxZ - f.minZ) + '. Model units, not millimetres; this model carries no absolute size. ' +
+        L('m4', 'Triangles') + ' ' + tr.length.toLocaleString(LOC) + ', ' +
         meshStateWords(integ) + '. ' +
         (hintEl ? hintEl.textContent.trim() : '');
     }
     var badge = document.getElementById('pc-badge');
     if (badge) badge.textContent = (name && name !== 'example') ? name : (badge.getAttribute('data-example') || '');
+    hideStaticUnits();
     paintSlice();
   }
   apply(verts, tris, 'example', exampleRim);
@@ -418,7 +433,9 @@
       ctx2.strokeStyle = accent; ctx2.lineWidth = 2; ctx2.stroke();
     });
     var bar = 10 * sc;
-    if (bar < W2 - 2 * pad) {
+    /* A bar drawn to a length nobody can verify is worse than no bar: without a declared unit
+       the section is relative and the scale bar is not drawn at all. */
+    if (unitKnown && bar < W2 - 2 * pad) {
       var bx = pad, by = H2 - 40;
       ctx2.strokeStyle = accent; ctx2.lineWidth = 3;
       ctx2.beginPath(); ctx2.moveTo(bx, by); ctx2.lineTo(bx + bar, by); ctx2.stroke();
@@ -515,7 +532,7 @@
     }).join(' ');
     var vb = (minX - pad).toFixed(4) + ' ' + (-maxZ - pad).toFixed(4) + ' ' + w.toFixed(4) + ' ' + h.toFixed(4);
     return '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(3) + 'mm" height="' + h.toFixed(3) + 'mm" viewBox="' + vb + '">\n' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(3) + (unitKnown ? 'mm' : '') + '" height="' + h.toFixed(3) + (unitKnown ? 'mm' : '') + '" viewBox="' + vb + '">\n' +
       '<title>' + L('svg_title', 'ProCAD section') + ' ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name) + '</title>\n' +
       '<desc>' + L('svg_desc', 'Outline of the cut, 1 mm = 1 unit, seen from above.') + '</desc>\n' +
       '<path d="' + d + '" fill="none" stroke="#0f6b52" stroke-width="0.1"/>\n' +

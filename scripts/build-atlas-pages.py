@@ -235,9 +235,9 @@ def demo_procad(t):
     <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
   </div>
   <ul class="stats">
-    <li><b><span id="pc-w">–</span> mm</b><span>{t['m1']}</span></li>
-    <li><b><span id="pc-h">–</span> mm</b><span>{t['m2']}</span></li>
-    <li><b><span id="pc-d">–</span> mm</b><span>{t['m3']}</span></li>
+    <li><b><span id="pc-w">–</span><span id="pc-mm-w"> mm</span></b><span>{t['m1']}</span></li>
+    <li><b><span id="pc-h">–</span><span id="pc-mm-h"> mm</span></b><span>{t['m2']}</span></li>
+    <li><b><span id="pc-d">–</span><span id="pc-mm-d"> mm</span></b><span>{t['m3']}</span></li>
   </ul>
   <div class="actions" style="margin-top:12px">
     <button class="btn small" id="pc-export" type="button">{t['export']}</button>
