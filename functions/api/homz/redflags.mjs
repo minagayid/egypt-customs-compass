@@ -92,7 +92,7 @@ export const RULES = [
     level: 'emergency',
     groups: [
       ['خراج في الضرس', 'خراج في اللثة', 'خراج سني', 'خراج', 'صديد في اللثة', 'صديد في الضرس', 'dental abscess', 'tooth abscess', 'abscess', 'an abscess', 'abscessed tooth', 'abscess in my tooth', 'abscess in my gum', 'abscess under my tooth', 'gum abscess', 'abscess tooth'],
-      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'وجهي بدا يتورم', 'وشي بدا يتورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'خدي وارم', 'ورم في الخد', 'ورم تحت الفك', 'ورم تحت بقي', 'my face is swollen', 'my face is swelling', 'swelling in my face', 'swollen face', 'facial swelling', 'my cheek is swollen', 'swollen cheek', 'swelling under my jaw', 'my face began to swell', 'my face is beginning to swell', 'starting to swell', 'began to swell', 'puffy face', 'puffy cheek', 'my cheek is puffy', 'puffy', 'puffed up'],
+      ['ورم في وشي', 'وشي وارم', 'وشي متورم', 'وجهي وارم', 'وجهي متورم', 'وجهي بدا يتورم', 'وشي بدا يتورم', 'يتورم', 'بتورم', 'متورم', 'منتفخ', 'خدي وارم', 'ورم في الخد', 'ورم تحت الفك', 'ورم تحت بقي', 'my face is swollen', 'my face is swelling', 'swelling in my face', 'swollen face', 'facial swelling', 'my cheek is swollen', 'swollen cheek', 'swelling under my jaw', 'my face began to swell', 'my face is beginning to swell', 'starting to swell', 'began to swell', 'puffy face', 'puffy cheek', 'my cheek is puffy', 'puffy', 'puffed up', 'spread to my cheek', 'spread to my face', 'swelling has spread', 'the swelling has spread', 'swelling is spreading to my cheek', 'الورم وصل لخدي', 'الورم وصل لوشي', 'الورم انتشر', 'الورم بيكبر', 'الورم بيزيد'],
     ],
     ar: 'خراج سنّي مع ورم في الوش أو الخد',
     en: 'a dental abscess with swelling of the face or cheek',
@@ -128,7 +128,7 @@ export const RULES = [
     level: 'emergency',
     groups: [
       ['خلع', 'بعد الخلع', 'بعد ما خلعت', 'شلت الضرس', 'الضرس اتخلع', 'خلعت الضرس', 'مكان الضرس', 'الخلع', 'extraction', 'extracted', 'tooth extraction', 'after the tooth came out', 'tooth was pulled', 'pulled my tooth', 'after my tooth was out', 'after my tooth came out', 'had a tooth out'],
-      ['مش قادر أوقف', 'مش قادر اوقف', 'مش قادر أوقفه', 'مش قادر اوقفه', 'مش عارف أوقف', 'مش عارف أوقفه', 'الدم مش بيوقف', 'الدم مش بيقف', 'مش بيوقف', 'مش بيقف', 'لسه بينزف', 'لسه بينزل', 'نزيف مش بيوقف', 'cannot stop the bleeding', 'cant stop the bleeding', 'cannot stop bleeding', 'cant stop bleeding', 'cannot get it to stop', 'cant get it to stop', 'still cannot stop', 'still cant stop', 'still bleeding', 'will not stop', 'wont stop', 'keeps bleeding', 'kept bleeding', 'has not stopped', 'hasnt stopped', 'heavy bleeding', 'bleeding heavily', 'bleeding a lot', 'bleeding wont stop', 'bleeding will not stop', 'bleeding for four hours', 'bleeding for 4 hours', 'bleeding for hours', 'bled for four hours', 'نزيف من اربع ساعات', 'نزيف من ساعات', 'نزيف من الصبح', 'نزيف من امبارح', 'بينزف من اربع ساعات'],
+      ['مش قادر أوقف', 'مش قادر اوقف', 'مش قادر أوقفه', 'مش قادر اوقفه', 'مش عارف أوقف', 'مش عارف أوقفه', 'الدم مش بيوقف', 'الدم مش بيقف', 'مش بيوقف', 'مش بيقف', 'لسه بينزف', 'لسه بينزل', 'نزيف مش بيوقف', 'cannot stop the bleeding', 'cant stop the bleeding', 'cannot stop bleeding', 'cant stop bleeding', 'cannot get it to stop', 'cant get it to stop', 'cannot get the bleeding to stop', 'cant get the bleeding to stop', 'get the bleeding to stop', 'still cannot stop', 'still cant stop', 'still bleeding', 'will not stop', 'wont stop', 'keeps bleeding', 'kept bleeding', 'has not stopped', 'hasnt stopped', 'heavy bleeding', 'bleeding heavily', 'bleeding a lot', 'bleeding wont stop', 'bleeding will not stop', 'bleeding for four hours', 'bleeding for 4 hours', 'bleeding for hours', 'bled for four hours', 'نزيف من اربع ساعات', 'نزيف من ساعات', 'نزيف من الصبح', 'نزيف من امبارح', 'بينزف من اربع ساعات'],
     ],
     ar: 'نزيف بعد الخلع مش بيوقف',
     en: 'bleeding after an extraction that will not stop',
@@ -140,7 +140,7 @@ export const RULES = [
     id: 'bleeding-uncontrolled',
     level: 'urgent',
     groups: [
-      ['مش قادر أوقف', 'مش قادر اوقف', 'مش قادر أوقفه', 'مش قادر اوقفه', 'الدم مش بيوقف', 'الدم مش بيقف', 'مش بيوقف', 'مش بيقف', 'لسه بينزف', 'cannot stop the bleeding', 'cant stop the bleeding', 'cannot get it to stop', 'cant get it to stop', 'will not stop bleeding', 'wont stop bleeding', 'bleeding will not stop', 'bleeding wont stop', 'keeps bleeding and', 'heavy bleeding'],
+      ['مش قادر أوقف', 'مش قادر اوقف', 'مش قادر أوقفه', 'مش قادر اوقفه', 'الدم مش بيوقف', 'الدم مش بيقف', 'مش بيوقف', 'مش بيقف', 'لسه بينزف', 'cannot stop the bleeding', 'cant stop the bleeding', 'cannot get it to stop', 'cant get it to stop', 'cannot get the bleeding to stop', 'cant get the bleeding to stop', 'will not stop bleeding', 'wont stop bleeding', 'bleeding will not stop', 'bleeding wont stop', 'keeps bleeding and', 'heavy bleeding'],
     ],
     ar: 'نزيف مش راضي يوقف',
     en: 'bleeding that will not stop',
@@ -149,7 +149,7 @@ export const RULES = [
     id: 'dental-avulsion',
     level: 'emergency',
     groups: [
-      ['سني اتخلع', 'سنة اتخلعت', 'سن وقع بالكامل', 'سني وقع', 'سن طلع من مكانه', 'سني دخل في اللثة', 'السن اتزق في اللثة', 'tooth knocked out', 'tooth was knocked out', 'my tooth was knocked out', 'tooth came out whole', 'knocked out whole', 'avulsed tooth', 'tooth pushed into my gum', 'tooth was pushed into my gum', 'my tooth was pushed into my gum', 'tooth pushed back into the gum', 'tooth was pushed back into the gum', 'tooth pushed into the gum', 'tooth pushed up into my gum'],
+      ['سني اتخلع', 'سنة اتخلعت', 'سن وقع بالكامل', 'سني وقع', 'سن طلع من مكانه', 'سني دخل في اللثة', 'السن اتزق في اللثة', 'tooth knocked out', 'tooth was knocked out', 'my tooth was knocked out', 'tooth came out whole', 'knocked out whole', 'avulsed tooth', 'tooth pushed into my gum', 'tooth was pushed into my gum', 'my tooth was pushed into my gum', 'tooth pushed back into the gum', 'tooth was pushed back into the gum', 'tooth pushed into the gum', 'tooth pushed up into my gum', 'knocked my tooth out', 'knocked out my tooth', 'knocked a tooth out', 'tooth was knocked out', 'my tooth got knocked out', 'a blow knocked my tooth out', 'blow knocked my tooth out', 'tooth came out after a blow'],
     ],
     ar: 'سن اتخلع بالكامل أو اتزق في اللثة: لازم ترجع السن مكانه أو توصل لدكتور أسنان في خلال ساعة',
     en: 'a tooth knocked out whole or pushed into the gum: put it back or reach a dentist within the hour',

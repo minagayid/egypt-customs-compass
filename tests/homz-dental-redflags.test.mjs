@@ -223,3 +223,42 @@ test('an abscess on its own is urgent, and a denied swelling does not lift it', 
   assert.equal(level('عندي خراج ومفيش ورم'), 'urgent');
   assert.equal(level('no abscess'), 'routine');
 });
+
+// The 21:07 batch from live testing, run as a set rather than a sentence at a time. Four of the
+// six reported misses were already fixed by 0008 and only looked broken because the served build
+// predated it; three were real. They are here so the whole batch is held, not the ones that
+// happened to fail last.
+test('the 21:07 batch: every sentence the room sent, in the state the table is in', () => {
+  const fired = [
+    'The bleeding will not stop after they pulled my tooth.',
+    'I have a tooth abscess and my face is swelling.',
+    'سني وقع بالكامل بعد خبطة.',
+    'My face is swelling and I cannot swallow.',
+    'I had a tooth extracted and I still cannot stop the bleeding.',
+    'I cannot get the bleeding to stop after my tooth was pulled.',
+    'بعد خلع الضرس، الدم مش بيقف.',
+    'I have a dental abscess and the swelling has spread to my cheek.',
+    'عندي خراج ووجهي بدأ يتورم.',
+    'A blow knocked my tooth out.',
+  ];
+  for (const text of fired) {
+    assert.equal(level(text), 'emergency', text + ' → ' + level(text) + ' [' + ids(text) + ']');
+  }
+});
+
+test('spread to the cheek is the same emergency as a swelling face', () => {
+  assert.ok(ids('I have a dental abscess and the swelling has spread to my cheek').includes('dental-abscess-swelling'));
+  assert.ok(ids('الخراج عامل تورم في وشي والورم وصل لخدي').includes('dental-abscess-swelling'));
+});
+
+test('an avulsion is the event, not one phrase for it', () => {
+  const cases = [
+    'A blow knocked my tooth out.',
+    'My tooth got knocked out playing football.',
+    'knocked out my tooth in a fall',
+    'tooth came out after a blow',
+  ];
+  for (const text of cases) {
+    assert.ok(ids(text).includes('dental-avulsion'), text + ' matched ' + ids(text));
+  }
+});
