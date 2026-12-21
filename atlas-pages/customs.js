@@ -1351,6 +1351,14 @@
     return keepDates(esc(whenText(row)));
   }
   function setStatus(msg, state) { status.textContent = msg; status.setAttribute('data-state', state || ''); }
+  /* The same line, for a message that carries a bdi run so a code stays left to right inside an
+     Arabic sentence. Every value interpolated into it is escaped by the caller; the template is
+     the page's own copy. Used only where setStatus would print the markup as text. */
+  function setStatusHtml(html, state) {
+    if (!status) return;
+    status.innerHTML = html;
+    status.setAttribute('data-state', state || '');
+  }
   function rateText(row) {
     if (row.method === 'exempt') return LANG === 'ar' ? 'معفى' : 'Free';
     if (row.method === 'ad_valorem') return (row.rate_bps / 100).toFixed(2).replace(/\.?0+$/, '') + '%';
@@ -1782,7 +1790,16 @@
             .slice(0, 6);
           var market = storeName(store);
           if (near.length) {
-            setStatus(fmt(L('not_found_stem', ''), { code: bdi(code), country: market, stem: bdi(stem) }), 'error');
+            /* The sentence goes in as the first item of the list, not in the status line below
+               it: the status sits under the list, so a colon at the end of it pointed at nothing
+               while the rows it promised were already on screen above. */
+            var head = document.createElement('li');
+            head.className = 'status';
+            head.setAttribute('data-state', 'error');
+            head.innerHTML = fmt(L('not_found_stem', ''),
+              { code: bdi(code), country: esc(market), stem: bdi(stem) });
+            list.appendChild(head);
+            setStatus('', '');
             near.forEach(function (row) {
               var li = document.createElement('li');
               var button = document.createElement('button');
@@ -1797,7 +1814,8 @@
             });
             return;
           }
-          setStatus(fmt(L('not_found_market', ''), { code: bdi(code), country: market }), 'error');
+          setStatusHtml(fmt(L('not_found_market', ''),
+            { code: bdi(code), country: esc(market) }), 'error');
           return;
         }
         /* Stable sort: rows of one regime keep the order the publisher printed. */
