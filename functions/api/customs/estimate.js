@@ -30,9 +30,11 @@ async function engine(origin) {
   if (!ready) {
     ready = (async () => {
       const base = `${origin}/data/customs`;
-      const [headings, headingsAu, aliases, bilingual] = await Promise.all([
+      const [headings, headingsAu, headingsGb, headingsCa, aliases, bilingual] = await Promise.all([
         loadJson(`${base}/headings.json`),
         loadJson(`${base}/headings-au.json`),
+        loadJson(`${base}/headings-gb.json`),
+        loadJson(`${base}/headings-ca.json`),
         loadJson(`${base}/aliases.json`),
         loadJson(`${base}/bilingual.json`),
       ]);
@@ -41,9 +43,17 @@ async function engine(origin) {
       /* The Australian schedule prints its line text in English, so the Egyptian
          glossary and trade-name lists would only add words that cannot match.
          Its classifier gets the headings and nothing else. */
+      /* One classifier per market, each reading that market's own headings and chapters. The
+         Egyptian glossary and trade-name lists are Arabic and name Egyptian lines, so only
+         Egypt gets them; every other market is classified from the English wording its own
+         schedule prints. */
+      const getChapterGb = createHttpStore({ baseUrl: origin, headings: headingsGb.headings, jurisdiction: 'gb' });
+      const getChapterCa = createHttpStore({ baseUrl: origin, headings: headingsCa.headings, jurisdiction: 'ca' });
       const classifiers = {
         EG: createClassifier({ headings: headings.headings, aliases, bilingual, getChapter }),
         AU: createClassifier({ headings: headingsAu.headings, aliases: {}, bilingual: {}, getChapter: getChapterAu }),
+        GB: createClassifier({ headings: headingsGb.headings, aliases: {}, bilingual: {}, getChapter: getChapterGb }),
+        CA: createClassifier({ headings: headingsCa.headings, aliases: {}, bilingual: {}, getChapter: getChapterCa }),
       };
       /* The trained heading classifier is a second opinion for descriptions the
          word lists cannot place. It is two megabytes of weights, fetched once
@@ -55,7 +65,9 @@ async function engine(origin) {
       return {
         trained,
         classifiers,
-        getChapterFor: (jurisdiction) => (jurisdiction === 'AU' ? getChapterAu : getChapter),
+        getChapterFor: (jurisdiction) => ({
+          AU: getChapterAu, GB: getChapterGb, CA: getChapterCa,
+        }[jurisdiction] || getChapter),
         getChapter,
       };
     })();

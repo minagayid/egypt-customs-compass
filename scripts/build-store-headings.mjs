@@ -26,14 +26,20 @@ for (const file of fs.readdirSync(dir).sort()) {
     if (code.length < 6) continue;
     const hs4 = code.slice(0, 4);
     const hs6 = code.slice(0, 6);
-    // A Canadian line reads "Heading text. > Line text"; the line part is the product.
-    const label = String(r.label_en || '').split('>').pop().trim();
-    if (!label) continue;
+    // A Canadian line reads "Heading text. > Line text": the part before the arrow names the
+    // heading and the part after it names the line. Reading the line part as the heading name
+    // is how 0406 came out as "Parmesan and Parmesan types, within access commitment" instead
+    // of "Cheese and curd".
+    const full = String(r.label_en || '');
+    const parts = full.split('>');
+    const headingText = parts.length > 1 ? parts[0].replace(/[.\s]+$/, '').trim() : full.trim();
+    const lineText = parts.length > 1 ? parts.pop().trim() : full.trim();
+    if (!lineText) continue;
     let h = byHs4.get(hs4);
     if (!h) { h = { hs4, ch: code.slice(0, 2), labels: new Set(), hs6: new Map() }; byHs4.set(hs4, h); }
-    h.labels.add(label);
+    if (headingText) h.labels.add(headingText);
     const prev = h.hs6.get(hs6);
-    if (!prev || label.length < prev.length) h.hs6.set(hs6, label);
+    if (!prev || lineText.length < prev.length) h.hs6.set(hs6, lineText);
   }
 }
 
