@@ -298,6 +298,26 @@ function rows(pairs) {
 // reconciling them says "emergency" and "no warning pattern found" at once, which
 // is what QA found. So the banner takes the higher of the two, and when the higher
 // one came from the clinical check the banner says so.
+// The patterns a reader is shown, which is not the same list as the patterns that matched.
+//
+// «الخراج عامل تورم في وشي» matches the dental abscess rule and the medicine-or-food reaction
+// rule, because facial swelling is both. The level and the reason come from the dental rule, and
+// they are right; what was wrong was printing "medicine or food reaction" beside a dental
+// abscess, which tells a clinician something false. So when a specific dental rule matched, the
+// generic one is not listed. Nothing about the decision changes: the rule is still matched, still
+// escalates, and a sentence that only matches the generic rule still shows it.
+//
+// The alternative — narrowing the anaphylaxis rule so it cannot match facial swelling — is how a
+// real anaphylaxis goes quiet, which is a worse trade than a redundant label.
+const GENERIC_BESIDE_SPECIFIC = new Set(['anaphylaxis']);
+
+export function listedPatterns(matches) {
+  const list = Array.isArray(matches) ? matches : [];
+  const specific = list.some((match) => match && String(match.id || '').startsWith('dental-'));
+  const kept = specific ? list.filter((match) => !GENERIC_BESIDE_SPECIFIC.has(String(match && match.id))) : list;
+  return kept.map((match) => (lang === 'ar' ? match.ar : match.en)).filter(Boolean);
+}
+
 export function effectiveLevel(record) {
   if (record && record.assessment && record.assessment.effective_level) return record.assessment.effective_level;
   const rank = { routine: 0, urgent: 1, emergency: 2 };
@@ -690,7 +710,7 @@ export function renderCase(record, options = {}) {
   }
 
   if (record.triage) {
-    const matched = (record.triage.matches || []).map((m) => (lang === 'ar' ? m.ar : m.en)).filter(Boolean);
+    const matched = listedPatterns(record.triage.matches || []);
     // The level the page actually acts on, so this card cannot say "needs care
     // today" under a banner that says emergency.
     const assessed = record.assessment ? effectiveLevel(record) : null;
