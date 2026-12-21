@@ -28,6 +28,7 @@ const COPY = {
     anatomy: 'Occlusal anatomy', generated: 'generated, not from the scan',
     dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.', noSurface: 'This scan has no usable surface: every dimension is zero, so there is nothing to design on. Check that the file is the prepared tooth and not an empty or placeholder mesh.', tooBig: 'That file is larger than 64 MB, which is the most this page reads in the browser. Export the prepared tooth on its own and try again.',
     failed: 'That file could not be read. Export the prepared tooth as STL or OBJ and try again.',
+    notTooth: 'This scan does not design into a closed solid: the prepared tooth has to be one piece with a single open margin ring. Crop a full-arch scan down to the prepared tooth and open that.',
     none: 'No scan yet. Open one, or use the worked example.',
     no3d: 'The 3D view cannot start in this browser, so the crown is not drawn. The design and the STL download still work.',
     label: 'Prepared tooth with the designed crown',
@@ -46,6 +47,7 @@ const COPY = {
     anatomy: 'تشريح السطح الإطباقي', generated: 'مولَّد، وليس من السكان',
     dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.', noSurface: 'السكان ده مفيش فيه سطح صالح: كل المقاسات صفر، فمفيش حاجة تتصمم عليها. اتأكد إن الملف هو السن المحضّر مش ملف فاضي.', tooBig: 'الملف أكبر من 64 ميجابايت، وده أقصى حجم الصفحة بتقراه في المتصفح. صدّر السن المحضّر لوحده وجرب تاني.',
     failed: 'تعذّرت قراءة الملف. صدّر السن المحضّر بصيغة STL أو OBJ وحاول مرة أخرى.',
+    notTooth: 'التصميم على السكان ده مش بيطلع جسم مقفول: لازم السن المحضّر يكون قطعة واحدة بحلقة حافة مفتوحة واحدة. اقتص السكان الكامل على السن المحضّر وافتحه.',
     none: 'لا يوجد سكان بعد. افتح ملفاً أو استخدم المثال.',
     no3d: 'العرض ثلاثي الأبعاد مش شغال في المتصفح ده، فالتاج مش مرسوم. التصميم وتنزيل STL شغالين زي ما هما.',
     label: 'سن محضّر مع التاج المصمم',
@@ -397,6 +399,30 @@ function snapAxis(pos) {
   for (let i = 0; i < pos.length; i += 3) if (Math.hypot(pos[i], pos[i + 2]) < 0.05) { pos[i] = 0; pos[i + 1] = cy; pos[i + 2] = 0; }
   return pos;
 }
+/* Every edge of the exported solid used exactly twice is what "closed" means to a lab's CAM
+   software. Positions are welded at 0.1 um first: the same point reached through two code paths
+   can differ in the last bits, and an exact compare would call a closed mesh open. */
+function solidTopology(pos, idx) {
+  const map = new Map(), canon = new Int32Array(pos.length / 3);
+  for (let i = 0; i < pos.length / 3; i++) {
+    const k = `${Math.round(pos[i * 3] * 1e4)}:${Math.round(pos[i * 3 + 1] * 1e4)}:${Math.round(pos[i * 3 + 2] * 1e4)}`;
+    let c = map.get(k);
+    if (c === undefined) { c = map.size; map.set(k, c); }
+    canon[i] = c;
+  }
+  const use = new Map();
+  for (let i = 0; i < idx.length; i += 3) {
+    const t = [canon[idx[i]], canon[idx[i + 1]], canon[idx[i + 2]]];
+    for (let k = 0; k < 3; k++) {
+      const a = t[k], b = t[(k + 1) % 3];
+      const key = a < b ? a + ':' + b : b + ':' + a;
+      use.set(key, (use.get(key) || 0) + 1);
+    }
+  }
+  let boundary = 0, overShared = 0;
+  for (const n of use.values()) { if (n === 1) boundary++; else if (n > 2) overShared++; }
+  return { boundary, overShared };
+}
 function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
   const { pos, idx } = compact(scanIn);
   const nor = vertexNormals(pos, idx);
@@ -411,32 +437,6 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
     }
     return s + p;
   }, 0);
-  // closed volumes for the material number: each surface plus a fan cap at its margin loop
-  const volOf = (surface, reverse) => {
-    const capped = new Float32Array(surface.length + loops.length * 3);
-    capped.set(surface);
-    const tris = [];
-    let cursor = surface.length / 3;
-    for (const loop of loops) {
-      let cx = 0, cy = 0, cz = 0;
-      for (const i of loop) { cx += surface[i * 3]; cy += surface[i * 3 + 1]; cz += surface[i * 3 + 2]; }
-      cx /= loop.length; cy /= loop.length; cz /= loop.length;
-      capped[cursor * 3] = cx; capped[cursor * 3 + 1] = cy; capped[cursor * 3 + 2] = cz;
-      for (let k = 0; k < loop.length; k++) {
-        const a = loop[k], b = loop[(k + 1) % loop.length];
-        if (reverse) tris.push(cursor, b, a); else tris.push(cursor, a, b);
-      }
-      cursor++;
-    }
-    const all = new Uint32Array(idx.length + tris.length);
-    all.set(idx); all.set(tris, idx.length);
-    return enclosedVolume(capped, all);
-  };
-  // Both surfaces are wound outward, so each is closed with a forward cap and the
-  // material is the difference of the two enclosed solids.
-  const vOuter = volOf(outer, false), vInner = volOf(inner, false);
-  const crownVolume = Math.max(0, vOuter - vInner);
-
   // the solid to draw and to export: outer surface, inner surface reversed, rim at the margin
   const outPos = [], outIdx = [];
   const push = (src) => { const base = outPos.length / 3; for (let i = 0; i < src.length; i++) outPos.push(src[i]); return base; };
@@ -460,6 +460,12 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
     kept.push(outIdx[i], outIdx[i + 1], outIdx[i + 2]);
   }
   const solid = new Uint32Array(kept);
+  /* The material number is measured from the closed solid that is exported, not from the two
+     surfaces capped on their own: the separate caps put the margin region into both surfaces
+     and the difference read 39% low on the worked example (183 mm3 printed against 255.5 mm3
+     in the file). One mesh, one number, and the test compares them. */
+  const crownVolume = enclosedVolume(new Float32Array(outPos), solid);
+  const topo = solidTopology(outPos, solid);
   // contacts: how close the designed crown comes to the rest of the scan
   let mesial = Infinity, distal = Infinity;
   if (others && others.length) {
@@ -479,8 +485,42 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
   return {
     pos: new Float32Array(outPos), idx: solid, mesial, distal,
     inner, outer, nor, loops,
-    margin, crownVolume, area: areaOf(outer, idx)
+    margin, crownVolume, area: areaOf(outer, idx),
+    boundaryEdges: topo.boundary, overSharedEdges: topo.overShared,
+    manifold: topo.boundary === 0 && topo.overShared === 0
   };
+}
+
+/* The path a scan takes before it is designed on, in one place so the page and the test run the
+   same code: weld, orient outward, centre, then split the prepared tooth from its neighbours.
+   Calling buildCrown on the raw scan instead designs over the whole strip, which is not the
+   tooth the button designs on. */
+function prepareScan(raw) {
+  const welded = orientOutward(weld(raw.pos, raw.idx));
+  const bb = new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(welded.pos, 3));
+  const c = bb.getCenter(new THREE.Vector3());
+  const shifted = new Float32Array(welded.pos.length);
+  for (let i = 0; i < welded.pos.length; i += 3) {
+    shifted[i] = welded.pos[i] - c.x; shifted[i + 1] = welded.pos[i + 1] - c.y; shifted[i + 2] = welded.pos[i + 2] - c.z;
+  }
+  const pos = shifted, idx = welded.idx;
+  const split = splitPrep(pos, idx);
+  return { pos, idx, baseZ: bb.min.y, prep: { pos, idx: split.prep.idx }, others: split.others };
+}
+/* Tooth type from the measured width of the prepared tooth, unless the page user picks one. */
+function kindFor(prep, pick) {
+  if (pick && pick !== 'auto') return pick;
+  const pbox = new THREE.Box3(), v = new THREE.Vector3();
+  for (const i of prep.idx) { v.set(prep.pos[i * 3], prep.pos[i * 3 + 1], prep.pos[i * 3 + 2]); pbox.expandByPoint(v); }
+  const psz = pbox.getSize(new THREE.Vector3());
+  const width = Math.max(psz.x, psz.z);
+  return width < 7.5 ? 'anterior' : (width < 9.6 ? 'premolar' : 'molar');
+}
+function designFromScan(raw, gap, wall, pick) {
+  const prepared = prepareScan(raw);
+  const kind = kindFor(prepared.prep, pick);
+  const crown = buildCrown(prepared.prep, gap, wall, kind, prepared.others, prepared.pos);
+  return { ...prepared, kind, crown };
 }
 
 /* ---------------- STL out ---------------- */
@@ -664,12 +704,7 @@ function mount(root) {
     thickV.textContent = `${fmt(wall, 2)} mm`;
     tiltV.textContent = `${fmt(Number(tiltEl.value), 0)}°`;
 
-    // tooth type: from the measured width unless the page user picks one
-    const pbb = new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(prepData.pos, 3));
-    const psize = pbb.getSize(new THREE.Vector3());
-    const width = Math.max(psize.x, psize.z);
-    const auto = width < 7.5 ? 'anterior' : (width < 9.6 ? 'premolar' : 'molar');
-    const kind = kindEl && kindEl.value !== 'auto' ? kindEl.value : auto;
+    const kind = kindFor(prepData, kindEl && kindEl.value);
     crownData = buildCrown(prepData, gap, wall, kind, others, fullPos);
     if (crownMesh) { crownGroup.remove(crownMesh); crownMesh.geometry.dispose(); }
     const g = new THREE.BufferGeometry();
@@ -689,6 +724,16 @@ function mount(root) {
       rows([]);
       tag.innerHTML = '';
       status.textContent = tx('noSurface');
+      dl.disabled = true;
+      apply();
+      return;
+    }
+    /* A file that is not a closed solid is not a crown: no numbers, no download, and a sentence
+       that says why. The claim on the page is only as good as this check. */
+    if (!crownData.manifold) {
+      rows([]);
+      tag.innerHTML = '';
+      status.textContent = tx('notTooth');
       dl.disabled = true;
       apply();
       return;
@@ -730,21 +775,14 @@ function mount(root) {
   }
 
   function loadScan(raw) {
-    let data = orientOutward(weld(raw.pos, raw.idx));
     // centre the scan at the origin so rotation and zoom behave
-    const bb = new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(data.pos, 3));
-    const c = bb.getCenter(new THREE.Vector3()), size = bb.getSize(new THREE.Vector3());
-    baseZ = bb.min.y;
-    const shifted = new Float32Array(data.pos.length);
-    for (let i = 0; i < data.pos.length; i += 3) {
-      shifted[i] = data.pos[i] - c.x; shifted[i + 1] = data.pos[i + 1] - c.y; shifted[i + 2] = data.pos[i + 2] - c.z;
-    }
-    data = { pos: shifted, idx: data.idx };
+    const prepared = prepareScan(raw);
+    baseZ = prepared.baseZ;
+    const data = { pos: prepared.pos, idx: prepared.idx };
     scanData = data;
-    const split = splitPrep(data.pos, data.idx);
-    prepData = { pos: data.pos, idx: split.prep.idx };
-    fullPos = data.pos;
-    others = split.others;
+    prepData = prepared.prep;
+    fullPos = prepared.pos;
+    others = prepared.others;
     if (scanMesh) { scanGroup.remove(scanMesh); scanMesh.geometry.dispose(); }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(data.pos, 3));
@@ -871,5 +909,5 @@ function boot() {
   THREE = await import('/site/three.module.js');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
-  window.crownStudio = { mountCrownStudio: (root) => mount(root || document.querySelector('#denta-anatomy')), exampleScan, buildCrown };
+  window.crownStudio = { mountCrownStudio: (root) => mount(root || document.querySelector('#denta-anatomy')), exampleScan, buildCrown, prepareScan, designFromScan, toSTL };
 })();
