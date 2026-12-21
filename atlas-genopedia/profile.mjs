@@ -368,7 +368,9 @@ function propertySection(){
   const term=data.term;
   if(data.status==='noAnnotation')return section(val('propTitle'),propertyTermLine(term),note(val('propNone',{term:term.name,id:term.id})));
   if(data.status!=='ok'||!Array.isArray(data.candidates))return section(val('propTitle'),note(val('propFailed')));
-  const count=Number.isSafeInteger(data.total)?val('propCount',{n:num(data.candidates.length),total:num(data.total)}):val('propCountUnknown',{n:num(data.candidates.length)});
+  const count=Number.isSafeInteger(data.total)
+    ?val(term?'propCount':'filterCount',{n:num(data.candidates.length),total:num(data.total)})
+    :val(term?'propCountUnknown':'filterCountUnknown',{n:num(data.candidates.length)});
   const rows=data.candidates.map(c=>{
     const button=el('button',{type:'button',class:'property-row',id:`result-${c.id}`},
       el('span',{class:'property-name'},code(c.name)),
@@ -380,7 +382,7 @@ function propertySection(){
   const more=data.nextCursor?el('button',{type:'button',id:'property-more','aria-disabled':propMore==='loading'?'true':null},val(propMore==='loading'?'loading':propMore==='idle'?'propMore':'retry')):null;
   if(more)more.onclick=()=>{void showMoreProperty();};
   const title=term?val('propTitle'):val('filterTitle');
-  return section(title,term?propertyTermLine(term):null,note(count),el('ul',{class:'property-hits'},rows),more,note(term?val('propIntro'):val('filterIntro')),note(val('propLimit')));
+  return section(title,term?propertyTermLine(term):null,note(count),el('ul',{class:'property-hits'},rows),more,note(term?val('propIntro'):val('filterIntro')),term?note(val('propLimit')):null);
 }
 async function showMoreProperty(){
   const data=property.data;

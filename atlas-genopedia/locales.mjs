@@ -149,3 +149,18 @@ for(const [locale,row] of Object.entries(filterCopy)){
   if(values.length!==filterKeys.length)throw new Error(`filter copy: ${locale} has ${values.length} of ${filterKeys.length}`);
   Object.assign(copy[locale],Object.fromEntries(filterKeys.map((k,i)=>[k,values[i]])));
 }
+
+const filterCounts={
+ en:'Showing {n} of {total} matching entries|Showing {n} matching entries',
+ ar:'عرض {n} من {total} سجلًا مطابقًا|عرض {n} سجلًا مطابقًا',
+ fr:'{n} entrées correspondantes affichées sur {total}|{n} entrées correspondantes affichées',
+ es:'Mostrando {n} de {total} entradas coincidentes|Mostrando {n} entradas coincidentes',
+ de:'{n} von {total} passenden Einträgen angezeigt|{n} passende Einträge angezeigt',
+ ru:'Показано {n} из {total} подходящих записей|Показано {n} подходящих записей',
+ hi:'{total} में से {n} मेल खाती प्रविष्टियाँ दिख रही हैं|{n} मेल खाती प्रविष्टियाँ दिख रही हैं',
+ 'zh-hans':'显示 {total} 条匹配条目中的 {n} 条|显示 {n} 条匹配条目',
+};
+for(const [locale,row] of Object.entries(filterCounts)){
+  const [count,unknown]=row.split('|');
+  copy[locale].filterCount=count;copy[locale].filterCountUnknown=unknown;
+}
