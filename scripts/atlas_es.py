@@ -11,7 +11,7 @@ NAV = dict(projects='Proyectos', sources='Fuentes', home='Inicio',
            theme='Cambiar el tema', skip='Ir al contenido', back='Todos los proyectos',
            about='Sobre esta herramienta')
 
-FOOTER = ('Cinco herramientas en funcionamiento de Mina Gayid. Sin vínculo con ningún '
+FOOTER = ('Herramientas en funcionamiento de Mina Gayid. Sin vínculo con ningún '
           'organismo público. Sin afirmaciones clínicas, sin estimación arancelaria '
           'vinculante y sin pagos.')
 

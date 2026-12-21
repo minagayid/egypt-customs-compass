@@ -13,7 +13,7 @@ NAV = dict(projects='Projekte', sources='Quellen', home='Startseite',
            theme='Design wechseln', skip='Zum Inhalt springen', back='Alle Projekte',
            about='Über dieses Werkzeug')
 
-FOOTER = ('Fünf funktionierende Werkzeuge von Mina Gayid. Mit keiner Behörde verbunden. '
+FOOTER = ('Funktionierende Werkzeuge von Mina Gayid. Mit keiner Behörde verbunden. '
           'Keine klinische Aussage, keine verbindliche Zollschätzung und keine Zahlung.')
 
 CTA = {'homzdoctor': ('Fallservice öffnen', 'Anmeldung für Ärztinnen und Ärzte'),
