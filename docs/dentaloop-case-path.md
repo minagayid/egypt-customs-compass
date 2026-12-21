@@ -45,3 +45,22 @@ by itself. Do not read an empty queue a second after a submit as a lost case.
 **The reference lab is a reference lab.** It exists so the path is real end to end, it is
 labelled on both sides, and no customer work goes to it. A case submitted from a page with
 `?demo=1` is stored with `demo: true` and the queue badges it as a demonstration.
+
+## Two gaps to start from, not to work around
+
+**A case can arrive with no author.** The claim link opens the lab's queue and accepts a
+submission from anyone holding it, and the case record has no field for who sent it: no
+account, no name that is verified, nothing to check a sender against. That is fine while the
+lab is a demonstration and the only link is one the owner issued by hand. It is not fine the
+moment a lab takes real work through it, because a queue that cannot say who sent a case
+cannot resolve a dispute about one. Fixing it means a session or a signed submission, not a
+free-text field.
+
+**A case cannot be marked as junk, demo or test after the fact.** A record carries a `status`
+field, but nothing sets it and the queue does not filter on it, so every case in the store is
+a case on the page. The only way out is the delete the claim link can do, which removes the
+case, its scan and its reference together. So a test submission is indistinguishable from a
+customer's, and the only way to hide one is to destroy it. The next piece of work on this page
+should start here: a state that hides a case from the queue while keeping the record, its scan
+and its reference intact, with a way back. Until that exists, do not delete a case to make a
+recording: ask the owner whether the case was theirs.
