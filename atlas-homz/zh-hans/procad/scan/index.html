@@ -79,7 +79,7 @@
       <li><b>相同的输入约定。</b> 每个视角围绕牙齿裁剪、重采样到 64×64、按 1/4095 缩放，并在 −10°、0°、+10° 做锥束反投影进入 6 通道 32³ 体积。这一步准备已与该 Space 自己的代码比对，完全一致。</li>
       <li><b>模型是用什么训练的。</b> 已知几何的离体牙模拟投影。两个错开视角在 20 颗留出牙上得到 0.7345 Dice，平均训练形状得到 0.6679，所以相对通用牙形的提升是真实的，但不大。</li>
       <li><b>它不做什么。</b> 没有物理尺度，没有 CT 衰减，没有内部解剖，没有患者验证。模型没有在真实 X 光片上训练过。图像本身影响很大：把强度清零会让 Dice 从 0.7345 掉到 0.246。第二个视角贡献不多，因为输出约有 97% 由一张 X 光片决定。也就是说几乎全部工作由一张片子完成，诚实的说法是「一个视角加一个先验得到的形状估计」，而不是「两个视角重建了这位患者」。</li>
-      <li><b>许可与署名。</b> 模型与演示代码： <a class="textlink" href="https://huggingface.co/minagayid/procad-tooth-shape-research" rel="noopener">minagayid/procad-tooth-shape-research</a>，CC BY-NC-SA 4.0。示例 X 光片：ACTA-DIRECT v2，Gonzalez Valenzuela 等，阿姆斯特丹自由大学，CC BY 4.0。模型卡： <a class="textlink" href="https://huggingface.co/minagayid/procad-toothfairy2-sparse-view" rel="noopener">procad-toothfairy2-sparse-view</a>.</li>
+      <li><b>许可与署名。</b> 模型与演示代码： <a class="textlink" href="https://huggingface.co/minagayid/procad-tooth-shape-research" rel="noopener">minagayid/procad-tooth-shape-research</a>，CC BY-NC-SA 4.0。示例 X 光片：ACTA-DIRECT v2，Gonzalez Valenzuela 等，阿姆斯特丹自由大学，CC BY 4.0。模型卡： <a class="textlink" href="https://huggingface.co/minagayid/procad-toothfairy2-sparse-view" rel="noopener">procad-toothfairy2-sparse-view</a>. Attribution: the mesh measurement was checked offline against real intraoral scans from ProsthoObjects3D (Zenodo, CC BY 4.0, no form): four arches measured 54.1 to 70.7 mm wide, 42.6 to 50.4 mm high, 17.5 to 23.1 mm deep, with 4,674 to 5,788 mm2 of surface and 8,528 to 12,576 mm3 of volume. Those are mesh measurements, not a fit or a clinical judgement; this page does not load those scans.</li>
     </ul>
   </div>
 </details>
