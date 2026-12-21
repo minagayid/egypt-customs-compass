@@ -79,5 +79,16 @@ for (const [market, dir] of Object.entries(MARKETS)) {
       const b = await engine.estimate(text);
       assert.equal(shape(b), shape(a), `${market} answered differently in the page: ${text}`);
     }
+
+    /* Egypt and Australia post {input, jurisdiction, value} with no kind, so the engine has to
+       take that payload as it stands: a caller that only understood {input} would send the whole
+       Egyptian path back to the route, which is where the 1102 was found. The value has to travel
+       too, or the answer would carry a rate with no amount under it. */
+    const value = { invoice: 250000, freight: 12000, insurance: 1500, currency: 'EGP' };
+    for (const text of TITLES) {
+      const a = await handleEstimate({ input: text, kind: 'text', jurisdiction: market, value }, server);
+      const b = await engine.estimate({ input: text, jurisdiction: market, value });
+      assert.equal(shape(b), shape(a), `${market} answered differently for a page payload: ${text}`);
+    }
   });
 }

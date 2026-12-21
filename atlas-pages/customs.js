@@ -2908,12 +2908,21 @@
       body: JSON.stringify(payload)
     }).then(function (r) { return r.json(); });
   }
+  /* Egypt and Australia post a description with no kind at all, so "kind is text" is not the
+     test: a string that is not a tariff code is a description, whichever path sent it. A code
+     stays on the route, because the code path has its own reprice guard around the answer. */
+  function askIsDescription(payload) {
+    if (!payload || typeof payload.input !== 'string' || !payload.input) return false;
+    if (payload.kind === 'text') return true;
+    if (payload.kind) return false;
+    return !/^\s*\d{4,10}\s*$/.test(payload.input);
+  }
   function askEstimate(payload) {
-    if (!payload || payload.kind !== 'text' || !payload.input) return askViaRoute(payload);
+    if (!askIsDescription(payload)) return askViaRoute(payload);
     var mode = String(payload.jurisdiction || 'EG').toUpperCase();
     return loadLocalEngine(mode).then(function (engine) {
       if (!engine) return askViaRoute(payload);
-      return engine.estimate(payload.input, payload.value).catch(function () { return askViaRoute(payload); });
+      return engine.estimate(payload).catch(function () { return askViaRoute(payload); });
     }).catch(function () { return askViaRoute(payload); });
   }
   function askPost(payload, seq, stamp, startedMarket) {
