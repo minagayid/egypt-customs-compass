@@ -261,7 +261,22 @@
     reason_blocked: 'refused automated queries',
     reason_not_configured: 'not configured on this deployment',
   };
-  function reasonText(reason) {
+  /* A spent budget is a state; a time is something a reader can wait for. When the
+     source says when it will answer again, that clock time is shown in the
+     reader's own local time, next to the reason. */
+  function resetClock(seconds) {
+    var n = Number(seconds);
+    if (!isFinite(n) || n <= 0) return '';
+    try {
+      return new Date(Date.now() + n * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+  function reasonText(source) {
+    var reason = source && typeof source === 'object' ? source.reason : source;
+    var clock = source && typeof source === 'object' ? resetClock(source.resetInSeconds) : '';
+    if (clock && reason === 'rate_limited') {
+      return fmt(L('reason_rate_limited_until', 'out of its free daily budget until {t}'), { t: clock });
+    }
     var key = 'reason_' + String(reason || 'unknown');
     if (REASON_TEXT[key]) return L(key, REASON_TEXT[key]);
     return reason ? String(reason).replace(/_/g, ' ') : L('reason_unknown', 'no answer');
@@ -280,7 +295,7 @@
          phrase they can act on, in their own language, or the token as a last
          resort. */
       return '<li data-state="error"><strong>' + esc(s.name) + '</strong> · ' +
-        esc(fmt(L('src_failed', 'did not answer ({s})'), { s: reasonText(s.reason) })) + '</li>';
+        esc(fmt(L('src_failed', 'did not answer ({s})'), { s: reasonText(s) })) + '</li>';
     });
     if (conflictingDateDropped > 0) {
       lines.push('<li data-state="note">' + esc(fmt(L('iv_date_conflicts', 'Excluded because sources disagree on the date: {n}.'), { n: num(conflictingDateDropped) })) + '</li>');
@@ -697,7 +712,7 @@
         };
         var failures = failed.map(function (s) {
           return s.name + ' ' + fmt(L('src_failed', 'did not answer ({s})'),
-            { s: reasonWords[s.reason] || L('reason_unknown', 'no answer') });
+            { s: reasonText(s) });
         }).join(' · ');
         say(statusEl, fmt(L('results', '{n} records'), { n: papers.length }) + ' · ' + answered + ' · ' +
           fmt(t.took || '{n} ms', { n: took }) + (failures ? ' · ' + failures : ''),

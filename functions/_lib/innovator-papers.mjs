@@ -403,18 +403,44 @@ function upstreamError(reason) {
   return Object.assign(new Error(reason), { reason });
 }
 
-async function fetchJson(fetcher, url) {
+/* How long until a source that refused us will answer again, when it says so. A
+   spent daily budget is a state a reader cannot act on; "until 21:40" is. OpenAlex
+   sends X-RateLimit-Reset (seconds) and a Retry-After; either is used. */
+function resetSeconds(res) {
+  const headers = res && res.headers;
+  if (!headers || typeof headers.get !== 'function') return 0;
+  const reset = Number(headers.get('x-ratelimit-reset'));
+  if (Number.isFinite(reset) && reset > 0) return Math.round(reset);
+  const after = String(headers.get('retry-after') || '').trim();
+  const seconds = Number(after);
+  if (Number.isFinite(seconds) && seconds > 0) return Math.round(seconds);
+  const at = Date.parse(after);
+  if (Number.isFinite(at)) {
+    const diff = Math.round((at - Date.now()) / 1000);
+    if (diff > 0) return diff;
+  }
+  return 0;
+}
+
+async function fetchJson(fetcher, url, options = {}) {
+  /* The timeout is the caller's when it gives one. It used to be ignored here,
+     which silently held every source to the same nine seconds: the fallbacks'
+     shorter retry and the wider ceiling they were given did nothing. */
+  const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : REQUEST_MS;
   const res = await fetcher(url, {
     /* 'manual' rather than the error mode: the Workers runtime throws on it before
        the request leaves the isolate. A 3xx is refused below. */
     redirect: 'manual',
-    signal: AbortSignal.timeout(REQUEST_MS),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: { accept: 'application/json' },
   });
   if (res.status >= 300 && res.status < 400) throw upstreamError('redirect');
   if (!res.ok) {
-    throw upstreamError(res.status === 429 ? 'rate_limited'
+    const err = upstreamError(res.status === 429 ? 'rate_limited'
       : res.status === 401 || res.status === 403 ? 'access_denied' : 'upstream_error');
+    const reset = resetSeconds(res);
+    if (reset) err.resetInSeconds = reset;
+    throw err;
   }
   return res.json();
 }
@@ -699,11 +725,13 @@ async function runSource(id, name, lookup) {
     const { rows, total } = await lookup();
     return { rows, source: sourceLine(id, name, { count: total, returned: rows.length }) };
   } catch (err) {
+    const reset = Number(err && err.resetInSeconds);
     return {
       rows: [],
       source: sourceLine(id, name, {
         status: 'failed',
         reason: err.reason || (err.name === 'TimeoutError' ? 'timeout' : 'request_failed'),
+        ...(Number.isFinite(reset) && reset > 0 ? { resetInSeconds: Math.round(reset) } : {}),
       }),
     };
   }

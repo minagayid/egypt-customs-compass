@@ -595,6 +595,23 @@ test('when both fallbacks outlast the budget, the registers still answer and bot
   assert.ok(data.rows.some((r) => r.doi === '10.1000/cr1'), 'the register record still answers the search');
 });
 
+test('a spent budget carries the time it comes back, so the page can print a clock', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') {
+      return new Response('', { status: 429, headers: { 'x-ratelimit-reset': '1800', 'content-type': 'application/json' } });
+    }
+    if (url.hostname === 'api.semanticscholar.org') return json({ message: 'Too Many Requests' }, 429);
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  });
+  const openalex = data.sources.find((s) => s.id === 'openalex');
+  assert.equal(openalex.status, 'failed');
+  assert.equal(openalex.reason, 'rate_limited');
+  assert.equal(openalex.resetInSeconds, 1800, 'the reset the source named reaches the page');
+});
+
 test('a working OpenAlex means Semantic Scholar is never asked', async () => {
   const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   const asked = [];
