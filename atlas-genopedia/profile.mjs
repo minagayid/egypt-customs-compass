@@ -413,6 +413,7 @@ function sequencePanel(){
   const details=el('details',{class:'seq-analyse',id:'seq-panel'},el('summary',{},val('seqTitle')));
   if(seq.open)details.setAttribute('open','');
   details.ontoggle=()=>{seq.open=details.open;};
+  const label=el('label',{for:'seq-input',class:'seq-label'},val('seqLabel'));
   const field=el('textarea',{id:'seq-input',rows:'4',dir:'ltr',spellcheck:'false','aria-describedby':'seq-intro',placeholder:val('seqPlaceholder')});
   field.value=seq.text;
   field.oninput=()=>{seq.text=field.value;};
@@ -425,7 +426,7 @@ function sequencePanel(){
   else if(seq.phase==='ambiguous')status.textContent=val('seqKindAmbiguous');
   else if(seq.phase==='invalid')status.textContent=val('seqKindInvalid',{n:num(seq.dropped??0)});
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
-  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),field,el('div',{class:'seq-actions'},run),status,out]);
+  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),label,field,el('div',{class:'seq-actions'},run),status,out]);
 }
 function propertyTermLine(term){
   const link=/^GO:\d{7}$/.test(term.id)?anchor(`https://www.ebi.ac.uk/QuickGO/term/${term.id}`,code(term.id)):code(term.id);
