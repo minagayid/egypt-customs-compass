@@ -44,6 +44,13 @@ jobs:
           fi
       - name: Install function dependencies
         run: npm install --no-save --no-audit --no-fund molstar@5.14.0
+      - name: Lint the page scripts
+        run: |
+          # node --check only proves a file parses. These three rules catch a name that
+          # does not exist, a redeclared variable and a leftover that never runs, in a
+          # page that ships as it is written and in eight languages.
+          npm install --no-save --no-audit --no-fund eslint@10.17.0
+          node node_modules/eslint/bin/eslint.js atlas-pages
       - name: Run synthetic workflow and settlement checks
         run: node --test
       - name: Validate the public Atlas bundle

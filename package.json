@@ -12,5 +12,8 @@
   },
   "dependencies": {
     "molstar": "5.14.0"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0"
   }
 }

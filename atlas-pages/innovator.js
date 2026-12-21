@@ -110,7 +110,6 @@
   /* A phone on a slow connection gets the shape of the answer before the answer. */
   function skeleton() { listEl.innerHTML = '<li class="skel-li" aria-hidden="true"></li><li class="skel-li" aria-hidden="true"></li><li class="skel-li" aria-hidden="true"></li>'; }
   function doiUrl(doi) { return doi ? 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/') : ''; }
-  function plain(s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
   function stamp() {
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
@@ -198,14 +197,6 @@
     timeout: 'The office did not answer' };
   /* Studio is where a person assembles their evidence, so it has to show what kind of
      document each record is and whether it could be read, not only its number. */
-  function patentLine(pt) {
-    var av = pt.availability || {};
-    var meta = [pt.kind, pt.date, pt.source].filter(Boolean).join(' \u00b7 ');
-    var when = av.retrieved ? ' \u00b7 ' + esc(av.retrieved) : '';
-    return '<li data-state="patent" data-availability="' + esc(av.state || '') + '"><strong>' +
-      esc(pt.number || '') + '</strong>' + (meta ? ' \u00b7 ' + esc(meta) : '') + ' \u2014 ' +
-      esc(stateText(av.state)) + (av.snapshot ? ' (' + esc(av.snapshot) + ')' : '') + when + '</li>';
-  }
   function paintEvidence() {
     if (!ccEvidence) return;
     var lines = [];
@@ -735,8 +726,8 @@
       }
       return { kind: 'url', value: words.join(' '), words: words };
     }
-    var words = keywords(raw);
-    return { kind: 'topic', value: words.join(' '), words: words, sentence: raw.split(/\s+/).length > words.length };
+    var topic = keywords(raw);
+    return { kind: 'topic', value: topic.join(' '), words: topic, sentence: raw.split(/\s+/).length > topic.length };
   }
   /* The interpret line said "Searching for: ..." and stayed in that tense after the
      records arrived, so a finished search looked like it was still running. The same
@@ -1032,10 +1023,6 @@
   var ccUnused = document.getElementById('cc-unused');
   var busy = false;
 
-  function tick() {
-    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
-    return p(d.getMinutes()) + ':' + p(d.getSeconds());
-  }
   /* Wrap a part name onto at most three short lines inside its box. */
   function wrap(label, per) {
     var words = String(label || '').split(' ').filter(Boolean), lines = [], line = '';
@@ -1066,7 +1053,6 @@
         out.push('<text x="' + (x + bw / 2) + '" y="' + ty + '">' + esc(line) + '</text>');
       });
       if (i < list.length - 1) {
-        var nx = pad + ((i + 1) % cols) * (bw + gapX), ny = pad + Math.floor((i + 1) / cols) * (bh + gapY);
         if ((i + 1) % cols === 0) {
           out.push('<path d="M' + (x + bw / 2) + ' ' + (y + bh) + ' v' + gapY + '" marker-end="url(#a)"/>');
         } else {
@@ -1138,11 +1124,11 @@
     if (ccUnused) {
       /* A person who ticks three records and gets concepts built from one has
          been misled about what they selected unless the page says so. */
-      var unused = data.unused || [];
-      ccUnused.textContent = unused.length ? fmt(L('cc_unused',
+      var skipped = data.unused || [];
+      ccUnused.textContent = skipped.length ? fmt(L('cc_unused',
         '{n} of the {total} ticked records had no readable text and were not used: {list}. The concepts below are built only from the records that were read.'),
-        { n: unused.length, total: data.ticked || (unused.length + (data.used || 0)),
-          list: unused.map(function (u) { return u.doi; }).join(', ') }) : '';
+        { n: skipped.length, total: data.ticked || (skipped.length + (data.used || 0)),
+          list: skipped.map(function (u) { return u.doi; }).join(', ') }) : '';
     }
     if (ccUnused) {
       /* A person who ticks three records and gets concepts built from one has
@@ -1479,14 +1465,6 @@
   function tickedItems() {
     return window.atlasInnovatorTicked ? window.atlasInnovatorTicked() : [];
   }
-  /* The snapshot a turn was sent with: a citation can only name one of these. */
-  var turnItems = [];
-  function citationKnown(id) {
-    return turnItems.some(function (it) { return 'doi:' + it.doi === id; });
-  }
-  function itemFor(id) {
-    return turnItems.filter(function (it) { return 'doi:' + it.doi === id; })[0] || null;
-  }
   function post(url, body) {
     return fetch(url, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
@@ -1548,7 +1526,6 @@
     say(statusEl, L('tk_thinking', 'Thinking...'), '');
     if (current) { revise(); return; }
     var snapshot = tickedItems();
-    turnItems = snapshot;
     post('/api/innovator/talk', { mode: 'talk', messages: messages, language: lang, items: snapshot })
       .then(function (res) {
         if (!res.ok) {

@@ -521,6 +521,21 @@
       '<path d="' + d + '" fill="none" stroke="#0f6b52" stroke-width="0.1"/>\n' +
       '</svg>\n';
   }
+  /* The note helper the file loader uses is declared inside its own closure, so the
+     section download called a name that did not exist here: the SVG was written and
+     then the click threw ReferenceError, so a reader got a file and no word about it.
+     This one writes to the same #pc-note the rest of the page uses. */
+  function say(msg, bad) {
+    var el = document.getElementById('pc-note');
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'pc-note'; el.className = 'status';
+      var host = svgBtn.closest('.field') || svgBtn.parentNode;
+      host.appendChild(el);
+    }
+    el.textContent = msg;
+    el.setAttribute('data-state', bad ? 'error' : 'ok');
+  }
   var svgBtn = document.getElementById('pc-svg');
   if (svgBtn) svgBtn.addEventListener('click', function () {
     var res = sliceAt(state.minY + state.height * sliceFrac);

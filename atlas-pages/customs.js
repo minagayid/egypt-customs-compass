@@ -281,19 +281,6 @@
      typed them, and every amount in the page is rounded the same way: half up,
      two decimals. */
   var MAX_AMOUNT = 1e12;
-  /* Money rounds half up on the decimal that was typed, not on the binary float
-     that represents it. 10.075 is 10.074999999999999289 in binary, so
-     Math.round(v * 100) printed 10.07 while this page's rule, and the sentence
-     above, says 10.08. Six decimals are enough to see the third one, and the
-     third decimal decides. */
-  function round2(v) {
-    var n = Number(v);
-    if (!isFinite(n)) return n;
-    var m = /^([0-9]+)(?:\.([0-9]+))?$/.exec(Math.abs(n).toFixed(6));
-    var cents = Number(m[1]) * 100 + Number(((m[2] || '') + '00').slice(0, 2));
-    if ((m[2] || '').length > 2 && Number((m[2] || '').charAt(2)) >= 5) cents += 1;
-    return (n < 0 ? -cents : cents) / 100;
-  }
   function parseAmount(raw) {
     var text = String(raw == null ? '' : raw).trim();
     if (!text) return { ok: true, value: 0, empty: true };
