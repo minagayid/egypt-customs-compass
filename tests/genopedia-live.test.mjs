@@ -43,8 +43,11 @@ test('concurrent case variants share one pending fetch; cache stores a normalize
   const [one,two]=await Promise.all([fn(r('q=MB')),fn(r('q=mb'))]);assert.equal(one.status,200);assert.equal(two.status,200);
   const three=await fn(r('q=%20Mb%20'));assert.equal(three.status,200);assert.equal(calls,1);
 });
-test('GenBank parsing is constrained to the single annotated CDS and does not expose RNA bases',()=>{
-  assert.deepEqual(readGenbank(record),{id:'NM_005368.3',length:6,start:1,end:6,protein:'NP_005359.1',translation:'M'});
+test('GenBank parsing keeps the annotated CDS and its exon boundaries, and refuses a mismatch',()=>{
+  assert.deepEqual(readGenbank(record),{id:'NM_005368.3',length:6,start:1,end:6,protein:'NP_005359.1',translation:'M',cds:'ATGTAA',exons:[]});
+  const withExons=record.replace('     CDS             1..6','     exon            1..3\n     exon            4..6\n     CDS             1..6');
+  assert.deepEqual(readGenbank(withExons).exons,[[1,3],[4,6]]);
+  assert.equal(readGenbank(record.replace('atgtaa','atgttt')),null);
   for(const bad of [record.replace('1..6','join(1..3,4..6)'),record.replace('1..6','1..9'),record.replace('NP_','XP_')])assert.equal(readGenbank(bad),null);
 });
 function profileFixture(refs,overrides={}){

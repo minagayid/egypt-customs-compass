@@ -162,13 +162,45 @@ function predicted(x,id){
   const scale=el('div',{class:'confidence-scale',dir:'ltr'},[90,70,50,0].map((s,i)=>el('span',{class:`tier tier-${i}`},['≥90','70–<90','50–<70','<50'][i])));
   return section(val('prediction'),x.status==='ok'?[el('span',{class:'tag'},val('monomer'),' · ',val('plotted'),' ',code(num(x.mean,2))),icon('af',`${val('prediction')} ${x.entry}`),scale,sourceLinks(alpha,mirror,code(`v${x.revision}`)),sourceLinks(anchor('https://creativecommons.org/licenses/by/4.0/','AlphaFold DB (EMBL-EBI / Google DeepMind): CC BY 4.0'))]:[readout(x.status,x),sourceLinks(alpha,mirror)]);
 }
-function transcript(r){
+function transcript(r,gene={}){
   const interval=r.status==='ok'&&[r.start,r.end,r.length].every(Number.isSafeInteger)&&r.start>=1&&r.end>=r.start&&r.length>=r.end;
   const ensembl=/^ENST\d+\.\d+$/.test(r.ensembl)?anchor(`https://www.ensembl.org/Homo_sapiens/Transcript/Summary?t=${r.ensembl.split('.')[0]}`,code(r.ensembl)):null;
   const linkRows=sourceLinks(ncbi(r.id),ncbi(r.refProtein,'protein'),ensembl);
   const map=interval?el('article',{},el('strong',{},code(r.id)),svg('svg',{class:'rna-map',viewBox:'0 0 1000 15',preserveAspectRatio:'none',role:'img','aria-label':val('cds')},svg('rect',{width:1000,height:15,rx:7,fill:'#43586b'}),svg('rect',{x:1000*(r.start-1)/r.length,width:1000*(r.end-r.start+1)/r.length,height:15,fill:'#73efce'})),el('div',{class:'rna-foot'},code('5′'),el('span',{},val('cds'),': ',code(`${num(r.start)}–${num(r.end)}`)),el('span',{},code(num(r.length)),' ',val('nt')),code('3′')),
     note(val(r.nonHuman?'notHuman':ensembl?'mane':'noMane')),r.total>1?note(val('shownTranscript',{n:num(r.total)})):null):null;
-  const body=section(val('rnaTitle'),interval?[note(val('rnaScope'),'muted'),map]:[readout(r.status==='noCrossRef'?'noRefseq':r.status==='unavailable'?'transcriptUnavailable':r.status,r),r.nonHuman?note(val('notHuman')):null],linkRows,note(val('rnaNote')));body.classList.add('rna');return body;
+  const body=section(val('rnaTitle'),interval?[note(val('rnaScope'),'muted'),map]:[readout(r.status==='noCrossRef'?'noRefseq':r.status==='unavailable'?'transcriptUnavailable':r.status,r),r.nonHuman?note(val('notHuman')):null],linkRows,interval?anatomy({...r,geneId:gene.geneId,geneSymbol:(gene.genes??[])[0]}):null,note(val('rnaNote')));body.classList.add('rna');return body;
+}
+/* Gene, exons, coding sequence and the transcripts the record links. All of it
+   comes from the same versioned RefSeq record as the map above, and only the
+   displayed transcript is checked against the protein. */
+function anatomy(r){
+  const wrap=el('div',{class:'anatomy'});
+  const gene=Number.isSafeInteger(r.geneId)?anchor(`https://www.ncbi.nlm.nih.gov/gene/${r.geneId}`,code(String(r.geneId))):null;
+  append(wrap,[el('h3',{},val('anatomyTitle')),el('p',{class:'anatomy-gene'},el('strong',{},val('anatomyGene')),' ',code(r.geneSymbol??''),gene?[' · ',gene]:null)]);
+  const exons=Array.isArray(r.exons)?r.exons:[];
+  append(wrap,[el('p',{class:'anatomy-sub'},val('anatomyExons',{n:num(exons.length)}))]);
+  // In a right-to-left line the dash between two numbers flips the range, so the
+  // range is isolated as one left-to-right run there.
+  const rtl=document.documentElement.dir==='rtl';
+  if(exons.length)append(wrap,[el('ol',{class:'exon-list'},exons.map(x=>el('li',{},val('anatomyExonLine',{n:num(x.number),start:rtl?'\u2066'+num(x.start):num(x.start),end:rtl?num(x.end)+'\u2069':num(x.end),length:num(x.length)}))))]);
+  else append(wrap,[note(val('anatomyNoExons'))]);
+  if(typeof r.cds==='string'&&/^[ACGT]+$/.test(r.cds)){
+    const details=el('details',{class:'sequence cds'},el('summary',{},val('anatomyCds',{n:num(r.cds.length)})));
+    const pre=el('pre',{dir:'ltr'},r.cds),copy=el('button',{type:'button'},val('anatomyCopyCds')),status=el('p',{class:'note',role:'status'});
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(r.cds);status.textContent=val('anatomyCdsCopied');}
+      catch{const range=document.createRange();range.selectNodeContents(pre);const sel=window.getSelection();sel?.removeAllRanges();sel?.addRange(range);status.textContent=val('manualCopy');}
+    };
+    append(details,[pre,el('div',{class:'sequence-actions'},copy),status]);
+    append(wrap,[details]);
+  }
+  const isoforms=Array.isArray(r.isoforms)?r.isoforms:[];
+  if(isoforms.length>1){
+    append(wrap,[el('p',{class:'anatomy-sub'},val('anatomyIsoforms',{n:num(isoforms.length)})),
+      el('ul',{class:'isoform-list'},isoforms.map(x=>el('li',{},ncbi(x.id)??code(x.id),x.mane?el('span',{class:'tag'},val('mane')):null,x.id===r.id?el('span',{class:'note'},' · ',val('anatomyShown')):null))),
+      note(val('anatomyIsoformNote'))]);
+  }
+  return append(wrap,[note(val('anatomyNote'))]);
 }
 function sequenceDisclosure(p){
   const details=el('details',{class:'sequence'},el('summary',{},val('sequence')));
@@ -208,7 +240,7 @@ function proteinView(p){
   return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`))),seq,
     p.experimental.status==='ok'||p.predicted.status==='ok'?controls():null,
     el('div',{class:'duo'},experimental(p.experimental),predicted(p.predicted,p.id)),
-    p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,transcript(p.rna));
+    p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,transcript(p.rna,p));
 }
 function research(){
   const body=section(val('research'),note(val('researchInfo'),'muted'),note(val('researchEvidencePending')),note(val('limit')));
