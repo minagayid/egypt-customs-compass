@@ -415,6 +415,9 @@ function snapAxis(pos) {
 /* Every edge of the exported solid used exactly twice is what "closed" means to a lab's CAM
    software. Positions are welded at 0.1 um first: the same point reached through two code paths
    can differ in the last bits, and an exact compare would call a closed mesh open. */
+/* No fan around one vertex may hold more than this many triangles: a crown's fan is a handful,
+   and a huge one means the surface folded onto itself somewhere. */
+const FAN_CAP = 64;
 function solidTopology(pos, idx) {
   const map = new Map(), canon = new Int32Array(pos.length / 3);
   for (let i = 0; i < pos.length / 3; i++) {
@@ -423,9 +426,10 @@ function solidTopology(pos, idx) {
     if (c === undefined) { c = map.size; map.set(k, c); }
     canon[i] = c;
   }
+  const tris = [];
+  for (let i = 0; i < idx.length; i += 3) tris.push([canon[idx[i]], canon[idx[i + 1]], canon[idx[i + 2]]]);
   const use = new Map();
-  for (let i = 0; i < idx.length; i += 3) {
-    const t = [canon[idx[i]], canon[idx[i + 1]], canon[idx[i + 2]]];
+  for (const t of tris) {
     for (let k = 0; k < 3; k++) {
       const a = t[k], b = t[(k + 1) % 3];
       const key = a < b ? a + ':' + b : b + ':' + a;
@@ -434,7 +438,61 @@ function solidTopology(pos, idx) {
   }
   let boundary = 0, overShared = 0;
   for (const n of use.values()) { if (n === 1) boundary++; else if (n > 2) overShared++; }
-  return { boundary, overShared };
+
+  /* A reversed duplicate is a fold: the same three vertices twice, wound opposite ways. Every
+     edge still has two uses, so the edge pairing above says nothing about it, and a mill reads
+     it as a wall of no thickness. */
+  const byTriple = new Map();
+  let reversed = 0;
+  for (const t of tris) {
+    const sorted = [...t].sort((x, y) => x - y).join(':');
+    const order = t.join(':');
+    const seen = byTriple.get(sorted);
+    if (seen === undefined) byTriple.set(sorted, order);
+    else if (seen !== order) reversed++;
+  }
+
+  /* The triangles around a vertex must form one closed ring. Two rings at one vertex are two
+     shells joined at a point, which cannot be made; a ring that does not close is non-manifold
+     in another way. Both pass the edge checks, so they are counted here. */
+  const around = new Map();
+  tris.forEach((t, n) => { for (const v of t) { if (!around.has(v)) around.set(v, []); around.get(v).push(n); } });
+  let splitVertices = 0, openFans = 0, bigFans = 0;
+  for (const [v, list] of around) {
+    const parent = new Map(list.map((n) => [n, n]));
+    const find = (n) => { while (parent.get(n) !== n) { parent.set(n, parent.get(parent.get(n))); n = parent.get(n); } return n; };
+    /* Two triangles are neighbours at this vertex when they share an edge that runs through it.
+       The edge is kept as a list: both of its triangles live in it, and the pair has to be
+       visible from either side. */
+    const edgeTo = new Map();
+    const edgeOf = (t, n) => {
+      const pairs = [];
+      for (let k = 0; k < 3; k++) {
+        const a = t[k], b = t[(k + 1) % 3];
+        if (a === v && b !== v) pairs.push(b);
+        else if (b === v && a !== v) pairs.push(a);
+      }
+      return pairs;
+    };
+    for (const n of list) {
+      for (const other of edgeOf(tris[n], n)) {
+        const key = v + ':' + other;
+        if (!edgeTo.has(key)) edgeTo.set(key, []);
+        edgeTo.get(key).push(n);
+      }
+    }
+    for (const list2 of edgeTo.values()) if (list2.length === 2) parent.set(find(list2[0]), find(list2[1]));
+    if (new Set(list.map(find)).size > 1) { splitVertices++; continue; }
+    if (list.length > FAN_CAP) bigFans++;
+    let broken = false;
+    for (const n of list) {
+      const neighbours = new Set();
+      for (const other of edgeOf(tris[n], n)) for (const m of edgeTo.get(v + ':' + other)) if (m !== n) neighbours.add(m);
+      if (neighbours.size !== 2) { broken = true; break; }
+    }
+    if (broken) openFans++;
+  }
+  return { boundary, overShared, reversed, splitVertices, openFans, bigFans, fanCap: FAN_CAP };
 }
 function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
   const { pos, idx } = compact(scanIn);
@@ -500,7 +558,10 @@ function buildCrown(scanIn, gap, wall, kind, others, fullPos) {
     inner, outer, nor, loops,
     margin, crownVolume, area: areaOf(outer, idx),
     boundaryEdges: topo.boundary, overSharedEdges: topo.overShared,
-    manifold: topo.boundary === 0 && topo.overShared === 0
+    reversedFaces: topo.reversed, splitVertices: topo.splitVertices,
+    openFans: topo.openFans, bigFans: topo.bigFans, fanCap: topo.fanCap,
+    manifold: topo.boundary === 0 && topo.overShared === 0 && topo.reversed === 0 &&
+      topo.splitVertices === 0 && topo.openFans === 0 && topo.bigFans === 0
   };
 }
 
@@ -926,5 +987,5 @@ function boot() {
   THREE = await import('/site/three.module.js');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
-  window.crownStudio = { mountCrownStudio: (root) => mount(root || document.querySelector('#denta-anatomy')), exampleScan, buildCrown, prepareScan, designFromScan, toSTL };
+  window.crownStudio = { mountCrownStudio: (root) => mount(root || document.querySelector('#denta-anatomy')), exampleScan, buildCrown, prepareScan, designFromScan, toSTL, solidTopology };
 })();
