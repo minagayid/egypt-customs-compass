@@ -264,18 +264,30 @@
   /* A spent budget is a state; a time is something a reader can wait for. When the
      source says when it will answer again, that clock time is shown in the
      reader's own local time, next to the reason. */
+  /* The clock has to say which day it means. A budget that comes back at 13:50
+     tomorrow, printed as "until 13:50" at seven in the evening, reads as a time
+     that has already passed. */
   function resetClock(seconds) {
     var n = Number(seconds);
-    if (!isFinite(n) || n <= 0) return '';
+    if (!isFinite(n) || n <= 0) return null;
+    var now = new Date();
+    var at = new Date(now.getTime() + n * 1000);
     try {
-      return new Date(Date.now() + n * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } catch (e) { return ''; }
+      var time = at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      var sameDay = at.getFullYear() === now.getFullYear() && at.getMonth() === now.getMonth() && at.getDate() === now.getDate();
+      var day = sameDay ? '' : at.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      return { time: time, day: day };
+    } catch (e) { return null; }
   }
   function reasonText(source) {
     var reason = source && typeof source === 'object' ? source.reason : source;
-    var clock = source && typeof source === 'object' ? resetClock(source.resetInSeconds) : '';
+    var clock = source && typeof source === 'object' ? resetClock(source.resetInSeconds) : null;
     if (clock && reason === 'rate_limited') {
-      return fmt(L('reason_rate_limited_until', 'out of its free daily budget until {t}'), { t: clock });
+      if (clock.day) {
+        return fmt(L('reason_rate_limited_until_day', 'out of its free daily budget until {t} on {d}'),
+          { t: clock.time, d: clock.day });
+      }
+      return fmt(L('reason_rate_limited_until', 'out of its free daily budget until {t}'), { t: clock.time });
     }
     var key = 'reason_' + String(reason || 'unknown');
     if (REASON_TEXT[key]) return L(key, REASON_TEXT[key]);
