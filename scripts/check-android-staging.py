@@ -36,8 +36,22 @@ for apk in paths:
     package = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging.stdout, re.M)
     assert package and package[1] in APPS
     assert int(package[2]) == version_code and package[3] == version_name
-    assert re.search(r"^sdkVersion:'24'$", badging.stdout, re.M)
-    assert re.search(r"^targetSdkVersion:'36'$", badging.stdout, re.M)
+    def sdk_number(kind, labels):
+        pattern = r"^[ \t]*(?:" + "|".join(labels) + r"):[ \t]*[\x22\x27]?(\d+)[\x22\x27]?[ \t]*\r?$"
+        match = re.search(pattern, badging.stdout, re.M)
+        if match:
+            return int(match[1])
+        cmdline = Path(os.environ["ANDROID_HOME"]) / "cmdline-tools"
+        analyzers = [cmdline/"latest/bin/apkanalyzer", *sorted(cmdline.glob("*/bin/apkanalyzer"), reverse=True)]
+        analyzer = next((a for a in analyzers if a.is_file()), None)
+        if analyzer is not None:
+            result = subprocess.run([analyzer, "manifest", kind+"-sdk", apk], capture_output=True, text=True)
+            if result.returncode == 0 and result.stdout.strip().isdigit():
+                return int(result.stdout)
+        raise AssertionError(f"SDK metadata unreadable ({kind}): {apk.name}")
+    min_sdk = sdk_number("min", ["sdkVersion", "minSdkVersion"])
+    target_sdk = sdk_number("target", ["targetSdkVersion"])
+    assert (min_sdk, target_sdk) == (24,36), (apk.name, min_sdk, target_sdk)
     app = APPS[package[1]]
     assert app["key"] not in manifest["apps"]
     signer = subprocess.run([tool/"apksigner", "verify", "--print-certs", apk], capture_output=True, text=True)
