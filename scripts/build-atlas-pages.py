@@ -953,7 +953,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
 {robots}
 <meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Atlas Workbench">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
