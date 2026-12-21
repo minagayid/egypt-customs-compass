@@ -774,10 +774,21 @@ export function orderLoadedPapers(rows, sort) {
    deployment on 21 December 2026: with two separate nine-second timeouts a query
    took 18.1 s against a page that stops waiting at 20 s. */
 export const FALLBACK_BUDGET_MS = 10000;
+/* The whole search has a ceiling too. The fallback budget starts when the registers
+   have finished, so on a slow register phase the two stack: measured on the served
+   page at 19.1 s against a page that stops waiting at 20 s. The fallbacks get what
+   is left of this ceiling, up to their own budget. */
+export const TOTAL_SEARCH_MS = 15000;
 
 export async function searchPapers(params, fetcher = fetch, options = {}) {
-  const fallbackBudgetMs = Number.isFinite(options.fallbackBudgetMs) && options.fallbackBudgetMs > 0
+  const started = Date.now();
+  const totalMs = Number.isFinite(options.totalBudgetMs) && options.totalBudgetMs > 0
+    ? options.totalBudgetMs : TOTAL_SEARCH_MS;
+  const ownBudget = Number.isFinite(options.fallbackBudgetMs) && options.fallbackBudgetMs > 0
     ? options.fallbackBudgetMs : FALLBACK_BUDGET_MS;
+  /* No floor under the remaining time: when the registers have used nearly all of
+     it, the round answers at once with whatever has arrived and names the rest. */
+  const fallbackBudgetMs = Math.max(0, Math.min(ownBudget, totalMs - (Date.now() - started)));
   const [cr, oa, ax, dc] = await Promise.all([
     runSource('crossref', 'Crossref', () => crossrefPage(params, fetcher)),
     // A 429 may represent a spent shared budget. Preserve partial results

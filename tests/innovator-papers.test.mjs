@@ -630,6 +630,23 @@ test('a one-second 429 is not dressed up as a spent daily budget', async () => {
   assert.equal(openalex.resetInSeconds, undefined, 'a too-fast answer carries no daily clock');
 });
 
+test('the whole search has a ceiling, so a slow register phase cannot stack on the fallbacks', async () => {
+  const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const slow = (body, ms) => new Promise((resolve) => setTimeout(() => resolve(json(body)), ms));
+  const started = Date.now();
+  const data = await searchPapers(validatePaperSearch({ query: 'panel soiling' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') return json({}, 429);
+    /* A register that uses up most of the ceiling before the fallbacks even start. */
+    if (url.hostname === 'api.crossref.org') return slow({ status: 'ok', message: { 'total-results': 0, items: [] } }, 120);
+    if (url.hostname === 'api.semanticscholar.org') return slow({ total: 0, data: [] }, 400);
+    if (url.hostname === 'www.ebi.ac.uk') return slow({ hitCount: 0, resultList: { result: [] } }, 400);
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  }, { totalBudgetMs: 200, fallbackBudgetMs: 5000 });
+  assert.ok(Date.now() - started < 1200, 'the answer came back inside the search ceiling, not at the fallback budget');
+  assert.equal(data.sources.find((s) => s.id === 'europepmc').reason, 'timeout');
+});
+
 test('a working OpenAlex means Semantic Scholar is never asked', async () => {
   const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   const asked = [];
