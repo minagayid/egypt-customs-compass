@@ -7,14 +7,14 @@ import re
 
 # install CTA, open app, prompt, APK download, browser fallback, update scope, Android scope
 INSTALL_COPY = {
-'en':('Install or download','Open project','Install web app','Download Android APK','If there’s no install prompt, use your browser menu → Install app or Add to Home Screen.','The installed web shortcut opens the current online version. An offline APK does not update itself.','Android review build · manual install · not a store release.', 'Review build, signed with a review certificate. It is not a Play Store release: you install it by sideloading, and a later signed release has to be installed after removing this one.'),
-'ar':('ثبّت أو نزّل','افتح المشروع','ثبّت نسخة الويب','نزّل APK لأندرويد','لو زر التثبيت ما ظهرش، افتح قائمة المتصفح واختار تثبيت التطبيق أو إضافة للشاشة الرئيسية.','اختصار الويب بيفتح آخر نسخة منشورة لما تكون متصل. ملف APK الأوفلاين ما بيتحدّثش لوحده.','نسخة Android تجريبية بتثبيت يدوي، مش إصدار متجر.', 'نسخة تجريبية موقّعة بشهادة تجريبية. دي مش إصدار على Play Store: بتتثبّت يدوي، وأي إصدار موقّع بعد كده لازم يتثبّت بعد ما تشيل دي.'),
-'fr':('Installer ou télécharger','Ouvrir le projet','Installer l’application web','Télécharger l’APK Android','Sans invite, utilisez Installer ou Ajouter à l’écran d’accueil dans votre navigateur.','Le raccourci web ouvre la dernière version en ligne. L’APK hors connexion ne se met pas à jour seul.','Version Android d’évaluation, à installer manuellement, hors boutique.', 'Version d’évaluation, signée avec un certificat d’évaluation. Ce n’est pas une version Play Store : elle s’installe par sideload, et une version signée ultérieure devra être installée après avoir désinstallé celle-ci.'),
-'es':('Instalar o descargar','Abrir proyecto','Instalar aplicación web','Descargar APK para Android','Si no aparece el aviso, usa Instalar o Añadir a la pantalla de inicio en el menú del navegador.','El acceso web instalado abre la versión en línea actual. El APK sin conexión no se actualiza solo.','Versión de evaluación para Android, de instalación manual y fuera de la tienda.', 'Versión de evaluación, firmada con un certificado de evaluación. No es una versión de Play Store: se instala por sideload, y una versión firmada posterior tendrá que instalarse después de desinstalar esta.'),
-'ru':('Установить или скачать','Открыть проект','Установить веб-приложение','Скачать APK для Android','Если приглашение не появится, выберите «Установить» или «Добавить на главный экран» в меню браузера.','Ярлык открывает актуальную онлайн-версию. Офлайн-APK не обновляется автоматически.','Тестовая сборка Android, ручная установка, не из магазина.', 'Тестовая сборка, подписанная тестовым сертификатом. Это не версия из Play Store: устанавливается вручную, а подписанную версию позже придётся ставить после удаления этой.'),
-'hi':('इंस्टॉल या डाउनलोड करें','प्रोजेक्ट खोलें','वेब ऐप इंस्टॉल करें','Android APK डाउनलोड करें','अगर विकल्प न दिखे, ब्राउज़र मेनू में इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें।','वेब शॉर्टकट मौजूदा ऑनलाइन संस्करण खोलता है। ऑफ़लाइन APK अपने आप अपडेट नहीं होता।','Android समीक्षा संस्करण, मैन्युअल इंस्टॉल, ऐप स्टोर रिलीज़ नहीं।', 'समीक्षा बिल्ड, समीक्षा प्रमाणपत्र से हस्ताक्षरित। यह Play Store रिलीज़ नहीं है: इसे साइडलोड से इंस्टॉल करते हैं, और बाद का हस्ताक्षरित रिलीज़ इसे हटाने के बाद ही इंस्टॉल होगा।'),
-'zh-hans':('安装或下载','打开项目','安装网页应用','下载 Android APK','如果没有安装提示，请在浏览器菜单中选择安装应用或添加到主屏幕。','已安装的网页快捷方式打开当前在线版本。离线 APK 不会自动更新。','Android 测试版，需手动安装，不是应用商店版本。', '测试版，使用测试证书签名。这不是 Play 商店版本：需侧载安装，之后的签名版本必须先卸载此版本再安装。'),
-'de':('Installieren oder herunterladen','Projekt öffnen','Web-App installieren','Android-APK herunterladen','Falls kein Installationsdialog erscheint, wähle im Browsermenü „Installieren“ oder „Zum Startbildschirm hinzufügen“.','Die Web-App öffnet die aktuelle Online-Version. Das Offline-APK aktualisiert sich nicht automatisch.','Android-Testversion zur manuellen Installation, kein Store-Release.', 'Testversion, mit einem Testzertifikat signiert. Keine Play-Store-Version: Sie installieren sie per Sideload, und eine später signierte Version muss nach dem Entfernen dieser hier installiert werden.'),
+'en':('Install or download','Open project','Install web app','Download Android APK','If there’s no install prompt, use your browser menu → Install app or Add to Home Screen.','The installed web shortcut opens the current online version. An offline APK does not update itself.','Android review build · manual install · not a store release.', 'Review build, signed with a review certificate. It is not a Play Store release: you install it by sideloading, and a later signed release has to be installed after removing this one.', 'The app opens the live site, so it is always current and the file stays small.'),
+'ar':('ثبّت أو نزّل','افتح المشروع','ثبّت نسخة الويب','نزّل APK لأندرويد','لو زر التثبيت ما ظهرش، افتح قائمة المتصفح واختار تثبيت التطبيق أو إضافة للشاشة الرئيسية.','اختصار الويب بيفتح آخر نسخة منشورة لما تكون متصل. ملف APK الأوفلاين ما بيتحدّثش لوحده.','نسخة Android تجريبية بتثبيت يدوي، مش إصدار متجر.', 'نسخة تجريبية موقّعة بشهادة تجريبية. دي مش إصدار على Play Store: بتتثبّت يدوي، وأي إصدار موقّع بعد كده لازم يتثبّت بعد ما تشيل دي.', 'التطبيق بيفتح الموقع المنشور على طول، فدايمًا حديث وحجم الملف بيفضل صغير.'),
+'fr':('Installer ou télécharger','Ouvrir le projet','Installer l’application web','Télécharger l’APK Android','Sans invite, utilisez Installer ou Ajouter à l’écran d’accueil dans votre navigateur.','Le raccourci web ouvre la dernière version en ligne. L’APK hors connexion ne se met pas à jour seul.','Version Android d’évaluation, à installer manuellement, hors boutique.', 'Version d’évaluation, signée avec un certificat d’évaluation. Ce n’est pas une version Play Store : elle s’installe par sideload, et une version signée ultérieure devra être installée après avoir désinstallé celle-ci.', 'L’application ouvre le site en ligne : elle reste à jour et le fichier reste petit.'),
+'es':('Instalar o descargar','Abrir proyecto','Instalar aplicación web','Descargar APK para Android','Si no aparece el aviso, usa Instalar o Añadir a la pantalla de inicio en el menú del navegador.','El acceso web instalado abre la versión en línea actual. El APK sin conexión no se actualiza solo.','Versión de evaluación para Android, de instalación manual y fuera de la tienda.', 'Versión de evaluación, firmada con un certificado de evaluación. No es una versión de Play Store: se instala por sideload, y una versión firmada posterior tendrá que instalarse después de desinstalar esta.', 'La aplicación abre el sitio en línea: siempre está al día y el archivo sigue siendo pequeño.'),
+'ru':('Установить или скачать','Открыть проект','Установить веб-приложение','Скачать APK для Android','Если приглашение не появится, выберите «Установить» или «Добавить на главный экран» в меню браузера.','Ярлык открывает актуальную онлайн-версию. Офлайн-APK не обновляется автоматически.','Тестовая сборка Android, ручная установка, не из магазина.', 'Тестовая сборка, подписанная тестовым сертификатом. Это не версия из Play Store: устанавливается вручную, а подписанную версию позже придётся ставить после удаления этой.', 'Приложение открывает живой сайт: оно всегда актуально, а файл остаётся небольшим.'),
+'hi':('इंस्टॉल या डाउनलोड करें','प्रोजेक्ट खोलें','वेब ऐप इंस्टॉल करें','Android APK डाउनलोड करें','अगर विकल्प न दिखे, ब्राउज़र मेनू में इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें।','वेब शॉर्टकट मौजूदा ऑनलाइन संस्करण खोलता है। ऑफ़लाइन APK अपने आप अपडेट नहीं होता।','Android समीक्षा संस्करण, मैन्युअल इंस्टॉल, ऐप स्टोर रिलीज़ नहीं।', 'समीक्षा बिल्ड, समीक्षा प्रमाणपत्र से हस्ताक्षरित। यह Play Store रिलीज़ नहीं है: इसे साइडलोड से इंस्टॉल करते हैं, और बाद का हस्ताक्षरित रिलीज़ इसे हटाने के बाद ही इंस्टॉल होगा।', 'ऐप लाइव साइट खोलता है, इसलिए यह हमेशा अद्यतित रहता है और फ़ाइल छोटी रहती है।'),
+'zh-hans':('安装或下载','打开项目','安装网页应用','下载 Android APK','如果没有安装提示，请在浏览器菜单中选择安装应用或添加到主屏幕。','已安装的网页快捷方式打开当前在线版本。离线 APK 不会自动更新。','Android 测试版，需手动安装，不是应用商店版本。', '测试版，使用测试证书签名。这不是 Play 商店版本：需侧载安装，之后的签名版本必须先卸载此版本再安装。', '应用打开的是在线网站，因此始终是最新的，文件也很小。'),
+'de':('Installieren oder herunterladen','Projekt öffnen','Web-App installieren','Android-APK herunterladen','Falls kein Installationsdialog erscheint, wähle im Browsermenü „Installieren“ oder „Zum Startbildschirm hinzufügen“.','Die Web-App öffnet die aktuelle Online-Version. Das Offline-APK aktualisiert sich nicht automatisch.','Android-Testversion zur manuellen Installation, kein Store-Release.', 'Testversion, mit einem Testzertifikat signiert. Keine Play-Store-Version: Sie installieren sie per Sideload, und eine später signierte Version muss nach dem Entfernen dieser hier installiert werden.', 'Die App öffnet die Live-Website: Sie bleibt aktuell und die Datei bleibt klein.'),
 }
 LANG_NAMES = {"en":"English","ar":"العربية","fr":"Français","es":"Español","ru":"Русский","hi":"हिन्दी","zh-hans":"简体中文","de":"Deutsch"}
 PROCAD_SCOPE = {
@@ -45,7 +45,7 @@ def destination(slug,lang):
         return "/customs/" if lang=="ar" else f"/customs/demo/{lang}/"
     return f"/{slug}/demo/?lang={code}"
 
-def make_install_assets(base, publish_apk=False):
+def make_install_assets(base, publish_apk=False, version='0'):
     base=Path(base)
     releases=json.loads((base/"releases.json").read_text())
     labels=json.loads((base.parents[1]/"atlas-hub"/"copy.json").read_text())
@@ -71,7 +71,7 @@ def make_install_assets(base, publish_apk=False):
         data={"copy":INSTALL_COPY,"prefs":prefs,"scope":PROCAD_SCOPE if slug=="procad" else None,"targets":{l:destination(slug,l) for l in INSTALL_COPY}}
         assets[route[1:]+"settings.js"]="window.ATLAS_INSTALL="+json.dumps(data,ensure_ascii=False).replace("<","\\u003c")+";"
         for lang in INSTALL_COPY:
-            a, b, c, d, e, f, g, h = map(escape, INSTALL_COPY[lang])
+            a, b, c, d, e, f, g, h, live = map(escape, INSTALL_COPY[lang])
             folder = DL_DIR[lang]
             prefix = ('/' + folder) if folder else ''
             direction = ' dir="rtl"' if lang == 'ar' else ''
@@ -84,14 +84,14 @@ def make_install_assets(base, publish_apk=False):
             assets[path] = f'''<!doctype html><html lang="{lang}"{direction}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>{escape(title)} · Atlas Workbench</title><link rel="manifest" href="/install/{slug}/app.webmanifest"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
-<link rel="stylesheet" href="/site/site.css"><link rel="stylesheet" href="/install/install.css"><script src="/site/theme.js"></script><script src="/install/{slug}/settings.js" defer></script><script src="/install/install.js" defer></script></head>
+<link rel="stylesheet" href="/site/site.css?v={version}"><link rel="stylesheet" href="/install/install.css?v={version}"><script src="/site/theme.js?v={version}"></script><script src="/install/{slug}/settings.js?v={version}" defer></script><script src="/install/install.js?v={version}" defer></script></head>
 <body><header class="wrap top"><a class="wordmark" href="{prefix}/">Atlas Workbench</a><div class="install-prefs" id="install-prefs" hidden>
 <label><span data-pref="0">Language</span><select id="atlas-install-language">{options}</select></label>
 <label><span data-pref="1">Appearance</span><select id="atlas-theme"><option value="system" data-pref="2">System</option><option value="light" data-pref="3">Light</option><option value="dark" data-pref="4">Dark</option></select></label></div></header><main class="wrap install"><section class="note">
 <img src="/install/icons/{slug}-192.png" alt="" width="68" height="68"><span class="eyebrow" data-copy="0">{a}</span><h1>{escape(title)}</h1>
 <p data-copy="5">{f}</p><div class="install-actions"><a class="open" id="open" href="{escape(destination(slug, lang), quote=True)}" data-copy="1">{b}</a><button id="prompt" hidden type="button" data-copy="2">{c}</button>
 {apk_anchor}</div>
-<p id="instructions" data-copy="4">{e}</p><p data-copy="6">{g}</p>{scope}<details class="version"><summary>APK · {escape(row["version"])}</summary><p><bdi>{escape(row["sha256"])}</bdi></p></details>
+<p id="instructions" data-copy="4">{e}</p><p data-copy="6">{g}</p><p class="d-meta" data-copy="8">{live}</p>{scope}<details class="version"><summary>APK · {escape(row["version"])}</summary><p><bdi>{escape(row["sha256"])}</bdi></p></details>
 </section></main></body></html>'''
     return assets
 
@@ -118,7 +118,7 @@ DL_DIR = {'en': '', 'ar': 'ar', 'es': 'es', 'de': 'de', 'fr': 'fr', 'ru': 'ru', 
 # app verifies itself against, and a plain download index. They are built from the
 # same files the install pages are, so the site cannot serve a manifest for an APK
 # it does not ship, or a signer it did not sign with.
-def make_site_install_assets(root, publish_apk=False):
+def make_site_install_assets(root, publish_apk=False, version='0'):
     root = Path(root)
     base = root / 'site' / 'install'
     releases = json.loads((base / 'releases.json').read_text())
@@ -193,7 +193,7 @@ def make_site_install_assets(root, publish_apk=False):
         assets[(folder + '/download/index.html' if folder else 'download/index.html')] = f'''<!doctype html><html lang="{lang}"{direction}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>{escape(title)} · Atlas Workbench</title>
-<link rel="stylesheet" href="/site/site.css">
+<link rel="stylesheet" href="/site/site.css?v={version}">
 <style>
 /* A five-column table on a phone is the wrong shape even when it scrolls: the column
    that reaches the download falls off the screen. Below the breakpoint each app is a

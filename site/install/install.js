@@ -16,7 +16,11 @@
     if(scope&&d.scope)scope.textContent=d.scope[lang];
     picker.value=lang;
   }
-  selectLanguage(p||pref||(nav==='zh'?'zh-hans':nav),Boolean(p));
+  // The page's own language comes before the browser's: /ar/install/<project>/ is the
+  // Arabic page, and a reader who follows an Arabic label must not land in English
+  // because their browser happens to be English.
+  const pageLang=(document.documentElement.lang||'en').toLowerCase();
+  selectLanguage(p||pref||pageLang||(nav==='zh'?'zh-hans':nav),Boolean(p));
   picker.addEventListener('change',()=>{
     selectLanguage(picker.value,true);
     const url=new URL(location.href);url.searchParams.set('lang',picker.value);

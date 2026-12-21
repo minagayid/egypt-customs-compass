@@ -357,6 +357,16 @@ export function demoIntakeFill(input, read) {
   return source;
 }
 
+
+/* Zero is a real severity and must not be the fallback for "not given". Anything that is
+   not a number the person supplied comes back as null, so validation asks for it. */
+function severityValue(raw) {
+  if (raw == null || raw === '' || raw === false) return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(0, Math.min(10, Math.round(n)));
+}
+
 export function validateIntake(input) {
   const source = input && typeof input === 'object' ? input : {};
   const storyRaw = String(source.story == null ? '' : source.story).replace(/\s+/g, ' ').trim();
@@ -370,7 +380,10 @@ export function validateIntake(input) {
     sex: SEXES.includes(source.sex) ? source.sex : '',
     main: text(source.main, 240),
     duration: DURATIONS.includes(source.duration) ? source.duration : '',
-    severity: Number.isFinite(Number(source.severity)) ? Math.max(0, Math.min(10, Math.round(Number(source.severity)))) : null,
+    // A severity nobody gave is null, not zero: Number(null) is 0 and is finite, so the
+    // plain coercion turned "not answered" into a real answer of 0 and the card printed
+    // "0 / 10" beside a sentence that said 7.
+    severity: severityValue(source.severity),
     onset: ONSETS.includes(source.onset) ? source.onset : '',
     worse: text(source.worse, 160),
     better: text(source.better, 160),

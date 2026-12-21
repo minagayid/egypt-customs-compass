@@ -92,11 +92,19 @@ export function readStory(text) {
     if (!/^\d{1,2}$/.test(words[i])) continue;
     const next = words[i + 1];
     const after = words[i + 2];
+    // The forms a person actually types. "7/10" reaches here as "7 10" because the
+    // tokenizer drops the slash; "severity 7 of 10" and "7 on a scale of 10" are the
+    // two that were missing, and the English sentence in the demonstration used the
+    // first of them and came back with no severity at all.
     const isOutOfTen = (next === 'من' && after === '10') || next === '10' || next === 'outof10'
-      || (next === 'out' && after === 'of' && words[i + 3] === '10');
+      || (next === 'out' && after === 'of' && words[i + 3] === '10')
+      || (next === 'of' && after === '10')
+      || (next === 'on' && after === 'a' && words[i + 3] === 'scale'
+          && words[i + 4] === 'of' && words[i + 5] === '10');
     const value = Number(words[i]);
     if (isOutOfTen && value >= 0 && value <= 10) {
-      const tail = words.slice(i, Math.min(words.length, i + 4));
+      const span = next === 'on' ? 6 : 4;
+      const tail = words.slice(i, Math.min(words.length, i + span));
       // "8 من 10" is shown as it was read; "8/10" lost its slash in the tokenizer.
       const source = next === '10' ? words[i] + '/' + words[i + 1] : tail.join(' ');
       read.severity = { value, source };
