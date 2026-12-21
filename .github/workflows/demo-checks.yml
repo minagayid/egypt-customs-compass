@@ -58,11 +58,12 @@ jobs:
           node node_modules/eslint/bin/eslint.js atlas-pages
       - name: Unpack the two archived tariff stores
         run: |
-          # The UK and Canadian stores travel as one archive each; the tests read the chapter
-          # files, so they have to be unpacked before the suite runs. Without this step the
-          # customs tests fail on a missing chapter and take the deploy down with them.
-          python3 scripts/tariff-store-archive.py --unpack gb
-          python3 scripts/tariff-store-archive.py --unpack ca
+          # Every tariff store that travels as an archive is unpacked here, and the list comes
+          # from the archives in the tree rather than from names typed into this file: a store
+          # packed tomorrow would otherwise be left behind and the customs tests would fail on a
+          # missing chapter, which is how the deploy went down once already. The step fails with
+          # the command that fixes it if an archive is present and its store is not.
+          python3 scripts/tariff-store-archive.py --unpack-all
       - name: Run synthetic workflow and settlement checks
         run: node --test
       - name: Validate the public Atlas bundle

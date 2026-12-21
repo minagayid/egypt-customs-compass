@@ -2,6 +2,7 @@
 
     python3 scripts/tariff-store-archive.py --pack gb
     python3 scripts/tariff-store-archive.py --unpack gb
+    python3 scripts/tariff-store-archive.py --unpack-all
     python3 scripts/tariff-store-archive.py --check
 
 The United Kingdom's schedule is 484 MB of JSON and Canada's is 122 MB: the tariff prints one
@@ -25,6 +26,17 @@ ROOT = Path(__file__).resolve().parents[1]
 STORES = ROOT / "data" / "tariffs"
 # Stores kept compressed in git. Everything else is committed as JSON, as before.
 ARCHIVED = ("gb", "ca")
+
+
+def archived_stores() -> list:
+    """Every store that travels as an archive, read from the tree rather than from a list.
+
+    CI used to name gb and ca by hand, so a third store packed tomorrow would have been left
+    unpacked on the runner and the customs tests would have failed with a missing chapter again.
+    The archives on disk are the truth; ARCHIVED only keeps the two known names for --pack.
+    """
+    found = {path.name[: -len(".tar.xz")] for path in STORES.glob("*.tar.xz")}
+    return sorted(found | set(ARCHIVED))
 
 
 def archive_path(name: str) -> Path:
@@ -104,7 +116,7 @@ def verify(name: str, index: dict, *, quiet: bool = False) -> None:
 
 def ensure_all(*, quiet: bool = False) -> None:
     """Unpack every archived store that is not on disk yet. Used by the build scripts."""
-    for name in ARCHIVED:
+    for name in archived_stores():
         if archive_path(name).exists() and not (store_path(name) / "index.json").exists():
             unpack(name, quiet=quiet)
 
@@ -113,14 +125,29 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pack", metavar="NAME")
     parser.add_argument("--unpack", metavar="NAME")
+    parser.add_argument("--unpack-all", action="store_true", help="unpack every archive in the tree")
+    parser.add_argument("--list", action="store_true", help="print the stores that travel as archives")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     if args.pack:
         pack(args.pack)
     if args.unpack:
         unpack(args.unpack)
-    if args.check or not any((args.pack, args.unpack)):
-        for name in ARCHIVED:
+    if args.list:
+        for name in archived_stores():
+            print(f"{name}: {'archive' if archive_path(name).exists() else 'no archive'}")
+    if args.unpack_all:
+        ensure_all()
+        # Loud on purpose: an archive whose store is still missing after this step is the exact
+        # failure that took a deploy down, so it stops here with the command that fixes it
+        # rather than surfacing later as a missing chapter inside a test.
+        for name in archived_stores():
+            if archive_path(name).exists() and not (store_path(name) / "index.json").exists():
+                raise SystemExit(
+                    f"{name}: {archive_path(name)} is in the tree but {store_path(name)} was not "
+                    f"unpacked; run python3 scripts/tariff-store-archive.py --unpack-all")
+    if args.check or not any((args.pack, args.unpack, args.unpack_all, args.list)):
+        for name in archived_stores():
             if archive_path(name).exists():
                 unpack(name)
     return 0
