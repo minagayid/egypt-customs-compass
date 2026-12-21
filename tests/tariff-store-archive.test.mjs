@@ -63,6 +63,62 @@ m.unpack('ca')
   assert.match(said, /does not match the checksum|holds \d+ rows|missing after unpacking/);
 });
 
+test('a missing agreement file fails loudly instead of falling back to the ordinary rate', () => {
+  // The failure mode of splitting a store into thousands of files: one goes missing and the
+  // reader silently gets the ordinary rate, believing it is their agreement's rate. The index
+  // is the only source of truth, so a file it names and the archive does not hold must stop
+  // the unpack by name.
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'store-'));
+  const py = `
+import hashlib, importlib.util, io, json, pathlib, tarfile
+spec = importlib.util.spec_from_file_location('tsa', ${JSON.stringify(script)})
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+m.STORES = pathlib.Path(${JSON.stringify(work)})
+store = m.STORES / 'ca'
+(store / 'chapters').mkdir(parents=True, exist_ok=True)
+base = json.dumps([{'national_code': '04069011', 'regime': 'mfn'}])
+pref = json.dumps([{'national_code': '04069011', 'regime': 'preferential', 'origin_scope': 'European Union'}])
+(store / 'chapters' / 'ch-04.json').write_text(base)
+(store / 'chapters' / 'ch-04.pref-european-union.json').write_text(pref)
+index = {'counts': {'lines': 2}, 'chapters': {'04': {
+    'lines': 1, 'sha256': hashlib.sha256(base.encode()).hexdigest(),
+    'preferential': {'lines': 1, 'files': {'european-union': {
+        'file': 'ch-04.pref-european-union.json', 'lines': 1,
+        'sha256': hashlib.sha256(pref.encode()).hexdigest(),
+        'origin_scope': 'European Union'}}}}}}
+(store / 'index.json').write_text(json.dumps(index))
+m.pack('ca')
+# Drop the agreement file from the archive and leave the index naming it.
+src = m.archive_path('ca')
+with tarfile.open(src, 'r:xz') as tar:
+    items = [(i.name, tar.extractfile(i).read()) for i in tar.getmembers() if i.isfile()]
+with tarfile.open(src, 'w:xz') as tar:
+    for name, data in items:
+        if name.endswith('ch-04.pref-european-union.json'):
+            continue
+        info = tarfile.TarInfo(name)
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+import shutil
+shutil.rmtree(store)
+m.unpack('ca')
+`;
+  const result = spawnSync('python3', ['-c', py], { encoding: 'utf8' });
+  assert.notEqual(result.returncode, 0, 'a store missing a file its index names must not unpack');
+  const said = `${result.stdout || ''}${result.stderr || ''}`;
+  assert.match(said, /ch-04\.pref-european-union\.json is missing/);
+});
+
+test('the page says so when an agreement file cannot be read, rather than showing the ordinary rate as if it were the agreement', () => {
+  const page = fs.readFileSync(path.join(root, 'atlas-pages', 'customs.js'), 'utf8');
+  const start = page.indexOf('function paintPreferences');
+  const body = page.slice(start, start + 4000);
+  assert.match(body, /pref_failed/, 'a failed fetch must say so');
+  assert.ok(!/catch\([^)]*\)\s*\{\s*\}/.test(body), 'a failed fetch must not be swallowed');
+  assert.match(body, /status\.setAttribute\('data-state', 'error'\)/, 'the failure is shown, not silent');
+});
+
 test('an archive that is not in the repository stops the unpack by name', () => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'store-'));
   const py = `
