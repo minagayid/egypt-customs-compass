@@ -619,11 +619,64 @@ function semanticRow(item, params) {
 
 async function semanticPage(params, fetcher) {
   /* This endpoint is generous but not fast, and it is a fallback, so it gets more
-     time than the four seconds the register calls are held to. */
-  const data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 9000 });
+     time than the four seconds the register calls are held to. Its keyless pool is
+     shared worldwide, so a 429 here is usually momentary: one retry after a short
+     wait is worth more than giving up on the source. */
+  let data;
+  try {
+    data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 9000 });
+  } catch (err) {
+    if (err.reason !== 'rate_limited') throw err;
+    await new Promise((r) => setTimeout(r, 1200));
+    data = await fetchJson(fetcher, semanticUrl(params), { timeoutMs: 9000 });
+  }
   if (!Array.isArray(data?.data)) throw upstreamError('invalid_response');
   const rows = data.data.map((r) => semanticRow(r, params)).filter(Boolean);
   return { rows, total: Number.isFinite(Number(data.total)) ? Number(data.total) : rows.length };
+}
+
+/* ---- Europe PMC, the second fallback --------------------------------------
+   Semantic Scholar's keyless endpoint is shared by every unauthenticated caller
+   in the world and answers 429 whenever that pool is busy, which is often. It is
+   still the better first fallback because its coverage is general, so it is tried
+   first and once more after a short wait. If it is still refusing, Europe PMC
+   answers a query with no key at all, and for a biomedical or dental question it
+   is the better index anyway. Both are only reached when OpenAlex gave nothing. */
+export function europePmcUrl({ query, page, perPage }) {
+  const url = new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
+  url.search = new URLSearchParams({
+    query,
+    format: 'json',
+    pageSize: String(Math.min(Math.max(perPage, 1), 100)),
+    page: String(Math.max(page, 1)),
+    resultType: 'core',
+  });
+  return url;
+}
+
+function europePmcRow(item) {
+  const doi = normalizeDoi(item?.doi);
+  const title = text(item?.title);
+  const year = /^\d{4}$/.test(String(item?.pubYear || '')) ? String(item.pubYear) : '';
+  if (!doi || !title || !year) return null;
+  const authors = String(item?.authorString || '')
+    .split(',').map((a) => text(a)).filter(Boolean);
+  const cited = Number(item?.citedByCount);
+  return {
+    id: `doi:${doi}`, doi, title, date: year, year, type: 'journal-article',
+    source: 'Europe PMC', sources: ['Europe PMC'], journal: text(item?.journalTitle),
+    author: authors[0] || '', authorCount: authors.length, authorList: authors.slice(0, 20),
+    cited: Number.isSafeInteger(cited) && cited >= 0 ? cited : 0,
+    abstract: text(item?.abstractText).slice(0, 1200), url: doiUrl(doi), oa: null,
+  };
+}
+
+async function europePmcPage(params, fetcher) {
+  const data = await fetchJson(fetcher, europePmcUrl(params), { timeoutMs: 9000 });
+  const list = data?.resultList?.result;
+  if (!Array.isArray(list)) throw upstreamError('invalid_response');
+  const rows = list.map(europePmcRow).filter(Boolean);
+  return { rows, total: Number(data?.hitCount) || rows.length };
 }
 
 const sourceLine = (id, name, extra) => ({ id, name, kind: 'paper', status: 'ok', count: 0, returned: 0, ...extra });
@@ -675,10 +728,17 @@ export async function searchPapers(params, fetcher = fetch) {
      answered with nothing, or answered that its budget is spent. A working
      OpenAlex means Semantic Scholar is never called. */
   const oaThin = oa.source.status !== 'ok' || oa.rows.length === 0;
-  const s2 = oaThin
-    ? await runSource('semanticscholar', 'Semantic Scholar', () => semanticPage(params, fetcher))
-    : { rows: [], source: null };
-  const merged = mergeRows(cr.rows, oa.rows, ax.rows, dc.rows, s2.rows);
+  const extra = [];
+  if (oaThin) {
+    const s2 = await runSource('semanticscholar', 'Semantic Scholar', () => semanticPage(params, fetcher));
+    extra.push(s2);
+    /* Still nothing usable? Europe PMC is asked too, and its line stays on the
+       answer whether it answered or not. */
+    if (s2.source.status !== 'ok' || s2.rows.length === 0) {
+      extra.push(await runSource('europepmc', 'Europe PMC', () => europePmcPage(params, fetcher)));
+    }
+  }
+  const merged = mergeRows(cr.rows, oa.rows, ax.rows, dc.rows, ...extra.map((e) => e.rows));
   // Crossref and OpenAlex both carry records whose issued date sits decades ahead:
   // a 2103 or 2116 is a registry error, and showing it as a publication date makes
   // the page look broken. Those records are left out and counted, never shown.
@@ -707,7 +767,7 @@ export async function searchPapers(params, fetcher = fetch) {
   const finalRows = orderLoadedPapers(relevant.rows, params.sort);
   const dateDropped = window.dateDropped;
   const noDateDropped = window.noDateDropped;
-  const sources = [cr.source, oa.source, ax.source, dc.source, ...(s2.source ? [s2.source] : [])];
+  const sources = [cr.source, oa.source, ax.source, dc.source, ...extra.map((e) => e.source)];
   const allFailed = sources.every((x) => x.status === 'failed');
   return {
     query: params.query,

@@ -110,7 +110,8 @@ test('arXiv is a keyless source: its Atom entries become rows with their own ids
   });
   assert.equal(data.rows.length, 1, 'the page still answers from arXiv when both other sources throttle');
   assert.deepEqual(data.sources.map((s) => [s.id, s.status]),
-    [['crossref', 'failed'], ['openalex', 'failed'], ['arxiv', 'ok'], ['datacite', 'failed'], ['semanticscholar', 'failed']]);
+    [['crossref', 'failed'], ['openalex', 'failed'], ['arxiv', 'ok'], ['datacite', 'failed'],
+      ['semanticscholar', 'failed'], ['europepmc', 'failed']]);
 });
 
 test('OpenAlex 429 is not retried and preserves available results from other providers', async () => {
@@ -212,7 +213,8 @@ test('a page carries each source own total and its own status; a failure never r
   assert.equal(dead.hasMore, false);
   /* Five when every source is dead, because OpenAlex answering nothing is exactly
      the condition that asks the fallback. */
-  assert.deepEqual(dead.sources.map((s) => s.status), ['failed', 'failed', 'failed', 'failed', 'failed']);
+  assert.deepEqual(dead.sources.map((s) => s.status),
+    ['failed', 'failed', 'failed', 'failed', 'failed', 'failed']);
 });
 
 test('arXiv is asked in the terms the page offers, not one loose match', async () => {
@@ -312,7 +314,8 @@ test('DataCite survives other source outages without dropping strict title/date 
   assert.equal(out.impreciseDateDropped,1);
   assert.equal(out.titleDropped,1);
   assert.equal(out.patents.status,'not_searched');
-  assert.deepEqual(out.sources.map((v)=>[v.id,v.status]),[['crossref','failed'],['openalex','failed'],['arxiv','ok'],['datacite','ok'],['semanticscholar','failed']]);
+  assert.deepEqual(out.sources.map((v)=>[v.id,v.status]),[['crossref','failed'],['openalex','failed'],['arxiv','ok'],['datacite','ok'],
+      ['semanticscholar','failed'],['europepmc','failed']]);
 });
 
 test('DataCite duplicate preserves Crossref identity and discloses disjoint dates without selecting one', async () => {
@@ -538,4 +541,32 @@ test('a working OpenAlex means Semantic Scholar is never asked', async () => {
   assert.ok(!asked.includes('api.semanticscholar.org'), 'no fallback call when OpenAlex answered');
   assert.equal(data.sources.some((s) => s.id === 'semanticscholar'), false);
   assert.equal(data.rows.length, 1);
+});
+
+test('when Semantic Scholar is saturated too, Europe PMC answers instead', async () => {
+  const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  let s2Calls = 0;
+  const data = await searchPapers(validatePaperSearch({ query: 'dental implant guide' }), async (url) => {
+    if (url.hostname === 'api.openalex.org') return json({}, 429);
+    if (url.hostname === 'api.semanticscholar.org') { s2Calls += 1; return json({ message: 'Too Many Requests' }, 429); }
+    if (url.hostname === 'www.ebi.ac.uk') return json({
+      hitCount: 1,
+      resultList: { result: [{
+        doi: '10.1000/pmc1', title: 'A dental implant surgical guide printed in resin',
+        pubYear: '2023', journalTitle: 'Journal of Dentistry', authorString: 'Hassan A, Nour B',
+        citedByCount: 7, abstractText: 'A printed guide placed the implant within 0.3 mm.',
+      }] },
+    });
+    if (url.hostname === 'api.crossref.org') return json({ status: 'ok', message: { 'total-results': 0, items: [] } });
+    if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
+    return json({ data: [], meta: { total: 0 } });
+  });
+  assert.equal(s2Calls, 2, 'the keyless pool was tried, and retried once');
+  const row = data.rows.find((r) => r.doi === '10.1000/pmc1');
+  assert.ok(row, 'the Europe PMC record reached the page');
+  assert.equal(row.source, 'Europe PMC');
+  assert.equal(row.journal, 'Journal of Dentistry');
+  assert.match(row.abstract, /0.3 mm/);
+  assert.equal(data.sources.find((s) => s.id === 'semanticscholar').status, 'failed');
+  assert.equal(data.sources.find((s) => s.id === 'europepmc').status, 'ok');
 });
