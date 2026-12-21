@@ -111,3 +111,15 @@ body.sub .gp-viewer .unreviewed-result .review-label{color:var(--gold)}
 .gp-viewer .unreviewed-result .review-label{color:#ffdc9f}
 .gp-viewer .sequence-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:12px}
 .gp-viewer .sequence [role=status]:empty{display:none}
+
+/* Sequence analysis. Tokens only, so the panel follows the page theme. */
+.gp-viewer .seq-analyse{margin-block:14px;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.gp-viewer .seq-analyse summary{cursor:pointer;font-weight:660;min-height:24px}
+.gp-viewer .seq-analyse textarea{width:100%;margin-block:10px 0;font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:.86rem;line-height:1.45;padding:8px 10px;border-radius:8px;border:1px solid #506b80;background:var(--panel);color:var(--ink);resize:vertical}
+.gp-viewer .seq-actions{margin-block:8px}
+.gp-viewer .seq-out{display:grid;gap:5px}
+.gp-viewer .seq-kind{font-weight:660;margin:4px 0 0}
+.gp-viewer .seq-props,.gp-viewer .seq-hits,.gp-viewer .seq-frames{margin:4px 0;padding-inline-start:20px;font-size:.88rem}
+.gp-viewer .seq-props li,.gp-viewer .seq-hits li,.gp-viewer .seq-frames li{margin-block:2px}
+.gp-viewer .seq-frame-hit{margin-block:8px;padding-block-start:6px;border-block-start:1px solid var(--edge)}
+.gp-viewer .seq-out h3{font-size:.92rem;margin:8px 0 2px}

@@ -224,6 +224,11 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # page mounts the viewer.
     genopedia = root / 'atlas-genopedia'
     assert genopedia.is_dir()
+    # The sequence panel compares a pasted sequence against this static set.
+    # Fail the build rather than ship a panel that cannot load its reference.
+    assert (genopedia / 'seqref.tsv.gz').is_file(), (
+        'atlas-genopedia/seqref.tsv.gz is missing: run '
+        'node scripts/fetch-genopedia-seqref.mjs')
     for path in sorted(genopedia.rglob('*')):
         if not path.is_file() or path.name in {'README.md', 'index.html'}:
             continue

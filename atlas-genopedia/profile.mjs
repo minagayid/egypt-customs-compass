@@ -1,5 +1,6 @@
 import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
+import {cleanSequence,detectKind,analyseSequence,buildIndex} from './sequence.mjs';
 const main=document.querySelector('main'), url=new URL(location.href);
 const initial=url.searchParams.get('protein')||'';
 main.classList.add('gp-viewer');
@@ -12,6 +13,11 @@ let lang=Object.hasOwn(copy,url.searchParams.get('lang'))?url.searchParams.get('
   :(Object.hasOwn(copy,routeLang)?routeLang:'en');
 let query=initial, selected='', coverage=null, result=null, profile=null, phase='idle', generation=0;
 let morePhase='idle',scope='reviewed',mapping=null,unreviewedStatus=null;
+/* Sequence analysis. The pasted text stays in this variable and in the page; the
+   reference set is a static file fetched once, and nothing is sent anywhere. */
+const seqRefUrl='/genopedia/seqref.tsv.gz', seqMetaUrl='/genopedia/seqref.json';
+let seq={open:false,text:'',phase:'idle',result:null,ref:null,meta:null};
+let seqRefPromise=null;
 let yaw=24,pitch=-18;
 const NS='http://www.w3.org/2000/svg';
 const hosts=new Set(['www.uniprot.org','www.rcsb.org','models.rcsb.org','alphafold.ebi.ac.uk','www.ncbi.nlm.nih.gov','www.ensembl.org','creativecommons.org','www.kaggle.com']);
@@ -49,10 +55,21 @@ function searchFocusGuard() {
   return () => Boolean(input && document.activeElement === input && input.value === value);
 }
 function request(args){return fetch(`${staticPath}?${new URLSearchParams(args)}`,{credentials:'omit',headers:{Accept:'application/json'}}).then(r=>r.json());}
-async function search(q,focus=true){
+async function search(q,focus=true,force=false){
   const turn=++generation;
-  query=q;selected='';profile=null;result=null;unreviewedStatus=null;morePhase='idle';
-  const lookup=resolveLookup(q);mapping=lookup.mapped?lookup.source:null;
+  /* A pasted sequence is not a name. Before this guard the box answered
+     "no in-scope match", which reads as "unknown protein" when the truth is
+     that nothing looked at the letters. Hand it to the analysis instead. */
+  if(!force&&sequenceGuess(q)){
+    query=q;selected='';profile=null;result=null;unreviewedStatus=null;morePhase='idle';
+    seq.text=q;seq.open=true;seq.phase='redirect';seq.result=null;
+    phase='sequenceInput';updateURL();render('seq-input');return;
+  }
+  query=q;selected='';profile=null;result=null;unreviewedStatus=null;morePhase='idle';seq.open=false;
+  /* A name is capped at 100 characters; a pasted sequence is not a name and
+     takes the branch above, so the field itself no longer truncates. */
+  const name=String(q??'').trim().slice(0,100);
+  const lookup=resolveLookup(name);mapping=lookup.mapped?lookup.source:null;
   phase=lookup.source===null?'unmappedArabic':lookup.source?'loading':'invalid';
   updateURL();render(focus?'q':null);
   if(phase!=='loading')return;
@@ -197,6 +214,104 @@ function research(){
   const body=section(val('research'),note(val('researchInfo'),'muted'),note(val('researchEvidencePending')),note(val('limit')));
   body.classList.add('research');return body;
 }
+function sequenceGuess(text){
+  const raw=String(text??'').trim();
+  if(!raw)return null;
+  const {sequence}=cleanSequence(raw);
+  if(sequence.length<20)return null;
+  const kind=detectKind(sequence).kind;
+  if(kind==='dna'||kind==='rna'||kind==='nucleotideMixed')return kind;
+  /* Names can be all protein letters too ("glyceraldehyde phosphate"), so a
+     protein read needs length, and more of it when the input has spaces. */
+  if(kind==='protein'&&sequence.length>=(/\s/.test(raw)?60:30))return kind;
+  return null;
+}
+async function loadReference(){
+  if(seq.ref)return seq.ref;
+  seqRefPromise??=(async()=>{
+    const response=await fetch(seqRefUrl,{cache:'force-cache'});
+    if(!response.ok)throw new Error('reference');
+    const bytes=await response.arrayBuffer();
+    const head=new Uint8Array(bytes,0,2);
+    const gzip=head[0]===0x1f&&head[1]===0x8b;
+    let text;
+    if(!gzip)text=new TextDecoder().decode(bytes);
+    else if(typeof DecompressionStream==='function'){
+      const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      text=await new Response(stream).text();
+    }else throw new Error('decompress');
+    const meta=await fetch(seqMetaUrl,{cache:'force-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    return {index:buildIndex(text),meta};
+  })();
+  try{const loaded=await seqRefPromise;seq.ref=loaded.index;seq.meta=loaded.meta;}catch(error){seqRefPromise=null;throw error;}
+  return seq.ref;
+}
+async function runAnalysis(){
+  const field=document.getElementById('seq-input');
+  if(field)seq.text=field.value;
+  const {sequence,dropped}=cleanSequence(seq.text);
+  if(!sequence){seq.phase='empty';seq.result=null;render('seq-input');return;}
+  const kind=detectKind(sequence);
+  if(kind.kind==='invalid'||kind.kind==='ambiguous'||kind.kind==='empty'){seq.phase=kind.kind;seq.result=null;seq.dropped=dropped;render('seq-input');return;}
+  seq.phase='loading';seq.result=null;render('seq-status');
+  try{await loadReference();}catch{seq.phase='failed';render('seq-status');return;}
+  seq.result={...analyseSequence({sequence,kind:kind.kind,ref:{index:seq.ref}}),assumed:kind.assumed,dropped};
+  seq.phase='done';render('seq-result');
+}
+function referenceLine(){
+  if(!seq.meta)return null;
+  return note(val('seqRef',{release:seq.meta.release,date:seq.meta.date,n:num(seq.meta.entries)}));
+}
+function matchesBlock(match,heading){
+  const list=el('ul',{class:'seq-hits'},match.hits.map(hit=>el('li',{},up(hit.accession),' · ',val('seqMatchLine',{start:num(hit.start),end:num(hit.end)}))));
+  return el('div',{},note(val('seqMatch',{n:num(match.count)})),list,
+    match.capped||match.count>match.hits.length?note(val('seqMoreHits',{n:num(Math.max(0,match.count-match.hits.length))})):null);
+}
+function sequenceResult(r){
+  const wrap=el('div',{class:'seq-out'});
+  const kindText=r.kind==='protein'?val('seqKindProtein',{n:num(r.length)}):val(r.kind==='rna'?'seqKindRna':'seqKindDna',{n:num(r.length)});
+  append(wrap,[el('p',{class:'seq-kind'},kindText),r.assumed?note(val('seqAssumed')):null,r.dropped?note(val('seqKindInvalid',{n:num(r.dropped)})):null]);
+  if(r.kind==='protein'&&r.props){
+    append(wrap,[el('h3',{},val('seqProps')),el('ul',{class:'seq-props'},
+      el('li',{},val('seqMass',{n:num(Math.round(r.props.mass))})),
+      el('li',{},val('seqPI',{n:num(r.props.pI,2)})),
+      el('li',{},val('seqGravy',{n:num(r.props.gravy,3)})),
+      el('li',{},val('seqAromatic',{n:num(r.props.aromaticity,3)})))]);
+  }
+  if(r.kind!=='protein'){
+    append(wrap,[el('p',{},val('seqOrfs')),
+      el('ul',{class:'seq-frames'},(r.frames??[]).map(f=>el('li',{},val('seqOrfLine',{frame:f.frame,start:num(f.ntStart),end:num(f.ntEnd),n:num(f.peptide.length)}))))]);
+  }
+  if(r.kind==='protein'){
+    append(wrap,[r.match.count?matchesBlock(r.match):null,
+      r.match.count?null:[note(val('seqNoMatch',{n:num(seq.meta?.entries??0)})),note(val('seqNoMatchWhy'))]]);
+  }else{
+    const hits=r.searches??[];
+    append(wrap,[hits.length?el('h3',{},val('seqMatch',{n:num(hits.reduce((sum,x)=>sum+x.match.count,0))})):null,
+      ...hits.map(x=>el('div',{class:'seq-frame-hit'},el('p',{},val('seqOrfLine',{frame:x.frame,start:num(x.ntStart),end:num(x.ntEnd),n:num(x.length)})),matchesBlock(x.match))),
+      hits.length?null:[note(val('seqNoMatch',{n:num(seq.meta?.entries??0)})),note(val('seqNoMatchWhy'))]]);
+  }
+  append(wrap,[note(val('seqLimits')),referenceLine()]);
+  return wrap;
+}
+function sequencePanel(){
+  const details=el('details',{class:'seq-analyse',id:'seq-panel'},el('summary',{},val('seqTitle')));
+  if(seq.open)details.setAttribute('open','');
+  details.ontoggle=()=>{seq.open=details.open;};
+  const field=el('textarea',{id:'seq-input',rows:'4',dir:'ltr',spellcheck:'false','aria-describedby':'seq-intro',placeholder:val('seqPlaceholder')});
+  field.value=seq.text;
+  field.oninput=()=>{seq.text=field.value;};
+  const run=el('button',{id:'seq-run',type:'button'},val('seqRun'));
+  run.onclick=()=>{void runAnalysis();};
+  const status=el('p',{id:'seq-status',class:'note',role:'status',tabindex:'-1'});
+  if(seq.phase==='loading')status.textContent=val('seqLoading',{mb:'6.6'});
+  else if(seq.phase==='failed')status.textContent=val('seqRefFailed');
+  else if(seq.phase==='empty')status.textContent=val('seqEmpty');
+  else if(seq.phase==='ambiguous')status.textContent=val('seqKindAmbiguous');
+  else if(seq.phase==='invalid')status.textContent=val('seqKindInvalid',{n:num(seq.dropped??0)});
+  const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
+  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),field,el('div',{class:'seq-actions'},run),status,out]);
+}
 function render(focus){
   const prior=activeInput();
   const active=document.activeElement;
@@ -206,7 +321,7 @@ function render(focus){
   document.title=`${profile?.name??val('title')} · GenoPedia`;
   const language=el('select',{id:'lang'},Object.entries(languages).map(([key,label])=>el('option',{value:key,lang:key,selected:key===lang?'':null},label)));
   language.onchange=()=>{query=document.querySelector('#q').value;lang=language.value;updateURL();render('lang');};
-  const input=el('input',{id:'q',type:'search',name:'q',maxlength:'100',placeholder:val(lang==='ar'?'arabicExample':'example'),value:prior?.value??query,required:'',autocomplete:'off',dir:'auto'});
+  const input=el('input',{id:'q',type:'search',name:'q',placeholder:val(lang==='ar'?'arabicExample':'example'),value:prior?.value??query,required:'',autocomplete:'off',dir:'auto'});
   const include=el('input',{id:'include-unreviewed',type:'checkbox',checked:scope==='all'?'':null});
   include.onchange=()=>{
     scope=include.checked?'all':'reviewed';
@@ -225,6 +340,10 @@ function render(focus){
     const widen=scope==='reviewed'&&['hasMatches','unavailable'].includes(unreviewedStatus)?el('button',{id:'widen-scope',type:'button'},val('widenScope')):null;
     if(widen)widen.onclick=()=>{scope='all';void search(query);};
     append(status,[note(val(text),'muted'),widen,query?uniSearch(mapping??query):null]);
+  }else if(phase==='sequenceInput'){
+    const force=el('button',{type:'button',id:'force-search'},val('seqForce'));
+    force.onclick=()=>{void search(query,true,true);};
+    append(status,[note(val('seqRedirect'),'muted'),force]);
   }else if(!['idle','choose','profile'].includes(phase))append(status,[note(val(phase),'muted')]);
   const choose=phase==='choose'&&result?el('section',{class:'choices','aria-labelledby':'choices'},el('h2',{id:'choices',tabindex:'-1'},val('choose')),
     el('p',{id:'page-status',tabindex:'-1',role:'status',class:'note'},Number.isSafeInteger(result.total)?val('resultCount',{n:num(result.candidates.length),total:num(result.total)}):val('resultCountUnknown',{n:num(result.candidates.length)})),
@@ -235,7 +354,7 @@ function render(focus){
   const content=document.createDocumentFragment();
   append(content,[el('div',{class:'gp-top'},el('span',{class:'brand'},'GenoPedia'),' ',el('label',{for:'lang',class:'label gp-language'},el('span',{},val('language')),language)),
     el('header',{class:'gp-hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
-    form,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,status,choose,profile?proteinView(profile):null,research()]);
+    form,status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),choose,profile?proteinView(profile):null,research()]);
   main.replaceChildren(content);
   draw();
   // Search responses rerender the complete panel. Preserve the current draft

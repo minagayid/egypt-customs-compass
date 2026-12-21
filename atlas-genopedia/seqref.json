@@ -1,0 +1,9 @@
+{
+ "release": "2026_04",
+ "date": "2026-11-04",
+ "entries": 20429,
+ "residues": 11417710,
+ "source": "https://rest.uniprot.org/uniprotkb/stream?query=reviewed:true+AND+organism_id:9606&format=fasta",
+ "retrieved": "2026-12-21",
+ "note": "Accession and sequence only, one record per line, tab separated, gzip. Reviewed human UniProtKB entries (Swiss-Prot), UniProt release 2026_04."
+}

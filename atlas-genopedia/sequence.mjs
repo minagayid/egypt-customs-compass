@@ -1,0 +1,169 @@
+/* Sequence analysis that runs entirely in this browser.
+
+   The pasted text never leaves the page. Everything below is computed from the
+   letters themselves, and the reference set is a static file fetched on first
+   use. The limits are the point: matching is an identical-substring search, not
+   an alignment, and a miss says something about this snapshot only. */
+
+const CODE={TTT:'F',TTC:'F',TTA:'L',TTG:'L',CTT:'L',CTC:'L',CTA:'L',CTG:'L',ATT:'I',ATC:'I',ATA:'I',ATG:'M',GTT:'V',GTC:'V',GTA:'V',GTG:'V',TCT:'S',TCC:'S',TCA:'S',TCG:'S',CCT:'P',CCC:'P',CCA:'P',CCG:'P',ACT:'T',ACC:'T',ACA:'T',ACG:'T',GCT:'A',GCC:'A',GCA:'A',GCG:'A',TAT:'Y',TAC:'Y',TAA:'*',TAG:'*',CAT:'H',CAC:'H',CAA:'Q',CAG:'Q',AAT:'N',AAC:'N',AAA:'K',AAG:'K',GAT:'D',GAC:'D',GAA:'E',GAG:'E',TGT:'C',TGC:'C',TGA:'*',TGG:'W',CGT:'R',CGC:'R',CGA:'R',CGG:'R',AGT:'S',AGC:'S',AGA:'R',AGG:'R',GGT:'G',GGC:'G',GGA:'G',GGG:'G'};
+
+// Average residue masses in Da, free amino acids.
+const MASS={A:71.0788,R:156.1875,N:114.1038,D:115.0886,C:103.1388,E:129.1155,Q:128.1307,G:57.0519,H:137.1411,I:113.1594,L:113.1594,K:128.1741,M:131.1926,F:147.1766,P:97.1167,S:87.0782,T:101.1051,W:186.2132,Y:163.1760,V:99.1326};
+const WATER=18.01524;
+
+// Kyte-Doolittle hydropathy.
+const KD={A:1.8,R:-4.5,N:-3.5,D:-3.5,C:2.5,Q:-3.5,E:-3.5,G:-0.4,H:-3.2,I:4.5,L:3.8,K:-3.9,M:1.9,F:2.8,P:-1.6,S:-0.8,T:-0.7,W:-0.9,Y:-1.3,V:4.2};
+
+// EMBOSS pKa set, used for the isoelectric point below.
+const PKA={nTerm:8.6,cTerm:3.6,C:8.5,D:3.9,E:4.1,H:6.5,K:10.8,R:12.5,Y:10.1};
+
+const DNA_ONLY=/^[ACGT]+$/, NUCLEOTIDE=/^[ACGTUN]+$/, PROTEIN=/^[ACDEFGHIKLMNPQRSTVWYXBZUO]+$/;
+
+/* Keep letters only. FASTA headers, digits (line numbers), spaces and
+   punctuation are dropped and counted, so the page can say what it ignored
+   instead of silently mangling the input. */
+export function cleanSequence(raw){
+  const lines=String(raw??'').split(/\r?\n/).filter(line=>!line.startsWith('>'));
+  const text=lines.join('').replace(/\s+/g,'');
+  let kept='',dropped=0;
+  for(const ch of text.toUpperCase()){if(/[A-Z]/.test(ch))kept+=ch;else dropped++;}
+  return {sequence:kept,dropped};
+}
+
+/* Decide what the letters are, and say when the answer is an assumption. */
+export function detectKind(sequence){
+  if(!sequence)return {kind:'empty'};
+  if(NUCLEOTIDE.test(sequence)&&sequence.length>=20){
+    const u=(sequence.match(/U/g)||[]).length,t=(sequence.match(/T/g)||[]).length;
+    const kind=u&&!t?'rna':t&&u?'nucleotideMixed':t?'dna':(DNA_ONLY.test(sequence)?'dna':'rna');
+    return {kind,assumed:DNA_ONLY.test(sequence)};
+  }
+  if(PROTEIN.test(sequence))return sequence.length<20&&NUCLEOTIDE.test(sequence)?{kind:'ambiguous'}:{kind:'protein'};
+  if(NUCLEOTIDE.test(sequence))return {kind:'ambiguous'};
+  return {kind:'invalid'};
+}
+
+const complement=nt=>nt.replace(/[ACGTU]/g,c=>c==='A'?'T':c==='C'?'G':c==='G'?'C':c==='T'||c==='U'?'A':'N');
+export const reverseComplement=nt=>complement(nt).split('').reverse().join('');
+
+export function translate(nt){
+  const rna=nt.replace(/U/g,'T');
+  let out='';
+  for(let i=0;i+3<=rna.length;i+=3)out+=CODE[rna.slice(i,i+3)]??'X';
+  return out;
+}
+
+/* Open reading frames in all six frames, longest first. A frame is cut at stop
+   codons, so a pasted fragment that begins mid-codon still yields something. */
+export function readingFrames(nt,{minAA=10}={}){
+  const seq=nt.replace(/U/g,'T'),frames=[];
+  for(const strand of ['+','-']){
+    const oriented=strand==='+'?seq:reverseComplement(seq);
+    for(let offset=0;offset<3;offset++){
+      const peptide=translate(oriented.slice(offset));
+      let start=0;
+      for(let i=0;i<=peptide.length;i++){
+        if(i===peptide.length||peptide[i]==='*'){
+          const aa=peptide.slice(start,i);
+          if(aa.length>=minAA){
+            const from=offset+start*3,to=offset+i*3-1;
+            frames.push({frame:`${strand}${offset+1}`,peptide:aa,
+              ntStart:strand==='+'?from+1:seq.length-to,
+              ntEnd:strand==='+'?to+1:seq.length-from,
+              startsWithMet:aa[0]==='M',endsAtStop:i<peptide.length});
+          }
+          start=i+1;
+        }
+      }
+    }
+  }
+  return frames.sort((a,b)=>b.peptide.length-a.peptide.length);
+}
+
+const chargeAt=(seq,pH)=>{
+  const pos=(count,pka)=>count/(1+10**(pH-pka));
+  const neg=(count,pka)=>-count/(1+10**(pka-pH));
+  const count=aa=>seq.split('').filter(c=>c===aa).length;
+  return pos(1,PKA.nTerm)+pos(count('K'),PKA.K)+pos(count('R'),PKA.R)+pos(count('H'),PKA.H)
+    +neg(1,PKA.cTerm)+neg(count('D'),PKA.D)+neg(count('E'),PKA.E)+neg(count('C'),PKA.C)+neg(count('Y'),PKA.Y);
+};
+
+/* Properties that follow from the letters. Each one names its method on the
+   page, because a number without its method is a rumour. */
+export function proteinProperties(sequence){
+  const seq=sequence.replace(/[^ACDEFGHIKLMNPQRSTVWY]/g,'');
+  if(!seq)return null;
+  let mass=WATER,hydropathy=0,aromatic=0;
+  for(const aa of seq){
+    mass+=MASS[aa]??0;
+    hydropathy+=KD[aa]??0;
+    if(aa==='F'||aa==='W'||aa==='Y')aromatic++;
+  }
+  let low=0,high=14;
+  for(let i=0;i<60;i++){const mid=(low+high)/2;if(chargeAt(seq,mid)>0)low=mid;else high=mid;}
+  const counts={};
+  for(const aa of seq)counts[aa]=(counts[aa]??0)+1;
+  return {length:seq.length,mass,gravy:hydropathy/seq.length,pI:(low+high)/2,
+    aromaticity:aromatic/seq.length,composition:Object.entries(counts).sort((a,b)=>b[1]-a[1])};
+}
+
+/* The reference set is one tab-separated file, accession then sequence. It is
+   held as a single string plus start offsets so a substring search is one
+   indexOf loop rather than twenty thousand scans. */
+export function buildIndex(text){
+  const accessions=[],sequences=[];
+  for(const line of text.split('\n')){
+    const tab=line.indexOf('\t');
+    if(tab<1)continue;
+    const accession=line.slice(0,tab);
+    if(!/^[A-Z0-9]{6,10}$/.test(accession))continue;
+    accessions.push(accession);sequences.push(line.slice(tab+1));
+  }
+  const starts=new Int32Array(accessions.length);
+  let offset=0;
+  for(let i=0;i<sequences.length;i++){starts[i]=offset;offset+=sequences[i].length+1;}
+  return {accessions,sequences,starts,joined:sequences.join('\n')};
+}
+
+const upperBound=(starts,value)=>{let low=0,high=starts.length;while(low<high){const mid=(low+high)>>1;if(starts[mid]<=value)low=mid+1;else high=mid;}return low;};
+
+/* Identical substring search. Overlaps count, and a hit at a sequence boundary
+   cannot happen because the separator is not a residue letter. */
+export function findPeptide(index,peptide,{limit=12,maxHits=500}={}){
+  const query=String(peptide??'').replace(/[^A-Z]/g,'');
+  if(query.length<6)return {peptide:query,hits:[],count:0,tooShort:true,capped:false};
+  const hits=[],joined=index.joined;
+  let from=0,count=0,capped=false;
+  while(true){
+    const at=joined.indexOf(query,from);
+    if(at<0)break;
+    count++;
+    if(hits.length<limit){
+      const i=upperBound(index.starts,at)-1;
+      const start=at-index.starts[i]+1;
+      hits.push({accession:index.accessions[i],start,end:start+query.length-1});
+    }
+    if(count>=maxHits){capped=true;break;}
+    from=at+1;
+  }
+  return {peptide:query,hits,count,capped,tooShort:false};
+}
+
+/* One entry point for the page: identify what was pasted, then report only what
+   the letters support. A nucleotide input is translated in all six frames and
+   each open reading frame is searched; a protein input is searched whole. */
+export function analyseSequence({sequence,kind,ref}){
+  if(kind==='protein'){
+    const props=proteinProperties(sequence);
+    return {kind,length:sequence.length,props,match:findPeptide(ref.index,sequence)};
+  }
+  const frames=readingFrames(sequence,{minAA:10});
+  const nt=sequence.replace(/U/g,'T');
+  const gc=(nt.match(/[GC]/g)||[]).length/nt.length;
+  const searches=[];
+  for(const frame of frames.slice(0,40)){
+    const match=findPeptide(ref.index,frame.peptide,{limit:4,maxHits:50});
+    if(match.count)searches.push({frame:frame.frame,ntStart:frame.ntStart,ntEnd:frame.ntEnd,length:frame.peptide.length,startsWithMet:frame.startsWithMet,match});
+  }
+  return {kind,length:sequence.length,gc,frames:frames.slice(0,5),frameCount:frames.length,searches};
+}
