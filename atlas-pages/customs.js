@@ -2051,6 +2051,12 @@
       if (!p.ok) bad = true;
       out[id === 'cc-inv' ? 'invoice' : id === 'cc-frt' ? 'freight' : 'insurance'] = p.ok ? p.value : 0;
     });
+    /* The currency travels with the amounts. Without it the engine reads a dollar
+       figure as pounds: the value box converted 1,000 USD to 53,820.80 EGP and the
+       total was worked out on 1,000 EGP, two different numbers on one screen. The
+       engine converts with a live rate and returns it, and the page prints that
+       rate beside the total, so the value box and the money cannot disagree. */
+    out.currency = fx.base;
     return { ok: !bad, value: out };
   }
   var candidateNoteGen = 0;
@@ -2272,6 +2278,18 @@
        both read one cached answer, but the number beside the money is the one
        the money was worked out at. */
     var fxEl = document.getElementById('cc-a-fx');
+    /* The rate the money was worked out at is the page's rate from here on, so the
+       value box and the total show one conversion rather than two that agree to
+       three decimals and differ in the fourth. */
+    if (answer.fx && Number(answer.fx.rate) > 0) {
+      fx.rate = Number(answer.fx.rate);
+      fx.as_of = answer.fx.as_of || '';
+      fx.source = answer.fx.source || null;
+      fx.state = 'ready';
+      if (answer.fx.base) fx.base = answer.fx.base;
+      fxPaint();
+      paintValue();
+    }
     if (fxEl) {
       if (answer.fx && Number(answer.fx.rate) > 0) {
         fxEl.hidden = false;
