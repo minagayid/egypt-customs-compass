@@ -41,7 +41,7 @@ def demo_innovator(t):
   <p class="lede">{t['tk_lede']}</p>
   <div class="tk-thread" id="tk-thread" role="log" aria-live="polite"></div>
   <p class="pd-note" id="tk-disclose">{t['iv_disclose']}</p>
-  <label class="check"><input type="checkbox" id="tk-consent"> {t['iv_consent']}</label>
+  <label class="check" for="tk-consent"><input type="checkbox" id="tk-consent" aria-label="{t['iv_consent']}"> <span>{t['iv_consent']}</span></label>
   <p class="pd-note" id="tk-consent-note" role="status" hidden>{t['iv_consent_earlier']}</p>
   <div class="searchrow">
     <input id="tk-input" type="text" autocomplete="off" placeholder="{t['tk_ph']}" aria-label="{t['tk_ph']}">
@@ -132,7 +132,7 @@ def demo_innovator(t):
       <p class="pd-note" id="cc-field-note">{t['iv_field_note']}</p>
     </div>
     <p class="pd-note" id="cc-disclose">{t['iv_disclose']}</p>
-    <label class="check"><input type="checkbox" id="cc-consent"> {t['iv_consent']}</label>
+    <label class="check" for="cc-consent"><input type="checkbox" id="cc-consent" aria-label="{t['iv_consent']}"> <span>{t['iv_consent']}</span></label>
     <h4 class="pd-note" style="margin:14px 0 4px">{t['cc_sources']}</h4>
     <ul class="dlog" id="cc-evidence"></ul>
     <div class="actions" style="margin-top:10px">

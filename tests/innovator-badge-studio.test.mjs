@@ -102,3 +102,15 @@ test('the not-sent sentence is counted, not fixed', () => {
   assert.match(py, /cc_not_sent_one=/, 'a singular form exists');
   assert.match(py, /cc_not_sent_other=/, 'and a plural form');
 });
+
+test('the consent box is a control a reader can tick and name', () => {
+  /* A label that is not explicitly tied to its input, and an input with no name
+     of its own, is a control that fails on an accessibility node and in a demo. */
+  const py = readFileSync(new URL('../scripts/build-atlas-pages.py', import.meta.url), 'utf8');
+  for (const id of ['cc-consent', 'tk-consent']) {
+    const label = new RegExp(`<label class="check" for="${id}"><input type="checkbox" id="${id}" aria-label="[^"]+">`);
+    assert.match(py, label, 'the label must name its input and the input must carry a name: ' + id);
+  }
+  const css = readFileSync(new URL('../site/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /label\.check \{ cursor: pointer; \}/, 'a label that is a control must look clickable');
+});
