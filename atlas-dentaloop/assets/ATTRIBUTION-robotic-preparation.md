@@ -20,5 +20,22 @@ DentaLoop page as a licensed test input for the crown studio.
 - Credit on the page: the crown studio names the study and the licence next to
   the button that loads this scan.
 
+## The second file: `prepared-36-G1-R-1-A-36.stl`
+
+Same study, same record, same licence, different member of the same archive: the
+study's own segmentation of specimen G1-R-1-A down to tooth 36 alone, which is the
+input the distance-field crown is measured on.
+
+- Source: same figshare record (34067511), file `02_Region_Segmentation.zip`, member
+  `02_Region_Segmentation/G1/G1-R-1-A-36.stl`.
+- Licence: CC BY 4.0, the same as the scan above.
+- What it is: the prepared tooth alone, cropped from the same scan by the study's
+  semi-automated segmentation. ASCII STL, millimetres, 4,203,098 bytes.
+- Changes: none. Served byte-for-byte as published.
+- Why both files are here: the whole strip is what the page's "uncropped" button
+  loads and what the refusal test uses, because a scan with no margin ring must be
+  refused rather than designed on. The single tooth is what the field crown is
+  designed and measured from.
+
 If this file is replaced or removed, update the page's credit line and this note
 in the same commit.
