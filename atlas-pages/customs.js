@@ -2182,6 +2182,7 @@
   }
   function askRender(answer, repricedCode) {
     /* Money on the screen means the worksheet note has nothing left to promise. */
+    answerShown = !!(answer && answer.line);
     paintSheetNote(!!(answer && answer.estimate && answer.estimate.total_charges != null));
     /* An answer is only printed under the country it was worked out for. If the
        two disagree the page refuses in words instead of showing a number. */
@@ -3187,18 +3188,35 @@
      priced (nothing to say, the money is above), a value entered but the line not priced
      (press Read it again), or no value yet (the original sentence). */
   var sheetNoteEl = document.getElementById('cc-sheet-note');
+  var valuePromptEl = document.getElementById('cc-value-prompt');
+  /* Whether a line is on screen at all. The prompt to enter a value is only honest when
+     there is a line to price; on an empty page it would be asking for a number with
+     nothing to spend it on. */
+  var answerShown = false;
   function paintSheetNote(priced) {
-    if (!sheetNoteEl) return;
-    if (priced) { sheetNoteEl.hidden = true; return; }
-    sheetNoteEl.hidden = false;
     var entered = false;
     try {
       var amounts = askAmounts();
       entered = !!(amounts && amounts.ok && Number(amounts.value && amounts.value.invoice) > 0);
     } catch (e) { entered = false; }
+    /* The way to the money, where the money would be: one line, one tap, and the block the
+       fields live in opens with the cursor already in the invoice. The fields stay
+       collapsed, because a first screen of four money fields is what Mina objected to. */
+    if (valuePromptEl) valuePromptEl.hidden = !(answerShown && !entered && !priced);
+    if (!sheetNoteEl) return;
+    if (priced) { sheetNoteEl.hidden = true; return; }
+    sheetNoteEl.hidden = false;
     sheetNoteEl.textContent = entered
       ? L('sheet_note_value', 'The customs value is entered. The charges and the total need this line priced again: press Read it again.')
       : L('sheet_note', 'Customs value only. The charges and the total are worked out for Egypt; other countries show published rates and no money.');
+  }
+  if (valuePromptEl) {
+    valuePromptEl.addEventListener('click', function () {
+      if (valueBlock) valueBlock.open = true;
+      var invEl = document.getElementById('cc-inv');
+      if (invEl) invEl.focus();
+      valuePromptEl.hidden = true;
+    });
   }
   ['cc-inv', 'cc-frt', 'cc-ins', 'cc-cur'].forEach(function (id) {
     var el = document.getElementById(id);
@@ -3212,6 +3230,7 @@
      product" is the page answering a question nobody asked. */
   var searchFromAnswer = false;
   function clearLine() {
+    answerShown = false;
     paintSheetNote(false);
     repriceGate = null;
     clearTimeout(repriceTimer);

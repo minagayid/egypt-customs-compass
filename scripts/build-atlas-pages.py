@@ -329,6 +329,10 @@ def demo_customs(t, lang):
           <dt>{t['ask_desc']}</dt><dd id="cc-a-desc"></dd>
           <dt>{t['ask_estimate']}</dt><dd><span id="cc-a-headline"></span></dd>
         </dl>
+        <!-- One tap to the money. The value fields stay collapsed, because a first screen
+             with four money fields is the thing Mina objected to; this is the one line that
+             says where they are, and it opens them and puts the cursor in the invoice. -->
+        <button type="button" class="btn ghost small" id="cc-value-prompt" hidden>{t['value_prompt']}</button>
         <p class="sub" id="cc-a-cite" style="margin-top:8px"></p>
         <p class="hint" id="cc-a-kind">{t['estimate_kind']}</p>
         <p class="sub" id="cc-a-fx" hidden style="margin-top:8px"></p>
@@ -394,9 +398,9 @@ def demo_customs(t, lang):
       </div>
       <p class="sub" id="cc-fx" aria-live="polite" hidden style="margin:0 0 14px"></p>
       <div class="row three">
-        <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01"></div>
-        <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="number" inputmode="decimal" min="0" step="0.01"></div>
-        <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01" aria-label="{t['inv']}"></div>
+        <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="number" inputmode="decimal" min="0" step="0.01" aria-label="{t['frt']}"></div>
+        <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="number" inputmode="decimal" min="0" step="0.01" aria-label="{t['ins']}"></div>
       </div>
       <div class="out" id="cc-value" hidden>
         <h4>{t['v_cif']}</h4>
@@ -2788,6 +2792,27 @@ for _p in PROJECTS:
 # A charge banded by engine capacity has no field on this page, so the sentence has to
 # say where the fact goes: into the one box, in words. "This line needs a fact" is a
 # dead end when there is nothing to fill, which is what QA hit on a car line.
+# The one line that leads to the value fields, in the reader's own language. It sits where
+# the money would be, and it is a button: one tap opens the block and focuses the invoice.
+_VALUE_PROMPT = {
+    'value_prompt': {
+        'en': 'Enter an invoice value to see the charges',
+        'ar': 'اكتب قيمة الفاتورة عشان تشوف الرسوم',
+        'es': 'Introduce el valor de la factura para ver los derechos',
+        'de': 'Rechnungswert eingeben, um die Abgaben zu sehen',
+        'fr': 'Saisissez la valeur de la facture pour voir les droits',
+        'ru': 'Укажите стоимость по счёту, чтобы увидеть сборы',
+        'hi': 'शुल्क देखने के लिए चालान मूल्य भरें',
+        'zh-hans': '填写发票金额即可查看税费'},
+}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _key, _texts in _VALUE_PROMPT.items():
+        for _lang, _text in _texts.items():
+            _p[_lang]['t'][_key] = _text
+            I18N['customs'].setdefault(_lang, {})[_key] = _text
+
 # The worksheet's own sentence has to match the state it is printed in. With a value
 # entered and the charges not worked out, "the charges and the total are worked out for
 # Egypt" promises money that is not on the screen, so that state says what is true.
