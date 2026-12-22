@@ -952,6 +952,14 @@ def pref(lang):
     return '' if lang == 'en' else '/' + lang
 
 
+
+# The robotic write-up answers in all eight languages now, so it joins the site navigation.
+# The label is written here rather than in each locale module because the page itself is not
+# one of PROJECTS: it is a committed tree the generator never renders.
+ROBOTIC_LABEL = {'en': 'Robotic surgery', 'ar': 'جراحة روبوتية', 'es': 'Cirugía robótica',
+                 'de': 'Robotische Chirurgie', 'fr': 'Chirurgie robotique',
+                 'ru': 'Робохирургия', 'hi': 'रोबोटिक सर्जरी', 'zh-hans': '机器人手术'}
+
 def nav_items(lang):
     pre = pref(lang)
     items = [(pre + '/' + p['key'] + '/',
@@ -959,6 +967,7 @@ def nav_items(lang):
     # DentaLoop is a committed shell rather than a generated project, so it is not in
     # PROJECTS; it belongs in the navigation all the same, in every language.
     items.append((pre + '/dentaloop/', 'DentaLoop', None))
+    items.append((pre + '/robotic/', ROBOTIC_LABEL[lang], None))
     items.append((pre + '/sources/', NAV[lang]['sources'], None))
     return items
 

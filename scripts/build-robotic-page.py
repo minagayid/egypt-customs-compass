@@ -17,6 +17,25 @@ PAGE = ROOT / 'atlas-robotic'
 ORDER = ['back', 'english_note', 'h1', 'lede', 'notcard', 'measured_h2', 'numbers',
          'calibration', 'target', 'table', 'table_note', 'read']
 DIRS = {'ar': 'rtl'}
+# The page answers in all eight languages, so it carries the site's own language switcher: the
+# eight routes, each named in its own language, with the current one marked. The site's switcher
+# is rendered per path by the page generator, and this page is not one of its pages.
+LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
+LANG_LABEL = {'en': 'English', 'ar': 'العربية', 'es': 'Español', 'de': 'Deutsch',
+              'fr': 'Français', 'ru': 'Русский', 'hi': 'हिन्दी', 'zh-hans': '简体中文'}
+LANG_ARIA = {'en': 'Language: English', 'ar': 'اللغة: العربية', 'es': 'Idioma: Español',
+             'de': 'Sprache: Deutsch', 'fr': 'Langue : français', 'ru': 'Язык: русский',
+             'hi': 'भाषा: हिन्दी', 'zh-hans': '语言：简体中文'}
+
+
+def switcher(lang):
+    href = lambda code: '/robotic/' if code == 'en' else '/%s/robotic/' % code
+    links = ''.join(
+        '<li><a href="%s" hreflang="%s" lang="%s"%s>%s</a></li>'
+        % (href(code), code, code, ' aria-current="true"' if code == lang else '', LANG_LABEL[code])
+        for code in LANGS)
+    return ('<nav class="langs" aria-label="%s"><ul class="langs-list">%s</ul></nav>'
+            % (LANG_ARIA[lang], links))
 # The robotic write-up carries the analytics beacon in English and Arabic only, by the owner's
 # decision of 22 December 12:50. It is a public project page worth counting; the locales added
 # after that decision are not on the beacon list, and exact match is the rule, so they get
@@ -40,7 +59,7 @@ def main():
             print('%s is missing %s' % (lang, ', '.join(missing)), file=sys.stderr)
             return 1
         title, desc = TITLES.get(lang, TITLES['en'])
-        body = '\n'.join(blocks[k] for k in ORDER)
+        body = switcher(lang) + '\n' + '\n'.join(blocks[k] for k in ORDER)
         html = (shell.replace('{{LANG}}', lang)
                      .replace('{{DIR}}', DIRS.get(lang, 'ltr'))
                      .replace('{{TITLE}}', title)
