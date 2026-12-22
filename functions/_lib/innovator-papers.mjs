@@ -900,7 +900,7 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
          an invention must not assume these rows covered patents too. */
       status: 'not_searched',
       reason: 'no_keyless_patent_topic_source',
-      note: 'Patent coverage is the one thing this page cannot get without a key: the free patent register needs a registered key, and this page does not have one yet. These results are open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.',
+      note: 'Patents are not searched on this page: the automated routes to the registers need a registered key, and the free ones refuse automated queries. These results are open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.',
     },
   };
 }
