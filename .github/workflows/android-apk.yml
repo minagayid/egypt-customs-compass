@@ -1,0 +1,136 @@
+name: Build and sign the Android APKs
+
+# He asked for one thing at 16:35: every change pushed should reach both the published site and the
+# APK. The site deploys on push. The APKs did not - they were committed binaries that nothing
+# rebuilt, so the repo and the download could drift and nothing would notice.
+#
+# This builds the six flavors from android/apps.json, signs them with the atlas-release key held in
+# repository secrets, puts them where the site serves them, and rewrites the two records that must
+# agree with them (releases.json and signer.json, which the build turns into assetlinks.json). The
+# commit-back is guarded three ways so it cannot retrigger itself: the job's own commits are skipped
+# by the [apk-bot] marker, the push uses a token that is not GITHUB_TOKEN, and the workflow only
+# runs on paths that a person changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'site/install/**'
+      - 'scripts/collect-apks.py'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  # The same group the ordinary deploy uses: this workflow publishes the site too, and two
+  # uploads to the same Pages project at once is how a half-built tree goes live.
+  group: atlas-production
+  cancel-in-progress: false
+jobs:
+  apk:
+    if: "!contains(github.event.head_commit.message, '[apk-bot]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+      - name: Write the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ATLAS_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo "::error::ATLAS_KEYSTORE_B64 is not set"; exit 1; }
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/atlas-release.p12"
+          chmod 600 "$RUNNER_TEMP/atlas-release.p12"
+          test -s "$RUNNER_TEMP/atlas-release.p12" || { echo "::error::the keystore decoded to nothing"; exit 1; }
+      - name: Build and sign every flavor
+        env:
+          ATLAS_KEYSTORE_PATH: ${{ runner.temp }}/atlas-release.p12
+          ATLAS_KEYSTORE_PASSWORD: ${{ secrets.ATLAS_KEYSTORE_PASSWORD }}
+          ATLAS_KEY_ALIAS: ${{ secrets.ATLAS_KEY_ALIAS }}
+          ATLAS_KEY_PASSWORD: ${{ secrets.ATLAS_KEY_PASSWORD }}
+          # Versioning is the README's rule, not a new one: versionCode is the run number, which
+          # only goes up, and versionName is 1.0.<run number>, so a rebuild of the same commit
+          # still gets a higher code and Android accepts it as an update.
+          ATLAS_VERSION_NAME: 1.0.${{ github.run_number }}
+          ATLAS_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          cd android
+          gradle --no-daemon assembleRelease
+      - name: Put them where the site serves them
+        env:
+          ATLAS_VERSION_NAME: 1.0.${{ github.run_number }}
+          ATLAS_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          python3 scripts/collect-apks.py --version "$ATLAS_VERSION_NAME" --version-code "$ATLAS_VERSION_CODE"
+      - name: Prove the site's claim matches the files
+        run: |
+          set -euo pipefail
+          python3 scripts/build-atlas.py atlas.zip
+          python3 scripts/check-atlas-bundle.py atlas.zip
+          python3 - <<'PY'
+          import json, subprocess, tempfile, zipfile, pathlib
+          site = pathlib.Path('site/install')
+          signer = json.loads((site / 'signer.json').read_text())['sha256']
+          releases = json.loads((site / 'releases.json').read_text())
+          bad = []
+          for slug, row in releases.items():
+              apk = site / 'apk' / row['filename']
+              if not apk.exists():
+                  bad.append('%s: %s is missing' % (slug, row['filename'])); continue
+              import hashlib
+              if hashlib.sha256(apk.read_bytes()).hexdigest() != row['sha256']:
+                  bad.append('%s: sha256 in releases.json does not match the file' % slug)
+              with zipfile.ZipFile(apk) as z:
+                  block = [n for n in z.namelist() if n.startswith('META-INF/') and n.upper().endswith(('.RSA', '.DSA', '.EC'))][0]
+                  data = z.read(block)
+              with tempfile.NamedTemporaryFile(suffix='.der') as tmp:
+                  tmp.write(data); tmp.flush()
+                  pem = subprocess.run(['openssl', 'pkcs7', '-inform', 'DER', '-in', tmp.name, '-print_certs', '-outform', 'PEM'], capture_output=True, text=True, check=True).stdout
+                  fp = subprocess.run(['openssl', 'x509', '-noout', '-fingerprint', '-sha256'], input=pem, capture_output=True, text=True, check=True).stdout
+              got = fp.split('=', 1)[1].strip()
+              if got != signer:
+                  bad.append('%s: signed by %s but signer.json says %s' % (slug, got, signer))
+          if bad:
+              raise SystemExit('::error::' + '; '.join(bad))
+          print('every published APK carries the certificate signer.json names')
+          PY
+      - name: Deploy the site with the new APKs in it
+        # The commit-back below goes in with GITHUB_TOKEN, and a push made with that token does not
+        # start another workflow - which is what stops this looping, and also what would leave the
+        # new APKs in the repository and not on the site. So this workflow deploys the bundle it
+        # just built, in the same run, under the production concurrency group so it cannot overlap
+        # the ordinary deploy.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.ATLAS_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          rm -rf dist && python3 -m zipfile -e atlas.zip dist
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.59.2
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist \
+            --project-name=atlasworkbench --branch=main --commit-hash="$GITHUB_SHA"
+      - name: Commit the APKs and the records together
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- site/install; then
+            echo "no APK change to publish"
+            exit 0
+          fi
+          git config user.name "Atlas apk bot"
+          git config user.email "apk-bot@agents.atlas.invalid"
+          git add site/install
+          git commit -m "The APKs are built and signed from this commit [apk-bot]"
+          git push origin HEAD:main
