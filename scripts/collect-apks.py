@@ -16,6 +16,7 @@ Usage: python3 scripts/collect-apks.py --build-dir android/app/build/outputs/apk
 """
 import argparse
 import hashlib
+import os
 import json
 import re
 import shutil
@@ -38,8 +39,43 @@ def apk_for(build_dir, flavor):
     return None
 
 
+def _from_apksigner(apk_path):
+    """The signer's subject and SHA-256 fingerprint, as apksigner reports them.
+
+    Android 7 and later sign with APK Signature Scheme v2/v3, which lives in the signing block
+    between the entries and the central directory and does NOT write META-INF/<alias>.RSA. A build
+    that signs v2-only therefore looks unsigned to anyone reading META-INF, which is exactly how
+    the first run of this workflow failed: the collector refused a signed APK as unsigned.
+    """
+    exe = shutil.which('apksigner')
+    if not exe:
+        sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
+        if sdk:
+            for build_tools in sorted(Path(sdk, 'build-tools').glob('*'), reverse=True):
+                candidate = build_tools / 'apksigner'
+                if candidate.exists():
+                    exe = str(candidate)
+                    break
+    if not exe:
+        return None
+    out = subprocess.run([exe, 'verify', '--print-certs', str(apk_path)],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        return None
+    digest = re.search(r'certificate SHA-256 digest:\s*([0-9a-fA-F]{64})', out.stdout)
+    dn = re.search(r'certificate DN:\s*(.+)', out.stdout)
+    if not digest or not dn:
+        return None
+    hexdigits = digest.group(1).upper()
+    fingerprint = ':'.join(hexdigits[i:i + 2] for i in range(0, len(hexdigits), 2))
+    return dn.group(1).strip(), fingerprint
+
+
 def certificate(apk_path):
     """The signer's subject and SHA-256 fingerprint, read from the APK itself."""
+    found = _from_apksigner(apk_path)
+    if found:
+        return found
     with zipfile.ZipFile(apk_path) as z:
         blocks = [n for n in z.namelist()
                   if n.startswith('META-INF/') and n.upper().endswith(('.RSA', '.DSA', '.EC'))]
