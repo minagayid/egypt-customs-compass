@@ -413,10 +413,16 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             SHARED = {'denta.js', 'lab-order.js', 'numbering.js', 'stl-check.js'}
             prefix = 'dentaloop/lab/' if code == 'en' else '%s/dentaloop/lab/' % code
             if code == 'ar':
-                # The Arabic tree carries no copy of the scripts, so they are written here from
-                # the one set every language is served.
-                for name in sorted(SHARED):
-                    z.write(lab_dir / name, prefix + name)
+                # The Arabic tree contributes pages, never scripts. It used to carry its own
+                # i18n.js and its own queue/queue.js; both were written before the shared set
+                # and then overwritten by the Arabic tree, so a fix landed in the shared script
+                # was silently unapplied on the Arabic page only - the queue page kept the
+                # English word "Language" in its switcher name after every other language was
+                # fixed, and its i18n.js was missing the research footer in six locales. Every
+                # script and stylesheet the lab ships is written here from the one shared tree.
+                for _shared_file in sorted(lab_dir.rglob('*')):
+                    if _shared_file.is_file() and _shared_file.suffix in {'.js', '.mjs', '.css'}:
+                        z.write(_shared_file, prefix + str(_shared_file.relative_to(lab_dir)))
             for path in sorted(source.rglob('*')):
                 if not path.is_file() or path.is_symlink():
                     continue

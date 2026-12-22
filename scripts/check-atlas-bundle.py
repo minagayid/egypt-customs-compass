@@ -463,6 +463,23 @@ for _n in sorted(_served):
         must(_h.startswith(_SITE) and _h[len(_SITE):] in _served,
              '%s has an alternate pointing at %s, which this bundle does not serve' % (_n, _h))
 
+# ---- one copy of a shared script ---------------------------------------------
+# The lab's scripts are one set for every language. The Arabic tree carried its own queue.js,
+# and the build writes the shared one first and then copies the Arabic tree over it, so a fix
+# landed in the shared script was silently unapplied on the Arabic queue page while every other
+# language had it. A per-language copy is allowed only if it is byte-identical to the shared
+# one; a real difference is a fork and has to be decided, not merged by file order.
+for _n in sorted(names):
+    _m = re.match(r'^([a-z-]+)/dentaloop/lab/(.+)$', _n)
+    if not _m or not _m.group(2).endswith(('.js', '.mjs', '.css')):
+        continue
+    _shared = 'dentaloop/lab/' + _m.group(2)
+    if _shared not in names:
+        continue
+    must(_b2.read(_n) == _b2.read(_shared),
+         '%s differs from %s: the lab keeps one copy of a script for every language'
+         % (_n, _shared))
+
 _b2.close()
 print("PASS: one asset version across every page, matching the assets in the tree.")
 
