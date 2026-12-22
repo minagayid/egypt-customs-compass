@@ -82,6 +82,24 @@ test('curated function text travels with its attribution, in the JSON and in the
   assert.match(entry.text, /Attribution: Function, location and keywords from UniProt, licensed CC BY 4\.0/);
 });
 
+test('an unreadable curated fetch is named in the file, not left as a silent null', () => {
+  const blind = {...profile, curated: {status: 'unavailable', function: null, locations: [], keywords: []}};
+  const entry = buildRecord(blind);
+  const json = JSON.parse(entry.json);
+  assert.equal(json.curatedStatus, 'unavailable');
+  assert.match(json.caveats.join(' '), /curated function text could not be read/);
+  assert.match(entry.text, /curated function text could not be read/);
+});
+
+test('a record the source answered with no curated text carries no such caveat', () => {
+  const none = {...profile, curated: {status: 'none', function: null, locations: [], keywords: []}};
+  const entry = buildRecord(none);
+  const json = JSON.parse(entry.json);
+  assert.equal(json.curatedStatus, 'none');
+  assert.doesNotMatch(json.caveats.join(' '), /could not be read/);
+  assert.doesNotMatch(entry.text, /could not be read/);
+});
+
 test('a record with no curated text carries no attribution and no empty heading', () => {
   const entry = buildRecord(profile, {});
   const json = JSON.parse(entry.json);

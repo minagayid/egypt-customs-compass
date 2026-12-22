@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler, cleanQuery, filterQuery, plausibleTerm, readGenbank, createNcbiGate, inventory, depositedIdentity} from '../lib/service.mjs';
+import {createHandler, cleanQuery, filterQuery, plausibleTerm, readGenbank, createNcbiGate, inventory, depositedIdentity, curatedComments} from '../lib/service.mjs';
 import gateWorker,{NcbiGate} from '../ops/ncbi-gate/worker.mjs';
 import {copy,languages} from '../atlas-genopedia/locales.mjs';
 const r=q=>new Request(`https://local.invalid/api/genopedia?${q}`);
@@ -46,6 +46,64 @@ test('a leading or trailing "human" is read as the scope the page states, not as
   assert.match(queries[1],/protein_name:"hemoglobin human"/);
   assert.match(queries[1],/protein_name:"hemoglobin"/);
 });
+test('curated text has three states, so an unreadable record never looks empty',()=>{
+  assert.equal(curatedComments({comments:[{commentType:'FUNCTION',texts:[{value:'Does a thing.'}]}]}).status,'ok');
+  assert.equal(curatedComments({comments:[{commentType:'SIMILARITY',texts:[{value:'Belongs to a family.'}]}]}).status,'none');
+  assert.equal(curatedComments({}).status,'unavailable');
+  assert.equal(curatedComments({comments:null}).status,'unavailable');
+});
+
+test('a profile cached before the curated field existed is not served as current',async()=>{
+  const stale=Response.json({status:'ok',id:'P02144',name:'Myoglobin',genes:['MB'],organism:'Homo sapiens',length:154,mass:1,sequence:'M',experimental:{status:'none'},predicted:{status:'none'},rna:{status:'none'},structures:{}});
+  const cache={async match(){return stale.clone();},async put(){}};
+  let entries=0;
+  const fn=createHandler({cache,fetcher:url=>{
+    const u=new URL(url);
+    if(u.hostname==='rest.uniprot.org'){
+      if(u.pathname.endsWith('/search'))return json({results:h});
+      entries++;
+      return json({...h[0],sequence:{value:'M',length:1,molWeight:149},comments:[{commentType:'FUNCTION',texts:[{value:'Binds oxygen.'}]}],uniProtKBCrossReferences:[ref]});
+    }
+    if(u.hostname==='alphafold.ebi.ac.uk')return json([]);
+    if(u.hostname==='eutils.ncbi.nlm.nih.gov')return new Response(record);
+    assert.fail('unexpected upstream '+u.hostname);
+  }});
+  const body=await (await fn(r('id=P02144'))).json();
+  assert.ok(body.curated,'a cache entry without the field must not be served');
+  assert.equal(body.curated.status,'ok');
+  assert.equal(body.curated.function,'Binds oxygen.');
+  assert.equal(entries,1);
+});
+
+function curatedFixture(entryBodies){
+  let entry=0;
+  return createHandler({fetcher:url=>{
+    const u=new URL(url);
+    if(u.hostname==='rest.uniprot.org'){
+      if(u.pathname.endsWith('/search'))return json({results:h});
+      const body=entryBodies[Math.min(entry,entryBodies.length-1)];entry++;
+      return json({...h[0],sequence:{value:'M',length:1,molWeight:149},uniProtKBCrossReferences:[ref],...body});
+    }
+    if(u.hostname==='alphafold.ebi.ac.uk')return json([]);
+    if(u.hostname==='eutils.ncbi.nlm.nih.gov')return new Response(record);
+    assert.fail('unexpected upstream '+u.hostname);
+  }});
+}
+test('a fetch that comes back without curated text is retried once, not quietly dropped',async()=>{
+  const fn=curatedFixture([{}, {comments:[{commentType:'FUNCTION',texts:[{value:'Binds oxygen.'}]}]}]);
+  const body=await (await fn(r('id=P02144'))).json();
+  assert.equal(body.curated.status,'ok');
+  assert.equal(body.curated.function,'Binds oxygen.');
+});
+test('when the retry also comes back without curated text, the record says so',async()=>{
+  const fn=curatedFixture([{}, {}]);
+  const res=await fn(r('id=P02144'));
+  assert.equal(res.status,200);
+  const body=await res.json();
+  assert.equal(body.curated.status,'unavailable');
+  assert.equal(body.curated.function,null);
+});
+
 test('coverage reads the live total and marks daily cache',async()=>{
   const fn=createHandler({fetcher:()=>json({}, {'X-Total-Results':'20429'})});
   const res=await fn(r('coverage=1'));assert.deepEqual(await res.json(),{status:'ok',human:20429,examples:1});assert.match(res.headers.get('Cache-Control'),/86400/);

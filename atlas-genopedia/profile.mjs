@@ -436,9 +436,12 @@ function exportPanel(p){
    deliberately absent until it can carry its own evidence. */
 function curatedPanel(p){
   const c=p.curated;
-  if(!c)return null;
+  /* No block at all, or a block that says it could not be read, gets a sentence
+     rather than an empty space: an absent panel reads as "UniProt has nothing"
+     when the truth may be "we could not read it". */
+  if(!c||c.status==='unavailable')return el('section',{class:'curated',id:'curated-panel'},el('h3',{},val('curatedTitle')),note(val('curatedUnavailable')));
   const has=c.function||(Array.isArray(c.locations)&&c.locations.length)||(Array.isArray(c.keywords)&&c.keywords.length);
-  if(!has)return null;
+  if(!has)return el('section',{class:'curated',id:'curated-panel'},el('h3',{},val('curatedTitle')),note(val('curatedMissing')));
   const parts=[el('h3',{},val('curatedTitle'))];
   if(!c.function){
     parts.push(note(val('curatedMissing')));

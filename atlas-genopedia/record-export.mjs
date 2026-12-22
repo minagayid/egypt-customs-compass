@@ -70,6 +70,7 @@ export function buildRecord(profile, options = {}) {
   } : null;
   const entries = Array.isArray(profile.structures?.pdb?.entries) ? profile.structures.pdb.entries.length : null;
 
+  const curatedState = profile.curated?.status ?? 'unavailable';
   const facts = {
     accession: id,
     name: clean(profile.name) || null,
@@ -94,6 +95,7 @@ export function buildRecord(profile, options = {}) {
     },
     transcript: rna,
     curated: curatedBlock(profile.curated),
+    curatedStatus: curatedState,
     sources: {
       protein: `${UNIPROT}/${id}/entry`,
       curated: curatedBlock(profile.curated) ? 'UniProt, CC BY 4.0' : null,
@@ -104,7 +106,10 @@ export function buildRecord(profile, options = {}) {
       caveat,
       'Deposited structures can contain mutations, extra chains or missing residues; check the linked PDB entry before comparing with the canonical sequence.',
       'The two structure panels are drawn at independent scales and are not aligned.',
-      'An annotation match says a record carries that annotation, not that the protein does that job for a patient.'
+      'An annotation match says a record carries that annotation, not that the protein does that job for a patient.',
+      curatedState === 'unavailable'
+        ? 'UniProt’s curated function text could not be read when this record was fetched; the rest of the record is unaffected.'
+        : ''
     ].filter(Boolean)
   };
 
