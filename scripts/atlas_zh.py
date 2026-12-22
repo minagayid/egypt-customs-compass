@@ -60,7 +60,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='现有技术检索',
      '按发表日期和条目类型筛选，按新旧、时间或相关度排序。',
      '把选中的条目存在这个浏览器里的案卷中，并把每次检索记进日志，这样案卷能显示每条记录是怎么找到的。案卷可以复制，也可以下载成纯文本，日志附在末尾。']),
     ('它不做什么', ['这不是新颖性或可专利性的结论。没有结果的检索什么也证明不了。',
-     '这里不检索专利：上方面板会把您的查询带进公开登记库，其中包括 <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>。',
+     '本页不检索专利。上方面板把您的查询以链接形式带进公开登记库，包括 <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>，检索在他们那边进行。该面板中的号码框只查一个您已经有的号码。',
      '案卷只存在这个浏览器里。清除网站数据，它就会消失。']),
     ('数据从哪来', ['Crossref API，<a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>，无需密钥。',
      '每条结果都链接到 doi.org 上它自己的 DOI 记录，也就是出版方自己的记录。'])])

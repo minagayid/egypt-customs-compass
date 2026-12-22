@@ -60,7 +60,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche d’antériorité'
      'Filtre par date de publication et par type de notice, et trie par plus récentes, plus anciennes ou pertinence.',
      'Garde les notices retenues dans un dossier conservé dans ce navigateur et note chaque recherche dans un journal, pour que le dossier montre comment chaque notice a été trouvée. Le dossier se copie et se télécharge en texte brut, journal compris à la fin.']),
     ('Ce qu’elle ne fait pas', ['Ce n’est pas un avis de nouveauté ni de brevetabilité. Une recherche sans résultat ne prouve rien.',
-     'Les brevets ne sont pas cherchés ici : le panneau ci-dessus emporte votre requête vers les registres publics, dont <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>.',
+     'Cette page ne recherche pas de brevets. Le panneau ci-dessus emporte votre requête vers les registres publics sous forme de lien, dont <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>, et la recherche se fait là-bas, chez eux. Le champ numéro de ce panneau consulte un numéro que vous avez déjà.',
      'Le dossier ne vit que dans ce navigateur. Effacer les données du site l’efface.']),
     ('D’où viennent les données', ['API REST de Crossref, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, sans clé.',
      'Chaque résultat renvoie à sa notice DOI sur doi.org, c’est-à-dire à la notice de l’éditeur lui-même.'])])

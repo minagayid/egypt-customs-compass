@@ -61,7 +61,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Búsqueda de estado de la t�
      'Filtra por fecha de publicación y tipo de registro, y ordena por más reciente, más antiguo o por relevancia.',
      'Guarda los registros que eliges en un expediente que vive en este navegador y anota cada búsqueda en un registro, así el expediente muestra cómo se encontró cada registro. El expediente se copia y se descarga como texto plano con ese registro al final.']),
     ('Qué no hace', ['No es un dictamen de novedad ni de patentabilidad. Una búsqueda que no devuelve nada no demuestra nada.',
-     'Aquí no se buscan patentes: el panel de arriba lleva tu búsqueda a los registros públicos, entre ellos <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>.',
+     'Esta página no busca patentes. El panel de arriba lleva tu búsqueda a los registros públicos como enlace, entre ellos <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>, y la búsqueda ocurre allí, en su lado. La casilla de número de ese panel consulta un número que ya tienes.',
      'El expediente vive solo en este navegador. Si borras los datos del sitio, se borra.']),
     ('De dónde vienen los datos', ['API REST de Crossref, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, sin clave.',
      'Cada resultado enlaza a su registro DOI en doi.org, que es el registro del propio editor.'])])
