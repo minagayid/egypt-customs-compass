@@ -16,7 +16,13 @@ test('the retention line states the period the case route enforces', async () =>
   assert.ok(ttl, 'the case route no longer sets a day-based TTL; the copy is describing something else now');
   const days = String(Number(ttl[1]));
 
-  for (const path of ['atlas-dentaloop/lab/lab-order-i18n.js', 'atlas-dentaloop/ar/lab/lab-order-i18n.js']) {
+  // One copy for every language. The Arabic tree carried a fork of this file until 22 December,
+  // and the build wrote the shared copy first and then the fork over it, so a fix landed in the
+  // shared file was unapplied on the Arabic page alone. The Arabic page now runs this file, so
+  // the fork is checked for absence rather than read.
+  await assert.rejects(read('atlas-dentaloop/ar/lab/lab-order-i18n.js'),
+    'the Arabic lab carries its own copy of the order strings again; the build serves the shared one');
+  for (const path of ['atlas-dentaloop/lab/lab-order-i18n.js']) {
     const src = await read(path);
     const lines = src.split('\n').filter((l) => l.includes('lo_retention:'));
     assert.equal(lines.length, 8, path + ': expected the line in eight languages');

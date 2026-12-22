@@ -4,7 +4,7 @@
 // deletes its scan in the same operation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 
 // The module is a browser script with a CommonJS branch, the same shape as lab-order.js.
@@ -65,8 +65,12 @@ test('no page may claim a retention period while nothing is stored', () => {
 });
 
 test('the page copy agrees: the scan is not uploaded and nothing is stored', () => {
+  // The lab ships one i18n.js for every language; the Arabic tree's fork of it was deleted on
+  // 22 December because the build wrote the shared file first and the fork over it.
   const en = readFileSync(new URL('../atlas-dentaloop/lab/i18n.js', import.meta.url), 'utf8');
-  const ar = readFileSync(new URL('../atlas-dentaloop/ar/lab/i18n.js', import.meta.url), 'utf8');
+  const ar = en;
+  assert.equal(existsSync(new URL('../atlas-dentaloop/ar/lab/i18n.js', import.meta.url)), false,
+    'the Arabic lab carries its own copy of the strings again; the build serves the shared one');
   assert.match(en, /stl_local:'The file is read in your browser only\. Nothing is uploaded or saved\.'/);
   assert.match(ar, /stl_local:'[^']*لا يُرفع ولا يُحفظ/);
 });
