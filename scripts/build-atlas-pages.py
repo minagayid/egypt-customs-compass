@@ -1557,6 +1557,7 @@ I18N['customs']['ar'].update(dict(
 I18N['customs']['en'].update(dict(comp_outside='outside the levy and VAT base', comp_why='Why this number'))
 I18N['customs']['ar'].update(dict(comp_outside='خارج قاعدة الضريبة', comp_why='ليه الرقم ده'))
 I18N['customs']['en'].update(dict(comp_needs_cc='depends on engine capacity (cc)'))
+
 I18N['customs']['en'].update(dict(
     ask_label='What are you importing?',
     ask_ph='A code, a link, or the product in your own words — for example: wireless earbuds, 40 dollars, from China',
@@ -2780,6 +2781,28 @@ for _p in PROJECTS:
     if _p['key'] != 'customs':
         continue
     for _key, _texts in _PRIVACY_BY_MARKET.items():
+        for _lang, _text in _texts.items():
+            _p[_lang]['t'][_key] = _text
+            I18N['customs'].setdefault(_lang, {})[_key] = _text
+
+# A charge banded by engine capacity has no field on this page, so the sentence has to
+# say where the fact goes: into the one box, in words. "This line needs a fact" is a
+# dead end when there is nothing to fill, which is what QA hit on a car line.
+_CC_HOW_COPY = {
+    'comp_needs_cc_how': {
+        'en': 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.',
+        'ar': 'اكتب سعة الموتور في الخانة، مثال 1600cc، والحسبة دي تتحسب.',
+        'es': 'Añade la cilindrada en la casilla, por ejemplo 1600cc, y este cargo se puede calcular.',
+        'de': 'Schreiben Sie den Hubraum in das Feld, zum Beispiel 1600cc; dann lässt sich diese Abgabe berechnen.',
+        'fr': 'Indiquez la cylindrée dans le champ, par exemple 1600cc, et cette charge peut être calculée.',
+        'ru': 'Укажите объём двигателя в поле, например 1600cc, и этот сбор можно рассчитать.',
+        'hi': 'बॉक्स में इंजन का आकार लिखें, जैसे 1600cc, फिर यह शुल्क निकाला जा सकता है।',
+        'zh-hans': '在框内填写发动机排量，例如 1600cc，这项费用即可算出。'},
+}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _key, _texts in _CC_HOW_COPY.items():
         for _lang, _text in _texts.items():
             _p[_lang]['t'][_key] = _text
             I18N['customs'].setdefault(_lang, {})[_key] = _text
