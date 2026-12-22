@@ -19,7 +19,7 @@ import {
   BadInput, currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, isDemo, demoRefusal,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
-import { ask, extractJson, failureBody, modelReady, ModelError } from './model.mjs';
+import { askJson, failureBody, modelReady, ModelError } from './model.mjs';
 
 const LEVELS = ['emergency', 'urgent', 'routine'];
 const KIND = ['imaging', 'lab', 'exam'];
@@ -329,10 +329,12 @@ export function queuedAssessment(record, reason) {
 }
 
 export async function run(env, messages) {
-  const answer = await ask(env, messages, { max_tokens: 1200, temperature: 0.1 });
-  const data = extractJson(answer.content);
-  if (!data) throw new ModelError('bad_json', 'the answer was not JSON', answer.provider);
-  return { data, provider: answer.provider, model: answer.model };
+  // One repair turn inside askJson: a provider 400 about JSON, or content that
+  // does not parse, is retried once before it counts as a failure. What is still
+  // a failure after that is turned into the floor's level by the callers, never
+  // into a 502 on a page a person is reading.
+  const answer = await askJson(env, messages, { max_tokens: 1200, temperature: 0.1 });
+  return { data: answer.data, provider: answer.provider, model: answer.model, repaired: answer.repaired };
 }
 
 export async function onRequestPost({ request, env }) {

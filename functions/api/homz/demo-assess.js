@@ -138,16 +138,61 @@ export async function onRequestPost({ request, env }) {
 
     // One call, no retry loop. The provider chain inside `ask` may hand over on a quota or a rate
     // limit — that is the deployment answering with its next provider, not this route trying again.
-    const { data, provider, model } = await run(providerEnv, [
-      { role: 'system', content: SYSTEM + '\n\n' + (body.lang === 'ar' ? languageRule('عربي') : languageRule('English')) },
-      { role: 'user', content: 'The case:\n' + casePrompt(record) },
-    ]);
-    const shaped = shapeInitial(data);
-    if (!shaped) throw new ModelError('bad_json', 'the answer did not carry the fields asked for', provider);
-
     // The screen is the floor here exactly as it is on the clinic path: a model may raise the
     // urgency, never lower it.
     const screened = triage.level || 'routine';
+    let reading;
+    try {
+      const { data, provider, model, repaired } = await run(providerEnv, [
+        { role: 'system', content: SYSTEM + '\n\n' + (body.lang === 'ar' ? languageRule('عربي') : languageRule('English')) },
+        { role: 'user', content: 'The case:\n' + casePrompt(record) },
+      ]);
+      const shaped = shapeInitial(data);
+      if (!shaped) throw new ModelError('bad_json', 'the answer did not carry the fields asked for', provider);
+      reading = { shaped, provider, model, repaired: Boolean(repaired) };
+    } catch (error) {
+      /* A model problem is never a 502 on a page somebody is reading. An allowance that is
+         spent or throttled is the one case that keeps its own answer, because the case is
+         queued and says so; everything else falls back to the level the fixed check already
+         decided, and says plainly that the detailed reading did not finish. */
+      const kind = error instanceof ModelError ? error.kind : 'provider';
+      if (kind === 'quota' || kind === 'rate') {
+        const failure = failureBody(error);
+        return json(failure.body, failure.status);
+      }
+      const detail = String((error && (error.detail || error.message)) || error).slice(0, 200);
+      return json({
+        demo: true,
+        persisted: false,
+        notice: demoReadingNotice(body.lang),
+        fixtureId: body.fixtureId,
+        fixture: { intake: fixture.intake, labs: fixture.labs },
+        clinical_release: false,
+        image_inference: false,
+        prescription: null,
+        reading_failed: { kind, detail },
+        assessment: {
+          status: 'unavailable',
+          severity_class: screened,
+          effective_level: screened,
+          model_said: null,
+          summary: null,
+          differential: [],
+          tests: [],
+          stage: 'initial',
+          revision: 1,
+          provider: null,
+          model: null,
+          at: now,
+        },
+        triage: { level: triage.level, matches: triage.matches },
+        disposition: decided,
+        calls_today: taken.used,
+        calls_per_day: DEMO_MODEL_CALLS_PER_DAY,
+      });
+    }
+
+    const { shaped } = reading;
     const floor = floorLevel(screened, shaped.severity_class);
     const assessment = {
       ...shaped,
@@ -156,8 +201,9 @@ export async function onRequestPost({ request, env }) {
       model_said: floor !== shaped.severity_class ? shaped.severity_class : null,
       stage: 'initial',
       revision: 1,
-      provider,
-      model,
+      provider: reading.provider,
+      model: reading.model,
+      repaired: reading.repaired,
       at: now,
     };
 

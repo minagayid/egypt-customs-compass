@@ -172,6 +172,47 @@ export function extractJson(text) {
   try { return JSON.parse(raw.slice(start, end + 1)); } catch { return null; }
 }
 
+/**
+ * Ask for a JSON record, and give the model one chance to correct itself.
+ *
+ * Groq runs with `response_format: {type:'json_object'}` and enforces it at the
+ * provider: when the model's answer is not valid JSON the request comes back as a
+ * 400 with "Failed to validate JSON" and no content at all. Three probes on
+ * 22 December failed two of them that way, and the reader was told nothing was
+ * read from the case. The failure is almost always a stray token rather than a
+ * wrong reading, so one repair turn is worth more than a second provider.
+ *
+ * Two paths are repaired, both exactly once: a provider 400 that is about JSON,
+ * and content that came back but does not parse. The repair costs one more call
+ * from the allowance, which is the honest price of an answer that can be read.
+ * If the repair also fails the error is thrown as before, and the route turns it
+ * into the floor's level rather than a 502 - see the callers.
+ */
+export async function askJson(env, messages, options) {
+  let answer;
+  try {
+    answer = await ask(env, messages, options);
+  } catch (error) {
+    const kind = error instanceof ModelError ? error.kind : 'provider';
+    const detail = String((error && (error.detail || error.message)) || error);
+    if (kind !== 'bad_request' || !/json/i.test(detail)) throw error;
+    answer = await ask(env, [
+      ...messages,
+      { role: 'user', content: 'Your previous reply was rejected by the provider as invalid JSON. Reply again with one JSON object and nothing else: no prose, no code fence, no trailing text.' },
+    ], options);
+  }
+  const first = extractJson(answer.content);
+  if (first) return { data: first, provider: answer.provider, model: answer.model, repaired: false };
+  const repair = await ask(env, [
+    ...messages,
+    { role: 'assistant', content: String(answer.content).slice(0, 4000) },
+    { role: 'user', content: 'That reply could not be read as JSON. Send the same record again as one JSON object and nothing else: no prose, no code fence, no trailing text.' },
+  ], options);
+  const second = extractJson(repair.content);
+  if (second) return { data: second, provider: repair.provider, model: repair.model, repaired: true };
+  throw new ModelError('bad_json', 'the answer was not JSON, and the repair turn was not either', repair.provider);
+}
+
 export function failureBody(error) {
   const kind = error instanceof ModelError ? error.kind : 'provider';
   const detail = String((error && (error.detail || error.message)) || error).slice(0, 200);
