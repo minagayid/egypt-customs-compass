@@ -19,6 +19,18 @@
 
 let THREE = null;
 
+/* One read at a time. A file read resolves asynchronously, and the reader can choose another file or
+   clear the panel while the first one is still being read; without this, the slower read lands last
+   and puts back geometry the reader has already replaced. A token is taken when a file is chosen and
+   checked after every await, and clearResult cancels whatever is in flight so a removal cannot be
+   undone by a read that finishes a moment later. */
+const LOADS = {
+  n: 0,
+  next() { return ++this.n; },
+  current(token) { return token === this.n; },
+  cancel() { this.n += 1; },
+};
+
 
 /* ---------------- copy ---------------- */
 const COPY = {
@@ -858,6 +870,7 @@ function mount(root) {
   const MAX_BYTES = 64 * 1024 * 1024;
 
   function clearResult() {
+    LOADS.cancel();
     document.documentElement.removeAttribute('data-atlas-busy');
     crownData = null;
     if (crownMesh) { crownGroup.remove(crownMesh); crownMesh.geometry.dispose(); crownMesh = null; }
@@ -1053,13 +1066,17 @@ function mount(root) {
     if (!f) return;
     clearResult();
     if (f.size > MAX_BYTES) { status.textContent = tx('tooBig'); return; }
+    const token = LOADS.next();
     status.textContent = t.loading;
     try {
       const buf = await f.arrayBuffer();
+      if (!LOADS.current(token)) return;
       const data = /\.obj$/i.test(f.name) ? parseOBJ(new TextDecoder().decode(buf)) : parseSTL(buf);
+      if (!LOADS.current(token)) return;
       if (!data.pos.length || !data.idx.length) throw new Error('empty');
       loadScan(data);
     } catch (err) {
+      if (!LOADS.current(token)) return;
       status.textContent = t.failed;
     }
   }
@@ -1692,5 +1709,5 @@ function designFromField(raw, opts) {
   return { refused: false, crown, prepared };
 }
 
-root.AtlasCrownStudio = { designFromField, putValue, vertexNormals, offset, signedVolume, orientOutward, components, openBoundaryCount, splitPrep, boundaryLoops, areaOf, enclosedVolume, capLoops, parseSTL, parseOBJ, exampleScan, smoothstep, addAnatomy, weld, compact, snapAxis, solidTopology, buildCrown, prepareScan, kindFor, designFromScan, toSTL, mount, mountLab, boot, COPY, lang, T, EXTRA, tx, arDigits, fmt, FAN_CAP, CSS };
+root.AtlasCrownStudio = { designFromField, LOADS, putValue, vertexNormals, offset, signedVolume, orientOutward, components, openBoundaryCount, splitPrep, boundaryLoops, areaOf, enclosedVolume, capLoops, parseSTL, parseOBJ, exampleScan, smoothstep, addAnatomy, weld, compact, snapAxis, solidTopology, buildCrown, prepareScan, kindFor, designFromScan, toSTL, mount, mountLab, boot, COPY, lang, T, EXTRA, tx, arDigits, fmt, FAN_CAP, CSS };
 })(typeof self !== 'undefined' ? self : globalThis);
