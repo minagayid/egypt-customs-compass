@@ -894,7 +894,12 @@ LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 # Out on purpose, and they exist: the clinician app and clinic, the visit checklist, the lab and
 # anatomy pages in every language, /procad/scan/, and the six account screens in English and
 # Arabic. The other locale account routes are 404, not pages, so they are not listed at all.
-BEACON_TOKEN = 'b994731f7a3d48bfba7b6a87623cdc48'
+# The token the beacon posts with is the site's TOKEN, not its tag. Cloudflare's own snippet for
+# atlasworkbench.pages.dev carries site_token 9cc18a32d0e340ff85e0e9d86bc487ee while the site's tag
+# is b994731f7a3d48bfba7b6a87623cdc48, and this line used to carry the tag. A beacon posting an
+# unrecognised token is ingested as nothing, which is what two hours of zeros after a working load
+# looked like: not a lack of visitors, but a token the endpoint could not match.
+BEACON_TOKEN = '9cc18a32d0e340ff85e0e9d86bc487ee'
 BEACON_SNIPPET = (
     '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
     "data-cf-beacon='{\"token\":\"" + BEACON_TOKEN + "\"}'></script>")
