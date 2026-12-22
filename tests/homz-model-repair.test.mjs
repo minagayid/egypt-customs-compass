@@ -65,3 +65,20 @@ test('two failures throw, so the route can fall back to the floor instead of inv
     return true;
   });
 });
+
+test('the groq request asks for low reasoning effort, so the JSON is not truncated by it', async () => {
+  const calls = stubFetch([{ content: RECORD }]);
+  await askJson(ENV, MESSAGES, {});
+  assert.equal(calls[0].reasoning_effort, 'low');
+});
+
+test('a truncated answer falls through to the next provider instead of failing the reader', async () => {
+  const calls = stubFetch([
+    { status: 400, text: '400 {"error":{"message":"Failed to validate JSON","code":"json_validate_failed"}}' },
+    { content: RECORD },
+  ]);
+  const out = await askJson({ GROQ_API_KEY: 'test-key-long-enough-to-count', OPENROUTER_API_KEY: 'test-key-long-enough-to-count' }, MESSAGES, {});
+  assert.equal(out.provider, 'openrouter');
+  assert.equal(out.data.severity_class, 'routine');
+  assert.equal(calls.length, 2);
+});

@@ -109,6 +109,12 @@ async function callOne(provider, env, messages, options) {
         // Both providers honour this; it is what makes "only JSON" enforceable
         // rather than a hope.
         response_format: { type: 'json_object' },
+        // gpt-oss-120b is a reasoning model and its reasoning tokens count inside max_tokens.
+        // At 1200 with the default effort the JSON was cut off mid-object and Groq rejected it
+        // as json_validate_failed: 2 of 6 valid at 1200, 2 of 2 at 3000, 2 of 2 at low effort in
+        // 553-559 completion tokens. Low effort fits inside the budget already set, and it costs
+        // about 2.5 times less per call than raising the budget would.
+        ...(provider.name === 'groq' ? { reasoning_effort: 'low' } : {}),
       }),
       signal: controller.signal,
     });
@@ -124,6 +130,12 @@ async function callOne(provider, env, messages, options) {
     let kind = 'provider';
     if (response.status === 429) kind = remaining === '0' ? 'quota' : 'rate';
     else if (response.status === 401 || response.status === 403) kind = 'key';
+    else if (response.status === 400 && /json_validate_failed|Failed to validate JSON/i.test(detail)) {
+      // A reasoning model that ran out of budget mid-object: the request was fine, this
+      // provider's answer was truncated. That is the next provider's turn, not the reader's
+      // problem - the same way a rate limit is.
+      kind = 'json_invalid';
+    }
     else if (response.status === 404 || response.status === 400) kind = 'bad_request';
     throw new ModelError(kind, detail, provider.name);
   }
@@ -155,7 +167,7 @@ export async function ask(env, messages, options) {
       failures.push(error);
       const kind = error instanceof ModelError ? error.kind : 'provider';
       // A quota or key failure is this provider's whole story; move on.
-      if (kind === 'quota' || kind === 'key' || kind === 'rate' || kind === 'unreachable') continue;
+      if (kind === 'quota' || kind === 'key' || kind === 'rate' || kind === 'unreachable' || kind === 'json_invalid') continue;
       throw error;
     }
   }
@@ -195,7 +207,7 @@ export async function askJson(env, messages, options) {
   } catch (error) {
     const kind = error instanceof ModelError ? error.kind : 'provider';
     const detail = String((error && (error.detail || error.message)) || error);
-    if (kind !== 'bad_request' || !/json/i.test(detail)) throw error;
+    if (kind !== 'json_invalid' && (kind !== 'bad_request' || !/json/i.test(detail))) throw error;
     answer = await ask(env, [
       ...messages,
       { role: 'user', content: 'Your previous reply was rejected by the provider as invalid JSON. Reply again with one JSON object and nothing else: no prose, no code fence, no trailing text.' },

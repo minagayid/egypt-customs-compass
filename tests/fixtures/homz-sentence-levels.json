@@ -1,5 +1,5 @@
 {
- "count": 1135,
+ "count": 1137,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -268,6 +268,7 @@
   "a tooth that came out is an emergency whichever word is used for the tooth": "routine",
   "a toothache, a filling and a routine extraction sentence stay where they were": "routine",
   "a topic link is kept only when it is MedlinePlus own": "routine",
+  "a truncated answer falls through to the next provider instead of failing the reader": "routine",
   "a two-letter stem is never a stem, so a year never becomes a tooth": "routine",
   "a value that would be rejected as a whole says so, rather than blaming this entry": "routine",
   "a word carrying two prefixes reaches the word": "routine",
@@ -670,6 +671,7 @@
   "the generic rule is still listed when it is the only thing that matched": "routine",
   "the geocode is asked for one country, and a hit outside it is refused": "routine",
   "the geocode was not biased to a country": "routine",
+  "the groq request asks for low reasoning effort, so the JSON is not truncated by it": "routine",
   "the gum-swelling cases are not promoted by the bleeding rules": "routine",
   "the handover sheet scrolls inside its card instead of widening the page": "routine",
   "the handover table is not inside the scroll wrapper": "routine",
