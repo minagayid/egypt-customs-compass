@@ -2862,14 +2862,16 @@ _PREF_COPY = {
         'fr': 'Lecture des taux par origine…', 'ru': 'Читаю ставки по происхождению…',
         'hi': 'मूल के अनुसार दरें पढ़ी जा रही हैं…', 'zh-hans': '正在读取按原产地的税率…'},
     'pref_count': {
-        'en': '{n} rates under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.',
-        'ar': '{n} سعر باتفاقية على البند ده. السعر التفضيلي ما ينفعش غير بإثبات المنشأ، وإلى أن يثبت السعر العادي هو المعمول به.',
-        'es': '{n} tipos bajo un acuerdo para esta línea. El tipo preferencial solo se aplica con prueba de origen; hasta entonces rige el tipo ordinario.',
-        'de': '{n} Sätze unter einem Abkommen für diese Tariflinie. Ein Vorzugssatz gilt nur mit Ursprungsnachweis; bis dahin gilt der ordentliche Satz.',
-        'fr': '{n} taux au titre d’un accord pour cette ligne. Le taux préférentiel ne s’applique qu’avec la preuve de l’origine ; jusque-là, c’est le taux ordinaire qui s’applique.',
-        'ru': '{n} ставок по соглашению для этой линии. Преференциальная ставка применяется только при подтверждении происхождения; до этого действует обычная ставка.',
-        'hi': 'इस पंक्ति के लिए किसी समझौते के तहत {n} दरें। तरजीही दर केवल मूल के प्रमाण के साथ लागू होती है; तब तक सामान्य दर ही मान्य है।',
-        'zh-hans': '该税目在协定下有 {n} 项税率。优惠税率须有原产地证明才适用；在此之前以普通税率为准。'},
+        # {n} is counted() output ("1 published rate", "2 published rates"), so the
+        # template must not carry its own noun or the sentence reads "1 published rate rates".
+        'en': '{n} under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.',
+        'ar': '{n} باتفاقية على البند ده. السعر التفضيلي ما ينفعش غير بإثبات المنشأ، وإلى أن يثبت السعر العادي هو المعمول به.',
+        'es': '{n} bajo un acuerdo para esta línea. El tipo preferencial solo se aplica con prueba de origen; hasta entonces rige el tipo ordinario.',
+        'de': '{n} unter einem Abkommen für diese Tariflinie. Ein Vorzugssatz gilt nur mit Ursprungsnachweis; bis dahin gilt der ordentliche Satz.',
+        'fr': '{n} au titre d’un accord pour cette ligne. Le taux préférentiel ne s’applique qu’avec la preuve de l’origine ; jusque-là, c’est le taux ordinaire qui s’applique.',
+        'ru': '{n} по соглашению для этой линии. Преференциальная ставка применяется только при подтверждении происхождения; до этого действует обычная ставка.',
+        'hi': 'इस पंक्ति के लिए किसी समझौते के तहत {n}। तरजीही दर केवल मूल के प्रमाण के साथ लागू होती है; तब तक सामान्य दर ही मान्य है।',
+        'zh-hans': '该税目在协定下有 {n}。优惠税率须有原产地证明才适用；在此之前以普通税率为准。'},
     'pref_none': {
         'en': 'This line prints no rate under an agreement.', 'ar': 'البند ده ما عليهوش سعر باتفاقية.',
         'es': 'Esta línea no publica ningún tipo bajo acuerdo.', 'de': 'Diese Tariflinie nennt keinen Satz unter einem Abkommen.',

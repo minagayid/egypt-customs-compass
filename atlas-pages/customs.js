@@ -1575,7 +1575,8 @@
         list.appendChild(li);
       });
       picker.hidden = false;
-      status.textContent = fmt(L('pref_count', '{n} rates under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.'), { n: inline.length });
+      /* One agreement reads as one rate, not "1 rates": the count is counted, not pasted. */
+      status.textContent = fmt(L('pref_count', '{n} under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.'), { n: counted(inline.length, 'rates') });
       status.setAttribute('data-state', 'ok');
       return;
     }
@@ -1625,7 +1626,7 @@
               esc(rateText(r)) + '</b>';
             list.appendChild(li);
           });
-          status.textContent = fmt(L('pref_count', '{n} rates under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.'), { n: hits.length });
+          status.textContent = fmt(L('pref_count', '{n} under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.'), { n: counted(hits.length, 'rates') });
           status.setAttribute('data-state', 'ok');
         })
         .catch(function () {
@@ -2423,6 +2424,28 @@
     Array.prototype.forEach.call(el.querySelectorAll('[data-su-undo]'), function (b) {
       b.addEventListener('click', function () { answerSpecialUse(null); });
     });
+    /* A fitting line the reader picks. The words fit several lines at different rates, so
+       the page asked instead of choosing; the answer to that question is this click. */
+    Array.prototype.forEach.call(el.querySelectorAll('[data-pick]'), function (b) {
+      b.addEventListener('click', function () { pickAlternative(b.getAttribute('data-pick')); });
+    });
+  }
+  /* A line the reader picked from the fitting list. It is read as a code, so the engine
+     answers with the line's own priced estimate and nothing is guessed: the value they
+     already entered travels with it, and the money is printed without a confirmation
+     because the reader has just made the choice the page would not make for them. */
+  function pickAlternative(code) {
+    var picked = String(code || '').trim();
+    if (!picked) return;
+    askClear();
+    if (askEl) askEl.value = picked;
+    if (search) search.value = picked;
+    askSay(L('ask_reading', 'Reading it\u2026'), 'reading');
+    var seq = ++askSeq;
+    var market = marketGen;
+    var amounts = String(mode).toUpperCase() === 'EG' ? askAmounts() : { ok: true, value: {} };
+    if (!amounts.ok) { invalidateMoney(L('bad_number', '')); return; }
+    askPost({ input: picked, kind: 'code', jurisdiction: mode, value: amounts.value }, seq, null, market);
   }
   function answerSpecialUse(value) {
     if (!specialUse || !specialUse.code) return;
@@ -2816,8 +2839,12 @@
       (alts.length
         ? '<p class="sub" style="margin:6px 0 4px">' + esc(L('sheet_alt', 'Other published lines that also fit, at other rates')) + '</p><ul>' +
           alts.map(function (a) {
-            return '<li><bdi dir="ltr" style="white-space:nowrap">' + esc(String(a.code)) + '</bdi> · ' +
-              bdi(String(a.duty || '')) + ' · ' + bdi(String(a.vat || '')) + '</li>';
+            /* Each line is a button, because the reader is the only one who can say which
+               of these is their goods and the page will not choose. Picking one settles the
+               line and the priced answer replaces this guess in the same panel. */
+            return '<li><button type="button" class="pick" data-pick="' + esc(String(a.code)) + '">' +
+              '<bdi dir="ltr" style="white-space:nowrap">' + esc(String(a.code)) + '</bdi> · ' +
+              bdi(String(a.duty || '')) + ' · ' + bdi(String(a.vat || '')) + '</button></li>';
           }).join('') + '</ul>'
         : '') + '</div>');
 
@@ -3114,7 +3141,9 @@
       // A new amount invalidates an in-flight estimate even before a line
       // was settled. Do not reuse a candidate the visitor has not accepted.
       if (pendingMoney || askStatus?.getAttribute('data-state') === 'reading') {
-        invalidateMoney(LANG === 'ar' ? 'القيم اتغيّرت. اضغط زر التقدير تاني.' : 'The amounts changed. Run the estimate again.', 'warn');
+        invalidateMoney(LANG === 'ar'
+          ? 'القيم اتغيّرت. اضغط «اقراها» تاني عشان البند ده يتسعّر.'
+          : 'The amounts changed. Press Read it again to price this line.', 'warn');
       }
       return;
     }
