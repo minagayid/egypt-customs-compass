@@ -136,7 +136,14 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf dist && python3 -m zipfile -e atlas.zip dist
+          # The Pages Functions import molstar at bundle time, so wrangler needs it resolvable from
+          # the repository root - exactly as demo-checks.yml installs it before its own deploy.
+          npm install --no-save --no-audit --no-fund molstar@5.14.0
           npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.59.2
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            latest=$(git ls-remote https://github.com/minagayid/egypt-customs-compass.git refs/heads/main | cut -f1)
+            test "$latest" = "$GITHUB_SHA" || { echo "::error::Main has changed since this run started"; exit 1; }
+          fi
           "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist \
             --project-name=atlasworkbench --branch=main --commit-hash="$GITHUB_SHA"
       - name: Commit the APKs and the records together
