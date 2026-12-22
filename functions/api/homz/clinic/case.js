@@ -1,8 +1,15 @@
-import { getKV, guard, json, fail, isDemo, demoRefusal } from '../_lib.mjs';
+import { getKV, guard, json, fail, isDemo } from '../_lib.mjs';
+import { DEMO_CASE_ID, DEMO_REVIEWER, demoClinicCaseView, demoLang } from './demo-queue.mjs';
 import { assignedClinician, assignedCase, clinicianView, clinicianCaseView } from './_access.mjs';
 
 export async function onRequestGet({ request, env }) {
-  if (isDemo(env)) return demoRefusal();
+  // The demonstration case is answered from the pipeline, not from a store, and only under its
+  // own id: any other id is not in this queue, exactly as on a clinic deployment.
+  if (isDemo(env)) {
+    const id = new URL(request.url).searchParams.get('id');
+    if (id !== DEMO_CASE_ID) return fail(404, 'not_found', 'That case is not in your assigned queue.');
+    return json({ case: demoClinicCaseView(new Date().toISOString(), demoLang(request)), clinician: { name: DEMO_REVIEWER.name, demo: true }, demo: true });
+  }
   try {
     getKV(env);
     const clinician = await assignedClinician(env, request);

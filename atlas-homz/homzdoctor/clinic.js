@@ -3,7 +3,7 @@
 import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 
 const $ = (id) => document.getElementById(id);
-const state = { clinician: null, cases: [], selected: null, corrections: [], mode: null };
+const state = { clinician: null, cases: [], selected: null, corrections: [], mode: null, demo: false };
 
 const live = $('hd-live');
 function say(message, bad) {
@@ -37,10 +37,37 @@ function loading(where, message) {
     : `<p class="sub" role="status">${esc(message)}</p>`;
 }
 
+/* What a demonstration deployment says about the case it shows. It is one sentence, it is built
+   by the pipeline on every load, and the review of it is kept nowhere: a page that showed a case
+   without saying that would be showing a doctor a patient who does not exist and a decision that
+   was never recorded. */
+function demoCopy(where) {
+  const ar = lang === 'ar';
+  if (where === 'queue') return ar
+    ? 'ده عرض توضيحي: الحالة دي بتتبني من جديد من جملة خيالية واحدة كل مرة الصفحة تفتح، ومفيش حاجة بتتخزن. اختار الحالة واقراها، ولو طلبت تصحيحات هتظهر على الصفحة دي وبس.'
+    : 'This is a demonstration: the case is built fresh by the pipeline from one fictional sentence every time the page loads, and nothing is stored. Open it and read it; a correction you ask for is shown on this page and kept nowhere.';
+  return ar
+    ? 'مراجعتك بتظهر على الصفحة دي وبس. العرض التوضيحي مش بيخزن حاجة، فلو عملت تحديث للصفحة الحالة بترجع مستنية تاني.'
+    : 'Your review is shown on this page only. The demonstration stores nothing, so reloading the page puts the case back to waiting.';
+}
+
+function demoNotice(text) {
+  const box = $('hd-demo-notice');
+  if (!box) return;
+  box.textContent = text || '';
+  box.hidden = !text;
+}
+
 function clearClinicalView() {
-  state.clinician=null;state.cases=[];state.selected=null;state.corrections=[];state.mode=null;
+  state.clinician=null;state.cases=[];state.selected=null;state.corrections=[];state.mode=null;state.demo=false;
+  demoNotice('');
   for(const id of ['hd-banner','hd-case','hd-rx-panel','hd-meta','hd-queue','hd-counts']) $(id)?.replaceChildren();
   if($('hd-review-note')) $('hd-review-note').value='';
+}
+/* The demonstration case is built in the language of the page that asks for it, so the Arabic
+   page shows an Arabic case rather than an English one under Arabic chrome. */
+function withLang(path) {
+  return path + (path.includes('?') ? '&' : '?') + 'lang=' + (lang === 'ar' ? 'ar' : 'en');
 }
 async function api(path, options = {}) {
   const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...options });
@@ -141,12 +168,15 @@ $('hd-signout').addEventListener('click', async () => {
 
 /* ----------------------------------------------------------------- queue */
 async function loadQueue() {
-  const result = await api('/api/homz/clinic/cases');
+  const result = await api(withLang('/api/homz/clinic/cases'));
   if (result.status === 401) { clearClinicalView(); panel('hd-signin-view'); signedIn(null); return; }
   if (!result.ok) { say(result.data.message || 'Could not read the queue.', true); return; }
   state.clinician = result.data.clinician;
   state.cases = result.data.cases;
-  signedIn(result.data.clinician.name);
+  state.demo = Boolean(result.data.demo);
+  // A demonstration has no account behind it, so it does not claim one is signed in.
+  signedIn(state.demo ? null : result.data.clinician.name);
+  demoNotice(state.demo ? demoCopy('queue') : '');
   drawQueue(result.data.counts);
   panel('hd-queue-view');
 }
@@ -179,7 +209,7 @@ function drawQueue(counts) {
 
 async function openCase(id) {
   say(lang === 'ar' ? 'بيحمّل الحالة…' : 'Loading the case…');
-  const result = await api(`/api/homz/clinic/case?id=${encodeURIComponent(id)}`);
+  const result = await api(withLang(`/api/homz/clinic/case?id=${encodeURIComponent(id)}`));
   if (!result.ok) return say(result.data.message || 'Could not open that case.', true);
   state.selected = result.data.case;
   state.corrections = [];
@@ -192,7 +222,8 @@ async function openCase(id) {
 function drawDetail() {
   const record = state.selected;
   const imageUrl = (i) => `/api/homz/clinic/image?id=${encodeURIComponent(record.id)}&n=${i}`;
-  $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record);
+  $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record)
+    + (state.demo ? `<p class="hd-alert" role="note">${esc(demoCopy('case'))}</p>` : '');
   $('hd-case').innerHTML = renderCase(record, { imageUrl, clinician: true });
   $('hd-rx-panel').replaceChildren();
   showSourceButton(record.id);
@@ -206,6 +237,13 @@ function drawDetail() {
   $('hd-approve').disabled = true;
   $('hd-request').disabled = true;
   $('hd-rx-note-line').hidden = true;
+  // The demonstration case is there to be acted on, so its review form is open. Approval stays
+  // hidden on both deployments: the pilot records corrections only, and a button that always
+  // comes back refused is worse than no button.
+  if (state.demo && !record.review) {
+    $('hd-review-actions').hidden = false;
+    $('hd-request').disabled = false;
+  }
 }
 
 // Review is a transcription check for fictional inputs, not a prescription
@@ -321,11 +359,18 @@ $('hd-submit-review').addEventListener('click', async () => {
   say(lang === 'ar' ? 'بيسجّل القرار…' : 'Recording the decision…');
   const result = await api('/api/homz/clinic/review', {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ id: state.selected.id, decision: mode, note, corrections: state.corrections }),
+    body: JSON.stringify({ id: state.selected.id, decision: mode, note, corrections: state.corrections, lang: lang === 'ar' ? 'ar' : 'en' }),
   });
   button.disabled = false;
   if (!result.ok) return say(result.data.message || 'That review was not saved.', true);
   state.selected = result.data.case;
+  // A demonstration answers with the reviewed case and stores nothing, so there is nothing to
+  // re-read: the page keeps what the server sent back and says where it went.
+  if (result.data.demo) {
+    drawDetail();
+    say(demoCopy('saved'));
+    return;
+  }
   say(lang === 'ar' ? 'القرار اتسجّل، والحالة ظاهرة للمريض دلوقتي.' : 'Saved. The person sees this on their case page now.');
   drawDetail();
   await loadQueue();
@@ -348,6 +393,9 @@ async function boot() {
   if (resetToken) { panel('hd-reset-view'); signedIn(null); return; }
   loading('hd-queue', lang === 'ar' ? 'بنجيب الطابور…' : 'Loading the queue…');
   const setup = await api('/api/homz/clinic/setup');
+  // A demonstration deployment has no accounts to set up and no sign-in to offer: it opens on the
+  // case it shows. Anything else the setup route refuses is still an error worth showing.
+  if (!setup.ok && setup.data && setup.data.error === 'demo_read_only') { await loadQueue(); return; }
   if (!setup.ok) {
     loading('hd-queue', (setup.data && setup.data.message) || (lang === 'ar' ? 'السيرفر ما ردش. جرّب تحديث الصفحة.' : 'The server did not answer. Reload the page.'));
     panel('hd-queue-view');

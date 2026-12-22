@@ -1,13 +1,20 @@
 // Run actual handlers with a counting in-memory binding; no live requests or patient records.
+//
+// Three clinic routes are not in the list below any more: clinic/cases, clinic/case and
+// clinic/review. They used to refuse everything on a demonstration, and that left the clinician
+// page empty on arrival — a doctor with nothing to read, correct or see. They now answer with one
+// demonstration case the pipeline builds from a fixed fictional sentence, and they still touch no
+// storage and no session. The test after the list holds that narrower promise, so the boundary
+// these routes crossed is measured rather than assumed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const routes = [
   ['case', 'Get'], ['image', 'Get'], ['assess', 'Get'],
-  ['clinic/case', 'Get'], ['clinic/cases', 'Get'], ['clinic/image', 'Get'],
+  ['clinic/image', 'Get'],
   ['clinic/login', 'Post'], ['clinic/reset', 'Post'],
   ['clinic/setup', 'Get'], ['clinic/setup', 'Post'],
-  ['clinic/review', 'Post'], ['clinic/prescription', 'Post'],
+  ['clinic/prescription', 'Post'],
   ['clinic/source-review','Get'], ['clinic/source-review','Post'],
 ];
 for (const [path, method] of routes) {
@@ -31,3 +38,44 @@ for (const [path, method] of routes) {
     }
   });
 }
+
+// The demonstration case is the one thing a demonstration clinic route answers, and the old
+// promise still holds around it: no storage call, no session, no cookie, no patient data.
+const DEMO = 'd3c0a000-0000-4000-8000-000000000001';
+function noStore() {
+  const attempted = [];
+  const storage = new Proxy({}, { get: (_, key) => (...args) => { attempted.push(key); throw Error('Unexpected demo storage call'); } });
+  return { attempted, storage };
+}
+
+test('the demonstration clinic routes answer with one fictional case and nothing else', async () => {
+  const { attempted, storage } = noStore();
+  const env = { HOMZ_MODE: 'demo', HOMZ_KV: storage };
+  const headers = { origin: 'https://example.test' };
+  const base = 'https://example.test/api/homz/clinic/';
+  const { onRequestGet: queue } = await import('../functions/api/homz/clinic/cases.js');
+  const { onRequestGet: one } = await import('../functions/api/homz/clinic/case.js');
+  const { onRequestPost: review } = await import('../functions/api/homz/clinic/review.js');
+
+  const queued = await queue({ request: new Request(base + 'cases', { headers }), env });
+  assert.equal(queued.status, 200);
+  assert.match(queued.headers.get('cache-control') ?? '', /no-store/);
+  assert.equal(queued.headers.get('set-cookie'), null);
+  const list = await queued.json();
+  assert.equal(list.demo, true);
+  assert.equal(list.cases.length, 1, 'a demonstration shows exactly one case');
+  assert.equal(list.cases[0].id, DEMO);
+
+  // Every other id is not in this queue, and the answer carries no case.
+  const missing = await one({ request: new Request(base + 'case?id=aaaaaaaa-0000-4000-8000-00000000000a', { headers }), env });
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).case, undefined);
+
+  // A review of anything but the demonstration case is refused, and one of it is not stored.
+  const wrong = await review({ request: new Request(base + 'review', { method: 'POST', headers, body: JSON.stringify({ id: 'aaaaaaaa-0000-4000-8000-00000000000a', decision: 'corrections', note: 'x', corrections: [{ field: 'main', text: 'y' }] }) }), env });
+  assert.equal(wrong.status, 404);
+  const reviewed = await review({ request: new Request(base + 'review', { method: 'POST', headers, body: JSON.stringify({ id: DEMO, decision: 'corrections', note: 'x', corrections: [{ field: 'main', text: 'y' }] }) }), env });
+  assert.equal(reviewed.status, 200);
+  assert.equal((await reviewed.json()).stored, false);
+  assert.deepEqual(attempted, [], 'no demonstration clinic route touched storage');
+});

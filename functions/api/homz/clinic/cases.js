@@ -1,8 +1,12 @@
 import { assignedClinician, assignedCases, clinicianView, clinicianCaseView } from './_access.mjs';
-import { isDemo, demoRefusal, caseSummary, getKV, guard, json, fail } from '../_lib.mjs';
+import { isDemo, caseSummary, getKV, guard, json, fail } from '../_lib.mjs';
+import { demoClinicQueue, demoLang } from './demo-queue.mjs';
 
 export async function onRequestGet({ request, env }) {
-  if (isDemo(env)) return demoRefusal();
+  // A demonstration deployment keeps no cases, but an empty queue demonstrates nothing: the
+  // page is shown the one case the pipeline builds from a fixed fictional sentence, and it says
+  // on the page that nothing was stored. See clinic/demo-queue.mjs.
+  if (isDemo(env)) return json(demoClinicQueue(new Date().toISOString(), demoLang(request)));
   try {
     getKV(env);
     const clinician = await assignedClinician(env, request);
