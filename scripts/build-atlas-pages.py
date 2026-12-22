@@ -1844,7 +1844,9 @@ def project_page(lang, p):
     title = f"{d['name']} · Atlas Workbench"
     # Only the customs page calls the vision model, so only it carries the mark its licence asks
     # for; putting it in the shared footer would claim the other pages use a model they do not.
-    footer_extra = LLAMA_NOTE[lang] if p['key'] == 'customs' else ''
+    # The pages that call a Llama model carry the mark its licence asks for, each with a sentence
+    # saying what that model does there; a page that does not call one must not claim it.
+    footer_extra = LLAMA_FOOTERS.get(p['key'], {}).get(lang, '')
     return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/',
                   extra_head=head_extra, footer_extra=footer_extra)
 
@@ -1877,6 +1879,31 @@ LLAMA_NOTE = {
  'ru': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. распознавание фото на этой странице работает на Llama 3.2, модели Meta, и это указание авторства, которого требует её лицензия.',
  'zh-hans': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. 本页的照片识别使用 Meta 的 Llama 3.2 模型，这行文字即其许可证要求的署名。',
 }
+
+# The two other pages that call a Llama model. The mark is Meta's and stays in English, exactly as
+# written, in an ltr span so the Arabic footer does not reorder it; the sentence beside it is in the
+# reader's language and says what that model does ON THIS PAGE, which is not the photo reader.
+LLAMA_NOTE_INNOVATOR = {
+ 'en': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. The second model that writes the concepts on this page is Llama 3.3, run by Cloudflare Workers AI, and this is the attribution its licence asks for.',
+ 'ar': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. الموديل التاني اللي بيكتب الأفكار في الصفحة دي هو Llama 3.3 اللي بيشتغل على Cloudflare Workers AI، والسطر ده هو الإسناد اللي رخصته بتطلبه.',
+ 'de': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. Das zweite Modell, das die Konzepte auf dieser Seite schreibt, ist Llama 3.3, betrieben von Cloudflare Workers AI; das ist die Namensnennung, die seine Lizenz verlangt.',
+ 'es': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. el segundo modelo que escribe los conceptos de esta página es Llama 3.3, ejecutado por Cloudflare Workers AI, y esta es la atribución que exige su licencia.',
+ 'fr': ' <span class="llama-mark" dir="ltr">Built with Llama</span> : le second modèle qui écrit les concepts de cette page est Llama 3.3, exécuté par Cloudflare Workers AI, et c’est la mention que sa licence exige.',
+ 'hi': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. इस पृष्ठ पर अवधारणाएँ लिखने वाला दूसरा मॉडल Llama 3.3 है, जो Cloudflare Workers AI पर चलता है, और यह उसके लाइसेंस की माँगी हुई श्रेय-सूचना है।',
+ 'ru': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. Вторая модель, которая пишет концепции на этой странице, — Llama 3.3 под управлением Cloudflare Workers AI, и это указание авторства, которого требует её лицензия.',
+ 'zh-hans': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. 本页撰写概念时使用的第二个模型是运行在 Cloudflare Workers AI 上的 Llama 3.3，这行文字即其许可证要求的署名。',
+}
+LLAMA_NOTE_HOMZ = {
+ 'en': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. The clinical check falls back to Llama 3.3, run by Cloudflare Workers AI, when the first model does not answer, and this is the attribution its licence asks for.',
+ 'ar': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. الفحص السريري بيرجع لـ Llama 3.3 اللي بيشتغل على Cloudflare Workers AI لو الموديل الأول ما ردش، والسطر ده هو الإسناد اللي رخصته بتطلبه.',
+ 'de': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. Die klinische Prüfung weicht auf Llama 3.3 aus, betrieben von Cloudflare Workers AI, wenn das erste Modell nicht antwortet; das ist die Namensnennung, die seine Lizenz verlangt.',
+ 'es': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. la comprobación clínica recurre a Llama 3.3, ejecutado por Cloudflare Workers AI, cuando el primer modelo no responde, y esta es la atribución que exige su licencia.',
+ 'fr': ' <span class="llama-mark" dir="ltr">Built with Llama</span> : la vérification clinique se rabat sur Llama 3.3, exécuté par Cloudflare Workers AI, lorsque le premier modèle ne répond pas, et c’est la mention que sa licence exige.',
+ 'hi': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. जब पहला मॉडल उत्तर नहीं देता, तब नैदानिक जाँच Llama 3.3 पर चली जाती है, जो Cloudflare Workers AI पर चलता है, और यह उसके लाइसेंस की माँगी हुई श्रेय-सूचना है।',
+ 'ru': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. Клиническая проверка переходит на Llama 3.3 под управлением Cloudflare Workers AI, когда первая модель не отвечает, и это указание авторства, которого требует её лицензия.',
+ 'zh-hans': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. 当第一个模型没有回应时，临床检查会改用运行在 Cloudflare Workers AI 上的 Llama 3.3，这行文字即其许可证要求的署名。',
+}
+LLAMA_FOOTERS = {'customs': LLAMA_NOTE, 'innovator': LLAMA_NOTE_INNOVATOR, 'homzdoctor': LLAMA_NOTE_HOMZ}
 
 # ---------------------------------------------------------------- sources page
 SOURCES = {
