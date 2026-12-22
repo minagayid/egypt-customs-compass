@@ -13,10 +13,17 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const APP = read('atlas-homz/homzdoctor/app.js');
 
 test('the page runs the same reader the server runs', async () => {
-  assert.equal(read('atlas-homz/homzdoctor/story-parse.mjs'), read('functions/api/homz/story-parse.mjs'),
-    'the two copies of story-parse.mjs have drifted; copy the server file over the browser one');
-  assert.equal(read('atlas-homz/homzdoctor/negation.mjs'), read('functions/api/homz/negation.mjs'),
-    'the two copies of negation.mjs have drifted; copy the server file over the browser one');
+  // One module each in lib/homz, re-exported by both routes. The assertion is that neither route
+  // carries a copy of its own, which is what the byte comparison used to stand in for.
+const oneModule = (file, module) => {
+  const code = read(file).split('\n').filter((l) => l.trim() && !l.trim().startsWith('//'));
+  assert.equal(code.length, 1, file + ' carries logic of its own: ' + code.join(' | '));
+  assert.match(code[0], new RegExp("^export \\* from '.*lib/homz/" + module + "\\.mjs';$"), file + ' re-exports ' + module);
+};
+  oneModule('atlas-homz/homzdoctor/story-parse.mjs', 'story-parse');
+  oneModule('functions/api/homz/story-parse.mjs', 'story-parse');
+  oneModule('atlas-homz/homzdoctor/negation.mjs', 'negation');
+  oneModule('functions/api/homz/negation.mjs', 'negation');
   assert.match(APP, /import \{ readStory \} from '\.\/story-parse\.mjs'/);
   assert.match(APP, /fillFromSentence\(text\)/, 'the sentence is screened but never read');
 });

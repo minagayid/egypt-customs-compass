@@ -10,9 +10,15 @@ const root = new URL('../', import.meta.url);
 const read = (p) => readFile(new URL(p, root), 'utf8');
 
 test('the browser copy of the warning list is the server copy, byte for byte', async () => {
-  const server = await read('functions/api/homz/redflags.mjs');
-  const browser = await read('atlas-homz/homzdoctor/redflags.mjs');
-  assert.equal(browser, server, 'the two copies of redflags.mjs have drifted; copy the server file over the browser one');
+  // It used to be two identical files, kept in step by this assertion. Now there is one module,
+  // lib/homz/redflags.mjs, and both routes re-export it, so there is nothing left to drift.
+const oneModule = async (file, module) => {
+  const code = (await read(file)).split('\n').filter((l) => l.trim() && !l.trim().startsWith('//'));
+  assert.equal(code.length, 1, file + ' carries logic of its own: ' + code.join(' | '));
+  assert.match(code[0], new RegExp("^export \\* from '.*lib/homz/" + module + "\\.mjs';$"), file + ' re-exports ' + module);
+};
+  await oneModule('atlas-homz/homzdoctor/redflags.mjs', 'redflags');
+  await oneModule('functions/api/homz/redflags.mjs', 'redflags');
 });
 
 test('the screening route is gone, so a cached old page cannot ship a sentence either', async () => {

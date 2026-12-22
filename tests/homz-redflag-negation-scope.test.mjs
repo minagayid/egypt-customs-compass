@@ -87,5 +87,12 @@ test('every phrase in the table is silent when it is denied', () => {
 });
 
 test('the browser copy of the matcher is the server copy, byte for byte', () => {
-  assert.equal(read('atlas-homz/homzdoctor/redflags.mjs'), read('functions/api/homz/redflags.mjs'));
+  // One module, lib/homz/redflags.mjs, re-exported by both routes; neither keeps a copy.
+const oneModule = (file, module) => {
+  const code = read(file).split('\n').filter((l) => l.trim() && !l.trim().startsWith('//'));
+  assert.equal(code.length, 1, file + ' carries logic of its own: ' + code.join(' | '));
+  assert.match(code[0], new RegExp("^export \\* from '.*lib/homz/" + module + "\\.mjs';$"), file + ' re-exports ' + module);
+};
+  oneModule('atlas-homz/homzdoctor/redflags.mjs', 'redflags');
+  oneModule('functions/api/homz/redflags.mjs', 'redflags');
 });
