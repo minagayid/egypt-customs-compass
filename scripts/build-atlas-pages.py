@@ -1758,6 +1758,11 @@ def project_page(lang, p):
     # does not print the same sentence again; every other project keeps its paragraph.
     about_lead = ('' if p['key'] == 'homzdoctor'
                   else f'<p class="sub" style="margin-top:12px">{d["lede"]}</p>')
+    # One implementation per function. The GenoPedia route is the viewer module
+    # mounted above; site/genopedia.js is the retired atlas-pages widget and is not
+    # loaded here, because two copies of the same functions is how a fix lands in
+    # the copy that is not served.
+    page_script = '' if p['key'] == 'genopedia' else f'<script src="/site/{p["js"]}?v={V}" defer></script>'
     body = f'''<div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">{d['eyebrow']}</p>
@@ -1776,7 +1781,7 @@ def project_page(lang, p):
 </section>
 </div>
 <script type="application/json" id="i18n">{i18n}</script>
-<script src="/site/{p['js']}?v={V}" defer></script>'''
+{page_script}'''
     title = f"{d['name']} · Atlas Workbench"
     return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/',
                   extra_head=head_extra)

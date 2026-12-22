@@ -1,5 +1,10 @@
 'use strict';
-/* GenoPedia: search UniProt's human protein records and read one properly:
+/* RETIRED, and not loaded by any served page. The live GenoPedia route mounts
+   atlas-genopedia/profile.mjs; this file is the older atlas-pages widget, kept
+   only for the atlas-pages generator spec and its UI test. If you are about to
+   change a protein view, change atlas-genopedia/profile.mjs: a fix made here
+   reaches nobody.
+   GenoPedia: search UniProt's human protein records and read one properly:
    what it does, where it sits, what it is involved in, its sequence, its
    structures and the papers behind it. The record text is UniProt's own. */
 (function () {

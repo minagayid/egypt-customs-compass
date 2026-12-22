@@ -207,7 +207,16 @@ with ZipFile(argv[1]) as bundle:
     for project in PROJECTS:
         for prefix in ("", "ar/", "es/"):
             page = read("%s%s/index.html" % (prefix, project))
-            must("/site/%s.js" % project in page, "Demo script missing on %s%s" % (prefix, project))
+            if project == "genopedia":
+                # This route mounts the viewer module. The retired atlas-pages
+                # widget must not be loaded here: two copies of the same functions
+                # is how a fix lands in the copy that is not served.
+                must("/genopedia/profile.mjs" in page,
+                     "Viewer module missing on %s%s" % (prefix, project))
+                must("/site/genopedia.js" not in page,
+                     "Retired atlas-pages widget loaded on %s%s" % (prefix, project))
+            else:
+                must("/site/%s.js" % project in page, "Demo script missing on %s%s" % (prefix, project))
             must('id="i18n"' in page, "Demo strings missing on %s%s" % (prefix, project))
             must(page.count('class="notes"') >= 2, "Stated limits missing on %s%s" % (prefix, project))
 
