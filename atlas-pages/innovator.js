@@ -63,6 +63,15 @@
      and guessing wrong is the default. */
   var readEl = document.getElementById('iv-readable');
   function readable(p) { return !!(p && (p.abstract || p.oa)); }
+  /* A record is usable when this page can read it AND Studio will accept it: a
+     DOI, or an arXiv number, which Studio now takes as a citation. The badge, the
+     filter and the selection all call this one function, so what the list promises
+     and what the next step accepts cannot drift apart. */
+  function arxivIdOf(p) {
+    var id = String((p && p.id) || '');
+    return /^arxiv:/i.test(id) ? id.replace(/^arxiv:/i, '') : '';
+  }
+  function usable(p) { return readable(p) && !!(String((p && p.doi) || '').trim() || arxivIdOf(p)); }
   /* Three panes, one at a time: sources, the conversation, and the studio. */
   var tabBtns = [].slice.call(document.querySelectorAll('.iv-tabbtn'));
   var panes = {
@@ -110,12 +119,12 @@
   };
   var evidenceWords = EVIDENCE_HELP[document.documentElement.lang] || EVIDENCE_HELP.en;
   var DOI_HELP = {
-    en: 'Studio needs a DOI. The following selections will not be sent:',
-    ar: 'الاستوديو محتاج رقم DOI. الاختيارات دي مش هتتبعت:',
-    de: 'Das Studio benötigt einen DOI. Diese ausgewählten Publikationen werden nicht gesendet:',
-    es: 'El estudio necesita un DOI. No se enviarán estas publicaciones seleccionadas:',
-    fr: 'Studio requiert un DOI. Ces publications sélectionnées ne seront pas envoyées :',
-    ru: 'Для студии нужен DOI. Эти выбранные публикации не будут отправлены:'
+    en: 'Studio needs a DOI or an arXiv number. The following selections will not be sent:',
+    ar: 'الاستوديو محتاج رقم DOI أو رقم arXiv. الاختيارات دي مش هتتبعت:',
+    de: 'Das Studio benötigt einen DOI oder eine arXiv-Nummer. Diese ausgewählten Publikationen werden nicht gesendet:',
+    es: 'El estudio necesita un DOI o un número de arXiv. No se enviarán estas publicaciones seleccionadas:',
+    fr: 'Studio requiert un DOI ou un numéro arXiv. Ces publications sélectionnées ne seront pas envoyées :',
+    ru: 'Для студии нужен DOI или номер arXiv. Эти выбранные публикации не будут отправлены:'
   };
   var doiHelpText = DOI_HELP[document.documentElement.lang] || DOI_HELP.en;
   var evidenceHelp = document.createElement('div');
@@ -158,6 +167,20 @@
   /* A phone on a slow connection gets the shape of the answer before the answer. */
   function skeleton() { listEl.innerHTML = '<li class="skel-li" aria-hidden="true"></li><li class="skel-li" aria-hidden="true"></li><li class="skel-li" aria-hidden="true"></li>'; }
   function doiUrl(doi) { return doi ? 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/') : ''; }
+  /* A record Studio can use is cited by its DOI, or, when it has none, by its
+     arXiv number. Both are labels a reader can check, and both open the record. */
+  function citeLabel(o) {
+    if (!o) return '';
+    if (String(o.doi || '').trim()) return o.doi;
+    if (o.arxiv) return 'arXiv ' + o.arxiv;
+    return String(o.id || '').replace(/^arxiv:/i, '');
+  }
+  function citeUrl(o) {
+    if (!o) return '';
+    if (String(o.doi || '').trim()) return doiUrl(o.doi);
+    var key = o.arxiv || String(o.id || '').replace(/^arxiv:/i, '');
+    return key ? 'https://arxiv.org/abs/' + encodeURIComponent(key) : '';
+  }
   function stamp() {
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
@@ -207,8 +230,11 @@
     var items = [], excluded = [];
     papers.forEach(function (p) {
       if (!picked[p.id]) return;
+      /* Same gate as the badge and the filter: a record goes to Studio only when
+         this page can read it and Studio will take the citation. */
+      if (!usable(p)) { excluded.push(p.title || p.id); return; }
       if (String(p.doi || '').trim()) items.push({doi: p.doi.trim(), title: p.title});
-      else excluded.push(p.title || p.id);
+      else items.push({arxiv: arxivIdOf(p), title: p.title});
     });
     return {items: items, excluded: excluded};
   }
@@ -249,7 +275,7 @@
     if (!ccEvidence) return;
     var lines = [];
     studioSelection().items.forEach(function (it) {
-      lines.push('<li>' + esc(it.doi) + ' · ' + esc(it.title) + '</li>');
+      lines.push('<li>' + esc(citeLabel(it)) + ' · ' + esc(it.title) + '</li>');
     });
     /* A patent in the dossier is printed with its identity and its state. The
        payload has carried both since the identity work landed, but this panel only
@@ -460,7 +486,7 @@
     listEl.innerHTML = '';
     var onlyReadable = !!(readEl && readEl.checked);
     papers.forEach(function (p) {
-      if (onlyReadable && !readable(p)) return;
+      if (onlyReadable && !usable(p)) return;
       var has = p.doi && dossier.some(function (d) { return d.doi === p.doi; });
       var li = document.createElement('li');
       /* Each fact is its own span: the row's flex gap spaces them, so a narrow
@@ -474,15 +500,17 @@
             : p.year ? esc(p.year) : '',
         p.type ? esc(typeLabel(p.type)) : '',
         p.source ? '<bdi class="prov">' + esc(p.source) + '</bdi>' : '',
-        readable(p)
+        usable(p)
           ? '<span class="iv-read" data-read="1">' + esc(L('iv_read_yes', 'text this page can read')) + '</span>'
-          : '<span class="iv-read" data-read="0">' + esc(L('iv_read_no', 'metadata only, no text to read')) + '</span>',
+          : readable(p)
+            ? '<span class="iv-read" data-read="0">' + esc(L('iv_read_nocite', 'text this page can read, no DOI to cite')) + '</span>'
+            : '<span class="iv-read" data-read="0">' + esc(L('iv_read_no', 'metadata only, no text to read')) + '</span>',
         p.cited ? esc(fmt(L('cited', 'cited {n}'), { n: p.cited })) : '',
         p.oa ? esc(L('oa', 'open access copy')) : ''
       ].filter(Boolean).map(function (x) { return '<span>' + x + '</span>'; }).join('');
       li.innerHTML = '<p class="rt">' + esc(p.title) + '</p>' +
         '<div class="rm">' + meta +
-        (p.doi ? '<span><a href="' + doiUrl(p.doi) + '" rel="noopener">' + esc(p.doi) + '</a></span>'
+        (p.doi || arxivIdOf(p) ? '<span><a href="' + citeUrl(p) + '" rel="noopener">' + esc(citeLabel(p)) + '</a></span>'
           : p.url ? '<span><a href="' + esc(p.url) + '" rel="noopener">' + esc(p.source || p.url) + '</a></span>' : '') +
         '</div>' + (p.abstract ? '<p class="abs" hidden>' + esc(p.abstract) + '</p>' : '');
       var acts = document.createElement('div'); acts.className = 'acts';
@@ -1235,11 +1263,11 @@
         '<p class="cc-note">' + esc(L('cc_novelty', 'Novelty not assessed. Freedom to operate not assessed.')) + '</p>' +
         '<h5>' + esc(L('cc_sources', 'What the model read')) + '</h5>' +
         '<ul class="cc-src">' + c.basedOn.map(function (id) {
-          var s = (data.sources || []).filter(function (x) { return 'doi:' + x.doi === id; })[0] || {};
+          var s = (data.sources || []).filter(function (x) { return (x.id || 'doi:' + x.doi) === id; })[0] || {};
           var item = papers.filter(function (p) { return p.id === id; })[0] || {};
           var kind = s.kind === 'pmc_fulltext' ? L('cc_full', 'full text')
             : s.kind === 'abstract' ? L('cc_abs', 'abstract only') : L('cc_none', 'no text found');
-          return '<li><a href="' + doiUrl(item.doi || s.doi) + '" rel="noopener">' + esc(item.title || s.doi) + '</a> · ' +
+          return '<li><a href="' + citeUrl(item.doi || item.arxiv ? item : s) + '" rel="noopener">' + esc(item.title || citeLabel(s)) + '</a> · ' +
             esc(kind) + (s.chars ? ' · ' + esc(fmt(L('cc_chars', '{n} characters'), { n: num(s.chars) })) : '') +
             (s.via && s.via.name ? ' · ' + esc(s.via.name) : '') + figureList(s.figures) + '</li>';
         }).join('') + '</ul>' +
@@ -1250,7 +1278,7 @@
         var kind = s.kind === 'pmc_fulltext' ? L('cc_full', 'full text')
           : s.kind === 'abstract' ? L('cc_abs', 'abstract only') : L('cc_none', 'no text found');
         var why = s.reason ? ' (' + esc(s.reason) + ')' : '';
-        return '<li>' + esc(s.doi) + ' · ' + esc(kind) + why + '</li>';
+        return '<li>' + esc(citeLabel(s)) + ' · ' + esc(kind) + why + '</li>';
       }).join('');
     }
     if (ccUnused) {
@@ -1260,7 +1288,7 @@
       ccUnused.textContent = skipped.length ? fmt(L('cc_unused',
         '{n} of the {total} ticked records had no readable text and were not used: {list}. The concepts below are built only from the records that were read.'),
         { n: skipped.length, total: data.ticked || (skipped.length + (data.used || 0)),
-          list: skipped.map(function (u) { return u.doi; }).join(', ') }) : '';
+          list: skipped.map(citeLabel).join(', ') }) : '';
     }
     if (ccUnused) {
       /* A person who ticks three records and gets concepts built from one has
@@ -1269,7 +1297,7 @@
       ccUnused.textContent = unused.length ? fmt(L('cc_unused',
         '{n} of the {total} ticked records had no readable text and were not used: {list}. The concepts below are built only from the records that were read.'),
         { n: unused.length, total: data.ticked || (unused.length + (data.used || 0)),
-          list: unused.map(function (u) { return u.doi; }).join(', ') }) : '';
+          list: unused.map(citeLabel).join(', ') }) : '';
     }
     if (ccDropped) {
       var dropped = (data.dropped || []).length;
@@ -1448,7 +1476,7 @@
           /* Name what could not be read, and put the filter one click away. The old
              sentence told a person to tick records that have full text without
              saying which those are, which is a guess with a wrong default. */
-          var blank = papers.filter(function (p) { return picked[p.id] && !readable(p); });
+          var blank = papers.filter(function (p) { return picked[p.id] && !usable(p); });
           var ccFilter = document.getElementById('cc-filter');
           if (blank.length) {
             say(ccStatus, fmt(L('cc_no_text_named',

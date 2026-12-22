@@ -54,7 +54,13 @@ const clean = (x, max) => (typeof x === 'string'
 
 const NOVELTY = /\b(?:novel(?:ty)?|patentab\w*|patent(?:ed|ing)?|non-?obvious|inventive step|prior-art-free)\b/i;
 
-/** The selection the page may send: up to eight records, each a DOI. */
+/** An arXiv identifier, with or without the arxiv: prefix, or '' when it is not one. */
+export function normalizeArxiv(value) {
+  const raw = String(value == null ? '' : value).trim().replace(/^arxiv:/i, '');
+  return /^\d{4}\.\d{4,5}(v\d+)?$/.test(raw) || /^[a-z-]+(\.[A-Z]{2})?\/\d{7}(v\d+)?$/i.test(raw) ? raw : '';
+}
+
+/** The selection the page may send: up to eight records, each a DOI or an arXiv number. */
 export function validateConceptRequest(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const allowed = ['items', 'field', 'query'];
@@ -63,9 +69,14 @@ export function validateConceptRequest(body) {
   const items = [];
   for (const item of body.items) {
     const doi = normalizeDoi(typeof item === 'string' ? item : item?.doi);
-    if (!doi) return null;
-    if (items.some((x) => x.doi === doi)) continue;
-    items.push({ doi, id: `doi:${doi}`, title: clean(item?.title, 300) });
+    /* An arXiv preprint is a citable, readable document even when it has no DOI.
+       Refusing it lost real prior art, and the page's own badge promised the
+       record could be used. Either identifier makes the record sendable. */
+    const arxiv = doi ? '' : normalizeArxiv(typeof item === 'string' ? '' : item?.arxiv);
+    if (!doi && !arxiv) return null;
+    const id = doi ? `doi:${doi}` : `arxiv:${arxiv}`;
+    if (items.some((x) => x.id === id)) continue;
+    items.push({ doi, arxiv, id, title: clean(item?.title, 300) });
   }
   if (!items.length) return null;
   const field = clean(body.field, 300);
@@ -74,10 +85,10 @@ export function validateConceptRequest(body) {
 }
 
 export function buildMessages({ items, field, query, sources, maxSourceChars }) {
-  const byDoi = new Map(sources.map((s) => [s.doi, s]));
+  const byId = new Map(sources.map((s) => [s.id || (s.doi ? `doi:${s.doi}` : ''), s]));
   const cap = Number(maxSourceChars) > 0 ? Number(maxSourceChars) : MAX_SOURCE_CHARS;
   const docs = items.map((item, i) => {
-    const doc = byDoi.get(item.doi) || { kind: 'none', text: '' };
+    const doc = byId.get(item.id) || { kind: 'none', text: '' };
     const body = doc.text ? doc.text.slice(0, cap) : '(no open text was retrieved for this record)';
     return `--- RECORD ${i + 1} id=${item.id}
 TITLE: ${item.title || '(title not supplied)'}
@@ -380,6 +391,8 @@ export function conceptResult(parsed, sources) {
     written: parsed.written || 0,
     sources: sources.map((s) => ({
       doi: s.doi,
+      arxiv: s.arxiv || '',
+      id: s.id || (s.doi ? `doi:${s.doi}` : ''),
       kind: s.kind,
       chars: s.chars || 0,
       reason: s.reason || '',

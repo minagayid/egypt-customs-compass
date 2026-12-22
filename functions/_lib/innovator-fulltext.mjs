@@ -155,8 +155,33 @@ async function openAlexRecord(doi, fetcher) {
  * Resolve one record. Never throws: a provider that fails is reported in
  * `reason`, so one bad record cannot empty the whole selection.
  */
+/* An arXiv abstract, for a preprint that has no DOI. The API answers one entry
+   for one id and carries the summary in a <summary> element. */
+export async function arxivAbstract(key, fetcher = fetch) {
+  const id = String(key || '').replace(/^arxiv:/i, '');
+  if (!id) return null;
+  const res = await fetcher(`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(id)}&max_results=1`,
+    { headers: { 'user-agent': 'AtlasWorkbench/1.0 (+https://atlasworkbench.pages.dev/sources/)' } });
+  if (!res.ok) throw Object.assign(new Error('arxiv'), { reason: res.status === 429 ? 'rate_limited' : 'request_failed' });
+  const xml = await res.text();
+  const m = /<summary[^>]*>([\s\S]*?)<\/summary>/i.exec(xml);
+  const text = m ? m[1].replace(/\s+/g, ' ').trim() : '';
+  if (text.length < 40) return null;
+  return { text, via: { name: 'arXiv', url: `https://arxiv.org/abs/${id}`, id } };
+}
+
 export async function resolveFullText(input, fetcher = fetch) {
   const doi = normalizeDoi(typeof input === 'string' ? input : input?.doi);
+  const arxivKey = String((typeof input === 'object' && input && input.arxiv) || '').replace(/^arxiv:/i, '');
+  if (!doi && arxivKey) {
+    try {
+      const got = await arxivAbstract(arxivKey, fetcher);
+      if (got) return { doi: '', arxiv: arxivKey, id: `arxiv:${arxivKey}`, kind: 'abstract', text: got.text, chars: got.text.length, truncated: false, figures: [], license: '', via: got.via };
+      return { doi: '', arxiv: arxivKey, id: `arxiv:${arxivKey}`, kind: 'none', reason: 'no_open_text', text: '', chars: 0, figures: [] };
+    } catch (err) {
+      return { doi: '', arxiv: arxivKey, id: `arxiv:${arxivKey}`, kind: 'none', reason: err.reason || 'request_failed', text: '', chars: 0, figures: [] };
+    }
+  }
   if (!doi) return { doi: '', kind: 'none', reason: 'invalid_doi', text: '', chars: 0, figures: [] };
   let pmc = null;
   let pmcError = '';
@@ -234,6 +259,8 @@ export async function resolveAll(items, fetcher = fetch, options = {}) {
   if (settled) return settled;
   return items.map((item, index) => done[index] || {
     doi: normalizeDoi(typeof item === 'string' ? item : item?.doi) || '',
+    arxiv: String((typeof item === 'object' && item && item.arxiv) || '').replace(/^arxiv:/i, ''),
+    id: (typeof item === 'object' && item && item.id) || '',
     kind: 'none',
     reason: 'timeout',
     text: '',

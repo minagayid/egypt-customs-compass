@@ -3,7 +3,7 @@
  *
  * Takes the records a person ticked, resolves their full text where a free
  * open-access copy exists, and asks the model to combine them into three to five
- * concepts. Body: { items: [{ doi, title }], field?, query? }
+ * concepts. Body: { items: [{ doi | arxiv, title }], field?, query? }
  *
  * Guards that matter more than the model:
  *   - a record with no retrievable text is not described as if it had been read;
@@ -86,11 +86,13 @@ export const onRequestPost = async ({ request, env }) => {
   /* A tick that could not be read is not the same as a tick that was used. It is
      named on the answer, so the page can say how many of the ticked records the
      concepts were actually built from. */
-  const readableIds0 = new Set(readable.map((s) => s.doi));
-  const unused = req.items.filter((i) => !readableIds0.has(i.doi)).map((i) => ({
+  const readableIds0 = new Set(readable.map((s) => s.id || `doi:${s.doi}`));
+  const unused = req.items.filter((i) => !readableIds0.has(i.id)).map((i) => ({
     doi: i.doi,
+    arxiv: i.arxiv || '',
+    id: i.id,
     title: i.title,
-    reason: (sources.find((x) => x.doi === i.doi) || {}).reason || 'no_open_text',
+    reason: (sources.find((x) => (x.id || `doi:${x.doi}`) === i.id) || {}).reason || 'no_open_text',
   }));
   if (!readable.length) {
     /* A record we ran out of time to read is not a record without open text. Saying
@@ -130,14 +132,14 @@ export const onRequestPost = async ({ request, env }) => {
   // Only a record whose text was actually read goes to the model. A title on its
   // own is not prior art anyone can combine, and a concept built from one is the
   // failure this step exists to avoid.
-  const readableIds = new Set(readable.map((s) => s.doi));
-  const withText = req.items.filter((i) => readableIds.has(i.doi));
+  const readableIds = new Set(readable.map((s) => s.id || `doi:${s.doi}`));
+  const withText = req.items.filter((i) => readableIds.has(i.id));
   const messages = buildMessages({ items: withText, field: req.field, query: req.query, sources });
   /* Two providers, in order: Groq when this deployment holds its key, then the
      Workers AI binding. Whichever answers, the same guards judge it, and an
      answer the guard rejected comes back here so the repair can name what was
      wrong with it instead of another provider repeating the mistake. */
-  const texts = new Map(readable.map((s) => [`doi:${s.doi}`, s.text || '']));
+  const texts = new Map(readable.map((s) => [s.id || `doi:${s.doi}`, s.text || '']));
   const allowedIds = withText.map((i) => i.id);
   const chain = await runChain(env, messages, {
     maxTokens: FIRST_TOKENS,

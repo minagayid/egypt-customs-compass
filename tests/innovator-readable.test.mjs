@@ -8,7 +8,7 @@ test('every record says whether this page can read it, and the list can show onl
   assert.match(js, /function readable\(p\) \{ return !!\(p && \(p\.abstract \|\| p\.oa\)\); \}/);
   assert.match(js, /data-read="1"/, 'a readable record is marked');
   assert.match(js, /data-read="0"/, 'a record with no text is marked too');
-  assert.match(js, /if \(onlyReadable && !readable\(p\)\) return;/, 'the filter hides what cannot be read');
+  assert.match(js, /if \(onlyReadable && !usable\(p\)\) return;/, 'the filter hides what Studio cannot use');
   assert.match(py, /id="iv-readable"/, 'the filter is in the options panel');
   assert.match(py, /id="cc-filter"/, 'the studio can offer the filter');
 });

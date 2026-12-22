@@ -954,11 +954,13 @@ I18N['innovator'].update(dict(
     iv_pool_note='{name} 受共享的无密钥配额限制，所以它现在的结果缺失。本页显示的内容来自已回答的来源，{name} 能回答时会回来。'))
 
 I18N['innovator'].update(dict(
-    only_readable='只看本页能读取的记录',
+    only_readable='只看 Studio 能使用的记录',
     iv_read_yes='本页能读取的文本',
     iv_read_no='只有元数据，没有可读文本'))
 
 I18N['innovator'].update(dict(
     cc_no_text_named='你勾选的记录中没有任何一条含有本页能读取的文本，所以没有写出概念。这些只有元数据：{list}。使用“{only}”查看能用的记录。',
     cc_filter_on='列表现在只显示本页能读取的记录。勾选三条后再次运行。'))
-PROJECTS['innovator']['t']['only_readable']='只看本页能读取的记录'
+PROJECTS['innovator']['t']['only_readable']='只看 Studio 能使用的记录'
+
+I18N['innovator'].update(dict(iv_read_nocite='本页能读取的文本，但没有可引用的 DOI'))

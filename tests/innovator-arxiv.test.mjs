@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+
+const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const js = read('atlas-pages/innovator.js');
+const srv = read('functions/_lib/innovator-concepts.mjs');
+
+function grab(name) {
+  const i = js.indexOf('function ' + name + '(');
+  assert.ok(i > -1, 'missing ' + name);
+  let depth = 0;
+  const open = js.indexOf('{', i);
+  for (let k = open; k < js.length; k++) {
+    if (js[k] === '{') depth++;
+    else if (js[k] === '}' && --depth === 0) return js.slice(i, k + 1);
+  }
+  throw new Error('unclosed ' + name);
+}
+
+const pageFns = [grab('readable'), grab('arxivIdOf'), grab('usable')].join('\n');
+
+test('usable means readable and citable: a DOI or an arXiv number', () => {
+  const usable = runInNewContext(pageFns + '\nusable;', {});
+  assert.equal(usable({doi: '10.1/x', abstract: 'a'}), true, 'DOI, text readable');
+  assert.equal(usable({id: 'arxiv:2304.01234', oa: {url: 'x'}}), true, 'arXiv id, text readable, no DOI');
+  assert.equal(usable({abstract: 'a'}), false, 'readable but nothing to cite');
+  assert.equal(usable({doi: '10.1/x'}), false, 'citable but nothing to read');
+  assert.equal(usable({id: 'openalex:W1', abstract: 'a'}), false, 'another identifier is not a citation');
+});
+
+test('badge, filter and Studio selection all call that one function', () => {
+  /* The badge: usable -> yes, readable but not usable -> nocite, else no. */
+  assert.match(js, /usable\(p\)[\s\S]{0,80}?iv_read_yes/);
+  assert.match(js, /readable\(p\)[\s\S]{0,80}?iv_read_nocite/);
+  assert.match(js, /iv_read_no/);
+  /* The filter. */
+  assert.match(js, /if \(onlyReadable && !usable\(p\)\) return;/);
+  /* The refusal names the unreadable-but-ticked records. */
+  assert.match(js, /var blank = papers\.filter\(function \(p\) \{ return picked\[p\.id\] && !usable\(p\); \}\);/);
+
+  /* And the selection sends exactly what usable accepts, for every shape of record. */
+  const corpus = [
+    {id: 'doi:10.1/a', doi: '10.1/a', abstract: 'a', title: 'A'},
+    {id: 'arxiv:2304.01234', oa: {url: 'x'}, title: 'B'},
+    {id: 'openalex:W2', abstract: 'a', title: 'C'},
+    {id: 'crossref:10.1/d', doi: '10.1/d', title: 'D'},
+    {id: 'europepmc:5', title: 'E'}
+  ];
+  const picked = {};
+  for (const p of corpus) picked[p.id] = true;
+  const sel = runInNewContext(
+    pageFns + '\n' + grab('studioSelection') + '\n({usable: usable, selection: studioSelection()});',
+    {papers: corpus, picked}
+  );
+  const usable = sel.usable;
+  const selection = sel.selection;
+  const usableIds = corpus.filter(usable).map((p) => p.id).sort().join('|');
+  const sentIds = selection.items.map((it) => (it.doi ? 'doi:' + it.doi : 'arxiv:' + it.arxiv)).sort().join('|');
+  assert.equal(sentIds, usableIds, 'Studio is sent exactly the records the badge calls usable');
+  assert.equal(selection.items.find((it) => it.arxiv).arxiv, '2304.01234', 'bare number, no prefix');
+  assert.equal([...selection.excluded].sort().join('|'), 'C|D|E', 'the rest are named, not silently dropped');
+});
+
+test('the server takes an arXiv number where it used to demand a DOI', () => {
+  assert.match(srv, /export function normalizeArxiv/);
+  assert.match(srv, /if \(!doi && !arxiv\) return null;/);
+  assert.match(srv, /const id = doi \? `doi:\$\{doi\}` : `arxiv:\$\{arxiv\}`;/);
+  const src = srv.match(/export function normalizeArxiv[\s\S]*?\n}/)[0].replace('export ', '');
+  const norm = runInNewContext(src + '\nnormalizeArxiv;', {});
+  assert.equal(norm('2304.01234'), '2304.01234');
+  assert.equal(norm('arxiv:2304.01234v2'), '2304.01234v2');
+  assert.equal(norm(' 2304.01234 '), '2304.01234');
+  assert.equal(norm('10.1000/xyz'), '', 'a DOI is not an arXiv number');
+  assert.equal(norm(''), '');
+  assert.equal(norm(null), '');
+});

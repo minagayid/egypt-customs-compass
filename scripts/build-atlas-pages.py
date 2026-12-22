@@ -2897,12 +2897,12 @@ I18N['innovator']['ar'].update(dict(
 
 
 I18N['innovator']['en'].update(dict(
-    only_readable='Only records this page can read',
+    only_readable='Only records Studio can use',
     iv_read_yes='text this page can read',
     iv_read_no='metadata only, no text to read'))
 
 I18N['innovator']['ar'].update(dict(
-    only_readable='بس السجلات اللي الصفحة دي تقدر تقراها',
+    only_readable='بس السجلات اللي الاستوديو يقدر يستخدمها',
     iv_read_yes='نص الصفحة دي تقدر تقراه',
     iv_read_no='بيانات بس، مفيش نص يتقرا'))
 
@@ -2913,11 +2913,16 @@ I18N['innovator']['en'].update(dict(
 
 I18N['innovator']['ar'].update(dict(
     cc_no_text_named='مفيش ولا سجل من اللي علّمت عليهم عنده نص الصفحة دي تقدر تقراه، فمفيش فكرة اتكتبت. دول بيانات بس: {list}. استخدم «{only}» تشوف السجلات اللي هتشتغل.',
-    cc_filter_on='القايمة دلوقتي بتعرض بس السجلات اللي الصفحة دي تقدر تقراها. علّم على تلاتة وجرّب تاني.'))
+    cc_filter_on='القايمة دلوقتي بتعرض بس السجلات اللي الاستوديو يقدر يستخدمها. علّم على تلاتة وجرّب تاني.'))
 
 
-_INN['en']['t']['only_readable']='Only records this page can read'
-_INN['ar']['t']['only_readable']='بس السجلات اللي الصفحة دي تقدر تقراها'
+_INN['en']['t']['only_readable']='Only records Studio can use'
+_INN['ar']['t']['only_readable']='بس السجلات اللي الاستوديو يقدر يستخدمها'
+
+I18N['innovator']['en'].update(dict(iv_read_nocite='text this page can read, no DOI to cite'))
+
+I18N['innovator']['ar'].update(dict(iv_read_nocite='نص الصفحة دي تقدر تقراه، ومفيش DOI يتذكر'))
+
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
 for _code in LANGS:
