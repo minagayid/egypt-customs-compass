@@ -32,9 +32,9 @@ jobs:
           set -euo pipefail
           curl -fsS "https://atlasworkbench.pages.dev/version.json?cb=$RANDOM" -o served.json
           cat served.json
-          # A step cannot read its own outputs: the ${{ }} form is expanded before the step runs,
-          # so checking it here would always see an empty string and fail the job for the wrong
-          # reason. Read into shell variables, check those, then publish them as outputs.
+          # A step cannot read its own outputs: GitHub expands the dollar-brace form before the
+          # step runs, so checking it here would always see an empty string and fail the job for
+          # the wrong reason. Read into shell variables, check those, then publish them as outputs.
           python3 - > served.env <<'PY'
           import json
           d = json.load(open('served.json'))
