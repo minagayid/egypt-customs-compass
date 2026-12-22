@@ -696,9 +696,22 @@ export function caveat(lang) {
  * emergency. Recent-past words («امبارح»، «من ساعة»، "yesterday", "this morning") are deliberately
  * not here: a bleed since this morning is happening now.
  */
-// «قالي» and «بقالي» are one letter apart and mean different things ("he told me" and "I have had
-// it for"), so the cues here are the ones that cannot be a duration: the verb forms alone.
-const QUOTED_CUES = ['قال', 'قالت', 'بيقول', 'بتقول', 'بيقولوا', 'مكتوب', 'قرأت', 'قريت', 'said', 'says', 'told', 'tells', 'read', 'heard', 'allegedly', 'apparently'];
+// Every form of "somebody said" is a separate token in Arabic, so this is a list of forms rather
+// than a morphological rule: a rule here would reach «بقالي» ("I have had it for"), which is a
+// duration and not a report, and one wrong cut throws away the sentence that says how long a bleed
+// has lasted. Tokens are compared whole, so «بقالي» can never equal «قالي».
+const QUOTED_CUES = [
+  // said
+  'قال', 'قالت', 'قالوا', 'يقول', 'تقول', 'يقولوا',
+  // said to me / to us
+  'قالي', 'قاللي', 'قالتلي', 'قاللنا', 'قالولنا', 'قالولي', 'حكالي', 'حكتلي', 'حكالنا', 'حكولي',
+  // present and habitual
+  'بيقول', 'بتقول', 'بيقولوا', 'بيقولولي', 'بتقولي',
+  // telling and advising as nouns
+  'كلام', 'كلامه', 'كلامها', 'نصيحة', 'نصيحته', 'نصيحتها', 'مكتوب', 'قرأت', 'قريت',
+  // English
+  'said', 'says', 'say', 'saying', 'told', 'tells', 'telling', 'read', 'heard', 'advised', 'advice', 'reassured', 'allegedly', 'apparently',
+];
 const REMOTE_PAST = ['من سنة', 'من سنتين', 'من سنين', 'من زمان', 'الشهر اللي فات', 'الشهر الماضي', 'السنة اللي فاتت', 'العام اللي فات', 'من كام سنة', 'من فترة', 'زمان', 'يومها', 'وقتها', 'last year', 'last month', 'last week', 'years ago', 'months ago', 'a while ago', 'back then', 'at the time', 'when i was'];
 
 const PHRASES_QUOTED = QUOTED_CUES.map((p) => normalize(p).split(' ').filter(Boolean));
@@ -743,18 +756,44 @@ export function isQuotedOrPast(words) {
  * the cue is kept. Cutting the whole clause for any attribution lost the second sentence, which is
  * a real case with a real swelling in it.
  */
+// The words that turn a report back into the speaker's own statement. A sentence that reports a
+// reassurance and then says the bleeding has not stopped is a person telling you it has not
+// stopped; cutting at the attribution and throwing the rest away would silence exactly that.
+const CONTRAST_CUES = ['بس', 'لكن', 'لاكن', 'انما', 'but', 'however', 'though', 'although'];
+
 export function withoutReportedSpeech(words) {
   for (const phrase of PHRASES_QUOTED) {
     const at = containsCue(words, phrase);
-    if (at >= 0) return words.slice(0, at);
+    if (at < 0) continue;
+    const rest = words.slice(at);
+    const turn = rest.findIndex((word) => CONTRAST_CUES.some((cue) => cueMatches(word, cue)));
+    const before = words.slice(0, at);
+    if (turn < 0) return before;
+    return before.concat(rest.slice(turn));
   }
   return words;
+}
+
+/**
+ * What was inside quotation marks.
+ *
+ * A quoted reassurance is a quotation whether or not the verb in front of it is one the list knows,
+ * and the normalization below throws punctuation away before any of this can see it. So the quoted
+ * spans are removed from the raw text first: «...», “...” and "..." — not single quotes, which are
+ * apostrophes in English and would eat half of "don't".
+ */
+export function withoutQuotedSpans(text) {
+  let out = String(text == null ? '' : text);
+  out = out.replace(/«[^»]*»/g, ' ');
+  out = out.replace(/“[^”]*”/g, ' ');
+  out = out.replace(/"[^"]*"/g, ' ');
+  return out;
 }
 
 export function screen(text, options = {}) {
   // What the person is reporting now: a clause that is a quotation of somebody else's words, or a
   // description of something that happened long ago, does not speak for this person's case.
-  const considered = clauses(text)
+  const considered = clauses(withoutQuotedSpans(text))
     .filter((words) => !isQuotedOrPast(words))
     .map((words) => withoutReportedSpeech(words).join(' '))
     .filter(Boolean)
