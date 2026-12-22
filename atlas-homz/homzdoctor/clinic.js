@@ -51,6 +51,9 @@ function demoCopy(where) {
   if (where === 'queue') return ar
     ? 'ده عرض توضيحي: الحالة دي بتتبني من جديد من جملة خيالية واحدة كل مرة الصفحة تفتح، ومفيش حاجة بتتخزن. اختار الحالة واقراها، ولو طلبت تصحيحات هتظهر على الصفحة دي وبس.'
     : 'This is a demonstration: the case is built fresh by the pipeline from one fictional sentence every time the page loads, and nothing is stored. Open it and read it; a correction you ask for is shown on this page and kept nowhere.';
+  if (where === 'case') return ar
+    ? 'دي حالة العرض التوضيحي، بتبنيها المنظومة من جملة خيالية واحدة. مفيش حاجة بتتخزن: التصحيحات اللي بتطلبها بتظهر على الصفحة دي وبس.'
+    : 'This is the demonstration case, built by the pipeline from one fictional sentence. Nothing is stored: a correction you ask for is shown on this page and kept nowhere.';
   return ar
     ? 'مراجعتك بتظهر على الصفحة دي وبس. العرض التوضيحي مش بيخزن حاجة، فلو عملت تحديث للصفحة الحالة بترجع مستنية تاني.'
     : 'Your review is shown on this page only. The demonstration stores nothing, so reloading the page puts the case back to waiting.';
@@ -228,7 +231,7 @@ function drawDetail() {
   const record = state.selected;
   const imageUrl = (i) => `/api/homz/clinic/image?id=${encodeURIComponent(record.id)}&n=${i}`;
   $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record)
-    + (state.demo ? `<p class="hd-alert" role="note">${esc(demoCopy('case'))}</p>` : '');
+    + (state.demo ? `<p class="hd-alert" role="note">${esc(demoCopy(record.review ? 'saved' : 'case'))}</p>` : '');
   $('hd-case').innerHTML = renderCase(record, { imageUrl, clinician: true });
   $('hd-rx-panel').replaceChildren();
   showSourceButton(record.id);
