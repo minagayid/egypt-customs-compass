@@ -231,6 +231,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .chips button:hover{border-color:var(--accent);color:var(--accent-ink)}
 .chips button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink-2);padding:9px 0;border-bottom:1px solid var(--line)}
+label.check{cursor:pointer}
 .check:last-child{border-bottom:0}
 .check input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--accent);flex:none}
 

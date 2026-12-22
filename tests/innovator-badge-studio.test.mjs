@@ -111,6 +111,11 @@ test('the consent box is a control a reader can tick and name', () => {
     const label = new RegExp(`<label class="check" for="${id}"><input type="checkbox" id="${id}" aria-label="[^"]+">`);
     assert.match(py, label, 'the label must name its input and the input must carry a name: ' + id);
   }
-  const css = readFileSync(new URL('../site/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /label\.check \{ cursor: pointer; \}/, 'a label that is a control must look clickable');
+  /* The stylesheet the Atlas pages load is atlas-pages/site.css. site/styles.css
+     belongs to the legacy ./site/index.html and never reaches these pages, which is
+     exactly how a rule can be added and not ship. */
+  const css = readFileSync(new URL('../atlas-pages/site.css', import.meta.url), 'utf8');
+  assert.match(css, /label\.check\{cursor:pointer\}/, 'a label that is a control must look clickable');
+  assert.doesNotMatch(readFileSync(new URL('../site/styles.css', import.meta.url), 'utf8'), /label\.check/,
+    'and it must not be put in the file that never reaches the page');
 });
