@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Everyday English product words a supplier page uses, and the four-digit heading the schedule prints for them. Written from the schedule's own vocabulary rather than from the benchmark rows: a word reaches a heading only where that heading exists in every English market, and nothing here was chosen by looking at how a benchmark title scored.",
+ "note": "Everyday English product words a supplier page uses, and the four-digit heading the schedule prints for them. Written from the schedule's own vocabulary rather than from the benchmark rows: a word reaches a heading only where that heading exists in every English market, and nothing here was chosen by looking at how a benchmark title scored. A third set names things the schedule does not print at all - 'antenna' for aerial, 'forklift', 'e-bike' - where the mapping is general customs knowledge rather than the schedule's own wording; those are marked in the commit that added them and are the part to distrust first.",
  "groups": [
   {
    "terms": [
@@ -1196,6 +1196,567 @@
    ],
    "hs4": [
     "2106"
+   ]
+  },
+  {
+   "terms": [
+    "antenna",
+    "aerial"
+   ],
+   "hs4": [
+    "8529"
+   ]
+  },
+  {
+   "terms": [
+    "burner",
+    "oil burner",
+    "gas burner"
+   ],
+   "hs4": [
+    "8416"
+   ]
+  },
+  {
+   "terms": [
+    "armature",
+    "stator",
+    "rotor"
+   ],
+   "hs4": [
+    "8501"
+   ]
+  },
+  {
+   "terms": [
+    "bushing",
+    "shaft coupling",
+    "sprocket",
+    "pulley"
+   ],
+   "hs4": [
+    "8483"
+   ]
+  },
+  {
+   "terms": [
+    "brake caliper",
+    "radiator",
+    "exhaust pipe",
+    "seat belt",
+    "airbag"
+   ],
+   "hs4": [
+    "8708"
+   ]
+  },
+  {
+   "terms": [
+    "e-bike",
+    "electric scooter",
+    "electric bicycle"
+   ],
+   "hs4": [
+    "8711"
+   ]
+  },
+  {
+   "terms": [
+    "uninterruptible power supply",
+    "ups unit",
+    "solar inverter",
+    "frequency inverter"
+   ],
+   "hs4": [
+    "8504"
+   ]
+  },
+  {
+   "terms": [
+    "led strip",
+    "led module"
+   ],
+   "hs4": [
+    "8539"
+   ]
+  },
+  {
+   "terms": [
+    "optical fibre",
+    "optical fiber cable"
+   ],
+   "hs4": [
+    "9001"
+   ]
+  },
+  {
+   "terms": [
+    "conveyor belt",
+    "v-belt",
+    "timing belt",
+    "transmission belt"
+   ],
+   "hs4": [
+    "4010"
+   ]
+  },
+  {
+   "terms": [
+    "winch",
+    "hoist",
+    "chain block"
+   ],
+   "hs4": [
+    "8425"
+   ]
+  },
+  {
+   "terms": [
+    "crane",
+    "gantry crane"
+   ],
+   "hs4": [
+    "8426"
+   ]
+  },
+  {
+   "terms": [
+    "forklift",
+    "pallet truck"
+   ],
+   "hs4": [
+    "8427"
+   ]
+  },
+  {
+   "terms": [
+    "excavator",
+    "bulldozer",
+    "wheel loader"
+   ],
+   "hs4": [
+    "8429"
+   ]
+  },
+  {
+   "terms": [
+    "tractor"
+   ],
+   "hs4": [
+    "8701"
+   ]
+  },
+  {
+   "terms": [
+    "trailer",
+    "semi-trailer"
+   ],
+   "hs4": [
+    "8716"
+   ]
+  },
+  {
+   "terms": [
+    "spark plug",
+    "ignition coil",
+    "distributor"
+   ],
+   "hs4": [
+    "8511"
+   ]
+  },
+  {
+   "terms": [
+    "headlight",
+    "wiper motor",
+    "horn"
+   ],
+   "hs4": [
+    "8512"
+   ]
+  },
+  {
+   "terms": [
+    "hydraulic cylinder",
+    "pneumatic cylinder",
+    "air cylinder"
+   ],
+   "hs4": [
+    "8412"
+   ]
+  },
+  {
+   "terms": [
+    "pressure gauge",
+    "flow meter",
+    "level sensor",
+    "manometer"
+   ],
+   "hs4": [
+    "9026"
+   ]
+  },
+  {
+   "terms": [
+    "thermostat",
+    "temperature controller"
+   ],
+   "hs4": [
+    "9032"
+   ]
+  },
+  {
+   "terms": [
+    "programmable logic controller",
+    "plc controller",
+    "industrial controller"
+   ],
+   "hs4": [
+    "8537"
+   ]
+  },
+  {
+   "terms": [
+    "contactor",
+    "circuit breaker",
+    "fuse",
+    "industrial socket",
+    "industrial plug",
+    "limit switch"
+   ],
+   "hs4": [
+    "8536"
+   ]
+  },
+  {
+   "terms": [
+    "welding machine",
+    "spot welder"
+   ],
+   "hs4": [
+    "8515"
+   ]
+  },
+  {
+   "terms": [
+    "welding electrode",
+    "welding wire"
+   ],
+   "hs4": [
+    "8311"
+   ]
+  },
+  {
+   "terms": [
+    "laser cutting machine",
+    "laser engraver"
+   ],
+   "hs4": [
+    "8456"
+   ]
+  },
+  {
+   "terms": [
+    "3d printer"
+   ],
+   "hs4": [
+    "8485"
+   ]
+  },
+  {
+   "terms": [
+    "injection moulding machine",
+    "plastic extruder",
+    "blow moulding machine"
+   ],
+   "hs4": [
+    "8477"
+   ]
+  },
+  {
+   "terms": [
+    "packaging machine",
+    "filling machine",
+    "labelling machine",
+    "cartoning machine"
+   ],
+   "hs4": [
+    "8422"
+   ]
+  },
+  {
+   "terms": [
+    "conveyor",
+    "belt conveyor",
+    "roller conveyor"
+   ],
+   "hs4": [
+    "8428"
+   ]
+  },
+  {
+   "terms": [
+    "industrial chiller",
+    "water chiller"
+   ],
+   "hs4": [
+    "8418"
+   ]
+  },
+  {
+   "terms": [
+    "heat exchanger",
+    "cooling tower"
+   ],
+   "hs4": [
+    "8419"
+   ]
+  },
+  {
+   "terms": [
+    "steam boiler",
+    "industrial boiler"
+   ],
+   "hs4": [
+    "8402"
+   ]
+  },
+  {
+   "terms": [
+    "steam turbine"
+   ],
+   "hs4": [
+    "8406"
+   ]
+  },
+  {
+   "terms": [
+    "diesel engine",
+    "generator engine"
+   ],
+   "hs4": [
+    "8408"
+   ]
+  },
+  {
+   "terms": [
+    "petrol engine",
+    "gasoline engine"
+   ],
+   "hs4": [
+    "8407"
+   ]
+  },
+  {
+   "terms": [
+    "air handling unit",
+    "hvac unit"
+   ],
+   "hs4": [
+    "8415"
+   ]
+  },
+  {
+   "terms": [
+    "water treatment plant",
+    "reverse osmosis system"
+   ],
+   "hs4": [
+    "8421"
+   ]
+  },
+  {
+   "terms": [
+    "solar water heater"
+   ],
+   "hs4": [
+    "8419"
+   ]
+  },
+  {
+   "terms": [
+    "fire extinguisher"
+   ],
+   "hs4": [
+    "8424"
+   ]
+  },
+  {
+   "terms": [
+    "fire alarm panel",
+    "smoke detector"
+   ],
+   "hs4": [
+    "8531"
+   ]
+  },
+  {
+   "terms": [
+    "cctv recorder",
+    "nvr recorder",
+    "dvr recorder"
+   ],
+   "hs4": [
+    "8521"
+   ]
+  },
+  {
+   "terms": [
+    "network cable",
+    "fibre optic cable",
+    "patch cord"
+   ],
+   "hs4": [
+    "8544"
+   ]
+  },
+  {
+   "terms": [
+    "power transformer",
+    "distribution transformer"
+   ],
+   "hs4": [
+    "8504"
+   ]
+  },
+  {
+   "terms": [
+    "electric panel",
+    "distribution board",
+    "switchboard"
+   ],
+   "hs4": [
+    "8537"
+   ]
+  },
+  {
+   "terms": [
+    "battery charger",
+    "solar charge controller"
+   ],
+   "hs4": [
+    "8504"
+   ]
+  },
+  {
+   "terms": [
+    "water meter",
+    "electricity meter",
+    "energy meter"
+   ],
+   "hs4": [
+    "9028"
+   ]
+  },
+  {
+   "terms": [
+    "weighing scale",
+    "electronic scale",
+    "platform scale"
+   ],
+   "hs4": [
+    "8423"
+   ]
+  },
+  {
+   "terms": [
+    "air compressor",
+    "screw compressor"
+   ],
+   "hs4": [
+    "8414"
+   ]
+  },
+  {
+   "terms": [
+    "dental chair"
+   ],
+   "hs4": [
+    "9402"
+   ]
+  },
+  {
+   "terms": [
+    "hospital bed"
+   ],
+   "hs4": [
+    "9402"
+   ]
+  },
+  {
+   "terms": [
+    "wheelchair"
+   ],
+   "hs4": [
+    "8713"
+   ]
+  },
+  {
+   "terms": [
+    "laboratory centrifuge",
+    "laboratory incubator"
+   ],
+   "hs4": [
+    "8419"
+   ]
+  },
+  {
+   "terms": [
+    "microscope"
+   ],
+   "hs4": [
+    "9011"
+   ]
+  },
+  {
+   "terms": [
+    "spectrometer",
+    "spectrophotometer"
+   ],
+   "hs4": [
+    "9027"
+   ]
+  },
+  {
+   "terms": [
+    "x-ray machine",
+    "x ray apparatus"
+   ],
+   "hs4": [
+    "9022"
+   ]
+  },
+  {
+   "terms": [
+    "ultrasound scanner"
+   ],
+   "hs4": [
+    "9018"
+   ]
+  },
+  {
+   "terms": [
+    "patient monitor"
+   ],
+   "hs4": [
+    "9018"
+   ]
+  },
+  {
+   "terms": [
+    "dental implant"
+   ],
+   "hs4": [
+    "9021"
+   ]
+  },
+  {
+   "terms": [
+    "orthopaedic implant",
+    "orthopedic implant"
+   ],
+   "hs4": [
+    "9021"
    ]
   }
  ]

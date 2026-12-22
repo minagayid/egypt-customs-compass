@@ -38,9 +38,9 @@ test('the baseline, as measured on 21 December 2026 with the served pipeline', a
      the exact number counts the code the supplier printed, which is always the lower of the two. */
   const expected = {
     EG: [38, 18, 98, 43, 29, 22],
-    AU: [37, 16, 116, 44, 29, 21],
-    GB: [26, 11, 123, 74, 41, 25],
-    CA: [27, 6, 137, 75, 39, 31],
+    AU: [37, 17, 117, 50, 32, 23],
+    GB: [28, 13, 122, 76, 43, 25],
+    CA: [25, 6, 140, 79, 41, 33],
   };
   for (const [market, [single, singleRight, candidates, candidatesRight, presentPct, exactPct]] of Object.entries(expected)) {
     const t = result[market];
