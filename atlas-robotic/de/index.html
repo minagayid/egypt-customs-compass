@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr" data-page="/robotic/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotic surgery: what runs today | Atlas Workbench</title>
+<meta name="description" content="A surgical-robot system in simulation: what is real, what is a stub, and the one page a visitor can show to turn a render into a measurement.">
+<style>
+:root { color-scheme: light dark; --ink:#16181d; --muted:#5b6270; --line:#d8dbe2; --bg:#fbfbf9; --card:#fff; --accent:#1f5f8b; }
+@media (prefers-color-scheme: dark) { :root { --ink:#e8e9ee; --muted:#a2a8b6; --line:#333844; --bg:#14161b; --card:#1b1e25; --accent:#7fb6dd; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+.wrap { max-width:62rem; margin:0 auto; padding:2rem 1.25rem 4rem; }
+a { color:var(--accent); }
+h1 { font-size:clamp(1.7rem,3vw,2.4rem); line-height:1.2; margin:.2rem 0 .6rem; }
+h2 { font-size:1.25rem; margin:2.4rem 0 .6rem; }
+p.lede { font-size:1.08rem; color:var(--muted); max-width:46rem; }
+.back { font-size:.9rem; }
+table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.94rem; }
+th, td { text-align:left; vertical-align:top; padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+thead th { font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+tbody th { font-weight:600; width:15rem; }
+.stub { color:#a3491b; }
+.numbers { display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); margin:1rem 0; }
+figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1rem; }
+figure b { display:block; font-size:1.6rem; line-height:1.1; }
+figure span { color:var(--muted); font-size:.9rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1.1rem 1.2rem; margin:1rem 0; }
+ul { padding-left:1.1rem; }
+.fine { color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="back"><a href="/de/">Atlas Workbench</a></p>
+<p class="fine" style="margin:.2rem 0 1rem">Diese Seite steht auf Deutsch unter /de/robotic/. Englisch, Arabisch, Französisch und Spanisch sind geschrieben; Russisch, Hindi und Chinesisch folgen. Sie wird erst aus der Seitennavigation verlinkt, wenn sie in allen acht Sprachen antwortet - das ist die Regel des Bündels.</p>
+<h1>Robotische Chirurgie: was heute läuft</h1>
+<p class="lede">Ein chirurgisches Robotersystem, in Simulation gebaut, frei und offen. Es führt ein Instrument durch einen Trokar, spielt acht chirurgische Fälle Schritt für Schritt durch, prüft jeden Befehl vor der Ausführung gegen einen Supervisor und gewinnt eine Position aus einem fotografierten Blatt zurück. Diese Seite sagt, was echt ist, was ein Gerüst ist und was nötig wäre, um jedes davon echt zu machen.</p>
+<div class="card">
+  <strong>Was es nicht ist.</strong> Es ist kein Medizinprodukt und erhebt keinen klinischen Anspruch. Es gibt keinen Patienten, kein Gewebe, keine Zertifizierung, und keine Behörde hat es gesehen. Die Zahlen unten sind Simulations- und Softwareergebnisse, und jede nennt die Stichprobe, aus der sie stammt.
+</div>
+<h2>Was gemessen wurde</h2>
+<div class="numbers">
+  <figure><b>62%</b><span>Genauigkeit der Phasenerkennung, gepoolt über 15,686 Testbilder aus 40 Cholec80-Videos, auf denen das Modell nie trainiert wurde. Mittel pro Video 0.6298, Streuung 0.1422. Gemessen am 16. Dezember.</span></figure>
+  <figure><b>0.2209</b><span>Segmentierungs-mIoU auf zwei zurückgehaltenen laparoskopischen Videos (13 Klassen). Die Pixelgenauigkeit liegt bei 0.41, unter den 0.85 von „überall Hintergrund“, und das ist die ehrliche Lesart. Gemessen am 16. Dezember.</span></figure>
+  <figure><b>32/40</b><span>Eine gelernte Blocktransfer-Policy, bewertet auf zurückgehaltenen Episoden, die sie nie gesehen hat, ausgewählt auf einem getrennten Validierungsblock. Die ausgelieferten Gewichte erreichen 35/40 auf demselben Block. Simuliert, ein Instrument, kein Gewebe.</span></figure>
+  <figure><b>20/20</b><span>Ein skriptgesteuerter Experte löst dieselbe Transferaufgabe in beiden Physik-Engines, die Trokar-Bedingung hält bis 8e-15 mm. Das sagt, dass die Steuerkette funktioniert; über Chirurgie sagt es nichts.</span></figure>
+</div>
+<h2>Kamerakalibrierung: ein Brett, das gerendert oder angezeigt wird, nicht gedruckt</h2>
+<p>Das gedruckte Blatt war die falsche Abhängigkeit: die Skalierung eines Druckers verschiebt jeden Millimeter auf der Seite, ein Foto davon misst also den Drucker so sehr wie die Kamera. Die Kalibrierung nimmt ihr Brett jetzt auf zwei Wegen, die nichts Physisches brauchen. In der Simulation wird das Brett durch das Kameramodell selbst in die Szene gerendert, Strahlen und radiale Verzerrung eingeschlossen, was exakte Referenzwahrheit ist. Für eine echte Kamera wird dasselbe Muster auf einem Telefon- oder Tablet-Display angezeigt, flacher und besser definiert als ein Ausdruck.</p>
+<div class="numbers">
+  <figure><b>900.00</b><span>Zurückgewonnene Brennweite aus exakten Ecken eines in die Szene gerenderten Bretts, gegen 900 vorgegeben: 0.0000% Fehler, RMS 0. Gemessen an einem gerenderten Bild, nicht an einer Fotografie.</span></figure>
+  <figure><b>903.74</b><span>Zurückgewonnene Brennweite aus erkannten Mittelpunkten auf demselben gerenderten Brett: +0.42%, RMS 0.122 px. Ein vorgegebener Brettpunkt landet im Mittel 0.162 mm und maximal 0.308 mm daneben durch die zurückgewonnene Kamera. Gemessen an gerenderten Bildern.</span></figure>
+  <figure><b>1049.31</b><span>Der Display-Weg auf vier gerenderten Bildern des auf einem Bildschirm angezeigten Musters, gegen 1050: -0.07%, RMS 0.110 px. Gemessen an gerenderten Bildern.</span></figure>
+  <figure><b>903.21</b><span>Derselbe Weg mit nachgebildetem Pixelraster des Displays - die Anordnung, die Moiré erzeugt - gegen 900: +0.36%, RMS 0.088 px, mit 19 bis 24 von 24 Quadraten pro Bild gefunden. Gemessen an gerenderten Bildern.</span></figure>
+</div>
+<p><b>Was noch nicht gemessen ist.</b> Kein echtes Display wurde fotografiert und keine echte Kamera kalibriert: jede Zahl oben stammt aus einem gerenderten Bild. Dieser Schritt sind drei Fotografien und ein Linealwert - das Muster auf einem Telefon anzeigen, seine Breite einmal mit dem Lineal messen, drei Aufnahmen bei verschiedenen Neigungen - und er braucht einen Menschen mit Kamera, keinen weiteren Code. Rolling Shutter, automatische Belichtung, JPEG-Kompression und Freihandbewegung sind nicht gemessen.</p>
+<p class="fine">Die Methode folgt Zhang, <i>A flexible new technique for camera calibration</i> (2000); Ozguner et al. (2020) für das Hand-Auge-Ergebnis der da-Vinci-Roboterkamera, gegen das hier verglichen wird, 0.37 px Residuum und 2.1 mm RMS auf Hardware; und <i>Sensors</i> 17(4):685 für auf Displays angezeigte Kalibriermuster.</p>
+<h2>Muster zeigen, fotografieren, eine Zahl bekommen</h2>
+<p>Die Wahrnehmungskette ist gebaut und lief nur auf gerenderten Bildern. Ein Bildschirm mit dem Muster und ein Telefonfoto machen daraus eine echte Messung, und das ist der nächste Meilenstein: die richtige Lesart für einen roten Punkt in der Mitte des blauen Felds ist <b>82.0, 30.0 mm</b>, das erste echte Foto erzeugt also einen gemessenen Fehler statt einer Behauptung.</p>
+<ul>
+  <li><a href="/robotic/phantom-target-120x90mm.pdf">Das Zielblatt herunterladen (PDF, A4)</a>, wenn Sie Papier wollen. Nötig ist es nicht: dasselbe Muster auf einem Bildschirm zu zeigen, ist der Weg, auf dem die Kalibrierung gebaut ist. Wenn Sie drucken, dann zu 100%, nicht „an Seite anpassen“; ein skalierter Druck macht die Millimeterprüfung wertlos.</li>
+  <li>Prüfen Sie die 100-mm-Linie mit dem Lineal. Misst sie keine 100 mm, drucken Sie erneut.</li>
+  <li>Setzen Sie einen kleinen roten Punkt in die Mitte des blauen Felds, fotografieren Sie das ganze Blatt von oben, und die Lesart ist eine Zahl.</li>
+</ul>
+<p class="fine">Das Blatt misst 120 × 90 mm auf einer A4-Seite, mit vier Eckmarken, einem Orientierungsbalken und einer 100-mm-Maßlinie. Der Befehl, der es liest, ist <code>python -m robotic_surgery photo --image &lt;file&gt;</code>.</p>
+<h2>Was echt ist und was ein Gerüst</h2>
+<p>Eine Zeile pro Teilsystem: was es heute tut, ob es auf echter Eingabe oder einem Gerüst läuft, und das eine, was es echt machen würde.</p>
+<table>
+  <thead><tr><th scope="col">Teilsystem</th><th scope="col">Was es heute tut</th><th scope="col">Echte Eingabe oder Gerüst</th><th scope="col">Was es echt macht</th></tr></thead>
+  <tbody>
+        <tr><th scope="row">Kinematik und Robotermodelle</th><td>Vorwärts- und Rückwärtskinematik für einen 7-DOF-Arm unter Trokarzwang; das entfernte Bewegungszentrum hält auf etwa 1e-14 mm</td><td>Echte Mathematik, keine Hardware</td><td>Ein physischer Arm zum Ansteuern</td></tr>
+        <tr><th scope="row">Instrumente</th><td>Katalog, Laden und Entladen, Verweigerung von Einwegware, Energie- und Drehzahlgrenzen, Sterilitätsabrechnung</td><td>Echte Logik, modellierte Instrumente</td><td>Ein Instrument mit angeschlossenem Treiber</td></tr>
+        <tr><th scope="row">Trajektorie</th><td>Gelenk- und kartesische Pläne, die Geschwindigkeitsgrenzen einhalten, und Verweigerung unerreichbarer Ziele</td><td>Echter Planer über simulierter Dynamik</td><td>Ausführung auf Hardware mit echter Taktung</td></tr>
+        <tr><th scope="row">Supervisor und Fixierungen</th><td>Autorisiert, klemmt oder verwirft jeden Befehl gegen Sperrvolumen, Kraft- und Geschwindigkeitsgrenzen und Verriegelungen</td><td>Echte Logik über modellierter Geometrie</td><td>Kraft- und Momentsensorik an einem echten Arm</td></tr>
+        <tr><th scope="row">Prozedur-Engine, 8 Pakete</th><td>Acht Fälle als Schrittfolgen mit Prüfpunkten</td><td>Echte Sequenzierung, kein Gewebe</td><td>Ein Chirurg, der ein Paket gegen die reale Operation prüft</td></tr>
+        <tr><th scope="row">Patientenmodell</th><td>Kugeln mit linearer Steifigkeit, Penalty-Federkontakt, Antriebe ohne Dynamik</td><td>Gerüst, und sagt es</td><td>Ein verformbares Gewebemodell, das GPU oder einen großen Quellbau braucht</td></tr>
+        <tr><th scope="row">Teleoperation</th><td>Bewegungsskalierte Master/Slave-Zuordnung, Kupplung, One-Euro-Tremorfilter</td><td>Echter Algorithmus, kein Master-Gerät</td><td>Eine echte Master-Konsole oder ein Haptikgerät</td></tr>
+        <tr><th scope="row">Hardware-Abstraktion</th><td>Backend-Schnittstelle, simuliertes Backend, serielles Protokoll mit CRC-Rahmen, Loopback-Strecke</td><td>Echter Code, jeder Test fährt das simulierte Backend</td><td>Eine serielle Strecke zu einem echten Controller</td></tr>
+        <tr><th scope="row">Wahrnehmung und Tracking</th><td>Gewinnt die Pose des gedruckten Ziels aus einem Bild: Homographie, Spitzenprojektion, Qualitätsschwellen mit Klartext-Ablehnung, Radialverzerrungsanpassung</td><td>Echter Algorithmus; Eingabe bisher gerenderte Blätter plus ein JPEG eines Renders</td><td>Ein Telefonfoto des Ziels</td></tr>
+        <tr><th scope="row">Verzerrungskorrektur</th><td>Passt einen radialen Koeffizienten an und korrigiert die Pose; verweigert ein verzerrtes Bild, bis es korrigiert ist</td><td>Echter Algorithmus auf synthetischer Tonnenverzerrung</td><td>Dasselbe Foto</td></tr>
+        <tr><th scope="row">Verifikationssuite</th><td>Fehlerinjektion, Dauerlauf, Journal-Wiedergabe, Hash-Ketten-Integrität; drei Fall-Journale festgeschrieben</td><td>Echt, gegen die simulierte Patientenseite</td><td>Dieselbe Suite mit Hardware in der Schleife</td></tr>
+        <tr><th scope="row">Konsole</th><td>HTTP-Dashboard für einen laufenden simulierten Fall</td><td>Echte Oberfläche, simulierter Fall</td><td>Sie auf eine Hardware-Sitzung richten</td></tr>
+        <tr><th scope="row">Rendering und Phantom</th><td>Deterministische Fallansichten und das druckbare 120 × 90 mm Zielblatt</td><td>Echtes Rendering einer synthetischen Szene</td><td>Nichts; seine Aufgabe ist erledigt</td></tr>
+        <tr><th scope="row">Lernpipeline im Repo</th><td>Mock-Quellen, Nächster-Nachbar-Policy, Template-Planer, keine Optimierung</td><td>Gerüst</td><td>Die echten Trainings-Checkpoints an ihre Schnittstelle hängen</td></tr>
+        <tr><th scope="row">Trainingsskripte</th><td>U-Net-Segmentierung auf CholecSeg8k, Kvasir und dentalen Röntgenbildern; Phasenmodell auf Cholec80</td><td>Echtes Training auf echten Daten, auf einer freien Kaggle-GPU außerhalb dieser Laufzeit</td><td>Ein Korpus mit Naht-Labels; das gefundene Video ist 392 GB groß und aus Speichergründen aufgegeben, das andere verlangt ein unterschriebenes Antragsformular</td></tr>
+        <tr><th scope="row">Offline-int8-Inferenz</th><td>NumPy-Vorwärtspass, kein Framework, ein Wächter, der fehlschlägt, wenn das Modell einen Socket öffnet</td><td>Echter Code; die Gewichte liegen in einem privaten Repository</td><td>Die Gewichte offen mit ihrem Hash veröffentlichen</td></tr>
+        <tr><th scope="row">Laparoskopischer Simulator</th><td>Blocktransfer in PyBullet und MuJoCo mit skriptgesteuertem Experten und gelernter Policy</td><td>Echte Physik auf der CPU, weiter Simulation</td><td>Verformbares Gewebe und zwei Instrumente; braucht GPU oder einen großen Quellbau</td></tr>
+        <tr><th scope="row">Geschicklichkeits-Benchmark</th><td>Taktiles Aufzeichnungsschema und deterministische Versuchskennzahlen</td><td>Referenzimplementierung, keine Sensordaten</td><td>Echte taktile Sensoraufzeichnungen</td></tr>
+  </tbody>
+</table>
+<p class="fine">Zwei Zeilen sind durch Dinge blockiert, die dieses Projekt heute Abend weder kaufen noch unterschreiben kann: dem Korpus fehlen Naht-Labels, und das verformbare Gewebemodell braucht Rechenleistung. Das zu sagen gehört zur Tabelle.</p>
+<h2>Die Arbeit lesen</h2>
+<ul>
+  <li>Das Repository: github.com/minagayid/robotic-surgery, mit Code, Tests und Evidenzseiten. Es wird von hier nicht verlinkt, weil die Bündelprüfung dieser Seite nur Links auf Register erlaubt, die eine Seite zitiert.</li>
+  <li>Teilsystem-Status: docs/SUBSYSTEM_STATUS.md in diesem Repository, die Tabelle oben mit ihrer Begründung.</li>
+  <li>Evidenzregeln: docs/EVIDENCE_RULES.md im selben Repository, die fünf Regeln, die das Projekt nach drei nicht reproduzierbaren Behauptungen geschrieben hat.</li>
+</ul>
+<footer class="site"><p class="fine">Working tool by Mina Gayid. Not affiliated with any government body or device manufacturer. No clinical claim, no diagnosis, no treatment, no patient data.</p></footer>
+</div>
+</body>
+</html>
