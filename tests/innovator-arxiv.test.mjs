@@ -76,3 +76,13 @@ test('the server takes an arXiv number where it used to demand a DOI', () => {
   assert.equal(norm(''), '');
   assert.equal(norm(null), '');
 });
+
+test('the consent line says what actually leaves the page: DOIs and arXiv numbers', () => {
+  const files = ['scripts/build-atlas-pages.py', 'scripts/atlas_de.py', 'scripts/atlas_es.py',
+    'scripts/atlas_fr.py', 'scripts/atlas_ru.py', 'scripts/atlas_zh.py', 'scripts/atlas_hi.py'];
+  for (const f of files) {
+    const lines = read(f).match(/iv_disclose='[^']*'/g) || [];
+    assert.ok(lines.length > 0, 'no iv_disclose in ' + f);
+    for (const line of lines) assert.match(line, /arXiv/, 'the consent line in ' + f + ' does not name arXiv numbers');
+  }
+});
