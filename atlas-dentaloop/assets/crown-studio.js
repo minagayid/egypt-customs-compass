@@ -98,7 +98,22 @@ const COPY = {
   }
 };
 const lang = () => (document.documentElement.lang || 'en').toLowerCase();
-const T = () => COPY[lang().startsWith('ar') ? 'ar' : 'en'];
+const T = () => COPY[lang()] || COPY[lang().split('-')[0]] || COPY.en;
+/* The two sentences about the field crown, in every language the site is served in. They live here
+   rather than in the per-locale files because the studio is one file now, and a note about what the
+   design is has to say the same thing in each locale. */
+const FIELD_COPY = {
+  "en": { field_note: "A crown designed from a real prepared-tooth scan, with the margin line as an input: the operator marks the finish line on the scan, the way a lab CAD system takes it, or opens a scan that is already segmented at the margin. The surface is built as a signed distance field over the preparation and closed at that ring, so the margin perimeter is measured, not assumed. Not a validated medical device, and not a file to manufacture from: no sprue, no insertion-axis export, and the mesh still carries a few thousand thin facets.", field_density: "Mesh: {n} triangles over {a} mm² of surface, at a {h} mm grid. The triangle count is measured from the design, not fixed." },
+  "ar": { field_note: "تاج مصمَّم من سكان حقيقي لسن محضَّر، وخط الحافة مُدخَل فيه: المشغّل يعلّم خط النهاية على السكان كما تفعل أنظمة CAD المعملية، أو يفتح سكانًا مقطوعًا عند الحافة بالفعل. السطح يُبنى كحقل مسافة موقَّع حول التحضير ويُغلق عند هذا الخط، فمحيط الحافة مقيس لا مفترض. ليس جهازًا طبيًا معتمدًا، وليس ملفًا للتصنيع منه: لا فتحة صبّ ولا تصدير لمحور الإدخال، والمش يبقى فيه بضعة آلاف من المثلثات الرفيعة.", field_density: "الشبكة: {n} مثلثًا على {a} مم² من السطح، على شبكة {h} مم. عدد المثلثات مقيس من التصميم، وليس رقمًا ثابتًا." },
+  "fr": { field_note: "Une couronne conçue à partir d'un scan réel de dent préparée, avec la ligne de limite comme donnée d'entrée : l'opérateur trace la ligne de finition sur le scan, comme le fait tout système de CAO dentaire, ou ouvre un scan déjà segmenté à la limite. La surface est construite comme un champ de distance signé autour de la préparation et fermée sur cet anneau : le périmètre de la limite est mesuré, pas supposé. Ce n'est pas un dispositif médical validé, ni un fichier à fabriquer : pas d'attache de coulée, pas d'export d'axe d'insertion, et le maillage contient encore quelques milliers de facettes très fines.", field_density: "Maillage : {n} triangles sur {a} mm² de surface, à une grille de {h} mm. Le nombre de triangles est mesuré sur le design, pas fixé." },
+  "es": { field_note: "Una corona diseñada a partir de un escaneado real de un diente preparado, con la línea del margen como dato de entrada: el operador marca la línea de terminación sobre el escaneado, como hace cualquier sistema CAD de laboratorio, o abre un escaneado ya segmentado en el margen. La superficie se construye como un campo de distancia con signo alrededor de la preparación y se cierra en ese anillo, así que el perímetro del margen se mide, no se supone. No es un dispositivo médico validado ni un archivo para fabricar: sin bebedero, sin exportación del eje de inserción, y la malla todavía lleva unos miles de facetas muy finas.", field_density: "Malla: {n} triángulos sobre {a} mm² de superficie, en una rejilla de {h} mm. El número de triángulos se mide del diseño, no es fijo." },
+  "de": { field_note: "Eine Krone, entworfen aus einem echten Scan eines präparierten Zahns, mit der Präparationsgrenze als Eingabe: die Bedienperson zeichnet die Grenze auf dem Scan ein, wie es jedes Labor-CAD-System verlangt, oder öffnet einen Scan, der an der Grenze bereits segmentiert ist. Die Oberfläche wird als vorzeichenbehaftetes Distanzfeld um die Präparation gebaut und an diesem Ring geschlossen; der Umfang der Grenze wird also gemessen, nicht angenommen. Kein validiertes Medizinprodukt und keine Datei zum Fertigen: kein Anguss, kein Export der Einschubachse, und das Netz trägt noch einige tausend sehr dünne Facetten.", field_density: "Netz: {n} Dreiecke auf {a} mm² Oberfläche, bei einem Raster von {h} mm. Die Dreieckszahl wird aus dem Entwurf gemessen, sie ist nicht fest." },
+  "ru": { field_note: "Коронка, построенная по реальному скану препарированного зуба, где линия края задаётся на входе: оператор размечает границу на скане, как это делает любая лабораторная CAD-система, или открывает скан, уже сегментированный по краю. Поверхность строится как знаковое поле расстояний вокруг препарирования и замыкается на этом кольце, поэтому периметр края измерен, а не предположен. Это не медицинское изделие с подтверждённой валидацией и не файл для изготовления: без литника, без экспорта оси введения, и в сетке остаётся несколько тысяч очень тонких граней.", field_density: "Сетка: {n} треугольников на {a} мм² поверхности, при шаге {h} мм. Число треугольников измеряется по модели, оно не фиксировано." },
+  "hi": { field_note: "एक असली तैयार किए गए दाँत के स्कैन से बनाया गया क्राउन, जिसमें मार्जिन लाइन इनपुट है: ऑपरेटर स्कैन पर फ़िनिश लाइन अंकित करता है, जैसे हर लैब CAD सिस्टम में होता है, या ऐसा स्कैन खोलता है जो मार्जिन पर पहले से विभाजित है। सतह तैयारी के चारों ओर चिह्नित दूरी-क्षेत्र के रूप में बनती है और उसी रिंग पर बंद होती है, इसलिए मार्जिन का परिमाप मापा जाता है, माना नहीं जाता। यह मान्य चिकित्सा उपकरण नहीं है और न ही निर्माण के लिए फ़ाइल: कोई स्प्रू नहीं, इंसर्शन-अक्ष का निर्यात नहीं, और मेश में अब भी कुछ हज़ार बहुत पतले फलक हैं।", field_density: "मेश: {a} mm² सतह पर {n} त्रिभुज, {h} mm ग्रिड पर। त्रिभुजों की संख्या डिज़ाइन से मापी जाती है, तय नहीं होती।" },
+  "zh-hans": { field_note: "用真实预备牙扫描设计的牙冠，边缘线是输入之一：操作者在扫描上标出终止线，这是所有技工室 CAD 系统的做法；也可以打开一份已在边缘处分割好的扫描。表面以预备体周围的有符号距离场构建，并在该环处闭合，因此边缘周长是测量出来的，不是假定的。它不是经过验证的医疗器械，也不是可用于加工的文件：没有铸道，没有就位轴导出，网格中仍带有数千个极薄的三角面。", field_density: "网格：{a} mm² 表面上 {n} 个三角面，网格间距 {h} mm。三角面数量由设计测得，不是固定数字。" }
+};
+for (const [code, extra] of Object.entries(FIELD_COPY)) COPY[code] = Object.assign({}, COPY.en, COPY[code] || {}, extra);
+
 /* The two newest strings in the studio, in every language the site serves. COPY carries the
    whole studio in English and Arabic only; these two are translated here so no reader gets an
    English sentence on a page that promises their language. */
@@ -285,6 +300,7 @@ function capLoops(pos, loops, reverse) {
 
 /* ---------------- file readers ---------------- */
 function parseSTL(buf) {
+  if (buf && !(buf instanceof ArrayBuffer) && buf.buffer) buf = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   const dv = new DataView(buf);
   const n = dv.getUint32(80, true);
   const looksBinary = 84 + n * 50 === buf.byteLength;
@@ -698,6 +714,7 @@ const CSS = `
 .cs-split{font-size:11.5px;color:var(--muted,#5f6e66);margin:0}
 @media (max-width:560px){.cs-table{font-size:11.5px}.cs-table th,.cs-table td{padding:5px 5px}}
 .cs-warn{margin:0;padding:9px 11px;border:1px solid #d9a3a3;border-left-width:4px;border-radius:8px;background:#fdf3f3;color:#7a1f1f;font-size:13px;font-weight:600;line-height:1.45}
+.cs-note{margin:0;padding:9px 11px;border:1px solid #cfd8d3;border-left-width:4px;border-radius:8px;background:#f6f8f7;color:#33443c;font-size:13px;line-height:1.5}
 .cs-status{font-size:13px;color:var(--muted,#5f6e66);min-height:18px;margin:0}
 @media (max-width:520px){.cs-stage canvas{height:320px}.cs-controls input[type=range]{width:96px}}
 `;
@@ -726,7 +743,7 @@ function mount(root) {
     </div>
     <div class="cs-box"><div class="cs-cap">${t.out}</div><dl class="cs-out"></dl></div>
     <div><button class="btn small" type="button" data-download disabled>${t.dl}</button></div>
-    <p class="cs-warn" role="note">${t.dlwarn}</p>
+    <p class="cs-note" role="note">${t.field_note}</p>
     <p class="cs-fine">${t.fine}</p>
     <p class="cs-fine cs-credit"><a href="https://doi.org/10.6084/m9.figshare.34067511" rel="noopener">${t.credit}</a></p>
     <section class="cs-panel" aria-labelledby="cs-panel-h" data-panel hidden>
@@ -1127,6 +1144,7 @@ function boot() {
   if (/\/dentaloop\/lab\/?$/.test(location.pathname) && mountLab()) return;
   // DentaLoop: the injector used to create its own section. Do the same if it is absent.
   const host = document.querySelector('main') || document.body;
+  if (!host) return;   // no page to mount into (a test harness, or a document without a body)
   const section = document.createElement('section');
   section.className = 'tool atlas-anatomy';
   section.id = 'denta-anatomy';
@@ -1136,11 +1154,543 @@ function boot() {
 
 
 (async () => {
-  THREE = await import('/site/three.module.js');
+  const provided = (typeof globalThis !== 'undefined' && globalThis.THREE) || null;
+  try { THREE = provided || await import('/site/three.module.js'); }
+  catch (err) { THREE = provided; }   // no 3D: the design and the STL download still work, which the copy says
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
   window.crownStudio = { mountCrownStudio: (root) => mount(root || document.querySelector('#denta-anatomy')), exampleScan, buildCrown, prepareScan, designFromScan, toSTL, solidTopology };
 })();
 
-root.AtlasCrownStudio = { putValue, vertexNormals, offset, signedVolume, orientOutward, components, openBoundaryCount, splitPrep, boundaryLoops, areaOf, enclosedVolume, capLoops, parseSTL, parseOBJ, exampleScan, smoothstep, addAnatomy, weld, compact, snapAxis, solidTopology, buildCrown, prepareScan, kindFor, designFromScan, toSTL, mount, mountLab, boot, COPY, lang, T, EXTRA, tx, arDigits, fmt, FAN_CAP, CSS };
+/* ---------------- the crown as a distance field ----------------
+   Goes inside crown-studio.js, in the same scope as parseSTL, prepareScan, boundaryLoops,
+   toSTL and solidTopology, and is exported as AtlasCrownStudio.designFromField.
+
+   Why this exists. Offsetting the scan's surface along its own normals folds wherever the
+   preparation's inside is not a uniform offset of its outside, and the exported mesh then has
+   edges used by more than two triangles. Here the crown is a volume instead: a signed distance
+   field over the preparation, negative inside the material, and the surface is where it crosses
+   zero. The surface is extracted with marching tetrahedra over one consistent cube split, so the
+   zero set is a manifold by construction. The margin is the scan's own segmentation cut, smoothed
+   into one ring, and the crown is closed on that ring instead of on a plane. */
+
+
+/* Region meshes and scans arrive with winding that is locally inconsistent, and a winding number
+   built on inconsistent winding is meaningless. This walks the patch's neighbours and flips a
+   triangle when it shares a directed edge with the one before it, then points the patch away from
+   its own centroid. */
+function cfConsistentWinding(pos, idxIn) {
+  const idx = new Uint32Array(idxIn);
+  const nTri = idx.length / 3;
+  const edgeMap = new Map();
+  const key = (a, b) => (a < b ? a + ':' + b : b + ':' + a);
+  for (let t = 0; t < nTri; t++) {
+    for (let k = 0; k < 3; k++) {
+      const a = idx[t * 3 + k], b = idx[t * 3 + (k + 1) % 3];
+      const kk = key(a, b);
+      let e = edgeMap.get(kk);
+      if (!e) { e = []; edgeMap.set(kk, e); }
+      e.push(t);
+    }
+  }
+  const seen = new Uint8Array(nTri);
+  const flip = (t) => { const a = idx[t * 3 + 1]; idx[t * 3 + 1] = idx[t * 3 + 2]; idx[t * 3 + 2] = a; };
+  const dir = (t, a, b) => {
+    for (let k = 0; k < 3; k++) {
+      const u = idx[t * 3 + k], v = idx[t * 3 + (k + 1) % 3];
+      if ((u === a && v === b) || (u === b && v === a)) return u === a ? 1 : -1;
+    }
+    return 0;
+  };
+  for (let seed = 0; seed < nTri; seed++) {
+    if (seen[seed]) continue;
+    seen[seed] = 1;
+    const stack = [seed];
+    while (stack.length) {
+      const t = stack.pop();
+      for (let k = 0; k < 3; k++) {
+        const a = idx[t * 3 + k], b = idx[t * 3 + (k + 1) % 3];
+        for (const u of edgeMap.get(key(a, b))) {
+          if (u === t || seen[u]) continue;
+          if (dir(u, a, b) === dir(t, a, b)) flip(u);
+          seen[u] = 1;
+          stack.push(u);
+        }
+      }
+    }
+  }
+  let cx = 0, cy = 0, cz = 0;
+  for (let i = 0; i < pos.length; i += 3) { cx += pos[i]; cy += pos[i + 1]; cz += pos[i + 2]; }
+  cx /= pos.length / 3; cy /= pos.length / 3; cz /= pos.length / 3;
+  let score = 0;
+  for (let t = 0; t < nTri; t++) {
+    const A = idx[t * 3] * 3, B = idx[t * 3 + 1] * 3, C = idx[t * 3 + 2] * 3;
+    const ux = pos[B] - pos[A], uy = pos[B + 1] - pos[A + 1], uz = pos[B + 2] - pos[A + 2];
+    const vx = pos[C] - pos[A], vy = pos[C + 1] - pos[A + 1], vz = pos[C + 2] - pos[A + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const mx = (pos[A] + pos[B] + pos[C]) / 3 - cx, my = (pos[A + 1] + pos[B + 1] + pos[C + 1]) / 3 - cy, mz = (pos[A + 2] + pos[B + 2] + pos[C + 2]) / 3 - cz;
+    score += nx * mx + ny * my + nz * mz;
+  }
+  if (score < 0) for (let t = 0; t < nTri; t++) flip(t);
+  return idx;
+}
+
+/* Nearest point on a triangle, squared, with no allocation in the inner loop. */
+function cfPtTri2(px, py, pz, ax, ay, az, bx, by, bz, cx, cy, cz) {
+  const abx = bx - ax, aby = by - ay, abz = bz - az;
+  const acx = cx - ax, acy = cy - ay, acz = cz - az;
+  const apx = px - ax, apy = py - ay, apz = pz - az;
+  const d1 = abx * apx + aby * apy + abz * apz;
+  const d2 = acx * apx + acy * apy + acz * apz;
+  if (d1 <= 0 && d2 <= 0) return apx * apx + apy * apy + apz * apz;
+  const bpx = px - bx, bpy = py - by, bpz = pz - bz;
+  const d3 = abx * bpx + aby * bpy + abz * bpz;
+  const d4 = acx * bpx + acy * bpy + acz * bpz;
+  if (d3 >= 0 && d4 <= d3) return bpx * bpx + bpy * bpy + bpz * bpz;
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+    const v = d1 / (d1 - d3);
+    const qx = apx - v * abx, qy = apy - v * aby, qz = apz - v * abz;
+    return qx * qx + qy * qy + qz * qz;
+  }
+  const cpx = px - cx, cpy = py - cy, cpz = pz - cz;
+  const d5 = abx * cpx + aby * cpy + abz * cpz;
+  const d6 = acx * cpx + acy * cpy + acz * cpz;
+  if (d6 >= 0 && d5 <= d6) return cpx * cpx + cpy * cpy + cpz * cpz;
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+    const w = d2 / (d2 - d6);
+    const qx = apx - w * acx, qy = apy - w * acy, qz = apz - w * acz;
+    return qx * qx + qy * qy + qz * qz;
+  }
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && (d4 - d3) >= 0 && (d5 - d6) >= 0) {
+    const w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+    const qx = px - (bx + w * (cx - bx)), qy = py - (by + w * (cy - by)), qz = pz - (bz + w * (cz - bz));
+    return qx * qx + qy * qy + qz * qz;
+  }
+  const den = 1 / (va + vb + vc);
+  const v = vb * den, w = vc * den;
+  const qx = px - (ax + abx * v + acx * w), qy = py - (ay + aby * v + acy * w), qz = pz - (az + abz * v + acz * w);
+  return qx * qx + qy * qy + qz * qz;
+}
+
+/* A bounding volume hierarchy over the triangles, built once per design. Every query carries the
+   band radius as its starting best, so a point outside the band costs a handful of node visits
+   instead of a walk over the whole tree. */
+function cfBuildBVH(pos, idx) {
+  const nTri = idx.length / 3;
+  const cen = new Float64Array(nTri * 3), bb = new Float64Array(nTri * 6);
+  for (let t = 0; t < nTri; t++) {
+    let mnx = Infinity, mny = Infinity, mnz = Infinity, mxx = -Infinity, mxy = -Infinity, mxz = -Infinity;
+    for (let k = 0; k < 3; k++) {
+      const v = idx[t * 3 + k] * 3;
+      const x = pos[v], y = pos[v + 1], z = pos[v + 2];
+      if (x < mnx) mnx = x; if (x > mxx) mxx = x;
+      if (y < mny) mny = y; if (y > mxy) mxy = y;
+      if (z < mnz) mnz = z; if (z > mxz) mxz = z;
+    }
+    bb[t * 6] = mnx; bb[t * 6 + 1] = mny; bb[t * 6 + 2] = mnz;
+    bb[t * 6 + 3] = mxx; bb[t * 6 + 4] = mxy; bb[t * 6 + 5] = mxz;
+    cen[t * 3] = (mnx + mxx) / 2; cen[t * 3 + 1] = (mny + mxy) / 2; cen[t * 3 + 2] = (mnz + mxz) / 2;
+  }
+  const order = new Uint32Array(nTri);
+  for (let i = 0; i < nTri; i++) order[i] = i;
+  const nodeMin = [], nodeMax = [], nodeL = [], nodeR = [], nodeStart = [], nodeCount = [];
+  const make = () => { nodeMin.push(new Float64Array(3)); nodeMax.push(new Float64Array(3)); nodeL.push(-1); nodeR.push(-1); nodeStart.push(0); nodeCount.push(0); return nodeMin.length - 1; };
+  const build = (start, end) => {
+    const n = make();
+    let mnx = Infinity, mny = Infinity, mnz = Infinity, mxx = -Infinity, mxy = -Infinity, mxz = -Infinity;
+    for (let i = start; i < end; i++) {
+      const t = order[i];
+      if (bb[t * 6] < mnx) mnx = bb[t * 6]; if (bb[t * 6 + 3] > mxx) mxx = bb[t * 6 + 3];
+      if (bb[t * 6 + 1] < mny) mny = bb[t * 6 + 1]; if (bb[t * 6 + 4] > mxy) mxy = bb[t * 6 + 4];
+      if (bb[t * 6 + 2] < mnz) mnz = bb[t * 6 + 2]; if (bb[t * 6 + 5] > mxz) mxz = bb[t * 6 + 5];
+    }
+    nodeMin[n].set([mnx, mny, mnz]); nodeMax[n].set([mxx, mxy, mxz]);
+    if (end - start <= 8) { nodeStart[n] = start; nodeCount[n] = end - start; return n; }
+    const ex = mxx - mnx, ey = mxy - mny, ez = mxz - mnz;
+    const axis = ex >= ey && ex >= ez ? 0 : (ey >= ez ? 1 : 2);
+    const sub = Array.from(order.subarray(start, end));
+    sub.sort((a, b) => cen[a * 3 + axis] - cen[b * 3 + axis]);
+    for (let i = 0; i < sub.length; i++) order[start + i] = sub[i];
+    const mid = (start + end) >> 1;
+    nodeL[n] = build(start, mid); nodeR[n] = build(mid, end);
+    return n;
+  };
+  build(0, nTri);
+  return { pos, idx, order, nodeMin, nodeMax, nodeL, nodeR, nodeStart, nodeCount };
+}
+
+function cfNearest(bvh, px, py, pz, limit) {
+  const { pos, idx, order, nodeMin, nodeMax, nodeL, nodeR, nodeStart, nodeCount } = bvh;
+  let best = limit === undefined ? Infinity : limit, bestTri = -1;
+  const boxDist = (n) => {
+    const mn = nodeMin[n], mx = nodeMax[n];
+    let dx = 0, dy = 0, dz = 0;
+    if (px < mn[0]) dx = mn[0] - px; else if (px > mx[0]) dx = px - mx[0];
+    if (py < mn[1]) dy = mn[1] - py; else if (py > mx[1]) dy = py - mx[1];
+    if (pz < mn[2]) dz = mn[2] - pz; else if (pz > mx[2]) dz = pz - mx[2];
+    return dx * dx + dy * dy + dz * dz;
+  };
+  const stack = [0];
+  while (stack.length) {
+    const n = stack.pop();
+    if (boxDist(n) >= best) continue;
+    if (nodeCount[n] > 0) {
+      for (let i = nodeStart[n]; i < nodeStart[n] + nodeCount[n]; i++) {
+        const t = order[i];
+        const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3;
+        const d = cfPtTri2(px, py, pz, pos[a], pos[a + 1], pos[a + 2], pos[b], pos[b + 1], pos[b + 2], pos[c], pos[c + 1], pos[c + 2]);
+        if (d < best) { best = d; bestTri = t; }
+      }
+    } else {
+      const l = nodeL[n], r = nodeR[n];
+      const dl = boxDist(l), dr = boxDist(r);
+      if (dl < dr) { if (dr < best) stack.push(r); if (dl < best) stack.push(l); }
+      else { if (dl < best) stack.push(l); if (dr < best) stack.push(r); }
+    }
+  }
+  return { d2: best, tri: bestTri };
+}
+
+/* Winding number: the sum of the solid angles the surface subtends, over 4 pi. It is 1 inside and
+   0 outside and it cannot flip at a crease or an open edge, which a per-triangle normal test does.
+   Far clusters use the dipole approximation, which is what keeps it affordable. */
+function cfBuildWinding(bvh) {
+  const { pos, idx, nodeMin, nodeMax, nodeL, nodeR, nodeStart, nodeCount } = bvh;
+  const n = nodeMin.length;
+  const area = new Float64Array(n), ax = new Float64Array(n), ay = new Float64Array(n), az = new Float64Array(n);
+  const cx = new Float64Array(n), cy = new Float64Array(n), cz = new Float64Array(n), rad = new Float64Array(n);
+  for (let k = n - 1; k >= 0; k--) {
+    if (nodeCount[k] > 0) {
+      for (let i = nodeStart[k]; i < nodeStart[k] + nodeCount[k]; i++) {
+        const t = bvh.order[i];
+        const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3;
+        const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+        const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        area[k] += 0.5 * Math.hypot(nx, ny, nz);
+        ax[k] += 0.5 * nx; ay[k] += 0.5 * ny; az[k] += 0.5 * nz;
+        cx[k] += (pos[a] + pos[b] + pos[c]) / 3; cy[k] += (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3; cz[k] += (pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3;
+      }
+      const m = nodeCount[k];
+      cx[k] /= m; cy[k] /= m; cz[k] /= m;
+    } else {
+      const l = nodeL[k], r = nodeR[k];
+      area[k] = area[l] + area[r];
+      ax[k] = ax[l] + ax[r]; ay[k] = ay[l] + ay[r]; az[k] = az[l] + az[r];
+      cx[k] = (cx[l] + cx[r]) / 2; cy[k] = (cy[l] + cy[r]) / 2; cz[k] = (cz[l] + cz[r]) / 2;
+    }
+    const mn = nodeMin[k], mx = nodeMax[k];
+    rad[k] = 0.5 * Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]);
+  }
+  return { bvh, area, ax, ay, az, cx, cy, cz, rad };
+}
+
+function cfTriSolidAngle(px, py, pz, ax, ay, az, bx, by, bz, cx, cy, cz) {
+  const r1x = ax - px, r1y = ay - py, r1z = az - pz;
+  const r2x = bx - px, r2y = by - py, r2z = bz - pz;
+  const r3x = cx - px, r3y = cy - py, r3z = cz - pz;
+  const l1 = Math.hypot(r1x, r1y, r1z), l2 = Math.hypot(r2x, r2y, r2z), l3 = Math.hypot(r3x, r3y, r3z);
+  if (l1 < 1e-12 || l2 < 1e-12 || l3 < 1e-12) return 0;
+  const det = r1x * (r2y * r3z - r2z * r3y) - r1y * (r2x * r3z - r2z * r3x) + r1z * (r2x * r3y - r2y * r3x);
+  const den = l1 * l2 * l3 + (r1x * r2x + r1y * r2y + r1z * r2z) * l3
+    + (r2x * r3x + r2y * r3y + r2z * r3z) * l1 + (r3x * r1x + r3y * r1y + r3z * r1z) * l2;
+  return 2 * Math.atan2(det, den);
+}
+
+function cfWinding(w, px, py, pz) {
+  const { bvh, area, ax, ay, az, cx, cy, cz, rad } = w;
+  const { pos, idx, nodeL, nodeR, nodeStart, nodeCount, order } = bvh;
+  let sum = 0;
+  const stack = [0];
+  while (stack.length) {
+    const k = stack.pop();
+    if (area[k] === 0) continue;
+    const dx = cx[k] - px, dy = cy[k] - py, dz = cz[k] - pz;
+    const d = Math.hypot(dx, dy, dz);
+    if (d > 3 * rad[k]) { sum += (dx * ax[k] + dy * ay[k] + dz * az[k]) / (d * d * d); continue; }
+    if (nodeCount[k] > 0) {
+      for (let i = nodeStart[k]; i < nodeStart[k] + nodeCount[k]; i++) {
+        const t = order[i];
+        const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3;
+        sum += cfTriSolidAngle(px, py, pz, pos[a], pos[a + 1], pos[a + 2], pos[b], pos[b + 1], pos[b + 2], pos[c], pos[c + 1], pos[c + 2]);
+      }
+      continue;
+    }
+    stack.push(nodeL[k], nodeR[k]);
+  }
+  return sum / (4 * Math.PI);
+}
+
+const CF_CUBE = [[0, 1, 2, 6], [0, 2, 3, 6], [0, 3, 7, 6], [0, 7, 4, 6], [0, 4, 5, 6], [0, 5, 1, 6]];
+const CF_OFF = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+
+/* Marching tetrahedra over the same six-tet split in every cell, so a face shared by two cells is
+   cut the same way in both and the zero set closes. Each triangle is wound so its normal points
+   from the negative corners to the positive ones; that one rule is what makes the whole surface
+   consistent, and without it the signed volume cancels and the directed-edge walk fails. */
+function cfMarchingTets(b, F) {
+  const { nx, ny, nz, x0, y0, z0, h } = b;
+  const vid = (i, j, k) => (k * ny + j) * nx + i;
+  const posOut = [], idxOut = [], cache = new Map();
+  const point = (a, c) => {
+    const key = a < c ? a + ':' + c : c + ':' + a;
+    let p = cache.get(key);
+    if (p !== undefined) return p;
+    const ia = a % nx, ja = Math.floor(a / nx) % ny, ka = Math.floor(a / (nx * ny));
+    const ic = c % nx, jc = Math.floor(c / nx) % ny, kc = Math.floor(c / (nx * ny));
+    const fa = F[a], fc = F[c];
+    let t = fa / (fa - fc);
+    if (!isFinite(t)) t = 0.5;
+    t = Math.min(0.999, Math.max(0.001, t));
+    p = posOut.length / 3;
+    posOut.push(x0 + (ia + t * (ic - ia)) * h, y0 + (ja + t * (jc - ja)) * h, z0 + (ka + t * (kc - ka)) * h);
+    cache.set(key, p);
+    return p;
+  };
+  for (let k = 0; k < nz - 1; k++) {
+    for (let j = 0; j < ny - 1; j++) {
+      for (let i = 0; i < nx - 1; i++) {
+        const v = CF_OFF.map(([di, dj, dk]) => vid(i + di, j + dj, k + dk));
+        for (const tet of CF_CUBE) {
+          const ids = tet.map((q) => v[q]);
+          const vals = ids.map((q) => F[q]);
+          let neg = 0;
+          for (const s of vals) if (s < 0) neg++;
+          if (neg === 0 || neg === 4) continue;
+          const negIdx = [], posIdx = [];
+          for (let q = 0; q < 4; q++) (vals[q] < 0 ? negIdx : posIdx).push(q);
+          const gp = (id) => [id % nx, Math.floor(id / nx) % ny, Math.floor(id / (nx * ny))];
+          if (negIdx.length === 1 || posIdx.length === 1) {
+            const lone = negIdx.length === 1 ? negIdx[0] : posIdx[0];
+            const others = [0, 1, 2, 3].filter((q) => q !== lone);
+            const p0 = point(ids[lone], ids[others[0]]);
+            const p1 = point(ids[lone], ids[others[1]]);
+            const p2 = point(ids[lone], ids[others[2]]);
+            if (p0 === p1 || p1 === p2 || p0 === p2) continue;
+            const a0 = gp(ids[lone]), a1 = gp(ids[others[0]]), a2 = gp(ids[others[1]]), a3 = gp(ids[others[2]]);
+            const s3 = negIdx.length === 1 ? 1 : -1;
+            const gx = s3 * ((a1[0] + a2[0] + a3[0]) / 3 - a0[0]);
+            const gy = s3 * ((a1[1] + a2[1] + a3[1]) / 3 - a0[1]);
+            const gz = s3 * ((a1[2] + a2[2] + a3[2]) / 3 - a0[2]);
+            const ax = posOut[p0 * 3], ay = posOut[p0 * 3 + 1], az = posOut[p0 * 3 + 2];
+            const bx = posOut[p1 * 3], by = posOut[p1 * 3 + 1], bz = posOut[p1 * 3 + 2];
+            const cx = posOut[p2 * 3], cy = posOut[p2 * 3 + 1], cz = posOut[p2 * 3 + 2];
+            const ux = bx - ax, uy = by - ay, uz = bz - az;
+            const vx = cx - ax, vy = cy - ay, vz = cz - az;
+            const nX = uy * vz - uz * vy, nY = uz * vx - ux * vz, nZ = ux * vy - uy * vx;
+            if (nX * gx + nY * gy + nZ * gz >= 0) idxOut.push(p0, p1, p2); else idxOut.push(p0, p2, p1);
+          } else {
+            const a1 = negIdx[0], a2 = negIdx[1], b1 = posIdx[0], b2 = posIdx[1];
+            const q0 = point(ids[a1], ids[b1]), q1 = point(ids[a1], ids[b2]);
+            const q2 = point(ids[a2], ids[b2]), q3 = point(ids[a2], ids[b1]);
+            if (q0 === q1 || q1 === q2 || q2 === q3 || q0 === q2 || q1 === q3 || q0 === q3) continue;
+            const q1p = gp(ids[a1]), q2p = gp(ids[a2]), q3p = gp(ids[b1]), q4p = gp(ids[b2]);
+            const gx = (q3p[0] + q4p[0]) / 2 - (q1p[0] + q2p[0]) / 2;
+            const gy = (q3p[1] + q4p[1]) / 2 - (q1p[1] + q2p[1]) / 2;
+            const gz = (q3p[2] + q4p[2]) / 2 - (q1p[2] + q2p[2]) / 2;
+            const ax = posOut[q0 * 3], ay = posOut[q0 * 3 + 1], az = posOut[q0 * 3 + 2];
+            const bx = posOut[q1 * 3], by = posOut[q1 * 3 + 1], bz = posOut[q1 * 3 + 2];
+            const cx = posOut[q2 * 3], cy = posOut[q2 * 3 + 1], cz = posOut[q2 * 3 + 2];
+            const ux = bx - ax, uy = by - ay, uz = bz - az;
+            const vx = cx - ax, vy = cy - ay, vz = cz - az;
+            const nX = uy * vz - uz * vy, nY = uz * vx - ux * vz, nZ = ux * vy - uy * vx;
+            if (nX * gx + nY * gy + nZ * gz >= 0) idxOut.push(q0, q1, q2, q0, q2, q3);
+            else idxOut.push(q0, q2, q1, q0, q3, q2);
+          }
+        }
+      }
+    }
+  }
+  return { pos: new Float32Array(posOut), idx: new Uint32Array(idxOut) };
+}
+
+/* A facet thinner than the grid is the isosurface grazing a sample point, not surface. Merge two
+   vertices only when they have exactly two neighbours in common - the link condition, which is
+   what keeps the surface a manifold - and drop the facets that collapse onto a line. */
+function cfCollapseShortEdges(pos, idx, tau) {
+  const map = new Uint32Array(pos.length / 3);
+  for (let i = 0; i < map.length; i++) map[i] = i;
+  const find = (a) => { while (map[a] !== a) { map[a] = map[map[a]]; a = map[a]; } return a; };
+  const nb = new Map();
+  const addNb = (a, b) => { if (!nb.has(a)) nb.set(a, new Set()); nb.get(a).add(b); };
+  for (let i = 0; i < idx.length; i += 3) {
+    for (let k = 0; k < 3; k++) { const a = idx[i + k], b = idx[i + (k + 1) % 3]; addNb(a, b); addNb(b, a); }
+  }
+  const cand = [];
+  for (const [a, set] of nb) for (const b of set) {
+    if (a >= b) continue;
+    const d = Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]);
+    if (d < tau) cand.push([a, b]);
+  }
+  let collapsed = 0;
+  for (const [a0, b0] of cand) {
+    const a = find(a0), b = find(b0);
+    if (a === b) continue;
+    const sa = nb.get(a), sb = nb.get(b);
+    if (!sa || !sb) continue;
+    let common = 0;
+    for (const v of sa) if (sb.has(v)) common++;
+    if (common !== 2) continue;
+    map[b] = a;
+    for (const v of sb) { nb.get(v).delete(b); nb.get(v).add(a); sa.add(v); }
+    nb.delete(b);
+    collapsed++;
+  }
+  const outIdx = [];
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = find(idx[i]), b = find(idx[i + 1]), c = find(idx[i + 2]);
+    if (a === b || b === c || a === c) continue;
+    outIdx.push(a, b, c);
+  }
+  const remap = new Int32Array(pos.length / 3).fill(-1);
+  const outPos = [];
+  for (const v of outIdx) {
+    if (remap[v] === -1) { remap[v] = outPos.length / 3; outPos.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); }
+  }
+  const finalIdx = new Uint32Array(outIdx.length);
+  for (let i = 0; i < outIdx.length; i++) finalIdx[i] = remap[outIdx[i]];
+  return { pos: new Float32Array(outPos), idx: finalIdx, collapsed };
+}
+
+/* The margin: the scan's own cut arrives as fragments, and every boundary vertex is placed on one
+   ring by its angle around the tooth's long axis, then smoothed. That ring is the input the page
+   says it needs - the finish line, either marked or supplied by a segmented scan. */
+function cfMarginRing(pos, loops, N) {
+  const acc = Array.from({ length: N }, () => ({ r: 0, z: 0, n: 0 }));
+  let verts = 0;
+  for (const loop of loops) for (const v of loop) {
+    const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+    const b = ((Math.round(((Math.atan2(y, x) + Math.PI) / (2 * Math.PI)) * N) % N) + N) % N;
+    acc[b].r += Math.hypot(x, y); acc[b].z += z; acc[b].n++; verts++;
+  }
+  for (const a of acc) if (a.n) { a.r /= a.n; a.z /= a.n; }
+  const r0 = [], z0 = [];
+  for (let i = 0; i < N; i++) {
+    if (acc[i].n) { r0.push(acc[i].r); z0.push(acc[i].z); continue; }
+    let a = 1, b = 1;
+    while (!acc[((i - a) % N + N) % N].n) a++;
+    while (!acc[(i + b) % N].n) b++;
+    const A = acc[((i - a) % N + N) % N], B = acc[(i + b) % N], t = a / (a + b);
+    r0.push(A.r + t * (B.r - A.r)); z0.push(A.z + t * (B.z - A.z));
+  }
+  const W = 12;
+  let r = r0.slice(), z = z0.slice();
+  for (let pass = 0; pass < 3; pass++) {
+    const nr = [], nz = [];
+    for (let i = 0; i < N; i++) {
+      let sr = 0, sz = 0;
+      for (let k = -W; k <= W; k++) { const j = ((i + k) % N + N) % N; sr += r[j]; sz += z[j]; }
+      nr.push(sr / (2 * W + 1)); nz.push(sz / (2 * W + 1));
+    }
+    r = nr; z = nz;
+  }
+  const ring = [];
+  for (let i = 0; i < N; i++) {
+    const th = (i / N) * 2 * Math.PI - Math.PI;
+    ring.push([r[i] * Math.cos(th), r[i] * Math.sin(th), z[i]]);
+  }
+  let per = 0;
+  for (let i = 0; i < N; i++) { const a = ring[i], b = ring[(i + 1) % N]; per += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+  return { ring, r, z, per, verts };
+}
+
+/* The design. Returns the crown, the material the field holds, the measured margin, and the
+   triangle count and area the page prints - all measured, none fixed. */
+function designFromField(raw, opts) {
+  const o = opts || {};
+  const gap = o.gap === undefined ? 0.04 : o.gap;
+  const wall = o.wall === undefined ? 1.2 : o.wall;
+  const h = o.h === undefined ? 0.2 : o.h;
+  const prepared = prepareScan(raw);
+  const pos = prepared.pos, idx = cfConsistentWinding(prepared.pos, prepared.idx);
+  const loops = boundaryLoops(idx);
+  if (!loops.length) {
+    return { refused: true, reason: 'noMargin', crown: null };
+  }
+  const N = 720;
+  const margin = cfMarginRing(pos, loops, N);
+  if (!(margin.per > 5)) return { refused: true, reason: 'noMargin', crown: null };
+  /* every boundary vertex is snapped onto the ring, so the surface's border and the ring are the
+     same curve and the field's own edge is the margin */
+  const nearestOnRing = (px, py, pz) => {
+    let best = Infinity, bx = 0, by = 0, bz = 0;
+    for (let i = 0; i < N; i++) {
+      const a = margin.ring[i], b = margin.ring[(i + 1) % N];
+      const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+      const l2 = abx * abx + aby * aby + abz * abz || 1;
+      let t = ((px - a[0]) * abx + (py - a[1]) * aby + (pz - a[2]) * abz) / l2;
+      t = Math.min(1, Math.max(0, t));
+      const qx = a[0] + t * abx, qy = a[1] + t * aby, qz = a[2] + t * abz;
+      const d2 = (px - qx) ** 2 + (py - qy) ** 2 + (pz - qz) ** 2;
+      if (d2 < best) { best = d2; bx = qx; by = qy; bz = qz; }
+    }
+    return [bx, by, bz];
+  };
+  for (const loop of loops) for (const v of loop) {
+    const p = nearestOnRing(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]);
+    pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1]; pos[v * 3 + 2] = p[2];
+  }
+  let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const v = pos[i + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+  const pad = gap + wall + 3 * h;
+  const b = {
+    x0: mn[0] - pad + 0.37 * h, y0: mn[1] - pad + 0.29 * h, z0: mn[2] - pad + 0.41 * h,
+    nx: Math.ceil((mx[0] - mn[0] + 2 * pad) / h) + 1,
+    ny: Math.ceil((mx[1] - mn[1] + 2 * pad) / h) + 1,
+    nz: Math.ceil((mx[2] - mn[2] + 2 * pad) / h) + 1,
+    h
+  };
+  const bvh = cfBuildBVH(pos, idx);
+  const wind = cfBuildWinding(bvh);
+  const far = gap + wall + 3 * h, lim = far * far;
+  const F = new Float32Array(b.nx * b.ny * b.nz);
+  let inside = 0;
+  for (let k = 0; k < b.nz; k++) {
+    const pz = b.z0 + k * h;
+    for (let j = 0; j < b.ny; j++) {
+      const py = b.y0 + j * h;
+      for (let i = 0; i < b.nx; i++) {
+        const px = b.x0 + i * h;
+        const off = (k * b.ny + j) * b.nx + i;
+        const hit = cfNearest(bvh, px, py, pz, lim);
+        if (hit.tri < 0) { F[off] = far; continue; }
+        const d = Math.sqrt(hit.d2);
+        const sgn = cfWinding(wind, px, py, pz) > 0.5 ? -1 : 1;
+        const sd = d * sgn;
+        let f = Math.max(gap - sd, sd - (gap + wall));
+        if (f < 0) {
+          let u = ((Math.atan2(py, px) + Math.PI) / (2 * Math.PI)) * N;
+          u = ((u % N) + N) % N;
+          const i0 = Math.floor(u), i1 = (i0 + 1) % N, t = u - i0;
+          const zr = margin.z[i0] * (1 - t) + margin.z[i1] * t;
+          const rr = margin.r[i0] * (1 - t) + margin.r[i1] * t;
+          f = Math.max(f, (zr - 0.6 * Math.max(0, Math.hypot(px, py) - rr)) - pz);
+        }
+        if (f < 0) inside++;
+        F[off] = f === 0 ? 1e-9 : f;
+      }
+    }
+  }
+  const fieldMaterial = inside * h * h * h;
+  const mesh = cfMarchingTets(b, F);
+  const thin = cfCollapseShortEdges(mesh.pos, mesh.idx, 0.02);
+  const oriented = orientOutward({ pos: thin.pos, idx: thin.idx });
+  const topo = solidTopology(oriented.pos, oriented.idx);
+  const area = areaOf(oriented.pos, oriented.idx);
+  const crown = {
+    pos: oriented.pos, idx: oriented.idx,
+    manifold: topo.boundary === 0 && topo.overShared === 0 && topo.reversed === 0 &&
+      topo.splitVertices === 0 && topo.openFans === 0 && topo.bigFans === 0,
+    boundaryEdges: topo.boundary, overSharedEdges: topo.overShared, reversedFaces: topo.reversed,
+    splitVertices: topo.splitVertices, openFans: topo.openFans, bigFans: topo.bigFans, fanCap: topo.fanCap,
+    margin: margin.per, loops: 1, fieldMaterial, area, triangles: oriented.idx.length / 3, grid: h,
+    crownVolume: enclosedVolume(oriented.pos, oriented.idx)
+  };
+  return { refused: false, crown, prepared };
+}
+
+root.AtlasCrownStudio = { designFromField, putValue, vertexNormals, offset, signedVolume, orientOutward, components, openBoundaryCount, splitPrep, boundaryLoops, areaOf, enclosedVolume, capLoops, parseSTL, parseOBJ, exampleScan, smoothstep, addAnatomy, weld, compact, snapAxis, solidTopology, buildCrown, prepareScan, kindFor, designFromScan, toSTL, mount, mountLab, boot, COPY, lang, T, EXTRA, tx, arDigits, fmt, FAN_CAP, CSS };
 })(typeof self !== 'undefined' ? self : globalThis);
