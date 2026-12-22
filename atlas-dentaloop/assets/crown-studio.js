@@ -1,3 +1,9 @@
+/* Atlas Workbench - the crown studio, one copy for every page that shows it.
+   Served once at /dentaloop/assets/crown-studio.js. The landing pages and the lab pages in all
+   eight locales load this file; nothing else carries a copy of it. A classic script, not a module,
+   because the lab page loads its scripts without type=module and this file pulls three.js in with
+   a dynamic import for that reason. */
+(function (root) {
 /* classic script: loaded by a page whose tag is not type="module",
    so three.js is pulled in with a dynamic import instead. */
 /* Atlas Workbench — crown studio.
@@ -1135,3 +1141,6 @@ function boot() {
   else boot();
   window.crownStudio = { mountCrownStudio: (root) => mount(root || document.querySelector('#denta-anatomy')), exampleScan, buildCrown, prepareScan, designFromScan, toSTL, solidTopology };
 })();
+
+root.AtlasCrownStudio = { putValue, vertexNormals, offset, signedVolume, orientOutward, components, openBoundaryCount, splitPrep, boundaryLoops, areaOf, enclosedVolume, capLoops, parseSTL, parseOBJ, exampleScan, smoothstep, addAnatomy, weld, compact, snapAxis, solidTopology, buildCrown, prepareScan, kindFor, designFromScan, toSTL, mount, mountLab, boot, COPY, lang, T, EXTRA, tx, arDigits, fmt, FAN_CAP, CSS };
+})(typeof self !== 'undefined' ? self : globalThis);

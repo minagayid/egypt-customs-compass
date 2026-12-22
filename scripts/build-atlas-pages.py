@@ -2175,7 +2175,7 @@ def asset_version(root):
     # whether a deploy is current.
     for folder, pattern in (('site', '*.css'), ('site', '*.js'),
                             ('site/install', '*.css'), ('site/install', '*.js'),
-                            ('atlas-dentaloop/assets', 'anatomy-v1.*'), ('atlas-dentaloop/assets', 'practice-*.mjs'), ('atlas-dentaloop/assets', 'practice-*.css'), ('site-static/assets/anatomy', '*')):
+                            ('atlas-dentaloop/assets', 'anatomy-v1.*'), ('atlas-dentaloop/assets', 'crown-studio.js'), ('atlas-dentaloop/assets', 'practice-*.mjs'), ('atlas-dentaloop/assets', 'practice-*.css'), ('site-static/assets/anatomy', '*')):
         for asset in sorted((root / folder).glob(pattern)):
             h.update(asset.relative_to(root).as_posix().encode('utf-8'))
             h.update(asset.read_bytes())

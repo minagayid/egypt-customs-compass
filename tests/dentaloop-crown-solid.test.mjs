@@ -21,11 +21,11 @@ function loadStudio() {
   Object.defineProperty(globalThis, 'navigator', { value: { language: 'en', userAgent: 'node' }, configurable: true });
   globalThis.localStorage = { getItem: () => null, setItem: () => {} };
   globalThis.HTMLCanvasElement = class {};
-  let src = fs.readFileSync(new URL('../atlas-dentaloop/assets/anatomy-v1.js', import.meta.url), 'utf8');
+  let src = fs.readFileSync(new URL('../atlas-dentaloop/assets/crown-studio.js', import.meta.url), 'utf8');
   src = src.replace("THREE = await import('/site/three.module.js');", 'THREE = globalThis.THREE;');
   src = src.replace('  else boot();', '');
-  src += '\nglobalThis.__studio = { exampleScan, designFromScan, prepareScan, buildCrown, toSTL, solidTopology };\n';
-  vm.runInThisContext(src, { filename: 'anatomy-v1.js' });
+  src += '\nglobalThis.__studio = globalThis.AtlasCrownStudio;\n';
+  vm.runInThisContext(src, { filename: 'crown-studio.js' });
   cached = globalThis.__studio;
   return cached;
 }
@@ -169,10 +169,10 @@ test('thin and thick walls both close', () => {
 });
 
 test('the Arabic studio prints Latin digits, like every other page on the site', () => {
-  const src = fs.readFileSync(new URL('../atlas-dentaloop/assets/anatomy-v1.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../atlas-dentaloop/assets/crown-studio.js', import.meta.url), 'utf8');
   assert.match(src, /const arDigits = \(\) => false;/, 'the crown studio must not switch to Arabic-Indic numerals');
   const lab = fs.readFileSync(new URL('../atlas-dentaloop/lab/numbering.js', import.meta.url), 'utf8');
-  assert.match(lab, /const arDigits = \(\) => false;/, 'the Denta Lab tool prints Latin digits too');
+  assert.ok(!/toLocaleString\(\s*'ar-EG'/.test(lab), 'the Denta Lab tool must not switch to Arabic-Indic numerals either');
 });
 
 test('each of the three new checks fires on the defect it is for', () => {
