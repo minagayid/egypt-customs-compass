@@ -104,6 +104,58 @@ test('when the retry also comes back without curated text, the record says so',a
   assert.equal(body.curated.function,null);
 });
 
+function transcriptStore(){
+  const store=new Map();
+  const cache={async match(k){
+    // the profile entry is not kept here, so every load recomputes it
+    if(String(k.url).includes('/api/genopedia'))return undefined;
+    return store.get(k.url)?.clone();
+  },async put(k,v){store.set(k.url,v.clone());}};
+  const state={ncbi:0,limited:false,store};
+  const fetcher=url=>{
+    const u=new URL(url);
+    if(u.hostname==='rest.uniprot.org'){
+      if(u.pathname.endsWith('/search'))return json({results:h});
+      return json({...h[0],sequence:{value:'M',length:1,molWeight:149},comments:[{commentType:'FUNCTION',texts:[{value:'Binds oxygen.'}]}],uniProtKBCrossReferences:[maneref,ref]});
+    }
+    if(u.hostname==='alphafold.ebi.ac.uk')return json([]);
+    if(u.hostname==='eutils.ncbi.nlm.nih.gov'){
+      if(state.limited)return new Response(null,{status:429,headers:{'Retry-After':'5'}});
+      state.ncbi++;
+      return new Response(record);
+    }
+    if(u.hostname==='rest.ensembl.org')return json({assembly_name:'GRCh38',seq_region_name:'22',strand:-1,Exon:[{start:1,end:3},{start:4,end:6}],version:7});
+    assert.fail('unexpected upstream '+u.hostname);
+  };
+  return {cache,fetcher,state};
+}
+test('the annotated transcript is fetched once and then served from the kept copy',async()=>{
+  const {cache,fetcher,state}=transcriptStore();
+  const fn=createHandler({cache,fetcher});
+  const first=await (await fn(r('id=P02144'))).json();
+  assert.equal(first.rna.status,'ok');
+  assert.equal(state.ncbi,1);
+  assert.match(first.rna.retrievedAt,/^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(first.rna.stored,undefined);
+  const second=await (await fn(r('id=P02144'))).json();
+  assert.equal(second.rna.status,'ok');
+  assert.equal(state.ncbi,1,'the second load must not call NCBI again');
+  assert.equal(second.rna.stored,true);
+  assert.equal(second.rna.retrievedAt,first.rna.retrievedAt);
+  assert.equal(second.rna.start,first.rna.start);
+});
+test('a kept transcript is served when NCBI is rate-limiting, so no map is lost',async()=>{
+  const {cache,fetcher,state}=transcriptStore();
+  const fn=createHandler({cache,fetcher});
+  const first=await (await fn(r('id=P02144'))).json();
+  assert.equal(first.rna.status,'ok');
+  state.limited=true;
+  const during=await (await fn(r('id=P02144'))).json();
+  assert.equal(during.rna.status,'ok','the kept copy must survive a throttle');
+  assert.equal(during.rna.stored,true);
+  assert.equal(during.rna.retrievedAt,first.rna.retrievedAt);
+});
+
 test('coverage reads the live total and marks daily cache',async()=>{
   const fn=createHandler({fetcher:()=>json({}, {'X-Total-Results':'20429'})});
   const res=await fn(r('coverage=1'));assert.deepEqual(await res.json(),{status:'ok',human:20429,examples:1});assert.match(res.headers.get('Cache-Control'),/86400/);

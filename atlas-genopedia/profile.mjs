@@ -17,6 +17,8 @@ const routeLang=Object.hasOwn(copy,routePart)?routePart:'en';
 const queryLang=Object.hasOwn(copy,url.searchParams.get('lang'))?url.searchParams.get('lang'):null;
 let lang=embedded?routeLang:(queryLang??routeLang);
 const legacyLocale=embedded&&queryLang&&queryLang!==routeLang?navLanguages.find(a=>a.hreflang===queryLang):null;
+/* One automatic retry per accession when the source names a short delay. */
+const retriedOnce=new Set();
 let query=initial, selected='', coverage=null, result=null, profile=null, phase='idle', generation=0;
 let morePhase='idle',scope='reviewed',mapping=null,unreviewedStatus=null;
 /* Property search runs beside the name search: the same phrase can match a name
@@ -279,6 +281,13 @@ function transcript(r,accession,gene={}){
     note(val(r.nonHuman?'notHuman':ensembl?'mane':'noMane')),r.total>1?note(val('shownTranscript',{n:num(r.total)})):null):null;
   const retry=['unavailable','limited'].includes(r.status)?el('button',{type:'button'},val('retry')):null;
   if(retry)retry.onclick=()=>{void select(accession);};
+  /* A first view during an NCBI throttle should not be the thing a stranger
+     sees. One retry after the delay the source itself named; the button above
+     stays for anything longer. */
+  if(r.status==='limited'&&Number.isSafeInteger(r.retryAfter)&&r.retryAfter>0&&r.retryAfter<=30&&!retriedOnce.has(accession)){
+    retriedOnce.add(accession);
+    setTimeout(()=>{void select(accession);},Math.min(30,r.retryAfter)*1000);
+  }
   /* The map in three dimensions. It is drawn from the exon coordinates this
      record already carries, so it is a map of the gene, not a fold, and the two
      sentences under it say exactly that. */
@@ -291,7 +300,9 @@ function transcript(r,accession,gene={}){
         r.genome?.status?el('p',{class:'note'},val('rnaAssemblyMissing')):null)
     :null;
   const noFold=interval?el('p',{class:'note'},val('rnaNoStructure3d')):null;
-  const body=section(val('rnaTitle'),interval?[note(val('rnaScope'),'muted'),map3d,map,noFold]:[el('p',{role:'status',class:'muted'},val('noVerifiedMap')),readout(r.status==='noCrossRef'?'noRefseq':r.status==='unavailable'?'transcriptUnavailable':r.status==='unverified'?'transcriptUnverified':r.status,r),r.nonHuman?note(val('notHuman')):null,retry],linkRows,interval?anatomy({...r,geneId:gene.geneId,geneSymbol:(gene.genes??[])[0]}):null,note(val('rnaNote')));body.classList.add('rna');return body;
+  // The kept copy names the day it was read: the map is a stored reading, not a live one.
+  const readOn=interval&&typeof r.retrievedAt==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.retrievedAt)?el('p',{class:'note'},val('rnaRetrieved',{date:r.retrievedAt})):null;
+  const body=section(val('rnaTitle'),interval?[note(val('rnaScope'),'muted'),map3d,map,noFold,readOn]:[el('p',{role:'status',class:'muted'},val('noVerifiedMap')),readout(r.status==='noCrossRef'?'noRefseq':r.status==='unavailable'?'transcriptUnavailable':r.status==='unverified'?'transcriptUnverified':r.status,r),r.nonHuman?note(val('notHuman')):null,retry],linkRows,interval?anatomy({...r,geneId:gene.geneId,geneSymbol:(gene.genes??[])[0]}):null,note(val('rnaNote')));body.classList.add('rna');return body;
 }
 /* Gene, exons, coding sequence and the transcripts the record links. All of it
    comes from the same versioned RefSeq record as the map above, and only the
