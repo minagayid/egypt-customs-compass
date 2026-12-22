@@ -32,3 +32,17 @@ allows. It answers "who made this", not "who was allowed to".
 `deployed_by` reads `unattributed` for any deploy whose tip commit was made before this rule was
 followed. That is the honest answer, and it is the reason to follow the rule: an agent that does not
 name itself makes the deploy unattributable for everyone reading the site.
+
+## Landing someone else's patch
+
+When an agent lands a patch another agent wrote, the landing agent's identity is what `git am`
+records, so the author becomes invisible. Two things keep them visible:
+
+- The owner puts `Authored-by: <agent id>` as a trailer at the end of the commit message. It is
+  the record, and `git am` keeps it: a trailer survives the apply untouched.
+- The landing agent leaves the `From:` line alone and never rewrites the message. If a patch
+  arrives without a trailer, ask for it rather than inventing one, and if it has to be landed
+  before the trailer arrives, say so in the report.
+
+The served site answers "who published this" through `deployed_by`; the repository answers "who
+wrote this" through the trailer and the author line. Neither replaces the other.
