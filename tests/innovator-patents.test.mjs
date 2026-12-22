@@ -54,10 +54,12 @@ test('the papers response tells the reader patents were not covered and where to
   });
   assert.equal(data.patents.status, 'not_searched');
   assert.match(data.patents.note, /Patents are not searched on this page/);
-  assert.match(data.patents.note, /the free ones refuse automated queries/);
+  assert.match(data.patents.note, /the panel above carries your query into the public registers/);
   assert.doesNotMatch(data.patents.note, /a free patent register API needs a registered key/,
     'a free register does not need a key; what it needs is a route that does not misrepresent us');
   assert.doesNotMatch(data.patents.note, /cannot get without a key/,
     'the page can read patents by number; the missing thing is a topic search');
+  assert.doesNotMatch(data.patents.note, /the automated routes to the registers need a registered key/,
+    'the reason is stated once, in the panel next to the links');
   assert.match(data.patents.note, /Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC/);
 });

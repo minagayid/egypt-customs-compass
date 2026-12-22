@@ -191,7 +191,7 @@ test('a page carries each source own total and its own status; a failure never r
   assert.deepEqual(data.patents, {
     status: 'not_searched',
     reason: 'no_keyless_patent_topic_source',
-    note: 'Patents are not searched on this page: the automated routes to the registers need a registered key, and the free ones refuse automated queries. These results are open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.',
+    note: 'Patents are not searched on this page: the panel above carries your query into the public registers. These results are open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.',
   });
 
   const partial = await searchPapers(validatePaperSearch({ query: 'solar' }), async (url) => {
