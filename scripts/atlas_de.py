@@ -62,7 +62,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche zum Stand der Tech
      'Filtert nach Erscheinungsdatum und Eintragstyp und sortiert nach neuesten, ältesten oder relevantesten Einträgen.',
      'Hält die gewählten Einträge in einer Akte in diesem Browser fest und protokolliert jede Suche, damit die Akte zeigt, wie jeder Eintrag gefunden wurde. Die Akte lässt sich als reiner Text kopieren und herunterladen, mit dem Protokoll am Ende.']),
     ('Was sie nicht tut', ['Sie ist kein Gutachten zur Neuheit oder Patentierbarkeit. Eine Suche ohne Treffer beweist nichts.',
-     'Diese Seite durchsucht keine Patente. Das Panel oben trägt Ihre Suche als Link in die öffentlichen Register, darunter <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>, und gesucht wird dort, bei denen. Das Nummernfeld in diesem Panel schlägt eine Nummer nach, die Sie schon haben.',
+     'Diese Seite durchsucht keine Patente. Das Nummernfeld in diesem Panel schlägt eine Nummer nach, die Sie schon haben.',
      'Die Akte liegt nur in diesem Browser. Wer die Seitendaten löscht, löscht sie mit.']),
     ('Woher die Daten kommen', ['Crossref REST-API, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, ohne Schlüssel.',
      'Jeder Treffer verlinkt auf seinen DOI-Eintrag bei doi.org, also auf den Eintrag des Verlags selbst.'])])
@@ -221,9 +221,9 @@ I18N['procad'] = dict(reset='Ansicht zurückgesetzt.', spin_on='Dreht.', spin_of
    verify_note='Beide Formen bestehen aus derselben Art Dreiecke, mit denen die Seite eine Datei vermisst. Eine Kugel aus flachen Dreiecken fällt immer etwas zu klein aus, und dieser Abstand zeigt, wie nah das Netz der Kurve folgt.')
 
 PROJECTS['customs'] = dict(name='Zollkompass', cat='Ägyptischer Zolltarif',
-  short='Eine Warennummer wählen und den veröffentlichten Einfuhrzollsatz lesen.',
+  short='Code eingeben, Produktlink einfügen oder die Ware beschreiben und den veröffentlichten Einfuhrzollsatz lesen.',
   eyebrow='Handel und Zoll', h1='Zollkompass',
-  lede='Wählen Sie eine Warennummer, lesen Sie den veröffentlichten Satz mit seinem Herausgeber und dem Lesedatum, und berechnen Sie den Zollwert aus Rechnung, Fracht und Versicherung. Fassen Sie die Positionen einer Sendung in einem Arbeitsblatt zusammen und nehmen Sie es als CSV mit. Abgaben und Summe werden nur für Ägypten berechnet; keine Kasse.',
+  lede='Geben Sie eine Warennummer ein, fügen Sie einen Produktlink ein oder beschreiben Sie die Ware in Ihren eigenen Worten: Die Seite liest, was Sie ihr geben, zeigt den veröffentlichten Satz mit Herausgeber und Lesedatum und berechnet den Zollwert aus Rechnung, Fracht und Versicherung. Fassen Sie die Positionen einer Sendung in einem Arbeitsblatt zusammen und nehmen Sie es als CSV mit. Abgaben und Summe werden nur für Ägypten berechnet; keine Kasse.',
   tags=['Amtliche Daten', 'Keine Schätzung'],
   t=dict(comp_title='Was die Grenze erhebt', demo_title='Zolltarif-Arbeitsblatt', src='customs.gov.eg',
      code_label='Warennummer', code_ph='Geprüfte Nummer wählen', code_hint='Nur Positionen aus dem veröffentlichten Tarif.',
@@ -843,7 +843,7 @@ I18N['customs'].update(dict(
     ask_head_line='Position {code}: {list}.',
     ask_head_none='Position {code}. Kein Satz darauf lässt sich als Prozentsatz des Werts ausdrücken.',
     ask_other_code='{country}: der veröffentlichte Satz für diesen Code steht unten. Abgaben und Summe werden nur für Ägypten berechnet.',
-    ask_other_words='{country} liest in diesem Feld einen Warencode. Wörter und Links werden für {words} gelesen: Geben Sie den Code ein oder nutzen Sie die Suche unten.',
+    ask_other_words='{country} liest in diesem Feld einen Code, und auch Wörter oder einen Link. Wörter und Links werden für {words} gelesen: Geben Sie den Code ein, fügen Sie einen Produktlink ein oder beschreiben Sie die Ware.',
     confirm_no_done='Nichts wurde übernommen. Geben Sie den Code ein, wenn Sie ihn kennen, oder beschreiben Sie das Produkt mit anderen Worten.',
     csv_total='SUMME Zollwert (Abgaben werden hier nicht summiert; Zeilen ohne Markt sind nicht in dieser Summe)',
 ))

@@ -60,7 +60,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche d’antériorité'
      'Filtre par date de publication et par type de notice, et trie par plus récentes, plus anciennes ou pertinence.',
      'Garde les notices retenues dans un dossier conservé dans ce navigateur et note chaque recherche dans un journal, pour que le dossier montre comment chaque notice a été trouvée. Le dossier se copie et se télécharge en texte brut, journal compris à la fin.']),
     ('Ce qu’elle ne fait pas', ['Ce n’est pas un avis de nouveauté ni de brevetabilité. Une recherche sans résultat ne prouve rien.',
-     'Cette page ne recherche pas de brevets. Le panneau ci-dessus emporte votre requête vers les registres publics sous forme de lien, dont <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>, et la recherche se fait là-bas, chez eux. Le champ numéro de ce panneau consulte un numéro que vous avez déjà.',
+     'Cette page ne recherche pas de brevets. Le champ numéro de ce panneau consulte un numéro que vous avez déjà.',
      'Le dossier ne vit que dans ce navigateur. Effacer les données du site l’efface.']),
     ('D’où viennent les données', ['API REST de Crossref, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, sans clé.',
      'Chaque résultat renvoie à sa notice DOI sur doi.org, c’est-à-dire à la notice de l’éditeur lui-même.'])])
@@ -219,9 +219,9 @@ I18N['procad'] = dict(reset='Vue réinitialisée.', spin_on='En rotation.', spin
    verify_note='Les deux formes sont faites du même type de triangles que ceux avec lesquels la page mesure un fichier. Une sphère faite de triangles plats sort toujours un peu petite, et cet écart mesure à quel point le maillage suit la courbe.')
 
 PROJECTS['customs'] = dict(name='Boussole douanière', cat='Tarif douanier égyptien',
-  short='Choisir un code de marchandise et lire son taux d’importation publié.',
+  short='Saisir un code, coller un lien de produit ou décrire la marchandise, et lire le taux d’importation publié.',
   eyebrow='Commerce et douane', h1='Boussole douanière',
-  lede='Choisissez un code de marchandise, lisez le taux publié avec son éditeur et la date de lecture, et calculez la valeur en douane à partir de la facture, du fret et de l’assurance. Réunissez les lignes d’un envoi dans une feuille de travail et emportez-la en CSV. Les droits et le total ne sont calculés que pour l’Égypte ; pas de caisse.',
+  lede='Saisissez un code de marchandise, collez un lien de produit ou décrivez la marchandise dans vos propres mots : la page lit ce que vous lui donnez, affiche le taux publié avec son éditeur et la date de lecture, et calcule la valeur en douane à partir de la facture, du fret et de l’assurance. Réunissez les lignes d’un envoi dans une feuille de travail et emportez-la en CSV. Les droits et le total ne sont calculés que pour l’Égypte ; pas de caisse.',
   tags=['Données officielles', 'Aucune estimation'],
   t=dict(comp_title='Ce que prélève la frontière', demo_title='Feuille de travail tarifaire', src='customs.gov.eg',
      code_label='Code de marchandise', code_ph='Choisir un code vérifié', code_hint='Uniquement les lignes lues dans le tarif publié.',
@@ -841,7 +841,7 @@ I18N['customs'].update(dict(
     ask_head_line='Ligne {code} : {list}.',
     ask_head_none="Ligne {code}. Aucun taux ne peut s'exprimer en pourcentage de la valeur.",
     ask_other_code='{country} : le taux publié de ce code est lu ci-dessous. Les droits et le total sont calculés pour l’Égypte seulement.',
-    ask_other_words='{country} lit un code de marchandise dans ce champ. Les mots et les liens sont lus pour {words} : saisissez le code ou utilisez la recherche ci-dessous.',
+    ask_other_words='{country} lit un code dans ce champ, ainsi que des mots ou un lien. Les mots et les liens sont lus pour {words} : saisissez le code, collez un lien de produit ou décrivez la marchandise.',
     confirm_no_done="Rien n'a été accepté. Saisissez le code si vous le connaissez, ou décrivez le produit avec d'autres mots.",
     csv_total='TOTAL valeur en douane (les droits ne sont pas additionnés ici ; les lignes sans marché ne sont pas dans ce total)',
 ))

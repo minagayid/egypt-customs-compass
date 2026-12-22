@@ -499,7 +499,7 @@ PROJECTS = [
         'Keeps the records you attach in a dossier stored in this browser, and records each search in a log, so the dossier shows how each record was found.',
         'Ticking records combines them into three to five concepts, each with an abstract, an ordered build sequence and a use statement. Every concept names the records it came from.']),
        ('What it does not do', ['It is not a novelty or patentability opinion, and not a patent filing. A search that returns nothing proves nothing.',
-        'This page does not search patents. The panel above carries your query into the public registers as a link, including <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>, and the search happens there, on their side. The number box in that panel looks up one number you already have.',
+        'This page does not search patents. The number box in that panel looks up one number you already have.',
         'Concepts come back in English only, on the Arabic page too: the model reads and writes English, so the abstracts, build steps and use statements are English while the page around them stays in your language.',
         'A concept schematic is illustrative: not to scale, and not a manufacturing drawing. Dimensions and tolerances are not recoverable from prior art text.',
         'Figures are shown as exact references to the source article, with their captions, not as copies.',
@@ -547,7 +547,7 @@ PROJECTS = [
         'بتحفظ السجلات اللي تختارها في ملف جوه المتصفح، وبتسجّل كل بحث في سجل، فالملف يوضّح إزاي وصلت لكل سجل.',
         'لما تأشّر على سجلات، بتتجمع في تلاتة لخمسة أفكار، كل فكرة فيها ملخص وخطوات تنفيذ بالترتيب وجملة استخدام، وبتسمّي السجلات اللي جت منها.']),
        ('الصفحة دي مش بتعمل إيه', ['مش رأي حداثة ولا رأي قانوني، ومش تقديم براءة. بحث مش لاقي حاجة مش معناه إن مفيش حاجة.',
-        'الصفحة دي مش بتدوّر على براءات. البانل اللي فوق بياخد الاستعلام بتاعك للسجلات العامة كلينك، منها <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>، والبحث بيحصل هناك عندهم. خانة الرقم في البانل بتدور على رقم واحد عندك بالفعل.',
+        'الصفحة دي مش بتدوّر على براءات. خانة الرقم في البانل بتدور على رقم واحد عندك بالفعل.',
         'الأفكار بترجع بالإنجليزي بس، حتى في الصفحة العربية: الموديل بيقرا ويكتب إنجليزي، فالملخصات وخطوات التنفيذ وجمل الاستخدام إنجليزي، والصفحة حواليها بتبقى بلغتك.',
         'الرسم التوضيحي للفكرة مش بمقياس ومش رسم تصنيع. المقاسات والتفاوتات مش موجودة في نصوص الأعمال السابقة.',
         'الصور بتتعرض كإحالة دقيقة للمقال الأصلي مع تعليقها، مش كنسخة.',
@@ -689,8 +689,8 @@ PROJECTS = [
         'مفيش رفع لأي ملف، فأي سكان بيفضل على الجهاز.']),
        ('البيانات جاية منين', ['بتتولّد في الصفحة دي بدالة سطح بسيطة. أرقام المثلثات والمساحة والحجم محسوبة من رؤوس الشكل.'])])),
  dict(key='customs', icon='customs', js='customs.js',
-   en=dict(name='Customs Compass', cat='Egyptian tariff lookup', short='Pick a commodity code and read its published import rate.',
-     eyebrow='Trade and customs', h1='Customs Compass', lede='Pick a commodity code, read the published rate with its publisher and the date it was read, and work out the customs value from invoice, freight and insurance. Add the lines of a shipment to one worksheet and take it away as a CSV. The charges and the total are worked out for Egypt only; no checkout.',
+   en=dict(name='Customs Compass', cat='Egyptian tariff lookup', short='Type a code, paste a product link, or describe the goods, and read the published import rate.',
+     eyebrow='Trade and customs', h1='Customs Compass', lede='Type a commodity code, paste a product link, or describe the goods in your own words: the page reads whichever you give it, shows the published rate with its publisher and the date it was read, and works out the customs value from invoice, freight and insurance. Add the lines of a shipment to one worksheet and take it away as a CSV. The charges and the total are worked out for Egypt only; no checkout.',
      tags=['Official data', 'Published rates'], t=dict(comp_title='What the border takes', demo_title='Tariff worksheet', src='customs.gov.eg',
         code_label='Commodity code', code_ph='Choose a verified code', code_hint='Only lines read from the published tariff.',
         ask_label='What are you importing?',
@@ -766,8 +766,8 @@ PROJECTS = [
         'United States: Harmonized Tariff Schedule of the United States, 2026 Revision 24, effective 1 January 2026, 14,415 lines across 98 chapters, carrying 37,295 published rates (column 2, MFN and preferential printed separately), from the U.S. International Trade Commission. A federal government publication, no copyright claimed in the United States under 17 U.S.C. 105. Chapter 99 lines without a rate of their own are counted and not published, and statistical suffixes inherit their parent line\u2019s rate.',
         'Australia: Australian Border Force Working Tariff, Schedule 3, retrieved 17 December 2026, 7,654 codes carrying 9,992 published rates across 96 chapters (chapter 77 is reserved and has no page). Published by the Australian Border Force, Department of Home Affairs, and reused under Creative Commons Attribution 3.0 Australia per the Department of Home Affairs copyright notice, attributed as "Australian Government Department of Home Affairs". Logos, the Commonwealth Coat of Arms and third-party material are excluded. Preferential rates appear only where the schedule prints them, with their own origin scope.',
         'European Union: Combined Nomenclature 2026, conventional duty, Commission Implementing Regulation (EU) 2025/1926 (OJ L 2025/1926, 31 October 2025), in force 1 January 2026, 9,439 published rates across 97 chapters, from the European Commission, Directorate-General for Taxation and Customs Union. Reused under the Commission reuse policy (Decision 2011/833/EU), standard licence CC BY 4.0, with acknowledgement. National VAT and excise are not part of the schedule and are not shown.'])]),
-     ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اختار بند سلعي واقرا سعر استيراده المنشور.',
-     eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اختار بند سلعي، اقرا السعر المنشور مع الناشر وتاريخ القراءة، واحسب القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. الرسوم والإجمالي بيتحسبوا لمصر بس؛ مفيش دفع.',
+     ar=dict(name='بوصلة الجمارك', cat='التعريفة المصرية', short='اكتب كود، الزق لينك منتج، أو اوصف السلعة، واقرا سعر استيرادها المنشور.',
+     eyebrow='التجارة والجمارك', h1='بوصلة الجمارك', lede='اكتب بند سلعي، الزق لينك منتج، أو اوصف السلعة بكلامك: الصفحة بتقرا اللي انت بتحطه، وبتعرض السعر المنشور مع الناشر وتاريخ القراءة، وبتحدد القيمة الجمركية من الفاتورة والشحن والتأمين. ضيف بنود الشحنة في ورقة عمل واحدة ونزّلها CSV. الرسوم والإجمالي بيتحسبوا لمصر بس؛ مفيش دفع.',
      tags=['بيانات رسمية', 'أسعار منشورة'], t=dict(comp_title='اللي الحدود بتاخده', demo_title='ورقة عمل التعريفة', src='customs.gov.eg',
         code_label='البند السلعي', code_ph='اختار بند متحقَّق منه', code_hint='البنود اللي اتقرا سعرها من التعريفة المنشورة بس.',
         ask_label='بتستورد إيه؟',
@@ -1605,7 +1605,7 @@ I18N['customs']['en'].update(dict(
     ask_head_line='Line {code}: {list}.',
     ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.',
     ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.',
-    ask_other_words='{country} reads a commodity code in this box. Words and links are read for {words}: type the code, or use the search below.',
+    ask_other_words='{country} reads a code in this box, and words or a link too. Words and links are read for {words}: type the code, paste a product link, or describe the goods.',
     confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.',
     csv_total='TOTAL customs value (duties are not summed here)'))
 I18N['customs']['en'].update(dict(ask_partial='Some charges on this line could not be priced, so this is what is worked out so far.'))
@@ -1679,7 +1679,7 @@ I18N['customs']['ar'].update(dict(
     ask_head_line='البند {code}: {list}.',
     ask_head_none='البند {code}. مفيش سعر عليه ينفع كنسبة من القيمة.',
     ask_other_code='{country}: السعر المنشور للبند ده تحت. الرسوم والإجمالي بيتحسبوا لمصر بس.',
-    ask_other_words='{country} بتقرا كود بند في الخانة دي. الكلام واللينكات بتتقرا في {words}: اكتب الكود، أو استخدم البحث تحت.',
+    ask_other_words='{country} بتقرا الكود في الخانة دي، والكلام واللينك كمان. الكلام واللينكات بتتقرا في {words}: اكتب الكود، الزق لينك المنتج، أو اوصف السلعة.',
     confirm_no_done='مفيش حاجة اتقبلت. اكتب الكود لو عارفه، أو اوصف المنتج تاني بكلام تاني.',
     csv_total='إجمالي القيمة الجمركية (الرسوم مش بتتجمع هنا)'))
 I18N['customs']['ar'].update(dict(ask_partial='في رسوم على البند ده محسوبة ناقصة، فالرقم ده اللي اتحسب لحد دلوقتي.'))
@@ -2608,8 +2608,8 @@ for _p in PROJECTS:
         # own first item.
         _notes[2][1][:] = [_privacy]
 
-I18N['customs']['en'].update(dict(store_loading='Reading the chapter\u2026', total_excl_unknown='\u00b7 {n} with no market, not counted', not_in_total='not in the total', rows_one='row', rows_many='rows', in_force_short='Not yet in force', ask_head_line='Line {code}: {list}.', ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.', ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.', ask_other_words='{country} reads a commodity code in this box. Words and links are read for {words}: type the code, or use the search below.', confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.', csv_total='TOTAL customs value (duties are not summed here; rows with no market are not in this total)'))
-I18N['customs']['ar'].update(dict(store_loading='بنقرا الفصل\u2026', total_excl_unknown='\u00b7 {n} من غير بلد، مش محسوبين', not_in_total='مش داخلين في الإجمالي', rows_one='بند', rows_many='بنود', in_force_short='لم يسري بعد', ask_head_line='البند {code}: {list}.', ask_head_none='البند {code}. مفيش سعر عليه ينفع كنسبة من القيمة.', ask_other_code='{country}: السعر المنشور للبند ده تحت. الرسوم والإجمالي بيتحسبوا لمصر بس.', ask_other_words='{country} بتقرا كود بند في الخانة دي. الكلام واللينكات بتتقرا في {words}: اكتب الكود، أو استخدم البحث تحت.', confirm_no_done='مفيش حاجة اتقبلت. اكتب الكود لو عارفه، أو اوصف المنتج تاني بكلام تاني.', csv_total='إجمالي القيمة الجمركية (الرسوم مش بتتجمع هنا؛ والبنود اللي من غير بلد مش داخلة في الإجمالي ده)'))
+I18N['customs']['en'].update(dict(store_loading='Reading the chapter\u2026', total_excl_unknown='\u00b7 {n} with no market, not counted', not_in_total='not in the total', rows_one='row', rows_many='rows', in_force_short='Not yet in force', ask_head_line='Line {code}: {list}.', ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.', ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.', ask_other_words='{country} reads a code in this box, and words or a link too. Words and links are read for {words}: type the code, paste a product link, or describe the goods.', confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.', csv_total='TOTAL customs value (duties are not summed here; rows with no market are not in this total)'))
+I18N['customs']['ar'].update(dict(store_loading='بنقرا الفصل\u2026', total_excl_unknown='\u00b7 {n} من غير بلد، مش محسوبين', not_in_total='مش داخلين في الإجمالي', rows_one='بند', rows_many='بنود', in_force_short='لم يسري بعد', ask_head_line='البند {code}: {list}.', ask_head_none='البند {code}. مفيش سعر عليه ينفع كنسبة من القيمة.', ask_other_code='{country}: السعر المنشور للبند ده تحت. الرسوم والإجمالي بيتحسبوا لمصر بس.', ask_other_words='{country} بتقرا الكود في الخانة دي، والكلام واللينك كمان. الكلام واللينكات بتتقرا في {words}: اكتب الكود، الزق لينك المنتج، أو اوصف السلعة.', confirm_no_done='مفيش حاجة اتقبلت. اكتب الكود لو عارفه، أو اوصف المنتج تاني بكلام تاني.', csv_total='إجمالي القيمة الجمركية (الرسوم مش بتتجمع هنا؛ والبنود اللي من غير بلد مش داخلة في الإجمالي ده)'))
 
 for _p in PROJECTS:
     if _p['key'] == 'customs':

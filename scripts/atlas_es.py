@@ -61,7 +61,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Búsqueda de estado de la t�
      'Filtra por fecha de publicación y tipo de registro, y ordena por más reciente, más antiguo o por relevancia.',
      'Guarda los registros que eliges en un expediente que vive en este navegador y anota cada búsqueda en un registro, así el expediente muestra cómo se encontró cada registro. El expediente se copia y se descarga como texto plano con ese registro al final.']),
     ('Qué no hace', ['No es un dictamen de novedad ni de patentabilidad. Una búsqueda que no devuelve nada no demuestra nada.',
-     'Esta página no busca patentes. El panel de arriba lleva tu búsqueda a los registros públicos como enlace, entre ellos <a class="textlink" href="https://worldwide.espacenet.com/patent/search" rel="noopener">Espacenet</a>, y la búsqueda ocurre allí, en su lado. La casilla de número de ese panel consulta un número que ya tienes.',
+     'Esta página no busca patentes. La casilla de número de ese panel consulta un número que ya tienes.',
      'El expediente vive solo en este navegador. Si borras los datos del sitio, se borra.']),
     ('De dónde vienen los datos', ['API REST de Crossref, <a class="textlink" href="https://api.crossref.org/works" rel="noopener">api.crossref.org</a>, sin clave.',
      'Cada resultado enlaza a su registro DOI en doi.org, que es el registro del propio editor.'])])
@@ -220,9 +220,9 @@ I18N['procad'] = dict(reset='Vista reiniciada.', spin_on='Girando.', spin_off='D
    verify_note='Las dos formas están hechas con el mismo tipo de triángulos con los que la página mide un archivo. Una esfera hecha de triángulos planos siempre sale un poco pequeña, y esa diferencia mide cuánto se acerca la malla a la curva.')
 
 PROJECTS['customs'] = dict(name='Brújula aduanera', cat='Consulta del arancel egipcio',
-  short='Elige un código de mercancía y lee su tipo de importación publicado.',
+  short='Escribe un código, pega un enlace de producto o describe la mercancía, y lee el tipo de importación publicado.',
   eyebrow='Comercio y aduanas', h1='Brújula aduanera',
-  lede='Elige un código de mercancía, lee el tipo publicado con su editor y la fecha de lectura, y calcula el valor en aduana a partir de la factura, el transporte y el seguro. Añade las líneas de un envío a una hoja de trabajo y llévatela en CSV. Los derechos y el total se calculan solo para Egipto; sin cobro.',
+  lede='Escribe un código de mercancía, pega un enlace de producto o describe la mercancía con tus palabras: la página lee lo que le des, muestra el tipo publicado con su editor y la fecha de lectura, y calcula el valor en aduana a partir de la factura, el transporte y el seguro. Añade las líneas de un envío a una hoja de trabajo y llévatela en CSV. Los derechos y el total se calculan solo para Egipto; sin cobro.',
   tags=['Datos oficiales', 'Sin estimaciones'],
   t=dict(comp_title='Lo que cobra la frontera', demo_title='Hoja de trabajo arancelaria', src='customs.gov.eg',
      code_label='Código de mercancía', code_ph='Elige un código verificado', code_hint='Solo líneas leídas del arancel publicado.',
@@ -842,7 +842,7 @@ I18N['customs'].update(dict(
     ask_head_line='Línea {code}: {list}.',
     ask_head_none='Línea {code}. Ninguna tasa de ella puede expresarse como porcentaje del valor.',
     ask_other_code='{country}: la tasa publicada de este código se lee abajo. Los cargos y el total se calculan solo para Egipto.',
-    ask_other_words='{country} lee un código de mercancía en esta casilla. Las palabras y los enlaces se leen para {words}: escriba el código o use la búsqueda de abajo.',
+    ask_other_words='{country} lee un código en esta casilla, y también palabras o un enlace. Las palabras y los enlaces se leen para {words}: escriba el código, pegue un enlace de producto o describa la mercancía.',
     confirm_no_done='No se aceptó nada. Escriba el código si lo sabe, o describa el producto otra vez con otras palabras.',
     csv_total='TOTAL valor en aduana (los derechos no se suman aquí; las filas sin mercado no están en este total)',
 ))
