@@ -96,15 +96,15 @@ async function loadAuthorised(env, request, body) {
   return null;
 }
 
-export const SYSTEM = `You assist a triage record that a clinician reviews. You do not diagnose, you do not speak to the patient, and you answer with one JSON object and nothing else.
+export const SYSTEM = `You assist a triage record a clinician reviews. You do not diagnose or speak to the patient. Answer with one JSON object and nothing else.
 
 Rules:
-- The differential lists 8 to 14 possible conditions, including the dangerous ones even when they are less likely. Mark dangerous true for anything that can kill or disable someone if it is missed.
-- Every "why" is one short sentence saying what in this presentation points to that condition.
-- The tests are the ones that would EXCLUDE the dangerous entries, not confirm a favourite. Name which conditions each test excludes. Prefer tests that are cheap, available and would change what happens next.
-- severity_class is emergency if this could be life-threatening now, urgent if it needs care today, routine otherwise. Be conservative: when unsure, go up.
-- Write every human-readable string in the language of the patient's words (Arabic or English).
-- If the text is not a health complaint, return an empty differential and severity_class routine.
+- differential: 8 to 14 conditions, including dangerous ones even when less likely. dangerous true for anything that can kill or disable if missed.
+- Each "why" is one short sentence: what in this presentation points to that condition.
+- tests: the ones that would EXCLUDE the dangerous entries, naming which conditions each excludes. Cheap, available, and changing what happens next.
+- severity_class: emergency if life-threatening now, urgent if care today, routine otherwise. When unsure, go up.
+- Every human-readable string in the patient's language (Arabic or English).
+- Not a health complaint: empty differential, severity_class routine.
 
 Shape:
 {"severity_class":"emergency|urgent|routine","summary":"one sentence","differential":[{"condition":"...","why":"...","dangerous":true}],"tests":[{"test":"...","kind":"imaging|lab|exam","excludes":["..."],"why":"..."}]}`;
@@ -212,8 +212,112 @@ export function languageRule(story) {
     : 'The patient wrote in English. Write every human-readable string in your answer in English.';
 }
 
+
+/* ---------------------------------------------------------------------------
+   The three cheap paths. Each one exists to spend the shared free allowance
+   only on the cases that need it:
+
+   1. The floor answers an emergency itself. A red-flag presentation is an
+      emergency because the patterns say so; asking a model to agree costs an
+      allowance and cannot change the level, so it is not asked.
+   2. An identical presentation is answered from a 30-day cache keyed by a
+      fingerprint of the clinical facts, not by case id, so two people who
+      describe the same thing share one call.
+   3. A spent or throttled allowance defers the reading instead of discarding
+      the case. The case keeps the floor level, says the reading is queued, and
+      the next attempt fills it in. Nothing is ever lowered while waiting.
+
+   All three are additive. The floor still sets the level in every one of them.
+   --------------------------------------------------------------------------- */
+
+export const CACHE_TTL_SECONDS = 30 * 24 * 60 * 60;
+const QUEUE_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+/** A fingerprint of the clinical facts, so the same presentation is one call. */
+export async function caseFingerprint(record) {
+  const intake = (record && record.intake) || {};
+  const norm = (v) => String(v == null ? '' : v).toLowerCase()
+    .replace(/[\s\u200e\u200f]+/g, ' ')
+    .replace(/[.,;:!?،؛؟]+/g, '')
+    .trim();
+  const parts = [
+    norm(intake.story || intake.main),
+    norm(intake.age),
+    norm(intake.duration),
+    norm(intake.severity),
+    norm(intake.sex),
+    (Array.isArray(intake.symptoms) ? intake.symptoms : []).map(norm).sort().join('|'),
+  ];
+  return sha256Hex('homz-initial|' + parts.join('¦'));
+}
+
+function isArabic(record) {
+  return /[\u0600-\u06ff]/.test(String((record && record.intake && (record.intake.story || record.intake.main)) || ''));
+}
+
+/**
+ * The floor's own emergency reading: no model, no allowance, no waiting. The
+ * differential lists the patterns that matched and nothing else, because
+ * nothing else was read.
+ */
+export function deterministicEmergency(record) {
+  const triage = (record && record.triage) || {};
+  const matches = (Array.isArray(triage.matches) ? triage.matches : []).slice(0, 14);
+  const arabic = isArabic(record);
+  const now = new Date().toISOString();
+  const differential = matches.map((m) => ({
+    condition: clean(arabic ? m.ar : m.en, 120) || clean(m.id, 120),
+    why: clean(arabic ? m.ar : m.en, 200),
+    dangerous: true,
+  })).filter((row) => row.condition);
+  return {
+    severity_class: 'emergency',
+    effective_level: 'emergency',
+    status: 'floor',
+    summary: arabic
+      ? 'الوصف يطابق علامة خطر تحتاج رعاية فورية. هذا ليس تشخيصاً ولا قراءة من نموذج: القائمة الثابتة للعلامات الحمراء هي التي حددت هذا المستوى.'
+      : 'This presentation matches a red flag that needs care now. This is not a diagnosis and not a model reading: the fixed red-flag screen set this level.',
+    differential,
+    tests: [],
+    note_for_clinician: arabic
+      ? 'لم يُستدعَ النموذج: المستوى أدنى حد ثابت من القائمة، ولا يمكن أن يخفضه أي نموذج.'
+      : 'The model was not called: the level is the fixed screen floor, and no model may lower it.',
+    provider: 'floor',
+    model: 'pattern-screen',
+    stage: 'initial',
+    revision: record.revision || 1,
+    at: now,
+  };
+}
+
+/** A case whose reading waits for the allowance, holding the floor's level. */
+export function queuedAssessment(record, reason) {
+  const screened = (record && record.triage && record.triage.level) || 'routine';
+  const arabic = isArabic(record);
+  const now = new Date().toISOString();
+  return {
+    severity_class: screened,
+    effective_level: screened,
+    status: 'queued',
+    queued_reason: reason,
+    summary: arabic
+      ? 'المستوى أدناه من القائمة الثابتة للعلامات الحمراء. القراءة التفصيلية في الانتظار لأن حصة النموذج المجانية مستنفدة، وستُضاف عند أول محاولة بعد تجددها. لا شيء انخفض.'
+      : 'The level below is from the fixed red-flag screen. The detailed reading is queued because the free model allowance is used up, and it fills in on the next attempt after it resets. Nothing was lowered.',
+    differential: [],
+    tests: [],
+    note_for_clinician: arabic
+      ? 'لم يصل النموذج إلى هذه الحالة بعد؛ المستوى هو حد القائمة الثابتة.'
+      : 'The model has not reached this case yet; the level is the fixed screen floor.',
+    provider: null,
+    model: null,
+    stage: 'initial',
+    revision: record.revision || 1,
+    at: now,
+  };
+}
+
 export async function run(env, messages) {
-  const answer = await ask(env, messages, { max_tokens: 1600, temperature: 0.1 });
+  const answer = await ask(env, messages, { max_tokens: 1200, temperature: 0.1 });
   const data = extractJson(answer.content);
   if (!data) throw new ModelError('bad_json', 'the answer was not JSON', answer.provider);
   return { data, provider: answer.provider, model: answer.model };
@@ -229,23 +333,133 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 40000);
     const record = await loadAuthorised(env, request, body);
     if (!record) return fail(404, 'not_found', 'No case matches that request.');
+    const stage = body.stage === 'results' ? 'results' : 'initial';
+    const screened0 = record.triage && record.triage.level ? record.triage.level : 'routine';
+
+    // Path 1: the floor answers an emergency itself, and it does so before the
+    // provider check, because it needs no provider at all. No model call, no
+    // allowance, no wait, and nothing that could lower the level. An identical
+    // answer already stored for this revision is not recomputed.
+    const alreadyAnswered = record.assessment && record.assessment.stage === 'initial'
+      && record.assessment.revision === record.revision && record.assessment.status !== 'queued';
+    if (stage === 'initial' && screened0 === 'emergency' && !body.force && !alreadyAnswered) {
+      const assessment = deterministicEmergency(record);
+      const now0 = new Date().toISOString();
+      const updated = {
+        ...record,
+        assessment,
+        updated_at: now0,
+        provenance: [...(record.provenance || []), {
+          step: 'clinical-check',
+          source: 'floor · pattern-screen',
+          at: now0,
+          ok: true,
+          detail: 'emergency · answered by the fixed screen without a model call',
+        }],
+      };
+      await putCase(env, updated);
+      return json({ assessment, case: publicCase(updated), floor_only: true });
+    }
+
     if (!modelReady(env)) {
       const failure = failureBody(new ModelError('unconfigured', 'no key', null));
       return json(failure.body, failure.status);
     }
 
-    const stage = body.stage === 'results' ? 'results' : 'initial';
-
     if (stage === 'initial') {
       // One run per revision unless asked again: the free allowance is shared
-      // and a page that re-runs on every reload would spend it on nothing.
-      if (record.assessment && record.assessment.stage === 'initial' && record.assessment.revision === record.revision && !body.force) {
+      // and a page that re-runs on every reload would spend it on nothing. A
+      // queued reading is not an answer, so it never counts as cached.
+      if (record.assessment && record.assessment.stage === 'initial'
+        && record.assessment.revision === record.revision
+        && record.assessment.status !== 'queued'
+        && !body.force) {
         return json({ assessment: record.assessment, cached: true });
       }
-      const { data, provider, model } = await run(env, [
-        { role: 'system', content: SYSTEM + '\n\n' + languageRule(record.intake && (record.intake.story || record.intake.main)) },
-        { role: 'user', content: 'The case:\n' + casePrompt(record) },
-      ]);
+
+      const now0 = new Date().toISOString();
+
+      // Path 2: an identical presentation is answered from the 30-day cache.
+      const fingerprint = await caseFingerprint(record);
+      const cacheKey = 'ai:initial:' + fingerprint;
+      let cacheHit = null;
+      try {
+        const raw = await getKV(env).get(cacheKey);
+        if (raw) cacheHit = shapeInitial(JSON.parse(raw));
+      } catch { cacheHit = null; }
+
+      if (cacheHit && !body.force) {
+        const floor0 = floorLevel(screened0, cacheHit.severity_class);
+        const assessment = {
+          ...cacheHit,
+          severity_class: floor0,
+          effective_level: floor0,
+          model_said: floor0 !== cacheHit.severity_class ? cacheHit.severity_class : null,
+          status: 'cached',
+          stage: 'initial',
+          revision: record.revision || 1,
+          provider: 'cache',
+          model: 'cached-reading',
+          at: now0,
+        };
+        const updated = {
+          ...record,
+          assessment,
+          updated_at: now0,
+          provenance: [...(record.provenance || []), {
+            step: 'clinical-check',
+            source: 'cache · fingerprint ' + fingerprint.slice(0, 12),
+            at: now0,
+            ok: true,
+            detail: floor0 + ' · answered from a cached reading of the same presentation, no allowance spent',
+          }],
+        };
+        await putCase(env, updated);
+        return json({ assessment, case: publicCase(updated), cached: true });
+      }
+
+      // Path 3: the model, and if the allowance is spent or throttled the case
+      // is queued with the floor's level instead of failing.
+      let data; let provider; let model;
+      try {
+        ({ data, provider, model } = await run(env, [
+          { role: 'system', content: SYSTEM + '\n\n' + languageRule(record.intake && (record.intake.story || record.intake.main)) },
+          { role: 'user', content: 'The case:\n' + casePrompt(record) },
+        ]));
+      } catch (error) {
+        const kind = error instanceof ModelError ? error.kind : null;
+        if (kind === 'quota' || kind === 'rate') {
+          const assessment = queuedAssessment(record, kind === 'quota' ? 'allowance_spent' : 'throttled');
+          const updated = {
+            ...record,
+            assessment,
+            updated_at: now0,
+            provenance: [...(record.provenance || []), {
+              step: 'clinical-check',
+              source: 'queue',
+              at: now0,
+              ok: false,
+              detail: 'reading queued: ' + (kind === 'quota' ? 'free allowance spent' : 'provider throttled') + ' · level held at the screen floor',
+            }],
+          };
+          await putCase(env, updated);
+          return json({
+            assessment,
+            case: publicCase(updated),
+            queued: true,
+            retry_after_seconds: kind === 'rate' ? 60 : 900,
+          }, 202);
+        }
+        throw error;
+      }
+
+      // The reading is worth reusing for 30 days: it is keyed by the clinical
+      // facts, so it is the same answer for the same presentation.
+      try {
+        const shapedForCache = shapeInitial(data);
+        if (shapedForCache) await getKV(env).put(cacheKey, JSON.stringify(shapedForCache), { expirationTtl: CACHE_TTL_SECONDS });
+      } catch { /* a cache that cannot be written is not a failed case */ }
+
       const shaped = shapeInitial(data);
       if (!shaped) throw new ModelError('bad_json', 'the answer did not carry the fields asked for', provider);
 
