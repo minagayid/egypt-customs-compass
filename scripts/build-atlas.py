@@ -24,6 +24,8 @@ make_pages = import_module('build-atlas-pages').make_pages
 make_sitemap = import_module('build-atlas-pages').make_sitemap
 asset_version = import_module('build-atlas-pages').asset_version
 ROUTES = import_module('build-atlas-pages').ROUTES
+beacon = import_module('build-atlas-pages').beacon
+BEACON_STATIC = import_module('build-atlas-pages').BEACON_STATIC
 make_data_assets = import_module('build-atlas-data').make_data_assets
 root = Path(__file__).resolve().parents[1]
 
@@ -387,6 +389,9 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                 chip = f'<a class="chip-link" id="nav-signin" href="{prefix}/dentaloop/account/" hidden>{label}</a>'
                 content = content.replace('</details>', '</details>' + chip, 1)
                 content = content.replace('</head>', f'<script src="/site/signin.js?v={version}" defer></script></head>', 1)
+                # The eight DentaLoop landings are on the analytics allowlist; the lab and
+                # anatomy pages are not, and they are not named here, so they get nothing.
+                content = beacon(content, '/' + name[:-len('index.html')])
             z.writestr(name, content)
         else:
             z.write(path, name)
@@ -649,6 +654,15 @@ _committer = _git('show', '-s', '--format=%cn <%ce>', 'HEAD')
 _agent = re.search(r'agent-[0-9A-HJKMNP-TV-Z]{26}', _committer or '')
 _stamp['deployed_by'] = _agent.group(0) if _agent else 'unattributed (%s)' % (_committer or 'unknown committer')
 _stamp['committed_at'] = _git('show', '-s', '--format=%cI', 'HEAD') or 'unknown'
+_z = ZipFile(_out)
+_static_served = {'/' + n[:-len('index.html')] for n in _z.namelist() if n.endswith('index.html')}
+_miss = BEACON_STATIC - _static_served
+assert not _miss, 'BEACON_STATIC names pages the bundle does not serve: %s' % sorted(_miss)
+_no_beacon = [p for p in BEACON_STATIC
+              if 'cloudflareinsights' not in _z.read(p.strip('/') + '/index.html').decode('utf-8', 'replace')]
+_z.close()
+assert not _no_beacon, 'these pages are on the beacon list and the bundle has no beacon on them: %s' % sorted(_no_beacon)
+
 _fd, _tmp = tempfile.mkstemp(suffix='.zip')
 os.close(_fd)
 with ZipFile(_tmp, 'w', ZIP_DEFLATED) as _z:

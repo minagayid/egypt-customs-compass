@@ -17,6 +17,13 @@ PAGE = ROOT / 'atlas-robotic'
 ORDER = ['back', 'english_note', 'h1', 'lede', 'notcard', 'measured_h2', 'numbers',
          'calibration', 'target', 'table', 'table_note', 'read']
 DIRS = {'ar': 'rtl'}
+# The robotic write-up carries the analytics beacon in English and Arabic only, by the owner's
+# decision of 22 December 12:50. It is a public project page worth counting; the locales added
+# after that decision are not on the beacon list, and exact match is the rule, so they get
+# nothing until someone names them.
+BEACON_LANGS = ('en', 'ar')
+BEACON = ('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+          "data-cf-beacon='{\"token\":\"b994731f7a3d48bfba7b6a87623cdc48\"}'></script>")
 TITLES = {
     'en': ('Robotic surgery: what runs today | Atlas Workbench',
            'A surgical-robot system in simulation: what is real, what is a stub, and the one page a visitor can show to turn a render into a measurement.'),
@@ -39,6 +46,9 @@ def main():
                      .replace('{{TITLE}}', title)
                      .replace('{{DESC}}', desc)
                      .replace('{{BODY}}', body))
+        if lang in BEACON_LANGS:
+            assert html.count('</head>') == 1
+            html = html.replace('</head>', BEACON + '\n</head>', 1)
         target = PAGE / 'index.html' if lang == 'en' else PAGE / lang / 'index.html'
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding='utf-8')

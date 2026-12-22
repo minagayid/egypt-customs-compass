@@ -877,6 +877,37 @@ SRC = {'innovator': 'api.crossref.org · api.openalex.org · export.arxiv.org ·
 # trees are built, which alternates each page advertises and what the switcher
 # offers.
 LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
+
+# Cloudflare Web Analytics. The site was created with auto_install false, so Cloudflare injects
+# nothing: this snippet is the only way the beacon reaches a page, and it reaches a page only by
+# being named here. The rule is exact match on the served path - no wildcard, no prefix - so a
+# route added later cannot inherit the beacon by accident. The count is 52 and the two robotic
+# pages are in it by the owner's decision of 22 December 12:50; the beacon spec written before
+# that decision says they are out, and this list is the later word.
+# Out on purpose, and they exist: the clinician app and clinic, the visit checklist, the lab and
+# anatomy pages in every language, /procad/scan/, and the six account screens in English and
+# Arabic. The other locale account routes are 404, not pages, so they are not listed at all.
+BEACON_TOKEN = 'b994731f7a3d48bfba7b6a87623cdc48'
+BEACON_SNIPPET = (
+    '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+    "data-cf-beacon='{\"token\":\"" + BEACON_TOKEN + "\"}'></script>")
+BEACON_PATHS = frozenset(['/', '/sources/', '/robotic/', '/ar/robotic/', '/innovator/', '/genopedia/', '/homzdoctor/', '/procad/', '/customs/', '/dentaloop/', '/ar/innovator/', '/ar/genopedia/', '/ar/homzdoctor/', '/ar/procad/', '/ar/customs/', '/ar/dentaloop/', '/de/innovator/', '/de/genopedia/', '/de/homzdoctor/', '/de/procad/', '/de/customs/', '/de/dentaloop/', '/es/innovator/', '/es/genopedia/', '/es/homzdoctor/', '/es/procad/', '/es/customs/', '/es/dentaloop/', '/fr/innovator/', '/fr/genopedia/', '/fr/homzdoctor/', '/fr/procad/', '/fr/customs/', '/fr/dentaloop/', '/hi/innovator/', '/hi/genopedia/', '/hi/homzdoctor/', '/hi/procad/', '/hi/customs/', '/hi/dentaloop/', '/ru/innovator/', '/ru/genopedia/', '/ru/homzdoctor/', '/ru/procad/', '/ru/customs/', '/ru/dentaloop/', '/zh-hans/innovator/', '/zh-hans/genopedia/', '/zh-hans/homzdoctor/', '/zh-hans/procad/', '/zh-hans/customs/', '/zh-hans/dentaloop/'])
+
+# Ten of the 52 are written by build-atlas.py from committed static trees, not here: the eight
+# DentaLoop landings and the two robotic pages. They are named once, so the count in one place
+# still adds up to 52, and build-atlas.py asserts it delivered the beacon to each of them.
+BEACON_STATIC = frozenset(
+    ['/robotic/', '/ar/robotic/'] +
+    ['%sdentaloop/' % p for p in ('/', '/ar/', '/de/', '/es/', '/fr/', '/hi/', '/ru/', '/zh-hans/')])
+
+
+def beacon(text, served):
+    """The page with the analytics beacon, or the page untouched. Exact path, nothing else."""
+    if served not in BEACON_PATHS:
+        return text
+    assert text.count('</head>') == 1, served
+    return text.replace('</head>', BEACON_SNIPPET + '\n</head>', 1)
+
 # Every language after English and Arabic ships as scripts/atlas_<code>.py and
 # is merged in below; this tuple is the only place the list is written down.
 LOCALE_MODULES = ('es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
@@ -2908,6 +2939,19 @@ def make_pages(root):
         import os as _os
         if _os.environ.get('ATLAS_BUILD_BRIEF') == '1':
             pages[page_path(lang, '/brief/')] = brief_page(lang)
+    # The beacon, applied once, keyed on the served path the visitor asks for.
+    for _archive in list(pages):
+        if not _archive.endswith('index.html'):
+            continue
+        _served = '/' + _archive[:-len('index.html')]
+        if _served in BEACON_PATHS:
+            assert pages[_archive].count('</head>') == 1, _archive
+            pages[_archive] = pages[_archive].replace(
+                '</head>', BEACON_SNIPPET + '\n</head>', 1)
+    _served_here = {'/' + a[:-len('index.html')] for a in pages if a.endswith('index.html')}
+    _missing = BEACON_PATHS - _served_here - BEACON_STATIC
+    assert not _missing, 'BEACON_PATHS names pages nothing serves: %s' % sorted(_missing)
+    assert not (BEACON_STATIC & _served_here), 'a BEACON_STATIC path is also generated here'
     pages['404.html'] = not_found()
     for name in ASSET_FILES:
         pages['site/' + name] = (pages_dir / name).read_text(encoding='utf-8')
