@@ -1548,8 +1548,17 @@
        they are already here, so the block lists them instead of hiding behind an empty
        select. A line with a 4% agreement row and a zero ordinary row used to show
        nothing at all. */
+    /* The chapter file holds the rows as the publisher printed them: an agreement row
+       carries no selector, it carries regime 'preferential' and the agreement in its
+       origin scope. The selector is added later by the store loader, so filtering on it
+       here found nothing and the block stayed hidden. It is also this code's rows only:
+       the chapter file is every line in the chapter. */
+    var thisCode = String(row.national_code || '');
     var inline = (lineRows || []).filter(function (r) {
-      return r && r.selector && r.selector.by === 'origin' && (r.origin_scope || r.scope);
+      if (!r || String(r.national_code || '') !== thisCode) return false;
+      if (r.regime === 'preferential') return true;
+      var scope = r.origin_scope || r.scope;
+      return Boolean(scope) && String(scope) !== 'as-published';
     });
     if (!slugs.length && inline.length) {
       box.hidden = false;
