@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-hans" dir="ltr" data-page="/robotic/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotic surgery: what runs today | Atlas Workbench</title>
+<meta name="description" content="A surgical-robot system in simulation: what is real, what is a stub, and the one page a visitor can show to turn a render into a measurement.">
+<style>
+:root { color-scheme: light dark; --ink:#16181d; --muted:#5b6270; --line:#d8dbe2; --bg:#fbfbf9; --card:#fff; --accent:#1f5f8b; }
+@media (prefers-color-scheme: dark) { :root { --ink:#e8e9ee; --muted:#a2a8b6; --line:#333844; --bg:#14161b; --card:#1b1e25; --accent:#7fb6dd; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+.wrap { max-width:62rem; margin:0 auto; padding:2rem 1.25rem 4rem; }
+a { color:var(--accent); }
+h1 { font-size:clamp(1.7rem,3vw,2.4rem); line-height:1.2; margin:.2rem 0 .6rem; }
+h2 { font-size:1.25rem; margin:2.4rem 0 .6rem; }
+p.lede { font-size:1.08rem; color:var(--muted); max-width:46rem; }
+.back { font-size:.9rem; }
+table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.94rem; }
+th, td { text-align:left; vertical-align:top; padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+thead th { font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+tbody th { font-weight:600; width:15rem; }
+.stub { color:#a3491b; }
+.numbers { display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); margin:1rem 0; }
+figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1rem; }
+figure b { display:block; font-size:1.6rem; line-height:1.1; }
+figure span { color:var(--muted); font-size:.9rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1.1rem 1.2rem; margin:1rem 0; }
+ul { padding-left:1.1rem; }
+.fine { color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="back"><a href="/zh-hans/">Atlas Workbench</a></p>
+<p class="fine" style="margin:.2rem 0 1rem">本页中文版位于 /zh-hans/robotic/，是第八门也是最后一门语言：英文、阿拉伯文、法文、西班牙文、德文、俄文和印地文都已写好。本页随导航一起上线，导航链接只在本页以全部八种语言作答之后才加上，这是整套页面的规则。</p>
+<h1>机器人手术：今天真正运行的是什么</h1>
+<p class="lede">一套在仿真中搭建的手术机器人系统，免费且开放。它让器械穿过穿刺器，逐步运行八个手术病例，在执行每条指令前交由监督器检查，并从相机拍摄的打印靶纸上恢复位姿。本页说明哪些是真的，哪些是占位实现，以及每一项要往前推进需要什么。</p>
+<div class="card">
+  <strong>它不是什么。</strong> 它不是医疗器械，也不作任何临床声明。没有患者，没有组织，没有认证，也没有任何监管机构看过它。下面的数字是仿真和软件结果，每一个都注明了自己的样本。
+</div>
+<h2>已经测量了什么</h2>
+<div class="numbers">
+  <figure><b>62%</b><span>阶段识别准确率，汇总自 40 段 Cholec80 视频的 15,686 个测试帧，模型从未在这些视频上训练。逐视频均值 0.6298，离散度 0.1422。12 月 16 日测得。</span></figure>
+  <figure><b>0.2209</b><span>在两段留出的腹腔镜视频（13 类）上的分割 mIoU。其像素准确率为 0.41，低于处处预测背景的 0.85，这是读它的诚实方式。12 月 16 日测得。</span></figure>
+  <figure><b>32/40</b><span>一个学到的方块搬运策略，在它从未见过的留出回合上评分，并在单独的验证块上选出。随附权重在同一块上得 35/40。仿真，单器械，无组织。</span></figure>
+  <figure><b>20/20</b><span>一个脚本化专家在两个物理引擎中解同一搬运任务，穿刺器约束保持在 8e-15 毫米。这说明控制通路有效；对手术本身它什么也没说。</span></figure>
+</div>
+<h2>相机标定：用渲染出来或显示在屏幕上的标定板，而不是打印的</h2>
+<p>打印靶纸是错误的依赖：打印机的缩放会移动纸面上的每一毫米，所以它的照片同样在测量打印机，而不只是相机。现在标定以两种不需要任何实物部件的方式取得标定板。在仿真中，标定板通过相机模型本身渲染进场景，包含光线与径向畸变，这是精确的真值。对真实相机，同一图案显示在手机或平板屏幕上，它比打印件更平整、边界更清晰。</p>
+<div class="numbers">
+  <figure><b>900.00</b><span>由渲染进场景的标定板精确角点恢复的焦距，对照指令值 900：误差 0.0000%，RMS 0。在渲染帧上测得，不是照片。</span></figure>
+  <figure><b>903.74</b><span>在同一渲染标定板上检测质心恢复的焦距：+0.42%，RMS 0.122 px。指令标定点经恢复的相机落点平均 0.162 毫米、最大 0.308 毫米。在渲染帧上测得。</span></figure>
+  <figure><b>1049.31</b><span>屏幕路线，在图案显示于屏幕上的四个渲染帧上，对照 1050：-0.07%，RMS 0.110 px。在渲染帧上测得。</span></figure>
+  <figure><b>903.21</b><span>同一路线，加上对显示屏像素网格的仿真，也就是产生摩尔纹的那种排布，对照 900：+0.36%，RMS 0.088 px，每帧在 24 个方格中找到 19 至 24 个。在渲染帧上测得。</span></figure>
+</div>
+<p><b>尚未测量什么。</b> 没有拍过任何真实显示屏，也没有标定过任何真实相机：上面每一个数字都来自渲染帧。这一步是三张照片加一次尺子读数：把图案显示在手机上，用尺子量一次它的宽度，在不同倾角拍三张，它需要一个拿相机的人，而不是更多代码。卷帘快门、自动曝光、JPEG 压缩和手持抖动都尚未测量。</p>
+<p class="fine">方法遵循 Zhang, <i>A flexible new technique for camera calibration</i> (2000)；Ozguner et al. (2020) 用于这里对照的 da Vinci 相机-机械臂手眼结果，硬件上 0.37 px 残差与 2.1 毫米 RMS；以及 <i>Sensors</i> 17(4):685 关于显示在屏幕上的标定图案。</p>
+<h2>打印靶纸，拍下它，得到一个数字</h2>
+<p>感知通路已经建好，但只在渲染帧上运行过。一块显示图案的屏幕加一张手机照片就能把它变成真实测量，那是下一个里程碑：放在蓝色方框中央的红点，正确读数是 <b>82.0, 30.0 毫米</b>，所以第一张真实照片给出的将是实测误差，而不是一个声明。</p>
+<ul>
+  <li><a href="/robotic/phantom-target-120x90mm.pdf">下载靶纸（PDF，A4）</a>，如果你想要纸质。这不是必须的：把同一图案显示在屏幕上，才是标定所围绕的路线。如果打印，请按 100% 比例打印，不要适应页面；缩放过的打印会让毫米检查失去意义。</li>
+  <li>用尺子检查 100 毫米那条线。如果不是 100 毫米，重新打印。</li>
+  <li>在蓝色方框中央点一个小红点，从正上方拍下整张纸，读数就变成一个数字。</li>
+</ul>
+<p class="fine">靶纸在 A4 页面内为 120 x 90 毫米，带四个角标、一条方向条和一条 100 毫米刻度线。读取它的命令是 <code>python -m robotic_surgery photo --image &lt;file&gt;</code>。</p>
+<h2>哪些是真的，哪些是占位</h2>
+<p>每个子系统一行：它今天做什么，跑在真实输入上还是占位，以及唯一能把它推向真实的那件事。</p>
+<table>
+  <thead><tr><th scope="col">子系统</th><th scope="col">今天做什么</th><th scope="col">真实输入或占位</th><th scope="col">什么能把它推向真实</th></tr></thead>
+  <tbody>
+        <tr><th scope="row">运动学与机器人模型</th><td>7 自由度、受穿刺器约束机械臂的正逆运动学；远心点保持在约 1e-14 毫米</td><td>真实数学，无硬件</td><td>一条可指令的实体机械臂</td></tr>
+        <tr><th scope="row">器械</th><td>目录、装载与卸载、一次性器械拒绝、能量与转速上限、无菌计账</td><td>真实逻辑，模型化器械</td><td>一台带驱动器的器械</td></tr>
+        <tr><th scope="row">轨迹</th><td>遵守速度限制的关节与笛卡尔规划，并拒绝不可达目标</td><td>基于仿真动力学的真实规划器</td><td>带真实时序的硬件执行</td></tr>
+        <tr><th scope="row">监督器与夹具</th><td>依据禁区、力与速度限制及联锁，对每条指令授权、限幅或拒绝</td><td>基于建模几何的真实逻辑</td><td>实体机械臂上的力与力矩传感</td></tr>
+        <tr><th scope="row">流程引擎，8 个包</th><td>八个病例作为带检查点的步骤序列</td><td>真实时序编排，无组织</td><td>一位外科医生拿一个包对照真实手术</td></tr>
+        <tr><th scope="row">患者模型</th><td>线性刚度的球体、罚函数弹簧接触、无动力学驱动</td><td>占位，并且说明了这一点</td><td>可变形组织模型，需要 GPU 或大型源码构建</td></tr>
+        <tr><th scope="row">遥操作</th><td>运动缩放的主从映射、离合器、one-euro 抖动滤波</td><td>真实算法，无主手设备</td><td>真实主控台或力反馈设备</td></tr>
+        <tr><th scope="row">硬件抽象</th><td>后端接口、仿真后端、CRC 帧串口协议、回环链路</td><td>真实代码，所有测试跑仿真后端</td><td>一条连接真实控制器的串口链路</td></tr>
+        <tr><th scope="row">感知与跟踪</th><td>从图像恢复打印靶纸的位姿：单应、针尖投影、带通俗拒绝语的质量门、径向畸变拟合</td><td>真实算法；至今输入是渲染靶纸加一张渲染的 JPEG</td><td>一张用手机拍的打印靶纸照片</td></tr>
+        <tr><th scope="row">畸变校正</th><td>拟合径向系数并校正位姿；在校正前拒绝畸变帧</td><td>在合成桶形畸变上的真实算法</td><td>同一张照片</td></tr>
+        <tr><th scope="row">验证套件</th><td>故障注入、长时间运行、日志回放、哈希链完整性；仓库内有三份病例日志</td><td>真实，针对仿真的患者侧</td><td>同一套件加上硬件在环</td></tr>
+        <tr><th scope="row">控制台</th><td>针对实时仿真病例的 HTTP 仪表盘</td><td>真实界面，仿真病例</td><td>把它接到硬件会话上</td></tr>
+        <tr><th scope="row">渲染与体模</th><td>确定性的病例视图和可打印的 120 x 90 毫米靶纸</td><td>合成场景的真实渲染</td><td>无；它的工作已经完成</td></tr>
+        <tr><th scope="row">仓库内学习管线</th><td>模拟数据源、最近邻策略、模板规划器，无优化</td><td>占位</td><td>把真实训练检查点接入它的接口</td></tr>
+        <tr><th scope="row">训练脚本</th><td>在 CholecSeg8k、Kvasir 和牙科 X 光片上训练 U-Net 分割；在 Cholec80 上训练阶段模型</td><td>在真实数据上的真实训练，在本运行时之外的免费 Kaggle GPU 上运行</td><td>带缝合标注的语料；我们找到的那段视频有 392 GB，因存储放弃，另一个需要签署申请表单</td></tr>
+        <tr><th scope="row">离线 int8 推理</th><td>NumPy 前向计算，不用框架，带一个在模型打开套接字时失败的守卫</td><td>真实代码；权重存放在私有仓库</td><td>连同哈希一起公开权重</td></tr>
+        <tr><th scope="row">腹腔镜仿真器</th><td>在 PyBullet 和 MuJoCo 中用脚本专家和学习策略做方块搬运</td><td>CPU 上的真实物理，仍是仿真</td><td>可变形组织和两件器械；需要 GPU 或大型源码构建</td></tr>
+        <tr><th scope="row">灵巧度基准</th><td>触觉记录模式与确定性试验指标</td><td>参考实现，无传感器数据</td><td>真实的触觉传感器记录</td></tr>
+  </tbody>
+</table>
+<p class="fine">有两行被这个项目今晚买不到也签不下的东西挡住：语料没有缝合标注，可变形组织模型需要算力。把这一点说出来是表格的一部分。</p>
+<h2>阅读这项工作</h2>
+<ul>
+  <li>仓库：github.com/minagayid/robotic-surgery，存放代码、测试和证据页面。这里不链接它，因为本站的整包检查只允许链接到页面所引用的登记处。</li>
+  <li>子系统状态：该仓库中的 docs/SUBSYSTEM_STATUS.md，就是上面的表格连同它的理由。</li>
+  <li>证据规则：同一仓库中的 docs/EVIDENCE_RULES.md，是这个项目在发现三项无法重现的说法后写下的五条规则。</li>
+</ul>
+<footer class="site"><p class="fine">Working tool by Mina Gayid. Not affiliated with any government body or device manufacturer. No clinical claim, no diagnosis, no treatment, no patient data.</p></footer>
+</div>
+</body>
+</html>
