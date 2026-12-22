@@ -32,14 +32,23 @@ jobs:
           set -euo pipefail
           curl -fsS "https://atlasworkbench.pages.dev/version.json?cb=$RANDOM" -o served.json
           cat served.json
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          # A step cannot read its own outputs: the ${{ }} form is expanded before the step runs,
+          # so checking it here would always see an empty string and fail the job for the wrong
+          # reason. Read into shell variables, check those, then publish them as outputs.
+          python3 - > served.env <<'PY'
           import json
           d = json.load(open('served.json'))
-          print('commit=' + str(d.get('commit', '')))
-          print('bundle=' + str(d.get('bundle', '')))
-          print('build=' + str(d.get('build', '')))
+          for key in ('commit', 'bundle', 'build'):
+              print('%s=%s' % (key.upper(), d.get(key, '')))
           PY
-          test -n "${{ steps.served.outputs.commit }}" || { echo "::error::the served version.json names no commit"; exit 1; }
+          cat served.env
+          . ./served.env
+          test -n "$COMMIT" || { echo "::error::the served version.json names no commit"; exit 1; }
+          {
+            echo "commit=$COMMIT"
+            echo "bundle=$BUNDLE"
+            echo "build=$BUILD"
+          } >> "$GITHUB_OUTPUT"
       - name: Check out the commit the site names
         run: |
           set -euo pipefail
