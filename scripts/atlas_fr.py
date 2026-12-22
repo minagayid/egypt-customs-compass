@@ -968,3 +968,5 @@ I18N['innovator'].update(dict(iv_read_unknown='pas de texte sur cette fiche ; la
 I18N['innovator'].update(dict(cc_not_sent='{n} des notices cochées n’ont pas été envoyées : {list}. Il manque à chacune un DOI ou un numéro arXiv, ou le texte que cette page peut lire.'))
 
 I18N['innovator'].update(dict(cc_not_sent_one='Une des notices cochées n’a pas été envoyée : {list}. Il lui manque un DOI ou un numéro arXiv, ou le texte que cette page peut lire.', cc_not_sent_other='{n} des notices cochées n’ont pas été envoyées : {list}. Il manque à chacune un DOI ou un numéro arXiv, ou le texte que cette page peut lire.'))
+
+I18N['innovator'].update(dict(cc_ready_read='{n} concepts, construits à partir des notices qui ont été lues.'))

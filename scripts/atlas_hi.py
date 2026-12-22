@@ -968,3 +968,5 @@ I18N['innovator'].update(dict(iv_read_unknown='इस कार्ड पर ट
 I18N['innovator'].update(dict(cc_not_sent='चुने गए {n} रिकॉर्ड नहीं भेजे गए: {list}। हर एक में DOI या arXiv संख्या, या वह टेक्स्ट नहीं है जो यह पृष्ठ पढ़ सकता है।'))
 
 I18N['innovator'].update(dict(cc_not_sent_one='चुना गया 1 रिकॉर्ड नहीं भेजा गया: {list}। उसमें DOI या arXiv संख्या, या वह टेक्स्ट नहीं है जो यह पृष्ठ पढ़ सकता है।', cc_not_sent_other='चुने गए {n} रिकॉर्ड नहीं भेजे गए: {list}। हर एक में DOI या arXiv संख्या, या वह टेक्स्ट नहीं है जो यह पृष्ठ पढ़ सकता है।'))
+
+I18N['innovator'].update(dict(cc_ready_read='वास्तव में पढ़े गए रिकॉर्डों से {n} अवधारणाएँ।'))

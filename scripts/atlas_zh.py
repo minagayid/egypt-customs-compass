@@ -968,3 +968,5 @@ I18N['innovator'].update(dict(iv_read_unknown='卡片上没有文本；开放副
 I18N['innovator'].update(dict(cc_not_sent='勾选的记录中有 {n} 条没有发送：{list}。它们或缺少 DOI / arXiv 编号，或缺少本页能读取的文本。'))
 
 I18N['innovator'].update(dict(cc_not_sent_one='勾选的记录中有 1 条没有发送：{list}。它缺少 DOI / arXiv 编号，或缺少本页能读取的文本。', cc_not_sent_other='勾选的记录中有 {n} 条没有发送：{list}。它们缺少 DOI / arXiv 编号，或缺少本页能读取的文本。'))
+
+I18N['innovator'].update(dict(cc_ready_read='基于实际读取的记录，得到 {n} 个概念。'))

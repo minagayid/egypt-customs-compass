@@ -3013,6 +3013,11 @@ I18N['innovator']['en'].update(dict(cc_not_sent_one='One of the ticked records w
 
 I18N['innovator']['ar'].update(dict(cc_not_sent_one='سجل واحد من اللي علّمت عليه ماتبعتش: {list}. ناقصه رقم DOI أو arXiv، أو النص اللي الصفحة دي تقدر تقراه.', cc_not_sent_other='{n} من السجلات اللي علّمت عليها ماتبعتتش: {list}. كل واحد فيهم ناقصه رقم DOI أو arXiv، أو النص اللي الصفحة دي تقدر تقراه.'))
 
+
+I18N['innovator']['en'].update(dict(cc_ready_read='{n} concepts, built from the records that were read.'))
+
+I18N['innovator']['ar'].update(dict(cc_ready_read='{n} أفكار، مبنية على السجلات اللي اتقرت فعلاً.'))
+
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
 for _code in LANGS:

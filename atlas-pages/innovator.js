@@ -1687,7 +1687,12 @@
            everything ticked was used, which is the confusion the badge was meant to
            end. */
         var notSent = studioSelection().excluded;
-        say(ccStatus, fmt(L('cc_ready', '{n} concepts, built from the ticked prior art.'), { n: (data.concepts || []).length }) +
+        /* "Built from the ticked prior art" is not true when some ticks were never
+           sent; the sentence says what was actually read instead. */
+        var readyKey = notSent.length ? 'cc_ready_read' : 'cc_ready';
+        var readyDefault = notSent.length ? '{n} concepts, built from the records that were read.'
+          : '{n} concepts, built from the ticked prior art.';
+        say(ccStatus, fmt(L(readyKey, readyDefault), { n: (data.concepts || []).length }) +
           ' · ' + fmt(L('cc_secs', '{n}s'), { n: secs }) +
           (notSent.length ? ' ' + fmt(LN('cc_not_sent', notSent.length, '{n} of the ticked records were not sent: {list}. Each one lacks a DOI or arXiv number, or the text this page can read.'),
             { n: notSent.length, list: notSent.slice(0, 4).join('; ') }) : ''), 'ok');
