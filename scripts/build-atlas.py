@@ -618,16 +618,25 @@ for _name, _data in sorted(_entries):
     _bundle.update(_data)
 _stamp = json.loads(dict(_entries)['version.json'].decode('utf-8'))
 _stamp['bundle'] = _bundle.hexdigest()[:8]
-# Who made it and when, readable from the served URL. The QA pass could not close the
-# committer-identity row because it has no repository access and the repository is not public:
-# a commit is the one fact about a deploy that could not be read without being let in.
+# Which agent published this, and when, readable from the served URL. The QA pass could not
+# close the committer-identity row because it has no repository access and the repository is not
+# public: a commit is the one fact about a deploy that could not be read without being let in.
+#
+# It is deliberately not the commit's committer under a neutral name. The first version of this
+# field did that and printed "Atlas agent <agent@atlasworkbench.pages.dev>" for every deploy,
+# because that shared identity is what most commits carry: a field that looks like an answer and
+# is not one, which is worse than no field. The deploying agent is the one whose push the deploy
+# is publishing, so take the agent id from the commit's committer and, when there is none, say
+# so in the value rather than dressing a shared name up as an identity.
 def _git(*args):
     try:
         return subprocess.run(['git'] + list(args), cwd=str(root), capture_output=True,
                               text=True, timeout=10).stdout.strip()
     except Exception:
         return ''
-_stamp['committer'] = _git('show', '-s', '--format=%cn <%ce>', 'HEAD') or 'unknown'
+_committer = _git('show', '-s', '--format=%cn <%ce>', 'HEAD')
+_agent = re.search(r'agent-[0-9A-HJKMNP-TV-Z]{26}', _committer or '')
+_stamp['deployed_by'] = _agent.group(0) if _agent else 'unattributed (%s)' % (_committer or 'unknown committer')
 _stamp['committed_at'] = _git('show', '-s', '--format=%cI', 'HEAD') or 'unknown'
 _fd, _tmp = tempfile.mkstemp(suffix='.zip')
 os.close(_fd)
