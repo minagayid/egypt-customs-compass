@@ -2966,8 +2966,15 @@
        the same lookup the separate search box used - same list, same status, same keyboard-free
        path - so folding the two boxes together did not change what a code does, only where it is
        typed. Four digits is the shortest thing a reader can type and still mean a heading. */
-    var digitsOnly = String(text).replace(/[^0-9]/g, '');
-    if (digitsOnly && digitsOnly === String(text).replace(/[\s-]/g, '') && digitsOnly.length >= 4 && digitsOnly.length <= 10) {
+    /* A code typed in Arabic-Indic digits is the same code. Before this it was stripped
+       to nothing by the ASCII test and fell through to the description path, so a
+       reader who typed ٨٧٠٢٢٠٠٠١٠ was told their code "was read as a product". The
+       digits are normalised first, and only then tested. */
+    var asciiText = String(text)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+    var digitsOnly = asciiText.replace(/[^0-9]/g, '');
+    if (digitsOnly && digitsOnly === asciiText.replace(/[\s-]/g, '') && digitsOnly.length >= 4 && digitsOnly.length <= 10) {
       /* The card below is filled by the lookup itself, so nothing is hidden here: hiding the
          answer card would hide the card the code is about to fill. */
       if (search) search.value = digitsOnly;
@@ -2978,12 +2985,14 @@
          sentence, and the value travels with it, so that is the door it goes through. */
       var codeAmounts = String(mode).toUpperCase() === 'EG' ? askAmounts() : { ok: true, value: {} };
       if (codeAmounts.ok && (Number(codeAmounts.value.invoice) > 0 || stamp)) {
-        if (repriceGate && repriceGate === stamp) repriceGate = null;
         if (askBox) askBox.hidden = false;
         askSay(L('ask_reading', 'Reading it\u2026'), 'reading');
         var cseq = ++askSeq;
         var cmarket = marketGen;
-        askPost({ input: digitsOnly, kind: 'code', jurisdiction: mode, value: codeAmounts.value }, cseq, null, cmarket);
+        /* The stamp is passed on, not dropped. It is what tells askPost that this answer
+           must be for the line the card has settled; handing the guard a null let any
+           answer through, which is a guard that is not guarding. */
+        askPost({ input: digitsOnly, kind: 'code', jurisdiction: mode, value: codeAmounts.value }, cseq, stamp || null, cmarket);
         return;
       }
       lookupStore(true);
@@ -3128,7 +3137,10 @@
       /* The newest question wins. A slower, older answer used to land last and
          put a stale number under a newer one. */
       if (seq !== askSeq || startedMarket !== marketGen) return;
-      if (stamp && stamp.row !== selected) {
+      /* A stamp with no line on it is not a stamp. Comparing a null row against a null
+         selected line passes, which is how a re-price could price a line that was no
+         longer on the page. */
+      if (stamp && (!stamp.row || stamp.row !== selected)) {
         repriceGate = null; syncActions(); askSay('', ''); return;
       }
       if (j && j.ok) {

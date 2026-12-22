@@ -402,10 +402,14 @@ def demo_customs(t, lang):
         <select id="cc-cur"></select>
       </div>
       <p class="sub" id="cc-fx" aria-live="polite" hidden style="margin:0 0 14px"></p>
+      <!-- type=text, not type=number: a number input refuses Arabic-Indic digits, so ١٠٠٠
+           reached the script as an empty string and the amount vanished. The page's own
+           parser normalises ٠-٩ and ۰-۹, and rejects anything it cannot read with the
+           same sentence in both cases; inputmode keeps the numeric keypad on a phone. -->
       <div class="row three">
-        <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="number" inputmode="decimal" min="0" step="0.01" aria-label="{t['inv']}"></div>
-        <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="number" inputmode="decimal" min="0" step="0.01" aria-label="{t['frt']}"></div>
-        <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="number" inputmode="decimal" min="0" step="0.01" aria-label="{t['ins']}"></div>
+        <div class="field"><label for="cc-inv">{t['inv']}</label><input id="cc-inv" type="text" inputmode="decimal" autocomplete="off" aria-label="{t['inv']}"></div>
+        <div class="field"><label for="cc-frt">{t['frt']}</label><input id="cc-frt" type="text" inputmode="decimal" autocomplete="off" aria-label="{t['frt']}"></div>
+        <div class="field"><label for="cc-ins">{t['ins']}</label><input id="cc-ins" type="text" inputmode="decimal" autocomplete="off" aria-label="{t['ins']}"></div>
       </div>
       <div class="out" id="cc-value" hidden>
         <h4>{t['v_cif']}</h4>
