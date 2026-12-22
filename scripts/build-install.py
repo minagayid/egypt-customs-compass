@@ -44,6 +44,11 @@ def destination(slug,lang):
         return "https://minagayid-procad-tooth-shape-research.static.hf.space/?lang=" + lang
     if slug == "customs":
         return "/customs/" if lang=="ar" else f"/customs/demo/{lang}/"
+    if slug == "dentaloop":
+        # DentaLoop has no /demo/ route: the tool is the lab, one page per language. Pointing the
+        # install page at /dentaloop/demo/ made the bundle check fail on a dead link, which is how
+        # this was found on the first run that tried to publish the APK.
+        return ("/" + lang if lang != "en" else "") + "/dentaloop/lab/"
     return f"/{slug}/demo/?lang={code}"
 
 def make_install_assets(base, publish_apk=False, version='0'):
