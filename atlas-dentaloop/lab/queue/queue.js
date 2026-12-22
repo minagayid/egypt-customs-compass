@@ -26,10 +26,21 @@
   function when(iso) { try { return new Date(iso).toISOString().slice(0, 16).replace('T', ' '); } catch (e) { return iso; } }
   function size(b) { return b < 1024 ? b + ' B' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'; }
 
+  // The word for "language" in the page's own language. The header ships
+  // aria-label="Language" in English on every queue page, and the chip below is then filled
+  // with the language's own name, so the name a screen reader reads did not contain the words
+  // on screen - WCAG 2.5.3, and axe flags the control in every language that has this page.
+  var LANG_WORD = { en: 'Language', ar: 'اللغة', es: 'Idioma', de: 'Sprache', fr: 'Langue', ru: 'Язык', hi: 'भाषा', 'zh-hans': '语言' };
+
   // The language chip shows the language the page is in, and the list marks it.
   (function () {
     var chip = document.querySelector('.langs summary span');
     if (chip && LANG_NAME[lang]) chip.textContent = LANG_NAME[lang];
+    var sum = document.querySelector('.langs summary');
+    if (sum && LANG_NAME[lang]) {
+      sum.setAttribute('aria-label',
+        (LANG_WORD[lang] || LANG_WORD.en) + (lang === 'zh-hans' ? '：' : ': ') + LANG_NAME[lang]);
+    }
     var here = location.pathname;
     Array.prototype.forEach.call(document.querySelectorAll('.langs-list a'), function (a) {
       if (a.getAttribute('href') === here) { a.setAttribute('aria-current', 'true'); }
