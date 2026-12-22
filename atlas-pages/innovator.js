@@ -15,6 +15,8 @@
   var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   var q = document.getElementById('iv-q');
+  /* Assigned when the public-patents panel is built; repainted after each search. */
+  var paintPatentLinks = null;
   /* The three example chips are a starting point, and after a search they sit
      directly under "Searched for: ..." with nothing between them, so read top to
      bottom they look like the words the page took from the query. They are hidden
@@ -364,6 +366,7 @@
       lines.push('<li data-state="note">' + esc(evidenceWords[2]) + '</li>');
     }
     srcEl.innerHTML = lines.join('');
+    if (paintPatentLinks) paintPatentLinks((lastParams && lastParams.q) || '');
   }
 
   if (srcEl) {
@@ -387,26 +390,36 @@
     epTitle.textContent = epCopy[0];
     epIntro.textContent = epCopy[1];
     var epLinks = document.createElement('ul');
-    /* The query the person already typed travels in the URL they click. Their own
-       browser opens the register, so nothing here calls a patent register: this is
-       a link, not a search. No count, title or preview is printed, because none was
-       fetched; a number on this page would be invented. Three registers were checked
-       to take a query in the URL on 22 December 2026: Google Patents, Espacenet and
-       The Lens. PATENTSCOPE was not, so it is not offered with a query. */
-    var epTopic = (typeof lastParams !== 'undefined' && lastParams && lastParams.q) || '';
-    var epQuery = epTopic ? '?q=' + encodeURIComponent(epTopic) : '';
+    var epAnchors = [];
     [
-      ['https://patents.google.com/' + epQuery, 'Google Patents'],
-      ['https://worldwide.espacenet.com/patent/search' + epQuery, 'Espacenet'],
-      ['https://www.lens.org/lens/search/patent/list' + epQuery, 'The Lens'],
+      ['https://patents.google.com/', 'Google Patents'],
+      ['https://worldwide.espacenet.com/patent/search', 'Espacenet'],
+      ['https://www.lens.org/lens/search/patent/list', 'The Lens'],
     ].forEach(function (link) {
       var item = document.createElement('li'), anchor = document.createElement('a');
       anchor.href = link[0]; anchor.rel = 'noopener noreferrer'; anchor.target = '_blank';
-      anchor.textContent = epTopic ? epCopy[2].replace('{name}', link[1]) : link[1];
+      anchor.textContent = link[1];
+      epAnchors.push([anchor, link[0], link[1]]);
       item.append(anchor); epLinks.append(item);
     });
     epPanel.append(epTitle, epIntro, epLinks);
     srcEl.before(epPanel);
+    /* The query the person typed travels in the URL they click. Their own browser
+       opens the register, so nothing here calls a patent register: this is a link,
+       not a search. No count, title or preview is printed, because none was
+       fetched; a number on this page would be invented. Three registers were
+       checked to take a query in the URL on 22 December 2026: Google Patents,
+       Espacenet and The Lens. PATENTSCOPE redirected to its plain form, so it is
+       not offered with a query. The panel is built once and repainted on each
+       search, because it is created before any query exists. */
+    paintPatentLinks = function (topic) {
+      var q = topic ? '?q=' + encodeURIComponent(topic) : '';
+      epAnchors.forEach(function (a) {
+        a[0].href = a[1] + q;
+        a[0].textContent = topic ? epCopy[2].replace('{name}', a[2]) : a[2];
+      });
+    };
+    /* end of the public-patents panel */
   }
 
   function renderResults() {

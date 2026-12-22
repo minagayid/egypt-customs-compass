@@ -4,11 +4,12 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 test('manual patent providers carry the typed query and show no number we did not fetch',()=>{
- const s=read('atlas-pages/innovator.js'),start=s.indexOf('    var EP = {'),end=s.indexOf('    srcEl.before(epPanel);',start);
- const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)}});
+ const s=read('atlas-pages/innovator.js'),start=s.indexOf('    var EP = {'),end=s.indexOf('    /* end of the public-patents panel */',start);
+ const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)},before(node){this.children.push(node)}});
  const topic='solar panel cleaning brush',enc=encodeURIComponent(topic);
- const ctx={document:{documentElement:{lang:'ar'},createElement:element}, lastParams:{q:topic}};
+ const ctx={document:{documentElement:{lang:'ar'},createElement:element},srcEl:element('div')};
  runInNewContext(s.slice(start,end),ctx);
+ ctx.paintPatentLinks(topic);
  const links=ctx.epPanel.children[2].children.map(n=>n.children[0]);
  /* The person's own browser opens the register, so the query travels in the link. */
  assert.deepEqual(links.map(x=>x.href),[
@@ -25,13 +26,13 @@ test('manual patent providers carry the typed query and show no number we did no
  assert(links.every(x=>!/\d/.test(x.textContent)));
 });
 test('before a search the same links open the registers without a query and leak no placeholder',()=>{
- const s=read('atlas-pages/innovator.js'),start=s.indexOf('    var EP = {'),end=s.indexOf('    srcEl.before(epPanel);',start);
- const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)}});
- const ctx={document:{documentElement:{lang:'en'},createElement:element}};
+ const s=read('atlas-pages/innovator.js'),start=s.indexOf('    var EP = {'),end=s.indexOf('    /* end of the public-patents panel */',start);
+ const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)},before(node){this.children.push(node)}});
+ const ctx={document:{documentElement:{lang:'en'},createElement:element},srcEl:element('div')};
  runInNewContext(s.slice(start,end),ctx);
+ ctx.paintPatentLinks('');
  const links=ctx.epPanel.children[2].children.map(n=>n.children[0]);
  assert.deepEqual(links.map(x=>x.href),['https://patents.google.com/','https://worldwide.espacenet.com/patent/search','https://www.lens.org/lens/search/patent/list']);
- assert(links.every(x=>!x.href.includes('?')));
  assert(links.every(x=>!/\{name\}/.test(x.textContent)&&x.textContent.length>2));
 });
 test('both STL reports explicitly exclude intersections and implementation leaves that limit visible',()=>{
