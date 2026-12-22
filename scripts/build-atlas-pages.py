@@ -888,9 +888,8 @@ LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 # Cloudflare Web Analytics. The site was created with auto_install false, so Cloudflare injects
 # nothing: this snippet is the only way the beacon reaches a page, and it reaches a page only by
 # being named here. The rule is exact match on the served path - no wildcard, no prefix - so a
-# route added later cannot inherit the beacon by accident. The count is 59 and the two robotic
-# pages are in it by the owner's decision of 22 December 12:50; the beacon spec written before
-# that decision says they are out, and this list is the later word.
+# route added later cannot inherit the beacon by accident. The count is 57: the two robotic pages
+# came out on 22 December when the page was unpublished, which is the same owner's later word.
 # Out on purpose, and they exist: the clinician app and clinic, the visit checklist, the lab and
 # anatomy pages in every language, /procad/scan/, and the six account screens in English and
 # Arabic. The other locale account routes are 404, not pages, so they are not listed at all.
@@ -903,17 +902,16 @@ BEACON_TOKEN = '9cc18a32d0e340ff85e0e9d86bc487ee'
 BEACON_SNIPPET = (
     '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
     "data-cf-beacon='{\"token\":\"" + BEACON_TOKEN + "\"}'></script>")
-BEACON_PATHS = frozenset(['/', '/sources/', '/robotic/', '/ar/robotic/',
+BEACON_PATHS = frozenset(['/', '/sources/',
     # The hub in each language is the hub: the list that named the hub once named the
     # English one, and a German reader landing on /de/ was not counted. Added 22 December
     # after the QA pass found /ar/ carrying no beacon.
     '/ar/', '/de/', '/es/', '/fr/', '/hi/', '/ru/', '/zh-hans/', '/innovator/', '/genopedia/', '/homzdoctor/', '/procad/', '/customs/', '/dentaloop/', '/ar/innovator/', '/ar/genopedia/', '/ar/homzdoctor/', '/ar/procad/', '/ar/customs/', '/ar/dentaloop/', '/de/innovator/', '/de/genopedia/', '/de/homzdoctor/', '/de/procad/', '/de/customs/', '/de/dentaloop/', '/es/innovator/', '/es/genopedia/', '/es/homzdoctor/', '/es/procad/', '/es/customs/', '/es/dentaloop/', '/fr/innovator/', '/fr/genopedia/', '/fr/homzdoctor/', '/fr/procad/', '/fr/customs/', '/fr/dentaloop/', '/hi/innovator/', '/hi/genopedia/', '/hi/homzdoctor/', '/hi/procad/', '/hi/customs/', '/hi/dentaloop/', '/ru/innovator/', '/ru/genopedia/', '/ru/homzdoctor/', '/ru/procad/', '/ru/customs/', '/ru/dentaloop/', '/zh-hans/innovator/', '/zh-hans/genopedia/', '/zh-hans/homzdoctor/', '/zh-hans/procad/', '/zh-hans/customs/', '/zh-hans/dentaloop/'])
 
-# Ten of the 52 are written by build-atlas.py from committed static trees, not here: the eight
-# DentaLoop landings and the two robotic pages. They are named once, so the count in one place
-# still adds up to 52, and build-atlas.py asserts it delivered the beacon to each of them.
+# Eight of the 57 are written by build-atlas.py from committed static trees, not here: the eight
+# DentaLoop landings. They are named once, so the count in one place still adds up, and
+# build-atlas.py asserts it delivered the beacon to each of them.
 BEACON_STATIC = frozenset(
-    ['/robotic/', '/ar/robotic/'] +
     ['%sdentaloop/' % p for p in ('/', '/ar/', '/de/', '/es/', '/fr/', '/hi/', '/ru/', '/zh-hans/')])
 
 
@@ -983,7 +981,7 @@ def nav_items(lang):
     # DentaLoop is a committed shell rather than a generated project, so it is not in
     # PROJECTS; it belongs in the navigation all the same, in every language.
     items.append((pre + '/dentaloop/', 'DentaLoop', None))
-    items.append((pre + '/robotic/', ROBOTIC_LABEL[lang], None))
+    # Robotic surgery is off the navigation while it is unpublished (22 December, his call).
     items.append((pre + '/sources/', NAV[lang]['sources'], None))
     return items
 

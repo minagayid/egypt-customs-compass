@@ -348,20 +348,11 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         else:
             z.write(path, name)
 
-    # Robotic surgery: a committed page, no generator, so it says what it says.
-    # It is the project's own status table plus the one thing a visitor can do
-    # tonight: print the target sheet and photograph it.
-    robotic = root / 'atlas-robotic'
-    assert robotic.is_dir()
-    for path in sorted(robotic.rglob('*')):
-        if not path.is_file() or path.name in ('README.md', 'page-shell.html', 'copy.json'):
-            continue   # the shell and the copy file are the page's source, not pages
-        rel = str(path.relative_to(robotic))
-        first, _, rest = rel.partition('/')
-        if first in LANG_CODES and rest:
-            z.write(path, first + '/robotic/' + rest)   # a locale lives where every other locale lives
-        else:
-            z.write(path, 'robotic/' + rel)
+    # Robotic surgery is NOT published. Mina saw the page and said "أيوة شيله" on 22 December, so
+    # it is off the site: no page, no navigation entry, no sitemap line, no beacon. The source tree
+    # stays in the repository (atlas-robotic/, its copy.json and the calibration work under
+    # atlas-robotic/ and the project's own tests), so bringing it back is one commit rather than a
+    # rebuild. Deleting the work is not what he asked for; unpublishing it is.
 
     # Denta Loop shell: a route he can open while the rest is built. Committed
     # HTML, no scripts, and it says in both languages that nothing runs yet.
