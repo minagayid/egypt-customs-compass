@@ -28,7 +28,7 @@ test('the document header is read for the fields the page shows', () => {
   assert.equal(rec.publication, 'EP4369598A1');
   assert.equal(rec.date, '2024-05-15');
   assert.equal(rec.title, 'APPARATUS FOR AUTOMATICALLY CLEANING SOLAR CELL PANEL', 'the English title, not the first one');
-  assert.match(rec.applicant, /Green Woojeon/);
+  assert.equal(rec.applicant, 'Green Woojeon Co., Ltd.', 'the name, not the address and codes beside it');
   assert.equal(parseDocument('<html>not a document</html>'), null);
   assert.equal(parseDocument(XML.replace(/<B542>[^<]*<\/B542>/g, '')), null, 'no title in any language is not a record');
 });

@@ -51,7 +51,11 @@ export function parseDocument(xml) {
   const date = attr('date-publ');
   const number = attr('doc-number');
   const kind = attr('kind');
-  const applicant = tagText(xml, 'B710').replace(/\s+/g, ' ').trim();
+  /* The applicant block holds a name, an internal id, a reference and a full
+     postal address. Only the name belongs on the page. */
+  const b710 = tagText(xml, 'B710');
+  const snm = /<snm>([\s\S]*?)<\/snm>/.exec(xml);
+  const applicant = (snm ? snm[1] : b710).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (!number || !title) return null;
   return {
     number,
