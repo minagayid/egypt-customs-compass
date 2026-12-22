@@ -1,0 +1,144 @@
+'use strict';
+/* What leaves the page when someone exports a record.
+   The page's honesty has to travel with the file: every export names the source
+   it came from, when it was read, and the same caveats the page prints. Nothing
+   here adds a fact the page does not already show. */
+
+const UNIPROT = 'https://www.uniprot.org/uniprotkb';
+const RCSB = 'https://www.rcsb.org/structure';
+const ALPHAFOLD = 'https://alphafold.ebi.ac.uk/entry';
+const NCBI = 'https://www.ncbi.nlm.nih.gov/nuccore';
+const ENSEMBL = 'https://www.ensembl.org/Homo_sapiens/Transcript/Summary?t=';
+
+function clean(value) {
+  return typeof value === 'string' ? value : value == null ? '' : String(value);
+}
+
+/* One record, as the three shapes a person can actually send: a FASTA for a
+   sequence tool, a JSON for a script, and a plain text for an email. */
+export function buildRecord(profile, options = {}) {
+  if (!profile || typeof profile !== 'object') return null;
+  const id = clean(profile.id);
+  if (!id) return null;
+  const when = options.now instanceof Date ? options.now : new Date();
+  const retrieved = when.toISOString().replace(/\.\d+Z$/, 'Z');
+  const caveat = clean(options.caveat);
+  const sequence = clean(profile.sequence);
+
+  const pdb = profile.experimental && profile.experimental.status === 'ok' ? {
+    entry: clean(profile.experimental.id),
+    method: Array.isArray(profile.experimental.methods) ? profile.experimental.methods.join(' / ') : null,
+    resolution: Number.isFinite(profile.experimental.resolution) ? profile.experimental.resolution : null,
+    chains: Array.isArray(profile.experimental.chainInfo) ? profile.experimental.chainInfo.length : null,
+    url: profile.experimental.id ? `${RCSB}/${profile.experimental.id}` : null
+  } : null;
+  const predicted = profile.predicted && profile.predicted.status === 'ok' ? {
+    entry: clean(profile.predicted.entry),
+    meanPLDDT: Number.isFinite(profile.predicted.mean) ? Math.round(profile.predicted.mean * 100) / 100 : null,
+    residues: Array.isArray(profile.predicted.points) ? profile.predicted.points.length : null,
+    url: profile.predicted.entry ? `${ALPHAFOLD}/${id}` : null,
+    licence: 'AlphaFold DB (EMBL-EBI / Google DeepMind): CC BY 4.0'
+  } : null;
+  const rna = profile.rna && profile.rna.status === 'ok' ? {
+    refseq: clean(profile.rna.id),
+    length: Number.isFinite(profile.rna.length) ? profile.rna.length : null,
+    codingStart: Number.isFinite(profile.rna.start) ? profile.rna.start : null,
+    codingEnd: Number.isFinite(profile.rna.end) ? profile.rna.end : null,
+    exons: Array.isArray(profile.rna.exons) ? profile.rna.exons.length : null,
+    assembly: profile.rna.genome?.status === 'ok' ? clean(profile.rna.genome.assembly) : null,
+    chromosome: profile.rna.genome?.status === 'ok' ? clean(profile.rna.genome.chromosome) : null,
+    strand: profile.rna.genome?.status === 'ok' ? (profile.rna.genome.strand < 0 ? '-' : '+') : null,
+    url: profile.rna.id ? `${NCBI}/${profile.rna.id}` : null,
+    ensembl: profile.rna.ensembl ? `${ENSEMBL}${clean(profile.rna.ensembl).split('.')[0]}` : null,
+    note: 'This is a transcript map, not a measured or predicted 3D RNA fold.'
+  } : null;
+  const entries = Array.isArray(profile.structures?.pdb?.entries) ? profile.structures.pdb.entries.length : null;
+
+  const facts = {
+    accession: id,
+    name: clean(profile.name) || null,
+    genes: Array.isArray(profile.genes) ? profile.genes.map(clean).filter(Boolean) : [],
+    organism: clean(profile.organism) || null,
+    reviewed: profile.reviewed === true ? true : undefined,
+    length: Number.isFinite(profile.length) ? profile.length : null,
+    massDa: Number.isFinite(profile.mass) ? Math.round(profile.mass) : null
+  };
+  Object.keys(facts).forEach(key => facts[key] === undefined && delete facts[key]);
+
+  const record = {
+    format: 'GenoPedia record',
+    formatVersion: 1,
+    retrieved,
+    protein: facts,
+    sequence: sequence ? { length: sequence.length, residues: sequence } : null,
+    structures: {
+      deposited: pdb,
+      predicted,
+      linkedEntries: entries
+    },
+    transcript: rna,
+    sources: {
+      protein: `${UNIPROT}/${id}/entry`,
+      structures: 'RCSB PDB and AlphaFold DB',
+      transcript: rna ? 'NCBI RefSeq, joined to Ensembl for the genomic position' : 'NCBI RefSeq'
+    },
+    caveats: [
+      caveat,
+      'Deposited structures can contain mutations, extra chains or missing residues; check the linked PDB entry before comparing with the canonical sequence.',
+      'The two structure panels are drawn at independent scales and are not aligned.',
+      'An annotation match says a record carries that annotation, not that the protein does that job for a patient.'
+    ].filter(Boolean)
+  };
+
+  const json = `${JSON.stringify(record, null, 2)}\n`;
+
+  const lines = [];
+  lines.push(`GenoPedia record — ${facts.name || id}`);
+  lines.push(`Retrieved ${retrieved} from ${UNIPROT}/${id}/entry`);
+  lines.push('');
+  lines.push(`Accession: ${id}`);
+  if (facts.name) lines.push(`Name: ${facts.name}`);
+  if (facts.genes.length) lines.push(`Gene: ${facts.genes.join(', ')}`);
+  if (facts.organism) lines.push(`Organism: ${facts.organism}`);
+  if (facts.length) lines.push(`Length: ${facts.length} aa`);
+  if (facts.massDa) lines.push(`Mass: ${facts.massDa} Da`);
+  if (sequence) lines.push(`Sequence: ${sequence.length} residues, in the FASTA file beside this one`);
+  lines.push('');
+  if (pdb) {
+    lines.push(`Deposited structure: ${pdb.entry}${pdb.method ? ` (${pdb.method})` : ''}${pdb.resolution ? `, ${pdb.resolution} A` : ''}`);
+    lines.push(`  ${pdb.url}`);
+  } else {
+    lines.push('Deposited structure: none drawn for this record.');
+  }
+  if (predicted) {
+    lines.push(`Predicted structure: ${predicted.entry}, mean pLDDT ${predicted.meanPLDDT} over ${predicted.residues} residues — predicted, not measured.`);
+    lines.push(`  ${predicted.url}`);
+    lines.push(`  ${predicted.licence}`);
+  } else {
+    lines.push('Predicted structure: AlphaFold did not answer when this record was read.');
+  }
+  if (Number.isFinite(entries)) lines.push(`Linked deposited entries: ${entries}`);
+  if (rna) {
+    lines.push(`Transcript: ${rna.refseq}, ${rna.length} nt, coding ${rna.codingStart}-${rna.codingEnd}, ${rna.exons} exons`);
+    if (rna.assembly) lines.push(`  ${rna.assembly}, chromosome ${rna.chromosome}, strand ${rna.strand}`);
+    lines.push(`  ${rna.url}`);
+    lines.push(`  ${rna.note}`);
+  }
+  lines.push('');
+  lines.push('Caveats');
+  for (const item of record.caveats) lines.push(`- ${item}`);
+  const text = `${lines.join('\n')}\n`;
+
+  const header = [`>${id}`, facts.name ? `name=${facts.name.replace(/\s+/g, '_')}` : '', facts.organism ? `organism=${facts.organism.replace(/\s+/g, '_')}` : '',
+    facts.length ? `length=${facts.length}` : '', `source=${UNIPROT}/${id}/entry`, `retrieved=${retrieved}`].filter(Boolean).join(' ');
+  const wrapped = sequence ? sequence.match(/.{1,60}/g).join('\n') : '';
+  const fasta = sequence ? `${header}\n; ${caveat || 'Sequence as recorded by UniProt; see the record for its caveats.'}\n${wrapped}\n` : '';
+
+  return {
+    json,
+    text,
+    fasta,
+    record,
+    filenames: { json: `${id}.genopedia.json`, text: `${id}.genopedia.txt`, fasta: `${id}.fasta` }
+  };
+}

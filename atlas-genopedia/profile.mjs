@@ -1,5 +1,6 @@
 import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
+import {buildRecord} from './record-export.mjs';
 import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex} from './sequence.mjs';
 /* The predicted structure is drawn as a tube you can turn, in WebGL. When the
    device has no WebGL the flat plot below stays, so nothing is ever blank. */
@@ -343,7 +344,7 @@ function sequenceDisclosure(p){
     const link=el('a',{href:blob,download:entry.filename,hidden:''});document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(blob),5000);status.textContent=val('downloadStarted');
   };
-  return append(details,[pre,el('div',{class:'sequence-actions'},copyAction,download),status]);
+  return append(details,[pre,status]);
 }
 function choice(p){
   const label=el('strong',{class:'review-label'},val(p.reviewed?'reviewedSource':'unreviewedSource'));
@@ -397,10 +398,42 @@ function structures(x){
   return append(wrap,[note(val('structuresNote'))]);
 }
 
+/* What leaves the page. QA's walk found the record was excellent and nothing
+   could come out of it: the copy button and the FASTA existed, but inside a
+   collapsed disclosure. This panel is visible, and the files carry the source,
+   the read date and the page's own caveats so they stay honest away from here. */
+function exportPanel(p){
+  const entry=buildRecord(p,{caveat:val('exportCaveat')});
+  if(!entry)return null;
+  const status=el('p',{class:'note',role:'status',id:'export-status'});
+  const save=(text,filename,type)=>{
+    const blob=URL.createObjectURL(new Blob([text],{type}));
+    const link=el('a',{href:blob,download:filename,hidden:''});
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(blob),5000);
+    status.textContent=val('downloadStarted');
+  };
+  const button=(id,label,run)=>{const b=el('button',{type:'button',id},label);b.onclick=run;return b;};
+  const actions=[
+    button('export-fasta',val('downloadFasta'),()=>save(entry.fasta,entry.filenames.fasta,'text/plain;charset=utf-8')),
+    button('export-json',val('exportJson'),()=>save(entry.json,entry.filenames.json,'application/json;charset=utf-8')),
+    button('export-text',val('exportText'),()=>save(entry.text,entry.filenames.text,'text/plain;charset=utf-8')),
+    button('export-copy',val('copySequence'),async()=>{
+      const residues=entry.record.sequence?.residues??'';
+      try{await navigator.clipboard.writeText(residues);status.textContent=val('sequenceCopied');}
+      catch{status.textContent=val('manualCopy');}
+    })
+  ];
+  return el('section',{class:'export',id:'export-panel'},
+    el('h3',{},val('exportTitle')),
+    el('p',{class:'note'},val('exportIntro')),
+    el('div',{class:'export-actions'},actions),
+    status);
+}
 function proteinView(p){
   const heading=el('h2',{id:'protein-title',tabindex:'-1'},code(p.name));
   const seq=sequenceDisclosure(p);
-  return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`))),seq,
+  return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,exportPanel(p),el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`))),seq,
     p.experimental.status==='ok'||p.predicted.status==='ok'?controls():null,
     el('div',{class:'duo'},experimental(p.experimental),predicted(p.predicted,p.id)),
     p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p.id,{geneId:p.geneId,genes:p.genes}));

@@ -156,3 +156,9 @@ body.sub .gp-viewer .unreviewed-result .review-label{color:var(--gold)}
 .gp-viewer .mol3d-canvas:focus-visible{outline:2px solid #73efce;outline-offset:2px}
 .gp-viewer .mol3d-hint{margin:6px 0 0;font-size:.82em;color:#9fb3c6}
 @media (max-width:420px){.gp-viewer .mol3d-canvas{height:200px}}
+
+/* What leaves the page: visible, not folded away. */
+.gp-viewer .export{border:1px solid #2a4257;border-radius:10px;padding:12px;margin:12px 0}
+.gp-viewer .export h3{margin:0 0 4px;font-size:1rem}
+.gp-viewer .export-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.gp-viewer .export-actions button{flex:1 1 auto;min-height:44px}
