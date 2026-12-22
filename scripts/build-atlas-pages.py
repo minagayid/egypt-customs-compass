@@ -262,6 +262,8 @@ def demo_procad(t):
           <dt>{t['m4']}</dt><dd><span id="pc-tris">–</span></dd>
           <dt>{t['m5']}</dt><dd><span id="pc-vol">–</span> <span id="pc-vol-unit">mm³</span></dd>
           <dt>{t['m6']}</dt><dd><span id="pc-area">–</span> <span id="pc-area-unit">mm²</span></dd>
+          <dt>{t['ang_label']}</dt><dd><span id="pc-ang">{t['ang_withheld']}</span></dd>
+          <p class="fine" id="pc-ang-note" style="margin:6px 0 0">{t['ang_reason']}</p>
         </dl>
         <dl class="kv">
           <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> mm²</dd>
@@ -644,7 +646,7 @@ PROJECTS = [
      eyebrow='Dental mesh measurement', h1='ProCAD', lede='An example tooth crown you can rotate with a finger, with dimensions measured from the mesh itself. The mesh is generated in the browser and labelled as an example.',
      tags=['In-browser 3D'], t=dict(demo_title='Example crown mesh', src='canvas 2D', badge='example mesh',
         alt='A rotating three-dimensional example tooth crown',
-        zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area', unit_model='model units', unit_note='Model units, not millimetres; this model carries no absolute size.',
+        zoom='Zoom', m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area', ang_label='Angulation', ang_withheld='withheld', ang_reason='Angulation is not reported from this model: the mesh here is an example or comes from two radiographs, and neither carries a calibrated orientation, so an angulation figure would be invented. It is left out, not estimated.', unit_model='model units', unit_note='Model units, not millimetres; this model carries no absolute size.',
         reset='Reset view and slice', spin='Auto-rotate', hint='Drag to rotate, pinch or use the slider to zoom.',
         slice_label='Slice height', slice_exact='Or type a height in mm', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
         closed_label='Mesh', units_label='Units', units='millimetres assumed — an STL carries no units', export='Download measurements', export_why='The example is a worked example, not a measurement of your file. Open your own mesh and the download appears.',
@@ -667,7 +669,7 @@ PROJECTS = [
      eyebrow='قياس مجسّمات الأسنان', h1='ProCAD', lede='تاج سنة نموذجي تقدر تلفّه بصبعك، والمقاسات محسوبة من الشكل نفسه. الشكل بيتولّد جوه المتصفح ومكتوب عليه إنه نموذج.',
      tags=['ثلاثي الأبعاد في المتصفح'], t=dict(demo_title='شكل تاج نموذجي', src='كانفس ٢د', badge='شكل نموذجي',
         alt='تاج سنة ثلاثي الأبعاد بيلف',
-        zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح', unit_model='وحدات النموذج', unit_note='وحدات النموذج، مش ملليمترات؛ المجسم ده مفيهوش حجم مطلق.',
+        zoom='تكبير', m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح', ang_label='زاوية الميل', ang_withheld='محجوب', ang_reason='زاوية الميل مش بتتحسب من النموذج ده: المجسم هنا إما مثال أو جاي من صورتين أشعة، ومفيش فيهم اتجاه معاير، فأي رقم لزاوية الميل يبقى مُختلَق. بنسيبها من غير رقم، مش بنقدّرها.', unit_model='وحدات النموذج', unit_note='وحدات النموذج، مش ملليمترات؛ المجسم ده مفيهوش حجم مطلق.',
         reset='أعد الضبط للعرض والقطع', spin='لف تلقائي', hint='اسحب للف، اقرّب بصباعين أو بالشريط.',
         slice_label='ارتفاع القطع', slice_exact='أو اكتب الارتفاع بالمليمتر', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
         closed_label='المجسم', units_label='الوحدة', units='افتراض المليمتر — ملف STL مفيهوش وحدة', export='نزّل القياسات', export_why='المثال ده مثال محلول، مش قياس لملفك. افتح ملفك والتحميل هيظهر.',
@@ -1330,7 +1332,7 @@ I18N = {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
      closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',
      slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
-     m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area', unit_model='model units', unit_note='Model units, not millimetres; this model carries no absolute size.',
+     m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area', ang_label='Angulation', ang_withheld='withheld', ang_reason='Angulation is not reported from this model: the mesh here is an example or comes from two radiographs, and neither carries a calibrated orientation, so an angulation figure would be invented. It is left out, not estimated.', unit_model='model units', unit_note='Model units, not millimetres; this model carries no absolute size.',
      example_name='example crown mesh', exported='Measurements downloaded.', section_at='section at',
      svgdone='Section downloaded as SVG.', svgnone='Choose a height inside the mesh first.', svgname='atlas-section.svg',
      export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.',
@@ -1342,7 +1344,7 @@ I18N = {
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
      closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
      slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
-     m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح', unit_model='وحدات النموذج', unit_note='وحدات النموذج، مش ملليمترات؛ المجسم ده مفيهوش حجم مطلق.',
+     m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح', ang_label='زاوية الميل', ang_withheld='محجوب', ang_reason='زاوية الميل مش بتتحسب من النموذج ده: المجسم هنا إما مثال أو جاي من صورتين أشعة، ومفيش فيهم اتجاه معاير، فأي رقم لزاوية الميل يبقى مُختلَق. بنسيبها من غير رقم، مش بنقدّرها.', unit_model='وحدات النموذج', unit_note='وحدات النموذج، مش ملليمترات؛ المجسم ده مفيهوش حجم مطلق.',
      example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.', section_at='القطع على',
      svgdone='القطع اتنزّل SVG.', svgnone='اختار ارتفاع جوه المجسم الأول.', svgname='atlas-section.svg',
      export_note='مقاسة من مثلثات الملف ده، جوه المتصفح. مش قياس إكلينيكي: برنامج الطبيب وحكمه هما اللي بيقرروا المطابقة.',
@@ -3560,6 +3562,8 @@ I18N['procad']['zh-hans'].update(dict(
 # --- ProCAD integrity gate copy, the owner's ten keys in all eight languages ---
 I18N['procad']['en'].update(dict(
     vol_withheld='withheld',
+    ang_label='Angulation',
+    ang_reason='Angulation is not reported from this model: the mesh here is an example or comes from two radiographs, and neither carries a calibrated orientation, so an angulation figure would be invented. It is left out, not estimated.',
     mesh_unchecked='too many facets to check · volume withheld',
     mesh_duplicate_one='repeated facet · volume withheld',
     mesh_duplicate='repeated facets · volume withheld',
@@ -3572,6 +3576,8 @@ I18N['procad']['en'].update(dict(
 ))
 I18N['procad']['ar'].update(dict(
     vol_withheld='محجوب',
+    ang_label='زاوية الميل',
+    ang_reason='زاوية الميل مش بتتحسب من النموذج ده: المجسم هنا إما مثال أو جاي من صورتين أشعة، ومفيش فيهم اتجاه معاير، فأي رقم لزاوية الميل يبقى مُختلَق. بنسيبها من غير رقم، مش بنقدّرها.',
     mesh_unchecked='مثلثات أكتر من اللازم للفحص · الحجم والمساحة محجوبين',
     mesh_duplicate_one='وش مثلث مكرر · الحجم والمساحة محجوبين',
     mesh_duplicate='أوش مثلثات مكررة · الحجم والمساحة محجوبين',
@@ -3584,6 +3590,8 @@ I18N['procad']['ar'].update(dict(
 ))
 I18N['procad']['de'].update(dict(
     vol_withheld='zurückgehalten',
+    ang_label='Angulation',
+    ang_withheld='zurückgehalten', ang_reason='Die Angulation wird aus diesem Modell nicht berichtet: Das Netz hier ist ein Beispiel oder stammt aus zwei Röntgenaufnahmen, und keines von beiden trägt eine kalibrierte Orientierung, eine Angulationszahl wäre erfunden. Sie wird weggelassen, nicht geschätzt.',
     mesh_unchecked='zu viele Facetten zum Prüfen · Volumen und Fläche zurückgehalten',
     mesh_duplicate_one='wiederholte Facette · Volumen und Fläche zurückgehalten',
     mesh_duplicate='wiederholte Facetten · Volumen und Fläche zurückgehalten',
@@ -3596,6 +3604,8 @@ I18N['procad']['de'].update(dict(
 ))
 I18N['procad']['es'].update(dict(
     vol_withheld='no mostrado',
+    ang_label='Angulación',
+    ang_withheld='no mostrado', ang_reason='La angulación no se informa desde este modelo: la malla aquí es un ejemplo o viene de dos radiografías, y ninguna de las dos lleva una orientación calibrada, así que una cifra de angulación sería inventada. Se omite, no se estima.',
     mesh_unchecked='demasiadas facetas para comprobar · volumen y superficie no mostrados',
     mesh_duplicate_one='faceta repetida · volumen y superficie no mostrados',
     mesh_duplicate='facetas repetidas · volumen y superficie no mostrados',
@@ -3608,6 +3618,8 @@ I18N['procad']['es'].update(dict(
 ))
 I18N['procad']['fr'].update(dict(
     vol_withheld='non affiché',
+    ang_label='Angulation',
+    ang_withheld='non affiché', ang_reason='L’angulation n’est pas rapportée depuis ce modèle : le maillage ici est un exemple ou vient de deux radiographies, et ni l’un ni l’autre ne porte une orientation calibrée, donc un chiffre d’angulation serait inventé. Il est omis, pas estimé.',
     mesh_unchecked='trop de facettes pour vérifier · volume et surface non affichés',
     mesh_duplicate_one='facette répétée · volume et surface non affichés',
     mesh_duplicate='facettes répétées · volume et surface non affichés',
@@ -3620,6 +3632,8 @@ I18N['procad']['fr'].update(dict(
 ))
 I18N['procad']['ru'].update(dict(
     vol_withheld='не показан',
+    ang_label='Угол наклона',
+    ang_withheld='не показан', ang_reason='Угол наклона по этой модели не сообщается: сетка здесь либо пример, либо получена из двух рентгеновских снимков, и ни то, ни другое не несёт калиброванной ориентации, поэтому цифра угла была бы выдумана. Он опущен, а не оценён.',
     mesh_unchecked='слишком много граней для проверки · объём и площадь не показаны',
     mesh_duplicate_one='повторяющаяся грань · объём и площадь не показаны',
     mesh_duplicate='повторяющиеся грани · объём и площадь не показаны',
@@ -3632,6 +3646,8 @@ I18N['procad']['ru'].update(dict(
 ))
 I18N['procad']['hi'].update(dict(
     vol_withheld='नहीं दिखाया गया',
+    ang_label='कोण',
+    ang_withheld='नहीं दिखाया गया', ang_reason='इस मॉडल से कोण नहीं बताया जाता: यहाँ का मेश या तो उदाहरण है या दो रेडियोग्राफ़ से बना है, और इनमें से किसी में भी कैलिब्रेटेड दिशा नहीं है, इसलिए कोण का कोई आंकड़ा गढ़ा हुआ होगा। इसे छोड़ा गया है, अनुमान नहीं लगाया गया।',
     mesh_unchecked='जाँच के लिए बहुत अधिक फलक · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
     mesh_duplicate_one='दोहराया फलक · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
     mesh_duplicate='दोहराए फलक · आयतन और पृष्ठ क्षेत्रफल नहीं दिखाए गए',
@@ -3644,6 +3660,8 @@ I18N['procad']['hi'].update(dict(
 ))
 I18N['procad']['zh-hans'].update(dict(
     vol_withheld='未显示',
+    ang_label='角度',
+    ang_withheld='未显示', ang_reason='本模型不报告角度：这里的网格是示例，或来自两张 X 光片，两者都没有经过校准的朝向，因此任何角度数值都是编造的。这里留空，不做估算。',
     mesh_unchecked='三角面过多，未检查 · 体积和表面积未显示',
     mesh_duplicate_one='重复的三角面 · 体积和表面积未显示',
     mesh_duplicate='重复的三角面 · 体积和表面积未显示',
