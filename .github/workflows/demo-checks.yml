@@ -27,10 +27,17 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      # The commit this run actually tested. The publish job builds and deploys this exact
+      # commit rather than whatever main has become by the time the deploy starts.
+      sha: ${{ steps.head.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Record the commit this run tests
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -88,6 +95,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # The commit the test job tested, not the tip of main when this job starts.
+          ref: ${{ needs.test.outputs.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -120,11 +129,30 @@ jobs:
         run: npm install --no-save --no-audit --no-fund molstar@5.14.0
       - name: Install pinned Wrangler
         run: npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.59.2
-      - name: Refuse to publish a stale main
-        if: github.event_name == 'push'
+      - name: Refuse only a commit that no longer exists
+        env:
+          TESTED: ${{ needs.test.outputs.sha }}
         run: |
-          latest=$(git ls-remote https://github.com/minagayid/egypt-customs-compass.git refs/heads/main | cut -f1)
-          test "$latest" = "$GITHUB_SHA" || { echo "::error::Main has changed since this run started"; exit 1; }
+          # This job used to refuse whenever main had moved since the run started. Main takes
+          # several commits an hour from three agents, so that refusal fired on three of four
+          # pushes and left the site on an older commit while main ran ahead - it was trying to
+          # guarantee "publish what was tested" and doing it by publishing nothing.
+          # Now the job checks out the tested commit and publishes it, and the concurrency group
+          # above keeps deploys in order. The one case still refused is a tested commit that is
+          # no longer reachable, because then there is nothing to publish that anyone can check.
+          if [ -z "$TESTED" ]; then
+            echo "::error::The test job did not report a commit"
+            exit 1
+          fi
+          if [ "$(git rev-parse HEAD)" != "$TESTED" ]; then
+            echo "::error::Checked out $(git rev-parse HEAD), expected the tested commit $TESTED"
+            exit 1
+          fi
+          if ! git fetch --no-tags --depth=1 origin "$TESTED" 2>/dev/null; then
+            echo "::error::Tested commit $TESTED is no longer reachable in the repository"
+            exit 1
+          fi
+          echo "Publishing the tested commit $TESTED"
       - name: Deploy the built bundle to Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
@@ -132,13 +160,14 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
           PROJECT: ${{ github.event.inputs.project }}
           PREVIEW_BRANCH: ${{ github.event.inputs.preview_branch }}
+          TESTED: ${{ needs.test.outputs.sha }}
         run: |
           target="${PROJECT:-atlasworkbench}"
           # A branch alias is a preview deployment: it gets its own URL and never
           # becomes the production deployment, which stays on branch main.
           branch="${PREVIEW_BRANCH:-main}"
-          echo "Deploying this commit to $target on branch $branch"
-          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist --project-name="$target" --branch="$branch" --commit-hash="$GITHUB_SHA"
+          echo "Deploying the tested commit $TESTED to $target on branch $branch"
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist --project-name="$target" --branch="$branch" --commit-hash="$TESTED"
       - name: Check the edge is serving this build
         if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
         run: |
