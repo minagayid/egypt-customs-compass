@@ -113,7 +113,16 @@ m.unpack('ca')
 test('the page says so when an agreement file cannot be read, rather than showing the ordinary rate as if it were the agreement', () => {
   const page = fs.readFileSync(path.join(root, 'atlas-pages', 'customs.js'), 'utf8');
   const start = page.indexOf('function paintPreferences');
-  const body = page.slice(start, start + 4000);
+  /* The function body, brace-matched, not a fixed 4,000-character window: the
+     line's own agreement rows are now built inside this function, which pushed
+     the failure path past the old slice and failed the test while the behaviour
+     it guards was still there. */
+  let depth = 0, end = start;
+  for (let k = page.indexOf('{', start); k < page.length; k++) {
+    if (page[k] === '{') depth++;
+    else if (page[k] === '}') { depth--; if (depth === 0) { end = k + 1; break; } }
+  }
+  const body = page.slice(start, end);
   assert.match(body, /pref_failed/, 'a failed fetch must say so');
   assert.ok(!/catch\([^)]*\)\s*\{\s*\}/.test(body), 'a failed fetch must not be swallowed');
   assert.match(body, /status\.setAttribute\('data-state', 'error'\)/, 'the failure is shown, not silent');
