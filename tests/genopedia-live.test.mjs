@@ -33,6 +33,19 @@ test('lookup includes secondary accessions and discards incorrectly scoped rows'
   const fn=createHandler({fetcher:(url)=>{assert.match(new URL(url).searchParams.get('query'),/sec_acc:Q52H51/);return json({results:[...h,{...h[0],entryType:'UniProtKB unreviewed (TrEMBL)',primaryAccession:'P12345'}]});}});
   assert.deepEqual((await (await fn(r('q=q52h51'))).json()).candidates.map(x=>x.id),['P02144']);
 });
+test('a leading or trailing "human" is read as the scope the page states, not as part of the name',async()=>{
+  const queries=[];
+  const fn=createHandler({fetcher:url=>{queries.push(new URL(url).searchParams.get('query'));return json({results:h});}});
+  for(const q of ['q=human%20hemoglobin','q=hemoglobin%20human']){
+    const body=await (await fn(r(q))).json();
+    assert.equal(body.status,'ok',q);
+    assert.equal(body.candidates.length,1,q);
+  }
+  assert.match(queries[0],/protein_name:"human hemoglobin"/);
+  assert.match(queries[0],/protein_name:"hemoglobin"/);
+  assert.match(queries[1],/protein_name:"hemoglobin human"/);
+  assert.match(queries[1],/protein_name:"hemoglobin"/);
+});
 test('coverage reads the live total and marks daily cache',async()=>{
   const fn=createHandler({fetcher:()=>json({}, {'X-Total-Results':'20429'})});
   const res=await fn(r('coverage=1'));assert.deepEqual(await res.json(),{status:'ok',human:20429,examples:1});assert.match(res.headers.get('Cache-Control'),/86400/);
