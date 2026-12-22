@@ -341,8 +341,13 @@ def demo_customs(t, lang):
       <div id="cc-a-special" class="sheet-candidate" hidden></div>
     </div>
   </div>
-  <div class="searchrow">
-    <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}" aria-label="{t['code_label']}">
+  <!-- One box for the goods. The code search that stood here was a second way to ask the same
+       question, and the description box already takes a code: digits typed there reach the same
+       lookup. Hidden rather than deleted, because the lookup, the list and the keyboard handling
+       are all wired to this input and removing the element would mean rewriting them for no
+       gain a reader can see. -->
+  <div class="searchrow" hidden>
+    <input id="cc-search" type="search" autocomplete="off" placeholder="{t['code_ph']}" aria-label="{t['code_label']}" tabindex="-1">
   </div>
   <p class="hint" style="margin-top:8px">{t['code_hint']}</p>
   <p class="hint" id="cc-market-search-note" style="margin-top:6px" hidden></p>

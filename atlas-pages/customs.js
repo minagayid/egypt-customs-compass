@@ -2837,6 +2837,18 @@
        while the route could read the page itself and was never asked to. A link goes to the route
        with kind 'link', which fetches the page and classifies what it says. The page cannot fetch
        another site from the browser, so this is one of the few paths that has to stay on the route. */
+    /* One box for the goods, and a code is a way of naming the goods. A code typed here goes down
+       the same lookup the separate search box used - same list, same status, same keyboard-free
+       path - so folding the two boxes together did not change what a code does, only where it is
+       typed. Four digits is the shortest thing a reader can type and still mean a heading. */
+    var digitsOnly = String(text).replace(/[^0-9]/g, '');
+    if (digitsOnly && digitsOnly === String(text).replace(/[\s-]/g, '') && digitsOnly.length >= 4 && digitsOnly.length <= 10) {
+      /* The card below is filled by the lookup itself, so nothing is hidden here: hiding the
+         answer card would hide the card the code is about to fill. */
+      if (search) search.value = digitsOnly;
+      lookupStore(true);
+      return;
+    }
     if (/^https?:\/\/\S+$/i.test(text)) {
       askClear();
       askSay(L('ask_reading', 'Reading it\u2026'), 'reading');

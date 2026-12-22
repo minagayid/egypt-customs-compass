@@ -42,8 +42,10 @@ test('a reader can pick a published line and put it on the worksheet', async (t)
   const page = await context.newPage();
   try {
     await page.goto(base + '/customs/', { waitUntil: 'networkidle' });
-    await page.fill('#cc-search', '481910');
-    await page.press('#cc-search', 'Enter');
+    /* One box for the goods: a code is typed where a description is typed, and it reaches the
+       same lookup. The separate code field is hidden, so nothing here may touch it. */
+    await page.fill('#cc-ask', '481910');
+    await page.click('#cc-ask-go');
     await page.waitForSelector('#cc-list button', { timeout: 10000 });
     await page.click('#cc-list button');
     assert.ok(await page.isVisible('#cc-value-block'), 'the customs value block is on screen');
@@ -106,8 +108,8 @@ test('a complete code opens its line without pressing Enter', async (t) => {
   const page = await browser.newPage();
   try {
     await page.goto(base + '/customs/', { waitUntil: 'networkidle' });
-    await page.click('#cc-search');
-    await page.keyboard.type('4819100010', { delay: 30 });
+    await page.fill('#cc-ask', '4819100010');
+    await page.click('#cc-ask-go');
     await page.waitForFunction(() => {
       const el = document.querySelector('#cc-r-rate');
       return el && el.textContent.trim().length > 0;
@@ -116,8 +118,9 @@ test('a complete code opens its line without pressing Enter', async (t) => {
     assert.ok((await page.textContent('#cc-status')).trim().length > 0, 'the status line says what happened');
 
     // A partial code is not a finished question: it must say what is still needed.
-    await page.fill('#cc-search', '4819');
-    await page.waitForTimeout(400);
+    await page.fill('#cc-ask', '4819');
+    await page.click('#cc-ask-go');
+    await page.waitForTimeout(600);
     assert.ok((await page.textContent('#cc-status')).trim().length > 0,
       'a partial code leaves a status line rather than silence');
   } finally {
