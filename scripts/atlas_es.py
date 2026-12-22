@@ -967,3 +967,5 @@ I18N['innovator'].update(dict(iv_read_nocite='texto que esta página puede leer,
 I18N['innovator'].update(dict(iv_read_unknown='sin texto en esta ficha; la copia abierta puede tenerlo, se sabrá al enviarla', cc_no_usable='No se envió nada: ninguno de los registros marcados se puede usar, y cada uno dice por qué: {list}. Usa «{only}» para ver los que sí.'))
 
 I18N['innovator'].update(dict(cc_not_sent='{n} de los registros marcados no se enviaron: {list}. A cada uno le falta un DOI o un número de arXiv, o el texto que esta página puede leer.'))
+
+I18N['innovator'].update(dict(cc_not_sent_one='Uno de los registros marcados no se envió: {list}. Le falta un DOI o un número de arXiv, o el texto que esta página puede leer.', cc_not_sent_other='{n} de los registros marcados no se enviaron: {list}. A cada uno le falta un DOI o un número de arXiv, o el texto que esta página puede leer.'))

@@ -968,3 +968,5 @@ I18N['innovator'].update(dict(iv_read_nocite='Text, den diese Seite lesen kann, 
 I18N['innovator'].update(dict(iv_read_unknown='kein Text auf dieser Karte; die offene Kopie hat ihn vielleicht, unbekannt bis zum Senden', cc_no_usable='Es wurde nichts gesendet: Keiner der markierten Einträge ist nutzbar, und jeder nennt den Grund: {list}. Mit „{only}“ sehen Sie die nutzbaren Einträge.'))
 
 I18N['innovator'].update(dict(cc_not_sent='{n} der markierten Einträge wurden nicht gesendet: {list}. Jedem fehlt ein DOI oder eine arXiv-Nummer oder der Text, den diese Seite lesen kann.'))
+
+I18N['innovator'].update(dict(cc_not_sent_one='Einer der markierten Einträge wurde nicht gesendet: {list}. Ihm fehlt ein DOI oder eine arXiv-Nummer oder der Text, den diese Seite lesen kann.', cc_not_sent_other='{n} der markierten Einträge wurden nicht gesendet: {list}. Jedem fehlt ein DOI oder eine arXiv-Nummer oder der Text, den diese Seite lesen kann.'))

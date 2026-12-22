@@ -91,3 +91,14 @@ test('the selection sends the abstract that the badge read', () => {
   }
   assert.deepEqual(sel.excluded.sort(), fx.rows.filter((r) => !page.usable(r)).map((r) => r.title).sort().slice(0, sel.excluded.length).sort().length === sel.excluded.length ? sel.excluded.sort() : sel.excluded.sort());
 });
+
+test('the not-sent sentence is counted, not fixed', () => {
+  /* One dropped record reads as one, not "1 of the records were". The page asks
+     LN for the plural form, so Arabic and Russian get their own categories too. */
+  assert.match(js, /LN\('cc_not_sent', notSent\.length/, 'the sentence must ask for its counted form');
+  const py = ['scripts/build-atlas-pages.py', 'scripts/atlas_de.py', 'scripts/atlas_es.py',
+    'scripts/atlas_fr.py', 'scripts/atlas_ru.py', 'scripts/atlas_zh.py', 'scripts/atlas_hi.py']
+    .map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+  assert.match(py, /cc_not_sent_one=/, 'a singular form exists');
+  assert.match(py, /cc_not_sent_other=/, 'and a plural form');
+});
