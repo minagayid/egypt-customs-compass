@@ -69,6 +69,8 @@ const T = {
     handoverFollowUp: 'Follow-up', handoverName: 'Name and registration', handoverSignature: 'Signature',
     handoverDate: 'Date', handoverRule: 'Not a prescription. Nothing here may be dispensed until a clinician has filled this in, signed it and approved the case.',
     handoverPrint: 'Print this sheet',
+    assessmentQueued: 'The detailed reading is queued: the free daily allowance for the model is used up, so it has not run yet. The level below comes from the warning-pattern check, which always runs, and the reading fills in on the next attempt after the allowance resets. Nothing was lowered while it waits.',
+    assessmentFloor: 'The level below comes from the warning-pattern check alone: this presentation matches a pattern that needs care now, so the page did not wait for a model and did not spend the allowance. The list is the patterns that matched, not a diagnosis.',
     assessmentFailed: 'The clinical check did not finish, so nothing was added to this case. The case itself is saved.',
     assessmentTimedOut: 'The clinical check did not answer in time, so nothing was added to this case. The case itself is saved, and you can press the check again.',
     sendResults: 'Send the results back', resultsNote: 'Type what each result said, in your own words. The differential is narrowed from them, and a clinician sees both.',
@@ -194,6 +196,8 @@ const T = {
     handoverFollowUp: 'المتابعة', handoverName: 'الاسم ورقم التسجيل', handoverSignature: 'التوقيع',
     handoverDate: 'التاريخ', handoverRule: 'دي مش روشتة. مفيش حاجة تتصرف من الورقة دي قبل ما الدكتور يكمّلها ويمضيها ويعتمد الحالة.',
     handoverPrint: 'اطبع الورقة',
+    assessmentQueued: 'القراية التفصيلية في الانتظار: الرصيد المجاني اليومي للموديل خلص، فما اشتغلش لسه. المستوى اللي تحت جاي من فحص الكلمات الثابت، وهو شغال دايمًا، والقراية بتتضاف أول محاولة بعد ما الرصيد يتجدد. مفيش حاجة اتخفضت وهي مستنية.',
+    assessmentFloor: 'المستوى اللي تحت جاي من فحص الكلمات لوحده: الوصف بيطابق نمط محتاج رعاية فورية، فالصفحة ما استنتش موديل وما صرفتش من الرصيد. القايمة دي هي الأنماط اللي اتطابقت، مش تشخيص.',
     assessmentFailed: 'الفحص السريري ما كملش، فمفيش حاجة اتضافت للحالة. الحالة نفسها محفوظة.',
     assessmentTimedOut: 'الفحص السريري ما ردش في الوقت المتوقع، فمفيش حاجة اتضافت للحالة. الحالة نفسها محفوظة، وتقدر تدوس على الفحص تاني.',
     sendResults: 'ابعت النتايج', resultsNote: 'اكتب كل نتيجة قالت إيه بكلامك. الترشيح بيتضيّق على أساسها، والدكتور بيشوف الاتنين.',
@@ -435,7 +439,11 @@ export function assessmentCard(record, options = {}) {
     return out.join('\n');
   }
 
-  out.push(`<p class="sub">${esc(t('assessmentNote'))}</p>`);
+  // What the reading actually is, said before anything it says: a queued case
+  // has no reading yet, and an emergency answered by the floor has no model
+  // reading at all. Neither may look like one.
+  const assessState = assessment.status === 'queued' ? 'queued' : assessment.status === 'floor' ? 'floor' : 'model';
+  out.push(`<p class="sub" data-assess-state="${assessState}">${esc(t(assessState === 'queued' ? 'assessmentQueued' : assessState === 'floor' ? 'assessmentFloor' : 'assessmentNote'))}</p>`);
   if (raisedAfterResults) out.push(`<p class="sub" data-assess-raised>${esc(t('assessmentRaised'))}</p>`);
   if (assessment.summary) out.push(`<p class="hd-assess-sum">${esc(assessment.summary)}</p>`);
 
