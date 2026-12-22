@@ -2947,6 +2947,11 @@ I18N['innovator']['en'].update(dict(iv_read_nocite='text this page can read, no 
 
 I18N['innovator']['ar'].update(dict(iv_read_nocite='نص الصفحة دي تقدر تقراه، ومفيش DOI يتذكر'))
 
+
+I18N['innovator']['en'].update(dict(iv_read_unknown='no text on this card; the open copy may have it, unknown until sent', cc_no_usable='Nothing was sent: none of the records you ticked can be used, and each one says why: {list}. Use “{only}” to see the records that can.'))
+
+I18N['innovator']['ar'].update(dict(iv_read_unknown='مفيش نص على الكارت؛ ممكن النسخة المفتوحة فيها نص، مش معروف لحد ما تتبعت', cc_no_usable='مفيش حاجة اتبعتت: ولا سجل من اللي علّمت عليه ينفع، وكل واحد بيقول ليه: {list}. استخدم «{only}» تشوف السجلات اللي تنفع.'))
+
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
 for _code in LANGS:

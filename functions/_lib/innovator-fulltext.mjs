@@ -170,7 +170,11 @@ export async function arxivAbstract(key, fetcher = fetch) {
   return { text, via: { name: 'arXiv', url: `https://arxiv.org/abs/${id}`, id } };
 }
 
-export async function resolveFullText(input, fetcher = fetch) {
+/* The shortest abstract worth sending to a model. The page uses the same
+   number, because a record the page calls readable must be one this step reads. */
+export const TEXT_MIN = 80;
+
+async function resolveFromProviders(input, fetcher = fetch) {
   const doi = normalizeDoi(typeof input === 'string' ? input : input?.doi);
   const arxivKey = String((typeof input === 'object' && input && input.arxiv) || '').replace(/^arxiv:/i, '');
   if (!doi && arxivKey) {
@@ -237,6 +241,35 @@ export async function resolveFullText(input, fetcher = fetch) {
       figures: [],
     };
   }
+}
+
+/**
+ * Resolve one record, then fall back to the text the page already has.
+ *
+ * The search result carries an abstract for many records, and the registers do
+ * not always hand the same abstract back when asked again. That was the whole
+ * disagreement between the badge and this step: the page promised text it could
+ * see on the card, and Studio, which only ever fetched, found none and dropped
+ * the record. The card's own text is now a source, used last so a real full text
+ * still wins, and only when it is long enough to be worth anything.
+ */
+export async function resolveFullText(input, fetcher = fetch) {
+  const sent = String((typeof input === 'object' && input && input.abstract) || '')
+    .replace(/\s+/g, ' ').trim().slice(0, 1600);
+  const out = await resolveFromProviders(input, fetcher);
+  if (out && out.kind === 'none' && sent.length >= TEXT_MIN) {
+    const id = out.id || (out.doi ? `doi:${out.doi}` : '');
+    return {
+      ...out,
+      kind: 'abstract',
+      text: sent,
+      chars: sent.length,
+      reason: '',
+      via: { name: 'the record itself', url: out.oa && out.oa.url ? out.oa.url : '' },
+      id,
+    };
+  }
+  return out;
 }
 
 /* One budget for reading the ticked records, not one per record. Without it a

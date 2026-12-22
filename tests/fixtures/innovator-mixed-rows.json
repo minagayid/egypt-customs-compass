@@ -1,0 +1,515 @@
+{
+ "query": "photovoltaic cleaning robot",
+ "capturedAt": "2026-12-22T15:42Z",
+ "rows": [
+  {
+   "id": "doi:10.23919/ccc52363.2021.9550619",
+   "doi": "10.23919/ccc52363.2021.9550619",
+   "title": "Development and Cleaning Cycle Optimization of Photovoltaic Module Cleaning Robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.25236/icmit.2017.81",
+   "doi": "10.25236/icmit.2017.81",
+   "title": "The Design of Photovoltaic Scroll Surface Cleaning Robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.21203/rs.3.rs-10893178/v1",
+   "doi": "10.21203/rs.3.rs-10893178/v1",
+   "title": "Intelligent Path Planning and Robust Motion Control of an Autonomous Photovoltaic Cleaning Robot for Dusty Environments",
+   "abstract": "Abstract Photovoltaic soiling reduces solar-energy yield by attenuating incident radiation and producing spatially non-uniform contamination. The problem is particularly relevant in northern Nigeria, where field studies have reported severe dry-season losses and where water availability can constrain frequent manual cleaning. This study develops and numerically evaluates an autonomous photovoltaic cleaning-robot architecture that combines coverage-zone optimization with robust trajectory control. A differential-drive robot is modelled on a representative 4.0 m × 2.0 m module. A serpentine coverage trajectory is generated and particle swarm optimization (PSO) is used to determine the order of cleaning zones while penalizing inefficient transitions. Three trajectory controllers-PID, conventional sliding-mode control (SMC), and an adaptive fuzzy sliding-mode controller (AFSMC)-are evaluated under the same bounded wheel-slip/contact disturbance. The optimized zone sequence reduces the inter-zone travel objective from 10.27 to 7.00 m-equivalent, a 31.8% reduction relative to the naïve row-major sequence. Mean position errors are 9.34 mm, 7.74 mm and 7.81 mm for PID, SMC and AFSMC, respe",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.3390/eng7120706",
+   "doi": "10.3390/eng7120706",
+   "title": "Effects and Selection of Cleaning Brush Parameters for a Photovoltaic Cleaning Robot Using the Discrete Element Method",
+   "abstract": "Dust deposited on photovoltaic modules reduces power generation. We designed a dry cleaning robot and examined how brush helix angle, head count and rotational speed affect particle transport. A mixed-level factorial design combined EDEM simulations using Hertz–Mindlin contact with regression and response surface analysis. Within the tested range, brush head count had the largest fitted main effect, followed by helix angle and rotational speed. The selected model included an interaction between head count and helix angle. Of the configurations tested, a 30° helix with five heads at 120 r/min produced the largest simulated particle count reduction (94.00%). In five outdoor prototype trials, this configuration removed a mean of 92.30% of the applied dust by mass (sample standard deviation, 0.27 percentage points).",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/isrimt59937.2023.10428194",
+   "doi": "10.1109/isrimt59937.2023.10428194",
+   "title": "Convenient Photovoltaic Panel Cleaning Robot Suitable for Cleaning Operations in Various Types of Photovoltaic Scenarios",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/icosr59980.2023.00028",
+   "doi": "10.1109/icosr59980.2023.00028",
+   "title": "Design of human-robot collaborative control system of photovoltaic curtain wall cavity cleaning robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.3389/frobt.2025.1606774",
+   "doi": "10.3389/frobt.2025.1606774",
+   "title": "A photovoltaic panel cleaning robot with a lightweight YOLO v8",
+   "abstract": "Cleaning PV (photovoltaic) panels is essential for a PV station, as dirt or dust reduces the effective irradiation of solar energy and weakens the efficiency of converting solar energy into free electrons. The inconsistent (cleaning efficacy) and unsafe (summarized voltage and current) manual method is a challenge for a PV station. Therefore, this paper develops a cleaning robot with PV detection, path planning, and action control. Firstly, a lightweight Mobile-VIT (Mobile Vision Transformer) model with a Self-Attention mechanism was used to improve YOLOv8 (You Only Look Once v8), resulting in an accuracy of 91.08% and a processing speed of 215 fps (frames per second). Secondly, an A* and a DWA (Dynamic Window Approach) path planning algorithm were improved. The simulation result shows that the time consumption decreased from 1.19 to 0.66 s and the Turn Number decreased from 23 to 10 p (places). Finally, the robot was evaluated and calibrated in both indoor and outdoor environments. The results showed that the algorithm can successfully clean PV arrays without manual control, with the rate increasing by 23% after its implementation. This study supports the maintenance of PV station",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/icma69663.2026.11647553",
+   "doi": "10.1109/icma69663.2026.11647553",
+   "title": "Path Planning and Control Strategy of Offshore Photovoltaic Cleaning Robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/wrcsara64167.2024.10685725",
+   "doi": "10.1109/wrcsara64167.2024.10685725",
+   "title": "Design of Photovoltaic Panel Vehicle Cleaning Robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.5505/pajes.2021.45014",
+   "doi": "10.5505/pajes.2021.45014",
+   "title": "Development of autonomous photovoltaic panel surface cleaning robot and analyzing of cleaning interval on energy efficiency",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/icipca59209.2023.10257705",
+   "doi": "10.1109/icipca59209.2023.10257705",
+   "title": "Design and Implementation of Remote Control System for Photovoltaic Cleaning Robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1016/j.mechatronics.2020.102372",
+   "doi": "10.1016/j.mechatronics.2020.102372",
+   "title": "Autonomous robot for cleaning photovoltaic panels in desert zones",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/icaset.2018.8376781",
+   "doi": "10.1109/icaset.2018.8376781",
+   "title": "Portable robot for cleaning photovoltaic system: Ensuring consistent and optimal year-round photovoltaic panel performance",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1088/1742-6596/1744/2/022024",
+   "doi": "10.1088/1742-6596/1744/2/022024",
+   "title": "Research and Development of Photovoltaic Module Intelligent Cleaning Robot",
+   "abstract": "Abstract Serious stains on the surface of photovoltaic modules will affect the efficiency of power generation and may cause fire. Therefore, the cleaning must be clean and thorough. If the dead corner is left, it may cause “hot spot effect” and other serious consequences. The effect of photovoltaic module surface fouling on power generation efficiency is quite significant. Firstly, the surface turbidity affects the light transmission rate, and then affects the radiation amount accepted by the module surface; secondly, the dirt adheres to the surface of the panel and forms shadow, which produces hot spot effect in the local part of the PV module, thus causing damage to the PV panel, affecting the power generation rate and shortening the life of the PV panel. This process will aggravate the aging of the battery panel, reduce the output, and even cause a fire in serious cases. Photovoltaic cleaning robot is a new thing. In recent years, it has been highly concerned by the majority of photovoltaic power plant owners and photovoltaic enterprises. Photovoltaic cleaning robots can not only tell stories. However, it is necessary to realize the unattended periodic cleaning, intelligent dust",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1117/12.3060485",
+   "doi": "10.1117/12.3060485",
+   "title": "Research on structure design and path planning of a photovoltaic panel cleaning robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.21203/rs.3.rs-9193009/v1",
+   "doi": "10.21203/rs.3.rs-9193009/v1",
+   "title": "Development of an autonomous wheeled robot for efficient photovoltaic panel cleaning",
+   "abstract": "Abstract Cleaning tasks are widely considered one of the mostrelevant applications in the robotics field. This results from thesubstitution of human workers with robots in basic and variousapplications for cleaning tasks like houses, hospitals, industries,etc. Currently, cleaning photovoltaic (PV) panels are getting greatattention in industry sectors because the industrial applicationsuse the solar panel as an electrical power source. Therefore, asignificant engineering challenge in a PV power generation iscleaning the PV panels, as the accumulation of dust and dirt ontheir surface reduces the performance of the PV system. The coreconcept of this work is to propose a navigation method based onthe control points algorithm for wheeled mobile robots to dealwith path planning. Then, a genetic algorithm is used to overcometwo main problems of optimization, which are: the optimizationof control points and the optimization of mobile robot trajectory,therefore, finding the optimal path. Furthermore, a robust controlstrategy known as sliding mode control is introduced to ensurethe stabilization of an autonomous mobile robot while followinga desired trajectory. Finally, simulation results ar",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1145/3679431.3679517",
+   "doi": "10.1145/3679431.3679517",
+   "title": "Design and Analysis of Solar Photovoltaic cleaning robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.67607/3p39k092",
+   "doi": "10.67607/3p39k092",
+   "title": "DEVELOPMENT OF AN AUTOMATED PHOTOVOLTAIC PANEL DUST CLEANING ROBOT USING FUZZY LOGIC CONTROLLER",
+   "abstract": "The accumulation of dust particles on solar panels can hinder the transmission of solar energy to the solar cells, resulting in a decrease in overall power generation. If the panels are not cleaned for a month, the power output can be reduced by up to 44.6%. To address this issue, an automatic robot cleaning system has been developed to remove dust from the photovoltaic (PV) panels. This paper focuses on designing an intelligent cleaning system based on fuzzy logic with an Arduino microcontroller. By considering temperature, dust levels, and the output current and voltage of the panel as input variables for the fuzzy logic membership functions, the system is able to operate efficiently. Four membership functions have been determined for each of these input variables. These membership functions determine whether the cleaning robot should be activated or not. The main objective of the design is to minimize efficiency losses caused by dust and dirt on the panel surface and maximize electrical energy production. Evaluation results revealed that the system increases the energy gain by 55.4% when the cleaning robot is deployed to clean the PV panels.",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/ccdc.2018.8407842",
+   "doi": "10.1109/ccdc.2018.8407842",
+   "title": "Adsorption structure analysis of photovoltaic cleaning robot based on negative pressure adsorption",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/icaita71179.2026.11737087",
+   "doi": "10.1109/icaita71179.2026.11737087",
+   "title": "An Improved Discrete Equilibrium Optimizer for Multi-Robot Photovoltaic Cleaning Task Allocation",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.3390/app13126967",
+   "doi": "10.3390/app13126967",
+   "title": "Research on Mechanism Design and Kinematic Characteristics of Self-Propelled Photovoltaic Cleaning Robot",
+   "abstract": "A hydraulic drive-based self-propelled photovoltaic panel cleaning robot was developed to tackle the challenges of harsh environmental conditions, difficult roads, and incomplete cleaning of dust particles on the photovoltaic panel surface in photovoltaic power plants. The robot has the characteristics of the crawler wheel drive, rear-wheel-independent turning and three-point-independent suspension design, which makes it adhere to the walking requirements of complex environmental terrains, more flexible in turning and automatically levelling so that the stability of the boom mechanism during walking can be ensured. The kinematics model of the upper arm structure equipped with the end cleaning device was built, and the optimized Circle chaotic map and nonlinear weight factor were introduced to enhance the search ability and convergence speed of the sparrow algorithm. Furthermore, the boom running track was optimized in combination with the seven-order non-uniform B-spline curve. Through optimization, the running time of the boom was reduced by 18.7%, and the cleaning efficiency of photovoltaic panel surface was increased. The effectiveness of self-propelled photovoltaic panel cleani",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/ccdc.2018.8407584",
+   "doi": "10.1109/ccdc.2018.8407584",
+   "title": "Trajectory tracking control of photovoltaic cleaning robot based on Lyapunov theory and Barbalat lemma",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/iccar64901.2025.11073050",
+   "doi": "10.1109/iccar64901.2025.11073050",
+   "title": "Mobile Robot for Cleaning and Enhancing Energy Efficiency at Solar Photovoltaic Installations in Peru",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.53106/199115992024083504013",
+   "doi": "10.53106/199115992024083504013",
+   "title": "Design and Path Planning Method of Control System for Photovoltaic Panel Cleaning Robot",
+   "abstract": "As the proportion of photovoltaic power generation continues to increase, the number of photovoltaic panels installed is also increasing. In response to the direct impact of dust and sand blocking the surface of photovoltaic panels on power generation efficiency, as well as the high cost and low efficiency of daily manual maintenance, this paper designs a photovoltaic panel surface cleaning robot and elaborates on the main structure of the robot: cleaning module and moving module. In order to enable the robot to efficiently complete cleaning work, the robot's movement trajectory on the photovoltaic surface is planned. The planning method adopts a control strategy combining neural network and PID. Then, the machine's control system is designed based on the planning method. Finally, through experimental verification, the rationality of the robot's cleaning structure design is analyzed and verified, and the cleaning efficiency of the robot is improved.",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/cipae60493.2023.00098",
+   "doi": "10.1109/cipae60493.2023.00098",
+   "title": "Design of Automatic Control System for Photovoltaic Cleaning Intelligent Robot Based on 5G Intelligent Technology",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.48175/ijarsct-22038",
+   "doi": "10.48175/ijarsct-22038",
+   "title": "A Review on Photovoltaic Model Cleaning Robot",
+   "abstract": "The PV Sun oriented Board made a difference us tackle the control of the sun and change over it into electrical vitality with adequate productivity and comfort. Sun powered vitality is one of the most solid and maintainable sources of renewable vitality. But the productivity is unfavorably influenced by the collection of tidy, fog, winged creature droppings, and snow and in this manner it is the require of the hour to have normal cleaning of sun oriented boards. Along with the planned cleaning, it is moreover basic to have fitting and viable sun based board cleaning. Customarily, Sun powered boards are cleaned physically. The impediments of manual cleaning are non-uniform cleaning, detachment, harm to boards, hazard of human casualties (particularly in roof- top boards) and development troubles. The labour-hire is too a lumbering errand for PV board cleaning. The errand of PV board cleaning gets to be troublesome an exorbitant if work is contracted. The drawback can be overcome with the offer assistance of an robotized mechanical cleaning arrangement. This extend, we propose an programmed sun powered following framework with an programmed cleaning solar-based instrument to keep up ",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/isrimt59937.2023.10428506",
+   "doi": "10.1109/isrimt59937.2023.10428506",
+   "title": "Research on Dust Removal Efficiency for Photovoltaic Panel Cleaning Robot Based on DDPM",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1038/s41598-026-73455-1",
+   "doi": "10.1038/s41598-026-73455-1",
+   "title": "Simulation of servo control system for photovoltaic cleaning robot based on multi-motor synchronization and precise PWM control",
+   "abstract": "Abstract The walking and cleaning modules of the photovoltaic cleaning robot rely on the cooperation of multiple motors; however, traditional control strategies are prone to issues such as asynchronous motor speeds and phase deviations under complex working conditions, leading to robot motion jamming and uneven cleaning performance. To address these challenges, this paper proposes a simulation of a servo control system for photovoltaic cleaning robots based on multi-motor synchronization and precise pulse-width modulation (PWM) control. A path tracking control strategy utilizing error components is introduced, in which the linear velocity and yaw rate of the robot are regulated by a proportional-integral (PI) controller and a proportional (P) controller, respectively, thereby achieving accurate tracking of the desired path. Precise PWM control is employed to adjust motor speed by varying the duty cycle of the DC pulse sequence. Experimental results show that under disturbance conditions, the deflection angle of the photovoltaic cleaning robot can return to the expected value of 0 rad. The time delay data for multi-motor synchronous control remain relatively low, fluctuating between",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1088/1757-899x/383/1/012056",
+   "doi": "10.1088/1757-899x/383/1/012056",
+   "title": "Sucker’s reliability analysis of photovoltaic panel cleaning robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1016/j.solener.2022.06.024",
+   "doi": "10.1016/j.solener.2022.06.024",
+   "title": "A novel water-free cleaning robot for dust removal from distributed photovoltaic (PV) in water-scarce areas",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1117/12.3014799",
+   "doi": "10.1117/12.3014799",
+   "title": "Study and design of an unmanned intelligent cleaning robot for photovoltaic panel",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "arxiv:2306.05340",
+   "doi": "",
+   "title": "Research Impact of Solar Panel Cleaning Robot on Photovoltaic Panel's Deflection",
+   "abstract": "In the last few decades, solar panel cleaning robots (SPCR) have been widely used for sanitizing photovoltaic (PV) panels as an effective solution for ensuring PV efficiency. However, the dynamic load generated by the SPCR during operation might have a negative impact on PV panels. To reduce these effects, this paper presents the utilization of ANSYS software to simulate multiple scenarios involving the impact of SPCR on PV panels. The simulation scenarios provided in the paper are derived from the typical movements of SPCR observed during practical operations. The simulation results show the deformation process of PV panels, and a second-order polynomial is established to describe the deformed amplitude along the centerline of PV panels. This second-order polynomial contributes to the design process of a damper system for SPCR aiming to reduce the influence of SPCR on PV panels. Moreover, the experiments are conducted to examine the correlation between the results of the simulation and the experiment.",
+   "oa": {
+    "url": "https://arxiv.org/pdf/2306.05340",
+    "license": "",
+    "version": "preprint"
+   },
+   "source": "arXiv"
+  },
+  {
+   "id": "doi:10.1016/j.dib.2026.113308",
+   "doi": "10.1016/j.dib.2026.113308",
+   "title": "A robot-view image dataset of photovoltaic panel reference lines with paired synthetic soiling for cleaning robot navigation.",
+   "abstract": "This dataset provides robot-view photovoltaic (PV) panel images for reference line perception under visual soiling. The images are captured from a top-down camera viewpoint that approximates the onboard view of a PV cleaning robot. The dataset contains 6200 RGB images at a resolution of 160×120 pixels, with line-instance annotations for three classes: white cell-gap lines, horizontal and vertical frame-cell border lines . This dataset supports real-time navigation of PV cleaning robots under different soiling levels, including heading angle estimation and the trigger signal for path reversal. The training and validation splits include 4800 images derived from 800 manually annotated clean source images. Each source image is stored together with five synthetic soiling variants, forming six soiling conditions: clean, very-light, light, medium, heavy , and extreme . The images in the very-light, light, medium, heavy , and extreme conditions are synthetically produced by a reproducible augmentation pipeline with six foreground effects: bird-dropping, water-stain, puddle, glare, frame-water , and frame-dust . Additional bird-dropping and glare effects are also sampled in background regio",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.3390/s25051295",
+   "doi": "10.3390/s25051295",
+   "title": "Deep Learning-Based Recognition and Classification of Soiled Photovoltaic Modules Using HALCON Software for Solar Cleaning Robots.",
+   "abstract": "The global installation capacity of solar photovoltaic (PV) systems is exponentially increasing. However, the accumulation of soil and debris on solar panels significantly reduces their efficiency, necessitating frequent cleaning to maintain optimal energy output. This study presents a deep learning-based approach for the recognition and classification of soiled PV images, aimed at enhancing the capabilities of solar cleaning robots through the HALCON software framework. Using EANN and CNN architecture along with advanced image processing techniques, the proposed system achieves precise detection and classification of soiling patterns. The HALCON framework facilitates image acquisition, preprocessing, segmentation, and deployment of trained models for robotic control. The trained models demonstrate exceptional accuracy, with the EANN and CNN achieving classification precision of 99.87% and 99.91%, respectively. Experimental results highlight the system's potential to improve automation of cleaning strategies, reduce unnecessary cleaning cycles, and enhance the overall performance of solar panels. This research underscores the transformative role of intelligent visual analysis in op",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1038/s41598-025-17313-6",
+   "doi": "10.1038/s41598-025-17313-6",
+   "title": "AI-Integrated autonomous robotics for solar panel cleaning and predictive maintenance using drone and ground-based systems.",
+   "abstract": "Solar photovoltaic (PV) systems, especially in dusty and high-temperature regions, suffer performance degradation due to dust accumulation, surface heating, and delayed maintenance. This study proposes an AI-integrated autonomous robotic system combining real-time monitoring, predictive analytics, and intelligent cleaning for enhanced solar panel performance. We developed a hybrid system that integrates CNN-LSTM-based fault detection, Reinforcement Learning (DQN)-driven robotic cleaning, and Edge AI analytics for low-latency decision-making. Thermal and LiDAR-equipped drones detect panel faults, while ground robots clean panel surfaces based on real-time dust and temperature data. The system is built on Jetson Nano and Raspberry Pi 4B units with MQTT-based IoT communication. The system achieved an average cleaning efficiency of 91.3%, reducing dust density from 3.9 to 0.28 mg/m³, and restoring up to 31.2% energy output on heavily soiled panels. CNN-LSTM-based fault detection delivered 92.3% accuracy, while the RL-based cleaning policy reduced energy and water consumption by 34.9%. Edge inference latency averaged 47.2 ms, outperforming cloud processing by 63%. A strong correlation, ",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1038/s41598-024-62891-6",
+   "doi": "10.1038/s41598-024-62891-6",
+   "title": "Selection of optimal strategy for managing decentralized solar PV systems considering uncertain weather conditions.",
+   "abstract": "Solar power is a promising source of energy that is environmentally friendly, sustainable, and renewable. Solar photovoltaic (PV) panels are the most common and mature technology used to harness solar energy. Unfortunately, these panels are prone to dust accumulation, which can have a significant impact on their efficiency. To maintain their effectiveness, solar photovoltaics s must be cleaned regularly. Eight main techniques are used to clean solar panels: natural, manual, mechanical, robotic, drone, coating, electrical, and acoustic. This study aims to identify the best cleaning method using multiple criteria decision-making (MCDM) techniques. Using the Analytical Hierarchy Process (AHP), Quality Function Deployment (QFD), Fuzzy Technique for Order of Preference by Similarities to Ideal Solution (FTOPSIS), and Preference Selection Index (PSI), this research evaluates all eight cleaning methods based on several criteria that are categorized under cost, performance, resource requirement, and safety in Abu Dhabi. The data are collected from surveys completed by experts in solar and sustainable energy. The AHP, QFD, and PSI results identified natural, manual, and surface coating as t",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.2172/1656636",
+   "doi": "10.2172/1656636",
+   "title": "Radioactive Cleaning Robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.2172/1668384",
+   "doi": "10.2172/1668384",
+   "title": "Radioactive Cleaning Robot Presentation",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.23883/ijrter.conf.02180328.056.fsqid",
+   "doi": "10.23883/ijrter.conf.02180328.056.fsqid",
+   "title": "Floor cleaning robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1108/ir.2002.04929ead.013",
+   "doi": "10.1108/ir.2002.04929ead.013",
+   "title": "Cleaning Robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.3390/app15073426",
+   "doi": "10.3390/app15073426",
+   "title": "Sewer Cleaning Robot: A Visually Assisted Cleaning Robot for Sewers",
+   "abstract": "Aiming to solve the problem of clearing obstacles in narrow and complex sewers, this paper introduces a visually assisted Sewer Cleaning Robot (SCR) for cleaning sewers with diameters ranging from 280 to 780 mm. The main work is carried out as follows: (a) A mobile platform is equipped with a pressing mechanism to press against the pipe walls in different diameters. The arm uses high-load linear actuator structures, enhancing load capacity while maintaining stability. (b) A Detection–Localization–Cleaning mode is proposed for cleaning obstacles. The YOLO detection model is used to identify six types of sewer defects. Target defects are then localized using monocular vision based on edge detection within defect bounding boxes. Finally, cutting is performed according to the localized defect positions. The feasibility of SCR in cleaning operations is validated through a series of experiments conducted under simulated pipeline conditions. These experiments evaluate its mobility, visual detection, and localization capabilities, as well as its ability to clear hard obstacles. This paper provides technical reserves for replacing human labor that use vision algorithms to assist in cleaning",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1108/ir.2003.04930bab.003",
+   "doi": "10.1108/ir.2003.04930bab.003",
+   "title": "Cleaning robot has homing tendency",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.21275/mr23410125854",
+   "doi": "10.21275/mr23410125854",
+   "title": "Solar Powered Unmanned Cleaning Robot",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1109/pvsc.2015.7355972",
+   "doi": "10.1109/pvsc.2015.7355972",
+   "title": "Cleaning frequency optimization for soiled photovoltaic modules",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.13180/clawar.2018.10-12.09.10",
+   "doi": "10.13180/clawar.2018.10-12.09.10",
+   "title": "Development of a peristaltic crawling motion type duct cleaning robot compatible with cleaning efficiency and running speed by cleaning joint",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1016/s1473-8325(03)00253-0",
+   "doi": "10.1016/s1473-8325(03)00253-0",
+   "title": "Cleaning photovoltaic modules",
+   "abstract": "",
+   "oa": null,
+   "source": "Crossref"
+  },
+  {
+   "id": "doi:10.1038/s41598-025-93687-x",
+   "doi": "10.1038/s41598-025-93687-x",
+   "title": "Structural analysis and optimization of an autonomous robot designed for greenhouse roof cleaning.",
+   "abstract": "Traditional greenhouse cleaning methods are labor-intensive, prone to human error, and inefficient, often compromising light transmittance and productivity. To address these challenges, this study proposes an autonomous robot designed to clean greenhouse roofs efficiently and reliably. The robot features an integrated cleaning system with adjustable brushes, wipers, and water sprinklers, ensuring optimal performance and significantly improving light transmittance. Powered by a 500 W PV system, it utilizes electric wheels for smooth, stable movement and incorporates a replaceable brush-wiper mechanism for enhancing durability and maintenance efficiency. The design process involved SolidWorks modeling for mass properties, CFD simulations with the k-ε turbulence model to evaluate wind load conditions, and ANSYS structural analysis to confirm durability under extreme wind speeds of up to 126 km/h (ten times greater than normal conditions). Structural tested at different robot's rotational speeds 25 rpm and 50 rpm confirmed optimal performance at 25 rpm, balancing cleaning efficiency and long-term durability. Additionally, the robot incorporates advanced control unit with sensors for au",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1002/advs.202509404",
+   "doi": "10.1002/advs.202509404",
+   "title": "Coverable Self-Cleaning Glass via Abnormal Transport and Jump of Charged Particles.",
+   "abstract": "Surface particle pollution is present everywhere, from windows in daily life to transparent curtain walls in tall buildings and photovoltaic panels in deserts. Cleaning these particles takes a lot of labor and costs, highlighting a method for dealing with surface particle pollution that is facile, fast, and sustainable. Here, the abnormal reverse lateral transport behavior of charged particles is reported, the mechanism of abnormal transport and jump behaviors is revealed of charged particles, and the phase diagram of the influence of electric field and particle size on these two behaviors is established. Based on this discovery, a transparent and simple self-cleaning glass driven by the electric field is developed, with a thickness of only 0.62 mm, which can achieve a sustainable surface self-cleaning function when facing organic and inorganic particles. Its cleaning time is ultra-fast, and 97.79 g m -2 particles can be cleaned in 10 s. The self-cleaning glass can be easily covered to any object surface to achieve self-cleaning and does not affect the function of the object surface, opening a door for no water consumption, facile, fast, and sustainable self-cleaning of various sur",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1038/s41598-026-45182-0",
+   "doi": "10.1038/s41598-026-45182-0",
+   "title": "Model for analysis of water-cleaning impact on polysilane-based antisoiling coating in PV system.",
+   "abstract": "Soiling remains a critical global challenge for photovoltaic (PV) systems, reducing power generation and undermining long-term performance. Self-cleaning surface coatings offer a promising mitigation strategy, yet their effectiveness strongly depends on environmental conditions, particularly the availability of water for dust removal. In this paper, development and evaluation of three polysiloxane-based hydrophobic coatings designed to enhance the self-cleaning performance of PV modules is reported. The coatings are synthesized and characterized through optical, morphological, and accelerated UV stability analyses, and their soiling behavior is assessed using an analytical model and year-long field experiments. Model simulations and experimental validation reveal that in the absence of rainfall, fine dust particles (< 5 μm) accumulate similarly on coated and uncoated glass, while larger particles (≥ 5 μm) adhere more readily to coated surfaces. Rainfall, however, substantially improves cleaning efficiency on coated glass, increasing its optical transmittance from 1.1% to 2.24% relative to bare glass. Energy yield modeling for a 10 kWp PV system indicates that the use of the develop",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1371/journal.pone.0309115",
+   "doi": "10.1371/journal.pone.0309115",
+   "title": "Evaluation of self-cleaning mechanisms for improving performance of roof-mounted solar PV panels: A comparative study.",
+   "abstract": "Solar panel installation is generally exposed to dust. Therefore, soiling on the surface of the solar panels significantly reduces the effectiveness of solar panels. Accumulation of dust also shortens their lifespan and reduces efficiency by about 15% to 20%. A significant reduction in the efficiency of solar photovoltaic panels has been observed due to inadequate insulation and dust deposition or shading. To harness maximum solar energy from solar panels up to their rated capacity, they need to be cleaned periodically. Therefore, the current study focuses on the comparative performance analysis of two distinct types of self-cleaning mechanisms, namely self-cleaning wiper (SCW) and nano-coating method. These methods are economical and sustainable for the standard atmospheric conditions of Pakistan. Solar panels (reference, nano-coated, and self-cleaning wiper mechanism) were placed on the roof of the Mechanical Engineering Department MUST Mirpur AJK for five weeks. Solar irradiance, dust density & performance parameters of these three panels were recorded on weekly basis. It was observed that an increase in the rate of dust deposition negatively affects the conversion efficiency of",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1038/s41598-026-42709-3",
+   "doi": "10.1038/s41598-026-42709-3",
+   "title": "Enhancing solar PV efficiency in mining operations through optimized cleaning intervals and automated dust mitigation.",
+   "abstract": "The full potential solar photovoltaic (PV) energy is not utilised by the mining industry due to heavy dust deposition and harsh operating condition. This study aims to quantify the seasonal impact of dust deposition on PV performance and determine the optimal cleaning frequency for optimize the performance of solar PV Panel in an operational mining condition. Additionally, an innovative automated dry dust cleaning system is designed, developed, and validated in the active mining field to evaluate its operational efficiency and durability. A comprehensive study of twenty-six week was conducted to monitor the variations in dust deposition density and output energy of PV panel across three distinct seasonal phases. Among these, pre-summer phase showed the highest dust deposition density of 5.98 g/m 2 and due to this maximum output power (P max ) of dusty panel reduce by 63.50%. This phase experienced an intense mining activity and dry weather condition. Therefore, a cleaning schedule of 3 to 4 days is recommended to effectively utilise the potential of PV panel. The other two phases such as dry winter and early monsoon experienced comparatively lower average reduction of 35% to 40% in",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1038/s41598-024-68215-y",
+   "doi": "10.1038/s41598-024-68215-y",
+   "title": "A new cleaning method for solar panels inspired from the natural vibrations of tree branches and leaves.",
+   "abstract": "Photovoltaic (PV) panels are similar in many aspects to the leaves of trees, both are standing in the Sun to capture the sunlight, however, PV panels get soiled especially in desert areas, while the leaves remain clean to a very good extent. The question is, why leaves remain clean while PV panels get soiled quite easily? The leaves are hanging on the stem of trees and these stems are flexible to motion, such that if the wind blows in any direction over the stem it vibrates allowing any deposited particle to fall off the surface. The objective of this research is to develop a fixation method for PV panels similar to the stems of trees, such that the panel can vibrate as the wind blows in order to minimize dust accumulation. Different fixation methods for the PV panel are designed, and the air flow around the panel is simulated using the CFD package Ansys Fluent. It has been found that a PV panel pivoted at its lower edge, such that it can revolve around the lower edge, together with a vertical wind shield attached to its upper edge and a spring attached at the middle of its backside has the largest vibration amplitude due to the applied wind compared to the other designs. Experimen",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1038/s41598-024-52011-9",
+   "doi": "10.1038/s41598-024-52011-9",
+   "title": "Influence of periodic pulse intake on the ventilation efficiency of positive pressure explosion-proof robot.",
+   "abstract": "The ventilation work is an important step to be completed before the start of the positive pressure explosion-proof robot. The existing explosion-proof technology uses constant pressure inflation, which will cause explosive gas to accumulate in the corner area of the cavity for a long time. In order to solve this problem, a ventilation method with periodic pulse intake is proposed. Based on the finite element method, the cleaning and ventilation process of the positive pressure explosion-proof robot is simulated and analyzed. The concentration of explosive gas in the robot cavity with time under constant pressure intake and pulse intake with different periods and amplitudes is compared. The simulation results show that the pulse intake is beneficial to the ventilation of the corner position. The period and amplitude of the pulse intake has an effect on the ventilation efficiency, when the period is the same, the greater the amplitude of the pulse intake, the higher the ventilation efficiency; when the amplitude is the same, the smaller the period of the pulse intake, the higher the ventilation efficiency. After experimental verification, the validity of the simulation results is pr",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1007/s42452-022-05205-7",
+   "doi": "10.1007/s42452-022-05205-7",
+   "title": "Automated water recycle (AWR) method for dust removal from rooftop photovoltaic (PV) at Johor, Malaysia.",
+   "abstract": "Abstract Wet dust on the Photovoltaic (PV) surface is a persistent problem that is merely considered for rooftop based PV cleaning under a high humid climate like Malaysia. This paper proposes an Automated Water Recycle (AWR) method encompassing a water recycling unit for rooftop PV cleaning with the aim to enhance the electrical performance. This study makes a major contribution by developing a new model to correlate output power ( P out ) and dust-fall factor. For model validation, we conducted an experiment of taking one set of Monocrystalline PV (mono) on a 340 W m 2 of medium luminance day. One mono module was cleaned by AWR - pressurized water sprayed through 11 small holes over its front surface, while the other module was left with no-cleaning. The dust-contaminated water was filtered and collected back to the tank for recycling process. The water loss per cleaning cycle was achieved 0.32%, which was normalized to net loss of 28.8% at a frequency of 1 cycle/day for 90 days of operation. We observed that P out of no-cleaning PV was decreased by 29.44% than that of AWR method. From this experimental data also, a unique and more accurate model is created for P out prediction, ",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1126/sciadv.aea6522",
+   "doi": "10.1126/sciadv.aea6522",
+   "title": "Ink-state preaggregation control enables scalable and automated fabrication of highly efficient and stable organic photovoltaics.",
+   "abstract": "Scalability and automation are critical for advancing organic solar cells (OSCs) toward high-throughput production, yet both remain notable challenges. Here, we report a simple yet effective strategy using Tz6T as a multifunctional additive to regulate ink-state preaggregation to address both concerns. Tz6T interacts with both donor and acceptor molecules in ink, enabling improved and more ordered preaggregation. This facilitates uniform film formation and significantly reduces bimolecular recombination, enables 16.4% efficiency large-area green solvent-processed OSC modules (19.3 cm 2 ), ranking it among the best reported values to date. Furthermore, the preagggregated ink mitigates the morphology drift caused by time delays in preprogrammed robotic fabrication, yielding device efficiency exceeding 16%, highlighting strong potential for high-throughput production. Beyond efficiency, Tz6T also enhances long-term stability and exhibits compatibility across diverse material systems, underscoring its broad applicability. This work offers a promising pathway for accelerating the translation toward sustainable, scalable, and automated fabricable high-performance and stable OSCs, paving ",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1016/j.heliyon.2023.e16163",
+   "doi": "10.1016/j.heliyon.2023.e16163",
+   "title": "Performance analysis of innovative cleaning and soiling mitigation solutions in the semi-arid climate of Benguerir Morocco.",
+   "abstract": "The objective of this paper is to evaluate the performance of the hydrophobic coatings and detergent cleaning & antistatic protection for photovoltaic solar panels in semi-arid weather conditions in Benguerir Morocco. Various coating and cleaning strategies were tested on five photovoltaic (PV) systems with the same PV panels and electrical configurations. The first PV system (uncleaned) was not subject to any coatings or cleaning solutions. The second PV system (Water Cleaned) was periodically cleaned with raw water. The third PV system: solar wash protects (SWP) made use of a cleaning solution. The fourth:D solar defender (DSS) and fifth: industrial glass protect (IGP) PV systems each had a unique combination of the two hydrophobic coatings. The results demonstrated that after 9 months of operation, in the first 3 months (cleaning period) the average efficiency gain of the coated PV panels is around 10% compared to the reference system. Whereas in the non-cleaning period after 6 months of exposure, the efficiency gain is around 5%. After the outdoor exposure period, the cumulative energy gain of the coated systems compared to the water-cleaned reference reaches an average of 3%. ",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1021/jacsau.3c00519",
+   "doi": "10.1021/jacsau.3c00519",
+   "title": "Exploration of Solution-Processed Bi/Sb Solar Cells by Automated Robotic Experiments Equipped with Microwave Conductivity.",
+   "abstract": "Solution-processed inorganic solar cells with less toxic and earth-abundant elements are emerging as viable alternatives to high-performance lead-halide perovskite solar cells. However, the wide range of elements and process parameters impede the rapid exploration of vast chemical spaces. Here, we developed an automated robot-embedded measurement system that performs photoabsorption spectroscopy, optical microscopy, and white-light flash time-resolved microwave conductivity (TRMC). We tested 576 films of quaternary element-blended wide-bandgap Cs-Bi-Sb-I semiconductors with various compositions, organic salt additives (MACl, FACl, MAI, and FAI, where MA and FA represent methylammonium and formamidinium, respectively), and thermal annealing temperatures. Among them, we found that the maximum power conversion efficiency (PCE) was 2.36%, which is significantly higher than the PCE of 0.68% for a reference film without an additive. Machine learning (ML) and statistical analyses revealed significant features and their relationships with TRMC transients, thereby demonstrating the advantages of combining ML and automated experiments for the high-throughput exploration of photovoltaic mater",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.3389/frobt.2023.1240276",
+   "doi": "10.3389/frobt.2023.1240276",
+   "title": "Inspection and maintenance of industrial infrastructure with autonomous underwater robots.",
+   "abstract": "Underwater infrastructure, such as pipelines, requires regular inspection and maintenance including cleaning, welding of defects and valve-turning or hot-stabbing. At the moment, these tasks are mostly performed by divers and Remotely Operated Vehicles (ROVs) but the use of intervention Autonomous Underwater Vehicles (intervention-AUVs) can greatly reduce operation time, risk, and cost. However, autonomous underwater manipulation has not yet reached a high technological readiness and is an intensively researched topic. This review identifies key requirements based on necessary inspection and maintenance methods, linking them to the current technology and deriving major challenges which need to be addressed in development. These include the handling of tools, where a separation between handheld and mounted tools is detected in already employed underwater intervention vehicles such as the Sabertooth by Saab Seaeye or the Aquanaut by Nauticus robotics, two vehicles capable of semi-autonomous intervention. The main challenge identified concerns high level autonomy, i.e., the process of decision-making. This process includes detecting the correct point of interest, maximizing the worksp",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.3390/s26051703",
+   "doi": "10.3390/s26051703",
+   "title": "MP-Stain-Detector: A Learning-Based Stain Detection Method with a Multispectral Polarization Optical System.",
+   "abstract": "Stain detection is crucial for robotic sweepers, enabling them to assess environmental hygiene and execute precise cleaning tasks. However, in complex indoor scenarios, highly accurate stain detection remains a significant challenge, as the visual features of stains are often obscured by ambient light, background textures, and specular reflections. Most existing deep learning methods rely predominantly on standard Red-Green-Blue (RGB) images, which lack sufficient discriminative features to robustly distinguish stains from complex backgrounds or accurately classify diverse contaminants. To address these limitations, we propose a deep learning stain detection framework integrated with a multispectral polarization optical system. First, to extract discriminative optical features, we design a lightweight multispectral polarization optical module tailored for integration into robotic sweepers. It captures rich spectral and polarization features while effectively suppressing specular reflections. Second, to enhance feature representation capabilities, we develop a multispectral polarization (MP)-based stain detector, named MP-stain-detector, which fuses spectral composition data with po",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1016/j.mex.2022.101967",
+   "doi": "10.1016/j.mex.2022.101967",
+   "title": "Solar panel surface dirt detection and removal based on arduino color recognition.",
+   "abstract": "Color sensing is a technique for identifying physical changes in materials based on appearance assessment. Dirt deposition on solar panels can change their physical appearance and performance. Considering that dirt accumulation on solar panels needs monitoring to make efficient cleaning schedules, reduce unnecessary costs, and optimize solar panel output generation. Color sensing can achieve fast, accurate, and economical dirt detection, unlike the use of robotic cameras, mathematical formulae, and considering varying output current and voltage methods. Here, we introduce a method that detects and removes dirt on solar panels based on TCS3200 and Arduino Uno components. The approach targets (i.) Panel color measurement, calibration, threshold selection process, (ii.) comparison of color measurement values, and (iii.) align further calibration in response to discoloration of solar panels. This method aims to correct the dirt detection methods previously in use. Hence, a high-speed rolling brush arrangement is designed to improve the cleaning of the solar panel without using water. Further investigations of the panel's color may require some improvement in terms of increasing the sen",
+   "oa": null,
+   "source": "Europe PMC"
+  },
+  {
+   "id": "doi:10.1016/j.solener.2019.10.059",
+   "doi": "10.1016/j.solener.2019.10.059",
+   "title": "Soiling and cleaning: a review of soiling losses in solar energy systems",
+   "abstract": "",
+   "oa": null,
+   "source": "Semantic Scholar"
+  },
+  {
+   "id": "doi:10.1016/j.solener.2020.03.118",
+   "doi": "10.1016/j.solener.2020.03.118",
+   "title": "Soiling loss modelling for photovoltaic power plants",
+   "abstract": "",
+   "oa": null,
+   "source": "Semantic Scholar"
+  },
+  {
+   "id": "doi:10.1016/j.solener.2025.113640",
+   "doi": "10.1016/j.solener.2025.113640",
+   "title": "Metadata-only record with a DOI",
+   "abstract": "",
+   "oa": null,
+   "source": "Semantic Scholar"
+  }
+ ],
+ "note": "A real payload for 'photovoltaic cleaning robot' as the page received it, plus the three Semantic Scholar cards from the 15:37 walk entered exactly as the card showed them (DOI, no abstract, no open copy). S2's keyless pool was exhausted at capture time, so its rows could not be re-fetched live."
+}

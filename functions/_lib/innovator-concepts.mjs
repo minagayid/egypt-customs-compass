@@ -76,7 +76,9 @@ export function validateConceptRequest(body) {
     if (!doi && !arxiv) return null;
     const id = doi ? `doi:${doi}` : `arxiv:${arxiv}`;
     if (items.some((x) => x.id === id)) continue;
-    items.push({ doi, arxiv, id, title: clean(item?.title, 300) });
+    /* The abstract the card showed travels with the record, so this step can
+       read exactly what the page promised. */
+    items.push({ doi, arxiv, id, title: clean(item?.title, 300), abstract: clean(typeof item === 'string' ? '' : item?.abstract, 1600) });
   }
   if (!items.length) return null;
   const field = clean(body.field, 300);

@@ -62,7 +62,21 @@
      and can show only the readable ones, because a stranger has no way to guess
      and guessing wrong is the default. */
   var readEl = document.getElementById('iv-readable');
-  function readable(p) { return !!(p && (p.abstract || p.oa)); }
+  /* What this page knows about a record's text, in three states and in one place.
+     'text' is the abstract printed on the card, which now travels with the record,
+     so Studio reads exactly the text the badge promised. 'unknown' is an open copy
+     whose text has not been fetched: the card must not promise it, and says so.
+     'none' is metadata only. The threshold is the server's own (TEXT_MIN), so a
+     card that promises text is a card the next step will read. */
+  var TEXT_MIN = 80;
+  function textState(p) {
+    if (!p) return 'none';
+    if (String(p.abstract || '').replace(/\s+/g, ' ').trim().length >= TEXT_MIN) return 'text';
+    if (p.oa) return 'unknown';
+    return 'none';
+  }
+  function readable(p) { return textState(p) !== 'none'; }
+  function citeId(p) { return String((p && p.doi) || '').trim() || arxivIdOf(p); }
   /* A record is usable when this page can read it AND Studio will accept it: a
      DOI, or an arXiv number, which Studio now takes as a citation. The badge, the
      filter and the selection all call this one function, so what the list promises
@@ -71,7 +85,15 @@
     var id = String((p && p.id) || '');
     return /^arxiv:/i.test(id) ? id.replace(/^arxiv:/i, '') : '';
   }
-  function usable(p) { return readable(p) && !!(String((p && p.doi) || '').trim() || arxivIdOf(p)); }
+  function usable(p) { return readable(p) && !!citeId(p); }
+  /* Why a record cannot be used, named the same way the badge names it: the
+     identifier it lacks, or the text, or both. A single sentence for all three is
+     what sent a reader to fix a DOI that already existed. */
+  function blockedReason(p) {
+    var noId = !citeId(p);
+    var noText = textState(p) === 'none';
+    return noId && noText ? 'both' : noId ? 'noid' : noText ? 'notext' : '';
+  }
   /* Three panes, one at a time: sources, the conversation, and the studio. */
   var tabBtns = [].slice.call(document.querySelectorAll('.iv-tabbtn'));
   var panes = {
@@ -119,8 +141,8 @@
   };
   var evidenceWords = EVIDENCE_HELP[document.documentElement.lang] || EVIDENCE_HELP.en;
   var DOI_HELP = {
-    en: 'Studio needs a DOI or an arXiv number. The following selections will not be sent:',
-    ar: 'الاستوديو محتاج رقم DOI أو رقم arXiv. الاختيارات دي مش هتتبعت:',
+    en: 'These selections cannot be used and will not be sent. Each one lacks a DOI or arXiv number, or the text this page can read:',
+    ar: 'الاختيارات دي مش هتتبعت: كل واحد فيها ناقصه رقم DOI أو arXiv، أو النص اللي الصفحة دي تقدر تقراه:',
     de: 'Das Studio benötigt einen DOI oder eine arXiv-Nummer. Diese ausgewählten Publikationen werden nicht gesendet:',
     es: 'El estudio necesita un DOI o un número de arXiv. No se enviarán estas publicaciones seleccionadas:',
     fr: 'Studio requiert un DOI ou un numéro arXiv. Ces publications sélectionnées ne seront pas envoyées :',
@@ -233,8 +255,11 @@
       /* Same gate as the badge and the filter: a record goes to Studio only when
          this page can read it and Studio will take the citation. */
       if (!usable(p)) { excluded.push(p.title || p.id); return; }
-      if (String(p.doi || '').trim()) items.push({doi: p.doi.trim(), title: p.title});
-      else items.push({arxiv: arxivIdOf(p), title: p.title});
+      /* The abstract goes with the record: it is the text the badge promised, and
+         without it Studio would fetch again, find nothing and drop the record. */
+      var sent = String(p.abstract || '').replace(/\s+/g, ' ').trim().slice(0, 1600);
+      if (String(p.doi || '').trim()) items.push({doi: p.doi.trim(), title: p.title, abstract: sent});
+      else items.push({arxiv: arxivIdOf(p), title: p.title, abstract: sent});
     });
     return {items: items, excluded: excluded};
   }
@@ -612,7 +637,9 @@
         p.type ? esc(typeLabel(p.type)) : '',
         p.source ? '<bdi class="prov">' + esc(p.source) + '</bdi>' : '',
         usable(p)
-          ? '<span class="iv-read" data-read="1">' + esc(L('iv_read_yes', 'text this page can read')) + '</span>'
+          ? (textState(p) === 'text'
+            ? '<span class="iv-read" data-read="1">' + esc(L('iv_read_yes', 'text this page can read')) + '</span>'
+            : '<span class="iv-read" data-read="unknown">' + esc(L('iv_read_unknown', 'no text on this card; the open copy may have it, unknown until sent')) + '</span>')
           : readable(p)
             ? '<span class="iv-read" data-read="0">' + esc(L('iv_read_nocite', 'text this page can read, no DOI to cite')) + '</span>'
             : '<span class="iv-read" data-read="0">' + esc(L('iv_read_no', 'metadata only, no text to read')) + '</span>',
@@ -1552,7 +1579,22 @@
       return;
     }
     var items = studioSelection().items;
-    if (!items.length) { say(ccStatus, doiHelpText, 'warn'); return; }
+    if (!items.length) {
+      /* One sentence for three different problems sent a reader to fix a DOI that
+         already existed. Each record now says which thing it lacks. */
+      var blocked = papers.filter(function (p) { return picked[p.id]; });
+      if (blocked.length) {
+        say(ccStatus, fmt(L('cc_no_usable', 'Nothing was sent: none of the records you ticked can be used, and each one says why: {list}. Use “{only}” to see the records that can.'),
+          { list: blocked.slice(0, 4).map(function (p) {
+              var why = blockedReason(p) === 'noid' ? L('iv_read_nocite', 'text this page can read, no DOI to cite') : L('iv_read_no', 'metadata only, no text to read');
+              return (p.title || p.id) + ' (' + why + ')';
+            }).join('; '),
+            only: L('only_readable', 'Only records Studio can use') }), 'warn');
+        return;
+      }
+      say(ccStatus, doiHelpText, 'warn');
+      return;
+    }
     busy = true; ccRun.disabled = true; ccOut.hidden = true;
     say(ccStatus, fmt(L('cc_running', 'Reading {n} records, then writing the concepts…'), { n: items.length }), 'busy');
     var started = Date.now();

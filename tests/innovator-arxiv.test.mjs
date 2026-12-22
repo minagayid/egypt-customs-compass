@@ -19,32 +19,37 @@ function grab(name) {
   throw new Error('unclosed ' + name);
 }
 
-const pageFns = [grab('readable'), grab('arxivIdOf'), grab('usable')].join('\n');
+const pageFns = 'var TEXT_MIN = 80;\n' + [grab('textState'), grab('readable'), grab('arxivIdOf'), grab('citeId'), grab('usable')].join('\n');
 
 test('usable means readable and citable: a DOI or an arXiv number', () => {
   const usable = runInNewContext(pageFns + '\nusable;', {});
-  assert.equal(usable({doi: '10.1/x', abstract: 'a'}), true, 'DOI, text readable');
-  assert.equal(usable({id: 'arxiv:2304.01234', oa: {url: 'x'}}), true, 'arXiv id, text readable, no DOI');
-  assert.equal(usable({abstract: 'a'}), false, 'readable but nothing to cite');
+  const long = 'An abstract long enough to be worth sending to a model. '.repeat(3);
+  assert.equal(usable({doi: '10.1/x', abstract: long}), true, 'DOI, text readable');
+  assert.equal(usable({id: 'arxiv:2304.01234', abstract: long}), true, 'arXiv id, text readable, no DOI');
+  assert.equal(usable({id: 'arxiv:2304.01234', oa: {url: 'x'}}), true, 'arXiv id, open copy, text unknown until sent');
+  assert.equal(usable({abstract: long}), false, 'readable but nothing to cite');
   assert.equal(usable({doi: '10.1/x'}), false, 'citable but nothing to read');
-  assert.equal(usable({id: 'openalex:W1', abstract: 'a'}), false, 'another identifier is not a citation');
+  assert.equal(usable({id: 'openalex:W1', abstract: long}), false, 'another identifier is not a citation');
 });
 
 test('badge, filter and Studio selection all call that one function', () => {
   /* The badge: usable -> yes, readable but not usable -> nocite, else no. */
-  assert.match(js, /usable\(p\)[\s\S]{0,80}?iv_read_yes/);
+  assert.match(js, /usable\(p\)[\s\S]{0,160}?iv_read_yes/);
+  assert.match(js, /iv_read_unknown/, 'an open copy with no text is not promised as readable');
   assert.match(js, /readable\(p\)[\s\S]{0,80}?iv_read_nocite/);
   assert.match(js, /iv_read_no/);
   /* The filter. */
   assert.match(js, /if \(onlyReadable && !usable\(p\)\) return;/);
   /* The refusal names the unreadable-but-ticked records. */
   assert.match(js, /var blank = papers\.filter\(function \(p\) \{ return picked\[p\.id\] && !usable\(p\); \}\);/);
+  assert.match(js, /function blockedReason\(p\)/, 'the refusal names which thing a record lacks');
 
   /* And the selection sends exactly what usable accepts, for every shape of record. */
+  const long = 'An abstract long enough to be worth sending to a model. '.repeat(3);
   const corpus = [
-    {id: 'doi:10.1/a', doi: '10.1/a', abstract: 'a', title: 'A'},
+    {id: 'doi:10.1/a', doi: '10.1/a', abstract: long, title: 'A'},
     {id: 'arxiv:2304.01234', oa: {url: 'x'}, title: 'B'},
-    {id: 'openalex:W2', abstract: 'a', title: 'C'},
+    {id: 'openalex:W2', abstract: long, title: 'C'},
     {id: 'crossref:10.1/d', doi: '10.1/d', title: 'D'},
     {id: 'europepmc:5', title: 'E'}
   ];

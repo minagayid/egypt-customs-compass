@@ -5,7 +5,8 @@ const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const js = read('atlas-pages/innovator.js');
 const py = ['scripts/build-atlas-pages.py','scripts/atlas_de.py','scripts/atlas_es.py','scripts/atlas_fr.py','scripts/atlas_ru.py','scripts/atlas_zh.py','scripts/atlas_hi.py'].map(read).join('\n');
 test('every record says whether this page can read it, and the list can show only those', () => {
-  assert.match(js, /function readable\(p\) \{ return !!\(p && \(p\.abstract \|\| p\.oa\)\); \}/);
+  assert.match(js, /function textState\(p\) \{/, 'one place decides what this page knows about a record text');
+  assert.match(js, /function readable\(p\) \{ return textState\(p\) !== 'none'; \}/);
   assert.match(js, /data-read="1"/, 'a readable record is marked');
   assert.match(js, /data-read="0"/, 'a record with no text is marked too');
   assert.match(js, /if \(onlyReadable && !usable\(p\)\) return;/, 'the filter hides what Studio cannot use');

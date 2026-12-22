@@ -966,3 +966,5 @@ I18N['innovator'].update(dict(
 PROJECTS['innovator']['t']['only_readable']='Nur Einträge, die das Studio verwenden kann'
 
 I18N['innovator'].update(dict(iv_read_nocite='Text, den diese Seite lesen kann, aber kein DOI zum Zitieren'))
+
+I18N['innovator'].update(dict(iv_read_unknown='kein Text auf dieser Karte; die offene Kopie hat ihn vielleicht, unbekannt bis zum Senden', cc_no_usable='Es wurde nichts gesendet: Keiner der markierten Einträge ist nutzbar, und jeder nennt den Grund: {list}. Mit „{only}“ sehen Sie die nutzbaren Einträge.'))

@@ -965,3 +965,5 @@ I18N['innovator'].update(dict(
 PROJECTS['innovator']['t']['only_readable']='Solo los registros que el estudio puede usar'
 
 I18N['innovator'].update(dict(iv_read_nocite='texto que esta página puede leer, sin DOI que citar'))
+
+I18N['innovator'].update(dict(iv_read_unknown='sin texto en esta ficha; la copia abierta puede tenerlo, se sabrá al enviarla', cc_no_usable='No se envió nada: ninguno de los registros marcados se puede usar, y cada uno dice por qué: {list}. Usa «{only}» para ver los que sí.'))

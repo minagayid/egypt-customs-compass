@@ -964,3 +964,5 @@ I18N['innovator'].update(dict(
 PROJECTS['innovator']['t']['only_readable']='Seulement les notices que Studio peut utiliser'
 
 I18N['innovator'].update(dict(iv_read_nocite='texte que cette page peut lire, pas de DOI à citer'))
+
+I18N['innovator'].update(dict(iv_read_unknown='pas de texte sur cette fiche ; la copie ouverte l’a peut-être, inconnu avant l’envoi', cc_no_usable='Rien n’a été envoyé : aucune des notices cochées n’est utilisable, et chacune dit pourquoi : {list}. Utilisez « {only} » pour voir celles qui le sont.'))
