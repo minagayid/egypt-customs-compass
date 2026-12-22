@@ -20,6 +20,7 @@
 export const PATHS = {
   topics: '/data/homzdoctor/medlineplus.json',
   labels: '/data/homzdoctor/drugs.json',
+  tradeNames: '/data/homzdoctor/ca-trade-names.json',
 };
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
@@ -241,6 +242,52 @@ export function loadTopics(fetchImpl) {
 
 export function loadLabels(fetchImpl) {
   return load(PATHS.labels, 'labels', fetchImpl);
+}
+
+/**
+ * Health Canada's product list, keyed by active ingredient.
+ *
+ * The file carries one row per ingredient with the product names the register
+ * prints for it. It is not a catalogue of what is on a shelf, and nothing here
+ * treats it as one: a name from this file is evidence that Health Canada lists
+ * the product, not that it exists near the person reading the page.
+ */
+export function loadTradeNames(fetchImpl) {
+  // The file's array is `ingredients`; the loader checks the shape against it.
+  return load(PATHS.tradeNames, 'ingredients', fetchImpl);
+}
+
+/**
+ * Canadian product names for the ingredients a person listed.
+ *
+ * The textarea is one medicine per line with an optional dose after it, so the
+ * name is the line up to the first digit. A match is a prefix in either
+ * direction: "metformin" finds "metformin", and "metformin hydrochloride" finds
+ * "metformin" because the file's keys are the base ingredient.
+ */
+export function findTradeNames(payload, text, limit = 2) {
+  const rows = (payload && Array.isArray(payload.ingredients) ? payload.ingredients : [])
+    .map((row) => ({ ingredient: plain(row && row.i), names: (row && Array.isArray(row.n) ? row.n : []).map((n) => plain(n)).filter(Boolean) }))
+    .filter((row) => row.ingredient && row.names.length);
+  if (!rows.length) return [];
+  const lines = String(text == null ? '' : text)
+    .split(/[\n,;]+/)
+    .map((line) => normalise(String(line).replace(/[0-9].*$/, '')))
+    .filter((name) => name.replace(/ /g, '').length >= 3);
+  const found = [];
+  const seen = new Set();
+  for (const name of lines) {
+    for (const row of rows) {
+      const key = normalise(row.ingredient);
+      if (!key || seen.has(key)) continue;
+      if (key === name || key.startsWith(name + ' ') || name.startsWith(key + ' ')) {
+        seen.add(key);
+        found.push(row);
+        if (found.length >= limit) return found;
+      }
+    }
+  }
+  return found;
 }
 
 /** Tests only: forget a failed load so the next call tries again. */
