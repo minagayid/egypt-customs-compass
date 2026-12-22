@@ -42,7 +42,7 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 # Innovator concept panel calls this site's own /api/innovator/concepts, which is 'self'.
 # The Function behind it reaches the model server-side, so no other origin is allowed out.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://image.pollinations.ai; font-src 'self'; connect-src 'self' https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://image.pollinations.ai; font-src 'self'; connect-src 'self' https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
@@ -79,6 +79,12 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 /genopedia/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
   Cache-Control: public, max-age=0, must-revalidate
+
+# The two Cloudflare Web Analytics origins in script-src and connect-src above are the beacon and
+# the endpoint it posts to. Without them the header blocked the beacon outright - script-src 'self'
+# refused static.cloudflareinsights.com and connect-src refused cloudflareinsights.com - so the
+# snippet was in every page and never ran, which is what the zeros in the dashboard were. It is a
+# cookieless page counter the pages already promise, and nothing else was widened.
 
 # Site assets change with every deploy: revalidate, never pin.
 /site/*
