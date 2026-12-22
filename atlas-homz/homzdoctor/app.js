@@ -558,6 +558,23 @@ const chipPick = (group, values) => {
   }
 };
 
+/* The banner said how urgent the case was and never said where that level came from, so a page
+   that ran only the fixed check looked like it had done more. The sentence goes after the urgency
+   and after the call button, in that order and in the reader's language: a person in an emergency
+   reads "call now" first and this second, and nothing here is phrased as a hedge. For an emergency
+   the floor answers on its own, so no model is asked at all; for an urgent case a model may still
+   read it later, and can only raise the level, never lower it. */
+function floorNote(emergency) {
+  if (ar) {
+    return emergency
+      ? 'المستوى اللي فوق جاي من فحص الكلمات الثابت، وده بيشتغل في الصفحة دي قبل أي حاجة. الفحص هو اللي بيحدد الاستعجال، والموديل ما يقدرش ينزّله، ففي وصف زي ده الموديل ما بيتسألش خالص.'
+      : 'المستوى اللي فوق جاي من فحص الكلمات الثابت اللي بيشتغل في الصفحة دي. لو الموديل قرا الحالة بعدين، يقدر يرفع المستوى بس، وعمره ما ينزّله.';
+  }
+  return emergency
+    ? 'The level above comes from the fixed warning-pattern check, which runs in this page before anything else. That check decides how urgent a case is and a model can never lower it, so for a presentation like this one no model is asked at all.'
+    : 'The level above comes from the fixed warning-pattern check that runs in this page. If a model reads the case later it can only raise that level, never lower it.';
+}
+
 function renderFlag(data) {
   const box = $('hd-flag');
   if (!box) return;
@@ -570,6 +587,7 @@ function renderFlag(data) {
   <p>${esc(data.line || '')}</p>
   <p class="sub">${esc(data.caveat || '')}</p>
   ${emergency ? emergencyActions() : ''}
+  <p class="sub" data-floor-note>${esc(floorNote(emergency))}</p>
 </div>`;
   paintNearby();
 }
