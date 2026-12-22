@@ -1,7 +1,7 @@
 {
  "en": {
   "back": "<p class=\"back\"><a href=\"/\">Atlas Workbench</a></p>",
-  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">This page is in English only for now, at /robotic/. It is not linked from the site navigation until it answers in all eight languages, which is the bundle's own rule.</p>",
+  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">This page is written in all eight languages of the site; the switcher above changes the language without leaving the page.</p>",
   "h1": "<h1>Robotic surgery: what runs today</h1>",
   "lede": "<p class=\"lede\">A surgical-robot system built in simulation, free and open. It moves an instrument through a trocar, runs eight surgical cases step by step, checks every command against a supervisor before it executes, and recovers a position from a printed sheet photographed by a camera. This page says what is real, what is a stub, and what it would take to move each one.</p>",
   "notcard": "<div class=\"card\">\n  <strong>What it is not.</strong> It is not a medical device and it makes no clinical claim. There is no patient, no tissue, no certification, and no regulator has seen it. The numbers below are simulation and software results, and each one names the sample it came from.\n</div>",
@@ -15,7 +15,7 @@
  },
  "ar": {
   "back": "<p class=\"back\"><a href=\"/ar/\">Atlas Workbench</a></p>",
-  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">الصفحة دي بالعربي على /ar/robotic/. النسخ بالفرنساوي والإسباني والألماني والروسي والهندي والصيني لسه بتتكتب، والصفحة ما بتترابطش من قائمة الموقع غير لما ترد بكل اللغات الثمانية، وده شرط الحزمة نفسه.</p>",
+  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">الصفحة دي مكتوبة بكل لغات الموقع الثمانية؛ المبدّل اللي فوق بيغيّر اللغة من غير ما تسيب الصفحة.</p>",
   "h1": "<h1>جراحة روبوتية: اللي بيشتغل النهاردة</h1>",
   "lede": "<p class=\"lede\">نظام جراحة روبوتي مبني على المحاكاة، مجاني ومفتوح. بيمشي أداة عبر منفذ التروكار، وبينفّذ ثماني حالات جراحية خطوة خطوة، وبيفحص كل أمر على مشرف قبل التنفيذ، وبيستخرج وضعية من ورقة مطبوعة بتتصوّر بكاميرا. الصفحة دي بتقول إيه الحقيقي وإيه الهيكل الفارغ، وإيه اللي ينقل كل واحد منهم للحقيقي.</p>",
   "notcard": "<div class=\"card\">\n  <strong>اللي هو مش هو.</strong> ده مش جهاز طبي وما بيدّعيش أي ادعاء إكلينيكي. مفيش مريض، ولا نسيج، ولا شهادة، ومفيش جهة تنظيمية شافته. الأرقام اللي تحت نتايج محاكاة وبرمجيات، وكل رقم بيقول العينة اللي جه منها.\n</div>",
@@ -29,7 +29,7 @@
  },
  "fr": {
   "back": "<p class=\"back\"><a href=\"/fr/\">Atlas Workbench</a></p>",
-  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">Cette page est en français à /fr/robotic/. L'arabe est écrit, et l'espagnol, l'allemand, le russe, l'hindi et le chinois sont en cours. Elle n'est pas liée depuis la navigation du site avant de répondre dans les huit langues, ce qui est la règle du paquet.</p>",
+  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">Cette page existe dans les huit langues du site ; le sélecteur ci-dessus change la langue sans quitter la page.</p>",
   "h1": "<h1>Chirurgie robotique : ce qui tourne aujourd'hui</h1>",
   "lede": "<p class=\"lede\">Un système de chirurgie robotique construit en simulation, libre et ouvert. Il fait passer un instrument par un trocart, exécute huit cas chirurgicaux étape par étape, vérifie chaque commande auprès d'un superviseur avant de l'exécuter, et retrouve une position à partir d'une feuille photographiée par une caméra. Cette page dit ce qui est réel, ce qui est un squelette, et ce qu'il faudrait pour amener chacun au réel.</p>",
   "notcard": "<div class=\"card\">\n  <strong>Ce qu'il n'est pas.</strong> Ce n'est pas un dispositif médical et il ne porte aucune prétention clinique. Il n'y a ni patient, ni tissu, ni certification, et aucun régulateur ne l'a vu. Les chiffres ci-dessous sont des résultats de simulation et de logiciel, et chacun nomme l'échantillon dont il vient.\n</div>",
@@ -43,7 +43,7 @@
  },
  "es": {
   "back": "<p class=\"back\"><a href=\"/es/\">Atlas Workbench</a></p>",
-  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">Esta página está en español en /es/robotic/. El inglés, el árabe y el francés están escritos; el alemán, el ruso, el hindi y el chino están en curso. No se enlaza desde la navegación del sitio hasta que responda en las ocho lenguas, que es la regla del paquete.</p>",
+  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">Esta página está escrita en los ocho idiomas del sitio; el selector de arriba cambia el idioma sin salir de la página.</p>",
   "h1": "<h1>Cirugía robótica: lo que funciona hoy</h1>",
   "lede": "<p class=\"lede\">Un sistema de cirugía robótica construido en simulación, libre y abierto. Mueve un instrumento a través de un trocar, ejecuta ocho casos quirúrgicos paso a paso, comprueba cada orden contra un supervisor antes de ejecutarla y recupera una posición a partir de una hoja fotografiada por una cámara. Esta página dice qué es real, qué es un esqueleto y qué haría falta para llevar cada cosa a lo real.</p>",
   "notcard": "<div class=\"card\">\n  <strong>Lo que no es.</strong> No es un dispositivo médico y no hace ninguna afirmación clínica. No hay paciente, ni tejido, ni certificación, y ningún regulador lo ha visto. Las cifras de abajo son resultados de simulación y de software, y cada una nombra la muestra de la que sale.\n</div>",
@@ -57,7 +57,7 @@
  },
  "de": {
   "back": "<p class=\"back\"><a href=\"/de/\">Atlas Workbench</a></p>",
-  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">Diese Seite steht auf Deutsch unter /de/robotic/. Englisch, Arabisch, Französisch und Spanisch sind geschrieben; Russisch, Hindi und Chinesisch folgen. Sie wird erst aus der Seitennavigation verlinkt, wenn sie in allen acht Sprachen antwortet - das ist die Regel des Bündels.</p>",
+  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">Diese Seite steht in allen acht Sprachen der Website; die Umschaltung oben wechselt die Sprache, ohne die Seite zu verlassen.</p>",
   "h1": "<h1>Robotische Chirurgie: was heute läuft</h1>",
   "lede": "<p class=\"lede\">Ein chirurgisches Robotersystem, in Simulation gebaut, frei und offen. Es führt ein Instrument durch einen Trokar, spielt acht chirurgische Fälle Schritt für Schritt durch, prüft jeden Befehl vor der Ausführung gegen einen Supervisor und gewinnt eine Position aus einem fotografierten Blatt zurück. Diese Seite sagt, was echt ist, was ein Gerüst ist und was nötig wäre, um jedes davon echt zu machen.</p>",
   "notcard": "<div class=\"card\">\n  <strong>Was es nicht ist.</strong> Es ist kein Medizinprodukt und erhebt keinen klinischen Anspruch. Es gibt keinen Patienten, kein Gewebe, keine Zertifizierung, und keine Behörde hat es gesehen. Die Zahlen unten sind Simulations- und Softwareergebnisse, und jede nennt die Stichprobe, aus der sie stammt.\n</div>",
@@ -71,7 +71,7 @@
  },
  "ru": {
   "back": "<p class=\"back\"><a href=\"/ru/\">Atlas Workbench</a></p>",
-  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">Эта страница по-русски — на /ru/robotic/. Английский, арабский, французский, испанский и немецкий уже написаны; хинди и китайский следуют. Она не будет связана из навигации сайта, пока не ответит на всех восьми языках, — таково правило пакета.</p>",
+  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">Эта страница написана на всех восьми языках сайта; переключатель выше меняет язык, не покидая страницу.</p>",
   "h1": "<h1>Роботизированная хирургия: что работает сегодня</h1>",
   "lede": "<p class=\"lede\">Хирургическая робот-система, собранная в симуляции, бесплатная и открытая. Она проводит инструмент через троакар, проходит восемь хирургических случаев шаг за шагом, проверяет каждую команду у супервизора до исполнения и восстанавливает положение по напечатанному листу, сфотографированному камерой. Эта страница говорит, что действительно, что заглушка и что нужно, чтобы сдвинуть каждое из этого.</p>",
   "notcard": "<div class=\"card\">\n  <strong>Чем это не является.</strong> Это не медицинское изделие и оно не делает клинических заявлений. Нет пациента, нет ткани, нет сертификации, и ни один регулятор его не видел. Числа ниже — результаты симуляции и программного обеспечения, и каждое называет свою выборку.\n</div>",
@@ -85,7 +85,7 @@
  },
  "hi": {
   "back": "<p class=\"back\"><a href=\"/hi/\">Atlas Workbench</a></p>",
-  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">यह पृष्ठ हिंदी में /hi/robotic/ पर है। अंग्रेज़ी, अरबी, फ़्रेंच, स्पेनिश, जर्मन और रूसी लिखे जा चुके हैं; चीनी बाकी है। इसे साइट के नेविगेशन से तभी जोड़ा जाएगा जब यह सभी आठ भाषाओं में जवाब दे, यही बंडल का नियम है।</p>",
+  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">यह पृष्ठ साइट की सभी आठ भाषाओं में लिखा है; ऊपर का चयनकर्ता पृष्ठ छोड़े बिना भाषा बदलता है।</p>",
   "h1": "<h1>रोबोटिक सर्जरी: आज क्या चलता है</h1>",
   "lede": "<p class=\"lede\">सिमुलेशन में बनी एक सर्जिकल रोबोट प्रणाली, मुफ़्त और खुली। यह एक उपकरण को ट्रोकार से गुज़ारती है, आठ सर्जिकल केस कदम दर कदम चलाती है, हर आदेश को लागू होने से पहले सुपरवाइज़र से जाँचती है, और छपी हुई शीट की कैमरे से ली गई तस्वीर से स्थिति फिर निकालती है। यह पृष्ठ बताता है कि क्या असली है, क्या स्टब है, और हर एक को आगे बढ़ाने के लिए क्या चाहिए।</p>",
   "notcard": "<div class=\"card\">\n  <strong>यह क्या नहीं है।</strong> यह चिकित्सा उपकरण नहीं है और कोई नैदानिक दावा नहीं करता। कोई मरीज़ नहीं, कोई ऊतक नहीं, कोई प्रमाणन नहीं, और किसी नियामक ने इसे नहीं देखा। नीचे के आँकड़े सिमुलेशन और सॉफ़्टवेयर के परिणाम हैं, और हर एक अपना नमूना बताता है।\n</div>",
@@ -99,7 +99,7 @@
  },
  "zh-hans": {
   "back": "<p class=\"back\"><a href=\"/zh-hans/\">Atlas Workbench</a></p>",
-  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">本页中文版位于 /zh-hans/robotic/，是第八门也是最后一门语言：英文、阿拉伯文、法文、西班牙文、德文、俄文和印地文都已写好。本页随导航一起上线，导航链接只在本页以全部八种语言作答之后才加上，这是整套页面的规则。</p>",
+  "english_note": "<p class=\"fine\" style=\"margin:.2rem 0 1rem\">本页以本站的全部八种语言写成；上方的切换器可在不离开本页的情况下更换语言。</p>",
   "h1": "<h1>机器人手术：今天真正运行的是什么</h1>",
   "lede": "<p class=\"lede\">一套在仿真中搭建的手术机器人系统，免费且开放。它让器械穿过穿刺器，逐步运行八个手术病例，在执行每条指令前交由监督器检查，并从相机拍摄的打印靶纸上恢复位姿。本页说明哪些是真的，哪些是占位实现，以及每一项要往前推进需要什么。</p>",
   "notcard": "<div class=\"card\">\n  <strong>它不是什么。</strong> 它不是医疗器械，也不作任何临床声明。没有患者，没有组织，没有认证，也没有任何监管机构看过它。下面的数字是仿真和软件结果，每一个都注明了自己的样本。\n</div>",
