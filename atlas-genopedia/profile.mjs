@@ -3,7 +3,7 @@ import {resolveLookup,exportSequence} from './search-export.mjs';
 import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex} from './sequence.mjs';
 /* The predicted structure is drawn as a tube you can turn, in WebGL. When the
    device has no WebGL the flat plot below stays, so nothing is ever blank. */
-import {available as webglAvailable,mount as mountStructure} from './structure3d.mjs';
+import {available as webglAvailable,mount as mountStructure,mountTranscript} from './structure3d.mjs';
 const main=document.querySelector('main'), url=new URL(location.href);
 const initial=url.searchParams.get('protein')||'';
 main.classList.add('gp-viewer');
@@ -28,7 +28,7 @@ const seqRefUrl='/genopedia/seqref.tsv.gz', seqMetaUrl='/genopedia/seqref.json';
 let seq={open:false,text:'',phase:'idle',result:null,ref:null,meta:null};
 let seqRefPromise=null;
 let yaw=24,pitch=-18;
-let view3d=null,view3dFor='';
+let view3d=null,view3dFor='',view3dRna=null,view3dRnaFor='';
 /* A source that goes quiet has to say so, and say when it last answered, or the
    empty panel reads as "this protein has no structure". Kept on this device only:
    it is a fact about what this browser saw, not a claim about the source. */
@@ -150,6 +150,7 @@ async function showMore(){
 async function select(id,focus=true){
   const turn=++generation;phase='loading';profile=null;
   if(view3d){view3d.destroy();view3d=null;view3dFor='';}
+  if(view3dRna){view3dRna.destroy();view3dRna=null;view3dRnaFor='';}
   render(focus?'q':null);
   const keepFocus=searchFocusGuard();
   let data;try{data=await request({id});}catch{data={status:'failed'};}
@@ -194,6 +195,14 @@ function plot(id,chains,paint){
   group.replaceChildren(fragment);
 }
 function confidenceColor(s){return s>=90?'#77b9ff':s>=70?'#65ded0':s>=50?'#ffd673':'#ff9378';}
+function paintTranscript3d(){
+  const canvas=document.getElementById('rna3d-canvas');
+  if(!canvas||!profile?.rna||profile.rna.status!=='ok')return;
+  if(view3dRna&&view3dRnaFor===profile.id)return;
+  view3dRna?.destroy();view3dRna=null;
+  view3dRna=mountTranscript(canvas,{length:profile.rna.length,exons:profile.rna.exons,cdsStart:profile.rna.start,cdsEnd:profile.rna.end});
+  view3dRnaFor=profile.id;
+}
 function draw(){
   if(!profile)return;
   plot('pdb',profile.experimental.chains,i=>palette[i%4]);
@@ -269,7 +278,19 @@ function transcript(r,accession,gene={}){
     note(val(r.nonHuman?'notHuman':ensembl?'mane':'noMane')),r.total>1?note(val('shownTranscript',{n:num(r.total)})):null):null;
   const retry=['unavailable','limited'].includes(r.status)?el('button',{type:'button'},val('retry')):null;
   if(retry)retry.onclick=()=>{void select(accession);};
-  const body=section(val('rnaTitle'),interval?[note(val('rnaScope'),'muted'),map]:[el('p',{role:'status',class:'muted'},val('noVerifiedMap')),readout(r.status==='noCrossRef'?'noRefseq':r.status==='unavailable'?'transcriptUnavailable':r.status==='unverified'?'transcriptUnverified':r.status,r),r.nonHuman?note(val('notHuman')):null,retry],linkRows,interval?anatomy({...r,geneId:gene.geneId,geneSymbol:(gene.genes??[])[0]}):null,note(val('rnaNote')));body.classList.add('rna');return body;
+  /* The map in three dimensions. It is drawn from the exon coordinates this
+     record already carries, so it is a map of the gene, not a fold, and the two
+     sentences under it say exactly that. */
+  const map3d=interval&&webglAvailable()&&Array.isArray(r.exons)&&r.exons.length
+    ?el('div',{class:'mol3d',id:'rna3d'},
+      el('canvas',{id:'rna3d-canvas',class:'mol3d-canvas',role:'img','aria-label':`${val('rnaTitle')} ${r.id}`,tabindex:'0'}),
+      el('p',{class:'note mol3d-hint'},val('structureHint')),
+      el('p',{class:'note'},val('rnaMapNote')),
+      r.genome?.status==='ok'?el('p',{class:'note'},val('rnaAssembly',{assembly:r.genome.assembly,chromosome:r.genome.chromosome,strand:r.genome.strand<0?'−':'+'})):
+        r.genome?.status?el('p',{class:'note'},val('rnaAssemblyMissing')):null)
+    :null;
+  const noFold=interval?el('p',{class:'note'},val('rnaNoStructure3d')):null;
+  const body=section(val('rnaTitle'),interval?[note(val('rnaScope'),'muted'),map3d,map,noFold]:[el('p',{role:'status',class:'muted'},val('noVerifiedMap')),readout(r.status==='noCrossRef'?'noRefseq':r.status==='unavailable'?'transcriptUnavailable':r.status==='unverified'?'transcriptUnverified':r.status,r),r.nonHuman?note(val('notHuman')):null,retry],linkRows,interval?anatomy({...r,geneId:gene.geneId,geneSymbol:(gene.genes??[])[0]}):null,note(val('rnaNote')));body.classList.add('rna');return body;
 }
 /* Gene, exons, coding sequence and the transcripts the record links. All of it
    comes from the same versioned RefSeq record as the map above, and only the
@@ -660,6 +681,7 @@ function render(focus){
     form,status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),filterPanel(),choose,propertySection(),profile?proteinView(profile):null,research()]);
   main.replaceChildren(content);
   draw();
+  paintTranscript3d();
   // Search responses rerender the complete panel. Preserve the current draft
   // and the user's active control unless the action explicitly moves focus.
   const target=(focus&&document.getElementById(focus))||(retainedId&&document.getElementById(retainedId));
