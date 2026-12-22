@@ -204,6 +204,7 @@ def demo_homzdoctor(t, lang):
 <div class="tool hd-landing">
   <label class="visually-hidden" for="hd-one">{t['one_label']}</label>
   <textarea id="hd-one" rows="3" maxlength="1200" autocomplete="off" placeholder="{t['one_ph']}"></textarea>
+  <p class="sub" id="hd-one-example">{t['one_example']}</p>
   <div class="row two" style="margin-top:10px">
     <div class="field"><label for="hd-one-age">{t['age_label']}</label>
       <select id="hd-one-age"><option value="">{t['choose']}</option><option value="0-1">{t['age1']}</option><option value="2-11">{t['age2']}</option><option value="12-17">{t['age3']}</option><option value="18-64">{t['age4']}</option><option value="65+">{t['age5']}</option></select></div>
@@ -1638,6 +1639,7 @@ I18N['customs']['en'].update(dict(r_desc='Description', r_eff='Gazette effective
 I18N['homzdoctor']['en'].update(dict(cases_title='Saved cases'))
 I18N['homzdoctor']['en'].update(dict(one_link='Open the full case service', one_label='Say it in your own words',
   one_ph='sore throat and fever for three days, worse when swallowing',
+  one_example='The example in the box is only an example: it is not read, and it does not change what this page decides about your words.',
   one_go='Prepare the case',
   one_btn='Start',
   one_note='One sentence is enough. This page reads it, checks it for warning signs, and builds the case below. Nothing is stored, and nothing is sent anywhere until you press that button.'))
@@ -1646,6 +1648,7 @@ I18N['customs']['ar'].update(dict(r_desc='الوصف', r_eff='الجريدة س�
 I18N['homzdoctor']['ar'].update(dict(cases_title='حالات محفوظة'))
 I18N['homzdoctor']['ar'].update(dict(one_link='افتح خدمة الحالات كاملة', one_label='قولها بكلامك',
   one_ph='التهاب في الزور وحرارة بقالهم تلات أيام، بيسوءوا وقت البلع',
+  one_example='المثال اللي في الخانة مجرد مثال: مش بيتقري، ومش بيغيّر اللي الصفحة بتقرره عن كلامك.',
   one_go='جهّز الحالة',
   one_btn='ابدأ',
   one_note='جملة واحدة تكفي. الصفحة دي بتقراها، وبتدوّر فيها على علامات إنذار، وبتجهّز الحالة تحت. مفيش حاجة بتتخزن، ومفيش حاجة بتتبعت لحد قبل ما تدوس الزرار ده.'))
@@ -2428,17 +2431,23 @@ for _code in LANGS:
     # page prints a number, in Latin digits, in every language including Arabic.
     HOME[_code]['p1'] = '<b>%d</b> %s' % (_SOURCE_COUNT, _SOURCE_BADGE[_code])
 
-I18N['homzdoctor']['es'].update(dict(one_label='Dilo con tus palabras', one_ph='dolor de garganta y fiebre desde hace tres días, empeora al tragar', one_go='Preparar el caso', one_link='Abrir el servicio de casos en inglés', one_btn='Empezar',
+I18N['homzdoctor']['es'].update(dict(one_label='Dilo con tus palabras', one_ph='dolor de garganta y fiebre desde hace tres días, empeora al tragar',
+  one_example='El ejemplo del cuadro es solo un ejemplo: no se lee y no cambia lo que esta página decide sobre tus palabras.', one_go='Preparar el caso', one_link='Abrir el servicio de casos en inglés', one_btn='Empezar',
   one_note='Una frase es suficiente. Esta página la lee, busca señales de alarma y prepara el caso abajo. No se guarda nada y no se envía nada hasta que pulses ese botón.'))
-I18N['homzdoctor']['de'].update(dict(one_label='Sagen Sie es mit Ihren Worten', one_ph='Halsschmerzen und Fieber seit drei Tagen, schlimmer beim Schlucken', one_go='Den Fall vorbereiten', one_link='Den Fallservice auf Englisch öffnen', one_btn='Starten',
+I18N['homzdoctor']['de'].update(dict(one_label='Sagen Sie es mit Ihren Worten', one_ph='Halsschmerzen und Fieber seit drei Tagen, schlimmer beim Schlucken',
+  one_example='Das Beispiel im Feld ist nur ein Beispiel: Es wird nicht gelesen und ändert nicht, was diese Seite über Ihre Worte entscheidet.', one_go='Den Fall vorbereiten', one_link='Den Fallservice auf Englisch öffnen', one_btn='Starten',
   one_note='Ein Satz genügt. Diese Seite liest ihn, prüft ihn auf Warnzeichen und baut den Fall unten auf. Nichts wird gespeichert, und nichts wird gesendet, bevor Sie auf diesen Knopf drücken.'))
-I18N['homzdoctor']['fr'].update(dict(one_label='Dites-le avec vos mots', one_ph='mal de gorge et fièvre depuis trois jours, pire en avalant', one_go='Préparer le cas', one_link='Ouvrir le service de dossiers en anglais', one_btn='Commencer',
+I18N['homzdoctor']['fr'].update(dict(one_label='Dites-le avec vos mots', one_ph='mal de gorge et fièvre depuis trois jours, pire en avalant',
+  one_example='L\'exemple dans le champ n\'est qu\'un exemple : il n\'est pas lu et ne change rien à ce que cette page décide pour vos mots.', one_go='Préparer le cas', one_link='Ouvrir le service de dossiers en anglais', one_btn='Commencer',
   one_note='Une phrase suffit. Cette page la lit, y cherche des signes d’alerte et prépare le cas ci-dessous. Rien n’est conservé et rien n’est envoyé avant que vous appuyiez sur ce bouton.'))
-I18N['homzdoctor']['ru'].update(dict(one_label='Скажите своими словами', one_ph='боль в горле и температура три дня, хуже при глотании', one_go='Подготовить случай', one_link='Открыть сервис случаев на английском', one_btn='Начать',
+I18N['homzdoctor']['ru'].update(dict(one_label='Скажите своими словами', one_ph='боль в горле и температура три дня, хуже при глотании',
+  one_example='Пример в поле — только пример: он не читается и не влияет на то, что страница решает по вашим словам.', one_go='Подготовить случай', one_link='Открыть сервис случаев на английском', one_btn='Начать',
   one_note='Одной фразы достаточно. Эта страница прочитает её, проверит на признаки опасности и подготовит случай ниже. Ничего не сохраняется и ничего не отправляется, пока вы не нажмёте эту кнопку.'))
-I18N['homzdoctor']['hi'].update(dict(one_label='अपने शब्दों में कहिए', one_ph='तीन दिन से गले में दर्द और बुखार, निगलने पर ज़्यादा', one_go='केस तैयार करें', one_link='केस सेवा अंग्रेज़ी में खोलें', one_btn='शुरू करें',
+I18N['homzdoctor']['hi'].update(dict(one_label='अपने शब्दों में कहिए', one_ph='तीन दिन से गले में दर्द और बुखार, निगलने पर ज़्यादा',
+  one_example='बॉक्स में दिया उदाहरण सिर्फ़ उदाहरण है: वह पढ़ा नहीं जाता और इस बात को नहीं बदलता कि यह पेज आपके शब्दों पर क्या तय करता है।', one_go='केस तैयार करें', one_link='केस सेवा अंग्रेज़ी में खोलें', one_btn='शुरू करें',
   one_note='एक वाक्य काफ़ी है। यह पेज उसे पढ़ता है, खतरे के संकेत देखता है और नीचे केस तैयार करता है। कुछ भी सहेजा नहीं जाता, और जब तक आप वह बटन नहीं दबाते कुछ भी नहीं भेजा जाता।'))
-I18N['homzdoctor']['zh-hans'].update(dict(one_label='用自己的话说', one_ph='喉咙痛和发烧三天了，吞咽时更疼', one_go='准备病例', one_link='打开英文版病例服务', one_btn='开始',
+I18N['homzdoctor']['zh-hans'].update(dict(one_label='用自己的话说', one_ph='喉咙痛和发烧三天了，吞咽时更疼',
+  one_example='框中的示例只是示例：它不会被读取，也不会改变本页根据你的话所作出的判断。', one_go='准备病例', one_link='打开英文版病例服务', one_btn='开始',
   one_note='一句话就够。本页会读取它、检查警示信号，并在下方生成病例。不会保存任何内容，按下按钮之前也不会发送任何内容。'))
 
 # The landing page's own two strings, kept here because the demo labels come from
