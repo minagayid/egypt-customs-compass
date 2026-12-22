@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
-for (const path of ['lab','ar/lab']) {
-  const relative = name => new URL('../atlas-dentaloop/'+path+'/'+name, import.meta.url);
-  test(path+': order calendar accepts real days and rejects rollovers', async () => {
+// One script now. The date rules are the same in every language, so running them once is the
+// whole of what the two-tree loop was testing; the Arabic page loading this same script is
+// asserted in dentaloop-stl-topology, and the Arabic strings it shows come from its dictionary.
+{
+  const relative = name => new URL('../atlas-dentaloop/lab/'+name, import.meta.url);
+  test('lab (every locale, one script): order calendar accepts real days and rejects rollovers', async () => {
     const src=await readFile(relative('lab-order.js'),'utf8');
     const ctx={module:{exports:{}}};
     vm.runInNewContext(src,ctx);
@@ -13,7 +16,7 @@ for (const path of ['lab','ar/lab']) {
       assert.equal(ctx.module.exports.isDate(d), accepted, d);
     }
   });
-  test(path+': older order stays hidden and unchanged; new storage is chart-only', async () => {
+  test('lab (every locale, one script): older order stays hidden and unchanged; new storage is chart-only', async () => {
     const src=await readFile(relative('denta.js'),'utf8');
     const start=src.indexOf('var OLD_CASE_KEY='), end=src.indexOf('function pickLang');
     assert.ok(start>=0&&end>start);

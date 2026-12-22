@@ -20,7 +20,9 @@ for (const root of ['../atlas-dentaloop/lab/', '../atlas-dentaloop/ar/lab/']) {
   assert.doesNotMatch(html,/denta-case-file|dl-case-(?:export|input)/);
   assert.equal(existsSync(url('denta-case-file.js')),false);
   assert.match(html,/dentaloop\/lab\/practice-transfer\.js/);
-  assert.match(readFileSync(url('denta.js'),'utf8'),/dentaloop-stl-file-receipt\.json/);
+  // The page is per locale; the script it loads is one file for every language.
+  assert.match(readFileSync(new URL('../atlas-dentaloop/lab/denta.js', import.meta.url),'utf8'),
+    /dentaloop-stl-file-receipt\.json/);
  });
 }
 test('v2 roundtrip preserves FDI/unit association, no raw scans and no identifying fields',async()=>{

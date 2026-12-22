@@ -11,8 +11,9 @@ function table(path) {
  return JSON.parse(JSON.stringify(runInNewContext(source.slice(start,end)+';PRACTICE_COPY')));
 }
 test('both public DentaLoop lab controllers provide 15 localized practice messages in all eight languages',()=>{
- const main=table('../atlas-dentaloop/lab/denta.js'),arabic=table('../atlas-dentaloop/ar/lab/denta.js');
- assert.deepEqual(arabic,main);
+ // One controller now, in every language, so the Arabic messages are asserted where they live
+ // rather than by comparing a second copy to the first.
+ const main=table('../atlas-dentaloop/lab/denta.js');
  assert.deepEqual(Object.keys(main).sort(),locales);
  for(const locale of locales) {
   const entries=main[locale];

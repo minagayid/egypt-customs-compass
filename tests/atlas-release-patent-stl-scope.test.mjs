@@ -36,8 +36,10 @@ test('before a search the same links open the registers without a query and leak
  assert(links.every(x=>!/\{name\}/.test(x.textContent)&&x.textContent.length>2));
 });
 test('both STL reports explicitly exclude intersections and implementation leaves that limit visible',()=>{
- for(const dir of ['lab','ar/lab']){
-  const s=read('atlas-dentaloop/'+dir+'/denta.js');
+ // One script now, served to every language: the Arabic copy this used to loop over is gone, and
+ // the Arabic page loading this same file is asserted in dentaloop-stl-topology.
+ {
+  const s=read('atlas-dentaloop/lab/denta.js');
   const start=s.indexOf('var STL_SCOPE='),end=s.indexOf('function fileInfo()',start);
   const ctx=runInNewContext(s.slice(start,end)+';STL_SCOPE');
   assert.equal(Object.keys(ctx).length,8);assert.equal(new Set(Object.values(ctx)).size,8);

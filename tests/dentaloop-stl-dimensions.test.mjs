@@ -18,9 +18,11 @@ function stl(x, width, binary, {normal=1, degenerate=false}={}) {
   }
   return new TextEncoder().encode(`solid demo\nfacet normal 0 0 ${normal}\nouter loop\n${v.map(a=>'vertex '+a.join(' ')).join('\n')}\nendloop\nendfacet\nendsolid demo\n`).buffer;
 }
+// One script serves every language now; the Arabic page loading this same file is asserted in
+// dentaloop-stl-topology. Both names stay so the Arabic case is still run and still named.
 for(const l of ['', 'ar/']) for(const binary of [false,true]) {
   test(`DentaLoop ${l||'en/'} ${binary?'binary':'ASCII'} bounds use extent, not origin`, async()=>{
-    const parseStl=await parse('../atlas-dentaloop/'+l+'lab/stl-check.js');
+    const parseStl=await parse('../atlas-dentaloop/lab/stl-check.js');
     for(const x of [0,491,1000,-1000]) {
       const r=parseStl(stl(x,10,binary));
       assert.equal(r.ok,true);

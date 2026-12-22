@@ -403,14 +403,26 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     if lab_dir.is_dir():
         pages_mod = import_module('build-atlas-pages')
         for code in ('en',) + LANG_CODES:
-            # Arabic keeps its own committed copy; every other locale, English included,
-            # is the English file with its locale written into it.
+            # Arabic keeps its own page and its own dictionary; every other locale, English
+            # included, is the English file with its locale written into it. The scripts are one
+            # set for every language: denta.js, lab-order.js, numbering.js and stl-check.js were
+            # committed twice, and the Arabic denta.js differed from the English one by a
+            # translated comment - the kind of copy that drifts until the two halves of the lab
+            # disagree, which is exactly what happened to this page once already.
             source = dentaloop / 'ar' / 'lab' if code == 'ar' else lab_dir
+            SHARED = {'denta.js', 'lab-order.js', 'numbering.js', 'stl-check.js'}
             prefix = 'dentaloop/lab/' if code == 'en' else '%s/dentaloop/lab/' % code
+            if code == 'ar':
+                # The Arabic tree carries no copy of the scripts, so they are written here from
+                # the one set every language is served.
+                for name in sorted(SHARED):
+                    z.write(lab_dir / name, prefix + name)
             for path in sorted(source.rglob('*')):
                 if not path.is_file() or path.is_symlink():
                     continue
                 target = prefix + str(path.relative_to(source))
+                if path.name in SHARED and code == 'ar':
+                    continue   # already written above, from the one copy
                 if path.name != 'index.html':
                     z.write(path, target)
                     continue
