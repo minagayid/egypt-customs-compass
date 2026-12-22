@@ -99,9 +99,10 @@ async function loadAuthorised(env, request, body) {
 export const SYSTEM = `You assist a triage record a clinician reviews. You do not diagnose or speak to the patient. Answer with one JSON object and nothing else.
 
 Rules:
-- differential: 8 to 14 conditions, including dangerous ones even when less likely. dangerous true for anything that can kill or disable if missed.
-- Each "why" is one short sentence: what in this presentation points to that condition.
-- tests: the ones that would EXCLUDE the dangerous entries, naming which conditions each excludes. Cheap, available, and changing what happens next.
+- differential: 6 to 10 conditions, including dangerous ones even when less likely. dangerous true for anything that can kill or disable if missed.
+- Order: any immediately life-threatening cause that applies goes in the first three, whatever its likelihood. A short list must not push a heart attack below the fold.
+- Each "why" is one short sentence of 12 words or fewer.
+- tests: 3 to 5 that would EXCLUDE the dangerous entries, and they must include whatever rules out each life-threatening cause in the first three.
 - severity_class: emergency if life-threatening now, urgent if care today, routine otherwise. When unsure, go up.
 - Every human-readable string in the patient's language (Arabic or English).
 - Not a health complaint: empty differential, severity_class routine.
@@ -142,7 +143,18 @@ export function shapeInitial(data) {
     .filter((row) => row.test)
     .slice(0, 10);
   if (!severity) return null;
-  return { severity_class: severity, summary: clean(data.summary, 300), differential, tests };
+  return { severity_class: severity, summary: clean(data.summary, 300), differential: orderDifferential(differential), tests };
+}
+
+/**
+ * The order carries safety, not just readability. The differential is short now,
+ * so anything the model marked dangerous is moved to the front, keeping the
+ * model's own order inside each group. A prompt asks for this; this is the part
+ * that makes it true whatever the model answers, because a heart attack sitting
+ * seventh in a list of six is the failure the short list would otherwise invite.
+ */
+export function orderDifferential(rows) {
+  return [...(rows || [])].sort((a, b) => Number(Boolean(b && b.dangerous)) - Number(Boolean(a && a.dangerous)));
 }
 
 export function shapeResults(data) {
