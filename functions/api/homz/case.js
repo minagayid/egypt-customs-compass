@@ -4,6 +4,7 @@ import {
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
 import { readStory } from './story-parse.mjs';
+import { reviewerSignedIn } from './clinic/_access.mjs';
 
 async function loadAuthorised(env, id, token) {
   const record = await getCase(env, id);
@@ -30,6 +31,10 @@ export async function onRequestPatch({ request, env, waitUntil }) {
   // anything else: a stale page gets a typed refusal rather than a silent success.
   if (isDemo(env)) return demoRefusal();
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
+  // A reviewer does not edit the case they judge.
+  if (await reviewerSignedIn(env, request)) {
+    return fail(403, 'reviewer_cannot_edit', 'A reviewer account does not change a case; it accepts or rejects the output.');
+  }
   try {
     getKV(env);
     const body = await readJson(request);

@@ -43,12 +43,25 @@ export function signupOpen(env, tenantId) {
  * and a lab receives it. Everywhere else a member is a member. A role is chosen once, at
  * signup, and is not changed afterwards: an account that could switch sides would be able to
  * read the other side's cases by editing one field. */
-export const ROLES = { dentaloop: ['clinic', 'lab'] };
+export const ROLES = { dentaloop: ['clinic', 'lab'], homzdoctor: ['member', 'reviewer'] };
+
+/* What a person may choose for themselves at signup, which is narrower than what exists.
+ * A reviewer is appointed, not self-selected: the role decides who can make an output count,
+ * so it is granted by the owner after the account exists and never picked on the form. */
+export const SIGNUP_ROLES = { dentaloop: ['clinic', 'lab'], homzdoctor: ['member'] };
+
 export function rolesFor(tenantId) { return ROLES[tenantId] || ['member']; }
+export function isReviewer(membership) { return Boolean(membership && membership.role === 'reviewer'); }
 export function roleFor(tenantId, asked) {
-  const list = rolesFor(tenantId);
-  if (list.length === 1) return list[0];
+  const list = SIGNUP_ROLES[tenantId] || ['member'];
   const value = String(asked || '').trim().toLowerCase();
+  if (list.length === 1) {
+    // Nothing to choose. A request for a role this site does not offer at signup is refused
+    // rather than quietly turned into the only one, so nobody signs up believing they are a
+    // reviewer when they are not.
+    if (value && !list.includes(value)) return null;
+    return list[0];
+  }
   return list.includes(value) ? value : null;
 }
 

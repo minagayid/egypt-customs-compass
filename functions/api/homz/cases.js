@@ -18,10 +18,16 @@ const DEMO_NOTICE = {
 function demoNotice(lang) {
   return lang === 'ar' ? DEMO_NOTICE.ar : DEMO_NOTICE.en;
 }
+import { reviewerSignedIn } from './clinic/_access.mjs';
 
 // Create a case: validate, interpret the labs, resolve the medicines, store it.
 export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
+  // A reviewer reviews. Filing a case under a reviewer account would put the person who
+  // accepts an output on both sides of it.
+  if (await reviewerSignedIn(env, request)) {
+    return fail(403, 'reviewer_cannot_file', 'A reviewer account reviews outputs; it does not file cases.');
+  }
   try {
     getKV(env);
     let body = await readJson(request);

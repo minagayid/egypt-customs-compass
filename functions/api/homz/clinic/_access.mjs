@@ -1,5 +1,6 @@
 // Server-administered case grants. No clinic route can self-assign cases.
 import { currentClinician, getCase } from '../_lib.mjs';
+import { currentUser, isReviewer } from '../../auth/_lib.mjs';
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const TENANT=/^[a-z][a-z0-9-]{0,47}$/;
 const ID=/^[a-z][a-z0-9_-]{0,63}$/;
@@ -50,3 +51,36 @@ export function clinicianCaseView(record) {
   return { id, revision, created_at, updated_at, status, intake, triage, story_read, labs, completeness, review,
     images: Array.isArray(images) ? images.map(({data,...image})=>image) : [] };
 }
+
+
+/* ---------------------------------------------------------------- reviewer */
+
+/* A reviewer is two things at once, and both are required:
+ *
+ *   - an account on HomzDoctor whose membership says `reviewer`, which is granted by the owner
+ *     and never chosen at signup, because the role decides who can make an output count;
+ *   - an entry in the same server-side grant list the clinic uses, naming the cases that person
+ *     may look at. The role alone sees nothing, and a grant alone cannot sign in as a reviewer.
+ *
+ * That is how "cannot see another reviewer's queue" is true rather than promised: the list of
+ * cases comes from the grant, not from the store. */
+export async function reviewerPerson(env, request) {
+  let who = null;
+  try { who = await currentUser(env, request, 'homzdoctor'); } catch { who = null; }
+  if (!who || !isReviewer(who.membership)) return null;
+  const grants = clinicGrants(env.HOMZ_CLINIC_GRANTS);
+  const grant = grants && grants.get(String((who.user && who.user.email) || '').toLowerCase());
+  if (!grant) return null;
+  return { user: who.user, name: who.user.name, tenant: grant.tenant, ids: grant.ids };
+}
+
+/* Cheap check for the routes a reviewer must not use: it reads nothing unless the request
+ * already carries a HomzDoctor session cookie. */
+export async function reviewerSignedIn(env, request) {
+  const cookie = request.headers.get('cookie') || '';
+  if (!cookie.includes('atlas_homzdoctor=')) return false;
+  return Boolean(await reviewerPerson(env, request));
+}
+
+export const reviewerCase = (env, person, id) => assignedCase(env, person, id);
+export const reviewerCases = (env, person) => assignedCases(env, person);
