@@ -33,3 +33,23 @@ test('every counted sentence in every language carries the form for each categor
     }
   }
 });
+test('the sentence lookup returns the form for the count it was given', () => {
+  const startL = src.indexOf('  function pluralCat(n) {');
+  const endL = src.indexOf('  /* The query the person typed travels in the URL they click.');
+  const bodyL = src.slice(startL, src.indexOf('  var q = document.getElementById'));
+  const table = {
+    iv_window_one: 'ONE', iv_window_two: 'TWO', iv_window_few: 'FEW', iv_window_many: 'MANY', iv_window_other: 'OTHER'
+  };
+  const pick = (lang, n) => runInNewContext(
+    bodyL + ';LN("iv_window", ' + n + ', "DEFAULT")',
+    {t: table, document: {documentElement: {lang}}});
+  assert.equal(pick('en', 1), 'ONE');
+  assert.equal(pick('en', 4), 'OTHER');
+  assert.equal(pick('ru', 2), 'FEW');
+  assert.equal(pick('ru', 5), 'MANY');
+  assert.equal(pick('ru', 21), 'ONE');
+  assert.equal(pick('ar', 2), 'TWO');
+  assert.equal(pick('ar', 7), 'FEW');
+  assert.equal(pick('ar', 40), 'MANY');
+  assert.equal(pick('en', 3), 'OTHER', 'a language with no separate form falls back, it does not invent one');
+});
