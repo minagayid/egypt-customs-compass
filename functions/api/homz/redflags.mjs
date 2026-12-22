@@ -682,7 +682,84 @@ export function caveat(lang) {
  * itself always runs on both languages, because people mix them in one sentence
  * and a person writing English about chest pain is not less urgent.
  */
+
+/**
+ * A clause that reports what somebody else said, or what happened a long time ago.
+ *
+ * Two shapes escalated the band on the served build: "the pharmacist told me a swollen gum with a
+ * fever is fine" (a quotation of advice) and «من سنة خلعت ضرس وكان الدم مش بيوقف يومها» (an
+ * extraction a year ago, long resolved). Neither describes what is happening to this person now,
+ * and a band that fires on them teaches a reader to ignore it — the mirror of missing a case.
+ *
+ * The guard is per clause and only for these two frames: a symptom asserted in its own clause still
+ * fires, so "my gum is swollen and I have a fever. The pharmacist said it is fine." is still an
+ * emergency. Recent-past words («امبارح»، «من ساعة»، "yesterday", "this morning") are deliberately
+ * not here: a bleed since this morning is happening now.
+ */
+// «قالي» and «بقالي» are one letter apart and mean different things ("he told me" and "I have had
+// it for"), so the cues here are the ones that cannot be a duration: the verb forms alone.
+const QUOTED_CUES = ['قال', 'قالت', 'بيقول', 'بتقول', 'بيقولوا', 'مكتوب', 'قرأت', 'قريت', 'said', 'says', 'told', 'tells', 'read', 'heard', 'allegedly', 'apparently'];
+const REMOTE_PAST = ['من سنة', 'من سنتين', 'من سنين', 'من زمان', 'الشهر اللي فات', 'الشهر الماضي', 'السنة اللي فاتت', 'العام اللي فات', 'من كام سنة', 'من فترة', 'زمان', 'يومها', 'وقتها', 'last year', 'last month', 'last week', 'years ago', 'months ago', 'a while ago', 'back then', 'at the time', 'when i was'];
+
+const PHRASES_QUOTED = QUOTED_CUES.map((p) => normalize(p).split(' ').filter(Boolean));
+const PHRASES_PAST = REMOTE_PAST.map((p) => normalize(p).split(' ').filter(Boolean));
+
+function containsPhrase(words, phrase) {
+  for (let i = 0; i + phrase.length <= words.length; i += 1) {
+    let hit = true;
+    for (let j = 0; j < phrase.length; j += 1) {
+      if (!wordMatches(words[i + j], phrase[j])) { hit = false; break; }
+    }
+    if (hit) return true;
+  }
+  return false;
+}
+
+// A quotation cue is a grammar word, not a word in a symptom, so it is matched as the token itself
+// or the token with a conjunction glued to it — never through the affix rules. Those rules would
+// read «بقالي» ("I have had it for") as «قال» ("he said"), and a sentence about how long a bleed has
+// lasted would be thrown away as somebody else's words.
+function cueMatches(word, cue) {
+  return word === cue || (word.startsWith('و') && word.slice(1) === cue);
+}
+
+function containsCue(words, cue) {
+  for (let i = 0; i < words.length; i += 1) {
+    if (cueMatches(words[i], cue[0])) return i;
+  }
+  return -1;
+}
+
+export function isQuotedOrPast(words) {
+  return PHRASES_PAST.some((phrase) => containsPhrase(words, phrase));
+}
+
+/**
+ * A clause with the reported part cut off.
+ *
+ * "the pharmacist told me a swollen gum with a fever is fine" reports somebody else's words, so
+ * nothing after the attribution speaks for the patient. "my face is swollen, the dentist said it is
+ * from the tooth" says the symptom in its own right and then attributes a cause, so the part before
+ * the cue is kept. Cutting the whole clause for any attribution lost the second sentence, which is
+ * a real case with a real swelling in it.
+ */
+export function withoutReportedSpeech(words) {
+  for (const phrase of PHRASES_QUOTED) {
+    const at = containsCue(words, phrase);
+    if (at >= 0) return words.slice(0, at);
+  }
+  return words;
+}
+
 export function screen(text, options = {}) {
+  // What the person is reporting now: a clause that is a quotation of somebody else's words, or a
+  // description of something that happened long ago, does not speak for this person's case.
+  const considered = clauses(text)
+    .filter((words) => !isQuotedOrPast(words))
+    .map((words) => withoutReportedSpeech(words).join(' '))
+    .filter(Boolean)
+    .join(' . ');
+  text = considered;
   const words = tokens(text);
   const haystack = ' ' + words.join(' ') + ' ';
   const matches = [];
