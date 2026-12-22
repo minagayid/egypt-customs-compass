@@ -920,3 +920,32 @@ I18N['innovator'].update(dict(cc_partial='Volvieron {n} de {need} conceptos y se
 I18N['innovator'].update(dict(iv_no_abstract='{n} de los {m} registros de esta página llegaron sin resumen; las fuentes que lo llevan no lo tenían para esos.', iv_no_venue='{n} de los {m} registros de esta página llegaron sin revista o lugar de publicación.'))
 
 I18N['innovator'].update(dict(cc_patents_head='Patentes en el expediente', cc_patents_not_sent='Las patentes se listan con su número y su estado. No se envían al modelo: los conceptos se construyen con las publicaciones que marcas.'))
+
+I18N['innovator'].update(dict(
+    iv_future_few='Se dejaron fuera {n} registros porque el registro les da una fecha de publicación en el futuro.',
+    iv_future_many='Se dejaron fuera {n} registros porque el registro les da una fecha de publicación en el futuro.',
+    iv_future_one='Se dejó fuera 1 registro porque el registro le da una fecha de publicación en el futuro.',
+    iv_future_other='Se dejaron fuera {n} registros porque el registro les da una fecha de publicación en el futuro.',
+    iv_future_two='Se dejaron fuera {n} registros porque el registro les da una fecha de publicación en el futuro.',
+    iv_future_zero='Se dejaron fuera {n} registros porque el registro les da una fecha de publicación en el futuro.',
+    iv_no_abstract='Sin resumen: {n} de {m} en esta página.',
+    iv_no_venue='Sin revista ni lugar: {n} de {m} en esta página.',
+    iv_nodate_few='{n} registros no tenían fecha y no se pudieron situar.',
+    iv_nodate_many='{n} registros no tenían fecha y no se pudieron situar.',
+    iv_nodate_one='1 registro no tenía fecha y no se pudo situar.',
+    iv_nodate_other='{n} registros no tenían fecha y no se pudieron situar.',
+    iv_nodate_two='{n} registros no tenían fecha y no se pudieron situar.',
+    iv_nodate_zero='{n} registros no tenían fecha y no se pudieron situar.',
+    iv_relevance_few='Se dejaron fuera {n} registros porque traían muy pocas de tus palabras, así que lo mostrado responde a la pregunta que hiciste.',
+    iv_relevance_many='Se dejaron fuera {n} registros porque traían muy pocas de tus palabras, así que lo mostrado responde a la pregunta que hiciste.',
+    iv_relevance_one='Se dejó fuera 1 registro porque traía muy pocas de tus palabras, así que lo mostrado responde a la pregunta que hiciste.',
+    iv_relevance_other='Se dejaron fuera {n} registros porque traían muy pocas de tus palabras, así que lo mostrado responde a la pregunta que hiciste.',
+    iv_relevance_two='Se dejaron fuera {n} registros porque traían muy pocas de tus palabras, así que lo mostrado responde a la pregunta que hiciste.',
+    iv_relevance_zero='Se dejaron fuera {n} registros porque traían muy pocas de tus palabras, así que lo mostrado responde a la pregunta que hiciste.',
+    iv_window_few='Se dejaron fuera {n} registros porque su fecha queda fuera de las fechas que elegiste.',
+    iv_window_many='Se dejaron fuera {n} registros porque su fecha queda fuera de las fechas que elegiste.',
+    iv_window_one='Se dejó fuera 1 registro porque su fecha queda fuera de las fechas que elegiste.',
+    iv_window_other='Se dejaron fuera {n} registros porque su fecha queda fuera de las fechas que elegiste.',
+    iv_window_two='Se dejaron fuera {n} registros porque su fecha queda fuera de las fechas que elegiste.',
+    iv_window_zero='Se dejaron fuera {n} registros porque su fecha queda fuera de las fechas que elegiste.',
+    none_but_failed='No volvió ningún registro, y estas fuentes no respondieron: {list}. Esto no significa que no exista nada.'))

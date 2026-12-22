@@ -919,3 +919,32 @@ I18N['innovator'].update(dict(cc_partial='返回了 {need} 个概念中的 {n} �
 I18N['innovator'].update(dict(iv_no_abstract='本页 {m} 条记录中有 {n} 条没有摘要；提供摘要的来源对这些记录也没有摘要。', iv_no_venue='本页 {m} 条记录中有 {n} 条没有期刊或发表出处。'))
 
 I18N['innovator'].update(dict(cc_patents_head='档案中的专利', cc_patents_not_sent='专利按其编号和登记状态列出。它们不会发送给模型：概念由你勾选的出版物构建。'))
+
+I18N['innovator'].update(dict(
+    iv_future_few='被排除的记录：{n}（登记库给它们的公布日期在未来）。',
+    iv_future_many='被排除的记录：{n}（登记库给它们的公布日期在未来）。',
+    iv_future_one='被排除的记录：{n}（登记库给它们的公布日期在未来）。',
+    iv_future_other='被排除的记录：{n}（登记库给它们的公布日期在未来）。',
+    iv_future_two='被排除的记录：{n}（登记库给它们的公布日期在未来）。',
+    iv_future_zero='被排除的记录：{n}（登记库给它们的公布日期在未来）。',
+    iv_no_abstract='没有摘要：本页 {n} / {m}。',
+    iv_no_venue='没有期刊或发表地：本页 {n} / {m}。',
+    iv_nodate_few='没有日期、无法安置的记录：{n}。',
+    iv_nodate_many='没有日期、无法安置的记录：{n}。',
+    iv_nodate_one='没有日期、无法安置的记录：{n}。',
+    iv_nodate_other='没有日期、无法安置的记录：{n}。',
+    iv_nodate_two='没有日期、无法安置的记录：{n}。',
+    iv_nodate_zero='没有日期、无法安置的记录：{n}。',
+    iv_relevance_few='被排除的记录：{n}（它们包含的您的词太少，所以显示的内容回答的是您提出的问题）。',
+    iv_relevance_many='被排除的记录：{n}（它们包含的您的词太少，所以显示的内容回答的是您提出的问题）。',
+    iv_relevance_one='被排除的记录：{n}（它们包含的您的词太少，所以显示的内容回答的是您提出的问题）。',
+    iv_relevance_other='被排除的记录：{n}（它们包含的您的词太少，所以显示的内容回答的是您提出的问题）。',
+    iv_relevance_two='被排除的记录：{n}（它们包含的您的词太少，所以显示的内容回答的是您提出的问题）。',
+    iv_relevance_zero='被排除的记录：{n}（它们包含的您的词太少，所以显示的内容回答的是您提出的问题）。',
+    iv_window_few='被排除的记录：{n}（它们的日期在您选择的日期之外）。',
+    iv_window_many='被排除的记录：{n}（它们的日期在您选择的日期之外）。',
+    iv_window_one='被排除的记录：{n}（它们的日期在您选择的日期之外）。',
+    iv_window_other='被排除的记录：{n}（它们的日期在您选择的日期之外）。',
+    iv_window_two='被排除的记录：{n}（它们的日期在您选择的日期之外）。',
+    iv_window_zero='被排除的记录：{n}（它们的日期在您选择的日期之外）。',
+    none_but_failed='没有返回任何记录，这些来源没有回答：{list}。这并不表示什么都不存在。'))

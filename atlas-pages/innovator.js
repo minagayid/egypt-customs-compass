@@ -14,6 +14,39 @@
 (function () {
   var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
+  /* A count in a sentence has to agree with its noun, and English is the easy
+     case. Russian needs one, few and many; Arabic needs one, two, few and many
+     for the same number. So a counted sentence asks for its own form by key,
+     iv_x_one, iv_x_few, ... and falls back to iv_x when a language has no
+     separate form. Categories follow CLDR for the languages this page is
+     written in; any other language falls back to singular or other. */
+  function pluralCat(n) {
+    var i = Math.abs(Math.floor(Number(n) || 0));
+    var lang = String((document.documentElement && document.documentElement.lang) || 'en').toLowerCase();
+    if (lang.indexOf('ru') === 0) {
+      var m10 = i % 10, m100 = i % 100;
+      if (m10 === 1 && m100 !== 11) return 'one';
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'few';
+      return 'many';
+    }
+    if (lang.indexOf('ar') === 0) {
+      if (i === 0) return 'zero';
+      if (i === 1) return 'one';
+      if (i === 2) return 'two';
+      var m = i % 100;
+      if (m >= 3 && m <= 10) return 'few';
+      if (m >= 11) return 'many';
+      return 'other';
+    }
+    if (lang.indexOf('fr') === 0 || lang.indexOf('hi') === 0) return i <= 1 ? 'one' : 'other';
+    return i === 1 ? 'one' : 'other';
+  }
+  function LN(k, n, d) {
+    var cat = pluralCat(n), v = t[k + '_' + cat];
+    if (v == null || v === '') v = t[k + '_other'];
+    if (v == null || v === '') v = t[k];
+    return (v == null || v === '') ? d : v;
+  }
   var q = document.getElementById('iv-q');
   /* Assigned when the public-patents panel is built; repainted after each search. */
   var paintPatentLinks = null;
@@ -317,10 +350,18 @@
     if (conflictingDateDropped > 0) {
       lines.push('<li data-state="note">' + esc(fmt(L('iv_date_conflicts', 'Excluded because sources disagree on the date: {n}.'), { n: num(conflictingDateDropped) })) + '</li>');
     }
-    if (dateDropped > 0 || noDateDropped > 0) {
-      lines.push('<li data-state="note">' + esc(fmt(L('iv_window',
-        '{n} records were left out because their date is outside the dates you chose; {m} had no date and could not be placed.'),
-        { n: num(dateDropped), m: num(noDateDropped) })) + '</li>');
+    /* Two counts in one sentence would have to agree with two nouns at once, and
+       that is where "1 records were left out" comes from. Each count gets its
+       own line and its own form. */
+    if (dateDropped > 0) {
+      lines.push('<li data-state="note">' + esc(fmt(LN('iv_window', dateDropped,
+        '{n} records were left out because their date is outside the dates you chose.'),
+        { n: num(dateDropped) })) + '</li>');
+    }
+    if (noDateDropped > 0) {
+      lines.push('<li data-state="note">' + esc(fmt(LN('iv_nodate', noDateDropped,
+        '{n} records had no date and could not be placed.'),
+        { n: num(noDateDropped) })) + '</li>');
     }
     /* A field that no source carried is said once for the search, not repeated on
        every card: a reader needs to know the gap exists, not to read it forty times. */
@@ -329,22 +370,22 @@
       var noVenue = papers.filter(function (p) { return !p.journal; }).length;
       if (noAbstract) {
         lines.push('<li data-state="note">' + esc(fmt(L('iv_no_abstract',
-          '{n} of the {m} records on this page came back without an abstract; the sources that carry one did not have it for those.'),
+          'Without an abstract: {n} of {m} on this page.'),
           { n: num(noAbstract), m: num(papers.length) })) + '</li>');
       }
       if (noVenue) {
         lines.push('<li data-state="note">' + esc(fmt(L('iv_no_venue',
-          '{n} of the {m} records on this page came back without a journal or venue.'),
+          'Without a journal or venue: {n} of {m} on this page.'),
           { n: num(noVenue), m: num(papers.length) })) + '</li>');
       }
     }
     if (relevanceDropped > 0) {
-      lines.push('<li data-state="note">' + esc(fmt(L('iv_relevance',
+      lines.push('<li data-state="note">' + esc(fmt(LN('iv_relevance', relevanceDropped,
         '{n} records were left out because they carried too few of your words, so what is shown answers the question you asked.'),
         { n: num(relevanceDropped) })) + '</li>');
     }
     if (futureDropped > 0) {
-      lines.push('<li data-state="note">' + esc(fmt(L('iv_future',
+      lines.push('<li data-state="note">' + esc(fmt(LN('iv_future', futureDropped,
         '{n} records were left out because the registry gives them a publication date in the future.'),
         { n: num(futureDropped) })) + '</li>');
     }
@@ -728,8 +769,8 @@
              field is empty when the truth is that the field was not read. */
           if (failedNow.length) {
             say(statusEl, fmt(L('none_but_failed',
-              'No records came back, and {n} of the sources did not answer: {list}. This is not a statement that nothing exists.'),
-              { n: failedNow.length, list: failedNow.map(function (s) { return s.name; }).join(', ') }), 'warn');
+              'No records came back, and these sources did not answer: {list}. This is not a statement that nothing exists.'),
+              { list: failedNow.map(function (s) { return s.name; }).join(', ') }), 'warn');
             showRetry(true);
             return;
           }

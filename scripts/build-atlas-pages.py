@@ -2753,6 +2753,65 @@ for _p in PROJECTS:
         # string table; the template's copy only fills the HTML.
         I18N['customs'].setdefault(_lang, {})['market_search_note'] = _text
 
+
+I18N['innovator']['en'].update(dict(
+    iv_future_few='{n} records were left out because the registry gives them a publication date in the future.',
+    iv_future_many='{n} records were left out because the registry gives them a publication date in the future.',
+    iv_future_one='1 record was left out because the registry gives it a publication date in the future.',
+    iv_future_other='{n} records were left out because the registry gives them a publication date in the future.',
+    iv_future_two='{n} records were left out because the registry gives them a publication date in the future.',
+    iv_future_zero='{n} records were left out because the registry gives them a publication date in the future.',
+    iv_no_abstract='Without an abstract: {n} of {m} on this page.',
+    iv_no_venue='Without a journal or venue: {n} of {m} on this page.',
+    iv_nodate_few='{n} records had no date and could not be placed.',
+    iv_nodate_many='{n} records had no date and could not be placed.',
+    iv_nodate_one='1 record had no date and could not be placed.',
+    iv_nodate_other='{n} records had no date and could not be placed.',
+    iv_nodate_two='{n} records had no date and could not be placed.',
+    iv_nodate_zero='{n} records had no date and could not be placed.',
+    iv_relevance_few='{n} records were left out because they carried too few of your words, so what is shown answers the question you asked.',
+    iv_relevance_many='{n} records were left out because they carried too few of your words, so what is shown answers the question you asked.',
+    iv_relevance_one='1 record was left out because it carried too few of your words, so what is shown answers the question you asked.',
+    iv_relevance_other='{n} records were left out because they carried too few of your words, so what is shown answers the question you asked.',
+    iv_relevance_two='{n} records were left out because they carried too few of your words, so what is shown answers the question you asked.',
+    iv_relevance_zero='{n} records were left out because they carried too few of your words, so what is shown answers the question you asked.',
+    iv_window_few='{n} records were left out because their date is outside the dates you chose.',
+    iv_window_many='{n} records were left out because their date is outside the dates you chose.',
+    iv_window_one='1 record was left out because its date is outside the dates you chose.',
+    iv_window_other='{n} records were left out because their date is outside the dates you chose.',
+    iv_window_two='{n} records were left out because their date is outside the dates you chose.',
+    iv_window_zero='{n} records were left out because their date is outside the dates you chose.',
+    none_but_failed='No records came back, and these sources did not answer: {list}. This is not a statement that nothing exists.'))
+
+I18N['innovator']['ar'].update(dict(
+    iv_future_few='{n} سجلات اتشالوا لأن السجل بيديهم تاريخ نشر في المستقبل.',
+    iv_future_many='{n} سجل اتشالوا لأن السجل بيديهم تاريخ نشر في المستقبل.',
+    iv_future_one='سجل واحد اتشال لأن السجل بيديه تاريخ نشر في المستقبل.',
+    iv_future_other='{n} سجل اتشالوا لأن السجل بيديهم تاريخ نشر في المستقبل.',
+    iv_future_two='سجلين اتشالوا لأن السجل بيديهم تاريخ نشر في المستقبل.',
+    iv_future_zero='{n} سجل اتشالوا لأن السجل بيديهم تاريخ نشر في المستقبل.',
+    iv_no_abstract='من غير ملخص: {n} من {m} في الصفحة دي.',
+    iv_no_venue='من غير دورية أو مكان نشر: {n} من {m} في الصفحة دي.',
+    iv_nodate_few='{n} سجلات مالهمش تاريخ ومقدرناش نحطهم.',
+    iv_nodate_many='{n} سجل مالهمش تاريخ ومقدرناش نحطهم.',
+    iv_nodate_one='سجل واحد مالوش تاريخ ومقدرناش نحطه.',
+    iv_nodate_other='{n} سجل مالهمش تاريخ ومقدرناش نحطهم.',
+    iv_nodate_two='سجلين مالهمش تاريخ ومقدرناش نحطهم.',
+    iv_nodate_zero='{n} سجل مالهمش تاريخ ومقدرناش نحطهم.',
+    iv_relevance_few='{n} سجلات اتشالوا لأن كلماتهم من كلماتك كانت قليلة، فاللي معروض بيجاوب على السؤال اللي سألته.',
+    iv_relevance_many='{n} سجل اتشالوا لأن كلماتهم من كلماتك كانت قليلة، فاللي معروض بيجاوب على السؤال اللي سألته.',
+    iv_relevance_one='سجل واحد اتشال لأن كلماته من كلماتك كانت قليلة، فاللي معروض بيجاوب على السؤال اللي سألته.',
+    iv_relevance_other='{n} سجل اتشالوا لأن كلماتهم من كلماتك كانت قليلة، فاللي معروض بيجاوب على السؤال اللي سألته.',
+    iv_relevance_two='سجلين اتشالوا لأن كلماتهم من كلماتك كانت قليلة، فاللي معروض بيجاوب على السؤال اللي سألته.',
+    iv_relevance_zero='{n} سجل اتشالوا لأن كلماتهم من كلماتك كانت قليلة، فاللي معروض بيجاوب على السؤال اللي سألته.',
+    iv_window_few='{n} سجلات اتشالوا لأن تاريخهم برة التواريخ اللي اخترتها.',
+    iv_window_many='{n} سجل اتشالوا لأن تاريخهم برة التواريخ اللي اخترتها.',
+    iv_window_one='سجل واحد اتشال لأن تاريخه برة التواريخ اللي اخترتها.',
+    iv_window_other='{n} سجل اتشالوا لأن تاريخهم برة التواريخ اللي اخترتها.',
+    iv_window_two='سجلين اتشالوا لأن تاريخهم برة التواريخ اللي اخترتها.',
+    iv_window_zero='{n} سجل اتشالوا لأن تاريخهم برة التواريخ اللي اخترتها.',
+    none_but_failed='مفيش سجلات رجعت، والمصادر دي مجاوبتش: {list}. ده مش معناه إن مفيش حاجة موجودة.'))
+
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
 for _code in LANGS:

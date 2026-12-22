@@ -921,3 +921,32 @@ I18N['innovator'].update(dict(cc_partial='{n} von {need} Konzepten sind zurückg
 I18N['innovator'].update(dict(iv_no_abstract='{n} der {m} Einträge auf dieser Seite kamen ohne Zusammenfassung zurück; die Quellen, die eine führen, hatten für diese keine.', iv_no_venue='{n} der {m} Einträge auf dieser Seite kamen ohne Zeitschrift oder Ort zurück.'))
 
 I18N['innovator'].update(dict(cc_patents_head='Patente im Dossier', cc_patents_not_sent='Patente sind mit Nummer und Registerstatus aufgeführt. Sie gehen nicht an das Modell: Konzepte entstehen aus den Publikationen, die Sie markieren.'))
+
+I18N['innovator'].update(dict(
+    iv_future_few='{n} Einträge wurden ausgelassen, weil das Register ihnen ein Veröffentlichungsdatum in der Zukunft gibt.',
+    iv_future_many='{n} Einträge wurden ausgelassen, weil das Register ihnen ein Veröffentlichungsdatum in der Zukunft gibt.',
+    iv_future_one='1 Eintrag wurde ausgelassen, weil das Register ihm ein Veröffentlichungsdatum in der Zukunft gibt.',
+    iv_future_other='{n} Einträge wurden ausgelassen, weil das Register ihnen ein Veröffentlichungsdatum in der Zukunft gibt.',
+    iv_future_two='{n} Einträge wurden ausgelassen, weil das Register ihnen ein Veröffentlichungsdatum in der Zukunft gibt.',
+    iv_future_zero='{n} Einträge wurden ausgelassen, weil das Register ihnen ein Veröffentlichungsdatum in der Zukunft gibt.',
+    iv_no_abstract='Ohne Zusammenfassung: {n} von {m} auf dieser Seite.',
+    iv_no_venue='Ohne Zeitschrift oder Ort: {n} von {m} auf dieser Seite.',
+    iv_nodate_few='{n} Einträge hatten kein Datum und konnten nicht eingeordnet werden.',
+    iv_nodate_many='{n} Einträge hatten kein Datum und konnten nicht eingeordnet werden.',
+    iv_nodate_one='1 Eintrag hatte kein Datum und konnte nicht eingeordnet werden.',
+    iv_nodate_other='{n} Einträge hatten kein Datum und konnten nicht eingeordnet werden.',
+    iv_nodate_two='{n} Einträge hatten kein Datum und konnten nicht eingeordnet werden.',
+    iv_nodate_zero='{n} Einträge hatten kein Datum und konnten nicht eingeordnet werden.',
+    iv_relevance_few='{n} Einträge wurden ausgelassen, weil sie zu wenige Ihrer Wörter enthielten, sodass die Anzeige die gestellte Frage beantwortet.',
+    iv_relevance_many='{n} Einträge wurden ausgelassen, weil sie zu wenige Ihrer Wörter enthielten, sodass die Anzeige die gestellte Frage beantwortet.',
+    iv_relevance_one='1 Eintrag wurde ausgelassen, weil er zu wenige Ihrer Wörter enthielt, sodass die Anzeige die gestellte Frage beantwortet.',
+    iv_relevance_other='{n} Einträge wurden ausgelassen, weil sie zu wenige Ihrer Wörter enthielten, sodass die Anzeige die gestellte Frage beantwortet.',
+    iv_relevance_two='{n} Einträge wurden ausgelassen, weil sie zu wenige Ihrer Wörter enthielten, sodass die Anzeige die gestellte Frage beantwortet.',
+    iv_relevance_zero='{n} Einträge wurden ausgelassen, weil sie zu wenige Ihrer Wörter enthielten, sodass die Anzeige die gestellte Frage beantwortet.',
+    iv_window_few='{n} Einträge wurden ausgelassen, weil ihr Datum außerhalb der gewählten Daten liegt.',
+    iv_window_many='{n} Einträge wurden ausgelassen, weil ihr Datum außerhalb der gewählten Daten liegt.',
+    iv_window_one='1 Eintrag wurde ausgelassen, weil sein Datum außerhalb der gewählten Daten liegt.',
+    iv_window_other='{n} Einträge wurden ausgelassen, weil ihr Datum außerhalb der gewählten Daten liegt.',
+    iv_window_two='{n} Einträge wurden ausgelassen, weil ihr Datum außerhalb der gewählten Daten liegt.',
+    iv_window_zero='{n} Einträge wurden ausgelassen, weil ihr Datum außerhalb der gewählten Daten liegt.',
+    none_but_failed='Es kamen keine Einträge zurück, und diese Quellen haben nicht geantwortet: {list}. Das heißt nicht, dass es nichts gibt.'))

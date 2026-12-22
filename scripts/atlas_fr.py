@@ -919,3 +919,32 @@ I18N['innovator'].update(dict(cc_partial='{n} concepts sur {need} sont revenus e
 I18N['innovator'].update(dict(iv_no_abstract='{n} des {m} notices de cette page sont revenues sans résumé ; les sources qui en portent un n’en avaient pas pour celles-là.', iv_no_venue='{n} des {m} notices de cette page sont revenues sans revue ni lieu de publication.'))
 
 I18N['innovator'].update(dict(cc_patents_head='Brevets dans le dossier', cc_patents_not_sent='Les brevets sont listés avec leur numéro et leur état. Ils ne sont pas envoyés au modèle : les concepts se construisent à partir des publications que vous cochez.'))
+
+I18N['innovator'].update(dict(
+    iv_future_few='{n} notices ont été écartées car le registre leur donne une date de publication dans le futur.',
+    iv_future_many='{n} notices ont été écartées car le registre leur donne une date de publication dans le futur.',
+    iv_future_one='1 notice a été écartée car le registre lui donne une date de publication dans le futur.',
+    iv_future_other='{n} notices ont été écartées car le registre leur donne une date de publication dans le futur.',
+    iv_future_two='{n} notices ont été écartées car le registre leur donne une date de publication dans le futur.',
+    iv_future_zero='{n} notices ont été écartées car le registre leur donne une date de publication dans le futur.',
+    iv_no_abstract='Sans résumé : {n} sur {m} sur cette page.',
+    iv_no_venue='Sans revue ni lieu : {n} sur {m} sur cette page.',
+    iv_nodate_few='{n} notices n’avaient pas de date et n’ont pas pu être placées.',
+    iv_nodate_many='{n} notices n’avaient pas de date et n’ont pas pu être placées.',
+    iv_nodate_one='1 notice n’avait pas de date et n’a pas pu être placée.',
+    iv_nodate_other='{n} notices n’avaient pas de date et n’ont pas pu être placées.',
+    iv_nodate_two='{n} notices n’avaient pas de date et n’ont pas pu être placées.',
+    iv_nodate_zero='{n} notices n’avaient pas de date et n’ont pas pu être placées.',
+    iv_relevance_few='{n} notices ont été écartées car elles portaient trop peu de vos mots ; ce qui est affiché répond donc à la question posée.',
+    iv_relevance_many='{n} notices ont été écartées car elles portaient trop peu de vos mots ; ce qui est affiché répond donc à la question posée.',
+    iv_relevance_one='1 notice a été écartée car elle portait trop peu de vos mots ; ce qui est affiché répond donc à la question posée.',
+    iv_relevance_other='{n} notices ont été écartées car elles portaient trop peu de vos mots ; ce qui est affiché répond donc à la question posée.',
+    iv_relevance_two='{n} notices ont été écartées car elles portaient trop peu de vos mots ; ce qui est affiché répond donc à la question posée.',
+    iv_relevance_zero='{n} notices ont été écartées car elles portaient trop peu de vos mots ; ce qui est affiché répond donc à la question posée.',
+    iv_window_few='{n} notices ont été écartées parce que leur date sort des dates choisies.',
+    iv_window_many='{n} notices ont été écartées parce que leur date sort des dates choisies.',
+    iv_window_one='1 notice a été écartée parce que sa date sort des dates choisies.',
+    iv_window_other='{n} notices ont été écartées parce que leur date sort des dates choisies.',
+    iv_window_two='{n} notices ont été écartées parce que leur date sort des dates choisies.',
+    iv_window_zero='{n} notices ont été écartées parce que leur date sort des dates choisies.',
+    none_but_failed='Aucune notice n’est revenue, et ces sources n’ont pas répondu : {list}. Cela ne veut pas dire que rien n’existe.'))
