@@ -3010,7 +3010,17 @@ def make_pages(root):
     return pages
 
 
-def make_sitemap(paths):
+def make_sitemap(paths, available=None):
+    """Every page that serves, once, with alternates that also serve.
+
+    The list comes from the bundle rather than from the generated routes alone: the
+    project sub-pages (/robotic/, /dentaloop/lab/, /homzdoctor/app/ and the rest) are
+    committed pages, not generated ones, so a sitemap built from ROUTES left them out
+    while listing the home and project pages. An alternate is emitted only when that
+    locale's copy is in `available`, because /ar/innovator/verified-register/ does not
+    exist and an hreflang pointing at a 404 is worse than no alternate at all.
+    """
+    have = set(available) if available is not None else None
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for u in paths:
@@ -3020,7 +3030,9 @@ def make_sitemap(paths):
                 en = u[len(other) + 1:]
                 break
         alts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s%s"/>'
-                       % (other, SITE, pref(other) + en) for other in LANGS)
+                       % (other, SITE, pref(other) + en)
+                       for other in LANGS
+                       if have is None or (pref(other) + en) in have)
         out.append('  <url><loc>%s%s</loc><lastmod>2026-12-16</lastmod>%s</url>'
                    % (SITE, u, alts))
     out.append('</urlset>')

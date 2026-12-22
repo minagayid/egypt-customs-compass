@@ -598,9 +598,26 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             raise SystemExit(
                 f'{info.filename} is {info.file_size / 1048576:.1f} MiB; Pages refuses any file over '
                 f'25 MiB and refuses the whole deployment with it. Shard or compress it before shipping.')
-    z.writestr('sitemap.xml', make_sitemap(ROUTES))
+    # The sitemap is built from the pages this bundle actually carries, so a page that
+    # serves is listed and a URL that only redirects is not. The private routes stay out.
+    private = ('hub/', 'brief/')
+    served = set(
+        '/' + name[:-len('index.html')] if name != 'index.html' else '/'
+        for name in z.namelist()
+        if name == 'index.html' or (name.endswith('/index.html') and not name.startswith(private)))
+    # A few pages are served by a Function rather than a file - the verified registers are one per
+    # project - so they carry no index.html to find. They are real pages a stranger can land on, so
+    # they belong in the sitemap; the API routes next to them do not.
+    for name in z.namelist():
+        if name.startswith('functions/') and name.endswith('/index.js'):
+            route = '/' + name[len('functions/'):-len('index.js')]
+            if route.endswith('/verified-register/') and not route.startswith('/api/'):
+                served.add(route)
+    served = sorted(served)
+    z.writestr('sitemap.xml', make_sitemap(served, served))
 
     assert all(route.strip('/') + '/index.html' in z.namelist() for route in ROUTES if route != '/')
+    assert all(route in served for route in ROUTES), 'a generated route is missing from the sitemap'
     assert 'index.html' in z.namelist()
     # The API travels with the pages that call it: every function file in the
     # tree has to be in the bundle, or the deploy silently deletes a route.
