@@ -278,7 +278,10 @@
       var li = document.createElement('li'); li.dir = 'auto'; li.textContent = name;
       evidenceExcluded.appendChild(li);
     });
-    if (btn) btn.disabled = studio.items.length === 0 || busy === true;
+    /* A ticked record that cannot be used must still be able to explain itself.
+       Disabling the button left a person with a greyed control and no sentence;
+       the click now reaches the refusal, which names each record and its reason. */
+    if (btn) btn.disabled = (studio.items.length === 0 && n === 0) || busy === true;
     paintEvidence();
   }
 
