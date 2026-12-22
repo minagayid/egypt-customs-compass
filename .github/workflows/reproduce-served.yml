@@ -1,0 +1,67 @@
+name: Reproduce what is served
+
+# A fingerprint nobody checks is a claim. /version.json now carries a bundle hash over every
+# served byte, and this job is the half that makes it mean something: it reads the live
+# version.json, checks out the commit that names, builds the repository at that commit, and
+# fails loudly if the bundle it produces is not the bundle the site is serving.
+#
+# Why it has to be a scheduled job and not a step in the deploy: it proves the deploy from the
+# outside, on the URL a reader uses. A deploy that silently published a different tree, or a
+# host that served an older one, passes every in-workflow check and fails this.
+on:
+  schedule:
+    - cron: '10 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read what the site says it is serving
+        id: served
+        run: |
+          set -euo pipefail
+          curl -fsS "https://atlasworkbench.pages.dev/version.json?cb=$RANDOM" -o served.json
+          cat served.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          d = json.load(open('served.json'))
+          print('commit=' + str(d.get('commit', '')))
+          print('bundle=' + str(d.get('bundle', '')))
+          print('build=' + str(d.get('build', '')))
+          PY
+          test -n "${{ steps.served.outputs.commit }}" || { echo "::error::the served version.json names no commit"; exit 1; }
+      - name: Check out the commit the site names
+        run: |
+          set -euo pipefail
+          git checkout --detach "${{ steps.served.outputs.commit }}"
+          git log --oneline -1
+      - name: Build that commit
+        run: python3 scripts/build-atlas.py atlas.zip
+      - name: Compare the bundle with the served one
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, sys, zipfile
+          served = json.load(open('served.json'))
+          built = json.loads(zipfile.ZipFile('atlas.zip').read('version.json'))
+          print('served', json.dumps(served, sort_keys=True))
+          print('built ', json.dumps(built, sort_keys=True))
+          if not served.get('bundle'):
+              sys.exit('::error::the served version.json carries no bundle field; it cannot be checked')
+          if built.get('bundle') != served.get('bundle'):
+              sys.exit('::error::the served bundle is not the bundle this commit builds: served %s, built %s'
+                       % (served.get('bundle'), built.get('bundle')))
+          if built.get('commit') != served.get('commit'):
+              sys.exit('::error::commit mismatch: served %s, built %s' % (served.get('commit'), built.get('commit')))
+          print('the served bundle is exactly what this commit builds')
+          PY
