@@ -352,10 +352,14 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     robotic = root / 'atlas-robotic'
     assert robotic.is_dir()
     for path in sorted(robotic.rglob('*')):
-        if not path.is_file() or path.name == 'README.md':
-            continue
+        if not path.is_file() or path.name in ('README.md', 'page-shell.html', 'copy.json'):
+            continue   # the shell and the copy file are the page's source, not pages
         rel = str(path.relative_to(robotic))
-        z.write(path, 'robotic/' + rel)
+        first, _, rest = rel.partition('/')
+        if first in LANG_CODES and rest:
+            z.write(path, first + '/robotic/' + rest)   # a locale lives where every other locale lives
+        else:
+            z.write(path, 'robotic/' + rel)
 
     # Denta Loop shell: a route he can open while the rest is built. Committed
     # HTML, no scripts, and it says in both languages that nothing runs yet.

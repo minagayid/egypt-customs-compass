@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}" dir="{{DIR}}" data-page="/robotic/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<style>
+:root { color-scheme: light dark; --ink:#16181d; --muted:#5b6270; --line:#d8dbe2; --bg:#fbfbf9; --card:#fff; --accent:#1f5f8b; }
+@media (prefers-color-scheme: dark) { :root { --ink:#e8e9ee; --muted:#a2a8b6; --line:#333844; --bg:#14161b; --card:#1b1e25; --accent:#7fb6dd; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+.wrap { max-width:62rem; margin:0 auto; padding:2rem 1.25rem 4rem; }
+a { color:var(--accent); }
+h1 { font-size:clamp(1.7rem,3vw,2.4rem); line-height:1.2; margin:.2rem 0 .6rem; }
+h2 { font-size:1.25rem; margin:2.4rem 0 .6rem; }
+p.lede { font-size:1.08rem; color:var(--muted); max-width:46rem; }
+.back { font-size:.9rem; }
+table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.94rem; }
+th, td { text-align:left; vertical-align:top; padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+thead th { font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+tbody th { font-weight:600; width:15rem; }
+.stub { color:#a3491b; }
+.numbers { display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); margin:1rem 0; }
+figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1rem; }
+figure b { display:block; font-size:1.6rem; line-height:1.1; }
+figure span { color:var(--muted); font-size:.9rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1.1rem 1.2rem; margin:1rem 0; }
+ul { padding-left:1.1rem; }
+.fine { color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+{{BODY}}
+<footer class="site"><p class="fine">Working tool by Mina Gayid. Not affiliated with any government body or device manufacturer. No clinical claim, no diagnosis, no treatment, no patient data.</p></footer>
+</div>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robotic surgery: what runs today | Atlas Workbench</title>
-<meta name="description" content="A surgical-robot system in simulation: what is real, what is a stub, and the one page a visitor can print to turn a render into a measurement.">
+<meta name="description" content="A surgical-robot system in simulation: what is real, what is a stub, and the one page a visitor can show to turn a render into a measurement.">
 <style>
 :root { color-scheme: light dark; --ink:#16181d; --muted:#5b6270; --line:#d8dbe2; --bg:#fbfbf9; --card:#fff; --accent:#1f5f8b; }
 @media (prefers-color-scheme: dark) { :root { --ink:#e8e9ee; --muted:#a2a8b6; --line:#333844; --bg:#14161b; --card:#1b1e25; --accent:#7fb6dd; } }
@@ -36,11 +36,9 @@ ul { padding-left:1.1rem; }
 <p class="fine" style="margin:.2rem 0 1rem">This page is in English only for now, at /robotic/. It is not linked from the site navigation until it answers in all eight languages, which is the bundle's own rule.</p>
 <h1>Robotic surgery: what runs today</h1>
 <p class="lede">A surgical-robot system built in simulation, free and open. It moves an instrument through a trocar, runs eight surgical cases step by step, checks every command against a supervisor before it executes, and recovers a position from a printed sheet photographed by a camera. This page says what is real, what is a stub, and what it would take to move each one.</p>
-
 <div class="card">
   <strong>What it is not.</strong> It is not a medical device and it makes no clinical claim. There is no patient, no tissue, no certification, and no regulator has seen it. The numbers below are simulation and software results, and each one names the sample it came from.
 </div>
-
 <h2>What has been measured</h2>
 <div class="numbers">
   <figure><b>62%</b><span>Phase recognition accuracy, pooled over 15,686 test frames from 40 Cholec80 videos the model never trained on. Per-video mean 0.6298, spread 0.1422. Measured 16 December.</span></figure>
@@ -48,7 +46,6 @@ ul { padding-left:1.1rem; }
   <figure><b>32/40</b><span>A learned block-transfer policy, scored on held-out episodes it never saw, chosen on a separate validation block. The shipped weights score 35/40 on the same block. Simulated, one instrument, no tissue.</span></figure>
   <figure><b>20/20</b><span>A scripted expert solves the same transfer task in both physics engines, with the trocar constraint holding to 8e-15 mm. This says the control path works; it says nothing about surgery.</span></figure>
 </div>
-
 <h2>Camera calibration: a board that is rendered or shown, not printed</h2>
 <p>The printed sheet was the wrong dependency: a printer's scaling moves every millimetre on the page, so a photograph of it measures the printer as much as the camera. The calibration now takes its board two ways that need nothing physical. In simulation the board is rendered into the scene through the camera model itself, rays and radial distortion included, which is exact ground truth. For a real camera the same pattern is displayed on a phone or tablet screen, which is flatter and better defined than a printout.</p>
 <div class="numbers">
@@ -59,6 +56,7 @@ ul { padding-left:1.1rem; }
 </div>
 <p><b>What is not measured yet.</b> No real display has been photographed and no real camera has been calibrated: every number above is on a rendered frame. That step is three photographs and one ruler reading - display the pattern on a phone, measure the pattern's width once with a ruler, take three frames at different tilts - and it needs a person with a camera, not more code. Rolling shutter, auto-exposure, JPEG compression and hand-held motion are unmeasured.</p>
 <p class="fine">Method follows Zhang, <i>A flexible new technique for camera calibration</i> (2000); Ozguner et al. (2020) for the da Vinci camera-robot hand-eye result this is compared against, 0.37 px residual and 2.1 mm RMS on hardware; and <i>Sensors</i> 17(4):685 for screen-displayed calibration patterns.</p>
+
 <h2>Print the target, photograph it, get a number</h2>
 <p>The perception path is built and has only ever run on rendered frames. A screen showing the pattern and one phone photograph turn it into a real measurement, and that is the next milestone: the correct reading for a red dot placed in the middle of the blue box is <b>82.0, 30.0 mm</b>, so the first real photograph produces a measured error rather than a claim.</p>
 <ul>
@@ -67,6 +65,7 @@ ul { padding-left:1.1rem; }
   <li>Put one small red dot in the middle of the blue box, photograph the whole sheet from straight above, and the reading is a number.</li>
 </ul>
 <p class="fine">The sheet is 120 x 90 mm inside an A4 page, with four corner markers, an orientation bar and a 100 mm scale line. The command that reads it is <code>python -m robotic_surgery photo --image &lt;file&gt;</code>.</p>
+
 
 <h2>What is real and what is a stub</h2>
 <p>One line per subsystem: what it does today, whether it runs on real input or a stub, and the single thing that would move it to real.</p>
@@ -94,14 +93,12 @@ ul { padding-left:1.1rem; }
   </tbody>
 </table>
 <p class="fine">Two lines are blocked by things this project cannot buy or sign for tonight: the corpus has no suturing labels, and the deformable-tissue model needs compute. Saying so is part of the table.</p>
-
 <h2>Read the work</h2>
 <ul>
   <li>The repository: github.com/minagayid/robotic-surgery, which holds the code, the tests and the evidence pages. It is not linked from here, because this site's bundle check allows links only to the registers a page cites.</li>
   <li>Subsystem status: docs/SUBSYSTEM_STATUS.md in that repository, which is the table above with its reasoning.</li>
   <li>Evidence rules: docs/EVIDENCE_RULES.md in the same repository, the five rules this project wrote after finding three claims that could not be regenerated.</li>
 </ul>
-
 <footer class="site"><p class="fine">Working tool by Mina Gayid. Not affiliated with any government body or device manufacturer. No clinical claim, no diagnosis, no treatment, no patient data.</p></footer>
 </div>
 </body>
