@@ -964,3 +964,5 @@ PROJECTS['innovator']['t']['only_readable']='只看 Studio 能使用的记录'
 I18N['innovator'].update(dict(iv_read_nocite='本页能读取的文本，但没有可引用的 DOI'))
 
 I18N['innovator'].update(dict(iv_read_unknown='卡片上没有文本；开放副本可能有，发送后才知道', cc_no_usable='没有发送任何内容：你勾选的记录都用不了，每条都说明了原因：{list}。使用“{only}”查看可用的记录。'))
+
+I18N['innovator'].update(dict(cc_not_sent='勾选的记录中有 {n} 条没有发送：{list}。它们或缺少 DOI / arXiv 编号，或缺少本页能读取的文本。'))

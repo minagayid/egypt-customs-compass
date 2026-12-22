@@ -1682,8 +1682,15 @@
           return;
         }
         render(data);
+        /* A record the page could not send was dropped before the request, so the
+           server's unused line cannot mention it. Without this the run reads as if
+           everything ticked was used, which is the confusion the badge was meant to
+           end. */
+        var notSent = studioSelection().excluded;
         say(ccStatus, fmt(L('cc_ready', '{n} concepts, built from the ticked prior art.'), { n: (data.concepts || []).length }) +
-          ' · ' + fmt(L('cc_secs', '{n}s'), { n: secs }), 'ok');
+          ' · ' + fmt(L('cc_secs', '{n}s'), { n: secs }) +
+          (notSent.length ? ' ' + fmt(L('cc_not_sent', '{n} of the ticked records were not sent: {list}. Each one lacks a DOI or arXiv number, or the text this page can read.'),
+            { n: notSent.length, list: notSent.slice(0, 4).join('; ') }) : ''), 'ok');
       })
       .catch(function () { say(ccStatus, L('cc_failed', 'The concepts did not come back. Try again.'), 'error'); })
       .then(function () { busy = false; paintSelection(); });
