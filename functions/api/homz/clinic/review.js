@@ -1,4 +1,4 @@
-import { assignedClinician, assignedCase, clinicianCaseView } from './_access.mjs';
+import { assignedClinician, assignedCase, clinicianCaseView, reviewerFrom } from './_access.mjs';
 import { isDemo, demoRefusal,
   getKV, guard, json, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
@@ -13,6 +13,10 @@ export async function onRequestPost({ request, env }) {
     const clinician = await assignedClinician(env, request);
     if (!clinician) return fail(401, 'signed_out', 'Sign in to review a case.');
     const body = await readJson(request, 40000);
+    // A decision has to belong to somebody. A session that resolves to a person with no account id
+    // cannot record one, because the record would then say "a clinician decided" and name nobody.
+    const reviewer = reviewerFrom(clinician);
+    if (!reviewer) return fail(403, 'reviewer_identity_required', 'This session has no reviewer account id, so it cannot decide a case.');
     const record = await assignedCase(env, clinician, body.id);
     if (!record) return fail(404, 'not_found', 'That case is not in the clinic queue.');
     // This pilot records corrections only; an extraction check is not clinical approval.
@@ -34,7 +38,7 @@ export async function onRequestPost({ request, env }) {
     const now = new Date().toISOString();
     const review = {
       decision, note, corrections,
-      reviewer: { name: clinician.name, email: clinician.email },
+      reviewer,
       at: now,
     };
     const updated = {

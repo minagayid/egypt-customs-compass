@@ -895,6 +895,18 @@ export function publicCase(record) {
   const copy = { ...record };
   delete copy.token_hash;
   if (copy.images) copy.images = copy.images.map(({ data, ...rest }) => rest);
+  // The person's page shows who decided and when, and never the reviewer's address. A record
+  // written before the reviewer identity existed may still carry one, so it is dropped here rather
+  // than trusted to every page that renders the case.
+  if (copy.review && copy.review.reviewer) {
+    const { id, role, name } = copy.review.reviewer;
+    copy.review = { ...copy.review, reviewer: { id, role, name } };
+  }
+  if (Array.isArray(copy.review_history)) {
+    copy.review_history = copy.review_history.map((item) => (item && item.reviewer
+      ? { ...item, reviewer: { id: item.reviewer.id, role: item.reviewer.role, name: item.reviewer.name } }
+      : item));
+  }
   return copy;
 }
 
@@ -918,7 +930,7 @@ export function caseSummary(record) {
     interactions: record.medicines ? record.medicines.interactions.length : 0,
     images: record.images ? record.images.length : 0,
     completeness: record.completeness,
-    reviewer: review ? review.reviewer : null,
+    reviewer: review && review.reviewer ? { id: review.reviewer.id, role: review.reviewer.role, name: review.reviewer.name } : null,
     decision: review ? review.decision : null,
   };
 }

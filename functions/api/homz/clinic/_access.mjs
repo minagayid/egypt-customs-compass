@@ -44,6 +44,16 @@ export async function assignedCase(env,person,id) {
 export async function assignedCases(env,person) {
   return (await Promise.all([...person.ids].map(id=>assignedCase(env,person,id)))).filter(Boolean);
 }
+// Who decided, in the shape a case keeps.
+//
+// The display name is for the person reading the case; the account id is what makes the decision
+// attributable to one reviewer, and what a later assignment can be built on without a migration.
+// The email is deliberately not here: it is the reviewer's own address, the person's page never
+// needs it, and a record that carries it can leak it into a page that shows the whole review.
+export function reviewerFrom(person){
+  if(!person||typeof person.clinicianId!=='string'||!person.clinicianId) return null;
+  return { id: person.clinicianId, role: 'clinician', name: person.name || '' };
+}
 export const clinicianView=(person)=>({name:person.name});
 
 export function clinicianCaseView(record) {

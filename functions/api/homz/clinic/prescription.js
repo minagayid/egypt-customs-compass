@@ -4,6 +4,7 @@
 // field can be changed here, the change is kept with the reviewer's name and the
 // time, and the version that was approved is what the person sees. Nothing is
 // released by the model alone.
+import { reviewerFrom } from './_access.mjs';
 import { isDemo, demoRefusal,
   currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
@@ -18,6 +19,8 @@ export async function onRequestPost({ request, env }) {
     const clinician = await currentClinician(env, request);
     if (!clinician) return fail(401, 'signed_out', 'Sign in to review a prescription.');
     const body = await readJson(request, 40000);
+    const reviewer = reviewerFrom(clinician);
+    if (!reviewer) return fail(403, 'reviewer_identity_required', 'This session has no reviewer account id, so it cannot decide a prescription.');
     const record = await getCase(env, body.id);
     if (!record) return fail(404, 'not_found', 'That case is not in the clinic queue.');
     if (!record.prescription) return fail(409, 'no_prescription', 'This case has no prescription draft.');
@@ -47,7 +50,6 @@ export async function onRequestPost({ request, env }) {
     }
 
     const now = new Date().toISOString();
-    const reviewer = { name: clinician.name, email: clinician.email };
     const prescription = {
       ...record.prescription,
       status: decision,
