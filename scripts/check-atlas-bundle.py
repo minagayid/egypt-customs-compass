@@ -50,6 +50,16 @@ def strip_markup(block):
     return re.sub(r"<[^>]+>", "", block)
 # The only origins a page may link to: the registers it cites.
 SITE_HOST = "atlasworkbench.pages.dev"
+# Cloudflare Web Analytics. One external script, on one host, on named pages only. It is
+# cookieless and collects no personal data, which is why the origin is allowed at all; the
+# count and the never-list below are the guard that keeps it off the pages that hold a
+# visitor's own material, and they fail the bundle rather than warn.
+BEACON_URL = "https://static.cloudflareinsights.com/beacon.min.js"
+BEACON_COUNT = 52
+BEACON_NEVER = ("/homzdoctor/app/", "/ar/homzdoctor/app/", "/homzdoctor/clinic/",
+                "/homzdoctor/visit-checklist.html", "/procad/scan/",
+                "/dentaloop/lab/", "/dentaloop/anatomy/", "/account/")
+
 SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "rest.uniprot.org",
                 "www.uniprot.org", "pmc.ncbi.nlm.nih.gov", "www.ebi.ac.uk", "europepmc.org",
                 "customs.gov.eg", "www.nafeza.gov.eg", "worldwide.espacenet.com",
@@ -160,7 +170,9 @@ with ZipFile(argv[1]) as bundle:
                 official_visit_guide = (page in ("homzdoctor/visit-checklist.html", "ar/homzdoctor/visit-checklist.html")
                                         and ref in parsed.links and ref not in parsed.refs
                                         and ref == "https://www.nhs.uk/nhs-services/gps/what-to-ask-your-doctor/")
-                must(host in SOURCE_HOSTS or official_visit_guide, "Unexpected external origin in %s: %s" % (page, ref))
+                beacon = ref == BEACON_URL
+                must(host in SOURCE_HOSTS or official_visit_guide or beacon,
+                     "Unexpected external origin in %s: %s" % (page, ref))
                 continue
             if ref.startswith("/"):
                 target = ref
@@ -169,6 +181,15 @@ with ZipFile(argv[1]) as bundle:
                 target = "/" + target
             must(exists(target) or redirected(target),
                  "Dead link in %s: %s" % (page, ref))
+
+    # The beacon: exactly the pages named in the generator, and never one that holds a
+    # visitor's own material. A count that drifts is a fail, not a warning.
+    beacon_pages = [p for p in html_pages if BEACON_URL in read(p)]
+    must(len(beacon_pages) == BEACON_COUNT,
+         "the analytics beacon is on %d pages, not %d" % (len(beacon_pages), BEACON_COUNT))
+    for p in beacon_pages:
+        must(not any(s in "/" + p for s in BEACON_NEVER),
+             "the analytics beacon is on a page that must never carry it: " + p)
 
     # No page frames another origin: the demo runs in the page.
     must(all(not Page(read(p)).frames for p in html_pages), "Found an iframe")
