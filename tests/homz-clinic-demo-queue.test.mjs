@@ -16,6 +16,7 @@ import { DEMO_CASE_ID, demoClinicCase } from '../functions/api/homz/clinic/demo-
 import { screen } from '../functions/api/homz/redflags.mjs';
 
 const ORIGIN = 'https://pilot.example.test';
+const JS_REVIEW = readFileSync(new URL('../atlas-homz/homzdoctor/clinic.js', import.meta.url), 'utf8');
 
 function request(path, { method = 'GET', body = null, origin = ORIGIN } = {}) {
   const headers = {};
@@ -81,57 +82,44 @@ test('any other id is not in the demonstration queue', async () => {
   assert.equal(response.status, 404);
 });
 
-test('a correction is recorded with who and when, and stored nowhere', async () => {
+test('a demonstration has no review endpoint, so a note never leaves the browser', async () => {
+  // The page used to POST the note to this route and the route used to answer with a review it
+  // kept nowhere. The note still travelled, which is not what "shown on this page only" means.
+  // Now the page builds the review itself and the route refuses, so both halves agree.
   const store = countingStore();
   const response = await reviewPost({
     request: request('/api/homz/clinic/review', { method: 'POST', body: CORRECTION }),
     env: { HOMZ_KV: store },
   });
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 403);
   const data = await response.json();
-  assert.equal(data.demo, true);
-  assert.equal(data.stored, false);
-  assert.equal(data.case.status, 'corrections');
-  assert.equal(data.case.review.decision, 'corrections');
-  assert.equal(data.case.review.reviewer.id, 'demo-reviewer');
-  assert.equal(data.case.review.reviewer.role, 'clinician');
-  assert.ok(data.case.review.reviewer.name, 'the reviewer has a name for the person reading');
-  assert.ok(!Number.isNaN(Date.parse(data.case.review.at)), 'the decision carries a time');
-  assert.equal(data.case.review.corrections[0].field, 'severity');
-  assert.equal(data.case.review.corrections[0].before, '6');
-  // The reviewer's address is never part of a review record.
-  assert.equal(data.case.review.reviewer.email, undefined);
-  assert.equal(store.writes, 0, 'the demonstration wrote nothing');
-  assert.equal(store.reads, 0, 'and it did not even read the store');
+  assert.equal(data.error, 'demo_read_only');
+  assert.equal(data.case, undefined, 'nothing about a case comes back from a refused review');
+  assert.equal(store.writes, 0);
+  assert.equal(store.reads, 0);
+
+  // And the page's own demonstration branch finishes without calling the route at all.
+  const JS = readFileSync(new URL('../atlas-homz/homzdoctor/clinic.js', import.meta.url), 'utf8');
+  const demoBranch = JS.indexOf('if (state.demo) {', JS.indexOf("$('hd-submit-review').addEventListener"));
+  const call = JS.indexOf("api('/api/homz/clinic/review'");
+  assert.ok(demoBranch > 0, 'the submit handler has a demonstration branch');
+  assert.ok(demoBranch < call, 'the demonstration branch comes before the request');
+  const branchBody = JS.slice(demoBranch, call);
+  assert.match(branchBody, /return;/, 'the demonstration branch returns without sending anything');
+  assert.doesNotMatch(branchBody, /\bapi\(/, 'and it makes no request of any kind');
 });
 
-test('the demonstration takes the same rules, not a shortcut', async () => {
-  const noNote = await reviewPost({
-    request: request('/api/homz/clinic/review', { method: 'POST', body: { ...CORRECTION, note: '' } }),
-    env: {},
-  });
-  assert.equal(noNote.status, 400);
-  assert.equal((await noNote.json()).error, 'note_required');
-
-  const noItems = await reviewPost({
-    request: request('/api/homz/clinic/review', { method: 'POST', body: { ...CORRECTION, corrections: [] } }),
-    env: {},
-  });
-  assert.equal(noItems.status, 400);
-  assert.equal((await noItems.json()).error, 'corrections_required');
-
-  const approve = await reviewPost({
-    request: request('/api/homz/clinic/review', { method: 'POST', body: { ...CORRECTION, decision: 'approved' } }),
-    env: {},
-  });
-  assert.equal(approve.status, 403);
-  assert.equal((await approve.json()).error, 'clinical_release_disabled');
-
-  const other = await reviewPost({
-    request: request('/api/homz/clinic/review', { method: 'POST', body: { ...CORRECTION, id: 'aaaaaaaa-0000-4000-8000-00000000000a' } }),
-    env: {},
-  });
-  assert.equal(other.status, 404);
+test('every review of the demonstration case is refused, whatever it asks for', async () => {
+  for (const body of [
+    { ...CORRECTION, note: '' },
+    { ...CORRECTION, corrections: [] },
+    { ...CORRECTION, decision: 'approved' },
+    { ...CORRECTION, id: 'aaaaaaaa-0000-4000-8000-00000000000a' },
+  ]) {
+    const response = await reviewPost({ request: request('/api/homz/clinic/review', { method: 'POST', body }), env: {} });
+    assert.equal(response.status, 403, JSON.stringify(body));
+    assert.equal((await response.json()).error, 'demo_read_only');
+  }
 });
 
 test('a review from another origin is still refused on a demonstration', async () => {
@@ -180,10 +168,7 @@ test('the Arabic page is given an Arabic case, decided by the same pipeline', as
   assert.match(detail.case.intake.story, /^عرض توضيحي/);
   assert.equal(detail.case.triage.level, 'urgent');
   assert.equal(detail.case.triage.matches[0].id, 'dental-swelling-face');
-  // A review of the Arabic case comes back in Arabic too.
-  const reviewed = await (await reviewPost({
-    request: request('/api/homz/clinic/review', { method: 'POST', body: { ...CORRECTION, lang: 'ar' } }),
-    env: {},
-  })).json();
-  assert.match(reviewed.case.intake.story, /^عرض توضيحي/);
+  // The case is answered in the language it is asked for, and the page builds the review in that
+  // same language without asking the server for anything.
+  assert.match(JS_REVIEW, /lang === 'ar' \? 'ar' : 'en'/);
 });

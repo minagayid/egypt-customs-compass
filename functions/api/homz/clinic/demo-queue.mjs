@@ -113,19 +113,6 @@ export function demoClinicCaseView(now = new Date().toISOString(), lang = 'en') 
   return clinicianCaseView(demoClinicCase(now, lang));
 }
 
-/**
- * A decision on the demonstration case, kept nowhere.
- *
- * The record it returns is the whole answer: the page shows it, and the next request starts from
- * the waiting case again, because there is nothing to remember it in.
- */
-export function demoClinicReview({ decision, note, corrections }, now = new Date().toISOString(), lang = 'en') {
-  const record = demoClinicCase(now, lang);
-  const review = { decision, note, corrections, reviewer: { ...DEMO_REVIEWER }, at: now };
-  const reviewed = { ...record, status: decision, review, updated_at: now };
-  return { case: clinicianCaseView(reviewed), demo: true, stored: false };
-}
-
 /** Which language the demonstration case is asked for in. Only the two the clinic speaks. */
 export function demoLang(request, body = null) {
   try {

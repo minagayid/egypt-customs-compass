@@ -1,11 +1,15 @@
 // Run actual handlers with a counting in-memory binding; no live requests or patient records.
 //
-// Three clinic routes are not in the list below any more: clinic/cases, clinic/case and
-// clinic/review. They used to refuse everything on a demonstration, and that left the clinician
-// page empty on arrival — a doctor with nothing to read, correct or see. They now answer with one
-// demonstration case the pipeline builds from a fixed fictional sentence, and they still touch no
-// storage and no session. The test after the list holds that narrower promise, so the boundary
-// these routes crossed is measured rather than assumed.
+// Two clinic routes are not in the list below any more: clinic/cases and clinic/case. They used to
+// refuse everything on a demonstration, and that left the clinician page empty on arrival — a
+// doctor with nothing to read or see. They now answer with one demonstration case the pipeline
+// builds from a fixed fictional sentence, and they still touch no storage and no session. The test
+// after the list holds that narrower promise.
+//
+// clinic/review is still in the list, and it is back for a reason: it briefly accepted a note and
+// returned a review it kept nowhere, which meant the note travelled to a server while the page
+// said the review was shown there only. A demonstration has no review endpoint now; the page
+// builds the review itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -14,7 +18,7 @@ const routes = [
   ['clinic/image', 'Get'],
   ['clinic/login', 'Post'], ['clinic/reset', 'Post'],
   ['clinic/setup', 'Get'], ['clinic/setup', 'Post'],
-  ['clinic/prescription', 'Post'],
+  ['clinic/review', 'Post'], ['clinic/prescription', 'Post'],
   ['clinic/source-review','Get'], ['clinic/source-review','Post'],
 ];
 for (const [path, method] of routes) {
@@ -71,11 +75,10 @@ test('the demonstration clinic routes answer with one fictional case and nothing
   assert.equal(missing.status, 404);
   assert.equal((await missing.json()).case, undefined);
 
-  // A review of anything but the demonstration case is refused, and one of it is not stored.
-  const wrong = await review({ request: new Request(base + 'review', { method: 'POST', headers, body: JSON.stringify({ id: 'aaaaaaaa-0000-4000-8000-00000000000a', decision: 'corrections', note: 'x', corrections: [{ field: 'main', text: 'y' }] }) }), env });
-  assert.equal(wrong.status, 404);
+  // No review is accepted on a demonstration, for the demonstration case or any other id: a note
+  // written on that page is never sent to this deployment.
   const reviewed = await review({ request: new Request(base + 'review', { method: 'POST', headers, body: JSON.stringify({ id: DEMO, decision: 'corrections', note: 'x', corrections: [{ field: 'main', text: 'y' }] }) }), env });
-  assert.equal(reviewed.status, 200);
-  assert.equal((await reviewed.json()).stored, false);
+  assert.equal(reviewed.status, 403);
+  assert.equal((await reviewed.json()).error, 'demo_read_only');
   assert.deepEqual(attempted, [], 'no demonstration clinic route touched storage');
 });

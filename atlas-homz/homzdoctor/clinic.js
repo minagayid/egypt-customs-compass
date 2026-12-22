@@ -5,6 +5,11 @@ import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './re
 const $ = (id) => document.getElementById(id);
 const state = { clinician: null, cases: [], selected: null, corrections: [], mode: null, demo: false };
 
+/* The demonstration reviewer, mirrored from functions/api/homz/clinic/demo-queue.mjs so a review
+   built in this page carries the same identity the server would have put on it. A test holds the
+   two copies to the same id. */
+const DEMO_REVIEWER = Object.freeze({ id: 'demo-reviewer', role: 'clinician', name: 'Demonstration reviewer' });
+
 const live = $('hd-live');
 function say(message, bad) {
   live.textContent = message || '';
@@ -354,6 +359,23 @@ $('hd-submit-review').addEventListener('click', async () => {
   const note = $('hd-review-note').value.trim();
   if (mode === 'corrections' && !note) return say(lang === 'ar' ? 'اكتب ملاحظة.' : 'Write a note.', true);
   if (mode === 'corrections' && !state.corrections.length) return say(lang === 'ar' ? 'ضيف بند واحد على الأقل محتاج تصحيح.' : 'Add at least one item that needs correcting.', true);
+  // A demonstration never sends the note anywhere. The page builds the review it shows, because
+  // "shown on this page only" has to be true: a note about a person's health leaving the browser
+  // for a server that keeps it is still a note leaving the browser, and the page promised it would
+  // not. The server refuses a demonstration review outright, so this is not the only guard.
+  if (state.demo) {
+    const at = new Date().toISOString();
+    state.selected = {
+      ...state.selected,
+      status: mode,
+      updated_at: at,
+      review: { decision: mode, note, corrections: state.corrections.slice(), reviewer: { ...DEMO_REVIEWER }, at },
+    };
+    state.corrections = [];
+    drawDetail();
+    say(demoCopy('saved'));
+    return;
+  }
   const button = $('hd-submit-review');
   button.disabled = true;
   say(lang === 'ar' ? 'بيسجّل القرار…' : 'Recording the decision…');

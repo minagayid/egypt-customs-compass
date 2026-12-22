@@ -1,7 +1,6 @@
 import { assignedClinician, assignedCase, clinicianCaseView, reviewerFrom } from './_access.mjs';
 import { isDemo, getKV, guard, json, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
-import { DEMO_CASE_ID, DEMO_REVIEWER, demoClinicCase, demoClinicReview, demoLang } from './demo-queue.mjs';
 
 const FIELDS = ['main', 'duration', 'severity', 'onset', 'symptoms', 'meds', 'allergies', 'history', 'labs', 'images', 'other'];
 
@@ -32,23 +31,24 @@ export async function onRequestPost({ request, env }) {
   // the decision is returned to the page and written nowhere, and the page says so. The rules
   // below are the same rules, in the same order, on both deployments.
   const demo = isDemo(env);
+  // A demonstration has no review endpoint. The page builds and shows the review itself, so a note
+  // a clinician writes never leaves their browser; accepting it here and returning it un-stored
+  // would still mean the note travelled, which is not what the page promises.
+  if (demo) return fail(403, 'demo_read_only', 'This deployment is a demonstration: a review is shown on the page and never sent here.');
   try {
-    if (!demo) getKV(env);
-    const clinician = demo ? null : await assignedClinician(env, request);
-    if (!demo && !clinician) return fail(401, 'signed_out', 'Sign in to review a case.');
+    getKV(env);
+    const clinician = await assignedClinician(env, request);
+    if (!clinician) return fail(401, 'signed_out', 'Sign in to review a case.');
     const body = await readJson(request, 40000);
     // A decision has to belong to somebody. A session that resolves to a person with no account id
     // cannot record one, because the record would then say "a clinician decided" and name nobody.
-    const reviewer = demo ? DEMO_REVIEWER : reviewerFrom(clinician);
+    const reviewer = reviewerFrom(clinician);
     if (!reviewer) return fail(403, 'reviewer_identity_required', 'This session has no reviewer account id, so it cannot decide a case.');
-    const record = demo
-      ? (String(body.id) === DEMO_CASE_ID ? demoClinicCase(new Date().toISOString(), demoLang(request, body)) : null)
-      : await assignedCase(env, clinician, body.id);
+    const record = await assignedCase(env, clinician, body.id);
     if (!record) return fail(404, 'not_found', 'That case is not in the clinic queue.');
     const read = readDecision(body);
     if (read.refusal) return read.refusal;
     const { decision, note, corrections } = read;
-    if (demo) return json(demoClinicReview({ decision, note, corrections }, new Date().toISOString(), demoLang(request, body)));
     const now = new Date().toISOString();
     const review = {
       decision, note, corrections,
