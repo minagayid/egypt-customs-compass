@@ -2832,6 +2832,26 @@
        here by mistake) falls back to what is in the box. */
     var text = String(typeof inputOverride === 'string' ? inputOverride : (askEl.value || '')).trim();
     if (!text) { invalidateMoney(L('ask_hint', '')); return; }
+    /* A link is not a description. Until now a pasted product link was scored as if its URL were
+       words: the page showed "You typed: https://..." and answered from the words in the address,
+       while the route could read the page itself and was never asked to. A link goes to the route
+       with kind 'link', which fetches the page and classifies what it says. The page cannot fetch
+       another site from the browser, so this is one of the few paths that has to stay on the route. */
+    if (/^https?:\/\/\S+$/i.test(text)) {
+      askClear();
+      askSay(L('ask_reading', 'Reading it\u2026'), 'reading');
+      var lseq = ++askSeq;
+      var lmarket = marketGen;
+      var lamounts = String(mode).toUpperCase() === 'EG' ? askAmounts() : { ok: true, value: {} };
+      if (!lamounts.ok) { invalidateMoney(L('bad_number', '')); return; }
+      askPost({
+        input: text,
+        kind: 'link',
+        jurisdiction: mode,
+        value: lamounts.value
+      }, lseq, null, lmarket);
+      return;
+    }
     /* The box is on every country and outside Egypt it did nothing: the request
        went to an engine that prices Egypt only and the reader got a sentence
        about typing a code. A code now reads that market's own store, and words

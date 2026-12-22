@@ -66,3 +66,11 @@ test('changing the market empties the answer before the new request goes out', (
   assert.match(body[1], /askClear\(\)/, 'the answer area must be emptied on a market change');
   assert.match(body[1], /invalidateMoney\(/, 'the money line must be emptied on a market change');
 });
+
+test('a pasted link is sent as a link, not scored as words', () => {
+  /* The route can read a page; the page cannot fetch another site from the browser. A pasted
+     product link used to be scored as if its URL were a description, which answered from the
+     words in the address and never asked the route to read the page. */
+  assert.match(page, /kind: 'link'/, 'the page never asks the route to read a link');
+  assert.match(page, /\^https\?:\\\/\\\/\\S\+\$/, 'the page does not test the input for a link');
+});
