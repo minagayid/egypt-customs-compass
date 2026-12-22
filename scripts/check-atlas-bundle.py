@@ -435,6 +435,34 @@ for _n, _ids in REQUIRED_IDS.items():
     must(not _absent, "%s is missing %s, which its own scripts need for %s" % (
         _n, _absent, [_ids[k] for k in _absent]))
 
+# ---- canonical and language alternates on every page ------------------------
+# A page that does not say which URL it is, or which other languages carry it, is a page a
+# crawler has to guess about. On 22 December the install pages in eight languages, the download
+# pages, the DentaLoop landings and the model lab carried neither, and the seven non-English lab
+# pages named the English URL as their canonical, which tells a crawler the Arabic page is a
+# duplicate of the English one. scripts/build-atlas.py now writes both from LANG_CODES in one
+# pass over the archive; this refuses a bundle where a page slipped through, or where an
+# alternate points at a route this bundle does not serve.
+_SITE = 'https://atlasworkbench.pages.dev'
+_served = {'/' + _n[:-len('index.html')] if _n != 'index.html' else '/'
+           for _n in names if _n == 'index.html' or _n.endswith('/index.html')}
+for _n in sorted(_served):
+    _page = _page_of('index.html' if _n == '/' else _n.strip('/') + '/index.html')
+    _canon = re.search(r'<link[^>]+rel="canonical"[^>]*>', _page)
+    must(_canon is not None, '%s has no canonical' % _n)
+    must('href="%s%s"' % (_SITE, _n) in _canon.group(0),
+         '%s names %s as its canonical instead of itself' % (_n, _canon.group(0)))
+    _alts = re.findall(r'<link[^>]+rel="alternate"[^>]*hreflang="([^"]+)"[^>]*>', _page)
+    _hrefs = [re.search(r'href="([^"]+)"', _a).group(1)
+              for _a in re.findall(r'<link[^>]+rel="alternate"[^>]*>', _page)]
+    _en = split_lang(_n)[1]
+    _copies = [in_lang(_l, _en) for _l in LOCALES if in_lang(_l, _en) in _served]
+    if len(_copies) > 1:
+        must(_alts, '%s is served in %d languages and names no alternate' % (_n, len(_copies)))
+    for _h in _hrefs:
+        must(_h.startswith(_SITE) and _h[len(_SITE):] in _served,
+             '%s has an alternate pointing at %s, which this bundle does not serve' % (_n, _h))
+
 _b2.close()
 print("PASS: one asset version across every page, matching the assets in the tree.")
 

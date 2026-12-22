@@ -24,6 +24,9 @@ make_pages = import_module('build-atlas-pages').make_pages
 make_sitemap = import_module('build-atlas-pages').make_sitemap
 asset_version = import_module('build-atlas-pages').asset_version
 ROUTES = import_module('build-atlas-pages').ROUTES
+SITE = import_module('build-atlas-pages').SITE
+LANGS = import_module('build-atlas-pages').LANGS
+pref = import_module('build-atlas-pages').pref
 beacon = import_module('build-atlas-pages').beacon
 BEACON_STATIC = import_module('build-atlas-pages').BEACON_STATIC
 make_data_assets = import_module('build-atlas-data').make_data_assets
@@ -652,6 +655,68 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
 _out = argv[1]
 with ZipFile(_out) as _z:
     _entries = [(info.filename, _z.read(info)) for info in _z.infolist()]
+
+# ------------------------------------------------------ canonical and language alternates
+# The generated routes get both from chrome(). The pages that come from a committed tree did
+# not: the six install pages in eight languages, /download/ in eight, the DentaLoop landings,
+# the anatomy page and the model lab carried no canonical and no alternate at all, and the
+# seven non-English lab pages carried the English canonical, which tells a crawler the Arabic
+# page is a duplicate of the English one. One pass over the finished archive rather than
+# ninety-odd edits, keyed on the routes this bundle actually carries: an alternate is written
+# only for a locale whose copy is here, because an hreflang pointing at a 404 is worse than no
+# alternate at all. The language list is LANG_CODES, the same one the redirects come from, so a
+# new language is added once.
+_PAGE_ENTRIES = {'/' + _n[:-len('index.html')] if _n != 'index.html' else '/'
+                 for _n, _d in _entries if _n == 'index.html' or _n.endswith('/index.html')}
+_CANONICAL = re.compile(r'<link[^>]+rel=["\']canonical["\'][^>]*>')
+
+
+def _english_route(route):
+    """The English copy of a route: the first segment is a language code or it is not.
+
+    The trailing slash stays: /ar/dentaloop/ is /dentaloop/, and dropping it made every
+    membership test below miss, which is how the first run of this pass wrote canonicals
+    and no alternates at all.
+    """
+    first = route.strip('/').split('/')[0]
+    if first in LANG_CODES:
+        return '/' + route.strip('/')[len(first) + 1:] + ('/' if route.endswith('/') else '')
+    return route
+
+
+def _stamp_head(route, text):
+    if '</head>' not in text:
+        return text
+    canon = SITE + route
+    en = _english_route(route)
+    found = _CANONICAL.search(text)
+    lines = []
+    if found is None:
+        lines.append('<link rel="canonical" href="%s">' % canon)
+    elif canon not in found.group(0):
+        # A canonical that names another language's page, as the lab pages did.
+        text = text.replace(found.group(0), '<link rel="canonical" href="%s">' % canon, 1)
+    if 'rel="alternate"' not in text:
+        alts = [lang for lang in LANGS if pref(lang) + en in _PAGE_ENTRIES]
+        if len(alts) > 1:
+            lines += ['<link rel="alternate" hreflang="%s" href="%s%s">' % (lang, SITE, pref(lang) + en)
+                      for lang in alts]
+            if pref('en') + en in _PAGE_ENTRIES:
+                lines.append('<link rel="alternate" hreflang="x-default" href="%s%s">' % (SITE, en))
+    if lines:
+        text = text.replace('</head>', '\n'.join(lines) + '\n</head>', 1)
+    return text
+
+
+for _i, (_name, _data) in enumerate(_entries):
+    if not (_name == 'index.html' or _name.endswith('/index.html')):
+        continue
+    _route = '/' + _name[:-len('index.html')] if _name != 'index.html' else '/'
+    _text = _data.decode('utf-8', 'replace')
+    _stamped = _stamp_head(_route, _text)
+    if _stamped != _text:
+        _entries[_i] = (_name, _stamped.encode('utf-8'))
+
 _bundle = hashlib.sha1()
 for _name, _data in sorted(_entries):
     if _name == 'version.json':
