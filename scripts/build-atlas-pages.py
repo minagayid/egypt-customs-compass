@@ -881,7 +881,7 @@ LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 # Cloudflare Web Analytics. The site was created with auto_install false, so Cloudflare injects
 # nothing: this snippet is the only way the beacon reaches a page, and it reaches a page only by
 # being named here. The rule is exact match on the served path - no wildcard, no prefix - so a
-# route added later cannot inherit the beacon by accident. The count is 52 and the two robotic
+# route added later cannot inherit the beacon by accident. The count is 59 and the two robotic
 # pages are in it by the owner's decision of 22 December 12:50; the beacon spec written before
 # that decision says they are out, and this list is the later word.
 # Out on purpose, and they exist: the clinician app and clinic, the visit checklist, the lab and
@@ -891,7 +891,11 @@ BEACON_TOKEN = 'b994731f7a3d48bfba7b6a87623cdc48'
 BEACON_SNIPPET = (
     '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
     "data-cf-beacon='{\"token\":\"" + BEACON_TOKEN + "\"}'></script>")
-BEACON_PATHS = frozenset(['/', '/sources/', '/robotic/', '/ar/robotic/', '/innovator/', '/genopedia/', '/homzdoctor/', '/procad/', '/customs/', '/dentaloop/', '/ar/innovator/', '/ar/genopedia/', '/ar/homzdoctor/', '/ar/procad/', '/ar/customs/', '/ar/dentaloop/', '/de/innovator/', '/de/genopedia/', '/de/homzdoctor/', '/de/procad/', '/de/customs/', '/de/dentaloop/', '/es/innovator/', '/es/genopedia/', '/es/homzdoctor/', '/es/procad/', '/es/customs/', '/es/dentaloop/', '/fr/innovator/', '/fr/genopedia/', '/fr/homzdoctor/', '/fr/procad/', '/fr/customs/', '/fr/dentaloop/', '/hi/innovator/', '/hi/genopedia/', '/hi/homzdoctor/', '/hi/procad/', '/hi/customs/', '/hi/dentaloop/', '/ru/innovator/', '/ru/genopedia/', '/ru/homzdoctor/', '/ru/procad/', '/ru/customs/', '/ru/dentaloop/', '/zh-hans/innovator/', '/zh-hans/genopedia/', '/zh-hans/homzdoctor/', '/zh-hans/procad/', '/zh-hans/customs/', '/zh-hans/dentaloop/'])
+BEACON_PATHS = frozenset(['/', '/sources/', '/robotic/', '/ar/robotic/',
+    # The hub in each language is the hub: the list that named the hub once named the
+    # English one, and a German reader landing on /de/ was not counted. Added 22 December
+    # after the QA pass found /ar/ carrying no beacon.
+    '/ar/', '/de/', '/es/', '/fr/', '/hi/', '/ru/', '/zh-hans/', '/innovator/', '/genopedia/', '/homzdoctor/', '/procad/', '/customs/', '/dentaloop/', '/ar/innovator/', '/ar/genopedia/', '/ar/homzdoctor/', '/ar/procad/', '/ar/customs/', '/ar/dentaloop/', '/de/innovator/', '/de/genopedia/', '/de/homzdoctor/', '/de/procad/', '/de/customs/', '/de/dentaloop/', '/es/innovator/', '/es/genopedia/', '/es/homzdoctor/', '/es/procad/', '/es/customs/', '/es/dentaloop/', '/fr/innovator/', '/fr/genopedia/', '/fr/homzdoctor/', '/fr/procad/', '/fr/customs/', '/fr/dentaloop/', '/hi/innovator/', '/hi/genopedia/', '/hi/homzdoctor/', '/hi/procad/', '/hi/customs/', '/hi/dentaloop/', '/ru/innovator/', '/ru/genopedia/', '/ru/homzdoctor/', '/ru/procad/', '/ru/customs/', '/ru/dentaloop/', '/zh-hans/innovator/', '/zh-hans/genopedia/', '/zh-hans/homzdoctor/', '/zh-hans/procad/', '/zh-hans/customs/', '/zh-hans/dentaloop/'])
 
 # Ten of the 52 are written by build-atlas.py from committed static trees, not here: the eight
 # DentaLoop landings and the two robotic pages. They are named once, so the count in one place

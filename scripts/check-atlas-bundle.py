@@ -55,7 +55,7 @@ SITE_HOST = "atlasworkbench.pages.dev"
 # count and the never-list below are the guard that keeps it off the pages that hold a
 # visitor's own material, and they fail the bundle rather than warn.
 BEACON_URL = "https://static.cloudflareinsights.com/beacon.min.js"
-BEACON_COUNT = 52
+BEACON_COUNT = 59
 BEACON_NEVER = ("/homzdoctor/app/", "/ar/homzdoctor/app/", "/homzdoctor/clinic/",
                 "/homzdoctor/visit-checklist.html", "/procad/scan/",
                 "/dentaloop/lab/", "/dentaloop/anatomy/", "/account/")
