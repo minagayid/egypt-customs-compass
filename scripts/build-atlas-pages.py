@@ -2802,6 +2802,28 @@ _SHEET_NOTE_VALUE = {
         'hi': 'सीमा शुल्क मूल्य भर दिया गया है। शुल्क और कुल के लिए इस पंक्ति की दोबारा गणना चाहिए: फिर से पढ़ें दबाएँ।',
         'zh-hans': '完税价格已填写。税费和总额需要重新计算该税目：请再次点击读取。'},
 }
+# The worksheet note itself was only ever written in English and Arabic, so the six
+# other pages printed an empty line where it belongs. The patch that made the note
+# state-dependent also made the checker look for it, which is how this surfaced.
+_SHEET_NOTE = {
+    'sheet_note': {
+        'en': 'Customs value only. The charges and the total are worked out for Egypt; other countries show published rates and no money.',
+        'ar': 'القيمة الجمركية بس. الرسوم والإجمالي بيتحسبوا لمصر؛ باقي البلاد بتعرض الأسعار المنشورة من غير فلوس.',
+        'es': 'Solo el valor en aduana. Los derechos y el total se calculan solo para Egipto; otros países muestran tipos publicados y ningún importe.',
+        'de': 'Nur Zollwert. Abgaben und Summe werden nur für Ägypten berechnet; andere Länder zeigen veröffentlichte Sätze und kein Geld.',
+        'fr': 'Valeur en douane uniquement. Les droits et le total ne sont calculés que pour l\u2019Égypte ; les autres pays affichent des taux publiés et aucun montant.',
+        'ru': 'Только таможенная стоимость. Пошлины и итог рассчитываются только для Египта; другие страны показывают опубликованные ставки без сумм.',
+        'hi': 'केवल सीमा शुल्क मूल्य। शुल्क और कुल केवल मिस्र के लिए निकाले जाते हैं; अन्य देश प्रकाशित दरें दिखाते हैं, कोई राशि नहीं।',
+        'zh-hans': '仅完税价格。税费和总额只对埃及计算；其他国家只显示已公布税率，不显示金额。'},
+}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _key, _texts in _SHEET_NOTE.items():
+        for _lang, _text in _texts.items():
+            _p[_lang]['t'][_key] = _text
+            I18N['customs'].setdefault(_lang, {})[_key] = _text
+
 for _p in PROJECTS:
     if _p['key'] != 'customs':
         continue
