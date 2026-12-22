@@ -59,7 +59,10 @@ def make_install_assets(base, publish_apk=False, version='0'):
         apk=path.read_bytes()
         row=releases[slug]
         assert filename==row["filename"] and row["bytes"]==len(apk) and row["sha256"]==hashlib.sha256(apk).hexdigest()
-        assert apk[:4]==b"PK\x03\x04" and len(apk)<1_000_000
+        # A review APK used to be a few tens of kilobytes; the signed release builds are ~3.8 MB
+        # (measured 22 December 2026). The cap is here to catch a whole bundle or a stray archive
+        # being published under an APK name, so it sits well above a real build and far below that.
+        assert apk[:4]==b"PK\x03\x04" and len(apk)<40_000_000
         if publish_apk:
             assets["install/apk/"+filename]=apk
         for size in (192,512):

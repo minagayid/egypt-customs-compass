@@ -7,9 +7,9 @@ name: Build and sign the Android APKs
 # This builds the six flavors from android/apps.json, signs them with the atlas-release key held in
 # repository secrets, puts them where the site serves them, and rewrites the two records that must
 # agree with them (releases.json and signer.json, which the build turns into assetlinks.json). The
-# commit-back is guarded three ways so it cannot retrigger itself: the job's own commits are skipped
-# by the [apk-bot] marker, the push uses a token that is not GITHUB_TOKEN, and the workflow only
-# runs on paths that a person changes.
+# commit-back cannot retrigger itself: it pushes with GITHUB_TOKEN, and GitHub does not start
+# workflows for a push made with that token; the [apk-bot] skip in the job's `if:` and the path
+# filter are the belt to that brace.
 on:
   push:
     branches: [main]
@@ -88,12 +88,18 @@ jobs:
           set -euo pipefail
           python3 scripts/collect-apks.py --version "$ATLAS_VERSION_NAME" --version-code "$ATLAS_VERSION_CODE"
       - name: Prove the site's claim matches the files
+        # The certificate is read with the same function that wrote signer.json, so the proof and the
+        # record cannot disagree about how a signature is read. Reading META-INF by hand here is what
+        # made the first run of this workflow fail: a v2-signed APK has no META-INF block.
         run: |
           set -euo pipefail
           python3 scripts/build-atlas.py atlas.zip
           python3 scripts/check-atlas-bundle.py atlas.zip
           python3 - <<'PY'
-          import json, subprocess, tempfile, zipfile, pathlib
+          import hashlib, json, pathlib, sys
+          from importlib import import_module
+          sys.path.insert(0, 'scripts')
+          certificate = import_module('collect-apks').certificate
           site = pathlib.Path('site/install')
           signer = json.loads((site / 'signer.json').read_text())['sha256']
           releases = json.loads((site / 'releases.json').read_text())
@@ -102,19 +108,17 @@ jobs:
               apk = site / 'apk' / row['filename']
               if not apk.exists():
                   bad.append('%s: %s is missing' % (slug, row['filename'])); continue
-              import hashlib
-              if hashlib.sha256(apk.read_bytes()).hexdigest() != row['sha256']:
+              data = apk.read_bytes()
+              if hashlib.sha256(data).hexdigest() != row['sha256']:
                   bad.append('%s: sha256 in releases.json does not match the file' % slug)
-              with zipfile.ZipFile(apk) as z:
-                  block = [n for n in z.namelist() if n.startswith('META-INF/') and n.upper().endswith(('.RSA', '.DSA', '.EC'))][0]
-                  data = z.read(block)
-              with tempfile.NamedTemporaryFile(suffix='.der') as tmp:
-                  tmp.write(data); tmp.flush()
-                  pem = subprocess.run(['openssl', 'pkcs7', '-inform', 'DER', '-in', tmp.name, '-print_certs', '-outform', 'PEM'], capture_output=True, text=True, check=True).stdout
-                  fp = subprocess.run(['openssl', 'x509', '-noout', '-fingerprint', '-sha256'], input=pem, capture_output=True, text=True, check=True).stdout
-              got = fp.split('=', 1)[1].strip()
+              if len(data) != row['bytes']:
+                  bad.append('%s: bytes in releases.json do not match the file' % slug)
+              got = certificate(apk)[1]
               if got != signer:
                   bad.append('%s: signed by %s but signer.json says %s' % (slug, got, signer))
+          names = [row['filename'] for row in releases.values()]
+          if len(set(names)) != len(names):
+              bad.append('two apps publish under one filename: %s' % names)
           if bad:
               raise SystemExit('::error::' + '; '.join(bad))
           print('every published APK carries the certificate signer.json names')

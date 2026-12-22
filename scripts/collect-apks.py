@@ -162,8 +162,9 @@ def main():
     signer_path.write_text(json.dumps({
         'subject': subject,
         'sha256': fingerprint,
-        'source': 'read from META-INF/*.RSA inside each APK this run copied into %s, by '
-                  'scripts/collect-apks.py' % site_name,
+        'source': 'read out of each APK this run copied into %s, by scripts/collect-apks.py: '
+                  'apksigner when it is available (it reads v1, v2 and v3 signatures), otherwise '
+                  'the META-INF/*.RSA block of a v1-signed build' % site_name,
         'note': 'The Digital Asset Links file is generated from this fingerprint, so the site claims exactly '
                 'the signer the APKs it serves were signed with. This file is written by the same run that '
                 'writes the APKs, so the two cannot drift.',
