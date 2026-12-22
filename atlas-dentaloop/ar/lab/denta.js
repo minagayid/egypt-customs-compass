@@ -373,6 +373,8 @@ h+='<div class="d-row">'+loInput('lo_contact',o.contact,'lo_contact')+'</div>';
 }
 function loRefresh(){
  if(!loOn())return;
+ // The order is edited field by field and redrawn here, not through render(), so this
+ // is where its changes reach the browser.
  saveCase();
  var blk=loBlockers(),shut=blk.names.length>0||blk.fix.length>0;
  var nb=document.getElementById('lo-need');

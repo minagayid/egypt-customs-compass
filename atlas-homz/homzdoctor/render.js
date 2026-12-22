@@ -333,8 +333,8 @@ export function effectiveLevel(record) {
 // ("the words you wrote and the numbers you chose"), and say what it is not ("not an examination").
 // Mina asked for that phrasing to be kept, so a new decision line reuses this function rather than
 // writing a fifth variation of the same sentence.
-function dispositionCaveat(level, code) {
-  const ar = code === 'ar';
+function dispositionCaveat(level, lang = 'en') {
+  const ar = lang === 'ar';
   if (level === 'routine') {
     return ar
       ? 'ده مش تشخيص. القايمة الثابتة مش بتمسك كل حاجة، ولو الحالة زادت أو قلقان، اطلب رعاية.'

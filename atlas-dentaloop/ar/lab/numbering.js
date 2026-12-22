@@ -97,6 +97,7 @@ const COPY = {
     dlwarn: 'This STL is a demonstration shape, not a manufacturing file. Do not mill it and do not use it on a patient.',
     dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.',
     notSolid: 'This design does not close into a solid: a surface is missing or the mesh folds back on itself, so there is nothing to export.',
+    tooBig: 'That file is larger than 64 MB. Export the prepared tooth alone rather than the whole arch, and try again.',
     failed: 'That file could not be read. Export the prepared tooth as STL or OBJ and try again.',
     none: 'No scan yet. Open one, or use the worked example.',
     label: 'Prepared tooth with the designed crown',
@@ -118,6 +119,7 @@ const COPY = {
     dlwarn: 'ملف STL ده شكل للعرض، مش ملف تصنيع. ما تفرمهوش وما تستخدمهوش على مريض.',
     dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.',
     notSolid: 'التصميم ده مش بيقفل جسم مصمت: في وش ناقص أو الشبكة بتترجع على نفسها، فمفيش حاجة تتنزّل.',
+    tooBig: 'الملف أكبر من 64 ميجابايت. صدّر السن المحضّر وحده بدل الفك كامل، وحاول مرة أخرى.',
     failed: 'تعذّرت قراءة الملف. صدّر السن المحضّر بصيغة STL أو OBJ وحاول مرة أخرى.',
     none: 'لا يوجد سكان بعد. افتح ملفاً أو استخدم المثال.',
     label: 'سن محضّر مع التاج المصمم',
@@ -127,6 +129,10 @@ const COPY = {
 };
 const lang = () => (document.documentElement.lang || 'en').toLowerCase();
 const T = () => COPY[lang().startsWith('ar') ? 'ar' : 'en'];
+// This page adds no strings of its own; the table and the accessor exist so this studio copy reads
+// its strings the same way the landing-page copy does, which is what keeps the two bodies one.
+const EXTRA = {};
+const tx = (key) => { const full = lang(); const e = EXTRA[full] || EXTRA[full.split('-')[0]]; return (e && e[key]) || T()[key]; };
 /* One numeral system on a page: the interface prints Latin digits, so the prose
    does too. Mina's call on 17 December, made for the customs page and true of
    every page here, since every one of them shows Latin digits in its controls. */
@@ -723,6 +729,11 @@ function mount(root) {
   const gapV = wrap.querySelector('[data-gapv]'), thickV = wrap.querySelector('[data-thickv]'), tiltV = wrap.querySelector('[data-tiltv]');
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  // Created up front here, so this is always true; it is written as a guard because the landing-page
+  // copy of the studio builds its renderer lazily, and one body per function is what keeps the two
+  // copies from drifting apart again (scripts/check-function-bodies.py enforces it).
+  const draws = () => renderer !== null;
+  const MAX_BYTES = 64 * 1024 * 1024;
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 4000);
@@ -744,11 +755,11 @@ function mount(root) {
     const d = view.dist * view.factor, sp = Math.sin(view.phi);
     camera.position.set(view.target.x + d * sp * Math.sin(view.theta), view.target.y + d * Math.cos(view.phi), view.target.z + d * sp * Math.cos(view.theta));
     camera.up.set(0, 1, 0); camera.lookAt(view.target);
-    renderer.render(scene, camera);
+    if (draws()) renderer.render(scene, camera);
   }
   function resize() {
     const w = canvas.clientWidth || 600, h = canvas.clientHeight || 400;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); apply();
+    if (draws()) renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); apply();
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   window.addEventListener('resize', resize);
@@ -793,9 +804,19 @@ function mount(root) {
     for (const old of [...out.querySelectorAll('dt,dd')]) old.remove();
     for (const [k, v] of list) {
       const dt = document.createElement('dt'); dt.textContent = k;
-      const dd = document.createElement('dd'); dd.textContent = v;
+      const dd = document.createElement('dd'); putValue(dd, v);
       out.append(dt, dd);
     }
+  }
+
+  function clearResult() {
+    document.documentElement.removeAttribute('data-atlas-busy');
+    crownData = null;
+    if (crownMesh) { crownGroup.remove(crownMesh); crownMesh.geometry.dispose(); crownMesh = null; }
+    rows([]);
+    tag.innerHTML = '';
+    dl.disabled = true;
+    apply();
   }
 
   function design() {
@@ -919,6 +940,8 @@ function mount(root) {
   });
   async function useFile(f) {
     if (!f) return;
+    clearResult();
+    if (f.size > MAX_BYTES) { status.textContent = tx('tooBig'); return; }
     status.textContent = t.loading;
     try {
       const buf = await f.arrayBuffer();
