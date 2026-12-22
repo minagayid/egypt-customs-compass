@@ -104,6 +104,16 @@ jobs:
           python3 scripts/build-atlas.py atlas.zip
           rm -rf dist
           python3 -m zipfile -e atlas.zip dist
+      - name: Check the bundle that is about to be deployed
+        # The test job checks a bundle it built itself. This job builds again, and until now it
+        # deployed that second build without checking it: the checks ran beside the deploy, on a
+        # different artifact. Same five checks, on the exact zip that goes out.
+        run: |
+          python3 scripts/check-atlas-bundle.py atlas.zip
+          python3 scripts/check-route-languages.py atlas.zip
+          python3 scripts/check-js-defaults.py atlas.zip
+          python3 scripts/check-native-controls.py atlas.zip
+          python3 scripts/check-arabic-digits.py atlas.zip
       - name: Install function dependencies
         run: npm install --no-save --no-audit --no-fund molstar@5.14.0
       - name: Install pinned Wrangler
