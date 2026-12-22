@@ -1,6 +1,9 @@
 import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
 import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex} from './sequence.mjs';
+/* The predicted structure is drawn as a tube you can turn, in WebGL. When the
+   device has no WebGL the flat plot below stays, so nothing is ever blank. */
+import {available as webglAvailable,mount as mountStructure} from './structure3d.mjs';
 const main=document.querySelector('main'), url=new URL(location.href);
 const initial=url.searchParams.get('protein')||'';
 main.classList.add('gp-viewer');
@@ -25,6 +28,25 @@ const seqRefUrl='/genopedia/seqref.tsv.gz', seqMetaUrl='/genopedia/seqref.json';
 let seq={open:false,text:'',phase:'idle',result:null,ref:null,meta:null};
 let seqRefPromise=null;
 let yaw=24,pitch=-18;
+let view3d=null,view3dFor='';
+/* A source that goes quiet has to say so, and say when it last answered, or the
+   empty panel reads as "this protein has no structure". Kept on this device only:
+   it is a fact about what this browser saw, not a claim about the source. */
+const SOURCE_SEEN='atlas.genopedia.source-seen.v1';
+function seenSources(){
+  try{const raw=JSON.parse(localStorage.getItem(SOURCE_SEEN)||'{}');return raw&&typeof raw==='object'?raw:{};}catch{return {};}
+}
+function noteSourceAnswered(name){
+  try{const seen=seenSources();seen[name]=new Date().toISOString();localStorage.setItem(SOURCE_SEEN,JSON.stringify(seen));}catch{}
+}
+function sourceSilenceNote(name){
+  const when=seenSources()[name];
+  if(!when)return note(val('noEarlierAnswer'));
+  const at=new Date(when);
+  if(Number.isNaN(at.getTime()))return note(val('noEarlierAnswer'));
+  const stamp=new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'}).format(at);
+  return note(val('lastAnswered',{when:stamp}));
+}
 const NS='http://www.w3.org/2000/svg';
 const hosts=new Set(['www.uniprot.org','www.rcsb.org','models.rcsb.org','alphafold.ebi.ac.uk','www.ncbi.nlm.nih.gov','www.ensembl.org','creativecommons.org','www.kaggle.com','www.ebi.ac.uk']);
 const staticPath='/api/genopedia';
@@ -126,13 +148,28 @@ async function showMore(){
   }else{morePhase=data.status==='limited'?'limited':'failed';render();}
 }
 async function select(id,focus=true){
-  const turn=++generation;phase='loading';profile=null;render(focus?'q':null);
+  const turn=++generation;phase='loading';profile=null;
+  if(view3d){view3d.destroy();view3d=null;view3dFor='';}
+  render(focus?'q':null);
   const keepFocus=searchFocusGuard();
   let data;try{data=await request({id});}catch{data={status:'failed'};}
   if(turn!==generation)return;
-  if(data.status==='ok'){selected=data.id;profile=data;phase='profile';updateURL();}
+  if(data.status==='ok'){
+    selected=data.id;profile=data;phase='profile';
+    if(data.predicted?.status==='ok')noteSourceAnswered('alphafold');
+    updateURL();
+  }
   else phase=data.status==='unavailable'?'failed':data.status;
   render(focus&&profile&&keepFocus()?'protein-title':null);
+}
+/* The predicted model is drawn in WebGL when the device has it. The flat plot
+   stays as the fallback, and the sentence under it carries the same facts for
+   anyone who cannot use a canvas. */
+function structureHost(label){
+  if(!webglAvailable())return icon('af',label);
+  return el('div',{class:'mol3d',id:'af3d'},
+    el('canvas',{id:'af3d-canvas',class:'mol3d-canvas',role:'img','aria-label':label,tabindex:'0'}),
+    el('p',{class:'note mol3d-hint'},val('structureHint')));
 }
 function icon(id,label){return svg('svg',{class:'mol',id,role:'img','aria-label':label,viewBox:'0 0 310 220'},svg('title',{},label),svg('circle',{cx:155,cy:110,r:94,fill:'none',stroke:'#30495f','stroke-dasharray':'2 5'}),svg('g'));}
 function plot(id,chains,paint){
@@ -157,7 +194,29 @@ function plot(id,chains,paint){
   group.replaceChildren(fragment);
 }
 function confidenceColor(s){return s>=90?'#77b9ff':s>=70?'#65ded0':s>=50?'#ffd673':'#ff9378';}
-function draw(){if(!profile)return;plot('pdb',profile.experimental.chains,i=>palette[i%4]);plot('af',[profile.predicted.points].filter(Boolean),(_i,s)=>confidenceColor(s));}
+function draw(){
+  if(!profile)return;
+  plot('pdb',profile.experimental.chains,i=>palette[i%4]);
+  const predicted=profile.predicted;
+  const canvas=document.getElementById('af3d-canvas');
+  const points=Array.isArray(predicted?.points)?predicted.points:[];
+  if(canvas&&predicted?.status==='ok'&&points.length){
+    if(!view3d||view3dFor!==profile.id){
+      view3d?.destroy();
+      view3d=mountStructure(canvas,points,{yaw,pitch,onChange:(y,p)=>{yaw=y;pitch=p;syncAngleControls();}});
+      view3dFor=profile.id;
+    }
+    if(view3d){view3d.draw({yaw,pitch});return;}
+  }
+  plot('af',[points].filter(Boolean),(_i,s)=>confidenceColor(s));
+}
+/* A drag changes the same two angles the sliders carry, so the sliders stay the
+   accessible control and the drag is only a shortcut. */
+function syncAngleControls(){
+  const y=document.getElementById('yaw'),p=document.getElementById('pitch');
+  if(y)y.value=String(Math.round(yaw));
+  if(p)p.value=String(Math.round(pitch));
+}
 function controls(){
   const sliders=[el('input',{id:'yaw',type:'range',min:-180,max:180,value:yaw,dir:'ltr'}),el('input',{id:'pitch',type:'range',min:-90,max:90,value:pitch,dir:'ltr'})];
   const reDraw=()=>{[yaw,pitch]=sliders.map(s=>+s.value);sliders.forEach(s=>s.setAttribute('aria-valuetext',new Intl.NumberFormat(lang,{style:'unit',unit:'degree',unitDisplay:'long'}).format(+s.value)));draw();};
@@ -200,7 +259,7 @@ function predicted(x,id){
   const alpha=acc.test(id)?anchor(`https://alphafold.ebi.ac.uk/entry/${id}`,code('AlphaFold DB')):null;
   const mirror=model.test(x.mirror)?anchor(`https://models.rcsb.org/${x.mirror}.bcif`,code(x.mirror)):null;
   const scale=el('div',{class:'confidence-scale',dir:'ltr'},[90,70,50,0].map((s,i)=>el('span',{class:`tier tier-${i}`},['≥90','70–<90','50–<70','<50'][i])));
-  return section(val('prediction'),x.status==='ok'?[el('span',{class:'tag'},val('monomer'),' · ',val('plotted'),' ',code(num(x.mean,2))),note(x.canonicalMatch?val('canonicalPrediction',{n:num(x.coverage)}):val('matchUnverified')),icon('af',`${val('prediction')} ${x.entry}`),x.status==='ok'&&Array.isArray(x.points)&&x.points.length?el('p',{class:'note structure-alt'},val('structureAltPredicted',{n:num(x.points.length),mean:num(x.mean,2)})):null,scale,sourceLinks(alpha,mirror,code(`v${x.revision}`)),sourceLinks(anchor('https://creativecommons.org/licenses/by/4.0/','AlphaFold DB (EMBL-EBI / Google DeepMind): CC BY 4.0'))]:[readout(x.status,x),sourceLinks(alpha,mirror)]);
+  return section(val('prediction'),x.status==='ok'?[el('span',{class:'tag'},val('monomer'),' · ',val('plotted'),' ',code(num(x.mean,2))),note(x.canonicalMatch?val('canonicalPrediction',{n:num(x.coverage)}):val('matchUnverified')),structureHost(`${val('prediction')} ${x.entry}`),x.status==='ok'&&Array.isArray(x.points)&&x.points.length?el('p',{class:'note structure-alt'},val('structureAltPredicted',{n:num(x.points.length),mean:num(x.mean,2)})):null,scale,sourceLinks(alpha,mirror,code(`v${x.revision}`)),sourceLinks(anchor('https://creativecommons.org/licenses/by/4.0/','AlphaFold DB (EMBL-EBI / Google DeepMind): CC BY 4.0'))]:[readout(x.status,x),sourceSilenceNote('alphafold'),sourceLinks(alpha,mirror)]);
 }
 function transcript(r,accession,gene={}){
   const interval=r.status==='ok'&&[r.start,r.end,r.length].every(Number.isSafeInteger)&&r.start>=1&&r.end>=r.start&&r.length>=r.end;

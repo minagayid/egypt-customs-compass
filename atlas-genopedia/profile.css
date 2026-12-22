@@ -147,3 +147,12 @@ body.sub .gp-viewer .unreviewed-result .review-label{color:var(--gold)}
 .research-score{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2px 0;border-bottom:1px solid var(--line)}
 .research-score span{overflow-wrap:anywhere}
 .research-caption{color:var(--muted);font-size:.85rem;margin:0 0 4px}
+
+/* The predicted structure, drawn as a tube you can turn. Same surface as the
+   flat plot, so a device without WebGL shows the same panel, only still. */
+.gp-viewer .mol3d{position:relative;margin:12px 0}
+.gp-viewer .mol3d-canvas{height:222px;width:100%;display:block;border-radius:9px;background:#0b1724;touch-action:none;cursor:grab}
+.gp-viewer .mol3d-canvas:active{cursor:grabbing}
+.gp-viewer .mol3d-canvas:focus-visible{outline:2px solid #73efce;outline-offset:2px}
+.gp-viewer .mol3d-hint{margin:6px 0 0;font-size:.82em;color:#9fb3c6}
+@media (max-width:420px){.gp-viewer .mol3d-canvas{height:200px}}
