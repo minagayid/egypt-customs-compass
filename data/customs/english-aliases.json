@@ -1,0 +1,1202 @@
+{
+ "version": 1,
+ "note": "Everyday English product words a supplier page uses, and the four-digit heading the schedule prints for them. Written from the schedule's own vocabulary rather than from the benchmark rows: a word reaches a heading only where that heading exists in every English market, and nothing here was chosen by looking at how a benchmark title scored.",
+ "groups": [
+  {
+   "terms": [
+    "smartphone",
+    "smart phone",
+    "mobile phone",
+    "cell phone",
+    "iphone"
+   ],
+   "hs4": [
+    "8517"
+   ]
+  },
+  {
+   "terms": [
+    "laptop",
+    "notebook computer",
+    "macbook"
+   ],
+   "hs4": [
+    "8471"
+   ]
+  },
+  {
+   "terms": [
+    "tablet computer",
+    "ipad"
+   ],
+   "hs4": [
+    "8471"
+   ]
+  },
+  {
+   "terms": [
+    "headphones",
+    "earphones",
+    "earbuds",
+    "headset"
+   ],
+   "hs4": [
+    "8518"
+   ]
+  },
+  {
+   "terms": [
+    "bluetooth speaker",
+    "loudspeaker"
+   ],
+   "hs4": [
+    "8518"
+   ]
+  },
+  {
+   "terms": [
+    "charger",
+    "power adapter",
+    "power supply"
+   ],
+   "hs4": [
+    "8504"
+   ]
+  },
+  {
+   "terms": [
+    "power bank",
+    "battery pack",
+    "lithium battery",
+    "accumulator"
+   ],
+   "hs4": [
+    "8507"
+   ]
+  },
+  {
+   "terms": [
+    "led bulb",
+    "light bulb",
+    "led lamp"
+   ],
+   "hs4": [
+    "8539"
+   ]
+  },
+  {
+   "terms": [
+    "flashlight",
+    "torch light"
+   ],
+   "hs4": [
+    "8513"
+   ]
+  },
+  {
+   "terms": [
+    "usb cable",
+    "extension cable",
+    "data cable"
+   ],
+   "hs4": [
+    "8544"
+   ]
+  },
+  {
+   "terms": [
+    "television",
+    "led tv",
+    "smart tv"
+   ],
+   "hs4": [
+    "8528"
+   ]
+  },
+  {
+   "terms": [
+    "monitor screen",
+    "computer monitor"
+   ],
+   "hs4": [
+    "8528"
+   ]
+  },
+  {
+   "terms": [
+    "security camera",
+    "cctv camera",
+    "webcam"
+   ],
+   "hs4": [
+    "8525"
+   ]
+  },
+  {
+   "terms": [
+    "printer",
+    "inkjet printer",
+    "laser printer"
+   ],
+   "hs4": [
+    "8443"
+   ]
+  },
+  {
+   "terms": [
+    "keyboard",
+    "computer mouse"
+   ],
+   "hs4": [
+    "8471"
+   ]
+  },
+  {
+   "terms": [
+    "router",
+    "modem",
+    "network switch"
+   ],
+   "hs4": [
+    "8517"
+   ]
+  },
+  {
+   "terms": [
+    "ceiling fan",
+    "table fan",
+    "electric fan"
+   ],
+   "hs4": [
+    "8414"
+   ]
+  },
+  {
+   "terms": [
+    "air conditioner",
+    "split ac",
+    "air conditioning unit"
+   ],
+   "hs4": [
+    "8415"
+   ]
+  },
+  {
+   "terms": [
+    "refrigerator",
+    "fridge",
+    "freezer"
+   ],
+   "hs4": [
+    "8418"
+   ]
+  },
+  {
+   "terms": [
+    "washing machine",
+    "laundry machine"
+   ],
+   "hs4": [
+    "8450"
+   ]
+  },
+  {
+   "terms": [
+    "vacuum cleaner"
+   ],
+   "hs4": [
+    "8508"
+   ]
+  },
+  {
+   "terms": [
+    "blender",
+    "food mixer",
+    "juicer"
+   ],
+   "hs4": [
+    "8509"
+   ]
+  },
+  {
+   "terms": [
+    "electric kettle",
+    "steam iron",
+    "toaster",
+    "microwave oven",
+    "air fryer",
+    "rice cooker"
+   ],
+   "hs4": [
+    "8516"
+   ]
+  },
+  {
+   "terms": [
+    "sewing machine"
+   ],
+   "hs4": [
+    "8452"
+   ]
+  },
+  {
+   "terms": [
+    "diesel generator",
+    "power generator"
+   ],
+   "hs4": [
+    "8502"
+   ]
+  },
+  {
+   "terms": [
+    "electric motor",
+    "ac motor",
+    "dc motor"
+   ],
+   "hs4": [
+    "8501"
+   ]
+  },
+  {
+   "terms": [
+    "water pump",
+    "centrifugal pump"
+   ],
+   "hs4": [
+    "8413"
+   ]
+  },
+  {
+   "terms": [
+    "air compressor"
+   ],
+   "hs4": [
+    "8414"
+   ]
+  },
+  {
+   "terms": [
+    "ball valve",
+    "gate valve",
+    "butterfly valve"
+   ],
+   "hs4": [
+    "8481"
+   ]
+  },
+  {
+   "terms": [
+    "ball bearing",
+    "roller bearing"
+   ],
+   "hs4": [
+    "8482"
+   ]
+  },
+  {
+   "terms": [
+    "gearbox",
+    "gear reducer"
+   ],
+   "hs4": [
+    "8483"
+   ]
+  },
+  {
+   "terms": [
+    "bolt",
+    "screw",
+    "nut",
+    "washer",
+    "fastener"
+   ],
+   "hs4": [
+    "7318"
+   ]
+  },
+  {
+   "terms": [
+    "steel spring"
+   ],
+   "hs4": [
+    "7320"
+   ]
+  },
+  {
+   "terms": [
+    "roller chain"
+   ],
+   "hs4": [
+    "7315"
+   ]
+  },
+  {
+   "terms": [
+    "steel pipe",
+    "steel tube",
+    "seamless pipe"
+   ],
+   "hs4": [
+    "7306"
+   ]
+  },
+  {
+   "terms": [
+    "pvc pipe",
+    "plastic tube",
+    "hdpe pipe"
+   ],
+   "hs4": [
+    "3917"
+   ]
+  },
+  {
+   "terms": [
+    "rubber hose"
+   ],
+   "hs4": [
+    "4009"
+   ]
+  },
+  {
+   "terms": [
+    "tyre",
+    "tire",
+    "car tyre"
+   ],
+   "hs4": [
+    "4011"
+   ]
+  },
+  {
+   "terms": [
+    "brake pad",
+    "brake disc",
+    "brake lining"
+   ],
+   "hs4": [
+    "8708"
+   ]
+  },
+  {
+   "terms": [
+    "oil filter",
+    "air filter",
+    "filter element"
+   ],
+   "hs4": [
+    "8421"
+   ]
+  },
+  {
+   "terms": [
+    "electric drill",
+    "impact drill",
+    "rotary hammer"
+   ],
+   "hs4": [
+    "8467"
+   ]
+  },
+  {
+   "terms": [
+    "circular saw",
+    "chain saw"
+   ],
+   "hs4": [
+    "8202"
+   ]
+  },
+  {
+   "terms": [
+    "hammer",
+    "spanner",
+    "wrench",
+    "pliers",
+    "hand tool"
+   ],
+   "hs4": [
+    "8205"
+   ]
+  },
+  {
+   "terms": [
+    "kitchen knife",
+    "pocket knife"
+   ],
+   "hs4": [
+    "8211"
+   ]
+  },
+  {
+   "terms": [
+    "spoon",
+    "fork",
+    "cutlery"
+   ],
+   "hs4": [
+    "8215"
+   ]
+  },
+  {
+   "terms": [
+    "cooking pot",
+    "frying pan",
+    "cookware"
+   ],
+   "hs4": [
+    "7323"
+   ]
+  },
+  {
+   "terms": [
+    "ceramic mug",
+    "coffee mug",
+    "ceramic plate"
+   ],
+   "hs4": [
+    "6912"
+   ]
+  },
+  {
+   "terms": [
+    "drinking glass",
+    "glass cup"
+   ],
+   "hs4": [
+    "7013"
+   ]
+  },
+  {
+   "terms": [
+    "glass bottle",
+    "glass jar"
+   ],
+   "hs4": [
+    "7010"
+   ]
+  },
+  {
+   "terms": [
+    "plastic bottle",
+    "plastic jar"
+   ],
+   "hs4": [
+    "3923"
+   ]
+  },
+  {
+   "terms": [
+    "carton box",
+    "paper box",
+    "corrugated box"
+   ],
+   "hs4": [
+    "4819"
+   ]
+  },
+  {
+   "terms": [
+    "t-shirt",
+    "tee shirt"
+   ],
+   "hs4": [
+    "6109"
+   ]
+  },
+  {
+   "terms": [
+    "jeans",
+    "trousers",
+    "pants"
+   ],
+   "hs4": [
+    "6203"
+   ]
+  },
+  {
+   "terms": [
+    "dress",
+    "skirt"
+   ],
+   "hs4": [
+    "6204"
+   ]
+  },
+  {
+   "terms": [
+    "shirt",
+    "blouse"
+   ],
+   "hs4": [
+    "6205"
+   ]
+  },
+  {
+   "terms": [
+    "jacket",
+    "coat"
+   ],
+   "hs4": [
+    "6201"
+   ]
+  },
+  {
+   "terms": [
+    "sweater",
+    "pullover",
+    "cardigan"
+   ],
+   "hs4": [
+    "6110"
+   ]
+  },
+  {
+   "terms": [
+    "socks",
+    "stockings"
+   ],
+   "hs4": [
+    "6115"
+   ]
+  },
+  {
+   "terms": [
+    "gloves"
+   ],
+   "hs4": [
+    "6116"
+   ]
+  },
+  {
+   "terms": [
+    "scarf",
+    "shawl"
+   ],
+   "hs4": [
+    "6117"
+   ]
+  },
+  {
+   "terms": [
+    "bed sheet",
+    "bed linen",
+    "towel",
+    "pillowcase"
+   ],
+   "hs4": [
+    "6302"
+   ]
+  },
+  {
+   "terms": [
+    "curtain",
+    "blind"
+   ],
+   "hs4": [
+    "6303"
+   ]
+  },
+  {
+   "terms": [
+    "carpet",
+    "rug",
+    "mat"
+   ],
+   "hs4": [
+    "5703"
+   ]
+  },
+  {
+   "terms": [
+    "sneakers",
+    "trainers",
+    "running shoes"
+   ],
+   "hs4": [
+    "6404"
+   ]
+  },
+  {
+   "terms": [
+    "leather shoes",
+    "boots"
+   ],
+   "hs4": [
+    "6403"
+   ]
+  },
+  {
+   "terms": [
+    "sandals",
+    "slippers"
+   ],
+   "hs4": [
+    "6402"
+   ]
+  },
+  {
+   "terms": [
+    "cap",
+    "hat"
+   ],
+   "hs4": [
+    "6505"
+   ]
+  },
+  {
+   "terms": [
+    "helmet",
+    "safety helmet"
+   ],
+   "hs4": [
+    "6506"
+   ]
+  },
+  {
+   "terms": [
+    "handbag",
+    "backpack",
+    "wallet",
+    "suitcase"
+   ],
+   "hs4": [
+    "4202"
+   ]
+  },
+  {
+   "terms": [
+    "belt"
+   ],
+   "hs4": [
+    "4203"
+   ]
+  },
+  {
+   "terms": [
+    "necklace",
+    "bracelet",
+    "ring jewellery",
+    "earrings"
+   ],
+   "hs4": [
+    "7113"
+   ]
+  },
+  {
+   "terms": [
+    "wrist watch",
+    "smart watch"
+   ],
+   "hs4": [
+    "9102"
+   ]
+  },
+  {
+   "terms": [
+    "sunglasses",
+    "spectacles",
+    "eyeglasses"
+   ],
+   "hs4": [
+    "9004"
+   ]
+  },
+  {
+   "terms": [
+    "perfume",
+    "eau de parfum"
+   ],
+   "hs4": [
+    "3303"
+   ]
+  },
+  {
+   "terms": [
+    "lipstick",
+    "makeup",
+    "eyeshadow"
+   ],
+   "hs4": [
+    "3304"
+   ]
+  },
+  {
+   "terms": [
+    "shampoo",
+    "hair conditioner"
+   ],
+   "hs4": [
+    "3305"
+   ]
+  },
+  {
+   "terms": [
+    "toothpaste"
+   ],
+   "hs4": [
+    "3306"
+   ]
+  },
+  {
+   "terms": [
+    "soap",
+    "bar soap"
+   ],
+   "hs4": [
+    "3401"
+   ]
+  },
+  {
+   "terms": [
+    "detergent",
+    "washing powder",
+    "laundry liquid"
+   ],
+   "hs4": [
+    "3402"
+   ]
+  },
+  {
+   "terms": [
+    "paint",
+    "wall paint",
+    "varnish"
+   ],
+   "hs4": [
+    "3208"
+   ]
+  },
+  {
+   "terms": [
+    "candle"
+   ],
+   "hs4": [
+    "3406"
+   ]
+  },
+  {
+   "terms": [
+    "plastic toy",
+    "doll",
+    "children toy"
+   ],
+   "hs4": [
+    "9503"
+   ]
+  },
+  {
+   "terms": [
+    "football",
+    "basketball",
+    "sports ball",
+    "dumbbell"
+   ],
+   "hs4": [
+    "9506"
+   ]
+  },
+  {
+   "terms": [
+    "bicycle",
+    "mountain bike"
+   ],
+   "hs4": [
+    "8712"
+   ]
+  },
+  {
+   "terms": [
+    "motorcycle",
+    "scooter",
+    "e-bike"
+   ],
+   "hs4": [
+    "8711"
+   ]
+  },
+  {
+   "terms": [
+    "sofa",
+    "office chair",
+    "wooden chair",
+    "furniture"
+   ],
+   "hs4": [
+    "9401"
+   ]
+  },
+  {
+   "terms": [
+    "mattress",
+    "pillow",
+    "quilt",
+    "duvet"
+   ],
+   "hs4": [
+    "9404"
+   ]
+  },
+  {
+   "terms": [
+    "table lamp",
+    "ceiling light",
+    "lighting fixture"
+   ],
+   "hs4": [
+    "9405"
+   ]
+  },
+  {
+   "terms": [
+    "umbrella"
+   ],
+   "hs4": [
+    "6601"
+   ]
+  },
+  {
+   "terms": [
+    "ballpoint pen",
+    "pencil"
+   ],
+   "hs4": [
+    "9608"
+   ]
+  },
+  {
+   "terms": [
+    "toothbrush",
+    "hair brush"
+   ],
+   "hs4": [
+    "9603"
+   ]
+  },
+  {
+   "terms": [
+    "cigarette lighter"
+   ],
+   "hs4": [
+    "9613"
+   ]
+  },
+  {
+   "terms": [
+    "ceramic tile",
+    "floor tile",
+    "wall tile"
+   ],
+   "hs4": [
+    "6907"
+   ]
+  },
+  {
+   "terms": [
+    "cement",
+    "portland cement"
+   ],
+   "hs4": [
+    "2523"
+   ]
+  },
+  {
+   "terms": [
+    "steel bar",
+    "steel rod",
+    "rebar"
+   ],
+   "hs4": [
+    "7214"
+   ]
+  },
+  {
+   "terms": [
+    "aluminium profile",
+    "aluminum extrusion"
+   ],
+   "hs4": [
+    "7604"
+   ]
+  },
+  {
+   "terms": [
+    "plastic sheet",
+    "plastic film",
+    "pe film"
+   ],
+   "hs4": [
+    "3920"
+   ]
+  },
+  {
+   "terms": [
+    "rubber sheet"
+   ],
+   "hs4": [
+    "4008"
+   ]
+  },
+  {
+   "terms": [
+    "copy paper",
+    "a4 paper",
+    "paper roll"
+   ],
+   "hs4": [
+    "4802"
+   ]
+  },
+  {
+   "terms": [
+    "notebook paper",
+    "exercise book"
+   ],
+   "hs4": [
+    "4820"
+   ]
+  },
+  {
+   "terms": [
+    "diaper",
+    "baby diaper",
+    "sanitary pad"
+   ],
+   "hs4": [
+    "9619"
+   ]
+  },
+  {
+   "terms": [
+    "vacuum flask",
+    "thermos flask"
+   ],
+   "hs4": [
+    "9617"
+   ]
+  },
+  {
+   "terms": [
+    "solar panel",
+    "solar module"
+   ],
+   "hs4": [
+    "8541"
+   ]
+  },
+  {
+   "terms": [
+    "drone",
+    "quadcopter"
+   ],
+   "hs4": [
+    "8806"
+   ]
+  },
+  {
+   "terms": [
+    "thermometer",
+    "digital thermometer"
+   ],
+   "hs4": [
+    "9025"
+   ]
+  },
+  {
+   "terms": [
+    "blood pressure monitor",
+    "sphygmomanometer"
+   ],
+   "hs4": [
+    "9018"
+   ]
+  },
+  {
+   "terms": [
+    "syringe",
+    "needle"
+   ],
+   "hs4": [
+    "9018"
+   ]
+  },
+  {
+   "terms": [
+    "wheelchair"
+   ],
+   "hs4": [
+    "8713"
+   ]
+  },
+  {
+   "terms": [
+    "rice",
+    "white rice",
+    "basmati rice"
+   ],
+   "hs4": [
+    "1006"
+   ]
+  },
+  {
+   "terms": [
+    "sugar",
+    "cane sugar"
+   ],
+   "hs4": [
+    "1701"
+   ]
+  },
+  {
+   "terms": [
+    "cooking oil",
+    "sunflower oil",
+    "palm oil"
+   ],
+   "hs4": [
+    "1512"
+   ]
+  },
+  {
+   "terms": [
+    "olive oil",
+    "extra virgin olive oil"
+   ],
+   "hs4": [
+    "1509"
+   ]
+  },
+  {
+   "terms": [
+    "coffee",
+    "roasted coffee",
+    "coffee beans"
+   ],
+   "hs4": [
+    "0901"
+   ]
+  },
+  {
+   "terms": [
+    "tea",
+    "green tea",
+    "black tea"
+   ],
+   "hs4": [
+    "0902"
+   ]
+  },
+  {
+   "terms": [
+    "wheat flour",
+    "flour"
+   ],
+   "hs4": [
+    "1101"
+   ]
+  },
+  {
+   "terms": [
+    "chocolate",
+    "cocoa"
+   ],
+   "hs4": [
+    "1806"
+   ]
+  },
+  {
+   "terms": [
+    "biscuit",
+    "cookie",
+    "wafer"
+   ],
+   "hs4": [
+    "1905"
+   ]
+  },
+  {
+   "terms": [
+    "pasta",
+    "spaghetti",
+    "noodles"
+   ],
+   "hs4": [
+    "1902"
+   ]
+  },
+  {
+   "terms": [
+    "tomato paste",
+    "canned tomato"
+   ],
+   "hs4": [
+    "2002"
+   ]
+  },
+  {
+   "terms": [
+    "fruit juice",
+    "orange juice"
+   ],
+   "hs4": [
+    "2009"
+   ]
+  },
+  {
+   "terms": [
+    "mineral water",
+    "bottled water"
+   ],
+   "hs4": [
+    "2201"
+   ]
+  },
+  {
+   "terms": [
+    "beer"
+   ],
+   "hs4": [
+    "2203"
+   ]
+  },
+  {
+   "terms": [
+    "wine"
+   ],
+   "hs4": [
+    "2204"
+   ]
+  },
+  {
+   "terms": [
+    "spirit",
+    "vodka",
+    "whisky"
+   ],
+   "hs4": [
+    "2208"
+   ]
+  },
+  {
+   "terms": [
+    "dog food",
+    "cat food",
+    "animal feed"
+   ],
+   "hs4": [
+    "2309"
+   ]
+  },
+  {
+   "terms": [
+    "whey protein",
+    "protein powder",
+    "food supplement"
+   ],
+   "hs4": [
+    "2106"
+   ]
+  }
+ ]
+}

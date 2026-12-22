@@ -52,7 +52,11 @@ for (const [market, dir] of Object.entries(MARKETS)) {
     const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
     const shards = createLocalShardStore({ dir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
     const bilingual = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'bilingual.json'))) : {};
-    const aliases = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json'))) : {};
+    /* The route hands the English markets their product-word dictionary, so the comparison has to
+       hand the same one to the server side or it compares two different engines. */
+    const aliases = market === 'EG'
+      ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json')))
+      : JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'english-aliases.json')));
     const model = JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'heading-model.json'), 'utf8'));
     const server = {
       classifier: createClassifier({ headings, aliases, bilingual, getChapter: store, getShards: shards, strict: market === 'GB' || market === 'CA' || market === 'AU' }),

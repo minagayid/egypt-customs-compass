@@ -30,13 +30,17 @@ async function engine(origin) {
   if (!ready) {
     ready = (async () => {
       const base = `${origin}/data/customs`;
-      const [headings, headingsAu, headingsGb, headingsCa, aliases, bilingual] = await Promise.all([
+      const [headings, headingsAu, headingsGb, headingsCa, aliases, bilingual, englishAliases] = await Promise.all([
         loadJson(`${base}/headings.json`),
         loadJson(`${base}/headings-au.json`),
         loadJson(`${base}/headings-gb.json`),
         loadJson(`${base}/headings-ca.json`),
         loadJson(`${base}/aliases.json`),
         loadJson(`${base}/bilingual.json`),
+        /* Everyday English product words and the heading each one belongs to, for the markets whose
+           schedules are printed in English. Without it a supplier's word for a thing has to match
+           the schedule's word for it letter for letter, and it usually does not. */
+        loadJson(`${base}/english-aliases.json`),
       ]);
       const getChapter = createHttpStore({ baseUrl: origin, headings: headings.headings });
       const getChapterAu = createHttpStore({ baseUrl: origin, headings: headingsAu.headings, jurisdiction: 'au' });
@@ -63,12 +67,12 @@ async function engine(origin) {
         /* Strict: the Australian schedule is printed in English, the reader's own language, so a
            thin match there is a matching failure rather than a translation gap. Measured on 208
            supplier titles: single-line answers 25% -> 34% right, right line present 15% -> 18%. */
-        AU: createClassifier({ headings: headingsAu.headings, aliases: {}, bilingual: {}, getChapter: getChapterAu, getShards: shards.AU, strict: true }),
+        AU: createClassifier({ headings: headingsAu.headings, aliases: englishAliases, bilingual: {}, getChapter: getChapterAu, getShards: shards.AU, strict: true }),
         /* Strict: their schedules are printed in the reader's own language, so a thin match
            there is a matching failure rather than a translation gap, and an uncertain reading
            comes back as lines to choose from instead of one confident line. */
-        GB: createClassifier({ headings: headingsGb.headings, aliases: {}, bilingual: {}, getChapter: getChapterGb, getShards: shards.GB, strict: true }),
-        CA: createClassifier({ headings: headingsCa.headings, aliases: {}, bilingual: {}, getChapter: getChapterCa, getShards: shards.CA, strict: true }),
+        GB: createClassifier({ headings: headingsGb.headings, aliases: englishAliases, bilingual: {}, getChapter: getChapterGb, getShards: shards.GB, strict: true }),
+        CA: createClassifier({ headings: headingsCa.headings, aliases: englishAliases, bilingual: {}, getChapter: getChapterCa, getShards: shards.CA, strict: true }),
       };
       /* The trained heading classifier is a second opinion for descriptions the
          word lists cannot place. It is two megabytes of weights, fetched once
