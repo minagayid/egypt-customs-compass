@@ -954,3 +954,13 @@ I18N['innovator'].update(dict(
 I18N['innovator'].update(dict(
     reason_rate_limited='am gemeinsamen schlüssellosen Kontingent gedrosselt; es antwortet wieder, wenn es kann',
     iv_pool_note='{name} ist am gemeinsamen schlüssellosen Kontingent gedrosselt, deshalb fehlen die Ergebnisse gerade. Was diese Seite zeigt, kommt von den Quellen, die geantwortet haben, und {name} antwortet wieder, sobald es kann.'))
+
+I18N['innovator'].update(dict(
+    only_readable='Nur Einträge, die diese Seite lesen kann',
+    iv_read_yes='Text, den diese Seite lesen kann',
+    iv_read_no='nur Metadaten, kein Text zum Lesen'))
+
+I18N['innovator'].update(dict(
+    cc_no_text_named='Keiner der markierten Einträge hat Text, den diese Seite lesen kann, deshalb wurde kein Konzept geschrieben. Diese hier sind nur Metadaten: {list}. Mit „{only}“ sehen Sie die Einträge, die funktionieren.',
+    cc_filter_on='Die Liste zeigt jetzt nur Einträge, die diese Seite lesen kann. Markieren Sie drei und starten Sie erneut.'))
+PROJECTS['innovator']['t']['only_readable']='Nur Einträge, die diese Seite lesen kann'

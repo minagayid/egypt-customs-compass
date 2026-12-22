@@ -953,3 +953,13 @@ I18N['innovator'].update(dict(
 I18N['innovator'].update(dict(
     reason_rate_limited='limitado por el cupo compartido sin clave; responde cuando puede',
     iv_pool_note='{name} está limitado por el cupo compartido sin clave, así que sus resultados faltan ahora mismo. Lo que muestra esta página viene de las fuentes que respondieron, y {name} responde cuando puede.'))
+
+I18N['innovator'].update(dict(
+    only_readable='Solo los registros que esta página puede leer',
+    iv_read_yes='texto que esta página puede leer',
+    iv_read_no='solo metadatos, sin texto que leer'))
+
+I18N['innovator'].update(dict(
+    cc_no_text_named='Ninguno de los registros que marcaste tiene texto que esta página pueda leer, así que no se escribió ningún concepto. Estos son solo metadatos: {list}. Usa «{only}» para ver los registros que funcionarán.',
+    cc_filter_on='La lista ahora muestra solo los registros que esta página puede leer. Marca tres y vuelve a ejecutarlo.'))
+PROJECTS['innovator']['t']['only_readable']='Solo los registros que esta página puede leer'

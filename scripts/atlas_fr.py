@@ -952,3 +952,13 @@ I18N['innovator'].update(dict(
 I18N['innovator'].update(dict(
     reason_rate_limited='bridé par le quota partagé sans clé ; il répond quand il peut',
     iv_pool_note='{name} est bridé par le quota partagé sans clé, donc ses résultats manquent pour le moment. Ce que montre cette page vient des sources qui ont répondu, et {name} répond quand il peut.'))
+
+I18N['innovator'].update(dict(
+    only_readable='Seulement les notices que cette page peut lire',
+    iv_read_yes='texte que cette page peut lire',
+    iv_read_no='métadonnées seulement, pas de texte à lire'))
+
+I18N['innovator'].update(dict(
+    cc_no_text_named='Aucune des notices cochées n’a de texte que cette page puisse lire, donc aucun concept n’a été écrit. Celles-ci ne sont que des métadonnées : {list}. Utilisez « {only} » pour voir les notices qui fonctionneront.',
+    cc_filter_on='La liste ne montre plus que les notices que cette page peut lire. Cochez-en trois et relancez.'))
+PROJECTS['innovator']['t']['only_readable']='Seulement les notices que cette page peut lire'

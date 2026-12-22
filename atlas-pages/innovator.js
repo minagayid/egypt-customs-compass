@@ -56,6 +56,13 @@
      as soon as a search runs and come back when the query is cleared: after the
      first search the reader has a better example than ours, which is their own. */
   var exEl = document.getElementById('iv-examples');
+  /* Which records this page can actually read. A record with an abstract or an
+     open-access copy gives the concept step something to read; one with neither
+     is metadata, and ticking it produces nothing. The list says which is which
+     and can show only the readable ones, because a stranger has no way to guess
+     and guessing wrong is the default. */
+  var readEl = document.getElementById('iv-readable');
+  function readable(p) { return !!(p && (p.abstract || p.oa)); }
   /* Three panes, one at a time: sources, the conversation, and the studio. */
   var tabBtns = [].slice.call(document.querySelectorAll('.iv-tabbtn'));
   var panes = {
@@ -451,7 +458,9 @@
 
   function renderResults() {
     listEl.innerHTML = '';
+    var onlyReadable = !!(readEl && readEl.checked);
     papers.forEach(function (p) {
+      if (onlyReadable && !readable(p)) return;
       var has = p.doi && dossier.some(function (d) { return d.doi === p.doi; });
       var li = document.createElement('li');
       /* Each fact is its own span: the row's flex gap spaces them, so a narrow
@@ -465,6 +474,9 @@
             : p.year ? esc(p.year) : '',
         p.type ? esc(typeLabel(p.type)) : '',
         p.source ? '<bdi class="prov">' + esc(p.source) + '</bdi>' : '',
+        readable(p)
+          ? '<span class="iv-read" data-read="1">' + esc(L('iv_read_yes', 'text this page can read')) + '</span>'
+          : '<span class="iv-read" data-read="0">' + esc(L('iv_read_no', 'metadata only, no text to read')) + '</span>',
         p.cited ? esc(fmt(L('cited', 'cited {n}'), { n: p.cited })) : '',
         p.oa ? esc(L('oa', 'open access copy')) : ''
       ].filter(Boolean).map(function (x) { return '<span>' + x + '</span>'; }).join('');
@@ -979,6 +991,7 @@
   /* Emptying the box is how a reader clears the search, so the examples come back
      with it, before the Clear button in Options is ever opened. */
   q.addEventListener('input', function () { if (exEl && !q.value.trim()) exEl.hidden = false; });
+  if (readEl) readEl.addEventListener('change', function () { renderResults(); paintSelection(); });
   runBtn.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
   [fromEl, cutEl, typeEl, sortEl, modeEl, rowsEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });
@@ -1431,7 +1444,31 @@
                     { p: [data.provider, data.model].filter(Boolean).join(' ') || L('cc_model_unknown', 'the model') }), 'error');
           return;
         }
-        if (data.reason === 'no_open_text') { say(ccStatus, L('cc_no_text', 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.'), 'warn'); return; }
+        if (data.reason === 'no_open_text') {
+          /* Name what could not be read, and put the filter one click away. The old
+             sentence told a person to tick records that have full text without
+             saying which those are, which is a guess with a wrong default. */
+          var blank = papers.filter(function (p) { return picked[p.id] && !readable(p); });
+          var ccFilter = document.getElementById('cc-filter');
+          if (blank.length) {
+            say(ccStatus, fmt(L('cc_no_text_named',
+              'None of the records you ticked has text this page can read, so no concept was written. These are metadata only: {list}. Use “{only}” to see the records that will work.'),
+              { list: blank.slice(0, 4).map(function (p) { return p.title; }).join('; '),
+                only: L('only_readable', 'Only records this page can read') }), 'warn');
+            if (ccFilter) {
+              ccFilter.hidden = false;
+              ccFilter.onclick = function () {
+                if (readEl) { readEl.checked = true; renderResults(); paintSelection(); }
+                ccFilter.hidden = true;
+                showTab('sources');
+                say(ccStatus, L('cc_filter_on', 'The list now shows only records this page can read. Tick three and run it again.'), 'ok');
+              };
+            }
+            return;
+          }
+          say(ccStatus, L('cc_no_text', 'These records do not have open full text or an abstract this page can read, so no concept was written. Tick records that have full text, or search again.'), 'warn');
+          return;
+        }
         /* Fewer than three came back but some did: show them and say how many, so the
            work that passed every check is not thrown away behind a refusal. */
         if (data.status === 'partial') {

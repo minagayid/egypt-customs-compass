@@ -98,6 +98,7 @@ def demo_innovator(t):
       <div class="actions" style="margin-top:12px">
         <button class="btn ghost small" id="iv-clear" type="button">{t['clear']}</button>
       </div>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="iv-readable"> {t['only_readable']}</label>
     </div>
   </details>
   <p class="status" id="iv-status" role="status" aria-live="polite">{t['idle']}</p>
@@ -139,6 +140,7 @@ def demo_innovator(t):
       <button class="btn ghost small" id="cc-clear" type="button">{t['cc_clear']}</button>
     </div>
     <p class="status" id="cc-status" role="status" aria-live="polite"></p>
+    <button class="btn ghost small" id="cc-filter" type="button" hidden>{t['only_readable']}</button>
     <div class="out" id="cc-out" hidden>
       <p class="pd-legal">{t['cc_novelty']}</p>
       <p class="status" id="cc-dropped" role="status"></p>
@@ -2893,6 +2895,29 @@ I18N['innovator']['ar'].update(dict(
     reason_rate_limited='محدود بالحصة المشتركة من غير مفتاح؛ بيرجع لما يقدر',
     iv_pool_note='{name} محدود بالحصة المشتركة من غير مفتاح، فنتايجه ناقصة دلوقتي. اللي الصفحة دي بتعرضه جاي من المصادر اللي ردّت، و{name} بيرجع لما يقدر.'))
 
+
+I18N['innovator']['en'].update(dict(
+    only_readable='Only records this page can read',
+    iv_read_yes='text this page can read',
+    iv_read_no='metadata only, no text to read'))
+
+I18N['innovator']['ar'].update(dict(
+    only_readable='بس السجلات اللي الصفحة دي تقدر تقراها',
+    iv_read_yes='نص الصفحة دي تقدر تقراه',
+    iv_read_no='بيانات بس، مفيش نص يتقرا'))
+
+
+I18N['innovator']['en'].update(dict(
+    cc_no_text_named='None of the records you ticked has text this page can read, so no concept was written. These are metadata only: {list}. Use “{only}” to see the records that will work.',
+    cc_filter_on='The list now shows only records this page can read. Tick three and run it again.'))
+
+I18N['innovator']['ar'].update(dict(
+    cc_no_text_named='مفيش ولا سجل من اللي علّمت عليهم عنده نص الصفحة دي تقدر تقراه، فمفيش فكرة اتكتبت. دول بيانات بس: {list}. استخدم «{only}» تشوف السجلات اللي هتشتغل.',
+    cc_filter_on='القايمة دلوقتي بتعرض بس السجلات اللي الصفحة دي تقدر تقراها. علّم على تلاتة وجرّب تاني.'))
+
+
+_INN['en']['t']['only_readable']='Only records this page can read'
+_INN['ar']['t']['only_readable']='بس السجلات اللي الصفحة دي تقدر تقراها'
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
 for _code in LANGS:
