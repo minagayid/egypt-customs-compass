@@ -147,6 +147,21 @@ jobs:
           # carries this build's version token, and a page from an older build does
           # not. Twice on 21 December a reader got a page older than its own script.
           python3 scripts/check-served-version.py https://atlasworkbench.pages.dev 240
+      - name: The DentaLoop lab answers in every language
+        if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
+        timeout-minutes: 6
+        run: |
+          # The unit tests cannot reach this. It drives the served lab page in a browser in all
+          # eight languages, reads the script the page actually fetched - so a locale pointing at
+          # a path the build does not serve fails here - and checks the chart, the storage wiring
+          # and that a ticked tooth survives a reload. Since the lab scripts became one file for
+          # every language, this is where the Arabic behaviour is covered, so it fails the build
+          # rather than warning. If it goes flaky it gets fixed or removed the same day.
+          npm install --prefix "$RUNNER_TEMP/gatekit" --no-audit --no-fund --silent puppeteer-core@23
+          GATE_MODULES_DIR="$RUNNER_TEMP/gatekit" \
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || echo /usr/bin/google-chrome)" \
+          ATLAS_BASE=https://atlasworkbench.pages.dev \
+            node scripts/gate-dentaloop-trees.mjs
   publish-backup:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.backup_project != '')
     needs: test
