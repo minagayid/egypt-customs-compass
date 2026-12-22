@@ -188,6 +188,37 @@ test('the variant list is a stated first page, never a silent cut',()=>{
   assert.equal(v.limit,40);
 });
 
+test('a cached profile missing any field the page draws is not served as current',async()=>{
+  const full={status:'ok',id:'P02144',name:'Myoglobin',genes:['MB'],organism:'Homo sapiens',length:154,mass:1,sequence:'M',
+    curated:{status:'ok',function:'x',locations:[],keywords:[]},variants:{status:'none',total:0,shown:[]},
+    rna:{status:'ok',id:'NM_005368.3',retrievedAt:'2026-12-22'},experimental:{status:'none'},predicted:{status:'none'},structures:{}};
+  const cases=[
+    ['no variants key',(()=>{const b={...full};delete b.variants;return b;})()],
+    ['no rna key',(()=>{const b={...full};delete b.rna;return b;})()],
+    ['transcript without its date',{...full,rna:{status:'ok',id:'NM_005368.3'}}],
+    ['no curated key',(()=>{const b={...full};delete b.curated;return b;})()]
+  ];
+  for(const [label,stale] of cases){
+    const cache={async match(){return Response.json(stale);},async put(){}};
+    let fetched=0;
+    const fn=createHandler({cache,fetcher:url=>{
+      const u=new URL(url);
+      if(u.hostname==='rest.uniprot.org'){
+        if(u.pathname.endsWith('/search'))return json({results:h});
+        fetched++;
+        return json({...h[0],sequence:{value:'M',length:1,molWeight:149},comments:[{commentType:'FUNCTION',texts:[{value:'Binds oxygen.'}]}],features:[],uniProtKBCrossReferences:[ref]});
+      }
+      if(u.hostname==='alphafold.ebi.ac.uk')return json([]);
+      if(u.hostname==='eutils.ncbi.nlm.nih.gov')return new Response(record);
+      assert.fail('unexpected upstream '+u.hostname);
+    }});
+    const body=await (await fn(r('id=P02144'))).json();
+    assert.equal(fetched,1,label+': the stale entry must be recomputed');
+    assert.ok(body.variants,label);
+    assert.ok(body.curated,label);
+  }
+});
+
 test('coverage reads the live total and marks daily cache',async()=>{
   const fn=createHandler({fetcher:()=>json({}, {'X-Total-Results':'20429'})});
   const res=await fn(r('coverage=1'));assert.deepEqual(await res.json(),{status:'ok',human:20429,examples:1});assert.match(res.headers.get('Cache-Control'),/86400/);
