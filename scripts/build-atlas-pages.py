@@ -1766,6 +1766,10 @@ def project_page(lang, p):
     # loaded here, because two copies of the same functions is how a fix lands in
     # the copy that is not served.
     page_script = '' if p['key'] == 'genopedia' else f'<script src="/site/{p["js"]}?v={V}" defer></script>'
+    # The customs page states the number and where it comes from, in the About block, so a reader
+    # can check it instead of taking it.
+    about_bench = (f'<p class="sub" id="cc-benchmark" style="margin-top:12px">{BENCH_NOTE.get(lang, BENCH_NOTE["en"])}</p>'
+                   if p['key'] == 'customs' else '')
     body = f'''<div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">{d['eyebrow']}</p>
@@ -1778,6 +1782,7 @@ def project_page(lang, p):
 <section class="band" style="padding-top:18px">
   <details class="about"><summary>{NAV[lang]['about']}</summary><div class="about-body">
     {about_lead}
+    {about_bench}
     {notes}
   </div></details>
   <p class="backlink"><a class="textlink" href="{pre}/">{NAV[lang]['back']}</a></p>
@@ -1788,6 +1793,20 @@ def project_page(lang, p):
     title = f"{d['name']} · Atlas Workbench"
     return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/',
                   extra_head=head_extra)
+
+# The fixture behind the accuracy figures, said on the page rather than only in a report. A number
+# nobody can reproduce is a claim; the titles are public supplier product names, so there is no
+# reason to keep them back.
+BENCH_NOTE = {
+ 'en': 'The accuracy figures on this page are measured on a fixture anyone can download: <a href="/data/customs/benchmark/supplier-titles.jsonl">208 real supplier product titles</a>, each with the code the supplier prints on its own page, and <a href="/data/customs/benchmark/rejected.json">25 titles left out</a> with the reason for each. The figure is the share of those titles where the line the schedule prints appears in the answer or in the list offered, and <code>node scripts/customs-benchmark.mjs</code> in the repository reproduces it.',
+ 'ar': 'أرقام الدقة في الصفحة دي متقاسة على ملف حد يقدر ينزّله: <a href="/data/customs/benchmark/supplier-titles.jsonl">208 عنوان منتج حقيقي من صفحات المورّدين</a>، كل واحد معاه الكود اللي المورّد نفسه كاتبه على صفحته، و<a href="/data/customs/benchmark/rejected.json">25 عنوان اتشالوا</a> ومعاه سبب شيل كل واحد. الرقم هو نسبة العناوين اللي السطر اللي الجدول بيطبعه ظهر فيها في الإجابة أو في القايمة المعروضة، و<code>node scripts/customs-benchmark.mjs</code> في المستودع بيعيد نفس القياس.',
+ 'es': 'Las cifras de precisión de esta página se miden sobre un conjunto que cualquiera puede descargar: <a href="/data/customs/benchmark/supplier-titles.jsonl">208 títulos reales de productos de proveedores</a>, cada uno con el código que el proveedor imprime en su propia página, y <a href="/data/customs/benchmark/rejected.json">25 títulos descartados</a> con el motivo de cada uno. La cifra es la proporción de esos títulos en la que la línea que publica el arancel aparece en la respuesta o en la lista ofrecida, y <code>node scripts/customs-benchmark.mjs</code> en el repositorio la reproduce.',
+ 'de': 'Die Genauigkeitsangaben auf dieser Seite werden an einem Datensatz gemessen, den jeder herunterladen kann: <a href="/data/customs/benchmark/supplier-titles.jsonl">208 echte Produkttitel von Lieferanten</a>, jeweils mit dem Code, den der Lieferant auf seiner eigenen Seite angibt, und <a href="/data/customs/benchmark/rejected.json">25 nicht verwendete Titel</a> mit dem Grund für jeden. Die Zahl ist der Anteil dieser Titel, bei denen die im Tarif gedruckte Position in der Antwort oder in der angebotenen Liste erscheint; <code>node scripts/customs-benchmark.mjs</code> im Repository reproduziert sie.',
+ 'fr': 'Les chiffres de précision de cette page sont mesurés sur un jeu que chacun peut télécharger : <a href="/data/customs/benchmark/supplier-titles.jsonl">208 titres réels de produits fournisseurs</a>, chacun avec le code que le fournisseur imprime sur sa propre page, et <a href="/data/customs/benchmark/rejected.json">25 titres écartés</a> avec le motif de chacun. Le chiffre est la part de ces titres où la ligne imprimée par le tarif apparaît dans la réponse ou dans la liste proposée, et <code>node scripts/customs-benchmark.mjs</code> dans le dépôt le reproduit.',
+ 'ru': 'Показатели точности на этой странице измерены на наборе, который может скачать каждый: <a href="/data/customs/benchmark/supplier-titles.jsonl">208 реальных названий товаров от поставщиков</a>, каждое с кодом, который поставщик печатает на своей странице, и <a href="/data/customs/benchmark/rejected.json">25 отброшенных названий</a> с причиной по каждому. Число — доля этих названий, где строка, напечатанная в тарифе, появляется в ответе или в предложенном списке; <code>node scripts/customs-benchmark.mjs</code> в репозитории воспроизводит его.',
+ 'hi': 'इस पृष्ठ की सटीकता के आँकड़े ऐसे सेट पर नापे गए हैं जिसे कोई भी डाउनलोड कर सकता है: <a href="/data/customs/benchmark/supplier-titles.jsonl">आपूर्तिकर्ताओं के 208 असली उत्पाद शीर्षक</a>, हर एक के साथ वह कोड जो आपूर्तिकर्ता अपने पृष्ठ पर छापता है, और <a href="/data/customs/benchmark/rejected.json">25 छोड़े गए शीर्षक</a> हर एक के कारण के साथ। संख्या उन शीर्षकों का हिस्सा है जिनमें टैरिफ़ की छपी पंक्ति उत्तर में या दी गई सूची में आती है; रिपॉज़िटरी में <code>node scripts/customs-benchmark.mjs</code> इसे दोबारा नापता है।',
+ 'zh-hans': '本页的准确率数字建立在一份任何人都能下载的样本上：<a href="/data/customs/benchmark/supplier-titles.jsonl">208 条真实的供应商产品标题</a>，每条都附有供应商在自己页面上标明的编码，以及 <a href="/data/customs/benchmark/rejected.json">25 条被剔除的标题</a>及各自原因。这个数字是这些标题中，税则所印条目出现在答案或候选列表里的比例；仓库中的 <code>node scripts/customs-benchmark.mjs</code> 可以复现它。',
+}
 
 # ---------------------------------------------------------------- sources page
 SOURCES = {

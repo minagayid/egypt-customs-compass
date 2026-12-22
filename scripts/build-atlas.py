@@ -490,6 +490,13 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     if customs_data.is_dir():
         for path in sorted(customs_data.glob('*.json')):
             z.write(path, 'data/customs/' + path.name)
+    # The fixture the accuracy figures are measured on. Published because a number on a page that
+    # nobody can reproduce is a claim, and these are public supplier product titles.
+    benchmark = customs_data / 'benchmark'
+    if benchmark.is_dir():
+        for path in sorted(benchmark.iterdir()):
+            if path.suffix in {'.json', '.jsonl'}:
+                z.write(path, 'data/customs/benchmark/' + path.name)
 
     # The HomzDoctor reference files: MedlinePlus topics and openFDA drug labels, both
     # public domain, fetched by the page itself from /data/homzdoctor/. They are large and
