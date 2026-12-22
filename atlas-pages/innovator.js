@@ -444,6 +444,48 @@
       fr: ['Brevets', 'Les brevets ne sont pas recherchés sur cette page : les accès automatisés aux registres demandent une clé enregistrée, et les gratuits refusent les requêtes automatisées. Chaque lien ci-dessous ouvre un registre public dans un nouvel onglet, avec votre requête dedans. Ces résultats se lisent chez vous, pas ici : cette page n’affiche ni nombre, ni titres, ni aperçus de brevets, parce qu’elle n’en a récupéré aucun. Tout ce qui précède sont des données de publication ouvertes : Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar et Europe PMC. La recherche exacte répond depuis l’EPO Publication Server, qui est public et sans clé ; ce n’est pas le registre, et les brevets ne sont pas recherchés.', 'Chercher dans {name} avec cette requête'],
       ru: ['Патенты', 'На этой странице патенты не ищутся: автоматические доступы к реестрам требуют зарегистрированного ключа, а бесплатные отклоняют автоматические запросы. Каждая ссылка ниже открывает открытый реестр в новой вкладке, с вашим запросом внутри. Эти результаты читаете вы, а не мы: страница не показывает ни числа патентов, ни заголовков, ни превью, потому что ничего не загружала. Всё выше — открытые данные публикаций: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar и Europe PMC. Точный поиск отвечает с EPO Publication Server — он открытый и не требует ключа; это не реестр, и патенты не ищутся.', 'Искать в {name} с этим запросом'],
     };
+    /* The number box speaks for itself: it takes one number a person already
+       has and reads the record the EPO publishes for it. It is not a topic
+       search, and the paragraph above says patents are not searched here. */
+    var EPX = {
+      en: {label: 'Patent number', button: 'Look up', hint: 'A number you already have. This is a lookup, not a search: patents are not searched on this page.',
+        applicant: 'Applicant', open: 'Open the document', busy: 'Reading {n} from the EPO Publication Server...',
+        bad: 'That is not a European publication number. Type one number, such as EP4369598A1 or 4369598.',
+        none: 'The EPO Publication Server did not return a document for {n}. That can mean the number is not published, or that the number or the kind is wrong. This page cannot tell which.',
+        down: 'The EPO Publication Server did not answer, so nothing was found either way.',
+        from: 'Read from the EPO Publication Server. The document is the office\u2019s, not ours.'},
+      ar: {label: '\u0631\u0642\u0645 \u0627\u0644\u0628\u0631\u0627\u0621\u0629', button: '\u0627\u0628\u062d\u062b \u0628\u0627\u0644\u0631\u0642\u0645', hint: '\u0631\u0642\u0645 \u0639\u0646\u062f\u0643 \u0628\u0627\u0644\u0641\u0639\u0644. \u062f\u0647 \u0628\u062d\u062b \u0628\u0631\u0642\u0645\u060c \u0645\u0634 \u0628\u062d\u062b \u0628\u0627\u0644\u0645\u0648\u0636\u0648\u0639: \u0627\u0644\u0628\u0631\u0627\u0621\u0627\u062a \u0645\u0634 \u0628\u062a\u062a\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629 \u062f\u064a.',
+        applicant: '\u0627\u0644\u0645\u0648\u062f\u0639', open: '\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0633\u062a\u0646\u062f', busy: '\u0628\u064a\u0642\u0631\u0627 {n} \u0645\u0646 \u0633\u062c\u0644 \u0627\u0644\u0646\u0634\u0631 \u0627\u0644\u0623\u0648\u0631\u0648\u0628\u064a...',
+        bad: '\u062f\u0647 \u0645\u0634 \u0631\u0642\u0645 \u0646\u0634\u0631 \u0623\u0648\u0631\u0648\u0628\u064a. \u0627\u0643\u062a\u0628 \u0631\u0642\u0645 \u0648\u0627\u062d\u062f\u060c \u0632\u064a EP4369598A1 \u0623\u0648 4369598.',
+        none: '\u0633\u062c\u0644 \u0627\u0644\u0646\u0634\u0631 \u0627\u0644\u0623\u0648\u0631\u0648\u0628\u064a \u0645\u0631\u062c\u0651\u0639\u0634 \u0645\u0633\u062a\u0646\u062f \u0644\u0644\u0631\u0642\u0645 {n}. \u062f\u0647 \u0645\u0645\u0643\u0646 \u064a\u0639\u0646\u064a \u0625\u0646 \u0627\u0644\u0631\u0642\u0645 \u0645\u0634 \u0645\u0646\u0634\u0648\u0631\u060c \u0623\u0648 \u0625\u0646 \u0627\u0644\u0631\u0642\u0645 \u0623\u0648 \u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u063a\u0644\u0637. \u0627\u0644\u0635\u0641\u062d\u0629 \u062f\u064a \u0645\u0634 \u0642\u0627\u062f\u0631\u0629 \u062a\u062d\u062f\u062f.',
+        down: '\u0633\u062c\u0644 \u0627\u0644\u0646\u0634\u0631 \u0627\u0644\u0623\u0648\u0631\u0648\u0628\u064a \u0645\u0631\u062f\u0651\u0634\u060c \u0641\u0645\u0641\u064a\u0634 \u0646\u062a\u064a\u062c\u0629 \u0627\u062a\u0623\u0643\u062f\u062a \u0641\u064a \u0623\u064a \u0627\u062a\u062c\u0627\u0647.',
+        from: '\u0645\u0642\u0631\u0648\u0621 \u0645\u0646 \u0633\u062c\u0644 \u0627\u0644\u0646\u0634\u0631 \u0627\u0644\u0623\u0648\u0631\u0648\u0628\u064a. \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0628\u062a\u0627\u0639 \u0627\u0644\u0645\u0643\u062a\u0628\u060c \u0645\u0634 \u0628\u062a\u0627\u0639\u0646\u0627.'},
+      de: {label: 'Patentnummer', button: 'Nachschlagen', hint: 'Eine Nummer, die Sie schon haben. Das ist ein Nachschlagen, keine Suche: Patente werden auf dieser Seite nicht durchsucht.',
+        applicant: 'Anmelder', open: 'Dokument \u00f6ffnen', busy: '{n} wird beim EPO Publication Server gelesen...',
+        bad: 'Das ist keine europ\u00e4ische Ver\u00f6ffentlichungsnummer. Geben Sie eine Nummer ein, etwa EP4369598A1 oder 4369598.',
+        none: 'Der EPO Publication Server hat f\u00fcr {n} kein Dokument geliefert. Das kann hei\u00dfen, dass die Nummer nicht ver\u00f6ffentlicht ist oder dass Nummer oder Art falsch sind. Diese Seite kann das nicht unterscheiden.',
+        down: 'Der EPO Publication Server hat nicht geantwortet, es steht also nichts fest.',
+        from: 'Gelesen vom EPO Publication Server. Das Dokument geh\u00f6rt dem Amt, nicht uns.'},
+      es: {label: 'N\u00famero de patente', button: 'Consultar', hint: 'Un n\u00famero que ya tienes. Esto es una consulta, no una b\u00fasqueda: las patentes no se buscan en esta p\u00e1gina.',
+        applicant: 'Solicitante', open: 'Abrir el documento', busy: 'Leyendo {n} del EPO Publication Server...',
+        bad: 'Eso no es un n\u00famero de publicaci\u00f3n europeo. Escribe un n\u00famero, por ejemplo EP4369598A1 o 4369598.',
+        none: 'El EPO Publication Server no devolvi\u00f3 ning\u00fan documento para {n}. Puede significar que el n\u00famero no est\u00e1 publicado, o que el n\u00famero o el tipo est\u00e1n mal. Esta p\u00e1gina no puede distinguirlo.',
+        down: 'El EPO Publication Server no respondi\u00f3, as\u00ed que nada qued\u00f3 confirmado.',
+        from: 'Le\u00eddo del EPO Publication Server. El documento es de la oficina, no nuestro.'},
+      fr: {label: 'Num\u00e9ro de brevet', button: 'Consulter', hint: 'Un num\u00e9ro que vous avez d\u00e9j\u00e0. C\u2019est une consultation, pas une recherche : les brevets ne sont pas recherch\u00e9s sur cette page.',
+        applicant: 'Demandeur', open: 'Ouvrir le document', busy: 'Lecture de {n} depuis l\u2019EPO Publication Server...',
+        bad: 'Ce n\u2019est pas un num\u00e9ro de publication europ\u00e9en. Saisissez un num\u00e9ro, par exemple EP4369598A1 ou 4369598.',
+        none: 'L\u2019EPO Publication Server n\u2019a renvoy\u00e9 aucun document pour {n}. Cela peut vouloir dire que le num\u00e9ro n\u2019est pas publi\u00e9, ou que le num\u00e9ro ou le type est faux. Cette page ne peut pas trancher.',
+        down: 'L\u2019EPO Publication Server n\u2019a pas r\u00e9pondu : rien n\u2019est \u00e9tabli.',
+        from: 'Lu depuis l\u2019EPO Publication Server. Le document appartient \u00e0 l\u2019office, pas \u00e0 nous.'},
+      ru: {label: '\u041d\u043e\u043c\u0435\u0440 \u043f\u0430\u0442\u0435\u043d\u0442\u0430', button: '\u041d\u0430\u0439\u0442\u0438 \u043f\u043e \u043d\u043e\u043c\u0435\u0440\u0443', hint: '\u041d\u043e\u043c\u0435\u0440, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u0443 \u0432\u0430\u0441 \u0443\u0436\u0435 \u0435\u0441\u0442\u044c. \u042d\u0442\u043e \u043f\u043e\u0438\u0441\u043a \u043f\u043e \u043d\u043e\u043c\u0435\u0440\u0443, \u0430 \u043d\u0435 \u043f\u043e \u0442\u0435\u043c\u0435: \u043f\u0430\u0442\u0435\u043d\u0442\u044b \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435 \u043d\u0435 \u0438\u0449\u0443\u0442\u0441\u044f.',
+        applicant: '\u0417\u0430\u044f\u0432\u0438\u0442\u0435\u043b\u044c', open: '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442', busy: '\u0427\u0438\u0442\u0430\u0435\u043c {n} \u0441 EPO Publication Server...',
+        bad: '\u042d\u0442\u043e \u043d\u0435 \u0435\u0432\u0440\u043e\u043f\u0435\u0439\u0441\u043a\u0438\u0439 \u043d\u043e\u043c\u0435\u0440 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043e\u0434\u0438\u043d \u043d\u043e\u043c\u0435\u0440, \u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440 EP4369598A1 \u0438\u043b\u0438 4369598.',
+        none: 'EPO Publication Server \u043d\u0435 \u0432\u0435\u0440\u043d\u0443\u043b \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442 \u043f\u043e \u043d\u043e\u043c\u0435\u0440\u0443 {n}. \u042d\u0442\u043e \u043c\u043e\u0436\u0435\u0442 \u0437\u043d\u0430\u0447\u0438\u0442\u044c, \u0447\u0442\u043e \u043d\u043e\u043c\u0435\u0440 \u043d\u0435 \u043e\u043f\u0443\u0431\u043b\u0438\u043a\u043e\u0432\u0430\u043d, \u0438\u043b\u0438 \u0447\u0442\u043e \u043d\u043e\u043c\u0435\u0440 \u0438\u043b\u0438 \u0432\u0438\u0434 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430 \u0443\u043a\u0430\u0437\u0430\u043d\u044b \u043d\u0435\u0432\u0435\u0440\u043d\u043e. \u042d\u0442\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043d\u0435 \u043c\u043e\u0436\u0435\u0442 \u044d\u0442\u043e \u0440\u0430\u0437\u043b\u0438\u0447\u0438\u0442\u044c.',
+        down: 'EPO Publication Server \u043d\u0435 \u043e\u0442\u0432\u0435\u0442\u0438\u043b, \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043e.',
+        from: '\u041f\u0440\u043e\u0447\u0438\u0442\u0430\u043d\u043e \u0441 EPO Publication Server. \u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442 \u043f\u0440\u0438\u043d\u0430\u0434\u043b\u0435\u0436\u0438\u0442 \u0432\u0435\u0434\u043e\u043c\u0441\u0442\u0432\u0443, \u043d\u0435 \u043d\u0430\u043c.'},
+    };
+    var epx = EPX[document.documentElement.lang] || EPX.en;
     var epCopy = EP[document.documentElement.lang] || EP.en;
     var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p');
     epPanel.id = 'iv-public-patents';
@@ -462,7 +504,76 @@
       epAnchors.push([anchor, link[0], link[1]]);
       item.append(anchor); epLinks.append(item);
     });
-    epPanel.append(epTitle, epIntro, epLinks);
+    /* One number in, the record the office publishes for it out. The box takes a
+       number and nothing else, and the paragraph above still says patents are not
+       searched here, because this cannot search. */
+    var epForm = document.createElement('form');
+    epForm.id = 'iv-patent-form';
+    epForm.noValidate = true;
+    var epLabel = document.createElement('label');
+    epLabel.htmlFor = 'iv-patent-number';
+    epLabel.textContent = epx.label;
+    var epInput = document.createElement('input');
+    epInput.id = 'iv-patent-number';
+    epInput.type = 'text';
+    epInput.autocomplete = 'off';
+    epInput.dir = 'ltr';
+    epInput.placeholder = 'EP4369598A1';
+    var epGo = document.createElement('button');
+    epGo.type = 'submit';
+    epGo.className = 'btn ghost small';
+    epGo.textContent = epx.button;
+    var epHint = document.createElement('p');
+    epHint.className = 'pd-note';
+    epHint.textContent = epx.hint;
+    var epOut = document.createElement('div');
+    epOut.id = 'iv-patent-result';
+    epOut.setAttribute('aria-live', 'polite');
+    epForm.append(epLabel, epInput, epGo, epHint, epOut);
+    epForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var asked = (epInput.value || '').trim();
+      if (!asked) { epInput.focus(); return; }
+      say(epOut, fmt(epx.busy, { n: asked }), 'busy');
+      epGo.disabled = true;
+      post('/api/innovator/patent', { number: asked }).then(function (res) {
+        epGo.disabled = false;
+        var data = (res && res.body) || {};
+        if (data.ok && data.record) {
+          var r = data.record;
+          epOut.replaceChildren();
+          var head = document.createElement('p');
+          head.className = 'iv-patent-head';
+          head.textContent = [r.publication || asked, r.date || ''].filter(Boolean).join(' \u00b7 ');
+          var title = document.createElement('p');
+          title.className = 'rt';
+          title.textContent = r.title || '';
+          var who = document.createElement('p');
+          who.className = 'pd-note';
+          who.textContent = r.applicant ? epx.applicant + ': ' + r.applicant : '';
+          var doc = document.createElement('p');
+          if (data.url) {
+            var link = document.createElement('a');
+            link.href = data.url; link.rel = 'noopener'; link.target = '_blank';
+            link.textContent = epx.open;
+            doc.append(link);
+          }
+          var from = document.createElement('p');
+          from.className = 'pd-note';
+          from.textContent = epx.from;
+          epOut.append(head, title, who, doc, from);
+          return;
+        }
+        var why = data.reason === 'not_a_number' ? epx.bad
+          : (data.reason === 'unreachable' || data.reason === 'rate_limited' || data.reason === 'unreadable') ? epx.down
+            : fmt(epx.none, { n: asked });
+        say(epOut, why, 'warn');
+      }).catch(function () {
+        epGo.disabled = false;
+        say(epOut, epx.down, 'warn');
+      });
+    });
+    epPanel.append(epTitle, epIntro, epLinks, epForm);
     srcEl.before(epPanel);
     /* The query the person typed travels in the URL they click. Their own browser
        opens the register, so nothing here calls a patent register: this is a link,

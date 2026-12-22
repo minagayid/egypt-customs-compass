@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 test('manual patent providers carry the typed query and show no number we did not fetch',()=>{
  const s=read('atlas-pages/innovator.js'),start=s.indexOf('    var EP = {'),end=s.indexOf('    /* end of the public-patents panel */',start);
- const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)},before(node){this.children.push(node)}});
+ const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)},before(node){this.children.push(node)},setAttribute(k,v){this[k]=v},addEventListener(){},replaceChildren(...nodes){this.children=nodes},focus(){}});
  const topic='solar panel cleaning brush',enc=encodeURIComponent(topic);
  const ctx={document:{documentElement:{lang:'ar'},createElement:element},srcEl:element('div')};
  runInNewContext(s.slice(start,end),ctx);
@@ -27,7 +27,7 @@ test('manual patent providers carry the typed query and show no number we did no
 });
 test('before a search the same links open the registers without a query and leak no placeholder',()=>{
  const s=read('atlas-pages/innovator.js'),start=s.indexOf('    var EP = {'),end=s.indexOf('    /* end of the public-patents panel */',start);
- const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)},before(node){this.children.push(node)}});
+ const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)},before(node){this.children.push(node)},setAttribute(k,v){this[k]=v},addEventListener(){},replaceChildren(...nodes){this.children=nodes},focus(){}});
  const ctx={document:{documentElement:{lang:'en'},createElement:element},srcEl:element('div')};
  runInNewContext(s.slice(start,end),ctx);
  ctx.paintPatentLinks('');
