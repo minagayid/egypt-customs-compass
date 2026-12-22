@@ -74,6 +74,17 @@ export async function reviewerPerson(env, request) {
   return { user: who.user, name: who.user.name, tenant: grant.tenant, ids: grant.ids };
 }
 
+/* The account that filed a case, if the request carries one. Cheap: it reads nothing unless
+ * the request already has a HomzDoctor session cookie. */
+export async function caseOwner(env, request) {
+  const cookie = request.headers.get('cookie') || '';
+  if (!cookie.includes('atlas_homzdoctor=')) return null;
+  try {
+    const who = await currentUser(env, request, 'homzdoctor');
+    return who ? who.user : null;
+  } catch { return null; }
+}
+
 /* Cheap check for the routes a reviewer must not use: it reads nothing unless the request
  * already carries a HomzDoctor session cookie. */
 export async function reviewerSignedIn(env, request) {

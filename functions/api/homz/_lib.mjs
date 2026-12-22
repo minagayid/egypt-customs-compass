@@ -186,6 +186,16 @@ export async function getCase(env, id) {
   }
 }
 
+/* Whether a case is bound to the account that filed it. Off by default: an existing case is
+ * a link, and turning this on adds an account-scoped way to read and list without taking the
+ * link away from anyone. Mina turns it on; the code does not decide it. */
+export const ownershipOn = (env) => String((env && env.HOMZ_CASE_OWNERSHIP) || '').toLowerCase() === 'on';
+
+export async function listCasesFor(env, userId) {
+  const all = await listCases(env);
+  return all.filter((record) => record && record.by_user && record.by_user === userId);
+}
+
 export async function listCases(env) {
   const kv = getKV(env);
   const keys = [];

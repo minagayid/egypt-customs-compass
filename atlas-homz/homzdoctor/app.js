@@ -1075,11 +1075,11 @@ $('hd-case').addEventListener('click', (event) => {
    sentence is only swapped in when the server says it keeps cases. */
 const STORE_NOTE = {
   en: {
-    clinic: 'Your answers and photographs are stored on this site\'s server so a clinician can review them, and you can delete the case from your own page at any time.',
+    clinic: 'Your answers and photographs are stored on this site\'s server so a clinician can review them. A case is kept for 120 days and then deleted, and you can delete it from your own page at any time. Anyone holding the case link can open it, so share it only with your clinician.',
     photoClinic: 'Up to two photographs, resized in this browser before they are sent. Do not photograph anything you would not want a clinician to store.',
   },
   ar: {
-    clinic: 'إجاباتك وصورك بتتخزن على سيرفر الموقع علشان الدكتور يراجعها، وتقدر تحذف الحالة من صفحتك في أي وقت.',
+    clinic: 'إجاباتك وصورك بتتخزن على سيرفر الموقع علشان الدكتور يراجعها. الحالة بتتحفظ ١٢٠ يوم وبعدها بتتحذف، وتقدر تحذفها من صفحتك في أي وقت. أي حد معاه لينك الحالة يقدر يفتحها، فابعته لدكتورك بس.',
     photoClinic: 'لحد صورتين، وبتتصغّر في المتصفح قبل ما تتبعت. متصوّرش حاجة مش عايز الدكتور يخزّنها.',
   },
 };

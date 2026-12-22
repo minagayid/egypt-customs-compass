@@ -18,7 +18,7 @@ const DEMO_NOTICE = {
 function demoNotice(lang) {
   return lang === 'ar' ? DEMO_NOTICE.ar : DEMO_NOTICE.en;
 }
-import { reviewerSignedIn } from './clinic/_access.mjs';
+import { caseOwner, reviewerSignedIn } from './clinic/_access.mjs';
 
 // Create a case: validate, interpret the labs, resolve the medicines, store it.
 export async function onRequestPost({ request, env, waitUntil }) {
@@ -30,6 +30,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   try {
     getKV(env);
+    // Who filed it, when the person is signed in. Recording the author is not the same as
+    // enforcing it: HOMZ_CASE_OWNERSHIP decides whether the account is required to read.
+    const owner = await caseOwner(env, request);
     let body = await readJson(request);
     // The landing page has one field. This demonstration reads the age band, the
     // duration and the severity out of the sentence, the same reader the case page
@@ -104,6 +107,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const record = {
       id,
       token_hash: await sha256Hex(token),
+      by_user: owner ? owner.id : null,
       created_at: now,
       updated_at: now,
       revision: 1,
