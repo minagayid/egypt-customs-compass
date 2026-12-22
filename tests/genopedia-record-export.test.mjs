@@ -64,3 +64,28 @@ test('a missing structure is stated in the file rather than left blank', () => {
   assert.match(entry.text, /Deposited structure: none drawn for this record\./);
   assert.match(entry.text, /AlphaFold did not answer/);
 });
+
+test('curated function text travels with its attribution, in the JSON and in the text', () => {
+  const withCurated = {...profile, curated: {
+    function: 'Multifunctional transcription factor.',
+    locations: ['Cytoplasm; Nucleus'],
+    keywords: [{id: 'KW-0001', name: 'Apoptosis'}],
+    source: {name: 'UniProt', licence: 'CC BY 4.0'}
+  }};
+  const entry = buildRecord(withCurated, {});
+  const json = JSON.parse(entry.json);
+  assert.equal(json.curated.function, 'Multifunctional transcription factor.');
+  assert.deepEqual(json.curated.keywords, ['Apoptosis']);
+  assert.match(json.curated.attribution, /UniProt, licensed CC BY 4\.0/);
+  assert.equal(json.sources.curated, 'UniProt, CC BY 4.0');
+  assert.match(entry.text, /What it does — UniProt, CC BY 4\.0, shown as written:/);
+  assert.match(entry.text, /Attribution: Function, location and keywords from UniProt, licensed CC BY 4\.0/);
+});
+
+test('a record with no curated text carries no attribution and no empty heading', () => {
+  const entry = buildRecord(profile, {});
+  const json = JSON.parse(entry.json);
+  assert.equal(json.curated, null);
+  assert.equal(json.sources.curated, null);
+  assert.doesNotMatch(entry.text, /What it does/);
+});

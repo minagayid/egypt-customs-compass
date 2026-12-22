@@ -162,3 +162,12 @@ body.sub .gp-viewer .unreviewed-result .review-label{color:var(--gold)}
 .gp-viewer .export h3{margin:0 0 4px;font-size:1rem}
 .gp-viewer .export-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
 .gp-viewer .export-actions button{flex:1 1 auto;min-height:44px}
+
+/* What the protein does, in UniProt own words. */
+.gp-viewer .curated{border:1px solid #2a4257;border-radius:10px;padding:12px;margin:12px 0}
+.gp-viewer .curated h3{margin:0 0 6px;font-size:1rem}
+.gp-viewer .curated-function{margin:0 0 10px;line-height:1.55}
+.gp-viewer .curated-label{margin:10px 0 4px;font-weight:600;font-size:.9rem}
+.gp-viewer .curated-locations{margin:0;padding-inline-start:18px}
+.gp-viewer .curated-locations li{margin:0 0 4px;font-size:.92rem}
+.gp-viewer .keyword-list{display:flex;flex-wrap:wrap;gap:6px}

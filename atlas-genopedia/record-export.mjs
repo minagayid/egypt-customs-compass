@@ -14,6 +14,22 @@ function clean(value) {
   return typeof value === 'string' ? value : value == null ? '' : String(value);
 }
 
+/* UniProt's curated function and location text travels with its attribution.
+   An export that dropped the attribution would be worse than no export. */
+function curatedBlock(curated) {
+  if (!curated || typeof curated !== 'object') return null;
+  const fn = typeof curated.function === 'string' && curated.function.trim() ? curated.function.trim() : null;
+  const locations = Array.isArray(curated.locations) ? curated.locations.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()) : [];
+  const keywords = Array.isArray(curated.keywords) ? curated.keywords.map(k => clean(k && k.name)).filter(Boolean) : [];
+  if (!fn && !locations.length && !keywords.length) return null;
+  return {
+    function: fn,
+    locations,
+    keywords,
+    attribution: 'Function, location and keywords from UniProt, licensed CC BY 4.0. Shown as written, not paraphrased.'
+  };
+}
+
 /* One record, as the three shapes a person can actually send: a FASTA for a
    sequence tool, a JSON for a script, and a plain text for an email. */
 export function buildRecord(profile, options = {}) {
@@ -77,8 +93,10 @@ export function buildRecord(profile, options = {}) {
       linkedEntries: entries
     },
     transcript: rna,
+    curated: curatedBlock(profile.curated),
     sources: {
       protein: `${UNIPROT}/${id}/entry`,
+      curated: curatedBlock(profile.curated) ? 'UniProt, CC BY 4.0' : null,
       structures: 'RCSB PDB and AlphaFold DB',
       transcript: rna ? 'NCBI RefSeq, joined to Ensembl for the genomic position' : 'NCBI RefSeq'
     },
@@ -103,6 +121,19 @@ export function buildRecord(profile, options = {}) {
   if (facts.length) lines.push(`Length: ${facts.length} aa`);
   if (facts.massDa) lines.push(`Mass: ${facts.massDa} Da`);
   if (sequence) lines.push(`Sequence: ${sequence.length} residues, in the FASTA file beside this one`);
+  const curated = curatedBlock(profile.curated);
+  if (curated) {
+    lines.push('');
+    lines.push('What it does — UniProt, CC BY 4.0, shown as written:');
+    if (curated.function) lines.push(curated.function);
+    if (curated.locations.length) {
+      lines.push('');
+      lines.push('Where it sits:');
+      for (const line of curated.locations) lines.push(`- ${line}`);
+    }
+    if (curated.keywords.length) lines.push('', `Keywords: ${curated.keywords.join(', ')}`);
+    lines.push(`Attribution: ${curated.attribution}`);
+  }
   lines.push('');
   if (pdb) {
     lines.push(`Deposited structure: ${pdb.entry}${pdb.method ? ` (${pdb.method})` : ''}${pdb.resolution ? `, ${pdb.resolution} A` : ''}`);

@@ -430,10 +430,45 @@ function exportPanel(p){
     el('div',{class:'export-actions'},actions),
     status);
 }
+/* What the protein does and where it sits, in UniProt's own words. Shown as
+   written: paraphrasing a curated comment would cost the page exactly what it is
+   for, which is that every sentence traces to a source. Disease association is
+   deliberately absent until it can carry its own evidence. */
+function curatedPanel(p){
+  const c=p.curated;
+  if(!c)return null;
+  const has=c.function||(Array.isArray(c.locations)&&c.locations.length)||(Array.isArray(c.keywords)&&c.keywords.length);
+  if(!has)return null;
+  const parts=[el('h3',{},val('curatedTitle'))];
+  if(!c.function){
+    parts.push(note(val('curatedMissing')));
+  }else{
+    /* The lead is shown; the rest of the curated comment is one tap away rather
+       than a two-screen wall. Nothing is dropped: the toggle says how long the
+       full comment is, and the export always carries all of it. */
+    const text=String(c.function);
+    const cut=text.slice(0,320);
+    const boundary=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('; '));
+    const lead=text.length<=320?text:(boundary>120?text.slice(0,boundary+1):cut);
+    const rest=text.length>lead.length?text.slice(lead.length).trim():'';
+    parts.push(el('p',{class:'curated-function'},lead));
+    if(rest)parts.push(el('details',{class:'curated-full'},el('summary',{},val('curatedFull',{n:num(text.length)})),el('p',{class:'curated-function'},rest)));
+  }
+  if(Array.isArray(c.locations)&&c.locations.length){
+    parts.push(el('p',{class:'curated-label'},val('curatedLocation')));
+    parts.push(el('ul',{class:'curated-locations'},c.locations.map(line=>el('li',{},line))));
+  }
+  if(Array.isArray(c.keywords)&&c.keywords.length){
+    parts.push(el('p',{class:'curated-label'},val('curatedKeywords')));
+    parts.push(el('div',{class:'keyword-list'},c.keywords.map(k=>el('span',{class:'tag'},k.name))));
+  }
+  parts.push(note(val('curatedSource')));
+  return el('section',{class:'curated',id:'curated-panel'},parts);
+}
 function proteinView(p){
   const heading=el('h2',{id:'protein-title',tabindex:'-1'},code(p.name));
   const seq=sequenceDisclosure(p);
-  return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,exportPanel(p),el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`))),seq,
+  return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,exportPanel(p),curatedPanel(p),el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`))),seq,
     p.experimental.status==='ok'||p.predicted.status==='ok'?controls():null,
     el('div',{class:'duo'},experimental(p.experimental),predicted(p.predicted,p.id)),
     p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p.id,{geneId:p.geneId,genes:p.genes}));
