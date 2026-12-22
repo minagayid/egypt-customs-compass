@@ -2949,6 +2949,21 @@
       /* The card below is filled by the lookup itself, so nothing is hidden here: hiding the
          answer card would hide the card the code is about to fill. */
       if (search) search.value = digitsOnly;
+      /* A code with amounts entered is a price, not a lookup. The store card prints the
+         published rate and never the charges, so sending this to lookupStore left the
+         worksheet showing customs values and no duty, and pressing Read it again re-read
+         the same card and printed nothing. The engine prices a code exactly as it prices a
+         sentence, and the value travels with it, so that is the door it goes through. */
+      var codeAmounts = String(mode).toUpperCase() === 'EG' ? askAmounts() : { ok: true, value: {} };
+      if (codeAmounts.ok && (Number(codeAmounts.value.invoice) > 0 || stamp)) {
+        if (repriceGate && repriceGate === stamp) repriceGate = null;
+        if (askBox) askBox.hidden = false;
+        askSay(L('ask_reading', 'Reading it\u2026'), 'reading');
+        var cseq = ++askSeq;
+        var cmarket = marketGen;
+        askPost({ input: digitsOnly, kind: 'code', jurisdiction: mode, value: codeAmounts.value }, cseq, null, cmarket);
+        return;
+      }
       lookupStore(true);
       return;
     }
