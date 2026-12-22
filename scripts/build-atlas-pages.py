@@ -419,7 +419,7 @@ def demo_customs(t, lang):
         <dt>{t['s_total']}</dt><dd><span id="cc-sheet-total">0.00</span> EGP</dd>
         <dt>{t['s_count']}</dt><dd><span id="cc-sheet-count">0</span></dd>
       </dl>
-      <p class="sub" style="margin-top:8px">{t['sheet_note']}</p>
+      <p class="sub" id="cc-sheet-note" style="margin-top:8px">{t['sheet_note']}</p>
       <p class="hint" id="cc-sheet-local">{t['sheet_local']}</p>
       <div class="actions" style="margin-top:12px">
         <button class="btn small" id="cc-sheet-csv" type="button">{t['s_csv']}</button>
@@ -2788,6 +2788,28 @@ for _p in PROJECTS:
 # A charge banded by engine capacity has no field on this page, so the sentence has to
 # say where the fact goes: into the one box, in words. "This line needs a fact" is a
 # dead end when there is nothing to fill, which is what QA hit on a car line.
+# The worksheet's own sentence has to match the state it is printed in. With a value
+# entered and the charges not worked out, "the charges and the total are worked out for
+# Egypt" promises money that is not on the screen, so that state says what is true.
+_SHEET_NOTE_VALUE = {
+    'sheet_note_value': {
+        'en': 'The customs value is entered. The charges and the total need this line priced again: press Read it again.',
+        'ar': 'القيمة الجمركية اتكتبت. الرسوم والإجمالي محتاجين البند ده يتسعّر تاني: اضغط «اقراها» تاني.',
+        'es': 'El valor en aduana ya está introducido. Los derechos y el total necesitan que esta línea se calcule otra vez: pulse Leer de nuevo.',
+        'de': 'Der Zollwert ist eingegeben. Abgaben und Summe brauchen eine neue Berechnung dieser Position: erneut auf Lesen drücken.',
+        'fr': 'La valeur en douane est saisie. Les droits et le total demandent un nouveau calcul de cette ligne : appuyez de nouveau sur Lire.',
+        'ru': 'Таможенная стоимость введена. Пошлины и итог требуют пересчёта этой позиции: нажмите «Прочитать» ещё раз.',
+        'hi': 'सीमा शुल्क मूल्य भर दिया गया है। शुल्क और कुल के लिए इस पंक्ति की दोबारा गणना चाहिए: फिर से पढ़ें दबाएँ।',
+        'zh-hans': '完税价格已填写。税费和总额需要重新计算该税目：请再次点击读取。'},
+}
+for _p in PROJECTS:
+    if _p['key'] != 'customs':
+        continue
+    for _key, _texts in _SHEET_NOTE_VALUE.items():
+        for _lang, _text in _texts.items():
+            _p[_lang]['t'][_key] = _text
+            I18N['customs'].setdefault(_lang, {})[_key] = _text
+
 _CC_HOW_COPY = {
     'comp_needs_cc_how': {
         'en': 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.',

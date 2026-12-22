@@ -2181,6 +2181,8 @@
     }
   }
   function askRender(answer, repricedCode) {
+    /* Money on the screen means the worksheet note has nothing left to promise. */
+    paintSheetNote(!!(answer && answer.estimate && answer.estimate.total_charges != null));
     /* An answer is only printed under the country it was worked out for. If the
        two disagree the page refuses in words instead of showing a number. */
     var answered = String((answer && answer.jurisdiction) || '').toUpperCase();
@@ -3145,6 +3147,9 @@
           ? 'القيم اتغيّرت. اضغط «اقراها» تاني عشان البند ده يتسعّر.'
           : 'The amounts changed. Press Read it again to price this line.', 'warn');
       }
+      /* The sentence at the value boxes says the same thing, because that is where the
+         reader is looking when they type an amount. */
+      paintSheetNote(false);
       return;
     }
     var code = String(selected.code || '');
@@ -3160,6 +3165,26 @@
     // row while the server works out the new estimate for this same line.
     repriceTimer = setTimeout(function () { askSubmit(code, stamp); }, 500);
   }
+  /* The worksheet's sentence under the value boxes. It promised "the charges and the
+     total are worked out for Egypt" in every state, including the one where a value had
+     just been typed and the charges had not been worked out at all, so a reader saw a
+     promise of money over a sheet of customs values. It now says which state it is in:
+     priced (nothing to say, the money is above), a value entered but the line not priced
+     (press Read it again), or no value yet (the original sentence). */
+  var sheetNoteEl = document.getElementById('cc-sheet-note');
+  function paintSheetNote(priced) {
+    if (!sheetNoteEl) return;
+    if (priced) { sheetNoteEl.hidden = true; return; }
+    sheetNoteEl.hidden = false;
+    var entered = false;
+    try {
+      var amounts = askAmounts();
+      entered = !!(amounts && amounts.ok && Number(amounts.value && amounts.value.invoice) > 0);
+    } catch (e) { entered = false; }
+    sheetNoteEl.textContent = entered
+      ? L('sheet_note_value', 'The customs value is entered. The charges and the total need this line priced again: press Read it again.')
+      : L('sheet_note', 'Customs value only. The charges and the total are worked out for Egypt; other countries show published rates and no money.');
+  }
   ['cc-inv', 'cc-frt', 'cc-ins', 'cc-cur'].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
@@ -3172,6 +3197,7 @@
      product" is the page answering a question nobody asked. */
   var searchFromAnswer = false;
   function clearLine() {
+    paintSheetNote(false);
     repriceGate = null;
     clearTimeout(repriceTimer);
     selected = null;
