@@ -982,7 +982,7 @@ def nav_items(lang):
     items.append((pre + '/sources/', NAV[lang]['sources'], None))
     return items
 
-def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, langs=None):
+def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, langs=None, footer_extra=''):
     t = NAV[lang]
     dir_ = 'rtl' if lang == 'ar' else 'ltr'
     nav = ''
@@ -1067,7 +1067,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
     <li><a href="{pref(lang)}/">{t['projects']}</a></li>
     {foot_links}
   </ul>
-  <p class="fine">{FOOTER[lang]}</p>
+  <p class="fine">{FOOTER[lang]}{footer_extra}</p>
 </div></footer>
 </body></html>'''
 
@@ -1842,8 +1842,11 @@ def project_page(lang, p):
 <script type="application/json" id="i18n">{i18n}</script>
 {page_script}'''
     title = f"{d['name']} · Atlas Workbench"
+    # Only the customs page calls the vision model, so only it carries the mark its licence asks
+    # for; putting it in the shared footer would claim the other pages use a model they do not.
+    footer_extra = LLAMA_NOTE[lang] if p['key'] == 'customs' else ''
     return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/',
-                  extra_head=head_extra)
+                  extra_head=head_extra, footer_extra=footer_extra)
 
 # The fixture behind the accuracy figures, said on the page rather than only in a report. A number
 # nobody can reproduce is a claim; the titles are public supplier product names, so there is no
@@ -1857,6 +1860,22 @@ BENCH_NOTE = {
  'ru': 'Показатели точности на этой странице измерены на наборе, который может скачать каждый: <a href="/data/customs/benchmark/supplier-titles.jsonl">208 реальных названий товаров от поставщиков</a>, каждое с кодом, который поставщик печатает на своей странице, и <a href="/data/customs/benchmark/rejected.json">25 отброшенных названий</a> с причиной по каждому. Число — доля этих названий, где строка, напечатанная в тарифе, появляется в ответе или в предложенном списке; <code>node scripts/customs-benchmark.mjs</code> в репозитории воспроизводит его.',
  'hi': 'इस पृष्ठ की सटीकता के आँकड़े ऐसे सेट पर नापे गए हैं जिसे कोई भी डाउनलोड कर सकता है: <a href="/data/customs/benchmark/supplier-titles.jsonl">आपूर्तिकर्ताओं के 208 असली उत्पाद शीर्षक</a>, हर एक के साथ वह कोड जो आपूर्तिकर्ता अपने पृष्ठ पर छापता है, और <a href="/data/customs/benchmark/rejected.json">25 छोड़े गए शीर्षक</a> हर एक के कारण के साथ। संख्या उन शीर्षकों का हिस्सा है जिनमें टैरिफ़ की छपी पंक्ति उत्तर में या दी गई सूची में आती है; रिपॉज़िटरी में <code>node scripts/customs-benchmark.mjs</code> इसे दोबारा नापता है।',
  'zh-hans': '本页的准确率数字建立在一份任何人都能下载的样本上：<a href="/data/customs/benchmark/supplier-titles.jsonl">208 条真实的供应商产品标题</a>，每条都附有供应商在自己页面上标明的编码，以及 <a href="/data/customs/benchmark/rejected.json">25 条被剔除的标题</a>及各自原因。这个数字是这些标题中，税则所印条目出现在答案或候选列表里的比例；仓库中的 <code>node scripts/customs-benchmark.mjs</code> 可以复现它。',
+}
+
+# The photo reader on the customs page calls Llama 3.2 through Workers AI, and the Llama 3.2
+# Community License asks for the mark "Built with Llama" wherever a service that uses the model is
+# offered. The mark is Meta's and stays in English in every language, exactly as written; the
+# sentence beside it is in the reader's own language and says what the mark refers to. It sits in
+# the footer notice, with the other notices, rather than in a line of its own.
+LLAMA_NOTE = {
+ 'en': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. The photo reader on this page runs Llama 3.2, a model by Meta, and this is the attribution its licence asks for.',
+ 'ar': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. قارئ الصور في الصفحة دي بيشتغل على Llama 3.2، موديل من ميتا، والسطر ده هو الإسناد اللي رخصته بتطلبه.',
+ 'de': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. Der Fotoleser auf dieser Seite läuft mit Llama 3.2, einem Modell von Meta; das ist die Namensnennung, die seine Lizenz verlangt.',
+ 'es': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. el lector de fotos de esta página funciona con Llama 3.2, un modelo de Meta, y esta es la atribución que exige su licencia.',
+ 'fr': ' <span class="llama-mark">Built with Llama</span> : le lecteur de photos de cette page fonctionne avec Llama 3.2, un modèle de Meta, et c’est la mention que sa licence exige.',
+ 'hi': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. इस पृष्ठ का फ़ोटो पढ़ने वाला हिस्सा Llama 3.2 पर चलता है, जो Meta का मॉडल है, और यह उसके लाइसेंस की माँगी हुई श्रेय-सूचना है।',
+ 'ru': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. распознавание фото на этой странице работает на Llama 3.2, модели Meta, и это указание авторства, которого требует её лицензия.',
+ 'zh-hans': ' <span class="llama-mark" dir="ltr">Built with Llama</span>. 本页的照片识别使用 Meta 的 Llama 3.2 模型，这行文字即其许可证要求的署名。',
 }
 
 # ---------------------------------------------------------------- sources page
