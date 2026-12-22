@@ -35,20 +35,58 @@ and changing it is a clinical decision, not a code decision.
 
 ## Creating the account when he is ready
 
-Two commands, both owner-run, and the account does not exist until the first one is given a
-name and an address:
+Four steps, all owner-run, in this order. The account does not exist until step 1 is given a name
+and an address, and it is not ready until step 3 has checked the pair.
+
+**1. Create the account.**
 
 ```
 ATLAS_ACCOUNT_PASSWORD='...' node scripts/account-create.mjs \
   --email <his address> --name "<his name>" --org "HomzDoctor review" --tenant homzdoctor
+```
 
+**2. Give it the reviewer role.** This changes the membership from `member` to `reviewer`. It
+touches no password and no session he already has.
+
+```
 node scripts/account-set-role.mjs --email <his address> --tenant homzdoctor --role reviewer --apply
 ```
 
-The first creates the account and its HomzDoctor membership; the second changes that
-membership's role from `member` to `reviewer`. Neither touches a password or a session he
-already has. Then his email goes into `HOMZ_CLINIC_GRANTS` with the case ids he may review, and
-the deployment is redeployed with that value.
+**3. Derive the grant from the account id, and check the pair.** A review records the signed-in
+account's id, so the grant's `clinicianId` has to be that same id. Read it out of the store; do
+not type it. The script prints the whole `HOMZ_CLINIC_GRANTS` value with the entry merged in, and
+checks the value before printing it:
+
+```
+CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_NAMESPACE=... CLOUDFLARE_API_TOKEN=... \
+  node scripts/homz-reviewer-grant.mjs derive --email <his address> \
+    --tenant <the clinic's tenant> --cases <case-id>,<case-id> [--current current-grants.json]
+```
+
+`--current` takes the value already deployed so the other entries survive the merge; without it
+the output is a value with his entry alone. The last two lines are the account id, the membership
+role, the check, and the value to deploy.
+
+**4. Deploy, then check the value that was deployed.** The check in step 3 covers the value the
+script printed. This one covers the value that actually left the machine:
+
+```
+node scripts/homz-reviewer-grant.mjs check --email <his address> --value <the deployed value>
+```
+
+Exit code 0 and `the grant names this account` means the pair matches. Anything else names the
+half that is wrong:
+
+| code | what it means |
+| --- | --- |
+| `id_mismatch` | the grant names a different `clinicianId` from the account id. He would sign in and then be refused as a reviewer, which reads as a broken account. |
+| `no_entry` | no grant entry for his address, so the reviewer route answers `401 not_reviewer`. |
+| `value_invalid` | the value would be rejected as a whole, so every clinic and reviewer grant in it stops working, not only his. |
+
+The runtime does not compare the two ids on each request, and should not: clinic grants written
+before accounts existed carry a doctor's slug rather than an account id, and comparing would
+refuse them. That is why the check is a setup step. Both shapes are accepted by the store's
+validation: an account id (a UUID), and the older slug.
 
 ## What is recorded
 

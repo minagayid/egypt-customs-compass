@@ -29,7 +29,10 @@ function store(entries = []) {
 function caseRecord(reference, demo) {
   return {
     reference, tenant: 'dentaloop', lab_slug: LAB, lab_name: 'Reference lab', lab_kind: 'reference',
-    created_at: '2026-12-21T08:00:00.000Z', status: 'submitted', by_user: null,
+    created_at: '2026-12-21T08:00:00.000Z', status: 'submitted', by_user: 'user-1',
+    // A case with no author is unclaimed and appears in no queue; this fixture is a real
+    // clinic's case, so it carries its author and its state.
+    state: demo ? 'demo' : 'open',
     order: {dentist: 'Test', practice: 'Test practice', case_teeth: [36], material: 'zirconia', shade: 'A2', due: '2026-12-28', urgency: 'routine', units: [{fdi: 36}]},
     versions: [{n: 1, at: '2026-12-21T08:00:00.000Z', by: 'Test', moved: [], teeth: [36], units: 1}],
     demo, scan: {name: 'scan.stl', bytes: 10, sha256: 'x', stored: true},

@@ -14,7 +14,7 @@ export function clinicGrants(raw) {
     for (const g of value.grants) {
       const {email,clinicianId,tenant,cases}=g || {};
       if (typeof email!=='string'||!EMAIL.test(email)||email!==email.toLowerCase()||
-          typeof clinicianId!=='string'||!ID.test(clinicianId)||
+          typeof clinicianId!=='string'||!(ID.test(clinicianId)||UUID.test(clinicianId))||
           typeof tenant!=='string'||!TENANT.test(tenant)||
           !Array.isArray(cases)||cases.length>25||
           emailSeen.has(email)||idSeen.has(clinicianId)) return null;
@@ -53,7 +53,13 @@ export function clinicianCaseView(record) {
 }
 
 
-/* ---------------------------------------------------------------- reviewer */
+/* `clinicianId` is the account id of the person the grant is for, because that is the id a
+ * review records: a reviewer signs in as an account, and the decision carries that account's id.
+ * An account id is a UUID, so the shape check accepts one; a shorter slug is still accepted for
+ * entries written before accounts existed. Getting this wrong does not fail narrowly: the whole
+ * value is rejected, and every clinic and reviewer grant in it stops working.
+ *
+ * ---------------------------------------------------------------- reviewer */
 
 /* A reviewer is two things at once, and both are required:
  *

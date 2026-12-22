@@ -274,26 +274,21 @@ export async function queueFor(slug, token, env, opts = {}) {
   const lab = found.lab;
   if (await sha256Hex(parsed.secret) !== lab.token_hash) return { ok: false, code: 'bad_token', message: 'That claim link does not open this queue.' };
 
-  /* A queue shows open cases by default. `state=demo`, `junk` or `archived` shows that one
-     state, and `state=all` shows every state except unclaimed: an unclaimed case is nobody's
-     yet and must never appear as work a lab could take. */
-  const show = String(wanted || 'open').toLowerCase();
-  const allowed = show === 'all' ? STATES.filter((x) => x !== 'unclaimed') : (LAB_SETTABLE.includes(show) ? [show] : ['open']);
+  /* What this queue shows. `state` names one state; `all` means every state except
+     unclaimed, which belongs to nobody; `demo=1` is the older way of asking for demos and
+     still works. With neither, a queue shows open work, and a demonstration case is not a
+     lab job: it stays in the store, with its scan and its reference, and it never appears in
+     the queue a clinic or a lab opens. */
+  const show = String((opts && opts.state) || (opts && opts.includeDemo ? 'all' : '')).toLowerCase();
+  const allowed = show === 'all'
+    ? STATES.filter((x) => x !== 'unclaimed')
+    : (LAB_SETTABLE.includes(show) ? [show] : ['open']);
   const list = await kv.list({ prefix: tenantKey(parsed.tenant, 'case', clean + ':') });
   const cases = [];
   for (const key of list.keys || []) {
     const got = await kv.get(key.name);
     if (!got) continue;
     const c = JSON.parse(got);
-    /* What this queue shows. `state` names one state; `all` means every state except
-       unclaimed, which belongs to nobody; `demo=1` is the older way of asking for demos and
-       still works. With neither, a queue shows open work, and a demonstration case is not a
-       lab job: it stays in the store, with its scan and its reference, and it never appears in
-       the queue a clinic or a lab opens. */
-    const show = String((opts && opts.state) || (opts && opts.includeDemo ? 'demo' : '')).toLowerCase();
-    const allowed = show === 'all'
-      ? STATES.filter((x) => x !== 'unclaimed')
-      : (LAB_SETTABLE.includes(show) ? [show] : ['open']);
     if (!allowed.includes(stateOf(c))) continue;
     cases.push({
       reference: c.reference, created_at: c.created_at, status: c.status, lab_kind: c.lab_kind,
