@@ -890,7 +890,7 @@ I18N['innovator'].update(dict(tk_no_model='模型未绑定到此次部署，因�
 
 I18N['innovator'].update(dict(cc_img_placeholder='免费图像服务返回的是限额提示而不是图片，所以这里保留标注示意图。请一分钟后再试。'))
 
-I18N['innovator'].update(dict(none_but_failed='没有返回任何记录，且有 {n} 个来源没有响应：{list}。这并不表示不存在相关内容。', reason_rate_limited='免费每日额度已用完', reason_rate_limited_until='免费每日额度已用完，{t} 恢复', reason_rate_limited_until_day='免费每日额度已用完，{d} {t} 恢复', reason_shared_pool='共享的免费额度已用尽，且未说明何时恢复', reason_timeout='响应太慢', reason_upstream='返回了错误', reason_request='无法连接', iv_relevance='有 {n} 条记录被略去，因为它们包含的关键词太少；显示的内容回答的是您的问题。', reason_unknown='没有响应', cc_model_failed_named='{p} 没有写出概念，因此没有显示内容。请再试一次，或阅读上方通知中它的回复。', cc_model_unknown='模型'))
+I18N['innovator'].update(dict(none_but_failed='没有返回任何记录，且有 {n} 个来源没有响应：{list}。这并不表示不存在相关内容。', reason_rate_limited='免费每日额度已用完', reason_shared_pool='共享的免费额度已用尽，且未说明何时恢复', reason_timeout='响应太慢', reason_upstream='返回了错误', reason_request='无法连接', iv_relevance='有 {n} 条记录被略去，因为它们包含的关键词太少；显示的内容回答的是您的问题。', reason_unknown='没有响应', cc_model_failed_named='{p} 没有写出概念，因此没有显示内容。请再试一次，或阅读上方通知中它的回复。', cc_model_unknown='模型'))
 
 I18N['innovator'].update(dict(tk_clear='清空', tk_cleared='已清空。请用你自己的话重新开始。'))
 
@@ -948,3 +948,7 @@ I18N['innovator'].update(dict(
     iv_window_two='被排除的记录：{n}（它们的日期在您选择的日期之外）。',
     iv_window_zero='被排除的记录：{n}（它们的日期在您选择的日期之外）。',
     none_but_failed='没有返回任何记录，这些来源没有回答：{list}。这并不表示什么都不存在。'))
+
+I18N['innovator'].update(dict(
+    reason_rate_limited='受共享无密钥配额限制；能回答时会回来',
+    iv_pool_note='{name} 受共享的无密钥配额限制，所以它现在的结果缺失。本页显示的内容来自已回答的来源，{name} 能回答时会回来。'))

@@ -890,7 +890,7 @@ I18N['innovator'].update(dict(tk_no_model='Le modèle n’est pas lié à ce dé
 
 I18N['innovator'].update(dict(cc_img_placeholder='Le service d’images gratuit a répondu par un avis de limite au lieu d’une image, donc celle-ci garde le schéma légendé. Réessayez dans une minute.'))
 
-I18N['innovator'].update(dict(none_but_failed='Aucune notice n’est revenue, et {n} des sources n’ont pas répondu : {list}. Cela ne veut pas dire que rien n’existe.', reason_rate_limited='quota quotidien gratuit épuisé', reason_rate_limited_until='quota quotidien gratuit épuisé jusqu’à {t}', reason_rate_limited_until_day='quota quotidien gratuit épuisé jusqu’au {d} à {t}', reason_shared_pool='son quota gratuit partagé est épuisé ; il ne dit pas quand il se recharge', reason_timeout='trop lente pour répondre', reason_upstream='a répondu par une erreur', reason_request='injoignable', iv_relevance='{n} notices ont été écartées parce qu’elles reprenaient trop peu de vos mots ; ce qui reste répond à votre question.', reason_unknown='pas de réponse', cc_model_failed_named='{p} n’a pas écrit les concepts, rien n’a été affiché. Réessayez ou lisez sa réponse dans l’avis ci-dessus.', cc_model_unknown='le modèle'))
+I18N['innovator'].update(dict(none_but_failed='Aucune notice n’est revenue, et {n} des sources n’ont pas répondu : {list}. Cela ne veut pas dire que rien n’existe.', reason_rate_limited='quota quotidien gratuit épuisé', reason_shared_pool='son quota gratuit partagé est épuisé ; il ne dit pas quand il se recharge', reason_timeout='trop lente pour répondre', reason_upstream='a répondu par une erreur', reason_request='injoignable', iv_relevance='{n} notices ont été écartées parce qu’elles reprenaient trop peu de vos mots ; ce qui reste répond à votre question.', reason_unknown='pas de réponse', cc_model_failed_named='{p} n’a pas écrit les concepts, rien n’a été affiché. Réessayez ou lisez sa réponse dans l’avis ci-dessus.', cc_model_unknown='le modèle'))
 
 I18N['innovator'].update(dict(tk_clear='Effacer', tk_cleared='Effacé. Reprenez avec vos propres mots.'))
 
@@ -948,3 +948,7 @@ I18N['innovator'].update(dict(
     iv_window_two='{n} notices ont été écartées parce que leur date sort des dates choisies.',
     iv_window_zero='{n} notices ont été écartées parce que leur date sort des dates choisies.',
     none_but_failed='Aucune notice n’est revenue, et ces sources n’ont pas répondu : {list}. Cela ne veut pas dire que rien n’existe.'))
+
+I18N['innovator'].update(dict(
+    reason_rate_limited='bridé par le quota partagé sans clé ; il répond quand il peut',
+    iv_pool_note='{name} est bridé par le quota partagé sans clé, donc ses résultats manquent pour le moment. Ce que montre cette page vient des sources qui ont répondu, et {name} répond quand il peut.'))

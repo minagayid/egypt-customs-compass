@@ -286,7 +286,11 @@
   }
 
   var REASON_TEXT = {
-    reason_rate_limited: 'out of its free daily budget',
+    /* Not a budget with a reset we can promise: the keyless pool belongs to the
+       network, and on 22 December it was empty again within twenty minutes of the
+       reset it named. A countdown that keeps slipping teaches a reader not to
+       trust the page, so the sentence says what the pool is and stops there. */
+    reason_rate_limited: 'rate-limited on the shared keyless pool; it returns when it can',
     /* A shared pool with no reset time is not a daily budget: telling a reader to
        come back tomorrow promises something the source never said. */
     reason_shared_pool: 'its shared free pool is exhausted; it does not say when it refills',
@@ -299,34 +303,8 @@
     reason_blocked: 'refused automated queries',
     reason_not_configured: 'not configured on this deployment',
   };
-  /* A spent budget is a state; a time is something a reader can wait for. When the
-     source says when it will answer again, that clock time is shown in the
-     reader's own local time, next to the reason. */
-  /* The clock has to say which day it means. A budget that comes back at 13:50
-     tomorrow, printed as "until 13:50" at seven in the evening, reads as a time
-     that has already passed. */
-  function resetClock(seconds) {
-    var n = Number(seconds);
-    if (!isFinite(n) || n <= 0) return null;
-    var now = new Date();
-    var at = new Date(now.getTime() + n * 1000);
-    try {
-      var time = at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      var sameDay = at.getFullYear() === now.getFullYear() && at.getMonth() === now.getMonth() && at.getDate() === now.getDate();
-      var day = sameDay ? '' : at.toLocaleDateString([], { month: 'short', day: 'numeric' });
-      return { time: time, day: day };
-    } catch (e) { return null; }
-  }
   function reasonText(source) {
     var reason = source && typeof source === 'object' ? source.reason : source;
-    var clock = source && typeof source === 'object' ? resetClock(source.resetInSeconds) : null;
-    if (clock && reason === 'rate_limited') {
-      if (clock.day) {
-        return fmt(L('reason_rate_limited_until_day', 'out of its free daily budget until {t} on {d}'),
-          { t: clock.time, d: clock.day });
-      }
-      return fmt(L('reason_rate_limited_until', 'out of its free daily budget until {t}'), { t: clock.time });
-    }
     var key = 'reason_' + String(reason || 'unknown');
     if (REASON_TEXT[key]) return L(key, REASON_TEXT[key]);
     return reason ? String(reason).replace(/_/g, ' ') : L('reason_unknown', 'no answer');
@@ -347,6 +325,14 @@
       return '<li data-state="error"><strong>' + esc(s.name) + '</strong> · ' +
         esc(fmt(L('src_failed', 'did not answer ({s})'), { s: reasonText(s) })) + '</li>';
     });
+    /* A source rate-limited on a shared pool is not a source with nothing in it,
+       and the reader should know where the results on the page did come from. */
+    var limited = sources.filter(function (s) { return s.reason === 'rate_limited'; });
+    if (limited.length) {
+      lines.push('<li data-state="note">' + esc(fmt(L('iv_pool_note',
+        '{name} is rate-limited on the shared keyless pool, so its results are missing right now. What this page shows comes from the sources that answered, and {name} returns when it can.'),
+        { name: limited.map(function (s) { return s.name; }).join(', ') })) + '</li>');
+    }
     if (conflictingDateDropped > 0) {
       lines.push('<li data-state="note">' + esc(fmt(L('iv_date_conflicts', 'Excluded because sources disagree on the date: {n}.'), { n: num(conflictingDateDropped) })) + '</li>');
     }
