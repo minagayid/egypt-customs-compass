@@ -19,6 +19,16 @@
 
   const lang = (document.documentElement.lang || 'en').toLowerCase();
   const ar = lang.startsWith('ar');
+  if (status.parentNode && typeof document.createElement === 'function') {
+    const labLink = document.createElement('a');
+    const loc = ['ar','es','de','fr','ru','hi','zh-hans'].includes(lang) ? '/' + lang : '';
+    labLink.href = loc + '/homzdoctor/model-lab/';
+    labLink.textContent = ({en:'AI lab: fixed fictional cases only',ar:'مختبر AI: حالات وهمية ثابتة فقط',es:'Laboratorio IA: casos ficticios',de:'KI-Labor: fiktive Fälle',fr:'Laboratoire IA : cas fictifs',ru:'Лаборатория ИИ: вымышленные случаи',hi:'AI प्रयोगशाला: काल्पनिक मामले','zh-hans':'AI 实验室：仅虚构病例'})[lang] || 'AI lab: fictional cases';
+    labLink.className = 'textlink';
+    const line = document.createElement('p'); line.className = 'sub'; line.append(labLink);
+    status.parentNode.insertBefore(line,status);
+  }
+
   // The case service writes in English and Arabic. A reader of the other six
   // languages gets the case, and one line saying which language it is in: a page
   // that silently answers in a language you did not ask for reads as a bug.
@@ -141,35 +151,6 @@
       say(data.notice || (ar ? 'الحالة جاهزة تحت.' : 'The case is below.'));
       out.scrollIntoView({ block: 'start', behavior: 'smooth' });
 
-      // The model, on a demonstration deployment, with nothing kept. The case above is built in
-      // memory and has no id, so the clinical check cannot write its reading back onto it; this
-      // route reads the same case and returns the reading, and the page shows it. Nothing about
-      // the person is stored — the only thing written anywhere is a daily count.
-      if (data.demo) {
-        const ask = async function () {
-          const reading = await fetch('/api/homz/demo-assess', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ lang: ar ? 'ar' : 'en', intake: { story: story, age: age && age.value ? age.value : '', duration: dur && dur.value ? dur.value : '', severity: sev && sev.dataset.touched ? Number(sev.value) : null } }),
-          });
-          return { ok: reading.ok, status: reading.status, body: await reading.json().catch(function () { return {}; }) };
-        };
-        say(ar ? 'بيقرا الحالة…' : 'Reading the case…');
-        const result = await ask().catch(function () { return { ok: false, status: 0, body: {} }; });
-        if (result.ok && result.body.assessment) {
-          data.case.assessment = result.body.assessment;
-          // Only a disposition that carries its sentence replaces the one on screen: a
-          // partial object here would leave the case with a level and no reason.
-          if (result.body.disposition && result.body.disposition.reason) data.case.disposition = result.body.disposition;
-          out.innerHTML = line + renderCase(data.case, { patient: true, canAssess: false, aiConfigured: true });
-          say(result.body.notice || data.notice || '');
-        } else if (result.status === 429) {
-          say(ar ? 'العرض التجريبي خلّص قراءات الموديل بتاعت النهاردة. الحالة فوق زي ما هي، ومفيش حاجة اتخزنت.' : 'The demonstration has used its model readings for today. The case above stands as it is, and nothing was stored.');
-        } else {
-          // A check that did not run is said plainly, and the case stays on the page.
-          say(ar ? 'قراءة الموديل ما تمتش، والحالة فوق زي ما هي. مفيش حاجة اتخزنت.' : 'The model reading did not finish, and the case above stands as it is. Nothing was stored.');
-        }
-      }
     } catch (error) {
       const aborted = error && error.name === 'AbortError';
       say(aborted
