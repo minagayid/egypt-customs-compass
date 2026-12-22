@@ -1,5 +1,5 @@
 {
- "count": 1078,
+ "count": 1081,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -329,6 +329,7 @@
   "every language must carry the same form, or the id parity check fails": "routine",
   "every language page is balanced enough to render the same structure": "routine",
   "every language the page is built in carries the line": "routine",
+  "every name defined in both pages is explained in the note": "routine",
   "every phrase in the table is silent when it is denied": "routine",
   "every request still reached the model": "routine",
   "every row says what it is, and the pharmacy line appears when one was left out": "routine",
@@ -671,6 +672,8 @@
   "the model was called past the cap": "routine",
   "the model was not called exactly once": "routine",
   "the model was still called once": "routine",
+  "the note documents names the two files no longer share": "routine",
+  "the note does not describe names that are no longer shared": "routine",
   "the notice exists in both languages and is chosen by the page language": "routine",
   "the notice is not the lede any more": "routine",
   "the notice is not the page summary any more": "routine",
