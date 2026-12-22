@@ -73,3 +73,26 @@ assert.equal(f.components[0].status, 'needs_input');
 assert.equal(f.components[0].amount, null);
 
 console.log('engine capacity: read from the sentence, banded from the line, priced on the stated base');
+
+/* The page must not ask for a capacity the sentence already carried, and the headline
+   must read the band rather than the four bands. Both come from the answer saying what
+   it read, before any value is given. */
+const { buildAnswer } = await import('../lib/customs/estimate.mjs');
+const bare = buildAnswer({
+  line: { code: '8702200010', ar: 'x', effective_from: '2026-12-17', components: rows },
+  values: {}, classification: { status: 'single' }, read: { kind: 'text' },
+  jurisdiction: 'EG', engineCapacityCc: 1600,
+});
+assert.equal(bare.engine_capacity_cc, 1600, 'the answer says what capacity it read');
+const fixedPart = (bare.rates.parts || []).find((p) => p.component === 'fixed_charge');
+assert.ok(fixedPart, 'the line carries a fixed charge');
+assert.equal(fixedPart.percent, 1, 'the headline reads the band, not the bracket list');
+assert.ok(String(fixedPart.rate_text).includes('over 1330 to 1630 cc'), 'and says which band');
+const noCc = buildAnswer({
+  line: { code: '8702200010', ar: 'x', effective_from: '2026-12-17', components: rows },
+  values: {}, classification: { status: 'single' }, read: { kind: 'text' }, jurisdiction: 'EG',
+});
+assert.equal(noCc.engine_capacity_cc, null);
+const noCcPart = (noCc.rates.parts || []).find((p) => p.component === 'fixed_charge');
+assert.equal(noCcPart.percent, null, 'without a capacity no band is picked');
+assert.ok(String(noCcPart.rate_text).includes('by engine capacity'), 'the bands stay as printed');

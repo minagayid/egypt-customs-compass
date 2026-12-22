@@ -1645,6 +1645,9 @@
       /* The store names the fact it wants as a key; the reader gets words. A charge
          banded by engine capacity is the case where the words have to say where to
          put it, because this page has no field for it and the box takes a sentence. */
+      /* This card is the code path: a code alone says nothing about an engine, so the
+         ask belongs here. The sentence path decides for itself whether it already has
+         the capacity (see the missing list in classifySheet). */
       var ccNeed = built.needs.indexOf('engine_capacity_cc') !== -1;
       var others = built.needs.filter(function (k) { return k !== 'engine_capacity_cc'; }).map(inputWords);
       note.textContent = ccNeed
@@ -2730,29 +2733,29 @@
     /* A missing fact is named in the words the reader can act on. "engine_capacity_cc"
        is the store's key, not a sentence, and a charge banded by engine capacity has no
        field on this page to fill: the box takes it in words, so the list says so. */
+    /* A capacity the sentence already carried is not missing, so the list must not
+       ask for it. Only a line where nothing said how big the engine is gets the ask. */
+    var ccRead = Number(answer.engine_capacity_cc) > 0;
     function needWords(k) {
-      return k === 'engine_capacity_cc'
-        ? L('comp_needs_cc_how', 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.')
-        : inputWords(k);
+      if (k !== 'engine_capacity_cc') return inputWords(k);
+      return ccRead ? null : L('comp_needs_cc_how', 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.');
     }
     ((answer.estimate && answer.estimate.components) || []).forEach(function (c) {
       (c.requires_input || []).forEach(function (k) {
         var w = needWords(k);
-        if (needs.indexOf(w) === -1) needs.push(w);
+        if (w && needs.indexOf(w) === -1) needs.push(w);
       });
       if (c.needs) {
-        var w2 = /engine capacity|engine size/i.test(String(c.needs))
-          ? L('comp_needs_cc_how', 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.')
-          : String(c.needs);
-        if (needs.indexOf(w2) === -1) needs.push(w2);
+        var w2 = /engine capacity|engine size/i.test(String(c.needs)) ? needWords('engine_capacity_cc') : String(c.needs);
+        if (w2 && needs.indexOf(w2) === -1) needs.push(w2);
       }
     });
     parts.forEach(function (p) {
       if (p.percent != null || !p.rate_text) return;
       var w = p.needs && /engine capacity|engine size/i.test(String(p.needs))
-        ? L('comp_needs_cc_how', 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.')
+        ? needWords('engine_capacity_cc')
         : (p.needs || p.rate_text);
-      if (needs.indexOf(w) === -1) needs.push(w);
+      if (w && needs.indexOf(w) === -1) needs.push(w);
     });
     rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_missing', 'What is still missing')) + '</h5>' +
       (missing.length || needs.length
