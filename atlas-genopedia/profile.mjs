@@ -1,7 +1,7 @@
 import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
 import {buildRecord} from './record-export.mjs';
-import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex} from './sequence.mjs';
+import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex,proteinProperties} from './sequence.mjs';
 /* The predicted structure is drawn as a tube you can turn, in WebGL. When the
    device has no WebGL the flat plot below stays, so nothing is ever blank. */
 import {available as webglAvailable,mount as mountStructure,mountTranscript} from './structure3d.mjs';
@@ -479,13 +479,50 @@ function curatedPanel(p){
   parts.push(note(val('curatedSource')));
   return el('section',{class:'curated',id:'curated-panel'},parts);
 }
+/* Natural variants, in UniProt's own words. A record can list more than a
+   thousand, so the count is always printed and the list is a stated first page
+   rather than a silent cut. */
+function variantsPanel(v){
+  if(!v||typeof v!=='object')return null;
+  const title=val('variantsTitle');
+  if(v.status==='unavailable')return el('section',{class:'variants',id:'variants-panel'},el('h3',{},title),note(val('variantsUnavailable')));
+  if(v.status==='none')return el('section',{class:'variants',id:'variants-panel'},el('h3',{},title),note(val('variantsNone')));
+  const shown=Array.isArray(v.shown)?v.shown:[];
+  if(!shown.length)return null;
+  const change=x=>x.from.length===1&&x.to.length===1?`${x.from}${x.pos}${x.to}`:`${x.from}${x.pos}→${x.to}`;
+  const seen=new Set();
+  const rows=shown.map(x=>{
+    const ids=[];
+    for(const i of Array.isArray(x.ids)?x.ids:[]){
+      const label=`${i.db}:${i.id}`;
+      if(seen.has(label))continue;
+      seen.add(label);
+      ids.push(ids.length?el('span',{class:'variant-sep'},' · '):null,code(label));
+    }
+    return el('li',{class:'variant'},code(change(x)),' ',
+      x.significance?el('span',{class:'variant-significance'},x.significance):null,
+      ids.length?el('span',{class:'variant-ids'},ids):null);
+  });
+  /* Forty entries would push everything else off the screen, so the list is a
+     disclosure that states its own length; the lead and the count stay visible. */
+  return el('section',{class:'variants',id:'variants-panel'},el('h3',{},title),
+    note(val('variantsLead',{total:num(v.total),shown:num(shown.length)}),'muted'),
+    el('details',{class:'variant-list'},el('summary',{},val('variantsOpen',{shown:num(shown.length)})),el('ul',{},rows)),
+    note(val('variantsNote')),
+    sourceLinks(v.source?.url?anchor(v.source.url,code('UniProt variant viewer')):null,el('span',{},val('variantsSource'))));
+}
 function proteinView(p){
   const heading=el('h2',{id:'protein-title',tabindex:'-1'},code(p.name));
   const seq=sequenceDisclosure(p);
-  return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,exportPanel(p),curatedPanel(p),el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`))),seq,
+  /* pI and GRAVY follow from the letters, so they are computed here from the
+     canonical sequence with the same code the pasted-sequence analysis uses,
+     and each names its method. */
+  const props=typeof p.sequence==='string'&&p.sequence.length?proteinProperties(p.sequence):null;
+  return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,exportPanel(p),curatedPanel(p),el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`)),
+    props?el('span',{},val('metaPi',{n:num(props.pI,2)})):null,props?el('span',{},val('metaGravy',{n:num(props.gravy,3)})):null),seq,
     p.experimental.status==='ok'||p.predicted.status==='ok'?controls():null,
     el('div',{class:'duo'},experimental(p.experimental),predicted(p.predicted,p.id)),
-    p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p.id,{geneId:p.geneId,genes:p.genes}));
+    p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p.id,{geneId:p.geneId,genes:p.genes}),variantsPanel(p.variants));
 }
 /* The coding-status scores, kept in one place so a baseline cannot be left
    behind on the next edit. Provenance: the Kaggle kernel

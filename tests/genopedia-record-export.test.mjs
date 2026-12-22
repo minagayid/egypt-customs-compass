@@ -96,8 +96,8 @@ test('a record the source answered with no curated text carries no such caveat',
   const entry = buildRecord(none);
   const json = JSON.parse(entry.json);
   assert.equal(json.curatedStatus, 'none');
-  assert.doesNotMatch(json.caveats.join(' '), /could not be read/);
-  assert.doesNotMatch(entry.text, /could not be read/);
+  assert.doesNotMatch(json.caveats.join(' '), /curated function text could not be read/);
+  assert.doesNotMatch(entry.text, /curated function text could not be read/);
 });
 
 test('a record with no curated text carries no attribution and no empty heading', () => {

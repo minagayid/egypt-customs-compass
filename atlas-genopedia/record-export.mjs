@@ -4,6 +4,8 @@
    it came from, when it was read, and the same caveats the page prints. Nothing
    here adds a fact the page does not already show. */
 
+import {proteinProperties} from './sequence.mjs';
+
 const UNIPROT = 'https://www.uniprot.org/uniprotkb';
 const RCSB = 'https://www.rcsb.org/structure';
 const ALPHAFOLD = 'https://alphafold.ebi.ac.uk/entry';
@@ -71,6 +73,22 @@ export function buildRecord(profile, options = {}) {
   const entries = Array.isArray(profile.structures?.pdb?.entries) ? profile.structures.pdb.entries.length : null;
 
   const curatedState = profile.curated?.status ?? 'unavailable';
+  /* Properties computed from the sequence travel with the sequence, each with
+     the method that produced it. */
+  const props = sequence ? proteinProperties(sequence) : null;
+  const variantsState = profile.variants?.status ?? 'unavailable';
+  const variantList = Array.isArray(profile.variants?.shown) ? profile.variants.shown : [];
+  const variantsBlock = variantsState === 'ok' ? {
+    total: Number.isFinite(profile.variants.total) ? profile.variants.total : null,
+    shown: variantList.length,
+    source: 'UniProt, CC BY 4.0',
+    url: profile.variants.source?.url ?? null,
+    list: variantList.map(v => ({
+      position: v.pos, change: `${clean(v.from)}${v.pos}${clean(v.to)}`,
+      significance: v.significance || null,
+      identifiers: Array.isArray(v.ids) ? v.ids.map(x => `${clean(x.db)}:${clean(x.id)}`) : []
+    }))
+  } : null;
   const facts = {
     accession: id,
     name: clean(profile.name) || null,
@@ -96,6 +114,13 @@ export function buildRecord(profile, options = {}) {
     transcript: rna,
     curated: curatedBlock(profile.curated),
     curatedStatus: curatedState,
+    properties: props ? {
+      isoelectricPoint: Math.round(props.pI * 100) / 100,
+      gravy: Math.round(props.gravy * 1000) / 1000,
+      method: 'Computed from the sequence above: pI from the EMBOSS pKa set, GRAVY from Kyte–Doolittle.'
+    } : null,
+    variants: variantsBlock,
+    variantsStatus: variantsState,
     sources: {
       protein: `${UNIPROT}/${id}/entry`,
       curated: curatedBlock(profile.curated) ? 'UniProt, CC BY 4.0' : null,
@@ -109,7 +134,11 @@ export function buildRecord(profile, options = {}) {
       'An annotation match says a record carries that annotation, not that the protein does that job for a patient.',
       curatedState === 'unavailable'
         ? 'UniProt’s curated function text could not be read when this record was fetched; the rest of the record is unaffected.'
-        : ''
+        : '',
+      variantsState === 'unavailable'
+        ? 'UniProt’s variant list could not be read when this record was fetched; the rest of the record is unaffected.'
+        : '',
+      'A variant entry records that a change has been seen and how UniProt describes it. It is not a diagnosis, and a variant absent from this list is not evidence about any person.'
     ].filter(Boolean)
   };
 
@@ -159,6 +188,22 @@ export function buildRecord(profile, options = {}) {
     if (rna.assembly) lines.push(`  ${rna.assembly}, chromosome ${rna.chromosome}, strand ${rna.strand}`);
     lines.push(`  ${rna.url}`);
     lines.push(`  ${rna.note}`);
+  }
+  if (props) {
+    lines.push('');
+    lines.push(`Isoelectric point: ${Math.round(props.pI * 100) / 100} (EMBOSS pKa set)`);
+    lines.push(`GRAVY: ${Math.round(props.gravy * 1000) / 1000} (Kyte–Doolittle)`);
+  }
+  if (variantsBlock) {
+    lines.push('');
+    lines.push(`Variants — UniProt, CC BY 4.0: ${variantsBlock.total} natural variants recorded; ${variantsBlock.shown} listed here.`);
+    for (const v of variantsBlock.list) {
+      lines.push(`- ${v.change}${v.significance ? `: ${v.significance}` : ''}${v.identifiers.length ? ` [${v.identifiers.join(', ')}]` : ''}`);
+    }
+    if (variantsBlock.url) lines.push(`  ${variantsBlock.url}`);
+  } else if (variantsState === 'none') {
+    lines.push('');
+    lines.push('Variants: UniProt records no natural variants for this protein.');
   }
   lines.push('');
   lines.push('Caveats');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler, cleanQuery, filterQuery, plausibleTerm, readGenbank, createNcbiGate, inventory, depositedIdentity, curatedComments} from '../lib/service.mjs';
+import {createHandler, cleanQuery, filterQuery, plausibleTerm, readGenbank, createNcbiGate, inventory, depositedIdentity, curatedComments, variantsOf} from '../lib/service.mjs';
 import gateWorker,{NcbiGate} from '../ops/ncbi-gate/worker.mjs';
 import {copy,languages} from '../atlas-genopedia/locales.mjs';
 const r=q=>new Request(`https://local.invalid/api/genopedia?${q}`);
@@ -154,6 +154,38 @@ test('a kept transcript is served when NCBI is rate-limiting, so no map is lost'
   assert.equal(during.rna.status,'ok','the kept copy must survive a throttle');
   assert.equal(during.rna.stored,true);
   assert.equal(during.rna.retrievedAt,first.rna.retrievedAt);
+});
+
+test('natural variants keep UniProt’s own significance wording and its identifiers',()=>{
+  const entry={primaryAccession:'P04637',features:[
+    {type:'Natural variant',location:{start:{value:175}},alternativeSequence:{originalSequence:'R',alternativeSequences:['H']},
+      description:'in Li-Fraumeni syndrome; found in a patient with breast cancer',featureId:'VAR_1',
+      featureCrossReferences:[{database:'dbSNP',id:'rs28934578'},{database:'ClinVar',id:'12345'}]},
+    {type:'Mutagenesis',location:{start:{value:181}},alternativeSequence:{originalSequence:'R',alternativeSequences:['A']},description:'loss of DNA binding'},
+    {type:'Natural variant',location:{start:{value:273}},alternativeSequence:{originalSequence:'R',alternativeSequences:['H']},description:'in a sporadic cancer; somatic mutation'}
+  ]};
+  const v=variantsOf(entry);
+  assert.equal(v.status,'ok');
+  assert.equal(v.total,2,'only natural variants count');
+  assert.equal(v.shown.length,2);
+  assert.equal(v.shown[0].pos,175);
+  assert.equal(v.shown[0].from,'R');
+  assert.equal(v.shown[0].to,'H');
+  assert.match(v.shown[0].significance,/Li-Fraumeni/);
+  assert.deepEqual(v.shown[0].ids.map(x=>x.db),['dbSNP','ClinVar']);
+  assert.equal(v.source.licence,'CC BY 4.0');
+});
+test('a record with no natural variants is a state, not an empty list',()=>{
+  assert.equal(variantsOf({features:[{type:'Mutagenesis',location:{start:{value:1}}}]}).status,'none');
+  assert.equal(variantsOf({}).status,'unavailable');
+});
+test('the variant list is a stated first page, never a silent cut',()=>{
+  const features=Array.from({length:120},(_,i)=>({type:'Natural variant',location:{start:{value:i+1}},
+    alternativeSequence:{originalSequence:'A',alternativeSequences:['V']},description:'in a cancer'}));
+  const v=variantsOf({features});
+  assert.equal(v.total,120);
+  assert.equal(v.shown.length,v.limit);
+  assert.equal(v.limit,40);
 });
 
 test('coverage reads the live total and marks daily cache',async()=>{
