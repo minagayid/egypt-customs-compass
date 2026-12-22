@@ -1527,7 +1527,7 @@
      their own file per chapter, and this fetches it only when a reader asks for it, for the one
      line on the card. Nothing is dropped from the store; it is only not downloaded until it is
      wanted. A failure says so and leaves the ordinary rate standing. */
-  function paintPreferences(row, store) {
+  function paintPreferences(row, store, lineRows) {
     var box = document.getElementById('cc-pref');
     var button = document.getElementById('cc-pref-load');
     var status = document.getElementById('cc-pref-status');
@@ -1541,6 +1541,35 @@
     status.textContent = '';
     status.setAttribute('data-state', '');
     picker.innerHTML = '';
+    /* The Egyptian store keeps an agreement rate inside the line itself: a second duty
+       row with the agreement named in its origin scope, beside the ordinary one. The
+       United Kingdom and Canada keep theirs in a chapter file fetched on demand. When
+       the map has nothing for this chapter, the line's own rows are the agreements, and
+       they are already here, so the block lists them instead of hiding behind an empty
+       select. A line with a 4% agreement row and a zero ordinary row used to show
+       nothing at all. */
+    var inline = (lineRows || []).filter(function (r) {
+      return r && r.selector && r.selector.by === 'origin' && (r.origin_scope || r.scope);
+    });
+    if (!slugs.length && inline.length) {
+      box.hidden = false;
+      button.hidden = true;
+      picker.innerHTML = '';
+      inline.forEach(function (r) {
+        var scope = String(r.origin_scope || r.scope);
+        var option = document.createElement('option');
+        option.value = scope;
+        option.textContent = scope + ' \u2014 ' + rateText(r);
+        picker.appendChild(option);
+        var li = document.createElement('li');
+        li.innerHTML = '<span dir="rtl" lang="ar">' + esc(arSpelling(scope)) + '</span> \u2014 <b>' + esc(rateText(r)) + '</b>';
+        list.appendChild(li);
+      });
+      picker.hidden = false;
+      status.textContent = fmt(L('pref_count', '{n} rates under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.'), { n: inline.length });
+      status.setAttribute('data-state', 'ok');
+      return;
+    }
     if (!slugs.length) { box.hidden = true; return; }
     box.hidden = false;
     button.hidden = false;
@@ -1613,10 +1642,15 @@
     /* Rule: a line that needs a fact refuses rather than assuming it. A car levy
        at the wrong engine bracket is the worst number this page could print. */
     if (built.needs.length) {
-      /* The store names the fact it wants as a key; the reader gets words. */
-      var words = built.needs.map(inputWords);
-      note.textContent = fmt(L('comp_needs', 'This line needs {v} before any number can be given.'),
-        { v: words.join(', ') });
+      /* The store names the fact it wants as a key; the reader gets words. A charge
+         banded by engine capacity is the case where the words have to say where to
+         put it, because this page has no field for it and the box takes a sentence. */
+      var ccNeed = built.needs.indexOf('engine_capacity_cc') !== -1;
+      var others = built.needs.filter(function (k) { return k !== 'engine_capacity_cc'; }).map(inputWords);
+      note.textContent = ccNeed
+        ? L('comp_needs_cc_how', 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.') +
+          (others.length ? ' ' + fmt(L('comp_needs', 'This line needs {v} before any number can be given.'), { v: others.join(', ') }) : '')
+        : fmt(L('comp_needs', 'This line needs {v} before any number can be given.'), { v: others.join(', ') });
       note.setAttribute('data-state', 'warn');
       return;
     }
@@ -1696,7 +1730,7 @@
         esc(L('coverage_line', 'It prices the rates the line publishes and the customs value you enter. Not included: anti-dumping and countervailing duties, minimum fees, charges the line carries in its instruction codes but does not print, and clearance, storage and broker charges. These are unknown here, not zero.')); 
     }
     paintComponents(rows, row.national_code, row.regime);
-    paintPreferences(row, store);
+    paintPreferences(row, store, rows);
     /* The worksheet belongs to this mode too. The add button and the CSV work
        from the picked line, so picking one has to set the same record the
        sample path sets and show the controls that use it. Hiding them here is
@@ -1978,6 +2012,11 @@
     if (!askStatus) return;
     askStatus.textContent = msg || '';
     askStatus.setAttribute('data-state', state || '');
+    /* #cc-answer-status lives inside #cc-answer. Every read starts by clearing the
+       card, so the "Reading it" sentence was written into a hidden panel and the page
+       looked dead for the seconds a chapter takes to arrive. The panel comes back for
+       the sentence; the answer parts inside it are still hidden until there is one. */
+    if (msg && state === 'reading' && askBox) askBox.hidden = false;
   }
   function moneyText(n, currency) {
     var v = Number(n);
@@ -2688,10 +2727,33 @@
     var missing = [];
     if (!(Number(values.invoice) > 0)) missing.push(L('s_cif', 'Customs value'));
     var needs = [];
+    /* A missing fact is named in the words the reader can act on. "engine_capacity_cc"
+       is the store's key, not a sentence, and a charge banded by engine capacity has no
+       field on this page to fill: the box takes it in words, so the list says so. */
+    function needWords(k) {
+      return k === 'engine_capacity_cc'
+        ? L('comp_needs_cc_how', 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.')
+        : inputWords(k);
+    }
     ((answer.estimate && answer.estimate.components) || []).forEach(function (c) {
-      (c.requires_input || []).forEach(function (k) { if (needs.indexOf(k) === -1) needs.push(k); });
+      (c.requires_input || []).forEach(function (k) {
+        var w = needWords(k);
+        if (needs.indexOf(w) === -1) needs.push(w);
+      });
+      if (c.needs) {
+        var w2 = /engine capacity|engine size/i.test(String(c.needs))
+          ? L('comp_needs_cc_how', 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.')
+          : String(c.needs);
+        if (needs.indexOf(w2) === -1) needs.push(w2);
+      }
     });
-    parts.forEach(function (p) { if (p.percent == null && p.rate_text) needs.push(p.rate_text); });
+    parts.forEach(function (p) {
+      if (p.percent != null || !p.rate_text) return;
+      var w = p.needs && /engine capacity|engine size/i.test(String(p.needs))
+        ? L('comp_needs_cc_how', 'Add the engine size to the box, for example 1600cc, and this charge can be worked out.')
+        : (p.needs || p.rate_text);
+      if (needs.indexOf(w) === -1) needs.push(w);
+    });
     rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_missing', 'What is still missing')) + '</h5>' +
       (missing.length || needs.length
         ? '<ul>' + missing.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
