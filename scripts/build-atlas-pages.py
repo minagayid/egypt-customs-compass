@@ -329,14 +329,16 @@ def demo_customs(t, lang):
           <dt>{t['ask_desc']}</dt><dd id="cc-a-desc"></dd>
           <dt>{t['ask_estimate']}</dt><dd><span id="cc-a-headline"></span></dd>
         </dl>
-        <!-- One tap to the money. The value fields stay collapsed, because a first screen
-             with four money fields is the thing Mina objected to; this is the one line that
-             says where they are, and it opens them and puts the cursor in the invoice. -->
-        <button type="button" class="btn ghost small" id="cc-value-prompt" hidden>{t['value_prompt']}</button>
         <p class="sub" id="cc-a-cite" style="margin-top:8px"></p>
         <p class="hint" id="cc-a-kind">{t['estimate_kind']}</p>
         <p class="sub" id="cc-a-fx" hidden style="margin-top:8px"></p>
       </div>
+      <!-- One tap to the money, outside the answer head: that head is hidden while a guess
+           waits for confirmation, and a prompt hidden with it would be invisible in exactly
+           the state where a reader is wondering where the money is. The value fields stay
+           collapsed, because a first screen of four money fields is the thing Mina objected
+           to; this is the one line that says where they are. -->
+      <button type="button" class="btn ghost small" id="cc-value-prompt" style="margin:8px 0" hidden>{t['value_prompt']}</button>
       <p class="hint" id="cc-answer-list-note" style="margin:8px 0 6px" hidden></p>
       <ul class="dlog" id="cc-answer-list"></ul>
       <p class="status" id="cc-a-covers"></p>
@@ -371,6 +373,9 @@ def demo_customs(t, lang):
       <dt>{t['r_seen']}</dt><dd id="cc-r-seen"></dd>
     </dl>
     <p class="status" id="cc-r-links" style="margin-top:10px"></p>
+    <!-- The same one tap on the code card, because a code is the way most readers arrive
+         and the card shows a rate, never money, until a value is entered. -->
+    <button type="button" class="btn ghost small" id="cc-card-value-prompt" style="margin-top:10px" hidden>{t['value_prompt']}</button>
     <p class="hint" id="cc-r-coverage" style="margin-top:6px"></p>
     <div id="cc-pref" hidden style="margin-top:12px">
       <select id="cc-pref-agreement" aria-label="{t['pref_show']}" hidden></select>

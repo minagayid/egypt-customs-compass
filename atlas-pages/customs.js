@@ -1767,6 +1767,9 @@
        under; Add and the export are live only while that binding still holds. */
     cardSrc = { row: row, store: store };
     bindCard(row, store);
+    /* A card is on screen now, so the one tap to the charges is worth showing if no value
+       has been entered yet. */
+    paintSheetNote(false);
     /* A line typed in the code box can be a special-use line too. The guard
        follows the line, not the route into it: the card names the condition, the
        question is asked, and the line is never added from the page. */
@@ -3189,6 +3192,7 @@
      (press Read it again), or no value yet (the original sentence). */
   var sheetNoteEl = document.getElementById('cc-sheet-note');
   var valuePromptEl = document.getElementById('cc-value-prompt');
+  var cardPromptEl = document.getElementById('cc-card-value-prompt');
   /* Whether a line is on screen at all. The prompt to enter a value is only honest when
      there is a line to price; on an empty page it would be asking for a number with
      nothing to spend it on. */
@@ -3203,6 +3207,12 @@
        fields live in opens with the cursor already in the invoice. The fields stay
        collapsed, because a first screen of four money fields is what Mina objected to. */
     if (valuePromptEl) valuePromptEl.hidden = !(answerShown && !entered && !priced);
+    /* The code card shows a rate and never money, so it gets the same one tap: a card is
+       open, no value is entered, and the way to the charges is one button. */
+    if (cardPromptEl) {
+      var cardOpen = !!(selected && boundCurrent());
+      cardPromptEl.hidden = !(cardOpen && !entered && !priced);
+    }
     if (!sheetNoteEl) return;
     if (priced) { sheetNoteEl.hidden = true; return; }
     sheetNoteEl.hidden = false;
@@ -3210,14 +3220,15 @@
       ? L('sheet_note_value', 'The customs value is entered. The charges and the total need this line priced again: press Read it again.')
       : L('sheet_note', 'Customs value only. The charges and the total are worked out for Egypt; other countries show published rates and no money.');
   }
-  if (valuePromptEl) {
-    valuePromptEl.addEventListener('click', function () {
-      if (valueBlock) valueBlock.open = true;
-      var invEl = document.getElementById('cc-inv');
-      if (invEl) invEl.focus();
-      valuePromptEl.hidden = true;
-    });
+  function openValueBlock() {
+    if (valueBlock) valueBlock.open = true;
+    var invEl = document.getElementById('cc-inv');
+    if (invEl) invEl.focus();
+    if (valuePromptEl) valuePromptEl.hidden = true;
+    if (cardPromptEl) cardPromptEl.hidden = true;
   }
+  if (valuePromptEl) valuePromptEl.addEventListener('click', openValueBlock);
+  if (cardPromptEl) cardPromptEl.addEventListener('click', openValueBlock);
   ['cc-inv', 'cc-frt', 'cc-ins', 'cc-cur'].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
