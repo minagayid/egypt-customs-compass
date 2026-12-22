@@ -673,3 +673,8 @@ footer.site a{display:inline-block;min-height:24px;padding-block:3px}
   .atlas-project-nav li{min-width:0;max-width:100%}
   .atlas-project-nav a{min-height:44px;padding:9px 12px;font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* The Llama mark is two English words inside a sentence that may be Arabic. Without this it breaks
+   across the line at the RTL wrap and reads as two fragments on either side of the Arabic text -
+   seen in the pixels on /ar/innovator/ at 390px. It is one run: never wrapped, always isolated. */
+.llama-mark{white-space:nowrap;unicode-bidi:isolate}
