@@ -49,10 +49,20 @@ ul { padding-left:1.1rem; }
   <figure><b>20/20</b><span>A scripted expert solves the same transfer task in both physics engines, with the trocar constraint holding to 8e-15 mm. This says the control path works; it says nothing about surgery.</span></figure>
 </div>
 
+<h2>Camera calibration: a board that is rendered or shown, not printed</h2>
+<p>The printed sheet was the wrong dependency: a printer's scaling moves every millimetre on the page, so a photograph of it measures the printer as much as the camera. The calibration now takes its board two ways that need nothing physical. In simulation the board is rendered into the scene through the camera model itself, rays and radial distortion included, which is exact ground truth. For a real camera the same pattern is displayed on a phone or tablet screen, which is flatter and better defined than a printout.</p>
+<div class="numbers">
+  <figure><b>900.00</b><span>Recovered focal length from exact corners of a board rendered into the scene, against 900 commanded: 0.0000% error, RMS 0. Measured on a rendered frame, not a photograph.</span></figure>
+  <figure><b>903.74</b><span>Recovered focal length from detected centroids on the same rendered board: +0.42%, RMS 0.122 px. A commanded board point lands within 0.162 mm mean and 0.308 mm max through the recovered camera. Measured on rendered frames.</span></figure>
+  <figure><b>1049.31</b><span>The screen route on four rendered frames of the pattern displayed on a screen, against 1050: -0.07%, RMS 0.110 px. Measured on rendered frames.</span></figure>
+  <figure><b>903.21</b><span>The same route with the display's pixel grid emulated - the arrangement that makes moire - against 900: +0.36%, RMS 0.088 px, with 19 to 24 of 24 squares found per frame. Measured on rendered frames.</span></figure>
+</div>
+<p><b>What is not measured yet.</b> No real display has been photographed and no real camera has been calibrated: every number above is on a rendered frame. That step is three photographs and one ruler reading - display the pattern on a phone, measure the pattern's width once with a ruler, take three frames at different tilts - and it needs a person with a camera, not more code. Rolling shutter, auto-exposure, JPEG compression and hand-held motion are unmeasured.</p>
+<p class="fine">Method follows Zhang, <i>A flexible new technique for camera calibration</i> (2000); Ozguner et al. (2020) for the da Vinci camera-robot hand-eye result this is compared against, 0.37 px residual and 2.1 mm RMS on hardware; and <i>Sensors</i> 17(4):685 for screen-displayed calibration patterns.</p>
 <h2>Print the target, photograph it, get a number</h2>
-<p>The perception path is built and has only ever run on rendered sheets. A printed page and one phone photograph turn it into a real measurement, and that is the next milestone: the correct reading for a red dot placed in the middle of the blue box is <b>82.0, 30.0 mm</b>, so the first real photograph produces a measured error rather than a claim.</p>
+<p>The perception path is built and has only ever run on rendered frames. A screen showing the pattern and one phone photograph turn it into a real measurement, and that is the next milestone: the correct reading for a red dot placed in the middle of the blue box is <b>82.0, 30.0 mm</b>, so the first real photograph produces a measured error rather than a claim.</p>
 <ul>
-  <li><a href="/robotic/phantom-target-120x90mm.pdf">Download the target sheet (PDF, A4)</a>. Print at 100% scale, not "fit to page"; a scaled print makes the millimetre check meaningless.</li>
+  <li><a href="/robotic/phantom-target-120x90mm.pdf">Download the target sheet (PDF, A4)</a>, if you want paper. It is not required: displaying the same pattern on a screen is the route the calibration is built around. If you do print it, print at 100% scale, not "fit to page"; a scaled print makes the millimetre check meaningless.</li>
   <li>Check the 100 mm line with a ruler. If it does not measure 100 mm, reprint.</li>
   <li>Put one small red dot in the middle of the blue box, photograph the whole sheet from straight above, and the reading is a number.</li>
 </ul>
