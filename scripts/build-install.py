@@ -33,6 +33,7 @@ APPS = {
  "homzdoctor": ("HomzDoctor", "HomzDoctor_Review.apk", "#6f3e66"),
  "procad": ("ProCAD", "ProCAD_Review.apk", "#2c5671"),
  "customs": ("Customs Compass", "Customs_Compass_Review.apk", "#715122"),
+ "dentaloop": ("DentaLoop", "DentaLoop_Review.apk", "#1f4f57"),
 }
 INDEX_PATH = "/install/"
 def destination(slug,lang):
