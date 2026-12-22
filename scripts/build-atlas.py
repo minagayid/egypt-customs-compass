@@ -9,6 +9,8 @@ lists: English at the root, Arabic under /ar/ and Spanish under /es/.
 """
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
+import tempfile
+import os
 from html import escape
 from sys import argv
 from importlib import import_module
@@ -592,3 +594,35 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             if target not in z.namelist() and target + '.mjs' not in z.namelist() and target + '.js' not in z.namelist():
                 unresolved.append('%s -> %s' % (path.relative_to(root), target))
     assert not unresolved, 'Function imports missing from the bundle: %s' % unresolved
+
+# ---------------------------------------------------------------- the bundle field
+# `build` hashes the shared assets and nothing else: it is the cache-busting token, not a
+# fingerprint of the site. A copy fix, a translation fix or a script under atlas-homz/ moves
+# the served bytes without moving it, and on 21-22 December that made "is this live?" a
+# question nobody could answer from /version.json - a QA pass spent a night stamping build and
+# commit together because the build hash could not see a copy change.
+#
+# This fourth field hashes every entry in the archive except version.json itself, so it moves
+# when any served byte moves: HTML, functions, shards, atlas-homz scripts, everything. It
+# cannot be computed while the archive is being written, because version.json is inside the
+# archive it describes, so the archive is written once, hashed, and written again with the
+# field filled in. One extra pass over the archive, a few seconds.
+_out = argv[1]
+with ZipFile(_out) as _z:
+    _entries = [(info.filename, _z.read(info)) for info in _z.infolist()]
+_bundle = hashlib.sha1()
+for _name, _data in sorted(_entries):
+    if _name == 'version.json':
+        continue
+    _bundle.update(_name.encode('utf-8'))
+    _bundle.update(_data)
+_stamp = json.loads(dict(_entries)['version.json'].decode('utf-8'))
+_stamp['bundle'] = _bundle.hexdigest()[:8]
+_fd, _tmp = tempfile.mkstemp(suffix='.zip')
+os.close(_fd)
+with ZipFile(_tmp, 'w', ZIP_DEFLATED) as _z:
+    for _name, _data in _entries:
+        _z.writestr(_name, json.dumps(_stamp).encode('utf-8') if _name == 'version.json' else _data)
+os.replace(_tmp, _out)
+print('bundle', _stamp['bundle'], 'build', _stamp.get('build'), 'commit', _stamp.get('commit'))
+
