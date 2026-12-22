@@ -369,16 +369,17 @@
   if (srcEl) {
     /* No patent box. No free source will search patents by topic without a key,
        so a box here would promise a search this deployment cannot do. One line
-       says that, and the manual route is a link a person can actually use. The
+       says that, and the route out is a link that carries the person's own query
+       into a register their own browser opens. The
        line is translated in every language this page is written in, because a
        paragraph that switches to English mid-panel reads as an unfinished page. */
     var EP = {
-      en: ['Patents', 'Patents are not searched on this page: the automated routes to the registers need a registered key, and the free ones refuse automated queries. Use the manual links below for public patent searches. No search text is passed to them. Everything above is open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC. The exact lookup answers from the EPO Publication Server, which is public and keyless; it is not the register, and patents are not searched.', 'Open Espacenet for manual search'],
-      ar: ['البراءات', 'البراءات مش بتتبحث في الصفحة دي: الطرق الآلية للسجلات محتاجة مفتاح مسجّل، والمجانية منها بترفض الاستعلامات الآلية. استخدم الروابط تحت للبحث اليدوي في البراءات المنشورة. نص البحث مش بيتبعت لهم. كل اللي فوق بيانات نشر مفتوحة: Crossref وOpenAlex وarXiv وDataCite وSemantic Scholar وEurope PMC. البحث برقم النشر بيجاوب من سجل النشر الأوروبي (EPO Publication Server)، وهو عام ومن غير مفتاح؛ ده مش السجل، والبراءات مش بتتبحث.', 'افتح Espacenet للبحث اليدوي'],
-      es: ['Patentes', 'Las patentes no se buscan en esta página: las vías automatizadas a los registros exigen una clave registrada, y las gratuitas rechazan las consultas automatizadas. Usa los enlaces de abajo para buscar patentes publicadas; no se les envía el texto de búsqueda. Todo lo de arriba son datos de publicación abiertos: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar y Europe PMC. La búsqueda exacta responde desde el EPO Publication Server, que es público y no necesita clave; no es el registro, y las patentes no se buscan.', 'Abrir Espacenet para la búsqueda manual'],
-      de: ['Patente', 'Patente werden auf dieser Seite nicht durchsucht: Die automatisierten Zugänge zu den Registern verlangen einen registrierten Schlüssel, und die kostenlosen wehren automatisierte Abfragen ab. Nutzen Sie die Links unten für die manuelle Suche nach veröffentlichten Patenten. Suchtext wird nicht übermittelt. Alles oben sind offene Publikationsdaten: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar und Europe PMC. Die genaue Suche antwortet vom EPO Publication Server, der öffentlich und ohne Schlüssel zugänglich ist; das ist nicht das Register, und Patente werden nicht durchsucht.', 'Espacenet für die manuelle Suche öffnen'],
-      fr: ['Brevets', 'Les brevets ne sont pas recherchés sur cette page : les accès automatisés aux registres demandent une clé enregistrée, et les gratuits refusent les requêtes automatisées. Utilisez les liens ci-dessous pour rechercher des brevets publiés. Le texte de recherche ne leur est pas transmis. Tout ce qui précède sont des données de publication ouvertes : Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar et Europe PMC. La recherche exacte répond depuis l’EPO Publication Server, qui est public et sans clé ; ce n’est pas le registre, et les brevets ne sont pas recherchés.', 'Ouvrir Espacenet pour la recherche manuelle'],
-      ru: ['Патенты', 'На этой странице патенты не ищутся: автоматические доступы к реестрам требуют зарегистрированного ключа, а бесплатные отклоняют автоматические запросы. Ищите опубликованные патенты вручную по ссылкам ниже. Текст запроса им не передаётся. Всё выше — открытые данные публикаций: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar и Europe PMC. Точный поиск отвечает с EPO Publication Server — он открытый и не требует ключа; это не реестр, и патенты не ищутся.', 'Открыть Espacenet для ручного поиска'],
+      en: ['Patents', 'Patents are not searched on this page: the automated routes to the registers need a registered key, and the free ones refuse automated queries. Each link below opens a public register in a new tab with your query filled in. Those results are theirs to read, not ours: this page shows no patent counts, titles or previews, because it has not fetched any. Everything above is open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC. The exact lookup answers from the EPO Publication Server, which is public and keyless; it is not the register, and patents are not searched.', 'Search {name} with this query'],
+      ar: ['البراءات', 'البراءات مش بتتبحث في الصفحة دي: الطرق الآلية للسجلات محتاجة مفتاح مسجّل، والمجانية منها بترفض الاستعلامات الآلية. كل لينك تحت بيفتح سجل عام في تاب جديد والاستعلام بتاعك جوّاه. النتايج دي بتتقرا عندك، مش عندنا: الصفحة دي مش بتعرض أعداد براءات ولا عناوين ولا معاينات، لأنها مجابتش حاجة. كل اللي فوق بيانات نشر مفتوحة: Crossref وOpenAlex وarXiv وDataCite وSemantic Scholar وEurope PMC. البحث برقم النشر بيجاوب من سجل النشر الأوروبي (EPO Publication Server)، وهو عام ومن غير مفتاح؛ ده مش السجل، والبراءات مش بتتبحث.', 'ابحث في {name} بالاستعلام ده'],
+      es: ['Patentes', 'Las patentes no se buscan en esta página: las vías automatizadas a los registros exigen una clave registrada, y las gratuitas rechazan las consultas automatizadas. Cada enlace de abajo abre un registro público en una pestaña nueva con tu búsqueda dentro. Esos resultados los lees tú, no nosotros: esta página no muestra recuentos, títulos ni vistas previas de patentes, porque no ha descargado ninguna. Todo lo de arriba son datos de publicación abiertos: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar y Europe PMC. La búsqueda exacta responde desde el EPO Publication Server, que es público y no necesita clave; no es el registro, y las patentes no se buscan.', 'Buscar en {name} con esta consulta'],
+      de: ['Patente', 'Patente werden auf dieser Seite nicht durchsucht: Die automatisierten Zugänge zu den Registern verlangen einen registrierten Schlüssel, und die kostenlosen wehren automatisierte Abfragen ab. Jeder Link unten öffnet ein öffentliches Register in einem neuen Tab, mit Ihrer Suche darin. Diese Treffer lesen Sie, nicht wir: Diese Seite zeigt keine Patentzahlen, Titel oder Vorschauen, weil sie keine abgerufen hat. Alles oben sind offene Publikationsdaten: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar und Europe PMC. Die genaue Suche antwortet vom EPO Publication Server, der öffentlich und ohne Schlüssel zugänglich ist; das ist nicht das Register, und Patente werden nicht durchsucht.', '{name} mit dieser Suche öffnen'],
+      fr: ['Brevets', 'Les brevets ne sont pas recherchés sur cette page : les accès automatisés aux registres demandent une clé enregistrée, et les gratuits refusent les requêtes automatisées. Chaque lien ci-dessous ouvre un registre public dans un nouvel onglet, avec votre requête dedans. Ces résultats se lisent chez vous, pas ici : cette page n’affiche ni nombre, ni titres, ni aperçus de brevets, parce qu’elle n’en a récupéré aucun. Tout ce qui précède sont des données de publication ouvertes : Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar et Europe PMC. La recherche exacte répond depuis l’EPO Publication Server, qui est public et sans clé ; ce n’est pas le registre, et les brevets ne sont pas recherchés.', 'Chercher dans {name} avec cette requête'],
+      ru: ['Патенты', 'На этой странице патенты не ищутся: автоматические доступы к реестрам требуют зарегистрированного ключа, а бесплатные отклоняют автоматические запросы. Каждая ссылка ниже открывает открытый реестр в новой вкладке, с вашим запросом внутри. Эти результаты читаете вы, а не мы: страница не показывает ни числа патентов, ни заголовков, ни превью, потому что ничего не загружала. Всё выше — открытые данные публикаций: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar и Europe PMC. Точный поиск отвечает с EPO Publication Server — он открытый и не требует ключа; это не реестр, и патенты не ищутся.', 'Искать в {name} с этим запросом'],
     };
     var epCopy = EP[document.documentElement.lang] || EP.en;
     var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p');
@@ -386,13 +387,22 @@
     epTitle.textContent = epCopy[0];
     epIntro.textContent = epCopy[1];
     var epLinks = document.createElement('ul');
+    /* The query the person already typed travels in the URL they click. Their own
+       browser opens the register, so nothing here calls a patent register: this is
+       a link, not a search. No count, title or preview is printed, because none was
+       fetched; a number on this page would be invented. Three registers were checked
+       to take a query in the URL on 22 December 2026: Google Patents, Espacenet and
+       The Lens. PATENTSCOPE was not, so it is not offered with a query. */
+    var epTopic = (typeof lastParams !== 'undefined' && lastParams && lastParams.q) || '';
+    var epQuery = epTopic ? '?q=' + encodeURIComponent(epTopic) : '';
     [
-      ['https://worldwide.espacenet.com/', epCopy[2]],
-      ['https://patents.google.com/', 'Google Patents'],
-      ['https://www.lens.org/lens/search/patent/structured', 'The Lens'],
+      ['https://patents.google.com/' + epQuery, 'Google Patents'],
+      ['https://worldwide.espacenet.com/patent/search' + epQuery, 'Espacenet'],
+      ['https://www.lens.org/lens/search/patent/list' + epQuery, 'The Lens'],
     ].forEach(function (link) {
       var item = document.createElement('li'), anchor = document.createElement('a');
-      anchor.href = link[0]; anchor.rel = 'noopener noreferrer'; anchor.target = '_blank'; anchor.textContent = link[1];
+      anchor.href = link[0]; anchor.rel = 'noopener noreferrer'; anchor.target = '_blank';
+      anchor.textContent = epTopic ? epCopy[2].replace('{name}', link[1]) : link[1];
       item.append(anchor); epLinks.append(item);
     });
     epPanel.append(epTitle, epIntro, epLinks);

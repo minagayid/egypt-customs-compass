@@ -3,15 +3,36 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-test('manual patent providers use fixed destinations with no input transfer',()=>{
+test('manual patent providers carry the typed query and show no number we did not fetch',()=>{
  const s=read('atlas-pages/innovator.js'),start=s.indexOf('    var EP = {'),end=s.indexOf('    srcEl.before(epPanel);',start);
  const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)}});
- const ctx={document:{documentElement:{lang:'ar'},createElement:element}, privateSearch:'not yet published sample plans'};
+ const topic='solar panel cleaning brush',enc=encodeURIComponent(topic);
+ const ctx={document:{documentElement:{lang:'ar'},createElement:element}, lastParams:{q:topic}};
  runInNewContext(s.slice(start,end),ctx);
  const links=ctx.epPanel.children[2].children.map(n=>n.children[0]);
- assert.deepEqual(links.map(x=>x.href),['https://worldwide.espacenet.com/','https://patents.google.com/','https://www.lens.org/lens/search/patent/structured']);
+ /* The person's own browser opens the register, so the query travels in the link. */
+ assert.deepEqual(links.map(x=>x.href),[
+   'https://patents.google.com/?q='+enc,
+   'https://worldwide.espacenet.com/patent/search?q='+enc,
+   'https://www.lens.org/lens/search/patent/list?q='+enc]);
  assert(links.every(x=>x.target==='_blank'&&x.rel==='noopener noreferrer'));
- assert.match(ctx.epPanel.children[1].textContent,/مش بيتبعت/);
+ /* The sentence says the results are read over there, not here, and that nothing was fetched. */
+ const intro=ctx.epPanel.children[1].textContent;
+ assert.match(intro,/مش عندنا/);
+ assert.match(intro,/مجابتش حاجة/);
+ /* A count, a title or a preview we did not fetch would be invented, so none is printed. */
+ assert.doesNotMatch(intro,/\d/);
+ assert(links.every(x=>!/\d/.test(x.textContent)));
+});
+test('before a search the same links open the registers without a query and leak no placeholder',()=>{
+ const s=read('atlas-pages/innovator.js'),start=s.indexOf('    var EP = {'),end=s.indexOf('    srcEl.before(epPanel);',start);
+ const element=tag=>({tag,children:[],append(...nodes){this.children.push(...nodes)}});
+ const ctx={document:{documentElement:{lang:'en'},createElement:element}};
+ runInNewContext(s.slice(start,end),ctx);
+ const links=ctx.epPanel.children[2].children.map(n=>n.children[0]);
+ assert.deepEqual(links.map(x=>x.href),['https://patents.google.com/','https://worldwide.espacenet.com/patent/search','https://www.lens.org/lens/search/patent/list']);
+ assert(links.every(x=>!x.href.includes('?')));
+ assert(links.every(x=>!/\{name\}/.test(x.textContent)&&x.textContent.length>2));
 });
 test('both STL reports explicitly exclude intersections and implementation leaves that limit visible',()=>{
  for(const dir of ['lab','ar/lab']){
