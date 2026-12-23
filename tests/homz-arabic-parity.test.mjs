@@ -45,6 +45,9 @@ const PAIRS = [
   ['swollen tongue', 'لساني وارم'],
   ['throat closing', 'زوري بيتقفل'],
   ['my lip is swollen', 'شفايفي وارمة'],
+  ['my lip is swollen and I have an allergy', 'شفايفي وارمة ومعايا حساسية'],
+  ['شفايفي وارمة من الخبطة', 'I knocked my lip and it is swollen'],
+  ['my tongue is swollen', 'لساني وارم'],
   ['swollen lips with an allergy', 'شفايفي وارمة مع حساسية'],
   ['my face is swollen after eating', 'وشي وارم بعد أكل'],
   ['face swelling with an allergy', 'وشي وارم مع حساسية'],
@@ -116,4 +119,23 @@ test('a benign cause takes the lip down, an allergy still outranks it', () => {
   // And it does not reach the face: a swollen face with a tooth behind it is still urgent.
   assert.equal(level('ضرسي مكسور ووشي وارم من الخبطة'), 'urgent');
   assert.ok(!ids('ضرسي مكسور ووشي وارم من الخبطة').includes('lip-swelling'));
+});
+
+test('the plain English forms of an allergy and a knock are not second-class', () => {
+  // Both of these came back one level quieter than the same sentence in Arabic. "I have an allergy"
+  // is the plainest way to say it, so a group that cannot be reached by it cannot be reached by the
+  // next three phrasings either. And the benign list knew «خبطت شفايفي» but not «من الخبطة».
+  assert.equal(level('my lip is swollen and I have an allergy'), 'emergency');
+  assert.equal(level('شفايفي وارمة ومعايا حساسية'), 'emergency');
+  assert.equal(level('my lips are swollen and I have an allergy'), 'emergency');
+  assert.equal(level('شفايفي وارمة من الخبطة'), 'routine');
+  assert.equal(level('I knocked my lip and it is swollen'), 'routine');
+  // The tongue and the throat are emergencies in both languages, in the order each language writes.
+  assert.equal(level('my tongue is swollen'), 'emergency');
+  assert.equal(level('لساني وارم'), 'emergency');
+  assert.equal(level('my throat is closing'), 'emergency');
+  assert.equal(level('زوري بيتقفل'), 'emergency');
+  // A plain face is still quiet, and an allergy on its own is not a case.
+  assert.equal(level('my face is swollen'), 'routine');
+  assert.equal(level('I have an allergy to peanuts'), 'routine');
 });
