@@ -42,6 +42,21 @@ for(const [lang,strings] of Object.entries(pagination)){
   Object.assign(copy[lang],Object.fromEntries(keys.map((key,i)=>[key,strings[i]])));
 }
 
+
+/* The confidence figure sits on screen; its meaning has to sit beside it, not
+   behind the About disclosure. */
+const plddtNote = {
+  en: 'pLDDT is the model\u2019s own confidence in each residue, not a measured error: a high value means AlphaFold is confident, not that the structure is right.',
+  ar: 'الـ pLDDT هو ثقة الموديل نفسه في كل وحدة بناء، مش خطأ متقاس: الرقم العالي معناه إن AlphaFold واثق، مش إن الشكل صح.',
+  fr: 'Le pLDDT est la confiance du modèle pour chaque résidu, pas une erreur mesurée : une valeur élevée signifie qu\u2019AlphaFold est confiant, pas que la structure soit juste.',
+  es: 'pLDDT es la confianza del propio modelo en cada residuo, no un error medido: un valor alto significa que AlphaFold está seguro, no que la estructura sea correcta.',
+  de: 'pLDDT ist die eigene Zuversicht des Modells für jede Aminosäure, kein gemessener Fehler: ein hoher Wert heißt, dass AlphaFold zuversichtlich ist, nicht dass die Struktur richtig ist.',
+  ru: 'pLDDT — это уверенность самой модели по каждому остатку, а не измеренная ошибка: высокое значение значит, что AlphaFold уверена, а не что структура верна.',
+  hi: 'pLDDT हर अवशेष पर मॉडल का अपना भरोसा है, मापी गई त्रुटि नहीं: ऊँचा मान का मतलब है कि AlphaFold को भरोसा है, यह नहीं कि संरचना सही है।',
+  'zh-hans': 'pLDDT 是模型对每个残基的自身置信度，不是实测误差：数值高只说明 AlphaFold 有把握，不代表结构正确。',
+};
+for (const [lang, s] of Object.entries(plddtNote)) copy[lang].plddtNote = s;
+
 const lookupAdditions={
  en:'Reviewed by UniProt (Swiss-Prot)|Unreviewed by UniProt (TrEMBL)|Open on UniProt; no GenoPedia profile|Include unreviewed entries|Reviewed records have GenoPedia profiles. Unreviewed results link to UniProt only.|No matches in the selected scope.|No reviewed matches. UniProt does have unreviewed matches.|No reviewed matches. We could not check unreviewed entries.|Search including unreviewed entries|UniProt query:|Try هيموغلوبين, إنسولين or P02144|Some common Arabic protein names are supported. You can also use the English name, gene symbol or UniProt accession.|This Arabic name is not in our lookup list. Try its English name, gene symbol or accession.|Copy sequence|Download FASTA|Sequence copied.|Clipboard unavailable. Select and copy the sequence manually.|FASTA download started.|This sequence could not be verified for export. Open the UniProt record.|Send this record|The file carries the source, the date it was read and the same caveats this page prints, so it is still honest once it has left here.|JSON summary|Text summary|Sequence as recorded by UniProt. Read the record for its caveats.',
  ar:'مُراجَع في UniProt ‏(Swiss-Prot)|غير مُراجَع في UniProt ‏(TrEMBL)|افتح سجل UniProt؛ لا يوجد ملف في GenoPedia|أدرج السجلات غير المُراجَعة|يمكنك فتح ملف البروتين في GenoPedia للسجلات المُراجَعة. أما السجلات غير المُراجَعة فنعرض رابط UniProt فقط.|لا توجد نتائج ضمن النطاق المختار.|لا توجد نتائج في السجلات المُراجَعة، لكن توجد نتائج في السجلات غير المُراجَعة.|لا توجد نتائج في السجلات المُراجَعة، وتعذّر البحث في السجلات غير المُراجَعة.|وسّع البحث ليشمل السجلات غير المُراجَعة|مصطلح البحث في UniProt:|جرّب هيموغلوبين أو إنسولين أو P02144|يدعم البحث بعض أسماء البروتينات الشائعة بالعربية. يمكنك أيضًا البحث بالاسم الإنجليزي أو رمز الجين أو رقم UniProt.|هذا الاسم ليس ضمن الأسماء العربية المدعومة. جرّب الاسم بالإنجليزية أو رمز الجين أو رقم UniProt.|انسخ التسلسل|نزّل ملف FASTA|تم نسخ التسلسل.|تعذّر النسخ إلى الحافظة. حدّد التسلسل وانسخه يدويًا.|بدأ تنزيل ملف FASTA.|تعذّر التحقق من التسلسل قبل تصديره. افتح سجل UniProt.|أرسل هذا السجل|الملف يحمل المصدر وتاريخ القراءة ونفس التحذيرات المكتوبة في الصفحة، فيبقى صادقًا بعد أن يخرج من هنا.|ملخص JSON|ملخص نصي|التسلسل كما سجّله UniProt. اقرأ السجل لتحذيراته.',
