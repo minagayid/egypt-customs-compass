@@ -118,3 +118,54 @@ test('a knock on the cheek is still not confusion', () => {
   assert.equal(level('خدي وارم من الخبطة'), 'routine');
   assert.equal(level('my cheek is swollen from a blow'), 'routine');
 });
+
+// The five that were still routine after the first run, each with the near-miss beside it. The
+// near-miss is the point: a rule that fires on a sore throat or a sprained ankle is the same defect
+// as a rule that misses stridor, just in the direction that teaches people to ignore the banner.
+test('stridor is an emergency, a wheeze is not', () => {
+  assert.equal(level('I have a high pitched sound when I breathe in.'), 'emergency');
+  assert.equal(level('there is a whistling sound when i breathe in'), 'emergency');
+  assert.equal(level('My breathing is noisy and I wheeze when I breathe in.'), 'routine');
+  assert.equal(level('I have asthma and I wheeze at night'), 'routine');
+});
+
+test('pleuritic pain is urgent, pressing on the chest is not', () => {
+  assert.equal(level('My chest hurts more when I breathe in deeply.'), 'urgent');
+  assert.equal(level('my chest hurts when i take a deep breath'), 'urgent');
+  assert.equal(level('my chest hurts when I press on it'), 'routine');
+  assert.equal(level('my chest muscles are sore after the gym'), 'routine');
+});
+
+test('unusual bleeding or bruising is urgent, a gym bruise is not', () => {
+  assert.equal(level('I have unusual bleeding or bruising.'), 'urgent');
+  assert.equal(level('I bruise easily these days'), 'urgent');
+  assert.equal(level('a bruise on my arm from the gym'), 'routine');
+  assert.equal(level('I bumped my shin and it bruised'), 'routine');
+});
+
+test('loss of eye control is urgent, tired eyes are not', () => {
+  assert.equal(level('I cannot control the direction of my eyes.'), 'urgent');
+  assert.equal(level('I am seeing double'), 'urgent');
+  assert.equal(level('my eyes are tired from the screen'), 'routine');
+  assert.equal(level('my eyes are dry'), 'routine');
+});
+
+test('difficulty swallowing is urgent, a sore throat is not', () => {
+  assert.equal(level('I have difficulty swallowing.'), 'urgent');
+  assert.equal(level('food gets stuck in my throat'), 'urgent');
+  assert.equal(level('it hurts to swallow because of my sore throat'), 'routine');
+  assert.equal(level('I have a sore throat'), 'routine');
+});
+
+test('the five stay silent when they are denied', () => {
+  for (const text of [
+    'no difficulty swallowing.',
+    'no double vision.',
+    'no unusual bruising.',
+    'my chest does not hurt when i breathe in.',
+    'no stridor.',
+  ]) {
+    const got = level(text);
+    assert.ok(got === 'routine', text + ' came back ' + got);
+  }
+});
