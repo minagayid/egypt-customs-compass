@@ -2488,6 +2488,15 @@ for _code in LOCALE_MODULES:
     for _k, _v in _m.I18N.items():
         I18N[_k][_code] = _v
 
+# The licence lead exists in Arabic only, by design: it explains a citation that stays in English,
+# and atlas-pages/customs.js prints it on the Arabic page alone (the branch is guarded on LANG).
+# The other dictionaries carry the same sentence because that is exactly what L() already falls
+# back to when a key is missing, so writing it down changes no behaviour; what it does is stop the
+# default-exists-in-every-language check from reading a guarded string as a missing translation.
+# It is written after the locale modules are merged, because merging replaces a dictionary whole.
+for _code in ('en', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans'):
+    I18N['customs'].setdefault(_code, {}).update(dict(licence_ar_lead='التعريفة هنا مستند رسمي منشور زي ما هو، مش نص من عندنا، والاقتباس اللي بعده سايب بالإنجليزي زي ما القانون صاغه.'))
+
 for _code, _label in {
     'en': 'Download technical draft (JSON)', 'ar': 'نزّل المسودة الفنية (JSON)',
     'es': 'Descargar borrador técnico (JSON)', 'de': 'Technischen Entwurf herunterladen (JSON)',
