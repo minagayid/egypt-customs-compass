@@ -1,8 +1,8 @@
 # The clinic-mode staging target
 
 A Pages deployment that runs HomzDoctor in clinic mode so the hard-deny layer can be
-observed on a real endpoint. It is staging only: the public site stays `HOMZ_MODE=demo`
-and answers `403 demo_read_only`.
+observed on a real endpoint. It is staging only: the public site defaults to demo mode when
+HOMZ_MODE is unset. Protected writes respond with HTTP 403 and demo_read_only.
 
 - Hostname: https://atlasworkbench-clinic-staging.pages.dev
 - Project: `atlasworkbench-clinic-staging` (Pages, free tier)
@@ -35,9 +35,7 @@ In `HOMZ_PILOT_KV` (the pilot namespace is the one `getKV()` reads when
   `fixture_class: operator_seeded_synthetic`. Without that class the assigned path
   refuses by design, and the refusal would read as a failure.
 - `clinic:<email>` - the clinician account, so a session can be minted.
-- `meta:session_key` - the HMAC key the session cookie is signed with. The deployment
-  generates one itself on the first session; writing it makes a cookie mintable from
-  outside.
+- `meta:session_key` - private signing material managed by the deployment. Do not export it.
 
 ## Deploying
 
@@ -56,11 +54,17 @@ resolve it.
 
 ## The checks
 
-With a signed clinician cookie and the seeded case id, all three clinical routes answer
-`403 clinical_release_disabled`. `GET /api/homz/health` answers
-`{"mode":"fixture-pilot","keeps_cases":false,"kv_bound":true}`. The pilot namespace's keys
-must be the same three afterwards.
+Keep the public deployment in demo mode. Use the read-only health endpoint to verify
+the staging mode (fixture-pilot), keeps_cases (false) and kv_bound (true). This confirms
+a binding only. It cannot verify access control or the absence of writes.
 
-A build whose pilot route table does not include `/api/homz/assess` refuses GET as well
-as POST at the middleware, so a GET that returns `403` rather than a `200` status object
-means the deny patch is not in that build.
+In the isolated pilot, the middleware refuses both GET and POST on the assessment
+route with HTTP 403 and clinical_release_disabled. This is expected. A 403 alone
+cannot identify the deployed build or prove handler-level denial. Verify the
+deployed commit separately and test each layer locally with synthetic fixtures.
+
+In local direct handler tests, the assessment GET returns HTTP 200 with configured
+false, clinical_release_disabled true and clinician null. Assessment and prescription
+POST handlers deny before I/O. Do not add a clinical route to the pilot allowlist
+to make a status check pass. Use only dedicated test accounts for hosted checks.
+Never obtain the deployment signing key or mint sessions outside the application.

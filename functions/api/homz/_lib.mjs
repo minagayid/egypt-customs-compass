@@ -239,6 +239,9 @@ export async function deleteCase(env, id) {
 /* ---------------------------------------------------------------- sessions */
 
 const COOKIE = 'homz_clinic';
+export function hasClinicCookie(request) {
+  return (request.headers.get('cookie') || '').split(';').some(part => part.trim().startsWith(COOKIE + '='));
+}
 export const SESSION_HOURS = 10;
 
 async function sessionSecret(env) {

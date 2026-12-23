@@ -154,6 +154,13 @@ test('a clinician the grant list does not know gets no case, token or not', asyn
   });
   const env = envWith(store, { HOMZ_CLINIC_GRANTS: grants([CASE_ID]) });
   const cookie = await sessionCookie('stranger@example.test');
+  const withToken = await loadAuthorised(env, post({ id: CASE_ID, token }, { cookie }), { id: CASE_ID, token });
+  assert.equal(withToken, null);
+  const withoutConfig = await loadAuthorised(envWith(store), post({ id: CASE_ID, token }, { cookie }), { id: CASE_ID, token });
+  assert.equal(withoutConfig, null);
+  const invalidGrants = await loadAuthorised(envWith(store, { HOMZ_CLINIC_GRANTS: '{' }), post({ id: CASE_ID, token }), { id: CASE_ID, token });
+  assert.equal(invalidGrants, null);
+  assert.ok(!store.reads.includes('case:' + CASE_ID));
   const found = await loadAuthorised(env, post({ id: CASE_ID }, { cookie }), { id: CASE_ID });
   assert.equal(found, null);
 });

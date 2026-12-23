@@ -16,7 +16,7 @@
 //   - A partial answer is thrown away. If the shape is not the shape we asked
 //     for, the case keeps the fields it had and the page says the check failed.
 import {
-  BadInput, currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, isDemo, demoRefusal,
+  BadInput, currentClinician, hasClinicCookie, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, isDemo, demoRefusal,
 } from './_lib.mjs';
 import { assignedClinician, assignedCase } from './clinic/_access.mjs';
 import { screen } from './redflags.mjs';
@@ -105,8 +105,10 @@ export async function loadAuthorised(env, request, body) {
   if (!body || !body.id) return null;
   const clinician = await assignedClinician(env, request);
   if (clinician) return assignedCase(env, clinician, body.id);
-  // The legacy patient-token path is not enabled for clinical release.
-  if (!body.token) return null;
+  // A missing or revoked grant must never switch a pilot or clinic request to legacy access.
+  // Only the standalone legacy helper may use a token. Clinical release remains disabled.
+  if (!body.token || env.HOMZ_PILOT_MODE === 'synthetic-only' ||
+      env.HOMZ_CLINIC_GRANTS !== undefined || hasClinicCookie(request)) return null;
   const record = await getCase(env, body.id);
   if (record && record.token_hash && timingSafeEqualHex(await sha256Hex(String(body.token)), record.token_hash)) return record;
   return null;
