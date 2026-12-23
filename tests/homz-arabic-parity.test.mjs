@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { screen } from '../lib/homz/redflags.mjs';
 
 const level = (text) => screen(text).level;
+const ids = (text) => (screen(text).matches || []).map((match) => match.id);
 
 const PAIRS = [
   ['I cannot swallow.', 'مش قادر أبلع'],
@@ -38,6 +39,15 @@ const PAIRS = [
   ['I cannot control the direction of my eyes.', 'عيني مش قادرة تثبت'],
   ['I have been short of breath for the last month.', 'نفسي قصير من شهر'],
   ['I have fits.', 'بيجيله تشنجات'],
+  // The face, in both languages. A plain swelling is the dental rule at urgent, and it reaches the
+  // adrenaline rule only when an allergy comes with it.
+  ['my face is swollen', 'وشي وارم'],
+  ['swollen tongue', 'لساني وارم'],
+  ['throat closing', 'زوري بيتقفل'],
+  ['my lip is swollen', 'شفايفي وارمة'],
+  ['swollen lips with an allergy', 'شفايفي وارمة مع حساسية'],
+  ['my face is swollen after eating', 'وشي وارم بعد أكل'],
+  ['face swelling with an allergy', 'وشي وارم مع حساسية'],
 ];
 
 test('every pair answers the same in both languages', () => {
@@ -67,4 +77,28 @@ test('pain on swallowing is still not difficulty swallowing', () => {
   assert.equal(level('بلع ريقي بيوجعني من الزور'), 'routine');
   assert.equal(level('زوري بيوجعني لما ببلع'), 'routine');
   assert.equal(level('it hurts to swallow because of my sore throat'), 'routine');
+});
+
+test('a plain facial swelling is the dental answer in both languages, not the adrenaline one', () => {
+  // The rule that carries an adrenaline instruction fired on «وشي وارم» while "my face is swollen"
+  // was routine: the two languages disagreed about the same face, and the loud answer masked the
+  // right one. Both are routine alone now, and both reach the adrenaline rule with an allergy.
+  assert.equal(level('وشي وارم'), 'routine');
+  assert.equal(level('my face is swollen'), 'routine');
+  assert.ok(!ids('وشي وارم').includes('anaphylaxis'));
+  assert.equal(level('وشي وارم مع حساسية'), 'emergency');
+  assert.equal(level('my face is swollen after eating'), 'emergency');
+  assert.equal(level('لساني وارم'), 'emergency');
+  assert.equal(level('swollen tongue'), 'emergency');
+});
+
+test('lips follow the face: urgent alone, emergency with an allergy', () => {
+  // "Swollen lips" used to sit inside the adrenaline rule with no allergy anywhere, which is the
+  // same defect the face had. Lips are urgent on their own in both languages, and emergency only
+  // when an allergy comes with them or the tongue or throat is involved.
+  assert.equal(level('شفايفي وارمة'), 'urgent');
+  assert.equal(level('my lip is swollen'), 'urgent');
+  assert.ok(!ids('شفايفي وارمة').includes('anaphylaxis'));
+  assert.equal(level('شفايفي وارمة مع حساسية'), 'emergency');
+  assert.equal(level('swollen lips with an allergy'), 'emergency');
 });

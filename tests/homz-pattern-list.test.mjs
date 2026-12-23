@@ -4,9 +4,14 @@
 // generic cause as well, and a clinician reading "medicine or food reaction" beside a dental
 // abscess is being told something that is not true.
 //
-// The fix is in the list, not in the rule. Narrowing the anaphylaxis rule so it cannot match
-// facial swelling is how a real anaphylaxis goes quiet, and that is a worse trade than a
-// redundant label.
+// The fix is in the list, not in the rule.
+//
+// That judgement changed on 23 December 2026. The anaphylaxis rule no longer carries plain facial
+// or lip swelling at all: an adrenaline instruction firing on a dental abscess is a worse failure
+// than a quiet anaphylaxis, and the face and the lips now reach that rule only with an allergy
+// beside them, at urgent from the dental and lip rules otherwise. This comment said the opposite
+// for most of a day, and a comment that contradicts the table underneath it is how a future reader
+// undoes a fix.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

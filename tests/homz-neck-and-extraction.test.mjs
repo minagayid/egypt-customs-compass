@@ -43,8 +43,11 @@ test('neck descent with an airway word is an emergency too', () => {
 test('a gland, a lip, a blow, a gum swelling and a face on its own are not this change', () => {
   assert.equal(level('الغدة في رقبتي وارمة'), 'routine');
   assert.equal(level('my gland is swollen'), 'routine');
-  assert.equal(level('شفايفي وارمة'), 'routine');
-  assert.equal(level('my lip is swollen'), 'routine');
+  // Lips on their own are urgent now, and deliberately: isolated lip swelling without an allergy is
+  // a spreading infection or angioedema, not anaphylaxis, and the adrenaline rule no longer carries
+  // them without an allergy beside them. Decision taken on 23 December.
+  assert.equal(level('شفايفي وارمة'), 'urgent');
+  assert.equal(level('my lip is swollen'), 'urgent');
   assert.equal(level('خدي وارم من الخبطة'), 'routine');
   assert.equal(level('my cheek is swollen from a blow'), 'routine');
   assert.equal(level('لثتي وارمة'), 'routine');

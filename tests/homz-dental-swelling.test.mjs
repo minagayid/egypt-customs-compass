@@ -50,14 +50,15 @@ test('a swelling around the tooth itself, with no face in it, stays routine', ()
   assert.ok(ids('حشو في الضرس الشمال تحت، ووري حواليه من امبارح بالليل ومش قادر افتح بقي').includes('trismus'));
 });
 
-test('a broken tooth with a swollen face is an emergency, because face swelling is', () => {
-  // «ضرسي مكسور ووشي بقى وارم» used to come back urgent. It comes back emergency now, and not
-  // because the dental judgement changed: the phrase «وشي وارم» matches through the «بقى» between
-  // its two words, and the table decided long ago that facial swelling is an emergency pattern
-  // rather than a quiet one (tests/homz-pattern-list.test.mjs says why). Both the dental rule and
-  // the anaphylaxis rule match; a match only ever escalates, so the loudest one is the answer.
-  assert.equal(level('ضرسي مكسور ووشي بقى وارم'), 'emergency');
+test('a broken tooth with a swollen face is the dental rule, not an adrenaline rule', () => {
+  // This sentence came back emergency for one build, and the rule that fired was anaphylaxis: the
+  // Arabic group carried plain facial swelling with no allergy context anywhere in the sentence.
+  // A person told to use an adrenaline pen for a dental abscess has been badly served, and the
+  // quieter answer was the right one. Facial swelling now belongs here, at urgent, unless an
+  // allergy context comes with it.
+  assert.equal(level('ضرسي مكسور ووشي بقى وارم'), 'urgent');
   assert.ok(ids('ضرسي مكسور ووشي بقى وارم').includes('dental-swelling-face'));
+  assert.ok(!ids('ضرسي مكسور ووشي بقى وارم').includes('anaphylaxis'));
 });
 
 test('Arabic: a face, cheek or jaw swelling with a dental word is urgent', () => {
@@ -86,7 +87,6 @@ test('Arabic: gum, lip, gland and blow are not this rule', () => {
     'ورم في اللثة بس والضرس مش بيوجعني',
     'اللثة وارمة عند الضرس',
     'لثتي وارمة من التفريش',
-    'شفايفي وارمة',
     'عندي حبة في شفتي',
     'الغدة في رقبتي وارمة',
     'خدي وارم من الخبطة',
@@ -124,7 +124,6 @@ test('English: gum, lip, gland and blow are not this rule', () => {
   const negatives = [
     'my gums are swollen around a tooth',
     'swollen gum on the left side',
-    'my lip is swollen',
     'a bump on my lip',
     'my gland is swollen',
     'swollen lymph node in my neck',
