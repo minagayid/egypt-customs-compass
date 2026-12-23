@@ -111,18 +111,41 @@ const COPY = {
 };
 const lang = () => (document.documentElement.lang || 'en').toLowerCase();
 const T = () => COPY[lang()] || COPY[lang().split('-')[0]] || COPY.en;
-/* The two sentences about the field crown, in every language the site is served in. They live here
-   rather than in the per-locale files because the studio is one file now, and a note about what the
-   design is has to say the same thing in each locale. */
+/* Keep this note tied to the active surface-offset preview/download, not the separate
+   distance-field experiment. The shared studio renders the same boundary in every locale. */
 const FIELD_COPY = {
-  "en": { field_note: "A crown designed from a real prepared-tooth scan, with the margin line as an input: the operator marks the finish line on the scan, the way a lab CAD system takes it, or opens a scan that is already segmented at the margin. The surface is built as a signed distance field over the preparation and closed at that ring, so the margin perimeter is measured, not assumed. Not a validated medical device, and not a file to manufacture from: no sprue, no insertion-axis export, and the mesh still carries a few thousand thin facets.", field_density: "Mesh: {n} triangles over {a} mm² of surface, at a {h} mm grid. The triangle count is measured from the design, not fixed." },
-  "ar": { field_note: "تاج مصمَّم من سكان حقيقي لسن محضَّر، وخط الحافة مُدخَل فيه: المشغّل يعلّم خط النهاية على السكان كما تفعل أنظمة CAD المعملية، أو يفتح سكانًا مقطوعًا عند الحافة بالفعل. السطح يُبنى كحقل مسافة موقَّع حول التحضير ويُغلق عند هذا الخط، فمحيط الحافة مقيس لا مفترض. ليس جهازًا طبيًا معتمدًا، وليس ملفًا للتصنيع منه: لا فتحة صبّ ولا تصدير لمحور الإدخال، والمش يبقى فيه بضعة آلاف من المثلثات الرفيعة.", field_density: "الشبكة: {n} مثلثًا على {a} مم² من السطح، على شبكة {h} مم. عدد المثلثات مقيس من التصميم، وليس رقمًا ثابتًا." },
-  "fr": { field_note: "Une couronne conçue à partir d'un scan réel de dent préparée, avec la ligne de limite comme donnée d'entrée : l'opérateur trace la ligne de finition sur le scan, comme le fait tout système de CAO dentaire, ou ouvre un scan déjà segmenté à la limite. La surface est construite comme un champ de distance signé autour de la préparation et fermée sur cet anneau : le périmètre de la limite est mesuré, pas supposé. Ce n'est pas un dispositif médical validé, ni un fichier à fabriquer : pas d'attache de coulée, pas d'export d'axe d'insertion, et le maillage contient encore quelques milliers de facettes très fines.", field_density: "Maillage : {n} triangles sur {a} mm² de surface, à une grille de {h} mm. Le nombre de triangles est mesuré sur le design, pas fixé." },
-  "es": { field_note: "Una corona diseñada a partir de un escaneado real de un diente preparado, con la línea del margen como dato de entrada: el operador marca la línea de terminación sobre el escaneado, como hace cualquier sistema CAD de laboratorio, o abre un escaneado ya segmentado en el margen. La superficie se construye como un campo de distancia con signo alrededor de la preparación y se cierra en ese anillo, así que el perímetro del margen se mide, no se supone. No es un dispositivo médico validado ni un archivo para fabricar: sin bebedero, sin exportación del eje de inserción, y la malla todavía lleva unos miles de facetas muy finas.", field_density: "Malla: {n} triángulos sobre {a} mm² de superficie, en una rejilla de {h} mm. El número de triángulos se mide del diseño, no es fijo." },
-  "de": { field_note: "Eine Krone, entworfen aus einem echten Scan eines präparierten Zahns, mit der Präparationsgrenze als Eingabe: die Bedienperson zeichnet die Grenze auf dem Scan ein, wie es jedes Labor-CAD-System verlangt, oder öffnet einen Scan, der an der Grenze bereits segmentiert ist. Die Oberfläche wird als vorzeichenbehaftetes Distanzfeld um die Präparation gebaut und an diesem Ring geschlossen; der Umfang der Grenze wird also gemessen, nicht angenommen. Kein validiertes Medizinprodukt und keine Datei zum Fertigen: kein Anguss, kein Export der Einschubachse, und das Netz trägt noch einige tausend sehr dünne Facetten.", field_density: "Netz: {n} Dreiecke auf {a} mm² Oberfläche, bei einem Raster von {h} mm. Die Dreieckszahl wird aus dem Entwurf gemessen, sie ist nicht fest." },
-  "ru": { field_note: "Коронка, построенная по реальному скану препарированного зуба, где линия края задаётся на входе: оператор размечает границу на скане, как это делает любая лабораторная CAD-система, или открывает скан, уже сегментированный по краю. Поверхность строится как знаковое поле расстояний вокруг препарирования и замыкается на этом кольце, поэтому периметр края измерен, а не предположен. Это не медицинское изделие с подтверждённой валидацией и не файл для изготовления: без литника, без экспорта оси введения, и в сетке остаётся несколько тысяч очень тонких граней.", field_density: "Сетка: {n} треугольников на {a} мм² поверхности, при шаге {h} мм. Число треугольников измеряется по модели, оно не фиксировано." },
-  "hi": { field_note: "एक असली तैयार किए गए दाँत के स्कैन से बनाया गया क्राउन, जिसमें मार्जिन लाइन इनपुट है: ऑपरेटर स्कैन पर फ़िनिश लाइन अंकित करता है, जैसे हर लैब CAD सिस्टम में होता है, या ऐसा स्कैन खोलता है जो मार्जिन पर पहले से विभाजित है। सतह तैयारी के चारों ओर चिह्नित दूरी-क्षेत्र के रूप में बनती है और उसी रिंग पर बंद होती है, इसलिए मार्जिन का परिमाप मापा जाता है, माना नहीं जाता। यह मान्य चिकित्सा उपकरण नहीं है और न ही निर्माण के लिए फ़ाइल: कोई स्प्रू नहीं, इंसर्शन-अक्ष का निर्यात नहीं, और मेश में अब भी कुछ हज़ार बहुत पतले फलक हैं।", field_density: "मेश: {a} mm² सतह पर {n} त्रिभुज, {h} mm ग्रिड पर। त्रिभुजों की संख्या डिज़ाइन से मापी जाती है, तय नहीं होती।" },
-  "zh-hans": { field_note: "用真实预备牙扫描设计的牙冠，边缘线是输入之一：操作者在扫描上标出终止线，这是所有技工室 CAD 系统的做法；也可以打开一份已在边缘处分割好的扫描。表面以预备体周围的有符号距离场构建，并在该环处闭合，因此边缘周长是测量出来的，不是假定的。它不是经过验证的医疗器械，也不是可用于加工的文件：没有铸道，没有就位轴导出，网格中仍带有数千个极薄的三角面。", field_density: "网格：{a} mm² 表面上 {n} 个三角面，网格间距 {h} mm。三角面数量由设计测得，不是固定数字。" }
+  "en": {
+    "field_note": "This preview uses a surface-offset crown model: it offsets the prepared surface, adds an approximate outer anatomy, and joins the detected boundary loops. The separate distance-field experiment does not generate this download. Research and demonstration only; fit, margins and milling are not validated. Do not manufacture or use on a patient.",
+    "field_density": "Output mesh: {n} triangles."
+  },
+  "ar": {
+    "field_note": "المعاينة دي بتستخدم نموذج تاج مبني على إزاحة سطح التحضير، وإضافة شكل خارجي تقريبي، ووصل حلقات الحدود المكتشفة. تجربة حقل المسافة المنفصلة مش هي اللي بتولّد الملف المنزّل هنا. للبحث والعرض فقط؛ الملاءمة والحواف والتفريز غير متحقق منها. لا تستخدم الملف للتصنيع أو مع مريض.",
+    "field_density": "الشبكة الناتجة: {n} مثلثًا."
+  },
+  "fr": {
+    "field_note": "Cet aperçu utilise un modèle de couronne par décalage de surface : il décale la préparation, ajoute une anatomie externe approximative et relie les boucles de bord détectées. L’expérience distincte de champ de distance ne produit pas ce téléchargement. Pour la recherche et la démonstration uniquement ; l’ajustement, les limites et l’usinage ne sont pas validés. Ne pas fabriquer ni utiliser sur un patient.",
+    "field_density": "Maillage de sortie : {n} triangles."
+  },
+  "es": {
+    "field_note": "Esta vista previa emplea un modelo de corona por desplazamiento de superficie: desplaza la preparación, añade una anatomía externa aproximada y une los contornos detectados. El experimento independiente de campo de distancia no genera esta descarga. Solo para investigación y demostración; ajuste, márgenes y fresado sin validar. No fabricar ni usar en pacientes.",
+    "field_density": "Malla de salida: {n} triángulos."
+  },
+  "de": {
+    "field_note": "Diese Vorschau verwendet ein Kronenmodell mit Oberflächenversatz: Die Präparation wird versetzt, eine angenäherte äußere Anatomie hinzugefügt und erkannte Randkonturen verbunden. Das separate Distanzfeldexperiment erzeugt diesen Download nicht. Nur für Forschung und Demonstration; Passung, Ränder und Fräsen sind nicht validiert. Nicht fertigen oder an Patienten verwenden.",
+    "field_density": "Ausgabenetz: {n} Dreiecke."
+  },
+  "ru": {
+    "field_note": "В этом предварительном просмотре используется модель коронки со смещением поверхности: поверхность препарирования смещается, добавляется приблизительная наружная анатомия, а найденные граничные контуры соединяются. Отдельный эксперимент с полем расстояний не создаёт этот скачиваемый файл. Только для исследований и демонстрации; посадка, края и фрезерование не валидированы. Не изготавливать и не использовать на пациенте.",
+    "field_density": "Выходная сетка: {n} треугольников."
+  },
+  "hi": {
+    "field_note": "यह पूर्वावलोकन सतह-ऑफ़सेट क्राउन मॉडल का उपयोग करता है: तैयार सतह को विस्थापित करता है, अनुमानित बाहरी आकृति जोड़ता है और पहचाने गए किनारों के लूप जोड़ता है। अलग दूरी-क्षेत्र प्रयोग इस डाउनलोड को नहीं बनाता। केवल शोध और प्रदर्शन के लिए; फिट, मार्जिन और मिलिंग सत्यापित नहीं हैं। निर्माण या रोगी पर उपयोग न करें।",
+    "field_density": "आउटपुट मेश: {n} त्रिभुज।"
+  },
+  "zh-hans": {
+    "field_note": "此预览使用表面偏移牙冠模型：对预备体表面进行偏移，添加近似的外部解剖形态，并连接检测到的边界环。独立的距离场实验并不生成此下载文件。仅供研究和演示；适合度、边缘和铣削均未得到验证。不得用于制造或患者。",
+    "field_density": "输出网格：{n} 个三角面。"
+  }
 };
 for (const [code, extra] of Object.entries(FIELD_COPY)) COPY[code] = Object.assign({}, COPY.en, COPY[code] || {}, extra);
 
@@ -756,6 +779,7 @@ function mount(root) {
     <div class="cs-box"><div class="cs-cap">${t.out}</div><dl class="cs-out"></dl></div>
     <div><button class="btn small" type="button" data-download disabled>${t.dl}</button></div>
     <p class="cs-note" role="note">${t.field_note}</p>
+    <p class="cs-fine" data-density hidden></p>
     <p class="cs-fine">${t.fine}</p>
     <p class="cs-fine cs-credit"><a href="https://doi.org/10.6084/m9.figshare.34067511" rel="noopener">${t.credit}</a></p>
     <section class="cs-panel" aria-labelledby="cs-panel-h" data-panel hidden>
@@ -875,6 +899,8 @@ function mount(root) {
     crownData = null;
     if (crownMesh) { crownGroup.remove(crownMesh); crownMesh.geometry.dispose(); crownMesh = null; }
     rows([]);
+    const density = wrap.querySelector('[data-density]');
+    if (density) { density.textContent = ''; density.hidden = true; }
     tag.innerHTML = '';
     dl.disabled = true;
     apply();
@@ -952,6 +978,15 @@ function mount(root) {
       [t.distal, contact(crownData.distal)],
       [t.anatomy, t.generated + (kindEl && kindEl.value === 'auto' ? ' · ' + ({ molar: t.molar, premolar: t.premolar, anterior: t.anterior })[kind] : '')]
     ]);
+    /* The triangle count is measured from the design that is on screen and that the
+       download writes, not a fixed figure: the string carries {n} and this fills it. */
+    const density = wrap.querySelector('[data-density]');
+    if (density) {
+      const tris = Math.round(crownData.idx.length / 3);
+      const line = tx('field_density') || '';
+      density.textContent = line ? line.replace('{n}', fmt(tris, 0)) : '';
+      density.hidden = !line;
+    }
     tag.innerHTML = `${t.label}`;
     status.textContent = draws() ? t.ready : t.no3d;
     dl.disabled = false;
