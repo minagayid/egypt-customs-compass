@@ -1751,7 +1751,9 @@ def notice_page(lang, p):
             '<div class="actions"><a class="btn" href="/innovator/">%s</a>'
             '<a class="btn ghost" href="%s/">%s</a></div>\n</section></div>'
             % (p[lang]['name'], n['title'], n['lede'], n['cta'], pref(lang) or '', NAV[lang]['home']))
-    return chrome(lang, '/' + p['key'] + '/', body, n['title'] + ' · Atlas Workbench',
+    # The active href is the locale's own route: the nav links are prefixed, so an
+    # unprefixed active matched nothing and the notice page marked no nav link at all.
+    return chrome(lang, pref(lang) + '/' + p['key'] + '/', body, n['title'] + ' · Atlas Workbench',
                   n['lede'], '/' + p['key'] + '/')
 
 

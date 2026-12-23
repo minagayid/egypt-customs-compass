@@ -441,6 +441,21 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                               % (code, 'rtl' if code == 'ar' else 'ltr',
                                  target.replace('index.html', '').lstrip('/')),
                               html, count=1)
+                if code != 'ar':
+                    # The shell is the English file with this locale written into it, so the
+                    # header came across too: the language switch still marked English and the
+                    # DentaLoop tab still pointed at the English lab. On a German page that is
+                    # two lies - the switch says you are on English, and the marked tab is a
+                    # page you are not on. Both are rewritten here, per locale.
+                    html = html.replace(
+                        '<a href="/dentaloop/lab/" hreflang="en" lang="en" aria-current="true">',
+                        '<a href="/dentaloop/lab/" hreflang="en" lang="en">', 1)
+                    html = html.replace(
+                        '<a href="/%s/dentaloop/lab/" hreflang="%s" lang="%s">' % (code, code, code),
+                        '<a href="/%s/dentaloop/lab/" hreflang="%s" lang="%s" aria-current="true">'
+                        % (code, code, code), 1)
+                    html = html.replace('<a href="/dentaloop/lab/" aria-current="page">',
+                                        '<a href="/%s/dentaloop/lab/" aria-current="page">' % code, 1)
                 if '<footer class="site">' not in html:
                     links = ''.join('<li><a href="%s">%s</a></li>' % (href, label)
                                     for href, label, _icon in pages_mod.nav_items(code))
