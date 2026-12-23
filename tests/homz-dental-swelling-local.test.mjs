@@ -123,7 +123,11 @@ test('the misspelled local-swelling sentence: what it actually does, written dow
   // invented to make the sentence come out the way we would like. If that typo is worth catching,
   // it is a spelling variant in the table and a decision of its own.
   const text = 'حشو في الضرس الشمال تحت، ووري حواليه من امبارح بالليل ومش قادر افتح بقي';
-  assert.equal(level(text), 'routine');
   assert.ok(!ids(text).includes('dental-swelling-local'));
   assert.ok(!ids(text).includes('dental-airway'), 'the airway rule needs a recognised swelling word too');
+  // The typo still does not make this a swelling rule. What makes the sentence urgent is the last
+  // clause, «مش قادر افتح بقي»: trismus, and its own rule now. The answer moved from routine to
+  // urgent because a phrase was added on purpose, not because the typo started matching.
+  assert.equal(level(text), 'urgent');
+  assert.ok(ids(text).includes('trismus'));
 });

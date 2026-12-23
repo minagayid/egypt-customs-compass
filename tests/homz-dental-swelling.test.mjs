@@ -38,9 +38,16 @@ test('a face swelling with a mouth that will not open is still an emergency, not
 
 test('a swelling around the tooth itself, with no face in it, stays routine', () => {
   // "ووري حواليه" is a misspelling of ورم, and it describes swelling around the tooth, not of the
-  // face. This rule is about the face, cheek and jaw, so the honest answer here is routine — and
-  // the boundary is written down rather than left to look like an oversight.
-  assert.equal(level('حشو في الضرس الشمال تحت، ووري حواليه من امبارح بالليل ومش قادر افتح بقي'), 'routine');
+  // face. This rule is about the face, cheek and jaw, so the swelling word here is not recognised.
+  //
+  // The sentence is urgent anyway, and not because of that word: it ends «ومش قادر افتح بقي», and a
+  // mouth that will not open is trismus, which now has its own rule at urgent. The old expectation
+  // was routine and it was the record of a miss — the only reason nothing flagged was that the
+  // mouth-opening phrase was reachable only through the airway rule, which needed a swelling word
+  // the typo had broken. A red flag that depends on a different typo being spelled correctly is not
+  // a red flag, so the trismus rule stands on the phrase alone.
+  assert.equal(level('حشو في الضرس الشمال تحت، ووري حواليه من امبارح بالليل ومش قادر افتح بقي'), 'urgent');
+  assert.ok(ids('حشو في الضرس الشمال تحت، ووري حواليه من امبارح بالليل ومش قادر افتح بقي').includes('trismus'));
 });
 
 test('Arabic: a face, cheek or jaw swelling with a dental word is urgent', () => {
