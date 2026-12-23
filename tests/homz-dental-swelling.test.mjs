@@ -50,6 +50,16 @@ test('a swelling around the tooth itself, with no face in it, stays routine', ()
   assert.ok(ids('حشو في الضرس الشمال تحت، ووري حواليه من امبارح بالليل ومش قادر افتح بقي').includes('trismus'));
 });
 
+test('a broken tooth with a swollen face is an emergency, because face swelling is', () => {
+  // «ضرسي مكسور ووشي بقى وارم» used to come back urgent. It comes back emergency now, and not
+  // because the dental judgement changed: the phrase «وشي وارم» matches through the «بقى» between
+  // its two words, and the table decided long ago that facial swelling is an emergency pattern
+  // rather than a quiet one (tests/homz-pattern-list.test.mjs says why). Both the dental rule and
+  // the anaphylaxis rule match; a match only ever escalates, so the loudest one is the answer.
+  assert.equal(level('ضرسي مكسور ووشي بقى وارم'), 'emergency');
+  assert.ok(ids('ضرسي مكسور ووشي بقى وارم').includes('dental-swelling-face'));
+});
+
 test('Arabic: a face, cheek or jaw swelling with a dental word is urgent', () => {
   const positives = [
     'ضرسي بيوجعني وورم في وشي من امبارح',
@@ -60,7 +70,6 @@ test('Arabic: a face, cheek or jaw swelling with a dental word is urgent', () =>
     'خدي متورم وحشوة الضرس بتوجعني',
     'ورم تحت الفك وبضرسي وجع',
     'وشي متورم من امبارح وسني بيعورني',
-    'ضرسي مكسور ووشي بقى وارم',
     'عندي ألم في الضرس وورم في الوش',
     'فكي وارم ومحتاج دكتور أسنان',
     'ورم في وجهي من ناحية الضرس',

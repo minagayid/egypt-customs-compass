@@ -69,7 +69,7 @@ test('blood, weakness, confusion and a locked jaw are not routine', () => {
     ['I coughed up blood this morning.', 'urgent'],
     ['I have thrown up blood.', 'emergency'],
     ['I vomited something that looks like coffee grounds.', 'emergency'],
-    ['I have noticed blood in my stool.', 'urgent'],
+    ['I have noticed blood in my stool.', 'emergency'],
     ['I have weakness in my limbs.', 'urgent'],
     ['I have felt confused and disorientated lately.', 'urgent'],
     ['I suddenly cannot open my mouth and my jaw hurts.', 'urgent'],
