@@ -18,8 +18,16 @@
 import {
   BadInput, currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, isDemo, demoRefusal,
 } from './_lib.mjs';
+import { assignedClinician, assignedCase } from './clinic/_access.mjs';
 import { screen } from './redflags.mjs';
 import { askJson, failureBody, modelReady, ModelError } from './model.mjs';
+
+// Clinical release is off in source, not in configuration. The middleware gate already refuses these
+// routes on an isolated deployment, and the demo handlers refuse before this file runs; this is the
+// third layer, and it is here so that a later change to either gate cannot open a route that reads a
+// case or calls a model. Turning it on is a code change with a review, not an environment variable
+// somebody can set.
+const CLINICAL_RELEASE_ENABLED = false;
 
 const LEVELS = ['emergency', 'urgent', 'routine'];
 const KIND = ['imaging', 'lab', 'exam'];
@@ -84,15 +92,23 @@ export function withholdPrescription(screened, stillDangerous, clinicianOpened) 
 
 const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
 
-async function loadAuthorised(env, request, body) {
-  const clinician = await currentClinician(env, request);
-  if (body && body.id) {
-    const record = await getCase(env, body.id);
-    if (!record) return null;
-    if (body.token && record.token_hash && timingSafeEqualHex(await sha256Hex(String(body.token)), record.token_hash)) return record;
-    if (clinician) return record;
-    return null;
-  }
+/**
+ * Which case this request may read, and nothing else.
+ *
+ * The order matters. A signed-in clinician who is assigned to the case reads it through the grant,
+ * and a clinician the grant list does not recognise gets no case at all: there is no path from
+ * "signed in" to "any case", which is what the old version of this function did by reading the
+ * record first and asking questions afterwards. The legacy patient-token path is kept for the day
+ * owner-bound auth replaces it, and it is unreachable while CLINICAL_RELEASE_ENABLED is false.
+ */
+export async function loadAuthorised(env, request, body) {
+  if (!body || !body.id) return null;
+  const clinician = await assignedClinician(env, request);
+  if (clinician) return assignedCase(env, clinician, body.id);
+  // The legacy patient-token path is not enabled for clinical release.
+  if (!body.token) return null;
+  const record = await getCase(env, body.id);
+  if (record && record.token_hash && timingSafeEqualHex(await sha256Hex(String(body.token)), record.token_hash)) return record;
   return null;
 }
 
@@ -341,6 +357,7 @@ export async function onRequestPost({ request, env }) {
   // A demonstration deployment keeps nothing, so a write path says so before it does
   // anything else: a stale page gets a typed refusal rather than a silent success.
   if (isDemo(env)) return demoRefusal();
+  if (!CLINICAL_RELEASE_ENABLED) return fail(403, 'clinical_release_disabled', 'Clinical assessment is unavailable.');
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);
@@ -635,6 +652,13 @@ export async function onRequestPost({ request, env }) {
 // no key says so once instead of failing after the person has waited.
 export async function onRequestGet({ request, env }) {
   if (isDemo(env)) return demoRefusal();
+  if (!CLINICAL_RELEASE_ENABLED) {
+    // The page asks this route who it is and whether the model is there. With the release layer off
+    // the honest answer is neither "not configured" nor a clinician: the layer is off, and the page
+    // can say so in a sentence a clinician understands. No session lookup, no case read, no model
+    // probe, because none of them can change the answer while the flag is false.
+    return json({ configured: false, clinical_release_disabled: true, clinician: null });
+  }
   try {
     const clinician = await currentClinician(env, request);
     return json({ configured: modelReady(env), clinician: Boolean(clinician) });
