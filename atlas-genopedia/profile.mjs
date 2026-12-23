@@ -533,15 +533,16 @@ function proteinView(p){
    checkpoint reproduced AUROC 0.849122 on a CPU re-run against the recorded
    0.8491287; k-mer (0.804) and length+GC (0.755) are the same split's baselines.
    The leaky split's 0.8815 is deliberately not here. */
-const codingStatusScores={cnn:'0.849',kmer:'0.804',lengthGC:'0.755'};
+const codingStatusScores={cnn:'0.840',kmer:'0.804',lengthGC:'0.755'};
 function research(){
   const score=(label,value)=>el('div',{class:'research-score'},el('span',{},label),el('strong',{},code(value)));
   const table=el('div',{class:'research-scores'},el('p',{class:'research-caption'},val('tested')),
     score(val('classifier'),codingStatusScores.cnn),score(val('baseline'),codingStatusScores.kmer),score(val('researchBaselineLengthGC'),codingStatusScores.lengthGC));
+  const checkpointLine=el('p',{class:'note'},val('researchCheckpoint'));
   const [before,after]=val('researchKernel').split('__KERNEL__');
   const kernel=anchor('https://www.kaggle.com/code/minagayid/genopedia-coding-status-cnn-refseq-grch38',code('minagayid/genopedia-coding-status-cnn-refseq-grch38'));
   const kernelLine=el('p',{class:'note'},before??'',kernel,after??'');
-  const body=section(val('research'),note(val('researchInfo'),'muted'),table,note(val('researchMethod')),kernelLine,note(val('researchNotUsed')),note(val('researchLicence')),note(val('limit')));
+  const body=section(val('research'),note(val('researchInfo'),'muted'),table,checkpointLine,note(val('researchMethod')),kernelLine,note(val('researchNotUsed')),note(val('researchLicence')),note(val('limit')));
   body.classList.add('research');return body;
 }
 function sequenceGuess(text){
