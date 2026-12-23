@@ -5,7 +5,10 @@ import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex,protei
 /* The predicted structure is drawn as a tube you can turn, in WebGL. When the
    device has no WebGL the flat plot below stays, so nothing is ever blank. */
 import {available as webglAvailable,mount as mountStructure,mountTranscript} from './structure3d.mjs';
-const main=document.querySelector('main'), url=new URL(location.href);
+/* The panel owns the mount, not the whole page. Replacing <main> also deleted the
+   generated notes block under the tool - the caveats that say this page does not
+   predict structures and is not a clinical tool - so a reader never saw them. */
+const main=document.getElementById('profile')||document.querySelector('main'), url=new URL(location.href);
 const initial=url.searchParams.get('protein')||'';
 main.classList.add('gp-viewer');
 // On generated Atlas pages the shared navigation and this viewer use the route
