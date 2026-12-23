@@ -971,3 +971,10 @@ I18N['innovator'].update(dict(cc_not_sent='{n} de los registros marcados no se e
 I18N['innovator'].update(dict(cc_not_sent_one='Uno de los registros marcados no se envió: {list}. Le falta un DOI o un número de arXiv, o el texto que esta página puede leer.', cc_not_sent_other='{n} de los registros marcados no se enviaron: {list}. A cada uno le falta un DOI o un número de arXiv, o el texto que esta página puede leer.'))
 
 I18N['innovator'].update(dict(cc_ready_read='{n} conceptos, construidos a partir de los registros que se leyeron.'))
+
+
+# Claim pass, 23 Dec: the sentences that make each page's own numbers usable.
+PROJECTS['homzdoctor']['notes'][1][1][0] = 'No diagnostica, no gradúa la gravedad ni recomienda tratamiento. Señala signos de alarma de una lista fija y prepara el caso para un profesional: apoyo a la decisión, no un diagnóstico ni un servicio de triaje.'
+PROJECTS['genopedia']['notes'][1][1].insert(0, 'pLDDT es la confianza del propio modelo en cada residuo, no un error medido: un valor alto significa que AlphaFold está seguro, no que la estructura sea correcta.')
+
+PROJECTS['innovator']['notes'][1][1].insert(0, 'Los conceptos los escribe un modelo de lenguaje a partir de los registros que marcaste. Puede afirmar cosas que esos registros no respaldan; conviene comprobar cada afirmación en el registro citado antes de fiarse de ella.')

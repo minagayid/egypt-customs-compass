@@ -972,3 +972,10 @@ I18N['innovator'].update(dict(cc_not_sent='{n} der markierten Einträge wurden n
 I18N['innovator'].update(dict(cc_not_sent_one='Einer der markierten Einträge wurde nicht gesendet: {list}. Ihm fehlt ein DOI oder eine arXiv-Nummer oder der Text, den diese Seite lesen kann.', cc_not_sent_other='{n} der markierten Einträge wurden nicht gesendet: {list}. Jedem fehlt ein DOI oder eine arXiv-Nummer oder der Text, den diese Seite lesen kann.'))
 
 I18N['innovator'].update(dict(cc_ready_read='{n} Konzepte, aus den tatsächlich gelesenen Einträgen.'))
+
+
+# Claim pass, 23 Dec: the sentences that make each page's own numbers usable.
+PROJECTS['homzdoctor']['notes'][1][1][0] = 'Sie diagnostiziert nicht, stuft die Schwere nicht ein und empfiehlt keine Behandlung. Sie markiert Warnzeichen aus einer festen Liste und bereitet den Fall für eine Praxis vor: Entscheidungshilfe, keine Diagnose und keine Triagestelle.'
+PROJECTS['genopedia']['notes'][1][1].insert(0, 'pLDDT ist die eigene Zuversicht des Modells für jede Aminosäure, kein gemessener Fehler: ein hoher Wert heißt, dass AlphaFold zuversichtlich ist, nicht dass die Struktur richtig ist.')
+
+PROJECTS['innovator']['notes'][1][1].insert(0, 'Die Konzepte schreibt ein Sprachmodell aus den von Ihnen markierten Datensätzen. Es kann Dinge behaupten, die diese Datensätze nicht stützen; jede Aussage sollte am zitierten Datensatz geprüft werden, bevor Sie sich darauf verlassen.')

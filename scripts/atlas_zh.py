@@ -970,3 +970,10 @@ I18N['innovator'].update(dict(cc_not_sent='勾选的记录中有 {n} 条没有�
 I18N['innovator'].update(dict(cc_not_sent_one='勾选的记录中有 1 条没有发送：{list}。它缺少 DOI / arXiv 编号，或缺少本页能读取的文本。', cc_not_sent_other='勾选的记录中有 {n} 条没有发送：{list}。它们缺少 DOI / arXiv 编号，或缺少本页能读取的文本。'))
 
 I18N['innovator'].update(dict(cc_ready_read='基于实际读取的记录，得到 {n} 个概念。'))
+
+
+# Claim pass, 23 Dec: the sentences that make each page's own numbers usable.
+PROJECTS['homzdoctor']['notes'][1][1][0] = '它不做诊断、不评定严重程度、不建议治疗。它按一份固定清单标出警示信号，并把病例整理好交给医生：这是决策支持，不是诊断，也不是分诊服务。'
+PROJECTS['genopedia']['notes'][1][1].insert(0, 'pLDDT 是模型对每个残基的自身置信度，不是实测误差：数值高只说明 AlphaFold 有把握，不代表结构正确。')
+
+PROJECTS['innovator']['notes'][1][1].insert(0, '这些方案由语言模型根据你勾选的文献写成。它可能说出这些文献并不支持的内容；依赖任何说法之前，请回到所引用的文献核对。')
