@@ -977,3 +977,9 @@ PROJECTS['homzdoctor']['notes'][1][1][0] = 'Elle ne pose pas de diagnostic, n’
 PROJECTS['genopedia']['notes'][1][1].insert(0, 'Le pLDDT est la confiance du modèle pour chaque résidu, pas une erreur mesurée : une valeur élevée signifie qu’AlphaFold est confiant, pas que la structure soit juste.')
 
 PROJECTS['innovator']['notes'][1][1].insert(0, 'Les concepts sont écrits par un modèle de langage à partir des notices que vous avez cochées. Il peut affirmer des choses que ces notices n’étayent pas ; chaque affirmation mérite d’être vérifiée dans la notice citée avant de s’y fier.')
+
+I18N['innovator'].update(dict(
+    iv_usable='{n} utilisables (texte que cette page peut lire)',
+    iv_none_usable_one='La seule notice trouvée n’est pas utilisable : aucun texte que cette page puisse lire. Élargissez le sujet.',
+    iv_none_usable_other='{n} notices trouvées et aucune n’est utilisable : aucune n’a de texte que cette page puisse lire. Élargissez le sujet ou changez de sources.',
+    iv_order_note='Les notices dont le texte est lisible passent en premier ; les autres suivent, dans le même ordre.'))

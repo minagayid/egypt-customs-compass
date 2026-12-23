@@ -3100,6 +3100,22 @@ I18N['innovator']['en'].update(dict(iv_read_unknown='no text on this card; the o
 
 I18N['innovator']['ar'].update(dict(iv_read_unknown='مفيش نص على الكارت؛ ممكن النسخة المفتوحة فيها نص، مش معروف لحد ما تتبعت', cc_no_usable='مفيش حاجة اتبعتت: ولا سجل من اللي علّمت عليه ينفع، وكل واحد بيقول ليه: {list}. استخدم «{only}» تشوف السجلات اللي تنفع.'))
 
+# The count of records that can actually be used, said once in the status line
+# next to the total, and what it means said with it so it does not read as a
+# quality score. A search where nothing can be used says so where the person is
+# looking, not three ticks later at the combine.
+I18N['innovator']['en'].update(dict(
+    iv_usable='{n} can be used (text we can read)',
+    iv_none_usable_one='The one record that came back cannot be used: it has no text this page can read. Try a broader topic.',
+    iv_none_usable_other='{n} records came back and none of them can be used: none has text this page can read. Try a broader topic or a different set of sources.',
+    iv_order_note='Records this page can read come first; the rest follow below in the same order.'))
+
+I18N['innovator']['ar'].update(dict(
+    iv_usable='{n} قابل للاستخدام (نص الصفحة دي تقدر تقراه)',
+    iv_none_usable_one='السجل الوحيد اللي رجع مش قابل للاستخدام: مفيش نص الصفحة دي تقدر تقراه. جرّب موضوع أوسع.',
+    iv_none_usable_other='من {n} سجل رجعوا، ولا واحد قابل للاستخدام: مفيش نص الصفحة دي تقدر تقراه. جرّب موضوع أوسع أو مصادر تانية.',
+    iv_order_note='السجلات اللي الصفحة دي تقدر تقراه بتيجي الأول، والباقي بعدها بنفس الترتيب.'))
+
 
 I18N['innovator']['en'].update(dict(cc_not_sent='{n} of the ticked records were not sent: {list}. Each one lacks a DOI or arXiv number, or the text this page can read.'))
 

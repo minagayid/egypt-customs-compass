@@ -1,0 +1,785 @@
+{
+"query": "solar soiling",
+"retrieved": "2026-12-23",
+"note": "Real /api/innovator/papers payload for 'solar soiling', the search QA reported as a dead end: 85 rows, the first six Crossref records with a DOI and no text.",
+"rows": [
+{
+"id": "doi:10.1016/j.solener.2025.113640",
+"title": "Development of a soiling chamber for indoor soiling loss studies on solar PV power generation",
+"doi": "10.1016/j.solener.2025.113640",
+"source": "Crossref",
+"date": "2025-09",
+"year": "2025"
+},
+{
+"id": "doi:10.1016/j.solener.2022.05.063",
+"title": "Performance assessment of the anti-soiling coating on solar mirrors soiling in the arid climate of Ouarzazate-Morocco",
+"doi": "10.1016/j.solener.2022.05.063",
+"source": "Crossref",
+"date": "2022-07",
+"year": "2022"
+},
+{
+"id": "doi:10.1016/j.solener.2019.10.059",
+"title": "Anti-soiling coating performance assessment on the reduction of soiling effect in second-surface solar mirror",
+"doi": "10.1016/j.solener.2019.10.059",
+"source": "Crossref",
+"date": "2019-12",
+"year": "2019"
+},
+{
+"id": "doi:10.1016/j.solener.2020.03.118",
+"title": "Low-cost solar PV soiling sensor validation and size resolved soiling impacts: A comprehensive field study in Western India",
+"doi": "10.1016/j.solener.2020.03.118",
+"source": "Crossref",
+"date": "2020-07",
+"year": "2020"
+},
+{
+"id": "doi:10.2172/6300480",
+"title": "Solar reflector soiling pattern distributions and reflectance measurement requirements",
+"doi": "10.2172/6300480",
+"source": "Crossref",
+"date": "1990-10-01",
+"year": "1990"
+},
+{
+"id": "doi:10.1016/j.solener.2023.05.017",
+"title": "Soiling model for spectral reflectance of solar mirrors",
+"doi": "10.1016/j.solener.2023.05.017",
+"source": "Crossref",
+"date": "2023-07",
+"year": "2023"
+},
+{
+"id": "doi:10.2172/5495854",
+"title": "Summary of Solar Experience with the Soiling of Optical Surfaces",
+"doi": "10.2172/5495854",
+"source": "Crossref",
+"date": "1980-02-01",
+"year": "1980"
+},
+{
+"id": "doi:10.1016/j.solener.2013.06.028",
+"title": "Soiling losses for solar photovoltaic systems in California",
+"doi": "10.1016/j.solener.2013.06.028",
+"source": "Crossref",
+"date": "2013-09",
+"year": "2013"
+},
+{
+"id": "doi:10.1016/j.solener.2021.04.011",
+"title": "Modeling of dust soiling effects on solar photovoltaic performance: A review",
+"doi": "10.1016/j.solener.2021.04.011",
+"source": "Crossref",
+"date": "2021-05",
+"year": "2021"
+},
+{
+"id": "doi:10.1016/j.solener.2025.114035",
+"title": "Effect of sand soiling on the performance of high-temperature solar absorber coatings",
+"doi": "10.1016/j.solener.2025.114035",
+"source": "Crossref",
+"date": "2025-12",
+"year": "2025"
+},
+{
+"id": "doi:10.7764/tesisuc/ing/16878",
+"title": "Soiling effect on reflective mirrors of concentrating solar plants under Chilean climatic conditions",
+"doi": "10.7764/tesisuc/ing/16878",
+"source": "Crossref"
+},
+{
+"id": "doi:10.5204/thesis.eprints.251811",
+"title": "Operation and Maintenance Planning of Concentrated Solar Thermal Tower Plants: Soiling Mitigation and Receiver Control",
+"doi": "10.5204/thesis.eprints.251811",
+"source": "Crossref",
+"abstract": "Concentrated solar power (CSP) faces high operation and maintenance costs, partly due to soiling of heliostats reducing plant productivity. Existing models lack completeness, ignoring moisture effects and cleaning optimization. This research aims to characterize soiling processes, refine cleaning techniques, and optimize resources for CSP sites. It includes understanding moisture effects, refining cleaning models, and developing a cleaning optimization methodology for CSP sites. Additionally, a receiver controller performance metric is tested to improve receiver lifespan. These tools reduce O&M costs and enhance solar tower technology performance."
+},
+{
+"id": "doi:10.1016/j.solener.2021.03.046",
+"title": "Investigation of fly ash soiling effects on solar modules performances",
+"doi": "10.1016/j.solener.2021.03.046",
+"source": "Crossref",
+"date": "2021-05",
+"year": "2021"
+},
+{
+"id": "doi:10.1016/j.solener.2024.113018",
+"title": "Corrigendum to “Image Contrast for Soiling Quantification with Multiple Dust Types” [Solar Energy 283 (2024) 112991]",
+"doi": "10.1016/j.solener.2024.113018",
+"source": "Crossref",
+"date": "2024-11",
+"year": "2024"
+},
+{
+"id": "doi:10.1016/j.egypro.2014.02.087",
+"title": "Soiling and Anti-soiling Coatings on Surfaces of Solar Thermal Systems – Featuring an Economic Feasibility Analysis",
+"doi": "10.1016/j.egypro.2014.02.087",
+"source": "Crossref",
+"date": "2014",
+"year": "2014"
+},
+{
+"id": "doi:10.1016/j.solener.2019.05.071",
+"title": "Solar PV soiling mitigation by electrodynamic dust shield in field conditions",
+"doi": "10.1016/j.solener.2019.05.071",
+"source": "Crossref",
+"date": "2019-08",
+"year": "2019"
+},
+{
+"id": "doi:10.1016/j.solener.2021.04.015",
+"title": "Dust potency in the context of solar photovoltaic (PV) soiling loss",
+"doi": "10.1016/j.solener.2021.04.015",
+"source": "Crossref",
+"date": "2021-05",
+"year": "2021"
+},
+{
+"id": "doi:10.24018/ejenergy.2021.1.2.7",
+"title": "Impact of Soiling on Energy Yield of Solar PV Power Plant and Developing Soiling Correction Factor for Solar PV Power Forecasting",
+"doi": "10.24018/ejenergy.2021.1.2.7",
+"source": "Crossref",
+"date": "2021-07-14",
+"year": "2021",
+"abstract": "Across the world, the geographical conditions are varied, and the characteristics of dust depend on the local environmental conditions. The solar power generators must incorporate the soiling losses in their estimation for power output and therefore a methodology was developed to estimate the soiling correction factor. After extensive research, a comprehensive review was presented on the effect of soiling on performance of PV plants along with case studies of soiling experiments around the world. A soiling experiment was designed to develop the soiling correction factor. A methodology to calculate the soiling correction factor, which can be implemented in any location, was developed by analyzing the data from the soiling experiment. The effect of rainfall, humidity and wind on soiling was analyzed and documented. The performance of one 20 kWp PV plant was monitored to study the effect of weather-related parameters on the performance. The soiling correction factor varied from -1.36% to 3.67% during the period between June 2018 and June 2019 in Chennai. It was observed that the average PV conversion efficiency of the 20-kW plant was 11.75% and the average PR was 75%. It was observed "
+},
+{
+"id": "doi:10.2172/5249717",
+"title": "Effect of soiling on solar mirrors and techniques used to maintain high reflectivity",
+"doi": "10.2172/5249717",
+"source": "Crossref",
+"date": "1980-06-01",
+"year": "1980"
+},
+{
+"id": "doi:10.21884/ijmter.2017.4084.ngsnj",
+"title": "REDUCING THE IMPACT OF SOILING ON SOLAR PANEL USING AUTOMATED WATER FREE SPLIT MICROFIBER CLEANING SYSTEM",
+"doi": "10.21884/ijmter.2017.4084.ngsnj",
+"source": "Crossref",
+"date": "2017-03-29",
+"year": "2017"
+},
+{
+"id": "doi:10.1016/j.joule.2019.09.011",
+"title": "Solving the Soiling Problem for Solar Power Systems",
+"doi": "10.1016/j.joule.2019.09.011",
+"source": "Crossref",
+"date": "2019-10",
+"year": "2019"
+},
+{
+"id": "doi:10.1016/j.solener.2023.01.057",
+"title": "Novel technique for soiling measurement on concentrated solar plants using night-time image analysis",
+"doi": "10.1016/j.solener.2023.01.057",
+"source": "Crossref",
+"date": "2023-03",
+"year": "2023"
+},
+{
+"id": "doi:10.1016/j.solener.2025.113825",
+"title": "Impact of inverter DC to AC ratio on soiling losses and cleaning intervals in large solar PV plants",
+"doi": "10.1016/j.solener.2025.113825",
+"source": "Crossref",
+"date": "2025-11",
+"year": "2025"
+},
+{
+"id": "doi:10.1016/j.solener.2023.111945",
+"title": "Stochastic soiling loss models for heliostats in Concentrating Solar Power plants",
+"doi": "10.1016/j.solener.2023.111945",
+"source": "Crossref",
+"date": "2023-10",
+"year": "2023"
+},
+{
+"id": "doi:10.1063/1.5067034",
+"title": "Model-based soiling estimation in parabolic solar concentrators",
+"doi": "10.1063/1.5067034",
+"source": "Crossref",
+"date": "2018",
+"year": "2018"
+},
+{
+"id": "doi:10.1016/j.solener.2023.02.047",
+"title": "Reduction in solar PV soiling loss using hydrophobic coating with and without dew suppression",
+"doi": "10.1016/j.solener.2023.02.047",
+"source": "Crossref",
+"date": "2023-03",
+"year": "2023"
+},
+{
+"id": "doi:10.1016/j.solener.2024.112940",
+"title": "Automatic cleaning suggestion adapting to real-time soiling status of solar farms",
+"doi": "10.1016/j.solener.2024.112940",
+"source": "Crossref",
+"date": "2024-11",
+"year": "2024"
+},
+{
+"id": "arxiv:2304.11814",
+"title": "Stochastic Soiling Loss Models for Heliostats in Concentrating Solar Power Plants",
+"source": "arXiv",
+"date": "2023-04-24",
+"year": "2023",
+"abstract": "Reflectance losses on solar mirrors due to soiling are a significant challenge for Concentrating Solar Power (CSP) plants. Soiling losses can vary significantly from site to site -- with (absolute) reflectance losses varying from fractions of a percentage point up to several percentage points per day (pp/day), a fact that has motivated several studies in soiling predictive modelling. Yet, existing studies have so far neglected the characterization of statistical uncertainty in their parameters and predictions. In this paper, two reflectance loss models are proposed that model uncertainty: an extension of a previously developed physical model and a simplified model. A novel uncertainty characterization enables Maximum Likelihood Estimation techniques for parameter estimation for both models, and permits the estimation of parameter (and prediction) confidence intervals. The models are applied to data from ten soiling campaigns conducted at three Australian sites (Brisbane, Mount Isa, Wodonga). The simplified model produces high-quality predictions of soiling losses on novel data, while the semi-physical model performance is mixed. The statistical distributions of daily losses were es",
+"oa": {
+"url": "https://arxiv.org/pdf/2304.11814",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2306.06106",
+"title": "Heliostat-field soiling predictions and cleaning resource optimization for solar tower plants",
+"source": "arXiv",
+"date": "2023-05-22",
+"year": "2023",
+"abstract": "This paper presents a novel methodology for characterizing soiling losses through experimental measurements. Soiling predictions were obtained by calibrating a soiling model based on field measurements from a 50 MW modular solar tower project in Mount Isa, Australia. The study found that the mean predicted soiling rate for horizontally fixed mirrors was 0.12 percentage points per day (pp/d) during low dust seasons and 0.22 pp/d during high seasons. Autoregressive time series models were employed to extend two years of onsite meteorological measurements to a 10-year period, enabling the prediction of heliostat-field soiling rates. A fixed-frequency cleaning heuristic was applied to optimise the cleaning resources for various operational policies by balancing direct cleaning resource costs against the expected lost production, which was computed by averaging multiple simulated soiling loss trajectories. Analysis of resource usage showed that the cost of fuel and operator salaries contributed 42 % and 35 % respectively towards the cleaning cost. In addition, stowing heliostats in the horizontal position at night increased daily soiling rates by 114 % and the total cleaning costs by 51",
+"oa": {
+"url": "https://arxiv.org/pdf/2306.06106",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:1710.03811",
+"title": "DeepSolarEye: Power Loss Prediction and Weakly Supervised Soiling Localization via Fully Convolutional Networks for Solar Panels",
+"source": "arXiv",
+"date": "2017-10-10",
+"year": "2017",
+"abstract": "The impact of soiling on solar panels is an important and well-studied problem in renewable energy sector. In this paper, we present the first convolutional neural network (CNN) based approach for solar panel soiling and defect analysis. Our approach takes an RGB image of solar panel and environmental factors as inputs to predict power loss, soiling localization, and soiling type. In computer vision, localization is a complex task which typically requires manually labeled training data such as bounding boxes or segmentation masks. Our proposed approach consists of specialized four stages which completely avoids localization ground truth and only needs panel images with power loss labels for training. The region of impact area obtained from the predicted localization masks are classified into soiling types using the webly supervised learning. For improving localization capabilities of CNNs, we introduce a novel bi-directional input-aware fusion (BiDIAF) block that reinforces the input at different levels of CNN to learn input-specific feature maps. Our empirical study shows that BiDIAF improves the power loss prediction accuracy by about 3% and localization accuracy by about 4%. Our",
+"oa": {
+"url": "https://arxiv.org/pdf/1710.03811",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "doi:10.21203/rs.3.rs-7801890/v1",
+"title": "SiO₂/ITO Transparent Contacts with Anti-Soiling Coatings for Bifacial Perovskite Solar Cells in Harsh Environments",
+"doi": "10.21203/rs.3.rs-7801890/v1",
+"source": "Europe PMC",
+"date": "2025",
+"year": "2025",
+"abstract": "Abstract Indium Tin Oxide (ITO) thin films are transparent conductive materials essential for the fabrication of semi-transparent perovskite solar cells. The silica coating is exceptionally anti-reflective, reducing sunlight reflection and anti-dust coating. This study examines the regulated modification of optical and morphological characteristics of silica thin films generated via RF magnetron sputtering. ITO films require elevated temperature processes (> 200°C) to enhance crystallinity, optical transparency, and electrical conductivity. Their thermal sensitivity restricts their application on heat-sensitive substrates. This study demonstrates that dust accumulation on silica coatings is negatively correlated with oxygen content, hence validating their self-cleaning properties. High-quality ITO layers at diminished processing temperatures are crucial for the efficiency and scalability of ST-PSCs. This study presents a room-temperature sputtering deposition of a SiO 2 /ITO layered structure enabling transparent ST-PSC connections. Films with optimal surface morphology and thickness attain 90% visual transmittance (400–1000 nm) and sheet resistance ≤ 45.0 Ω/sq. Industrial-scale IT"
+},
+{
+"id": "doi:10.21203/rs.3.rs-6201380/v1",
+"title": "Effect of Tilt Angle on Soiling of Solar Panel in Perak Tengah, Malaysia",
+"doi": "10.21203/rs.3.rs-6201380/v1",
+"source": "Europe PMC",
+"date": "2025",
+"year": "2025",
+"abstract": "Abstract Solar energy provides a clean and renewable alternative to traditional energy sources but is hindered by challenges such as soiling and suboptimal tilt angles for photovoltaic (PV) panels. This study investigates the effect of varying tilt angles (14°, 24°, 34°) on the soiling rates of PV panels in Perak Tengah, Malaysia, over one month. Results revealed that higher tilt angles led to lower soiling rates, with efficiency losses of 3.1%, 2.9%, and 2.5% for 14°, 24°, and 34° angles, respectively. Imaging and chemical analyses identified soil components primarily from erosion. This research provides critical insights for improving solar PV efficiency through optimal tilt angle and cleaning strategies."
+},
+{
+"id": "doi:10.3390/s25030738",
+"title": "Aerial Imaging-Based Soiling Detection System for Solar Photovoltaic Panel Cleanliness Inspection.",
+"doi": "10.3390/s25030738",
+"source": "Europe PMC",
+"date": "2025",
+"year": "2025",
+"abstract": "Unmanned Aerial Vehicles (UAVs) integrated with lightweight visual cameras hold significant promise in renewable energy asset inspection and monitoring. This study presents an AI-assisted soiling detection methodology for inspecting solar photovoltaic (PV) panels, using UAV-captured RGB images. The proposed scheme introduces an autonomous end-to-end soiling detection model for common types of soiling in solar panel installations, including bird droppings and dust. Detecting soiling, particularly bird droppings, is critical due to their pronounced negative impact on power generation, primarily through hotspot formation and their resistance to natural cleaning processes such as rain. A dataset containing aerial RGB images of PV panels with dust and bird droppings is collected as a prerequisite. This study addresses the unique challenges posed by the small size and indistinct features of bird droppings in aerial imagery in contrast to relatively large-sized dust regions. To overcome these challenges, we developed a custom model, named SDS-YOLO (Soiling Detection System YOLO), which features a Convolutional Block Attention Module (CBAM) and two dedicated detection heads optimized for d"
+},
+{
+"id": "doi:10.1016/j.solener.2006.06.001",
+"title": "Soiling of irradiation sensors and methods for soiling correction",
+"doi": "10.1016/j.solener.2006.06.001",
+"source": "Crossref",
+"date": "2006-11",
+"year": "2006"
+},
+{
+"id": "doi:10.1016/j.solmat.2026.114257",
+"title": "Using artificial soiling to rank anti-soiling coatings for arid climates",
+"doi": "10.1016/j.solmat.2026.114257",
+"source": "Crossref",
+"date": "2026-06",
+"year": "2026"
+},
+{
+"id": "doi:10.1117/3.2567289.ch71",
+"title": "Mirror Soiling",
+"doi": "10.1117/3.2567289.ch71",
+"source": "Crossref",
+"date": "2020-08-12",
+"year": "2020"
+},
+{
+"id": "doi:10.1016/j.solmat.2024.112751",
+"title": "Correlation between laboratory and outdoor soiling experiments with anti-soiling coatings",
+"doi": "10.1016/j.solmat.2024.112751",
+"source": "Crossref",
+"date": "2024-06",
+"year": "2024"
+},
+{
+"id": "doi:10.1016/j.solener.2021.07.036",
+"title": "Designing of homemade soiling station to explore soiling loss effects on PV modules",
+"doi": "10.1016/j.solener.2021.07.036",
+"source": "Crossref",
+"date": "2021-09",
+"year": "2021"
+},
+{
+"id": "doi:10.1016/j.solmat.2019.110048",
+"title": "Advanced performance testing of anti-soiling coatings – Part I: Sequential laboratory test methodology covering the physics of natural soiling processes",
+"doi": "10.1016/j.solmat.2019.110048",
+"source": "Crossref",
+"date": "2019-11",
+"year": "2019"
+},
+{
+"id": "doi:10.1016/j.solener.2023.112298",
+"title": "Effect of incidence angle on PV soiling loss",
+"doi": "10.1016/j.solener.2023.112298",
+"source": "Crossref",
+"date": "2024-02",
+"year": "2024"
+},
+{
+"id": "doi:10.1016/j.solener.2024.112991",
+"title": "Image Contrast Soiling Loss Quantification with Multiple Dust Types",
+"doi": "10.1016/j.solener.2024.112991",
+"source": "Crossref",
+"date": "2024-11",
+"year": "2024"
+},
+{
+"id": "doi:10.1016/j.solener.2022.04.025",
+"title": "Condensation as a predictor of PV soiling",
+"doi": "10.1016/j.solener.2022.04.025",
+"source": "Crossref",
+"date": "2022-05",
+"year": "2022"
+},
+{
+"id": "doi:10.1016/j.solener.2022.03.039",
+"title": "Laboratory calibration of a light scattering soiling sensor",
+"doi": "10.1016/j.solener.2022.03.039",
+"source": "Crossref",
+"date": "2022-04",
+"year": "2022"
+},
+{
+"id": "doi:10.1016/j.solener.2025.114253",
+"title": "A study of PV soiling loss and angle of incidence in outdoor conditions",
+"doi": "10.1016/j.solener.2025.114253",
+"source": "Crossref",
+"date": "2026-02",
+"year": "2026"
+},
+{
+"id": "doi:10.1016/j.solmat.2018.05.035",
+"title": "CSP mirror soiling characterization and modeling",
+"doi": "10.1016/j.solmat.2018.05.035",
+"source": "Crossref",
+"date": "2018-10",
+"year": "2018"
+},
+{
+"id": "doi:10.1016/j.solener.2025.113729",
+"title": "A computing vision approach for fast and accurate soiling monitoring",
+"doi": "10.1016/j.solener.2025.113729",
+"source": "Crossref",
+"date": "2025-09",
+"year": "2025"
+},
+{
+"id": "doi:10.1016/j.solener.2025.113634",
+"title": "Effect of pyranometer soiling on the PV performance ratio evaluation and correction methods",
+"doi": "10.1016/j.solener.2025.113634",
+"source": "Crossref",
+"date": "2025-09",
+"year": "2025"
+},
+{
+"id": "doi:10.1016/j.solener.2026.115344",
+"title": "Mind the birds: Assessing the uncertainty in modelling of urban photovoltaic soiling",
+"doi": "10.1016/j.solener.2026.115344",
+"source": "Crossref",
+"date": "2027-01",
+"year": "2027"
+},
+{
+"id": "doi:10.1016/j.solener.2017.08.046",
+"title": "Modeling of photovoltaic soiling loss as a function of environmental variables",
+"doi": "10.1016/j.solener.2017.08.046",
+"source": "Crossref",
+"date": "2017-11",
+"year": "2017"
+},
+{
+"id": "doi:10.1016/j.solmat.2022.111962",
+"title": "Mechanism of photovoltaic module soiling in the presence of dew",
+"doi": "10.1016/j.solmat.2022.111962",
+"source": "Crossref",
+"date": "2022-12",
+"year": "2022"
+},
+{
+"id": "doi:10.1016/j.solener.2019.10.062",
+"title": "Effect of tilt angle on soiling in perpendicular wind",
+"doi": "10.1016/j.solener.2019.10.062",
+"source": "Crossref",
+"date": "2019-12",
+"year": "2019"
+},
+{
+"id": "doi:10.1016/j.solener.2024.112493",
+"title": "Experimental investigation of nonuniform PV soiling",
+"doi": "10.1016/j.solener.2024.112493",
+"source": "Crossref",
+"date": "2024-04",
+"year": "2024"
+},
+{
+"id": "doi:10.1016/j.solener.2022.07.034",
+"title": "Efficient image-based soiling quantification using histograms of a checkered pattern",
+"doi": "10.1016/j.solener.2022.07.034",
+"source": "Crossref",
+"date": "2022-08",
+"year": "2022"
+},
+{
+"id": "doi:10.1016/j.solener.2014.12.003",
+"title": "Impact of soiling on IV-curves and efficiency of PV-modules",
+"doi": "10.1016/j.solener.2014.12.003",
+"source": "Crossref",
+"date": "2015-02",
+"year": "2015"
+},
+{
+"id": "doi:10.1016/j.solener.2019.09.031",
+"title": "Evaluation of anti-soiling coatings for CSP reflectors under realistic outdoor conditions",
+"doi": "10.1016/j.solener.2019.09.031",
+"source": "Crossref",
+"date": "2019-10",
+"year": "2019"
+},
+{
+"id": "arxiv:2103.01873",
+"title": "Spectral nature of soiling and its impact on multi-junction based concentrator systems",
+"source": "arXiv",
+"date": "2021-03-02",
+"year": "2021",
+"abstract": "Soiling, which consists of dust, dirt and particles accumulated on the surface of conventional or concentrator photovoltaic modules, absorbs, scatters, and reflects part of the incoming sunlight. Therefore, it reduces the amount of energy converted by the semiconductor solar cells. This work focuses on the effect of soiling on the spectral performance of multi-junction (MJ) cells, widely used in concentrator photovoltaic (CPV) applications. Novel indexes, useful to quantify the spectral impact of soiling are introduced, and their meanings are discussed. The results of a one-year experimental investigation conducted in Spain are presented and are used to discuss how soiling impacts each of the subcells of a MJ cell, as well as the cell current-matching. Results show that soiling affects the current balance among the junctions, i.e. the transmittance losses have found to be around 4% higher in the top than in the middle subcell. The spectral nature of soiling has demonstrated to increase the annual spectral losses of around 2%. Ideal conditions for the mitigation of soiling are also discussed and found to be in blue-rich environments, where the higher light intensity at the shorter w",
+"oa": {
+"url": "https://arxiv.org/pdf/2103.01873",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2005.13020",
+"title": "Selection of optimal wavelengths for optical soiling modelling and detection in photovoltaic modules",
+"source": "arXiv",
+"date": "2020-04-20",
+"year": "2020",
+"abstract": "Soiling impacts the photovoltaic (PV) module performance by reducing the amount of light reaching the photovoltaic cells and by changing their external spectral response. Currently, the soiling monitoring market is moving toward optical sensors that measure transmittance or reflectance, rather than directly measuring the impact of soiling on the performance of photovoltaic modules. These sensors, which use a single optical measurement, are not able to correct the soiling losses that depend on the solar irradiance spectra and on the spectral response of the monitored PV material. This work investigates methods that can improve the optical detection of soiling by extracting the full soiling spectrum profiles using only two or three monochromatic measurements. Spectral transmittance data, measured with a spectrophotometer and collected during a 46-week experimental soiling study carried out in Jaén, Spain, was analysed in this work. The use of a spectral profile for the hemispherical transmittance of soiled PV glass is found to significantly improve the soiling detection, returning the lowest errors independently of the PV materials and irradiance conditions. In addition, this work sh",
+"oa": {
+"url": "https://arxiv.org/pdf/2005.13020",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2301.12939",
+"title": "Data-driven soiling detection in PV modules",
+"source": "arXiv",
+"date": "2023-01-30",
+"year": "2023",
+"abstract": "Soiling is the accumulation of dirt in solar panels which leads to a decreasing trend in solar energy yield and may be the cause of vast revenue losses. The effect of soiling can be reduced by washing the panels, which is, however, a procedure of non-negligible cost. Moreover, soiling monitoring systems are often unreliable or very costly. We study the problem of estimating the soiling ratio in photo-voltaic (PV) modules, i.e., the ratio of the real power output to the power output that would be produced if solar panels were clean. A key advantage of our algorithms is that they estimate soiling, without needing to train on labelled data, i.e., periods of explicitly monitoring the soiling in each park, and without relying on generic analytical formulas which do not take into account the peculiarities of each installation. We consider as input a time series comprising a minimum set of measurements, that are available to most PV park operators. Our experimental evaluation shows that we significantly outperform current state-of-the-art methods for estimating soiling ratio.",
+"oa": {
+"url": "https://arxiv.org/pdf/2301.12939",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2501.01643",
+"title": "A Polarimetry-based Field-deployable Non-interruptive Mirror Soiling Detection Method",
+"source": "arXiv",
+"date": "2025-01-03",
+"year": "2025",
+"abstract": "The soiling level of heliostat mirrors in Concentrated Solar Power (CSP) fields is one of the key factors that significantly influences optical efficiency. State-of-the-art methods of monitoring heliostats soiling levels still face various challenges, including slow speed, labor-intensive operations, resolution and accuracy constraints or interruptions to solar field operations. We present a rapid, cost-effective, and non-intrusive method for mirror soiling detection based on polarimetric imaging, referred to as Polarimetric Imaging-based Mirror Soiling (PIMS). The compact PIMS device is designed for integration with unmanned aerial vehicles (UAVs), enabling rapid, large-area assessments of heliostat mirrors for efficient soiling detection. Our method utilizes the correlation between the Degree of Linear Polarization (DoLP) and surface soiling level based on Mie scattering theory and Monte Carlo simulations. Field deployment of the PIMS method requires minimal device installation, and its UAV-based operation allows for soiling detection without interrupting plant activities. The PIMS method holds the potential for mirror soiling detection across various concentrated solar power (CS",
+"oa": {
+"url": "https://arxiv.org/pdf/2501.01643",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2011.06320",
+"title": "Design, characterization and indoor validation of the optical soiling detector \"DUSST\"",
+"source": "arXiv",
+"date": "2020-11-12",
+"year": "2020",
+"abstract": "Nowadays, photovoltaic (PV) technology has reached a high level of maturity in terms of module efficiency and cost competitiveness in comparison with other energy technologies. As PV has achieved high levels of deployment, the development of devices that can help to reduce PV operation and maintenance costs has become a priority. Soiling can be cause of significant losses in certain PV plants and its detection has become essential to ensure a correct mitigation. For this reason, accurate and low-cost monitoring devices are needed. While soiling stations have been traditionally employed to measure the impact of soiling, their high cost and maintenance have led to the development of innovative low-cost optical sensors, such as the device presented in this work and named \"DUSST\" (Detector Unit for Soiling Spectral Transmittance). The thermal characterization of the components of DUSST and the methodology used to predict soiling transmittance losses are presented in this study. The results show that the losses can be predicted with an error lower than 1.4%. The method has been verified with an experimental campaign with naturally soiled coupons exposed outdoors in Jaén, Spain.",
+"oa": {
+"url": "https://arxiv.org/pdf/2011.06320",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:1806.06666",
+"title": "Ground sculpting to enhance vertical bifacial solar farm output",
+"source": "arXiv",
+"date": "2018-05-25",
+"year": "2018",
+"abstract": "The prospect of additional energy yield and improved reliability have increased commercial interest in bifacial solar modules. A number of recent publications have quantified the bifacial gain for several configurations. For example, a standalone, optimally-tilted bifacial panel placed over a flat ground (with 50% albedo) is expected to produce a bifacial energy gain of 30% (per module area). In contrast, for a panel array in a solar farm, self and mutual shading reduce the bifacial gain at the same tilt to 10-15% (per farm area). Bifacial gain is negligible for vertical arrays--although the configuration is of significant interest, since it can prevent soiling. Here, we calculate the bifacial gain of a solar farm where vertical arrays have been placed over sculpted/patterned ground. We conclude that vertical panels straddling (upward) triangle-shaped ground maximizes the energy output. For this optimum configuration, the bifacial gain can approach 50%, especially for regions with moderate to high cloudy conditions. The enhanced output, along with reduced soiling loss and lower cleaning cost of the ground sculpted vertical bifacial (GvBF) solar farm could be of significant technolo",
+"oa": {
+"url": "https://arxiv.org/pdf/1806.06666",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2002.07078",
+"title": "A validated energy model of a solar dish-Stirling system considering the cleanliness of mirrors",
+"source": "arXiv",
+"date": "2020-01-03",
+"year": "2020",
+"abstract": "Solar systems based on the coupling of parabolic concentrating collectors and thermal engines (i.e. dish-Stirling systems) are among the most efficient generators of solar power currently available. This study focuses on the modelling of functioning data from a 32 kWe dish-Stirling solar plant installed at a facility test site on the University of Palermo campus, in Southern Italy. The proposed model, based on real monitored data, the energy balance of the collector and the partial load efficiency of the Stirling engine, can be used easily to simulate the annual energy production of such systems, making use of the solar radiation database, with the aim of encouraging a greater commercialisation of this technology. Introducing further simplifying assumptions based on our experimental data, the model can be linearised providing a new analytical expression of the parameters that characterise the widely used Stine empirical model. The model was calibrated against data corresponding to the collector with clean mirrors and used to predict the net electric production of the dish-Stirling accurately. A numerical method for assessing the daily level of mirror soiling without the use of dire",
+"oa": {
+"url": "https://arxiv.org/pdf/2002.07078",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2603.07518",
+"title": "Reinforcement learning-based dynamic cleaning scheduling framework for solar energy system",
+"source": "arXiv",
+"date": "2026-03-08",
+"year": "2026",
+"abstract": "Advancing autonomous green technologies in solar photovoltaic (PV) systems is key to improving sustainability and efficiency in renewable energy production. This study presents a reinforcement learning (RL)-based framework to autonomously optimize the cleaning schedules of PV panels in arid regions, where soiling from dust and other airborne particles significantly reduces energy output. By employing advanced RL algorithms, Proximal Policy Optimization (PPO) and Soft Actor-Critic (SAC), the framework dynamically adjusts cleaning intervals based on uncertain environmental conditions. The proposed approach was applied to a case study in Abu Dhabi, UAE, demonstrating that PPO outperformed SAC and traditional simulation optimization (Sim-Opt) methods, achieving up to 13% cost savings by dynamically responding to weather uncertainties. The results highlight the superiority of flexible, autonomous scheduling over fixed-interval methods, particularly in adapting to stochastic environmental dynamics. This aligns with the goals of autonomous green energy production by reducing operational costs and improving the efficiency of solar power generation systems. This work underscores the potenti",
+"oa": {
+"url": "https://arxiv.org/pdf/2603.07518",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2011.01276",
+"title": "Optimum design of tracking bifacial solar farms -- A comprehensive global analysis of next-generation PV",
+"source": "arXiv",
+"date": "2020-11-02",
+"year": "2020",
+"abstract": "The bifacial gain of East-West vertical and South-facing optimally-tilted bifacial farms are well established. One wonders if bifacial gain (and the associated LCOE) may be further improved by tracking the sun. Tracking bifacial PV has advantages of improved temperature sensitivity, enhanced diffuse and albedo light collection, flattened energy-output, reduced soiling, etc. Monofacial tracking already provides many of these advantages, therefore the relative merits of bifacial tracking are not obvious. In this paper, we use a detailed illumination and temperature-dependent bifacial solar farm model to show that bifacial tracking PV delivers up to 45% energy gain when compared to fixed-tilt bifacial PV near the equator, and ~10% bifacial energy gain over tracking monofacial farm with an albedo of 0.5. An optimum pitch further improves the gain of a tracking bifacial farm. Our results will broaden the scope and understanding of bifacial technology by demonstrating global trends in energy gain for worldwide deployment.",
+"oa": {
+"url": "https://arxiv.org/pdf/2011.01276",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "doi:10.21203/rs.3.rs-11617811/v1",
+"title": "Predictive Urban Scale Digital Twins For Optimising Solar Panel Energy Yield",
+"doi": "10.21203/rs.3.rs-11617811/v1",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Abstract The adoption of smart, renewable energy systems in developing regions is often challenging due to the cost associated with obtaining proprietary spatial data and dependence on forecasting models that do not adequately capture localised microclimate phenomena. We present a physics driven AI digital twin to optimise solar energy infrastructure planning using an educational institution as a case study for the pilot application in this research work. Current solar assessment methodologies often isolate spatial mapping from temporal forecasting. They also utilise machine learning models that neglect thermodynamic laws and in some instances, they ignore region specific energy drawbacks such as periodic harmattan dust soiling, and extreme thermal degradation. We resolve these limitations by integrating open source geospatial intelligence (OpenStreetMap) and physics constrained machine learning. The methodology utilises a modular physics engine to calculate metrics such as building level shading factors and baseline thermal degradation. These physical representations serve as the features for an optimised LightGBM gradient boosting predictive model trained on hourly ERA5 meteorolo"
+},
+{
+"id": "doi:10.1038/s41598-026-45485-2",
+"title": "Machine learning-based prediction of soiling losses in photovoltaic modules under different cleaning frequencies: an experimental investigation.",
+"doi": "10.1038/s41598-026-45485-2",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Accumulation of dust on solar panels lowers performance and limits energy production, particularly in dry locations. Dust accumulation on photovoltaic panels diminishes performance and reduces energy output, especially in arid regions. This study uses four identical modules in Roorkee, India, from October to December to examine the impact of cleaning frequency on photovoltaic (PV) performance. The reference panel is cleaned daily, while the remaining panels are cleaned weekly, biweekly, and monthly. Alongside short-circuit current measurements, environmental parameters including global horizontal irradiance, ambient temperature, wind speed, and relative humidity are continuously recorded. In this study, soiling loss (%) is examined as the primary performance indicator under various cleaning intervals to observe dust accumulation progression and its impact on the performance of the solar photovoltaic module. Experimental data are utilized to develop an empirical regression model that describes the trend of dust accumulation. The daily average soiling loss ranges between 0.17 and 0.21%. Furthermore, machine learning models, including Decision Tree, K-Nearest Neighbour, support vector"
+},
+{
+"id": "doi:10.1016/j.dib.2026.113288",
+"title": "Dataset of UAV-acquired thermal and visible images for solar photovoltaic hotspot detection using MLX90640BAB and raspberry Pi 5.",
+"doi": "10.1016/j.dib.2026.113288",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Hotspots are among the most common and damaging thermal anomalies in solar photovoltaic (PV) modules, indicating localized cell defects, shading or soiling that reduce energy yield and can shorten module lifespan [1,2]. However, publicly available thermal image datasets for PV hotspot detection remain scarce, particularly datasets acquired with low-cost thermal sensors in South Asian operating conditions. This article presents a dataset of UAV acquired thermal fusion and visible images of operating rooftop PV modules collected in Dhaka, Bangladesh. Fifty raw samples were captured across two sites: 25 at Mirpur on 06 June 2026 and 25 at Mohammadpur on 22 June 2026. Images were acquired using a custom built quadcopter carrying a Raspberry Pi 5 interfaced with an MLX90640BAB far infrared thermal array sensor which produced color thermal fusion images with on screen maximum temperature readouts and a Raspberry Pi Camera NoIR V2 for visible imagery. The 50 raw samples were expanded to a 5000 image dataset through pre-processing, data augmentation and annotated with bounding boxes for a single Hotspot class (4,626 labeled instances in the training split). A YOLO26s detector trained on th"
+},
+{
+"id": "doi:10.1038/s41598-026-45717-5",
+"title": "In-situ magnetic field-controlled synthesis of SnO 2 -SnO nanoparticle films for enhanced photovoltaic self-cleaning and anti-soiling.",
+"doi": "10.1038/s41598-026-45717-5",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Accumulation of soil and surface reflection significantly compromise the energy yield of photovoltaic (PV) modules. This study presents a scalable, solvent-free approach to fabricating multifunctional coatings via magnetic-field-assisted spark ablation. Comparative analysis confirms that replacing conventional Ti with Sn accelerates the deposition rate by threefold while maintaining photocatalytic efficiency comparable to benchmark TiO2. Furthermore, we demonstrate that applying an in-situ external magnetic field acts as a critical phase modulator, stabilizing a unique biphasic SnO2–SnO heterojunction and promoting dense nanoparticle aggregation. Importantly, the combined effect of material substitution (Sn instead of Ti) and magnetic-field-optimized scanning results in an overall increase in deposition speed by 5.25-fold, establishing this method as an exceptionally rapid and industrially viable solution. The optimized coating enhanced the solar panel’s power conversion efficiency (PCE) by 4.02% under clean conditions. Significantly, under simulated muddy-water exposure, the coated modules exhibited superior anti-soiling capabilities, achieving a net PCE gain of 6.00% relative to "
+},
+{
+"id": "doi:10.1038/s41598-025-25846-z",
+"title": "Experimental analysis of elevated temperature and soiling loss on the rooftop PV modules performance under composite climatic conditions.",
+"doi": "10.1038/s41598-025-25846-z",
+"source": "Europe PMC",
+"date": "2025",
+"year": "2025",
+"abstract": "On-field performance of a solar PV plant completely relies on solar radiation intensity and its availability. During operation, the output of a solar PV module varies from its rated capacity due to weather parameters such as ambient temperature, humidity, rainfall, wind, and dust. The primary objective of the study is to experimentally evaluate the combined effect of elevated temperature, soiling, and wind-driven convective cooling on rooftop PV performance under composite climatic conditions of North India, which are less explored compared to arid or temperate regions. During the investigation, the effects of elevated operating temperature, daily soiling accumulation, and wind-driven convective cooling on a 500 Wp rooftop PV setup monitored at five-minute intervals throughout June. The results reveal that elevated cell temperatures peaking at 64.0 °C caused an average daily efficiency reduction of 12.0%, with a 9.6% decline in output power directly attributable to temperature effects. Maximum soiling loss was calculated about 0.47% per day with a total monthly loss of 10.2% with some occasional showers cleaning the module by the end of the month. Convective heat loss from the roof"
+},
+{
+"id": "doi:10.1021/acsami.5c22794",
+"title": "Silica Sol-Gel Coatings for Solar Panels: Drop Friction and Particle Adhesion.",
+"doi": "10.1021/acsami.5c22794",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Soiling of solar panel surfaces reduces energy output and requires freshwater for cleaning. To address this challenge transparent, hydrophobic, and easy-to-clean silica-based coatings have been fabricated. Analysis of these coatings focused mostly on contact angle measurements, while drop mobility and particle adhesion─key factors for efficient soil removal─remain underexplored. To address this gap, here organically modified silicate coatings were synthesized by mixing tetraethyl orthosilicate (TEOS) with alkyl-trimethoxysilanes (alkyl-TMS) of varying alkyl chain lengths (methyl, n -propyl, and n -hexyl) and concentrations. The films showed high optical transparency (92%) and low surface roughness (0.3-1.0 nm). Increasing alkyl-TMS content and chain length increased surface hydrophobicity, leading to advancing contact angles up to 106°. By scanning drop friction microscopy and colloidal probe AFM, we quantified and correlated drop mobility and particle adhesion. A higher alkyl-TMS content led to a reduced drop friction force and reduced particle adhesion, although, mechanical robustness also decreased. Cleaning tests confirmed that coatings with lower friction and adhesion enable m"
+},
+{
+"id": "doi:10.1039/d5sc09456a",
+"title": "From light loss to light harvesting: anti-reflective coatings bridging optics, materials, and performance in perovskite solar cells.",
+"doi": "10.1039/d5sc09456a",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Anti-reflective coatings (ARCs) are critical for maximizing photon harvesting in perovskite solar cells (PSCs) by mitigating reflection losses and enhancing photocurrent generation. Despite widespread documentations of ARCs in various optoelectronic fields, their integration into PSCs remains relatively underexplored. This review offers a comprehensive overview of the design, development, and optimization of ARCs specifically tailored for PSCs. We begin by outlining the unique optical and structural challenges in PSC architectures that make conventional ARCs less effective to PSCs. Various types of ARCs including monolayer, multilayer, graded refractive index, nanostructured or surface-textured ones, and spectral down-conversion coatings are explored alongside their fabrication methodologies. Beyond optical performance, we emphasize critical practical considerations such as anti-soiling properties, infrared management, mechanical robustness, and thermal stability, which are essential for ARC real-world deployment. Additionally, we underscore the role of optical Modeling techniques in fine-tuning the ARCs to optimize spectral and angular photon management within PSCs. By bridging fu"
+},
+{
+"id": "doi:10.3390/s25051295",
+"title": "Deep Learning-Based Recognition and Classification of Soiled Photovoltaic Modules Using HALCON Software for Solar Cleaning Robots.",
+"doi": "10.3390/s25051295",
+"source": "Europe PMC",
+"date": "2025",
+"year": "2025",
+"abstract": "The global installation capacity of solar photovoltaic (PV) systems is exponentially increasing. However, the accumulation of soil and debris on solar panels significantly reduces their efficiency, necessitating frequent cleaning to maintain optimal energy output. This study presents a deep learning-based approach for the recognition and classification of soiled PV images, aimed at enhancing the capabilities of solar cleaning robots through the HALCON software framework. Using EANN and CNN architecture along with advanced image processing techniques, the proposed system achieves precise detection and classification of soiling patterns. The HALCON framework facilitates image acquisition, preprocessing, segmentation, and deployment of trained models for robotic control. The trained models demonstrate exceptional accuracy, with the EANN and CNN achieving classification precision of 99.87% and 99.91%, respectively. Experimental results highlight the system's potential to improve automation of cleaning strategies, reduce unnecessary cleaning cycles, and enhance the overall performance of solar panels. This research underscores the transformative role of intelligent visual analysis in op"
+},
+{
+"id": "doi:10.1038/s41598-024-81183-7",
+"title": "Enhanced dust reduction method for solar panels application.",
+"doi": "10.1038/s41598-024-81183-7",
+"source": "Europe PMC",
+"date": "2024",
+"year": "2024",
+"abstract": "Introducing an innovative dual-layer coating technique to enhance solar panel durability against dust, this method uses a translucent aluminum zinc oxide conductive film to prevent accumulation through active dust repulsion. A secondary TiO2-infused coating, applied via a cost-effective sol-gel method, boosts anti-soiling capabilities in a passive manner. Comprehensive tests on dust accumulation, self-cleaning efficiency, mechanical robustness, UV-VIS transmission, and chemical resilience reveal promising results. These coatings improve glass clarity, reduce dust adhesion, and maintain energy production even in calm conditions. The effectiveness relies on the precise concentrations of aluminum nitrate and Titania nanoparticles, with annealing temperature affecting transmission rates. The coatings demonstrate highly desired resistance to both alkaline and acidic environments, ensuring consistent performance across various settings. This durability supports the widespread adoption of solar energy in diverse climates, advancing global sustainable energy efforts."
+},
+{
+"id": "arxiv:2308.06310",
+"title": "Remote Measurement of Heliostat Reflectivity with the Backward Gazing Procedure",
+"source": "arXiv",
+"date": "2023-08-11",
+"year": "2023",
+"abstract": "Concentrated solar power is a promising technique enabling renewable energy production with large scale solar power plants in the near future. Estimating quantitatively the reflectivity of a solar concentrator is a major issue, since it has a significant impact on the flux distribution formed on the solar receiver. Moreover, it is desirable that the mirrors can be measured during operation in order to evaluate environmental factors such as day night thermal cycles or soiling and ageing effects at the reflective surfaces. For that purpose, we used a backward gazing method that was originally developed to measure mirror shape and misalignment errors. The method operates in quasi real-time without disturbing the heat production process. It was successfully tested at a solar tower power plant in France. Its basic principle consists in acquiring four simultaneous images of a Sun-tracking heliostat, captured from different observation points located near the thermal receiver. The images are then processed with a minimization algorithm allowing the determination of mirror slopes errors. In this communication, it is shown that the algorithm also allows one to get quantitative reflectivity ",
+"oa": {
+"url": "https://arxiv.org/pdf/2308.06310",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:1910.01076",
+"title": "Module Technology for Agrivoltaics: Vertical Bifacial vs. Tilted Monofacial Farms",
+"source": "arXiv",
+"date": "2019-10-02",
+"year": "2019",
+"abstract": "Agrivoltaics is an innovative approach in which solar photovoltaic (PV) energy generation is collocated with agricultural production to enable food-energy-water synergies and landscape ecological conservation. This dual-use requirement leads to unique co-optimization challenges (e.g. shading, soiling, spacing) that make module technology and farm topology choices distinctly different from traditional solar farms. Here we compare the performance of the traditional optimally-titled North/South (N/S) faced monofacial farms with a potential alternative based on vertical East/West (E/W)-faced bifacial farms. Remarkably, the vertical farm produces essentially the same energy output and photosynthetically active radiation (PAR) compared to traditional farms as long as the PV array density is reduced to half or lower relative to that for the standard ground-mounted PV farms. Our results explain the relative merits of the traditional mono facial vs. vertical bifacial farms as a function of array density, acceptable PAR-deficit, and energy production. The combined PAR/Energy yields for the vertical bifacial farm may not always be superior, it could still be an attractive choice for agrivolta",
+"oa": {
+"url": "https://arxiv.org/pdf/1910.01076",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:1410.7374",
+"title": "Internalizing Null Extraterrestrial \"Signals\": An Astrobiological App for a Technological Society",
+"source": "arXiv",
+"date": "2014-10-27",
+"year": "2014",
+"abstract": "One of the beneficial outcomes of searching for life in the Universe is that it grants greater awareness of our own problems here on Earth. Lack of contact with alien beings to date might actually comprise a null \"signal\" pointing humankind toward a viable future. Astrobiology has surprising practical applications to human society; within the larger cosmological context of cosmic evolution, astrobiology clarifies the energetic essence of complex systems throughout the Universe, including technological intelligence that is intimately dependent on energy and likely will be for as long as it endures. The \"message\" contained within the \"signal\" with which today's society needs to cope is reasonably this: Only solar energy can power our civilization going forward without soiling the environment with increased heat yet robustly driving the economy with increased per capita energy usage. The null \"signals\" from extraterrestrials also offer a rational solution to the Fermi paradox as a principle of cosmic selection likely limits galactic civilizations in time as well as in space: Those advanced life-forms anywhere in the Universe that wisely adopt, and quickly too, the energy of their pare",
+"oa": {
+"url": "https://arxiv.org/pdf/1410.7374",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "arxiv:2507.10609",
+"title": "A Feed-Forward Artificial Intelligence Pipeline for Sustainable Desalination under Climate Uncertainties: UAE Insights",
+"source": "arXiv",
+"date": "2025-07-13",
+"year": "2025",
+"abstract": "The United Arab Emirates (UAE) relies heavily on seawater desalination to meet over 90% of its drinking water needs. Desalination processes are highly energy intensive and account for approximately 15% of the UAE's electricity consumption, contributing to over 22% of the country's energy-related CO2 emissions. Moreover, these processes face significant sustainability challenges in the face of climate uncertainties such as rising seawater temperatures, salinity, and aerosol optical depth (AOD). AOD greatly affects the operational and economic performance of solar-powered desalination systems through photovoltaic soiling, membrane fouling, and water turbidity cycles. This study proposes a novel pipelined two-stage predictive modelling architecture: the first stage forecasts AOD using satellite-derived time series and meteorological data; the second stage uses the predicted AOD and other meteorological factors to predict desalination performance efficiency losses. The framework achieved 98% accuracy, and SHAP (SHapley Additive exPlanations) was used to reveal key drivers of system degradation. Furthermore, this study proposes a dust-aware rule-based control logic for desalination syst",
+"oa": {
+"url": "https://arxiv.org/pdf/2507.10609",
+"license": "",
+"version": "preprint"
+}
+},
+{
+"id": "doi:10.21203/rs.3.rs-11161572/v1",
+"title": "Climate-Driven Performance Assessment and Loss Mechanisms of Utility- Scale Photovoltaic Systems",
+"doi": "10.21203/rs.3.rs-11161572/v1",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Abstract Saudi Arabia possesses exceptionally high levels of solar irradiance, providing substantial potential for utility-scale photovoltaic (PV) deployment. However, the conversion of this solar resource into electricity is strongly influenced by site-specific climatic and environmental conditions, particularly elevated ambient temperatures, airborne dust and soiling, and coastal atmospheric conditions. This study presents a climate-driven comparative assessment of utility-scale PV systems across three representative climatic regions of Saudi Arabia: Qassim, representing an inland desert climate; Makkah, representing a hot-arid climate; and Jazan, representing a hot and humid coastal climate. A hybrid assessment framework is developed by integrating long-term satellite- and meteorological-data-derived climatic inputs from NASA POWER, Solargis, and Meteonorm with detailed PVsyst simulations based on representative utility-scale PV system configurations. Key performance measures, such as specific PV yield, performance ratio (PR), temperature-related losses, and soiling losses, are used to compare the systems. The findings show that increasing solar irradiation does not always resul"
+},
+{
+"id": "doi:10.21203/rs.3.rs-11358593/v1",
+"title": "Floating photovoltaic system",
+"doi": "10.21203/rs.3.rs-11358593/v1",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Abstract Floating solar photovoltaic (FPV) systems mount PV arrays on buoyant structures over reservoirs, lakes, canals and nearshore waters, and have emerged as a land-saving route to scale up solar generation. This review synthesises 29 sources (24 peer-reviewed journal articles) published mainly between 2014 and 2024, searched through ScienceDirect, Scopus, Google Scholar and Web of Science, together with institutional reports. It covers FPV system architecture, governing thermal and electrical equations, performance relative to ground-mounted plants, effects on evaporation and water quality, hybridisation with hydropower, economics, and global deployment trends. The literature indicates that FPV plants generally deliver modestly higher specific yield than comparable land-based systems, with reported gains ranging from about 1% to above 10% depending on climate, module cooling and soiling. Illustrative calculations carried out for this review show that cooling alone accounts for roughly a 1% daily energy gain and that covering 20% of a 10 km² reservoir could save about 2.8 million m³ of water per year. Cumulative installed capacity has grown from tens of kilowatts in 2007 to sev"
+},
+{
+"id": "doi:10.21203/rs.3.rs-10893178/v1",
+"title": "Intelligent Path Planning and Robust Motion Control of an Autonomous Photovoltaic Cleaning Robot for Dusty Environments",
+"doi": "10.21203/rs.3.rs-10893178/v1",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Abstract Photovoltaic soiling reduces solar-energy yield by attenuating incident radiation and producing spatially non-uniform contamination. The problem is particularly relevant in northern Nigeria, where field studies have reported severe dry-season losses and where water availability can constrain frequent manual cleaning. This study develops and numerically evaluates an autonomous photovoltaic cleaning-robot architecture that combines coverage-zone optimization with robust trajectory control. A differential-drive robot is modelled on a representative 4.0 m × 2.0 m module. A serpentine coverage trajectory is generated and particle swarm optimization (PSO) is used to determine the order of cleaning zones while penalizing inefficient transitions. Three trajectory controllers-PID, conventional sliding-mode control (SMC), and an adaptive fuzzy sliding-mode controller (AFSMC)-are evaluated under the same bounded wheel-slip/contact disturbance. The optimized zone sequence reduces the inter-zone travel objective from 10.27 to 7.00 m-equivalent, a 31.8% reduction relative to the naïve row-major sequence. Mean position errors are 9.34 mm, 7.74 mm and 7.81 mm for PID, SMC and AFSMC, respe"
+},
+{
+"id": "doi:10.1039/d6ra04070e",
+"title": "Passive radiative cooling materials for extreme weather: mechanisms, design strategies, and application advances.",
+"doi": "10.1039/d6ra04070e",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Passive radiative cooling has emerged as a promising zero-energy thermal management strategy for reducing cooling demand under increasingly severe climate conditions. This review critically examines radiative cooling materials for extreme-weather environments, where practical performance is constrained by atmospheric humidity, dust and soiling, ultraviolet aging, moisture ingress, and seasonal overcooling. Reported benchmark systems now reach solar reflectance of approximately 0.95-0.98, mid-infrared emittance of approximately 0.90-0.96, daytime sub-ambient temperature drops of about 4.5-4.9 °C, and net cooling powers of about 93-117 W m -2 under favorable clear-sky conditions. However, field data show that hot-humid climates can suppress or eliminate true sub-ambient cooling, shifting the practical benefit toward reduced heat gain rather than idealized temperature depression. We therefore organize the field around three linked questions: how optical mechanisms define the theoretical cooling limit, how scalable polymer and particle architectures trade spectral performance against manufacturability, and how durability, soiling, and adaptive operation determine outdoor service life. "
+},
+{
+"id": "doi:10.20944/preprints202604.1286.v1",
+"title": "Quantifying Water Savings in CSP Plants: A Systematic Study of Self-Cleaning Coatings Through Gravimetric Analysis",
+"doi": "10.20944/preprints202604.1286.v1",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "This study investigates the effect of dust and environmental debris (soiling) on reflective components in Concentrated Solar Thermal (CST) systems, a phenomenon that significantly reduces specular reflectivity and overall optical efficiency. Recent research efforts in the field have focused on advanced coatings capable of modifying surface wettability to improve self-cleaning performance and reduce water consumption for maintenance. Traditional methods for evaluating wettability rely on static contact angle measurements to characterize hydrophobic or hydrophilic surfaces; however, this parameter alone does not adequately reflect actual water usage in cleaning operations, which is influenced by environmental conditions, particulate composition, and operational constraints.Experimental assessment in operational solar fields remains impractical, as no facilities are currently fully equipped with self-cleaning mirrors, leaving the real impact on water consumption largely unknown. To address this gap, a laboratory-based gravimetric methodology has been proposed to quantify water retained on mirror surfaces during cleaning. By systematically correlating surface wettability with water ret"
+},
+{
+"id": "doi:10.20944/preprints202607.0444.v1",
+"title": "Agrivoltaics in Desert Regions: A Focused Review Through the Water-Energy-Food Nexus",
+"doi": "10.20944/preprints202607.0444.v1",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "Desertification is increasing pressure on food production and water availability in arid and semi-arid regions, while these regions also offer high solar energy potential. Agrivoltaic (agri-PV) systems, which combine photovoltaic electricity generation with agriculture on the same land, may help address these linked challenges. This focused review examines how agri-PV can support the water-energy-food (W-E-F) nexus in desert environments by synthesizing literature on microclimatic effects, crop responses, photovoltaic design, and implementation barriers. The reviewed studies show that PV shading can lower soil and air temperatures, reduce evaporation, improve soil moisture retention, and, in some cases, enhance crop water productivity under arid conditions. Based on this literature, the paper proposes a design suggestion for an agri-PV system optimized for desert regions, highlighting elevated bifacial modules, fixed structures, wider row spacing, east-west row orientation, moderate tilt angles, and drought-adapted or shade-tolerant crops as promising directions. Key limitations include high capital costs, dust and soiling, water requirements for panel maintenance, ecological trade"
+},
+{
+"id": "doi:10.1016/j.jcis.2026.141527",
+"title": "Machine learning-guided hierarchically structured lotus-leaf-inspired polysiloxane composite films for amphiphobic self-cleaning radiative cooling.",
+"doi": "10.1016/j.jcis.2026.141527",
+"source": "Europe PMC",
+"date": "2027",
+"year": "2027",
+"abstract": "Passive radiative cooling holds profound promise as a zero-energy and carbon-neutral thermal management technology. However, its real-world outdoor deployment is severely hampered by surface soiling, which progressively degrades spectral selectivity and sub-ambient cooling performance. In response, we architect a hierarchically structured self-cleaning radiative cooling composite (SRCC) film, directly mimicking the topographic hierarchy of lotus leaves. To enhance the efficiency of microstructure design, we developed a deep-learning surrogate model based on finite-difference time-domain (FDTD) simulations and integrated it with Bayesian optimization to perform a machine-learning-driven inverse design of the top-layer periodic cylindrical microstructure array. This optimization yielded optimal geometric parameters: a cylinder height of 8 μm, a bottom radius of 2.5 μm, and a period of 4 μm. The resulting top-layer microstructures, coupled with Mie scattering from the porous polydimethylsiloxane (PDMS) matrix, enable precise dual-band spectral regulation, achieving a solar reflectance of 94.45% and an atmospheric-window emissivity of 96.5%. Field validation demonstrates that the SRCC "
+},
+{
+"id": "doi:10.20944/preprints202603.1949.v1",
+"title": "A Dataset: Experimental Analysis of Outdoor Exposed Four-Year-Old Photovoltaic Modules in Dhaka, Bangladesh",
+"doi": "10.20944/preprints202603.1949.v1",
+"source": "Europe PMC",
+"date": "2026",
+"year": "2026",
+"abstract": "The long-term performance of photovoltaic (PV) modules significantly affects the reliability and economic viability of solar energy systems, as various environmental and operational factors can gradually degrade module efficiency and reduce energy output. This study investigates the long-term performance degradation analysis of 40 outdoor photovoltaic (PV) modules exposed for four years on a five-level building in Mirpur, Dhaka, Bangladesh. Electrical parameters, including voltage, current, power, and fill factor, were measured using a PROVA 1011 PV analyzer under IEC60904-1 standard test conditions were analyzed to evaluate the extent of long-term degradation of PV modules. The image-based analysis identified degradation factors such as dust accumulation, soiling, hotspots, discoloration, microcracks, delamination, and corrosion. All test data were normalized to standard conditions (1000 W/m², 25°C) for consistency. The measured average maximum power output was 9.85 W, with an average fill factor of 0.713 and a standard deviation of 0.939 for the 40 photovoltaic modules with a rated capacity of 10 W each. The dataset provides valuable insights for researchers and industry professi"
+}
+]
+}

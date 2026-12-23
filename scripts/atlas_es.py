@@ -978,3 +978,9 @@ PROJECTS['homzdoctor']['notes'][1][1][0] = 'No diagnostica, no gradúa la graved
 PROJECTS['genopedia']['notes'][1][1].insert(0, 'pLDDT es la confianza del propio modelo en cada residuo, no un error medido: un valor alto significa que AlphaFold está seguro, no que la estructura sea correcta.')
 
 PROJECTS['innovator']['notes'][1][1].insert(0, 'Los conceptos los escribe un modelo de lenguaje a partir de los registros que marcaste. Puede afirmar cosas que esos registros no respaldan; conviene comprobar cada afirmación en el registro citado antes de fiarse de ella.')
+
+I18N['innovator'].update(dict(
+    iv_usable='{n} se pueden usar (texto que esta página puede leer)',
+    iv_none_usable_one='El único registro encontrado no se puede usar: no tiene texto que esta página pueda leer. Pruebe un tema más amplio.',
+    iv_none_usable_other='Se encontraron {n} registros y ninguno se puede usar: ninguno tiene texto que esta página pueda leer. Pruebe un tema más amplio o más fuentes.',
+    iv_order_note='Los registros con texto legible van primero; el resto sigue debajo en el mismo orden.'))

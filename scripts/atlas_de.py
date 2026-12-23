@@ -979,3 +979,9 @@ PROJECTS['homzdoctor']['notes'][1][1][0] = 'Sie diagnostiziert nicht, stuft die 
 PROJECTS['genopedia']['notes'][1][1].insert(0, 'pLDDT ist die eigene Zuversicht des Modells für jede Aminosäure, kein gemessener Fehler: ein hoher Wert heißt, dass AlphaFold zuversichtlich ist, nicht dass die Struktur richtig ist.')
 
 PROJECTS['innovator']['notes'][1][1].insert(0, 'Die Konzepte schreibt ein Sprachmodell aus den von Ihnen markierten Datensätzen. Es kann Dinge behaupten, die diese Datensätze nicht stützen; jede Aussage sollte am zitierten Datensatz geprüft werden, bevor Sie sich darauf verlassen.')
+
+I18N['innovator'].update(dict(
+    iv_usable='{n} davon nutzbar (Text, den diese Seite lesen kann)',
+    iv_none_usable_one='Der eine gefundene Eintrag ist nicht nutzbar: kein Text, den diese Seite lesen kann. Suchen Sie breiter.',
+    iv_none_usable_other='{n} Einträge gefunden, und keiner davon ist nutzbar: keiner hat Text, den diese Seite lesen kann. Suchen Sie breiter oder in anderen Quellen.',
+    iv_order_note='Einträge mit lesbarem Text stehen zuerst; die übrigen folgen darunter in derselben Reihenfolge.'))

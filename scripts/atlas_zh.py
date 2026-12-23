@@ -977,3 +977,9 @@ PROJECTS['homzdoctor']['notes'][1][1][0] = '它不做诊断、不评定严重程
 PROJECTS['genopedia']['notes'][1][1].insert(0, 'pLDDT 是模型对每个残基的自身置信度，不是实测误差：数值高只说明 AlphaFold 有把握，不代表结构正确。')
 
 PROJECTS['innovator']['notes'][1][1].insert(0, '这些方案由语言模型根据你勾选的文献写成。它可能说出这些文献并不支持的内容；依赖任何说法之前，请回到所引用的文献核对。')
+
+I18N['innovator'].update(dict(
+    iv_usable='{n} 条可用（本页能读取的文本）',
+    iv_none_usable_one='只找到 1 条记录，而这一条用不了：它没有本页能读取的文本。请把主题放宽一些。',
+    iv_none_usable_other='找到 {n} 条记录，但没有一条用得了：它们都没有本页能读取的文本。请把主题放宽，或换一组来源。',
+    iv_order_note='本页能读取的记录排在前面，其余按同样顺序排在后面。'))

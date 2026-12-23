@@ -413,6 +413,15 @@
     /* A field that no source carried is said once for the search, not repeated on
        every card: a reader needs to know the gap exists, not to read it forty times. */
     if (papers.length) {
+      /* The list puts the records this page can read first on a relevance search,
+         and somebody who knows the registers' own order should be told why their
+         list is not in it. Said once per search, and only when something moved. */
+      var sortNow = lastParams && lastParams.sort;
+      var usableNow = papers.filter(usable).length;
+      if (sortNow !== 'new' && sortNow !== 'old' && usableNow > 0 && usableNow < papers.length) {
+        lines.push('<li data-state="note">' + esc(L('iv_order_note',
+          'Records this page can read come first; the rest follow below in the same order.')) + '</li>');
+      }
       var noAbstract = papers.filter(function (p) { return !p.abstract; }).length;
       var noVenue = papers.filter(function (p) { return !p.journal; }).length;
       if (noAbstract) {
@@ -856,12 +865,20 @@
     return body;
   }
 
-  function mergePage(rows) {
-    var seen = {};
-    papers.forEach(function (p) { seen[p.id] = true; });
-    rows.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = true; papers.push(p); } });
-    var sort = lastParams && lastParams.sort;
-    if (sort !== 'new' && sort !== 'old') return;
+  /* The order a person actually reads. On relevance the registers' own order is
+     kept, with one change: a record this page cannot use never sits above one it
+     can. A stranger ticks the first three rows they see, and on 22 December 2026
+     the first six rows of "solar soiling" were all Crossref metadata, so three
+     ticks on eighty usable records ended in "Nothing was sent". Text the card
+     holds comes before an open copy whose text is unknown until sent, and both
+     before a record with no text. An explicit date sort is the chronology the
+     person asked for, so that order is left exactly as it is. */
+  function orderPapers(list, sort) {
+    if (sort !== 'new' && sort !== 'old') {
+      var tiers = [[], [], []];
+      list.forEach(function (p) { tiers[usable(p) ? (textState(p) === 'text' ? 0 : 1) : 2].push(p); });
+      return tiers[0].concat(tiers[1], tiers[2]);
+    }
     var newest = sort === 'new';
     function sortKey(row) {
       var date = row.date;
@@ -873,10 +890,17 @@
       }
       return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
     }
-    papers = papers.map(function (p) { return { paper: p, key: sortKey(p) }; }).sort(function (a,b) {
+    return list.map(function (p) { return { paper: p, key: sortKey(p) }; }).sort(function (a,b) {
       if (!a.key || !b.key) return Number(Boolean(b.key)) - Number(Boolean(a.key));
       return (newest ? -1 : 1) * a.key.localeCompare(b.key);
     }).map(function (item) { return item.paper; });
+  }
+
+  function mergePage(rows) {
+    var seen = {};
+    papers.forEach(function (p) { seen[p.id] = true; });
+    rows.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = true; papers.push(p); } });
+    papers = orderPapers(papers, lastParams && lastParams.sort);
   }
 
   function run(nextPage) {
@@ -954,9 +978,19 @@
           return s.name + ' ' + fmt(L('src_failed', 'did not answer ({s})'),
             { s: reasonText(s) });
         }).join(' · ');
-        say(statusEl, fmt(L('results', '{n} records'), { n: papers.length }) + ' · ' + answered + ' · ' +
-          fmt(t.took || '{n} ms', { n: took }) + (failures ? ' · ' + failures : ''),
-          okCount ? (failed.length ? 'warn' : 'ok') : 'warn');
+        var usableCount = papers.filter(usable).length;
+        var statusMsg = fmt(L('results', '{n} records'), { n: papers.length }) + ' · ' +
+          fmt(L('iv_usable', '{n} can be used (text we can read)'), { n: usableCount }) + ' · ' + answered + ' · ' +
+          fmt(t.took || '{n} ms', { n: took }) + (failures ? ' · ' + failures : '');
+        /* A search where nothing on the page can be used says so here, where the
+           person is looking, not three ticks later at the combine. The count above
+           already reads "0 can be used"; this sentence is the consequence. */
+        if (!usableCount) {
+          statusMsg += ' ' + fmt(LN('iv_none_usable', papers.length,
+            '{n} records came back and none of them can be used: none has text this page can read. Try a broader topic or a different set of sources.'),
+            { n: papers.length });
+        }
+        say(statusEl, statusMsg, (!usableCount || !okCount) ? 'warn' : (failed.length ? 'warn' : 'ok'));
         if (nextPage === 1) {
           log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
           log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
