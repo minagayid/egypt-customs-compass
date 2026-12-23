@@ -11,7 +11,7 @@
 
 import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildReviseMessages, buildTalkMessages, parseCompose, parseTalk, validateTalk } from '../../_lib/innovator-talk.mjs';
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
-import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, runChain } from '../../_lib/innovator-provider.mjs';
+import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 
 const MAX_BODY = 65536;
 /* One provider's slot. Two providers, so a turn can take up to twice this. */
@@ -63,6 +63,19 @@ export const onRequestPost = async ({ request, env }) => {
       message: 'No model provider is configured on this deployment, so nothing was written.',
     }, 503);
   }
+  /* A caller that names one provider gets that provider or an error, never a
+     quiet substitution: a batch job asking for the binding is asking to leave
+     Groq alone, and answering from Groq would spend exactly what it set out to
+     save. */
+  const ready = providersReady(env);
+  if (req.provider !== 'auto' && !ready.includes(req.provider)) {
+    return response({
+      error: 'provider_not_configured',
+      provider: req.provider,
+      providers: ready,
+      message: 'That model provider is not configured on this deployment, so nothing was written.',
+    }, 503);
+  }
 
   /* The conversation is grounded in the records the person ticked, the same way
      the concept step is: their own text, read here, with ids the reply can cite. */
@@ -95,6 +108,8 @@ export const onRequestPost = async ({ request, env }) => {
     budgetMs: MODEL_TIMEOUT_MS * 2,
     jsonMode: true,
     workersFormat: { type: 'json_schema', json_schema: schema },
+    /* No provider named means the old order, Groq then the binding. */
+    ...(req.provider === 'auto' ? {} : { order: [req.provider] }),
     ...extra,
   });
 

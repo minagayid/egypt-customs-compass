@@ -26,11 +26,18 @@ const NOVELTY = /\b(?:novel(?:ty)?|patentab\w*|patent(?:ed|ing)?|non-?obvious|in
 /** The conversation the page may send. */
 export function validateTalk(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const allowed = ['mode', 'messages', 'field', 'language', 'invention', 'items'];
+  const allowed = ['mode', 'messages', 'field', 'language', 'invention', 'items', 'provider'];
   if (Object.keys(body).some((k) => !allowed.includes(k))) return null;
   const mode = body.mode === 'compose' || body.mode === 'revise' ? body.mode
     : body.mode == null || body.mode === 'talk' ? 'talk' : null;
   if (!mode) return null;
+  /* Which provider may answer. 'auto' is the behaviour every caller had before
+     this field existed: Groq first, then the Workers AI binding. A batch job
+     that must not spend the account's Groq day names one provider and gets only
+     that one, so the allowance stays for the pages people open. The set is
+     closed: a name that is not one of these is a bad request, not a hint. */
+  const provider = body.provider == null ? 'auto' : String(body.provider).trim().toLowerCase();
+  if (!['auto', 'groq', 'workers-ai'].includes(provider)) return null;
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > MAX_TURNS) return null;
   const messages = [];
   for (const m of body.messages) {
@@ -71,7 +78,7 @@ export function validateTalk(body) {
       items.push({ doi, id: `doi:${doi}`, title: clean(item?.title, 300) });
     }
   }
-  return { mode, messages, field: clean(body.field, 200), language: clean(body.language, 12) || 'en', invention, items };
+  return { mode, messages, provider, field: clean(body.field, 200), language: clean(body.language, 12) || 'en', invention, items };
 }
 
 const TALK_RULES = [
