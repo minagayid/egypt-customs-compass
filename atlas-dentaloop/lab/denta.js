@@ -334,6 +334,7 @@ function loSentenceHtml(){
  if(st.sentenceMissing&&st.sentenceMissing.length)out+='<p class="d-meta" id="lo-sentence-missing">'+esc(lt('lo_sentence_missing',{fields:st.sentenceMissing.join(', ')}))+'</p>';
  if(st.sentenceLeft&&st.sentenceLeft.length)out+='<p class="d-meta" id="lo-sentence-left">'+esc(lt('lo_sentence_left',{fields:st.sentenceLeft.join(', ')}))+'</p>';
  if(st.sentenceWarn&&st.sentenceWarn.length)out+='<p class="d-warn" id="lo-sentence-warn">'+esc(st.sentenceWarn.join(' '))+'</p>';
+ if(st.sentenceChart)out+='<p class="d-warn" id="lo-sentence-chart">'+esc(lt('lo_sentence_chart',{chart:st.sentenceChart.split(' / ')[0],sentence:st.sentenceChart.split(' / ')[1]}))+'</p>';
  if(st.sentenceNothing)out+='<p class="d-warn" id="lo-sentence-none">'+esc(lt('lo_sentence_none'))+'</p>';
  return '<div id="lo-sentence-box"><label for="lo-sentence">'+esc(lt('lo_sentence_label'))+
   '<textarea id="lo-sentence" rows="2" dir="auto" placeholder="'+esc(lt('lo_sentence_ph'))+'">'+esc(st.sentenceText||'')+'</textarea></label>'+
@@ -347,7 +348,7 @@ function loReadSentence(){
  var box=document.getElementById('lo-sentence');if(!box)return;
  var text=String(box.value||'').trim();
  st.sentenceText=text;
- st.sentenceFilled=[];st.sentenceMissing=[];st.sentenceLeft=[];st.sentenceWarn=[];st.sentenceNothing=false;
+ st.sentenceFilled=[];st.sentenceMissing=[];st.sentenceLeft=[];st.sentenceWarn=[];st.sentenceNothing=false;st.sentenceChart='';
  if(!text){render();return}
  var read=LP().readOrder(text,{numbering:st.sys,today:LO().today()});
  var hand=st.orderHand||{};
@@ -362,9 +363,17 @@ function loReadSentence(){
  // already ticked by hand are left alone.
  if(f.units&&f.units.length){
   var teeth=f.units.map(function(u){return u.fdi}).join(', ');
-  if(hand.units||st.sel.length)st.sentenceLeft.push(teeth);
+  var want=f.units.map(function(u){return u.fdi});
+  var same=st.sel.length===want.length&&want.every(function(t){return st.sel.indexOf(t)>=0});
+  if(hand.units)st.sentenceLeft.push(teeth);
+  // The chart is the case. When it already carries the teeth the sentence names,
+  // they are read, not left: nothing was kept from the person that disagrees.
+  else if(same)st.sentenceFilled.push(teeth);
+  // When it carries different teeth, say so and name both sets. Ticking over a
+  // chart the person already has is the one thing this reader must not do quietly.
+  else if(st.sel.length)st.sentenceChart=st.sel.slice().sort(function(a,b){return a-b}).join(', ')+' / '+teeth;
   else{
-   st.sel=f.units.map(function(u){return u.fdi});
+   st.sel=want.slice();
    if(['crown','bridge','inlay','veneer'].indexOf(f.indication)>=0)st.ind=f.indication;
    st.order.units=f.units;st.sentenceFilled.push(teeth);
   }

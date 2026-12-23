@@ -98,6 +98,12 @@ test('a field the person set by hand is never overwritten by the reader', () => 
     'the reader does not check the hand mark before writing a field');
   assert.match(src, /loHand\('units'\)/, 'changing a unit role must take the units out of the reader hands');
   assert.match(src, /loHand\('shade_system'\)/, 'changing the shade system must take the shade out of the reader hands');
+  // A chart that already carries the sentence's teeth is read, not "kept"; a chart
+  // with different teeth is named rather than overwritten. Both used to print the
+  // "left as you set them" line, which was false in both cases.
+  assert.match(src, /else if\(same\)st\.sentenceFilled\.push\(teeth\)/, 'a chart that already matches the sentence must count as read');
+  assert.match(src, /else if\(st\.sel\.length\)st\.sentenceChart=/, 'a chart with other teeth must be named, not overwritten');
+  assert.match(src, /lo_sentence_chart/, 'the chart conflict needs its own sentence');
   assert.equal(read('lab/lab-order-parse.js').includes('function loHand'), false,
     'the reader itself must not carry interface state');
 });
@@ -115,7 +121,7 @@ test('every language carries the new strings', async () => {
   const langs = ['en', 'ar', 'fr', 'es', 'de', 'ru', 'hi', 'zh-hans'];
   const keys = langs.map((l) => Object.keys(I.LO[l]).sort().join(','));
   assert.equal(new Set(keys).size, 1, 'the language tables no longer carry the same keys');
-  for (const key of ['lo_sentence_label', 'lo_sentence_read', 'miss_tooth', 'warn_bridge_units']) {
+  for (const key of ['lo_sentence_label', 'lo_sentence_read', 'lo_sentence_chart', 'miss_tooth', 'warn_bridge_units']) {
     for (const l of langs) assert.ok(I.LO[l][key], l + ' is missing ' + key);
   }
 });
