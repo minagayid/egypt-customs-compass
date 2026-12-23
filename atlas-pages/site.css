@@ -597,7 +597,9 @@ html[data-theme="dark"] .fixture-banner { background: #2a2318; border-color: #7a
    concept schematic is drawn as boxes only: it is not a manufacturing drawing. */
 .srclist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12.6px;line-height:1.5;color:var(--muted)}
 .srclist li[data-state="error"]{color:var(--danger)}
-.srclist li[data-state="note"]{color:var(--muted);opacity:.85}
+/* A note was muted twice over: --muted is 5.1:1 on the light paper, and the extra
+   0.85 opacity dropped it to 3.8:1, under AA. The colour alone carries the muting. */
+.srclist li[data-state="note"]{color:var(--muted)}
 .results .tick{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);cursor:pointer;min-height:34px}
 .results .tick input{width:16px;height:16px;accent-color:var(--accent)}
 .selbar{margin:12px 0 0;font-size:13px;color:var(--accent-ink);font-weight:600}

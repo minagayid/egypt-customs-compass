@@ -83,7 +83,7 @@ def make_install_assets(base, publish_apk=False, version='0'):
             a, b, c, d, e, f, g, h, live = map(escape, INSTALL_COPY[lang])
             folder = DL_DIR[lang]
             prefix = ('/' + folder) if folder else ''
-            direction = ' dir="rtl"' if lang == 'ar' else ''
+            direction = ' dir="rtl"' if lang == 'ar' else ' dir="ltr"'
             scope = (f'<p data-scope>{escape(PROCAD_SCOPE[lang])}</p>' if slug == 'procad' else '')
             apk_anchor = (f'<a id="apk" download="{filename}" href="/install/apk/{filename}" data-copy="3">{d}</a>'
                           f'<p class="d-meta" id="apk-review" data-copy="7">{h}</p>'
@@ -198,7 +198,9 @@ def make_site_install_assets(root, publish_apk=False, version='0'):
                 f'<a class="dl-install" href="{install_href}">{escape(col_page)}</a></div></li>')
         folder = DL_DIR[lang]
         prefix = ('/' + folder) if folder else ''
-        direction = ' dir="rtl"' if lang == 'ar' else ''
+        # dir is written on every locale, not only Arabic: an <html> without it leaves the
+        # direction to the browser's guess, and the gate reads a missing dir as a defect.
+        direction = ' dir="rtl"' if lang == 'ar' else ' dir="ltr"'
         assets[(folder + '/download/index.html' if folder else 'download/index.html')] = f'''<!doctype html><html lang="{lang}"{direction}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>{escape(title)} · Atlas Workbench</title>

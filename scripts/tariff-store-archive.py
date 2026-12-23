@@ -52,6 +52,45 @@ def store_path(name: str) -> Path:
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
+# Where the unpack cache lives. Outside the stores on purpose: anything inside a store
+# directory is part of the artifact and would be packed into the archive and shipped.
+CACHE = ROOT / ".tariff-cache" / "unpacked.json"
+
+
+def _archive_digest(name: str) -> str:
+    """The archive own sha256, read in chunks: 8 MB, not 631 MB."""
+    digest = hashlib.sha256()
+    with archive_path(name).open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _store_shape(name: str) -> dict:
+    """How many files the unpacked store has and how many bytes they hold, by stat only."""
+    store = store_path(name)
+    files = 0
+    size = 0
+    for path in store.rglob("*"):
+        if path.is_file():
+            files += 1
+            size += path.stat().st_size
+    return {"files": files, "bytes": size}
+
+
+def _cache_read() -> dict:
+    try:
+        return json.loads(CACHE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _cache_write(name: str, digest: str) -> None:
+    data = _cache_read()
+    data[name] = {"archive_sha256": digest, **_store_shape(name)}
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
 
 def pack(name: str) -> Path:
     store = store_path(name)
@@ -85,6 +124,7 @@ def unpack(name: str, *, quiet: bool = False) -> Path:
                 raise SystemExit(f"{source}: refusing unsafe path {member.name}")
         tar.extractall(store)
     verify(name, index, quiet=quiet)
+    _cache_write(name, _archive_digest(name))
     return store
 
 
@@ -112,6 +152,33 @@ def verify(name: str, index: dict, *, quiet: bool = False) -> None:
         raise SystemExit(f"{name}: index counts {index['counts']['lines']} rows, files hold {total}")
     if not quiet:
         print(f"{name}: verified {total} rows over {len(index.get('chapters', {}))} chapters")
+
+
+def verified(name: str, *, quiet: bool = False) -> None:
+    """Verify the store, unpacking it again only when the cheap check cannot vouch for it.
+
+    The full check decompresses 631 MB of UK and Canadian JSON and re-hashes every
+    chapter. That is the guarantee, and it is also most of a build on a slow volume.
+    The cache is keyed on the archive own sha256 and guarded by the unpacked store file
+    count and total bytes, so a changed archive, a missing file or a store someone
+    rewrote all fall back to the full check. A clean runner has no cache file and does
+    it the slow way, which is what CI should do.
+    """
+    store = store_path(name)
+    digest = _archive_digest(name)
+    cached = _cache_read().get(name) or {}
+    shape = _store_shape(name)
+    fresh = (
+        cached.get("archive_sha256") == digest
+        and cached.get("files") == shape["files"]
+        and cached.get("bytes") == shape["bytes"]
+        and (store / "index.json").exists()
+    )
+    if fresh:
+        if not quiet:
+            print(f"{name}: verified from cache ({digest[:12]}, {shape['files']} files)")
+        return
+    unpack(name, quiet=quiet)
 
 
 def ensure_all(*, quiet: bool = False) -> None:
@@ -149,7 +216,7 @@ def main(argv=None) -> int:
     if args.check or not any((args.pack, args.unpack, args.unpack_all, args.list)):
         for name in archived_stores():
             if archive_path(name).exists():
-                unpack(name)
+                verified(name)
     return 0
 
 
