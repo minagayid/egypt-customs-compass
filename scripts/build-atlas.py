@@ -441,7 +441,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                               % (code, 'rtl' if code == 'ar' else 'ltr',
                                  target.replace('index.html', '').lstrip('/')),
                               html, count=1)
-                if code != 'ar':
+                if code not in ('ar', 'en'):
                     # The shell is the English file with this locale written into it, so the
                     # header came across too: the language switch still marked English and the
                     # DentaLoop tab still pointed at the English lab. On a German page that is
