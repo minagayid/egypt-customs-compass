@@ -174,11 +174,40 @@ def verified(name: str, *, quiet: bool = False) -> None:
         and cached.get("bytes") == shape["bytes"]
         and (store / "index.json").exists()
     )
-    if fresh:
+    if fresh and _index_files_present(name):
         if not quiet:
             print(f"{name}: verified from cache ({digest[:12]}, {shape['files']} files)")
         return
     unpack(name, quiet=quiet)
+
+
+def _index_files_present(name: str) -> bool:
+    """Every file the index names is on disk and not empty, by stat only.
+
+    The shape check above counts files and bytes, and a store left half-written by an
+    interrupted unpack can match a shape that was recorded from the same half-written
+    store - which is how a cached pass let a build ship a store with a missing chapter.
+    This walks the index instead: a name with no file, or a zero-byte file, sends the
+    caller back to the full check. It stats thousands of files and reads no chapter.
+    """
+    store = store_path(name)
+    try:
+        index = json.loads((store / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    for entry in index.get("chapters", {}).values():
+        names = [f"ch-{entry.get('chapter', '')}.json"]
+        names += list(((entry.get("preferential") or {}).get("files") or {}).keys())
+        for spec_name in list(((entry.get("preferential") or {}).get("files") or {}).values()):
+            if isinstance(spec_name, dict) and spec_name.get("file"):
+                names.append(spec_name["file"])
+        for file_name in names:
+            if not file_name:
+                continue
+            path = store / "chapters" / file_name
+            if not path.exists() or path.stat().st_size == 0:
+                return False
+    return True
 
 
 def ensure_all(*, quiet: bool = False) -> None:
