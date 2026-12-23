@@ -195,12 +195,14 @@ def _index_files_present(name: str) -> bool:
         index = json.loads((store / "index.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    for entry in index.get("chapters", {}).values():
-        names = [f"ch-{entry.get('chapter', '')}.json"]
-        names += list(((entry.get("preferential") or {}).get("files") or {}).keys())
-        for spec_name in list(((entry.get("preferential") or {}).get("files") or {}).values()):
-            if isinstance(spec_name, dict) and spec_name.get("file"):
-                names.append(spec_name["file"])
+    for chapter, entry in index.get("chapters", {}).items():
+        # The same names verify() builds: the chapter number is the dict key, and each
+        # preferential file is named inside its spec. Reading them differently here made
+        # the guard fail on every store and sent every build down the slow path.
+        names = [f"ch-{chapter}.json"]
+        for spec in ((entry.get("preferential") or {}).get("files") or {}).values():
+            if isinstance(spec, dict) and spec.get("file"):
+                names.append(spec["file"])
         for file_name in names:
             if not file_name:
                 continue
