@@ -91,7 +91,6 @@ const T = {
     'sevClass.emergency': 'Emergency', 'sevClass.urgent': 'Needs care today', 'sevClass.routine': 'No urgency flagged',
     lConditions: 'conditions', callNow: 'Call 123', findNearby: 'Find the nearest emergency department',
     triageFromAssessment: 'The fixed warning-pattern check found none of its patterns in your words. The clinical check below read it as urgent, and this page follows the more cautious of the two.',
-    triageDisagreement: 'The pattern check found nothing in these words; the clinical check read the case as above. Neither one is a diagnosis, and the more cautious reading is the one this page acts on.',
     placeLabel: 'Or type an area or a landmark', placeHint: 'Dokki, Giza', placeSubmit: 'Find the nearest',
     placeBad: 'Type an area or a landmark, at least two letters.',
     medicinesPending: 'The medicine check is running now. This line goes away when it finishes; if it stays, the check could not be completed and a pharmacist or the prescriber should check interactions themselves.',
@@ -222,7 +221,6 @@ const T = {
     'sevClass.emergency': 'طارئ', 'sevClass.urgent': 'محتاج رعاية النهاردة', 'sevClass.routine': 'مفيش خطورة',
     lConditions: 'احتمالات', callNow: 'اتصل بـ123', findNearby: 'أقرب استقبال طوارئ فين',
     triageFromAssessment: 'الفحص الثابت للكلمات ما لقاش أي نمط من عنده. الفحص السريري تحت قراها مستعجلة، والصفحة بتمشي على الأكثر حذرًا من الاتنين.',
-    triageDisagreement: 'فحص الكلمات ما لقاش حاجة؛ والفحص السريري قرا الحالة زي اللي فوق. ولا واحد فيهم تشخيص، والصفحة بتتصرف على القراءة الأكثر حذرًا.',
     placeLabel: 'أو اكتب المنطقة أو علامة قريبة', placeHint: 'الدقي، الجيزة', placeSubmit: 'دوّر على الأقرب',
     placeBad: 'اكتب المنطقة أو علامة قريبة، حرفين على الأقل.',
     medicinesPending: 'مراجعة الأدوية شغالة دلوقتي. السطر ده بيختفي لما تخلص؛ ولو فضل، يبقى المراجعة ما كملتش والصيدلي أو الدكتور لازم يراجع التداخلات بنفسه.',
@@ -355,6 +353,33 @@ function dispositionCaveat(level, lang = 'en') {
   return ar
     ? 'القرار ده مبني على الكلمات اللي كتبتها وعلى الأرقام اللي اخترتها، مش على فحص.'
     : 'This is based on the words you wrote and the numbers you chose, not on an examination.';
+}
+
+/* Which layer decides, when the two layers disagree.
+ *
+ * The fixed screen decides urgency. The reader may raise it and may never lower it, so a case
+ * whose words tripped no pattern can still be shown as needing care today because the reader
+ * read it that way. That leaves two levels on one sheet — "urgent" in the assessment and "no
+ * pattern matched" in the disposition — and without a sentence between them a clinician reads a
+ * contradiction rather than two layers of one check. So when the reader is ahead of the screen,
+ * the sheet says it: the reader flagged it, the screen did not, the screen is what decides, and
+ * the named conditions are why the reader's reading is worth their attention.
+ */
+function modelAheadOfScreen(record, assessed, decided) {
+  if (!assessed || !decided) return '';
+  const rank = { routine: 0, urgent: 1, emergency: 2 };
+  if (!(rank[assessed] > rank[decided.level])) return '';
+  const ar = lang === 'ar';
+  const named = ((record.assessment && record.assessment.differential) || [])
+    .filter((item) => item && item.dangerous && item.condition)
+    .map((item) => String(item.condition))
+    .slice(0, 3);
+  const list = named.length ? named.join(ar ? '، ' : ', ') : '';
+  const level = t('sevClass.' + assessed);
+  if (ar) {
+    return `<p class="sub" data-layers="reader-ahead">الفحص السريري قرا الحالة دي: ${esc(level)}${list ? '، وسمّى: ' + esc(list) : ''}. الفحص الثابت للكلمات ما لقاش نمط، وقراره فضل زي ما هو تحت. القرار ده هو اللي بيحدد الخطورة، والفحص السريري يقدر يرفعها ومش يقدر ينزّلها. القايمة الثابتة مش شايفاها الحالات اللي الفحص السريري سماها، والدكتور يقرأها قبل ما يعتمد على القرار.</p>`;
+  }
+  return `<p class="sub" data-layers="reader-ahead">The clinical check read this case as ${esc(level)}${list ? ' and named ' + esc(list) : ''}, and the fixed pattern screen found no pattern, so its disposition stands as shown below. The disposition is the screen's, and the screen decides urgency on this page: the check can raise it and can never lower it, which is why the more cautious of the two is what the banner shows. What the check adds is the conditions it named, which the screen cannot see; a clinician should read them before relying on the disposition.</p>`;
 }
 
 export function triageBanner(record) {
@@ -755,7 +780,7 @@ export function renderCase(record, options = {}) {
       disagreed ? [t('secAssessment'), esc(t('sevClass.' + assessed))] : null,
     ])}</dl>
     ${decided ? `<p class="sub" data-disposition="${esc(decided.code)}">${esc(dispositionCaveat(decided.level, lang))}</p>` : ''}
-    ${disagreed ? `<p class="sub">${esc(t('triageDisagreement'))}</p>` : ''}</section>`);
+    ${modelAheadOfScreen(record, assessed, decided)}</section>`);
   }
 
   if (options.patient) out.push(handoverCard(record, options));
