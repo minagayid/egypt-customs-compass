@@ -19,7 +19,7 @@ async function setup(){
   async get(k){events.push(k);return entries.get(k)??null;},
   async put(k,v){events.push('write:'+k);entries.set(k,v);},
   async getWithMetadata(k){events.push(k);return {value:new Uint8Array([0]),metadata:{mime:'image/png'}};},
-  async list(){events.push('scan');throw Error('list not allowed');}
+  async list(){events.push('scan');throw Error('Unexpected KV.list()');}
  };
  const grants=[];
  const env={HOMZ_MODE:'clinic',HOMZ_PILOT_MODE:'synthetic-only',HOMZ_PILOT_ORIGIN:origin,HOMZ_PILOT_KV:kv,
@@ -71,7 +71,7 @@ test('health reports isolated pilot without I/O',async()=>{
  const {route,events}=await setup();const r=await route('health',health,'anonymous');const x=await r.json();
  assert.deepEqual([r.status,x.mode,x.keeps_cases,x.kv_bound],[200,'fixture-pilot',false,true]);assert.deepEqual(events,[]);
 });
-test('probe differs at middleware and handler boundaries',async()=>{
+test('GET /assess differs at middleware and handler boundaries',async()=>{
  const {route,context,events}=await setup();
  const direct=await status(context('assess','anonymous'));assert.equal(direct.status,200);
  assert.deepEqual(await direct.json(),{configured:false,clinical_release_disabled:true,clinician:null});
@@ -87,15 +87,15 @@ for(const [path,handler] of [['assess',assess],['clinic/prescription',prescribe]
  }
  assert.deepEqual(events,[]);
 });
-test('pilot helper refuses a retired grant even when a legacy credential is present',async()=>{
+test('loadAuthorised() refuses a retired grant even when a legacy credential is present',async()=>{
  const {context,events,env}=await setup();
  const result=await loadAuthorised(env,context('assess','retired').request,{id:a,token});
- assert.equal(result===null,true,'expected refusal by the isolated helper');
+ assert.equal(result===null,true,'loadAuthorised() must deny access');
  assert.ok(events.every(k=>k.startsWith('clinic:')||k.startsWith('meta:')));
 });
-test('pilot helper disallows legacy-only reads without a grant',async()=>{
+test('loadAuthorised() disallows legacy-only reads without a grant',async()=>{
  const {context,events,env}=await setup();
  const result=await loadAuthorised(env,context('assess','anonymous').request,{id:a,token});
- assert.equal(result===null,true,'expected refusal by the isolated helper');
+ assert.equal(result===null,true,'loadAuthorised() must deny access');
  assert.deepEqual(events,[]);
 });
