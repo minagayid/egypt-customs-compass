@@ -102,3 +102,18 @@ test('lips follow the face: urgent alone, emergency with an allergy', () => {
   assert.equal(level('شفايفي وارمة مع حساسية'), 'emergency');
   assert.equal(level('swollen lips with an allergy'), 'emergency');
 });
+
+test('a benign cause takes the lip down, an allergy still outranks it', () => {
+  // A banner on a cold sore is a banner people learn to ignore. The swelling phrase still has to be
+  // there; the benign cause is what takes it back to routine, and only for the lip rule.
+  for (const text of ['I have a swollen lip from a cold sore', 'شفايفي وارمة من الهربس', 'عضيت شفايفي وبقت وارمة',
+    'my lip is swollen from a piercing', 'I bit my lip and it is swollen']) {
+    assert.equal(level(text), 'routine', text + ' came back ' + level(text));
+  }
+  // The exception is not a negation by the back door: a sentence naming both still escalates.
+  assert.equal(level('swollen lips from a cold sore and an allergy'), 'emergency');
+  assert.equal(level('شفايفي وارمة من الهربس ومعايا حساسية'), 'emergency');
+  // And it does not reach the face: a swollen face with a tooth behind it is still urgent.
+  assert.equal(level('ضرسي مكسور ووشي وارم من الخبطة'), 'urgent');
+  assert.ok(!ids('ضرسي مكسور ووشي وارم من الخبطة').includes('lip-swelling'));
+});
