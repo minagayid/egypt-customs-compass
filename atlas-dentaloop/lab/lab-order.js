@@ -324,6 +324,7 @@
     PLACEHOLDER_LEGAL: PLACEHOLDER_LEGAL, RETENTION_NOTE: RETENTION_NOTE,
     makeOrder: makeOrder, validate: validate, errors: errors, warnings: warnings,
     canSubmit: canSubmit, conditionalGroups: conditionalGroups, materialFits: materialFits,
+    today: today,
     validFdi: validFdi, newCaseId: newCaseId, daysBetween: daysBetween, isDate: isDate,
     diff: diff, amend: amend
   };

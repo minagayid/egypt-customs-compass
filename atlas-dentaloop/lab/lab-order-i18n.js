@@ -17,6 +17,7 @@
   var LO = {
     en: {
       lab_order: 'Lab order',
+      lo_sentence_label: 'Describe the case in one sentence',      lo_sentence_ph: 'Crown on 16, zirconia, shade A2, needed by Thursday',      lo_sentence_btn: 'Read the sentence',      lo_sentence_help: 'Read here in this browser. No model, nothing uploaded. It fills only what the sentence says and never overwrites a field you set yourself.',      lo_sentence_read: 'Read from the sentence: {what}.',      lo_sentence_missing: 'The sentence did not say: {fields}. Fill those below.',      lo_sentence_left: 'Left as you set them: {fields}.',      lo_sentence_none: 'Nothing in that sentence was a tooth, a restoration, a material, a shade or a date. Fill the fields below.',      miss_indication: 'the restoration',      miss_tooth: 'the tooth',      miss_material: 'the material',      miss_shade: 'the shade',      miss_due: 'the date it is needed',      warn_date_day_month: 'The date was read as day/month.',      warn_date_next_year: 'That date has passed this year, so it was read as next year.',      warn_bridge_units: 'A bridge needs two abutments and a pontic; the sentence did not name enough teeth.',
       lo_case: 'Case reference',
       lo_case_note: 'Generated here. It carries nothing about the patient.',
       lo_dentist: 'Dentist',
@@ -104,6 +105,7 @@
 
     ar: {
       lab_order: 'طلب مخبري',
+      lo_sentence_label: 'اوصف الحالة في جملة واحدة',      lo_sentence_ph: 'تاج على ١٦، زيركونيا، شيد A2، محتاجها الخميس',      lo_sentence_btn: 'اقرا الجملة',      lo_sentence_help: 'بتتقرا هنا جوه المتصفح. مفيش موديل ومفيش رفع لأي حاجة. بتملا اللي الجملة قالته بس، ومش بتكتب فوق أي حقل كتبته بإيدك.',      lo_sentence_read: 'اتقرا من الجملة: {what}.',      lo_sentence_missing: 'الجملة ما قالتش: {fields}. كمّلها تحت.',      lo_sentence_left: 'سِبتها زي ما كتبتها: {fields}.',      lo_sentence_none: 'مفيش في الجملة سنّة ولا نوع شغل ولا مادة ولا شيد ولا تاريخ. كمّل الحقول تحت.',      miss_indication: 'نوع الشغل',      miss_tooth: 'السنّة',      miss_material: 'المادة',      miss_shade: 'الشيد',      miss_due: 'التاريخ المطلوب',      warn_date_day_month: 'التاريخ اتقرا يوم/شهر.',      warn_date_next_year: 'التاريخ ده عدّى السنة دي، فاتقرا على السنة الجاية.',      warn_bridge_units: 'الكوبري محتاج دعامتين وواسطة؛ الجملة ما ذكرتش سنان كفاية.',
       lo_case: 'مرجع الحالة',
       lo_case_note: 'يُنشأ هنا، ولا يحمل أي بيانات عن المريض.',
       lo_dentist: 'طبيب الأسنان',
@@ -191,6 +193,7 @@
 
     fr: {
       lab_order: 'Commande de laboratoire',
+      lo_sentence_label: 'Décrivez le cas en une phrase',      lo_sentence_ph: 'Couronne sur 16, zircone, teinte A2, pour jeudi',      lo_sentence_btn: 'Lire la phrase',      lo_sentence_help: 'Lue ici dans le navigateur. Aucun modèle, rien n’est envoyé. Elle ne remplit que ce que la phrase dit et n’écrase jamais un champ que vous avez saisi.',      lo_sentence_read: 'Lu dans la phrase : {what}.',      lo_sentence_missing: 'La phrase ne dit pas : {fields}. Complétez ci-dessous.',      lo_sentence_left: 'Laissé comme vous l’avez saisi : {fields}.',      lo_sentence_none: 'Cette phrase ne contient ni dent, ni type de travail, ni matériau, ni teinte, ni date. Complétez les champs ci-dessous.',      miss_indication: 'le type de travail',      miss_tooth: 'la dent',      miss_material: 'le matériau',      miss_shade: 'la teinte',      miss_due: 'la date souhaitée',      warn_date_day_month: 'La date a été lue jour/mois.',      warn_date_next_year: 'Cette date est passée cette année : elle a été lue pour l’année prochaine.',      warn_bridge_units: 'Un bridge demande deux piliers et un intermédiaire ; la phrase ne nomme pas assez de dents.',
       lo_case: 'Référence du cas',
       lo_case_note: 'Généré ici. Il ne contient rien sur le patient.',
       lo_dentist: 'Dentiste',
@@ -278,6 +281,7 @@
 
     es: {
       lab_order: 'Pedido de laboratorio',
+      lo_sentence_label: 'Describa el caso en una frase',      lo_sentence_ph: 'Corona en 16, zirconio, tono A2, para el jueves',      lo_sentence_btn: 'Leer la frase',      lo_sentence_help: 'Se lee aquí, en el navegador. Sin modelo y sin subir nada. Solo rellena lo que dice la frase y nunca sobrescribe un campo que haya escrito usted.',      lo_sentence_read: 'Leído en la frase: {what}.',      lo_sentence_missing: 'La frase no dice: {fields}. Complete esos campos abajo.',      lo_sentence_left: 'Se dejó como lo escribió: {fields}.',      lo_sentence_none: 'Esa frase no traía diente, tipo de trabajo, material, tono ni fecha. Complete los campos abajo.',      miss_indication: 'el tipo de trabajo',      miss_tooth: 'el diente',      miss_material: 'el material',      miss_shade: 'el tono',      miss_due: 'la fecha',      warn_date_day_month: 'La fecha se leyó como día/mes.',      warn_date_next_year: 'Esa fecha ya pasó este año, así que se leyó para el año que viene.',      warn_bridge_units: 'Un puente necesita dos pilares y un póntico; la frase no nombra suficientes dientes.',
       lo_case: 'Referencia del caso',
       lo_case_note: 'Se genera aquí. No contiene nada sobre el paciente.',
       lo_dentist: 'Dentista',
@@ -365,6 +369,7 @@
 
     de: {
       lab_order: 'Laborauftrag',
+      lo_sentence_label: 'Beschreiben Sie den Fall in einem Satz',      lo_sentence_ph: 'Krone auf 16, Zirkon, Farbe A2, bis Donnerstag',      lo_sentence_btn: 'Satz lesen',      lo_sentence_help: 'Wird hier im Browser gelesen. Kein Modell, nichts wird hochgeladen. Füllt nur, was im Satz steht, und überschreibt kein Feld, das Sie selbst gesetzt haben.',      lo_sentence_read: 'Aus dem Satz gelesen: {what}.',      lo_sentence_missing: 'Der Satz nennt nicht: {fields}. Bitte unten ergänzen.',      lo_sentence_left: 'So gelassen, wie Sie es gesetzt haben: {fields}.',      lo_sentence_none: 'Der Satz enthielt weder Zahn noch Arbeit, Material, Farbe oder Datum. Bitte die Felder unten ausfüllen.',      miss_indication: 'die Arbeit',      miss_tooth: 'den Zahn',      miss_material: 'das Material',      miss_shade: 'die Farbe',      miss_due: 'das Datum',      warn_date_day_month: 'Das Datum wurde als Tag/Monat gelesen.',      warn_date_next_year: 'Dieses Datum ist in diesem Jahr vorbei und wurde für nächstes Jahr gelesen.',      warn_bridge_units: 'Eine Brücke braucht zwei Pfeiler und ein Zwischenglied; der Satz nennt zu wenige Zähne.',
       lo_case: 'Fallnummer',
       lo_case_note: 'Hier erzeugt. Sie enthält nichts über den Patienten.',
       lo_dentist: 'Zahnarzt',
@@ -452,6 +457,7 @@
 
     ru: {
       lab_order: 'Заказ в лабораторию',
+      lo_sentence_label: 'Опишите случай одной фразой',      lo_sentence_ph: 'Коронка на 16, цирконий, оттенок A2, к четвергу',      lo_sentence_btn: 'Прочитать фразу',      lo_sentence_help: 'Читается здесь, в браузере. Без модели, ничего не отправляется. Заполняет только то, что сказано, и не перезаписывает поле, которое вы задали сами.',      lo_sentence_read: 'Прочитано из фразы: {what}.',      lo_sentence_missing: 'Во фразе не сказано: {fields}. Заполните ниже.',      lo_sentence_left: 'Оставлено как вы задали: {fields}.',      lo_sentence_none: 'Во фразе нет ни зуба, ни вида работы, ни материала, ни оттенка, ни даты. Заполните поля ниже.',      miss_indication: 'вид работы',      miss_tooth: 'зуб',      miss_material: 'материал',      miss_shade: 'оттенок',      miss_due: 'дату',      warn_date_day_month: 'Дата прочитана как день/месяц.',      warn_date_next_year: 'Эта дата в этом году уже прошла, поэтому прочитана как следующая.',      warn_bridge_units: 'Мосту нужны две опоры и промежуточная часть; во фразе названо мало зубов.',
       lo_case: 'Номер случая',
       lo_case_note: 'Создаётся здесь. В нём нет данных о пациенте.',
       lo_dentist: 'Врач',
@@ -539,6 +545,7 @@
 
     hi: {
       lab_order: 'लैब ऑर्डर',
+      lo_sentence_label: 'केस को एक वाक्य में लिखें',      lo_sentence_ph: '16 पर क्राउन, ज़िरकोनिया, शेड A2, गुरुवार तक',      lo_sentence_btn: 'वाक्य पढ़ें',      lo_sentence_help: 'यहीं ब्राउज़र में पढ़ा जाता है। कोई मॉडल नहीं, कुछ अपलोड नहीं होता। सिर्फ़ वही भरता है जो वाक्य में है, और आपके लिखे किसी फ़ील्ड को नहीं बदलता।',      lo_sentence_read: 'वाक्य से पढ़ा: {what}।',      lo_sentence_missing: 'वाक्य में नहीं था: {fields}। नीचे भरें।',      lo_sentence_left: 'जैसा आपने लिखा वैसा ही छोड़ा: {fields}।',      lo_sentence_none: 'उस वाक्य में न दाँत था, न काम का प्रकार, न सामग्री, न शेड, न तारीख़। नीचे फ़ील्ड भरें।',      miss_indication: 'काम का प्रकार',      miss_tooth: 'दाँत',      miss_material: 'सामग्री',      miss_shade: 'शेड',      miss_due: 'तारीख़',      warn_date_day_month: 'तारीख़ दिन/महीना पढ़ी गई।',      warn_date_next_year: 'यह तारीख़ इस साल बीत चुकी है, इसलिए अगले साल की पढ़ी गई।',      warn_bridge_units: 'ब्रिज के लिए दो सहारे और बीच का हिस्सा चाहिए; वाक्य में पर्याप्त दाँत नहीं बताए गए।',
       lo_case: 'केस संदर्भ',
       lo_case_note: 'यहीं बनाया गया। इसमें मरीज़ की कोई जानकारी नहीं है।',
       lo_dentist: 'दंत चिकित्सक',
@@ -626,6 +633,7 @@
 
     'zh-hans': {
       lab_order: '技工单',
+      lo_sentence_label: '用一句话描述病例',      lo_sentence_ph: '16 号牙冠，氧化锆，色号 A2，周四前',      lo_sentence_btn: '读这句话',      lo_sentence_help: '在浏览器里读取。不用模型，不上传任何内容。只填句子里写到的，绝不覆盖你亲手填的字段。',      lo_sentence_read: '从句子读到：{what}。',      lo_sentence_missing: '句子没有说：{fields}。请在下面补填。',      lo_sentence_left: '保留你填的：{fields}。',      lo_sentence_none: '这句话里没有牙位、修复类型、材料、色号或日期。请填写下面的字段。',      miss_indication: '修复类型',      miss_tooth: '牙位',      miss_material: '材料',      miss_shade: '色号',      miss_due: '日期',      warn_date_day_month: '日期按 日/月 读取。',      warn_date_next_year: '该日期今年已过，按明年读取。',      warn_bridge_units: '桥需要两个基牙和一个桥体；句子里说的牙不够。',
       lo_case: '病例编号',
       lo_case_note: '在此生成，不含任何患者信息。',
       lo_dentist: '牙医',

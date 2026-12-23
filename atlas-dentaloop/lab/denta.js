@@ -119,7 +119,9 @@ function summary(){var t=[T('s_role')+': '+T(st.role),T('s_ind')+': '+T(st.ind),
 function LO(){return root.DentaLabOrder}
 function LI(){return root.DentaLabOrderI18n}
 function lt(k,v){var i=LI();return i?i.text(st.lang,k,v):(k)}
+function LP(){return root.DentaLabOrderParse}
 function loOn(){return typeof root.DentaLabOrder!=='undefined'&&typeof root.DentaLabOrderI18n!=='undefined'}
+function lpOn(){return loOn()&&typeof root.DentaLabOrderParse!=='undefined'}
 function loEnsure(){if(!st.order){st.order=LO().makeOrder();st.orderBase=JSON.parse(JSON.stringify(st.order));st.orderLog=[]}}
 // The case teeth are the order's teeth: adding or removing a tooth in the chart
 // adds or removes a unit here, and keeps the role a unit already had.
@@ -320,6 +322,67 @@ function loSummaryText(){
  if(w.length){L.push('');L.push(t.text(st.lang,'lo_findings')+':');w.forEach(function(x){L.push('- '+(t.text(st.lang,'m_'+x.code,x.params)||x.code))})}
  return L.join('\n');
 }
+// One sentence, then the fields it can fill. The reader is deterministic and runs in
+// this browser: no model call, nothing uploaded, so the ordinary sentence works on a
+// page that has spent its model allowance and on a phone that is offline.
+// It fills only what the sentence says and never touches a field the person set.
+function loHand(k){st.orderHand=st.orderHand||{};st.orderHand[k]=1}
+function loSentenceHtml(){
+ if(!lpOn())return '';
+ var out='';
+ if(st.sentenceFilled&&st.sentenceFilled.length)out+='<p class="d-ok" id="lo-sentence-read">'+esc(lt('lo_sentence_read',{what:st.sentenceFilled.join(' · ')}))+'</p>';
+ if(st.sentenceMissing&&st.sentenceMissing.length)out+='<p class="d-meta" id="lo-sentence-missing">'+esc(lt('lo_sentence_missing',{fields:st.sentenceMissing.join(', ')}))+'</p>';
+ if(st.sentenceLeft&&st.sentenceLeft.length)out+='<p class="d-meta" id="lo-sentence-left">'+esc(lt('lo_sentence_left',{fields:st.sentenceLeft.join(', ')}))+'</p>';
+ if(st.sentenceWarn&&st.sentenceWarn.length)out+='<p class="d-warn" id="lo-sentence-warn">'+esc(st.sentenceWarn.join(' '))+'</p>';
+ if(st.sentenceNothing)out+='<p class="d-warn" id="lo-sentence-none">'+esc(lt('lo_sentence_none'))+'</p>';
+ return '<div id="lo-sentence-box"><label for="lo-sentence">'+esc(lt('lo_sentence_label'))+
+  '<textarea id="lo-sentence" rows="2" dir="auto" placeholder="'+esc(lt('lo_sentence_ph'))+'">'+esc(st.sentenceText||'')+'</textarea></label>'+
+  '<button type="button" class="d-btn sec" id="lo-sentence-btn">'+esc(lt('lo_sentence_btn'))+'</button>'+
+  '<p class="d-meta" id="lo-sentence-help">'+esc(lt('lo_sentence_help'))+'</p>'+out+'</div>';
+}
+// Reads the sentence into the order. Anything it cannot read stays missing and the
+// form keeps asking; anything the person already set by hand is left alone.
+function loReadSentence(){
+ if(!lpOn())return;
+ var box=document.getElementById('lo-sentence');if(!box)return;
+ var text=String(box.value||'').trim();
+ st.sentenceText=text;
+ st.sentenceFilled=[];st.sentenceMissing=[];st.sentenceLeft=[];st.sentenceWarn=[];st.sentenceNothing=false;
+ if(!text){render();return}
+ var read=LP().readOrder(text,{numbering:st.sys,today:LO().today()});
+ var hand=st.orderHand||{};
+ function take(k,v,label){
+  if(v==null||v==='')return;
+  if(hand[k]){st.sentenceLeft.push(label);return}
+  st.order[k]=v;st.sentenceFilled.push(label);
+ }
+ var f=read.fields;
+ // The chart is the case's teeth, so a sentence that names teeth ticks them there
+ // rather than leaving the order and the chart describing different work. Teeth
+ // already ticked by hand are left alone.
+ if(f.units&&f.units.length){
+  var teeth=f.units.map(function(u){return u.fdi}).join(', ');
+  if(hand.units||st.sel.length)st.sentenceLeft.push(teeth);
+  else{
+   st.sel=f.units.map(function(u){return u.fdi});
+   if(['crown','bridge','inlay','veneer'].indexOf(f.indication)>=0)st.ind=f.indication;
+   st.order.units=f.units;st.sentenceFilled.push(teeth);
+  }
+ }
+ take('indication',f.indication,f.indication?lt('ind_'+f.indication):'');
+ take('material',f.material,f.material?lt('mat_'+f.material):'');
+ take('shade',f.shade,f.shade?f.shade+(f.shade_system?' ('+lt('shade_'+f.shade_system)+')':''):'');
+ if(f.shade&&!hand.shade_system)st.order.shade_system=f.shade_system;
+ take('urgency',f.urgency,f.urgency?lt('urgency_'+f.urgency):'');
+ take('due',f.due,f.due||'');
+ if(f.allergies&&!hand.allergies&&!st.order.allergies)st.order.allergies=f.allergies;
+ if(!hand.notes&&!st.order.notes)st.order.notes=read.sentence;
+ read.missing.forEach(function(m){st.sentenceMissing.push(lt('miss_'+m))});
+ read.warnings.forEach(function(w){st.sentenceWarn.push(lt('warn_'+w.code))});
+ st.sentenceNothing=!st.sentenceFilled.length&&!st.sentenceLeft.length;
+ render();
+}
+
 function loSection(){
  if(!loOn())return '';
  syncOrder();var o=st.order;
@@ -330,6 +393,7 @@ function loSection(){
  var privacy=privacyText();
  h+='<p class="d-meta" id="lo-storage-note">'+esc(privacy[0])+'</p>';
  if(hasOldDraft())h+='<p class="d-meta">'+esc(privacy[1])+'</p><button type="button" class="d-btn sec" id="lo-clear-old">'+esc(privacy[2])+'</button><p class="d-w" id="lo-clear-old-error" role="status"></p>';
+ h+=loSentenceHtml();
  h+='<div class="d-row">'+loInput('lo_dentist',o.dentist,'lo_dentist')+loInput('lo_practice',o.practice,'lo_practice')+'</div>';
  // Contact and the lab name each get a full row: a clinic's address is longer than
 // half a phone screen, and a field that cuts "nadia@example.test" in half hides
@@ -402,17 +466,17 @@ function loBind(){
   }catch(e){blocked();return}
   render();
  };
- function set(k){return function(){st.order[k]=this.value;loRefresh()}}
+ function set(k){return function(){st.order[k]=this.value;loHand(k);loRefresh()}}
  ['dentist','practice','contact','lab','sent','due','appointment','shade','override_reason','delivery_address','allergies','notes'].forEach(function(k){
   var el=$('lo_'+k);if(el)el.onchange=set(k);
  });
  // These change which fields exist, so they redraw the section rather than only
  // the checks under it.
- ['urgency','stage','delivery','substitution'].forEach(function(k){var el=$('lo_'+k);if(el)el.onchange=function(){st.order[k]=this.value;loRefresh()}});
- ['indication','material'].forEach(function(k){var el=$('lo_'+k);if(el)el.onchange=function(){st.order[k]=this.value;render()}});
- var sh=$('lo_shade_system');if(sh)sh.onchange=function(){st.order.shade_system=this.value;render()};
+ ['urgency','stage','delivery','substitution'].forEach(function(k){var el=$('lo_'+k);if(el)el.onchange=function(){st.order[k]=this.value;if(k==='urgency')loHand('urgency');loRefresh()}});
+ ['indication','material'].forEach(function(k){var el=$('lo_'+k);if(el)el.onchange=function(){st.order[k]=this.value;loHand(k);render()}});
+ var sh=$('lo_shade_system');if(sh)sh.onchange=function(){st.order.shade_system=this.value;loHand('shade_system');loHand('shade');render()};
  var at=$('lo_attest');if(at)at.onchange=function(){st.order.attested=this.checked;loRefresh()};
- var roles=document.querySelectorAll('.lo-role');for(var i=0;i<roles.length;i++)roles[i].onchange=function(){st.order.units[Number(this.getAttribute('data-i'))].role=this.value;loRefresh()};
+ var roles=document.querySelectorAll('.lo-role');for(var i=0;i<roles.length;i++)roles[i].onchange=function(){st.order.units[Number(this.getAttribute('data-i'))].role=this.value;loHand('units');loRefresh()};
  var cs=document.querySelectorAll('[id^="lo_c_"]');for(var j=0;j<cs.length;j++)cs[j].onchange=function(){st.order.conditional[this.id.slice(5)]=this.value;loRefresh()};
  var es=document.querySelectorAll('.lo-encl');for(var k2=0;k2<es.length;k2++)es[k2].onchange=function(){
   var v=this.value,list=st.order.enclosures.slice(),at2=list.indexOf(v);
@@ -433,6 +497,11 @@ function loBind(){
   sendCase();
  };
  var pr=$('lo-printbtn');if(pr)pr.onclick=function(){if(loBlockers().names.length||loBlockers().fix.length){loRefresh();return}printDocFill();window.print()};
+ // The sentence box is a button, not a keystroke: a redraw on every letter would
+ // rebuild the form under the cursor. The text stays in the box across the redraw.
+ var sb=$('lo-sentence-btn');
+ if(sb)sb.onclick=function(){loReadSentence()};
+ if(sb&&$('lo-sentence'))$('lo-sentence').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();loReadSentence()}};
 }
 
 // Recording a version used to end at the edge of the tab: the case was written to this
