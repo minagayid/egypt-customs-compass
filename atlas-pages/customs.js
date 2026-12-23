@@ -1731,7 +1731,17 @@
       ? L('in_force_short', 'Not yet in force') : L('in_force', 'In force');
     var html = esc(latinDigits(LANG === 'ar' ? (row.legal_citation_ar || row.legal_citation) : row.legal_citation));
     if (parent) html += '<br>' + esc(fmt(L('prefix_note', ''), { code: row.national_code }));
-    html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
+    /* The licence paragraph quotes the law's own words, so it stays in English on every
+       locale. On the Arabic page that left a reader who does not read English facing a
+       wall of it with nothing saying what it was. One Arabic sentence says what the
+       paragraph means for them, and the citation under it is left exactly as worded. */
+    if (LANG === 'ar') {
+      html += '<br><span class="cc-licence-lead" dir="rtl" lang="ar">' +
+        esc(L('licence_ar_lead', 'التعريفة هنا مستند رسمي منشور زي ما هو، مش نص من عندنا، والاقتباس اللي بعده سايب بالإنجليزي زي ما القانون صاغه.')) +
+        '</span><br><span dir="ltr" lang="en">' + esc(store.release.attribution) + ' · ' + esc(store.release.licence) + '</span>';
+    } else {
+      html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
+    }
     document.getElementById('cc-r-links').innerHTML = keepDates(html);
     /* The coverage sentence belongs to the card, not to the confirmation: a
        reader who typed a code is an experienced reader and is not asked the
