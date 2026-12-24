@@ -37,6 +37,22 @@ async function signUpClinic(e, address, role = 'clinic') {
   return { res, cookie: cookieOf(res) };
 }
 
+/* The order has to pass the server's own check now that the store refuses a bad one, and
+   this file is about the case's author and state, not about validation. The dates are
+   relative so the fixture does not go stale. */
+function validOrder(lab) {
+  const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  return {
+    dentist: 'Dr A', practice: 'Clinic A', contact: 'clinic@example.invalid', attested: true,
+    lab, sent: day(0), due: day(14), appointment: '', urgency: 'routine', indication: 'crown',
+    units: [{ fdi: 11, role: 'unit' }, { fdi: 12, role: 'unit' }], material: 'zirconia',
+    substitution: 'ask_first', shade_system: 'vita_classical', shade: 'A2', stage: 'final',
+    enclosures: ['scan'], delivery: 'pickup', delivery_address: '',
+    conditional: { margin: '1.0', thickness: '1.5', contacts: 'light', occlusion: 'even' },
+    case_teeth: [11, 12], versions: []
+  };
+}
+
 function submit(cookie, { demo = false, lab = 'Nile Dental Lab' } = {}) {
   return casePost({
     request: new Request(BASE + '/api/dentaloop/case', {
@@ -44,7 +60,7 @@ function submit(cookie, { demo = false, lab = 'Nile Dental Lab' } = {}) {
       headers: { origin: BASE, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
       body: JSON.stringify({
         lab: { name: lab },
-        order: { dentist: 'Dr A', case_teeth: ['11', '12'], material: 'zirconia' },
+        order: validOrder(lab),
         demo,
       }),
     }),

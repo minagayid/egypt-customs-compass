@@ -11,6 +11,7 @@
 // store, so a signed-in clinic cannot write into a tenant it does not belong to.
 
 import { dropCase } from './scan.js';
+import { checkOrder } from '../../_lib/dentaloop-order-check.mjs';
 import { currentUser } from '../auth/_lib.mjs';
 
 const TENANTS = ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'];
@@ -196,6 +197,22 @@ export async function submitCase(body, env, now = new Date(), tenant = SITE_TENA
   const kv = kvOf(env);
   const order = body && body.order;
   if (!order || typeof order !== 'object') return { ok: false, code: 'no_case', message: 'There is no case in this request.' };
+
+  /* Fail closed, here, before a lab is created or a row is written. The form refuses a bad
+     order, but the form is not the only way in: a POST that never touched the page stored
+     whatever it was handed, so an order the form would have blocked reached a lab's queue
+     as a record to make a device from. The rule set is the form's own, code for code
+     (functions/_lib/dentaloop-order-check.mjs), and the two are compared by a test. */
+  const check = checkOrder(order, now.toISOString().slice(0, 10));
+  if (!check.ok) {
+    return {
+      ok: false,
+      code: 'invalid_order',
+      message: 'The order was not stored. ' + check.errors.length +
+        (check.errors.length === 1 ? ' thing has' : ' things have') + ' to be fixed first.',
+      errors: check.errors,
+    };
+  }
 
   const asked = body.lab || {};
   const slug = slugify(asked.slug || asked.name || '');
