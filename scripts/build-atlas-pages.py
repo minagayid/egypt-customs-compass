@@ -1083,6 +1083,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
 <script src="/site/theme.js?v={V}"></script>
 <link rel="stylesheet" href="/site/site.css?v={V}">
 <script src="/site/site.js?v={V}" defer></script>
+<script src="/site/webmcp.js?v={V}" defer></script>
 {signin_script}
 {extra_head}
 </head>
@@ -2304,7 +2305,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
 
 
 def asset_version(root):
