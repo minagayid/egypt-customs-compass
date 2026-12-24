@@ -196,7 +196,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
   return !cutoff||row.dates.publication<=cutoff?[row]:[];
  },ms):pinned?{
   rows:sampleRows(cutoff),status:{source:sources[3],ok:true,state:'pinned_snapshot',count:sampleRows(cutoff).length}
- }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,18000)):disabled(sources[3],'not_requested_for_topic');
+ }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,26000)):disabled(sources[3],'not_requested_for_topic');
  const paired=await Promise.all([...jobs,...(patentJob?[patentJob]:[])]);
  const paperRuns=paired.slice(0,jobs.length), patentRuns=paired.slice(jobs.length);
  const papers=paperRuns.flatMap(x=>x.rows), patents=patentRuns.flatMap(x=>x.rows);
