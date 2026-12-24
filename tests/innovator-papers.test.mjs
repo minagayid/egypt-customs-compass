@@ -186,12 +186,13 @@ test('a page carries each source own total and its own status; a failure never r
   assert.deepEqual(data.rows[0].sources, ['Crossref', 'OpenAlex']);
   assert.equal(data.rows[0].author, 'Hassan');
   assert.equal(data.rows[0].abstract, 'Dust cuts output.');
-  /* Patents have their own box on the same page, behind a free EPO OPS key. They
-     are not merged into these results, and the note says so and where to go. */
+  /* Patents are a second register with its own status. With no key the page is told
+     so in words, with the reason, and nothing is claimed to have been searched. */
   assert.deepEqual(data.patents, {
-    status: 'not_searched',
+    status: 'needs_key',
     reason: 'no_keyless_patent_topic_source',
-    note: 'Patents are not searched on this page: the panel above carries your query into the public registers. These results are open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.',
+    rows: [],
+    note: 'Patents are not searched on this page yet: the United States register needs an API key this deployment does not have, and every other register refuses automated search. The three links above open a public register with your query in it. Everything in this list is open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.',
   });
 
   const partial = await searchPapers(validatePaperSearch({ query: 'solar' }), async (url) => {
@@ -313,7 +314,9 @@ test('DataCite survives other source outages without dropping strict title/date 
   assert.equal(out.rows[0].date,'2020-12-30');
   assert.equal(out.impreciseDateDropped,1);
   assert.equal(out.titleDropped,1);
-  assert.equal(out.patents.status,'not_searched');
+  assert.equal(out.patents.status,'needs_key');
+  assert.equal(out.patents.reason,'no_keyless_patent_topic_source');
+  assert.deepEqual(out.patents.rows,[]);
   assert.deepEqual(out.sources.map((v)=>[v.id,v.status]),[['crossref','failed'],['openalex','failed'],['arxiv','ok'],['datacite','ok'],
       ['semanticscholar','failed'],['europepmc','failed']]);
 });

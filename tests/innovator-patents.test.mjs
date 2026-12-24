@@ -55,11 +55,14 @@ test('the papers response tells the reader patents were not covered and where to
     if (url.hostname === 'export.arxiv.org') return new Response('<feed></feed>', { status: 200, headers: { 'content-type': 'application/atom+xml' } });
     return json({ results: [], meta: { count: 0 } });
   });
-  assert.equal(data.patents.status, 'not_searched');
-  assert.match(data.patents.note, /Patents are not searched on this page/);
-  assert.match(data.patents.note, /the panel above carries your query into the public registers/);
-  assert.doesNotMatch(data.patents.note, /a free patent register API needs a registered key/,
-    'a free register does not need a key; what it needs is a route that does not misrepresent us');
+  assert.equal(data.patents.status, 'needs_key');
+  assert.equal(data.patents.reason, 'no_keyless_patent_topic_source');
+  assert.deepEqual(data.patents.rows, [], 'no rows are invented when the key is missing');
+  assert.match(data.patents.note, /Patents are not searched on this page yet/);
+  assert.match(data.patents.note, /needs an API key this deployment does not have/,
+    'the reason names the key, not a vague refusal');
+  assert.match(data.patents.note, /The three links above open a public register/,
+    'the manual route is named in the same breath');
   assert.doesNotMatch(data.patents.note, /cannot get without a key/,
     'the page can read patents by number; the missing thing is a topic search');
   assert.doesNotMatch(data.patents.note, /the automated routes to the registers need a registered key/,
