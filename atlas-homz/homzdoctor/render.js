@@ -274,6 +274,26 @@ export function t(key, params) {
   return value;
 }
 
+/* The queue's answer, read as what it means rather than as a status code. A refusal from the
+   release layer is not a failure of the request: the request was fine, the review surface is not
+   open on this deployment. Telling the two apart is what lets the page say which one it is
+   instead of printing an error line under a heading with nothing under it. */
+export function queueRefusal(result) {
+  if (!result) return 'error';
+  if (result.status === 401) return 'signed-out';
+  if (result.status === 403 && result.data && result.data.error === 'clinical_release_disabled') return 'closed';
+  return result.ok ? 'ok' : 'error';
+}
+
+/* What the page says when the release layer is shut. It has to be true on the deployment it is
+   read on: signing in works, the role and the grant are in place, and what is closed is the
+   release of clinical records. It also has to leave the person somewhere to go, so it names the
+   case page, which needs no account. */
+export function closedCopy(lang = 'en') {
+  if (lang === 'ar') return 'مسار المراجعة مقفول على النشر ده. السجلات السريرية بتتفتح بس في موقع تجريبي معزول، وبعد قرار إفراج سريري، فمفيش حالة تتقرا ولا قرار يتسجل هنا دلوقتي. الدخول شغال، والدور والصلاحية في مكانهم، والمقفول هو الإفراج. لو عايز تشوف المنظومة بتعمل إيه بجملة، افتح صفحة الحالة - مش محتاجة حساب.';
+  return 'The review surface is closed on this deployment. Clinical records open only on an isolated pilot site, after a clinical release decision, so no case can be read and no decision can be recorded here yet. Signing in works, and the role and the grant are in place; what is closed is the release. To see what the tool does with a sentence, open the case page - it needs no account.';
+}
+
 // Whether a medicine name or a dose may be printed at all. The server already
 // refuses to send one without allergies, current medicines and a clinician who
 // has opened the case; this is the page's own copy of the same rule, so a record

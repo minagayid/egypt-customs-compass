@@ -1,6 +1,6 @@
 // Assigned clinicians can inspect fictional fixtures and confirm transcription.
 // No clinical assessment, prescription, or patient delivery happens here.
-import { renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
+import { renderCase, statusBanner, triageBanner, t, esc, when, lang, queueRefusal, closedCopy } from './render.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { clinician: null, cases: [], selected: null, corrections: [], mode: null, demo: false };
@@ -90,9 +90,11 @@ function panel(name) {
   if (name === 'hd-queue-view') $('hd-detail-view').hidden = true;
 }
 
-function signedIn(name) {
-  $('hd-who').textContent = name ? (lang === 'ar' ? `مسجّل باسم ${name}` : `Signed in as ${name}`) : '';
-  $('hd-signout').hidden = !name;
+function signedIn(name, known = Boolean(name)) {
+  $('hd-who').textContent = name
+    ? (lang === 'ar' ? `مسجّل باسم ${name}` : `Signed in as ${name}`)
+    : known ? (lang === 'ar' ? 'مسجّل' : 'Signed in') : '';
+  $('hd-signout').hidden = !name && !known;
 }
 
 /* ------------------------------------------------------------------ auth */
@@ -121,7 +123,7 @@ $('hd-signin-form').addEventListener('submit', async (event) => {
   $('hd-password').value = '';
   clearSignInError();
   say('');
-  await loadQueue();
+  await loadQueue((result.data && result.data.name) || null);
 });
 
 $('hd-setup-form').addEventListener('submit', async (event) => {
@@ -175,10 +177,12 @@ $('hd-signout').addEventListener('click', async () => {
 });
 
 /* ----------------------------------------------------------------- queue */
-async function loadQueue() {
+async function loadQueue(name = null) {
   const result = await api(withLang('/api/homz/clinic/cases'));
-  if (result.status === 401) { clearClinicalView(); panel('hd-signin-view'); signedIn(null); return; }
-  if (!result.ok) { say(result.data.message || 'Could not read the queue.', true); return; }
+  const refusal = queueRefusal(result);
+  if (refusal === 'signed-out') { clearClinicalView(); panel('hd-signin-view'); signedIn(null); return; }
+  if (refusal === 'closed') { showReleaseClosed(name); return; }
+  if (refusal === 'error') { say((result.data && result.data.message) || 'Could not read the queue.', true); return; }
   state.clinician = result.data.clinician;
   state.cases = result.data.cases;
   state.demo = Boolean(result.data.demo);
@@ -187,6 +191,19 @@ async function loadQueue() {
   demoNotice(state.demo ? demoCopy('queue') : '');
   drawQueue(result.data.counts);
   panel('hd-queue-view');
+}
+
+/* A clinic deployment whose release layer is shut answers the queue with a refusal. The person
+   who just signed in is owed the reason and a way on: the counts would all read zero, which says
+   "no cases waiting" about a queue that cannot be read at all, so none are drawn. */
+function showReleaseClosed(name) {
+  $('hd-counts').replaceChildren();
+  $('hd-demo-notice').hidden = true;
+  loading('hd-queue', closedCopy(lang));
+  panel('hd-queue-view');
+  // Signing in worked; only the release is closed. The session line and the sign-out stay usable,
+  // because a page that cannot sign you out is a page you are stuck on.
+  signedIn(name, true);
 }
 
 function drawQueue(counts) {
