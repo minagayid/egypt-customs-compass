@@ -17,8 +17,9 @@
 
 import { createHash } from 'node:crypto';
 
+import { rolesFor } from '../functions/api/auth/_lib.mjs';
+
 const TENANTS = ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'];
-const ROLES = { dentaloop: ['clinic', 'lab'] };
 
 function parse(argv) {
   const out = {};
@@ -65,7 +66,12 @@ try {
   const role = String(args.role || '').trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('--email must be a real address');
   if (!TENANTS.includes(tenant)) throw new Error('Unknown tenant ' + tenant);
-  const allowed = ROLES[tenant] || ['member'];
+  /* The roles come from the server's own table, not a copy: this script carried
+     { dentaloop: ['clinic', 'lab'] } and so refused `--role reviewer`, which the
+     server has allowed for homzdoctor since the reviewer path was built. A setup
+     step that cannot perform the setup is worse than none, because the failure
+     reads as the role not existing (register #18). */
+  const allowed = rolesFor(tenant);
   if (!allowed.includes(role)) throw new Error(`${tenant} roles are: ${allowed.join(', ')}`);
 
   const kv = config();

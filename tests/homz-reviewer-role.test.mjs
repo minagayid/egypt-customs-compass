@@ -7,7 +7,8 @@
 // on a pilot deployment, which is where Mina's decision has to happen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { issueSession, ROLES, SIGNUP_ROLES, roleFor } from '../functions/api/auth/_lib.mjs';
+import { readFileSync } from 'node:fs';
+import { issueSession, ROLES, SIGNUP_ROLES, roleFor, rolesFor } from '../functions/api/auth/_lib.mjs';
 import { onRequestGet as reviewList, onRequestPost as reviewPost } from '../functions/api/homz/review.js';
 import { onRequest as homzMiddleware } from '../functions/api/homz/_middleware.js';
 import { onRequestPost as createCase } from '../functions/api/homz/cases.js';
@@ -193,4 +194,14 @@ test('the clinical-release wall still stops the review route on a pilot deployme
   const res = await homzMiddleware(context);
   assert.equal(res.status, 403);
   assert.equal((await res.json()).error, 'clinical_release_disabled');
+});
+
+test('the setup script can set the role the server allows', () => {
+  /* account-set-role.mjs used to carry its own role table and refuse --role reviewer
+     for homzdoctor, which the server has allowed since the reviewer path was built.
+     It reads the server's table now, so this fails if the two drift again. */
+  const script = readFileSync(new URL('../scripts/account-set-role.mjs', import.meta.url), 'utf8');
+  assert.ok(!/const ROLES = \{/.test(script), 'the script carries no role table of its own');
+  assert.match(script, /rolesFor\(/, 'it asks the server what the roles are');
+  assert.deepEqual(rolesFor('homzdoctor'), ['member', 'reviewer']);
 });
