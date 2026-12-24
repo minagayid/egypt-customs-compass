@@ -1,0 +1,162 @@
+{
+ "source": "Sketchfab collection \"Primary dentition\" by DundeeDental",
+ "collection": "https://sketchfab.com/collections/bc922887f72d4f1e85cb540dfb8cf040",
+ "collection_uid": "bc922887f72d4f1e85cb540dfb8cf040",
+ "author": "University of Dundee, School of Dentistry (Sketchfab user DundeeDental)",
+ "licence": "CC Attribution (CC BY 4.0) as stated on each model page",
+ "downloaded": "2026-12-24",
+ "downloaded_by": "Atlas agent, signed in to the Sketchfab account Mina created through Epic Games/Google",
+ "format": "Sketchfab source archive (nested zip) containing one OBJ plus textures; glTF archive checked for FDI 61 and 71 and carries the same geometry",
+ "models": [
+  {
+   "fdi": "61",
+   "title": "Primary upper left central incisor (FDI 61)",
+   "sketchfab_uid": "608b92d539504e7c849b0bb5096301a1",
+   "model_url": "https://sketchfab.com/3d-models/608b92d539504e7c849b0bb5096301a1",
+   "archive_bytes": 453276,
+   "archive_sha256": "4fcbdfa883ae573b3f260936a548330a8ced3ec6d849c3251d748948505205ad",
+   "obj_vertices": 10930,
+   "obj_bytes": 1061987,
+   "obj_extent_units": [
+    7.26,
+    2.91,
+    2.12
+   ]
+  },
+  {
+   "fdi": "62",
+   "title": "Primary upper left lateral incisor (FDI 62)",
+   "sketchfab_uid": "81ff650c0fe14c308c13fc3b4ffd7dc5",
+   "model_url": "https://sketchfab.com/3d-models/81ff650c0fe14c308c13fc3b4ffd7dc5",
+   "archive_bytes": 3327022,
+   "archive_sha256": "62cb41b003f696d010aa4a85ea74171371350b111ce46b048fe8a2cd53dd2214",
+   "obj_vertices": 99586,
+   "obj_bytes": 10368207,
+   "obj_extent_units": [
+    6.47,
+    1.91,
+    1.75
+   ]
+  },
+  {
+   "fdi": "63",
+   "title": "Primary upper left canine (FDI 63)",
+   "sketchfab_uid": "905b91b732504abc8e0923c70cbe7efa",
+   "model_url": "https://sketchfab.com/3d-models/905b91b732504abc8e0923c70cbe7efa",
+   "archive_bytes": 455199,
+   "archive_sha256": "bba420e8eec77f01a41c752623d718055ff25367f885e38dea10e6283d76c49d",
+   "obj_vertices": 7818,
+   "obj_bytes": 752212,
+   "obj_extent_units": [
+    10.52,
+    3.88,
+    2.52
+   ]
+  },
+  {
+   "fdi": "64",
+   "title": "Primary upper left first molar (FDI 64)",
+   "sketchfab_uid": "3a097dbbf59b45e380452cc473c1136f",
+   "model_url": "https://sketchfab.com/3d-models/3a097dbbf59b45e380452cc473c1136f",
+   "archive_bytes": 10250188,
+   "archive_sha256": "aac18d6fa5d1ccba909a18d5f4e186e81db761473c8207a1402d2fdffb1a1c1b",
+   "obj_vertices": 315906,
+   "obj_bytes": 35071347,
+   "obj_extent_units": [
+    8.7,
+    5.38,
+    4.06
+   ]
+  },
+  {
+   "fdi": "65",
+   "title": "Primary upper left second molar (FDI 65)",
+   "sketchfab_uid": "2a1f94a0b3c14ffea25adba6c4ad0c21",
+   "model_url": "https://sketchfab.com/3d-models/2a1f94a0b3c14ffea25adba6c4ad0c21",
+   "archive_bytes": 10358072,
+   "archive_sha256": "e0e81af88cfc504ce0f8b924494065129f172e1475ca6be92ed1a20312912f1a",
+   "obj_vertices": 315906,
+   "obj_bytes": 35318233,
+   "obj_extent_units": [
+    8.97,
+    5.52,
+    5.45
+   ]
+  },
+  {
+   "fdi": "71",
+   "title": "Primary lower left central incisor (FDI 71)",
+   "sketchfab_uid": "14f64de96c2b40bebaceb04ff582686f",
+   "model_url": "https://sketchfab.com/3d-models/14f64de96c2b40bebaceb04ff582686f",
+   "archive_bytes": 882417,
+   "archive_sha256": "f34f75044afedf46486236ea38709e201e8203261a7fb66a5d8e9389d697a9bc",
+   "obj_vertices": 24898,
+   "obj_bytes": 2497483,
+   "obj_extent_units": [
+    6.06,
+    1.72,
+    1.56
+   ]
+  },
+  {
+   "fdi": "72",
+   "title": "Primary lower left lateral Incisor (FDI 72)",
+   "sketchfab_uid": "5db37732979d42858a63835c448ae938",
+   "model_url": "https://sketchfab.com/3d-models/5db37732979d42858a63835c448ae938",
+   "archive_bytes": 859658,
+   "archive_sha256": "7de6aae9f0143cd4dc2c1765983fa928560d25cf21127e4f26e5c38f16b079ea",
+   "obj_vertices": 24898,
+   "obj_bytes": 2725101,
+   "obj_extent_units": [
+    6.23,
+    1.91,
+    1.58
+   ]
+  },
+  {
+   "fdi": "73",
+   "title": "Primary lower left canine (FDI 73)",
+   "sketchfab_uid": "7af5b4caf60f4453a4142b6845b9d898",
+   "model_url": "https://sketchfab.com/3d-models/7af5b4caf60f4453a4142b6845b9d898",
+   "archive_bytes": 1066109,
+   "archive_sha256": "9a0e855b3656a70d16ee38bfcb9e0aeeb627e3c8e853dc0c7eec4de4eb6d45b1",
+   "obj_vertices": 31266,
+   "obj_bytes": 3447526,
+   "obj_extent_units": [
+    7.21,
+    2.15,
+    1.72
+   ]
+  },
+  {
+   "fdi": "74",
+   "title": "Primary lower left first molar (FDI 74)",
+   "sketchfab_uid": "4b693b87f0504c5c8b507bf4b9360ad0",
+   "model_url": "https://sketchfab.com/3d-models/4b693b87f0504c5c8b507bf4b9360ad0",
+   "archive_bytes": 10609405,
+   "archive_sha256": "bbb4998c3272a83b87f1ccf232b7b0ec9196592cb7ebeddb77a821c67cedfe42",
+   "obj_vertices": 303837,
+   "obj_bytes": 33783013,
+   "obj_extent_units": [
+    7.68,
+    4.7,
+    3.66
+   ]
+  },
+  {
+   "fdi": "75",
+   "title": "Primary lower left second molar (FDI 75)",
+   "sketchfab_uid": "3499c29351e94e96b7b5983ab4bc1a23",
+   "model_url": "https://sketchfab.com/3d-models/3499c29351e94e96b7b5983ab4bc1a23",
+   "archive_bytes": 6224867,
+   "archive_sha256": "798ed09f73c873e0f2862446ea96d9990f5ef9acf60a2ba73747dff4c1c06227",
+   "obj_vertices": 185282,
+   "obj_bytes": 20190302,
+   "obj_extent_units": [
+    8.29,
+    5.77,
+    4.24
+   ]
+  }
+ ]
+}

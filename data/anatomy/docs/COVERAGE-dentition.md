@@ -86,3 +86,43 @@ The pipeline for the moment a source lands is in place and tested: drop the scan
 build adds `tooth-51` … `tooth-85`, mirrors the right side into its own records with
 `mirrored: true` and the source model id, measures every extent from the mesh, and counts
 scanned and mirrored separately.
+
+## The Dundee models, downloaded 24 December 2026
+
+The ten primary-dentition models on Sketchfab (user DundeeDental, "Primary dentition"
+collection, CC Attribution) were downloaded in their original format. Mina created a
+Sketchfab account through Epic Games and signed in with Google, so the download is no
+longer blocked on an account. Every model is stored out of the tree (the archives are
+30 MB together and the geometry turned out not to be usable); `download-log.json` beside
+this note records each model's uid, page URL, archive size and SHA-256, so any of them
+can be fetched again.
+
+What arrived is **surface scans, not solid teeth**. Each archive holds one OBJ subtool
+plus textures, 7,800 to 315,900 triangles, and the glTF version of FDI 61 and 71 carries
+the same single object at the same size, so this is the model itself, not an export
+mistake. Measured along each mesh's own axes:
+
+| FDI | Type | Mesh extent along its own axes (units) | Published crown MD x BL x height (mm) | Narrower than published width by |
+|---|---|---|---|---|
+| 61 | maxillary-primary-central-incisor | 7.26 x 2.91 x 2.12 | 6.5 x 5.0 x 6.0 | 55% |
+| 62 | maxillary-primary-lateral-incisor | 6.47 x 1.91 x 1.75 | 5.1 x 4.8 x 5.6 | 63% |
+| 63 | maxillary-primary-canine | 10.52 x 3.88 x 2.52 | 7.0 x 7.0 x 6.5 | 45% |
+| 64 | maxillary-primary-first-molar | 8.7 x 5.38 x 4.06 | 7.3 x 8.5 x 5.1 | 26% |
+| 65 | maxillary-primary-second-molar | 8.97 x 5.52 x 5.45 | 8.2 x 10.0 x 5.7 | 33% |
+| 71 | mandibular-primary-central-incisor | 6.06 x 1.72 x 1.56 | 4.2 x 4.0 x 5.0 | 59% |
+| 72 | mandibular-primary-lateral-incisor | 6.23 x 1.91 x 1.58 | 4.1 x 4.0 x 5.2 | 53% |
+| 73 | mandibular-primary-canine | 7.21 x 2.15 x 1.72 | 5.0 x 4.8 x 6.0 | 57% |
+| 74 | mandibular-primary-first-molar | 7.68 x 4.7 x 3.66 | 7.7 x 7.0 x 6.0 | 39% |
+| 75 | mandibular-primary-second-molar | 8.29 x 5.77 x 4.24 | 9.9 x 8.7 x 5.5 | 42% |
+
+Every mesh is narrower than the published crown width of its own type, by 26% to 63%,
+and the thin incisors and canines come out as blades a few millimetres thick: an
+intraoral-style surface capture of one side of a tooth, not a crown. A shape missing a
+third to two thirds of its width cannot stand in for the tooth, and scaling it up to the
+published dimensions would invent the missing surface. **Not used.** The 20 primary
+positions keep their generated shapes, which are labelled parametric everywhere they
+appear.
+
+What would change this: a closed, whole-crown scan of primary teeth with a stated unit.
+These files are open surfaces with no unit statement, so they cannot carry a measured
+extent in millimetres either.
