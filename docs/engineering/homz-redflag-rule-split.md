@@ -1,0 +1,59 @@
+# Red-flag table: what the matcher handles, and what a rule has to carry
+
+Row #63 in the gaps register asked for one written rule that says which word forms the matcher
+deals with and which forms each new rule is responsible for itself. Without it, every new rule
+guesses at the same list, and the guessing is forgotten between rules.
+
+Two things live here: the matcher's actual contract, read off `lib/homz/redflags.mjs`, and the
+standing measurement that keeps a change to either side honest.
+
+## What the matcher does (and a rule can rely on)
+
+`wordMatches` in `lib/homz/redflags.mjs` is the whole of it. Per word:
+
+- **Arabic only.** `ARABIC_WORD` guards every prefix and suffix rule, so an English word is
+  compared exactly, after `normalize` has folded case and punctuation.
+- **Prefixes**, on a needle of two letters or more: `ال بال وال فال لل و ف ب ل ك`. They stack,
+  up to two strips, so `وبضرسي` reaches `ضرسي` and `كالضرس` reaches `ضرس`. The two-letter floor is
+  why `مش` works as a needle while `دم` cannot match inside `قدم`.
+- **Suffixes**, only when what is left is exactly a needle of three letters or more:
+  `ي ك ه ها نا هم هما كم كن ات ين ون`. `أسناني` reaches `أسنان`; `سنة` never reaches `سن`,
+  because a two-letter stem is not a stem.
+- **Nothing else.** No stemming, no plurals beyond that closed suffix list, no synonyms, no
+  tense, no numbers, no comparatives, no paraphrase.
+
+## What a rule carries itself
+
+A phrase in the table is matched as written, plus the prefixes and suffixes above. So a rule that
+means "bleeding that has not stopped" has to write the ways people say that, because the matcher
+will not derive them:
+
+- **Progress and continuation:** `still bleeding`, `keeps soaking`, `has been bleeding since this
+  morning`, `لسه بينزل`, `مش بيوقف`, `من الصبح`. The matcher knows none of these; they are the
+  rule's own list.
+- **Quantity and degree:** `a lot`, `soaking through`, `أكتر من`, `كتير`.
+- **Comparatives and change over time:** `worse`, `more than before`, `بقى أسوأ`.
+- **Synonyms and paraphrase:** `soaking` and `seeping` are separate phrases, not forms of `bleeding`.
+- **Anything in English beyond the exact word**, since no English morphology is applied at all.
+
+The test for a new rule: read it aloud the way a patient would say it, then ask which of those
+sentences the table would miss. The ones it misses are the rule's job.
+
+## The standing measurement
+
+`tests/homz-sentence-corpus.test.mjs` screens every sentence in the suite with the table and
+compares the result with the recorded snapshot in `tests/fixtures/homz-sentence-levels.json`
+(1,371 sentences as of 24 December). A change that moves any sentence fails, with the
+escalated and de-escalated lists printed and the de-escalations first, because hiding a case is
+the direction that hurts.
+
+Refreshing the snapshot is deliberate, never automatic:
+
+    HOMZ_CORPUS_UPDATE=1 node --test tests/homz-sentence-corpus.test.mjs
+
+The snapshot records what the table decides today. It is not a claim that today's decision is
+right, and a diff in it is a question for a person, not a formality.
+
+Two related checks run beside it: `tests/homz-redflag-audit.test.mjs` sweeps every phrase through
+denial cues in both languages in both directions, and `tests/homz-redflags-negation.test.mjs`
+holds the negation-scope cases.
