@@ -10,7 +10,7 @@ test('manual patent providers carry the typed query and show no number we did no
  const ctx={document:{documentElement:{lang:'ar'},createElement:element},srcEl:element('div')};
  runInNewContext(s.slice(start,end),ctx);
  ctx.paintPatentLinks(topic);
- const links=ctx.epPanel.children[2].children.map(n=>n.children[0]);
+ const links=ctx.epPanel.children[3].children.map(n=>n.children[0]);
  /* The person's own browser opens the register, so the query travels in the link. */
  assert.deepEqual(links.map(x=>x.href),[
    'https://patents.google.com/?q='+enc,
@@ -18,7 +18,9 @@ test('manual patent providers carry the typed query and show no number we did no
    'https://www.lens.org/lens/search/patent/list?q='+enc]);
  assert(links.every(x=>x.target==='_blank'&&x.rel==='noopener noreferrer'));
  /* The sentence says the results are read over there, not here, and that nothing was fetched. */
- const intro=ctx.epPanel.children[1].textContent;
+ const lead=ctx.epPanel.children[1].textContent;
+ assert.match(lead,/مش بتتبحث هنا/);
+ const intro=ctx.epPanel.children[2].textContent;
  assert.match(intro,/مش عندنا/);
  assert.match(intro,/مجابتش حاجة/);
  /* A count, a title or a preview we did not fetch would be invented, so none is printed. */
@@ -31,7 +33,8 @@ test('before a search the same links open the registers without a query and leak
  const ctx={document:{documentElement:{lang:'en'},createElement:element},srcEl:element('div')};
  runInNewContext(s.slice(start,end),ctx);
  ctx.paintPatentLinks('');
- const links=ctx.epPanel.children[2].children.map(n=>n.children[0]);
+ const links=ctx.epPanel.children[3].children.map(n=>n.children[0]);
+ assert.match(ctx.epPanel.children[1].textContent,/Not searched here/);
  assert.deepEqual(links.map(x=>x.href),['https://patents.google.com/','https://worldwide.espacenet.com/patent/search','https://www.lens.org/lens/search/patent/list']);
  assert(links.every(x=>!/\{name\}/.test(x.textContent)&&x.textContent.length>2));
 });
