@@ -65,7 +65,13 @@ test('a closed queue draws no counts, keeps the sign-out, and says the line', ()
   assert.match(fn, /\$\('hd-counts'\)\.replaceChildren\(\)/, 'zero counts are drawn for a queue that cannot be read');
   assert.doesNotMatch(fn, /drawQueue\(/, 'the closed view draws the queue');
   assert.match(fn, /loading\('hd-queue', closedCopy\(lang\)\)/);
-  assert.match(fn, /signedIn\(name, true\)/, 'the signed-in person loses the sign-out');
+  // It names a session only when it learned one. The refusal comes before the session check, so a
+  // visitor who never signed in reaches this same view, and "Signed in" over their head is a lie.
+  assert.match(fn, /signedIn\(name\);/, 'the closed view does not pass on the name it learned');
+  assert.doesNotMatch(fn, /signedIn\(name, true\)/, 'the closed view claims a session it never saw');
+  // The release check runs before the session check, so a signed-out visitor gets this refusal
+  // too. The sign-in card has to stay reachable or the only door a reviewer has is gone.
+  assert.match(fn, /if \(!name\) \$\('hd-signin-view'\)\.hidden = false/, 'the sign-in card is hidden from a signed-out visitor');
 });
 
 test('the sign-in carries the name it learned into the queue load', () => {

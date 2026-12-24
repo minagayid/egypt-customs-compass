@@ -201,9 +201,14 @@ function showReleaseClosed(name) {
   $('hd-demo-notice').hidden = true;
   loading('hd-queue', closedCopy(lang));
   panel('hd-queue-view');
-  // Signing in worked; only the release is closed. The session line and the sign-out stay usable,
-  // because a page that cannot sign you out is a page you are stuck on.
-  signedIn(name, true);
+  // A signed-out visitor reaches this same refusal, because the release check runs before the
+  // session check. Hiding the sign-in card would take away the only door a reviewer has, so it
+  // stays under the line whenever the page does not know who is signed in.
+  if (!name) $('hd-signin-view').hidden = false;
+  // The line above the queue names who is signed in only when this page learned it from a sign-in
+  // it performed. The refusal arrives before the session check, so an anonymous visitor reaches
+  // here too, and telling them "Signed in" would be a claim about a session that does not exist.
+  signedIn(name);
 }
 
 function drawQueue(counts) {
