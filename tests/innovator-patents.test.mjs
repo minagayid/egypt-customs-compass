@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import { lookupSources } from '../functions/_lib/innovator-sources.mjs';
+
+const js = readFileSync(new URL('../atlas-pages/innovator.js', import.meta.url), 'utf8');
 
 test('the patent topic search never calls Google Patents or The Lens', async () => {
   /* Google's robots rules disallow its search paths and its terms forbid
@@ -62,4 +65,14 @@ test('the papers response tells the reader patents were not covered and where to
   assert.doesNotMatch(data.patents.note, /the automated routes to the registers need a registered key/,
     'the reason is stated once, in the panel next to the links');
   assert.match(data.patents.note, /Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC/);
+});
+
+test('the panel says in one line that patents are not searched, and that the three links are the route', () => {
+  const lead = js.slice(js.indexOf('var EP_LEAD = {'), js.indexOf('var epLead'));
+  for (const lang of ['en', 'ar', 'es', 'de', 'fr', 'ru']) {
+    assert.ok(new RegExp('\\b' + lang + ':').test(lead), 'the lead is written in ' + lang);
+  }
+  assert.match(js, /epPanel\.append\(epTitle, epLead, epIntro, epLinks, epForm\)/,
+    'the line sits above the paragraph and the links, not after them');
+  assert.match(lead, /Not searched here/);
 });

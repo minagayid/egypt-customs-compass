@@ -522,6 +522,21 @@
         down: 'EPO Publication Server \u043d\u0435 \u043e\u0442\u0432\u0435\u0442\u0438\u043b, \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043e.',
         from: '\u041f\u0440\u043e\u0447\u0438\u0442\u0430\u043d\u043e \u0441 EPO Publication Server. \u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442 \u043f\u0440\u0438\u043d\u0430\u0434\u043b\u0435\u0436\u0438\u0442 \u0432\u0435\u0434\u043e\u043c\u0441\u0442\u0432\u0443, \u043d\u0435 \u043d\u0430\u043c.'},
     };
+    /* The one line a person needs before reading the paragraph below: nothing on
+       this page searches patents, and the three links are the manual route. The
+       paragraph stays, because it says why; this says what to do. */
+    var EP_LEAD = {
+      en: 'Not searched here: these three open the register with your query in it, and the results are read on their site.',
+      ar: 'مش بتتبحث هنا: التلاتة دول بيفتحوا السجل والاستعلام بتاعك جوّاه، والنتايج بتتقرا عندهم.',
+      es: 'Aquí no se buscan: estos tres abren el registro con tu consulta dentro, y los resultados se leen en su sitio.',
+      de: 'Hier wird nicht gesucht: Diese drei öffnen das Register mit Ihrer Suche darin, und die Treffer lesen Sie dort.',
+      fr: 'Pas de recherche ici : ces trois ouvrent le registre avec votre requête dedans, et les résultats se lisent chez eux.',
+      ru: 'Здесь не ищется: эти три открывают реестр с вашим запросом внутри, а результаты читаются у них.'
+    };
+    var epLead = document.createElement('p');
+    epLead.className = 'iv-patent-lead';
+    epLead.textContent = EP_LEAD[document.documentElement.lang] || EP_LEAD.en;
+
     var epx = EPX[document.documentElement.lang] || EPX.en;
     var epCopy = EP[document.documentElement.lang] || EP.en;
     var epPanel = document.createElement('section'), epTitle = document.createElement('h3'), epIntro = document.createElement('p');
@@ -610,7 +625,7 @@
         say(epOut, epx.down, 'warn');
       });
     });
-    epPanel.append(epTitle, epIntro, epLinks, epForm);
+    epPanel.append(epTitle, epLead, epIntro, epLinks, epForm);
     srcEl.before(epPanel);
     /* The query the person typed travels in the URL they click. Their own browser
        opens the register, so nothing here calls a patent register: this is a link,
