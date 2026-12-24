@@ -1,4 +1,21 @@
-"""Generate the Atlas Workbench pages: English and Arabic from one content source."""
+"""Generate the Atlas Workbench pages: English and Arabic from one content source.
+
+One file, four agents, and a collision every time two of them touch it. The rule for changing
+this file, agreed on 24 December 2026 after a correct fix sat an hour behind two rebases:
+
+  A change to this generator is declared before it is made, and taken one at a time. The
+  declaration is a line in the commit message that starts with "generator:" and names the
+  pages or functions it touches, and only one such change is in flight - open branch, open
+  pull request, or pushed but not yet built - at any moment. A feature that needs a page
+  change lands its page change first, alone, and the feature second.
+
+  This is the mitigation, not the fix. The fix is splitting the generator by route so two
+  agents cannot collide on one file; that refactor is tracked separately and needs an owner
+  before it starts. Until then the queue is what keeps a correct patch from waiting an hour.
+
+Nothing else in this repository has that rule, because nothing else is edited by four agents
+at once.
+"""
 # -*- coding: utf-8 -*-
 import json, html, hashlib, re
 from pathlib import Path
