@@ -2475,6 +2475,8 @@ I18N['innovator']['en'].update(dict(iv_src_all='All', iv_src_epo='EPO Linked Ope
 I18N['innovator']['ar'].update(dict(iv_src_all='الكل', iv_src_epo='EPO Linked Open Data', iv_src_uspto='USPTO Open Data Portal', iv_src_needs_key='السجل ده مستني مفتاح USPTO مجاني: صاحب الموقع لازم يظبطه بتأكيد هويته. لحد ساعتها مش بيرجع حاجة هنا.', iv_src_waiting='مستني مفتاح مجاني، وصاحب الموقع بيظبطه بتأكيد هويته', iv_src_none='مفيش رد', iv_src_timeout='السجل ده مجاوبش في الوقت.', iv_src_failed='السجل ده مجاوبش.'))
 I18N['innovator']['en'].update(dict(iv_also_published='Also published as', iv_families='Families are collapsed: one row per invention, with the other publication numbers on the row.'))
 I18N['innovator']['ar'].update(dict(iv_also_published='اتنشرت كمان باسم', iv_families='العائلات مضغوطة: سطر واحد لكل اختراع، وباقي أرقام النشر على السطر.'))
+I18N['innovator']['en'].update(dict(iv_searched_on='The register was searched on one word, {w}; the rest of your query ranks what came back.'))
+I18N['innovator']['ar'].update(dict(iv_searched_on='السجل اتبحث بكلمة واحدة، {w}؛ وباقي كلماتك بترتّب اللي رجع.'))
 I18N['innovator']['en'].update(dict(cc_img_retry='Draw this picture', cc_img_queue='The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.', cc_img_waiting='The free image service is busy. Asking again in {s} seconds.'))
 I18N['innovator']['ar'].update(dict(cc_model_failed='نداء الموديل فشل، فمفيش أفكار اتكتبت. جرّب تاني بعد شوية.'))
 I18N['innovator']['ar'].update(dict(cc_unused='{n} من {total} سجل اللي أشّرت عليهم ملهومش نص مقروء ومستخدمهناش: {list}. الأفكار اللي تحت مبنية بس من السجلات اللي اتقرت.'))

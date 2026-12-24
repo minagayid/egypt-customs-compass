@@ -57,6 +57,7 @@
      control, no filter: the reader asked for one press and the results as they come.
      What each register did is a line of text under the list, not something to click. */
   var patentSources = [];
+  var patentSearchedOn = '';
   var paintPatentSources = null;
   var sourceName = function (name) { return name; };
   /* The three example chips are a starting point, and after a search they sit
@@ -465,7 +466,9 @@
         var meta = [pt.assignee || '', pt.kind || '', published].filter(Boolean).join(' \u00b7 ');
         var registers = (pt.sources || []).map(function (x) { return sourceName(x.source); }).join(' \u00b7 ');
         lines.push('<li data-state="patent" data-availability="' + esc(av.state || '') + '">' +
-          '<a href="' + esc(pt.url || '#') + '" target="_blank" rel="noopener"><strong>' + esc(pt.number || '') + '</strong></a> ' +
+          /* The EPO rows carry publicationNumber and the USPTO adapter carries number.
+             Reading only the second printed rows with an empty number. */
+          '<a href="' + esc(pt.url || '#') + '" target="_blank" rel="noopener"><strong>' + esc(pt.number || pt.publicationNumber || '') + '</strong></a> ' +
           esc(pt.title || '') +
           (pt.abstract ? '<br><span class="iv-meta">' + esc(pt.abstract) + '</span>' : '') +
           (meta ? '<br><span class="iv-meta">' + esc(meta) + '</span>' : '') +
@@ -718,7 +721,8 @@
         }
         if (src.state === 'timeout') return name + ': ' + L('iv_src_timeout', 'did not answer in time');
         return name + ': ' + L('iv_src_failed', 'did not answer');
-      }).join(' \u00b7 ') + ' \u00b7 ' + L('iv_families', 'Families are collapsed: one row per invention, with the other publication numbers on the row.');
+      }).join(' \u00b7 ') + ' \u00b7 ' + L('iv_families', 'Families are collapsed: one row per invention, with the other publication numbers on the row.')
+        + (patentSearchedOn ? ' \u00b7 ' + fmt(L('iv_searched_on', 'The register was searched on one word, {w}; the rest of your query ranks what came back.'), { w: patentSearchedOn }) : '');
     };
     paintPatentState = function (rows, state) {
       var lang = document.documentElement.lang;
@@ -1039,6 +1043,7 @@
         .then(function (res) {
           var rows = (res.body.patents || []).filter(function (x) { return x && x.publicationNumber && x.title; });
           patentSources = Array.isArray(res.body.sourceStatus) ? res.body.sourceStatus : [];
+          patentSearchedOn = String(res.body.searchedOn || '');
           if (rows.length) {
             patents = rows;
             if (paintPatentState) paintPatentState(patents, 'ok');

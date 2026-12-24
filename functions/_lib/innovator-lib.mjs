@@ -59,6 +59,10 @@ async function upstream(source,job,ms){
    Its SPARQL endpoint is public. A title filter is the cheap query; joining the date inside the
    same pattern makes it scan and time out, so dates come in a second, subject-keyed query. */
 const LOD_ENDPOINT='https://data.epo.org/linked-data/query';
+export function lodTerm(terms){
+ const clean=(terms||[]).map(t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,'')).filter(t=>t.length>=5).sort((a,b)=>b.length-a.length);
+ return clean[0]||'';
+}
 export function lodQuery(terms){
  /* One term only, the longest: each extra CONTAINS makes the endpoint scan again, and two
     terms took it from three seconds to past seven. The other words still rank the rows here. */
@@ -98,6 +102,17 @@ function lodKeep(key,rows){
  if(LOD_CACHE.size>50)LOD_CACHE.clear();
  LOD_CACHE.set(key,{at:Date.now(),rows});
 }
+/* The register can only afford one CONTAINS: two of them took the endpoint past sixty
+   seconds, measured on 25 December. So the search word is the longest one, and the rest
+   of the query is used to rank what comes back - a title carrying two of the words is
+   closer to what the reader asked for than one carrying the search word alone. */
+function rankByQuery(rows,terms){
+ const words=(terms||[]).map(t=>String(t).toLowerCase()).filter(t=>t.length>=4);
+ return rows.map(row=>{
+  const title=String(row?.title||'').toLowerCase();
+  return {row,score:words.reduce((n,w)=>n+(title.includes(w)?1:0),0)};
+ }).sort((a,b)=>b.score-a.score).map(x=>x.row);
+}
 async function lodTopic(q,fetcher,signal){
  const sparql=lodQuery(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
  if(!sparql)throw Error('invalid terms');
@@ -125,7 +140,7 @@ async function lodTopic(q,fetcher,signal){
   const r2=await get(fetcher,LOD_ENDPOINT+'?query='+encodeURIComponent(dateSparql),signal,'application/sparql-results+json');
   if(r2.ok){const d2=await r2.json();for(const b of d2?.results?.bindings||[]){const iso=String(b?.date?.value||'');if(/^\d{4}-\d{2}-\d{2}$/.test(iso))dates[b?.s?.value]=iso;}}
  }catch{/* a date that did not arrive is left out; the record still stands on its number and title */}
- const out=rows.filter(x=>dates[x.subject]).map(x=>{const serial=x.number.replace(/^[A-Z]{2}/,'').replace(/[A-Z]\d?$/,'');const kind=x.number.slice(-2);
+ const out=rankByQuery(rows.filter(x=>dates[x.subject]),q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]).map(x=>{const serial=x.number.replace(/^[A-Z]{2}/,'').replace(/[A-Z]\d?$/,'');const kind=x.number.slice(-2);
   return {id:x.number,publicationNumber:x.number,title:x.title,inventors:[],dates:{publication:dates[x.subject]},
    url:'https://data.epo.org/publication-server/rest/v1.2/patents/EP'+serial+'NW'+kind+'/document.html',
    source:'EPO Linked Open Data',
@@ -281,6 +296,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
  const ok=sourceStatus.some(x=>x.ok);
  return json({query:q,results:[...papers,...patents.map(x=>({...x,authors:x.inventors,year:Number(x.dates.publication.slice(0,4)),venue:'Patent record'}))],papers,patents,
   sources:[...new Set([...papers,...patents].map(x=>x.source))],sourceStatus,
+  ...(mode==='patent'&&!exact&&!pinned?{searchedOn:lodTerm(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[])}:{}),
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
    patents:paperOnly?'not_requested':paperMode?'topic_search_unavailable':pinned?'pinned_ep_sample':!exact?(patentRuns.some(x=>x.status.ok)?'topic_search':'unavailable'):patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
   evidenceBoundary:boundary,...(pinned?{snapshot}:{}),/* An empty answer is never a statement about the world. Two cases, said differently:
