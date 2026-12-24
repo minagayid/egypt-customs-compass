@@ -458,13 +458,19 @@
       lines.push('<li data-state="head">' + esc(L('iv_patents_head', 'Patents')) + '</li>');
       patents.forEach(function (pt) {
         var av = pt.availability || {};
-        var meta = [pt.assignee || '', pt.kind || '', pt.date || '', pt.source || ''].filter(Boolean).join(' \u00b7 ');
+        /* The date a register publishes lives in two shapes: the USPTO adapter puts it
+           on pt.date, the EPO rows carry pt.dates.publication. Reading only the first
+           printed rows with no date at all. */
+        var published = pt.date || (pt.dates && pt.dates.publication) || '';
+        var meta = [pt.assignee || '', pt.kind || '', published].filter(Boolean).join(' \u00b7 ');
+        var registers = (pt.sources || []).map(function (x) { return sourceName(x.source); }).join(' \u00b7 ');
         lines.push('<li data-state="patent" data-availability="' + esc(av.state || '') + '">' +
           '<a href="' + esc(pt.url || '#') + '" target="_blank" rel="noopener"><strong>' + esc(pt.number || '') + '</strong></a> ' +
           esc(pt.title || '') +
           (pt.abstract ? '<br><span class="iv-meta">' + esc(pt.abstract) + '</span>' : '') +
-          '<br><span class="iv-meta">' + esc(meta) + '</span>' +
-          '<br><span class="iv-meta">' + esc((pt.sources || []).map(function (x) { return sourceName(x.source); }).join(' \u00b7 ')) + '</span>' +
+          (meta ? '<br><span class="iv-meta">' + esc(meta) + '</span>' : '') +
+          /* The register, said once. It used to be in the line above as well. */
+          (registers ? '<br><span class="iv-meta">' + esc(registers) + '</span>' : '') +
         '<br><span class="iv-state" data-state="' + esc(av.state || '') + '">' + esc(stateText(av.state)) +
           (av.snapshot ? ' \u00b7 ' + esc(av.snapshot) : '') + (av.retrieved ? ' \u00b7 ' + esc(av.retrieved) : '') +
           '</span></li>');
