@@ -97,3 +97,20 @@ test('the panel says the image stays on the device', () => {
     assert.match(mod.exports.S[lang].rx_local, /browser|المتصفح|navigateur|navegador|Browser|браузере|ब्राउज़र|浏览器/);
   }
 });
+
+test('the opening line agrees with the panel below it', () => {
+  const mod = { exports: {} };
+  new Function('module', 'exports', 'self', I18N)(mod, mod.exports, undefined);
+  const S = mod.exports.S;
+  // The sentence that used to say the page does not read X-rays now says what the
+  // panel does: it measures on the film you bring, and finds nothing by itself.
+  assert.doesNotMatch(S.en.det, /does not read X-rays/i);
+  assert.match(S.en.det, /measures on the radiograph you bring/i);
+  assert.match(S.en.det, /does not find teeth/i);
+  assert.match(S.en.det, /published average/i);
+  // Every language has to name the film, or the sentence does not describe the panel.
+  const film = /radiograph|أشعة|radiographie|radiografía|Röntgen|снимк|रेडियोग्राफ़|X 光/;
+  for (const lang of Object.keys(S)) {
+    assert.match(S[lang].det, film, `${lang} does not name the film`);
+  }
+});
