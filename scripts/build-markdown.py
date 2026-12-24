@@ -78,6 +78,10 @@ def _inline(node, base, links):
     if tag in DROP:
         return ''
     inner = lambda: ''.join(_inline(c, base, links) for c in node.children)
+    if tag == 'a' and 'skip' in (node.attrs.get('class') or '').split():
+        # The "skip to content" link the page puts before everything, which is a
+        # keyboard aid in HTML and a first line of noise in text.
+        return ''
     if tag == 'a' and node.attrs.get('href'):
         href = _absolute(node.attrs['href'], base)
         label = inner().strip() or href
@@ -130,6 +134,8 @@ def _render(node, base, out, list_depth=0):
         return
     tag = node.tag
     if tag in DROP:
+        return
+    if tag == 'a' and 'skip' in (node.attrs.get('class') or '').split():
         return
     if tag in HEADINGS:
         body = _inline_join(node, base)
@@ -193,9 +199,18 @@ def _render(node, base, out, list_depth=0):
         # repeated in every document, and they are the bulk of the noise.
         return
     if tag in BLOCK:
-        body = _inline_join(node, base)
-        if body:
-            out.append('\n%s\n' % body)
+        # A div that holds divs is a layout box, not a sentence: recurse so each of its
+        # children becomes its own block. A div that holds only text and inline markup
+        # is a paragraph, which is what most of this site's copy actually is.
+        nested = any(not isinstance(c, str) and (c.tag in BLOCK or c.tag in HEADINGS or
+                                                 c.tag in ('p', 'ul', 'ol', 'table', 'pre', 'blockquote', 'div'))
+                     for c in node.children)
+        if nested:
+            _render_children(node.children, base, out)
+        else:
+            body = _inline_join(node, base)
+            if body:
+                out.append('\n%s\n' % body)
         return
     _render_children(node.children, base, out, list_depth)
 
