@@ -856,6 +856,7 @@ I18N['innovator'].update(dict(
 I18N['innovator'].update(dict(
     cc_img_retry='Dessiner cette image',
     cc_img_queue='Le service d’images gratuit ne dessine qu’une image à la fois, donc celle-ci garde le schéma légendé. Demandez-la seule quand le service se libère.',
+    cc_img_waiting='Le service d’images gratuit est occupé. Nouvelle demande dans {s} secondes.',
 ))
 
 I18N['customs'].update(dict(

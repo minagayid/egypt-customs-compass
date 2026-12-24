@@ -856,6 +856,7 @@ I18N['innovator'].update(dict(
 I18N['innovator'].update(dict(
     cc_img_retry='绘制这张图',
     cc_img_queue='免费图像服务一次只画一张，所以这里保留标注示意图。等服务空闲时单独请求这一张。',
+    cc_img_waiting='免费图像服务正忙，{s} 秒后再次请求。',
 ))
 
 I18N['customs'].update(dict(
