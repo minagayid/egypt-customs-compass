@@ -61,7 +61,10 @@ def _root_rings(dims, root_index, root_count, rings=7):
         raise ValueError('root dimensions incomplete: %r' % (dims,))
     # Roots divide the cervical cross-section; a molar's roots sit closer to their
     # own side, so each starts narrower than the whole crown and leans outward.
-    share = 0.46 if root_count == 1 else (0.40 if root_count == 2 else 0.34)
+    # A single root leaves the cervical plane at about two thirds of its width and
+    # stays thick most of its length: a root drawn as a thin spike reads as a pin,
+    # not as the root of a tooth.
+    share = 0.68 if root_count == 1 else (0.46 if root_count == 2 else 0.36)
     lean = 0.0 if root_count == 1 else (0.30 if root_count == 2 else 0.34)
     if root_count == 1:
         cx, cy = 0.0, 0.0
@@ -76,11 +79,11 @@ def _root_rings(dims, root_index, root_count, rings=7):
     out = []
     for i in range(rings):
         t = i / (rings - 1.0)  # 0 at the cervical plane, 1 at the apex
-        taper = (1.0 - t) ** 0.65
+        taper = (1.0 - t) ** 0.45
         spread = 1.0 + 0.55 * t
         out.append((-root * t, cx * spread, cy * spread,
-                    max(md_cervix * share * taper, 0.12),
-                    max(bl_cervix * share * taper, 0.12)))
+                    max(md_cervix * share * taper, 0.25),
+                    max(bl_cervix * share * taper, 0.25)))
     return out, root
 
 
