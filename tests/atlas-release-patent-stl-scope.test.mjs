@@ -10,7 +10,10 @@ test('manual patent providers carry the typed query and show no number we did no
  const ctx={document:{documentElement:{lang:'ar'},createElement:element},srcEl:element('div')};
  runInNewContext(s.slice(start,end),ctx);
  ctx.paintPatentLinks(topic);
- const links=ctx.epPanel.children[3].children.map(n=>n.children[0]);
+ /* Found by kind, not by position: the panel gained a line for the register states,
+   and an index-based test would pin the panel's shape instead of its meaning. */
+ const linksList=ctx.epPanel.children.find(n=>n.tag==='ul');
+ const links=linksList.children.map(n=>n.children[0]);
  /* The person's own browser opens the register, so the query travels in the link. */
  assert.deepEqual(links.map(x=>x.href),[
    'https://patents.google.com/?q='+enc,
@@ -33,7 +36,8 @@ test('before a search the same links open the registers without a query and leak
  const ctx={document:{documentElement:{lang:'en'},createElement:element},srcEl:element('div')};
  runInNewContext(s.slice(start,end),ctx);
  ctx.paintPatentLinks('');
- const links=ctx.epPanel.children[3].children.map(n=>n.children[0]);
+ const linksList=ctx.epPanel.children.find(n=>n.tag==='ul');
+ const links=linksList.children.map(n=>n.children[0]);
  assert.match(ctx.epPanel.children[1].textContent,/Not searched here/);
  assert.deepEqual(links.map(x=>x.href),['https://patents.google.com/','https://worldwide.espacenet.com/patent/search','https://www.lens.org/lens/search/patent/list']);
  assert(links.every(x=>!/\{name\}/.test(x.textContent)&&x.textContent.length>2));
