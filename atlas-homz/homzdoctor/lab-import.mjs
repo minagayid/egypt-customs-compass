@@ -85,6 +85,21 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
         clearPreview();
         save();
       });
+      /* What could not be read is shown with its own text. A medical page that silently returns
+         eight rows for a report of nine is worse than one that says which line it could not read:
+         the person can type that line in, and nobody has to notice the gap on their own. */
+      if (Array.isArray(got.unread) && got.unread.length) {
+        const note = document.createElement('p');
+        note.className = 'hd-note hd-warn';
+        note.textContent = t('labImportUnread', { n: got.unread.length });
+        preview.appendChild(note);
+        for (const item of got.unread) {
+          const line = document.createElement('p');
+          line.className = 'hd-note';
+          line.textContent = item.text;
+          preview.appendChild(line);
+        }
+      }
       preview.appendChild(add);
       preview.hidden = false;
       sayIt(t('labImportFound', { n: pending.length }));

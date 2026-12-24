@@ -7,6 +7,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { parseLabLine, parseLabRows, textFromContent, pdfText, readLabReport, normalizeDigits } from '../lib/homz/lab-report.mjs';
 
 test('a printed line splits into name, value, unit and interval', () => {
@@ -160,4 +161,29 @@ test('the form takes what fits and says how many were left out', () => {
   const all = takeRows(rows, 2, 12);
   assert.equal(all.take.length, 9);
   assert.equal(all.rest, 0);
+});
+
+test('a result line the reader cannot split comes back with its own text', () => {
+  // A report of nine values that returns eight is worse than one that says which line it could
+  // not read: the person can type that line in, and nobody has to notice the gap alone. A header
+  // and a date are not losses and must not be listed as one.
+  const report = ['Complete blood count', 'Haemoglobin 11.2 g/dL (13.0-17.0)',
+    'CRP <5 mg/L (<5)', 'Collected 24/12/2026', 'Platelets 250 x10^9/L (150-400)'].join('\n');
+  const got = parseLabRows(report);
+  assert.equal(got.rows.length, 2);
+  assert.deepEqual(got.unread.map((u) => u.text), ['CRP <5 mg/L (<5)'], 'the unread result line was not carried back');
+  assert.equal(got.skipped, 3, 'the header and the date are skipped but not unread');
+  // A line with no number at all is a header, not a value that went missing.
+  assert.deepEqual(parseLabRows('Blood film: normocytic, no blasts').unread, []);
+});
+
+test('the box shows what it could not read, and never adds it to a field', () => {
+  const src = readFileSync(new URL('../atlas-homz/homzdoctor/lab-import.mjs', import.meta.url), 'utf8');
+  assert.match(src, /got\.unread/, 'the box does not look at what was not read');
+  assert.match(src, /t\('labImportUnread'/, 'the box does not say how many lines it could not read');
+  assert.match(src, /item\.text/, 'the box does not show the line it could not read');
+  // Only rows the reader understood reach addLabRow: the unread list is text, never a field.
+  const unreadBlock = src.slice(src.indexOf('if (Array.isArray(got.unread)'), src.indexOf('preview.appendChild(add)'));
+  assert.ok(unreadBlock.length > 0, 'the unread block is missing');
+  assert.doesNotMatch(unreadBlock, /addLabRow\(/, 'an unread line is being written into a form field');
 });

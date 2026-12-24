@@ -38,6 +38,23 @@ test('a retired model is reported as model_retired', async () => {
   assert.deepEqual(await res.json(), { ok: false, error: 'model_retired' });
 });
 
+test('a spent daily allowance says so, whichever code the provider uses', async () => {
+  // 3036 and 4006 are the same condition: the free neurons for today are gone. 4006 arrived from
+  // the live account on 24 Dec and used to fall through to 'unavailable', which reads as a passing
+  // outage for something that is not coming back until the allowance resets.
+  for (const code of [3036, 4006]) {
+    const env = { AI: { run: async () => { throw Object.assign(new Error('quota'), { code }); } } };
+    const res = await onRequest({ request: request(), env });
+    assert.equal(res.status, 429, `code ${code} did not come back as a spent allowance`);
+    assert.deepEqual(await res.json(), { ok: false, error: 'quota_exhausted' });
+  }
+  // The provider's own sentence, as it arrived: "4006: you have used up your daily free allocation".
+  const env = { AI: { run: async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); } } };
+  const res = await onRequest({ request: request(), env });
+  assert.equal(res.status, 429);
+  assert.deepEqual(await res.json(), { ok: false, error: 'quota_exhausted' });
+});
+
 test('an unmapped provider error stays a plain unavailable', async () => {
   const env = { AI: { run: async () => { throw new Error('upstream exploded'); } } };
   const res = await onRequest({ request: request(), env });
