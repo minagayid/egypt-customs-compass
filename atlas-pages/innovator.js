@@ -1737,7 +1737,13 @@
             return;
           }
           if (data.reason === 'allowance_used') { ccImageAt = data.resetAt || 'the daily reset'; paintImageCapacity(); }
-          fail(item, data.reason === 'allowance_used' ? reason.allowance : reason.unavailable);
+          /* Which sentence the reader gets depends on why every route refused, and
+             they do not all refuse for the same reason. On 24 December the first
+             route's allowance was spent while the other two were only busy, and the
+             page told the reader the whole allowance was gone: true of one route,
+             false about the picture. A busy route is the queue sentence. */
+          var busy = data.second === 'queue' || data.third === 'queue';
+          fail(item, busy ? reason.queue : (data.reason === 'allowance_used' ? reason.allowance : reason.unavailable));
           then('failed');
         })
         .catch(function () { fail(item, reason.unavailable); then('failed'); });
