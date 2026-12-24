@@ -61,6 +61,28 @@ export function homzMode(env) {
 }
 export const isDemo = (env) => homzMode(env) !== 'clinic';
 
+/* Releasing clinical records is a per-deployment declaration, and a deployment that does not
+   declare it is shut.
+ *
+ * The declaration has exactly one legal value. Anything else - including the tempting "on" or
+ * "true" - releases nothing, because a value that reads like a switch invites being set by
+ * accident. It also only counts on an isolated fictional pilot: the same separate fixture store
+ * the homz middleware already requires, with a different KV from the main one. A declaration
+ * pasted onto a normal deployment releases nothing there.
+ *
+ * Prescribing is a second declaration. Clinical records opening does not open prescription
+ * decisions, and a deployment that wants both has to say so twice. */
+export const CLINICAL_RELEASE_DECLARATION = 'synthetic-pilot-only';
+export function clinicalRelease(env) {
+  const declared = String((env && env.HOMZ_CLINICAL_RELEASE) || '').trim().toLowerCase();
+  const isolated = Boolean(env) && env.HOMZ_PILOT_MODE === 'synthetic-only' &&
+    Boolean(env.HOMZ_PILOT_KV) && env.HOMZ_PILOT_KV !== env.HOMZ_KV;
+  const clinical = isolated && declared === CLINICAL_RELEASE_DECLARATION;
+  const prescription = clinical &&
+    String((env && env.HOMZ_PRESCRIPTION_RELEASE) || '').trim().toLowerCase() === CLINICAL_RELEASE_DECLARATION;
+  return { clinical, prescription };
+}
+
 // The refusal every write path answers with on a demonstration deployment. Typed,
 // because a silent success would be the page claiming to have kept something it
 // threw away.

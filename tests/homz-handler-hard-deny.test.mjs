@@ -177,7 +177,7 @@ test('the deny is still the first statement after the demo refusal in both handl
     assert.ok(at >= 0, handler + ' is missing');
     const body = source.slice(at);
     const demo = body.indexOf('demoRefusal()');
-    const deny = body.indexOf('_RELEASE_ENABLED');
+    const deny = body.indexOf('clinicalRelease(env)');
     assert.ok(demo >= 0 && deny > demo, handler + ' does not deny after the demo check');
     const between = body.slice(demo, deny);
     assert.ok(!between.includes('getKV') && !between.includes('getCase'), handler + ' does work between the demo check and the deny');
@@ -187,7 +187,7 @@ test('the deny is still the first statement after the demo refusal in both handl
   // The read path does not deny, it answers the disabled state, so the check is that it decides
   // before it looks anything up.
   const get = assess.slice(assess.indexOf('export async function onRequestGet'));
-  const flag = get.indexOf('CLINICAL_RELEASE_ENABLED');
+  const flag = get.indexOf('clinicalRelease(env)');
   const lookup = get.indexOf('currentClinician');
   assert.ok(flag >= 0 && lookup > flag, 'the read path looks up a session before it checks the flag');
 });

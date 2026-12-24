@@ -1,8 +1,7 @@
-import { demoRefusal, fail, getKV, guard, isDemo, json, sha256Hex } from '../_lib.mjs';
+import { clinicalRelease, demoRefusal, fail, getKV, guard, isDemo, json, sha256Hex } from '../_lib.mjs';
 import { assignedCase, assignedClinician } from './_access.mjs';
 
 // The source review reads a case's original JSON; it answered 401 on its own session check.
-const CLINICAL_RELEASE_ENABLED=false;
 
 const FIELDS=['code','operator','value','unit'];
 const COMPARATORS=new Set(['','<','<=','>','>=']);
@@ -63,7 +62,7 @@ async function boundedBody(request) {
 const notEnabled=()=>fail(403,'separate_pilot_required','Source comparison is only available in the separate pilot.');
 export async function onRequestGet({request,env}){
   if(isDemo(env)) return demoRefusal();
-  if(!CLINICAL_RELEASE_ENABLED)return fail(403,'clinical_release_disabled','Clinical case records are unavailable.');
+  if(!clinicalRelease(env).clinical)return fail(403,'clinical_release_disabled','Clinical case records are unavailable.');
   return readSourceReview(env,request);
 }
 /** The read behind the gate, exported so the gate can be shut in a test. */
@@ -77,7 +76,7 @@ export async function readSourceReview(env,request){
 }
 export async function onRequestPost({request,env}){
   if(isDemo(env)) return demoRefusal();
-  if(!CLINICAL_RELEASE_ENABLED)return fail(403,'clinical_release_disabled','Clinical case records are unavailable.');
+  if(!clinicalRelease(env).clinical)return fail(403,'clinical_release_disabled','Clinical case records are unavailable.');
   return decideSourceReview(env,request);
 }
 /** The decision behind the gate, exported for the same reason. */

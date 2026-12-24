@@ -5,19 +5,18 @@
 // time, and the version that was approved is what the person sees. Nothing is
 // released by the model alone.
 import { reviewerFrom } from './_access.mjs';
-import { isDemo, demoRefusal,
+import { clinicalRelease, isDemo, demoRefusal,
   currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
 
-// Off in source, the same way assessment is: a prescription decision is the last thing that should
-// depend on a deployment's environment being right.
-const PRESCRIPTION_RELEASE_ENABLED = false;
+// A prescription decision needs its own declaration, not the clinical release one: opening the
+// case records does not open prescribing.
 
 const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
 
 export async function onRequestPost({ request, env }) {
   if (isDemo(env)) return demoRefusal();
-  if (!PRESCRIPTION_RELEASE_ENABLED) return fail(403, 'clinical_release_disabled', 'Prescription decisions are unavailable.');
+  if (!clinicalRelease(env).prescription) return fail(403, 'clinical_release_disabled', 'Prescription decisions are unavailable.');
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);
