@@ -71,6 +71,10 @@ SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "r
                 "minagayid-procad-tooth-shape-research.static.hf.space",
                 # the sources page now links every register it lists
                 "info.arxiv.org", "developers.cloudflare.com", "www.rcsb.org",
+                # the licence a page credits, linked so a reader can read the terms rather than
+                # take our word for them: the anatomy library prints the licensor's sentence with
+                # the CC BY 4.0 deed beside it
+                "creativecommons.org",
                 # the second and third paper search on Innovator
                 "api.semanticscholar.org", "api.datacite.org",
                 "alphafold.ebi.ac.uk", "www.ncbi.nlm.nih.gov", "hts.usitc.gov", "pollinations.ai",
