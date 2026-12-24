@@ -53,6 +53,11 @@ export async function onRequest({request,env}) {
   if(!result.ok) {
     if(result.cause==='invalid_image'||result.cause==='not_a_product') return failed(result.cause,422);
     if(result.cause==='quota_exhausted') return failed('quota_exhausted',429);
+    /* Say which failure it is. A deployment with no AI binding will never answer
+       until someone binds it, and a retired model will not come back. Both used
+       to arrive as "temporarily unavailable", which reads as a passing outage
+       and hid the cause from every probe and from the person reading the page. */
+    if(result.cause==='not_configured'||result.cause==='terms_required'||result.cause==='model_retired') return failed(result.cause,503);
     return failed('unavailable',503);
   }
   const text=String(result.description).replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim();
