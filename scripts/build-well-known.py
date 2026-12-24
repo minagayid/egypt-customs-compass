@@ -233,11 +233,11 @@ OPENAPI = {
 }
 
 # ARD (Agentic Resource Discovery) / AI Catalog: what this origin offers an agent,
-# one entry per real thing. The entries point at the API catalog, the skills index and
-# the customs estimate route - all three answer today - and deliberately not at an MCP
-# server card, because this site runs no MCP server and a card pointing at nothing is
-# worse than no card. specVersion 0.9 is the AI Catalog document format version the
-# current release candidate uses.
+# one entry per real thing. The entries point at the API catalog, the skills index, the
+# customs estimate route and the MCP server card - every one of them answers today. The
+# card entry was added only once functions/mcp/index.js existed: a card pointing at
+# nothing is worse than no card. specVersion 0.9 is the AI Catalog document format
+# version the current release candidate uses.
 AI_CATALOG = {
     'specVersion': '0.9',
     'host': {
@@ -264,6 +264,16 @@ AI_CATALOG = {
             'representativeQueries': [
                 'how does an agent estimate an Egyptian import duty here',
                 'which skills does atlasworkbench publish for agents',
+            ],
+        },
+        {
+            'identifier': 'urn:air:atlasworkbench.pages.dev:customs:mcp',
+            'displayName': 'Atlas Workbench customs MCP server',
+            'type': 'application/mcp-server-card+json',
+            'url': ORIGIN + '/mcp/server-card',
+            'representativeQueries': [
+                'estimate the Egyptian import duty on a smartphone',
+                'what is the USD to EGP reference rate today',
             ],
         },
         {
