@@ -16,7 +16,7 @@ const BASE = '/assets/anatomy/library/';
 const COPY = {
   en: {
     parametric: 'Parametric', parametric_note: 'A shape generated from the published crown and root dimensions, not a scan. No cusp pattern or root curvature is modelled.',
-    search: 'Search by name, id or FDI', region: 'Region', all: 'Every region',
+    search: 'Search by name, id or FDI', listLabel: 'Structures', region: 'Region', all: 'Every region',
     count: (n, total) => `${n} of ${total} structures`,
     id: 'Library id', regionLabel: 'Region', side: 'Side', fma: 'FMA id',
     extent: 'Mesh extent, mm',
@@ -29,7 +29,7 @@ const COPY = {
   },
   ar: {
     parametric: 'مُولَّد', parametric_note: 'شكل مُولَّد من أبعاد التاج والجذر المنشورة، وليس مسحًا. لا يُنمذج نمط الحدبات ولا انحناء الجذر.',
-    search: 'ابحث بالاسم أو المعرّف أو رقم FDI', region: 'المنطقة', all: 'كل المناطق',
+    search: 'ابحث بالاسم أو المعرّف أو رقم FDI', listLabel: 'البنى', region: 'المنطقة', all: 'كل المناطق',
     count: (n, total) => `${n} من ${total} تركيبًا`,
     id: 'معرّف المكتبة', regionLabel: 'المنطقة', side: 'الجانب', fma: 'معرّف FMA',
     extent: 'أبعاد المجسم، مم',
@@ -42,7 +42,7 @@ const COPY = {
   },
   es: {
     parametric: 'Paramétrico', parametric_note: 'Una forma generada a partir de las dimensiones publicadas de corona y raíz, no un escaneo. No modela cúspides ni curvatura radicular.',
-    search: 'Buscar por nombre, id o FDI', region: 'Región', all: 'Todas las regiones',
+    search: 'Buscar por nombre, id o FDI', listLabel: 'Estructuras', region: 'Región', all: 'Todas las regiones',
     count: (n, total) => `${n} de ${total} estructuras`,
     id: 'Id de biblioteca', regionLabel: 'Región', side: 'Lado', fma: 'Id FMA',
     extent: 'Extensión de la malla, mm',
@@ -55,7 +55,7 @@ const COPY = {
   },
   de: {
     parametric: 'Parametrisch', parametric_note: 'Eine aus den veröffentlichten Kronen- und Wurzelmaßen erzeugte Form, kein Scan. Höckerform und Wurzelkrümmung sind nicht modelliert.',
-    search: 'Suche nach Name, Id oder FDI', region: 'Region', all: 'Alle Regionen',
+    search: 'Suche nach Name, Id oder FDI', listLabel: 'Strukturen', region: 'Region', all: 'Alle Regionen',
     count: (n, total) => `${n} von ${total} Strukturen`,
     id: 'Bibliotheks-Id', regionLabel: 'Region', side: 'Seite', fma: 'FMA-Id',
     extent: 'Ausdehnung des Netzes, mm',
@@ -68,7 +68,7 @@ const COPY = {
   },
   fr: {
     parametric: 'Paramétrique', parametric_note: 'Une forme générée à partir des dimensions publiées de la couronne et de la racine, pas un scan. Ni cuspides ni courbure radiculaire ne sont modélisées.',
-    search: 'Chercher par nom, id ou FDI', region: 'Région', all: 'Toutes les régions',
+    search: 'Chercher par nom, id ou FDI', listLabel: 'Structures', region: 'Région', all: 'Toutes les régions',
     count: (n, total) => `${n} sur ${total} structures`,
     id: 'Id de bibliothèque', regionLabel: 'Région', side: 'Côté', fma: 'Id FMA',
     extent: 'Étendue du maillage, mm',
@@ -81,7 +81,7 @@ const COPY = {
   },
   ru: {
     parametric: 'Параметрическая', parametric_note: 'Форма, построенная по опубликованным размерам коронки и корня, а не снимок. Бугорковый рисунок и кривизна корня не моделируются.',
-    search: 'Поиск по названию, id или FDI', region: 'Область', all: 'Все области',
+    search: 'Поиск по названию, id или FDI', listLabel: 'Структуры', region: 'Область', all: 'Все области',
     count: (n, total) => `${n} из ${total} структур`,
     id: 'Id библиотеки', regionLabel: 'Область', side: 'Сторона', fma: 'Id FMA',
     extent: 'Размер сетки, мм',
@@ -94,7 +94,7 @@ const COPY = {
   },
   hi: {
     parametric: 'पैरामीट्रिक', parametric_note: 'प्रकाशित क्राउन और जड़ के माप से बनाई गई आकृति, स्कैन नहीं। कस्प पैटर्न या जड़ की वक्रता का मॉडल नहीं है।',
-    search: 'नाम, id या FDI से खोजें', region: 'क्षेत्र', all: 'सभी क्षेत्र',
+    search: 'नाम, id या FDI से खोजें', listLabel: 'संरचनाएँ', region: 'क्षेत्र', all: 'सभी क्षेत्र',
     count: (n, total) => `${total} में से ${n} संरचनाएँ`,
     id: 'लाइब्रेरी id', regionLabel: 'क्षेत्र', side: 'ओर', fma: 'FMA id',
     extent: 'मेश का आकार, मिमी',
@@ -107,7 +107,7 @@ const COPY = {
   },
   'zh-hans': {
     parametric: '参数生成', parametric_note: '按已发表的牙冠与牙根尺寸生成的形状，不是扫描。未建模牙尖形态或牙根弯曲。',
-    search: '按名称、id 或 FDI 搜索', region: '区域', all: '全部区域',
+    search: '按名称、id 或 FDI 搜索', listLabel: '结构', region: '区域', all: '全部区域',
     count: (n, total) => `${total} 个结构中的 ${n} 个`,
     id: '库 id', regionLabel: '区域', side: '侧', fma: 'FMA id',
     extent: '网格尺寸，毫米',
@@ -190,9 +190,13 @@ export function mountLibrary(root) {
 
   const body = document.createElement('div');
   body.className = 'al-body';
+  // A plain list of buttons, not an invented listbox: the browser knows what a list
+  // of buttons is, every item is reachable with Tab, and the selected one carries
+  // aria-current so it is announced as current rather than as a widget state the
+  // markup cannot actually maintain.
   const list = document.createElement('ul');
   list.className = 'al-list';
-  list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', t.listLabel);
   const detail = document.createElement('div');
   detail.className = 'al-detail';
   detail.innerHTML = `<p class="al-sub">${t.loading}</p>`;
@@ -202,7 +206,15 @@ export function mountLibrary(root) {
   note.className = 'al-note';
   note.textContent = t.note;
 
-  root.append(toolbar, count, body, note);
+  // The selection is announced: the list itself is a list of buttons, so nothing
+  // tells a screen reader that the detail panel changed unless we say so.
+  const live = document.createElement('p');
+  live.className = 'visually-hidden';
+  live.setAttribute('role', 'status');
+  live.setAttribute('aria-live', 'polite');
+  const announce = message => { live.textContent = message; };
+
+  root.append(toolbar, count, body, note, live);
 
   let index = null;
   let teeth = null;
@@ -238,9 +250,8 @@ export function mountLibrary(root) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'al-pick';
-      button.setAttribute('role', 'option');
       button.dataset.structureId = s.id;
-      button.setAttribute('aria-selected', String(selected === s.id));
+      if (selected === s.id) button.setAttribute('aria-current', 'true');
       const label = document.createElement('span');
       label.textContent = name(s);
       const id = document.createElement('span');
@@ -267,8 +278,11 @@ export function mountLibrary(root) {
     const s = index.structures.find(x => x.id === id);
     if (!s) return;
     selected = s.id;
-    list.querySelectorAll('.al-pick').forEach(b =>
-      b.setAttribute('aria-selected', String(b.dataset.structureId === s.id)));
+    list.querySelectorAll('.al-pick').forEach(b => {
+      if (b.dataset.structureId === s.id) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    announce(`${name(s)} · ${[s.region, s.subregion].filter(Boolean).join(' · ')}`);
     history.replaceState(null, '', '#' + s.id);
 
     detail.textContent = '';
@@ -331,7 +345,7 @@ export function mountLibrary(root) {
     detail.append(stage, actions);
 
     if (scroll && list.scrollIntoView) {
-      const active = list.querySelector('[aria-selected="true"]');
+      const active = list.querySelector('[aria-current="true"]');
       if (active) active.scrollIntoView({block: 'nearest'});
     }
 
