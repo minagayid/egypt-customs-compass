@@ -14,13 +14,23 @@ standing measurement that keeps a change to either side honest.
 - **Arabic only.** `ARABIC_WORD` guards every prefix and suffix rule, so an English word is
   compared exactly, after `normalize` has folded case and punctuation.
 - **Prefixes**, on a needle of two letters or more: `ال بال وال فال لل و ف ب ل ك`. They stack,
-  up to two strips, so `وبضرسي` reaches `ضرسي` and `كالضرس` reaches `ضرس`. The two-letter floor is
-  why `مش` works as a needle while `دم` cannot match inside `قدم`.
+  up to two strips, so `وبضرسي` reaches `ضرسي` and `كالضرس` reaches `ضرس`. The rule runs both ways:
+  a phrase written with the prefix also matches the bare word, and a bare phrase matches the
+  prefixed word. The two-letter floor is why `مش` can be a needle at all; `دم` does not match inside
+  `قدم` because no prefix or suffix rule produces that pair, not because of the floor.
 - **Suffixes**, only when what is left is exactly a needle of three letters or more:
   `ي ك ه ها نا هم هما كم كن ات ين ون`. `أسناني` reaches `أسنان`; `سنة` never reaches `سن`,
   because a two-letter stem is not a stem.
 - **Nothing else.** No stemming, no plurals beyond that closed suffix list, no synonyms, no
-  tense, no numbers, no comparatives, no paraphrase.
+  tense, no comparatives, no paraphrase. English gets no morphology at all: `bleedings` is not
+  `bleeding`.
+
+One numeric thing does happen, and it happens in `normalize` rather than in `wordMatches`: Arabic-Indic
+digits are folded to ASCII, so `٣٩` and `39` are the same token and a phrase written with either
+matches input written with the other. No other number handling exists - `three days` and `3 days` are
+different phrases, and each has to be written. One caveat that comes with it: the conjunction is glued
+to the next word in Arabic, and the prefix rules are Arabic-only, so `و٣٩` is one token that no
+numeric phrase reaches. `ورم في اللثة ٣٩ degrees` matches; `ورم في اللثة و٣٩ degrees` does not.
 
 ## What a rule carries itself
 
