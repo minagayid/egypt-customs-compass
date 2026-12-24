@@ -1706,7 +1706,13 @@
        picture that has to be fetched from the no-key service costs that service
        a slot per network, so the rest keep the schematic and offer themselves
        one by one rather than five broken figures. */
-    var i = 0, stopped = false;
+    /* A picture that was already drawn is kept for this tab, so a reload or a
+       re-render does not spend another call on a service that allows few. */
+    function cacheKey(c) { return 'cc-img:' + [c.title].concat(c.parts || []).join('|').slice(0, 200); }
+    function cacheGet(c) { try { return sessionStorage.getItem(cacheKey(c)) || ''; } catch (e) { return ''; } }
+    function cachePut(c, src) { try { sessionStorage.setItem(cacheKey(c), src); } catch (e) { /* full or blocked: the picture still shows */ } }
+
+    var stopped = false;
     function draw(item, then) {
       var el = parts(item);
       if (el.state) { el.state.textContent = L('cc_img_loading', 'Drawing an illustration of this concept...'); el.state.hidden = false; el.state.setAttribute('data-state', 'busy'); }
@@ -1714,7 +1720,7 @@
       post('/api/innovator/image', { concept: { title: item.c.title, parts: item.c.parts, use: item.c.use } })
         .then(function (res) {
           var data = res.body || {};
-          if (data.dataUrl) { if (ccImageAt) { ccImageAt = null; paintImageCapacity(); } show(item, data.dataUrl, routeLabel(data.kind)); then('inline'); return; }
+          if (data.dataUrl) { if (ccImageAt) { ccImageAt = null; paintImageCapacity(); } show(item, data.dataUrl, routeLabel(data.kind)); cachePut(item.c, data.dataUrl); then({ ok: true }); return; }
           if (data.url) {
             /* The service can answer 200 with a picture, 402 with a limit notice,
                or a card drawn as an image. All three are checked: the answer must
@@ -1731,14 +1737,14 @@
                 var probe = new Image();
                 probe.onload = function () {
                   if (probe.naturalWidth !== 768 || probe.naturalHeight !== 512) {
-                    URL.revokeObjectURL(obj); fail(item, reason.placeholder); then('failed'); return;
+                    URL.revokeObjectURL(obj); fail(item, reason.placeholder); then({ ok: false, busy: false }); return;
                   }
-                  show(item, obj, routeLabel(data.kind || 'pollinations')); then('remote');
+                  show(item, obj, routeLabel(data.kind || 'pollinations')); then({ ok: true });
                 };
-                probe.onerror = function () { URL.revokeObjectURL(obj); fail(item, reason.unavailable); then('failed'); };
+                probe.onerror = function () { URL.revokeObjectURL(obj); fail(item, reason.unavailable); then({ ok: false, busy: false }); };
                 probe.src = obj;
               })
-              .catch(function () { fail(item, reason.placeholder); then('failed'); });
+              .catch(function () { fail(item, reason.placeholder); then({ ok: false, busy: false }); });
             return;
           }
           if (data.reason === 'allowance_used') { ccImageAt = data.resetAt || 'the daily reset'; paintImageCapacity(); }
@@ -1749,45 +1755,64 @@
              false about the picture. A busy route is the queue sentence. */
           var busy = data.second === 'queue' || data.third === 'queue';
           fail(item, busy ? reason.queue : (data.reason === 'allowance_used' ? reason.allowance : reason.unavailable));
-          then('failed');
+          then({ ok: false, busy: busy });
         })
-        .catch(function () { fail(item, reason.unavailable); then('failed'); });
+        .catch(function () { fail(item, reason.unavailable); then({ ok: false, busy: false }); });
     }
 
-    function rest() {
-      for (var k = i; k < items.length; k += 1) if (!items[k].done) fail(items[k], reason.queue);
+    /* Every concept gets a picture. The free routes refuse in bursts - the Space
+       after a couple of calls in a row, Pollinations inside its 45-second window -
+       so a refusal is not an answer: the concept goes back in the queue and is
+       asked again a little later, one at a time, until it draws or the page has
+       waited long enough to say so honestly. Measured on 24 December: asked in a
+       burst, one of three concepts drew; asked with a gap, each one drew. */
+    var WAIT_MS = [6000, 14000, 24000];
+    var deadline = Date.now() + 120000;
+    var queue = items.slice();
+
+    function drop(item) {
+      var at = queue.indexOf(item);
+      if (at >= 0) queue.splice(at, 1);
     }
 
-    function next() {
-      if (stopped || i >= items.length) return;
-      var item = items[i];
-      i += 1;
-      draw(item, function (how) {
-        if (how === 'inline') { next(); return; }
-        if (how === 'remote') { rest(); return; }
-        /* The first attempt failed: try the second, and if that fails too stop
-           asking and leave the rest with the honest line and their own button. */
-        if (i < items.length) {
-          var second = items[i];
-          i += 1;
-          draw(second, function (how2) {
-            if (how2 === 'inline') { next(); return; }
-            rest();
-          });
+    function pump() {
+      if (stopped) return;
+      var pending = null;
+      for (var k = 0; k < queue.length; k += 1) {
+        if (!queue[k].done && !queue[k].waiting) { pending = queue[k]; break; }
+      }
+      if (!pending) return;
+      var item = pending;
+      item.waiting = true;
+      draw(item, function (out) {
+        item.waiting = false;
+        if (out && out.ok) { drop(item); pump(); return; }
+        item.tries = (item.tries || 0) + 1;
+        var wait = WAIT_MS[item.tries - 1];
+        if (out && out.busy && wait && Date.now() + wait < deadline) {
+          if (parts(item).state) {
+            parts(item).state.textContent = fmt(L('cc_img_waiting', 'The free image service is busy. Asking again in {s} seconds.'), { s: String(Math.round(wait / 1000)) });
+          }
+          setTimeout(function () { item.waiting = false; pump(); }, wait);
           return;
         }
-        rest();
+        drop(item);
+        pump();
       });
     }
 
     items.forEach(function (item) {
       var el = parts(item);
+      var kept = cacheGet(item.c);
+      if (kept) { show(item, kept, ''); drop(item); }
       if (el.again) el.again.addEventListener('click', function () {
         if (item.done) return;
-        draw(item, function () {});
+        item.tries = 0;
+        if (queue.indexOf(item) < 0) queue.push(item);
+        pump();
       });
     });
-    next();
+    pump();
   }
 
 
