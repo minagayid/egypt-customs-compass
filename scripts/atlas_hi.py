@@ -861,7 +861,7 @@ I18N['innovator'].update(dict(
     iv_src_epo='EPO Linked Open Data',
     iv_src_uspto='USPTO Open Data Portal',
     iv_src_needs_key='यह रजिस्टर मुफ़्त USPTO कुंजी की प्रतीक्षा में है: साइट का मालिक इसे पहचान सत्यापन के साथ सेट करेगा। तब तक यह यहाँ कुछ नहीं लौटाता।',
-    iv_src_waiting='कुंजी की प्रतीक्षा',
+    iv_src_waiting='मुफ़्त कुंजी की प्रतीक्षा, जिसे साइट का मालिक पहचान सत्यापन के साथ सेट करता है',
     iv_src_none='कोई जवाब नहीं',
     iv_src_timeout='इस रजिस्टर ने समय पर जवाब नहीं दिया।',
     iv_src_failed='इस रजिस्टर ने जवाब नहीं दिया।',

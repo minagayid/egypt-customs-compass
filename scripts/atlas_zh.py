@@ -861,7 +861,7 @@ I18N['innovator'].update(dict(
     iv_src_epo='EPO Linked Open Data',
     iv_src_uspto='USPTO Open Data Portal',
     iv_src_needs_key='该登记库正在等待免费的 USPTO 密钥：站主需完成身份验证后设置。在此之前，它在这里不返回任何内容。',
-    iv_src_waiting='等待密钥',
+    iv_src_waiting='等待免费密钥，由站主完成身份验证后设置',
     iv_src_none='无应答',
     iv_src_timeout='该登记库未及时应答。',
     iv_src_failed='该登记库未应答。',

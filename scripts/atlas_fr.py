@@ -861,7 +861,7 @@ I18N['innovator'].update(dict(
     iv_src_epo='EPO Linked Open Data',
     iv_src_uspto='USPTO Open Data Portal',
     iv_src_needs_key='Ce registre attend une clé USPTO gratuite : le propriétaire du site doit l’installer avec une vérification d’identité. D’ici là, il ne renvoie rien ici.',
-    iv_src_waiting='en attente d’une clé',
+    iv_src_waiting='en attente d’une clé gratuite, que le propriétaire du site installe avec une vérification d’identité',
     iv_src_none='pas de réponse',
     iv_src_timeout='Ce registre n’a pas répondu à temps.',
     iv_src_failed='Ce registre n’a pas répondu.',

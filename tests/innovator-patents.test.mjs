@@ -85,8 +85,10 @@ test('the panel says in one line that patents are not searched, and that the thr
   assert.match(js, /EP\['zh-hans'\] = \[/);
   assert.match(js, /EPX\.hi = \{/);
   assert.match(js, /EPX\['zh-hans'\] = \{/);
-  assert.match(js, /epPanel\.append\(epTitle, epLead, epIntro, epChips, epLinks, epForm\)/,
-    'the line sits above the source chips, the paragraph and the links, not after them');
+  assert.match(js, /epPanel\.append\(epTitle, epLead, epIntro, epSources, epLinks, epForm\)/,
+    'the line sits above the sources line, the paragraph and the links, not after them');
+  assert.doesNotMatch(js, /patentFilter/,
+    'the patents list is one merged list: no source filter, no control to press');
   assert.match(lead, /Not searched here/);
 });
 
