@@ -64,7 +64,7 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 # (RFC 9727), service-desc (RFC 8631) and describedby - and nothing is advertised that
 # would 404. The sitemap already lives in robots.txt, so it is not repeated here.
 /
-  Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </.well-known/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json;version=3.1", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"
+  Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </.well-known/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json;version=3.1", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"
 
 # The catalog's media type is the one RFC 9727 names, and no filename can imply it:
 # without this rule Pages answers an extensionless file as application/octet-stream,
@@ -74,6 +74,18 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 /.well-known/api-catalog
   Content-Type: application/linkset+json
   Access-Control-Allow-Origin: *
+
+# The ARD / AI Catalog document has its own media type for the same reason: no filename
+# implies application/ai-catalog+json.
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
+  Access-Control-Allow-Origin: *
+
+# Content negotiation: the same URL answers as HTML or as markdown depending on what
+# the client asks for (functions/_middleware.js), so every response says which request
+# header chose it. Without this a cache would hand one to the other's client.
+/*
+  Vary: Accept
 
 # The emergency panel asks for a location only when the person presses "find the
 # nearest emergency department", and geolocation is closed for the whole site by
@@ -807,6 +819,32 @@ for _i, (_name, _data) in enumerate(_entries):
     _stamped = _stamp_head(_route, _text)
     if _stamped != _text:
         _entries[_i] = (_name, _stamped.encode('utf-8'))
+
+# ---------------------------------------------------------------- markdown twins
+# One .md beside every page, so a request that asks for `text/markdown` is answered
+# from a file instead of a conversion per request; functions/_middleware.js picks which
+# of the two a request gets. Cloudflare's own Markdown for Agents would do this at the
+# edge, but it is a zone setting and a Pro-and-above one, and this project is a free
+# pages.dev hostname, so the conversion is done here, once per build.
+_to_markdown = import_module('build-markdown').html_to_markdown
+_markdown_entries = []
+for _name, _data in list(_entries):
+    if not _name.endswith('.html'):
+        continue
+    if _name == 'index.html' or _name.endswith('/index.html'):
+        _route = '/' + _name[:-len('index.html')] if _name != 'index.html' else '/'
+        _md_name = _name[:-len('index.html')] + 'index.md'
+    else:
+        _route = '/' + _name
+        _md_name = _name[:-len('.html')] + '.md'
+    try:
+        _markdown_entries.append(
+            (_md_name, _to_markdown(_data.decode('utf-8', 'replace'), SITE + _route).encode('utf-8')))
+    except Exception as _exc:
+        # A page that will not convert still serves as HTML; it just has no twin.
+        print('markdown: skipped %s (%s)' % (_name, _exc))
+_entries.extend(_markdown_entries)
+print('markdown twins:', len(_markdown_entries))
 
 _bundle = hashlib.sha1()
 for _name, _data in sorted(_entries):

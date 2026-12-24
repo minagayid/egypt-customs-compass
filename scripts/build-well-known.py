@@ -232,6 +232,53 @@ OPENAPI = {
     },
 }
 
+# ARD (Agentic Resource Discovery) / AI Catalog: what this origin offers an agent,
+# one entry per real thing. The entries point at the API catalog, the skills index and
+# the customs estimate route - all three answer today - and deliberately not at an MCP
+# server card, because this site runs no MCP server and a card pointing at nothing is
+# worse than no card. specVersion 0.9 is the AI Catalog document format version the
+# current release candidate uses.
+AI_CATALOG = {
+    'specVersion': '0.9',
+    'host': {
+        'displayName': 'Atlas Workbench',
+        'identifier': 'did:web:atlasworkbench.pages.dev',
+    },
+    'entries': [
+        {
+            'identifier': 'urn:air:atlasworkbench.pages.dev:api-catalog',
+            'displayName': 'Atlas Workbench API catalog',
+            'type': 'application/linkset+json',
+            'url': ORIGIN + '/.well-known/api-catalog',
+            'representativeQueries': [
+                'what does a smartphone pay in Egyptian import duty',
+                'estimate Egyptian customs on an imported phone',
+                'what is the USD to EGP reference rate',
+            ],
+        },
+        {
+            'identifier': 'urn:air:atlasworkbench.pages.dev:agent-skills',
+            'displayName': 'Atlas Workbench agent skills',
+            'type': 'application/json',
+            'url': ORIGIN + '/.well-known/agent-skills/index.json',
+            'representativeQueries': [
+                'how does an agent estimate an Egyptian import duty here',
+                'which skills does atlasworkbench publish for agents',
+            ],
+        },
+        {
+            'identifier': 'urn:air:atlasworkbench.pages.dev:customs/estimate',
+            'displayName': 'Egyptian import duty estimate',
+            'type': 'application/json',
+            'url': ORIGIN + '/api/customs/estimate',
+            'representativeQueries': [
+                'estimate the duty and VAT on 8517130000 entering Egypt',
+                'what tariff line does a product description fall under in Egypt',
+            ],
+        },
+    ],
+}
+
 # One skill per public route. A skill is a description of work an agent can actually do
 # here, with the request and the shape of the answer, so a skill is never written for a
 # route that would refuse.
@@ -323,6 +370,7 @@ def make_well_known():
     files = {
         '.well-known/api-catalog': json.dumps(API_CATALOG, indent=2, ensure_ascii=False) + '\n',
         '.well-known/openapi.json': json.dumps(OPENAPI, indent=2, ensure_ascii=False) + '\n',
+        '.well-known/ai-catalog.json': json.dumps(AI_CATALOG, indent=2, ensure_ascii=False) + '\n',
     }
     index = {'$schema': SCHEMA, 'skills': []}
     for skill in SKILLS:
