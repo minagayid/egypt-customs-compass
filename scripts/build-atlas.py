@@ -9,6 +9,7 @@ lists: English at the root, Arabic under /ar/ and Spanish under /es/.
 """
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
+from deploy_attribution import deployed_by
 import tempfile
 import os
 from html import escape
@@ -762,16 +763,20 @@ def _git(*args):
                               text=True, timeout=10).stdout.strip()
     except Exception:
         return ''
-# The agent id is in the author line when a commit is made by an agent, and in the
-# committer line when it is made through a tool that rewrites the committer. Reading only
-# the committer is what put "unattributed (Instinct agent <agent@instinct.local>)" on ten
-# deploys in a row (register #87): the id was in the author the whole time.
+# The commit's two identity lines. An agent id is normally in the author line, and a tool that
+# rewrites the committer can put it there instead, so both are read.
 _committer = _git('show', '-s', '--format=%cn <%ce>', 'HEAD')
 _author = _git('show', '-s', '--format=%an <%ae>', 'HEAD')
-_agent = (re.search(r'agent-[0-9A-HJKMNP-TV-Z]{26}', _author or '')
-          or re.search(r'agent-[0-9A-HJKMNP-TV-Z]{26}', _committer or ''))
-_whose = _author or _committer
-_stamp['deployed_by'] = _agent.group(0) if _agent else 'unattributed (%s)' % (_whose or 'unknown committer')
+
+# Who published this build, and where that answer came from: the commit's author or committer when
+# one of them names an agent, the workflow actor when neither does. scripts/deploy_attribution.py
+# holds the rule and its reasons; this only feeds it.
+_deployed_by, _deployed_by_source = deployed_by(
+    _author, _committer,
+    os.environ.get('GITHUB_TRIGGERING_ACTOR') or os.environ.get('GITHUB_ACTOR') or '',
+    os.environ.get('GITHUB_EVENT_NAME') or '')
+_stamp['deployed_by'] = _deployed_by
+_stamp['deployed_by_source'] = _deployed_by_source
 _stamp['committed_at'] = _git('show', '-s', '--format=%cI', 'HEAD') or 'unknown'
 _z = ZipFile(_out)
 _static_served = {'/' + n[:-len('index.html')] for n in _z.namelist() if n.endswith('index.html')}
