@@ -19,6 +19,17 @@ test('ProCAD refuses entirely uniform pixel data in either view', () => {
 test('ProCAD refuses two independently decoded but pixel-identical views', () => {
   assert.throws(() => prepareImages([fixture(0), null, fixture(0)], n, n), {code:'same_view'});
 });
+test('ProCAD refuses two views that are the same picture to within noise', () => {
+  /* The checkpoint reads a fixed -10/+10 pair and its output cannot tell the two apart, so a
+     pair that is one picture twice would come back as a confident shape that means nothing.
+     The shipped example pair correlates at 0.93 and the distinct fixtures below at 0.87, so
+     this is the only case that crosses the line. */
+  const noisy = Float32Array.from(fixture(0), (value, i) => value + (i % 97 === 0 ? 1 : 0));
+  assert.throws(() => prepareImages([fixture(0), null, noisy], n, n),
+    (error) => error.code === 'views_too_alike' && error.correlation >= 0.99);
+  const [a, , c] = prepareImages([fixture(0), null, fixture(3)], n, n);
+  assert.notDeepEqual(a, c, 'two genuinely different views are still prepared');
+});
 test('ProCAD still prepares distinct fixture views, without filling the absent view', () => {
   const [a,b,c] = prepareImages([fixture(0), null, fixture(3)], n, n);
   assert.equal(a.length, PIXELS*PIXELS);

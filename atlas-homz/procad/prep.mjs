@@ -95,6 +95,29 @@ export function prepareImages(views, width, height) {
       }
     }
   }
+  /* Two views that differ only by noise are not two views. The checkpoint reads its input as a
+     fixed pair of projections, about -10 and about +10 degrees, and its output cannot tell the
+     two apart; so a pair that is really one picture twice comes back as a confident shape that
+     means nothing. The pair the page ships as its example correlates at 0.93, and two fixture
+     views three pixels apart correlate at 0.87, so the line sits at 0.99: only a near-copy is
+     refused, and the refusal carries the number it measured rather than a verdict. */
+  const corr = (a, b) => {
+    const N = a.length;
+    let ma = 0, mb = 0;
+    for (let i = 0; i < N; i++) { ma += a[i]; mb += b[i]; }
+    ma /= N; mb /= N;
+    let num = 0, da = 0, db = 0;
+    for (let i = 0; i < N; i++) { const x = a[i] - ma, y = b[i] - mb; num += x * y; da += x * x; db += y * y; }
+    return da && db ? num / Math.sqrt(da * db) : 1;
+  };
+  for (let i = 0; i < present.length; i++) {
+    for (let j = i + 1; j < present.length; j++) {
+      const r = corr(present[i], present[j]);
+      if (r >= 0.99) {
+        throw Object.assign(new Error('The two views are the same picture to within ' + r.toFixed(3) + '.'), { code: 'views_too_alike', correlation: r });
+      }
+    }
+  }
   const bounds = references.map((v) => largestRegionBounds(v, width, height));
   const minX = Math.min(...bounds.map((b) => b.minX));
   const maxX = Math.max(...bounds.map((b) => b.maxX));

@@ -21,7 +21,7 @@ const say = (message, state) => {
 const T = {
   en: {
     reading: 'Reading the two views…', running: 'Running the checkpoint in this browser…',
-    building: 'Building the surface…', done: 'Shape estimated from the two views. Coordinates are normalized: no physical scale is calibrated.',
+    building: 'Building the surface…', done: 'Shape estimated from the two views. Coordinates are normalized: no physical scale is calibrated, and the checkpoint cannot tell a −10° view from a +10° one, so the shape says nothing about the angle.',
     needBoth: 'Choose both views: A (mesial, about −10°) and C (distal, about +10°).',
     sameSize: 'The two views must be the same size, as they come from the same detector.',
     small: 'Each view has to be at least 64 by 64 pixels.',
@@ -31,10 +31,11 @@ const T = {
     failed: 'The estimate could not finish: ',
     example: 'Loading the ACTA-DIRECT example…', reset: 'Cleared.',
     stale: 'The views changed while this run was going, so its result was thrown away. Run it again.',
+    alike: 'These two views are the same picture to within {r}. The checkpoint reads a fixed −10° and +10° pair and cannot tell the two apart in its output, so it would return a confident shape that means nothing. Use two genuinely different views.',
   },
   ar: {
     reading: 'بيقرا الصورتين…', running: 'بيشغّل الموديل جوه المتصفح…',
-    building: 'بيبني السطح…', done: 'الشكل اتقدّر من الصورتين. الإحداثيات معيارية: مفيش مقياس فيزيائي معاير.',
+    building: 'بيبني السطح…', done: 'الشكل اتقدّر من الصورتين. الإحداثيات معيارية: مفيش مقياس فيزيائي معاير، والموديل ما بيفرّقش بين صورة بزاوية −10° وصورة بزاوية +10°، فالشكل ما بيقولش حاجة عن الزاوية.',
     needBoth: 'اختار الصورتين: A (ميزيال، حوالي −10°) و C (ديستال، حوالي +10°).',
     sameSize: 'الصورتين لازم يكونوا نفس المقاس، لأنهم من نفس الكاشف.',
     small: 'كل صورة لازم تكون 64×64 بكسل على الأقل.',
@@ -44,6 +45,7 @@ const T = {
     failed: 'التقدير مكملش: ',
     example: 'بيحمّل مثال ACTA-DIRECT…', reset: 'اتفضّى.',
     stale: 'الصور اتغيّرت والنتيجة بتتحسب، فالنتيجة دي اترمت. شغّلها تاني.',
+    alike: 'الصورتين دول نفس الصورة تقريبًا (تشابه {r}). الموديل بيقرا زوج ثابت −10° و+10° وما بيفرّقش بينهم في الناتج، فكان هيرجّع شكل واثق وما بيعنيش حاجة. استخدم صورتين مختلفين فعلًا.',
   },
 }[ar ? 'ar' : 'en'];
 
@@ -455,7 +457,8 @@ $('pc-run').addEventListener('click', async () => {
     try {
       prepared = prepareImages(views, run.a.width, run.a.height);
     } catch (error) {
-      const message = error.code === 'flat_view' ? T.flat : error.code === 'same_view' ? strings.sameFile
+      const message = error.code === 'views_too_alike' ? T.alike.replace('{r}', (error.correlation || 0).toFixed(3))
+        : error.code === 'flat_view' ? T.flat : error.code === 'same_view' ? strings.sameFile
         : error.message && error.message.includes('tooth-shaped') ? T.noRegion : error.message;
       throw new Error(message);
     }
