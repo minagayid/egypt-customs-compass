@@ -13,6 +13,7 @@
  */
 
 import { normalizeDoi } from './innovator-papers.mjs';
+import { modelAllowed } from './innovator-provider.mjs';
 
 export const TALK_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 export const MAX_TURNS = 24;
@@ -26,7 +27,7 @@ const NOVELTY = /\b(?:novel(?:ty)?|patentab\w*|patent(?:ed|ing)?|non-?obvious|in
 /** The conversation the page may send. */
 export function validateTalk(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const allowed = ['mode', 'messages', 'field', 'language', 'invention', 'items', 'provider'];
+  const allowed = ['mode', 'messages', 'field', 'language', 'invention', 'items', 'provider', 'model'];
   if (Object.keys(body).some((k) => !allowed.includes(k))) return null;
   const mode = body.mode === 'compose' || body.mode === 'revise' ? body.mode
     : body.mode == null || body.mode === 'talk' ? 'talk' : null;
@@ -38,6 +39,13 @@ export function validateTalk(body) {
      closed: a name that is not one of these is a bad request, not a hint. */
   const provider = body.provider == null ? 'auto' : String(body.provider).trim().toLowerCase();
   if (!['auto', 'groq', 'workers-ai'].includes(provider)) return null;
+  /* A named model has to belong to the provider the caller named, and both have to
+     be named: 'auto' plus a Workers model would ask Groq for a Workers id. The
+     list is closed (MODELS in innovator-provider), so this cannot be used to point
+     the route at any other model on the account. Absent means the provider default,
+     which is the behaviour every existing caller already gets. */
+  const model = body.model == null ? '' : String(body.model).trim();
+  if (model && (provider === 'auto' || !modelAllowed(provider, model))) return null;
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > MAX_TURNS) return null;
   const messages = [];
   for (const m of body.messages) {
@@ -78,7 +86,7 @@ export function validateTalk(body) {
       items.push({ doi, id: `doi:${doi}`, title: clean(item?.title, 300) });
     }
   }
-  return { mode, messages, provider, field: clean(body.field, 200), language: clean(body.language, 12) || 'en', invention, items };
+  return { mode, messages, provider, model, field: clean(body.field, 200), language: clean(body.language, 12) || 'en', invention, items };
 }
 
 const TALK_RULES = [

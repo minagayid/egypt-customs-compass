@@ -125,3 +125,50 @@ test('no provider field keeps the order the pages already get', async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+/* The model field, added for the subtitle batch: a closed list per provider, and a
+   named model is the one actually asked for. */
+
+const EIGHT_B = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+
+test('a model may only be named from the closed list, and only with its own provider', () => {
+  assert.equal(validateTalk({ ...ask, provider: 'workers-ai', model: EIGHT_B }).model, EIGHT_B);
+  assert.equal(validateTalk({ ...ask, provider: 'workers-ai' }).model, '', 'absent means the provider default');
+  assert.equal(validateTalk({ ...ask, model: EIGHT_B }), null, 'a model without a provider is ambiguous');
+  assert.equal(validateTalk({ ...ask, provider: 'auto', model: EIGHT_B }), null, 'auto cannot carry a model');
+  assert.equal(validateTalk({ ...ask, provider: 'workers-ai', model: '@cf/meta/llama-2-7b' }), null, 'not on the list');
+  assert.equal(validateTalk({ ...ask, provider: 'groq', model: EIGHT_B }), null, 'a Workers model is not a Groq model');
+  assert.equal(validateTalk({ ...ask, provider: 'groq', model: 'openai/gpt-oss-20b' }).model, 'openai/gpt-oss-20b');
+  assert.equal(validateTalk({ ...ask, provider: 'workers-ai', model: 'openai/gpt-oss-20b' }), null);
+});
+
+test('the named model is the one the binding is asked for', async () => {
+  const seen = [];
+  const res = await onRequestPost({
+    request: post({ ...ask, provider: 'workers-ai', model: EIGHT_B }),
+    env: {
+      GROQ_API_KEY: 'gsk_test_key_long_enough',
+      WORKERS_AI_ENABLED: 'true',
+      AI: { run: async (model) => { seen.push(model); return { response: JSON.stringify(turn) }; } },
+    },
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.provider, 'workers-ai');
+  assert.equal(body.model, EIGHT_B);
+  assert.equal(seen[0], EIGHT_B, 'the binding ran the named model');
+});
+
+test('no model named keeps the 70B default', async () => {
+  const seen = [];
+  const res = await onRequestPost({
+    request: post({ ...ask, provider: 'workers-ai' }),
+    env: {
+      GROQ_API_KEY: 'gsk_test_key_long_enough',
+      WORKERS_AI_ENABLED: 'true',
+      AI: { run: async (model) => { seen.push(model); return { response: JSON.stringify(turn) }; } },
+    },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(seen[0], '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+});

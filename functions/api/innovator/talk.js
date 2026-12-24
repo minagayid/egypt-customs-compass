@@ -110,6 +110,9 @@ export const onRequestPost = async ({ request, env }) => {
     workersFormat: { type: 'json_schema', json_schema: schema },
     /* No provider named means the old order, Groq then the binding. */
     ...(req.provider === 'auto' ? {} : { order: [req.provider] }),
+    /* A named model is already checked against the closed list for that provider
+       in validateTalk; an absent one leaves each provider on its own default. */
+    ...(req.model ? { model: req.model } : {}),
     ...extra,
   });
 

@@ -27,6 +27,27 @@ const WORKERS = {
   model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
 };
 
+/* The models a caller may name, per provider. A closed list, not a pass-through:
+   a batch job that names a model must not be able to point this route at any id
+   on the account, and a model the deployment cannot serve should fail as a bad
+   request rather than as a provider error halfway through a run.
+   The Workers AI figures are Cloudflare's own neuron prices per million tokens
+   (26,668 in / 204,805 out for the 70B; 4,119 / 34,868 for the 8B; 4,625 / 30,475
+   for the 3B), which is why a translation job would rather not use the 70B. */
+export const MODELS = {
+  groq: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+  'workers-ai': [
+    '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    '@cf/meta/llama-3.1-8b-instruct-fp8-fast',
+    '@cf/meta/llama-3.2-3b-instruct',
+  ],
+};
+
+/** True when this model may be asked for by this provider. */
+export function modelAllowed(provider, model) {
+  return Array.isArray(MODELS[provider]) && MODELS[provider].includes(model);
+}
+
 /* A key shorter than this is a placeholder, not a key. A deployment with none
    skips Groq silently rather than failing a request over it. */
 const MIN_KEY = 10;
@@ -142,7 +163,7 @@ async function callGroq(env, messages, options) {
           authorization: 'Bearer ' + String(env[GROQ.envKey]).trim(),
         },
         body: JSON.stringify({
-          model: GROQ.model,
+          model: options.model || GROQ.model,
           messages,
           max_tokens: options.maxTokens || 1400,
           temperature: options.temperature === undefined ? 0.35 : options.temperature,
@@ -182,7 +203,7 @@ async function callGroq(env, messages, options) {
       throw new ProviderError('empty', 'the provider returned no text', GROQ.name, GROQ.model);
     }
     return {
-      content, provider: GROQ.name, model: GROQ.model,
+      content, provider: GROQ.name, model: options.model || GROQ.model,
       tokens: tokensFrom(payload && payload.usage),
       /* When the minute's tokens come back, so a caller can wait instead of
          earning a 429 it can see coming. */
@@ -198,7 +219,7 @@ async function callWorkers(env, messages, options) {
   const format = options.workersFormat || (options.jsonMode ? { type: 'json_object' } : null);
   try {
     const out = await Promise.race([
-      env.AI.run(WORKERS.model, {
+      env.AI.run(options.model || WORKERS.model, {
         messages,
         max_tokens: options.maxTokens || 1400,
         temperature: options.temperature === undefined ? 0.35 : options.temperature,
@@ -213,7 +234,7 @@ async function callWorkers(env, messages, options) {
     const raw = out && (out.response !== undefined ? out.response : out.result);
     const content = typeof raw === 'string' ? raw : (raw && typeof raw === 'object' ? JSON.stringify(raw) : '');
     if (!String(content).trim()) throw new ProviderError('empty', 'the binding returned no text', WORKERS.name, WORKERS.model);
-    return { content, provider: WORKERS.name, model: WORKERS.model, tokens: tokensFrom(out && out.usage) };
+    return { content, provider: WORKERS.name, model: options.model || WORKERS.model, tokens: tokensFrom(out && out.usage) };
   } catch (error) {
     if (error instanceof ProviderError) throw error;
     const detail = String((error && (error.message || error)) || error).slice(0, 200);
@@ -272,7 +293,9 @@ export async function runChain(env, messages, options = {}) {
   const onePass = async (caps) => {
     let first = true;
     for (const provider of order) {
-      const model = provider === GROQ.name ? GROQ.model : WORKERS.model;
+      /* A caller may name one model from that provider's closed list; the
+         attempt record and the returned model then name what actually ran. */
+      const model = options.model || (provider === GROQ.name ? GROQ.model : WORKERS.model);
       for (let round = 0; round < 2; round += 1) {
         const left = budget - (Date.now() - started);
         const cap = Math.min(first ? caps.first : caps.next, left);
