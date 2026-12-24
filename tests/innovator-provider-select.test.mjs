@@ -208,7 +208,8 @@ test('with groq and the binding spent, OpenRouter answers', async () => {
   assert.equal(body.provider, 'openrouter');
   assert.equal(body.reply, 'From the third door.');
   assert.equal(body.capacity, undefined, 'a real answer is not a capacity sentence');
-  assert.deepEqual(seen.map((u) => u.split('/')[2]), ['api.groq.com', 'openrouter.ai'], 'the binding was tried before it and failed');
+  /* Both Groq models first (qwen, then gpt-oss), then the binding, then the third door. */
+  assert.deepEqual(seen.map((u) => u.split('/')[2]), ['api.groq.com', 'api.groq.com', 'openrouter.ai'], 'the binding was tried before it and failed');
 });
 
 test('the capacity sentence only appears when all three are out', async () => {
@@ -226,5 +227,5 @@ test('the capacity sentence only appears when all three are out', async () => {
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.capacity, 'out');
-  assert.equal((body.attempts || []).length, 3, 'all three were tried before the sentence');
+  assert.equal((body.attempts || []).length, 4, 'both Groq models, the binding and the third door were tried before the sentence');
 });

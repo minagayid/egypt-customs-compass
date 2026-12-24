@@ -37,10 +37,10 @@ test('Groq is asked first, with the key, the model and the json_object hint', as
     const out = await runChain(rec.env, messages, { maxTokens: 2600, temperature: 0.35, jsonMode: true });
     assert.equal(out.ok, true);
     assert.equal(out.provider, 'groq');
-    assert.equal(out.model, 'openai/gpt-oss-120b');
+    assert.equal(out.model, 'qwen/qwen3.8-27b');
     assert.equal(rec.calls.length, 1);
     assert.match(rec.calls[0].url, /api\.groq\.com\/openai\/v1\/chat\/completions$/);
-    assert.equal(rec.calls[0].body.model, 'openai/gpt-oss-120b');
+    assert.equal(rec.calls[0].body.model, 'qwen/qwen3.8-27b');
     assert.deepEqual(rec.calls[0].body.response_format, { type: 'json_object' });
     assert.equal(rec.calls[0].headers.authorization, 'Bearer ' + KEY);
     assert.equal(out.attempts[0].state, 'answered');
@@ -72,12 +72,18 @@ test('a quota wall on Groq hands over to Workers AI and both attempts are record
     const out = await runChain(rec.env, messages, { jsonMode: true, firstMs: 45000, nextMs: 25000 });
     assert.equal(out.ok, true);
     assert.equal(out.provider, 'workers-ai');
-    assert.equal(out.attempts.length, 2);
+    /* Groq's daily cap is per model, so both of its models are tried before the
+       provider is called spent: qwen first, then gpt-oss. */
+    assert.equal(out.attempts.length, 3);
     assert.equal(out.attempts[0].provider, 'groq');
+    assert.equal(out.attempts[0].model, 'qwen/qwen3.8-27b');
     assert.equal(out.attempts[0].state, 'quota');
     assert.match(out.attempts[0].detail, /rate_limit_exceeded/);
-    assert.equal(out.attempts[1].provider, 'workers-ai');
-    assert.equal(out.attempts[1].state, 'answered');
+    assert.equal(out.attempts[1].provider, 'groq');
+    assert.equal(out.attempts[1].model, 'openai/gpt-oss-120b');
+    assert.equal(out.attempts[1].state, 'quota');
+    assert.equal(out.attempts[2].provider, 'workers-ai');
+    assert.equal(out.attempts[2].state, 'answered');
     assert.deepEqual(out.providers, ['groq', 'workers-ai']);
   } finally { rec.restore(); }
 });
@@ -89,7 +95,7 @@ test('when every provider is out of allowance the answer is 429 and says when it
     assert.equal(out.ok, false);
     assert.equal(failureStatus(out), 429);
     assert.match(failureMessage(out), /00:00 UTC/);
-    assert.equal(out.attempts.length, 2);
+    assert.equal(out.attempts.length, 3, 'both Groq models, then the binding');
   } finally { rec.restore(); }
 });
 

@@ -46,7 +46,7 @@ const OPENROUTER = {
    (26,668 in / 204,805 out for the 70B; 4,119 / 34,868 for the 8B; 4,625 / 30,475
    for the 3B), which is why a translation job would rather not use the 70B. */
 export const MODELS = {
-  groq: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+  groq: ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
   'workers-ai': [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     '@cf/meta/llama-3.1-8b-instruct-fp8-fast',
@@ -68,6 +68,7 @@ export const MODELS = {
    Llama 3 fast models here), so its ceiling is half of that and the input keeps
    the other half. */
 const OUT_CEILING = {
+  'qwen/qwen3.8-27b': 6000,
   'openai/gpt-oss-120b': 6000,
   'openai/gpt-oss-20b': 6000,
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast': 12000,
@@ -81,6 +82,22 @@ const OUT_CEILING = {
 export function maxOutFor(provider, model) {
   const id = model || (provider === GROQ.name ? GROQ.model : WORKERS.model);
   return OUT_CEILING[id] || 4000;
+}
+
+/* The order each provider's own models are tried in when the caller names none.
+   Groq's daily request cap is per model, not per account: gpt-oss-120b can be at
+   100 of 100 while qwen has its whole day left. So a spent model is one dead
+   model, not a dead provider. */
+const MODEL_ORDER = {
+  groq: ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b'],
+  'workers-ai': ['@cf/meta/llama-3.3-70b-instruct-fp8-fast'],
+  openrouter: ['z-ai/glm-5.3:free'],
+};
+
+/** The model ids to try for this provider, in order; a named one is the only one. */
+function modelsFor(provider, options) {
+  if (options.model) return [options.model];
+  return MODEL_ORDER[provider] || [];
 }
 
 /** What is actually asked for: the caller's number, inside the model's ceiling. */
@@ -422,8 +439,11 @@ export async function runChain(env, messages, options = {}) {
     let first = true;
     for (const provider of order) {
       /* A caller may name one model from that provider's closed list; the
-         attempt record and the returned model then name what actually ran. */
-      const model = options.model || (provider === GROQ.name ? GROQ.model : WORKERS.model);
+         attempt record and the returned model then name what actually ran.
+         With no name, each of the provider's own models gets its turn: one spent
+         model is not a spent provider. */
+      const models = modelsFor(provider, options);
+      for (const model of models) {
       for (let round = 0; round < 2; round += 1) {
         const left = budget - (Date.now() - started);
         const cap = Math.min(first ? caps.first : caps.next, left);
@@ -434,7 +454,7 @@ export async function runChain(env, messages, options = {}) {
         }
         const t0 = Date.now();
         try {
-          const out = await callOne(provider, env, messages, { ...options, timeoutMs: cap });
+          const out = await callOne(provider, env, messages, { ...options, model, timeoutMs: cap });
           const ms = Date.now() - t0;
           const judged = typeof options.judge === 'function' ? options.judge(out.content) : { accept: true };
           const tokens = out.tokens || null;
@@ -468,6 +488,7 @@ export async function runChain(env, messages, options = {}) {
           attempts.push({ provider, model, state, detail, ms, ...(asked ? { retryAfterMs: asked } : {}) });
           break;
         }
+      }
       }
     }
     return null;
