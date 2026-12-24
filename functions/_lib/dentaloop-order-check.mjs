@@ -66,10 +66,10 @@ function materialFits(material, indication) {
 }
 
 export function isDate(s) {
-  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const at = Date.parse(s + 'T00:00:00Z');
-  return Number.isFinite(at) && new Date(at).toISOString().slice(0, 10) === s;
-}
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var at = Date.parse(s + 'T00:00:00Z');
+    return Number.isFinite(at) && new Date(at).toISOString().slice(0, 10) === s;
+  }
 
 function daysBetween(a, b) {
   if (!a || !b) return null;
@@ -79,12 +79,14 @@ function daysBetween(a, b) {
 }
 
 export function validFdi(n) {
-  if (!Number.isInteger(n)) return false;
-  const q = Math.floor(n / 10), t = n % 10;
-  if (q >= 1 && q <= 4) return t >= 1 && t <= 8;
-  if (q >= 5 && q <= 8) return t >= 1 && t <= 5;
-  return false;
-}
+    if (!Number.isInteger(n)) return false;
+    var q = Math.floor(n / 10), t = n % 10;
+    /* Permanent quadrants 1-4 hold eight teeth each (11-48); primary quadrants
+       5-8 hold five each (51-85), so 56 or 86 is not a tooth. */
+    if (q >= 1 && q <= 4) return t >= 1 && t <= 8;
+    if (q >= 5 && q <= 8) return t >= 1 && t <= 5;
+    return false;
+  }
 
 export function checkOrder(order, today = new Date().toISOString().slice(0, 10)) {
   const f = [];
