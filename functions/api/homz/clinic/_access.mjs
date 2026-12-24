@@ -32,6 +32,21 @@ export function clinicGrants(raw) {
 export async function assignedClinician(env,request) {
   const grants=clinicGrants(env.HOMZ_CLINIC_GRANTS);
   if (!grants) return null;
+  // Two ways to be the clinician on this page, and the newer one wins.
+  //
+  // A reviewer is an account on the site whose membership says `reviewer` and whose address has a
+  // grant; that is the identity the reviewer route records, and it is the one this page has to
+  // resolve too, or the queue answers a person the review route would not recognise. The clinic
+  // cookie below is the older path, kept because an account written before accounts existed has
+  // no account id and no role, and it still has to work.
+  const reviewer=await reviewerPerson(env,request);
+  if (reviewer) {
+    const grant=grants.get(String((reviewer.user&&reviewer.user.email)||'').toLowerCase());
+    // The grant's clinicianId is what the operator bound the address to; the account id is the
+    // fallback, and on every entry written since accounts existed they are the same value.
+    const clinicianId=(grant&&grant.clinicianId)||(reviewer.user&&reviewer.user.id)||'';
+    return { email:reviewer.user.email, name:reviewer.name, clinicianId, tenant:reviewer.tenant, ids:reviewer.ids };
+  }
   const person=await currentClinician(env,request,{readOnly:true});
   const grant=person&&grants.get(person.email);
   return grant ? {...person,...grant} : null;
