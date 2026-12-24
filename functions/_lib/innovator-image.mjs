@@ -102,9 +102,13 @@ export async function spaceImage(prompt, seed, fetcher = fetch, token = '') {
     const text = await stream.text();
     const found = String(text).match(/"url"\s*:\s*"(https:[^"]+)"/);
     if (!found) {
-      /* Its own stream says whether it is waiting its turn or refusing. */
+      /* Its own stream says whether it is waiting its turn or refusing, and when it
+         refuses the stream sometimes says why. That text is the difference between
+         "the Space is busy" and "the Space never got the token", and without it the
+         answer is a guess. */
       const refused = /event:\s*error/i.test(text);
-      return { kind: 'none', reason: refused ? 'model_failed' : 'queue', waitSeconds: refused ? 0 : 30 };
+      const detail = String(text).replace(/\s+/g, ' ').trim().slice(0, 160);
+      return { kind: 'none', reason: refused ? 'model_failed' : 'queue', waitSeconds: refused ? 0 : 30, detail };
     }
     const file = await fetcher(found[1].replace(/\\u002F/g, '/'), { signal: ctl ? ctl.signal : undefined });
     const type = String(file.headers.get('content-type') || '').toLowerCase();
@@ -203,8 +207,14 @@ export async function generateImage(input, env) {
       return {
         kind: 'none', seed, reason, detail,
         second: fallback.space.reason,
+        secondDetail: fallback.space.detail || '',
         third: fallback.second.reason,
         waitSeconds: fallback.second.waitSeconds || fallback.space.waitSeconds || 0,
+        /* A boolean, never the value: whether this deployment has the token at all.
+           On 24 December the Space refused from the Worker while the same call with
+           the token drew in three seconds, and nothing in the answer said which of
+           the two it was. */
+        token: Boolean(env && env.HF_TOKEN),
       };
     }
   }
