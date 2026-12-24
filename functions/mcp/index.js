@@ -155,6 +155,10 @@ async function callEstimate(args, origin) {
       })),
     });
   }
+  // The money is in `estimate`, not in a `charges` key: customs_value, the components
+  // that were applied and the landed total. A tool answer that carried the line but not
+  // the amount would make the caller ask twice.
+  const money = answer.estimate || null;
   return textResult({
     code: answer.line && answer.line.code,
     hs6: answer.line && answer.line.hs6,
@@ -163,9 +167,24 @@ async function callEstimate(args, origin) {
     as_of: answer.as_of,
     provisional: answer.provisional === true,
     label: answer.label,
-    charges: answer.charges || null,
+    headline: answer.headline || null,
+    estimate: money
+      ? {
+          currency: money.currency,
+          customs_value: money.customs_value,
+          total_charges: money.total_charges,
+          landed_total: money.landed_total,
+          effective_percent_of_customs_value: money.effective_percent_of_customs_value,
+          complete: money.complete,
+          components: (money.components || []).map((c) => ({
+            component: c.component,
+            rate_text: c.rate_text,
+            amount: c.amount,
+            status: c.status,
+          })),
+        }
+      : null,
     conditions: answer.conditions || null,
-    value: answer.value || null,
   });
 }
 
