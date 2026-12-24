@@ -55,13 +55,14 @@ class AnatomyLibrary(unittest.TestCase):
             else:
                 self.assertTrue(s['name_ar'], s['id'])
             self.assertEqual(s['mesh'], 'mesh/%s.obj' % s['id'])
-            self.assertIn(s['kind'], ('bone', 'cartilage', 'tooth'))
+            self.assertIn(s['kind'], ('bone', 'cartilage', 'muscle', 'surface', 'tooth'))
 
     def test_regions_add_up_to_the_total(self):
         total = sum(r['structures'] for r in self.index['regions'])
         self.assertEqual(total, self.index['counts']['structures'])
         for region in self.index['regions']:
-            self.assertEqual(region['bones'] + region['cartilage'] + region['teeth'],
+            self.assertEqual(region['bones'] + region['cartilage'] + region['muscles']
+                             + region['surface'] + region['teeth'],
                              region['structures'], region['name'])
 
     def test_every_tooth_carries_its_fdi_and_its_dimensions(self):
@@ -86,6 +87,22 @@ class AnatomyLibrary(unittest.TestCase):
                 self.assertGreater(value, 0, '%s %s' % (tooth['fdi'], key))
             for key in ('crown_length', 'root_length'):
                 self.assertIsInstance(dims.get(key), (int, float), '%s %s' % (tooth['fdi'], key))
+
+    def test_the_soft_set_carries_its_source_and_licence(self):
+        # Muscles and the body surface come from the same openly licensed atlas as
+        # the bones. A structure without a licence does not belong in the library.
+        soft = [s for s in self.index['structures'] if s['kind'] in ('muscle', 'surface')]
+        self.assertEqual(len(soft), 412)
+        self.assertEqual(sum(1 for s in soft if s['kind'] == 'muscle'), 411)
+        self.assertEqual(sum(1 for s in soft if s['kind'] == 'surface'), 1)
+        for s in soft:
+            self.assertEqual(s['licence'], 'CC-BY-4.0', s['id'])
+            self.assertTrue(s['source_concept_name'], s['id'])
+            self.assertTrue((s['fma'] or '').startswith('FMA'), s['id'])
+            self.assertTrue(s['name_ar_note'], s['id'])
+            self.assertGreater(s['triangles'], 0, s['id'])
+        self.assertEqual(self.index['counts']['muscles'], 411)
+        self.assertEqual(self.index['counts']['surface'], 1)
 
     def test_a_real_zero_is_kept_and_a_missing_value_is_not_invented(self):
         # The dental library records counts, not measurements; nothing here may turn a

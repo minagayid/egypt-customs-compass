@@ -38,8 +38,15 @@ ATTRIBUTION = ('BodyParts3D, © The Database Center for Life Science licensed un
 DENTAL_ATTRIBUTION = ('Dental parameters from dental-anatomy-library v0.5.1, with per-source '
                       'attribution in dental-anatomy-library-v0.5.1/manifest.sources.json.')
 
-REGION_ORDER = ('Skull', 'Spine', 'Thorax', 'Shoulder girdle', 'Upper limb', 'Pelvis',
-                'Lower limb', 'Neck', 'Dentition')
+REGION_ORDER = ('Skull', 'Spine', 'Thorax', 'Abdomen', 'Shoulder girdle', 'Upper limb', 'Pelvis',
+                'Lower limb', 'Neck', 'Muscles', 'Dentition', 'Surface')
+
+# Which archive holds the mesh for each kind of structure. The muscle and surface
+# set is the same BodyParts3D 4.0 release as the bones, taken from its IS-A tree.
+ARCHIVES = {'bone': 'skeleton-bodyparts3d-obj.zip',
+            'cartilage': 'cartilage-bodyparts3d-obj.zip',
+            'muscle': 'muscle-bodyparts3d-obj.zip',
+            'surface': 'muscle-bodyparts3d-obj.zip'}
 
 DIMENSION_KEYS = ('length_over_all', 'crown_length', 'root_length', 'mesiodistal_at_contact',
                   'mesiodistal_at_cervix', 'buccolingual_at_crest', 'curvature_cervical_line')
@@ -246,6 +253,8 @@ def make_library(root):
             'kind': row['kind'],
             'name_en': row['name_en'],
             'name_ar': row['name_ar'],
+            'name_ar_note': row.get('name_ar_note'),
+            'source_concept_name': row.get('source_concept_name'),
             'region': row['region'],
             'region_ar': row.get('region_ar'),
             'subregion': row.get('subregion'),
@@ -378,6 +387,8 @@ def make_library(root):
             'structures': len(members),
             'bones': sum(1 for s in members if s['kind'] == 'bone'),
             'cartilage': sum(1 for s in members if s['kind'] == 'cartilage'),
+            'muscles': sum(1 for s in members if s['kind'] == 'muscle'),
+            'surface': sum(1 for s in members if s['kind'] == 'surface'),
             'teeth': sum(1 for s in members if s['kind'] == 'tooth'),
         })
 
@@ -385,6 +396,8 @@ def make_library(root):
         'structures': len(structures),
         'bones': sum(1 for s in structures if s['kind'] == 'bone'),
         'cartilage': sum(1 for s in structures if s['kind'] == 'cartilage'),
+        'muscles': sum(1 for s in structures if s['kind'] == 'muscle'),
+        'surface': sum(1 for s in structures if s['kind'] == 'surface'),
         'teeth': sum(1 for s in structures if s['kind'] == 'tooth'),
         'regions': len(regions),
         'tooth_types': len(types),
@@ -500,22 +513,16 @@ def meshes(root):
     index = _load(base / 'index.json')
     geometry = base / 'geometry'
 
-    bones, cartilages = {}, {}
-    for row in index['structures']:
-        if row['kind'] == 'tooth':
-            continue
-        archive = 'skeleton-bodyparts3d-obj.zip' if row['kind'] == 'bone' else 'cartilage-bodyparts3d-obj.zip'
-        name = row['file'].split('!')[1]
-        (bones if row['kind'] == 'bone' else cartilages)[row['id']] = (archive, name)
-
     out = {}
-    with ZipFile(geometry / 'skeleton-bodyparts3d-obj.zip') as skel, \
-            ZipFile(geometry / 'cartilage-bodyparts3d-obj.zip') as cart:
+    with ZipFile(geometry / ARCHIVES['bone']) as skel, \
+            ZipFile(geometry / ARCHIVES['cartilage']) as cart, \
+            ZipFile(geometry / ARCHIVES['muscle']) as soft:
+        archives = {'bone': skel, 'cartilage': cart, 'muscle': soft, 'surface': soft}
         for row in index['structures']:
             if row['kind'] == 'tooth':
                 continue
             name = row['file'].split('!')[1]
-            source = skel if row['kind'] == 'bone' else cart
+            source = archives[row['kind']]
             text = source.read(name).decode('utf-8', 'replace')
             if _obj_triangle_count(text) != row.get('triangles'):
                 raise SystemExit('%s: the mesh has %d faces, the index says %s'

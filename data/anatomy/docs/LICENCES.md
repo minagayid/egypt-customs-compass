@@ -7,6 +7,7 @@
   concept, published as OBJ polygon meshes at 99% polygon reduction.
 - **Publisher**: Database Center for Life Science (DBCLS), Japan, through the LSDB Archive.
 - **Downloaded from**: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+- **Files used**: partof_BP3D_4.0_obj_99.zip (bones and cartilages), isa_BP3D_4.0_obj_99.zip (muscles and the skin surface, taken 24 December 2026)
 - **Licence**: **CC BY 4.0** — https://creativecommons.org/licenses/by/4.0/
   (licence page https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html, last updated
   2025-02-27)

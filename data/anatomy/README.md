@@ -9,13 +9,14 @@ folder on Drive.
 
 | Path | What it holds |
 |---|---|
-| `index.json` | One row per structure: id, English and Arabic name, region, subregion, side, FMA id, source, licence, mesh file, measured triangle count, measured bounding box in millimetres, mesh hash, and for a tooth its FDI number and type id. 284 rows: 205 bones, 51 cartilages, 28 teeth. |
+| `index.json` | One row per structure (716: 205 bones, 51 cartilages, 411 muscles, 1 surface, 48 teeth): id, English and Arabic name, region, subregion, side, FMA id, source, licence, mesh file, measured triangle count, measured bounding box in millimetres, mesh hash, and for a tooth its FDI number and type id. 284 rows: 205 bones, 51 cartilages, 28 teeth. |
 | `params/tooth-types.json` | 26 tooth types (16 permanent, 10 primary): crown and root dimensions in millimetres, root and canal counts with named canals, chronology, FDI/Universal/Palmer identifiers. Every value carries a source id and a locator inside that source. |
 | `params/canal-parameters.json` | The canal records the tooth types point at. |
 | `params/skeleton-parameters.json` | Per structure: the measured extent of its mesh, triangle and vertex counts, and the counts the files themselves prove. |
 | `params/landmarks.json`, `params/reference-planes.json` | 32 landmarks and the 9 reference planes defined from them. |
 | `params/totalsegmentator-crosswalk.json` | Which structures an open CT segmentation model already names, mapped to the library id. |
 | `geometry/skeleton-bodyparts3d-obj.zip`, `geometry/cartilage-bodyparts3d-obj.zip` | The published OBJ meshes, one file per structure, at the source's 99% polygon reduction. |
+| `geometry/muscle-bodyparts3d-obj.zip` | 411 muscle meshes and the single skin surface, from the same BodyParts3D 4.0 release (its IS-A tree), at the same 99% reduction. CC BY 4.0, same attribution. |
 | `geometry/dentition/*.b3d.gz` | The 28 tooth meshes in the library's quantised B3D1 format; the build converts them to OBJ. |
 | `docs/` | Licences, attribution, the parametric layer's own description, and the coverage tables that say what the library does not prove: `COVERAGE-bone-regions.md` for the bones, `COVERAGE-dentition.md` for which tooth positions have geometry. |
 
