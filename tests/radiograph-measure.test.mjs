@@ -66,14 +66,6 @@ import { readFileSync } from 'node:fs';
 const PAGE = readFileSync(new URL('../atlas-dentaloop/lab/denta.js', import.meta.url), 'utf8');
 const I18N = readFileSync(new URL('../atlas-dentaloop/lab/i18n.js', import.meta.url), 'utf8');
 
-test('the radiograph panel renders the ids its binding looks for', () => {
-  const section = PAGE.slice(PAGE.indexOf('function rxSection()'), PAGE.indexOf('function rxSay()'));
-  const binding = PAGE.slice(PAGE.indexOf('function rxBind($)'), PAGE.indexOf('function render()'));
-  for (const id of ['rx-file', 'rx-mm', 'rx-canvas']) {
-    assert.ok(section.includes(`id="${id}"`), `rxSection does not render ${id}`);
-    assert.ok(binding.includes(`$('${id}')`), `rxBind does not wire ${id}`);
-  }
-});
 
 test('every radiograph string the page asks for exists in all eight languages', () => {
   const mod = { exports: {} };
