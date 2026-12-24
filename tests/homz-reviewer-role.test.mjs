@@ -196,12 +196,12 @@ test('the clinical-release wall still stops the review route on a pilot deployme
   assert.equal((await res.json()).error, 'clinical_release_disabled');
 });
 
-test('the setup script can set the role the server allows', () => {
+test('account-set-role: it asks the server', () => {
   /* account-set-role.mjs used to carry its own role table and refuse --role reviewer
      for homzdoctor, which the server has allowed since the reviewer path was built.
      It reads the server's table now, so this fails if the two drift again. */
   const script = readFileSync(new URL('../scripts/account-set-role.mjs', import.meta.url), 'utf8');
-  assert.ok(!/const ROLES = \{/.test(script), 'the script carries no role table of its own');
-  assert.match(script, /rolesFor\(/, 'it asks the server what the roles are');
+  assert.ok(!/const ROLES = \{/.test(script), 'no table');
+  assert.match(script, /rolesFor\(/, 'rolesFor');
   assert.deepEqual(rolesFor('homzdoctor'), ['member', 'reviewer']);
 });
