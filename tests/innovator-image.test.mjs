@@ -44,19 +44,22 @@ test('without the binding no URL containing the prompt is returned', async () =>
 });
 
 test('failed image calls keep the schematic with the reason and no external URL', async () => {
+  /* Every free route stubbed shut. This test is about the reason the page is told,
+     and a live fallback answering it would make the suite depend on the network. */
+  const shut = async () => new Response('{"error":"closed"}', { status: 503, headers: { 'content-type': 'application/json' } });
   const used = { WORKERS_AI_ENABLED: 'true', AI: { run: async () => { throw new Error('daily allocation of 10000 neurons exceeded'); } } };
-  const out = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, used);
+  const out = await generateImage({ prompt: 'a rail with a brush on it, plain background', fetcher: shut }, used);
   assert.equal(out.kind, 'none');
   assert.equal(out.reason, 'allowance_used');
 
   const broken = { WORKERS_AI_ENABLED: 'true', AI: { run: async () => { throw new Error('upstream 500'); } } };
-  const bad = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, broken);
+  const bad = await generateImage({ prompt: 'a rail with a brush on it, plain background', fetcher: shut }, broken);
   assert.equal(bad.kind, 'none');
   assert.equal(bad.reason, 'model_failed');
   assert.equal('url' in bad, false);
 
   const empty = { WORKERS_AI_ENABLED: 'true', AI: { run: async () => ({}) } };
-  const blank = await generateImage({ prompt: 'a rail with a brush on it, plain background' }, empty);
+  const blank = await generateImage({ prompt: 'a rail with a brush on it, plain background', fetcher: shut }, empty);
   assert.equal(blank.kind, 'none');
   assert.equal(blank.reason, 'empty_image');
   assert.equal('url' in blank, false);
