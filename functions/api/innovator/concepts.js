@@ -67,6 +67,17 @@ async function readBody(request) {
   }
 }
 
+/* Both free providers reset their day at 00:00 UTC. */
+function resetClock() {
+  const now = new Date();
+  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(next);
+  } catch (error) {
+    return '02:00';
+  }
+}
+
 export const onRequestPost = async ({ request, env }) => {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
     return response({ error: 'json_required' }, 415);
@@ -170,6 +181,10 @@ export const onRequestPost = async ({ request, env }) => {
       attempts,
       reason: failureReason(chain),
       retryAfterSeconds: failureRetryAfter(chain),
+      /* When the day comes back, on the reader's clock, computed here so the page and the
+         assistant's route can say the same instant the same way (register #88). The page
+         keeps no clock of its own. */
+      resetAt: resetClock(),
       message: failureMessage(chain),
       sources: conceptResult({ ok: false, reason: 'model_failed', concepts: [], dropped: [] }, sources).sources,
     }, failureStatus(chain));
