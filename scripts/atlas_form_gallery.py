@@ -113,8 +113,18 @@ LIBRARY_COPY = {
 
 def library_panel(lang, default_region=''):
     title, lede = (escape(x) for x in LIBRARY_COPY[lang])
+    # The licensor's sentence, verbatim and untranslated, wherever the geometry appears: these
+    # meshes are CC BY 4.0 from the LSDB archive, and attribution is the whole of the obligation.
+    # It is not the Wikimedia Commons copy the sample gallery above credits under CC BY-SA 2.1 JP;
+    # those are seven separate files served from /assets/anatomy/, and this panel serves
+    # /assets/anatomy/library/mesh/. Two different licences on one page is only honest if each
+    # file carries the one it actually has.
+    credit = ('BodyParts3D, © The Database Center for Life Science licensed under '
+              'CC Attribution 4.0 International')
     return (f'<section class="tool atlas-library" data-anatomy-library '
             f'data-default-region="{escape(default_region)}" aria-labelledby="atlas-library-h">\n'
             f'  <h2 id="atlas-library-h">{title}</h2>\n'
             f'  <p class="sub">{lede}</p>\n'
+            f'  <p class="fine" data-library-credit dir="ltr">{credit} '
+            f'<a class="textlink" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></p>\n'
             f'</section>')
