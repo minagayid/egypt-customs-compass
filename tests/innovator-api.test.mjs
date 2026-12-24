@@ -44,7 +44,9 @@ test('EPO public identifier verifies kind/date and exact lookup is distinct from
   search(req('EP1000000A1'),'patent',()=>new Response(null,{status:404}))
  ]);
  assert.equal(wrong.status,503);assert.deepEqual((await late.json()).patents,[]);
- assert.equal(topic.status,422);assert.equal((await topic.json()).coverage.patents,'topic_search_unavailable');
+ /* A topic now reaches the open register. Here the fetcher refuses, so the answer is the
+    honest failure: 422 with the register named as unavailable, not "not offered". */
+ assert.equal(topic.status,422);assert.equal((await topic.json()).coverage.patents,'unavailable');
  assert.equal((await empty.json()).sourceStatus[0].state,'ok_empty');
 });
 test('saved sample is attributable, delegates no calls, and has inclusive accurate cutoff',async()=>{
@@ -56,5 +58,5 @@ test('saved sample is attributable, delegates no calls, and has inclusive accura
  const early=await search(req('solar cleaning','2010-09-15'),'patent',noFetch);
  assert.deepEqual((await early.json()).patents.map(x=>x.id),['EP2228833A2']);
  const other=await search(req('solar and cleaning'),'patent',noFetch);
- assert.equal(other.status,422);assert.equal((await other.json()).sourceStatus[0].state,'use_manual_search');
+ assert.equal(other.status,422);assert.equal((await other.json()).sourceStatus[0].state,'unavailable');
 });

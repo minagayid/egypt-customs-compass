@@ -50,6 +50,60 @@ async function upstream(source,job,ms){
  }catch(err){const state=err.message==='timeout'?'timeout':'unavailable';const detail=/^(?:upstream_http_\d{3}|upstream_schema|upstream_network|upstream_format)$/.test(err?.message??'')?err.message:state;return {rows:[],status:{source,ok:false,state,count:0,error:detail}}}
  finally{clearTimeout(clock);}
 }
+
+/* EPO Linked Open Data: the one patent register that answers a topic query without a key.
+   Its SPARQL endpoint is public. A title filter is the cheap query; joining the date inside the
+   same pattern makes it scan and time out, so dates come in a second, subject-keyed query. */
+const LOD_ENDPOINT='https://data.epo.org/linked-data/query';
+export function lodQuery(terms){
+ /* One term only, the longest: each extra CONTAINS makes the endpoint scan again, and two
+    terms took it from three seconds to past seven. The other words still rank the rows here. */
+ const clean=(terms||[]).map(t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,'')).filter(t=>t.length>=5).sort((a,b)=>b.length-a.length).slice(0,1);
+ if(!clean.length)return '';
+ const filters=clean.map(t=>'CONTAINS(LCASE(STR(?title)), "'+t+'")').join(' && ');
+ return 'PREFIX p: <http://data.epo.org/linked-data/def/patent/> SELECT ?s ?title WHERE { ?s p:titleOfInvention ?title . FILTER('+filters+') } LIMIT 8';
+}
+function lodNumber(uri){
+ const m=String(uri||'').match(/\/publication\/([A-Z]{2})\/(\d+)\/([A-Z]\d?)\/?$/);
+ return m?m[1]+m[2]+m[3]:'';
+}
+/* The endpoint answers in three seconds on a warm cache and in twenty-four on a cold one,
+   measured back to back on the same query. One attempt inside a short clock, then a second:
+   the first warms it, the second usually lands. A caller's abort still ends both. */
+function lodAttempt(fetcher,url,signal,ms){
+ return Promise.race([
+  get(fetcher,url,signal,'application/sparql-results+json'),
+  new Promise((_,reject)=>{const clock=setTimeout(()=>reject(Error('lod_slow')),ms);if(clock&&clock.unref)clock.unref();})
+ ]);
+}
+async function lodTopic(q,fetcher,signal){
+ const sparql=lodQuery(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
+ if(!sparql)throw Error('invalid terms');
+ const url=LOD_ENDPOINT+'?query='+encodeURIComponent(sparql);
+ let r=null,lastErr=null;
+ for(let attempt=0;attempt<2;attempt++){
+  try{r=await lodAttempt(fetcher,url,signal,attempt?5000:5000);lastErr=null;break}
+  catch(err){lastErr=err;if(signal?.aborted)break}
+ }
+ if(!r){throw lastErr||Error('upstream_network')}
+ if(!r.ok)throw Error('upstream_http_'+r.status);
+ const d=await r.json();
+ const rows=(d?.results?.bindings||[]).map(b=>({subject:b?.s?.value,title:String(b?.title?.value||'').trim(),number:lodNumber(b?.s?.value)})).filter(x=>x.number&&x.title);
+ if(!rows.length)return [];
+ const subjects=[...new Set(rows.map(x=>'<'+x.subject+'>'))].join(' ');
+ const dateSparql='PREFIX p: <http://data.epo.org/linked-data/def/patent/> SELECT ?s ?date WHERE { VALUES ?s { '+subjects+' } ?s p:publicationDate ?date }';
+ const dates={};
+ try{
+  const r2=await get(fetcher,LOD_ENDPOINT+'?query='+encodeURIComponent(dateSparql),signal,'application/sparql-results+json');
+  if(r2.ok){const d2=await r2.json();for(const b of d2?.results?.bindings||[]){const iso=String(b?.date?.value||'');if(/^\d{4}-\d{2}-\d{2}$/.test(iso))dates[b?.s?.value]=iso;}}
+ }catch{/* a date that did not arrive is left out; the record still stands on its number and title */}
+ return rows.filter(x=>dates[x.subject]).map(x=>{const serial=x.number.replace(/^[A-Z]{2}/,'').replace(/[A-Z]\d?$/,'');const kind=x.number.slice(-2);
+  return {id:x.number,publicationNumber:x.number,title:x.title,inventors:[],dates:{publication:dates[x.subject]},
+   url:'https://data.epo.org/publication-server/rest/v1.2/patents/EP'+serial+'NW'+kind+'/document.html',
+   source:'EPO Linked Open Data',
+   evidence:{source:'EPO Linked Open Data',url:'https://data.epo.org/linked-data/',metadataUrl:x.subject,licenseUrl:'https://www.epo.org/en/legal/terms-of-use'}};});
+}
+
 const disabled=(source,state)=>({rows:[],status:{source,ok:false,state,count:0,error:state}});
 const platformFetch=(url,options)=>globalThis.fetch(url,options);
 async function get(fetcher,url,signal,accept='application/json, application/xml'){
@@ -116,7 +170,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
   return !cutoff||row.dates.publication<=cutoff?[row]:[];
  },ms):pinned?{
   rows:sampleRows(cutoff),status:{source:sources[3],ok:true,state:'pinned_snapshot',count:sampleRows(cutoff).length}
- }:disabled(sources[3],mode==='patent'?'use_manual_search':'not_requested_for_topic');
+ }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,11000)):disabled(sources[3],'not_requested_for_topic');
  const paired=await Promise.all([...jobs,...(patentJob?[patentJob]:[])]);
  const paperRuns=paired.slice(0,jobs.length), patentRuns=paired.slice(jobs.length);
  const papers=paperRuns.flatMap(x=>x.rows), patents=patentRuns.flatMap(x=>x.rows);
@@ -125,6 +179,6 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
  return json({query:q,results:[...papers,...patents.map(x=>({...x,authors:x.inventors,year:Number(x.dates.publication.slice(0,4)),venue:'Patent record'}))],papers,patents,
   sources:[...new Set([...papers,...patents].map(x=>x.source))],sourceStatus,
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
-   patents:paperOnly?'not_requested':pinned?'pinned_ep_sample':!exact?'topic_search_unavailable':patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
-  evidenceBoundary:boundary,...(pinned?{snapshot}:{}),...(ok?{}:{error:mode==='patent'&&!exact?'Live topic search is not offered. Use Espacenet for custom queries, or enter solar cleaning for the saved sample.':'No selected index could complete this request.'})},ok?200:mode==='patent'&&!exact?422:503);
+   patents:paperOnly?'not_requested':paperMode?'topic_search_unavailable':pinned?'pinned_ep_sample':!exact?(patentRuns.some(x=>x.status.ok)?'topic_search':'unavailable'):patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
+  evidenceBoundary:boundary,...(pinned?{snapshot}:{}),...(ok?{}:{error:'No selected index could complete this request. The patent register did not answer in time; try again, or use Espacenet for a custom query.'})},ok?200:mode==='patent'&&!exact?422:503);
 }

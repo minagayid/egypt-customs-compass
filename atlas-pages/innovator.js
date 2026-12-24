@@ -950,6 +950,36 @@
     papers = orderPapers(papers, lastParams && lastParams.sort);
   }
 
+  /* Patents come from their own register and their own request, because that register is slow
+     and variable: three seconds when its cache is warm, twenty-four when it is cold, measured
+     back to back on one query. Asking for patents inside the paper search would make a person
+     wait for the slowest of the two. So the papers land first, then this asks, and a register
+     that was cold gets one more try a couple of seconds later, which is usually enough to land
+     on the warm copy. */
+  function loadPatents(topic) {
+    var attempt = 0;
+    function go() {
+      attempt++;
+      return fetch('/api/patent?q=' + encodeURIComponent(topic), { headers: { accept: 'application/json' } })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j || {} }; }); })
+        .then(function (res) {
+          var rows = (res.body.patents || []).filter(function (x) { return x && x.publicationNumber && x.title; });
+          if (rows.length) {
+            patents = rows;
+            if (paintPatentState) paintPatentState(patents);
+            renderSources();
+            return true;
+          }
+          if (attempt < 2) {
+            return new Promise(function (done) { setTimeout(done, 2500); }).then(go);
+          }
+          return false;
+        })
+        .catch(function () { return false; });
+    }
+    return go();
+  }
+
   function run(nextPage) {
     var p = lastParams;
     if (lastPlan) explain(lastPlan);
@@ -1042,6 +1072,8 @@
             { n: papers.length });
         }
         say(statusEl, statusMsg, (!usableCount || !okCount) ? 'warn' : (failed.length ? 'warn' : 'ok'));
+        /* Patents after the papers, never before them. */
+        if (nextPage === 1 && p.q) loadPatents(p.q);
         if (nextPage === 1) {
           log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
           log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
