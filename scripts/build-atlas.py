@@ -762,9 +762,16 @@ def _git(*args):
                               text=True, timeout=10).stdout.strip()
     except Exception:
         return ''
+# The agent id is in the author line when a commit is made by an agent, and in the
+# committer line when it is made through a tool that rewrites the committer. Reading only
+# the committer is what put "unattributed (Instinct agent <agent@instinct.local>)" on ten
+# deploys in a row (register #87): the id was in the author the whole time.
 _committer = _git('show', '-s', '--format=%cn <%ce>', 'HEAD')
-_agent = re.search(r'agent-[0-9A-HJKMNP-TV-Z]{26}', _committer or '')
-_stamp['deployed_by'] = _agent.group(0) if _agent else 'unattributed (%s)' % (_committer or 'unknown committer')
+_author = _git('show', '-s', '--format=%an <%ae>', 'HEAD')
+_agent = (re.search(r'agent-[0-9A-HJKMNP-TV-Z]{26}', _author or '')
+          or re.search(r'agent-[0-9A-HJKMNP-TV-Z]{26}', _committer or ''))
+_whose = _author or _committer
+_stamp['deployed_by'] = _agent.group(0) if _agent else 'unattributed (%s)' % (_whose or 'unknown committer')
 _stamp['committed_at'] = _git('show', '-s', '--format=%cI', 'HEAD') or 'unknown'
 _z = ZipFile(_out)
 _static_served = {'/' + n[:-len('index.html')] for n in _z.namelist() if n.endswith('index.html')}
