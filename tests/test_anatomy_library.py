@@ -43,7 +43,12 @@ class AnatomyLibrary(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)), 'structure ids are not unique')
         for s in self.index['structures']:
             self.assertTrue(s['name_en'], s['id'])
-            self.assertTrue(s['name_ar'], s['id'])
+            # Arabic names are sourced for the permanent library. A record added from a
+            # source with no Arabic name says so rather than inventing one.
+            if s.get('name_ar_note'):
+                self.assertIsNone(s['name_ar'], s['id'])
+            else:
+                self.assertTrue(s['name_ar'], s['id'])
             self.assertEqual(s['mesh'], 'mesh/%s.obj' % s['id'])
             self.assertIn(s['kind'], ('bone', 'cartilage', 'tooth'))
 
@@ -109,3 +114,79 @@ class AnatomyLibrary(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PrimaryDentition(unittest.TestCase):
+    """The primary set is gated on data being in the tree; its rules are checked on a
+    fixture so they hold before the scans land and after."""
+
+    def setUp(self):
+        import json, tempfile
+        from pathlib import Path as P
+        self.tmp = tempfile.TemporaryDirectory()
+        base = P(self.tmp.name) / 'data' / 'anatomy'
+        (base / 'params').mkdir(parents=True)
+        (base / 'geometry' / 'dentition-primary').mkdir(parents=True)
+        root = P(__file__).resolve().parents[1]
+        (base / 'index.json').write_bytes((root / 'data' / 'anatomy' / 'index.json').read_bytes())
+        (base / 'params' / 'tooth-types.json').write_bytes(
+            (root / 'data' / 'anatomy' / 'params' / 'tooth-types.json').read_bytes())
+        self.base = base
+
+        def box(dx, dy, dz):
+            v = [(0, 0, 0), (dx, 0, 0), (dx, dy, 0), (0, dy, 0),
+                 (0, 0, dz), (dx, 0, dz), (dx, dy, dz), (0, dy, dz)]
+            lines = ['v %.3f %.3f %.3f' % p for p in v]
+            lines += ['f 1 2 3', 'f 1 3 4']
+            return '\n'.join(lines) + '\n'
+
+        (base / 'geometry' / 'dentition-primary' / '61.obj').write_text(box(6.4, 7.2, 6.0))
+        (base / 'geometry' / 'dentition-primary' / '71.obj').write_text(box(5.2, 6.0, 5.4))
+        (base / 'geometry' / 'dentition-primary' / 'provenance.json').write_text(json.dumps({
+            'source': 'dundee-dental',
+            'author': 'University of Dundee, School of Dentistry',
+            'licence': 'CC-BY-4.0',
+            'models': [
+                {'fdi': '61', 'file': '61.obj', 'tooth_type': 'maxillary-primary-central-incisor',
+                 'source_model': 'uid61', 'source_url': 'https://example.invalid/61',
+                 'title': 'Primary upper left central incisor (FDI 61)'},
+                {'fdi': '71', 'file': '71.obj', 'tooth_type': 'mandibular-primary-central-incisor',
+                 'source_model': 'uid71', 'source_url': 'https://example.invalid/71',
+                 'title': 'Primary lower left central incisor (FDI 71)'},
+            ]}))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_scan_and_its_mirror_are_two_records_with_two_ids(self):
+        import json
+        docs = load_builder().make_library(self.tmp.name)
+        index = json.loads(docs['assets/anatomy/library/index.json'])
+        rows = {s['fdi']: s for s in index['structures'] if s['kind'] == 'tooth' and int(s['fdi']) >= 51}
+        self.assertEqual(sorted(rows), ['51', '61', '71', '81'])
+        self.assertFalse(rows['61']['mirrored'])
+        self.assertTrue(rows['51']['mirrored'])
+        self.assertEqual(rows['51']['mirrored_from'], 'tooth-61')
+        self.assertEqual(rows['51']['source_model'], 'uid61')
+        self.assertEqual(rows['51']['licence'], 'CC-BY-4.0')
+        self.assertEqual(rows['51']['extent_mm'], rows['61']['extent_mm'])
+
+    def test_the_mirror_is_a_reflection_with_the_winding_reversed(self):
+        builder = load_builder()
+        text = (self.base / 'geometry' / 'dentition-primary' / '61.obj').read_text()
+        mirrored = builder.mirror_obj(text)
+        first_v = [l for l in text.splitlines() if l.startswith('v ')][0].split()
+        first_m = [l for l in mirrored.splitlines() if l.startswith('v ')][0].split()
+        self.assertAlmostEqual(float(first_m[1]), -float(first_v[1]))
+        self.assertEqual(first_m[2:], first_v[2:])
+        self.assertIn('f 1 3 2', mirrored)
+
+    def test_counts_name_the_scanned_and_the_mirrored_separately(self):
+        import json
+        docs = load_builder().make_library(self.tmp.name)
+        index = json.loads(docs['assets/anatomy/library/index.json'])
+        self.assertEqual(index['counts']['primary_scanned'], 2)
+        self.assertEqual(index['counts']['primary_mirrored'], 2)
+        self.assertEqual(index['counts']['teeth'], 32)
+        teeth = json.loads(docs['assets/anatomy/library/teeth.json'])
+        self.assertEqual(sum(1 for t in teeth['teeth'] if t['dentition'] == 'primary'), 4)

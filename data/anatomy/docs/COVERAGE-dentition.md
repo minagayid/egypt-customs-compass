@@ -59,3 +59,9 @@ library says so rather than showing a permanent tooth in its place.
 
 Until one of those exists, the 20 primary positions and the 4 third molars stay
 without meshes, and this file is the record of why.
+
+The pipeline for the moment a source lands is in place and tested: drop the scans in
+`geometry/dentition-primary/` with a `provenance.json` as its README describes, and the
+build adds `tooth-51` … `tooth-85`, mirrors the right side into its own records with
+`mirrored: true` and the source model id, measures every extent from the mesh, and counts
+scanned and mirrored separately.
