@@ -17,7 +17,7 @@ folder on Drive.
 | `params/totalsegmentator-crosswalk.json` | Which structures an open CT segmentation model already names, mapped to the library id. |
 | `geometry/skeleton-bodyparts3d-obj.zip`, `geometry/cartilage-bodyparts3d-obj.zip` | The published OBJ meshes, one file per structure, at the source's 99% polygon reduction. |
 | `geometry/dentition/*.b3d.gz` | The 28 tooth meshes in the library's quantised B3D1 format; the build converts them to OBJ. |
-| `docs/` | Licences, attribution, the parametric layer's own description, and the coverage table that says what the library does not prove. |
+| `docs/` | Licences, attribution, the parametric layer's own description, and the coverage tables that say what the library does not prove: `COVERAGE-bone-regions.md` for the bones, `COVERAGE-dentition.md` for which tooth positions have geometry. |
 
 ## What the build does with it
 
@@ -45,6 +45,10 @@ dental record, and that a value the sources do not give stays absent.
   says so region by region.
 - **Not complete.** No third molars, no canal centre-lines, no primary-tooth meshes,
   no per-bone population norms. The fields are absent rather than guessed.
+  `docs/COVERAGE-dentition.md` records, position by position, what geometry ships and
+  what was searched for the 20 primary positions and the 4 third molars, including the
+  one openly licensed primary set that exists and why it is not used (its models carry
+  no consistent unit, so they cannot carry a measured extent).
 - **Not for clinical use.** It is reference anatomy for a design tool.
 
 ## Licences
