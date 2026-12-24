@@ -5,11 +5,16 @@ import { onRequestPost } from '../functions/api/innovator/image.js';
 
 const concept = { title: 'Rail-mounted brush carriage', parts: ['rail', 'brush head', 'gear motor'], use: 'cleaning panels in a desert site' };
 
-test('the prompt is built from the concept alone and asks for no lettering', () => {
+test('the prompt describes a photograph of the concept and leaves the title out', () => {
   const prompt = imagePrompt(concept);
-  assert.match(prompt, /Rail-mounted brush carriage/);
-  assert.match(prompt, /rail, brush head, gear motor/);
-  assert.match(prompt, /no lettering, no labels, no text/);
+  /* Positive description only. Flux ignores "no lettering, no labels, no text",
+     and the negatives plus an isometric framing produced leader lines and
+     nonsense words on the figure; a photograph needs no callouts drawn. */
+  assert.match(prompt, /clean product photograph/);
+  assert.match(prompt, /built from rail, brush head, gear motor/);
+  assert.match(prompt, /used for cleaning panels in a desert site/);
+  assert.doesNotMatch(prompt, /no lettering|no labels|no text|technical illustration|isometric/i);
+  assert.equal(prompt.includes('Rail-mounted brush carriage'), false, 'the title invites a nameplate and a readout');
   assert.ok(prompt.length <= 900);
 });
 
@@ -78,7 +83,8 @@ test('the route refuses anything but a concept and labels what it returns', asyn
   const body = await res.json();
   assert.equal(body.kind, 'workers_ai');
   assert.match(body.note, /not an engineering drawing/);
-  assert.match(body.prompt, /Rail-mounted brush carriage/);
+  assert.match(body.prompt, /clean product photograph/);
+  assert.match(body.prompt, /rail, brush head, gear motor/);
 });
 
 test('a spent Workers AI allowance falls through to the second free route before saying no', async () => {

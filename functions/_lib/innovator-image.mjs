@@ -6,9 +6,18 @@ export const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 export const MAX_PROMPT = 900;
 const IMAGE_STEPS = 4;
 
-/** A prompt built only from what the concept itself says. */
+/** A prompt built only from what the concept itself says.
+ *
+ * Measured on 24 December, looking at the pixels: the old prompt called this a
+ * "technical illustration ... every named part visible, clean engineering sketch,
+ * no lettering, no labels, no text". Flux ignores the negatives and draws what the
+ * positives describe, so it produced an isometric drawing covered in leader lines
+ * and nonsense words ("Frord Pante", "Cerry wing"). A photograph is described by
+ * what is in it, has no callouts to draw, and came back clean. The concept's title
+ * is left out too: a title like "CSP Helio-Clean Scheduler" pushed the model into
+ * printing a nameplate and a readout. The parts and the use carry the meaning.
+ */
 export function imagePrompt(concept) {
-  const title = String(concept?.title || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   /* A part is either a string or the {name, material, size, role} object the
      compose step returns. String(object) is "[object Object]", which reached
      the image prompt as literal text on the live build of 20 December. */
@@ -18,12 +27,11 @@ export function imagePrompt(concept) {
     .filter(Boolean).slice(0, 6);
   const use = String(concept?.use || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   const sentence = [
-    'Technical illustration of a single invention',
-    title ? `called ${title}` : '',
-    parts.length ? `made of ${parts.join(', ')}` : '',
+    'A clean product photograph of one industrial device',
+    parts.length ? `built from ${parts.join(', ')}` : '',
     use ? `used for ${use}` : '',
-    'isometric view, plain light background, every named part visible, clean engineering sketch, no lettering, no labels, no text',
-  ].filter(Boolean).join('. ');
+    'three-quarter view from slightly above on a plain pale grey studio background, soft even daylight, the whole device in frame and uncropped, matte metal casing with a smooth blank front panel, neutral industrial colours, sharp focus.',
+  ].filter(Boolean).join(', ');
   return sentence.replace(/\s+/g, ' ').slice(0, MAX_PROMPT);
 }
 
