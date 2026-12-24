@@ -1666,11 +1666,26 @@
       var again = item.fig.querySelector('.cc-imgretry');
       return { img: img, state: state, again: again };
     }
-    function show(item, src) {
+    /* Which route drew the figure, said on the figure itself. Three free routes sit
+       behind this: Workers AI, the public Space on Hugging Face, and Pollinations.
+       A reader who is told "an illustration" and nothing else cannot tell a real
+       drawing from a placeholder that got through. The names are product names, so
+       the line needs no translation and cannot fall back to English mid-sentence. */
+    function routeLabel(kind) {
+      if (kind === 'workers_ai') return 'Flux \u00b7 Cloudflare Workers AI';
+      if (kind === 'hf_space') return 'Flux \u00b7 Hugging Face public Space';
+      if (kind === 'pollinations') return 'Flux \u00b7 Pollinations';
+      return '';
+    }
+    function show(item, src, label) {
       var el = parts(item);
       item.done = true;
       if (el.img) { el.img.src = src; el.img.hidden = false; }
-      if (el.state) { el.state.textContent = ''; el.state.hidden = true; el.state.setAttribute('data-state', 'ok'); }
+      if (el.state) {
+        el.state.textContent = label || '';
+        el.state.hidden = !label;
+        el.state.setAttribute('data-state', 'ok');
+      }
       if (el.again) el.again.hidden = true;
       item.fig.setAttribute('data-ready', '1');
     }
@@ -1694,7 +1709,7 @@
       post('/api/innovator/image', { concept: { title: item.c.title, parts: item.c.parts, use: item.c.use } })
         .then(function (res) {
           var data = res.body || {};
-          if (data.dataUrl) { if (ccImageAt) { ccImageAt = null; paintImageCapacity(); } show(item, data.dataUrl); then('inline'); return; }
+          if (data.dataUrl) { if (ccImageAt) { ccImageAt = null; paintImageCapacity(); } show(item, data.dataUrl, routeLabel(data.kind)); then('inline'); return; }
           if (data.url) {
             /* The service can answer 200 with a picture, 402 with a limit notice,
                or a card drawn as an image. All three are checked: the answer must
@@ -1713,7 +1728,7 @@
                   if (probe.naturalWidth !== 768 || probe.naturalHeight !== 512) {
                     URL.revokeObjectURL(obj); fail(item, reason.placeholder); then('failed'); return;
                   }
-                  show(item, obj); then('remote');
+                  show(item, obj, routeLabel(data.kind || 'pollinations')); then('remote');
                 };
                 probe.onerror = function () { URL.revokeObjectURL(obj); fail(item, reason.unavailable); then('failed'); };
                 probe.src = obj;
