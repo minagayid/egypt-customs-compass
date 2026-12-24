@@ -135,3 +135,29 @@ test('the public Space draws when Workers AI is spent, with no key and no accoun
   assert.ok(calls.some((u) => u.includes('black-forest-labs-flux-1-schnell.hf.space')), 'the Space was actually asked');
   assert.equal(calls.some((u) => u.includes('image.pollinations.ai')), false, 'the queue-limited route is not asked when the Space answers');
 });
+
+
+test('the Space is called with the deployment token when there is one, and without when there is not', async () => {
+  const { generateImage } = await import('../functions/_lib/innovator-image.mjs');
+  const auth = [];
+  const fetcher = async (url, init) => {
+    const u = String(url);
+    if (u.endsWith('/gradio_api/call/infer')) {
+      auth.push((init.headers && init.headers.authorization) || '');
+      return new Response(JSON.stringify({ event_id: 'evt-2' }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    if (u.includes('/gradio_api/call/infer/evt-2')) {
+      return new Response('event: complete\ndata: [{"url": "https://black-forest-labs-flux-1-schnell.hf.space/gradio_api/file=/tmp/x/image.webp"}]\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
+    return new Response(new Uint8Array(9000).fill(4), { status: 200, headers: { 'content-type': 'image/webp' } });
+  };
+  const env = { HF_TOKEN: 'hf_test', AI: { run: async () => { throw new Error('4006: you have used up your daily free allocation'); } } };
+  const out = await generateImage({ prompt: 'A pressure-assisted solid-state battery cell stack, technical illustration', seed: 3, fetcher }, env);
+  assert.equal(out.kind, 'hf_space');
+  assert.equal(auth[0], 'Bearer hf_test', 'the token travels with the call');
+
+  const anon = { AI: { run: async () => { throw new Error('4006: you have used up your daily free allocation'); } } };
+  const again = await generateImage({ prompt: 'A pressure-assisted solid-state battery cell stack, technical illustration', seed: 3, fetcher }, anon);
+  assert.equal(again.kind, 'hf_space');
+  assert.equal(auth[1], '', 'with no token in the deployment, the call is anonymous rather than broken');
+});

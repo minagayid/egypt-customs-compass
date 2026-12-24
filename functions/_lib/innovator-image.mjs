@@ -67,20 +67,22 @@ function toBase64(bytes) {
    the day and Pollinations allows one image per network every 45 seconds; the public
    FLUX.1-schnell Space on Hugging Face draws with no key, no account and no card, which
    matters because the Hugging Face inference API itself now answers 402 until a card is
-   on the account. Measured on 24 December: 768x512 in 9.3 seconds. Gradio's call API is
+   on the account. The Space is a ZeroGPU Space: anonymous calls from a datacenter are
+   refused with "event: error" in a fifth of a second, and a Hugging Face token of any
+   kind makes it draw, which is what env.HF_TOKEN is for. Measured on 24 December: 768x512 in 9.3 seconds. Gradio's call API is
    two requests - POST the prompt, then read the event stream for the file URL - and the
    bytes still come back through this Worker. */
 export const SPACE = 'https://black-forest-labs-flux-1-schnell.hf.space';
 export const SPACE_MODEL = 'hf-space/flux-1-schnell';
 const SPACE_BUDGET_MS = 15000;
 
-export async function spaceImage(prompt, seed, fetcher = fetch) {
+export async function spaceImage(prompt, seed, fetcher = fetch, token = '') {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = setTimeout(() => { try { ctl && ctl.abort(); } catch { /* already gone */ } }, SPACE_BUDGET_MS);
   try {
     const call = await fetcher(SPACE + '/gradio_api/call/infer', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) },
       body: JSON.stringify({ data: [prompt, seed, false, 768, 512, 4] }),
       signal: ctl ? ctl.signal : undefined,
     });
@@ -88,7 +90,7 @@ export async function spaceImage(prompt, seed, fetcher = fetch) {
     const posted = await call.json().catch(() => ({}));
     const eventId = posted && posted.event_id;
     if (!eventId) return { kind: 'none', reason: 'model_failed' };
-    const stream = await fetcher(SPACE + '/gradio_api/call/infer/' + encodeURIComponent(eventId), { signal: ctl ? ctl.signal : undefined });
+    const stream = await fetcher(SPACE + '/gradio_api/call/infer/' + encodeURIComponent(eventId), { headers: token ? { authorization: 'Bearer ' + token } : {}, signal: ctl ? ctl.signal : undefined });
     const text = await stream.text();
     const found = String(text).match(/"url"\s*:\s*"(https:[^"]+)"/);
     if (!found) {
@@ -113,8 +115,8 @@ export async function spaceImage(prompt, seed, fetcher = fetch) {
 /* The two doors behind Workers AI, asked in the order that actually draws today: the
    Space answers in about ten seconds, Pollinations mostly answers with its 45-second
    queue. Each is asked once, and the answer names the route that drew the figure. */
-async function afterWorkersAi(prompt, seed, fetcher) {
-  const space = await spaceImage(prompt, seed, fetcher);
+async function afterWorkersAi(prompt, seed, fetcher, token) {
+  const space = await spaceImage(prompt, seed, fetcher, token);
   if (space.kind !== 'none') return { drawn: space };
   const second = await pollinationsImage(prompt, seed, fetcher);
   if (second.kind !== 'none') return { drawn: second };
@@ -188,7 +190,7 @@ export async function generateImage(input, env) {
       const detail = String((error && error.message) || error).replace(/\s+/g, ' ').trim().slice(0, 200);
       /* One allowance spent must not end the page: ask the second free route, and
          only if that fails too does the answer say there is no picture. */
-      const fallback = await afterWorkersAi(prompt, seed, input?.fetcher);
+      const fallback = await afterWorkersAi(prompt, seed, input?.fetcher, env && env.HF_TOKEN);
       if (fallback.drawn) return fallback.drawn;
       return {
         kind: 'none', seed, reason, detail,
@@ -203,7 +205,7 @@ export async function generateImage(input, env) {
      binding is there and Workers AI is switched off on purpose. Either way the
      second free route is still worth asking before the page says there is no picture. */
   const hasBinding = Boolean(env && env.AI && typeof env.AI.run === 'function');
-  const fallback = await afterWorkersAi(prompt, seed, input?.fetcher);
+  const fallback = await afterWorkersAi(prompt, seed, input?.fetcher, env && env.HF_TOKEN);
   if (fallback.drawn) return fallback.drawn;
   return {
     kind: 'none', seed,
