@@ -9,7 +9,7 @@
  * When it is not bound the page says so rather than showing an empty thread.
  */
 
-import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildReviseMessages, buildTalkMessages, parseCompose, parseTalk, validateTalk } from '../../_lib/innovator-talk.mjs';
+import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildReviseMessages, buildTalkMessages, capacityReply, parseCompose, parseTalk, validateTalk } from '../../_lib/innovator-talk.mjs';
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 
@@ -20,6 +20,24 @@ const MODEL_TIMEOUT_MS = 35000;
    answer plus its own input can never share the minute with anything else. A
    compose answer cut at 3,000 degrades one answer; a 429 degrades the route. */
 const COMPOSE_TOKENS = 3000;
+/* Talk mode asked for 900 tokens, about 3,600 characters: a whole subtitle file
+   could not fit, so every answer ran past the cap and came back cut. The provider
+   clamps this to the model's own ceiling (6,000 on Groq's 8,000-token free minute,
+   12,000 on the Workers AI models), so the number here is the ask, not the cap. */
+const TALK_TOKENS = 8000;
+
+/* Both free providers reset their day at 00:00 UTC. The sentence a visitor reads
+   names that moment on their own clock, computed here rather than written down,
+   so it stays right if the offset changes. */
+function resetClock() {
+  const now = new Date();
+  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(next);
+  } catch (error) {
+    return '02:00';
+  }
+}
 /* Groq's free tier allows 8,000 tokens a minute, shared with the concept step. */
 const GROQ_TOKENS_PER_MINUTE = 8000;
 const response = (body, status = 200) => Response.json(body, {
@@ -101,7 +119,7 @@ export const onRequestPost = async ({ request, env }) => {
     /* 3,000 for a compose turn, not 4,000: on Groq's 8,000-token minute a 4,000-token
        answer plus its own input can never share the minute with anything else. A
        compose answer cut at 3,000 degrades one answer; a 429 degrades the route. */
-    maxTokens: req.mode === 'talk' ? 900 : COMPOSE_TOKENS,
+    maxTokens: req.maxTokens || (req.mode === 'talk' ? TALK_TOKENS : COMPOSE_TOKENS),
     temperature: req.mode === 'talk' ? 0.4 : 0.35,
     firstMs: MODEL_TIMEOUT_MS,
     nextMs: MODEL_TIMEOUT_MS,
@@ -123,6 +141,33 @@ export const onRequestPost = async ({ request, env }) => {
     return response({ error: 'model_failed', state: 'all_models_failed', message: 'The model call failed, so nothing was written.' }, 502);
   }
   if (!chain.ok) {
+    const why = failureReason(chain);
+    /* A spent allowance or a busy minute is not the visitor's fault and not a
+       broken page: the turn comes back in the shape a normal turn has, in their
+       own language, and says when it returns. The real reason stays in the
+       attempt records and in the log.
+       Only the unpinned route gets this. A caller that named one provider is a
+       batch job, and a batch job must see the failure rather than a polite
+       sentence it could mistake for content. */
+    if (why === 'quota' || why === 'busy' || why === 'busy_then_quota') {
+      const kind = why === 'busy' ? 'busy' : 'out';
+      const at = resetClock();
+      const said = capacityReply(req.language, kind, at);
+      console.warn('[innovator/talk] capacity ' + kind, JSON.stringify(chain.attempts));
+      if (req.mode === 'talk' && req.provider === 'auto') {
+        return response({
+          reply: said, cited: [], missing: [], ready: false, brief: null, warnings: [],
+          label: 'capacity_not_a_search', capacity: kind,
+          resetAt: kind === 'out' ? at : null,
+          attempts: chain.attempts, retryAfterSeconds: failureRetryAfter(chain),
+        });
+      }
+      return response({
+        error: 'capacity_out', capacity: kind, message: said,
+        resetAt: kind === 'out' ? at : null, reason: why,
+        attempts: chain.attempts, retryAfterSeconds: failureRetryAfter(chain),
+      }, 503);
+    }
     return response({
       error: 'model_failed',
       state: 'all_models_failed',
@@ -158,7 +203,7 @@ export const onRequestPost = async ({ request, env }) => {
        the minute waits for the window instead of earning a 429 the person sees. */
     if (providerUsed === 'groq') {
       const spent = (chain.attempts || []).reduce((n, a) => n + ((a.tokens && a.tokens.total) || 0), 0);
-      const estimate = 1400 + (req.mode === 'talk' ? 900 : COMPOSE_TOKENS);
+      const estimate = 1400 + (req.maxTokens || (req.mode === 'talk' ? TALK_TOKENS : COMPOSE_TOKENS));
       if (spent + estimate > GROQ_TOKENS_PER_MINUTE) {
         const hint = (chain.attempts || []).reduce((n, a) => Math.max(n, Number(a.resetMs) || 0), 0);
         const waitMs = hint > 0 ? hint + 200 : (60000 - (Date.now() % 60000)) + 200;
@@ -190,7 +235,12 @@ export const onRequestPost = async ({ request, env }) => {
      step already does it: a measurement that needs the provider, the model and
      the tokens should not have to wait for a failure to get them. */
   const answer = req.mode === 'talk' ? parsed.turn : parsed.invention;
-  return response({ ...answer, provider: providerUsed, model: chain.model, attempts: chain.attempts });
+  return response({
+    ...answer, provider: providerUsed, model: chain.model, attempts: chain.attempts,
+    /* What the answer cost and whether the cap cut it. */
+    tokens: chain.tokens || null, maxTokens: chain.maxTokens || null,
+    finishReason: chain.finishReason || null, truncated: Boolean(chain.truncated),
+  });
 };
 
 export const onRequest = (context) => context.request.method === 'POST'

@@ -1925,6 +1925,9 @@
         if (clearBtn) clearBtn.hidden = false;
         try { bubble('assistant', res.data.reply, res.data.cited, snapshot); }
         catch (e) { say(statusEl, L('tk_render_failed', 'The reply arrived but could not be shown. Copy it from the log above.'), 'error'); }
+        /* A capacity sentence is not a turn of the conversation: it must not go
+           back to the model as something it said. */
+        if (res.data.capacity) { say(statusEl, '', ''); return; }
         messages.push({ role: 'assistant', content: res.data.reply });
         if (res.data.ready) {
           composeBtn.hidden = false;
@@ -1947,7 +1950,8 @@
         if (!res.ok) {
           say(statusEl, res.data && res.data.error === 'incomplete_invention'
             ? L('tk_incomplete', 'It could not write the whole invention yet. Answer one more question.')
-            : L('tk_err', 'It did not answer. Try again.'), 'error');
+            : res.data && res.data.message ? res.data.message
+              : L('tk_err', 'It did not answer. Try again.'), 'error');
           return;
         }
         current = res.data;

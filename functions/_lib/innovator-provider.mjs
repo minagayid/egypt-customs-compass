@@ -39,9 +39,35 @@ export const MODELS = {
   'workers-ai': [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     '@cf/meta/llama-3.1-8b-instruct-fp8-fast',
-    '@cf/meta/llama-3.2-3b-instruct',
   ],
 };
+
+/* How many tokens of answer each model may be asked for.
+   The route used to ask for 900 in talk mode, about 3,600 characters, so a whole
+   subtitle file could never come back in one answer and every reply that ran past
+   the cap arrived cut at the tail. Groq's free tier allows 8,000 tokens a minute
+   including the prompt, so its ceiling leaves room for one. Workers AI has no
+   per-minute token cap, only the model's context window (24,000 tokens for both
+   Llama 3 fast models here), so its ceiling is half of that and the input keeps
+   the other half. */
+const OUT_CEILING = {
+  'openai/gpt-oss-120b': 6000,
+  'openai/gpt-oss-20b': 6000,
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast': 12000,
+  '@cf/meta/llama-3.1-8b-instruct-fp8-fast': 12000,
+};
+
+/** The most tokens of answer this provider and model may be asked for. */
+export function maxOutFor(provider, model) {
+  const id = model || (provider === GROQ.name ? GROQ.model : WORKERS.model);
+  return OUT_CEILING[id] || 4000;
+}
+
+/** What is actually asked for: the caller's number, inside the model's ceiling. */
+function maxTokensFor(provider, model, asked) {
+  const want = Math.floor(Number(asked)) || 1400;
+  return Math.max(256, Math.min(want, maxOutFor(provider, model)));
+}
 
 /** True when this model may be asked for by this provider. */
 export function modelAllowed(provider, model) {
@@ -150,6 +176,8 @@ function classify(status, body, headers) {
 
 async function callGroq(env, messages, options) {
   const timeoutMs = options.timeoutMs || 45000;
+  const model = options.model || GROQ.model;
+  const maxTokens = maxTokensFor(GROQ.name, model, options.maxTokens);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const format = options.jsonMode && asksForJson(messages) ? { type: 'json_object' } : null;
@@ -163,9 +191,9 @@ async function callGroq(env, messages, options) {
           authorization: 'Bearer ' + String(env[GROQ.envKey]).trim(),
         },
         body: JSON.stringify({
-          model: options.model || GROQ.model,
+          model,
           messages,
-          max_tokens: options.maxTokens || 1400,
+          max_tokens: maxTokens,
           temperature: options.temperature === undefined ? 0.35 : options.temperature,
           /* gpt-oss is a reasoning model and Groq counts its reasoning tokens in
              completion_tokens. Measured on live records: 2,800 completion tokens
@@ -203,7 +231,10 @@ async function callGroq(env, messages, options) {
       throw new ProviderError('empty', 'the provider returned no text', GROQ.name, GROQ.model);
     }
     return {
-      content, provider: GROQ.name, model: options.model || GROQ.model,
+      content, provider: GROQ.name, model, maxTokens,
+      /* 'length' means the answer was cut by the cap, not finished. A caller that
+         does not see this reads a truncated file as a complete one. */
+      finishReason: (payload && payload.choices && payload.choices[0] && payload.choices[0].finish_reason) || null,
       tokens: tokensFrom(payload && payload.usage),
       /* When the minute's tokens come back, so a caller can wait instead of
          earning a 429 it can see coming. */
@@ -216,12 +247,14 @@ async function callGroq(env, messages, options) {
 
 async function callWorkers(env, messages, options) {
   const timeoutMs = options.timeoutMs || 45000;
+  const model = options.model || WORKERS.model;
+  const maxTokens = maxTokensFor(WORKERS.name, model, options.maxTokens);
   const format = options.workersFormat || (options.jsonMode ? { type: 'json_object' } : null);
   try {
     const out = await Promise.race([
-      env.AI.run(options.model || WORKERS.model, {
+      env.AI.run(model, {
         messages,
-        max_tokens: options.maxTokens || 1400,
+        max_tokens: maxTokens,
         temperature: options.temperature === undefined ? 0.35 : options.temperature,
         ...(format ? { response_format: format } : {}),
       }, { gateway: { id: (env && typeof env.AI_GATEWAY_ID === 'string' && env.AI_GATEWAY_ID.trim()) || 'default', skipCache: true, collectLog: false } }),
@@ -234,7 +267,11 @@ async function callWorkers(env, messages, options) {
     const raw = out && (out.response !== undefined ? out.response : out.result);
     const content = typeof raw === 'string' ? raw : (raw && typeof raw === 'object' ? JSON.stringify(raw) : '');
     if (!String(content).trim()) throw new ProviderError('empty', 'the binding returned no text', WORKERS.name, WORKERS.model);
-    return { content, provider: WORKERS.name, model: options.model || WORKERS.model, tokens: tokensFrom(out && out.usage) };
+    return {
+      content, provider: WORKERS.name, model, maxTokens,
+      finishReason: (out && (out.finish_reason || (out.usage && out.usage.finish_reason))) || null,
+      tokens: tokensFrom(out && out.usage),
+    };
   } catch (error) {
     if (error instanceof ProviderError) throw error;
     const detail = String((error && (error.message || error)) || error).slice(0, 200);
@@ -311,8 +348,17 @@ export async function runChain(env, messages, options = {}) {
           const judged = typeof options.judge === 'function' ? options.judge(out.content) : { accept: true };
           const tokens = out.tokens || null;
           if (judged && judged.accept) {
-            attempts.push({ provider, model, state: judged.stop ? (judged.note || 'guard_rejected') : 'answered', detail: '', ms, tokens, ...(out.resetMs ? { resetMs: out.resetMs } : {}) });
-            return { ok: true, content: out.content, provider, model, attempts, providers: ready, value: judged.value, stopped: Boolean(judged.stop), ms };
+            attempts.push({ provider, model, state: judged.stop ? (judged.note || 'guard_rejected') : 'answered', detail: '', ms, tokens, maxTokens: out.maxTokens || null, finishReason: out.finishReason || null, ...(out.resetMs ? { resetMs: out.resetMs } : {}) });
+            return {
+              ok: true, content: out.content, provider, model, attempts, providers: ready,
+              value: judged.value, stopped: Boolean(judged.stop), ms,
+              /* What the answer cost and whether the cap cut it. A truncated
+                 answer that reports itself complete is how a subtitle batch ends
+                 up shipping half a file. */
+              tokens, maxTokens: out.maxTokens || null,
+              finishReason: out.finishReason || null,
+              truncated: out.finishReason === 'length',
+            };
           }
           attempts.push({ provider, model, state: (judged && judged.note) || 'no_answer', detail: '', ms, tokens, ...(out.resetMs ? { resetMs: out.resetMs } : {}) });
           break;

@@ -17,17 +17,62 @@ import { modelAllowed } from './innovator-provider.mjs';
 
 export const TALK_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 export const MAX_TURNS = 24;
-const MAX_TURN_CHARS = 2000;
+/* A turn used to be cut at 2,000 characters, which is about a page. A caller that
+   sends a whole subtitle file in one message had most of it dropped before the
+   model ever saw it, and the model then answered about the part it had. The body
+   cap on the endpoint (64 KB) still bounds the request; this bounds one message
+   inside it, and the reply cap below is the other end of the same wire. */
+const MAX_TURN_CHARS = 24000;
+/* 1,200 characters cut a JSON answer mid-object: the tail was dropped after the
+   model had already paid for it. A whole-file answer is what this cap is for. */
+const MAX_REPLY_CHARS = 24000;
 
 const clean = (x, max) => (typeof x === 'string'
   ? x.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
+
+/* A spent free allowance is not something the person reading the page did wrong,
+   and an error box for it is a lie about what happened: the page still works. Both
+   providers reset at 00:00 UTC, which the caller turns into the reader's clock.
+   One sentence per reason, in each of the page's eight languages. */
+export const CAPACITY = {
+  out: {
+    en: 'The assistant has used its free capacity for today. It is back at {at} (Cairo time). Everything else on this page still works: the paper search, the sources, the patent lookup and the image maker.',
+    ar: 'استنفد المساعد سعته المجانية لهذا اليوم، ويعود الساعة {at} بتوقيت القاهرة. بقية الصفحة تعمل كما هي: البحث في الأوراق، والمصادر، والبحث في البراءات، ومولّد الصور.',
+    fr: "L'assistant a épuisé sa capacité gratuite pour aujourd'hui. Il revient à {at} (heure du Caire). Le reste de la page fonctionne : la recherche d'articles, les sources, la recherche de brevets et le générateur d'images.",
+    es: 'El asistente ha agotado su capacidad gratuita de hoy. Vuelve a las {at} (hora de El Cairo). El resto de la página sigue funcionando: la búsqueda de artículos, las fuentes, la búsqueda de patentes y el generador de imágenes.',
+    de: 'Der Assistent hat seine kostenlose Kapazität für heute aufgebraucht. Ab {at} Uhr (Kairoer Zeit) ist er wieder da. Der Rest der Seite funktioniert weiter: Artikelsuche, Quellen, Patentsuche und Bildgenerator.',
+    ru: 'У помощника закончилась бесплатная квота на сегодня. Он вернётся в {at} по каирскому времени. Остальное на странице работает: поиск статей, источники, поиск патентов и генератор изображений.',
+    hi: 'सहायक की आज की मुफ़्त क्षमता खत्म हो गई है। यह {at} (काहिरा समय) पर लौट आएगा। पेज की बाकी चीज़ें काम करती हैं: पेपर खोज, स्रोत, पेटेंट खोज और इमेज मेकर।',
+    'zh-hans': '助手的今日免费额度已用完，{at}（开罗时间）恢复。页面其他功能仍可使用：论文检索、来源、专利检索和图像生成。',
+  },
+  busy: {
+    en: 'The assistant is busy for the moment, so it could not answer this turn. Say it again in a minute; nothing you wrote was lost.',
+    ar: 'المساعد مشغول في هذه اللحظة، فلم يستطع الرد على هذه الرسالة. أعد المحاولة بعد دقيقة؛ لم يُفقد شيء مما كتبت.',
+    fr: "L'assistant est occupé pour le moment, il n'a pas pu répondre à ce tour. Réessayez dans une minute ; rien de ce que vous avez écrit n'est perdu.",
+    es: 'El asistente está ocupado en este momento y no pudo responder a este turno. Vuelve a intentarlo en un minuto; no se ha perdido nada de lo que escribiste.',
+    de: 'Der Assistent ist gerade ausgelastet und konnte diesen Zug nicht beantworten. Versuchen Sie es in einer Minute noch einmal; nichts von dem, was Sie geschrieben haben, ist verloren.',
+    ru: 'Помощник сейчас занят и не смог ответить на этот ход. Повторите через минуту; ничего из написанного вами не потеряно.',
+    hi: 'सहायक इस समय व्यस्त है, इसलिए इस बार जवाब नहीं दे सका। एक मिनट बाद फिर कहें; आपका लिखा कुछ भी खोया नहीं है।',
+    'zh-hans': '助手暂时繁忙，这一轮没能回答。请一分钟后再发一次；您写的内容没有丢失。',
+  },
+};
+
+/** The capacity sentence in the reader's language, or English when it is not one of the eight. */
+export function capacityReply(language, kind, at) {
+  const table = CAPACITY[kind] || CAPACITY.out;
+  const want = String(language || 'en').toLowerCase();
+  const key = Object.keys(table).find((k) => k === want)
+    || Object.keys(table).find((k) => k === want.slice(0, 2))
+    || 'en';
+  return table[key].replace('{at}', String(at || '02:00'));
+}
 
 const NOVELTY = /\b(?:novel(?:ty)?|patentab\w*|patent(?:ed|ing)?|non-?obvious|inventive step|freedom to operate)\b/i;
 
 /** The conversation the page may send. */
 export function validateTalk(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const allowed = ['mode', 'messages', 'field', 'language', 'invention', 'items', 'provider', 'model'];
+  const allowed = ['mode', 'messages', 'field', 'language', 'invention', 'items', 'provider', 'model', 'maxTokens'];
   if (Object.keys(body).some((k) => !allowed.includes(k))) return null;
   const mode = body.mode === 'compose' || body.mode === 'revise' ? body.mode
     : body.mode == null || body.mode === 'talk' ? 'talk' : null;
@@ -46,6 +91,12 @@ export function validateTalk(body) {
      which is the behaviour every existing caller already gets. */
   const model = body.model == null ? '' : String(body.model).trim();
   if (model && (provider === 'auto' || !modelAllowed(provider, model))) return null;
+  /* How long an answer the caller wants. The provider clamps this down to the
+     model's own ceiling, so a number above it is not an error, it is that model's
+     most; asking for a million asks for the most. 256 is the floor: below it the
+     JSON this route asks for cannot be written at all. */
+  const maxTokens = body.maxTokens == null ? 0 : Math.floor(Number(body.maxTokens));
+  if (body.maxTokens != null && (!Number.isFinite(maxTokens) || maxTokens < 256)) return null;
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > MAX_TURNS) return null;
   const messages = [];
   for (const m of body.messages) {
@@ -86,7 +137,7 @@ export function validateTalk(body) {
       items.push({ doi, id: `doi:${doi}`, title: clean(item?.title, 300) });
     }
   }
-  return { mode, messages, provider, model, field: clean(body.field, 200), language: clean(body.language, 12) || 'en', invention, items };
+  return { mode, messages, provider, model, maxTokens, field: clean(body.field, 200), language: clean(body.language, 12) || 'en', invention, items };
 }
 
 const TALK_RULES = [
@@ -240,7 +291,7 @@ const strList = (x, max, n) => [...new Set((Array.isArray(x) ? x : []).map((v) =
 export function parseTalk(raw, offered) {
   const data = jsonOf(raw);
   if (!data) return { ok: false, reason: 'unreadable_model_output' };
-  const reply = clean(data.reply, 1200);
+  const reply = clean(data.reply, MAX_REPLY_CHARS);
   if (!reply) return { ok: false, reason: 'empty_reply' };
   const brief = data.brief && typeof data.brief === 'object' ? {
     problem: clean(data.brief.problem, 400),
