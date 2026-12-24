@@ -408,6 +408,88 @@
     Object.keys(LIB[l]).forEach(function (k) { S[l][k] = LIB[l][k]; });
   });
 
+  // The radiograph panel: a film has no scale, so the dentist calibrates on a
+  // known length and measures against it. Every sentence here says what was
+  // measured, never what it means.
+  var RX = {
+    en: { rx:'Radiograph (X-ray)', rx_pick:'Choose a radiograph', rx_local:'Read in your browser only. Nothing is uploaded or saved.',
+      rx_how:'Click two points on a known length and type that length in mm. Then click two points on the tooth.',
+      rx_known:'Known length (mm)', rx_none:'Nothing measured yet.', rx_bad:'That file could not be read as an image.',
+      rx_cal:'Calibrated: {px} px = {mm} mm', rx_reading:'Reading: {px} px = {mm} mm',
+      rx_cmp:'Library figure {lib} mm; this reading is {diff} mm {dir}',
+      rx_inside:'Library figure {lib} mm; this reading is within {tol} mm of it',
+      rx_longer:'longer', rx_shorter:'shorter',
+      rx_one_tooth:'Select one tooth in the chart to compare with its published figure.',
+      rx_no_lib:'No published crown figure for this tooth.' },
+    ar: { rx:'أشعة (X-ray)', rx_pick:'اختار صورة أشعة', rx_local:'بتتقرا في المتصفح بس. مفيش حاجة بتترفع ولا بتتحفظ.',
+      rx_how:'دوس على نقطتين على طول معروف واكتب الطول بالمليمتر. بعدها دوس على نقطتين على الضرس.',
+      rx_known:'الطول المعروف (مم)', rx_none:'لسه مفيش قياس.', rx_bad:'الملف ده ما اتقراش كصورة.',
+      rx_cal:'اتظبط: {px} بكسل = {mm} مم', rx_reading:'القياس: {px} بكسل = {mm} مم',
+      rx_cmp:'رقم المكتبة {lib} مم؛ القياس ده {diff} مم {dir}',
+      rx_inside:'رقم المكتبة {lib} مم؛ القياس ده داخل {tol} مم منه',
+      rx_longer:'أطول', rx_shorter:'أقصر',
+      rx_one_tooth:'اختار ضرس واحد في الخريطة عشان يتقارن برقم المكتبة.',
+      rx_no_lib:'مفيش رقم منشور لطول التاج للضرس ده.' },
+    fr: { rx:'Radiographie', rx_pick:'Choisir une radiographie', rx_local:'Lue dans votre navigateur uniquement. Rien n’est envoyé ni enregistré.',
+      rx_how:'Cliquez deux points sur une longueur connue et saisissez cette longueur en mm. Cliquez ensuite deux points sur la dent.',
+      rx_known:'Longueur connue (mm)', rx_none:'Rien de mesuré pour l’instant.', rx_bad:'Ce fichier n’a pas pu être lu comme une image.',
+      rx_cal:'Calibré : {px} px = {mm} mm', rx_reading:'Mesure : {px} px = {mm} mm',
+      rx_cmp:'Valeur de la bibliothèque {lib} mm ; cette mesure est {diff} mm {dir}',
+      rx_inside:'Valeur de la bibliothèque {lib} mm ; cette mesure est à {tol} mm près',
+      rx_longer:'plus longue', rx_shorter:'plus courte',
+      rx_one_tooth:'Sélectionnez une dent dans le schéma pour la comparer à sa valeur publiée.',
+      rx_no_lib:'Aucune valeur publiée de couronne pour cette dent.' },
+    es: { rx:'Radiografía', rx_pick:'Elegir una radiografía', rx_local:'Se lee solo en tu navegador. No se sube ni se guarda nada.',
+      rx_how:'Haz clic en dos puntos de una longitud conocida y escribe esa longitud en mm. Luego haz clic en dos puntos del diente.',
+      rx_known:'Longitud conocida (mm)', rx_none:'Todavía no hay medida.', rx_bad:'Ese archivo no se pudo leer como imagen.',
+      rx_cal:'Calibrado: {px} px = {mm} mm', rx_reading:'Medida: {px} px = {mm} mm',
+      rx_cmp:'Valor de la biblioteca {lib} mm; esta medida es {diff} mm {dir}',
+      rx_inside:'Valor de la biblioteca {lib} mm; esta medida está dentro de {tol} mm',
+      rx_longer:'mayor', rx_shorter:'menor',
+      rx_one_tooth:'Selecciona un diente en el esquema para compararlo con su valor publicado.',
+      rx_no_lib:'No hay valor publicado de corona para este diente.' },
+    de: { rx:'Röntgenbild', rx_pick:'Röntgenbild wählen', rx_local:'Wird nur im Browser gelesen. Nichts wird hochgeladen oder gespeichert.',
+      rx_how:'Zwei Punkte auf einer bekannten Länge anklicken und die Länge in mm eingeben. Danach zwei Punkte am Zahn anklicken.',
+      rx_known:'Bekannte Länge (mm)', rx_none:'Noch nichts gemessen.', rx_bad:'Diese Datei konnte nicht als Bild gelesen werden.',
+      rx_cal:'Kalibriert: {px} px = {mm} mm', rx_reading:'Messung: {px} px = {mm} mm',
+      rx_cmp:'Bibliothekswert {lib} mm; diese Messung ist {diff} mm {dir}',
+      rx_inside:'Bibliothekswert {lib} mm; diese Messung liegt innerhalb von {tol} mm',
+      rx_longer:'länger', rx_shorter:'kürzer',
+      rx_one_tooth:'Wählen Sie einen Zahn im Schema, um ihn mit seinem veröffentlichten Wert zu vergleichen.',
+      rx_no_lib:'Für diesen Zahn gibt es keinen veröffentlichten Kronenwert.' },
+    ru: { rx:'Рентгеновский снимок', rx_pick:'Выбрать снимок', rx_local:'Читается только в браузере. Ничего не отправляется и не сохраняется.',
+      rx_how:'Нажмите две точки на известной длине и введите эту длину в мм. Затем нажмите две точки на зубе.',
+      rx_known:'Известная длина (мм)', rx_none:'Пока ничего не измерено.', rx_bad:'Этот файл не удалось прочитать как изображение.',
+      rx_cal:'Откалибровано: {px} px = {mm} мм', rx_reading:'Измерение: {px} px = {mm} мм',
+      rx_cmp:'Значение библиотеки {lib} мм; это измерение {diff} мм {dir}',
+      rx_inside:'Значение библиотеки {lib} мм; измерение в пределах {tol} мм',
+      rx_longer:'длиннее', rx_shorter:'короче',
+      rx_one_tooth:'Выберите один зуб на схеме, чтобы сравнить его с опубликованным значением.',
+      rx_no_lib:'Для этого зуба нет опубликованного значения коронки.' },
+    hi: { rx:'रेडियोग्राफ़ (एक्स-रे)', rx_pick:'रेडियोग्राफ़ चुनें', rx_local:'सिर्फ़ आपके ब्राउज़र में पढ़ा जाता है। कुछ अपलोड या सहेजा नहीं जाता।',
+      rx_how:'ज्ञात लंबाई पर दो बिंदु दबाएँ और वह लंबाई मिमी में लिखें। फिर दाँत पर दो बिंदु दबाएँ।',
+      rx_known:'ज्ञात लंबाई (मिमी)', rx_none:'अभी कोई माप नहीं।', rx_bad:'यह फ़ाइल चित्र के रूप में नहीं पढ़ी जा सकी।',
+      rx_cal:'कैलिब्रेट: {px} px = {mm} मिमी', rx_reading:'माप: {px} px = {mm} मिमी',
+      rx_cmp:'लाइब्रेरी मान {lib} मिमी; यह माप {diff} मिमी {dir}',
+      rx_inside:'लाइब्रेरी मान {lib} मिमी; यह माप {tol} मिमी के भीतर है',
+      rx_longer:'अधिक', rx_shorter:'कम',
+      rx_one_tooth:'तुलना के लिए चार्ट में एक दाँत चुनें।',
+      rx_no_lib:'इस दाँत के लिए प्रकाशित क्राउन मान नहीं है।' },
+    'zh-hans': { rx:'X 光片', rx_pick:'选择 X 光片', rx_local:'仅在浏览器中读取，不上传也不保存。',
+      rx_how:'在已知长度上点两个点并输入该长度（毫米），然后在牙齿上点两个点。',
+      rx_known:'已知长度（毫米）', rx_none:'还没有测量。', rx_bad:'无法将此文件作为图片读取。',
+      rx_cal:'已校准：{px} px = {mm} 毫米', rx_reading:'测量：{px} px = {mm} 毫米',
+      rx_cmp:'库中数值 {lib} 毫米；本次测量 {diff} 毫米{dir}',
+      rx_inside:'库中数值 {lib} 毫米；本次测量在其 {tol} 毫米以内',
+      rx_longer:'更长', rx_shorter:'更短',
+      rx_one_tooth:'在牙位图中选择一颗牙，以便与其已发表数值比较。',
+      rx_no_lib:'这颗牙没有已发表的牙冠数值。' }
+  };
+  Object.keys(RX).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(RX[l]).forEach(function (k) { S[l][k] = RX[l][k]; });
+  });
+
   var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;
 })(typeof self !== 'undefined' ? self : this);

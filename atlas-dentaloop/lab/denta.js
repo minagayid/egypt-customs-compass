@@ -683,11 +683,127 @@ async function pickPracticeStl(file){
  readStl(file);
 }
 
+/* ------------------------------------------------------------ radiograph */
+// A radiograph carries no scale of its own. The dentist marks something of known
+// length on the film and types that length, then marks the tooth: millimetres
+// come from those two marks, and the library's published crown figure for the
+// selected tooth sits beside the reading. The image is read in the page and is
+// never uploaded or saved, so a patient's film stays on the device.
+var rx=null; // {img, points, knownMm, scale, cal, reading, bad, k}
+var RX_MAX_W=520;
+var RX=null;
+if(typeof import==='function'){import('/lib/dental/radiograph.mjs').then(function(m){RX=m;rxSay()}).catch(function(){})}
+
+function rxText(){
+ if(!rx||!rx.img)return T('rx_none');
+ if(rx.bad)return T('rx_bad');
+ var parts=[];
+ if(rx.cal)parts.push(T('rx_cal',{px:Math.round(rx.cal.px),mm:rx.cal.mm}));
+ if(rx.reading){
+  parts.push(T('rx_reading',{px:Math.round(rx.reading.px),mm:rx.reading.mm.toFixed(1)}));
+  var c=rxCompare();
+  if(c)parts.push(c);
+ }
+ return parts.length?parts.join(' · '):T('rx_none');
+}
+// The comparison is against the library's published average for the tooth the
+// chart has selected, and it is signed: the film is longer or shorter than the
+// average, which is a fact about this patient, not an error in either number.
+function rxCompare(){
+ if(!rx||!rx.reading||!RX)return '';
+ if(st.sel.length!==1)return T('rx_one_tooth');
+ var rec=LIB&&LIB[String(st.sel[0])];
+ var dims=rec&&rec.dimensions_mm?rec.dimensions_mm:null;
+ var cmp=RX.compareToLibrary(rx.reading.mm,dims,{field:'crown_length'});
+ if(!cmp||cmp.state==='no-library-figure')return T('rx_no_lib');
+ if(cmp.state==='inside')return T('rx_inside',{lib:cmp.published,tol:cmp.toleranceMm});
+ return T('rx_cmp',{lib:cmp.published,diff:Math.abs(cmp.diff).toFixed(1),dir:T(cmp.state==='longer'?'rx_longer':'rx_shorter')});
+}
+function rxSection(){
+ var known=rx&&rx.knownMm!=null?String(rx.knownMm):'';
+ return '<section class="d-preflight" aria-labelledby="rx-heading"><h2 id="rx-heading">'+esc(T('rx'))+'</h2>'
+  +'<div class="d-row"><label class="filepick"><input type="file" id="rx-file" accept="image/jpeg,image/png"><span class="filepick-btn">'+esc(T('rx_pick'))+'</span></label>'
+  +'<label>'+esc(T('rx_known'))+'<input type="text" id="rx-mm" inputmode="decimal" dir="ltr" value="'+esc(known)+'"></label></div>'
+  +'<p class="d-meta">'+esc(T('rx_local'))+'</p><p class="d-meta">'+esc(T('rx_how'))+'</p>'
+  +'<canvas id="rx-canvas" hidden></canvas>'
+  +'<p class="d-meta" id="rx-line" aria-live="polite">'+esc(rxText())+'</p></section>';
+}
+function rxSay(){var n=document.getElementById('rx-line');if(n)n.textContent=rxText()}
+function rxDraw(){
+ var c=document.getElementById('rx-canvas');
+ if(!c||!rx||!rx.img)return;
+ var iw=rx.img.naturalWidth||rx.img.width,ih=rx.img.naturalHeight||rx.img.height;
+ if(!iw||!ih)return;
+ var k=Math.min(RX_MAX_W,iw)/iw;
+ rx.k=k;
+ c.width=Math.round(iw*k);c.height=Math.round(ih*k);
+ var g=c.getContext('2d');
+ if(!g)return;
+ g.clearRect(0,0,c.width,c.height);
+ g.drawImage(rx.img,0,0,c.width,c.height);
+ g.fillStyle='#d00';g.strokeStyle='#d00';g.lineWidth=2;
+ var p=rx.points||[];
+ for(var i=0;i<p.length;i++){g.beginPath();g.arc(p[i].x*k,p[i].y*k,4,0,Math.PI*2);g.fill()}
+ if(p.length===2){g.beginPath();g.moveTo(p[0].x*k,p[0].y*k);g.lineTo(p[1].x*k,p[1].y*k);g.stroke()}
+ c.hidden=false;
+}
+function rxCalibrate(){
+ if(!RX||!rx||!rx.points||rx.points.length!==2)return false;
+ var mm=parseFloat(String(rx.knownMm==null?'':rx.knownMm).replace(',','.'));
+ var s=RX.scaleFrom(rx.points[0],rx.points[1],mm);
+ if(!s)return false;
+ rx.cal=s;rx.scale=s;rx.points=[];
+ return true;
+}
+function rxMeasure(){
+ if(!RX||!rx||!rx.points||rx.points.length!==2)return;
+ var m=RX.measureMm(rx.points[0],rx.points[1],rx.scale);
+ if(m)rx.reading=m;
+}
+function rxClick(e){
+ if(!rx||!rx.img)return;
+ var rect=e.currentTarget.getBoundingClientRect(),k=rx.k||1;
+ if(!k)return;
+ var p={x:(e.clientX-rect.left)/k,y:(e.clientY-rect.top)/k};
+ rx.points=rx.points||[];
+ if(rx.points.length>=2)rx.points=[];
+ rx.points.push(p);
+ if(rx.points.length===2){
+  if(!rx.scale)rxCalibrate();
+  else rxMeasure();
+ }
+ rxDraw();rxSay();
+}
+function rxPick(file){
+ if(!file)return;
+ var known=rx&&rx.knownMm!=null?rx.knownMm:null;
+ var url=URL.createObjectURL(file);
+ var img=new Image();
+ img.onload=function(){
+  rx={img:img,points:[],knownMm:known,scale:null,cal:null,reading:null,bad:false,k:1};
+  rxDraw();rxSay();
+  URL.revokeObjectURL(url);
+ };
+ img.onerror=function(){rx={img:null,points:[],knownMm:known,bad:true};rxSay();URL.revokeObjectURL(url)};
+ img.src=url;
+}
+function rxBind($){
+ var f=$('rx-file');if(f)f.onchange=function(){var file=this.files&&this.files[0];this.value='';rxPick(file)};
+ var mm=$('rx-mm');if(mm)mm.oninput=function(){
+  rx=rx||{points:[],knownMm:null};
+  rx.knownMm=this.value;
+  if(rx.points&&rx.points.length===2&&!rx.scale&&rxCalibrate()){rxDraw();rxSay()}
+ };
+ var c=$('rx-canvas');if(c)c.onclick=rxClick;
+ if(rx&&rx.img)rxDraw();
+}
+
 function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
  // The site header owns the language menu now, so the in-page select is optional.
  var sel=document.getElementById('lang');if(sel){sel.innerHTML=LANGS.map(function(l){return'<option value="'+l+'"'+(l===st.lang?' selected':'')+'>'+S[l].name+'</option>'}).join('');var ll=document.getElementById('lang-l');if(ll)ll.textContent=T('lang')}
  var h='<h1>'+T('title')+'</h1><p class="d-sub">'+T('sub')+'</p><p class="d-note">'+T('det')+'</p>';
  h+='<section class="d-preflight" aria-labelledby="stl-heading"><h2 id="stl-heading">'+T('stl')+'</h2><div class="d-row"><label class="filepick"><input type="file" id="stl" accept=".stl" aria-labelledby="stl-heading"><span class="filepick-btn">'+esc(T('stl_pick'))+'</span></label><button id="stl-remove" type="button" class="d-btn sec"'+(!st.file&&!st.pending?' disabled':'')+'>'+esc(REMOVE_SCAN[st.lang]||REMOVE_SCAN.en)+'</button></div><p class="d-meta">'+T('stl_local')+'</p><p class="d-meta">'+T('stl_limit')+'</p><div id="fileinfo" aria-live="polite">'+fileInfo()+'</div></section>';
+ h+=rxSection();
  h+='<h2>'+T('conv')+'</h2><div class="d-row"><label>'+T('system')+'<select id="sys">'+['fdi','universal','palmer'].map(function(s){return'<option value="'+s+'"'+(s===st.sys?' selected':'')+'>'+T(s)+'</option>'}).join('')+'</select></label><label>'+T('input')+'<input type="text" id="q" value="'+esc(st.q)+'" placeholder="'+esc(T('ph'))+'" autocomplete="off" inputmode="text" dir="ltr" maxlength="5"></label></div><div id="conv">'+conv()+'</div>';
  h+='<h2>'+T('chart')+'</h2><p class="d-meta">'+T('chart_hint')+'</p><div class="d-row" role="group" aria-label="'+esc(T('dentition'))+'"><button type="button" class="d-btn sec d-dent" id="tp0" data-d="0" aria-pressed="'+(!st.perm)+'">'+T('primary')+'</button><button type="button" class="d-btn sec d-dent" id="tp1" data-d="1" aria-pressed="'+st.perm+'">'+T('permanent')+'</button></div>';
  if(st.ask)h+='<div class="d-w" id="dent-ask" role="alertdialog" aria-label="'+esc(T('dentition'))+'"><p>'+esc(pluralText('dent_ask_',st.ask.count))+'</p>'+
@@ -850,6 +966,7 @@ function readStl(f){
  r.onerror=failed;r.onabort=failed;
  r.readAsArrayBuffer(f)}
 function bind(){var $=function(i){return document.getElementById(i)};
+ rxBind($);
  var pe=$('dl-practice-export'),pi=$('dl-practice-input');
  if(pe)pe.onclick=exportPractice;
  if(pi)pi.onchange=function(){var file=this.files&&this.files[0];this.value='';if(file)importPractice(file)};

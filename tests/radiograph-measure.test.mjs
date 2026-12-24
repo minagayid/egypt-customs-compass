@@ -56,3 +56,44 @@ test('rounding keeps one decimal and does not drift', () => {
   assert.equal(round1(9.25), 9.3);
   assert.equal(round1(9.24), 9.2);
 });
+
+// The panel is a string of HTML plus a bind function, and the failure mode that
+// bites is an id rendered in one and looked up in the other. This reads the page
+// source and the dictionary, so a renamed id or a missing translation fails here
+// instead of showing up as a dead control in a clinic.
+import { readFileSync } from 'node:fs';
+
+const PAGE = readFileSync(new URL('../atlas-dentaloop/lab/denta.js', import.meta.url), 'utf8');
+const I18N = readFileSync(new URL('../atlas-dentaloop/lab/i18n.js', import.meta.url), 'utf8');
+
+test('the radiograph panel renders the ids its binding looks for', () => {
+  const section = PAGE.slice(PAGE.indexOf('function rxSection()'), PAGE.indexOf('function rxSay()'));
+  const binding = PAGE.slice(PAGE.indexOf('function rxBind($)'), PAGE.indexOf('function render()'));
+  for (const id of ['rx-file', 'rx-mm', 'rx-canvas']) {
+    assert.ok(section.includes(`id="${id}"`), `rxSection does not render ${id}`);
+    assert.ok(binding.includes(`$('${id}')`), `rxBind does not wire ${id}`);
+  }
+});
+
+test('every radiograph string the page asks for exists in all eight languages', () => {
+  const mod = { exports: {} };
+  new Function('module', 'exports', 'self', I18N)(mod, mod.exports, undefined);
+  const S = mod.exports.S;
+  const langs = Object.keys(S);
+  assert.equal(langs.length, 8);
+  const used = [...PAGE.matchAll(/T\('(rx[A-Za-z_]*)'/g)].map((m) => m[1]);
+  const dynamic = ['rx_longer', 'rx_shorter'];
+  for (const key of new Set([...used, ...dynamic])) {
+    for (const lang of langs) {
+      assert.ok(S[lang][key], `${lang} is missing ${key}`);
+    }
+  }
+});
+
+test('the panel says the image stays on the device', () => {
+  const mod = { exports: {} };
+  new Function('module', 'exports', 'self', I18N)(mod, mod.exports, undefined);
+  for (const lang of Object.keys(mod.exports.S)) {
+    assert.match(mod.exports.S[lang].rx_local, /browser|المتصفح|navigateur|navegador|Browser|браузере|ब्राउज़र|浏览器/);
+  }
+});
