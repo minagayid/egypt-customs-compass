@@ -490,6 +490,20 @@
     Object.keys(RX[l]).forEach(function (k) { S[l][k] = RX[l][k]; });
   });
 
+  // The opening line has to agree with the radiograph panel below it: the page
+  // does not find teeth and does not read a diagnosis, and what it measures is
+  // what the dentist marks by hand.
+  var DET = {
+    en: 'This page is the deterministic half: fixed tables, no model. It converts tooth numbers, builds a case list, and measures on the radiograph you bring. It does not find teeth and it does not read a diagnosis from the film: you mark the points, and the figure it compares with is the published average.',
+    ar: 'الصفحة دي النص الحتمي: جداول ثابتة، من غير موديل. بتحوّل أرقام الأسنان، وتبني قايمة الحالة، وبتقيس على الأشعة اللي انت بتيجي بيها. مش بتلاقي الأسنان ومش بتقرا تشخيص من الصورة: انت اللي بتحدد النقط، والرقم اللي بتتقارن بيه هو المتوسط المنشور.',
+    fr: 'Cette page est la moitié déterministe : des tables fixes, pas de modèle. Elle convertit les numéros de dents, construit une liste de cas et mesure sur la radiographie que vous apportez. Elle ne trouve pas les dents et ne lit pas de diagnostic sur le film : c’est vous qui placez les points, et la valeur de comparaison est la moyenne publiée.',
+    es: 'Esta página es la mitad determinista: tablas fijas, sin modelo. Convierte números de dientes, construye una lista de casos y mide sobre la radiografía que usted aporta. No encuentra los dientes ni lee un diagnóstico de la película: los puntos los marca usted, y el valor con el que se compara es la media publicada.',
+    de: 'Diese Seite ist die deterministische Hälfte: feste Tabellen, kein Modell. Sie rechnet Zahnnummern um, baut eine Fallliste und misst auf dem Röntgenbild, das Sie mitbringen. Sie findet keine Zähne und liest keine Diagnose aus dem Bild: Die Punkte setzen Sie, und der Vergleichswert ist der veröffentlichte Mittelwert.',
+    ru: 'Эта страница — детерминированная половина: фиксированные таблицы, без модели. Она переводит номера зубов, собирает список случаев и измеряет на снимке, который вы приносите. Она не находит зубы и не читает диагноз по снимку: точки ставите вы, а значение для сравнения — опубликованное среднее.',
+    hi: 'यह पेज नियत हिस्सा है: तय तालिकाएँ, कोई मॉडल नहीं। यह दाँतों के नंबर बदलता है, केस सूची बनाता है, और आप जो रेडियोग्राफ़ लाते हैं उस पर मापता है। यह दाँत नहीं खोजता और फ़िल्म से निदान नहीं पढ़ता: बिंदु आप लगाते हैं, और जिस मान से तुलना होती है वह प्रकाशित औसत है।',
+    'zh-hans': '本页是确定性的那一半：固定表格，没有模型。它转换牙位编号、建立病例清单，并在您带来的 X 光片上测量。它不寻找牙齿，也不从片子读出诊断：点由您来标，用来比较的数值是已发表的平均值。'
+  };
+  Object.keys(DET).forEach(function (l) { if (S[l]) S[l].det = DET[l]; });
   var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;
 })(typeof self !== 'undefined' ? self : this);

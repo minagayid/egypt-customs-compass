@@ -89,3 +89,23 @@ test('the panel says the image stays on the device', () => {
     assert.match(mod.exports.S[lang].rx_local, /browser|المتصفح|navigateur|navegador|Browser|браузере|ब्राउज़र|浏览器/);
   }
 });
+
+test('the panel renders the ids its binding looks for', () => {
+  const section = PAGE.slice(PAGE.indexOf('function rxSection()'), PAGE.indexOf('function rxSay()'));
+  const binding = PAGE.slice(PAGE.indexOf('function rxBind($)'), PAGE.indexOf('function render()'));
+  for (const id of ['rx-file', 'rx-mm', 'rx-canvas']) {
+    assert.ok(section.includes(`id="${id}"`), `rxSection does not render ${id}`);
+    assert.ok(binding.includes(`$('${id}')`), `rxBind does not wire ${id}`);
+  }
+});
+
+test('the opening line agrees with the panel below it', () => {
+  const mod = { exports: {} };
+  new Function('module', 'exports', 'self', I18N)(mod, mod.exports, undefined);
+  const S = mod.exports.S;
+  assert.doesNotMatch(S.en.det, /does not read X-rays/i);
+  assert.match(S.en.det, /measures on the radiograph you bring/i);
+  assert.match(S.en.det, /does not find teeth/i);
+  const film = /radiograph|أشعة|radiographie|radiografía|Röntgen|снимк|रेडियोग्राफ़|X 光/;
+  for (const lang of Object.keys(S)) assert.match(S[lang].det, film, `${lang} does not name the film`);
+});
