@@ -1,0 +1,2582 @@
+{
+ "schema": "skeleton-parameters/1.0",
+ "library": "human-anatomy-library",
+ "version": "2.0.0",
+ "generated": "2026-12-19",
+ "what_this_is": "Per-structure measured geometry (bounding-box extent in millimetres, read from the shipped mesh) plus the counts the library itself proves. Population norms for bone length are NOT here; see PARAMETRIC.md.",
+ "counts": {
+  "vertebrae_cervical": 7,
+  "vertebrae_thoracic": 12,
+  "vertebrae_lumbar": 5,
+  "ribs": 24,
+  "carpal_bones": 16,
+  "tarsal_bones": 14,
+  "metacarpals": 10,
+  "metatarsals": 10,
+  "hand_phalanges": 28,
+  "foot_phalanges": 28,
+  "intervertebral_discs": 22,
+  "costal_cartilages": 14,
+  "teeth": 28
+ },
+ "structures": {
+  "skel-hyoid-bone": {
+   "extent_mm": [
+    37.8,
+    34.6,
+    18.5
+   ],
+   "triangles": 1196,
+   "vertices": 687
+  },
+  "skel-right-hip-bone": {
+   "extent_mm": [
+    142.1,
+    137.9,
+    205.7
+   ],
+   "triangles": 2374,
+   "vertices": 1282
+  },
+  "skel-tenth-thoracic-vertebra": {
+   "extent_mm": [
+    65.9,
+    76.2,
+    57.4
+   ],
+   "triangles": 2790,
+   "vertices": 1584
+  },
+  "skel-eleventh-thoracic-vertebra": {
+   "extent_mm": [
+    52.3,
+    79.5,
+    53.5
+   ],
+   "triangles": 2674,
+   "vertices": 1593
+  },
+  "skel-twelfth-thoracic-vertebra": {
+   "extent_mm": [
+    43.4,
+    78.8,
+    51.6
+   ],
+   "triangles": 2772,
+   "vertices": 1593
+  },
+  "skel-first-lumbar-vertebra": {
+   "extent_mm": [
+    70.2,
+    80.3,
+    56.8
+   ],
+   "triangles": 2972,
+   "vertices": 1682
+  },
+  "skel-first-thoracic-vertebra": {
+   "extent_mm": [
+    73.3,
+    69.8,
+    29.7
+   ],
+   "triangles": 1700,
+   "vertices": 1078
+  },
+  "skel-second-lumbar-vertebra": {
+   "extent_mm": [
+    79.4,
+    80.4,
+    47.4
+   ],
+   "triangles": 3214,
+   "vertices": 1875
+  },
+  "skel-second-thoracic-vertebra": {
+   "extent_mm": [
+    70.5,
+    70.6,
+    33.8
+   ],
+   "triangles": 1938,
+   "vertices": 1161
+  },
+  "skel-third-cervical-vertebra": {
+   "extent_mm": [
+    58.4,
+    49.7,
+    28.7
+   ],
+   "triangles": 2030,
+   "vertices": 1323
+  },
+  "skel-third-lumbar-vertebra": {
+   "extent_mm": [
+    79.0,
+    85.8,
+    42.0
+   ],
+   "triangles": 3272,
+   "vertices": 1849
+  },
+  "skel-third-thoracic-vertebra": {
+   "extent_mm": [
+    64.8,
+    75.4,
+    39.6
+   ],
+   "triangles": 2038,
+   "vertices": 1175
+  },
+  "skel-fourth-cervical-vertebra": {
+   "extent_mm": [
+    54.1,
+    48.4,
+    27.5
+   ],
+   "triangles": 2410,
+   "vertices": 1469
+  },
+  "skel-fourth-lumbar-vertebra": {
+   "extent_mm": [
+    84.2,
+    84.2,
+    44.7
+   ],
+   "triangles": 3512,
+   "vertices": 1968
+  },
+  "skel-fourth-thoracic-vertebra": {
+   "extent_mm": [
+    69.7,
+    69.4,
+    43.7
+   ],
+   "triangles": 2066,
+   "vertices": 1210
+  },
+  "skel-fifth-cervical-vertebra": {
+   "extent_mm": [
+    58.0,
+    54.7,
+    24.2
+   ],
+   "triangles": 2196,
+   "vertices": 1539
+  },
+  "skel-fifth-lumbar-vertebra": {
+   "extent_mm": [
+    100.6,
+    80.8,
+    50.2
+   ],
+   "triangles": 3892,
+   "vertices": 2115
+  },
+  "skel-fifth-thoracic-vertebra": {
+   "extent_mm": [
+    71.0,
+    66.0,
+    57.5
+   ],
+   "triangles": 2280,
+   "vertices": 1321
+  },
+  "skel-sixth-cervical-vertebra": {
+   "extent_mm": [
+    61.2,
+    62.5,
+    23.2
+   ],
+   "triangles": 2374,
+   "vertices": 1498
+  },
+  "skel-sixth-thoracic-vertebra": {
+   "extent_mm": [
+    71.5,
+    64.0,
+    59.7
+   ],
+   "triangles": 2248,
+   "vertices": 1353
+  },
+  "skel-seventh-cervical-vertebra": {
+   "extent_mm": [
+    65.2,
+    68.8,
+    27.1
+   ],
+   "triangles": 1820,
+   "vertices": 1324
+  },
+  "skel-seventh-thoracic-vertebra": {
+   "extent_mm": [
+    73.5,
+    66.3,
+    62.5
+   ],
+   "triangles": 2574,
+   "vertices": 1478
+  },
+  "skel-eighth-thoracic-vertebra": {
+   "extent_mm": [
+    65.8,
+    71.1,
+    59.3
+   ],
+   "triangles": 2424,
+   "vertices": 1392
+  },
+  "skel-ninth-thoracic-vertebra": {
+   "extent_mm": [
+    67.4,
+    71.5,
+    58.2
+   ],
+   "triangles": 2586,
+   "vertices": 1443
+  },
+  "skel-atlas": {
+   "extent_mm": [
+    81.6,
+    47.0,
+    19.2
+   ],
+   "triangles": 2094,
+   "vertices": 1433
+  },
+  "skel-axis": {
+   "extent_mm": [
+    50.5,
+    49.9,
+    45.2
+   ],
+   "triangles": 2288,
+   "vertices": 1540
+  },
+  "skel-distal-phalanx-of-left-second-toe": {
+   "extent_mm": [
+    11.2,
+    13.2,
+    7.2
+   ],
+   "triangles": 240,
+   "vertices": 169
+  },
+  "skel-distal-phalanx-of-left-third-toe": {
+   "extent_mm": [
+    9.0,
+    11.3,
+    5.9
+   ],
+   "triangles": 336,
+   "vertices": 188
+  },
+  "skel-distal-phalanx-of-left-fourth-toe": {
+   "extent_mm": [
+    8.9,
+    11.1,
+    6.9
+   ],
+   "triangles": 226,
+   "vertices": 146
+  },
+  "skel-distal-phalanx-of-left-big-toe": {
+   "extent_mm": [
+    22.6,
+    25.2,
+    11.0
+   ],
+   "triangles": 378,
+   "vertices": 256
+  },
+  "skel-distal-phalanx-of-left-index-finger": {
+   "extent_mm": [
+    10.0,
+    17.1,
+    13.7
+   ],
+   "triangles": 328,
+   "vertices": 204
+  },
+  "skel-distal-phalanx-of-left-little-finger": {
+   "extent_mm": [
+    8.3,
+    13.9,
+    12.7
+   ],
+   "triangles": 198,
+   "vertices": 154
+  },
+  "skel-distal-phalanx-of-left-little-toe": {
+   "extent_mm": [
+    8.1,
+    10.4,
+    5.4
+   ],
+   "triangles": 220,
+   "vertices": 160
+  },
+  "skel-distal-phalanx-of-left-middle-finger": {
+   "extent_mm": [
+    9.5,
+    17.0,
+    13.0
+   ],
+   "triangles": 266,
+   "vertices": 173
+  },
+  "skel-distal-phalanx-of-left-ring-finger": {
+   "extent_mm": [
+    8.3,
+    15.6,
+    9.1
+   ],
+   "triangles": 196,
+   "vertices": 140
+  },
+  "skel-distal-phalanx-of-left-thumb": {
+   "extent_mm": [
+    13.1,
+    16.0,
+    23.0
+   ],
+   "triangles": 270,
+   "vertices": 189
+  },
+  "skel-distal-phalanx-of-right-second-toe": {
+   "extent_mm": [
+    11.0,
+    13.1,
+    7.2
+   ],
+   "triangles": 200,
+   "vertices": 170
+  },
+  "skel-distal-phalanx-of-right-third-toe": {
+   "extent_mm": [
+    8.9,
+    11.4,
+    5.8
+   ],
+   "triangles": 260,
+   "vertices": 162
+  },
+  "skel-distal-phalanx-of-right-fourth-toe": {
+   "extent_mm": [
+    8.8,
+    11.2,
+    7.0
+   ],
+   "triangles": 244,
+   "vertices": 144
+  },
+  "skel-distal-phalanx-of-right-big-toe": {
+   "extent_mm": [
+    22.7,
+    25.3,
+    10.9
+   ],
+   "triangles": 440,
+   "vertices": 289
+  },
+  "skel-distal-phalanx-of-right-index-finger": {
+   "extent_mm": [
+    9.9,
+    17.1,
+    13.8
+   ],
+   "triangles": 210,
+   "vertices": 188
+  },
+  "skel-distal-phalanx-of-right-little-finger": {
+   "extent_mm": [
+    8.3,
+    13.7,
+    12.5
+   ],
+   "triangles": 188,
+   "vertices": 140
+  },
+  "skel-distal-phalanx-of-right-little-toe": {
+   "extent_mm": [
+    8.2,
+    10.4,
+    5.2
+   ],
+   "triangles": 210,
+   "vertices": 178
+  },
+  "skel-distal-phalanx-of-right-middle-finger": {
+   "extent_mm": [
+    9.5,
+    17.2,
+    13.5
+   ],
+   "triangles": 174,
+   "vertices": 143
+  },
+  "skel-distal-phalanx-of-right-ring-finger": {
+   "extent_mm": [
+    8.3,
+    15.7,
+    9.1
+   ],
+   "triangles": 112,
+   "vertices": 114
+  },
+  "skel-distal-phalanx-of-right-thumb": {
+   "extent_mm": [
+    13.7,
+    16.2,
+    23.0
+   ],
+   "triangles": 240,
+   "vertices": 187
+  },
+  "skel-ethmoid": {
+   "extent_mm": [
+    41.7,
+    47.4,
+    35.1
+   ],
+   "triangles": 22274,
+   "vertices": 12484
+  },
+  "skel-frontal-bone": {
+   "extent_mm": [
+    125.3,
+    70.7,
+    109.0
+   ],
+   "triangles": 14510,
+   "vertices": 8472
+  },
+  "skel-hyoid-bone-2": {
+   "extent_mm": [
+    37.8,
+    34.6,
+    18.5
+   ],
+   "triangles": 1196,
+   "vertices": 687
+  },
+  "skel-left-tenth-rib": {
+   "extent_mm": [
+    106.8,
+    106.4,
+    136.0
+   ],
+   "triangles": 6826,
+   "vertices": 3419
+  },
+  "skel-left-eleventh-rib": {
+   "extent_mm": [
+    93.8,
+    78.1,
+    113.7
+   ],
+   "triangles": 4866,
+   "vertices": 2435
+  },
+  "skel-left-twelfth-rib": {
+   "extent_mm": [
+    68.3,
+    38.1,
+    77.8
+   ],
+   "triangles": 2818,
+   "vertices": 1411
+  },
+  "skel-left-first-rib": {
+   "extent_mm": [
+    54.7,
+    66.0,
+    60.4
+   ],
+   "triangles": 3276,
+   "vertices": 1641
+  },
+  "skel-left-second-rib": {
+   "extent_mm": [
+    80.9,
+    116.5,
+    85.5
+   ],
+   "triangles": 5594,
+   "vertices": 2862
+  },
+  "skel-left-third-rib": {
+   "extent_mm": [
+    94.9,
+    142.4,
+    92.1
+   ],
+   "triangles": 7254,
+   "vertices": 3637
+  },
+  "skel-left-fourth-rib": {
+   "extent_mm": [
+    103.4,
+    169.0,
+    104.2
+   ],
+   "triangles": 8850,
+   "vertices": 4445
+  },
+  "skel-left-fifth-rib": {
+   "extent_mm": [
+    111.8,
+    185.0,
+    119.1
+   ],
+   "triangles": 9710,
+   "vertices": 4912
+  },
+  "skel-left-sixth-rib": {
+   "extent_mm": [
+    120.3,
+    189.9,
+    128.9
+   ],
+   "triangles": 10264,
+   "vertices": 5172
+  },
+  "skel-left-seventh-rib": {
+   "extent_mm": [
+    123.4,
+    175.7,
+    135.1
+   ],
+   "triangles": 10032,
+   "vertices": 5054
+  },
+  "skel-left-eighth-rib": {
+   "extent_mm": [
+    119.3,
+    158.1,
+    136.7
+   ],
+   "triangles": 8336,
+   "vertices": 4211
+  },
+  "skel-left-ninth-rib": {
+   "extent_mm": [
+    113.2,
+    128.1,
+    135.3
+   ],
+   "triangles": 7576,
+   "vertices": 3805
+  },
+  "skel-left-clavicle": {
+   "extent_mm": [
+    135.6,
+    92.7,
+    46.7
+   ],
+   "triangles": 1176,
+   "vertices": 602
+  },
+  "skel-left-first-metacarpal-bone": {
+   "extent_mm": [
+    37.3,
+    30.4,
+    37.1
+   ],
+   "triangles": 578,
+   "vertices": 304
+  },
+  "skel-left-first-metatarsal-bone": {
+   "extent_mm": [
+    29.5,
+    62.3,
+    43.2
+   ],
+   "triangles": 1172,
+   "vertices": 614
+  },
+  "skel-left-second-metacarpal-bone": {
+   "extent_mm": [
+    30.8,
+    25.3,
+    67.8
+   ],
+   "triangles": 774,
+   "vertices": 420
+  },
+  "skel-left-second-metatarsal-bone": {
+   "extent_mm": [
+    30.8,
+    64.9,
+    47.9
+   ],
+   "triangles": 774,
+   "vertices": 487
+  },
+  "skel-left-third-metacarpal-bone": {
+   "extent_mm": [
+    19.9,
+    30.4,
+    64.4
+   ],
+   "triangles": 708,
+   "vertices": 392
+  },
+  "skel-left-third-metatarsal-bone": {
+   "extent_mm": [
+    35.3,
+    62.7,
+    42.8
+   ],
+   "triangles": 742,
+   "vertices": 429
+  },
+  "skel-left-fourth-metacarpal-bone": {
+   "extent_mm": [
+    12.4,
+    26.0,
+    60.0
+   ],
+   "triangles": 528,
+   "vertices": 316
+  },
+  "skel-left-fourth-metatarsal-bone": {
+   "extent_mm": [
+    40.9,
+    62.5,
+    35.4
+   ],
+   "triangles": 772,
+   "vertices": 437
+  },
+  "skel-left-fifth-metacarpal-bone": {
+   "extent_mm": [
+    20.1,
+    24.2,
+    54.7
+   ],
+   "triangles": 500,
+   "vertices": 282
+  },
+  "skel-left-fifth-metatarsal-bone": {
+   "extent_mm": [
+    45.9,
+    65.8,
+    30.0
+   ],
+   "triangles": 864,
+   "vertices": 447
+  },
+  "skel-left-calcaneus": {
+   "extent_mm": [
+    55.8,
+    69.9,
+    49.3
+   ],
+   "triangles": 1288,
+   "vertices": 719
+  },
+  "skel-left-capitate": {
+   "extent_mm": [
+    15.7,
+    16.8,
+    22.4
+   ],
+   "triangles": 402,
+   "vertices": 237
+  },
+  "skel-left-cuboid-bone": {
+   "extent_mm": [
+    33.2,
+    33.5,
+    29.7
+   ],
+   "triangles": 886,
+   "vertices": 494
+  },
+  "skel-left-femur": {
+   "extent_mm": [
+    118.3,
+    62.8,
+    466.2
+   ],
+   "triangles": 3204,
+   "vertices": 1623
+  },
+  "skel-left-fibula": {
+   "extent_mm": [
+    35.6,
+    29.6,
+    384.3
+   ],
+   "triangles": 1124,
+   "vertices": 577
+  },
+  "skel-left-hamate": {
+   "extent_mm": [
+    15.0,
+    22.7,
+    19.4
+   ],
+   "triangles": 452,
+   "vertices": 280
+  },
+  "skel-left-humerus": {
+   "extent_mm": [
+    100.7,
+    49.2,
+    307.3
+   ],
+   "triangles": 3844,
+   "vertices": 2073
+  },
+  "skel-left-inferior-nasal-concha": {
+   "extent_mm": [
+    11.3,
+    35.5,
+    15.4
+   ],
+   "triangles": 738,
+   "vertices": 482
+  },
+  "skel-left-intermediate-cuneiform-bone": {
+   "extent_mm": [
+    19.9,
+    20.7,
+    23.1
+   ],
+   "triangles": 466,
+   "vertices": 305
+  },
+  "skel-left-lacrimal-bone": {
+   "extent_mm": [
+    10.6,
+    14.0,
+    29.0
+   ],
+   "triangles": 640,
+   "vertices": 366
+  },
+  "skel-sesamoid-bone-of-left-foot": {
+   "extent_mm": [
+    6.8,
+    9.2,
+    6.4
+   ],
+   "triangles": 100,
+   "vertices": 78
+  },
+  "skel-left-lateral-cuneiform-bone": {
+   "extent_mm": [
+    25.7,
+    24.2,
+    25.8
+   ],
+   "triangles": 680,
+   "vertices": 405
+  },
+  "skel-left-lunate": {
+   "extent_mm": [
+    16.5,
+    16.5,
+    12.7
+   ],
+   "triangles": 314,
+   "vertices": 187
+  },
+  "skel-left-maxilla": {
+   "extent_mm": [
+    48.9,
+    56.1,
+    69.3
+   ],
+   "triangles": 5198,
+   "vertices": 3577
+  },
+  "skel-sesamoid-bone-of-left-foot-2": {
+   "extent_mm": [
+    8.5,
+    12.9,
+    7.4
+   ],
+   "triangles": 144,
+   "vertices": 96
+  },
+  "skel-left-medial-cuneiform-bone": {
+   "extent_mm": [
+    28.1,
+    28.5,
+    31.0
+   ],
+   "triangles": 996,
+   "vertices": 582
+  },
+  "skel-left-nasal-bone": {
+   "extent_mm": [
+    9.7,
+    20.2,
+    31.6
+   ],
+   "triangles": 438,
+   "vertices": 263
+  },
+  "skel-left-palatine-bone": {
+   "extent_mm": [
+    29.0,
+    46.6,
+    43.2
+   ],
+   "triangles": 1938,
+   "vertices": 1164
+  },
+  "skel-left-parietal-bone": {
+   "extent_mm": [
+    82.7,
+    146.6,
+    118.5
+   ],
+   "triangles": 13210,
+   "vertices": 8367
+  },
+  "skel-left-patella": {
+   "extent_mm": [
+    41.6,
+    21.9,
+    39.3
+   ],
+   "triangles": 310,
+   "vertices": 180
+  },
+  "skel-left-pisiform": {
+   "extent_mm": [
+    8.2,
+    10.6,
+    11.6
+   ],
+   "triangles": 210,
+   "vertices": 116
+  },
+  "skel-left-radius": {
+   "extent_mm": [
+    59.3,
+    65.8,
+    228.8
+   ],
+   "triangles": 632,
+   "vertices": 368
+  },
+  "skel-left-scaphoid": {
+   "extent_mm": [
+    23.5,
+    14.9,
+    15.5
+   ],
+   "triangles": 312,
+   "vertices": 176
+  },
+  "skel-left-scapula": {
+   "extent_mm": [
+    109.4,
+    107.9,
+    165.9
+   ],
+   "triangles": 28106,
+   "vertices": 14068
+  },
+  "skel-left-talus": {
+   "extent_mm": [
+    40.5,
+    56.9,
+    34.4
+   ],
+   "triangles": 1356,
+   "vertices": 776
+  },
+  "skel-left-temporal-bone": {
+   "extent_mm": [
+    61.0,
+    98.5,
+    76.0
+   ],
+   "triangles": 4936,
+   "vertices": 3013
+  },
+  "skel-left-tibia": {
+   "extent_mm": [
+    74.4,
+    62.5,
+    380.0
+   ],
+   "triangles": 1692,
+   "vertices": 880
+  },
+  "skel-left-trapezium": {
+   "extent_mm": [
+    17.0,
+    16.8,
+    20.0
+   ],
+   "triangles": 356,
+   "vertices": 226
+  },
+  "skel-left-trapezoid": {
+   "extent_mm": [
+    11.0,
+    14.8,
+    12.5
+   ],
+   "triangles": 398,
+   "vertices": 279
+  },
+  "skel-left-triquetral": {
+   "extent_mm": [
+    10.9,
+    15.4,
+    13.6
+   ],
+   "triangles": 304,
+   "vertices": 180
+  },
+  "skel-left-ulna": {
+   "extent_mm": [
+    50.2,
+    78.7,
+    247.5
+   ],
+   "triangles": 824,
+   "vertices": 496
+  },
+  "skel-left-zygomatic-bone": {
+   "extent_mm": [
+    31.4,
+    39.7,
+    56.1
+   ],
+   "triangles": 1434,
+   "vertices": 929
+  },
+  "skel-left-hip-bone": {
+   "extent_mm": [
+    142.0,
+    137.8,
+    206.1
+   ],
+   "triangles": 2332,
+   "vertices": 1257
+  },
+  "skel-mandible": {
+   "extent_mm": [
+    106.4,
+    84.0,
+    84.5
+   ],
+   "triangles": 5576,
+   "vertices": 2845
+  },
+  "skel-middle-phalanx-of-left-ring-finger": {
+   "extent_mm": [
+    11.8,
+    23.8,
+    23.9
+   ],
+   "triangles": 340,
+   "vertices": 216
+  },
+  "skel-middle-phalanx-of-right-ring-finger": {
+   "extent_mm": [
+    11.5,
+    24.0,
+    23.9
+   ],
+   "triangles": 316,
+   "vertices": 219
+  },
+  "skel-middle-phalanx-of-left-second-toe": {
+   "extent_mm": [
+    14.1,
+    17.1,
+    8.6
+   ],
+   "triangles": 324,
+   "vertices": 197
+  },
+  "skel-middle-phalanx-of-left-third-toe": {
+   "extent_mm": [
+    12.9,
+    16.9,
+    7.9
+   ],
+   "triangles": 294,
+   "vertices": 185
+  },
+  "skel-middle-phalanx-of-left-fourth-toe": {
+   "extent_mm": [
+    12.3,
+    13.3,
+    7.8
+   ],
+   "triangles": 284,
+   "vertices": 183
+  },
+  "skel-middle-phalanx-of-left-index-finger": {
+   "extent_mm": [
+    14.6,
+    20.8,
+    20.5
+   ],
+   "triangles": 306,
+   "vertices": 188
+  },
+  "skel-middle-phalanx-of-left-little-finger": {
+   "extent_mm": [
+    11.4,
+    16.6,
+    19.6
+   ],
+   "triangles": 254,
+   "vertices": 192
+  },
+  "skel-middle-phalanx-of-left-little-toe": {
+   "extent_mm": [
+    8.6,
+    7.4,
+    6.3
+   ],
+   "triangles": 226,
+   "vertices": 143
+  },
+  "skel-middle-phalanx-of-left-middle-finger": {
+   "extent_mm": [
+    13.7,
+    23.0,
+    25.4
+   ],
+   "triangles": 384,
+   "vertices": 229
+  },
+  "skel-middle-phalanx-of-right-second-toe": {
+   "extent_mm": [
+    14.1,
+    17.0,
+    8.6
+   ],
+   "triangles": 264,
+   "vertices": 192
+  },
+  "skel-middle-phalanx-of-right-third-toe": {
+   "extent_mm": [
+    12.8,
+    16.9,
+    7.9
+   ],
+   "triangles": 292,
+   "vertices": 190
+  },
+  "skel-middle-phalanx-of-right-fourth-toe": {
+   "extent_mm": [
+    12.3,
+    13.4,
+    8.0
+   ],
+   "triangles": 350,
+   "vertices": 220
+  },
+  "skel-middle-phalanx-of-right-index-finger": {
+   "extent_mm": [
+    14.6,
+    20.8,
+    20.5
+   ],
+   "triangles": 264,
+   "vertices": 190
+  },
+  "skel-middle-phalanx-of-right-little-finger": {
+   "extent_mm": [
+    11.6,
+    16.6,
+    19.6
+   ],
+   "triangles": 208,
+   "vertices": 169
+  },
+  "skel-middle-phalanx-of-right-little-toe": {
+   "extent_mm": [
+    8.6,
+    7.4,
+    6.4
+   ],
+   "triangles": 136,
+   "vertices": 102
+  },
+  "skel-middle-phalanx-of-right-middle-finger": {
+   "extent_mm": [
+    13.6,
+    23.1,
+    25.4
+   ],
+   "triangles": 342,
+   "vertices": 227
+  },
+  "skel-navicular-bone-of-left-foot": {
+   "extent_mm": [
+    38.7,
+    26.8,
+    24.7
+   ],
+   "triangles": 744,
+   "vertices": 459
+  },
+  "skel-navicular-bone-of-right-foot": {
+   "extent_mm": [
+    38.6,
+    26.7,
+    24.6
+   ],
+   "triangles": 716,
+   "vertices": 455
+  },
+  "skel-occipital-bone": {
+   "extent_mm": [
+    122.7,
+    119.0,
+    106.7
+   ],
+   "triangles": 12450,
+   "vertices": 6995
+  },
+  "skel-proximal-phalanx-of-right-big-toe": {
+   "extent_mm": [
+    30.5,
+    33.2,
+    17.2
+   ],
+   "triangles": 486,
+   "vertices": 281
+  },
+  "skel-proximal-phalanx-of-left-third-toe": {
+   "extent_mm": [
+    20.7,
+    28.2,
+    11.8
+   ],
+   "triangles": 408,
+   "vertices": 248
+  },
+  "skel-proximal-phalanx-of-left-fourth-toe": {
+   "extent_mm": [
+    21.6,
+    24.0,
+    13.2
+   ],
+   "triangles": 438,
+   "vertices": 255
+  },
+  "skel-proximal-phalanx-of-left-index-finger": {
+   "extent_mm": [
+    22.0,
+    23.0,
+    37.6
+   ],
+   "triangles": 392,
+   "vertices": 222
+  },
+  "skel-proximal-phalanx-of-left-little-finger": {
+   "extent_mm": [
+    14.1,
+    20.8,
+    32.4
+   ],
+   "triangles": 274,
+   "vertices": 164
+  },
+  "skel-proximal-phalanx-of-left-little-toe": {
+   "extent_mm": [
+    21.9,
+    25.2,
+    9.8
+   ],
+   "triangles": 396,
+   "vertices": 231
+  },
+  "skel-proximal-phalanx-of-left-middle-finger": {
+   "extent_mm": [
+    18.2,
+    28.9,
+    40.7
+   ],
+   "triangles": 460,
+   "vertices": 264
+  },
+  "skel-proximal-phalanx-of-left-ring-finger": {
+   "extent_mm": [
+    13.4,
+    26.2,
+    38.9
+   ],
+   "triangles": 376,
+   "vertices": 205
+  },
+  "skel-proximal-phalanx-of-left-thumb": {
+   "extent_mm": [
+    19.9,
+    22.1,
+    31.6
+   ],
+   "triangles": 346,
+   "vertices": 202
+  },
+  "skel-proximal-phalanx-of-right-second-toe": {
+   "extent_mm": [
+    22.2,
+    28.1,
+    12.3
+   ],
+   "triangles": 414,
+   "vertices": 236
+  },
+  "skel-proximal-phalanx-of-right-third-toe": {
+   "extent_mm": [
+    20.8,
+    28.4,
+    11.4
+   ],
+   "triangles": 422,
+   "vertices": 276
+  },
+  "skel-proximal-phalanx-of-right-fourth-toe": {
+   "extent_mm": [
+    21.6,
+    24.0,
+    13.2
+   ],
+   "triangles": 438,
+   "vertices": 254
+  },
+  "skel-proximal-phalanx-of-right-index-finger": {
+   "extent_mm": [
+    21.8,
+    22.7,
+    37.4
+   ],
+   "triangles": 386,
+   "vertices": 226
+  },
+  "skel-proximal-phalanx-of-right-little-finger": {
+   "extent_mm": [
+    14.2,
+    20.8,
+    32.6
+   ],
+   "triangles": 314,
+   "vertices": 187
+  },
+  "skel-proximal-phalanx-of-right-little-toe": {
+   "extent_mm": [
+    22.0,
+    25.4,
+    9.8
+   ],
+   "triangles": 406,
+   "vertices": 238
+  },
+  "skel-proximal-phalanx-of-right-middle-finger": {
+   "extent_mm": [
+    18.2,
+    29.1,
+    40.6
+   ],
+   "triangles": 458,
+   "vertices": 271
+  },
+  "skel-proximal-phalanx-of-right-ring-finger": {
+   "extent_mm": [
+    13.2,
+    26.3,
+    39.0
+   ],
+   "triangles": 376,
+   "vertices": 209
+  },
+  "skel-proximal-phalanx-of-right-thumb": {
+   "extent_mm": [
+    20.2,
+    22.2,
+    31.6
+   ],
+   "triangles": 318,
+   "vertices": 197
+  },
+  "skel-proximal-phalanx-of-left-second-toe": {
+   "extent_mm": [
+    22.0,
+    28.1,
+    12.4
+   ],
+   "triangles": 380,
+   "vertices": 233
+  },
+  "skel-proximal-phalanx-of-left-big-toe": {
+   "extent_mm": [
+    30.4,
+    33.2,
+    16.9
+   ],
+   "triangles": 516,
+   "vertices": 318
+  },
+  "skel-right-tenth-rib": {
+   "extent_mm": [
+    106.8,
+    106.3,
+    136.0
+   ],
+   "triangles": 6820,
+   "vertices": 3415
+  },
+  "skel-right-eleventh-rib": {
+   "extent_mm": [
+    93.8,
+    78.1,
+    113.6
+   ],
+   "triangles": 4866,
+   "vertices": 2437
+  },
+  "skel-right-twelfth-rib": {
+   "extent_mm": [
+    68.3,
+    38.1,
+    77.8
+   ],
+   "triangles": 2818,
+   "vertices": 1412
+  },
+  "skel-right-first-rib": {
+   "extent_mm": [
+    54.7,
+    66.0,
+    60.4
+   ],
+   "triangles": 3276,
+   "vertices": 1642
+  },
+  "skel-right-second-rib": {
+   "extent_mm": [
+    80.9,
+    116.5,
+    85.5
+   ],
+   "triangles": 5594,
+   "vertices": 2861
+  },
+  "skel-right-third-rib": {
+   "extent_mm": [
+    94.9,
+    142.4,
+    92.2
+   ],
+   "triangles": 7254,
+   "vertices": 3634
+  },
+  "skel-right-fourth-rib": {
+   "extent_mm": [
+    102.6,
+    169.0,
+    104.2
+   ],
+   "triangles": 8832,
+   "vertices": 4435
+  },
+  "skel-right-fifth-rib": {
+   "extent_mm": [
+    111.8,
+    184.9,
+    119.2
+   ],
+   "triangles": 9710,
+   "vertices": 4910
+  },
+  "skel-right-sixth-rib": {
+   "extent_mm": [
+    119.5,
+    189.9,
+    127.8
+   ],
+   "triangles": 10246,
+   "vertices": 5168
+  },
+  "skel-right-seventh-rib": {
+   "extent_mm": [
+    123.4,
+    175.7,
+    135.1
+   ],
+   "triangles": 10032,
+   "vertices": 5058
+  },
+  "skel-right-eighth-rib": {
+   "extent_mm": [
+    119.3,
+    158.1,
+    136.7
+   ],
+   "triangles": 8336,
+   "vertices": 4199
+  },
+  "skel-right-ninth-rib": {
+   "extent_mm": [
+    113.2,
+    128.1,
+    135.3
+   ],
+   "triangles": 7576,
+   "vertices": 3808
+  },
+  "skel-right-radius": {
+   "extent_mm": [
+    59.7,
+    65.8,
+    229.2
+   ],
+   "triangles": 672,
+   "vertices": 388
+  },
+  "skel-right-first-metacarpal-bone": {
+   "extent_mm": [
+    37.3,
+    30.2,
+    37.0
+   ],
+   "triangles": 566,
+   "vertices": 307
+  },
+  "skel-right-first-metatarsal-bone": {
+   "extent_mm": [
+    29.6,
+    62.2,
+    43.2
+   ],
+   "triangles": 1122,
+   "vertices": 602
+  },
+  "skel-right-second-metacarpal-bone": {
+   "extent_mm": [
+    30.9,
+    25.7,
+    68.0
+   ],
+   "triangles": 748,
+   "vertices": 418
+  },
+  "skel-right-second-metatarsal-bone": {
+   "extent_mm": [
+    30.6,
+    65.0,
+    48.0
+   ],
+   "triangles": 752,
+   "vertices": 515
+  },
+  "skel-right-third-metacarpal-bone": {
+   "extent_mm": [
+    19.9,
+    30.4,
+    64.4
+   ],
+   "triangles": 702,
+   "vertices": 404
+  },
+  "skel-right-third-metatarsal-bone": {
+   "extent_mm": [
+    35.3,
+    62.5,
+    42.7
+   ],
+   "triangles": 700,
+   "vertices": 423
+  },
+  "skel-right-fourth-metacarpal-bone": {
+   "extent_mm": [
+    12.3,
+    26.1,
+    59.9
+   ],
+   "triangles": 536,
+   "vertices": 340
+  },
+  "skel-right-fourth-metatarsal-bone": {
+   "extent_mm": [
+    40.8,
+    62.7,
+    35.4
+   ],
+   "triangles": 674,
+   "vertices": 397
+  },
+  "skel-right-fifth-metacarpal-bone": {
+   "extent_mm": [
+    20.1,
+    24.4,
+    54.9
+   ],
+   "triangles": 506,
+   "vertices": 279
+  },
+  "skel-right-fifth-metatarsal-bone": {
+   "extent_mm": [
+    45.9,
+    65.7,
+    29.9
+   ],
+   "triangles": 794,
+   "vertices": 436
+  },
+  "skel-right-calcaneus": {
+   "extent_mm": [
+    55.9,
+    70.1,
+    49.3
+   ],
+   "triangles": 1262,
+   "vertices": 739
+  },
+  "skel-right-capitate": {
+   "extent_mm": [
+    16.1,
+    17.0,
+    22.4
+   ],
+   "triangles": 428,
+   "vertices": 256
+  },
+  "skel-right-clavicle": {
+   "extent_mm": [
+    135.6,
+    92.5,
+    46.8
+   ],
+   "triangles": 1146,
+   "vertices": 583
+  },
+  "skel-right-cuboid-bone": {
+   "extent_mm": [
+    32.7,
+    33.0,
+    29.0
+   ],
+   "triangles": 932,
+   "vertices": 543
+  },
+  "skel-right-femur": {
+   "extent_mm": [
+    118.2,
+    62.7,
+    466.1
+   ],
+   "triangles": 3102,
+   "vertices": 1574
+  },
+  "skel-right-fibula": {
+   "extent_mm": [
+    35.8,
+    29.7,
+    384.4
+   ],
+   "triangles": 1142,
+   "vertices": 593
+  },
+  "skel-right-hamate": {
+   "extent_mm": [
+    15.3,
+    22.5,
+    19.4
+   ],
+   "triangles": 522,
+   "vertices": 335
+  },
+  "skel-right-humerus": {
+   "extent_mm": [
+    100.8,
+    49.2,
+    307.3
+   ],
+   "triangles": 3784,
+   "vertices": 2233
+  },
+  "skel-right-inferior-nasal-concha": {
+   "extent_mm": [
+    9.8,
+    36.4,
+    20.0
+   ],
+   "triangles": 714,
+   "vertices": 572
+  },
+  "skel-right-intermediate-cuneiform-bone": {
+   "extent_mm": [
+    20.1,
+    20.9,
+    23.1
+   ],
+   "triangles": 450,
+   "vertices": 288
+  },
+  "skel-right-lacrimal-bone": {
+   "extent_mm": [
+    10.6,
+    14.6,
+    25.5
+   ],
+   "triangles": 702,
+   "vertices": 401
+  },
+  "skel-sesamoid-bone-of-right-foot": {
+   "extent_mm": [
+    7.1,
+    9.3,
+    6.2
+   ],
+   "triangles": 80,
+   "vertices": 73
+  },
+  "skel-right-lateral-cuneiform-bone": {
+   "extent_mm": [
+    25.7,
+    24.4,
+    25.7
+   ],
+   "triangles": 626,
+   "vertices": 395
+  },
+  "skel-right-lunate": {
+   "extent_mm": [
+    16.5,
+    16.3,
+    12.4
+   ],
+   "triangles": 332,
+   "vertices": 196
+  },
+  "skel-right-maxilla": {
+   "extent_mm": [
+    47.4,
+    54.7,
+    69.4
+   ],
+   "triangles": 5324,
+   "vertices": 3513
+  },
+  "skel-sesamoid-bone-of-right-foot-2": {
+   "extent_mm": [
+    8.2,
+    12.8,
+    7.5
+   ],
+   "triangles": 158,
+   "vertices": 104
+  },
+  "skel-right-medial-cuneiform-bone": {
+   "extent_mm": [
+    28.1,
+    28.5,
+    31.0
+   ],
+   "triangles": 952,
+   "vertices": 615
+  },
+  "skel-right-nasal-bone": {
+   "extent_mm": [
+    8.4,
+    21.2,
+    32.0
+   ],
+   "triangles": 416,
+   "vertices": 265
+  },
+  "skel-right-palatine-bone": {
+   "extent_mm": [
+    29.0,
+    46.6,
+    42.9
+   ],
+   "triangles": 1736,
+   "vertices": 1132
+  },
+  "skel-right-parietal-bone": {
+   "extent_mm": [
+    81.2,
+    142.7,
+    118.4
+   ],
+   "triangles": 13002,
+   "vertices": 8028
+  },
+  "skel-right-patella": {
+   "extent_mm": [
+    41.7,
+    21.7,
+    39.3
+   ],
+   "triangles": 306,
+   "vertices": 178
+  },
+  "skel-right-pisiform": {
+   "extent_mm": [
+    8.3,
+    10.4,
+    11.7
+   ],
+   "triangles": 190,
+   "vertices": 110
+  },
+  "skel-right-scaphoid": {
+   "extent_mm": [
+    23.7,
+    15.1,
+    15.4
+   ],
+   "triangles": 322,
+   "vertices": 195
+  },
+  "skel-right-scapula": {
+   "extent_mm": [
+    109.4,
+    107.9,
+    165.9
+   ],
+   "triangles": 26172,
+   "vertices": 13118
+  },
+  "skel-right-talus": {
+   "extent_mm": [
+    40.5,
+    56.8,
+    34.3
+   ],
+   "triangles": 1380,
+   "vertices": 812
+  },
+  "skel-right-temporal-bone": {
+   "extent_mm": [
+    61.3,
+    98.7,
+    76.0
+   ],
+   "triangles": 4928,
+   "vertices": 3102
+  },
+  "skel-right-tibia": {
+   "extent_mm": [
+    74.1,
+    62.8,
+    380.0
+   ],
+   "triangles": 1664,
+   "vertices": 857
+  },
+  "skel-right-trapezium": {
+   "extent_mm": [
+    16.8,
+    16.8,
+    19.9
+   ],
+   "triangles": 434,
+   "vertices": 277
+  },
+  "skel-right-trapezoid": {
+   "extent_mm": [
+    11.1,
+    14.9,
+    12.4
+   ],
+   "triangles": 360,
+   "vertices": 271
+  },
+  "skel-right-triquetral": {
+   "extent_mm": [
+    10.6,
+    15.1,
+    13.8
+   ],
+   "triangles": 170,
+   "vertices": 139
+  },
+  "skel-right-ulna": {
+   "extent_mm": [
+    50.3,
+    78.7,
+    247.3
+   ],
+   "triangles": 834,
+   "vertices": 500
+  },
+  "skel-right-zygomatic-bone": {
+   "extent_mm": [
+    31.3,
+    39.7,
+    56.0
+   ],
+   "triangles": 1556,
+   "vertices": 934
+  },
+  "skel-sacrum": {
+   "extent_mm": [
+    117.8,
+    88.7,
+    144.4
+   ],
+   "triangles": 9922,
+   "vertices": 5293
+  },
+  "skel-sphenoid-bone": {
+   "extent_mm": [
+    111.4,
+    54.6,
+    69.5
+   ],
+   "triangles": 8154,
+   "vertices": 4957
+  },
+  "skel-vomer": {
+   "extent_mm": [
+    10.9,
+    55.1,
+    43.5
+   ],
+   "triangles": 7218,
+   "vertices": 3660
+  },
+  "skel-manubrium": {
+   "extent_mm": [
+    54.9,
+    47.8,
+    45.0
+   ],
+   "triangles": 2546,
+   "vertices": 1446
+  },
+  "skel-body-of-sternum": {
+   "extent_mm": [
+    47.6,
+    48.7,
+    110.0
+   ],
+   "triangles": 4646,
+   "vertices": 3691
+  },
+  "cart-cricoid-cartilage": {
+   "extent_mm": [
+    23.0,
+    18.9,
+    17.5
+   ],
+   "triangles": 1702,
+   "vertices": 937
+  },
+  "cart-right-major-alar-cartilage": {
+   "extent_mm": [
+    13.9,
+    35.2,
+    14.8
+   ],
+   "triangles": 366,
+   "vertices": 219
+  },
+  "cart-left-major-alar-cartilage": {
+   "extent_mm": [
+    13.9,
+    35.2,
+    14.8
+   ],
+   "triangles": 414,
+   "vertices": 249
+  },
+  "cart-left-lateral-nasal-cartilage": {
+   "extent_mm": [
+    14.0,
+    37.6,
+    28.5
+   ],
+   "triangles": 424,
+   "vertices": 319
+  },
+  "cart-septal-nasal-cartilage": {
+   "extent_mm": [
+    4.7,
+    43.3,
+    33.7
+   ],
+   "triangles": 414,
+   "vertices": 301
+  },
+  "cart-right-lateral-nasal-cartilage": {
+   "extent_mm": [
+    13.8,
+    37.5,
+    28.2
+   ],
+   "triangles": 476,
+   "vertices": 352
+  },
+  "cart-cricoid-cartilage-2": {
+   "extent_mm": [
+    23.0,
+    18.9,
+    17.5
+   ],
+   "triangles": 1702,
+   "vertices": 937
+  },
+  "cart-left-cuneiform-cartilage": {
+   "extent_mm": [
+    1.7,
+    2.7,
+    3.3
+   ],
+   "triangles": 174,
+   "vertices": 91
+  },
+  "cart-left-arytenoid-cartilage": {
+   "extent_mm": [
+    5.5,
+    7.3,
+    8.1
+   ],
+   "triangles": 536,
+   "vertices": 284
+  },
+  "cart-left-corniculate-cartilage": {
+   "extent_mm": [
+    1.5,
+    1.6,
+    1.5
+   ],
+   "triangles": 136,
+   "vertices": 110
+  },
+  "cart-right-arytenoid-cartilage": {
+   "extent_mm": [
+    5.5,
+    7.3,
+    8.1
+   ],
+   "triangles": 540,
+   "vertices": 282
+  },
+  "cart-right-corniculate-cartilage": {
+   "extent_mm": [
+    1.5,
+    1.6,
+    1.6
+   ],
+   "triangles": 172,
+   "vertices": 108
+  },
+  "cart-right-cuneiform-cartilage": {
+   "extent_mm": [
+    1.9,
+    2.2,
+    3.5
+   ],
+   "triangles": 170,
+   "vertices": 88
+  },
+  "cart-thyroid-cartilage": {
+   "extent_mm": [
+    38.7,
+    30.9,
+    39.5
+   ],
+   "triangles": 2610,
+   "vertices": 1360
+  },
+  "cart-intervertebral-disk-of-axis": {
+   "extent_mm": [
+    25.1,
+    18.0,
+    9.5
+   ],
+   "triangles": 3712,
+   "vertices": 1941
+  },
+  "cart-intervertebral-disk-of-fourth-thoracic-vertebra": {
+   "extent_mm": [
+    29.7,
+    29.1,
+    13.3
+   ],
+   "triangles": 1560,
+   "vertices": 1164
+  },
+  "cart-intervertebral-disk-of-fifth-thoracic-vertebra": {
+   "extent_mm": [
+    30.6,
+    31.7,
+    10.5
+   ],
+   "triangles": 1836,
+   "vertices": 1470
+  },
+  "cart-intervertebral-disk-of-sixth-thoracic-vertebra": {
+   "extent_mm": [
+    34.0,
+    35.6,
+    12.1
+   ],
+   "triangles": 2564,
+   "vertices": 2106
+  },
+  "cart-intervertebral-disk-of-seventh-thoracic-vertebra": {
+   "extent_mm": [
+    33.9,
+    36.6,
+    12.2
+   ],
+   "triangles": 2630,
+   "vertices": 2105
+  },
+  "cart-intervertebral-disk-of-eighth-thoracic-vertebra": {
+   "extent_mm": [
+    35.6,
+    35.8,
+    14.6
+   ],
+   "triangles": 2894,
+   "vertices": 2919
+  },
+  "cart-intervertebral-disk-of-ninth-thoracic-vertebra": {
+   "extent_mm": [
+    37.8,
+    36.0,
+    15.4
+   ],
+   "triangles": 2940,
+   "vertices": 2876
+  },
+  "cart-intervertebral-disk-of-tenth-thoracic-vertebra": {
+   "extent_mm": [
+    38.6,
+    38.1,
+    15.4
+   ],
+   "triangles": 3102,
+   "vertices": 2963
+  },
+  "cart-intervertebral-disk-of-eleventh-thoracic-vertebra": {
+   "extent_mm": [
+    40.2,
+    40.0,
+    16.6
+   ],
+   "triangles": 3336,
+   "vertices": 3353
+  },
+  "cart-articular-disk-of-symphysis": {
+   "extent_mm": [
+    42.2,
+    39.3,
+    17.4
+   ],
+   "triangles": 3476,
+   "vertices": 4131
+  },
+  "cart-intervertebral-disk-of-first-lumbar-vertebra": {
+   "extent_mm": [
+    42.5,
+    37.8,
+    16.0
+   ],
+   "triangles": 3498,
+   "vertices": 3874
+  },
+  "cart-intervertebral-disk-of-third-cervical-vertebra": {
+   "extent_mm": [
+    22.6,
+    16.0,
+    6.2
+   ],
+   "triangles": 770,
+   "vertices": 608
+  },
+  "cart-intervertebral-disk-of-second-lumbar-vertebra": {
+   "extent_mm": [
+    44.6,
+    37.9,
+    11.5
+   ],
+   "triangles": 3406,
+   "vertices": 3518
+  },
+  "cart-intervertebral-disk-of-third-lumbar-vertebra": {
+   "extent_mm": [
+    44.7,
+    38.3,
+    17.4
+   ],
+   "triangles": 3454,
+   "vertices": 4151
+  },
+  "cart-intervertebral-disk-of-fourth-lumbar-vertebra": {
+   "extent_mm": [
+    49.2,
+    38.5,
+    23.0
+   ],
+   "triangles": 3512,
+   "vertices": 3650
+  },
+  "cart-intervertebral-disk-of-fifth-lumbar-vertebra": {
+   "extent_mm": [
+    47.3,
+    37.1,
+    28.9
+   ],
+   "triangles": 3498,
+   "vertices": 2582
+  },
+  "cart-intervertebral-disk-of-fourth-cervical-vertebra": {
+   "extent_mm": [
+    25.5,
+    17.1,
+    10.6
+   ],
+   "triangles": 926,
+   "vertices": 676
+  },
+  "cart-intervertebral-disk-of-fifth-cervical-vertebra": {
+   "extent_mm": [
+    28.3,
+    16.5,
+    10.8
+   ],
+   "triangles": 956,
+   "vertices": 685
+  },
+  "cart-intervertebral-disk-of-sixth-cervical-vertebra": {
+   "extent_mm": [
+    28.2,
+    16.8,
+    9.6
+   ],
+   "triangles": 892,
+   "vertices": 888
+  },
+  "cart-intervertebral-disk-of-seventh-cervical-vertebra": {
+   "extent_mm": [
+    31.3,
+    17.8,
+    11.7
+   ],
+   "triangles": 1092,
+   "vertices": 949
+  },
+  "cart-intervertebral-disk-of-first-thoracic-vertebra": {
+   "extent_mm": [
+    32.6,
+    19.9,
+    12.8
+   ],
+   "triangles": 1232,
+   "vertices": 1049
+  },
+  "cart-intervertebral-disk-of-second-thoracic-vertebra": {
+   "extent_mm": [
+    31.9,
+    22.9,
+    14.9
+   ],
+   "triangles": 1374,
+   "vertices": 1237
+  },
+  "cart-intervertebral-disk-of-third-thoracic-vertebra": {
+   "extent_mm": [
+    29.8,
+    25.9,
+    14.7
+   ],
+   "triangles": 1474,
+   "vertices": 1495
+  },
+  "cart-left-first-costal-cartilage": {
+   "extent_mm": [
+    36.7,
+    28.5,
+    23.4
+   ],
+   "triangles": 642,
+   "vertices": 418
+  },
+  "cart-left-second-costal-cartilage": {
+   "extent_mm": [
+    37.9,
+    20.5,
+    17.8
+   ],
+   "triangles": 588,
+   "vertices": 330
+  },
+  "cart-left-third-costal-cartilage": {
+   "extent_mm": [
+    37.6,
+    18.6,
+    17.6
+   ],
+   "triangles": 604,
+   "vertices": 328
+  },
+  "cart-left-fourth-costal-cartilage": {
+   "extent_mm": [
+    45.5,
+    14.3,
+    24.5
+   ],
+   "triangles": 658,
+   "vertices": 371
+  },
+  "cart-left-fifth-costal-cartilage": {
+   "extent_mm": [
+    64.3,
+    19.7,
+    43.6
+   ],
+   "triangles": 1086,
+   "vertices": 594
+  },
+  "cart-left-sixth-costal-cartilage": {
+   "extent_mm": [
+    79.1,
+    27.0,
+    59.7
+   ],
+   "triangles": 1498,
+   "vertices": 815
+  },
+  "cart-left-seventh-costal-cartilage": {
+   "extent_mm": [
+    105.1,
+    42.3,
+    83.8
+   ],
+   "triangles": 2314,
+   "vertices": 1367
+  },
+  "cart-right-first-costal-cartilage": {
+   "extent_mm": [
+    36.7,
+    28.6,
+    23.3
+   ],
+   "triangles": 676,
+   "vertices": 436
+  },
+  "cart-right-second-costal-cartilage": {
+   "extent_mm": [
+    37.9,
+    20.5,
+    17.9
+   ],
+   "triangles": 658,
+   "vertices": 383
+  },
+  "cart-right-third-costal-cartilage": {
+   "extent_mm": [
+    37.7,
+    18.7,
+    17.6
+   ],
+   "triangles": 652,
+   "vertices": 386
+  },
+  "cart-right-fourth-costal-cartilage": {
+   "extent_mm": [
+    45.6,
+    14.4,
+    24.5
+   ],
+   "triangles": 694,
+   "vertices": 391
+  },
+  "cart-right-fifth-costal-cartilage": {
+   "extent_mm": [
+    64.5,
+    19.7,
+    43.6
+   ],
+   "triangles": 1168,
+   "vertices": 652
+  },
+  "cart-right-sixth-costal-cartilage": {
+   "extent_mm": [
+    79.8,
+    27.4,
+    59.7
+   ],
+   "triangles": 1546,
+   "vertices": 971
+  },
+  "cart-right-seventh-costal-cartilage": {
+   "extent_mm": [
+    159.5,
+    42.4,
+    83.9
+   ],
+   "triangles": 2450,
+   "vertices": 1538
+  },
+  "tooth-11": {
+   "extent_mm": [
+    8.9,
+    12.9,
+    26.4
+   ],
+   "triangles": 1288,
+   "vertices": 646
+  },
+  "tooth-12": {
+   "extent_mm": [
+    9.6,
+    11.3,
+    28.9
+   ],
+   "triangles": 1368,
+   "vertices": 686
+  },
+  "tooth-13": {
+   "extent_mm": [
+    9.3,
+    9.3,
+    31.4
+   ],
+   "triangles": 1392,
+   "vertices": 698
+  },
+  "tooth-14": {
+   "extent_mm": [
+    9.5,
+    8.0,
+    28.4
+   ],
+   "triangles": 1610,
+   "vertices": 807
+  },
+  "tooth-15": {
+   "extent_mm": [
+    9.3,
+    7.6,
+    26.0
+   ],
+   "triangles": 1466,
+   "vertices": 735
+  },
+  "tooth-16": {
+   "extent_mm": [
+    11.6,
+    11.5,
+    24.6
+   ],
+   "triangles": 2156,
+   "vertices": 1080
+  },
+  "tooth-17": {
+   "extent_mm": [
+    11.9,
+    9.8,
+    22.7
+   ],
+   "triangles": 1848,
+   "vertices": 928
+  },
+  "tooth-21": {
+   "extent_mm": [
+    8.9,
+    12.9,
+    26.4
+   ],
+   "triangles": 1288,
+   "vertices": 646
+  },
+  "tooth-22": {
+   "extent_mm": [
+    9.6,
+    11.7,
+    28.9
+   ],
+   "triangles": 1378,
+   "vertices": 691
+  },
+  "tooth-23": {
+   "extent_mm": [
+    9.2,
+    9.3,
+    31.4
+   ],
+   "triangles": 1392,
+   "vertices": 698
+  },
+  "tooth-24": {
+   "extent_mm": [
+    9.5,
+    8.0,
+    28.5
+   ],
+   "triangles": 1610,
+   "vertices": 807
+  },
+  "tooth-25": {
+   "extent_mm": [
+    9.3,
+    7.6,
+    25.9
+   ],
+   "triangles": 1466,
+   "vertices": 735
+  },
+  "tooth-26": {
+   "extent_mm": [
+    11.6,
+    11.5,
+    24.6
+   ],
+   "triangles": 2156,
+   "vertices": 1080
+  },
+  "tooth-27": {
+   "extent_mm": [
+    11.9,
+    9.9,
+    22.7
+   ],
+   "triangles": 1848,
+   "vertices": 928
+  },
+  "tooth-31": {
+   "extent_mm": [
+    5.9,
+    18.2,
+    25.5
+   ],
+   "triangles": 918,
+   "vertices": 461
+  },
+  "tooth-32": {
+   "extent_mm": [
+    7.9,
+    16.8,
+    25.1
+   ],
+   "triangles": 960,
+   "vertices": 482
+  },
+  "tooth-33": {
+   "extent_mm": [
+    8.6,
+    15.6,
+    26.8
+   ],
+   "triangles": 1180,
+   "vertices": 592
+  },
+  "tooth-34": {
+   "extent_mm": [
+    7.9,
+    14.1,
+    22.5
+   ],
+   "triangles": 1176,
+   "vertices": 590
+  },
+  "tooth-35": {
+   "extent_mm": [
+    8.1,
+    13.3,
+    23.4
+   ],
+   "triangles": 1122,
+   "vertices": 563
+  },
+  "tooth-36": {
+   "extent_mm": [
+    12.3,
+    15.1,
+    19.7
+   ],
+   "triangles": 1762,
+   "vertices": 883
+  },
+  "tooth-37": {
+   "extent_mm": [
+    12.1,
+    16.5,
+    18.7
+   ],
+   "triangles": 1616,
+   "vertices": 810
+  },
+  "tooth-41": {
+   "extent_mm": [
+    5.9,
+    18.2,
+    25.5
+   ],
+   "triangles": 920,
+   "vertices": 462
+  },
+  "tooth-42": {
+   "extent_mm": [
+    7.8,
+    16.9,
+    25.1
+   ],
+   "triangles": 958,
+   "vertices": 481
+  },
+  "tooth-43": {
+   "extent_mm": [
+    8.6,
+    15.6,
+    26.8
+   ],
+   "triangles": 1178,
+   "vertices": 591
+  },
+  "tooth-44": {
+   "extent_mm": [
+    7.9,
+    14.1,
+    22.5
+   ],
+   "triangles": 1180,
+   "vertices": 592
+  },
+  "tooth-45": {
+   "extent_mm": [
+    8.1,
+    13.3,
+    23.4
+   ],
+   "triangles": 1124,
+   "vertices": 564
+  },
+  "tooth-46": {
+   "extent_mm": [
+    12.3,
+    15.1,
+    19.7
+   ],
+   "triangles": 1762,
+   "vertices": 883
+  },
+  "tooth-47": {
+   "extent_mm": [
+    12.1,
+    16.5,
+    18.7
+   ],
+   "triangles": 1620,
+   "vertices": 812
+  }
+ },
+ "norms": null,
+ "norms_note": "No per-bone population norms are included in v1.0. Tooth norms are in params/tooth-types.json with a source and a locator per value."
+}

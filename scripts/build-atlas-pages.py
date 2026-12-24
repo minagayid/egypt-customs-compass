@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 import json, html, hashlib, re
 from pathlib import Path
-from atlas_form_gallery import gallery as atlas_form_gallery
+from atlas_form_gallery import gallery as atlas_form_gallery, library_panel as anatomy_library_panel
 
 SITE = 'https://atlasworkbench.pages.dev'
 
@@ -1786,13 +1786,18 @@ def project_page(lang, p):
         head_extra += f'<link rel="stylesheet" href="/homzdoctor/homz.css?v={V}">'
     if p['key'] == 'procad':
         head_extra += f'<link rel="stylesheet" href="/site/anatomy-gallery.css?v={V}">'
+        # The library browser is the reference the measurements are read against, so
+        # ProCAD carries it under the samples it already shows.
+        head_extra += f'<link rel="stylesheet" href="/site/anatomy-library.css?v={V}">'
         # The mesh tool is the reason this page exists, so it comes first and it
         # is not folded away behind a disclosure: a visitor reads "open a dental
         # mesh" and the control to do it is right there. The Atlas Form gallery
         # follows it, with its own heading and disclaimer, and only the slice and
         # full measurements stay collapsed, inside demo_procad's own details.
         demo = (demo + atlas_form_gallery(lang, V)
-                + f'<script type="module" src="/site/anatomy-gallery.js?v={V}"></script>')
+                + f'<script type="module" src="/site/anatomy-gallery.js?v={V}"></script>'
+                + anatomy_library_panel(lang)
+                + f'<script type="module" src="/site/anatomy-library.js?v={V}"></script>')
     tags = ''.join(f'<span class="tag {"sample" if p["key"]=="homzdoctor" else ""}">{x}</span>' for x in d['tags'])
     host = SRC.get(p['key'], '')
     notes = ''
@@ -2282,7 +2287,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'three.module.js', 'three.core.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
 
 
 def asset_version(root):

@@ -97,8 +97,35 @@ function archMore(){
 }
 function conv(){var t=st.q?N.parse(st.sys,st.q):null,h='';
  if(st.q&&!t)h='<p class="d-w">'+T('invalid')+'</p>';
- else if(t)h='<div class="d-res"><div><b>'+T('fdi')+'</b><span>'+t.fdi+'</span></div><div><b>'+T('universal')+'</b><span>'+(t.universal!=null?t.universal:t.letter)+'</span></div><div><b>'+T('palmer')+'</b><span dir="ltr">'+t.palmer+'</span></div><div><b>'+T('type')+'</b><span>'+kindL(t)+'</span></div><div><b>'+T('arch')+'</b><span>'+T(t.arch)+(st.lang==='ar'?'، ':', ')+T(t.primary?'primary':'permanent')+'</span></div></div>';
+ else if(t)h='<div class="d-res"><div><b>'+T('fdi')+'</b><span>'+t.fdi+'</span></div><div><b>'+T('universal')+'</b><span>'+(t.universal!=null?t.universal:t.letter)+'</span></div><div><b>'+T('palmer')+'</b><span dir="ltr">'+t.palmer+'</span></div><div><b>'+T('type')+'</b><span>'+kindL(t)+'</span></div><div><b>'+T('arch')+'</b><span>'+T(t.arch)+(st.lang==='ar'?'، ':', ')+T(t.primary?'primary':'permanent')+'</span></div>'+libRow(t)+'</div>';
  return h}
+/* The anatomy library record for the tooth in the converter: its library id, the
+   published crown and root lengths and the canal count, read from
+   /assets/anatomy/library/teeth.json. The library is the same one the anatomy page
+   browses, so a number typed here and a structure opened there are the same record.
+   Nothing is computed: a tooth the library does not cover (every primary tooth)
+   says so rather than borrowing a permanent tooth's figures. */
+var LIB=null,LIBQ=null;
+function libLoad(){
+ if(LIBQ)return LIBQ;
+ if(typeof fetch!=='function')return null;
+ LIBQ=fetch('/assets/anatomy/library/teeth.json',{credentials:'same-origin'})
+  .then(function(r){return r.ok?r.json():null})
+  .then(function(d){LIB={};(d&&d.teeth||[]).forEach(function(x){LIB[String(x.fdi)]=x});return LIB})
+  .catch(function(){return null});
+ return LIBQ;
+}
+function libRow(t){
+ if(!t)return '';
+ var r=LIB&&LIB[String(t.fdi)];
+ if(!r)return '<div><b>'+T('lib')+'</b><span>'+T('lib_none')+'</span></div>';
+ var d=r.dimensions_mm||{},bits=[];
+ if(d.crown_length!=null)bits.push(T('lib_crown')+' '+d.crown_length+' '+T('lib_mm'));
+ if(d.root_length!=null)bits.push(T('lib_root')+' '+d.root_length+' '+T('lib_mm'));
+ var c=r.canals&&r.canals.typical;
+ if(c!=null)bits.push(T('lib_canals')+' '+c);
+ return '<div><b>'+T('lib')+'</b><span dir="ltr" title="'+esc(T('lib_means'))+'">'+esc(r.id)+' · '+esc(bits.join(' · '))+'</span></div>';
+}
 function labsView(){if(st.labsDown)return '';var q=st.search.trim().toLowerCase(),L=st.labs.filter(function(l){return(st.filter==='all'||l.stl)&&(!q||l.name.toLowerCase().indexOf(q)>=0)});
  var h='<p class="d-meta">'+T('count',{n:L.length,t:st.labs.length})+'</p>';
  L.forEach(function(l){h+='<article class="d-lab"><h3 dir="auto">'+esc(l.name)+'</h3><p><span class="d-chip">'+T('optin')+'</span><span class="d-chip">'+T('routing')+'</span>'+(l.stl?'<span class="d-chip g">STL</span>':'')+'</p><p class="d-meta">'+T('city')+': '+esc(l.city||T('unk'))+' · '+T('formats')+': '+esc(l.formats||T('unk'))+' · '+T('checked')+': '+esc(l.checked)+'</p><p class="d-meta" dir="auto">'+T('claim')+': '+esc(l.claim)+'</p><p class="d-meta"><a href="'+esc(l.url)+'" rel="noopener noreferrer nofollow" target="_blank">'+T('src')+'</a></p></article>'});return h}
@@ -898,4 +925,8 @@ document.getElementById('app').addEventListener('click',function(event){
  if(event.target&&event.target.id==='stl-file-receipt')exportFingerprintedCheck();
 });
 st.labs=[];st.labsDown=true;restoreCase();render();
+// The library record is an addition to the converter, so it loads after the page is
+// drawn and redraws only that block when it arrives. A failure leaves the converter
+// exactly as it was.
+if(libLoad())libLoad().then(function(){var c=document.getElementById('conv');if(c)c.innerHTML=conv()});
 })();

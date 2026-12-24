@@ -1,0 +1,1027 @@
+{
+ "schema": "segmentation-crosswalk/1.0",
+ "generated": "19 December 2026",
+ "what_this_is": "TotalSegmentator's class names (from totalsegmentator/map_to_binary.py in github.com/wasserth/TotalSegmentator, Apache-2.0) mapped to the library structure ids they correspond to. It answers one question: for which structures does an existing open segmentation model already produce a label, so a pipeline does not have to invent that step.",
+ "source": {
+  "name": "TotalSegmentator",
+  "url": "https://github.com/wasserth/TotalSegmentator",
+  "file": "totalsegmentator/map_to_binary.py",
+  "licence": "Apache-2.0",
+  "licence_url": "https://www.apache.org/licenses/LICENSE-2.0",
+  "note": "Class names only. No geometry, no weights redistributed here."
+ },
+ "counts": {
+  "classes_listed": 195,
+  "library_structures_covered": 123,
+  "library_structures_total": 284
+ },
+ "tasks": {
+  "total": [
+   {
+    "class": "spleen",
+    "library_ids": []
+   },
+   {
+    "class": "kidney_right",
+    "library_ids": []
+   },
+   {
+    "class": "kidney_left",
+    "library_ids": []
+   },
+   {
+    "class": "gallbladder",
+    "library_ids": []
+   },
+   {
+    "class": "liver",
+    "library_ids": []
+   },
+   {
+    "class": "stomach",
+    "library_ids": []
+   },
+   {
+    "class": "pancreas",
+    "library_ids": []
+   },
+   {
+    "class": "adrenal_gland_right",
+    "library_ids": []
+   },
+   {
+    "class": "adrenal_gland_left",
+    "library_ids": []
+   },
+   {
+    "class": "lung_upper_lobe_left",
+    "library_ids": []
+   },
+   {
+    "class": "lung_lower_lobe_left",
+    "library_ids": []
+   },
+   {
+    "class": "lung_upper_lobe_right",
+    "library_ids": []
+   },
+   {
+    "class": "lung_middle_lobe_right",
+    "library_ids": []
+   },
+   {
+    "class": "lung_lower_lobe_right",
+    "library_ids": []
+   },
+   {
+    "class": "esophagus",
+    "library_ids": []
+   },
+   {
+    "class": "trachea",
+    "library_ids": []
+   },
+   {
+    "class": "thyroid_gland",
+    "library_ids": []
+   },
+   {
+    "class": "small_bowel",
+    "library_ids": []
+   },
+   {
+    "class": "duodenum",
+    "library_ids": []
+   },
+   {
+    "class": "colon",
+    "library_ids": []
+   },
+   {
+    "class": "urinary_bladder",
+    "library_ids": []
+   },
+   {
+    "class": "prostate",
+    "library_ids": []
+   },
+   {
+    "class": "kidney_cyst_left",
+    "library_ids": []
+   },
+   {
+    "class": "kidney_cyst_right",
+    "library_ids": []
+   },
+   {
+    "class": "sacrum",
+    "library_ids": [
+     "skel-sacrum"
+    ]
+   },
+   {
+    "class": "heart",
+    "library_ids": []
+   },
+   {
+    "class": "aorta",
+    "library_ids": []
+   },
+   {
+    "class": "pulmonary_vein",
+    "library_ids": []
+   },
+   {
+    "class": "brachiocephalic_trunk",
+    "library_ids": []
+   },
+   {
+    "class": "subclavian_artery_right",
+    "library_ids": []
+   },
+   {
+    "class": "subclavian_artery_left",
+    "library_ids": []
+   },
+   {
+    "class": "common_carotid_artery_right",
+    "library_ids": []
+   },
+   {
+    "class": "common_carotid_artery_left",
+    "library_ids": []
+   },
+   {
+    "class": "brachiocephalic_vein_left",
+    "library_ids": []
+   },
+   {
+    "class": "brachiocephalic_vein_right",
+    "library_ids": []
+   },
+   {
+    "class": "atrial_appendage_left",
+    "library_ids": []
+   },
+   {
+    "class": "superior_vena_cava",
+    "library_ids": []
+   },
+   {
+    "class": "inferior_vena_cava",
+    "library_ids": []
+   },
+   {
+    "class": "portal_vein_and_splenic_vein",
+    "library_ids": []
+   },
+   {
+    "class": "iliac_artery_left",
+    "library_ids": []
+   },
+   {
+    "class": "iliac_artery_right",
+    "library_ids": []
+   },
+   {
+    "class": "iliac_vena_left",
+    "library_ids": []
+   },
+   {
+    "class": "iliac_vena_right",
+    "library_ids": []
+   },
+   {
+    "class": "humerus_left",
+    "library_ids": [
+     "skel-left-humerus"
+    ]
+   },
+   {
+    "class": "humerus_right",
+    "library_ids": [
+     "skel-right-humerus"
+    ]
+   },
+   {
+    "class": "scapula_left",
+    "library_ids": [
+     "skel-left-scapula"
+    ]
+   },
+   {
+    "class": "scapula_right",
+    "library_ids": [
+     "skel-right-scapula"
+    ]
+   },
+   {
+    "class": "clavicula_left",
+    "library_ids": [
+     "skel-left-clavicle"
+    ]
+   },
+   {
+    "class": "clavicula_right",
+    "library_ids": [
+     "skel-right-clavicle"
+    ]
+   },
+   {
+    "class": "femur_left",
+    "library_ids": [
+     "skel-left-femur"
+    ]
+   },
+   {
+    "class": "femur_right",
+    "library_ids": [
+     "skel-right-femur"
+    ]
+   },
+   {
+    "class": "hip_left",
+    "library_ids": [
+     "skel-left-hip-bone"
+    ]
+   },
+   {
+    "class": "hip_right",
+    "library_ids": [
+     "skel-right-hip-bone"
+    ]
+   },
+   {
+    "class": "spinal_cord",
+    "library_ids": []
+   },
+   {
+    "class": "gluteus_maximus_left",
+    "library_ids": []
+   },
+   {
+    "class": "gluteus_maximus_right",
+    "library_ids": []
+   },
+   {
+    "class": "gluteus_medius_left",
+    "library_ids": []
+   },
+   {
+    "class": "gluteus_medius_right",
+    "library_ids": []
+   },
+   {
+    "class": "gluteus_minimus_left",
+    "library_ids": []
+   },
+   {
+    "class": "gluteus_minimus_right",
+    "library_ids": []
+   },
+   {
+    "class": "autochthon_left",
+    "library_ids": []
+   },
+   {
+    "class": "autochthon_right",
+    "library_ids": []
+   },
+   {
+    "class": "iliopsoas_left",
+    "library_ids": []
+   },
+   {
+    "class": "iliopsoas_right",
+    "library_ids": []
+   },
+   {
+    "class": "brain",
+    "library_ids": []
+   },
+   {
+    "class": "skull",
+    "library_ids": []
+   },
+   {
+    "class": "rib_left_1",
+    "library_ids": [
+     "skel-left-first-rib"
+    ]
+   },
+   {
+    "class": "rib_left_2",
+    "library_ids": [
+     "skel-left-second-rib"
+    ]
+   },
+   {
+    "class": "rib_left_3",
+    "library_ids": [
+     "skel-left-third-rib"
+    ]
+   },
+   {
+    "class": "rib_left_4",
+    "library_ids": [
+     "skel-left-fourth-rib"
+    ]
+   },
+   {
+    "class": "rib_left_5",
+    "library_ids": [
+     "skel-left-fifth-rib"
+    ]
+   },
+   {
+    "class": "rib_left_6",
+    "library_ids": [
+     "skel-left-sixth-rib"
+    ]
+   },
+   {
+    "class": "rib_left_7",
+    "library_ids": [
+     "skel-left-seventh-rib"
+    ]
+   },
+   {
+    "class": "rib_left_8",
+    "library_ids": [
+     "skel-left-eighth-rib"
+    ]
+   },
+   {
+    "class": "rib_left_9",
+    "library_ids": [
+     "skel-left-ninth-rib"
+    ]
+   },
+   {
+    "class": "rib_left_10",
+    "library_ids": [
+     "skel-left-tenth-rib"
+    ]
+   },
+   {
+    "class": "rib_left_11",
+    "library_ids": [
+     "skel-left-eleventh-rib"
+    ]
+   },
+   {
+    "class": "rib_left_12",
+    "library_ids": [
+     "skel-left-twelfth-rib"
+    ]
+   },
+   {
+    "class": "rib_right_1",
+    "library_ids": [
+     "skel-right-first-rib"
+    ]
+   },
+   {
+    "class": "rib_right_2",
+    "library_ids": [
+     "skel-right-second-rib"
+    ]
+   },
+   {
+    "class": "rib_right_3",
+    "library_ids": [
+     "skel-right-third-rib"
+    ]
+   },
+   {
+    "class": "rib_right_4",
+    "library_ids": [
+     "skel-right-fourth-rib"
+    ]
+   },
+   {
+    "class": "rib_right_5",
+    "library_ids": [
+     "skel-right-fifth-rib"
+    ]
+   },
+   {
+    "class": "rib_right_6",
+    "library_ids": [
+     "skel-right-sixth-rib"
+    ]
+   },
+   {
+    "class": "rib_right_7",
+    "library_ids": [
+     "skel-right-seventh-rib"
+    ]
+   },
+   {
+    "class": "rib_right_8",
+    "library_ids": [
+     "skel-right-eighth-rib"
+    ]
+   },
+   {
+    "class": "rib_right_9",
+    "library_ids": [
+     "skel-right-ninth-rib"
+    ]
+   },
+   {
+    "class": "rib_right_10",
+    "library_ids": [
+     "skel-right-tenth-rib"
+    ]
+   },
+   {
+    "class": "rib_right_11",
+    "library_ids": [
+     "skel-right-eleventh-rib"
+    ]
+   },
+   {
+    "class": "rib_right_12",
+    "library_ids": [
+     "skel-right-twelfth-rib"
+    ]
+   },
+   {
+    "class": "sternum",
+    "library_ids": [
+     "skel-manubrium",
+     "skel-body-of-sternum"
+    ]
+   }
+  ],
+  "appendicular_bones": [
+   {
+    "class": "patella",
+    "library_ids": [
+     "skel-left-patella",
+     "skel-right-patella"
+    ]
+   },
+   {
+    "class": "tibia",
+    "library_ids": [
+     "skel-left-tibia",
+     "skel-right-tibia"
+    ]
+   },
+   {
+    "class": "fibula",
+    "library_ids": [
+     "skel-left-fibula",
+     "skel-right-fibula"
+    ]
+   },
+   {
+    "class": "tarsal",
+    "library_ids": [
+     "skel-left-fifth-metatarsal-bone",
+     "skel-left-first-metatarsal-bone",
+     "skel-left-fourth-metatarsal-bone",
+     "skel-left-second-metatarsal-bone",
+     "skel-left-third-metatarsal-bone",
+     "skel-right-fifth-metatarsal-bone",
+     "skel-right-first-metatarsal-bone",
+     "skel-right-fourth-metatarsal-bone",
+     "skel-right-second-metatarsal-bone",
+     "skel-right-third-metatarsal-bone"
+    ]
+   },
+   {
+    "class": "metatarsal",
+    "library_ids": [
+     "skel-left-fifth-metatarsal-bone",
+     "skel-left-first-metatarsal-bone",
+     "skel-left-fourth-metatarsal-bone",
+     "skel-left-second-metatarsal-bone",
+     "skel-left-third-metatarsal-bone",
+     "skel-right-fifth-metatarsal-bone",
+     "skel-right-first-metatarsal-bone",
+     "skel-right-fourth-metatarsal-bone",
+     "skel-right-second-metatarsal-bone",
+     "skel-right-third-metatarsal-bone"
+    ]
+   },
+   {
+    "class": "phalanges_feet",
+    "library_ids": [
+     "skel-distal-phalanx-of-left-big-toe",
+     "skel-distal-phalanx-of-left-fourth-toe",
+     "skel-distal-phalanx-of-left-little-toe",
+     "skel-distal-phalanx-of-left-second-toe",
+     "skel-distal-phalanx-of-left-third-toe",
+     "skel-distal-phalanx-of-right-big-toe",
+     "skel-distal-phalanx-of-right-fourth-toe",
+     "skel-distal-phalanx-of-right-little-toe",
+     "skel-distal-phalanx-of-right-second-toe",
+     "skel-distal-phalanx-of-right-third-toe",
+     "skel-middle-phalanx-of-left-fourth-toe",
+     "skel-middle-phalanx-of-left-little-toe",
+     "skel-middle-phalanx-of-left-second-toe",
+     "skel-middle-phalanx-of-left-third-toe",
+     "skel-middle-phalanx-of-right-fourth-toe",
+     "skel-middle-phalanx-of-right-little-toe",
+     "skel-middle-phalanx-of-right-second-toe",
+     "skel-middle-phalanx-of-right-third-toe",
+     "skel-proximal-phalanx-of-left-big-toe",
+     "skel-proximal-phalanx-of-left-fourth-toe",
+     "skel-proximal-phalanx-of-left-little-toe",
+     "skel-proximal-phalanx-of-left-second-toe",
+     "skel-proximal-phalanx-of-left-third-toe",
+     "skel-proximal-phalanx-of-right-big-toe",
+     "skel-proximal-phalanx-of-right-fourth-toe",
+     "skel-proximal-phalanx-of-right-little-toe",
+     "skel-proximal-phalanx-of-right-second-toe",
+     "skel-proximal-phalanx-of-right-third-toe"
+    ]
+   },
+   {
+    "class": "ulna",
+    "library_ids": [
+     "skel-left-ulna",
+     "skel-right-ulna"
+    ]
+   },
+   {
+    "class": "radius",
+    "library_ids": [
+     "skel-left-radius",
+     "skel-right-radius"
+    ]
+   },
+   {
+    "class": "carpal",
+    "library_ids": [
+     "skel-left-fifth-metacarpal-bone",
+     "skel-left-first-metacarpal-bone",
+     "skel-left-fourth-metacarpal-bone",
+     "skel-left-second-metacarpal-bone",
+     "skel-left-third-metacarpal-bone",
+     "skel-right-fifth-metacarpal-bone",
+     "skel-right-first-metacarpal-bone",
+     "skel-right-fourth-metacarpal-bone",
+     "skel-right-second-metacarpal-bone",
+     "skel-right-third-metacarpal-bone"
+    ]
+   },
+   {
+    "class": "metacarpal",
+    "library_ids": [
+     "skel-left-fifth-metacarpal-bone",
+     "skel-left-first-metacarpal-bone",
+     "skel-left-fourth-metacarpal-bone",
+     "skel-left-second-metacarpal-bone",
+     "skel-left-third-metacarpal-bone",
+     "skel-right-fifth-metacarpal-bone",
+     "skel-right-first-metacarpal-bone",
+     "skel-right-fourth-metacarpal-bone",
+     "skel-right-second-metacarpal-bone",
+     "skel-right-third-metacarpal-bone"
+    ]
+   }
+  ],
+  "craniofacial_structures": [
+   {
+    "class": "mandible",
+    "library_ids": []
+   },
+   {
+    "class": "teeth_lower",
+    "library_ids": []
+   },
+   {
+    "class": "skull",
+    "library_ids": []
+   },
+   {
+    "class": "head",
+    "library_ids": []
+   },
+   {
+    "class": "sinus_maxillary",
+    "library_ids": []
+   },
+   {
+    "class": "sinus_frontal",
+    "library_ids": []
+   }
+  ],
+  "teeth": [
+   {
+    "class": "lower_jawbone",
+    "library_ids": []
+   },
+   {
+    "class": "upper_jawbone",
+    "library_ids": []
+   },
+   {
+    "class": "left_inferior_alveolar_canal",
+    "library_ids": []
+   },
+   {
+    "class": "right_inferior_alveolar_canal",
+    "library_ids": []
+   },
+   {
+    "class": "left_maxillary_sinus",
+    "library_ids": []
+   },
+   {
+    "class": "right_maxillary_sinus",
+    "library_ids": []
+   },
+   {
+    "class": "pharynx",
+    "library_ids": []
+   },
+   {
+    "class": "bridge",
+    "library_ids": []
+   },
+   {
+    "class": "crown",
+    "library_ids": []
+   },
+   {
+    "class": "implant",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_central_incisor_fdi11",
+    "library_ids": [
+     "tooth-11"
+    ]
+   },
+   {
+    "class": "upper_right_lateral_incisor_fdi12",
+    "library_ids": [
+     "tooth-12"
+    ]
+   },
+   {
+    "class": "upper_right_canine_fdi13",
+    "library_ids": [
+     "tooth-13"
+    ]
+   },
+   {
+    "class": "upper_right_first_premolar_fdi14",
+    "library_ids": [
+     "tooth-14"
+    ]
+   },
+   {
+    "class": "upper_right_second_premolar_fdi15",
+    "library_ids": [
+     "tooth-15"
+    ]
+   },
+   {
+    "class": "upper_right_first_molar_fdi16",
+    "library_ids": [
+     "tooth-16"
+    ]
+   },
+   {
+    "class": "upper_right_second_molar_fdi17",
+    "library_ids": [
+     "tooth-17"
+    ]
+   },
+   {
+    "class": "upper_right_third_molar_fdi18",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_central_incisor_fdi21",
+    "library_ids": [
+     "tooth-21"
+    ]
+   },
+   {
+    "class": "upper_left_lateral_incisor_fdi22",
+    "library_ids": [
+     "tooth-22"
+    ]
+   },
+   {
+    "class": "upper_left_canine_fdi23",
+    "library_ids": [
+     "tooth-23"
+    ]
+   },
+   {
+    "class": "upper_left_first_premolar_fdi24",
+    "library_ids": [
+     "tooth-24"
+    ]
+   },
+   {
+    "class": "upper_left_second_premolar_fdi25",
+    "library_ids": [
+     "tooth-25"
+    ]
+   },
+   {
+    "class": "upper_left_first_molar_fdi26",
+    "library_ids": [
+     "tooth-26"
+    ]
+   },
+   {
+    "class": "upper_left_second_molar_fdi27",
+    "library_ids": [
+     "tooth-27"
+    ]
+   },
+   {
+    "class": "upper_left_third_molar_fdi28",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_central_incisor_fdi31",
+    "library_ids": [
+     "tooth-31"
+    ]
+   },
+   {
+    "class": "lower_left_lateral_incisor_fdi32",
+    "library_ids": [
+     "tooth-32"
+    ]
+   },
+   {
+    "class": "lower_left_canine_fdi33",
+    "library_ids": [
+     "tooth-33"
+    ]
+   },
+   {
+    "class": "lower_left_first_premolar_fdi34",
+    "library_ids": [
+     "tooth-34"
+    ]
+   },
+   {
+    "class": "lower_left_second_premolar_fdi35",
+    "library_ids": [
+     "tooth-35"
+    ]
+   },
+   {
+    "class": "lower_left_first_molar_fdi36",
+    "library_ids": [
+     "tooth-36"
+    ]
+   },
+   {
+    "class": "lower_left_second_molar_fdi37",
+    "library_ids": [
+     "tooth-37"
+    ]
+   },
+   {
+    "class": "lower_left_third_molar_fdi38",
+    "library_ids": []
+   },
+   {
+    "class": "lower_right_central_incisor_fdi41",
+    "library_ids": [
+     "tooth-41"
+    ]
+   },
+   {
+    "class": "lower_right_lateral_incisor_fdi42",
+    "library_ids": [
+     "tooth-42"
+    ]
+   },
+   {
+    "class": "lower_right_canine_fdi43",
+    "library_ids": [
+     "tooth-43"
+    ]
+   },
+   {
+    "class": "lower_right_first_premolar_fdi44",
+    "library_ids": [
+     "tooth-44"
+    ]
+   },
+   {
+    "class": "lower_right_second_premolar_fdi45",
+    "library_ids": [
+     "tooth-45"
+    ]
+   },
+   {
+    "class": "lower_right_first_molar_fdi46",
+    "library_ids": [
+     "tooth-46"
+    ]
+   },
+   {
+    "class": "lower_right_second_molar_fdi47",
+    "library_ids": [
+     "tooth-47"
+    ]
+   },
+   {
+    "class": "lower_right_third_molar_fdi48",
+    "library_ids": []
+   },
+   {
+    "class": "left_mandibular_incisive_canal_fdi103",
+    "library_ids": []
+   },
+   {
+    "class": "right_mandibular_incisive_canal_fdi104",
+    "library_ids": []
+   },
+   {
+    "class": "lingual_canal",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_central_incisor_pulp_fdi111",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_lateral_incisor_pulp_fdi112",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_canine_pulp_fdi113",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_first_premolar_pulp_fdi114",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_second_premolar_pulp_fdi115",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_first_molar_pulp_fdi116",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_second_molar_pulp_fdi117",
+    "library_ids": []
+   },
+   {
+    "class": "upper_right_third_molar_pulp_fdi118",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_central_incisor_pulp_fdi121",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_lateral_incisor_pulp_fdi122",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_canine_pulp_fdi123",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_first_premolar_pulp_fdi124",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_second_premolar_pulp_fdi125",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_first_molar_pulp_fdi126",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_second_molar_pulp_fdi127",
+    "library_ids": []
+   },
+   {
+    "class": "upper_left_third_molar_pulp_fdi128",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_central_incisor_pulp_fdi131",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_lateral_incisor_pulp_fdi132",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_canine_pulp_fdi133",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_first_premolar_pulp_fdi134",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_second_premolar_pulp_fdi135",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_first_molar_pulp_fdi136",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_second_molar_pulp_fdi137",
+    "library_ids": []
+   },
+   {
+    "class": "lower_left_third_molar_pulp_fdi138",
+    "library_ids": []
+   },
+   {
+    "class": "lower_right_central_incisor_pulp_fdi141",
+    "library_ids": []
+   },
+   {
+    "class": "lower_right_lateral_incisor_pulp_fdi142",
+    "library_ids": []
+   },
+   {
+    "class": "lower_right_canine_pulp_fdi143",
+    "library_ids": []
+   },
+   {
+    "class": "lower_right_first_premolar_pulp_fdi144",
+    "library_ids": []
+   },
+   {
+    "class": "lower_right_second_premolar_pulp_fdi145",
+    "library_ids": []
+   },
+   {
+    "class": "lower_right_first_molar_pulp_fdi146",
+    "library_ids": []
+   },
+   {
+    "class": "lower_right_second_molar_pulp_fdi147",
+    "library_ids": []
+   }
+  ],
+  "headneck_bones_vessels": [
+   {
+    "class": "larynx_air",
+    "library_ids": []
+   },
+   {
+    "class": "thyroid_cartilage",
+    "library_ids": []
+   },
+   {
+    "class": "hyoid",
+    "library_ids": []
+   },
+   {
+    "class": "cricoid_cartilage",
+    "library_ids": []
+   },
+   {
+    "class": "zygomatic_arch_right",
+    "library_ids": []
+   },
+   {
+    "class": "zygomatic_arch_left",
+    "library_ids": []
+   },
+   {
+    "class": "styloid_process_right",
+    "library_ids": []
+   },
+   {
+    "class": "styloid_process_left",
+    "library_ids": []
+   },
+   {
+    "class": "internal_carotid_artery_right",
+    "library_ids": []
+   },
+   {
+    "class": "internal_carotid_artery_left",
+    "library_ids": []
+   },
+   {
+    "class": "internal_jugular_vein_right",
+    "library_ids": []
+   },
+   {
+    "class": "internal_jugular_vein_left",
+    "library_ids": []
+   }
+  ]
+ }
+}

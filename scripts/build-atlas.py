@@ -660,6 +660,14 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if path.is_file() and not path.is_symlink() and path.name != 'robots.txt':
             z.write(path, str(path.relative_to(static)))
 
+    # The anatomy library: one index of every structure with its id, its region and the
+    # measured size of its mesh, the dental records keyed by FDI, and one mesh per
+    # structure. Built from data/anatomy, which holds the sources and their licences;
+    # scripts/build-anatomy-library.py owns the shape and refuses a count that disagrees.
+    anatomy = import_module('build-anatomy-library').add_to_bundle(z, root)
+    print('anatomy library:', anatomy['counts']['structures'], 'structures,',
+          anatomy['meshes'], 'meshes,', anatomy['counts']['teeth'], 'teeth')
+
     z.writestr('_headers', HEADERS)
     z.writestr('_redirects', REDIRECTS)
     z.writestr('robots.txt', ROBOTS)

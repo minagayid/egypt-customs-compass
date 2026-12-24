@@ -36,8 +36,8 @@ export default [
     },
   },
   {
-    /* The one page script that is a module. */
-    files: ['atlas-pages/anatomy-gallery.js'],
+    /* The two page scripts that are modules. */
+    files: ['atlas-pages/anatomy-gallery.js', 'atlas-pages/anatomy-library.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: BROWSER },
     rules: {
       'no-undef': 'error',

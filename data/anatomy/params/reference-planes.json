@@ -1,0 +1,213 @@
+{
+  "schema": "bone/0.1",
+  "schema_version": "0.2.0",
+  "library": "dental-anatomy-library",
+  "id": "bone.reference-planes",
+  "name": "Reference planes",
+  "summary": "Planes and lines used to orient a 2D or 3D reconstruction. status='standard' entries are defined in a cited source; status='convention' entries are geometric constructions.",
+  "planes": [
+    {
+      "id": "frankfort_horizontal",
+      "name": "Frankfort horizontal (FH)",
+      "type": "plane",
+      "status": "standard",
+      "defined_by": [
+        "porion",
+        "orbitale"
+      ],
+      "definition": "The horizontal reference plane of the skull, taken through porion and orbitale.",
+      "notes": "Widely used as the horizontal reference in cephalometrics. Variation in identifying orbitale and porion causes more error than tracing the sella-nasion line, which is worth knowing when a reconstruction depends on this plane.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "ceph2018",
+            "locator": "Methods, Fig. 1; Introduction (orbitale and porion identification)"
+          }
+        ],
+        "/notes": [
+          {
+            "source": "ceph2018",
+            "locator": "Introduction"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sella_nasion",
+      "name": "Sella-nasion line (SN)",
+      "type": "line",
+      "status": "standard",
+      "defined_by": [
+        "sella",
+        "nasion"
+      ],
+      "definition": "The line from the centre of the sella turcica to nasion.",
+      "notes": "More reproducible than the Frankfort horizontal in the source study.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "ceph2018",
+            "locator": "Methods, Fig. 1; Introduction (orbitale and porion identification)"
+          }
+        ],
+        "/notes": [
+          {
+            "source": "ceph2018",
+            "locator": "Introduction"
+          }
+        ]
+      }
+    },
+    {
+      "id": "palatal_plane",
+      "name": "Palatal plane (PP)",
+      "type": "plane",
+      "status": "standard",
+      "defined_by": [
+        "ans",
+        "pns"
+      ],
+      "definition": "The plane through the anterior nasal spine and the posterior nasal spine.",
+      "notes": "Independent of tooth position, which makes it the more stable maxillary reference.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "ceph2018",
+            "locator": "Methods, Fig. 1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mandibular_plane",
+      "name": "Mandibular plane (MP)",
+      "type": "plane",
+      "status": "standard",
+      "defined_by": [
+        "gonion",
+        "menton"
+      ],
+      "definition": "The plane tangent to gonion and menton.",
+      "notes": "Depends on two landmarks that are easy to misplace on a rotated scan.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "ceph2018",
+            "locator": "Methods, Fig. 1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "occlusal_plane_bisector",
+      "name": "Bisector occlusal plane (OP)",
+      "type": "plane",
+      "status": "standard",
+      "defined_by": [
+        "incisal_edge",
+        "first_molar_cusps"
+      ],
+      "definition": "Constructed by averaging the incisor and permanent first molar overbites.",
+      "notes": "Depends on the erupted dentition, so it does not exist in an edentulous patient.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "ceph2018",
+            "locator": "Methods, Fig. 1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anterior_occlusal_plane",
+      "name": "Anterior occlusal plane (AOP)",
+      "type": "line",
+      "status": "standard",
+      "defined_by": [
+        "maxillary_incisal_edge",
+        "maxillary_second_premolar_cusp"
+      ],
+      "definition": "The line from the maxillary incisal edge to the averaged cusp tip of the maxillary second premolar.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "ceph2018",
+            "locator": "Methods, Fig. 1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "posterior_occlusal_plane",
+      "name": "Posterior occlusal plane (POP)",
+      "type": "line",
+      "status": "standard",
+      "defined_by": [
+        "maxillary_second_premolar_cusp",
+        "maxillary_second_molar_cusps"
+      ],
+      "definition": "The line from the averaged cusp tip of the maxillary second premolar to the midpoint between the averaged cusp tips of the maxillary second molars.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "ceph2018",
+            "locator": "Methods, Fig. 1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "midsagittal_plane",
+      "name": "Midsagittal plane",
+      "type": "plane",
+      "status": "convention",
+      "defined_by": [
+        "nasion",
+        "ans",
+        "basion"
+      ],
+      "definition": "The plane of bilateral symmetry through nasion, the anterior nasal spine and basion.",
+      "notes": "A geometric construction, not a structure. No source in this library fixes which three points a reconstruction should use; this is the common choice and is flagged as a convention.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "conventions",
+            "locator": "geometric construction"
+          }
+        ],
+        "/notes": [
+          {
+            "source": "conventions",
+            "locator": "geometric construction"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bicondylar_axis",
+      "name": "Bicondylar axis",
+      "type": "line",
+      "status": "convention",
+      "defined_by": [
+        "condylion",
+        "condylion"
+      ],
+      "definition": "The line joining the two condylar heads, used as a transverse axis for articulator mounting.",
+      "notes": "A construction. Its position depends on how the condylar heads are landmarked, and it is not the terminal hinge axis.",
+      "provenance": {
+        "/definition": [
+          {
+            "source": "conventions",
+            "locator": "geometric construction"
+          }
+        ],
+        "/notes": [
+          {
+            "source": "conventions",
+            "locator": "geometric construction"
+          }
+        ]
+      }
+    }
+  ]
+}

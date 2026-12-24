@@ -390,6 +390,24 @@
   S.hi.foot = 'शोध उपकरण, चिकित्सा उपकरण नहीं। नंबरिंग निश्चित तालिकाओं से होती है; लैब डेटा DentaLoop Final.xlsx से है (3 से 9 दिसंबर 2026 को जाँचा गया)। दाँत विभाजन मॉडल: प्रकाशित रूप में अपने ही रोके गए हिस्से पर 0.718 mIoU; CC0 सेट की 60 यादृच्छिक छवियों पर 0.662 IoU, जो ऊपरी सीमा है क्योंकि मूल 518/80 विभाजन प्रशिक्षण नोटबुक में है; किसी दूसरे स्रोत की 12 रेडियोग्राफ़ पर उसे 21% दाँत क्षेत्र मिला, पर तुलना के लिए मास्क नहीं हैं। प्रशिक्षण डेटा CC0, वेट CC0, इसलिए मॉडल व्यावसायिक रूप से उपयोग योग्य है।';
   S['zh-hans'].foot = '研究工具，不是医疗器械。编号使用固定表格；实验室数据来自 DentaLoop Final.xlsx（2026 年 12 月 3 日至 9 日核对）。牙齿分割模型：按发表版本在其自留集上为 0.718 mIoU；在 CC0 数据集中随机 60 张影像上为 0.662 IoU，这是上限，因为原始 518/80 划分保存在训练笔记本中；在另一来源的 12 张 X 光片上，它找到约 21% 的牙齿面积，但没有掩膜可用于比对。训练数据为 CC0，权重为 CC0，因此该模型可商用。';
 
+  /* The anatomy library record for the tooth being converted. The values are read
+     from /assets/anatomy/library/teeth.json, which the build makes from the library
+     sources; nothing here computes an anatomy. */
+  var LIB = {
+    en: { lib:'Tooth library', lib_crown:'Crown', lib_root:'Root', lib_canals:'Canals', lib_mm:'mm', lib_means:'Published means from the anatomy library, not a measurement of this patient.', lib_none:'No library record for this tooth.' },
+    ar: { lib:'مكتبة التشريح', lib_crown:'التاج', lib_root:'الجذر', lib_canals:'القنوات', lib_mm:'مم', lib_means:'متوسطات منشورة من مكتبة التشريح، وليست قياسًا لهذا المريض.', lib_none:'لا يوجد سجل في المكتبة لهذا السن.' },
+    fr: { lib:'Bibliothèque d’anatomie', lib_crown:'Couronne', lib_root:'Racine', lib_canals:'Canaux', lib_mm:'mm', lib_means:'Moyennes publiées de la bibliothèque d’anatomie, pas une mesure de ce patient.', lib_none:'Aucun enregistrement de bibliothèque pour cette dent.' },
+    es: { lib:'Biblioteca de anatomía', lib_crown:'Corona', lib_root:'Raíz', lib_canals:'Conductos', lib_mm:'mm', lib_means:'Medias publicadas de la biblioteca de anatomía, no una medición de este paciente.', lib_none:'No hay registro en la biblioteca para este diente.' },
+    de: { lib:'Anatomiebibliothek', lib_crown:'Krone', lib_root:'Wurzel', lib_canals:'Kanäle', lib_mm:'mm', lib_means:'Veröffentlichte Mittelwerte aus der Anatomiebibliothek, keine Messung dieses Patienten.', lib_none:'Kein Bibliothekseintrag für diesen Zahn.' },
+    ru: { lib:'Библиотека анатомии', lib_crown:'Коронка', lib_root:'Корень', lib_canals:'Каналы', lib_mm:'мм', lib_means:'Опубликованные средние из библиотеки анатомии, а не измерение этого пациента.', lib_none:'В библиотеке нет записи для этого зуба.' },
+    hi: { lib:'शरीर रचना लाइब्रेरी', lib_crown:'क्राउन', lib_root:'जड़', lib_canals:'नलिकाएँ', lib_mm:'मिमी', lib_means:'शरीर रचना लाइब्रेरी के प्रकाशित औसत, इस मरीज़ की माप नहीं।', lib_none:'इस दाँत की लाइब्रेरी में कोई प्रविष्टि नहीं।' },
+    'zh-hans': { lib:'解剖库', lib_crown:'牙冠', lib_root:'牙根', lib_canals:'根管', lib_mm:'毫米', lib_means:'解剖库中已发表的平均值，不是对该患者的测量。', lib_none:'库中没有这颗牙的记录。' }
+  };
+  Object.keys(LIB).forEach(function (l) {
+    if (!S[l]) return;
+    Object.keys(LIB[l]).forEach(function (k) { S[l][k] = LIB[l][k]; });
+  });
+
   var api = { S: S, LANGS: ['en','ar','fr','es','de','ru','hi','zh-hans'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DentaI18n = api;
 })(typeof self !== 'undefined' ? self : this);

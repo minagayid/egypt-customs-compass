@@ -1,0 +1,646 @@
+{
+  "schema": "bone/0.1",
+  "schema_version": "0.2.0",
+  "library": "dental-anatomy-library",
+  "id": "bone.landmarks",
+  "name": "Landmark registry",
+  "summary": "Anatomical points, curves and regions used by the tooth and bone files. Each entry carries its own definition and source.",
+  "landmarks": [
+    {
+      "id": "nasion",
+      "name": "Nasion",
+      "bone": "frontal / nasal",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The central point of the frontonasal suture.",
+      "basis": "stated",
+      "used_in": [
+        "sella_nasion"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "glabella",
+      "name": "Glabella",
+      "bone": "frontal",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The point in the middle line at the level of the superciliary arches.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "basion",
+      "name": "Basion",
+      "bone": "occipital",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The mid-point of the anterior margin of the foramen magnum.",
+      "basis": "stated",
+      "used_in": [
+        "midsagittal_plane"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opisthion",
+      "name": "Opisthion",
+      "bone": "occipital",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The mid-point of the posterior margin of the foramen magnum.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "prosthion",
+      "name": "Prosthion (alveolar point)",
+      "bone": "maxilla",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The central point of the anterior margin of the upper alveolar arch.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ans",
+      "name": "Anterior nasal spine",
+      "bone": "maxilla",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "Pointed process formed by the two maxillae at the lower end of the nasal notch; the subnasal point is the middle of the lower border of the anterior nasal aperture at its base.",
+      "basis": "stated",
+      "used_in": [
+        "palatal_plane",
+        "midsagittal_plane"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "pp.158, 198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pns",
+      "name": "Posterior nasal spine",
+      "bone": "palatine",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The projecting process formed where the two palatine bones meet in the midline at the back of the hard palate, for the attachment of the musculus uvulae.",
+      "basis": "stated",
+      "used_in": [
+        "palatal_plane"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.167"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sella",
+      "name": "Sella (centre of the sella turcica)",
+      "bone": "sphenoid",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The centre of the hypophyseal fossa of the sella turcica.",
+      "basis": "cephalometric convention",
+      "used_in": [
+        "sella_nasion"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "conventions",
+            "locator": "cephalometric landmark convention"
+          }
+        ],
+        "/anatomy": [
+          {
+            "source": "grays1918",
+            "locator": "p.146"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orbitale",
+      "name": "Orbitale",
+      "bone": "maxilla / zygomatic",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "The lowest point on the lower margin of the orbital opening.",
+      "basis": "cephalometric convention",
+      "used_in": [
+        "frankfort_horizontal"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "conventions",
+            "locator": "cephalometric landmark convention"
+          }
+        ],
+        "/anatomy": [
+          {
+            "source": "grays1918",
+            "locator": "p.159"
+          }
+        ]
+      }
+    },
+    {
+      "id": "porion",
+      "name": "Porion",
+      "bone": "temporal",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "The upper margin of the opening of the external acoustic meatus.",
+      "basis": "cephalometric convention",
+      "used_in": [
+        "frankfort_horizontal",
+        "bicondylar_axis"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "conventions",
+            "locator": "cephalometric landmark convention"
+          }
+        ],
+        "/anatomy": [
+          {
+            "source": "grays1918",
+            "locator": "p.140"
+          }
+        ]
+      }
+    },
+    {
+      "id": "auricular_point",
+      "name": "Auricular point",
+      "bone": "temporal",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "The centre of the orifice of the external acoustic meatus.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gonion",
+      "name": "Gonion",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "The outer margin of the angle of the mandible.",
+      "basis": "stated",
+      "used_in": [
+        "mandibular_plane"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "menton",
+      "name": "Menton",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The lowest point of the mandibular symphysis.",
+      "basis": "cephalometric convention",
+      "used_in": [
+        "mandibular_plane"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "conventions",
+            "locator": "cephalometric landmark convention"
+          }
+        ],
+        "/anatomy": [
+          {
+            "source": "grays1918",
+            "locator": "p.171"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pogonion",
+      "name": "Pogonion (mental point)",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The most prominent point of the chin (Gray's mental point).",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.198"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gnathion",
+      "name": "Gnathion",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "The most anteroinferior point on the contour of the mandibular symphysis, midway between pogonion and menton.",
+      "basis": "cephalometric convention",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "conventions",
+            "locator": "cephalometric landmark convention"
+          }
+        ],
+        "/anatomy": [
+          {
+            "source": "grays1918",
+            "locator": "p.171"
+          }
+        ]
+      }
+    },
+    {
+      "id": "condylion",
+      "name": "Condylion",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "The most superior point of the head of the mandibular condyle.",
+      "basis": "cephalometric convention",
+      "used_in": [
+        "bicondylar_axis"
+      ],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "conventions",
+            "locator": "cephalometric landmark convention"
+          }
+        ],
+        "/anatomy": [
+          {
+            "source": "grays1918",
+            "locator": "p.174"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sigmoid_notch",
+      "name": "Mandibular notch (sigmoid notch)",
+      "bone": "mandible",
+      "type": "curve",
+      "laterality": "left or right",
+      "definition": "The deep semilunar concavity between the coronoid and condyloid processes.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.174"
+          }
+        ]
+      }
+    },
+    {
+      "id": "coronoid_tip",
+      "name": "Apex of the coronoid process",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "The tip of the thin triangular coronoid eminence.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.174"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mental_foramen",
+      "name": "Mental foramen",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "Opening on the external surface of the body of the mandible below the second premolar, midway between the upper and lower borders, transmitting the mental vessels and nerve.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.172",
+            "note": "position statistics from int56119"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mandibular_foramen",
+      "name": "Mandibular foramen",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "Opening on the medial surface of the ramus, bounded in front by the lingula, transmitting the inferior alveolar vessels and nerve.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.173"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lingula",
+      "name": "Lingula (spine of Spix)",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "Sharp spine on the anterior margin of the mandibular foramen, giving attachment to the sphenomandibular ligament.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.173"
+          }
+        ]
+      }
+    },
+    {
+      "id": "genial_tubercles",
+      "name": "Mental spines (genial tubercles)",
+      "bone": "mandible",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "Paired spines near the lower part of the internal surface of the symphysis, giving origin to the genioglossi, with a second pair or a median ridge below for the geniohyoidei.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.173"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mylohyoid_line",
+      "name": "Mylohyoid line",
+      "bone": "mandible",
+      "type": "curve",
+      "laterality": "left or right",
+      "definition": "Ridge extending upward and backward on the internal surface of the body from the lower part of the symphysis, giving origin to the mylohyoideus.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.173"
+          }
+        ]
+      }
+    },
+    {
+      "id": "external_oblique_ridge",
+      "name": "External oblique line",
+      "bone": "mandible",
+      "type": "curve",
+      "laterality": "left or right",
+      "definition": "Faint ridge running backward and upward from the mental tubercle, continuous with the anterior border of the ramus.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.172"
+          }
+        ]
+      }
+    },
+    {
+      "id": "incisive_foramen",
+      "name": "Incisive foramen",
+      "bone": "maxilla",
+      "type": "point",
+      "laterality": "midline",
+      "definition": "Funnel-shaped opening in the middle line of the hard palate immediately behind the incisor teeth.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.162"
+          }
+        ]
+      }
+    },
+    {
+      "id": "greater_palatine_foramen",
+      "name": "Greater palatine foramen",
+      "bone": "maxilla / palatine",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "The oral opening of the greater palatine canal, in the posterolateral region of the hard palate.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.162"
+          }
+        ]
+      }
+    },
+    {
+      "id": "infraorbital_foramen",
+      "name": "Infraorbital foramen",
+      "bone": "maxilla",
+      "type": "point",
+      "laterality": "left or right",
+      "definition": "The facial opening of the infraorbital canal, above the canine fossa, normally within 1 cm of the inferior orbital rim.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.158",
+            "note": "distance from int56119"
+          }
+        ]
+      }
+    },
+    {
+      "id": "maxillary_tuberosity",
+      "name": "Maxillary tuberosity",
+      "bone": "maxilla",
+      "type": "region",
+      "laterality": "left or right",
+      "definition": "Rounded eminence at the lower part of the infratemporal surface of the maxilla, prominent after eruption of the third molar.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.158"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alveolar_crest_maxillary",
+      "name": "Maxillary alveolar crest",
+      "bone": "maxilla",
+      "type": "curve",
+      "laterality": "left or right",
+      "definition": "The free margin of the maxillary alveolar process surrounding the necks of the teeth.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "pp.161, 1112"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alveolar_crest_mandibular",
+      "name": "Mandibular alveolar crest",
+      "bone": "mandible",
+      "type": "curve",
+      "laterality": "left or right",
+      "definition": "The free margin of the mandibular alveolar border surrounding the necks of the teeth.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "pp.173, 1112"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cej",
+      "name": "Cementoenamel junction",
+      "bone": "tooth",
+      "type": "curve",
+      "laterality": "per tooth",
+      "definition": "The junction between the enamel covering the crown and the cementum covering the root.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "int86255",
+            "locator": "2.1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "canine_eminence",
+      "name": "Canine eminence",
+      "bone": "maxilla",
+      "type": "region",
+      "laterality": "left or right",
+      "definition": "Vertical ridge on the anterior surface of the maxilla between the incisive and canine fossae, corresponding to the socket of the canine tooth.",
+      "basis": "stated",
+      "used_in": [],
+      "provenance": {
+        "/definition": [
+          {
+            "source": "grays1918",
+            "locator": "p.158"
+          }
+        ]
+      }
+    }
+  ]
+}

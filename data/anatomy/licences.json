@@ -1,0 +1,48 @@
+{
+ "schema": "licences/1.0",
+ "generated": "2026-12-19",
+ "sources": {
+  "bp3d-4.0": {
+   "title": "BodyParts3D 4.0 (20130619), OBJ polygon meshes at 99% polygon reduction",
+   "publisher": "Database Center for Life Science (DBCLS), Japan; LSDB Archive",
+   "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+   "licence_page": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "commercial_use": true,
+   "attribution_required": true,
+   "share_alike": false,
+   "attribution_string": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "evidence": "The LSDB licence page (last updated 2025-02-27) states the database is licensed under Creative Commons Attribution 4.0 International and gives the attribution string above. The older BodyParts3D information page still describes site content, including Anatomography renders, as CC BY-SA 2.1 Japan. Reading used here: the downloaded mesh data and parts lists are CC BY 4.0; nothing in this library is taken from the old site's renders.",
+   "retrieved": "2026-12-19"
+  },
+  "dental-v0.5.1": {
+   "title": "dental-anatomy-library v0.5.1 (26 tooth types, jaw bone references, landmarks, planes, viewer)",
+   "publisher": "built for Mina by Instinct, 18 December 2026",
+   "licence": "mixed, recorded per record inside the archive",
+   "commercial_use": true,
+   "attribution_required": true,
+   "share_alike": false,
+   "evidence": "Every anatomical value in that archive carries a source and a locator in its own manifest.sources.json; no source under a non-commercial or no-derivatives licence is used there (19 sources used, 7 excluded). Its BodyParts3D meshes are the same CC BY 4.0 data as this library's.",
+   "attribution_string": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International plus the per-source attributions in dental-anatomy-library-v0.5.1/manifest.sources.json",
+   "retrieved": "2026-12-19"
+  },
+  "totalsegmentator-classes": {
+   "title": "TotalSegmentator class definitions (totalsegmentator/map_to_binary.py)",
+   "publisher": "University of Basel / DKFZ, github.com/wasserth/TotalSegmentator",
+   "licence": "Apache-2.0",
+   "licence_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "commercial_use": true,
+   "attribution_required": true,
+   "share_alike": false,
+   "used_for": "class-name crosswalk only; no geometry, no model weights"
+  }
+ },
+ "not_used": {
+  "z-anatomy": "CC BY-SA 4.0 Blender remix of the same BodyParts3D meshes. No separate geometry added: it would duplicate identical anatomy under a share-alike licence and force that licence on the whole library.",
+  "nih-3d-print-exchange": "Per-model licences; no model was added because none of the candidates carried a licence statement this build could verify from the model record itself.",
+  "openanatomy": "Atlas downloads are Slicer .mrb scene bundles whose per-structure licence is not stated at structure level in the download; not used.",
+  "totalsegmentator": "Class list used as a cross-check vocabulary only (Apache-2.0 code, weights under their own terms). No geometry, so no row depends on it.",
+  "wikimedia-commons-bodyparts3d": "Commons hosts BodyParts3D 4.3 under CC BY-SA 2.1 JP. Not used: a different version and a share-alike licence."
+ }
+}

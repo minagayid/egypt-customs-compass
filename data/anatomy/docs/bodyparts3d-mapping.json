@@ -1,0 +1,221 @@
+{
+ "schema": "media/bodyparts3d/0.1",
+ "schema_version": "0.2.0",
+ "library": "dental-anatomy-library",
+ "dataset": "BodyParts3D 4.0 (20130619)",
+ "source": "bp3d",
+ "retrieved_at": "2026-12-18",
+ "what_it_gives": {
+  "teeth": "28 permanent tooth meshes, one per position except the third molars, named left/right and by tooth type",
+  "bones": "maxilla (left and right), mandible (single mesh), palatine bone, temporal bone",
+  "format": "OBJ polygon meshes at 99% polygon reduction, plus TSV parts lists (IS-A and PART-OF trees)",
+  "sizes": {
+   "isa_meshes_zip_bytes": 142717267,
+   "partof_meshes_zip_bytes": 64785437
+  }
+ },
+ "teeth_by_fdi": {
+  "11": {
+   "concept_id": "FMA55681",
+   "concept_name": "right upper central secondary incisor tooth",
+   "element_file": "FJ1279"
+  },
+  "12": {
+   "concept_id": "FMA55680",
+   "concept_name": "right upper lateral secondary incisor tooth",
+   "element_file": "FJ1280"
+  },
+  "13": {
+   "concept_id": "FMA55798",
+   "concept_name": "right upper secondary canine tooth",
+   "element_file": "FJ1281"
+  },
+  "14": {
+   "concept_id": "FMA55689",
+   "concept_name": "right upper first secondary premolar tooth",
+   "element_file": "FJ1277"
+  },
+  "15": {
+   "concept_id": "FMA55688",
+   "concept_name": "right upper second secondary premolar tooth",
+   "element_file": "FJ1278"
+  },
+  "16": {
+   "concept_id": "FMA55698",
+   "concept_name": "right upper first secondary molar tooth",
+   "element_file": "FJ1276"
+  },
+  "17": {
+   "concept_id": "FMA55697",
+   "concept_name": "right upper second secondary molar tooth",
+   "element_file": "FJ1275"
+  },
+  "21": {
+   "concept_id": "FMA55682",
+   "concept_name": "left upper central secondary incisor tooth",
+   "element_file": "FJ1265"
+  },
+  "22": {
+   "concept_id": "FMA55683",
+   "concept_name": "left upper lateral secondary incisor tooth",
+   "element_file": "FJ1266"
+  },
+  "23": {
+   "concept_id": "FMA55799",
+   "concept_name": "left upper secondary canine tooth",
+   "element_file": "FJ1267"
+  },
+  "24": {
+   "concept_id": "FMA55690",
+   "concept_name": "left upper first secondary premolar tooth",
+   "element_file": "FJ1262"
+  },
+  "25": {
+   "concept_id": "FMA55691",
+   "concept_name": "left upper second secondary premolar tooth",
+   "element_file": "FJ1264"
+  },
+  "26": {
+   "concept_id": "FMA55699",
+   "concept_name": "left upper first secondary molar tooth",
+   "element_file": "FJ1261"
+  },
+  "27": {
+   "concept_id": "FMA55700",
+   "concept_name": "left upper second secondary molar tooth",
+   "element_file": "FJ1263"
+  },
+  "31": {
+   "concept_id": "FMA57143",
+   "concept_name": "left lower central secondary incisor tooth",
+   "element_file": "FJ1258"
+  },
+  "32": {
+   "concept_id": "FMA57141",
+   "concept_name": "left lower lateral secondary incisor tooth",
+   "element_file": "FJ1259"
+  },
+  "33": {
+   "concept_id": "FMA55687",
+   "concept_name": "left lower secondary canine tooth",
+   "element_file": "FJ1260"
+  },
+  "34": {
+   "concept_id": "FMA55693",
+   "concept_name": "left lower first secondary premolar tooth",
+   "element_file": "FJ1255"
+  },
+  "35": {
+   "concept_id": "FMA55692",
+   "concept_name": "left lower second secondary premolar tooth",
+   "element_file": "FJ1257"
+  },
+  "36": {
+   "concept_id": "FMA55704",
+   "concept_name": "left lower first secondary molar tooth",
+   "element_file": "FJ1254"
+  },
+  "37": {
+   "concept_id": "FMA55703",
+   "concept_name": "left lower second secondary molar tooth",
+   "element_file": "FJ1256"
+  },
+  "41": {
+   "concept_id": "FMA57142",
+   "concept_name": "right lower central secondary incisor tooth",
+   "element_file": "FJ1272"
+  },
+  "42": {
+   "concept_id": "FMA57140",
+   "concept_name": "right lower lateral secondary incisor tooth",
+   "element_file": "FJ1273"
+  },
+  "43": {
+   "concept_id": "FMA55686",
+   "concept_name": "right lower secondary canine tooth",
+   "element_file": "FJ1274"
+  },
+  "44": {
+   "concept_id": "FMA55694",
+   "concept_name": "right lower first secondary premolar tooth",
+   "element_file": "FJ1269"
+  },
+  "45": {
+   "concept_id": "FMA55695",
+   "concept_name": "right lower second secondary premolar tooth",
+   "element_file": "FJ1271"
+  },
+  "46": {
+   "concept_id": "FMA55705",
+   "concept_name": "right lower first secondary molar tooth",
+   "element_file": "FJ1268"
+  },
+  "47": {
+   "concept_id": "FMA55706",
+   "concept_name": "right lower second secondary molar tooth",
+   "element_file": "FJ1270"
+  }
+ },
+ "bones": {
+  "maxilla.left": {
+   "concept_id": "FMA53650",
+   "concept_name": "left maxilla",
+   "element_file": "FJ3269"
+  },
+  "maxilla.right": {
+   "concept_id": "FMA53649",
+   "concept_name": "right maxilla",
+   "element_file": "FJ3375"
+  },
+  "mandible": {
+   "concept_id": "FMA52748",
+   "concept_name": "mandible",
+   "element_file": "FJ3289"
+  },
+  "palatine.left": {
+   "concept_id": "FMA53656",
+   "concept_name": "left palatine bone",
+   "element_file": "FJ3273"
+  },
+  "palatine.right": {
+   "concept_id": "FMA53655",
+   "concept_name": "right palatine bone",
+   "element_file": "FJ3379"
+  },
+  "temporal.left": {
+   "concept_id": "FMA52739",
+   "concept_name": "left temporal bone",
+   "element_file": "FJ3281"
+  },
+  "temporal.right": {
+   "concept_id": "FMA52738",
+   "concept_name": "right temporal bone",
+   "element_file": "FJ3386"
+  }
+ },
+ "absent": {
+  "third_molars": "No third molar meshes: the dataset names only first and second secondary molars.",
+  "primary_teeth": "No primary teeth: every tooth concept in the dataset is named 'secondary'.",
+  "canals": "Meshes are outer surfaces of whole teeth. No pulp chamber or root canal geometry is published in this dataset.",
+  "mandible_parts": "The mandible is a single mesh; the ramus, condyle, coronoid process, mental foramen and mandibular canal are not separate parts."
+ },
+ "licence": {
+  "name": "CC BY 4.0",
+  "attribution": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+  "source_url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+  "licence_url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+  "version": "4.0 (20130619), OBJ at 99% polygon reduction",
+  "do_not_use": "Wikimedia Commons copies are BodyParts3D 4.3 under CC BY-SA 2.1 Japan"
+ },
+ "shipped": {
+  "path": "media/bodyparts3d/",
+  "format": "B3D1 quantised binary, one file per element, plus .gz",
+  "index": "media/bodyparts3d/meshes.json",
+  "viewer": "media/bodyparts3d/viewer.html",
+  "count": 35,
+  "total_bytes": 625974,
+  "total_gzip_bytes": 472229,
+  "attribution": "media/bodyparts3d/ATTRIBUTION.md",
+  "note": "A page that shows one tooth fetches one mesh, 8 to 19 KB gzipped, not the whole set. The viewer loads the index and a single mesh."
+ }
+}

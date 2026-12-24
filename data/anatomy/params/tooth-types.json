@@ -1,0 +1,6198 @@
+{
+ "mandibular-canine": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-canine",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular canine",
+   "common": [
+    "lower left 3",
+    "LL3",
+    "lower cuspid",
+    "tooth 22 (Universal)",
+    "lower right 3",
+    "LR3",
+    "tooth 27 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "mandibular",
+   "tooth_class": "canine",
+   "position_from_midline": 3,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "43",
+     "universal": "27",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 3,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "33",
+     "universal": "22",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 3,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 1,
+    "named": [
+     "single cusp"
+    ],
+    "note": "Cusp less prominent than on the maxillary canine; cusp ridge thinner labiolingually."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "note": "One canal usually; bifurcated roots occur."
+   }
+  },
+  "crown": {
+   "summary": "Crown about 1 mm narrower mesiodistally than the maxillary canine but 0.5-1 mm longer, so it looks longer and narrower.",
+   "labial": "Pentagonal; middle labial lobe forms a ridge.",
+   "lingual": "Smoother than the maxillary canine, with a less defined cingulum and marginal ridges.",
+   "mesial": "Mesial contact near the mesioincisal angle.",
+   "distal": "Distal contact also placed toward the incisal edge.",
+   "incisal": "Cusp tip usually on a line with the root centre, but may lie lingually.",
+   "landmarks": [
+    "cusp tip",
+    "cingulum",
+    "marginal ridges"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 25.6,
+    "crown_length": 10.3,
+    "root_length": 15.3,
+    "mesiodistal_at_contact": 6.9,
+    "mesiodistal_at_cervix": 5.2,
+    "buccolingual_at_crest": 7.9,
+    "curvature_cervical_line": 2.9
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant.",
+   "dimensions_range_mm": {
+    "root_length": [
+     9.0,
+     21.0
+    ]
+   }
+  },
+  "root": {
+   "morphology": "Usually the same size as or shorter than the maxillary canine's, and about 1 mm wider than the mandibular lateral incisor's; nearly straight, with deep furrows, and occasionally divided near the apex."
+  },
+  "chronology": {
+   "calcification": "4 months",
+   "crown_completed_years": 5.75,
+   "eruption_years": [
+    9,
+    10
+   ],
+   "eruption_mean_years": 10.5,
+   "root_completed_years": 12.75
+  },
+  "variation": [
+   "Bifurcated root, described as not rare.",
+   "Apex slightly bent labially."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "black1897",
+     "locator": "40"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "40"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "eruption range from int86255 3.1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int86255",
+     "locator": "3.3",
+     "note": "and black1897 40"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth', introductory paragraph 15"
+    }
+   ],
+   "/crown/dimensions_range_mm": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth', 'greatest' and 'least' columns"
+    }
+   ]
+  },
+  "file": "teeth/mandibular-canine.json"
+ },
+ "mandibular-central-incisor": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-central-incisor",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular central incisor",
+   "common": [
+    "lower left 1",
+    "LL1",
+    "tooth 24 (Universal)",
+    "lower right 1",
+    "LR1",
+    "tooth 25 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "mandibular",
+   "tooth_class": "incisor",
+   "position_from_midline": 1,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "41",
+     "universal": "25",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 1,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "31",
+     "universal": "24",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 1,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 0,
+    "note": "No cusps; incisal ridge."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "note": "Usually one canal; a second canal has been reported in mandibular incisors."
+   }
+  },
+  "crown": {
+   "summary": "The smallest tooth; crown about half the mesiodistal width of the maxillary central incisor but only about 1 mm narrower labiolingually.",
+   "labial": "Straight, flat and symmetrical; mesial and distal outlines nearly parallel, tapering cervically.",
+   "lingual": "Smooth, with a shallow concavity in the incisal third between the marginal ridges; cingulum poorly marked and without developmental grooves.",
+   "mesial": "Smooth in the incisal third, flatter in the middle and cervical thirds.",
+   "distal": "Similar to the mesial surface, with a developmental depression and a deeper groove on the root.",
+   "incisal": "Straight; the only tooth that normally occludes with a single opposing tooth (the maxillary central incisor).",
+   "landmarks": [
+    "incisal ridge",
+    "marginal ridges",
+    "cingulum (faint)"
+   ],
+   "dimensions_mm": {
+    "crown_length": 9.0,
+    "root_length": 12.5,
+    "mesiodistal_at_contact": 5.0,
+    "mesiodistal_at_cervix": 3.5,
+    "labiolingual_at_crest": 6.0,
+    "labiolingual_at_cervix": 5.3
+   },
+   "cross_check": {
+    "source": "black1897",
+    "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'",
+    "max_abs_difference_mm": 0.7,
+    "fields": {
+     "crown_length": {
+      "library": 9.0,
+      "black1897": 8.8,
+      "difference": 0.2
+     },
+     "root_length": {
+      "library": 12.5,
+      "black1897": 11.8,
+      "difference": 0.7
+     },
+     "mesiodistal_at_contact": {
+      "library": 5.0,
+      "black1897": 5.4,
+      "difference": -0.4
+     },
+     "mesiodistal_at_cervix": {
+      "library": 3.5,
+      "black1897": 3.5,
+      "difference": 0.0
+     },
+     "labiolingual_at_crest": {
+      "library": 6.0,
+      "black1897": 6.0,
+      "difference": 0.0
+     }
+    },
+    "note": "The library value is kept; Black's independent measurement of many teeth is recorded beside it. Differences of about 1 mm are within the spread of tooth size between individuals."
+   }
+  },
+  "root": {
+   "morphology": "Single, slender and flattened mesiodistally, often grooved mesially and distally; usually straight, with the apex occasionally curved distally."
+  },
+  "chronology": {
+   "calcification": "3-4 months",
+   "crown_completed_years": 3.5,
+   "eruption_years": [
+    6,
+    7
+   ],
+   "eruption_mean_years": 6.25,
+   "root_completed_years": 9.5
+  },
+  "variation": [
+   "Two canals reported in mandibular incisors; Vertucci type I is the commonest configuration in micro-CT studies.",
+   "Crown width and labial inclination vary between populations."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "black1897",
+     "locator": "31"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "jcm2022",
+     "locator": "Table 3 (mandibular incisors)"
+    }
+   ],
+   "/crown/summary": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown/labial": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown/lingual": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown/mesial": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown/distal": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown/incisal": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown/landmarks": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown/dimensions_mm": [
+    {
+     "source": "int56461",
+     "locator": "Table 6"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "31"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int56461",
+     "locator": "Table 5",
+     "note": "eruption mean from int57778 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "jcm2022",
+     "locator": "Table 3"
+    }
+   ],
+   "/crown/cross_check": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ]
+  },
+  "file": "teeth/mandibular-central-incisor.json"
+ },
+ "mandibular-first-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-first-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular first molar",
+   "common": [
+    "lower left 6",
+    "LL6",
+    "tooth 19 (Universal)",
+    "lower right 6",
+    "LR6",
+    "tooth 30 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "mandibular",
+   "tooth_class": "molar",
+   "position_from_midline": 6,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "46",
+     "universal": "30",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 6,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "36",
+     "universal": "19",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 6,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 5,
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "distal",
+     "mesiolingual",
+     "distolingual"
+    ]
+   },
+   "roots": {
+    "typical": 2,
+    "range": [
+     2,
+     3
+    ],
+    "named": [
+     "mesial",
+     "distal"
+    ]
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     3,
+     4
+    ],
+    "note": "Two canals in the mesial root and one in the distal root in most; the distal root has two canals in a minority, and the mesial root can have three."
+   }
+  },
+  "crown": {
+   "summary": "The largest tooth of the mandibular arch; five well-developed cusps and a hexagonal occlusal outline.",
+   "buccal": "Trapezoidal; mesiobuccal and distobuccal developmental grooves; all five cusps visible.",
+   "lingual": "Two lingual cusps plus the lingual portion of the distal cusp; lingual groove between the lingual cusps.",
+   "mesial": "Mesiobuccal and mesiolingual cusps and the mesial root are visible; crown taller buccolingually at the mesial than at the distal portion.",
+   "distal": "Distal cusp in the foreground, placed slightly buccal to centre.",
+   "occlusal": "Somewhat hexagonal; one major and two minor fossae; crown about 1 mm greater mesiodistally than buccolingually.",
+   "landmarks": [
+    "five cusps",
+    "central fossa",
+    "mesiobuccal groove",
+    "distobuccal groove",
+    "lingual groove"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 21.0,
+    "crown_length": 7.7,
+    "root_length": 13.2,
+    "mesiodistal_at_contact": 11.2,
+    "mesiodistal_at_cervix": 8.5,
+    "buccolingual_at_crest": 10.3,
+    "curvature_cervical_line": 1.1
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant.",
+   "dimensions_range_mm": {
+    "root_length": [
+     11.0,
+     15.0
+    ],
+    "mesiodistal_at_contact": [
+     11.0,
+     12.0
+    ]
+   }
+  },
+  "root": {
+   "morphology": "Two roots with the division close to the crown, closer than in any other tooth. The mesial root is broad buccolingually and thin mesiodistally, usually with two canals; the distal root is narrower and rounder, usually with one canal."
+  },
+  "chronology": {
+   "calcification": "32 weeks in utero",
+   "crown_completed_years": 3.75,
+   "eruption_years": [
+    6,
+    7
+   ],
+   "eruption_mean_years": 6.0,
+   "root_completed_years": 10.5
+  },
+  "variation": [
+   "Three roots when the mesial root divides; four roots when both divide.",
+   "Distal root with two canals.",
+   "Mesial root canal configuration is highly variable; Vertucci type IV was the commonest in one study (46.2%)."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "4.3.4"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "4.3.4"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.3.4",
+     "note": "and black1897 108"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "4.3.4",
+     "note": "and jcm2022 Table 3"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "4.3.4"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "108"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "eruption range from int86255 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "black1897",
+     "locator": "108",
+     "note": "and jcm2022 Table 3"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth', introductory paragraph 15"
+    }
+   ],
+   "/crown/dimensions_range_mm": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth', 'greatest' and 'least' columns"
+    }
+   ]
+  },
+  "file": "teeth/mandibular-first-molar.json"
+ },
+ "mandibular-first-premolar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-first-premolar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular first premolar",
+   "common": [
+    "lower left 4",
+    "LL4",
+    "first bicuspid",
+    "tooth 21 (Universal)",
+    "lower right 4",
+    "LR4",
+    "tooth 28 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "mandibular",
+   "tooth_class": "premolar",
+   "position_from_midline": 4,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "44",
+     "universal": "28",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 4,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "34",
+     "universal": "21",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 4,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 2,
+    "named": [
+     "buccal",
+     "lingual"
+    ],
+    "note": "Buccal cusp large and sharp; lingual cusp small and non-functional, resembling a cingulum."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "note": "One root and one canal in most; two roots and two canals very rare."
+   }
+  },
+  "crown": {
+   "summary": "Combines canine and premolar features: a large pointed buccal cusp is the only occluding cusp, and the occlusal surface slopes sharply lingually.",
+   "buccal": "Trapezoidal; middle buccal lobe well developed; distal cusp ridge longer than the mesial.",
+   "lingual": "Tapers lingually; lingual cusp always small.",
+   "mesial": "Rhomboidal; the lingual lobe's convexity lies lingual to the root outline.",
+   "distal": "Spheroidal with an unbroken curved surface.",
+   "occlusal": "Buccal lobe forms most of the crown; prominent buccal ridge; occlusal outline varies but the buccal lobe and line angles are constant.",
+   "landmarks": [
+    "buccal cusp",
+    "small lingual cusp",
+    "buccal ridge",
+    "mesiobuccal line angle",
+    "distobuccal line angle"
+   ],
+   "dimensions_mm": {
+    "crown_length": 8.5,
+    "root_length": 14.0,
+    "mesiodistal_at_contact": 7.0,
+    "mesiodistal_at_cervix": 5.0,
+    "buccolingual_at_crest": 7.5,
+    "buccolingual_at_cervix": 6.5
+   },
+   "cross_check": {
+    "source": "black1897",
+    "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'",
+    "max_abs_difference_mm": 0.7,
+    "fields": {
+     "crown_length": {
+      "library": 8.5,
+      "black1897": 7.8,
+      "difference": 0.7
+     },
+     "root_length": {
+      "library": 14.0,
+      "black1897": 14.0,
+      "difference": 0.0
+     },
+     "mesiodistal_at_contact": {
+      "library": 7.0,
+      "black1897": 6.9,
+      "difference": 0.1
+     },
+     "mesiodistal_at_cervix": {
+      "library": 5.0,
+      "black1897": 4.7,
+      "difference": 0.3
+     },
+     "buccolingual_at_crest": {
+      "library": 7.5,
+      "black1897": 7.7,
+      "difference": -0.2
+     }
+    },
+    "note": "The library value is kept; Black's independent measurement of many teeth is recorded beside it. Differences of about 1 mm are within the spread of tooth size between individuals."
+   }
+  },
+  "root": {
+   "morphology": "Single, somewhat flattened at the neck with lines converging lingually, often grooved mesially and distally, sometimes bifurcated; tapers to a slender point."
+  },
+  "chronology": {
+   "calcification": "1.75-2 years",
+   "crown_completed_years": 6.75,
+   "eruption_years": [
+    10,
+    12
+   ],
+   "eruption_mean_years": 10.5,
+   "root_completed_years": 13.5
+  },
+  "variation": [
+   "Root bifurcation.",
+   "Considerable variation in occlusal outline."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int62386",
+     "locator": "3.1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int62386",
+     "locator": "3.1.5.1"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.2.1"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "4.2.1"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "4.2.1"
+    }
+   ],
+   "/crown/dimensions_mm": [
+    {
+     "source": "int62386",
+     "locator": "Table 6"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "61"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "crown completion cross-checked with int62386 Table 5"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "black1897",
+     "locator": "61",
+     "note": "and int86255 4.2.1"
+    }
+   ],
+   "/crown/cross_check": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ]
+  },
+  "file": "teeth/mandibular-first-premolar.json"
+ },
+ "mandibular-lateral-incisor": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-lateral-incisor",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular lateral incisor",
+   "common": [
+    "lower left 2",
+    "LL2",
+    "tooth 23 (Universal)",
+    "lower right 2",
+    "LR2",
+    "tooth 26 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "mandibular",
+   "tooth_class": "incisor",
+   "position_from_midline": 2,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "42",
+     "universal": "26",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 2,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "32",
+     "universal": "23",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 2,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 0,
+    "note": "No cusps; incisal ridge."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "note": "Usually one canal, narrow mesiodistally and wider labiolingually; a second canal may be present."
+   }
+  },
+  "crown": {
+   "summary": "Similar to the mandibular central incisor but slightly larger and less symmetrical, with a distally sloping incisal ridge.",
+   "labial": "May be labially inclined, with over-contoured mamelons separated by well-defined grooves.",
+   "lingual": "Resembles the central incisor with a shallow concavity.",
+   "mesial": "Longer outline than the distal.",
+   "distal": "Shorter than the mesial outline; contact area placed more cervically.",
+   "incisal": "Slopes downward distally; distoincisal angle more rounded than the mesioincisal.",
+   "landmarks": [
+    "incisal ridge",
+    "marginal ridges"
+   ],
+   "dimensions_mm": {
+    "crown_length": 9.5,
+    "root_length": 14.0,
+    "mesiodistal_at_contact": 5.5,
+    "mesiodistal_at_cervix": 4.0,
+    "labiolingual_at_crest": 6.5,
+    "labiolingual_at_cervix": 5.3
+   },
+   "cross_check": {
+    "source": "black1897",
+    "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'",
+    "max_abs_difference_mm": 1.3,
+    "fields": {
+     "crown_length": {
+      "library": 9.5,
+      "black1897": 9.6,
+      "difference": -0.1
+     },
+     "root_length": {
+      "library": 14.0,
+      "black1897": 12.7,
+      "difference": 1.3
+     },
+     "mesiodistal_at_contact": {
+      "library": 5.5,
+      "black1897": 5.9,
+      "difference": -0.4
+     },
+     "mesiodistal_at_cervix": {
+      "library": 4.0,
+      "black1897": 3.8,
+      "difference": 0.2
+     },
+     "labiolingual_at_crest": {
+      "library": 6.5,
+      "black1897": 6.4,
+      "difference": 0.1
+     }
+    },
+    "note": "The library value is kept; Black's independent measurement of many teeth is recorded beside it. Differences of about 1 mm are within the spread of tooth size between individuals."
+   }
+  },
+  "root": {
+   "morphology": "Similar to the mandibular central incisor but slightly longer; flattened mesiodistally."
+  },
+  "chronology": {
+   "calcification": "3-4 months",
+   "crown_completed_years": 4.0,
+   "eruption_years": [
+    7,
+    8
+   ],
+   "eruption_mean_years": 7.5,
+   "root_completed_years": 10.0
+  },
+  "variation": [
+   "Second canal may be present.",
+   "Crown may be rotated or labially inclined."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int56461",
+     "locator": "6.1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int56461",
+     "locator": "6.4"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int56461",
+     "locator": "6.5.2"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int56461",
+     "locator": "6.5-6.9",
+     "note": "dimensions from Table 8"
+    }
+   ],
+   "/root": [
+    {
+     "source": "int56461",
+     "locator": "6.5.2"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int56461",
+     "locator": "Table 7",
+     "note": "eruption mean from int57778 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int86255",
+     "locator": "3.2.2"
+    }
+   ],
+   "/crown/cross_check": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ]
+  },
+  "file": "teeth/mandibular-lateral-incisor.json"
+ },
+ "mandibular-primary-canine": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-primary-canine",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular primary canine",
+   "common": [
+    "lower left C (Palmer)",
+    "tooth M (Universal)",
+    "lower right C (Palmer)",
+    "tooth R (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "mandibular",
+   "tooth_class": "canine",
+   "position_from_midline": 3,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "83",
+     "universal": "R",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 3,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "73",
+     "universal": "M",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 3,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 1,
+    "named": [
+     "single cusp"
+    ]
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One canal."
+   }
+  },
+  "crown": {
+   "summary": "Conical crown with a single cusp; resembles the permanent mandibular canine, smaller.",
+   "landmarks": [
+    "cusp tip"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 17.0,
+    "crown_length": 6.0,
+    "root_length": 11.5,
+    "mesiodistal_at_contact": 5.0,
+    "mesiodistal_at_cervix": 3.7,
+    "labiolingual_at_crest": 4.8,
+    "labiolingual_at_cervix": 4.0,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth."
+  },
+  "root": {
+   "morphology": "Single, long and slender relative to the crown."
+  },
+  "chronology": {
+   "calcification": "17 weeks in utero",
+   "crown_completed_months": 9,
+   "eruption_months": [
+    17,
+    23
+   ],
+   "eruption_mean_months": 20,
+   "root_completed_years": 3.25,
+   "shedding_years": [
+    9,
+    12
+   ]
+  },
+  "variation": [
+   "Crown form follows the permanent canine's."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "2.1",
+     "note": "group traits applied to this tooth"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "128-130"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int85894",
+     "locator": "1"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ]
+  },
+  "gaps": [
+   "Crown morphology for this primary type is described at dentition-group level; a type-specific description is not yet sourced."
+  ],
+  "file": "teeth/mandibular-primary-canine.json"
+ },
+ "mandibular-primary-central-incisor": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-primary-central-incisor",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular primary central incisor",
+   "common": [
+    "lower left A (Palmer)",
+    "tooth O (Universal)",
+    "lower right A (Palmer)",
+    "tooth P (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "mandibular",
+   "tooth_class": "incisor",
+   "position_from_midline": 1,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "81",
+     "universal": "P",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 1,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "71",
+     "universal": "O",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 1,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 0,
+    "note": "No cusps; incisal ridge."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One canal."
+   }
+  },
+  "crown": {
+   "summary": "Resembles the permanent mandibular central incisor, smaller, with a more prominent cervical ridge.",
+   "landmarks": [
+    "cervical ridge"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 14.0,
+    "crown_length": 5.0,
+    "root_length": 9.0,
+    "mesiodistal_at_contact": 4.2,
+    "mesiodistal_at_cervix": 3.0,
+    "labiolingual_at_crest": 4.0,
+    "labiolingual_at_cervix": 3.5,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth."
+  },
+  "root": {
+   "morphology": "Single, slender, resorbed from the apex before exfoliation."
+  },
+  "chronology": {
+   "calcification": "14 weeks in utero",
+   "crown_completed_months": 2.5,
+   "eruption_months": [
+    6,
+    10
+   ],
+   "eruption_mean_months": 8,
+   "root_completed_years": 1.5,
+   "shedding_years": [
+    6,
+    7
+   ]
+  },
+  "variation": [
+   "The mandibular primary central incisors are usually the first teeth to erupt."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "2.1",
+     "note": "group traits applied to this tooth"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "128-130"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int57778",
+     "locator": "Table 1"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ]
+  },
+  "gaps": [
+   "Crown morphology for this primary type is described at dentition-group level; a type-specific description is not yet sourced."
+  ],
+  "file": "teeth/mandibular-primary-central-incisor.json"
+ },
+ "mandibular-primary-first-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-primary-first-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular primary first molar",
+   "common": [
+    "lower left D (Palmer)",
+    "tooth L (Universal)",
+    "lower right D (Palmer)",
+    "tooth S (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "mandibular",
+   "tooth_class": "molar",
+   "position_from_midline": 4,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "84",
+     "universal": "S",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 4,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "74",
+     "universal": "L",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 4,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 4,
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "mesiolingual",
+     "distolingual"
+    ],
+    "note": "No permanent counterpart."
+   },
+   "roots": {
+    "typical": 2,
+    "range": [
+     2,
+     2
+    ],
+    "named": [
+     "mesial",
+     "distal"
+    ],
+    "note": "The mesial root is longer than the distal root in the first primary molar."
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     2,
+     3
+    ],
+    "note": "Two roots, usually three canals: the mesial root most often shows Vertucci type IV and the distal root type I."
+   }
+  },
+  "crown": {
+   "summary": "No permanent counterpart. Four cusps; buccal and lingual surfaces incline strongly toward the occlusal surface, making the crown look long mesiodistally.",
+   "landmarks": [
+    "four cusps",
+    "buccal groove"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 15.8,
+    "crown_length": 6.0,
+    "root_length": 9.8,
+    "mesiodistal_at_contact": 7.7,
+    "mesiodistal_at_cervix": 6.5,
+    "labiolingual_at_crest": 7.0,
+    "labiolingual_at_cervix": 5.3,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth.",
+   "morphology_verified": {
+    "source": "black1897",
+    "locator": "pp. 101-104, paras. 136-137",
+    "verified_against": "Wellcome Collection b28101844, printed pages 101-104",
+    "buccal_ridge": "the buccal groove crosses the ridge and breaks it into two cusps, the mesial larger and more pointed; wear usually defaces the division early",
+    "lingual_cusp": "an elevated crescentic edge convex lingually, running from the mesial groove to the distal groove, with nearly equal central and lingual slopes",
+    "marginal_ridges": "mesial and distal marginal ridges carry only slight enamel thickening and are cut through by the mesial and distal grooves",
+    "note": "the mesial cusp is the larger; this is the type-specific description the group-level text lacked"
+   }
+  },
+  "root": {
+   "morphology": "Roots follow the mandibular molar pattern but are smaller and more divergent.",
+   "resorption": "Resorption of the mesial and distal roots is symmetrical in the mandibular first primary molar. Boys show a measurable delay (about 0.84 mm less resorption at a comparable age) and girls more advanced resorption."
+  },
+  "chronology": {
+   "calcification": "15 weeks in utero",
+   "crown_completed_months": 5.5,
+   "eruption_months": [
+    14,
+    18
+   ],
+   "eruption_mean_months": 16,
+   "root_completed_years": 2.25,
+   "shedding_years": [
+    9,
+    11
+   ]
+  },
+  "variation": [
+   "Root form follows the permanent mandibular molar pattern."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "pmc11797784",
+     "locator": "Results, canal length"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "black1897",
+     "locator": "132",
+     "note": "and grays1918 p.1118"
+    }
+   ],
+   "/root": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "pmc11797784",
+     "locator": "Results, Vertucci distribution"
+    }
+   ],
+   "/root/resorption": [
+    {
+     "source": "pmc12532672",
+     "locator": "Abstract and Results"
+    }
+   ]
+  },
+  "gaps": [
+   "Canal count for this tooth type is not yet sourced."
+  ],
+  "file": "teeth/mandibular-primary-first-molar.json"
+ },
+ "mandibular-primary-lateral-incisor": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-primary-lateral-incisor",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular primary lateral incisor",
+   "common": [
+    "lower left B (Palmer)",
+    "tooth N (Universal)",
+    "lower right B (Palmer)",
+    "tooth Q (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "mandibular",
+   "tooth_class": "incisor",
+   "position_from_midline": 2,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "82",
+     "universal": "Q",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 2,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "72",
+     "universal": "N",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 2,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 0,
+    "note": "No cusps; incisal ridge."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One canal."
+   }
+  },
+  "crown": {
+   "summary": "Resembles the permanent mandibular lateral incisor, smaller.",
+   "landmarks": [
+    "cervical ridge"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 15.0,
+    "crown_length": 5.2,
+    "root_length": 10.0,
+    "mesiodistal_at_contact": 4.1,
+    "mesiodistal_at_cervix": 3.0,
+    "labiolingual_at_crest": 4.0,
+    "labiolingual_at_cervix": 3.5,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth."
+  },
+  "root": {
+   "morphology": "Single, slender, resorbed before exfoliation."
+  },
+  "chronology": {
+   "calcification": "16 weeks in utero",
+   "crown_completed_months": 3,
+   "eruption_months": [
+    10,
+    16
+   ],
+   "eruption_mean_months": 13,
+   "root_completed_years": 1.5,
+   "shedding_years": [
+    7,
+    8
+   ]
+  },
+  "variation": [
+   "Crown form follows the permanent lateral incisor's."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "2.1",
+     "note": "group traits applied to this tooth"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "128-130"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int85894",
+     "locator": "1"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ]
+  },
+  "gaps": [
+   "Crown morphology for this primary type is described at dentition-group level; a type-specific description is not yet sourced."
+  ],
+  "file": "teeth/mandibular-primary-lateral-incisor.json"
+ },
+ "mandibular-primary-second-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-primary-second-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular primary second molar",
+   "common": [
+    "lower left E (Palmer)",
+    "tooth K (Universal)",
+    "lower right E (Palmer)",
+    "tooth T (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "mandibular",
+   "tooth_class": "molar",
+   "position_from_midline": 5,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "85",
+     "universal": "T",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 5,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "75",
+     "universal": "K",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 5,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 5,
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "distal",
+     "mesiolingual",
+     "distolingual"
+    ]
+   },
+   "roots": {
+    "typical": 2,
+    "range": [
+     2,
+     2
+    ],
+    "named": [
+     "mesial",
+     "distal"
+    ],
+    "note": "The distal root is longer than the mesial root in the second primary molar, the reverse of the first primary molar."
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     2,
+     3
+    ],
+    "note": "Two roots, usually three canals: the mesial root is most often type IV or type V, the distal root type I or II."
+   }
+  },
+  "crown": {
+   "summary": "Form and lobation like the permanent mandibular first molar; five cusps.",
+   "landmarks": [
+    "five cusps",
+    "central fossa"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 18.8,
+    "crown_length": 5.5,
+    "root_length": 11.3,
+    "mesiodistal_at_contact": 9.9,
+    "mesiodistal_at_cervix": 7.2,
+    "labiolingual_at_crest": 8.7,
+    "labiolingual_at_cervix": 6.4,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth."
+  },
+  "root": {
+   "morphology": "Roots follow the mandibular molar pattern but are smaller and more divergent.",
+   "resorption": "Resorption is asymmetrical in the mandibular second primary molar: the mesial root resorbs before the distal. Boys show a delay of about 0.89 mm (mesial) and 1.12 mm (distal) at a comparable age."
+  },
+  "chronology": {
+   "calcification": "18 weeks in utero",
+   "crown_completed_months": 10,
+   "eruption_months": [
+    22,
+    31
+   ],
+   "eruption_mean_months": 27,
+   "root_completed_years": 3.0,
+   "shedding_years": [
+    10,
+    12
+   ]
+  },
+  "variation": [
+   "Resembles the permanent first molar, so the two are easily confused on radiographs."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118",
+     "note": "and black1897 129"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "pmc11797784",
+     "locator": "Results, canal length"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "black1897",
+     "locator": "p. 18 (table of measurements of the deciduous teeth)",
+     "note": "page read from the Wellcome Collection copy, b28101844, printed page 18; corrected 18 Dec 2026 from p. 134-135, which is the Arrangement of the Teeth chapter and carries no dimensions"
+    }
+   ],
+   "/root": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "black1897",
+     "locator": "129"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "pmc11797784",
+     "locator": "Results, Vertucci distribution"
+    }
+   ],
+   "/root/resorption": [
+    {
+     "source": "pmc12532672",
+     "locator": "Abstract and Results"
+    }
+   ]
+  },
+  "gaps": [
+   "Canal count for this tooth type is not yet sourced."
+  ],
+  "file": "teeth/mandibular-primary-second-molar.json"
+ },
+ "mandibular-second-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-second-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular second molar",
+   "common": [
+    "lower left 7",
+    "LL7",
+    "tooth 18 (Universal)",
+    "lower right 7",
+    "LR7",
+    "tooth 31 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "mandibular",
+   "tooth_class": "molar",
+   "position_from_midline": 7,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "47",
+     "universal": "31",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 7,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "37",
+     "universal": "18",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 7,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 4,
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "mesiolingual",
+     "distolingual"
+    ],
+    "note": "No distal cusp."
+   },
+   "roots": {
+    "typical": 2,
+    "range": [
+     1,
+     2
+    ],
+    "named": [
+     "mesial",
+     "distal"
+    ]
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     3,
+     4
+    ],
+    "note": "Two canals in the mesial root and one in the distal root in most."
+   }
+  },
+  "crown": {
+   "summary": "Four cusps; smaller than the first molar by a fraction of a millimetre in all dimensions; no distal cusp.",
+   "buccal": "Crown shorter cervico-occlusally and narrower mesiodistally than the first molar; single buccal groove.",
+   "lingual": "Converges lingually to a slight degree; cervical mesiodistal measurement greater than the first molar's.",
+   "mesial": "Less pronounced buccal cervical ridge than the first molar; less cervical curvature; mesial root somewhat pointed apically.",
+   "distal": "Similar to the first molar without the distal cusp and distobuccal groove.",
+   "occlusal": "Rectangular in many cases; distobuccal groove absent; distal cusp absent.",
+   "landmarks": [
+    "four cusps",
+    "central fossa",
+    "buccal groove"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 19.8,
+    "crown_length": 6.9,
+    "root_length": 12.9,
+    "mesiodistal_at_contact": 10.7,
+    "mesiodistal_at_cervix": 8.1,
+    "buccolingual_at_crest": 10.1,
+    "curvature_cervical_line": 0.2
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant.",
+   "dimensions_range_mm": {
+    "root_length": [
+     12.0,
+     14.0
+    ],
+    "mesiodistal_at_contact": [
+     10.0,
+     11.0
+    ]
+   }
+  },
+  "root": {
+   "morphology": "Two roots similar to the first molar but less spread and less grooved; may be a single root deeply grooved on the buccal and lingual sides; often curved distally."
+  },
+  "chronology": {
+   "calcification": "2-2.25 years",
+   "crown_completed_years": 7.5,
+   "eruption_years": [
+    11,
+    13
+   ],
+   "eruption_mean_years": 12.0,
+   "root_completed_years": 16.0
+  },
+  "variation": [
+   "Single root with deep grooves.",
+   "C-shaped canals reported in 31-45% of cases, mostly in Asian populations.",
+   "Roots shorter and straighter than the first molar's."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "4.3.5"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "4.3.5"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.3.5",
+     "note": "and black1897 119"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "4.3.5"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "4.3.5"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "119"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "eruption range from int86255 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "jcm2022",
+     "locator": "4",
+     "note": "and black1897 119"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth', introductory paragraph 15"
+    }
+   ],
+   "/crown/dimensions_range_mm": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth', 'greatest' and 'least' columns"
+    }
+   ]
+  },
+  "file": "teeth/mandibular-second-molar.json"
+ },
+ "mandibular-second-premolar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-second-premolar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular second premolar",
+   "common": [
+    "lower left 5",
+    "LL5",
+    "second bicuspid",
+    "tooth 20 (Universal)",
+    "lower right 5",
+    "LR5",
+    "tooth 29 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "mandibular",
+   "tooth_class": "premolar",
+   "position_from_midline": 5,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "45",
+     "universal": "29",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 5,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "35",
+     "universal": "20",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 5,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 3,
+    "range": [
+     2,
+     3
+    ],
+    "named": [
+     "buccal",
+     "mesiolingual",
+     "distolingual"
+    ],
+    "note": "Two common forms: three-cusp (square occlusal) and two-cusp (round occlusal)."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "note": "Single root and canal in most; two roots and two canals rarely."
+   }
+  },
+  "crown": {
+   "summary": "Two forms: a three-cusp type with a square occlusal outline and a two-cusp type with a rounded outline; more molar-like than the first premolar.",
+   "buccal": "Shorter buccal cusp than the first premolar; contact area appears higher.",
+   "lingual": "Lingual lobes more developed; in the three-cusp type this is the main difference from the first premolar.",
+   "mesial": "Crown and root wider buccolingually than the first premolar; marginal ridge at right angles to the long axis; root longer and slightly convex.",
+   "distal": "Similar to the mesial surface; distal marginal ridge lower than the mesial.",
+   "occlusal": "Square type: buccal cusp largest, mesiolingual next, distolingual smallest. Round type: one well-developed lingual cusp opposite the buccal.",
+   "landmarks": [
+    "buccal cusp",
+    "mesiolingual cusp",
+    "distolingual cusp",
+    "central groove"
+   ],
+   "dimensions_mm": {
+    "crown_length": 8.0,
+    "root_length": 14.5,
+    "mesiodistal_at_contact": 7.0,
+    "mesiodistal_at_cervix": 5.0,
+    "buccolingual_at_crest": 8.0,
+    "buccolingual_at_cervix": 7.0
+   },
+   "cross_check": {
+    "source": "black1897",
+    "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'",
+    "max_abs_difference_mm": 0.2,
+    "fields": {
+     "crown_length": {
+      "library": 8.0,
+      "black1897": 7.9,
+      "difference": 0.1
+     },
+     "root_length": {
+      "library": 14.5,
+      "black1897": 14.4,
+      "difference": 0.1
+     },
+     "mesiodistal_at_contact": {
+      "library": 7.0,
+      "black1897": 7.1,
+      "difference": -0.1
+     },
+     "mesiodistal_at_cervix": {
+      "library": 5.0,
+      "black1897": 4.8,
+      "difference": 0.2
+     },
+     "buccolingual_at_crest": {
+      "library": 8.0,
+      "black1897": 8.0,
+      "difference": 0.0
+     }
+    },
+    "note": "The library value is kept; Black's independent measurement of many teeth is recorded beside it. Differences of about 1 mm are within the spread of tooth size between individuals."
+   }
+  },
+  "root": {
+   "morphology": "Single, larger and longer than the first premolar's, flattened on the mesial and distal surfaces; occasionally deeply grooved with a tendency to divide into mesial and distal prongs."
+  },
+  "chronology": {
+   "calcification": "2.25-2.5 years",
+   "crown_completed_years": 7.5,
+   "eruption_years": [
+    11,
+    12
+   ],
+   "eruption_mean_years": 11.25,
+   "root_completed_years": 15.0
+  },
+  "variation": [
+   "Two-cusp and three-cusp forms.",
+   "Two roots with two canals rarely."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int62386",
+     "locator": "3.2"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "4.2.2"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.2.2"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "4.2.2"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "4.2.2"
+    }
+   ],
+   "/crown/dimensions_mm": [
+    {
+     "source": "int62386",
+     "locator": "Table 8"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "65"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int86255",
+     "locator": "4.2.2"
+    }
+   ],
+   "/crown/cross_check": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ]
+  },
+  "file": "teeth/mandibular-second-premolar.json"
+ },
+ "mandibular-third-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.mandibular-third-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Mandibular third molar",
+   "common": [
+    "lower left 8",
+    "LL8",
+    "wisdom tooth",
+    "tooth 17 (Universal)",
+    "lower right 8",
+    "LR8",
+    "tooth 32 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "mandibular",
+   "tooth_class": "molar",
+   "position_from_midline": 8,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "48",
+     "universal": "32",
+     "palmer": {
+      "quadrant": "lower-right",
+      "position": 8,
+      "quadrant_glyph": "┐"
+     }
+    },
+    "left": {
+     "fdi": "38",
+     "universal": "17",
+     "palmer": {
+      "quadrant": "lower-left",
+      "position": 8,
+      "quadrant_glyph": "┌"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 4,
+    "range": [
+     4,
+     6
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "mesiolingual",
+     "distolingual"
+    ],
+    "note": "Five or more cusps are common; form is highly variable."
+   },
+   "roots": {
+    "typical": 2,
+    "range": [
+     1,
+     3
+    ],
+    "named": [
+     "mesial",
+     "distal"
+    ]
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     1,
+     4
+    ],
+    "note": "Usually two roots and three canals; roots short and often fused."
+   }
+  },
+  "crown": {
+   "summary": "Highly variable in form and position; when well developed it resembles the second molar, but crown and roots are often undersized and malformed.",
+   "buccal": "Crown wider at the contact areas than at the cervix; buccal cusps short and rounded.",
+   "lingual": "Matches the buccal description when the tooth is well developed.",
+   "mesial": "Similar to the second molar with differences in size and root development.",
+   "distal": "Similar to the second molar.",
+   "occlusal": "Tends to a more rounded outline than the second molar, with a smaller buccolingual measurement distally.",
+   "landmarks": [
+    "variable cusp pattern",
+    "fused roots"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 18.5,
+    "crown_length": 6.7,
+    "root_length": 11.8,
+    "mesiodistal_at_contact": 10.7,
+    "mesiodistal_at_cervix": 8.3,
+    "buccolingual_at_crest": 9.8,
+    "curvature_cervical_line": 0.2
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant.",
+   "dimensions_range_mm": {
+    "root_length": [
+     8.0,
+     17.0
+    ],
+    "mesiodistal_at_contact": [
+     8.0,
+     12.0
+    ]
+   }
+  },
+  "root": {
+   "morphology": "Smaller relative to the crown than in other mandibular molars; single or divided into two or more prongs with a tendency to two roots; roots usually curve distally and may be distorted."
+  },
+  "chronology": {
+   "calcification": "9 years",
+   "crown_completed_years": null,
+   "eruption_years": [
+    17,
+    21
+   ],
+   "eruption_mean_years": null,
+   "root_completed_years": null
+  },
+  "variation": [
+   "One to three roots; single root common.",
+   "Roots fused in all parts or separated by a definite bifurcation.",
+   "Root curvature varies and is often pronounced distally."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "4.3.6"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "4.3.6"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.3.6",
+     "note": "and black1897 127"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "4.3.6"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "4.3.6"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "127"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2 (calcification only)",
+     "note": "eruption range from int86255 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "black1897",
+     "locator": "127"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth', introductory paragraph 15"
+    }
+   ],
+   "/crown/dimensions_range_mm": [
+    {
+     "source": "black1897",
+     "locator": "p.17, 'Measurements of the Teeth, Lower Teeth', 'greatest' and 'least' columns"
+    }
+   ]
+  },
+  "file": "teeth/mandibular-third-molar.json"
+ },
+ "maxillary-canine": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-canine",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary canine",
+   "common": [
+    "upper right 3",
+    "UR3",
+    "upper cuspid",
+    "tooth 6 (Universal)",
+    "upper left 3",
+    "UL3",
+    "tooth 11 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "maxillary",
+   "tooth_class": "canine",
+   "position_from_midline": 3,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "13",
+     "universal": "6",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 3,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "23",
+     "universal": "11",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 3,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 1,
+    "named": [
+     "single cusp"
+    ]
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One canal."
+   }
+  },
+  "crown": {
+   "summary": "Conical crown with a single cusp; crown as long as the maxillary central incisor's but about 1 mm narrower mesiodistally.",
+   "labial": "Convex; the middle labial lobe forms a ridge; the mesial cusp slope is shorter than the distal.",
+   "lingual": "Narrower than the labial surface; large cingulum that can resemble a small cusp, a lingual ridge, and mesial and distal lingual fossae.",
+   "mesial": "Mesial contact at the junction of the middle and incisal thirds.",
+   "distal": "Distal contact in the middle third; distal outline concave between the cervical line and the contact.",
+   "incisal": "Cusp tip in line with the centre of the root; two cusp slopes.",
+   "landmarks": [
+    "cusp tip",
+    "cingulum",
+    "lingual ridge",
+    "mesial lingual fossa",
+    "distal lingual fossa"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 26.5,
+    "crown_length": 9.5,
+    "root_length": 17.3,
+    "mesiodistal_at_contact": 7.6,
+    "mesiodistal_at_cervix": 5.2,
+    "buccolingual_at_crest": 8.0,
+    "curvature_cervical_line": 2.5
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant.",
+   "dimensions_range_mm": {
+    "root_length": [
+     11.0,
+     20.5
+    ]
+   }
+  },
+  "root": {
+   "morphology": "Single, conical, compressed laterally with a groove on each side; the longest root of any tooth (Black measured a mean of 17.5 mm)."
+  },
+  "chronology": {
+   "calcification": "4 months",
+   "crown_completed_years": 6.0,
+   "eruption_years": [
+    11,
+    12
+   ],
+   "eruption_mean_years": 11.5,
+   "root_completed_years": 13.5
+  },
+  "variation": [
+   "Cusp tip may lie lingual to the root centre.",
+   "Root may be abnormally crooked or end in a slender, curved apex.",
+   "Lingual surface ranges from strongly ridged to almost smooth."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "37",
+     "note": "length figure from Black's own measurements"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "eruption range from int86255 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "black1897",
+     "locator": "37",
+     "note": "and int86255 3.3"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', introductory paragraph 15"
+    }
+   ],
+   "/crown/dimensions_range_mm": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', 'greatest' and 'least' columns"
+    }
+   ]
+  },
+  "file": "teeth/maxillary-canine.json"
+ },
+ "maxillary-central-incisor": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-central-incisor",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary central incisor",
+   "common": [
+    "upper right 1",
+    "UR1",
+    "tooth 8 (Universal)",
+    "upper left 1",
+    "UL1",
+    "tooth 9 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "maxillary",
+   "tooth_class": "incisor",
+   "position_from_midline": 1,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "11",
+     "universal": "8",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 1,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "21",
+     "universal": "9",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 1,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 0,
+    "note": "No cusps. The incisal ridge shows three mamelons on newly erupted teeth, lost to attrition."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One main canal; a single canal splitting near the apical foramen (Vertucci type V) is reported in about 6% of specimens."
+   }
+  },
+  "crown": {
+   "summary": "Chisel-shaped crown with four axial surfaces and an incisal ridge; the widest mesiodistal crown of any anterior tooth.",
+   "labial": "Convex; trapezoidal, rounded cervically; mesioincisal angle sharper than distoincisal; three labial lobes end in mamelons.",
+   "lingual": "Concave; cingulum in the cervical third, mesial and distal marginal ridges, lingual fossa, developmental grooves from the cingulum.",
+   "mesial": "Triangular, base cervical, apex at the incisal ridge; the cervical line curves incisally more than on any other tooth surface.",
+   "distal": "Similar to the mesial surface but with less cervical curvature; the crown appears thicker at the incisal third.",
+   "incisal": "Incisal ridge centred labiolingually over the root; straight mesiodistally after wear.",
+   "landmarks": [
+    "cingulum",
+    "mesial marginal ridge",
+    "distal marginal ridge",
+    "lingual fossa",
+    "mamelons",
+    "incisal ridge"
+   ],
+   "dimensions_mm": {
+    "crown_length": 10.5,
+    "root_length": 13.0,
+    "mesiodistal_at_contact": 8.5,
+    "mesiodistal_at_cervix": 7.0,
+    "labiolingual_at_crest": 7.0,
+    "labiolingual_at_cervix": 6.0
+   },
+   "cross_check": {
+    "source": "black1897",
+    "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'",
+    "max_abs_difference_mm": 1.0,
+    "fields": {
+     "crown_length": {
+      "library": 10.5,
+      "black1897": 10.0,
+      "difference": 0.5
+     },
+     "root_length": {
+      "library": 13.0,
+      "black1897": 12.0,
+      "difference": 1.0
+     },
+     "mesiodistal_at_contact": {
+      "library": 8.5,
+      "black1897": 9.0,
+      "difference": -0.5
+     },
+     "mesiodistal_at_cervix": {
+      "library": 7.0,
+      "black1897": 6.3,
+      "difference": 0.7
+     },
+     "labiolingual_at_crest": {
+      "library": 7.0,
+      "black1897": 7.0,
+      "difference": 0.0
+     }
+    },
+    "note": "The library value is kept; Black's independent measurement of many teeth is recorded beside it. Differences of about 1 mm are within the spread of tooth size between individuals."
+   }
+  },
+  "root": {
+   "morphology": "Single, cone-shaped with a blunt apex, about 3 mm longer than the crown; nearly round at the neck and flattened on the proximal surfaces."
+  },
+  "chronology": {
+   "calcification": "3-4 months",
+   "crown_completed_years": 4.5,
+   "eruption_years": [
+    7,
+    8
+   ],
+   "eruption_mean_years": 7.25,
+   "root_completed_years": 10.0
+  },
+  "variation": [
+   "Shovel-shaped crown with prominent marginal ridges and a deep lingual fossa, common in East Asian populations.",
+   "Diastema between the central incisors, often with a large labial frenum.",
+   "Talon cusp on the lingual surface; dilaceration of the root; dwarfed root.",
+   "Hutchinson's incisors (notched incisal edges) in congenital syphilis.",
+   "A mesiodens may lie between the roots."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int56461",
+     "locator": "3.4 and 3.5"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "jcm2022",
+     "locator": "4 (maxillary central incisors)"
+    }
+   ],
+   "/crown/summary": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/crown/labial": [
+    {
+     "source": "int56461",
+     "locator": "3.5.2-3.5.3"
+    }
+   ],
+   "/crown/lingual": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/crown/mesial": [
+    {
+     "source": "int56461",
+     "locator": "3.7"
+    }
+   ],
+   "/crown/distal": [
+    {
+     "source": "int56461",
+     "locator": "3.8"
+    }
+   ],
+   "/crown/incisal": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/crown/landmarks": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/crown/dimensions_mm": [
+    {
+     "source": "int56461",
+     "locator": "Table 2"
+    }
+   ],
+   "/root": [
+    {
+     "source": "int56461",
+     "locator": "3.5.2",
+     "note": "dimensions from Table 2; root-crown proportion from text"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int56461",
+     "locator": "Table 1",
+     "note": "eruption mean from int57778 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int56461",
+     "locator": "3.13"
+    }
+   ],
+   "/crown/cross_check": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ]
+  },
+  "file": "teeth/maxillary-central-incisor.json"
+ },
+ "maxillary-first-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-first-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary first molar",
+   "common": [
+    "upper right 6",
+    "UR6",
+    "tooth 3 (Universal)",
+    "upper left 6",
+    "UL6",
+    "tooth 14 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "maxillary",
+   "tooth_class": "molar",
+   "position_from_midline": 6,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "16",
+     "universal": "3",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 6,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "26",
+     "universal": "14",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 6,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 4,
+    "range": [
+     4,
+     5
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "mesiolingual",
+     "distolingual"
+    ],
+    "accessory": [
+     "Carabelli tubercle on the mesiolingual cusp"
+    ]
+   },
+   "roots": {
+    "typical": 3,
+    "range": [
+     3,
+     3
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "lingual (palatal)"
+    ]
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     3,
+     4
+    ],
+    "note": "Three canals; a second mesiobuccal canal is common, with reported prevalence from 64.2% to 90% across studies and populations."
+   }
+  },
+  "crown": {
+   "summary": "The largest and strongest tooth of the maxillary arch; four main cusps plus the Carabelli tubercle on the mesiolingual cusp.",
+   "buccal": "Trapezoidal; buccal groove separates the mesiobuccal and distobuccal cusps and lies roughly equidistant between the line angles.",
+   "lingual": "Carabelli tubercle on the mesiolingual cusp, ranging from a well-developed cusp to pits and grooves.",
+   "mesial": "Shows the large buccolingual dimension and an irregular cervical line curving occlusally.",
+   "distal": "Reverse of the mesial outline.",
+   "occlusal": "Rhomboidal; four fossae (two major, two minor); oblique ridge joining the triangular ridges of the distobuccal and mesiolingual cusps. Cusp size order: mesiolingual > mesiobuccal > distolingual > distobuccal.",
+   "landmarks": [
+    "oblique ridge",
+    "Carabelli tubercle",
+    "central fossa",
+    "mesial triangular fossa",
+    "distal fossa",
+    "central pit"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 20.8,
+    "crown_length": 7.7,
+    "root_length": 13.2,
+    "mesiodistal_at_contact": 10.7,
+    "mesiodistal_at_cervix": 7.5,
+    "buccolingual_at_crest": 11.8,
+    "curvature_cervical_line": 2.2
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant.",
+   "dimensions_range_mm": {
+    "root_length": [
+     10.0,
+     16.0
+    ],
+    "mesiodistal_at_contact": [
+     9.0,
+     12.0
+    ]
+   }
+  },
+  "root": {
+   "morphology": "Three well-separated roots: the lingual root is the largest and diverges boldly; the mesiobuccal root is a little shorter but broader and curves distally; the distobuccal root is the smallest and ends in a slender point."
+  },
+  "chronology": {
+   "calcification": "32 weeks in utero",
+   "crown_completed_years": 4.25,
+   "eruption_years": [
+    6,
+    7
+   ],
+   "eruption_mean_years": 6.25,
+   "root_completed_years": 10.5
+  },
+  "variation": [
+   "Carabelli tubercle present as a cusp, a groove or a pit.",
+   "Second mesiobuccal canal; four-rooted forms reported rarely.",
+   "Root curvature varies; the mesiobuccal root is the most commonly curved."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "4.3.1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "4.3.1"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.3.1",
+     "note": "and grays1918 p.1118"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "jcm2022",
+     "locator": "4 and Table 3"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "4.3.1"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "82-84"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "eruption range from int86255 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int86255",
+     "locator": "4.3.1",
+     "note": "and jcm2022 Table 3"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', introductory paragraph 15"
+    }
+   ],
+   "/crown/dimensions_range_mm": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', 'greatest' and 'least' columns"
+    }
+   ]
+  },
+  "file": "teeth/maxillary-first-molar.json"
+ },
+ "maxillary-first-premolar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-first-premolar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary first premolar",
+   "common": [
+    "upper right 4",
+    "UR4",
+    "first bicuspid",
+    "tooth 5 (Universal)",
+    "upper left 4",
+    "UL4",
+    "tooth 12 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "maxillary",
+   "tooth_class": "premolar",
+   "position_from_midline": 4,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "14",
+     "universal": "5",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 4,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "24",
+     "universal": "12",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 4,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 2,
+    "named": [
+     "buccal",
+     "lingual"
+    ],
+    "note": "Buccal cusp longer and sharper than the lingual."
+   },
+   "roots": {
+    "typical": 2,
+    "range": [
+     1,
+     3
+    ],
+    "named": [
+     "buccal",
+     "lingual"
+    ]
+   },
+   "canals": {
+    "typical": 2,
+    "range": [
+     1,
+     3
+    ],
+    "note": "Two canals are usual; a single canal occurs, and three roots with three canals are occasional. Across studies, single-canal frequency is 54-88.5% and multiple canals 11.5-46%."
+   }
+  },
+  "crown": {
+   "summary": "Two cusps with the buccal longer and sharper; crown compressed mesiodistally; occlusal outline hexagonal.",
+   "buccal": "Trapezoidal; buccal ridge; little curvature at the cervical line.",
+   "lingual": "Outline reverses the buccal outline; lingual cusp smaller than the buccal.",
+   "mesial": "Mesial surface much flattened, with a cervical concavity above the cementoenamel junction.",
+   "distal": "Convex except for a small flat area; the cervical line curvature is less than on the mesial surface.",
+   "occlusal": "Hexagonal; central groove divides the two cusps; mesial and distal pits; few supplemental grooves, so the surface looks smooth.",
+   "landmarks": [
+    "buccal cusp",
+    "lingual cusp",
+    "central groove",
+    "mesial pit",
+    "distal pit",
+    "mesial marginal ridge"
+   ],
+   "dimensions_mm": {
+    "crown_length": 8.5,
+    "root_length": 14.0,
+    "mesiodistal_at_contact": 7.0,
+    "mesiodistal_at_cervix": 5.0,
+    "buccolingual_at_crest": 9.0,
+    "buccolingual_at_cervix": 8.0
+   },
+   "cross_check": {
+    "source": "black1897",
+    "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'",
+    "max_abs_difference_mm": 1.6,
+    "fields": {
+     "crown_length": {
+      "library": 8.5,
+      "black1897": 8.2,
+      "difference": 0.3
+     },
+     "root_length": {
+      "library": 14.0,
+      "black1897": 12.4,
+      "difference": 1.6
+     },
+     "mesiodistal_at_contact": {
+      "library": 7.0,
+      "black1897": 7.2,
+      "difference": -0.2
+     },
+     "mesiodistal_at_cervix": {
+      "library": 5.0,
+      "black1897": 4.9,
+      "difference": 0.1
+     },
+     "buccolingual_at_crest": {
+      "library": 9.0,
+      "black1897": 9.1,
+      "difference": -0.1
+     }
+    },
+    "note": "The library value is kept; Black's independent measurement of many teeth is recorded beside it. Differences of about 1 mm are within the spread of tooth size between individuals."
+   }
+  },
+  "root": {
+   "morphology": "Usually two roots, buccal and lingual; more than half of teeth have the root divided for one- to two-thirds of its length. When single, the root is flattened and deeply grooved; the apex may be bifid. Roots may curve or incline distally in the apical third."
+  },
+  "chronology": {
+   "calcification": "1.5-1.75 years",
+   "crown_completed_years": 7.0,
+   "eruption_years": [
+    10,
+    11
+   ],
+   "eruption_mean_years": 10.25,
+   "root_completed_years": 13.5
+  },
+  "variation": [
+   "Two buccal roots in addition to the lingual root (three roots).",
+   "Roots irregularly curved or distally inclined in the apical third.",
+   "In a Chinese population the commonest form was one root with two canals (58.0%)."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int62386",
+     "locator": "2.1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int62386",
+     "locator": "2.1.5.1"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.2",
+     "note": "and black1897 50"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "jcm2022",
+     "locator": "4 (premolars)",
+     "note": "range figures are population-specific"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int62386",
+     "locator": "2.1",
+     "note": "and int86255 4.2"
+    }
+   ],
+   "/crown/dimensions_mm": [
+    {
+     "source": "int62386",
+     "locator": "Table 2"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "50"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "crown completion cross-checked with int62386 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int86255",
+     "locator": "4.2",
+     "note": "and jcm2022 4"
+    }
+   ],
+   "/crown/cross_check": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ]
+  },
+  "file": "teeth/maxillary-first-premolar.json"
+ },
+ "maxillary-lateral-incisor": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-lateral-incisor",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary lateral incisor",
+   "common": [
+    "upper right 2",
+    "UR2",
+    "tooth 7 (Universal)",
+    "upper left 2",
+    "UL2",
+    "tooth 10 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "maxillary",
+   "tooth_class": "incisor",
+   "position_from_midline": 2,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "12",
+     "universal": "7",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 2,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "22",
+     "universal": "10",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 2,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 0,
+    "note": "No cusps; incisal ridge."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One canal."
+   }
+  },
+  "crown": {
+   "summary": "Smaller than the central incisor in every dimension except root length; the most variable tooth in the arch.",
+   "labial": "Similar to the central but with more accentuated curvature, a rounded incisal ridge and rounded incisal angles.",
+   "lingual": "Prominent cingulum, deep developmental grooves and a more concave lingual fossa than the central.",
+   "mesial": "Resembles the mesial surface of the central incisor.",
+   "distal": "Thicker than the mesial surface; the cervical line sits further cervically.",
+   "incisal": "May resemble the central incisor or a small canine.",
+   "landmarks": [
+    "cingulum",
+    "lingual fossa",
+    "marginal ridges",
+    "incisal ridge"
+   ],
+   "dimensions_mm": {
+    "crown_length": 9.0,
+    "root_length": 13.0,
+    "mesiodistal_at_contact": 6.5,
+    "mesiodistal_at_cervix": 5.0,
+    "labiolingual_at_crest": 6.0,
+    "labiolingual_at_cervix": 5.0
+   },
+   "cross_check": {
+    "source": "black1897",
+    "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'",
+    "max_abs_difference_mm": 0.6,
+    "fields": {
+     "crown_length": {
+      "library": 9.0,
+      "black1897": 8.8,
+      "difference": 0.2
+     },
+     "root_length": {
+      "library": 13.0,
+      "black1897": 13.0,
+      "difference": 0.0
+     },
+     "mesiodistal_at_contact": {
+      "library": 6.5,
+      "black1897": 6.4,
+      "difference": 0.1
+     },
+     "mesiodistal_at_cervix": {
+      "library": 5.0,
+      "black1897": 4.4,
+      "difference": 0.6
+     },
+     "labiolingual_at_crest": {
+      "library": 6.0,
+      "black1897": 6.0,
+      "difference": 0.0
+     }
+    },
+    "note": "The library value is kept; Black's independent measurement of many teeth is recorded beside it. Differences of about 1 mm are within the spread of tooth size between individuals."
+   }
+  },
+  "root": {
+   "morphology": "Single root, frequently with a distal curvature of the apex; cross-section triangular, oval or round."
+  },
+  "chronology": {
+   "calcification": "10-12 months",
+   "crown_completed_years": 5.5,
+   "eruption_years": [
+    8,
+    9
+   ],
+   "eruption_mean_years": 8.25,
+   "root_completed_years": 11.0
+  },
+  "variation": [
+   "Peg-shaped or conical crown.",
+   "Dens invaginatus (dens in dente), most often in this tooth.",
+   "Palatal displacement or impaction."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1",
+     "note": "dimensions from int56461 Table 4"
+    }
+   ],
+   "/root": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int56461",
+     "locator": "Table 3",
+     "note": "eruption mean from int57778 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int86255",
+     "locator": "3.2.1"
+    }
+   ],
+   "/crown/cross_check": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ]
+  },
+  "file": "teeth/maxillary-lateral-incisor.json"
+ },
+ "maxillary-primary-canine": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-primary-canine",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary primary canine",
+   "common": [
+    "upper right C (Palmer)",
+    "tooth C (Universal)",
+    "upper left C (Palmer)",
+    "tooth H (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "maxillary",
+   "tooth_class": "canine",
+   "position_from_midline": 3,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "53",
+     "universal": "C",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 3,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "63",
+     "universal": "H",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 3,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 1,
+    "named": [
+     "single cusp"
+    ]
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One canal."
+   }
+  },
+  "crown": {
+   "summary": "Conical crown with a single cusp; resembles the permanent canine but smaller and more bulbous cervically.",
+   "landmarks": [
+    "cusp tip",
+    "cervical ridge"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 19.0,
+    "crown_length": 6.5,
+    "root_length": 13.5,
+    "mesiodistal_at_contact": 7.0,
+    "mesiodistal_at_cervix": 5.1,
+    "labiolingual_at_crest": 7.0,
+    "labiolingual_at_cervix": 5.5,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth."
+  },
+  "root": {
+   "morphology": "Single, long and slender relative to the crown."
+  },
+  "chronology": {
+   "calcification": "17 weeks in utero",
+   "crown_completed_months": 9,
+   "eruption_months": [
+    16,
+    22
+   ],
+   "eruption_mean_months": 19,
+   "root_completed_years": 3.25,
+   "shedding_years": [
+    10,
+    12
+   ]
+  },
+  "variation": [
+   "Crown and root form follow the permanent canine's."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.3"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "2.1",
+     "note": "group traits applied to this tooth"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "128-130"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int85894",
+     "locator": "1"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ]
+  },
+  "gaps": [
+   "Crown morphology for this primary type is described at dentition-group level; a type-specific description is not yet sourced."
+  ],
+  "file": "teeth/maxillary-primary-canine.json"
+ },
+ "maxillary-primary-central-incisor": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-primary-central-incisor",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary primary central incisor",
+   "common": [
+    "upper right A (Palmer)",
+    "tooth E (Universal)",
+    "upper left A (Palmer)",
+    "tooth F (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "maxillary",
+   "tooth_class": "incisor",
+   "position_from_midline": 1,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "51",
+     "universal": "E",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 1,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "61",
+     "universal": "F",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 1,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 0,
+    "note": "No cusps; incisal ridge."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One canal."
+   }
+  },
+  "crown": {
+   "summary": "Resembles the permanent maxillary central incisor but smaller, with a more prominent cervical ridge and a crown that is wide mesiodistally relative to its height.",
+   "landmarks": [
+    "cervical ridge",
+    "cingulum"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 16.0,
+    "crown_length": 6.0,
+    "root_length": 10.0,
+    "mesiodistal_at_contact": 6.5,
+    "mesiodistal_at_cervix": 4.5,
+    "labiolingual_at_crest": 5.0,
+    "labiolingual_at_cervix": 4.0,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth."
+  },
+  "root": {
+   "morphology": "Single, long and slender, resorbed from the apex before exfoliation."
+  },
+  "chronology": {
+   "calcification": "14 weeks in utero",
+   "crown_completed_months": 1.5,
+   "eruption_months": [
+    8,
+    12
+   ],
+   "eruption_mean_months": 10,
+   "root_completed_years": 1.5,
+   "shedding_years": [
+    6,
+    7
+   ]
+  },
+  "variation": [
+   "Neonatal teeth and pre-eruptive eruption occur rarely."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "2.1",
+     "note": "group traits applied to this tooth"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "128-130"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int85894",
+     "locator": "1"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ]
+  },
+  "gaps": [
+   "Crown morphology for this primary type is described at dentition-group level; a type-specific description is not yet sourced."
+  ],
+  "file": "teeth/maxillary-primary-central-incisor.json"
+ },
+ "maxillary-primary-first-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-primary-first-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary primary first molar",
+   "common": [
+    "upper right D (Palmer)",
+    "tooth B (Universal)",
+    "upper left D (Palmer)",
+    "tooth I (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "maxillary",
+   "tooth_class": "molar",
+   "position_from_midline": 4,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "54",
+     "universal": "B",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 4,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "64",
+     "universal": "I",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 4,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 3,
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "lingual"
+    ],
+    "note": "No permanent counterpart; three lobes divided by three grooves."
+   },
+   "roots": {
+    "typical": 3,
+    "range": [
+     2,
+     3
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "palatal"
+    ],
+    "note": "Three roots are typical; the distobuccal and palatal roots are frequently fused, giving a two-root variant in 60-77% of first primary molars."
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     2,
+     3
+    ],
+    "note": "Three canals are typical. Vertucci type I in the mesiobuccal root (88.9-93.1% of roots), distobuccal (95.65-100%) and palatal (100%)."
+   }
+  },
+  "crown": {
+   "summary": "No permanent counterpart. Occlusal outline irregularly quadrangular with the buccal margin longest; three cusps and three grooves; buccal and lingual surfaces incline strongly toward the occlusal surface.",
+   "landmarks": [
+    "three cusps",
+    "buccal groove",
+    "mesial groove",
+    "distal groove",
+    "central fossa"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 15.2,
+    "crown_length": 5.1,
+    "root_length": 10.0,
+    "mesiodistal_at_contact": 7.3,
+    "mesiodistal_at_cervix": 5.2,
+    "labiolingual_at_crest": 8.5,
+    "labiolingual_at_cervix": 6.9,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth.",
+   "morphology_verified": {
+    "source": "black1897",
+    "locator": "pp. 98-101, paras. 134-135",
+    "verified_against": "Wellcome Collection b28101844, printed pages 98-101",
+    "occlusal_outline": "irregularly quadrangular, buccal marginal line longest; mesio-buccal angle acute, mesio-lingual obtuse, both distal angles near right angles",
+    "cusps": "three: mesio-buccal, disto-buccal, lingual",
+    "grooves": "three: mesial and distal run in a deep sulcus and separate the lingual from the buccal lobes, meeting in a pit in the central fossa; the buccal groove rises from that pit and crosses the buccal marginal ridge",
+    "surfaces": "buccal and lingual surfaces both incline strongly toward the occlusal surface",
+    "note": "no permanent counterpart; the three-lobe, three-groove pattern is stated per type"
+   }
+  },
+  "root": {
+   "morphology": "Roots follow the maxillary molar pattern but are smaller and more divergent than the permanent molars'.",
+   "lengths_mm": {
+    "mesiobuccal": [
+     7.9,
+     8.1
+    ],
+    "distobuccal": [
+     6.7,
+     7.3
+    ],
+    "palatal": [
+     5.9,
+     7.7
+    ]
+   },
+   "canal_angulation_deg": {
+    "mesiobuccal": 18.66,
+    "distobuccal": 15.4,
+    "palatal": 12.29
+   },
+   "resorption": "Root resorption begins on the surfaces closest to the developing permanent tooth: the lingual surface of single-rooted teeth and the internal surfaces of the inter-root zone at the furcation in primary molars."
+  },
+  "chronology": {
+   "calcification": "15 weeks in utero",
+   "crown_completed_months": 6,
+   "eruption_months": [
+    13,
+    19
+   ],
+   "eruption_mean_months": 16,
+   "root_completed_years": 2.5,
+   "shedding_years": [
+    9,
+    11
+   ]
+  },
+  "variation": [
+   "Root form follows the permanent maxillary molar pattern."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118",
+     "note": "and black1897 134-135"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "pmc8600206",
+     "locator": "Background"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "black1897",
+     "locator": "134-135",
+     "note": "and grays1918 p.1118"
+    }
+   ],
+   "/root": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "pmc8600206",
+     "locator": "Background"
+    }
+   ],
+   "/root/lengths_mm": [
+    {
+     "source": "pmc8600206",
+     "locator": "Background (pooled across 13 studies, 951 primary maxillary molars)"
+    }
+   ],
+   "/root/canal_angulation_deg": [
+    {
+     "source": "pmc8600206",
+     "locator": "Background, root angulations"
+    }
+   ],
+   "/root/resorption": [
+    {
+     "source": "pmc11797784",
+     "locator": "Introduction"
+    }
+   ]
+  },
+  "gaps": [
+   "Canal count for this tooth type is not yet sourced."
+  ],
+  "file": "teeth/maxillary-primary-first-molar.json"
+ },
+ "maxillary-primary-lateral-incisor": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-primary-lateral-incisor",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary primary lateral incisor",
+   "common": [
+    "upper right B (Palmer)",
+    "tooth D (Universal)",
+    "upper left B (Palmer)",
+    "tooth G (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "maxillary",
+   "tooth_class": "incisor",
+   "position_from_midline": 2,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "52",
+     "universal": "D",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 2,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "62",
+     "universal": "G",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 2,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 0,
+    "note": "No cusps; incisal ridge."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     1
+    ],
+    "note": "One canal."
+   }
+  },
+  "crown": {
+   "summary": "Resembles the permanent maxillary lateral incisor, smaller, with a prominent cervical ridge.",
+   "landmarks": [
+    "cervical ridge",
+    "cingulum"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 15.8,
+    "crown_length": 5.6,
+    "root_length": 11.4,
+    "mesiodistal_at_contact": 5.1,
+    "mesiodistal_at_cervix": 3.7,
+    "labiolingual_at_crest": 4.8,
+    "labiolingual_at_cervix": 3.7,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth."
+  },
+  "root": {
+   "morphology": "Single, long and slender, resorbed before exfoliation."
+  },
+  "chronology": {
+   "calcification": "16 weeks in utero",
+   "crown_completed_months": 2.5,
+   "eruption_months": [
+    9,
+    13
+   ],
+   "eruption_mean_months": 11,
+   "root_completed_years": 2.0,
+   "shedding_years": [
+    7,
+    8
+   ]
+  },
+  "variation": [
+   "Crown form varies with the permanent lateral incisor's."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "3.1"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "2.1",
+     "note": "group traits applied to this tooth"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "128-130"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int85894",
+     "locator": "1"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ]
+  },
+  "gaps": [
+   "Crown morphology for this primary type is described at dentition-group level; a type-specific description is not yet sourced."
+  ],
+  "file": "teeth/maxillary-primary-lateral-incisor.json"
+ },
+ "maxillary-primary-second-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-primary-second-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary primary second molar",
+   "common": [
+    "upper right E (Palmer)",
+    "tooth A (Universal)",
+    "upper left E (Palmer)",
+    "tooth J (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "primary",
+   "arch": "maxillary",
+   "tooth_class": "molar",
+   "position_from_midline": 5,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "55",
+     "universal": "A",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 5,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "65",
+     "universal": "J",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 5,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 4,
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "mesiolingual",
+     "distolingual"
+    ]
+   },
+   "roots": {
+    "typical": 3,
+    "range": [
+     2,
+     3
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "palatal"
+    ],
+    "note": "Three roots are typical; a two-root variant with distobuccal-palatal fusion occurs in about 22.5% of second primary molars."
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     2,
+     3
+    ],
+    "note": "Three canals are typical; the mesiobuccal root is type I in about 90% and type IV in about 10%."
+   }
+  },
+  "crown": {
+   "summary": "Form and lobation like the permanent maxillary first molar; four cusps; the largest of the deciduous teeth.",
+   "landmarks": [
+    "four cusps",
+    "oblique ridge"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 17.5,
+    "crown_length": 5.7,
+    "root_length": 11.7,
+    "mesiodistal_at_contact": 8.2,
+    "mesiodistal_at_cervix": 6.4,
+    "labiolingual_at_crest": 10.0,
+    "labiolingual_at_cervix": 8.3,
+    "curvature_cervical_line": null
+   },
+   "measurement_basis": "Averages only, from Black's table of the deciduous teeth, in millimetres. Black gives no greatest or least for the deciduous set.",
+   "curvature_note": "Cervical line curvature is null for primary teeth: Black 1897 gives it for the permanent teeth but not in the deciduous chapter (pp. 94-105), and no other source in this library measures it for the primary dentition. It is not inherited from a permanent tooth."
+  },
+  "root": {
+   "morphology": "Roots follow the maxillary molar pattern but are smaller and more divergent.",
+   "lengths_mm": {
+    "mesiobuccal": [
+     7.2,
+     8.5
+    ],
+    "distobuccal": [
+     6.5,
+     8.1
+    ],
+    "palatal": [
+     7.4,
+     9.9
+    ]
+   },
+   "canal_angulation_deg": {
+    "mesiobuccal": 10.71,
+    "distobuccal": 8.78,
+    "palatal": 16.14
+   },
+   "resorption": "Root resorption begins on the surfaces closest to the developing permanent tooth: the lingual surface of single-rooted teeth and the internal surfaces of the inter-root zone at the furcation in primary molars."
+  },
+  "chronology": {
+   "calcification": "19 weeks in utero",
+   "crown_completed_months": 11,
+   "eruption_months": [
+    25,
+    33
+   ],
+   "eruption_mean_months": 29,
+   "root_completed_years": 3.0,
+   "shedding_years": [
+    10,
+    12
+   ]
+  },
+  "variation": [
+   "Resembles the permanent first molar, so the two are easily confused on radiographs."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int85894",
+     "locator": "Table 1"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118",
+     "note": "and black1897 129"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "pmc8600206",
+     "locator": "Background"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "black1897",
+     "locator": "p. 18 (table of measurements of the deciduous teeth)",
+     "note": "page read from the Wellcome Collection copy, b28101844, printed page 18; corrected 18 Dec 2026 from p. 134-135, which is the Arrangement of the Teeth chapter and carries no dimensions"
+    }
+   ],
+   "/root": [
+    {
+     "source": "grays1918",
+     "locator": "p.1118"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 1",
+     "note": "eruption and shedding ranges from int85894 Table 1"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "black1897",
+     "locator": "129"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/labiolingual_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.18, 'Measurements of the Deciduous Teeth', introductory paragraph 15"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "pmc8600206",
+     "locator": "Background"
+    }
+   ],
+   "/root/lengths_mm": [
+    {
+     "source": "pmc8600206",
+     "locator": "Background (pooled across 13 studies, 951 primary maxillary molars)"
+    }
+   ],
+   "/root/canal_angulation_deg": [
+    {
+     "source": "pmc8600206",
+     "locator": "Background, root angulations"
+    }
+   ],
+   "/root/resorption": [
+    {
+     "source": "pmc11797784",
+     "locator": "Introduction"
+    }
+   ]
+  },
+  "gaps": [
+   "Canal count for this tooth type is not yet sourced."
+  ],
+  "file": "teeth/maxillary-primary-second-molar.json"
+ },
+ "maxillary-second-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-second-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary second molar",
+   "common": [
+    "upper right 7",
+    "UR7",
+    "tooth 2 (Universal)",
+    "upper left 7",
+    "UL7",
+    "tooth 15 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "maxillary",
+   "tooth_class": "molar",
+   "position_from_midline": 7,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "17",
+     "universal": "2",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 7,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "27",
+     "universal": "15",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 7,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 4,
+    "range": [
+     3,
+     4
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "mesiolingual",
+     "distolingual"
+    ],
+    "note": "Distobuccal and distolingual cusps smaller than on the first molar; no fifth cusp."
+   },
+   "roots": {
+    "typical": 3,
+    "range": [
+     1,
+     3
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "lingual"
+    ]
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     3,
+     4
+    ],
+    "note": "Three canals usually; a second mesiobuccal canal is less common than in the first molar (about 33.5% in one population, up to 75% in another)."
+   }
+  },
+  "crown": {
+   "summary": "Supplements the first molar; crown about 0.5 mm shorter cervico-occlusally with similar buccolingual dimension, and smaller distal cusps.",
+   "buccal": "Slightly shorter and narrower mesiodistally than the first molar; the mesiobuccal root apex lies on the same line as the buccal groove.",
+   "lingual": "Distolingual cusp smaller; no fifth cusp; the distobuccal cusp may be seen through the sulcus between the lingual cusps.",
+   "mesial": "Buccolingual dimension similar to the first molar, crown height smaller; roots stay within the crown outline.",
+   "distal": "More of the mesiobuccal cusp is visible because the distobuccal cusp is smaller.",
+   "occlusal": "Rhomboidal with smaller acute and larger obtuse angles than the first molar; more supplemental grooves and pits.",
+   "landmarks": [
+    "oblique ridge",
+    "central fossa",
+    "supplemental grooves"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 20.0,
+    "crown_length": 7.2,
+    "root_length": 13.0,
+    "mesiodistal_at_contact": 9.2,
+    "mesiodistal_at_cervix": 6.7,
+    "buccolingual_at_crest": 11.5,
+    "curvature_cervical_line": 1.6
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant.",
+   "dimensions_range_mm": {
+    "root_length": [
+     9.0,
+     17.0
+    ],
+    "mesiodistal_at_contact": [
+     7.0,
+     11.0
+    ]
+   }
+  },
+  "root": {
+   "morphology": "Three roots, the same in number and general form as the first molar but spreading less and curving more distally; the root may be single with division marked by grooves, or two roots may be joined."
+  },
+  "chronology": {
+   "calcification": "2-2.25 years",
+   "crown_completed_years": 7.75,
+   "eruption_years": [
+    12,
+    13
+   ],
+   "eruption_mean_years": 12.5,
+   "root_completed_years": 15.75
+  },
+  "variation": [
+   "Fused or single roots.",
+   "Joined lingual and mesiobuccal roots are the commonest fusion.",
+   "Roots curved distally."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "4.3.2"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "4.3.2"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.3.2"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "4.3.2",
+     "note": "and jcm2022 4"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "4.3.2"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "90"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "eruption range from int86255 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "black1897",
+     "locator": "90"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', introductory paragraph 15"
+    }
+   ],
+   "/crown/dimensions_range_mm": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', 'greatest' and 'least' columns"
+    }
+   ]
+  },
+  "file": "teeth/maxillary-second-molar.json"
+ },
+ "maxillary-second-premolar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-second-premolar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary second premolar",
+   "common": [
+    "upper right 5",
+    "UR5",
+    "second bicuspid",
+    "tooth 4 (Universal)",
+    "upper left 5",
+    "UL5",
+    "tooth 13 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "maxillary",
+   "tooth_class": "premolar",
+   "position_from_midline": 5,
+   "succedaneous": true
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "15",
+     "universal": "4",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 5,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "25",
+     "universal": "13",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 5,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 2,
+    "named": [
+     "buccal",
+     "lingual"
+    ],
+    "note": "Cusps nearly equal in height and less sharp than on the first premolar."
+   },
+   "roots": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "named": [
+     "single root"
+    ]
+   },
+   "canals": {
+    "typical": 1,
+    "range": [
+     1,
+     2
+    ],
+    "note": "Most have one canal; two roots with two canals, or one root with two canals, occur."
+   }
+  },
+  "crown": {
+   "summary": "More rounded and less angular than the first premolar; cusps of nearly equal height; occlusal outline ovoid.",
+   "buccal": "Buccal ridge less prominent; crown and root thicker at the cervical area.",
+   "lingual": "Trapezoidal and nearly symmetrical because the cusps are almost the same length.",
+   "mesial": "Buccal and lingual cusps nearly equal in height; marginal ridge not crossed by a groove; surface evenly convex.",
+   "distal": "Similar to the first premolar.",
+   "occlusal": "Ovoid rather than hexagonal; little lingual convergence; central groove placed more lingually, so the buccal cusp appears larger.",
+   "landmarks": [
+    "buccal cusp",
+    "lingual cusp",
+    "central groove"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 21.5,
+    "crown_length": 7.5,
+    "root_length": 14.0,
+    "mesiodistal_at_contact": 6.8,
+    "mesiodistal_at_cervix": 5.3,
+    "buccolingual_at_crest": 8.8,
+    "curvature_cervical_line": 0.8
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant."
+  },
+  "root": {
+   "morphology": "Usually single, longer than the first premolar's root but rarely divided; flattened from neck to apex, often grooved on the mesial side in the apical third."
+  },
+  "chronology": {
+   "calcification": "2-2.25 years",
+   "crown_completed_years": 7.75,
+   "eruption_years": [
+    10,
+    12
+   ],
+   "eruption_mean_years": 11.0,
+   "root_completed_years": 14.5
+  },
+  "variation": [
+   "Two roots with two canals, or one root with two canals.",
+   "All teeth had a single root in one micro-CT study, with variable canal configuration."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int62386",
+     "locator": "2.2"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int62386",
+     "locator": "2.2"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.2"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "4.2",
+     "note": "and jcm2022 Table 3"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int62386",
+     "locator": "2.2",
+     "note": "and int86255 4.2"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "53"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2",
+     "note": "eruption range from int86255 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "int86255",
+     "locator": "4.2",
+     "note": "and jcm2022 Table 3"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', introductory paragraph 15"
+    }
+   ]
+  },
+  "file": "teeth/maxillary-second-premolar.json"
+ },
+ "maxillary-third-molar": {
+  "schema": "tooth-type/0.1",
+  "schema_version": "0.2.0",
+  "id": "type.maxillary-third-molar",
+  "library": "dental-anatomy-library",
+  "names": {
+   "preferred": "Maxillary third molar",
+   "common": [
+    "upper right 8",
+    "UR8",
+    "wisdom tooth",
+    "tooth 1 (Universal)",
+    "upper left 8",
+    "UL8",
+    "tooth 16 (Universal)"
+   ]
+  },
+  "classification": {
+   "dentition": "permanent",
+   "arch": "maxillary",
+   "tooth_class": "molar",
+   "position_from_midline": 8,
+   "succedaneous": false
+  },
+  "identifiers": {
+   "by_side": {
+    "right": {
+     "fdi": "18",
+     "universal": "1",
+     "palmer": {
+      "quadrant": "upper-right",
+      "position": 8,
+      "quadrant_glyph": "┘"
+     }
+    },
+    "left": {
+     "fdi": "28",
+     "universal": "16",
+     "palmer": {
+      "quadrant": "upper-left",
+      "position": 8,
+      "quadrant_glyph": "└"
+     }
+    }
+   },
+   "note": "FDI and Universal numbers differ between sides; Palmer uses the same position number with a different quadrant glyph. Use by_side for charting and the type id for morphology lookups."
+  },
+  "counts": {
+   "cusps": {
+    "typical": 3,
+    "range": [
+     3,
+     5
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "lingual"
+    ],
+    "note": "Heart-shaped occlusal outline with three functional cusps in the usual form."
+   },
+   "roots": {
+    "typical": 3,
+    "range": [
+     1,
+     5
+    ],
+    "named": [
+     "mesiobuccal",
+     "distobuccal",
+     "lingual"
+    ]
+   },
+   "canals": {
+    "typical": 3,
+    "range": [
+     1,
+     6
+    ],
+    "note": "One to six canals; one- to three-rooted forms are the most frequent."
+   }
+  },
+  "crown": {
+   "summary": "The most variable tooth in the mouth in size, contour and position; often heart-shaped occlusally with three functional cusps.",
+   "buccal": "Crown shorter cervico-occlusally and narrower mesiodistally than the second molar.",
+   "lingual": "May have a single large lingual cusp and no lingual groove.",
+   "mesial": "Roots often fused with a bifurcation in the apical third; root short relative to crown length.",
+   "distal": "More of the occlusal surface is visible than on the second molar because of the greater occlusal angulation.",
+   "occlusal": "Heart-shaped; two buccal cusps and one lingual; many accidental grooves unless worn.",
+   "landmarks": [
+    "occlusal outline",
+    "fused roots"
+   ],
+   "dimensions_mm": {
+    "length_over_all": 17.1,
+    "crown_length": 6.3,
+    "root_length": 11.4,
+    "mesiodistal_at_contact": 8.6,
+    "mesiodistal_at_cervix": 6.1,
+    "buccolingual_at_crest": 10.6,
+    "curvature_cervical_line": 0.7
+   },
+   "measurement_basis": "Means of many teeth measured by Black, in millimetres (25.4 mm to the inch). Black's sample is late-19th-century European and North American material; treat the figures as a reference size, not a universal constant.",
+   "dimensions_range_mm": {
+    "root_length": [
+     8.0,
+     15.0
+    ],
+    "mesiodistal_at_contact": [
+     7.0,
+     12.0
+    ]
+   }
+  },
+  "root": {
+   "morphology": "One to five roots, smaller and less widely separated than on the first and second molars; often a single root with the three divisions marked by grooves; roots short relative to the crown."
+  },
+  "chronology": {
+   "calcification": "8-9 years",
+   "crown_completed_years": null,
+   "eruption_years": [
+    17,
+    21
+   ],
+   "eruption_mean_years": null,
+   "root_completed_years": null
+  },
+  "variation": [
+   "One to five roots and one to six canals.",
+   "Four to eight root divisions are sometimes met.",
+   "Crown form ranges from a small peg to a large five-cusped tooth."
+  ],
+  "provenance": {
+   "/names": [
+    {
+     "source": "int86255",
+     "locator": "4.3.3"
+    }
+   ],
+   "/identifiers": [
+    {
+     "source": "notation",
+     "locator": "Universal and Palmer tables"
+    },
+    {
+     "source": "int86255",
+     "locator": "Table 2 (FDI quadrant numbering)"
+    }
+   ],
+   "/counts/cusps": [
+    {
+     "source": "int86255",
+     "locator": "4.3.3"
+    }
+   ],
+   "/counts/roots": [
+    {
+     "source": "int86255",
+     "locator": "4.3.3",
+     "note": "and black1897 94"
+    }
+   ],
+   "/counts/canals": [
+    {
+     "source": "int86255",
+     "locator": "4.3.3"
+    }
+   ],
+   "/crown": [
+    {
+     "source": "int86255",
+     "locator": "4.3.3"
+    }
+   ],
+   "/root": [
+    {
+     "source": "black1897",
+     "locator": "94"
+    }
+   ],
+   "/chronology": [
+    {
+     "source": "int57778",
+     "locator": "Table 2 (calcification only)",
+     "note": "eruption range from int86255 Table 2"
+    }
+   ],
+   "/variation": [
+    {
+     "source": "black1897",
+     "locator": "94",
+     "note": "and int86255 4.3.3"
+    }
+   ],
+   "/crown/dimensions_mm/length_over_all": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/crown_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/root_length": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_contact": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/mesiodistal_at_cervix": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/buccolingual_at_crest": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/dimensions_mm/curvature_cervical_line": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth'"
+    }
+   ],
+   "/crown/measurement_basis": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', introductory paragraph 15"
+    }
+   ],
+   "/crown/dimensions_range_mm": [
+    {
+     "source": "black1897",
+     "locator": "p.16, 'Measurements of the Teeth, Upper Teeth', 'greatest' and 'least' columns"
+    }
+   ]
+  },
+  "file": "teeth/maxillary-third-molar.json"
+ }
+}

@@ -94,3 +94,27 @@ def gallery(lang, version, inspector=True, skip=()):
       <p class="status" role="status" aria-live="polite"></p>
       <a class="textlink fine" data-model-credit hidden></a>
     </section>'''
+
+
+# The library browser: the same component on every page that offers it, with the
+# page's own heading. A dental page opens on the teeth; a page about bones opens
+# on every region.
+LIBRARY_COPY = {
+    'en': ('The anatomy library', 'Every structure the library ships: its id, its region, the measured size of its mesh, and the mesh itself. Search a name, an id or an FDI number.'),
+    'ar': ('مكتبة التشريح', 'كل تركيب في المكتبة: معرّفه، ومنطقته، ومقاس مجسمه المقاس، والمجسم نفسه. ابحث بالاسم أو المعرّف أو رقم FDI.'),
+    'de': ('Die Anatomiebibliothek', 'Jede Struktur der Bibliothek: ihre Id, ihre Region, die gemessene Größe ihres Netzes und das Netz selbst. Suche nach Name, Id oder FDI-Nummer.'),
+    'es': ('La biblioteca de anatomía', 'Cada estructura de la biblioteca: su id, su región, el tamaño medido de su malla y la malla misma. Busca por nombre, id o número FDI.'),
+    'fr': ('La bibliothèque d’anatomie', 'Chaque structure de la bibliothèque : son id, sa région, la taille mesurée de son maillage et le maillage lui-même. Cherchez par nom, id ou numéro FDI.'),
+    'ru': ('Библиотека анатомии', 'Каждая структура библиотеки: её id, область, измеренный размер сетки и сама сетка. Ищите по названию, id или номеру FDI.'),
+    'hi': ('शरीर रचना लाइब्रेरी', 'लाइब्रेरी की हर संरचना: उसका id, क्षेत्र, मेश का मापा गया आकार और मेश स्वयं। नाम, id या FDI संख्या से खोजें।'),
+    'zh-hans': ('解剖库', '库中的每一个结构：它的 id、所属区域、网格的实测尺寸以及网格本身。可按名称、id 或 FDI 编号搜索。'),
+}
+
+
+def library_panel(lang, default_region=''):
+    title, lede = (escape(x) for x in LIBRARY_COPY[lang])
+    return (f'<section class="tool atlas-library" data-anatomy-library '
+            f'data-default-region="{escape(default_region)}" aria-labelledby="atlas-library-h">\n'
+            f'  <h2 id="atlas-library-h">{title}</h2>\n'
+            f'  <p class="sub">{lede}</p>\n'
+            f'</section>')

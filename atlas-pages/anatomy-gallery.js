@@ -47,7 +47,7 @@ export function parseStaticOBJ(raw) {
   return buffer;
 }
 
-function initRenderer(canvas) {
+export function initRenderer(canvas) {
   const gl = canvas.getContext('webgl', {alpha: true, antialias: true});
   if (!gl) throw Error('WebGL unavailable');
   const compile = (type, source) => {

@@ -1,0 +1,286 @@
+{
+ "mandibular-central-incisor": {
+  "type": "mandibular-central-incisor",
+  "name_en": "central incisor",
+  "canals": [
+   {
+    "name": "single",
+    "length_mm": 12.64,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "mandibular-lateral-incisor": {
+  "type": "mandibular-lateral-incisor",
+  "name_en": "lateral incisor",
+  "canals": [
+   {
+    "name": "single",
+    "length_mm": 14.08,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "mandibular-canine": {
+  "type": "mandibular-canine",
+  "name_en": "canine",
+  "canals": [
+   {
+    "name": "single",
+    "length_mm": 15.47,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "mandibular-first-premolar": {
+  "type": "mandibular-first-premolar",
+  "name_en": "first premolar",
+  "canals": [
+   {
+    "name": "single",
+    "length_mm": 14.38,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "mandibular-second-premolar": {
+  "type": "mandibular-second-premolar",
+  "name_en": "second premolar",
+  "canals": [
+   {
+    "name": "single",
+    "length_mm": 14.41,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "mandibular-first-molar": {
+  "type": "mandibular-first-molar",
+  "name_en": "first molar",
+  "canals": [
+   {
+    "name": "mesiobuccal",
+    "length_mm": 12.04,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "mesiolingual",
+    "length_mm": 12.03,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "distal",
+    "length_mm": 14.03,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "mandibular-second-molar": {
+  "type": "mandibular-second-molar",
+  "name_en": "second molar",
+  "canals": [
+   {
+    "name": "mesiobuccal",
+    "length_mm": 13.17,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "mesiolingual",
+    "length_mm": 13.01,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "distal",
+    "length_mm": 14.1,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "maxillary-central-incisor": {
+  "type": "maxillary-central-incisor",
+  "name_en": "central incisor",
+  "canals": [
+   {
+    "name": "single",
+    "length_mm": 12.84,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "maxillary-lateral-incisor": {
+  "type": "maxillary-lateral-incisor",
+  "name_en": "lateral incisor",
+  "canals": [
+   {
+    "name": "single",
+    "length_mm": 12.03,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "maxillary-canine": {
+  "type": "maxillary-canine",
+  "name_en": "canine",
+  "canals": [
+   {
+    "name": "single",
+    "length_mm": 16.33,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "maxillary-first-premolar": {
+  "type": "maxillary-first-premolar",
+  "name_en": "first premolar",
+  "canals": [
+   {
+    "name": "buccal",
+    "length_mm": 12.83,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "palatal",
+    "length_mm": 13.18,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "maxillary-second-premolar": {
+  "type": "maxillary-second-premolar",
+  "name_en": "second premolar",
+  "canals": [
+   {
+    "name": "buccal",
+    "length_mm": 12.76,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "palatal",
+    "length_mm": 12.92,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "maxillary-first-molar": {
+  "type": "maxillary-first-molar",
+  "name_en": "first molar",
+  "canals": [
+   {
+    "name": "mesiobuccal",
+    "length_mm": 12.37,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "distobuccal",
+    "length_mm": 12.8,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "palatal",
+    "length_mm": 12.22,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ },
+ "maxillary-second-molar": {
+  "type": "maxillary-second-molar",
+  "name_en": "second molar",
+  "canals": [
+   {
+    "name": "mesiobuccal",
+    "length_mm": 12.14,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "distobuccal",
+    "length_mm": 12.14,
+    "curvature_deg": null,
+    "taper": null
+   },
+   {
+    "name": "palatal",
+    "length_mm": 12.62,
+    "curvature_deg": null,
+    "taper": null
+   }
+  ],
+  "canal_count_source": "measured: type record counts.canals.typical",
+  "length_source": "measured: type record crown.dimensions_mm.root_length",
+  "curvature_source": "null: no measured angulation in the record for this type",
+  "taper_source": "null: nominal, not measured"
+ }
+}
