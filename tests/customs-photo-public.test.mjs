@@ -29,7 +29,10 @@ for(const [r,status,error]of tests){const q=await api({request:r,env:{}});assert
 assert.equal(calls.length,1);
 assert.deepEqual((await req(jpeg,{}, {result:{ok:false,cause:'quota_exhausted',reason:'upstream private error'}})).slice(0,2),[429,{ok:false,error:'quota_exhausted'}]);
 assert.deepEqual((await req(jpeg,{}, {result:{ok:false,cause:'not_a_product',reason:'private'}})).slice(0,2),[422,{ok:false,error:'not_a_product'}]);
-assert.deepEqual((await req(jpeg,{}, {result:{ok:false,cause:'terms_required',reason:'private'}})).slice(0,2),[503,{ok:false,error:'unavailable'}]);
+// terms_required is one of the causes the route stopped collapsing: the page and a probe
+// both need to tell 'the Space wants terms accepted' apart from a passing outage. The
+// status is still 503, because nothing about it is the caller's fault, but the cause is named.
+assert.deepEqual((await req(jpeg,{}, {result:{ok:false,cause:'terms_required',reason:'private'}})).slice(0,2),[503,{ok:false,error:'terms_required'}]);
 assert.deepEqual((await req(jpeg,{}, {result:{ok:true,description:'x'.repeat(601)}})).slice(0,2),[503,{ok:false,error:'unavailable'}]);
 console.log('API: 13 fingerprinted isolation, guard and failure assertions passed');
 function fake(locale){
