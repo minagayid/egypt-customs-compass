@@ -1687,6 +1687,11 @@
         el.state.setAttribute('data-state', 'ok');
       }
       if (el.again) el.again.hidden = true;
+      /* The line above the figure says "illustrative schematic", and it describes
+         the drawing that the picture has just replaced. Left there, it labels a
+         photograph as a schematic. */
+      var before = item.fig.previousElementSibling;
+      if (before && before.className === 'cc-note') before.hidden = true;
       item.fig.setAttribute('data-ready', '1');
     }
     function fail(item, note) {
