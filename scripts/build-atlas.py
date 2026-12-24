@@ -56,6 +56,25 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=0, s-maxage=0, must-revalidate
 
+# Agent discovery (RFC 8288): the homepage names the machine-readable documents that
+# answer beside it, so a client that asks as an agent is told where the API and the
+# skills index are instead of having to guess a path. Every target here exists: the
+# catalog, the OpenAPI description it points at, and the skills index are served by
+# the bundle root by scripts/build-well-known.py. The relations are the registered ones - api-catalog
+# (RFC 9727), service-desc (RFC 8631) and describedby - and nothing is advertised that
+# would 404. The sitemap already lives in robots.txt, so it is not repeated here.
+/
+  Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </.well-known/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json;version=3.1", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"
+
+# The catalog's media type is the one RFC 9727 names, and no filename can imply it:
+# without this rule Pages answers an extensionless file as application/octet-stream,
+# which a client asking for a linkset is right to refuse. The skills files need no
+# rule - Pages serves a .md as text/markdown; charset=utf-8, which is what the index
+# says they are.
+/.well-known/api-catalog
+  Content-Type: application/linkset+json
+  Access-Control-Allow-Origin: *
+
 # The emergency panel asks for a location only when the person presses "find the
 # nearest emergency department", and geolocation is closed for the whole site by
 # the rule above, so this path opens it for itself and nothing else.
@@ -162,6 +181,7 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 """
 
 REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
+
 # Project pages (English) now live at the top level.
 /projects/innovator/   /innovator/   301
 /projects/genopedia/   /genopedia/   301
@@ -225,11 +245,40 @@ for _path in RETIRED:
 REDIRECTS = REDIRECTS + '\n'.join(_retire) + '\n'
 
 
-ROBOTS = """# atlasworkbench.pages.dev
+ROBOTS = """# atlasworkbench.pages.dev - crawl rules for the Atlas Workbench hub.
+#
+# The public pages are published to be read, quoted and linked. /hub/ and /brief/ are
+# working pages, not published ones, and are closed to every crawler.
+#
+# Content Signals state the same preference in machine-readable form: index it and
+# answer with it, do not train a model on it. The line is repeated in each group
+# because a crawler reads only the group that matches it.
+
 User-agent: *
 Allow: /
 Disallow: /hub/
 Disallow: /brief/
+Content-Signal: ai-train=no, search=yes, ai-input=yes
+
+# Search crawlers: these index a page and answer with a link back to it.
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Googlebot
+User-agent: Bingbot
+Allow: /
+Disallow: /hub/
+Disallow: /brief/
+Content-Signal: ai-train=no, search=yes, ai-input=yes
+
+# Training crawlers: the content is published to be read, not to train a model on.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+Disallow: /
 
 Sitemap: https://atlasworkbench.pages.dev/sitemap.xml
 """
@@ -609,6 +658,13 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     z.writestr('_headers', HEADERS)
     z.writestr('_redirects', REDIRECTS)
     z.writestr('robots.txt', ROBOTS)
+
+    # Agent discovery documents: the API catalog, the OpenAPI description it points at,
+    # and the skills index with one SKILL.md per public route. scripts/build-well-known.py
+    # owns them, and the homepage's Link header above names exactly these paths.
+    well_known = import_module('build-well-known').make_well_known()
+    for name, content in sorted(well_known.items()):
+        z.writestr(name, content)
 
     # Pages refuses a deployment when any single file is over 25 MiB, and it refuses the whole
     # deployment rather than the one file: on 21 December a 51.7 MiB tariff chapter took a push
