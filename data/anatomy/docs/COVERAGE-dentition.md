@@ -3,6 +3,12 @@
 Library v3.0.0, 24 December 2026. This file exists so nobody has to guess why a
 tooth position has no mesh.
 
+**Settled, do not redo:** the ten University of Dundee primary-dentition models on
+Sketchfab were downloaded in full on 24 December 2026 and are not usable — each is a
+single-surface capture of one side of a tooth with no unit statement, 26% to 63%
+narrower than the published crown. The archives are outside the tree and the hashes are
+in `download-log.json`; the search is closed, not pending.
+
 ## What ships
 
 | Positions | Count | Geometry source | Licence |
@@ -122,6 +128,11 @@ third to two thirds of its width cannot stand in for the tooth, and scaling it u
 published dimensions would invent the missing surface. **Not used.** The 20 primary
 positions keep their generated shapes, which are labelled parametric everywhere they
 appear.
+
+The one place this set is genuinely useful is as a **shape reference for the parametric
+generator**: the outline of a real primary crown, read by eye to improve the generated
+crown's proportions, never loaded as geometry and never measured into the record. That
+is a separate job, not part of this one.
 
 What would change this: a closed, whole-crown scan of primary teeth with a stated unit.
 These files are open surfaces with no unit statement, so they cannot carry a measured
