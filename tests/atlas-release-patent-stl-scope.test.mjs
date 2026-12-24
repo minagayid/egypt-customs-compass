@@ -72,3 +72,31 @@ test('the patents panel is written in Hindi and Chinese, not left in English ins
     assert.ok(links.every((a) => !/with this query/.test(a.textContent || '')), lang + ' link copy is not English');
   }
 });
+
+test('an empty patent answer is never "there are no patents", in any language', () => {
+  const s = read('atlas-pages/innovator.js');
+  const start = s.indexOf('    var EP = {'), end = s.indexOf('    /* end of the public-patents panel */', start);
+  const element = (tag) => ({tag, children: [], append(...nodes) { this.children.push(...nodes); }, before(node) { this.children.push(node); }, setAttribute(k, v) { this[k] = v; }, addEventListener() {}, replaceChildren(...nodes) { this.children = nodes; }, focus() {}});
+  const build = (lang) => {
+    const ctx = {document: {documentElement: {lang}, createElement: element}, srcEl: element('div')};
+    runInNewContext(s.slice(start, end), ctx);
+    return ctx;
+  };
+  const en = build('en');
+  const emptyEn = en.paintPatentState([], 'empty') || en.epPanel.children[1].textContent;
+  assert.match(emptyEn, /answered and returned no patent/, 'an answered empty says the register answered');
+  assert.doesNotMatch(emptyEn, /^No patents exist/, 'and never claims there are none');
+  const failedEn = build('en');
+  failedEn.paintPatentState([], 'failed');
+  assert.match(failedEn.epPanel.children[1].textContent, /did not answer in time/);
+  assert.match(failedEn.epPanel.children[1].textContent, /Nothing is concluded/);
+  for (const lang of ['ar', 'de', 'es', 'fr', 'ru', 'hi', 'zh-hans']) {
+    const ctx = build(lang);
+    ctx.paintPatentState([], 'empty');
+    const lead = ctx.epPanel.children[1].textContent;
+    assert.ok(lead && !/answered and returned no patent/.test(lead), lang + ' has its own empty sentence');
+    ctx.paintPatentState([], 'failed');
+    const failed = ctx.epPanel.children[1].textContent;
+    assert.ok(failed && failed !== lead, lang + ' says the two cases differently');
+  }
+});

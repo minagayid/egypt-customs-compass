@@ -64,7 +64,10 @@ export function lodQuery(terms){
  return 'PREFIX p: <http://data.epo.org/linked-data/def/patent/> SELECT ?s ?title WHERE { ?s p:titleOfInvention ?title . FILTER('+filters+') } LIMIT 8';
 }
 function lodNumber(uri){
- const m=String(uri||'').match(/\/publication\/([A-Z]{2})\/(\d+)\/([A-Z]\d?)\/?$/);
+ /* The publication URIs end in a trailing dash: .../publication/EP/0341152/B1/- .
+    A pattern that stopped at the kind matched nothing and every topic came back empty
+    while the register was answering, which is the worst shape a bug can take. */
+ const m=String(uri||'').match(/\/publication\/([A-Z]{2})\/(\d+)\/([A-Z]\d?)\/-?$/);
  return m?m[1]+m[2]+m[3]:'';
 }
 /* The endpoint answers in three seconds on a warm cache and in twenty-four on a cold one,
@@ -180,5 +183,10 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
   sources:[...new Set([...papers,...patents].map(x=>x.source))],sourceStatus,
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
    patents:paperOnly?'not_requested':paperMode?'topic_search_unavailable':pinned?'pinned_ep_sample':!exact?(patentRuns.some(x=>x.status.ok)?'topic_search':'unavailable'):patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
-  evidenceBoundary:boundary,...(pinned?{snapshot}:{}),...(ok?{}:{error:'No selected index could complete this request. The patent register did not answer in time; try again, or use Espacenet for a custom query.'})},ok?200:mode==='patent'&&!exact?422:503);
+  evidenceBoundary:boundary,...(pinned?{snapshot}:{}),/* An empty answer is never a statement about the world. Two cases, said differently:
+   the register answered and found nothing on its titles, or it did not answer at all. */
+...(mode==='patent'&&!exact&&!pinned&&patents.length===0?{message:patentRuns.some(x=>x.status.ok)
+  ?'The register answered and returned no patent for these words. It searches European publication titles, and this is not a statement that no patent exists.'
+  :'The patent register did not answer in time, so no patents are shown. Nothing is concluded about what exists.'}:{}),
+...(ok?{}:{error:'No selected index could complete this request. The patent register did not answer in time; try again, or use Espacenet for a custom query.'})},ok?200:mode==='patent'&&!exact?422:503);
 }
