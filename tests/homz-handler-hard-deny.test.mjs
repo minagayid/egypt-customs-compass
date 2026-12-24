@@ -191,3 +191,67 @@ test('the deny is still the first statement after the demo refusal in both handl
   const lookup = get.indexOf('currentClinician');
   assert.ok(flag >= 0 && lookup > flag, 'the read path looks up a session before it checks the flag');
 });
+
+// The four routes that passed the middleware and then answered 401 on their own session check.
+// A single check between a stranger and clinical case data is the hole main named; these routes now
+// take both, with the release layer outside the session check.
+import { onRequestGet as clinicCaseGet, readAssignedCase } from '../functions/api/homz/clinic/case.js';
+import { onRequestGet as clinicCasesGet } from '../functions/api/homz/clinic/cases.js';
+import { onRequestGet as clinicImageGet } from '../functions/api/homz/clinic/image.js';
+import { onRequestGet as sourceReviewGet, onRequestPost as sourceReviewPost } from '../functions/api/homz/clinic/source-review.js';
+
+function seeded() {
+  return {
+    ['meta:session_key']: SECRET,
+    ['clinic:' + EMAIL]: JSON.stringify({ email: EMAIL, name: 'Clinician', epoch: 0 }),
+    ['case:' + CASE_ID]: JSON.stringify(caseRecord(CASE_ID)),
+  };
+}
+
+const clinicGet = (path, headers = {}) => new Request('https://pilot.example.test' + path, { method: 'GET', headers });
+
+test('every clinical case route refuses before its session check', async () => {
+  const store = fakeStore(seeded());
+  const env = envWith(store, { HOMZ_CLINIC_GRANTS: grants([CASE_ID]) });
+  const cookie = await sessionCookie();
+  const cases = [
+    ['clinic/case', clinicCaseGet, clinicGet('/api/homz/clinic/case?id=' + CASE_ID, { cookie })],
+    ['clinic/cases', clinicCasesGet, clinicGet('/api/homz/clinic/cases', { cookie })],
+    ['clinic/image', clinicImageGet, clinicGet('/api/homz/clinic/image?id=' + CASE_ID + '&n=0', { cookie })],
+    ['clinic/source-review GET', sourceReviewGet, clinicGet('/api/homz/clinic/source-review?id=' + CASE_ID, { cookie })],
+    ['clinic/source-review POST', sourceReviewPost, post({ id: CASE_ID }, { cookie })],
+  ];
+  for (const [name, handler, request] of cases) {
+    const response = await handler({ request, env });
+    assert.equal(response.status, 403, name + ' answered ' + response.status);
+    assert.equal((await response.json()).error, 'clinical_release_disabled', name);
+  }
+  assert.ok(!store.reads.some((key) => key.startsWith('case:')), 'a refused route read a case');
+});
+
+test('a signed-out stranger gets the layer refusal, not a 401 that invites a guess', async () => {
+  const store = fakeStore(seeded());
+  const env = envWith(store, { HOMZ_CLINIC_GRANTS: grants([CASE_ID]) });
+  const response = await clinicCaseGet({ request: clinicGet('/api/homz/clinic/case?id=' + CASE_ID), env });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, 'clinical_release_disabled');
+});
+
+test('behind the gate, the case route behaves exactly as it did', async () => {
+  // The gate is a const in source, so the way to show that closing it changed nothing underneath is
+  // to call what sits behind it. Same three answers as before the layer existed.
+  const store = fakeStore(seeded());
+  const env = envWith(store, { HOMZ_CLINIC_GRANTS: grants([CASE_ID]) });
+
+  const signedOut = await readAssignedCase(env, clinicGet('/api/homz/clinic/case?id=' + CASE_ID));
+  assert.equal(signedOut.status, 401);
+  assert.equal((await signedOut.json()).error, 'signed_out');
+
+  const cookie = await sessionCookie();
+  const assigned = await readAssignedCase(env, clinicGet('/api/homz/clinic/case?id=' + CASE_ID, { cookie }));
+  assert.equal(assigned.status, 200);
+  assert.equal((await assigned.json()).case.id, CASE_ID);
+
+  const notMine = await readAssignedCase(env, clinicGet('/api/homz/clinic/case?id=' + OTHER_ID, { cookie }));
+  assert.equal(notMine.status, 404);
+});

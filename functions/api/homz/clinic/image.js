@@ -1,8 +1,17 @@
 import { assignedClinician, assignedCase } from './_access.mjs';
 import { isDemo, demoRefusal, getImage, getKV, guard, fail } from '../_lib.mjs';
 
+// Photographs of a case are case data; the route answered 401 on its own session check.
+const CLINICAL_RELEASE_ENABLED = false;
+
 export async function onRequestGet({ request, env }) {
   if (isDemo(env)) return demoRefusal();
+  if (!CLINICAL_RELEASE_ENABLED) return fail(403, 'clinical_release_disabled', 'Clinical case records are unavailable.');
+  return readAssignedImage(env, request);
+}
+
+/** What the photograph route does once the release layer allows it. */
+export async function readAssignedImage(env, request) {
   try {
     getKV(env);
     const clinician = await assignedClinician(env, request);

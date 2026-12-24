@@ -2,11 +2,21 @@ import { assignedClinician, assignedCases, clinicianView, clinicianCaseView } fr
 import { isDemo, caseSummary, getKV, guard, json, fail } from '../_lib.mjs';
 import { demoClinicQueue, demoLang } from './demo-queue.mjs';
 
+// The same release layer as the case route: the waiting list is clinical data, and it answered 401
+// on its own session check while the layer was off.
+const CLINICAL_RELEASE_ENABLED = false;
+
 export async function onRequestGet({ request, env }) {
   // A demonstration deployment keeps no cases, but an empty queue demonstrates nothing: the
   // page is shown the one case the pipeline builds from a fixed fictional sentence, and it says
   // on the page that nothing was stored. See clinic/demo-queue.mjs.
   if (isDemo(env)) return json(demoClinicQueue(new Date().toISOString(), demoLang(request)));
+  if (!CLINICAL_RELEASE_ENABLED) return fail(403, 'clinical_release_disabled', 'Clinical case records are unavailable.');
+  return readAssignedCases(env, request);
+}
+
+/** What the queue does once the release layer allows it. Exported so the gate can be shut in a test. */
+export async function readAssignedCases(env, request) {
   try {
     getKV(env);
     const clinician = await assignedClinician(env, request);

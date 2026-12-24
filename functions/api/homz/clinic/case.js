@@ -2,6 +2,11 @@ import { getKV, guard, json, fail, isDemo } from '../_lib.mjs';
 import { DEMO_CASE_ID, DEMO_REVIEWER, demoClinicCaseView, demoLang } from './demo-queue.mjs';
 import { assignedClinician, assignedCase, clinicianView, clinicianCaseView } from './_access.mjs';
 
+// Off in source, like the assessment and prescription layers. This route answers 401 on its own
+// session check, which meant a single check stood between a stranger and clinical case data; the
+// session check stays, and this is the outer one, so it takes both to get in.
+const CLINICAL_RELEASE_ENABLED = false;
+
 export async function onRequestGet({ request, env }) {
   // The demonstration case is answered from the pipeline, not from a store, and only under its
   // own id: any other id is not in this queue, exactly as on a clinic deployment.
@@ -10,6 +15,16 @@ export async function onRequestGet({ request, env }) {
     if (id !== DEMO_CASE_ID) return fail(404, 'not_found', 'That case is not in your assigned queue.');
     return json({ case: demoClinicCaseView(new Date().toISOString(), demoLang(request)), clinician: { name: DEMO_REVIEWER.name, demo: true }, demo: true });
   }
+  if (!CLINICAL_RELEASE_ENABLED) return fail(403, 'clinical_release_disabled', 'Clinical case records are unavailable.');
+  return readAssignedCase(env, request);
+}
+
+/**
+ * What the route does once the release layer allows it: the session check, then the grant, then the
+ * case. Kept exported so the behaviour behind the gate can be tested while the gate is shut, which
+ * is the only way to show that closing the gate changed nothing underneath it.
+ */
+export async function readAssignedCase(env, request) {
   try {
     getKV(env);
     const clinician = await assignedClinician(env, request);

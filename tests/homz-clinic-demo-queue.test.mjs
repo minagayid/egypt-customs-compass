@@ -134,9 +134,12 @@ test('a review from another origin is still refused on a demonstration', async (
 test('the clinic deployment is unchanged: no session, no queue', async () => {
   const store = countingStore();
   const env = { HOMZ_MODE: 'clinic', HOMZ_KV: store };
+  // The queue is behind the release layer now, and that layer is off in source, so a clinic
+  // deployment with no session is refused by the layer rather than invited to sign in. Both checks
+  // have to pass to reach a case; the outer one answers first.
   const queue = await queueGet({ request: request('/api/homz/clinic/cases'), env });
-  assert.equal(queue.status, 401);
-  assert.equal((await queue.json()).error, 'signed_out');
+  assert.equal(queue.status, 403);
+  assert.equal((await queue.json()).error, 'clinical_release_disabled');
   const review = await reviewPost({ request: request('/api/homz/clinic/review', { method: 'POST', body: CORRECTION }), env });
   assert.equal(review.status, 401);
   assert.equal(store.writes, 0);

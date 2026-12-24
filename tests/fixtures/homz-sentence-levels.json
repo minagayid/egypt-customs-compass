@@ -1,5 +1,5 @@
 {
- "count": 1367,
+ "count": 1371,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -293,6 +293,7 @@
   "a record that arrives with an otc block anyway does not print a dose": "routine",
   "a refusal that reads the store first is not a refusal": "routine",
   "a refused location is reported as refused": "routine",
+  "a refused route read a case": "routine",
   "a rejection is passed through as itself, not turned into a timeout": "routine",
   "a request that never answers is cut off, and says why": "routine",
   "a resolved episode still does not reach the band": "routine",
@@ -314,6 +315,7 @@
   "a sentence with nothing to read stays empty rather than inventing a value": "routine",
   "a session whose grant has no account id cannot decide anything": "routine",
   "a signed-in person filing a case has their account written on it": "routine",
+  "a signed-out stranger gets the layer refusal, not a 401 that invites a guess": "routine",
   "a signup asking for reviewer is refused": "routine",
   "a single ordinary word is not a topic": "routine",
   "a slug id written before accounts existed still works": "routine",
@@ -405,6 +407,7 @@
   "assessment refuses before it touches a record or a model": "routine",
   "assigned case response excludes internal scope, original file, and legacy clinical drafts": "routine",
   "attribution comes from the file, not from the page": "routine",
+  "behind the gate, the case route behaves exactly as it did": "routine",
   "bleeding a lot after i had my tooth out": "urgent",
   "bleeding after a tooth extraction that has not stopped for four hours": "emergency",
   "bleeding after my tooth was pulled": "urgent",
@@ -432,6 +435,7 @@
   "difficulty swallowing is urgent, a sore throat is not": "urgent",
   "every Arabic phrase is still silent when the denial is glued to it": "routine",
   "every Arabic rule still fires with the conjunction glued onto its phrases": "routine",
+  "every clinical case route refuses before its session check": "routine",
   "every dangerous entry leads the list, and the model order inside each group is kept": "routine",
   "every disposition carries a caveat in the language it is read in": "routine",
   "every handover string exists in both languages": "routine",
