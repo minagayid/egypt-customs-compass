@@ -74,3 +74,29 @@ test('the route refuses anything but a concept and labels what it returns', asyn
   assert.match(body.note, /not an engineering drawing/);
   assert.match(body.prompt, /Rail-mounted brush carriage/);
 });
+
+test('a spent Workers AI allowance falls through to the second free route before saying no', async () => {
+  const { generateImage } = await import('../functions/_lib/innovator-image.mjs');
+  const calls = [];
+  const fetcher = async (url) => {
+    calls.push(String(url));
+    return new Response(new Uint8Array(9000).fill(7), { status: 200, headers: { 'content-type': 'image/jpeg' } });
+  };
+  const env = { AI: { run: async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); } } };
+  const out = await generateImage({ prompt: 'A pressure-assisted solid-state battery cell stack, technical illustration', seed: 3, fetcher }, env);
+  assert.equal(out.kind, 'pollinations', 'the second route drew the picture');
+  assert.equal(out.model, 'pollinations/flux');
+  assert.match(out.dataUrl, /^data:image\/jpeg;base64,/);
+  assert.ok(calls.some((u) => u.includes('image.pollinations.ai')), 'the second route was actually asked');
+});
+
+test('when both routes refuse, the answer names both rather than one vague no', async () => {
+  const { generateImage } = await import('../functions/_lib/innovator-image.mjs');
+  const fetcher = async () => new Response('{"error":{"message":"Free limit reached: 1 image every 45 seconds per network"}}', { status: 402, headers: { 'content-type': 'application/json' } });
+  const env = { AI: { run: async () => { throw new Error('4006: you have used up your daily free allocation'); } } };
+  const out = await generateImage({ prompt: 'A pressure-assisted solid-state battery cell stack, technical illustration', seed: 3, fetcher }, env);
+  assert.equal(out.kind, 'none');
+  assert.equal(out.reason, 'allowance_used', 'the first route reason is kept');
+  assert.equal(out.second, 'queue', 'and the second route reason travels with it');
+  assert.ok(out.waitSeconds >= 40, 'with the wait its own limit names');
+});

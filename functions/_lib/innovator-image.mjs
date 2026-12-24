@@ -44,6 +44,62 @@ const limitReason = (message) => {
   return 'model_failed';
 };
 
+
+/* The second free route. Workers AI has a daily neuron allocation and it does run out: on
+   24 December the image call answered "you have used up your daily free allocation of 10,000
+   neurons". Pollinations draws without a key and without an account, and its free limit is one
+   image every 45 seconds per network, so it is a slow second door rather than a replacement.
+   The bytes come back through this Worker: the page never calls a third party directly, and the
+   reader is told which route drew the figure. */
+export const POLLINATIONS = 'https://image.pollinations.ai/prompt/';
+export const POLLINATIONS_MODEL = 'pollinations/flux';
+
+function toBase64(bytes) {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+export async function pollinationsImage(prompt, seed, fetcher = fetch) {
+  const url = POLLINATIONS + encodeURIComponent(prompt)
+    + '?width=768&height=512&nologo=true&model=flux&seed=' + encodeURIComponent(String(seed));
+  let res;
+  try {
+    res = await fetcher(url, { headers: { accept: 'image/jpeg,image/png' }, redirect: 'follow' });
+  } catch {
+    return { kind: 'none', reason: 'no_answer' };
+  }
+  const type = String(res.headers.get('content-type') || '').toLowerCase();
+  if (!res.ok || type.indexOf('image/') !== 0) {
+    /* Its refusal is a JSON body naming the limit and the wait, and that wait is
+       what the page needs to say instead of "no image today". */
+    let reason = 'model_failed';
+    let waitSeconds = 0;
+    try {
+      const body = await res.json();
+      const message = String(body?.error?.message || body?.message || '');
+      if (/FREE_LIMIT|free limit|45 seconds/i.test(message)) {
+        reason = 'queue';
+        const m = message.match(/(\d+)\s*second/i);
+        waitSeconds = m ? Number(m[1]) : 45;
+      }
+    } catch {
+      /* Its limit answer is not always JSON: a 402 can carry a JPEG banner instead
+         of the message. A refusal with an image body is the per-network limit, and
+         that is worth saying as a wait rather than as a broken model. */
+      if (res.status === 402 || /image\//.test(type)) { reason = 'queue'; waitSeconds = 45; }
+    }
+    return { kind: 'none', reason, waitSeconds };
+  }
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.byteLength < 4096) return { kind: 'none', reason: 'empty_image' };
+  const mime = type.indexOf('png') === 0 ? 'image/png' : 'image/jpeg';
+  return { kind: 'pollinations', model: POLLINATIONS_MODEL, seed, dataUrl: 'data:' + mime + ';base64,' + toBase64(bytes) };
+}
+
 /**
  * Resolve one image. Never throws: the caller gets a kind and, when there is a
  * reason, a reason the page can translate.
@@ -72,13 +128,19 @@ export async function generateImage(input, env) {
       /* "model_failed" on its own does not say what to fix. The provider's own
          words travel with it, so one call names the cause. */
       const detail = String((error && error.message) || error).replace(/\s+/g, ' ').trim().slice(0, 200);
-      return { kind: 'none', seed, reason, detail };
+      /* One allowance spent must not end the page: ask the second free route, and
+         only if that fails too does the answer say there is no picture. */
+      const second = await pollinationsImage(prompt, seed, input?.fetcher);
+      if (second.kind !== 'none') return second;
+      return { kind: 'none', seed, reason, detail, second: second.reason, waitSeconds: second.waitSeconds || 0 };
     }
   }
 
   /* Two different facts, said differently: the deployment has no binding, or the
-     binding is there and Workers AI is switched off on purpose. The second one is
-     what this deployment is doing on 21 December 2026. */
+     binding is there and Workers AI is switched off on purpose. Either way the
+     second free route is still worth asking before the page says there is no picture. */
   const hasBinding = Boolean(env && env.AI && typeof env.AI.run === 'function');
-  return { kind: 'none', seed, reason: hasBinding ? 'workers_ai_disabled' : 'no_model_binding' };
+  const second = await pollinationsImage(prompt, seed, input?.fetcher);
+  if (second.kind !== 'none') return second;
+  return { kind: 'none', seed, reason: hasBinding ? 'workers_ai_disabled' : 'no_model_binding', second: second.reason, waitSeconds: second.waitSeconds || 0 };
 }
