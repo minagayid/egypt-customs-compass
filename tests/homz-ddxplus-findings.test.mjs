@@ -15,7 +15,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { screen } from '../lib/homz/redflags.mjs';
+import { screen, wordMatches } from '../lib/homz/redflags.mjs';
 
 const level = (text) => screen(text).level;
 const ids = (text) => (screen(text).matches || []).map((match) => match.id);
@@ -185,4 +185,15 @@ test('a glued conjunction does not swallow a number', () => {
   // And no English word is reached by an Arabic prefix strip.
   assert.equal(level('worth it'), 'routine');
   assert.equal(level('within 3 days'), 'routine');
+});
+
+test('wordMatches: prefix strip', () => {
+  /* The glued-number strip runs before the Arabic-only guard, so it has to make the
+     check itself: «الchest» must not reach «chest», while «و٣٩» must still reach «٣٩»
+     and «و39» must still reach «39». */
+  assert.equal(wordMatches('الchest', 'chest'), false);
+  assert.equal(wordMatches('ورم', 'ورم'), true);
+  assert.equal(wordMatches('و٣٩', '٣٩'), true);
+  assert.equal(wordMatches('و39', '39'), true);
+  assert.equal(wordMatches('بالورم', 'ورم'), true);
 });
