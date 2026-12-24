@@ -36,14 +36,14 @@ const clean = (x, max) => (typeof x === 'string'
    One sentence per reason, in each of the page's eight languages. */
 export const CAPACITY = {
   out: {
-    en: 'The assistant has used its free capacity for today. It is back at {at} (Cairo time). Everything else on this page still works: the paper search, the sources, the patent lookup and the image maker.',
-    ar: 'استنفد المساعد سعته المجانية لهذا اليوم، ويعود الساعة {at} بتوقيت القاهرة. بقية الصفحة تعمل كما هي: البحث في الأوراق، والمصادر، والبحث في البراءات، ومولّد الصور.',
-    fr: "L'assistant a épuisé sa capacité gratuite pour aujourd'hui. Il revient à {at} (heure du Caire). Le reste de la page fonctionne : la recherche d'articles, les sources, la recherche de brevets et le générateur d'images.",
-    es: 'El asistente ha agotado su capacidad gratuita de hoy. Vuelve a las {at} (hora de El Cairo). El resto de la página sigue funcionando: la búsqueda de artículos, las fuentes, la búsqueda de patentes y el generador de imágenes.',
-    de: 'Der Assistent hat seine kostenlose Kapazität für heute aufgebraucht. Ab {at} Uhr (Kairoer Zeit) ist er wieder da. Der Rest der Seite funktioniert weiter: Artikelsuche, Quellen, Patentsuche und Bildgenerator.',
-    ru: 'У помощника закончилась бесплатная квота на сегодня. Он вернётся в {at} по каирскому времени. Остальное на странице работает: поиск статей, источники, поиск патентов и генератор изображений.',
-    hi: 'सहायक की आज की मुफ़्त क्षमता खत्म हो गई है। यह {at} (काहिरा समय) पर लौट आएगा। पेज की बाकी चीज़ें काम करती हैं: पेपर खोज, स्रोत, पेटेंट खोज और इमेज मेकर।',
-    'zh-hans': '助手的今日免费额度已用完，{at}（开罗时间）恢复。页面其他功能仍可使用：论文检索、来源、专利检索和图像生成。',
+    en: 'The assistant has used its free capacity for today. It is back at {at} (Cairo time). Everything else on this page still works: the paper search, the sources, the image maker and the patent register links.',
+    ar: 'استنفد المساعد سعته المجانية لهذا اليوم، ويعود الساعة {at} بتوقيت القاهرة. بقية الصفحة تعمل كما هي: البحث في الأوراق، والمصادر، ومولّد الصور، وروابط سجلات البراءات.',
+    fr: "L'assistant a épuisé sa capacité gratuite pour aujourd'hui. Il revient à {at} (heure du Caire). Le reste de la page fonctionne : la recherche d'articles, les sources, le générateur d'images et les liens vers les registres de brevets.",
+    es: 'El asistente ha agotado su capacidad gratuita de hoy. Vuelve a las {at} (hora de El Cairo). El resto de la página sigue funcionando: la búsqueda de artículos, las fuentes, el generador de imágenes y los enlaces a los registros de patentes.',
+    de: 'Der Assistent hat seine kostenlose Kapazität für heute aufgebraucht. Ab {at} Uhr (Kairoer Zeit) ist er wieder da. Der Rest der Seite funktioniert weiter: Artikelsuche, Quellen, Bildgenerator und die Links zu den Patentregistern.',
+    ru: 'У помощника закончилась бесплатная квота на сегодня. Он вернётся в {at} по каирскому времени. Остальное на странице работает: поиск статей, источники, генератор изображений и ссылки на патентные реестры.',
+    hi: 'सहायक की आज की मुफ़्त क्षमता खत्म हो गई है। यह {at} (काहिरा समय) पर लौट आएगा। पेज की बाकी चीज़ें काम करती हैं: पेपर खोज, स्रोत, इमेज मेकर और पेटेंट रजिस्टर के लिंक।',
+    'zh-hans': '助手的今日免费额度已用完，{at}（开罗时间）恢复。页面其他功能仍可使用：论文检索、来源、图像生成和专利登记处链接。',
   },
   busy: {
     en: 'The assistant is busy for the moment, so it could not answer this turn. Say it again in a minute; nothing you wrote was lost.',
