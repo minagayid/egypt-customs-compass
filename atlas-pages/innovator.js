@@ -1755,7 +1755,7 @@
              false about the picture. A busy route is the queue sentence. */
           var busy = data.second === 'queue' || data.third === 'queue';
           fail(item, busy ? reason.queue : (data.reason === 'allowance_used' ? reason.allowance : reason.unavailable));
-          then({ ok: false, busy: busy });
+          then({ ok: false, busy: busy, waitSeconds: data.waitSeconds || 0 });
         })
         .catch(function () { fail(item, reason.unavailable); then({ ok: false, busy: false }); });
     }
@@ -1766,8 +1766,13 @@
        asked again a little later, one at a time, until it draws or the page has
        waited long enough to say so honestly. Measured on 24 December: asked in a
        burst, one of three concepts drew; asked with a gap, each one drew. */
-    var WAIT_MS = [6000, 14000, 24000];
-    var deadline = Date.now() + 120000;
+    /* Pollinations answers one image every 45 seconds per network and says so in
+       its refusal, so the wait it names is the wait to take; the fixed ladder is
+       only for a refusal that names nothing. Three pictures through one door at
+       45 seconds each is a couple of minutes, and the page says so while it waits
+       rather than handing back a concept with no figure. */
+    var WAIT_MS = [8000, 30000, 50000];
+    var deadline = Date.now() + 300000;
     var queue = items.slice();
 
     function drop(item) {
@@ -1788,8 +1793,9 @@
         item.waiting = false;
         if (out && out.ok) { drop(item); pump(); return; }
         item.tries = (item.tries || 0) + 1;
-        var wait = WAIT_MS[item.tries - 1];
-        if (out && out.busy && wait && Date.now() + wait < deadline) {
+        var named = out && out.waitSeconds ? Math.min((out.waitSeconds + 3) * 1000, 60000) : 0;
+        var wait = named || WAIT_MS[item.tries - 1];
+        if (out && out.busy && wait && item.tries <= WAIT_MS.length + 1 && Date.now() + wait < deadline) {
           if (parts(item).state) {
             parts(item).state.textContent = fmt(L('cc_img_waiting', 'The free image service is busy. Asking again in {s} seconds.'), { s: String(Math.round(wait / 1000)) });
           }
