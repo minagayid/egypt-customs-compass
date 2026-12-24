@@ -290,8 +290,8 @@ export function queueRefusal(result) {
    release of clinical records. It also has to leave the person somewhere to go, so it names the
    case page, which needs no account. */
 export function closedCopy(lang = 'en') {
-  if (lang === 'ar') return 'مسار المراجعة مقفول على النشر ده. السجلات السريرية بتتفتح بس في موقع تجريبي معزول، وبعد قرار إفراج سريري، فمفيش حالة تتقرا ولا قرار يتسجل هنا دلوقتي. الدخول شغال، والدور والصلاحية في مكانهم، والمقفول هو الإفراج. لو عايز تشوف المنظومة بتعمل إيه بجملة، افتح صفحة الحالة - مش محتاجة حساب.';
-  return 'The review surface is closed on this deployment. Clinical records open only on an isolated pilot site, after a clinical release decision, so no case can be read and no decision can be recorded here yet. Signing in works, and the role and the grant are in place; what is closed is the release. To see what the tool does with a sentence, open the case page - it needs no account.';
+  if (lang === 'ar') return 'مسار المراجعة مقفول على النشر ده. السجلات السريرية بتتفتح بس في موقع تجريبي معزول، وبعد قرار إفراج سريري، فمفيش حالة تتقرا ولا قرار يتسجل هنا دلوقتي. لو عايز تشوف المنظومة بتعمل إيه بجملة، افتح صفحة الحالة - مش محتاجة حساب.';
+  return 'The review surface is closed on this deployment. Clinical records open only on an isolated pilot site, after a clinical release decision, so no case can be read and no decision can be recorded here yet. To see what the tool does with a sentence, open the case page - it needs no account.';
 }
 
 // Whether a medicine name or a dose may be printed at all. The server already
