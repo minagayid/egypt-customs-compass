@@ -200,6 +200,39 @@ function mergePatents(runs){
  }
  return [...byNumber.values()];
 }
+/* One invention, one row. A register returns the same invention several times: an
+   application and its grant, or the same title published in more than one office. From
+   where a reader sits those are one patent repeated, and the page must not show the same
+   title four times. Rows are grouped by title - the only family signal both registers
+   give us - and the group keeps the granted publication if there is one, otherwise the
+   earliest. The numbers it stands for travel on the row, so nothing is lost. */
+function familyKey(row){
+ const title=String(row?.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+ return title||String(row?.publicationNumber||row?.id||'');
+}
+function grantedFirst(row){
+ const n=String(row?.publicationNumber||'').toUpperCase();
+ if(/B\d?$/.test(n))return 0;
+ if(/A\d?$/.test(n))return 1;
+ return 2;
+}
+function collapseFamilies(rows){
+ const groups=new Map();
+ for(const row of rows){
+  const key=familyKey(row);
+  const had=groups.get(key);
+  if(had)had.push(row);else groups.set(key,[row]);
+ }
+ const out=[];
+ for(const group of groups.values()){
+  group.sort((a,b)=>grantedFirst(a)-grantedFirst(b)||String(a?.dates?.publication||'').localeCompare(String(b?.dates?.publication||'')));
+  const keep={...group[0]};
+  const also=group.slice(1).map(r=>({number:String(r.publicationNumber||r.id||''),date:String(r?.dates?.publication||''),source:String(r.source||''),url:String(r.url||'')})).filter(x=>x.number);
+  if(also.length){keep.alsoPublishedAs=also;keep.familySize=group.length;}
+  out.push(keep);
+ }
+ return out;
+}
 export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
  const p=new URL(request.url).searchParams;
  const q=(p.get('q')??'').trim().replace(/\s+/g,' ');
@@ -243,7 +276,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
  const usptoJob=paperOnly||exact||pinned?null:mode==='patent'?usptoRun(q,env,Math.max(ms,12000)):null;
  const paired=await Promise.all([...jobs,...(patentJob?[patentJob]:[]),...(usptoJob?[usptoJob]:[])]);
  const paperRuns=paired.slice(0,jobs.length), patentRuns=paired.slice(jobs.length);
- const papers=paperRuns.flatMap(x=>x.rows), patents=mergePatents(patentRuns);
+ const papers=paperRuns.flatMap(x=>x.rows), patents=collapseFamilies(mergePatents(patentRuns));
  const sourceStatus=paired.map(x=>x.status);
  const ok=sourceStatus.some(x=>x.ok);
  return json({query:q,results:[...papers,...patents.map(x=>({...x,authors:x.inventors,year:Number(x.dates.publication.slice(0,4)),venue:'Patent record'}))],papers,patents,

@@ -859,6 +859,8 @@ I18N['innovator'].update(dict(
     cc_img_retry='Dieses Bild zeichnen',
     cc_img_queue='Der kostenlose Bilddienst zeichnet immer nur ein Bild, deshalb bleibt hier die beschriftete Skizze. Fordern Sie es einzeln an, wenn der Dienst frei ist.',
     cc_img_waiting='Der kostenlose Bilddienst ist beschäftigt. Wir fragen in {s} Sekunden noch einmal.',
+    iv_also_published='Auch veröffentlicht als',
+    iv_families='Familien sind zusammengefasst: eine Zeile pro Erfindung, die weiteren Veröffentlichungsnummern stehen in der Zeile.',
     iv_src_all='Alle',
     iv_src_epo='EPO Linked Open Data',
     iv_src_uspto='USPTO Open Data Portal',

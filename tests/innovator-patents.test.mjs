@@ -124,3 +124,27 @@ test('two registers, one row per publication, and a register waiting on a key sa
   assert.equal(epo.ok, true);
   assert.equal(epo.count, 1);
 });
+
+test('a family is one row, keeping the granted number and carrying the others', async () => {
+  const { search } = await import('../functions/_lib/innovator-lib.mjs');
+  const req = (q) => new Request('https://x.test/api/patent?q=' + encodeURIComponent(q));
+  const subject = (n) => 'http://data.epo.org/linked-data/data/publication/EP/' + n + '/A1/-';
+  const lod = { results: { bindings: [
+    { s: { value: subject('1111111') }, title: { value: 'Solar panel cleaning brush' } },
+    { s: { value: subject('2222222') }, title: { value: 'Solar panel cleaning brush' } },
+    { s: { value: subject('3333333') }, title: { value: 'Something else entirely' } },
+  ] } };
+  const dates = { results: { bindings: [
+    { s: { value: subject('1111111') }, date: { value: '2019-05-01' } },
+    { s: { value: subject('2222222') }, date: { value: '2021-02-03' } },
+    { s: { value: subject('3333333') }, date: { value: '2018-01-09' } },
+  ] } };
+  const fetcher = async (url) => Response.json(String(url).includes('VALUES') ? dates : lod);
+  const res = await search(req('solar panel cleaning brush'), 'patent', fetcher, 5000, {});
+  const body = await res.json();
+  assert.equal(body.patents.length, 2, 'two inventions, not three publications');
+  const brush = body.patents.find((p) => /cleaning brush/i.test(p.title));
+  assert.equal(brush.publicationNumber, 'EP1111111A1', 'the earliest publication stands for the family');
+  assert.deepEqual(brush.alsoPublishedAs.map((x) => x.number), ['EP2222222A1'], 'the other number travels on the row');
+  assert.equal(brush.familySize, 2);
+});

@@ -471,6 +471,12 @@
           (meta ? '<br><span class="iv-meta">' + esc(meta) + '</span>' : '') +
           /* The register, said once. It used to be in the line above as well. */
           (registers ? '<br><span class="iv-meta">' + esc(registers) + '</span>' : '') +
+          /* One row per invention: the other publication numbers it stands for are
+             listed here rather than as rows of their own. */
+          (Array.isArray(pt.alsoPublishedAs) && pt.alsoPublishedAs.length
+            ? '<br><span class="iv-meta">' + esc(L('iv_also_published', 'Also published as')) + ': ' +
+              pt.alsoPublishedAs.map(function (x) { return esc(x.number); }).join(', ') + '</span>'
+            : '') +
         '<br><span class="iv-state" data-state="' + esc(av.state || '') + '">' + esc(stateText(av.state)) +
           (av.snapshot ? ' \u00b7 ' + esc(av.snapshot) : '') + (av.retrieved ? ' \u00b7 ' + esc(av.retrieved) : '') +
           '</span></li>');
@@ -712,7 +718,7 @@
         }
         if (src.state === 'timeout') return name + ': ' + L('iv_src_timeout', 'did not answer in time');
         return name + ': ' + L('iv_src_failed', 'did not answer');
-      }).join(' \u00b7 ');
+      }).join(' \u00b7 ') + ' \u00b7 ' + L('iv_families', 'Families are collapsed: one row per invention, with the other publication numbers on the row.');
     };
     paintPatentState = function (rows, state) {
       var lang = document.documentElement.lang;

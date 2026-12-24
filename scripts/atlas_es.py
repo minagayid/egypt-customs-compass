@@ -858,6 +858,8 @@ I18N['innovator'].update(dict(
     cc_img_retry='Dibujar esta imagen',
     cc_img_queue='El servicio gratuito de imágenes dibuja una imagen cada vez, así que esta conserva el esquema etiquetado. Pídesela sola cuando el servicio se libere.',
     cc_img_waiting='El servicio gratuito de imágenes está ocupado. Volveremos a preguntar en {s} segundos.',
+    iv_also_published='También publicado como',
+    iv_families='Las familias están agrupadas: una fila por invención, con los demás números de publicación en la fila.',
     iv_src_all='Todos',
     iv_src_epo='EPO Linked Open Data',
     iv_src_uspto='USPTO Open Data Portal',

@@ -857,6 +857,8 @@ I18N['innovator'].update(dict(
     cc_img_retry='绘制这张图',
     cc_img_queue='免费图像服务一次只画一张，所以这里保留标注示意图。等服务空闲时单独请求这一张。',
     cc_img_waiting='免费图像服务正忙，{s} 秒后再次请求。',
+    iv_also_published='同族其他公布号',
+    iv_families='同族已合并：每项发明一行，其余公布号列在该行内。',
     iv_src_all='全部',
     iv_src_epo='EPO Linked Open Data',
     iv_src_uspto='USPTO Open Data Portal',
