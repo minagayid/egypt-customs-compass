@@ -61,12 +61,23 @@
     const bitmap=await createImageBitmap(file);
     try {
       if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>16000000) throw Error('invalid');
-      const canvas=create('canvas'),ratio=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
-      canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
-      const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
-      if(!blob||blob.type!=='image/jpeg'||blob.size>1024*1024) throw Error('invalid');
+      const canvas=create('canvas'),ctx=canvas.getContext('2d');
+      /* One encode at one quality is not enough: a detailed 1280px photo can still pass a
+         megabyte at 0.82 and then be refused as an invalid image, which reads to the person as
+         "your photo is not a photo". Step the quality down, then the size, keeping the aspect
+         ratio and never cropping - a receipt stays a receipt, its text legible, rather than
+         being squeezed until the model reads it as something else. */
+      let blob=null;
+      for(const [side,quality] of [[1280,0.82],[1280,0.68],[1024,0.68],[800,0.6]]){
+        const r=Math.min(1,side/Math.max(bitmap.width,bitmap.height));
+        canvas.width=Math.max(1,Math.round(bitmap.width*r));canvas.height=Math.max(1,Math.round(bitmap.height*r));
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+        if(blob&&blob.type==='image/jpeg'&&blob.size<=1024*1024) break;
+        blob=null;
+      }
+      if(!blob) throw Error('invalid');
       return blob;
     }finally{bitmap.close();}
   }
