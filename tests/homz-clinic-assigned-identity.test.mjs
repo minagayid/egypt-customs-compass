@@ -109,3 +109,20 @@ test('a signed-out request still gets nothing', async () => {
   const response = await get(env, '', '/api/homz/clinic/cases');
   assert.equal(response.status, 401, 'a request with no session read the queue');
 });
+
+test('a stored case with the older, thinner shape still lists', async () => {
+  // The seeded staging fixture was written before the intake shape existed: no intake, no triage,
+  // no revision. The queue answered 500 the first time the release layer opened, which took the
+  // whole waiting list down for one record. A record is listed as it is, or it is skipped, but it
+  // does not break the list.
+  const { env, pilot, accountCookie } = await fixture();
+  pilot.map.set('case:' + CASE, JSON.stringify({ id: CASE, clinic_tenant: TENANT, status: 'submitted',
+    fixture_class: 'operator_seeded_synthetic', synthetic: true, patient_data: false }));
+  const response = await get(env, accountCookie, '/api/homz/clinic/cases');
+  const body = await response.json();
+  assert.equal(response.status, 200, JSON.stringify(body));
+  assert.equal(body.cases.length, 1, 'the thin record was dropped from the queue');
+  assert.equal(body.cases[0].main, undefined);
+  assert.equal(body.cases[0].triage, '');
+  assert.equal(body.cases[0].labs_flagged, 0);
+});

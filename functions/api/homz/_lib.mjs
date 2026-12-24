@@ -934,21 +934,25 @@ export function publicCase(record) {
 
 export function caseSummary(record) {
   const review = record.review || null;
+  // A record written before the intake shape existed is still a record the queue has to list. One
+  // malformed case must not take the whole waiting list down with a 500, which is what happened the
+  // first time the release layer opened on staging: the seeded fixture had no intake at all.
+  const intake = record.intake || {};
   return {
     id: record.id,
     created_at: record.created_at,
     updated_at: record.updated_at,
     status: record.status,
-    main: record.intake.main,
+    main: intake.main,
     triage: record.triage ? record.triage.level : '',
     assessment: record.assessment ? record.assessment.severity_class : '',
     prescription: record.prescription ? record.prescription.status : '',
-    appointment: record.intake.appointment || '',
-    age: record.intake.age,
-    sex: record.intake.sex,
-    duration: record.intake.duration,
-    severity: record.intake.severity,
-    labs_flagged: record.labs ? record.labs.counts.low + record.labs.counts.high : 0,
+    appointment: intake.appointment || '',
+    age: intake.age,
+    sex: intake.sex,
+    duration: intake.duration,
+    severity: intake.severity,
+    labs_flagged: record.labs && record.labs.counts ? record.labs.counts.low + record.labs.counts.high : 0,
     interactions: record.medicines ? record.medicines.interactions.length : 0,
     images: record.images ? record.images.length : 0,
     completeness: record.completeness,

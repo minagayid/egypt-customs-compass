@@ -1,5 +1,5 @@
 {
- "count": 1426,
+ "count": 1428,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -338,6 +338,7 @@
   "a stored case keeps the field and the button that send a result back": "routine",
   "a stored case lost the result field": "routine",
   "a stored case lost the send-results button": "routine",
+  "a stored case with the older, thinner shape still lists": "routine",
   "a submission is answered and nothing is written": "routine",
   "a suffix match alone does not invent urgency": "routine",
   "a swelling around the tooth itself, with no face in it, stays routine": "routine",
@@ -1044,6 +1045,7 @@
   "the tests that did resolve still resolve": "routine",
   "the tests that rule out the life-threatening causes are still asked for": "routine",
   "the tests were dropped with it": "routine",
+  "the thin record was dropped from the queue": "routine",
   "the three sentences that were silent are emergencies": "routine",
   "the trailing delay is a few hundred milliseconds, not seconds": "routine",
   "the trailing timers stacked up": "routine",
