@@ -917,7 +917,12 @@ function partial(){
  if(st.copied){st.copied=false;var cpb=document.getElementById('cp');if(cpb)cpb.textContent=T('copy')}
  document.getElementById('sum').innerHTML=sumHtml();document.getElementById('warn').innerHTML=warns().map(function(w){return'<p class="d-w">'+w+'</p>'}).join('');
  var bs=document.querySelectorAll('.d-t');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',String(st.sel.indexOf(Number(bs[i].dataset.f))>=0));
- var cp=document.getElementById('cp'),hint=document.getElementById('cph');if(cp){cp.disabled=!canCopy();cp.setAttribute('aria-disabled',String(!canCopy()))}if(hint)hint.textContent=st.pending?T('stl_reading'):(canCopy()?'':blockReason())}
+ var cp=document.getElementById('cp'),hint=document.getElementById('cph');if(cp){cp.disabled=!canCopy();cp.setAttribute('aria-disabled',String(!canCopy()))}if(hint)hint.textContent=st.pending?T('stl_reading'):(canCopy()?'':blockReason())
+ // The radiograph line compares the reading with the published figure for the
+ // selected tooth, so a change to the selection changes that line. Ticking a tooth
+ // goes through here and not through render(), so without this the line kept the
+ // selection it was drawn with.
+ rxSay()}
 // The file name is never kept, never shown and never copied: a scan file can be
 // named after the patient. The case carries a trial reference and the status only.
 // The size limit is checked before the bytes are read, so a huge file is refused
@@ -1045,5 +1050,5 @@ st.labs=[];st.labsDown=true;restoreCase();render();
 // The library record is an addition to the converter, so it loads after the page is
 // drawn and redraws only that block when it arrives. A failure leaves the converter
 // exactly as it was.
-if(libLoad())libLoad().then(function(){var c=document.getElementById('conv');if(c)c.innerHTML=conv()});
+if(libLoad())libLoad().then(function(){var c=document.getElementById('conv');if(c)c.innerHTML=conv();rxSay()});
 })();
