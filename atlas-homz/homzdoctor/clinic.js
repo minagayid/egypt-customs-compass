@@ -1,6 +1,6 @@
 // Assigned clinicians can inspect fictional fixtures and confirm transcription.
 // No clinical assessment, prescription, or patient delivery happens here.
-import { renderCase, statusBanner, triageBanner, t, esc, when, lang, queueRefusal, closedCopy } from './render.js';
+import { renderCase, statusBanner, triageBanner, t, esc, when, lang, queueRefusal, closedCopy, severityValue } from './render.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { clinician: null, cases: [], selected: null, corrections: [], mode: null, demo: false };
@@ -226,7 +226,7 @@ function drawQueue(counts) {
   $('hd-queue').innerHTML = state.cases.map((c) => `<li>
     <button type="button" class="hd-queue-item" data-id="${esc(c.id)}" data-status="${esc(c.status)}">
       <span class="hd-queue-main"><b>${esc(c.main || '—')}</b>
-        <small>${esc(t('age.' + c.age) || '')} · ${esc(t('dur.' + c.duration) || '')} · ${esc(t('lSeverity'))} <span dir="ltr">${esc(c.severity)}/10</span></small></span>
+        <small>${c.age ? esc(t('age.' + c.age)) : ''} · ${c.duration ? esc(t('dur.' + c.duration)) : ''}${severityValue(c.severity) === null ? '' : ' · ' + esc(t('lSeverity')) + ' <span dir="ltr">' + esc(severityValue(c.severity)) + '/10</span>'}</small></span>
       <span class="hd-queue-meta">
         ${c.triage === 'emergency' ? `<span class="hd-flag" data-flag="high">${esc(t('triageEmergency'))}</span>` : c.triage === 'urgent' ? `<span class="hd-flag" data-flag="unknown">${esc(t('triageUrgent'))}</span>` : ''}
         ${c.prescription === 'draft' ? `<span class="hd-flag" data-flag="unknown">${esc(t('rxTitle'))}</span>` : ''}

@@ -62,3 +62,11 @@ test('a case nobody has reviewed can be reviewed from this page, demonstration o
   assert.match(gate, /if \(!record\.review\)/, 'the review form is not opened for an unreviewed case');
   assert.match(gate, /\$\('hd-approve'\)\.hidden = true/, 'approval is still hidden');
 });
+
+test('the queue row follows the same rule as the case view', () => {
+  // The row printed "How bad, 0 to 10 /10" for a record with no severity, which is the same blank
+  // value with a unit the case view used to print. Both ask the one function now.
+  const row = JS.slice(JS.indexOf('function drawQueue'), JS.indexOf('function drawCase'));
+  assert.match(row, /severityValue\(c\.severity\) === null \? ''/, 'the queue row still prints a unit for an absent severity');
+  assert.doesNotMatch(row, /esc\(c\.severity\)\}\/10/, 'the queue row prints the raw severity');
+});

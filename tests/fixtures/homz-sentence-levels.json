@@ -1,5 +1,5 @@
 {
- "count": 1446,
+ "count": 1449,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -990,7 +990,10 @@
   "the prompt itself carries the top-three rule and the shorter list": "routine",
   "the public-demo label is written once, as the eyebrow": "routine",
   "the queue does not branch on the refusal": "routine",
+  "the queue row follows the same rule as the case view": "routine",
   "the queue row has a title to read": "routine",
+  "the queue row prints the raw severity": "routine",
+  "the queue row still prints a unit for an absent severity": "routine",
   "the read path looks up a session before it checks the flag": "routine",
   "the read-back line names what was understood, in both languages": "routine",
   "the reader can never lower the screen, so the line never says a case was downgraded": "routine",
