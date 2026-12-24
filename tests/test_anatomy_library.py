@@ -32,11 +32,16 @@ class AnatomyLibrary(unittest.TestCase):
 
     def test_counts_match_the_source_index(self):
         source = json.loads((ROOT / 'data' / 'anatomy' / 'index.json').read_text(encoding='utf-8'))
-        self.assertEqual(self.index['counts']['structures'], len(source['structures']))
+        # The source index is the 284 structures the library ships as scans; the build
+        # adds the 20 primary positions it generates from the type records.
+        self.assertEqual(self.index['counts']['structures'], len(source['structures']) + 20)
         self.assertEqual(self.index['counts']['structures'], len(self.index['structures']))
         self.assertEqual(self.index['counts']['bones'], 205)
         self.assertEqual(self.index['counts']['cartilage'], 51)
-        self.assertEqual(self.index['counts']['teeth'], 28)
+        # 28 permanent scans plus the 20 primary positions, generated from the type
+        # records because no openly licensed primary scan exists.
+        self.assertEqual(self.index['counts']['teeth'], 48)
+        self.assertEqual(self.index['counts']['primary_parametric'], 20)
 
     def test_every_structure_has_an_id_a_name_and_a_mesh_path(self):
         ids = [s['id'] for s in self.index['structures']]
@@ -60,21 +65,27 @@ class AnatomyLibrary(unittest.TestCase):
                              region['structures'], region['name'])
 
     def test_every_tooth_carries_its_fdi_and_its_dimensions(self):
-        self.assertEqual(len(self.teeth['teeth']), 28)
+        self.assertEqual(len(self.teeth['teeth']), 48)
         fdis = sorted(int(t['fdi']) for t in self.teeth['teeth'])
-        # Four quadrants, positions 1 to 7: the library ships no third molars, and the
-        # index says so in its own note rather than padding the set to 32.
-        expected = sorted(int('%d%d' % (q, p)) for q in (1, 2, 3, 4) for p in range(1, 8))
+        # Permanent: four quadrants, positions 1 to 7 (no third molars). Primary: the
+        # ten types on both sides, FDI 51-55, 61-65, 71-75, 81-85.
+        expected = sorted([int('%d%d' % (q, p)) for q in (1, 2, 3, 4) for p in range(1, 8)]
+                          + [int('%d%d' % (q, p)) for q in (5, 6, 7, 8) for p in range(1, 6)])
         self.assertEqual(fdis, expected)
         for tooth in self.teeth['teeth']:
             self.assertTrue(tooth['tooth_type'], tooth['fdi'])
             self.assertIn(tooth['tooth_type'], self.types['types'], tooth['fdi'])
             dims = tooth['dimensions_mm']
             self.assertTrue(dims, 'tooth %s has no dimensions' % tooth['fdi'])
-            # A published mean is a positive number; a missing value is absent, never zero.
+            # A published mean is a positive number; a field the source did not publish
+            # stays absent, never zero and never a guess.
             for key, value in dims.items():
+                if value is None:
+                    continue
                 self.assertIsInstance(value, (int, float), '%s %s' % (tooth['fdi'], key))
                 self.assertGreater(value, 0, '%s %s' % (tooth['fdi'], key))
+            for key in ('crown_length', 'root_length'):
+                self.assertIsInstance(dims.get(key), (int, float), '%s %s' % (tooth['fdi'], key))
 
     def test_a_real_zero_is_kept_and_a_missing_value_is_not_invented(self):
         # The dental library records counts, not measurements; nothing here may turn a
@@ -105,6 +116,45 @@ class AnatomyLibrary(unittest.TestCase):
         self.assertEqual(points[0], ['0.0000', '0.0000', '0.0000'])
         self.assertEqual(points[1], ['1.0000', '2.0000', '3.0000'])
         self.assertIn('f 1 2 3', obj)
+
+    def test_a_parametric_tooth_is_labelled_and_generated_to_its_record(self):
+        # No scan exists for the primary positions, so the library generates them from
+        # the type record and says so. A generated shape that did not match its own
+        # dimensions would be worse than no shape at all.
+        primary = [s for s in self.index['structures']
+                   if s['kind'] == 'tooth' and int(s['fdi']) >= 51]
+        self.assertEqual(len(primary), 20)
+        self.assertTrue(all(s.get('parametric') for s in primary))
+        self.assertTrue(all(s.get('generated_from') for s in primary))
+        self.assertEqual(sum(1 for s in primary if s['mirrored']), 10)
+        for s in primary:
+            dims = s['dimensions_used']
+            md = dims.get('mesiodistal_at_contact')
+            bl = dims.get('buccolingual_at_crest') or dims.get('labiolingual_at_crest')
+            crown = dims.get('crown_length')
+            root = dims.get('root_length')
+            self.assertAlmostEqual(s['extent_mm'][0], md, delta=0.2, msg=s['id'])
+            self.assertAlmostEqual(s['extent_mm'][1], bl, delta=0.2, msg=s['id'])
+            self.assertAlmostEqual(s['extent_mm'][2], crown + root, delta=0.3, msg=s['id'])
+
+    def test_the_parametric_meshes_ship_and_are_closed_enough_to_draw(self):
+        meshes = self.builder.meshes(ROOT)
+        for fdi in ('51', '61', '74', '85'):
+            text = meshes['tooth-%s' % fdi].decode('utf-8')
+            verts = sum(1 for line in text.splitlines() if line.startswith('v '))
+            faces = sum(1 for line in text.splitlines() if line.startswith('f '))
+            self.assertGreater(verts, 100, fdi)
+            self.assertGreater(faces, 200, fdi)
+
+    def test_every_tooth_carries_a_measurement_along_its_own_axes(self):
+        # The box a leaning mesh arrives in cannot be held against a published
+        # dimension; the aligned measurement can, and it is never smaller than the
+        # box's longest side.
+        for tooth in self.teeth['teeth']:
+            aligned = tooth['extent_aligned_mm']
+            self.assertEqual(len(aligned), 3, tooth['fdi'])
+            self.assertGreaterEqual(aligned[0], max(tooth['extent_mm']) - 0.2, tooth['fdi'])
+            self.assertEqual(aligned, sorted(aligned, reverse=True), tooth['fdi'])
 
     def test_the_version_document_names_the_counts(self):
         version = json.loads(self.docs['assets/anatomy/library/version.json'])

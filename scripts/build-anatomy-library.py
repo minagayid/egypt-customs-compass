@@ -70,6 +70,63 @@ def obj_stats(text):
     return [round(hi[i] - lo[i], 1) for i in range(3)], faces
 
 
+
+def aligned_extent(text):
+    """(extent along the mesh's own axes, triangles) for a tooth.
+
+    A tooth mesh arrives in the orientation the atlas drew it in, which leans: the
+    bounding box of a leaning tooth overstates its width and its length. This
+    measures the mesh along its own principal axes instead, so the numbers can be
+    compared with the published crown and root dimensions. Pure stdlib: covariance
+    plus power iteration, no numpy in the build.
+    """
+    verts = []
+    faces = 0
+    for line in text.splitlines():
+        if line.startswith('v '):
+            parts = line.split()
+            verts.append((float(parts[1]), float(parts[2]), float(parts[3])))
+        elif line.startswith('f '):
+            faces += 1
+    if faces == 0 or len(verts) < 4:
+        raise ValueError('mesh has no faces')
+    n = float(len(verts))
+    mean = [sum(v[i] for v in verts) / n for i in range(3)]
+    centred = [(v[0] - mean[0], v[1] - mean[1], v[2] - mean[2]) for v in verts]
+    cov = [[sum(c[i] * c[j] for c in centred) / n for j in range(3)] for i in range(3)]
+
+    def power(matrix, seed):
+        vec = list(seed)
+        for _ in range(80):
+            out = [sum(matrix[i][j] * vec[j] for j in range(3)) for i in range(3)]
+            norm = sum(x * x for x in out) ** 0.5
+            if norm < 1e-12:
+                return None
+            vec = [x / norm for x in out]
+        return vec
+
+    axes = []
+    work = [row[:] for row in cov]
+    for seed in ((0.4, 0.5, 0.75), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)):
+        vec = power(work, seed)
+        if vec is None:
+            continue
+        if any(abs(sum(vec[i] * a[i] for i in range(3))) > 0.999 for a in axes):
+            continue
+        lam = sum(vec[i] * sum(work[i][j] * vec[j] for j in range(3)) for i in range(3))
+        axes.append(vec)
+        work = [[work[i][j] - lam * vec[i] * vec[j] for j in range(3)] for i in range(3)]
+        if len(axes) == 3:
+            break
+    if len(axes) < 3:
+        axes.append((0.0, 0.0, 1.0))
+    extents = []
+    for axis in axes[:3]:
+        proj = [sum(c[i] * axis[i] for i in range(3)) for c in centred]
+        extents.append(max(proj) - min(proj))
+    extents.sort(reverse=True)
+    return [round(e, 1) for e in extents], faces
+
 def mirror_obj(text):
     """The same mesh across the midline: x negated, triangle winding reversed.
 
@@ -97,6 +154,21 @@ def primary_models(base):
     if not path.is_file():
         return None
     return _load(path)
+
+
+def _load_parametric():
+    """The parametric tooth generator, loaded from beside this file.
+
+    importlib rather than a plain import: the build runs this module both as a
+    script and through importlib in the tests, and only one of those puts
+    scripts/ on sys.path.
+    """
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('parametric_tooth',
+                                                  Path(__file__).with_name('parametric_tooth.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _load(path):
@@ -237,6 +309,60 @@ def make_library(root):
                 else:
                     primary_count += 1
 
+    # No scan in the tree: build the primary positions from the type records
+    # instead. A parametric shape is labelled parametric everywhere it appears -
+    # in the index, in the teeth file, in the coverage file and on the page - so
+    # nobody mistakes it for a scan of a child's tooth.
+    parametric_count = 0
+    if not primary:
+        generator = _load_parametric()
+        for type_key in sorted(types):
+            if 'primary' not in type_key:
+                continue
+            rec = types[type_key]
+            dims = (rec.get('crown') or {}).get('dimensions_mm') or {}
+            roots = ((rec.get('counts') or {}).get('roots') or {}).get('typical') or 1
+            try:
+                text = generator.tooth_obj(dims, roots=roots, label=type_key)
+            except ValueError:
+                continue
+            extent, triangles = obj_stats(text)
+            by_side = ((rec.get('identifiers') or {}).get('by_side') or {})
+            left = (by_side.get('left') or {}).get('fdi')
+            right = (by_side.get('right') or {}).get('fdi')
+            if not left or not right:
+                continue
+            arch = 'Maxillary' if type_key.startswith('maxillary') else 'Mandibular'
+            type_name = ((rec.get('names') or {}).get('preferred') or type_key).strip()
+            rest = type_name.split(' ', 1)[1] if ' ' in type_name else type_name
+            for position, mirrored in ((left, False), (right, True)):
+                structures.append({
+                    'id': 'tooth-%s' % position,
+                    'kind': 'tooth',
+                    'name_en': '%s %s %s' % (arch, 'left' if not mirrored else 'right', rest),
+                    'name_ar': None,
+                    'name_ar_note': 'Arabic name not sourced for the primary dentition',
+                    'region': 'Dentition',
+                    'region_ar': 'الأسنان',
+                    'subregion': '%s primary teeth' % arch,
+                    'side': 'left' if not mirrored else 'right',
+                    'fma': None,
+                    'extent_mm': extent,
+                    'triangles': triangles,
+                    'vertices': None,
+                    'licence': 'CC-BY-4.0',
+                    'licence_note': 'shape generated by this library from published dimensions, not a scan',
+                    'fdi': position,
+                    'tooth_type': type_key,
+                    'mesh': 'mesh/tooth-%s.obj' % position,
+                    'parametric': True,
+                    'generated_from': type_key,
+                    'dimensions_used': {k: v for k, v in dims.items() if v is not None},
+                    'mirrored': mirrored,
+                    'mirrored_from': ('tooth-%s' % left) if mirrored else None,
+                })
+                parametric_count += 1
+
     structures.sort(key=lambda s: (REGION_ORDER.index(s['region']) if s['region'] in REGION_ORDER
                                    else len(REGION_ORDER), s['name_en']))
 
@@ -264,6 +390,8 @@ def make_library(root):
         'tooth_types': len(types),
         'primary_scanned': primary_count,
         'primary_mirrored': mirrored_count,
+        'primary_parametric': parametric_count,
+        'parametric_teeth': parametric_count,
         'total_triangles': sum(s['triangles'] or 0 for s in structures),
     }
 
@@ -282,6 +410,15 @@ def make_library(root):
     # Teeth, keyed for a chart: FDI is what a case selects, the type id is what
     # carries the morphology, and the mesh is what a viewer opens.
     teeth = []
+    # Measured along each mesh's own axes as well as in the axes it arrived in: a
+    # tooth drawn leaning has a bounding box wider and longer than the tooth, so the
+    # raw box alone cannot be held against the published dimensions.
+    try:
+        built = meshes(root)
+    except OSError:
+        # A partial tree (a test fixture holding only the primary scans, say) has no
+        # bone archives to read. The teeth it does hold keep their own box.
+        built = {}
     for row in structures:
         if row['kind'] != 'tooth':
             continue
@@ -297,6 +434,8 @@ def make_library(root):
             'side': row.get('side'),
             'position': int(row['fdi']) % 10,
             'dentition': 'primary' if int(row['fdi']) >= 51 else 'permanent',
+            'parametric': bool(row.get('parametric')),
+            'generated_from': row.get('generated_from'),
             'mirrored': bool(row.get('mirrored')),
             'mirrored_from': row.get('mirrored_from'),
             'universal': ids.get('universal'),
@@ -308,11 +447,13 @@ def make_library(root):
             'canals': counts_rec.get('canals'),
             'cusps': counts_rec.get('cusps'),
             'extent_mm': row.get('extent_mm'),
+            'extent_aligned_mm': (aligned_extent(built[row['id']].decode('utf-8'))[0]
+                                  if row['id'] in built else row.get('extent_mm')),
             'triangles': row.get('triangles'),
             'mesh': 'mesh/%s.obj' % row['id'],
         })
     teeth.sort(key=lambda t: int(t['fdi']))
-    expected_teeth = 28 + primary_count + mirrored_count
+    expected_teeth = 28 + primary_count + mirrored_count + parametric_count
     assert len(teeth) == expected_teeth, 'expected %d teeth, found %d' % (expected_teeth, len(teeth))
 
     out['assets/anatomy/library/teeth.json'] = json.dumps({
@@ -321,7 +462,10 @@ def make_library(root):
         'count': len(teeth),
         'note': ('Reference dimensions are means of many teeth as published in the dental '
                  'library, not measurements of any patient. A real zero is a zero; a value the '
-                 'sources do not give is null, never a guess.'),
+                 'sources do not give is null, never a guess. extent_mm is the bounding box the '
+                 'mesh arrives in; extent_aligned_mm measures the same mesh along its own '
+                 'principal axes, longest first, which is what can be held against the '
+                 'published dimensions.'),
         'teeth': teeth,
     }, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
 
@@ -395,6 +539,26 @@ def meshes(root):
             text = (geometry / 'dentition-primary' / model['file']).read_text(encoding='utf-8')
             out['tooth-%s' % fdi] = text.encode('utf-8')
             out['tooth-%s' % PRIMARY_MIRROR[fdi]] = mirror_obj(text).encode('utf-8')
+    else:
+        generator = _load_parametric()
+        types = _load(base / 'params' / 'tooth-types.json')
+        for type_key in sorted(types):
+            if 'primary' not in type_key:
+                continue
+            rec = types[type_key]
+            dims = (rec.get('crown') or {}).get('dimensions_mm') or {}
+            roots = ((rec.get('counts') or {}).get('roots') or {}).get('typical') or 1
+            try:
+                text = generator.tooth_obj(dims, roots=roots, label=type_key)
+            except ValueError:
+                continue
+            by_side = ((rec.get('identifiers') or {}).get('by_side') or {})
+            left = (by_side.get('left') or {}).get('fdi')
+            right = (by_side.get('right') or {}).get('fdi')
+            if not left or not right:
+                continue
+            out['tooth-%s' % left] = text.encode('utf-8')
+            out['tooth-%s' % right] = mirror_obj(text).encode('utf-8')
     return out
 
 

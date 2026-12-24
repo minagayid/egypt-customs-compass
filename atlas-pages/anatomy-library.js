@@ -15,10 +15,12 @@ const BASE = '/assets/anatomy/library/';
 
 const COPY = {
   en: {
+    parametric: 'Parametric', parametric_note: 'A shape generated from the published crown and root dimensions, not a scan. No cusp pattern or root curvature is modelled.',
     search: 'Search by name, id or FDI', region: 'Region', all: 'Every region',
     count: (n, total) => `${n} of ${total} structures`,
     id: 'Library id', regionLabel: 'Region', side: 'Side', fma: 'FMA id',
-    extent: 'Mesh extent, mm', triangles: 'Triangles', licence: 'Licence',
+    extent: 'Mesh extent, mm',
+  extentAligned: 'Extent along its own axes, mm', triangles: 'Triangles', licence: 'Licence',
     download: 'Open the mesh file', empty: 'Nothing matches that search.',
     loading: 'Loading the mesh…', ready: 'Mesh loaded.', failed: 'Could not load this mesh.',
     dental: 'Crown', root: 'Root', canals: 'Canals', md: 'Mesiodistal', bl: 'Buccolingual',
@@ -26,10 +28,12 @@ const COPY = {
     teeth: 'teeth', bones: 'bones', cartilage: 'cartilages',
   },
   ar: {
+    parametric: 'مُولَّد', parametric_note: 'شكل مُولَّد من أبعاد التاج والجذر المنشورة، وليس مسحًا. لا يُنمذج نمط الحدبات ولا انحناء الجذر.',
     search: 'ابحث بالاسم أو المعرّف أو رقم FDI', region: 'المنطقة', all: 'كل المناطق',
     count: (n, total) => `${n} من ${total} تركيبًا`,
     id: 'معرّف المكتبة', regionLabel: 'المنطقة', side: 'الجانب', fma: 'معرّف FMA',
-    extent: 'أبعاد المجسم، مم', triangles: 'المثلثات', licence: 'الترخيص',
+    extent: 'أبعاد المجسم، مم',
+  extentAligned: 'الأبعاد على محاوره، مم', triangles: 'المثلثات', licence: 'الترخيص',
     download: 'افتح ملف المجسم', empty: 'لا شيء يطابق هذا البحث.',
     loading: 'جارٍ تحميل المجسم…', ready: 'تم تحميل المجسم.', failed: 'تعذّر تحميل هذا المجسم.',
     dental: 'التاج', root: 'الجذر', canals: 'القنوات', md: 'إنسي-وحشي', bl: 'دهليزي-لساني',
@@ -37,10 +41,12 @@ const COPY = {
     teeth: 'أسنان', bones: 'عظام', cartilage: 'غضاريف',
   },
   es: {
+    parametric: 'Paramétrico', parametric_note: 'Una forma generada a partir de las dimensiones publicadas de corona y raíz, no un escaneo. No modela cúspides ni curvatura radicular.',
     search: 'Buscar por nombre, id o FDI', region: 'Región', all: 'Todas las regiones',
     count: (n, total) => `${n} de ${total} estructuras`,
     id: 'Id de biblioteca', regionLabel: 'Región', side: 'Lado', fma: 'Id FMA',
-    extent: 'Extensión de la malla, mm', triangles: 'Triángulos', licence: 'Licencia',
+    extent: 'Extensión de la malla, mm',
+  extentAligned: 'Extensión en sus propios ejes, mm', triangles: 'Triángulos', licence: 'Licencia',
     download: 'Abrir el archivo de malla', empty: 'Nada coincide con esa búsqueda.',
     loading: 'Cargando la malla…', ready: 'Malla cargada.', failed: 'No se pudo cargar esta malla.',
     dental: 'Corona', root: 'Raíz', canals: 'Conductos', md: 'Mesiodistal', bl: 'Bucolingual',
@@ -48,10 +54,12 @@ const COPY = {
     teeth: 'dientes', bones: 'huesos', cartilage: 'cartílagos',
   },
   de: {
+    parametric: 'Parametrisch', parametric_note: 'Eine aus den veröffentlichten Kronen- und Wurzelmaßen erzeugte Form, kein Scan. Höckerform und Wurzelkrümmung sind nicht modelliert.',
     search: 'Suche nach Name, Id oder FDI', region: 'Region', all: 'Alle Regionen',
     count: (n, total) => `${n} von ${total} Strukturen`,
     id: 'Bibliotheks-Id', regionLabel: 'Region', side: 'Seite', fma: 'FMA-Id',
-    extent: 'Ausdehnung des Netzes, mm', triangles: 'Dreiecke', licence: 'Lizenz',
+    extent: 'Ausdehnung des Netzes, mm',
+  extentAligned: 'Ausdehnung entlang eigener Achsen, mm', triangles: 'Dreiecke', licence: 'Lizenz',
     download: 'Netzdatei öffnen', empty: 'Dazu passt nichts.',
     loading: 'Netz wird geladen…', ready: 'Netz geladen.', failed: 'Dieses Netz konnte nicht geladen werden.',
     dental: 'Krone', root: 'Wurzel', canals: 'Kanäle', md: 'Mesiodistal', bl: 'Bukkolingual',
@@ -59,10 +67,12 @@ const COPY = {
     teeth: 'Zähne', bones: 'Knochen', cartilage: 'Knorpel',
   },
   fr: {
+    parametric: 'Paramétrique', parametric_note: 'Une forme générée à partir des dimensions publiées de la couronne et de la racine, pas un scan. Ni cuspides ni courbure radiculaire ne sont modélisées.',
     search: 'Chercher par nom, id ou FDI', region: 'Région', all: 'Toutes les régions',
     count: (n, total) => `${n} sur ${total} structures`,
     id: 'Id de bibliothèque', regionLabel: 'Région', side: 'Côté', fma: 'Id FMA',
-    extent: 'Étendue du maillage, mm', triangles: 'Triangles', licence: 'Licence',
+    extent: 'Étendue du maillage, mm',
+  extentAligned: 'Étendue selon ses propres axes, mm', triangles: 'Triangles', licence: 'Licence',
     download: 'Ouvrir le fichier de maillage', empty: 'Aucun résultat.',
     loading: 'Chargement du maillage…', ready: 'Maillage chargé.', failed: 'Ce maillage n’a pas pu être chargé.',
     dental: 'Couronne', root: 'Racine', canals: 'Canaux', md: 'Mésiodistal', bl: 'Bucco-lingual',
@@ -70,10 +80,12 @@ const COPY = {
     teeth: 'dents', bones: 'os', cartilage: 'cartilages',
   },
   ru: {
+    parametric: 'Параметрическая', parametric_note: 'Форма, построенная по опубликованным размерам коронки и корня, а не снимок. Бугорковый рисунок и кривизна корня не моделируются.',
     search: 'Поиск по названию, id или FDI', region: 'Область', all: 'Все области',
     count: (n, total) => `${n} из ${total} структур`,
     id: 'Id библиотеки', regionLabel: 'Область', side: 'Сторона', fma: 'Id FMA',
-    extent: 'Размер сетки, мм', triangles: 'Треугольники', licence: 'Лицензия',
+    extent: 'Размер сетки, мм',
+  extentAligned: 'Размер по собственным осям, мм', triangles: 'Треугольники', licence: 'Лицензия',
     download: 'Открыть файл сетки', empty: 'Ничего не найдено.',
     loading: 'Загрузка сетки…', ready: 'Сетка загружена.', failed: 'Не удалось загрузить эту сетку.',
     dental: 'Коронка', root: 'Корень', canals: 'Каналы', md: 'Медиодистальный', bl: 'Букколингвальный',
@@ -81,10 +93,12 @@ const COPY = {
     teeth: 'зубы', bones: 'кости', cartilage: 'хрящи',
   },
   hi: {
+    parametric: 'पैरामीट्रिक', parametric_note: 'प्रकाशित क्राउन और जड़ के माप से बनाई गई आकृति, स्कैन नहीं। कस्प पैटर्न या जड़ की वक्रता का मॉडल नहीं है।',
     search: 'नाम, id या FDI से खोजें', region: 'क्षेत्र', all: 'सभी क्षेत्र',
     count: (n, total) => `${total} में से ${n} संरचनाएँ`,
     id: 'लाइब्रेरी id', regionLabel: 'क्षेत्र', side: 'ओर', fma: 'FMA id',
-    extent: 'मेश का आकार, मिमी', triangles: 'त्रिभुज', licence: 'लाइसेंस',
+    extent: 'मेश का आकार, मिमी',
+  extentAligned: 'मेश का आकार उसके अक्षों पर, मिमी', triangles: 'त्रिभुज', licence: 'लाइसेंस',
     download: 'मेश फ़ाइल खोलें', empty: 'इस खोज से कुछ नहीं मिला।',
     loading: 'मेश लोड हो रहा है…', ready: 'मेश लोड हो गया।', failed: 'यह मेश लोड नहीं हो सका।',
     dental: 'क्राउन', root: 'जड़', canals: 'नलिकाएँ', md: 'मेसियोडिस्टल', bl: 'बक्कोलिंगुअल',
@@ -92,10 +106,12 @@ const COPY = {
     teeth: 'दाँत', bones: 'हड्डियाँ', cartilage: 'उपास्थि',
   },
   'zh-hans': {
+    parametric: '参数生成', parametric_note: '按已发表的牙冠与牙根尺寸生成的形状，不是扫描。未建模牙尖形态或牙根弯曲。',
     search: '按名称、id 或 FDI 搜索', region: '区域', all: '全部区域',
     count: (n, total) => `${total} 个结构中的 ${n} 个`,
     id: '库 id', regionLabel: '区域', side: '侧', fma: 'FMA id',
-    extent: '网格尺寸，毫米', triangles: '三角面', licence: '许可',
+    extent: '网格尺寸，毫米',
+  extentAligned: '沿自身轴的网格尺寸，毫米', triangles: '三角面', licence: '许可',
     download: '打开网格文件', empty: '没有匹配的结果。',
     loading: '正在加载网格…', ready: '网格已加载。', failed: '无法加载此网格。',
     dental: '牙冠', root: '牙根', canals: '根管', md: '近远中', bl: '颊舌向',
@@ -272,6 +288,13 @@ export function mountLibrary(root) {
     fact(dl, t.licence, s.licence || '');
     detail.append(h, sub, dl);
 
+    if (s.parametric) {
+      const p = document.createElement('p');
+      p.className = 'al-parametric';
+      p.textContent = `${t.parametric} · ${t.parametric_note}`;
+      detail.append(p);
+    }
+
     if (s.kind === 'tooth') {
       try {
         teeth = teeth || await loadTeeth();
@@ -279,7 +302,10 @@ export function mountLibrary(root) {
         if (tooth) {
           const p = document.createElement('p');
           p.className = 'al-dims';
-          p.textContent = toothDims(tooth);
+          const own = tooth.extent_aligned_mm
+            ? ` · ${t.extentAligned} ${extentText(tooth.extent_aligned_mm)}`
+            : '';
+          p.textContent = toothDims(tooth) + own;
           detail.append(p);
         }
       } catch { /* the measurements are an addition, the record above stands */ }

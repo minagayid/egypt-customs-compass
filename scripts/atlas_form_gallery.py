@@ -100,14 +100,14 @@ def gallery(lang, version, inspector=True, skip=()):
 # page's own heading. A dental page opens on the teeth; a page about bones opens
 # on every region.
 LIBRARY_COPY = {
-    'en': ('Browse the structures', 'Every structure the library ships: its id, its region, the measured size of its mesh, and the mesh itself. Search a name, an id or an FDI number.'),
-    'ar': ('تصفّح البنى', 'كل تركيب في المكتبة: معرّفه، ومنطقته، ومقاس مجسمه المقاس، والمجسم نفسه. ابحث بالاسم أو المعرّف أو رقم FDI.'),
-    'de': ('Strukturen durchsuchen', 'Jede Struktur der Bibliothek: ihre Id, ihre Region, die gemessene Größe ihres Netzes und das Netz selbst. Suche nach Name, Id oder FDI-Nummer.'),
-    'es': ('Explorar las estructuras', 'Cada estructura de la biblioteca: su id, su región, el tamaño medido de su malla y la malla misma. Busca por nombre, id o número FDI.'),
-    'fr': ('Parcourir les structures', 'Chaque structure de la bibliothèque : son id, sa région, la taille mesurée de son maillage et le maillage lui-même. Cherchez par nom, id ou numéro FDI.'),
-    'ru': ('Просмотр структур', 'Каждая структура библиотеки: её id, область, измеренный размер сетки и сама сетка. Ищите по названию, id или номеру FDI.'),
-    'hi': ('संरचनाएँ देखें', 'लाइब्रेरी की हर संरचना: उसका id, क्षेत्र, मेश का मापा गया आकार और मेश स्वयं। नाम, id या FDI संख्या से खोजें।'),
-    'zh-hans': ('浏览结构', '库中的每一个结构：它的 id、所属区域、网格的实测尺寸以及网格本身。可按名称、id 或 FDI 编号搜索。'),
+    'en': ('Browse the structures', 'Every structure the library ships: its id, its region, the measured size of its mesh, and the mesh itself. Search a name, an id or an FDI number. The primary teeth are shapes generated from published crown and root dimensions, not scans.'),
+    'ar': ('تصفّح البنى', 'كل تركيب في المكتبة: معرّفه، ومنطقته، ومقاس مجسمه المقاس، والمجسم نفسه. ابحث بالاسم أو المعرّف أو رقم FDI. الأسنان اللبنية أشكال مُولَّدة من أبعاد التاج والجذر المنشورة، وليست مسحًا.'),
+    'de': ('Strukturen durchsuchen', 'Jede Struktur der Bibliothek: ihre Id, ihre Region, die gemessene Größe ihres Netzes und das Netz selbst. Suche nach Name, Id oder FDI-Nummer. Die Milchzähne sind aus veröffentlichten Kronen- und Wurzelmaßen erzeugte Formen, keine Scans.'),
+    'es': ('Explorar las estructuras', 'Cada estructura de la biblioteca: su id, su región, el tamaño medido de su malla y la malla misma. Busca por nombre, id o número FDI. Los dientes temporales son formas generadas a partir de dimensiones publicadas de corona y raíz, no escaneos.'),
+    'fr': ('Parcourir les structures', 'Chaque structure de la bibliothèque : son id, sa région, la taille mesurée de son maillage et le maillage lui-même. Cherchez par nom, id ou numéro FDI. Les dents temporaires sont des formes générées à partir de dimensions publiées de couronne et de racine, pas des scans.'),
+    'ru': ('Просмотр структур', 'Каждая структура библиотеки: её id, область, измеренный размер сетки и сама сетка. Ищите по названию, id или номеру FDI. Молочные зубы — формы, построенные по опубликованным размерам коронки и корня, а не снимки.'),
+    'hi': ('संरचनाएँ देखें', 'लाइब्रेरी की हर संरचना: उसका id, क्षेत्र, मेश का मापा गया आकार और मेश स्वयं। नाम, id या FDI संख्या से खोजें। दूध के दाँत प्रकाशित क्राउन और जड़ के माप से बनी आकृतियाँ हैं, स्कैन नहीं।'),
+    'zh-hans': ('浏览结构', '库中的每一个结构：它的 id、所属区域、网格的实测尺寸以及网格本身。可按名称、id 或 FDI 编号搜索。 乳牙是按已发表的牙冠与牙根尺寸生成的形状，不是扫描。'),
 }
 
 
