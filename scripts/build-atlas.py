@@ -250,15 +250,16 @@ ROBOTS = """# atlasworkbench.pages.dev - crawl rules for the Atlas Workbench hub
 # The public pages are published to be read, quoted and linked. /hub/ and /brief/ are
 # working pages, not published ones, and are closed to every crawler.
 #
-# Content Signals state the same preference in machine-readable form: index it and
-# answer with it, do not train a model on it. The line is repeated in each group
+# Content Signals state the same permission in machine-readable form, and they say yes
+# to all three: everything published here is free and open, so indexing it, answering
+# with it and learning from it are all allowed. The line is repeated in each group
 # because a crawler reads only the group that matches it.
 
 User-agent: *
 Allow: /
 Disallow: /hub/
 Disallow: /brief/
-Content-Signal: ai-train=no, search=yes, ai-input=yes
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 # Search crawlers: these index a page and answer with a link back to it.
 User-agent: OAI-SearchBot
@@ -269,16 +270,20 @@ User-agent: Bingbot
 Allow: /
 Disallow: /hub/
 Disallow: /brief/
-Content-Signal: ai-train=no, search=yes, ai-input=yes
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
-# Training crawlers: the content is published to be read, not to train a model on.
+# Training crawlers: named so the permission is explicit rather than inferred from the
+# wildcard group, and closed only on the two private paths.
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: Google-Extended
 User-agent: CCBot
 User-agent: Applebot-Extended
 User-agent: meta-externalagent
-Disallow: /
+Allow: /
+Disallow: /hub/
+Disallow: /brief/
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 Sitemap: https://atlasworkbench.pages.dev/sitemap.xml
 """
