@@ -21,7 +21,7 @@ const turn = {
 
 const ask = { mode: 'talk', messages: [{ role: 'user', content: 'I want to dry mangoes with the sun' }] };
 
-test('the provider field names one of the two providers or nothing at all', () => {
+test('the provider field names one of the three providers or nothing at all', () => {
   assert.equal(validateTalk(ask).provider, 'auto', 'absent means the old order');
   assert.equal(validateTalk({ ...ask, provider: 'workers-ai' }).provider, 'workers-ai');
   assert.equal(validateTalk({ ...ask, provider: ' Workers-AI ' }).provider, 'workers-ai');
@@ -29,7 +29,8 @@ test('the provider field names one of the two providers or nothing at all', () =
   assert.equal(validateTalk({ ...ask, provider: 'auto' }).provider, 'auto');
   assert.equal(validateTalk({ ...ask, provider: 'openai/gpt-oss-120b' }), null, 'a model is not a provider');
   assert.equal(validateTalk({ ...ask, provider: '@cf/meta/llama-3.3-70b-instruct-fp8-fast' }), null, 'a model is not a provider');
-  assert.equal(validateTalk({ ...ask, provider: 'openrouter' }), null, 'a third provider cannot be named');
+  assert.equal(validateTalk({ ...ask, provider: 'openrouter' }).provider, 'openrouter', 'the third free door can be named');
+  assert.equal(validateTalk({ ...ask, provider: 'openai' }), null, 'a provider that is not one of the three cannot be named');
   assert.equal(validateTalk({ ...ask, provider: '' }), null);
   assert.equal(validateTalk({ ...ask, provider: 7 }), null);
 });
@@ -171,4 +172,59 @@ test('no model named keeps the 70B default', async () => {
   });
   assert.equal(res.status, 200);
   assert.equal(seen[0], '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+});
+
+const withFetch = async (fn, run) => {
+  const original = globalThis.fetch;
+  globalThis.fetch = fn;
+  try { return await run(); } finally { globalThis.fetch = original; }
+};
+
+test('with groq and the binding spent, OpenRouter answers', async () => {
+  const seen = [];
+  const res = await withFetch(async (url, init) => {
+    seen.push(String(url));
+    if (String(url).includes('groq.com')) {
+      return new Response('{"error":"daily"}', { status: 429, headers: { 'x-ratelimit-remaining-requests': '0' } });
+    }
+    if (String(url).includes('openrouter.ai')) {
+      return Response.json({
+        choices: [{ message: { content: JSON.stringify({ reply: 'From the third door.', missing: [], ready: false, brief: { problem: 'x' } }) }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 },
+      });
+    }
+    throw new Error('unexpected provider ' + url);
+  }, () => onRequestPost({
+    request: post({ mode: 'talk', messages: [{ role: 'user', content: 'A clamp for a bike rack.' }], language: 'en' }),
+    env: {
+      GROQ_API_KEY: 'gsk_test_key_long_enough',
+      OPENROUTER_API_KEY: 'sk-or-test-key-long-enough',
+      WORKERS_AI_ENABLED: 'true',
+      AI: { run: async () => { throw new Error('daily free allocation of neurons used up (4006)'); } },
+    },
+  }));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.provider, 'openrouter');
+  assert.equal(body.reply, 'From the third door.');
+  assert.equal(body.capacity, undefined, 'a real answer is not a capacity sentence');
+  assert.deepEqual(seen.map((u) => u.split('/')[2]), ['api.groq.com', 'openrouter.ai'], 'the binding was tried before it and failed');
+});
+
+test('the capacity sentence only appears when all three are out', async () => {
+  const res = await withFetch(async (url) => (String(url).includes('openrouter.ai')
+    ? new Response('{"error":{"message":"free-models-per-day exceeded"}}', { status: 429, headers: { 'x-ratelimit-remaining-requests': '0' } })
+    : new Response('{"error":"daily"}', { status: 429, headers: { 'x-ratelimit-remaining-requests': '0' } })), () => onRequestPost({
+    request: post({ mode: 'talk', messages: [{ role: 'user', content: 'A clamp.' }], language: 'en' }),
+    env: {
+      GROQ_API_KEY: 'gsk_test_key_long_enough',
+      OPENROUTER_API_KEY: 'sk-or-test-key-long-enough',
+      WORKERS_AI_ENABLED: 'true',
+      AI: { run: async () => { throw new Error('daily free allocation of neurons used up (4006)'); } },
+    },
+  }));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.capacity, 'out');
+  assert.equal((body.attempts || []).length, 3, 'all three were tried before the sentence');
 });

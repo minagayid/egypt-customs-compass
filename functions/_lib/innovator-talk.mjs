@@ -83,7 +83,7 @@ export function validateTalk(body) {
      that one, so the allowance stays for the pages people open. The set is
      closed: a name that is not one of these is a bad request, not a hint. */
   const provider = body.provider == null ? 'auto' : String(body.provider).trim().toLowerCase();
-  if (!['auto', 'groq', 'workers-ai'].includes(provider)) return null;
+  if (!['auto', 'groq', 'workers-ai', 'openrouter'].includes(provider)) return null;
   /* A named model has to belong to the provider the caller named, and both have to
      be named: 'auto' plus a Workers model would ask Groq for a Workers id. The
      list is closed (MODELS in innovator-provider), so this cannot be used to point

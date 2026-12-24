@@ -27,6 +27,17 @@ const WORKERS = {
   model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
 };
 
+/* A third free door, after the other two. Groq's day is a hundred requests and
+   the binding's is ten thousand neurons; when both are spent the page went dark
+   until midnight. OpenRouter's free models have their own day, so the chain now
+   has one more place to answer from. */
+const OPENROUTER = {
+  name: 'openrouter',
+  envKey: 'OPENROUTER_API_KEY',
+  endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+  model: 'z-ai/glm-5.3:free',
+};
+
 /* The models a caller may name, per provider. A closed list, not a pass-through:
    a batch job that names a model must not be able to point this route at any id
    on the account, and a model the deployment cannot serve should fail as a bad
@@ -39,6 +50,11 @@ export const MODELS = {
   'workers-ai': [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     '@cf/meta/llama-3.1-8b-instruct-fp8-fast',
+  ],
+  openrouter: [
+    'z-ai/glm-5.3:free',
+    'google/gemma-4-26b-a4b-it:free',
+    'liquid/lfm-3-1.7b:free',
   ],
 };
 
@@ -55,6 +71,11 @@ const OUT_CEILING = {
   'openai/gpt-oss-20b': 6000,
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast': 12000,
   '@cf/meta/llama-3.1-8b-instruct-fp8-fast': 12000,
+  /* OpenRouter's free tier limits requests a minute and a day, not tokens a
+     minute, so the ceiling is the model's own and 6,000 is well inside it. */
+  'z-ai/glm-5.3:free': 6000,
+  'google/gemma-4-26b-a4b-it:free': 6000,
+  'liquid/lfm-3-1.7b:free': 6000,
 };
 
 /** The most tokens of answer this provider and model may be asked for. */
@@ -128,6 +149,11 @@ export function workersEnabled(env) {
   return flag !== 'false' && flag !== 'off' && flag !== '0';
 }
 
+/** OpenRouter answers when the deployment holds a key for it. */
+export function openRouterReady(env) {
+  return Boolean(env && typeof env[OPENROUTER.envKey] === 'string' && env[OPENROUTER.envKey].trim().length >= MIN_KEY);
+}
+
 export function workersReady(env) {
   return workersEnabled(env) && Boolean(env && env.AI && typeof env.AI.run === 'function');
 }
@@ -137,6 +163,7 @@ export function providersReady(env) {
   const out = [];
   if (groqReady(env)) out.push(GROQ.name);
   if (workersReady(env)) out.push(WORKERS.name);
+  if (openRouterReady(env)) out.push(OPENROUTER.name);
   return out;
 }
 
@@ -245,6 +272,69 @@ async function callGroq(env, messages, options) {
   }
 }
 
+/* OpenRouter speaks the OpenAI shape, so this is the Groq call with its own
+   endpoint, its own key and the two headers it asks for. */
+async function callOpenRouter(env, messages, options) {
+  const timeoutMs = options.timeoutMs || 45000;
+  const model = options.model || OPENROUTER.model;
+  const maxTokens = maxTokensFor(OPENROUTER.name, model, options.maxTokens);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const format = options.jsonMode && asksForJson(messages) ? { type: 'json_object' } : null;
+  try {
+    let response;
+    try {
+      response = await fetch(OPENROUTER.endpoint, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer ' + String(env[OPENROUTER.envKey]).trim(),
+          'HTTP-Referer': 'https://atlasworkbench.pages.dev',
+          'X-Title': 'Atlas Workbench',
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          max_tokens: maxTokens,
+          temperature: options.temperature === undefined ? 0.35 : options.temperature,
+          ...(format ? { response_format: format } : {}),
+        }),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (controller.signal.aborted) throw new ProviderError('timeout', 'no answer inside ' + timeoutMs + ' ms', OPENROUTER.name, model);
+      throw new ProviderError('unreachable', String((error && error.message) || error), OPENROUTER.name, model);
+    }
+    if (!response.ok) {
+      const detail = (response.status + ' ' + (await response.text().catch(() => ''))).replace(/\s+/g, ' ').trim().slice(0, 200);
+      /* A 402 is the credit balance, which for a free-only account means the free
+         models are spent; a 429 is either this minute or this day. */
+      const state = response.status === 402 ? 'quota'
+        : classify(response.status, detail, response.headers);
+      if (state === 'bad_request' && format && !options.retriedWithoutFormat) {
+        return callOpenRouter(env, messages, { ...options, jsonMode: false, retriedWithoutFormat: true });
+      }
+      throw new ProviderError(state, detail, OPENROUTER.name, model, {
+        retryAfterMs: state === 'rate' ? retryAfterFrom(response.headers) : 0,
+      });
+    }
+    const payload = await response.json().catch(() => null);
+    const content = payload && payload.choices && payload.choices[0] && payload.choices[0].message
+      ? payload.choices[0].message.content : '';
+    if (typeof content !== 'string' || !content.trim()) {
+      throw new ProviderError('empty', 'the provider returned no text', OPENROUTER.name, model);
+    }
+    return {
+      content, provider: OPENROUTER.name, model, maxTokens,
+      finishReason: (payload && payload.choices && payload.choices[0] && payload.choices[0].finish_reason) || null,
+      tokens: tokensFrom(payload && payload.usage),
+      resetMs: retryAfterFrom(response.headers),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function callWorkers(env, messages, options) {
   const timeoutMs = options.timeoutMs || 45000;
   const model = options.model || WORKERS.model;
@@ -289,7 +379,9 @@ async function callWorkers(env, messages, options) {
 }
 
 function callOne(provider, env, messages, options) {
-  return provider === GROQ.name ? callGroq(env, messages, options) : callWorkers(env, messages, options);
+  if (provider === GROQ.name) return callGroq(env, messages, options);
+  if (provider === OPENROUTER.name) return callOpenRouter(env, messages, options);
+  return callWorkers(env, messages, options);
 }
 
 /**
