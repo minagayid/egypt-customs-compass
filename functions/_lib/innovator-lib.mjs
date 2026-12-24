@@ -1,5 +1,9 @@
 const boundary='Public records for research navigation, not findings of novelty or patentability.';
+import { searchUspto } from './innovator-uspto.mjs';
 const sources=['Crossref','Europe PMC','EPO Publication Server','EPO Linked Open Data'];
+/* The second patent register. It answers only when the deployment holds a free USPTO key, and a
+   source waiting on a key is its own state: not configured is not the same as found nothing. */
+const USPTO='USPTO Open Data Portal';
 const day=s=>{if(!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(s??''))return null;const d=new Date(s+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s?s:null};
 const crossDay=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isInteger)?day(p.map((v,i)=>String(v).padStart(i?2:4,'0')).join('-')):null;
 const doi=v=>typeof v==='string'&&v.length<=450&&/^10\.\d{4,9}\/[\w.()\/:;+%_-]+$/i.test(v)?v.toLowerCase():null;
@@ -61,7 +65,7 @@ export function lodQuery(terms){
  const clean=(terms||[]).map(t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,'')).filter(t=>t.length>=5).sort((a,b)=>b.length-a.length).slice(0,1);
  if(!clean.length)return '';
  const filters=clean.map(t=>'CONTAINS(LCASE(STR(?title)), "'+t+'")').join(' && ');
- return 'PREFIX p: <http://data.epo.org/linked-data/def/patent/> SELECT ?s ?title WHERE { ?s p:titleOfInvention ?title . FILTER('+filters+') } LIMIT 8';
+ return 'PREFIX p: <http://data.epo.org/linked-data/def/patent/> SELECT ?s ?title WHERE { ?s p:titleOfInvention ?title . FILTER('+filters+') } LIMIT 20';
 }
 function lodNumber(uri){
  /* The publication URIs end in a trailing dash: .../publication/EP/0341152/B1/- .
@@ -159,7 +163,44 @@ function sampleRows(cutoff){
   return {id,publicationNumber:id,title,inventors:[],dates:{publication},url,source,evidence:{source,url,metadataUrl:'https://data.epo.org/linked-data/data/publication/EP/'+number+'/'+kind+'/-',licenseUrl:snapshot.licenseUrl}};
  });
 }
-export async function search(request,mode,fetcher=platformFetch,ms=7500){
+/* The USPTO register answers in its own shape, so its rows are brought into the one shape the page
+   reads before anything is merged. Its own state travels back untouched. */
+function usptoRow(row){
+ const number=String(row?.number||'').replace(/[^A-Za-z0-9]/g,'');
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(String(row?.date||''))?String(row.date):'';
+ if(!number||!date||!str(row?.title))return null;
+ return {id:number,publicationNumber:number,title:str(row.title),inventors:[],dates:{publication:date},
+  url:String(row.url||''),source:USPTO,applicant:str(row.applicant||''),kind:str(row.kind||''),
+  evidence:{source:USPTO,url:String(row.url||'')}};
+}
+async function usptoRun(q,env,ms){
+ const clock=new Promise((_,reject)=>{const t=setTimeout(()=>reject(Error('timeout')),ms);if(t&&t.unref)t.unref();});
+ let out;
+ try{out=await Promise.race([searchUspto(q,{env}),clock]);}
+ catch{return {rows:[],status:{source:USPTO,ok:false,state:'timeout',count:0,error:'timeout'}};}
+ if(out?.status==='needs_key')return {rows:[],status:{source:USPTO,ok:false,state:'needs_key',count:0,error:out.reason||'no_key'}};
+ if(out?.status!=='ok')return {rows:[],status:{source:USPTO,ok:false,state:'unavailable',count:0,error:String(out?.reason||'failed').slice(0,40)}};
+ const rows=(out.rows||[]).map(usptoRow).filter(Boolean);
+ return {rows,status:{source:USPTO,ok:true,state:rows.length?'ok':'ok_empty',count:rows.length}};
+}
+/* One patent, once. Two registers can return the same publication, and a merged list that shows it
+   twice is a list that is wrong about how many patents there are. The row keeps every source that
+   returned it, so the page can show it under each of them. */
+function mergePatents(runs){
+ const byNumber=new Map();
+ for(const run of runs){
+  for(const row of run.rows||[]){
+   const key=String(row.publicationNumber||row.id||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+   if(!key)continue;
+   const link={source:row.source,id:row.id,url:row.url};
+   const had=byNumber.get(key);
+   if(had){if(!had.sources.some(x=>x.source===link.source))had.sources.push(link);continue;}
+   byNumber.set(key,{...row,sources:[link]});
+  }
+ }
+ return [...byNumber.values()];
+}
+export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
  const p=new URL(request.url).searchParams;
  const q=(p.get('q')??'').trim().replace(/\s+/g,' ');
  const cutoff=p.get('until');
@@ -197,9 +238,12 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
  },ms):pinned?{
   rows:sampleRows(cutoff),status:{source:sources[3],ok:true,state:'pinned_snapshot',count:sampleRows(cutoff).length}
  }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,26000)):disabled(sources[3],'not_requested_for_topic');
- const paired=await Promise.all([...jobs,...(patentJob?[patentJob]:[])]);
+ /* Both registers are asked at the same moment, each with its own query, and neither is trimmed to
+    match the other. The USPTO one is asked only for a topic: an exact EP number is not its query. */
+ const usptoJob=paperOnly||exact||pinned?null:mode==='patent'?usptoRun(q,env,Math.max(ms,12000)):null;
+ const paired=await Promise.all([...jobs,...(patentJob?[patentJob]:[]),...(usptoJob?[usptoJob]:[])]);
  const paperRuns=paired.slice(0,jobs.length), patentRuns=paired.slice(jobs.length);
- const papers=paperRuns.flatMap(x=>x.rows), patents=patentRuns.flatMap(x=>x.rows);
+ const papers=paperRuns.flatMap(x=>x.rows), patents=mergePatents(patentRuns);
  const sourceStatus=paired.map(x=>x.status);
  const ok=sourceStatus.some(x=>x.ok);
  return json({query:q,results:[...papers,...patents.map(x=>({...x,authors:x.inventors,year:Number(x.dates.publication.slice(0,4)),venue:'Patent record'}))],papers,patents,

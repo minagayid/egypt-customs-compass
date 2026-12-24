@@ -53,6 +53,12 @@
   /* Repaints the panel's own words when the search brought patents back: the lead
      that says "not searched here" must not stand over a list of searched records. */
   var paintPatentState = null;
+  /* The patent rows come from more than one register, so the list carries a control
+     that says which register each row came from. 'all' is the deduplicated whole. */
+  var patentFilter = 'all';
+  var patentSources = [];
+  var paintPatentChips = null;
+  var chipLabel = function (name) { return name; };
   /* The three example chips are a starting point, and after a search they sit
      directly under "Searched for: ..." with nothing between them, so read top to
      bottom they look like the words the page took from the query. They are hidden
@@ -448,9 +454,15 @@
         '{n} records were left out because the registry gives them a publication date in the future.'),
         { n: num(futureDropped) })) + '</li>');
     }
+    /* The chip filters what is shown, never what was fetched: a row that two
+       registers returned is one row here, and it matches both their chips because
+       it carries every source that returned it. */
+    var shownPatents = patentFilter === 'all' ? patents : patents.filter(function (pt) {
+      return (pt.sources || []).some(function (x) { return x.source === patentFilter; });
+    });
     if (patents.length) {
       lines.push('<li data-state="head">' + esc(L('iv_patents_head', 'Patents')) + '</li>');
-      patents.forEach(function (pt) {
+      shownPatents.forEach(function (pt) {
         var av = pt.availability || {};
         var meta = [pt.assignee || '', pt.kind || '', pt.date || '', pt.source || ''].filter(Boolean).join(' \u00b7 ');
         lines.push('<li data-state="patent" data-availability="' + esc(av.state || '') + '">' +
@@ -458,7 +470,8 @@
           esc(pt.title || '') +
           (pt.abstract ? '<br><span class="iv-meta">' + esc(pt.abstract) + '</span>' : '') +
           '<br><span class="iv-meta">' + esc(meta) + '</span>' +
-          '<br><span class="iv-state" data-state="' + esc(av.state || '') + '">' + esc(stateText(av.state)) +
+          '<br><span class="iv-meta">' + esc((pt.sources || []).map(function (x) { return chipLabel(x.source); }).join(' \u00b7 ')) + '</span>' +
+        '<br><span class="iv-state" data-state="' + esc(av.state || '') + '">' + esc(stateText(av.state)) +
           (av.snapshot ? ' \u00b7 ' + esc(av.snapshot) : '') + (av.retrieved ? ' \u00b7 ' + esc(av.retrieved) : '') +
           '</span></li>');
       });
@@ -673,7 +686,58 @@
         say(epOut, epx.down, 'warn');
       });
     });
-    epPanel.append(epTitle, epLead, epIntro, epLinks, epForm);
+    /* The source control: one chip per register that was asked, each with the count
+       it really returned, plus All for the deduplicated list. A register that is
+       waiting on a key keeps its chip and says so, because a source that vanishes
+       from the row looks like one that never existed. */
+    var epChips = document.createElement('div');
+    epChips.className = 'iv-srcrow';
+    epChips.id = 'iv-patent-sources';
+    epChips.setAttribute('role', 'group');
+    epPanel.append(epTitle, epLead, epIntro, epChips, epLinks, epForm);
+
+    chipLabel = function (name) {
+      if (name === 'EPO Linked Open Data') return L('iv_src_epo', 'EPO Linked Open Data');
+      if (name === 'USPTO Open Data Portal') return L('iv_src_uspto', 'USPTO Open Data Portal');
+      return name;
+    };
+    paintPatentChips = function () {
+      if (!epChips) return;
+      epChips.innerHTML = '';
+      if (!patentSources.length) return;
+      var total = patents.length;
+      var all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'iv-srcchip';
+      all.setAttribute('data-on', patentFilter === 'all' ? '1' : '0');
+      all.textContent = L('iv_src_all', 'All') + ' ' + total;
+      all.addEventListener('click', function () { patentFilter = 'all'; paintPatentChips(); renderSources(); });
+      epChips.append(all);
+      patentSources.forEach(function (src) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'iv-srcchip';
+        chip.setAttribute('data-on', patentFilter === src.source ? '1' : '0');
+        chip.setAttribute('data-state', src.state || '');
+        var count = src.ok ? String(src.count || 0) : '';
+        chip.textContent = chipLabel(src.source) + (count ? ' ' + count : '');
+        if (!src.ok) {
+          /* Not an error and not a zero: the register was not asked because the
+             deployment has no key for it, or it did not answer. */
+          chip.title = src.state === 'needs_key'
+            ? L('iv_src_needs_key', 'This register needs a free USPTO key, which Mina has to set up with his identity check. Until then it returns nothing here.')
+            : src.state === 'timeout' ? L('iv_src_timeout', 'This register did not answer in time.')
+            : L('iv_src_failed', 'This register did not answer.');
+          var note = document.createElement('span');
+          note.className = 'iv-srcnote';
+          note.textContent = src.state === 'needs_key' ? L('iv_src_waiting', 'waiting for a key') : L('iv_src_none', 'no answer');
+          chip.append(' ', note);
+        }
+        chip.addEventListener('click', function () { patentFilter = src.source; paintPatentChips(); renderSources(); });
+        epChips.append(chip);
+      });
+    };
+    paintPatentChips();
     paintPatentState = function (rows, state) {
       var lang = document.documentElement.lang;
       var searched = !!(rows && rows.length);
@@ -992,12 +1056,15 @@
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j || {} }; }); })
         .then(function (res) {
           var rows = (res.body.patents || []).filter(function (x) { return x && x.publicationNumber && x.title; });
+          patentSources = Array.isArray(res.body.sourceStatus) ? res.body.sourceStatus : [];
           if (rows.length) {
             patents = rows;
             if (paintPatentState) paintPatentState(patents, 'ok');
+            paintPatentChips();
             renderSources();
             return true;
           }
+          paintPatentChips();
           if (attempt < 2) {
             return new Promise(function (done) { setTimeout(done, 2500); }).then(go);
           }

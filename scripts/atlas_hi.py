@@ -857,6 +857,14 @@ I18N['innovator'].update(dict(
     cc_img_retry='यह चित्र बनाएँ',
     cc_img_queue='मुफ़्त चित्र सेवा एक बार में एक ही चित्र बनाती है, इसलिए यहाँ लेबल वाला रेखाचित्र रहता है। सेवा खाली होने पर इसे अलग से माँगें।',
     cc_img_waiting='मुफ़्त चित्र सेवा व्यस्त है। {s} सेकंड में फिर पूछेंगे।',
+    iv_src_all='सभी',
+    iv_src_epo='EPO Linked Open Data',
+    iv_src_uspto='USPTO Open Data Portal',
+    iv_src_needs_key='यह रजिस्टर मुफ़्त USPTO कुंजी की प्रतीक्षा में है: साइट का मालिक इसे पहचान सत्यापन के साथ सेट करेगा। तब तक यह यहाँ कुछ नहीं लौटाता।',
+    iv_src_waiting='कुंजी की प्रतीक्षा',
+    iv_src_none='कोई जवाब नहीं',
+    iv_src_timeout='इस रजिस्टर ने समय पर जवाब नहीं दिया।',
+    iv_src_failed='इस रजिस्टर ने जवाब नहीं दिया।',
 ))
 
 I18N['customs'].update(dict(

@@ -858,6 +858,14 @@ I18N['innovator'].update(dict(
     cc_img_retry='Dibujar esta imagen',
     cc_img_queue='El servicio gratuito de imágenes dibuja una imagen cada vez, así que esta conserva el esquema etiquetado. Pídesela sola cuando el servicio se libere.',
     cc_img_waiting='El servicio gratuito de imágenes está ocupado. Volveremos a preguntar en {s} segundos.',
+    iv_src_all='Todos',
+    iv_src_epo='EPO Linked Open Data',
+    iv_src_uspto='USPTO Open Data Portal',
+    iv_src_needs_key='Este registro espera una clave gratuita del USPTO: el titular del sitio tiene que configurarla con una verificación de identidad. Hasta entonces no devuelve nada aquí.',
+    iv_src_waiting='esperando una clave',
+    iv_src_none='sin respuesta',
+    iv_src_timeout='Este registro no respondió a tiempo.',
+    iv_src_failed='Este registro no respondió.',
 ))
 
 I18N['customs'].update(dict(

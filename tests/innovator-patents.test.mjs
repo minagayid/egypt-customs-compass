@@ -85,7 +85,40 @@ test('the panel says in one line that patents are not searched, and that the thr
   assert.match(js, /EP\['zh-hans'\] = \[/);
   assert.match(js, /EPX\.hi = \{/);
   assert.match(js, /EPX\['zh-hans'\] = \{/);
-  assert.match(js, /epPanel\.append\(epTitle, epLead, epIntro, epLinks, epForm\)/,
-    'the line sits above the paragraph and the links, not after them');
+  assert.match(js, /epPanel\.append\(epTitle, epLead, epIntro, epChips, epLinks, epForm\)/,
+    'the line sits above the source chips, the paragraph and the links, not after them');
   assert.match(lead, /Not searched here/);
+});
+
+test('two registers, one row per publication, and a register waiting on a key says so', async () => {
+  const { search } = await import('../functions/_lib/innovator-lib.mjs');
+  const req = (q) => new Request('https://x.test/api/patent?q=' + encodeURIComponent(q));
+  /* The EPO register answers with one publication; the USPTO adapter is asked too
+     and, with no key in env, must come back as its own state rather than a zero. */
+  const lod = {
+    results: { bindings: [
+      { s: { value: 'http://data.epo.org/linked-data/data/publication/EP/0501609/A1/-' }, title: { value: 'SOLID STATE BATTERY CELL' } },
+    ] },
+  };
+  const dates = {
+    results: { bindings: [
+      { s: { value: 'http://data.epo.org/linked-data/data/publication/EP/0501609/A1/-' }, date: { value: '1992-09-02' } },
+    ] },
+  };
+  const fetcher = async (url) => {
+    const u = String(url);
+    if (u.includes('data.epo.org')) return Response.json(u.includes('VALUES') ? dates : lod);
+    throw new Error('unexpected ' + u);
+  };
+  const res = await search(req('solid state battery'), 'patent', fetcher, 5000, {});
+  const body = await res.json();
+  assert.equal(body.patents.length, 1, 'one publication, once');
+  assert.ok(Array.isArray(body.patents[0].sources), 'the row carries the registers that returned it');
+  const uspto = (body.sourceStatus || []).find((s) => s.source === 'USPTO Open Data Portal');
+  assert.ok(uspto, 'the second register keeps its own line');
+  assert.equal(uspto.state, 'needs_key', 'waiting on a key is a state, not a zero');
+  assert.equal(uspto.count, 0);
+  const epo = (body.sourceStatus || []).find((s) => s.source === 'EPO Linked Open Data');
+  assert.equal(epo.ok, true);
+  assert.equal(epo.count, 1);
 });

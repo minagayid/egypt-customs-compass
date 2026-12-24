@@ -857,6 +857,14 @@ I18N['innovator'].update(dict(
     cc_img_retry='绘制这张图',
     cc_img_queue='免费图像服务一次只画一张，所以这里保留标注示意图。等服务空闲时单独请求这一张。',
     cc_img_waiting='免费图像服务正忙，{s} 秒后再次请求。',
+    iv_src_all='全部',
+    iv_src_epo='EPO Linked Open Data',
+    iv_src_uspto='USPTO Open Data Portal',
+    iv_src_needs_key='该登记库正在等待免费的 USPTO 密钥：站主需完成身份验证后设置。在此之前，它在这里不返回任何内容。',
+    iv_src_waiting='等待密钥',
+    iv_src_none='无应答',
+    iv_src_timeout='该登记库未及时应答。',
+    iv_src_failed='该登记库未应答。',
 ))
 
 I18N['customs'].update(dict(

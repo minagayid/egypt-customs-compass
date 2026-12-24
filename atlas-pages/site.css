@@ -669,6 +669,19 @@ html[data-theme="dark"] .fixture-banner { background: #2a2318; border-color: #7a
 .iv-tabbtn:hover{border-color:var(--accent);color:var(--accent-ink)}
 .iv-tabbtn[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .iv-pane[hidden]{display:none}
+/* The patent source control. One chip per register, drawn in the same pill as the
+   page's tabs and carrying the count that register really returned. A register
+   waiting on a key keeps its chip and says so, muted rather than broken: a source
+   that vanished from the row would look like one that never existed. */
+.iv-srcrow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.iv-srcchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.iv-srcchip:hover{border-color:var(--accent);color:var(--accent-ink)}
+.iv-srcchip[data-on="1"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.iv-srcchip[data-state="needs_key"],.iv-srcchip[data-state="timeout"],.iv-srcchip[data-state="unavailable"]{border-style:dashed;color:var(--muted)}
+.iv-srcchip[data-state="needs_key"][data-on="1"],.iv-srcchip[data-state="timeout"][data-on="1"],.iv-srcchip[data-state="unavailable"][data-on="1"]{background:transparent;border-color:var(--accent);color:var(--accent-ink)}
+.iv-srcnote{font-weight:500;font-size:12px;color:var(--muted)}
+.iv-srcchip[data-on="1"] .iv-srcnote{color:inherit;opacity:.85}
+
 .iv-pane{min-width:0}
 .tk-cited{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
 .tk-cited a{color:var(--accent-ink)}
