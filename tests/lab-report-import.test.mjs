@@ -1,0 +1,163 @@
+// A lab report becomes rows, on the device, without a third party seeing it.
+//
+// The parser carries no medical knowledge: it splits a line into a name, a
+// number, a unit and a written interval, and the case form and the server do the
+// interpretation. The PDF path reads the report's own text layer, and a scan
+// with no text layer is reported as such instead of guessed at.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseLabLine, parseLabRows, textFromContent, pdfText, readLabReport, normalizeDigits } from '../lib/homz/lab-report.mjs';
+
+test('a printed line splits into name, value, unit and interval', () => {
+  assert.deepEqual(parseLabLine('Hemoglobin 13.2 g/dL 13.5 - 17.5'), {
+    name: 'Hemoglobin', value: 13.2, unit: 'g/dL', ref_low: 13.5, ref_high: 17.5,
+  });
+});
+
+test('a printed high marker travels with the row', () => {
+  assert.deepEqual(parseLabLine('CRP: 28 mg/L 0 - 5 H'), {
+    name: 'CRP', value: 28, unit: 'mg/L', ref_low: 0, ref_high: 5, marker: 'high',
+  });
+});
+
+test('Arabic digits and the Arabic decimal separator are read', () => {
+  assert.deepEqual(parseLabLine('الهيموجلوبين ١٣٫٢ g/dL ١٣٫٥ - ١٧٫٥'), {
+    name: 'الهيموجلوبين', value: 13.2, unit: 'g/dL', ref_low: 13.5, ref_high: 17.5,
+  });
+});
+
+test('an Arabic high marker is read', () => {
+  const row = parseLabLine('الكرياتينين 1.4 mg/dL 0.6 - 1.2 مرتفع');
+  assert.equal(row.marker, 'high');
+});
+
+test('a unit that starts with a power of ten is kept', () => {
+  assert.deepEqual(parseLabLine('WBC 11.2 10^9/L 4.0 - 11.0'), {
+    name: 'WBC', value: 11.2, unit: '10^9/L', ref_low: 4, ref_high: 11,
+  });
+});
+
+test('an inverted interval is dropped, not carried', () => {
+  const row = parseLabLine('Creatinine 1.1 mg/dL 1.2 - 0.6');
+  assert.equal(row.name, 'Creatinine');
+  assert.equal(row.ref_low, undefined);
+  assert.equal(row.ref_high, undefined);
+});
+
+test('a heading, a date and a patient line are not rows', () => {
+  assert.equal(parseLabLine('Complete blood count'), null);
+  assert.equal(parseLabLine('Collected 24/12/2026 09:15'), null);
+  assert.equal(parseLabLine('Patient: Mina Maged'), null);
+});
+
+test('the report caps at twelve rows and counts what it skipped', () => {
+  const lines = [];
+  for (let i = 0; i < 20; i += 1) lines.push(`Test${i} 1.${i} mg/L 0 - 5`);
+  lines.push('Report printed by a laboratory');
+  const got = parseLabRows(lines.join('\n'));
+  assert.equal(got.rows.length, 12);
+  assert.equal(got.skipped, 1);
+  assert.equal(got.rows[0].name, 'Test0');
+});
+
+test('text operators become text, and glyph-number strings are dropped', () => {
+  const content = 'BT /F1 9 Tf 40 700 Td (Hemoglobin 13.2 g/dL) Tj 0 -12 Td [(CRP ) -20 (28 mg/L)] TJ <00480065> Tj ET';
+  const text = textFromContent(content);
+  assert.match(text, /Hemoglobin 13\.2 g\/dL/);
+  assert.match(text, /CRP/);
+  assert.match(text, /28 mg\/L/);
+  assert.doesNotMatch(text, /\u0000/);
+});
+
+function pdf(content, { compress = false } = {}) {
+  const body = compress
+    ? null
+    : `4 0 obj << /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`;
+  return { content, compress, body };
+}
+
+async function buildPdf(content, { compress = false } = {}) {
+  const enc = new TextEncoder();
+  const head = enc.encode(`%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /Contents 4 0 R >> endobj\n4 0 obj << /Length 999 >>\nstream\n`);
+  let streamBytes;
+  if (compress) {
+    const cs = new Blob([enc.encode(content)]).stream().pipeThrough(new CompressionStream('deflate'));
+    streamBytes = new Uint8Array(await new Response(cs).arrayBuffer());
+  } else {
+    streamBytes = enc.encode(content);
+  }
+  const tail = enc.encode(`\nendstream\nendobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`);
+  const out = new Uint8Array(head.length + streamBytes.length + tail.length);
+  out.set(head, 0);
+  out.set(streamBytes, head.length);
+  out.set(tail, head.length + streamBytes.length);
+  return out;
+}
+
+const REPORT = `BT /F1 9 Tf 40 720 Td (Complete blood count) Tj
+0 -14 Td (Hemoglobin 13.2 g/dL 13.5 - 17.5) Tj
+0 -14 Td (WBC 11.2 10^9/L 4.0 - 11.0 H) Tj
+0 -14 Td (CRP 28 mg/L 0 - 5 H) Tj ET`;
+
+test('an uncompressed PDF gives its rows', async () => {
+  const bytes = await buildPdf(REPORT);
+  const got = await pdfText(bytes);
+  assert.equal(got.ok, true);
+  const rows = parseLabRows(got.text).rows;
+  assert.equal(rows.length, 3);
+  assert.equal(rows[1].name, 'WBC');
+  assert.equal(rows[2].marker, 'high');
+});
+
+test('a compressed PDF gives its rows', async () => {
+  const bytes = await buildPdf(REPORT, { compress: true });
+  const got = await pdfText(bytes);
+  assert.equal(got.ok, true);
+  assert.equal(got.compressed, 1);
+  assert.equal(parseLabRows(got.text).rows.length, 3);
+});
+
+test('a PDF with no text layer says so instead of inventing rows', async () => {
+  const bytes = await buildPdf('q 612 0 0 792 0 0 cm /Im0 Do Q');
+  const got = await pdfText(bytes);
+  assert.equal(got.ok, false);
+  assert.equal(got.reason, 'no_text_layer');
+});
+
+test('readLabReport takes pasted text, a PDF, and a plain text file', async () => {
+  const fromText = await readLabReport({ text: 'Glucose 96 mg/dL 70 - 99' });
+  assert.equal(fromText.ok, true);
+  assert.equal(fromText.source, 'text');
+  assert.equal(fromText.rows[0].name, 'Glucose');
+
+  const fromPdf = await readLabReport({ name: 'report.pdf', type: 'application/pdf', bytes: await buildPdf(REPORT) });
+  assert.equal(fromPdf.ok, true);
+  assert.equal(fromPdf.source, 'pdf');
+  assert.equal(fromPdf.rows.length, 3);
+
+  const fromFile = await readLabReport({ name: 'labs.txt', type: 'text/plain', bytes: new TextEncoder().encode('TSH 2.1 mIU/L 0.4 - 4.0') });
+  assert.equal(fromFile.ok, true);
+  assert.equal(fromFile.source, 'text-file');
+  assert.equal(fromFile.rows[0].name, 'TSH');
+});
+
+test('normalizeDigits leaves Latin text alone', () => {
+  assert.equal(normalizeDigits('Hb 13.2'), 'Hb 13.2');
+  assert.equal(normalizeDigits('١٣٫٢'), '13.2');
+});
+
+import { takeRows } from '../atlas-homz/homzdoctor/lab-import.mjs';
+
+test('the form takes what fits and says how many were left out', () => {
+  const rows = Array.from({ length: 9 }, (_, i) => ({ name: `T${i}`, value: i }));
+  const full = takeRows(rows, 6, 12);
+  assert.equal(full.take.length, 6);
+  assert.equal(full.rest, 3);
+  const none = takeRows(rows, 12, 12);
+  assert.equal(none.take.length, 0);
+  assert.equal(none.rest, 9);
+  const all = takeRows(rows, 2, 12);
+  assert.equal(all.take.length, 9);
+  assert.equal(all.rest, 0);
+});

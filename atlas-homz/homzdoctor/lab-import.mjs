@@ -1,0 +1,100 @@
+// The lab report box on the HomzDoctor case page: a file or a paste in, rows in
+// the form out.
+//
+// The reading is /lib/homz/lab-report.mjs, on this device. This module owns only
+// the box: what it says, what it shows before anything is added, and how many
+// rows fit. Nothing is added until the person presses the second button, and the
+// rows land in the same fields they would have typed into.
+
+/* How many of the read rows go into the form. A report can carry more than the
+   case route takes, so the answer says how many were left out rather than
+   dropping them silently. */
+export function takeRows(pending, current, max) {
+  const room = Math.max(0, max - current);
+  const take = pending.slice(0, room);
+  return { take, rest: pending.length - take.length };
+}
+
+export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, read = null }) {
+  if (!host) return null;
+  const box = document.createElement('details');
+  box.className = 'hd-lab-import';
+  box.innerHTML = `<summary>${esc(t('labImport'))}</summary>
+    <p class="hd-note">${esc(t('labImportHint'))}</p>
+    <label class="filepick"><input type="file" accept=".pdf,.txt,.csv,application/pdf,text/plain,text/csv"><span class="filepick-btn">${esc(t('labImportPick'))}</span></label>
+    <textarea rows="3" aria-label="${esc(t('labImportPaste'))}" placeholder="${esc(t('labImportPaste'))}"></textarea>
+    <button type="button" class="btn ghost small" data-run>${esc(t('labImportRun'))}</button>
+    <p class="hd-note" role="status" data-status></p>
+    <div class="hd-lab-preview" data-preview hidden></div>`;
+  host.appendChild(box);
+
+  const file = box.querySelector('input[type="file"]');
+  const paste = box.querySelector('textarea');
+  const run = box.querySelector('[data-run]');
+  const status = box.querySelector('[data-status]');
+  const preview = box.querySelector('[data-preview]');
+  const sayIt = (message, bad) => {
+    status.textContent = message;
+    status.classList.toggle('hd-warn', Boolean(bad));
+  };
+  let pending = [];
+
+  const clearPreview = () => {
+    preview.hidden = true;
+    preview.textContent = '';
+    pending = [];
+  };
+
+  const runRead = async () => {
+    run.disabled = true;
+    sayIt(t('labImportReading'));
+    clearPreview();
+    try {
+      const chosen = file.files && file.files[0];
+      const readReport = read || (await import('/lib/homz/lab-report.mjs')).readLabReport;
+      const got = chosen
+        ? await readReport({ name: chosen.name, type: chosen.type, bytes: new Uint8Array(await chosen.arrayBuffer()) })
+        : await readReport({ text: paste.value });
+      if (!got.ok) {
+        sayIt(got.reason === 'no_text_layer' ? t('labImportScan') : t('labImportNone'), true);
+        return;
+      }
+      pending = got.rows;
+      for (const row of pending) {
+        const line = document.createElement('p');
+        const range = row.ref_low != null ? ` (${row.ref_low}–${row.ref_high})` : '';
+        line.textContent = `${row.name} ${row.value}${row.unit ? ` ${row.unit}` : ''}${range}${row.marker ? ` ${row.marker.toUpperCase()}` : ''}`;
+        preview.appendChild(line);
+      }
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'btn small';
+      add.textContent = t('labImportAdd');
+      add.addEventListener('click', () => {
+        const current = document.querySelectorAll('#hd-labs .hd-lab-row').length;
+        const { take, rest } = takeRows(pending, current, max);
+        for (const row of take) {
+          addLabRow(row.name, String(row.value), row.unit || '',
+            row.ref_low != null ? String(row.ref_low) : '',
+            row.ref_high != null ? String(row.ref_high) : '',
+            row.marker ? row.marker.toUpperCase() : '');
+        }
+        sayIt(rest
+          ? t('labImportFull', { max, n: take.length, rest })
+          : t('labImportAdded', { n: take.length }), rest > 0);
+        clearPreview();
+        save();
+      });
+      preview.appendChild(add);
+      preview.hidden = false;
+      sayIt(t('labImportFound', { n: pending.length }));
+    } catch {
+      sayIt(t('labImportNone'), true);
+    } finally {
+      run.disabled = false;
+    }
+  };
+
+  run.addEventListener('click', runRead);
+  return { box, run: runRead };
+}

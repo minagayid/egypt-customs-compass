@@ -16,6 +16,7 @@ import {
   draftOffer, findCase, makeEntry, removeCase, rowFor, updateStatus,
 } from './cases-list.mjs';
 import { createDraftSaver, medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
+import { mountLabImport } from './lab-import.mjs';
 import { askLocation, locationMessage, nearbyPanelHtml, nearbyView, placeQuery } from './nearby-ui.mjs';
 import {
   ASSESS_TIMEOUT_MS, CASE_TIMEOUT_MS, CREATE_TIMEOUT_MS, MEDICINES_TIMEOUT_MS, NEARBY_TIMEOUT_MS,
@@ -354,9 +355,12 @@ function markLabRow(row) {
 }
 
 const LAB_HINTS = ['Hemoglobin', 'WBC', 'Platelets', 'CRP', 'Glucose', 'HbA1c', 'Creatinine', 'TSH', 'Ferritin', 'Sodium', 'Potassium', 'ALT'];
+/* The case route takes twelve lab rows; the form used to stop at six, so half of
+   what a report can carry had nowhere to go. */
+const LAB_MAX = 12;
 function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', marker = '') {
   const wrap = $('hd-labs');
-  if (wrap.children.length >= 6) return;
+  if (wrap.children.length >= LAB_MAX) return;
   const row = document.createElement('div');
   row.className = 'hd-lab-row';
   row.innerHTML = `<input type="text" list="hd-lab-names" placeholder="${esc(t('labName'))}" aria-label="${esc(t('labName'))}" value="${esc(name)}" data-f="name">
@@ -392,6 +396,15 @@ function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', 
   wrap.appendChild(row);
 }
 $('hd-add-lab').addEventListener('click', () => addLabRow());
+
+/* ------------------------------------------------- reading a lab report */
+// A report arrives as a PDF, a text export or a paste. It is read on this device
+// by /lib/homz/lab-report.mjs: no upload, and no third party sees a lab value.
+// The box itself lives in ./lab-import.mjs so it can be tested without the page.
+mountLabImport({
+  host: $('hd-add-lab') && $('hd-add-lab').parentNode,
+  addLabRow, t, esc, max: LAB_MAX, save: saveDraft,
+});
 for (const row of document.querySelectorAll('#hd-labs .hd-lab-row')) {
   row.querySelector('button').addEventListener('click', () => row.remove());
 }
