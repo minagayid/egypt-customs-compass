@@ -815,7 +815,9 @@ export function patentsBlock(result) {
       note: 'The patent register did not answer, so no patents are shown. This is not a statement that no patent exists.'
     };
   }
-  return { status: 'needs_key', reason: 'no_key', rows: [], note: noKey };
+  /* One name for this state on the wire, whichever layer noticed the key was missing: the
+     route passes a result from the register module, and a bare call passes nothing at all. */
+  return { status: 'needs_key', reason: 'no_keyless_patent_topic_source', rows: [], note: noKey };
 }
 
 export async function searchPapers(params, fetcher = fetch, options = {}) {

@@ -90,3 +90,9 @@ test('an answered search with no match says which register answered', () => {
   assert.equal(block.status, 'searched');
   assert.match(block.note, /United States/);
 });
+
+test('the missing-key reason is the same name whether the route passed a result or not', () => {
+  assert.equal(patentsBlock(null).reason, 'no_keyless_patent_topic_source');
+  assert.equal(patentsBlock({status: 'needs_key', reason: 'no_key', rows: []}).reason, 'no_keyless_patent_topic_source',
+    'one state has one name on the wire');
+});
