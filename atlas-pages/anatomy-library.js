@@ -9,7 +9,7 @@
  * Nothing here computes an anatomy: every figure shown is read from the served
  * library. A structure with no value keeps its blank rather than a guess.
  */
-import { parseStaticOBJ, initRenderer } from './anatomy-gallery.js';
+import { parseStaticOBJ, initRenderer, isToothMesh } from './anatomy-gallery.js';
 
 const BASE = '/assets/anatomy/library/';
 
@@ -351,7 +351,7 @@ export function mountLibrary(root) {
     fetch(url, {credentials: 'same-origin'})
       .then(r => { if (!r.ok) throw Error('mesh'); return r.text(); })
       .then(text => {
-        mesh = parseStaticOBJ(text);
+        mesh = parseStaticOBJ(text, {orient: isToothMesh(url)});
         renderer.setMesh(mesh);
         status.textContent = t.ready;
         draw();

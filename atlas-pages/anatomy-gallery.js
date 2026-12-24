@@ -1,5 +1,63 @@
 /* Atlas Form: reviewed static anatomy only, isolated from user uploads and exports. */
-export function parseStaticOBJ(raw) {
+function principalAxes(points) {
+  // Covariance of the vertices, then the three directions it varies along most.
+  const cov = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (const p of points) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cov[i][j] += p[i] * p[j];
+  const n = Math.max(1, points.length);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cov[i][j] /= n;
+  const axes = [];
+  let work = cov.map(row => row.slice());
+  for (const seed of [[0.4, 0.5, 0.75], [1, 0, 0], [0, 1, 0], [0, 0, 1]]) {
+    let vec = seed.slice();
+    let ok = true;
+    for (let step = 0; step < 80; step++) {
+      const out = work.map(row => row[0] * vec[0] + row[1] * vec[1] + row[2] * vec[2]);
+      const length = Math.hypot(...out);
+      if (length < 1e-12) { ok = false; break; }
+      vec = out.map(x => x / length);
+    }
+    if (!ok) continue;
+    if (axes.some(axis => Math.abs(axis[0] * vec[0] + axis[1] * vec[1] + axis[2] * vec[2]) > 0.999)) continue;
+    const lambda = vec.reduce((sum, x, i) => sum + x * work[i].reduce((s, y, j) => s + y * vec[j], 0), 0);
+    axes.push(vec);
+    work = work.map((row, i) => row.map((x, j) => x - lambda * vec[i] * vec[j]));
+    if (axes.length === 3) break;
+  }
+  while (axes.length < 3) axes.push(axes.length === 0 ? [0, 1, 0] : (axes.length === 1 ? [1, 0, 0] : [0, 0, 1]));
+  return axes;
+}
+
+/* A tooth drawn in atlas coordinates can arrive with its long axis pointing at the
+ * camera, which shows a crown and hides a root: the entry reads as a blob. This
+ * turns the mesh so its longest axis is screen-up and its wider end - the crown - is
+ * up, and the orbit control still turns it from there. */
+export function orientTooth(points) {
+  const axes = principalAxes(points);
+  const turn = p => [
+    p[0] * axes[1][0] + p[1] * axes[1][1] + p[2] * axes[1][2],
+    p[0] * axes[0][0] + p[1] * axes[0][1] + p[2] * axes[0][2],
+    p[0] * axes[2][0] + p[1] * axes[2][1] + p[2] * axes[2][2]
+  ];
+  let out = points.map(turn);
+  let hi = -Infinity, lo = Infinity;
+  for (const p of out) { hi = Math.max(hi, p[1]); lo = Math.min(lo, p[1]); }
+  const spread = test => out.reduce((most, p) => test(p) ? Math.max(most, Math.hypot(p[0], p[2])) : most, 0);
+  const crownEnd = spread(p => p[1] > lo + (hi - lo) * 0.75);
+  const rootEnd = spread(p => p[1] < lo + (hi - lo) * 0.25);
+  if (rootEnd > crownEnd) out = out.map(p => [p[0], -p[1], -p[2]]);
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+  for (const pt of out) pt.forEach((x, i) => { low[i] = Math.min(low[i], x); high[i] = Math.max(high[i], x); });
+  const centre = low.map((x, i) => (x + high[i]) / 2);
+  const shrink = Math.max(...high.map((x, i) => x - low[i])) / 1.6;
+  return out.map(pt => pt.map((x, i) => (x - centre[i]) / shrink));
+}
+
+/** A tooth mesh is the only kind that gets turned crown-up: a bone keeps its atlas pose. */
+export function isToothMesh(url) {
+  return /(^|\/)tooth-\d+\.obj(\?|$)/.test(String(url || ''));
+}
+
+export function parseStaticOBJ(raw, options = {}) {
   if (raw.length > 5_000_000) throw Error('Mesh exceeds viewer limit');
   const points = [], faces = [];
   for (const line of raw.split(/\r?\n/)) {
@@ -23,7 +81,8 @@ export function parseStaticOBJ(raw) {
   if (lo.some((x, i) => hi[i] <= x)) throw Error('Missing mesh extent');
   const center = lo.map((x, i) => (x + hi[i]) / 2);
   const scale = Math.max(...hi.map((x, i) => x - lo[i])) / 1.6;
-  const vertices = points.map(pt => pt.map((x, i) => (x - center[i]) / scale));
+  let vertices = points.map(pt => pt.map((x, i) => (x - center[i]) / scale));
+  if (options.orient) vertices = orientTooth(vertices);
   const normals = vertices.map(() => [0, 0, 0]);
   for (const face of faces) {
     const [a, b, c] = face.map(i => vertices[i]);
@@ -202,7 +261,7 @@ export function mountGallery(root) {
       if (!mesh) {
         const response = await fetch(url, {signal: request.signal});
         if (!response.ok) throw Error('No mesh');
-        mesh = parseStaticOBJ(await response.text());
+        mesh = parseStaticOBJ(await response.text(), {orient: isToothMesh(url)});
         if (request.signal.aborted) return;
         cache.set(url, mesh);
       }
