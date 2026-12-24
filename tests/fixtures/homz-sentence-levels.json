@@ -1,5 +1,5 @@
 {
- "count": 1431,
+ "count": 1432,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -817,6 +817,7 @@
   "the create timeout is short enough for a person to wait through": "routine",
   "the daily cap refuses without calling the model": "routine",
   "the debounce is missing or changed": "routine",
+  "the decision route is not reachable on the pilot": "routine",
   "the decision route never reaches its handler": "routine",
   "the declaration opens clinical records and nothing else": "routine",
   "the declared deployment still refused at the release layer": "routine",

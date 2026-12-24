@@ -57,9 +57,12 @@ test('clinic mode requires a separate exact HTTPS pilot origin, even if enabled 
 });
 test('pilot network route contract blocks clinical assessment, prescription, intake and credential enrollment',async()=>{
  const p=await fixture();
- for(const path of ['assess','cases','image','clinic/prescription','clinic/review','clinic/setup']){
+ for(const path of ['assess','cases','image','clinic/prescription','clinic/setup']){
   assert.equal((await call(middleware,{...p,body:{}},path)).status,403,path);
  }
+ // clinic/review is the one clinical write the pilot is for: the decision. It is named in the
+ // allow-list on purpose, and everything else in this list stays shut.
+ assert.equal((await call(middleware,{...p,body:{}},'clinic/review')).status,200,'the decision route is not reachable on the pilot');
  assert.equal((await call(setup,{...p,body:{}},'clinic/setup')).status,403);
  assert.deepEqual(p.events,[]);
 });
