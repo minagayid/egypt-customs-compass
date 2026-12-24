@@ -28,9 +28,13 @@ standing measurement that keeps a change to either side honest.
 One numeric thing does happen, and it happens in `normalize` rather than in `wordMatches`: Arabic-Indic
 digits are folded to ASCII, so `٣٩` and `39` are the same token and a phrase written with either
 matches input written with the other. No other number handling exists - `three days` and `3 days` are
-different phrases, and each has to be written. One caveat that comes with it: the conjunction is glued
-to the next word in Arabic, and the prefix rules are Arabic-only, so `و٣٩` is one token that no
-numeric phrase reaches. `ورم في اللثة ٣٩ degrees` matches; `ورم في اللثة و٣٩ degrees` does not.
+different phrases, and each has to be written.
+
+The conjunction glued to a number does not defeat it. `و٣٩` arrives as one token, and while the prefix
+rules were Arabic-only a numeric phrase missed it: `ورم في اللثة ٣٩ degrees` was an emergency and
+`ورم في اللثة و٣٩ degrees` was routine. `wordMatches` now strips an Arabic prefix in front of a needle
+of any kind, not only an Arabic one, so the glued form matches and no English word can be reached by
+the strip. Both forms are in the suite as a regression.
 
 ## What a rule carries itself
 

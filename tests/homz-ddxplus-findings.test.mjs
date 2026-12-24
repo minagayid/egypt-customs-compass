@@ -169,3 +169,20 @@ test('the five stay silent when they are denied', () => {
     assert.ok(got === 'routine', text + ' came back ' + got);
   }
 });
+
+test('a glued conjunction does not swallow a number', () => {
+  // «ورم في اللثة ٣٩ degrees» was an emergency and «ورم في اللثة و٣٩ degrees» was routine: the
+  // conjunction arrives glued to the next word in Arabic, the prefix rules were Arabic-only, and a
+  // digit is not an Arabic word, so the number never reached its phrase. A red flag that disappears
+  // because somebody wrote "and" the way people write it is the defect this table exists to avoid.
+  assert.equal(level('ورم في اللثة ٣٩ degrees'), 'emergency');
+  assert.equal(level('ورم في اللثة و٣٩ degrees'), 'emergency');
+  assert.equal(level('ورم في اللثة 39 degrees'), 'emergency');
+  assert.equal(level('ورم في اللثة و39 degrees'), 'emergency');
+  assert.equal(level('my gum is swollen and 39 degrees'), 'emergency');
+  // The glued conjunction is not a way round a denial.
+  assert.equal(level('ورم في اللثة ومفيش 39 degrees'), 'routine');
+  // And no English word is reached by an Arabic prefix strip.
+  assert.equal(level('worth it'), 'routine');
+  assert.equal(level('within 3 days'), 'routine');
+});
