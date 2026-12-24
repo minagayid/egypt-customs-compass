@@ -50,3 +50,25 @@ test('both STL reports explicitly exclude intersections and implementation leave
   assert.match(s,/exact-edge counts do not detect surface intersections or validate fit or milling readiness/);
  }
 });
+
+test('the patents panel is written in Hindi and Chinese, not left in English inside those pages', () => {
+  /* The Innovator page itself is still a stub in both languages, so this is the
+     only place the fallback shows: build the panel with each lang and read it. */
+  const s = read('atlas-pages/innovator.js');
+  const start = s.indexOf('    var EP = {'), end = s.indexOf('    /* end of the public-patents panel */', start);
+  const element = (tag) => ({tag, children: [], append(...nodes) { this.children.push(...nodes); }, before(node) { this.children.push(node); }, setAttribute(k, v) { this[k] = v; }, addEventListener() {}, replaceChildren(...nodes) { this.children = nodes; }, focus() {}});
+  const build = (lang) => {
+    const ctx = {document: {documentElement: {lang}, createElement: element}, srcEl: element('div')};
+    runInNewContext(s.slice(start, end), ctx);
+    return ctx;
+  };
+  const en = build('en').epPanel.children[1].textContent;
+  for (const [lang, marker] of [['hi', /नहीं खोजा जाता/], ['zh-hans', /这里不检索/]]) {
+    const ctx = build(lang);
+    const lead = ctx.epPanel.children[1].textContent;
+    assert.notEqual(lead, en, lang + ' does not fall back to the English lead');
+    assert.match(lead, marker, lang + ' lead is in its own language');
+    const links = ctx.epPanel.children[3].children.map((n) => n.children[0]);
+    assert.ok(links.every((a) => !/with this query/.test(a.textContent || '')), lang + ' link copy is not English');
+  }
+});

@@ -72,6 +72,16 @@ test('the panel says in one line that patents are not searched, and that the thr
   for (const lang of ['en', 'ar', 'es', 'de', 'fr', 'ru']) {
     assert.ok(new RegExp('\\b' + lang + ':').test(lead), 'the lead is written in ' + lang);
   }
+  /* Hindi and Chinese are assigned after the literal, because the panel is built
+     from three tables and adding a language should be one line in each. */
+  assert.match(lead, /EP_LEAD\.hi = /, 'the lead is written in Hindi');
+  assert.match(lead, /EP_LEAD\['zh-hans'\] = /, 'the lead is written in Chinese');
+  /* The paragraph and the number box are the rest of the panel, and they fall
+     back to English in a translated page if they are left out. */
+  assert.match(js, /EP\.hi = \[/);
+  assert.match(js, /EP\['zh-hans'\] = \[/);
+  assert.match(js, /EPX\.hi = \{/);
+  assert.match(js, /EPX\['zh-hans'\] = \{/);
   assert.match(js, /epPanel\.append\(epTitle, epLead, epIntro, epLinks, epForm\)/,
     'the line sits above the paragraph and the links, not after them');
   assert.match(lead, /Not searched here/);
