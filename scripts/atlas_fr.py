@@ -983,3 +983,4 @@ I18N['innovator'].update(dict(
     iv_none_usable_one='La seule notice trouvée n’est pas utilisable : aucun texte que cette page puisse lire. Élargissez le sujet.',
     iv_none_usable_other='{n} notices trouvées et aucune n’est utilisable : aucune n’a de texte que cette page puisse lire. Élargissez le sujet ou changez de sources.',
     iv_order_note='Les notices dont le texte est lisible passent en premier ; les autres suivent, dans le même ordre.'))
+I18N['innovator'].update(dict(cc_capacity_out='L\'etape de composition n\'a plus de capacite gratuite. Elle revient apres {at}. Les fiches cochees sont toujours la.', cc_model_busy_quota_at='Le modele a ete occupe un instant et la capacite gratuite du jour est epuisee, rien n\'a ete ecrit. Relancez dans une minute, ou apres {at} (heure du Caire).', cc_model_quota_at='La capacite gratuite du jour est epuisee, rien n\'a ete ecrit. Elle revient a {at} (heure du Caire).'))

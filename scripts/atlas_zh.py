@@ -983,3 +983,4 @@ I18N['innovator'].update(dict(
     iv_none_usable_one='只找到 1 条记录，而这一条用不了：它没有本页能读取的文本。请把主题放宽一些。',
     iv_none_usable_other='找到 {n} 条记录，但没有一条用得了：它们都没有本页能读取的文本。请把主题放宽，或换一组来源。',
     iv_order_note='本页能读取的记录排在前面，其余按同样顺序排在后面。'))
+I18N['innovator'].update(dict(cc_capacity_out='组合步骤的免费额度已用完，{at} 之后恢复。您勾选的记录还在。', cc_model_busy_quota_at='模型暂时繁忙，今日免费额度也已用完，因此没有写入任何内容。请一分钟后或 {at}（开罗时间）之后重试。', cc_model_quota_at='今日免费额度已用完，因此没有写入任何内容。{at}（开罗时间）恢复。'))

@@ -984,3 +984,4 @@ I18N['innovator'].update(dict(
     iv_none_usable_one='El único registro encontrado no se puede usar: no tiene texto que esta página pueda leer. Pruebe un tema más amplio.',
     iv_none_usable_other='Se encontraron {n} registros y ninguno se puede usar: ninguno tiene texto que esta página pueda leer. Pruebe un tema más amplio o más fuentes.',
     iv_order_note='Los registros con texto legible van primero; el resto sigue debajo en el mismo orden.'))
+I18N['innovator'].update(dict(cc_capacity_out='El paso de componer se ha quedado sin capacidad gratuita. Vuelve a las {at}. Los registros que marcaste siguen aqui.', cc_model_busy_quota_at='El modelo estuvo ocupado un momento y la capacidad gratuita de hoy esta agotada, asi que no se escribio nada. Vuelve a intentarlo en un minuto o a las {at} (hora de El Cairo).', cc_model_quota_at='La capacidad gratuita de hoy esta agotada, asi que no se escribio nada. Vuelve a las {at} (hora de El Cairo).'))
