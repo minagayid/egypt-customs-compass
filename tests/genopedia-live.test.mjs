@@ -53,6 +53,24 @@ test('curated text has three states, so an unreadable record never looks empty',
   assert.equal(curatedComments({comments:null}).status,'unavailable');
 });
 
+test('a refusal is not stored, so a fix is not answered by the stored no',async()=>{
+  /* The row: a refusal stored for fifteen minutes lived through the deploy that
+     fixed it. Two things are checked: a refusal is never put in the cache, and an
+     answer that has something in it still is. */
+  const refused=[];const answered=[];
+  const cold={async match(){return undefined;},async put(key){refused.push(key);}};
+  const warm={async match(){return undefined;},async put(key){answered.push(key);}};
+  const none=createHandler({cache:cold,fetcher:()=>json({results:[]},{'X-Total-Results':'0'})});
+  const no=await none(r('q=nosuchproteinzz'));
+  assert.equal((await no.clone().json()).status,'outOfScope');
+  assert.equal(no.headers.get('Cache-Control'),'no-store','a refusal must not be stored');
+  assert.equal(refused.length,0,'a refusal reached cache.put');
+  const yes=createHandler({cache:warm,fetcher:()=>json({results:h},{'X-Total-Results':'1'})});
+  const ok=await yes(r('q=myoglobin'));
+  assert.equal((await ok.clone().json()).status,'ok');
+  assert.match(ok.headers.get('Cache-Control'),/max-age=900/,'an answer is still stored');
+  assert.equal(answered.length,1);
+});
 test('a profile cached before the curated field existed is not served as current',async()=>{
   const stale=Response.json({status:'ok',id:'P02144',name:'Myoglobin',genes:['MB'],organism:'Homo sapiens',length:154,mass:1,sequence:'M',experimental:{status:'none'},predicted:{status:'none'},rna:{status:'none'},structures:{}});
   const cache={async match(){return stale.clone();},async put(){}};
