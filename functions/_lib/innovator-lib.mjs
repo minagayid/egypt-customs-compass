@@ -79,13 +79,34 @@ function lodAttempt(fetcher,url,signal,ms){
   new Promise((_,reject)=>{const clock=setTimeout(()=>reject(Error('lod_slow')),ms);if(clock&&clock.unref)clock.unref();})
  ]);
 }
+/* A topic answer kept for ten minutes, in the isolate that answered it. The endpoint is
+   the slow part - sixteen seconds cold, one second warm - and the same topic is asked
+   again by the same visitor reloading and by the next visitor in line. */
+const LOD_CACHE=new Map();
+const LOD_CACHE_MS=10*60*1000;
+function lodCached(key){
+ const hit=LOD_CACHE.get(key);
+ if(!hit)return null;
+ if(Date.now()-hit.at>LOD_CACHE_MS){LOD_CACHE.delete(key);return null}
+ return hit.rows;
+}
+function lodKeep(key,rows){
+ if(LOD_CACHE.size>50)LOD_CACHE.clear();
+ LOD_CACHE.set(key,{at:Date.now(),rows});
+}
 async function lodTopic(q,fetcher,signal){
  const sparql=lodQuery(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
  if(!sparql)throw Error('invalid terms');
  const url=LOD_ENDPOINT+'?query='+encodeURIComponent(sparql);
+ const cached=lodCached(sparql);
+ if(cached)return cached;
+ /* Nine seconds, then fifteen: the measured cold answer is sixteen to twenty-four, and
+    an eight-second clock on both attempts is what turned a real topic into a timeout
+    line two times out of three on 24 December. */
  let r=null,lastErr=null;
- for(let attempt=0;attempt<2;attempt++){
-  try{r=await lodAttempt(fetcher,url,signal,8000);lastErr=null;break}
+ const clocks=[9000,15000];
+ for(let attempt=0;attempt<clocks.length;attempt++){
+  try{r=await lodAttempt(fetcher,url,signal,clocks[attempt]);lastErr=null;break}
   catch(err){lastErr=err;if(signal?.aborted)break}
  }
  if(!r){throw lastErr||Error('upstream_network')}
@@ -100,11 +121,13 @@ async function lodTopic(q,fetcher,signal){
   const r2=await get(fetcher,LOD_ENDPOINT+'?query='+encodeURIComponent(dateSparql),signal,'application/sparql-results+json');
   if(r2.ok){const d2=await r2.json();for(const b of d2?.results?.bindings||[]){const iso=String(b?.date?.value||'');if(/^\d{4}-\d{2}-\d{2}$/.test(iso))dates[b?.s?.value]=iso;}}
  }catch{/* a date that did not arrive is left out; the record still stands on its number and title */}
- return rows.filter(x=>dates[x.subject]).map(x=>{const serial=x.number.replace(/^[A-Z]{2}/,'').replace(/[A-Z]\d?$/,'');const kind=x.number.slice(-2);
+ const out=rows.filter(x=>dates[x.subject]).map(x=>{const serial=x.number.replace(/^[A-Z]{2}/,'').replace(/[A-Z]\d?$/,'');const kind=x.number.slice(-2);
   return {id:x.number,publicationNumber:x.number,title:x.title,inventors:[],dates:{publication:dates[x.subject]},
    url:'https://data.epo.org/publication-server/rest/v1.2/patents/EP'+serial+'NW'+kind+'/document.html',
    source:'EPO Linked Open Data',
    evidence:{source:'EPO Linked Open Data',url:'https://data.epo.org/linked-data/',metadataUrl:x.subject,licenseUrl:'https://www.epo.org/en/legal/terms-of-use'}};});
+ if(out.length)lodKeep(sparql,out);
+ return out;
 }
 
 const disabled=(source,state)=>({rows:[],status:{source,ok:false,state,count:0,error:state}});
