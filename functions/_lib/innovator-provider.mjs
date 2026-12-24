@@ -51,11 +51,12 @@ export const MODELS = {
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     '@cf/meta/llama-3.1-8b-instruct-fp8-fast',
   ],
-  openrouter: [
-    'z-ai/glm-5.3:free',
-    'google/gemma-4-26b-a4b-it:free',
-    'liquid/lfm-3-1.7b:free',
-  ],
+  /* Empty on purpose. A free id goes in here only after a real call through this
+     route answered with it, and none has yet: glm-5.3:free and gemma-4-26b:free
+     both came back 429 from upstream and liquid/lfm-3-1.7b:free answered with no
+     text at all. The chain still uses the default below as its third door; what
+     this stops is a batch job naming an id nobody has seen answer. */
+  openrouter: [],
 };
 
 /* How many tokens of answer each model may be asked for.
@@ -74,8 +75,6 @@ const OUT_CEILING = {
   /* OpenRouter's free tier limits requests a minute and a day, not tokens a
      minute, so the ceiling is the model's own and 6,000 is well inside it. */
   'z-ai/glm-5.3:free': 6000,
-  'google/gemma-4-26b-a4b-it:free': 6000,
-  'liquid/lfm-3-1.7b:free': 6000,
 };
 
 /** The most tokens of answer this provider and model may be asked for. */
