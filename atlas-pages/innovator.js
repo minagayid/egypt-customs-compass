@@ -50,6 +50,9 @@
   var q = document.getElementById('iv-q');
   /* Assigned when the public-patents panel is built; repainted after each search. */
   var paintPatentLinks = null;
+  /* Repaints the panel's own words when the search brought patents back: the lead
+     that says "not searched here" must not stand over a list of searched records. */
+  var paintPatentState = null;
   /* The three example chips are a starting point, and after a search they sit
      directly under "Searched for: ..." with nothing between them, so read top to
      bottom they look like the words the page took from the query. They are hidden
@@ -544,6 +547,16 @@
     EPX.hi = {label: '\u092a\u0947\u091f\u0947\u0902\u091f \u0938\u0902\u0916\u094d\u092f\u093e', button: '\u0938\u0902\u0916\u094d\u092f\u093e \u0938\u0947 \u0926\u0947\u0916\u0947\u0902', hint: '\u0910\u0938\u0940 \u0938\u0902\u0916\u094d\u092f\u093e \u091c\u094b \u0906\u092a\u0915\u0947 \u092a\u093e\u0938 \u092a\u0939\u0932\u0947 \u0938\u0947 \u0939\u0948\u0964 \u092f\u0939 \u0938\u0902\u0916\u094d\u092f\u093e \u0938\u0947 \u0926\u0947\u0916\u0928\u093e \u0939\u0948, \u0916\u094b\u091c \u0928\u0939\u0940\u0902\u0964', applicant: '\u0906\u0935\u0947\u0926\u0915', open: '\u0926\u0938\u094d\u0924\u093e\u0935\u0947\u091c\u093c \u0916\u094b\u0932\u0947\u0902', busy: 'EPO Publication Server \u0938\u0947 {n} \u092a\u0922\u093c\u093e \u091c\u093e \u0930\u0939\u093e \u0939\u0948...', bad: '\u092f\u0939 \u092f\u0942\u0930\u094b\u092a\u0940\u092f \u092a\u094d\u0930\u0915\u093e\u0936\u0928 \u0938\u0902\u0916\u094d\u092f\u093e \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u090f\u0915 \u0938\u0902\u0916\u094d\u092f\u093e \u0932\u093f\u0916\u0947\u0902, \u091c\u0948\u0938\u0947 EP4369598A1 \u092f\u093e 4369598\u0964', none: 'EPO Publication Server \u0928\u0947 {n} \u0915\u0947 \u0932\u093f\u090f \u0915\u094b\u0908 \u0926\u0938\u094d\u0924\u093e\u0935\u0947\u091c\u093c \u0928\u0939\u0940\u0902 \u0926\u093f\u092f\u093e\u0964 \u0907\u0938\u0915\u093e \u092e\u0924\u0932\u092c \u0939\u094b \u0938\u0915\u0924\u093e \u0939\u0948 \u0915\u093f \u0938\u0902\u0916\u094d\u092f\u093e \u092a\u094d\u0930\u0915\u093e\u0936\u093f\u0924 \u0928\u0939\u0940\u0902 \u0939\u0948, \u092f\u093e \u0938\u0902\u0916\u094d\u092f\u093e \u092f\u093e \u092a\u094d\u0930\u0915\u093e\u0930 \u0917\u093c\u0932\u0924 \u0939\u0948\u0964 \u092f\u0939 \u092a\u0943\u0937\u094d\u0920 \u0907\u0928\u092e\u0947\u0902 \u092b\u093c\u0930\u094d\u0915\u093c \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u0924\u093e\u0964', down: 'EPO Publication Server \u0928\u0947 \u091c\u0935\u093e\u092c \u0928\u0939\u0940\u0902 \u0926\u093f\u092f\u093e, \u0907\u0938\u0932\u093f\u090f \u0915\u0941\u091b \u092d\u0940 \u0924\u092f \u0928\u0939\u0940\u0902 \u0939\u0941\u0906\u0964', from: 'EPO Publication Server \u0938\u0947 \u092a\u0922\u093c\u093e \u0917\u092f\u093e\u0964 \u0926\u0938\u094d\u0924\u093e\u0935\u0947\u091c\u093c \u0909\u0938 \u0915\u093e\u0930\u094d\u092f\u093e\u0932\u092f \u0915\u093e \u0939\u0948, \u0939\u092e\u093e\u0930\u093e \u0928\u0939\u0940\u0902\u0964'};
     EPX['zh-hans'] = {label: '\u4e13\u5229\u53f7', button: '\u6309\u53f7\u67e5\u8be2', hint: '\u4e00\u4e2a\u4f60\u5df2\u7ecf\u6709\u7684\u53f7\u7801\u3002\u8fd9\u662f\u6309\u53f7\u67e5\u8be2\uff0c\u4e0d\u662f\u68c0\u7d22\u3002', applicant: '\u7533\u8bf7\u4eba', open: '\u6253\u5f00\u6587\u4ef6', busy: '\u6b63\u5728\u4ece EPO Publication Server \u8bfb\u53d6 {n}...', bad: '\u8fd9\u4e0d\u662f\u6b27\u6d32\u516c\u5f00\u53f7\u3002\u8bf7\u8f93\u5165\u4e00\u4e2a\u53f7\u7801\uff0c\u4f8b\u5982 EP4369598A1 \u6216 4369598\u3002', none: 'EPO Publication Server \u6ca1\u6709\u8fd4\u56de {n} \u7684\u6587\u4ef6\u3002\u8fd9\u53ef\u80fd\u610f\u5473\u7740\u8be5\u53f7\u5c1a\u672a\u516c\u5f00\uff0c\u6216\u8005\u53f7\u7801\u6216\u79cd\u7c7b\u6709\u8bef\u3002\u672c\u9875\u65e0\u6cd5\u533a\u5206\u3002', down: 'EPO Publication Server \u6ca1\u6709\u56de\u5e94\uff0c\u6240\u4ee5\u4ec0\u4e48\u90fd\u4e0d\u80fd\u786e\u5b9a\u3002', from: '\u8bfb\u53d6\u81ea EPO Publication Server\u3002\u6587\u4ef6\u5c5e\u4e8e\u8be5\u5c40\uff0c\u4e0d\u5c5e\u4e8e\u6211\u4eec\u3002'};
 
+    var EP_SEARCHED = {
+      en: 'Searched at the United States patent register; the abstract is read from each document page.',
+      ar: '\u0627\u062a\u0628\u062d\u062b \u0641\u064a \u0633\u062c\u0644 \u0627\u0644\u0628\u0631\u0627\u0621\u0627\u062a \u0627\u0644\u0623\u0645\u0631\u064a\u0643\u064a\u061b \u0627\u0644\u0645\u0644\u062e\u0635 \u0628\u064a\u062a\u0642\u0631\u0627 \u0645\u0646 \u0635\u0641\u062d\u0629 \u0643\u0644 \u0645\u0633\u062a\u0646\u062f.',
+      es: 'Buscado en el registro de patentes de Estados Unidos; el resumen se lee en la p\u00e1gina de cada documento.',
+      de: 'Im US-Patentregister gesucht; die Zusammenfassung wird von der Dokumentseite gelesen.',
+      fr: 'Recherch\u00e9 au registre des brevets des \u00c9tats-Unis ; le r\u00e9sum\u00e9 est lu sur la page du document.',
+      ru: '\u041f\u043e\u0438\u0441\u043a \u0432 \u043f\u0430\u0442\u0435\u043d\u0442\u043d\u043e\u043c \u0440\u0435\u0435\u0441\u0442\u0440\u0435 \u0421\u0428\u0410; \u0430\u043d\u043d\u043e\u0442\u0430\u0446\u0438\u044f \u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044f \u0441\u043e \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430.',
+      hi: '\u0905\u092e\u0947\u0930\u0940\u0915\u0940 \u092a\u0947\u091f\u0947\u0902\u091f \u0930\u091c\u093f\u0938\u094d\u091f\u0930 \u092e\u0947\u0902 \u0916\u094b\u091c\u093e \u0917\u092f\u093e; \u0938\u093e\u0930\u093e\u0902\u0936 \u0939\u0930 \u0926\u0938\u094d\u0924\u093e\u0935\u0947\u091c\u093c \u0915\u0947 \u092a\u0943\u0937\u094d\u0920 \u0938\u0947 \u092a\u0922\u093c\u093e \u091c\u093e\u0924\u093e \u0939\u0948\u0964',
+      'zh-hans': '\u5df2\u5728\u7f8e\u56fd\u4e13\u5229\u767b\u8bb0\u5e93\u4e2d\u68c0\u7d22\uff1b\u6458\u8981\u8bfb\u53d6\u81ea\u6bcf\u4efd\u6587\u4ef6\u7684\u9875\u9762\u3002'
+    };
     var epLead = document.createElement('p');
     epLead.className = 'iv-patent-lead';
     epLead.textContent = EP_LEAD[document.documentElement.lang] || EP_LEAD.en;
@@ -637,6 +650,14 @@
       });
     });
     epPanel.append(epTitle, epLead, epIntro, epLinks, epForm);
+    paintPatentState = function (rows) {
+      var lang = document.documentElement.lang;
+      var searched = !!(rows && rows.length);
+      epLead.textContent = searched ? (EP_SEARCHED[lang] || EP_SEARCHED.en) : (EP_LEAD[lang] || EP_LEAD.en);
+      /* The paragraph explains why nothing is searched. Over a list of searched records it
+         would be false, so it steps aside rather than contradicting the list. */
+      epIntro.hidden = searched;
+    };
     srcEl.before(epPanel);
     /* The query the person typed travels in the URL they click. Their own browser
        opens the register, so nothing here calls a patent register: this is a link,
@@ -973,6 +994,10 @@
         noDateDropped = Number(data.noDateDropped || 0);
         relevanceDropped = Number(data.relevanceDropped || 0);
         hasMore = !!data.hasMore;
+        /* Patents are a second register and arrive beside the papers. They are their own rows,
+           with their own badge, and a search that brought none says why in the panel. */
+        patents = (data.patents && Array.isArray(data.patents.rows)) ? data.patents.rows : [];
+        if (paintPatentState) paintPatentState(patents);
         mergePage(data.rows || []);
         renderResults();
         settleInterpret(sources.some(function(s) { return s.status === 'ok'; }) ? 'ok' : 'warn');

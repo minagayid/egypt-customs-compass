@@ -6,6 +6,7 @@
  * Body: { query, from?, to?, page?, perPage?, sort?, type? }
  */
 
+import { searchUspto } from '../../_lib/innovator-uspto.mjs';
 import { searchPapers, validatePaperSearch } from '../../_lib/innovator-papers.mjs';
 
 const MAX_BODY = 1024;
@@ -51,7 +52,16 @@ export const onRequestPost = async ({ request, env }) => {
      address can be changed in the dashboard without a rebuild. It is sent on every
      OpenAlex request because that service asks callers to identify themselves. */
   const contact = String(env?.OPENALEX_CONTACT || '').trim();
-  return response(await searchPapers(contact ? { ...params, contact } : params));
+  /* The patent register runs beside the publication registers, not after them: the page stops
+     waiting at 20 s, and a second register that starts when the first finishes would spend the
+     budget twice. A slow register gives up on its own and says so. */
+  const patents = searchUspto(params.query, { env }).catch(() => ({ status: 'failed', rows: [], reason: 'no_answer' }));
+  const patentResult = await Promise.race([
+    patents,
+    new Promise((resolve) => setTimeout(() => resolve({ status: 'failed', rows: [], reason: 'timeout' }), 8000))
+  ]);
+  const body = await searchPapers(contact ? { ...params, contact } : params, fetch, { patents: patentResult });
+  return response(body);
 };
 
 export const onRequest = (context) => context.request.method === 'POST'

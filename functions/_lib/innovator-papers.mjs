@@ -789,6 +789,35 @@ export const FALLBACK_BUDGET_MS = 10000;
    is left of this ceiling, up to their own budget. */
 export const TOTAL_SEARCH_MS = 15000;
 
+
+/* What the page says about patents, from the register's own answer. A key that is missing, a
+   register that failed and a search that genuinely matched nothing are three different things
+   and each gets its own words. */
+export function patentsBlock(result) {
+  const noKey = 'Patents are not searched on this page yet: the United States register needs an API key this deployment does not have, and every other register refuses automated search. The three links above open a public register with your query in it. Everything in this list is open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.';
+  if (!result) return { status: 'needs_key', reason: 'no_keyless_patent_topic_source', rows: [], note: noKey };
+  if (result.status === 'ok') {
+    const rows = Array.isArray(result.rows) ? result.rows : [];
+    return {
+      status: 'searched',
+      reason: '',
+      rows,
+      note: rows.length
+        ? 'Patents from the United States Patent and Trademark Office, with the abstract read from the document page where one was found.'
+        : 'The United States register answered and returned no match for these words. That is not a statement that no patent exists: it is one register, and it covers the United States.'
+    };
+  }
+  if (result.status === 'failed') {
+    return {
+      status: 'failed',
+      reason: result.reason || 'no_answer',
+      rows: [],
+      note: 'The patent register did not answer, so no patents are shown. This is not a statement that no patent exists.'
+    };
+  }
+  return { status: 'needs_key', reason: 'no_key', rows: [], note: noKey };
+}
+
 export async function searchPapers(params, fetcher = fetch, options = {}) {
   const started = Date.now();
   const totalMs = Number.isFinite(options.totalBudgetMs) && options.totalBudgetMs > 0
@@ -894,13 +923,9 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
     hasMore: !allFailed && (finalRows.length === params.perPage
       || sources.some((source) => source.count > params.page * params.perPage)),
     sources,
-    patents: {
-      /* Patents are searched by a different source, in their own box, and only
-         when this deployment holds a free EPO OPS key. A reader who searched for
-         an invention must not assume these rows covered patents too. */
-      status: 'not_searched',
-      reason: 'no_keyless_patent_topic_source',
-      note: 'Patents are not searched on this page: the panel above carries your query into the public registers. These results are open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.',
-    },
+    /* Patents are a second register with its own status, so a reader who searched for an
+       invention never assumes these rows covered patents too. The block is built from whatever
+       the patent register returned: rows when a key exists, and the reason when it does not. */
+    patents: patentsBlock(options.patents),
   };
 }
