@@ -197,17 +197,21 @@ async function loadQueue(name = null) {
    who just signed in is owed the reason and a way on: the counts would all read zero, which says
    "no cases waiting" about a queue that cannot be read at all, so none are drawn. */
 function showReleaseClosed(name) {
+  // The refusal runs before the session check in the queue handler, so a visitor who never signed
+  // in reaches it too. For them the line replaces the purpose paragraph above the form: the first
+  // thing read is why the surface is closed, and the card stays because signing in still works.
+  if (!name) {
+    const purpose = $('hd-clinic-purpose');
+    if (purpose) purpose.textContent = closedCopy(lang);
+    panel('hd-signin-view');
+    return;
+  }
+  // A reviewer this page signed in gets the line where the queue would be, and no counts: zeroes
+  // would say "no cases waiting" about a queue that cannot be read at all.
   $('hd-counts').replaceChildren();
   $('hd-demo-notice').hidden = true;
   loading('hd-queue', closedCopy(lang));
   panel('hd-queue-view');
-  // A signed-out visitor reaches this same refusal, because the release check runs before the
-  // session check. Hiding the sign-in card would take away the only door a reviewer has, so it
-  // stays under the line whenever the page does not know who is signed in.
-  if (!name) $('hd-signin-view').hidden = false;
-  // The line above the queue names who is signed in only when this page learned it from a sign-in
-  // it performed. The refusal arrives before the session check, so an anonymous visitor reaches
-  // here too, and telling them "Signed in" would be a claim about a session that does not exist.
   signedIn(name);
 }
 

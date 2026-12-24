@@ -60,18 +60,19 @@ test('the page asks the classifier, and the closed branch runs before the generi
   assert.ok(load.indexOf("refusal === 'signed-out'") < closedAt, 'the closed branch is not after the sign-in branch');
 });
 
-test('a closed queue draws no counts, keeps the sign-out, and says the line', () => {
+test('a closed queue draws no counts and says the line, in the place that person reads first', () => {
   const fn = JS.slice(JS.indexOf('function showReleaseClosed'), JS.indexOf('function drawQueue'));
-  assert.match(fn, /\$\('hd-counts'\)\.replaceChildren\(\)/, 'zero counts are drawn for a queue that cannot be read');
   assert.doesNotMatch(fn, /drawQueue\(/, 'the closed view draws the queue');
+  assert.match(fn, /\$\('hd-counts'\)\.replaceChildren\(\)/, 'zero counts are drawn for a queue that cannot be read');
   assert.match(fn, /loading\('hd-queue', closedCopy\(lang\)\)/);
-  // It names a session only when it learned one. The refusal comes before the session check, so a
-  // visitor who never signed in reaches this same view, and "Signed in" over their head is a lie.
-  assert.match(fn, /signedIn\(name\);/, 'the closed view does not pass on the name it learned');
+  // Signed out: the line replaces the purpose paragraph, above the form, and the form stays.
+  const signedOut = fn.slice(fn.indexOf('if (!name)'), fn.indexOf('// A reviewer this page signed in'));
+  assert.match(signedOut, /\$\('hd-clinic-purpose'\)/, 'the signed-out visitor is not told why above the form');
+  assert.match(signedOut, /purpose\.textContent = closedCopy\(lang\)/);
+  assert.match(signedOut, /panel\('hd-signin-view'\)/, 'the sign-in card is not shown to a signed-out visitor');
+  // Signed in: the queue says it, and the header names the reviewer this page signed in.
+  assert.match(fn, /signedIn\(name\)/, 'the closed view does not name the reviewer it signed in');
   assert.doesNotMatch(fn, /signedIn\(name, true\)/, 'the closed view claims a session it never saw');
-  // The release check runs before the session check, so a signed-out visitor gets this refusal
-  // too. The sign-in card has to stay reachable or the only door a reviewer has is gone.
-  assert.match(fn, /if \(!name\) \$\('hd-signin-view'\)\.hidden = false/, 'the sign-in card is hidden from a signed-out visitor');
 });
 
 test('the sign-in carries the name it learned into the queue load', () => {
