@@ -256,7 +256,7 @@ async function openCase(id) {
 function drawDetail() {
   const record = state.selected;
   const imageUrl = (i) => `/api/homz/clinic/image?id=${encodeURIComponent(record.id)}&n=${i}`;
-  $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record)
+  $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record, { clinician: true })
     + (state.demo ? `<p class="hd-alert" role="note">${esc(demoCopy(record.review ? 'saved' : 'case'))}</p>` : '');
   $('hd-case').innerHTML = renderCase(record, { imageUrl, clinician: true });
   $('hd-rx-panel').replaceChildren();
@@ -274,7 +274,10 @@ function drawDetail() {
   // The demonstration case is there to be acted on, so its review form is open. Approval stays
   // hidden on both deployments: the pilot records corrections only, and a button that always
   // comes back refused is worse than no button.
-  if (state.demo && !record.review) {
+  // A case nobody has reviewed can be reviewed here, on the demonstration and on a clinic
+  // deployment alike: this page is where a clinician says what needs correcting, and gating the
+  // form on the demonstration left a real deployment with a case to read and no way to answer it.
+  if (!record.review) {
     $('hd-review-actions').hidden = false;
     $('hd-request').disabled = false;
   }

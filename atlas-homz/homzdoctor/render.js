@@ -47,6 +47,11 @@ const T = {
     'statusNote.waitingEmergency': 'The case is saved, and it was flagged as an emergency when it was written. Do not wait for a review on this page: call the emergency number above, or go to the nearest emergency department now. You can print this page and take it with you.',
     'statusNote.approved': 'A clinician has read this case and approved it as complete. Their note is below.',
     'statusNote.corrections': 'A clinician has read this case and listed what needs correcting. Fix those and send it back.',
+    'statusNote.clinician.waiting': 'This case is waiting for your review. The person who sent it sees your decision and your note on their own case page.',
+    'statusNote.clinician.waitingEmergency': 'This case was flagged as an emergency when it was written, and the person was told not to wait for a review. Read it now.',
+    'statusNote.clinician.approved': 'You approved this case as complete. Your note is on the record.',
+    'statusNote.clinician.corrections': 'You asked for corrections. The person sees the list on their own case page.',
+    'statusNote.clinician.submitted': 'This case was sent for review and is waiting in the queue.',
     secPresentation: 'Presentation', secSymptoms: 'Symptoms', secMedicines: 'Medicines',
     secLabs: 'Lab values', secPhotos: 'Photographs', secMissing: 'What is still missing',
     secQuestions: 'Questions to bring to the visit', secProvenance: 'What this page did, and where it looked',
@@ -177,6 +182,11 @@ const T = {
     'statusNote.waitingEmergency': 'الحالة اتحفظت، واتحط عليها علامة طارئ وقت ما اتكتبت. ما تستناش مراجعة هنا: اتصل بالرقم اللي فوق أو روح أقرب استقبال طوارئ دلوقتي. تقدر تطبع الصفحة وتاخدها معاك.',
     'statusNote.approved': 'الدكتور قرا الحالة واعتمدها كاملة. ملاحظته تحت.',
     'statusNote.corrections': 'الدكتور قرا الحالة وكتب اللي محتاج تصحيح. صحّحه وابعتها تاني.',
+    'statusNote.clinician.waiting': 'الحالة دي مستنية مراجعتك. اللي بعتها بيشوف قرارك وملاحظتك على صفحة حالته.',
+    'statusNote.clinician.waitingEmergency': 'الحالة دي اتعلّم عليها طارئ وقت ما اتكتبت، واللي بعتها اتقاله ما يستناش مراجعة. اقراها دلوقتي.',
+    'statusNote.clinician.approved': 'انت اعتمدت الحالة دي كاملة. ملاحظتك على السجل.',
+    'statusNote.clinician.corrections': 'انت طلبت تصحيحات. اللي بعتها بيشوف القايمة على صفحة حالته.',
+    'statusNote.clinician.submitted': 'الحالة دي اتبعتت للمراجعة ومستنية في الطابور.',
     secPresentation: 'العرض', secSymptoms: 'الأعراض', secMedicines: 'الأدوية',
     secLabs: 'التحاليل', secPhotos: 'الصور', secMissing: 'اللي لسه ناقص',
     secQuestions: 'أسئلة تاخدها معاك للزيارة', secProvenance: 'الصفحة عملت إيه، وبصّت فين',
@@ -302,6 +312,17 @@ export function doseAllowed(record) {
   const allergies = String((record && record.intake && record.intake.allergies) || '').trim();
   const meds = record && record.intake && Array.isArray(record.intake.meds) ? record.intake.meds.filter(Boolean) : [];
   return Boolean(allergies && meds.length && record && record.clinician_opened_at);
+}
+
+/* The severity a person set, or null. An empty string is not an answer: it used to render as a
+   blank bold value with "/ 10" beside it, which reads as a number that went missing rather than a
+   question nobody answered. */
+export function severityValue(value) {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim();
+  if (!text) return null;
+  const number = Number(text);
+  return Number.isFinite(number) ? number : null;
 }
 
 export function esc(value) {
@@ -574,13 +595,18 @@ export function prescriptionCard(record) {
   ])}</dl></section>`;
 }
 
-export function statusBanner(record) {
+export function statusBanner(record, options = {}) {
   const status = record.status || 'waiting';
   const flagged = record.triage && record.triage.level === 'emergency';
   // "saved for review, nobody will reply on this page" is the truth for an
   // ordinary case and the wrong sentence for an emergency, where waiting is the
   // thing that kills people. The note says the true thing for each.
-  const note = status === 'waiting' && flagged ? t('statusNote.waitingEmergency') : t('statusNote.' + status);
+  //
+  // The clinician's page is not the person's page either: "no clinician is on call, so nobody will
+  // reply" is written for the person waiting and is the wrong thing to show the clinician doing the
+  // reviewing. The same status gets a note per audience rather than one sentence reworded for both.
+  const key = status === 'waiting' && flagged ? 'waitingEmergency' : status;
+  const note = options.clinician ? t('statusNote.clinician.' + key) : t('statusNote.' + key);
   return `<div class="hd-banner" data-status="${esc(status)}">
   <span class="hd-dot" aria-hidden="true"></span>
   <div><b>${esc(t('status' + status.charAt(0).toUpperCase() + status.slice(1)))}</b><p>${esc(note)}</p></div>
@@ -627,10 +653,10 @@ export function renderCase(record, options = {}) {
   <dl class="kv hd-kv">${rows([
     intake.story ? null : [t('lMain'), esc(intake.main || t('notGiven'))],
     [t('lAppointment'), intake.appointment ? esc(intake.appointment) : (intake.no_appointment ? esc(t('noAppointment')) : '')],
-    [t('lAge'), esc(t('age.' + intake.age) || t('notGiven'))],
+    [t('lAge'), intake.age ? esc(t('age.' + intake.age)) : esc(t('notGiven'))],
     [t('lSex'), intake.sex ? esc(t('sex.' + intake.sex)) : ''],
     [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
-    [t('lSeverity'), intake.severity != null ? `<bdi dir="ltr"><b>${esc(intake.severity)}</b> / 10</bdi>` : ''],
+    [t('lSeverity'), severityValue(intake.severity) === null ? '' : `<bdi dir="ltr"><b>${esc(severityValue(intake.severity))}</b> / 10</bdi>`],
     [t('lOnset'), intake.onset ? esc(t('onset.' + intake.onset)) : ''],
     [t('lWorse'), esc(intake.worse || '')],
     [t('lBetter'), esc(intake.better || '')],
@@ -827,9 +853,9 @@ export function handoverCard(record, options = {}) {
   <p class="sub">${esc(t('handoverNote'))}</p>
   <dl class="kv hd-kv">${rows([
     [t('lStory'), esc(intake.story || t('notGiven'))],
-    [t('lAge'), esc(t('age.' + intake.age) || t('notGiven'))],
+    [t('lAge'), intake.age ? esc(t('age.' + intake.age)) : esc(t('notGiven'))],
     [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
-    [t('lSeverity'), intake.severity != null ? ltr(`${intake.severity} / 10`) : ''],
+    [t('lSeverity'), severityValue(intake.severity) === null ? '' : ltr(`${severityValue(intake.severity)} / 10`)],
     [t('handoverScreen'), esc(t(levelKey))],
     [t('handoverRef'), reference ? ltr(reference) : esc(t('handoverNoRef'))],
   ])}</dl>

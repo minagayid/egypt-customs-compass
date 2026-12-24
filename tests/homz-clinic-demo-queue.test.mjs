@@ -158,7 +158,10 @@ test('both language pages carry the notice and open on the case', () => {
   // And the page opens the queue when the setup route answers as a demonstration, rather than
   // printing its refusal over an empty list.
   assert.match(JS, /demo_read_only[\s\S]{0,80}loadQueue/);
-  assert.match(JS, /state\.demo && !record\.review/);
+  // The review form opens for an unreviewed case on any deployment. It used to open only on a
+  // demonstration, which left a real clinic deployment with a case to read and no way to answer it.
+  assert.match(JS, /if \(!record\.review\)/);
+  assert.doesNotMatch(JS, /state\.demo && !record\.review/);
   // The case view says what it is before a review exists, and the after-review wording is kept for
   // after the review: a page that says "your review is shown here" to somebody who has not written
   // one yet is the same class of untrue sentence as a key printed in place of a sentence.
