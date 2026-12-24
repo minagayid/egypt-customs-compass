@@ -63,7 +63,7 @@ test('a successful compose answer carries its provider, model and token counts',
    file cannot fit in that: every answer ran past it and came back cut. The ask is
    now 8,000 and the provider clamps it to what the model allows, which on Groq's
    8,000-token free minute is 6,000. */
-test('a talk turn asks for 8,000 output tokens and Groq clamps it to 6,000', async () => {
+test('a talk turn asks for 8,000 output tokens and Groq clamps it to 3,000', async () => {
   const bodies = [];
   await withFetch(async (url, init) => {
     bodies.push(JSON.parse(init.body));
@@ -75,7 +75,7 @@ test('a talk turn asks for 8,000 output tokens and Groq clamps it to 6,000', asy
     request: post({ mode: 'talk', messages: [{ role: 'user', content: 'A sweat sensor for outdoor workers.' }], field: 'sensors', language: 'en' }),
     env: { GROQ_API_KEY: KEY },
   }));
-  assert.equal(bodies[0].max_tokens, 6000);
+  assert.equal(bodies[0].max_tokens, 3000);
 });
 
 test('a caller may name its own output budget, inside the model ceiling', async () => {
@@ -87,10 +87,10 @@ test('a caller may name its own output budget, inside the model ceiling', async 
       usage: { prompt_tokens: 400, completion_tokens: 200, total_tokens: 600 },
     });
   }, () => onRequestPost({ request: post(body), env: { GROQ_API_KEY: KEY } }));
-  await run({ mode: 'talk', messages: [{ role: 'user', content: 'Translate this file.' }], provider: 'groq', maxTokens: 4000 });
-  assert.equal(bodies[0].max_tokens, 4000, 'a named budget is passed through');
+  await run({ mode: 'talk', messages: [{ role: 'user', content: 'Translate this file.' }], provider: 'groq', maxTokens: 2000 });
+  assert.equal(bodies[0].max_tokens, 2000, 'a named budget below the ceiling is passed through');
   await run({ mode: 'talk', messages: [{ role: 'user', content: 'Translate this file.' }], provider: 'groq', maxTokens: 30000 });
-  assert.equal(bodies[1].max_tokens, 6000, 'a budget above the ceiling is the ceiling, not an error');
+  assert.equal(bodies[1].max_tokens, 3000, 'a budget above the ceiling is the ceiling, not an error');
   await run({ mode: 'talk', messages: [{ role: 'user', content: 'Translate this file.' }], provider: 'groq', maxTokens: 100 });
   assert.equal(bodies.length, 2, 'a budget below the floor is a bad request');
 });
@@ -98,7 +98,7 @@ test('a caller may name its own output budget, inside the model ceiling', async 
 test('the answer reports what it cost and whether the cap cut it', async () => {
   const res = await withFetch(async () => Response.json({
     choices: [{ message: { content: JSON.stringify({ reply: 'x'.repeat(4000), missing: [], ready: true, brief: { problem: 'x' } }) }, finish_reason: 'length' }],
-    usage: { prompt_tokens: 500, completion_tokens: 6000, total_tokens: 6500 },
+    usage: { prompt_tokens: 500, completion_tokens: 3000, total_tokens: 3500 },
   }), () => onRequestPost({
     request: post({ mode: 'talk', messages: [{ role: 'user', content: 'Translate the whole file.' }], provider: 'groq' }),
     env: { GROQ_API_KEY: KEY },
@@ -107,7 +107,7 @@ test('the answer reports what it cost and whether the cap cut it', async () => {
   assert.equal(res.status, 200);
   assert.equal(body.finishReason, 'length');
   assert.equal(body.truncated, true);
-  assert.equal(body.maxTokens, 6000);
-  assert.equal(body.tokens.out, 6000);
+  assert.equal(body.maxTokens, 3000);
+  assert.equal(body.tokens.out, 3000);
   assert.equal(body.reply.length, 4000, 'a long reply survives whole instead of being cut at 1,200 characters');
 });

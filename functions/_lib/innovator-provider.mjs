@@ -68,9 +68,13 @@ export const MODELS = {
    Llama 3 fast models here), so its ceiling is half of that and the input keeps
    the other half. */
 const OUT_CEILING = {
-  'qwen/qwen3.8-27b': 6000,
-  'openai/gpt-oss-120b': 6000,
-  'openai/gpt-oss-20b': 6000,
+  /* 3,000, not 6,000: Groq counts the tokens you ask for against the minute, and
+     its free tier allows 8,000. A 6,000-token ask plus the prompt leaves no room
+     for the retry, and Groq answers "Request too large for model" with a 429 that
+     looks like a rate limit. 3,000 fits a prompt, the answer, and one retry. */
+  'qwen/qwen3.8-27b': 3000,
+  'openai/gpt-oss-120b': 3000,
+  'openai/gpt-oss-20b': 3000,
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast': 12000,
   '@cf/meta/llama-3.1-8b-instruct-fp8-fast': 12000,
   /* OpenRouter's free tier limits requests a minute and a day, not tokens a
