@@ -33,7 +33,10 @@ test('with the binding, the image comes back as a data URI from the model', asyn
 });
 
 test('without the binding no URL containing the prompt is returned', async () => {
-  const out = await generateImage({ prompt: 'a rail with a brush on it, plain background', seed: 7 }, {});
+  /* Every route is stubbed shut: this test is about the reason, not about whether
+     the free doors happen to be open at the moment it runs. */
+  const shut = async () => new Response('{"error":"closed"}', { status: 503, headers: { 'content-type': 'application/json' } });
+  const out = await generateImage({ prompt: 'a rail with a brush on it, plain background', seed: 7, fetcher: shut }, {});
   assert.equal(out.kind, 'none');
   assert.equal(out.reason, 'no_model_binding');
   assert.equal('url' in out, false);
@@ -97,6 +100,35 @@ test('when both routes refuse, the answer names both rather than one vague no', 
   const out = await generateImage({ prompt: 'A pressure-assisted solid-state battery cell stack, technical illustration', seed: 3, fetcher }, env);
   assert.equal(out.kind, 'none');
   assert.equal(out.reason, 'allowance_used', 'the first route reason is kept');
-  assert.equal(out.second, 'queue', 'and the second route reason travels with it');
+  assert.equal(out.second, 'model_failed', 'the Space refused too, and says so');
+  assert.equal(out.third, 'queue', 'and the third route names its own limit');
   assert.ok(out.waitSeconds >= 40, 'with the wait its own limit names');
+});
+
+
+test('the public Space draws when Workers AI is spent, with no key and no account', async () => {
+  const { generateImage } = await import('../functions/_lib/innovator-image.mjs');
+  const calls = [];
+  const fetcher = async (url, init) => {
+    const u = String(url);
+    calls.push(u);
+    if (u.endsWith('/gradio_api/call/infer')) {
+      assert.equal(init.method, 'POST');
+      const body = JSON.parse(init.body);
+      assert.equal(body.data.length, 6);
+      assert.equal(body.data[3], 768);
+      return new Response(JSON.stringify({ event_id: 'evt-1' }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    if (u.includes('/gradio_api/call/infer/evt-1')) {
+      return new Response('event: complete\ndata: [{"path": "/tmp/x/image.webp", "url": "https://black-forest-labs-flux-1-schnell.hf.space/gradio_api/file=/tmp/x/image.webp", "orig_name": "image.webp"}]\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
+    return new Response(new Uint8Array(9000).fill(9), { status: 200, headers: { 'content-type': 'image/webp' } });
+  };
+  const env = { AI: { run: async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); } } };
+  const out = await generateImage({ prompt: 'A pressure-assisted solid-state battery cell stack, technical illustration', seed: 3, fetcher }, env);
+  assert.equal(out.kind, 'hf_space', 'the Space drew the picture');
+  assert.equal(out.model, 'hf-space/flux-1-schnell');
+  assert.match(out.dataUrl, /^data:image\/webp;base64,/);
+  assert.ok(calls.some((u) => u.includes('black-forest-labs-flux-1-schnell.hf.space')), 'the Space was actually asked');
+  assert.equal(calls.some((u) => u.includes('image.pollinations.ai')), false, 'the queue-limited route is not asked when the Space answers');
 });

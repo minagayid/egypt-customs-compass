@@ -63,6 +63,64 @@ function toBase64(bytes) {
   return btoa(binary);
 }
 
+/* The third free route, and the one that answers today. Workers AI's neurons run out for
+   the day and Pollinations allows one image per network every 45 seconds; the public
+   FLUX.1-schnell Space on Hugging Face draws with no key, no account and no card, which
+   matters because the Hugging Face inference API itself now answers 402 until a card is
+   on the account. Measured on 24 December: 768x512 in 9.3 seconds. Gradio's call API is
+   two requests - POST the prompt, then read the event stream for the file URL - and the
+   bytes still come back through this Worker. */
+export const SPACE = 'https://black-forest-labs-flux-1-schnell.hf.space';
+export const SPACE_MODEL = 'hf-space/flux-1-schnell';
+const SPACE_BUDGET_MS = 15000;
+
+export async function spaceImage(prompt, seed, fetcher = fetch) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { try { ctl && ctl.abort(); } catch { /* already gone */ } }, SPACE_BUDGET_MS);
+  try {
+    const call = await fetcher(SPACE + '/gradio_api/call/infer', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ data: [prompt, seed, false, 768, 512, 4] }),
+      signal: ctl ? ctl.signal : undefined,
+    });
+    if (!call.ok) return { kind: 'none', reason: call.status === 429 ? 'queue' : 'model_failed', waitSeconds: call.status === 429 ? 30 : 0 };
+    const posted = await call.json().catch(() => ({}));
+    const eventId = posted && posted.event_id;
+    if (!eventId) return { kind: 'none', reason: 'model_failed' };
+    const stream = await fetcher(SPACE + '/gradio_api/call/infer/' + encodeURIComponent(eventId), { signal: ctl ? ctl.signal : undefined });
+    const text = await stream.text();
+    const found = String(text).match(/"url"\s*:\s*"(https:[^"]+)"/);
+    if (!found) {
+      /* Its own stream says whether it is waiting its turn or refusing. */
+      const refused = /event:\s*error/i.test(text);
+      return { kind: 'none', reason: refused ? 'model_failed' : 'queue', waitSeconds: refused ? 0 : 30 };
+    }
+    const file = await fetcher(found[1].replace(/\\u002F/g, '/'), { signal: ctl ? ctl.signal : undefined });
+    const type = String(file.headers.get('content-type') || '').toLowerCase();
+    if (!file.ok || type.indexOf('image/') !== 0) return { kind: 'none', reason: 'model_failed' };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.byteLength < 4096) return { kind: 'none', reason: 'empty_image' };
+    const mime = type.split(';')[0].trim();
+    return { kind: 'hf_space', model: SPACE_MODEL, seed, dataUrl: 'data:' + mime + ';base64,' + toBase64(bytes) };
+  } catch {
+    return { kind: 'none', reason: 'no_answer' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* The two doors behind Workers AI, asked in the order that actually draws today: the
+   Space answers in about ten seconds, Pollinations mostly answers with its 45-second
+   queue. Each is asked once, and the answer names the route that drew the figure. */
+async function afterWorkersAi(prompt, seed, fetcher) {
+  const space = await spaceImage(prompt, seed, fetcher);
+  if (space.kind !== 'none') return { drawn: space };
+  const second = await pollinationsImage(prompt, seed, fetcher);
+  if (second.kind !== 'none') return { drawn: second };
+  return { space, second };
+}
+
 export async function pollinationsImage(prompt, seed, fetcher = fetch) {
   const url = POLLINATIONS + encodeURIComponent(prompt)
     + '?width=768&height=512&nologo=true&model=flux&seed=' + encodeURIComponent(String(seed));
@@ -130,9 +188,14 @@ export async function generateImage(input, env) {
       const detail = String((error && error.message) || error).replace(/\s+/g, ' ').trim().slice(0, 200);
       /* One allowance spent must not end the page: ask the second free route, and
          only if that fails too does the answer say there is no picture. */
-      const second = await pollinationsImage(prompt, seed, input?.fetcher);
-      if (second.kind !== 'none') return second;
-      return { kind: 'none', seed, reason, detail, second: second.reason, waitSeconds: second.waitSeconds || 0 };
+      const fallback = await afterWorkersAi(prompt, seed, input?.fetcher);
+      if (fallback.drawn) return fallback.drawn;
+      return {
+        kind: 'none', seed, reason, detail,
+        second: fallback.space.reason,
+        third: fallback.second.reason,
+        waitSeconds: fallback.second.waitSeconds || fallback.space.waitSeconds || 0,
+      };
     }
   }
 
@@ -140,7 +203,13 @@ export async function generateImage(input, env) {
      binding is there and Workers AI is switched off on purpose. Either way the
      second free route is still worth asking before the page says there is no picture. */
   const hasBinding = Boolean(env && env.AI && typeof env.AI.run === 'function');
-  const second = await pollinationsImage(prompt, seed, input?.fetcher);
-  if (second.kind !== 'none') return second;
-  return { kind: 'none', seed, reason: hasBinding ? 'workers_ai_disabled' : 'no_model_binding', second: second.reason, waitSeconds: second.waitSeconds || 0 };
+  const fallback = await afterWorkersAi(prompt, seed, input?.fetcher);
+  if (fallback.drawn) return fallback.drawn;
+  return {
+    kind: 'none', seed,
+    reason: hasBinding ? 'workers_ai_disabled' : 'no_model_binding',
+    second: fallback.space.reason,
+    third: fallback.second.reason,
+    waitSeconds: fallback.second.waitSeconds || fallback.space.waitSeconds || 0,
+  };
 }
