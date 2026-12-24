@@ -1398,6 +1398,30 @@
   /* The concept step reads the ticked records. Kept in this scope so it shares
      the selection with the result list. */
   var ccRun = document.getElementById('cc-run');
+
+  /* The page keeps no clock of its own: a standing guard forbids one, because a
+     rate-limited source must never be given a time the page cannot honour
+     (tests/innovator-pool-note.test.mjs). The instant is printed only when the
+     server sends it as resetAt, which the talk route computes. */
+
+  /* Whether the COMPOSE path has told us the allowance is gone. It is deliberately not
+     read from the assistant's route: the two call different models, and a line saying
+     "used up" while this button works is worse than no line at all (register #88). So
+     this is null until the compose path itself says so, and it is cleared the moment a
+     compose answer comes back. */
+  var ccCapacityAt = null;
+  var ccCapacityNote = document.createElement('p');
+  ccCapacityNote.className = 'sub';
+  ccCapacityNote.id = 'cc-capacity';
+  ccCapacityNote.hidden = true;
+  if (ccRun && ccRun.parentNode) ccRun.parentNode.insertBefore(ccCapacityNote, ccRun);
+  function paintCcCapacity() {
+    if (!ccCapacityNote) return;
+    ccCapacityNote.hidden = !ccCapacityAt;
+    ccCapacityNote.textContent = ccCapacityAt
+      ? fmt(L('cc_capacity_out', 'The compose step is out of free capacity. It is back after {at}. The records you ticked are still here.'), { at: ccCapacityAt })
+      : '';
+  }
   if (!ccRun) return;
   var ccField = document.getElementById('cc-field');
   var ccStatus = document.getElementById('cc-status');
@@ -1463,6 +1487,9 @@
   }
 
   function render(data) {
+    /* Concepts came back, so the compose path is working: whatever it last said about
+       capacity is over. */
+    if (ccCapacityAt) { ccCapacityAt = null; paintCcCapacity(); }
     var concepts = data.concepts || [];
     ccList.innerHTML = concepts.map(function (c) {
       var warn = (c.warnings || []).indexOf('novelty_language') >= 0
@@ -1695,6 +1722,8 @@
            did not answer in time, the model answered with something unusable. Telling them
            apart is the difference between "ask again" and "this will never work here". */
         if (data.error === 'model_failed') {
+          /* The compose path is the only thing that may set this line. */
+          if (data.reason === 'quota' || data.reason === 'busy_then_quota') { ccCapacityAt = data.resetAt || 'the daily reset'; paintCcCapacity(); }
           /* The reason the server sent decides the sentence. A busy model clears in
              a minute and a spent allowance clears at midnight UTC, so telling
              someone to wait until tomorrow when the answer is forty seconds away
@@ -1702,9 +1731,13 @@
           say(ccStatus, data.reason === 'busy'
             ? L('cc_model_busy', 'The model is busy for a moment, so nothing was written. Your records are still ticked; run it again in a minute.')
             : data.reason === 'busy_then_quota'
-              ? L('cc_model_busy_quota', 'The model was busy for the moment and today\'s free allowance is used up, so nothing was written. Run it again in a minute, or later today after midnight UTC.')
+              ? (data.resetAt
+        ? fmt(L('cc_model_busy_quota_at', 'The model was busy for the moment and today\'s free allowance is used up, so nothing was written. Run it again in a minute, or after {at} (Cairo time).'), { at: data.resetAt })
+        : L('cc_model_busy_quota', 'The model was busy for the moment and today\'s free allowance is used up, so nothing was written. Run it again in a minute, or after the daily reset.'))
               : data.reason === 'quota'
-                ? L('cc_model_quota', 'The free model allowance for today is used up, so nothing was written. It comes back after midnight UTC.')
+                ? (data.resetAt
+                  ? fmt(L('cc_model_quota_at', 'The free model allowance for today is used up, so nothing was written. It is back at {at} (Cairo time).'), { at: data.resetAt })
+                  : L('cc_model_quota', 'The free model allowance for today is used up, so nothing was written. It is back after the daily reset.'))
                 : data.state === 'timeout'
                   ? L('cc_model_timeout', 'The model did not answer in time, so nothing was written. Your records are still ticked; run it again.')
                   /* Name the provider that failed. "The model failed" tells a reader nothing
