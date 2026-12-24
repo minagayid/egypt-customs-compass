@@ -52,6 +52,9 @@ export const onRequestPost = async ({ request, env }) => {
      address can be changed in the dashboard without a rebuild. It is sent on every
      OpenAlex request because that service asks callers to identify themselves. */
   const contact = String(env?.OPENALEX_CONTACT || '').trim();
+  /* The key is a deployment secret, not a constant: it raises OpenAlex's daily
+     budget, and a deployment without one keeps behaving exactly as before. */
+  const openAlexKey = String(env?.OPENALEX_API_KEY || '').trim();
   /* The patent register runs beside the publication registers, not after them: the page stops
      waiting at 20 s, and a second register that starts when the first finishes would spend the
      budget twice. A slow register gives up on its own and says so. */
@@ -60,7 +63,9 @@ export const onRequestPost = async ({ request, env }) => {
     patents,
     new Promise((resolve) => setTimeout(() => resolve({ status: 'failed', rows: [], reason: 'timeout' }), 8000))
   ]);
-  const body = await searchPapers(contact ? { ...params, contact } : params, fetch, { patents: patentResult });
+  const body = await searchPapers(
+    { ...params, ...(contact ? { contact } : {}), ...(openAlexKey ? { openAlexKey } : {}) },
+    fetch, { patents: patentResult });
   return response(body);
 };
 

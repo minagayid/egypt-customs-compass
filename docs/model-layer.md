@@ -13,7 +13,7 @@ Everything here is measured against the deployment that was live at 10:15 on
 | Innovator, illustration | `/api/innovator/image` | Workers AI `@cf/black-forest-labs/flux-1-schnell` | none | same | failed; the live build handed back a Pollinations URL built from a corrupted prompt, and commit 9855822 (10:11 today) removed that fallback, so the same failure now returns no picture |
 | HomzDoctor, case reading | `/api/homz/assess` | Groq `openai/gpt-oss-120b`, then OpenRouter `meta-llama/llama-3.3-70b-instruct:free` | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | Pages secrets | unmeasurable from outside: the deployment runs `HOMZ_MODE=demo` and refuses before the model |
 | HomzDoctor, photograph | `/api/homz/assess` with an image | Workers AI vision or Groq vision | `VISION_API_KEY` optional | Pages secrets | same, behind the demo gate |
-| Customs, photograph | `/api/customs/estimate` kind `image` | Workers AI `@cf/meta/llama-3.2-11b-vision-instruct` | none | `env.AI` | was broken: HTTP 400 on every image, including 64x64. Fixed upstream at 3351230 and live: the route now answers `cause: terms_required` |
+| Customs, photograph | `/api/customs/photo` | Workers AI `@cf/meta/llama-3.2-11b-vision-instruct` | none | `env.AI` | works, and needs no licence acceptance: on 25 December 2026 a real product photo came back described ("Headphones; material: leather; use: listening to music.") and a drawing was refused as `not_a_product`. The estimate route no longer reads images; it answers `review_photo_first` and sends the caller to the photo route after the crop review. |
 | GenoPedia | none hosted | NCBI through `/api/genopedia`, plus the coding-status CNN in the browser | `GENOPEDIA_NCBI_*` | Pages secrets | no model call to measure |
 | ProCAD | none | geometry only | none | - | - |
 | DentaLoop | none | the library is geometry, not a model | none | - | - |
@@ -88,15 +88,18 @@ outside its own demo gate.
 
 ## What only Mina can do
 
-Two account actions, both one line, neither of which any patch can do for him:
+One account action, which no patch can do for him:
 
-1. Accept the vision licence once, from the Cloudflare account that owns the Pages
-   project. Without it the Customs photo reader stays broken whatever the code says:
-   `npx wrangler ai run @cf/meta/llama-3.2-11b-vision-instruct --prompt agree`
-   (or the same call from the dashboard's Workers AI playground).
-2. Decide whether HomzDoctor keeps a key at all. With the binding in the chain it no
+1. Decide whether HomzDoctor keeps a key at all. With the binding in the chain it no
    longer needs one. If he wants Groq first, the secret is:
    `npx wrangler pages secret put GROQ_API_KEY --project-name atlasworkbench`
+
+The vision licence this section used to ask for is not needed and never was, as far as
+the served route shows. Corrected on 25 December 2026: `/api/customs/photo` answers with
+the model as it stands, with no terms prompt, and a real photograph was described. The
+old line here sent whoever read it to ask Mina to accept a licence that was not blocking
+anything; the failure it was written from was the estimate route refusing an image on
+purpose.
 
 ## How to measure a change
 

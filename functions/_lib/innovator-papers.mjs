@@ -101,6 +101,10 @@ export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
     offset: String((page - 1) * perPage),
     select: 'DOI,title,container-title,issued,published,author,type,abstract,is-referenced-by-count,link',
   });
+  /* A key, when the deployment has one, is what raises the day's budget; the
+     mailto above only identifies the caller. Sent as the query parameter the
+     service documents, and never sent when the deployment has no key. */
+  if (openAlexKey) url.searchParams.set('api_key', openAlexKey);
   if (filters.length) url.searchParams.set('filter', filters.join(','));
   if (sort === 'new') { url.searchParams.set('sort', 'published'); url.searchParams.set('order', 'desc'); }
   else if (sort === 'old') { url.searchParams.set('sort', 'published'); url.searchParams.set('order', 'asc'); }
@@ -124,7 +128,7 @@ export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
    account's own email address. */
 export const OPENALEX_CONTACT = 'minagayid@gmail.com';
 
-export function openAlexUrl({ query, from, to, page, perPage, sort, type, contact }) {
+export function openAlexUrl({ query, from, to, page, perPage, sort, type, contact, openAlexKey }) {
   const url = new URL('https://api.openalex.org/works');
   const filters = [];
   // OpenAlex wants a full date; a year alone is widened to its first and last day
