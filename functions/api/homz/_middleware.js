@@ -11,6 +11,9 @@ const pilotRoutes = new Map([
   ['/api/homz/clinic/case',new Set(['GET'])],
   ['/api/homz/clinic/image',new Set(['GET'])],
   ['/api/homz/clinic/source-review',new Set(['GET','POST'])],
+  // The route that records the decision. Without it the pilot could read a case and never
+  // write one, which is the half of the review that matters to the person waiting.
+  ['/api/homz/clinic/review',new Set(['POST'])],
 ]);
 export async function onRequest(context) {
   const {env,request}=context;

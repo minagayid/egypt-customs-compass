@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { clinicalRelease, CLINICAL_RELEASE_DECLARATION } from '../functions/api/homz/_lib.mjs';
 import { onRequestGet as casesGet } from '../functions/api/homz/clinic/cases.js';
 import { onRequestPost as prescriptionPost } from '../functions/api/homz/clinic/prescription.js';
+import { onRequest as middleware } from '../functions/api/homz/_middleware.js';
 
 const O = 'https://pilot.example.test';
 const PILOT_KV = { get: async () => null, put: async () => {}, list: async () => ({ keys: [] }) };
@@ -82,4 +83,23 @@ test('prescription stays shut on a deployment that declared only clinical record
     next: () => new Response('delegate', { status: 200 }) });
   assert.equal(response.status, 403);
   assert.equal((await response.json()).error, 'clinical_release_disabled');
+});
+
+test('the middleware lets the decision through to the handler, and nothing else new', async () => {
+  // The allow-list is what decides which routes exist on a pilot at all. The review route was
+  // missing from it, so a pilot could read a case and never record what needs correcting.
+  const env = pilot();
+  const call = async (path, method) => {
+    let delegated = false;
+    const response = await middleware({ env,
+      request: new Request(O + path, { method, headers: { origin: O } }),
+      next: () => { delegated = true; return new Response('delegate', { status: 200 }); } });
+    return { delegated, status: response ? response.status : 0 };
+  };
+  assert.equal((await call('/api/homz/clinic/review', 'POST')).delegated, true, 'the decision route never reaches its handler');
+  assert.equal((await call('/api/homz/clinic/cases', 'GET')).delegated, true);
+  // Still closed to everything the pilot does not name.
+  const other = await call('/api/homz/clinic/prescription', 'POST');
+  assert.equal(other.delegated, false, 'a route the pilot does not name reached a handler');
+  assert.equal(other.status, 403);
 });
