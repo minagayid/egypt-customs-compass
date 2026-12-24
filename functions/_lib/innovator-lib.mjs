@@ -85,7 +85,7 @@ async function lodTopic(q,fetcher,signal){
  const url=LOD_ENDPOINT+'?query='+encodeURIComponent(sparql);
  let r=null,lastErr=null;
  for(let attempt=0;attempt<2;attempt++){
-  try{r=await lodAttempt(fetcher,url,signal,attempt?5000:5000);lastErr=null;break}
+  try{r=await lodAttempt(fetcher,url,signal,8000);lastErr=null;break}
   catch(err){lastErr=err;if(signal?.aborted)break}
  }
  if(!r){throw lastErr||Error('upstream_network')}
@@ -173,7 +173,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500){
   return !cutoff||row.dates.publication<=cutoff?[row]:[];
  },ms):pinned?{
   rows:sampleRows(cutoff),status:{source:sources[3],ok:true,state:'pinned_snapshot',count:sampleRows(cutoff).length}
- }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,11000)):disabled(sources[3],'not_requested_for_topic');
+ }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,18000)):disabled(sources[3],'not_requested_for_topic');
  const paired=await Promise.all([...jobs,...(patentJob?[patentJob]:[])]);
  const paperRuns=paired.slice(0,jobs.length), patentRuns=paired.slice(jobs.length);
  const papers=paperRuns.flatMap(x=>x.rows), patents=patentRuns.flatMap(x=>x.rows);
