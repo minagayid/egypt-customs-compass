@@ -1561,6 +1561,23 @@
     drawImages(concepts);
   }
 
+  /* The image path's own answer is the only thing that may set this line, exactly as
+     with the compose note: a line saying the allowance is gone while pictures are
+     being drawn would be a false no. It clears when a picture comes back. */
+  var ccImageAt = null;
+  var ccImageNote = document.createElement('p');
+  ccImageNote.className = 'sub';
+  ccImageNote.id = 'cc-image-capacity';
+  ccImageNote.hidden = true;
+  if (ccList && ccList.parentNode) ccList.parentNode.insertBefore(ccImageNote, ccList);
+  function paintImageCapacity() {
+    if (!ccImageNote) return;
+    ccImageNote.hidden = !ccImageAt;
+    ccImageNote.textContent = ccImageAt
+      ? fmt(L('cc_img_capacity_out', 'The free image allowance for today is used up. It is back at {at} (Cairo time). The labelled schematics are still on the page.'), { at: ccImageAt })
+      : '';
+  }
+
   /* One image per concept, asked for after the text is on screen so a slow image
      never holds up the answer. Workers AI returns a data URI; without a binding
      the browser tries the no-key service from the visitor's own address. If both
@@ -1614,7 +1631,7 @@
       post('/api/innovator/image', { concept: { title: item.c.title, parts: item.c.parts, use: item.c.use } })
         .then(function (res) {
           var data = res.body || {};
-          if (data.dataUrl) { show(item, data.dataUrl); then('inline'); return; }
+          if (data.dataUrl) { if (ccImageAt) { ccImageAt = null; paintImageCapacity(); } show(item, data.dataUrl); then('inline'); return; }
           if (data.url) {
             /* The service can answer 200 with a picture, 402 with a limit notice,
                or a card drawn as an image. All three are checked: the answer must
@@ -1641,6 +1658,7 @@
               .catch(function () { fail(item, reason.placeholder); then('failed'); });
             return;
           }
+          if (data.reason === 'allowance_used') { ccImageAt = data.resetAt || 'the daily reset'; paintImageCapacity(); }
           fail(item, data.reason === 'allowance_used' ? reason.allowance : reason.unavailable);
           then('failed');
         })

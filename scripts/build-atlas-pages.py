@@ -3143,6 +3143,8 @@ I18N['innovator']['en'].update(dict(cc_ready_read='{n} concepts, built from the 
 I18N['innovator']['ar'].update(dict(cc_ready_read='{n} أفكار، مبنية على السجلات اللي اتقرت فعلاً.'))
 I18N['innovator']['en'].update(dict(cc_capacity_out='The compose step is out of free capacity. It is back after {at}. The records you ticked are still here.', cc_model_busy_quota_at='The model was busy for the moment and today\'s free allowance is used up, so nothing was written. Run it again in a minute, or after {at} (Cairo time).', cc_model_quota_at='The free model allowance for today is used up, so nothing was written. It is back at {at} (Cairo time).'))
 I18N['innovator']['ar'].update(dict(cc_capacity_out='خطوة التجميع خلصت سعتها المجانية. بترجع بعد {at}. السجلات اللي أشرت عليها لسه موجودة.', cc_model_busy_quota_at='الموديل كان مشغول لحظة والحد المجاني بتاع النهاردة خلص، فمفيش حاجة اتكتبت. جرّب تاني بعد دقيقة، أو بعد {at} بتوقيت القاهرة.', cc_model_quota_at='الحد المجاني بتاع النهاردة خلص، فمفيش حاجة اتكتبت. بيرجع الساعة {at} بتوقيت القاهرة.'))
+I18N['innovator']['en'].update(dict(cc_img_capacity_out='The free image allowance for today is used up. It is back at {at} (Cairo time). The labelled schematics are still on the page.'))
+I18N['innovator']['ar'].update(dict(cc_img_capacity_out='الحد المجاني للصور النهاردة خلص. بيرجع الساعة {at} بتوقيت القاهرة. الرسومات المعلّمة لسه على الصفحة.'))
 
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.

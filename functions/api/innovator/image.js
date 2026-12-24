@@ -34,6 +34,17 @@ async function readBody(request) {
   }
 }
 
+/* Both free providers reset their day at 00:00 UTC. */
+function resetClock() {
+  const now = new Date();
+  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(next);
+  } catch (error) {
+    return '02:00';
+  }
+}
+
 export const onRequestPost = async ({ request, env }) => {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
     return response({ error: 'json_required' }, 415);
@@ -63,6 +74,10 @@ export const onRequestPost = async ({ request, env }) => {
     ...image,
     prompt,
     note: 'An illustration of the concept, not an engineering drawing, and not to scale.',
+    /* When the image allowance is the thing that ran out, say when it comes back,
+       on the reader's clock and computed here: the page keeps no clock of its own
+       (tests/innovator-pool-note.test.mjs). */
+    ...(image && image.reason === 'allowance_used' ? { resetAt: resetClock() } : {}),
   });
 };
 
