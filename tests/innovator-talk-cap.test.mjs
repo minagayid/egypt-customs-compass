@@ -55,7 +55,7 @@ test('a successful compose answer carries its provider, model and token counts',
   const body = await res.json();
   assert.equal(body.title, compose.title);
   assert.equal(body.provider, 'groq');
-  assert.equal(body.model, 'qwen/qwen3.8-27b');
+  assert.equal(body.model, 'openai/gpt-oss-120b');
   assert.deepEqual(body.attempts[0].tokens, { in: 900, out: 700, total: 1600 });
 });
 

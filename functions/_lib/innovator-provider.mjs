@@ -46,7 +46,7 @@ const OPENROUTER = {
    (26,668 in / 204,805 out for the 70B; 4,119 / 34,868 for the 8B; 4,625 / 30,475
    for the 3B), which is why a translation job would rather not use the 70B. */
 export const MODELS = {
-  groq: ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+  groq: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'],
   'workers-ai': [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     '@cf/meta/llama-3.1-8b-instruct-fp8-fast',
@@ -93,7 +93,13 @@ export function maxOutFor(provider, model) {
    100 of 100 while qwen has its whole day left. So a spent model is one dead
    model, not a dead provider. */
 const MODEL_ORDER = {
-  groq: ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b'],
+  /* gpt-oss first, qwen behind it. Measured on the served build on 26 December: qwen3.8-27b is at
+     its output-tokens-per-minute ceiling (1,000) on the first request of a turn, so it answered 429
+     and the chain waited out the full pause before asking the model that actually answers. Every
+     visitor's first question spent twenty-one seconds in that wait. A model that is throttled on
+     every request is a delay, not a fallback, so it keeps its place only behind the one that
+     answers. */
+  groq: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b'],
   'workers-ai': ['@cf/meta/llama-3.3-70b-instruct-fp8-fast'],
   openrouter: ['z-ai/glm-5.3:free'],
 };
@@ -469,7 +475,10 @@ export async function runChain(env, messages, options = {}) {
   /* A per-minute limit is a pause, not a wall. When the provider says how long
      to wait, the chain waits that long once and asks the same provider again,
      instead of spending the person's minute on a fallback that is also out. */
-  const RATE_WAIT_CAP_MS = 20000;
+  /* Two and a half seconds, not twenty. A person on a phone gives up long before twenty seconds,
+     and a fast hand-over to the next provider beats a slow retry of the one that is throttled: the
+     served route spent 21.1 s per first question waiting on a 429 whose own retry hint was 1 ms. */
+  const RATE_WAIT_CAP_MS = 2500;
   /* Not unref'd: this timer is the whole point of the pause, so the request must
      stay alive for it (a test runner would otherwise end the process first). */
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
