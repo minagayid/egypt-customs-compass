@@ -654,54 +654,62 @@ import {readOBJ} from './mesh-obj.js';
   });
 
   /* ---- take the numbers out of the page ---- */
+  /* A measurement that leaves the page as the page displays it is not a
+     measurement a spreadsheet can read: the digits are the reader's own (٩٫٣ in
+     Arabic), the decimal separator follows their language, and volume is rounded
+     to a whole number for the label. The file carries the numbers the page
+     computed, one row per measurement, and a note row for each caveat the panel
+     states. The unit column stays empty when the panel withholds the unit. */
   var ex = document.getElementById('pc-export');
   if (ex) ex.addEventListener('click', function () {
-    var lines = [];
-    lines.push('Atlas Workbench · ProCAD measurements');
-    lines.push('File: ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name));
-    lines.push('Read ' + new Date().toISOString().slice(0, 10));
-  lines.push('Units: millimetres assumed. An STL carries no units, so a mesh modelled in another unit gives wrong areas and volumes.');
-    lines.push('');
-    lines.push((state.labelWords && state.labelWords[0] || L('m1', 'Crown width')) + ': ' + (document.getElementById('pc-w') || {}).textContent + ' mm');
-    lines.push((state.labelWords && state.labelWords[1] || L('m2', 'Crown height')) + ': ' + (document.getElementById('pc-h') || {}).textContent + ' mm');
-    lines.push((state.labelWords && state.labelWords[2] || L('m3', 'Depth')) + ': ' + (document.getElementById('pc-d') || {}).textContent + ' mm');
-    lines.push(L('m4', 'Triangles') + ': ' + (document.getElementById('pc-tris') || {}).textContent);
-    lines.push(L('m5', 'Mesh volume') + ': ' + (state.integrity && state.integrity.valid
-      ? (document.getElementById('pc-vol') || {}).textContent + ' mm³'
-      : L('vol_withheld', 'withheld') + ' - ' + (state.integrity ? meshStateWords(state.integrity) : L('mesh_unchecked', 'not checked'))));
-    lines.push(L('m6', 'Surface area') + ': ' + (state.integrity && state.integrity.valid
-      ? (document.getElementById('pc-area') || {}).textContent + ' mm²'
-      : L('vol_withheld', 'withheld') + ' - ' + (state.integrity ? meshStateWords(state.integrity) : L('mesh_unchecked', 'not checked'))));
-  lines.push('');
-  lines.push('Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.');
-    if (lastSlice) {
-      lines.push('');
-      lines.push(L('slice_label', 'Slice') + ': ' + lastSlice.h.toFixed(1) + ' mm');
-      lines.push(L('slice_area', 'Area at the slice') + ': ' + lastSlice.area.toFixed(1) + ' mm²');
-      lines.push(L('slice_perim', 'Perimeter at the slice') + ': ' + lastSlice.perimeter.toFixed(1) + ' mm');
-      lines.push(L('slice_wd', 'Width × depth at the slice') + ': ' + lastSlice.width.toFixed(1) + ' × ' + lastSlice.depth.toFixed(1) + ' mm');
-    }
-    lines.push('');
-    lines.push(L('closed_yes', 'closed mesh') + ': ' + (state.integrity
-      ? (state.integrity.valid ? L('yes', 'yes') : L('no', 'no') + ' (' + meshStateWords(state.integrity) + ')')
-      : '–'));
-    lines.push('');
-    lines.push(L('export_note', 'Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist’s own software and judgement decide fit.'));
-    var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = (state.name === 'example' ? 'atlas-procad-example' : state.name.replace(/\.[^.]+$/, '')) + '-measurements.txt';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-    var st = document.getElementById('pc-note');
-    if (!st) {
-      st = document.createElement('p');
-      st.id = 'pc-note'; st.className = 'status';
-      var host = document.querySelector('#pc-file') ? document.querySelector('#pc-file').closest('.field') : null;
-      (host || document.querySelector('#pc-canvas').parentNode).appendChild(st);
-    }
-    st.textContent = L('exported', 'Measurements downloaded.');
-    st.setAttribute('data-state', 'ok');
+    var m = measure(state.frameVerts, state.tris);
+    var integ = state.integrity;
+    var note = function (text, ok) {
+      var st = document.getElementById('pc-note');
+      if (!st) {
+        st = document.createElement('p');
+        st.id = 'pc-note'; st.className = 'status';
+        var host = document.querySelector('#pc-file') ? document.querySelector('#pc-file').closest('.field') : null;
+        (host || document.querySelector('#pc-canvas').parentNode).appendChild(st);
+      }
+      st.textContent = text;
+      st.setAttribute('data-state', ok ? 'ok' : 'error');
+    };
+    var words = {
+      triangles: L('m4', 'Triangles'), volume: L('m5', 'Mesh volume'), area: L('m6', 'Surface area'),
+      slice: L('slice_label', 'Slice'), sliceArea: L('slice_area', 'Area at the slice'),
+      slicePerim: L('slice_perim', 'Perimeter at the slice'), sliceWD: L('slice_wd', 'Width × depth at the slice')
+    };
+    import('/lib/procad/measure-export.mjs').then(function (mod) {
+      var csv = mod.toCsv(mod.buildRows({
+        mesh: state.name === 'example' ? L('example_name', 'example crown mesh') : state.name,
+        when: new Date().toISOString().slice(0, 10),
+        unitKnown: unitKnown,
+        unitNote: L('export_unit_note', 'unit not stated: the file carries no units'),
+        labels: state.labelWords || [L('m1', 'Crown width'), L('m2', 'Crown height'), L('m3', 'Depth')],
+        dims: { w: m.maxX - m.minX, h: m.maxY - m.minY, d: m.maxZ - m.minZ },
+        tris: state.tris.length,
+        integrity: { valid: !!(integ && integ.valid), words: integ ? meshStateWords(integ) : L('mesh_unchecked', 'not checked') },
+        withheld: L('vol_withheld', 'withheld'),
+        volume: m.vol, area: m.area,
+        slice: lastSlice ? { h: lastSlice.h, area: lastSlice.area, perimeter: lastSlice.perimeter, width: lastSlice.width, depth: lastSlice.depth } : null,
+        words: words,
+        notes: [
+          L('export_units', 'Units: millimetres assumed. An STL carries no units, so a mesh modelled in another unit gives wrong areas and volumes.'),
+          L('export_bench', 'Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.'),
+          L('export_note', 'Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist’s own software and judgement decide fit.')
+        ]
+      }));
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (state.name === 'example' ? 'atlas-procad-example' : state.name.replace(/\.[^.]+$/, '')) + '-measurements.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      note(L('exported', 'Measurements downloaded.'), true);
+    }).catch(function () {
+      note(L('export_failed', 'The measurements could not be written to a file in this browser.'), false);
+    });
   });
 
   window.atlasProCAD = {

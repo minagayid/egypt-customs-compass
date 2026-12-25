@@ -1755,6 +1755,8 @@ I18N['homzdoctor']['ar'].update(dict(one_link='افتح خدمة الحالات 
 I18N['procad']['ar'].update(dict(svg_title='مقطع ProCAD', svg_desc='حدود القطع، 1 mm = وحدة واحدة، من الأعلى.'))
 
 
+
+
 # A held-back page is never a silent redirect: the reader is told, in their own
 # language, where the tool is, and every other part of the site stays in that
 # language. That is what makes an empty FROZEN table an honest state to ship.
@@ -3277,6 +3279,46 @@ for _lang, _c in _FILE_COPY.items():
     I18N['innovator'].setdefault(_lang, {}).update(dict(
         file_label=_c[0], file_note=_c[1], iv_file_reading=_c[2], iv_file_bad=_c[3],
         iv_file_scan=_c[4], iv_file_large=_c[5], iv_file_ok=_c[6]))
+
+# The export leaves as a file, so the sentences that used to sit inside it are
+# rows in that file. Four short lines, in every language the page is served in.
+_EXPORT_COPY = {
+    'en': ('unit not stated: the file carries no units',
+           'The measurements could not be written to a file in this browser.',
+           'Units: millimetres assumed. An STL carries no units, so a mesh modelled in another unit gives wrong areas and volumes.',
+           'Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.'),
+    'ar': ('الوحدة مش مذكورة: الملف مش بيقول وحدات',
+           'القياسات ما اتعرفتش تتكتب في ملف في المتصفح ده.',
+           'الوحدات: مفترض مليمتر. ملف STL مش بيقول وحدات، فمجسم متعمل بوحدة تانية هيدّي مساحات وأحجام غلط.',
+           'اختبار الحساب: اتأكدنا منه لوحده على مكعب ٢٠ مم وكرة نصف قطرها ١٠ مم، حيث الإجابة مضبوطة. ده بيختبر الصفحة، مش الملف ده.'),
+    'de': ('Einheit nicht angegeben: die Datei enthält keine Einheiten',
+           'Die Messwerte konnten in diesem Browser nicht in eine Datei geschrieben werden.',
+           'Einheiten: Millimeter angenommen. Eine STL-Datei enthält keine Einheiten, ein in anderer Einheit modelliertes Mesh ergibt also falsche Flächen und Volumina.',
+           'Rechenprobe: getrennt an einem Würfel mit 20 mm Kante und einer Kugel mit 10 mm Radius geprüft, wo das Ergebnis exakt ist. Das prüft die Seite, nicht diese Datei.'),
+    'es': ('unidad no indicada: el archivo no trae unidades',
+           'Las medidas no se pudieron escribir en un archivo en este navegador.',
+           'Unidades: se supone milímetros. Un STL no trae unidades, así que una malla modelada en otra unidad da áreas y volúmenes incorrectos.',
+           'Prueba aritmética: comprobada aparte con un cubo de 20 mm de lado y una esfera de 10 mm de radio, donde el resultado es exacto. Eso comprueba la página, no este archivo.'),
+    'fr': ('unité non indiquée : le fichier ne porte pas d’unités',
+           'Les mesures n’ont pas pu être écrites dans un fichier dans ce navigateur.',
+           'Unités : millimètres supposés. Un STL ne porte pas d’unités, donc un maillage modélisé dans une autre unité donne des surfaces et des volumes faux.',
+           'Contrôle arithmétique : vérifié séparément sur un cube de 20 mm de côté et une sphère de 10 mm de rayon, où le résultat est exact. Cela vérifie la page, pas ce fichier.'),
+    'ru': ('единица не указана: в файле нет единиц',
+           'Не удалось записать измерения в файл в этом браузере.',
+           'Единицы: предполагаются миллиметры. В STL нет единиц, поэтому сетка, смоделированная в других единицах, даст неверные площади и объёмы.',
+           'Арифметическая проверка: отдельно проверено на кубе с ребром 20 мм и сфере радиусом 10 мм, где ответ точный. Это проверяет страницу, а не этот файл.'),
+    'hi': ('इकाई नहीं बताई गई: फ़ाइल में इकाइयाँ नहीं हैं',
+           'इस ब्राउज़र में माप को फ़ाइल में नहीं लिखा जा सका।',
+           'इकाइयाँ: मिलीमीटर मानी गई हैं। STL में इकाइयाँ नहीं होतीं, इसलिए किसी और इकाई में बना मेश ग़लत क्षेत्रफल और आयतन देगा।',
+           'अंकगणितीय जाँच: 20 मिमी भुजा वाले घन और 10 मिमी त्रिज्या वाले गोले पर अलग से जाँचा गया, जहाँ उत्तर सटीक है। वह पेज की जाँच है, इस फ़ाइल की नहीं।'),
+    'zh-hans': ('未标注单位：文件中没有单位',
+           '在此浏览器中无法把测量写入文件。',
+           '单位：假定为毫米。STL 不含单位，因此以其他单位建模的网格会给出错误的面积和体积。',
+           '算术校验：另在边长 20 mm 的立方体和半径 10 mm 的球体上核对，那里的答案是精确的。那校验的是页面，不是这个文件。'),
+}
+for _lang, _c in _EXPORT_COPY.items():
+    I18N['procad'].setdefault(_lang, {}).update(dict(
+        export_unit_note=_c[0], export_failed=_c[1], export_units=_c[2], export_bench=_c[3]))
 
 for _code in LANGS:
     if _code in ('en', 'ar'):
