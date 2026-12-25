@@ -106,7 +106,12 @@ def base_text(root, ref, path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('patch')
-    parser.add_argument('--base', required=True, help='the commit the patch was cut against')
+    parser.add_argument('--base', required=True,
+                        help='the tree the patch was applied to (HEAD before the apply)')
+    parser.add_argument('--patch-base', default=None,
+                        help='the commit the patch message says it was cut against; when given, '
+                             'a removal that only exists after that commit is newer work the '
+                             'patch is undoing without saying so')
     parser.add_argument('--root', default='.', help='the repository root (default: here)')
     args = parser.parse_args(argv)
 
@@ -119,6 +124,7 @@ def main(argv=None):
 
     problems = 0
     unknown = 0
+    rewound = 0
     unapplied = []
     for path, change in files.items():
         target = root / path
@@ -137,6 +143,21 @@ def main(argv=None):
         before = base_text(root, args.base, path)
         if before is None:
             continue  # created by the patch: nothing to lose
+        if args.patch_base:
+            # The failure this catches: a patch cut from an old tree, applied cleanly to a newer
+            # one, deleting the newer work because its own hunks declare those lines as removals.
+            # Nothing in the patch is wrong; the tree it was cut from is simply older than the
+            # tree it landed on, and that is invisible unless someone looks.
+            old = base_text(root, args.patch_base, path)
+            if old is not None:
+                old_lines = Counter(old.splitlines())
+                newer = [line for line in change['removed'] if not old_lines[line]]
+                if newer:
+                    rewound += len(newer)
+                    print('%s: %d removal(s) are lines that only exist after %s'
+                          % (path, len(newer), args.patch_base))
+                    for line in newer[:5]:
+                        print('  newer work removed: %s' % line.strip()[:160])
         missing = dropped_lines(before, target.read_text(encoding='utf-8', errors='replace'),
                                 change['removed'])
         if missing:
@@ -151,6 +172,10 @@ def main(argv=None):
     if unknown:
         print('%d file(s) could not be read at %s; that is not a pass' % (unknown, args.base))
         return 2
+    if rewound:
+        print('%d line(s) of newer work are removed by this patch; it was cut from an older tree'
+              % rewound)
+        return 1
     if problems:
         print('%d line(s) disappeared that the patch never removed' % problems)
         return 1
