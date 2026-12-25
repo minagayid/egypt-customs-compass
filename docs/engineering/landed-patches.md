@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 765bcea | dentaloop-queue-copy | ee9bb4d13db9 | dentaloop-queue-copy.patch-6da58745.gz | dentaloop: the queue page names its lab and says when it is empty |
 | fb3b5d9 | site-role | 10424a4a77ab | atlas-site-role-b9c68587.patch | accounts: a person chooses their side on the two sites where a side means something |
 | dfc54d2 | dentaloop-lab-and-crown | bef6c1fe8c4a | dentaloop-lab-and-crown.patch-fad7010f.gz | dentaloop: a crown without a margin ring is refused, and the queue speaks its language |
 | 9145499 | gate-ci | afe23ddfc400 | atlas-gate-ci-c6ad85ac.patch | gate: the Playwright and axe gate runs in CI, without blocking deploys yet |
