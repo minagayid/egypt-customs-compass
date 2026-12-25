@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| fb5c76a | genopedia | 91dcc2283462 | genopedia-file-line-on-9796941-1ab46c92.patch | genopedia: the file line stops telling the reader to press Analyse after it has |
 | 4b94c9b | homz | 999d3f7df3e7 | atlas-resolver-tidy-2d97fe6a.patch | HomzDoctor: one resolver, and the role check where the route can see it |
 | 86a7aa6 | homz | c2ade0b8720b | homz-stored-case-render.patch-49b3623b.gz | homz: a stored case is drawn with the options the call sites actually build |
 | be3750f | homz | de22f0b18d6b | 0057-v3-220957e2.patch | homz: the case routes move onto the resolver, and the fail-open goes with them |
