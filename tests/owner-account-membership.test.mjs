@@ -21,10 +21,10 @@ function fixture() {
 test('an existing account gains a membership in another site, with the site role', async () => {
   const kv = fixture(), env = {ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb()};
   const created = await provisionAccount(kv, sample, testPassword);
-  const added = await addMembership(kv, {email:'OWNER@example.test', tenant:'customs'});
+  const added = await addMembership(kv, {email:'OWNER@example.test', tenant:'procad'});
   assert.equal(added.id, created.id);
   assert.equal(added.role, 'member');
-  assert.equal((await getMembership(env, 'customs', created.id)).role, 'member');
+  assert.equal((await getMembership(env, 'procad', created.id)).role, 'member');
   assert.equal((await getMembership(env, 'homzdoctor', created.id)).role, 'member');
   assert.equal((await findUserByEmail(env, 'owner@example.test')).id, created.id);
 });
@@ -41,9 +41,9 @@ test('a site with two roles is not given one on the persons behalf', async () =>
 test('a second run refuses rather than quietly changing the role', async () => {
   const kv = fixture();
   await provisionAccount(kv, sample, testPassword);
-  await addMembership(kv, {email:'owner@example.test', tenant:'customs'});
+  await addMembership(kv, {email:'owner@example.test', tenant:'procad'});
   const before = kv.writes.length;
-  await assert.rejects(addMembership(kv, {email:'owner@example.test', tenant:'customs', role:'member'}), /Already a member/);
+  await assert.rejects(addMembership(kv, {email:'owner@example.test', tenant:'procad', role:'member'}), /Already a member/);
   assert.equal(kv.writes.length, before);
 });
 

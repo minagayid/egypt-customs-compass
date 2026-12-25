@@ -12,17 +12,46 @@ Three tables in D1, and KV for everything with a lifetime.
 - `provider_links` — `(provider, project_id, subject) -> user_id`, plus the Google address at the
   time it was linked. The project is part of the key, so one Google account on two projects is two
   links to one account, and a different Google account is a different subject and stays refused.
-- `site_roles` — `(tenant, user_id) -> role, status, licence fields`, **only on the two sites that
-  have roles**: DentaLoop's clinic or lab, HomzDoctor's patient, doctor or reviewer. This is not a
-  door. Being signed in is being in; on Innovator, GenoPedia, Customs and ProCAD there is no row at
-  all, and nothing asks for one.
+- `site_roles` — `(tenant, user_id) -> role, status, licence fields`, **only on the sites that
+  have roles**: DentaLoop's clinic or lab, HomzDoctor's patient, clinic, doctor or reviewer,
+  Customs' importer, exporter, broker or inspector, Innovator's inventor or researcher. This is not
+  a door. Being signed in is being in; on GenoPedia and ProCAD there is no row at all, and nothing
+  asks for one, because those two have one kind of user today.
+
+The list of roles lives in one table, `lib/atlas-roles.mjs`, and sign-up, the role route and the
+desk route all read it. Adding a role in one place and forgetting another is what the table exists
+to stop.
 
 A role is chosen by the person, on the account page, and it changes from there:
-`POST /api/auth/role` with the session for that site. The two self-service lists are
-`SELF_SERVICE_ROLES` in `_lib.mjs` - DentaLoop's clinic or lab, HomzDoctor's patient or doctor.
-A reviewer is never on them: a role that decides who may make a clinical output count is appointed
-by the owner, and the route refuses to overwrite an appointment (`role_appointed`). Choosing doctor
-requires a licence and lands the account unverified (`invited`) until the owner checks it.
+`POST /api/auth/role` with the session for that site. `SELF_SERVICE_ROLES` is that table's `self`
+list. A reviewer is never on it: a role that decides who may make a clinical output count is
+appointed by the owner, and the route refuses to overwrite an appointment (`role_appointed`).
+Choosing doctor requires a licence and lands the account unverified (`invited`) until the owner
+checks it.
+
+Sign-up still asks for a side on only two sites (`SIGNUP_ROLES`: DentaLoop, HomzDoctor). Everywhere
+else the side is chosen after the account exists, so adding a role never changes what a site's
+sign-up form demands or refuses, and an account that has not chosen one has no role row and no desk.
+
+## The desk
+
+`GET /api/auth/desk?tenant=<id>&lang=en|ar` answers with the role's work: a title, one line, two or
+three jobs with the address each one acts at, and the one line saying what the role does not do. The
+page renders what the server returns and holds no role of its own, so:
+
+- a signed-out visitor gets `signed_in: false` and no desk;
+- a signed-in account with no role on that site gets `role: null` and no desk, and the read writes
+  nothing - a page load never hands out a role;
+- a site with one kind of user gets no desk at all;
+- a role the site has no desk written for yet gets `desk: null`, which is the truthful answer.
+
+The desk is English and Arabic only, like the intake and clinician screens, and renders on English
+and Arabic pages. The other six languages are deliberately unchanged: sixteen role names written
+into eight languages in one night would be coverage on paper and bad translation in practice.
+
+HomzDoctor's clinic role is additive. The clinician page is still granted by the owner per address
+(`HOMZ_CLINIC_GRANTS`), and holding the clinic role does not open it: the role records who is
+filing and gives that account its own desk, and the desk says so.
 
 In KV, because each has a lifetime and is never queried: `session:<tenant>:<sid>` (30-day TTL),
 `event:<tenant>:<iso>:<id>` (400-day TTL), `accreset:<hash>` (30 minutes), the pending Google link

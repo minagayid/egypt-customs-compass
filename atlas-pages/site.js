@@ -149,3 +149,109 @@
   }
   updateCheck();
 })();
+
+
+/* ---------------------------------------------------------------- your desk
+ *
+ * A signed-in person is one kind of user on this site, and that role has its own work. The desk
+ * is that work: two or three things this role acts on, linked where it acts on them, and one line
+ * saying what the role does not do. The server decides it - this script asks /api/auth/desk and
+ * renders the answer, so a signed-out visitor, an account that has not chosen a side, and a site
+ * with one kind of user all get nothing, and the page holds no role of its own to hide.
+ *
+ * English and Arabic only, like the intake and clinician screens. On the other six languages the
+ * page is unchanged and this does nothing, which is deliberate: sixteen role names machine-written
+ * into eight languages would read as coverage and be worse than English.
+ */
+(function () {
+  /* Nothing here may run on a page that has no location or no fetch (the update check's own
+   * sandbox is one): a chrome script that throws takes the rest of the page's scripts with it. */
+  if (typeof fetch !== 'function' || !window.location || typeof window.location.pathname !== 'string') return;
+  var SITES = ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'];
+  var LANGS = ['en', 'ar'];
+  var WORDS = {
+    en: { desk: 'Your desk', change: 'Change what you are here as', tab: 'open' },
+    ar: { desk: 'مكتبك', change: 'غيّر نوع حسابك', tab: 'افتح' },
+  };
+  var lang = (document.documentElement.lang || 'en').toLowerCase();
+  var code = lang.split('-')[0];
+  if (LANGS.indexOf(code) === -1) return;
+  var parts = window.location.pathname.split('/').filter(Boolean);
+  if (parts.length && ['ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans'].indexOf(parts[0]) !== -1) parts = parts.slice(1);
+  var tenant = parts[0] || '';
+  if (SITES.indexOf(tenant) === -1) return;
+  /* The desk belongs on a site's own pages, not on its account screen: the account page already
+   * says what this account is and is where it is changed. */
+  if (parts.indexOf('account') !== -1) return;
+  var main = document.getElementById('main');
+  if (!main) return;
+  var words = WORDS[code] || WORDS.en;
+
+  /* A job may name a tab to open (Innovator's three panes). The link carries the tab's id in the
+   * hash; after the jump the tab is clicked, so "talk it through" lands on the chat pane rather
+   * than on the tab strip that offers it. */
+  function openTab() {
+    var hash = window.location.hash;
+    if (!hash || hash.length < 2) return;
+    var el = document.getElementById(hash.slice(1));
+    if (el && el.getAttribute('role') === 'tab' && el.click) el.click();
+  }
+
+  function line(text, cls) {
+    var p = document.createElement('p');
+    p.className = cls;
+    p.textContent = text;
+    return p;
+  }
+
+  function render(desk) {
+    var box = document.createElement('section');
+    box.className = 'desk';
+    box.setAttribute('aria-labelledby', 'desk-title');
+    box.setAttribute('data-role', desk.role || '');
+    var eyebrow = document.createElement('p');
+    eyebrow.className = 'desk-eyebrow';
+    eyebrow.textContent = words.desk;
+    var title = document.createElement('h2');
+    title.id = 'desk-title';
+    title.className = 'desk-title';
+    title.textContent = desk.title || '';
+    box.appendChild(eyebrow);
+    box.appendChild(title);
+    if (desk.line) box.appendChild(line(desk.line, 'desk-line'));
+    if (desk.jobs && desk.jobs.length) {
+      var list = document.createElement('ul');
+      list.className = 'desk-jobs';
+      desk.jobs.forEach(function (job) {
+        var item = document.createElement('li');
+        var a = document.createElement('a');
+        a.className = 'desk-job';
+        a.href = job.href;
+        a.textContent = job.label;
+        item.appendChild(a);
+        list.appendChild(item);
+      });
+      box.appendChild(list);
+    }
+    if (desk.pending) box.appendChild(line(desk.pending, 'desk-pending'));
+    if (desk.not_yours) box.appendChild(line(desk.not_yours, 'desk-fine'));
+    var change = document.createElement('a');
+    change.className = 'desk-change';
+    change.href = '/' + tenant + '/account/';
+    change.textContent = words.change;
+    box.appendChild(change);
+    var welcome = main.querySelector('.acc-welcome');
+    if (welcome && welcome.parentNode === main) welcome.parentNode.insertBefore(box, welcome.nextSibling);
+    else main.insertBefore(box, main.firstChild);
+  }
+
+  fetch('/api/auth/desk?tenant=' + encodeURIComponent(tenant) + '&lang=' + encodeURIComponent(code), {
+    credentials: 'same-origin', cache: 'no-store',
+  }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data || data.signed_in !== true || !data.desk) return;
+      render(data.desk);
+      openTab();
+    })
+    .catch(function () { /* signed out, offline, or no desk: the page stays as it is */ });
+})();

@@ -75,9 +75,9 @@ test('a reviewer cannot be chosen, and an appointed role cannot be overwritten',
 
 test('a site with one role has nothing to choose, and a signed-out page cannot choose at all', async () => {
   const e = env();
-  const created = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
+  const created = await signup({ request: post('/api/auth/signup', { tenant: 'procad', ...person }), env: e });
   const cookie = cookieOf(created);
-  const oneRole = await role({ request: post('/api/auth/role', { tenant: 'customs', role: 'member' }, cookie), env: e });
+  const oneRole = await role({ request: post('/api/auth/role', { tenant: 'procad', role: 'member' }, cookie), env: e });
   assert.equal(oneRole.status, 404);
   assert.equal((await oneRole.json()).error, 'one_role');
   const anonymous = await role({ request: post('/api/auth/role', { tenant: 'dentaloop', role: 'lab' }), env: e });

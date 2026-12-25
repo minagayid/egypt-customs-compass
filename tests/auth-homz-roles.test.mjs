@@ -17,8 +17,10 @@ import { onRequestPost as verify } from '../functions/api/auth/verify.js';
 
 const SRC = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('the site has three roles and the form offers two', () => {
-  assert.deepEqual(ROLES.homzdoctor, ['patient', 'doctor', 'reviewer']);
+test('the site has four roles and the form offers two', () => {
+  // A clinic files for its patients; a doctor works the queue it was granted. The clinic is a role
+  // of this site, but sign-up still asks only the two questions it has always asked.
+  assert.deepEqual(ROLES.homzdoctor, ['patient', 'clinic', 'doctor', 'reviewer']);
   assert.deepEqual(SIGNUP_ROLES.homzdoctor, ['patient', 'doctor']);
 });
 

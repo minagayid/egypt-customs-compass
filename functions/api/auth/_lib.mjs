@@ -15,6 +15,9 @@ import {
   guard as baseGuard,
 } from '../homz/_lib.mjs';
 import { RESET_TTL_MS, newToken as resetToken } from '../../../lib/clinic-reset.mjs';
+import {
+  SITE_ROLES, defaultRoleForSite, rolesForSite, selfServiceForSite, unverifiedForSite,
+} from '../../../lib/atlas-roles.mjs';
 
 export { json, fail, randomId, sha256Hex, readJson, sameOrigin, clientKey, hashPassword, newSalt, timingSafeEqualHex };
 
@@ -51,18 +54,25 @@ export function signupOpen(env, tenantId) {
     .split(',').map(value => value.trim()).includes(tenantId));
 }
 
-/* Roles are per site. Only DentaLoop has two, because it has two sides: a clinic files a case
- * and a lab receives it. Everywhere else a member is a member. A role is chosen once, at
- * signup, and is not changed afterwards: an account that could switch sides would be able to
- * read the other side's cases by editing one field. */
-export const ROLES = { dentaloop: ['clinic', 'lab'], homzdoctor: ['patient', 'doctor', 'reviewer'] };
+/* Roles are per site, and they come from one table: lib/atlas-roles.mjs. A role exists where a
+ * site really has two kinds of person - a clinic and a lab on DentaLoop, a patient, a clinic, a
+ * doctor and a reviewer on HomzDoctor, four sides on Customs, an inventor and a researcher on
+ * Innovator. GenoPedia and ProCAD have one kind of user today and therefore no roles: a label
+ * with nothing behind it is worse than no label. */
+export const ROLES = Object.fromEntries(Object.entries(SITE_ROLES)
+  .filter(([, entry]) => entry.roles.length)
+  .map(([tenant, entry]) => [tenant, entry.roles.slice()]));
 
 /* A patient and a doctor may choose their side at signup; a reviewer may not. The role decides
  * who can make a clinical output count, so it is appointed by the owner after the account exists
- * and the licence is checked - never picked on a form. */
+ * and the licence is checked - never picked on a form.
+ *
+ * This list is deliberately narrower than ROLES: sign-up asks for a side only on the two sites
+ * that have always asked, so adding a role to a site never changes what its sign-up form demands
+ * or refuses. Everywhere else the side is chosen on the account page, after the account exists. */
 export const SIGNUP_ROLES = { dentaloop: ['clinic', 'lab'], homzdoctor: ['patient', 'doctor'] };
 
-export function rolesFor(tenantId) { return ROLES[tenantId] || ['member']; }
+export function rolesFor(tenantId) { return rolesForSite(tenantId); }
 export function isReviewer(membership) { return Boolean(membership && membership.role === 'reviewer'); }
 export function roleFor(tenantId, asked) {
   const list = SIGNUP_ROLES[tenantId] || ['member'];
@@ -389,7 +399,8 @@ export async function getSiteRole(env, tenant, userId) {
  * joining to see their own cases, and there is a licence and an identity to check before a doctor
  * or a reviewer may release one. The state lives on the membership, so a route that asks "may this
  * account approve?" has one place to look. */
-export const UNVERIFIED_ROLES = Object.freeze(['doctor', 'reviewer']);
+export const UNVERIFIED_ROLES = Object.freeze([...new Set(Object.keys(SITE_ROLES)
+  .flatMap((tenant) => unverifiedForSite(tenant)))]);
 export const MEMBERSHIP_STATUS = Object.freeze({ invited: 'invited', active: 'active', suspended: 'suspended' });
 
 export function statusFor(role) {
@@ -399,10 +410,13 @@ export function isVerifiedMember(membership) {
   return Boolean(membership && membership.status === MEMBERSHIP_STATUS.active);
 }
 
-/* The roles a person may choose for themselves, on the two sites that have sides. A reviewer is
- * never among them: a role that decides who may make a clinical output count is appointed by the
- * owner, and this list is also what stops a page from overwriting such an appointment. */
-export const SELF_SERVICE_ROLES = Object.freeze({ dentaloop: ['clinic', 'lab'], homzdoctor: ['patient', 'doctor'] });
+/* The roles a person may choose for themselves, on every site that has sides. A reviewer is never
+ * among them: a role that decides who may make a clinical output count is appointed by the owner,
+ * and this list is also what stops a page from overwriting such an appointment. A site with no
+ * entry here has one kind of account, and the role route says so instead of guessing. */
+export const SELF_SERVICE_ROLES = Object.freeze(Object.fromEntries(Object.entries(SITE_ROLES)
+  .filter(([, entry]) => entry.self.length)
+  .map(([tenant, entry]) => [tenant, entry.self.slice()])));
 
 /* Change the side a person is on, from the page, with no owner in the loop. The licence is a claim
  * the owner checks, so choosing doctor lands the account unverified rather than active. */
@@ -606,7 +620,9 @@ export const currentSession = sessionFor;
  * patient looking at their own record, so that is what an unchosen account is; DentaLoop has no
  * default, because a clinic and a lab see different cases and guessing would show a person the
  * wrong one. The four sites with one role never ask. */
-export const DEFAULT_ROLE = Object.freeze({ homzdoctor: 'patient' });
+export const DEFAULT_ROLE = Object.freeze(Object.fromEntries(Object.entries(SITE_ROLES)
+  .filter(([, entry]) => entry.fallback)
+  .map(([tenant, entry]) => [tenant, entry.fallback])));
 
 /* Signed in is in. On the four single-role sites there is no row to look for and none is made: the
  * session is the whole answer. On HomzDoctor an unchosen account is a patient, which is written

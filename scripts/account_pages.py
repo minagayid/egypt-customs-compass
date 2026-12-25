@@ -41,6 +41,13 @@ COPY = {
     'up_role_patient': 'A patient (own record)',
     'up_role_doctor': 'A doctor (releases cases)',
     'up_role_note_doctor': 'A doctor account stays unverified until the owner has checked the licence.',
+    'up_role_clinic_homz': 'A clinic (files for its patients)',
+    'up_role_importer': 'An importer (brings goods in)',
+    'up_role_exporter': 'An exporter (sends goods out)',
+    'up_role_broker': 'A broker (files the declaration)',
+    'up_role_inspector': 'An inspector (checks a declaration)',
+    'up_role_inventor': 'An inventor (works up an idea)',
+    'up_role_researcher': 'A researcher (reads the registers)',
     'up_licence': 'Licence number',
     'up_licence_country': 'Where it was issued (optional)',
     'up_invited': 'Account created. A doctor account stays unverified until the owner has checked the licence.',
@@ -124,6 +131,13 @@ COPY = {
     'up_role_patient': 'مريض (سجله هو)',
     'up_role_doctor': 'دكتور (بيعتمد حالات)',
     'up_role_note_doctor': 'حساب الدكتور بيفضل غير موثّق لحد ما صاحب الموقع يراجع الترخيص.',
+    'up_role_clinic_homz': 'عيادة (بتسجل لمرضاها)',
+    'up_role_importer': 'مستورد',
+    'up_role_exporter': 'مصدّر',
+    'up_role_broker': 'مخلّص جمركي',
+    'up_role_inspector': 'مفتش',
+    'up_role_inventor': 'مخترع',
+    'up_role_researcher': 'باحث',
     'up_licence': 'رقم الترخيص',
     'up_licence_country': 'صادر منين (اختياري)',
     'up_invited': 'الحساب اتعمل. حساب الدكتور بيفضل غير موثّق لحد ما صاحب الموقع يراجع الترخيص.',
@@ -182,9 +196,24 @@ PASS_MIN = {}
 # One line per site: what this site's account is for. Short, concrete, no promises.
 # Which roles a person may pick for themselves at sign-up, per site. This mirrors SIGNUP_ROLES in
 # functions/api/auth/_lib.mjs: the server is the authority and refuses anything not on its list.
-ROLE_CHOICES = {
+# Sign-up asks for a side only on the two sites that have always asked, and this mirrors
+# SIGNUP_ROLES exactly: a role added to a site must never quietly change what its sign-up form
+# demands, and the server ignores a posted role it does not ask for.
+SIGNUP_ROLE_CHOICES = {
   'dentaloop': (('clinic', 'up_role_clinic'), ('lab', 'up_role_lab')),
   'homzdoctor': (('patient', 'up_role_patient'), ('doctor', 'up_role_doctor')),
+}
+
+# The sides a person may choose from the account page, per site. This mirrors SELF_SERVICE_ROLES in
+# functions/api/auth/_lib.mjs, and lib/atlas-roles.mjs is the one table both read. A site with one
+# kind of user is absent: there is nothing to choose, and an empty control would ask a question
+# with one answer. A reviewer is never here; the owner appoints it.
+ROLE_CHOICES = {
+  'dentaloop': (('clinic', 'up_role_clinic'), ('lab', 'up_role_lab')),
+  'homzdoctor': (('patient', 'up_role_patient'), ('clinic', 'up_role_clinic_homz'), ('doctor', 'up_role_doctor')),
+  'customs': (('importer', 'up_role_importer'), ('exporter', 'up_role_exporter'),
+              ('broker', 'up_role_broker'), ('inspector', 'up_role_inspector')),
+  'innovator': (('inventor', 'up_role_inventor'), ('researcher', 'up_role_researcher')),
 }
 
 PURPOSE = {
@@ -209,8 +238,8 @@ def account_body(lang, key, name, path):
     # membership once and is not a setting; the note says so, and says who can change it if it is
     # wrong. A reviewer is never on this list: that role is appointed by the owner, not chosen.
     role_field = ''
-    if key in ROLE_CHOICES:
-        options = ''.join(f'<option value="{value}">{c[label]}</option>' for value, label in ROLE_CHOICES[key])
+    if key in SIGNUP_ROLE_CHOICES:
+        options = ''.join(f'<option value="{value}">{c[label]}</option>' for value, label in SIGNUP_ROLE_CHOICES[key])
         note = c['up_role_note'] + (' ' + c['up_role_note_doctor'] if key == 'homzdoctor' else '')
         licence = ''
         if key == 'homzdoctor':

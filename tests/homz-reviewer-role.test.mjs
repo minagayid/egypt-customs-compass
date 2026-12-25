@@ -183,7 +183,7 @@ test('a reviewer cannot file a case or edit one', async () => {
 });
 
 test('the reviewer role is appointed, never chosen at signup', () => {
-  assert.deepEqual(ROLES.homzdoctor, ['patient', 'doctor', 'reviewer']);
+  assert.deepEqual(ROLES.homzdoctor, ['patient', 'clinic', 'doctor', 'reviewer']);
   assert.deepEqual(SIGNUP_ROLES.homzdoctor, ['patient', 'doctor']);
   assert.equal(roleFor('homzdoctor', 'reviewer'), null, 'a signup asking for reviewer is refused');
   assert.equal(roleFor('homzdoctor', ''), null, 'a signup that says nothing is refused, not guessed');
@@ -223,5 +223,5 @@ test('account-set-role: it asks the server', () => {
   const script = readFileSync(new URL('../scripts/account-set-role.mjs', import.meta.url), 'utf8');
   assert.ok(!/const ROLES = \{/.test(script), 'no table');
   assert.match(script, /rolesFor\(/, 'rolesFor');
-  assert.deepEqual(rolesFor('homzdoctor'), ['patient', 'doctor', 'reviewer'], 'the operator may appoint a reviewer');
+  assert.deepEqual(rolesFor('homzdoctor'), ['patient', 'clinic', 'doctor', 'reviewer'], 'the operator may appoint a reviewer');
 });
