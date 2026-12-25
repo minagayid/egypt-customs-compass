@@ -62,7 +62,10 @@ test('the patents panel is written in Hindi and Chinese, not left in English ins
   const start = s.indexOf('    var EP = {'), end = s.indexOf('    /* end of the public-patents panel */', start);
   const element = (tag) => ({tag, children: [], append(...nodes) { this.children.push(...nodes); }, before(node) { this.children.push(node); }, setAttribute(k, v) { this[k] = v; }, addEventListener() {}, replaceChildren(...nodes) { this.children = nodes; }, focus() {}});
   const build = (lang) => {
-    const ctx = {document: {documentElement: {lang}, createElement: element}, srcEl: element('div')};
+    // patentPending and patentIndexAt are declared above the sliced region in innovator.js, so the
+    // sandbox needs them:
+    // panel reads them to say whether the register is still reading a topic and when it last did.
+    const ctx = {document: {documentElement: {lang}, createElement: element}, srcEl: element('div'), patentPending: false, patentIndexAt: ''};
     runInNewContext(s.slice(start, end), ctx);
     return ctx;
   };
@@ -82,7 +85,10 @@ test('an empty patent answer is never "there are no patents", in any language', 
   const start = s.indexOf('    var EP = {'), end = s.indexOf('    /* end of the public-patents panel */', start);
   const element = (tag) => ({tag, children: [], append(...nodes) { this.children.push(...nodes); }, before(node) { this.children.push(node); }, setAttribute(k, v) { this[k] = v; }, addEventListener() {}, replaceChildren(...nodes) { this.children = nodes; }, focus() {}});
   const build = (lang) => {
-    const ctx = {document: {documentElement: {lang}, createElement: element}, srcEl: element('div')};
+    // patentPending and patentIndexAt are declared above the sliced region in innovator.js, so the
+    // sandbox needs them:
+    // panel reads them to say whether the register is still reading a topic and when it last did.
+    const ctx = {document: {documentElement: {lang}, createElement: element}, srcEl: element('div'), patentPending: false, patentIndexAt: ''};
     runInNewContext(s.slice(start, end), ctx);
     return ctx;
   };
