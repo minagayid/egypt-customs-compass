@@ -1,28 +1,61 @@
 #!/usr/bin/env node
 // Owner-run password reset for an Atlas account.
 //
-// The same shape as the clinic reset: one link, its hash stored, thirty minutes, single use,
-// and every session everywhere stops the moment it is redeemed. There is no public forgot-
-// password form and no email sending; the owner issues a link when someone asks.
+// The same shape as the clinic reset: one link, its hash stored, thirty minutes, single use, and
+// every session everywhere stops the moment it is redeemed. There is no public forgot-password
+// form and no email sending; the owner issues a link when someone asks.
 //
-// The account routes are per tenant - /<tenant>/account/ - and there is no root /account/.
-// Any URL this tooling hands out must name a tenant, and the tenant must be one the account is
-// actually a member of: a link that 404s reaches a person at the one moment they are already
-// locked out, which is worse than an error here.
+// The token row goes into D1, which is where the reset route claims it: a token written anywhere
+// else is a link that answers token_not_usable, at the one moment the person is already locked out.
+//
+// The account routes are per tenant - /<tenant>/account/ - and there is no root /account/. Any URL
+// this tooling hands out must name a tenant, and the tenant must be one the account is actually a
+// member of: a link that 404s reaches a person at the one moment they are already locked out,
+// which is worse than an error here.
 //
 // Usage:
-//   node scripts/account-reset.mjs --email m@example.com --user-id <id> --tenant customs \
-//     --reason "asked by email" --by "Mina" [--namespace <ATLAS_ACCOUNTS_KV id>]
+//   CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_D1_ID=... CLOUDFLARE_API_TOKEN=... \
+//     node scripts/account-reset.mjs --email m@example.com --tenant customs \
+//       --reason "asked by email" --by "Mina"
 //
-// Needs CLOUDFLARE_ACCOUNT_ID, ATLAS_ACCOUNTS_NAMESPACE and CLOUDFLARE_API_TOKEN to confirm the
-// membership before it issues anything.
+// The account is found from the address; --user-id is accepted for older runbooks and is checked
+// against the address rather than trusted.
 
-import { issueAccountReset, memberKey, tenantOf, TENANTS } from '../functions/api/auth/_lib.mjs';
+import { pathToFileURL } from 'node:url';
+import { findUserByEmail, getSiteRole, issueAccountReset, normaliseEmail, tenantOf, TENANTS } from '../functions/api/auth/_lib.mjs';
+import { storeFromEnv, accountsEnv } from './owner-store.mjs';
 
 const SITE = 'https://atlasworkbench.pages.dev';
 
 export function resetLink(tenant, token) {
   return `${SITE}/${tenant}/account/?reset=${token}`;
+}
+
+/* Issue the link. The membership is confirmed before anything is written, because a link to a site
+   the account has not joined lands on a page that does not exist for them. */
+export async function issueReset(store, input, now = Date.now()) {
+  const email = normaliseEmail(input.email || '');
+  const reason = String(input.reason || '').trim();
+  const by = String(input.by || '').trim();
+  if (!email.includes('@')) throw new Error('--email is the account address');
+  if (reason.length < 8) throw new Error('--reason is the record of why this reset happened');
+  if (by.length < 2) throw new Error('--by is your name, so the audit line says who issued it');
+  const tenant = tenantOf(input.tenant)?.id;
+  if (!tenant) throw new Error(`--tenant is required, because the account routes are per site: ${Object.keys(TENANTS).join(', ')}`);
+
+  /* The token row is D1's; the audit line that says who issued this link is the namespace's. Both
+     are required, and a run missing either is refused here rather than half-written. */
+  if (!store.kv) throw new Error('ATLAS_ACCOUNTS_NAMESPACE is required: the reset writes an audit line to the namespace as well as the token row to D1');
+  const env = accountsEnv(store);
+  const user = await findUserByEmail(env, email);
+  if (!user) throw new Error('No account with that address');
+  const asked = String(input['user-id'] || '').trim();
+  if (asked && asked !== user.id) throw new Error(`--user-id ${asked} is not the id for ${email} (${user.id}); no link issued`);
+  if (!(await getSiteRole(env, tenant, user.id)))
+    throw new Error(`${email} is not a member of ${tenant}; that site's account page would 404, so no link is issued`);
+
+  const { token, hash, record } = await issueAccountReset(env, { email, reason, issuedBy: by, userId: user.id, now });
+  return {token, hash, record, userId: user.id, tenant};
 }
 
 function parse(argv) {
@@ -39,69 +72,23 @@ function parse(argv) {
 }
 const die = (m) => { console.error(`\n  ${m}\n`); process.exit(1); };
 
-function kvReader() {
-  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID || '');
-  const namespace = String(process.env.ATLAS_ACCOUNTS_NAMESPACE || '');
-  const token = String(process.env.CLOUDFLARE_API_TOKEN || '');
-  if (!/^[\da-f]{32}$/i.test(account) || !/^[\da-f]{32}$/i.test(namespace) || !token) return null;
-  const root = `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespace}/values/`;
-  return async (key) => {
-    const res = await fetch(root + encodeURIComponent(key), {
-      headers: { Authorization: `Bearer ${token}` }, redirect: 'error', signal: AbortSignal.timeout(10000),
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`KV read failed (${res.status})`);
-    return res.text();
-  };
-}
-
 async function main() {
   const args = parse(process.argv.slice(2));
-  const email = String(args.email || '').trim().toLowerCase();
-  const reason = String(args.reason || '').trim();
-  const by = String(args.by || '').trim();
-  const namespace = String(args.namespace || process.env.ATLAS_ACCOUNTS_NAMESPACE || '').trim();
-  if (!email.includes('@')) die('--email is the account address');
-  if (reason.length < 8) die('--reason is the record of why this reset happened');
-  if (by.length < 2) die('--by is your name, so the audit line says who issued it');
-
-  const tenant = tenantOf(args.tenant)?.id;
-  if (!tenant) die(`--tenant is required, because the account routes are per site: ${Object.keys(TENANTS).join(', ')}`);
-
-  const userId = String(args['user-id'] || '').trim();
-  if (!userId) die('--user-id is the account id. Find it with: npx wrangler kv key list --namespace-id <id> | grep email: , then read user:<id>.');
-
-  /* Confirm the membership before issuing. An account that is not a member of this site has no
-     account page there, so the link would 404 - and the person following it is already locked out. */
-  const read = kvReader();
-  if (!read) die('CLOUDFLARE_ACCOUNT_ID, ATLAS_ACCOUNTS_NAMESPACE and CLOUDFLARE_API_TOKEN are needed to confirm the membership before a link is issued');
-  const membership = await read(memberKey(tenant, userId));
-  if (!membership) die(`${email} is not a member of ${tenant}; that site's account page would 404, so no link is issued`);
-
-  const store = new Map();
-  const kv = {
-    async get(k) { return store.get(k) ?? null; },
-    async put(k, v) { store.set(k, v); },
-    async delete(k) { store.delete(k); },
-    async list({ prefix = '' } = {}) { return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; },
-  };
-
-  const { token, hash, record } = await issueAccountReset(kv, { email, reason, issuedBy: by, userId });
-  const link = resetLink(tenant, token);
-  const ns = namespace || '<ATLAS_ACCOUNTS_KV namespace id>';
+  const issued = await issueReset(storeFromEnv(), args);
+  const link = resetLink(issued.tenant, issued.token);
   console.log('\n  Atlas account reset\n');
-  console.log(`  Account    ${email}  (${userId})`);
-  console.log(`  Site       ${tenant}`);
-  console.log(`  Reason     ${reason}`);
-  console.log(`  Issued by  ${by}`);
-  console.log(`  Expires    ${new Date(record.expires_at).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' })} Cairo\n`);
-  console.log('  1. Store the hash (the token itself is never stored):\n');
-  console.log(`     npx wrangler kv key put --namespace-id ${ns} --remote 'accreset:${hash}' '${JSON.stringify(record)}' --expiration-ttl 1800\n`);
-  console.log('  2. Send this link:\n');
+  console.log(`  Account    ${args.email}  (${issued.userId})`);
+  console.log(`  Site       ${issued.tenant}`);
+  console.log(`  Reason     ${args.reason}`);
+  console.log(`  Issued by  ${args.by}`);
+  console.log(`  Expires    ${new Date(issued.record.expires_at).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' })} Cairo\n`);
+  console.log('  The token row is in D1 (reset_tokens), where the reset route claims it. Nothing else to store.\n');
+  console.log('  Send this link:\n');
   console.log(`     ${link}\n`);
   console.log('  Redeeming it sets the password, signs the account out on every site, and cancels');
   console.log('  any other outstanding link for the same account.\n');
-
 }
 
-if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).href) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => die(error.message));
+}
