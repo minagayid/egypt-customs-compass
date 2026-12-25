@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| fb3b5d9 | site-role | 10424a4a77ab | atlas-site-role-b9c68587.patch | accounts: a person chooses their side on the two sites where a side means something |
 | dfc54d2 | dentaloop-lab-and-crown | bef6c1fe8c4a | dentaloop-lab-and-crown.patch-fad7010f.gz | dentaloop: a crown without a margin ring is refused, and the queue speaks its language |
 | 9145499 | gate-ci | afe23ddfc400 | atlas-gate-ci-c6ad85ac.patch | gate: the Playwright and axe gate runs in CI, without blocking deploys yet |
 | 3004e0d | accounts-d1 | 8ea3ea0d6534 | atlas-accounts-d1-66cbdb7a.patch | accounts: the accounts move to D1, so signup can open properly |
