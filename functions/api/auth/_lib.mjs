@@ -189,13 +189,28 @@ async function legacyById(env, id) {
 
 export async function findUserByEmail(env, email) {
   const hash = await sha256Hex(String(email || '').trim().toLowerCase());
-  const row = await getAccountsDb(env).prepare(`SELECT ${USER_COLUMNS} FROM users WHERE email_hash = ?`).bind(hash).first();
+  /* A missing binding must not take sign-in down with it. Reads fall back to what KV still holds -
+     during the migration window that is every account - and only a write that needs the database
+     refuses. On 25 December the database could not be created at all: the account is at D1's
+     ten-database limit, so a build carrying this without the binding would have answered 503 to
+     every sign-in on six sites. */
+  let row = null;
+  try {
+    row = await getAccountsDb(env).prepare(`SELECT ${USER_COLUMNS} FROM users WHERE email_hash = ?`).bind(hash).first();
+  } catch (error) {
+    if (!(error instanceof StoreMissing)) throw error;
+  }
   if (row) return userFromRow(row);
   return legacyByEmail(env, hash);
 }
 
 export async function findUserById(env, id) {
-  const row = await getAccountsDb(env).prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(String(id || '')).first();
+  let row = null;
+  try {
+    row = await getAccountsDb(env).prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(String(id || '')).first();
+  } catch (error) {
+    if (!(error instanceof StoreMissing)) throw error;
+  }
   if (row) return userFromRow(row);
   return legacyById(env, id);
 }
@@ -204,7 +219,12 @@ export async function findUserById(env, id) {
    password" when no account has ever been created tells the person they mistyped
    something, which is not what happened. */
 export async function accountsExist(env) {
-  const row = await getAccountsDb(env).prepare('SELECT id FROM users LIMIT 1').first();
+  let row = null;
+  try {
+    row = await getAccountsDb(env).prepare('SELECT id FROM users LIMIT 1').first();
+  } catch (error) {
+    if (!(error instanceof StoreMissing)) throw error;
+  }
   if (row) return true;
   try {
     const page = await getKV(env).list({ prefix: 'user:', limit: 1 });
