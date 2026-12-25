@@ -2876,7 +2876,7 @@
     rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_expert', 'Needs expert confirmation')) + '</h5><ul>' +
       expert.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
       (alts.length
-        ? '<p class="sub" style="margin:6px 0 4px">' + esc(L('sheet_alt', 'Other published lines that also fit, at other rates')) + '</p><ul>' +
+        ? '<p class="sub" style="margin:6px 0 4px">' + esc(L('sheet_alt', 'Other published lines that also fit')) + '</p><ul>' +
           alts.map(function (a) {
             /* Each line is a button, because the reader is the only one who can say which
                of these is their goods and the page will not choose. Picking one settles the
@@ -2884,7 +2884,15 @@
             return '<li><button type="button" class="pick" data-pick="' + esc(String(a.code)) + '">' +
               '<bdi dir="ltr" style="white-space:nowrap">' + esc(String(a.code)) + '</bdi> · ' +
               bdi(String(a.duty || '')) + ' · ' + bdi(String(a.vat || '')) + '</button></li>';
-          }).join('') + '</ul>'
+          }).join('') + '</ul>' +
+          /* The heading used to promise "at other rates", which is not why these lines are
+             here: they are here because the description fits them too, whatever their rate.
+             The sentence is the honest part of the answer - a supplier writes their own
+             words for their own product, and those words rarely map to exactly one line -
+             and it is shown whenever there is a line to show, not only when the rates
+             differ, because the reader needs it most when the page has settled on one. */
+          '<p class="sub" style="margin:6px 0 0">' + esc(L('sheet_alt_note',
+            "A supplier's own wording rarely maps to one line. These also fit your description; if you cannot tell which is your goods, take the list to a customs broker.")) + '</p>'
         : '') + '</div>');
 
     return '<h4 style="margin:0 0 8px">' + esc(L('sheet_title', 'What this reading rests on')) + '</h4>' +
