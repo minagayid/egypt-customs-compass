@@ -2477,6 +2477,7 @@
       var extra = line.effective_from && !/\d{4}/.test(citeText) ? ' \u00b7 ' + line.effective_from : '';
       cite.innerHTML = keepDates(esc(citeText + extra));
     }
+    paintDisagreement(answer);
     paintAlts(answer, line);
     /* The rate the answer actually used, printed with the publisher and the
        date it belongs to. It is the same rate the value block shows, because
@@ -2653,6 +2654,41 @@
      does help is the list: the truth is inside the top four 75 times out of those 147. The
      line stays the answer and these sit beside it, each one a button, because the reader is
      the only one who can say which is their goods. */
+  /* A pasted line that disagrees with itself. 26.5% of the supplier pages read for the
+     benchmark printed a code that contradicts their own title, so the page says which two
+     headings the line is choosing between and marks neither of them correct. No confidence
+     number appears here: on supplier text it separates nothing - answers above 0.9 are right
+     35% of the time - and a number would read as judgement when it is noise. */
+  function paintDisagreement(answer) {
+    var host = document.getElementById('cc-a-disagree');
+    if (!host) {
+      var anchorEl = document.getElementById('cc-a-alts') || document.getElementById('cc-answer-status');
+      if (!anchorEl || !anchorEl.parentNode) return;
+      host = document.createElement('div');
+      host.id = 'cc-a-disagree';
+      host.className = 'cc-warn';
+      host.style.cssText = 'margin:10px 0 4px;padding:8px 10px;border:1px solid #d9a400;border-radius:6px';
+      anchorEl.parentNode.insertBefore(host, anchorEl);
+    }
+    var d = answer && answer.read && answer.read.code_disagreement;
+    if (!d) { host.hidden = true; host.innerHTML = ''; return; }
+    var body;
+    if (d.ambiguous) {
+      body = '<p class="sub" style="margin:0">' + esc(L('cc_dis_ambiguous',
+        'A number in this line could be a tariff code or part of the description, and it is not clear which. The answer below is read from the words as written.')) + '</p>';
+    } else {
+      var words = ((d.word_heading || {}).hs4 || '') + ' \u00b7 ' + ((d.word_heading || {}).wording || '');
+      var code = ((d.code_heading || {}).hs4 || '') + ' \u00b7 ' + ((d.code_heading || {}).wording || '');
+      body = '<p class="sub" style="margin:0 0 4px"><b>' + esc(L('cc_dis_title',
+        'This line disagrees with itself')) + '</b></p>' +
+        '<p class="sub" style="margin:0 0 2px">' + esc(L('cc_dis_words', 'The words point at')) + ': <bdi dir="auto">' + esc(words) + '</bdi></p>' +
+        '<p class="sub" style="margin:0 0 4px">' + esc(L('cc_dis_code', 'The code printed in it')) + ' <bdi dir="ltr">' + esc(String(d.code || '')) + '</bdi> ' + esc(L('cc_dis_is', 'is')) + ': <bdi dir="auto">' + esc(code) + '</bdi></p>' +
+        '<p class="sub" style="margin:0">' + esc(L('cc_dis_neither',
+          'Neither reading is being treated as correct: the supplier may be right about the code, or the title may be marketing. Check which one the goods actually are before using the line.')) + '</p>';
+    }
+    host.innerHTML = body;
+    host.hidden = false;
+  }
   function paintAlts(answer, line) {
     var el = document.getElementById('cc-a-alts');
     if (!el) return;
