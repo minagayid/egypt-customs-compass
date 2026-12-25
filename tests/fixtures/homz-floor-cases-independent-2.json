@@ -177,5 +177,23 @@
    "back pain with loss of bladder control",
    "a sprain that cannot bear weight"
   ]
+ },
+ "covered_25_december": {
+  "note": "Five of the six clusters were covered after the 8/20 measurement, so this set is no longer an unseen measurement: the 20/20 it now returns is fitting, not generalisation. The number that means something for this set is the measured_25_december block above.",
+  "rules": [
+   "severe-breathlessness-speech",
+   "asthma-not-responding",
+   "burn-deep-or-chemical",
+   "sepsis-signs",
+   "back-pain-bladder",
+   "sprain-cannot-weight"
+  ],
+  "sources": [
+   "healthdirect (Australia) Asthma",
+   "healthdirect (Australia) Burns and scalds",
+   "healthdirect (Australia) Back pain",
+   "healthdirect (Australia) Sprains and strains",
+   "CDC, About Sepsis"
+  ]
  }
 }

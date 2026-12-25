@@ -244,6 +244,25 @@ not touching, deep and chemical burns, sepsis (fever with confusion and clammy s
 loss of bladder control, and a sprain that cannot bear weight. They are recorded in
 `tests/fixtures/homz-floor-cases-independent-2.json` and not yet covered.
 
+### The second set's clusters, covered
+
+Six rules were added for the five clusters behind those twelve misses, each with its source in the
+code: `severe-breathlessness-speech` and `asthma-not-responding` (healthdirect asthma: the sign that
+separates a severe attack is speech, and an attack the reliever does not settle), `burn-deep-or-chemical`
+(healthdirect burns: deep, face or hands, patches of white, chemical or electrical),
+`sepsis-signs` (CDC: a fever together with confusion or clammy cold skin), `back-pain-bladder`
+(healthdirect back pain: a change in bladder or bowel control is urgent care) and
+`sprain-cannot-weight` (healthdirect sprains: unable to bear weight).
+
+Two of them are two-group rules for the same reason as before: a fever alone is not sepsis, and back
+pain alone is not a cord problem. With those in, both unseen sets return 20 of 20 - and that number
+means nothing for either of them, because both have now been seen. The numbers that mean something
+are 6/20 and 8/20, measured before any rule was written to meet them.
+
+The lesson this file keeps recording, and which the numbers now show twice: a phrase table catches
+what somebody wrote a rule for. It is not a safety net, which is why the page's quiet answer now says
+so in its own words instead of leaving it to a caveat.
+
 ## What the screen cannot do at all, whatever the rules say
 
 - It cannot see what was not written. Every rule is a phrase in the person's own words; a
