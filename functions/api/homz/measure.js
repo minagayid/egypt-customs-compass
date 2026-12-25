@@ -25,12 +25,11 @@ function counterKey(now = new Date()) {
   return 'measure_calls:' + now.toISOString().slice(0, 10);
 }
 
-/** Free Workers AI only: the provider key is removed from the env this call sees. */
+/** Free Workers AI only: the model call sees the binding and nothing else, so no provider key can
+ *  be spent by a measurement. Built as its own object rather than a copy of env, because a copy of
+ *  a binding object is not a binding. */
 function freeOnly(env) {
-  const copy = Object.assign({}, env);
-  delete copy.GROQ_API_KEY;
-  delete copy.OPENROUTER_API_KEY;
-  return copy;
+  return { AI: env && env.AI, AI_GATEWAY_ID: env && env.AI_GATEWAY_ID };
 }
 
 export async function onRequestPost({ request, env }) {
