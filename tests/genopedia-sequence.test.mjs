@@ -104,4 +104,9 @@ test('too short and unreadable are separate sentences in every locale', () => {
     assert.notEqual(table.seqKindShort, table.seqKindInvalid, `${lang} uses one sentence for both`);
   }
   assert.equal(copy.en.seqKindShort.replace('{n}', '12').replace('{min}', '20'), 'This is 12 bases. Analysis needs at least 20.');
+  /* Arabic agrees the noun with the number: 3 to 10 take a plural, 11 and up a
+     singular. A short sequence can be either, so this sentence names the count
+     instead of agreeing with it. */
+  assert.equal(copy.ar.seqKindShort.replace('{n}', '12').replace('{min}', '20'), 'عدد القواعد: 12. التحليل محتاج 20 على الأقل.');
+  assert.equal(copy.ar.seqKindShort.replace('{n}', '3').replace('{min}', '20'), 'عدد القواعد: 3. التحليل محتاج 20 على الأقل.');
 });
