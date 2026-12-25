@@ -59,7 +59,19 @@ test('the build writes the token the check reads, and never lets it be cached', 
   /* The token names both halves: the static build, and the functions. A commit that
      touches functions/ alone cannot move the static token, so a reader comparing
      fingerprints could not tell a deployed function change from an undeployed one. */
-  assert.match(build, /z\.writestr\('version\.json', json\.dumps\(\{'build': version, 'commit': commit, 'functions': functions\.hexdigest\(\)\[:8\]\}\)\)/);
+  /* Behavioural rather than a pinned line: take the object the build writes into version.json and
+     evaluate it with stubs, so a field added beside the others does not read as a broken build.
+     This caught itself on 25 December - adding built_at to that dict failed a test asserting the
+     exact text of the line it changed, while the build was correct. */
+  const written = build.match(/z\.writestr\('version\.json', json\.dumps\((\{[\s\S]*?\})\)\)/);
+  assert.ok(written, 'the build must write version.json');
+  const stamp = new Function('version', 'commit', 'return (' + written[1]
+    .replace(/functions\.hexdigest\(\)\[:8\]/, '"fn123456"')
+    .replace(/_built_at/g, '"2026-01-01T00:00:00Z"') + ');')('BUILD', 'COMMIT');
+  assert.equal(stamp.build, 'BUILD', 'version.json must carry the build token');
+  assert.equal(stamp.commit, 'COMMIT', 'version.json must carry the commit it was built from');
+  assert.ok(stamp.functions, 'version.json must carry the functions token');
+  assert.ok(stamp.built_at, 'version.json must carry the moment it was built');
   assert.match(build, /git', 'rev-parse', 'HEAD'/, 'the commit is read from the checkout, not invented');
   assert.match(build, /functions\.update\(str\(f\.relative_to\(root\)\)\.encode\('utf-8'\)\)/);
   assert.match(build, /\/version\.json\n  Cache-Control: no-store/);

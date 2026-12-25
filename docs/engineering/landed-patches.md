@@ -20,7 +20,7 @@ spent a day paying for hand-typed numbers.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| bf46019 | genopedia | 4c80b91 | genopedia-g01-strict-parser-on-0101eab-5265b8a8.patch | genopedia: G-01, the file reader parses every record and says what it did |
+| - | - | - | - | no patch has been landed with a trailer yet |
 
 <!-- END LANDED -->
 
