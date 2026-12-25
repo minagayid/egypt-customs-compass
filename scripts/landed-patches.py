@@ -23,8 +23,27 @@ END = '<!-- END LANDED -->'
 TRAILER = re.compile(r'^Patch-Source:\s*(\S+)\s+(\S+)(?:\s+\(([^)]*)\))?', re.M)
 
 
+def ensure_history(root):
+    """A shallow clone cannot see a trailer older than its depth, and a table built from what a
+    shallow clone can see is empty for a reason nobody would notice. On 25 December the guard that
+    decides whether a publish moves production backwards had exactly this bug: a shallow clone
+    answered "I cannot tell" and the step read it as "go ahead". So this deepens the clone before
+    reading, and fails loudly if it cannot, rather than reporting an empty history as a fact."""
+    shallow = subprocess.run(['git', 'rev-parse', '--is-shallow-repository'], cwd=str(root),
+                             capture_output=True, text=True, timeout=30).stdout.strip()
+    if shallow != 'true':
+        return True
+    fetch = subprocess.run(['git', 'fetch', '--unshallow', '--quiet', 'origin'],
+                           cwd=str(root), capture_output=True, text=True, timeout=300)
+    if fetch.returncode != 0:
+        raise SystemExit('the clone is shallow and could not be deepened, so the trailers cannot be '
+                         'read: ' + fetch.stderr.strip())
+    return True
+
+
 def landed(root=None):
     """Every commit whose message carries a Patch-Source trailer, newest first."""
+    ensure_history(root or DOC.parent)
     log = subprocess.run(['git', 'log', '--format=%H%x00%B%x00'], cwd=str(root or DOC.parent),
                          capture_output=True, text=True, timeout=60)
     if log.returncode != 0:
