@@ -1,11 +1,12 @@
-// The clinician door has two labels because it is two doors, and the page puts the right one on.
+// The clinician door has two labels because it has two readers, and the server says which one is
+// reading.
 //
-// Two visitors walking the sites as ordinary users pressed "Clinician sign-in" and arrived at a
-// queue with no sign-in: on a deployment with no clinic store the page opens the queue the
-// pipeline builds from one fictional sentence, because an empty page demonstrates nothing. The
-// page said what it was; the label did not. A label and a surface that disagree is the whole
-// finding, so this holds both halves: the landing carries both labels in every language, and the
-// page's own script chooses between them by asking the clinic route which deployment it is on.
+// A visitor read "Clinician sign-in", pressed it, and arrived at a queue of cases headed with the
+// owner's name: the door promised a sign-in and delivered a queue. The label cannot follow the
+// deployment, because a deployment is not a person - it has to follow the visitor, and only the
+// server knows who that is. So the served landing carries the sign-in wording, and the queue
+// wording is put on by an answer that names the visitor as a signed-in reviewer. A stranger is
+// never shown it, not even for the moment before a request comes back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -54,11 +55,12 @@ test('the old invitation is gone from every language', () => {
   }
 });
 
-test('the label follows the deployment the page is actually on', () => {
+test('the label follows the visitor the server names, not the deployment', () => {
   assert.match(SIGNIN, /getElementById\('homz-clinic-link'\)/, 'the script does not look for the door');
   assert.match(SIGNIN, /data-gated/, 'it does not read the sign-in label');
   assert.match(SIGNIN, /data-open/, 'it does not read the queue label');
-  assert.match(SIGNIN, /\/api\/homz\/clinic\/setup/, 'it does not ask which deployment this is');
-  assert.match(SIGNIN, /demo_read_only/, 'it does not recognise the answer that means there is no clinic store');
+  assert.match(SIGNIN, /\/api\/homz\/clinic\/setup/, 'it does not ask the server who is asking');
+  assert.match(SIGNIN, /setup\.signed_in !== true/, 'it puts the queue label on without the server naming a reviewer');
+  assert.doesNotMatch(SIGNIN, /demo_read_only/, 'it still relabels itself for a visitor the server did not name');
   assert.match(SIGNIN, /link\.textContent = open/, 'it never puts the queue label on');
 });

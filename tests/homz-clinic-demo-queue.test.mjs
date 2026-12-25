@@ -155,9 +155,9 @@ test('both language pages carry the notice and open on the case', () => {
   assert.doesNotMatch(EN, /there is nothing here waiting for a signature/);
   assert.match(EN, /nothing you write there is stored/);
   assert.match(AR, /مفيش حاجة بتتكتب فيها بتتخزن/);
-  // And the page opens the queue when the setup route answers as a demonstration, rather than
-  // printing its refusal over an empty list.
-  assert.match(JS, /demo_read_only[\s\S]{0,80}loadQueue/);
+  // And the queue opens on a demonstration only through the link that asks for it, rather than by
+  // arriving on the page under a sign-in label.
+  assert.match(JS, /error === 'demo_read_only'\)[\s\S]{0,160}wantsDemo[\s\S]{0,80}loadQueue/);
   // The review form opens for an unreviewed case on any deployment. It used to open only on a
   // demonstration, which left a real clinic deployment with a case to read and no way to answer it.
   assert.match(JS, /if \(!record\.review\)/);

@@ -66,6 +66,20 @@ function demoNotice(text) {
   box.hidden = !text;
 }
 
+/* What a demonstration deployment offers instead of a sign-in. It has no clinic store, so it has
+   no account and nothing to sign in to; the door that led here says sign-in, and this says why
+   there is none rather than opening a queue under a sign-in label. The purpose paragraph above
+   already says what the deployment is and links the case page, so it stays as it is; the form and
+   the sentence about who reviews here go, and the queue this deployment does have arrives as a
+   link that names it. */
+function showNoAccountHere() {
+  $('hd-signin-form').hidden = true;
+  $('hd-owner-note').hidden = true;
+  $('hd-demo-door').hidden = false;
+  panel('hd-signin-view');
+  signedIn(null);
+}
+
 function clearClinicalView() {
   state.clinician=null;state.cases=[];state.selected=null;state.corrections=[];state.mode=null;state.demo=false;
   demoNotice('');
@@ -544,11 +558,19 @@ function takeResetToken() {
 async function boot() {
   resetToken = takeResetToken();
   if (resetToken) { panel('hd-reset-view'); signedIn(null); return; }
+  /* The demonstration queue is opened by a link that says it is a demonstration, not by arriving:
+     the clinician door on the landing page says sign-in, so the page it opens is the sign-in
+     surface. ?demo=1 is that link, and it is the only way into the demonstration queue. */
+  const wantsDemo = new URL(window.location.href).searchParams.get('demo') === '1';
   loading('hd-queue', lang === 'ar' ? 'بنجيب الطابور…' : 'Loading the queue…');
   const setup = await api('/api/homz/clinic/setup');
-  // A demonstration deployment has no accounts to set up and no sign-in to offer: it opens on the
-  // case it shows. Anything else the setup route refuses is still an error worth showing.
-  if (!setup.ok && setup.data && setup.data.error === 'demo_read_only') { await loadQueue(); return; }
+  // A demonstration deployment has no accounts to set up and no sign-in to offer. Anything else
+  // the setup route refuses is still an error worth showing.
+  if (!setup.ok && setup.data && setup.data.error === 'demo_read_only') {
+    if (wantsDemo) { await loadQueue(); return; }
+    showNoAccountHere();
+    return;
+  }
   if (!setup.ok) {
     loading('hd-queue', (setup.data && setup.data.message) || (lang === 'ar' ? 'السيرفر ما ردش. جرّب تحديث الصفحة.' : 'The server did not answer. Reload the page.'));
     panel('hd-queue-view');

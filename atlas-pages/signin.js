@@ -64,11 +64,12 @@
     chip.setAttribute('data-signed-in', 'true');
   }).catch(function () {});
 
-  /* The clinician door says what it opens. On a clinic deployment that is a sign-in, which is
-   * what its label has always said. On a deployment with no clinic store it opens the queue the
-   * pipeline builds from one fictional sentence, and there is no sign-in to make: "Clinician
-   * sign-in" over a page that asks for nothing is the disagreement a visitor reads first. The
-   * page knows which deployment it is on, so the label follows the page. */
+  /* The clinician door's label is the server's answer. The served page carries the sign-in
+   * wording, so a stranger can never read the queue wording, not even for the moment before a
+   * request comes back; only an answer that names the visitor as a signed-in reviewer turns it
+   * into the queue. A demonstration deployment refuses the question, because it has no accounts,
+   * and its door opens the sign-in surface - which says there is no sign-in here and offers the
+   * demonstration queue by name. */
   (function clinicianDoor() {
     var link = document.getElementById('homz-clinic-link');
     if (!link) return;
@@ -76,9 +77,9 @@
     var open = link.getAttribute('data-open');
     if (!gated || !open) return;
     fetch('/api/homz/clinic/setup', { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; })
       .then(function (setup) {
-        if (!setup || setup.error !== 'demo_read_only') return;
+        if (!setup || setup.signed_in !== true) return;
         link.textContent = open;
         link.setAttribute('data-surface', 'queue');
       })

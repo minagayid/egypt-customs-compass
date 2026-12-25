@@ -33,13 +33,14 @@
 <div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">HomzDoctor · الدكتور</p>
-  <h1>حالات مستنية مينا جايد</h1>
+  <h1>حالات مستنية المراجعة</h1>
   <p class="lede">اقرا الحالة الجاهزة، وبعدين اعتمدها أو اكتب اللي محتاج تصحيح. في نسخة العيادة المريض بيشوف قرارك وملاحظتك على صفحة حالته.</p>
   <div class="hd-session"><span class="sub" id="hd-who"></span><button class="btn ghost small" id="hd-signout" type="button" hidden>خروج</button></div>
 </section>
 
 <div id="hd-signin-view" hidden>
   <p class="sub" id="hd-clinic-purpose" style="margin:0 0 14px">الصفحة دي بيتسجل فيها الدكتور عشان يقرا الحالات اللي بتوصل لنسخة العيادة، وبعدين يعتمدها أو يكتب اللي محتاج تصحيح. النسخة التجريبية العامة مش بتحفظ أي حالة: بتعرض حالة واحدة بتبنيها المنظومة من جملة خيالية كل مرة الصفحة تفتح، ومفيش حاجة بتتكتب فيها بتتخزن. عشان تشوف الأداة بتعمل إيه بجملتك، افتح <a href="/ar/homzdoctor/app/">صفحة الحالة</a> - مش محتاجة حساب.</p>
+  <p class="sub" id="hd-demo-door" style="margin:0 0 14px" hidden>النسخة دي مش بتحفظ أي حاجة، فمفيش حساب دكتور عليها ومفيش تسجيل دخول. الطابور اللي موجود عرض توضيحي: <a class="textlink" id="hd-demo-link" href="?demo=1">افتح طابور العرض التوضيحي</a>. بيبني حالة واحدة من جملة خيالية، ومش بيحفظ أي حاجة بتكتبها.</p>
   <p class="hd-owner" id="hd-owner-note"><strong>مين بيراجع هنا:</strong> مينا جايد، الدكتور اللي بيملك الأداة دي، هو اللي بيراجع الحالات على النسخة دي، ومفيش حساب مراجع متعيّن لسه. حساب المراجع، لما يتعيّن، بيتفحص ترخيصه قبل ما يشتغل: بيقرا اللي اتعتمد ويقدر يوقفه، ومش بيقدر يعتمد حالة مكان الدكتور.</p>
   <form class="hd-card" id="hd-signin-form" novalidate>
     <div class="hd-card-head"><h2>تسجيل الدخول</h2></div>
@@ -75,8 +76,8 @@
 </div>
 
 <div id="hd-queue-view" hidden>
-  <div id="hd-decisions" hidden></div>
   <p class="hd-alert" id="hd-demo-notice" role="note" hidden></p>
+  <div id="hd-decisions" hidden></div>
   <div class="hd-counts" id="hd-counts"></div>
   <ul class="hd-queue" id="hd-queue"></ul>
 </div>
