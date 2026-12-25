@@ -452,6 +452,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # HTML, no scripts, and it says in both languages that nothing runs yet.
     dentaloop = root / 'atlas-dentaloop'
     assert dentaloop.is_dir()
+    anatomy_pages = {}
     for path in sorted(dentaloop.rglob('*')):
         if not path.is_file() or path.name == 'README.md':
             continue
@@ -466,6 +467,13 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             name = first + '/dentaloop/' + rest
         else:
             name = 'dentaloop/' + rel
+        # The anatomy page states the library's counts in a sentence. Those numbers used to be
+        # typed into the HTML, and when the library grew the sentence did not: on 25 December the
+        # page said 716 structures and 205 bones while the index beside it said 718 and 207. The
+        # page is written after the library is built now, so the sentence comes from the counts.
+        if rel == 'anatomy/index.html' or (first in LANG_CODES and rest == 'anatomy/index.html'):
+            anatomy_pages[name] = path.read_text(encoding='utf-8').replace('{{V}}', version)
+            continue
         if path.suffix == '.html':
             content = path.read_text(encoding='utf-8').replace('{{V}}', version)
             if path.name == 'index.html':
@@ -697,6 +705,23 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     anatomy = import_module('build-anatomy-library').add_to_bundle(z, root)
     print('anatomy library:', anatomy['counts']['structures'], 'structures,',
           anatomy['meshes'], 'meshes,', anatomy['counts']['teeth'], 'teeth')
+
+    # The anatomy page's sentence, written from the counts rather than from a typed number. The
+    # substitution is asserted: a pattern that stops matching must fail the build, not leave the
+    # old numbers in place for a reader to trust.
+    counts = anatomy['counts']
+    sentence = re.compile(r'(\d[\d,]*) structures in the library below, ([\d,]*) bones, '
+                          r'([\d,]*) cartilages, ([\d,]*) muscles')
+    for name, text in sorted(anatomy_pages.items()):
+        def _derived(match, counts=counts):
+            return '%s structures in the library below, %s bones, %s cartilages, %s muscles' % (
+                format(counts['structures'], ','), format(counts['bones'], ','),
+                format(counts['cartilage'], ','), format(counts['muscles'], ','))
+        text, n = sentence.subn(_derived, text, count=1)
+        if n != 1:
+            raise SystemExit('the anatomy page at %s no longer states the library counts in the '
+                             'sentence this build fills; the typed numbers would go stale again' % name)
+        z.writestr(name, text)
 
     z.writestr('_headers', HEADERS)
     z.writestr('_redirects', REDIRECTS)

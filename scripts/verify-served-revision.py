@@ -149,6 +149,45 @@ def check_pair(spec, build=''):
             'data_values': values, 'page_build_token': token, 'build': build, 'cause': cause}
 
 
+
+# A health route is a served surface like any other, and a new field on it is a new claim. It must
+# answer with a small JSON object and never with an internal dump: a binding name, a key, a stack.
+# The ladder lane is adding model_ladder to /api/homz/health, so this reports the keys it sees
+# rather than requiring one, and fails only on the things a health route must never print.
+HEALTH_LEAKS = ('CLOUDFLARE_API_TOKEN', 'ATLAS_OWNER_TOKEN', 'authorization', 'Bearer ',
+                'AI_GATEWAY', 'api_token', 'password', 'secret')
+
+
+def check_health(base):
+    url = base.rstrip('/') + '/api/homz/health?cb=' + str(int(time.time() * 1000))
+    request = urllib.request.Request(url)
+    request.add_header('User-Agent', AGENT)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            body = response.read().decode('utf-8', 'replace')
+            code = response.status
+    except urllib.error.HTTPError as error:
+        return {'url': url, 'ok': False, 'code': error.code, 'problem': 'the health route answered %d' % error.code}
+    except urllib.error.URLError as error:
+        return {'url': url, 'ok': False, 'code': 0, 'problem': 'unreachable: %s' % error}
+    try:
+        parsed = json.loads(body)
+    except json.JSONDecodeError:
+        return {'url': url, 'ok': False, 'code': code, 'problem': 'the body is not JSON'}
+    if not isinstance(parsed, dict):
+        return {'url': url, 'ok': False, 'code': code, 'problem': 'the body is not an object'}
+    leaked = [marker for marker in HEALTH_LEAKS if marker in body]
+    too_big = len(body) > 2048
+    problem = ''
+    if leaked:
+        problem = 'the body carries something a health route must not print: ' + ', '.join(leaked)
+    elif too_big:
+        problem = 'the body is %d bytes, which is a dump rather than a health line' % len(body)
+    return {'url': url, 'ok': not problem, 'code': code, 'problem': problem,
+            'keys': sorted(parsed), 'bytes': len(body),
+            'model_ladder': 'model_ladder' in parsed}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--base', required=True, help='the site origin, e.g. https://atlasworkbench.pages.dev')
@@ -158,6 +197,8 @@ def main():
     parser.add_argument('--account', help='Cloudflare account id, for --repair')
     parser.add_argument('--project', default='atlasworkbench')
     parser.add_argument('--token', help='Cloudflare API token, for --repair')
+    parser.add_argument('--health', action='store_true',
+                        help='also check /api/homz/health answers a small JSON object and prints no secret')
     parser.add_argument('--pair', action='append', default=[], metavar='SPEC',
                         help='JSON {page,page_regex,data,data_json}: a page and a data file that must carry the same numbers')
     args = parser.parse_args()
@@ -183,8 +224,17 @@ def main():
         print('served:   ' + describe(served))
         print('::error::production does not serve the build that was just published')
 
+    failures = 0
+    if args.health:
+        result = check_health(args.base)
+        if result['ok']:
+            print('health ok: %d bytes, keys %s%s' % (result['bytes'], ','.join(result['keys']),
+                                                      ', model_ladder present' if result['model_ladder'] else ''))
+        else:
+            failures += 1
+            print('::error::health: %s (%s)' % (result['problem'], result['url']))
+
     if args.pair:
-        failures = 0
         for raw in args.pair:
             result = check_pair(json.loads(raw), build=expected.get('build') or '')
             if result['ok']:
