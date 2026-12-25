@@ -1,0 +1,42 @@
+# Release gates D-02 and H-03, 25 December 2026
+
+One row per finding the production audit names, against the code that exists now. Every identity
+is synthetic. "Tested revision" is the commit the tests were run at; "served" is what the live site
+was serving when the row was written.
+
+**The served site has not changed.** `https://atlasworkbench.pages.dev/version.json` at the time of
+writing: build `2bc4ed02`, commit `c168bf78`, functions `f6c9d71d`, bundle `14ab5ff5`, deployed by
+`unattributed (minagayid …)`. I do not deploy. So every row below reads the same in that column, and
+a gate is not closed on the served site until the deploy owner publishes the tested revision and the
+served hashes are read again.
+
+| Gate | Finding (audit) | Test | Identities | Expected | Actual | Tested revision | Served |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| D-02 | `resolveWriter` permits anonymous same-tenant submissions | `dentaloop-d02-access`: an anonymous real submission is refused, and a demonstration is not | anonymous; a demonstration submission | `401 sign_in_required` for a real case; the demonstration path still answers | as expected | `22cc569` | `2bc4ed02` |
+| D-02 | First signed-in claimant with a reference can claim an ownerless case; no separate capability | `dentaloop-d02-access`: a reference alone cannot take a case; a case filed before this rule has no secret; a demonstration case cannot be claimed at all | clinic A (filer), clinic B, clinic C (claimants) | claim without the secret → `bad_claim_secret`; with it → open and the secret spent; a second claim → `already_claimed`; a secretless row → `no_claim_secret` | as expected | `22cc569` | `2bc4ed02` |
+| D-02 | 400-day TTL on the reference pointer only; case and scan blob have none | `dentaloop-d02-access`: the case, the scan and the pointer all carry the same expiry | clinic A, synthetic lab | one constant (400 days) on case, scan, revision and pointer | as expected: all four carry `CASE_TTL_SECONDS` | `22cc569` | `2bc4ed02` |
+| D-02 | Scan upload checks token and digest but not that the STL is valid | `dentaloop-d02-access`: the server reads the STL before it stores it; the STL reader refuses a triangle count that cannot be a scan | clinic A, synthetic lab | a JPEG, a truncated binary and a 3,000,000-triangle header are refused before any write; a valid binary and a valid ASCII STL are stored | as expected: `not_stl`, `truncated`, `too_many_triangles`, then `binary` 2 triangles and `ascii` 1 triangle | `22cc569` | `2bc4ed02` |
+| D-02 | The upload token is reusable | `dentaloop-d02-access`: the upload token is spent by the upload that used it | clinic A | the second upload with the same token → `bad_upload_token` | as expected | `22cc569` | `2bc4ed02` |
+| D-02 | Overwrite has no immutable revision binding | `dentaloop-d02-access`: a filed case carries its first revision and its hash; the scan is bound to its revision, and a swapped blob is refused on read | clinic A, synthetic lab | `rev:<lab>:<ref>:1` holds the case hash; `scanbind` holds the scan hash for revision 1; a swapped blob → `scan_hash_mismatch` | as expected | `22cc569` | `2bc4ed02` |
+| D-02 | Queue token is broad, not per verified lab member | `dentaloop-d02-access`: a lab with named members opens its queue with a member token, and the lab link stops; the queue still opens with the lab link when no member is named; `labFor` answers for a member token, a lab link, and neither | technician one (member), the lab link, a stranger | with a member named: the lab link → `member_token_required`, the member token works and the state change records the member; revoked member → refused | as expected | `22cc569` | `2bc4ed02` |
+| H-03 | Role and tenant enforced server-side on every route | `homz-h03-access`: A reads A's case and is refused B's with B's real id; each clinician's list holds their own; A cannot fetch a photograph from B's case | clinician A (`tenant-a`), clinician B (`tenant-b`), patient cases A and B | A: 200 on its own, `404 not_found` on B's, on every route | as expected | `676b8f0` | `2bc4ed02` |
+| H-03 | Unauthenticated calls must fail before any read, upload or model call | `homz-h03-access`: no session: no case read | none | 401/403 from all four routes, and no `case:` or `img:` key read | as expected: zero case reads recorded | `676b8f0` | `2bc4ed02` |
+| H-03 | Review and approval permissions, exactly | `homz-h03-access`: the reviewer decides the granted case and is refused the other; A cannot approve or refuse a prescription on B's case | reviewer R (role `reviewer`), clinician A, cases A and B | reviewer: list = [A], accept A → 200 with R's id recorded, accept B → 404 and B unchanged; clinician A: approve B → 404 and B's draft unchanged | as expected. The prescription route was reading the case by the id in the body and never asked whose case it was; that is the fix in `676b8f0` | `676b8f0` | `2bc4ed02` |
+| H-03 | 10-hour clinician cookie with no idle-policy evidence | `homz-h03-access`: a session that has been quiet for thirty minutes is over, and its record is gone; a session slides while it is used | clinician A | idle > 30 min → refused and the record deleted; a used session records `seen_at`; absolute 10 hours still applies | as expected | `676b8f0` | `2bc4ed02` |
+| H-03 | No verified logout or revocation | `homz-h03-access`: signing out ends the session: the cookie it was signed with stops working; a cookie naming a session that is not there is refused | clinician A | logout → `session_ended: true`, and the same cookie afterwards → 401; a cookie whose record is gone → refused | as expected | `676b8f0` | `2bc4ed02` |
+| H-03 | No consent path | `homz-h03-access`: consent: what the person acknowledged is recorded with the case | patient A | `{acknowledged, at, wording, lang}` recorded from the page's checkbox; an absent acknowledgement recorded as absent, never invented | as expected. `HOMZ_REQUIRE_CONSENT=on` refuses a case without one before a photograph is written; off by default | `676b8f0` | `2bc4ed02` |
+| H-03 | Deletion path | `homz-case-photo-delete` (already on main): a photograph is stored under its own key and deleting the case removes it; two cases, deleting one leaves the other | patient A, patient B | keys `[]` → `["case:…","img:…:0"]` → `[]`; the other case untouched | as expected, 70-byte `image/png` unreadable after delete | `676b8f0` | `2bc4ed02` |
+
+## What is not closed
+
+- **Nothing here is served.** The table's last column is the honest limit: the gates are closed in
+  source at the tested revision, and the served site still runs `2bc4ed02`.
+- **Cloudflare KV has no conditional write**, so the claim is made safe by requiring a secret
+  rather than by an atomic swap. The code does not pretend otherwise.
+- **Consent enforcement is a deployment declaration** (`HOMZ_REQUIRE_CONSENT`), off in source. The
+  record exists either way.
+- **Session records live in the same store as the cases.** On the pilot that is the isolated
+  synthetic store, which is what the audit asks for; on a single-store deployment it would not be
+  isolated.
+- **The STL check is not a geometry check.** It refuses a file that is not an STL, is truncated, or
+  claims more triangles than the limit. Manifold, watertight, margin and fit are D-01.
