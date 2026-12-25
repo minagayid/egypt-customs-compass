@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| d42bf54 | homz | 7cd982a4b009 | homz-topic-prefix.patch-67511415.gz | homzdoctor: a one-word suggestion matches a whole word, not a prefix |
 | 233f424 | atlas | 0c2ad1a3e8f1 | atlas-google-button-src-0c2ad1a3.patch | account: Google's button goes through the one loader, so it finally has a src |
 | 2a1fbde | homz | 161f89b67c06 | 0061-homz-demo-case-drawable.patch | homzdoctor: a demonstration case has no id, so the reader stops refusing the only shape the demo sends |
 | 60ac8f8 | atlas | 9760a3b58239 | atlas-google-claim-f1dfab53.patch | Google sign-in: an account with no password is claimed by its verified address |
