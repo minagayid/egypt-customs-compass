@@ -20,6 +20,8 @@ spent a day paying for hand-typed numbers.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| d21cef2 | genopedia | 0608ad4 | genopedia-property-failures-on-4508bc1-35b65151.patch | genopedia: a refused request, a rate limit, a timeout and a dead network are four sentences |
+| fb4760e | genopedia | 4508bc1 | genopedia-file-count-on-bf46019-6fb6a259.patch | genopedia: the single-record file line counts what was read, not how many records there were |
 | bd0a7fb | homz | 1eae9b291974123d45d03fb7962a6be6703fba89 | atlas-decisions-scope-vocabulary-b1d76476.patch | HomzDoctor: a decision row belongs to a tenant and to one doctor, and there is one vocabulary |
 | f0c9690 | homz | f2a4cee8e8515b4cd5f9608737e64e1b89c1ce88 | atlas-write-authority-75c843db.patch | HomzDoctor: a doctor's write is authorised by the session and the grant, proven on every write route |
 | bf46019 | genopedia | 4c80b91 | genopedia-g01-strict-parser-on-0101eab-5265b8a8.patch | genopedia: G-01, the file reader parses every record and says what it did |
