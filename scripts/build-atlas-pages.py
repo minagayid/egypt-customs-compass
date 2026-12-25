@@ -3565,6 +3565,9 @@ CHECK_COPY = {
     verdict_differs='Differs from the published rate',
     verdict_cannot='Could not be checked',
     err='The check could not be made. Nothing was compared.',
+    say_match='The declared duty is within {tol} of what the published line gives.',
+    say_over='The declared duty is {diff} above what the published line gives, which is outside {tol}.',
+    say_under='The declared duty is {diff} below what the published line gives, which is outside {tol}.',
   ),
   'ar': dict(
     eyebrow='بوصلة الجمارك',
@@ -3591,6 +3594,9 @@ CHECK_COPY = {
     verdict_differs='يختلف عن التعريفة المنشورة',
     verdict_cannot='لم يمكن التحقق',
     err='لم يتم التحقق. لم تتم مقارنة أي شيء.',
+    say_match='الرسم المصرّح به يقع داخل {tol} مما تعطيه التعريفة المنشورة.',
+    say_over='الرسم المصرّح به أعلى من التعريفة المنشورة بمقدار {diff}، وهو خارج {tol}.',
+    say_under='الرسم المصرّح به أقل من التعريفة المنشورة بمقدار {diff}، وهو خارج {tol}.',
   ),
 }
 
@@ -3644,7 +3650,7 @@ def customs_check_page(lang):
   </div>
 </section>
 </div>
-<script type="application/json" id="ck-i18n">{json.dumps({k: c[k] for k in ('working', 'verdict_match', 'verdict_differs', 'verdict_cannot', 'err', 'read_on', 'customs_value')}, ensure_ascii=False)}</script>'''
+<script type="application/json" id="ck-i18n">{json.dumps({k: c[k] for k in ('working', 'verdict_match', 'verdict_differs', 'verdict_cannot', 'err', 'read_on', 'customs_value', 'say_match', 'say_over', 'say_under')}, ensure_ascii=False)}</script>'''
     head = script + f'<link rel="stylesheet" href="/site/site.css?v={asset_version(Path(__file__).resolve().parents[1])}">'
     return chrome(lang, pre + '/customs/check/', body, (c['h1'] + ' · Atlas Workbench'), c['lede'],
                   '/customs/check/', extra_head=script, noindex=True, langs=('en', 'ar'))

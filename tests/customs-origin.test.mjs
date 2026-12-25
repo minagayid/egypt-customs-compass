@@ -62,6 +62,15 @@ test('a line that could not be read, or several that fit, is cannot_say', () => 
   assert.equal(choice.candidates.length, 1);
 });
 
+test('an ordinary row\'s scope is not a preference, and the walk is why this test exists', () => {
+  /* On the served build a plain Egyptian line answered cannot_say for both origins because its
+   * ordinary duty row carries origin_scope "as-published", which the first cut read as a
+   * preference it could not settle. A line with no agreement rows prints no preference. */
+  const got = originAnswer(answer([dutyRow('صفر', 'as-published')]), { origin: 'EG' });
+  assert.equal(got.verdict, 'no_preference_printed');
+  assert.match(got.message, /ordinary rate/);
+});
+
 test('the route refuses an answer that would be about nothing in particular', async () => {
   const noOrigin = await onRequestPost({ request: post({ input: '8504.40', jurisdiction: 'GB' }), env: {} });
   assert.equal(noOrigin.status, 400);

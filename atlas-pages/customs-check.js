@@ -19,13 +19,30 @@
     var el = document.getElementById(id);
     if (el) el.textContent = value == null ? '' : String(value);
   }
+  /* Latin digits in both languages. The site prints one numeral system everywhere, including its
+   * Arabic prose, so an amount in Arabic-Indic digits on this page would be the one control that
+   * argues with the rest of the site. */
   function money(amount, currency) {
     if (amount == null || amount === '') return '–';
     var n = Number(amount);
     if (!isFinite(n)) return '–';
     try {
-      return n.toLocaleString(lang.indexOf('ar') === 0 ? 'ar-EG' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (currency || '');
+      return n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (currency || '');
     } catch (e) { return n.toFixed(2) + ' ' + (currency || ''); }
+  }
+  /* The verdict sentence is built here, in the page's own language, from the numbers the server
+   * sent. It used to print the server's English sentence on the Arabic page, which the walk found:
+   * the heading was Arabic and the reason under it was not. A reason the page cannot say in its own
+   * language (a refusal from the tariff engine) is printed as the engine wrote it, because inventing
+   * a translation of a refusal is worse than showing it in the language it was written in. */
+  function sentence(check) {
+    if (!check || check.verdict === 'cannot_check' || check.verdict == null) return check && check.message ? check.message : '';
+    var tol = money(check.tolerance && check.tolerance.amount, (check.tolerance && check.tolerance.currency) || check.currency);
+    var diff = money(Math.abs(Number(check.difference) || 0), check.currency);
+    var tpl = check.verdict === 'match' ? S.say_match
+      : (Number(check.difference) > 0 ? S.say_over : S.say_under);
+    if (!tpl) return check.message || '';
+    return tpl.replace('{tol}', tol).replace('{diff}', diff);
   }
   function say(message) {
     status.textContent = message || '';
@@ -66,7 +83,7 @@
         text('ck-verdict', verdict === 'match' ? (S.verdict_match || 'Matches')
           : verdict === 'differs' ? (S.verdict_differs || 'Differs')
             : (S.verdict_cannot || 'Could not be checked'));
-        text('ck-message', check.message || (data.error && data.error.message) || data.message || S.err || '');
+        text('ck-message', sentence(check) || (data.error && data.error.message) || data.message || S.err || '');
         var currency = (check.tolerance && check.tolerance.currency) || (check.currency) || '';
         text('ck-expected', money(check.expected, currency));
         text('ck-declared', money(check.declared, currency));
