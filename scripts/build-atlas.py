@@ -398,7 +398,16 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if f.is_file() and f.suffix in ('.js', '.mjs'):
             functions.update(str(f.relative_to(root)).encode('utf-8'))
             functions.update(f.read_bytes())
-    z.writestr('version.json', json.dumps({'build': version, 'commit': commit, 'functions': functions.hexdigest()[:8]}))
+    # built_at is the build's own stamp. Without it the only date a reader could find was the
+    # anatomy library's `generated`, which is the date the library data was made (2026-12-19), and
+    # on 25 December that made one page impossible to attribute to a build while every other
+    # artefact could be. The bundle hash excludes version.json on purpose, so this field cannot
+    # make two builds of the same tree differ.
+    import datetime as _dt
+    _built_at = _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
+    z.writestr('version.json', json.dumps({'build': version, 'commit': commit,
+                                           'functions': functions.hexdigest()[:8],
+                                           'built_at': _built_at}))
     for path in sorted(hub_site.rglob('*')):
         if not path.is_file() or path.is_symlink() or path.name == 'README.md':
             continue
