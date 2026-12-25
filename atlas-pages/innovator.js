@@ -194,10 +194,14 @@
   var dstatus = document.getElementById('iv-dossier-status');
   var logBox = document.getElementById('iv-log'), logList = document.getElementById('iv-log-list');
   var logCopy = document.getElementById('iv-log-copy'), logClear = document.getElementById('iv-log-clear');
-  var DSTORE = 'atlas.innovator.dossier.v1', LSTORE = 'atlas.innovator.log.v1';
+  var DSTORE = 'atlas.innovator.dossier.v1', PSTORE = 'atlas.innovator.patents.v1', LSTORE = 'atlas.innovator.log.v1';
   var papers = [], dossier = readArr(DSTORE), log = readArr(LSTORE), ctrl = null;
   var sources = [], hasMore = false, page = 0, picked = {}, lastParams = null, futureDropped = 0, dateDropped = 0, noDateDropped = 0, conflictingDateDropped = 0, relevanceDropped = 0;
-  var patents = [];
+  /* The register rows a search brought back are candidates, not the person's dossier.
+     A patent reaches the dossier only when the person adds it, and only the dossier
+     reaches an export: a file a person did not choose the contents of is not their
+     dossier, however useful the rows were. */
+  var patents = [], dossierPatents = readArr(PSTORE);
   var SLOW_MS = 20000, seq = 0, timer = null, timedOut = false;
   function showRetry(on) { if (retryBtn) retryBtn.hidden = !on; }
 
@@ -342,9 +346,9 @@
        that a patent was there, which number it was, or whether the register had it.
        It also says plainly that patents are not sent to the model, because the
        heading above this list is "What the model read". */
-    if (patents.length) {
+    if (dossierPatents.length) {
       lines.push('<li data-state="head">' + esc(L('cc_patents_head', 'Patents in the dossier')) + '</li>');
-      patents.forEach(function (pt) {
+      dossierPatents.forEach(function (pt) {
         /* A topic row carries no availability check: we asked the register for titles and got
            a document link, and no text was read here. Claiming otherwise was the row telling a
            small lie about work that never happened. */
@@ -491,7 +495,7 @@
         var published = pt.date || (pt.dates && pt.dates.publication) || '';
         var meta = [pt.assignee || '', pt.kind || '', published].filter(Boolean).join(' \u00b7 ');
         var registers = (pt.sources || []).map(function (x) { return sourceName(x.source); }).join(' \u00b7 ');
-        lines.push('<li data-state="patent" data-availability="' + esc(av.state || '') + '">' +
+        lines.push('<li data-state="patent" data-number="' + esc(pt.number || pt.publicationNumber || '') + '" data-availability="' + esc(av.state || '') + '">' +
           /* The EPO rows carry publicationNumber and the USPTO adapter carries number.
              Reading only the second printed rows with an empty number. */
           '<a href="' + esc(pt.url || '#') + '" target="_blank" rel="noopener"><strong>' + esc(pt.number || pt.publicationNumber || '') + '</strong></a> ' +
@@ -514,6 +518,7 @@
       lines.push('<li data-state="note">' + esc(evidenceWords[2]) + '</li>');
     }
     srcEl.innerHTML = lines.join('');
+    wirePatentAddButtons();
     if (paintPatentLinks) paintPatentLinks((lastParams && lastParams.q) || '');
   }
 
@@ -869,12 +874,43 @@
     });
   }
 
+  function patentKey(pt) { return pt ? (pt.publicationNumber || pt.number || '') : ''; }
+  function hasPatent(pt) {
+    var k = patentKey(pt);
+    return !!k && dossierPatents.some(function (x) { return patentKey(x) === k; });
+  }
+  /* A patent row is a candidate; the button is the decision. Only a patent a person
+     added is exported, so a search never writes nineteen records into a dossier that
+     said four. */
+  function wirePatentAddButtons() {
+    if (!srcEl) return;
+    Array.prototype.forEach.call(srcEl.querySelectorAll('li[data-state="patent"]'), function (li) {
+      var number = li.getAttribute('data-number') || '';
+      if (!number) return;
+      var pt = patents.filter(function (x) { return patentKey(x) === number; })[0];
+      if (!pt) return;
+      var added = hasPatent(pt);
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ghost small';
+      b.textContent = added ? L('added', 'In dossier') : L('attach', 'Add to dossier');
+      b.disabled = added;
+      b.setAttribute('aria-label', b.textContent + ' ' + number);
+      b.addEventListener('click', function () {
+        dossierPatents = readArr(PSTORE);
+        if (!dossierPatents.some(function (x) { return patentKey(x) === number; })) dossierPatents.push(pt);
+        writeArr(PSTORE, dossierPatents);
+        b.textContent = L('added', 'In dossier'); b.disabled = true;
+        paintDossier(); paintEvidence();
+      });
+      li.appendChild(b);
+    });
+  }
   /* A patent row arrives from the registers with publicationNumber and dates.publication,
      not with number and date. Reading the second pair only is why an exported patent used
      to carry "ID - undefined" and "DA - undefined": the fields the export printed were
      never the fields the register sent. Both shapes are read here. */
   function patentDossierRows() {
-    return patents.map(function (pt) {
+    return dossierPatents.map(function (pt) {
       var number = pt.publicationNumber || pt.number || '';
       var date = (pt.dates && pt.dates.publication) || pt.date || '';
       return { number: number, kind: pt.kind || '', date: date, source: pt.source || '', url: pt.url || '',
@@ -974,7 +1010,7 @@
 
   function paintDossier() {
     dlist.innerHTML = '';
-    if (!dossier.length && !patents.length) { box.hidden = true; return; }
+    if (!dossier.length && !dossierPatents.length) { box.hidden = true; paintCount(); return; }
     box.hidden = false;
     dossier.forEach(function (p, i) {
       var li = document.createElement('li');
@@ -1000,13 +1036,31 @@
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.setAttribute('aria-label', b.textContent + ' ' + pt.number);
       b.addEventListener('click', function () {
-        patents = patents.filter(function (p) { return p.number !== pt.number; });
-        updatePatentDossier();
+        dossierPatents = readArr(PSTORE).filter(function (p) { return patentKey(p) !== pt.number; });
+        writeArr(PSTORE, dossierPatents);
+        updatePatentDossier(); paintEvidence();
         var remaining = dlist.querySelector('button'); (remaining || q).focus();
       });
       li.append(a, meta, b); dlist.appendChild(li);
     });
-    say(dstatus, fmt(t.count || '{n} in dossier', { n: dossier.length + patents.length }), '');
+    paintCount();
+  }
+  /* The count is its own line, not the status line: a status message is replaced by the
+     next one, and the number a person checks before they download has to stay where it is.
+     It counts exactly what the export will carry, because the dossier is now only what
+     they put there. */
+  var countEl = null;
+  function paintCount() {
+    if (!box || !dlist) return;
+    if (!countEl) {
+      countEl = document.createElement('p');
+      countEl.className = 'pd-note';
+      countEl.id = 'iv-dossier-count';
+      box.insertBefore(countEl, dlist);
+    }
+    var n = dossier.length + dossierPatents.length;
+    countEl.hidden = !n;
+    countEl.textContent = n ? fmt(t.count || '{n} in dossier', { n: n }) : '';
   }
 
   function paintLog() {
@@ -1368,7 +1422,7 @@
   function updatePatentDossier() {
     paintDossier(); renderSources(); paintEvidence();
     if (patentAddButton && patentAddButton.isConnected) {
-      patentAddButton.disabled = patents.some(function (pt) { return pt.number === patentAddNumber; });
+      patentAddButton.disabled = dossierPatents.some(function (pt) { return patentKey(pt) === patentAddNumber; });
       patentAddButton.textContent = patentAddButton.disabled ? L('added', 'In dossier') : L('attach', 'Add to dossier');
     }
   }
@@ -1397,11 +1451,11 @@
         var add = document.createElement('button');
         add.type = 'button'; add.className = 'btn ghost small';
         patentAddButton = add; patentAddNumber = record.number;
-        add.disabled = patents.some(function (pt) { return pt.number === record.number; });
+        add.disabled = dossierPatents.some(function (pt) { return patentKey(pt) === record.number; });
         add.textContent = add.disabled ? L('added', 'In dossier') : L('attach', 'Add to dossier');
         add.addEventListener('click', function () {
-          if (ticket !== seq || patents.some(function (pt) { return pt.number === record.number; })) return;
-          patents.push(record); updatePatentDossier();
+          if (ticket !== seq || dossierPatents.some(function (pt) { return patentKey(pt) === record.number; })) return;
+          dossierPatents.push(record); writeArr(PSTORE, dossierPatents); updatePatentDossier();
         });
         li.append(add);
       } else { li.append(link(t[6], 'https://worldwide.espacenet.com/')); }
@@ -1571,7 +1625,8 @@
     window.atlasCopy(dossierText(), function () { say(dstatus, L('copy', 'Dossier copied.'), 'ok'); }, function () { say(dstatus, L('copyfail', 'Copy failed. Select the text and copy it by hand.'), 'error'); });
   });
   emptyBtn.addEventListener('click', function () {
-    dossier = []; patents = []; writeArr(DSTORE, dossier); updatePatentDossier();
+    dossier = []; dossierPatents = []; writeArr(DSTORE, dossier); writeArr(PSTORE, dossierPatents);
+    updatePatentDossier(); paintDossier(); paintEvidence();
     if (!(patentAddButton && patentAddButton.isConnected)) renderResults();
     say(dstatus, L('removed', 'Dossier emptied.'), 'ok');
   });
@@ -1636,7 +1691,7 @@
   }
   var risBtn = document.getElementById('iv-ris');
   if (risBtn) risBtn.addEventListener('click', function () {
-    if (!dossier.length && !patents.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
+    if (!dossier.length && !dossierPatents.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
     var blob = new Blob([risText()], { type: 'application/x-research-info-systems;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = L('risname', 'atlas-innovator-dossier.ris');
@@ -1668,7 +1723,7 @@
 
   var csvBtn = document.getElementById('iv-csv');
   if (csvBtn) csvBtn.addEventListener('click', function () {
-    if (!dossier.length && !patents.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
+    if (!dossier.length && !dossierPatents.length) { say(dstatus, L('dossier_empty', 'Nothing in the dossier yet.'), 'error'); return; }
     var blob = new Blob(['\ufeff' + dossierCsv()], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = L('csvname', 'atlas-innovator-dossier.csv');

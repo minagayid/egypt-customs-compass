@@ -47,6 +47,28 @@ publications that have abstracts - are the fallbacks, and the fallbacks are aske
 OpenAlex returns nothing. So on an ordinary search the page will rarely meet a retracted
 record that has text; the gate is real, and it fires on what reaches it.
 
+## What the M3 note depends on, and why one branch of it cannot be exercised live
+
+An exported RIS record for a patent carries `M3` (document kind). When the register sent no
+kind, the file says so beside the blank field rather than leaving an empty line to read as a
+loss: `N1  - In the RIS file, M3 (document kind) is empty when the register did not send a
+kind; the kind is usually the last part of the publication number, such as B1 in
+EP0328049B1.` Read back on build a53496f1 (25 December 2026) from the file the page
+downloads: 19 of 19 patent records had a blank M3 and the line, and the 4 paper records had
+no M3 line and no note.
+
+The other branch - a patent that *does* carry a kind, which must get the note only when the
+kind is missing - cannot be exercised against a live register today. Neither register this
+page reads sends a kind: `GET /api/patent?q=solar+panel+soiling` returns 19 patent records and
+none has a `kind` field, and the exact-number lookup returns none either. The branch is
+covered by a fixture in `tests/innovator-patent-dossier.test.mjs`, which builds records with
+a kind and without one. A reader who sees no note should therefore not conclude that the
+register sent a kind; on today's registers every patent takes the blank path.
+
+A patent is also not exported because a search returned it. The register rows are candidates;
+a row enters the dossier, and the file, only when the person adds it with the row's own
+button, and the count above the dossier is what the file will carry.
+
 ## Verification checklist
 
 1. `node --test tests/innovator-sources.test.mjs`: strict input, no key leakage, separate failure states, JSON normalization, patent/grant filters, DOI deduplication and index coverage.

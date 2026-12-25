@@ -22,7 +22,7 @@ test('patent-only and mixed dossier exports retain exact EPO identity and scope'
     number: 'EP3234479'+kind, kind, date, source: 'EPO Publication Server', retrieved: '2026-12-21',
     url: 'https://data.epo.org/publication-server/rest/v1.2/patents/EP3234479NW'+kind+'/document.html',
   }));
-  const context = { patents, dossier: [], log: [], stamp: () => '2026-12-21', L: (_,d) => d, doiUrl: doi => 'https://doi.org/'+doi };
+  const context = { dossierPatents: patents, patents: [], dossier: [], log: [], stamp: () => '2026-12-21', L: (_,d) => d, doiUrl: doi => 'https://doi.org/'+doi };
   vm.createContext(context);
   vm.runInContext(formats, context);
   for (const format of ['dossierText','dossierCsv','risText']) {
