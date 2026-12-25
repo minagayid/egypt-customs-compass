@@ -1832,6 +1832,12 @@
     }
     cardOriginal = null;
     paintComponents(rows, row.national_code, row.regime);
+    /* The headline follows the card from the first read, not only once an agreement is
+       named. On a line whose ordinary rate is Free it used to print "Import duty 35%,
+       Import duty Free": the General Tariff is a real published rate but it is not the
+       answer to what this will cost, and it must not lead. The other columns stay in the
+       Rates by origin list and the Why this number disclosure. */
+    paintHeadline(rows, row.national_code);
     paintPreferences(row, store, rows);
     /* The worksheet belongs to this mode too. The add button and the CSV work
        from the picked line, so picking one has to set the same record the
