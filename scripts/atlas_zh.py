@@ -760,6 +760,8 @@ I18N['innovator'].update(dict(
     iv_interp='正在检索：{s}', iv_interp_done='已检索：{s}',
     iv_from_sentence='从你写的内容中提取的有意义的词',
     iv_doi='这是一个 DOI。正在打开它的记录：{s}',
+    doi_missing='没有登记库收录这个 DOI：{s}。请核对编号，或粘贴文章链接。',
+    reason_not_found='没有这个 DOI 的记录',
     iv_patent='这看起来像专利号。本页不检索专利；请在注册库中打开它。',
     iv_patent_short='未执行检索：本页不检索专利。',
 ))

@@ -489,8 +489,13 @@ async function fetchJson(fetcher, url, options = {}) {
   });
   if (res.status >= 300 && res.status < 400) throw upstreamError('redirect');
   if (!res.ok) {
+    /* A 404 on /works/{doi} or /dois/{doi} is the register saying it does not hold the
+       number: an answer, not a failure. Read as upstream_error it made a DOI miss look
+       like a register that never replied, and the page then printed "the sources did not
+       answer" over a number two registers had looked up and not found. */
     const err = upstreamError(res.status === 429 ? 'rate_limited'
-      : res.status === 401 || res.status === 403 ? 'access_denied' : 'upstream_error');
+      : res.status === 401 || res.status === 403 ? 'access_denied'
+      : res.status === 404 ? 'not_found' : 'upstream_error');
     /* Only a spent budget gets a clock. OpenAlex sends X-RateLimit-Reset on every
        response, including a 429 that only means "too fast": its body names which
        one it is. Attaching the daily reset to a one-second wait would print a
@@ -913,7 +918,11 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
       seen.add(row.id);
       return true;
     });
-    const answered = [cr.source, dc.source].some((x) => x.status === 'ok');
+    /* A register that answered "I do not hold this DOI" has answered. A miss is not a
+       failure: without this, two registers that both looked the number up and did not
+       find it are reported as having said nothing, and the page prints "did not
+       answer" over a number that was, in fact, searched for. */
+    const answered = [cr.source, dc.source].some((x) => x.status === 'ok' || x.reason === 'not_found');
     return {
       query: params.query,
       doi: params.doi,

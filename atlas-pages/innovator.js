@@ -397,6 +397,9 @@
     reason_upstream: 'answered with an error',
     reason_request: 'could not be reached',
     reason_unknown: 'no answer',
+    /* A register that looked a DOI up and does not hold it has answered. Saying "no
+       answer" here would put the page's own wording at odds with the sentence below it. */
+    reason_not_found: L('reason_not_found', 'no record for this DOI'),
     reason_access_denied: 'refused this deployment',
     reason_key_refused: 'refused this deployment\u2019s key',
     reason_blocked: 'refused automated queries',
@@ -1279,6 +1282,17 @@
         paintSelection();
         var failedNow = sources.filter(function (s) { return s.status !== 'ok'; });
         if (!papers.length) {
+          /* A DOI is an identifier, not a topic. When the registers answered and none of
+             them holds the number, the sentence is about the number: "try a broader
+             topic" would be advice to search a DOI more loosely, which means nothing,
+             and "the sources did not answer" would be false. */
+          if (data.doi && data.notFound && data.registers) {
+            say(statusEl, fmt(L('doi_missing',
+              'No register holds the DOI {s}. Check the number, or paste the article’s link instead.'),
+              { s: data.doi }), 'error');
+            showRetry(false);
+            return;
+          }
           /* A register that never answered is not a register with nothing in it.
              Saying "no records matched" over a failed source tells a person the
              field is empty when the truth is that the field was not read. */
