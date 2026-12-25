@@ -31,6 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 0749987 | access-request | ce8798754429 | atlas-access-request-9fc64a73.patch | accounts: an access request is recorded, answered the same way for every address |
+| 931806b | not-a-member-sentence | fad7bdc0f212 | atlas-not-a-member-sentence-bbfc992f.patch | accounts: a correct password on a project the account is not enabled for says so |
 | 3b13c05 | one-identity-per-project | 8837279dad9c | atlas-one-identity-per-project-9853d51f.patch | accounts: one Google identity per project, decided from the link not a global subject |
 | 1c9a8ce | atlas | ecde25520f | atlas-link-offer-3da193ff.patch | accounts: the refusal names the real problem, and a Google attempt leaves an offer instead of a dead end |
 | 3d4cde6 | atlas | ca2298574b | homepage-tools-not-demonstrations.patch-b8df3ae7.gz | atlas: the homepage names five tools, not five demonstrations |
