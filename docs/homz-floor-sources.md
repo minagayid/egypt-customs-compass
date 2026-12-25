@@ -260,6 +260,28 @@ pain alone is not a cord problem. With those in, both unseen sets return 20 of 2
 means nothing for either of them, because both have now been seen. The numbers that mean something
 are 6/20 and 8/20, measured before any rule was written to meet them.
 
+### The fifth unseen set, and the answer to whether the rules were coverage or fitting
+
+Written on 25 December from NHS inform Scotland - a service no rule here cites - with expectations and
+sources recorded before screening, and no rule written or adjusted for it afterwards.
+
+| language | n | correct | over-triaged | missed |
+| --- | --- | --- | --- | --- |
+| English | 10 | 4 | 2 | 4 |
+| Arabic | 10 | 4 | 1 | 5 |
+| all | 20 | 8 | 3 | 9 |
+
+Eight of twenty. That is the same number the four earlier sets gave before any of the thirty-nine
+rules existed, which settles the question the count raised: the additions were fitting. What they
+bought is real coverage of the presentations they name and nothing more - the fifth set's misses are
+again presentations with no rule behind them: pressure in the middle of the chest that will not go
+away, struggling to speak without pausing, lips turning grey rather than blue, palpitations with
+dizziness, and three Arabic phrasings the table has no adult forms for.
+
+Three over-triages came with it, and they are the useful kind of evidence too: the pleuritic rule
+raised a mild pain-on-breathing-with-a-cough to emergency where the source says contact a GP urgently,
+and the breathlessness rule raised ordinary exertional breathlessness that settles with rest.
+
 ### Two matcher gaps found in Arabic, and what they cost
 
 While adding the fourth set's rules, the table's own invariant tests caught two Arabic phrase shapes

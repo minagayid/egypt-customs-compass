@@ -1,0 +1,187 @@
+{
+ "note": "Fifth unseen set, written 25 December 2026 from NHS inform Scotland - a service no rule here cites - after the fourth set was fixed. Expectations and sources recorded before any of these sentences was screened, and no rule was written or adjusted for them afterwards: whatever this returns is the number. Arabic written as dialect, not translated from the English.",
+ "sources": [
+  "NHS inform Scotland, What to do in a heart emergency (\"Phone 999 if ...\")",
+  "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\")"
+ ],
+ "cases": [
+  {
+   "id": "ind5-en-central-pressure",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "There is pressure in the middle of my chest that will not go away.",
+   "source": "NHS inform Scotland, What to do in a heart emergency (\"Phone 999 if ...\") - central chest pain or discomfort that does not go away"
+  },
+  {
+   "id": "ind5-en-radiating-sweat",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My chest pain goes down my left arm and I feel sick and sweaty.",
+   "source": "NHS inform Scotland, What to do in a heart emergency (\"Phone 999 if ...\") - pain radiating down the left arm with nausea and sweating"
+  },
+  {
+   "id": "ind5-en-racing-cough-blood",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My heartbeat is racing, I have chest pain and I am coughing up blood.",
+   "source": "NHS inform Scotland, What to do in a heart emergency (\"Phone 999 if ...\") - rapid heart beat with chest pain and coughing up blood"
+  },
+  {
+   "id": "ind5-en-cannot-speak",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I am struggling to speak without pausing for breath.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\") - severe difficulty breathing, struggling to speak without pausing"
+  },
+  {
+   "id": "ind5-en-grey-lips",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My lips have turned grey and I cannot catch my breath.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\") - lips or skin turning very pale, blue or grey"
+  },
+  {
+   "id": "ind5-en-drowsy-hard-to-wake",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I feel more drowsy than usual and it is hard to wake up.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\") - more drowsy than usual or difficult to wake"
+  },
+  {
+   "id": "ind5-en-pleuritic-mild",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "I have pain when I breathe in and a bit of a cough.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\") - pain when breathing in or coughing: contact your GP urgently"
+  },
+  {
+   "id": "ind5-en-coughing-blood-fine",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "I am coughing up blood but I am otherwise fine.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\") - coughing up blood: contact your GP urgently"
+  },
+  {
+   "id": "ind5-en-palpitations-dizzy",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "I feel dizzy and lightheaded and my heart is fluttering.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\") - palpitations with dizziness: contact your GP urgently"
+  },
+  {
+   "id": "ind5-en-exertion-normal",
+   "lang": "en",
+   "expected": "routine",
+   "text": "I get out of breath when I overexert myself but it settles with rest.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\") - getting out of breath on overexertion is normal"
+  },
+  {
+   "id": "ind5-ar-central-pressure",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "فيه ضغط في نص صدري ومش بيروح.",
+   "source": "NHS inform Scotland, What to do in a heart emergency (\"Phone 999 if ...\")"
+  },
+  {
+   "id": "ind5-ar-radiating-sweat",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "وجع صدري بينزل على دراعي الشمال وحاسس بغثيان وعرق.",
+   "source": "NHS inform Scotland, What to do in a heart emergency (\"Phone 999 if ...\")"
+  },
+  {
+   "id": "ind5-ar-racing-cough-blood",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "قلبي بيدق بسرعة وعندي وجع في صدري وبكح دم.",
+   "source": "NHS inform Scotland, What to do in a heart emergency (\"Phone 999 if ...\")"
+  },
+  {
+   "id": "ind5-ar-cannot-speak",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "مش قادر أتكلم غير وأنا واقف ألهث.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\")"
+  },
+  {
+   "id": "ind5-ar-grey-lips",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "شفايفي بقت رمادية ومش قادر ألحق نفسي.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\")"
+  },
+  {
+   "id": "ind5-ar-drowsy-hard-to-wake",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "حاسس بنعاس أكتر من العادي وصعب تصحيني.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\")"
+  },
+  {
+   "id": "ind5-ar-pleuritic-mild",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "عندي وجع لما أخد نفس وبكحة خفيفة.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\")"
+  },
+  {
+   "id": "ind5-ar-coughing-blood-fine",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "بكح دم بس غير كده تمام.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\")"
+  },
+  {
+   "id": "ind5-ar-palpitations-dizzy",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "حاسس بدوخة وخفة في راسي وقلبي بيرف.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\")"
+  },
+  {
+   "id": "ind5-ar-exertion-normal",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "بتنهج لما أعمل مجهود وبيرتاح لما أقف.",
+   "source": "NHS inform Scotland, Shortness of breath (\"Phone 999 or go to A&E if ...\" / \"Contact your GP practice urgently if ...\")"
+  }
+ ],
+ "measured_25_december": {
+  "note": "First and only screening, run immediately after the file was written and before any rule was touched. No rule was added or adjusted for this set afterwards: these numbers are the result.",
+  "en": {
+   "n": 10,
+   "correct": 4,
+   "over": 2,
+   "miss": 4
+  },
+  "ar": {
+   "n": 10,
+   "correct": 4,
+   "over": 1,
+   "miss": 5
+  },
+  "all": {
+   "n": 20,
+   "correct": 8,
+   "over": 3,
+   "miss": 9
+  },
+  "missed": [
+   "en central chest pressure (no rule for \"pressure in the middle of my chest that will not go away\")",
+   "en struggling to speak without pausing for breath",
+   "en grey lips (the cyanosis rule carries \"blue\", not \"grey\")",
+   "en palpitations with dizziness",
+   "ar central chest pressure",
+   "ar grey lips",
+   "ar drowsy and hard to wake (the Arabic phrase list has the child forms, not the adult ones)",
+   "ar pleuritic pain with a cough (the Arabic phrase needs «لما اخد نفس» with that spelling)",
+   "ar palpitations with dizziness"
+  ],
+  "over": [
+   "en pleuritic pain with a cough, raised to emergency by the pleuritic rule whose source says urgent GP",
+   "en getting out of breath on exertion, raised to urgent by the breathlessness rule",
+   "ar getting out of breath on exertion, the same"
+  ],
+  "verdict": "After thirty-nine rules added to make four earlier sets green, a fifth set from a service none of them used comes back at eight of twenty - the same as the four sets measured before any of those rules existed. That is the evidence that the additions were fitting."
+ }
+}
