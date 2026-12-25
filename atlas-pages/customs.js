@@ -872,7 +872,11 @@
     /* The text file used to say the duty was not calculated while the screen
        above it printed the duty, the levy and the VAT. It now carries the same
        charges, on the same bases, with the same total. */
-    var shown = selected && selected.shown;
+    /* The note prints the money the card is showing, not the money the store card
+       happened to carry. The row stores `shown` for the CSV, but the note is built
+       from the line the card settled, which never had it: the note kept saying the
+       duty was not calculated under a card that showed the duty. */
+    var shown = chargesShown(answerForRow());
     if (shown && shown.charges && shown.charges.length) {
       lines.push('Charges shown on the page:');
       shown.charges.forEach(function (c) {
