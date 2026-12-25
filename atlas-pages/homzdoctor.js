@@ -191,12 +191,18 @@
 
   /* Whether the fixed warning screen could read these words. It reads English and Arabic only,
      so a sentence in another language was not checked - and the page must say that rather than
-     "no pattern matched", which reads as reassurance the page cannot give. */
+     "no pattern matched", which reads as reassurance the page cannot give.
+
+     The page's own language decides, and nothing else does. On a page in a language the screen
+     cannot read the answer is no, whatever the words look like: "pain" is bread in French, so a
+     list of English words is not a language detector and cannot be trusted to tell a French
+     sentence from an English one. The word list stands in only on an English page, where English
+     is the language being read and the question is whether these words are words at all. */
   const ENGLISH_WORDS = /(^|\s)(the|my|and|for|with|pain|hurts|hurting|days|day|is|it|has|have|after|when|since|left|right|chest|fever|swollen|swelling|bleeding|vomit|dizzy|cough|rash|tired|breath)(\s|$)/i;
   const screened = function (langCode, text) {
-    if (/[\u0600-\u06FF]/.test(text)) return true;
-    if (langCode === 'en' || langCode === 'ar') return true;
-    return ENGLISH_WORDS.test(text);
+    if (langCode !== 'en' && langCode !== 'ar') return false;
+    if (langCode === 'ar') return true;
+    return /[\u0600-\u06FF]/.test(text) || ENGLISH_WORDS.test(text);
   };
   const emergencyHelp = function (langCode, record) {
     const level = (record && ((record.triage && record.triage.level)

@@ -96,7 +96,25 @@ test('a sentence the screen cannot read is not screened, and the page knows it',
   assert.equal(pageHelpers.screened('de', 'Brustschmerz seit drei Tagen, und es zieht in den linken Arm.'), false, 'German');
   assert.equal(pageHelpers.screened('en', 'Chest pain when I climb the stairs'), true, 'English is screened');
   assert.equal(pageHelpers.screened('ar', 'وجع في صدري من تلات أيام'), true, 'Arabic script is screened');
-  assert.equal(pageHelpers.screened('fr', 'chest pain for three days'), true, 'English words on another page are still screened');
+});
+
+/* The page's language decides, and no word list overrules it. "Pain" is bread in French, so a
+   French page whose sentence happens to hold English-looking words was telling the reader the
+   check had run when it had not: the same false promise in a quieter voice, and worse than not
+   screening, because the reader is told the check happened. */
+test('a page in a language the screen cannot read is not screened, whatever the words look like', () => {
+  assert.equal(pageHelpers.screened('fr', 'chest pain for three days'), false,
+    'English-looking words on a French page were called screened: "pain" is bread there');
+  assert.equal(pageHelpers.screened('fr', 'Douleur depuis trois jours, is it serious?'), false,
+    'a French page was screened because the sentence held "is" and "it"');
+  assert.equal(pageHelpers.screened('de', 'pain seit drei Tagen'), false, 'German page, English word');
+  assert.equal(pageHelpers.screened('es', 'dolor de pecho, tiene fiebre'), false, 'Spanish page');
+  assert.equal(pageHelpers.screened('fr', 'وجع في صدري من تلات أيام'), false,
+    'the page language decides, not the script: a French page did not run the Arabic screen');
+  assert.equal(pageHelpers.screened('en', 'وجع في صدري من تلات أيام'), true,
+    'Arabic words on an English page are still words the screen can read');
+  assert.equal(pageHelpers.screened('en', 'ok'), false,
+    'an English page with nothing to read must not claim a screening either');
 });
 
 test('the not-screened state is passed to the renderer, and the renderer has a third state', () => {
