@@ -13,13 +13,20 @@
 // Needs CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, ATLAS_ACCOUNTS_NAMESPACE (the KV namespace)
 // and ATLAS_ACCOUNTS_D1_ID (the D1 database).
 
+import { createHash } from 'node:crypto';
+
 const ROLE_TENANTS = new Set(['dentaloop', 'homzdoctor']);
+
+/* The address hash is what uniqueness is enforced on, and the KV records do not carry it - the
+   store was indexed by it instead. It is computed here the way the routes compute it, from the
+   normalised address, so a row moved into D1 can still be found by the address someone types. */
+const sha256Hex = (text) => createHash('sha256').update(String(text)).digest('hex');
 
 export function planFromKv({ users = [], links = [], members = [], emailIndex = new Map() }) {
   const userRows = users.map(({ id, record }) => ({
     id,
     email: String(record.email || '').trim().toLowerCase(),
-    email_hash: record.email_hash || null,
+    email_hash: record.email_hash || sha256Hex(String(record.email || '').trim().toLowerCase()),
     name: record.name == null ? null : String(record.name),
     org: record.org == null ? null : String(record.org),
     salt: record.salt == null ? null : record.salt,
