@@ -38,10 +38,12 @@ export async function onRequestPost({ request, env }) {
 
     const existing = await findUserByEmail(env, email);
     if (existing) {
-      // One answer for "this address already has an account", with the way forward in it.
-      // Membership in another site is not created by sign-in.
+      /* One answer for "this address already has an account", and it has to be true. It used to
+       * say "If you already have access to this site, sign in. Otherwise, ask the site owner for
+       * access", which told a person with a working account to go and ask for something nobody has
+       * to grant: signing in on a site they have not joined is the way in, and it works. */
       return fail(409, 'account_exists',
-        'If you already have access to this site, sign in. Otherwise, ask the site owner for access.');
+        'If you already have access to this site, sign in. An account made on one Atlas project signs in on all of them.');
     }
 
     const salt = newSalt();
@@ -58,7 +60,7 @@ export async function onRequestPost({ request, env }) {
     } catch (error) {
       if (error.code === 'email_taken' || isEmailTaken(error)) {
         return fail(409, 'account_exists',
-          'If you already have access to this site, sign in. Otherwise, ask the site owner for access.');
+          'If you already have access to this site, sign in. An account made on one Atlas project signs in on all of them.');
       }
       throw error;
     }

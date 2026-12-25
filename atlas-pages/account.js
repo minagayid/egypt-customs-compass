@@ -551,8 +551,8 @@
         ar: 'في حساب بالإيميل ده هنا، فادخل بكلمة السر بتاعته',
       },
       no_membership: {
-        en: 'this account is not a member of this site yet, so ask the site owner for access',
-        ar: 'الحساب ده لسه مش عضو في الموقع، فاطلب من صاحب الموقع وصول',
+        en: 'this account is signed in but has not added this site yet, so sign in on this site to add it',
+        ar: 'الحساب ده متسجل بس لسه مضافش الموقع ده، فادخل على الموقع ده عشان تضيفه',
       },
       signup_closed: {
         en: 'accounts on this site are opened by its owner, so ask for one',
