@@ -4,6 +4,7 @@ import {
   scheduleMedicineRetry, sha256Hex, validateImages, validateIntake, validateLabs, fail, guard,
 } from './_lib.mjs';
 import { screen } from './redflags.mjs';
+import { readableByPatternList } from '../../../lib/homz/language-guard.mjs';
 import { disposition } from './disposition.mjs';
 import { readStory } from './story-parse.mjs';
 import { demoCase } from './demo-case.mjs';
@@ -70,7 +71,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // case is built, and its verdict is stored with the case rather than shown
     // once and forgotten.
     const story = intake.story || intake.main;
-    const triage = screen(story, { age: intake.age });
+    /* The pattern list reads Arabic and English. A sentence in any other language screens to
+       "routine, nothing matched", which is not a finding - it is a check that could not read the
+       words, and it tells the reader a check happened that did not. The guard fails closed: when
+       it cannot place the sentence, the case is recorded as not screened and the page says so. */
+    const guard = readableByPatternList(story, body.lang || intake.lang || body.locale);
+    const triage = guard.readable
+      ? screen(story, { age: intake.age })
+      : { screened: false, reason: guard.reason, languages: guard.languages, level: null, matches: [], screened_at: null };
     // The step the page was missing: from the patterns and the numbers to a disposition with
     // the sentence that produced it. Stored with the case so the clinician reads the same
     // reason the person did.
@@ -111,7 +119,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const now = new Date().toISOString();
     const provenance = [
       { step: 'intake', source: 'the sentence you wrote', at: now, ok: true, detail: 'validated on the server' },
-      { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: true, detail: triage.level + ' · ' + triage.matches.length + ' pattern' + (triage.matches.length === 1 ? '' : 's') },
+      guard.readable
+        ? { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: true, detail: triage.level + ' · ' + triage.matches.length + ' pattern' + (triage.matches.length === 1 ? '' : 's') }
+        : { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: false, detail: 'not screened: the sentence is not in a language the list reads (' + guard.languages.join(', ') + ')' },
       { step: 'labs', source: 'typical adult reference intervals', at: now, ok: Boolean(labs), detail: labs ? labs.rows.length + ' values interpreted' : 'no values supplied' },
       ...medicineProvenance(meds.steps, now),
       { step: 'medicines-budget', source: 'rxnav.nlm.nih.gov', at: now, ok: !meds.timed_out && !meds.pending, detail: meds.pending ? 'the check is deferred and runs after the case is answered' : meds.timed_out ? 'the check ran out of its budget; interactions are not confirmed' : 'the check finished' },

@@ -16,13 +16,18 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import { screen } from '../functions/api/homz/redflags.mjs';
+import { readableByPatternList } from '../lib/homz/language-guard.mjs';
 import { corpus } from './homz-sentences.mjs';
 
 const TESTS = new URL('../tests/', import.meta.url);
 const SNAPSHOT = new URL('./fixtures/homz-sentence-levels.json', import.meta.url);
 
 test('no sentence in the suite changed level without somebody saying so', () => {
-  const sentences = corpus();
+  /* Only sentences the pattern list can read are screened. A French sentence that appears in a
+     test name is not a routine case: it is one the list cannot read, and recording a level for it
+     is the false claim this change removes. */
+  const all = corpus();
+  const sentences = all.filter((text) => readableByPatternList(text).readable);
   const now = {};
   for (const text of sentences) now[text] = screen(text).level;
 
