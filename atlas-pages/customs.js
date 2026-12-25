@@ -1597,13 +1597,34 @@
       option.textContent = byAgreement[slug].origin_scope || slug;
       picker.appendChild(option);
     });
+    /* Nothing chosen is a real choice: the ordinary rate, and it has to be possible to ask
+       for it. Without this row the list started at the first agreement, so the control showed
+       CCCT before the reader had chosen anything and looked as if it had named one for them. */
+    var none = document.createElement('option');
+    none.value = '';
+    none.textContent = L('pref_ordinary', 'No agreement (ordinary rate)');
+    picker.insertBefore(none, picker.firstChild);
     picker.hidden = false;
     /* The render rebuilds this picker, so the agreement the reader named has to be put back
        on it; without this the control snapped to the first agreement every time an answer
        landed and the reader's choice looked ignored. */
-    if (chosenTreatment) picker.value = chosenTreatment;
+    picker.value = chosenTreatment || '';
     var asked = marketGen;
     button.onclick = function () {
+      if (!picker.value) {
+        /* Nothing named: price the ordinary rate and say so. The page never picks an
+           agreement on the reader's behalf. */
+        chosenTreatment = '';
+        list.innerHTML = '';
+        status.textContent = L('pref_ordinary_kept', 'No agreement named: the ordinary rate is the one priced.');
+        status.setAttribute('data-state', 'ok');
+        var plain = String(row.national_code || (selected && selected.code) || '');
+        if (/^[0-9]{6,10}$/.test(plain)) {
+          var nseq = ++askSeq;
+          askPost({ input: plain, kind: 'code', jurisdiction: mode, value: {} }, nseq, null, marketGen);
+        }
+        return;
+      }
       var entry = byAgreement[picker.value];
       if (!entry) return;
       button.hidden = true;

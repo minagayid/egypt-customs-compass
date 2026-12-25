@@ -3029,6 +3029,20 @@ _PREF_COPY = {
         'ru': '{n} по соглашению для этой линии. Преференциальная ставка применяется только при подтверждении происхождения; до этого действует обычная ставка.',
         'hi': 'इस पंक्ति के लिए किसी समझौते के तहत {n}। तरजीही दर केवल मूल के प्रमाण के साथ लागू होती है; तब तक सामान्य दर ही मान्य है।',
         'zh-hans': '该税目在协定下有 {n}。优惠税率须有原产地证明才适用；在此之前以普通税率为准。'},
+    'pref_ordinary': {
+        'en': 'No agreement (ordinary rate)', 'ar': 'من غير اتفاقية (السعر العادي)',
+        'es': 'Sin acuerdo (tipo ordinario)', 'de': 'Kein Abkommen (ordentlicher Satz)',
+        'fr': 'Aucun accord (taux ordinaire)', 'ru': 'Без соглашения (обычная ставка)',
+        'hi': 'कोई समझौता नहीं (सामान्य दर)', 'zh-hans': '无协定（普通税率）'},
+    'pref_ordinary_kept': {
+        'en': 'No agreement named: the ordinary rate is the one priced.',
+        'ar': 'مفيش اتفاقية محددة: السعر العادي هو اللي متسعّر.',
+        'es': 'No se indicó ningún acuerdo: se aplica el tipo ordinario.',
+        'de': 'Kein Abkommen genannt: es gilt der ordentliche Satz.',
+        'fr': 'Aucun accord indiqué : c’est le taux ordinaire qui s’applique.',
+        'ru': 'Соглашение не указано: применяется обычная ставка.',
+        'hi': 'कोई समझौता नहीं चुना गया: सामान्य दर ही लागू है।',
+        'zh-hans': '未指定协定：采用普通税率。'},
     'pref_applied': {
         # {n} is counted() output ("1 published rate", "2 published rates"), so the
         # template must not carry its own noun. {name} is the agreement the reader named.
