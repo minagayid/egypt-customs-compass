@@ -879,15 +879,20 @@
   function dossierText() {
     var head = 'Atlas Workbench · Innovator dossier · ' + stamp().slice(0, 10);
     var body = dossier.map(function (p, i) {
-      var lines = [(i + 1) + '. ' + p.title,
-        '   ' + [p.author, p.journal, p.year].filter(Boolean).join(' · ') +
-          (p.cited ? ' · ' + fmt(L('cited', 'cited {n}'), { n: p.cited }) : '')];
+      var meta = [p.author, p.journal, p.year].filter(Boolean).join(' · ') +
+        (p.cited ? (p.author || p.journal || p.year ? ' · ' : '') + fmt(L('cited', 'cited {n}'), { n: p.cited }) : '');
+      var lines = [(i + 1) + '. ' + p.title];
+      if (meta) lines.push('   ' + meta);
       if (p.doi) lines.push('   doi: ' + p.doi + '  https://doi.org/' + p.doi);
       if (p.id) lines.push('   record id: ' + p.id);
       if (p.sources && p.sources.length) lines.push('   source: ' + p.sources.join(' · '));
-      if (p.iso) {
-        lines.push('   published: ' + p.iso + ' (' + L('prec_label', 'precision') + ': ' + datePrecision(p.iso) + ')' +
-          (p.dateStatus === 'conflicting' ? ' · ' + L('date_conflict', 'the registers disagree on this date') : ''));
+      /* Three different situations, three different sentences. A record whose
+         registers disagree is not a record with no date: it has two, and the reader is
+         told that rather than being shown "no date" and left to guess. */
+      if (p.dateStatus === 'conflicting') {
+        lines.push('   published: ' + L('date_conflict_line', 'the registers disagree on this date, so none is printed as agreed'));
+      } else if (p.iso) {
+        lines.push('   published: ' + p.iso + ' (' + L('prec_label', 'precision') + ': ' + datePrecision(p.iso) + ')');
       } else {
         lines.push('   published: ' + L('date_unknown', 'no publication date in the record'));
       }
@@ -1597,8 +1602,8 @@
       if (p.doi) out.push('DO  - ' + p.doi);
       if (p.id) out.push('ID  - ' + p.id);
       if (p.sources && p.sources.length) out.push('DB  - ' + p.sources.join('; '));
-      if (p.iso) out.push('DA  - ' + p.iso, 'N1  - date precision: ' + datePrecision(p.iso) +
-        (p.dateStatus === 'conflicting' ? '; the registers disagree' : ''));
+      if (p.dateStatus === 'conflicting') out.push('N1  - date conflict: ' + L('date_conflict', 'the registers disagree on this date'));
+      else if (p.iso) out.push('DA  - ' + p.iso, 'N1  - date precision: ' + datePrecision(p.iso));
       if (evidenceLine(p)) out.push('N1  - date evidence: ' + evidenceLine(p));
       if (stateWords(p)) out.push('N1  - state: ' + stateWords(p));
       if (p.url) out.push('UR  - ' + p.url);
