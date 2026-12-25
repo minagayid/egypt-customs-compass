@@ -25,7 +25,8 @@ test('no rule claims a population its page did not state', () => {
   const child = Object.entries(POPULATION).filter(([, p]) => p === 'child').map(([id]) => id).sort();
   assert.deepEqual(child, [
     'apnoea', 'chest-recession', 'cyanosis', 'drowsy-few-words', 'fall-vomiting', 'fever-stiff-neck',
-    'infant-abnormal-breathing', 'ingested-poison', 'limp-unresponsive-with-fever', 'neck-muscle-breathing',
+    'infant-abnormal-breathing', 'infant-fall-from-height', 'ingested-poison', 'limp-unresponsive-with-fever',
+    'neck-muscle-breathing',
     'wheeze',
   ]);
 });

@@ -4,7 +4,9 @@
 // its two boundaries: it never invents a level, and it never lifts a mild sentence into a severe one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { screen } from '../lib/homz/redflags.mjs';
+import { screen, RULES } from '../lib/homz/redflags.mjs';
+
+const RULES_LEVEL = (id) => RULES.find((r) => r.id === id).level;
 
 test('a class reaches the rule it names, in both languages, without the table wording', () => {
   const en = screen('There is a heavy pain in the middle of my chest that will not go away.', { age: '18-64' });
@@ -17,11 +19,13 @@ test('a class reaches the rule it names, in both languages, without the table wo
 });
 
 test('a class speaks through the rule, so the level is the rule s level and not a new one', () => {
-  // head-injury is urgent in the table; the class must not raise it to emergency on its own.
+  // The head-injury rule is emergency in the table now, because the page it cites puts a drowsy
+  // child after a bump in the emergency department. The class must carry that level, not its own.
   const en = screen('He banged his head on the door and has a bad headache.', { age: '18-64' });
   const matched = en.matches.find((m) => m.id === 'head-injury');
   assert.ok(matched, 'the head-injury class did not reach the rule');
-  assert.equal(matched.level, 'urgent');
+  assert.equal(matched.level, 'emergency');
+  assert.equal(matched.level, RULES_LEVEL('head-injury'));
 });
 
 test('a class cannot lift a mild sentence into a severe one', () => {

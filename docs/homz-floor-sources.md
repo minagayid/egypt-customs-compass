@@ -655,6 +655,37 @@ so in its own words instead of leaving it to a caveat.
 - It cannot answer in a dialect it does not carry. The Arabic list is Egyptian colloquial
   plus MSA; a Gulf or Levantine phrasing may pass through unmatched.
 
+
+### The three changes the eighth set's trace asked for
+
+Each is sourced, and each was made after the set was screened, so the set's number moved and both
+numbers are kept.
+
+| change | level | source |
+| --- | --- | --- |
+| new rule `infant-fall-from-height` | emergency, child | HealthHub Singapore, Should I Take My Child to the ER? - "is less than six months old and has fallen from a height of more than 90cm" |
+| new rule `dehydration-signs` | emergency, any | HealthHub Singapore, Viral gastroenteritis - "any signs of dehydration, such as not urinating for over eight hours and a dry mouth" is a reason to send the child to hospital immediately |
+| `head-injury` raised from urgent to emergency | emergency | HealthHub, same page: "becomes drowsy or very irritable" after a bump is an emergency-department visit |
+
+The infant rule carries the height on purpose: a baby who rolled off a low cushion is not this rule, so
+its phrases name the bed, the changing table and the metre rather than the word "fell" alone.
+
+The chest-pain over-triage was not downgraded, and that is a decision rather than an oversight.
+HealthHub's "seek medical advice for any unexplained chest pain" is a weaker page than the rule, not a
+better one, and the rule's governing source is NHS chest pain, whose 999 criteria are explicit about
+chest pain that does not go away. So the rule keeps emergency and cites the page that says what it says;
+the disagreement with HealthHub stays on the record as a disagreement rather than being resolved by
+bending the rule to the nearest citation.
+
+What that did to the eighth set, all three numbers kept:
+
+| screening | correct | over | missed |
+| --- | --- | --- | --- |
+| old matcher | 7 | 2 | 11 |
+| symptom classes | 9 | 4 | 7 |
+| classes plus these three changes | 15 | 4 | 1 |
+
+The seventh set moved too, 9/2/9 to 11/2/7, for the same reason. The first six sets did not move.
 ## Input-reading faults, which no rule can fix
 
 These are faults in reading the input, not in deciding what it means, and they were fixed first because
@@ -677,6 +708,8 @@ I for one, S for five; the word then failed the "is this a number" test and the 
 is now folded, and a value that only becomes a number after a fold has to clear a confidence bar ten
 points higher than a clean read - a repair read at 76 is not the same evidence as a clean 76 - and it
 carries the mark, so the page can show the reader that the value was repaired rather than read.
+
+This is not housekeeping. A platelet count of 40,000/µL arriving as "unrecognised" is a lab value being silently dropped: the row is shown, nothing is said about it, and the person and the reviewing clinician both read a normal-looking list. The same for CRP read ten times too low. Those are the failures no rule can catch, because the rule never sees a number.
 
 **Which of the eighth set's misses these explain: none.** The eighth set is twenty typed sentences with
 no labs and no images, so neither fault can reach it. That is worth saying plainly rather than letting

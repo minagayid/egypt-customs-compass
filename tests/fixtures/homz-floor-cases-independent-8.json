@@ -222,5 +222,28 @@
   },
   "verdict": "Two more correct and two more over-triaged. The class layer trades a miss for an over-triage at the chest boundary, which is the direction this page may fail in, but it is a trade and not a win.",
   "guards": "Two guards were added to the classes after the corpus check: chest pain that is reproduced by pressing on the chest wall is a muscle or a rib and does not fire the chest class, and \"knocked out\" in a dental sentence is a tooth and not a person. With them, the only sentence in the whole corpus that changed level is \"my chest hurts\", routine to emergency, which is the chest-pain rule being reached by a wording it did not carry before - upward, and consistent with the rule."
+ },
+ "measured_after_the_trace": {
+  "note": "After the three changes the trace asked for: two new rules and the head-injury level raised. Third use of the set; the first number is what it says about the old matcher.",
+  "en": {
+   "n": 10,
+   "correct": 8,
+   "over": 2,
+   "miss": 0
+  },
+  "ar": {
+   "n": 10,
+   "correct": 7,
+   "over": 2,
+   "miss": 1
+  },
+  "all": {
+   "n": 20,
+   "correct": 15,
+   "over": 4,
+   "miss": 1
+  },
+  "what_changed": "infant-fall-from-height and dehydration-signs added from HealthHub pages; head-injury raised urgent to emergency to match the page it cites. Remaining miss: the English \"the last lot was green\". The four over-triages are the chest cases where HealthHub is weaker than the NHS page the rule follows.",
+  "verdict": "Fifteen of twenty with four over-triages, and the remaining miss is wording. This set has now been used three times and is a regression set, not evidence."
  }
 }
