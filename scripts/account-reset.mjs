@@ -18,6 +18,12 @@
 //     node scripts/account-reset.mjs --email m@example.com --tenant customs \
 //       --reason "asked by email" --by "Mina"
 //
+// ATLAS_ACCOUNTS_NAMESPACE is optional here: the token row is D1's, and the namespace holds only the
+// audit line that says who issued the link. Without it the link still works and the run says so.
+//
+// ATLAS_ACCOUNTS_NAMESPACE is optional here: the token row is D1's, and the namespace holds only the
+// audit line that says who issued the link. Without it the link still works and the run says so.
+//
 // The account is found from the address; --user-id is accepted for older runbooks and is checked
 // against the address rather than trusted.
 
@@ -26,6 +32,17 @@ import { findUserByEmail, getSiteRole, issueAccountReset, normaliseEmail, tenant
 import { storeFromEnv, accountsEnv } from './owner-store.mjs';
 
 const SITE = 'https://atlasworkbench.pages.dev';
+
+/* What stands in for the namespace when none is configured: it accepts the audit write and keeps
+   nothing, which is exactly what happens, and the caller is told. */
+function silentKV() {
+  return {
+    async get() { return null; },
+    async put() {},
+    async delete() {},
+    async list() { return {keys: [], list_complete: true}; },
+  };
+}
 
 export function resetLink(tenant, token) {
   return `${SITE}/${tenant}/account/?reset=${token}`;
@@ -43,10 +60,12 @@ export async function issueReset(store, input, now = Date.now()) {
   const tenant = tenantOf(input.tenant)?.id;
   if (!tenant) throw new Error(`--tenant is required, because the account routes are per site: ${Object.keys(TENANTS).join(', ')}`);
 
-  /* The token row is D1's; the audit line that says who issued this link is the namespace's. Both
-     are required, and a run missing either is refused here rather than half-written. */
-  if (!store.kv) throw new Error('ATLAS_ACCOUNTS_NAMESPACE is required: the reset writes an audit line to the namespace as well as the token row to D1');
-  const env = accountsEnv(store);
+  /* The token row is D1's and is the only thing the route reads. The audit line - who issued this
+     link, and why - goes to the namespace, and the namespace is optional: refusing to issue a reset
+     for a variable the link does not need would lock a person out to protect a log line. When it is
+     absent the run says so, in the output and in the result, rather than pretending the line exists. */
+  const auditSkipped = !store.kv;
+  const env = accountsEnv(auditSkipped ? {...store, kv: silentKV()} : store);
   const user = await findUserByEmail(env, email);
   if (!user) throw new Error('No account with that address');
   const asked = String(input['user-id'] || '').trim();
@@ -55,7 +74,7 @@ export async function issueReset(store, input, now = Date.now()) {
     throw new Error(`${email} is not a member of ${tenant}; that site's account page would 404, so no link is issued`);
 
   const { token, hash, record } = await issueAccountReset(env, { email, reason, issuedBy: by, userId: user.id, now });
-  return {token, hash, record, userId: user.id, tenant};
+  return {token, hash, record, userId: user.id, tenant, auditSkipped};
 }
 
 function parse(argv) {
@@ -83,6 +102,7 @@ async function main() {
   console.log(`  Issued by  ${args.by}`);
   console.log(`  Expires    ${new Date(issued.record.expires_at).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' })} Cairo\n`);
   console.log('  The token row is in D1 (reset_tokens), where the reset route claims it. Nothing else to store.\n');
+  if (issued.auditSkipped) console.error('  Warning: ATLAS_ACCOUNTS_NAMESPACE is not set, so no audit line was written.\n  The namespace is needed only for that line; the link below works without it.\n');
   console.log('  Send this link:\n');
   console.log(`     ${link}\n`);
   console.log('  Redeeming it sets the password, signs the account out on every site, and cancels');

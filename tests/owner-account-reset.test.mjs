@@ -52,7 +52,10 @@ test('no link is issued for an address with no account, or for a site the accoun
   await assert.rejects(issueReset(store, {email:'member@example.test', tenant:'procad', reason:'asked by email', by:'Mina'}), /not a member of procad/);
   await assert.rejects(issueReset(store, {email:'member@example.test', tenant:'homzdoctor', reason:'short', by:'Mina'}), /--reason/);
   await assert.rejects(issueReset(store, {email:'member@example.test', tenant:'homzdoctor', reason:'asked by email', by:'Mina', 'user-id':'not-the-id'}), /is not the id for/);
-  assert.equal(db.raw.prepare('SELECT count(*) AS c FROM reset_tokens').get().c, 0);
-  await assert.rejects(issueReset({db}, {email:'member@example.test', tenant:'homzdoctor', reason:'asked by email', by:'Mina'}),
-    /ATLAS_ACCOUNTS_NAMESPACE is required/);
+  assert.equal(db.raw.prepare('SELECT count(*) AS c FROM reset_tokens WHERE email = ?').get('member@example.test').c, 0);
+  /* No namespace configured: the link is still issued from D1, and the run says the audit line was
+     not written rather than refusing to unlock a person over a log line. */
+  const issued = await issueReset({db}, {email:'member@example.test', tenant:'homzdoctor', reason:'asked by email', by:'Mina'});
+  assert.equal(issued.auditSkipped, true);
+  assert.equal(db.raw.prepare('SELECT count(*) AS c FROM reset_tokens').get().c, 1);
 });
