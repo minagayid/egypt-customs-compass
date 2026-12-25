@@ -985,8 +985,13 @@ _deployed_by, _deployed_by_source = deployed_by(
     _author, _committer,
     os.environ.get('GITHUB_TRIGGERING_ACTOR') or os.environ.get('GITHUB_ACTOR') or '',
     os.environ.get('GITHUB_EVENT_NAME') or '')
-_stamp['deployed_by'] = _deployed_by
-_stamp['deployed_by_source'] = _deployed_by_source
+# Named for what they say. The old keys were deployed_by and deployed_by_source, and the first
+# reported the commit's committer - a label that said one thing and meant another. A reader now sees
+# who the commit is attributed to, where that came from, and, separately, how the build arrived.
+_stamp['attributed_to'] = _deployed_by
+_stamp['attribution_source'] = _deployed_by_source
+_run = os.environ.get('GITHUB_RUN_ID') or ''
+_stamp['deployed_via'] = ('workflow run %s (%s)' % (_run, os.environ.get('GITHUB_EVENT_NAME') or 'workflow')) if _run else 'not a workflow run'
 _stamp['committed_at'] = _git('show', '-s', '--format=%cI', 'HEAD') or 'unknown'
 _z = ZipFile(_out)
 _static_served = {'/' + n[:-len('index.html')] for n in _z.namelist() if n.endswith('index.html')}

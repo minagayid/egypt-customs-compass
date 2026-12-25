@@ -278,3 +278,16 @@ default cache path, and a served claim names **both** identities:
 
 When the two disagree, the token is what the reader actually ran. `scripts/verify-served-revision.py`
 reads both after every publish, and fails when the page's token is not the build that was deployed.
+
+## 11. version.json names the commit and the run, separately
+
+`attributed_to` and `attribution_source` say who the deployed commit is attributed to and which line
+that came from (`commit author`, `commit committer`, `workflow actor`, `none`). `deployed_via` says
+how the build arrived: the workflow run id and event. The old keys were `deployed_by` and
+`deployed_by_source`, and the first reported the commit's committer while sounding like it named the
+publisher - a label that said one thing and meant another.
+
+The manifest and the page are not atomic. After a deploy the page's `?v=` token can lag the manifest
+by up to about twenty seconds, so a single comparison of the two by hand can conclude that a good
+publish failed. `scripts/verify-served-revision.py` polls the token inside its wait budget for that
+reason.
