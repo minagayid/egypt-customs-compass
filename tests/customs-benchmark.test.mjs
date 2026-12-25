@@ -52,10 +52,17 @@ test('the baseline, as measured on 21 December 2026 with the served pipeline', a
     // them printed a code that contradicts their own title). The whole-set tallies below are the
     // new ruler, and the held-out half is 300 rows instead of 70. Nothing in the classifier
     // changed in this commit: the numbers moved because the set they are measured on grew.
-    EG: [157, 108, 254, 153, 43, 30],
-    AU: [94, 44, 331, 191, 39, 28],
-    GB: [83, 49, 336, 226, 46, 30],
-    CA: [66, 27, 390, 246, 45, 36],
+    // 25 December, fourth change: a colour, a configuration word ("dual", "single", "sim") and a
+    // lone hyphen can no longer be the head noun, because none of them names a product: a phone
+    // titled "Samsung Galaxy A26 Dual SIM ... 5G - White" was read as wood on "white", and a
+    // Xiaomi one was refused on "dual". No single-line answer that was right was lost anywhere.
+    // EG gained two singles and one of them is right, and its exact-code presence goes 30 to 31.
+    // AU gained one single and it is right. CA turned two wrong singles back into lists with its
+    // right count unchanged. GB is unchanged in singles and gains two right lines in its lists.
+    EG: [159, 109, 254, 153, 43, 31],
+    AU: [95, 45, 327, 191, 39, 28],
+    GB: [83, 49, 336, 228, 46, 30],
+    CA: [64, 27, 392, 247, 45, 36],
   };
   for (const [market, [single, singleRight, candidates, candidatesRight, presentPct, exactPct]] of Object.entries(expected)) {
     const t = result[market];
