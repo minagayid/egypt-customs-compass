@@ -31,6 +31,22 @@ Response: `{ patents, papers, sources }`. Rows have `{ id, title, source, number
 | Europe PMC | **Fallback only**, and full text for a concept where an open-access copy exists. The one of the two that actually answered paper search on 21 December 2026 (48-50 rows per query), which is why it is asked at the same moment as Semantic Scholar and not after it. It timed out on some queries from the deployment (9-second server budget) and the page says "too slow to answer" rather than showing a zero. [REST](https://europepmc.org/RestfulWebService). |
 | Google Patents | **Not called from the app.** Wired briefly on 21 December and removed the same morning: the endpoint its own page uses is a private one, it answered twice and then served its "Sorry" block page, and this project's own rule (below) says a source whose terms forbid automated access is linked for a human and never called. Linked for manual search only. No documented public web search REST API found. Google's search paths are disallowed in its [robots rules](https://patents.google.com/robots.txt); [Google terms](https://policies.google.com/terms) forbid automated access in violation of them. The [official patent BigQuery dataset](https://cloud.google.com/blog/topics/public-datasets/google-patents-public-datasets-connecting-public-paid-and-private-patent-data) can be queried through the [no-card sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox) if a project is authorized. It is an optional bounded offline import path, not called per visitor. **Why the live endpoint stays out of reach:** on 22 December 2026 it answered only when the request presented a browser User-Agent and a referer from its own site; without them it served the same block page as robots.txt. This project does not present itself as a browser to reach a source, whatever the source, so the live query is not called from the app and no User-Agent is ever spoofed. The route the page uses is the link a person clicks: the Innovator panel carries their own query into Google Patents, Espacenet and The Lens, and their browser opens the register. Checked on 22 December 2026: all three take a query in the URL and show results for it (Google Patents filled its search box, Espacenet reported 58,540 results, The Lens reported 119,704). PATENTSCOPE redirected to its form, so it is not offered with a query. The page prints no patent count, title or preview, because it has fetched none; the results are read on the register, not here. The BigQuery dataset was the other route considered: it would be a bounded, recorded offline import: the import's offices, date range and row count are stated wherever its results are shown, and an empty result is shown as an empty result, not as no patents. |
 
+## What the retraction check depends on, and what it cannot promise
+
+The panel refuses to select or forward a retracted record. That check is only as complete as
+the registers' own flags: OpenAlex states `is_retracted`, Crossref states it in `update-to` and
+`relation`, Europe PMC in its publication types, and each is asked for explicitly - a select
+list that omits the field returns no flag at all, which is how this check was inert on 25
+December 2026 while its tests passed. Two consequences a reader should not have to guess at.
+
+First, a paper retracted by a publisher that updated neither register reaches this page
+unflagged, and no amount of gating here fixes that. Absence of a retraction badge means the
+registers did not say so, not that the paper stands. Second, the registers that carry both a
+retraction flag and readable text - Europe PMC in particular, with about 34,700 retracted
+publications that have abstracts - are the fallbacks, and the fallbacks are asked only when
+OpenAlex returns nothing. So on an ordinary search the page will rarely meet a retracted
+record that has text; the gate is real, and it fires on what reaches it.
+
 ## Verification checklist
 
 1. `node --test tests/innovator-sources.test.mjs`: strict input, no key leakage, separate failure states, JSON normalization, patent/grant filters, DOI deduplication and index coverage.
