@@ -9,6 +9,12 @@
 #
 # A failed warm is not a failed build: the page keeps its honest line, and the next run
 # tries again. That is why every step ends with exit 0 and prints what happened.
+#
+# The thirty-day index is also a licence measure. EPO Linked Open EP Data is free and
+# CC BY 4.0, and its fair use policy says the SPARQL endpoint is not meant to be a
+# production backend. Warming here is how the panel stays at occasional use; if the
+# answers need to be fresher, make this job more frequent rather than calling the
+# register on every visit.
 name: Patent index warm
 on:
   schedule:

@@ -119,7 +119,16 @@ const LOD_CACHE=new Map();
    keeping. Rows live in the deployment's KV for thirty days under a key built from the
    words, and the answer carries the date they were read so the page can say how fresh
    they are instead of implying they are live. A patent row months old is still a patent
-   row for prior art; what it must not do is pass itself off as today's register. */
+   row for prior art; what it must not do is pass itself off as today's register.
+
+   The thirty days are a licence measure as much as a speed one. The register is EPO
+   Linked Open EP Data, free of charge and CC BY 4.0, and its fair use policy says the
+   SPARQL endpoint "is not designed to provide a backend database service for production
+   applications". The index is what keeps us at occasional use: a reader who presses a
+   topic the index already holds costs the register nothing. So do not shorten this TTL,
+   and do not move the register call onto the request path for every visitor - that turns
+   a permitted use into a breach. If the index ever needs to be fresher, raise the warm
+   job's cadence, not the per-visitor calls. */
 const INDEX_PREFIX='patent:v1:';
 const INDEX_DAYS=30;
 function indexKey(sparql){
