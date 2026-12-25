@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| b2c6e7d | atlas | 385be5d43f | homz-brand-mark.patch-6714a86c.gz | atlas: one brand mark, and a test that stops a copied page from bringing the old one back |
+| a8c45fd | atlas | 385be5d43f | homz-brand-mark.patch-6714a86c.gz | atlas: the fourteen pages the last commit said it changed |
+| 7ee9499 | atlas | 385be5d43f | homz-brand-mark.patch-6714a86c.gz | atlas: one brand mark, and a test that stops a copied page from bringing the old one back |
 | 64daf53 | homz | 2d9979facf | homz-clinic-sentences.patch-85cda796.gz | homzdoctor: the clinic page stops claiming there is no reviewer, and the device count names its source |
 | 1f9b9cc | homz | 4e71811e02 | homz-panel-copy-and-genopedia-csp.patch-a1358d9b.gz | homzdoctor panel copy, and genopedia's own beacon and inline styles |
 | 63ee466 | homz | d13d98796d | homz-patient-panel-and-manifest.patch-92640626.gz | homzdoctor: a person can see the cases their own account filed, and an installed app opens its own page |
