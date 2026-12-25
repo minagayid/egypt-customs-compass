@@ -50,7 +50,7 @@ test('a deployment that says nothing about its mode is a demonstration', () => {
 
 test('a submission is answered and nothing is written', async () => {
   const { env, writes, ops } = countingEnv();
-  const response = await createCase({ request: post({ intake, medicines: 'defer' }), env, waitUntil: () => {} });
+  const response = await createCase({ request: post({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake, medicines: 'defer' }), env, waitUntil: () => {} });
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.equal(data.demo, true);
@@ -110,7 +110,7 @@ test('the storage choke point refuses every write on its own, whatever route ask
 
 test('the clinic deployment stores, exactly once, so the gate is a switch and not a removal', async () => {
   const { env, writes } = countingEnv('clinic');
-  const response = await createCase({ request: post({ intake, medicines: 'defer' }), env, waitUntil: () => {} });
+  const response = await createCase({ request: post({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake, medicines: 'defer' }), env, waitUntil: () => {} });
   const data = await response.json();
   assert.equal(response.status, 201);
   assert.equal(data.demo, undefined);
@@ -122,7 +122,7 @@ test('the clinic deployment stores, exactly once, so the gate is a switch and no
 
 test('the fictional case does not present a clinical assessment action or model claim', async () => {
   const { env } = countingEnv();
-  const response = await createCase({ request: post({ intake, medicines: 'defer' }), env, waitUntil: () => {} });
+  const response = await createCase({ request: post({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake, medicines: 'defer' }), env, waitUntil: () => {} });
   const { case: record } = await response.json();
   assert.equal(record.status, 'demo');
   const demo = renderCase(record, { aiConfigured: true });

@@ -142,9 +142,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
       review: null,
       review_history: [],
     };
-    /* A deployment that requires an acknowledgement refuses a case without one, before anything
-       is stored: a photograph written and then refused would be a record kept without consent. */
-    if (String((env && env.HOMZ_REQUIRE_CONSENT) || '').toLowerCase() === 'on' && !record.consent.acknowledged) {
+    /* An acknowledgement is required by default on any deployment that keeps a case, and
+       `HOMZ_REQUIRE_CONSENT=off` is the explicit escape. A safety default that depends on someone
+       remembering to set a variable is not a default: the deployment that forgets is the one that
+       keeps a record nobody agreed to. The check is here, before anything is written, because a
+       photograph stored and then refused is a record kept without consent. */
+    const declared = String((env && env.HOMZ_REQUIRE_CONSENT) || '').trim().toLowerCase();
+    if (declared !== 'off' && !record.consent.acknowledged) {
       return fail(400, 'consent_required', 'This deployment keeps a case only when the person has acknowledged what is stored.');
     }
     for (let i = 0; i < images.length; i++) await putImage(env, id, i, images[i].data, images[i].mime);

@@ -47,6 +47,7 @@ test('a photograph is stored under its own key, and deleting the case removes it
       method: 'POST',
       headers: { origin: ORIGIN, 'content-type': 'application/json' },
       body: JSON.stringify({
+        consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' },
         intake: { main: 'fictional case with one photograph', age: '18-64', duration: 'd2', severity: 3 },
         images: [{ name: 'photo.png', data: 'data:image/png;base64,' + PNG }],
       }),
@@ -86,7 +87,7 @@ test('two photographs and a second case: deleting one leaves the other case and 
     request: new Request(ORIGIN + '/api/homz/cases', {
       method: 'POST',
       headers: { origin: ORIGIN, 'content-type': 'application/json' },
-      body: JSON.stringify({ intake: { main, age: '18-64', duration: 'd2', severity: 3 }, images }),
+      body: JSON.stringify({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake: { main, age: '18-64', duration: 'd2', severity: 3 }, images }),
     }),
     env,
     waitUntil: () => {},

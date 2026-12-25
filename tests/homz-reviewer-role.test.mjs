@@ -12,6 +12,7 @@ import { issueSession, ROLES, SIGNUP_ROLES, roleFor, rolesFor } from '../functio
 import { onRequestGet as reviewList, onRequestPost as reviewPost } from '../functions/api/homz/review.js';
 import { onRequest as homzMiddleware } from '../functions/api/homz/_middleware.js';
 import { onRequestPost as createCase } from '../functions/api/homz/cases.js';
+import { clinicalRelease } from '../functions/api/homz/_lib.mjs';
 import { onRequestPatch as editCase } from '../functions/api/homz/case.js';
 
 const ORIGIN = 'https://pilot.example.test';
@@ -67,6 +68,8 @@ async function fixture() {
     HOMZ_PILOT_ORIGIN: ORIGIN,
     HOMZ_PILOT_KV: store,
     ATLAS_ACCOUNTS_KV: accounts,
+    // The review route answers exactly one account id; this is the fixture's reviewer.
+    HOMZ_REVIEWER_ACCOUNT: 'user-reviewer-1',
     HOMZ_CLINIC_GRANTS: grants([
       { email: REVIEWER, clinicianId: 'doctor-reviewer', tenant: 'tenant-a', cases: [CASE_A, CASE_B, CASE_C] },
       { email: OTHER, clinicianId: 'doctor-other', tenant: 'tenant-a', cases: [CASE_A] },
@@ -156,7 +159,7 @@ test('a reviewer cannot file a case or edit one', async () => {
   const create = await createCase({
     request: new Request(ORIGIN + '/api/homz/cases', {
       method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/json', cookie: f.reviewerCookie },
-      body: JSON.stringify({ intake: { main: 'a case the reviewer tries to file' } }),
+      body: JSON.stringify({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake: { main: 'a case the reviewer tries to file' } }),
     }),
     env: f.env,
     waitUntil: () => {},
@@ -184,16 +187,28 @@ test('the reviewer role is appointed, never chosen at signup', () => {
   assert.equal(roleFor('homzdoctor', 'member'), 'member');
 });
 
-test('the clinical-release wall still stops the review route on a pilot deployment', async () => {
+test('the review route is allow-listed on a pilot, and clinical decisions are still shut', async () => {
   const f = await fixture();
-  const context = {
-    env: f.env,
-    request: get(f.reviewerCookie),
-    next: () => new Response('reached the handler', { status: 200 }),
-  };
+  const reached = () => new Response('reached the handler', { status: 200 });
+  const context = { env: f.env, request: get(f.reviewerCookie), next: reached };
+
+  /* The owner opened this one route to his own account. Being on the allow-list is not being open:
+     the route itself refuses every account but the named one, which the next test holds. */
   const res = await homzMiddleware(context);
-  assert.equal(res.status, 403);
-  assert.equal((await res.json()).error, 'clinical_release_disabled');
+  assert.equal(res.status, 200, 'the review route is still walled off on a pilot deployment');
+  assert.equal(await res.text(), 'reached the handler');
+
+  // What stays shut regardless: the clinical release and prescribing.
+  const sourceDefault = { ...f.env };
+  delete sourceDefault.HOMZ_CLINICAL_RELEASE;
+  delete sourceDefault.HOMZ_PRESCRIPTION_RELEASE;
+  assert.equal(clinicalRelease(sourceDefault).clinical, false);
+  assert.equal(clinicalRelease(sourceDefault).prescription, false);
+  // And the routes those switches guard are still refused by the same middleware.
+  for (const path of ['/api/homz/assess', '/api/homz/clinic/prescription']) {
+    const refused = await homzMiddleware({ env: f.env, request: new Request(ORIGIN + path, { method: 'POST' }), next: reached });
+    assert.equal(refused.status, 403, path + ' was reachable on a pilot deployment');
+  }
 });
 
 test('account-set-role: it asks the server', () => {

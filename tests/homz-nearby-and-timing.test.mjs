@@ -151,7 +151,7 @@ test('a deferred case comes back without waiting for the medicine lookup', async
     const started = Date.now();
     // No background hook here: this test is about the response, and the retry has
     // its own tests in homz-medicines-late.
-    const response = await createCase({ request: createRequest({ intake, labs: [], images: [], medicines: 'defer' }), env, waitUntil: undefined });
+    const response = await createCase({ request: createRequest({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake, labs: [], images: [], medicines: 'defer' }), env, waitUntil: undefined });
     const elapsed = Date.now() - started;
     assert.equal(response.status, 201);
     assert.ok(elapsed < 1500, `the create waited ${elapsed}ms on a lookup it deferred`);
@@ -166,7 +166,7 @@ test('a deferred case comes back without waiting for the medicine lookup', async
 
 test('a case with no medicines listed has nothing pending', async () => {
   const { env } = fakeEnv();
-  const response = await createCase({ request: createRequest({ intake: { ...intake, meds: '' }, labs: [], images: [], medicines: 'defer' }), env, waitUntil: undefined });
+  const response = await createCase({ request: createRequest({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake: { ...intake, meds: '' }, labs: [], images: [], medicines: 'defer' }), env, waitUntil: undefined });
   const body = await response.json();
   assert.equal(Boolean(body.case.medicines.pending), false);
   assert.equal(body.case.medicines.timed_out, false);

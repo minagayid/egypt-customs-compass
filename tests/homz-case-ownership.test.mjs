@@ -46,7 +46,7 @@ const fileCase = (env, cookie) => createCase({
   request: new Request(ORIGIN + '/api/homz/cases', {
     method: 'POST',
     headers: { origin: ORIGIN, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
-    body: JSON.stringify({ intake: { main: 'fictional knee pain for two weeks', age: '18-64', duration: 'd2', severity: 4 } }),
+    body: JSON.stringify({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake: { main: 'fictional knee pain for two weeks', age: '18-64', duration: 'd2', severity: 4 } }),
   }),
   env,
   waitUntil: () => {},
