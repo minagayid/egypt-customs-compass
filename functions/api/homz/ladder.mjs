@@ -31,7 +31,17 @@ const DAY = () => new Date().toISOString().slice(0, 10);
  *   than per day, so its ceiling here is a conservative request count.
  */
 export const RUNGS = Object.freeze([
-  { name: 'workers-ai', envKey: 'AI', binding: true, unit: 'neurons', ceiling: 10000, perCall: 180,
+  /* 40, measured, not estimated. Cloudflare's own analytics for 25 December, read from the GraphQL
+     API by model:
+       @cf/meta/llama-3.3-70b-instruct-fp8-fast  165 calls   2,320.63 neurons   14.06 a call
+       @cf/meta/llama-3.2-11b-vision-instruct     19 calls   1,191.34 neurons   62.70 a call
+       @cf/black-forest-labs/flux-1-schnell       20 calls   3,456.00 neurons  172.80 a call
+     This rung is the 70b text model, so 14.06 is the average, and 40 is that with about 2.8x
+     headroom for a long answer - output tokens dominate the price and an average is not a ceiling.
+     The old constant was 180, which is thirteen times the real cost of this model: the counter hit
+     its own ceiling after about 56 calls and the ladder declared the rung spent with roughly 70%
+     of the allowance unspent, while the page told visitors in two languages that it was used up. */
+  { name: 'workers-ai', envKey: 'AI', binding: true, unit: 'neurons', ceiling: 10000, perCall: 40,
     measurementShare: 0.2, caseShare: 1 },
   { name: 'groq', envKey: 'GROQ_API_KEY', unit: 'requests', ceiling: 100, perCall: 1,
     measurementShare: 0.4, caseShare: 1 },
@@ -46,6 +56,10 @@ function configured(rung, env) {
 
 function key(rung, day) {
   return 'model_use:' + rung.name + ':' + day;
+}
+
+function refusedKey(rung, day) {
+  return 'model_refused:' + rung.name + ':' + day;
 }
 
 async function readUsed(kv, rung) {
@@ -76,8 +90,16 @@ export async function ladderFor(env, kv, purpose = 'case') {
   const out = [];
   for (const rung of RUNGS) {
     if (!configured(rung, env)) continue;
-    const used = await readUsed(kv, rung);
-    if (used + rung.perCall > share(rung, purpose)) continue;
+    /* A rung is left out for two reasons only: the provider itself refused it today, or a
+       measurement has used its own slice. It is never left out because our own estimate of the
+       spend crossed a number: that estimate was five times the real cost on 25 December, and
+       skipping on it took the model off the page with about 3,000 neurons of real allowance
+       unspent. The provider's refusal is the authority; our counter is a guard. */
+    if (await refusedToday(kv, rung)) continue;
+    if (purpose === 'measurement') {
+      const used = await readUsed(kv, rung);
+      if (used + rung.perCall > share(rung, 'measurement')) continue;
+    }
     out.push(rung);
   }
   return out;
@@ -98,7 +120,10 @@ export async function tryReserve(kv, rung, purpose) {
     throw new Error('Invalid provider counter');
   }
   const next = used + rung.perCall;
-  if (next > share(rung, purpose)) return false;
+  /* The reservation caps a measurement's slice, never a visitor's case: a case that reaches this
+     point is one the ladder has already decided to ask, and refusing it here would be the same
+     lie in a second place. */
+  if (purpose === 'measurement' && next > share(rung, 'measurement')) return false;
   await kv.put(counter, String(next));
   return true;
 }
@@ -140,7 +165,20 @@ export async function refund(kv, name) {
 export async function markExhausted(kv, name) {
   const rung = RUNGS.find((r) => r.name === name);
   if (!rung) return;
-  await writeUsed(kv, rung, rung.ceiling);
+  /* The provider said no for today. That is recorded as what it is - a refusal - rather than by
+     writing the ceiling into our own counter, which used to make an estimate look like usage and
+     made the health route report a spent allowance it had never measured. */
+  try {
+    if (kv) await kv.put(refusedKey(rung, DAY()), '1', { expirationTtl: 90000 });
+  } catch { /* a KV that cannot take the flag still lets the call through */ }
+}
+
+/** Has the provider itself refused this rung today? The only claim of "spent" this code makes. */
+export async function refusedToday(kv, rung) {
+  try {
+    if (!kv) return false;
+    return (await kv.get(refusedKey(rung, DAY()))) === '1';
+  } catch { return false; }
 }
 
 /** What is left, per rung, for the health route and for a report. No provider text, only numbers. */
@@ -149,6 +187,7 @@ export async function budgetReport(env, kv) {
   for (const rung of RUNGS) {
     const ready = configured(rung, env);
     const used = ready ? await readUsed(kv, rung) : 0;
+    const refused = ready ? await refusedToday(kv, rung) : false;
     rows.push({
       rung: rung.name,
       ready,
@@ -157,11 +196,16 @@ export async function budgetReport(env, kv) {
       dormant: !ready,
       unit: rung.unit,
       ceiling: rung.ceiling,
+      /* `used` is our own reservation at a per-call estimate, not the provider's meter. It is
+         labelled as an estimate wherever it is published, because on 25 December this field read
+         10,000 of 10,000 while the account's own analytics said 6,968.96 of 10,000. */
       used,
-      remaining: Math.max(0, rung.ceiling - used),
-      /* Spent is stated rather than left to a reader subtracting two numbers: a rung with nothing
-         left for a visitor's case is the fact that matters at 3am, and it should be one word. */
-      spent: used >= share(rung, 'case'),
+      used_is_estimate: true,
+      estimated_remaining: Math.max(0, rung.ceiling - used),
+      /* Spent means one thing: the provider refused this rung today. It is never inferred from our
+         arithmetic, so no page can tell a visitor the allowance is gone on the strength of it. */
+      spent: refused,
+      refused_today: refused,
       measurement_share: share(rung, 'measurement'),
       case_share: share(rung, 'case'),
     });

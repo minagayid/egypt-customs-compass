@@ -70,6 +70,24 @@ export function modelReady(env) {
   return providersReady(env).length > 0 || workersAiReady(env);
 }
 
+/**
+ * What a Workers AI binding refusal means.
+ *
+ * The daily allocation is code 4006, and Cloudflare's text for it says "daily free allocation".
+ * Until 26 December this also matched the bare word "neurons", and any refusal whose message
+ * happened to mention neurons was therefore read as "the day's allowance is gone" - which marks
+ * the rung spent until midnight and takes the model off the page while 3,031 neurons of the
+ * 10,000 were still unspent. The account's own analytics for 25 December: 204 inference calls,
+ * 6,968.96 neurons, 70% of the ceiling, against a health route reporting 10,000 of 10,000 used.
+ * The word "neurons" is not a quota; a code and the phrase are.
+ */
+export function workersAiKind(detail) {
+  const text = String(detail || '');
+  if (/daily free allocation|\b4006\b/i.test(text)) return 'quota';
+  if (/json/i.test(text)) return 'bad_request';
+  return 'provider';
+}
+
 async function callWorkersAi(env, messages, options) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -94,9 +112,7 @@ async function callWorkersAi(env, messages, options) {
        refusal was classified as a generic provider failure: the ladder never learned the rung was
        spent, never fell through to the next one, and the page lost the model for the rest of the
        day. The allowance is the account's, so it is recognised here and treated as a quota. */
-    const kind = /daily free allocation|neurons|4006/i.test(detail)
-      ? 'quota'
-      : (/json/i.test(detail) ? 'bad_request' : 'provider');
+    const kind = workersAiKind(detail);
     throw new ModelError(kind, detail, WORKERS_AI.name);
   } finally {
     clearTimeout(timer);

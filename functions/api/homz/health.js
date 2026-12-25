@@ -13,6 +13,9 @@ export async function onRequestGet({ env }) {
   return json({
     service: 'homzdoctor',
     model_ladder: budget,
+    /* What the ladder's numbers are: our own reservation at an estimated cost per call, not the
+       provider's meter. Read it as a guard, not as usage. */
+    model_ladder_source: 'self-metered estimate at a per-call figure; spent is set only when the provider refused that rung today',
     mode: isDemo(env) ? 'demo' : 'fixture-pilot',
     keeps_cases: false,
     kv_bound: storage,
