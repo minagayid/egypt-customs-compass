@@ -430,6 +430,7 @@ with ZipFile(argv[1]) as bundle:
 # a notice in that language instead.
 with ZipFile(argv[1]) as _b:
     redirects = _b.read("_redirects").decode("utf-8")
+    bundle_names = set(_b.namelist())
 crossing = []
 for line in redirects.splitlines():
     line = line.strip()
@@ -442,24 +443,13 @@ for line in redirects.splitlines():
     m = re.match(r"^/([a-z-]+)/", src)
     if m and m.group(1) in LOCALES and m.group(1) != "en":
         lang = m.group(1)
-        # A crossing is allowed only where the language gate already says the route exists in English
-        # and Arabic by decision: the credential screens and the HomzDoctor working surfaces. Those
-        # pages have nowhere in a third language to go, so a localized address redirects to the page
-        # that exists rather than 404ing on the way in. The list is read from that gate rather than
-        # copied here, so the two cannot drift into disagreeing about which routes are exempt - a page
-        # that is not exempt still may not cross, which is the rule this check exists for.
-        import importlib.util as _ilu
-        _spec = _ilu.spec_from_file_location(
-            'route_languages', str(Path(__file__).with_name('check-route-languages.py')))
-        _mod = _ilu.module_from_spec(_spec)
-        _spec.loader.exec_module(_mod)
-        exempt = {base.strip('/') for base in _mod.EXEMPT}
-        def _exempt_crossing(a, b):
-            for base in exempt:
-                if a.rstrip('/').endswith('/' + base) and b.rstrip('/').endswith('/' + base):
-                    return True
-            return False
-        if _exempt_crossing(src, dst):
+        # A crossing is allowed only when the reader's own language has no page at that address: the
+        # credential screens and the HomzDoctor working surfaces exist in English and Arabic by
+        # decision, so their localized addresses redirect to the page that exists rather than 404.
+        # Read from the bundle rather than from a list, because a list is what let a redirect take a
+        # Spanish reader away from the Spanish model-lab page that was right there.
+        _src = src.split('?')[0].rstrip('/')
+        if _src.lstrip('/') + '/index.html' not in bundle_names and _src.lstrip('/') not in bundle_names:
             continue
         if not (dst == "/" + lang or dst.startswith("/" + lang + "/") or dst.startswith("/:")):
             crossing.append((src, dst))

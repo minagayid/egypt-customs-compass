@@ -15,15 +15,32 @@ Arabic is deliberately absent: /ar/homzdoctor/app/ is a real page with its own A
 redirect there would take it away from the readers it was written for.
 """
 
+from pathlib import Path
+
 LANG_CODES = ('ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 
-# The hand-written HomzDoctor pages: one English copy, one Arabic copy, nothing else.
-HOMZ_WORKING = ('app/', 'clinic/', 'me/', 'model-lab/', 'visit-checklist.html', 'ocr-check.html')
+# The HomzDoctor working surfaces that may be English and Arabic only. Which of them actually are is
+# not a fact to write down here: model-lab/ was on this list and exists in all eight languages, so the
+# redirect took a Spanish reader away from the Spanish page that was there. This is a candidate list,
+# and a localized address only redirects when the tree has no page of its own at that address.
+HOMZ_WORKING = ('app/', 'clinic/', 'me/', 'review/', 'model-lab/', 'visit-checklist.html', 'ocr-check.html')
 
 HOMZ_LOCALES = tuple(code for code in LANG_CODES if code != 'ar')
+
+HOMZ_ROOT = Path(__file__).resolve().parent.parent / 'atlas-homz'
+
+
+def _localized_page_exists(locale, page):
+    """True when this locale has its own page at this address, in which case it must not redirect."""
+    return (HOMZ_ROOT / locale / 'homzdoctor' / page).exists()
 
 
 def rules():
     """The redirect lines, ready for the Pages _redirects file."""
-    return ''.join('/%s/homzdoctor/%s   /homzdoctor/%s   302\n' % (locale, page, page)
-                   for locale in HOMZ_LOCALES for page in HOMZ_WORKING)
+    lines = []
+    for locale in HOMZ_LOCALES:
+        for page in HOMZ_WORKING:
+            if _localized_page_exists(locale, page):
+                continue
+            lines.append('/%s/homzdoctor/%s   /homzdoctor/%s   302\n' % (locale, page, page))
+    return ''.join(lines)
