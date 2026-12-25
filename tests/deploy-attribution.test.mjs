@@ -49,9 +49,16 @@ test('nothing is dressed up as an identity when nothing is known', () => {
   assert.equal(resolve('', '', '').value, 'unattributed (no commit identity)');
 });
 
-test('the build writes both the value and where it came from', () => {
+test('the build writes the value, where it came from, and how it arrived', () => {
   const source = execFileSync('git', ['show', 'HEAD:scripts/build-atlas.py'], { cwd: ROOT, encoding: 'utf8' });
-  assert.match(source, /_stamp\['deployed_by'\] = _deployed_by/);
-  assert.match(source, /_stamp\['deployed_by_source'\] = _deployed_by_source/);
+  /* Each field is named for what it actually says: who is credited, where that came from, and
+     how the build reached production. `deployed_by` was one name doing all three jobs. */
+  assert.match(source, /_stamp\['attributed_to'\] = _deployed_by/);
+  assert.match(source, /_stamp\['attribution_source'\] = _deployed_by_source/);
+  assert.match(source, /_stamp\['deployed_via'\] = /);
   assert.match(source, /GITHUB_TRIGGERING_ACTOR/);
+  /* The old keys are gone, not kept beside the new ones: a reader who finds both cannot tell
+     which one is the answer. */
+  assert.doesNotMatch(source, /_stamp\['deployed_by'\]/);
+  assert.doesNotMatch(source, /_stamp\['deployed_by_source'\]/);
 });
