@@ -20,6 +20,8 @@ spent a day paying for hand-typed numbers.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| bd0a7fb | homz | 1eae9b291974123d45d03fb7962a6be6703fba89 | atlas-decisions-scope-vocabulary-b1d76476.patch | HomzDoctor: a decision row belongs to a tenant and to one doctor, and there is one vocabulary |
+| f0c9690 | homz | f2a4cee8e8515b4cd5f9608737e64e1b89c1ce88 | atlas-write-authority-75c843db.patch | HomzDoctor: a doctor's write is authorised by the session and the grant, proven on every write route |
 | bf46019 | genopedia | 4c80b91 | genopedia-g01-strict-parser-on-0101eab-5265b8a8.patch | genopedia: G-01, the file reader parses every record and says what it did |
 
 <!-- END LANDED -->
