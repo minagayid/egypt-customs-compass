@@ -1531,6 +1531,31 @@
      nothing about the agreement the reader named, so a reader saw the agreement rate in the
      card and the ordinary rate in the headline: two numbers for one question. The headline
      is built from the same row the card shows, so the page answers once. */
+  /* The published-rate panel: the rate, the scope it applies to and the citation, all three
+     from the row the card is showing. */
+  function paintPanel(rowsForLine, code, restore) {
+    var rateEl = document.getElementById('cc-r-rate');
+    var originEl = document.getElementById('cc-r-origin');
+    var labelEl = document.getElementById('cc-l-rate');
+    if (!rateEl || !originEl || !labelEl) return;
+    if (!cardOriginal) {
+      cardOriginal = { rate: rateEl.textContent, origin: originEl.textContent, label: labelEl.textContent };
+    }
+    if (restore) {
+      rateEl.textContent = cardOriginal.rate;
+      originEl.textContent = cardOriginal.origin;
+      labelEl.textContent = cardOriginal.label;
+      return;
+    }
+    var duty = (rowsForLine || []).filter(function (r) {
+      return r.national_code === code && r.component === 'duty';
+    })[0];
+    if (!duty) return;
+    labelEl.textContent = componentText(duty);
+    rateEl.textContent = rateText(duty);
+    originEl.textContent = String(duty.origin_scope || '');
+  }
+
   function paintHeadline(rowsForLine, code) {
     var headEl = document.getElementById('cc-a-headline');
     if (!headEl) return;
@@ -1639,6 +1664,7 @@
            back the same way: the same rows, the line's own regime. */
         paintComponents(lineRows, row.national_code, row.regime);
         paintHeadline(lineRows, row.national_code);
+        paintPanel(lineRows, row.national_code, true);
         return;
       }
       var entry = byAgreement[picker.value];
@@ -1679,6 +1705,7 @@
              route drew a second answer somewhere else on the page. */
           paintComponents(lineRows.concat(hits), row.national_code, 'preferential');
           paintHeadline(hits, row.national_code);
+          paintPanel(hits, row.national_code, false);
         })
         .catch(function () {
           if (asked !== marketGen) return;
@@ -1803,6 +1830,7 @@
       coverEl.innerHTML = '<b>' + esc(L('coverage_title', 'What this page prices, and what it does not')) + '</b> ' +
         esc(L('coverage_line', 'It prices the rates the line publishes and the customs value you enter. Not included: anti-dumping and countervailing duties, minimum fees, charges the line carries in its instruction codes but does not print, and clearance, storage and broker charges. These are unknown here, not zero.')); 
     }
+    cardOriginal = null;
     paintComponents(rows, row.national_code, row.regime);
     paintPreferences(row, store, rows);
     /* The worksheet belongs to this mode too. The add button and the CSV work
@@ -2991,6 +3019,10 @@
      from here on, because a reader who picks an agreement is asking for that agreement's
      rate; the route prices the row it names and says in the answer that it did. */
   var chosenTreatment = '';
+  /* The panel above the card prints the ordinary rate, its scope and its citation. It is the
+     first thing a reader sees, so a named agreement has to change it too or the page answers
+     twice. The panel's own values are kept so "No agreement" can put them back. */
+  var cardOriginal = null;
   /* Any change to what an answer was worked out from cancels it. The request in
      flight is dropped (the sequence moves), the money on screen goes, and
      nothing is shown again until it is recomputed from the current inputs. A
