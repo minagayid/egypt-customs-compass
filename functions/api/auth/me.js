@@ -1,4 +1,4 @@
-import { guard, json, sessionFor, tenantOf } from './_lib.mjs';
+import { guard, hasPassword, json, sessionFor, tenantOf } from './_lib.mjs';
 
 export async function onRequestGet({ request, env }) {
   try {
@@ -10,6 +10,7 @@ export async function onRequestGet({ request, env }) {
       signed_in: true, tenant: tenant.id,
       email: who.user.email, name: who.user.name, org: who.user.org || '',
       member: Boolean(who.membership),
+      password: hasPassword(who.user),
       role: who.membership ? (who.membership.role || 'member') : null,
       member_since: who.membership ? who.membership.joined_at : null, session_since: who.session.created_at,
     });

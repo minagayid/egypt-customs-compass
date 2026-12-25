@@ -71,6 +71,21 @@ Sign-up being closed stops new accounts being created; it never stops an existin
 signing in, and it does not gate entry to a site. There is no membership to provision: an account
 signs in on any of the six, and a role is chosen on the two sites that have one.
 
+## Deleting an account
+
+The person deletes it themselves, from the account page, with no owner and no email:
+`POST /api/auth/delete` with the session for the site they are on, the word `delete` typed, and the
+account password (or, for an account that only ever signed in with Google, its own address).
+
+It removes the `users` row, which takes the `site_roles` and `provider_links` rows with it, and then
+sweeps KV for the sessions on every site, the usage events that carry the account, the outstanding
+reset tokens and any pending Google link. It returns counts, and the page names what stays: the sites
+and their content, and the per-site counts, which drop by one.
+
+The cost is worth writing down: the KV sweep reads every `session:`, `event:`, `accreset:` and
+`linkpending:` key in the namespace, because KV has no query and the account id is inside the value.
+At pilot size that is a few hundred reads on a path a person takes once.
+
 ## Password reset
 
 There is no public "forgot password" form and no email sending. The owner issues a link:

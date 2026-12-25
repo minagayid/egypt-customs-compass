@@ -594,6 +594,101 @@
         signout.textContent = S.out_go;
         card.insertBefore(signout, formIn);
 
+        /* Deleting the account. Two steps and a typed word, because this cannot be undone: the
+         * first press only opens the box, and the box names what goes and what stays before it
+         * offers the button. The password proves the person; an account with no password proves
+         * itself with its own address instead, which the route enforces too. */
+        var delOpen = document.createElement('button');
+        delOpen.type = 'button';
+        delOpen.className = 'acc-link-btn';
+        delOpen.textContent = S.del_open || 'Delete this account';
+        var delBox = document.createElement('div');
+        delBox.className = 'acc-delete';
+        delBox.hidden = true;
+        var delHead = document.createElement('p');
+        delHead.className = 'acc-fine';
+        delHead.textContent = S.del_h || 'Delete this account?';
+        var delWhat = document.createElement('p');
+        delWhat.className = 'acc-fine';
+        delWhat.textContent = S.del_what || '';
+        var delWord = document.createElement('input');
+        delWord.type = 'text';
+        delWord.autocomplete = 'off';
+        delWord.placeholder = S.del_word || 'Type delete to confirm';
+        delWord.setAttribute('aria-label', S.del_word || 'Type delete to confirm');
+        var delProof = document.createElement('input');
+        delProof.autocomplete = 'current-password';
+        if (data.password === false) {
+          delProof.type = 'email';
+          delProof.placeholder = S.del_email || 'The account address';
+          delProof.setAttribute('aria-label', S.del_email || 'The account address');
+        } else {
+          delProof.type = 'password';
+          delProof.placeholder = S.del_pass || 'Your password';
+          delProof.setAttribute('aria-label', S.del_pass || 'Your password');
+        }
+        var delGo = document.createElement('button');
+        delGo.type = 'button';
+        delGo.className = 'btn';
+        delGo.textContent = S.del_go || 'Delete the account';
+        var delCancel = document.createElement('button');
+        delCancel.type = 'button';
+        delCancel.className = 'acc-link-btn';
+        delCancel.textContent = S.del_cancel || 'Keep the account';
+        var delSaid = document.createElement('p');
+        delSaid.className = 'acc-alert';
+        delSaid.setAttribute('role', 'alert');
+        delSaid.hidden = true;
+        delBox.appendChild(delHead);
+        delBox.appendChild(delWhat);
+        delBox.appendChild(delWord);
+        delBox.appendChild(delProof);
+        delBox.appendChild(delGo);
+        delBox.appendChild(delCancel);
+        delBox.appendChild(delSaid);
+        card.insertBefore(delOpen, formIn);
+        card.insertBefore(delBox, formIn);
+        delOpen.addEventListener('click', function () {
+          delBox.hidden = false;
+          delOpen.hidden = true;
+          delWord.focus();
+        });
+        delCancel.addEventListener('click', function () {
+          delBox.hidden = true;
+          delOpen.hidden = false;
+          delSaid.hidden = true;
+          delWord.value = '';
+          delProof.value = '';
+        });
+        delGo.addEventListener('click', async function () {
+          if (delGo.disabled) return;
+          delGo.disabled = true;
+          delSaid.hidden = true;
+          var body = { tenant: tenant, confirm: delWord.value.trim() };
+          if (data.password === false) body.email = delProof.value.trim();
+          else body.password = delProof.value;
+          try {
+            var answer = await post('/api/auth/delete', body);
+            if (answer.ok) {
+              delSaid.textContent = S.del_done || 'The account is deleted.';
+              delSaid.hidden = false;
+              delGo.hidden = true;
+              delCancel.hidden = true;
+              delWord.disabled = true;
+              delProof.disabled = true;
+              window.setTimeout(function () { window.location.assign(cfg.back); }, 1500);
+              return;
+            }
+            delSaid.textContent = answer.data.message || S.err_generic;
+            delSaid.hidden = false;
+          } catch (e) {
+            delSaid.textContent = S.unavailable || S.err_generic;
+            delSaid.hidden = false;
+          } finally {
+            delGo.disabled = false;
+          }
+        });
+
         /* Which side of this site this account is. DentaLoop has a clinic and a lab, HomzDoctor a
          * patient and a doctor; the choice is the person's and it takes effect here, with no owner
          * in the loop. A doctor still needs a licence, and the account stays unverified until the

@@ -463,6 +463,59 @@ export async function verifySiteRole(env, tenant, userId, details = {}) {
   return getMembership(env, tenant, userId);
 }
 
+/* --------------------------------------------------------- deleting an account */
+
+/* What a deletion removes, in the order it is removed. Everything that names the account goes:
+ * the row (which takes the role rows and the provider links with it), the sessions on every site,
+ * the usage events that carry the account, the outstanding reset tokens and any pending Google
+ * link. What is left is nothing that identifies the person, and the counts are returned so the
+ * page can say what happened rather than "deleted".
+ *
+ * Cost, said plainly: this reads every session, event and reset key in the namespace, because KV
+ * has no query and the account id is inside the value. At pilot size that is a few hundred reads;
+ * it is not a per-request path and it is the only way to be sure the account is gone. */
+export async function deleteAccount(env, userId, tenant) {
+  const db = getAccountsDb(env);
+  const kv = getKV(env);
+  const removed = { roles: 0, links: 0, sessions: 0, events: 0, resetTokens: 0, pendingLinks: 0, intents: 0 };
+
+  const roles = await db.prepare('SELECT tenant FROM site_roles WHERE user_id = ?').bind(userId).all();
+  removed.roles = (roles.results || []).length;
+  const links = await db.prepare('SELECT subject FROM provider_links WHERE user_id = ?').bind(userId).all();
+  removed.links = (links.results || []).length;
+  await db.prepare('DELETE FROM site_roles WHERE user_id = ?').bind(userId).run();
+  await db.prepare('DELETE FROM provider_links WHERE user_id = ?').bind(userId).run();
+  await db.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
+
+  const sweep = async (prefix, match) => {
+    let cursor;
+    let count = 0;
+    do {
+      const page = await kv.list({ prefix, cursor });
+      for (const entry of page.keys || []) {
+        const raw = await kv.get(entry.name);
+        if (!raw) continue;
+        let record;
+        try { record = JSON.parse(raw); } catch { continue; }
+        if (!match(record)) continue;
+        await kv.delete(entry.name);
+        count += 1;
+      }
+      cursor = page.list_complete === false ? page.cursor : undefined;
+    } while (cursor);
+    return count;
+  };
+
+  removed.sessions = await sweep('session:', (record) => record.user_id === userId);
+  removed.resetTokens = await sweep('accreset:', (record) => record.user_id === userId);
+  removed.pendingLinks = await sweep('linkpending:', (record) => record.user_id === userId);
+  removed.events = await sweep('event:', (record) => record.user_id === userId);
+  /* A Google intent names the site and a nonce, not the account, so it is swept by tenant. */
+  removed.intents = await sweep(`gintent:${tenant}:`, () => true);
+
+  return { ...removed, deleted: true };
+}
+
 /* -------------------------------------------------------------- sessions */
 
 async function sessionSecret(env) {
