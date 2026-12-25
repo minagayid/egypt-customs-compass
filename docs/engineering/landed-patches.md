@@ -31,8 +31,10 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 7025e6a | homz | 7adc388589bf | 0055-homz-response-shape.patch | homzdoctor: a response is validated before the page reads a field |
-| 2e74320 | homz | de9d2214c5fc | 0054-homz-locale-refusals.patch | homzdoctor: a refusal reaches the reader in their own language, not the server's English |
+| ea7f6f8 | homz | 71fe4df75c8c | 0059-homz-dental-spreading-trismus.patch | homzdoctor: a swollen jaw with a mouth that will not open is an emergency |
+| 44e5a1a | homz | 13631350038b | 0058-homz-medicine-name-match.patch | homzdoctor: a nearest drug name is a nearest name, not a match |
+| 0835760 | homz | 7adc388589bf | 0055-homz-response-shape.patch | homzdoctor: a response is validated before the page reads a field |
+| fa42024 | homz | de9d2214c5fc | 0054-homz-locale-refusals.patch | homzdoctor: a refusal reaches the reader in their own language, not the server's English |
 | 61ac2e2 | atlas | be69b130d7b0 | atlas-header-state-76dea07b.patch | The header follows the sign-in state, and a race cannot leave it pointing at a sign-up page |
 | 59c8f14 | anatomy | 1ce073de08a5 | anatomy-mount-fix-d1c050da.patch | The library panel mounts again: a top-level constant read `lang` before it existed |
 | 8e0409a | procad | 130bd2726ff3 | procad-p10-lintfix.patch-9ffbc847.gz | procad: the page is a page again, and the export the harness needs lives in the harness |
