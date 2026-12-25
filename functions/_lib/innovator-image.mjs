@@ -172,6 +172,37 @@ export async function pollinationsImage(prompt, seed, fetcher = fetch) {
   return { kind: 'pollinations', model: POLLINATIONS_MODEL, seed, dataUrl: 'data:' + mime + ';base64,' + toBase64(bytes) };
 }
 
+/* Twenty-nine image generations cost 5,011 of the 10,000 free neurons on 25 December - more
+   than a hundred and sixty-six text calls - because every view of a concept asked for a new
+   picture. Three things bound that now, and they are all in one place so the route cannot
+   forget one of them:
+   - the same concept is drawn once: the key is the whole prompt and the seed, so the same
+     words never spend a second generation;
+   - the day has a ceiling, counted in the deployment's KV, so a busy day cannot spend the
+     allowance on pictures alone;
+   - a refusal names which of the two it was, so the page can say "already at today's
+     ceiling" instead of "the model failed". */
+export const IMAGE_DAY_CAP = 40;
+export const IMAGE_KEEP_DAYS = 7;
+export function imageCacheKey(prompt, seed) {
+  const text = String(prompt || '') + '|' + String(seed == null ? '' : seed);
+  let h1 = 2166136261, h2 = 5381;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charCodeAt(i);
+    h1 ^= c; h1 = Math.imul(h1, 16777619);
+    h2 = (Math.imul(h2, 33) + c) >>> 0;
+  }
+  return 'img:v1:' + (h1 >>> 0).toString(36) + ':' + h2.toString(36) + ':' + text.length;
+}
+export function imageDayKey(now = new Date()) {
+  return 'img:count:' + now.toISOString().slice(0, 10);
+}
+/* The decision, separate from the storing, so it can be tested without a network or a KV. */
+export function imageBudget(count, cap = IMAGE_DAY_CAP) {
+  const used = Number(count) > 0 ? Number(count) : 0;
+  return { used, cap, allowed: used < cap, left: Math.max(0, cap - used) };
+}
+
 /**
  * Resolve one image. Never throws: the caller gets a kind and, when there is a
  * reason, a reason the page can translate.

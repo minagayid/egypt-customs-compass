@@ -6,7 +6,9 @@
  * keeps its schematic when this comes back empty.
  */
 
-import { MAX_PROMPT, generateImage, imagePrompt, seedFor } from '../../_lib/innovator-image.mjs';
+import {
+  IMAGE_KEEP_DAYS, MAX_PROMPT, generateImage, imageBudget, imageCacheKey, imageDayKey, imagePrompt, seedFor,
+} from '../../_lib/innovator-image.mjs';
 
 import { readBody } from '../../_lib/read-body.mjs';
 const MAX_BODY = 4096;
@@ -51,7 +53,48 @@ export const onRequestPost = async ({ request, env }) => {
   const prompt = concept ? imagePrompt(concept) : String(body.prompt || '').replace(/\s+/g, ' ').trim();
   if (prompt.length < 20 || prompt.length > MAX_PROMPT) return response({ error: 'prompt_required' }, 400);
 
-  const image = await generateImage({ prompt, seed: seedFor(prompt), concept }, env);
+  const seed = seedFor(prompt);
+  /* The same concept is drawn once. The key is the whole prompt and the seed, so the same
+     words never spend a second generation, and a page that reopens a concept shows the
+     picture it already has. */
+  const kv = env && env.ATLAS_ACCOUNTS_KV;
+  const canStore = kv && typeof kv.get === 'function' && typeof kv.put === 'function';
+  const key = imageCacheKey(prompt, seed);
+  if (canStore) {
+    try {
+      const kept = await kv.get(key, 'json');
+      if (kept && kept.dataUrl) {
+        return response({
+          kind: kept.kind || 'workers_ai', model: kept.model || '', seed, dataUrl: kept.dataUrl,
+          prompt, cached: true,
+          note: 'An illustration of the concept, not an engineering drawing, and not to scale.',
+        });
+      }
+    } catch (error) { /* a cache that cannot be read is not an error: the image is drawn */ }
+    /* The day's ceiling, counted in the same store. A busy day must not spend the free
+       allowance on pictures alone, and a refusal says which ceiling it hit. */
+    try {
+      const count = Number(await kv.get(imageDayKey(), 'text')) || 0;
+      const budget = imageBudget(count);
+      if (!budget.allowed) {
+        return response({
+          kind: 'none', seed, prompt, reason: 'allowance_used', resetAt: resetClock(),
+          message: 'This site has made its pictures for today. The allowance comes back at ' + resetClock() + '.',
+          dayCap: budget.cap, dayUsed: budget.used,
+        });
+      }
+    } catch (error) { /* a counter that cannot be read does not stop a single image */ }
+  }
+  const image = await generateImage({ prompt, seed, concept }, env);
+  /* Only a picture that was actually drawn is kept and counted: a refusal costs nothing. */
+  if (canStore && image && image.dataUrl) {
+    try {
+      await kv.put(key, JSON.stringify({ dataUrl: image.dataUrl, kind: image.kind, model: image.model || '' }),
+        { expirationTtl: IMAGE_KEEP_DAYS * 24 * 60 * 60 });
+      const count = Number(await kv.get(imageDayKey(), 'text')) || 0;
+      await kv.put(imageDayKey(), String(count + 1), { expirationTtl: 2 * 24 * 60 * 60 });
+    } catch (error) { /* an image that could not be kept is still a picture for this reader */ }
+  }
   return response({
     ...image,
     prompt,
