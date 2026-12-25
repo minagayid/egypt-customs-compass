@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| dfc54d2 | dentaloop-lab-and-crown | bef6c1fe8c4a | dentaloop-lab-and-crown.patch-fad7010f.gz | dentaloop: a crown without a margin ring is refused, and the queue speaks its language |
 | 9145499 | gate-ci | afe23ddfc400 | atlas-gate-ci-c6ad85ac.patch | gate: the Playwright and axe gate runs in CI, without blocking deploys yet |
 | 3004e0d | accounts-d1 | 8ea3ea0d6534 | atlas-accounts-d1-66cbdb7a.patch | accounts: the accounts move to D1, so signup can open properly |
 | 2fd5eb4 | visitor-eight-defects | 7fd18ea05b00 | visitor-eight-defects.patch-55aadcf1.gz | visitor walk: eight defects and the dark register pages |
