@@ -79,6 +79,46 @@ test('a customs screen does not talk about patient records, and a clinical one d
   assert.match(all['homzdoctor:en'], /no cases, no photographs, no symptoms and no test results/);
 });
 
+/* Two sentences that described a model the product no longer has. Signing in here used to be
+   this site only, and it is not: one account signs in on all six, which was proved by walking them
+   with a single address. And nothing has to be switched on per site, so a sentence telling a person
+   to use the same details "on each project the owner has enabled" sent them looking for a switch
+   that does not exist. */
+test('the account screen says one account covers six sites, and nothing is switched on per site', () => {
+  const pages = renderedPages();
+  for (const key of Object.keys(pages)) {
+    const html = pages[key];
+    const lang = key.split(':')[1];
+    if (lang === 'en') {
+      assert.match(html, /One account signs you in on all six Atlas sites/, `${key}: the scope statement is not the true one`);
+      assert.doesNotMatch(html, /signs you in to this site only/, `${key}: still says the account is per site`);
+      assert.doesNotMatch(html, /enabled for you/, `${key}: still implies a per-site switch`);
+      assert.match(html, /The same account works on every Atlas project/, `${key}: the fine print is not the true one`);
+    } else if (lang === 'ar') {
+      assert.match(html, /حساب واحد بيفتح لك المواقع الستة كلها/, `${key}: the Arabic scope statement is not the true one`);
+      assert.doesNotMatch(html, /بيفتح الموقع ده بس/, `${key}: the Arabic still says the account is per site`);
+    }
+  }
+});
+
+test('a signed-in account this site has not added is told so, and how to add it', () => {
+  const pages = renderedPages();
+  for (const key of Object.keys(pages)) {
+    const lang = key.split(':')[1];
+    const html = pages[key];
+    if (lang === 'en') assert.match(html, /this site has not added your account yet/, `${key}: no sentence for an account this site has not added`);
+    if (lang === 'ar') assert.match(html, /الموقع ده لسه مضافش حسابك/, `${key}: no Arabic sentence for an account this site has not added`);
+  }
+  const script = readFileSync(new URL('../atlas-pages/account.js', import.meta.url), 'utf8');
+  assert.match(script, /data\.member === false/, 'the card never asks whether this site has added the account');
+  assert.match(script, /S\.not_member/, 'the card has no sentence for it');
+  /* The way in is the side the person chooses, not a Google account: password sign-in is enough to
+   * be here, and the choice is what adds the site. A sentence that named Google would have made a
+   * Google account a requirement the product does not have. */
+  assert.doesNotMatch(script, /googleSlot\.hidden = false/, 'the card offers Google as the way to join');
+  assert.match(script, /data\.role \? cfg\.roles\.some\(function \(o\) \{ return o\.value === data\.role; \}\) : true/, 'an account with no side is not offered the choice that adds it');
+});
+
 test('the screen says what the account holds and what it never holds, in both languages', () => {
   for (const site of SITES) {
     for (const [key, html] of Object.entries(PAGES).filter(([k]) => k.startsWith(site + ':'))) {
@@ -87,10 +127,11 @@ test('the screen says what the account holds and what it never holds, in both la
         assert.match(html, /The account store holds the login record: your email, your name, and when you signed in\./, `${key}: the login record leads`);
         assert.match(html, ITEMS[site].en, `${key}: the never-holds list names what this project handles`);
         assert.match(html, /Your email, your name, and your organisation/, `${key}: what the account is`);
-        assert.match(html, /Signing in here signs you in to this site only/, `${key}: the scope statement`);
+        assert.match(html, /One account signs you in on all six Atlas sites/, `${key}: the scope statement`);
       } else {
         assert.match(html, /مخزن الحساب بيحتفظ بسجل الدخول/, `${key}: the login record leads, in Arabic too`);
         assert.match(html, ITEMS[site].ar, `${key}: the Arabic never-holds list names what this project handles`);
+        assert.match(html, /حساب واحد بيفتح لك المواقع الستة كلها/, `${key}: the Arabic scope statement`);
       }
     }
   }

@@ -15,6 +15,7 @@ COPY = {
     'in_email': 'Email',
     'in_pass': 'Password',
     'in_go': 'Sign in',
+    'not_member': 'You are signed in, but this site has not added your account yet. Choose which side it is below and it is added to this site.',
     'signed_in': 'You are signed in to this project.',
     'signed_out': 'You are signed out. This project\'s session has ended on this device.',
     'out_go': 'Sign out of this project',
@@ -79,8 +80,10 @@ COPY = {
     },
     'never_dentaloop': 'A case you send to a lab is stored on the lab side, and the lab page states what is kept and for how long.',
     'never_homzdoctor': 'A case you send to a clinician is stored on a deployment that keeps cases, for 120 days, and the case page states what is kept.',
-    'separate': 'Signing in here signs you in to this site only. The other Atlas sites have their own.',
-    'fine': 'Use the same account details on each project the Atlas owner has enabled for you.',
+    # One account, six sites. The page used to say the opposite, and a person who signed in on
+    # DentaLoop and then opened HomzDoctor was told a thing that had just stopped being true.
+    'separate': 'One account signs you in on all six Atlas sites. What you can do on each one depends on that site.',
+    'fine': 'The same account works on every Atlas project. Nothing has to be switched on for you, project by project.',
     'err_generic': 'That did not work. Check the details and try again.',
     'unavailable': 'The service is not available right now, and nothing you typed was lost.',
     'or_google': 'or use your email',
@@ -110,6 +113,7 @@ COPY = {
     'in_email': 'الإيميل',
     'in_pass': 'الباسورد',
     'in_go': 'ادخل',
+    'not_member': 'انت مسجل دخول، بس الموقع ده لسه مضافش حسابك. اختار تحت انت على أنهي ناحية، ويتضاف على الموقع ده.',
     'signed_in': 'إنت مسجّل دخول في المشروع ده.',
     'signed_out': 'إنت خرجت. جلسة المشروع ده اتقفلت على الجهاز ده.',
     'out_go': 'اخرج من المشروع ده',
@@ -171,8 +175,8 @@ COPY = {
     },
     'never_dentaloop': 'الحالة اللي بتبعت لمعمل بتتخزن على ناحية المعمل، وصفحة المعمل بتقول بيتحفظ إيه ولحد إمتى.',
     'never_homzdoctor': 'الحالة اللي بتبعت لدكتور بتتخزن على نسخة بتخزن حالات، لمدة 120 يوم، وصفحة الحالة بتقول بيتحفظ إيه.',
-    'separate': 'تسجيل الدخول هنا بيفتح الموقع ده بس. باقي مواقع Atlas ليها حساباتها لوحدها.',
-    'fine': 'استخدم نفس بيانات الحساب في كل مشروع صاحب أطلس فعّل لك الدخول عليه.',
+    'separate': 'حساب واحد بيفتح لك المواقع الستة كلها. اللي تقدر تعمله في كل موقع بيعتمد على الموقع نفسه.',
+    'fine': 'نفس الحساب شغال في كل مشاريع أطلس. مفيش حاجة محتاجة تتفعّل لك مشروع مشروع.',
     'err_generic': 'مش اشتغل. راجع البيانات وجرّب تاني.',
     'unavailable': 'الخدمة مش متاحة دلوقتي، وكل اللي كتبته لسه موجود.',
     'or_google': 'أو بالإيميل',
@@ -280,7 +284,7 @@ def account_body(lang, key, name, path):
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
         'pass_min': minimum,
-        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'role_h', 'role_go', 'role_done', 'role_note', 'role_pick', 'role_none', 'role_unsaved', 'role_set', 'unverified_note', 'del_open', 'del_h', 'del_what', 'del_word', 'del_pass', 'del_email', 'del_go', 'del_cancel', 'del_done',
+        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'role_h', 'role_go', 'role_done', 'role_note', 'role_pick', 'role_none', 'role_unsaved', 'role_set', 'unverified_note', 'del_open', 'del_h', 'del_what', 'del_word', 'del_pass', 'del_email', 'del_go', 'del_cancel', 'del_done', 'not_member',
                        'signed_out', 'google_btn', 'google_connect_btn')}, err_password=c['err_password'].format(n=digits)),
         'roles': [{'value': value, 'label': c[label]} for value, label in ROLE_CHOICES.get(key, []) if value != 'reviewer'],
     }, ensure_ascii=False), quote=True)

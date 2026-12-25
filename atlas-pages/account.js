@@ -597,6 +597,23 @@
         // page it is already there. Left alone it offers to sign someone in who already is.
         var googleSlot = $('acc-google');
         if (googleSlot) googleSlot.hidden = true;
+        /* Signed in, and this site has not added the account. The card used to say nothing, so a
+         * person read "signed in" on five sites and could not see the one thing that differs
+         * between them.
+         *
+         * Joining is not a Google-only move, and saying it was would have been worse than saying
+         * nothing: password sign-in signs you in here, and the side you choose on this card is
+         * what adds the account to the site. So the sentence names the choice, and the choice is
+         * the control under it. A site with one kind of account has no side to choose and keeps no
+         * row for it, so nothing is said there. */
+        if (data.member === false && cfg.roles && cfg.roles.length) {
+          var notMember = document.createElement('p');
+          notMember.className = 'acc-fine';
+          notMember.setAttribute('data-not-member', 'true');
+          notMember.textContent = S.not_member
+            || 'You are signed in, but this site has not added your account yet. Choose which side it is below and it is added to this site.';
+          card.insertBefore(notMember, formIn);
+        }
         /* An address that is not confirmed is said so plainly, with what it means and who can fix
          * it - not a promise of a message the site cannot send. */
         if (data.verified === false && S.unverified_note) {
@@ -713,7 +730,11 @@
         /* A choice is offered only where the person may take it. An appointed role - a reviewer,
          * or a side the owner set - gets a sentence instead: a control that answers with a refusal
          * is worse than a sentence that explains why there is no control. */
-        var roleChoosable = cfg.roles && cfg.roles.some(function (o) { return o.value === data.role; });
+        /* An account with no side at all is offered the choice: that is how it joins. An account
+         * with a side the person may take keeps the control; one with a side the owner appointed
+         * gets a sentence instead. */
+        var roleChoosable = Boolean(cfg.roles && cfg.roles.length)
+          && (data.role ? cfg.roles.some(function (o) { return o.value === data.role; }) : true);
         if (cfg.roles && cfg.roles.length && !roleChoosable && data.role) {
           var appointedLine = document.createElement('p');
           appointedLine.className = 'acc-fine';
