@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| a140c8b | homz | 4cf90b1993d0 | homz-refusal-pair-only.patch-d030afc3.gz | homzdoctor: the three refusals are one answer, so a 403 cannot confirm a case exists |
 | ff6efa3 | homz | 6320fbbe9764 | homz-registration-verification.patch-3875ba35.gz | homzdoctor: three roles, two on the form, and a licence that is a claim until the owner checks it |
 | 8f064c1 | homz | 19afd241d944 | homz-release-gate.patch-7999d6a4.gz | homzdoctor: the patient payload is the release gate, not a flag a page remembers to check |
 | fc392d1 | atlas | 8a27edb4c1a4 | atlas-case-access-8a27edb4.patch | atlas case access: one function answers who may read a case, and the order of the rule is the point |

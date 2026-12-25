@@ -64,9 +64,16 @@ function stubFirebase({ user = { localId: 'firebase-user-1', email: 'mina@exampl
   return calls;
 }
 
+/* A site that offers two kinds of account cannot have one picked for it, so these requests carry
+   the choice the way the page does - except where a test is about the refusal for leaving it out. */
 const post = (body, origin = BASE) => new Request(BASE + '/api/auth/google', {
   method: 'POST',
   headers: { origin, 'content-type': 'application/json' },
+  body: JSON.stringify({ role: 'patient', ...body }),
+});
+const postWithoutRole = (body) => new Request(BASE + '/api/auth/google', {
+  method: 'POST',
+  headers: { origin: BASE, 'content-type': 'application/json' },
   body: JSON.stringify(body),
 });
 const credential = 'x'.repeat(120);
@@ -155,6 +162,30 @@ test('a configured deployment tells the page which client id to use', async () =
   assert.equal(body.google_client_id, '1234567890-abc.apps.googleusercontent.com');
 });
 
+test('a Google sign-in that names no role is refused, and is told which roles exist', async () => {
+  stubFirebase();
+  const e = configured();
+  const response = await google({ request: postWithoutRole({ tenant: 'homzdoctor', credential }), env: e });
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.equal(body.error, 'role_required');
+  assert.match(body.message, /patient/, 'the sentence names the first role the site offers');
+  assert.match(body.message, /doctor/, 'and the second, so the person knows what to pick');
+  assert.equal((await tenantCounts(e, 'homzdoctor')).members, 0, 'a refusal writes no membership');
+});
+
+test('a doctor who signs in with Google gets a doctor membership that is still unverified', async () => {
+  stubFirebase();
+  const e = configured();
+  const response = await google({ request: post({ tenant: 'homzdoctor', credential, role: 'doctor' }), env: e });
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).role, 'doctor');
+  const user = await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-1');
+  const membership = await getMembership(e, 'homzdoctor', user.id);
+  assert.equal(membership.role, 'doctor');
+  assert.equal(membership.verified_at, null, 'the licence is still a claim until the owner checks it');
+});
+
 test('a first Google sign-in creates one account, one membership, and one session', async () => {
   stubFirebase();
   const e = configured();
@@ -163,12 +194,12 @@ test('a first Google sign-in creates one account, one membership, and one sessio
   const body = await response.json();
   assert.equal(body.signed_in, true);
   assert.equal(body.email, 'mina@example.com');
-  assert.equal(body.role, 'member');
+  assert.equal(body.role, 'patient');
   assert.match(String(response.headers.get('set-cookie')), /^atlas_homzdoctor=/);
   const linked = await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-1');
   assert.ok(linked, 'the identity is linked to the account it created');
   assert.equal(linked.hash, null, 'no password hash is stored for an account that has no password');
-  assert.equal((await getMembership(e, 'homzdoctor', linked.id)).role, 'member');
+  assert.equal((await getMembership(e, 'homzdoctor', linked.id)).role, 'patient');
   const counts = await tenantCounts(e, 'homzdoctor');
   assert.equal(counts.members, 1);
 });
@@ -189,7 +220,7 @@ test('an appointed role is never granted by a Google sign-in', async () => {
   await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   const user = await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-1');
   const membership = await getMembership(e, 'homzdoctor', user.id);
-  assert.equal(membership.role, 'member');
+  assert.equal(membership.role, 'patient', 'the role the person chose, not one appointed later');
   assert.notEqual(membership.role, 'reviewer');
 });
 
@@ -199,7 +230,7 @@ test('an existing password account is not taken over by the same address', async
   const created = await signup.onRequestPost({
     request: new Request(BASE + '/api/auth/signup', {
       method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
-      body: JSON.stringify({ tenant: 'homzdoctor', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
+      body: JSON.stringify({ tenant: 'homzdoctor', role: 'patient', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
     }), env: e,
   });
   assert.equal(created.status, 201);
@@ -219,7 +250,7 @@ test('the 409 can only be told to an address Google has confirmed', async () => 
   const created = await signup.onRequestPost({
     request: new Request(BASE + '/api/auth/signup', {
       method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
-      body: JSON.stringify({ tenant: 'homzdoctor', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
+      body: JSON.stringify({ tenant: 'homzdoctor', role: 'patient', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
     }), env: e,
   });
   assert.equal(created.status, 201);
@@ -289,7 +320,7 @@ test('a password sign-in on a Google account is refused, in the same sentence as
   const response = await signin({
     request: new Request(BASE + '/api/auth/signin', {
       method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
-      body: JSON.stringify({ tenant: 'homzdoctor', email: 'mina@example.com', password: 'anything-at-all' }),
+      body: JSON.stringify({ tenant: 'homzdoctor', role: 'patient', email: 'mina@example.com', password: 'anything-at-all' }),
     }), env: e,
   });
   assert.equal(response.status, 401);
@@ -318,7 +349,7 @@ test('a signed-in person connects Google to their own account, and signs in with
   const created = await signup.onRequestPost({
     request: new Request(BASE + '/api/auth/signup', {
       method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
-      body: JSON.stringify({ tenant: 'homzdoctor', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
+      body: JSON.stringify({ tenant: 'homzdoctor', role: 'patient', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
     }), env: e,
   });
   assert.equal(created.status, 201);
@@ -353,7 +384,7 @@ test('an identity already connected elsewhere is refused, and nothing is written
   const make = (email) => signup.onRequestPost({
     request: new Request(BASE + '/api/auth/signup', {
       method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
-      body: JSON.stringify({ tenant: 'homzdoctor', email, name: 'Person', password: 'a-long-password' }),
+      body: JSON.stringify({ tenant: 'homzdoctor', role: 'patient', email, name: 'Person', password: 'a-long-password' }),
     }), env: e,
   });
   const first = await make('one@example.com');
@@ -376,7 +407,7 @@ test('an unconfirmed Google address cannot be connected, in the same place sign-
   const created = await signup.onRequestPost({
     request: new Request(BASE + '/api/auth/signup', {
       method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
-      body: JSON.stringify({ tenant: 'homzdoctor', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
+      body: JSON.stringify({ tenant: 'homzdoctor', role: 'patient', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
     }), env: e,
   });
   stubFirebase({ user: { localId: 'firebase-user-1', email: 'mina@example.com', emailVerified: false, displayName: 'Mina' } });
@@ -450,7 +481,7 @@ test('an account with a password is still refused, and an account already linked
   const withPassword = await signup.onRequestPost({
     request: new Request(BASE + '/api/auth/signup', {
       method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
-      body: JSON.stringify({ tenant: 'homzdoctor', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
+      body: JSON.stringify({ tenant: 'homzdoctor', role: 'patient', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
     }), env: e,
   });
   assert.equal(withPassword.status, 201);

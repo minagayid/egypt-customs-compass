@@ -6,6 +6,7 @@ import { onRequestPost as signin } from '../functions/api/auth/signin.js';
 import { onRequestGet as me } from '../functions/api/auth/me.js';
 import { onRequestPost as logout } from '../functions/api/auth/signout.js';
 import { onRequestGet as setup } from '../functions/api/auth/setup.js';
+import { SIGNUP_ROLES } from '../functions/api/auth/_lib.mjs';
 
 const origin = 'https://atlas-pilot.example.invalid';
 const sites = ['customs','dentaloop','procad','homzdoctor','innovator','genopedia'];
@@ -25,8 +26,11 @@ const cookie = r => (r.headers.get('set-cookie')||'').split(';')[0];
 for (const id of sites) test(id+' signup, sign-in, all five session boundaries and logout', async () => {
   const kv=memory(), env={ATLAS_ACCOUNTS_KV:kv,ATLAS_SIGNUP_TENANTS:id};
   const address=id+'@atlas-pilot.example.invalid', password=randomBytes(20).toString('hex');
-  // DentaLoop has two sides, so its account has to say which one it is.
-  const body={tenant:id,email:address,password,name:'Atlas QA',...(id==='dentaloop'?{role:'clinic'}:{})};
+  // A site that offers more than one kind of account has to be told which one this is; a site that
+  // offers one does not. Both answers come from the route's own table, so a site that grows a second
+  // role is covered here without anyone remembering this line.
+  const offered=SIGNUP_ROLES[id]||[];
+  const body={tenant:id,email:address,password,name:'Atlas QA',...(offered.length>1?{role:offered[0]}:{})};
   for(const t of sites) assert.equal((await (await setup({env,request:req('setup',t)})).json()).signup,t===id);
   for(const t of sites.filter(t=>t!==id)) assert.equal((await signup({env,request:req('signup',t,{body:{...body,tenant:t}})})).status,403);
   assert.equal(kv.records.size,0);

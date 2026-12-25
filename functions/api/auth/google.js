@@ -12,7 +12,7 @@
 import {
   addMembership, fail, findUserByEmail, findUserByProvider, getMembership, getKV, googleConfig, guard, hasPassword,
   issueSession,
-  json, linkProvider, normaliseEmail, putUser, randomId, readJson, roleFor, sameOrigin, signupOpen, tenantOf, validEmail,
+  json, linkProvider, normaliseEmail, putUser, randomId, readJson, roleFor, sameOrigin, SIGNUP_ROLES, signupOpen, tenantOf, validEmail,
 } from './_lib.mjs';
 import { firebaseSignInWithGoogle } from '../../../lib/atlas-production/firebase-provider.mjs';
 import { lookupVerifiedIdentity } from '../../../lib/atlas-production/firebase-verified-identity.mjs';
@@ -110,8 +110,16 @@ export async function onRequestPost({ request, env }) {
     if (!signupOpen(env, tenant.id)) {
       return fail(403, 'signup_closed', 'Accounts on this site are opened by its owner. Ask for one.');
     }
-    const role = roleFor(tenant.id, null);
-    if (!role) return fail(400, 'role_required', 'Say whether this account is for a clinic or for a lab.');
+    /* Which kind of account this is comes from the person, not from this route. A site that offers
+       two sides cannot be defaulted into one of them: a doctor signed in as a patient is a wrong
+       account with a right password, and the page is the only place that knows what was chosen. */
+    const role = roleFor(tenant.id, body?.role);
+    if (!role) {
+      const offered = SIGNUP_ROLES[tenant.id] || [];
+      return fail(400, 'role_required', offered.length > 1
+        ? 'Say which kind of account this is before signing in with Google: ' + offered.join(' or ') + '.'
+        : 'Choose the kind of account this site offers.');
+    }
 
     /* No password is stored for this account: there is none to store, and a hash of nothing
        is the kind of value a later code path mistakes for a real one. Signing in with a

@@ -238,7 +238,11 @@
     var slot = $('acc-google');
     if (slot) slot.setAttribute('aria-busy', 'true');
     try {
-      var result = await post('/api/auth/google', { tenant: tenant, credential: credential });
+      /* The kind of account chosen on the form travels with the credential. Without it a site that
+         offers two sides refuses the sign-in rather than picking one for the person. */
+      var roleField = $('up-role');
+      var chosen = roleField && roleField.value ? roleField.value : null;
+      var result = await post('/api/auth/google', { tenant: tenant, credential: credential, role: chosen });
       if (result.ok) return after();
       say(result.data.message || S.err_generic);
     } catch (e) {
