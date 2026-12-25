@@ -26,7 +26,7 @@ async function loadJson(url) {
   return res.json();
 }
 
-async function engine(origin) {
+export async function engine(origin) {
   if (!ready) {
     ready = (async () => {
       const base = `${origin}/data/customs`;
@@ -94,7 +94,7 @@ async function engine(origin) {
   return ready;
 }
 
-const json = (body, status = 200) => new Response(JSON.stringify(body, null, 2), {
+export const json = (body, status = 200) => new Response(JSON.stringify(body, null, 2), {
   status,
   headers: {
     'content-type': 'application/json; charset=utf-8',
