@@ -39,7 +39,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche d’antériorité'
   tags=['Sources ouvertes'],
   t=dict(demo_title='Recherche d’antériorité', q_label='Sujet ou titre', q_ph='bâtiments à refroidissement passif',
      cut_label='Publié jusqu’au', from_label='Publié depuis', optional='facultatif',
-     examples='Recherches d’exemple', ex1='Refroidissement passif', ex2='Nettoyage des panneaux solaires', ex3='Salissure des panneaux solaires',
+     examples='Recherches d’exemple', ex1='Refroidissement passif', ex2='Pale d’éolienne', ex3='Salissure des panneaux solaires',
      search='Chercher', clear='Effacer', iv_field_note='Ce texte reste sur cette page et dans votre navigateur. Il ne part jamais vers les registres de recherche, seuls vos mots de recherche le font, et rien n est conserve sur le serveur. Le seul endroit ou il va est le modele, apres avoir coche la case.', iv_disclose='Avant que quelque chose ne quitte cette page : les titres, les DOI ou numeros arXiv et le resume affiche sur chaque fiche cochee, votre question et le texte du champ vont a Groq, qui ecrit la reponse, et a Cloudflare Workers AI quand Groq ne repond pas. Rien d autre.', iv_consent='Je comprends ce qui est envoye',
      mode_label='Chercher dans', mode_bib='Titre, auteur ou revue', mode_title='Titre seulement',
      type_label='Type de notice', type_any='Tous les types',

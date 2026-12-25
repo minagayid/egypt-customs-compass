@@ -41,7 +41,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Recherche zum Stand der Tech
   tags=['Offene Quellen'],
   t=dict(demo_title='Recherche zum Stand der Technik', q_label='Thema oder Titel', q_ph='Gebäude mit passiver Kühlung',
      cut_label='Veröffentlicht bis', from_label='Veröffentlicht ab', optional='optional',
-     examples='Beispielsuchen', ex1='Passive Kühlung', ex2='Reinigung von Solarmodulen', ex3='Verschmutzung von Solarmodulen',
+     examples='Beispielsuchen', ex1='Passive Kühlung', ex2='Windturbinenblatt', ex3='Verschmutzung von Solarmodulen',
      search='Suchen', clear='Leeren', iv_field_note='Dieser Text bleibt auf dieser Seite und in Ihrem Browser. Er geht nie an die Suchregister, nur Ihre Suchwoerter, und auf dem Server wird nichts gespeichert. Die einzige Stelle, an die er geht, ist das Modell, nachdem Sie das Haekchen gesetzt haben.', iv_disclose='Bevor etwas diese Seite verlaesst: die Titel, DOIs oder arXiv-Nummern und die angezeigte Zusammenfassung der gewaehlten Eintraege, Ihre Frage und der Feldtext gehen an Groq, das die Antwort schreibt, und an Cloudflare Workers AI, wenn Groq nicht antwortet. Sonst nichts.', iv_consent='Ich verstehe, was gesendet wird',
      mode_label='Suchen in', mode_bib='Titel, Autor oder Zeitschrift', mode_title='Nur Titel',
      type_label='Eintragstyp', type_any='Alle Typen',

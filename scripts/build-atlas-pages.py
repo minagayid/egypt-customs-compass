@@ -88,7 +88,7 @@ def demo_innovator(t):
   <p class="iv-interpret" id="iv-interpret" role="status" aria-live="polite"></p>
   <div class="chips" id="iv-examples" aria-label="{t['examples']}">
     <button type="button" data-q="passive cooling buildings">{t['ex1']}</button>
-    <button type="button" data-q="solar panel cleaning">{t['ex2']}</button>
+    <button type="button" data-q="wind turbine blade">{t['ex2']}</button>
     <button type="button" data-q="solar panel soiling">{t['ex3']}</button>
   </div>
   <details class="adv">
@@ -529,7 +529,7 @@ PROJECTS = [
      # named at all. The chip names the sources the page draws on, and the search
      # itself says which of them answered.
      tags=['Open sources'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
-        examples='Example searches', ex1='Passive cooling', ex2='Panel cleaning', ex3='Solar soiling', search='Search', clear='Clear', iv_field_note='This text stays on this page and in your browser. It is never sent to the search registers, only your search words are, and nothing is stored on the server. The one place it goes is the model, after you tick the box below.', iv_disclose='Before anything leaves this page: the record titles, their DOIs or arXiv numbers and the abstract shown on each card, your question, and the field text go to Groq, which writes the answer, and to Cloudflare Workers AI when Groq does not answer. Nothing else does.', iv_consent='I understand what is sent',
+        examples='Example searches', ex1='Passive cooling', ex2='Wind turbine blade', ex3='Solar soiling', search='Search', clear='Clear', iv_field_note='This text stays on this page and in your browser. It is never sent to the search registers, only your search words are, and nothing is stored on the server. The one place it goes is the model, after you tick the box below.', iv_disclose='Before anything leaves this page: the record titles, their DOIs or arXiv numbers and the abstract shown on each card, your question, and the field text go to Groq, which writes the answer, and to Cloudflare Workers AI when Groq does not answer. Nothing else does.', iv_consent='I understand what is sent',
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
         type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint',
         sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant', sort_cited='Most cited',
@@ -578,7 +578,7 @@ PROJECTS = [
      ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في ستة فهارس بحث، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
      eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في ستة فهارس بحث، منهم Crossref بـ ١٨٩٬٩٣٤٬٠١٨ سجل وقت الفحص في ١٦ ديسمبر ٢٠٢٦، من خانة واحدة، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في تلاتة لخمسة أفكار بخطوات تنفيذ.',
      tags=['مصادر مفتوحة'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='مباني بتبريد سلبي', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
-        examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='تنضيف الألواح', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='النص ده بيفضل في الصفحة وفي المتصفح بتاعك. مش بيتبعت لمسجلات البحث، اللي بيتبعت بس كلمات البحث، ومفيش حاجة بتتخزن على السيرفر. المكان الوحيد اللي بيروح له هو الموديل، بعد ما تأشّر على الخانة تحت.', iv_disclose='قبل أي حاجة تخرج من الصفحة: عناوين السجلات وDOIs أو أرقام arXiv والملخص اللي ظاهر على كل كارت اللي أشّرت عليها، وسؤالك، ونص الخانة بيروحوا لـ Groq اللي بيكتب الرد، ولـ Cloudflare Workers AI لو Groq ما ردش. مفيش حاجة تانية بتخرج.', iv_consent='فاهم اللي بيتبعت',
+        examples='أمثلة للبحث', ex1='تبريد سلبي', ex2='ريشة توربينة رياح', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='النص ده بيفضل في الصفحة وفي المتصفح بتاعك. مش بيتبعت لمسجلات البحث، اللي بيتبعت بس كلمات البحث، ومفيش حاجة بتتخزن على السيرفر. المكان الوحيد اللي بيروح له هو الموديل، بعد ما تأشّر على الخانة تحت.', iv_disclose='قبل أي حاجة تخرج من الصفحة: عناوين السجلات وDOIs أو أرقام arXiv والملخص اللي ظاهر على كل كارت اللي أشّرت عليها، وسؤالك، ونص الخانة بيروحوا لـ Groq اللي بيكتب الرد، ولـ Cloudflare Workers AI لو Groq ما ردش. مفيش حاجة تانية بتخرج.', iv_consent='فاهم اللي بيتبعت',
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
         type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
         sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة', sort_cited='الأكثر استشهادًا',

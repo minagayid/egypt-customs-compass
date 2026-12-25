@@ -33,7 +33,7 @@ jobs:
         run: |
           base='https://atlasworkbench.pages.dev/api/patent'
           fail=0
-          for q in 'passive cooling buildings' 'solar panel cleaning' 'solar panel soiling'; do
+          for q in 'passive cooling buildings' 'wind turbine blade' 'solar panel soiling'; do
             enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$q")
             curl -sS -m 120 -o /tmp/warm.json "$base?q=$enc" || true
             pending=$(python3 -c 'import json;d=json.load(open("/tmp/warm.json"));print(1 if d.get("indexPending") else 0)' 2>/dev/null || echo 1)
