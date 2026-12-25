@@ -1598,6 +1598,10 @@
       picker.appendChild(option);
     });
     picker.hidden = false;
+    /* The render rebuilds this picker, so the agreement the reader named has to be put back
+       on it; without this the control snapped to the first agreement every time an answer
+       landed and the reader's choice looked ignored. */
+    if (chosenTreatment) picker.value = chosenTreatment;
     var asked = marketGen;
     button.onclick = function () {
       var entry = byAgreement[picker.value];
