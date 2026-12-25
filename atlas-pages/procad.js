@@ -1,10 +1,243 @@
 'use strict';
+
+/* ---- geometry core --------------------------------------------------------
+   Pure functions over (vertices, triangles), outside the page's IIFE so the
+   tests can import them and drive exactly the code the served inspector runs.
+
+   Two of them were wrong in a way that returned a confident number:
+   - volume summed the signed volumes of every facet and took the absolute
+     value once, so two separate solids wound opposite ways cancelled to 0;
+   - section area added the absolute area of every loop, so a cavity inside a
+     section added to the section instead of subtracting from it.
+   Both are fixed here, and where the shape cannot be resolved the caller is
+   told rather than given a number. */
+
+function gSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function gCross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function gDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function gLen(a) { return Math.sqrt(gDot(a, a)); }
+
+/* Which facets belong to the same solid: two facets are connected when they share a vertex. */
+function triComponents(tr) {
+  var parent = {};
+  function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+  function union(a, b) { var ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra; }
+  tr.forEach(function (t) {
+    t.forEach(function (v) { if (!(v in parent)) parent[v] = v; });
+    union(t[0], t[1]); union(t[1], t[2]);
+  });
+  var groups = {};
+  tr.forEach(function (t, i) { var r = find(t[0]); (groups[r] || (groups[r] = [])).push(i); });
+  return Object.keys(groups).map(function (k) { return groups[k]; });
+}
+
+function signedVolumeOf(v, tr, idx) {
+  var vol = 0;
+  idx.forEach(function (i) {
+    var t = tr[i], A = v[t[0]], B = v[t[1]], C = v[t[2]];
+    vol += gDot(A, gCross(B, C)) / 6;
+  });
+  return vol;
+}
+
+/* Is the point inside this set of facets? One ray, counted by crossings.
+   The direction is deliberately not an axis: an axis-aligned ray leaves a box's centre straight
+   at the diagonal shared by two facets, counts that edge twice, and calls the centre outside. */
+var INSIDE_RAY = [1, 0.4142135623730951, 0.7320508075688772];
+function pointInsideFacets(v, tr, idx, p) {
+  var hits = 0;
+  idx.forEach(function (i) {
+    var t = tr[i], A = v[t[0]], B = v[t[1]], C = v[t[2]];
+    var e1 = gSub(B, A), e2 = gSub(C, A);
+    var h = gCross(INSIDE_RAY, e2), a = gDot(e1, h);
+    if (Math.abs(a) < 1e-12) return;
+    var f = 1 / a, s = gSub(p, A);
+    var u = f * gDot(s, h); if (u < 0 || u > 1) return;
+    var q = gCross(s, e1), w = f * gDot(INSIDE_RAY, q); if (w < 0 || u + w > 1) return;
+    var dist = f * gDot(e2, q); if (dist > 1e-9) hits++;
+  });
+  return (hits % 2) === 1;
+}
+
+function measureMesh(v, tr) {
+  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
+  v.forEach(function (p) {
+    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
+  });
+  var area = 0;
+  tr.forEach(function (t) {
+    var A = v[t[0]], B = v[t[1]], C = v[t[2]];
+    area += 0.5 * gLen(gCross(gSub(B, A), gSub(C, A)));
+  });
+  var comps = triComponents(tr);
+  var vols = comps.map(function (idx) { return signedVolumeOf(v, tr, idx); });
+  /* A point in each solid, to decide which solids sit inside which others. */
+  var reps = comps.map(function (idx) {
+    var seen = {}, sum = [0, 0, 0], n = 0;
+    idx.forEach(function (i) {
+      tr[i].forEach(function (vi) {
+        if (seen[vi]) return; seen[vi] = 1; sum[0] += v[vi][0]; sum[1] += v[vi][1]; sum[2] += v[vi][2]; n++;
+      });
+    });
+    return [sum[0] / n, sum[1] / n, sum[2] / n];
+  });
+  /* Nesting parity: a solid inside an odd number of others is a cavity and subtracts. This is
+     what keeps a hollow phantom at 7000 while two separate cubes stay at 16000 whatever way
+     either one is wound. */
+  var vol = 0;
+  comps.forEach(function (idx, i) {
+    /* Only a larger solid can contain this one. Without that rule two solids each report the
+       other as containing it - a cavity's centre is inside its shell, and the shell's centre is
+       inside the cavity - and both flip sign together. */
+    var inside = 0;
+    comps.forEach(function (other, j) {
+      if (i === j) return;
+      if (Math.abs(vols[j]) <= Math.abs(vols[i]) + 1e-9) return;
+      if (pointInsideFacets(v, tr, other, reps[i])) inside++;
+    });
+    vol += (inside % 2 === 0 ? 1 : -1) * Math.abs(vols[i]);
+  });
+  return {
+    minX: minX, maxX: maxX, minY: minY, maxY: maxY, minZ: minZ, maxZ: maxZ,
+    area: area, vol: Math.abs(vol), components: comps.length,
+    volPerComponent: vols.map(Math.abs),
+  };
+}
+
+/* Area of a closed planar loop, unsigned. */
+function loopArea(lp) {
+  var a2 = 0;
+  for (var k = 0; k < lp.length; k++) {
+    var p = lp[k], q = lp[(k + 1) % lp.length];
+    a2 += p[0] * q[2] - q[0] * p[2];
+  }
+  return Math.abs(a2) / 2;
+}
+
+/* Point in a loop, in the x/z plane. */
+function pointInLoop(p, lp) {
+  var inside = false;
+  for (var i = 0, j = lp.length - 1; i < lp.length; j = i++) {
+    var a = lp[i], b = lp[j];
+    if ((a[2] > p[2]) !== (b[2] > p[2]) && p[0] < (b[0] - a[0]) * (p[2] - a[2]) / (b[2] - a[2]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+
+/* The cut of a mesh by a horizontal plane: the loops it makes, and their area with holes
+   subtracted. A loop inside an odd number of other loops is a hole. */
+function contourSection(v, tr, planeY) {
+  var segs = [], EPS = 1e-9;
+  function cut(A, B) {
+    var da = A[1] - planeY, db = B[1] - planeY;
+    if (Math.abs(da) < EPS || Math.abs(db) < EPS) return null;
+    if ((da > 0) === (db > 0)) return null;
+    var s = da / (da - db);
+    return [A[0] + (B[0] - A[0]) * s, planeY, A[2] + (B[2] - A[2]) * s];
+  }
+  tr.forEach(function (t) {
+    var A = v[t[0]], B = v[t[1]], C = v[t[2]];
+    var pts = [];
+    [cut(A, B), cut(B, C), cut(C, A)].forEach(function (p) { if (p) pts.push(p); });
+    if (pts.length === 2) segs.push(pts);
+  });
+  if (!segs.length) return { loops: [], area: 0, perimeter: 0, count: 0, width: 0, depth: 0, unresolved: false };
+  var used = new Array(segs.length).fill(false), loops = [], tol = 1e-6, unclosed = false;
+  function near(p, q) { return Math.abs(p[0] - q[0]) < tol && Math.abs(p[2] - q[2]) < tol; }
+  for (var s0 = 0; s0 < segs.length; s0++) {
+    if (used[s0]) continue;
+    used[s0] = true;
+    var loop = [segs[s0][0], segs[s0][1]];
+    var guard = 0;
+    while (guard++ < segs.length + 2) {
+      var end = loop[loop.length - 1];
+      if (near(end, loop[0]) && loop.length > 2) break;
+      var found = -1;
+      for (var s1 = 0; s1 < segs.length; s1++) {
+        if (used[s1]) continue;
+        if (near(segs[s1][0], end)) { found = s1; loop.push(segs[s1][1]); break; }
+        if (near(segs[s1][1], end)) { found = s1; loop.push(segs[s1][0]); break; }
+      }
+      if (found < 0) break;
+      used[found] = true;
+    }
+    if (loop.length > 2) {
+      /* A loop that never came back to its first point is not a closed contour: the area under it
+         would be a smaller number than the truth, so it is reported unresolved below. */
+      if (!near(loop[loop.length - 1], loop[0])) unclosed = true;
+      loops.push(loop);
+    }
+  }
+  var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, perimeter = 0;
+  loops.forEach(function (lp) {
+    lp.forEach(function (pt) {
+      minX = Math.min(minX, pt[0]); maxX = Math.max(maxX, pt[0]);
+      minZ = Math.min(minZ, pt[2]); maxZ = Math.max(maxZ, pt[2]);
+    });
+    for (var k = 0; k < lp.length; k++) {
+      var p = lp[k], q = lp[(k + 1) % lp.length];
+      perimeter += Math.sqrt(Math.pow(q[0] - p[0], 2) + Math.pow(q[2] - p[2], 2));
+    }
+  });
+  /* A segment that could not be joined into a loop means the cut did not close: the area of the
+     part that did close would be a smaller number than the truth, so it is reported unresolved
+     rather than returned. */
+  var usedCount = used.filter(Boolean).length;
+  var unresolved = usedCount !== segs.length || unclosed;
+  var areas = loops.map(loopArea);
+  var depth = loops.map(function (lp, i) {
+    var probe = lp[0], inside = 0;
+    loops.forEach(function (other, j) { if (i !== j && pointInLoop(probe, other)) inside++; });
+    return inside;
+  });
+  var area = 0;
+  loops.forEach(function (lp, i) { area += (depth[i] % 2 === 0 ? 1 : -1) * areas[i]; });
+  return {
+    loops: loops, area: Math.abs(area), perimeter: perimeter, count: loops.length,
+    width: loops.length ? maxX - minX : 0, depth: loops.length ? maxZ - minZ : 0,
+    unresolved: unresolved,
+  };
+}
+
+function integrityOf(tr) {
+  var CHECK_LIMIT = 2000000;
+  if (tr.length > CHECK_LIMIT) {
+    return { open: 0, edges: 0, nonManifold: 0, inconsistent: 0, duplicate: 0, valid: false, checked: false };
+  }
+  var edges = {}, faces = {}, open = 0, nonManifold = 0, inconsistent = 0, duplicate = 0;
+  tr.forEach(function (t2) {
+    var fk = [t2[0], t2[1], t2[2]].slice().sort(function (a, b) { return a - b; }).join(':');
+    if (faces[fk]) duplicate++; else faces[fk] = 1;
+    [[t2[0], t2[1]], [t2[1], t2[2]], [t2[2], t2[0]]].forEach(function (e) {
+      var lo = Math.min(e[0], e[1]), hi = Math.max(e[0], e[1]);
+      var k = lo + ':' + hi;
+      var rec = edges[k] || (edges[k] = { n: 0, fwd: 0 });
+      rec.n++;
+      if (e[0] === lo) rec.fwd++;
+    });
+  });
+  Object.keys(edges).forEach(function (k) {
+    var r = edges[k];
+    if (r.n === 1) open++;
+    else if (r.n > 2) nonManifold++;
+    else if (r.fwd !== 1) inconsistent++;
+  });
+  return {
+    open: open, edges: Object.keys(edges).length, nonManifold: nonManifold,
+    inconsistent: inconsistent, duplicate: duplicate, checked: true,
+    valid: open === 0 && nonManifold === 0 && inconsistent === 0 && duplicate === 0,
+  };
+}
 /* ProCAD: a crown mesh you can rotate, measure, slice and take measurements
    out of. Everything is computed in the page from the triangles themselves;
    STL has no unit metadata; this inspector treats file units as millimetres. */
 import {readOBJ} from './mesh-obj.js';
 
 (function () {
+  /* In node there is no page: the geometry above is the part the tests drive. */
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
   var t = window.atlasI18n() || {};
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   /* Spanish writes 62,8 and 2.944; English writes 62.8 and 2,944. */
@@ -99,22 +332,7 @@ import {readOBJ} from './mesh-obj.js';
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function len(a) { return Math.sqrt(dot(a, a)); }
-  function measure(v, tr) {
-    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
-    v.forEach(function (p) {
-      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
-      minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
-      minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
-    });
-    var area = 0, vol = 0;
-    tr.forEach(function (t2) {
-      var A = v[t2[0]], B = v[t2[1]], C = v[t2[2]];
-      area += 0.5 * len(cross(sub(B, A), sub(C, A)));
-      vol += dot(A, cross(B, C)) / 6;
-    });
-    return { minX: minX, maxX: maxX, minY: minY, maxY: maxY, minZ: minZ, maxZ: maxZ,
-             area: area, vol: Math.abs(vol) };
-  }
+  function measure(v, tr) { return measureMesh(v, tr); }
   function put(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
 
   /* ---- is the mesh closed? an open mesh has an approximate volume ---- */
@@ -129,35 +347,7 @@ import {readOBJ} from './mesh-obj.js';
 
      The check is linear in the triangle count. Past the cap the page says it did not check rather
      than implying it did. */
-  var CHECK_LIMIT = 2000000;
-  function integrity(tr) {
-    if (tr.length > CHECK_LIMIT) {
-      return { open: 0, edges: 0, nonManifold: 0, inconsistent: 0, duplicate: 0, valid: false, checked: false };
-    }
-    var edges = {}, faces = {}, open = 0, nonManifold = 0, inconsistent = 0, duplicate = 0;
-    tr.forEach(function (t2) {
-      var fk = [t2[0], t2[1], t2[2]].slice().sort(function (a, b) { return a - b; }).join(':');
-      if (faces[fk]) duplicate++; else faces[fk] = 1;
-      [[t2[0], t2[1]], [t2[1], t2[2]], [t2[2], t2[0]]].forEach(function (e) {
-        var lo = Math.min(e[0], e[1]), hi = Math.max(e[0], e[1]);
-        var k = lo + ':' + hi;
-        var rec = edges[k] || (edges[k] = { n: 0, fwd: 0 });
-        rec.n++;
-        if (e[0] === lo) rec.fwd++;
-      });
-    });
-    Object.keys(edges).forEach(function (k) {
-      var r = edges[k];
-      if (r.n === 1) open++;
-      else if (r.n > 2) nonManifold++;
-      else if (r.fwd !== 1) inconsistent++;
-    });
-    return {
-      open: open, edges: Object.keys(edges).length, nonManifold: nonManifold,
-      inconsistent: inconsistent, duplicate: duplicate, checked: true,
-      valid: open === 0 && nonManifold === 0 && inconsistent === 0 && duplicate === 0,
-    };
-  }
+  function integrity(tr) { return integrityOf(tr); }
 
   /* The badge says which defect it found, so a reader does not have to guess why a volume is
      missing. */
@@ -182,64 +372,7 @@ import {readOBJ} from './mesh-obj.js';
     if (!res.loops.length) res = sliceOnce(planeY - 1e-4);
     return res;
   }
-  function sliceOnce(planeY) {
-    var v = state.frameVerts || state.verts, tr = state.tris, segs = [];
-    var EPS = 1e-9;
-    function cut(A, B) {
-      var da = A[1] - planeY, db = B[1] - planeY;
-      if (Math.abs(da) < EPS || Math.abs(db) < EPS) return null;
-      if ((da > 0) === (db > 0)) return null;
-      var s = da / (da - db);
-      return [A[0] + (B[0] - A[0]) * s, planeY, A[2] + (B[2] - A[2]) * s];
-    }
-    tr.forEach(function (t2) {
-      var A = v[t2[0]], B = v[t2[1]], C = v[t2[2]];
-      var pts = [];
-      [cut(A, B), cut(B, C), cut(C, A)].forEach(function (p) { if (p) pts.push(p); });
-      if (pts.length === 2) segs.push(pts);
-    });
-    if (!segs.length) return { loops: [], area: 0, perimeter: 0, count: 0 };
-    var used = new Array(segs.length).fill(false), loops = [], tol = 1e-6;
-    function near(p, q) { return Math.abs(p[0] - q[0]) < tol && Math.abs(p[2] - q[2]) < tol; }
-    for (var s0 = 0; s0 < segs.length; s0++) {
-      if (used[s0]) continue;
-      used[s0] = true;
-      var loop = [segs[s0][0], segs[s0][1]];
-      var guard = 0;
-      while (guard++ < segs.length + 2) {
-        var end = loop[loop.length - 1];
-        if (near(end, loop[0]) && loop.length > 2) break;
-        var found = -1;
-        for (var s1 = 0; s1 < segs.length; s1++) {
-          if (used[s1]) continue;
-          if (near(segs[s1][0], end)) { found = s1; loop.push(segs[s1][1]); break; }
-          if (near(segs[s1][1], end)) { found = s1; loop.push(segs[s1][0]); break; }
-        }
-        if (found < 0) break;
-        used[found] = true;
-      }
-      if (loop.length > 2) loops.push(loop);
-    }
-    var area = 0, perimeter = 0;
-    var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
-    loops.forEach(function (lp) {
-      lp.forEach(function (pt) {
-        minX = Math.min(minX, pt[0]); maxX = Math.max(maxX, pt[0]);
-        minZ = Math.min(minZ, pt[2]); maxZ = Math.max(maxZ, pt[2]);
-      });
-    });
-    loops.forEach(function (lp) {
-      var a2 = 0;
-      for (var k = 0; k < lp.length; k++) {
-        var p = lp[k], q = lp[(k + 1) % lp.length];
-        a2 += p[0] * q[2] - q[0] * p[2];
-        perimeter += Math.sqrt(Math.pow(q[0] - p[0], 2) + Math.pow(q[2] - p[2], 2));
-      }
-      area += Math.abs(a2) / 2;
-    });
-    return { loops: loops, area: area, perimeter: perimeter, count: loops.length,
-             width: loops.length ? maxX - minX : 0, depth: loops.length ? maxZ - minZ : 0 };
-  }
+  function sliceOnce(planeY) { return contourSection(state.frameVerts || state.verts, state.tris, planeY); }
 
   /* The rule for every length on this page: it never asserts millimetres unless the file
      declares them. STL and OBJ carry no unit, so a number here is in model units and the page
@@ -266,11 +399,16 @@ import {readOBJ} from './mesh-obj.js';
     if (!state.height) { put('pc-slice-area', '–'); put('pc-slice-perim', '–'); put('pc-slice-h', '–'); return; }
     var hmm = state.height * sliceFrac;
     var res = sliceAt(state.minY + hmm);
-    lastSlice = { h: hmm, area: res.area, perimeter: res.perimeter, loops: res.loops.length, width: res.width, depth: res.depth };
+    /* A section of a surface that does not close is not a measurement: the contour stops at the
+       hole and the area comes out smaller than the truth. It is withheld with its reason, in the
+       same words the volume uses, rather than printed as a number. */
+    var refused = res.unresolved || (state.integrity && !state.integrity.valid);
+    lastSlice = { h: hmm, area: refused ? null : res.area, perimeter: refused ? null : res.perimeter,
+                  loops: res.loops.length, width: res.width, depth: res.depth, refused: !!refused };
     put('pc-slice-h', mm(hmm));
-    put('pc-slice-area', n1(res.area));
-    put('pc-slice-perim', n1(res.perimeter));
-    put('pc-slice-wd', res.loops.length ? n1(res.width) + ' × ' + n1(res.depth) : '–');
+    put('pc-slice-area', refused ? L('vol_withheld', 'withheld') : n1(res.area));
+    put('pc-slice-perim', refused ? L('vol_withheld', 'withheld') : n1(res.perimeter));
+    put('pc-slice-wd', refused ? L('vol_withheld', 'withheld') : (res.loops.length ? n1(res.width) + ' × ' + n1(res.depth) : '–'));
     var badge = document.getElementById('pc-section-badge');
     if (badge) {
       /* "4.3 mm" flipped to "mm 4.3" in Arabic: the number and the unit are two
@@ -692,13 +830,15 @@ import {readOBJ} from './mesh-obj.js';
         integrity: { valid: !!(integ && integ.valid), words: integ ? meshStateWords(integ) : L('mesh_unchecked', 'not checked') },
         withheld: L('vol_withheld', 'withheld'),
         volume: m.vol, area: m.area,
-        slice: lastSlice ? { h: lastSlice.h, area: lastSlice.area, perimeter: lastSlice.perimeter, width: lastSlice.width, depth: lastSlice.depth } : null,
+        /* A section that did not close is withheld on the page, so it is withheld here too:
+           the contour stops at the hole and the area comes out smaller than the truth. */
+        slice: lastSlice && !lastSlice.refused ? { h: lastSlice.h, area: lastSlice.area, perimeter: lastSlice.perimeter, width: lastSlice.width, depth: lastSlice.depth } : null,
         words: words,
         notes: [
           L('export_units', 'Units: millimetres assumed. An STL carries no units, so a mesh modelled in another unit gives wrong areas and volumes.'),
           L('export_bench', 'Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.'),
           L('export_note', 'Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist’s own software and judgement decide fit.')
-        ]
+        ].concat(lastSlice && lastSlice.refused ? [L('export_slice_withheld', 'The section at the slice was withheld: the contour did not close, so its area and perimeter are not measurements of this mesh.')] : [])
       }));
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
       var a = document.createElement('a');
@@ -729,6 +869,8 @@ import {readOBJ} from './mesh-obj.js';
 
 /* ---- open your own mesh: STL or OBJ, read in the page ---- */
 (function () {
+  /* In node there is no page: the geometry above is the part the tests drive. */
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
   var t = window.atlasI18n() || {};
   var input = document.getElementById('pc-file');
   if (!input || !window.atlasProCAD) return;
@@ -930,3 +1072,8 @@ import {readOBJ} from './mesh-obj.js';
     input.value = '';
   });
 })();
+
+/* The tests drive the same functions the page runs. */
+if (typeof module === 'object' && module.exports) {
+  module.exports = { measureMesh: measureMesh, contourSection: contourSection, integrityOf: integrityOf, triComponents: triComponents };
+}
