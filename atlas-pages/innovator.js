@@ -101,7 +101,10 @@
   }
   /* An uploaded paper has no DOI to cite and does not need one: its text is
      already here, which is what Studio asks for. */
-  function usable(p) { return readable(p) && (!!citeId(p) || !!p.text); }
+  /* A retracted paper is not usable evidence even when its text is right here: the
+     finding it states has been withdrawn by the people who published it. It stays in
+     the list, labelled, and it cannot be ticked or forwarded. */
+  function usable(p) { return !p.retracted && readable(p) && (!!citeId(p) || !!p.text); }
   /* Why a record cannot be used, named the same way the badge names it: the
      identifier it lacks, or the text, or both. A single sentence for all three is
      what sent a reader to fix a DOI that already existed. */
@@ -300,7 +303,10 @@
     /* A ticked record that cannot be used must still be able to explain itself.
        Disabling the button left a person with a greyed control and no sentence;
        the click now reaches the refusal, which names each record and its reason. */
-    if (btn) btn.disabled = (studio.items.length === 0 && n === 0) || busy === true;
+    /* Nothing usable ticked means nothing to compose. The button stays off, and the
+       sentence above it names the records and the reason, so the refusal is read
+       before it is pressed rather than after. */
+    if (btn) btn.disabled = studio.items.length === 0 || busy === true;
     paintEvidence();
   }
 
@@ -803,6 +809,18 @@
       var cb = document.createElement('input');
       cb.type = 'checkbox'; cb.checked = !!picked[p.id];
       cb.setAttribute('aria-label', fmt(L('pick_one', 'Select {s}'), { s: p.title }));
+      /* Only a record this page can read and Studio will accept may be ticked. The
+         audit found forty-five metadata-only rows tickable on a live query, and a
+         tick is a promise that the next step can use the record. */
+      var why = '';
+      if (!usable(p)) {
+        cb.disabled = true;
+        cb.checked = false;
+        if (picked[p.id]) { delete picked[p.id]; }
+        why = p.retracted ? L('pick_retracted', 'Retracted, so it cannot be selected')
+          : L('pick_meta', 'Metadata only: no readable text, so it cannot be selected');
+        cb.title = why;
+      }
       cb.addEventListener('change', function () {
         if (cb.checked && pickedIds().length >= 8) {
           cb.checked = false;
@@ -814,6 +832,11 @@
       });
       tick.appendChild(cb);
       tick.appendChild(document.createTextNode(' ' + L('pick', 'Select')));
+      if (why) {
+        var note = document.createElement('span');
+        note.className = 'iv-meta'; note.dir = 'auto'; note.textContent = ' \u00b7 ' + why;
+        tick.appendChild(note);
+      }
       acts.appendChild(tick);
       if (p.abstract) {
         var ab = document.createElement('button');

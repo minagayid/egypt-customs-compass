@@ -68,6 +68,7 @@ export function validateConceptRequest(body) {
   if (Object.keys(body).some((k) => !allowed.includes(k))) return null;
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > MAX_ITEMS) return null;
   const items = [];
+  const refused = [];
   for (const item of body.items) {
     const doi = normalizeDoi(typeof item === 'string' ? item : item?.doi);
     /* An arXiv preprint is a citable, readable document even when it has no DOI.
@@ -78,6 +79,11 @@ export function validateConceptRequest(body) {
        fetch by and does not need one: refusing it threw away the best evidence
        someone can bring to this step. */
     const text = clean(typeof item === 'string' ? '' : item?.text, 20000);
+    /* A retracted record is not evidence, and a request that carries one is refused
+       rather than quietly stripped: the person is told the record was withdrawn, not
+       left thinking it was read. The page never sends one; this is the server's own
+       guard for a caller that does. */
+    if (item?.retracted === true) { refused.push(clean(item?.title, 300) || 'a retracted record'); continue; }
     if (!doi && !arxiv && !text) return null;
     const title = clean(item?.title, 300);
     const id = doi ? `doi:${doi}` : arxiv ? `arxiv:${arxiv}` : textId(title, text);
@@ -86,6 +92,7 @@ export function validateConceptRequest(body) {
        read exactly what the page promised. */
     items.push({ doi, arxiv, id, title, abstract: clean(typeof item === 'string' ? '' : item?.abstract, 1600), ...(text ? { text } : {}) });
   }
+  if (refused.length) return { refused: 'retracted', titles: refused };
   if (!items.length) return null;
   const field = clean(body.field, 300);
   const query = clean(body.query, 100);

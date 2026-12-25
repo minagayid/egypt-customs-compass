@@ -240,6 +240,36 @@ function crossrefRow(item) {
     abstract: text(item?.abstract).slice(0, 1200),
     url: doiUrl(doi),
     oa: null,
+    ...crossrefRetraction(item),
+  };
+}
+
+/* A retraction is the one field of a record that changes what the record means. Each
+   register states it in its own place, so it is read where it is stated and carried on
+   the row: a retracted paper shown as live evidence is the worst thing this page could
+   do, worse than showing nothing. "corrected" is kept separately, because an erratum
+   leaves the finding standing while a retraction does not. */
+function crossrefRetraction(item) {
+  const updates = asArray(item?.['update-to']);
+  const relations = item?.relation || {};
+  const retracted = updates.some((u) => String(u?.type || '').toLowerCase() === 'retraction')
+    || asArray(relations['is-retracted-by']).length > 0
+    || String(item?.type || '').toLowerCase() === 'retraction';
+  const corrected = updates.some((u) => /^(correction|erratum)$/i.test(String(u?.type || '')))
+    || asArray(relations['is-corrected-by']).length > 0;
+  return { retracted, corrected };
+}
+function openAlexRetraction(item) {
+  return { retracted: item?.is_retracted === true, corrected: false };
+}
+function europePmcRetraction(item) {
+  const types = asArray(item?.pubTypeList?.pubType).map((t) => String(t).toLowerCase());
+  const corrections = asArray(item?.commentCorrectionList?.commentCorrection)
+    .map((c) => String(c?.type || '').toLowerCase());
+  return {
+    retracted: types.some((t) => t === 'retracted publication' || t === 'retraction of publication')
+      || corrections.some((t) => t.includes('retract')),
+    corrected: corrections.some((t) => t.includes('erratum') || t.includes('correct')),
   };
 }
 
@@ -285,6 +315,7 @@ function openAlexRow(item) {
     oa: oa && (oa.pdf_url || oa.landing_page_url)
       ? { url: String(oa.pdf_url || oa.landing_page_url), license: oa.license || '', version: oa.version || '' }
       : null,
+    ...openAlexRetraction(item),
   };
 }
 
@@ -309,6 +340,9 @@ export function mergeRows(...providers) {
     if (!seen.abstract && row.abstract) seen.abstract = row.abstract;
     if (!seen.journal && row.journal) seen.journal = row.journal;
     if (!seen.cited && row.cited) seen.cited = row.cited;
+    /* One register saying retracted is enough: the flag is not a vote. */
+    if (row.retracted) seen.retracted = true;
+    if (row.corrected) seen.corrected = true;
   }
   for (const row of byId.values()) reconcileDate(row);
   return { rows: [...byId.values()], duplicates };
@@ -728,6 +762,7 @@ function europePmcRow(item) {
     author: authors[0] || '', authorCount: authors.length, authorList: authors.slice(0, 20),
     cited: Number.isSafeInteger(cited) && cited >= 0 ? cited : 0,
     abstract: text(item?.abstractText).slice(0, 1200), url: doiUrl(doi), oa: null,
+    ...europePmcRetraction(item),
   };
 }
 

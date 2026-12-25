@@ -67,6 +67,15 @@ export const onRequestPost = async ({ request, env }) => {
   const read = await readBody(request, MAX_BODY);
   if (read && read.tooLarge) return response({ error: 'request_too_long' }, 413);
   const req = read ? validateConceptRequest(read.body) : null;
+  /* A retracted record is refused by name, before any model is asked. Answering
+     around it would leave the person thinking the withdrawn paper had been read. */
+  if (req && req.refused === 'retracted') {
+    return response({
+      error: 'retracted_record',
+      message: 'A record in this selection was retracted, so it cannot be used as evidence. Untick it and try again.',
+      titles: Array.isArray(req.titles) ? req.titles.slice(0, 8) : [],
+    }, 422);
+  }
   if (!req) {
     return response({
       error: 'selection_required',
