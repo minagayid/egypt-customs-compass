@@ -46,3 +46,13 @@ test('the Arabic retention line prints its number in the page numeral system', a
   assert.ok(ar);
   assert.doesNotMatch(ar, /[\u0660-\u0669]/, 'Arabic-Indic digits in a page that prints Latin digits');
 });
+
+test('the code note says what the route does, and does not deny it', async () => {
+  const src = await read('atlas-dentaloop/lab/lab-order.js');
+  const mod = { exports: {} };
+  new Function('module', 'exports', src)(mod, mod.exports);
+  const note = mod.exports.RETENTION_NOTE;
+  assert.ok(!/nothing is stored/i.test(note));
+  assert.match(note, /stored on the server/i);
+  assert.equal(mod.exports.RETENTION_POLICY_UNDECIDED, true);
+});

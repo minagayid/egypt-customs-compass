@@ -10,15 +10,17 @@
  *      prescription and does not claim it is not one. The interface shows a
  *      placeholder where that sentence goes (PLACEHOLDER_LEGAL), and no text in
  *      this file states either position.
- *   2. A retention period. A recorded version is stored on the server, and the reference the
- *      case is opened by is kept for 400 days (functions/api/dentaloop/case.js sets that TTL).
- *      The page states both, because a clinic reads that line before it sends a case, and it
- *      asked the reader to keep their own copy while the page was still saying nothing was
- *      stored anywhere.
- *      A lab's own copy may not be a sufficient record for a custom-made device
- *      under EU rules, so that deletion must not be treated as the record of
- *      last resort. The retention question is flagged (RETENTION_NOTE) and left
- *      open rather than answered here.
+ *   2. A retention period, and it is real. A recorded version is stored on the server and the
+ *      case record, its revision and the reference the case is opened by all carry
+ *      `expirationTtl: CASE_TTL_SECONDS` (400 days), set in functions/api/dentaloop/case.js. The
+ *      page states the period because a clinic reads that line before it sends a case, and a
+ *      promise about deletion that is not enforced is worse than no promise.
+ *      What is NOT decided is whether 400 days is the right period, and whether a lab's own copy
+ *      is a sufficient record for a custom-made device under EU rules. Those are Mina's to answer
+ *      (RETENTION_POLICY_UNDECIDED below); until then the period is whatever case.js enforces and
+ *      the page says that number rather than a number this file invented.
+ *      An earlier version of this comment said nothing was stored on a server, while the route
+ *      was already writing every case with that TTL. The comment was the wrong half.
  */
 (function (root, factory) {
   var api = factory();
@@ -29,9 +31,13 @@
   /* The two open questions, exported so the interface and the tests can see
      that they are open rather than silently missing. */
   var PLACEHOLDER_LEGAL = 'legal_status_pending';
-  /* Retention is not enforced: nothing is stored on a server, so nothing is deleted after
-     any period. The old sentence promised a 120-day deletion that never happens. */
-  var RETENTION_NOTE = 'this is a local draft; nothing is stored on a server and no retention period is enforced';
+  /* Retention IS enforced, and this note used to say the opposite. A recorded version is written
+     to the server and the case record, its revision and the reference all expire together after
+     CASE_TTL_SECONDS (400 days) in functions/api/dentaloop/case.js. The number lives there and is
+     not repeated here as a second value, because two copies of a period is how one of them goes
+     stale. What is open is the policy, not the mechanism. */
+  var RETENTION_POLICY_UNDECIDED = true;
+  var RETENTION_NOTE = 'a recorded version is stored on the server and expires with its reference after the period set in case.js (400 days); whether that period is right is undecided';
 
   /* Vocabulary. Values are stored in English and translated at render time, so a
      stored case keeps its meaning when the interface language changes. */
@@ -322,6 +328,7 @@
     MATERIALS: MATERIALS, SUBSTITUTION: SUBSTITUTION, DELIVERY: DELIVERY,
     ENCLOSURES: ENCLOSURES, SHADES: SHADES, GROUP_FIELDS: GROUP_FIELDS,
     PLACEHOLDER_LEGAL: PLACEHOLDER_LEGAL, RETENTION_NOTE: RETENTION_NOTE,
+    RETENTION_POLICY_UNDECIDED: RETENTION_POLICY_UNDECIDED,
     makeOrder: makeOrder, validate: validate, errors: errors, warnings: warnings,
     canSubmit: canSubmit, conditionalGroups: conditionalGroups, materialFits: materialFits,
     today: today,
