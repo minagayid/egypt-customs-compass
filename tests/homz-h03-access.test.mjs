@@ -176,7 +176,8 @@ test('the reviewer decides the case granted to them, and is refused the other', 
   const own = await reviewPost({ request: post('/api/homz/review', { id: CASE_A, decision: 'accepted' }, cookieR), env: f.env });
   assert.equal(own.status, 200);
   const decided = await getCase(f.env, CASE_A);
-  assert.equal(decided.status, 'accepted');
+  // The older word is read as the same answer, and the record says the word the queue counts.
+  assert.equal(decided.status, 'approved');
   assert.equal(decided.review.reviewer.id, R.id, 'the decision carries the reviewer\'s own account id');
 });
 

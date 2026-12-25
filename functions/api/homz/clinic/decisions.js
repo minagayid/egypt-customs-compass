@@ -23,6 +23,17 @@ export function readDecisions(raw) {
     && row.question_en && row.question_ar && Array.isArray(row.options) && row.options.length >= 2);
 }
 
+/* Which rows this doctor may see and answer.
+ *
+ * Two conditions, both required: the row belongs to the doctor's tenant, and the row was raised for
+ * this doctor. "Any assigned clinician in any tenant" was a tenant bug; "any clinician in the same
+ * tenant" is still a bug when the row is about one patient's case. A row that names neither is
+ * answerable by nobody: a seed that forgot to stamp it is closed, not open. */
+export function rowsForClinician(rows, clinician) {
+  if (!clinician || !clinician.clinicianId || !clinician.tenant) return [];
+  return rows.filter((row) => row && row.tenant === clinician.tenant && row.clinician === clinician.clinicianId);
+}
+
 /** What the page shows: the question, the options, and what was decided if anything. */
 export function decisionView(row) {
   return {
@@ -46,7 +57,7 @@ export async function listDecisions(env, request) {
     getKV(env);
     const clinician = await assignedClinician(env, request);
     if (!clinician) return fail(401, 'signed_out', 'Sign in to read the decisions waiting.');
-    const rows = readDecisions(await getKV(env).get(DECISIONS_KEY));
+    const rows = rowsForClinician(readDecisions(await getKV(env).get(DECISIONS_KEY)), clinician);
     return json({ decisions: rows.map(decisionView), clinician: { name: clinician.name } });
   } catch (error) {
     return guard(error);
@@ -69,7 +80,10 @@ export async function recordDecision(env, request) {
     const value = clean(body && body.value, 40);
     const note = clean(body && body.note, 800);
     const rows = readDecisions(await kv.get(DECISIONS_KEY));
-    const row = rows.find((item) => item.id === id);
+    /* The same refusal a stranger gets, whether the row does not exist, belongs to another tenant,
+       or was raised for another doctor. The answer must not tell the caller which of those it was:
+       "that row belongs to someone else" is a fact about a patient's case. */
+    const row = rowsForClinician(rows, clinician).find((item) => item.id === id);
     if (!row) return fail(404, 'not_found', 'That decision is not waiting here.');
     const option = row.options.find((item) => item.value === value);
     if (!option) return fail(400, 'bad_choice', 'Choose one of the answers offered.');

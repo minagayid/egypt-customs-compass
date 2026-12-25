@@ -1,4 +1,5 @@
 import { assignedClinician, assignedCase, clinicianCaseView, reviewerFrom } from './_access.mjs';
+import { canonicalDecision } from './_review-vocabulary.mjs';
 import { clinicalRelease, isDemo, getKV, guard, json, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
 
@@ -12,7 +13,8 @@ function readDecision(body, approve = false) {
   if (body.decision === 'approved' && !approve) {
     return { refusal: fail(403, 'clinical_release_disabled', 'Clinical decisions are not available in the pilot.') };
   }
-  const decision = body.decision === 'approved' ? 'approved' : body.decision === 'corrections' ? 'corrections' : null;
+  // One vocabulary, from one place: the page's words and the record's words are the same words.
+  const decision = canonicalDecision(body.decision);
   if (!decision) return { refusal: fail(400, 'bad_decision', 'Choose approve or ask for corrections.') };
   const note = String(body.note || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
   const corrections = [];

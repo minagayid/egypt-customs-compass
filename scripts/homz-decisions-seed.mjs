@@ -6,22 +6,35 @@
 // them into the store the reviewer page reads, so they arrive as questions with buttons.
 //
 //   CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_NAMESPACE=... CLOUDFLARE_API_TOKEN=... \
-//     node scripts/homz-decisions-seed.mjs [--apply]
+//     node scripts/homz-decisions-seed.mjs --tenant <tenant> --clinician <account id> [--apply]
+//
+// Every row is stamped with the tenant it belongs to and the account id of the doctor it was raised
+// for. The route answers a row only to that doctor inside that tenant, and answers a row that names
+// neither to nobody, so a seed without both is a row nobody can answer.
 //
 // Without --apply it prints the value it would write and changes nothing. It never removes an
 // answer already recorded: an item that already carries a decision is left exactly as it is.
 import { DECISIONS } from '../lib/homz/decisions.mjs';
 
 
-const args = new Set(process.argv.slice(2));
+const argv = process.argv.slice(2);
+const args = new Set(argv);
+const flag = (name) => { const at = argv.indexOf('--' + name); return at >= 0 ? argv[at + 1] : null; };
+const tenant = flag('tenant');
+const clinician = flag('clinician');
 if (args.has('--help') || args.has('-h')) {
   console.log('node scripts/homz-decisions-seed.mjs [--apply]');
   process.exit(0);
 }
-const value = JSON.stringify(DECISIONS);
+if (!tenant || !clinician) {
+  console.error('--tenant and --clinician are required: a row that names neither is answerable by nobody.');
+  process.exit(2);
+}
+const stamped = DECISIONS.map((row) => ({ ...row, tenant, clinician }));
+const value = JSON.stringify(stamped);
 
 if (!args.has('--apply')) {
-  console.log('Would write these ' + DECISIONS.length + ' decisions to the reviewer store (nothing changed):');
+  console.log('Would write these ' + stamped.length + ' decisions to the reviewer store for ' + clinician + ' in ' + tenant + ' (nothing changed):');
   console.log(value);
   process.exit(0);
 }

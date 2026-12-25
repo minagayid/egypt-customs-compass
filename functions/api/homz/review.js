@@ -10,8 +10,12 @@
 // one output, and the answer is the thing the clinic is waiting for.
 import { reviewerPerson, reviewerCase, reviewerCases, clinicianCaseView } from './clinic/_access.mjs';
 import { getKV, guard, json, putCase, readJson, sameOrigin, fail, isDemo, demoRefusal } from './_lib.mjs';
+import { canonicalDecision } from './clinic/_review-vocabulary.mjs';
 
-const DECISIONS = ['accepted', 'rejected'];
+/* The same two answers the clinic route records. `accepted` and `rejected` are read as aliases so a
+   page written against this route's older wording still works; the record says `approved` or
+   `corrections`, which are the statuses the queue counts. */
+const DECISIONS = ['approved', 'corrections'];
 
 /* One account, named by id.
  *
@@ -69,12 +73,12 @@ export async function onRequestPost({ request, env }) {
     const record = await reviewerCase(env, person, body && body.id);
     if (!record) return fail(404, 'not_found', 'That case is not in your review list.');
 
-    const decision = DECISIONS.includes(body.decision) ? body.decision : null;
+    const decision = canonicalDecision(body.decision);
     if (!decision) return fail(400, 'bad_decision', 'Accept the output or reject it.');
     const reason = String(body.reason || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
     // An acceptance may stand without a note. A rejection without a reason is a verdict the
     // clinic cannot act on, so it is refused rather than stored empty.
-    if (decision === 'rejected' && !reason) return fail(400, 'reason_required', 'Say what is wrong with the output.');
+    if (decision === 'corrections' && !reason) return fail(400, 'reason_required', 'Say what is wrong with the output.');
 
     const at = new Date().toISOString();
     const updated = {

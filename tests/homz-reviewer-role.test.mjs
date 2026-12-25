@@ -111,14 +111,15 @@ test('accepting records who and when, and keeps the case', async () => {
   const res = await reviewPost({ request: post({ id: CASE_A, decision: 'accepted' }, f.reviewerCookie), env: f.env });
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.equal(body.case.status, 'accepted');
-  assert.equal(body.case.review.decision, 'accepted');
+  // `accepted` is read as `approved`: one vocabulary, and the queue counts it.
+  assert.equal(body.case.status, 'approved');
+  assert.equal(body.case.review.decision, 'approved');
   assert.equal(body.case.review.reviewer.id, 'user-reviewer-1');
   assert.equal(body.case.review.reviewer.name, 'reviewer');
   assert.match(body.case.review.at, /^\d{4}-\d{2}-\d{2}T/);
 
   const stored = JSON.parse(f.store.map.get('case:' + CASE_A));
-  assert.equal(stored.status, 'accepted');
+  assert.equal(stored.status, 'approved');
   assert.ok(stored.review_history.length >= 0);
 });
 
@@ -131,7 +132,8 @@ test('rejecting needs a reason, and the reason is kept', async () => {
   const withReason = await reviewPost({ request: post({ id: CASE_B, decision: 'rejected', reason: 'The margin on 26 is off.' }, f.reviewerCookie), env: f.env });
   assert.equal(withReason.status, 200);
   const body = await withReason.json();
-  assert.equal(body.case.review.decision, 'rejected');
+  // `rejected` is read as `corrections`: one vocabulary, and the reason is kept either way.
+  assert.equal(body.case.review.decision, 'corrections');
   assert.equal(body.case.review.reason, 'The margin on 26 is off.');
 });
 

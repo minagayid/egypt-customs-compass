@@ -1,5 +1,5 @@
 {
- "count": 1691,
+ "count": 1695,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -219,6 +219,7 @@
   "a date line is never a row": "routine",
   "a decimal comma and a thousands separator are read differently": "routine",
   "a decision is recorded with the account id and the role": "routine",
+  "a decision row is answerable by its tenant and its doctor, and by nobody else": "routine",
   "a declaration on a deployment that is not an isolated pilot releases nothing": "routine",
   "a deferred case comes back without waiting for the medicine lookup": "routine",
   "a demo case offered a result field": "routine",
@@ -346,6 +347,7 @@
   "a recent window is a duration too, not a resolved event": "routine",
   "a record that arrives with an otc block anyway does not print a dose": "routine",
   "a refusal that reads the store first is not a refusal": "routine",
+  "a refused answer was recorded anyway": "routine",
   "a refused answer was written": "routine",
   "a refused approval changed the prescription": "routine",
   "a refused approval moved the case": "routine",
@@ -370,6 +372,7 @@
   "a routine case gets no banner at all": "routine",
   "a routine child presentation is still quiet after the emergency fixes": "routine",
   "a row only leaves the list when the server agreed": "routine",
+  "a row that names neither a tenant nor a doctor is answerable by nobody": "routine",
   "a rung that is spent for the day is skipped before it is called": "routine",
   "a salt form lands on the base ingredient": "routine",
   "a saved draft is enough for the panel to exist, with no case at all": "routine",
@@ -1159,6 +1162,7 @@
   "the record of an expired session is removed, not left to expire on its own": "routine",
   "the refusal cannot say what was not said": "routine",
   "the refusal keeps the fixed screen and drops everything the model built": "routine",
+  "the refusal says which of the three it was": "routine",
   "the register product count is carried": "routine",
   "the renderer must honour the not-screened state": "routine",
   "the report says what is left, in numbers, and names no provider text": "routine",

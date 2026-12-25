@@ -147,3 +147,68 @@ test('two tenants: the same id in the other tenant is not the same case', async 
   assert.equal((await getCase(f.env, CASE_A)).prescription.status, 'draft');
   assert.equal((await getCase(f.env, CASE_B)).prescription.status, 'draft');
 });
+
+/* ------------------------------------------------------------ decisions, both conditions */
+
+import { DECISIONS_KEY, rowsForClinician, readDecisions } from '../functions/api/homz/clinic/decisions.js';
+import { onRequestGet as decisionsList, onRequestPost as decisionsPost } from '../functions/api/homz/clinic/decisions.js';
+import { canonicalDecision } from '../functions/api/homz/clinic/_review-vocabulary.mjs';
+
+const decisionRow = (id, tenant, clinician, extra = {}) => ({
+  id, tenant, clinician,
+  question_en: 'FICTIONAL question', question_ar: 'سؤال',
+  options: [{ value: 'a', label_en: 'A', label_ar: 'أ' }, { value: 'b', label_en: 'B', label_ar: 'ب' }],
+  decision: null, history: [], ...extra,
+});
+
+async function decisionFixture() {
+  const f = await fixture();
+  f.pilot.map.set(DECISIONS_KEY, JSON.stringify([
+    decisionRow('for-a', A.tenant, A.id),
+    decisionRow('for-b', B.tenant, B.id),
+    // The same tenant as A, raised for someone else: the second condition.
+    decisionRow('for-other-in-a', A.tenant, 'doctor-c'),
+    // Nobody named: answerable by nobody, not by everybody.
+    { ...decisionRow('unowned', A.tenant, A.id), tenant: undefined, clinician: undefined },
+  ]));
+  return f;
+}
+
+test('a decision row is answerable by its tenant and its doctor, and by nobody else', async () => {
+  const f = await decisionFixture();
+
+  const list = await (await decisionsList({ request: new Request(ORIGIN + '/api/homz/clinic/decisions', { headers: { cookie: f.cookieA } }), env: f.env })).json();
+  assert.deepEqual(list.decisions.map((d) => d.id), ['for-a'], 'A saw rows that are not A\'s');
+
+  for (const id of ['for-b', 'for-other-in-a', 'unowned']) {
+    const res = await decisionsPost({ request: post('/api/homz/clinic/decisions', { id, value: 'a' }, f.cookieA), env: f.env });
+    assert.equal(res.status, 404, id + ' was answerable by the wrong doctor');
+    assert.equal((await res.json()).error, 'not_found', 'the refusal says which of the three it was');
+  }
+
+  // The row is still unanswered: a refusal is not a decision.
+  const rows = readDecisions(f.pilot.map.get(DECISIONS_KEY));
+  assert.ok(rows.every((r) => !r.decision), 'a refused answer was recorded anyway');
+
+  const own = await decisionsPost({ request: post('/api/homz/clinic/decisions', { id: 'for-a', value: 'a' }, f.cookieA), env: f.env });
+  assert.equal(own.status, 200);
+  const after = readDecisions(f.pilot.map.get(DECISIONS_KEY)).find((r) => r.id === 'for-a');
+  assert.equal(after.decision.value, 'a');
+  assert.equal(after.decision.by.id, A.id);
+});
+
+test('a row that names neither a tenant nor a doctor is answerable by nobody', () => {
+  const rows = readDecisions(JSON.stringify([decisionRow('unowned', undefined, undefined)]));
+  assert.deepEqual(rowsForClinician(rows, { clinicianId: A.id, tenant: A.tenant }), []);
+  assert.deepEqual(rowsForClinician(rows, { clinicianId: B.id, tenant: B.tenant }), []);
+});
+
+test('one vocabulary: the same two answers on both routes, and the older words read as them', () => {
+  assert.equal(canonicalDecision('approved'), 'approved');
+  assert.equal(canonicalDecision('corrections'), 'corrections');
+  // A page written against the reviewer route's older wording still works, and records the same
+  // two answers the queue counts.
+  assert.equal(canonicalDecision('accepted'), 'approved');
+  assert.equal(canonicalDecision('rejected'), 'corrections');
+  assert.equal(canonicalDecision('anything else'), null);
+});

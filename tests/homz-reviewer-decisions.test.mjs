@@ -29,7 +29,9 @@ function memKV(seed = new Map()) {
 }
 
 async function fixture({ release = true } = {}) {
-  const store = memKV(new Map([[DECISIONS_KEY, JSON.stringify(DECISIONS)]]));
+  /* A row names its tenant and the doctor it was raised for, and the route answers it only to that
+     pair. The fixture stamps them the way the seed script does. */
+  const store = memKV(new Map([[DECISIONS_KEY, JSON.stringify(DECISIONS.map((row) => ({ ...row, tenant: 'tenant-a', clinician: 'doctor-reviewer' })))]]));
   const accounts = memKV();
   const env = {
     HOMZ_MODE: 'clinic', HOMZ_PILOT_MODE: 'synthetic-only', HOMZ_PILOT_ORIGIN: O,
