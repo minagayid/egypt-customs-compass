@@ -182,12 +182,11 @@ const FALLBACK = {
     meshBody: '上方记录仍然完整可读，网格文件可单独打开。',
   },
 };
+const lang = (document.documentElement.lang || 'en').toLowerCase();
+const t = COPY[lang] || COPY.en;
 const fallback = FALLBACK[lang] || FALLBACK.en;
 // A way to see the fallback on a device that does have WebGL: append ?nogl=1.
 const FORCE_FALLBACK = /[?&]nogl=1(?:&|$)/.test(location.search);
-
-const lang = (document.documentElement.lang || 'en').toLowerCase();
-const t = COPY[lang] || COPY.en;
 
 let indexPromise = null;
 let teethPromise = null;
