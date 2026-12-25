@@ -1,0 +1,170 @@
+{
+ "schema": "cad.library-registry.v1",
+ "version": 1,
+ "application": "prosthetics",
+ "reviewed": "2026-12-25",
+ "notes": [
+ "Same schema as the dental registry (cad.library-registry.v1) so a page can read both without a special case. This file is additive: the dental registry is untouched.",
+ "kind separates measured anatomy from parametric models. They carry different confidence and different licensing obligations and must not be shown as the same class of asset.",
+ "No asset here is a medical device, a patient fit or a clinical claim.",
+ "Population is named on every parametric asset. An asset built on one population is not a norm for another."
+ ],
+ "assets": [
+ {
+ "id": "bodyparts3d-head-4-0",
+ "title": "BodyParts3D head and facial skeleton",
+ "kind": "anatomy-reference",
+ "status": "educational-reference-only",
+ "sourceUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+ "revision": "BodyParts3D 4.0, IS-A / PART-OF tree, 99% polygon reduction",
+ "format": "obj",
+ "license": "CC BY 4.0 International",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "attribution": "BodyParts3D, (c) The Database Center for Life Science (DBCLS), licensed under CC BY 4.0 International.",
+ "modifications": "None. The publisher's own meshes, unpacked from the published archives with their filenames and OBJ headers intact.",
+ "coverage": {
+ "structures": 33
+ },
+ "units": "mm",
+ "notes": "Facial skeleton plus external ear and eyeball chambers. The external ear mesh holds BOTH ears in one part (two components); split before use as a single ear. Two keyword matches were cerebral arteries and were excluded.",
+ "evidenceUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+ "download": {
+ "url": "https://huggingface.co/datasets/minagayid/atlas-medical-data/tree/main/prosthetics/bodyparts3d/head",
+ "entryPoint": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/head/manifest.json",
+ "layout": "one OBJ per part plus manifest.json"
+ },
+ "manifest": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/head/manifest.json",
+ "licenceFile": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/head/LICENCE.txt"
+ },
+ {
+ "id": "bodyparts3d-neck-4-0",
+ "title": "BodyParts3D neck",
+ "kind": "anatomy-reference",
+ "status": "educational-reference-only",
+ "sourceUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+ "revision": "BodyParts3D 4.0, IS-A / PART-OF tree, 99% polygon reduction",
+ "format": "obj",
+ "license": "CC BY 4.0 International",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "attribution": "BodyParts3D, (c) The Database Center for Life Science (DBCLS), licensed under CC BY 4.0 International.",
+ "modifications": "None. The publisher's own meshes, unpacked from the published archives with their filenames and OBJ headers intact.",
+ "coverage": {
+ "structures": 26
+ },
+ "units": "mm",
+ "notes": "Cervical spine C1 to C7 with discs, hyoid, thyroid and cricoid cartilage, epiglottis, trachea, tongue, lip, platysma and sternocleidomastoid. Two duplicate source entries kept once; dropped ids are in the manifest.",
+ "evidenceUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+ "download": {
+ "url": "https://huggingface.co/datasets/minagayid/atlas-medical-data/tree/main/prosthetics/bodyparts3d/neck",
+ "entryPoint": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/neck/manifest.json",
+ "layout": "one OBJ per part plus manifest.json"
+ },
+ "manifest": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/neck/manifest.json",
+ "licenceFile": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/neck/LICENCE.txt"
+ },
+ {
+ "id": "bodyparts3d-head-surface-4-0",
+ "title": "BodyParts3D skin surface and detailed eye",
+ "kind": "anatomy-reference",
+ "status": "educational-reference-only",
+ "sourceUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+ "revision": "BodyParts3D 4.0, IS-A / PART-OF tree, 99% polygon reduction",
+ "format": "obj",
+ "license": "CC BY 4.0 International",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "attribution": "BodyParts3D, (c) The Database Center for Life Science (DBCLS), licensed under CC BY 4.0 International.",
+ "modifications": "None. The publisher's own meshes, unpacked from the published archives with their filenames and OBJ headers intact.",
+ "coverage": {
+ "structures": 16
+ },
+ "units": "mm",
+ "notes": "Whole-body skin surface (not a face; cropping to the face is our derivative) plus cornea, iris, lens, sclera, suspensory ligament, anterior chamber and the four tarsal plates.",
+ "evidenceUrl": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+ "download": {
+ "url": "https://huggingface.co/datasets/minagayid/atlas-medical-data/tree/main/prosthetics/bodyparts3d/head_surface",
+ "entryPoint": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/head_surface/manifest.json",
+ "layout": "one OBJ per part plus manifest.json"
+ },
+ "manifest": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/head_surface/manifest.json",
+ "licenceFile": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/bodyparts3d/head_surface/LICENCE.txt"
+ },
+ {
+ "id": "parametric-ear-egyptian",
+ "title": "Parametric auricle, Egyptian adult means",
+ "kind": "parametric-model",
+ "status": "educational-reference-only",
+ "sourceUrl": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/ear/README.md",
+ "revision": "1.0.0, 25 Dec 2026",
+ "format": "obj",
+ "license": "CC BY 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "attribution": "Generated by Atlas Workbench from published anthropometric measurements. Measurements are facts from the papers cited on the asset card.",
+ "modifications": "Generated geometry, not derived from any third-party mesh.",
+ "coverage": {
+ "population": "Upper Egypt, n=200"
+ },
+ "units": "mm",
+ "notes": "Built from Upper Egypt means: male 65.41 mm length and 36.76 mm width (n=120), female 63.00 and 36.01 (n=80). Protrusion, concha depth, rim thickness and outline profile are named engineering choices on the card. Korean assets sit beside these as separate files; widths are not comparable across the two studies because the definitions differ.",
+ "evidenceUrl": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/ear/README.md",
+ "download": {
+ "url": "https://huggingface.co/datasets/minagayid/atlas-medical-data/tree/main/prosthetics/parametric/ear",
+ "entryPoint": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/ear/README.md",
+ "layout": "one OBJ per variant plus make_*.py and README.md"
+ }
+ },
+ {
+ "id": "parametric-eye-globe",
+ "title": "Parametric eye, globe and scleral shell",
+ "kind": "parametric-model",
+ "status": "educational-reference-only",
+ "sourceUrl": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/eye/README.md",
+ "revision": "1.0.0, 25 Dec 2026",
+ "format": "obj",
+ "license": "CC BY 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "attribution": "Generated by Atlas Workbench from published anthropometric measurements. Measurements are facts from the papers cited on the asset card.",
+ "modifications": "Generated geometry, not derived from any third-party mesh.",
+ "coverage": {
+ "population": "published adult globe series"
+ },
+ "units": "mm",
+ "notes": "Globe 24.2 x 23.7 x 23.4 mm from Bekerman et al. 2014 (250 adults, 500 eyes), plus a scleral shell with a 1.5 mm wall and a corneal opening. Corneal diameter, corneal radius, wall and opening are engineering choices. No optics modelled.",
+ "evidenceUrl": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/eye/README.md",
+ "download": {
+ "url": "https://huggingface.co/datasets/minagayid/atlas-medical-data/tree/main/prosthetics/parametric/eye",
+ "entryPoint": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/eye/README.md",
+ "layout": "one OBJ per variant plus make_*.py and README.md"
+ }
+ },
+ {
+ "id": "parametric-nose-egyptian",
+ "title": "Parametric nose, Egyptian adult means",
+ "kind": "parametric-model",
+ "status": "educational-reference-only",
+ "sourceUrl": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/nose/README.md",
+ "revision": "1.0.0, 25 Dec 2026",
+ "format": "obj",
+ "license": "CC BY 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+ "attribution": "Generated by Atlas Workbench from published anthropometric measurements. Measurements are facts from the papers cited on the asset card.",
+ "modifications": "Generated geometry, not derived from any third-party mesh.",
+ "coverage": {
+ "population": "Egypt, n=60 (30 per sex)"
+ },
+ "units": "mm",
+ "notes": "Egyptian male 57.21 mm total nasal height, 51.05 length, 35.66 tip projection (n=30); female 52.24, 47.05, 32.60. The Saudi asset is kept as a separate file because the landmarks differ (TNH versus STN-Sn) and must not be averaged. Alar width is an engineering choice.",
+ "evidenceUrl": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/nose/README.md",
+ "download": {
+ "url": "https://huggingface.co/datasets/minagayid/atlas-medical-data/tree/main/prosthetics/parametric/nose",
+ "entryPoint": "https://huggingface.co/datasets/minagayid/atlas-medical-data/resolve/main/prosthetics/parametric/nose/README.md",
+ "layout": "one OBJ per variant plus make_*.py and README.md"
+ }
+ }
+ ],
+ "kinds": {
+ "anatomy-reference": "Measured anatomy from a published source, redistributed as the publisher's own meshes. Confidence is the source's. Licence obligations travel with the meshes.",
+ "parametric-model": "Geometry generated from published measurements by a script in this repository. Not a scan, not a fit to any person. Confidence is the measurement source's, plus our modelling choices, which are named on the asset card.",
+ "research-software": "Code, not geometry. Used by the dental registry; no asset here carries it.",
+ "_rule": "kind is a closed vocabulary. A consumer must reject a value it does not know, loudly, rather than accepting it. An open vocabulary is not a schema."
+ }
+}

@@ -1,5 +1,7 @@
-# incisor — FDI 11, right upper central secondary incisor tooth
-# BodyParts3D 4.0, CC BY-SA 2.1 JP, via the dental-anatomy-library v0.6.6
+# Upper right central incisor, tooth-11, BodyParts3D 4.0, CC BY 4.0
+# BodyParts3D 4.0, © The Database Center for Life Science, CC BY 4.0
+# https://creativecommons.org/licenses/by/4.0/  (licence page https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
+# Adapted: copied unchanged apart from a recentring of coordinates; not a scan, not to scale in the viewer.
 v -9.6795 -179.5421 1455.8001
 v -9.6386 -179.5311 1455.3499
 v -9.6136 -179.2009 1455.8701

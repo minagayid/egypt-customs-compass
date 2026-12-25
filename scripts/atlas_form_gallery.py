@@ -53,13 +53,13 @@ SCALE_NOTE = {
 }
 
 SOURCES = (
-    ('skull', 'BodyParts3D model via Wikimedia Commons · CC BY-SA 2.1 JP', 'https://commons.wikimedia.org/wiki/File:BodyParts3D_Skull.stl', .32, -.18),
-    ('tibia', 'BodyParts3D FMA24477 · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .5, -.13),
-    ('molar', 'BodyParts3D FMA55698 · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .3, -.17),
-    ('tooth-incisor', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .34, -.22),
-    ('tooth-canine', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .3, -.26),
-    ('tooth-maxillary-molar', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .26, -.3),
-    ('tooth-mandibular-molar', 'Denta Lab tooth library · BodyParts3D · CC BY-SA 2.1 JP', 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl', .26, -.3),
+    ('skull', '22 skull bones assembled from the library · BodyParts3D 4.0 · CC BY 4.0', 'https://atlasworkbench.pages.dev/assets/anatomy/library/', .32, -.18),
+    ('tibia', 'Right tibia, skel-right-tibia · BodyParts3D 4.0 · CC BY 4.0', 'https://atlasworkbench.pages.dev/assets/anatomy/library/', .5, -.13),
+    ('molar', 'Upper right first molar, tooth-16 · BodyParts3D 4.0 · CC BY 4.0', 'https://atlasworkbench.pages.dev/assets/anatomy/library/', .3, -.17),
+    ('tooth-incisor', 'Upper right central incisor, tooth-11 · BodyParts3D 4.0 · CC BY 4.0', 'https://atlasworkbench.pages.dev/assets/anatomy/library/', .34, -.22),
+    ('tooth-canine', 'Upper right canine, tooth-13 · BodyParts3D 4.0 · CC BY 4.0', 'https://atlasworkbench.pages.dev/assets/anatomy/library/', .3, -.26),
+    ('tooth-maxillary-molar', 'Upper left first molar, tooth-26 · BodyParts3D 4.0 · CC BY 4.0', 'https://atlasworkbench.pages.dev/assets/anatomy/library/', .26, -.3),
+    ('tooth-mandibular-molar', 'Lower left first molar, tooth-36 · BodyParts3D 4.0 · CC BY 4.0', 'https://atlasworkbench.pages.dev/assets/anatomy/library/', .26, -.3),
 )
 
 def gallery(lang, version, inspector=True, skip=()):
@@ -115,10 +115,9 @@ def library_panel(lang, default_region=''):
     title, lede = (escape(x) for x in LIBRARY_COPY[lang])
     # The licensor's sentence, verbatim and untranslated, wherever the geometry appears: these
     # meshes are CC BY 4.0 from the LSDB archive, and attribution is the whole of the obligation.
-    # It is not the Wikimedia Commons copy the sample gallery above credits under CC BY-SA 2.1 JP;
-    # those are seven separate files served from /assets/anatomy/, and this panel serves
-    # /assets/anatomy/library/mesh/. Two different licences on one page is only honest if each
-    # file carries the one it actually has.
+    # The sample gallery above used to serve Commons and mirror copies under CC BY-SA 2.1 JP;
+    # on 25 December those seven samples were rebuilt from this library's own CC BY 4.0 meshes,
+    # so every mesh on the page now carries the same licence and the same attribution.
     credit = ('BodyParts3D, © The Database Center for Life Science licensed under '
               'CC Attribution 4.0 International. Coccyx mesh: Oregon State University | '
               'Ecampus, CC BY 4.0.')
