@@ -1,11 +1,15 @@
-"""Honest public landing copy. No case form or clinical promises on this route."""
+"""Honest public landing copy. No case form or clinical promises on this route.
+
+The page says what it does rather than what it is: it keeps no record, and it says that plainly.
+It used to call itself a research demonstration, which framed a live tool as a trial.
+"""
 PUBLIC_DEMO = {
-    'en': ('Research demo', 'Try the demo with a fictional example. Do not enter real patient details or upload real patient images. The public demo does not keep cases for clinician review.', 'The demo uses sample data. The linked service shows its own privacy notice before submission.'),
-    'ar': ('عرض تجريبي للأبحاث', 'جرّب العرض بمثال وهمي. ما تدخلش بيانات مرضى حقيقية أو ترفع صورهم. العرض العام مش بيحتفظ بحالات عشان دكتور يراجعها.', 'العرض بيستخدم بيانات تجريبية. الخدمة في الصفحة التالية بتوضح طريقة التعامل مع البيانات قبل الإرسال.'),
-    'es': ('Demostración de investigación', 'Prueba la demostración con un ejemplo ficticio. No introduzcas datos de pacientes reales ni subas sus imágenes. La demostración pública no conserva casos para revisión clínica.', 'La demostración usa datos de ejemplo. El servicio enlazado muestra su aviso de privacidad antes del envío.'),
-    'de': ('Forschungsdemo', 'Teste die Demo mit einem fiktiven Beispiel. Gib keine echten Patientendaten ein und lade keine echten Patientenbilder hoch. Die öffentliche Demo speichert keine Fälle für die klinische Prüfung.', 'Die Demo verwendet Beispieldaten. Der verlinkte Dienst zeigt seinen Datenschutzhinweis vor dem Absenden.'),
-    'fr': ('Démonstration de recherche', 'Essayez la démonstration avec un cas fictif. Ne saisissez pas de données de vrais patients et ne téléversez pas leurs images. La démonstration publique ne conserve aucun dossier pour revue clinique.', 'La démonstration utilise des données d’exemple. Le service lié affiche son avis de confidentialité avant l’envoi.'),
-    'ru': ('Исследовательская демонстрация', 'Попробуйте демонстрацию на вымышленном примере. Не вводите данные реальных пациентов и не загружайте их снимки. Публичная демонстрация не сохраняет случаи для клинической проверки.', 'Демонстрация использует данные примеров. Связанный сервис показывает уведомление о конфиденциальности перед отправкой.'),
-    'hi': ('शोध डेमो', 'डेमो को किसी काल्पनिक उदाहरण से आज़माएँ। वास्तविक मरीज़ों की जानकारी या तस्वीरें न दें। सार्वजनिक डेमो चिकित्सकीय समीक्षा के लिए केस सहेजता नहीं है।', 'डेमो में उदाहरण के डेटा का इस्तेमाल होता है। लिंक की गई सेवा जानकारी भेजने से पहले गोपनीयता सूचना दिखाती है।'),
-    'zh-hans': ('研究演示', '请仅使用虚构示例体验。不要输入真实患者信息或上传患者影像。公开演示不会保留病例供临床审核。', '演示使用示例数据。链接服务会在提交前显示隐私提示。'),
+    'en': ('Symptom search', 'Search a fictional example. Do not enter real patient details or upload real patient images. This search keeps no record: nothing you type here is stored.', 'The examples are fictional. The linked service shows its own privacy notice before submission.'),
+    'ar': ('بحث الأعراض', 'ابحث بمثال وهمي. ما تدخلش بيانات مرضى حقيقية أو ترفع صورهم. البحث ده مش بيحتفظ بأي سجل: اللي بتكتبه هنا مش بيتخزن.', 'الأمثلة وهمية. الخدمة اللي في الصفحة الجاية بتوضح طريقة التعامل مع البيانات قبل الإرسال.'),
+    'es': ('Búsqueda de síntomas', 'Busca con un ejemplo ficticio. No introduzcas datos de pacientes reales ni subas sus imágenes. Esta búsqueda no guarda ningún registro: nada de lo que escribes aquí se almacena.', 'Los ejemplos son ficticios. El servicio enlazado muestra su propio aviso de privacidad antes del envío.'),
+    'de': ('Symptomsuche', 'Suche mit einem fiktiven Beispiel. Gib keine echten Patientendaten ein und lade keine echten Patientenbilder hoch. Diese Suche speichert nichts: Was Sie hier eingeben, wird nicht gespeichert.', 'Die Beispiele sind fiktiv. Der verlinkte Dienst zeigt vor dem Absenden seinen eigenen Datenschutzhinweis.'),
+    'fr': ('Recherche de symptômes', 'Cherchez avec un cas fictif. Ne saisissez pas de données de vrais patients et ne téléversez pas leurs images. Cette recherche ne conserve aucun dossier : rien de ce que vous saisissez ici n’est enregistré.', 'Les exemples sont fictifs. Le service lié affiche son propre avis de confidentialité avant l’envoi.'),
+    'ru': ('Поиск по симптомам', 'Ищите по вымышленному примеру. Не вводите данные реальных пациентов и не загружайте их снимки. Этот поиск не ведёт записей: то, что вы здесь вводите, не сохраняется.', 'Примеры вымышленные. Связанный сервис показывает своё уведомление о конфиденциальности перед отправкой.'),
+    'hi': ('लक्षण खोज', 'किसी काल्पनिक उदाहरण से खोजें। वास्तविक मरीज़ों की जानकारी या तस्वीरें न दें। यह खोज कोई रिकॉर्ड नहीं रखती: यहाँ लिखा कुछ भी संग्रहीत नहीं होता।', 'उदाहरण काल्पनिक हैं। लिंक की गई सेवा जानकारी भेजने से पहले अपनी गोपनीयता सूचना दिखाती है।'),
+    'zh-hans': ('症状检索', '请用虚构示例进行检索。不要输入真实患者信息或上传患者影像。本检索不保留任何记录：你在此输入的内容不会被存储。', '示例均为虚构。链接服务会在提交前显示其隐私提示。'),
 }

@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 5b3be04 | atlas | f26da2cc80 | atlas-google-intent-cookie-a0a19f1a.patch | accounts: the redirect carries a one-use intent cookie, because Google matches the address as a string |
+| 1c9b324 | homzdoctor | dd33b2835b | homzdoctor-french-chrome-and-search-v2.patch-df50dd3d.gz | atlas: the signed-in chip speaks the page's language, and a page that keeps nothing says that instead of calling itself a demonstration |
+| 9cde72f | atlas | f26da2cc80 | atlas-google-intent-cookie-a0a19f1a.patch | accounts: the redirect carries a one-use intent cookie, because Google matches the address as a string |
 | 1b66171 | dentaloop | 21a6c9ebfb | dentaloop-queue-public.patch-2bb2c5b4.gz | dentaloop: the queue stops accusing a visitor of something they have not done |
 | a79ee64 | atlas | f3e5354c73 | atlas-account-connect-and-refusal-e578a665.patch | accounts: the connect card is shown, and a refusal is a door rather than a dead end |
 | feb7e9c | atlas | b0d68a52d8 | auth-floor-twelve.patch-48915df4.gz | accounts: the server's password floor is twelve, and the reset message reads the constant |

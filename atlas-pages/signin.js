@@ -12,7 +12,14 @@
    * offers "Sign in" tells a person two different things, and the header is what they read
    * first. Signed in, the chip is the way back to the account, not an invitation to sign in. */
   var lang = (document.documentElement.lang || 'en').toLowerCase();
-  var signedInLabel = lang.indexOf('ar') === 0 ? 'حسابك' : 'Your account';
+  /* The label is read from the page's own language. It was Arabic or English and nothing else, so
+     a French reader signed in to a French page was offered "Your account" beside a French nav. */
+  var ACCOUNT_LABEL = {
+    en: 'Your account', ar: 'حسابك', es: 'Tu cuenta', de: 'Ihr Konto',
+    fr: 'Votre compte', ru: 'Ваш аккаунт', hi: 'आपका खाता', 'zh-hans': '你的账户',
+  };
+  var code = lang.indexOf('zh') === 0 ? 'zh-hans' : lang.split('-')[0];
+  var signedInLabel = ACCOUNT_LABEL[code] || ACCOUNT_LABEL.en;
   read('/api/auth/me?tenant=' + encodeURIComponent(tenant)).then(function (me) {
     if (!me || me.signed_in !== true) return;
     chip.textContent = signedInLabel;
