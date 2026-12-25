@@ -64,6 +64,34 @@
     'zh-hans': { head: '请立即寻求急救',
           body: '拨打您所在地区的急救电话，或前往最近的急诊科。如果您不知道号码，请身边的人帮忙拨打。不要等待本页面的回复。' },
   };
+  /* The standing safety line. It shows for every reader in every language, whether or not a
+     flag was raised, because a line that only appears when the page is confident disappears
+     exactly when the page is wrong. It carries no phone number for the same reason as the
+     emergency line: the page does not know the country. */
+  const STANDING_HELP = {
+    en: 'If anything here worries you, get help now: call your local emergency number, or go to the nearest emergency department.',
+    ar: 'لو في حاجة هنا مقلقاك، اطلب مساعدة دلوقتي: اتصل برقم الطوارئ في بلدك، أو روح أقرب قسم طوارئ.',
+    fr: "Si quelque chose ici vous inquiète, faites-vous aider maintenant : appelez le numéro d'urgence de votre pays, ou rendez-vous aux urgences les plus proches.",
+    es: 'Si algo de esto le preocupa, busque ayuda ahora: llame al número de emergencias de su país o vaya a la sala de urgencias más cercana.',
+    de: 'Wenn Ihnen hier etwas Sorgen macht, holen Sie sich jetzt Hilfe: Rufen Sie die Notrufnummer Ihres Landes an oder gehen Sie in die nächste Notaufnahme.',
+    ru: 'Если что-то здесь вас беспокоит, получите помощь сейчас: позвоните по номеру экстренных служб вашей страны или обратитесь в ближайшее отделение неотложной помощи.',
+    hi: 'अगर यहाँ कुछ भी आपको चिंता में डालता है, तो अभी मदद लें: अपने देश का आपातकालीन नंबर मिलाएँ, या नज़दीकी आपातकालीन विभाग जाएँ।',
+    'zh-hans': '如果这里有任何让您担心的情况，请立即求助：拨打您所在地区的急救电话，或前往最近的急诊科。',
+  };
+  const standingHelp = function (langCode) {
+    return '<p class="hd-standing-help" data-standing-help="1">'
+      + (STANDING_HELP[langCode] || STANDING_HELP.en) + '</p>';
+  };
+
+  /* Whether the fixed warning screen could read these words. It reads English and Arabic only,
+     so a sentence in another language was not checked - and the page must say that rather than
+     "no pattern matched", which reads as reassurance the page cannot give. */
+  const ENGLISH_WORDS = /(^|\s)(the|my|and|for|with|pain|hurts|hurting|days|day|is|it|has|have|after|when|since|left|right|chest|fever|swollen|swelling|bleeding|vomit|dizzy|cough|rash|tired|breath)(\s|$)/i;
+  const screened = function (langCode, text) {
+    if (/[\u0600-\u06FF]/.test(text)) return true;
+    if (langCode === 'en' || langCode === 'ar') return true;
+    return ENGLISH_WORDS.test(text);
+  };
   const emergencyHelp = function (langCode, record) {
     const level = (record && ((record.triage && record.triage.level)
       || (record.disposition && record.disposition.level))) || '';
@@ -174,11 +202,14 @@
       // A demonstration case has no id and no token, so the clinical check cannot run
       // on it; the card says that instead of offering a button that cannot.
       const line = inEnglish ? '<p class="sub" data-homz-language-note>' + inEnglish + '</p>' : '';
-      out.innerHTML = emergencyHelp(lang, data.case) + line + renderCase(data.case, {
-        patient: true,
-        canAssess: Boolean(data.id && data.token),
-        aiConfigured: false,
-      });
+      const couldScreen = screened(lang, story);
+      out.innerHTML = emergencyHelp(lang, data.case) + standingHelp(lang) + line
+        + renderCase(data.case, {
+          patient: true,
+          canAssess: Boolean(data.id && data.token),
+          aiConfigured: false,
+          screened: couldScreen,
+        });
       out.hidden = false;
       if (note) note.hidden = true;
       say(data.notice || (ar ? 'الحالة جاهزة تحت.' : 'The case is below.'));

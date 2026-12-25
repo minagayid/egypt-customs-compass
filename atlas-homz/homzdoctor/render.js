@@ -59,6 +59,12 @@ const T = {
     lAppointment: 'Appointment', lStory: 'In their words', noAppointment: 'No appointment given',
     triageEmergency: 'This was flagged as an emergency', triageUrgent: 'This was flagged as needing care today',
     triageNone: 'No warning pattern was found in the words typed', triageRoutine: 'No warning pattern matched',
+    // A third state. The screen reads English and Arabic only, so words in another language
+    // were not checked, and saying "no pattern matched" about them is the page reassuring
+    // somebody in a language it cannot read.
+    triageNotScreened: 'Not screened: this check reads English and Arabic only',
+    triagePatternsNotScreened: 'Not checked: these words are not in a language this check reads',
+    notScreenedNote: 'The warning check on this page reads English and Arabic only. Your words were not in either, so they were not checked for warning signs - which is not the same as finding none. If anything here worries you, get help now.',
     triageCaveat: 'The check reads the words against a fixed list of warning patterns in Arabic and English. It is a prompt to seek care, not a diagnosis, it cannot catch everything, and a case with no flag is not a case that is safe.',
     lScreened: 'Screened at', lPatterns: 'Patterns matched',
     secAssessment: 'Clinical check', secDifferential: 'What a clinician will consider',
@@ -233,6 +239,9 @@ const T = {
     lAppointment: 'الموعد', lStory: 'بكلامه', noAppointment: 'مفيش موعد مكتوب',
     triageEmergency: 'اتحط عليه علامة طارئ', triageUrgent: 'اتحط عليه علامة محتاج رعاية النهاردة',
     triageNone: 'مفيش كلمة إنذار اتلقت في الكلام المكتوب', triageRoutine: 'مفيش نمط إنذار اتطابق',
+    triageNotScreened: 'ما اتفحصتش: الفحص ده بيقرا إنجليزي وعربي بس',
+    triagePatternsNotScreened: 'ما اتفحصش: الكلام ده مش باللغة اللي الفحص بيقراها',
+    notScreenedNote: 'فحص الإنذار على الصفحة دي بيقرا إنجليزي وعربي بس. كلامك مش بأي منهم، فما اتفحصش لكلمات إنذار - وده مش معناه إن مفيش. لو في حاجة هنا مقلقاك، اطلب مساعدة دلوقتي.',
     triageCaveat: 'الفحص بيدوّر على كلمات معيّنة في قايمة ثابتة بالعربي والإنجليزي. ده تنبيه إنك تدور على رعاية، مش تشخيص، ومش بيمسك كل حاجة، والحالة اللي من غير تنبيه مش معناها إنها سليمة.',
     lScreened: 'اتفحصت', lPatterns: 'كلمات اتلقت',
     secAssessment: 'الفحص السريري', secDifferential: 'اللي الدكتور هيفكر فيه',
@@ -925,6 +934,11 @@ export function renderCase(record, options = {}) {
   }
 
   if (record.triage) {
+    // Three states, not two: a pattern matched, no pattern matched, and not screened because
+    // the words were in a language the fixed list does not read. The third state exists because
+    // a French sentence describing chest pain was shown "No warning pattern matched", which is
+    // the page reassuring somebody in a language it cannot read.
+    const screened = options.screened !== false;
     const matched = listedPatterns(record.triage.matches || []);
     // The level the page actually acts on, so this card cannot say "needs care
     // today" under a banner that says emergency.
@@ -934,13 +948,14 @@ export function renderCase(record, options = {}) {
     const decided = record.disposition || disposition(record.intake || {}, record.triage);
     const disagreed = assessed && assessed !== record.triage.level && record.triage.level === 'routine';
     out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secTriage'))}</h2>
-    <span class="hd-flag" data-flag="${record.triage.level === 'emergency' ? 'high' : record.triage.level === 'urgent' ? 'unknown' : 'normal'}">${esc(t('triage' + (record.triage.level || 'none').charAt(0).toUpperCase() + (record.triage.level || 'none').slice(1)))}</span></div>
+    <span class="hd-flag" data-flag="${screened ? (record.triage.level === 'emergency' ? 'high' : record.triage.level === 'urgent' ? 'unknown' : 'normal') : 'unknown'}" data-screened="${screened ? 'yes' : 'no'}">${esc(screened ? t('triage' + (record.triage.level || 'none').charAt(0).toUpperCase() + (record.triage.level || 'none').slice(1)) : t('triageNotScreened'))}</span></div>
     <dl class="kv hd-kv">${rows([
       [t('lScreened'), esc(when(record.triage.screened_at))],
-      [t('lPatterns'), esc(matched.length ? matched.join(' · ') : t('triageNone'))],
+      [t('lPatterns'), esc(!screened ? t('triagePatternsNotScreened') : matched.length ? matched.join(' · ') : t('triageNone'))],
       decided ? [t('lDisposition'), esc(lang === 'ar' ? decided.reason.ar : decided.reason.en)] : null,
       disagreed ? [t('secAssessment'), esc(t('sevClass.' + assessed))] : null,
     ])}</dl>
+    ${!screened ? `<p class="sub" data-not-screened="1">${esc(t('notScreenedNote'))}</p>` : ''}
     ${decided ? `<p class="sub" data-disposition="${esc(decided.code)}">${esc(dispositionCaveat(decided.level, lang))}</p>` : ''}
     ${modelAheadOfScreen(record, assessed, decided)}</section>`);
   }

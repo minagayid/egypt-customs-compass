@@ -62,7 +62,47 @@ test('a disposition that says emergency is enough, with no triage record on the 
   assert.match(html, /data-emergency-help="1"/, 'a disposition-only emergency must still get the help line');
 });
 
-test('the help line is rendered before the case, not after it', () => {
-  assert.match(JS, /out\.innerHTML = emergencyHelp\(lang, data\.case\) \+ line \+ renderCase\(/,
-    'the help line must lead the answer, or the person reads the case before they read what to do');
+test('the help lines are rendered before the case, not after it', () => {
+  // The emergency line first, then the standing line that shows for everybody, then the case.
+  assert.match(JS, /emergencyHelp\(lang, data\.case\) \+ standingHelp\(lang\) \+ line/,
+    'the help lines must lead the answer, or the person reads the case before they read what to do');
+  assert.match(JS, /\+ line\n\s+\+ renderCase\(data\.case, \{/, 'the case must come after both lines');
+});
+
+/* Mina, 14:13: the page must not reassure in a language it cannot read. Three states, not two,
+   and the safety line shows for everybody rather than only when the page is confident. */
+const pageHelpers = (() => {
+  const start = JS.indexOf('const STANDING_HELP');
+  const end = JS.indexOf('const emergencyHelp');
+  assert.ok(start !== -1 && end > start, 'the standing help block is not in the landing page');
+  return new Function(JS.slice(start, end) + '\nreturn { STANDING_HELP: STANDING_HELP, standingHelp: standingHelp, screened: screened };')();
+})();
+
+test('the standing safety line is there for every reader, in every language, with no phone number', () => {
+  for (const lang of LANGS) {
+    const html = pageHelpers.standingHelp(lang);
+    assert.match(html, /data-standing-help="1"/, lang + ': no standing help line');
+    const text = pageHelpers.STANDING_HELP[lang];
+    assert.ok(text && text.length > 30, lang + ': the standing line is missing or a stub');
+    assert.doesNotMatch(text, /[0-9٠-٩۰-۹]/, lang + ': a digit is a number this page cannot know is right');
+  }
+  assert.equal(new Set(LANGS.map((l) => pageHelpers.STANDING_HELP[l])).size, LANGS.length,
+    'two languages share one standing line: one of them was not written');
+});
+
+test('a sentence the screen cannot read is not screened, and the page knows it', () => {
+  const french = 'Douleur thoracique en montant les escaliers depuis trois jours, et elle irradie vers mon bras gauche.';
+  assert.equal(pageHelpers.screened('fr', french), false, 'a French sentence must not be called screened');
+  assert.equal(pageHelpers.screened('de', 'Brustschmerz seit drei Tagen, und es zieht in den linken Arm.'), false, 'German');
+  assert.equal(pageHelpers.screened('en', 'Chest pain when I climb the stairs'), true, 'English is screened');
+  assert.equal(pageHelpers.screened('ar', 'وجع في صدري من تلات أيام'), true, 'Arabic script is screened');
+  assert.equal(pageHelpers.screened('fr', 'chest pain for three days'), true, 'English words on another page are still screened');
+});
+
+test('the not-screened state is passed to the renderer, and the renderer has a third state', () => {
+  assert.match(JS, /screened: couldScreen/, 'the page must tell the renderer whether it could screen');
+  const render = readFileSync(new URL('../atlas-homz/homzdoctor/render.js', import.meta.url), 'utf8');
+  assert.match(render, /options\.screened !== false/, 'the renderer must honour the not-screened state');
+  assert.match(render, /triageNotScreened/, 'the card must have a label for it');
+  assert.match(render, /data-not-screened/, 'the card must say it in a sentence, not only a label');
 });
