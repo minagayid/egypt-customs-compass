@@ -21,6 +21,8 @@ test('every metric key is labelled in every locale', () => {
       assert.notEqual(label, key, `${locale} still shows the raw key ${key}`);
     }
     assert.equal(typeof table.noGc, 'string', `${locale} has no GC-absent sentence`);
+    assert.equal(typeof table.pick, 'string', `${locale} has no words for the file button`);
+    assert.ok(table.pick.length > 0, `${locale} file button label is empty`);
     assert.equal(typeof table.molecules?.protein, 'string', `${locale} has no word for a protein molecule`);
     assert.ok(table.molecules.protein.length > 0, `${locale} protein word is empty`);
     assert.equal(table.cols.length, 8, `${locale} has ${table.cols.length} BLAST columns`);
