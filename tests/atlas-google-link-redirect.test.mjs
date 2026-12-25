@@ -3,6 +3,7 @@
 // The rule that matters here is not "it works": it is that the redirect path does not link
 // anything before the person has seen the address and pressed the button. A redirect that wrote
 // the link on its way through would be a connect nobody agreed to, and it would be invisible.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ function memKV() {
 }
 
 const configured = () => ({
-  ATLAS_ACCOUNTS_KV: memKV(),
+  ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(),
   ATLAS_GOOGLE_CLIENT_ID: '1234567890-abc.apps.googleusercontent.com',
   ATLAS_GOOGLE_FIREBASE_PROJECT: PROJECT,
   ATLAS_GOOGLE_FIREBASE_KEY: KEY,
@@ -167,7 +168,8 @@ test('confirming links the account, once, and the pending is spent', async () =>
   /* The subject lives in the per-project link, not on the account: a subject is scoped to a
      Firebase project, so a single field on the account could only ever be right for one site. */
   assert.equal(user.google_sub, undefined, 'the account carries no subject');
-  assert.equal(user.google_email, 'mina@example.com', 'the address it was joined with is recorded');
+  const row = e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT email FROM provider_links WHERE user_id = ?').get(user.id);
+  assert.equal(row.email, 'mina@example.com', 'the address it was joined with is on the link row');
   assert.ok(await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-google'), 'the per-project link is the record');
 
   const again = await confirm({ request: confirmRequest(cookie, pendingId), env: e });

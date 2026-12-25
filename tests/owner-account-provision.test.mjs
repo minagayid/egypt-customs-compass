@@ -1,3 +1,4 @@
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {provisionAccount, cloudflareKV} from '../scripts/account-create.mjs';
@@ -20,7 +21,7 @@ function fixture(failPrefix = null) {
 }
 
 test('owner-created account is discoverable by runtime email lookup, in one site only', async () => {
-  const kv = fixture(), env = {ATLAS_ACCOUNTS_KV:kv};
+  const kv = fixture(), env = {ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb()};
   const created = await provisionAccount(kv, sample, testPassword);
   assert.deepEqual(kv.writes.map(k => k.split(':')[0]), ['user','member','email']);
   const user = await findUserByEmail(env, 'reviewer@example.test');
@@ -36,7 +37,7 @@ test('an account with no password is written with no hash at all, and claims on 
   /* The claim rule reads an absent hash as "this account has no password". A hash of an empty
      password would be a real password and would refuse the claim, so the record must carry no
      hash field rather than an empty one. */
-  const kv = fixture(), env = {ATLAS_ACCOUNTS_KV:kv};
+  const kv = fixture(), env = {ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb()};
   const created = await provisionAccount(kv, {...sample, 'no-password':'true'}, undefined);
   const user = await findUserByEmail(env, 'reviewer@example.test');
   assert.equal(user.id, created.id);
@@ -64,7 +65,7 @@ test('interrupted member creation does not publish the email index', async () =>
   const kv=fixture('member:');
   await assert.rejects(provisionAccount(kv,sample,testPassword),/verify KV metadata/);
   assert.equal(kv.writes.length,1);
-  assert.equal(await findUserByEmail({ATLAS_ACCOUNTS_KV:kv},'reviewer@example.test'),null);
+  assert.equal(await findUserByEmail({ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb()},'reviewer@example.test'),null);
 });
 
 test('exact key listing distinguishes absence from incomplete or unauthorized storage', async () => {

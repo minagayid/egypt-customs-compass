@@ -3,6 +3,7 @@
 // The rule this proves: turning ownership on ADDS an account-scoped way to read and list a
 // case. It does not take the link away. A person holding a link they were sent yesterday sees
 // exactly what they saw yesterday.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { issueSession } from '../functions/api/auth/_lib.mjs';
@@ -28,7 +29,7 @@ function memKV() {
 async function fixture({ ownership = null } = {}) {
   const cases = memKV();
   const accounts = memKV();
-  const env = { HOMZ_MODE: 'clinic', HOMZ_KV: cases, ATLAS_ACCOUNTS_KV: accounts };
+  const env = { HOMZ_MODE: 'clinic', HOMZ_KV: cases, ATLAS_ACCOUNTS_KV: accounts, ATLAS_ACCOUNTS_DB: memDb() };
   if (ownership) env.HOMZ_CASE_OWNERSHIP = ownership;
 
   const makeAccount = async (email, id) => {

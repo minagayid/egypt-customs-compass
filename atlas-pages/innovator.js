@@ -1651,7 +1651,7 @@
     b.addEventListener('click', function () { q.value = b.getAttribute('data-q'); search(); });
   });
   copyBtn.addEventListener('click', function () {
-    window.atlasCopy(dossierText(), function () { say(dstatus, L('copy_done', 'Dossier copied.'), 'ok'); }, function () { say(dstatus, L('copyfail', 'Copy failed. Select the text and copy it by hand.'), 'error'); });
+    window.atlasCopy(dossierText(), function () { say(dstatus, L('copy', 'Dossier copied.'), 'ok'); }, function () { say(dstatus, L('copyfail', 'Copy failed. Select the text and copy it by hand.'), 'error'); });
   });
   emptyBtn.addEventListener('click', function () {
     dossier = []; dossierPatents = []; writeArr(DSTORE, dossier); writeArr(PSTORE, dossierPatents);
@@ -1766,7 +1766,7 @@
     a.href = URL.createObjectURL(blob); a.download = t.downloadname || 'atlas-innovator-dossier.txt';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-    say(dstatus, L('download_done', 'Dossier downloaded.'), 'ok');
+    say(dstatus, L('download', 'Dossier downloaded.'), 'ok');
   });
   if (logCopy) logCopy.addEventListener('click', function () {
     window.atlasCopy(logText(), function () { say(dstatus, L('logcopy', 'Log copied.'), 'ok'); }, function () { say(dstatus, L('copyfail', 'Copy failed.'), 'error'); });

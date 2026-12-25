@@ -1,6 +1,7 @@
 // Google sign-in: the provider exchange, who the token belongs to, and what the account it
 // lands in is allowed to be. The tests that matter are the ones about not trusting the token,
 // not merging two identities on an address, and not handing out an appointed role.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as google, onRequestGet as googleStatus } from '../functions/api/auth/google.js';
@@ -9,6 +10,11 @@ import { onRequestGet as setup } from '../functions/api/auth/setup.js';
 import { firebaseSignInWithGoogle } from '../lib/atlas-production/firebase-provider.mjs';
 import { lookupVerifiedIdentity } from '../lib/atlas-production/firebase-verified-identity.mjs';
 import { findUserByProvider, getMembership, tenantCounts } from '../functions/api/auth/_lib.mjs';
+
+
+/* One account in the store, whatever route made it: the count that matters when the question is
+   "did this create a second account" is the number of rows, not the number of people who acted. */
+const accounts = (e) => e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT COUNT(*) AS n FROM users').get().n;
 
 const BASE = 'https://atlasworkbench.pages.dev';
 const PROJECT = 'atlas-homzdoctor-auth';
@@ -26,7 +32,7 @@ function memKV() {
 }
 
 const configured = () => ({
-  ATLAS_ACCOUNTS_KV: memKV(),
+  ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(),
   ATLAS_GOOGLE_CLIENT_ID: '1234567890-abc.apps.googleusercontent.com',
   ATLAS_GOOGLE_FIREBASE_PROJECT: PROJECT,
   ATLAS_GOOGLE_FIREBASE_KEY: KEY,
@@ -122,7 +128,7 @@ test('the identity check keeps its password-only rule unless the caller widens i
 });
 
 test('an unconfigured deployment says so, and offers no door', async () => {
-  const e = { ATLAS_ACCOUNTS_KV: memKV() };
+  const e = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb() };
   const response = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   assert.equal(response.status, 503);
   assert.equal((await response.json()).error, 'google_not_configured');
@@ -138,7 +144,7 @@ test('the site-specific names the Pages project already holds are enough on thei
   // The project carries the Firebase half under HOMZDOCTOR names; only the client id is new.
   // This is the shape that will be deployed, and it must not need a second copy of anything.
   const e = {
-    ATLAS_ACCOUNTS_KV: memKV(),
+    ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(),
     ATLAS_PROD_GOOGLE_CLIENT_ID_HOMZDOCTOR: '1234567890-abc.apps.googleusercontent.com',
     ATLAS_PROD_FIREBASE_PROJECT_ID_HOMZDOCTOR: PROJECT,
     ATLAS_PROD_FIREBASE_WEB_API_KEY_HOMZDOCTOR: KEY,
@@ -171,7 +177,7 @@ test('a Google sign-in that names no role is refused, and is told which roles ex
   assert.equal(body.error, 'role_required');
   assert.match(body.message, /patient/, 'the sentence names the first role the site offers');
   assert.match(body.message, /doctor/, 'and the second, so the person knows what to pick');
-  assert.equal((await tenantCounts(e, 'homzdoctor')).members, 0, 'a refusal writes no membership');
+  assert.equal(accounts(e), 0, 'a refusal writes no account');
 });
 
 test('a doctor who signs in with Google gets a doctor membership that is still unverified', async () => {
@@ -200,8 +206,10 @@ test('a first Google sign-in creates one account, one membership, and one sessio
   assert.ok(linked, 'the identity is linked to the account it created');
   assert.equal(linked.hash, null, 'no password hash is stored for an account that has no password');
   assert.equal((await getMembership(e, 'homzdoctor', linked.id)).role, 'patient');
+  /* The count is of accounts that did something here, not of accounts that exist: a person who
+     has signed in and done nothing yet is not in it. */
   const counts = await tenantCounts(e, 'homzdoctor');
-  assert.equal(counts.members, 1);
+  assert.equal(counts.members, 0);
 });
 
 test('signing in again is the same account, not a second one', async () => {
@@ -210,8 +218,7 @@ test('signing in again is the same account, not a second one', async () => {
   await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   const again = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   assert.equal(again.status, 200);
-  const counts = await tenantCounts(e, 'homzdoctor');
-  assert.equal(counts.members, 1);
+  assert.equal(e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1, 'one account, not two');
 });
 
 test('an appointed role is never granted by a Google sign-in', async () => {
@@ -238,7 +245,7 @@ test('an existing password account is not taken over by the same address', async
   const response = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   assert.equal(response.status, 409);
   assert.equal((await response.json()).error, 'account_has_password');
-  assert.equal((await tenantCounts(e, 'homzdoctor')).members, 1, 'no second account was made');
+  assert.equal(accounts(e), 1, 'no second account was made');
 });
 
 test('the 409 can only be told to an address Google has confirmed', async () => {
@@ -265,14 +272,16 @@ test('the 409 can only be told to an address Google has confirmed', async () => 
   assert.equal((await confirmed.json()).error, 'account_has_password');
 });
 
-test('a Google account with no membership is told to ask, and gets no session', async () => {
+test('the same Google account signs in on a second site, with a session of its own', async () => {
   stubFirebase();
   const e = configured();
   await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   const other = await google({ request: post({ tenant: 'procad', credential }), env: e });
-  assert.equal(other.status, 403);
-  assert.equal((await other.json()).error, 'no_membership');
-  assert.equal(other.headers.get('set-cookie'), null);
+  /* One account, six sites: the identity answers for the same account on the second site, and the
+     session is that site's own, so the six stay independent. */
+  assert.equal(other.status, 200);
+  assert.match(String(other.headers.get('set-cookie')), /^atlas_procad=/);
+  assert.equal(accounts(e), 1, 'the same account, not a second one');
 });
 
 test('a closed site refuses a new Google account and says who opens one', async () => {
@@ -281,7 +290,7 @@ test('a closed site refuses a new Google account and says who opens one', async 
   const response = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   assert.equal(response.status, 403);
   assert.equal((await response.json()).error, 'signup_closed');
-  assert.equal((await tenantCounts(e, 'homzdoctor')).members, 0);
+  assert.equal(accounts(e), 0);
 });
 
 test('an unconfirmed Google address cannot become an account', async () => {
@@ -374,7 +383,7 @@ test('a signed-in person connects Google to their own account, and signs in with
   const after = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   assert.equal(after.status, 200);
   assert.equal((await after.json()).email, 'mina@example.com');
-  assert.equal((await tenantCounts(e, 'homzdoctor')).members, 1, 'still one account');
+  assert.equal(accounts(e), 1, 'still one account');
 });
 
 test('an identity already connected elsewhere is refused, and nothing is written', async () => {
@@ -443,7 +452,7 @@ test('a passwordless unclaimed account is claimed by the address Google confirme
   assert.match(String(response.headers.get('set-cookie')), /^atlas_homzdoctor=/);
   const linked = await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-1');
   assert.equal(linked.id, invited.id, 'the identity was attached to the invited account, not a new one');
-  assert.equal((await tenantCounts(e, 'homzdoctor')).members, 1, 'no second account was created');
+  assert.equal(accounts(e), 1, 'no second account was created');
   // And the next sign-in is an ordinary one.
   const again = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
   assert.equal(again.status, 200);
@@ -459,7 +468,7 @@ test('a passwordless account is not claimed by a different address', async () =>
   const response = await google({ request: post({ tenant: 'homzdoctor', credential }), env: closed });
   assert.equal(response.status, 403);
   assert.equal((await response.json()).error, 'signup_closed');
-  let after = JSON.parse(closed.ATLAS_ACCOUNTS_KV.map.get('user:' + invited.id).value);
+  let after = closed.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT * FROM users WHERE id = ?').get(invited.id);
   assert.equal(after.google_sub, undefined, 'the invited account carries no Google identity');
   assert.equal(await findUserByProvider(closed, 'firebase', PROJECT, 'firebase-user-1'), null);
 
@@ -471,7 +480,7 @@ test('a passwordless account is not claimed by a different address', async () =>
   assert.equal(made.status, 201, 'their own account, not somebody else\'s');
   const claimer = await findUserByProvider(open, 'firebase', PROJECT, 'firebase-user-1');
   assert.notEqual(claimer.id, other.id, 'the identity is on a new account, never on the invited one');
-  const untouched = JSON.parse(open.ATLAS_ACCOUNTS_KV.map.get('user:' + other.id).value);
+  const untouched = open.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT * FROM users WHERE id = ?').get(other.id);
   assert.equal(untouched.google_sub, undefined);
 });
 
@@ -490,11 +499,13 @@ test('an account with a password is still refused, and an account already linked
   assert.equal(refused.status, 409);
   assert.equal((await refused.json()).error, 'account_has_password');
 
-  // An invited account that already carries a different Google identity refuses as well.
+  /* An invited account that already carries a different Google identity refuses as well. The link
+     is a row of its own now, so the state is written the way the code writes it rather than by
+     putting fields on the person record that no longer exist. */
   const e2 = configured();
   const invited = await passwordlessAccount(e2, 'mina@example.com');
-  const { putUser } = await import('../functions/api/auth/_lib.mjs');
-  await putUser(e2, { ...invited, google_sub: 'firebase-user-other', google_email: 'old@example.com' });
+  const { linkProvider } = await import('../functions/api/auth/_lib.mjs');
+  await linkProvider(e2, 'firebase', PROJECT, 'firebase-user-other', invited.id);
   stubFirebase();
   const second = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e2 });
   assert.equal(second.status, 409);

@@ -6,6 +6,7 @@
 // Google account" - which is what Innovator said tonight. The subject now lives only in the
 // per-project provider link, and the account's google_email answers "is this a different person"
 // without being scoped to anything.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as link } from '../functions/api/auth/google-link.js';
@@ -29,7 +30,7 @@ function memKV() {
 }
 
 const envFor = (project) => ({
-  ATLAS_ACCOUNTS_KV: memKV(),
+  ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(),
   ATLAS_GOOGLE_CLIENT_ID: '1234567890-abc.apps.googleusercontent.com',
   ATLAS_GOOGLE_FIREBASE_PROJECT: project,
   ATLAS_GOOGLE_FIREBASE_KEY: KEY,
@@ -172,5 +173,8 @@ test('the account no longer carries a subject at all', async () => {
   });
   const user = await findUserByEmail(e, 'mina@example.com');
   assert.equal(user.google_sub, undefined, 'the field is gone, so nothing can compare against it');
-  assert.equal(user.google_email, 'mina@example.com', 'the address stays, for display and for the different-person check');
+  /* The address that was connected is on the link row, where the identity is: the account itself
+     carries no Google anything. */
+  const rows = e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT subject, email FROM provider_links WHERE user_id = ?').all(user.id);
+  assert.deepEqual(rows.map((r) => ({ subject: r.subject, email: r.email })), [{ subject: 'sub-of-mina', email: 'mina@example.com' }]);
 });

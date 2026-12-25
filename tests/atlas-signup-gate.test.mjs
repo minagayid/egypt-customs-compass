@@ -1,5 +1,6 @@
 // Public registration is closed unless the deployment opens it. This is the switch Mina
 // asked for: sign-in works, creating an account does not, and one variable decides.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,7 +28,7 @@ const post = (path, body) => new Request(BASE + path, {
 const cookieOf = (r) => String(r.headers.get('set-cookie') || '').split(';')[0];
 
 test('with nothing set, creating an account is refused and nothing is written', async () => {
-  const env = { ATLAS_ACCOUNTS_KV: memKV() };
+  const env = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb() };
   const response = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env });
   assert.equal(response.status, 403);
   assert.equal((await response.json()).error, 'signup_closed');
@@ -35,7 +36,7 @@ test('with nothing set, creating an account is refused and nothing is written', 
 });
 
 test('the setup endpoint tells the page the door is shut, without needing a session', async () => {
-  const env = { ATLAS_ACCOUNTS_KV: memKV() };
+  const env = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb() };
   const closed = await (await setup({ env })).json();
   /* A bare read answers for the deployment: no site is configured here, so every site's entry is
      false and the top-level flag is false with it. The shape carries tenant_required and the
@@ -51,7 +52,7 @@ test('the setup endpoint tells the page the door is shut, without needing a sess
 
 test('an empty store is a different answer from a wrong password', async () => {
   const kv = memKV();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   const empty = await signin({ request: post('/api/auth/signin', { tenant: 'customs', email: person.email, password: person.password }), env });
   assert.equal(empty.status, 409, 'nothing to sign in to');
   assert.equal((await empty.json()).error, 'no_accounts');
@@ -65,13 +66,14 @@ test('an empty store is a different answer from a wrong password', async () => {
 
 test('opening the switch opens exactly the create path, and sign-in works either way', async () => {
   const kv = memKV();
-  const open = { ATLAS_ACCOUNTS_KV: kv, ATLAS_SIGNUP_TENANTS: 'customs' };
+  const db = memDb();   // the same store in both, because the account outlives the switch
+  const open = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: db, ATLAS_SIGNUP_TENANTS: 'customs' };
   const created = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: open });
   assert.equal(created.status, 201);
   assert.ok(cookieOf(created).startsWith('atlas_customs='));
 
   // Same store, switch now closed: the existing account still signs in, a new one cannot.
-  const closed = { ATLAS_ACCOUNTS_KV: kv };
+  const closed = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: db };
   const signedIn = await signin({ request: post('/api/auth/signin', { tenant: 'customs', email: person.email, password: person.password }), env: closed });
   assert.equal(signedIn.status, 200, 'sign-in is not gated');
   const blocked = await signup({ request: post('/api/auth/signup', { tenant: 'customs', email: 'other@example.com', name: 'Other', password: 'a-long-password' }), env: closed });
@@ -107,12 +109,12 @@ test('the page ships with the create-account door shut, and only the setup answe
 
 test('opening Customs does not offer or accept registration in other sites', async () => {
   const kv = memKV();
-  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_SIGNUP_TENANTS: 'customs', ATLAS_SIGNUP: 'on' };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'customs', ATLAS_SIGNUP: 'on' };
   for (const tenant of ['homzdoctor', 'dentaloop', 'genopedia', 'innovator', 'procad']) {
     const result = await setup({ request: new Request(BASE + '/api/auth/setup?tenant=' + tenant), env });
     assert.equal((await result.json()).signup, false);
     assert.equal((await signup({ request: post('/api/auth/signup', { tenant, ...person }), env })).status, 403);
   }
   assert.equal(kv.map.size, 0);
-  assert.equal((await (await setup({ request: new Request(BASE + '/api/auth/setup?tenant=customs'), env: { ATLAS_SIGNUP: 'on', ATLAS_ACCOUNTS_KV: kv } })).json()).signup, false);
+  assert.equal((await (await setup({ request: new Request(BASE + '/api/auth/setup?tenant=customs'), env: { ATLAS_SIGNUP: 'on', ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() } })).json()).signup, false);
 });

@@ -3,6 +3,7 @@
 // The tests that matter here are the two the owner asked for: a case filed before signing in
 // belongs to nobody and appears in no queue, and a second clinic's list is empty. Everything
 // else is there to prove a state change is a label and never a delete.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as signup } from '../functions/api/auth/signup.js';
@@ -22,7 +23,7 @@ function memKV() {
   };
 }
 
-const env = () => ({ ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP_TENANTS: 'dentaloop' });
+const env = () => ({ ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'dentaloop' });
 const cookieOf = (r) => String(r.headers.get('set-cookie') || '').split(';')[0];
 
 async function signUpClinic(e, address, role = 'clinic') {
@@ -249,7 +250,7 @@ test('a lab account cannot file a case, and DentaLoop signup needs a role', asyn
   assert.equal((await filed.json()).code, 'lab_account_cannot_file');
 
   // A site without two sides still signs up without a role.
-  const other = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP_TENANTS: 'customs' };
+  const other = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'customs' };
   const customs = await signup({
     request: new Request(BASE + '/api/auth/signup', {
       method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
@@ -258,7 +259,9 @@ test('a lab account cannot file a case, and DentaLoop signup needs a role', asyn
     env: other,
   });
   assert.equal(customs.status, 201);
-  assert.equal((await customs.json()).role, 'member');
+  /* Customs has one role, so the answer carries none: a role is a fact about a site that has
+     sides, and inventing 'member' here would be a row nobody reads. */
+  assert.equal((await customs.json()).role, null);
 });
 
 test('a queue opens only with the claim link, and a wrong one is refused', async () => {

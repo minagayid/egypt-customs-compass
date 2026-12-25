@@ -5,6 +5,7 @@
 // cannot edit one, cannot see a case they were not granted, and cannot see one another
 // reviewer has already decided. And the existing clinical-release wall still stops the route
 // on a pilot deployment, which is where Mina's decision has to happen.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -67,7 +68,7 @@ async function fixture() {
     HOMZ_PILOT_MODE: 'synthetic-only',
     HOMZ_PILOT_ORIGIN: ORIGIN,
     HOMZ_PILOT_KV: store,
-    ATLAS_ACCOUNTS_KV: accounts,
+    ATLAS_ACCOUNTS_KV: accounts, ATLAS_ACCOUNTS_DB: memDb(),
     // The review route answers exactly one account id; this is the fixture's reviewer.
     HOMZ_REVIEWER_ACCOUNT: 'user-reviewer-1',
     HOMZ_CLINIC_GRANTS: grants([

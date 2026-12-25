@@ -8,6 +8,7 @@
 // Two synthetic doctors, two tenants, two synthetic cases. A's session, B's case id, on each route
 // in turn: refused, and B's record byte-identical afterwards. Then the same request with the right
 // session, so the test shows a working route and not only a wall.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { issueSession, getCase, putCase } from '../functions/api/homz/_lib.mjs';
@@ -67,7 +68,7 @@ async function fixture() {
     HOMZ_PILOT_ORIGIN: ORIGIN,
     HOMZ_CLINICAL_RELEASE: 'synthetic-pilot-only',
     HOMZ_PRESCRIPTION_RELEASE: 'synthetic-pilot-only',
-    ATLAS_ACCOUNTS_KV: pilot,
+    ATLAS_ACCOUNTS_KV: pilot, ATLAS_ACCOUNTS_DB: memDb(),
     HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [
       { email: A.email, clinicianId: A.id, tenant: A.tenant, cases: [CASE_A] },
       { email: B.email, clinicianId: B.id, tenant: B.tenant, cases: [CASE_B] },

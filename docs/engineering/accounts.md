@@ -4,38 +4,52 @@ One account, a membership per site, a session per site. Read this before adding 
 
 ## What the store holds, and what it cannot hold
 
-- `user:<id>` — `{id, email, name, org, salt, iterations, hash, epoch, created_at, verified_at}`
-- `email:<sha256(email)>` — the lookup key, so a copy of the namespace is not a list of addresses
-- `member:<tenant>:<user_id>` — one per site joined, with `joined_at`
-- `session:<tenant>:<sid>` — `{user_id, tenant, created_at, last_seen, revoked_at}`, 30-day TTL
-- `event:<tenant>:<iso>:<id>` — `{tenant, kind, user_id, org, at}`, 400-day TTL
+Three tables in D1, and KV for everything with a lifetime.
 
-`kind` is checked against a fixed list per site. There is no free-text field anywhere, so
-nothing a person types can reach the store. A test posts "patient has a fever" as a kind and
-expects 400. If a change needs a field that could hold a patient record, a scan, a symptom or
-a test result, it does not belong here and the change is wrong.
+- `users` — `id, email, email_hash, name, org, salt, iterations, hash, epoch, created_at,
+  verified_at, reset_at`. `email_hash` is `UNIQUE`, and that is the point of the move: a second
+  sign-up for one address is an INSERT that fails rather than a read that raced.
+- `provider_links` — `(provider, project_id, subject) -> user_id`, plus the Google address at the
+  time it was linked. The project is part of the key, so one Google account on two projects is two
+  links to one account, and a different Google account is a different subject and stays refused.
+- `site_roles` — `(tenant, user_id) -> role, status, licence fields`, **only on the two sites that
+  have roles**: DentaLoop's clinic or lab, HomzDoctor's patient, doctor or reviewer. This is not a
+  door. Being signed in is being in; on Innovator, GenoPedia, Customs and ProCAD there is no row at
+  all, and nothing asks for one.
 
-## The first ceiling a real launch hits: KV writes
+In KV, because each has a lifetime and is never queried: `session:<tenant>:<sid>` (30-day TTL),
+`event:<tenant>:<iso>:<id>` (400-day TTL), `accreset:<hash>` (30 minutes), the pending Google link
+offer, and `meta:session_key`.
 
-The Free plan allows **1,000 writes a day to different keys**. One account action costs:
+`kind` on an event is checked against a fixed list per site. There is no free-text field anywhere,
+so nothing a person types can reach the store. A test posts "patient has a fever" as a kind and
+expects 400. If a change needs a field that could hold a patient record, a scan, a symptom or a
+test result, it does not belong here and the change is wrong.
 
-| Action | Writes |
-| --- | --- |
-| Sign in | 1 (the session record) |
-| First sign in without membership | 0 (no membership is created) |
-| Each usage event | 1 |
+## What the move costs, on the free plan
 
-So with people doing ten things per session, one session is 1 sign-in + 10 events = **11
-writes**, and 1,000 a day is about **90 active people a day**. That is the number. It is not
-storage and it is not reads:
+D1 Free is **100,000 rows written and 5,000,000 rows read a day, 5 GB stored**. One account action:
 
-- Reads: 100,000 a day. A page load costs two or three. Not the limit.
-- Storage: 1 GB. A user record is about 300 bytes and an event about 120, so 1,000 events a
-  day for the 400-day retention is roughly 48 MB. Not the limit.
+| Action | D1 writes | KV writes |
+| --- | --- | --- |
+| Sign up | 1, or 2 on a two-role site | 1 (the session) |
+| Sign in | 0 | 1 (the session) |
+| Each usage event | 0 | 1 |
 
-When the write ceiling gets close, in order of preference: batch the events for a session into
-one write, then move the events to D1 (Free: 100,000 rows written a day, 5 GB), which is where
-they want to be anyway for a query a person can read.
+So the account ceiling is about **50,000 sign-ups a day** rather than the roughly 250 the KV write
+budget allowed, and the KV budget stops being shared with accounts at all: 1,000 writes a day now
+pays only for sessions and events, which is the number the old ceiling was really about.
+
+## The KV budget, after the move
+
+The KV namespace is now spent on sessions and usage only: **1,000 writes a day to different
+keys** on the Free plan. One session is 1 sign-in + 10 events = **11 writes**, so about **90
+active people a day** before that ceiling bites. Reads are 100,000 a day and storage is 1 GB,
+neither of which is close.
+
+When it gets close, in order: batch a session's events into one write, then move events to D1
+(Free: 100,000 rows written a day), which is where they want to be anyway for a query a person can
+read.
 
 ## The registration switch
 
@@ -46,8 +60,9 @@ an explicit comma-separated set of tenant IDs controls only their registrations.
 same decision, and without a tenant it never advertises signup. The account form is hidden
 by default, and the server makes the access decision.
 
-An owner-created account with a membership can sign in with signup closed. Sign-in never
-creates a new membership; to provision one, follow the owner account tool instructions.
+Sign-up being closed stops new accounts being created; it never stops an existing account from
+signing in, and it does not gate entry to a site. There is no membership to provision: an account
+signs in on any of the six, and a role is chosen on the two sites that have one.
 
 ## Password reset
 

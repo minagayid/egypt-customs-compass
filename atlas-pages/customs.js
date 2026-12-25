@@ -1861,14 +1861,6 @@
     if (!box || !list || !note) return;
     var built = rows ? componentsHtml(rows, code, regime) : null;
     if (!built) { box.hidden = true; return; }
-    /* The card is painted after the answer, so the fold is decided here as well as in the
-       answer: the answer's money is the copy that stays, and this list is the repeat. What
-       the card can still say on its own - a fact the line needs, a rate we do not hold - is
-       kept, and the card stays on the page for it. */
-    var done = function () {
-      foldCardCharges(moneyOnScreen);
-      box.hidden = moneyOnScreen && !note.textContent;
-    };
     box.hidden = false;
     list.innerHTML = built.list;
     note.textContent = '';
@@ -1889,7 +1881,6 @@
           (others.length ? ' ' + fmt(L('comp_needs', 'This line needs {v} before any number can be given.'), { v: others.join(', ') }) : '')
         : fmt(L('comp_needs', 'This line needs {v} before any number can be given.'), { v: others.join(', ') });
       note.setAttribute('data-state', 'warn');
-      done();
       return;
     }
     /* Rule: a line whose rate we do not hold shows no total, and names what is
@@ -1902,7 +1893,6 @@
         '<span dir="rtl" lang="ar">' + esc(named) + '</span>';
       note.setAttribute('data-state', 'warn');
     }
-    done();
   }
   function paintStore(row, store, parent, rows) {
     rateBox.hidden = false;
@@ -2411,9 +2401,6 @@
     if (askHead) askHead.hidden = true;
     if (askList) askList.innerHTML = '';
     if (askCovers) askCovers.textContent = '';
-    /* No money on screen any more, so the card's own list is the only list again. */
-    moneyOnScreen = false;
-    foldCardCharges(false);
   }
   function askCandidates(list) {
     clearCandidateNote();
@@ -2453,24 +2440,6 @@
     });
     confirmCandidateSource(list || []);
   }
-  /* One set of charges, printed once.
-     The card lists the published percentages for the line, and the answer lists the
-     same charges with the money worked out from them. Under the same heading, on the
-     same screen, that is the same list twice, and the second copy carries no money:
-     a reader asked what the border takes, and was told twice. When the answer has
-     printed the charges with money, the card keeps only what the money list cannot
-     say - the warnings about a fact the line still needs - and drops the repeat. */
-  var moneyOnScreen = false;
-  function foldCardCharges(fold) {
-    var box = document.getElementById('cc-components');
-    if (!box) return;
-    var head = box.querySelector('h4');
-    var list = document.getElementById('cc-components-list');
-    var src = document.getElementById('cc-components-src');
-    if (head) head.hidden = fold;
-    if (list) list.hidden = fold;
-    if (src) src.hidden = fold;
-  }
   /* The money, from the engine's own components, in both languages. The English
      page used to print the engine's English sentence rows and the Arabic page
      printed no rows at all, so the two languages did not show the same answer.
@@ -2480,8 +2449,6 @@
     askList.innerHTML = '';
     var est = answer.estimate || {};
     var comps = est.components || [];
-    moneyOnScreen = comps.length > 0;
-    foldCardCharges(moneyOnScreen);
     if (!comps.length) {
       if (LANG !== 'ar') (answer.breakdown || []).forEach(function (row) {
         var li = document.createElement('li');

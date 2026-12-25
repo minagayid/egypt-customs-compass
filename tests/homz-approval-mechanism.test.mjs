@@ -4,6 +4,7 @@
 // review. That makes the approval the release, so it is built to the same standard as the rest of
 // the clinical surface: it exists on a pilot, it is shut until the deployment declares the release,
 // and when it is shut nothing is recorded and the person sees no medicine.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -47,7 +48,7 @@ async function fixture(declarations = {}) {
   await store.put('case:' + CASE, JSON.stringify(caseRecord()));
   const env = {
     HOMZ_MODE: 'clinic', HOMZ_PILOT_MODE: 'synthetic-only', HOMZ_PILOT_ORIGIN: O,
-    HOMZ_PILOT_KV: store, HOMZ_KV: memKV(), ATLAS_ACCOUNTS_KV: accounts,
+    HOMZ_PILOT_KV: store, HOMZ_KV: memKV(), ATLAS_ACCOUNTS_KV: accounts, ATLAS_ACCOUNTS_DB: memDb(),
     HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [
       { email: REVIEWER, clinicianId: 'doctor-reviewer', tenant: 'tenant-a', cases: [CASE] },
     ] }),

@@ -10,7 +10,7 @@
 // match an existing account that has a password, and a Google sign-in never grants a role the
 // owner appoints.
 import {
-  addMembership, findUserByEmail, findUserByProvider, getKV, getMembership, googleConfig, hasPassword,
+  addMembership, findUserByEmail, findUserByProvider, getKV, getMembership, googleConfig, hasPassword, providerLinksForAccount,
   linkProvider, normaliseEmail, putUser, randomId, roleFor, SIGNUP_ROLES, signupOpen, tenantOf, validEmail,
 } from './_lib.mjs';
 import { firebaseSignInWithGoogle } from '../../../lib/atlas-production/firebase-provider.mjs';
@@ -72,12 +72,9 @@ export async function signInWithGoogleCredential({ env, tenant, credential, requ
    * typing an address into a form. */
   const candidate = linked || existing;
   if (candidate) {
+    /* Being signed in is being in: this site has no door to knock on. The only question left is
+     * which account answers, and that is the identity link below. */
     const membership = await getMembership(env, tenant.id, candidate.id);
-    if (!membership) {
-      return refusal(403, 'no_membership', linked
-        ? 'This Google account belongs to an Atlas account that is not a member of this site yet. Ask the site owner for access.'
-        : 'This address has an Atlas account, and it is not a member of this site yet. Ask the site owner for access.');
-    }
     /* 2. The identity link. An identity that already answers for a member account is the whole
      * sign-in: no address matching, nothing written. */
     if (linked) return { ok: true, user: linked, membership, created: false };
@@ -104,16 +101,14 @@ export async function signInWithGoogleCredential({ env, tenant, credential, requ
     /* The same narrowing as the connect route: a subject is scoped to a Firebase project, so the
      * account's single google_sub could not answer this question. The address can, and it is the
      * one thing about a Google identity that does not change with the project. */
-    if (existing.google_email && normaliseEmail(existing.google_email) !== email) {
+    const already = await providerLinksForAccount(env, existing.id, projectId);
+    if (already.some((row) => row.subject !== subject)) {
       return refusal(409, 'account_linked_elsewhere', 'This account is already connected to a different Google account.');
     }
     // No password and no identity: it can only have been created for this address, and nobody can
     // enter it at all. The person has just proved the address at Google, so the sign-in claims it.
-    await linkProvider(env, 'firebase', projectId, subject, existing.id);
-    const claimed = { ...existing, google_email: email, google_linked_at: new Date().toISOString() };
-    delete claimed.google_sub;
-    await putUser(env, claimed);
-    return { ok: true, user: claimed, membership, created: false };
+    await linkProvider(env, 'firebase', projectId, subject, existing.id, email);
+    return { ok: true, user: existing, membership, created: false };
   }
 
   if (!signupOpen(env, tenant.id)) {
@@ -122,8 +117,8 @@ export async function signInWithGoogleCredential({ env, tenant, credential, requ
   /* Which kind of account this is comes from the person, not from this route. A site that offers
      two sides cannot be defaulted into one of them: a doctor signed in as a patient is a wrong
      account with a right password, and the page is the only place that knows what was chosen. */
-  const role = roleFor(tenant.id, askedRole);
-  if (!role) {
+  const role = SIGNUP_ROLES[tenant.id] ? roleFor(tenant.id, askedRole) : null;
+  if (SIGNUP_ROLES[tenant.id] && !role) {
     const offered = SIGNUP_ROLES[tenant.id] || [];
     return refusal(400, 'role_required', offered.length > 1
       ? 'Say which kind of account this is before signing in with Google: ' + offered.join(' or ') + '.'
@@ -139,8 +134,8 @@ export async function signInWithGoogleCredential({ env, tenant, credential, requ
     verified_at: new Date().toISOString(),
     signup_via: 'google',
   });
-  await linkProvider(env, 'firebase', projectId, subject, user.id);
-  const membership = await addMembership(env, tenant.id, user.id, role);
+  await linkProvider(env, 'firebase', projectId, subject, user.id, email);
+  const membership = role ? await addMembership(env, tenant.id, user.id, role) : null;
   return { ok: true, user, membership, created: true };
 }
 

@@ -3,6 +3,7 @@
 // Two things are tested and they are different questions: that the redirect route reaches the
 // same decision as the popup route, and that a page whose popup closes empty stops looking as if
 // nothing happened and offers the way that works.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,7 +28,7 @@ function memKV() {
 }
 
 const configured = () => ({
-  ATLAS_ACCOUNTS_KV: memKV(),
+  ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(),
   ATLAS_GOOGLE_CLIENT_ID: '1234567890-abc.apps.googleusercontent.com',
   ATLAS_GOOGLE_FIREBASE_PROJECT: PROJECT,
   ATLAS_GOOGLE_FIREBASE_KEY: KEY,
@@ -105,7 +106,8 @@ test('a redirect that Google posts arrives back signed in, with the site session
   const user = await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-1');
   assert.ok(user, 'the redirect creates the same account the popup route would');
   assert.equal((await getMembership(e, 'homzdoctor', user.id)).role, 'patient');
-  assert.equal((await tenantCounts(e, 'homzdoctor')).members, 1);
+  /* The count is of accounts that did something here, not of accounts that exist. */
+  assert.equal(e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
 });
 
 test('the redirect route decides exactly as the popup route does', async () => {

@@ -1,5 +1,6 @@
 // The reset flow, for accounts. Same rules as the clinic's: one link, its hash stored, thirty
 // minutes, single use, and every session everywhere stops when it is redeemed.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as signup } from '../functions/api/auth/signup.js';
@@ -31,14 +32,14 @@ const get = (path, cookie) => new Request(BASE + path, { headers: cookie ? { coo
 const cookieOf = (r) => String(r.headers.get('set-cookie') || '').split(';')[0];
 
 async function signedUp() {
-  const env = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP_TENANTS: 'customs' };
+  const env = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'customs' };
   const created = await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env });
   return { env, cookie: cookieOf(created) };
 }
 
 test('a reset sets a new password, and the old one stops working', async () => {
   const { env } = await signedUp();
-  const { token } = await issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: person.email, reason: 'asked by email', issuedBy: 'Mina' });
+  const { token } = await issueAccountReset(env, { email: person.email, reason: 'asked by email', issuedBy: 'Mina' });
   const redeemed = await resetPost({ request: post('/api/auth/reset', { token, password: 'a-brand-new-password' }), env });
   assert.equal(redeemed.status, 200);
   assert.equal((await redeemed.json()).signed_out_everywhere, true);
@@ -55,7 +56,7 @@ test('redeeming signs the account out of every site it was signed in to', async 
   const before = await (await me({ request: get('/api/auth/me?tenant=customs', cookie), env })).json();
   assert.equal(before.signed_in, true);
 
-  const { token } = await issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: person.email, reason: 'locked out', issuedBy: 'Mina' });
+  const { token } = await issueAccountReset(env, { email: person.email, reason: 'locked out', issuedBy: 'Mina' });
   await resetPost({ request: post('/api/auth/reset', { token, password: 'a-brand-new-password' }), env });
 
   const after = await (await me({ request: get('/api/auth/me?tenant=customs', cookie), env })).json();
@@ -64,13 +65,13 @@ test('redeeming signs the account out of every site it was signed in to', async 
 
 test('a link works once, and an expired one is refused', async () => {
   const { env } = await signedUp();
-  const { token } = await issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: person.email, reason: 'asked', issuedBy: 'Mina' });
+  const { token } = await issueAccountReset(env, { email: person.email, reason: 'asked', issuedBy: 'Mina' });
   assert.equal((await resetPost({ request: post('/api/auth/reset', { token, password: 'a-brand-new-password' }), env })).status, 200);
   const again = await resetPost({ request: post('/api/auth/reset', { token, password: 'another-long-password' }), env });
   assert.equal(again.status, 404);
   assert.equal((await again.json()).error, 'token_not_usable');
 
-  const stale = await issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: person.email, reason: 'asked', issuedBy: 'Mina', now: Date.now() - 31 * 60 * 1000 });
+  const stale = await issueAccountReset(env, { email: person.email, reason: 'asked', issuedBy: 'Mina', now: Date.now() - 31 * 60 * 1000 });
   const expired = await resetPost({ request: post('/api/auth/reset', { token: stale.token, password: 'another-long-password' }), env });
   assert.equal(expired.status, 404);
   assert.equal((await expired.json()).error, 'token_expired');
@@ -78,7 +79,7 @@ test('a link works once, and an expired one is refused', async () => {
 
 test('a weak password does not burn the link', async () => {
   const { env } = await signedUp();
-  const { token, hash } = await issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: person.email, reason: 'asked', issuedBy: 'Mina' });
+  const { token, hash } = await issueAccountReset(env, { email: person.email, reason: 'asked', issuedBy: 'Mina' });
   const weak = await resetPost({ request: post('/api/auth/reset', { token, password: 'short' }), env });
   assert.equal(weak.status, 400);
   assert.equal((await weak.json()).error, 'weak_password');
@@ -88,8 +89,8 @@ test('a weak password does not burn the link', async () => {
 
 test('a second outstanding link for the same account is cancelled', async () => {
   const { env } = await signedUp();
-  const first = await issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: person.email, reason: 'asked', issuedBy: 'Mina' });
-  const second = await issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: person.email, reason: 'asked again', issuedBy: 'Mina' });
+  const first = await issueAccountReset(env, { email: person.email, reason: 'asked', issuedBy: 'Mina' });
+  const second = await issueAccountReset(env, { email: person.email, reason: 'asked again', issuedBy: 'Mina' });
   await resetPost({ request: post('/api/auth/reset', { token: second.token, password: 'a-brand-new-password' }), env });
   const stale = await resetPost({ request: post('/api/auth/reset', { token: first.token, password: 'another-long-password' }), env });
   assert.equal(stale.status, 404);
@@ -97,7 +98,7 @@ test('a second outstanding link for the same account is cancelled', async () => 
 
 test('the token is never stored, and a GET cannot consume it', async () => {
   const { env } = await signedUp();
-  const { token, hash } = await issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: person.email, reason: 'asked', issuedBy: 'Mina' });
+  const { token, hash } = await issueAccountReset(env, { email: person.email, reason: 'asked', issuedBy: 'Mina' });
   for (const [key, entry] of env.ATLAS_ACCOUNTS_KV.map) {
     assert.ok(!key.includes(token), 'a key holds the raw token');
     assert.ok(!String(entry.value).includes(token), 'a value holds the raw token');
@@ -111,7 +112,7 @@ test('the token is never stored, and a GET cannot consume it', async () => {
 test('an address with no account cannot be issued a link', async () => {
   const { env } = await signedUp();
   await assert.rejects(
-    () => issueAccountReset(env.ATLAS_ACCOUNTS_KV, { email: 'nobody@example.com', reason: 'asked', issuedBy: 'Mina' }),
+    () => issueAccountReset(env, { email: 'nobody@example.com', reason: 'asked', issuedBy: 'Mina' }),
     /no account with that address/
   );
 });

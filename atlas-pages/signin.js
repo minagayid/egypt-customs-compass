@@ -20,42 +20,6 @@
   };
   var code = lang.indexOf('zh') === 0 ? 'zh-hans' : lang.split('-')[0];
   var signedInLabel = ACCOUNT_LABEL[code] || ACCOUNT_LABEL.en;
-  /* A sign-up or a sign-in finishes on the account page and lands here, and this is the page
-   * the person looks at for the answer: it used to say nothing at all, so a finished sign-up
-   * and a form that had simply vanished looked the same. The account page leaves the reason in
-   * the address; it is read once, shown in this page's language, and taken out of the address
-   * so a bookmark or a refresh does not replay it. The sentence says what happened, not which
-   * address it happened to: the chip beside it already names the account. */
-  var WELCOME = {
-    en: { created: 'Account created. You are signed in.', in: 'You are signed in.' },
-    ar: { created: 'الحساب اتعمل. إنت داخل.', in: 'إنت داخل.' },
-    es: { created: 'Cuenta creada. Has iniciado sesión.', in: 'Has iniciado sesión.' },
-    de: { created: 'Konto erstellt. Sie sind angemeldet.', in: 'Sie sind angemeldet.' },
-    fr: { created: 'Compte créé. Vous êtes connecté.', in: 'Vous êtes connecté.' },
-    ru: { created: 'Аккаунт создан. Вы вошли.', in: 'Вы вошли.' },
-    hi: { created: 'खाता बन गया। आप साइन इन हैं।', in: 'आप साइन इन हैं।' },
-    'zh-hans': { created: '账户已创建。你已登录。', in: '你已登录。' },
-  };
-  (function welcome() {
-    var url = new URL(window.location.href);
-    var kind = url.searchParams.get('welcome');
-    if (kind !== 'created' && kind !== 'in') return;
-    url.searchParams.delete('welcome');
-    window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
-    var main = document.getElementById('main');
-    if (!main) return;
-    var words = (WELCOME[code] || WELCOME.en)[kind];
-    var line = document.createElement('p');
-    line.className = 'acc-welcome';
-    line.setAttribute('role', 'status');
-    /* Inline, because this script runs on every project page and most of them do not load the
-       account stylesheet: a confirmation that depends on a stylesheet one site forgot is a
-       confirmation missing on that site. */
-    line.setAttribute('style', 'margin:0;padding:10px 16px;border-bottom:1px solid rgba(128,128,128,.35);font:inherit');
-    line.textContent = words;
-    main.insertBefore(line, main.firstChild);
-  })();
-
   read('/api/auth/me?tenant=' + encodeURIComponent(tenant)).then(function (me) {
     if (!me || me.signed_in !== true) return;
     chip.textContent = signedInLabel;
@@ -63,27 +27,6 @@
     chip.hidden = false;
     chip.setAttribute('data-signed-in', 'true');
   }).catch(function () {});
-
-  /* The clinician door says what it opens. On a clinic deployment that is a sign-in, which is
-   * what its label has always said. On a deployment with no clinic store it opens the queue the
-   * pipeline builds from one fictional sentence, and there is no sign-in to make: "Clinician
-   * sign-in" over a page that asks for nothing is the disagreement a visitor reads first. The
-   * page knows which deployment it is on, so the label follows the page. */
-  (function clinicianDoor() {
-    var link = document.getElementById('homz-clinic-link');
-    if (!link) return;
-    var gated = link.getAttribute('data-gated');
-    var open = link.getAttribute('data-open');
-    if (!gated || !open) return;
-    fetch('/api/homz/clinic/setup', { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (r) { return r.json().catch(function () { return null; }); })
-      .then(function (setup) {
-        if (!setup || setup.error !== 'demo_read_only') return;
-        link.textContent = open;
-        link.setAttribute('data-surface', 'queue');
-      })
-      .catch(function () {});
-  })();
 
   read('/api/auth/verified/' + tenant).then(function (verified) {
     if (verified && verified.enabled === true && verified.tenant === tenant) {

@@ -1,3 +1,4 @@
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addMembership } from '../scripts/account-add-membership.mjs';
@@ -18,7 +19,7 @@ function fixture() {
 }
 
 test('an existing account gains a membership in another site, with the site role', async () => {
-  const kv = fixture(), env = {ATLAS_ACCOUNTS_KV:kv};
+  const kv = fixture(), env = {ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb()};
   const created = await provisionAccount(kv, sample, testPassword);
   const added = await addMembership(kv, {email:'OWNER@example.test', tenant:'customs'});
   assert.equal(added.id, created.id);

@@ -44,10 +44,14 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
+/* The membership may be absent: on the four single-role sites there is no role row, because being
+ * signed in is being in. The body says which state the account is in rather than inventing one. */
 async function signedIn(env, user, tenantId, membership, status) {
   return new Response(JSON.stringify({
     signed_in: true, tenant: tenantId, email: user.email, name: user.name, org: user.org || '',
-    role: membership.role || 'member', member_since: membership.joined_at, via: 'google',
+    member: Boolean(membership),
+    role: membership ? (membership.role || 'member') : null,
+    member_since: membership ? membership.joined_at : null, via: 'google',
   }), {
     status,
     headers: {

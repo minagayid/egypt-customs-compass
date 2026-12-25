@@ -5,6 +5,7 @@
 // once and never read for a policy, and a `last_seen` field nothing updated. What these tests hold:
 // a session that has gone quiet is over, a session in use stays alive, signing out revokes it, and
 // the record's own lifetime is not quietly extended by touching it.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -27,7 +28,7 @@ function store() {
 
 async function fixture() {
   const kv = store();
-  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_SIGNUP_TENANTS: 'dentaloop' };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'dentaloop' };
   const user = { id: 'user-synthetic-1', email: 'a@clinic.test', name: 'A', org: '', epoch: 0, salt: 's', iterations: 1, hash: 'h' };
   kv.map.set('user:' + user.id, JSON.stringify(user));
   kv.map.set('member:dentaloop:' + user.id, JSON.stringify({ tenant: 'dentaloop', user_id: user.id, role: 'clinic', joined_at: new Date().toISOString() }));

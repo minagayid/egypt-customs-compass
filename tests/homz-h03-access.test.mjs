@@ -5,6 +5,7 @@
 // case, a photograph, a decision or a prescription. Alongside it, the session itself: a call with
 // no session fails before the store is read, signing out ends the session rather than only asking
 // the browser to forget it, and a session that has gone quiet for thirty minutes is over.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { issueSession, getCase, putCase } from '../functions/api/homz/_lib.mjs';
@@ -87,7 +88,7 @@ async function fixture() {
     // The one account the review route answers.
     HOMZ_REVIEWER_ACCOUNT: R.id,
     HOMZ_PRESCRIPTION_RELEASE: 'synthetic-pilot-only',
-    ATLAS_ACCOUNTS_KV: accounts,
+    ATLAS_ACCOUNTS_KV: accounts, ATLAS_ACCOUNTS_DB: memDb(),
     HOMZ_CLINIC_GRANTS: JSON.stringify({
       version: 1,
       grants: [

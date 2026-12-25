@@ -1,0 +1,53 @@
+-- Atlas accounts, site roles and provider links.
+--
+-- These three live in D1 because they need the one thing KV cannot give: a uniqueness rule the
+-- store enforces. "This address already has an account" was a read followed by a write, so two
+-- presses of the button could both pass the read and leave two accounts with one address. Here
+-- the second INSERT fails, and the route turns that failure into the plain answer.
+--
+-- Sessions, usage events, password-reset tokens and pending Google links stay in KV: they have a
+-- TTL and are never queried, which is what KV is good at.
+
+CREATE TABLE IF NOT EXISTS users (
+  id          TEXT PRIMARY KEY,
+  email       TEXT NOT NULL,
+  email_hash  TEXT NOT NULL UNIQUE,   -- sha256 of the normalised address; the uniqueness rule
+  name        TEXT,
+  org         TEXT,
+  salt        TEXT,
+  iterations  INTEGER,
+  hash        TEXT,                   -- null on an account that only ever signed in with Google
+  epoch       INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL,
+  verified_at TEXT,
+  reset_at    TEXT
+);
+
+-- A role, only where a role means something: DentaLoop's clinic or lab, HomzDoctor's patient,
+-- doctor or reviewer. This is not a door. Being signed in is being in; the row says which side of
+-- the site the person is on and, for a clinician, whether the licence has been checked. On the
+-- four sites with one role there is no row at all.
+CREATE TABLE IF NOT EXISTS site_roles (
+  tenant          TEXT NOT NULL,
+  user_id         TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role            TEXT NOT NULL,
+  status          TEXT NOT NULL DEFAULT 'active',
+  licence_no      TEXT,
+  licence_country TEXT,
+  verified_at     TEXT,
+  verified_by     TEXT,
+  first_used_at   TEXT NOT NULL,
+  PRIMARY KEY (tenant, user_id)       -- one role per account per site, enforced
+);
+
+CREATE INDEX IF NOT EXISTS site_roles_by_user ON site_roles(user_id);
+
+CREATE TABLE IF NOT EXISTS provider_links (
+  provider   TEXT NOT NULL,           -- 'firebase'
+  project_id TEXT NOT NULL,           -- the Firebase project the identity belongs to
+  subject    TEXT NOT NULL,           -- the provider's own stable id for the person
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  email      TEXT,                    -- the Google address at the time it was linked, for display
+  linked_at  TEXT NOT NULL,
+  PRIMARY KEY (provider, project_id, subject)
+);

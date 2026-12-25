@@ -4,6 +4,7 @@
 // apart tells a signed-in person to sign in again when the store is down, and tells a stranger the
 // service is broken when they simply have no session. "I could not check" is not "you are not
 // signed in": the first throws, the second and third are named reasons.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveClinician, assignedClinician, mayReview } from '../functions/api/homz/clinic/_access.mjs';
@@ -32,7 +33,7 @@ async function fixture(extra = {}) {
   const env = {
     HOMZ_MODE: 'clinic', HOMZ_KV: store(),
     HOMZ_PILOT_MODE: 'synthetic-only', HOMZ_PILOT_KV: pilot,
-    HOMZ_PILOT_ORIGIN: ORIGIN, ATLAS_ACCOUNTS_KV: pilot,
+    HOMZ_PILOT_ORIGIN: ORIGIN, ATLAS_ACCOUNTS_KV: pilot, ATLAS_ACCOUNTS_DB: memDb(),
     HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [
       { email: DOCTOR.email, clinicianId: DOCTOR.id, tenant: 'tenant-a', cases: [CASE_A] },
     ] }),

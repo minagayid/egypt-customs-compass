@@ -5,6 +5,7 @@
 // named a fact about the account that was true but was not their problem. And a member who has a
 // password and no Google link was sent away instead of being offered the connection while the
 // credential was still in the page's hand.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ function memKV() {
 }
 
 const configured = () => ({
-  ATLAS_ACCOUNTS_KV: memKV(),
+  ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(),
   ATLAS_GOOGLE_CLIENT_ID: '1234567890-abc.apps.googleusercontent.com',
   ATLAS_GOOGLE_FIREBASE_PROJECT: PROJECT,
   ATLAS_GOOGLE_FIREBASE_KEY: KEY,
@@ -89,16 +90,19 @@ async function accountOnAnotherSite(env) {
   return created;
 }
 
-test('an account that is not a member here is told so, not told to find a password', async () => {
+test('an account made on another site is offered the Google connection, not sent to ask anyone', async () => {
   stubFirebase();
   const e = configured();
   await accountOnAnotherSite(e);
   const response = await withEnv(e);
-  assert.equal(response.status, 403);
+  /* No membership is missing - there is no membership to miss. The account does have a password,
+     and an account with a password is never taken over by a Google sign-in; the person proves it
+     once and the page connects Google. The offer is the answer, and it names no owner. */
+  assert.equal(response.status, 409);
   const body = await response.json();
-  assert.equal(body.error, 'no_membership', 'membership is asked first');
-  assert.match(body.message, /not a member of this site/);
-  assert.doesNotMatch(body.message, /password/, 'and the password is not mentioned at all');
+  assert.equal(body.error, 'account_has_password');
+  assert.equal(body.can_connect, true);
+  assert.doesNotMatch(body.message, /site owner|not a member/i, 'nothing to ask anyone for');
 });
 
 test('a member with a password is offered the connection in the same moment', async () => {

@@ -4,6 +4,7 @@
 // an identity and a licence to check before an account may approve anything. A reviewer is not on
 // the signup form at all: the role decides who can make a clinical output count, so the owner
 // appoints it after the licence is checked.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -52,10 +53,10 @@ test('only the owner-only route can verify an account', () => {
   assert.doesNotMatch(SRC('functions/api/auth/verify.js'), /x-owner-token/,
     'the route reads the header itself instead of calling the one check');
   for (const route of ['signup.js', 'signin.js', 'me.js', 'reset.js', 'setup.js', 'event.js']) {
-    assert.doesNotMatch(SRC('functions/api/auth/' + route), /verifyMembership/,
+    assert.doesNotMatch(SRC('functions/api/auth/' + route), /verify(SiteRole|Membership)/,
       route + ' can verify an account');
   }
-  const writers = [...lib.matchAll(/export async function verifyMembership/g)].length;
+  const writers = [...lib.matchAll(/export async function verifySiteRole/g)].length;
   assert.equal(writers, 1, 'there must be exactly one writer of the verified state');
 });
 
@@ -76,7 +77,7 @@ function store() {
 const ORIGIN = 'https://atlas.example.test';
 
 function env(extra = {}) {
-  return { ATLAS_ACCOUNTS_KV: store(), ATLAS_SIGNUP_TENANTS: 'homzdoctor', ATLAS_OWNER_TOKEN: 'owner-token-synthetic', ...extra };
+  return { ATLAS_ACCOUNTS_KV: store(), ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'homzdoctor', ATLAS_OWNER_TOKEN: 'owner-token-synthetic', ...extra };
 }
 
 function signupRequest(body) {
@@ -101,8 +102,7 @@ test('a doctor signs up with a licence and lands unverified, with the claim on t
   assert.equal(res.status, 201);
   assert.equal(body.role, 'doctor');
   assert.equal(body.status, 'invited', 'a doctor must not land active');
-  const userKey = [...e.ATLAS_ACCOUNTS_KV.map.keys()].find((k) => k.startsWith('user:'));
-  const user = JSON.parse(e.ATLAS_ACCOUNTS_KV.map.get(userKey));
+  const user = e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT * FROM users').get();
   assert.equal(JSON.stringify(user).includes('licence'), false, 'the licence does not live on the person record');
   const membership = await getMembership(e, 'homzdoctor', user.id);
   assert.equal(membership.status, 'invited');
@@ -115,7 +115,9 @@ test('a doctor without a licence is refused rather than stored blank', async () 
   const res = await signup({ request: signupRequest({ name: 'A Doctor', email: 'doc2@clinic.test', role: 'doctor' }), env: e });
   assert.equal(res.status, 400);
   assert.equal((await res.json()).error, 'licence_required');
-  assert.equal(e.ATLAS_ACCOUNTS_KV.map.size, 0, 'nothing is written for a refused sign-up');
+  assert.equal(e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT COUNT(*) AS n FROM users').get().n, 0,
+    'nothing is written for a refused sign-up');
+  assert.equal(e.ATLAS_ACCOUNTS_KV.map.size, 0, 'and no session or record in KV either');
 });
 
 test('a patient signs up active, and a reviewer sign-up is refused', async () => {

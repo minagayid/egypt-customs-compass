@@ -3,6 +3,7 @@
 // Two register items are clinical questions about the tool itself. They arrive as a question with
 // buttons, not as a message in a chat thread, and an answer is recorded with who gave it and when.
 // The page also has to be honest about who that doctor is: the product's owner.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -35,7 +36,7 @@ async function fixture({ release = true } = {}) {
   const accounts = memKV();
   const env = {
     HOMZ_MODE: 'clinic', HOMZ_PILOT_MODE: 'synthetic-only', HOMZ_PILOT_ORIGIN: O,
-    HOMZ_PILOT_KV: store, HOMZ_KV: memKV(), ATLAS_ACCOUNTS_KV: accounts,
+    HOMZ_PILOT_KV: store, HOMZ_KV: memKV(), ATLAS_ACCOUNTS_KV: accounts, ATLAS_ACCOUNTS_DB: memDb(),
     HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [
       { email: REVIEWER, clinicianId: 'doctor-reviewer', tenant: 'tenant-a', cases: [] },
       { email: 'member@example.test', clinicianId: 'member-1', tenant: 'tenant-a', cases: [] },

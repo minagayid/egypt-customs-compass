@@ -2,6 +2,7 @@
 // must not say Google is off on a deployment where Google works. It did: the client id is per
 // site now, so a call that named no site resolved the old global names, found nothing, and
 // answered google:false - which a QA read then recorded as a limit on the evidence.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestGet as setup } from '../functions/api/auth/setup.js';
@@ -20,7 +21,7 @@ function memKV() {
 
 /* Every site configured the way production is: its own client id, project and key. */
 function configured() {
-  const env = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP_TENANTS: 'homzdoctor,innovator,customs,procad,dentaloop,genopedia' };
+  const env = { ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'homzdoctor,innovator,customs,procad,dentaloop,genopedia' };
   for (const id of ['HOMZDOCTOR', 'INNOVATOR', 'CUSTOMS', 'PROCAD', 'DENTALOOP', 'GENOPEDIA']) {
     env['ATLAS_PROD_GOOGLE_CLIENT_ID_' + id] = 'client-' + id.toLowerCase() + '.apps.googleusercontent.com';
     env['ATLAS_PROD_FIREBASE_PROJECT_ID_' + id] = 'atlas-' + id.toLowerCase() + '-auth';

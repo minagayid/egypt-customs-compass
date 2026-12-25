@@ -7,6 +7,7 @@
 //
 // What this holds, from outside the handlers a browser reaches: a reviewer reads a case that is
 // stored, the id on his correction is his account id, and the older clinic account still works.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -53,7 +54,7 @@ async function fixture() {
     'meta:session_key': 'accounts-secret',
   });
   const env = { HOMZ_MODE: 'clinic', HOMZ_PILOT_MODE: 'synthetic-only', HOMZ_PILOT_ORIGIN: O,
-    HOMZ_CLINIC_GRANTS: grants, HOMZ_PILOT_KV: pilot, ATLAS_ACCOUNTS_KV: accounts };
+    HOMZ_CLINIC_GRANTS: grants, HOMZ_PILOT_KV: pilot, ATLAS_ACCOUNTS_KV: accounts, ATLAS_ACCOUNTS_DB: memDb() };
   const accountCookie = (await issueSession(env, { id: ACCOUNT, email: EMAIL, name: 'Beshoy Gayid' }, 'homzdoctor')).split(';')[0];
   const clinicCookie = (await issueClinicSession(env, { email: OLD_EMAIL, name: 'Old Clinic Account' })).split(';')[0];
   return { env, pilot, accountCookie, clinicCookie };
@@ -137,7 +138,7 @@ test('the queue tells the page whether this account is verified', async () => {
     HOMZ_CLINICAL_RELEASE: 'on',
     HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [{ email: 'doc@clinic.test', clinicianId: 'user-doc', tenant: 'homzdoctor', cases: [] }] }),
     HOMZ_KV: store(),
-    ATLAS_ACCOUNTS_KV: store(),
+    ATLAS_ACCOUNTS_KV: store(), ATLAS_ACCOUNTS_DB: memDb(),
   };
   const user = { id: 'user-doc', email: 'doc@clinic.test', name: 'Doc', org: '', salt: 's', iterations: 1, hash: 'h', epoch: 0, created_at: '2026-12-20T00:00:00.000Z', verified_at: null };
   await env.ATLAS_ACCOUNTS_KV.put('user:user-doc', JSON.stringify(user));

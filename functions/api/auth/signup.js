@@ -1,7 +1,7 @@
 // Create an account for one site. One account, and a membership in this site only.
 import {
-  ITERATIONS, MIN_PASSWORD, addMembership, currentUser, fail, findUserByEmail, getKV, guard, hashPassword,
-  issueSession, json, newSalt, normaliseEmail, putUser, randomId, readJson, roleFor, sameOrigin, signupOpen, statusFor, tenantOf,
+  ITERATIONS, MIN_PASSWORD, SIGNUP_ROLES, createAccount, currentUser, fail, findUserByEmail, getKV, guard, hashPassword,
+  isEmailTaken, issueSession, json, newSalt, normaliseEmail, randomId, readJson, roleFor, sameOrigin, signupOpen, statusFor, tenantOf,
   validEmail,
 } from './_lib.mjs';
 
@@ -11,9 +11,10 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 20000);
     const tenant = tenantOf(body?.tenant);
     if (!signupOpen(env, tenant?.id)) return fail(403, 'signup_closed', 'Accounts are opened by the site owner. Ask for one.');
-    // On a site with two sides, which side is part of the account and not a setting.
-    const role = roleFor(tenant.id, body?.role);
-    if (!role) return fail(400, 'role_required', 'Choose the kind of account this site offers.');
+    /* A role exists only where it means something: DentaLoop's side and HomzDoctor's doctor are
+       part of the account; the four single-role sites have none, and no row is written for them. */
+    const role = SIGNUP_ROLES[tenant.id] ? roleFor(tenant.id, body?.role) : null;
+    if (SIGNUP_ROLES[tenant.id] && !role) return fail(400, 'role_required', 'Choose the kind of account this site offers.');
     getKV(env);
     const email = normaliseEmail(body.email);
     const name = String(body.name || '').trim().slice(0, 80);
@@ -44,12 +45,23 @@ export async function onRequestPost({ request, env }) {
     }
 
     const salt = newSalt();
-    const user = await putUser(env, {
+    const user = {
       id: randomId(), email, name, org,
       salt, iterations: ITERATIONS, hash: await hashPassword(password, salt),
       epoch: 0, created_at: new Date().toISOString(), verified_at: null,
-    });
-    await addMembership(env, tenant.id, user.id, role, licence);
+    };
+    /* The account and the membership in one transaction, and the address's uniqueness enforced by
+     * the store rather than by the read above: two presses of the button in the same second both
+     * pass the read, and exactly one of them gets a row. */
+    try {
+      await createAccount(env, user, tenant.id, role, licence);
+    } catch (error) {
+      if (error.code === 'email_taken' || isEmailTaken(error)) {
+        return fail(409, 'account_exists',
+          'If you already have access to this site, sign in. Otherwise, ask the site owner for access.');
+      }
+      throw error;
+    }
     return new Response(JSON.stringify({ signed_in: true, tenant: tenant.id, email, name, org, role, status: statusFor(role) }), {
       status: 201,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': await issueSession(env, user, tenant.id) },

@@ -4,6 +4,7 @@
 // thing that changes is whether the queue lists it. It is reachable with ?demo=1, which is
 // what the queueFor option models here.
 
+import { memDb } from './helpers/d1.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createHash} from 'node:crypto';
@@ -47,7 +48,7 @@ async function seeded() {
     [tenantKey('dentaloop', 'ref', 'DL-REALCASE'), JSON.stringify({lab_slug: LAB})],
     [tenantKey('dentaloop', 'ref', 'DL-DEMOCASE'), JSON.stringify({lab_slug: LAB})],
   ]);
-  return {kv, env: {ATLAS_ACCOUNTS_KV: kv}, token: makeToken('dentaloop', SECRET)};
+  return {kv, env: {ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb()}, token: makeToken('dentaloop', SECRET)};
 }
 
 test('the queue hides a demonstration case and keeps the real one', async () => {

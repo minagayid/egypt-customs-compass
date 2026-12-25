@@ -4,6 +4,7 @@
 // case page, and never takes its destination from the query string. The door is a recommendation
 // and not a permission, so the second half holds the queue's own answer: signed in and still
 // refused says so, instead of telling somebody who is signed in to sign in.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -47,7 +48,7 @@ async function fixture() {
     HOMZ_PILOT_MODE: 'synthetic-only',
     HOMZ_PILOT_ORIGIN: ORIGIN,
     HOMZ_PILOT_KV: store,
-    ATLAS_ACCOUNTS_KV: accounts,
+    ATLAS_ACCOUNTS_KV: accounts, ATLAS_ACCOUNTS_DB: memDb(),
     HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [
       { email: 'reviewer@example.test', clinicianId: 'doctor-reviewer', tenant: 'tenant-a', cases: [CASE_A] },
     ] }),

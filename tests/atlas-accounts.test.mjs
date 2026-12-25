@@ -1,5 +1,6 @@
 // Per-site accounts: one account, one membership per site, one session per site. The tests
 // that matter are the ones about separation and about what the store is allowed to hold.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as signup, onRequestGet as signupStatus } from '../functions/api/auth/signup.js';
@@ -24,7 +25,7 @@ function memKV() {
 
 // Registration is open in these tests because they exercise the account system itself.
 // The gate that closes it in production has its own tests in atlas-signup-gate.test.mjs.
-const env = () => ({ ATLAS_ACCOUNTS_KV: memKV(), ATLAS_SIGNUP_TENANTS: 'customs,homzdoctor,genopedia' });
+const env = () => ({ ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'customs,homzdoctor,genopedia' });
 
 const post = (path, body, cookie, headers = {}) => new Request(BASE + path, {
   method: 'POST',
@@ -52,14 +53,15 @@ test('the store holds account and usage fields and nothing that could hold a pat
   const e = env();
   /* HomzDoctor offers two signup roles now, so the choice is required rather than defaulted. */
   await signup({ request: post('/api/auth/signup', { tenant: 'homzdoctor', role: 'patient', ...person }), env: e });
-  const userKey = [...e.ATLAS_ACCOUNTS_KV.map.keys()].find((k) => k.startsWith('user:'));
-  const user = JSON.parse(e.ATLAS_ACCOUNTS_KV.map.get(userKey).value);
+  /* The columns are the schema in db/atlas-accounts.sql: a fixed list, so nothing a person types
+     can reach the store as a new field. */
+  const user = e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT * FROM users').get();
   assert.deepEqual(Object.keys(user).sort(), [
-    'created_at', 'email', 'epoch', 'hash', 'id', 'iterations', 'name', 'org', 'salt', 'verified_at',
+    'created_at', 'email', 'email_hash', 'epoch', 'hash', 'id', 'iterations', 'name', 'org', 'reset_at', 'salt', 'verified_at',
   ]);
-  const memberKeys = [...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('member:'));
-  assert.equal(memberKeys.length, 1);
-  assert.ok(memberKeys[0].startsWith('member:homzdoctor:'), 'the membership is scoped to the one site');
+  const memberships = e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT tenant FROM site_roles').all();
+  assert.equal(memberships.length, 1);
+  assert.equal(memberships[0].tenant, 'homzdoctor', 'the membership is scoped to the one site');
 });
 
 test('signing in to one site does not sign you in to another', async () => {
@@ -72,17 +74,21 @@ test('signing in to one site does not sign you in to another', async () => {
   assert.equal(same.signed_in, true);
 });
 
-test('a different site refuses valid credentials without a membership', async () => {
+test('signing in on a site that has not been joined issues a session and says so', async () => {
   const e = env();
   await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
   const second = await signin({ request: post('/api/auth/signin', { tenant: 'procad', email: person.email, password: person.password }), env: e });
-  /* 403, not 401: the password was right and the project is not enabled for the account. The
-     refusal is the same refusal, and the sentence now says which of the two things is true. */
-  assert.equal(second.status, 403);
-  assert.equal((await second.json()).error, 'not_a_member');
-  assert.equal(second.headers.has('set-cookie'), false);
-  assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('member:')).length, 1);
-  assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('user:')).length, 1);
+  /* The password is right, so this is a sign-in. Whether the account has joined this project is
+     the next question, and it is answered in the body rather than by refusing at the door: there
+     is no owner to ask, so the person joins from the account page. */
+  assert.equal(second.status, 200);
+  const body = await second.json();
+  assert.equal(body.signed_in, true);
+  assert.equal(body.member, false, 'signed in, not yet a member of this site');
+  assert.equal(body.role, null);
+  assert.match(cookieOf(second), /^atlas_procad=/, 'the session is for the site they signed in on');
+  /* Customs has one role, so there is no role row at all: being signed in is being in. */
+  assert.deepEqual(e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT tenant FROM site_roles').all(), []);
 });
 test('a deliberately granted membership retains access', async () => {
   const e = env();
@@ -114,7 +120,8 @@ test('a second sign-up with the same address answers neutrally and creates nothi
   const body = await again.json();
   assert.equal(body.error, 'account_exists');
   assert.match(body.message, /already have access to this site, sign in/);
-  assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('user:')).length, 1);
+  assert.equal(e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
+  assert.equal(e.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT COUNT(*) AS n FROM site_roles').get().n, 0, 'and no second account is created anywhere');
 });
 
 test('signing out revokes the session, not just the cookie', async () => {

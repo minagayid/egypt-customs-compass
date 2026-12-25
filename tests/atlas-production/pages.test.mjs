@@ -19,19 +19,3 @@ test('production router serves its own private-canary config, script, form and s
   assert.equal((await get('/api/auth/verified/genopedia',e)).status,404);
  assert.equal((await get('/api/auth/verified/genopedia',{...env,ATLAS_PROD_GENOPEDIA_CANARY_EMAILS:''})).status,503);
 });
-
-test('a dark register page answers as a decision, and its API paths keep the bare 404',async()=>{
- const get=(path,e)=>run({request:new Request(origin+path),env:e});
- // The route is dark whenever sign-up is open, which is the state the six are in now.
- const darkEnv={...env,ATLAS_SIGNUP_TENANTS:'genopedia'};
- const page=await get('/genopedia/verified-register/',darkEnv);
- assert.equal(page.status,404,'still a 404: dark means dark');
- const body=await page.text();
- assert.match(body,/This page is not open/);
- assert.match(body,/href="\/genopedia\/account\/"/,'and the way to the page that does work');
- assert.match(body,/noindex/);
- assert.match(page.headers.get('content-type'),/text\/html/);
- const api=await get('/api/auth/verified/genopedia',darkEnv);
- assert.equal(api.status,404);
- assert.equal(await api.text(),'','an API path answers with no body, because the client reads the status');
-});

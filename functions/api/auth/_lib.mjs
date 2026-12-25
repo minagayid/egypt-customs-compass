@@ -110,6 +110,45 @@ export function getKV(env) {
   return kv;
 }
 
+/* Accounts, memberships and provider links are rows in D1. Sessions, events, reset tokens and
+ * pending links stay in KV above. The split exists for one reason: KV has no conditional put, so
+ * "this address already has an account" was a read followed by a write, and two presses of the
+ * button could both pass the read. A database refuses the second row. */
+export function getAccountsDb(env) {
+  const db = env && env.ATLAS_ACCOUNTS_DB;
+  if (!db || typeof db.prepare !== 'function') throw new StoreMissing('accounts-db-not-configured');
+  return db;
+}
+
+const USER_COLUMNS = 'id,email,name,org,salt,iterations,hash,epoch,created_at,verified_at,reset_at';
+/* The same fields plus the address hash, which is what uniqueness is enforced on. */
+const USER_INSERT_COLUMNS = 'id,email,email_hash,name,org,salt,iterations,hash,epoch,created_at,verified_at,reset_at';
+const USER_INSERT_PLACEHOLDERS = '?,?,?,?,?,?,?,?,?,?,?,?';
+function userFromRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id, email: row.email, name: row.name == null ? '' : row.name, org: row.org == null ? '' : row.org,
+    salt: row.salt == null ? null : row.salt, iterations: row.iterations == null ? null : Number(row.iterations),
+    hash: row.hash == null ? null : row.hash, epoch: Number(row.epoch || 0),
+    created_at: row.created_at, verified_at: row.verified_at == null ? null : row.verified_at,
+    ...(row.reset_at ? { reset_at: row.reset_at } : {}),
+  };
+}
+/* The role row, in the shape the routes already read. joined_at keeps its name on the way out so
+ * a page that shows "member since" does not need to learn a new word; the column is first_used_at
+ * because that is what it now means. */
+const roleFromRow = (row) => row ? {
+  tenant: row.tenant, user_id: row.user_id, role: row.role, status: row.status,
+  licence_no: row.licence_no, licence_country: row.licence_country,
+  verified_at: row.verified_at, verified_by: row.verified_by, joined_at: row.first_used_at,
+} : null;
+
+/* A constraint failure is the answer, not an accident: it means the address is taken. Anything
+ * else is a real error and must not be turned into a friendly sentence. */
+export function isEmailTaken(error) {
+  return /UNIQUE constraint failed: users\.email_hash/i.test(String(error && error.message));
+}
+
 export function guard(error) {
   if (error instanceof StoreMissing) {
     return fail(503, 'storage_unavailable',
@@ -131,20 +170,46 @@ export const cookieName = (tenant) => 'atlas_' + tenant;
 
 /* ----------------------------------------------------------------- users */
 
+/* Read-both: while the migration window is open a row that D1 has not got yet is still read from
+ * KV, so a sign-in that lands mid-move works. The KV side is read-only here and is removed with
+ * the window. */
+async function legacyByEmail(env, hash) {
+  try {
+    const id = await getKV(env).get(emailKey(hash));
+    if (!id) return null;
+    return await legacyById(env, id);
+  } catch { return null; }
+}
+async function legacyById(env, id) {
+  try {
+    const raw = await getKV(env).get(userKey(id));
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
 export async function findUserByEmail(env, email) {
   const hash = await sha256Hex(String(email || '').trim().toLowerCase());
-  const id = await getKV(env).get(emailKey(hash));
-  if (!id) return null;
-  const raw = await getKV(env).get(userKey(id));
-  return raw ? JSON.parse(raw) : null;
+  const row = await getAccountsDb(env).prepare(`SELECT ${USER_COLUMNS} FROM users WHERE email_hash = ?`).bind(hash).first();
+  if (row) return userFromRow(row);
+  return legacyByEmail(env, hash);
+}
+
+export async function findUserById(env, id) {
+  const row = await getAccountsDb(env).prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(String(id || '')).first();
+  if (row) return userFromRow(row);
+  return legacyById(env, id);
 }
 
 /* Whether the store holds any account at all. A sign-in page that answers "wrong
    password" when no account has ever been created tells the person they mistyped
    something, which is not what happened. */
 export async function accountsExist(env) {
-  const page = await getKV(env).list({ prefix: 'user:', limit: 1 });
-  return Boolean(page && page.keys && page.keys.length);
+  const row = await getAccountsDb(env).prepare('SELECT id FROM users LIMIT 1').first();
+  if (row) return true;
+  try {
+    const page = await getKV(env).list({ prefix: 'user:', limit: 1 });
+    return Boolean(page && page.keys && page.keys.length);
+  } catch { return false; }
 }
 
 /* Whether an account can be entered with a password. This is decided from the stored fields,
@@ -160,11 +225,73 @@ export function hasPassword(user) {
     && typeof salt === 'string' && salt.trim().length > 0;
 }
 
+/* Upsert by id. A different account already holding the address is a constraint failure, which
+ * is what makes the second sign-up impossible rather than merely unlikely. */
 export async function putUser(env, user) {
-  const kv = getKV(env);
-  await kv.put(userKey(user.id), JSON.stringify(user));
-  await kv.put(emailKey(await sha256Hex(user.email)), user.id);
+  const emailHash = await sha256Hex(normaliseEmail(user.email));
+  await getAccountsDb(env).prepare(
+    `INSERT INTO users (${USER_INSERT_COLUMNS}) VALUES (${USER_INSERT_PLACEHOLDERS})
+     ON CONFLICT(id) DO UPDATE SET email=excluded.email, email_hash=excluded.email_hash,
+       name=excluded.name, org=excluded.org, salt=excluded.salt, iterations=excluded.iterations,
+       hash=excluded.hash, epoch=excluded.epoch, verified_at=excluded.verified_at,
+       reset_at=excluded.reset_at`
+  ).bind(
+    user.id, user.email, emailHash, user.name == null ? null : user.name, user.org == null ? null : user.org,
+    user.salt == null ? null : user.salt, user.iterations == null ? null : Number(user.iterations),
+    user.hash == null ? null : user.hash, Number(user.epoch || 0), user.created_at,
+    user.verified_at == null ? null : user.verified_at, user.reset_at == null ? null : user.reset_at,
+  ).run();
   return user;
+}
+
+/* The account and the membership it was made for, in one transaction. A D1 batch is all-or-
+ * nothing, so an account cannot exist without the membership it signed up for. */
+export async function createAccount(env, user, tenant, role = null, extra = {}) {
+  const db = getAccountsDb(env);
+  const emailHash = await sha256Hex(normaliseEmail(user.email));
+  const siteRole = role ? {
+    tenant, user_id: user.id, role, status: statusFor(role),
+    licence_no: null, licence_country: null, verified_at: null, verified_by: null,
+    joined_at: new Date().toISOString(), ...extra,
+  } : null;
+  try {
+    await db.batch([
+      db.prepare(`INSERT INTO users (${USER_INSERT_COLUMNS}) VALUES (${USER_INSERT_PLACEHOLDERS})`).bind(
+        user.id, user.email, emailHash, user.name == null ? null : user.name, user.org == null ? null : user.org,
+        user.salt == null ? null : user.salt, user.iterations == null ? null : Number(user.iterations),
+        user.hash == null ? null : user.hash, Number(user.epoch || 0), user.created_at,
+        user.verified_at == null ? null : user.verified_at, user.reset_at == null ? null : user.reset_at,
+      ),
+      ...(siteRole ? [db.prepare(`INSERT INTO site_roles (tenant,user_id,role,status,licence_no,licence_country,verified_at,verified_by,first_used_at)
+                  VALUES (?,?,?,?,?,?,?,?,?)`).bind(
+        siteRole.tenant, siteRole.user_id, siteRole.role, siteRole.status,
+        siteRole.licence_no, siteRole.licence_country, siteRole.verified_at, siteRole.verified_by,
+        siteRole.joined_at,
+      )] : []),
+    ]);
+  } catch (error) {
+    if (isEmailTaken(error)) {
+      const taken = new Error('email-taken');
+      taken.code = 'email_taken';
+      throw taken;
+    }
+    throw error;
+  }
+  return { user, role: siteRole };
+}
+
+/* The owner's list: every account, and how many sites it is a member of. One query, where KV
+ * needed a listing of every key and a read per record. */
+export async function listAccounts(env) {
+  const result = await getAccountsDb(env).prepare(
+    `SELECT u.id, u.email, u.name, u.created_at, COUNT(r.tenant) AS sites, GROUP_CONCAT(r.tenant) AS tenants
+       FROM users u LEFT JOIN site_roles r ON r.user_id = u.id
+      GROUP BY u.id ORDER BY u.created_at`
+  ).all();
+  return (result.results || []).map((row) => ({
+    id: row.id, email: row.email, name: row.name || '', created_at: row.created_at,
+    sites: Number(row.sites || 0), tenants: row.tenants ? String(row.tenants).split(',') : [],
+  }));
 }
 
 /* ------------------------------------------------------------- google config */
@@ -191,21 +318,51 @@ export function googleConfig(env, tenantId) {
 /* --------------------------------------------------------- provider links */
 
 export async function findUserByProvider(env, provider, projectId, subject) {
-  const id = await getKV(env).get(providerKey(provider, projectId, String(subject || '')));
-  if (!id) return null;
-  const raw = await getKV(env).get(userKey(id));
-  return raw ? JSON.parse(raw) : null;
+  const row = await getAccountsDb(env).prepare(
+    'SELECT user_id FROM provider_links WHERE provider = ? AND project_id = ? AND subject = ?'
+  ).bind(String(provider), String(projectId), String(subject || '')).first();
+  if (row) return findUserById(env, row.user_id);
+  try {
+    const id = await getKV(env).get(providerKey(provider, projectId, String(subject || '')));
+    return id ? await legacyById(env, id) : null;
+  } catch { return null; }
 }
 
-export async function linkProvider(env, provider, projectId, subject, userId) {
-  await getKV(env).put(providerKey(provider, projectId, String(subject)), userId);
+/* The first link wins. An identity is never silently moved from one account to another: the
+ * route that offers the connection asks the person first, and this refuses to overwrite. */
+export async function linkProvider(env, provider, projectId, subject, userId, email = null) {
+  await getAccountsDb(env).prepare(
+    `INSERT INTO provider_links (provider,project_id,subject,user_id,email,linked_at) VALUES (?,?,?,?,?,?)
+     ON CONFLICT(provider,project_id,subject) DO NOTHING`
+  ).bind(String(provider), String(projectId), String(subject || ''), String(userId),
+    email ? normaliseEmail(email) : null, new Date().toISOString()).run();
 }
 
-/* ------------------------------------------------------------ membership */
+/* Which identities this account already carries on one project. The question "is this account
+ * connected to a different Google account?" is a query on the links, not a field on the person:
+ * the field could only ever hold one, and a subject means nothing outside its project. */
+export async function providerLinksForAccount(env, userId, projectId) {
+  const result = await getAccountsDb(env).prepare(
+    'SELECT provider,project_id,subject,user_id,email,linked_at FROM provider_links WHERE user_id = ? AND project_id = ?'
+  ).bind(String(userId), String(projectId)).all();
+  return result.results || [];
+}
 
-export async function getMembership(env, tenant, userId) {
-  const raw = await getKV(env).get(memberKey(tenant, userId));
-  return raw ? JSON.parse(raw) : null;
+/* ------------------------------------------------------------- site roles */
+
+export const getMembership = getSiteRole;
+export const addMembership = addSiteRole;
+export const verifyMembership = verifySiteRole;
+
+export async function getSiteRole(env, tenant, userId) {
+  const row = await getAccountsDb(env).prepare(
+    'SELECT tenant,user_id,role,status,licence_no,licence_country,verified_at,verified_by,first_used_at FROM site_roles WHERE tenant = ? AND user_id = ?'
+  ).bind(String(tenant), String(userId)).first();
+  if (row) return roleFromRow(row);
+  try {
+    const raw = await getKV(env).get(memberKey(tenant, userId));
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
 }
 
 /* A clinician starts unverified and a patient does not: there is nothing to check about a person
@@ -222,10 +379,10 @@ export function isVerifiedMember(membership) {
   return Boolean(membership && membership.status === MEMBERSHIP_STATUS.active);
 }
 
-export async function addMembership(env, tenant, userId, role = 'member', extra = {}) {
-  const kv = getKV(env);
-  const existing = await getMembership(env, tenant, userId);
-  if (existing) return existing;
+/* One role per account per site, enforced by the primary key. Adding one that exists returns the
+ * one that is there rather than replacing it: a person using a site twice does not change the side
+ * they picked the first time, and a role is never silently upgraded. */
+export async function addSiteRole(env, tenant, userId, role = 'member', extra = {}) {
   const record = {
     tenant, user_id: userId, role,
     status: statusFor(role),
@@ -234,27 +391,30 @@ export async function addMembership(env, tenant, userId, role = 'member', extra 
     joined_at: new Date().toISOString(),
     ...extra,
   };
-  await kv.put(memberKey(tenant, userId), JSON.stringify(record));
-  return record;
+  await getAccountsDb(env).prepare(
+    `INSERT INTO site_roles (tenant,user_id,role,status,licence_no,licence_country,verified_at,verified_by,first_used_at)
+     VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(tenant,user_id) DO NOTHING`
+  ).bind(record.tenant, record.user_id, record.role, record.status, record.licence_no,
+    record.licence_country, record.verified_at, record.verified_by, record.joined_at).run();
+  return (await getMembership(env, tenant, userId)) || record;
 }
 
 /* The one writer of "this account has been checked". Called by the owner-only route and by nothing
  * else: a clinician cannot verify themselves, and no session route may reach it. */
-export async function verifyMembership(env, tenant, userId, details = {}) {
-  const kv = getKV(env);
+export async function verifySiteRole(env, tenant, userId, details = {}) {
   const membership = await getMembership(env, tenant, userId);
   if (!membership) return null;
   if (!UNVERIFIED_ROLES.includes(membership.role)) return null;
-  const record = {
-    ...membership,
-    status: MEMBERSHIP_STATUS.active,
-    licence_no: String(details.licence_no || membership.licence_no || '').slice(0, 40) || null,
-    licence_country: String(details.licence_country || membership.licence_country || '').trim().slice(0, 40) || null,
-    verified_at: new Date().toISOString(),
-    verified_by: String(details.by || 'owner').slice(0, 40),
-  };
-  await kv.put(memberKey(tenant, userId), JSON.stringify(record));
-  return record;
+  const licenceNo = String(details.licence_no || membership.licence_no || '').slice(0, 40) || null;
+  const licenceCountry = String(details.licence_country || membership.licence_country || '').trim().slice(0, 40) || null;
+  const verifiedAt = new Date().toISOString();
+  const verifiedBy = String(details.by || 'owner').slice(0, 40);
+  await getAccountsDb(env).prepare(
+    `UPDATE site_roles SET status = ?, licence_no = ?, licence_country = ?, verified_at = ?, verified_by = ?
+      WHERE tenant = ? AND user_id = ? AND role IN (${UNVERIFIED_ROLES.map(() => '?').join(',')})`
+  ).bind(MEMBERSHIP_STATUS.active, licenceNo, licenceCountry, verifiedAt, verifiedBy,
+    String(tenant), String(userId), ...UNVERIFIED_ROLES).run();
+  return getMembership(env, tenant, userId);
 }
 
 /* -------------------------------------------------------------- sessions */
@@ -297,7 +457,11 @@ function readCookie(request, name) {
 
 /* The session is only valid for its own tenant: a Customs cookie presented to HomzDoctor
  * finds no cookie of that name at all. */
-export async function currentUser(env, request, tenant) {
+/* The session, without asking whether the account is a member of this site. Sign-in issues one
+ * to an account that has not joined yet, because joining is now something the person does from
+ * the account page; every route that reads or writes a site's data uses currentUser below, which
+ * still refuses without a membership. */
+export async function sessionFor(env, request, tenant) {
   const raw = readCookie(request, cookieName(tenant));
   if (!raw) return null;
   const [payload, signature] = raw.split('.');
@@ -330,14 +494,33 @@ export async function currentUser(env, request, tenant) {
     const remaining = Math.max(60, Math.floor((created + SESSION_DAYS * 86400000 - Date.now()) / 1000));
     await getKV(env).put(key, JSON.stringify({ ...session, last_seen: new Date().toISOString() }), { expirationTtl: remaining });
   }
-  const userRaw = await getKV(env).get(userKey(claims.sub));
-  if (!userRaw) return null;
-  const user = JSON.parse(userRaw);
+  const user = await findUserById(env, claims.sub);
+  if (!user) return null;
   if (Number(claims.ep || 0) !== Number(user.epoch || 0)) return null;
   const membership = await getMembership(env, tenant, user.id);
-  if (!membership) return null;
-  // Touching last_seen is what an idle timeout would read later; it costs one write a request.
   return { user, membership, session };
+}
+
+export const currentSession = sessionFor;
+
+/* Which side of a site a person is on when they have not said. HomzDoctor's common case is a
+ * patient looking at their own record, so that is what an unchosen account is; DentaLoop has no
+ * default, because a clinic and a lab see different cases and guessing would show a person the
+ * wrong one. The four sites with one role never ask. */
+export const DEFAULT_ROLE = Object.freeze({ homzdoctor: 'patient' });
+
+/* Signed in is in. On the four single-role sites there is no row to look for and none is made: the
+ * session is the whole answer. On HomzDoctor an unchosen account is a patient, which is written
+ * once so a doctor path is a deliberate change rather than a guess. DentaLoop has no default: a
+ * clinic and a lab see different cases, so a session there is signed in without a side until the
+ * person picks one, and the routes that need a side refuse rather than assume. */
+export async function currentUser(env, request, tenant) {
+  const who = await sessionFor(env, request, tenant);
+  if (!who) return null;
+  if (who.membership) return who;
+  const fallback = DEFAULT_ROLE[tenant];
+  if (!fallback) return who;
+  return { ...who, membership: await addSiteRole(env, tenant, who.user.id, fallback) };
 }
 
 export async function revokeSession(env, request, tenant) {
@@ -370,28 +553,26 @@ export async function recordEvent(env, tenant, user, kind) {
   return event;
 }
 
-/* Counts for one tenant: how many people, how many events of each kind. This is the query
- * the YC application needs, and it is a prefix list, not a scan of everything. */
+/* Counts for one tenant: how many people, how many events of each kind. There is no membership row
+ * to count on the four single-role sites - being signed in is being in - so the people are counted
+ * as the distinct accounts in that site's own usage events, which already carry the account. */
 export async function tenantCounts(env, tenant) {
   const kv = getKV(env);
   const counts = { members: 0, events: {} };
+  const people = new Set();
   let cursor;
-  do {
-    const page = await kv.list({ prefix: `member:${tenant}:`, cursor });
-    counts.members += (page.keys || []).length;
-    cursor = page.list_complete === false ? page.cursor : null;
-  } while (cursor);
-  cursor = undefined;
   do {
     const page = await kv.list({ prefix: `event:${tenant}:`, cursor });
     for (const entry of page.keys || []) {
       const raw = await kv.get(entry.name);
       if (!raw) continue;
       const event = JSON.parse(raw);
+      if (event.user_id) people.add(event.user_id);
       counts.events[event.kind] = (counts.events[event.kind] || 0) + 1;
     }
     cursor = page.list_complete === false ? page.cursor : null;
   } while (cursor);
+  counts.members = people.size;
   return counts;
 }
 
@@ -418,7 +599,8 @@ export const enc = new TextEncoder();
  * issues a link when someone asks, which is the same thing the clinic does today. */
 export const resetKey = (hash) => 'accreset:' + hash;
 
-export async function issueAccountReset(kv, { email, reason, issuedBy, now = Date.now(), token = resetToken(), userId = null }) {
+export async function issueAccountReset(env, { email, reason, issuedBy, now = Date.now(), token = resetToken(), userId = null }) {
+  const kv = getKV(env);
   const address = normaliseEmail(email);
   if (!validEmail(address)) throw new Error('a real email address is required');
   if (!String(reason || '').trim()) throw new Error('a reason is required');
@@ -427,7 +609,7 @@ export async function issueAccountReset(kv, { email, reason, issuedBy, now = Dat
   // path looks the account up. Either way the record names the account it belongs to.
   let id = userId;
   if (!id) {
-    const user = await findUserByEmail({ ATLAS_ACCOUNTS_KV: kv }, address);
+    const user = await findUserByEmail(env, address);
     if (!user) throw new Error('no account with that address');
     id = user.id;
   }
@@ -447,7 +629,8 @@ export async function issueAccountReset(kv, { email, reason, issuedBy, now = Dat
   return { token, hash, record };
 }
 
-export async function redeemAccountReset(kv, { token, password, now = Date.now() }) {
+export async function redeemAccountReset(env, { token, password, now = Date.now() }) {
+  const kv = getKV(env);
   const bad = (code) => ({ ok: false, code });
   const given = String(token || '').trim();
   if (!given) return bad('token_missing');
@@ -462,9 +645,8 @@ export async function redeemAccountReset(kv, { token, password, now = Date.now()
     await kv.delete(resetKey(hash));
     return bad('token_expired');
   }
-  const userRaw = await kv.get(userKey(record.user_id));
-  if (!userRaw) return bad('token_not_usable');
-  const user = JSON.parse(userRaw);
+  const user = await findUserById(env, record.user_id);
+  if (!user) return bad('token_not_usable');
   // Single use is claimed by the first write.
   await kv.delete(resetKey(hash));
   const salt = newSalt();
@@ -477,7 +659,7 @@ export async function redeemAccountReset(kv, { token, password, now = Date.now()
     epoch: Number(user.epoch || 0) + 1,
     reset_at: new Date(now).toISOString(),
   };
-  await kv.put(userKey(user.id), JSON.stringify(updated));
+  await putUser(env, updated);
   // Any other outstanding link for this account is cancelled.
   let cancelled = 0;
   const page = await kv.list({ prefix: 'accreset:' });

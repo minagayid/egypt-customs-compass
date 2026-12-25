@@ -5,6 +5,7 @@
 // is correct and reads, from the doctor's side, as a broken account. These tests hold the join:
 // an account id is a valid grant id, a mismatched pair is caught before anyone is told the
 // account is ready, and the value that would be deployed is checked as a whole.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { clinicGrants, reviewerPerson } from '../functions/api/homz/clinic/_access.mjs';
@@ -103,7 +104,7 @@ test('the account id comes from the store, and a missing account says so', async
 
 test('a reviewer whose grant names their account id is recognised by the route that guards it', async () => {
   const kv = memKV();
-  const env = { ATLAS_ACCOUNTS_KV: kv, HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [grantEntry({ email: REVIEWER, accountId: ACCOUNT_ID, tenant: 'tenant-a', cases: [CASE_A] })] }) };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb(), HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [grantEntry({ email: REVIEWER, accountId: ACCOUNT_ID, tenant: 'tenant-a', cases: [CASE_A] })] }) };
   const { user, cookie } = await signUp(kv, env, REVIEWER, 'reviewer');
   assert.equal(user.id, ACCOUNT_ID, 'the account id is the one the grant names');
   const request = new Request('https://pilot.example.test/api/homz/review', { headers: { cookie } });

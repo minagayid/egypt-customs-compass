@@ -15,6 +15,7 @@
 // The distinction the audit asked for is kept: a locked jaw on its own is urgent, and it is the
 // pair - swelling and a mouth that will not open - that is an emergency. The negative half of this
 // file is the half that decides it.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -38,7 +39,7 @@ function memKV() {
 
 /** The sentence as the route a person's message actually meets receives it. */
 async function fileCase(story, lang = 'en') {
-  const env = { HOMZ_MODE: 'clinic', HOMZ_KV: memKV(), ATLAS_ACCOUNTS_KV: memKV() };
+  const env = { HOMZ_MODE: 'clinic', HOMZ_KV: memKV(), ATLAS_ACCOUNTS_KV: memKV(), ATLAS_ACCOUNTS_DB: memDb() };
   const response = await createCase({
     request: new Request(ORIGIN + '/api/homz/cases', {
       method: 'POST',

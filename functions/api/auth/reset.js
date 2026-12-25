@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
   try {
     getKV(env);
     const body = await readJson(request, 20000);
-    const result = await redeemAccountReset(getKV(env), { token: body.token, password: body.password });
+    const result = await redeemAccountReset(env, { token: body.token, password: body.password });
     if (!result.ok) {
       const status = result.code === 'weak_password' ? 400 : 404;
       return fail(status, result.code, MESSAGES[result.code] || MESSAGES.token_not_usable);

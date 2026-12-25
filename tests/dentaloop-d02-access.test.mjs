@@ -10,6 +10,7 @@
 //   - a revision is immutable, and the scan is bound to the revision it arrived with,
 //   - a lab with named members opens its queue with a member's own token, and a revoked member
 //     cannot open it.
+import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -67,7 +68,7 @@ const member = { id: 'user-synthetic-1', email: 'clinic-a@example.test', name: '
 
 async function seeded() {
   const kv = store();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   const filed = await submitCase({ order: ORDER, lab: { slug: LAB, name: 'Synthetic Lab' } }, env, new Date('2026-12-20T09:00:00.000Z'), 'dentaloop', member);
   assert.equal(filed.ok, true, JSON.stringify(filed));
   // The lab was created by the filing, with its own claim secret; the invite carries its link.
@@ -79,7 +80,7 @@ async function seeded() {
 
 test('an anonymous real submission is refused, and a demonstration is not', async () => {
   const kv = store();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   const url = new URL('https://atlas.example.test/api/dentaloop/case');
   const anonymous = await resolveWriter(new Request(url, { method: 'POST' }), env, url, { order: ORDER });
   assert.equal(anonymous.ok, false);
@@ -111,7 +112,7 @@ test('the case, the scan and the pointer all carry the same expiry', async () =>
   assert.equal(kv.ttlOf(caseKey), CASE_TTL_SECONDS, 'the case record expires');
   assert.equal(kv.ttlOf(refKey), CASE_TTL_SECONDS, 'the pointer expires');
   assert.equal(kv.ttlOf(revKey('dentaloop', LAB, filed.reference, 1)), CASE_TTL_SECONDS, 'the revision expires');
-  const upload = await attachScan(filed.reference, filed.upload.token, twoTriangles(), { ATLAS_ACCOUNTS_KV: kv });
+  const upload = await attachScan(filed.reference, filed.upload.token, twoTriangles(), { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() });
   assert.equal(upload.ok, true, JSON.stringify(upload));
   assert.equal(kv.ttlOf(tenantKey('dentaloop', 'scan', filed.reference)), CASE_TTL_SECONDS, 'the scan blob expires');
 });
@@ -120,7 +121,7 @@ test('the case, the scan and the pointer all carry the same expiry', async () =>
 
 test('a reference alone cannot take a case: the claim needs the secret, and spends it', async () => {
   const kv = store();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   // A case filed with no account, the only shape that can be claimed.
   const filed = await submitCase({ order: ORDER, lab: { slug: LAB, name: 'Synthetic Lab' } }, env, new Date('2026-12-20T09:00:00.000Z'), 'dentaloop', null);
   assert.equal(filed.ok, true, JSON.stringify(filed));
@@ -147,7 +148,7 @@ test('a reference alone cannot take a case: the claim needs the secret, and spen
 
 test('a case filed before this rule has no secret, so no account can take it', async () => {
   const kv = store();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   const filed = await submitCase({ order: ORDER, lab: { slug: LAB, name: 'Synthetic Lab' } }, env, new Date('2026-12-20T09:00:00.000Z'), 'dentaloop', member);
   const found = await loadCase(kv, 'dentaloop', filed.reference);
   delete found.record.by_user;
@@ -160,7 +161,7 @@ test('a case filed before this rule has no secret, so no account can take it', a
 
 test('a demonstration case cannot be claimed at all', async () => {
   const kv = store();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   const filed = await submitCase({ order: ORDER, demo: true, lab: { slug: LAB, name: 'Synthetic Lab' } }, env, new Date('2026-12-20T09:00:00.000Z'), 'dentaloop', null);
   const out = await claimCase(filed.reference, 'dentaloop', { id: 'user-synthetic-4' }, env, new Date(), makeToken('dentaloop', SECRET));
   assert.equal(out.ok, false);
@@ -183,7 +184,7 @@ function twoTriangles() {
 
 test('the server reads the STL before it stores it', async () => {
   const { kv, filed } = await seeded();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
 
   const garbage = await attachScan(filed.reference, filed.upload.token, new TextEncoder().encode('this is a jpeg, not a scan'), env);
   assert.equal(garbage.ok, false);
@@ -203,7 +204,7 @@ test('the server reads the STL before it stores it', async () => {
 
 test('the upload token is spent by the upload that used it', async () => {
   const { kv, filed } = await seeded();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   const first = await attachScan(filed.reference, filed.upload.token, twoTriangles(), env);
   assert.equal(first.ok, true);
   const second = await attachScan(filed.reference, filed.upload.token, twoTriangles(), env);
@@ -213,7 +214,7 @@ test('the upload token is spent by the upload that used it', async () => {
 
 test('the scan is bound to its revision, and a swapped blob is refused on read', async () => {
   const { kv, filed, token } = await seeded();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   const bytes = twoTriangles();
   const stored = await attachScan(filed.reference, filed.upload.token, bytes, env);
   assert.equal(stored.ok, true);
@@ -243,7 +244,7 @@ test('the STL reader refuses a triangle count that cannot be a scan', () => {
 
 test('a lab with named members opens its queue with a member token, and the lab link stops', async () => {
   const { kv, filed, token } = await seeded();
-  const env = { ATLAS_ACCOUNTS_KV: kv };
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb() };
   const labKey = tenantKey('dentaloop', 'lab', LAB);
   const lab = JSON.parse(kv.map.get(labKey));
   const memberSecret = 'member-secret-0123456789abcdef';

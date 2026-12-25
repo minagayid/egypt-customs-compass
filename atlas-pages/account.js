@@ -34,28 +34,6 @@
     box.hidden = !message;
   }
 
-  /* A confirmation is not an error. "You are signed out" in the alert region is read
-   * out as a failure, so the page has a status line of its own for the words that say
-   * something finished. */
-  function status(message) {
-    var box = $('acc-status');
-    if (!box) return;
-    box.textContent = message || '';
-    box.hidden = !message;
-  }
-
-  /* One page, two states, and the markup says which state each part belongs to.
-   * Anything marked data-when="out" is a sentence about signing in, and it is hidden
-   * the moment the page is signed in: the heading that read "Sign in to your project
-   * account" was still there, above "You are signed in to this project". The rule is
-   * the attribute, not the sentence, so a part added later is covered by marking it. */
-  function applyState(kind) {
-    var marked = document.querySelectorAll('[data-when]');
-    for (var i = 0; i < marked.length; i++) {
-      marked[i].hidden = marked[i].getAttribute('data-when') !== kind;
-    }
-  }
-
   // A reset link carries its token in the query string. It is read once, kept in memory and
   // removed from the address bar and the history entry straight away.
   var resetToken = null;
@@ -77,17 +55,6 @@
       var first = $('reset-pass');
       if (first) first.focus();
     }
-  })();
-
-  /* A sign-out is confirmed where it happened. The reload that puts the form back is also
-   * what would throw a message away, so the reason travels in the address and is read here,
-   * then taken out of it: a refreshed page does not repeat yesterday's confirmation. */
-  (function takeOutcome() {
-    var url = new URL(window.location.href);
-    if (url.searchParams.get('signedout') !== '1') return;
-    url.searchParams.delete('signedout');
-    window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
-    status(S.signed_out);
   })();
 
   if ($('acc-reset')) {
@@ -194,13 +161,9 @@
     sync();
   })();
 
-  function after(kind) {
-    /* Back to the site the account belongs to, now signed in, and it says so when the
-     * person gets there. Landing on the project page with no word at all is what made
-     * a finished sign-up look like a form that had simply vanished. */
-    var back = cfg.back || '/';
-    var mark = kind === 'created' ? 'welcome=created' : 'welcome=in';
-    window.location.assign(back + (back.indexOf('?') === -1 ? '?' : '&') + mark);
+  function after() {
+    // Back to the site the account belongs to, now signed in.
+    window.location.assign(cfg.back);
   }
 
   $('acc-in').addEventListener('submit', async function (event) {
@@ -227,7 +190,7 @@
             if (joined.ok) say((S.connect_done || 'Google is connected: {email}.').replace('{email}', joined.data.google_email || ''));
           } catch (e) { /* the sign-in itself succeeded; a failed connection says nothing about it */ }
         }
-        return after('in');
+        return after();
       }
       pendingLinkOffer = null;
       rejected = result.status === 401;
@@ -270,7 +233,7 @@
       // A doctor lands unverified, and the screen says so instead of walking away from it.
       if (result.ok) {
         if (result.data.status === 'invited') return say(S.up_invited);
-        return after('created');
+        return after();
       }
       say(result.data.message || S.err_generic);
       if (result.data.error === 'account_exists') showTab('in');
@@ -300,7 +263,7 @@
       var roleField = $('up-role');
       var chosen = roleField && roleField.value ? roleField.value : null;
       var result = await post('/api/auth/google', { tenant: tenant, credential: credential, role: chosen });
-      if (result.ok) return after('in');
+      if (result.ok) return after();
       /* A refusal that names a way out is worth as much as a flow that works. This one used to
          state a fact and stop: "an account with this address already exists, sign in with its
          password" - to a person who came here because they do not remember passwords. So the
@@ -328,27 +291,6 @@
     }
   }
 
-  function googleLang() { return cfg.lang === 'ar' ? 'ar' : 'en'; }
-
-  /* Google draws the button, and the frame it draws can speak the language of the browser's
-   * Google account instead of this page's: an English credential screen was serving a button
-   * whose frame read "تسجيل الدخول باستخدام Google". The script is asked for this page's
-   * language above, and the frame is then read: when its accessible name is in a script this
-   * page is not written in - or it has none - the page's own words are put on it. Google's
-   * visible button is left exactly as drawn. */
-  function nameGoogle(host, label) {
-    if (!host || !label || !host.querySelectorAll) return;
-    var wantArabic = cfg.lang === 'ar';
-    var parts = host.querySelectorAll('iframe, button, [role="button"]');
-    for (var i = 0; i < parts.length; i++) {
-      var el = parts[i];
-      var now = String(el.getAttribute('title') || el.getAttribute('aria-label') || '').trim();
-      if (now && (/[\u0600-\u06ff]/.test(now) === wantArabic)) continue;
-      if (el.tagName === 'IFRAME') el.setAttribute('title', label);
-      el.setAttribute('aria-label', label);
-    }
-  }
-
   // One loader for Google's script, so the page never fetches it twice and never loads it
   // when the deployment has no working configuration.
   var googleLoading = null;
@@ -357,9 +299,7 @@
     if (googleLoading) return googleLoading;
     googleLoading = new Promise(function (resolve) {
       var script = document.createElement('script');
-      /* The language is asked for in the address. Without it Google's script speaks the
-       * browser's language, and its button frame came back Arabic on an English page. */
-      script.src = 'https://accounts.google.com/gsi/client?hl=' + googleLang();
+      script.src = 'https://accounts.google.com/gsi/client';
       script.async = true;
       script.defer = true;
       script.onload = function () { resolve(window.google || null); };
@@ -438,7 +378,6 @@
       client_id: googleSetup.google_client_id,
       ux_mode: mode,
       auto_select: false,
-      locale: googleLang(),
       callback: function (response) {
         googleSeen = true;
         sendGoogle(response && response.credential);
@@ -457,15 +396,18 @@
         g.accounts.id.initialize(init);
         host.innerHTML = '';
         g.accounts.id.renderButton(host, buttonOptions());
-        nameGoogle(host, S.google_btn);
         if (slot) slot.hidden = false;
       }, { role: chosenRole() });
       return;
     }
     g.accounts.id.initialize(init);
     host.innerHTML = '';
-    g.accounts.id.renderButton(host, buttonOptions());
-    nameGoogle(host, S.google_btn);
+    g.accounts.id.renderButton(host, {
+      type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
+      shape: 'rectangular', logo_alignment: 'left',
+      locale: cfg.lang === 'ar' ? 'ar' : 'en',
+      width: 320,
+    });
     if (slot) slot.hidden = false;
   }
 
@@ -562,7 +504,6 @@
       .then(function (data) {
         if (!data || !data.signed_in) return;
         currentSession = true;
-        applyState('in');
         // The confirmation names the account it is about; that name is this page's own answer.
         cfg.email = data.email || '';
         var card = $('acc-signin-card');
@@ -655,7 +596,6 @@
             client_id: connectSetup.google_client_id,
             ux_mode: mode,
             auto_select: false,
-            locale: googleLang(),
             callback: function (response) {
               var credential = response && response.credential;
               if (!credential) return;
@@ -679,7 +619,6 @@
                 shape: 'rectangular', logo_alignment: 'left',
                 locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
               });
-              nameGoogle(connectHost, S.google_connect_btn);
               connectHost.hidden = false;
               connect.hidden = false;
             }, null);
@@ -692,7 +631,6 @@
             shape: 'rectangular', logo_alignment: 'left',
             locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
           });
-          nameGoogle(connectHost, S.google_connect_btn);
           connectHost.hidden = false;
         }
 
@@ -760,10 +698,7 @@
           try {
             var out = await post('/api/auth/signout' + suffix, {});
             if (!out.ok || out.data.signed_out !== true) { say(S.err_generic); return; }
-            /* Reloaded with the reason in the address, because the reload is what puts the
-             * form back and a message written before it would not survive. The page reads
-             * the reason on the way in and takes it out of the address bar. */
-            window.location.assign(window.location.pathname + '?signedout=1');
+            window.location.reload();
           } catch (_) {
             say(S.err_generic);
           } finally {
