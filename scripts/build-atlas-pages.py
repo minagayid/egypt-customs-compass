@@ -3025,6 +3025,17 @@ _PREF_COPY = {
         'ru': '{n} по соглашению для этой линии. Преференциальная ставка применяется только при подтверждении происхождения; до этого действует обычная ставка.',
         'hi': 'इस पंक्ति के लिए किसी समझौते के तहत {n}। तरजीही दर केवल मूल के प्रमाण के साथ लागू होती है; तब तक सामान्य दर ही मान्य है।',
         'zh-hans': '该税目在协定下有 {n}。优惠税率须有原产地证明才适用；在此之前以普通税率为准。'},
+    'pref_applied': {
+        # {n} is counted() output ("1 published rate", "2 published rates"), so the
+        # template must not carry its own noun. {name} is the agreement the reader named.
+        'en': '{n} under an agreement for this line. The {name} rate is applied to the quote below; it still needs evidence of origin at the border.',
+        'ar': '{n} باتفاقية على البند ده. سعر {name} هو اللي مطبَّق على التسعير اللي تحت، ولسه محتاج إثبات المنشأ عند الجمرك.',
+        'es': '{n} bajo un acuerdo para esta línea. Se aplica el tipo {name} al cálculo de abajo; sigue exigiendo prueba de origen en la aduana.',
+        'de': '{n} unter einem Abkommen für diese Tariflinie. Der Satz {name} wird auf die Berechnung unten angewendet; er verlangt weiterhin einen Ursprungsnachweis an der Grenze.',
+        'fr': '{n} au titre d’un accord pour cette ligne. Le taux {name} est appliqué au calcul ci-dessous ; il exige toujours la preuve de l’origine à la frontière.',
+        'ru': '{n} по соглашению для этой линии. Ставка {name} применена к расчёту ниже; для неё по-прежнему нужно подтверждение происхождения на границе.',
+        'hi': 'इस पंक्ति के लिए किसी समझौते के तहत {n}। नीचे दिए हिसाब पर {name} दर लागू की गई है; सीमा पर मूल का प्रमाण अब भी चाहिए।',
+        'zh-hans': '该税目在协定下有 {n}。下方估算已采用 {name} 税率；在边境仍需原产地证明。'},
     'pref_none': {
         'en': 'This line prints no rate under an agreement.', 'ar': 'البند ده ما عليهوش سعر باتفاقية.',
         'es': 'Esta línea no publica ningún tipo bajo acuerdo.', 'de': 'Diese Tariflinie nennt keinen Satz unter einem Abkommen.',
