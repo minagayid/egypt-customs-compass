@@ -100,4 +100,3 @@ site before real traffic, with one of:
 
 If it is over 10 ms, the answer is not fewer iterations. The options are Workers Paid at $5 a
 month, or moving the hash off the request path, and both are a decision for the owner.
-A line of newer work.
