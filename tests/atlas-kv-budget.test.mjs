@@ -88,13 +88,16 @@ test('LIST exhausted during migration: legacy sign-in, 30 tenant boundaries, rej
   assert.equal(miss.headers.get('set-cookie'), null);
 });
 
-test('model success reads one counter and reserves once before calling the first provider', async () => {
+/* Two reads now, not one, and the second one is the point: one read for whether this provider has
+ * refused today, one for the reservation. The single read this used to assert was the estimate
+ * standing in for the refusal, which is the bug that emptied the ladder on 25 December. */
+test('model success reads the refusal and the counter once each, and reserves once, before calling', async () => {
   const kv = counted();
   const env = { GROQ_API_KEY: 'fixture-unreached', OPENROUTER_API_KEY: 'fixture-unreached',
     AI: { run: async () => { assert.equal(kv.counts.put, 1); return { response: 'ok' }; } } };
   const result = await ask(env, [], { kv });
   assert.equal(result.provider, 'workers-ai');
-  assert.deepEqual(kv.counts, { get: 1, put: 1, list: 0 });
+  assert.deepEqual(kv.counts, { get: 2, put: 1, list: 0 });
 });
 
 test('measurement limit, failed counter reads and failed reservations never call a provider', async () => {
@@ -110,14 +113,40 @@ test('measurement limit, failed counter reads and failed reservations never call
   assert.equal(calls, 0);
 });
 
-test('a spent first provider falls through to the next budget only', async (t) => {
-  const kv = counted();
+/* Changed on 26 December, deliberately, because the rule changed.
+ *
+ * The old test asserted that a rung whose *own* counter read 10,000 was not called at all. That
+ * counter is a reservation at an estimated cost per call, not the provider's meter: on 25 December
+ * it read 10,000 of 10,000 while Cloudflare's analytics said 6,968.96 of 10,000, and pages stepped
+ * down to the next provider with about 3,000 neurons unspent, telling visitors in two languages
+ * that the allowance was gone. The provider's own refusal is now the authority, and an estimate is
+ * not a refusal.
+ *
+ * So this test now asserts both halves: an estimate at the ceiling does NOT take the provider
+ * away, and a recorded refusal does. */
+test('an estimated-spent provider is still asked, and a refused one is skipped', async (t) => {
   const day = new Date().toISOString().slice(0, 10);
-  kv.map.set('model_use:workers-ai:' + day, '10000');
-  const env = { AI: { run: async () => assert.fail('spent provider') },
-    GROQ_API_KEY: 'fictional-key-for-tests', OPENROUTER_API_KEY: 'fixture-unreached' };
   t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: 'ok' } }] }));
-  assert.equal((await ask(env, [], { kv })).provider, 'groq');
-  assert.equal(kv.map.get('model_use:groq:' + day), '1');
-  assert.deepEqual(kv.counts, { get: 2, put: 1, list: 0 });
+
+  /* Half one: our counter says the ceiling, the provider has never refused. It must be asked. */
+  const spentByEstimate = counted();
+  spentByEstimate.map.set('model_use:workers-ai:' + day, '10000');
+  let asked = 0;
+  const envAsked = {
+    AI: { run: async () => { asked += 1; return { response: { reply: 'ok', missing: [], ready: true, brief: null } }; } },
+    GROQ_API_KEY: 'fictional-key-for-tests', OPENROUTER_API_KEY: 'fixture-unreached',
+  };
+  const first = await ask(envAsked, [], { kv: spentByEstimate });
+  assert.equal(first.provider, 'workers-ai');
+  assert.equal(asked, 1, 'an estimate is not a refusal');
+
+  /* Half two: the provider refused today. That rung is skipped and the next one answers. */
+  const refused = counted();
+  refused.map.set('model_refused:workers-ai:' + day, '1');
+  const envRefused = {
+    AI: { run: async () => assert.fail('a refused provider must not be asked again') },
+    GROQ_API_KEY: 'fictional-key-for-tests', OPENROUTER_API_KEY: 'fixture-unreached',
+  };
+  assert.equal((await ask(envRefused, [], { kv: refused })).provider, 'groq');
+  assert.equal(refused.map.get('model_use:groq:' + day), '1');
 });

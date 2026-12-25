@@ -40,7 +40,7 @@ const WORKERS_AI = {
 const PROVIDERS = [GROQ, OPENROUTER];
 const TIMEOUT_MS = 25000;
 
-import { configuredRungs, markExhausted, tryReserve } from './ladder.mjs';
+import { configuredRungs, markExhausted, refusedToday, tryReserve } from './ladder.mjs';
 import { getKV } from './_lib.mjs';
 
 /** The KV handle the ladder counts in, or null when this deployment has no store. */
@@ -194,6 +194,10 @@ export async function ask(env, messages, options) {
   const failures = [];
   for (const rung of order) {
     const provider = rung.binding ? WORKERS_AI : (PROVIDERS.find((p) => p.name === rung.name) || rung);
+    /* The one reason to skip a rung without asking it: the provider itself refused it today. Our
+       own reservation is a guard, not a refusal - skipping on it is what told visitors the
+       allowance was gone on 25 December while 3,000 neurons were unspent. */
+    if (await refusedToday(kv, rung)) continue;
     try {
       if (!(await tryReserve(kv, rung, purpose))) continue;
     } catch {
