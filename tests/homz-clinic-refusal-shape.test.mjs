@@ -11,10 +11,11 @@
 // either, because a signed-in doctor sent there signs in again and lands back where they were.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { issueSession, putCase } from '../functions/api/homz/_lib.mjs';
+import { issueSession, putCase, sha256Hex } from '../functions/api/homz/_lib.mjs';
 import { readAssignedCase } from '../functions/api/homz/clinic/case.js';
 import { onRequestPost as prescription } from '../functions/api/homz/clinic/prescription.js';
 import { onRequestPost as review } from '../functions/api/homz/clinic/review.js';
+import { loadAuthorised } from '../functions/api/homz/assess.js';
 
 const ORIGIN = 'https://synthetic-pilot.example.test';
 const A = { id: 'doctor-a', email: 'doctor-a@example.test', name: 'Doctor A', tenant: 'tenant-a' };
@@ -29,8 +30,10 @@ function store() {
   return {
     map,
     broken: false,
+    failPrefix: null,
     async get(k, t) {
       if (this.broken) throw new Error('kv unavailable');
+      if (this.failPrefix && String(k).startsWith(this.failPrefix)) throw new Error('kv unavailable');
       if (!map.has(k)) return null;
       const v = map.get(k);
       if (t === 'arrayBuffer') return new TextEncoder().encode(v).buffer;
@@ -83,7 +86,7 @@ async function fixture() {
   // A case A was granted that exists but is stamped with the other clinic.
   await putCase(env, caseRecord(GRANTED_OTHER_TENANT, B.tenant));
   const cookieA = (await issueSession(env, { email: A.email, name: A.name, epoch: 0 })).split(';')[0];
-  return { pilot, env, cookieA };
+  return { pilot, production, env, cookieA };
 }
 
 const post = (path, body, cookie) => new Request(ORIGIN + path, {
@@ -133,7 +136,16 @@ test('the three refusals on a case review are the same bytes', async () => {
   assert.equal(shapes[2], shapes[0]);
 });
 
-test('a store that cannot be read is never a 404 and never a sign-in prompt', async () => {
+test('a store that errors while it is being read is never a 404 and never a sign-in prompt', async () => {
+  // The store exists and answers, and then stops answering. That is a failure this deployment
+  // cannot name, so it is the generic 500 with a line in the log - deliberately not 503, which
+  // says "not configured" and would be a guess about which error this is, and deliberately not
+  // 401, which would tell a signed-in doctor to sign in again and send them round a loop.
+  //
+  // 503 storage_not_configured is real, but it is not reachable from these routes: a deployment
+  // with no store bound cannot declare the clinical release either (the declaration requires the
+  // isolated store), so the release gate answers first and the resolver is never called. The
+  // resolver's own StoreMissing is covered where it happens, in the resolver's test.
   const f = await fixture();
   const logged = [];
   const realError = console.error;
@@ -143,18 +155,42 @@ test('a store that cannot be read is never a 404 and never a sign-in prompt', as
     const read = await readAssignedCase(f.env, get('/api/homz/clinic/case?id=' + NOT_GRANTED, f.cookieA));
     const readBody = await read.text();
     assert.notEqual(read.status, 404, 'an unreadable store was reported as a missing case');
-    assert.ok(read.status >= 500, `an unreadable store answered ${read.status}, which is not a server-side refusal`);
+    assert.equal(read.status, 500, `an erroring store answered ${read.status}`);
     assert.ok(!readBody.includes(NOT_GRANTED), 'the refusal echoed the case id it could not check');
     assert.ok(!/sign in/i.test(readBody), 'a signed-in doctor was told to sign in because the store was down');
 
     const decide = await prescription({ request: post('/api/homz/clinic/prescription', { id: NOT_GRANTED, decision: 'approved' }, f.cookieA), env: f.env });
     const decideBody = await decide.text();
     assert.notEqual(decide.status, 404, 'an unreadable store let a write be refused as a missing case');
-    assert.ok(decide.status >= 500, `an unreadable store answered ${decide.status} on a write`);
+    assert.equal(decide.status, 500, `an erroring store answered ${decide.status} on a write`);
     assert.ok(!/sign in/i.test(decideBody), 'a signed-in doctor was told to sign in on a write because the store was down');
   } finally { console.error = realError; }
   // The person is told nothing; the log is told what broke. A failure nobody can find is a failure
   // nobody fixes, and a log line that carries the request is how a case id ends up in a log.
   assert.ok(logged.length >= 1, 'an unexpected failure was answered without a line in the log');
   assert.ok(logged.every((line) => !line.includes(NOT_GRANTED)), 'the log line carried the case id');
+});
+
+test('a session that cannot be checked does not fall through to the patient token', async () => {
+  // The assess route reads a case either as an assigned clinician or, on the legacy path, by a
+  // patient token. Those are two different reasons to read a case, and a third one must not
+  // appear: "the session could not be checked". So the failure leaves loadAuthorised and the
+  // route answers a server-side refusal; the token path is reached only when the resolver
+  // answers that nobody is asking.
+  const f = await fixture();
+  const token = 'synthetic-patient-token';
+  const caseId = 'aaaaaaaa-0000-4000-8000-00000000000e';
+  await putCase(f.env, { ...caseRecord(caseId, A.tenant), token_hash: await sha256Hex(token) });
+  const body = { id: caseId, token };
+
+  // The token path works with no session at all, so the fall-through is a real path and not dead.
+  const byToken = await loadAuthorised(f.env, get('/api/homz/assess', null), body);
+  assert.ok(byToken, 'the token path stopped working, so this test proves nothing about the outage');
+
+  // The case store is fine and the token is valid. The only thing that fails is the session read.
+  f.pilot.failPrefix = 'sess:';
+  await assert.rejects(
+    () => loadAuthorised(f.env, get('/api/homz/assess', f.cookieA), body),
+    'a session that could not be checked fell through to the patient token',
+  );
 });

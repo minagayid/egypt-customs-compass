@@ -7,7 +7,7 @@
 //
 // The list itself is stored by the owner (scripts/homz-decisions-seed.mjs) and read here. Nothing in
 // this route invents a question, and an answer never overwrites an earlier one: the history stays.
-import { assignedClinician } from './_access.mjs';
+import { resolveClinician, mayReview } from './_access.mjs';
 import { clinicalRelease, getKV, guard, json, readJson, sameOrigin, fail } from '../_lib.mjs';
 
 export const DECISIONS_KEY = 'homz_decisions';
@@ -55,8 +55,12 @@ export async function onRequestGet({ request, env }) {
 export async function listDecisions(env, request) {
   try {
     getKV(env);
-    const clinician = await assignedClinician(env, request);
-    if (!clinician) return fail(401, 'signed_out', 'Sign in to read the decisions waiting.');
+    const who = await resolveClinician(env, request);
+    // One refusal for a stranger and for a signed-in account the grants do not name:
+    // which of the two it is belongs to the page that can say it, and a store that
+    // cannot be read is neither (it throws, and guard answers for it).
+    if (!who.ok || !mayReview(who.person)) return fail(401, 'signed_out', 'Sign in to read the decisions waiting.');
+    const clinician = who.person;
     const rows = rowsForClinician(readDecisions(await getKV(env).get(DECISIONS_KEY)), clinician);
     return json({ decisions: rows.map(decisionView), clinician: { name: clinician.name } });
   } catch (error) {
@@ -73,8 +77,12 @@ export async function onRequestPost({ request, env }) {
 export async function recordDecision(env, request) {
   try {
     const kv = getKV(env);
-    const clinician = await assignedClinician(env, request);
-    if (!clinician) return fail(401, 'signed_out', 'Sign in to answer a decision.');
+    const who = await resolveClinician(env, request);
+    // One refusal for a stranger and for a signed-in account the grants do not name:
+    // which of the two it is belongs to the page that can say it, and a store that
+    // cannot be read is neither (it throws, and guard answers for it).
+    if (!who.ok || !mayReview(who.person)) return fail(401, 'signed_out', 'Sign in to answer a decision.');
+    const clinician = who.person;
     const body = await readJson(request, 8000);
     const id = clean(body && body.id, 40);
     const value = clean(body && body.value, 40);

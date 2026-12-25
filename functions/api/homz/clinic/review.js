@@ -1,4 +1,4 @@
-import { assignedClinician, assignedCase, clinicianCaseView, reviewerFrom } from './_access.mjs';
+import { resolveClinician, assignedCase, clinicianCaseView, reviewerFrom, mayReview } from './_access.mjs';
 import { canonicalDecision } from './_review-vocabulary.mjs';
 import { clinicalRelease, isDemo, getKV, guard, json, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
@@ -43,8 +43,12 @@ export async function onRequestPost({ request, env }) {
   if (demo) return fail(403, 'demo_read_only', 'This deployment is a demonstration: a review is shown on the page and never sent here.');
   try {
     getKV(env);
-    const clinician = await assignedClinician(env, request);
-    if (!clinician) return fail(401, 'signed_out', 'Sign in to review a case.');
+    const who = await resolveClinician(env, request);
+    // One refusal for a stranger and for a signed-in account the grants do not name:
+    // which of the two it is belongs to the page that can say it, and a store that
+    // cannot be read is neither (it throws, and guard answers for it).
+    if (!who.ok || !mayReview(who.person)) return fail(401, 'signed_out', 'Sign in to review a case.');
+    const clinician = who.person;
     const body = await readJson(request, 40000);
     // A decision has to belong to somebody. A session that resolves to a person with no account id
     // cannot record one, because the record would then say "a clinician decided" and name nobody.

@@ -1,5 +1,5 @@
 import { clinicalRelease, demoRefusal, fail, getKV, guard, isDemo, json, sha256Hex } from '../_lib.mjs';
-import { assignedCase, assignedClinician } from './_access.mjs';
+import { assignedCase, resolveClinician, mayReview } from './_access.mjs';
 
 // The source review reads a case's original JSON; it answered 401 on its own session check.
 
@@ -36,8 +36,9 @@ function originMatches(request,env){
   return env.HOMZ_PILOT_MODE==='synthetic-only' && new URL(request.url).origin===env.HOMZ_PILOT_ORIGIN;
 }
 async function load(env,request){
-  const doctor=await assignedClinician(env,request);
-  if(!doctor) return fail(401,'signed_out','Sign in with an assigned clinic account.');
+  const who=await resolveClinician(env,request);
+  if(!who.ok||!mayReview(who.person)) return fail(401,'signed_out','Sign in with an assigned clinic account.');
+  const doctor=who.person;
   const id=new URL(request.url).searchParams.get('id');
   const record=await assignedCase(env,doctor,id);
   if(!record) return fail(404,'not_found','That case is not in your assigned queue.');

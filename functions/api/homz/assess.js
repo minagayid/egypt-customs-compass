@@ -18,7 +18,7 @@
 import {
   clinicalRelease, BadInput, currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, isDemo, demoRefusal,
 } from './_lib.mjs';
-import { assignedClinician, assignedCase } from './clinic/_access.mjs';
+import { resolveClinician, mayReview, assignedCase } from './clinic/_access.mjs';
 import { otcStatus } from './otc-eg.mjs';
 import { echoMatches } from '../../../lib/homz/echo.mjs';
 import { screen } from './redflags.mjs';
@@ -154,8 +154,13 @@ const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g,
  */
 export async function loadAuthorised(env, request, body) {
   if (!body || !body.id) return null;
-  const clinician = await assignedClinician(env, request);
-  if (clinician) return assignedCase(env, clinician, body.id);
+  /* The clinician path asks the one resolver, and only an answer of "nobody" falls through to the
+     token below. A store that cannot be read throws out of the resolver, so the route answers a
+     server-side refusal instead of judging the request by its token: falling through on a failure
+     would be a fail-open on the route that decides whether a patient's case is read, and an outage
+     would quietly turn every request into a token check. */
+  const who = await resolveClinician(env, request);
+  if (who.ok && mayReview(who.person)) return assignedCase(env, who.person, body.id);
   // The legacy patient-token path is not enabled for clinical release.
   if (!body.token) return null;
   const record = await getCase(env, body.id);

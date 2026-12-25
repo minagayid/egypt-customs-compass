@@ -1,4 +1,4 @@
-import { assignedClinician, assignedCase } from './_access.mjs';
+import { resolveClinician, assignedCase, mayReview } from './_access.mjs';
 import { clinicalRelease, isDemo, demoRefusal, getImage, getKV, guard, fail } from '../_lib.mjs';
 
 // Photographs of a case are case data; the route answered 401 on its own session check.
@@ -13,8 +13,12 @@ export async function onRequestGet({ request, env }) {
 export async function readAssignedImage(env, request) {
   try {
     getKV(env);
-    const clinician = await assignedClinician(env, request);
-    if (!clinician) return fail(401, 'signed_out', 'Sign in to see photographs.');
+    const who = await resolveClinician(env, request);
+    // One refusal for a stranger and for a signed-in account the grants do not name:
+    // which of the two it is belongs to the page that can say it, and a store that
+    // cannot be read is neither (it throws, and guard answers for it).
+    if (!who.ok || !mayReview(who.person)) return fail(401, 'signed_out', 'Sign in to see photographs.');
+    const clinician = who.person;
     const url = new URL(request.url);
     const record = await assignedCase(env, clinician, url.searchParams.get('id'));
     if (!record) return fail(404, 'not_found', 'That case is not in the clinic queue.');

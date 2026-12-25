@@ -4,7 +4,7 @@
 // field can be changed here, the change is kept with the reviewer's name and the
 // time, and the version that was approved is what the person sees. Nothing is
 // released by the model alone.
-import { assignedClinician, assignedCase, reviewerFrom } from './_access.mjs';
+import { resolveClinician, assignedCase, reviewerFrom, mayReview } from './_access.mjs';
 import { clinicalRelease, isDemo, demoRefusal,
   getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
@@ -23,8 +23,12 @@ export async function onRequestPost({ request, env }) {
     // The same identity the queue resolves: a reviewer account with a grant, and the older clinic
     // cookie still accepted. A reviewer who can read a case and not decide its prescription is a
     // dead end, and the person waiting for that decision never hears why.
-    const clinician = await assignedClinician(env, request);
-    if (!clinician) return fail(401, 'signed_out', 'Sign in to review a prescription.');
+    const who = await resolveClinician(env, request);
+    // One refusal for a stranger and for a signed-in account the grants do not name:
+    // which of the two it is belongs to the page that can say it, and a store that
+    // cannot be read is neither (it throws, and guard answers for it).
+    if (!who.ok || !mayReview(who.person)) return fail(401, 'signed_out', 'Sign in to review a prescription.');
+    const clinician = who.person;
     const body = await readJson(request, 40000);
     const reviewer = reviewerFrom(clinician);
     if (!reviewer) return fail(403, 'reviewer_identity_required', 'This session has no reviewer account id, so it cannot decide a prescription.');

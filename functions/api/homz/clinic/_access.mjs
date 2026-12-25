@@ -96,6 +96,28 @@ export async function assignedClinician(env,request) {
   const grant=person&&grants.get(person.email);
   return grant ? {...person,...grant} : null;
 }
+/* Who may review, once the resolver has said who is asking.
+ *
+ * The resolver answers "who is this and what are they granted"; it deliberately does not answer
+ * "may they review", because that is the page's question and not every page asks it the same way.
+ * Two kinds of person may, and the second arm is a compatibility path, not a role:
+ *
+ *   - an account whose membership says reviewer, which the owner grants and nobody chooses at
+ *     signup;
+ *   - the older clinic cookie, which resolves with role 'clinician'. Those accounts were written
+ *     before accounts existed and carry no membership role at all, so a strict "reviewer" test
+ *     locks every one of them out of the queue the moment their route asks. It is here because
+ *     they still work, and it can go the day they do not.
+ *
+ * An account that is a plain member with a case grant is neither, and a grant alone never made a
+ * reviewer.
+ *
+ * This stays here and does not move into resolveClinician. The resolver answers who is asking;
+ * a route answers what that person may do, and the two questions are separate on purpose. If the
+ * role check moves into the resolver, a caller that wants the person's identity for something
+ * other than reviewing starts failing for a reason that has nothing to do with it. */
+export const mayReview = (person) => Boolean(person) && (person.role === 'reviewer' || person.role === 'clinician');
+
 export async function assignedCase(env,person,id) {
   if(typeof id!=='string'||!person?.ids.has(id)) return null;
   const item=await getCase(env,id);

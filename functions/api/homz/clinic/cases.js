@@ -1,4 +1,4 @@
-import { assignedClinician, assignedCases, clinicianView, clinicianCaseView, sessionRole } from './_access.mjs';
+import { resolveClinician, clinicGrants, assignedCases, clinicianView, clinicianCaseView, mayReview } from './_access.mjs';
 import { clinicalRelease, isDemo, caseSummary, getKV, guard, json, fail } from '../_lib.mjs';
 import { demoClinicQueue, demoLang } from './demo-queue.mjs';
 
@@ -18,14 +18,22 @@ export async function onRequestGet({ request, env }) {
 export async function readAssignedCases(env, request) {
   try {
     getKV(env);
-    const clinician = await assignedClinician(env, request);
-    if (!clinician) {
-      // Signed in and still refused is a different fact from signed out. The page sends the first
-      // person to their own page and says why; telling them to sign in sends them round a loop.
-      const who = await sessionRole(env, request);
-      if (who.signedIn) return fail(403, 'not_reviewer', 'This page belongs to the reviewing doctor.');
+    // Signed in and still refused is a different fact from signed out, and the resolver says
+    // which one it is, so this route no longer has to read the session a second time to find out:
+    // telling somebody who is signed in to sign in sends them round a loop.
+    const who = await resolveClinician(env, request);
+    if (!who.ok) {
+      /* A grant list that exists and does not name this person is a signed-in refusal: they are
+         somebody, and this page is not theirs. A deployment with no grant list at all has no
+         reviewers on it, so that is a sign-in prompt rather than a role refusal - and the two
+         must not be confused, because one sends a signed-in doctor round a loop. */
+      if (who.reason === 'no_grant' && clinicGrants(env.HOMZ_CLINIC_GRANTS)) {
+        return fail(403, 'not_reviewer', 'This page belongs to the reviewing doctor.');
+      }
       return fail(401, 'signed_out', 'Sign in to read the waiting list.');
     }
+    if (!mayReview(who.person)) return fail(403, 'not_reviewer', 'This page belongs to the reviewing doctor.');
+    const clinician = who.person;
     const records = (await assignedCases(env, clinician)).map(clinicianCaseView);
     // Urgent first, then what the screening flagged, then the rest, newest
     // first inside each band. The queue is a queue for a reason.
