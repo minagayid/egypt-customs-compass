@@ -1556,11 +1556,15 @@
     originEl.textContent = String(duty.origin_scope || '');
   }
 
-  function paintHeadline(rowsForLine, code) {
+  function paintHeadline(rowsForLine, code, regime) {
     var headEl = document.getElementById('cc-a-headline');
     if (!headEl) return;
+    /* The row the card is showing, not the first duty row for the code: a line carries the
+       ordinary duty and the agreement duties under one code, and taking the first one put
+       the General Tariff back in the headline the moment the card had stopped showing it. */
     var duty = (rowsForLine || []).filter(function (r) {
-      return r.national_code === code && r.component === 'duty';
+      return r.national_code === code && r.component === 'duty'
+        && (!regime || !r.regime || r.regime === regime);
     })[0];
     if (!duty) return;
     var scope = String(duty.origin_scope || '');
@@ -1663,7 +1667,7 @@
         /* The card is drawn in the page from the chapter, so the ordinary rate is put
            back the same way: the same rows, the line's own regime. */
         paintComponents(lineRows, row.national_code, row.regime);
-        paintHeadline(lineRows, row.national_code);
+        paintHeadline(lineRows, row.national_code, row.regime);
         paintPanel(lineRows, row.national_code, true);
         return;
       }
@@ -1704,7 +1708,7 @@
              changed nothing because the card has no idea what an agreement is; asking the
              route drew a second answer somewhere else on the page. */
           paintComponents(lineRows.concat(hits), row.national_code, 'preferential');
-          paintHeadline(hits, row.national_code);
+          paintHeadline(hits, row.national_code, 'preferential');
           paintPanel(hits, row.national_code, false);
         })
         .catch(function () {
@@ -1837,7 +1841,7 @@
        Import duty Free": the General Tariff is a real published rate but it is not the
        answer to what this will cost, and it must not lead. The other columns stay in the
        Rates by origin list and the Why this number disclosure. */
-    paintHeadline(rows, row.national_code);
+    paintHeadline(rows, row.national_code, row.regime);
     paintPreferences(row, store, rows);
     /* The worksheet belongs to this mode too. The add button and the CSV work
        from the picked line, so picking one has to set the same record the
