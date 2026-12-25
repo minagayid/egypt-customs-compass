@@ -41,10 +41,14 @@ test('the handover sheet does not state a screening level for a case the check c
   assert.ok(!html.includes(NO_PATTERN), 'the sheet claims a pattern was compared and none matched');
 });
 
-test('the handover sheet still states the level when the check did read the words', () => {
+test('the handover sheet does not promise a routine case is clear', () => {
+  // This sheet is the person's own, and they hand it over. A routine screening printed on it as
+  // "No warning pattern matched" is the clearance the patient page no longer gives, so the sheet
+  // says the same thing the card above it says. The clinic page keeps the level; that is asserted
+  // in homz-patient-never-reassures.
   const html = handoverCard(record(), { screened: true });
-  assert.ok(html.includes(NO_PATTERN), 'a screened routine case must still read as routine');
-  assert.ok(!html.includes(NOT_SCREENED), 'a screened case must not be called not screened');
+  assert.ok(!html.includes(NO_PATTERN), 'a screened routine case is not printed as a clearance');
+  assert.ok(html.includes('Not checked'), 'it reads as unchecked, as the card above it does');
 });
 
 test('the provenance row says the check did not run, not that it found nothing', () => {
@@ -54,10 +58,16 @@ test('the provenance row says the check did not run, not that it found nothing',
   assert.ok(!html.includes('routine · 0 patterns'), 'the row still reports a routine result with zero patterns');
 });
 
-test('the provenance row keeps its ordinary wording when the check could read the words', () => {
-  const html = renderCase(record(), { patient: true, screened: true });
-  assert.ok(html.includes('Warning patterns checked'));
-  assert.ok(html.includes('routine · 0 patterns'));
+test('the provenance row keeps its result on the clinic page, and not on the patient page', () => {
+  /* The clinic page keeps the row's result: a clinician reads it as a result. The patient page does
+     not, because a table row reading "routine · 0 patterns" is the same clearance as the card, in a
+     table of facts. It says what ran and that it is not a medical assessment. */
+  const clinic = renderCase(record(), { clinician: true, screened: true });
+  assert.ok(clinic.includes('Warning patterns checked'));
+  assert.ok(clinic.includes('routine · 0 patterns'));
+  const patient = renderCase(record(), { patient: true, screened: true });
+  assert.ok(!patient.includes('routine · 0 patterns'), 'the patient page does not print the routine result');
+  assert.ok(patient.includes('not a medical assessment'), 'it says what ran, and what that is not');
 });
 
 test('the triage card and the sheet cannot disagree about whether it was checked', () => {

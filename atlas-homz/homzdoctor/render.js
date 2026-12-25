@@ -111,6 +111,14 @@ const T = {
     lAppointment: 'Appointment', lStory: 'In their words', noAppointment: 'No appointment given',
     triageEmergency: 'This was flagged as an emergency', triageUrgent: 'This was flagged as needing care today',
     triageNone: 'No warning pattern was found in the words typed', triageRoutine: 'No warning pattern matched',
+    /* The patient page has two states and no third: this looks urgent, or this was not checked.
+       A line that says nothing was found reads as clearance, and a fixed list cannot give clearance.
+       The clinic page keeps the pattern names; a clinician reading a record needs them. */
+    triagePatientNotChecked: 'Not checked',
+    patientNotCheckedNote: 'This was not checked as a medical assessment. The page can tell you when its fixed list of warning patterns finds an emergency. It cannot tell you that nothing is wrong, so treat this as unchecked rather than as reassurance. If you are worried, or it gets worse, contact a doctor or your local emergency number.',
+    'sevClass.routinePatient': 'Not checked',
+    recOtcPatient: 'The list below is general self-care information, not a prescription and not a decision about how serious this is: check it with a pharmacist, and come back if it gets worse.',
+    provRoutinePatient: 'checked against the fixed list; that is not a medical assessment',
     // A third state. The screen reads English and Arabic only, so words in another language
     // were not checked, and saying "no pattern matched" about them is the page reassuring
     // somebody in a language it cannot read.
@@ -312,6 +320,12 @@ const T = {
     lAppointment: 'الموعد', lStory: 'بكلامه', noAppointment: 'مفيش موعد مكتوب',
     triageEmergency: 'اتحط عليه علامة طارئ', triageUrgent: 'اتحط عليه علامة محتاج رعاية النهاردة',
     triageNone: 'مفيش كلمة إنذار اتلقت في الكلام المكتوب', triageRoutine: 'مفيش نمط إنذار اتطابق',
+    // Written as Arabic: the patient page has two states, and this is the second one.
+    triagePatientNotChecked: 'ما اتفحصش',
+    patientNotCheckedNote: 'دي مش فحص طبي. الصفحة تقدر تقولك لما قايمة علامات الإنذار الثابتة تلاقي حاجة طارئة، لكنها ما تقدرش تقولك إن مفيش حاجة. اعتبرها مش متفحصة، مش تطمين. لو قلقان أو الحالة زادت، كلّم دكتور أو رقم الطوارئ.',
+    'sevClass.routinePatient': 'ما اتفحصش',
+    recOtcPatient: 'اللي تحت ده معلومات رعاية عامة، مش روشتة ومش حكم على خطورة الحالة: راجعه مع صيدلي، وارجع لو الحالة زادت.',
+    provRoutinePatient: 'اتفحص على القايمة الثابتة، وده مش فحص طبي',
     triageNotScreened: 'ما اتفحصتش: الفحص ده بيقرا إنجليزي وعربي بس',
     triagePatternsNotScreened: 'ما اتفحصش: الكلام ده مش باللغة اللي الفحص بيقراها',
     notScreenedNote: 'فحص الإنذار على الصفحة دي بيقرا إنجليزي وعربي بس. كلامك مش بأي منهم، فما اتفحصش لكلمات إنذار - وده مش معناه إن مفيش. لو في حاجة هنا مقلقاك، اطلب مساعدة دلوقتي.',
@@ -724,8 +738,14 @@ export function assessmentCard(record, options = {}) {
   const raisedAfterResults = Boolean(assessment) && level !== assessment.severity_class;
   const out = [];
 
+  /* The same two states on this card as on the screening card: a routine reading is "not checked"
+     for a patient, because "no warning pattern matched" is a clearance and the page does not give
+     clearances. A clinician still needs the level itself. */
+  const patient = !options.clinician;
+  const levelText = (value) => t(value === 'routine' && patient ? 'sevClass.routinePatient' : 'sevClass.' + value);
+  const levelFlag = (value) => (value === 'routine' && patient ? 'unknown' : value === 'emergency' ? 'high' : value === 'urgent' ? 'unknown' : 'normal');
   out.push(`<section class="hd-card hd-assess"><div class="hd-card-head"><h2>${esc(t('secAssessment'))}</h2>
-  ${level ? `<span class="hd-flag" data-flag="${level === 'emergency' ? 'high' : level === 'urgent' ? 'unknown' : 'normal'}">${esc(t('sevClass.' + level))}</span>` : ''}</div>`);
+  ${level ? `<span class="hd-flag" data-flag="${levelFlag(level)}">${esc(levelText(level))}</span>` : ''}</div>`);
 
   if (!assessment) {
     if (options.aiConfigured === false) {
@@ -770,9 +790,12 @@ export function assessmentCard(record, options = {}) {
     const remaining = narrowed.differential || [];
     out.push(`<ul class="dlist hd-diff">${remaining.map((row) => `<li><b>${esc(row.condition)}</b>${row.dangerous ? ` <span class="hd-flag" data-flag="high">${esc(t('lDangerous'))}</span>` : ''}<br><span class="sub">${esc(row.why)}</span></li>`).join('') || `<li>${esc(t('none'))}</li>`}</ul>`);
     const rec = narrowed.recommendation;
+    /* "Nothing dangerous is left in the list" is a clearance, and the patient page does not give
+       clearances. The clinic page keeps the sentence: a clinician reading the record needs to know
+       the check found nothing dangerous, and can judge it. */
     const recText = rec === 'emergency' ? t('recEmergency')
       : rec === 'prescription' ? (narrowed.withheld ? t('recPrescriptionHeld') : t('recPrescription'))
-        : t('recOtc');
+        : t(options.clinician ? 'recOtc' : 'recOtcPatient');
     out.push(`<div class="hd-recommend" data-rec="${esc(rec)}"><p><b>${esc(t('recommendation'))}:</b> ${esc(recText)}</p></div>`);
     // A medicine on the verified list needs the two answers and no clinician; a prescription keeps
     // the whole gate it always had.
@@ -1086,7 +1109,12 @@ export function renderCase(record, options = {}) {
     const unread = !canRead && String(p.step || '') === 'red-flags';
     const label = unread ? t('prov.red-flags-unread') : stepLabel(p.step);
     const source = unread ? t('provUnreadSource') : stepSource(p);
-    const detail = unread ? unreadLine('not screened: ', 'ما اتفحصش: ') : stepDetail(p);
+    /* A routine result in this table read "no pattern matched" - a clearance in a table of facts.
+       The patient page says what ran and that it is not a medical assessment; the clinic page keeps
+       the result, because a clinician reads it as a result. */
+    const routineRow = !options.clinician && !unread && String(p.step || '') === 'red-flags'
+      && String(record.triage && record.triage.level || 'routine') === 'routine';
+    const detail = unread ? unreadLine('not screened: ', 'ما اتفحصش: ') : routineRow ? t('provRoutinePatient') : stepDetail(p);
     return `<tr${unread ? ' data-not-screened="1"' : ''}><th scope="row">${esc(label)}</th><td class="mono">${esc(source)}<br><span class="sub">${esc(when(p.at))}</span></td><td>${esc(detail)}</td></tr>`;
   }).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
@@ -1118,19 +1146,49 @@ export function renderCase(record, options = {}) {
     // service runs, so the page never shows a screening with no answer attached to it.
     const decided = record.disposition || disposition(record.intake || {}, record.triage);
     const disagreed = assessed && assessed !== record.triage.level && record.triage.level === 'routine';
+    /* The patient page has two states and no third.
+     *
+     * Mina's rule, 25 December: the screening may raise urgency and must never reassure. "No warning
+     * pattern matched" reads as clearance, and a fixed list cannot give clearance. So a patient sees
+     * "this looks urgent" or "not checked", and the second says why. The clinic page keeps the
+     * pattern names, which is why this branch is the patient's alone. */
+    const patient = !options.clinician;
+    const level0 = record.triage.level || 'routine';
+    const routineHere = level0 !== 'emergency' && level0 !== 'urgent';
+    const patientUnchecked = patient && (routineHere || !screened);
+    const flag = !screened || patientUnchecked
+      ? 'unknown'
+      : level0 === 'emergency' ? 'high' : level0 === 'urgent' ? 'unknown' : 'normal';
+    const flagText = patientUnchecked
+      ? t('triagePatientNotChecked')
+      : screened ? t('triage' + level0.charAt(0).toUpperCase() + level0.slice(1)) : t('triageNotScreened');
+    /* What matched is still listed when something did, because a person may want to see it. An empty
+       list is not printed at all on the patient page: "none" is the reassurance this card must not
+       give, and on a case that is already urgent it read as "nothing was found" beside "a pattern
+       matched" - two answers on one card. The clinic page keeps both, including "none". */
+    const patternRow = !screened
+      // Why the words were not read is not a reassurance: it stays on both surfaces, in the page's
+      // own language, because "not checked" without a reason is the page being coy about a fact
+      // the person can act on (have it read, or have someone read it).
+      ? [t('lPatterns'), esc(unreadLine('Not checked: ', 'ما اتفحصش: '))]
+      : patient
+        ? (matched.length ? [t('lPatterns'), esc(matched.join(' · '))] : null)
+        : [t('lPatterns'), esc(matched.length ? matched.join(' · ') : t('triageNone'))];
     out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secTriage'))}</h2>
-    <span class="hd-flag" data-flag="${screened ? (record.triage.level === 'emergency' ? 'high' : record.triage.level === 'urgent' ? 'unknown' : 'normal') : 'unknown'}" data-screened="${screened ? 'yes' : 'no'}">${esc(screened ? t('triage' + (record.triage.level || 'none').charAt(0).toUpperCase() + (record.triage.level || 'none').slice(1)) : t('triageNotScreened'))}</span></div>
+    <span class="hd-flag" data-flag="${flag}" data-screened="${screened ? 'yes' : 'no'}"${patientUnchecked ? ' data-patient-state="not-checked"' : ''}>${esc(flagText)}</span></div>
     <dl class="kv hd-kv">${rows([
       [t('lScreened'), esc(when(record.triage.screened_at))],
-      [t('lPatterns'), esc(!screened ? unreadLine('Not checked: ', 'ما اتفحصش: ') : matched.length ? matched.join(' · ') : t('triageNone'))],
+      patternRow,
       // Not screened means there is no disposition to state: the service's reason says "no
       // warning pattern from the fixed list matched", which is the sentence this card exists
-      // to stop printing when the words were never in a language the list reads.
-      screened && decided ? [t('lDisposition'), esc(lang === 'ar' ? decided.reason.ar : decided.reason.en)] : null,
-      disagreed ? [t('secAssessment'), esc(t('sevClass.' + assessed))] : null,
+      // to stop printing when the words were never in a language the list reads. On the patient
+      // page a routine disposition is the same sentence wearing a decision, so it goes too.
+      screened && decided && !patientUnchecked ? [t('lDisposition'), esc(lang === 'ar' ? decided.reason.ar : decided.reason.en)] : null,
+      disagreed ? [t('secAssessment'), esc(t(patient && assessed === 'routine' ? 'sevClass.routinePatient' : 'sevClass.' + assessed))] : null,
     ])}</dl>
     ${!screened ? `<p class="sub" data-not-screened="1">${esc(t('notScreenedNote'))}</p>` : ''}
-    ${screened && decided ? `<p class="sub" data-disposition="${esc(decided.code)}">${esc(dispositionCaveat(decided.level, lang))}</p>` : ''}
+    ${patientUnchecked ? `<p class="sub" data-patient-not-checked="1">${esc(t('patientNotCheckedNote'))}</p>` : ''}
+    ${screened && decided && !patientUnchecked ? `<p class="sub" data-disposition="${esc(decided.code)}">${esc(dispositionCaveat(decided.level, lang))}</p>` : ''}
     ${modelAheadOfScreen(record, assessed, decided)}</section>`);
   }
 
@@ -1152,7 +1210,11 @@ export function handoverCard(record, options = {}) {
   // A number and its slash must read in the order they were written: inside an
   // Arabic paragraph "6 / 10" comes out as "10 / 6" without an explicit direction.
   const ltr = (value) => `<bdi dir="ltr">${esc(value)}</bdi>`;
-  const levelKey = 'triage' + (level || 'routine').charAt(0).toUpperCase() + (level || 'routine').slice(1);
+  /* This sheet is the person's, and it is the sheet they hand over. A routine screening printed here
+     as "No warning pattern matched" is the reassurance the page no longer gives, so the sheet says
+     the same thing the card above it says: not checked. */
+  const levelKey = level === 'routine' ? 'triagePatientNotChecked'
+    : 'triage' + (level || 'routine').charAt(0).toUpperCase() + (level || 'routine').slice(1);
   // The handover sheet is the sheet a clinician reads. It may not state a screening level for a
   // case the check never read: that row said "No warning pattern matched" on the same screen as
   // the card saying the words were not checked.

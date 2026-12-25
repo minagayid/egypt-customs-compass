@@ -53,8 +53,12 @@ test('every step the worker writes has a label in both languages', () => {
   }
 });
 
+// These three read the table where every worker string is printed. The patient page substitutes
+// the routine red-flags row with its own sentence - "not a medical assessment" - because a routine
+// result there is a clearance (see homz-patient-never-reassures), so the vocabulary is exercised on
+// the clinic page, which is the surface that prints it as a result.
 test('the Arabic page translates every fixed provenance detail', () => {
-  const html = renderCase(record(FIXED.map(([en]) => en)), { patient: true, canAssess: true });
+  const html = renderCase(record(FIXED.map(([en]) => en)), { clinician: true, canAssess: true });
   for (const [en, ar] of FIXED) {
     assert.ok(!html.includes(en), 'English detail on the Arabic page: ' + en);
     assert.ok(html.includes(ar), 'missing Arabic for: ' + en);
@@ -76,7 +80,7 @@ test('the Arabic page translates the details built from numbers and levels', () 
     ['2 stored', '2 اتخزنت'],
     ['0 stored', 'مفيش حاجة اتخزنت'],
   ];
-  const html = renderCase(record(cases.map(([en]) => en)), { patient: true, canAssess: true });
+  const html = renderCase(record(cases.map(([en]) => en)), { clinician: true, canAssess: true });
   for (const [en, ar] of cases) {
     assert.ok(!html.includes(en), 'English detail on the Arabic page: ' + en);
     assert.ok(html.includes(ar), 'missing Arabic for: ' + en);
@@ -106,7 +110,7 @@ test('the English page still shows the worker strings as written', async () => {
   globalThis.document = { documentElement: { lang: 'en' } };
   const en = await import('../atlas-homz/homzdoctor/render.js?lang=en');
   globalThis.document = { documentElement: { lang: 'ar' } };
-  const html = en.renderCase(record(['validated on the server', '3 values interpreted']), { patient: true, canAssess: true });
+  const html = en.renderCase(record(['validated on the server', '3 values interpreted']), { clinician: true, canAssess: true });
   assert.ok(html.includes('validated on the server'));
   assert.ok(html.includes('3 values interpreted'));
 });

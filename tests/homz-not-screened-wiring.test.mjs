@@ -50,7 +50,10 @@ test('a case is screened unless the server said it was not', () => {
 test('the English page names the language the server could not read', () => {
   const html = en.renderCase(record(), { patient: true, screened: en.screenedFromTriage(UNSCREENED) });
   assert.match(html, /data-screened="no"/);
-  assert.match(html, /Not screened: this check reads English and Arabic only/);
+  // The state the patient sees is "not checked"; the specific reason is on the patterns row below,
+  // which is asserted next. The old flag text stays on the clinic page.
+  assert.match(html, /data-patient-state="not-checked"/);
+  assert.match(html, /Not checked/);
   assert.match(html, /data-not-screened="1"/);
   assert.match(html, /Not checked: the words are in French, and this check reads English and Arabic only/,
     'the patterns row prints the server reason, not the generic line');
@@ -66,7 +69,8 @@ test('the English page names the language the server could not read', () => {
 
 test('the Arabic page says the same thing in Arabic', () => {
   const html = ar.renderCase(record(), { patient: true, screened: false });
-  assert.match(html, /ما اتفحصتش: الفحص ده بيقرا إنجليزي وعربي بس/);
+  assert.match(html, /data-patient-state="not-checked"/, 'the Arabic page carries the not-checked state');
+  assert.match(html, /ما اتفحصش/, 'and says it in Arabic');
   assert.match(html, /ما اتفحصش: الكلام بالفرنساوي، والفحص ده بيقرا إنجليزي وعربي بس/);
   assert.doesNotMatch(html, /not screened: the words are in French/,
     'the Arabic page does not print the English sentence beside its Arabic rows');
@@ -98,7 +102,8 @@ test('a case the list did read still prints the old strings', () => {
     triage: { screened: true, level: 'routine', matches: [], screened_at: '2026-12-20T17:00:00.000Z' },
     provenance: [{ step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: '2026-12-20T17:00:00.000Z', ok: true, detail: 'no pattern matched' }],
   }), { patient: true, screened: true });
-  assert.match(routine, /No warning pattern matched/, 'a case that was read and matched nothing says so');
+  assert.doesNotMatch(routine, /No warning pattern matched/, 'a case that matched nothing is not printed as clear');
+  assert.match(routine, /Not checked/, 'it is printed as unchecked, which is what the list can say');
 });
 
 test('a stored case draws the not-screened state once the flag arrives', () => {
