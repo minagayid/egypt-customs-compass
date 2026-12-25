@@ -23,10 +23,20 @@ export const RESPONSE_COPY = {
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
-/** A case this page can draw: an identity, a status, and the intake it was built from. */
-export function isDrawableCase(value) {
+/**
+ * A case this page can draw: an identity, a status, and the intake it was built from.
+ *
+ * A demonstration case has no identity and no revision, because nothing was stored: the public
+ * site answers `{"demo":true,"persisted":false,"case":{"id":null,...}}`. Requiring an id refused
+ * every case the public demo could produce, which is the one deployment that must keep working.
+ * So the identity is required only when the response does not say it is a demonstration, and a
+ * demonstration still has to look like one - a `status` and an `intake` - so a malformed body is
+ * still refused rather than drawn half-built.
+ */
+export function isDrawableCase(value, { demo = false } = {}) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-  if (typeof value.id !== 'string' || !value.id.trim()) return false;
+  const identified = typeof value.id === 'string' && Boolean(value.id.trim());
+  if (!identified && !(demo && value.status === 'demo')) return false;
   if (typeof value.status !== 'string' || !value.status.trim()) return false;
   if (!value.intake || typeof value.intake !== 'object' || Array.isArray(value.intake)) return false;
   return true;
@@ -43,7 +53,8 @@ export function readCaseResponse(data, lang = 'en') {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, copy: 'unreadable', message: pick('unreadable') };
   const value = data.case;
   if (value === undefined || value === null) return { ok: false, copy: 'unreadable', message: pick('unreadable') };
-  if (!isDrawableCase(value)) return { ok: false, copy: 'incomplete', message: pick('incomplete') };
+  const demo = Boolean(data.demo);
+  if (!isDrawableCase(value, { demo })) return { ok: false, copy: 'incomplete', message: pick('incomplete') };
   return { ok: true, case: value, demo: Boolean(data.demo), notice: text(data.notice) };
 }
 
@@ -58,8 +69,9 @@ export function readAssessmentResponse(data, lang = 'en') {
   if (typeof assessment.status !== 'string' || !assessment.status.trim()) {
     return { ok: false, copy: 'incomplete', message: pick('incomplete') };
   }
-  if (data.case !== undefined && data.case !== null && !isDrawableCase(data.case)) {
+  const demo = Boolean(data.demo);
+  if (data.case !== undefined && data.case !== null && !isDrawableCase(data.case, { demo })) {
     return { ok: false, copy: 'incomplete', message: pick('incomplete') };
   }
-  return { ok: true, assessment, case: isDrawableCase(data.case) ? data.case : null };
+  return { ok: true, assessment, case: isDrawableCase(data.case, { demo }) ? data.case : null };
 }

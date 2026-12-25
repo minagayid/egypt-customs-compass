@@ -1,5 +1,5 @@
 {
- "count": 1852,
+ "count": 1855,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -245,6 +245,7 @@
   "a demo request reaches the model and stores nothing but the counter": "routine",
   "a demo response must not hand out a case id": "routine",
   "a demo response must not hand out a token": "routine",
+  "a demonstration case is drawable without an id, because nothing was stored": "routine",
   "a demonstration case says why the clinical check cannot run, instead of a dead button": "routine",
   "a demonstration deployment puts one case in the queue instead of nothing": "routine",
   "a demonstration has no review endpoint, so a note never leaves the browser": "routine",
@@ -1060,6 +1061,7 @@
   "the demonstration branch comes before the request": "routine",
   "the demonstration branch returns without sending anything": "routine",
   "the demonstration carries the same picture in both languages, and no free text": "routine",
+  "the demonstration case did not reach the page": "routine",
   "the demonstration clinic routes answer with one fictional case and nothing else": "routine",
   "the demonstration deployment keeps its own answer": "routine",
   "the demonstration does not check the echo": "routine",
@@ -1270,6 +1272,7 @@
   "the provenance row keeps its ordinary wording when the check could read the words": "routine",
   "the provenance row says the check did not run, not that it found nothing": "routine",
   "the provider detail must not travel in the body": "routine",
+  "the public demonstration case was refused": "routine",
   "the public-demo label is written once, as the eyebrow": "routine",
   "the questions card asks, in both languages, and shows no medicine and no dose": "routine",
   "the queue does not branch on the refusal": "routine",

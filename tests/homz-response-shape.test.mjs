@@ -66,3 +66,31 @@ test('the drawable check is the one the reader uses', () => {
   assert.equal(isDrawableCase({ id: 'x', status: ' ', intake: {} }), false);
   assert.equal(isDrawableCase({ id: 'x', status: 'demo', intake: [] }), false);
 });
+
+test('a demonstration case is drawable without an id, because nothing was stored', async () => {
+  // The public deployment answers {"demo":true,"persisted":false,"case":{"id":null,...}} - there
+  // is no case to identify because nothing was kept. Requiring an id refused every case the one
+  // deployment that must always work could produce, and the page told the reader its answer was
+  // missing part of the case. Found on the served page on 25 December, not in this file.
+  const demo = {
+    demo: true,
+    persisted: false,
+    notice: 'Demonstration: nothing was stored.',
+    case: {
+      id: null, revision: 0, status: 'demo', created_at: '2026-12-25T15:28:29.388Z',
+      intake: { story: 'FICTIONAL EXAMPLE: a lower tooth ached for four days' },
+      triage: { level: 'urgent', matches: [] },
+    },
+  };
+  const read = readCaseResponse(demo, 'en');
+  assert.equal(read.ok, true, 'the public demonstration case was refused');
+  assert.equal(read.demo, true);
+  assert.ok(read.case && read.case.intake, 'the demonstration case did not reach the page');
+
+  // A body that says it is a demonstration but has no case, and one that has no id and does not
+  // claim to be a demonstration, are still refused: the exception is for the demo, not for
+  // anything without an id.
+  assert.equal(readCaseResponse({ demo: true, case: null }, 'en').ok, false);
+  assert.equal(readCaseResponse({ case: { id: null, status: 'demo', intake: {} } }, 'en').ok, false);
+  assert.equal(readCaseResponse({ case: { id: null, status: 'waiting', intake: {} } }, 'en').ok, false);
+});
