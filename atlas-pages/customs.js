@@ -2681,12 +2681,14 @@
       body = '<p class="sub" style="margin:0">' + esc(L('cc_dis_ambiguous',
         'A number in this line could be a tariff code or part of the description, and it is not clear which. The answer below is read from the words as written.')) + '</p>';
     } else {
-      var words = ((d.word_heading || {}).hs4 || '') + ' \u00b7 ' + ((d.word_heading || {}).wording || '');
-      var code = ((d.code_heading || {}).hs4 || '') + ' \u00b7 ' + ((d.code_heading || {}).wording || '');
+      var wordsText = ((d.word_heading || {}).hs4 || '') + ' \u00b7 ' + ((d.word_heading || {}).wording || '');
+      var codeText = ((d.code_heading || {}).hs4 || '') + ' \u00b7 ' + ((d.code_heading || {}).wording || '');
       body = '<p class="sub" style="margin:0 0 4px"><b>' + esc(L('cc_dis_title',
-        'This line disagrees with itself')) + '</b></p>' +
-        '<p class="sub" style="margin:0 0 2px">' + esc(L('cc_dis_words', 'The words point at')) + ': <bdi dir="auto">' + esc(words) + '</bdi></p>' +
-        '<p class="sub" style="margin:0 0 4px">' + esc(L('cc_dis_code', 'The code printed in it')) + ' <bdi dir="ltr">' + esc(String(d.code || '')) + '</bdi> ' + esc(L('cc_dis_is', 'is')) + ': <bdi dir="auto">' + esc(code) + '</bdi></p>' +
+        'This line says one thing in its words and another in its code')) + '</b></p>' +
+        '<p class="sub" style="margin:0 0 2px">' + esc(fmt(L('cc_dis_words',
+          'The words point at {heading}.'), { heading: wordsText })) + '</p>' +
+        '<p class="sub" style="margin:0 0 4px">' + esc(fmt(L('cc_dis_code',
+          'The code printed in it, {code}, names {heading}.'), { code: String(d.code || ''), heading: codeText })) + '</p>' +
         '<p class="sub" style="margin:0">' + esc(L('cc_dis_neither',
           'Neither reading is being treated as correct: the supplier may be right about the code, or the title may be marketing. Check which one the goods actually are before using the line.')) + '</p>';
     }
