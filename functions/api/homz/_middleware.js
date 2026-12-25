@@ -14,6 +14,10 @@ const pilotRoutes = new Map([
   // The route that records the decision. Without it the pilot could read a case and never
   // write one, which is the half of the review that matters to the person waiting.
   ['/api/homz/clinic/review',new Set(['POST'])],
+  // The approval mechanism: a clinician approving the prescription draft is what releases a
+  // medicine to the person. It is named here so the route exists at all on a pilot; it stays shut
+  // behind its own declaration (clinicalRelease().prescription), which is off in source.
+  ['/api/homz/clinic/prescription',new Set(['POST'])],
 ]);
 export async function onRequest(context) {
   const {env,request}=context;

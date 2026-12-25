@@ -57,12 +57,16 @@ test('clinic mode requires a separate exact HTTPS pilot origin, even if enabled 
 });
 test('pilot network route contract blocks clinical assessment, prescription, intake and credential enrollment',async()=>{
  const p=await fixture();
- for(const path of ['assess','cases','image','clinic/prescription','clinic/setup']){
+ for(const path of ['assess','cases','image','clinic/setup']){
   assert.equal((await call(middleware,{...p,body:{}},path)).status,403,path);
  }
  // clinic/review is the one clinical write the pilot is for: the decision. It is named in the
  // allow-list on purpose, and everything else in this list stays shut.
  assert.equal((await call(middleware,{...p,body:{}},'clinic/review')).status,200,'the decision route is not reachable on the pilot');
+ // The approval mechanism is named for the same reason: a clinician who can read a case and not
+ // decide its prescription is a dead end. Naming it is not opening it - it answers its own
+ // refusal until the deployment declares the prescription release, which is off in source.
+ assert.equal((await call(middleware,{...p,body:{}},'clinic/prescription')).status,200,'the approval route is not reachable on the pilot');
  assert.equal((await call(setup,{...p,body:{}},'clinic/setup')).status,403);
  assert.deepEqual(p.events,[]);
 });

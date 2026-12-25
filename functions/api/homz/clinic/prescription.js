@@ -4,9 +4,9 @@
 // field can be changed here, the change is kept with the reviewer's name and the
 // time, and the version that was approved is what the person sees. Nothing is
 // released by the model alone.
-import { reviewerFrom } from './_access.mjs';
+import { assignedClinician, reviewerFrom } from './_access.mjs';
 import { clinicalRelease, isDemo, demoRefusal,
-  currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
+  getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
 
 // A prescription decision needs its own declaration, not the clinical release one: opening the
@@ -20,7 +20,10 @@ export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
     getKV(env);
-    const clinician = await currentClinician(env, request);
+    // The same identity the queue resolves: a reviewer account with a grant, and the older clinic
+    // cookie still accepted. A reviewer who can read a case and not decide its prescription is a
+    // dead end, and the person waiting for that decision never hears why.
+    const clinician = await assignedClinician(env, request);
     if (!clinician) return fail(401, 'signed_out', 'Sign in to review a prescription.');
     const body = await readJson(request, 40000);
     const reviewer = reviewerFrom(clinician);

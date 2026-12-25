@@ -1,14 +1,18 @@
 import { assignedClinician, assignedCase, clinicianCaseView, reviewerFrom } from './_access.mjs';
-import { isDemo, getKV, guard, json, putCase, readJson, sameOrigin, fail,
+import { clinicalRelease, isDemo, getKV, guard, json, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
 
 const FIELDS = ['main', 'duration', 'severity', 'onset', 'symptoms', 'meds', 'allergies', 'history', 'labs', 'images', 'other'];
 
 /** The decision as the route will record it, or the refusal that stops it. */
-function readDecision(body) {
-  // This pilot records corrections only; an extraction check is not clinical approval.
-  if (body.decision === 'approved') return { refusal: fail(403, 'clinical_release_disabled', 'Clinical decisions are not available in the pilot.') };
-  const decision = body.decision === 'corrections' ? 'corrections' : null;
+function readDecision(body, approve = false) {
+  // Approving a case is a clinical decision, and the deployment has to declare that it releases
+  // clinical records before it can be recorded. Undeclared, the answer is the same refusal as
+  // everywhere else, so a pilot that records corrections only cannot quietly start approving.
+  if (body.decision === 'approved' && !approve) {
+    return { refusal: fail(403, 'clinical_release_disabled', 'Clinical decisions are not available in the pilot.') };
+  }
+  const decision = body.decision === 'approved' ? 'approved' : body.decision === 'corrections' ? 'corrections' : null;
   if (!decision) return { refusal: fail(400, 'bad_decision', 'Choose approve or ask for corrections.') };
   const note = String(body.note || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
   const corrections = [];
@@ -46,7 +50,7 @@ export async function onRequestPost({ request, env }) {
     if (!reviewer) return fail(403, 'reviewer_identity_required', 'This session has no reviewer account id, so it cannot decide a case.');
     const record = await assignedCase(env, clinician, body.id);
     if (!record) return fail(404, 'not_found', 'That case is not in the clinic queue.');
-    const read = readDecision(body);
+    const read = readDecision(body, clinicalRelease(env).clinical);
     if (read.refusal) return read.refusal;
     const { decision, note, corrections } = read;
     const now = new Date().toISOString();

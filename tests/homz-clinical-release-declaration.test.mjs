@@ -98,8 +98,13 @@ test('the middleware lets the decision through to the handler, and nothing else 
   };
   assert.equal((await call('/api/homz/clinic/review', 'POST')).delegated, true, 'the decision route never reaches its handler');
   assert.equal((await call('/api/homz/clinic/cases', 'GET')).delegated, true);
+  // The approval mechanism is named now, because a clinician who can read a case and not decide
+  // its prescription is a dead end. Naming it does not open it: its own declaration still refuses,
+  // which the prescription test above holds.
+  assert.equal((await call('/api/homz/clinic/prescription', 'POST')).delegated, true,
+    'the approval route never reaches its handler');
   // Still closed to everything the pilot does not name.
-  const other = await call('/api/homz/clinic/prescription', 'POST');
+  const other = await call('/api/homz/assess', 'POST');
   assert.equal(other.delegated, false, 'a route the pilot does not name reached a handler');
   assert.equal(other.status, 403);
 });
