@@ -62,6 +62,9 @@ COPY = {
     'connect_no': 'Cancel',
     'connect_ask': 'Link {email} to this account ({account})?',
     'connect_done': 'Google is connected: {email}. You can sign in with it from now on.',
+    'google_retry': 'Google closed before the sign-in finished. Press the button once more and this page will come back to you signed in.',
+    'google_failed': 'Google sent you back, but the sign-in did not finish: {reason}',
+    'connect_retry': 'Google closed before the connect finished. Press the button once more and this page will come back to you.',
     'err_password': 'Use at least 10 characters for the password.',
     'err_email': 'Enter an email address.',
     'no_accounts': 'No accounts have been created on this site yet. Accounts are opened by the site owner: ask the person who sent you this link.',
@@ -123,6 +126,9 @@ COPY = {
     'connect_no': 'إلغاء',
     'connect_ask': 'تربط {email} بالحساب ده ({account})؟',
     'connect_done': 'تم ربط جوجل: {email}. تقدر تدخل بيه من دلوقتي.',
+    'google_retry': 'نافذة جوجل اتقفلت قبل ما الدخول يكمل. دوس على الزرار تاني، والصفحة هترجعلك وانت داخل.',
+    'google_failed': 'جوجل رجّعك، بس الدخول مكملش: {reason}',
+    'connect_retry': 'نافذة جوجل اتقفلت قبل ما الربط يكمل. دوس على الزرار تاني، والصفحة هترجعلك.',
     'err_password': 'الباسورد ١٠ حروف على الأقل.',
     'err_email': 'اكتب إيميل.',
     'no_accounts': 'مفيش حسابات على الموقع ده لسه. الحسابات بيفتحها صاحب الموقع: اسأل اللي بعتلك اللينك ده.',
@@ -189,7 +195,7 @@ def account_body(lang, key, name, path):
     back = ('/ar' if code == 'ar' else '') + path.removesuffix('account/')
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
-        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'up_invited')},
+        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited')},
     }, ensure_ascii=False), quote=True)
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">

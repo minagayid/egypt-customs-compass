@@ -287,34 +287,136 @@
     } catch (e) { return ''; }
   }
 
+  /* Two ways in, and the second one exists because the first one can fail without saying so.
+   *
+   * Google's popup closes itself and hands the credential back to this page. On a phone, and in
+   * any browser that blocks popups, the window closes and nothing comes back: the page sits
+   * there signed out, looking as if the press did nothing. So a popup that closes empty, or one
+   * the browser refuses to open, switches this page to Google's redirect mode: the credential is
+   * posted to a route on this site instead, and the person arrives back here signed in. The
+   * press has to be made again, and the page says so rather than leaving them to guess. */
+  var googleSetup = null;
+  var googleSeen = false;
+  var googleRedirect = false;
+  var popupWatch = null;
+  var popupFallback = null;
+
+  function chosenRole() {
+    var field = $('up-role');
+    return field && field.value ? field.value : null;
+  }
+
+  function renderGoogle(g, mode) {
+    var host = $('acc-google-button');
+    var slot = $('acc-google');
+    if (!host || !googleSetup) return;
+    var init = {
+      client_id: googleSetup.google_client_id,
+      ux_mode: mode,
+      auto_select: false,
+      callback: function (response) {
+        googleSeen = true;
+        sendGoogle(response && response.credential);
+      },
+    };
+    if (mode === 'redirect') {
+      // The tenant and the chosen kind of account travel in the address, because Google posts
+      // only the credential: without them the route would not know which site it is finishing.
+      var query = '?tenant=' + encodeURIComponent(tenant);
+      var role = chosenRole();
+      if (role) query += '&role=' + encodeURIComponent(role);
+      init.login_uri = location.origin + '/api/auth/google-callback' + query;
+    }
+    g.accounts.id.initialize(init);
+    host.innerHTML = '';
+    g.accounts.id.renderButton(host, {
+      type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
+      shape: 'rectangular', logo_alignment: 'left',
+      locale: cfg.lang === 'ar' ? 'ar' : 'en',
+      width: 320,
+    });
+    if (slot) slot.hidden = false;
+  }
+
+  function useRedirect(why) {
+    if (googleRedirect || googleSeen) return;
+    googleRedirect = true;
+    say(S.google_retry || 'Google closed before the sign-in finished. Press the button once more and this page will come back to you signed in.');
+    var g = window.google;
+    if (g && g.accounts && g.accounts.id) renderGoogle(g, 'redirect');
+  }
+
+  /* The popup is opened by Google's own script, so the only place this page can see it is
+   * window.open. Watching it there catches both failures: a window the browser refuses to open,
+   * and a window that closes without a credential having arrived. */
+  (function watchPopups() {
+    var open = window.open;
+    if (typeof open !== 'function') return;
+    window.open = function () {
+      var win = open.apply(window, arguments);
+      if (!win) { if (popupFallback) popupFallback('blocked'); return win; }
+      if (popupWatch) clearInterval(popupWatch);
+      popupWatch = setInterval(function () {
+        if (!win.closed) return;
+        clearInterval(popupWatch); popupWatch = null;
+        // A short grace period: the credential is handed back as the window closes, so a
+        // callback that is going to arrive arrives within this.
+        setTimeout(function () { if (popupFallback) popupFallback('closed'); }, 1500);
+      }, 400);
+      return win;
+    };
+  })();
+
   (function googleButton() {
     var slot = $('acc-google');
     if (!slot || currentSession || resetToken) return;
     setupInfo()
       .then(function (data) {
         if (!data || data.google !== true || !data.google_client_id) return;
+        googleSetup = data;
         // Through the one loader. Building the script here by hand is what left this button
         // dead once: the element was created, appended and given an onload, but never a src.
         return loadGoogle().then(function (g) {
           if (!g || !g.accounts || !g.accounts.id) return;
-          g.accounts.id.initialize({
-            client_id: data.google_client_id,
-            ux_mode: 'popup',
-            auto_select: false,
-            callback: function (response) { sendGoogle(response && response.credential); },
-          });
-          var host = $('acc-google-button');
-          if (!host) return;
-          g.accounts.id.renderButton(host, {
-            type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
-            shape: 'rectangular', logo_alignment: 'left',
-            locale: cfg.lang === 'ar' ? 'ar' : 'en',
-            width: 320,
-          });
-          slot.hidden = false;
+          popupFallback = function () { useRedirect(); };
+          renderGoogle(g, 'popup');
         });
       })
       .catch(function () {});
+  })();
+
+  /* A sign-in finished by redirect comes back here with the reason in the address, because the
+   * route cannot speak the reader's language and this page can. A finished one needs no line:
+   * the session card below says it. */
+  (function redirectOutcome() {
+    var code = new URLSearchParams(location.search).get('google');
+    if (!code || code === 'signedin') return;
+    /* The reasons a person can act on, in their language. Anything else gets one plain line
+       rather than a code: a code in a sentence tells them nothing they can do. */
+    var REASON = {
+      account_has_password: {
+        en: 'an account with this address already exists here, so sign in with its password',
+        ar: 'في حساب بالإيميل ده هنا، فادخل بكلمة السر بتاعته',
+      },
+      no_membership: {
+        en: 'this account is not a member of this site yet, so ask the site owner for access',
+        ar: 'الحساب ده لسه مش عضو في الموقع، فاطلب من صاحب الموقع وصول',
+      },
+      signup_closed: {
+        en: 'accounts on this site are opened by its owner, so ask for one',
+        ar: 'الحسابات هنا بيفتحها صاحب الموقع، فاطلب منه حساب',
+      },
+      google_not_configured: {
+        en: 'Google sign-in is not set up on this site',
+        ar: 'الدخول بجوجل مش متظبط على الموقع ده',
+      },
+    };
+    var lang = cfg.lang === 'ar' ? 'ar' : 'en';
+    var known = REASON[code];
+    var reason = known ? known[lang] : (lang === 'ar'
+      ? 'جرّب تاني، أو ادخل بالإيميل بتاعك'
+      : 'try again, or sign in with your email');
+    say((S.google_failed || 'Google sent you back, but the sign-in did not finish: {reason}').replace('{reason}', reason));
   })();
 
   // Show the current project's session without touching other projects or the reset form.
@@ -370,34 +472,115 @@
         card.insertBefore(connect, formIn);
 
         var pendingCredential = null;
+        var connectSetup = null;
+
+        function showConfirm(shown) {
+          // Rule 2: both addresses, before anything is written.
+          ask.hidden = false;
+          ask.textContent = (S.connect_ask || 'Link {email} to this account?')
+            .replace('{email}', shown || 'that Google account')
+            .replace('{account}', cfg.email || 'this account');
+          confirm.hidden = false;
+          connectHost.hidden = true;
+          done.hidden = true;
+          yes.hidden = false; no.hidden = false;
+        }
+
+        /* A connect finished by redirect comes back here with a pending id, not a credential: the
+         * Google address is fetched and shown, and nothing is written until the button is pressed.
+         * The same confirmation as the popup path, on the path where the page never saw the
+         * credential itself. */
+        var pendingId = new URLSearchParams(location.search).get('google_link') || '';
+        if (pendingId && pendingId.length > 24) {
+          connect.hidden = false;
+          fetch('/api/auth/google-link-pending?tenant=' + encodeURIComponent(tenant) + '&pending=' + encodeURIComponent(pendingId), { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || !data.google_email) {
+                ask.textContent = S.err_generic;
+                confirm.hidden = false; yes.hidden = true;
+                return;
+              }
+              pendingCredential = null;
+              ask.dataset.pending = pendingId;
+              showConfirm(data.google_email);
+            })
+            .catch(function () {});
+        }
+
+        function renderConnect(g, mode) {
+          if (!connectSetup) return;
+          var init = {
+            client_id: connectSetup.google_client_id,
+            ux_mode: mode,
+            auto_select: false,
+            callback: function (response) {
+              var credential = response && response.credential;
+              if (!credential) return;
+              pendingCredential = credential;
+              showConfirm(emailInCredential(credential));
+            },
+          };
+          if (mode === 'redirect') {
+            /* Google posts the credential to the site, not to this page, and a cross-site post
+             * carries no session cookie. So the page swaps its session for a one-use ticket
+             * first, and the redirect route finishes the connect for that account. */
+            init.login_uri = null;
+            fetch('/api/auth/google-link-ticket', {
+              method: 'POST', credentials: 'same-origin', cache: 'no-store',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ tenant: tenant }),
+            })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (data) {
+                if (!data || !data.ticket) { ask.textContent = S.err_generic; confirm.hidden = false; yes.hidden = true; return; }
+                init.login_uri = location.origin + '/api/auth/google-link-callback?tenant=' + encodeURIComponent(tenant)
+                  + '&ticket=' + encodeURIComponent(data.ticket);
+                g.accounts.id.initialize(init);
+                connectHost.innerHTML = '';
+                g.accounts.id.renderButton(connectHost, {
+                  type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with',
+                  shape: 'rectangular', logo_alignment: 'left',
+                  locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
+                });
+                connectHost.hidden = false;
+              })
+              .catch(function () {});
+            return;
+          }
+          g.accounts.id.initialize(init);
+          connectHost.innerHTML = '';
+          g.accounts.id.renderButton(connectHost, {
+            type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with',
+            shape: 'rectangular', logo_alignment: 'left',
+            locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
+          });
+          connectHost.hidden = false;
+        }
+
+        var connectRedirect = false;
+        function connectUseRedirect() {
+          if (connectRedirect || pendingCredential) return;
+          connectRedirect = true;
+          // The sentence goes in this card's own line, not the sign-in card's: that card is
+          // hidden while someone is signed in, and a message written into a hidden card is a
+          // message nobody reads.
+          ask.hidden = true;
+          yes.hidden = true; no.hidden = true;
+          done.hidden = false;
+          done.textContent = S.connect_retry || 'Google closed before the connect finished. Press the button once more and this page will come back to you.';
+          confirm.hidden = false;
+          var g = window.google;
+          if (g && g.accounts && g.accounts.id) renderConnect(g, 'redirect');
+        }
+
         setupInfo().then(function (data) {
           if (!data || data.google !== true || !data.google_client_id) return;
+          connectSetup = data;
           return loadGoogle().then(function (g) {
             if (!g || !g.accounts || !g.accounts.id) return;
-            connect.hidden = false;
-            g.accounts.id.initialize({
-              client_id: data.google_client_id,
-              ux_mode: 'popup',
-              auto_select: false,
-              callback: function (response) {
-                var credential = response && response.credential;
-                if (!credential) return;
-                pendingCredential = credential;
-                var shown = emailInCredential(credential);
-                // Rule 2: both addresses, before anything is written.
-                ask.textContent = (S.connect_ask || 'Link {email} to this account?')
-                  .replace('{email}', shown || 'that Google account')
-                  .replace('{account}', cfg.email || 'this account');
-                confirm.hidden = false;
-                connectHost.hidden = true;
-                done.hidden = true;
-              },
-            });
-            g.accounts.id.renderButton(connectHost, {
-              type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with',
-              shape: 'rectangular', logo_alignment: 'left',
-              locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
-            });
+            popupFallback = function () { connectUseRedirect(); };
+            renderConnect(g, 'popup');
           });
         }).catch(function () {});
 
@@ -407,12 +590,15 @@
           connectHost.hidden = false;
         });
         yes.addEventListener('click', async function () {
-          if (!pendingCredential) return;
+          var pending = ask.dataset.pending || '';
+          if (!pendingCredential && !pending) return;
           yes.disabled = true;
           var was = yes.textContent;
           yes.textContent = S.working || 'Working...';
           try {
-            var result = await post('/api/auth/google-link', { tenant: tenant, credential: pendingCredential });
+            var result = pending
+              ? await post('/api/auth/google-link-confirm', { tenant: tenant, pending: pending })
+              : await post('/api/auth/google-link', { tenant: tenant, credential: pendingCredential });
             if (result.ok) {
               done.textContent = (S.connect_done || 'Google is connected: {email}.').replace('{email}', result.data.google_email || '');
               done.hidden = false;

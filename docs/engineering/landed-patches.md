@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 00f3a85 | homz | d97f6015f6 | homz-clinic-demo-label.patch-850243e1.gz | homzdoctor: the demo label leads with ownership, and the refusing list is held by a test |
+| 6afed7d | atlas | 0b3a55a98d | atlas-google-redirect-and-link-f887a852.patch | accounts: a Google sign-in that survives a blocked popup, and a link a person has to agree to |
+| 6042917 | homz | d97f6015f6 | homz-clinic-demo-label.patch-850243e1.gz | homzdoctor: the demo label leads with ownership, and the refusing list is held by a test |
 | 1074a51 | homz | 5bfeaca368 | homz-clinic-approve-membership.patch-93554dbd.gz | homzdoctor: the approve control reads the membership, and a doctor is no longer locked out of the clinic |
 | 935e053 | homz | 3316ca22be | 0062-homz-bleeding-b788f8c2.patch | homzdoctor: post-extraction bleeding gets one level for the picture, not one per wording |
 | caa1b6b | homz | 9618b68ce1 | homz-server-reference.patch-6e8b9349.gz | homzdoctor: the failure reference exists in a log somebody can read |
