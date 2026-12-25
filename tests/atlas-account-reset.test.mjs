@@ -115,3 +115,10 @@ test('an address with no account cannot be issued a link', async () => {
     /no account with that address/
   );
 });
+
+test('the owner link names a site, because there is no root account route', async () => {
+  const { resetLink } = await import('../scripts/account-reset.mjs');
+  assert.equal(resetLink('customs', 'tok'), 'https://atlasworkbench.pages.dev/customs/account/?reset=tok');
+  assert.equal(resetLink('dentaloop', 'tok'), 'https://atlasworkbench.pages.dev/dentaloop/account/?reset=tok');
+  assert.ok(!/^https:\/\/atlasworkbench\.pages\.dev\/account\//.test(resetLink('homzdoctor', 'tok')));
+});
