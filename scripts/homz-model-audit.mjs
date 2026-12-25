@@ -33,6 +33,27 @@ const chosen = filter && filter !== 'signal' ? cases.filter((c) => c.set === fil
 // Results are appended as they arrive, so a run that is cut short keeps what it already paid for
 // and the next run resumes rather than spending the free allowance twice.
 const ROWS = '/tmp/model-audit-rows.jsonl';
+
+/* Which build answered. /version.json is served from cache and can name an older deploy, so the
+   identity is taken from the page's own asset token - the ?v=<build> baked into the HTML that a
+   browser actually loaded - and version.json is reported beside it rather than trusted alone. */
+async function servedIdentity() {
+  const stamp = Date.now();
+  const identity = { page_token: null, manifest_build: null, manifest_commit: null, manifest_built_at: null };
+  try {
+    const html = await (await fetch(base + '/homzdoctor/?cb=' + stamp, { headers: { 'cache-control': 'no-cache' } })).text();
+    const match = html.match(/\?v=([a-f0-9]{8})/);
+    if (match) identity.page_token = match[1];
+  } catch {}
+  try {
+    const manifest = await (await fetch(base + '/version.json?cb=' + stamp, { headers: { 'cache-control': 'no-cache' } })).json();
+    identity.manifest_build = manifest.build || null;
+    identity.manifest_commit = manifest.commit || null;
+    identity.manifest_built_at = manifest.built_at || null;
+  } catch {}
+  identity.agree = Boolean(identity.page_token && identity.manifest_build && identity.page_token === identity.manifest_build);
+  return identity;
+}
 const done = new Map();
 if (existsSync(ROWS) && !process.env.HOMZ_MODEL_AUDIT_FRESH) {
   for (const line of readFileSync(ROWS, 'utf8').split('\n')) {
@@ -82,7 +103,10 @@ const todo = chosen.filter((c) => !done.has(c.id));
 const fresh = await pool(todo, 4, ask);
 for (const row of fresh) appendFileSync(ROWS, JSON.stringify(row) + '\n');
 const rows = chosen.map((c) => fresh.find((r) => r.id === c.id) || done.get(c.id));
-writeFileSync('/tmp/model-audit.json', JSON.stringify(rows, null, 1));
+const identity = await servedIdentity();
+console.log('build: page token ' + (identity.page_token || 'unknown') + ', manifest ' + (identity.manifest_build || 'unknown')
+  + ' (' + (identity.manifest_built_at || 'no date') + '), agree: ' + identity.agree);
+writeFileSync('/tmp/model-audit.json', JSON.stringify({ identity, rows }, null, 1));
 
 const verdict = (got, expected) => {
   if (!got) return 'error';
