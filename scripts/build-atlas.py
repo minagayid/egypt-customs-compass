@@ -889,8 +889,12 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # directory, which is where wrangler looks for functions/.
     functions = root / 'functions'
     assert functions.is_dir(), 'functions/ is missing from the tree'
+    # The identity route is already in the bundle from the generated write above; the copy this
+    # build put in the tree is there for wrangler, not for the archive, and writing it twice is a
+    # duplicate path the bundle gate refuses.
     function_files = [p for p in sorted(functions.rglob('*'))
-                      if p.is_file() and not p.is_symlink()]
+                      if p.is_file() and not p.is_symlink()
+                      and p.relative_to(root) != IDENTITY_ROUTE]
     assert function_files, 'functions/ is empty'
     for path in function_files:
         z.write(path, 'functions/' + str(path.relative_to(functions)))
