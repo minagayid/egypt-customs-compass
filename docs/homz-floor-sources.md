@@ -181,11 +181,14 @@ Four English cases were missed the same way, and were added in the same batch:
 With those, all 46 cases answer at the level their own source gives them: en 23/0/0, ar 23/0/0,
 all 46/0/0, with nothing over-triaged.
 
-One limitation found while doing it, and it is the engine's, not the table's: a phrase that opens
-with a past-tense verb could not be denied. «رجعت دم» fired from inside «مفيش رجعت دم», so the
-vomiting-blood phrase is written on «دم مرتين» instead. The same applies to any future phrase
-whose first word is a bare verb, and it should be fixed in the matcher rather than worked around
-every time. Two stroke phrases («كلامها متلخبط», «كلامه متلخبط») were dropped for a second engine
+One limitation found while doing it, and it was the engine's, not the table's: a phrase that opens
+with a past-tense verb could not be denied. «رجعت دم» fired from inside «مفيش رجعت دم», because
+«رجعت» is a terminator word and a terminator never received a state of its own, so a phrase
+starting on it read as a plain mention. It was worked around for one commit by writing the phrase
+on «دم مرتين», and then fixed in the matcher: a terminator that sits directly behind a still-pending
+cue now stays inside the denial, while a terminator that opens a new statement ("no chest pain, I am
+vomiting blood") still ends it. The plain phrase is back in the table, and
+tests/homz-negation-scope.test.mjs holds both directions. Two stroke phrases («كلامها متلخبط», «كلامه متلخبط») were dropped for a second engine
 gap: they go quiet when the conjunction is glued on («وكلامها متلخبط»), which the table's own
 invariant test catches.
 
