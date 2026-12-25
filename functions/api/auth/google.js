@@ -10,7 +10,8 @@
 // account with the same address here), and a Google sign-in never grants a role that the owner
 // appoints. An account with that address already present is told to sign in with its password.
 import {
-  addMembership, fail, findUserByEmail, findUserByProvider, getMembership, getKV, googleConfig, guard, issueSession,
+  addMembership, fail, findUserByEmail, findUserByProvider, getMembership, getKV, googleConfig, guard, hasPassword,
+  issueSession,
   json, linkProvider, normaliseEmail, putUser, randomId, readJson, roleFor, sameOrigin, signupOpen, tenantOf, validEmail,
 } from './_lib.mjs';
 import { firebaseSignInWithGoogle } from '../../../lib/atlas-production/firebase-provider.mjs';
@@ -78,11 +79,33 @@ export async function onRequestPost({ request, env }) {
       return signedIn(env, linked, tenant.id, membership);
     }
 
-    /* An account with this address already exists. Signing the Google identity into it would
-       hand one person's records to whoever controls the address today, and the address is not
-       proof of anything here: the account's owner may have been created by someone else. */
-    if (await findUserByEmail(env, email)) {
-      return fail(409, 'account_has_password', 'An account with this address already exists here. Sign in with its password.');
+    /* An account with this address already exists. There are three cases, and they are not
+       the same question.
+       - It has a password: refused. Signing the Google identity into it would hand one
+         person's records to whoever controls the address, and the account was made by someone
+         else. This is the refusal that stops an address taking over a real account.
+       - It has no usable password and no Google identity: it can only have been created for this
+         address by the owner, and nobody can enter it at all. The person has just proved
+         control of that address at Google, so the sign-in claims it. The invite pattern.
+       - It already carries a different Google identity: refused, because one account does not
+         answer to two people. */
+    const existing = await findUserByEmail(env, email);
+    if (existing) {
+      if (hasPassword(existing)) {
+        return fail(409, 'account_has_password', 'An account with this address already exists here. Sign in with its password.');
+      }
+      if (existing.google_sub && String(existing.google_sub) !== subject) {
+        return fail(409, 'account_linked_elsewhere', 'This account is already connected to a different Google account.');
+      }
+      const claimMembership = await getMembership(env, tenant.id, existing.id);
+      if (!claimMembership) {
+        // Claiming would attach an identity to an account that cannot use this site. Say what
+        // to do instead of doing half of it.
+        return fail(403, 'no_membership', 'This account is not a member of this site yet. Ask the site owner for access.');
+      }
+      await linkProvider(env, 'firebase', projectId, subject, existing.id);
+      await putUser(env, { ...existing, google_sub: subject, google_email: email, google_linked_at: new Date().toISOString() });
+      return signedIn(env, { ...existing, google_sub: subject }, tenant.id, claimMembership);
     }
     if (!signupOpen(env, tenant.id)) {
       return fail(403, 'signup_closed', 'Accounts on this site are opened by its owner. Ask for one.');

@@ -385,3 +385,124 @@ test('an unconfirmed Google address cannot be connected, in the same place sign-
   assert.equal((await response.json()).error, 'google_email_unverified');
   assert.equal(await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-1'), null);
 });
+
+/* --------------------------------------------------- claiming a passwordless account */
+
+// An account the owner created for someone who will always enter with Google: no password,
+// no Google identity yet. Exactly the shape the deploy owner will create for HomzDoctor.
+async function passwordlessAccount(e, email) {
+  const { putUser, addMembership, randomId } = await import('../functions/api/auth/_lib.mjs');
+  const user = await putUser(e, {
+    id: randomId(), email, name: 'Invited', org: '', salt: null, iterations: 0, hash: null,
+    epoch: 0, created_at: new Date().toISOString(), verified_at: null, signup_via: 'owner',
+  });
+  await addMembership(e, 'homzdoctor', user.id, 'member');
+  return user;
+}
+
+test('a passwordless unclaimed account is claimed by the address Google confirmed', async () => {
+  const e = configured();
+  const invited = await passwordlessAccount(e, 'mina@example.com');
+  stubFirebase();
+  const response = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.signed_in, true);
+  assert.equal(body.email, 'mina@example.com');
+  assert.match(String(response.headers.get('set-cookie')), /^atlas_homzdoctor=/);
+  const linked = await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-1');
+  assert.equal(linked.id, invited.id, 'the identity was attached to the invited account, not a new one');
+  assert.equal((await tenantCounts(e, 'homzdoctor')).members, 1, 'no second account was created');
+  // And the next sign-in is an ordinary one.
+  const again = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
+  assert.equal(again.status, 200);
+});
+
+test('a passwordless account is not claimed by a different address', async () => {
+  // The one that matters: an invited account must only be claimable by the address it was
+  // made for. A different verified Google address gets nothing, and the account stays open.
+  // Closed site: the stranger is refused outright and the invited account stays untouched.
+  const closed = { ...configured(), ATLAS_SIGNUP_TENANTS: '' };
+  const invited = await passwordlessAccount(closed, 'mina@example.com');
+  stubFirebase({ user: { localId: 'firebase-user-1', email: 'someone.else@example.com', emailVerified: true, displayName: 'Someone' } });
+  const response = await google({ request: post({ tenant: 'homzdoctor', credential }), env: closed });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, 'signup_closed');
+  let after = JSON.parse(closed.ATLAS_ACCOUNTS_KV.map.get('user:' + invited.id).value);
+  assert.equal(after.google_sub, undefined, 'the invited account carries no Google identity');
+  assert.equal(await findUserByProvider(closed, 'firebase', PROJECT, 'firebase-user-1'), null);
+
+  // Open site: the stranger gets their own account, and the invited one is still not claimed.
+  const open = configured();
+  const other = await passwordlessAccount(open, 'mina@example.com');
+  stubFirebase({ user: { localId: 'firebase-user-1', email: 'someone.else@example.com', emailVerified: true, displayName: 'Someone' } });
+  const made = await google({ request: post({ tenant: 'homzdoctor', credential }), env: open });
+  assert.equal(made.status, 201, 'their own account, not somebody else\'s');
+  const claimer = await findUserByProvider(open, 'firebase', PROJECT, 'firebase-user-1');
+  assert.notEqual(claimer.id, other.id, 'the identity is on a new account, never on the invited one');
+  const untouched = JSON.parse(open.ATLAS_ACCOUNTS_KV.map.get('user:' + other.id).value);
+  assert.equal(untouched.google_sub, undefined);
+});
+
+test('an account with a password is still refused, and an account already linked is still refused', async () => {
+  const e = configured();
+  const signup = await import('../functions/api/auth/signup.js');
+  const withPassword = await signup.onRequestPost({
+    request: new Request(BASE + '/api/auth/signup', {
+      method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
+      body: JSON.stringify({ tenant: 'homzdoctor', email: 'mina@example.com', name: 'Mina', password: 'a-long-password' }),
+    }), env: e,
+  });
+  assert.equal(withPassword.status, 201);
+  stubFirebase();
+  const refused = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
+  assert.equal(refused.status, 409);
+  assert.equal((await refused.json()).error, 'account_has_password');
+
+  // An invited account that already carries a different Google identity refuses as well.
+  const e2 = configured();
+  const invited = await passwordlessAccount(e2, 'mina@example.com');
+  const { putUser } = await import('../functions/api/auth/_lib.mjs');
+  await putUser(e2, { ...invited, google_sub: 'firebase-user-other', google_email: 'old@example.com' });
+  stubFirebase();
+  const second = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e2 });
+  assert.equal(second.status, 409);
+  assert.equal((await second.json()).error, 'account_linked_elsewhere');
+});
+
+test('no usable hash means no password, whatever shape the record has', async () => {
+  // The deploy owner asked what shape to write. The answer is "any shape with no usable hash",
+  // because the route decides from the fields and never from a flag.
+  const { putUser, addMembership, randomId } = await import('../functions/api/auth/_lib.mjs');
+  const variants = [
+    ['absent', undefined, undefined],
+    ['null', null, null],
+    ['empty string', '', ''],
+    ['whitespace', '   ', 'salt'],
+  ];
+  for (const [label, hash, salt] of variants) {
+    const e = configured();
+    const user = await putUser(e, {
+      id: randomId(), email: 'mina@example.com', name: 'Invited', org: '',
+      ...(hash === undefined ? {} : { hash }), ...(salt === undefined ? {} : { salt }),
+      iterations: 0, epoch: 0, created_at: new Date().toISOString(),
+    });
+    await addMembership(e, 'homzdoctor', user.id, 'member');
+    stubFirebase();
+    const response = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
+    assert.equal(response.status, 200, label + ': claimable');
+  }
+
+  // And a real hash is a password, even if it is the hash of an empty string.
+  const e = configured();
+  const real = await putUser(e, {
+    id: randomId(), email: 'mina@example.com', name: 'Mina', org: '',
+    hash: 'a'.repeat(64), salt: 'a-real-salt', iterations: 100000, epoch: 0,
+    created_at: new Date().toISOString(),
+  });
+  await addMembership(e, 'homzdoctor', real.id, 'member');
+  stubFirebase();
+  const refused = await google({ request: post({ tenant: 'homzdoctor', credential }), env: e });
+  assert.equal(refused.status, 409);
+  assert.equal((await refused.json()).error, 'account_has_password');
+});

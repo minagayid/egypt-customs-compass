@@ -1,6 +1,6 @@
 // Sign-in requires an existing membership in this site; it never enrolls an account.
 import {
-  ITERATIONS, accountsExist, getMembership, fail, findUserByEmail, getKV, guard, hashPassword, issueSession, json,
+  ITERATIONS, accountsExist, getMembership, fail, findUserByEmail, getKV, guard, hasPassword, hashPassword, issueSession, json,
   normaliseEmail, readJson, sameOrigin, tenantOf, timingSafeEqualHex,
 } from './_lib.mjs';
 
@@ -26,10 +26,10 @@ export async function onRequestPost({ request, env }) {
     /* An account created through Google has no password at all. It must not be signable with
        one, and it must not be faster to fail than an account that has a password: the dummy
        salt keeps the cost the same, and the answer stays the one sentence either way. */
-    const hasPassword = Boolean(user && user.salt && user.hash);
-    const hash = await hashPassword(password, hasPassword ? user.salt : DUMMY_SALT, (user && user.iterations) || ITERATIONS);
+    const canUsePassword = hasPassword(user);
+    const hash = await hashPassword(password, canUsePassword ? user.salt : DUMMY_SALT, (user && user.iterations) || ITERATIONS);
     const membership = user ? await getMembership(env, tenant.id, user.id) : null;
-    if (!hasPassword || !timingSafeEqualHex(hash, user.hash) || !membership) {
+    if (!canUsePassword || !timingSafeEqualHex(hash, user.hash) || !membership) {
       return fail(401, 'bad_credentials', 'That email and password do not match an account.');
     }
     return new Response(JSON.stringify({

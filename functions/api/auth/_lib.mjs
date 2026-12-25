@@ -131,6 +131,19 @@ export async function accountsExist(env) {
   return Boolean(page && page.keys && page.keys.length);
 }
 
+/* Whether an account can be entered with a password. This is decided from the stored fields,
+ * not from a flag a writer could set inconsistently: a usable hash is a non-empty string of the
+ * length the hash function produces, beside a salt. An account with no hash, a null hash, an
+ * empty-string hash or no salt has no way in that is not Google, whatever else the record says.
+ * A hash OF an empty password is still a hash, and that account still has a password. */
+export function hasPassword(user) {
+  if (!user) return false;
+  const hash = user.hash;
+  const salt = user.salt;
+  return typeof hash === 'string' && hash.trim().length >= 32
+    && typeof salt === 'string' && salt.trim().length > 0;
+}
+
 export async function putUser(env, user) {
   const kv = getKV(env);
   await kv.put(userKey(user.id), JSON.stringify(user));
