@@ -15,13 +15,13 @@ export function takeRows(pending, current, max) {
   return { take, rest: pending.length - take.length };
 }
 
-export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, read = null }) {
+export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, read = null, readImage = null, engine = null, ocrModule = null }) {
   if (!host) return null;
   const box = document.createElement('details');
   box.className = 'hd-lab-import';
   box.innerHTML = `<summary>${esc(t('labImport'))}</summary>
     <p class="hd-note">${esc(t('labImportHint'))}</p>
-    <label class="filepick"><input type="file" accept=".pdf,.txt,.csv,application/pdf,text/plain,text/csv"><span class="filepick-btn">${esc(t('labImportPick'))}</span></label>
+    <label class="filepick"><input type="file" accept=".pdf,.txt,.csv,image/*,application/pdf,text/plain,text/csv"><span class="filepick-btn">${esc(t('labImportPick'))}</span></label>
     <textarea rows="3" aria-label="${esc(t('labImportPaste'))}" placeholder="${esc(t('labImportPaste'))}"></textarea>
     <button type="button" class="btn ghost small" data-run>${esc(t('labImportRun'))}</button>
     <p class="hd-note" role="status" data-status></p>
@@ -45,12 +45,109 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
     pending = [];
   };
 
+  /* A photograph or a scan. The engine is fetched the first time someone chooses
+     an image and never before: 7 MB of reader on a page that mostly reads text
+     would be a cost paid by everyone for a case few need. */
+  const runImage = async (chosen) => {
+    const labOcr = ocrModule || (await import('/lib/homz/lab-ocr.mjs'));
+    const readPhoto = readImage || labOcr.readReportImage;
+    const getEngine = engine || (await import('/homzdoctor/ocr-engine.mjs')).getEngine;
+    sayIt(t('labOcrDownload'));
+    const recognize = await getEngine();
+    const got = await readPhoto({
+      file: chosen,
+      engine: recognize,
+      onStatus: (step) => sayIt(step === 'prepare' ? t('labOcrPreparing') : t('labOcrReading')),
+    });
+    if (!got.ok) { sayIt(t('labOcrNone'), true); return; }
+    /* The report beside the rows it produced. A row read at low confidence is not
+       a row: its value is a box the person fills in, next to the crop it came
+       from, so the number in the form is one a person confirmed. */
+    const shot = document.createElement('img');
+    shot.className = 'hd-lab-shot';
+    shot.src = got.canvas.toDataURL('image/png');
+    shot.alt = t('labOcrShotAlt');
+    preview.appendChild(shot);
+    const list = document.createElement('div');
+    list.className = 'hd-lab-ocr-rows';
+    preview.appendChild(list);
+    pending = [];
+    for (const row of got.rows) {
+      const line = document.createElement('p');
+      line.className = 'hd-lab-ocr-row';
+      const name = document.createElement('span');
+      name.textContent = row.name;
+      line.appendChild(name);
+      let valueEl;
+      if (row.value == null) {
+        valueEl = document.createElement('input');
+        valueEl.type = 'text';
+        valueEl.inputMode = 'decimal';
+        valueEl.className = 'hd-lab-ocr-fill';
+        valueEl.placeholder = t('labOcrFill');
+        valueEl.setAttribute('aria-label', row.name);
+        line.appendChild(valueEl);
+        const why = document.createElement('span');
+        why.className = 'hd-note hd-warn';
+        why.textContent = row.reason === 'low_confidence' ? t('labOcrLow') : t('labOcrMissing');
+        line.appendChild(why);
+        const wanted = row;
+        valueEl.addEventListener('input', () => {
+          const typed = Number(String(valueEl.value).replace(',', '.'));
+          wanted.typed = Number.isFinite(typed) && valueEl.value.trim() !== '' ? typed : null;
+        });
+      } else {
+        valueEl = document.createElement('span');
+        valueEl.textContent = ` ${row.value}${row.unit ? ' ' + row.unit : ''}`;
+        line.appendChild(valueEl);
+      }
+      const crop = labOcr.cropOf(got.canvas, row.box);
+      if (crop) {
+        const piece = document.createElement('img');
+        piece.className = 'hd-lab-crop';
+        piece.src = crop;
+        piece.alt = t('labOcrCropAlt');
+        line.appendChild(piece);
+      }
+      list.appendChild(line);
+      pending.push(row);
+    }
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'btn small';
+    add.textContent = t('labImportAdd');
+    add.addEventListener('click', () => {
+      const ready = pending
+        .map((r) => (r.value == null ? { ...r, value: r.typed } : r))
+        .filter((r) => r.value != null && Number.isFinite(Number(r.value)));
+      if (!ready.length) { sayIt(t('labOcrNothing'), true); return; }
+      const current = document.querySelectorAll('#hd-labs .hd-lab-row').length;
+      const { take, rest } = takeRows(ready, current, max);
+      for (const row of take) {
+        addLabRow(row.name, String(row.value), row.unit || '',
+          row.ref_low != null ? String(row.ref_low) : '',
+          row.ref_high != null ? String(row.ref_high) : '',
+          row.marker ? row.marker.toUpperCase() : '');
+      }
+      sayIt(rest ? t('labImportFull', { max, n: take.length, rest }) : t('labImportAdded', { n: take.length }), rest > 0);
+      clearPreview();
+      save();
+    });
+    preview.appendChild(add);
+    preview.hidden = false;
+    sayIt(t('labImportFound', { n: pending.length }));
+  };
+
   const runRead = async () => {
     run.disabled = true;
     sayIt(t('labImportReading'));
     clearPreview();
     try {
       const chosen = file.files && file.files[0];
+      if (chosen && (/^image\//.test(chosen.type || '') || /\.(png|jpe?g|webp|bmp|heic)$/i.test(chosen.name || ''))) {
+        await runImage(chosen);
+        return;
+      }
       const readReport = read || (await import('/lib/homz/lab-report.mjs')).readLabReport;
       const got = chosen
         ? await readReport({ name: chosen.name, type: chosen.type, bytes: new Uint8Array(await chosen.arrayBuffer()) })

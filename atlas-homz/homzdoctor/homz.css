@@ -360,3 +360,12 @@
   /* "print this" belongs on the screen, not on the paper it produced. */
   .hd-handover .tag { display: none !important; }
 }
+
+/* A photographed report: the picture, the rows read from it, and the crop each
+   number came from, so a misread digit is visible beside the field it filled. */
+.hd-lab-shot { display: block; max-width: 100%; margin: 10px 0; border: 1px solid var(--line, #ddd); border-radius: 6px; }
+.hd-lab-ocr-rows { display: grid; gap: 6px; }
+.hd-lab-ocr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.hd-lab-ocr-row > span:first-child { min-width: 9em; font-weight: 600; }
+.hd-lab-crop { height: 26px; width: auto; border: 1px solid var(--line, #ddd); background: #fff; border-radius: 3px; }
+.hd-lab-ocr-fill { width: 8em; padding: 4px 6px; font: inherit; border: 1px solid #b00020; border-radius: 4px; }

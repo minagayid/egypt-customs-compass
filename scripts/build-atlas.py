@@ -44,9 +44,15 @@ LANG_CODES = ('ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 # One CSP for the whole site. The demos call their public APIs from the browser, and the
 # Innovator concept panel calls this site's own /api/innovator/concepts, which is 'self'.
+#
+# 'wasm-unsafe-eval' is for one thing: the HomzDoctor lab-report reader, which is Tesseract
+# compiled to WebAssembly, served from this site's own /vendor. Without it a browser refuses
+# to compile the module and the reader cannot start. It allows no new origin and no remote
+# code: the same bytes ship in the bundle. worker-src blob: is there because the engine's
+# worker is started from a blob the engine itself makes.
 # The Function behind it reaches the model server-side, so no other origin is allowed out.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://image.pollinations.ai; font-src 'self'; connect-src 'self' https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://image.pollinations.ai; font-src 'self'; connect-src 'self' https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff

@@ -183,7 +183,11 @@ test('the box shows what it could not read, and never adds it to a field', () =>
   assert.match(src, /t\('labImportUnread'/, 'the box does not say how many lines it could not read');
   assert.match(src, /item\.text/, 'the box does not show the line it could not read');
   // Only rows the reader understood reach addLabRow: the unread list is text, never a field.
-  const unreadBlock = src.slice(src.indexOf('if (Array.isArray(got.unread)'), src.indexOf('preview.appendChild(add)'));
+  /* From the unread block to the button that follows it. The search for the end
+     starts at the block, because 0014 added a second preview.appendChild(add) in
+     the photo path above it and the old form then sliced an empty string. */
+  const unreadAt = src.indexOf('if (Array.isArray(got.unread)');
+  const unreadBlock = src.slice(unreadAt, src.indexOf('preview.appendChild(add)', unreadAt));
   assert.ok(unreadBlock.length > 0, 'the unread block is missing');
   assert.doesNotMatch(unreadBlock, /addLabRow\(/, 'an unread line is being written into a form field');
 });

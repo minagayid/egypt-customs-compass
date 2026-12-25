@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomzDoctor · scanned report check</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 24px; max-width: 1100px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.lede { margin: 0 0 18px; color: #555; }
+  .pick { display: inline-block; padding: 10px 16px; border: 1px solid #888; border-radius: 8px; cursor: pointer; }
+  .pick input { display: none; }
+  #status { margin: 12px 0; min-height: 22px; }
+  #summary { font-weight: 600; margin: 18px 0 8px; white-space: pre-line; }
+  .card { border: 1px solid #ccc; border-radius: 10px; padding: 14px; margin: 18px 0; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; word-break: break-all; }
+  .split { display: grid; grid-template-columns: minmax(240px, 42%) 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+  .shot { position: relative; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot .hl { position: absolute; border: 2px solid #d40000; border-radius: 3px; pointer-events: none; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #666; }
+  td.crop { width: 120px; }
+  td.crop img { display: block; max-width: 110px; border: 1px solid #ddd; background: #fff; }
+  .conf { font-variant-numeric: tabular-nums; }
+  .conf.low { color: #b00020; font-weight: 600; }
+  .blank { color: #b00020; font-style: italic; }
+  button { font: inherit; padding: 4px 10px; border: 1px solid #999; border-radius: 6px; background: #fff; cursor: pointer; }
+  button[aria-pressed="true"] { background: #1b5e20; color: #fff; border-color: #1b5e20; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .note { color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Scanned lab report: does the reader get the numbers right?</h1>
+<p class="lede">Drop in real reports from real labs. Each one is read on this device; nothing is uploaded. Mark every row right or wrong, and add any row the reader missed. The count at the bottom is what matters, not the picture looking tidy.</p>
+<p class="note">The first image downloads about 7 MB of reading engine, once, and keeps it in this browser. Everything after that is local.</p>
+<label class="pick">Choose report images
+  <input id="files" type="file" accept="image/*" multiple>
+</label>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="summary"></div>
+<div id="cards"></div>
+<div class="row"><button id="copy" type="button">Copy the count</button></div>
+<script type="module">
+import { readReportImage, ASSETS } from '/lib/homz/lab-ocr.mjs';
+
+const files = document.getElementById('files');
+const statusEl = document.getElementById('status');
+const cards = document.getElementById('cards');
+const summaryEl = document.getElementById('summary');
+const copyBtn = document.getElementById('copy');
+const state = [];
+
+function say(text) { statusEl.textContent = text; }
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('the engine could not be loaded'));
+    document.head.appendChild(s);
+  });
+}
+
+let enginePromise = null;
+function engine() {
+  if (!enginePromise) {
+    enginePromise = (async () => {
+      say('Downloading the reading engine, once…');
+      await loadScript('/vendor/tesseract/tesseract.min.js');
+      const { createWorker, PSM } = window.Tesseract;
+      const worker = await createWorker(ASSETS.lang, 1, {
+        workerPath: ASSETS.workerPath,
+        corePath: ASSETS.corePath,
+        langPath: ASSETS.langPath,
+        cachePath: 'homz-ocr',
+      });
+      await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
+      return worker;
+    })();
+  }
+  return enginePromise;
+}
+
+function cropOf(card, box) {
+  const canvas = card.querySelector('.shot canvas');
+  const img = card.querySelector('.shot img');
+  if (!box || !canvas || !img) return null;
+  const w = Math.max(8, box.x1 - box.x0);
+  const h = Math.max(8, box.y1 - box.y0);
+  const pad = 4;
+  const out = document.createElement('canvas');
+  out.width = w + pad * 2;
+  out.height = h + pad * 2;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(canvas, box.x0 - pad, box.y0 - pad, w + pad * 2, h + pad * 2, 0, 0, out.width, out.height);
+  const hl = document.createElement('div');
+  hl.className = 'hl';
+  hl.style.left = (100 * box.x0) / canvas.width + '%';
+  hl.style.top = (100 * box.y0) / canvas.height + '%';
+  hl.style.width = (100 * w) / canvas.width + '%';
+  hl.style.height = (100 * h) / canvas.height + '%';
+  img.parentElement.appendChild(hl);
+  return out.toDataURL('image/png');
+}
+
+function drawSummary() {
+  let images = 0, rows = 0, right = 0, wrong = 0, blanks = 0, missed = 0;
+  for (const item of state) {
+    images += 1;
+    rows += item.rows.length;
+    for (const r of item.rows) {
+      if (r.verdict === 'right') right += 1;
+      else if (r.verdict === 'wrong') wrong += 1;
+      else if (r.verdict === 'blank') blanks += 1;
+    }
+    missed += item.missed;
+  }
+  const marked = right + wrong + blanks;
+  summaryEl.textContent = `${images} image(s), ${rows} rows read.\n`
+    + `Marked: ${right} right, ${wrong} wrong, ${blanks} left blank for the person to fill in, ${missed} row(s) the reader missed entirely.\n`
+    + (marked < rows ? `${rows - marked} row(s) not marked yet.` : 'Every row is marked.');
+}
+
+async function handle(file) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2></h2>
+    <div class="split">
+      <div class="shot"><img alt=""><canvas hidden></canvas></div>
+      <div><table><thead><tr><th>Test</th><th>Value</th><th>Unit</th><th>Read at</th><th>Crop</th><th>Verdict</th></tr></thead><tbody></tbody></table>
+      <div class="row"><button type="button" data-missed>Add a row the reader missed</button></div>
+      <p class="note" data-note></p></div>
+    </div>`;
+  card.querySelector('h2').textContent = file.name;
+  cards.appendChild(card);
+
+  const img = card.querySelector('img');
+  const canvas = card.querySelector('canvas');
+  const tbody = card.querySelector('tbody');
+  const note = card.querySelector('[data-note]');
+  const item = { rows: [], missed: 0 };
+  state.push(item);
+
+  let got;
+  try {
+    const worker = await engine();
+    say('Reading ' + file.name + '…');
+    got = await readReportImage({
+      file,
+      engine: async (prepared) => {
+        img.src = prepared.toDataURL('image/png');
+        canvas.width = prepared.width;
+        canvas.height = prepared.height;
+        canvas.getContext('2d').drawImage(prepared, 0, 0);
+        await new Promise((r) => requestAnimationFrame(r));
+        return worker.recognize(prepared);
+      },
+    });
+  } catch (err) {
+    note.textContent = 'This image could not be read: ' + (err && err.message ? err.message : 'the engine failed') + '.';
+    say('');
+    return;
+  }
+
+  if (!got.ok) {
+    note.textContent = got.reason === 'too_large' ? 'That image is larger than 12 MB.'
+      : got.reason === 'not_image' ? 'That file is not an image.'
+      : 'No test rows were found in that image.';
+    say('');
+    drawSummary();
+    return;
+  }
+
+  for (const row of got.rows) {
+    const tr = document.createElement('tr');
+    const value = row.value == null
+      ? `<span class="blank">left blank</span><br><span class="note">${row.reason === 'low_confidence' ? 'read at low confidence' : 'value not located'}</span>`
+      : String(row.value);
+    tr.innerHTML = `<td></td><td>${value}</td><td></td>
+      <td class="conf ${row.conf < 75 ? 'low' : ''}">${row.conf || 0}</td><td class="crop"></td>
+      <td><button type="button" data-v="right">Right</button> <button type="button" data-v="wrong">Wrong</button>${row.value == null ? ' <button type="button" data-v="blank">Blank is right</button>' : ''}</td>`;
+    tr.children[0].textContent = row.name;
+    tr.children[2].textContent = row.unit || '';
+    const crop = cropOf(card, row.box);
+    if (crop) {
+      const im = document.createElement('img');
+      im.src = crop;
+      im.alt = 'the cell this value was read from';
+      tr.querySelector('.crop').appendChild(im);
+    }
+    tbody.appendChild(tr);
+    const record = { verdict: '' };
+    item.rows.push(record);
+    tr.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => {
+      record.verdict = b.dataset.v;
+      tr.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      drawSummary();
+    }));
+  }
+  card.querySelector('[data-missed]').addEventListener('click', () => {
+    item.missed += 1;
+    note.textContent = `${item.missed} row(s) recorded as missed.`;
+    drawSummary();
+  });
+  note.textContent = `${got.rows.length} row(s) read, ${got.blanks} left blank for the person to fill in, ${got.skipped} line(s) with no number skipped.`;
+  say('');
+  drawSummary();
+}
+
+files.addEventListener('change', async () => {
+  const list = [...(files.files || [])];
+  files.value = '';
+  for (const f of list) await handle(f);
+});
+
+copyBtn.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(summaryEl.textContent);
+    say('Count copied.');
+  } catch {
+    say('Select the count and copy it by hand.');
+  }
+});
+</script>
+</body>
+</html>
