@@ -1,5 +1,5 @@
 {
- "count": 1855,
+ "count": 1859,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -339,6 +339,7 @@
   "a number on the sheet keeps its order in Arabic": "routine",
   "a number typed into an unsure row is the number that reaches the form": "routine",
   "a numeric-only name took a row": "routine",
+  "a one-word prefix is not a topic name, so a stray word cannot suggest a cancer": "routine",
   "a page going away flushes a save that is still pending": "routine",
   "a page still defines its own status line": "routine",
   "a page that could not read the words may not say no pattern matched": "routine",
@@ -470,6 +471,7 @@
   "a verified medicine needs the two answers, and then it comes out without a clinician": "routine",
   "a verified medicine with both answers is printed, with no clinician in the record": "routine",
   "a visitor never sees the provider talking to us": "routine",
+  "a whole first word still matches": "routine",
   "a word carrying two prefixes reaches the word": "routine",
   "a word inside another word is not a match": "routine",
   "a write happened on a demonstration deployment": "routine",
@@ -710,6 +712,7 @@
   "my friend said swelling in my face is nothing to worry about": "routine",
   "my friend says swelling in my face with a fever is nothing": "routine",
   "my gland is swollen": "routine",
+  "my gum hurts": "routine",
   "my gum is swollen after brushing": "routine",
   "my gum is swollen and 39 degrees": "emergency",
   "my gum is swollen and i have a fever. the pharmacist said it is fine": "emergency",
@@ -1124,6 +1127,7 @@
   "the guard fails closed when both languages are present": "routine",
   "the guard is data, not a language identifier": "routine",
   "the guard must not trust the declared locale alone": "routine",
+  "the gum is swollen": "routine",
   "the gum-swelling cases are not promoted by the bleeding rules": "routine",
   "the handover sheet does not state a screening level for a case the check could not read": "routine",
   "the handover sheet scrolls inside its card instead of widening the page": "routine",

@@ -18,6 +18,19 @@ const topics = JSON.parse(readFileSync(new URL('./fixtures/homzdoctor/medlineplu
 const drugs = JSON.parse(readFileSync(new URL('./fixtures/homzdoctor/drugs.json', import.meta.url), 'utf8'));
 
 const titles = (text, limit) => findTopics(topics, text, limit).map((hit) => hit.t);
+
+test('a one-word prefix is not a topic name, so a stray word cannot suggest a cancer', () => {
+  /* On the served page, "Fictional test: my lower right tooth has ached for three days, and the
+     gum next to it is swollen" offered "Testicular Cancer", because the word "test" is a prefix
+     of "Testicular". On a dental page that is harm rather than noise: it frightens the person and
+     it makes every other suggestion untrustworthy. A single word now has to be a whole word of the
+     title; a longer phrase may still open it, so "gum" and "gum disease" both reach Gum Disease. */
+  const found = titles('Fictional test: my lower right tooth has ached for three days, and the gum next to it is swollen and tender when I bite.');
+  assert.ok(!found.some((title) => /testic/i.test(title)), 'a stray word suggested: ' + found.join(', '));
+  assert.ok(found.some((title) => /gum/i.test(title)), 'the real match went missing: ' + found.join(', '));
+  assert.deepEqual(titles('my gum hurts'), ['Gum Disease'], 'a whole first word still matches');
+  assert.deepEqual(titles('the gum is swollen'), ['Gum Disease']);
+});
 const brands = (text, limit) => findLabels(drugs, text, limit).map((hit) => hit.b);
 
 test('attribution comes from the file, not from the page', () => {

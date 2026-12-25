@@ -141,6 +141,12 @@ export function findTopics(payload, text, limit = 3) {
       // keeps "for" out of "Foreign Bodies", so three letters is enough here ("gum", "ear").
       if (phrase.replace(/ /g, '').length < (len === 1 ? 3 : 5)) continue;
       for (const topic of prefixRun(items, phrase)) {
+        /* A one-word window is a prefix, and a prefix is not a name: the word "test" in
+           "Fictional test: a tooth aches" matched "Testicular Cancer", which on a dental page is
+           harm, not noise. A single word must be a whole word of the title to count; a longer
+           phrase may still open the title, because "gum disease" and "gum" are the same subject
+           and "swell" is how people write "swelling". */
+        if (len === 1 && normalise(topic.t).split(' ')[0] !== phrase) continue;
         const key = normalise(topic.t);
         const previous = found.get(key);
         // The longest phrase that found this topic is the one worth keeping, because it is
