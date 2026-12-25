@@ -39,15 +39,22 @@ test('a clinician starts unverified and a patient does not', () => {
 });
 
 test('only the owner-only route can verify an account', () => {
-  const verify = SRC('functions/api/auth/verify.js');
-  assert.match(verify, /x-owner-token/, 'the route does not read the owner token');
-  assert.match(verify, /ATLAS_OWNER_TOKEN/, 'the route does not compare against the configured owner token');
-  assert.match(verify, /owner_only/, 'a request without the owner token must be refused by name');
+  /* This used to pin three lines of verify.js's source: that it read x-owner-token, compared
+     ATLAS_OWNER_TOKEN, and named owner_only. The body moved into _lib so two routes could not
+     drift, and the pins failed while the route behaved exactly as before - the test was holding the
+     shape of the code, not the rule. The rule is asserted against the route itself further down: no
+     token is refused, a wrong token is refused, the right one verifies. What is worth pinning here
+     is that the check has one home. */
+  const lib = SRC('functions/api/auth/_lib.mjs');
+  assert.match(lib, /export async function ownerOnly/, 'the owner-token check has one home');
+  assert.equal([...lib.matchAll(/x-owner-token/g)].length, 1,
+    'the owner header is read in one place, so a route cannot compare it its own way');
+  assert.doesNotMatch(SRC('functions/api/auth/verify.js'), /x-owner-token/,
+    'the route reads the header itself instead of calling the one check');
   for (const route of ['signup.js', 'signin.js', 'me.js', 'reset.js', 'setup.js', 'event.js']) {
     assert.doesNotMatch(SRC('functions/api/auth/' + route), /verifyMembership/,
       route + ' can verify an account');
   }
-  const lib = SRC('functions/api/auth/_lib.mjs');
   const writers = [...lib.matchAll(/export async function verifyMembership/g)].length;
   assert.equal(writers, 1, 'there must be exactly one writer of the verified state');
 });
