@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 5e17b4f | auth | e6919193e8 | atlas-principal-resolver-e6919193.patch | auth: three named outcomes for a principal, and an unreadable store is not "not a reviewer" |
 | 85000bd | genopedia | b257693 | genopedia-short-not-ambiguous-on-main-f4fc9025.patch | genopedia: a short nucleotide input says it is short, not that it might be a protein |
 | 8c73d76 | homz | a77539590c57 | homz-notscreened-sheet.patch-67d1daf6.gz | homzdoctor: the handover sheet names the language, the way the activity row does |
 | a2e46d2 | homz | a0a9ed4fb251 | homz-notscreened-callsite.patch-bd624382.gz | homzdoctor: one rule feeds all three call sites, so a stored case is not drawn as screened |
