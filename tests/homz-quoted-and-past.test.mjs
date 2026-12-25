@@ -63,9 +63,10 @@ test('an attribution of cause does not eat the symptom in front of it', () => {
 test('a duration is not a quotation', () => {
   // «بقالي ساعة بينزف» is "it has been bleeding for an hour", and the affix rules can read «بقالي»
   // as «قال». The cue is matched as a token for exactly this reason.
-  assert.equal(level('بقالي ساعة بينزف بعد الخلع'), 'urgent');
+  // Row #65: the continuing picture is emergency for every wording.
+  assert.equal(level('بقالي ساعة بينزف بعد الخلع'), 'emergency');
   assert.ok(ids('بقالي ساعة بينزف بعد الخلع').includes('dental-bleeding-continuing'));
-  assert.equal(level('بقاله ساعة بينزف بعد ما خلع الضرس'), 'urgent');
+  assert.equal(level('بقاله ساعة بينزف بعد ما خلع الضرس'), 'emergency');
 });
 
 test('recent past is not history', () => {
@@ -76,7 +77,7 @@ test('recent past is not history', () => {
 
 test('nothing closed tonight regressed', () => {
   // The 0021 cases, re-run here because the guard sits in front of every rule in the table.
-  assert.equal(level('نزيف بعد خلع الضرس مستمر'), 'urgent');
+  assert.equal(level('نزيف بعد خلع الضرس مستمر'), 'emergency');
   assert.equal(level('bleeding after my tooth was pulled'), 'urgent');
   assert.equal(level('الدم وقف بعد الخلع'), 'routine');
   assert.deepEqual(ids('الدم وقف بعد الخلع'), []);

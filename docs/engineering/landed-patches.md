@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 4ec1961 | homz | 9618b68ce1 | homz-server-reference.patch-6e8b9349.gz | homzdoctor: the failure reference exists in a log somebody can read |
+| d4d3526 | homz | 3316ca22be | 0062-homz-bleeding-b788f8c2.patch | homzdoctor: post-extraction bleeding gets one level for the picture, not one per wording |
+| caa1b6b | homz | 9618b68ce1 | homz-server-reference.patch-6e8b9349.gz | homzdoctor: the failure reference exists in a log somebody can read |
 | 711c7d4 | homz | 7395c450a3 | homz-117-no-raw-error.patch-ca9cf055.gz | homzdoctor: no raw exception text reaches a person, and every failure carries one reference |
 | b3d699c | atlas | 385be5d43f | homz-brand-mark.patch-6714a86c.gz | atlas: the fourteen pages the last commit said it changed |
 | 7ee9499 | atlas | 385be5d43f | homz-brand-mark.patch-6714a86c.gz | atlas: one brand mark, and a test that stops a copied page from bringing the old one back |

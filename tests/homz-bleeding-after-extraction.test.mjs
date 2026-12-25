@@ -19,7 +19,8 @@ const ids = (text) => screen(text).matches.map((m) => m.id);
 const bleeding = (text) => ids(text).filter((id) => id.startsWith('dental-bleeding'));
 
 test('the two sentences QA would least want shown are caught', () => {
-  assert.equal(level('نزيف بعد خلع الضرس مستمر'), 'urgent');
+  // Row #65: the continuing wording is emergency now, the same as the "will not stop" wording.
+  assert.equal(level('نزيف بعد خلع الضرس مستمر'), 'emergency');
   assert.equal(level('bleeding after my tooth was pulled'), 'urgent');
 });
 

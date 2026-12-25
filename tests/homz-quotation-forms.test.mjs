@@ -53,9 +53,10 @@ test('English quotations, with and without quotation marks', () => {
 });
 
 test('the duration word is still not a report', () => {
-  assert.equal(level('بقالي ساعة بينزف بعد الخلع'), 'urgent');
+  // Row #65: an hour of bleeding after an extraction is the continuing picture, at emergency.
+  assert.equal(level('بقالي ساعة بينزف بعد الخلع'), 'emergency');
   assert.ok(ids('بقالي ساعة بينزف بعد الخلع').includes('dental-bleeding-continuing'));
-  assert.equal(level('بقاله ساعة بينزف بعد ما خلع الضرس'), 'urgent');
+  assert.equal(level('بقاله ساعة بينزف بعد ما خلع الضرس'), 'emergency');
 });
 
 test('a symptom the person states in its own clause still fires beside a quotation', () => {
@@ -71,7 +72,8 @@ test('a quotation followed by the person\'s own contradiction still reaches a ba
 });
 
 test('nothing from 0021 or 0022 regressed', () => {
-  assert.equal(level('نزيف بعد خلع الضرس مستمر'), 'urgent');
+  // Row #65 moved this one: continuing bleeding after an extraction is emergency for every wording.
+  assert.equal(level('نزيف بعد خلع الضرس مستمر'), 'emergency');
   assert.equal(level('bleeding after my tooth was pulled'), 'urgent');
   assert.equal(level('الدم وقف بعد الخلع'), 'routine');
   assert.deepEqual(ids('الدم وقف بعد الخلع'), []);
