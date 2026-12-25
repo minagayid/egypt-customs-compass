@@ -12,6 +12,14 @@ import {
 
 function parse(argv) {
   const args = new Map();
+  /* --no-password is a bare switch, not a pair: it says this account has no password at all, so
+     there is no secret to supply and none to handle. Everything else takes a value. */
+  const rest = [];
+  for (const arg of argv) {
+    if (arg === '--no-password') args.set('--no-password', 'true');
+    else rest.push(arg);
+  }
+  argv = rest;
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i], value = argv[i + 1];
     if (!['--email', '--name', '--org', '--tenant'].includes(flag) || args.has(flag) ||
@@ -28,7 +36,11 @@ export async function provisionAccount(store, input, password) {
   const tenant = tenantOf(input.tenant)?.id;
   if (!validEmail(email) || name.length < 2 || name.length > 120 || org.length > 120 || !tenant)
     throw new Error('Invalid email, name, organisation or tenant');
-  if (typeof password !== 'string' || password.length < MIN_PASSWORD || password.length > 256)
+  /* No password means no password field: not an empty string and not a placeholder hash, because
+     the sign-in route reads an absent hash as "no password" and claims the account on a verified
+     Google address instead. A hash of an empty password would be a real password. */
+  const passwordless = input['no-password'] === 'true';
+  if (!passwordless && (typeof password !== 'string' || password.length < MIN_PASSWORD || password.length > 256))
     throw new Error('Password does not meet the account limits');
 
   const lookup = emailKey(await sha256Hex(email));
@@ -36,8 +48,10 @@ export async function provisionAccount(store, input, password) {
     throw new Error('Account already indexed; no changes made');
 
   const id = randomId(), salt = newSalt(), now = new Date().toISOString();
-  const user = {id, email, name, org, salt, iterations: ITERATIONS,
-    hash: await hashPassword(password, salt), epoch: 0, created_at: now, verified_at: null};
+  const user = passwordless
+    ? {id, email, name, org, epoch: 0, created_at: now, verified_at: null}
+    : {id, email, name, org, salt, iterations: ITERATIONS,
+       hash: await hashPassword(password, salt), epoch: 0, created_at: now, verified_at: null};
   const membership = {tenant, user_id: id, role: 'member', joined_at: now};
 
   // Publish the index last so a partial prior write cannot sign anyone in.

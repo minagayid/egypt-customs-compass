@@ -32,6 +32,19 @@ test('owner-created account is discoverable by runtime email lookup, in one site
   assert.equal(signupOpen(env),false);
 });
 
+test('an account with no password is written with no hash at all, and claims on Google', async () => {
+  /* The claim rule reads an absent hash as "this account has no password". A hash of an empty
+     password would be a real password and would refuse the claim, so the record must carry no
+     hash field rather than an empty one. */
+  const kv = fixture(), env = {ATLAS_ACCOUNTS_KV:kv};
+  const created = await provisionAccount(kv, {...sample, 'no-password':'true'}, undefined);
+  const user = await findUserByEmail(env, 'reviewer@example.test');
+  assert.equal(user.id, created.id);
+  assert.equal('hash' in user, false);
+  assert.equal('salt' in user, false);
+  assert.deepEqual(kv.writes.map(k => k.split(':')[0]), ['user','member','email']);
+});
+
 test('duplicate address cannot change its account or silently create another membership', async () => {
   const kv=fixture();
   await provisionAccount(kv,sample,testPassword);
