@@ -215,7 +215,12 @@
      country for a row it did not record. */
   var SHEET_PREFIX = 'atlas.customs.sheet.v2.';
   var SHEET_LEGACY = 'atlas.customs.sheet.v1';
-  var MARKETS = ['EG', 'US', 'AU', 'EU', 'unknown'];
+  /* Every market the page can price, and it has to be every one: this list is what the
+     worksheet is read and saved under, so a market missing here loses its saved rows on the
+     next load. It was four markets while six were live, and a Canadian or British line was
+     written nowhere and read back as nothing. The manifest's own list is merged in below,
+     so a market added to the data cannot be missing here. */
+  var MARKETS = ['EG', 'US', 'AU', 'EU', 'GB', 'CA', 'unknown'];
   var sheetSaved = true;
   var selected = null;
   function marketKey(j) { return SHEET_PREFIX + String(j || 'unknown'); }
@@ -2117,7 +2122,17 @@
     });
     fetch('/data/tariffs/index.json', { credentials: 'omit' })
       .then(function (response) { if (!response.ok) throw new Error('no manifest'); return response.json(); })
-      .then(function (loaded) { manifest = loaded; })
+      .then(function (loaded) {
+        manifest = loaded;
+        /* One list, from the data: a market the manifest carries is a market the
+           worksheet has to save under, or its rows vanish on reload. */
+        (manifest.stores || []).forEach(function (store) {
+          var j = String(store.jurisdiction || '').toUpperCase();
+          if (j && MARKETS.indexOf(j) === -1) MARKETS.push(j);
+        });
+        sheet = readSheet();
+        sheetRows();
+      })
       .catch(function () { manifest = { stores: [] }; })
       .then(function () {
         buildDest();
