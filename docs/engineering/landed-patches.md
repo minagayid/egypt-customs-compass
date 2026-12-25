@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 92b092c | access-request-delta | 29441ff1958f | atlas-access-request-delta-1ce62cc2.patch | accounts: the access-request queue, and what it costs to keep |
 | 0749987 | access-request | ce8798754429 | atlas-access-request-9fc64a73.patch | accounts: an access request is recorded, answered the same way for every address |
 | 931806b | not-a-member-sentence | fad7bdc0f212 | atlas-not-a-member-sentence-bbfc992f.patch | accounts: a correct password on a project the account is not enabled for says so |
 | 3b13c05 | one-identity-per-project | 8837279dad9c | atlas-one-identity-per-project-9853d51f.patch | accounts: one Google identity per project, decided from the link not a global subject |
