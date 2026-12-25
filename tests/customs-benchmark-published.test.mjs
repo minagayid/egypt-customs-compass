@@ -39,7 +39,17 @@ test('the page says where the fixture is and how the figure is computed', () => 
   /* Every language the site ships, so no market gets a page that quietly omits the number. */
   const block = /BENCH_NOTE = \{([\s\S]*?)\n\}/.exec(pages);
   assert.ok(block, 'BENCH_NOTE is not a dictionary');
+  /* The counts are read from the fixture, not typed here, so this fails the day the set grows and
+     the note is not moved with it. Presence of an entry is not the check: Hindi once carried an
+     entry that still said 208, because its anchor text puts the number after the words instead of
+     straight after the '>', so a locale-exists assertion passed while the served line was wrong. */
+  const rows = read('data/customs/benchmark/supplier-titles.jsonl').trim().split('\n').length;
+  const rejected = JSON.parse(read('data/customs/benchmark/rejected.json')).length;
   for (const lang of ["'en'", "'ar'", "'es'", "'de'", "'fr'", "'ru'", "'hi'", "'zh-hans'"]) {
     assert.ok(block[1].includes(`${lang}:`), `BENCH_NOTE has no ${lang} entry`);
+    const line = block[1].split('\n').find((l) => l.trim().startsWith(`${lang}:`));
+    assert.ok(line, `BENCH_NOTE has no line for ${lang}`);
+    assert.match(line, new RegExp(`\\b${rows}\\b`), `BENCH_NOTE ${lang} does not say ${rows} titles`);
+    assert.match(line, new RegExp(`\\b${rejected}\\b`), `BENCH_NOTE ${lang} does not say ${rejected} left out`);
   }
 });
