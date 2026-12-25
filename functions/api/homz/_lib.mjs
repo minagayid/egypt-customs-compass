@@ -50,6 +50,14 @@ export function json(data, status = 200) {
   });
 }
 
+let serverFailureCount = 0;
+
+/* A short string that identifies one failure on both sides of the wire. */
+export function serverReference(now = Date.now()) {
+  serverFailureCount += 1;
+  return 'HD-' + Number(now).toString(36).toUpperCase().slice(-5) + '-SRV-' + serverFailureCount;
+}
+
 export function fail(status, code, message) {
   return json({ error: code, message }, status);
 }
@@ -66,8 +74,14 @@ export function guard(error) {
      about what broke, and without a line here nothing anywhere does. The line carries the error's
      own name and message and nothing from the request, so a case id or a person's words cannot
      reach a log through it. */
-  console.error('homz: unhandled', (error && error.name) || 'Error', (error && error.message) || '');
-  return fail(500, 'server_error', 'The case service could not finish this request.');
+  /* The line carries a reference, and the answer carries the same one. A reference a person can
+     quote is only useful if the person taking the support call can find it, and they cannot read a
+     console they do not have: so the server writes the reference it hands back, and the page shows
+     the one the server made rather than inventing its own. Two failures never share a reference,
+     and nothing from the request is in the line. */
+  const reference = serverReference();
+  console.error('homz: unhandled ' + reference, (error && error.name) || 'Error', (error && error.message) || '');
+  return json({ error: 'server_error', message: 'The case service could not finish this request.', reference }, 500);
 }
 
 // What this deployment is allowed to do with a patient's case.

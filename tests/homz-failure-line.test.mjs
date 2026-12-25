@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { failureLine, failureRef, reportFailure, serverMessage } from '../atlas-homz/homzdoctor/failure.mjs';
+import { failureLine, failureLineFor, failureRef, reportFailure, serverMessage } from '../atlas-homz/homzdoctor/failure.mjs';
 import { readCaseResponse } from '../atlas-homz/homzdoctor/response.mjs';
 
 const logged = () => {
@@ -99,4 +99,38 @@ test('every response is parsed defensively before anything reads it', () => {
   for (const line of lines) {
     assert.match(line, /\.catch\(/, 'a response.json() with no guard: ' + line.trim().slice(0, 80));
   }
+});
+
+/* The reference has to be findable by somebody who does not have the person's browser.
+   So the server makes one, writes it, and hands the same string back; the page shows that one. */
+test('the server writes the reference it hands back, and never the exception', async () => {
+  const { guard } = await import('../functions/api/homz/_lib.mjs');
+  const logged = [];
+  const original = console.error;
+  console.error = (...args) => logged.push(args.map(String).join(' '));
+  try {
+    const response = guard(new TypeError("Cannot read properties of undefined (reading 'id')"));
+    assert.equal(response.status, 500);
+    const body = await response.json();
+    assert.match(body.reference, /^HD-[A-Z0-9]+-SRV-\d+$/);
+    assert.equal(body.message, 'The case service could not finish this request.');
+    assert.equal(JSON.stringify(body).includes('Cannot read properties'), false, 'the exception reached the answer');
+    assert.equal(logged.length, 1);
+    assert.ok(logged[0].includes(body.reference), 'the server log does not carry the reference it handed back');
+  } finally {
+    console.error = original;
+  }
+});
+
+test('the page shows the server\'s reference rather than inventing one', () => {
+  const log = logged();
+  const line = failureLineFor('HD-K3X9A-SRV-4', 'en');
+  assert.match(line, /HD-K3X9A-SRV-4$/);
+  assert.doesNotMatch(line, /undefined/);
+  const ar = failureLineFor('HD-K3X9A-SRV-4', 'ar');
+  assert.match(ar, /HD-K3X9A-SRV-4$/);
+  // A reference that does not look like one is not pasted into the sentence.
+  const bad = failureLineFor('<script>', 'en');
+  assert.doesNotMatch(bad, /script/);
+  assert.match(bad, /HD-/);
 });

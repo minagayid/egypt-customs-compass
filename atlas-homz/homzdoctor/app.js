@@ -12,7 +12,7 @@ import { caveat, screen, triageLine } from './redflags.mjs';
 // file the server runs; a test fails if the two copies differ.
 import { readStory } from './story-parse.mjs';
 import { readCaseResponse, readAssessmentResponse } from './response.mjs';
-import { failureLine, serverMessage } from './failure.mjs';
+import { failureLine, failureLineFor, serverMessage } from './failure.mjs';
 import {
   CASES_KEY, CURRENT_KEY, DRAFT_KEY, MAX_CASES, addCase, bootPlan, casesPanelState, clearLocalState, deleteDecision,
   draftOffer, findCase, makeEntry, removeCase, rowFor, updateStatus,
@@ -1167,8 +1167,9 @@ $('hd-form').addEventListener('submit', async (event) => {
     }), CREATE_TIMEOUT_MS, 'create');
     const data = await withTimeout(response.json(), 8000, 'create-body').catch(() => ({}));
     if (!response.ok) {
-      // Only a refusal the server named may be shown to the person; anything else gets the
-      // reference line, because a 500 can carry text the runtime wrote.
+      // A server that made a reference wrote a line under it; show that one. Only a refusal the
+      // server named may be shown in its own words; anything else gets the reference line.
+      if (data && typeof data.reference === 'string') throw Object.assign(new Error('server'), { reference: data.reference });
       const refusal = serverMessage(data);
       const failure = new Error(refusal || 'failed');
       if (refusal) failure.userMessage = true;
@@ -1213,6 +1214,7 @@ $('hd-form').addEventListener('submit', async (event) => {
     // Only a message this code wrote may be shown. A TypeError's own text is the runtime talking to
     // a patient, which is the defect this guards: the fallback is the page's sentence, not the error's.
     else if (error && error.userMessage && error.message) say(error.message, true);
+    else if (error && error.reference) say(failureLineFor(error.reference, lang), true);
     else say(failureLine(error, 'submit', lang), true);
   } finally {
     button.disabled = false;
@@ -1271,6 +1273,7 @@ $('hd-delete').addEventListener('click', async () => {
     const response = await fetch(`/api/homz/case?id=${encodeURIComponent(state.id)}&token=${encodeURIComponent(state.token)}`, { method: 'DELETE' });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
+      if (data && typeof data.reference === 'string') throw Object.assign(new Error('server'), { reference: data.reference });
       const refusal = serverMessage(data);
       const failure = new Error(refusal || (ar ? 'السيرفر ما حذفهاش.' : 'The server did not delete it.'));
       if (refusal) failure.userMessage = true;
@@ -1284,7 +1287,9 @@ $('hd-delete').addEventListener('click', async () => {
   } catch (error) {
     // Nothing local is cleared: the case is still on the server, and the page
     // must not pretend otherwise.
-    say((error && error.userMessage && error.message) || failureLine(error, 'delete', lang), true);
+    say((error && error.userMessage && error.message)
+      || (error && error.reference ? failureLineFor(error.reference, lang) : '')
+      || failureLine(error, 'delete', lang), true);
   } finally {
     label.disabled = false;
     label.textContent = ar ? 'احذف الحالة دي' : 'Delete this case';

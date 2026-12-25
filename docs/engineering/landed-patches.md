@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 49544a4 | homz | 7395c450a3 | homz-117-no-raw-error.patch-ca9cf055.gz | homzdoctor: no raw exception text reaches a person, and every failure carries one reference |
+| 4ec1961 | homz | 9618b68ce1 | homz-server-reference.patch-6e8b9349.gz | homzdoctor: the failure reference exists in a log somebody can read |
+| 711c7d4 | homz | 7395c450a3 | homz-117-no-raw-error.patch-ca9cf055.gz | homzdoctor: no raw exception text reaches a person, and every failure carries one reference |
 | b3d699c | atlas | 385be5d43f | homz-brand-mark.patch-6714a86c.gz | atlas: the fourteen pages the last commit said it changed |
 | 7ee9499 | atlas | 385be5d43f | homz-brand-mark.patch-6714a86c.gz | atlas: one brand mark, and a test that stops a copied page from bringing the old one back |
 | 64daf53 | homz | 2d9979facf | homz-clinic-sentences.patch-85cda796.gz | homzdoctor: the clinic page stops claiming there is no reviewer, and the device count names its source |

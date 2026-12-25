@@ -31,6 +31,13 @@ export function failureLine(error, what, lang = 'en', log = console) {
   return (lang === 'ar' ? LINE.ar : LINE.en) + ref;
 }
 
+/* When the server made the reference, the page shows that one: the person's quote has to find the
+   line the server wrote, not a second reference the browser invented. */
+export function failureLineFor(reference, lang = 'en') {
+  const ref = typeof reference === 'string' && /^HD-[A-Z0-9-]{3,40}$/.test(reference) ? reference : failureRef('client');
+  return (lang === 'ar' ? LINE.ar : LINE.en) + ref;
+}
+
 /* A server's own sentence may be shown only when the server named a refusal. A 500 can carry a
    message the runtime wrote, and that is the same leak in a different coat. */
 export function serverMessage(data) {
