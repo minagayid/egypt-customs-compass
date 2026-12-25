@@ -471,7 +471,7 @@ PROJECTS['customs']['t'].update(dict(
     scope_as_published="tel que publié",
     scope_most_favoured_nation="nation la plus favorisée",
     source_tag="Marque de source <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="Saisissez un code, puis choisissez la ligne.",
+    store_hint="Saisissez un code, ou décrivez la marchandise puis appuyez sur « Lire ».",
 ))
 I18N['customs'].update(dict(
     chapter_not_covered="Le chapitre {chapter} n’est pas dans ce fonds, qui contient {n} lignes des chapitres {chapters}. C’est notre couverture, pas une affirmation sur le tarif : un code hors de cette couverture n’est pas couvert ici, et aucun taux n’est substitué.",
@@ -521,7 +521,7 @@ I18N['customs'].update(dict(
     r_status="Statut",
     scope_as_published="tel que publié",
     source_tag="Marque de source <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="Saisissez un code, puis choisissez la ligne.",
+    store_hint="Saisissez un code, ou décrivez la marchandise puis appuyez sur « Lire ».",
 ))
 PROJECTS['homzdoctor']['t'].update(dict(
     drug_list_label="Suggestions de nom de médicament",

@@ -471,7 +471,7 @@ PROJECTS['customs']['t'].update(dict(
     scope_as_published="как опубликовано",
     scope_most_favoured_nation="режим наибольшего благоприятствования",
     source_tag="Метка источника <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="Введите код и выберите строку.",
+    store_hint="Введите код или опишите товар и нажмите «Прочитать».",
 ))
 I18N['customs'].update(dict(
     chapter_not_covered="Глава {chapter} отсутствует в этом наборе, в котором {n} строк из глав {chapters}. Это наше покрытие, а не утверждение о тарифе: код вне его здесь не покрыт, и ставка не подставляется.",
@@ -521,7 +521,7 @@ I18N['customs'].update(dict(
     r_status="Статус",
     scope_as_published="как опубликовано",
     source_tag="Метка источника <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="Введите код и выберите строку.",
+    store_hint="Введите код или опишите товар и нажмите «Прочитать».",
 ))
 PROJECTS['homzdoctor']['t'].update(dict(
     drug_list_label="Подсказки названий лекарств",

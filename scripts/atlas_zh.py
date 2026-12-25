@@ -471,7 +471,7 @@ PROJECTS['customs']['t'].update(dict(
     scope_as_published="按公布",
     scope_most_favoured_nation="最惠国",
     source_tag="来源标记 <bdi dir=\"ltr\">{tag}</bdi>。",
-    store_hint="输入编码，然后选择你要的那一行。",
+    store_hint="输入编码，或描述货物后按“读取”。",
 ))
 I18N['customs'].update(dict(
     chapter_not_covered="第 {chapter} 章不在本库中，本库有 {chapters} 各章的 {n} 条记录。这是我们的覆盖范围，不是对税则的断言：范围外的编码在这里没有覆盖，也不代入任何税率。",
@@ -521,7 +521,7 @@ I18N['customs'].update(dict(
     r_status="状态",
     scope_as_published="按公布",
     source_tag="来源标记 <bdi dir=\"ltr\">{tag}</bdi>。",
-    store_hint="输入编码，然后选择你要的那一行。",
+    store_hint="输入编码，或描述货物后按“读取”。",
 ))
 PROJECTS['homzdoctor']['t'].update(dict(
     drug_list_label="药品名称建议",

@@ -472,7 +472,7 @@ PROJECTS['customs']['t'].update(dict(
     scope_as_published="según publicación",
     scope_most_favoured_nation="nación más favorecida",
     source_tag="Etiqueta de origen <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="Escribe un código y elige la línea que quieras.",
+    store_hint="Escribe un código, o describe la mercancía y pulsa «Léelo».",
 ))
 I18N['customs'].update(dict(
     chapter_not_covered="El capítulo {chapter} no está en este almacén, que contiene {n} líneas de los capítulos {chapters}. Eso es nuestra cobertura, no una afirmación sobre el arancel: un código fuera de ella no está cubierto aquí y no se sustituye ninguna tasa.",
@@ -522,7 +522,7 @@ I18N['customs'].update(dict(
     r_status="Estado",
     scope_as_published="según publicación",
     source_tag="Etiqueta de origen <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="Escribe un código y elige la línea que quieras.",
+    store_hint="Escribe un código, o describe la mercancía y pulsa «Léelo».",
 ))
 PROJECTS['homzdoctor']['t'].update(dict(
     drug_list_label="Sugerencias de nombre de medicamento",

@@ -473,7 +473,7 @@ PROJECTS['customs']['t'].update(dict(
     scope_as_published="wie veröffentlicht",
     scope_most_favoured_nation="Meistbegünstigung",
     source_tag="Quellkennzeichen <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="Geben Sie einen Code ein und wählen Sie die Zeile.",
+    store_hint="Geben Sie einen Code ein oder beschreiben Sie die Ware und drücken Sie „Lesen“.",
 ))
 I18N['customs'].update(dict(
     chapter_not_covered="Kapitel {chapter} liegt nicht in diesem Bestand, der {n} Positionen aus den Kapiteln {chapters} enthält. Das ist unsere Abdeckung, keine Aussage über den Tarif: ein Code außerhalb ist hier nicht abgedeckt, und es wird kein Satz ersetzt.",
@@ -523,7 +523,7 @@ I18N['customs'].update(dict(
     r_status="Status",
     scope_as_published="wie veröffentlicht",
     source_tag="Quellkennzeichen <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="Geben Sie einen Code ein und wählen Sie die Zeile.",
+    store_hint="Geben Sie einen Code ein oder beschreiben Sie die Ware und drücken Sie „Lesen“.",
 ))
 PROJECTS['homzdoctor']['t'].update(dict(
     drug_list_label="Vorschläge für Arzneimittelnamen",

@@ -471,7 +471,7 @@ PROJECTS['customs']['t'].update(dict(
     scope_as_published="जैसा प्रकाशित",
     scope_most_favoured_nation="सर्वाधिक अनुकूल राष्ट्र",
     source_tag="स्रोत टैग <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="कोड लिखें, फिर अपनी पंक्ति चुनें।",
+    store_hint="कोड लिखें, या सामान का वर्णन करें और “पढ़ें” दबाएँ।",
 ))
 I18N['customs'].update(dict(
     chapter_not_covered="अध्याय {chapter} इस संग्रह में नहीं है, जिसमें अध्याय {chapters} की {n} पंक्तियाँ हैं। यह हमारी कवरेज है, टैरिफ़ पर कोई दावा नहीं: इसके बाहर का कोड यहाँ कवर नहीं है, और कोई दर नहीं रखी जाती।",
@@ -521,7 +521,7 @@ I18N['customs'].update(dict(
     r_status="स्थिति",
     scope_as_published="जैसा प्रकाशित",
     source_tag="स्रोत टैग <bdi dir=\"ltr\">{tag}</bdi>.",
-    store_hint="कोड लिखें, फिर अपनी पंक्ति चुनें।",
+    store_hint="कोड लिखें, या सामान का वर्णन करें और “पढ़ें” दबाएँ।",
 ))
 PROJECTS['homzdoctor']['t'].update(dict(
     drug_list_label="दवा के नाम के सुझाव",
