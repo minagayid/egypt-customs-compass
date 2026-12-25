@@ -164,6 +164,11 @@ const T = {
     medicinesLate: 'The medicine check finished after the case was sent, so these results are newer than the case.',
     otcWithheld: 'No medicine is named here, and no dose: your allergies and the medicines you take now are not both known yet, and a clinician has not opened this case. Ask a pharmacist or the clinician what is safe for you.',
     otcNotVerified: 'The medicine the model suggested is not on the list of over-the-counter medicines this tool can verify, so it is not shown and no dose is given. A clinician will review this case. Ask a pharmacist what is safe for you in the meantime.',
+    /* The same fact in the mode where nothing is stored. The stored sentence promises a review, and
+       on a demonstration that promise cannot be kept - the same page says three lines up that the
+       case has no id and cannot be reviewed. A maybe would be worse than either: "may not be
+       reviewed" is read as a yes by somebody who is frightened, so this says the true thing flatly. */
+    otcNotVerifiedDemo: 'The medicine the model suggested is not on the list of over-the-counter medicines this tool can verify, so it is not shown and no dose is given. This demonstration does not store the case, so nobody will review it. Ask a pharmacist what is safe for you right now.',
     assessmentEchoRefused: 'The reading came back describing something you did not say, so it is not shown. What is above is the fixed warning-pattern check, which reads your own words, and it still stands. Tell a clinician what you actually feel.',
     otcNeedsAnswers: 'One medicine is ready to show. Two answers come first, because the tool cannot know them:',
     otcAskAllergies: 'Your allergies',
@@ -346,7 +351,10 @@ const T = {
     medicinesIncomplete: 'مراجعة الأدوية ما كملتش، فالتفاعلات بين الأدوية دي مش متأكدين منها. الصيدلي أو الدكتور لازم يراجعوها.',
     medicinesLate: 'مراجعة الأدوية كملت بعد ما الحالة اتبعتت، فالنتايج دي أحدث من الحالة.',
     otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
-    otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',
+    otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',    otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',
+    // Written as Arabic rather than translated word for word: the demonstration keeps nothing, so
+    // nobody is going to look at this case, and it says that in the words a person would use.
+    otcNotVerifiedDemo: 'الدوا اللي الموديل اقترحه مش في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي بتتأكد منها، فمش بنعرضه ومش بنكتب جرعة. العرض التجريبي ده مش بيحفظ الحالة، فمحدش هيراجعها. اسأل صيدلي إيه الآمن ليك دلوقتي.',
     assessmentEchoRefused: 'القراءة رجعت بتوصف حاجة إنت ماقولتهاش، فمش بنعرضها. اللي فوق هو فحص العلامات الثابت، وهو بيقرا كلامك إنت، ولسه شغال. قول للدكتور إنت حاسس بإيه بالظبط.',
     otcNeedsAnswers: 'في دوا جاهز يظهر. بس قبله سؤالين، لأن الأداة مش بتعرفهم:',
     otcAskAllergies: 'الحساسية عندك',
@@ -729,7 +737,14 @@ export function assessmentCard(record, options = {}) {
     } else if (narrowed.otc_withheld || (narrowed.otc && !otcShown)) {
       // "We could not verify this medicine" is a different sentence from "your allergies and
       // medicines are not known yet", and the person is owed the one that is true.
-      const key = narrowed.otc_withheld === 'otc_not_verified' ? 'otcNotVerified' : 'otcWithheld';
+      /* Which sentence is true depends on the record, not on the deployment: a demonstration case
+         has no id and nothing stored, so the review promise in the stored sentence would be a
+         promise about a person's health that nothing can keep. The record's own status decides, so
+         the same record prints the same sentence on any surface. */
+      const demoCase = record && record.status === 'demo';
+      const key = narrowed.otc_withheld === 'otc_not_verified'
+        ? (demoCase ? 'otcNotVerifiedDemo' : 'otcNotVerified')
+        : 'otcWithheld';
       out.push(`<p class="sub" data-otc-withheld="${esc(narrowed.otc_withheld || 'unknown')}">${esc(t(key))}</p>`);
     }
     if (otcShown) {
