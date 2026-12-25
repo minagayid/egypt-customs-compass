@@ -53,3 +53,22 @@ test('the page says where the fixture is and how the figure is computed', () => 
     assert.match(line, new RegExp(`\\b${rejected}\\b`), `BENCH_NOTE ${lang} does not say ${rejected} left out`);
   }
 });
+
+test('the page says which fixture the score came from, in every language, built from the manifest', () => {
+  const pages = read('scripts/build-atlas-pages.py');
+  assert.match(pages, /BENCH_VERSION/, 'the page has no fixture version line');
+  /* The line must be built from the manifest, not typed: if it were typed, bumping the version
+     would leave a page claiming an older fixture than the numbers were measured on. */
+  assert.match(pages, /BENCH_MANIFEST\['version'\]/, 'the version line does not read the version from the manifest');
+  assert.match(pages, /BENCH_MANIFEST\['rows'\]/, 'the version line does not read the row count from the manifest');
+  assert.match(pages, /BENCH_MANIFEST\['held_out'\]/, 'the version line does not read the held-out count from the manifest');
+  const block = /BENCH_VERSION = \{([\s\S]*?)\n\}/.exec(pages);
+  assert.ok(block, 'BENCH_VERSION is not a dictionary');
+  for (const lang of ["'en'", "'ar'", "'es'", "'de'", "'fr'", "'ru'", "'hi'", "'zh-hans'"]) {
+    const line = block[1].split('\n').find((l) => l.trim().startsWith(`${lang}:`));
+    assert.ok(line, `BENCH_VERSION has no ${lang} entry`);
+    for (const ph of ['{v}', '{rows}', '{held}']) {
+      assert.ok(line.includes(ph), `BENCH_VERSION ${lang} does not carry ${ph}`);
+    }
+  }
+});

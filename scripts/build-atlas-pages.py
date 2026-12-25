@@ -1898,7 +1898,8 @@ def project_page(lang, p):
         else f'<script src="/site/{p["js"]}?v={V}" defer></script>')
     # The customs page states the number and where it comes from, in the About block, so a reader
     # can check it instead of taking it.
-    about_bench = (f'<p class="sub" id="cc-benchmark" style="margin-top:12px">{BENCH_NOTE.get(lang, BENCH_NOTE["en"])}</p>'
+    about_bench = (f'<p class="sub" id="cc-bench-version" style="margin-top:12px">{bench_version_line(lang)}</p>'
+                   f'<p class="sub" id="cc-benchmark" style="margin-top:4px">{BENCH_NOTE.get(lang, BENCH_NOTE["en"])}</p>'
                    if p['key'] == 'customs' else '')
     body = f'''<div class="wrap narrow">
 <section class="page-head">
@@ -1928,6 +1929,25 @@ def project_page(lang, p):
     footer_extra = LLAMA_FOOTERS.get(p['key'], {}).get(lang, '')
     return chrome(lang, pre + '/' + p['key'] + '/', body, title, d['lede'], '/' + p['key'] + '/',
                   extra_head=head_extra, footer_extra=footer_extra)
+
+# The fixture's identity, read from its manifest rather than typed here, so it cannot drift from the
+# file the numbers were measured on. One short line: a reader who sees a percentage should see which
+# fixture it came from in the same glance, and a version they can compare against a later one is enough.
+BENCH_MANIFEST = json.loads((Path(__file__).resolve().parent.parent / 'data' / 'customs' / 'benchmark' / 'manifest.json').read_text(encoding='utf-8'))
+BENCH_VERSION = {
+ 'en': 'Fixture version {v}: {rows} titles, {held} held out',
+ 'ar': 'نسخة الملف {v}: {rows} عنوان، منهم {held} محجوزين للاختبار',
+ 'de': 'Version des Datensatzes {v}: {rows} Titel, davon {held} zurückgehalten',
+ 'es': 'Versión del conjunto {v}: {rows} títulos, {held} reservados',
+ 'fr': 'Version du jeu {v} : {rows} titres, dont {held} mis de côté',
+ 'ru': 'Версия набора {v}: {rows} названий, {held} отложено',
+ 'hi': 'सेट संस्करण {v}: {rows} शीर्षक, {held} अलग रखे गए',
+ 'zh-hans': '样本版本 {v}：{rows} 条标题，其中 {held} 条留出',
+}
+def bench_version_line(lang):
+    tpl = BENCH_VERSION.get(lang, BENCH_VERSION['en'])
+    return tpl.format(v=BENCH_MANIFEST['version'], rows=BENCH_MANIFEST['rows'],
+                      held=BENCH_MANIFEST['held_out']['count'])
 
 # The fixture behind the accuracy figures, said on the page rather than only in a report. A number
 # nobody can reproduce is a claim; the titles are public supplier product names, so there is no
