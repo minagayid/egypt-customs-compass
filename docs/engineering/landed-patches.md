@@ -31,9 +31,10 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 595a5cf | innovator | 8b77ddfe26ab | 0018-doi-before-guard-and-export-bytes-74c92deb.patch | innovator: a DOI is answered as an identifier, before the keyword rule, end to end |
-| 595a5cf | innovator | e483829b8efc | 0019-innovator-doi-route-endtoend-test-a394d22e.patch | innovator: a DOI is answered as an identifier, before the keyword rule, end to end |
-| 595a5cf | innovator | 207b8c7e1071 | 0020-innovator-doi-library-946cb066.patch | innovator: a DOI is answered as an identifier, before the keyword rule, end to end |
+| 8e0409a | procad | 130bd2726ff3 | procad-p10-lintfix.patch-9ffbc847.gz | procad: the page is a page again, and the export the harness needs lives in the harness |
+| f74718d | innovator | 8b77ddfe26ab | 0018-doi-before-guard-and-export-bytes-74c92deb.patch | innovator: a DOI is answered as an identifier, before the keyword rule, end to end |
+| f74718d | innovator | e483829b8efc | 0019-innovator-doi-route-endtoend-test-a394d22e.patch | innovator: a DOI is answered as an identifier, before the keyword rule, end to end |
+| f74718d | innovator | 207b8c7e1071 | 0020-innovator-doi-library-946cb066.patch | innovator: a DOI is answered as an identifier, before the keyword rule, end to end |
 | fb5c76a | genopedia | 91dcc2283462 | genopedia-file-line-on-9796941-1ab46c92.patch | genopedia: the file line stops telling the reader to press Analyse after it has |
 | 4b94c9b | homz | 999d3f7df3e7 | atlas-resolver-tidy-2d97fe6a.patch | HomzDoctor: one resolver, and the role check where the route can see it |
 | 86a7aa6 | homz | c2ade0b8720b | homz-stored-case-render.patch-49b3623b.gz | homz: a stored case is drawn with the options the call sites actually build |
