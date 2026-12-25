@@ -15,7 +15,7 @@
 
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
-import { readBody } from '../../_lib/read-body.js';
+import { readBody } from '../../_lib/read-body.mjs';
 import {
   buildMessages, buildRetryMessages, conceptResult, parseConcepts, partialMessage, refusalMessage,
   validateConceptRequest,

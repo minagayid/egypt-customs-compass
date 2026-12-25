@@ -9,7 +9,7 @@
 import { searchUspto } from '../../_lib/innovator-uspto.mjs';
 import { searchPapers, validatePaperSearch } from '../../_lib/innovator-papers.mjs';
 
-import { readBody } from '../../_lib/read-body.js';
+import { readBody } from '../../_lib/read-body.mjs';
 const MAX_BODY = 1024;
 const response = (body, status = 200) => Response.json(body, {
   status,

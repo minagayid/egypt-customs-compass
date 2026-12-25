@@ -13,7 +13,7 @@ import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildRev
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 
-import { readBody } from '../../_lib/read-body.js';
+import { readBody } from '../../_lib/read-body.mjs';
 const MAX_BODY = 65536;
 /* One provider's slot. Two providers, so a turn can take up to twice this. */
 const MODEL_TIMEOUT_MS = 35000;

@@ -8,7 +8,7 @@
 
 import { MAX_PROMPT, generateImage, imagePrompt, seedFor } from '../../_lib/innovator-image.mjs';
 
-import { readBody } from '../../_lib/read-body.js';
+import { readBody } from '../../_lib/read-body.mjs';
 const MAX_BODY = 4096;
 const response = (body, status = 200) => Response.json(body, {
   status,

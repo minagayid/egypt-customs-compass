@@ -9,7 +9,7 @@
 
 import { lookupPublication, parsePublicationNumber } from '../../_lib/innovator-patent.mjs';
 
-import { readBody } from '../../_lib/read-body.js';
+import { readBody } from '../../_lib/read-body.mjs';
 const MAX_BODY = 512;
 
 const response = (body, status = 200) => Response.json(body, {

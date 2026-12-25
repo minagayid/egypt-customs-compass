@@ -11,7 +11,7 @@
 
 import { resolveLink } from '../../../lib/innovator/resolve-link.mjs';
 
-import { readBody } from '../../_lib/read-body.js';
+import { readBody } from '../../_lib/read-body.mjs';
 const MAX_BODY = 1024;
 
 const response = (body, status = 200) => Response.json(body, {
