@@ -45,6 +45,12 @@ export function guard(error) {
   if (error instanceof DemoReadOnly) return demoRefusal();
   if (error instanceof BadInput) return fail(400, 'bad_input', error.message);
   if (error instanceof TooLarge) return fail(413, 'too_large', error.message);
+  /* An unexpected failure is logged before it is answered, because the answer a person gets is
+     deliberately uninformative: "the case service could not finish this request" says nothing
+     about what broke, and without a line here nothing anywhere does. The line carries the error's
+     own name and message and nothing from the request, so a case id or a person's words cannot
+     reach a log through it. */
+  console.error('homz: unhandled', (error && error.name) || 'Error', (error && error.message) || '');
   return fail(500, 'server_error', 'The case service could not finish this request.');
 }
 
