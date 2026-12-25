@@ -869,10 +869,16 @@
     });
   }
 
+  /* A patent row arrives from the registers with publicationNumber and dates.publication,
+     not with number and date. Reading the second pair only is why an exported patent used
+     to carry "ID - undefined" and "DA - undefined": the fields the export printed were
+     never the fields the register sent. Both shapes are read here. */
   function patentDossierRows() {
     return patents.map(function (pt) {
-      return { number: pt.number, kind: pt.kind, date: pt.date, source: pt.source, url: pt.url,
-        state: 'metadata_only', text: 'not checked', retrieved: pt.retrieved };
+      var number = pt.publicationNumber || pt.number || '';
+      var date = (pt.dates && pt.dates.publication) || pt.date || '';
+      return { number: number, kind: pt.kind || '', date: date, source: pt.source || '', url: pt.url || '',
+        state: 'metadata_only', text: 'not checked', retrieved: pt.retrieved || '' };
     });
   }
 
@@ -1573,7 +1579,7 @@
                  p.retracted ? 'yes' : 'no', p.corrected ? 'yes' : 'no', (p.oa && p.oa.url) || '']);
     });
     patentDossierRows().forEach(function (pt) {
-      rows.push(['', '', '', '0', '', pt.date.slice(0, 4),
+      rows.push(['', '', '', '0', '', String(pt.date || '').slice(0, 4),
                  'patent', '', '0', '', pt.kind, pt.date, pt.source,
                  pt.state, '', pt.number, pt.text, pt.retrieved, pt.url]);
     });
