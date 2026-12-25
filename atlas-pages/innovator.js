@@ -471,7 +471,9 @@
     if (patents.length) {
       lines.push('<li data-state="head">' + esc(L('iv_patents_head', 'Patents')) + '</li>');
       patents.forEach(function (pt) {
-        var av = pt.availability || {};
+        /* The same rule as the other row renderer: no availability check means no text was
+           read, so the row says the link opens the register's own document. */
+        var av = pt.availability || { state: 'linked' };
         /* The date a register publishes lives in two shapes: the USPTO adapter puts it
            on pt.date, the EPO rows carry pt.dates.publication. Reading only the first
            printed rows with no date at all. */
