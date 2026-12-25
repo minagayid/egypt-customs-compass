@@ -30,11 +30,10 @@ const RANK = { routine: 0, urgent: 1, emergency: 2 };
 const KNOWN_MISSES = {
   'en-chest-plain-not-going': 'chest-pain is deliberately urgent while the NHS puts chest pain that will not go away at 999',
   'en-anaphylaxis': 'the anaphylaxis phrases do not carry "throat feels tight" or "lips swelling" in this order',
-  'en-vomiting-blood': 'a past-tense clause ("I vomited blood") is dropped by the quoted-or-past filter',
   'en-ectopic': 'no pregnancy-plus-pain rule exists; pregnancy-bleeding needs the word bleeding',
   'en-suicidal': 'the suicide-risk phrases do not carry "ending my life" or "a plan"',
   'en-head-injury-anticoagulant': 'head-injury needs vomiting, drowsiness or passing out, not an anticoagulant',
-  'en-dental-airway': 'the airway rule needs a listed swelling phrase and "hard to swallow" is not one',
+  'en-dental-airway': 'the airway rule needs a listed swelling phrase and "hard to swallow" is not one; a dysphagia rule catches it at urgent instead',
   'en-dental-avulsion': 'the avulsion phrases do not carry "knocked out playing football"',
   'ar-chest-radiation': 'an intensifier between the noun and the place ("ألم شديد في صدري") breaks the contiguous phrase',
   'ar-chest-plain-not-going': 'chest-pain is deliberately urgent while the NHS puts chest pain that will not go away at 999',
