@@ -1,5 +1,5 @@
 {
- "count": 1957,
+ "count": 1959,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -1027,6 +1027,7 @@
   "the answer must be rendered from the response": "routine",
   "the approval route is not reachable on the pilot": "routine",
   "the approval route never reaches its handler": "routine",
+  "the approve button explains itself without calling the site a pilot": "routine",
   "the avulsion rule did not fire": "routine",
   "the avulsion rule did not match": "routine",
   "the avulsion sentence is conditional, so an extraction is not told to go back in": "routine",
@@ -1084,6 +1085,7 @@
   "the clinician page still shows the person banner": "routine",
   "the clinician was shown the patient line": "routine",
   "the closed branch is not after the sign-in branch": "routine",
+  "the closed surface is not described as a pilot, in either language": "routine",
   "the closed view claims a session it never saw": "routine",
   "the closed view does not name the reviewer it signed in": "routine",
   "the closed view draws the queue": "routine",
