@@ -2681,8 +2681,16 @@
       body = '<p class="sub" style="margin:0">' + esc(L('cc_dis_ambiguous',
         'A number in this line could be a tariff code or part of the description, and it is not clear which. The answer below is read from the words as written.')) + '</p>';
     } else {
-      var wordsText = ((d.word_heading || {}).hs4 || '') + ' \u00b7 ' + ((d.word_heading || {}).wording || '');
-      var codeText = ((d.code_heading || {}).hs4 || '') + ' \u00b7 ' + ((d.code_heading || {}).wording || '');
+      /* Each heading comes with its English and its Arabic wording, and the page prints the one
+         its own language can read. On the Arabic page the English wording put a Latin run
+         inside an Arabic sentence, and the bidi ordering broke the line around it. */
+      var wordingOf = function (h) {
+        h = h || {};
+        if (LANG === 'ar' && h.wording_ar) return h.wording_ar;
+        return h.wording || h.wording_ar || '';
+      };
+      var wordsText = ((d.word_heading || {}).hs4 || '') + ' \u00b7 ' + wordingOf(d.word_heading);
+      var codeText = ((d.code_heading || {}).hs4 || '') + ' \u00b7 ' + wordingOf(d.code_heading);
       body = '<p class="sub" style="margin:0 0 4px"><b>' + esc(L('cc_dis_title',
         'This line says one thing in its words and another in its code')) + '</b></p>' +
         '<p class="sub" style="margin:0 0 2px">' + esc(fmt(L('cc_dis_words',

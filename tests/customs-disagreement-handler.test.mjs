@@ -25,6 +25,18 @@ test('a line whose code contradicts its title comes back with both headings', as
   assert.equal(d.confidence, undefined, 'a confidence number must not travel in the warning');
 });
 
+test('each heading carries an Arabic wording as well as an English one', async () => {
+  const a = await ask('stainless steel kitchen sink 392410');
+  const d = a.read && a.read.code_disagreement;
+  assert.ok(d, 'no disagreement attached');
+  /* The page is in eight languages. The Arabic page printed the English heading inside an
+     Arabic sentence, so each heading now carries both wordings and the page picks. */
+  assert.match(String(d.word_heading.wording_ar), /[\u0600-\u06FF]/, 'no Arabic wording on the words heading');
+  assert.match(String(d.code_heading.wording_ar), /[\u0600-\u06FF]/, 'no Arabic wording on the code heading');
+  assert.doesNotMatch(String(d.word_heading.wording), /[\u0600-\u06FF]/, 'the English wording is not English');
+  assert.match(d.message, /Sanitary ware/, 'the message itself stays English');
+});
+
 test('the words are what get classified, not the digits', async () => {
   const a = await ask('stainless steel kitchen sink 392410');
   assert.match(String(a.read.text_used), /stainless steel kitchen sink/);
