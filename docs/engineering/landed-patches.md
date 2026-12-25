@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 498138a | customs | 1a869e6a | atlas-customs-exporter-page-49283ca4.patch | The exporter has its own page, and it never shows a duty |
 | 3d90422 | customs | 517bc047 | atlas-customs-check-walk-fixes-dc731785.patch | The customs check speaks in the page's own words and stops shrugging |
 | 2dac92f | genopedia | 8925ff92 | genopedia-data-rights-panel-on-85f1bec-8925ff92c1887c58b721d5ffffda676c009828a4f830da7b80553260f7731eb0-762d6787.patch | genopedia: the page states the licence of every source it shows |
 | 609af9e | genopedia | 3e7a3939 | genopedia-data-rights-doc-on-85f1bec-3e7a39391a7811b9bd5730bb75fc92f78b4a8a7d7458a4ad6154eb055629d3ec-92b6b0aa.patch | docs: what each GenoPedia source permits, quoted, and what the page does not do |
