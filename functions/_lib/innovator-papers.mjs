@@ -99,7 +99,9 @@ export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
     'query.bibliographic': query,
     rows: String(perPage),
     offset: String((page - 1) * perPage),
-    select: 'DOI,title,container-title,issued,published,author,type,abstract,is-referenced-by-count,link',
+    /* update-to is where Crossref states a retraction or a correction, and it has to be
+       named in the select or it is never returned. */
+    select: 'DOI,title,container-title,issued,published,author,type,abstract,is-referenced-by-count,link,update-to,relation',
   });
   if (filters.length) url.searchParams.set('filter', filters.join(','));
   if (sort === 'new') { url.searchParams.set('sort', 'published'); url.searchParams.set('order', 'desc'); }
@@ -142,7 +144,11 @@ export function openAlexUrl({ query, from, to, page, perPage, sort, type, contac
        key, and it is the difference between a row a person can judge and a row
        that is just a title. Crossref carries an abstract on about one record in
        four; OpenAlex carries one on nearly all of them. */
-    select: 'id,doi,display_name,publication_date,type,cited_by_count,primary_location,best_oa_location,abstract_inverted_index',
+    /* is_retracted is the one field that changes what a record means, and a select list
+       that leaves it out makes the flag unreadable however well the reader is written:
+       measured on 25 December, a retracted Lancet paper came back with no flag at all
+       because it was not asked for. */
+    select: 'id,doi,display_name,publication_date,type,cited_by_count,primary_location,best_oa_location,abstract_inverted_index,is_retracted',
   });
   /* A key, when the deployment has one, is what raises the day's budget; the
      mailto above only identifies the caller. Sent as the query parameter the
