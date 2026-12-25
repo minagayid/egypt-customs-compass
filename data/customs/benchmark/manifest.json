@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "rows": 603,
+ "rejections": 167,
+ "files": {
+  "supplier-titles.jsonl": "0636d5dd533d5aa14aa310d92212fe39e1f5daf184b37943d39da19296878175",
+  "rejected.json": "088b258b0e52c1bbfa7a2b6c034e64731d2a10ef56d9debe9f0e63b9a67b6d69"
+ },
+ "held_out": {
+  "count": 300,
+  "sha256": "8b47cd811b8611af5e3dfe6a2c375f2f8e8aa13bfc4386b46380510d6c43dfba"
+ },
+ "note": "Version is a plain counter, incremented by hand in the same commit that changes a row, a rejection or the held-out set. Counts and hashes here are compared against the files by tests/customs-benchmark-manifest.test.mjs, so a manifest that lies fails the same way a stale test did."
+}
