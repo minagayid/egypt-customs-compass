@@ -1626,8 +1626,13 @@
               esc(rateText(r)) + '</b>';
             list.appendChild(li);
           });
-          status.textContent = fmt(L('pref_count', '{n} under an agreement for this line. A preferential rate applies only with evidence of origin; until then the ordinary rate is the one shown.'), { n: counted(hits.length, 'rates') });
+          status.textContent = fmt(L('pref_applied', '{n} under an agreement for this line. The {name} rate is applied to the quote below; it still needs evidence of origin at the border.'), { n: counted(hits.length, 'rates'), name: entry.origin_scope || picker.value });
           status.setAttribute('data-state', 'ok');
+          /* The list is not the answer. Naming an agreement re-asks for the line with that
+             agreement named, so the quote below is the rate the reader just read. */
+          chosenTreatment = picker.value;
+          var code = String(row.national_code || (selected && selected.code) || '');
+          if (/^[0-9]{6,10}$/.test(code)) askSubmit(code, null);
         })
         .catch(function () {
           if (asked !== marketGen) return;
@@ -2900,6 +2905,10 @@
     return L('ask_read_failed', 'This request could not be read. Check the input, or search by code below.');
   }
   var askSeq = 0;
+  /* The agreement the reader named with the origin control. It travels with every quote
+     from here on, because a reader who picks an agreement is asking for that agreement's
+     rate; the route prices the row it names and says in the answer that it did. */
+  var chosenTreatment = '';
   /* Any change to what an answer was worked out from cancels it. The request in
      flight is dropped (the sequence moves), the money on screen goes, and
      nothing is shown again until it is recomputed from the current inputs. A
@@ -3143,6 +3152,7 @@
     }).catch(function () { return askViaRoute(payload); });
   }
   function askPost(payload, seq, stamp, startedMarket) {
+    if (chosenTreatment) payload = Object.assign({}, payload, { treatment: chosenTreatment });
     askEstimate(payload).then(function (j) {
       /* The newest question wins. A slower, older answer used to land last and
          put a stale number under a newer one. */
