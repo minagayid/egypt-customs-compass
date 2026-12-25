@@ -1632,7 +1632,13 @@
              agreement named, so the quote below is the rate the reader just read. */
           chosenTreatment = picker.value;
           var code = String(row.national_code || (selected && selected.code) || '');
-          if (/^[0-9]{6,10}$/.test(code)) askSubmit(code, null);
+          /* A code with no amounts is drawn from the store in the page, and the store card
+             does not know about agreements, so asking it again changed nothing. The route
+             does price a named agreement, so the re-quote goes there. */
+          if (/^[0-9]{6,10}$/.test(code)) {
+            var pseq = ++askSeq;
+            askPost({ input: code, kind: 'code', jurisdiction: mode, value: {} }, pseq, null, marketGen);
+          }
         })
         .catch(function () {
           if (asked !== marketGen) return;
