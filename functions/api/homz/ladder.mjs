@@ -138,6 +138,10 @@ export async function budgetReport(env, kv) {
       unit: rung.unit,
       ceiling: rung.ceiling,
       used,
+      remaining: Math.max(0, rung.ceiling - used),
+      /* Spent is stated rather than left to a reader subtracting two numbers: a rung with nothing
+         left for a visitor's case is the fact that matters at 3am, and it should be one word. */
+      spent: used >= share(rung, 'case'),
       measurement_share: share(rung, 'measurement'),
       case_share: share(rung, 'case'),
     });
