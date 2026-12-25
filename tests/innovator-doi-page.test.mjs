@@ -42,3 +42,11 @@ test('the DOI miss sentence keeps its placeholder, so the number is in the sente
   assert.ok(line, 'the English DOI miss sentence is gone');
   assert.ok(line.includes('{s}'), 'the sentence must carry the DOI the person typed');
 });
+
+test('a register that answered "no record" is not printed as one that did not answer', () => {
+  assert.match(page, /function sourceWords\(s\)/, 'the source line has no branch for a miss');
+  const fn = page.slice(page.indexOf('function sourceWords(s)'), page.indexOf('function renderSources()'));
+  assert.ok(fn.includes("s.reason === 'not_found'"), 'a miss must take its own words');
+  assert.ok(fn.includes("L('reason_not_found'"), 'a miss must not be described as no answer');
+  assert.equal((page.match(/L\('src_failed'/g) || []).length, 1, 'src_failed must be used only inside sourceWords');
+});

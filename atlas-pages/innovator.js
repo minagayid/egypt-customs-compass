@@ -412,6 +412,14 @@
     return reason ? String(reason).replace(/_/g, ' ') : L('reason_unknown', 'no answer');
   }
 
+  /* A register that answered "I do not hold this number" has answered. The line used to
+     read "Crossref · did not answer (no record for this DOI)", which contradicts itself
+     in one clause and tells a reader the opposite of what happened. */
+  function sourceWords(s) {
+    if (s && s.reason === 'not_found') return L('reason_not_found', 'no record for this DOI');
+    return fmt(L('src_failed', 'did not answer ({s})'), { s: reasonText(s) });
+  }
+
   function renderSources() {
     if (!srcEl) return;
     var lines = sources.map(function (s) {
@@ -425,7 +433,7 @@
          phrase they can act on, in their own language, or the token as a last
          resort. */
       return '<li data-state="error"><strong>' + esc(s.name) + '</strong> · ' +
-        esc(fmt(L('src_failed', 'did not answer ({s})'), { s: reasonText(s) })) + '</li>';
+        esc(sourceWords(s)) + '</li>';
     });
     /* A source rate-limited on a shared pool is not a source with nothing in it,
        and the reader should know where the results on the page did come from. */
@@ -1313,8 +1321,7 @@
            answered" alone reads as if that were the whole picture. */
         var failed = sources.filter(function (s) { return s.status !== 'ok'; });
         var failures = failed.map(function (s) {
-          return s.name + ' ' + fmt(L('src_failed', 'did not answer ({s})'),
-            { s: reasonText(s) });
+          return s.name + ' ' + sourceWords(s);
         }).join(' · ');
         var usableCount = papers.filter(usable).length;
         var statusMsg = fmt(L('results', '{n} records'), { n: papers.length }) + ' · ' +
