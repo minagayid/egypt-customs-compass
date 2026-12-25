@@ -240,6 +240,23 @@ with ZipFile(argv[1]) as bundle:
         must(not any(s in "/" + p for s in BEACON_NEVER),
              "the analytics beacon is on a page that must never carry it: " + p)
 
+    # Google's sign-in script is the one external script besides the beacon, and it is allowed
+    # in exactly one place: the loader inside account.js, which fetches it only when the
+    # deployment reports a working client id. It is never written into a page, so the rule that
+    # catches a stray script tag is the origin check above; this one pins the loader, because an
+    # allowance that can appear anywhere is the same as no rule at all.
+    gis = "https://accounts.google.com/gsi/client"
+    written = [p for p in html_pages if gis in read(p)]
+    must(not written,
+         "the Google sign-in script belongs in account.js, not in a page: %s" % (written[:3],))
+    must(gis in read("site/account.js"),
+         "account.js is the one place that loads Google's sign-in script, and it no longer does")
+    for p in html_pages:
+        if p.endswith(("/account/index.html", "/account/signup/index.html")):
+            body = read(p)
+            must('id="acc-google" hidden' in body,
+                 "the Google slot on %s must ship hidden; a visible slot is a button that may not work" % p)
+
     # No page frames another origin: the demo runs in the page.
     must(all(not Page(read(p)).frames for p in html_pages), "Found an iframe")
 

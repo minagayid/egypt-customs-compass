@@ -31,8 +31,9 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| ea7f6f8 | homz | 71fe4df75c8c | 0059-homz-dental-spreading-trismus.patch | homzdoctor: a swollen jaw with a mouth that will not open is an emergency |
-| 44e5a1a | homz | 13631350038b | 0058-homz-medicine-name-match.patch | homzdoctor: a nearest drug name is a nearest name, not a match |
+| 907eb1f | atlas | 63cda7a3e2b1 | atlas-google-signin-63cda7a3.patch | Google sign-in: a credential becomes a session, and an existing account can be linked to it |
+| 930175f | homz | 71fe4df75c8c | 0059-homz-dental-spreading-trismus.patch | homzdoctor: a swollen jaw with a mouth that will not open is an emergency |
+| 068180f | homz | 13631350038b | 0058-homz-medicine-name-match.patch | homzdoctor: a nearest drug name is a nearest name, not a match |
 | 0835760 | homz | 7adc388589bf | 0055-homz-response-shape.patch | homzdoctor: a response is validated before the page reads a field |
 | fa42024 | homz | de9d2214c5fc | 0054-homz-locale-refusals.patch | homzdoctor: a refusal reaches the reader in their own language, not the server's English |
 | 61ac2e2 | atlas | be69b130d7b0 | atlas-header-state-76dea07b.patch | The header follows the sign-in state, and a race cannot leave it pointing at a sign-up page |

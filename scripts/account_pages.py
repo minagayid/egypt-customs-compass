@@ -37,6 +37,12 @@ COPY = {
     'separate': 'Signing in here signs you in to this site only. The other Atlas sites have their own.',
     'fine': 'Use the same account details on each project the Atlas owner has enabled for you.',
     'err_generic': 'That did not work. Check the details and try again.',
+    'unavailable': 'The service is not available right now, and nothing you typed was lost.',
+    'or_google': 'or use your email',
+    'connect_yes': 'Link it',
+    'connect_no': 'Cancel',
+    'connect_ask': 'Link {email} to this account ({account})?',
+    'connect_done': 'Google is connected: {email}. You can sign in with it from now on.',
     'err_password': 'Use at least 10 characters for the password.',
     'err_email': 'Enter an email address.',
     'no_accounts': 'No accounts have been created on this site yet. Accounts are opened by the site owner: ask the person who sent you this link.',
@@ -76,6 +82,12 @@ COPY = {
     'separate': 'تسجيل الدخول هنا بيفتح الموقع ده بس. باقي مواقع Atlas ليها حساباتها لوحدها.',
     'fine': 'استخدم نفس بيانات الحساب في كل مشروع صاحب أطلس فعّل لك الدخول عليه.',
     'err_generic': 'مش اشتغل. راجع البيانات وجرّب تاني.',
+    'unavailable': 'الخدمة مش متاحة دلوقتي، وكل اللي كتبته لسه موجود.',
+    'or_google': 'أو بالإيميل',
+    'connect_yes': 'اربطه',
+    'connect_no': 'إلغاء',
+    'connect_ask': 'تربط {email} بالحساب ده ({account})؟',
+    'connect_done': 'تم ربط جوجل: {email}. تقدر تدخل بيه من دلوقتي.',
     'err_password': 'الباسورد ١٠ حروف على الأقل.',
     'err_email': 'اكتب إيميل.',
     'no_accounts': 'مفيش حسابات على الموقع ده لسه. الحسابات بيفتحها صاحب الموقع: اسأل اللي بعتلك اللينك ده.',
@@ -123,7 +135,7 @@ def account_body(lang, key, name, path):
     back = ('/ar' if code == 'ar' else '') + path.removesuffix('account/')
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
-        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go')},
+        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done')},
     }, ensure_ascii=False), quote=True)
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">
@@ -146,6 +158,10 @@ def account_body(lang, key, name, path):
         <button type="button" role="tab" id="acc-tab-up" aria-selected="false" aria-controls="acc-up" data-tab="up" hidden>{c['up_h']}</button>
       </div>
       <p class="acc-alert" id="acc-noaccounts" role="status" hidden></p>
+      <div class="acc-google" id="acc-google" hidden>
+        <div id="acc-google-button"></div>
+        <p class="acc-or">{c['or_google']}</p>
+      </div>
       <p class="acc-alert" id="acc-error" role="alert" hidden></p>
       <form id="acc-in" method="post" novalidate data-tenant="{key}">
         <div class="field"><label for="in-email">{c['in_email']}</label><input id="in-email" name="email" type="email" autocomplete="username" inputmode="email" required></div>

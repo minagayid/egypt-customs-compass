@@ -23,9 +23,13 @@ export async function onRequestPost({ request, env }) {
     const email = normaliseEmail(body.email);
     const password = String(body.password || '');
     const user = await findUserByEmail(env, email);
-    const hash = await hashPassword(password, user ? user.salt : DUMMY_SALT, (user && user.iterations) || ITERATIONS);
+    /* An account created through Google has no password at all. It must not be signable with
+       one, and it must not be faster to fail than an account that has a password: the dummy
+       salt keeps the cost the same, and the answer stays the one sentence either way. */
+    const hasPassword = Boolean(user && user.salt && user.hash);
+    const hash = await hashPassword(password, hasPassword ? user.salt : DUMMY_SALT, (user && user.iterations) || ITERATIONS);
     const membership = user ? await getMembership(env, tenant.id, user.id) : null;
-    if (!user || !timingSafeEqualHex(hash, user.hash) || !membership) {
+    if (!hasPassword || !timingSafeEqualHex(hash, user.hash) || !membership) {
       return fail(401, 'bad_credentials', 'That email and password do not match an account.');
     }
     return new Response(JSON.stringify({

@@ -103,6 +103,10 @@ export function guard(error) {
 }
 
 export const userKey = (id) => 'user:' + id;
+/* A Google identity is not a name and not an address: it is the provider's own stable id for
+ * the person. The key names the provider and the project, so the same Google account on
+ * another Firebase project is a different identity rather than a silent match. */
+export const providerKey = (provider, projectId, subject) => `idp:${provider}:${projectId}:${subject}`;
 export const emailKey = (hash) => 'email:' + hash;
 export const memberKey = (tenant, userId) => `member:${tenant}:${userId}`;
 export const sessionKey = (tenant, sid) => `session:${tenant}:${sid}`;
@@ -132,6 +136,40 @@ export async function putUser(env, user) {
   await kv.put(userKey(user.id), JSON.stringify(user));
   await kv.put(emailKey(await sha256Hex(user.email)), user.id);
   return user;
+}
+
+/* ------------------------------------------------------------- google config */
+
+/* One place that says which variables hold the Google sign-in configuration, so the page and
+ * the route cannot disagree. The site-specific names are the ones the Pages project already
+ * carries for Firebase; the generic names are an override for a deployment that has not got
+ * them yet. Two copies of a project id is how one of them goes stale, so the specific name
+ * wins and the generic one is only a fallback. */
+export function googleConfig(env, tenantId) {
+  const suffix = String(tenantId || '').toUpperCase();
+  const pick = (...names) => names
+    .map(name => String((env && env[name]) || '').trim())
+    .find(Boolean) || '';
+  return {
+    clientId: pick('ATLAS_GOOGLE_CLIENT_ID', 'ATLAS_PROD_GOOGLE_CLIENT_ID_' + suffix),
+    projectId: pick('ATLAS_GOOGLE_FIREBASE_PROJECT', 'ATLAS_PROD_FIREBASE_PROJECT_ID_' + suffix,
+      'ATLAS_PROD_FIREBASE_PROJECT_ID'),
+    webApiKey: pick('ATLAS_GOOGLE_FIREBASE_KEY', 'ATLAS_PROD_FIREBASE_WEB_API_KEY_' + suffix,
+      'ATLAS_PROD_FIREBASE_WEB_API_KEY'),
+  };
+}
+
+/* --------------------------------------------------------- provider links */
+
+export async function findUserByProvider(env, provider, projectId, subject) {
+  const id = await getKV(env).get(providerKey(provider, projectId, String(subject || '')));
+  if (!id) return null;
+  const raw = await getKV(env).get(userKey(id));
+  return raw ? JSON.parse(raw) : null;
+}
+
+export async function linkProvider(env, provider, projectId, subject, userId) {
+  await getKV(env).put(providerKey(provider, projectId, String(subject)), userId);
 }
 
 /* ------------------------------------------------------------ membership */

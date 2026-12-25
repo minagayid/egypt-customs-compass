@@ -156,14 +156,19 @@
     var button = this.querySelector('button[type=submit]');
     if (button.disabled) return;
     button.disabled = true; button.textContent = S.working || 'Working...';
+    var rejected = false;
     try {
       var result = await post('/api/auth/signin', { tenant: tenant, email: email, password: password });
       if (result.ok) return after();
+      rejected = result.status === 401;
       say(result.data.error === 'no_accounts' ? S.no_accounts : (result.data.message || S.err_generic));
     } catch (e) {
-      say(S.err_generic);
+      // A service failure says nothing was lost, so nothing is: the field keeps what was typed.
+      say(S.unavailable || S.err_generic);
     } finally {
-      $('in-pass').value = '';
+      // Only a wrong password clears the field. Any other failure leaves the form as it was,
+      // because the sentence beside it promises exactly that.
+      if (rejected) $('in-pass').value = '';
       button.disabled = false; button.textContent = S.in_go;
     }
   });
@@ -196,6 +201,93 @@
     }
   });
 
+  /* Google sign-in.
+   *
+   * The slot is in the page and stays hidden. Google's own script is fetched only when the
+   * deployment reports a working configuration, so a missing client id leaves no button at
+   * all rather than a button that fails when pressed. Google renders the button itself, which
+   * is also the only way to show its mark within its own rules. */
+  async function sendGoogle(credential) {
+    if (!credential) return say(S.err_generic);
+    say('');
+    var slot = $('acc-google');
+    if (slot) slot.setAttribute('aria-busy', 'true');
+    try {
+      var result = await post('/api/auth/google', { tenant: tenant, credential: credential });
+      if (result.ok) return after();
+      say(result.data.message || S.err_generic);
+    } catch (e) {
+      say(S.unavailable || S.err_generic);
+    } finally {
+      if (slot) slot.removeAttribute('aria-busy');
+    }
+  }
+
+  // One loader for Google's script, so the page never fetches it twice and never loads it
+  // when the deployment has no working configuration.
+  var googleLoading = null;
+  function loadGoogle() {
+    if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve(window.google);
+    if (googleLoading) return googleLoading;
+    googleLoading = new Promise(function (resolve) {
+      var script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = function () { resolve(window.google || null); };
+      script.onerror = function () { resolve(null); };
+      document.head.appendChild(script);
+    });
+    return googleLoading;
+  }
+
+  function setupInfo() {
+    return fetch('/api/auth/setup?tenant=' + encodeURIComponent(tenant), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  /* The Google credential is a signed token. Its payload is read here for one purpose only:
+   * to show the person which address is about to be connected before it is. It is never the
+   * basis of a decision - the server verifies the token itself and refuses on its own. */
+  function emailInCredential(credential) {
+    try {
+      var part = String(credential).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      var claim = JSON.parse(decodeURIComponent(escape(atob(part + '==='.slice((part.length + 3) % 4)))));
+      return typeof claim.email === 'string' ? claim.email : '';
+    } catch (e) { return ''; }
+  }
+
+  (function googleButton() {
+    var slot = $('acc-google');
+    if (!slot || currentSession || resetToken) return;
+    setupInfo()
+      .then(function (data) {
+        if (!data || data.google !== true || !data.google_client_id) return;
+        var script = document.createElement('script');
+        script.onload = function () {
+          if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+          window.google.accounts.id.initialize({
+            client_id: data.google_client_id,
+            ux_mode: 'popup',
+            auto_select: false,
+            callback: function (response) { sendGoogle(response && response.credential); },
+          });
+          var host = $('acc-google-button');
+          if (!host) return;
+          window.google.accounts.id.renderButton(host, {
+            type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
+            shape: 'rectangular', logo_alignment: 'left',
+            locale: cfg.lang === 'ar' ? 'ar' : 'en',
+            width: 320,
+          });
+          slot.hidden = false;
+        };
+        document.head.appendChild(script);
+      })
+      .catch(function () {});
+  })();
+
   // Show the current project's session without touching other projects or the reset form.
   if (tenant && !resetToken) {
     var suffix = '?tenant=' + encodeURIComponent(tenant);
@@ -204,6 +296,8 @@
       .then(function (data) {
         if (!data || !data.signed_in) return;
         currentSession = true;
+        // The confirmation names the account it is about; that name is this page's own answer.
+        cfg.email = data.email || '';
         var card = $('acc-signin-card');
         if (!card) return;
         var formIn = $('acc-in');
@@ -223,6 +317,89 @@
         formIn.hidden = true;
         formUp.hidden = true;
         if (tabs) tabs.hidden = true;
+        /* Connecting a Google account. It lives only in the signed-in state, it shows the
+         * Google address and this account's address before anything is written, and the
+         * server refuses the same three things the sign-in route refuses. */
+        var connect = document.createElement('div');
+        connect.className = 'acc-connect';
+        connect.hidden = true;
+        var connectHost = document.createElement('div');
+        connectHost.id = 'acc-connect-google';
+        var confirm = document.createElement('div');
+        confirm.className = 'acc-confirm';
+        confirm.hidden = true;
+        var ask = document.createElement('p');
+        ask.className = 'acc-ask';
+        var yes = document.createElement('button');
+        yes.type = 'button'; yes.className = 'btn'; yes.textContent = S.connect_yes || 'Link it';
+        var no = document.createElement('button');
+        no.type = 'button'; no.className = 'acc-link-btn'; no.textContent = S.connect_no || 'Cancel';
+        var done = document.createElement('p');
+        done.className = 'acc-fine'; done.hidden = true;
+        confirm.appendChild(ask); confirm.appendChild(yes); confirm.appendChild(no); confirm.appendChild(done);
+        connect.appendChild(connectHost); connect.appendChild(confirm);
+        card.insertBefore(connect, formIn);
+
+        var pendingCredential = null;
+        setupInfo().then(function (data) {
+          if (!data || data.google !== true || !data.google_client_id) return;
+          return loadGoogle().then(function (g) {
+            if (!g || !g.accounts || !g.accounts.id) return;
+            connect.hidden = false;
+            g.accounts.id.initialize({
+              client_id: data.google_client_id,
+              ux_mode: 'popup',
+              auto_select: false,
+              callback: function (response) {
+                var credential = response && response.credential;
+                if (!credential) return;
+                pendingCredential = credential;
+                var shown = emailInCredential(credential);
+                // Rule 2: both addresses, before anything is written.
+                ask.textContent = (S.connect_ask || 'Link {email} to this account?')
+                  .replace('{email}', shown || 'that Google account')
+                  .replace('{account}', cfg.email || 'this account');
+                confirm.hidden = false;
+                connectHost.hidden = true;
+                done.hidden = true;
+              },
+            });
+            g.accounts.id.renderButton(connectHost, {
+              type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with',
+              shape: 'rectangular', logo_alignment: 'left',
+              locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
+            });
+          });
+        }).catch(function () {});
+
+        no.addEventListener('click', function () {
+          pendingCredential = null;
+          confirm.hidden = true;
+          connectHost.hidden = false;
+        });
+        yes.addEventListener('click', async function () {
+          if (!pendingCredential) return;
+          yes.disabled = true;
+          var was = yes.textContent;
+          yes.textContent = S.working || 'Working...';
+          try {
+            var result = await post('/api/auth/google-link', { tenant: tenant, credential: pendingCredential });
+            if (result.ok) {
+              done.textContent = (S.connect_done || 'Google is connected: {email}.').replace('{email}', result.data.google_email || '');
+              done.hidden = false;
+              ask.hidden = true;
+              yes.hidden = true; no.hidden = true;
+              connectHost.hidden = true;
+            } else {
+              ask.textContent = result.data.message || S.err_generic;
+            }
+          } catch (e) {
+            ask.textContent = S.unavailable || S.err_generic;
+          } finally {
+            yes.disabled = false; yes.textContent = was;
+          }
+        });
+
         signout.addEventListener('click', async function () {
           if (signout.disabled) return;
           signout.disabled = true;
