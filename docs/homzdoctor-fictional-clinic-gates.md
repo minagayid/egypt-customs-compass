@@ -34,3 +34,11 @@ either the public or test environment with patient data.
   per-case transactional grants/revocation, consent, data-minimized logging and
   audit, deletion and tested approval controls. The present fixture lane does
   not satisfy any of those by itself.
+
+## Gate: the free model allowance (added 25 December 2026)
+
+| gate | what it requires | where it is stated |
+| --- | --- | --- |
+| H-FREE-01 | The free Workers AI allowance is a hard product limit: 10,000 neurons a day, shared by every project on this account, about 55 model calls or about 28 complete HomzDoctor cases. Nothing may promise a visitor a model reading without saying what happens when it is gone. | `docs/homzdoctor-free-model-ceiling.md` |
+| H-FREE-02 | When the allowance is exhausted the warning-pattern screen still runs and still decides; the case keeps that level; the page says the detailed reading is queued or did not run, in both languages; no error code and no invented reading reaches the visitor. | `docs/homzdoctor-free-model-ceiling.md`, `functions/api/homz/model.mjs` (`failureBody`), `atlas-homz/homzdoctor/render.js` (`assessmentQueued`) |
+| H-FREE-03 | A measurement or a demo may not spend the allowance a visitor needs: the measurement route calls the free binding with an allowlist and a daily cap, and never the provider key. | `functions/api/homz/measure.js` |
