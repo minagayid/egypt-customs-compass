@@ -36,3 +36,13 @@ test('approval is closed in words, not hidden', () => {
   assert.match(html, /id="hd-approve-why"[^>]*>[^<]*Approval is not open/,
     'the reason itself has to be on the page');
 });
+
+test('the approve button explains itself without calling the site a pilot', () => {
+  for (const file of ['../atlas-homz/homzdoctor/clinic/index.html',
+                      '../atlas-homz/ar/homzdoctor/clinic/index.html']) {
+    const html = readFileSync(new URL(file, import.meta.url), 'utf8');
+    const why = html.match(/id="hd-approve-why"[^>]*>([^<]*)</);
+    assert.ok(why, `${file}: the reason is gone`);
+    assert.doesNotMatch(why[1], /pilot|trial|تجريب|بايلوت/i, `${file}: the reason still frames the site as a trial`);
+  }
+});

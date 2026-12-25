@@ -79,3 +79,16 @@ test('the sign-in carries the name it learned into the queue load', () => {
   const submit = JS.slice(JS.indexOf("$('hd-signin-form').addEventListener"), JS.indexOf("$('hd-setup-form').addEventListener"));
   assert.match(submit, /loadQueue\(\(result\.data && result\.data\.name\) \|\| null\)/);
 });
+
+test('the closed surface is not described as a pilot, in either language', () => {
+  /* Mina's rule, 25 December: the projects are in production, so a page that calls itself a
+     pilot or a trial is a defect rather than a label. What stays is a page that genuinely holds
+     nothing saying exactly that. This surface holds nothing, and says so without the frame. */
+  for (const lang of ['en', 'ar']) {
+    const copy = closedCopy(lang);
+    assert.doesNotMatch(copy, /pilot|trial|تجريب|بايلوت/i, `${lang}: still framed as a pilot`);
+    assert.match(copy, /open the case page|افتح صفحة الحالة/, `${lang}: no way on for the person`);
+  }
+  assert.match(closedCopy('en'), /The review surface is closed here\./);
+  assert.match(closedCopy('ar'), /سطح المراجعة مقفول هنا/);
+});

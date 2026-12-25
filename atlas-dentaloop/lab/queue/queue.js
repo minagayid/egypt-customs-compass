@@ -60,8 +60,15 @@
 
   // Four states and no fifth: a lab distinguishes open work, its own demos, cases filed by
   // mistake, and finished ones. The state lives in the URL, so a queue can be linked to.
+  //
+  // The filters belong to the lab, not to the page. They are drawn only once a queue has opened
+  // with a link that works: a stranger who has no link was being shown Demo, Junk and Archived
+  // over an empty page, which offers a filing system to someone who cannot see a single case.
   var stateNow = params.get('state') || 'open';
-  (function tabs() {
+  var tabsDrawn = false;
+  function drawTabs() {
+    if (tabsDrawn) return;
+    tabsDrawn = true;
     var row = document.createElement('div');
     row.className = 'q-tabs';
     [['open', 'st_open'], ['demo', 'st_demo'], ['junk', 'st_junk'], ['archived', 'st_archived']].forEach(function (pair) {
@@ -78,7 +85,7 @@
     });
     var host = document.getElementById('q-cases');
     if (host && host.parentNode) host.parentNode.insertBefore(row, host);
-  })();
+  }
 
 
   function api(method, path) {
@@ -151,9 +158,19 @@
     api('GET', '/api/dentaloop/case?lab=' + encodeURIComponent(lab) + (params.get('state') ? '&state=' + encodeURIComponent(params.get('state')) : '')).then(function (got) {
       var b = got.body || {};
       if (!b.ok) {
-        /* A lab that names its members opens its queue with a member's own link. The lab-wide
-           link is refused, and the page has to say which link it wants rather than repeating
-           "that link does not open this queue" to someone holding the only link they were given. */
+        /* Two different people reach this branch and they need different sentences.
+           Someone with no link at all has done nothing wrong and is not looking at an error:
+           the page explains what the queue is opened with, in the same neutral tone as the rest
+           of it, and shows no filters. Someone who did bring a link that was refused is told
+           that, in the error tone, because something they hold did not work.
+           A lab that names its members opens its queue with a member's own link, so the lab-wide
+           link gets its own sentence rather than "that link does not open this queue". */
+        var refused = b.code === 'bad_token' || b.code === 'member_token_required';
+        if (!token && !refused) {
+          $('q-status').textContent = t.linknote;
+          $('q-status').className = 'q-meta';
+          return;
+        }
         $('q-status').textContent = b.code === 'member_token_required' ? t.member
           : (b.code === 'bad_token' || b.code === 'need_token' ? t.bad : (b.message || t.bad));
         $('q-status').className = 'q-bad';
@@ -165,6 +182,7 @@
         note.hidden = false;
       }
       $('q-foot').textContent = t.foot + ' ' + t.linknote;
+      drawTabs();
       render(b);
       // A case recorded a moment ago reaches the store first and the list a little later, so
       // an empty queue looks again twice before it settles.

@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| d865f91 | atlas | f3e5354c73 | atlas-account-connect-and-refusal-e578a665.patch | accounts: the connect card is shown, and a refusal is a door rather than a dead end |
+| 8ce7d50 | dentaloop | 21a6c9ebfb | dentaloop-queue-public.patch-2bb2c5b4.gz | dentaloop: the queue stops accusing a visitor of something they have not done |
+| a79ee64 | atlas | f3e5354c73 | atlas-account-connect-and-refusal-e578a665.patch | accounts: the connect card is shown, and a refusal is a door rather than a dead end |
 | feb7e9c | atlas | b0d68a52d8 | auth-floor-twelve.patch-48915df4.gz | accounts: the server's password floor is twelve, and the reset message reads the constant |
 | 25faf81 | atlas | 54aab069db | atlas-one-file.patch-f7cee2e6.gz | dentaloop and accounts: titles per locale, both purpose lines, twelve characters on every screen, and a sitemap that stops advertising pages that are off |
 | 4090bf7 | atlas | 0b3a55a98d | atlas-google-redirect-and-link-f887a852.patch | accounts: a Google sign-in that survives a blocked popup, and a link a person has to agree to |
