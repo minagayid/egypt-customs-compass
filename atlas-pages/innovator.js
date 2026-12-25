@@ -305,6 +305,7 @@
   }
   function paintSelection() {
     if (window.atlasInnovatorMode) window.atlasInnovatorMode();
+    if (typeof paintCcCost === 'function') paintCcCost();
     var n = pickedIds().length;
     if (selBar) selBar.hidden = n === 0;
     if (selCount) selCount.textContent = fmt(L('sel_count', '{n} selected'), { n: n });
@@ -1839,6 +1840,29 @@
   ccCapacityNote.id = 'cc-capacity';
   ccCapacityNote.hidden = true;
   if (ccRun && ccRun.parentNode) ccRun.parentNode.insertBefore(ccCapacityNote, ccRun);
+  /* Register #88, and the QA lane's walk that reopened it: the Combine press spends model
+     capacity and, before this line, nothing on the page said so. The line says three
+     things - what is sent, what it costs, and what happens when the free allowance is
+     spent - and it says plainly that the page cannot read how much of the allowance is
+     left, because it cannot: the counters live in the provider's analytics, not here. A
+     line that invented a number would be worse than the silence it replaces. */
+  var ccCostNote = document.createElement('p');
+  ccCostNote.className = 'sub';
+  ccCostNote.id = 'cc-cost';
+  ccCostNote.hidden = true;
+  if (ccRun && ccRun.parentNode) ccRun.parentNode.insertBefore(ccCostNote, ccRun);
+  function paintCcCost() {
+    if (!ccCostNote) return;
+    var picked = studioSelection().items;
+    if (!picked.length) { ccCostNote.hidden = true; ccCostNote.textContent = ''; return; }
+    var chars = 0;
+    picked.forEach(function (it) { chars += String(it.text || it.abstract || '').length; });
+    ccCostNote.hidden = false;
+    ccCostNote.textContent = fmt(L('cc_cost',
+      'Pressing this sends {n} records and {chars} characters to one model, which writes three to five concepts in a single call. That call comes out of this site’s free model allowance, which is shared and resets once a day at 02:00 Cairo. This page cannot read how much of it is left. If it is spent, the answer says so and nothing is written.'),
+      { n: picked.length, chars: chars });
+  }
+
   function paintCcCapacity() {
     if (!ccCapacityNote) return;
     ccCapacityNote.hidden = !ccCapacityAt;

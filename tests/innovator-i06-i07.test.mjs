@@ -124,3 +124,20 @@ test('the route carries the reader\'s date range into a DOI lookup', () => {
   assert.ok(route.includes('doiLookupParams('), 'the route no longer carries the range');
   assert.ok(!/from: '', to: ''/.test(route), 'the route still blanks the date range on a DOI lookup');
 });
+
+test('#88: the line above Combine says what is sent, what it costs, and what is unknown', () => {
+  /* The QA lane walked b80a8287 and found the panel holding only "What the model read" and
+     the button: the press spends model capacity and nothing said so before it happened.
+     The line must be on the page before the press, it must name the cost, and because the
+     page cannot read the provider's counters it must say that rather than invent a number. */
+  const page = readFileSync(new URL('../atlas-pages/innovator.js', import.meta.url), 'utf8');
+  assert.match(page, /id = 'cc-cost'/, 'there is no cost line');
+  assert.match(page, /insertBefore\(ccCostNote, ccRun\)/, 'the cost line is not above the Combine button');
+  assert.match(page, /cannot read how much of it is left/, 'the line does not say what it cannot know');
+  assert.match(page, /L\('cc_cost'/, 'the line is not translated');
+  const dicts = ['../scripts/build-atlas-pages.py', '../scripts/atlas_de.py', '../scripts/atlas_es.py',
+    '../scripts/atlas_fr.py', '../scripts/atlas_hi.py', '../scripts/atlas_ru.py', '../scripts/atlas_zh.py'];
+  for (const rel of dicts) {
+    assert.ok(readFileSync(new URL(rel, import.meta.url), 'utf8').includes('cc_cost='), rel + ' has no cost line');
+  }
+});
