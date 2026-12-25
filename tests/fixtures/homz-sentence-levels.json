@@ -1,5 +1,5 @@
 {
- "count": 1688,
+ "count": 1691,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -203,6 +203,7 @@
   "a choice that is not offered is refused, and a stranger cannot answer": "routine",
   "a clinic in another country was offered": "routine",
   "a clinician reads a case they are assigned, and nothing else": "routine",
+  "a clinician session wrote to a case it does not hold": "routine",
   "a clinician the grant list does not know gets no case, token or not": "routine",
   "a closed queue draws no counts and says the line, in the place that person reads first": "routine",
   "a closed release falls through to the error line": "routine",
@@ -750,6 +751,7 @@
   "opening the list is a decision, not the default": "routine",
   "ordering never drops or renames a condition": "routine",
   "over the 46-case bilingual set, refusal is the rare outcome and misreads are all caught": "routine",
+  "overwritten by another doctor": "routine",
   "pain on swallowing is still not difficulty swallowing": "routine",
   "photographs are deleted even when the case record cannot be read": "routine",
   "pilot network route contract blocks clinical assessment, prescription, intake and credential enrollment": "routine",
@@ -1180,6 +1182,7 @@
   "the revision is not bumped, so a concurrent edit is not confused": "routine",
   "the route answers the same refusal until the deployment declares the release": "routine",
   "the route drops the pharmacy and the numeric name and ranks the hospital first": "routine",
+  "the route refused the right doctor too": "routine",
   "the row shows the date, the words and the status in both languages": "routine",
   "the rows are listed beside the picture": "routine",
   "the rule asks for plain words, in both directions": "routine",
