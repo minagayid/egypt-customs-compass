@@ -1527,6 +1527,23 @@
      their own file per chapter, and this fetches it only when a reader asks for it, for the one
      line on the card. Nothing is dropped from the store; it is only not downloaded until it is
      wanted. A failure says so and leaves the ordinary rate standing. */
+  /* The headline above the card is painted from the engine's own sentence, which knows
+     nothing about the agreement the reader named, so a reader saw the agreement rate in the
+     card and the ordinary rate in the headline: two numbers for one question. The headline
+     is built from the same row the card shows, so the page answers once. */
+  function paintHeadline(rowsForLine, code) {
+    var headEl = document.getElementById('cc-a-headline');
+    if (!headEl) return;
+    var duty = (rowsForLine || []).filter(function (r) {
+      return r.national_code === code && r.component === 'duty';
+    })[0];
+    if (!duty) return;
+    var scope = String(duty.origin_scope || '');
+    var under = scope && scope !== 'general-tariff' && scope !== 'most-favoured-nation'
+      ? ' under ' + scope : '';
+    headEl.textContent = 'Line ' + code + ': ' + componentText(duty) + ' ' + rateText(duty) + under + '.';
+  }
+
   function paintPreferences(row, store, lineRows) {
     var box = document.getElementById('cc-pref');
     var button = document.getElementById('cc-pref-load');
@@ -1621,6 +1638,7 @@
         /* The card is drawn in the page from the chapter, so the ordinary rate is put
            back the same way: the same rows, the line's own regime. */
         paintComponents(lineRows, row.national_code, row.regime);
+        paintHeadline(lineRows, row.national_code);
         return;
       }
       var entry = byAgreement[picker.value];
@@ -1660,6 +1678,7 @@
              changed nothing because the card has no idea what an agreement is; asking the
              route drew a second answer somewhere else on the page. */
           paintComponents(lineRows.concat(hits), row.national_code, 'preferential');
+          paintHeadline(hits, row.national_code);
         })
         .catch(function () {
           if (asked !== marketGen) return;
