@@ -36,8 +36,10 @@ export default [
     },
   },
   {
-    /* The two page scripts that are modules. */
-    files: ['atlas-pages/anatomy-gallery.js', 'atlas-pages/anatomy-library.js'],
+    /* The page scripts that are modules: the two gallery scripts, the OBJ reader they and
+       ProCAD share, and procad.js, which imports it. */
+    files: ['atlas-pages/anatomy-gallery.js', 'atlas-pages/anatomy-library.js',
+            'atlas-pages/mesh-obj.js', 'atlas-pages/procad.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: BROWSER },
     rules: {
       'no-undef': 'error',
