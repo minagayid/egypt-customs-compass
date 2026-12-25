@@ -914,9 +914,19 @@
     /* What each register did on this search travels with the file: an export that says
        "no records" without saying which registers answered is a file a reader cannot tell
        from one where a register was silent. */
+    /* Two shapes reach this line: the publication search sends {name, status, count,
+       returned}, the patent panel sends {source, ok, count, state}. Reading only the second
+       printed "undefined: did not answer" once per register, which is a placeholder in an
+       exported file and worse than no line at all. */
     var srcLine = ((typeof sources !== 'undefined' && sources) || []).map(function (s) {
-      return s.source + ': ' + (s.ok ? (s.count || 0) + ' ' + L('records', 'records') : L('src_no_answer', 'did not answer'));
-    }).join(' · ');
+      var name = s.name || s.source || '';
+      if (!name) return '';
+      var ok = s.status ? s.status === 'ok' : s.ok === true;
+      var count = (s.count == null) ? null : s.count;
+      return name + ': ' + (ok
+        ? (count == null ? L('src_answered', 'answered') : count + ' ' + L('records', 'records'))
+        : L('src_no_answer', 'did not answer'));
+    }).filter(Boolean).join(' · ');
     var out = [head, '', srcLine ? L('src_line', 'Registers on this search') + ': ' + srcLine : '',
       body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
       'Records can come from Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar or Europe PMC. This dossier is not a comprehensive patent search.'].filter(function (x, i) { return i !== 2 || x; });
