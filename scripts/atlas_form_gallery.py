@@ -118,6 +118,10 @@ def library_panel(lang, default_region=''):
     # The sample gallery above used to serve Commons and mirror copies under CC BY-SA 2.1 JP;
     # on 25 December those seven samples were rebuilt from this library's own CC BY 4.0 meshes,
     # so every mesh on the page now carries the same licence and the same attribution.
+    # A grep for "CC BY-SA" on this page still finds one hit, and it is meant to be there: it is
+    # the terms sentence below, which says the older BodyParts3D header text is superseded. It is
+    # a statement about the licence, not a licence claim over any file served here - every mesh on
+    # this page is CC BY 4.0 and its button's credit is derived from that mesh's own header.
     credit = ('BodyParts3D, © The Database Center for Life Science licensed under '
               'CC Attribution 4.0 International. Coccyx mesh: Oregon State University | '
               'Ecampus, CC BY 4.0.')

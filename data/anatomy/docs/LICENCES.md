@@ -47,6 +47,17 @@
 - **Structures in this library from it**: the parametric record of every one of the
   28 teeth, the landmarks, the reference planes, and the tooth meshes' conversion to B3D1.
 
+## Reading the pages for licence strings
+
+A grep for `CC BY-SA` over `/dentaloop/anatomy/` in any of the eight locales finds exactly one
+hit, and it should be there: it is the terms sentence on the library card, "Older BodyParts3D
+files whose header says CC BY-SA 2.1 Japan are superseded by the licensor's own notice of
+26 November 2026". That is a statement about the licence, not a licence claim over a file.
+Every mesh the page serves is CC BY 4.0, and each gallery button's `data-credit-text` is
+derived at build time from the first header line of the `.obj` its `data-mesh` names, so a
+credit cannot drift from the file it describes. If you are auditing this page: check the
+`data-credit-text` against the `.obj` header, not the presence of the string.
+
 ## Sources examined and not used
 
 | Source | Licence | Why it is not here |
