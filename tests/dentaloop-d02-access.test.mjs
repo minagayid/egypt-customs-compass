@@ -306,3 +306,14 @@ test('labFor answers for a member token, a lab link, and neither', async () => {
   const asNobody = await labFor({ tenant: 'dentaloop', secret: 'nope-0123456789abcdef' }, lab);
   assert.equal(asNobody.ok, false);
 });
+
+test('the queue page says what a member link is, in all eight languages', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../atlas-dentaloop/lab/queue/queue.js', import.meta.url), 'utf8');
+  // One string per language for the refusal a member-token lab produces, and one for who opened it.
+  const member = src.match(/member: '/g) || [];
+  const openedby = src.match(/openedby: '/g) || [];
+  assert.equal(member.length, 8, 'the member-link refusal is not in eight languages');
+  assert.equal(openedby.length, 8, 'the "opened by" line is not in eight languages');
+  assert.match(src, /member_token_required' \? t\.member/, 'the page does not use the member string for that refusal');
+});
