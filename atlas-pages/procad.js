@@ -2,6 +2,8 @@
 /* ProCAD: a crown mesh you can rotate, measure, slice and take measurements
    out of. Everything is computed in the page from the triangles themselves;
    STL has no unit metadata; this inspector treats file units as millimetres. */
+import {readOBJ} from './mesh-obj.js';
+
 (function () {
   var t = window.atlasI18n() || {};
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
@@ -826,21 +828,12 @@
     return dedupe(nums);
   }
   function parseOBJ(text) {
-    var verts = [], faces = [];
-    text.split(/\n/).forEach(function (line) {
-      var s = line.trim();
-      if (s.slice(0, 2) === 'v ') {
-        var p = s.slice(2).trim().split(/\s+/).map(Number);
-        if (p.length >= 3 && p.every(function (n) { return isFinite(n); })) verts.push([p[0], p[1], p[2]]);
-      } else if (s.slice(0, 2) === 'f ') {
-        var idx = s.slice(2).trim().split(/\s+/).map(function (tok) {
-          var n = Number(tok.split('/')[0]);
-          return n < 0 ? verts.length + n : n - 1;
-        }).filter(function (i) { return i >= 0 && i < verts.length; });
-        for (var i = 1; i + 1 < idx.length; i++) faces.push([idx[0], idx[i], idx[i + 1]]);
-      }
-    });
-    return { verts: verts, tris: faces };
+    /* The reader and the policy live in atlas-pages/mesh-obj.js, shared with the anatomy
+     * gallery, so a fix to OBJ reading cannot land on one page and miss the other. The
+     * lenient policy is this page's: a file the visitor has often carries quads or a
+     * stray index, and dropping those beats refusing a mesh they can still read. */
+    var mesh = readOBJ(text, {strict: false});
+    return { verts: mesh.points, tris: mesh.faces };
   }
 
   /* One mesh at a time, and the newest request wins. Every read carries the generation it

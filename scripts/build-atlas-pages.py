@@ -1867,7 +1867,12 @@ def project_page(lang, p):
     # mounted above; site/genopedia.js is the retired atlas-pages widget and is not
     # loaded here, because two copies of the same functions is how a fix lands in
     # the copy that is not served.
-    page_script = '' if p['key'] == 'genopedia' else f'<script src="/site/{p["js"]}?v={V}" defer></script>'
+    # procad.js is an ES module, because it imports the OBJ reader it shares with the anatomy
+    # gallery (atlas-pages/mesh-obj.js): a fix to mesh reading lands on both pages or neither.
+    # A module is deferred already, so the page's timing does not change.
+    page_script = '' if p['key'] == 'genopedia' else (
+        f'<script type="module" src="/site/{p["js"]}?v={V}"></script>' if p['key'] == 'procad'
+        else f'<script src="/site/{p["js"]}?v={V}" defer></script>')
     # The customs page states the number and where it comes from, in the About block, so a reader
     # can check it instead of taking it.
     about_bench = (f'<p class="sub" id="cc-benchmark" style="margin-top:12px">{BENCH_NOTE.get(lang, BENCH_NOTE["en"])}</p>'
@@ -2305,7 +2310,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'mesh-obj.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
 
 
 def asset_version(root):

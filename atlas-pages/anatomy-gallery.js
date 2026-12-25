@@ -1,4 +1,6 @@
 /* Atlas Form: reviewed static anatomy only, isolated from user uploads and exports. */
+import {readOBJ} from './mesh-obj.js';
+
 function principalAxes(points) {
   // Covariance of the vertices, then the three directions it varies along most.
   const cov = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
@@ -58,27 +60,9 @@ export function isToothMesh(url) {
 }
 
 export function parseStaticOBJ(raw, options = {}) {
-  if (raw.length > 5_000_000) throw Error('Mesh exceeds viewer limit');
-  const points = [], faces = [];
-  for (const line of raw.split(/\r?\n/)) {
-    const [kind, ...args] = line.trim().split(/\s+/);
-    if (kind === 'v') {
-      const point = args.slice(0, 3).map(Number);
-      if (point.length !== 3 || !point.every(n => Number.isFinite(n) && Math.abs(n) <= 1e6)) throw Error('Invalid mesh vertex');
-      points.push(point);
-      if (points.length > 100_000) throw Error('Mesh exceeds viewer limit');
-    } else if (kind === 'f') {
-      if (args.length !== 3) throw Error('Expected triangulated mesh');
-      const indices = args.map(x => Number(x.split('/')[0]));
-      if (indices.some(i => !Number.isInteger(i) || i < 1 || i > points.length) || new Set(indices).size !== 3) throw Error('Invalid mesh face');
-      faces.push(indices.map(i => i - 1));
-      if (faces.length > 90_000) throw Error('Mesh exceeds viewer limit');
-    }
-  }
-  if (points.length < 4 || faces.length < 4) throw Error('Missing mesh geometry');
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (const pt of points) pt.forEach((x, i) => { lo[i] = Math.min(lo[i], x); hi[i] = Math.max(hi[i], x); });
-  if (lo.some((x, i) => hi[i] <= x)) throw Error('Missing mesh extent');
+  /* The read and the policy that decides what a file may be are shared with ProCAD,
+   * so a fix to OBJ reading lands on both pages; see atlas-pages/mesh-obj.js. */
+  const {points, faces, lo, hi} = readOBJ(raw, {strict: true});
   const center = lo.map((x, i) => (x + hi[i]) / 2);
   const scale = Math.max(...hi.map((x, i) => x - lo[i])) / 1.6;
   let vertices = points.map(pt => pt.map((x, i) => (x - center[i]) / scale));
