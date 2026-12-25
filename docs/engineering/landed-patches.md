@@ -31,6 +31,10 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| a3b3ff1 | auth | 6288cd4b | atlas-role-control-unsaved-v2-on-4bf43b6-3c1e8f40.patch | The role control does not offer a side until a save comes back |
+| 218977a | auth | 6288cd4b | atlas-role-control-unsaved-v2-on-4bf43b6-3c1e8f40.patch | The role control does not offer a side until a save comes back |
+| 4bf43b6 | auth | f6520f71 | atlas-email-verification-rebased-a41f0d92.patch | An unconfirmed address is said to be unconfirmed, and the switch that would send the link exists |
+| b8c4a87 | auth | 907cf3e1 | atlas-sessions-in-d1-d8228837.patch | Sessions and reset tokens live in D1, where a conditional write can say who won |
 | b4611e9 | auth | 2adb817e | /downloads/atlas-delete-audit-fixes-796409dd.patch | Re-land the delete fixes with a base that survives a rebase |
 | 2040d76 | dentaloop | 3f992d3f | /downloads/dentaloop-queue-empty-state.patch-6aa9976c.gz | A lab that opens the queue without a claim link is told what it is looking at |
 | 817c0c4 | clinical-pipeline | b8bb3116 | /downloads/homzdoctor-screened-by-page-language.patch-b85d5f57.gz | Screening follows the page's language, not the words' language |
