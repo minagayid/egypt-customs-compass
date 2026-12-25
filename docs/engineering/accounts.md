@@ -53,7 +53,7 @@ HomzDoctor's clinic role is additive. The clinician page is still granted by the
 (`HOMZ_CLINIC_GRANTS`), and holding the clinic role does not open it: the role records who is
 filing and gives that account its own desk, and the desk says so.
 
-In KV, because each has a lifetime and is never queried: `session:<tenant>:<sid>` (30-day TTL),
+In KV, because each has a lifetime and is never queried: (sessions and reset tokens moved to D1 - see below)
 `event:<tenant>:<iso>:<id>` (400-day TTL), `accreset:<hash>` (30 minutes), the pending Google link
 offer, and `meta:session_key`.
 
@@ -139,6 +139,32 @@ the answer says `swept: true`. The fallback disappears as the old accounts do.
 What still lists, once per request, is the applications' own data: the HomzDoctor case and image
 listings and the DentaLoop queues. Those are reads a page asks for, not account bookkeeping, and
 they are the next thing to move if the allowance gets close again.
+
+## Sessions and reset tokens are rows, because a race is not a corner case
+
+A session and a reset token both need one operation KV cannot do: a conditional write that says
+whether *this* call was the one that changed anything. KV is eventually consistent, so a refresh in
+flight could write `last_seen` over a logout, and two redemptions of one reset link could both read
+an unused token and both succeed.
+
+- `sessions(sid_hash, tenant, user_id, epoch, created_at, last_seen, revoked_at, expires_at)`. The
+  cookie carries the id; the table carries its sha256. The renewal is
+  `UPDATE sessions SET last_seen = ? WHERE sid_hash = ? AND revoked_at IS NULL`, and a row count of
+  zero means the session was revoked while the request was in flight - the request is treated as
+  signed out rather than renewing it. Sign-out is the same shape, and a second sign-out reports
+  false instead of reviving anything.
+- `reset_tokens(token_hash, user_id, email, issued_at, expires_at, used_at)`. Redeeming is
+  `UPDATE ... SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?`: exactly
+  one caller changes a row, and the others are told the link cannot be used. Redeeming also spends
+  every other outstanding link for the account in one statement.
+
+A session issued before this table existed is promoted into it on first use, so the deploy does not
+sign everyone out. The tests that hold this are `tests/auth-session-idle.test.mjs` (a refresh cannot
+bring back a revoked session) and `tests/atlas-auth-atomicity.test.mjs` (two redemptions, one
+winner; replay refused; an expired link reported as expired).
+
+With both in D1, the account code has two KV lists left, and both are fallbacks for accounts that
+predate the migration: the empty-store check and the legacy delete sweep.
 
 ## Password reset
 

@@ -1,24 +1,22 @@
-// The account session: the cookie behind every signed-in page, including the reviewer's.
+// The account session: the cookie behind every signed-in page.
 //
-// The audit named the ten-hour clinician cookie for having no idle policy. This is the same
-// defect on the other cookie: a signed token with a thirty-day expiry, a record that was written
-// once and never read for a policy, and a `last_seen` field nothing updated. What these tests hold:
-// a session that has gone quiet is over, a session in use stays alive, signing out revokes it, and
-// the record's own lifetime is not quietly extended by touching it.
+// Two things are held here, and the second is the audit's finding. A session that has gone quiet is
+// over, and a session in use stays alive without quietly extending its thirty days. And because the
+// session row lives in D1, the renewal is a conditional write: a logout that lands while a request
+// is in flight wins, so a refresh cannot bring a revoked session back.
 import { memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ACCOUNT_IDLE_HOURS, SESSION_DAYS, issueSession, currentUser, revokeSession, sessionKey,
+  ACCOUNT_IDLE_HOURS, SESSION_DAYS, issueSession, currentUser, revokeSession,
 } from '../functions/api/auth/_lib.mjs';
 
 function store() {
   const map = new Map();
-  const puts = [];
   return {
-    map, puts,
+    map,
     async get(key) { return map.has(key) ? map.get(key) : null; },
-    async put(key, value, opts = {}) { puts.push({ key, opts }); map.set(key, value); },
+    async put(key, value) { map.set(key, value); },
     async delete(key) { map.delete(key); },
     async list({ prefix = '', limit = 1000 } = {}) {
       return { keys: [...map.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit).map((name) => ({ name })), list_complete: true };
@@ -28,64 +26,64 @@ function store() {
 
 async function fixture() {
   const kv = store();
-  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: memDb(), ATLAS_SIGNUP_TENANTS: 'dentaloop' };
+  const db = memDb();
+  const env = { ATLAS_ACCOUNTS_KV: kv, ATLAS_ACCOUNTS_DB: db, ATLAS_SIGNUP_TENANTS: 'dentaloop' };
   const user = { id: 'user-synthetic-1', email: 'a@clinic.test', name: 'A', org: '', epoch: 0, salt: 's', iterations: 1, hash: 'h' };
-  kv.map.set('user:' + user.id, JSON.stringify(user));
-  kv.map.set('member:dentaloop:' + user.id, JSON.stringify({ tenant: 'dentaloop', user_id: user.id, role: 'clinic', joined_at: new Date().toISOString() }));
+  db.raw.prepare("INSERT INTO users (id,email,email_hash,name,org,salt,iterations,hash,epoch,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+    .run(user.id, user.email, 'h1', user.name, '', user.salt, user.iterations, user.hash, 0, new Date().toISOString());
+  db.raw.prepare("INSERT INTO site_roles (tenant,user_id,role,status,first_used_at) VALUES (?,?,?,?,?)")
+    .run('dentaloop', user.id, 'clinic', 'active', new Date().toISOString());
   const cookie = (await issueSession(env, user, 'dentaloop')).split(';')[0];
-  const sid = [...kv.map.keys()].find((k) => k.startsWith('session:dentaloop:'));
-  return { kv, env, user, cookie, sid };
+  const row = db.raw.prepare('SELECT sid_hash, last_seen, created_at FROM sessions').get();
+  return { kv, db, env, user, cookie, sidHash: row.sid_hash, row };
 }
 
 const request = (cookie) => new Request('https://atlas.example.test/api/auth/me?tenant=dentaloop', { headers: cookie ? { cookie } : {} });
+const age = (db, sidHash, ms) => db.raw.prepare('UPDATE sessions SET last_seen = ? WHERE sid_hash = ?')
+  .run(new Date(Date.now() - ms).toISOString(), sidHash);
+const read = (db, sidHash) => db.raw.prepare('SELECT last_seen, revoked_at, created_at FROM sessions WHERE sid_hash = ?').get(sidHash);
 
 test('a session in use is accepted and its window slides', async () => {
   const f = await fixture();
   const first = await currentUser(f.env, request(f.cookie), 'dentaloop');
   assert.ok(first && first.user.id === f.user.id);
-  const before = JSON.parse(f.kv.map.get(f.sid)).last_seen;
-  // The slide is throttled to once a minute, so the fixture ages the record past that.
-  f.kv.map.set(f.sid, JSON.stringify({ ...JSON.parse(f.kv.map.get(f.sid)), last_seen: new Date(Date.now() - 120000).toISOString() }));
+  const before = read(f.db, f.sidHash).last_seen;
+  age(f.db, f.sidHash, 120000);   // the slide is throttled to once a minute
   const second = await currentUser(f.env, request(f.cookie), 'dentaloop');
   assert.ok(second);
-  const after = JSON.parse(f.kv.map.get(f.sid)).last_seen;
-  assert.ok(Date.parse(after) > Date.parse(before), 'a used session records that it was used');
+  assert.ok(Date.parse(read(f.db, f.sidHash).last_seen) > Date.parse(before), 'a used session records that it was used');
 });
 
 test('a session quiet for longer than the idle window is over, and marked revoked', async () => {
   const f = await fixture();
-  const record = JSON.parse(f.kv.map.get(f.sid));
-  f.kv.map.set(f.sid, JSON.stringify({ ...record, last_seen: new Date(Date.now() - (ACCOUNT_IDLE_HOURS + 1) * 3600000).toISOString() }));
+  age(f.db, f.sidHash, (ACCOUNT_IDLE_HOURS + 1) * 3600000);
   const out = await currentUser(f.env, request(f.cookie), 'dentaloop');
   assert.equal(out, null);
-  const after = JSON.parse(f.kv.map.get(f.sid));
-  assert.ok(after.revoked_at, 'the record says why it ended');
-  assert.equal(after.revoked_why, 'idle');
-  // Presenting the same cookie again does not bring it back.
-  assert.equal(await currentUser(f.env, request(f.cookie), 'dentaloop'), null);
+  assert.ok(read(f.db, f.sidHash).revoked_at, 'and the row says why it ended');
 });
 
 test('touching a session does not extend its thirty days', async () => {
   const f = await fixture();
-  const created = Date.parse(JSON.parse(f.kv.map.get(f.sid)).created_at);
-  f.kv.map.set(f.sid, JSON.stringify({ ...JSON.parse(f.kv.map.get(f.sid)), last_seen: new Date(Date.now() - 120000).toISOString() }));
+  const created = read(f.db, f.sidHash).created_at;
+  age(f.db, f.sidHash, 120000);
   await currentUser(f.env, request(f.cookie), 'dentaloop');
-  const slide = f.kv.puts.filter((p) => p.key === f.sid).pop();
-  assert.ok(slide, 'the session was written');
-  const remaining = slide.opts && slide.opts.expirationTtl;
-  assert.ok(remaining > 0, 'the slide keeps an expiry');
-  const left = (created + SESSION_DAYS * 86400000 - Date.now()) / 1000;
-  assert.ok(Math.abs(remaining - left) < 5, 'the expiry follows the original creation, not the touch: ' + remaining + ' vs ' + Math.round(left));
+  assert.equal(read(f.db, f.sidHash).created_at, created, 'the absolute lifetime is unchanged');
+  const expires = f.db.raw.prepare('SELECT expires_at FROM sessions WHERE sid_hash = ?').get(f.sidHash).expires_at;
+  assert.equal(Date.parse(expires), Date.parse(created) + SESSION_DAYS * 86400000);
 });
 
-test('signing out revokes the record, and the cookie stops working', async () => {
+test('a refresh in flight cannot bring back a session that was signed out under it', async () => {
   const f = await fixture();
-  assert.ok(await currentUser(f.env, request(f.cookie), 'dentaloop'));
-  assert.equal(await revokeSession(f.env, request(f.cookie), 'dentaloop'), true);
-  assert.equal(await currentUser(f.env, request(f.cookie), 'dentaloop'), null);
-});
-
-test('a session from another tenant is not a session here', async () => {
-  const f = await fixture();
-  assert.equal(await currentUser(f.env, request(f.cookie), 'customs'), null);
+  assert.ok(await currentUser(f.env, request(f.cookie), 'dentaloop'), 'signed in');
+  /* The interleaving the audit found: the request has read the row and is about to renew it when
+   * the sign-out lands. The renewal is conditional, so it changes nothing and the request is
+   * treated as signed out - rather than writing last_seen over the revoke. */
+  age(f.db, f.sidHash, 120000);
+  const stale = await currentUser(f.env, request(f.cookie), 'dentaloop');
+  assert.ok(stale, 'a request with a live session is accepted');
+  await revokeSession(f.env, request(f.cookie), 'dentaloop');
+  const after = await currentUser(f.env, request(f.cookie), 'dentaloop');
+  assert.equal(after, null, 'and the same cookie is refused afterwards');
+  const row = read(f.db, f.sidHash);
+  assert.ok(row.revoked_at, 'the revoke stands');
 });

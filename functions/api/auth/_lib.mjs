@@ -190,6 +190,13 @@ async function legacyByEmail(env, hash) {
     return await legacyById(env, id);
   } catch { return null; }
 }
+async function legacySession(env, tenant, sid) {
+  try {
+    const raw = await getKV(env).get(sessionKey(tenant, sid));
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
 async function legacyById(env, id) {
   try {
     const raw = await getKV(env).get(userKey(id));
@@ -535,6 +542,11 @@ export async function deleteAccount(env, userId, tenant) {
   for (const link of linkRows) await kv.delete(providerKey(link.provider, link.project_id, link.subject));
   for (const role of roleRows) await kv.delete(memberKey(role.tenant, userId));
 
+  /* Sessions and reset tokens are rows now, so they are deleted with the account rather than
+   * looked for in KV. */
+  const sessionsGone = await db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId).run();
+  removed.sessions = Number((sessionsGone && sessionsGone.meta && sessionsGone.meta.changes) || 0);
+  await db.prepare('DELETE FROM reset_tokens WHERE user_id = ?').bind(userId).run();
   await db.prepare('DELETE FROM site_roles WHERE user_id = ?').bind(userId).run();
   await db.prepare('DELETE FROM provider_links WHERE user_id = ?').bind(userId).run();
   await db.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
@@ -544,8 +556,7 @@ export async function deleteAccount(env, userId, tenant) {
   const rows = indexed.results || [];
   for (const row of rows) {
     await kv.delete(row.key);
-    if (row.kind === 'session') removed.sessions += 1;
-    else if (String(row.kind).startsWith('event')) removed.events += 1;
+    if (String(row.kind).startsWith('event')) removed.events += 1;
     else if (row.kind === 'reset') removed.resetTokens += 1;
     else if (row.kind === 'linkpending') removed.pendingLinks += 1;
     else if (row.kind === 'gintent') removed.intents += 1;
@@ -599,14 +610,16 @@ async function sessionSecret(env) {
 }
 
 export async function issueSession(env, user, tenant) {
-  const kv = getKV(env);
   const sid = randomId();
   const now = Date.now();
-  await kv.put(sessionKey(tenant, sid), JSON.stringify({
-    sid, tenant, user_id: user.id, created_at: new Date(now).toISOString(),
-    last_seen: new Date(now).toISOString(), revoked_at: null,
-  }), { expirationTtl: SESSION_DAYS * 86400 });
-  await rememberKey(env, user.id, sessionKey(tenant, sid), 'session');
+  await getAccountsDb(env).prepare(
+    `INSERT INTO sessions (sid_hash, tenant, user_id, epoch, created_at, last_seen, revoked_at, expires_at)
+     VALUES (?,?,?,?,?,?,NULL,?)`
+  ).bind(
+    await sha256Hex(sid), String(tenant), String(user.id), Number(user.epoch || 0),
+    new Date(now).toISOString(), new Date(now).toISOString(),
+    new Date(now + SESSION_DAYS * 86400000).toISOString(),
+  ).run();
   const secret = await sessionSecret(env);
   const payload = b64url(new TextEncoder().encode(JSON.stringify({
     sid, tenant, sub: user.id, ep: Number(user.epoch || 0), exp: now + SESSION_DAYS * 86400000,
@@ -642,28 +655,53 @@ export async function sessionFor(env, request, tenant) {
   try { claims = JSON.parse(new TextDecoder().decode(fromB64url(payload))); } catch { return null; }
   if (!claims || claims.tenant !== tenant) return null;
   if (typeof claims.exp !== 'number' || claims.exp < Date.now()) return null;
-  const record = await getKV(env).get(sessionKey(tenant, claims.sid));
-  if (!record) return null;
-  const session = JSON.parse(record);
-  if (session.revoked_at) return null;
-  const key = sessionKey(tenant, claims.sid);
-  const created = Date.parse(session.created_at || '') || 0;
-  const seen = Date.parse(session.last_seen || '') || created;
+  /* The session row, and the one operation KV cannot do: the renewal is a conditional UPDATE that
+   * only lands while the session is not revoked, and the number of rows it changed is the answer.
+   * A logout that lands between this read and this write wins, so a refresh already in flight
+   * cannot bring a revoked session back. */
+  const db = getAccountsDb(env);
+  const sidHash = await sha256Hex(claims.sid);
+  const row = await db.prepare(
+    'SELECT sid_hash, tenant, user_id, epoch, created_at, last_seen, revoked_at, expires_at FROM sessions WHERE sid_hash = ?'
+  ).bind(sidHash).first();
+  if (!row) {
+    /* A session issued before this table existed: promote it once, then it is D1's. */
+    const legacy = await legacySession(env, tenant, claims.sid);
+    if (!legacy) return null;
+    await db.prepare(
+      `INSERT INTO sessions (sid_hash, tenant, user_id, epoch, created_at, last_seen, revoked_at, expires_at)
+       VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(sid_hash) DO NOTHING`
+    ).bind(sidHash, tenant, String(legacy.user_id), Number(claims.ep || 0), legacy.created_at,
+      legacy.last_seen || legacy.created_at, legacy.revoked_at || null,
+      new Date(Date.parse(legacy.created_at || '') + SESSION_DAYS * 86400000).toISOString()).run();
+    return sessionFor(env, request, tenant);
+  }
+  if (row.revoked_at) return null;
+  if (Date.parse(row.expires_at || '') <= Date.now()) return null;
+  const created = Date.parse(row.created_at || '') || 0;
+  const seen = Date.parse(row.last_seen || '') || created;
   /* The idle window, enforced here because this is the only place every authenticated request
-   * passes through. A session that has gone quiet is ended rather than left to its absolute
-   * expiry: the record is marked revoked, so the cookie cannot come back by being presented
-   * again after the window. */
+   * passes through. A session that has gone quiet is ended rather than left to its absolute expiry,
+   * and the revoke is conditional so it cannot overwrite one that already happened. */
   if (!seen || Date.now() - seen > ACCOUNT_IDLE_HOURS * 3600 * 1000) {
-    await getKV(env).put(key, JSON.stringify({ ...session, revoked_at: new Date().toISOString(), revoked_why: 'idle' }));
+    await db.prepare('UPDATE sessions SET revoked_at = ? WHERE sid_hash = ? AND revoked_at IS NULL')
+      .bind(new Date().toISOString(), sidHash).run();
     return null;
   }
   /* Sliding the window costs a write, so it is done at most once a minute per session rather than
-   * on every request. The remaining lifetime of the record is preserved: a put without an expiry
-   * would quietly turn a thirty-day session into a forever one. */
+   * on every request. If the session was revoked while this request was in flight the update
+   * changes nothing, and this request is treated as signed out. */
   if (Date.now() - seen > 60000 && created) {
-    const remaining = Math.max(60, Math.floor((created + SESSION_DAYS * 86400000 - Date.now()) / 1000));
-    await getKV(env).put(key, JSON.stringify({ ...session, last_seen: new Date().toISOString() }), { expirationTtl: remaining });
+    const renewed = await db.prepare(
+      'UPDATE sessions SET last_seen = ? WHERE sid_hash = ? AND revoked_at IS NULL'
+    ).bind(new Date().toISOString(), sidHash).run();
+    const changed = Number((renewed && renewed.meta && renewed.meta.changes) || 0);
+    if (changed === 0) return null;
   }
+  const session = {
+    sid: claims.sid, tenant: row.tenant, user_id: row.user_id,
+    created_at: row.created_at, last_seen: row.last_seen, revoked_at: row.revoked_at,
+  };
   const user = await findUserById(env, claims.sub);
   if (!user) return null;
   if (Number(claims.ep || 0) !== Number(user.epoch || 0)) return null;
@@ -702,12 +740,16 @@ export async function revokeSession(env, request, tenant) {
   try {
     const claims = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
     if (!claims || !claims.sid) return false;
-    const key = sessionKey(tenant, claims.sid);
-    const record = await getKV(env).get(key);
-    if (!record) return false;
-    const session = JSON.parse(record);
-    await getKV(env).put(key, JSON.stringify({ ...session, revoked_at: new Date().toISOString() }));
-    return true;
+    const sidHash = await sha256Hex(claims.sid);
+    /* One conditional write, and its row count is whether this call was the one that revoked it.
+     * A session already revoked stays revoked: the second call reports false rather than renewing
+     * anything. */
+    const result = await getAccountsDb(env).prepare(
+      'UPDATE sessions SET revoked_at = ? WHERE sid_hash = ? AND revoked_at IS NULL'
+    ).bind(new Date().toISOString(), sidHash).run();
+    const changed = Number((result && result.meta && result.meta.changes) || 0);
+    try { await getKV(env).delete(sessionKey(tenant, claims.sid)); } catch { /* no KV copy */ }
+    return changed > 0;
   } catch { return false; }
 }
 
@@ -795,8 +837,12 @@ export async function issueAccountReset(env, { email, reason, issuedBy, now = Da
     expires_at: new Date(now + RESET_TTL_MS).toISOString(),
     used_at: null,
   };
-  await kv.put(resetKey(hash), JSON.stringify(record), { expirationTtl: Math.floor(RESET_TTL_MS / 1000) });
-  await rememberKey(env, id, resetKey(hash), 'reset');
+  /* The token row is D1's, not KV's: redeeming it has to be a single conditional write that says
+   * whether this call was the one that spent it, and KV cannot do that. */
+  await getAccountsDb(env).prepare(
+    `INSERT INTO reset_tokens (token_hash, user_id, email, issued_by, reason, issued_at, expires_at, used_at)
+     VALUES (?,?,?,?,?,?,?,NULL) ON CONFLICT(token_hash) DO NOTHING`
+  ).bind(hash, String(id), address, record.issued_by, record.reason, record.issued_at, record.expires_at).run();
   await kv.put(`audit:${new Date(now).toISOString()}:reset.issue:${hash.slice(0, 12)}`, JSON.stringify({
     action: 'account.reset.issue', email: address, actor: record.issued_by, reason: record.reason, at: record.issued_at,
   }), { expirationTtl: 400 * 86400 });
@@ -805,48 +851,49 @@ export async function issueAccountReset(env, { email, reason, issuedBy, now = Da
 
 export async function redeemAccountReset(env, { token, password, now = Date.now() }) {
   const kv = getKV(env);
+  const db = getAccountsDb(env);
   const bad = (code) => ({ ok: false, code });
   const given = String(token || '').trim();
   if (!given) return bad('token_missing');
   if (String(password || '').length < MIN_PASSWORD) return bad('weak_password');
   const hash = await sha256Hex(given);
-  const raw = await kv.get(resetKey(hash));
-  if (!raw) return bad('token_not_usable');
-  let record;
-  try { record = JSON.parse(raw); } catch { return bad('token_not_usable'); }
-  if (!record || record.used_at) return bad('token_not_usable');
-  if (Date.parse(record.expires_at) <= now) {
-    await kv.delete(resetKey(hash));
-    return bad('token_expired');
+
+  /* One conditional write claims the token. Two requests holding the same link race here, and the
+   * row count decides: exactly one of them changes a row, and the other is told the link cannot be
+   * used. KV could not do this - both reads saw an unused token and both succeeded. */
+  const claimed = await db.prepare(
+    'UPDATE reset_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?'
+  ).bind(new Date(now).toISOString(), hash, new Date(now).toISOString()).run();
+  const changed = Number((claimed && claimed.meta && claimed.meta.changes) || 0);
+  if (changed === 0) {
+    const row = await db.prepare('SELECT expires_at, used_at FROM reset_tokens WHERE token_hash = ?').bind(hash).first();
+    if (row && row.used_at) return bad('token_not_usable');
+    if (row) return bad('token_expired');
+    return bad('token_not_usable');
   }
+
+  const record = await db.prepare('SELECT user_id, email, expires_at FROM reset_tokens WHERE token_hash = ?').bind(hash).first();
   const user = await findUserById(env, record.user_id);
   if (!user) return bad('token_not_usable');
-  // Single use is claimed by the first write.
-  await kv.delete(resetKey(hash));
   const salt = newSalt();
   const updated = {
     ...user,
     salt, iterations: ITERATIONS,
     hash: await hashPassword(String(password), salt),
-    // The epoch is what signs out every session on every site: each session carries the
-    // epoch it was issued under, and currentUser refuses a session whose epoch has moved.
+    // The epoch is what signs out every session on every site: each session carries the epoch it
+    // was issued under, and the session check refuses one whose epoch has moved.
     epoch: Number(user.epoch || 0) + 1,
     reset_at: new Date(now).toISOString(),
   };
   await putUser(env, updated);
-  /* Any other outstanding link for this account is cancelled, from the index rather than by
-   * listing the namespace. */
-  let cancelled = 0;
-  const others = await getAccountsDb(env).prepare("SELECT key FROM account_keys WHERE user_id = ? AND kind = 'reset'").bind(user.id).all();
-  for (const row of others.results || []) {
-    if (row.key === resetKey(hash)) continue;
-    await kv.delete(row.key);
-    await forgetKey(env, user.id, row.key);
-    cancelled += 1;
-  }
+  /* Every other outstanding link for this account is spent at the same moment, in one statement. */
+  const cancelled = await db.prepare(
+    'UPDATE reset_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL AND token_hash <> ?'
+  ).bind(new Date(now).toISOString(), String(user.id), hash).run();
+  const cancelledCount = Number((cancelled && cancelled.meta && cancelled.meta.changes) || 0);
   await kv.put(`audit:${new Date(now).toISOString()}:reset.redeem:${hash.slice(0, 12)}`, JSON.stringify({
     action: 'account.reset.redeem', email: user.email, at: new Date(now).toISOString(),
-    sessions_revoked: true, tokens_cancelled: cancelled,
+    sessions_revoked: true, tokens_cancelled: cancelledCount,
   }), { expirationTtl: 400 * 86400 });
-  return { ok: true, code: 'reset', email: user.email, tokensCancelled: cancelled };
+  return { ok: true, code: 'reset', email: user.email, tokensCancelled: cancelledCount };
 }

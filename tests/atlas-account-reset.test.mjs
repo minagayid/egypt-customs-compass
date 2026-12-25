@@ -83,7 +83,8 @@ test('a weak password does not burn the link', async () => {
   const weak = await resetPost({ request: post('/api/auth/reset', { token, password: 'short' }), env });
   assert.equal(weak.status, 400);
   assert.equal((await weak.json()).error, 'weak_password');
-  assert.ok(env.ATLAS_ACCOUNTS_KV.map.has('accreset:' + hash), 'the link still works');
+  const row = env.ATLAS_ACCOUNTS_DB.raw.prepare('SELECT used_at FROM reset_tokens WHERE token_hash = ?').get(hash);
+  assert.ok(row && !row.used_at, 'the link still works: a weak password is refused before the token is spent');
   assert.equal((await resetPost({ request: post('/api/auth/reset', { token, password: 'a-brand-new-password' }), env })).status, 200);
 });
 

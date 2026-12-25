@@ -66,3 +66,34 @@ CREATE TABLE IF NOT EXISTS account_keys (
 );
 
 CREATE INDEX IF NOT EXISTS account_keys_by_kind ON account_keys(kind);
+
+-- Sessions and reset tokens live here rather than in KV, because both need an operation KV cannot
+-- do: a conditional write that says whether it was the one that won. KV is eventually consistent,
+-- so a refresh in flight could undo a logout, and two redemptions of one reset token could both
+-- succeed. Here a single UPDATE ... WHERE revoked_at IS NULL reports how many rows it changed, and
+-- that number is the answer.
+CREATE TABLE IF NOT EXISTS sessions (
+  sid_hash   TEXT PRIMARY KEY,        -- sha256 of the session id; the id itself is only in the cookie
+  tenant     TEXT NOT NULL,
+  user_id    TEXT NOT NULL,
+  epoch      INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  last_seen  TEXT NOT NULL,
+  revoked_at TEXT,
+  expires_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions(user_id);
+
+CREATE TABLE IF NOT EXISTS reset_tokens (
+  token_hash TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  issued_by  TEXT,
+  reason     TEXT,
+  issued_at  TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  used_at    TEXT
+);
+
+CREATE INDEX IF NOT EXISTS reset_tokens_by_user ON reset_tokens(user_id);
