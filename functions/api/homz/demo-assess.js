@@ -9,6 +9,8 @@ import { readStory } from './story-parse.mjs';
 import { demoCase } from './demo-case.mjs';
 import { casePrompt, floorLevel, languageRule, run, shapeInitial, SYSTEM } from './assess.js';
 import { failureBody, modelReady, ModelError } from './model.mjs';
+import { echoMatches } from '../../../lib/homz/echo.mjs';
+import { echoRefusal } from './assess.js';
 
 export const DEMO_MODEL_CALLS_PER_DAY = 5;
 // Fixed fictional sentences, written by us, in both languages. The public demonstration never
@@ -202,6 +204,24 @@ export async function onRequestPost({ request, env }) {
     }
 
     const { shaped } = reading;
+    // The served demonstration is where the Arabic misread happened: «زوري بيوجعني» came back as
+    // chest pain on one run and back pain on another. The same guard as the clinic path, in the
+    // same order: the echo is checked before anything built on it is shown.
+    const echoed = echoMatches(shaped.echo, intake.story || intake.main);
+    if (!echoed.ok) {
+      const refused = echoRefusal({ intake, revision: 1 }, shaped, screened, echoed);
+      return json({
+        demo: true, persisted: false, notice: demoReadingNotice(body.lang),
+        fixtureId: body.fixtureId, fixture: { intake: fixture.intake, labs: fixture.labs },
+        clinical_release: false, image_inference: false, prescription: null,
+        assessment: refused,
+        triage: { level: triage.level, matches: triage.matches },
+        disposition: decided,
+        calls_today: taken.used,
+        calls_per_day: DEMO_MODEL_CALLS_PER_DAY,
+        refused: 'echo_mismatch',
+      });
+    }
     const floor = floorLevel(screened, shaped.severity_class);
     const assessment = {
       ...shaped,

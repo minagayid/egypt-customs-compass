@@ -103,6 +103,7 @@ const T = {
     medicinesLate: 'The medicine check finished after the case was sent, so these results are newer than the case.',
     otcWithheld: 'No medicine is named here, and no dose: your allergies and the medicines you take now are not both known yet, and a clinician has not opened this case. Ask a pharmacist or the clinician what is safe for you.',
     otcNotVerified: 'The medicine the model suggested is not on the list of over-the-counter medicines this tool can verify, so it is not shown and no dose is given. A clinician will review this case. Ask a pharmacist what is safe for you in the meantime.',
+    assessmentEchoRefused: 'The reading came back describing something you did not say, so it is not shown. What is above is the fixed warning-pattern check, which reads your own words, and it still stands. Tell a clinician what you actually feel.',
     otcNeedsAnswers: 'One medicine is ready to show. Two answers come first, because the tool cannot know them:',
     otcAskAllergies: 'Your allergies',
     otcAskMedicines: 'The medicines you take now',
@@ -267,6 +268,7 @@ const T = {
     medicinesLate: 'مراجعة الأدوية كملت بعد ما الحالة اتبعتت، فالنتايج دي أحدث من الحالة.',
     otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
     otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',
+    assessmentEchoRefused: 'القراءة رجعت بتوصف حاجة إنت ماقولتهاش، فمش بنعرضها. اللي فوق هو فحص العلامات الثابت، وهو بيقرا كلامك إنت، ولسه شغال. قول للدكتور إنت حاسس بإيه بالظبط.',
     otcNeedsAnswers: 'في دوا جاهز يظهر. بس قبله سؤالين، لأن الأداة مش بتعرفهم:',
     otcAskAllergies: 'الحساسية عندك',
     otcAskMedicines: 'الأدوية اللي بتاخدها دلوقتي',
@@ -594,8 +596,12 @@ export function assessmentCard(record, options = {}) {
   // What the reading actually is, said before anything it says: a queued case
   // has no reading yet, and an emergency answered by the floor has no model
   // reading at all. Neither may look like one.
-  const assessState = ['queued', 'floor', 'unavailable'].includes(assessment.status) ? assessment.status : 'model';
-  out.push(`<p class="sub" data-assess-state="${assessState}">${esc(t(assessState === 'queued' ? 'assessmentQueued' : assessState === 'floor' ? 'assessmentFloor' : assessState === 'unavailable' ? 'assessmentFloorOnly' : 'assessmentNote'))}</p>`);
+  const assessState = ['queued', 'floor', 'unavailable', 'echo_mismatch'].includes(assessment.status) ? assessment.status : 'model';
+  const stateKey = assessState === 'queued' ? 'assessmentQueued'
+    : assessState === 'floor' ? 'assessmentFloor'
+      : assessState === 'echo_mismatch' ? 'assessmentEchoRefused'
+        : assessState === 'unavailable' ? 'assessmentFloorOnly' : 'assessmentNote';
+  out.push(`<p class="sub" data-assess-state="${assessState}">${esc(t(stateKey))}</p>`);
   if (raisedAfterResults) out.push(`<p class="sub" data-assess-raised>${esc(t('assessmentRaised'))}</p>`);
   if (assessment.summary) out.push(`<p class="hd-assess-sum">${esc(assessment.summary)}</p>`);
 

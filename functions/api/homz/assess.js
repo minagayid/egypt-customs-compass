@@ -20,6 +20,7 @@ import {
 } from './_lib.mjs';
 import { assignedClinician, assignedCase } from './clinic/_access.mjs';
 import { otcStatus } from './otc-eg.mjs';
+import { echoMatches } from '../../../lib/homz/echo.mjs';
 import { screen } from './redflags.mjs';
 import { askJson, failureBody, modelReady, ModelError } from './model.mjs';
 
@@ -174,7 +175,7 @@ Rules:
 - Not a health complaint: empty differential, severity_class routine.
 
 Shape:
-{"severity_class":"emergency|urgent|routine","summary":"one sentence","differential":[{"condition":"...","why":"...","dangerous":true}],"tests":[{"test":"...","kind":"imaging|lab|exam","excludes":["..."],"why":"..."}]}`;
+{"echo":"the person's complaint back in their own words, same language, no new words","severity_class":"emergency|urgent|routine","summary":"one sentence","differential":[{"condition":"...","why":"...","dangerous":true}],"tests":[{"test":"...","kind":"imaging|lab|exam","excludes":["..."],"why":"..."}]}`;
 
 const SYSTEM_RESULTS = `You narrow a differential with new results and decide the next step for a clinician to approve. Answer with one JSON object and nothing else.
 
@@ -186,7 +187,7 @@ Rules:
 - Write every human-readable string in the language of the patient's words.
 
 Shape:
-{"differential":[{"condition":"...","why":"...","dangerous":true}],"dangerous_left":false,"recommendation":"otc|prescription|emergency","otc":{"name":"...","dose":"...","why":"...","safety":["..."]},"prescription":{"items":[{"drug":"...","dose":"...","route":"...","frequency":"...","duration":"...","notes":"..."}],"basis":"..."},"note_for_clinician":"..."}`;
+{"differential":[{"condition":"...","why":"...","dangerous":true}],"dangerous_left":false,"echo":"the person's complaint back in their own words, same language, no new words","recommendation":"otc|prescription|emergency","otc":{"name":"...","dose":"...","why":"...","safety":["..."]},"prescription":{"items":[{"drug":"...","dose":"...","route":"...","frequency":"...","duration":"...","notes":"..."}],"basis":"..."},"note_for_clinician":"..."}`;
 
 export function shapeInitial(data) {
   if (!data || typeof data !== 'object') return null;
@@ -252,6 +253,7 @@ export function shapeResults(data) {
   if (recommendation === 'prescription' && (!prescription || !prescription.items.length)) return null;
   if (recommendation === 'otc' && (!otc || !otc.name)) return null;
   return {
+    echo: clean(data.echo, 300),
     differential,
     dangerous_left: Boolean(data.dangerous_left),
     recommendation,
@@ -373,6 +375,39 @@ export function deterministicEmergency(record) {
     model: 'pattern-screen',
     stage: 'initial',
     revision: record.revision || 1,
+    at: now,
+  };
+}
+
+/**
+ * A reading whose echo does not say what the person said is not shown.
+ *
+ * The fixed warning-pattern screen still stands, because it read the words directly and does not
+ * depend on the model. Everything the model built on the wrong reading is dropped: no summary, no
+ * differential, no self-care, no prescription. The case keeps the floor's level and says on the
+ * page that the reading was refused.
+ */
+export function echoRefusal(record, shaped, screened, why) {
+  const arabic = isArabic(record);
+  const now = new Date().toISOString();
+  return {
+    severity_class: screened,
+    effective_level: screened,
+    status: 'echo_mismatch',
+    echo: shaped && shaped.echo ? shaped.echo : '',
+    echo_missing: (why && why.missing) || [],
+    summary: arabic
+      ? 'القراءة رجعت بتوصف حاجة الشخص ماقالهاش، فمش بتتعرض. المستوى اللي فوق من فحص العلامات الثابت، وهو اللي بيتقرأ من كلام الشخص نفسه.'
+      : 'The reading came back describing something the person did not say, so it is not shown. The level above is from the fixed warning-pattern check, which reads the person\'s own words.',
+    differential: [],
+    tests: [],
+    note_for_clinician: arabic
+      ? 'اترفضت قراءة الموديل لأن كلامه المرجوع مش مطابق لكلام المريض. محتاج قراءة بشرية.'
+      : 'The model\'s reading was refused: its echo did not match the person\'s words. This case needs a human read.',
+    provider: 'refused',
+    model: 'echo-guard',
+    stage: 'initial',
+    revision: (record && record.revision) || 1,
     at: now,
   };
 }
@@ -556,6 +591,30 @@ export async function onRequestPost({ request, env }) {
       // The screen is the floor. A model that disagrees downward is overruled,
       // and the record says so rather than hiding it.
       const screened = record.triage && record.triage.level ? record.triage.level : 'routine';
+
+      // The echo first: if the model says the complaint back with a word the person did not use,
+      // the reading is about something else, and everything built on it is refused.
+      const words = record.intake && (record.intake.story || record.intake.main);
+      const echo = echoMatches(shaped.echo, words);
+      if (!echo.ok) {
+        const assessment = echoRefusal(record, shaped, screened, echo);
+        const nowRefused = new Date().toISOString();
+        const refused = {
+          ...record,
+          assessment,
+          updated_at: nowRefused,
+          provenance: [...(record.provenance || []), {
+            step: 'clinical-check',
+            source: provider + ' · ' + model,
+            at: nowRefused,
+            ok: false,
+            detail: 'reading refused: the echo did not match the words · ' + echo.reason
+              + (echo.missing.length ? ' · not said: ' + echo.missing.slice(0, 6).join(' ') : ''),
+          }],
+        };
+        await putCase(env, refused);
+        return json({ assessment, case: publicCase(refused), refused: 'echo_mismatch' });
+      }
       const floor = floorLevel(screened, shaped.severity_class);
       const overruled = floor !== shaped.severity_class;
       const now = new Date().toISOString();
@@ -610,6 +669,30 @@ export async function onRequestPost({ request, env }) {
     ]);
     const shaped = shapeResults(data);
     if (!shaped) throw new ModelError('bad_json', 'the answer did not carry the fields asked for', provider);
+
+    // The narrowing is built on a reading, and a reading about the wrong thing narrows to the wrong
+    // thing. The same echo check runs here, so a second call cannot smuggle in what the first was
+    // refused for.
+    const echoed = echoMatches(shaped.echo, record.intake && (record.intake.story || record.intake.main));
+    if (!echoed.ok) {
+      const screened0 = record.triage && record.triage.level ? record.triage.level : 'routine';
+      const assessment = echoRefusal(record, shaped, screened0, echoed);
+      const nowRefused = new Date().toISOString();
+      const refused = {
+        ...record,
+        assessment,
+        updated_at: nowRefused,
+        provenance: [...(record.provenance || []), {
+          step: 'clinical-check',
+          source: provider + ' · ' + model,
+          at: nowRefused,
+          ok: false,
+          detail: 'narrowed reading refused: the echo did not match the words · ' + echoed.reason,
+        }],
+      };
+      await putCase(env, refused);
+      return json({ assessment, case: publicCase(refused), refused: 'echo_mismatch' });
+    }
 
     // The decision uses the same level the page shows. When the clinical check
     // raised a routine screen to urgent, the raise belongs to this call too,
