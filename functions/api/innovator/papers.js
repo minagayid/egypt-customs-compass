@@ -7,7 +7,7 @@
  */
 
 import { searchUspto } from '../../_lib/innovator-uspto.mjs';
-import { searchPapers, validatePaperSearch, normalizeDoi } from '../../_lib/innovator-papers.mjs';
+import { doiLookupParams, searchPapers, validatePaperSearch, normalizeDoi } from '../../_lib/innovator-papers.mjs';
 
 import { readBody } from '../../_lib/read-body.mjs';
 const MAX_BODY = 1024;
@@ -33,8 +33,10 @@ export const onRequestPost = async ({ request, env }) => {
     /* Answered here, before the keyword rule, because a DOI is digits and
        punctuation and that rule wants a short search word. Patents are not part of
        a DOI lookup, and saying so is the honest block rather than an empty one. */
+    /* The range the reader set travels with the number. It used to be dropped here, so a
+       record dated after the cutoff came back unmarked. */
     const answer = await searchPapers(
-      { query: doi, doi, from: '', to: '', page: 1, perPage: 10, sort: 'rel', type: '', mode: 'all' },
+      doiLookupParams(read.body),
       fetch, { patents: { status: 'skipped', rows: [], reason: 'doi_lookup' } });
     return response(answer);
   }

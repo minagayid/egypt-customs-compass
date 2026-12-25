@@ -99,6 +99,18 @@ export function validatePaperSearch(body) {
   return { query, doi, from: range.from, to: range.to, page, perPage, sort, type, mode };
 }
 
+/* A DOI lookup is a lookup by number, and the date range is still the reader's: it was
+   dropped on this path, so a 2024 record came back under a 2020 cutoff with nothing said.
+   The range now travels with the number, and the row that falls outside it is marked
+   rather than hidden, because a number typed by hand is an explicit request for that
+   record. One function, so the route and its tests cannot disagree about it. */
+export function doiLookupParams(body) {
+  const doi = normalizeDoi(body && typeof body === 'object' ? body.query : '');
+  if (!doi) return null;
+  const range = normalizeRange(body && body.from, body && body.to);
+  return { query: doi, doi, from: range.from, to: range.to, page: 1, perPage: 10, sort: 'rel', type: '', mode: 'all' };
+}
+
 export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
   const url = new URL('https://api.crossref.org/works');
   const filters = [];

@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyTextBudget, TEXT_BUDGET } from '../functions/_lib/innovator-concepts.mjs';
-import { validatePaperSearch, searchPapers } from '../functions/_lib/innovator-papers.mjs';
+import { doiLookupParams, validatePaperSearch, searchPapers } from '../functions/_lib/innovator-papers.mjs';
 
 const route = readFileSync(new URL('../functions/api/innovator/concepts.js', import.meta.url), 'utf8');
 
@@ -110,4 +110,17 @@ test('a record inside the range is not marked', async () => {
   const got = await searchPapers(validatePaperSearch({ query: DOI, to: '2020-12-31' }), fetcher, { patents: { status: 'skipped' } });
   assert.equal(got.outsideRange, false);
   assert.equal(got.rows[0].outsideRange, undefined);
+});
+
+test('the route carries the reader\'s date range into a DOI lookup', () => {
+  /* The route built its DOI params with from:'' and to:'', so the range never reached
+     searchPapers and a 2024 record came back under a 2020 cutoff unmarked - the audit's
+     second I07 defect, one layer above the lib fix. */
+  const params = doiLookupParams({ query: DOI, to: '2020-12-31' });
+  assert.equal(params.doi, DOI);
+  assert.equal(params.to, '2020-12-31', 'the cutoff reaches the lookup');
+  assert.equal(doiLookupParams({ query: 'passive cooling' }), null, 'a phrase is not a DOI lookup');
+  const route = readFileSync(new URL('../functions/api/innovator/papers.js', import.meta.url), 'utf8');
+  assert.ok(route.includes('doiLookupParams('), 'the route no longer carries the range');
+  assert.ok(!/from: '', to: ''/.test(route), 'the route still blanks the date range on a DOI lookup');
 });
