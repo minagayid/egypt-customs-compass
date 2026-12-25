@@ -1618,11 +1618,9 @@
         list.innerHTML = '';
         status.textContent = L('pref_ordinary_kept', 'No agreement named: the ordinary rate is the one priced.');
         status.setAttribute('data-state', 'ok');
-        var plain = String(row.national_code || (selected && selected.code) || '');
-        if (/^[0-9]{6,10}$/.test(plain)) {
-          var nseq = ++askSeq;
-          askPost({ input: plain, kind: 'code', jurisdiction: mode, value: {} }, nseq, null, marketGen);
-        }
+        /* The card is drawn in the page from the chapter, so the ordinary rate is put
+           back the same way: the same rows, the line's own regime. */
+        paintComponents(lineRows, row.national_code, row.regime);
         return;
       }
       var entry = byAgreement[picker.value];
@@ -1656,14 +1654,12 @@
           /* The list is not the answer. Naming an agreement re-asks for the line with that
              agreement named, so the quote below is the rate the reader just read. */
           chosenTreatment = picker.value;
-          var code = String(row.national_code || (selected && selected.code) || '');
-          /* A code with no amounts is drawn from the store in the page, and the store card
-             does not know about agreements, so asking it again changed nothing. The route
-             does price a named agreement, so the re-quote goes there. */
-          if (/^[0-9]{6,10}$/.test(code)) {
-            var pseq = ++askSeq;
-            askPost({ input: code, kind: 'code', jurisdiction: mode, value: {} }, pseq, null, marketGen);
-          }
+          /* The card is drawn in the page from the chapter, so the agreement's rate is
+             drawn into it the same way: the chapter's rows for this line plus the row the
+             shard just gave us, under the agreement's own regime. Asking the card again
+             changed nothing because the card has no idea what an agreement is; asking the
+             route drew a second answer somewhere else on the page. */
+          paintComponents(lineRows.concat(hits), row.national_code, 'preferential');
         })
         .catch(function () {
           if (asked !== marketGen) return;
