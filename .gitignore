@@ -30,3 +30,4 @@ data/tariffs/*/heading-stats/
 
 # The unpack cache: keyed on each archive hash, rebuilt whenever it does not match.
 .tariff-cache/
+data/anatomy/geometry/muscle-bodyparts3d-obj.zip

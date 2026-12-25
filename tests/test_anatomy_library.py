@@ -99,7 +99,9 @@ class AnatomyLibrary(unittest.TestCase):
             self.assertEqual(s['licence'], 'CC-BY-4.0', s['id'])
             self.assertTrue(s['source_concept_name'], s['id'])
             self.assertTrue((s['fma'] or '').startswith('FMA'), s['id'])
-            self.assertTrue(s['name_ar_note'], s['id'])
+            # Either a sourced Arabic name or an explicit note saying it was not
+            # sourced: never an empty field pretending the name is unknown by accident.
+            self.assertTrue(s['name_ar'] or s.get('name_ar_note'), s['id'])
             self.assertGreater(s['triangles'], 0, s['id'])
         self.assertEqual(self.index['counts']['muscles'], 411)
         self.assertEqual(self.index['counts']['surface'], 1)

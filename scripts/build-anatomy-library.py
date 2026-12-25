@@ -513,6 +513,18 @@ def meshes(root):
     index = _load(base / 'index.json')
     geometry = base / 'geometry'
 
+    muscle_archive = geometry / ARCHIVES['muscle']
+    if not muscle_archive.is_file():
+        # 59 MB of muscle geometry is fetched, not committed. The fetch verifies every
+        # mesh against the hash in the index, so a corrupted download cannot slip in.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'fetch_muscle_geometry', Path(__file__).with_name('fetch-muscle-geometry.py'))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        if module.main() != 0:
+            raise SystemExit('could not fetch the muscle geometry')
+
     out = {}
     with ZipFile(geometry / ARCHIVES['bone']) as skel, \
             ZipFile(geometry / ARCHIVES['cartilage']) as cart, \
