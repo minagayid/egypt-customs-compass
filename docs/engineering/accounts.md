@@ -126,13 +126,6 @@ delete is one query and a delete per key. Measured by `tests/atlas-kv-list-budge
 | Count a site (`tenantCounts`) | 1 per 1,000 events, every call | 0 |
 | Redeem a reset (cancel other tokens) | 1 per 1,000 reset keys | 0 |
 
-The audit's three findings in this path are fixed and have tests (`tests/atlas-delete-audit.test.mjs`):
-the KV mirror of the account - its `user:`, `email:`, `idp:` and `member:` keys - is deleted first, so
-a deleted account cannot come back through the read-both fallback; a pending Google intent is matched
-by account rather than by tenant, so a deletion cannot cancel somebody else's sign-in; and the six
-session cookies are emitted as six `Set-Cookie` headers, because one header with commas is one cookie
-with a strange name and the other five sessions would survive.
-
 An account created before the index has no rows, so that one account falls back to the sweep and
 the answer says `swept: true`. The fallback disappears as the old accounts do.
 

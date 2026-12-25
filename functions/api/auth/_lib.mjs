@@ -518,23 +518,10 @@ export async function deleteAccount(env, userId, tenant) {
   const kv = getKV(env);
   const removed = { roles: 0, links: 0, sessions: 0, events: 0, resetTokens: 0, pendingLinks: 0, intents: 0, swept: false };
 
-  const user = await findUserById(env, userId);
-  const linkRows = (await db.prepare('SELECT provider, project_id, subject FROM provider_links WHERE user_id = ?').bind(userId).all()).results || [];
-  const roleRows = (await db.prepare('SELECT tenant FROM site_roles WHERE user_id = ?').bind(userId).all()).results || [];
-  removed.roles = roleRows.length;
-  removed.links = linkRows.length;
-
-  /* The KV mirrors of the account itself go first: the user record, the email index, the provider
-   * links and the membership rows. They are what the read-both window falls back to, so leaving
-   * them behind means a deleted account still resolves - which is the defect the audit found. This
-   * is a handful of deletes, not a list. */
-  if (user) {
-    await kv.delete(userKey(userId));
-    await kv.delete(emailKey(await sha256Hex(normaliseEmail(user.email))));
-  }
-  for (const link of linkRows) await kv.delete(providerKey(link.provider, link.project_id, link.subject));
-  for (const role of roleRows) await kv.delete(memberKey(role.tenant, userId));
-
+  const roles = await db.prepare('SELECT tenant FROM site_roles WHERE user_id = ?').bind(userId).all();
+  removed.roles = (roles.results || []).length;
+  const links = await db.prepare('SELECT subject FROM provider_links WHERE user_id = ?').bind(userId).all();
+  removed.links = (links.results || []).length;
   await db.prepare('DELETE FROM site_roles WHERE user_id = ?').bind(userId).run();
   await db.prepare('DELETE FROM provider_links WHERE user_id = ?').bind(userId).run();
   await db.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
@@ -548,14 +535,12 @@ export async function deleteAccount(env, userId, tenant) {
     else if (String(row.kind).startsWith('event')) removed.events += 1;
     else if (row.kind === 'reset') removed.resetTokens += 1;
     else if (row.kind === 'linkpending') removed.pendingLinks += 1;
-    else if (row.kind === 'gintent') removed.intents += 1;
   }
   await db.prepare('DELETE FROM account_keys WHERE user_id = ?').bind(userId).run();
 
   /* The fallback, for an account created before the index existed: no rows means no record of its
    * keys, so this one account is swept. It is the only path that lists, it is marked in the result,
-   * and it disappears as the old accounts go. Intents are matched by account, never by tenant: an
-   * intent in the same tenant may belong to somebody else. */
+   * and it disappears as the old accounts go. */
   if (!rows.length) {
     removed.swept = true;
     const sweep = async (prefix, match) => {
@@ -580,7 +565,7 @@ export async function deleteAccount(env, userId, tenant) {
     removed.resetTokens = await sweep('accreset:', (record) => record.user_id === userId);
     removed.pendingLinks = await sweep('linkpending:', (record) => record.user_id === userId);
     removed.events = await sweep('event:', (record) => record.user_id === userId);
-    removed.intents = await sweep(`gintent:${tenant}:`, (record) => record.user_id === userId);
+    removed.intents = await sweep(`gintent:${tenant}:`, () => true);
   }
 
   return { ...removed, deleted: true };
