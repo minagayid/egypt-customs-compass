@@ -12,13 +12,18 @@ names", and that check needs the transform, not the build.
 """
 
 import importlib
+import re
 
 # The English words the source pages are written with, and the attribute shapes they appear in.
 _ENGLISH_SKIP = '>Skip to content</a>'
 _ENGLISH_THEME = 'Toggle theme'
 _ENGLISH_SWITCHER_TEXT = '<summary class="chip-link" aria-label="Language: English"><span>English</span>'
 _ENGLISH_SWITCHER_NAME = 'aria-label="Language: English"'
-_ENGLISH_SWITCHER_PLAIN = '<summary class="chip-link" aria-label="Language">'
+# The queue page's switcher is the plain shape: no language name in it at all, and the visible
+# word inside a span. The first version of this rewrite replaced only the opening tag, so seven
+# queue pages kept the English word "Language" in the chip while the page around it was German,
+# French, Spanish, Russian, Hindi or Chinese.
+_ENGLISH_SWITCHER_PLAIN = '<summary class="chip-link" aria-label="Language"><span>Language</span>'
 
 
 def localize_chrome(html, code):
@@ -37,5 +42,11 @@ def localize_chrome(html, code):
                         '<summary class="chip-link" aria-label="%s: %s"><span>%s</span>' % (word, name, name))
     html = html.replace(_ENGLISH_SWITCHER_NAME, 'aria-label="%s: %s"' % (word, name))
     html = html.replace(_ENGLISH_SWITCHER_PLAIN,
-                        '<summary class="chip-link" aria-label="%s">' % word)
+                        '<summary class="chip-link" aria-label="%s: %s"><span>%s</span>'
+                        % (word, name, name))
+    # A hand-written page can carry the English word with another language's name beside it: the
+    # Arabic queue page announced "Language: العربية". The word is chrome and the name is not, so
+    # the word is rewritten and the name is left exactly as the page has it.
+    html = re.sub(r'aria-label="Language: ([^"]*)"',
+                  lambda m: 'aria-label="%s: %s"' % (word, m.group(1)), html)
     return html

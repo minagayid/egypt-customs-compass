@@ -741,6 +741,12 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                     html = re.sub(r'<title>[^<]*</title>',
                                   '<title>DentaLoop · %s</title>' % _esc(page_copy['h']),
                                   html, count=1)
+                    # The page's own heading, not only its title: six queue pages shipped the
+                    # English "Lab queue" as their h1 under a German, French, Spanish, Russian,
+                    # Hindi or Chinese page, because only the title was rewritten here.
+                    html = re.sub(r'<h1 id="q-h">[^<]*</h1>',
+                                  '<h1 id="q-h">%s</h1>' % _esc(page_copy['h']),
+                                  html, count=1)
                     if page_copy.get('sub'):
                         html = re.sub(r'(<meta name="description" content=")[^"]*(")',
                                       lambda m: m.group(1) + _esc(page_copy['sub']) + m.group(2),

@@ -62,6 +62,7 @@ const COPY = {
     licensed: 'Open the licensed scan (specimen 36, uncropped)',
     credit: 'Real prepared specimen, uncropped: tooth 36 with 35 and 37, so the numbers describe the whole strip. He et al. 2026, figshare 34067511, CC BY 4.0.',
     dlwarn: 'This STL is a demonstration shape, not a manufacturing file. Do not mill it and do not use it on a patient.',
+    noMarginScan: 'This scan has no open margin ring, so a crown has nothing to sit on: nothing is designed and nothing can be downloaded. The scan needs the prepared tooth as one piece, with the margin where it meets the gum present in the file.',
     dl: 'Download crown STL', loading: 'Reading the scan…', ready: 'Crown designed.', noSurface: 'This scan has no usable surface: every dimension is zero, so there is nothing to design on. Check that the file is the prepared tooth and not an empty or placeholder mesh.', tooBig: 'That file is larger than 64 MB, which is the most this page reads in the browser. Export the prepared tooth on its own and try again.',
     failed: 'That file could not be read. Export the prepared tooth as STL or OBJ and try again.',
     notTooth: 'This scan does not design into a closed solid: the prepared tooth has to be one piece with a single open margin ring. Crop a full-arch scan down to the prepared tooth and open that.',
@@ -99,6 +100,7 @@ const COPY = {
     licensed: 'افتح السكان المرخّص (عينة 36، غير مقصوصة)',
     credit: 'عينة حقيقية غير مقصوصة: السن 36 مع 35 و37، فالقياسات بتوصف الشريحة كلها. He et al. 2026، figshare 34067511، رخصة CC BY 4.0.',
     dlwarn: 'ملف STL ده شكل للعرض، مش ملف تصنيع. ما تفرمهوش وما تستخدمهوش على مريض.',
+    noMarginScan: 'السكان ده مفيش فيه حافة مفتوحة، فالتاج مالوش حاجة يقعد عليها: مفيش تصميم ومفيش حاجة تتنزّل. السكان محتاج السن المحضّر قطعة واحدة، والحافة اللي بتقابل اللثة موجودة في الملف.',
     dl: 'نزّل التاج STL', loading: 'جارٍ قراءة السكان…', ready: 'تم تصميم التاج.', noSurface: 'السكان ده مفيش فيه سطح صالح: كل المقاسات صفر، فمفيش حاجة تتصمم عليها. اتأكد إن الملف هو السن المحضّر مش ملف فاضي.', tooBig: 'الملف أكبر من 64 ميجابايت، وده أقصى حجم الصفحة بتقراه في المتصفح. صدّر السن المحضّر لوحده وجرب تاني.',
     failed: 'تعذّرت قراءة الملف. صدّر السن المحضّر بصيغة STL أو OBJ وحاول مرة أخرى.',
     notTooth: 'التصميم على السكان ده مش بيطلع جسم مقفول: لازم السن المحضّر يكون قطعة واحدة بحلقة حافة مفتوحة واحدة. اقتص السكان الكامل على السن المحضّر وافتحه.',
@@ -153,12 +155,12 @@ for (const [code, extra] of Object.entries(FIELD_COPY)) COPY[code] = Object.assi
    whole studio in English and Arabic only; these two are translated here so no reader gets an
    English sentence on a page that promises their language. */
 const EXTRA = {
-  de: {noSurface: 'Dieser Scan hat keine brauchbare Oberfläche: alle Maße sind null, es gibt also nichts, worauf konstruiert werden könnte. Prüfen Sie, ob die Datei der präparierte Zahn ist und kein leeres Platzhalter-Netz.', tooBig: 'Die Datei ist größer als 64 MB, mehr liest diese Seite im Browser nicht. Exportieren Sie nur den präparierten Zahn und versuchen Sie es erneut.'},
-  fr: {noSurface: 'Ce scan n’a aucune surface exploitable : toutes les dimensions sont nulles, il n’y a donc rien sur quoi concevoir. Vérifiez que le fichier est bien la dent préparée et non un maillage vide.', tooBig: 'Ce fichier dépasse 64 Mo, la limite de lecture dans le navigateur sur cette page. Exportez uniquement la dent préparée et réessayez.'},
-  es: {noSurface: 'Este escaneo no tiene superficie utilizable: todas las dimensiones son cero, así que no hay nada sobre lo que diseñar. Comprueba que el archivo sea el diente preparado y no una malla vacía.', tooBig: 'El archivo supera los 64 MB, que es lo máximo que esta página lee en el navegador. Exporta solo el diente preparado y vuelve a intentarlo.'},
-  ru: {noSurface: 'В этом скане нет пригодной поверхности: все размеры нулевые, проектировать не на чем. Проверьте, что файл — это подготовленный зуб, а не пустой макет.', tooBig: 'Файл больше 64 МБ — это максимум, который страница читает в браузере. Экспортируйте только подготовленный зуб и повторите.'},
-  hi: {noSurface: 'इस स्कैन में कोई उपयोगी सतह नहीं है: सभी माप शून्य हैं, इसलिए डिज़ाइन करने के लिए कुछ नहीं है। जाँचें कि फ़ाइल तैयार किया दाँत है, खाली मेश नहीं।', tooBig: 'यह फ़ाइल 64 MB से बड़ी है, जो इस पेज की ब्राउज़र में पढ़ने की सीमा है। केवल तैयार किया दाँत निर्यात करें और फिर कोशिश करें।'},
-  'zh-hans': {noSurface: '该扫描没有可用表面：所有尺寸都是零，因此没有可设计的对象。请确认文件是预备牙，而不是空网格。', tooBig: '该文件超过 64 MB，这是本页在浏览器中读取的上限。请只导出预备牙后重试。'}
+  de: {noMarginScan: 'Dieser Scan hat keinen offenen Präparationsrand, also hat eine Krone nichts, worauf sie sitzen könnte: Es wird nichts konstruiert und nichts zum Herunterladen angeboten. Der Scan braucht den präparierten Zahn als ein Stück, mit dem Rand zum Zahnfleisch in der Datei.', noSurface: 'Dieser Scan hat keine brauchbare Oberfläche: alle Maße sind null, es gibt also nichts, worauf konstruiert werden könnte. Prüfen Sie, ob die Datei der präparierte Zahn ist und kein leeres Platzhalter-Netz.', tooBig: 'Die Datei ist größer als 64 MB, mehr liest diese Seite im Browser nicht. Exportieren Sie nur den präparierten Zahn und versuchen Sie es erneut.'},
+  fr: {noMarginScan: 'Ce scan n’a pas de limite cervicale ouverte : une couronne n’a donc rien sur quoi reposer. Rien n’est conçu et rien n’est téléchargeable. Le scan doit contenir la dent préparée d’une seule pièce, avec le bord gingival dans le fichier.', noSurface: 'Ce scan n’a aucune surface exploitable : toutes les dimensions sont nulles, il n’y a donc rien sur quoi concevoir. Vérifiez que le fichier est bien la dent préparée et non un maillage vide.', tooBig: 'Ce fichier dépasse 64 Mo, la limite de lecture dans le navigateur sur cette page. Exportez uniquement la dent préparée et réessayez.'},
+  es: {noMarginScan: 'Este escaneo no tiene un margen abierto, así que una corona no tiene sobre qué apoyarse: no se diseña nada y no hay nada que descargar. El escaneo necesita el diente preparado en una sola pieza, con el margen donde toca la encía presente en el archivo.', noSurface: 'Este escaneo no tiene superficie utilizable: todas las dimensiones son cero, así que no hay nada sobre lo que diseñar. Comprueba que el archivo sea el diente preparado y no una malla vacía.', tooBig: 'El archivo supera los 64 MB, que es lo máximo que esta página lee en el navegador. Exporta solo el diente preparado y vuelve a intentarlo.'},
+  ru: {noMarginScan: 'В этом скане нет открытого края препарирования, поэтому коронке не на что опираться: ничего не проектируется и не скачивается. Нужен скан, где препарированный зуб — одна деталь, а граница у десны есть в файле.', noSurface: 'В этом скане нет пригодной поверхности: все размеры нулевые, проектировать не на чем. Проверьте, что файл — это подготовленный зуб, а не пустой макет.', tooBig: 'Файл больше 64 МБ — это максимум, который страница читает в браузере. Экспортируйте только подготовленный зуб и повторите.'},
+  hi: {noMarginScan: 'इस स्कैन में कोई खुला मार्जिन रिंग नहीं है, इसलिए क्राउन के बैठने की कोई जगह नहीं: कुछ डिज़ाइन नहीं होता और कुछ डाउनलोड नहीं होता। स्कैन में तैयार किया हुआ दाँत एक ही टुकड़े में और मसूड़े के पास का मार्जिन फ़ाइल में मौजूद होना चाहिए।', noSurface: 'इस स्कैन में कोई उपयोगी सतह नहीं है: सभी माप शून्य हैं, इसलिए डिज़ाइन करने के लिए कुछ नहीं है। जाँचें कि फ़ाइल तैयार किया दाँत है, खाली मेश नहीं।', tooBig: 'यह फ़ाइल 64 MB से बड़ी है, जो इस पेज की ब्राउज़र में पढ़ने की सीमा है। केवल तैयार किया दाँत निर्यात करें और फिर कोशिश करें।'},
+  'zh-hans': {noMarginScan: '这个扫描没有开放的边缘环，牙冠没有可以落座的地方：不生成设计，也不提供下载。扫描需要把预备牙作为一整块，并且文件里要包含与牙龈相接的边缘。', noSurface: '该扫描没有可用表面：所有尺寸都是零，因此没有可设计的对象。请确认文件是预备牙，而不是空网格。', tooBig: '该文件超过 64 MB，这是本页在浏览器中读取的上限。请只导出预备牙后重试。'}
 };
 const tx = (key) => { const full = lang(); const e = EXTRA[full] || EXTRA[full.split('-')[0]]; return (e && e[key]) || T()[key]; };
 /* One numeral system on the whole site: Latin digits everywhere, Arabic pages included. This is
@@ -940,6 +942,19 @@ function mount(root) {
     }
     /* A file that is not a closed solid is not a crown: no numbers, no download, and a sentence
        that says why. The claim on the page is only as good as this check. */
+    /* A crown with no margin ring is not a crown: there is nothing for it to sit on. A scan can
+       be a perfectly closed solid - eight triangles is one - and still have no margin, and the
+       page printed the headline, the numbers and the download over that row. A design that
+       cannot be fitted is not a design, so the download stays shut and the page says what the
+       scan needs. */
+    if (!crownData.loops.length) {
+      rows([]);
+      tag.innerHTML = '';
+      status.textContent = tx('noMarginScan');
+      dl.disabled = true;
+      apply();
+      return;
+    }
     if (!crownData.manifold) {
       rows([]);
       tag.innerHTML = '';
