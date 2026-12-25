@@ -264,10 +264,11 @@
     setupInfo()
       .then(function (data) {
         if (!data || data.google !== true || !data.google_client_id) return;
-        var script = document.createElement('script');
-        script.onload = function () {
-          if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
-          window.google.accounts.id.initialize({
+        // Through the one loader. Building the script here by hand is what left this button
+        // dead once: the element was created, appended and given an onload, but never a src.
+        return loadGoogle().then(function (g) {
+          if (!g || !g.accounts || !g.accounts.id) return;
+          g.accounts.id.initialize({
             client_id: data.google_client_id,
             ux_mode: 'popup',
             auto_select: false,
@@ -275,15 +276,14 @@
           });
           var host = $('acc-google-button');
           if (!host) return;
-          window.google.accounts.id.renderButton(host, {
+          g.accounts.id.renderButton(host, {
             type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
             shape: 'rectangular', logo_alignment: 'left',
             locale: cfg.lang === 'ar' ? 'ar' : 'en',
             width: 320,
           });
           slot.hidden = false;
-        };
-        document.head.appendChild(script);
+        });
       })
       .catch(function () {});
   })();

@@ -251,6 +251,13 @@ with ZipFile(argv[1]) as bundle:
          "the Google sign-in script belongs in account.js, not in a page: %s" % (written[:3],))
     must(gis in read("site/account.js"),
          "account.js is the one place that loads Google's sign-in script, and it no longer does")
+    # One loader, or none. A second script element built by hand is how the button went dead
+    # once: created, appended, given an onload, and never given a src. The page cannot show a
+    # button it never loaded, and nothing else in the file needs its own script element.
+    account_js = read("site/account.js")
+    must(account_js.count("createElement('script')") == 1,
+         "account.js builds %d script elements; Google's loader must be the only one"
+         % account_js.count("createElement('script')"))
     for p in html_pages:
         if p.endswith(("/account/index.html", "/account/signup/index.html")):
             body = read(p)
