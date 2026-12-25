@@ -7,7 +7,7 @@ languages stay in step.
 """
 from html.parser import HTMLParser
 import re
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from sys import argv
 from zipfile import ZipFile
 import json
@@ -152,6 +152,49 @@ with ZipFile(argv[1]) as bundle:
                 return True
         return False
 
+    # A Pages Function answers some of the paths the pages link to, and it is deployed beside
+    # this zip rather than inside it, so the bundle cannot see it and called a real link dead:
+    # the HomzDoctor landing's one door is /homzdoctor/enter, a route, and the Arabic page was
+    # the one that failed first. The routes are read from functions/ in the tree the zip was
+    # built from - the same commit wrangler deploys - and a directory or file starting with _
+    # is not a route.
+    def function_patterns():
+        root = Path(__file__).resolve().parent.parent / 'functions'
+        found = []
+        if not root.is_dir():
+            return found
+        for file in root.rglob('*'):
+            if file.suffix not in ('.js', '.mjs') or not file.is_file():
+                continue
+            parts = list(file.relative_to(root).with_suffix('').parts)
+            if any(part.startswith('_') for part in parts):
+                continue
+            if parts and parts[-1] == 'index':
+                parts = parts[:-1]
+            found.append(parts)
+        return found
+
+    FUNCTION_PATTERNS = function_patterns()
+
+    def function_serves(path):
+        wanted = [part for part in strip(path).split('/') if part]
+        for pattern in FUNCTION_PATTERNS:
+            at = 0
+            matched = True
+            for segment in pattern:
+                if segment.startswith('[[') and segment.endswith(']]'):
+                    return True
+                if at >= len(wanted):
+                    matched = False
+                    break
+                if not (segment.startswith('[') and segment.endswith(']')) and segment != wanted[at]:
+                    matched = False
+                    break
+                at += 1
+            if matched and at == len(wanted):
+                return True
+        return False
+
     # Every route the site promises is in the bundle.
     for route in ROUTES:
         must(exists(route), "Missing route: " + route)
@@ -183,7 +226,7 @@ with ZipFile(argv[1]) as bundle:
             else:
                 target = str(PurePosixPath(base) / strip(ref)) if base != "." else strip(ref)
                 target = "/" + target
-            must(exists(target) or redirected(target),
+            must(exists(target) or redirected(target) or function_serves(target),
                  "Dead link in %s: %s" % (page, ref))
 
     # The beacon: exactly the pages named in the generator, and never one that holds a

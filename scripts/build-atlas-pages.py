@@ -1852,7 +1852,7 @@ def project_page(lang, p):
         }[lang]
         cta = (f'<div class="actions" style="margin-top:16px">'
                f'<a class="btn" href="{hd_prefix}/homzdoctor/visit-checklist.html">{checklist}</a>'
-               f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/enter?lang={lang}">{a1}</a>'
+               f'<a class="btn ghost" href="/homzdoctor/enter?lang={lang}">{a1}</a>'
                f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/clinic/">{a2}</a></div>'
                f'<p class="note-inline" style="margin-top:8px">{t["app_note"]}</p>')
     elif p['key'] == 'procad':
