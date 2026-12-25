@@ -1,0 +1,94 @@
+# The publish path, as it stands on 25 December 2026
+
+Written so that a run that dies mid-queue does not take the whole picture with it. Everything here
+is a fact checked today, not a plan.
+
+## Who publishes
+
+One publisher: the deploy owner. Lanes that cannot push send patches to main's owner, who lands
+them. A lane's SHA never enters this repository's history, which is why the trailer below exists.
+
+## How a publish happens
+
+`.github/workflows/demo-checks.yml`, on every push to main:
+
+1. **test** builds the bundle, runs the checks, and records `sha` - the commit this run tested.
+2. **publish** checks out that exact commit, builds again, runs the bundle checks on the zip that
+   will go out, and deploys it with `wrangler pages deploy dist --commit-hash="$TESTED"`.
+3. It then reads `/version.json` back with a cache-buster and compares all four hashes with the
+   `version.json` inside the zip it just deployed (`scripts/verify-served-revision.py`). A
+   disagreement fails the run loudly.
+
+The concurrency group `atlas-production` with `cancel-in-progress: false` serialises publishes. It
+does not order them - a queued run for an older commit can start after a newer one has finished.
+
+## The two rules that keep production honest
+
+**The build token is the commit.** `asset_version()` returns the commit's first eight characters
+when the tree is a checkout, so `?v=` moves whenever the bytes can. It used to hash the shared
+assets, and on 25 December it sat unchanged across two deployments while the commit moved - every
+asset URL was cache-stable across a deploy, and a page and a data file from different builds could
+be served under one token that claimed to be current.
+
+**A publish may only move forward.** Before uploading, the job asks the GitHub compare API whether
+`served...tested` is `ahead`. `behind` and `diverged` are refused; so is a failed request. This
+replaced a `git merge-base --is-ancestor` check that could not work: the publish job checks out one
+commit at depth 1 and fetched another shallowly, so the two sat on separate shallow roots,
+`merge-base` exited 1 meaning "not an ancestor" when it meant "I cannot see", and an older commit
+published over a newer one at 12:42:01Z. The lesson generalises: a shallow clone turns "I cannot
+tell" into "no", and "no" reads as permission.
+
+## The record
+
+Every patch landed carries a trailer in the commit that lands:
+
+    Patch-Source: 4c80b91 genopedia (genopedia-g01-strict-parser-on-0101eab-5265b8a8.patch)
+
+`docs/engineering/landed-patches.md` is generated from those trailers by
+`python3 scripts/landed-patches.py`, and `tests/landed-patches.test.mjs` runs it with `--check`. The
+generator deepens a shallow clone before reading and fails loudly when it cannot, because a table
+built from a depth-1 checkout is empty for a reason nobody would notice.
+
+## What a served version means
+
+A route is served when three things agree:
+
+1. `/version.json?cb=<random>` reports the four hashes - `commit`, `build`, `functions`, `bundle`.
+2. The newest production deployment in the Cloudflare Pages API names the same commit.
+3. The probe for something that commit added is present: a string in a served script, a row in a
+   served data file, a page whose own `?v=` token equals `build`.
+
+The third leg is the one that catches a page and a data file from different builds. `--pair` in
+`scripts/verify-served-revision.py` takes a page URL, a regex for the numbers on it, a data URL and
+the JSON paths that must carry the same numbers, and says which of the two ways a pair can disagree
+it is.
+
+`built_at` in `version.json` is the build's own timestamp. Before it existed, the only date on a
+served artefact was the anatomy library's `generated`, which is the date the data was made.
+
+## Deploy history, 25 December (UTC)
+
+| time | deployment | commit | what it was |
+| --- | --- | --- | --- |
+| 12:39:30 | 004e8dd1 | 2366361c | the token/check fix, green, forward |
+| 12:42:01 | 15ef5cfc | eb048749 | **backwards** - the guard could not see the ancestry |
+| 12:17:41 | 90fdad1b | e4c864e | forward |
+| 12:10:07 | c544df68 | 09bd869 | forward |
+
+Every one of these is `ad_hoc` in Cloudflare's record, because a wrangler upload is a direct upload
+and this pipeline always deploys that way. `ad_hoc` does not mean "not CI". `deployed_by` in
+`version.json` names the workflow actor when the build ran in Actions.
+
+## Queue, in order, as of this note
+
+1. The publish carrying the new guard - read its line and quote it; a guard that has never refused
+   anything is not yet a guard.
+2. Write-authority patch, then the decisions-scope patch on top of it. Neither lands alone.
+3. The model lane's six commits (two visible to a visitor; one Space not live; one route no page
+   calls).
+4. 0052, the emergency head copy. Then 0053, the owner-naming copy.
+5. The CSP, last, tested against the served headers.
+
+Open and not closable on tests alone: ProCAD P-10 (needs the four fixtures driven through the
+deployed inspector), and the French not-screened walk, which passed on 2366361 and must be re-walked
+on whatever is actually served.
