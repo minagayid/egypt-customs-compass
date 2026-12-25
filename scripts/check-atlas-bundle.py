@@ -442,11 +442,24 @@ for line in redirects.splitlines():
     m = re.match(r"^/([a-z-]+)/", src)
     if m and m.group(1) in LOCALES and m.group(1) != "en":
         lang = m.group(1)
-        # The account screen exists in English and Arabic only, so a localized account URL has
-        # nowhere in its own language to go. It redirects to the English screen rather than 404 on
-        # the way in, and that is the only crossing allowed here - the rule still holds for every
-        # page that could have been written in the reader's language.
-        if src.rstrip("/").endswith("/account") and dst.rstrip("/").endswith("/account"):
+        # A crossing is allowed only where the language gate already says the route exists in English
+        # and Arabic by decision: the credential screens and the HomzDoctor working surfaces. Those
+        # pages have nowhere in a third language to go, so a localized address redirects to the page
+        # that exists rather than 404ing on the way in. The list is read from that gate rather than
+        # copied here, so the two cannot drift into disagreeing about which routes are exempt - a page
+        # that is not exempt still may not cross, which is the rule this check exists for.
+        import importlib.util as _ilu
+        _spec = _ilu.spec_from_file_location(
+            'route_languages', str(Path(__file__).with_name('check-route-languages.py')))
+        _mod = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        exempt = {base.strip('/') for base in _mod.EXEMPT}
+        def _exempt_crossing(a, b):
+            for base in exempt:
+                if a.rstrip('/').endswith('/' + base) and b.rstrip('/').endswith('/' + base):
+                    return True
+            return False
+        if _exempt_crossing(src, dst):
             continue
         if not (dst == "/" + lang or dst.startswith("/" + lang + "/") or dst.startswith("/:")):
             crossing.append((src, dst))
