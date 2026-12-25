@@ -59,6 +59,9 @@
   var patentSources = [];
   var patentSearchedOn = '';
   var patentIndexAt = '';
+  /* A cold scan that outlived the page's patience: the answer says the register is still
+     reading, and the scan is kept when it lands, so the next reader is fast. */
+  var patentPending = false;
   var paintPatentSources = null;
   var sourceName = function (name) { return name; };
   /* The three example chips are a starting point, and after a search they sit
@@ -765,10 +768,22 @@
       var lang = document.documentElement.lang;
       var searched = !!(rows && rows.length);
       var say = EP_STATE[lang] || EP_STATE.en;
-      epLead.textContent = searched ? (EP_SEARCHED[lang] || EP_SEARCHED.en)
+      /* An empty answer is not the same as no answer. When the register was read and held
+         nothing, the line says when it was read, so a reader is not left with a spinner's
+         worth of doubt; when the scan is still running, it says that instead. */
+      var checked = '';
+      if (!searched && state === 'empty') {
+        if (patentPending) checked = ' ' + L('iv_index_pending', 'The EPO register is still reading this topic; the answer is kept when it lands.');
+        else if (patentIndexAt) {
+          var when = '';
+          try { when = new Date(patentIndexAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }); } catch (e) { when = ''; }
+          if (when) checked = ' ' + fmt(L('iv_index_checked', 'Checked at {t}; nothing on the EPO register under this wording.'), { t: when });
+        }
+      }
+      epLead.textContent = (searched ? (EP_SEARCHED[lang] || EP_SEARCHED.en)
         : state === 'empty' ? say.empty
         : state === 'failed' ? say.failed
-        : (EP_LEAD[lang] || EP_LEAD.en);
+        : (EP_LEAD[lang] || EP_LEAD.en)) + checked;
       /* The paragraph explains why nothing is searched. Over a list of searched records, or
          over a register that was asked, it would be false, so it steps aside. */
       epIntro.hidden = searched || state === 'empty' || state === 'failed';
@@ -1213,6 +1228,7 @@
           patentSources = Array.isArray(res.body.sourceStatus) ? res.body.sourceStatus : [];
           patentSearchedOn = String(res.body.searchedOn || '');
           patentIndexAt = String(res.body.indexFetchedAt || '');
+          patentPending = !!res.body.indexPending;
           if (rows.length) {
             patents = rows;
             if (paintPatentState) paintPatentState(patents, 'ok');
@@ -1222,7 +1238,10 @@
           }
           paintPatentSources();
           if (attempt < 2) {
-            return new Promise(function (done) { setTimeout(done, 2500); }).then(go);
+            /* A scan the register is still running gets longer than a plain retry: the
+               page already told the reader it is reading, and the answer usually lands
+               within ten seconds of the scan starting. */
+            return new Promise(function (done) { setTimeout(done, patentPending ? 9000 : 2500); }).then(go);
           }
           /* Nothing came back. Which of the two reasons it was decides the sentence: the
              register answered and found nothing, or it never answered. */

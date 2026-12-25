@@ -190,7 +190,7 @@ test('a topic is read from the register once and kept in the index, with the dat
 
   const first = await (await search(req('solar panel cleaning'), 'patent', fetcher, 5000, env)).json();
   assert.equal(first.patents.length, 1);
-  assert.match(first.indexFetchedAt || '', /^\d{4}-\d{2}-\d{2}$/, 'the answer says when the rows were read');
+  assert.match(first.indexFetchedAt || '', /^\d{4}-\d{2}-\d{2}T/, 'the answer says when the rows were read, to the minute, because the page prints the time');
   assert.equal(kept.size, 1, 'the rows were kept');
 
   const before = calls;

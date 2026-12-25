@@ -143,6 +143,10 @@ const LOD_CACHE=new Map();
    job's cadence, not the per-visitor calls. */
 const INDEX_PREFIX='patent:v1:';
 const INDEX_DAYS=30;
+/* How long a reader waits for a cold patent scan before being told it is still running.
+   The scan keeps going and is kept for the next reader; nobody waits out thirty to sixty
+   seconds. Measured on 25 December: a cold topic took 12 to 45 seconds, a warm one 0.15. */
+const PATENT_DEADLINE_MS=5000;
 function indexKey(sparql){
  let h=2166136261;
  for(let i=0;i<sparql.length;i+=1){h^=sparql.charCodeAt(i);h=Math.imul(h,16777619);}
@@ -154,6 +158,9 @@ function indexStore(env){
 }
 const LOD_CACHE_MS=10*60*1000;
 const lodFetched=new Map();
+/* A scan that outlived the reader's patience and is still running in the background.
+   The response says so, and the answer is kept when it lands. */
+const lodPending=new Set();
 function lodCached(key){
  const hit=LOD_CACHE.get(key);
  if(!hit)return null;
@@ -181,7 +188,7 @@ function rankByQuery(rows,terms){
   return {row,score:matched*2+(head&&title.includes(head)?1:0)};
  }).sort((a,b)=>b.score-a.score).map(x=>x.row);
 }
-async function lodTopic(q,fetcher,signal,env){
+async function lodTopic(q,fetcher,signal,env,opts={}){
  const sparql=lodQuery(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
  if(!sparql)throw Error('invalid terms');
  const url=LOD_ENDPOINT+'?query='+encodeURIComponent(sparql);
@@ -192,10 +199,12 @@ async function lodTopic(q,fetcher,signal,env){
  if(store){
   try{
    const kept=await store.get(key,'json');
-   if(kept&&Array.isArray(kept.rows)&&kept.rows.length){
-    lodKeep(sparql,kept.rows);
-    lodFetched.set(sparql,String(kept.at||''));
-    return kept.rows;
+   if(kept&&Array.isArray(kept.rows)){
+    /* An answer that was empty is an answer too: it says the register was asked at that
+       time and held nothing under those words. Kept for an hour, so a topic nobody has
+       found anything for is not re-scanned for every reader. */
+    if(kept.rows.length){lodKeep(sparql,kept.rows);lodFetched.set(sparql,String(kept.at||''));return kept.rows;}
+    if(kept.at){lodFetched.set(sparql,String(kept.at));return [];}
    }
   }catch{/* an index that cannot be read is not an error: the register still answers */}
  }
@@ -204,6 +213,7 @@ async function lodTopic(q,fetcher,signal,env){
     back in about a second. Nine and fifteen seconds were too short for the first one,
     so a novel topic always read as a timeout. Twenty and twenty-five cover the scan;
     the answer is kept for ten minutes, so the second visitor never waits. */
+ const scan=async()=>{
  let r=null,lastErr=null;
  const clocks=[20000,25000];
  for(let attempt=0;attempt<clocks.length;attempt++){
@@ -214,7 +224,12 @@ async function lodTopic(q,fetcher,signal,env){
  if(!r.ok)throw Error('upstream_http_'+r.status);
  const d=await r.json();
  const rows=(d?.results?.bindings||[]).map(b=>({subject:b?.s?.value,title:String(b?.title?.value||'').trim(),number:lodNumber(b?.s?.value)})).filter(x=>x.number&&x.title);
- if(!rows.length)return [];
+ if(!rows.length){
+  const at=new Date().toISOString();
+  if(store){try{await store.put(key,JSON.stringify({at,rows:[]}),{expirationTtl:60*60});}catch{/* an answer stands without it */}}
+  lodFetched.set(sparql,at);
+  return [];
+ }
  const subjects=[...new Set(rows.map(x=>'<'+x.subject+'>'))].join(' ');
  const dateSparql='PREFIX p: <http://data.epo.org/linked-data/def/patent/> SELECT ?s ?date WHERE { VALUES ?s { '+subjects+' } ?s p:publicationDate ?date }';
  const dates={};
@@ -229,11 +244,35 @@ async function lodTopic(q,fetcher,signal,env){
    evidence:{source:'EPO Linked Open Data',url:'https://data.epo.org/linked-data/',metadataUrl:x.subject,licenseUrl:'https://www.epo.org/en/legal/terms-of-use'}};});
  if(out.length){
   lodKeep(sparql,out);
-  const at=new Date().toISOString().slice(0,10);
+  const at=new Date().toISOString();
   lodFetched.set(sparql,at);
   if(store){try{await store.put(key,JSON.stringify({at,rows:out}),{expirationTtl:INDEX_DAYS*24*60*60});}catch{/* the answer stands without it */}}
  }
  return out;
+ };
+ /* A cold scan of a topic is thirty to sixty seconds, and no reader should wait for it.
+    The answer is given the time it deserves up to the deadline, and past that the reader
+    is told the scan is still running while it finishes in the background and is kept, so
+    the next reader is fast. Without waitUntil the scan still runs, but the isolate may be
+    torn down before it is stored; with it, the store is guaranteed. */
+ const deadline=Number(opts&&opts.deadlineMs)>0?Number(opts.deadlineMs):0;
+ if(!deadline)return scan();
+ /* One scan, not two: the same promise either answers inside the deadline or is handed
+    to the platform to finish, so the register is asked once per reader either way. */
+ const work=scan();
+ let clock;
+ const raced=await Promise.race([
+  work,
+  new Promise(done=>{clock=setTimeout(()=>done({stillScanning:true}),deadline);})
+ ]);
+ clearTimeout(clock);
+ if(raced&&raced.stillScanning){
+  lodPending.add(sparql);
+  const finished=work.catch(()=>{}).then(()=>{lodPending.delete(sparql);});
+  if(typeof opts.waitUntil==='function'){try{opts.waitUntil(finished);}catch{/* a scan that cannot be registered still runs */}}
+  return [];
+ }
+ return raced;
 }
 
 const disabled=(source,state)=>({rows:[],status:{source,ok:false,state,count:0,error:state}});
@@ -393,7 +432,7 @@ function collapseFamilies(rows){
  }
  return out;
 }
-export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
+export async function search(request,mode,fetcher=platformFetch,ms=7500,env,waitUntil){
  const p=new URL(request.url).searchParams;
  const q=(p.get('q')??'').trim().replace(/\s+/g,' ');
  const cutoff=p.get('until');
@@ -430,7 +469,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
   return !cutoff||row.dates.publication<=cutoff?[row]:[];
  },ms):pinned?{
   rows:sampleRows(cutoff),status:{source:sources[3],ok:true,state:'pinned_snapshot',count:sampleRows(cutoff).length}
- }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal,env),Math.max(ms,48000)):disabled(sources[3],'not_requested_for_topic');
+ }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal,env,{deadlineMs:PATENT_DEADLINE_MS,waitUntil}),Math.max(ms,48000)):disabled(sources[3],'not_requested_for_topic');
  /* Both registers are asked at the same moment, each with its own query, and neither is trimmed to
     match the other. The USPTO one is asked only for a topic: an exact EP number is not its query. */
  const usptoJob=paperOnly||exact||pinned?null:mode==='patent'?usptoRun(q,env,Math.max(ms,12000)):null;
@@ -464,7 +503,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
    const fetched=key?(lodFetched.get(key)||''):'';
    const eaKey=EAPO_INDEX+indexKey(JSON.stringify({page:0,pageSize:40,criteria:words.slice(0,2).map(w=>({field:'title',value:w,operator:'LIKE'}))})).slice(INDEX_PREFIX.length);
    const eaFetched=eapoFetched.get(eaKey)||'';
-   return {searchedOn:words.join(', '),searchedShape:shape,...(fetched?{indexFetchedAt:fetched}:{}),...(eaFetched?{eapoIndexFetchedAt:eaFetched}:{})};
+   return {searchedOn:words.join(', '),searchedShape:shape,...(fetched?{indexFetchedAt:fetched}:{}),...(lodPending.has(key)?{indexPending:true}:{}),...(eaFetched?{eapoIndexFetchedAt:eaFetched}:{})};
   })():{}),
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
    patents:paperOnly?'not_requested':paperMode?'topic_search_unavailable':pinned?'pinned_ep_sample':!exact?(patentRuns.some(x=>x.status.ok)?'topic_search':'unavailable'):patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},

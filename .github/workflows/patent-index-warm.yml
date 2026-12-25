@@ -25,14 +25,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Warm the topics the page suggests
+      - name: Warm the topics the page suggests, and prove they are warm
+        # A job whose purpose is speed must not pass on a cold topic. The second ask is the
+        # test: it has to come back from the index, with the time it was read, in about a
+        # second. On 25 December this job printed "HTTP 200, 0 rows" and exited 0 while two
+        # of its three topics were cold for every reader.
         run: |
           base='https://atlasworkbench.pages.dev/api/patent'
-          for q in 'passive cooling buildings' 'recycled paper packaging' 'solar panel soiling'; do
+          fail=0
+          for q in 'passive cooling buildings' 'solar panel cleaning' 'solar panel soiling'; do
             enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$q")
-            code=$(curl -sS -m 120 -o /tmp/out.json -w '%{http_code}' "$base?q=$enc" || echo 000)
+            curl -sS -m 120 -o /tmp/warm.json "$base?q=$enc" || true
+            pending=$(python3 -c 'import json;d=json.load(open("/tmp/warm.json"));print(1 if d.get("indexPending") else 0)' 2>/dev/null || echo 1)
+            # A scan the page would not wait for finishes behind the response.
+            if [ "$pending" = "1" ]; then sleep 45; fi
+            secs=$(curl -sS -m 120 -o /tmp/out.json -w '%{time_total}' "$base?q=$enc" || echo 999)
             rows=$(python3 -c 'import json;d=json.load(open("/tmp/out.json"));print(len(d.get("patents") or []))' 2>/dev/null || echo '?')
-            echo "$q -> HTTP $code, ${rows} rows"
-            sleep 10
+            idx=$(python3 -c 'import json;d=json.load(open("/tmp/out.json"));print(d.get("indexFetchedAt") or "")' 2>/dev/null || echo '')
+            echo "$q -> ${rows} rows, ${secs}s, indexFetchedAt=${idx:-ABSENT}"
+            if ! python3 -c 'import sys; secs=float(sys.argv[1]); idx=sys.argv[2].strip(); sys.exit(0 if (idx and secs <= 3) else 1)' "$secs" "$idx"; then
+              echo "::error::$q is not warm (indexFetchedAt=${idx:-ABSENT}, ${secs}s)"; fail=$((fail+1))
+            fi
+            sleep 5
           done
-          exit 0
+          if [ "$fail" -gt 0 ]; then echo "::error::$fail of 3 topics are not warm after this run"; exit 1; fi
+          echo "all three topics answered from the index"
