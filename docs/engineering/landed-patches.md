@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| c1af8aa | customs | 4ec72b87 | atlas-customs-exporter-origin-6be36679.patch | An exporter gets an answer about origin, and no total |
 | 858c635 | auth | 2ff1d651 | atlas-reset-namespace-optional-af645ca0.patch | A reset is never refused over a log line |
 | c3a5703 | auth | 2e28dae7 | atlas-owner-store-d1-id-form.patch | The owner scripts accept the D1 id in the form the API issues, and send it in the form the API takes |
 | 9c3c355 | customs | 502bbfbf | atlas-customs-check-page-24dda462.patch | The customs check page posts to the endpoint that exists |
