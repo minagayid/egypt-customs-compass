@@ -380,7 +380,11 @@ import {readOBJ} from './mesh-obj.js';
      inherit silently. A file that does declare millimetres behaves as it did before. */
   var unitKnown = false;
   function hideStaticUnits() {
-    for (var id of ['pc-mm-w', 'pc-mm-h', 'pc-mm-d', 'pc-vol-unit', 'pc-area-unit']) {
+    /* Every unit on this card, the slice rows included: a file that declares nothing prints no
+       mm anywhere, because the panel says in words that these are model units, and a millimetre
+       sign four lines above that sentence is the page contradicting itself. */
+    for (var id of ['pc-mm-w', 'pc-mm-h', 'pc-mm-d', 'pc-vol-unit', 'pc-area-unit',
+                    'pc-slice-area-unit', 'pc-slice-perim-unit', 'pc-slice-wd-unit']) {
       var el = document.getElementById(id);
       if (el) el.hidden = !unitKnown || (el.getAttribute('data-withheld') === '1');
     }
@@ -1038,6 +1042,11 @@ import {readOBJ} from './mesh-obj.js';
           .replace('{n}', mesh.tris.length.toLocaleString('en-US'))
           .replace('{v}', mesh.verts.length.toLocaleString('en-US')));
         downloads(true);
+        /* The person uploaded a mesh to see the numbers, so the panel holding them opens on a
+           successful load. Collapsing it by hand afterwards still works, and the summary line
+           stays, so the structure is legible either way. */
+        var adv = document.querySelector('details.adv');
+        if (adv) adv.open = true;
       } catch (e) {
         /* a failed load leaves the previous mesh on screen, so its scale warning must go with
            the note: a warning about the last file beside an error about this one reads as one

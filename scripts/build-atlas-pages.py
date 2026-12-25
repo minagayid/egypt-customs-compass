@@ -289,9 +289,9 @@ def demo_procad(t):
           <p class="fine" id="pc-ang-note" style="margin:6px 0 0">{t['ang_reason']}</p>
         </dl>
         <dl class="kv">
-          <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> mm²</dd>
-          <dt>{t['slice_perim']}</dt><dd><span id="pc-slice-perim">–</span> mm</dd>
-          <dt>{t['slice_wd']}</dt><dd><span id="pc-slice-wd">–</span> mm</dd>
+          <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> <span id="pc-slice-area-unit">mm²</span></dd>
+          <dt>{t['slice_perim']}</dt><dd><span id="pc-slice-perim">–</span> <span id="pc-slice-perim-unit">mm</span></dd>
+          <dt>{t['slice_wd']}</dt><dd><span id="pc-slice-wd">–</span> <span id="pc-slice-wd-unit">mm</span></dd>
         </dl>
       </div>
       <div class="row two" style="margin-top:10px">
