@@ -13,20 +13,24 @@
 // Needs CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, ATLAS_ACCOUNTS_NAMESPACE (the KV namespace)
 // and ATLAS_ACCOUNTS_D1_ID (the D1 database).
 
-import { createHash } from 'node:crypto';
-
 const ROLE_TENANTS = new Set(['dentaloop', 'homzdoctor']);
 
 /* The address hash is what uniqueness is enforced on, and the KV records do not carry it - the
-   store was indexed by it instead. It is computed here the way the routes compute it, from the
-   normalised address, so a row moved into D1 can still be found by the address someone types. */
-const sha256Hex = (text) => createHash('sha256').update(String(text)).digest('hex');
+   store was indexed by it instead, as email:<hash> -> id. So it is read from the index rather
+   than computed: the index is the store's own statement of which address belongs to which
+   account, and a hash this script worked out for itself could disagree with it and leave an
+   account findable in KV and not in D1. An account with no index entry gets no hash, and the
+   plan reports it instead of migrating it. */
+const hashFromIndex = (emailIndex, id) => {
+  for (const [hash, owner] of emailIndex) if (owner === id) return hash;
+  return null;
+};
 
 export function planFromKv({ users = [], links = [], members = [], emailIndex = new Map() }) {
   const userRows = users.map(({ id, record }) => ({
     id,
     email: String(record.email || '').trim().toLowerCase(),
-    email_hash: record.email_hash || sha256Hex(String(record.email || '').trim().toLowerCase()),
+    email_hash: record.email_hash || hashFromIndex(emailIndex, id),
     name: record.name == null ? null : String(record.name),
     org: record.org == null ? null : String(record.org),
     salt: record.salt == null ? null : record.salt,
