@@ -10,10 +10,11 @@ const T = {
     savedToAccount: 'Saved to your account',
     onDevice: 'On this device',
     deviceOnly: 'The cases listed here are on this device, not on the server.',
+    emptyDeviceOnly: 'Nothing is saved on this device yet. Anything you file while signed out stays on this device.',
     deviceAndServer: 'These are also on this device. The list above is the one your account holds.',
     signIn: 'Sign in to see the cases you filed.',
     emptyServer: 'No cases are saved to your account yet.',
-    emptyDevice: 'No cases are saved on this device.',
+    emptyDevice: 'Nothing is saved on this device yet.',
     none: 'This deployment keeps no cases on the server, so nothing here is stored for a clinician.',
     waiting: 'waiting for review',
     approved: 'reviewed',
@@ -27,10 +28,11 @@ const T = {
     savedToAccount: 'محفوظة في حسابك',
     onDevice: 'على الجهاز ده',
     deviceOnly: 'الحالات اللي في الليستة دي على الجهاز ده، مش على السيرفر.',
+    emptyDeviceOnly: 'مفيش حاجة محفوظة على الجهاز ده لسه. أي حالة بتبعتها وانت مش داخل بحسابك بتفضل على الجهاز ده.',
     deviceAndServer: 'دي كمان على الجهاز ده. الليستة اللي فوق هي اللي في حسابك.',
     signIn: 'ادخل عشان تشوف الحالات اللي بعتها.',
     emptyServer: 'مفيش حالات محفوظة في حسابك لسه.',
-    emptyDevice: 'مفيش حالات محفوظة على الجهاز ده.',
+    emptyDevice: 'مفيش حاجة محفوظة على الجهاز ده لسه.',
     none: 'النسخة دي مش بتخزن حالات على السيرفر، يعني مفيش حاجة محفوظة لدكتور.',
     waiting: 'مستنية مراجعة',
     approved: 'اتراجعت',
@@ -41,6 +43,22 @@ const T = {
     unknown: 'حالة بدون كلام',
   },
 };
+
+const MONTHS = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+};
+
+/* One date format on a row, whichever language it is read in, with Latin digits as the rest of the
+   site prints them. Two formats in one line was what the first render showed: 2026-12-20 for the
+   filed date beside 21-12-2026 for the reviewed one. */
+function formatDate(value) {
+  const text = String(value || '').slice(0, 10);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!m) return text;
+  const day = String(Number(m[3]));
+  return `${day} ${MONTHS[lang][Number(m[2]) - 1]} ${m[1]}`;
+}
 
 const CASES_KEY = 'homzdoctor.cases.v2';
 const lang = (document.documentElement.lang || 'en').startsWith('ar') ? 'ar' : 'en';
@@ -78,13 +96,13 @@ function rowFor(entry) {
     el.textContent = text;
     return el;
   };
-  const when = entry.created_at ? String(entry.created_at).slice(0, 10) : '';
+  const when = entry.created_at ? formatDate(entry.created_at) : '';
   const state = t[entry.status] || entry.status || t.waiting;
   // One line: the date, then either who decided and when, or the state if nobody has yet.
   // "2026-12-20 · reviewed by Dr A. Hassan on 2026-12-21", not "reviewed · Reviewed by ...".
   const parts = [when];
   if (entry.reviewed_by) {
-    parts.push(`${t.reviewedBy} ${entry.reviewed_by}${entry.reviewed_at ? ' ' + t.on + ' ' + String(entry.reviewed_at).slice(0, 10) : ''}`);
+    parts.push(`${t.reviewedBy} ${entry.reviewed_by}${entry.reviewed_at ? ' ' + t.on + ' ' + formatDate(entry.reviewed_at) : ''}`);
   } else if (state) {
     parts.push(state);
   }
@@ -101,6 +119,9 @@ function renderList(target, rows, emptyText) {
   if (!list) return;
   list.textContent = '';
   if (!rows.length) {
+    // An empty list says nothing of its own when the sentence above it already said it: two
+    // versions of "nothing is saved yet" one under the other reads as a fault.
+    if (!emptyText) return;
     const li = document.createElement('li');
     li.className = 'sub';
     li.textContent = emptyText;
@@ -110,10 +131,15 @@ function renderList(target, rows, emptyText) {
   for (const row of rows) list.appendChild(rowFor(row));
 }
 
-function showDevice() {
+function showDevice({ deviceOnly = false } = {}) {
   const rows = deviceCases();
   $('hd-device').hidden = false;
-  renderList('hd-device-list', rows, t.emptyDevice);
+  // "The cases listed here are on this device" belongs only where there are device cases to list;
+  // with an empty list the sentence would contradict the line under it.
+  const note = $('hd-device-note');
+  note.hidden = false;
+  note.textContent = rows.length ? (deviceOnly ? t.deviceOnly : t.deviceAndServer) : t.emptyDeviceOnly;
+  renderList('hd-device-list', rows, '');
   return rows;
 }
 
@@ -126,22 +152,19 @@ async function boot() {
   }
 
   if (!response) {
-    $('hd-device-note').textContent = t.deviceOnly;
-    showDevice();
+    showDevice({ deviceOnly: true });
     status(t.none);
     return;
   }
   if (response.status === 401) {
     $('hd-signed-out').hidden = false;
-    showDevice();
-    $('hd-device-note').textContent = t.deviceOnly;
+    showDevice({ deviceOnly: true });
     return;
   }
   if (!response.ok) {
     // A deployment that does not bind cases to accounts answers 404. That is not an error to the
     // person reading it: it means the list they have is the device's.
-    $('hd-device-note').textContent = t.deviceOnly;
-    showDevice();
+    showDevice({ deviceOnly: true });
     return;
   }
 
@@ -160,9 +183,7 @@ async function boot() {
 
   // With cases on the account, the device list is only worth a sentence when it holds something;
   // when it is empty the list's own line says so and a second sentence would be noise.
-  const rows = showDevice();
-  $('hd-device-note').hidden = !rows.length;
-  $('hd-device-note').textContent = rows.length ? t.deviceAndServer : '';
+  showDevice();
 }
 
 boot();

@@ -66,6 +66,7 @@ test('the localized tool is the target, and the notice page where a language has
     const prefix = lang === 'en' ? '' : '/' + lang;
     assert.equal(all['innovator:' + lang].target, prefix + '/innovator/', 'innovator ' + lang);
     assert.equal(all['homzdoctor:' + lang].target, prefix + '/homzdoctor/', 'homzdoctor ' + lang);
+    assert.equal(all['genopedia:' + lang].target, prefix + '/genopedia/', 'genopedia ' + lang);
   }
   // Hindi and Simplified Chinese serve a notice page for Innovator; the notice lives at the same
   // address, so the reader is told the tool is not translated instead of landing in English.
@@ -80,7 +81,10 @@ test('the routes that were already right are untouched', () => {
   assert.equal(all['customs:ar'].target, '/customs/');
   assert.equal(all['customs:de'].target, '/customs/demo/de/');
   assert.equal(all['dentaloop:ar'].target, '/ar/dentaloop/lab/');
-  assert.match(all['genopedia:de'].target, /^https:\/\/genopedia-structure-atlas\.pages\.dev\//);
+  // GenoPedia stays on the site now: the structure viewer it used to open is a different tool
+  // with no way back, so the button opens GenoPedia's own page.
+  assert.equal(all['genopedia:de'].target, '/de/genopedia/');
+  assert.equal(all['genopedia:en'].target, '/genopedia/');
 });
 
 /* What the installed icon opens.

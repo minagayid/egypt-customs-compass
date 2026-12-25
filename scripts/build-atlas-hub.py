@@ -81,8 +81,10 @@ def make_hub_assets(base, apps):
                     target = ('/' + lang if lang != 'en' else '') + '/' + slug + '/'
                 if slug == 'procad':
                     target = targets[slug] + f'?lang={lang}'
-                elif slug == 'genopedia' and lang != 'en':
-                    target = f'https://genopedia-structure-atlas.pages.dev/?lang={lang}'
+                elif slug == 'genopedia':
+                    # Its own page on this site, not the structure viewer: the viewer is a
+                    # different tool with no way back to the lookup.
+                    target = ('/' + lang if lang != 'en' else '') + '/genopedia/'
                 actions = (f'<a class="primary" href="{escape(target,quote=True)}">{open_app}</a>'
                            f'<a href="{data_link}">{sources}</a><a href="/install/{slug}/?lang={lang}">{escape(install_label[lang][0])}</a>')
                 scope_line = f'<p><strong>{scope_label}.</strong> {escape(scope)}</p>' if scope else ""

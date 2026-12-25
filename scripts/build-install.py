@@ -85,7 +85,10 @@ def install_desc(slug, lang, product):
 def destination(slug,lang):
     code = "zh-Hans" if lang == "zh-hans" and slug == "innovator" else lang
     if slug == "genopedia":
-        return "https://genopedia-structure-atlas.pages.dev/?lang=" + lang
+        # The structure viewer is a different tool with no way back, so the button opens
+        # GenoPedia's own page like the other five. If the viewer is worth keeping, it belongs on
+        # that page as a labelled secondary link, not as the primary button on the install sheet.
+        return ("/" + lang if lang != "en" else "") + "/genopedia/"
     if slug == "procad":
         # The ProCAD app is served from this site now. It used to open the Hugging Face Space,
         # which was a second deployment of the same tool; the Space's source is kept in

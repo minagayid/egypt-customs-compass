@@ -117,8 +117,12 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
   Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()
 
 # GenoPedia live lookup: its own strict CSP, same-origin API only.
+# GenoPedia's own policy used to be stricter than the site's, and it refused the page's own
+# beacon (static.cloudflareinsights.com) on every load, so the analytics never ran, and it refused
+# the two inline styles the template ships, so a padding-top and a margin-top were silently
+# dropped. A policy that blocks the page's own script is not a stricter policy, it is a broken one.
 /genopedia/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
   Cache-Control: public, max-age=0, must-revalidate
 
 # The two Cloudflare Web Analytics origins in script-src and connect-src above are the beacon and

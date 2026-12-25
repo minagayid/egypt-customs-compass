@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| da23ce2 | homz | d13d98796d | homz-patient-panel-and-manifest.patch-92640626.gz | homzdoctor: a person can see the cases their own account filed, and an installed app opens its own page |
+| 88b61bd | homz | 4e71811e02 | homz-panel-copy-and-genopedia-csp.patch-a1358d9b.gz | homzdoctor panel copy, and genopedia's own beacon and inline styles |
+| 63ee466 | homz | d13d98796d | homz-patient-panel-and-manifest.patch-92640626.gz | homzdoctor: a person can see the cases their own account filed, and an installed app opens its own page |
 | 759a729 | genopedia | 66e4718d17 | genopedia-ar-short-count-on-9796941-0fdfc270.patch | genopedia: the Arabic sentence about a short sequence stops assuming a count |
 | da66e18 | genopedia | d21a168957 | genopedia-report-labels-on-9796941-5845ac88.patch | genopedia: the sequence-quality report labels its rows in the reader's language |
 | a431e58 | homz | 8df3c646bc | homz-account-read-and-per-project-never.patch-b8a8d69a.gz | homzdoctor: a case and its photograph are read through one rule, and the account is additive |
