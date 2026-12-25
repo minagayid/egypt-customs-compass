@@ -50,25 +50,26 @@ test('the header chip is in the page\'s own language, signed in or not', () => {
   assert.match(BUILD, /SIGNIN_LABEL\.get/, 'the DentaLoop chip writes its own sign-in label again');
 });
 
-test('no build source still calls the HomzDoctor page a demonstration', () => {
-  /* The table test above passed while the served French page still said "Démonstration", because
-     that word came from a different file: the form note in atlas_fr.py and its five siblings. This
-     sweep reads those notes where they live, so the next one cannot hide in a file the table does
-     not know about. It is scoped to the HomzDoctor form notes on purpose: the homepage lede calls
-     the five browser tools "demonstrations" in six languages too, and that is a separate finding
-     reported to the parent rather than quietly reworded here. */
+test('no build source calls a page a demonstration, in any of the eight languages', () => {
+  /* The table test passed while the served French page still said "Démonstration": that word came
+     from the form note in atlas_fr.py, and the homepage lede said it in four languages as well.
+     This sweep reads every copy module the build writes from, so the next one cannot hide in a file
+     the table does not know about. Two phrases are allowed and named: the customs patent copy calls
+     its local dataset a pilot corpus, and DentaLoop's reference lab says no customer work reaches
+     it. Arabic is matched on "عرض تجريبي" (a demo) rather than "تجريبي" alone, which is also the
+     ordinary word for an experimental structure, record or build. */
   const dir = join(root, 'scripts');
-  const TRIAL = /démonstration|demostraci|demonstration|демонстрац|प्रदर्शन|演示|تجريب/i;
-  // The note itself, in each language it is written: "this form stays in this browser" ...
-  const FORM_NOTE = /formulaire|Formular|formulario|форма|फ़ॉर्म|表单|form stays|draft you typed/i;
+  const TRIAL = /démonstration|demostraci|demonstration|демонстрац|प्रदर्शन|演示|عرض تجريبي/i;
+  const ALLOWED = [/pilote local/i, /local pilot/i, /no customer work/i, /It used to call itself/];
   const files = readdirSync(dir).filter((f) => f.endsWith('.py') && !f.startsWith('_'));
   const offenders = [];
   for (const file of files) {
     const text = readFileSync(join(dir, file), 'utf8');
     for (const line of text.split('\n')) {
-      if (!TRIAL.test(line) || !FORM_NOTE.test(line)) continue;
+      if (!TRIAL.test(line)) continue;
+      if (ALLOWED.some((ok) => ok.test(line))) continue;
       offenders.push(`${file}: ${line.trim().slice(0, 90)}`);
     }
   }
-  assert.deepEqual(offenders, [], 'a HomzDoctor form note still frames the page as a demonstration');
+  assert.deepEqual(offenders, [], 'a build source still frames a page as a demonstration');
 });
