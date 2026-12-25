@@ -66,6 +66,12 @@ export function roleFor(tenantId, asked) {
 }
 
 export const SESSION_DAYS = 30;
+/* An account session lasts thirty days at most and twelve hours without a request. The thirty days
+ * were always there; the idle window is what was missing, and it is the same defect the audit named
+ * on the clinician cookie: a signed cookie with an expiry is not a policy about a session somebody
+ * walked away from. Twelve hours rather than the clinician's thirty minutes because this is the
+ * cookie a person uses across the day, on their own account. */
+export const ACCOUNT_IDLE_HOURS = 12;
 export const MIN_PASSWORD = 10;
 export const ITERATIONS = 100000;
 
@@ -199,6 +205,24 @@ export async function currentUser(env, request, tenant) {
   if (!record) return null;
   const session = JSON.parse(record);
   if (session.revoked_at) return null;
+  const key = sessionKey(tenant, claims.sid);
+  const created = Date.parse(session.created_at || '') || 0;
+  const seen = Date.parse(session.last_seen || '') || created;
+  /* The idle window, enforced here because this is the only place every authenticated request
+   * passes through. A session that has gone quiet is ended rather than left to its absolute
+   * expiry: the record is marked revoked, so the cookie cannot come back by being presented
+   * again after the window. */
+  if (!seen || Date.now() - seen > ACCOUNT_IDLE_HOURS * 3600 * 1000) {
+    await getKV(env).put(key, JSON.stringify({ ...session, revoked_at: new Date().toISOString(), revoked_why: 'idle' }));
+    return null;
+  }
+  /* Sliding the window costs a write, so it is done at most once a minute per session rather than
+   * on every request. The remaining lifetime of the record is preserved: a put without an expiry
+   * would quietly turn a thirty-day session into a forever one. */
+  if (Date.now() - seen > 60000 && created) {
+    const remaining = Math.max(60, Math.floor((created + SESSION_DAYS * 86400000 - Date.now()) / 1000));
+    await getKV(env).put(key, JSON.stringify({ ...session, last_seen: new Date().toISOString() }), { expirationTtl: remaining });
+  }
   const userRaw = await getKV(env).get(userKey(claims.sub));
   if (!userRaw) return null;
   const user = JSON.parse(userRaw);
