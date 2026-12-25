@@ -14,8 +14,16 @@ const build = read('../scripts/build-atlas-pages.py');
 
 test('the dossier buttons carry labels, not the sentences they say afterwards', () => {
   const block = build.slice(build.indexOf('id="iv-copy"'), build.indexOf('id="iv-dossier-status"'));
-  assert.ok(block.includes("{t['copy']}"), 'the copy button lost its label key');
-  assert.ok(block.includes("{t['download']}"), 'the download button lost its label key');
+  assert.ok(block.includes("{t['copy_btn']}"), 'the copy button lost its label key');
+  assert.ok(block.includes("{t['download_btn']}"), 'the download button lost its label key');
+  assert.ok(!block.includes("{t['copy']}"), 'the copy button is labelled with the status sentence again');
+  assert.ok(!block.includes("{t['download']}"), 'the download button is labelled with the status sentence again');
+  for (const rel of ['../scripts/build-atlas-pages.py', '../scripts/atlas_de.py', '../scripts/atlas_es.py',
+    '../scripts/atlas_fr.py', '../scripts/atlas_hi.py', '../scripts/atlas_ru.py', '../scripts/atlas_zh.py']) {
+    const src = read(rel);
+    assert.ok(src.includes('copy_btn='), rel + ' has no copy_btn label');
+    assert.ok(src.includes('download_btn='), rel + ' has no download_btn label');
+  }
   /* The label keys are the page dictionary's; the status keys are the innovator one.
      If the status keys are named copy/download again they overwrite the labels when the
      two dictionaries are merged, and the button reads "Dossier copied." before a press.
