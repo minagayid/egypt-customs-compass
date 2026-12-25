@@ -17,7 +17,7 @@ permissions:
 jobs:
   reproduce:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,6 +54,19 @@ jobs:
           set -euo pipefail
           git checkout --detach "${{ steps.served.outputs.commit }}"
           git log --oneline -1
+      - name: Restore the fetched muscle geometry
+        id: muscle-geometry
+        uses: actions/cache@v4
+        with:
+          path: data/anatomy/geometry/muscle-bodyparts3d-obj.zip
+          key: muscle-geometry-${{ hashFiles('data/anatomy/index.json') }}
+      - name: Fetch the muscle geometry the anatomy library needs
+        # The commit checked out above may be one whose anatomy build fetches its muscle meshes,
+        # and the build below would otherwise download 136 MB with no timeout of its own. The
+        # script verifies every mesh hash against the index, so a restored archive is checked.
+        if: steps.muscle-geometry.outputs.cache-hit != 'true'
+        timeout-minutes: 20
+        run: python3 scripts/fetch-muscle-geometry.py
       - name: Build that commit
         run: python3 scripts/build-atlas.py atlas.zip
       - name: Compare the bundle with the served one
