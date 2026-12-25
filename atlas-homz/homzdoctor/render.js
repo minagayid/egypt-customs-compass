@@ -952,11 +952,14 @@ export function renderCase(record, options = {}) {
     <dl class="kv hd-kv">${rows([
       [t('lScreened'), esc(when(record.triage.screened_at))],
       [t('lPatterns'), esc(!screened ? t('triagePatternsNotScreened') : matched.length ? matched.join(' · ') : t('triageNone'))],
-      decided ? [t('lDisposition'), esc(lang === 'ar' ? decided.reason.ar : decided.reason.en)] : null,
+      // Not screened means there is no disposition to state: the service's reason says "no
+      // warning pattern from the fixed list matched", which is the sentence this card exists
+      // to stop printing when the words were never in a language the list reads.
+      screened && decided ? [t('lDisposition'), esc(lang === 'ar' ? decided.reason.ar : decided.reason.en)] : null,
       disagreed ? [t('secAssessment'), esc(t('sevClass.' + assessed))] : null,
     ])}</dl>
     ${!screened ? `<p class="sub" data-not-screened="1">${esc(t('notScreenedNote'))}</p>` : ''}
-    ${decided ? `<p class="sub" data-disposition="${esc(decided.code)}">${esc(dispositionCaveat(decided.level, lang))}</p>` : ''}
+    ${screened && decided ? `<p class="sub" data-disposition="${esc(decided.code)}">${esc(dispositionCaveat(decided.level, lang))}</p>` : ''}
     ${modelAheadOfScreen(record, assessed, decided)}</section>`);
   }
 
