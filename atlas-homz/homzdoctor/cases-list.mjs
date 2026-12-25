@@ -91,22 +91,22 @@ const STATUS_AR = { waiting: 'مستنية مراجعة', approved: 'اتراج�
 export function savedCountText(count, lang = 'en', { earlierBuild = false } = {}) {
   const n = Number.isFinite(Number(count)) ? Math.max(0, Math.round(Number(count))) : 0;
   if (lang !== 'ar') {
-    if (n === 0) return 'No cases are saved on this device.';
+    if (n === 0) return 'No cases are saved on this device, and nothing is saved on the server.';
     if (!earlierBuild) {
-      if (n === 1) return '1 case is saved on this device.';
-      return `${n} cases are saved on this device.`;
+      if (n === 1) return '1 case is saved on this device, not on the server.';
+      return `${n} cases are saved on this device, not on the server.`;
     }
     if (n === 1) return '1 case is saved on this device, saved by an earlier version of this page. This demonstration no longer keeps cases; you can open it or delete it here.';
     return `${n} cases are saved on this device, saved by an earlier version of this page. This demonstration no longer keeps cases; you can open or delete them here.`;
   }
   const digits = (value) => String(value);
-  if (n === 0) return 'مفيش حالات محفوظة على الجهاز ده.';
+  if (n === 0) return 'مفيش حالات محفوظة على الجهاز ده، ومفيش حاجة محفوظة على السيرفر.';
   const older = 'محفوظة بنسخة أقدم من الصفحة دي. العرض ده مابقاش بيحفظ حالات؛ تقدر تفتحها أو تمسحها من هنا.';
   if (!earlierBuild) {
-    if (n === 1) return 'حالة واحدة محفوظة على الجهاز ده.';
-    if (n === 2) return 'حالتين محفوظين على الجهاز ده.';
-    if (n <= 10) return `${digits(n)} حالات محفوظة على الجهاز ده.`;
-    return `${digits(n)} حالة محفوظة على الجهاز ده.`;
+    if (n === 1) return 'حالة واحدة محفوظة على الجهاز ده، مش على السيرفر.';
+    if (n === 2) return 'حالتين محفوظين على الجهاز ده، مش على السيرفر.';
+    if (n <= 10) return `${digits(n)} حالات محفوظة على الجهاز ده، مش على السيرفر.`;
+    return `${digits(n)} حالة محفوظة على الجهاز ده، مش على السيرفر.`;
   }
   if (n === 1) return `حالة واحدة محفوظة على الجهاز ده، ${older}`;
   if (n === 2) return `حالتين محفوظين على الجهاز ده، محفوظين بنسخة أقدم من الصفحة دي. العرض ده مابقاش بيحفظ حالات؛ تقدر تفتحهم أو تمسحهم من هنا.`;

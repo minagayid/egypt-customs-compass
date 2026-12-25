@@ -19,13 +19,13 @@ function fakeStorage(initial = {}) {
 }
 
 test('the count is a sentence, in both languages, with the right Arabic form', () => {
-  assert.equal(savedCountText(0, 'en'), 'No cases are saved on this device.');
-  assert.equal(savedCountText(1, 'en'), '1 case is saved on this device.');
-  assert.equal(savedCountText(4, 'en'), '4 cases are saved on this device.');
+  assert.equal(savedCountText(0, 'en'), 'No cases are saved on this device, and nothing is saved on the server.');
+  assert.equal(savedCountText(1, 'en'), '1 case is saved on this device, not on the server.');
+  assert.equal(savedCountText(4, 'en'), '4 cases are saved on this device, not on the server.');
 
-  assert.equal(savedCountText(0, 'ar'), 'مفيش حالات محفوظة على الجهاز ده.');
-  assert.equal(savedCountText(1, 'ar'), 'حالة واحدة محفوظة على الجهاز ده.');
-  assert.equal(savedCountText(2, 'ar'), 'حالتين محفوظين على الجهاز ده.');
+  assert.equal(savedCountText(0, 'ar'), 'مفيش حالات محفوظة على الجهاز ده، ومفيش حاجة محفوظة على السيرفر.');
+  assert.equal(savedCountText(1, 'ar'), 'حالة واحدة محفوظة على الجهاز ده، مش على السيرفر.');
+  assert.equal(savedCountText(2, 'ar'), 'حالتين محفوظين على الجهاز ده، مش على السيرفر.');
   // The site prints one numeral system, Latin digits, so the Arabic sentence does too
   // (Mina's call on 17 December, recorded in scripts/build-atlas-pages.py).
   assert.match(savedCountText(9, 'ar'), /9 حالات/);
@@ -54,9 +54,9 @@ test('cases from an earlier build are named as such, and the demonstration line 
   assert.match(savedCountText(7, 'ar', { earlierBuild: true }), /7 حالات.*أقدم/);
 
   // The ordinary sentence is untouched where the deployment does keep cases.
-  assert.equal(savedCountText(1, 'en'), '1 case is saved on this device.');
-  assert.equal(savedCountText(1, 'en', { earlierBuild: false }), '1 case is saved on this device.');
-  assert.equal(casesPanelState({ count: 1, lang: 'en' }).summary, '1 case is saved on this device.');
+  assert.equal(savedCountText(1, 'en'), '1 case is saved on this device, not on the server.');
+  assert.equal(savedCountText(1, 'en', { earlierBuild: false }), '1 case is saved on this device, not on the server.');
+  assert.equal(casesPanelState({ count: 1, lang: 'en' }).summary, '1 case is saved on this device, not on the server.');
   assert.match(casesPanelState({ count: 1, lang: 'en', earlierBuild: true }).summary, /earlier version/);
 });
 

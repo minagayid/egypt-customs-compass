@@ -122,7 +122,12 @@ test('the page names the reviewer and says he owns the product, in both language
   const en = readFileSync(new URL('../atlas-homz/homzdoctor/clinic/index.html', import.meta.url), 'utf8');
   const ar = readFileSync(new URL('../atlas-homz/ar/homzdoctor/clinic/index.html', import.meta.url), 'utf8');
   assert.match(en, /Mina Gayid/);
-  assert.match(en, /no independent clinical reviewer/i);
+  // The page used to say there is no independent clinical reviewer, which was true of this
+  // deployment and false of the design. It now says who reviews here and what a reviewer account
+  // would be: checked against a licence, able to veto, unable to release in place of the doctor.
+  assert.match(en, /no reviewer account has been appointed yet/);
+  assert.match(en, /cannot release a case in place of the doctor/);
   assert.match(ar, /مينا جايد/);
-  assert.match(ar, /مفيش دكتور مراجع مستقل/);
+  assert.match(ar, /مفيش حساب مراجع متعيّن لسه/);
+  assert.match(ar, /مش بيقدر يعتمد حالة مكان الدكتور/);
 });
