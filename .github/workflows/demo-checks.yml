@@ -238,6 +238,28 @@ jobs:
           branch="${PREVIEW_BRANCH:-main}"
           echo "Deploying the tested commit $TESTED to $target on branch $branch"
           "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist --project-name="$target" --branch="$branch" --commit-hash="$TESTED"
+      - name: Verify production serves the build it just published
+        if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
+          ACCOUNT: ${{ secrets.ATLAS_ACCOUNT_ID }}
+          PROJECT: ${{ github.event.inputs.project }}
+        run: |
+          # The deploy step above reports that wrangler accepted an upload. That is not the same
+          # as the edge serving it. On 25 December production was labelled 65ce43d while the
+          # bytes behind it were the c168bf7 build, and every gate that named a served version
+          # named the wrong one. This reads back what the edge serves, compares all four hashes
+          # against the version.json of the zip that was deployed, and refuses to call the run a
+          # success when they disagree.
+          target="${PROJECT:-atlasworkbench}"
+          python3 scripts/verify-served-revision.py \
+            --base "https://${target}.pages.dev" \
+            --expected dist/version.json \
+            --wait 120 \
+            --repair \
+            --account "$ACCOUNT" \
+            --project "$target" \
+            --token "$CLOUDFLARE_API_TOKEN"
       - name: Check the edge is serving this build
         if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
         run: |
