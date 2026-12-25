@@ -13,13 +13,27 @@
 // made before the move. Nothing here treats the mirror as the record of truth.
 
 const HEX32 = /^[\da-f]{32}$/i;
+/* D1 database ids are issued as dashed UUIDs, and that is the form the REST endpoint accepts: the
+ * same id with the dashes removed answers 400. The check here accepted only 32 bare hex characters,
+ * so a real database id was refused by the tooling while the API refused its undashed twin - every
+ * owner script was unusable against the database it was written for. Both forms are accepted now,
+ * and the undashed one is written back into the form the API takes. */
+const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+
+export function d1DatabaseId(value) {
+  const raw = String(value || '');
+  if (UUID.test(raw)) return raw;
+  if (!HEX32.test(raw)) return '';
+  return `${raw.slice(0, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}-${raw.slice(16, 20)}-${raw.slice(20)}`;
+}
 
 /* A D1 database over the REST endpoint, in the shape the Workers binding has: prepare().bind()
    with first/all/run, plus batch. */
 export function cloudflareD1({account, database, token, request = fetch}) {
-  if (!HEX32.test(String(account || '')) || !HEX32.test(String(database || '')) || !token)
+  const databaseId = d1DatabaseId(database);
+  if (!HEX32.test(String(account || '')) || !databaseId || !token)
     throw new Error('Authorized Cloudflare account ID, D1 database ID and scoped token required');
-  const url = `https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${database}/query`;
+  const url = `https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${databaseId}/query`;
 
   async function call(sql, params) {
     let res;
