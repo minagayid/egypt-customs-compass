@@ -13,6 +13,12 @@ import { parseStaticOBJ, initRenderer, isToothMesh } from './anatomy-gallery.js'
 
 const BASE = '/assets/anatomy/library/';
 
+// The index carries the SPDX id, because that is the form a machine reads. A person
+// reading the record gets the same spelling the licence card above the list uses, so the
+// card and the row cannot look like two different licences.
+const LICENCE_PROSE = {'CC-BY-4.0': 'CC BY 4.0'};
+const licenceText = id => LICENCE_PROSE[id] || id;
+
 const COPY = {
   en: {
     parametric: 'Parametric', parametric_note: 'A shape generated from the published crown and root dimensions, not a scan. No cusp pattern or root curvature is modelled.',
@@ -119,6 +125,66 @@ const COPY = {
     teeth: '颗牙', bones: '块骨', cartilage: '块软骨',
   },
 };
+
+
+// When WebGL is not there, the library still has to be usable: the record is the useful
+// half of this page, so the 3D box is replaced by a message that says so, and nothing the
+// reader came for is hidden. The reference-anatomy gallery above does the same with
+// data-state="error" and a still; the library has no per-structure still to show, so it
+// says the record is readable instead of inventing a picture.
+const FALLBACK = {
+  en: {
+    no3dTitle: '3D view unavailable on this device',
+    no3d: 'WebGL is off or blocked, so the mesh cannot be drawn. The record above is complete and readable: the name, region, identifiers, measurements and licence all stand, and the mesh file opens on its own.',
+    meshTitle: 'This mesh could not be loaded',
+    meshBody: 'The record above is still complete and readable, and the mesh file opens on its own.',
+  },
+  ar: {
+    no3dTitle: 'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز',
+    no3d: 'WebGL متوقف أو محجوب، فلا يمكن رسم المجسم. السجل أعلاه كامل ومقروء: الاسم والمنطقة والمعرّفات والقياسات والترخيص كلها قائمة، وملف المجسم يُفتح وحده.',
+    meshTitle: 'تعذّر تحميل هذا المجسم',
+    meshBody: 'السجل أعلاه ما زال كاملًا ومقروءًا، وملف المجسم يُفتح وحده.',
+  },
+  es: {
+    no3dTitle: 'Vista 3D no disponible en este dispositivo',
+    no3d: 'WebGL está desactivado o bloqueado, así que la malla no se puede dibujar. El registro de arriba está completo y se puede leer: el nombre, la región, los identificadores, las medidas y la licencia siguen en pie, y el archivo de malla se abre por separado.',
+    meshTitle: 'No se pudo cargar esta malla',
+    meshBody: 'El registro de arriba sigue completo y legible, y el archivo de malla se abre por separado.',
+  },
+  de: {
+    no3dTitle: '3D-Ansicht auf diesem Gerät nicht verfügbar',
+    no3d: 'WebGL ist aus oder blockiert, deshalb lässt sich das Mesh nicht zeichnen. Der Datensatz oben ist vollständig und lesbar: Name, Region, Kennungen, Maße und Lizenz gelten weiter, und die Mesh-Datei lässt sich einzeln öffnen.',
+    meshTitle: 'Diese Mesh-Datei konnte nicht geladen werden',
+    meshBody: 'Der Datensatz oben bleibt vollständig und lesbar, und die Mesh-Datei lässt sich einzeln öffnen.',
+  },
+  fr: {
+    no3dTitle: 'Vue 3D indisponible sur cet appareil',
+    no3d: "WebGL est désactivé ou bloqué, le maillage ne peut donc pas être dessiné. La fiche ci-dessus est complète et lisible : le nom, la région, les identifiants, les mesures et la licence restent valables, et le fichier de maillage s'ouvre séparément.",
+    meshTitle: "Ce maillage n'a pas pu être chargé",
+    meshBody: "La fiche ci-dessus reste complète et lisible, et le fichier de maillage s'ouvre séparément.",
+  },
+  ru: {
+    no3dTitle: 'Трёхмерный вид на этом устройстве недоступен',
+    no3d: 'WebGL отключён или заблокирован, поэтому сетку нельзя нарисовать. Запись выше полная и доступна для чтения: название, область, идентификаторы, размеры и лицензия в силе, а файл сетки открывается отдельно.',
+    meshTitle: 'Не удалось загрузить эту сетку',
+    meshBody: 'Запись выше по-прежнему полная и доступная, а файл сетки открывается отдельно.',
+  },
+  hi: {
+    no3dTitle: 'इस डिवाइस पर 3D दृश्य उपलब्ध नहीं',
+    no3d: 'WebGL बंद या अवरुद्ध है, इसलिए मेश नहीं बनाया जा सकता। ऊपर का रिकॉर्ड पूरा और पठनीय है: नाम, क्षेत्र, पहचानकर्ता, माप और लाइसेंस सब मान्य हैं, और मेश फ़ाइल अलग से खुलती है।',
+    meshTitle: 'यह मेश लोड नहीं हो सकी',
+    meshBody: 'ऊपर का रिकॉर्ड अब भी पूरा और पठनीय है, और मेश फ़ाइल अलग से खुलती है।',
+  },
+  'zh-hans': {
+    no3dTitle: '此设备无法显示 3D 视图',
+    no3d: 'WebGL 已关闭或被阻止，因此无法绘制网格。上方记录完整可读：名称、区域、标识、尺寸和许可全部有效，网格文件可单独打开。',
+    meshTitle: '无法加载此网格',
+    meshBody: '上方记录仍然完整可读，网格文件可单独打开。',
+  },
+};
+const fallback = FALLBACK[lang] || FALLBACK.en;
+// A way to see the fallback on a device that does have WebGL: append ?nogl=1.
+const FORCE_FALLBACK = /[?&]nogl=1(?:&|$)/.test(location.search);
 
 const lang = (document.documentElement.lang || 'en').toLowerCase();
 const t = COPY[lang] || COPY.en;
@@ -299,7 +365,7 @@ export function mountLibrary(root) {
     fact(dl, t.fma, s.fma || '');
     fact(dl, t.extent, extentText(s.extent_mm));
     fact(dl, t.triangles, s.triangles ? String(s.triangles) : '');
-    fact(dl, t.licence, s.licence || '');
+    fact(dl, t.licence, s.licence ? licenceText(s.licence) : '');
     detail.append(h, sub, dl);
 
     if (s.parametric) {
@@ -352,10 +418,28 @@ export function mountLibrary(root) {
     openMesh(canvas, status, BASE + s.mesh);
   }
 
+  function showFallback(canvas, status, title, body) {
+    const stage = canvas.parentNode;
+    if (!stage || stage.dataset.state === 'error') return;
+    stage.dataset.state = 'error';
+    canvas.hidden = true;
+    const box = document.createElement('div');
+    box.className = 'al-fallback';
+    const head = document.createElement('p');
+    head.className = 'al-fallback-title';
+    head.textContent = title;
+    const text = document.createElement('p');
+    text.textContent = body;
+    box.append(head, text);
+    stage.append(box);
+    status.textContent = title;
+  }
+
   function openMesh(canvas, status, url) {
     let renderer;
+    if (FORCE_FALLBACK) { showFallback(canvas, status, fallback.no3dTitle, fallback.no3d); return; }
     try { renderer = initRenderer(canvas); }
-    catch { status.textContent = t.failed; return; }
+    catch { showFallback(canvas, status, fallback.no3dTitle, fallback.no3d); return; }
     let yaw = 0.35, pitch = 0.14, zoom = 1, frame = null, mesh = null;
     const draw = () => {
       if (frame != null) return;
@@ -370,7 +454,7 @@ export function mountLibrary(root) {
         status.textContent = t.ready;
         draw();
       })
-      .catch(() => { status.textContent = t.failed; });
+      .catch(() => showFallback(canvas, status, fallback.meshTitle, fallback.meshBody));
 
     let drag = null;
     canvas.addEventListener('pointerdown', e => {
