@@ -42,10 +42,15 @@ test('the baseline, as measured on 21 December 2026 with the served pipeline', a
     // that one title settles on the single correct line instead of a five-code list. The row
     // was right in both cases; only the shape of the answer moved. Every other market is
     // unchanged, and so are the two percentages.
-    EG: [39, 19, 97, 42, 29, 22],
-    AU: [37, 17, 117, 50, 32, 23],
-    GB: [28, 13, 122, 76, 43, 25],
-    CA: [25, 6, 140, 79, 41, 33],
+    // 25 December, second change: three batches of dictionary entries written against the
+    // development half of this set (phrases the schedule prints for the line, not single
+    // words). On the whole 208 the chapter number rises three to seven points and the exact
+    // number two to six; on the held-out 70 the exact number moves only for EG, 17% to 20%,
+    // which is the number that counts and the reason the batches stopped there.
+    EG: [44, 29, 92, 45, 36, 28],
+    AU: [40, 19, 111, 49, 33, 25],
+    GB: [32, 17, 119, 75, 44, 27],
+    CA: [31, 11, 134, 77, 42, 34],
   };
   for (const [market, [single, singleRight, candidates, candidatesRight, presentPct, exactPct]] of Object.entries(expected)) {
     const t = result[market];
