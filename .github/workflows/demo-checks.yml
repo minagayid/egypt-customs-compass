@@ -191,6 +191,38 @@ jobs:
           name: gate-report
           path: gate-*.json
           if-no-files-found: ignore
+  patch-guard:
+    # Row #213. A patch cut from an old tree applies cleanly to a newer one and deletes the newer
+    # work, because its own hunks declare that work as removals - on 25 December that put the wrong
+    # labels back on the Innovator dossier and deleted five test files, and nothing noticed until a
+    # page was read afterwards. This job reads the commits a push added and fails when a landed
+    # patch removes a line its stated base has never seen.
+    #
+    # Two properties are deliberate. It fails closed: a Patch-Source commit with no Patch-Base, a
+    # base that does not resolve, or a file the base does not have all fail rather than pass. And
+    # it cannot be switched off by the commit it is checking: there is no `if:` here, it reads
+    # nothing from the commit message except the trailers it verifies, and publish waits on it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Work out which commits this push added
+        id: range
+        run: |
+          set -eu
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "range=${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            echo "range=${{ github.event.before }}..${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            # A new branch has no before; its tip is what arrived, so that is what is checked.
+            echo "range=${{ github.sha }}~1..${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Every landed patch keeps the lines its base had
+        run: python3 scripts/check-patch-history.py --range "${{ steps.range.outputs.range }}"
+
   publish:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.project != '' || github.event.inputs.preview_branch != ''))
     # The gate runs on every push but does not block a deploy yet, on purpose. Its baseline is
@@ -201,7 +233,10 @@ jobs:
     # baseline and changes this line to `needs: [test, gate]` in the same change. The baseline is
     # how a count going up is supposed to be justified rather than absorbed, so do not add the
     # thirteen to it to get a green - they are real.
-    needs: test
+    #
+    # The patch guard does block a deploy: a commit that quietly undid newer work must not ship.
+    # The visual gate above still does not, until its findings reach zero.
+    needs: [test, patch-guard]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     concurrency:
