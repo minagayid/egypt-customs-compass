@@ -128,8 +128,9 @@
    * create-account tab hidden, and only the setup answer opens it, so a visitor with no
    * JavaScript sees a sign-in form and nothing else. The server refuses regardless. */
   var wantsCreate = new URLSearchParams(window.location.search).get('tab') === 'up';
-  fetch('/api/auth/setup' + '?tenant=' + encodeURIComponent(tenant), { credentials: 'same-origin', cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  // Share only public configuration inside this page. Session reads stay fresh.
+  var setupRequest;
+  setupInfo()
     .then(function (data) {
       // No store, no form: a page that cannot sign anyone in should say so rather than
       // offer a button that answers 503.
@@ -378,9 +379,17 @@
   }
 
   function setupInfo() {
-    return fetch('/api/auth/setup?tenant=' + encodeURIComponent(tenant), { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; });
+    if (!setupRequest) {
+      setupRequest = fetch('/api/auth/setup' + '?tenant=' + encodeURIComponent(tenant) + '&view=entry',
+        { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (data) {
+          if (!data) setupRequest = null;
+          return data;
+        });
+    }
+    return setupRequest;
   }
 
   /* The Google credential is a signed token. Its payload is read here for one purpose only:

@@ -238,8 +238,9 @@ export async function accountsExist(env) {
   if (row) return true;
   try {
     const page = await getKV(env).list({ prefix: 'user:', limit: 1 });
-    return Boolean(page && page.keys && page.keys.length);
-  } catch { return false; }
+    if (!Array.isArray(page?.keys)) return null;
+    return page.keys.length ? true : (page.list_complete === false ? null : false);
+  } catch { return null; } // A LIST failure cannot establish an empty store.
 }
 
 /* Whether an account can be entered with a password. This is decided from the stored fields,

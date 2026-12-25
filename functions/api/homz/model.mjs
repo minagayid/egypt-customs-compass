@@ -40,7 +40,7 @@ const WORKERS_AI = {
 const PROVIDERS = [GROQ, OPENROUTER];
 const TIMEOUT_MS = 25000;
 
-import { ladderFor, markExhausted, reserve, RUNGS } from './ladder.mjs';
+import { configuredRungs, markExhausted, tryReserve } from './ladder.mjs';
 import { getKV } from './_lib.mjs';
 
 /** The KV handle the ladder counts in, or null when this deployment has no store. */
@@ -173,20 +173,17 @@ export async function ask(env, messages, options) {
      marked spent so the next call in the same day does not pay for the same refusal. */
   const purpose = (options && options.purpose) || 'case';
   const kv = (options && options.kv) || ladderKv(env);
-  const order = await ladderFor(env, kv, purpose);
-  if (!order.length) {
-    const anyConfigured = RUNGS.some((rung) => (rung.binding
-      ? Boolean(env && env.AI && typeof env.AI.run === 'function')
-      : Boolean(env && typeof env[rung.envKey] === 'string' && env[rung.envKey].trim().length > 10)));
-    if (!anyConfigured) throw new ModelError('unconfigured', 'no model provider key is set on this deployment and the Workers AI binding is not bound', null);
-    throw new ModelError('quota', 'every rung of the free ladder is spent for today', null);
-  }
+  const order = configuredRungs(env);
+  if (!order.length) throw new ModelError('unconfigured', 'no model provider key is set on this deployment and the Workers AI binding is not bound', null);
   const failures = [];
   for (const rung of order) {
     const provider = rung.binding ? WORKERS_AI : (PROVIDERS.find((p) => p.name === rung.name) || rung);
-    // The cost is taken out of the rung before the call, so a second call in flight cannot read the
-    // same counter and pass the same check.
-    await reserve(kv, rung.name);
+    try {
+      if (!(await tryReserve(kv, rung, purpose))) continue;
+    } catch {
+      // Never spend a provider call on an unreadable or unwritable budget.
+      throw new ModelError('quota', 'provider budget unavailable', rung.name);
+    }
     try {
       const out = await callOne(provider, env, messages, options);
       return out;
@@ -203,6 +200,7 @@ export async function ask(env, messages, options) {
       throw error;
     }
   }
+  if (!failures.length) throw new ModelError('quota', 'every rung of the free ladder is spent for today', null);
   throw failures[failures.length - 1];
 }
 

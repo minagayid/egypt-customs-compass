@@ -83,6 +83,26 @@ export async function ladderFor(env, kv, purpose = 'case') {
   return out;
 }
 
+// Only visit providers until one answers. Read and reserve against the same
+// UTC day. KV has no atomic increment, so concurrent writers may still race.
+export function configuredRungs(env) {
+  return RUNGS.filter((rung) => configured(rung, env));
+}
+
+export async function tryReserve(kv, rung, purpose) {
+  if (!kv) return true; // Preserve the existing unbound local fixture mode.
+  const counter = key(rung, DAY());
+  const raw = await kv.get(counter);
+  const used = raw === null ? 0 : Number(raw);
+  if (!Number.isSafeInteger(used) || used < 0 || (raw !== null && !String(raw).trim())) {
+    throw new Error('Invalid provider counter');
+  }
+  const next = used + rung.perCall;
+  if (next > share(rung, purpose)) return false;
+  await kv.put(counter, String(next));
+  return true;
+}
+
 /** Record one call against a rung. */
 export async function noteUse(kv, name, purpose = 'case') {
   const rung = RUNGS.find((r) => r.name === name);

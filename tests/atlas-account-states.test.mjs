@@ -146,7 +146,9 @@ function makePage(html, { signedIn, search = '', google = false }) {
     '/api/auth/signup': { ok: true, status: 'active' },
     '/api/auth/signout': { signed_out: true },
   };
+  const calls = [];
   const fetch = async (url) => {
+    calls.push(String(url));
     const path = String(url).split('?')[0];
     if (!(path in answers)) return { ok: false, status: 404, json: async () => ({}) };
     return { ok: true, status: 200, json: async () => answers[path] };
@@ -171,7 +173,7 @@ function makePage(html, { signedIn, search = '', google = false }) {
     atob, escape, decodeURIComponent, encodeURIComponent, console,
   };
   context.globalThis = context;
-  return { context, byId, marked, created, assigned, listeners, el };
+  return { calls, context, byId, marked, created, assigned, listeners, el };
 }
 
 async function run(state) {
@@ -250,4 +252,13 @@ test('Google is asked for the page\'s own language, and its frame is read afterw
   const script = en.created.find((n) => n.tagName === 'SCRIPT');
   assert.ok(script, "Google's script is created when the deployment has a configuration");
   assert.match(script.src, /[?&]hl=en\b/, 'an English page asks Google for English: ' + script.src);
+});
+
+test('one public setup request per account page even with Google enabled', async () => {
+  for (const signedIn of [true, false]) {
+    const page = await run({ signedIn, google: true });
+    const calls = page.calls.filter((url) => url.startsWith('/api/auth/setup?'));
+    assert.equal(calls.length, 1);
+    assert.match(calls[0], /tenant=genopedia&view=entry/);
+  }
 });

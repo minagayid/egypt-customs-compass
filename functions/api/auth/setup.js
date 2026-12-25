@@ -6,17 +6,23 @@
 import { accountsExist, getKV, googleConfig, json, signupOpen, TENANTS, tenantOf } from './_lib.mjs';
 
 export async function onRequestGet({ request, env }) {
+  const params = request ? new URL(request.url).searchParams : null;
+  const asked = params?.get('tenant');
+  const tenant = tenantOf(asked);
+  const view = params?.get('view');
+  // Config probes need no account state. When signup is open, neither the
+  // header nor the account form needs it either. Keep the full default API.
+  const skipAccounts = tenant && (view === 'config' ||
+    (view === 'entry' && signupOpen(env, tenant.id)));
   let storage = true;
   let accounts = null;
   try {
     getKV(env);
-    accounts = await accountsExist(env);
+    if (!skipAccounts) accounts = await accountsExist(env);
   } catch { storage = false; }
   // The Google button is offered only when the deployment can actually finish the sign-in:
   // a client id for Google's own button, plus the Firebase project and key the exchange needs.
   // The names are resolved in one place, from the site-specific ones the project already holds.
-  const asked = request ? new URL(request.url).searchParams.get('tenant') : null;
-  const tenant = tenantOf(asked);
 
   /* A read that names no site used to answer about a default that does not exist: the client id
    * is per site now, so a bare call reported google:false on a deployment where Google works.

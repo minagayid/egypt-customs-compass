@@ -36,7 +36,7 @@ EXPECTED = {
 
 
 def read(base, tenant, timeout=20):
-    url = '%s/api/auth/setup?tenant=%s&cb=%d' % (base.rstrip('/'), tenant, __import__('random').randrange(10 ** 9))
+    url = '%s/api/auth/setup?tenant=%s&view=config&cb=%d' % (base.rstrip('/'), tenant, __import__('random').randrange(10 ** 9))
     request = urllib.request.Request(url, headers={'User-Agent': 'atlas-gate/1.0'})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.loads(response.read().decode('utf-8'))

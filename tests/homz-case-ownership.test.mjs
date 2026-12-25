@@ -15,11 +15,13 @@ const ORIGIN = 'https://pilot.example.test';
 
 function memKV() {
   const map = new Map();
+  const meta = new Map();
   return {
     map,
     async get(k) { return map.has(k) ? map.get(k) : null; },
-    async put(k, v) { map.set(k, String(v)); },
-    async delete(k) { map.delete(k); },
+    async getWithMetadata(k) { return { value: await this.get(k), metadata: meta.get(k) ?? null }; },
+    async put(k, v, opts = {}) { map.set(k, v); meta.set(k, opts.metadata ?? null); },
+    async delete(k) { map.delete(k); meta.delete(k); },
     async list({ prefix = '', limit = 1000 } = {}) {
       return { keys: [...map.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit).map((name) => ({ name })), list_complete: true };
     },
@@ -213,8 +215,18 @@ test('the link still opens a case and its photographs, and the account path is a
   // The link the person was given, with no account at all: unchanged, still works.
   const byLink = await read(f.env, 'id=' + aliceCase.id + '&token=' + encodeURIComponent(aliceCase.token));
   assert.equal(byLink.status, 200, 'the token path must keep working when ownership is on');
+  const pixels = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+  await f.cases.put('img:' + aliceCase.id + ':0', pixels.buffer, { metadata: { mime: 'image/png' } });
   const byImageLink = await image(f.env, 'id=' + aliceCase.id + '&n=0&token=' + encodeURIComponent(aliceCase.token));
-  assert.notEqual(byImageLink.status, 404, 'a link holder must still reach the photograph route');
+  const ownImage = await image(f.env, 'id=' + aliceCase.id + '&n=0', f.alice);
+  for (const response of [byImageLink, ownImage]) {
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+    assert.equal(response.headers.get('content-type'), 'image/png');
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), pixels);
+  }
+  assert.equal((await image(f.env, 'id=' + aliceCase.id + '&n=0', f.bob)).status, 404);
+  assert.equal((await image(f.env, 'id=' + aliceCase.id + '&n=0')).status, 404);
 
   // And the account that filed it opens it without a link.
   const byAccount = await read(f.env, 'id=' + aliceCase.id, f.alice);

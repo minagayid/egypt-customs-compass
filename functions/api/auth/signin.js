@@ -14,12 +14,6 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 20000);
     const tenant = tenantOf(body.tenant);
     if (!tenant) return fail(404, 'not_found', 'No such site.');
-    /* No account has been created here yet. "That email and password do not match an
-       account" would send the person away believing they mistyped it. */
-    if (!(await accountsExist(env))) {
-      return fail(409, 'no_accounts',
-        'No accounts have been created on this site yet. Accounts are opened by the site owner.');
-    }
     const email = normaliseEmail(body.email);
     const password = String(body.password || '');
     const user = await findUserByEmail(env, email);
@@ -31,6 +25,12 @@ export async function onRequestPost({ request, env }) {
     const membership = user ? await getMembership(env, tenant.id, user.id) : null;
     const passwordHolds = canUsePassword && timingSafeEqualHex(hash, user.hash);
     if (!passwordHolds) {
+      // A known account never depends on a separate KV listing. Only a
+      // confirmed empty store merits the first-use message.
+      if (!user && (await accountsExist(env)) === false) {
+        return fail(409, 'no_accounts',
+          'No accounts have been created on this site yet. Accounts are opened by the site owner.');
+      }
       return fail(401, 'bad_credentials', 'That email and password do not match an account.');
     }
     /* Signed in, whether or not this account has joined this project yet. Joining is the person's

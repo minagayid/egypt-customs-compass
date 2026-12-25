@@ -94,9 +94,10 @@
       chip.hidden = false;
       return;
     }
-    return read('/api/auth/setup?tenant=' + encodeURIComponent(tenant)).then(function (data) {
+    if (chip.getAttribute('data-signed-in') === 'true') return;
+    return read('/api/auth/setup?tenant=' + encodeURIComponent(tenant) + '&view=entry').then(function (data) {
       if (!data || data.storage !== true) return;
-      if (data.accounts === true || data.signup === true) chip.hidden = false;
+      if (data.accounts === true || data.signup === true || data.accounts === null) chip.hidden = false;
     });
   });
 })();
