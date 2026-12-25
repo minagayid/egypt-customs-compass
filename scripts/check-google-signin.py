@@ -20,13 +20,18 @@ import sys
 import urllib.request
 
 # site -> expected `google` flag on the served /api/auth/setup answer.
+#
+# All six are configured now. GenoPedia was the last: while it read False this table was the check
+# that caught a variable set and unread, and the moment its client id was added the table blocked a
+# good deploy - the same check failing in the other direction. A site meant to be off belongs here as
+# False deliberately, not by forgetting to update it.
 EXPECTED = {
     'homzdoctor': True,
     'innovator': True,
     'customs': True,
     'procad': True,
     'dentaloop': True,
-    'genopedia': False,
+    'genopedia': True,
 }
 
 
