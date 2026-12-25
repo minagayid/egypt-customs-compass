@@ -2746,6 +2746,18 @@ for _p in PROJECTS:
         _notes[2][1][:] = [_privacy]
 
 I18N['customs']['en'].update(dict(store_loading='Reading the chapter\u2026', total_excl_unknown='\u00b7 {n} with no market, not counted', not_in_total='not in the total', rows_one='row', rows_many='rows', in_force_short='Not yet in force', ask_head_line='Line {code}: {list}.', ask_head_none='Line {code}. No rate on it can be expressed as a percentage of the value.', ask_other_code='{country}: the published rate for this code is read below. The charges and the total are worked out for Egypt only.', ask_other_words='{country} reads a code in this box, and words or a link too. Words and links are read for {words}: type the code, paste a product link, or describe the goods.', confirm_no_done='Nothing was accepted. Type the code if you know it, or describe the product again in different words.', csv_total='TOTAL customs value (duties are not summed here; rows with no market are not in this total)'))
+# The rate the line carried before the one in force. It is a footnote, never a
+# second rate: the moment an older rate looks applicable, the page has two answers
+# to one question.
+I18N['customs']['en'].update(dict(rate_history='An earlier rate of {rate} applied from {from} until {until}, and was replaced. It is not the rate in force.'))
+I18N['customs']['ar'].update(dict(rate_history='كان فيه سعر أقدم {rate} ساري من {from} لحد {until}، واتغيّر. ده مش السعر الساري دلوقتي.'))
+I18N['customs']['de'].update(dict(rate_history='Zuvor galt vom {from} bis {until} ein Satz von {rate}; er wurde ersetzt und gilt nicht mehr.'))
+I18N['customs']['es'].update(dict(rate_history='Antes se aplicó un tipo del {rate} desde el {from} hasta el {until}, y fue sustituido. No es el tipo vigente.'))
+I18N['customs']['fr'].update(dict(rate_history='Un taux de {rate} a été appliqué du {from} au {until}, puis remplacé. Ce n’est pas le taux en vigueur.'))
+I18N['customs']['hi'].update(dict(rate_history='पहले {from} से {until} तक {rate} की दर लागू थी, जिसे बदल दिया गया है। यह अभी लागू दर नहीं है।'))
+I18N['customs']['ru'].update(dict(rate_history='Раньше с {from} по {until} действовала ставка {rate}, затем её заменили. Сейчас она не действует.'))
+I18N['customs']['zh-hans'].update(dict(rate_history='此前自 {from} 至 {until} 适用 {rate} 的税率，该税率已被取代，并非现行税率。'))
+
 I18N['customs']['ar'].update(dict(store_loading='بنقرا الفصل\u2026', total_excl_unknown='\u00b7 {n} من غير بلد، مش محسوبين', not_in_total='مش داخلين في الإجمالي', rows_one='بند', rows_many='بنود', in_force_short='لم يسري بعد', ask_head_line='البند {code}: {list}.', ask_head_none='البند {code}. مفيش سعر عليه ينفع كنسبة من القيمة.', ask_other_code='{country}: السعر المنشور للبند ده تحت. الرسوم والإجمالي بيتحسبوا لمصر بس.', ask_other_words='{country} بتقرا الكود في الخانة دي، والكلام واللينك كمان. الكلام واللينكات بتتقرا في {words}: اكتب الكود، الزق لينك المنتج، أو اوصف السلعة.', confirm_no_done='مفيش حاجة اتقبلت. اكتب الكود لو عارفه، أو اوصف المنتج تاني بكلام تاني.', csv_total='إجمالي القيمة الجمركية (الرسوم مش بتتجمع هنا؛ والبنود اللي من غير بلد مش داخلة في الإجمالي ده)'))
 
 for _p in PROJECTS:

@@ -1911,6 +1911,7 @@
       html += '<br>' + esc(store.release.attribution) + ' · ' + esc(store.release.licence);
     }
     document.getElementById('cc-r-links').innerHTML = keepDates(html);
+    paintHistory(row, rows);
     /* The coverage sentence belongs to the card, not to the confirmation: a
        reader who typed a code is an experienced reader and is not asked the
        novice's questions, but they still need to know what the page does not
@@ -1964,6 +1965,48 @@
       renderCardSpecial(row);
       syncActions();
     }
+  }
+  /* The rate the card is showing replaced an earlier one on the same line, the same
+     charge and the same scope. A reader comparing this against an older document
+     needs to know the rate changed and when it changed; a reader pricing a shipment
+     needs exactly one rate. So the earlier row is a footnote under the card and never
+     a second rate: it carries no "applies to you" wording, and the card's own rate
+     fields are filled from the row in force alone. */
+  function supersededOn(row, rows) {
+    if (!row || !Array.isArray(rows)) return null;
+    var mine = String(row.effective_from || '');
+    if (!mine) return null;
+    var same = rows.filter(function (r) {
+      return String(r.national_code || '') === String(row.national_code || '') &&
+        String(r.component || '') === String(row.component || '') &&
+        String(r.origin_scope || '') === String(row.origin_scope || '') &&
+        String(r.effective_from || '') && String(r.effective_from) < mine;
+    });
+    if (!same.length) return null;
+    var latest = same.reduce(function (a, b) {
+      return String(a.effective_from) > String(b.effective_from) ? a : b;
+    });
+    return { rate: rowRateText(latest), from: latest.effective_from, until: mine };
+  }
+  function paintHistory(row, rows) {
+    var card = document.getElementById('cc-rate');
+    if (!card) return;
+    var el = document.getElementById('cc-r-history');
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'cc-r-history';
+      el.className = 'cc-rate-history';
+      var anchor = document.getElementById('cc-r-status');
+      var dl = anchor && anchor.closest ? anchor.closest('dl') : null;
+      if (dl && dl.parentNode) dl.parentNode.insertBefore(el, dl.nextSibling);
+      else card.appendChild(el);
+    }
+    var h = supersededOn(row, rows);
+    el.hidden = !h;
+    el.textContent = h
+      ? fmt(L('rate_history', 'An earlier rate of {rate} applied from {from} until {until}, and was replaced. It is not the rate in force.'),
+            { rate: h.rate, from: h.from, until: h.until })
+      : '';
   }
   function lookupStore(autoPick) {
     var store = storeFor(mode);
