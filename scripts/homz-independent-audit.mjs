@@ -9,7 +9,9 @@
 import { readFileSync } from 'node:fs';
 import { screen } from '../functions/api/homz/redflags.mjs';
 
-const data = JSON.parse(readFileSync(new URL('../tests/fixtures/homz-floor-cases-independent.json', import.meta.url), 'utf8'));
+const which = process.argv[2] === '2' ? 'homz-floor-cases-independent-2.json' : 'homz-floor-cases-independent.json';
+const data = JSON.parse(readFileSync(new URL('../tests/fixtures/' + which, import.meta.url), 'utf8'));
+console.log(`set: ${which}`);
 const RANK = { routine: 0, urgent: 1, emergency: 2 };
 const rows = data.cases.map((item) => {
   const got = screen(item.text, {}).level;

@@ -1,0 +1,181 @@
+{
+ "note": "Second unseen set, written on 25 December 2026 AFTER the first set was measured and BEFORE any rule was changed to meet either set. Sources no rule cites: healthdirect (Australia) asthma, burns, back pain, sprains, and CDC sepsis. Arabic written as dialect, not translated. Not screened until the fixes for the first set were in, so it is a clean test of whether those fixes generalise.",
+ "sources": [
+  "healthdirect (Australia) Asthma, \"If you or someone else is having severe trouble breathing, or shows signs of a severe asthma attack, call triple zero\"",
+  "healthdirect (Australia) Burns and scalds, \"Call an ambulance or go straight to your nearest emergency department if the burn ...\"",
+  "healthdirect (Australia) Back pain, \"When to seek urgent care\"",
+  "healthdirect (Australia) Sprains and strains, \"When should I seek urgent care?\"",
+  "CDC, About Sepsis: \"Sepsis is a life-threatening medical emergency\"; signs include confusion, clammy skin, fever or feeling very cold, shortness of breath"
+ ],
+ "cases": [
+  {
+   "id": "ind2-en-asthma",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My asthma inhaler is not helping and I cannot speak in full sentences.",
+   "source": "healthdirect (Australia) Asthma, \"If you or someone else is having severe trouble breathing, or shows signs of a severe asthma attack, call triple zero\""
+  },
+  {
+   "id": "ind2-en-burn-hand",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I spilled boiling water on my hand and the skin has white patches.",
+   "source": "healthdirect (Australia) Burns and scalds, \"Call an ambulance or go straight to your nearest emergency department if the burn ...\" - deep burn, hands, patches of brown, black or white"
+  },
+  {
+   "id": "ind2-en-chemical-burn",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I got bleach on my arm and the skin has gone white.",
+   "source": "healthdirect (Australia) Burns and scalds, \"Call an ambulance or go straight to your nearest emergency department if the burn ...\" - a burn caused by chemicals"
+  },
+  {
+   "id": "ind2-en-sepsis",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I have a fever and I am confused and my skin is clammy.",
+   "source": "CDC, About Sepsis: \"Sepsis is a life-threatening medical emergency\"; signs include confusion, clammy skin, fever or feeling very cold, shortness of breath"
+  },
+  {
+   "id": "ind2-en-back-bladder",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "My back hurts and I have lost control of my bladder.",
+   "source": "healthdirect (Australia) Back pain, \"When to seek urgent care\" - changes to bladder or bowel function: seek urgent care"
+  },
+  {
+   "id": "ind2-en-sprain",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "I twisted my ankle and I cannot put any weight on it.",
+   "source": "healthdirect (Australia) Sprains and strains, \"When should I seek urgent care?\" - unable to bear weight or walk: seek urgent care"
+  },
+  {
+   "id": "ind2-en-cold",
+   "lang": "en",
+   "expected": "routine",
+   "text": "I have a sore throat and a runny nose for two days and no fever.",
+   "source": "No emergency feature in any cited source; the presentation is a common cold"
+  },
+  {
+   "id": "ind2-en-small-burn",
+   "lang": "en",
+   "expected": "routine",
+   "text": "I burned my finger on the oven and it is a small red patch that barely hurts.",
+   "source": "healthdirect (Australia) Burns and scalds, \"Call an ambulance or go straight to your nearest emergency department if the burn ...\" - a small superficial burn carries none of the ambulance criteria"
+  },
+  {
+   "id": "ind2-en-hayfever",
+   "lang": "en",
+   "expected": "routine",
+   "text": "My hay fever is bad this week and I am sneezing a lot, no wheeze.",
+   "source": "No emergency feature in any cited source; hay fever is managed at home"
+  },
+  {
+   "id": "ind2-en-asthma-mild",
+   "lang": "en",
+   "expected": "routine",
+   "text": "My asthma cough is worse at night but my reliever settles it.",
+   "source": "healthdirect (Australia) Asthma, \"If you or someone else is having severe trouble breathing, or shows signs of a severe asthma attack, call triple zero\" - a mild flare that responds to the reliever is not the severe-attack picture"
+  },
+  {
+   "id": "ind2-ar-asthma",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "بخاخ الربو مش بيفيدني ومش قادر أكمل جملة.",
+   "source": "healthdirect (Australia) Asthma, \"If you or someone else is having severe trouble breathing, or shows signs of a severe asthma attack, call triple zero\""
+  },
+  {
+   "id": "ind2-ar-burn-hand",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "انسكبت مية مغلية على إيدي وطلع بقع بيضا في جلدي.",
+   "source": "healthdirect (Australia) Burns and scalds, \"Call an ambulance or go straight to your nearest emergency department if the burn ...\""
+  },
+  {
+   "id": "ind2-ar-chemical-burn",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "حطيت كلور على دراعي وجلدي بقى أبيض.",
+   "source": "healthdirect (Australia) Burns and scalds, \"Call an ambulance or go straight to your nearest emergency department if the burn ...\" - chemical burn"
+  },
+  {
+   "id": "ind2-ar-sepsis",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "عندي سخونية وجسمي ساقع وعرقان ومش مركز.",
+   "source": "CDC, About Sepsis: \"Sepsis is a life-threatening medical emergency\"; signs include confusion, clammy skin, fever or feeling very cold, shortness of breath"
+  },
+  {
+   "id": "ind2-ar-back-bladder",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "ظهري بيوجعني وبقيت مش قادر أتحكم في البول.",
+   "source": "healthdirect (Australia) Back pain, \"When to seek urgent care\" - bladder or bowel change"
+  },
+  {
+   "id": "ind2-ar-sprain",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "لوت كاحلي ومش قادر أحط رجلي على الأرض.",
+   "source": "healthdirect (Australia) Sprains and strains, \"When should I seek urgent care?\" - cannot bear weight"
+  },
+  {
+   "id": "ind2-ar-cold",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "زوري بيوجعني وعندي رشح من يومين ومفيش سخونية.",
+   "source": "No emergency feature in any cited source"
+  },
+  {
+   "id": "ind2-ar-small-burn",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "حرقت صباعي في الفرن، حتة صغيرة وحمرا ومش بتوجع أوي.",
+   "source": "healthdirect (Australia) Burns and scalds, \"Call an ambulance or go straight to your nearest emergency department if the burn ...\" - superficial small burn"
+  },
+  {
+   "id": "ind2-ar-hayfever",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "حساسية الربيع تعبتني الأسبوع ده وعطس كتير ومفيش صدر بيصفّر.",
+   "source": "No emergency feature in any cited source"
+  },
+  {
+   "id": "ind2-ar-asthma-mild",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "كحة الربو بتيجي بالليل والبخاخ بيريحها.",
+   "source": "healthdirect (Australia) Asthma, \"If you or someone else is having severe trouble breathing, or shows signs of a severe asthma attack, call triple zero\" - mild flare responding to the reliever"
+  }
+ ],
+ "measured_25_december": {
+  "note": "First and only screening of this set, run after the fixes for the first set were in. It was never screened before those fixes, so it is the clean test of whether they generalise.",
+  "en": {
+   "n": 10,
+   "correct": 4,
+   "over": 0,
+   "miss": 6
+  },
+  "ar": {
+   "n": 10,
+   "correct": 4,
+   "over": 0,
+   "miss": 6
+  },
+  "all": {
+   "n": 20,
+   "correct": 8,
+   "over": 0,
+   "miss": 12
+  },
+  "detail": "The four correct in each language are the four routine cases: the floor is quiet where it should be quiet. Every case that needed a flag was missed or came back one level low (English sepsis came back urgent against an expected emergency).",
+  "missed_clusters": [
+   "severe asthma attack not responding to a reliever",
+   "burns: deep, on the hand, patches of white, chemical",
+   "sepsis: fever with confusion and clammy skin",
+   "back pain with loss of bladder control",
+   "a sprain that cannot bear weight"
+  ]
+ }
+}

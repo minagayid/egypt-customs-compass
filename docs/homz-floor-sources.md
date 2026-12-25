@@ -218,6 +218,32 @@ screen should fail in.
 That number is the honest one, and it is the baseline: any rule added to meet these cases has to
 say so here, because once a case has been seen it stops being independent.
 
+### What happened when the fourteen misses were fixed
+
+Seven rules were added for the seven presentations behind the fourteen misses: `vomiting-green`,
+`melaena`, `fever-severe-abdominal`, `head-injury-csf`, `head-injury-neck`, `postpartum-bleeding`
+and `abdominal-pain-night`. Four of them are two-group rules, because the level is in the
+combination and no single phrase carries it: a fever with severe belly pain, a head injury with
+fluid from the nose or ear, a head injury with a stiff neck, and a birth with heavy bleeding.
+Sources are healthdirect (Australia) and the CDC maternal warning signs, quoted in the code.
+
+| set | when measured | correct | over | missed |
+| --- | --- | --- | --- | --- |
+| first unseen set, before the fixes | 25 December, written before screening | 6 | 0 | 14 |
+| first unseen set, after the fixes | same set, re-run | 20 | 0 | 0 |
+| second unseen set | written before the fixes, first screened after them | 8 | 0 | 12 |
+
+The third row is the one that matters. Twenty fresh cases, written down before any fix and never
+screened until after them, came back 8 correct, 0 over-triaged, 12 missed. The four correct in each
+language are the four routine cases, so the floor stayed quiet where it should be quiet, and every
+case that needed a flag was missed or came back one level low. Fixing the first set did not
+generalise: it fitted the seven presentations it was written for, which is what a phrase table does.
+
+The second set's misses are a new list of the same shape - a severe asthma attack that a reliever is
+not touching, deep and chemical burns, sepsis (fever with confusion and clammy skin), back pain with
+loss of bladder control, and a sprain that cannot bear weight. They are recorded in
+`tests/fixtures/homz-floor-cases-independent-2.json` and not yet covered.
+
 ## What the screen cannot do at all, whatever the rules say
 
 - It cannot see what was not written. Every rule is a phrase in the person's own words; a
