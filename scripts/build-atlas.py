@@ -1073,6 +1073,7 @@ assert not _MISSING_STAMPED, (
 _PAGE_ENTRIES = {'/' + _n[:-len('index.html')] if _n != 'index.html' else '/'
                  for _n, _d in _entries if _n == 'index.html' or _n.endswith('/index.html')}
 _CANONICAL = re.compile(r'<link[^>]+rel=["\']canonical["\'][^>]*>')
+_ALTERNATE = re.compile(r'<link[^>]+rel=["\']alternate["\'][^>]*>\s*')
 
 
 def _english_route(route):
@@ -1100,13 +1101,20 @@ def _stamp_head(route, text):
     elif canon not in found.group(0):
         # A canonical that names another language's page, as the lab pages did.
         text = text.replace(found.group(0), '<link rel="canonical" href="%s">' % canon, 1)
-    if 'rel="alternate"' not in text:
-        alts = [lang for lang in LANGS if pref(lang) + en in _PAGE_ENTRIES]
-        if len(alts) > 1:
-            lines += ['<link rel="alternate" hreflang="%s" href="%s%s">' % (lang, SITE, pref(lang) + en)
-                      for lang in alts]
-            if pref('en') + en in _PAGE_ENTRIES:
-                lines.append('<link rel="alternate" hreflang="x-default" href="%s%s">' % (SITE, en))
+    # This pass owns the alternates, so it rewrites them rather than filling a gap. It used to
+    # write them only when a page carried none, and the one page whose hand-written set left out
+    # x-default - /ar/homzdoctor/me/ - kept its own set forever: the gate found it at 21:23 on
+    # 25 December and held the deploy that carried a production fix. A committed set is now
+    # replaced by the computed one, which is the only way a page can be wrong here.
+    text = _ALTERNATE.sub('', text)
+    alts = [lang for lang in LANGS if pref(lang) + en in _PAGE_ENTRIES]
+    if len(alts) > 1:
+        lines += ['<link rel="alternate" hreflang="%s" href="%s%s">' % (lang, SITE, pref(lang) + en)
+                  for lang in alts]
+        # x-default names the English copy. When there is no English copy it names this page,
+        # because an x-default that points at a 404 is worse than none.
+        lines.append('<link rel="alternate" hreflang="x-default" href="%s%s">'
+                     % (SITE, en if pref('en') + en in _PAGE_ENTRIES else route))
     if lines:
         text = text.replace('</head>', '\n'.join(lines) + '\n</head>', 1)
     return text
@@ -1120,6 +1128,26 @@ for _i, (_name, _data) in enumerate(_entries):
     _stamped = _stamp_head(_route, _text)
     if _stamped != _text:
         _entries[_i] = (_name, _stamped.encode('utf-8'))
+
+# A page that carries alternates has to carry x-default, naming its English copy. The gate
+# asserted this and was right; asserting it here makes the build say so on the commit that
+# introduces the page, not on the deploy that needed the page fixed.
+_XDEFAULT = re.compile(r'<link[^>]+hreflang=["\']x-default["\'][^>]*>')
+_BAD_XDEFAULT = []
+for _n, _d in _entries:
+    if not (_n == 'index.html' or _n.endswith('/index.html')):
+        continue
+    _r = '/' + _n[:-len('index.html')] if _n != 'index.html' else '/'
+    _t = _d.decode('utf-8', 'replace')
+    if len(_ALTERNATE.findall(_t)) < 2:
+        continue
+    _want = 'href="%s%s"' % (SITE, _english_route(_r))
+    _x = _XDEFAULT.search(_t)
+    if _x is None or _want not in _x.group(0):
+        _BAD_XDEFAULT.append(_r)
+assert not _BAD_XDEFAULT, (
+    'these pages carry hreflang alternates but no x-default naming the English copy: %s'
+    % sorted(_BAD_XDEFAULT)[:8])
 
 # ---------------------------------------------------------------- markdown twins
 # One .md beside every page, so a request that asks for `text/markdown` is answered
