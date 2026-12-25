@@ -8,6 +8,22 @@
 
 const DAY = 60 * 60 * 24;
 export const CASE_TTL = DAY * 120;
+export const DEFAULT_RETENTION_DAYS = CASE_TTL / DAY;
+/* Retention is a mechanism with a period that can be set, because the period itself is still
+   undecided: HOMZ_RETENTION_DAYS moves it without a code change, and the storage layer's own
+   expiry is what erases the case and its images. The checklist this comes from is on Notion; it is
+   cited, not restated, here. */
+export function retentionDays(env) {
+  const days = Number(env && env.HOMZ_RETENTION_DAYS);
+  return Number.isFinite(days) && days >= 1 && days <= 3650 ? Math.floor(days) : DEFAULT_RETENTION_DAYS;
+}
+export function retainUntil(now, days) {
+  const start = Date.parse(now);
+  /* DAY is in seconds, because the storage TTL is: a retention date is the same period in
+     milliseconds. */
+  return Number.isFinite(start) ? new Date(start + days * DAY * 1000).toISOString() : null;
+}
+
 
 export class StoreMissing extends Error {}
 
@@ -207,7 +223,7 @@ export async function putCase(env, record) {
   // The one place every case write goes through, whatever route or stale client asked
   // for it. On a demonstration deployment this is where the write stops.
   if (isDemo(env)) throw new DemoReadOnly('case-write');
-  await getKV(env).put('case:' + record.id, JSON.stringify(record), { expirationTtl: CASE_TTL });
+  await getKV(env).put('case:' + record.id, JSON.stringify(record), { expirationTtl: DAY * retentionDays(env) });
   return record;
 }
 
@@ -248,7 +264,7 @@ export async function listCases(env) {
 export async function putImage(env, caseId, index, bytes, mime) {
   if (isDemo(env)) throw new DemoReadOnly('image-write');
   await getKV(env).put(`img:${caseId}:${index}`, bytes, {
-    expirationTtl: CASE_TTL,
+    expirationTtl: DAY * retentionDays(env),
     metadata: { mime: mime || 'application/octet-stream' },
   });
 }
@@ -1032,8 +1048,34 @@ function sniff(bytes) {
   return null;
 }
 
+/* Who may release a case, and what a reviewer may do with one. One constant, because the product
+   rests on the answer and no route should decide it for itself.
+
+   The assigned doctor releases: the AI drafts, and the specialist doctor reviews and approves
+   before any of it appears to the patient. A reviewer holds a veto and an audit view - an
+   additional permission after identity and licence verification - not a second key. Setting
+   reviewerMayApprove to true would let a verified reviewer release a case with no doctor of the
+   clinic having approved it: a different clinical claim and a different consent story, so it is a
+   decision rather than a rewrite. */
+export const RELEASE = Object.freeze({ reviewerMayApprove: false });
+
+/* The release that lets a draft reach the patient, or null. A draft and a refusal both return null:
+   the gate is about what is approved, not about what is not refused. */
+export function releasedBy(record) {
+  const release = record && record.release;
+  if (!release || release.state !== 'approved') return null;
+  if (release.role === 'doctor') return release;
+  if (release.role === 'reviewer' && RELEASE.reviewerMayApprove) return release;
+  return null;
+}
+
+/* The patient's payload. A draft no doctor has approved is absent from it, not hidden by the page
+   that renders it: a field that is not in the payload cannot be rendered by a page that forgets to
+   check. Every patient-facing route builds its case through this function, so the gate is the
+   default and a clinician route has to ask for its own view by name. */
 export function publicCase(record) {
   const copy = { ...record };
+  if (!releasedBy(record)) delete copy.draft;
   delete copy.token_hash;
   if (copy.images) copy.images = copy.images.map(({ data, ...rest }) => rest);
   // The person's page shows who decided and when, and never the reviewer's address. A record
