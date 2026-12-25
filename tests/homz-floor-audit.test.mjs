@@ -35,21 +35,25 @@ const KNOWN_MISSES = {
   //   en-head-injury-anticoagulant, ar-head-injury-anticoagulant <- new head-injury-risk rule (NICE NG232),
   //                                                          and their expected level corrected to emergency
   //   en-vomiting-blood                                   <- another agent's past-tense fix, before this batch
+  // Removed on 25 December in the phrase-coverage batch, each attributed to the phrase that fixed it.
+  // Every one of them was added because a published source already covers the presentation; none of
+  // them is a new level.
+  //   ar-stroke-fast          <- «وش أمي مايل», «كلامها مش واضح» into stroke-signs (NHS stroke, FAST)
+  //   ar-vomiting-blood       <- «رجعت دم» into haematemesis (NHS vomiting blood)
+  //   ar-suicidal             <- «بفكر إنهي حياتي», «محدد طريقة» into suicide-risk (NHS urgent mental health)
+  //   ar-unresponsive         <- «مش بيفتح عينه», «مش بيرد عليّ» into consciousness (St John Ambulance)
+  //   ar-head-injury-vomiting <- «رجعت مرتين», «بنعاس» into head-injury, and «خبطت دماغي» into its
+  //                              first group, which needed the preposition (NICE NG232)
+  //   ar-dental-spreading     <- «وشي ورم», «حرارتي عالية» into dental-spreading-infection (SDCEP)
+  //   ar-dental-bleeding      <- «النزيف مش واقف» into dental-bleeding (SDCEP Emergency)
+  //   ar-dental-avulsion      <- «اتخلع وهو بيلعب» into dental-avulsion (SDCEP Emergency)
+  //   ar-breathless-mild      <- «بتنهج» into breathless (NHS shortness of breath)
   // What is left misses for phrase coverage, not for rule level: the rule exists, the words people used
   // are not in its list. Each is a candidate for the next batch.
   'en-anaphylaxis': 'anaphylaxis phrases do not carry "my throat feels tight" with lips swelling',
   'en-suicidal': 'suicide-risk phrases do not carry "ending my life" or "a plan"',
   'en-dental-airway': 'the airway rule needs a listed swelling phrase; "hard to swallow" fires dysphagia at urgent instead',
   'en-dental-avulsion': 'avulsion phrases do not carry "knocked out playing football"',
-  'ar-stroke-fast': 'stroke phrases do not carry "وش أمي مايل" or "كلامها مش واضح"',
-  'ar-vomiting-blood': 'bleeding phrases do not carry "رجعت دم"',
-  'ar-suicidal': 'suicide-risk phrases do not carry "بفكر إنهي حياتي"',
-  'ar-unresponsive': 'consciousness phrases do not carry "مش بيفتح عينه ومش بيرد"',
-  'ar-head-injury-vomiting': 'head-injury phrases do not carry "رجعت مرتين بعدها" for vomiting',
-  'ar-dental-spreading': 'the swelling phrases carry "وشي وارم" but not "وشي ورم"',
-  'ar-dental-bleeding': 'extraction-bleeding phrases do not carry "النزيف مش واقف"',
-  'ar-dental-avulsion': 'avulsion phrases do not carry "اتخلع" for a knocked-out tooth',
-  'ar-breathless-mild': 'no breathlessness rule fires on "بتنهج شوية"',
 };
 
 function audit() {

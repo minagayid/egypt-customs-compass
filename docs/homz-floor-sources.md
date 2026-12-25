@@ -150,6 +150,33 @@ than wrong: an intensifier between a phrase's own words is now treated as a gap,
 «ألم شديد في صدري» matches what «ألم في صدري» matches. Before that, the most natural way to
 say "severe chest pain" in Arabic matched nothing at all.
 
+## Phrase coverage added on 25 December, and what each one feeds
+
+Nine Arabic cases in the case set were missed for the same reason: the rule existed and was
+sourced, and the words the person used were not in its list. Each phrase below was added because
+a published source already covers the presentation. No new level was created, and no sentence in
+the test corpus changed level.
+
+| rule | phrases added | source |
+| --- | --- | --- |
+| `stroke-signs` | «وش أمي مايل», «وشه مايل», «وشها مايل», «كلامها مش واضح», «كلامه مش واضح» | NHS stroke, FAST |
+| `haematemesis` | «دم مرتين», «دم تلات مرات» | NHS vomiting blood |
+| `suicide-risk` | «بفكر إنهي حياتي», «انهي حياتي», «أنهي حياتي», «محدد طريقة», «بفكر في طريقة» | NHS urgent mental health |
+| `consciousness` | «مش بيفتح عينه», «مش بيفتح عنيه», «مش فاتح عينه», «مش بيرد عليّ», «مش بيرد عليا», «مش بيرد علي» | St John Ambulance, unresponsive casualty |
+| `head-injury` | «خبطت دماغي» in its injury group; «رجعت مرتين», «رجعت تلات مرات», «بنعاس», «حاسس بنعاس», «نعس» in its vomiting-and-drowsiness group | NICE NG232 |
+| `dental-spreading-infection` | «وشي ورم», «وشي فيه ورم», «حرارتي عالية», «حرارتي عاليه», «حرارة عالية», «سخونية عالية» | SDCEP Emergency |
+| `dental-bleeding` | «النزيف مش واقف», «النزيف مش بيوقف», «النزيف مش بيقف», «مش واقف» | SDCEP Emergency |
+| `dental-avulsion` | «سنا اتخلع», «السن الأمامي اتخلع», «اتخلع وهو بيلعب», «اتخلع وهو بيلعب كورة» | SDCEP Emergency |
+| `breathless` | «بتنهج», «بتنهج شوية», «بنهج شوية» | NHS shortness of breath |
+
+One limitation found while doing it, and it is the engine's, not the table's: a phrase that opens
+with a past-tense verb could not be denied. «رجعت دم» fired from inside «مفيش رجعت دم», so the
+vomiting-blood phrase is written on «دم مرتين» instead. The same applies to any future phrase
+whose first word is a bare verb, and it should be fixed in the matcher rather than worked around
+every time. Two stroke phrases («كلامها متلخبط», «كلامه متلخبط») were dropped for a second engine
+gap: they go quiet when the conjunction is glued on («وكلامها متلخبط»), which the table's own
+invariant test catches.
+
 ## What the screen cannot do at all, whatever the rules say
 
 - It cannot see what was not written. Every rule is a phrase in the person's own words; a
