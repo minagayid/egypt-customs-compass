@@ -395,7 +395,42 @@ def public_path(name):
         parts = parts[1:]
     return not parts or parts[0] not in RETIRED
 
+# The browser's module graph is the one thing on the site that is imported rather than linked:
+# a page's script pulls in an entry module, and that module pulls in its siblings by relative
+# path. Those URLs carried no version and were served must-revalidate, so every page view paid
+# a conditional round trip for each of them - nineteen on the customs page, twenty-eight on the
+# graph as a whole - before a search could start. On a 500 ms round trip that is the difference
+# between a tool and a wait. The graph is copied under a path stamped with this build's token and
+# served immutable, so a repeat view costs no round trips and a deploy changes the URL. The
+# unversioned copy under /lib/ stays, because the Functions import it server-side.
+MODULE_ENTRIES = {
+    'customs': 'customs/browser-engine.mjs',
+    'innovator': 'innovator/paper-upload.mjs',
+    'procad': 'procad/measure-export.mjs',
+}
+
+def version_module_paths(text, token):
+    """Point a page script's /lib/ imports at this build's stamped copy of the graph."""
+    return re.sub(r"/lib/([a-z0-9-]+/[A-Za-z0-9_.-]+\.m?js)",
+                  lambda m: '/lib-%s/%s' % (token, m.group(1)), text)
+
+def module_entry_for(name, token):
+    """The stamped entry module for this page's project, or None."""
+    parts = name.split('/')
+    if parts and parts[0] in LANG_CODES:
+        parts = parts[1:]
+    entry = MODULE_ENTRIES.get(parts[0] if parts else '')
+    return '/lib-%s/%s' % (token, entry) if entry else None
+
 with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
+    # The module graph is stamped with the build token before any page is written, so a page
+    # and the modules it imports always carry the same one.
+    try:
+        _early_commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(root),
+                                       capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:
+        _early_commit = ''
+    module_version = _early_commit[:8] if _early_commit and _early_commit != 'unknown' else asset_version(root)
     pages = make_pages(root)
 
     # GenoPedia live lookup: the route itself is generated (it keeps the site
@@ -419,8 +454,19 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             pages['genopedia/' + rel] = path.read_bytes()
 
     for name, content in sorted(pages.items()):
-        if public_path(name):
-            z.writestr(name, content)
+        if not public_path(name):
+            continue
+        if isinstance(content, str) and name.endswith(('.js', '.mjs')):
+            content = version_module_paths(content, module_version)
+        elif isinstance(content, str) and name.endswith('.html'):
+            entry = module_entry_for(name, module_version)
+            if entry:
+                # Start the engine's fetch while the visitor reads and types, instead of on
+                # the press that needs it.
+                content = re.sub(r'<head([^>]*)>',
+                                 lambda m: '<head%s>\n<link rel="modulepreload" href="%s">' % (m.group(1), entry),
+                                 content, count=1)
+        z.writestr(name, content)
 
     # Reference data exports, without the two catalogue pages /sources/ replaces.
     for name, content in sorted(make_data_assets(root / 'atlas-data').items()):
@@ -854,8 +900,12 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # them deploys Functions that fail to load, so they travel with the API.
     lib = root / 'lib'
     lib_files = [p for p in sorted(lib.rglob('*')) if p.is_file() and not p.is_symlink()] if lib.is_dir() else []
+    browser_dirs = {entry.split('/')[0] for entry in MODULE_ENTRIES.values()}
     for path in lib_files:
-        z.write(path, 'lib/' + str(path.relative_to(lib)))
+        rel = str(path.relative_to(lib))
+        z.write(path, 'lib/' + rel)
+        if rel.split('/')[0] in browser_dirs:
+            z.write(path, 'lib-%s/%s' % (module_version, rel))
 
     # Icons, share card. robots.txt is written below so the build owns it.
     static = root / 'site-static'
@@ -894,7 +944,12 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             text = text.replace(token, value)
         z.writestr(name, text)
 
-    z.writestr('_headers', HEADERS)
+    z.writestr('_headers', HEADERS + '''
+# The stamped module graph: the URL carries the build token, so the bytes behind it can never
+# be stale, and a repeat visit costs no round trips at all.
+/lib-%s/*
+  Cache-Control: public, max-age=31536000, immutable
+''' % module_version)
     z.writestr('_redirects', REDIRECTS)
     z.writestr('robots.txt', ROBOTS)
 
