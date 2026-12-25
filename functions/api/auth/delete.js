@@ -51,15 +51,19 @@ export async function onRequestPost({ request, env }) {
       survives: 'The sites and their content stay. The counts of people who used each site drop by one.',
     }), {
       status: 200,
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': clearAllSites() },
+      headers: clearHeaders(),
     });
   } catch (error) {
     return guard(error);
   }
 }
 
-function clearAllSites() {
-  return ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop']
-    .map((site) => `atlas_${site}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`)
-    .join(', ');
+/* One Set-Cookie header per site. A single header with commas in it is a header the browser reads
+ * as one cookie with a strange name, so the sessions would stay on the other five sites. */
+function clearHeaders() {
+  const headers = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  for (const site of ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop']) {
+    headers.append('set-cookie', `atlas_${site}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`);
+  }
+  return headers;
 }

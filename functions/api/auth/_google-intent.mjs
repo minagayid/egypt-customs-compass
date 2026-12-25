@@ -9,16 +9,20 @@
 // The record behind the cookie is one use and ten minutes old at most. The callbacks refuse a
 // post whose intent is missing rather than falling back to anything weaker: no intent, no
 // sign-in, no link, nothing written.
-import { getKV, randomId } from './_lib.mjs';
+import { getKV, randomId, rememberKey } from './_lib.mjs';
 
 export const INTENT_SECONDS = 600;
 export const INTENT_COOKIE = 'atlas_gi';
 
 export async function createIntent(env, { tenantId, role, userId }) {
   const id = randomId();
-  await getKV(env).put('gintent:' + tenantId + ':' + id, JSON.stringify({
+  const key = 'gintent:' + tenantId + ':' + id;
+  await getKV(env).put(key, JSON.stringify({
     tenant: tenantId, role: role || null, user_id: userId || null, created_at: new Date().toISOString(),
   }), { expirationTtl: INTENT_SECONDS });
+  /* An intent made by a signed-in account is indexed like its other keys, so deleting that account
+   * removes its own intents and nobody else's. A signed-out attempt has no account to index. */
+  if (userId) await rememberKey(env, userId, key, 'gintent');
   return id;
 }
 
