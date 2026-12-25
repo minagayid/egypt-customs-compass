@@ -8,6 +8,34 @@ and answers `403 demo_read_only`.
 - Project: `atlasworkbench-clinic-staging` (Pages, free tier)
 - Seeded case id: `b423a352-d946-4df2-8f0b-f9ad1338e307`
 
+## Which host can prove a clinic route
+
+Two hosts answer `/api/homz/clinic/*`, and they are not evidence of the same thing. Say which
+one a claim rests on before writing "served-verified" anywhere.
+
+| host | what a clinic route does | what it can prove |
+| --- | --- | --- |
+| `atlasworkbench.pages.dev` | `isDemo()` is true, so the route answers the demonstration before it resolves anybody | that the modules load and the deployment serves: no broken import, no 500. Nothing about the resolver, the grants or a case, because that code is never entered |
+| `atlasworkbench-clinic-staging.pages.dev` | `HOMZ_MODE=clinic` plus the pilot settings above, so the route resolves the caller | the real path: who is asking, the grant, the case, the refusal |
+
+Measured on 25 December 2026, build `211dffb5` (commit `b5563d9`) on staging and build `5916a70f`
+on the public site, with no cookie:
+
+```
+atlasworkbench.pages.dev             /api/homz/clinic/cases  200  {"demo":true,...}
+atlasworkbench.pages.dev             /api/homz/clinic/case   404  {"error":"not_found",...}
+atlasworkbench-clinic-staging...     /api/homz/clinic/cases  401  {"error":"signed_out",...}
+atlasworkbench-clinic-staging...     /api/homz/clinic/case   401  {"error":"signed_out",...}
+```
+
+The 401s are the resolver answering "nobody is asking". The 200 and the 404 are the demonstration.
+A public-site check that comes back clean therefore says the deployment is intact; it does not say
+the route works, and it must not be reported as if it did.
+
+Turning `HOMZ_MODE=clinic` on the public site is not an available option for reaching the real
+path: the public deployment must not persist anything, and the release layer would refuse it
+anyway, because a clinic deployment must also be an isolated synthetic pilot with its own store.
+
 ## Why it needs more than HOMZ_MODE=clinic
 
 `functions/api/homz/_middleware.js` refuses a clinic deployment that is not also a
