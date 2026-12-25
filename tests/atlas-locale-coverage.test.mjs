@@ -6,7 +6,7 @@
 // where one exists, and a redirect to the page that does exist where it does not.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,15 +20,25 @@ const rules = execFileSync('python3', ['-c',
 const LOCALES = ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'];
 const BUILD = readFileSync(new URL('../scripts/build-atlas.py', import.meta.url), 'utf8');
 
-// The hand-written HomzDoctor pages: English and Arabic copies only, and the Arabic tree is
-// its own source rather than a locale prefix.
-const WORKING = ['app/', 'clinic/', 'me/', 'model-lab/', 'visit-checklist.html', 'ocr-check.html'];
+// The addresses a reader can reach for under a locale. What matters is that none is a dead end:
+// either the language has a page of its own there, or the address redirects to the page that exists.
+// Pinning "every one of these redirects in every language" was wrong and the bundle gate proved it -
+// model-lab exists in all eight languages, so redirecting its Spanish address would take a Spanish
+// reader away from the Spanish page that is already there.
+const WORKING = ['app/', 'clinic/', 'me/', 'review/', 'model-lab/', 'visit-checklist.html', 'ocr-check.html'];
 
-test('the HomzDoctor working surfaces resolve at every localized address', () => {
+const hasOwnPage = (locale, page) =>
+  existsSync(new URL(`../atlas-homz/${locale}/homzdoctor/${page}`, import.meta.url));
+
+test('every HomzDoctor address under a locale is a page or a redirect, never a dead end', () => {
   for (const page of WORKING) {
     for (const locale of LOCALES) {
-      assert.ok(rules.includes(`/${locale}/homzdoctor/${page}   /homzdoctor/${page}   302`),
-        `/${locale}/homzdoctor/${page} has no rule`);
+      const rule = `/${locale}/homzdoctor/${page}   /homzdoctor/${page}   302`;
+      const own = hasOwnPage(locale, page);
+      assert.ok(own || rules.includes(rule),
+        `/${locale}/homzdoctor/${page} is a dead end: no page of its own and no rule`);
+      assert.ok(!(own && rules.includes(rule)),
+        `/${locale}/homzdoctor/${page} redirects away from a page that exists`);
     }
   }
 });
