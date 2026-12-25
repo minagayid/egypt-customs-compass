@@ -38,6 +38,18 @@ print(json.dumps(out))
   return JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, encoding: 'utf8' }));
 }
 
+/* The login-record sentence is the same on all six screens; the list of what is never held is not,
+   because each project handles different things. A customs visitor told about patient records is
+   reading a sentence copied from another project. */
+const ITEMS = {
+  innovator: { en: /It holds no searches, no dossiers and no saved results\./, ar: /ومش بيحتفظ بعمليات بحث، ولا ملفات، ولا نتايج محفوظة\./ },
+  genopedia: { en: /It holds no searches and no saved results\./, ar: /ومش بيحتفظ بعمليات بحث، ولا نتايج محفوظة\./ },
+  customs: { en: /It holds no trade documents, no product links and no saved worksheets\./, ar: /ومش بيحتفظ بمستندات جمركية، ولا لينكات منتجات، ولا ورقات عمل محفوظة\./ },
+  procad: { en: /It holds no scans, no radiographs and no saved measurements\./, ar: /ومش بيحتفظ بسكانات، ولا أشعة، ولا قياسات محفوظة\./ },
+  homzdoctor: { en: /It holds no cases, no photographs, no symptoms and no test results\./, ar: /ومش بيحتفظ بحالات، ولا صور، ولا أعراض، ولا نتايج تحاليل\./ },
+  dentaloop: { en: /It holds no scans, no cases and no lab orders\./, ar: /ومش بيحتفظ بسكانات، ولا حالات، ولا أوامر معمل\./ },
+};
+
 const PAGES = renderedPages();
 
 test('every id the script reaches for exists on the rendered screen', () => {
@@ -60,16 +72,25 @@ test('every id the script reaches for exists on the rendered screen', () => {
   }
 });
 
+test('a customs screen does not talk about patient records, and a clinical one does', () => {
+  const all = renderedPages();
+  assert.doesNotMatch(all['customs:en'], /patient records/i, 'customs is not a clinical site');
+  assert.doesNotMatch(all['customs:ar'], /سجلات مرضى/, 'customs is not a clinical site, in Arabic either');
+  assert.match(all['homzdoctor:en'], /no cases, no photographs, no symptoms and no test results/);
+});
+
 test('the screen says what the account holds and what it never holds, in both languages', () => {
   for (const site of SITES) {
     for (const [key, html] of Object.entries(PAGES).filter(([k]) => k.startsWith(site + ':'))) {
       const lang = key.split(':')[1];
       if (lang === 'en') {
-        assert.match(html, /The account store holds the login record\. It holds no patient records/, `${key}: the never-holds line names its scope first`);
+        assert.match(html, /The account store holds the login record: your email, your name, and when you signed in\./, `${key}: the login record leads`);
+        assert.match(html, ITEMS[site].en, `${key}: the never-holds list names what this project handles`);
         assert.match(html, /Your email, your name, and your organisation/, `${key}: what the account is`);
         assert.match(html, /Signing in here signs you in to this site only/, `${key}: the scope statement`);
       } else {
-        assert.match(html, /مخزن الحساب بيحتفظ بسجل الدخول\. ومش بيحتفظ بسجلات مرضى/, `${key}: the never-holds line names its scope first`);
+        assert.match(html, /مخزن الحساب بيحتفظ بسجل الدخول/, `${key}: the login record leads, in Arabic too`);
+        assert.match(html, ITEMS[site].ar, `${key}: the Arabic never-holds list names what this project handles`);
       }
     }
   }

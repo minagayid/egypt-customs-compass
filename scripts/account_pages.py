@@ -39,7 +39,20 @@ COPY = {
               'What you did here: that you ran a search, made an estimate, opened a record.',
               'When you signed in. Signing out here ends the session for this project.'],
     'never_h': 'What it never holds',
-    'never': 'The account store holds the login record. It holds no patient records, no scans, no symptoms and no test results.',
+    'never': 'The account store holds the login record: your email, your name, and when you signed in.',
+    # What the account never holds, in the terms of the project the reader is on. The login-record
+    # sentence above is the same on all six; this list is not, because a customs visitor told about
+    # patient records is reading a sentence copied from another project.
+    'never_items': {
+        'innovator': 'It holds no searches, no dossiers and no saved results.',
+        'genopedia': 'It holds no searches and no saved results.',
+        'customs': 'It holds no trade documents, no product links and no saved worksheets.',
+        'procad': 'It holds no scans, no radiographs and no saved measurements.',
+        'homzdoctor': 'It holds no cases, no photographs, no symptoms and no test results.',
+        'dentaloop': 'It holds no scans, no cases and no lab orders.',
+    },
+    'never_dentaloop': 'A case you send to a lab is stored on the lab side, and the lab page states what is kept and for how long.',
+    'never_homzdoctor': 'A case you send to a clinician is stored on a deployment that keeps cases, for 120 days, and the case page states what is kept.',
     'separate': 'Signing in here signs you in to this site only. The other Atlas sites have their own.',
     'fine': 'Use the same account details on each project the Atlas owner has enabled for you.',
     'err_generic': 'That did not work. Check the details and try again.',
@@ -90,7 +103,17 @@ COPY = {
               'اللي عملته هنا: إنك عملت بحث، أو حسبت تقدير، أو فتحت سجل.',
               'وقت تسجيل الدخول. الخروج من هنا بينهي جلسة المشروع ده.'],
     'never_h': 'ومش بيحتفظ بإيه',
-    'never': 'مخزن الحساب بيحتفظ بسجل الدخول. ومش بيحتفظ بسجلات مرضى، ولا سكانات، ولا أعراض، ولا نتايج تحاليل.',
+    'never': 'مخزن الحساب بيحتفظ بسجل الدخول: إيميلك، اسمك، ووقت ما دخلت.',
+    'never_items': {
+        'innovator': 'ومش بيحتفظ بعمليات بحث، ولا ملفات، ولا نتايج محفوظة.',
+        'genopedia': 'ومش بيحتفظ بعمليات بحث، ولا نتايج محفوظة.',
+        'customs': 'ومش بيحتفظ بمستندات جمركية، ولا لينكات منتجات، ولا ورقات عمل محفوظة.',
+        'procad': 'ومش بيحتفظ بسكانات، ولا أشعة، ولا قياسات محفوظة.',
+        'homzdoctor': 'ومش بيحتفظ بحالات، ولا صور، ولا أعراض، ولا نتايج تحاليل.',
+        'dentaloop': 'ومش بيحتفظ بسكانات، ولا حالات، ولا أوامر معمل.',
+    },
+    'never_dentaloop': 'الحالة اللي بتبعت لمعمل بتتخزن على ناحية المعمل، وصفحة المعمل بتقول بيتحفظ إيه ولحد إمتى.',
+    'never_homzdoctor': 'الحالة اللي بتبعت لدكتور بتتخزن على نسخة بتخزن حالات، لمدة 120 يوم، وصفحة الحالة بتقول بيتحفظ إيه.',
     'separate': 'تسجيل الدخول هنا بيفتح الموقع ده بس. باقي مواقع Atlas ليها حساباتها لوحدها.',
     'fine': 'استخدم نفس بيانات الحساب في كل مشروع صاحب أطلس فعّل لك الدخول عليه.',
     'err_generic': 'مش اشتغل. راجع البيانات وجرّب تاني.',
@@ -215,7 +238,7 @@ def account_body(lang, key, name, path):
       <h2>{c['holds_h']}</h2>
       <ul>{holds}</ul>
       <h2>{c['never_h']}</h2>
-      <p>{c['never']}</p>
+      <p>{c['never']} {c['never_items'][key]}{(' ' + c['never_' + key]) if ('never_' + key) in c else ''}</p>
       <p class="acc-sep">{c['separate']}</p>
     </aside>
   </div>

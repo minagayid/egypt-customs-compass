@@ -172,3 +172,50 @@ test('the signed-in list is the caller\'s own cases, without the draft keys', as
   const anon = await read(f.env, 'mine=1');
   assert.equal(anon.status, 401);
 });
+
+/* The photograph route asks the same question as the case route, through the same function.
+ *
+ * Medical photographs are the thing on this site that most deserves the refusal contract, so the
+ * three answers below are compared to each other and must be identical: somebody else's image, an
+ * image id that does not exist, and a signed-out stranger asking for somebody else's image. A
+ * different answer for the first would confirm that a case with that id exists and holds
+ * photographs. */
+import { onRequestGet as getImage } from '../functions/api/homz/image.js';
+
+const image = (env, query, cookie) => getImage({
+  request: new Request(ORIGIN + '/api/homz/image?' + query, { headers: cookie ? { cookie } : {} }),
+  env,
+});
+
+test('an image the caller may not see is the same answer as an image that does not exist', async () => {
+  const f = await fixture({ ownership: 'on' });
+  const created = await fileCase(f.env, f.alice);
+  assert.equal(created.status, 201);
+  const aliceCase = await created.json();
+
+  const theirs = await image(f.env, 'id=' + aliceCase.id + '&n=0', f.bob);
+  const nothing = await image(f.env, 'id=00000000-0000-4000-8000-000000000000&n=0', f.bob);
+  const anon = await image(f.env, 'id=' + aliceCase.id + '&n=0');
+  assert.equal(theirs.status, 404);
+  assert.equal(nothing.status, 404);
+  assert.equal(anon.status, 404);
+  const body = await theirs.json();
+  assert.deepEqual(body, await nothing.json(), 'a different answer confirms the case exists');
+  assert.deepEqual(body, await anon.json(), 'signed out must not be told more than signed in');
+});
+
+test('the link still opens a case and its photographs, and the account path is additive', async () => {
+  const f = await fixture({ ownership: 'on' });
+  const created = await fileCase(f.env, f.alice);
+  const aliceCase = await created.json();
+
+  // The link the person was given, with no account at all: unchanged, still works.
+  const byLink = await read(f.env, 'id=' + aliceCase.id + '&token=' + encodeURIComponent(aliceCase.token));
+  assert.equal(byLink.status, 200, 'the token path must keep working when ownership is on');
+  const byImageLink = await image(f.env, 'id=' + aliceCase.id + '&n=0&token=' + encodeURIComponent(aliceCase.token));
+  assert.notEqual(byImageLink.status, 404, 'a link holder must still reach the photograph route');
+
+  // And the account that filed it opens it without a link.
+  const byAccount = await read(f.env, 'id=' + aliceCase.id, f.alice);
+  assert.equal(byAccount.status, 200, 'the account that filed the case opens it without the link');
+});

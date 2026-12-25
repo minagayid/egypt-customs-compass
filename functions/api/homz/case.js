@@ -5,24 +5,12 @@ import {
 import { screen } from './redflags.mjs';
 import { readStory } from './story-parse.mjs';
 import { caseOwner, reviewerSignedIn } from './clinic/_access.mjs';
+import { readableCase } from './case-access.mjs';
 
-/* Two ways in, and the link is still one of them.
- *
- * A case is opened by its link: the id plus the token that came with it. That has not
- * changed and an old link keeps working exactly as it did. When the deployment has
- * HOMZ_CASE_OWNERSHIP on and the case was filed by a signed-in account, that account can
- * open it without the link, and its own list shows only its own cases. Turning the flag on
- * adds an account-scoped way to read; it does not take the link away from anyone. */
-async function loadAuthorised(env, id, token, request) {
-  const record = await getCase(env, id);
-  if (!record) return null;
-  if (token && record.token_hash && timingSafeEqualHex(await sha256Hex(String(token)), record.token_hash)) return record;
-  if (ownershipOn(env) && request && record.by_user) {
-    const owner = await caseOwner(env, request);
-    if (owner && owner.id === record.by_user) return record;
-  }
-  return null;
-}
+/* The rule for reading a case lives in case-access.mjs, and this is the only way this file asks it.
+   Three routes here read a case - open, correct, delete - and the photograph route asks the same
+   question through the same function, so the rule cannot drift into two versions. */
+const loadAuthorised = (env, id, token, request) => readableCase(env, request, id, token);
 
 export async function onRequestGet({ request, env }) {
   if (isDemo(env)) return demoRefusal();
