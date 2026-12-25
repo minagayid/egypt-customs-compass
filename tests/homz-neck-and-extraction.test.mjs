@@ -87,8 +87,13 @@ test('the avulsion sentence is conditional, so an extraction is not told to go b
   const match = screen('ضرسي اتخلع').matches.find((m) => m.id === 'dental-avulsion');
   assert.ok(match, 'the avulsion rule did not match');
   assert.match(match.en, /^if the tooth came out on its own/);
-  assert.match(match.en, /put it back in the socket/);
+  assert.match(match.en, /a permanent tooth goes back in the socket/);
+  // The table cannot tell a permanent tooth from a baby tooth from the words, so the sentence
+  // covers both: a baby tooth is not put back at all, which is the advice a parent must not get
+  // wrong in the other direction.
+  assert.match(match.en, /a baby tooth is not put back/);
   assert.match(match.ar, /^لو السن طلع من مكانه لوحده/);
+  assert.match(match.ar, /لو سن لبنة، ما ترجّعوش مكانه/);
   assert.ok(!/^a tooth knocked out/.test(match.en), 'the unconditional instruction is back');
   assert.ok(!/لازم ترجع السن/.test(match.ar), 'the unconditional Arabic instruction is back');
 });
