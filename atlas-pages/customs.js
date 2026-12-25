@@ -1652,9 +1652,12 @@
         && (!regime || !r.regime || r.regime === regime);
     })[0];
     if (!duty) return;
+    /* Only a named agreement is worth saying "under"; the ordinary column names
+       (as-published, mfn, general-tariff, most-favoured-nation) are not agreements and
+       read as nonsense in the sentence. */
     var scope = String(duty.origin_scope || '');
-    var under = scope && scope !== 'general-tariff' && scope !== 'most-favoured-nation'
-      ? ' under ' + scope : '';
+    var ordinaryNames = ['general-tariff', 'most-favoured-nation', 'as-published', 'mfn', ''];
+    var under = ordinaryNames.indexOf(scope.toLowerCase()) === -1 ? ' under ' + scope : '';
     headEl.textContent = 'Line ' + code + ': ' + componentText(duty) + ' ' + rateText(duty) + under + '.';
   }
 
