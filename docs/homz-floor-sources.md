@@ -259,6 +259,29 @@ pain alone is not a cord problem. With those in, both unseen sets return 20 of 2
 means nothing for either of them, because both have now been seen. The numbers that mean something
 are 6/20 and 8/20, measured before any rule was written to meet them.
 
+### The third unseen set, from a service nothing here has used
+
+Written on 25 December from HSE (Ireland), the babies-and-children emergency-department criteria -
+a service no rule in this table cites - with expectations and sources recorded before screening.
+Arabic written as dialect about a child, not translated.
+
+| language | n | correct | over-triaged | missed |
+| --- | --- | --- | --- | --- |
+| English | 10 | 3 | 0 | 7 |
+| Arabic | 10 | 3 | 0 | 7 |
+| all | 20 | 6 | 0 | 14 |
+
+Six of twenty, zero over-triaged, and the six are the three routine presentations in each language.
+The fourteen misses include presentations that sit right beside rules already in the table: a head
+injury with vomiting more than once, a large scald, wheezing that stops the child speaking, a fever
+with a stiff neck, a swallowed medicine, a child hard to wake. Each of those has a rule for a
+neighbouring phrasing and none for this one.
+
+That is the state of the floor, recorded rather than fixed: no rule was written for this set before
+it was measured, and none was written after. The next thing that would move this number is not more
+phrases - it is a reader that can place a sentence the table has never seen, which is the model the
+demo already runs on five calls a day.
+
 The lesson this file keeps recording, and which the numbers now show twice: a phrase table catches
 what somebody wrote a rule for. It is not a safety net, which is why the page's quiet answer now says
 so in its own words instead of leaving it to a caveat.

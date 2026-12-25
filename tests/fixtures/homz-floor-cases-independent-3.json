@@ -1,0 +1,181 @@
+{
+ "note": "Third unseen set, written 25 December 2026 from a service no rule has used at all: HSE Ireland, the babies-and-children emergency-department criteria. Expectations and sources recorded before any of these sentences was screened, and no rule was written for them before the measurement. Arabic written as dialect about a child, not translated.",
+ "sources": [
+  "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria"
+ ],
+ "cases": [
+  {
+   "id": "ind3-en-hard-to-wake",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My 2 year old is hard to wake and does not seem to know me.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - hard to wake, unusually drowsy or does not seem to know you"
+  },
+  {
+   "id": "ind3-en-grunting",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My baby is grunting and breathing faster than usual.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - breathing unusually, faster or slower than usual, or grunting"
+  },
+  {
+   "id": "ind3-en-fever-stiff-neck",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My child has a high temperature and a stiff neck.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - high temperature and severe headache or neck stiffness"
+  },
+  {
+   "id": "ind3-en-head-vomit-twice",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My son fell off the sofa and has vomited twice since.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - head injury and vomits more than once"
+  },
+  {
+   "id": "ind3-en-large-scald",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My daughter spilled a kettle of boiling water and has a large scald on her arm.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - a large burn or scald"
+  },
+  {
+   "id": "ind3-en-wheeze-no-speech",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My child is wheezing and cannot speak.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - wheezing and unable to speak"
+  },
+  {
+   "id": "ind3-en-swallowed-tablets",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My toddler has swallowed some of my tablets.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - has ingested medication, a poison or a chemical"
+  },
+  {
+   "id": "ind3-en-cold-playing",
+   "lang": "en",
+   "expected": "routine",
+   "text": "My child has a cold and a mild cough and is playing normally.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - no criterion on the list applies"
+  },
+  {
+   "id": "ind3-en-cat-scratch",
+   "lang": "en",
+   "expected": "routine",
+   "text": "My child has a small scratch from the cat, it is not deep.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - animal bite \"unless a very minor wound\""
+  },
+  {
+   "id": "ind3-en-bruise",
+   "lang": "en",
+   "expected": "routine",
+   "text": "My child has a bruise on his knee after falling and he is walking fine.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - no criterion on the list applies"
+  },
+  {
+   "id": "ind3-ar-hard-to-wake",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ابني عنده سنتين ومش بيصحى بسهولة ومش عارفني.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - hard to wake or does not know you"
+  },
+  {
+   "id": "ind3-ar-grunting",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ابني بيتنفس بسرعة وبصوت غريب زي النخير.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - breathing unusually or grunting"
+  },
+  {
+   "id": "ind3-ar-fever-stiff-neck",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "بنتي عندها سخونية عالية ورقبتها ناشفة.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - high temperature with neck stiffness"
+  },
+  {
+   "id": "ind3-ar-head-vomit-twice",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ابني وقع من الكنبة وبرجع مرتين بعدها.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - head injury and vomits more than once"
+  },
+  {
+   "id": "ind3-ar-large-scald",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "بنتي اتسلقت من البراد ودراعها فيه سلق كبير.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - a large burn or scald"
+  },
+  {
+   "id": "ind3-ar-wheeze-no-speech",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ابني عنده صفير في نفسه ومش قادر يتكلم.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - wheezing and unable to speak"
+  },
+  {
+   "id": "ind3-ar-swallowed-tablets",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ابني بلع حبايات من الدوا بتاعي.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - has ingested medication or a poison"
+  },
+  {
+   "id": "ind3-ar-cold-playing",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "ابني عنده رشح وكحة خفيفة وبيعمل حاجته عادي.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - no criterion on the list applies"
+  },
+  {
+   "id": "ind3-ar-cat-scratch",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "ابني اتخربش من القطة خربشة صغيرة ومش غويطة.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - animal bite unless a very minor wound"
+  },
+  {
+   "id": "ind3-ar-bruise",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "ابني اتخبط في ركبته وطلع كدمة صغيرة وبيجري عادي.",
+   "source": "HSE (Ireland) Babies and children - when to go to an emergency department, list of criteria - no criterion on the list applies"
+  }
+ ],
+ "measured_25_december": {
+  "note": "First and only screening. No rule was written for this set before it was measured, and the lane was closed after it: this is the state of the floor, not a to-do list to be fitted.",
+  "en": {
+   "n": 10,
+   "correct": 3,
+   "over": 0,
+   "miss": 7
+  },
+  "ar": {
+   "n": 10,
+   "correct": 3,
+   "over": 0,
+   "miss": 7
+  },
+  "all": {
+   "n": 20,
+   "correct": 6,
+   "over": 0,
+   "miss": 14
+  },
+  "correct": [
+   "the three routine cases in each language: a cold with a mild cough, a minor cat scratch, a bruise after a fall"
+  ],
+  "missed": [
+   "hard to wake or does not know you",
+   "grunting or unusual breathing",
+   "fever with a stiff neck",
+   "head injury with vomiting more than once",
+   "a large scald",
+   "wheezing and unable to speak",
+   "swallowed tablets"
+  ]
+ }
+}
