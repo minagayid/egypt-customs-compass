@@ -715,36 +715,27 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     print('anatomy library:', anatomy['counts']['structures'], 'structures,',
           anatomy['meshes'], 'meshes,', anatomy['counts']['teeth'], 'teeth')
 
-    # The anatomy page's sentence, written from the counts rather than from a typed number. The
-    # substitution is asserted: a pattern that stops matching must fail the build, not leave the
-    # old numbers in place for a reader to trust.
+    # The anatomy page's sentence, written from the counts rather than from a typed number.
+    # The counts are placeholders in the source pages now, not numbers typed into prose.
+    #
+    # They were typed, in eight languages, and when the library grew the sentences did not: on
+    # 25 December the page said 716 structures and 205 bones beside a generated index saying 718
+    # and 207. A regex per language was the first fix and it failed the build on the Arabic page,
+    # then on the German one - the assertion working, but the design was wrong: the build should
+    # not have to recognise a sentence in a language it does not speak.
+    #
+    # Each page carries {{ANATOMY_1..4}} where the four numbers belong, and this fills them. A page
+    # that has lost a placeholder fails the build rather than shipping a stale number.
     counts = anatomy['counts']
-    # The page exists in both languages the Denta Lab speaks, and each states the counts in its own
-    # words. The Arabic one was missed when this was first written and the build failed on it, which
-    # is the assertion doing its job rather than a reason to weaken it.
-    AR = ('\u0628\u0646\u064a\u0629 \u0641\u064a \u0627\u0644\u0645\u0643\u062a\u0628\u0629 \u062a\u062d\u062a')
-    sentences = [
-        (re.compile(r'(\d[\d,]*) structures in the library below, ([\d,]*) bones, '
-                    r'([\d,]*) cartilages, ([\d,]*) muscles'),
-         '%s structures in the library below, %s bones, %s cartilages, %s muscles'),
-        (re.compile(r'(\d[\d,]*) ' + AR + r' \u2014 ([\d,]*) \u0639\u0638\u0627\u0645 '
-                    r'\u0648([\d,]*) \u063a\u0636\u0631\u0648\u0641\u064b\u0627 '
-                    r'\u0648([\d,]*) \u0639\u0636\u0644\u0629'),
-         '%s ' + AR + ' \u2014 %s \u0639\u0638\u0627\u0645 \u0648%s \u063a\u0636\u0631\u0648\u0641\u064b\u0627 '
-         '\u0648%s \u0639\u0636\u0644\u0629'),
-    ]
+    filled_with = [str(counts['structures']), str(counts['bones']),
+                   str(counts['cartilage']), str(counts['muscles'])]
     for name, text in sorted(anatomy_pages.items()):
-        filled = 0
-        for sentence, template in sentences:
-            def _derived(match, counts=counts, template=template):
-                return template % (format(counts['structures'], ','), format(counts['bones'], ','),
-                                   format(counts['cartilage'], ','), format(counts['muscles'], ','))
-            text, n = sentence.subn(_derived, text, count=1)
-            filled += n
-        if filled != 1:
-            raise SystemExit('the anatomy page at %s no longer states the library counts in a '
-                             'sentence this build fills (%d filled); the typed numbers would go '
-                             'stale again' % (name, filled))
+        for index, value in enumerate(filled_with, 1):
+            token = '{{ANATOMY_%d}}' % index
+            if token not in text:
+                raise SystemExit('the anatomy page at %s no longer carries %s, so its counts cannot '
+                                 'be filled from the library' % (name, token))
+            text = text.replace(token, value)
         z.writestr(name, text)
 
     z.writestr('_headers', HEADERS)
