@@ -356,6 +356,10 @@ def demo_customs(t, lang):
         <p class="hint" id="cc-a-kind">{t['estimate_kind']}</p>
         <p class="sub" id="cc-a-fx" hidden style="margin-top:8px"></p>
       </div>
+      <!-- The other published lines the same words fit. Outside the answer head, because a
+           reader who is shown one guessed line needs the alternatives in the same glance, not
+           behind a confirmation they have not given yet. Filled by paintAlts(). -->
+      <div id="cc-a-alts" class="alts" hidden style="margin:10px 0 4px"></div>
       <!-- One tap to the money, outside the answer head: that head is hidden while a guess
            waits for confirmation, and a prompt hidden with it would be invisible in exactly
            the state where a reader is wondering where the money is. The value fields stay

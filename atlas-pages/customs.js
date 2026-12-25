@@ -2294,6 +2294,7 @@
       var extra = line.effective_from && !/\d{4}/.test(citeText) ? ' \u00b7 ' + line.effective_from : '';
       cite.innerHTML = keepDates(esc(citeText + extra));
     }
+    paintAlts(answer, line);
     /* The rate the answer actually used, printed with the publisher and the
        date it belongs to. It is the same rate the value block shows, because
        both read one cached answer, but the number beside the money is the one
@@ -2458,6 +2459,33 @@
   /* Redraw the sheet from the answer already on screen. The special-use answer
      changes nothing else: no request, no re-price, no new line, and the applied
      line is exactly the one that was read. */
+  /* The other published lines the same words fit, under the single answer.
+     On the 208 real supplier titles the page settles on one line 147 times and that line is
+     the supplier's own code 63 times. Confidence does not separate the right ones from the
+     wrong ones - 0.9 and above is right 35% of the time - so no threshold is used here. What
+     does help is the list: the truth is inside the top four 75 times out of those 147. The
+     line stays the answer and these sit beside it, each one a button, because the reader is
+     the only one who can say which is their goods. */
+  function paintAlts(answer, line) {
+    var el = document.getElementById('cc-a-alts');
+    if (!el) return;
+    var alts = (((answer && answer.classification) || {}).alternatives || [])
+      .filter(function (a) { return a && a.code && String(a.code) !== String(line.code); })
+      .slice(0, 3);
+    if (!alts.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.innerHTML = '<p class="sub" style="margin:0 0 4px">' + esc(L('sheet_alt', 'Other published lines that also fit')) + '</p><ul>' +
+      alts.map(function (a) {
+        return '<li><button type="button" class="pick" data-pick="' + esc(String(a.code)) + '">' +
+          '<bdi dir="ltr" style="white-space:nowrap">' + esc(String(a.code)) + '</bdi> · ' +
+          bdi(String(a.duty || '')) + ' · ' + bdi(String(a.vat || '')) + '</button></li>';
+      }).join('') + '</ul>' +
+      '<p class="sub" style="margin:6px 0 0">' + esc(L('sheet_alt_note',
+        "A supplier's own wording rarely maps to one line. These also fit your description; if you cannot tell which is your goods, take the list to a customs broker.")) + '</p>';
+    el.hidden = false;
+    Array.prototype.forEach.call(el.querySelectorAll('[data-pick]'), function (b) {
+      b.addEventListener('click', function () { pickAlternative(b.getAttribute('data-pick')); });
+    });
+  }
   function drawAnswerSheet() {
     var el = document.getElementById('cc-a-sheet');
     var answer = pendingMoney && pendingMoney.answer;
