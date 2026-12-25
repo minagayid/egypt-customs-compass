@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { onRequestGet, onRequestPost } from '../functions/api/innovator/guide.js';
+import { runChain, workersGateway } from '../functions/_lib/innovator-provider.mjs';
 
 const answers = JSON.parse(readFileSync(new URL('./fixtures/guide-answers-llama70b.json', import.meta.url), 'utf8'));
 const requestSet = JSON.parse(readFileSync(new URL('./fixtures/guide-request-set.json', import.meta.url), 'utf8'));
@@ -89,4 +90,44 @@ test('GET says how to use the route', async () => {
   assert.equal(response.status, 405);
   const body = await response.json();
   assert.equal(body.error, 'method_not_allowed');
+});
+
+test('the guide call opens the gateway log and cache, per call', async () => {
+  const calls = [];
+  const env = {
+    AI_GATEWAY_ID: 'atlas-prod',
+    AI: { run: async (model, inputs, options) => { calls.push({ model, options }); return { response: answers.q17 }; } },
+  };
+  const { body } = await post({ question: questionOf('q17') }, env);
+  assert.equal(body.status, 'attributed');
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].options.gateway, {
+    id: 'atlas-prod',
+    skipCache: false,
+    collectLog: true,
+    cacheTtl: 86400,
+    metadata: { route: 'innovator-guide' },
+  });
+});
+
+test('the shared default stays shut: no log, no cache', async () => {
+  assert.deepEqual(workersGateway({}, undefined), { id: 'default', skipCache: true, collectLog: false });
+
+  const calls = [];
+  const env = { AI: { run: async (model, inputs, options) => { calls.push(options); return { response: 'text' }; } } };
+  await runChain(env, [{ role: 'user', content: 'invention text that must not be logged' }], {
+    order: ['workers-ai'],
+    model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    maxTokens: 100,
+  });
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].gateway, { id: 'default', skipCache: true, collectLog: false });
+});
+
+test('an override can open the log but cannot corrupt the gateway id', async () => {
+  const gw = workersGateway({ AI_GATEWAY_ID: 'atlas-prod' }, { collectLog: true, skipCache: false, cacheTtl: 60, id: 'someone-else' });
+  assert.equal(gw.id, 'atlas-prod');
+  assert.equal(gw.collectLog, true);
+  assert.equal(gw.skipCache, false);
+  assert.equal(gw.cacheTtl, 60);
 });

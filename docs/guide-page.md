@@ -34,6 +34,13 @@ across providers for this route. The response names the model that wrote the ans
 If the binding cannot serve it, the route answers 503 with the reason and the paragraphs,
 and the page stays dark. It never substitutes a different model and keeps the number.
 
+This route is the one place that opens the AI Gateway's log and cache, per call:
+`collectLog: true`, `skipCache: false`, `cacheTtl: 86400`, because the examination guide is
+published text. The shared default in `functions/_lib/innovator-provider.mjs` stays shut
+(`collectLog: false`, `skipCache: true`), because the concepts and talk turns carry an
+unregistered invention and nothing about it may be logged or persisted. Opening the flag
+for everything would do exactly that.
+
 ## What was measured, and what the figure is not
 
 Twenty held-out questions on the guide, answered by llama-3.3-70b through the hosted route

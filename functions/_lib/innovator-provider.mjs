@@ -355,6 +355,31 @@ async function callOpenRouter(env, messages, options) {
   }
 }
 
+/**
+ * The gateway options for one Workers AI call.
+ *
+ * Off by default: no log, no cache. The concepts and talk turns carry an unregistered
+ * invention, and the project rule is that it is never logged or persisted, so the
+ * default has to stay shut for every caller that does not say otherwise.
+ *
+ * A caller may open it for public text only, per call, by passing `gateway`. The guide
+ * route does that: the examination guide is published, so its answers may be logged and
+ * cached. Nothing here flips the shared default, and a caller cannot use this to turn
+ * logging on for invention text without writing that into its own call.
+ */
+export function workersGateway(env, override) {
+  const id = (env && typeof env.AI_GATEWAY_ID === 'string' && env.AI_GATEWAY_ID.trim()) || 'default';
+  const base = { id, skipCache: true, collectLog: false };
+  if (!override || typeof override !== 'object') return base;
+  const out = { ...base };
+  if (override.collectLog === true) out.collectLog = true;
+  if (override.skipCache === false) out.skipCache = false;
+  const ttl = Number(override.cacheTtl);
+  if (Number.isFinite(ttl) && ttl > 0) out.cacheTtl = Math.floor(ttl);
+  if (override.metadata && typeof override.metadata === 'object') out.metadata = override.metadata;
+  return out;
+}
+
 async function callWorkers(env, messages, options) {
   const timeoutMs = options.timeoutMs || 45000;
   const model = options.model || WORKERS.model;
@@ -367,7 +392,7 @@ async function callWorkers(env, messages, options) {
         max_tokens: maxTokens,
         temperature: options.temperature === undefined ? 0.35 : options.temperature,
         ...(format ? { response_format: format } : {}),
-      }, { gateway: { id: (env && typeof env.AI_GATEWAY_ID === 'string' && env.AI_GATEWAY_ID.trim()) || 'default', skipCache: true, collectLog: false } }),
+      }, { gateway: workersGateway(env, options.gateway) }),
       new Promise((_, reject) => {
         const t = setTimeout(() => reject(new ProviderError('timeout', 'no answer inside ' + timeoutMs + ' ms', WORKERS.name, WORKERS.model)), timeoutMs);
         if (t && typeof t.unref === 'function') t.unref();

@@ -34,6 +34,9 @@ const MAX_TOKENS = 700;
 const FIRST_MS = 25000;
 const NEXT_MS = 20000;
 const BUDGET_MS = 45000;
+/* A day: the guide's paragraphs do not change between deploys, and the question is the
+   cache key, so a repeated question costs one call a day instead of one per visit. */
+const GUIDE_CACHE_TTL = 86400;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -87,6 +90,11 @@ export async function onRequestPost({ request, env }) {
       firstMs: FIRST_MS,
       nextMs: NEXT_MS,
       budgetMs: BUDGET_MS,
+      /* The guide is published text, so this call may be logged and cached on the
+         gateway. The shared default stays off, because the concepts and talk turns
+         carry an unregistered invention and nothing about it may be logged. This is
+         the only route that opens it, and it opens it for one call. */
+      gateway: { collectLog: true, skipCache: false, cacheTtl: GUIDE_CACHE_TTL, metadata: { route: 'innovator-guide' } },
     });
   } catch (error) {
     return json({ status: 'unavailable', reason: 'model_failed', message: 'The model call failed, so nothing was written.', paragraphs }, 502);
