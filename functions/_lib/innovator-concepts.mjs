@@ -1,3 +1,4 @@
+import { textId } from '../../lib/innovator/pdf-source.mjs';
 /**
  * Concepts built from selected prior art.
  *
@@ -73,12 +74,17 @@ export function validateConceptRequest(body) {
        Refusing it lost real prior art, and the page's own badge promised the
        record could be used. Either identifier makes the record sendable. */
     const arxiv = doi ? '' : normalizeArxiv(typeof item === 'string' ? '' : item?.arxiv);
-    if (!doi && !arxiv) return null;
-    const id = doi ? `doi:${doi}` : `arxiv:${arxiv}`;
+    /* A paper the person uploaded carries its own text. It has no identifier to
+       fetch by and does not need one: refusing it threw away the best evidence
+       someone can bring to this step. */
+    const text = clean(typeof item === 'string' ? '' : item?.text, 20000);
+    if (!doi && !arxiv && !text) return null;
+    const title = clean(item?.title, 300);
+    const id = doi ? `doi:${doi}` : arxiv ? `arxiv:${arxiv}` : textId(title, text);
     if (items.some((x) => x.id === id)) continue;
     /* The abstract the card showed travels with the record, so this step can
        read exactly what the page promised. */
-    items.push({ doi, arxiv, id, title: clean(item?.title, 300), abstract: clean(typeof item === 'string' ? '' : item?.abstract, 1600) });
+    items.push({ doi, arxiv, id, title, abstract: clean(typeof item === 'string' ? '' : item?.abstract, 1600), ...(text ? { text } : {}) });
   }
   if (!items.length) return null;
   const field = clean(body.field, 300);

@@ -70,8 +70,9 @@ test('badge, filter and Studio selection all call that one function', () => {
 
 test('the server takes an arXiv number where it used to demand a DOI', () => {
   assert.match(srv, /export function normalizeArxiv/);
-  assert.match(srv, /if \(!doi && !arxiv\) return null;/);
-  assert.match(srv, /const id = doi \? `doi:\$\{doi\}` : `arxiv:\$\{arxiv\}`;/);
+  /* 0012 lets a record that came from a file travel too, so the guard names three ids. */
+  assert.match(srv, /if \(!doi && !arxiv && !text\) return null;/);
+  assert.match(srv, /const id = doi \? `doi:\$\{doi\}` : arxiv \? `arxiv:\$\{arxiv\}` : textId\(title, text\);/);
   const src = srv.match(/export function normalizeArxiv[\s\S]*?\n}/)[0].replace('export ', '');
   const norm = runInNewContext(src + '\nnormalizeArxiv;', {});
   assert.equal(norm('2304.01234'), '2304.01234');

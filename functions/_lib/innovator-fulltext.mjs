@@ -282,14 +282,23 @@ export const EVIDENCE_BUDGET_MS = 14000;
 
 export async function resolveAll(items, fetcher = fetch, options = {}) {
   const budgetMs = Number.isFinite(options.budgetMs) && options.budgetMs > 0 ? options.budgetMs : EVIDENCE_BUDGET_MS;
-  const done = items.map(() => null);
-  const work = Promise.all(items.map((item, index) => resolveFullText(item, fetcher)
+  /* A record that carries its own text is already resolved: it is a paper the
+     person has, not a citation to fetch. Nothing is requested for it, and the
+     array stays aligned by index so the caller reads the same order it sent. */
+  const local = items.map((item) => (item && typeof item === 'object' && item.text
+    ? { doi: '', arxiv: '', id: item.id || '', kind: 'text', title: item.title || '', text: String(item.text), chars: String(item.text).length, figures: [] }
+    : null));
+  const done = items.map((_, index) => local[index]);
+  const pending = items.map((item, index) => [item, index]).filter(([, index]) => !local[index]);
+  const work = Promise.all(pending.map(([item, index]) => resolveFullText(item, fetcher)
     .then((result) => { done[index] = result; return result; })));
   let timer;
   const spent = new Promise((resolve) => { timer = setTimeout(() => resolve(null), budgetMs); });
   const settled = await Promise.race([work, spent]);
   clearTimeout(timer);
-  if (settled) return settled;
+  /* The results are read by index, and a record that carried its own text never
+     went through the fetcher, so the aligned array is the answer either way. */
+  if (settled) return done;
   return items.map((item, index) => done[index] || {
     doi: normalizeDoi(typeof item === 'string' ? item : item?.doi) || '',
     arxiv: String((typeof item === 'object' && item && item.arxiv) || '').replace(/^arxiv:/i, ''),

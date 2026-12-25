@@ -82,6 +82,9 @@
   var TEXT_MIN = 80;
   function textState(p) {
     if (!p) return 'none';
+    /* A paper read from its own PDF has its text here, not on a card: that is the
+       strongest case of readable, not a record with no text. */
+    if (String(p.text || '').replace(/\s+/g, ' ').trim().length >= TEXT_MIN) return 'text';
     if (String(p.abstract || '').replace(/\s+/g, ' ').trim().length >= TEXT_MIN) return 'text';
     if (p.oa) return 'unknown';
     return 'none';
@@ -96,7 +99,9 @@
     var id = String((p && p.id) || '');
     return /^arxiv:/i.test(id) ? id.replace(/^arxiv:/i, '') : '';
   }
-  function usable(p) { return readable(p) && !!citeId(p); }
+  /* An uploaded paper has no DOI to cite and does not need one: its text is
+     already here, which is what Studio asks for. */
+  function usable(p) { return readable(p) && (!!citeId(p) || !!p.text); }
   /* Why a record cannot be used, named the same way the badge names it: the
      identifier it lacks, or the text, or both. A single sentence for all three is
      what sent a reader to fix a DOI that already existed. */
@@ -268,6 +273,9 @@
       if (!usable(p)) { excluded.push(p.title || p.id); return; }
       /* The abstract goes with the record: it is the text the badge promised, and
          without it Studio would fetch again, find nothing and drop the record. */
+      /* A record read from a file travels as its text. There is no identifier to
+         fetch it by, and fetching is what the next step would otherwise do. */
+      if (p.text) { items.push({title: p.title, text: p.text}); return; }
       var sent = String(p.abstract || '').replace(/\s+/g, ' ').trim().slice(0, 1600);
       if (String(p.doi || '').trim()) items.push({doi: p.doi.trim(), title: p.title, abstract: sent});
       else items.push({arxiv: arxivIdOf(p), title: p.title, abstract: sent});
@@ -1395,6 +1403,36 @@
      with it, before the Clear button in Options is ever opened. */
   q.addEventListener('input', function () { if (exEl && !q.value.trim()) exEl.hidden = false; });
   if (readEl) readEl.addEventListener('change', function () { renderResults(); paintSelection(); });
+  /* A paper someone already has. The file is read on this deployment and comes
+     back as a record with its own text, ticked and shown with the results, so the
+     studio sends it instead of searching for it again. */
+  var fileEl = document.getElementById('iv-file');
+  if (fileEl) fileEl.addEventListener('change', function () {
+    var f = fileEl.files && fileEl.files[0];
+    if (!f) return;
+    say(statusEl, L('iv_file_reading', 'Reading the paper…'), 'busy');
+    var failed = function (reason) {
+      fileEl.value = '';
+      var why = reason === 'no_text_layer' ? L('iv_file_scan', 'That PDF is a scan: its pages are pictures, so there is no text to read.')
+        : reason === 'too_large' ? L('iv_file_large', 'That PDF is larger than 20 MB.')
+        : L('iv_file_bad', 'That file could not be read as a PDF with text in it.');
+      say(statusEl, why, 'error');
+    };
+    import('/lib/innovator/paper-upload.mjs')
+      .then(function (mod) { return mod.readUpload(f); })
+      .then(function (got) {
+        if (!got.ok) { failed(got.reason); return; }
+        fileEl.value = '';
+        var rec = got.record;
+        papers = papers.filter(function (p) { return p.id !== rec.id; });
+        papers.unshift(rec);
+        picked[rec.id] = true;
+        renderResults();
+        paintSelection();
+        say(statusEl, fmt(L('iv_file_ok', 'Added {title} — {n} characters of text.'), { title: rec.title, n: rec.chars || rec.text.length }), 'ok');
+      })
+      .catch(function () { failed('unreadable'); });
+  });
   runBtn.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
   [fromEl, cutEl, typeEl, sortEl, modeEl, rowsEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });

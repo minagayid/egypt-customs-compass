@@ -80,6 +80,11 @@ def demo_innovator(t):
     <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
     <button class="btn" id="iv-run" type="button">{t['search']}</button>
   </div>
+  <p class="iv-file">
+    <input id="iv-file" type="file" accept="application/pdf,.pdf" hidden>
+    <label class="btn ghost small" for="iv-file">{t['file_label']}</label>
+    <span class="hint">{t['file_note']}</span>
+  </p>
   <p class="iv-interpret" id="iv-interpret" role="status" aria-live="polite"></p>
   <div class="chips" id="iv-examples" aria-label="{t['examples']}">
     <button type="button" data-q="passive cooling buildings">{t['ex1']}</button>
@@ -1797,6 +1802,10 @@ def project_page(lang, p):
         # dictionary a key landed in.
         demo = demo_homzdoctor({**t, **I18N['homzdoctor'][lang]}, lang)
     else:
+        # The innovator demo needs the page strings as well as the project copy,
+        # because its upload row sits among the page's own controls.
+        if p['key'] == 'innovator':
+            t = {**t, **I18N['innovator'][lang]}
         demo = {'innovator': demo_innovator, 'procad': demo_procad}[p['key']](t)
     if p['key'] == 'homzdoctor':
         # The case view rendered on the landing page is the same markup the case page
@@ -3199,8 +3208,76 @@ for _lang, (_reading, _unread) in _LINK_COPY.items():
     I18N['innovator'].setdefault(_lang, {}).update(dict(iv_link_reading=_reading, iv_link_unread=_unread))
 
 
+
+
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
+# A paper someone already has, read from its own file. Seven short lines, because
+# this is a second way in, not a second page: choose the file, read it, or hear
+# exactly why it could not be read.
+_FILE_COPY = {
+    'en': ('Add a paper you already have (PDF)',
+           'Read on this site; the file goes nowhere else.',
+           'Reading the paper…',
+           'That file could not be read as a PDF with text in it.',
+           'That PDF is a scan: its pages are pictures, so there is no text to read.',
+           'That PDF is larger than 20 MB.',
+           'Added {title} — {n} characters of text.'),
+    'ar': ('ضيف ورقة عندك أصلاً (PDF)',
+           'بتتقرا هنا على الموقع، والملف مش بيروح مكان تاني.',
+           'بنقرا الورقة…',
+           'الملف ده ما اتقراش كـ PDF فيه نص.',
+           'الـ PDF ده سكان: صفحاته صور، فمفيش نص يتقرا.',
+           'الـ PDF ده أكبر من ٢٠ ميجا.',
+           'اتضافت {title} — {n} حرف نص.'),
+    'de': ('Ein vorhandenes Paper hinzufügen (PDF)',
+           'Wird auf dieser Seite gelesen; die Datei geht nirgendwo sonst hin.',
+           'Das Paper wird gelesen…',
+           'Diese Datei konnte nicht als PDF mit Text gelesen werden.',
+           'Dieses PDF ist ein Scan: die Seiten sind Bilder, es gibt keinen Text zu lesen.',
+           'Dieses PDF ist größer als 20 MB.',
+           'Hinzugefügt: {title} — {n} Zeichen Text.'),
+    'es': ('Añadir un artículo que ya tienes (PDF)',
+           'Se lee en este sitio; el archivo no va a ningún otro lugar.',
+           'Leyendo el artículo…',
+           'Ese archivo no se pudo leer como un PDF con texto.',
+           'Ese PDF es un escaneo: sus páginas son imágenes, así que no hay texto que leer.',
+           'Ese PDF supera los 20 MB.',
+           'Añadido: {title} — {n} caracteres de texto.'),
+    'fr': ('Ajouter un article que vous avez déjà (PDF)',
+           'Lu sur ce site ; le fichier ne va nulle part ailleurs.',
+           'Lecture de l’article…',
+           'Ce fichier n’a pas pu être lu comme un PDF contenant du texte.',
+           'Ce PDF est un scan : ses pages sont des images, il n’y a donc pas de texte à lire.',
+           'Ce PDF dépasse 20 Mo.',
+           'Ajouté : {title} — {n} caractères de texte.'),
+    'ru': ('Добавить статью, которая у вас уже есть (PDF)',
+           'Читается на этом сайте; файл больше никуда не уходит.',
+           'Читаем статью…',
+           'Этот файл не удалось прочитать как PDF с текстом.',
+           'Этот PDF — скан: его страницы это изображения, читать нечего.',
+           'Этот PDF больше 20 МБ.',
+           'Добавлено: {title} — {n} символов текста.'),
+    'hi': ('अपने पास मौजूद पेपर जोड़ें (PDF)',
+           'इसी साइट पर पढ़ा जाता है; फ़ाइल कहीं और नहीं जाती।',
+           'पेपर पढ़ा जा रहा है…',
+           'वह फ़ाइल टेक्स्ट वाले PDF के रूप में नहीं पढ़ी जा सकी।',
+           'यह PDF एक स्कैन है: इसके पन्ने तस्वीरें हैं, इसलिए पढ़ने के लिए टेक्स्ट नहीं है।',
+           'यह PDF 20 MB से बड़ा है।',
+           '{title} जोड़ा गया — {n} अक्षर टेक्स्ट।'),
+    'zh-hans': ('添加你已有的论文（PDF）',
+                '在本站读取；文件不会发往别处。',
+                '正在读取论文…',
+                '该文件无法作为含文字的 PDF 读取。',
+                '该 PDF 是扫描件：页面是图片，没有可读的文字。',
+                '该 PDF 超过 20 MB。',
+                '已添加 {title} — {n} 个字符的文字。'),
+}
+for _lang, _c in _FILE_COPY.items():
+    I18N['innovator'].setdefault(_lang, {}).update(dict(
+        file_label=_c[0], file_note=_c[1], iv_file_reading=_c[2], iv_file_bad=_c[3],
+        iv_file_scan=_c[4], iv_file_large=_c[5], iv_file_ok=_c[6]))
+
 for _code in LANGS:
     if _code in ('en', 'ar'):
         continue
