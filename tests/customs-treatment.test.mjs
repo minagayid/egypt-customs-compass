@@ -59,6 +59,20 @@ test('a treatment with no row for the line leaves the ordinary rate alone', asyn
   assert.equal(none.ok, true);
   assert.equal(applied(none).origin_scope, 'most-favoured-nation');
   assert.equal(String(applied(none).rate_text), '0.86¢ each');
+  /* A right number beside a false sentence teaches the reader to trust the wrong half:
+     the answer may not say the agreement's rate is the one shown when it is not. */
+  const said = none.assumptions.join(' ');
+  assert.doesNotMatch(said, /because you named MXT/);
+  assert.match(said, /MXT prints no rate for this line, so the ordinary rate is the one shown/);
+});
+
+test('the answer says the agreement rate is shown only when it is', async () => {
+  stubFetch([PREF]);
+  const deps = depsFor('CA');
+  const named = await ask({ treatment: 'UST' }, deps);
+  const said = named.assumptions.join(' ');
+  assert.match(said, /The UST rate is the one shown because you named UST/);
+  assert.doesNotMatch(said, /prints no rate for this line/);
 });
 
 test('a treatment shard that cannot be read never invents a rate', async () => {
