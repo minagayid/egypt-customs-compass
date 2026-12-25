@@ -98,19 +98,20 @@ const caseWords = CASE_T[caseLang] || CASE_T[caseLang.split('-')[0]] || CASE_T.e
 function showCaseLine(caseId, run) {
   let el = document.getElementById('pc-case');
   if (!el) {
+    const source = document.getElementById('pc-result-source');
+    if (!source || !source.parentNode || typeof document.createElement !== 'function') return;
     el = document.createElement('p');
     el.id = 'pc-case';
     el.className = 'fine';
-    const source = document.getElementById('pc-result-source');
-    if (!source || !source.parentNode) return;
     source.parentNode.insertBefore(el, source.nextSibling);
   }
   const a = String(run.a.sha256 || '').slice(0, 12), c = String(run.c.sha256 || '').slice(0, 12);
-  el.textContent = '';
-  const bdi = document.createElement('bdi');
-  bdi.textContent = caseWords.label + ' ' + caseId + ' \u00b7 A ' + a + ' \u00b7 C ' + c + ' \u00b7 ' + caseWords.run + ' ' + run.id;
-  el.appendChild(bdi);
-  el.appendChild(document.createTextNode(' ' + caseWords.note));
+  /* One text assignment, with Unicode isolates around the identifier (LRI ... PDI), so the Latin
+     id reads left to right inside an Arabic sentence without building extra elements. Building a
+     bdi and a text node threw in the page harness and killed the run before the downloads were
+     enabled: nothing that can throw belongs between a finished result and its files. */
+  el.textContent = caseWords.label + ' \u2066' + caseId + ' \u00b7 A ' + a + ' \u00b7 C ' + c +
+    ' \u00b7 ' + caseWords.run + ' ' + run.id + '\u2069 ' + caseWords.note;
   el.hidden = false;
 }
 
