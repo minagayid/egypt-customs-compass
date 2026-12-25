@@ -31,6 +31,10 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 584932a | genopedia | 9afbf408 | genopedia-read-as-selector-on-43c0b72-9afbf408...-870866e7.patch | The reader can be told what it is reading, and the letters still have to fit |
+| 2c58c09 | genopedia | 3fa36bcd | genopedia-reader-no-guess-on-4fb15c6-3fa36bcd...-80c33935.patch | The reader does not guess what a sequence is when the letters do not say |
+| bff1de7 | genopedia | 8a3ebdce | genopedia-ar-count-labels-on-ae73434-c9dedf08.patch | The Arabic count labels take a shape that does not have to agree |
+| 50ce313 | genopedia | dabc0800 | genopedia-sequence-disclosure-on-23fc495-f71f5e07.patch | A degenerate nucleotide is ambiguous, not a protein, and mixed T and U is not silently normalised |
 | 315d42a | auth | ed4da4be | atlas-owner-reset-d1-ca29a4d7.patch | account-reset issues its token into the store the redemption route reads |
 | bead971 | auth | a175d23c | atlas-owner-scripts-d1-b7f9cb63.patch | The owner scripts write to D1, and a failed mirror is a warning rather than an exit 1 |
 | 35f1630 | homz | c7233ceb | homz-218-unscreened-record.patch-082a1741.gz | An unscreened case is stored as unscreened, not as routine |
