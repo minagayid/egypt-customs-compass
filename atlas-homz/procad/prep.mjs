@@ -207,6 +207,10 @@ export function toObj(surface, meta = {}) {
     '# ProCAD research estimate. Not for clinical use.',
     `# views: ${meta.views || 'A and C'}; grid 32 x 32 x 32; coordinates normalized and dimensionless`,
     '# model: minagayid/procad-tooth-shape-research (CC BY-NC-SA 4.0), evaluated in the page',
+    /* The case identifier travels inside the file, so a mesh on disk can be matched to the page
+       it came from and to the manifest beside it. */
+    ...(meta.case_id ? [`# case: ${meta.case_id}`] : []),
+    ...(meta.inputs ? [`# inputs: ${meta.inputs}`] : []),
   ];
   for (let i = 0; i < surface.points.length; i += 3) {
     lines.push(`v ${surface.points[i].toFixed(5)} ${surface.points[i + 1].toFixed(5)} ${surface.points[i + 2].toFixed(5)}`);

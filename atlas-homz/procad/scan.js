@@ -76,6 +76,44 @@ const RC = {
   },
 }[ar ? 'ar' : 'en'];
 
+
+/* ---- the case line -------------------------------------------------------
+   A manifest on disk that cannot be matched to what is on screen is provenance
+   for us, not for the reader. The case identifier is shown here, written into
+   the .obj header and carried in the manifest and the report, so the three can
+   be matched in both directions. */
+const CASE_T = {
+  en: { label: 'Case', run: 'run', note: 'The same identifier is written into the .obj and the report.' },
+  ar: { label: 'الحالة', run: 'تشغيل', note: 'نفس المعرّف مكتوب في ملف .obj وفي التقرير.' },
+  de: { label: 'Fall', run: 'Lauf', note: 'Dieselbe Kennung steht in der .obj-Datei und im Bericht.' },
+  fr: { label: 'Cas', run: 'exécution', note: 'Le même identifiant est écrit dans le .obj et dans le rapport.' },
+  es: { label: 'Caso', run: 'ejecución', note: 'El mismo identificador está escrito en el .obj y en el informe.' },
+  ru: { label: 'Случай', run: 'запуск', note: 'Тот же идентификатор записан в .obj и в отчёте.' },
+  hi: { label: 'केस', run: 'रन', note: 'यही पहचान .obj फ़ाइल और रिपोर्ट में लिखी है।' },
+  'zh-hans': { label: '病例', run: '运行', note: '同一标识写入 .obj 文件和报告。' },
+};
+const caseLang = ar ? 'ar' : ((document.documentElement.lang || 'en').toLowerCase());
+const caseWords = CASE_T[caseLang] || CASE_T[caseLang.split('-')[0]] || CASE_T.en;
+
+function showCaseLine(caseId, run) {
+  let el = document.getElementById('pc-case');
+  if (!el) {
+    el = document.createElement('p');
+    el.id = 'pc-case';
+    el.className = 'fine';
+    const source = document.getElementById('pc-result-source');
+    if (!source || !source.parentNode) return;
+    source.parentNode.insertBefore(el, source.nextSibling);
+  }
+  const a = String(run.a.sha256 || '').slice(0, 12), c = String(run.c.sha256 || '').slice(0, 12);
+  el.textContent = '';
+  const bdi = document.createElement('bdi');
+  bdi.textContent = caseWords.label + ' ' + caseId + ' \u00b7 A ' + a + ' \u00b7 C ' + c + ' \u00b7 ' + caseWords.run + ' ' + run.id;
+  el.appendChild(bdi);
+  el.appendChild(document.createTextNode(' ' + caseWords.note));
+  el.hidden = false;
+}
+
 /* ------------------------------------------------------------- decoding */
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -473,7 +511,15 @@ $('pc-run').addEventListener('click', async () => {
     const surface = surfaceFromLogits(logits);
     state.surface = surface;
     const box = bounds(surface.points);
-    state.obj = toObj(surface, { views: run.source === 'sample' ? 'bundled ACTA-DIRECT pair (A and C)' : 'user-selected pair (A and C)' });
+    /* A case identifier the reader can match between the screen, the mesh and the report. It is
+       taken from the two input hashes, so the same pair of views always names the same case. */
+    const caseId = 'PC-' + String(run.a.sha256 || '').slice(0, 6) + '-' + String(run.c.sha256 || '').slice(0, 6);
+    state.caseId = caseId;
+    state.obj = toObj(surface, {
+      views: run.source === 'sample' ? 'bundled ACTA-DIRECT pair (A and C)' : 'user-selected pair (A and C)',
+      case_id: caseId,
+      inputs: 'A ' + String(run.a.sha256 || '').slice(0, 16) + ' C ' + String(run.c.sha256 || '').slice(0, 16),
+    });
     state.manifest = {
       tool: 'ProCAD scan, Atlas Workbench',
       input_source: run.source === 'sample' ? 'bundled_acta_direct' : 'user_selected',
@@ -483,6 +529,7 @@ $('pc-run').addEventListener('click', async () => {
       model_digest_scope: 'browser weights.bin and weights.json; not the original ONNX package',
       inference: 'the forward pass runs in this browser, in a worker, on the two images named here; nothing is uploaded',
       run_id: run.id,
+      case_id: caseId,
       views: [
         { slot: 'A', name: run.a.name, width: run.a.width, height: run.a.height, angle_deg: run.angleA, sha256: run.a.sha256 },
         { slot: 'C', name: run.c.name, width: run.c.width, height: run.c.height, angle_deg: run.angleC, sha256: run.c.sha256 },
@@ -512,6 +559,7 @@ $('pc-run').addEventListener('click', async () => {
         weights_sha256: checkpoint.weights_sha256,
         metadata_sha256: checkpoint.metadata_sha256,
         run_id: run.id,
+        case_id: caseId,
         tooth: $('pc-tooth') ? $('pc-tooth').value : '',
       });
     } catch {
@@ -526,6 +574,7 @@ $('pc-run').addEventListener('click', async () => {
     const source = $('pc-result-source');
     source.hidden = false;
     source.textContent = source.dataset[run.source];
+    showCaseLine(caseId, run);
     $('pc-result-stage').hidden = false;
     $('pc-result-empty').hidden = true;
     $('pc-stats-wrap').hidden = false;

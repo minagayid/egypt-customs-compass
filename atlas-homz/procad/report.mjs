@@ -254,6 +254,9 @@ export function buildReport(input) {
       coordinate_system: 'normalized model grid; dimensionless; no physical scale',
       inference: 'the forward pass ran in this browser, in a worker, on the two images named here; nothing was uploaded',
       run_id: input.run_id == null ? null : input.run_id,
+      /* The same identifier the page shows and the OBJ carries, so a report on disk can be
+         matched to the screen and to the mesh it describes. */
+      case_id: input.case_id || null,
     },
     model: {
       id: MODEL_ID,
