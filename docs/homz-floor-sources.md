@@ -310,6 +310,35 @@ rules, each traceable to one line on one page, is the shape of fitting: the page
 set asked for it, not because a clinician would have thought of it unprompted. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
 of the floor's quality, and the pre-fix numbers (6, 8, 6, 6) remain the honest measurements.
 
+### The three rules the sixth set found, and what they cost the set's own number
+
+Each is written from the page that states it, and the fourth thing the set found - the Arabic pressure
+wording - was closed in the matcher rather than as a rule, because it was one symptom written differently
+rather than a presentation with no rule behind it.
+
+| rule | level | population | source |
+| --- | --- | --- | --- |
+| heart-attack-without-chest-pain | emergency | any (the page states no band) | HealthLink BC, Chest Problems - the heart-attack symptom list: breathlessness, nausea, back, neck or jaw pain, light-headedness, tiredness, and "call 9-1-1 (911) ... now" |
+| angina-not-relieved-by-rest | emergency | any | HealthLink BC, Chest Problems - "if you have angina symptoms that don't go away with rest ... call 9-1-1 (911)" |
+| limp-unresponsive-with-fever | emergency | child | HealthLink BC, Fever or Chills, Age 11 and Younger - "Baby is very sick (limp and not responsive)" answered with "Call 9-1-1 (911) Now" |
+
+The heart-attack rule is a conjunction of three groups on purpose: breathlessness with nausea alone is a
+stomach bug and breathlessness with back pain alone is a strained back, so all three of the page's signs
+have to be there. The fever rule is tagged child because its page is the children's page.
+
+What they did to the sixth set, which is the number that matters and the number that flatters:
+
+| screening | correct | over | missed |
+| --- | --- | --- | --- |
+| first, as written | 15 | 0 | 5 |
+| after the matcher fix | 16 | 0 | 4 |
+| after the three rules | 20 | 0 | 0 |
+
+Twenty of twenty is the set being fitted, and it is written here as fitting. The sixth set's honest
+number is fifteen of twenty, and no other set moved: the first three stayed at twenty of twenty, the
+fourth at 17/2/1, the fifth at 8/3/9, and no sentence anywhere in the test corpus changed level, so the
+three rules added no over-triage to anything already written down.
+
 ### The Arabic matcher, after the sixth set: one gap closed, two already closed
 
 The sixth set's Arabic miss - «تقل في صدري» where the table carried «وجع في صدري» - was the third

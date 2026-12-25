@@ -225,5 +225,28 @@
    "miss": 4
   },
   "what_changed": "ind6-ar-heart-attack-jaw now matches the chest rule: «تقل في صدري وبينزل على فكي». Nothing else moved."
+ },
+ "measured_after_the_rules_it_found": {
+  "note": "Screened a third time, after the three rules written from the pages this set pointed at. This is fitting and not coverage: the set was already read, and the rules were written for its misses.",
+  "en": {
+   "n": 10,
+   "correct": 10,
+   "over": 0,
+   "miss": 0
+  },
+  "ar": {
+   "n": 10,
+   "correct": 10,
+   "over": 0,
+   "miss": 0
+  },
+  "all": {
+   "n": 20,
+   "correct": 20,
+   "over": 0,
+   "miss": 0
+  },
+  "what_changed": "Three rules: heart-attack-without-chest-pain and angina-not-relieved-by-rest from HealthLink BC Chest Problems, limp-unresponsive-with-fever from Fever or Chills, Age 11 and Younger. The Arabic pressure wording was closed in the matcher instead, before these rules.",
+  "verdict": "Twenty of twenty is the set being fitted. The first number, 15 of 20, is what this set says about the table."
  }
 }
