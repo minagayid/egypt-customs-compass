@@ -3037,6 +3037,15 @@ _PREF_COPY = {
         'ru': '{n} по соглашению для этой линии. Преференциальная ставка применяется только при подтверждении происхождения; до этого действует обычная ставка.',
         'hi': 'इस पंक्ति के लिए किसी समझौते के तहत {n}। तरजीही दर केवल मूल के प्रमाण के साथ लागू होती है; तब तक सामान्य दर ही मान्य है।',
         'zh-hans': '该税目在协定下有 {n}。优惠税率须有原产地证明才适用；在此之前以普通税率为准。'},
+    'add_after_reprice': {
+        'en': 'Pricing this line with the new amounts, then adding it to the worksheet.',
+        'ar': 'بنسعّر البند بالقيم الجديدة، وبعدين نضيفه للورقة.',
+        'es': 'Calculando esta línea con los nuevos importes y luego añadiéndola a la hoja.',
+        'de': 'Diese Tariflinie wird mit den neuen Beträgen berechnet und dann dem Arbeitsblatt hinzugefügt.',
+        'fr': 'Calcul de cette ligne avec les nouveaux montants, puis ajout à la feuille.',
+        'ru': 'Строка пересчитывается с новыми суммами, затем добавляется в лист.',
+        'hi': 'नई रकम के साथ इस पंक्ति की गणना कर के इसे वर्कशीट में जोड़ा जाएगा।',
+        'zh-hans': '正在按新的金额计算该税目，随后加入工作表。'},
     'pref_ordinary': {
         'en': 'No agreement (ordinary rate)', 'ar': 'من غير اتفاقية (السعر العادي)',
         'es': 'Sin acuerdo (tipo ordinario)', 'de': 'Kein Abkommen (ordentlicher Satz)',

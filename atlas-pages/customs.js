@@ -721,12 +721,29 @@
        Each row also carries the market, the column of the schedule, the
        currency, the publisher and the date the rate was read. */
     var rows = [['market', 'regime', 'component', 'code', 'description_as_published_in_source_language',
-                 'published_rate_text', 'currency', 'customs_value', 'source', 'read_on', 'effective_from']];
+                 'published_rate_text', 'currency', 'customs_value', 'source', 'read_on', 'effective_from',
+                 'charges', 'total_charges', 'landed_total', 'fx_as_of', 'fx_source', 'assumptions', 'excludes', 'citation']];
     sheet.forEach(function (row) {
       var rate = Number(row.rate) > 0 ? String(row.rate) : String(row.rateLabel == null ? row.rate : row.rateLabel);
+      var sh = row.shown || null;
+      var charges = sh && sh.charges && sh.charges.length
+        ? sh.charges.map(function (c) {
+            return c.label + ': ' + c.rate + ' on ' + (c.base == null ? 'no stated base' : c.base.toFixed(2)) +
+              (c.base == null ? '' : ' (' + (c.base_state || 'base not stated') + ')') +
+              ' = ' + (c.amount == null ? 'not priced' : c.amount.toFixed(2));
+          }).join(' | ')
+        : '';
       rows.push([csvCell(row.jurisdiction) || 'unknown', csvCell(row.regime), csvCell(row.component) || 'duty',
                  csvCell(row.code), csvCell(row.en), csvCell(rate), csvCell(row.currency) || 'EGP',
-                 Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff)]);
+                 Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff),
+                 csvCell(charges),
+                 sh && sh.total != null ? sh.total.toFixed(2) : '',
+                 sh && sh.landed != null ? sh.landed.toFixed(2) : '',
+                 csvCell(row.fx && row.fx.as_of ? row.fx.as_of : ''),
+                 csvCell(row.fx && row.fx.source ? row.fx.source : ''),
+                 csvCell(sh ? sh.assumptions : ''),
+                 csvCell(sh ? sh.excludes : ''),
+                 csvCell(sh ? sh.citation : '')]);
     });
     /* A spreadsheet total has to say what it is a total of. One row per market
        first, then a total that names the markets it spans, so a reader who sorts
@@ -766,6 +783,39 @@
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n') + '\r\n';
   }
+  /* What the card is showing, in the form both exports print. The screen's
+     charges, bases and totals used to stop at the screen: the CSV carried the
+     duty rate and the CIF, and the text file said the duty was not calculated
+     at all, so an exported estimate was not the estimate the reader saw. */
+  function chargesShown(answer) {
+    var est = (answer && answer.estimate) || null;
+    if (!est) return null;
+    var comps = Array.isArray(est.components) ? est.components : [];
+    var charges = comps.filter(function (c) { return c.status === 'applied'; }).map(function (c) {
+      return {
+        component: c.component,
+        label: c.label_ar || c.category_en || '',
+        rate: c.rate_text != null ? c.rate_text : (c.percent != null ? c.percent + '%' : ''),
+        base: c.base != null ? Number(c.base) : null,
+        base_state: c.base_state || '',
+        includes_duty: Boolean(c.base_includes_duty),
+        amount: c.amount != null ? Number(c.amount) : null,
+      };
+    });
+    return {
+      charges: charges,
+      total: est.total_charges != null ? Number(est.total_charges) : null,
+      landed: est.landed_total != null ? Number(est.landed_total) : null,
+      currency: est.currency || 'EGP',
+      customs_value: est.customs_value != null ? Number(est.customs_value) : null,
+      assumptions: (answer.assumptions || []).join(' '),
+      excludes: (est.excludes || est.not_included || []).join('; '),
+      citation: (answer.line && (answer.line.citation || answer.line.legal_citation)) || '',
+      eff: (answer.line && answer.line.effective_from) || '',
+      as_of: answer.as_of || '',
+    };
+  }
+
   function worksheet() {
     var a = num(inv), b = num(frt), c = num(ins);
     var ea = toEgp(a), eb = toEgp(b), ec = toEgp(c);
@@ -803,7 +853,27 @@
     lines.push('Customs value (invoice + freight + insurance): ' +
       (converted ? money(ea + eb + ec) + ' EGP' : 'not converted'));
     lines.push('');
-    lines.push('The duty amount is not calculated here. It depends on the declaration and the assessment.');
+    /* The text file used to say the duty was not calculated while the screen
+       above it printed the duty, the levy and the VAT. It now carries the same
+       charges, on the same bases, with the same total. */
+    var shown = selected && selected.shown;
+    if (shown && shown.charges && shown.charges.length) {
+      lines.push('Charges shown on the page:');
+      shown.charges.forEach(function (c) {
+        lines.push('  ' + c.label + ': ' + c.rate +
+          ' on ' + (c.base == null ? 'a base the line does not state' : money(c.base) + ' EGP (' + (c.base_state || 'base not stated') + ')') +
+          ' = ' + (c.amount == null ? 'not priced' : money(c.amount) + ' EGP'));
+      });
+      if (shown.total != null) lines.push('Total of the charges: ' + money(shown.total) + ' ' + (shown.currency || 'EGP'));
+      if (shown.landed != null) lines.push('Customs value plus the charges: ' + money(shown.landed) + ' ' + (shown.currency || 'EGP'));
+      if (shown.as_of) lines.push('Rates as of: ' + shown.as_of);
+      if (shown.citation) lines.push('Legal provenance: ' + shown.citation);
+      if (shown.eff) lines.push('Effective from: ' + shown.eff);
+      if (shown.excludes) lines.push('Not included: ' + shown.excludes);
+      if (shown.assumptions) lines.push('Assumptions: ' + shown.assumptions);
+    } else {
+      lines.push('The duty amount is not calculated here. It depends on the declaration and the assessment.');
+    }
     lines.push('This is not a classification opinion and not affiliated with any authority.');
     lines.push('');
     lines.push('Still needed for a declaration:');
@@ -837,6 +907,15 @@
        read for another market or another currency, or a newer card replaced it,
        nothing is stored: the number would belong to a page that is no longer
        showing. */
+    if (repriceGate && boundCurrent()) {
+      /* Same line, same market, only a new amount being priced: this is the click
+         the page is about to be ready for, so it is queued, not refused. */
+      pendingAdd = true;
+      status.textContent = L('add_after_reprice', 'Pricing this line with the new amounts, then adding it to the worksheet.');
+      status.setAttribute('data-state', 'load');
+      syncActions();
+      return;
+    }
     if (repriceGate || !boundCurrent()) {
       status.textContent = L('stale_card', 'This card was read for a different market or currency, so nothing is taken from it. Pick the line again.');
       status.setAttribute('data-state', 'warn');
@@ -901,6 +980,7 @@
                  code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
                  rateLabel: selected.rateLabel, year: selected.year, page: selected.page,
                  eff: selected.eff, cif: cif,
+                 shown: chargesShown(pendingMoney && pendingMoney.answer),
                  fx: fx.base === 'EGP' ? null : { base: fx.base, rate: fx.rate, as_of: fx.as_of, source: fx.source ? fx.source.name : null } });
     var saved = saveSheet();
     sheetRows();
@@ -990,6 +1070,11 @@
      are live only while this still matches the page. */
   var bound = null;
   var repriceGate = null;
+  /* An Add pressed while the page was still repricing the line for a new amount
+     used to be refused, so the reader's first click looked like it did nothing and
+     the second one worked. The click is remembered and run when the new answer is
+     on the card. */
+  var pendingAdd = false;
   var cardSrc = null;
   function abortInto() {
     if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} chapterCtl = null; }
@@ -3296,6 +3381,10 @@
           syncActions();
         }
         askRender(j, stamp && stamp.code);
+        if (pendingAdd) {
+          pendingAdd = false;
+          if (addBtn) addBtn.click();
+        }
         return;
       }
       var err = (j && j.error) || {};
