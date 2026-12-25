@@ -182,6 +182,7 @@ async function loadQueue(name = null) {
   const refusal = queueRefusal(result);
   if (refusal === 'signed-out') { clearClinicalView(); panel('hd-signin-view'); signedIn(null); return; }
   if (refusal === 'closed') { showReleaseClosed(name); return; }
+  if (refusal === 'not-reviewer') { showNotReviewer(name); return; }
   if (refusal === 'error') { say((result.data && result.data.message) || 'Could not read the queue.', true); return; }
   state.clinician = result.data.clinician;
   state.cases = result.data.cases;
@@ -191,6 +192,25 @@ async function loadQueue(name = null) {
   demoNotice(state.demo ? demoCopy('queue') : '');
   drawQueue(result.data.counts);
   panel('hd-queue-view');
+}
+
+/* Signed in, and not this page's person. The clinic page is the reviewing doctor's, so a member who
+   signs in here is told that once and sent to their own page, rather than to the sign-in form they
+   have already passed. The link is the point of the sentence, so it is a link, not a status line. */
+function showNotReviewer(name) {
+  // The sentence goes where the page's own purpose paragraph is, and the queue stays empty: an
+  // empty list under a heading that promises cases is the same wrong answer in a quieter voice.
+  // The counts row is removed rather than emptied: zeroes say "no cases waiting" about a queue this
+  // person was never allowed to read. The sentence takes the list's place, so nothing above it
+  // promises a queue.
+  $('hd-counts').replaceChildren();
+  $('hd-counts').hidden = true;
+  $('hd-demo-notice').hidden = true;
+  const href = (lang === 'ar' ? '/ar' : '') + '/homzdoctor/app/';
+  const line = `<span role="status">${esc(t('notReviewer'))}</span> <a class="textlink" href="${href}">${esc(t('notReviewerLink'))}</a>`;
+  $('hd-queue').innerHTML = `<li class="sub">${line}</li>`;
+  panel('hd-queue-view');
+  signedIn(name);
 }
 
 /* A clinic deployment whose release layer is shut answers the queue with a refusal. The person

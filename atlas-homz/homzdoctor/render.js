@@ -103,6 +103,8 @@ const T = {
     medicinesLate: 'The medicine check finished after the case was sent, so these results are newer than the case.',
     otcWithheld: 'No medicine is named here, and no dose: your allergies and the medicines you take now are not both known yet, and a clinician has not opened this case. Ask a pharmacist or the clinician what is safe for you.',
     otcNotVerified: 'The medicine the model suggested is not on the list of over-the-counter medicines this tool can verify, so it is not shown and no dose is given. A clinician will review this case. Ask a pharmacist what is safe for you in the meantime.',
+    notReviewer: 'You are signed in, but this page belongs to the reviewing doctor. Nothing here is yours to approve.',
+    notReviewerLink: 'Go to your own cases',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
     lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
     lAllergy: 'Allergies', lHistory: 'Long-term conditions', lValue: 'Value', lInterval: 'Interval applied', lRead: 'Reading',
@@ -262,6 +264,8 @@ const T = {
     medicinesLate: 'مراجعة الأدوية كملت بعد ما الحالة اتبعتت، فالنتايج دي أحدث من الحالة.',
     otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
     otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',
+    notReviewer: 'انت مسجل دخول، بس الصفحة دي بتاعة الدكتور اللي بيراجع. مفيش حاجة هنا بتخصك توافق عليها.',
+    notReviewerLink: 'روح لحالاتك',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من 0 لـ10',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
     lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
@@ -349,6 +353,9 @@ export function queueRefusal(result) {
   if (!result) return 'error';
   if (result.status === 401) return 'signed-out';
   if (result.status === 403 && result.data && result.data.error === 'clinical_release_disabled') return 'closed';
+  // Signed in, and not the person this page is for. Its own answer, because the page has something
+  // useful to say and a place to send them.
+  if (result.status === 403 && result.data && result.data.error === 'not_reviewer') return 'not-reviewer';
   return result.ok ? 'ok' : 'error';
 }
 

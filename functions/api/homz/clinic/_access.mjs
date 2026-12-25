@@ -105,6 +105,20 @@ export async function reviewerPerson(env, request) {
   return { user: who.user, name: who.user.name, tenant: grant.tenant, ids: grant.ids };
 }
 
+/* Who the request is signed in as, for the pages that have to tell two signed-in people apart.
+ * It decides nothing: the queue's own gate still refuses whoever is not the reviewing doctor. It
+ * only lets a refusal say the true thing, because "sign in" said to somebody who is signed in is a
+ * loop: they sign in again and land back on the same form. */
+export async function sessionRole(env, request) {
+  const cookie = request.headers.get('cookie') || '';
+  if (!cookie.includes('atlas_homzdoctor=')) return { signedIn: false, role: null };
+  try {
+    const who = await currentUser(env, request, 'homzdoctor');
+    if (!who) return { signedIn: false, role: null };
+    return { signedIn: true, role: (who.membership && who.membership.role) || 'member' };
+  } catch { return { signedIn: false, role: null }; }
+}
+
 /* The account that filed a case, if the request carries one. Cheap: it reads nothing unless
  * the request already has a HomzDoctor session cookie. */
 export async function caseOwner(env, request) {
