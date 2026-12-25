@@ -1,0 +1,100 @@
+'use strict';
+/* The inspector's check: a declaration compared with the published rate.
+ *
+ * The page asks the server and prints what comes back. It does not decide a verdict, does not
+ * round one, and does not show a pass it was not given: every word about the outcome comes from
+ * the answer, and a check that could not be made says so with the reason the server gave.
+ */
+(function () {
+  var form = document.getElementById('ck-form');
+  if (!form) return;
+  var out = document.getElementById('ck-out');
+  var status = document.getElementById('ck-status');
+  var go = document.getElementById('ck-go');
+  var S = {};
+  try { S = JSON.parse(document.getElementById('ck-i18n').textContent); } catch (e) { S = {}; }
+  var lang = (document.documentElement.lang || 'en').toLowerCase();
+
+  function text(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value == null ? '' : String(value);
+  }
+  function money(amount, currency) {
+    if (amount == null || amount === '') return '–';
+    var n = Number(amount);
+    if (!isFinite(n)) return '–';
+    try {
+      return n.toLocaleString(lang.indexOf('ar') === 0 ? 'ar-EG' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (currency || '');
+    } catch (e) { return n.toFixed(2) + ' ' + (currency || ''); }
+  }
+  function say(message) {
+    status.textContent = message || '';
+    status.hidden = !message;
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (go.disabled) return;
+    var body = {
+      input: (document.getElementById('ck-line').value || '').trim(),
+      kind: 'text',
+      jurisdiction: document.getElementById('ck-market').value,
+      value: {
+        invoice: document.getElementById('ck-inv').value,
+        freight: document.getElementById('ck-frt').value,
+        insurance: document.getElementById('ck-ins').value,
+        currency: document.getElementById('ck-cur').value,
+      },
+      declared: { duty: document.getElementById('ck-duty').value },
+    };
+    if (!body.input) { say(S.err || 'The check could not be made.'); return; }
+    go.disabled = true;
+    say(S.working || 'Reading the published line…');
+    out.hidden = true;
+    fetch('/api/customs/check', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+      .then(function (answer) {
+        var data = answer.data || {};
+        var check = data.check || {};
+        var verdict = data.verdict || 'cannot_check';
+        say('');
+        out.hidden = false;
+        text('ck-verdict', verdict === 'match' ? (S.verdict_match || 'Matches')
+          : verdict === 'differs' ? (S.verdict_differs || 'Differs')
+            : (S.verdict_cannot || 'Could not be checked'));
+        text('ck-message', check.message || (data.error && data.error.message) || data.message || S.err || '');
+        var currency = (check.tolerance && check.tolerance.currency) || (check.currency) || '';
+        text('ck-expected', money(check.expected, currency));
+        text('ck-declared', money(check.declared, currency));
+        text('ck-difference', check.difference == null ? '–' : money(check.difference, currency));
+        text('ck-tolerance', check.tolerance
+          ? money(check.tolerance.amount, check.tolerance.currency) + ' (' + check.tolerance.percent + '%, ' + check.tolerance.absolute + ')'
+          : '–');
+        var line = data.line || {};
+        text('ck-line-read', line.code ? (line.code + ' · ' + (line.description_ar || '') + (line.citation ? ' · ' + line.citation : '')) : '–');
+        /* The date the rate was read travels with the rate. Without it a verdict is a number
+           from nowhere, which is the one thing a customs check cannot be. */
+        text('ck-read-on', data.as_of ? ((S.read_on || 'Rate read on') + ' ' + data.as_of) : '');
+        var parts = document.getElementById('ck-parts');
+        if (parts) {
+          parts.innerHTML = '';
+          (check.expected_parts || []).forEach(function (part) {
+            var li = document.createElement('li');
+            li.textContent = (part.name || 'duty') + ': ' + (part.rate_text || '') + ' = ' + money(part.amount, currency);
+            parts.appendChild(li);
+          });
+          if (check.customs_value != null) {
+            var li2 = document.createElement('li');
+            li2.textContent = (S.customs_value || 'Customs value') + ': ' + money(check.customs_value, currency);
+            parts.appendChild(li2);
+          }
+        }
+      })
+      .catch(function () { say(S.err || 'The check could not be made.'); })
+      .then(function () { go.disabled = false; });
+  });
+})();

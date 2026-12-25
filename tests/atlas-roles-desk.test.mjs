@@ -125,7 +125,8 @@ test('choosing a side is what produces a desk, and the desk is that side\u2019s 
   assert.equal(body.role, 'inspector');
   assert.equal(body.status, 'active');
   assert.equal(body.desk.title, 'Inspector');
-  assert.deepEqual(body.desk.jobs.map((job) => job.href), ['/customs/#cc-ask', '/customs/#cc-dest']);
+  assert.deepEqual(body.desk.jobs.map((job) => job.href), ['/customs/check/', '/customs/#cc-ask'],
+    'the inspector checks a declaration; the importer prices one');
   assert.match(body.desk.not_yours, /assessment/i);
 
   // The same account on another site has no side there, so it has no desk there either.

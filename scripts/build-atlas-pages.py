@@ -2441,7 +2441,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'mesh-obj.js', 'customs.js', 'customs-photo.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'mesh-obj.js', 'customs.js', 'customs-photo.js', 'customs-check.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
 
 
 def asset_version(root):
@@ -3530,6 +3530,126 @@ def page_path(lang, route):
     return inner + '/index.html' if inner else 'index.html'
 
 
+# ---------------------------------------------------------------- the inspector's check
+# The importer's page prices a shipment. This one takes a declaration that already exists - the
+# line, the value and the duty that was charged - and asks whether the published schedule gives
+# that number. It is the inspector's job, and it is a different page rather than a different
+# sentence on the importer's, because what differs is the question and the output.
+#
+# Three things a verdict needs, and all three are on the page: the declaration in the reader's
+# own language, the comparison the verdict rests on, and the date the rate was read. A customs
+# verdict without the date of its rate is a number from nowhere.
+CHECK_COPY = {
+  'en': dict(
+    eyebrow='Customs Compass',
+    h1='Check a declaration',
+    lede='Give the line, the value and the duty that was declared. This page reads the published rate for that line and says whether the duty matches it.',
+    not_a='It is a check of the published rate against a declared amount. It is not an assessment, and it does not decide a declaration.',
+    line='Declared line or the goods as declared',
+    line_ph='8504.40.90, or the goods in words',
+    market='Market',
+    value='Declared customs value',
+    invoice='Invoice', freight='Freight', insurance='Insurance', currency='Currency',
+    duty='Duty that was declared',
+    go='Check it',
+    working='Reading the published line…',
+    expected='The published rate gives',
+    declared='The declared duty',
+    difference='Difference',
+    tolerance='Tolerance used',
+    line_read='The published line this was checked against',
+    read_on='Rate read on',
+    parts='What the published duty is made of',
+    customs_value='Customs value used',
+    verdict_match='Matches the published rate',
+    verdict_differs='Differs from the published rate',
+    verdict_cannot='Could not be checked',
+    err='The check could not be made. Nothing was compared.',
+  ),
+  'ar': dict(
+    eyebrow='بوصلة الجمارك',
+    h1='تحقق من إقرار',
+    lede='أعطِ البند والقيمة والرسم الذي تم التصريح به. الصفحة تقرأ التعريفة المنشورة لهذا البند وتقول هل الرسم يطابقها.',
+    not_a='هذا تحقق من التعريفة المنشورة مقابل مبلغ مصرّح به. ليس تقييمًا جمركيًا، ولا يقرر الإقرار.',
+    line='البند المصرّح به أو البضاعة كما وردت في الإقرار',
+    line_ph='8504.40.90، أو البضاعة بالكلمات',
+    market='السوق',
+    value='القيمة الجمركية المصرّح بها',
+    invoice='الفاتورة', freight='الشحن', insurance='التأمين', currency='العملة',
+    duty='الرسم الذي تم التصريح به',
+    go='تحقق',
+    working='تقرأ البند المنشور…',
+    expected='التعريفة المنشورة تعطي',
+    declared='الرسم المصرّح به',
+    difference='الفرق',
+    tolerance='السماحية المستخدمة',
+    line_read='البند المنشور الذي تم التحقق مقابله',
+    read_on='قُرئت التعريفة في',
+    parts='مما يتكون الرسم المنشور',
+    customs_value='القيمة الجمركية المستخدمة',
+    verdict_match='يطابق التعريفة المنشورة',
+    verdict_differs='يختلف عن التعريفة المنشورة',
+    verdict_cannot='لم يمكن التحقق',
+    err='لم يتم التحقق. لم تتم مقارنة أي شيء.',
+  ),
+}
+
+
+def customs_check_page(lang):
+    c = CHECK_COPY[lang]
+    pre = pref(lang)
+    script = f'<script src="/site/customs-check.js?v={asset_version(Path(__file__).resolve().parents[1])}" defer></script>'
+    body = f'''<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">{c['eyebrow']}</p>
+  <h1>{c['h1']}</h1>
+  <p class="lede">{c['lede']}</p>
+  <p class="acc-fine">{c['not_a']}</p>
+</section>
+<section class="band" style="padding-top:6px">
+  <form id="ck-form" class="ck-form" novalidate>
+    <div class="field"><label for="ck-line">{c['line']}</label>
+      <input id="ck-line" name="line" type="text" autocomplete="off" placeholder="{c['line_ph']}" required></div>
+    <div class="field"><label for="ck-market">{c['market']}</label>
+      <select id="ck-market" name="market">
+        <option value="EG">Egypt</option><option value="AU">Australia</option>
+        <option value="GB">United Kingdom</option><option value="CA">Canada</option>
+      </select></div>
+    <fieldset class="ck-value"><legend>{c['value']}</legend>
+      <div class="field"><label for="ck-inv">{c['invoice']}</label><input id="ck-inv" name="invoice" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="ck-frt">{c['freight']}</label><input id="ck-frt" name="freight" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="ck-ins">{c['insurance']}</label><input id="ck-ins" name="insurance" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="ck-cur">{c['currency']}</label>
+        <select id="ck-cur" name="currency"><option value="EGP">EGP</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AUD">AUD</option></select></div>
+    </fieldset>
+    <div class="field"><label for="ck-duty">{c['duty']}</label>
+      <input id="ck-duty" name="duty" type="text" inputmode="decimal" autocomplete="off" required></div>
+    <button class="btn" id="ck-go" type="submit">{c['go']}</button>
+  </form>
+  <p class="acc-fine" id="ck-status" role="status" hidden></p>
+  <div id="ck-out" hidden>
+    <h2 id="ck-verdict"></h2>
+    <p id="ck-message"></p>
+    <dl class="ck-compare">
+      <dt>{c['expected']}</dt><dd id="ck-expected">–</dd>
+      <dt>{c['declared']}</dt><dd id="ck-declared">–</dd>
+      <dt>{c['difference']}</dt><dd id="ck-difference">–</dd>
+      <dt>{c['tolerance']}</dt><dd id="ck-tolerance">–</dd>
+    </dl>
+    <h3>{c['line_read']}</h3>
+    <p id="ck-line-read">–</p>
+    <p class="acc-fine" id="ck-read-on"></p>
+    <h3>{c['parts']}</h3>
+    <ul id="ck-parts"></ul>
+  </div>
+</section>
+</div>
+<script type="application/json" id="ck-i18n">{json.dumps({k: c[k] for k in ('working', 'verdict_match', 'verdict_differs', 'verdict_cannot', 'err', 'read_on', 'customs_value')}, ensure_ascii=False)}</script>'''
+    head = script + f'<link rel="stylesheet" href="/site/site.css?v={asset_version(Path(__file__).resolve().parents[1])}">'
+    return chrome(lang, pre + '/customs/check/', body, (c['h1'] + ' · Atlas Workbench'), c['lede'],
+                  '/customs/check/', extra_head=script, noindex=True, langs=('en', 'ar'))
+
+
 def make_pages(root):
     """Return {archive path: text} for every page this site serves, plus its assets."""
     global V
@@ -3548,6 +3668,9 @@ def make_pages(root):
         # The credential screens, in the two languages the sites are read in by their owner.
         # A site's account page is its own: /customs/account/ signs in to Customs only.
         if lang in ('en', 'ar'):
+            # The inspector's check: a declaration compared with the published rate. English and
+            # Arabic, like the account screens and the intake form, and noindexed like them.
+            pages[page_path(lang, '/customs/check/')] = customs_check_page(lang)
             for p in PROJECTS:
                 ap = '/' + p['key'] + '/account/'
                 pages[page_path(lang, ap)] = chrome(
