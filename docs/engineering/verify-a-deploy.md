@@ -42,6 +42,23 @@ Both the page and the assets answer with `cache-control: public, max-age=0, s-ma
 must-revalidate`, so nothing may reuse a copy without revalidating. The window is short and it
 follows a deploy; it is not a standing condition.
 
+## A route that is new in this build answers for itself
+
+The version check above proves the function layer has moved: `/version.json`, `/api/build` and
+the page token all name one build. It does not prove that a path which did not exist in the
+previous build is being served yet. For about twenty seconds on 26 December 2026,
+`/customs/origin/` answered 404 while `version.json` already said `94e389e5`: the deployment was
+created at 00:12:13 and the probe was at 00:12:35, and the 404 came from the previous deployment,
+which had no such page.
+
+A 404 from Pages carries `cache-control: no-store`, so nothing is cached negatively and a missing
+route is never remembered. The window is the deploy propagating, not a cache, and it closes on its
+own. That is the opposite of the withdrawn `/robotic/` page, which stayed for days because it was a
+cached *hit* with `s-maxage=604800`.
+
+So the rule for a new route: probe the route itself, and call the build "up" for that route only
+when it answers. Polling `version.json` alone passes while the route is still a 404.
+
 ## When the page stays stale after a reload
 
 Then it is not a cache, and it is worth reporting as its own finding: the deployment or the
