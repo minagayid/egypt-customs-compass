@@ -302,11 +302,58 @@ quoted for Arabic coverage.
 
 ### Is this coverage or fitting? The honest count
 
-The table held 33 rules when this lane started. It holds 72 now, 47 emergency and 25 urgent, and 39
-of them were added today to make four unseen sets green. Rules that a person could have written from
-reading the same pages would be a handful; thirty-nine is the shape of fitting, whatever each rule's
-source. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
+The table held 33 rules when this lane started on 22 December. It holds 72 now, 47 emergency and 25
+urgent. Thirty-nine were added across the lane and 27 of them today, after the unseen sets had been
+screened and their misses counted; the other twelve went in on 23 December, before any set existed.
+Rules that a person could have written from reading the same pages would be a handful. Twenty-seven
+rules, each traceable to one line on one page, is the shape of fitting: the page was found because the
+set asked for it, not because a clinician would have thought of it unprompted. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
 of the floor's quality, and the pre-fix numbers (6, 8, 6, 6) remain the honest measurements.
+
+### The twenty-seven rules added today, each with the page it came from
+
+This is the list the count above stands on. Every rule added today, its level, and the published page
+whose sentence it encodes. Read it as the test of coverage against fitting: where the same page keeps
+appearing, the rule is one page's list being transcribed, which is what a person reading that page
+would have written. Where a single page yields one rule, the rule is a single line of guidance and
+nothing more.
+
+| rule | level | source page |
+| --- | --- | --- |
+| `dental-swelling-with-trismus` | emergency | SDCEP, Management of Acute Dental Problems, Categories of care - severe trismus (https://www.acutedentalproblems.sdcep.org.uk/supporting-tools/dental-practice-guide/categories-of-care/) |
+| `head-injury-risk` | emergency | NICE NG232 Head injury, Recommendations (https://www.nice.org.uk/guidance/ng232/chapter/Recommendations) |
+| `pregnancy-abdominal-pain` | emergency | NHS Ectopic pregnancy (https://www.nhs.uk/conditions/ectopic-pregnancy/) |
+| `vomiting-green` | emergency | healthdirect Abdominal pain, When to seek emergency care (https://www.healthdirect.gov.au/abdominal-pain) |
+| `melaena` | emergency | healthdirect Abdominal pain, When to seek emergency care (https://www.healthdirect.gov.au/abdominal-pain) |
+| `fever-severe-abdominal` | emergency | healthdirect Abdominal pain, When to seek emergency care (https://www.healthdirect.gov.au/abdominal-pain) |
+| `head-injury-csf` | emergency | healthdirect Head injuries (https://www.healthdirect.gov.au/head-injuries) |
+| `head-injury-neck` | emergency | healthdirect Concussion (https://www.healthdirect.gov.au/concussion) |
+| `postpartum-bleeding` | emergency | CDC HEAR HER, Urgent maternal warning signs (https://www.cdc.gov/hearher/maternal-warning-signs/index.html) |
+| `abdominal-pain-night` | urgent | healthdirect Abdominal pain, When to seek emergency care (https://www.healthdirect.gov.au/abdominal-pain) |
+| `severe-breathlessness-speech` | emergency | healthdirect Asthma (https://www.healthdirect.gov.au/asthma) ; HSE Ireland, Babies and children - when to go to an emergency department (https://www2.hse.ie/conditions/babies-children/when-to-go-to-an-emergency-department/) ; NHS inform Scotland, Shortness of breath (https://www.nhsinform.scot/illnesses-and-conditions/lungs-and-airways/shortness-of-breath/) |
+| `asthma-not-responding` | emergency | healthdirect Asthma (https://www.healthdirect.gov.au/asthma) |
+| `burn-deep-or-chemical` | emergency | healthdirect Burns and scalds (https://www.healthdirect.gov.au/burns-and-scalds) |
+| `sepsis-signs` | emergency | CDC, About Sepsis (https://www.cdc.gov/sepsis/about/index.html) |
+| `back-pain-bladder` | urgent | healthdirect Back pain (https://www.healthdirect.gov.au/back-pain) |
+| `sprain-cannot-weight` | urgent | healthdirect Sprains and strains (https://www.healthdirect.gov.au/sprains-and-strains) |
+| `hard-to-wake` | emergency | HSE Ireland, Babies and children - when to go to an emergency department (https://www2.hse.ie/conditions/babies-children/when-to-go-to-an-emergency-department/) ; NHS inform Scotland, Shortness of breath (https://www.nhsinform.scot/illnesses-and-conditions/lungs-and-airways/shortness-of-breath/) |
+| `infant-abnormal-breathing` | emergency | HSE Ireland, Babies and children - when to go to an emergency department (https://www2.hse.ie/conditions/babies-children/when-to-go-to-an-emergency-department/) ; KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
+| `fever-stiff-neck` | emergency | HSE Ireland, Babies and children - when to go to an emergency department (https://www2.hse.ie/conditions/babies-children/when-to-go-to-an-emergency-department/) |
+| `fall-vomiting` | emergency | HSE Ireland, Babies and children - when to go to an emergency department (https://www2.hse.ie/conditions/babies-children/when-to-go-to-an-emergency-department/) |
+| `ingested-poison` | emergency | HSE Ireland, Babies and children - when to go to an emergency department (https://www2.hse.ie/conditions/babies-children/when-to-go-to-an-emergency-department/) |
+| `chest-recession` | urgent | KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
+| `neck-muscle-breathing` | urgent | KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
+| `apnoea` | emergency | KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
+| `cyanosis` | emergency | KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
+| `drowsy-few-words` | emergency | KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
+| `wheeze` | urgent | HSE Ireland, Babies and children - when to go to an emergency department (https://www2.hse.ie/conditions/babies-children/when-to-go-to-an-emergency-department/) ; KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
+
+Twelve of the twenty-seven come from four pages (HSE Ireland's emergency-department list, KidsHealth
+New Zealand's struggling-to-breathe page, healthdirect's abdominal-pain page, healthdirect's asthma
+page), which is transcription of a published list rather than clinical reasoning. The remaining
+fifteen are one rule each from fifteen different pages. Against that, the fifth set - written from a
+service none of these pages belongs to - came back at eight of twenty, so whatever the shape of the
+list, it did not transfer.
 
 ### What kind of miss the unseen sets had, and the floor after the missing rules
 
