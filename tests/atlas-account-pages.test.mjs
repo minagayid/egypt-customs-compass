@@ -225,3 +225,25 @@ test('the HomzDoctor screen says what the page is for, in both languages', () =>
     assert.doesNotMatch(purpose[1], /\bpilot\b|\bnot\b|\bمش\b|\bبايلوت\b/i, `homzdoctor:${lang} still talks about the deployment or what the page is not`);
   }
 });
+
+/* The sign-up side is a choice, not a default. Before this, the browser selected the first option of
+   the role select, so a lab that never touched the field created a clinic account - under a sentence
+   saying the choice cannot be changed afterwards. The walk lane found it on the served page on
+   25 December; this asks the same question of the rendered screen. */
+test('a site with two sides starts the sign-up with neither of them chosen', () => {
+  for (const site of ['dentaloop', 'homzdoctor']) {
+    for (const lang of ['en', 'ar']) {
+      const page = PAGES[`${site}:${lang}`];
+      const select = page.match(/<select id="up-role"[^>]*>([\s\S]*?)<\/select>/);
+      assert.ok(select, `${site}:${lang} must have the role select`);
+      const options = [...select[1].matchAll(/<option value="([^"]*)"([^>]*)>([^<]*)<\/option>/g)];
+      assert.equal(options.length, 3, `${site}:${lang} has a placeholder and two sides`);
+      assert.equal(options[0][1], '', `${site}:${lang} starts with the empty value`);
+      assert.match(options[0][2], /selected/, `${site}:${lang} starts with the placeholder selected`);
+      assert.ok(options[0][3].trim().length > 2, `${site}:${lang} placeholder has words, not a bare dash`);
+      for (const option of options.slice(1)) {
+        assert.doesNotMatch(option[2], /selected/, `${site}:${lang} must not pre-choose ${option[1]}`);
+      }
+    }
+  }
+});

@@ -253,7 +253,15 @@ def account_body(lang, key, name, path):
     # wrong. A reviewer is never on this list: that role is appointed by the owner, not chosen.
     role_field = ''
     if key in SIGNUP_ROLE_CHOICES:
-        options = ''.join(f'<option value="{value}">{c[label]}</option>' for value, label in SIGNUP_ROLE_CHOICES[key])
+        choices = SIGNUP_ROLE_CHOICES[key]
+        options = ''.join(f'<option value="{value}">{c[label]}</option>' for value, label in choices)
+        # A site that offers more than one side starts with none chosen. Without this the browser
+        # selects the first option, so a lab that never touches the field signs up as a clinic -
+        # under a sentence saying the choice cannot be changed afterwards. The placeholder is the
+        # same "Not chosen yet" the side control uses, and `required` on the select means the
+        # browser will not submit it empty.
+        if len(choices) > 1:
+            options = f'<option value="" selected>{c["role_pick"]}</option>' + options
         note = c['up_role_note'] + (' ' + c['up_role_note_doctor'] if key == 'homzdoctor' else '')
         licence = ''
         if key == 'homzdoctor':
