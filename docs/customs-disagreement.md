@@ -54,3 +54,26 @@ figure, and the page says why: on supplier text confidence separates nothing - a
 - `atlas-pages/customs.js` - the warning block, rendered above the alternatives.
 - `tests/customs-disagreement.test.mjs` and `tests/customs-disagreement-handler.test.mjs` - the
   guardrails and the end-to-end behaviour.
+
+## Where it is checked, and where it is not
+
+A description is not answered by `/api/customs/estimate`. For Egypt the page reads the text
+itself, in the browser, through `/lib/customs/browser-engine.mjs`, which imports the same
+`handler.mjs`. The warning is therefore computed from one source, and the page makes no request
+for a description at all - checked in the browser, where a typed line moved only
+`/data/tariffs/eg/...` files.
+
+The consequence is a trap worth naming: a change to the text path proved against the route proves
+nothing about what a person sees. The route can carry `read.code_disagreement` and the page still
+show no block, if the page's own engine fails to load and falls back, or if the render never runs.
+Check the page.
+
+Two smaller facts that cost an hour between them:
+
+- The block appears about a second after the button is pressed, because the local engine fetches
+  its shards and scores them. A text read taken immediately after the click shows no block. The
+  block is not missing; the page had not answered yet.
+- Each heading carries `wording` (English) and `wording_ar`, and the page prints the one its
+  language can read. The Arabic page printed the English wording inside an Arabic sentence until
+  commit 41a9612, and the bidi ordering broke the line around it - worse than an untranslated gap,
+  because it reads as a rendering fault.
