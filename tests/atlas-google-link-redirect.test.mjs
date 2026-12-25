@@ -198,5 +198,6 @@ test('the connect sentence exists in both languages', () => {
   /* What matters is that the sentences reach the page's script, not the order they sit in a tuple:
      pinning the literal broke the moment a sentence was added between them. */
   assert.match(strings, /'connect_retry'/, 'the connect sentence reaches the page');
-  assert.match(strings, /'password_account_hint'/, 'and the refusal hint does too');
+  /* The refusal sentence is not here any more: it comes from the server with the refusal, in the
+     state that refusal describes, so there is one copy of it rather than two that can drift. */
 });

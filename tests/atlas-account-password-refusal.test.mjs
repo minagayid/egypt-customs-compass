@@ -19,12 +19,15 @@ test('the refusal fills the address and points at the password field', () => {
   assert.match(body, /emailInCredential/, 'the address comes from the credential Google signed');
   assert.match(body, /in-email/, 'and is put in the email field');
   assert.match(body, /in-pass/, 'the cursor goes to the password field');
-  assert.match(body, /password_account_hint/, 'and the sentence says what to do next');
+  assert.match(body, /can_connect/, 'and the refusal says the page may finish the connection');
 });
 
-test('the way out is written in both languages', () => {
+test('the sentence a person reads comes from the server, in the state it describes', () => {
+  /* The page used to bolt its own hint onto the server's refusal. The refusal now carries the
+     whole sentence and a can_connect flag, so there is one place that decides what a person in
+     this state is told - and no second copy of the wording to drift. */
   const source = strings();
-  assert.match(source, /'password_account_hint': 'Enter that account/);
-  assert.match(source, /'password_account_hint': 'اكتب باسورد الحساب ده تحت/);
-  assert.match(source, /'password_account_hint', 'up_invited'/);
+  assert.doesNotMatch(source, /password_account_hint/, 'the bolted-on hint is gone');
+  const page = readFileSync(new URL('../atlas-pages/account.js', import.meta.url), 'utf8');
+  assert.match(page, /result\.data\.message \|\| S\.err_generic/);
 });

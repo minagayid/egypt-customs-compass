@@ -10,7 +10,7 @@
 // match an existing account that has a password, and a Google sign-in never grants a role the
 // owner appoints.
 import {
-  addMembership, findUserByEmail, findUserByProvider, getMembership, googleConfig, hasPassword,
+  addMembership, findUserByEmail, findUserByProvider, getKV, getMembership, googleConfig, hasPassword,
   linkProvider, normaliseEmail, putUser, randomId, roleFor, SIGNUP_ROLES, signupOpen, tenantOf, validEmail,
 } from './_lib.mjs';
 import { firebaseSignInWithGoogle } from '../../../lib/atlas-production/firebase-provider.mjs';
@@ -18,7 +18,11 @@ import { lookupVerifiedIdentity } from '../../../lib/atlas-production/firebase-v
 
 const PROJECT = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 
-const refusal = (status, code, message) => ({ ok: false, status, code, message });
+const refusal = (status, code, message, extra) => ({ ok: false, status, code, message, ...(extra || {}) });
+
+/* Ten minutes, one use, and only confirmable by the account it names. The same record the redirect
+ * connect writes, so there is one shape of pending link in the code rather than two. */
+const LINK_OFFER_SECONDS = 600;
 
 /* Returns either { ok: true, user, membership, created } or
  * { ok: false, status, code, message } - a refusal the caller turns into its own kind of answer,
@@ -56,39 +60,56 @@ export async function signInWithGoogleCredential({ env, tenant, credential, requ
   const email = normaliseEmail(verified.identity.email);
   if (!validEmail(email)) return refusal(400, 'bad_email', 'Enter an email address.');
 
+  /* Three questions, asked in the order a person experiences them: is this account a member of
+   * this site, does this Google identity already answer for it, and only then which account the
+   * address names. Asking about the address first is what made the page say "sign in with its
+   * password" to someone whose real problem was that nobody had given them access. */
   const linked = await findUserByProvider(env, 'firebase', projectId, subject);
-  if (linked) {
-    const membership = await getMembership(env, tenant.id, linked.id);
-    if (!membership) {
-      return refusal(403, 'no_membership', 'This Google account is not a member of this site yet. Ask the site owner for access.');
-    }
-    return { ok: true, user: linked, membership, created: false };
-  }
-
-  /* An account with this address already exists. Three cases, three different answers.
-     - It has a password: refused. The account was made by someone else, and signing a Google
-       identity into it would hand that person's records to whoever controls the address.
-     - It has no usable password and no Google identity: it can only have been created for this
-       address, and nobody can enter it at all. The person has just proved control of the address
-       at Google, so the sign-in claims it. The invite pattern.
-     - It already carries a different Google identity: refused, because one account does not
-       answer to two people. */
   const existing = await findUserByEmail(env, email);
-  if (existing) {
+
+  /* 1. Membership. Every sentence below is safe to be specific about the account, because Google
+   * has just proved that this address belongs to the person asking. Nothing here is reachable by
+   * typing an address into a form. */
+  const candidate = linked || existing;
+  if (candidate) {
+    const membership = await getMembership(env, tenant.id, candidate.id);
+    if (!membership) {
+      return refusal(403, 'no_membership', linked
+        ? 'This Google account belongs to an Atlas account that is not a member of this site yet. Ask the site owner for access.'
+        : 'This address has an Atlas account, and it is not a member of this site yet. Ask the site owner for access.');
+    }
+    /* 2. The identity link. An identity that already answers for a member account is the whole
+     * sign-in: no address matching, nothing written. */
+    if (linked) return { ok: true, user: linked, membership, created: false };
+
+    /* 3. The address. An account with a password is never taken over by a Google sign-in - but the
+     * person is offered the connection in the same breath rather than sent to hunt for a password
+     * they may not have: sign in with it once, and the page connects Google with the credential it
+     * already holds. That is the state this account was in tonight, and it took a reset to escape. */
     if (hasPassword(existing)) {
-      return refusal(409, 'account_has_password', 'An account with this address already exists here. Sign in with its password.');
+      /* The offer is a record, not the credential. Google has just verified this identity, so the
+       * server writes down which identity it was, against the account and the site, and hands the
+       * page an id. Once the person has signed in with their password the SESSION authorises the
+       * link and the id says which identity to join. The credential never travels twice and never
+       * waits in the page. */
+      const offer = randomId();
+      await getKV(env).put('linkpending:' + tenant.id + ':' + offer, JSON.stringify({
+        user_id: existing.id, project_id: projectId,
+        subject, google_email: email, created_at: new Date().toISOString(),
+      }), { expirationTtl: LINK_OFFER_SECONDS });
+      return refusal(409, 'account_has_password',
+        'This address already has an account here. Sign in with its password once, and this page will connect Google to it, so you can use Google from then on.',
+        { can_connect: true, link_offer: offer });
     }
     if (existing.google_sub && String(existing.google_sub) !== subject) {
       return refusal(409, 'account_linked_elsewhere', 'This account is already connected to a different Google account.');
     }
-    const claimMembership = await getMembership(env, tenant.id, existing.id);
-    if (!claimMembership) {
-      return refusal(403, 'no_membership', 'This account is not a member of this site yet. Ask the site owner for access.');
-    }
+    // No password and no identity: it can only have been created for this address, and nobody can
+    // enter it at all. The person has just proved the address at Google, so the sign-in claims it.
     await linkProvider(env, 'firebase', projectId, subject, existing.id);
     const claimed = { ...existing, google_sub: subject, google_email: email, google_linked_at: new Date().toISOString() };
     await putUser(env, claimed);
-    return { ok: true, user: claimed, membership: claimMembership, created: false };
+    return { ok: true, user: claimed, membership, created: false };
   }
 
   if (!signupOpen(env, tenant.id)) {

@@ -25,7 +25,19 @@ export async function onRequestPost({ request, env }) {
     const outcome = await signInWithGoogleCredential({
       env, tenant, credential: body?.credential, requestUri: requestUriOf(request), askedRole: body?.role,
     });
-    if (!outcome.ok) return fail(outcome.status, outcome.code, outcome.message);
+    if (!outcome.ok) {
+      /* can_connect travels with the refusal so the page can offer the connection in the same
+       * moment, rather than sending the person away to find a password first. */
+      if (outcome.can_connect) {
+        return new Response(JSON.stringify({
+          error: outcome.code, message: outcome.message, can_connect: true, link_offer: outcome.link_offer,
+        }), {
+          status: outcome.status,
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+        });
+      }
+      return fail(outcome.status, outcome.code, outcome.message);
+    }
     return signedIn(env, outcome.user, tenant.id, outcome.membership, outcome.created ? 201 : 200);
   } catch (error) {
     return guard(error);

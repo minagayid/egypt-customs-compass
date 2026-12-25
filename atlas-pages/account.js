@@ -178,7 +178,21 @@
     var rejected = false;
     try {
       var result = await post('/api/auth/signin', { tenant: tenant, email: email, password: password });
-      if (result.ok) return after();
+      if (result.ok) {
+        /* A Google attempt refused for a password account left its credential here. The person
+         * has now proved the account with its password, so the connection they were offered is
+         * made before the page leaves - one press of Google, one password, both done. */
+        if (pendingLinkOffer) {
+          var offer = pendingLinkOffer;
+          pendingLinkOffer = null;
+          try {
+            var joined = await post('/api/auth/google-link-confirm', { tenant: tenant, pending: offer });
+            if (joined.ok) say((S.connect_done || 'Google is connected: {email}.').replace('{email}', joined.data.google_email || ''));
+          } catch (e) { /* the sign-in itself succeeded; a failed connection says nothing about it */ }
+        }
+        return after();
+      }
+      pendingLinkOffer = null;
       rejected = result.status === 401;
       say(result.data.error === 'no_accounts' ? S.no_accounts : (result.data.message || S.err_generic));
     } catch (e) {
@@ -236,6 +250,8 @@
    * deployment reports a working configuration, so a missing client id leaves no button at
    * all rather than a button that fails when pressed. Google renders the button itself, which
    * is also the only way to show its mark within its own rules. */
+  var pendingLinkOffer = null;
+
   async function sendGoogle(credential) {
     if (!credential) return say(S.err_generic);
     say('');
@@ -259,7 +275,11 @@
         var emailField = $('in-email');
         var passField = $('in-pass');
         if (proved && emailField) emailField.value = proved;
-        say((result.data.message || '') + ' ' + (S.password_account_hint || "Enter that account's password below, or ask the site owner for a reset link."));
+        /* What is kept is the offer's id, not the credential: the server has already written down
+         * which Google identity this was, and the session that follows the password sign-in is
+         * what authorises joining it. The credential is not held, not re-sent, and not stored. */
+        if (result.data.can_connect && result.data.link_offer) pendingLinkOffer = result.data.link_offer;
+        say(result.data.message || S.err_generic);
         if (passField) { try { passField.focus(); } catch (e) {} }
         return;
       }
