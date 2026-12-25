@@ -409,6 +409,17 @@ MODULE_ENTRIES = {
     'procad': 'procad/measure-export.mjs',
 }
 
+def stamp_site_assets(text, token):
+    """Stamp a hand-written page's links to the shared /site/ files.
+
+    The generated pages carry the build token on every /site/ link; the hand-written trees wrote
+    theirs without one, so each warm visit revalidated site.css, theme.js and site.js - five or six
+    conditional round trips the rest of the site no longer pays. Stamped, a deploy changes the URL
+    and the bytes behind it can be cached. The pattern only matches a bare path (the character
+    after the extension must be a quote), so a page that already carries ?v= is left alone."""
+    return re.sub(r'(/site/[A-Za-z0-9_.-]+\.(?:css|js))(?=["\'])',
+                  lambda m: '%s?v=%s' % (m.group(1), token), text)
+
 def version_module_paths(text, token):
     """Point a page script's /lib/ imports at this build's stamped copy of the graph."""
     return re.sub(r"/lib/([a-z0-9-]+/[A-Za-z0-9_.-]+\.m?js)",
@@ -639,7 +650,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             anatomy_pages[name] = path.read_text(encoding='utf-8').replace('{{V}}', version)
             continue
         if path.suffix == '.html':
-            content = path.read_text(encoding='utf-8').replace('{{V}}', version)
+            content = stamp_site_assets(path.read_text(encoding='utf-8').replace('{{V}}', version), version)
             if first in LANG_CODES:
                 content = localize_chrome(content, first)
             if 'anatomy' in path.parts:
@@ -708,7 +719,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                 if path.name != 'index.html':
                     z.write(path, target)
                     continue
-                html = localize_chrome(path.read_text(encoding='utf-8'), code)
+                html = localize_chrome(stamp_site_assets(path.read_text(encoding='utf-8'), version), code)
                 # One lab file serves every locale, so the locale has to be written into it:
                 # the html language and direction, the page it says it is, and the footer the
                 # rest of the site has and this page did not.
