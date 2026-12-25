@@ -231,7 +231,11 @@ export function buildTalkMessages({ messages, field, language, records }) {
     language && language !== 'en' ? `Write in the language of this code: ${language}.` : 'Write in English.',
     field ? `The person put this in the field box: ${field}` : '',
     'Answer with JSON only, in exactly this shape:',
-    '{"reply":"what you say to the person","cited":["doi:10.xxxx/yyyy"],"missing":["one short phrase per thing still unknown"],"ready":false,"brief":{"problem":"","field":"","parts":[],"constraints":[],"users":""}}',
+    '{"reply":"what you say to the person","cited":[],"missing":["one short phrase per thing still unknown"],"ready":false,"brief":{"problem":"","field":"","parts":[],"constraints":[],"users":""}}',
+    /* The example used to show "doi:10.xxxx/yyyy" in the cited list, and the model filled the shape
+       with a placeholder DOI of its own. An example is an instruction: it now shows an empty list,
+       and the rule says what may go in it. */
+    'The only thing that may go in "cited" is an id copied exactly from the records you were given. When you were given no records, cited stays empty. Never write a doi, a patent number or a reference of your own: a citation the page cannot check is not a citation.',
     'Set ready to true only when the parts, the constraints that matter and the use are all known. Keep reply under 120 words.',
   ].filter(Boolean).join('\n');
   return [
@@ -357,10 +361,17 @@ export function parseTalk(raw, offered) {
     users: clean(data.brief.users, 300),
   } : null;
   const warnings = NOVELTY.test(reply) ? ['novelty_language'] : [];
-  /* Only the records that were actually offered can be cited: a model that names
-     a record it never saw is not a citation. */
-  const allowed = new Set(Array.isArray(offered) ? offered : []);
-  const cited = strList(data.cited, 200, 8).filter((id) => !allowed.size || allowed.has(id));
+  /* Only the records that were actually offered can be cited: a model that names a record it never
+     saw is not a citation.
+     The filter used to read `!allowed.size || allowed.has(id)`, so when nothing was offered - which
+     is every conversation where the person ticked no records - the check switched itself off and
+     any id the model wrote survived. On 26 December that put "doi:10.1000/xyz123", the placeholder
+     DOI from the prompt's own example, into a served answer about protecting an idea. An empty set
+     of records allows nothing: nothing can be cited that was not given. */
+  const allowed = new Set((Array.isArray(offered) ? offered : []).filter(Boolean));
+  const cited = allowed.size
+    ? [...new Set(strList(data.cited, 200, 8).filter((id) => allowed.has(id)))]
+    : [];
   return {
     ok: true,
     turn: {
