@@ -260,6 +260,48 @@ pain alone is not a cord problem. With those in, both unseen sets return 20 of 2
 means nothing for either of them, because both have now been seen. The numbers that mean something
 are 6/20 and 8/20, measured before any rule was written to meet them.
 
+### What kind of miss the unseen sets had, and the floor after the missing rules
+
+Every miss in the four unseen sets was classified by whether a rule existed and the wording did not
+match it, or whether no rule for the presentation existed at all. Fifty-two misses, and the split is
+almost entirely the second kind:
+
+| set | misses measured | no rule existed | rule existed, wording did not match |
+| --- | --- | --- | --- |
+| first (healthdirect, CDC) | 14 | 14 | 0 |
+| second (healthdirect asthma, burns, back, sprains, CDC sepsis) | 12 | 12 | 0 |
+| third (HSE Ireland, children) | 14 | 14 | 0 |
+| fourth (KidsHealth NZ, breathing) | 12 | 10 | 2 |
+
+The two wording misses were both Arabic and both found while fixing the fourth set: «بيوقف نفسه لحظة
+وهو نايم» did not reach «بيوقف نفسه وهو نايم» because of the word in between, and «رقبة ابني بتشد» did
+not reach «رقبته بتشد وهو بيتنفس» because the phrase carried the possessive. Both are phrase-list
+fixes, not concepts.
+
+The fourth set's ten concept misses became six rules, all from KidsHealth New Zealand's
+struggling-to-breathe page: `chest-recession` and `neck-muscle-breathing` at urgent (the signs of
+struggling), `apnoea`, `cyanosis` and `drowsy-few-words` at emergency (the signs that the child is
+tiring), and `wheeze` at urgent. The wheeze rule needs the child in the sentence as well as the
+wheeze, because the table already held a test that an adult who wheezes at night with managed asthma
+is routine, and that judgement was right; the invariant test also caught one Arabic phrase
+(«بيقول كلمتين») going quiet when the conjunction is glued on, and it was dropped rather than shipped
+half-working.
+
+The floor after those rules, measured on the same four sets:
+
+| set | before | after |
+| --- | --- | --- |
+| first | 6 correct / 0 over / 14 missed | 20 / 0 / 0 |
+| second | 8 / 0 / 12 | 20 / 0 / 0 |
+| third | 6 / 0 / 14 | 20 / 0 / 0 |
+| fourth | 6 / 2 / 12 | 18 / 2 / 0 |
+
+All four sets have now been seen, so none of the "after" column is a generalisation result. The two
+over-triaged cases in the fourth set are one presentation in both languages - fast breathing with
+flaring nostrils - where HSE puts unusual breathing in the emergency-department list and KidsHealth NZ
+puts struggling to breathe at "see a health professional urgently"; the rule follows the louder
+source and the disagreement is recorded rather than smoothed away.
+
 ### The third unseen set, from a service nothing here has used
 
 Written on 25 December from HSE (Ireland), the babies-and-children emergency-department criteria -
