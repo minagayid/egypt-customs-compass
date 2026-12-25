@@ -2,6 +2,9 @@ import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
 import {buildRecord} from './record-export.mjs';
 import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex,proteinProperties} from './sequence.mjs';
+/* A FASTA or VCF file, read in the page. The parsing and its refusals live in
+   /lib/genopedia/file-input.mjs, which is driven by tests without a browser. */
+import {wireFileInput,fileCopy} from '/lib/genopedia/file-input.mjs';
 /* The predicted structure is drawn as a tube you can turn, in WebGL. When the
    device has no WebGL the flat plot below stays, so nothing is ever blank. */
 import {available as webglAvailable,mount as mountStructure,mountTranscript} from './structure3d.mjs';
@@ -636,6 +639,21 @@ function sequencePanel(){
   field.oninput=()=>{seq.text=field.value;};
   const run=el('button',{id:'seq-run',type:'button'},val('seqRun'));
   run.onclick=()=>{void runAnalysis();};
+  /* A file is the other way a sequence arrives, and a variant file is the other
+     thing a person has on disk. The input is hidden and the label carries the
+     page's own words, so the browser's "Choose File" never appears mid-sentence in
+     a language the page is not written in. */
+  const fileInput=el('input',{type:'file',accept:'.fasta,.fa,.fna,.faa,.vcf,text/plain'});
+  fileInput.style.cssText='position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0';
+  const fileLabel=el('label',{class:'seq-file'},fileInput,el('span',{class:'seq-file-btn'},fileCopy(lang,'pick')));
+  fileLabel.style.cssText='display:inline-flex;align-items:center;gap:8px;margin-block:6px;cursor:pointer';
+  const fileButton=fileLabel.querySelector('.seq-file-btn');
+  if(fileButton)fileButton.style.cssText='display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600';
+  const fileStatus=el('p',{id:'seq-file-status',class:'note',role:'status'});
+  wireFileInput({document,input:fileInput,lang,
+    onMessage:(text)=>{fileStatus.textContent=text;},
+    onSequence:(got)=>{seq.text=got.sequence;field.value=got.sequence;void runAnalysis();},
+    onVcf:()=>{/* counted and classified; nothing is analysed as a sequence */}});
   const status=el('p',{id:'seq-status',class:'note',role:'status',tabindex:'-1'});
   if(seq.phase==='textLike'){
     status.replaceChildren(note(val('seqLooksLikeText'),'muted'),(()=>{const b=el('button',{type:'button'},val('seqForce'));b.onclick=()=>{void search(query,true,true);};return b;})());
@@ -645,7 +663,7 @@ function sequencePanel(){
   else if(seq.phase==='ambiguous')status.textContent=val('seqKindAmbiguous');
   else if(seq.phase==='invalid')status.textContent=val('seqKindInvalid',{n:num(seq.dropped??0)});
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
-  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),label,field,el('div',{class:'seq-actions'},run),status,out]);
+  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,label,field,el('div',{class:'seq-actions'},run),status,out]);
 }
 function propertyTermLine(term){
   const link=/^GO:\d{7}$/.test(term.id)?anchor(`https://www.ebi.ac.uk/QuickGO/term/${term.id}`,code(term.id)):code(term.id);
