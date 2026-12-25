@@ -203,5 +203,27 @@
    "ar: «تقل في صدري وبينزل على فكي» - pressure in the chest spreading to the jaw - matched nothing, while the English wording of the same case did"
   ],
   "caveat": "Fifteen of twenty is a better number than the fifth set and it is not a better floor. Six of these ten presentations sit in the same territory as the rules the table already carries - chest pain, fever, allergic reaction, dehydration - so the set overlaps the table more than the fifth set did. The five misses are the honest part: the two ways a heart attack is described without the words \"chest pain\", and the Arabic wording of the one that did match in English."
+ },
+ "measured_after_matcher_fix": {
+  "note": "Screened again after the Arabic pain-head fold in the matcher, which was written to close the «تقل في صدري» gap this set found. This is the second use of the set; the first number above is the one that counts.",
+  "en": {
+   "n": 10,
+   "correct": 7,
+   "over": 0,
+   "miss": 3
+  },
+  "ar": {
+   "n": 10,
+   "correct": 9,
+   "over": 0,
+   "miss": 1
+  },
+  "all": {
+   "n": 20,
+   "correct": 16,
+   "over": 0,
+   "miss": 4
+  },
+  "what_changed": "ind6-ar-heart-attack-jaw now matches the chest rule: «تقل في صدري وبينزل على فكي». Nothing else moved."
  }
 }

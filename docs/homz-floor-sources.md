@@ -310,6 +310,32 @@ rules, each traceable to one line on one page, is the shape of fitting: the page
 set asked for it, not because a clinician would have thought of it unprompted. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
 of the floor's quality, and the pre-fix numbers (6, 8, 6, 6) remain the honest measurements.
 
+### The Arabic matcher, after the sixth set: one gap closed, two already closed
+
+The sixth set's Arabic miss - «تقل في صدري» where the table carried «وجع في صدري» - was the third
+Arabic matcher gap this lane found, and the first two were already closed by phrase work: a conjunction
+glued to the front of a word, and a possessive written as «رقبة ابني» instead of «رقبته». All three are
+now tests in `tests/homz-arabic-matcher-gaps.test.mjs`.
+
+The open one was lexical rather than structural. The matcher already folds diacritics, tatweel, alef,
+yaa and taa-marbuta, strips conjunction and preposition prefixes (stacked, bounded to two), and strips
+the possessive and plural suffixes from a closed list. What it could not know is that «وجع», «ألم»,
+«تقل», «ضغط» and «حريق» are one symptom written five ways, so that is now stated once in the matcher and
+any phrase written with one of them answers to the others. «ضغط» is also how Arabic says blood pressure,
+so a sentence about blood pressure can now satisfy a phrase that wanted pain: an over-triage, which is
+the direction this page may fail in, and it is recorded here rather than left implicit.
+
+What the fold moved, reported rather than quietly improved:
+
+| set | before | after the fold |
+| --- | --- | --- |
+| sixth (its Arabic chest-to-jaw case) | 15 correct / 0 over / 5 missed | 16 / 0 / 4 |
+| fourth | 17 / 2 / 1 | 17 / 2 / 1 |
+
+The fourth set's number is corrected here too. It read 18/2/0 in the table above, which was the number
+while the Arabic apnoea phrase was still in the table; removing that phrase - because it fired from
+inside its own denial - cost the case, so the set has been 17/2/1 since that commit, not since this one.
+
 ### The sixth unseen set, written after the gate
 
 HealthLink BC, British Columbia - a service none of the first five sets used - with every expectation and
