@@ -74,10 +74,11 @@ def make_hub_assets(base, apps):
             if slug:
                 title, heading, desc, limitation = map(escape, text["projects"][slug])
                 target = f'/customs/demo/{lang}/' if slug == "customs" and lang != "ar" else targets[slug]
-                if slug == 'innovator':
-                    target = f'/innovator/demo/?lang={"zh-Hans" if lang == "zh-hans" else lang}'
-                if slug == 'homzdoctor':
-                    target = f'/homzdoctor/demo/?lang={lang}'
+                if slug in ('innovator', 'homzdoctor'):
+                    # The localized tool page, and the notice page where a language has none. The
+                    # old /<slug>/demo/?lang=<code> redirects to the English landing and ignores
+                    # the parameter, so a German reader opened an English tool.
+                    target = ('/' + lang if lang != 'en' else '') + '/' + slug + '/'
                 if slug == 'procad':
                     target = targets[slug] + f'?lang={lang}'
                 elif slug == 'genopedia' and lang != 'en':

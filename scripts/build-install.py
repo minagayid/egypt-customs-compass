@@ -36,6 +36,52 @@ APPS = {
  "dentaloop": ("DentaLoop", "DentaLoop_Review.apk", "#1f4f57"),
 }
 INDEX_PATH = "/install/"
+
+# An install page carried the product page's own title, so the two tabs could not be told apart in
+# a browser, and none of them had a description while every other page on these sites does. Each
+# project supplies its own, per language, naming the product the way its product page names it.
+# A project with no strings yet falls back to a title that still says what the page is, and the
+# fallback deliberately differs from the product title so the two tabs stay distinguishable.
+INSTALL_TITLE = {
+ "customs": {
+  "en": "Install Customs Compass \u00b7 Atlas Workbench",
+  "ar": "\u062b\u0628\u0651\u062a \u0628\u0648\u0635\u0644\u0629 \u0627\u0644\u062c\u0645\u0627\u0631\u0643 \u00b7 Atlas Workbench",
+  "es": "Instalar Br\u00fajula aduanera \u00b7 Atlas Workbench",
+  "de": "Zollkompass installieren \u00b7 Atlas Workbench",
+  "fr": "Installer Boussole douani\u00e8re \u00b7 Atlas Workbench",
+  "ru": "\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0422\u0430\u043c\u043e\u0436\u0435\u043d\u043d\u044b\u0439 \u043a\u043e\u043c\u043f\u0430\u0441 \u00b7 Atlas Workbench",
+  "hi": "\u0938\u0940\u092e\u093e \u0936\u0941\u0932\u094d\u0915 \u0915\u092e\u094d\u092a\u093e\u0938 \u0907\u0902\u0938\u094d\u091f\u0949\u0932 \u0915\u0930\u0947\u0902 \u00b7 Atlas Workbench",
+  "zh-hans": "\u5b89\u88c5\u6d77\u5173\u6307\u5357\u9488 \u00b7 Atlas Workbench",
+ },
+}
+INSTALL_DESC = {
+ "customs": {
+  "en": "Install Customs Compass as a web app, open the live tool, or download the Android review build. The installed shortcut opens the current version.",
+  "ar": "\u062b\u0628\u0651\u062a \u0628\u0648\u0635\u0644\u0629 \u0627\u0644\u062c\u0645\u0627\u0631\u0643 \u0643\u062a\u0637\u0628\u064a\u0642 \u0648\u064a\u0628\u060c \u0627\u0641\u062a\u062d \u0627\u0644\u0623\u062f\u0627\u0629 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629\u060c \u0623\u0648 \u0646\u0632\u0651\u0644 \u0646\u0633\u062e\u0629 \u0623\u0646\u062f\u0631\u0648\u064a\u062f \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a\u0629. \u0627\u0644\u0627\u062e\u062a\u0635\u0627\u0631 \u0627\u0644\u0645\u062b\u0628\u062a \u0628\u064a\u0641\u062a\u062d \u0622\u062e\u0631 \u0646\u0633\u062e\u0629.",
+  "es": "Instala Br\u00fajula aduanera como aplicaci\u00f3n web, abre la herramienta en l\u00ednea o descarga la versi\u00f3n de evaluaci\u00f3n para Android. El acceso instalado abre la versi\u00f3n actual.",
+  "de": "Zollkompass als Web-App installieren, das Live-Werkzeug \u00f6ffnen oder die Android-Testversion herunterladen. Die installierte Verkn\u00fcpfung \u00f6ffnet die aktuelle Version.",
+  "fr": "Installez Boussole douani\u00e8re comme application web, ouvrez l\u2019outil en ligne ou t\u00e9l\u00e9chargez la version d\u2019\u00e9valuation Android. Le raccourci install\u00e9 ouvre la version actuelle.",
+  "ru": "\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0435 \u0422\u0430\u043c\u043e\u0436\u0435\u043d\u043d\u044b\u0439 \u043a\u043e\u043c\u043f\u0430\u0441 \u043a\u0430\u043a \u0432\u0435\u0431-\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435, \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0436\u0438\u0432\u043e\u0439 \u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442 \u0438\u043b\u0438 \u0441\u043a\u0430\u0447\u0430\u0439\u0442\u0435 \u0442\u0435\u0441\u0442\u043e\u0432\u0443\u044e \u0441\u0431\u043e\u0440\u043a\u0443 \u0434\u043b\u044f Android. \u042f\u0440\u043b\u044b\u043a \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0430\u043a\u0442\u0443\u0430\u043b\u044c\u043d\u0443\u044e \u0432\u0435\u0440\u0441\u0438\u044e.",
+  "hi": "\u0938\u0940\u092e\u093e \u0936\u0941\u0932\u094d\u0915 \u0915\u092e\u094d\u092a\u093e\u0938 \u0915\u094b \u0935\u0947\u092c \u0910\u092a \u0915\u0947 \u0930\u0942\u092a \u092e\u0947\u0902 \u0907\u0902\u0938\u094d\u091f\u0949\u0932 \u0915\u0930\u0947\u0902, \u0932\u093e\u0907\u0935 \u091f\u0942\u0932 \u0916\u094b\u0932\u0947\u0902, \u092f\u093e Android \u0938\u092e\u0940\u0915\u094d\u0937\u093e \u092c\u093f\u0932\u094d\u0921 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u0947\u0902. \u0907\u0902\u0938\u094d\u091f\u0949\u0932 \u0915\u093f\u092f\u093e \u0917\u092f\u093e \u0936\u0949\u0930\u094d\u091f\u0915\u091f \u092e\u094c\u091c\u0942\u0926\u093e \u0938\u0902\u0938\u094d\u0915\u0930\u0923 \u0916\u094b\u0932\u0924\u093e \u0939\u0948\u0964",
+  "zh-hans": "\u5c06\u6d77\u5173\u6307\u5357\u9488\u5b89\u88c5\u4e3a\u7f51\u9875\u5e94\u7528\u3001\u6253\u5f00\u5728\u7ebf\u5de5\u5177\uff0c\u6216\u4e0b\u8f7d Android \u6d4b\u8bd5\u7248\u3002\u5df2\u5b89\u88c5\u7684\u5feb\u6377\u65b9\u5f0f\u6253\u5f00\u5f53\u524d\u7248\u672c\u3002",
+ },
+}
+
+
+def install_title(slug, lang, product):
+    """The install page's own title. The fallback still differs from the product page's title."""
+    supplied = (INSTALL_TITLE.get(slug) or {}).get(lang)
+    if supplied:
+        return supplied
+    return f"{product} \u00b7 {INSTALL_COPY[lang][0]}"
+
+
+def install_desc(slug, lang, product):
+    supplied = (INSTALL_DESC.get(slug) or {}).get(lang)
+    if supplied:
+        return supplied
+    return f"{product} \u00b7 {INSTALL_COPY[lang][0]}"
+
 def destination(slug,lang):
     code = "zh-Hans" if lang == "zh-hans" and slug == "innovator" else lang
     if slug == "genopedia":
@@ -53,7 +99,13 @@ def destination(slug,lang):
         # install page at /dentaloop/demo/ made the bundle check fail on a dead link, which is how
         # this was found on the first run that tried to publish the APK.
         return ("/" + lang if lang != "en" else "") + "/dentaloop/lab/"
-    return f"/{slug}/demo/?lang={code}"
+    # The install page is the one place a reader arrives already in their language, so the button
+    # must not drop it. This used to point at /<slug>/demo/?lang=<code>, which redirects to the
+    # English landing and ignores the parameter: a reader who installed from the German page opened
+    # an English tool, on a site that does languages properly. Where a language has no translated
+    # tool (Hindi and Simplified Chinese for Innovator) the localized page is the notice that says
+    # so, which is a better landing than a silent switch to English.
+    return ("/" + lang if lang != "en" else "") + "/" + slug + "/"
 
 def make_install_assets(base, publish_apk=False, version='0'):
     base=Path(base)
@@ -96,12 +148,12 @@ def make_install_assets(base, publish_apk=False, version='0'):
             path = (folder + '/' if folder else '') + 'install/' + slug + '/index.html'
             assets[path] = f'''<!doctype html><html lang="{lang}"{direction}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>{escape(title)} · Atlas Workbench</title><link rel="manifest" href="/install/{slug}/app.webmanifest"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
+<title>{escape(install_title(slug, lang, title))}</title><meta name="description" content="{escape(install_desc(slug, lang, title), quote=True)}"><link rel="manifest" href="/install/{slug}/app.webmanifest"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
 <link rel="stylesheet" href="/site/site.css?v={version}"><link rel="stylesheet" href="/install/install.css?v={version}"><script src="/site/theme.js?v={version}"></script><script src="/install/{slug}/settings.js?v={version}" defer></script><script src="/install/install.js?v={version}" defer></script></head>
 <body><header class="wrap top"><a class="wordmark" href="{prefix}/">Atlas Workbench</a><div class="install-prefs" id="install-prefs" hidden>
 <label><span data-pref="0">Language</span><select id="atlas-install-language">{options}</select></label>
 <label><span data-pref="1">Appearance</span><select id="atlas-theme"><option value="system" data-pref="2">System</option><option value="light" data-pref="3">Light</option><option value="dark" data-pref="4">Dark</option></select></label></div></header><main class="wrap install"><section class="note">
-<img src="/install/icons/{slug}-192.png" alt="" width="68" height="68"><span class="eyebrow" data-copy="0">{a}</span><h1>{escape(title)}</h1>
+<img src="/install/icons/{slug}-192.png" alt="" width="68" height="68"><span class="eyebrow" data-copy="0">{a}</span><h1>{escape(install_title(slug, lang, title).split(" · ")[0])}</h1>
 <p data-copy="5">{f}</p><div class="install-actions"><a class="open" id="open" href="{escape(destination(slug, lang), quote=True)}" data-copy="1">{b}</a><button id="prompt" hidden type="button" data-copy="2">{c}</button>
 {apk_anchor}</div>
 <p id="instructions" data-copy="4">{e}</p><p data-copy="6">{g}</p><p class="d-meta" data-copy="8">{live}</p>{scope}<details class="version"><summary>APK · {escape(row["version"])}</summary><p><bdi>{escape(row["sha256"])}</bdi></p></details>
