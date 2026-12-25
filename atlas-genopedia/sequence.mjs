@@ -54,8 +54,29 @@ export function looksLikeText(raw){
    person something false about their own input, so the two refusals are separate
    now - too short (with the count and the minimum) and unreadable. */
 export const SHORT_NUCLEOTIDE=20;
-export function detectKind(sequence){
+/* What each reading accepts. A degenerate code is a legitimate nucleotide letter
+   in either one, so a reader who says DNA for a primer is not corrected; a T in an
+   RNA reading, or an E in a protein reading, is named instead of quietly dropped. */
+const READ_ALPHABET={protein:'ACDEFGHIKLMNPQRSTVWYXBZUO',dna:'ACGTRYSWKMBDHVN',rna:'ACGURYSWKMBDHVN'};
+
+/* The one entry point the page uses, for both ways a sequence arrives: the
+   textarea and a file. Same letters, same reading, same answer. */
+export function readKind(sequence,readAs){return detectKind(sequence,readAs&&readAs!=='auto'?readAs:null);}
+
+export function detectKind(sequence,readAs){
   if(!sequence)return {kind:'empty'};
+  /* The guess is a fallback, not the verdict. When the reader has said what the
+     letters are, that outranks the guess - and the letters still have to fit the
+     reading asked for, because computing a residue mass from an alphabet the
+     sequence is not written in is the confident wrong answer this page exists to
+     avoid. */
+  if(readAs==='protein'||readAs==='dna'||readAs==='rna'){
+    const allowed=READ_ALPHABET[readAs],fits=new Set(allowed);
+    const wrong=[...new Set(sequence.split(''))].filter(letter=>!fits.has(letter)).sort();
+    if(wrong.length)return {kind:'wrongAlphabet',readAs,codes:wrong.join(' ')};
+    if(readAs!=='protein'&&sequence.length<SHORT_NUCLEOTIDE)return {kind:'short',alphabet:'nucleotide',length:sequence.length,minimum:SHORT_NUCLEOTIDE};
+    return {kind:readAs,length:sequence.length,assumed:false,chosen:true};
+  }
   if(NUCLEOTIDE.test(sequence)){
     if(sequence.length<SHORT_NUCLEOTIDE)return {kind:'short',alphabet:'nucleotide',length:sequence.length,minimum:SHORT_NUCLEOTIDE};
     const u=(sequence.match(/U/g)||[]).length,t=(sequence.match(/T/g)||[]).length;

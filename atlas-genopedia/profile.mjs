@@ -2,7 +2,7 @@ import {createSequenceTools,createReferenceLinks} from './sequence-tools-ui.mjs'
 import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
 import {buildRecord} from './record-export.mjs';
-import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex,proteinProperties} from './sequence.mjs';
+import {cleanSequence,detectKind,readKind,looksLikeText,analyseSequence,buildIndex,proteinProperties} from './sequence.mjs';
 /* A FASTA or VCF file, read in the page. The parsing and its refusals live in
    /lib/genopedia/file-input.mjs, which is driven by tests without a browser. */
 import {wireFileInput,fileCopy,clearPreviousResult} from '/lib/genopedia/file-input.mjs';
@@ -35,7 +35,7 @@ let filter={open:false,phrase:'',lengthMin:'',lengthMax:'',massMin:'',massMax:''
 /* Sequence analysis. The pasted text stays in this variable and in the page; the
    reference set is a static file fetched once, and nothing is sent anywhere. */
 const seqRefUrl='/genopedia/seqref.tsv.gz', seqMetaUrl='/genopedia/seqref.json';
-let seq={open:false,text:'',phase:'idle',result:null,ref:null,meta:null,records:null,recordIndex:0,fileMessage:''};
+let seq={open:false,text:'',readAs:'auto',phase:'idle',result:null,ref:null,meta:null,records:null,recordIndex:0,fileMessage:''};
 let seqRefPromise=null;
 let yaw=24,pitch=-18;
 let view3d=null,view3dFor='',view3dRna=null,view3dRnaFor='';
@@ -562,6 +562,9 @@ function research(){
   const body=section(val('research'),note(val('researchInfo'),'muted'),table,checkpointLine,note(val('researchMethod')),kernelLine,note(val('researchNotUsed')),note(val('researchLicence')),note(val('limit')));
   body.classList.add('research');return body;
 }
+/* A run of Latin letters inside an Arabic sentence is drawn in its own direction
+   unless it is isolated: the codes are one string and must read as one string. */
+const isolate=text=>`\u2066${text}\u2069`;
 function sequenceGuess(text){
   const raw=String(text??'').trim();
   if(!raw)return null;
@@ -600,9 +603,14 @@ async function runAnalysis(){
   const {sequence,dropped}=cleanSequence(seq.text);
   if(!sequence){seq.phase='empty';seq.result=null;render('seq-input');return;}
   if(looksLikeText(seq.text)){seq.phase='textLike';seq.result=null;render('seq-input');return;}
-  const kind=detectKind(sequence);
+  /* The reading the reader chose outranks the guess; 'auto' means nobody has
+     chosen and the letters have to speak for themselves. Both paths - the textarea
+     and a file - come through here, so the same input gets the same answer either
+     way. */
+  const kind=readKind(sequence,seq.readAs);
   /* Too short and unreadable are different refusals with different sentences: a
      string of nothing but ACGTU is a nucleotide sequence, not an ambiguous one. */
+  if(kind.kind==='wrongAlphabet'){seq.phase='wrongAlphabet';seq.wrong={readAs:kind.readAs,codes:kind.codes};seq.result=null;seq.dropped=dropped;render('seq-input');return;}
   if(kind.kind==='short'){seq.phase='short';seq.short={length:kind.length,minimum:kind.minimum,alphabet:kind.alphabet};seq.result=null;seq.dropped=dropped;render('seq-input');return;}
   if(kind.kind==='invalid'||kind.kind==='empty'){seq.phase=kind.kind;seq.result=null;seq.dropped=dropped;render('seq-input');return;}
   /* Degenerate nucleotide codes are also amino-acid letters, so the string cannot be
@@ -664,6 +672,19 @@ function sequencePanel(){
   field.oninput=()=>{seq.text=field.value;};
   const run=el('button',{id:'seq-run',type:'button'},val('seqRun'));
   run.onclick=()=>{void runAnalysis();};
+  /* The letters alone cannot tell a degenerate primer from a peptide, so the page
+     asks once, next to the button that runs it, and keeps the guess as the answer
+     when nobody has chosen. */
+  const readAs=el('select',{id:'seq-read-as',class:'seq-read-as','aria-label':val('readAs')},
+    el('option',{value:'auto'},val('readAsAuto')),
+    el('option',{value:'dna'},val('readAsDna')),
+    el('option',{value:'rna'},val('readAsRna')),
+    el('option',{value:'protein'},val('readAsProtein')));
+  readAs.value=seq.readAs||'auto';
+  readAs.onchange=()=>{
+    seq.readAs=readAs.value;
+    if(seq.text)void runAnalysis();
+  };
   /* A file is the other way a sequence arrives, and a variant file is the other
      thing a person has on disk. The input is hidden and the label carries the
      page's own words, so the browser's "Choose File" never appears mid-sentence in
@@ -722,9 +743,10 @@ function sequencePanel(){
   else if(seq.phase==='empty')status.textContent=val('seqEmpty');
   else if(seq.phase==='short')status.textContent=val('seqKindShort',{n:num(seq.short?.length??0),min:num(seq.short?.minimum??20)});
   else if(seq.phase==='invalid')status.textContent=val('seqKindInvalid',{n:num(seq.dropped??0)});
-  else if(seq.phase==='ambiguousNucleotide')status.textContent=val('seqKindAmbiguousNucleotide',{codes:(seq.ambiguous?.codes??[]).join(', '),n:num(seq.ambiguous?.length??0)});
+  else if(seq.phase==='ambiguousNucleotide')status.textContent=val('seqKindAmbiguousNucleotide',{codes:isolate((seq.ambiguous?.codes??[]).join(', ')),n:num(seq.ambiguous?.length??0)});
+  else if(seq.phase==='wrongAlphabet')status.textContent=val('wrongAlphabet',{alphabet:val(seq.wrong?.readAs==='protein'?'readAsProtein':seq.wrong?.readAs==='rna'?'readAsRna':'readAsDna'),n:isolate(seq.wrong?.codes??'')});
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
-  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,chooser,label,field,el('div',{class:'seq-actions'},run),status,out]);
+  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,chooser,label,field,el('div',{class:'seq-actions'},el('label',{class:'seq-read-as-label',for:'seq-read-as'},val('readAs')),readAs,run),status,out]);
 }
 function propertyTermLine(term){
   const link=/^GO:\d{7}$/.test(term.id)?anchor(`https://www.ebi.ac.uk/QuickGO/term/${term.id}`,code(term.id)):code(term.id);
