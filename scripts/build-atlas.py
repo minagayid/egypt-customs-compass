@@ -538,6 +538,15 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         else:
             z.write(path, name)
 
+    # The ProCAD scan page in its six translations. The bodies live in scripts/scan_page/, moved
+    # out of the language trees that held them, and the chrome words come from the site's own
+    # tables: the theme button said "Toggle theme" and the switcher's accessible name began with
+    # the English "Language" on every hand-written copy.
+    scan_page = import_module('atlas_scan_page')
+    for _code in scan_page.CODES:
+        z.writestr('%s/procad/scan/index.html' % _code,
+                   stamp_versions(scan_page.page(_code), version, homz_version))
+
     # Robotic surgery is NOT published. Mina saw the page and said "أيوة شيله" on 22 December, so
     # it is off the site: no page, no navigation entry, no sitemap line, no beacon. The source tree
     # stays in the repository (atlas-robotic/, its copy.json and the calibration work under
