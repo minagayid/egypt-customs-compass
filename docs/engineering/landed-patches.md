@@ -32,6 +32,7 @@ wrong fact.
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
 | a9f061a | anatomy | 6f3f4a7 | anatomy-fallback-1718bf12.patch | anatomy: the page says what to do when WebGL is not there, and the licence reads the same twice |
+| a9f061a | anatomy | f99ea6e | anatomy-licence-spelling-50724993.patch | anatomy: the page says what to do when WebGL is not there, and the licence reads the same twice |
 | 74474e2 | anatomy | 1b661f9 | anatomy-regions-1b661f9-65f8c2b8.patch | anatomy: the regions come from the release's own inclusion tables, not from hand-typed rows |
 | 083e5be | genopedia | 49e27a6 | genopedia-dead-ambiguous-copy-on-9796941-ddae648a.patch | genopedia: the "could be either" state and its sentence are gone |
 | c699019 | homz | 456aa659bfbc | 0056-homz-clinic-refusal-shape-b4e9f2c8.patch | homz clinic: one refusal shape, and a failure that leaves a trace |

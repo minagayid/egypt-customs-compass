@@ -52,12 +52,16 @@ def landed(root=None):
     rows = []
     for index in range(0, len(parts) - 1, 2):
         sha, body = parts[index].strip(), parts[index + 1]
-        match = TRAILER.search(body)
-        if not match:
+        # A commit can land more than one patch, and it did on 25 December: two anatomy patches went
+        # in as one commit, and taking only the first trailer made the second invisible in the
+        # record - which is the failure this table exists to prevent, one level down.
+        matches = list(TRAILER.finditer(body))
+        if not matches:
             continue
         subject = body.strip().splitlines()[0]
-        rows.append({'landed': sha[:7], 'source': match.group(1), 'lane': match.group(2),
-                     'patch': (match.group(3) or '').strip(), 'subject': subject})
+        for match in matches:
+            rows.append({'landed': sha[:7], 'source': match.group(1), 'lane': match.group(2),
+                         'patch': (match.group(3) or '').strip(), 'subject': subject})
     return rows
 
 
