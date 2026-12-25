@@ -18,6 +18,18 @@ import { RESET_TTL_MS, newToken as resetToken } from '../../../lib/clinic-reset.
 
 export { json, fail, randomId, sha256Hex, readJson, sameOrigin, clientKey, hashPassword, newSalt, timingSafeEqualHex };
 
+/* The owner's token, compared the way every owner-only route compares it. One body: this was copied
+ * into two routes and the two copies had already drifted apart by a String() cast, which is the
+ * third case the function-body gate exists to catch. A deployment with no token set refuses
+ * everything rather than opening. */
+export async function ownerOnly(env, request) {
+  const configured = env && env.ATLAS_OWNER_TOKEN;
+  if (!configured) return false;
+  const given = request.headers.get('x-owner-token');
+  if (!given) return false;
+  return timingSafeEqualHex(await sha256Hex(String(given)), await sha256Hex(String(configured)));
+}
+
 /* The six sites, each its own tenant. The id is what appears in a key, in a cookie name and
  * in an event, so it is short and stable and never renamed. */
 export const TENANTS = {

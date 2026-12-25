@@ -5,19 +5,11 @@
 // The rule this exists for: a doctor who has not been checked may read and may correct, but may
 // not approve, and the case gate asks the membership rather than the session.
 import {
-  fail, findUserByEmail, getMembership, json, normaliseEmail, readJson, sameOrigin, sha256Hex, tenantOf,
-  timingSafeEqualHex, verifyMembership,
+  fail, findUserByEmail, getMembership, json, normaliseEmail, ownerOnly, readJson, sameOrigin, tenantOf,
+  verifyMembership,
 } from './_lib.mjs';
 
 /* The owner's token, compared the way the other owner-only routes compare it. */
-async function ownerOnly(env, request) {
-  const configured = env && env.ATLAS_OWNER_TOKEN;
-  if (!configured) return false;
-  const given = request.headers.get('x-owner-token');
-  if (!given) return false;
-  return timingSafeEqualHex(await sha256Hex(given), await sha256Hex(configured));
-}
-
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin requests are not accepted.');
   if (!(await ownerOnly(env, request))) {

@@ -9,6 +9,7 @@
 // way destroying a case does.
 
 import { tenantKey, findLab, parseToken, makeToken, addLabMember, revokeLabMember } from './case.js';
+import { ownerOnly, sha256Hex, timingSafeEqualHex } from '../auth/_lib.mjs';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -21,30 +22,9 @@ function kvOf(env) {
   return kv;
 }
 
-async function sha256Hex(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 function fresh() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function timingSafeEqualHex(a, b) {
-  const x = String(a || ''), y = String(b || '');
-  if (x.length !== y.length) return false;
-  let diff = 0;
-  for (let i = 0; i < x.length; i += 1) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
-  return diff === 0;
-}
-
-async function ownerOnly(env, request) {
-  const configured = env && env.ATLAS_OWNER_TOKEN;
-  if (!configured) return false;
-  const given = request.headers.get('x-owner-token');
-  if (!given) return false;
-  return timingSafeEqualHex(await sha256Hex(String(given)), await sha256Hex(String(configured)));
 }
 
 function slugify(name) {
