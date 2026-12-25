@@ -3,7 +3,7 @@ import {
   deferredMedicines, isDemo, publicCase, putCase, putImage, randomId, randomToken, readJson, sameOrigin,
   scheduleMedicineRetry, sha256Hex, validateImages, validateIntake, validateLabs, fail, guard,
 } from './_lib.mjs';
-import { screen } from './redflags.mjs';
+import { normaliseTriage, screen } from './redflags.mjs';
 import { readableByPatternList } from '../../../lib/homz/language-guard.mjs';
 import { disposition } from './disposition.mjs';
 import { readStory } from './story-parse.mjs';
@@ -76,9 +76,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
        words, and it tells the reader a check happened that did not. The guard fails closed: when
        it cannot place the sentence, the case is recorded as not screened and the page says so. */
     const guard = readableByPatternList(story, body.lang || intake.lang || body.locale);
-    const triage = guard.readable
+    /* One shape either way. A record that says routine beside screened: false is a clean result to
+       anyone skimming it, and the record outlives the page that could have been corrected. */
+    const triage = normaliseTriage(guard.readable
       ? screen(story, { age: intake.age })
-      : { screened: false, reason: guard.reason, languages: guard.languages, level: null, matches: [], screened_at: null };
+      : { screened: false, reason: guard.reason, languages: guard.languages });
     // The step the page was missing: from the patterns and the numbers to a disposition with
     // the sentence that produced it. Stored with the case so the clinician reads the same
     // reason the person did.

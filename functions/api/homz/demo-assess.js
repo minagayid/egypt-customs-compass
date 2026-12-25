@@ -3,7 +3,7 @@ import {
   fail, getKV, guard, json, validateIntake, validateLabs, interpretLabs,
   demoIntakeFill, completeness,
 } from './_lib.mjs';
-import { screen } from './redflags.mjs';
+import { normaliseTriage, screen } from './redflags.mjs';
 import { disposition } from './disposition.mjs';
 import { readStory } from './story-parse.mjs';
 import { demoCase } from './demo-case.mjs';
@@ -142,7 +142,7 @@ export async function onRequestPost({ request, env }) {
     const intake = validateIntake(demoIntakeFill(fixture.intake, readStory(raw)));
     const labsInput = validateLabs(fixture.labs);
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
-    const triage = screen(intake.story || intake.main, { age: intake.age });
+    const triage = normaliseTriage(screen(intake.story || intake.main, { age: intake.age }));
     const decided = disposition(intake, triage);
     const now = new Date().toISOString();
     const record = demoCase({ intake, triage, decided, storyRead: readStory(intake.story || intake.main), labs, labsInput, completeness, now });

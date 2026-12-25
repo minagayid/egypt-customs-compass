@@ -2,7 +2,7 @@ import {
   BadInput, StoreMissing, caseSummary, completeness, deleteCase, getCase, getKV, guard, interpretLabs,
   deferredMedicines, isDemo, demoRefusal, json, lookupMedicines, ownershipOn, listCasesFor, publicCase, putCase, readJson, sameOrigin, scheduleMedicineRetry, sha256Hex, timingSafeEqualHex, validateIntake, validateLabs, fail,
 } from './_lib.mjs';
-import { screen } from './redflags.mjs';
+import { normaliseTriage, screen } from './redflags.mjs';
 import { readStory } from './story-parse.mjs';
 import { caseOwner, reviewerSignedIn } from './clinic/_access.mjs';
 import { readableCase } from './case-access.mjs';
@@ -53,7 +53,7 @@ export async function onRequestPatch({ request, env, waitUntil }) {
     const intake = validateIntake(body.intake);
     const labsInput = validateLabs(body.labs);
     const story = intake.story || intake.main;
-    const triage = screen(story, { age: intake.age });
+    const triage = normaliseTriage(screen(story, { age: intake.age }));
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
     // Same as create: the page can ask for the check to run after the case is
     // answered, so an edit does not wait on a lookup either.

@@ -14,7 +14,7 @@
 // this file on every request, never from a store. A review of it is returned to the page and
 // kept nowhere, which is what "this deployment keeps no cases" has to mean if it is true.
 import { caseSummary, completeness, demoIntakeFill, interpretLabs, validateIntake, validateLabs } from '../_lib.mjs';
-import { screen } from '../redflags.mjs';
+import { normaliseTriage, screen } from '../redflags.mjs';
 import { disposition } from '../disposition.mjs';
 import { readStory } from '../story-parse.mjs';
 import { clinicianCaseView } from './_access.mjs';
@@ -62,7 +62,7 @@ export function demoClinicCase(now = new Date().toISOString(), lang = 'en') {
   }, read));
   const labsInput = validateLabs(DEMO_LABS);
   const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
-  const triage = screen(intake.story || intake.main, { age: intake.age });
+  const triage = normaliseTriage(screen(intake.story || intake.main, { age: intake.age }));
   const decided = disposition(intake, triage);
   return {
     id: DEMO_CASE_ID,
