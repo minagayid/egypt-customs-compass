@@ -10,7 +10,7 @@
 // match an existing account that has a password, and a Google sign-in never grants a role the
 // owner appoints.
 import {
-  addMembership, findUserByEmail, findUserByProvider, getKV, getMembership, googleConfig, hasPassword, providerLinksForAccount,
+  addMembership, findUserByEmail, findUserByProvider, getKV, getMembership, googleConfig, hasPassword, providerLinksForAccount, rememberKey,
   linkProvider, normaliseEmail, putUser, randomId, roleFor, SIGNUP_ROLES, signupOpen, tenantOf, validEmail,
 } from './_lib.mjs';
 import { firebaseSignInWithGoogle } from '../../../lib/atlas-production/firebase-provider.mjs';
@@ -90,6 +90,7 @@ export async function signInWithGoogleCredential({ env, tenant, credential, requ
        * link and the id says which identity to join. The credential never travels twice and never
        * waits in the page. */
       const offer = randomId();
+      await rememberKey(env, existing.id, 'linkpending:' + tenant.id + ':' + offer, 'linkpending');
       await getKV(env).put('linkpending:' + tenant.id + ':' + offer, JSON.stringify({
         user_id: existing.id, project_id: projectId,
         subject, google_email: email, created_at: new Date().toISOString(),

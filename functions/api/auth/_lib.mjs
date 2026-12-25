@@ -478,6 +478,30 @@ export async function verifySiteRole(env, tenant, userId, details = {}) {
   return getMembership(env, tenant, userId);
 }
 
+/* --------------------------------------------------- the account's KV keys */
+
+/* One row per KV key that belongs to an account, written where the key is written. This is what
+ * makes a delete a lookup: the alternative is listing the namespace, and a list per prefix per
+ * delete is how KV List operations reached 747 of the 1,000 free daily allowance. A D1 write costs
+ * nothing that is scarce (100,000 a day); a KV list does. */
+export async function rememberKey(env, userId, key, kind) {
+  try {
+    await getAccountsDb(env).prepare(
+      'INSERT INTO account_keys (user_id, key, kind, created_at) VALUES (?,?,?,?) ON CONFLICT(user_id, key) DO NOTHING'
+    ).bind(String(userId), String(key), String(kind), new Date().toISOString()).run();
+  } catch {
+    /* A key that was not indexed is found by the fallback sweep in deleteAccount. Failing a
+       sign-in or an event because the index could not be written would be worse than a slower
+       delete. */
+  }
+}
+
+export async function forgetKey(env, userId, key) {
+  try {
+    await getAccountsDb(env).prepare('DELETE FROM account_keys WHERE user_id = ? AND key = ?').bind(String(userId), String(key)).run();
+  } catch { /* the row is harmless if it stays: the delete tolerates a key that is already gone */ }
+}
+
 /* --------------------------------------------------------- deleting an account */
 
 /* What a deletion removes, in the order it is removed. Everything that names the account goes:
@@ -492,7 +516,7 @@ export async function verifySiteRole(env, tenant, userId, details = {}) {
 export async function deleteAccount(env, userId, tenant) {
   const db = getAccountsDb(env);
   const kv = getKV(env);
-  const removed = { roles: 0, links: 0, sessions: 0, events: 0, resetTokens: 0, pendingLinks: 0, intents: 0 };
+  const removed = { roles: 0, links: 0, sessions: 0, events: 0, resetTokens: 0, pendingLinks: 0, intents: 0, swept: false };
 
   const roles = await db.prepare('SELECT tenant FROM site_roles WHERE user_id = ?').bind(userId).all();
   removed.roles = (roles.results || []).length;
@@ -502,31 +526,47 @@ export async function deleteAccount(env, userId, tenant) {
   await db.prepare('DELETE FROM provider_links WHERE user_id = ?').bind(userId).run();
   await db.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
 
-  const sweep = async (prefix, match) => {
-    let cursor;
-    let count = 0;
-    do {
-      const page = await kv.list({ prefix, cursor });
-      for (const entry of page.keys || []) {
-        const raw = await kv.get(entry.name);
-        if (!raw) continue;
-        let record;
-        try { record = JSON.parse(raw); } catch { continue; }
-        if (!match(record)) continue;
-        await kv.delete(entry.name);
-        count += 1;
-      }
-      cursor = page.list_complete === false ? page.cursor : undefined;
-    } while (cursor);
-    return count;
-  };
+  /* The indexed path: one query, then a delete per key the account owns. No lists at all. */
+  const indexed = await db.prepare('SELECT key, kind FROM account_keys WHERE user_id = ?').bind(userId).all();
+  const rows = indexed.results || [];
+  for (const row of rows) {
+    await kv.delete(row.key);
+    if (row.kind === 'session') removed.sessions += 1;
+    else if (String(row.kind).startsWith('event')) removed.events += 1;
+    else if (row.kind === 'reset') removed.resetTokens += 1;
+    else if (row.kind === 'linkpending') removed.pendingLinks += 1;
+  }
+  await db.prepare('DELETE FROM account_keys WHERE user_id = ?').bind(userId).run();
 
-  removed.sessions = await sweep('session:', (record) => record.user_id === userId);
-  removed.resetTokens = await sweep('accreset:', (record) => record.user_id === userId);
-  removed.pendingLinks = await sweep('linkpending:', (record) => record.user_id === userId);
-  removed.events = await sweep('event:', (record) => record.user_id === userId);
-  /* A Google intent names the site and a nonce, not the account, so it is swept by tenant. */
-  removed.intents = await sweep(`gintent:${tenant}:`, () => true);
+  /* The fallback, for an account created before the index existed: no rows means no record of its
+   * keys, so this one account is swept. It is the only path that lists, it is marked in the result,
+   * and it disappears as the old accounts go. */
+  if (!rows.length) {
+    removed.swept = true;
+    const sweep = async (prefix, match) => {
+      let cursor;
+      let count = 0;
+      do {
+        const page = await kv.list({ prefix, cursor });
+        for (const entry of page.keys || []) {
+          const raw = await kv.get(entry.name);
+          if (!raw) continue;
+          let record;
+          try { record = JSON.parse(raw); } catch { continue; }
+          if (!match(record)) continue;
+          await kv.delete(entry.name);
+          count += 1;
+        }
+        cursor = page.list_complete === false ? page.cursor : undefined;
+      } while (cursor);
+      return count;
+    };
+    removed.sessions = await sweep('session:', (record) => record.user_id === userId);
+    removed.resetTokens = await sweep('accreset:', (record) => record.user_id === userId);
+    removed.pendingLinks = await sweep('linkpending:', (record) => record.user_id === userId);
+    removed.events = await sweep('event:', (record) => record.user_id === userId);
+    removed.intents = await sweep(`gintent:${tenant}:`, () => true);
+  }
 
   return { ...removed, deleted: true };
 }
@@ -551,6 +591,7 @@ export async function issueSession(env, user, tenant) {
     sid, tenant, user_id: user.id, created_at: new Date(now).toISOString(),
     last_seen: new Date(now).toISOString(), revoked_at: null,
   }), { expirationTtl: SESSION_DAYS * 86400 });
+  await rememberKey(env, user.id, sessionKey(tenant, sid), 'session');
   const secret = await sessionSecret(env);
   const payload = b64url(new TextEncoder().encode(JSON.stringify({
     sid, tenant, sub: user.id, ep: Number(user.epoch || 0), exp: now + SESSION_DAYS * 86400000,
@@ -666,6 +707,7 @@ export async function recordEvent(env, tenant, user, kind) {
   const id = randomId();
   const event = { tenant, kind, user_id: user.id, org: user.org || '', at };
   await getKV(env).put(eventKey(tenant, at, id), JSON.stringify(event), { expirationTtl: 400 * 86400 });
+  await rememberKey(env, user.id, eventKey(tenant, at, id), `event:${kind}`);
   return event;
 }
 
@@ -673,22 +715,22 @@ export async function recordEvent(env, tenant, user, kind) {
  * to count on the four single-role sites - being signed in is being in - so the people are counted
  * as the distinct accounts in that site's own usage events, which already carry the account. */
 export async function tenantCounts(env, tenant) {
-  const kv = getKV(env);
-  const counts = { members: 0, events: {} };
-  const people = new Set();
-  let cursor;
-  do {
-    const page = await kv.list({ prefix: `event:${tenant}:`, cursor });
-    for (const entry of page.keys || []) {
-      const raw = await kv.get(entry.name);
-      if (!raw) continue;
-      const event = JSON.parse(raw);
-      if (event.user_id) people.add(event.user_id);
-      counts.events[event.kind] = (counts.events[event.kind] || 0) + 1;
-    }
-    cursor = page.list_complete === false ? page.cursor : null;
-  } while (cursor);
-  counts.members = people.size;
+  /* Counted from the index, not from the namespace: a list per call is what the free plan cannot
+   * afford, and the rows are already there because every event writes one. The row's kind carries
+   * the event's kind after a colon, so one query answers both halves of the question. */
+  const db = getAccountsDb(env);
+  const like = `event:${tenant}:%`;
+  const people = await db.prepare(
+    "SELECT COUNT(DISTINCT user_id) AS n FROM account_keys WHERE kind LIKE 'event%' AND key LIKE ?"
+  ).bind(like).first();
+  const kinds = await db.prepare(
+    "SELECT kind, COUNT(*) AS n FROM account_keys WHERE kind LIKE 'event%' AND key LIKE ? GROUP BY kind"
+  ).bind(like).all();
+  const counts = { members: Number((people && people.n) || 0), events: {} };
+  for (const row of kinds.results || []) {
+    const name = String(row.kind).split(':')[1] || 'event';
+    counts.events[name] = Number(row.n || 0);
+  }
   return counts;
 }
 
@@ -739,6 +781,7 @@ export async function issueAccountReset(env, { email, reason, issuedBy, now = Da
     used_at: null,
   };
   await kv.put(resetKey(hash), JSON.stringify(record), { expirationTtl: Math.floor(RESET_TTL_MS / 1000) });
+  await rememberKey(env, id, resetKey(hash), 'reset');
   await kv.put(`audit:${new Date(now).toISOString()}:reset.issue:${hash.slice(0, 12)}`, JSON.stringify({
     action: 'account.reset.issue', email: address, actor: record.issued_by, reason: record.reason, at: record.issued_at,
   }), { expirationTtl: 400 * 86400 });
@@ -776,17 +819,15 @@ export async function redeemAccountReset(env, { token, password, now = Date.now(
     reset_at: new Date(now).toISOString(),
   };
   await putUser(env, updated);
-  // Any other outstanding link for this account is cancelled.
+  /* Any other outstanding link for this account is cancelled, from the index rather than by
+   * listing the namespace. */
   let cancelled = 0;
-  const page = await kv.list({ prefix: 'accreset:' });
-  for (const entry of page.keys || []) {
-    if (entry.name === resetKey(hash)) continue;
-    const otherRaw = await kv.get(entry.name);
-    if (!otherRaw) continue;
-    try {
-      const other = JSON.parse(otherRaw);
-      if (other.user_id === user.id) { await kv.delete(entry.name); cancelled += 1; }
-    } catch (e) { /* an unreadable record is left for its own TTL */ }
+  const others = await getAccountsDb(env).prepare("SELECT key FROM account_keys WHERE user_id = ? AND kind = 'reset'").bind(user.id).all();
+  for (const row of others.results || []) {
+    if (row.key === resetKey(hash)) continue;
+    await kv.delete(row.key);
+    await forgetKey(env, user.id, row.key);
+    cancelled += 1;
   }
   await kv.put(`audit:${new Date(now).toISOString()}:reset.redeem:${hash.slice(0, 12)}`, JSON.stringify({
     action: 'account.reset.redeem', email: user.email, at: new Date(now).toISOString(),

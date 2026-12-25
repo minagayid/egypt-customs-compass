@@ -111,9 +111,27 @@ sweeps KV for the sessions on every site, the usage events that carry the accoun
 reset tokens and any pending Google link. It returns counts, and the page names what stays: the sites
 and their content, and the per-site counts, which drop by one.
 
-The cost is worth writing down: the KV sweep reads every `session:`, `event:`, `accreset:` and
-`linkpending:` key in the namespace, because KV has no query and the account id is inside the value.
-At pilot size that is a few hundred reads on a path a person takes once.
+The cost is the thing that went wrong, so it is written down with the fix. The first version swept
+the namespace - one KV list per prefix, plus a page per thousand keys - and on 25 Dec KV List
+operations reached 747 of the 1,000 free daily allowance. KV has no query and the account id lives
+inside the value, so a scan was the only way to find an account's keys *before* the index existed.
+
+Now every KV key that belongs to an account has a row in `account_keys` (`user_id, key, kind`),
+written where the key is written: a session, an event, a reset token, a pending Google link. A
+delete is one query and a delete per key. Measured by `tests/atlas-kv-list-budget.test.mjs`:
+
+| Path | KV list calls before | after |
+| --- | --- | --- |
+| Delete one account | 5 (one per prefix, more per 1,000 keys) | 0 |
+| Count a site (`tenantCounts`) | 1 per 1,000 events, every call | 0 |
+| Redeem a reset (cancel other tokens) | 1 per 1,000 reset keys | 0 |
+
+An account created before the index has no rows, so that one account falls back to the sweep and
+the answer says `swept: true`. The fallback disappears as the old accounts do.
+
+What still lists, once per request, is the applications' own data: the HomzDoctor case and image
+listings and the DentaLoop queues. Those are reads a page asks for, not account bookkeeping, and
+they are the next thing to move if the allowance gets close again.
 
 ## Password reset
 

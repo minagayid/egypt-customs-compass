@@ -51,3 +51,18 @@ CREATE TABLE IF NOT EXISTS provider_links (
   linked_at  TEXT NOT NULL,
   PRIMARY KEY (provider, project_id, subject)
 );
+
+-- Every KV key that belongs to an account, so deleting an account is a lookup rather than a scan.
+-- KV has no query and the account id lives inside the value, so without this table a delete has to
+-- list the whole namespace - which is what took KV List operations to 747 of the 1,000 free daily
+-- allowance on 25 Dec. One row per key, written where the key is written, costing a D1 write
+-- (100,000 a day) instead of a KV list.
+CREATE TABLE IF NOT EXISTS account_keys (
+  user_id    TEXT NOT NULL,
+  key        TEXT NOT NULL,
+  kind       TEXT NOT NULL,           -- session, event, reset, linkpending
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, key)
+);
+
+CREATE INDEX IF NOT EXISTS account_keys_by_kind ON account_keys(kind);

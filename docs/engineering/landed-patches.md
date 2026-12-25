@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 8611787 | auth | 697675e4 | /downloads/atlas-kv-list-budget-a0595cde.patch | A delete looks its keys up in D1 instead of listing the whole KV namespace |
 | 7f13fa6 | Patch-Base: | atlas-kv.patch | - | Reduce Atlas KV listings and reserve Homz provider budgets on demand |
 | d29d3a7 | dentaloop | 3deb0bb8 | /downloads/dentaloop-site-assets-stamped.patch-f081ea5b.gz | dentaloop: the site's own assets carry the build token too |
 | 1dfc631 | product | ea57c049 | /downloads/account-select-width.patch-2c0257f9.gz | account: a select cannot widen the form past the viewport |
