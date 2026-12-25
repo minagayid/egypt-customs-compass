@@ -57,7 +57,10 @@ test('the hand-written trees take the chrome words from the generated tables', (
   // in English on every locale. They come from one function now, applied where the copy is written.
   assert.match(BUILD, /def localize_chrome\(/, 'there is no single place that localizes the chrome');
   assert.match(BUILD, /content = localize_chrome\(content, first\)/, 'the project trees bypass it');
-  assert.match(BUILD, /html = localize_chrome\(path\.read_text\(encoding='utf-8'\), code\)/,
+  // The page read may be wrapped by another transform before localize_chrome sees it - the site
+  // assets are stamped on the way in - so this pins the fact that the lab and queue pages go
+  // through localize_chrome, not the exact expression that happens to be there today.
+  assert.match(BUILD, /html = localize_chrome\((?:stamp_site_assets\()?path\.read_text\(encoding='utf-8'\)/,
     'the lab and queue pages bypass it');
   const PAGES = readFileSync(new URL('../scripts/build-atlas-pages.py', import.meta.url), 'utf8');
   assert.match(PAGES, /^LANGUAGE_LABEL = \{/m, 'the switcher word has no table');

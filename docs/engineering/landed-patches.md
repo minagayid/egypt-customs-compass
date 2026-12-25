@@ -31,6 +31,13 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| d29d3a7 | dentaloop | 3deb0bb8 | /downloads/dentaloop-site-assets-stamped.patch-f081ea5b.gz | dentaloop: the site's own assets carry the build token too |
+| 1dfc631 | product | ea57c049 | /downloads/account-select-width.patch-2c0257f9.gz | account: a select cannot widen the form past the viewport |
+| b697b0b | auth | ea1aa070 | /downloads/atlas-roles-desk-per-project-ba94dca2.patch | roles: one table per project, four sides on Customs, and a desk for the role you hold |
+| 71eb7ab | auth | 902e48d1 | /downloads/atlas-account-delete-62f1121c.patch | auth: a signed-in person can delete their own account, and it says what it deletes |
+| e44b64b | product | 5684d29f | /downloads/homz-clinic-door-is-a-signin.patch-65f9ad98.gz | homzdoctor: the clinic door is a sign-in, not an open queue |
+| dc61499 | clinical-pipeline | 4efe8038 | /downloads/0064-homz-demo-copy-guard-d9bd4ec8.patch | homzdoctor: a demonstration cannot show a sentence that assumes a stored case |
+| 231ab75 | clinical-pipeline | a9ecdb1f | /downloads/0063-homz-demo-review-promise-b0a5d390.patch | homzdoctor: a demonstration case is not told a clinician will review it |
 | ccfc555 | guard-proof | deadbeef1234 | no-such.patch | proof: a patch cut from an older tree, removing newer work |
 | 69b2198 | customs-hint-names-the-button | b4eecd3d1d45 | customs-hint-names-the-button.patch-8940def7.gz | customs: the hint names the button that is actually there |
 | 4b84a57 | account-narrow-recut | 90a1681a31a9 | account-narrow-recut.patch-bf092978.gz | accounts: the card fits a 360 px phone, and Google's frame keeps the page's language |
