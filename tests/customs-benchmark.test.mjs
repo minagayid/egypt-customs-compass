@@ -16,13 +16,13 @@ const root = path.resolve(import.meta.dirname, '..');
 
 test('the set is what it says it is: rows with a source, and rejections with a reason', () => {
   const items = loadItems();
-  assert.equal(items.length, 208, 'the pinned set size');
+  assert.equal(items.length, 603, 'the pinned set size');
   for (const item of items) {
     assert.ok(item.source && item.source.startsWith('http'), `row without a source: ${item.text}`);
     assert.match(String(item.code), /^\d{4,6}$/);
   }
   const rejected = JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'benchmark', 'rejected.json'), 'utf8'));
-  assert.equal(rejected.length, 25);
+  assert.equal(rejected.length, 167);
   for (const row of rejected) assert.ok(row.reason && row.reason.length > 8, 'every rejection carries a reason');
   const overlap = new Set(items.map((i) => i.text)).size;
   assert.equal(overlap, items.length, 'no duplicate rows');
@@ -47,10 +47,15 @@ test('the baseline, as measured on 21 December 2026 with the served pipeline', a
     // words). On the whole 208 the chapter number rises three to seven points and the exact
     // number two to six; on the held-out 70 the exact number moves only for EG, 17% to 20%,
     // which is the number that counts and the reason the batches stopped there.
-    EG: [44, 29, 92, 45, 36, 28],
-    AU: [40, 19, 111, 49, 33, 25],
-    GB: [32, 17, 119, 75, 44, 27],
-    CA: [31, 11, 134, 77, 42, 34],
+    // 25 December, third change: the set grew from 208 supplier titles to 603, every new row
+    // read against the published heading and 142 candidate pages rejected with reasons (26% of
+    // them printed a code that contradicts their own title). The whole-set tallies below are the
+    // new ruler, and the held-out half is 300 rows instead of 70. Nothing in the classifier
+    // changed in this commit: the numbers moved because the set they are measured on grew.
+    EG: [157, 108, 254, 153, 43, 30],
+    AU: [94, 44, 331, 191, 39, 28],
+    GB: [83, 49, 336, 226, 46, 30],
+    CA: [66, 27, 390, 246, 45, 36],
   };
   for (const [market, [single, singleRight, candidates, candidatesRight, presentPct, exactPct]] of Object.entries(expected)) {
     const t = result[market];

@@ -173,5 +173,999 @@
   "source": "https://jinlongnew.en.made-in-china.com/product/MpRUfzPATlVr/China-Jinlong-Production-Line-PVC-Tarpaulin-Manufacturing-for-37-Years.html",
   "index": 226,
   "reason": "item is a production line; the label is the fabric it makes"
+ },
+ {
+  "text": "98% Cotton 2% Spandex Twill SD 250GSM",
+  "code": "5513210010",
+  "source": "https://junxiangtextile.en.made-in-china.com/product/AFyGiDlKlCch/China-98-Cotton-2-Spandex-Twill-SD-250GSM.html",
+  "index": 25,
+  "reason": "5513 covers woven synthetic staple fabrics; a 98% cotton cloth is not one"
+ },
+ {
+  "text": "High Density Manufactory Yarn Dyed Shirt Cotton Fabric",
+  "code": "5513210010",
+  "source": "https://junxiangtextile.en.made-in-china.com/product/ZFvAShNOKMVP/China-High-Density-Manufactory-Yarn-Dyed-Shirt-Cotton-Fabric.html",
+  "index": 26,
+  "reason": "5513 covers synthetic staple fabrics; the title says cotton and the heading does not"
+ },
+ {
+  "text": "100%Cotton Shirting Fabric 40X40133X72",
+  "code": "5210191010",
+  "source": "https://junxiangtextile.en.made-in-china.com/product/bwKfDrIxCMUX/China-100-Cotton-Shirting-Fabric-40X40133X72.html",
+  "index": 27,
+  "reason": "5210 is cotton under 85% mixed with man-made fibres; 100% cotton is 5208"
+ },
+ {
+  "text": "600X1200 Grey Matt Marble Glazed Porcelain Ceramic Floor Tiles Bathroom Ceramic Tile",
+  "code": "6907219000",
+  "source": "https://kewentmic.en.made-in-china.com/product/FGVUbxNrHgku/China-600X1200-Grey-Matt-Marble-Glazed-Porcelain-Ceramic-Floor-Tiles-Bathroom-Ceramic-Tile.html",
+  "index": 28,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Algodon Tela Fabric in Cheap Price",
+  "code": "5513110011",
+  "source": "https://konvier.en.made-in-china.com/product/xbkmRqPOYeYg/China-Algodon-Tela-Fabric-in-Cheap-Price.html",
+  "index": 29,
+  "reason": "title too vague to read against any heading"
+ },
+ {
+  "text": "LED Light Panel 72W 1200X600mm",
+  "code": "9405409000",
+  "source": "https://shengfeng.en.made-in-china.com/product/LXzQvOYVYGrP/China-LED-Light-Panel-72W-1200X600mm.html",
+  "index": 30,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Daylight 5000k 6500k 600X1200 LED Panel Light 2X4 72W",
+  "code": "94054090",
+  "source": "https://szvictory.en.made-in-china.com/product/CeSQIzbDrZcr/China-Daylight-5000k-6500k-600X1200-LED-Panel-Light-2X4-72W.html",
+  "index": 31,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "HDPE Plastic Milk Jugs Food Grade Bottle Packaging for Juice Yogurt Syrup Bottle 2L Custom Color Wholesale",
+  "code": "3923300000",
+  "source": "https://zhenghaoplastic.en.made-in-china.com/product/DxRpozvrXwkX/China-HDPE-Plastic-Milk-Jugs-Food-Grade-Bottle-Packaging-for-Juice-Yogurt-Syrup-Bottle-2L-Custom-Color-Wholesale.html",
+  "index": 32,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Hydraulic Cylinder for Combine, Miller, Crane, Road Roller, Grader, Special Truck and Engineering Drilling and Pile Driving Machinery",
+  "code": "840122100",
+  "source": "https://rui-lan.en.made-in-china.com/product/bdOtZeWVQrYj/China-Hydraulic-Cylinder-for-Combine-Miller-Crane-Road-Roller-Grader-Special-Truck-and-Engineering-Drilling-and-Pile-Driving-Machinery.html",
+  "index": 33,
+  "reason": "printed 8401 is nuclear reactors; a hydraulic cylinder is not"
+ },
+ {
+  "text": "Qingdao Ruilan Custom Make Tractor Hydraulic Cylinder for 5D Cinema",
+  "code": "840122190",
+  "source": "https://rui-lan.en.made-in-china.com/product/oZOTFUsMpgrd/China-Qingdao-Ruilan-Custom-Make-Tractor-Hydraulic-Cylinder-for-5D-Cinema.html",
+  "index": 34,
+  "reason": "printed 8401 is nuclear reactors; a hydraulic cylinder is not"
+ },
+ {
+  "text": "HS Code ASME SA 210 Gr. A1 A106 Seamless Carbon Steel Pipe",
+  "code": "7304112000",
+  "source": "https://tjststeel.en.made-in-china.com/product/uXbmctjCHlUn/China-HS-Code-ASME-SA-210-Gr-A1-A106-Seamless-Carbon-Steel-Pipe.html",
+  "index": 35,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Factory Direct 18.5-Inch Plastic Tennis Racket Unisex Outdoor Sports Equipment for Kids Sport Toys",
+  "code": "9503008900",
+  "source": "https://hengjuntoys.en.made-in-china.com/product/hUBpaxRbsGkK/China-Factory-Direct-18-5-Inch-Plastic-Tennis-Racket-Unisex-Outdoor-Sports-Equipment-for-Kids-Sport-Toys.html",
+  "index": 36,
+  "reason": "a tennis racket is 9506, not a toy of 9503"
+ },
+ {
+  "text": "4oz/8oz/10oz/12oz/16oz/32oz Airtight Mini Honey Jam Preserve Glass Jar",
+  "code": "7010902000",
+  "source": "https://jianhaiglassbottle.en.made-in-china.com/product/tZTfAdOPZqUB/China-4oz-8oz-10oz-12oz-16oz-32oz-Airtight-Mini-Honey-Jam-Preserve-Glass-Jar.html",
+  "index": 37,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Chaozhou Factory Siphonic Flushing Bathroom Soft Close Ceramic Eco One Piece Toilet",
+  "code": "6910100000",
+  "source": "https://palace.en.made-in-china.com/product/LSKmIewoSCpv/China-Chaozhou-Factory-Siphonic-Flushing-Bathroom-Soft-Close-Ceramic-Eco-One-Piece-Toilet.html",
+  "index": 38,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Wholesale Fancy Sanitary Ware High Quality One Piece Toilets",
+  "code": "6910100000",
+  "source": "https://palace.en.made-in-china.com/product/QNjmYioMCWkl/China-Wholesale-Fancy-Sanitary-Ware-High-Quality-One-Piece-Toilets.html",
+  "index": 39,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Wholesale Golf Shirts T Shirts Reflective Polo Shirt",
+  "code": "6106100090",
+  "source": "https://sheasunhouse.en.made-in-china.com/product/CdsaFzPKpOfo/China-Wholesale-Golf-Shirts-T-Shirts-Reflective-Polo-Shirt.html",
+  "index": 40,
+  "reason": "6106 is women's knitted blouses; the title does not say whose garment"
+ },
+ {
+  "text": "Wholesale Long Tail T Shirts Poly Tshirts Customized Polo T Shirts",
+  "code": "6106100090",
+  "source": "https://sheasunhouse.en.made-in-china.com/product/eghRwdbVrQWI/China-Wholesale-Long-Tail-T-Shirts-Poly-Tshirts-Customized-Polo-T-Shirts.html",
+  "index": 41,
+  "reason": "6106 is women's knitted blouses; the title does not say whose garment"
+ },
+ {
+  "text": "High-Quality Carbon Steel Pipe for Oil and Gas Transport",
+  "code": "73041920",
+  "source": "https://tianjintaihang.en.made-in-china.com/product/oQVrAZxvaiUW/China-High-Quality-Carbon-Steel-Pipe-for-Oil-and-Gas-Transport.html",
+  "index": 42,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "China Manufactures Design Your Own Logo Cotton Men Custom Print T-Shirts (P189)",
+  "code": "610333009",
+  "source": "https://xinxingarments.en.made-in-china.com/product/VsWmoYrPOghJ/China-China-Manufactures-Design-Your-Own-Logo-Cotton-Men-Custom-Print-T-Shirts-P189-.html",
+  "index": 43,
+  "reason": "title truncated; 6103 is knitted suits and jackets, not the cotton shirt named"
+ },
+ {
+  "text": "Factory Directly Price Cooling Only 50Hz 1 Ton Split Type Aircon Inverter AC",
+  "code": "8415102200",
+  "source": "https://airconditioners.en.made-in-china.com/product/sAzrbhWjfUky/China-Factory-Directly-Price-Cooling-Only-50Hz-1-Ton-Split-Type-Aircon-Inverter-AC.html",
+  "index": 44,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Educational Toys Interlocking Plastic Math Linking Cubes",
+  "code": "3926400000",
+  "source": "https://htttoys.en.made-in-china.com/product/CFbAZdWOUdUS/China-Educational-Toys-Interlocking-Plastic-Math-Linking-Cubes.html",
+  "index": 45,
+  "reason": "3926.40 is ornamental articles of plastics; building blocks are 9503"
+ },
+ {
+  "text": "Link Cubes Linking Cubes Plastic Building Blocks Gifts for Children Learning and Educational Toys",
+  "code": "3926400000",
+  "source": "https://htttoys.en.made-in-china.com/product/DQYRsbKoLCcv/China-Link-Cubes-Linking-Cubes-Plastic-Building-Blocks-Gifts-for-Children-Learning-and-Educational-Toys.html",
+  "index": 46,
+  "reason": "3926.40 is ornamental articles of plastics; building blocks are 9503"
+ },
+ {
+  "text": "Wholesale Colorful Plastic Nut Bolt Building Blocks Intellectual Educational Toys for Children",
+  "code": "3926400000",
+  "source": "https://htttoys.en.made-in-china.com/product/YEUrRdpbjxpt/China-Wholesale-Colorful-Plastic-Nut-Bolt-Building-Blocks-Intellectual-Educational-Toys-for-Children.html",
+  "index": 47,
+  "reason": "3926.40 is ornamental articles of plastics; building blocks are 9503"
+ },
+ {
+  "text": "Iclimaair 12000 BTU WiFi-Enabled Split Inverter AC Unit",
+  "code": "84151022",
+  "source": "https://iclima.en.made-in-china.com/product/YFrGWNvdwsTZ/China-Iclimaair-12000-BTU-WiFi-Enabled-Split-Inverter-AC-Unit.html",
+  "index": 48,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Bifacial Trina Solar Panel Dual Glass Module 400W 410W 420W 430W 440W 450W",
+  "code": "8541430000",
+  "source": "https://sunrangepv.en.made-in-china.com/product/qfgrzmQdJjcL/China-Bifacial-Trina-Solar-Panel-Dual-Glass-Module-400W-410W-420W-430W-440W-450W.html",
+  "index": 49,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "11r22.5 GF766 All Steel Truck and Bus Tyres for Long Haul Low Rolling Resistance Long Mileage",
+  "code": "4011200090",
+  "source": "https://tianjityre.en.made-in-china.com/product/HEqphvgygDRr/China-11r22-5-GF766-All-Steel-Truck-and-Bus-Tyres-for-Long-Haul-Low-Rolling-Resistance-Long-Mileage.html",
+  "index": 50,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Gft Rider Brand 315/80r22.5 GF726 All Steel Truck and Bus TBR Tyres",
+  "code": "4011200099",
+  "source": "https://tianjityre.en.made-in-china.com/product/QEKrphnVRDUW/China-Gft-Rider-Brand-315-80r22-5-GF726-All-Steel-Truck-and-Bus-TBR-Tyres.html",
+  "index": 51,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Full Black 182mm Solar Panel 400W 410W 420W Rooftop Home Solar Energy Panel Price",
+  "code": "8541430000",
+  "source": "https://www.made-in-china.com/product/Full-Black-182mm-Solar-Panel-400W-410W-420W-Rooftop-Home-Solar-Energy-Panel-Price-YxfUIkCjvTpl.html",
+  "index": 52,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Wholesale 25ml",
+  "code": "701090",
+  "source": "https://xzselead.en.made-in-china.com/product/hAKRbvUPAZWH/China-Wholesale-25ml-1000ml-Empty-Round-Airtight-Hermetic-Pickle-Canned-Jam-Food-Glass-Container-Storage-Jar-with-Metal-Lid.html",
+  "index": 53,
+  "reason": "title truncated to a volume, unreadable against any heading"
+ },
+ {
+  "text": "Yh-DC08 Solid Wood Home Dining Table Restaurant Furniture Rubber Wooden Bistro Dining Chair",
+  "code": "9401690090",
+  "source": "https://yiyuanindustrial.en.made-in-china.com/product/dArpqPUJTxkf/China-Yh-DC08-Solid-Wood-Home-Dining-Table-Restaurant-Furniture-Rubber-Wooden-Bistro-Dining-Chair.html",
+  "index": 54,
+  "reason": "9401 is seats; a dining table is 9403"
+ },
+ {
+  "text": "Ball Pen Ballpoint Pen Ball Point Pen Ball Pen Making Machine Panda Ball Pen",
+  "code": "960810000",
+  "source": "https://baylesspaper.en.made-in-china.com/product/ymrUBLuMOVpa/China-Ball-Pen-Ballpoint-Pen-Ball-Point-Pen-Ball-Pen-Making-Machine-Panda-Ball-Pen.html",
+  "index": 55,
+  "reason": "printed code 960810000 is not a heading or subheading length"
+ },
+ {
+  "text": "OEM Custom Student Trolley School Backpack with Wheels for Girls",
+  "code": "420212900",
+  "source": "https://heanoobag.en.made-in-china.com/product/qvlmQoPECCVO/China-OEM-Custom-Student-Trolley-School-Backpack-with-Wheels-for-Girls.html",
+  "index": 56,
+  "reason": "printed code 420212900 is not a heading or subheading length"
+ },
+ {
+  "text": "High Quality 120kw/150kVA Dongfeng Cummins Diesel Generator Set",
+  "code": "8502120000",
+  "source": "https://hetopower.en.made-in-china.com/product/DXBQmpbAVUrH/China-High-Quality-120kw-150kVA-Dongfeng-Cummins-Diesel-Generator-Set.html",
+  "index": 57,
+  "reason": "8502.12 is diesel sets up to 75 kVA; these titles state 90-1000 kW, or state no capacity at all"
+ },
+ {
+  "text": "Cummins 100kw 200kw 300kw Diesel Generator Set with Factory Price and Soundproof Design",
+  "code": "8502120000",
+  "source": "https://js-jianghao.en.made-in-china.com/product/MprUBoRECvWd/China-Cummins-100kw-200kw-300kw-Diesel-Generator-Set-with-Factory-Price-and-Soundproof-Design.html",
+  "index": 58,
+  "reason": "8502.12 is diesel sets up to 75 kVA; these titles state 90-1000 kW, or state no capacity at all"
+ },
+ {
+  "text": "Soundproof Silent 90kw 100kw 200kw Weichai Diesel Generator Set with ATS Certified CE for Europe",
+  "code": "8502120000",
+  "source": "https://js-jianghao.en.made-in-china.com/product/qpkRVOjvlMha/China-Soundproof-Silent-90kw-100kw-200kw-Weichai-Diesel-Generator-Set-with-ATS-Certified-CE-for-Europe.html",
+  "index": 59,
+  "reason": "8502.12 is diesel sets up to 75 kVA; these titles state 90-1000 kW, or state no capacity at all"
+ },
+ {
+  "text": "A Grade Customized 18650 2s3p 7.4V 7500mAh Lithium-Ion Battery Pack Rechargeable Lithium Battery with PCM Wire Connector RoHS Ce UL Factory Price",
+  "code": "8507600090",
+  "source": "https://micapower.en.made-in-china.com/product/vZqEFKOVcUhN/China-A-Grade-Customized-18650-2s3p-7-4V-7500mAh-Lithium-Ion-Battery-Pack-Rechargeable-Lithium-Battery-with-PCM-Wire-Connector-RoHS-Ce-UL-Factory-Price.html",
+  "index": 60,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "",
+  "code": "4202129000",
+  "source": "https://qzhenghui.en.made-in-china.com/product/oCGxFOUjlpWq/China-New-Design-Bag-One-Strap-Backpack-for-School-Best-Quality-School-Bags.html",
+  "index": 61,
+  "reason": "title empty; nothing to read against a heading"
+ },
+ {
+  "text": "Weifang High Quality Silent Diesel Generator Set",
+  "code": "8502120000",
+  "source": "https://sdflames.en.made-in-china.com/product/RvgJuCFOlcYj/China-Weifang-High-Quality-Silent-Diesel-Generator-Set.html",
+  "index": 62,
+  "reason": "8502.12 is diesel sets up to 75 kVA; these titles state 90-1000 kW, or state no capacity at all"
+ },
+ {
+  "text": "OEM Office Supply Hot Selling Portable Massage Ball Point Pen",
+  "code": "9608100000",
+  "source": "https://sunway.en.made-in-china.com/product/FrRpdKQcEkWe/China-OEM-Office-Supply-Hot-Selling-Portable-Massage-Ball-Point-Pen.html",
+  "index": 63,
+  "reason": "a massage ball is not a pen of 9608.10"
+ },
+ {
+  "text": "Car Spare Part D1338 OE Ay040ns132 Sp1451car Ceramic Spare Parts Automobile Brake System Front Brake Pads for Nissan",
+  "code": "8708301000",
+  "source": "https://taihuabrakes.en.made-in-china.com/product/pZAtgrLvasGH/China-Car-Spare-Part-D1338-OE-Ay040ns132-Sp1451car-Ceramic-Spare-Parts-Automobile-Brake-System-Front-Brake-Pads-for-Nissan.html",
+  "index": 64,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Silent Type Prime Power 150kVA 120kw Diesel Generator Set",
+  "code": "8502120000",
+  "source": "https://vigkoopower.en.made-in-china.com/product/kwfGZrhOkPcC/China-Silent-Type-Prime-Power-150kVA-120kw-Diesel-Generator-Set.html",
+  "index": 65,
+  "reason": "8502.12 is diesel sets up to 75 kVA; these titles state 90-1000 kW, or state no capacity at all"
+ },
+ {
+  "text": "100 1000kw Container Type Silent Industrial Diesel Generator Set",
+  "code": "8502120000",
+  "source": "https://www.made-in-china.com/product/100-1000kw-Container-Type-Silent-Industrial-Diesel-Generator-Set-saORBLqrlZUv.html",
+  "index": 66,
+  "reason": "8502.12 is diesel sets up to 75 kVA; these titles state 90-1000 kW, or state no capacity at all"
+ },
+ {
+  "text": "6313 SKF Rolling Bearing Deep Groove Ball Bearing (6319 6321 6325 6326 6327 6328)",
+  "code": "8482102000",
+  "source": "https://www.made-in-china.com/product/6313-SKF-Rolling-Bearing-Deep-Groove-Ball-Bearing-6319-6321-6325-6326-6327-6328-RSCntEJBRGrl.html",
+  "index": 67,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Diesel Engine Generator Set for Three Phase Electric Power Generation",
+  "code": "8502120000",
+  "source": "https://www.made-in-china.com/product/Diesel-Engine-Generator-Set-for-Three-Phase-Electric-Power-Generation-XrbpQYqJuxRM.html",
+  "index": 68,
+  "reason": "8502.12 is diesel sets up to 75 kVA; these titles state 90-1000 kW, or state no capacity at all"
+ },
+ {
+  "text": "Diesel Generator",
+  "code": "8502120000",
+  "source": "https://www.made-in-china.com/product/Diesel-Generator-eTqRrMaYTxWn.html",
+  "index": 69,
+  "reason": "8502.12 is diesel sets up to 75 kVA; these titles state 90-1000 kW, or state no capacity at all"
+ },
+ {
+  "text": "High-Performance Deep Groove Ball Bearings for Machinery Parts",
+  "code": "8482102000",
+  "source": "https://www.made-in-china.com/product/High-Performance-Deep-Groove-Ball-Bearings-for-Machinery-Parts-hftpCDAOguRX.html",
+  "index": 70,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Jumbo Pen",
+  "code": "96081000",
+  "source": "https://www.made-in-china.com/product/Jumbo-Pen-AqBniDSdMyWK.html",
+  "index": 71,
+  "reason": "title too vague to read against 9608.10"
+ },
+ {
+  "text": "OEM Standard Car Brake Pad for Aftermarket",
+  "code": "8708309990",
+  "source": "https://www.made-in-china.com/product/OEM-Standard-Car-Brake-Pad-for-Aftermarket-uULYmwZdCqkx.html",
+  "index": 72,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Energy Storage Rechargeable Battery Pack 22.2V 21ah 50ah 100ah /Golf Cart Lithium Portable Battery Pack UPS Battery Smart Robot Battery",
+  "code": "8507600090",
+  "source": "https://youliyuanbattery.en.made-in-china.com/product/FOptgJPURYan/China-Energy-Storage-Rechargeable-Battery-Pack-22-2V-21ah-50ah-100ah-Golf-Cart-Lithium-Portable-Battery-Pack-UPS-Battery-Smart-Robot-Battery.html",
+  "index": 73,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Wholesale 500ml 1000ml Plastic Shampoo Conditioner Bottle Packaging for Body Wash",
+  "code": "3923300000",
+  "source": "https://yuenyip.en.made-in-china.com/product/KfRYtuaHRlrV/China-Wholesale-500ml-1000ml-Plastic-Shampoo-Conditioner-Bottle-Packaging-for-Body-Wash.html",
+  "index": 74,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Wholesale Empty PETG Bottle 350ml Shampoo Pump Packaging Bottle",
+  "code": "3923300000",
+  "source": "https://yuenyip.en.made-in-china.com/product/KtGpgshEsSRr/China-Wholesale-Empty-PETG-Bottle-350ml-Shampoo-Pump-Packaging-Bottle.html",
+  "index": 75,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "IEC 60502 Cu XLPE/PVC Insulated Swa PVC/PE Sheath Power Cable",
+  "code": "8544492100",
+  "source": "https://zzhongdacable.en.made-in-china.com/product/PsyJArCHXUcb/China-IEC-60502-Cu-XLPE-PVC-Insulated-Swa-PVC-PE-Sheath-Power-Cable.html",
+  "index": 76,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Flexible Electric Wire Cable HS Code 85444",
+  "code": "85444",
+  "source": "https://zzjinshui.en.made-in-china.com/product/MbpQHeBvZUlh/China-Flexible-Electric-Wire-Cable-HS-Code-85444.html",
+  "index": 77,
+  "reason": "printed code 85444 is not a heading or subheading length"
+ },
+ {
+  "text": "Cheap Adjustable Base Height Desk Hardware Control Box Reception Sit to Stand up Table",
+  "code": "94019090",
+  "source": "https://comfortfurniture.en.made-in-china.com/product/edUQVbxMHmkh/China-Cheap-Adjustable-Base-Height-Desk-Hardware-Control-Box-Reception-Sit-to-Stand-up-Table.html",
+  "index": 78,
+  "reason": "9401.90 is parts of seats; a desk controller is not"
+ },
+ {
+  "text": "Corrugated Custom Logo Shipping Carton Box Brown Kraft Paper Packaging Box",
+  "code": "4819100000",
+  "source": "https://huangf99.en.made-in-china.com/product/eZvmzrcYhaVk/China-Corrugated-Custom-Logo-Shipping-Carton-Box-Brown-Kraft-Paper-Packaging-Box.html",
+  "index": 79,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Loctek Et225 (IB) Dual Motors Electric Height Adjustable Standing Computer Desk Frame for Home Office",
+  "code": "854370",
+  "source": "https://loctek.en.made-in-china.com/product/bXUmEjRAsZpf/China-Loctek-Et225-IB-Dual-Motors-Electric-Height-Adjustable-Standing-Computer-Desk-Frame-for-Home-Office.html",
+  "index": 80,
+  "reason": "8543.70 is electrical apparatus with an individual function; a height-adjustable desk is furniture of 9403"
+ },
+ {
+  "text": "Loctek Dual Motors 3 Staged Square Leg Height Adjustable Desk Frame with C-Leg",
+  "code": "854370",
+  "source": "https://loctek.en.made-in-china.com/product/bvCmdRaUENrS/China-Loctek-Dual-Motors-3-Staged-Square-Leg-Height-Adjustable-Desk-Frame-with-C-Leg.html",
+  "index": 81,
+  "reason": "8543.70 is electrical apparatus with an individual function; a height-adjustable desk is furniture of 9403"
+ },
+ {
+  "text": "Et223 (IB) Dual Motors 3 Staged Square Leg Height Adjustable Desk Frame",
+  "code": "854370",
+  "source": "https://loctek.en.made-in-china.com/product/eXUnBFaKSwYZ/China-Et223-IB-Dual-Motors-3-Staged-Square-Leg-Height-Adjustable-Desk-Frame.html",
+  "index": 82,
+  "reason": "8543.70 is electrical apparatus with an individual function; a height-adjustable desk is furniture of 9403"
+ },
+ {
+  "text": "Acrylic Emulsion for Water-Based Paint",
+  "code": "3906909090",
+  "source": "https://newsanda.en.made-in-china.com/product/WmNYurqoHepD/China-Acrylic-Emulsion-for-Water-Based-Paint.html",
+  "index": 83,
+  "reason": "3906 is acrylic polymers in primary forms; a finished paint is 3209 or 3210"
+ },
+ {
+  "text": "10 Inch Big/Jambo Blue Water Filter Housing",
+  "code": "84219910",
+  "source": "https://originblue.en.made-in-china.com/product/VXNJpFiPhLYR/China-10-Inch-Big-Jambo-Blue-Water-Filter-Housing.html",
+  "index": 84,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Outdoor Lighting 80W 100W 150W LED Street Light Fob CIF CFR Energy Saving IP66 Chinese Top Manufacture OEM/ODM",
+  "code": "9405410000",
+  "source": "https://phoebus-light.en.made-in-china.com/product/WOlTmVtAFfGa/China-Outdoor-Lighting-80W-100W-150W-LED-Street-Light-Fob-CIF-CFR-Energy-Saving-IP66-Chinese-Top-Manufacture-OEM-ODM.html",
+  "index": 85,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Factory Price 6 Styles Corrugated Shipping Mailer Box, Wholesale Available for Courier Logistics and Gift Shop",
+  "code": "4819100000",
+  "source": "https://rypackaging.en.made-in-china.com/product/urfplzGvODWS/China-Factory-Price-6-Styles-Corrugated-Shipping-Mailer-Box-Wholesale-Available-for-Courier-Logistics-and-Gift-Shop.html",
+  "index": 86,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Swd Plastic Pipe Accessories Pn10 Pn16 PVC Pressure Fittings Price",
+  "code": "3917400000",
+  "source": "https://salvador.en.made-in-china.com/product/MfhRBcpTYNkx/China-Swd-Plastic-Pipe-Accessories-Pn10-Pn16-PVC-Pressure-Fittings-Price.html",
+  "index": 87,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Premium High-Performance Acrylic Resin Latex Paint for Lasting Durability",
+  "code": "3906100000",
+  "source": "https://sanjiapolymer.en.made-in-china.com/product/hmQRecDURgYu/China-Premium-High-Performance-Acrylic-Resin-Latex-Paint-for-Lasting-Durability.html",
+  "index": 88,
+  "reason": "3906 is acrylic polymers in primary forms; a finished paint is 3209 or 3210"
+ },
+ {
+  "text": "Long-Lasting Water-Based Acrylic Emulsion Paint",
+  "code": "3906100000",
+  "source": "https://sanjiapolymer.en.made-in-china.com/product/lmJpZgiruPUH/China-Long-Lasting-Water-Based-Acrylic-Emulsion-Paint.html",
+  "index": 89,
+  "reason": "3906 is acrylic polymers in primary forms; a finished paint is 3209 or 3210"
+ },
+ {
+  "text": "High Quality PVC Sch40 ASTM D2466 Plastic Pipe Fittings with Certificates",
+  "code": "3917400000",
+  "source": "https://tianyan-holding.en.made-in-china.com/product/PBsmpkNwSSrj/China-High-Quality-PVC-Sch40-ASTM-D2466-Plastic-Pipe-Fittings-with-Certificates.html",
+  "index": 90,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Top Rated SS304 316 Stainless Steel Hex Bolt for Industrial Machinery",
+  "code": "73181590",
+  "source": "https://tzfengye.en.made-in-china.com/product/fGgpnbrlREhy/China-Top-Rated-SS304-316-Stainless-Steel-Hex-Bolt-for-Industrial-Machinery.html",
+  "index": 91,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "A2 (304) /A4 (316) Stainless Steel Fasteners",
+  "code": "7318150000",
+  "source": "https://wellbolt.en.made-in-china.com/product/iBpmGalEFIrH/China-A2-304-A4-316-Stainless-Steel-Fasteners.html",
+  "index": 92,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Atlas Type Water Filter Housing for Home Use (NW-BR10B)",
+  "code": "84219910",
+  "source": "https://www.made-in-china.com/product/Atlas-Type-Water-Filter-Housing-for-Home-Use-NW-BR10B-pBGnQhUAsKky.html",
+  "index": 93,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Super Brightness High Class Waterproof 3000-6500K Dob 50W LED Outdoor Road Lamp",
+  "code": "9405429000",
+  "source": "https://www.made-in-china.com/product/Super-Brightness-High-Class-Waterproof-3000-6500K-Dob-50W-LED-Outdoor-Road-Lamp-YOAaLNIrJkpu.html",
+  "index": 94,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Eco-Friendly Waterborne Acrylic Resin Emulsion for Interior and Exterior Wall Paint",
+  "code": "39069090",
+  "source": "https://xzhdxcl.en.made-in-china.com/product/XtzrITRPsoUK/China-Eco-Friendly-Waterborne-Acrylic-Resin-Emulsion-for-Interior-and-Exterior-Wall-Paint.html",
+  "index": 95,
+  "reason": "3906 is acrylic polymers in primary forms; a finished paint is 3209 or 3210"
+ },
+ {
+  "text": "Eco-Friendly Acrylic Emulsion for High Gloss Paint Production",
+  "code": "3906909090",
+  "source": "https://xzhdxcl.en.made-in-china.com/product/hfNpWcryEkUd/China-Eco-Friendly-Acrylic-Emulsion-for-High-Gloss-Paint-Production.html",
+  "index": 96,
+  "reason": "3906 is acrylic polymers in primary forms; a finished paint is 3209 or 3210"
+ },
+ {
+  "text": "Sapphire Glass Waterproof Japan Automatic Movement Business Mechanical Watch",
+  "code": "91021100",
+  "source": "https://zhongshi.en.made-in-china.com/product/XjgmskBySNWQ/China-Sapphire-Glass-Waterproof-Japan-Automatic-Movement-Business-Mechanical-Watch.html",
+  "index": 97,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "New Trend Wood Products Japan Movement Man Analog Watch",
+  "code": "9102110000",
+  "source": "https://zhongshi.en.made-in-china.com/product/YsMnaeAchlVX/China-New-Trend-Wood-Products-Japan-Movement-Man-Analog-Watch.html",
+  "index": 98,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Africa Nigeria Wholesale off-Grid Solar Powered Chest Refrigerator Freezer with Low Price",
+  "code": "8418103000",
+  "source": "https://newlightchina.en.made-in-china.com/product/KXtJLUErYvWy/China-Africa-Nigeria-Wholesale-off-Grid-Solar-Powered-Chest-Refrigerator-Freezer-with-Low-Price.html",
+  "index": 99,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Wholesale Solid Color China Supplier New Born Baby Towel Set",
+  "code": "6302601090",
+  "source": "https://pjtowel.en.made-in-china.com/product/csZayLAvPOhd/China-Wholesale-Solid-Color-China-Supplier-New-Born-Baby-Towel-Set.html",
+  "index": 100,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Double Door Refrigerator Freezer for Home Use with CE CB",
+  "code": "8418103000",
+  "source": "https://qdsmad.en.made-in-china.com/product/AKxQCctHgsWI/China-Double-Door-Refrigerator-Freezer-for-Home-Use-with-CE-CB.html",
+  "index": 101,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "External Handle Electric Digital Control Microwave Oven 20L for Home Use",
+  "code": "8516500000",
+  "source": "https://qdsmad.en.made-in-china.com/product/TBCmeXnVhNpt/China-External-Handle-Electric-Digital-Control-Microwave-Oven-20L-for-Home-Use.html",
+  "index": 102,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "7 9kg Front Loading Fully Automatic Home Clothes Washing Machine Washer",
+  "code": "84501120",
+  "source": "https://qdsmad.en.made-in-china.com/product/ZCKJHgUVAmcj/China-7-9kg-Front-Loading-Fully-Automatic-Home-Clothes-Washing-Machine-Washer.html",
+  "index": 103,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Kitchen Countertop Stand Digital Portable Microwave Oven for Home",
+  "code": "8516500000",
+  "source": "https://qdsmad.en.made-in-china.com/product/eXJxIBavbKRW/China-Kitchen-Countertop-Stand-Digital-Portable-Microwave-Oven-for-Home.html",
+  "index": 104,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Compressed Towel (SZDR-CT-001)",
+  "code": "63026010",
+  "source": "https://szdingrun.en.made-in-china.com/product/FKTEmvJoJGhI/China-Compressed-Towel-SZDR-CT-001-.html",
+  "index": 105,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "7kg New Design Touch Front Loading Washing Machine",
+  "code": "84501120",
+  "source": "https://szsiciliya.en.made-in-china.com/product/KrtRADPuvNVT/China-7kg-New-Design-Touch-Front-Loading-Washing-Machine.html",
+  "index": 106,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Custom Design Paper Cover Notebook with Logo School Student Exercise Book Spiral Notepad",
+  "code": "48202000",
+  "source": "https://vitalityfactory.en.made-in-china.com/product/kYdRiVOuEyWm/China-Custom-Design-Paper-Cover-Notebook-with-Logo-School-Student-Exercise-Book-Spiral-Notepad.html",
+  "index": 107,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Rice Milling Machine Plant with Automatic Dehusking and Polishing Machine Function",
+  "code": "8437800000",
+  "source": "https://www.made-in-china.com/product/Rice-Milling-Machine-Plant-with-Automatic-Dehusking-and-Polishing-Machine-Function-qZitEljUCFTH.html",
+  "index": 108,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Korean School Stationery Customised Hard Cover Notebooks School Exercise Books",
+  "code": "4820200",
+  "source": "https://yixuanprint.en.made-in-china.com/product/HjoJWiLZnmhM/China-Korean-School-Stationery-Customised-Hard-Cover-Notebooks-School-Exercise-Books.html",
+  "index": 109,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Combined Rice Milling Machine Rice Processing Machine Price",
+  "code": "8437800000",
+  "source": "https://yubei-machinery.en.made-in-china.com/product/xwgayIrGRpRn/China-Combined-Rice-Milling-Machine-Rice-Processing-Machine-Price.html",
+  "index": 110,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Plastic Molding for Chair Seat",
+  "code": "8480410010",
+  "source": "https://darrow.en.made-in-china.com/product/yenxbVwLrCpv/China-Plastic-Molding-for-Chair-Seat.html",
+  "index": 111,
+  "reason": "8480.71 is an injection mould; a moulded chair seat is a moulded part, not a mould"
+ },
+ {
+  "text": "Light Luxury Modern Style Italian Design Natural Marble Top Coffee Table",
+  "code": "9403990000",
+  "source": "https://hdfurniture.en.made-in-china.com/product/nmaRSNCHgIki/China-Light-Luxury-Modern-Style-Italian-Design-Natural-Marble-Top-Coffee-Table.html",
+  "index": 112,
+  "reason": "title truncated before the object; cannot read it against 9403.99"
+ },
+ {
+  "text": "Economy Baby Diapers for Global Retailers and Distributors",
+  "code": "9619001100",
+  "source": "https://hongfutai.en.made-in-china.com/product/troURDxchZWF/China-Economy-Baby-Diapers-for-Global-Retailers-and-Distributors.html",
+  "index": 113,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "3t Electric Forklift with American Inverter Controller",
+  "code": "8427109000",
+  "source": "https://hyderlift.en.made-in-china.com/product/wBMEJzWFfIUy/China-3t-Electric-Forklift-with-American-Inverter-Controller.html",
+  "index": 114,
+  "reason": "8427.20 is other works trucks; an electric forklift is 8427.10"
+ },
+ {
+  "text": "Four Wheels Electric Forklift Lithium 3t 3000kgs Triplex 4.5m with Solid Tire",
+  "code": "84271090",
+  "source": "https://hyderlift.en.made-in-china.com/product/ydrtSUXoELfe/China-Four-Wheels-Electric-Forklift-Lithium-3t-3000kgs-Triplex-4-5m-with-Solid-Tire.html",
+  "index": 115,
+  "reason": "8427.20 is other works trucks; an electric forklift is 8427.10"
+ },
+ {
+  "text": "Hangcha Xe Series 3t Electric Lithium Forklift for Efficient Lifting",
+  "code": "8427109000",
+  "source": "https://hzhcec.en.made-in-china.com/product/yUVRjTZcruWb/China-Hangcha-Xe-Series-3t-Electric-Lithium-Forklift-for-Efficient-Lifting.html",
+  "index": 116,
+  "reason": "8427.20 is other works trucks; an electric forklift is 8427.10"
+ },
+ {
+  "text": "Deluxe Aluminium Extrusions for Transport Machinery",
+  "code": "7604210000",
+  "source": "https://learaluprofile.en.made-in-china.com/product/HUlRpDobbghC/China-Deluxe-Aluminium-Extrusions-for-Transport-Machinery.html",
+  "index": 117,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Customized 6061 6063 T6 Anodized Industrial Aluminum Profiles Extruded Aluminum",
+  "code": "7604210000",
+  "source": "https://mat-al.en.made-in-china.com/product/tBPnDwZOSXRC/China-Customized-6061-6063-T6-Anodized-Industrial-Aluminum-Profiles-Extruded-Aluminum.html",
+  "index": 118,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Versatile Electric Forklift: 1 to 3 Tons Capacity Options",
+  "code": "8427209000",
+  "source": "https://mingyangmachines.en.made-in-china.com/product/oxhpgISybNUt/China-High-Quality-Electric-Forklift-1ton-2-Tons-3-Tons-2000-Pounds-2500-Pounds-Battery-Warehouse-Container-Elevator-Electric-Forklift.html",
+  "index": 119,
+  "reason": "8427.20 is other works trucks; an electric forklift is 8427.10"
+ },
+ {
+  "text": "Super White Double Loading Polished porcelain Ceramic Floor Tile",
+  "code": "69079000",
+  "source": "https://misuceramics.en.made-in-china.com/product/mSxJYCnPqZcp/China-Super-White-Double-Loading-Polished-porcelain-Ceramic-Floor-Tile.html",
+  "index": 120,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "OEM Household Toliet Soap Bath Soap 200g",
+  "code": "3401191000",
+  "source": "https://nanatrading.en.made-in-china.com/product/PKZQyfBEHSRJ/China-OEM-Household-Toliet-Soap-Bath-Soap-200g.html",
+  "index": 121,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Coffee Table (ADINA)",
+  "code": "9403900090",
+  "source": "https://nanjingsiyan.en.made-in-china.com/product/NMzneCmEnKcB/China-Coffee-Table-ADINA-.html",
+  "index": 122,
+  "reason": "9403.90 is parts of furniture; a coffee table is 9403.60"
+ },
+ {
+  "text": "New Popular 200L 240L 300L Roof Mounted Flat Panel Solar Water Heater",
+  "code": "8419191000",
+  "source": "https://qiruisunny.en.made-in-china.com/product/zTXrSIuKCjWG/China-New-Popular-200L-240L-300L-Roof-Mounted-Flat-Panel-Solar-Water-Heater.html",
+  "index": 123,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Small 3ton 3000kg 3t Electric Battery Forklift Trucks Fork Lift Factory Price, Electric Litfting equipment",
+  "code": "8427109000",
+  "source": "https://rumlift.en.made-in-china.com/product/mOkAXeDvEdRr/China-Small-3ton-3000kg-3t-Electric-Battery-Forklift-Trucks-Fork-Lift-Factory-Price-Electric-Litfting-equipment.html",
+  "index": 124,
+  "reason": "8427.20 is other works trucks; an electric forklift is 8427.10"
+ },
+ {
+  "text": "Energy Saving Electric Direct Driven Screw Air Compressors Made in China",
+  "code": "8414809090",
+  "source": "https://shdenair.en.made-in-china.com/product/MOLGTorxbXcb/China-Energy-Saving-Electric-Direct-Driven-Screw-Air-Compressors-Made-in-China.html",
+  "index": 125,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Screw Air Compressor (SCR 50PM) Energy Savings of 40% IP65 Permanent Motor High Efficiency Airend",
+  "code": "8414809090",
+  "source": "https://shscrew.en.made-in-china.com/product/pyLQutkCHcWl/China-Screw-Air-Compressor-SCR-50PM-Energy-Savings-of-40-IP65-Permanent-Motor-High-Efficiency-Airend.html",
+  "index": 126,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Easy Installation Solar Water Heater From Solar Master",
+  "code": "8419191000",
+  "source": "https://solarmastertech.en.made-in-china.com/product/lKfnvxHTgykM/China-Easy-Installation-Solar-Water-Heater-From-Solar-Master.html",
+  "index": 127,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Vna Forklift Short Distance Goods Transportation in Warehouse Battery Stand-on 3-Way Electric Forklift",
+  "code": "8427109000",
+  "source": "https://taqdzg.en.made-in-china.com/product/zFvGAYBXbSRQ/China-Vna-Forklift-Short-Distance-Goods-Transportation-in-Warehouse-Battery-Stand-on-3-Way-Electric-Forklift.html",
+  "index": 128,
+  "reason": "8427.20 is other works trucks; an electric forklift is 8427.10"
+ },
+ {
+  "text": "New Modern Gaming Durable Plastic Chair Children Kids School Classroom Furniture",
+  "code": "94031000",
+  "source": "https://ulinkfurniture.en.made-in-china.com/product/OCuxwbNHPZhl/China-New-Modern-Gaming-Durable-Plastic-Chair-Children-Kids-School-Classroom-Furniture.html",
+  "index": 129,
+  "reason": "9403.10 is metal office furniture; a plastic chair or a wooden coffee table is not"
+ },
+ {
+  "text": "Good Quality Steady Energy-Saving Portable Arc MMA Inverter Welding Machine",
+  "code": "8515390000",
+  "source": "https://www.made-in-china.com/product/Good-Quality-Steady-Energy-Saving-Portable-Arc-MMA-Inverter-Welding-Machine-NmVrSZxUCYWs.html",
+  "index": 130,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Heli Electric Fork Truck Container Warehouse Li-ion Lead Acid Battery Forklift Truck",
+  "code": "8427209000",
+  "source": "https://www.made-in-china.com/product/Heli-Electric-Fork-Truck-Container-Warehouse-Li-ion-Lead-Acid-Battery-Forklift-Truck-OfTpKkSMLCcI.html",
+  "index": 131,
+  "reason": "8427.20 is other works trucks; an electric forklift is 8427.10"
+ },
+ {
+  "text": "Vintage Small-Sized Solid Wood Coffee Table Circular Living Room Double-Layer Sofa Side Table",
+  "code": "9403100000",
+  "source": "https://ximufurniture.en.made-in-china.com/product/PFAGcJhvXVYO/China-Vintage-Small-Sized-Solid-Wood-Coffee-Table-Circular-Living-Room-Double-Layer-Sofa-Side-Table.html",
+  "index": 132,
+  "reason": "9403.10 is metal office furniture; a plastic chair or a wooden coffee table is not"
+ },
+ {
+  "text": "Portable Power Evo-MIG/MMA 270 Welders 220V Digital Professional IGBT 4-in-1 Welding Machine Single-Phase",
+  "code": "8515390000",
+  "source": "https://zeldatools.en.made-in-china.com/product/fZQtuYdOZsGq/China-Portable-Power-Evo-MIG-MMA-270-Welders-220V-Digital-Professional-IGBT-4-in-1-Welding-Machine-Single-Phase.html",
+  "index": 133,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "for Huawei Xiaomi Quick Release Sport Watch Bands Accessories OEM Custom Two Tone 20mm 22mm Silicone Rubber Smartwatch Strap",
+  "code": "3924100000",
+  "source": "http://guangyufeng.en.made-in-china.com/product/iTNRdFlzbUYp/China-for-Huawei-Xiaomi-Quick-Release-Sport-Watch-Bands-Accessories-OEM-Custom-Two-Tone-20mm-22mm-Silicone-Rubber-Smartwatch-Strap.html",
+  "index": 134,
+  "reason": "3924 is tableware; a watch band is 9113"
+ },
+ {
+  "text": "Breathable Sport Silicone Watch Strap with Butterfly Buckle for Huawei Watch Air Smart Watch",
+  "code": "9102120000",
+  "source": "http://million-technology.en.made-in-china.com/product/SpvRhqDBHmUY/China-Breathable-Sport-Silicone-Watch-Strap-with-Butterfly-Buckle-for-Huawei-Watch-Air-Smart-Watch.html",
+  "index": 135,
+  "reason": "9102 is watches; a strap or band is 9113"
+ },
+ {
+  "text": "Suitable for Samsung S3/Ticwatch Sports Smart Strap",
+  "code": "91021000",
+  "source": "https://jimye668.en.made-in-china.com/product/XmkpNRArYMhi/China-Suitable-for-Samsung-S3-Ticwatch-Sports-Smart-Strap.html",
+  "index": 136,
+  "reason": "9102 is watches; a strap or band is 9113"
+ },
+ {
+  "text": "Hot Sales Smart Watch Bands",
+  "code": "1111111111",
+  "source": "https://maxspeeds.en.made-in-china.com/product/iFPEtrNyYxkR/China-Hot-Sales-Smart-Watch-Bands.html",
+  "index": 137,
+  "reason": "printed code 1111111111 is not a heading in the schedule"
+ },
+ {
+  "text": "For Samsung 66W Pd Quick Charge Power Bank with Built-in Type-C Cable",
+  "code": "8507600090",
+  "source": "https://orangame.en.made-in-china.com/product/kEbrmjgMJJUy/China-For-Samsung-66W-Pd-Quick-Charge-Power-Bank-with-Built-in-Type-C-Cable.html",
+  "index": 138,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "OEM 4MP HD Ai Intelligent Camera, Poe Metal Casing, IP66 Waterproof CCTV Camera,",
+  "code": "8525609000",
+  "source": "https://orangecctv.en.made-in-china.com/product/lZFtIwOdNyfv/China-OEM-4MP-HD-Ai-Intelligent-Camera-Poe-Metal-Casing-IP66-Waterproof-CCTV-Camera-.html",
+  "index": 139,
+  "reason": "8525.60 is transmission apparatus with reception; a PoE camera is 8525.89"
+ },
+ {
+  "text": "Secumate 8MP Human Detection CCTV Turret 4K Poe Dome Onvif IP Camera",
+  "code": "8525801390",
+  "source": "https://secumateroyyan.en.made-in-china.com/product/AmTrvMpURLWu/China-Secumate-8MP-Human-Detection-CCTV-Turret-4K-Poe-Dome-Onvif-IP-Camera.html",
+  "index": 140,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "A60 7W 80lm/W LED Bulb Lighting with E27 Base Ce RoHS Certifiation",
+  "code": "94054090",
+  "source": "https://shengfeng.en.made-in-china.com/product/CvZnUaDoEIRw/China-A60-7W-80lm-W-LED-Bulb-Lighting-with-E27-Base-Ce-RoHS-Certifiation.html",
+  "index": 141,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "A60 LED Bulb Light E27 B22 Cap",
+  "code": "94054090",
+  "source": "https://shengfeng.en.made-in-china.com/product/xvWQosFyfJTO/China-A60-LED-Bulb-Light-E27-B22-Cap.html",
+  "index": 142,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Magnetic Power Bank Compatible with Magsafe 10000mAh 15W Portable Phone Charger with Ring Stand",
+  "code": "8507600090",
+  "source": "https://tvcmall.en.made-in-china.com/product/mtqYWgeEsjcU/China-Magnetic-Power-Bank-Compatible-with-Magsafe-10000mAh-15W-Portable-Phone-Charger-with-Ring-Stand-Titanium-Grey.html",
+  "index": 143,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "3A High-Grade Android USB Data Cable Type C Cable Fast Charging Mobile Phone Charger Micro USB Charging Cable",
+  "code": "8544422900",
+  "source": "https://uminsin.en.made-in-china.com/product/HwhTCQJPazrb/China-3A-High-Grade-Android-USB-Data-Cable-Type-C-Cable-Fast-Charging-Mobile-Phone-Charger-Micro-USB-Charging-Cable.html",
+  "index": 144,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Multi Plug Smart Electrical Energy Saving Travel Industrial Power Strip with Switches",
+  "code": "8536690000",
+  "source": "https://usbpowerstrip.en.made-in-china.com/product/SRXraixAOYhs/China-Multi-Plug-Smart-Electrical-Energy-Saving-Travel-Industrial-Power-Strip-with-Switches.html",
+  "index": 145,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Multi-Functional Power Strip, Home and Travel Power Strip",
+  "code": "8536690000",
+  "source": "https://usbpowerstrip.en.made-in-china.com/product/WRwUruKEbpcZ/China-Multi-Functional-Power-Strip-Home-and-Travel-Power-Strip.html",
+  "index": 146,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Ax3000 WiFi 6 Router with Rotatable Antennas Mtk Chip",
+  "code": "8517629900",
+  "source": "https://win-star.en.made-in-china.com/product/PmvpwZurAlkX/China-Ax3000-WiFi-6-Router-with-Rotatable-Antennas-Mtk-Chip.html",
+  "index": 147,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Smart Air Cooling Fan with Infrared Remote Control and Touch",
+  "code": "8414519200",
+  "source": "https://www.made-in-china.com/product/Smart-Air-Cooling-Fan-with-Infrared-Remote-Control-and-Touch-htHRycKbldVD.html",
+  "index": 148,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Mmi USB Data Cable for Phone",
+  "code": "854442210",
+  "source": "https://yeasion.en.made-in-china.com/product/dBFEeSZYeNWb/China-Mmi-USB-Data-Cable-for-Phone.html",
+  "index": 149,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "802.11ax 1800Mbps WiFi 6 Wireless Router",
+  "code": "851762",
+  "source": "https://yuncore.en.made-in-china.com/product/TdKtxZOAEwkG/China-802-11ax-1800Mbps-WiFi-6-Wireless-Router.html",
+  "index": 150,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "F015 Best Bluetooth Speaker Bluetooth Speaker",
+  "code": "8518210000",
+  "source": "https://zhilulingspeaker.en.made-in-china.com/product/xZlaQiwFJftY/China-F015-Best-Bluetooth-Speaker-Bluetooth-Speaker.html",
+  "index": 151,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "3kw Electric Start Manual Start Portable Gasoline Petrol Fuel Generator",
+  "code": "8502200000",
+  "source": "https://hailin-group.en.made-in-china.com/product/WdHahPbOnfGe/China-3kw-Electric-Start-Manual-Start-Portable-Gasoline-Petrol-Fuel-Generator.html",
+  "index": 152,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "2kw 3kw 4kw 5kw 6kw 7000 Watt 8kVA Household Easy Use Reliable Portable Gasoline Generator",
+  "code": "8502200000",
+  "source": "https://newlandchina.en.made-in-china.com/product/qKoEnycxAjke/China-2kw-3kw-4kw-5kw-6kw-7000-Watt-8kVA-Household-Easy-Use-Reliable-Portable-Gasoline-Generator.html",
+  "index": 153,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "En388 4X43D Hppe Anti Cut Resistant Gloves with PU Cut Resistant Work Gloves",
+  "code": "6116100091",
+  "source": "https://qshsafety.en.made-in-china.com/product/oxerRUFTgMYB/China-En388-4X43D-Hppe-Anti-Cut-Resistant-Gloves-with-PU-Cut-Resistant-Work-Gloves.html",
+  "index": 154,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "ISO Certified Portable 2kg, 6kg, 9kg ABC Dry Powder Fire Extinguisher",
+  "code": "842410000",
+  "source": "https://safetyplus.en.made-in-china.com/product/VEmUBsiJaIcb/China-ISO-Certified-Portable-2kg-6kg-9kg-ABC-Dry-Powder-Fire-Extinguisher.html",
+  "index": 155,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "4.5kg Portable Fire Extinguisher for Mexico's Safety Needs",
+  "code": "842410000",
+  "source": "https://safetyplus1.en.made-in-china.com/product/SZxGyeLbEBAl/China-4-5kg-Portable-Fire-Extinguisher-for-Mexico-s-Safety-Needs.html",
+  "index": 156,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Multi-Purpose Aluminium Folding Ladders Safety Fixed Aluminum Ladder Manufacturer for Household / Scaffolding",
+  "code": "7610900000",
+  "source": "https://sdjulily.en.made-in-china.com/product/fAgUKrOygGpB/China-Multi-Purpose-Aluminium-Folding-Ladders-Safety-Fixed-Aluminum-Ladder-Manufacturer-for-Household-Scaffolding.html",
+  "index": 157,
+  "reason": "7610 is aluminium structures; a folding ladder is 7616.99"
+ },
+ {
+  "text": "Paint Roller (QR-0058) , Roller, Hand Tool, Construction Tool, Hardware Tool",
+  "code": "96034020",
+  "source": "https://sqqiangrong.en.made-in-china.com/product/IblmqpVxqaiD/China-Paint-Roller-QR-0058-Roller-Hand-Tool-Construction-Tool-Hardware-Tool.html",
+  "index": 158,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Flexible 1/2 5/8 3/4 1 Inch PVC Yarn Reinforced Watering Irrigation Garden Hose Pipe",
+  "code": "3917390000",
+  "source": "https://tzfarsion.en.made-in-china.com/product/QJWpACXKqGVE/China-Flexible-1-2-5-8-3-4-1-Inch-PVC-Yarn-Reinforced-Watering-Irrigation-Garden-Hose-Pipe.html",
+  "index": 159,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Safety Crinkle Latex Coated Hand Protect Industrial Working Gloves for Construction Worker Working",
+  "code": "6116100000",
+  "source": "https://uneedsafety.en.made-in-china.com/product/nFOGftBTOpcu/China-Safety-Crinkle-Latex-Coated-Hand-Protect-Industrial-Working-Gloves-for-Construction-Worker-Working.html",
+  "index": 160,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Building Factory Wheels Simple Farm Tools Heavy Duty Wheelbarrow",
+  "code": "87168000",
+  "source": "https://www.made-in-china.com/product/Building-Factory-Wheels-Simple-Farm-Tools-Heavy-Duty-Wheelbarrow-zvOJPEsjflUw.html",
+  "index": 161,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "PVC Flexible Fiber Braided Reinforced Water Garden Hose 1/2\"",
+  "code": "39173100",
+  "source": "https://www.made-in-china.com/product/PVC-Flexible-Fiber-Braided-Reinforced-Water-Garden-Hose-1-2-BKbxySavhErQ.html",
+  "index": 162,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Comfortable CE Certified Safety Helmet for Construction and Sports",
+  "code": "6506100090",
+  "source": "https://xinchenmedical.en.made-in-china.com/product/ATPreZgCHiYk/China-Comfortable-CE-Certified-Safety-Helmet-for-Construction-and-Sports.html",
+  "index": 163,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "En397 Certified Mining and Factory Safety Helmet for Workers",
+  "code": "6506100090",
+  "source": "https://xinchenmedical.en.made-in-china.com/product/kxCYDbdALORZ/China-En397-Certified-Mining-and-Factory-Safety-Helmet-for-Workers.html",
+  "index": 164,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "Total Control 5.5 Cubic Foot Steel Wheelbarrow",
+  "code": "87168000",
+  "source": "https://xinjiang.en.made-in-china.com/product/pBqJfIkERQTe/China-Total-Control-5-5-Cubic-Foot-Steel-Wheelbarrow.html",
+  "index": 165,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
+ },
+ {
+  "text": "High Quality European Style Paint Roller with Delaron Material Roller Refill",
+  "code": "9603402000",
+  "source": "https://yunxiao-brush.en.made-in-china.com/product/znPrqLpOOcWG/China-High-Quality-European-Style-Paint-Roller-with-Delaron-Material-Roller-Refill.html",
+  "index": 166,
+  "reason": "more than six rows already in this heading in this batch; near-duplicates measure the same thing"
  }
 ]

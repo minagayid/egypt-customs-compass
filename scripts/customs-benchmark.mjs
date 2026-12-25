@@ -34,8 +34,16 @@ export function loadItems() {
    that change the whole set is development data: a later change measured on it
    would be scored on the rows it was fitted to. The split is by sha256 of the
    title, so no one can steer it by choosing rows, and the first HELD_OUT by hash
-   are the only rows a reported number may use. */
-export const HELD_OUT = 70;
+   are the only rows a reported number may use.
+
+   25 December: the set grew from 208 rows to 603, read one page at a time against
+   the published heading, and the held-out half grew with it from 70 to 300. A
+   number on 70 items moves five points when one answer changes; on 300 it moves a
+   third of a point, which is the difference between a signal and a coin toss. The
+   142 pages read and rejected in the same pass are in rejected.json with reasons -
+   26% of real supplier pages print a code that contradicts their own title, and
+   that is part of what the set is for. */
+export const HELD_OUT = 300;
 
 export function partition(items, heldOut = HELD_OUT) {
   const keyed = items.map((item) => ({
