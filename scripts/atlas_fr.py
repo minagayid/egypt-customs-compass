@@ -761,7 +761,7 @@ I18N['innovator'].update(dict(
     iv_from_sentence='les mots porteurs de sens de votre texte',
     iv_doi='C’est un DOI. Ouverture de sa notice : {s}',
     iv_link_unread_short='le lien n’a pas pu être lu, ce sont donc ses mots qui ont été cherchés',
-    iv_index_checked='Vérifié à {t} ; le registre de l’OEB ne contient rien sous cette formulation.', iv_index_pending='Le registre de l’OEB lit encore ce sujet ; la réponse sera conservée dès qu’elle arrivera.',
+    iv_index_checked='Vérifié à {t} ; le registre de l’OEB ne contient rien sous cette formulation.', iv_index_pending='Le registre a besoin d’environ une minute pour cette formulation, qu’il n’a jamais lue, donc rien de cette visite n’a été conservé. Essayez moins de mots, ou revenez plus tard.',
     doi_missing='Aucun registre ne contient le DOI {s}. Vérifiez le numéro ou collez plutôt le lien de l’article.',
     reason_not_found='aucune notice pour ce DOI',
     iv_patent='Cela ressemble à un numéro de brevet. Les brevets ne sont pas recherchés ici ; ouvrez-le dans le registre.',

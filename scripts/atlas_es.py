@@ -762,7 +762,7 @@ I18N['innovator'].update(dict(
     iv_from_sentence='las palabras con significado de lo que escribiste',
     iv_doi='Eso es un DOI. Abriendo su registro: {s}',
     iv_link_unread_short='no se pudo leer el enlace, así que se buscaron sus palabras',
-    iv_index_checked='Comprobado a las {t}; el registro de la OEP no tiene nada con estas palabras.', iv_index_pending='El registro de la OEP sigue leyendo este tema; la respuesta se guarda cuando llegue.',
+    iv_index_checked='Comprobado a las {t}; el registro de la OEP no tiene nada con estas palabras.', iv_index_pending='El registro necesita cerca de un minuto para estas palabras, porque no las ha leído antes, así que no se guardó nada de esta visita. Prueba con menos palabras o vuelve más tarde.',
     doi_missing='Ningún registro contiene el DOI {s}. Compruebe el número o pegue el enlace del artículo.',
     reason_not_found='ningún registro con este DOI',
     iv_patent='Eso parece un número de patente. Aquí no se buscan patentes; ábrelo en el registro.',

@@ -77,3 +77,22 @@ test('the page says when an empty answer was read, and when a scan is still runn
     assert.ok(src.includes('iv_index_pending='), rel + ' has no still-reading sentence');
   }
 });
+
+test('the still-reading line promises nothing, because the answer cannot be kept', async () => {
+  const { readFileSync } = await import('node:fs');
+  /* Measured on the served build on 25 December: the register needs 48 seconds for a wording
+     it has never read, the platform keeps background work alive for about thirty, so the scan
+     is cut before it can be stored. A line that says the answer will be kept is false on every
+     visit. The line says what is true and what to do instead. */
+  const dicts = ['../scripts/build-atlas-pages.py', '../scripts/atlas_de.py', '../scripts/atlas_es.py',
+    '../scripts/atlas_fr.py', '../scripts/atlas_hi.py', '../scripts/atlas_ru.py', '../scripts/atlas_zh.py'];
+  for (const rel of dicts) {
+    const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
+    const m = src.match(/iv_index_pending='([^']*)'/);
+    assert.ok(m, rel + ' has no still-reading sentence');
+    assert.ok(!/kept when it lands|conservée dès qu|gespeichert, sobald|se guarda cuando|сохранён, когда|结果到达后会保存|सहेजा जाएगा/.test(m[1]),
+      rel + ' still promises to keep an answer that cannot be kept: ' + m[1]);
+  }
+  const page = readFileSync(new URL('../atlas-pages/innovator.js', import.meta.url), 'utf8');
+  assert.ok(!page.includes('the answer is kept when it lands'), 'the page fallback still promises to keep the answer');
+});

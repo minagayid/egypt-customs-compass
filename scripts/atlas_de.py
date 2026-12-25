@@ -763,7 +763,7 @@ I18N['innovator'].update(dict(
     iv_from_sentence='die bedeutungstragenden Wörter aus Ihrem Text',
     iv_doi='Das ist ein DOI. Sein Eintrag wird geöffnet: {s}',
     iv_link_unread_short='der Link war nicht lesbar, deshalb wurden seine Wörter gesucht',
-    iv_index_checked='Geprüft um {t}; unter dieser Formulierung führt das EPO-Register nichts.', iv_index_pending='Das EPO-Register liest dieses Thema noch; die Antwort wird gespeichert, sobald sie da ist.',
+    iv_index_checked='Geprüft um {t}; unter dieser Formulierung führt das EPO-Register nichts.', iv_index_pending='Das Register braucht für diese Formulierung etwa eine Minute, weil es sie noch nicht gelesen hat; aus diesem Besuch wurde nichts gespeichert. Weniger Wörter versuchen oder später wiederkommen.',
     doi_missing='Kein Register führt den DOI {s}. Prüfen Sie die Nummer oder fügen Sie stattdessen den Link zum Artikel ein.',
     reason_not_found='kein Eintrag für diesen DOI',
     iv_patent='Das sieht nach einer Patentnummer aus. Patente werden hier nicht durchsucht; öffnen Sie sie im Register.',

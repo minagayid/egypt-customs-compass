@@ -60,7 +60,10 @@
   var patentSearchedOn = '';
   var patentIndexAt = '';
   /* A cold scan that outlived the page's patience: the answer says the register is still
-     reading, and the scan is kept when it lands, so the next reader is fast. */
+     reading. Measured on 25 December: the register needs 48 seconds for a wording it has
+     not read before, and the platform keeps background work alive for about thirty, so the
+     scan is cut before it can be kept. The line therefore promises nothing and tells the
+     reader what to do instead. */
   var patentPending = false;
   var paintPatentSources = null;
   var sourceName = function (name) { return name; };
@@ -773,7 +776,7 @@
          worth of doubt; when the scan is still running, it says that instead. */
       var checked = '';
       if (!searched && state === 'empty') {
-        if (patentPending) checked = ' ' + L('iv_index_pending', 'The EPO register is still reading this topic; the answer is kept when it lands.');
+        if (patentPending) checked = ' ' + L('iv_index_pending', 'The register needs about a minute for wording it has not read before, so nothing from this visit was kept. Try fewer words, or come back later.');
         else if (patentIndexAt) {
           var when = '';
           try { when = new Date(patentIndexAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }); } catch (e) { when = ''; }

@@ -7,8 +7,10 @@
 # the search box, which are the queries a reader is most likely to press first. A topic
 # nobody has asked for still pays its own cold scan, and the page still says so.
 #
-# A failed warm is not a failed build: the page keeps its honest line, and the next run
-# tries again. That is why every step ends with exit 0 and prints what happened.
+# A topic that is still cold when the third ask comes back is a failure, not a note. On
+# 25 December this job printed "HTTP 200, 0 rows" and exited 0 while two of its three
+# topics were cold for every reader, which is why the assertion lives in the step and the
+# step can fail the job.
 #
 # The thirty-day index is also a licence measure. EPO Linked Open EP Data is free and
 # CC BY 4.0, and its fair use policy says the SPARQL endpoint is not meant to be a
@@ -37,14 +39,24 @@ jobs:
             enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$q")
             curl -sS -m 120 -o /tmp/warm.json "$base?q=$enc" || true
             pending=$(python3 -c 'import json;d=json.load(open("/tmp/warm.json"));print(1 if d.get("indexPending") else 0)' 2>/dev/null || echo 1)
-            # A scan the page would not wait for finishes behind the response.
-            if [ "$pending" = "1" ]; then sleep 45; fi
-            secs=$(curl -sS -m 120 -o /tmp/out.json -w '%{time_total}' "$base?q=$enc" || echo 999)
-            rows=$(python3 -c 'import json;d=json.load(open("/tmp/out.json"));print(len(d.get("patents") or []))' 2>/dev/null || echo '?')
-            idx=$(python3 -c 'import json;d=json.load(open("/tmp/out.json"));print(d.get("indexFetchedAt") or "")' 2>/dev/null || echo '')
-            echo "$q -> ${rows} rows, ${secs}s, indexFetchedAt=${idx:-ABSENT}"
+            # The register needs about a minute for a wording it has never read, measured at
+            # 48 seconds on 25 December, and the platform keeps background work alive for about
+            # thirty - so the first visit cannot keep its answer. This job waits instead, then
+            # asks again, and again if it must: the third ask is the one that has to come from
+            # the index. A job that passes on a cold topic is the bug this file exists to catch.
+            if [ "$pending" = "1" ]; then sleep 120; fi
+            for attempt in 2 3; do
+              secs=$(curl -sS -m 120 -o /tmp/out.json -w '%{time_total}' "$base?q=$enc" || echo 999)
+              idx=$(python3 -c 'import json;d=json.load(open("/tmp/out.json"));print(d.get("indexFetchedAt") or "")' 2>/dev/null || echo '')
+              rows=$(python3 -c 'import json;d=json.load(open("/tmp/out.json"));print(len(d.get("patents") or []))' 2>/dev/null || echo '?')
+              echo "$q -> ask $attempt: ${rows} rows, ${secs}s, indexFetchedAt=${idx:-ABSENT}"
+              if python3 -c 'import sys; secs=float(sys.argv[1]); idx=sys.argv[2].strip(); sys.exit(0 if (idx and secs <= 3) else 1)' "$secs" "$idx"; then
+                break
+              fi
+              if [ "$attempt" = "2" ]; then sleep 60; fi
+            done
             if ! python3 -c 'import sys; secs=float(sys.argv[1]); idx=sys.argv[2].strip(); sys.exit(0 if (idx and secs <= 3) else 1)' "$secs" "$idx"; then
-              echo "::error::$q is not warm (indexFetchedAt=${idx:-ABSENT}, ${secs}s)"; fail=$((fail+1))
+              echo "::error::$q is still not warm after three asks (indexFetchedAt=${idx:-ABSENT}, ${secs}s)"; fail=$((fail+1))
             fi
             sleep 5
           done
