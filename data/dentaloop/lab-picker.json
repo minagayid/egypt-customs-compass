@@ -1,0 +1,3390 @@
+{
+ "generated": "2026-12-25",
+ "rule": "reuse_status=clear with conditions AND every source is own-site or own workbook AND country in the five AND a name present",
+ "excluded": "OpenStreetMap (ODbL share-alike question open), Google Maps, Panadent, British Bite Mark, unknown source, hold pending permission, quarantine",
+ "count": 178,
+ "labs": [
+  {
+   "id": "E0013",
+   "name": "Alamein International University",
+   "country": "Egypt",
+   "city": "New Alamein City",
+   "address": "",
+   "lat": null,
+   "lon": null,
+   "website": "https://aiu.edu.eg/academics/faculty-of-dentistry/laboratories/",
+   "phone": "",
+   "email": "info@aiu.edu.eg",
+   "sources": [
+    "DentaLoop workbook (own) (1)"
+   ],
+   "licence": "own data (DentaLoop workbook)",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0050",
+   "name": "Concept Egypt Digital Dentistry",
+   "country": "Egypt",
+   "city": "شرم الشيخ",
+   "address": "",
+   "lat": "27.8644422",
+   "lon": "34.295447",
+   "website": "https://southsinai.gov.eg/Appointment/Details/2680",
+   "phone": "",
+   "email": "info@southsinai.gov.eg",
+   "sources": [
+    "DentaLoop workbook (own) (1)"
+   ],
+   "licence": "own data (DentaLoop workbook)",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0086",
+   "name": "Digit Dental Lab",
+   "country": "Egypt",
+   "city": "Ismailia",
+   "address": "",
+   "lat": null,
+   "lon": null,
+   "website": "https://digitdentallab.com/",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0103",
+   "name": "DSD Dental Lab",
+   "country": "Egypt",
+   "city": "Cairo",
+   "address": "",
+   "lat": "30.06263",
+   "lon": "31.24967",
+   "website": "https://dsddentallab.com",
+   "phone": "+20 155 390 2242",
+   "email": "dsddentallab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0105",
+   "name": "EG Dental Lab",
+   "country": "Egypt",
+   "city": "Dakahlia; Alexandria; Cairo",
+   "address": "",
+   "lat": null,
+   "lon": null,
+   "website": "https://engmohamedmostafa-ai.github.io/EG-dental/",
+   "phone": "01067666861",
+   "email": "",
+   "sources": [
+    "DentaLoop workbook (own) (4)"
+   ],
+   "licence": "own data (DentaLoop workbook)",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0169",
+   "name": "Lumen Labs",
+   "country": "Egypt",
+   "city": "",
+   "address": "",
+   "lat": null,
+   "lon": null,
+   "website": "https://lumenlabs.me/labs",
+   "phone": "",
+   "email": "info@lumenlabs.me",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "name only",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0182",
+   "name": "Misr University for Science and Technology",
+   "country": "Egypt",
+   "city": "6th of October City",
+   "address": "",
+   "lat": "30.00944",
+   "lon": "31.20861",
+   "website": "https://must.edu.eg/academic/college-of-oral-and-dental-surgery/",
+   "phone": "2025-2026",
+   "email": "info@must.edu.eg",
+   "sources": [
+    "DentaLoop workbook (own) (1)"
+   ],
+   "licence": "own data (DentaLoop workbook)",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "name only",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0208",
+   "name": "Pharos University CAD/CAM Lab",
+   "country": "Egypt",
+   "city": "Alexandria",
+   "address": "",
+   "lat": "31.20176",
+   "lon": "29.91582",
+   "website": "https://www.pua.edu.eg/wp-content/uploads/2025/01/Labs-Departments-1.pdf#page=21",
+   "phone": "",
+   "email": "qhc@6.ic",
+   "sources": [
+    "DentaLoop workbook (own) (1)"
+   ],
+   "licence": "own data (DentaLoop workbook)",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0209",
+   "name": "Photon Dental Lab",
+   "country": "Egypt",
+   "city": "Cairo",
+   "address": "",
+   "lat": null,
+   "lon": null,
+   "website": "https://photon.group/photon-lab",
+   "phone": "",
+   "email": "careers@photon.group",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0221",
+   "name": "Sharaf Dental Lab",
+   "country": "Egypt",
+   "city": "Nasr City",
+   "address": "",
+   "lat": null,
+   "lon": null,
+   "website": "https://sharafdentlab.com/",
+   "phone": "",
+   "email": "sharafdentlab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0236",
+   "name": "The British University in Egypt",
+   "country": "Egypt",
+   "city": "El Sherouk City",
+   "address": "",
+   "lat": "30.1488541",
+   "lon": "31.6295623",
+   "website": "https://www.bue.edu.eg/uploads/faculties/pdf/2025-07-21%2015-19-54%202026%20faculty%20of%20Dentistry%20prospectus%20..pdf#page=5",
+   "phone": "",
+   "email": "z@d1u7.udem",
+   "sources": [
+    "DentaLoop workbook (own) (1)"
+   ],
+   "licence": "own data (DentaLoop workbook)",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0256",
+   "name": "Zircon Art Dental Lab",
+   "country": "Egypt",
+   "city": "Cairo",
+   "address": "",
+   "lat": null,
+   "lon": null,
+   "website": "https://www.zirconartlab.com/",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0323",
+   "name": "مركز الأسنان بدمنهور",
+   "country": "Egypt",
+   "city": "Damanhour",
+   "address": "",
+   "lat": "31.0374982",
+   "lon": "30.4710625",
+   "website": "https://www.elmydannews.com/203247",
+   "phone": "2023-01-24 15",
+   "email": "",
+   "sources": [
+    "DentaLoop workbook (own) (2)"
+   ],
+   "licence": "own data (DentaLoop workbook)",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "name only",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0474",
+   "name": "Brooklands Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Manchester",
+   "address": "",
+   "lat": "53.48095",
+   "lon": "-2.23743",
+   "website": "https://brooklandsdental.co.uk",
+   "phone": "0161 973 9690",
+   "email": "info@brooklandsdental.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0540",
+   "name": "Berkshire Dental Laboratory For Dentures Near Reading",
+   "country": "United Kingdom",
+   "city": "Reading",
+   "address": "",
+   "lat": "51.45625",
+   "lon": "-0.97113",
+   "website": "https://berkshiredental.co.uk",
+   "phone": "0118 97 97 555",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0542",
+   "name": "Bespoke Dental Laboratories",
+   "country": "United Kingdom",
+   "city": "Glasgow",
+   "address": "",
+   "lat": "55.86515",
+   "lon": "-4.25763",
+   "website": "https://bespokedentallaboratories.co.uk",
+   "phone": "",
+   "email": "ed@bespokedentallaboratories.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0544",
+   "name": "Best Private Dental Specialising Ceramics Care Laboratory",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://dentalceramics.co.uk",
+   "phone": "",
+   "email": "smile@dentalceramics.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0557",
+   "name": "Bradburn Dental Solutions, Dentures, Implants, Dental Lab",
+   "country": "United Kingdom",
+   "city": "Manchester",
+   "address": "",
+   "lat": "53.48095",
+   "lon": "-2.23743",
+   "website": "https://bradburndentalsolutions.co.uk",
+   "phone": "",
+   "email": "steve@bradburndentalsolutions.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0571",
+   "name": "CBC Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Bristol",
+   "address": "",
+   "lat": "51.45523",
+   "lon": "-2.59665",
+   "website": "https://cbcdentallab.co.uk",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0575",
+   "name": "Synergy Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Cardiff",
+   "address": "",
+   "lat": "51.48",
+   "lon": "-3.18",
+   "website": "https://synergydentallab.co.uk",
+   "phone": "",
+   "email": "info@synergydentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0577",
+   "name": "Crown Care Dental",
+   "country": "United Kingdom",
+   "city": "Sheffield",
+   "address": "",
+   "lat": "53.38297",
+   "lon": "-1.4659",
+   "website": "https://crowncaredental.co.uk",
+   "phone": "",
+   "email": "info@crowncaredental.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0582",
+   "name": "Manchester Dental Lab",
+   "country": "United Kingdom",
+   "city": "Manchester",
+   "address": "",
+   "lat": "53.48095",
+   "lon": "-2.23743",
+   "website": "https://manchesterdentallab.co.uk",
+   "phone": "",
+   "email": "enquiries@manchesterdentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0595",
+   "name": "Smile Design",
+   "country": "United Kingdom",
+   "city": "Nottingham",
+   "address": "",
+   "lat": "52.9536",
+   "lon": "-1.15047",
+   "website": "https://genesisdentalceramics.co.uk",
+   "phone": "0115 940 9229",
+   "email": "info@genesisdentalceramics.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0596",
+   "name": "Smile Design",
+   "country": "United Kingdom",
+   "city": "Nottingham",
+   "address": "",
+   "lat": "52.9536",
+   "lon": "-1.15047",
+   "website": "https://oracledentalceramics.co.uk",
+   "phone": "0115 940 9224",
+   "email": "info@oracledentalceramics.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0597",
+   "name": "Smile Design",
+   "country": "United Kingdom",
+   "city": "Nottingham",
+   "address": "",
+   "lat": "52.9536",
+   "lon": "-1.15047",
+   "website": "https://primadent.co.uk",
+   "phone": "0115 940 9227",
+   "email": "info@primadent.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0598",
+   "name": "Vitality Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Glasgow",
+   "address": "",
+   "lat": "55.86515",
+   "lon": "-4.25763",
+   "website": "https://vitalitydentallab.co.uk",
+   "phone": "+441413329252",
+   "email": "admin@vitalitydentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0599",
+   "name": "Dental Laboratory Cardiff",
+   "country": "United Kingdom",
+   "city": "Cardiff",
+   "address": "",
+   "lat": "51.48",
+   "lon": "-3.18",
+   "website": "https://mandadentallab.co.uk",
+   "phone": "02920 619 443",
+   "email": "info@mandadentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0600",
+   "name": "Dental Laboratory Leeds",
+   "country": "United Kingdom",
+   "city": "Pudsey",
+   "address": "",
+   "lat": "53.79538",
+   "lon": "-1.66134",
+   "website": "https://dynastydentalsuite.co.uk",
+   "phone": "+441135315091",
+   "email": "info@dynastydentalsuite.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0605",
+   "name": "Dentissimo Dental Laboratory, where we are and contact details",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://dentissimo.co.uk",
+   "phone": "020 7388 5979",
+   "email": "info@dentissimo.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0612",
+   "name": "Denture repairs and replacements, Turner Dental Lab",
+   "country": "United Kingdom",
+   "city": "Leicester",
+   "address": "",
+   "lat": "52.6386",
+   "lon": "-1.13169",
+   "website": "https://turnerdentallab.co.uk",
+   "phone": "07552388848",
+   "email": "turner.dental.lab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "name only",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0613",
+   "name": "Dimensions Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Nottingham",
+   "address": "",
+   "lat": "52.9536",
+   "lon": "-1.15047",
+   "website": "https://dimensionsdentallab.co.uk",
+   "phone": "0115 940 9216",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0624",
+   "name": "Excel Dental Laboratory Ltd",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://exceldentallaboratory.co.uk",
+   "phone": "020 8807 2130",
+   "email": "exceldentallab@hotmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0633",
+   "name": "Glasgow Dental Lab",
+   "country": "United Kingdom",
+   "city": "Glasgow",
+   "address": "",
+   "lat": "55.86515",
+   "lon": "-4.25763",
+   "website": "https://ourcrowndental.com",
+   "phone": "01412375010",
+   "email": "lab@ourcrowndental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0635",
+   "name": "Halo Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Birmingham",
+   "address": "",
+   "lat": "52.48142",
+   "lon": "-1.89983",
+   "website": "https://halo-dentallab.co.uk",
+   "phone": "",
+   "email": "info-halo@als-dental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0636",
+   "name": "Hanham Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Bristol",
+   "address": "",
+   "lat": "51.45523",
+   "lon": "-2.59665",
+   "website": "https://hanhamdentallab.co.uk",
+   "phone": "0117 980 3660",
+   "email": "advice@hanhamdentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0642",
+   "name": "Chingford Dental Lab",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://chingforddentallab.co.uk",
+   "phone": "020 8531 1212",
+   "email": "office@chingforddentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0645",
+   "name": "Impressions Dental Laboratory ltd",
+   "country": "United Kingdom",
+   "city": "Nottingham",
+   "address": "",
+   "lat": "52.9536",
+   "lon": "-1.15047",
+   "website": "https://impressionsdentallaboratory.com",
+   "phone": "",
+   "email": "info@indiantypefoundry.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0652",
+   "name": "EgoDent London",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://egodent.co.uk",
+   "phone": "+441932988460",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0658",
+   "name": "London Digital Lab",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://londondigitallab.co.uk",
+   "phone": "",
+   "email": "info@londondigitallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0660",
+   "name": "Manchester Dental Lab",
+   "country": "United Kingdom",
+   "city": "Manchester",
+   "address": "",
+   "lat": "53.48095",
+   "lon": "-2.23743",
+   "website": "https://toothstars.co.uk",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0662",
+   "name": "MC Dental Laboratory- Mouth Guards, Teeth Whitening & More",
+   "country": "United Kingdom",
+   "city": "Belfast",
+   "address": "",
+   "lat": "54.59682",
+   "lon": "-5.92541",
+   "website": "https://mcdentallaboratory.co.uk",
+   "phone": "028 4461 9771",
+   "email": "info@mcdentallaboratory.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0677",
+   "name": "Precision Full Service Dental Laboratories",
+   "country": "United Kingdom",
+   "city": "Cardiff",
+   "address": "",
+   "lat": "51.48",
+   "lon": "-3.18",
+   "website": "https://pfsdental.co.uk",
+   "phone": "029 2076 5330",
+   "email": "info@pfsdental.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0684",
+   "name": "Ceramdent Laboratory",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://ceramdent.co.uk",
+   "phone": "",
+   "email": "info@ceramdent.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0687",
+   "name": "Uniqa Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Wimbledon",
+   "address": "",
+   "lat": "51.42212",
+   "lon": "-0.20805",
+   "website": "https://uniqadent.com",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0688",
+   "name": "Vivadentlab",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://vivadentlab.co.uk",
+   "phone": "",
+   "email": "info@vivadentlab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0689",
+   "name": "Send Case to Contact Leaf Dental Lab",
+   "country": "United Kingdom",
+   "city": "Nottingham",
+   "address": "",
+   "lat": "52.9536",
+   "lon": "-1.15047",
+   "website": "https://leafdentallab.co.uk",
+   "phone": "07517 664457",
+   "email": "info@leafdentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0690",
+   "name": "Send Case to Sterling House Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Nottingham",
+   "address": "",
+   "lat": "52.9536",
+   "lon": "-1.15047",
+   "website": "https://sterlinghousedentallaboratory.co.uk",
+   "phone": "0115 940 9227",
+   "email": "info@sterlinghousedentallaboratory.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0691",
+   "name": "Sheffield Dental Lab",
+   "country": "United Kingdom",
+   "city": "Sheffield",
+   "address": "",
+   "lat": "53.38297",
+   "lon": "-1.4659",
+   "website": "https://sheffielddentallab.com",
+   "phone": "",
+   "email": "sheffielddentallab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0692",
+   "name": "Smile Dent Lab",
+   "country": "United Kingdom",
+   "city": "Southampton",
+   "address": "",
+   "lat": "50.90395",
+   "lon": "-1.40428",
+   "website": "https://smiledentlab.co.uk",
+   "phone": "",
+   "email": "info@smiledentlab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0696",
+   "name": "Support Team",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://smyledental.co.uk",
+   "phone": "",
+   "email": "info@smyledental.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0697",
+   "name": "Sycamore Dental Digital Laboratory",
+   "country": "United Kingdom",
+   "city": "Bristol",
+   "address": "",
+   "lat": "51.45523",
+   "lon": "-2.59665",
+   "website": "https://sddll.co.uk",
+   "phone": "",
+   "email": "orders@sddll.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0699",
+   "name": "Technique Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "London",
+   "address": "",
+   "lat": "51.50853",
+   "lon": "-0.12574",
+   "website": "https://techniquedental.com",
+   "phone": "0208 567 6886",
+   "email": "supp@techniquedental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0708",
+   "name": "The Smile Lab",
+   "country": "United Kingdom",
+   "city": "Glasgow",
+   "address": "",
+   "lat": "55.86515",
+   "lon": "-4.25763",
+   "website": "https://thesmile-lab.com",
+   "phone": "+44 7939603336",
+   "email": "info@thesmile-lab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0714",
+   "name": "Top Notch Dental Lab",
+   "country": "United Kingdom",
+   "city": "Milton Keynes",
+   "address": "",
+   "lat": "52.04172",
+   "lon": "-0.75583",
+   "website": "https://top-notchdentallab.co.uk",
+   "phone": "+44 7561 583366",
+   "email": "info@top-notchdentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0717",
+   "name": "UK-Wide Dental Laboratory",
+   "country": "United Kingdom",
+   "city": "Southampton",
+   "address": "",
+   "lat": "50.90395",
+   "lon": "-1.40428",
+   "website": "https://hampshiredentallab.co.uk",
+   "phone": "",
+   "email": "info@hampshiredentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0719",
+   "name": "Belmont Dental Lab",
+   "country": "United Kingdom",
+   "city": "Newtownards",
+   "address": "",
+   "lat": "54.59236",
+   "lon": "-5.69092",
+   "website": "https://belmontdentallab.co.uk",
+   "phone": "",
+   "email": "reception@belmontdentallab.co.uk",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0843",
+   "name": "Allstar Dental Laboratories Ltd.",
+   "country": "Canada",
+   "city": "Vancouver",
+   "address": "",
+   "lat": "49.24966",
+   "lon": "-123.11934",
+   "website": "https://allstardental.com",
+   "phone": "",
+   "email": "info@allstardental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0844",
+   "name": "Alma Dental Laboratories",
+   "country": "Canada",
+   "city": "Toronto",
+   "address": "",
+   "lat": "43.70643",
+   "lon": "-79.39864",
+   "website": "https://almadentallab.ca",
+   "phone": "1681019893",
+   "email": "almadentalab@hotmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E0910",
+   "name": "Ardent Laboratories Ltd",
+   "country": "Canada",
+   "city": "Mississauga",
+   "address": "",
+   "lat": "43.5789",
+   "lon": "-79.6583",
+   "website": "https://ardentlabs.com",
+   "phone": "",
+   "email": "info@ardentlabs.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E0937",
+   "name": "Atlas Dental Laboratory",
+   "country": "Canada",
+   "city": "Calgary",
+   "address": "",
+   "lat": "51.05011",
+   "lon": "-114.08529",
+   "website": "https://atlasdentallaboratory.com",
+   "phone": "14032835240",
+   "email": "info@atlasdentallaboratory.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1041",
+   "name": "Best Dental Lab",
+   "country": "Canada",
+   "city": "Edmonton",
+   "address": "",
+   "lat": "53.55014",
+   "lon": "-113.46871",
+   "website": "https://firstdental.ca",
+   "phone": "",
+   "email": "info@firstdental.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1048",
+   "name": "Bioarts Dental Studio",
+   "country": "Canada",
+   "city": "Winnipeg",
+   "address": "",
+   "lat": "49.8844",
+   "lon": "-97.14704",
+   "website": "https://bioartslab.com",
+   "phone": "",
+   "email": "seanlongley@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E1194",
+   "name": "C & P Dental Laboratory",
+   "country": "Canada",
+   "city": "Toronto",
+   "address": "",
+   "lat": "43.70643",
+   "lon": "-79.39864",
+   "website": "https://candpdental.com",
+   "phone": "416-782-8391",
+   "email": "info@candpdental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1196",
+   "name": "Calgary Dental Lab",
+   "country": "Canada",
+   "city": "Calgary",
+   "address": "",
+   "lat": "51.05011",
+   "lon": "-114.08529",
+   "website": "https://thelabltd.ca",
+   "phone": "+14032304431",
+   "email": "hello@thelabltd.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1293",
+   "name": "Cerall Dental Laboratory",
+   "country": "Canada",
+   "city": "Winnipeg",
+   "address": "",
+   "lat": "49.8844",
+   "lon": "-97.14704",
+   "website": "https://cerall.com",
+   "phone": "",
+   "email": "info@cerall.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "unverified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1431",
+   "name": "Concierge Dental Lab Inc.",
+   "country": "Canada",
+   "city": "Kitchener",
+   "address": "",
+   "lat": "43.42537",
+   "lon": "-80.5112",
+   "website": "https://conciergedentallaboratory.com",
+   "phone": "1764961524",
+   "email": "conciergedental.photos@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E1440",
+   "name": "Spectrum Dental Lab",
+   "country": "Canada",
+   "city": "Vancouver",
+   "address": "",
+   "lat": "49.24966",
+   "lon": "-123.11934",
+   "website": "https://spectrumlab.ca",
+   "phone": "+1604 734 1881",
+   "email": "spectrumlab@shaw.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1445",
+   "name": "Montreal Dental Lab",
+   "country": "Canada",
+   "city": "Montréal",
+   "address": "",
+   "lat": "45.50884",
+   "lon": "-73.58781",
+   "website": "https://mtldent.com",
+   "phone": "",
+   "email": "info@mtldent.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1448",
+   "name": "Turner Dental Laboratory, Victoria BC",
+   "country": "Canada",
+   "city": "Vancouver",
+   "address": "",
+   "lat": "49.24966",
+   "lon": "-123.11934",
+   "website": "https://turnerdentallab.ca; https://turnerdentallab.com",
+   "phone": "22545175-4",
+   "email": "",
+   "sources": [
+    "own site confirmed (2)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E1450",
+   "name": "www.rjsmithdentallab.com",
+   "country": "Canada",
+   "city": "Hamilton",
+   "address": "",
+   "lat": "43.25011",
+   "lon": "-79.84963",
+   "website": "https://rjsmithdentallab.com",
+   "phone": "",
+   "email": "ray@rjsmithdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1497",
+   "name": "Crosstown Dental Laboratory",
+   "country": "Canada",
+   "city": "Winnipeg",
+   "address": "",
+   "lat": "49.8844",
+   "lon": "-97.14704",
+   "website": "https://crosstowndental.com",
+   "phone": "",
+   "email": "digital@crosstowndental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1498",
+   "name": "Crosstown Dental Laboratory",
+   "country": "Canada",
+   "city": "Edmonton",
+   "address": "",
+   "lat": "53.55014",
+   "lon": "-113.46871",
+   "website": "https://dentist365.ca",
+   "phone": "+14389428567",
+   "email": "info@dentist365.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1506",
+   "name": "Cruzado dental lab, Ottawa",
+   "country": "Canada",
+   "city": "Ottawa",
+   "address": "",
+   "lat": "45.41117",
+   "lon": "-75.69812",
+   "website": "https://cruzadodentaltechnology.com",
+   "phone": "",
+   "email": "alancruzado@rogers.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1540",
+   "name": "Dean Dental Lab",
+   "country": "Canada",
+   "city": "Winnipeg",
+   "address": "",
+   "lat": "49.8844",
+   "lon": "-97.14704",
+   "website": "https://deandentallab.com",
+   "phone": "+12045829422",
+   "email": "info@deandentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1603",
+   "name": "Dental Lab in Victoria, BC",
+   "country": "Canada",
+   "city": "Victoria",
+   "address": "",
+   "lat": "48.4359",
+   "lon": "-123.35155",
+   "website": "https://vipdental.ca",
+   "phone": "",
+   "email": "info@vipdental.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E1605",
+   "name": "dental laboratory calgary",
+   "country": "Canada",
+   "city": "Saskatoon",
+   "address": "",
+   "lat": "52.13238",
+   "lon": "-106.66892",
+   "website": "https://aurumgroup.com",
+   "phone": "",
+   "email": "allenk@aurumgroup.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "unverified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E2227",
+   "name": "Galaxy Dental Lab",
+   "country": "Canada",
+   "city": "Mississauga",
+   "address": "",
+   "lat": "43.5789",
+   "lon": "-79.6583",
+   "website": "https://galaxydental.ddxdental.com",
+   "phone": "1-800-403-9870",
+   "email": "galaxydental87@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E2393",
+   "name": "Hive Dental Laboratory",
+   "country": "Canada",
+   "city": "Edmonton",
+   "address": "",
+   "lat": "53.55014",
+   "lon": "-113.46871",
+   "website": "https://hivedentallab.com",
+   "phone": "+1-780-433-0770",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "name only",
+   "email_confirmed": false
+  },
+  {
+   "id": "E2725",
+   "name": "Live Dental Studio",
+   "country": "Canada",
+   "city": "Ottawa",
+   "address": "",
+   "lat": "45.41117",
+   "lon": "-75.69812",
+   "website": "https://livedentalstudio.com",
+   "phone": "",
+   "email": "info@livedentalstudio.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E2913",
+   "name": "Modern Dental Technology Lab in Winnipeg, MB",
+   "country": "Canada",
+   "city": "Abbotsford",
+   "address": "",
+   "lat": "49.05798",
+   "lon": "-122.25257",
+   "website": "https://dentalnetwork.ca",
+   "phone": "+1 (403) 345-1110",
+   "email": "ovationdentist@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E2927",
+   "name": "Moon Dental Lab",
+   "country": "Canada",
+   "city": "Victoria",
+   "address": "",
+   "lat": "48.4359",
+   "lon": "-123.35155",
+   "website": "https://moondentallab.com",
+   "phone": "",
+   "email": "info@moondentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3068",
+   "name": "Occluso-Tech Dental Laboratory",
+   "country": "Canada",
+   "city": "Toronto",
+   "address": "",
+   "lat": "43.70643",
+   "lon": "-79.39864",
+   "website": "https://occlusotechlab.com",
+   "phone": "+2023-09-25",
+   "email": "occlusotechlab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E3130",
+   "name": "Ottawa Dental Laboratory",
+   "country": "Canada",
+   "city": "Ottawa",
+   "address": "",
+   "lat": "45.41117",
+   "lon": "-75.69812",
+   "website": "https://ottawadentallaboratory.com",
+   "phone": "",
+   "email": "info@ottawadentallaboratory.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3253",
+   "name": "Premier Dental Laboratory",
+   "country": "Canada",
+   "city": "Toronto",
+   "address": "",
+   "lat": "43.70643",
+   "lon": "-79.39864",
+   "website": "https://adllabs.com",
+   "phone": "",
+   "email": "ny@adllabs.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3262",
+   "name": "Pro Tek Dental Laboratory Inc.",
+   "country": "Canada",
+   "city": "Toronto",
+   "address": "",
+   "lat": "43.70643",
+   "lon": "-79.39864",
+   "website": "https://bloor-yorkville.com",
+   "phone": "",
+   "email": "info@bloor-yorkville.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3263",
+   "name": "PRO-DENT LABORATORY LTD.",
+   "country": "Canada",
+   "city": "Halifax",
+   "address": "",
+   "lat": "44.64269",
+   "lon": "-63.57688",
+   "website": "https://pro-dent.ddxdental.com",
+   "phone": "1-800-403-9870",
+   "email": "info@prodent.ns.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E3317",
+   "name": "Removable Dental Solutions",
+   "country": "Canada",
+   "city": "Vancouver",
+   "address": "",
+   "lat": "49.24966",
+   "lon": "-123.11934",
+   "website": "https://rcalab.com",
+   "phone": "+16049800100",
+   "email": "rcalabpictures@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E3394",
+   "name": "Rotsaert Dental Laboratory",
+   "country": "Canada",
+   "city": "Hamilton",
+   "address": "",
+   "lat": "43.25011",
+   "lon": "-79.84963",
+   "website": "https://rotsaertdental.com",
+   "phone": "",
+   "email": "info@rotsaertdental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3444",
+   "name": "Scheduling & Sending a Case",
+   "country": "Canada",
+   "city": "Vancouver",
+   "address": "",
+   "lat": "49.24966",
+   "lon": "-123.11934",
+   "website": "https://moderndentalcanada.com",
+   "phone": "+1(800)3616699",
+   "email": "20info@moderndentalcanada.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3471",
+   "name": "Shaw Lab Group",
+   "country": "Canada",
+   "city": "Ottawa",
+   "address": "",
+   "lat": "45.41117",
+   "lon": "-75.69812",
+   "website": "https://shawlabgroup.com",
+   "phone": "1-800-387-2969",
+   "email": "info-toronto@shawlabgroup.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3520",
+   "name": "Silva Dental Lab",
+   "country": "Canada",
+   "city": "Kitchener",
+   "address": "",
+   "lat": "43.42537",
+   "lon": "-80.5112",
+   "website": "https://silvadentallab.ca",
+   "phone": "+15197422966",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E3594",
+   "name": "Smilix Dental Lab",
+   "country": "Canada",
+   "city": "Mississauga",
+   "address": "",
+   "lat": "43.5789",
+   "lon": "-79.6583",
+   "website": "https://smilix.ca",
+   "phone": "+1 840 841 25 69",
+   "email": "info@smilix.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3673",
+   "name": "Style153 Dental Lab",
+   "country": "Canada",
+   "city": "Calgary",
+   "address": "",
+   "lat": "51.05011",
+   "lon": "-114.08529",
+   "website": "https://style153dentallab.com",
+   "phone": "",
+   "email": "style153dentallab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E3827",
+   "name": "Tru-Smile Dental Lab",
+   "country": "Canada",
+   "city": "Mississauga",
+   "address": "",
+   "lat": "43.5789",
+   "lon": "-79.6583",
+   "website": "https://tru-smile.ca",
+   "phone": "+1 (866) 992-7958",
+   "email": "contact-us@tru-smile.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3847",
+   "name": "Ultra Dental Lab",
+   "country": "Canada",
+   "city": "London",
+   "address": "",
+   "lat": "42.98339",
+   "lon": "-81.23304",
+   "website": "https://ultradental.ca",
+   "phone": "+15194351112",
+   "email": "contact@ultradental.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E3871",
+   "name": "OT IMPLANT LAB",
+   "country": "Canada",
+   "city": "Ottawa",
+   "address": "",
+   "lat": "45.41117",
+   "lon": "-75.69812",
+   "website": "https://otimplantlab.ca",
+   "phone": "+1 (819) 431 9759",
+   "email": "digital@otimplantlab.ca",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4053",
+   "name": "Zann Dental Lab",
+   "country": "Canada",
+   "city": "Toronto",
+   "address": "",
+   "lat": "43.70643",
+   "lon": "-79.39864",
+   "website": "https://zanndental.com",
+   "phone": "+1-416-696-5454",
+   "email": "cadcamdesign@zanndental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4170",
+   "name": "A3 Dental Lab",
+   "country": "United States",
+   "city": "Stoneham",
+   "address": "",
+   "lat": "42.4801",
+   "lon": "-71.0995",
+   "website": "https://a3dentallab.com",
+   "phone": "+17815268688",
+   "email": "cases@a3dentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4264",
+   "name": "Advanced Oral Kare Dental Lab",
+   "country": "United States",
+   "city": "Chicago",
+   "address": "",
+   "lat": "41.85003",
+   "lon": "-87.65005",
+   "website": "https://advancedoralkaredentallab.com",
+   "phone": "+1-773-588-0222",
+   "email": "oralkaredentallab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4298",
+   "name": "Aim Dental Lab",
+   "country": "United States",
+   "city": "Brooklyn",
+   "address": "",
+   "lat": "40.6501",
+   "lon": "-73.94958",
+   "website": "https://aimdentallab.com",
+   "phone": "+1-718-854-3900",
+   "email": "digital@aimdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4337",
+   "name": "Alliance Dental Lab",
+   "country": "United States",
+   "city": "Tampa",
+   "address": "",
+   "lat": "27.94752",
+   "lon": "-82.45843",
+   "website": "https://alliancedl.com",
+   "phone": "+1 (813) 562-1199",
+   "email": "alliance.dental.lab2022@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4345",
+   "name": "American Dental Laboratory",
+   "country": "United States",
+   "city": "Dallas",
+   "address": "",
+   "lat": "32.78306",
+   "lon": "-96.80667",
+   "website": "https://adldp.com",
+   "phone": "",
+   "email": "info@adldp.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4348",
+   "name": "AmeriDent Lab",
+   "country": "United States",
+   "city": "Edina",
+   "address": "",
+   "lat": "44.88969",
+   "lon": "-93.34995",
+   "website": "https://ameridentlab.com",
+   "phone": "+1 (612) 400 9444",
+   "email": "info@ameridentlab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4364",
+   "name": "Arcari Dental Lab",
+   "country": "United States",
+   "city": "Wakefield",
+   "address": "",
+   "lat": "40.89788",
+   "lon": "-73.85236",
+   "website": "https://arcaridentallab.ddxdental.com",
+   "phone": "01880-3447",
+   "email": "info@arcaridentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4367",
+   "name": "ARtech Cosmetic Dental Laboratory",
+   "country": "United States",
+   "city": "Houston",
+   "address": "",
+   "lat": "29.76328",
+   "lon": "-95.36327",
+   "website": "https://artechcosmetic.com",
+   "phone": "32832333-1",
+   "email": "info@artechcosmetic.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4370",
+   "name": "Artisan Dental Lab · Hawthorne Boulevard Business Association",
+   "country": "United States",
+   "city": "Portland",
+   "address": "",
+   "lat": "45.52345",
+   "lon": "-122.67621",
+   "website": "https://hawthorneblvd.com",
+   "phone": "",
+   "email": "administrator@hawthorneblvd.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4378",
+   "name": "Associated Dental Lab",
+   "country": "United States",
+   "city": "Los Angeles",
+   "address": "",
+   "lat": "34.05223",
+   "lon": "-118.24368",
+   "website": "https://associated-dl.com; https://associateddl.com",
+   "phone": "+1 (310) 208 4373",
+   "email": "office@associateddl.com",
+   "sources": [
+    "own site confirmed (2)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4406",
+   "name": "Best Dental Lab Services",
+   "country": "United States",
+   "city": "Seattle",
+   "address": "",
+   "lat": "47.60621",
+   "lon": "-122.33207",
+   "website": "https://nwdentalarts.com",
+   "phone": "",
+   "email": "info@nwdentalarts.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4425",
+   "name": "Cadmus Dental Lab",
+   "country": "United States",
+   "city": "Phoenix",
+   "address": "",
+   "lat": "33.44838",
+   "lon": "-112.07404",
+   "website": "https://cadmusdentallab.com",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4450",
+   "name": "Nazarko Dental Lab",
+   "country": "United States",
+   "city": "Detroit",
+   "address": "",
+   "lat": "42.33143",
+   "lon": "-83.04575",
+   "website": "https://nazarkodentallab.com",
+   "phone": "+15869999010",
+   "email": "info@nazarkodentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4460",
+   "name": "Dental Plus Laboratory",
+   "country": "United States",
+   "city": "Dallas",
+   "address": "",
+   "lat": "32.78306",
+   "lon": "-96.80667",
+   "website": "https://dentalpluslab.com",
+   "phone": "+19722713399",
+   "email": "contact@dentalpluslab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4461",
+   "name": "Electric Arts",
+   "country": "United States",
+   "city": "Austin",
+   "address": "",
+   "lat": "30.26715",
+   "lon": "-97.74306",
+   "website": "https://electricartsdentallab.com",
+   "phone": "+2024-08-13",
+   "email": "info@electricartsdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4472",
+   "name": "Crown and Bridge Lab: Zirconia, E.max & PFM",
+   "country": "United States",
+   "city": "Chicago",
+   "address": "",
+   "lat": "41.85003",
+   "lon": "-87.65005",
+   "website": "https://gcdl.net",
+   "phone": "+1-224-754-3100",
+   "email": "customerservice@gcdl.net",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4494",
+   "name": "Assured Dental Lab | Portland, Oregon",
+   "country": "United States",
+   "city": "Milwaukie",
+   "address": "",
+   "lat": "45.44623",
+   "lon": "-122.63926",
+   "website": "https://assureddentallab.com",
+   "phone": "+15032835375",
+   "email": "lab@assuredpdx.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4495",
+   "name": "DW Dental Lab",
+   "country": "United States",
+   "city": "Phoenix",
+   "address": "",
+   "lat": "33.44838",
+   "lon": "-112.07404",
+   "website": "https://dwdentallab.com",
+   "phone": "",
+   "email": "dwdentallab@dwdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4496",
+   "name": "Jerry’s Dental Lab",
+   "country": "United States",
+   "city": "Tampa",
+   "address": "",
+   "lat": "27.94752",
+   "lon": "-82.45843",
+   "website": "https://jerrysdentallab.com",
+   "phone": "0-9185-4031-90",
+   "email": "jerrysdentallab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4497",
+   "name": "Dental Lab Art",
+   "country": "United States",
+   "city": "Miami",
+   "address": "",
+   "lat": "25.77427",
+   "lon": "-80.19366",
+   "website": "https://denlabart.com",
+   "phone": "1789790605",
+   "email": "manager@denlabart.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4498",
+   "name": "Dental Lab in Glendale & Los Angeles, CA",
+   "country": "United States",
+   "city": "Los Angeles",
+   "address": "",
+   "lat": "34.05223",
+   "lon": "-118.24368",
+   "website": "https://giedentallab.com",
+   "phone": "+1-800-292-5525",
+   "email": "info@giedentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4499",
+   "name": "Dental Lab Los Angeles",
+   "country": "United States",
+   "city": "Los Angeles",
+   "address": "",
+   "lat": "34.05223",
+   "lon": "-118.24368",
+   "website": "https://continentaldental.com",
+   "phone": "",
+   "email": "customerservice@continentaldental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4501",
+   "name": "Dental Lab Serving Miami, FL",
+   "country": "United States",
+   "city": "Miami",
+   "address": "",
+   "lat": "25.77427",
+   "lon": "-80.19366",
+   "website": "https://primedentallab.com",
+   "phone": "+19549986422",
+   "email": "info@primedentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4522",
+   "name": "Digi Tech Dental Laboratory #1 in the Chicago Area",
+   "country": "United States",
+   "city": "Chicago",
+   "address": "",
+   "lat": "41.85003",
+   "lon": "-87.65005",
+   "website": "https://digitechdentallab.com",
+   "phone": "",
+   "email": "robert@digitechdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4578",
+   "name": "HF Dental Lab",
+   "country": "United States",
+   "city": "Miami",
+   "address": "",
+   "lat": "25.77427",
+   "lon": "-80.19366",
+   "website": "https://hfdentallab.com",
+   "phone": "",
+   "email": "contact@hfdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4580",
+   "name": "Highland Dental Lab",
+   "country": "United States",
+   "city": "Dallas",
+   "address": "",
+   "lat": "32.78306",
+   "lon": "-96.80667",
+   "website": "https://hdlaboratory.com",
+   "phone": "0 -12 1 -24 3 -35",
+   "email": "cristal@hdlaboratory.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4581",
+   "name": "HJ Dental Lab",
+   "country": "United States",
+   "city": "Boston",
+   "address": "",
+   "lat": "42.35843",
+   "lon": "-71.05977",
+   "website": "https://hjdentallab.com",
+   "phone": "+16787704208",
+   "email": "hello@hjdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4587",
+   "name": "Hopkins Dental Laboratory",
+   "country": "United States",
+   "city": "Minneapolis",
+   "address": "",
+   "lat": "44.97997",
+   "lon": "-93.26384",
+   "website": "https://hopkinsdentallab.com",
+   "phone": "1121208208",
+   "email": "kurt@hopkinsdenatllab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4590",
+   "name": "HTX Dental Lab",
+   "country": "United States",
+   "city": "Houston",
+   "address": "",
+   "lat": "29.76328",
+   "lon": "-95.36327",
+   "website": "https://htxdentallab.com",
+   "phone": "000859 100",
+   "email": "htxdentallab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4603",
+   "name": "jimenez dental minneapolis edgar jimenez faacd cosmetic dental lab",
+   "country": "United States",
+   "city": "Minneapolis",
+   "address": "",
+   "lat": "44.97997",
+   "lon": "-93.26384",
+   "website": "https://jdsmpls.com",
+   "phone": "",
+   "email": "info@jdsmpls.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4614",
+   "name": "l Pindan Dental Laboratory l Digital Dental Lab",
+   "country": "United States",
+   "city": "Chicago",
+   "address": "",
+   "lat": "41.85003",
+   "lon": "-87.65005",
+   "website": "https://pindandentallab.com",
+   "phone": "131752393-1",
+   "email": "info@pindandentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4646",
+   "name": "Miami Dental Lab. Julian Ceramic: Precision Dental Restorations",
+   "country": "United States",
+   "city": "Miami",
+   "address": "",
+   "lat": "25.77427",
+   "lon": "-80.19366",
+   "website": "https://julianceramic.com",
+   "phone": "",
+   "email": "lab@julianceramic.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4662",
+   "name": "Natural Smiles Dental Lab",
+   "country": "United States",
+   "city": "Denver",
+   "address": "",
+   "lat": "39.73915",
+   "lon": "-104.9847",
+   "website": "https://naturalsmilesdentallab.com",
+   "phone": "30936574118",
+   "email": "digital@naturalsmilesdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4668",
+   "name": "Nexgen Dental Laboratory",
+   "country": "United States",
+   "city": "Tampa",
+   "address": "",
+   "lat": "27.94752",
+   "lon": "-82.45843",
+   "website": "https://nexgendental.com",
+   "phone": "+1-813-803-7508",
+   "email": "guide@nexgendental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4681",
+   "name": "On the Cusp Dental Laboratory",
+   "country": "United States",
+   "city": "Denver",
+   "address": "",
+   "lat": "39.73915",
+   "lon": "-104.9847",
+   "website": "https://ocdguys.com",
+   "phone": "",
+   "email": "ocdlab@ocdguys.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4691",
+   "name": "San Diego Cosmetic Dental Lab",
+   "country": "United States",
+   "city": "San Diego",
+   "address": "",
+   "lat": "32.71571",
+   "lon": "-117.16472",
+   "website": "https://sandiegocosmeticdentallab.com",
+   "phone": "+1 (619) 975-9126",
+   "email": "info@sandiegocosmeticdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4694",
+   "name": "Our Lab & Machines",
+   "country": "United States",
+   "city": "Miami",
+   "address": "",
+   "lat": "25.77427",
+   "lon": "-80.19366",
+   "website": "https://ydfdental.com",
+   "phone": "+1 (786) 928-9899",
+   "email": "cases@ydfdental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4712",
+   "name": "Pickett Dental Laboratory",
+   "country": "United States",
+   "city": "Phoenix",
+   "address": "",
+   "lat": "33.44838",
+   "lon": "-112.07404",
+   "website": "https://pickettdentalab.com",
+   "phone": "85029-4230",
+   "email": "allen@pickettdentalab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4718",
+   "name": "Premier and Confident Dental Lab MN",
+   "country": "United States",
+   "city": "Fridley",
+   "address": "",
+   "lat": "45.08608",
+   "lon": "-93.26328",
+   "website": "https://confidentlabmn.com",
+   "phone": "+17637852435",
+   "email": "contact@confidentlabmn.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4730",
+   "name": "Prosthodontic Dental Lab",
+   "country": "United States",
+   "city": "Denver",
+   "address": "",
+   "lat": "39.73915",
+   "lon": "-104.9847",
+   "website": "https://prosthodonticdentallab.com",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4734",
+   "name": "Qualident Laboratory Corporation",
+   "country": "United States",
+   "city": "Miami",
+   "address": "",
+   "lat": "25.77427",
+   "lon": "-80.19366",
+   "website": "https://qualidentusa.com",
+   "phone": "1728915952",
+   "email": "qualident@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4742",
+   "name": "Reliable Dental Lab",
+   "country": "United States",
+   "city": "Dallas",
+   "address": "",
+   "lat": "32.78306",
+   "lon": "-96.80667",
+   "website": "https://rdldental.com",
+   "phone": "+1-855-808-5511",
+   "email": "office@rdldental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4751",
+   "name": "Respect U Dental Lab",
+   "country": "United States",
+   "city": "Brooklyn",
+   "address": "",
+   "lat": "40.6501",
+   "lon": "-73.94958",
+   "website": "https://respectudental.com",
+   "phone": "+13475276096",
+   "email": "contact@respectudental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4764",
+   "name": "Seashine Dental Lab",
+   "country": "United States",
+   "city": "Seattle",
+   "address": "",
+   "lat": "47.60621",
+   "lon": "-122.33207",
+   "website": "https://seashinedental.com",
+   "phone": "",
+   "email": "info@seashinedental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4766",
+   "name": "Seattle Dental Lab",
+   "country": "United States",
+   "city": "Seattle",
+   "address": "",
+   "lat": "47.60621",
+   "lon": "-122.33207",
+   "website": "https://elderdentallab.com",
+   "phone": "+1-425-486-6911",
+   "email": "form@elderdentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4770",
+   "name": "Durable Dental Lab",
+   "country": "United States",
+   "city": "Buffalo Grove",
+   "address": "",
+   "lat": "42.15141",
+   "lon": "-87.95979",
+   "website": "https://durabledentallab.com",
+   "phone": "+1 (847) 485-7356",
+   "email": "info@durabledentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4772",
+   "name": "Seretti Dental Laboratory",
+   "country": "United States",
+   "city": "Austin",
+   "address": "",
+   "lat": "30.26715",
+   "lon": "-97.74306",
+   "website": "https://serettidentallab.com",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4773",
+   "name": "Services · Dental Lab by Blush",
+   "country": "United States",
+   "city": "Houston",
+   "address": "",
+   "lat": "29.76328",
+   "lon": "-95.36327",
+   "website": "https://dentallabbyblush.com",
+   "phone": "+1 832-234-8211",
+   "email": "dentallabbyblush@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4775",
+   "name": "Shama Dental Lab in Seattle, WA",
+   "country": "United States",
+   "city": "Seattle",
+   "address": "",
+   "lat": "47.60621",
+   "lon": "-122.33207",
+   "website": "https://shamadentallab.com",
+   "phone": "1797547094",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4776",
+   "name": "Shikosha Dental Lab's team",
+   "country": "United States",
+   "city": "Portland",
+   "address": "",
+   "lat": "45.52345",
+   "lon": "-122.67621",
+   "website": "https://shikosha.com",
+   "phone": "",
+   "email": "clientrelations@shikosha.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4798",
+   "name": "superiordentallab.net",
+   "country": "United States",
+   "city": "Philadelphia",
+   "address": "",
+   "lat": "39.95238",
+   "lon": "-75.16362",
+   "website": "https://superiordentallab.net",
+   "phone": "",
+   "email": "superiordentallab@comcast.net",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4799",
+   "name": "Tampa Bay Dental Lab",
+   "country": "United States",
+   "city": "Tampa",
+   "address": "",
+   "lat": "27.94752",
+   "lon": "-82.45843",
+   "website": "https://naturalesthetics.net",
+   "phone": "+1-813-888-6197",
+   "email": "info@naturalesthetics.net",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4804",
+   "name": "The Portland Dental Lab",
+   "country": "United States",
+   "city": "Portland",
+   "address": "",
+   "lat": "45.52345",
+   "lon": "-122.67621",
+   "website": "https://theportlanddentallaboratory.com",
+   "phone": "1-503-597-8662",
+   "email": "portlanddentallab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4807",
+   "name": "Tooth Genie Dental Studio Tampa, Florida Full Service Dental Lab",
+   "country": "United States",
+   "city": "Tampa",
+   "address": "",
+   "lat": "27.94752",
+   "lon": "-82.45843",
+   "website": "https://toothgeniedental.com",
+   "phone": "104469598-1",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4821",
+   "name": "VANG DENTAL LAB",
+   "country": "United States",
+   "city": "Philadelphia",
+   "address": "",
+   "lat": "39.95238",
+   "lon": "-75.16362",
+   "website": "https://vangdentallab.com",
+   "phone": "109312898",
+   "email": "vangdentallab@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4829",
+   "name": "YGL Dental Laboratory",
+   "country": "United States",
+   "city": "Hialeah",
+   "address": "",
+   "lat": "25.8576",
+   "lon": "-80.27811",
+   "website": "https://ygldentallab.com",
+   "phone": "+1-786-542-1180",
+   "email": "info@ygldentallab.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4831",
+   "name": "Your Houston Dental Lab",
+   "country": "United States",
+   "city": "Houston",
+   "address": "",
+   "lat": "29.76328",
+   "lon": "-95.36327",
+   "website": "https://miracledentallab.com",
+   "phone": "",
+   "email": "drelariny@yahoo.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4836",
+   "name": "3D Dental Dental Laboratory Melbourne",
+   "country": "Australia",
+   "city": "Melbourne",
+   "address": "",
+   "lat": "-37.814",
+   "lon": "144.96332",
+   "website": "https://3ddental.au",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4840",
+   "name": "DentalWorks",
+   "country": "Australia",
+   "city": "Brisbane",
+   "address": "",
+   "lat": "-27.46794",
+   "lon": "153.02809",
+   "website": "https://dentalworks.com.au",
+   "phone": "",
+   "email": "info@dentalworks.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4846",
+   "name": "ADELAIDE LABORATORIES",
+   "country": "Australia",
+   "city": "Adelaide",
+   "address": "",
+   "lat": "-34.92866",
+   "lon": "138.59863",
+   "website": "https://adelaidelaboratories.com",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4851",
+   "name": "austindentallaboratory.com.au",
+   "country": "Australia",
+   "city": "Central Coast",
+   "address": "",
+   "lat": "-33.42979",
+   "lon": "151.37144",
+   "website": "https://austindentallaboratory.com.au",
+   "phone": "0412122950",
+   "email": "adamsguitarsetups@gmail.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4854",
+   "name": "BCI Dental Laboratory",
+   "country": "Australia",
+   "city": "Hobart",
+   "address": "",
+   "lat": "-42.87936",
+   "lon": "147.32941",
+   "website": "https://bcidental.com.au",
+   "phone": "",
+   "email": "admin@bcidental.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4883",
+   "name": "Adelaide Hills Dental Laboratory",
+   "country": "Australia",
+   "city": "Adelaide",
+   "address": "",
+   "lat": "-34.92866",
+   "lon": "138.59863",
+   "website": "https://adelaidehillsdental.com.au",
+   "phone": "0400 717 063",
+   "email": "info@adelaidehillsdental.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4896",
+   "name": "Dental 32 Laboratory",
+   "country": "Australia",
+   "city": "Wollongong",
+   "address": "",
+   "lat": "-34.424",
+   "lon": "150.89345",
+   "website": "https://dental32laboratory.com.au",
+   "phone": "0403621718",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E4903",
+   "name": "Dental Laboratory Australia",
+   "country": "Australia",
+   "city": "Melbourne",
+   "address": "",
+   "lat": "-37.814",
+   "lon": "144.96332",
+   "website": "https://mag-dental.com",
+   "phone": "1300 538 992",
+   "email": "info@mag-dental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4904",
+   "name": "Dental Laboratory Perth",
+   "country": "Australia",
+   "city": "Perth",
+   "address": "",
+   "lat": "-31.95224",
+   "lon": "115.8614",
+   "website": "https://oceanicdental.au",
+   "phone": "1300 792 990",
+   "email": "info@oceanicdental.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4938",
+   "name": "Expert Dental Laboratory Services in Perth, WA",
+   "country": "Australia",
+   "city": "Perth",
+   "address": "",
+   "lat": "-31.95224",
+   "lon": "115.8614",
+   "website": "https://dentcraftlab.com.au",
+   "phone": "",
+   "email": "info@dentcraftlab.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4943",
+   "name": "Forma Dental Lab",
+   "country": "Australia",
+   "city": "Melbourne",
+   "address": "",
+   "lat": "-37.814",
+   "lon": "144.96332",
+   "website": "https://formadental.com.au",
+   "phone": "+61495013065",
+   "email": "orders@formadental.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4951",
+   "name": "H.A.B Dental Laboratory",
+   "country": "Australia",
+   "city": "Adelaide",
+   "address": "",
+   "lat": "-34.92866",
+   "lon": "138.59863",
+   "website": "https://hablab.com.au",
+   "phone": "",
+   "email": "admin@hablab.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4952",
+   "name": "Hackney Dental Laboratory",
+   "country": "Australia",
+   "city": "Adelaide",
+   "address": "",
+   "lat": "-34.92866",
+   "lon": "138.59863",
+   "website": "https://hackneylab.com.au",
+   "phone": "+61493118639",
+   "email": "accounts@hackneylab.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4957",
+   "name": "Hizart Dental Laboratory",
+   "country": "Australia",
+   "city": "Sydney",
+   "address": "",
+   "lat": "-33.86785",
+   "lon": "151.20732",
+   "website": "https://hizartdental.com.au",
+   "phone": "",
+   "email": "contact@hizartdental.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4967",
+   "name": "Infinity Dental Laboratory",
+   "country": "Australia",
+   "city": "Newcastle",
+   "address": "",
+   "lat": "-32.92953",
+   "lon": "151.7801",
+   "website": "https://infinitydental.com.au",
+   "phone": "",
+   "email": "info@infinitydental.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4968",
+   "name": "J&K Dental Lab",
+   "country": "Australia",
+   "city": "Brisbane",
+   "address": "",
+   "lat": "-27.46794",
+   "lon": "153.02809",
+   "website": "https://jnkdental.com",
+   "phone": "0 5 4 9 8 10 4-1 8",
+   "email": "info@jnkdental.com",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4987",
+   "name": "Melbourne Smiles Dental Laboratory",
+   "country": "Australia",
+   "city": "Melbourne",
+   "address": "",
+   "lat": "-37.814",
+   "lon": "144.96332",
+   "website": "https://melbsmiles.com.au",
+   "phone": "0660726786",
+   "email": "hello@melbsmiles.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E4991",
+   "name": "MJ Dentlab",
+   "country": "Australia",
+   "city": "Sydney",
+   "address": "",
+   "lat": "-33.86785",
+   "lon": "151.20732",
+   "website": "https://dentlab.com.au",
+   "phone": "+61 405 040 909",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": false
+  },
+  {
+   "id": "E5013",
+   "name": "Perth Dental Laboratory",
+   "country": "Australia",
+   "city": "Perth",
+   "address": "",
+   "lat": "-31.95224",
+   "lon": "115.8614",
+   "website": "https://insightdc.com.au",
+   "phone": "",
+   "email": "smile@insightdc.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  },
+  {
+   "id": "E5017",
+   "name": "Proslab",
+   "country": "Australia",
+   "city": "Melbourne",
+   "address": "",
+   "lat": "-37.814",
+   "lon": "144.96332",
+   "website": "https://proslab.com.au",
+   "phone": "+61-3-8809-0500",
+   "email": "bookings@proslab.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E5033",
+   "name": "SparX Lab",
+   "country": "Australia",
+   "city": "Parramatta",
+   "address": "",
+   "lat": "-33.8178",
+   "lon": "151.00348",
+   "website": "https://sparxlab.com.au",
+   "phone": "+61272029555",
+   "email": "info@sparxlab.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E5037",
+   "name": "SYD Dental Laboratory, Willoughby, 2068, Penshurst Street, Sydney",
+   "country": "Australia",
+   "city": "Chatswood",
+   "address": "",
+   "lat": "-33.8",
+   "lon": "151.18333",
+   "website": "https://syddentallaboratory.com.au",
+   "phone": "",
+   "email": "",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": false
+  },
+  {
+   "id": "E5054",
+   "name": "Unique Dental Lab",
+   "country": "Australia",
+   "city": "Perth",
+   "address": "",
+   "lat": "-31.95224",
+   "lon": "115.8614",
+   "website": "https://uniquedentallab.com.au",
+   "phone": "047347917",
+   "email": "info@uniquedentallab.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "verified",
+   "email_confirmed": true
+  },
+  {
+   "id": "E5055",
+   "name": "VIP Dental Laboratory",
+   "country": "Australia",
+   "city": "Melbourne",
+   "address": "",
+   "lat": "-37.814",
+   "lon": "144.96332",
+   "website": "https://vipdentallaboratory.com.au",
+   "phone": "+61480697998",
+   "email": "hello@vipdentallaboratory.com.au",
+   "sources": [
+    "own site confirmed (1)"
+   ],
+   "licence": "facts published by the lab itself; no licence needed",
+   "attribution": "None required. Facts published by the business itself.",
+   "verified": "not found",
+   "email_confirmed": true
+  }
+ ]
+}
