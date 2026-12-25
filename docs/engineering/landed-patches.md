@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 4699c4a | homz | 43ee85025a5152376a3647c2a07c31edc8ee5291 | homz-language-guard.patch-fe680877.gz | homzdoctor: the language guard is one rule, and the server applies it to what it records |
+| 0a7ab18 | homz | a0a9ed4fb251 | homz-notscreened-callsite.patch-bd624382.gz | homzdoctor: one rule feeds all three call sites, so a stored case is not drawn as screened |
+| 1da869f | homz | 43ee85025a5152376a3647c2a07c31edc8ee5291 | homz-language-guard.patch-fe680877.gz | homzdoctor: the language guard is one rule, and the server applies it to what it records |
 | 8a5d544 | procad | f3899e31f3a1537c437bb9230ec71ab08855dc5e | procad-case-line-text.patch-67e177fc.gz | procad: the case line is text, so a missing helper cannot disable the downloads |
 | 7bf1f58 | procad | 74c94d2 | gallery-ar-register.patch-a8aa08af.gz | atlas gallery: the Arabic scale note is formal, and a test |
 | b5a7c08 | procad | be7de4eba260040807f56ab2e7d5f67fdf0c3737 | procad-case-id.patch-433b2fea.gz | procad: the case identifier on the page, in the mesh and in |
