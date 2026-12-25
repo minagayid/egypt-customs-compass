@@ -13,7 +13,6 @@
   var go = document.getElementById('ck-go');
   var S = {};
   try { S = JSON.parse(document.getElementById('ck-i18n').textContent); } catch (e) { S = {}; }
-  var lang = (document.documentElement.lang || 'en').toLowerCase();
 
   function text(id, value) {
     var el = document.getElementById(id);
