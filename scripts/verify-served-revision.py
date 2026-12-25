@@ -174,6 +174,7 @@ def main():
     parser.add_argument('--base', required=True, help='the site origin, e.g. https://atlasworkbench.pages.dev')
     parser.add_argument('--expected', required=True, help='path to the version.json of the deployed zip')
     parser.add_argument('--wait', type=int, default=90, help='seconds to keep re-reading before calling it a mismatch')
+    parser.add_argument('--result', help='write the outcome as JSON here, for the step that reports it to a person')
     parser.add_argument('--read-timeout', type=int, default=30,
                         help='seconds a single read of the edge may take before it counts as unreadable')
     parser.add_argument('--health', action='store_true',
@@ -232,16 +233,41 @@ def main():
     # mismatch: the edge serves something, and it is not what was published. An unreadable
     # identity means this run cannot tell what the edge serves at all, and the honest answer is
     # "I cannot tell" - never "the deploy failed, move it".
+    def report(outcome, missing=(), disagreeing=()):
+        # A red run with no reason in it is how a build reaches production unannounced. The step
+        # after this one reads this file and opens an issue carrying both identities, so nobody
+        # has to open a log to find out what happened.
+        if not args.result:
+            return
+        payload = {
+            'outcome': outcome,
+            'base': args.base,
+            'expected': identity(expected),
+            'served': identity(served) if 'error' not in (served or {}) else {},
+            'served_unreadable': (served or {}).get('error', '') or '',
+            'missing': list(missing),
+            'disagreeing': list(disagreeing),
+        }
+        try:
+            with open(args.result, 'w', encoding='utf-8') as handle:
+                json.dump(payload, handle, indent=1)
+                handle.write('\n')
+        except OSError as error:
+            print('::warning::could not write the result file: %s' % error)
+
     if 'error' in (served or {}):
         print('::error::the edge did not answer a readable identity: %s' % served['error'])
         print('Nothing was written. This run cannot tell what production serves.')
+        report('unreadable')
         return 2
     missing = [field for field in FIELDS if not (identity(served).get(field))]
     if missing:
         print('::error::the edge answered a partial identity, missing %s' % ', '.join(missing))
         print('Nothing was written. A partial identity is not a mismatch and not a match.')
+        report('unreadable', missing=missing)
         return 2
     print('Nothing was written. A mismatch is for a person to look at, not for this job to repair.')
+    report('mismatch', disagreeing=[f for f in FIELDS if identity(served).get(f) != identity(expected).get(f)])
     return 1
 
 

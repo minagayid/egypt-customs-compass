@@ -23,6 +23,9 @@ on:
         default: ""
 permissions:
   contents: read
+  # The publish job opens an issue when a read-back fails, so a build that reached production
+  # unverified reaches a person instead of sitting in a log.
+  issues: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -94,7 +97,17 @@ jobs:
         timeout-minutes: 20
         run: python3 scripts/fetch-muscle-geometry.py
       - name: Run synthetic workflow and settlement checks
-        run: node --test
+        # tee so the next step can name the failing files on the run page. pipefail keeps the
+        # step's exit code honest: without it the pipeline would report tee's status, not node's.
+        run: |
+          set -o pipefail
+          node --test 2>&1 | tee "$RUNNER_TEMP/tests.log"
+      - name: Name the suites that failed
+        # The whole suite gates every project's publish. On 25 December two ProCAD tests held four
+        # lanes' fixes all afternoon and the run page named only this step. This puts the files on
+        # the run page and in the summary. It changes nothing about what publishes.
+        if: failure()
+        run: python3 scripts/name-failing-suites.py "$RUNNER_TEMP/tests.log"
       - name: Validate the public Atlas bundle
         run: |
           python3 scripts/build-atlas.py atlas.zip
@@ -261,6 +274,7 @@ jobs:
           echo "Deploying the tested commit $TESTED to $target on branch $branch"
           "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist --project-name="$target" --branch="$branch" --commit-hash="$TESTED"
       - name: Verify production serves the build it just published
+        id: verify_served
         if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
         env:
           PROJECT: ${{ github.event.inputs.project }}
@@ -280,7 +294,31 @@ jobs:
           python3 scripts/verify-served-revision.py \
             --base "https://${target}.pages.dev" \
             --expected dist/version.json \
+            --result "$RUNNER_TEMP/verify-result.json" \
             --wait 120
+      - name: Say it to a person when the read-back did not agree
+        # Only when the read-back failed, and only then: an issue on every green run is noise, and
+        # noise is how a real one gets missed. A build that reached production without being
+        # verified is the one case that must not be a red run in a log nobody opens.
+        if: failure() && steps.verify_served.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PROJECT: ${{ github.event.inputs.project }}
+          TESTED: ${{ needs.test.outputs.sha }}
+        run: |
+          target="${PROJECT:-atlasworkbench}"
+          python3 scripts/report-unverified-publish.py \
+            --result "$RUNNER_TEMP/verify-result.json" \
+            --run-url "$RUN_URL" \
+            --commit "$TESTED" \
+            --project "$target" \
+            --title-out "$RUNNER_TEMP/issue-title.txt" \
+            --body-out "$RUNNER_TEMP/issue-body.md"
+          gh issue create --repo "$REPO" \
+            --title "$(cat "$RUNNER_TEMP/issue-title.txt")" \
+            --body-file "$RUNNER_TEMP/issue-body.md"
       - name: Check the edge is serving this build
         if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
         run: |
