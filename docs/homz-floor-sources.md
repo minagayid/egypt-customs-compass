@@ -192,6 +192,32 @@ tests/homz-negation-scope.test.mjs holds both directions. Two stroke phrases («
 gap: they go quiet when the conjunction is glued on («وكلامها متلخبط»), which the table's own
 invariant test catches.
 
+## The independent case set: what the floor does on presentations it was not built against
+
+The 46-case set is green because it was written from the same guidance the rules came from. So on
+25 December twenty cases were written from guidance no rule cites: healthdirect (Australia) on
+abdominal pain, head injuries and concussion, and the CDC HEAR HER maternal warning signs. The
+Arabic cases were written as dialect, not translated from the English ones. All twenty were written
+down with their expected level and source before any of them was screened.
+
+The result, measured once and recorded in `tests/fixtures/homz-floor-cases-independent.json`:
+
+| language | n | correct | over-triaged | missed |
+| --- | --- | --- | --- | --- |
+| English | 10 | 3 | 0 | 7 |
+| Arabic | 10 | 3 | 0 | 7 |
+| all | 20 | 6 | 0 | 14 |
+
+Nothing was over-triaged, in either language. Every miss is the same shape: a presentation the
+table has no rule or phrase for at all - green vomit with a swollen belly, black tar-like stools, a
+fever with severe abdominal pain, clear fluid from the nose after a head injury, a stiff neck after
+one, heavy bleeding five days after giving birth, and abdominal pain that wakes the person at night.
+The three the floor got right in each language were the three mild ones, which is the direction a
+screen should fail in.
+
+That number is the honest one, and it is the baseline: any rule added to meet these cases has to
+say so here, because once a case has been seen it stops being independent.
+
 ## What the screen cannot do at all, whatever the rules say
 
 - It cannot see what was not written. Every rule is a phrase in the person's own words; a

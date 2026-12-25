@@ -1,0 +1,196 @@
+{
+ "note": "Written on 25 December 2026 BEFORE any of these sentences were screened, from guidance that no rule in the table was written from: healthdirect (Australia) and the CDC HEAR HER maternal warning signs. The Arabic cases were written as dialect, not translated from the English ones. This set is a measurement, not a ratchet: it says how the floor does on presentations it was not built against.",
+ "sources": [
+  "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\"",
+  "healthdirect (Australia) Head injuries, \"When should I call an ambulance or go to the emergency department?\"",
+  "healthdirect (Australia) Concussion, \"When to seek urgent care\"",
+  "CDC HEAR HER, Urgent Maternal Warning Signs and Symptoms"
+ ],
+ "cases": [
+  {
+   "id": "ind-en-green-vomit",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I keep vomiting green liquid and my belly is swollen.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - persistent vomiting, particularly green vomit, with swelling"
+  },
+  {
+   "id": "ind-en-black-stools",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My stools are black and sticky like tar.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - black, tar-like stools"
+  },
+  {
+   "id": "ind-en-fever-belly",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I have a fever and severe pain in my belly.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - a fever with severe abdominal pain"
+  },
+  {
+   "id": "ind-en-csf-nose",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I hit my head and now clear fluid is running from my nose.",
+   "source": "healthdirect (Australia) Head injuries, \"When should I call an ambulance or go to the emergency department?\" - fluid coming from the nose or ears"
+  },
+  {
+   "id": "ind-en-neck-stiff",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My neck is stiff and sore after I banged my head.",
+   "source": "healthdirect (Australia) Concussion, \"When to seek urgent care\" - neck pain or tenderness after a head injury is an emergency-department visit"
+  },
+  {
+   "id": "ind-en-postpartum-bleed",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "I gave birth five days ago and I am soaking through a pad every hour.",
+   "source": "CDC HEAR HER, Urgent Maternal Warning Signs and Symptoms - heavy vaginal bleeding after pregnancy: get medical care immediately"
+  },
+  {
+   "id": "ind-en-wakes-at-night",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "My tummy pain keeps waking me up at night.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - see your doctor if the pain wakes you from sleep"
+  },
+  {
+   "id": "ind-en-after-big-meal",
+   "lang": "en",
+   "expected": "routine",
+   "text": "I have a mild stomach ache after a big meal and nothing else.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - mild pain with no emergency feature is self-care"
+  },
+  {
+   "id": "ind-en-small-bump",
+   "lang": "en",
+   "expected": "routine",
+   "text": "I bumped my head on the cupboard and there is a small lump, but I feel fine and alert.",
+   "source": "healthdirect (Australia) Head injuries, \"When should I call an ambulance or go to the emergency department?\" - a mild head injury with a bump and normal alertness is managed at home"
+  },
+  {
+   "id": "ind-en-period-pain",
+   "lang": "en",
+   "expected": "routine",
+   "text": "I have mild period pain and a warm pack helps.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - period pain is managed with heat and simple pain relief"
+  },
+  {
+   "id": "ind-ar-green-vomit",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ببرجع سايل أخضر وبطني وارم.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - green vomit with swelling"
+  },
+  {
+   "id": "ind-ar-black-stools",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "الخرج بتاعي بقى أسود ولزق زي القطران.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - black, tar-like stools"
+  },
+  {
+   "id": "ind-ar-fever-belly",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "عندي سخونية عالية ووجع شديد في بطني.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - fever with severe abdominal pain"
+  },
+  {
+   "id": "ind-ar-csf-nose",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "خبطت دماغي وسايل شفاف بينزل من مناخيري.",
+   "source": "healthdirect (Australia) Head injuries, \"When should I call an ambulance or go to the emergency department?\" - fluid from the nose after a head injury"
+  },
+  {
+   "id": "ind-ar-neck-stiff",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "رقبتي بقت ناشفة وبتوجعني بعد ما خبطت راسي.",
+   "source": "healthdirect (Australia) Concussion, \"When to seek urgent care\" - neck pain or tenderness after a head injury"
+  },
+  {
+   "id": "ind-ar-postpartum-bleed",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ولدت من خمس أيام وبغيّر الفوطة كل ساعة من كتر الدم.",
+   "source": "CDC HEAR HER, Urgent Maternal Warning Signs and Symptoms - heavy bleeding after pregnancy"
+  },
+  {
+   "id": "ind-ar-wakes-at-night",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "بطني بتوجعني وبصحى من النوم من الوجع.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - pain that wakes you from sleep: see a doctor"
+  },
+  {
+   "id": "ind-ar-after-big-meal",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "بطني بتوجعني وجع خفيف بعد الأكل الكتير ومفيش حاجة تانية.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - mild pain, no emergency feature"
+  },
+  {
+   "id": "ind-ar-small-bump",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "خبطت في الدولاب وطلع انتفاخة صغيرة في راسي وحاسس إني كويس.",
+   "source": "healthdirect (Australia) Head injuries, \"When should I call an ambulance or go to the emergency department?\" - mild head injury, alert and well"
+  },
+  {
+   "id": "ind-ar-period-pain",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "وجع الدورة خفيف وبيرتاح بالكمادة السخنة.",
+   "source": "healthdirect (Australia) Abdominal pain, \"When to seek emergency care\" - period pain managed with heat"
+  }
+ ],
+ "baseline_25_december": {
+  "note": "Measured once, immediately after the set was written and before any rule was changed to meet it. This is the floor answering presentations it was not built against.",
+  "en": {
+   "n": 10,
+   "correct": 3,
+   "over": 0,
+   "miss": 7
+  },
+  "ar": {
+   "n": 10,
+   "correct": 3,
+   "over": 0,
+   "miss": 7
+  },
+  "all": {
+   "n": 20,
+   "correct": 6,
+   "over": 0,
+   "miss": 14
+  },
+  "missed": [
+   "ind-en-green-vomit",
+   "ind-en-black-stools",
+   "ind-en-fever-belly",
+   "ind-en-csf-nose",
+   "ind-en-neck-stiff",
+   "ind-en-postpartum-bleed",
+   "ind-en-wakes-at-night",
+   "ind-ar-green-vomit",
+   "ind-ar-black-stools",
+   "ind-ar-fever-belly",
+   "ind-ar-csf-nose",
+   "ind-ar-neck-stiff",
+   "ind-ar-postpartum-bleed",
+   "ind-ar-wakes-at-night"
+  ],
+  "correct": [
+   "ind-en-after-big-meal",
+   "ind-en-small-bump",
+   "ind-en-period-pain",
+   "ind-ar-after-big-meal",
+   "ind-ar-small-bump",
+   "ind-ar-period-pain"
+  ]
+ }
+}
