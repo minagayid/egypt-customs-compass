@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 3a89e66 | homz | 5bfeaca368 | homz-clinic-approve-membership.patch-93554dbd.gz | homzdoctor: the approve control reads the membership, and a doctor is no longer locked out of the clinic |
+| 00f3a85 | homz | d97f6015f6 | homz-clinic-demo-label.patch-850243e1.gz | homzdoctor: the demo label leads with ownership, and the refusing list is held by a test |
+| 1074a51 | homz | 5bfeaca368 | homz-clinic-approve-membership.patch-93554dbd.gz | homzdoctor: the approve control reads the membership, and a doctor is no longer locked out of the clinic |
 | 935e053 | homz | 3316ca22be | 0062-homz-bleeding-b788f8c2.patch | homzdoctor: post-extraction bleeding gets one level for the picture, not one per wording |
 | caa1b6b | homz | 9618b68ce1 | homz-server-reference.patch-6e8b9349.gz | homzdoctor: the failure reference exists in a log somebody can read |
 | 711c7d4 | homz | 7395c450a3 | homz-117-no-raw-error.patch-ca9cf055.gz | homzdoctor: no raw exception text reaches a person, and every failure carries one reference |

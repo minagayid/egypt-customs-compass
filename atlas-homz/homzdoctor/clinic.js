@@ -49,8 +49,8 @@ function loading(where, message) {
 function demoCopy(where) {
   const ar = lang === 'ar';
   if (where === 'queue') return ar
-    ? 'ده عرض توضيحي: الحالة دي بتتبني من جديد من جملة خيالية واحدة كل مرة الصفحة تفتح، ومفيش حاجة بتتخزن. اختار الحالة واقراها، ولو طلبت تصحيحات هتظهر على الصفحة دي وبس.'
-    : 'This is a demonstration: the case is built fresh by the pipeline from one fictional sentence every time the page loads, and nothing is stored. Open it and read it; a correction you ask for is shown on this page and kept nowhere.';
+    ? 'ده عرض توضيحي، ومش تابع لحد: مفيش مريض وراه ولا حساب اتبعتت له. الحالة دي بتتبني من جديد من جملة خيالية واحدة كل مرة الصفحة تفتح، ومفيش حاجة بتتخزن. اختار الحالة واقراها، ولو طلبت تصحيحات هتظهر على الصفحة دي وبس.'
+    : 'This is a demonstration, and it belongs to nobody: there is no patient behind it and no account it was sent to. The case is built fresh by the pipeline from one fictional sentence every time the page loads, and nothing is stored. Open it and read it; a correction you ask for is shown on this page and kept nowhere.';
   if (where === 'case') return ar
     ? 'دي حالة العرض التوضيحي، بتبنيها المنظومة من جملة خيالية واحدة. مفيش حاجة بتتخزن: التصحيحات اللي بتطلبها بتظهر على الصفحة دي وبس.'
     : 'This is the demonstration case, built by the pipeline from one fictional sentence. Nothing is stored: a correction you ask for is shown on this page and kept nowhere.';
