@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {copy} from '../atlas-genopedia/locales.mjs';
 import {cleanSequence, detectKind, translate, reverseComplement, readingFrames, proteinProperties, buildIndex, findPeptide, analyseSequence, looksLikeText} from '../atlas-genopedia/sequence.mjs';
 
 const HBB='MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH';
@@ -16,7 +17,11 @@ test('DNA, RNA and protein are told apart, and a guess says that it is a guess',
   assert.deepEqual(detectKind(CDS),{kind:'dna',assumed:true});
   assert.equal(detectKind(CDS.replace(/T/g,'U')).kind,'rna');
   assert.equal(detectKind(HBB).kind,'protein');
-  assert.equal(detectKind('ACGT').kind,'ambiguous');
+  /* A string of nothing but A, C, G and T is a nucleotide sequence by
+     construction: too short is its own refusal, not "ambiguous". */
+  assert.deepEqual(detectKind('ACGT'),{kind:'short',alphabet:'nucleotide',length:4,minimum:20});
+  assert.equal(detectKind('ACGTACGTACGT').kind,'short');
+  assert.equal(detectKind('ACGTACGTACGTACGTACGT').kind,'dna');
   assert.equal(detectKind('hello world 123').kind,'invalid');
   assert.equal(detectKind('').kind,'empty');
 });
@@ -87,4 +92,16 @@ test('prose is refused as text, while a short peptide and a spaced sequence stil
   assert.equal(looksLikeText('MKV'),false);
   assert.equal(looksLikeText('MVHLTPEEKS AVTALWGKVN VDEVGGEALG KVLGAFSDGL'),false);
   assert.equal(looksLikeText('ATGGTGCATCTGACTCCTGAGGAGAAGT'),false);
+});
+
+/* The two refusals are two sentences now: one says how short the input is and what
+   it needs, the other says the letters are not a sequence at all. The old single
+   sentence passed both cases, which is why it described neither. */
+test('too short and unreadable are separate sentences in every locale', () => {
+  for (const [lang, table] of Object.entries(copy)) {
+    assert.match(table.seqKindShort, /\{n\}/, `${lang}.seqKindShort has no count`);
+    assert.match(table.seqKindShort, /\{min\}/, `${lang}.seqKindShort has no minimum`);
+    assert.notEqual(table.seqKindShort, table.seqKindInvalid, `${lang} uses one sentence for both`);
+  }
+  assert.equal(copy.en.seqKindShort.replace('{n}', '12').replace('{min}', '20'), 'This is 12 bases. Analysis needs at least 20.');
 });

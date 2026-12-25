@@ -44,15 +44,21 @@ export function looksLikeText(raw){
   return !tokens.every(t=>t.length===tokens[0].length);
 }
 
+/* What the letters say the input is.
+   A string of nothing but A, C, G, T and U is a nucleotide sequence by
+   construction: it is not "ambiguous", it is short. Calling that ambiguous told a
+   person something false about their own input, so the two refusals are separate
+   now - too short (with the count and the minimum) and unreadable. */
+export const SHORT_NUCLEOTIDE=20;
 export function detectKind(sequence){
   if(!sequence)return {kind:'empty'};
-  if(NUCLEOTIDE.test(sequence)&&sequence.length>=20){
+  if(NUCLEOTIDE.test(sequence)){
+    if(sequence.length<SHORT_NUCLEOTIDE)return {kind:'short',alphabet:'nucleotide',length:sequence.length,minimum:SHORT_NUCLEOTIDE};
     const u=(sequence.match(/U/g)||[]).length,t=(sequence.match(/T/g)||[]).length;
     const kind=u&&!t?'rna':t&&u?'nucleotideMixed':t?'dna':(DNA_ONLY.test(sequence)?'dna':'rna');
     return {kind,assumed:DNA_ONLY.test(sequence)};
   }
-  if(PROTEIN.test(sequence))return sequence.length<20&&NUCLEOTIDE.test(sequence)?{kind:'ambiguous'}:{kind:'protein'};
-  if(NUCLEOTIDE.test(sequence))return {kind:'ambiguous'};
+  if(PROTEIN.test(sequence))return {kind:'protein'};
   return {kind:'invalid'};
 }
 

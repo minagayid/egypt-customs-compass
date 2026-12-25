@@ -601,6 +601,9 @@ async function runAnalysis(){
   if(!sequence){seq.phase='empty';seq.result=null;render('seq-input');return;}
   if(looksLikeText(seq.text)){seq.phase='textLike';seq.result=null;render('seq-input');return;}
   const kind=detectKind(sequence);
+  /* Too short and unreadable are different refusals with different sentences: a
+     string of nothing but ACGTU is a nucleotide sequence, not an ambiguous one. */
+  if(kind.kind==='short'){seq.phase='short';seq.short={length:kind.length,minimum:kind.minimum,alphabet:kind.alphabet};seq.result=null;seq.dropped=dropped;render('seq-input');return;}
   if(kind.kind==='invalid'||kind.kind==='ambiguous'||kind.kind==='empty'){seq.phase=kind.kind;seq.result=null;seq.dropped=dropped;render('seq-input');return;}
   seq.phase='loading';seq.result=null;render('seq-status');
   try{await loadReference();}catch{seq.phase='failed';render('seq-status');return;}
@@ -709,6 +712,7 @@ function sequencePanel(){
   }else if(seq.phase==='loading')status.textContent=val('seqLoading',{mb:'6.6'});
   else if(seq.phase==='failed')status.textContent=val('seqRefFailed');
   else if(seq.phase==='empty')status.textContent=val('seqEmpty');
+  else if(seq.phase==='short')status.textContent=val('seqKindShort',{n:num(seq.short?.length??0),min:num(seq.short?.minimum??20)});
   else if(seq.phase==='ambiguous')status.textContent=val('seqKindAmbiguous');
   else if(seq.phase==='invalid')status.textContent=val('seqKindInvalid',{n:num(seq.dropped??0)});
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
