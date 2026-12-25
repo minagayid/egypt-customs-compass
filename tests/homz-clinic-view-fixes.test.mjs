@@ -60,7 +60,11 @@ test('a case nobody has reviewed can be reviewed from this page, demonstration o
   const gate = draw.slice(draw.indexOf("$('hd-review-actions').hidden = true"));
   assert.doesNotMatch(gate, /state\.demo &&/, 'the review form is still gated on the demonstration');
   assert.match(gate, /if \(!record\.review\)/, 'the review form is not opened for an unreviewed case');
-  assert.match(gate, /\$\('hd-approve'\)\.hidden = true/, 'approval is still hidden');
+  /* The old rule was that approval is hidden as well as disabled. On 25 December a clinician read
+     that as a broken system: a control that is not there cannot say why. It is disabled and carries
+     its reason now, and homz-clinic-dead-controls holds that. */
+  assert.doesNotMatch(gate, /\$\('hd-approve'\)\.hidden = true/, 'approval is hidden again');
+  assert.match(gate, /\$\('hd-approve'\)\.disabled = true/, 'approval is still closed on this pilot');
 });
 
 test('the queue row follows the same rule as the case view', () => {

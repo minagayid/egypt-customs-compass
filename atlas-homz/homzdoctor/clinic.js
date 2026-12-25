@@ -337,7 +337,9 @@ function drawDetail() {
   $('hd-review-actions').hidden = true;
   $('hd-review-note-wrap').hidden = true;
   $('hd-correction-wrap').hidden = true;
-  $('hd-approve').hidden = true;
+  /* Approval is closed on this pilot, and the page says so next to the button rather than hiding
+     it: a disabled control with no explanation is what made a clinician think the system was
+     broken on 25 December. */
   $('hd-approve').disabled = true;
   $('hd-request').disabled = true;
   $('hd-rx-note-line').hidden = true;
@@ -434,6 +436,19 @@ function originalFor(field) {
   if (field === 'images') return ((state.selected.images) || []).map((i) => i.name).join(', ');
   return '';
 }
+
+/* The clinical check button is drawn by the shared case card. The person's page wires it; this
+   page did not, so on 25 December it was a control that did nothing and said nothing, and the
+   clinician read that as a broken system. The check runs when the case is written, on the
+   person's page, and it cannot be started from here - so the button says that instead of
+   pretending. */
+document.addEventListener('click', (event) => {
+  const button = event.target && event.target.closest ? event.target.closest('[data-act="assess"]') : null;
+  if (!button) return;
+  say(lang === 'ar'
+    ? 'الفحص السريري بيشتغل وقت ما الحالة بتتكتب، مش من الصفحة دي. لو الموديل رد، قراءته موجودة في الحالة فوق؛ وعلى النسخة دي الحصة اليومية بتتشارك وبتخلص، فممكن الحالة توصلك بالفحص الثابت بس.'
+    : 'The clinical check runs when the case is written, not from this page. If the model answered, its reading is in the case above; on this deployment the daily allowance is shared and often spent, so a case can reach you with the warning-pattern screen alone.', false);
+});
 
 $('hd-approve').addEventListener('click', async () => {
   $('hd-review-note-wrap').hidden = false;

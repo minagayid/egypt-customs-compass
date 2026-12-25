@@ -91,9 +91,10 @@
     <div class="hd-card-head"><h2>Your review</h2></div>
     <p class="sub" id="hd-rx-note-line" hidden>Approving the prescription above is the approval for this case. If something else needs correcting, use "Ask for corrections".</p>
     <div class="actions" id="hd-review-actions">
-      <button class="btn" id="hd-approve" type="button">Approve this case</button>
+      <button class="btn" id="hd-approve" type="button" disabled aria-describedby="hd-approve-why">Approve this case</button>
       <button class="btn ghost" id="hd-request" type="button">Ask for corrections</button>
     </div>
+    <p class="sub" id="hd-approve-why">Approval is not open on this pilot: record what needs correcting and the person sees your note. A button that always came back refused would be worse than one that says so.</p>
     <div id="hd-review-note-wrap" hidden>
       <div class="field" style="margin-top:14px"><label for="hd-review-note" id="hd-note-label">Note for the person</label>
         <textarea id="hd-review-note" rows="3" maxlength="4000"></textarea></div>
