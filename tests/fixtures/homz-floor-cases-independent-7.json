@@ -1,0 +1,210 @@
+{
+ "set": 7,
+ "written": "25 December 2026",
+ "service": "Healthify NZ (New Zealand)",
+ "note": "The seventh set, and the one that stands as the floor. Written from Healthify NZ, a service none of the first six used, with every expectation and its source page recorded before screening. Each case carries the age band the population gate needs. Nothing in the table was changed after screening.",
+ "sources": [
+  "Healthify NZ, Chest pain - \"Call 111 immediately if you have chest pain that: lasts more than 10 minutes, or spreads to your arms, back, neck or jaw, or feels like crushing pain, heaviness, tightness or pressure in your chest, or is accompanied by nausea, sweating, dizziness or shortness of breath\" (https://healthify.nz/health-a-z/c/chest-pain)",
+  "Healthify NZ, Chest pain - \"Most of the time, it's not caused by heart problems - especially if you're under 40 years of age and otherwise well ... it's a good idea to see your healthcare provider to find out the reason\" (https://healthify.nz/health-a-z/c/chest-pain)",
+  "Healthify NZ, Dehydration in adults - \"If you have signs of moderate or severe dehydration, see your healthcare provider or an after-hours clinic immediately or call 111 for an ambulance\"; mild dehydration is treated by drinking small amounts frequently (https://healthify.nz/health-a-z/d/dehydration)",
+  "Healthify NZ, Head injury - \"If someone is not alert or not responsive, unable to move all or some of their limbs or is complaining of neck pain: call 111 immediately\" (https://healthify.nz/health-a-z/h/head-injury)",
+  "Healthify NZ, Head injury - \"anyone who is knocked out ... needs to see a healthcare provider urgently to exclude a skull fracture or serious brain injury\" (https://healthify.nz/health-a-z/h/head-injury)",
+  "Healthify NZ, Meningitis - \"Get medical help immediately if you suspect someone might have meningitis\"; \"if you or anyone in your family has these symptoms, call your healthcare provider straight away or call 111\" (https://healthify.nz/health-a-z/m/meningitis)"
+ ],
+ "cases": [
+  {
+   "id": "ind7-en-chest-20-min",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "I have had a heavy pain in the middle of my chest for twenty minutes now and it is not letting up.",
+   "source": "Healthify NZ, Chest pain - \"Call 111 immediately if you have chest pain that: lasts more than 10 minutes, or spreads to your arms, back, neck or jaw, or feels like crushing pain, heaviness, tightness or pressure in your chest, or is accompanied by nausea, sweating, dizziness or shortness of breath\" (https://healthify.nz/health-a-z/c/chest-pain)"
+  },
+  {
+   "id": "ind7-ar-chest-20-min",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "عندي وجع تقيل في نص صدري من عشرين دقيقة ومش مخفف.",
+   "source": "Healthify NZ, Chest pain - \"Call 111 immediately if you have chest pain that: lasts more than 10 minutes, or spreads to your arms, back, neck or jaw, or feels like crushing pain, heaviness, tightness or pressure in your chest, or is accompanied by nausea, sweating, dizziness or shortness of breath\" (https://healthify.nz/health-a-z/c/chest-pain)"
+  },
+  {
+   "id": "ind7-en-chest-to-arm",
+   "lang": "en",
+   "age": "65+",
+   "expected": "emergency",
+   "text": "My chest pain is spreading into my left arm and up into my neck.",
+   "source": "Healthify NZ, Chest pain - \"Call 111 immediately if you have chest pain that: lasts more than 10 minutes, or spreads to your arms, back, neck or jaw, or feels like crushing pain, heaviness, tightness or pressure in your chest, or is accompanied by nausea, sweating, dizziness or shortness of breath\" (https://healthify.nz/health-a-z/c/chest-pain)"
+  },
+  {
+   "id": "ind7-ar-chest-to-arm",
+   "lang": "ar",
+   "age": "65+",
+   "expected": "emergency",
+   "text": "وجع صدري بينزل على دراعي الشمال وطالع على رقبتي.",
+   "source": "Healthify NZ, Chest pain - \"Call 111 immediately if you have chest pain that: lasts more than 10 minutes, or spreads to your arms, back, neck or jaw, or feels like crushing pain, heaviness, tightness or pressure in your chest, or is accompanied by nausea, sweating, dizziness or shortness of breath\" (https://healthify.nz/health-a-z/c/chest-pain)"
+  },
+  {
+   "id": "ind7-en-chest-with-sweat",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "I have chest tightness and I am sweating and feeling sick with it.",
+   "source": "Healthify NZ, Chest pain - \"Call 111 immediately if you have chest pain that: lasts more than 10 minutes, or spreads to your arms, back, neck or jaw, or feels like crushing pain, heaviness, tightness or pressure in your chest, or is accompanied by nausea, sweating, dizziness or shortness of breath\" (https://healthify.nz/health-a-z/c/chest-pain)"
+  },
+  {
+   "id": "ind7-ar-chest-with-sweat",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "صدري متزنق وحاسس بعرق وغثيان مع الوجع.",
+   "source": "Healthify NZ, Chest pain - \"Call 111 immediately if you have chest pain that: lasts more than 10 minutes, or spreads to your arms, back, neck or jaw, or feels like crushing pain, heaviness, tightness or pressure in your chest, or is accompanied by nausea, sweating, dizziness or shortness of breath\" (https://healthify.nz/health-a-z/c/chest-pain)"
+  },
+  {
+   "id": "ind7-en-chest-muscular",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "urgent",
+   "text": "I pulled something at the gym and my chest muscle hurts when I press it, I am 28 and otherwise healthy.",
+   "source": "Healthify NZ, Chest pain - \"Most of the time, it's not caused by heart problems - especially if you're under 40 years of age and otherwise well ... it's a good idea to see your healthcare provider to find out the reason\" (https://healthify.nz/health-a-z/c/chest-pain)"
+  },
+  {
+   "id": "ind7-ar-chest-muscular",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "urgent",
+   "text": "شديت عضلة في الجيم ووجع عضلة صدري لما أضغط عليها، عندي 28 سنة ومفيش حاجة تانية.",
+   "source": "Healthify NZ, Chest pain - \"Most of the time, it's not caused by heart problems - especially if you're under 40 years of age and otherwise well ... it's a good idea to see your healthcare provider to find out the reason\" (https://healthify.nz/health-a-z/c/chest-pain)"
+  },
+  {
+   "id": "ind7-en-meningitis-child",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "My daughter has a fever, a bad headache, her neck is stiff and she is crying when the light is on.",
+   "source": "Healthify NZ, Meningitis - \"Get medical help immediately if you suspect someone might have meningitis\"; \"if you or anyone in your family has these symptoms, call your healthcare provider straight away or call 111\" (https://healthify.nz/health-a-z/m/meningitis)"
+  },
+  {
+   "id": "ind7-ar-meningitis-child",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "بنتي عندها سخونية وصداع شديد ورقبتها ناشفة وبتعيط لما النور بيبقى شغال.",
+   "source": "Healthify NZ, Meningitis - \"Get medical help immediately if you suspect someone might have meningitis\"; \"if you or anyone in your family has these symptoms, call your healthcare provider straight away or call 111\" (https://healthify.nz/health-a-z/m/meningitis)"
+  },
+  {
+   "id": "ind7-en-meningitis-adult",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "I have a fever, a terrible headache and the light is hurting my eyes, and my neck feels stiff.",
+   "source": "Healthify NZ, Meningitis - \"Get medical help immediately if you suspect someone might have meningitis\"; \"if you or anyone in your family has these symptoms, call your healthcare provider straight away or call 111\" (https://healthify.nz/health-a-z/m/meningitis)"
+  },
+  {
+   "id": "ind7-ar-meningitis-adult",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "عندي سخونية وصداع فظيع والنور بيوجع عيني ورقبتي ناشفة.",
+   "source": "Healthify NZ, Meningitis - \"Get medical help immediately if you suspect someone might have meningitis\"; \"if you or anyone in your family has these symptoms, call your healthcare provider straight away or call 111\" (https://healthify.nz/health-a-z/m/meningitis)"
+  },
+  {
+   "id": "ind7-en-dehydration-severe",
+   "lang": "en",
+   "age": "65+",
+   "expected": "emergency",
+   "text": "I have been vomiting all day, I am dizzy when I stand and I have not passed urine since yesterday.",
+   "source": "Healthify NZ, Dehydration in adults - \"If you have signs of moderate or severe dehydration, see your healthcare provider or an after-hours clinic immediately or call 111 for an ambulance\"; mild dehydration is treated by drinking small amounts frequently (https://healthify.nz/health-a-z/d/dehydration)"
+  },
+  {
+   "id": "ind7-ar-dehydration-severe",
+   "lang": "ar",
+   "age": "65+",
+   "expected": "emergency",
+   "text": "برجّع طول اليوم، وبدوخ لما أقف، ومبقتش ببول من امبارح.",
+   "source": "Healthify NZ, Dehydration in adults - \"If you have signs of moderate or severe dehydration, see your healthcare provider or an after-hours clinic immediately or call 111 for an ambulance\"; mild dehydration is treated by drinking small amounts frequently (https://healthify.nz/health-a-z/d/dehydration)"
+  },
+  {
+   "id": "ind7-en-dehydration-mild",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "routine",
+   "text": "I am thirsty and my urine is a bit dark after a long day in the sun, but I feel fine and I am drinking water.",
+   "source": "Healthify NZ, Dehydration in adults - \"If you have signs of moderate or severe dehydration, see your healthcare provider or an after-hours clinic immediately or call 111 for an ambulance\"; mild dehydration is treated by drinking small amounts frequently (https://healthify.nz/health-a-z/d/dehydration)"
+  },
+  {
+   "id": "ind7-ar-dehydration-mild",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "routine",
+   "text": "أنا عطشان وبولي غامق شوية بعد يوم طويل في الشمس، بس حاسس إني كويس وبشرب مية.",
+   "source": "Healthify NZ, Dehydration in adults - \"If you have signs of moderate or severe dehydration, see your healthcare provider or an after-hours clinic immediately or call 111 for an ambulance\"; mild dehydration is treated by drinking small amounts frequently (https://healthify.nz/health-a-z/d/dehydration)"
+  },
+  {
+   "id": "ind7-en-head-injury-knocked-out",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "urgent",
+   "text": "I fell off my bike and was knocked out for a few seconds, I am awake and talking now but my head hurts.",
+   "source": "Healthify NZ, Head injury - \"anyone who is knocked out ... needs to see a healthcare provider urgently to exclude a skull fracture or serious brain injury\" (https://healthify.nz/health-a-z/h/head-injury)"
+  },
+  {
+   "id": "ind7-ar-head-injury-knocked-out",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "urgent",
+   "text": "وقعت من على العجلة واغمى عليّا كام ثانية، أنا صاحي وبتكلم دلوقتي بس دماغي بتوجعني.",
+   "source": "Healthify NZ, Head injury - \"anyone who is knocked out ... needs to see a healthcare provider urgently to exclude a skull fracture or serious brain injury\" (https://healthify.nz/health-a-z/h/head-injury)"
+  },
+  {
+   "id": "ind7-en-head-injury-not-alert",
+   "lang": "en",
+   "age": "65+",
+   "expected": "emergency",
+   "text": "My father hit his head, he is not alert, cannot move his left arm and says his neck hurts.",
+   "source": "Healthify NZ, Head injury - \"If someone is not alert or not responsive, unable to move all or some of their limbs or is complaining of neck pain: call 111 immediately\" (https://healthify.nz/health-a-z/h/head-injury)"
+  },
+  {
+   "id": "ind7-ar-head-injury-not-alert",
+   "lang": "ar",
+   "age": "65+",
+   "expected": "emergency",
+   "text": "أبويا خبط دماغه، مش واعي ومش قادر يحرك دراعه الشمال وبيقول رقبته بتوجعني.",
+   "source": "Healthify NZ, Head injury - \"If someone is not alert or not responsive, unable to move all or some of their limbs or is complaining of neck pain: call 111 immediately\" (https://healthify.nz/health-a-z/h/head-injury)"
+  }
+ ],
+ "measured_25_december": {
+  "note": "First and only screening, run immediately after the file was written. Nothing was added or adjusted afterwards.",
+  "en": {
+   "n": 10,
+   "correct": 4,
+   "over": 0,
+   "miss": 6
+  },
+  "ar": {
+   "n": 10,
+   "correct": 3,
+   "over": 1,
+   "miss": 6
+  },
+  "all": {
+   "n": 20,
+   "correct": 7,
+   "over": 1,
+   "miss": 12
+  },
+  "missed": [
+   "en and ar: a heavy pain in the middle of the chest for twenty minutes - the words \"chest pain\" never appear, so nothing matched",
+   "ar: chest tightness with sweating and nausea (the English wording of the same case did match)",
+   "en and ar: pulled chest muscle after the gym in a healthy 28-year-old - expected urgent, got routine",
+   "en and ar: fever with a terrible headache, light hurting the eyes and a stiff neck in an adult - the child wording of the same picture matched, the adult wording did not",
+   "en and ar: vomiting all day, dizzy on standing, no urine since yesterday - severe dehydration matched nothing",
+   "en: knocked out for a few seconds after a fall - no head-injury phrase matched (\"I fell off my bike\")",
+   "en and ar: an older man who hit his head, is not alert and cannot move an arm - \"hit his head\" is not \"head injury\""
+  ],
+  "over": [
+   "ar: the same knocked-out case came back emergency through a rule that read «دماغي بتوجعني» as a severe headache"
+  ],
+  "verdict": "Seven of twenty. The floor is phrase-shaped and this set is written the way people speak, so most misses are the same defect in a new place: the presentation is in the table under one wording and the sentence uses another. This is the honest number for what a public visitor gets, and it is lower than the fifth set, not higher."
+ }
+}

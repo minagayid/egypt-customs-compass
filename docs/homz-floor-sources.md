@@ -310,6 +310,39 @@ rules, each traceable to one line on one page, is the shape of fitting: the page
 set asked for it, not because a clinician would have thought of it unprompted. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
 of the floor's quality, and the pre-fix numbers (6, 8, 6, 6) remain the honest measurements.
 
+### The seventh unseen set: seven of twenty, and this is the number that stands
+
+Healthify NZ, a service none of the first six used, written with every expectation and its page recorded
+before screening and nothing adjusted afterwards. Ten presentations in English and Egyptian Arabic.
+
+| language | n | correct | over-triaged | missed |
+| --- | --- | --- | --- | --- |
+| English | 10 | 4 | 0 | 6 |
+| Arabic | 10 | 3 | 1 | 6 |
+| all | 20 | 7 | 1 | 12 |
+
+Seven of twenty. This is the floor's honest number for a visitor who writes the way people speak, and it
+is lower than the fifth set rather than higher, which is what a set nobody could have tuned looks like.
+
+The misses are almost all one defect in a new place - the presentation is in the table under one wording
+and the sentence uses another:
+
+- a heavy pain in the middle of the chest for twenty minutes, in both languages: the words "chest pain"
+  never appear, so nothing matched;
+- chest tightness with sweating and nausea in Arabic, where the English wording of the same case matched;
+- a fever with a terrible headache, light hurting the eyes and a stiff neck in an adult, where the child
+  wording of the same picture matched;
+- vomiting all day, dizzy on standing and no urine since yesterday: severe dehydration matched nothing;
+- knocked out for a few seconds after a fall, and an older man who hit his head, is not alert and cannot
+  move an arm: "hit his head" is not "head injury", and "I fell off my bike" is not either.
+
+One over-triage: the Arabic knocked-out case came back emergency because «دماغي بتوجعني» was read as a
+severe headache.
+
+That the same presentation is caught in one language and missed in the other, and caught in a child's
+wording but missed in an adult's, is the clearest evidence yet that the floor's weakness is lexical
+rather than clinical: the rules know the presentations, and the matcher does not know the words.
+
 ### The three rules the sixth set found, and what they cost the set's own number
 
 Each is written from the page that states it, and the fourth thing the set found - the Arabic pressure
