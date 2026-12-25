@@ -33,6 +33,10 @@ COPY = {
     'no_account': 'No account yet?',
     'have_account': 'Already have one?',
     'switch_up': 'Create one',
+    'ask_open': 'No account here, or no access to this project? Ask the owner',
+    'ask_note': 'The request is recorded with this address and this site. The owner sees it and decides.',
+    'ask_go': 'Record the request',
+    'ask_done': 'Your request is recorded. The site owner sees it and decides. If this address already has an account here, sign in as usual: nothing about it has changed.',
     'switch_in': 'Sign in',
     'holds_h': 'What the account holds',
     'holds': ['Your email, your name, and your organisation if you give one.',
@@ -100,6 +104,10 @@ COPY = {
     'no_account': 'مفيش حساب؟',
     'have_account': 'عندك حساب؟',
     'switch_up': 'اعمل واحد',
+    'ask_open': 'مفيش حساب هنا، أو مفيش وصول للمشروع ده؟ اطلب من صاحب الموقع',
+    'ask_note': 'الطلب بيتسجل بالإيميل ده والموقع ده. صاحب الموقع بيشوفه ويقرر.',
+    'ask_go': 'سجّل الطلب',
+    'ask_done': 'طلبك اتسجل. صاحب الموقع بيشوفه ويقرر. لو الإيميل ده ليه حساب هنا، ادخل عادي زي ما هو: مفيش حاجة اتغيرت.',
     'switch_in': 'ادخل',
     'holds_h': 'الحساب بيحتفظ بإيه',
     'holds': ['إيميلك، اسمك، والجهة لو كتبتها.',
@@ -209,7 +217,7 @@ def account_body(lang, key, name, path):
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
         'pass_min': minimum,
-        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited')}, err_password=c['err_password'].format(n=digits)),
+        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'ask_note', 'ask_go', 'ask_done')}, err_password=c['err_password'].format(n=digits)),
     }, ensure_ascii=False), quote=True)
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">
@@ -252,6 +260,15 @@ def account_body(lang, key, name, path):
         <button class="btn" type="submit">{c['up_go']}</button>
         <p class="acc-switch">{c['have_account']} <button type="button" data-tab="in">{c['switch_in']}</button></p>
       </form>
+      <div id="acc-ask-block">
+        <button type="button" class="acc-switch" id="acc-ask-open">{c['ask_open']}</button>
+        <form id="acc-ask" method="post" novalidate hidden>
+          <p class="acc-fine" style="margin:0 0 8px">{c['ask_note']}</p>
+          <div class="field"><label for="ask-email">{c['in_email']}</label><input id="ask-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+          <button class="btn" type="submit">{c['ask_go']}</button>
+        </form>
+        <p class="acc-alert" id="acc-ask-said" role="status" hidden></p>
+      </div>
       <p class="acc-fine">{c['fine']}</p>
     </section>
     <aside class="acc-side">
