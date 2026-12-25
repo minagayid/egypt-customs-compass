@@ -2441,7 +2441,7 @@ def not_found():
     return page.replace('</title>', '</title>\n<meta name="robots" content="noindex">')
 
 
-ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'mesh-obj.js', 'customs.js', 'customs-photo.js', 'customs-check.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
+ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'account.js', 'account.css', 'innovator.js', 'genopedia.js', 'homzdoctor.js', 'procad.js', 'mesh-obj.js', 'customs.js', 'customs-photo.js', 'customs-check.js', 'customs-origin.js', 'anatomy-gallery.css', 'anatomy-gallery.js', 'anatomy-library.css', 'anatomy-library.js', 'three.module.js', 'three.core.js')
 
 
 def asset_version(root):
@@ -3656,6 +3656,101 @@ def customs_check_page(lang):
                   '/customs/check/', extra_head=script, noindex=True, langs=('en', 'ar'))
 
 
+# ---------------------------------------------------------------- the exporter's origin answer
+# The importer asks what a shipment costs, the inspector whether a declaration matches, and the
+# exporter whether the destination's line gives his origin a better rate than the ordinary one.
+# Three jobs, three pages: this one prices nothing, because an exporter is not the one paying.
+ORIGIN_COPY = {
+  'en': dict(
+    eyebrow='Customs Compass',
+    h1='Check an origin',
+    lede='Give the goods, where they are going and where they are made. This page reads the destination\u2019s published line and says whether a preferential rate applies to that origin, and what the preference still needs.',
+    not_a='It reads the published rate and the origin the line prints. It is not an origin ruling and it does not certify where the goods were made.',
+    goods='The goods, as a code or in words',
+    goods_ph='8504.40.90, or the goods in words',
+    market='Destination',
+    origin='Origin',
+    origin_ph='EG, or Egypt',
+    go='Check the origin',
+    working='Reading the destination\u2019s published line\u2026',
+    verdict_qualifies='A preferential rate applies to this origin',
+    verdict_does_not='A preferential rate does not apply to this origin',
+    verdict_none='This line prints no preferential rate',
+    verdict_cannot='Could not be settled',
+    rates='The duty rates this line prints',
+    line_read='The published line',
+    read_on='Rate read on',
+    agreements='What the coverage file says',
+    err='The origin could not be checked. Nothing was compared.',
+  ),
+  'ar': dict(
+    eyebrow='بوصلة الجمارك',
+    h1='تحقق من منشأ',
+    lede='أعطِ البضاعة والوجهة وبلد المنشأ. الصفحة تقرأ البند المنشور في بلد الوصول وتقول هل ينطبق على هذا المنشأ رسم تفضيلي، وما الذي تحتاجه الأفضلية.',
+    not_a='الصفحة تقرأ التعريفة المنشورة والمنشأ الذي يطبعه البند. ليست حكمًا في المنشأ ولا تشهد من أين صُنعت البضاعة.',
+    goods='البضاعة، بكود أو بالكلمات',
+    goods_ph='8504.40.90، أو البضاعة بالكلمات',
+    market='الوجهة',
+    origin='المنشأ',
+    origin_ph='EG، أو مصر',
+    go='تحقق من المنشأ',
+    working='تقرأ البند المنشور في بلد الوصول\u2026',
+    verdict_qualifies='ينطبق على هذا المنشأ رسم تفضيلي',
+    verdict_does_not='لا ينطبق على هذا المنشأ رسم تفضيلي',
+    verdict_none='هذا البند لا يطبع رسمًا تفضيليًا',
+    verdict_cannot='لم يمكن الحسم',
+    rates='رسوم البند كما هي مطبوعة',
+    line_read='البند المنشور',
+    read_on='قُرئت التعريفة في',
+    agreements='ما يقوله ملف التغطية',
+    err='لم يمكن التحقق من المنشأ. لم تتم مقارنة أي شيء.',
+  ),
+}
+
+
+def customs_origin_page(lang):
+    c = ORIGIN_COPY[lang]
+    pre = pref(lang)
+    script = f'<script src="/site/customs-origin.js?v={asset_version(Path(__file__).resolve().parents[1])}" defer></script>'
+    body = f'''<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">{c['eyebrow']}</p>
+  <h1>{c['h1']}</h1>
+  <p class="lede">{c['lede']}</p>
+  <p class="acc-fine">{c['not_a']}</p>
+</section>
+<section class="band" style="padding-top:6px">
+  <form id="og-form" class="ck-form" novalidate>
+    <div class="field"><label for="og-goods">{c['goods']}</label>
+      <input id="og-goods" name="goods" type="text" autocomplete="off" placeholder="{c['goods_ph']}" required></div>
+    <div class="field"><label for="og-market">{c['market']}</label>
+      <select id="og-market" name="market">
+        <option value="GB">United Kingdom</option><option value="EG">Egypt</option>
+        <option value="AU">Australia</option><option value="CA">Canada</option>
+      </select></div>
+    <div class="field"><label for="og-origin">{c['origin']}</label>
+      <input id="og-origin" name="origin" type="text" autocomplete="off" placeholder="{c['origin_ph']}" required></div>
+    <button class="btn" id="og-go" type="submit">{c['go']}</button>
+  </form>
+  <p class="acc-fine" id="og-status" role="status" hidden></p>
+  <div id="og-out" hidden>
+    <h2 id="og-verdict"></h2>
+    <p id="og-message"></p>
+    <h3>{c['line_read']}</h3>
+    <p id="og-line">–</p>
+    <p class="acc-fine" id="og-read-on"></p>
+    <h3>{c['rates']}</h3>
+    <ul id="og-rates"></ul>
+    <h3>{c['agreements']}</h3>
+    <ul id="og-agreements"></ul>
+  </div>
+</section>
+</div>
+<script type="application/json" id="og-i18n">{json.dumps({k: c[k] for k in ('working', 'verdict_qualifies', 'verdict_does_not', 'verdict_none', 'verdict_cannot', 'err', 'read_on')}, ensure_ascii=False)}</script>'''
+    return chrome(lang, pre + '/customs/origin/', body, (c['h1'] + ' · Atlas Workbench'), c['lede'],
+                  '/customs/origin/', extra_head=script, noindex=True, langs=('en', 'ar'))
+
+
 def make_pages(root):
     """Return {archive path: text} for every page this site serves, plus its assets."""
     global V
@@ -3677,6 +3772,8 @@ def make_pages(root):
             # The inspector's check: a declaration compared with the published rate. English and
             # Arabic, like the account screens and the intake form, and noindexed like them.
             pages[page_path(lang, '/customs/check/')] = customs_check_page(lang)
+            # The exporter's page, the third job: the goods, the destination and the origin.
+            pages[page_path(lang, '/customs/origin/')] = customs_origin_page(lang)
             for p in PROJECTS:
                 ap = '/' + p['key'] + '/account/'
                 pages[page_path(lang, ap)] = chrome(

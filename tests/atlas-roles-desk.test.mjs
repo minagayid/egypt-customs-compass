@@ -73,6 +73,22 @@ test('every desk a site offers is written in both languages and links somewhere 
   }
 });
 
+test('the customs sides point at their own work, not all at the pricing box', () => {
+  /* The finding the matrix carried: three of four customs desks pointed at the same two
+   * landmarks. The inspector's check and the exporter's origin answer each have a page now, and a
+   * desk that goes back to the box is the regression this holds against. */
+  const importer = deskFor('customs', 'importer', 'en');
+  const exporter = deskFor('customs', 'exporter', 'en');
+  const inspector = deskFor('customs', 'inspector', 'en');
+  assert.deepEqual(exporter.jobs.map((j) => j.href), ['/customs/origin/', '/customs/#cc-ask']);
+  assert.deepEqual(inspector.jobs.map((j) => j.href), ['/customs/check/', '/customs/#cc-ask']);
+  assert.equal(importer.jobs[0].href, '/customs/#cc-ask', 'the importer prices, and that is the box');
+  assert.notEqual(exporter.jobs[0].href, importer.jobs[0].href);
+  assert.notEqual(inspector.jobs[0].href, importer.jobs[0].href);
+  assert.deepEqual(deskFor('customs', 'exporter', 'ar').jobs.map((j) => j.href),
+    ['/ar/customs/origin/', '/ar/customs/#cc-ask']);
+});
+
 test('the roles of one site do not read as each other', () => {
   for (const [tenant, byRole] of Object.entries(DESKS)) {
     const seen = new Map();
