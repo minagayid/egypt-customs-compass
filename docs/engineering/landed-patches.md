@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 94a8a80 | auth | 3e49c526 | atlas-signin-truthful-cases-f035361b.patch | The refusal says what happened, and not more than it can know |
 | 584932a | genopedia | 9afbf408 | genopedia-read-as-selector-on-43c0b72-9afbf408...-870866e7.patch | The reader can be told what it is reading, and the letters still have to fit |
 | 2c58c09 | genopedia | 3fa36bcd | genopedia-reader-no-guess-on-4fb15c6-3fa36bcd...-80c33935.patch | The reader does not guess what a sequence is when the letters do not say |
 | bff1de7 | genopedia | 8a3ebdce | genopedia-ar-count-labels-on-ae73434-c9dedf08.patch | The Arabic count labels take a shape that does not have to agree |
