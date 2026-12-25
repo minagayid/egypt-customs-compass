@@ -267,7 +267,35 @@
 
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function label(r) { return LANG === 'ar' ? r.ar : r.en; }
+  /* A description is text, whatever the publisher sent. The UK schedule prints its
+     own line breaks as <br> inside the wording, so a description arrived reading
+     "more than 0,365 mm, and<br> <br><br><br> coated with a gold layer", with four
+     literal tags in the middle of a sentence a reader is using to decide what their
+     goods are. Tags are dropped, the breaks they stood for become a space, the
+     entities the tariff uses are decoded, and anything left that looks like markup
+     is dropped again - so a description can never inject markup into the page, and
+     it is escaped wherever it is rendered as markup. The same function collapses the
+     doubled spaces and stray nbsp that stripping leaves behind. */
+  function tariffText(s) {
+    var t = String(s == null ? '' : s);
+    var stripTags = function (x) { return x.replace(/<\s*br\s*\/?\s*>/gi, ' ').replace(/<[^>]*>/g, ' '); };
+    var decode = function (x) {
+      return x.replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#0*39;|&apos;/gi, "'")
+        .replace(/&#x([0-9a-f]+);/gi, function (m, h) { return String.fromCharCode(parseInt(h, 16)); })
+        .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); });
+    };
+    t = stripTags(t);
+    t = decode(t);
+    /* A second pass: an entity that decoded into a tag is dropped like the rest. */
+    t = stripTags(t);
+    return t.replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, ' ').replace(/\s{2,}/g, ' ').trim();
+  }
+  function label(r) { return tariffText(LANG === 'ar' ? r.ar : r.en); }
   /* The Egyptian authority publishes its line descriptions in Arabic, and the
      store keeps them word for word. Printing them under a bare "Description"
      reads as if this page had translated them, so the label says whose words
@@ -739,7 +767,7 @@
           }).join(' | ')
         : '';
       rows.push([csvCell(row.jurisdiction) || 'unknown', csvCell(row.regime), csvCell(row.component) || 'duty',
-                 csvCell(row.code), csvCell(row.en), csvCell(rate), csvCell(row.currency) || 'EGP',
+                 csvCell(row.code), csvCell(tariffText(row.en)), csvCell(rate), csvCell(row.currency) || 'EGP',
                  Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff),
                  csvCell(charges),
                  sh && sh.total != null ? sh.total.toFixed(2) : '',
@@ -1873,7 +1901,7 @@
       if (el) el.setAttribute('dir', 'ltr');
     });
     document.getElementById('cc-r-code').textContent = row.national_code;
-    var descText = row.label_en || L('no_desc', '');
+    var descText = tariffText(row.label_en || '') || L('no_desc', '');
     var descEl = document.getElementById('cc-r-desc');
     descEl.textContent = descText;
     /* A published description is the publisher's own words in the publisher's own
@@ -2505,7 +2533,7 @@
     var cite = document.getElementById('cc-a-cite');
     if (code) code.textContent = line.code || '';
     if (desc) {
-      desc.textContent = line.description_ar || '';
+      desc.textContent = tariffText(line.description_ar || '');
       /* A published description is Arabic on an English page. Marked as its own
          right-to-left run, so a bracket or a trailing word cannot be flipped to
          the other end of the cell. */
