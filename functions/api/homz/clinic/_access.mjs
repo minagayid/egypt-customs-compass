@@ -1,5 +1,5 @@
 // Server-administered case grants. No clinic route can self-assign cases.
-import { currentClinician, getCase } from '../_lib.mjs';
+import { currentClinician, getCase, StoreMissing } from '../_lib.mjs';
 import { currentUser, isReviewer } from '../../auth/_lib.mjs';
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const TENANT=/^[a-z][a-z0-9-]{0,47}$/;
@@ -29,6 +29,51 @@ export function clinicGrants(raw) {
     return grants;
   } catch {return null;}
 }
+/* What a route needs to know about the caller, in a shape that can say "I could not check".
+ *
+ * The audit's rule: "I could not check" is not "you are not signed in". A signed cookie that names
+ * a session the store cannot be asked about must produce a refusal a caller can distinguish from a
+ * stranger's, because one is 503 and the other is 401 and the difference decides whether a person
+ * is told to sign in again or told the service is broken.
+ *
+ * The three outcomes, and only three:
+ *   { ok: true,  person }            a signed-in account with its tenant, role and granted case ids
+ *   { ok: false, reason: 'no_session' }        no cookie, or one that does not resolve to an account
+ *   { ok: false, reason: 'no_grant' }          signed in, but nothing in the grants names them
+ * and a store that cannot be read throws StoreMissing rather than returning any of them.
+ *
+ * `person` is `{ email, name, clinicianId, tenant, ids: Set<string>, role }`.
+ */
+export async function resolveClinician(env, request) {
+  const grants = clinicGrants(env && env.HOMZ_CLINIC_GRANTS);
+  if (!grants) {
+    /* No grant list at all is a deployment with no clinic users, which is not the same fact as a
+       store that cannot be read: this is a configuration answer, and it is stable. */
+    return { ok: false, reason: 'no_grant' };
+  }
+  const who = await currentUser(env, request, 'homzdoctor');
+  if (who) {
+    const grant = grants.get(String((who.user && who.user.email) || '').toLowerCase());
+    if (!grant) return { ok: false, reason: 'no_grant' };
+    const clinicianId = grant.clinicianId || (who.user && who.user.id) || '';
+    return {
+      ok: true,
+      person: {
+        email: who.user.email, name: who.user.name, clinicianId,
+        tenant: grant.tenant, ids: grant.ids,
+        role: (who.membership && who.membership.role) || 'member',
+      },
+    };
+  }
+  /* The older path: a clinic cookie written before accounts existed. It throws StoreMissing when
+     the store cannot be read, and that is the point: it does not become "no session". */
+  const person = await currentClinician(env, request, { readOnly: true });
+  if (!person) return { ok: false, reason: 'no_session' };
+  const grant = grants.get(person.email);
+  if (!grant) return { ok: false, reason: 'no_grant' };
+  return { ok: true, person: { ...person, ...grant, role: 'clinician' } };
+}
+
 export async function assignedClinician(env,request) {
   const grants=clinicGrants(env.HOMZ_CLINIC_GRANTS);
   if (!grants) return null;
@@ -97,7 +142,12 @@ export function clinicianCaseView(record) {
  * cases comes from the grant, not from the store. */
 export async function reviewerPerson(env, request) {
   let who = null;
-  try { who = await currentUser(env, request, 'homzdoctor'); } catch { who = null; }
+  /* A store that cannot be read is not "this person is not a reviewer". It is rethrown, so the
+     route answers 503 instead of telling a signed-in reviewer to sign in again. */
+  try { who = await currentUser(env, request, 'homzdoctor'); } catch (error) {
+    if (error instanceof StoreMissing) throw error;
+    who = null;
+  }
   if (!who || !isReviewer(who.membership)) return null;
   const grants = clinicGrants(env.HOMZ_CLINIC_GRANTS);
   const grant = grants && grants.get(String((who.user && who.user.email) || '').toLowerCase());
