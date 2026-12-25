@@ -730,22 +730,11 @@
           roleLabel.textContent = S.role_h || 'This account is for';
           var roleSelect = document.createElement('select');
           roleSelect.id = 'acc-role';
-          /* Nothing is chosen until the store says it is. The control used to show its first
-           * option on an account with no role, so a person read "An importer" on a page where the
-           * account had no side at all and the site showed no desk: the page and the store
-           * disagreeing in the one place a person makes the choice. The empty option is what an
-           * unsaved account looks like, and the line under it says so. */
-          var stored = data.role || '';
-          var blank = document.createElement('option');
-          blank.value = '';
-          blank.textContent = S.role_pick || 'Not chosen yet';
-          if (!stored) blank.selected = true;
-          roleSelect.appendChild(blank);
           cfg.roles.forEach(function (option) {
             var el = document.createElement('option');
             el.value = option.value;
             el.textContent = option.label;
-            if (stored === option.value) el.selected = true;
+            if (data.role === option.value) el.selected = true;
             roleSelect.appendChild(el);
           });
           var licence = document.createElement('div');
@@ -773,27 +762,14 @@
           var roleSaid = document.createElement('p');
           roleSaid.className = 'acc-fine';
           roleSaid.setAttribute('role', 'status');
-          /* One line for the state of the choice itself, separate from the answer to a save. */
-          var roleState = document.createElement('p');
-          roleState.className = 'acc-fine';
-          roleState.id = 'acc-role-state';
-          roleState.textContent = stored ? '' : (S.role_none || 'No side is chosen yet. Nothing on this site is decided by this account until you save one.');
           roleBox.appendChild(roleLabel);
           roleBox.appendChild(roleSelect);
           roleBox.appendChild(licence);
           roleBox.appendChild(roleSave);
-          roleBox.appendChild(roleState);
           roleBox.appendChild(roleSaid);
           card.insertBefore(roleBox, formIn);
           roleSelect.addEventListener('change', function () {
             licence.hidden = roleSelect.value !== 'doctor';
-            /* A selection that has not been saved is not a side. Saying so is the difference
-             * between a control that is honest and one that looks decided. */
-            if (roleSelect.value !== stored) {
-              roleState.textContent = S.role_unsaved || 'Not saved yet. Press Save for this to take effect.';
-            } else {
-              roleState.textContent = stored ? '' : (S.role_none || 'No side is chosen yet. Nothing on this site is decided by this account until you save one.');
-            }
           });
           roleSave.addEventListener('click', async function () {
             var body = { tenant: tenant, role: roleSelect.value };
@@ -807,8 +783,6 @@
             try {
               var answer = await post('/api/auth/role', body);
               if (answer.ok) {
-                stored = answer.data.role;
-                roleState.textContent = '';
                 var chosen = cfg.roles.filter(function (o) { return o.value === answer.data.role; })[0];
                 roleSaid.textContent = (S.role_done || 'Saved. This account is now {role}.')
                   .replace('{role}', chosen ? chosen.label : answer.data.role);

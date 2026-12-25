@@ -180,33 +180,3 @@ test('a site with one kind of user says so instead of offering a choice', async 
   assert.equal(refused.status, 404);
   assert.equal((await refused.json()).error, 'one_role');
 });
-
-test('the account page does not look like it has a side until a save comes back', async () => {
-  const { readFileSync } = await import('node:fs');
-  const { execFileSync } = await import('node:child_process');
-  const script = readFileSync(new URL('../atlas-pages/account.js', import.meta.url), 'utf8');
-  // An unsaved account gets an empty option, selected, and a line that says nothing is chosen.
-  assert.match(script, /blank\.value = ''/, 'the control needs an empty option');
-  assert.match(script, /if \(!stored\) blank\.selected = true/, 'an unsaved account must show nothing selected');
-  assert.match(script, /role_none/, 'the line that says no side is chosen');
-  assert.match(script, /role_unsaved/, 'a selection that is not saved must not read as a side');
-  // And the page's own config carries those sentences, in both languages the page is written in.
-  const code = `
-import importlib.util, json, sys, html, re
-spec = importlib.util.spec_from_file_location('account_pages', 'scripts/account_pages.py')
-m = importlib.util.module_from_spec(spec); sys.path.insert(0, 'scripts'); spec.loader.exec_module(m)
-out = []
-for lang in ('en', 'ar'):
-    page = m.account_body(lang, 'customs', 'Customs Compass', '/customs/account/')
-    conf = json.loads(html.unescape(re.search(r'data-config="([^"]*)"', page).group(1)))
-    out.append({k: conf['strings'].get(k) for k in ('role_pick', 'role_none', 'role_unsaved')})
-print(json.dumps(out, ensure_ascii=False))
-`;
-  const conf = JSON.parse(execFileSync('python3', ['-c', code], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' }));
-  for (const one of conf) {
-    for (const key of ['role_pick', 'role_none', 'role_unsaved']) {
-      assert.ok(one[key] && one[key].length > 3, `${key} is missing from the account page config`);
-    }
-  }
-  assert.notEqual(conf[0].role_none, conf[1].role_none, 'the Arabic line is not the English one');
-});
