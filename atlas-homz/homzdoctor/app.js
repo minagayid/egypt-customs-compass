@@ -16,6 +16,7 @@ import {
   draftOffer, findCase, makeEntry, removeCase, rowFor, updateStatus,
 } from './cases-list.mjs';
 import { createDraftSaver, medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
+import { statusLine } from './status.mjs';
 import { mountLabImport } from './lab-import.mjs';
 import { askLocation, locationMessage, nearbyPanelHtml, nearbyView, placeQuery } from './nearby-ui.mjs';
 import {
@@ -34,13 +35,10 @@ const $ = (id) => document.getElementById(id);
 const state = { id: null, token: null, record: null, photos: [], timer: null, polls: 0, editing: false, screen: null, aiConfigured: null, assessTried: new Set(), assessing: false, casesOpen: false };
 
 const live = $('hd-live');
-function say(message, bad) {
-  live.textContent = message || '';
-  live.dataset.state = bad ? 'bad' : message ? 'ok' : '';
-  // While it runs, the line is pinned to the bottom of the screen: a message
-  // below the fold during a long wait looks like a frozen page.
-  if (live) live.dataset.busy = message && !bad ? '1' : '';
-}
+/* One status line, one body, shared with the clinic page (./status.mjs). Whether the
+   line pins to the bottom of the screen while a wait runs is this page's own decision
+   and lives in its markup, not in a second copy of the function. */
+const say = statusLine(live);
 
 /* ----------------------------------------------------------- case list */
 function loadCases() {

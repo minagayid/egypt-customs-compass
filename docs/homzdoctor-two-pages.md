@@ -11,7 +11,8 @@ library, and why the three are documented here rather than extracted.
 
 | Name | app.js | clinic.js | Same? |
 | --- | --- | --- | --- |
-| `say` | Writes the status line, and pins it to the bottom of the screen while it is busy (`dataset.busy`). | Writes the status line only. | Almost. The busy pinning exists because the person's page can wait twenty seconds for a case and a message below the fold looks like a frozen page. The clinician's page answers from a queue that is already on screen. |
+Not shared any more: `say` is one body in `atlas-homz/homzdoctor/status.mjs`, and both pages call it. The busy pin the case page wants - a message below the fold during a twenty second wait looks like a frozen page - is asked for in that page's own markup (`data-pin="busy"` on `#hd-live`), so the difference between the two pages is a decision each page states, not a second copy of the function.
+
 | `openCase` | Reads a case id and token from localStorage, then refreshes it from `/api/homz/cases` with that token. | Calls `/api/homz/clinic/case?id=` with the clinician's session and draws the detail view. | No. One is a person reopening their own case on their own device; the other is a clinician opening a case they were assigned. Same name, different authority, different endpoint, different view. |
 | `boot` | Scrubs a legacy draft, asks whether the clinical check is configured, shows the form, and never opens a case or restores a draft on load. | Takes a reset token, loads the queue from `/api/homz/clinic/setup`, and routes to setup, queue or reset. | No. Nothing in common except the name and the fact that each runs once on load. |
 

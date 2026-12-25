@@ -1,6 +1,7 @@
 // Assigned clinicians can inspect fictional fixtures and confirm transcription.
 // No clinical assessment, prescription, or patient delivery happens here.
 import { renderCase, statusBanner, triageBanner, t, esc, when, lang, queueRefusal, closedCopy, severityValue } from './render.js';
+import { statusLine } from './status.mjs';
 
 const $ = (id) => document.getElementById(id);
 const state = { clinician: null, cases: [], selected: null, corrections: [], mode: null, demo: false };
@@ -11,10 +12,9 @@ const state = { clinician: null, cases: [], selected: null, corrections: [], mod
 const DEMO_REVIEWER = Object.freeze({ id: 'demo-reviewer', role: 'clinician', name: 'Demonstration reviewer' });
 
 const live = $('hd-live');
-function say(message, bad) {
-  live.textContent = message || '';
-  live.dataset.state = bad ? 'bad' : message ? 'ok' : '';
-}
+/* One status line, one body, shared with the case page (./status.mjs); this page does not
+   pin it, and its markup says so by not asking for the pin. */
+const say = statusLine(live);
 
 // Sign-in problems belong beside the fields, not in the status line under the whole
 // card: the person is looking at the password box when it fails.
