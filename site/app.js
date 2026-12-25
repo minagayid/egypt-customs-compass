@@ -269,6 +269,22 @@ function productReference(value) {
   return `<bdi>${escapeHtml(value)}</bdi>`;
 }
 
+const examinerBriefs = {
+  changes_requested: "سُجّل طلب الاستيفاء، والتصريح بانتظار إعادة إرسال المتعامل. لا يلزم قرار مطابقة الآن.",
+  rejected: "سُجّل قرار عدم المطابقة. لا يلزم إجراء فحص إضافي على هذا التصريح.",
+  awaiting_payment: "سُجّل قرار المطابقة، والتصريح بانتظار التسوية التجريبية. لا يلزم إجراء فحص إضافي.",
+  paid: "سُجّلت التسوية التجريبية. يمكن تسجيل الإفراج التجريبي من الإجراءات أدناه.",
+  released: "سُجّل الإفراج التجريبي وأُغلق التصريح. لا يلزم إجراء إضافي."
+};
+
+function examinerBrief(row) {
+  if (row.status === "pending_review") {
+    return '<p class="panel-description">راجع وصف السلعة والمنشأ والبند والمرفق قبل تسجيل قرار المطابقة. القرار تجريبي ويعتمد على مراجعتك.</p>';
+  }
+  const brief = examinerBriefs[row.status] ?? "حالة التصريح لا تطلب قرار مطابقة في هذه المرحلة.";
+  return `<p class="panel-description">${escapeHtml(brief)}</p>`;
+}
+
 function declarationDetail(row) {
   if (!row) return "";
   const action = (id, label, style = "secondary") =>
@@ -296,7 +312,7 @@ function declarationDetail(row) {
   }
   return `<section id="declaration-detail" class="declaration-detail" aria-label="تفاصيل التصريح" tabindex="-1">
     <h3>${escapeHtml(row.product)} · <bdi>${escapeHtml(row.id)}</bdi></h3>
-    ${route === "examiner" ? '<p class="panel-description">راجع وصف السلعة والمنشأ والبند والمرفق قبل تسجيل قرار المطابقة. القرار تجريبي ويعتمد على مراجعتك.</p>' : ""}
+    ${route === "examiner" ? examinerBrief(row) : ""}
     <p>${statusTag(row.status)} · ${directionLabels[row.direction]} · آخر تحديث ${formatDate(row.updatedAt)}</p>
     <p>بند <bdi>${escapeHtml(row.code)}</bdi> · المنشأ ${escapeHtml(row.origin)} · الكمية ${formatNumber(row.quantity)} · قيمة الفاتورة ${formatMoney(row.value)}</p>
     ${row.examinerName ? `<p>الفاحص المكلّف · ${escapeHtml(row.examinerName)}</p>` : ""}
@@ -436,6 +452,7 @@ function renderIntakeResult(result, image) {
   form.addEventListener("invalid", event => {
     const details = event.target.closest("details");
     if (details) details.open = true;
+    announceMissingIntake(form);
   }, true);
   updateIntakeResult(form);
   target.querySelector("#intake-completion-title").focus();
@@ -479,6 +496,17 @@ function calculateMatchedDuty(form) {
   document.querySelector("#source-duty-output").textContent = result.status === "estimated"
     ? `الرسم الأساسي عند ${formatNumber(result.ratePercent)}٪ · ${formatMoney(result.dutyEGP)}`
     : "راجع الرمز والقيمة الجمركية وتأكد من انطباق الفئة العامة.";
+}
+
+function announceMissingIntake(form) {
+  const target = document.querySelector("#intake-missing");
+  if (!target) return;
+  const unfilled = Object.entries(requiredIntakeFields)
+    .filter(([name]) => !form.elements.namedItem(name).value.trim() || !form.elements.namedItem(name).validity.valid)
+    .map(([, label]) => label);
+  target.textContent = unfilled.length
+    ? `أكمل البيانات المطلوبة · ${unfilled.join("، ")}. لم يُرسل التصريح بعد.`
+    : "تحقّق من صحة الحقول المعلّمة ثم أرسل التصريح للفحص. لم يُرسل التصريح بعد.";
 }
 
 function updateIntakeResult(form) {
