@@ -32,6 +32,8 @@ const T = {
     sexF: 'Female', sexM: 'Male', 'interval.fasting': 'fasting',
     'med.matched': 'resolved', 'med.not-found': 'not found in RxNav', 'med.unavailable': 'RxNav unreachable',
     'prov.intake': 'Form validated', 'prov.red-flags': 'Warning patterns checked', 'prov.labs': 'Lab values interpreted',
+    'prov.red-flags-unread': 'Warning patterns not checked',
+    'provUnreadSource': 'the words are not in a language this check reads',
     'prov.medicines': 'Medicine lookup', 'prov.medicines-lookup': 'Medicine lookup', 'prov.medicines-budget': 'Interaction check timing',
     'prov.medicines-deferred': 'Interaction check deferred', 'prov.medicines-late': 'Interaction check finished',
     'prov.storage': 'Case storage', 'prov.clinical-check': 'Clinical check', 'prov.clinical-narrowing': 'Clinical check narrowed',
@@ -212,6 +214,8 @@ const T = {
     sexF: 'أنثى', sexM: 'ذكر', 'interval.fasting': 'صايم',
     'med.matched': 'اتعرّف عليه', 'med.not-found': 'مش موجود في RxNav', 'med.unavailable': 'RxNav مش متاح',
     'prov.intake': 'الاستمارة اتأكدت', 'prov.red-flags': 'اتفحصت أنماط الإنذار', 'prov.labs': 'التحاليل اتفسّرت',
+    'prov.red-flags-unread': 'أنماط الإنذار ما اتفحصتش',
+    'provUnreadSource': 'الكلام مش باللغة اللي الفحص بيقراها',
     'prov.medicines': 'بحث الأدوية', 'prov.medicines-lookup': 'بحث الأدوية', 'prov.medicines-budget': 'وقت فحص التفاعلات',
     'prov.medicines-deferred': 'فحص التفاعلات مؤجل', 'prov.medicines-late': 'فحص التفاعلات خلص',
     'prov.storage': 'تخزين الحالة', 'prov.clinical-check': 'الفحص السريري', 'prov.clinical-narrowing': 'الفحص السريري ضيّق الاحتمالات',
@@ -761,6 +765,9 @@ export function detailsMissingText(missing, total, lang = 'en') {
 }
 
 export function renderCase(record, options = {}) {
+  // Whether the fixed warning check could read the words at all. Every place that states a level
+  // reads this one flag, so the card, the provenance row and the handover sheet cannot disagree.
+  const canRead = options.screened !== false;
   const intake = record.intake || {};
   const labs = record.labs;
   const meds = record.medicines;
@@ -872,6 +879,7 @@ export function renderCase(record, options = {}) {
     'typical adult reference intervals': 'مديات مرجعية للكبار',
     'uploaded photographs': 'الصور المرفوعة',
     'fixed warning-pattern list, Arabic and English': 'قائمة إنذارات ثابتة، عربي وإنجليزي',
+    'the words are not in a language this check reads': 'الكلام مش باللغة اللي الفحص بيقراها',
     'not run on a demonstration': 'مش بيشتغل في العرض التجريبي',
     'this deployment': 'النشر ده',
   };
@@ -917,7 +925,17 @@ export function renderCase(record, options = {}) {
     return lang === 'ar' && AR_SOURCE[raw] ? AR_SOURCE[raw] : raw;
   };
   const stepDetail = (p) => (lang === 'ar' ? detailAr(p.detail) : (p.detail || ''));
-  const prov = (record.provenance || []).map((p) => `<tr><th scope="row">${esc(stepLabel(p.step))}</th><td class="mono">${esc(stepSource(p))}<br><span class="sub">${esc(when(p.at))}</span></td><td>${esc(stepDetail(p))}</td></tr>`).join('');
+  // The provenance table is a claim about what ran. When the fixed screen could not read the
+  // words, the row that records it must say so: on 25 December it printed "Warning patterns
+  // checked" beside "routine · 0 patterns" on a French sentence the check had not read, four
+  // lines under a card that correctly said it had not been checked.
+  const prov = (record.provenance || []).map((p) => {
+    const unread = !canRead && String(p.step || '') === 'red-flags';
+    const label = unread ? t('prov.red-flags-unread') : stepLabel(p.step);
+    const source = unread ? t('provUnreadSource') : stepSource(p);
+    const detail = unread ? t('triagePatternsNotScreened') : stepDetail(p);
+    return `<tr${unread ? ' data-not-screened="1"' : ''}><th scope="row">${esc(label)}</th><td class="mono">${esc(source)}<br><span class="sub">${esc(when(p.at))}</span></td><td>${esc(detail)}</td></tr>`;
+  }).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
   <div class="hd-scroll"><table class="hd-table hd-prov"><thead><tr><th scope="col">${esc(t('lStep'))}</th><th scope="col">${esc(t('lSource'))}</th><th scope="col">${esc(t('lResult'))}</th></tr></thead><tbody>${prov}</tbody></table></div></section>`);
 
@@ -938,7 +956,7 @@ export function renderCase(record, options = {}) {
     // the words were in a language the fixed list does not read. The third state exists because
     // a French sentence describing chest pain was shown "No warning pattern matched", which is
     // the page reassuring somebody in a language it cannot read.
-    const screened = options.screened !== false;
+    const screened = canRead;
     const matched = listedPatterns(record.triage.matches || []);
     // The level the page actually acts on, so this card cannot say "needs care
     // today" under a banner that says emergency.
@@ -982,6 +1000,10 @@ export function handoverCard(record, options = {}) {
   // Arabic paragraph "6 / 10" comes out as "10 / 6" without an explicit direction.
   const ltr = (value) => `<bdi dir="ltr">${esc(value)}</bdi>`;
   const levelKey = 'triage' + (level || 'routine').charAt(0).toUpperCase() + (level || 'routine').slice(1);
+  // The handover sheet is the sheet a clinician reads. It may not state a screening level for a
+  // case the check never read: that row said "No warning pattern matched" on the same screen as
+  // the card saying the words were not checked.
+  const canRead = options.screened !== false;
   return `<section class="hd-card hd-handover" data-handover="1">
   <div class="hd-card-head"><h2>${esc(t('handoverTitle'))}</h2><span class="tag">${esc(t('handoverTag'))}</span></div>
   <p class="sub">${esc(t('handoverNote'))}</p>
@@ -990,7 +1012,7 @@ export function handoverCard(record, options = {}) {
     [t('lAge'), intake.age ? esc(t('age.' + intake.age)) : esc(t('notGiven'))],
     [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
     [t('lSeverity'), severityValue(intake.severity) === null ? '' : ltr(`${severityValue(intake.severity)} / 10`)],
-    [t('handoverScreen'), esc(t(levelKey))],
+    [t('handoverScreen'), esc(canRead ? t(levelKey) : t('triageNotScreened'))],
     [t('handoverRef'), reference ? ltr(reference) : esc(t('handoverNoRef'))],
   ])}</dl>
   <h3 class="hd-sub">${esc(t('handoverClinician'))}</h3>
