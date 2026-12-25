@@ -654,3 +654,31 @@ so in its own words instead of leaving it to a caveat.
   illness from the writer's own except through the clause rules already in the matcher.
 - It cannot answer in a dialect it does not carry. The Arabic list is Egyptian colloquial
   plus MSA; a Gulf or Levantine phrasing may pass through unmatched.
+
+## Input-reading faults, which no rule can fix
+
+These are faults in reading the input, not in deciding what it means, and they were fixed first because
+a wrong unit or a misread digit is not a classification error and no rule can correct it.
+
+**Unit conversion, five spellings real laboratories print, each was flagged "unit not recognised" -
+the quiet failure, where the row is shown, nothing is said about it, and a platelet count of 40 never
+reaches the person as low:**
+
+| spelling | what it means | what it did | what it does |
+| --- | --- | --- | --- |
+| `10^3/µL`, `/µL` | 10^9/L, divided by 1000 | unrecognised, because the micro sign was never folded to a letter u | converted, and the value is flagged |
+| ferritin `µg/L` | ng/mL, the same unit | unrecognised | read as ng/mL and flagged |
+| CRP `mg/dL` | ten times mg/L | unrecognised | multiplied by ten and flagged |
+| platelets `/µL` | 10^9/L divided by a thousand | unrecognised, so 40,000/µL never read as 40 | divided and flagged low |
+| potassium `mEq/L` | mmol/L, monovalent ion | unrecognised | read as mmol/L and flagged |
+
+**OCR: a letter where a digit belongs used to blank the whole row.** The engine prints O for zero, l or
+I for one, S for five; the word then failed the "is this a number" test and the field arrived empty. It
+is now folded, and a value that only becomes a number after a fold has to clear a confidence bar ten
+points higher than a clean read - a repair read at 76 is not the same evidence as a clean 76 - and it
+carries the mark, so the page can show the reader that the value was repaired rather than read.
+
+**Which of the eighth set's misses these explain: none.** The eighth set is twenty typed sentences with
+no labs and no images, so neither fault can reach it. That is worth saying plainly rather than letting
+the fixes look like they moved a number: they fix the lab and photo path, and that path has no
+independent set of its own yet.

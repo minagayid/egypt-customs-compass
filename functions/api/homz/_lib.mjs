@@ -660,7 +660,11 @@ const UNIT_SPELLINGS = new Map([
   ['uiu/ml', 'miu/l'], ['iu/l', 'u/l'], ['µmol/l', 'umol/l'], ['μmol/l', 'umol/l'],
 ]);
 function canonicalUnit(unit) {
-  const key = String(unit || '').toLowerCase().replace(/\s+/g, '');
+  /* A micro sign is the same unit as a letter u, and a report is as likely to print µ as u. Without
+     this fold every "10^3/µL" and "/µL" a lab actually prints fell through to "unit not recognised",
+     which is the quiet failure: the row is shown, the flag says unknown, and a platelet count of 40
+     never reaches the person as low. */
+  const key = String(unit || '').toLowerCase().replace(/\s+/g, '').replace(/[µμ]/g, 'u');
   return UNIT_SPELLINGS.get(key) || key;
 }
 
@@ -680,6 +684,17 @@ function convert(value, givenUnit, lab) {
   if (lab.key === 'hemoglobin' && (unit === 'g/l' || unit === 'gl')) return { value: value / 10, converted: true, unit: lab.unit };
   if (lab.key === 'glucose' && (unit === 'mmol/l' || unit === 'mmoll')) return { value: value * 18.018, converted: true, unit: lab.unit };
   if (lab.key === 'creatinine' && (unit === 'umol/l' || unit === 'µmol/l')) return { value: value / 88.4, converted: true, unit: lab.unit };
+  /* The spellings labs print that mean exactly the unit in the table, or a decimal shift of it.
+     Each is a published equivalence, not a guess:
+       ferritin  µg/L is ng/mL, the same unit, so the number is unchanged;
+       CRP       mg/dL is 10 mg/L;
+       platelets /µL and 10^3/µL are 10^9/L divided by 1000 (250,000/µL is 250 x10^9/L);
+       potassium mEq/L is mmol/L, because potassium is a monovalent ion. */
+  if (lab.key === 'ferritin' && unit === 'ug/l') return { value, converted: false, unit: lab.unit };
+  if (lab.key === 'crp' && unit === 'mg/dl') return { value: value * 10, converted: true, unit: lab.unit };
+  if (lab.key === 'platelets' && (unit === '/ul' || unit === '10^3/ul' || unit === 'k/ul')) return { value: value / 1000, converted: true, unit: lab.unit };
+  if (lab.key === 'wbc' && unit === '10^3/ul') return { value, converted: false, unit: lab.unit };
+  if (lab.key === 'potassium' && (unit === 'meq/l' || unit === 'meq')) return { value, converted: false, unit: lab.unit };
   return { value, converted: false, unit: lab.unit, unknown_unit: true };
 }
 
