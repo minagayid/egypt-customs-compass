@@ -1,47 +1,106 @@
 // The credential screen is a template and a script that have to agree: the script looks up
 // elements by id, and the template has to have them. This is the guard against a rename on
-// one side leaving a dead form on the other, plus the two statements the page must make.
+// one side leaving a dead form on the other, plus the statements the page must make.
+//
+// It renders the page rather than reading the template's source. The earlier version matched
+// strings inside scripts/account_pages.py and scripts/build-atlas-pages.py, which meant a
+// correct change to how the page is assembled - a rename of a local, a reordered block, a
+// template built in a loop - failed a test that was not about behaviour. Rendering the page
+// asks the question the test actually cares about: does the screen a person gets have the
+// fields the script reaches for, say what it holds, and stay out of search.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const PAGES = readFileSync(new URL('../scripts/account_pages.py', import.meta.url), 'utf8');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const JS = readFileSync(new URL('../atlas-pages/account.js', import.meta.url), 'utf8');
-const GEN = readFileSync(new URL('../scripts/build-atlas-pages.py', import.meta.url), 'utf8');
 
-test('every id the script reaches for exists in the template', () => {
-  const ids = [...JS.matchAll(/\$\('([a-z-]+)'\)/g)].map((m) => m[1]);
-  const unique = [...new Set(ids)];
-  assert.ok(unique.length >= 8, 'the script looks up its fields by id');
-  for (const id of unique) {
-    assert.match(PAGES, new RegExp(`id="${id}"`), `the template is missing #${id}`);
+const SITES = ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'];
+
+/* Every credential screen, in both languages it is written in, rendered by the module that
+   builds them. One python call, so the test does not pay for six imports. */
+function renderedPages() {
+  const script = `
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location('account_pages', 'scripts/account_pages.py')
+m = importlib.util.module_from_spec(spec)
+sys.path.insert(0, 'scripts')
+spec.loader.exec_module(m)
+out = {}
+for site in ${JSON.stringify(SITES)}:
+    for lang in ('en', 'ar'):
+        out[site + ':' + lang] = m.account_body(lang, site, 'Atlas Workbench', '/' + ('' if lang == 'en' else lang + '/') + site + '/account/')
+print(json.dumps(out))
+`;
+  return JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, encoding: 'utf8' }));
+}
+
+const PAGES = renderedPages();
+
+test('every id the script reaches for exists on the rendered screen', () => {
+  const ids = [...new Set([...JS.matchAll(/\$\('([a-z-]+)'\)/g)].map((m) => m[1]))];
+  assert.ok(ids.length >= 8, 'the script looks up its fields by id');
+  // DentaLoop is the only site whose sign-up asks which side the account is for, so #up-role
+  // is the one field that is legitimately absent from the other five screens.
+  const onlyOn = { 'up-role': 'dentaloop' };
+  for (const [key, html] of Object.entries(PAGES)) {
+    const site = key.split(':')[0];
+    for (const id of ids) {
+      if (onlyOn[id] && onlyOn[id] !== site) continue;
+      assert.match(html, new RegExp(`id="${id}"`), `${key} is missing #${id}`);
+    }
   }
 });
 
-test('the page says what the account holds and what it never holds, in both languages', () => {
-  assert.match(PAGES, /No patient records, no scans, no symptoms, no test results/);
-  assert.match(PAGES, /مفيش سجلات مرضى، ولا سكانات، ولا أعراض، ولا نتايج تحاليل/);
-  assert.match(PAGES, /Your email, your name, and your organisation/);
-  assert.match(PAGES, /Signing in here signs you in to this site only/);
-});
-
-test('all six sites have a purpose line in both languages', () => {
-  for (const site of ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop']) {
-    const block = PAGES.slice(PAGES.indexOf(`'${site}': {`), PAGES.indexOf(`'${site}': {`) + 400);
-    assert.match(block, /'en':/, `${site} has no English purpose line`);
-    assert.match(block, /'ar':/, `${site} has no Arabic purpose line`);
+test('the screen says what the account holds and what it never holds, in both languages', () => {
+  for (const site of SITES) {
+    for (const [key, html] of Object.entries(PAGES).filter(([k]) => k.startsWith(site + ':'))) {
+      const lang = key.split(':')[1];
+      if (lang === 'en') {
+        assert.match(html, /No patient records, no scans, no symptoms, no test results/, `${key}: the holds list`);
+        assert.match(html, /Your email, your name, and your organisation/, `${key}: what the account is`);
+        assert.match(html, /Signing in here signs you in to this site only/, `${key}: the scope statement`);
+      } else {
+        assert.match(html, /مفيش سجلات مرضى، ولا سكانات، ولا أعراض، ولا نتايج تحاليل/, `${key}: the holds list`);
+      }
+    }
   }
 });
 
-test('the generator builds one screen per site and language, and keeps them out of search', () => {
-  assert.match(GEN, /for p in PROJECTS:/);
-  assert.match(GEN, /'\/' \+ p\['key'\] \+ '\/account\/'/);
-  assert.match(GEN, /if lang in \('en', 'ar'\):/);
-  assert.match(GEN, /noindex=True, langs=\('en', 'ar'\)/, 'the account screens are noindex and switch only between the two languages they are written in');
+test('all six sites have a purpose line in both languages, on the page', () => {
+  const english = new Map();
+  for (const site of SITES) {
+    const en = PAGES[site + ':en'];
+    const ar = PAGES[site + ':ar'];
+    assert.ok(en.includes('Sign in') || en.includes('Create account'), `${site}: no English screen`);
+    assert.ok(/[\u0600-\u06ff]/.test(ar), `${site}: the Arabic screen carries no Arabic`);
+    assert.ok(en.length > 500, `${site}: the English screen is too thin to be a credential page`);
+    english.set(site, en);
+  }
+  // Each site's screen carries its own purpose line, so no two of them read the same.
+  assert.equal(new Set(english.values()).size, SITES.length, 'two sites render the same credential screen');
 });
 
-test('the account script posts to the two endpoints that exist', () => {
-  assert.match(JS, /'\/api\/auth\/signin'/);
-  assert.match(JS, /'\/api\/auth\/signup'/);
+test('the generator makes every credential screen noindex, in English and Arabic only', () => {
+  /* This one stays a check on the generator, and it is the only one here that does: noindex is
+     a property of the page shell the generator wraps the body in, so it exists nowhere in the
+     rendered body this file can call. It asserts the call that decides it, not the shape of the
+     code around it. */
+  const GEN = readFileSync(new URL('../scripts/build-atlas-pages.py', import.meta.url), 'utf8');
+  const calls = [...GEN.matchAll(/account_body\([^)]*\)/g)].length;
+  assert.ok(calls >= 1, 'the generator no longer builds credential screens');
+  assert.match(GEN, /noindex=True, langs=\('en', 'ar'\)/,
+    'the credential screens are noindex and switch only between the two languages they are written in');
+});
+
+test('the account script posts to the two endpoints that exist as routes', () => {
+  for (const endpoint of ['/api/auth/signin', '/api/auth/signup']) {
+    assert.ok(JS.includes(`'${endpoint}'`), `the script does not post to ${endpoint}`);
+    const route = join(root, 'functions', endpoint.replace(/^\//, '') + '.js');
+    assert.ok(existsSync(route), `${endpoint} has no route at ${route}`);
+  }
   assert.match(JS, /credentials: 'same-origin'/);
 });
