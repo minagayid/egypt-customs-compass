@@ -1008,3 +1008,4 @@ I18N['innovator'].update(dict(
 I18N['innovator'].update(dict(cc_capacity_out='El paso de componer se ha quedado sin capacidad gratuita. Vuelve a las {at}. Los registros que marcaste siguen aqui.', cc_model_busy_quota_at='El modelo estuvo ocupado un momento y la capacidad gratuita de hoy esta agotada, asi que no se escribio nada. Vuelve a intentarlo en un minuto o a las {at} (hora de El Cairo).', cc_model_quota_at='La capacidad gratuita de hoy esta agotada, asi que no se escribio nada. Vuelve a las {at} (hora de El Cairo).'))
 I18N['innovator'].update(dict(cc_img_capacity_out='La capacidad gratuita de imagenes de hoy esta agotada. Vuelve a las {at} (hora de El Cairo). Los esquemas etiquetados siguen en la pagina.'))
 I18N['customs'].update(dict(desc_lang_en='la descripción publicada está en inglés', desc_missing='no hay descripción publicada para esta línea'))
+I18N['customs'].update(dict(desc_lang_ar='publicada en árabe'))

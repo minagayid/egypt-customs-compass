@@ -2449,14 +2449,26 @@
          Egyptian schedule is the only one with both; the other five carry the
          authority's English wording, and until now the English page printed the
          Arabic text for Egyptian lines and a blank row for every other market. */
-      var first = LANG === 'ar' ? descAr : descEn;
-      var second = LANG === 'ar' ? descEn : descAr;
+      /* The field name is not the language: the Egyptian schedule's English field
+         carries the Arabic wording, because the authority publishes it in Arabic
+         only. So the text decides, not the field, and when what is published is
+         not in the page's language the row says which language it is in. */
+      var arText = isArabic(descAr) ? descAr : '';
+      var enText = descEn && !isArabic(descEn) ? descEn : '';
+      var first, note = '';
+      if (LANG === 'ar') {
+        first = arText || enText;
+        if (!arText && enText) note = L('desc_lang_en', 'published in English');
+      } else {
+        first = enText || arText;
+        if (!enText && arText) note = L('desc_lang_ar', 'published in Arabic');
+      }
       var descHtml;
       if (first) {
-        descHtml = isArabic(first) ? '<span dir="rtl" lang="ar">' + esc(first) + '</span>' : '<span dir="ltr" lang="en">' + esc(first) + '</span>';
-      } else if (second) {
-        descHtml = (isArabic(second) ? '<span dir="rtl" lang="ar">' + esc(second) + '</span>' : '<span dir="ltr" lang="en">' + esc(second) + '</span>') +
-          ' · <span class="pick-lang">' + esc(L('desc_lang_en', 'published in English')) + '</span>';
+        descHtml = isArabic(first)
+          ? '<span dir="rtl" lang="ar">' + esc(first) + '</span>'
+          : '<span dir="ltr" lang="en">' + esc(first) + '</span>';
+        if (note) descHtml += ' · <span class="pick-lang">' + esc(note) + '</span>';
       } else {
         descHtml = '<span class="pick-lang">' + esc(L('desc_missing', 'no published description for this line')) + '</span>';
       }
