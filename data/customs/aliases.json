@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 4,
  "note": "Consumer words to HS4 headings, used only to put candidate lines in front of the reader. Every target is checked against the published heading title by test/check-aliases.mjs; a wrong entry can only add a candidate, never change a rate.",
  "groups": [
   {
@@ -1665,6 +1665,325 @@
    ],
    "hs6": [
     "848210"
+   ]
+  },
+  {
+   "terms": [
+    "milling"
+   ],
+   "hs4": [
+    "8437"
+   ],
+   "hs6": [
+    "843780"
+   ]
+  },
+  {
+   "terms": [
+    "scarves"
+   ],
+   "hs4": [
+    "6214"
+   ],
+   "hs6": [
+    "621410"
+   ]
+  },
+  {
+   "terms": [
+    "syringes"
+   ],
+   "hs4": [
+    "9018"
+   ],
+   "hs6": [
+    "901831"
+   ]
+  },
+  {
+   "terms": [
+    "corrugated"
+   ],
+   "hs4": [
+    "4819"
+   ],
+   "hs6": [
+    "481910"
+   ]
+  },
+  {
+   "terms": [
+    "welding"
+   ],
+   "hs4": [
+    "8311"
+   ],
+   "hs6": [
+    "831120"
+   ]
+  },
+  {
+   "terms": [
+    "gear"
+   ],
+   "hs4": [
+    "8483"
+   ],
+   "hs6": [
+    "848340"
+   ]
+  },
+  {
+   "terms": [
+    "sacks"
+   ],
+   "hs4": [
+    "6305"
+   ],
+   "hs6": [
+    "630533"
+   ]
+  },
+  {
+   "terms": [
+    "machining"
+   ],
+   "hs4": [
+    "8457"
+   ],
+   "hs6": [
+    "845710"
+   ]
+  },
+  {
+   "terms": [
+    "laser"
+   ],
+   "hs4": [
+    "8456"
+   ],
+   "hs6": [
+    "845611"
+   ]
+  },
+  {
+   "terms": [
+    "harvesting"
+   ],
+   "hs4": [
+    "8433"
+   ],
+   "hs6": [
+    "843351"
+   ]
+  },
+  {
+   "terms": [
+    "jars"
+   ],
+   "hs4": [
+    "7010"
+   ],
+   "hs6": [
+    "701090"
+   ]
+  },
+  {
+   "terms": [
+    "lids"
+   ],
+   "hs4": [
+    "7010"
+   ],
+   "hs6": [
+    "701090"
+   ]
+  },
+  {
+   "terms": [
+    "drums"
+   ],
+   "hs4": [
+    "7310"
+   ],
+   "hs6": [
+    "731010"
+   ]
+  },
+  {
+   "terms": [
+    "bolts"
+   ],
+   "hs4": [
+    "7318"
+   ],
+   "hs6": [
+    "731815"
+   ]
+  },
+  {
+   "terms": [
+    "chain"
+   ],
+   "hs4": [
+    "7315"
+   ],
+   "hs6": [
+    "731582"
+   ]
+  },
+  {
+   "terms": [
+    "welded"
+   ],
+   "hs4": [
+    "7315"
+   ],
+   "hs6": [
+    "731582"
+   ]
+  },
+  {
+   "terms": [
+    "diesel"
+   ],
+   "hs4": [
+    "8502"
+   ],
+   "hs6": [
+    "850213"
+   ]
+  },
+  {
+   "terms": [
+    "filling"
+   ],
+   "hs4": [
+    "8422"
+   ],
+   "hs6": [
+    "842230"
+   ]
+  },
+  {
+   "terms": [
+    "framed"
+   ],
+   "hs4": [
+    "7009"
+   ],
+   "hs6": [
+    "700992"
+   ]
+  },
+  {
+   "terms": [
+    "illuminated"
+   ],
+   "hs4": [
+    "9405"
+   ],
+   "hs6": [
+    "940569"
+   ]
+  },
+  {
+   "terms": [
+    "labeling"
+   ],
+   "hs4": [
+    "8422"
+   ],
+   "hs6": [
+    "842230"
+   ]
+  },
+  {
+   "terms": [
+    "jute"
+   ],
+   "hs4": [
+    "6305"
+   ],
+   "hs6": [
+    "630510"
+   ]
+  },
+  {
+   "terms": [
+    "fibers"
+   ],
+   "hs4": [
+    "6305"
+   ],
+   "hs6": [
+    "630510"
+   ]
+  },
+  {
+   "terms": [
+    "fire extinguisher"
+   ],
+   "hs4": [
+    "8424"
+   ],
+   "hs6": [
+    "842410"
+   ]
+  },
+  {
+   "terms": [
+    "animal feed"
+   ],
+   "hs4": [
+    "8436"
+   ],
+   "hs6": [
+    "843610"
+   ]
+  },
+  {
+   "terms": [
+    "rubber conveyor"
+   ],
+   "hs4": [
+    "4010"
+   ],
+   "hs6": [
+    "401012"
+   ]
+  },
+  {
+   "terms": [
+    "conveyor belt"
+   ],
+   "hs4": [
+    "4010"
+   ],
+   "hs6": [
+    "401012"
+   ]
+  },
+  {
+   "terms": [
+    "gear box"
+   ],
+   "hs4": [
+    "8483"
+   ],
+   "hs6": [
+    "848340"
+   ]
+  },
+  {
+   "terms": [
+    "machining center"
+   ],
+   "hs4": [
+    "8457"
+   ],
+   "hs6": [
+    "845710"
    ]
   }
  ]

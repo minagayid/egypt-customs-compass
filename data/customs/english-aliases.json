@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 4,
  "note": "Everyday English product words a supplier page uses, and the four-digit heading the schedule prints for them. Written from the schedule's own vocabulary rather than from the benchmark rows: a word reaches a heading only where that heading exists in every English market, and nothing here was chosen by looking at how a benchmark title scored. A third set names things the schedule does not print at all - 'antenna' for aerial, 'forklift', 'e-bike' - where the mapping is general customs knowledge rather than the schedule's own wording; those are marked in the commit that added them and are the part to distrust first.",
  "groups": [
   {
@@ -1757,6 +1757,149 @@
    ],
    "hs4": [
     "9021"
+   ]
+  },
+  {
+   "terms": [
+    "corrugated"
+   ],
+   "hs4": [
+    "4819"
+   ],
+   "hs6": [
+    "481910"
+   ]
+  },
+  {
+   "terms": [
+    "welding"
+   ],
+   "hs4": [
+    "8311"
+   ],
+   "hs6": [
+    "831120"
+   ]
+  },
+  {
+   "terms": [
+    "machining"
+   ],
+   "hs4": [
+    "8457"
+   ],
+   "hs6": [
+    "845710"
+   ]
+  },
+  {
+   "terms": [
+    "laser"
+   ],
+   "hs4": [
+    "8456"
+   ],
+   "hs6": [
+    "845611"
+   ]
+  },
+  {
+   "terms": [
+    "jars"
+   ],
+   "hs4": [
+    "7010"
+   ],
+   "hs6": [
+    "701090"
+   ]
+  },
+  {
+   "terms": [
+    "lids"
+   ],
+   "hs4": [
+    "7010"
+   ],
+   "hs6": [
+    "701090"
+   ]
+  },
+  {
+   "terms": [
+    "bolts"
+   ],
+   "hs4": [
+    "7318"
+   ],
+   "hs6": [
+    "731815"
+   ]
+  },
+  {
+   "terms": [
+    "welded"
+   ],
+   "hs4": [
+    "7315"
+   ],
+   "hs6": [
+    "731582"
+   ]
+  },
+  {
+   "terms": [
+    "framed"
+   ],
+   "hs4": [
+    "7009"
+   ],
+   "hs6": [
+    "700992"
+   ]
+  },
+  {
+   "terms": [
+    "ultrasonic"
+   ],
+   "hs4": [
+    "9018"
+   ],
+   "hs6": [
+    "901812"
+   ]
+  },
+  {
+   "terms": [
+    "agarbatti"
+   ],
+   "hs4": [
+    "3307"
+   ],
+   "hs6": [
+    "330741"
+   ]
+  },
+  {
+   "terms": [
+    "nuts"
+   ],
+   "hs4": [
+    "7318"
+   ],
+   "hs6": [
+    "731815"
+   ]
+  },
+  {
+   "terms": [
+    "gear box"
+   ],
+   "hs4": [
+    "8483"
+   ],
+   "hs6": [
+    "848340"
    ]
   }
  ]
