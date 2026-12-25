@@ -910,12 +910,16 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # them deploys Functions that fail to load, so they travel with the API.
     lib = root / 'lib'
     lib_files = [p for p in sorted(lib.rglob('*')) if p.is_file() and not p.is_symlink()] if lib.is_dir() else []
-    browser_dirs = {entry.split('/')[0] for entry in MODULE_ENTRIES.values()}
+    # Every lib file gets a stamped copy, not only the directories named in MODULE_ENTRIES. Pages
+    # rewrite their /lib/ imports to /lib-<token>/ and the build used to publish the stamped copy
+    # for three directories only, so /genopedia/profile.mjs imported
+    # /lib-<token>/genopedia/file-input.mjs and nothing answered it: GenoPedia served its shell and
+    # nothing else on 25 December, on every locale. A list of directories to publish is the defect -
+    # the next project added to the site would have hit it again - and the whole of lib/ is 1.1 MB.
     for path in lib_files:
         rel = str(path.relative_to(lib))
         z.write(path, 'lib/' + rel)
-        if rel.split('/')[0] in browser_dirs:
-            z.write(path, 'lib-%s/%s' % (module_version, rel))
+        z.write(path, 'lib-%s/%s' % (module_version, rel))
 
     # Icons, share card. robots.txt is written below so the build owns it.
     static = root / 'site-static'
@@ -1036,6 +1040,25 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
 _out = argv[1]
 with ZipFile(_out) as _z:
     _entries = [(info.filename, _z.read(info)) for info in _z.infolist()]
+
+# Every /lib-<token>/... path a page or module references has to be a path in the bundle. The
+# stamped copy of lib/ was written for three directories only, taken from a list in MODULE_ENTRIES,
+# so /genopedia/profile.mjs imported /lib-<token>/genopedia/file-input.mjs and no such file was
+# ever written: on 25 December GenoPedia served its shell and nothing else in all eight languages,
+# and nothing noticed, because a file that was never written is not a file that fails to load.
+# The set is read out of the finished archive now, so it covers every project without a list.
+_NAMES = {_n for _n, _d in _entries}
+_STAMPED_REF = re.compile(r'/lib-%s/([A-Za-z0-9_./-]+\.m?js)' % re.escape(module_version))
+_MISSING_STAMPED = []
+for _n, _d in _entries:
+    if not _n.endswith(('.js', '.mjs', '.html', '.css')):
+        continue
+    for _m in _STAMPED_REF.finditer(_d.decode('utf-8', 'replace')):
+        _target = 'lib-%s/%s' % (module_version, _m.group(1))
+        if _target not in _NAMES:
+            _MISSING_STAMPED.append('%s imports /%s' % (_n, _target))
+assert not _MISSING_STAMPED, (
+    'the bundle references stamped modules it does not contain: %s' % sorted(set(_MISSING_STAMPED))[:6])
 
 # ------------------------------------------------------ canonical and language alternates
 # The generated routes get both from chrome(). The pages that come from a committed tree did
