@@ -4,7 +4,7 @@
 // field can be changed here, the change is kept with the reviewer's name and the
 // time, and the version that was approved is what the person sees. Nothing is
 // released by the model alone.
-import { assignedClinician, reviewerFrom } from './_access.mjs';
+import { assignedClinician, assignedCase, reviewerFrom } from './_access.mjs';
 import { clinicalRelease, isDemo, demoRefusal,
   getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, fail,
 } from '../_lib.mjs';
@@ -28,7 +28,11 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 40000);
     const reviewer = reviewerFrom(clinician);
     if (!reviewer) return fail(403, 'reviewer_identity_required', 'This session has no reviewer account id, so it cannot decide a prescription.');
-    const record = await getCase(env, body.id);
+    /* The case comes from the grant, not from the id in the body. Reading the store by id here
+       meant a clinician granted one case could approve or refuse a prescription on any case whose
+       id they had, including one in another tenant: the session check said who they were, and
+       nothing said which cases were theirs. */
+    const record = await assignedCase(env, clinician, body.id);
     if (!record) return fail(404, 'not_found', 'That case is not in the clinic queue.');
     if (!record.prescription) return fail(409, 'no_prescription', 'This case has no prescription draft.');
     if (record.prescription.status !== 'draft') {

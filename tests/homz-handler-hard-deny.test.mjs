@@ -49,8 +49,14 @@ function grants(ids) {
   return JSON.stringify({ version: 1, grants: [{ email: EMAIL, clinicianId: 'clin-1', tenant: TENANT, cases: ids }] });
 }
 
-async function sessionCookie(email = EMAIL, epoch = 0) {
-  const payload = b64url(new TextEncoder().encode(JSON.stringify({ sub: email, exp: Date.now() + 3600_000, ep: epoch })));
+/* A session is a record on the server now, not only a signed cookie: the cookie names the record,
+   and a cookie naming one that is absent is refused. So the helper writes the record it signs. */
+async function sessionCookie(store, email = EMAIL, epoch = 0) {
+  const sid = 'sid-' + Math.random().toString(36).slice(2, 12);
+  if (store && store.map) {
+    store.map.set('sess:' + sid, JSON.stringify({ email, sid, created_at: Date.now(), seen_at: Date.now() }));
+  }
+  const payload = b64url(new TextEncoder().encode(JSON.stringify({ sub: email, sid, exp: Date.now() + 3600_000, ep: epoch })));
   return `homz_clinic=${payload}.${await sign(SECRET, payload)}`;
 }
 
@@ -133,7 +139,7 @@ test('a clinician reads a case they are assigned, and nothing else', async () =>
     ['case:' + OTHER_ID]: JSON.stringify(caseRecord(OTHER_ID, { token_hash: await sha256Hex(token) })),
   });
   const env = envWith(store, { HOMZ_CLINIC_GRANTS: grants([CASE_ID]) });
-  const cookie = await sessionCookie();
+  const cookie = await sessionCookie(store);
 
   const assigned = await loadAuthorised(env, post({ id: CASE_ID }, { cookie }), { id: CASE_ID });
   assert.equal(assigned && assigned.id, CASE_ID);
@@ -153,7 +159,7 @@ test('a clinician the grant list does not know gets no case, token or not', asyn
     ['case:' + CASE_ID]: JSON.stringify(caseRecord(CASE_ID, { token_hash: await sha256Hex(token) })),
   });
   const env = envWith(store, { HOMZ_CLINIC_GRANTS: grants([CASE_ID]) });
-  const cookie = await sessionCookie('stranger@example.test');
+  const cookie = await sessionCookie(store, 'stranger@example.test');
   const found = await loadAuthorised(env, post({ id: CASE_ID }, { cookie }), { id: CASE_ID });
   assert.equal(found, null);
 });
@@ -165,7 +171,7 @@ test('a case in another tenant is not the assigned case', async () => {
     ['case:' + CASE_ID]: JSON.stringify(caseRecord(CASE_ID, { clinic_tenant: 'someone-else' })),
   });
   const env = envWith(store, { HOMZ_CLINIC_GRANTS: grants([CASE_ID]) });
-  const cookie = await sessionCookie();
+  const cookie = await sessionCookie(store);
   assert.equal(await loadAuthorised(env, post({ id: CASE_ID }, { cookie }), { id: CASE_ID }), null);
 });
 
@@ -213,7 +219,7 @@ const clinicGet = (path, headers = {}) => new Request('https://pilot.example.tes
 test('every clinical case route refuses before its session check', async () => {
   const store = fakeStore(seeded());
   const env = envWith(store, { HOMZ_CLINIC_GRANTS: grants([CASE_ID]) });
-  const cookie = await sessionCookie();
+  const cookie = await sessionCookie(store);
   const cases = [
     ['clinic/case', clinicCaseGet, clinicGet('/api/homz/clinic/case?id=' + CASE_ID, { cookie })],
     ['clinic/cases', clinicCasesGet, clinicGet('/api/homz/clinic/cases', { cookie })],
@@ -247,7 +253,7 @@ test('behind the gate, the case route behaves exactly as it did', async () => {
   assert.equal(signedOut.status, 401);
   assert.equal((await signedOut.json()).error, 'signed_out');
 
-  const cookie = await sessionCookie();
+  const cookie = await sessionCookie(store);
   const assigned = await readAssignedCase(env, clinicGet('/api/homz/clinic/case?id=' + CASE_ID, { cookie }));
   assert.equal(assigned.status, 200);
   assert.equal((await assigned.json()).case.id, CASE_ID);

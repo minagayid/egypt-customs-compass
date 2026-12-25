@@ -1147,9 +1147,11 @@ $('hd-form').addEventListener('submit', async (event) => {
       headers: { 'content-type': 'application/json' },
       // The medicine check runs on its own request, so the case is on screen in a
       // couple of hundred milliseconds instead of waiting for a lookup.
+      // What the person acknowledged travels with the case, so the record can say what they
+      // were told and when, rather than only that a box was ticked on a page.
       body: JSON.stringify(editing
         ? { id: state.id, token: state.token, intake: body.intake, labs: body.labs, medicines: 'defer' }
-        : { ...body, medicines: 'defer' }),
+        : { ...body, medicines: 'defer', consent: { acknowledged: acknowledged(), wording: 'store-note-120d', lang: lang === 'ar' ? 'ar' : 'en' } }),
     }), CREATE_TIMEOUT_MS, 'create');
     const data = await withTimeout(response.json(), 8000, 'create-body').catch(() => ({}));
     if (!response.ok) throw new Error(data.message || 'failed');

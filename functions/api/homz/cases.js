@@ -21,6 +21,20 @@ function demoNotice(lang) {
 import { caseOwner, reviewerSignedIn } from './clinic/_access.mjs';
 
 // Create a case: validate, interpret the labs, resolve the medicines, store it.
+/* A consent record, as the request gave it. It is the person's own statement, so the server does
+   not invent one: an absent acknowledgement is recorded as absent, and whether that is enough to
+   keep a case is a deployment declaration (`HOMZ_REQUIRE_CONSENT=on`), not a code decision. */
+export function consentRecord(body, now) {
+  const given = body && body.consent && typeof body.consent === 'object' ? body.consent : null;
+  const acknowledged = Boolean(given && (given.acknowledged === true || given.given === true));
+  return {
+    acknowledged,
+    at: acknowledged ? now : null,
+    wording: acknowledged ? String(given.wording || given.version || '').slice(0, 40) : null,
+    lang: acknowledged ? String(given.lang || '').slice(0, 8) : null,
+  };
+}
+
 export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   // A reviewer reviews. Filing a case under a reviewer account would put the person who
@@ -108,6 +122,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
       id,
       token_hash: await sha256Hex(token),
       by_user: owner ? owner.id : null,
+      /* What the person agreed to, and when. The page has had a checkbox for a while; nothing
+         recorded it, so a case could not say what the person had been told. The wording is named
+         by version, so a later change to the sentence is visible rather than silent. */
+      consent: consentRecord(body, now),
       created_at: now,
       updated_at: now,
       revision: 1,
@@ -124,6 +142,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
       review: null,
       review_history: [],
     };
+    /* A deployment that requires an acknowledgement refuses a case without one, before anything
+       is stored: a photograph written and then refused would be a record kept without consent. */
+    if (String((env && env.HOMZ_REQUIRE_CONSENT) || '').toLowerCase() === 'on' && !record.consent.acknowledged) {
+      return fail(400, 'consent_required', 'This deployment keeps a case only when the person has acknowledged what is stored.');
+    }
     for (let i = 0; i < images.length; i++) await putImage(env, id, i, images[i].data, images[i].mime);
     await putCase(env, record);
     // A check that ran out of its budget gets one more try behind the response, so

@@ -261,7 +261,17 @@ export async function deleteCase(env, id) {
 /* ---------------------------------------------------------------- sessions */
 
 const COOKIE = 'homz_clinic';
+/* A session lasts ten hours at most and thirty minutes without a request. The ten hours were
+ * always there; the idle window is new, and so is the record that makes either of them
+ * enforceable. A signed cookie alone cannot be taken back: the only way to end one was to change
+ * the account's password, which is not what "sign out" means and not what someone whose laptop was
+ * left open needs. */
 export const SESSION_HOURS = 10;
+export const SESSION_IDLE_MINUTES = 30;
+
+export function sessionKey(sid) {
+  return 'sess:' + sid;
+}
 
 async function sessionSecret(env) {
   const kv = getKV(env);
@@ -275,24 +285,47 @@ async function sessionSecret(env) {
 
 export async function issueSession(env, account) {
   const secret = await sessionSecret(env);
-  const payload = b64url(enc.encode(JSON.stringify({
+  const now = Date.now();
+  /* The session id is what makes a session a thing that exists on the server: it can be found,
+   * it can be seen to have gone quiet, and it can be deleted. It is random and it is stored under
+   * its own value, so a stolen cookie cannot be turned into a list of other sessions. */
+  const sid = randomToken(18);
+  const claims = {
     sub: account.email,
     name: account.name,
+    sid,
     // The account's epoch at the moment of signing. A password reset bumps it, which is how
     // every session that existed before the reset stops working.
     ep: Number(account.epoch || 0),
-    exp: Date.now() + SESSION_HOURS * 3600 * 1000,
-  })));
+    exp: now + SESSION_HOURS * 3600 * 1000,
+  };
+  await getKV(env).put(sessionKey(sid), JSON.stringify({
+    email: String(account.email || '').toLowerCase(), sid, created_at: now, seen_at: now,
+  }), { expirationTtl: SESSION_HOURS * 3600 });
+  const payload = b64url(enc.encode(JSON.stringify(claims)));
   const signature = await sign(secret, payload);
   const maxAge = SESSION_HOURS * 3600;
   return `${COOKIE}=${payload}.${signature}; HttpOnly; Secure; SameSite=Lax; Path=/api/homz/clinic; Max-Age=${maxAge}`;
+}
+
+/* Ending the session the request carries. The record goes, so the cookie that carries it stops
+ * working even if it is replayed from somewhere else; clearing the browser's copy alone was a
+ * request to forget, not a revocation. */
+export async function endSession(env, request) {
+  const claims = await claimsOf(env, request, { verifyOnly: true });
+  if (!claims || !claims.sid) return { revoked: false };
+  await getKV(env).delete(sessionKey(claims.sid));
+  return { revoked: true };
 }
 
 export function clearSession() {
   return `${COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/api/homz/clinic; Max-Age=0`;
 }
 
-export async function currentClinician(env, request, { readOnly = false } = {}) {
+/* The signed claims and nothing else: the signature, the shape, the expiry. Kept apart from the
+ * session record because ending a session needs the claims of a session that may already be
+ * unusable for every other purpose. */
+async function claimsOf(env, request, { readOnly = false } = {}) {
   const cookie = request.headers.get('cookie') || '';
   const match = cookie.match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)'));
   if (!match) return null;
@@ -307,12 +340,39 @@ export async function currentClinician(env, request, { readOnly = false } = {}) 
     return null;
   }
   if (!claims || typeof claims.exp !== 'number' || claims.exp < Date.now()) return null;
+  return claims;
+}
+
+export async function currentClinician(env, request, { readOnly = false } = {}) {
+  const claims = await claimsOf(env, request, { readOnly });
+  if (!claims) return null;
+  /* A cookie signed before sessions were recorded carries no session id, and there is no record
+   * that could end it. It is refused rather than trusted: the person signs in once more. */
+  if (!claims.sid) return null;
+  const kv = getKV(env);
+  const raw = await kv.get(sessionKey(claims.sid));
+  if (!raw) return null;
+  let record;
+  try { record = JSON.parse(raw); } catch { return null; }
+  if (!record || String(record.email) !== String(claims.sub || '').toLowerCase()) return null;
+  const now = Date.now();
+  /* The idle window. A session that has not been used for SESSION_IDLE_MINUTES is over, and its
+   * record is removed on the way out, so the cookie cannot be brought back by using it again. */
+  if (now - Number(record.seen_at || 0) > SESSION_IDLE_MINUTES * 60000) {
+    await kv.delete(sessionKey(claims.sid));
+    return null;
+  }
   const account = await getAccount(env, claims.sub);
   if (!account) return null;
   // A session signed before the account's last reset is refused, even though its signature
   // is still valid and its expiry has not passed.
   if (Number(claims.ep || 0) !== Number(account.epoch || 0)) return null;
-  return { email: account.email, name: account.name };
+  // Reading a case is a use of the session, so the window slides on a read too, but a read-only
+  // caller does not write: the routes that only look never change the store.
+  if (!readOnly) {
+    await kv.put(sessionKey(claims.sid), JSON.stringify({ ...record, seen_at: now }), { expirationTtl: SESSION_HOURS * 3600 });
+  }
+  return { email: account.email, name: account.name, sid: claims.sid };
 }
 
 /* ---------------------------------------------------------------- accounts */
