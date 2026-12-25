@@ -12,6 +12,7 @@ import { caveat, screen, triageLine } from './redflags.mjs';
 // file the server runs; a test fails if the two copies differ.
 import { readStory } from './story-parse.mjs';
 import { readCaseResponse, readAssessmentResponse } from './response.mjs';
+import { failureLine, serverMessage } from './failure.mjs';
 import {
   CASES_KEY, CURRENT_KEY, DRAFT_KEY, MAX_CASES, addCase, bootPlan, casesPanelState, clearLocalState, deleteDecision,
   draftOffer, findCase, makeEntry, removeCase, rowFor, updateStatus,
@@ -886,7 +887,7 @@ async function refresh(quiet) {
     const response = await withTimeout(fetch(`/api/homz/case?id=${encodeURIComponent(state.id)}&token=${encodeURIComponent(state.token)}`, { cache: 'no-store' }), CASE_TIMEOUT_MS, 'case');
     const data = await withTimeout(response.json(), 8000, 'case-body').catch(() => ({}));
     if (!response.ok) {
-      const failure = new Error(data.message || 'failed');
+      const failure = new Error(serverMessage(data) || 'failed');
       failure.response = response;
       throw failure;
     }
@@ -962,7 +963,7 @@ const nearbyParams = () => `country=${COUNTRY}&lang=${lang}`;
 async function askNearby(params) {
   try {
     const response = await withTimeout(fetch('/api/homz/nearby?' + params, { cache: 'no-store' }), NEARBY_TIMEOUT_MS, 'nearby');
-    return await response.json();
+    return await response.json().catch(() => null);
   } catch {
     return null;
   }
@@ -1018,7 +1019,7 @@ async function runAssess(force) {
       body: JSON.stringify({ id: state.id, token: state.token, force: Boolean(force) }),
     }), ASSESS_TIMEOUT_MS, 'assess');
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) { say(data.message || t('assessmentFailed'), true); return; }
+    if (!response.ok) { say(serverMessage(data) || t('assessmentFailed'), true); return; }
     const read = readAssessmentResponse(data, lang);
     if (!read.ok) { say(read.message, true); return; }
     if (read.case) showCase(read.case);
@@ -1043,7 +1044,7 @@ async function sendResults() {
       body: JSON.stringify({ id: state.id, token: state.token, stage: 'results', findings }),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) { say(data.message || t('assessmentFailed'), true); return; }
+    if (!response.ok) { say(serverMessage(data) || t('assessmentFailed'), true); return; }
     const read = readAssessmentResponse(data, lang);
     if (!read.ok) { say(read.message, true); return; }
     if (read.case) showCase(read.case);
@@ -1089,7 +1090,7 @@ const STORE_NOTE = {
   if (!note && !photo) return;
   try {
     const response = await fetch('/api/homz/health', { cache: 'no-store' });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (response.ok && data?.mode === 'clinic' && data.keeps_cases === true) {
       const words = STORE_NOTE[lang === 'ar' ? 'ar' : 'en'];
       deploymentKeepsCases = true;
@@ -1165,7 +1166,14 @@ $('hd-form').addEventListener('submit', async (event) => {
         : { ...body, medicines: 'defer', consent: { acknowledged: acknowledged(), wording: 'store-note-120d', lang: lang === 'ar' ? 'ar' : 'en' } }),
     }), CREATE_TIMEOUT_MS, 'create');
     const data = await withTimeout(response.json(), 8000, 'create-body').catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || 'failed');
+    if (!response.ok) {
+      // Only a refusal the server named may be shown to the person; anything else gets the
+      // reference line, because a 500 can carry text the runtime wrote.
+      const refusal = serverMessage(data);
+      const failure = new Error(refusal || 'failed');
+      if (refusal) failure.userMessage = true;
+      throw failure;
+    }
     // The response is read before any field of it is touched: a body without a case used to reach
     // showCase() and surface as a raw TypeError in the error line.
     const read = readCaseResponse(data, lang);
@@ -1204,7 +1212,8 @@ $('hd-form').addEventListener('submit', async (event) => {
     if (error instanceof WaitTimeout) say(createTimedOutMessage(lang), true);
     // Only a message this code wrote may be shown. A TypeError's own text is the runtime talking to
     // a patient, which is the defect this guards: the fallback is the page's sentence, not the error's.
-    else say((error && error.userMessage && error.message) || (lang === 'ar' ? 'مش اتبعتت. جرّب تاني.' : 'That did not send. Try again.'), true);
+    else if (error && error.userMessage && error.message) say(error.message, true);
+    else say(failureLine(error, 'submit', lang), true);
   } finally {
     button.disabled = false;
   }
@@ -1262,7 +1271,10 @@ $('hd-delete').addEventListener('click', async () => {
     const response = await fetch(`/api/homz/case?id=${encodeURIComponent(state.id)}&token=${encodeURIComponent(state.token)}`, { method: 'DELETE' });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
-      throw new Error(data.message || (ar ? 'السيرفر ما حذفهاش.' : 'The server did not delete it.'));
+      const refusal = serverMessage(data);
+      const failure = new Error(refusal || (ar ? 'السيرفر ما حذفهاش.' : 'The server did not delete it.'));
+      if (refusal) failure.userMessage = true;
+      throw failure;
     }
     forget(state.id);
     localStorage.removeItem(KEY);
@@ -1272,7 +1284,7 @@ $('hd-delete').addEventListener('click', async () => {
   } catch (error) {
     // Nothing local is cleared: the case is still on the server, and the page
     // must not pretend otherwise.
-    say((error && error.message) || (ar ? 'الحذف ما تمّش.' : 'That delete did not go through.'), true);
+    say((error && error.userMessage && error.message) || failureLine(error, 'delete', lang), true);
   } finally {
     label.disabled = false;
     label.textContent = ar ? 'احذف الحالة دي' : 'Delete this case';
@@ -1325,7 +1337,7 @@ if ($('hd-cases-clear')) {
 async function askConfigured() {
   try {
     const response = await fetch('/api/homz/assess', { cache: 'no-store' });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     state.aiConfigured = Boolean(data.configured);
   } catch {
     state.aiConfigured = null;
