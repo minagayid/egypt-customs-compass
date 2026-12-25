@@ -107,6 +107,21 @@ def destination(slug,lang):
     # so, which is a better landing than a silent switch to English.
     return ("/" + lang if lang != "en" else "") + "/" + slug + "/"
 
+def manifest_for(slug, lang, title, color, icons):
+    """What the installed icon opens.
+
+    The project's own page in this language, never the sheet that installed it: start_url used to
+    be the install route, so tapping the icon landed a person back on the install page. The
+    manifest is per language because the tool's address is per language.
+    """
+    return {
+        "name": install_title(slug, lang, title), "short_name": title,
+        "id": f"/install/{slug}/", "start_url": destination(slug, lang), "scope": "/",
+        "display": "standalone", "background_color": "#f6f7fa",
+        "theme_color": color, "icons": icons,
+    }
+
+
 def make_install_assets(base, publish_apk=False, version='0'):
     base=Path(base)
     releases=json.loads((base/"releases.json").read_text())
@@ -132,7 +147,14 @@ def make_install_assets(base, publish_apk=False, version='0'):
             assets["install/"+n]=(base/n).read_bytes()
         icons=[{"src":f"/install/icons/{slug}-{size}.png","sizes":f"{size}x{size}","type":"image/png","purpose":"any"} for size in (192,512)]
         route=f"/install/{slug}/"
-        assets[route[1:]+"app.webmanifest"]=json.dumps({"name":title,"short_name":title,"id":route,"start_url":route,"scope":"/","display":"standalone","background_color":"#f6f7fa","theme_color":color,"icons":icons})
+        # The installed app must open the tool, not the sheet that installed it. start_url used to
+        # be the install route, so tapping the icon landed a person back on the page that installed
+        # it. The manifest is per language because the tool's address is per language: a German
+        # installer's icon opens the German page. /install/<slug>/app.webmanifest stays as the
+        # English default so an address already in the wild keeps resolving.
+        for _lang in INSTALL_COPY:
+            _name = "app.webmanifest" if _lang == "en" else "app-" + _lang + ".webmanifest"
+            assets[route[1:] + _name] = json.dumps(manifest_for(slug, _lang, title, color, icons), ensure_ascii=False)
         data={"copy":INSTALL_COPY,"prefs":prefs,"scope":PROCAD_SCOPE if slug=="procad" else None,"targets":{l:destination(slug,l) for l in INSTALL_COPY}}
         assets[route[1:]+"settings.js"]="window.ATLAS_INSTALL="+json.dumps(data,ensure_ascii=False).replace("<","\\u003c")+";"
         for lang in INSTALL_COPY:
@@ -145,10 +167,11 @@ def make_install_assets(base, publish_apk=False, version='0'):
                           f'<p class="d-meta" id="apk-review" data-copy="7">{h}</p>'
                           if publish_apk else
                           f'<span id="apk" class="pending" data-copy="3">{d} · not published yet</span>')
+            manifest_name = 'app.webmanifest' if lang == 'en' else 'app-' + lang + '.webmanifest'
             path = (folder + '/' if folder else '') + 'install/' + slug + '/index.html'
             assets[path] = f'''<!doctype html><html lang="{lang}"{direction}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>{escape(install_title(slug, lang, title))}</title><meta name="description" content="{escape(install_desc(slug, lang, title), quote=True)}"><link rel="manifest" href="/install/{slug}/app.webmanifest"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
+<title>{escape(install_title(slug, lang, title))}</title><meta name="description" content="{escape(install_desc(slug, lang, title), quote=True)}"><link rel="manifest" href="/install/{slug}/{manifest_name}"><link rel="apple-touch-icon" href="/install/icons/{slug}-192.png">
 <link rel="stylesheet" href="/site/site.css?v={version}"><link rel="stylesheet" href="/install/install.css?v={version}"><script src="/site/theme.js?v={version}"></script><script src="/install/{slug}/settings.js?v={version}" defer></script><script src="/install/install.js?v={version}" defer></script></head>
 <body><header class="wrap top"><a class="wordmark" href="{prefix}/">Atlas Workbench</a><div class="install-prefs" id="install-prefs" hidden>
 <label><span data-pref="0">Language</span><select id="atlas-install-language">{options}</select></label>

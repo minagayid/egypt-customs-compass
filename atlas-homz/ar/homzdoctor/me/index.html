@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-page="/ar/homzdoctor/me/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>HomzDoctor · حالاتك</title>
+<meta name="description" content="الحالات اللي بعتها وانت داخل بحسابك، الأحدث الأول. الصفحة دي بتقول بتعرض حالات محفوظة في حسابك ولا على الجهاز ده.">
+<link rel="canonical" href="https://atlasworkbench.pages.dev/ar/homzdoctor/me/">
+<link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/me/">
+<link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/me/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/theme.js?v={{V}}"></script>
+<link rel="stylesheet" href="/site/site.css?v={{V}}">
+<link rel="stylesheet" href="/homzdoctor/homz.css?v={{V}}">
+<script src="/site/site.js?v={{V}}" defer></script>
+<style>
+/* This page is a list of two things, and the gap between them is what stops it reading as one
+   list. The rows get their own rule and spacing so a row's meta line cannot run into the next
+   heading. */
+#hd-server, #hd-device { margin-top: 26px }
+#hd-server h2, #hd-device h2 { margin: 0 0 10px }
+.hd-row { list-style: none; padding: 12px 0; border-bottom: 1px solid var(--line, #d7dbe2) }
+.hd-row:last-child { border-bottom: 0 }
+.hd-row-head { margin: 0 0 4px; font-weight: 600 }
+.hd-queue { padding: 0; margin: 0 }
+#hd-where { margin-top: 26px }
+</style>
+</head>
+<body class="sub">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="top"><div class="wrap top-in">
+  <a class="wordmark" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 12 4l9 15M7.5 14.5h9M3 19h18"/></svg><span>Atlas Workbench</span></a>
+  <div class="top-tools">
+    <a class="chip-link" href="/homzdoctor/app/">صفحة الحالة</a>
+    <a class="chip-link" href="/homzdoctor/me/" hreflang="en" lang="en">English</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="wrap narrow">
+<section class="page-head">
+  <p class="eyebrow">HomzDoctor · حالاتك</p>
+  <h1>حالاتك</h1>
+  <p class="lede">الحالات اللي بعتها وانت داخل بحسابك، الأحدث الأول. مفيش حد تاني بيشوف الليستة دي.</p>
+</section>
+
+<div id="hd-signed-out" hidden>
+  <p class="sub">ادخل عشان تشوف الحالات اللي بعتها.</p>
+  <div class="actions"><a class="btn" href="/ar/homzdoctor/account/">ادخل أو اعمل حساب</a></div>
+</div>
+
+<section id="hd-server" hidden>
+  <h2>محفوظة في حسابك</h2>
+  <ul class="hd-queue" id="hd-mine"></ul>
+</section>
+
+<section id="hd-device" hidden>
+  <h2>على الجهاز ده</h2>
+  <p class="sub" id="hd-device-note"></p>
+  <ul class="hd-queue" id="hd-device-list"></ul>
+</section>
+
+<p class="sub" id="hd-where">الصفحة دي بتقول بتعرض أنهي واحدة. الحالة بتتحفظ على السيرفر 120 يوم في النسخة اللي بتخزن حالات.</p>
+<p class="status" id="hd-live" role="status" aria-live="polite"></p>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <p class="fine">HomzDoctor بيقرا كلامك، وبيعلّم على علامات الخطر، وبيجهّز حالة للدكتور. مساعدة في القرار، مش تشخيص، ومش جهاز طبي معتمد.</p>
+</div></footer>
+<script type="module" src="/homzdoctor/me.js?v={{V}}"></script>
+</body>
+</html>

@@ -9,6 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url).pathname;
 
@@ -80,4 +81,63 @@ test('the routes that were already right are untouched', () => {
   assert.equal(all['customs:de'].target, '/customs/demo/de/');
   assert.equal(all['dentaloop:ar'].target, '/ar/dentaloop/lab/');
   assert.match(all['genopedia:de'].target, /^https:\/\/genopedia-structure-atlas\.pages\.dev\//);
+});
+
+/* What the installed icon opens.
+ *
+ * Every project's manifest had id and start_url set to the install route, so a person installed
+ * the app, tapped the icon, and landed on the page that installed it instead of the tool. The
+ * manifest is per language because the tool's address is per language. */
+function manifests() {
+  const script = `
+import importlib.util, json
+spec = importlib.util.spec_from_file_location('bi', 'scripts/build-install.py')
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+icons = [{"src": "/install/icons/x-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}]
+out = {}
+for slug, (title, _f, color) in m.APPS.items():
+    for lang in ('en', 'ar', 'de', 'es', 'fr', 'hi', 'ru', 'zh-hans'):
+        out[slug + ':' + lang] = m.manifest_for(slug, lang, title, color, icons)
+print(json.dumps(out))
+`;
+  return JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, encoding: 'utf8' }));
+}
+
+test('an installed app opens the tool, not the install sheet, in its own language', () => {
+  const all = manifests();
+  const tool = {
+    innovator: '/innovator/', genopedia: '/genopedia/', customs: '/customs/',
+    procad: '/procad/', homzdoctor: '/homzdoctor/', dentaloop: '/dentaloop/',
+  };
+  for (const slug of Object.keys(tool)) {
+    for (const lang of ['en', 'ar', 'de', 'es', 'fr', 'hi', 'ru', 'zh-hans']) {
+      const row = all[slug + ':' + lang];
+      assert.ok(row, slug + ' ' + lang + ' has no manifest');
+      assert.doesNotMatch(row.start_url, /^\/install\//,
+        slug + ' ' + lang + ': the icon opens the install sheet');
+      assert.equal(row.id, '/install/' + slug + '/', 'the install identity stays stable across languages');
+      // Customs keeps its own address shape (/customs/ for Arabic, /customs/demo/<lang>/ for the
+      // rest), which is its decision and not this test's business: what matters here is that no
+      // target is the install sheet.
+      const customs = slug === 'customs';
+      if (lang !== 'en' && !customs && !row.start_url.startsWith('http')) {
+        assert.ok(row.start_url.startsWith('/' + lang + '/'),
+          slug + ' ' + lang + ': the icon opens ' + row.start_url + ', not a ' + lang + ' page');
+      }
+      if (lang === 'en' && !row.start_url.startsWith('http')) {
+        assert.ok(row.start_url.startsWith('/' + slug + '/') || row.start_url === '/customs/',
+          slug + ' en: the icon opens ' + row.start_url);
+      }
+    }
+  }
+  assert.equal(all['homzdoctor:en'].start_url, '/homzdoctor/');
+  assert.equal(all['homzdoctor:de'].start_url, '/de/homzdoctor/');
+  assert.equal(all['procad:de'].start_url, '/de/procad/scan/');
+});
+
+test('the install page links the manifest for the language it is written in', () => {
+  const src = readFileSync(new URL('../scripts/build-install.py', import.meta.url), 'utf8');
+  assert.match(src, /manifest_name = 'app\.webmanifest' if lang == 'en' else 'app-' \+ lang \+ '\.webmanifest'/,
+    'the page must link its own language manifest');
+  assert.match(src, /rel="manifest" href="\/install\/\{slug\}\/\{manifest_name\}"/);
 });

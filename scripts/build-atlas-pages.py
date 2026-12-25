@@ -492,6 +492,9 @@ _spec.loader.exec_module(_account_module)
 _account_body = _account_module.account_body
 ACCOUNT_TITLE = {'en': 'account', 'ar': 'الحساب'}
 # "Sign in", in each language the site publishes. One word each, in the reader's own script.
+# The header's sign-in chip, in every language the site is built in. One definition: the patch that
+# added the chip and the patch that fixed the manifest both wanted this dict, and the chip's
+# version - already built and served - is the one kept.
 SIGNIN_LABEL = {
     'en': 'Sign in', 'ar': 'الدخول', 'es': 'Entrar', 'de': 'Anmelden',
     'fr': 'Se connecter', 'ru': 'Вход', 'hi': 'साइन इन', 'zh-hans': '登录',
