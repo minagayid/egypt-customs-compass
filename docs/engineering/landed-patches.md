@@ -20,6 +20,8 @@ spent a day paying for hand-typed numbers.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 7bf1f58 | procad | 74c94d2 | gallery-ar-register.patch-a8aa08af.gz | atlas gallery: the Arabic scale note is formal, and a test |
+| b5a7c08 | procad | be7de4eba260040807f56ab2e7d5f67fdf0c3737 | procad-case-id.patch-433b2fea.gz | procad: the case identifier on the page, in the mesh and in |
 | d21cef2 | genopedia | 0608ad4 | genopedia-property-failures-on-4508bc1-35b65151.patch | genopedia: a refused request, a rate limit, a timeout and a dead network are four sentences |
 | fb4760e | genopedia | 4508bc1 | genopedia-file-count-on-bf46019-6fb6a259.patch | genopedia: the single-record file line counts what was read, not how many records there were |
 | bd0a7fb | homz | 1eae9b291974123d45d03fb7962a6be6703fba89 | atlas-decisions-scope-vocabulary-b1d76476.patch | HomzDoctor: a decision row belongs to a tenant and to one doctor, and there is one vocabulary |
