@@ -40,7 +40,7 @@ const WORKERS_AI = {
 const PROVIDERS = [GROQ, OPENROUTER];
 const TIMEOUT_MS = 25000;
 
-import { ladderFor, markExhausted, refund, reserve, RUNGS } from './ladder.mjs';
+import { ladderFor, markExhausted, reserve, RUNGS } from './ladder.mjs';
 import { getKV } from './_lib.mjs';
 
 /** The KV handle the ladder counts in, or null when this deployment has no store. */
@@ -90,7 +90,14 @@ async function callWorkersAi(env, messages, options) {
   } catch (error) {
     if (error instanceof ModelError) throw error;
     const detail = String((error && error.message) || error).slice(0, 160);
-    throw new ModelError(/json/i.test(detail) ? 'bad_request' : 'provider', detail, WORKERS_AI.name);
+    /* The binding refuses with its own daily-allocation error, and until this line existed that
+       refusal was classified as a generic provider failure: the ladder never learned the rung was
+       spent, never fell through to the next one, and the page lost the model for the rest of the
+       day. The allowance is the account's, so it is recognised here and treated as a quota. */
+    const kind = /daily free allocation|neurons|4006/i.test(detail)
+      ? 'quota'
+      : (/json/i.test(detail) ? 'bad_request' : 'provider');
+    throw new ModelError(kind, detail, WORKERS_AI.name);
   } finally {
     clearTimeout(timer);
   }
@@ -187,7 +194,10 @@ export async function ask(env, messages, options) {
       failures.push(error);
       const kind = error instanceof ModelError ? error.kind : 'provider';
       if (kind === 'quota') { await markExhausted(kv, rung.name); continue; }
-      await refund(kv, rung.name);
+      /* The reservation is not handed back. A refund is a second read-modify-write on a counter
+         with no atomic increment, and under concurrency the refunds raced each other until the
+         counter read higher than the calls made. Over-counting makes the ladder more conservative,
+         which is the safe direction: it can cost a call, never a visitor's. */
       // A key, rate or transport failure is this provider's whole story; move on.
       if (kind === 'key' || kind === 'rate' || kind === 'unreachable' || kind === 'json_invalid') continue;
       throw error;

@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { RUNGS, ladderFor, markExhausted, noteUse, budgetReport, share, reserve, refund } from '../functions/api/homz/ladder.mjs';
+import { RUNGS, ladderFor, markExhausted, noteUse, budgetReport, share, reserve } from '../functions/api/homz/ladder.mjs';
 import { failureBody, ModelError } from '../functions/api/homz/model.mjs';
 
 function fakeKv(seed = {}) {
@@ -85,8 +85,7 @@ test('the cost is reserved before the call, so two in flight cannot both pass th
   for (let i = 0; i < calls; i++) await reserve(kv, 'workers-ai');
   const forMeasurement = await ladderFor(ALL, kv, 'measurement');
   assert.ok(!forMeasurement.some((r) => r.name === 'workers-ai'), 'a reserved slice is not available to a second measurement');
-  // A reservation handed back puts the budget back, which is what happens when a call never ran.
-  await refund(kv, 'workers-ai');
-  const afterRefund = await ladderFor(ALL, kv, 'measurement');
-  assert.ok(afterRefund.some((r) => r.name === 'workers-ai'));
+  // A failed call keeps its reservation on purpose: over-counting makes the ladder more
+  // conservative, and a refund is a second racing write on a counter with no atomic increment.
+  assert.ok(!(await ladderFor(ALL, kv, 'measurement')).some((r) => r.name === 'workers-ai'));
 });
