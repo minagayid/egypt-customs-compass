@@ -220,7 +220,7 @@ test('the link still opens a case and its photographs, and the account path is a
   const byImageLink = await image(f.env, 'id=' + aliceCase.id + '&n=0&token=' + encodeURIComponent(aliceCase.token));
   const ownImage = await image(f.env, 'id=' + aliceCase.id + '&n=0', f.alice);
   for (const response of [byImageLink, ownImage]) {
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 200, 'a link holder must still reach the photograph route');
     assert.match(response.headers.get('cache-control'), /no-store/);
     assert.equal(response.headers.get('content-type'), 'image/png');
     assert.deepEqual(new Uint8Array(await response.arrayBuffer()), pixels);

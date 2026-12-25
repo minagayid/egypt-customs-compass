@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 7f13fa6 | Patch-Base: | atlas-kv.patch | - | Reduce Atlas KV listings and reserve Homz provider budgets on demand |
 | d29d3a7 | dentaloop | 3deb0bb8 | /downloads/dentaloop-site-assets-stamped.patch-f081ea5b.gz | dentaloop: the site's own assets carry the build token too |
 | 1dfc631 | product | ea57c049 | /downloads/account-select-width.patch-2c0257f9.gz | account: a select cannot widen the form past the viewport |
 | b697b0b | auth | ea1aa070 | /downloads/atlas-roles-desk-per-project-ba94dca2.patch | roles: one table per project, four sides on Customs, and a desk for the role you hold |
