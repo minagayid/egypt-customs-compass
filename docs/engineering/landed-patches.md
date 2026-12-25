@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| cac73ff | homz | a77539590c57 | homz-notscreened-sheet.patch-67d1daf6.gz | homzdoctor: the handover sheet names the language, the way the activity row does |
+| 85000bd | genopedia | b257693 | genopedia-short-not-ambiguous-on-main-f4fc9025.patch | genopedia: a short nucleotide input says it is short, not that it might be a protein |
+| 8c73d76 | homz | a77539590c57 | homz-notscreened-sheet.patch-67d1daf6.gz | homzdoctor: the handover sheet names the language, the way the activity row does |
 | a2e46d2 | homz | a0a9ed4fb251 | homz-notscreened-callsite.patch-bd624382.gz | homzdoctor: one rule feeds all three call sites, so a stored case is not drawn as screened |
 | 1da869f | homz | 43ee85025a5152376a3647c2a07c31edc8ee5291 | homz-language-guard.patch-fe680877.gz | homzdoctor: the language guard is one rule, and the server applies it to what it records |
 | 8a5d544 | procad | f3899e31f3a1537c437bb9230ec71ab08855dc5e | procad-case-line-text.patch-67e177fc.gz | procad: the case line is text, so a missing helper cannot disable the downloads |
