@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| dfcd471 | visitor-eight-defects | 7fd18ea05b00 | visitor-eight-defects.patch-55aadcf1.gz | visitor walk: eight defects, fixed at their cause |
+| 2fd5eb4 | visitor-eight-defects | 7fd18ea05b00 | visitor-eight-defects.patch-55aadcf1.gz | visitor walk: eight defects and the dark register pages |
+| 2fd5eb4 | dark-register-page | 1a032370326e | atlas-dark-register-page-e38e8b7f.patch | visitor walk: eight defects and the dark register pages |
 | 92b092c | access-request-delta | 29441ff1958f | atlas-access-request-delta-1ce62cc2.patch | accounts: the access-request queue, and what it costs to keep |
 | 0749987 | access-request | ce8798754429 | atlas-access-request-9fc64a73.patch | accounts: an access request is recorded, answered the same way for every address |
 | 931806b | not-a-member-sentence | fad7bdc0f212 | atlas-not-a-member-sentence-bbfc992f.patch | accounts: a correct password on a project the account is not enabled for says so |
