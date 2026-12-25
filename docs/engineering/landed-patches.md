@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 61ac2e2 | atlas | be69b130d7b0 | atlas-header-state-76dea07b.patch | The header follows the sign-in state, and a race cannot leave it pointing at a sign-up page |
 | 59c8f14 | anatomy | 1ce073de08a5 | anatomy-mount-fix-d1c050da.patch | The library panel mounts again: a top-level constant read `lang` before it existed |
 | 8e0409a | procad | 130bd2726ff3 | procad-p10-lintfix.patch-9ffbc847.gz | procad: the page is a page again, and the export the harness needs lives in the harness |
 | f74718d | innovator | 8b77ddfe26ab | 0018-doi-before-guard-and-export-bytes-74c92deb.patch | innovator: a DOI is answered as an identifier, before the keyword rule, end to end |
