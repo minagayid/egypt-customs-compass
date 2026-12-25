@@ -921,13 +921,52 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
     /* A register that answered "I do not hold this DOI" has answered. A miss is not a
        failure: without this, two registers that both looked the number up and did not
        find it are reported as having said nothing, and the page prints "did not
-       answer" over a number that was, in fact, searched for. */
-    const answered = [cr.source, dc.source].some((x) => x.status === 'ok' || x.reason === 'not_found');
+       answer" over a number that was, in fact, searched for.
+       Both registers have to have answered, not one of them. The audit's case was
+       Crossref answering 404 while DataCite returned 503, and the answer said the number
+       was not in the registers when one of the two had never spoken. A partial search is
+       now its own state: `registers` is true only when every register that holds DOIs
+       answered, and `registersIncomplete` names how many did. */
+    const registerStates = [cr.source, dc.source].map((x) => ({
+      name: x.name || x.source,
+      answered: x.status === 'ok' || x.reason === 'not_found',
+    }));
+    const answered = registerStates.every((x) => x.answered);
+    const registersAnswered = registerStates.filter((x) => x.answered).length;
+    /* The date range a reader set is a filter, and a number typed by hand is an explicit
+       request for that record. The two were not reconciled: a DOI dated 2024 came back
+       under a cutoff of 2020 with nothing on the page saying why. The record is still
+       shown, because the person asked for it by its number, and it says so. */
+    /* Each register states the date at its own precision: Crossref often gives a year,
+       DataCite a year, arXiv a day. A year is compared as a year rather than being
+       stretched into a day it never claimed, which is the difference between "this record
+       is from 2024" and "this record is from 1 January 2024". */
+    const outsideRange = [];
+    if (params.from || params.to) {
+      for (const row of rows) {
+        const raw = String(row?.date || '').slice(0, 10);
+        const precision = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? 'day' : /^\d{4}-\d{2}$/.test(raw) ? 'month' : /^\d{4}$/.test(raw) ? 'year' : '';
+        if (!precision) continue;
+        const slice = precision === 'day' ? 10 : precision === 'month' ? 7 : 4;
+        const from = String(params.from || '').slice(0, slice);
+        const to = String(params.to || '').slice(0, slice);
+        if ((from && raw.slice(0, slice) < from) || (to && raw.slice(0, slice) > to)) {
+          row.outsideRange = true;
+          outsideRange.push({ id: row.id, date: raw, precision });
+        }
+      }
+    }
     return {
       query: params.query,
       doi: params.doi,
       notFound: rows.length === 0,
       registers: answered,
+      registersAsked: registerStates.length,
+      registersAnswered,
+      registersIncomplete: !answered,
+      registersIncompleteNames: registerStates.filter((x) => !x.answered).map((x) => x.name),
+      outsideRange: outsideRange.length > 0,
+      outsideRangeRows: outsideRange,
       from: params.from,
       to: params.to,
       page: 1,

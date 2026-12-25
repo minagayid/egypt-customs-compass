@@ -17,11 +17,14 @@ import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 import { readBody } from '../../_lib/read-body.mjs';
 import {
-  buildMessages, buildRetryMessages, conceptResult, parseConcepts, partialMessage, refusalMessage,
+  applyTextBudget, buildMessages, buildRetryMessages, conceptResult, parseConcepts, partialMessage, refusalMessage,
   validateConceptRequest,
 } from '../../_lib/innovator-concepts.mjs';
 
-const MAX_BODY = 6144;
+/* A selection of eight records carrying their own text is not a 6 KB request. The cap is
+   the refusal threshold for something genuinely oversized; the real limit on what reaches
+   the model is the per-document and aggregate text budget applied below. */
+const MAX_BODY = 32768;
 /* The first model gets 45 s, because the same payload was measured at about 40 on
    it and an 18 s cap guaranteed a timeout for every model strong enough to do the
    job. The fallbacks share what is left of the request budget instead of each
@@ -83,6 +86,11 @@ export const onRequestPost = async ({ request, env }) => {
     }, 400);
   }
 
+  /* What is sent to the model is bounded here, not by the body cap, and the answer carries
+     what was trimmed so the page can say what was actually used. */
+  const budgeted = applyTextBudget(req.items);
+  req.items = budgeted.items;
+  const textBudget = { perDocument: budgeted.budget.perDocument, aggregate: budgeted.budget.aggregate, sent: budgeted.sent, trimmed: budgeted.trimmed };
   const sources = await resolveAll(req.items);
   const readable = sources.filter((s) => s.chars >= 200);
   /* A tick that could not be read is not the same as a tick that was used. It is
@@ -118,6 +126,7 @@ export const onRequestPost = async ({ request, env }) => {
       message: MESSAGES[why],
       sources: conceptResult({ ok: false, reason: why, concepts: [], dropped: [] }, sources).sources,
       unused,
+      budget: textBudget,
       used: 0,
       ticked: req.items.length,
     }, 422);
@@ -171,6 +180,7 @@ export const onRequestPost = async ({ request, env }) => {
       providers: chain.providers,
       attempts,
       reason: failureReason(chain),
+      budget: textBudget,
       retryAfterSeconds: failureRetryAfter(chain),
       /* When the day comes back, on the reader's clock, computed here so the page and the
          assistant's route can say the same instant the same way (register #88). The page
@@ -247,6 +257,9 @@ export const onRequestPost = async ({ request, env }) => {
   body.unused = unused;
   body.used = withText.length;
   body.ticked = req.items.length;
+  /* What the selection actually carried, after the budget: the page shows this rather than
+     implying the whole file was read. */
+  body.budget = textBudget;
   if (!parsed.ok) {
     body.needed = 3;
     body.kept = keptCount;

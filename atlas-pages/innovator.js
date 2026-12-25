@@ -293,7 +293,10 @@
          without it Studio would fetch again, find nothing and drop the record. */
       /* A record read from a file travels as its text. There is no identifier to
          fetch it by, and fetching is what the next step would otherwise do. */
-      if (p.text) { items.push({title: p.title, text: p.text}); return; }
+      /* A file read from disk carries its whole text, and the route sends at most
+         TEXT_BUDGET.perDocument bytes of each record to the model. Cutting here to the same
+         number means the preview the page shows is what the model reads. */
+      if (p.text) { items.push({title: p.title, text: String(p.text).slice(0, 8000)}); return; }
       var sent = String(p.abstract || '').replace(/\s+/g, ' ').trim().slice(0, 1600);
       if (String(p.doi || '').trim()) items.push({doi: p.doi.trim(), title: p.title, abstract: sent});
       else items.push({arxiv: arxivIdOf(p), title: p.title, abstract: sent});
@@ -1336,6 +1339,14 @@
           say(statusEl, L('none', 'No records matched. Try a broader topic or widen the dates.'), 'error');
           return;
         }
+        /* A number typed by hand is answered even when the record falls outside the range
+           set above it, and the page says so instead of letting the reader wonder why a
+           2024 record appeared under a 2020 cutoff. */
+        if (data.doi && data.outsideRange && data.outsideRangeRows && data.outsideRangeRows.length) {
+          var out = data.outsideRangeRows[0];
+          say(statusEl, fmt(L('iv_doi_outside', 'This record is dated {d}, outside the range you set. It is shown because you asked for it by its number.'),
+            { d: out.date }), 'warn');
+        } else {
         var okCount = sources.filter(function (s) { return s.status === 'ok'; }).length;
         var answered = okCount === 1 ? L('results_source_one', '1 source answered')
           : fmt(L('results_sources', '{n} sources answered'), { n: okCount });
@@ -1358,6 +1369,7 @@
             { n: papers.length });
         }
         say(statusEl, statusMsg, (!usableCount || !okCount) ? 'warn' : (failed.length ? 'warn' : 'ok'));
+        }
         /* Patents after the papers, never before them. */
         if (nextPage === 1 && p.q) loadPatents(p.q);
         if (nextPage === 1) {
@@ -2198,7 +2210,18 @@
       return;
     }
     busy = true; ccRun.disabled = true; ccOut.hidden = true;
-    say(ccStatus, fmt(L('cc_running', 'Reading {n} records, then writing the concepts…'), { n: items.length }), 'busy');
+    /* What leaves the page, said before it leaves: how many records, how much text, and
+       how many records hit the per-record limit. The route sends at most 8,000 characters
+       of each record, so a record that was longer is named here rather than implied. */
+    var sendChars = 0, cut = 0;
+    items.forEach(function (it) {
+      var body = String(it.text || it.abstract || '');
+      sendChars += body.length;
+      if (body.length >= 8000) cut += 1;
+    });
+    var preview = fmt(L('cc_send_preview', 'Sending {n} records and {chars} characters of text; {k} of them are cut at the {limit}-character limit.'),
+      { n: items.length, chars: sendChars, k: cut, limit: 8000 });
+    say(ccStatus, fmt(L('cc_running', 'Reading {n} records, then writing the concepts…'), { n: items.length }) + ' ' + preview, 'busy');
     var started = Date.now();
     post('/api/innovator/concepts', { items: items, field: (ccField && ccField.value || '').trim(), query: lastParams ? lastParams.q : '' })
       .then(function (res) {

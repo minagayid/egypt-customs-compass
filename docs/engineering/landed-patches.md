@@ -31,12 +31,12 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 0a53f97 | dentaloop | 3f992d3f | /downloads/dentaloop-queue-empty-state.patch-6aa9976c.gz | A lab that opens the queue without a claim link is told what it is looking at |
-| 50ba9ab | clinical-pipeline | b8bb3116 | /downloads/homzdoctor-screened-by-page-language.patch-b85d5f57.gz | Screening follows the page's language, not the words' language |
-| 69d96f9 | product | 1d96d176 | /downloads/atlas-role-and-google-label-a4664397.patch | The role control stops offering a choice the site will refuse |
-| e254dab | dentaloop | b4a14979 | /downloads/dentaloop-det-written-once.patch-6f695a3b.gz | The DentaLoop det field is written once |
-| 81468f0 | auth | 2adb817e | /downloads/atlas-delete-audit-fixes-796409dd.patch | A deleted account stays deleted, and only its own keys go with it |
-| cb08c98 | product | 3c52c3a1 | /downloads/kv-list-cache.patch-9d78ff24.gz | The five listings read key names once per twenty seconds, not once per request |
+| 2040d76 | dentaloop | 3f992d3f | /downloads/dentaloop-queue-empty-state.patch-6aa9976c.gz | A lab that opens the queue without a claim link is told what it is looking at |
+| 817c0c4 | clinical-pipeline | b8bb3116 | /downloads/homzdoctor-screened-by-page-language.patch-b85d5f57.gz | Screening follows the page's language, not the words' language |
+| 43481d3 | product | 1d96d176 | /downloads/atlas-role-and-google-label-a4664397.patch | The role control stops offering a choice the site will refuse |
+| 1d9d7c9 | dentaloop | b4a14979 | /downloads/dentaloop-det-written-once.patch-6f695a3b.gz | The DentaLoop det field is written once |
+| f4d4462 | auth | 2adb817e | /downloads/atlas-delete-audit-fixes-796409dd.patch | A deleted account stays deleted, and only its own keys go with it |
+| 523ae1e | product | 3c52c3a1 | /downloads/kv-list-cache.patch-9d78ff24.gz | The five listings read key names once per twenty seconds, not once per request |
 | 3fdcab8 | auth | 697675e4 | /downloads/atlas-kv-list-budget-a0595cde.patch | A delete looks its keys up in D1 instead of listing the whole KV namespace |
 | 7f13fa6 | Patch-Base: | atlas-kv.patch | - | Reduce Atlas KV listings and reserve Homz provider budgets on demand |
 | d29d3a7 | dentaloop | 3deb0bb8 | /downloads/dentaloop-site-assets-stamped.patch-f081ea5b.gz | dentaloop: the site's own assets carry the build token too |

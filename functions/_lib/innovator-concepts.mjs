@@ -62,6 +62,52 @@ export function normalizeArxiv(value) {
 }
 
 /** The selection the page may send: up to eight records, each a DOI or an arXiv number. */
+/* What a selection may carry, measured in UTF-8 bytes rather than characters. The Studio
+   accepts eight records and a file read from disk can be twenty thousand characters, but
+   the route that writes the concepts had a 6,144-byte body cap, so a selection the page
+   had just accepted was refused with 413 before a model saw it. Two selections the audit
+   measured, 10,549 bytes and 13,355 bytes, both died that way.
+   The cap is now a budget with a name: each document gets TEXT_BUDGET.perDocument bytes
+   and the selection shares TEXT_BUDGET.aggregate. Anything longer is trimmed on a
+   character boundary and the answer says which records were trimmed and by how much, so
+   the page can show what was actually sent instead of implying the whole file went. */
+export const TEXT_BUDGET = { perDocument: 8000, aggregate: 24000 };
+function utf8Bytes(value) {
+  try { return new TextEncoder().encode(String(value || '')).length; } catch (error) { return String(value || '').length; }
+}
+function trimToBytes(value, maxBytes) {
+  const text = String(value || '');
+  if (utf8Bytes(text) <= maxBytes) return text;
+  const encoder = new TextEncoder();
+  let out = '';
+  let used = 0;
+  for (const ch of text) {
+    const size = encoder.encode(ch).length;
+    if (used + size > maxBytes - 1) break;
+    out += ch;
+    used += size;
+  }
+  return out + '\u2026';
+}
+/* Trims in order, so the first records a person ticked keep their text and the ones after
+   the budget share what is left. A record left with nothing is still sent: its identifier
+   lets the route fetch it, which is what happens to a record with no text at all. */
+export function applyTextBudget(items, budget = TEXT_BUDGET) {
+  let left = budget.aggregate;
+  const trimmed = [];
+  const out = (items || []).map((item) => {
+    if (!item || !item.text) return item;
+    const whole = utf8Bytes(item.text);
+    const room = Math.max(0, Math.min(budget.perDocument, left));
+    if (whole <= room) { left -= whole; return item; }
+    const kept = room > 0 ? trimToBytes(item.text, room) : '';
+    left -= utf8Bytes(kept);
+    trimmed.push({ id: item.id, title: item.title, sent: utf8Bytes(kept), whole });
+    return { ...item, text: kept };
+  });
+  return { items: out, trimmed, sent: utf8Bytes(JSON.stringify(out)), budget };
+}
+
 export function validateConceptRequest(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const allowed = ['items', 'field', 'query'];
