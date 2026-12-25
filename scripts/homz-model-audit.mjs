@@ -10,7 +10,7 @@
 //   - model only:  what the model alone said, so the comparison is visible rather than implied
 //
 //   node scripts/homz-model-audit.mjs [setFilter] [baseUrl]
-import { readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const base = process.argv[3] || 'https://atlasworkbench.pages.dev';
 const filter = process.argv[2] || '';
@@ -23,6 +23,17 @@ for (const file of files) {
   for (const c of data.cases) cases.push({ ...c, set });
 }
 const chosen = filter ? cases.filter((c) => c.set === filter) : cases;
+
+// Results are appended as they arrive, so a run that is cut short keeps what it already paid for
+// and the next run resumes rather than spending the free allowance twice.
+const ROWS = '/tmp/model-audit-rows.jsonl';
+const done = new Map();
+if (existsSync(ROWS) && !process.env.HOMZ_MODEL_AUDIT_FRESH) {
+  for (const line of readFileSync(ROWS, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    try { const row = JSON.parse(line); if (row.model) done.set(row.id, row); } catch {}
+  }
+}
 
 async function ask(c, attempt = 0) {
   try {
@@ -61,7 +72,10 @@ async function pool(items, size, fn) {
   return out;
 }
 
-const rows = await pool(chosen, 4, ask);
+const todo = chosen.filter((c) => !done.has(c.id));
+const fresh = await pool(todo, 4, ask);
+for (const row of fresh) appendFileSync(ROWS, JSON.stringify(row) + '\n');
+const rows = chosen.map((c) => fresh.find((r) => r.id === c.id) || done.get(c.id));
 writeFileSync('/tmp/model-audit.json', JSON.stringify(rows, null, 1));
 
 const verdict = (got, expected) => {
