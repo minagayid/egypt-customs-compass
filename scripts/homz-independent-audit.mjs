@@ -9,12 +9,16 @@
 import { readFileSync } from 'node:fs';
 import { screen } from '../functions/api/homz/redflags.mjs';
 
+// An optional second argument is the age band the page would hold, so the population gate can be
+// measured: `node scripts/homz-independent-audit.mjs 5 18-64`. Without it the screen behaves as it
+// did before the gate existed, because no band means no rule is silenced.
+const age = process.argv[3] || '';
 const which = process.argv[2] ? 'homz-floor-cases-independent' + (process.argv[2] === '1' ? '' : '-' + process.argv[2]) + '.json' : 'homz-floor-cases-independent.json';
 const data = JSON.parse(readFileSync(new URL('../tests/fixtures/' + which, import.meta.url), 'utf8'));
-console.log(`set: ${which}`);
+console.log(`set: ${which}${age ? ' age=' + age : ''}`);
 const RANK = { routine: 0, urgent: 1, emergency: 2 };
 const rows = data.cases.map((item) => {
-  const got = screen(item.text, {}).level;
+  const got = screen(item.text, { age: item.age || age }).level;
   const delta = RANK[got] - RANK[item.expected];
   return { ...item, got, verdict: delta === 0 ? 'correct' : delta > 0 ? 'over' : 'miss' };
 });

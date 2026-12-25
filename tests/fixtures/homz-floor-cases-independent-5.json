@@ -183,5 +183,44 @@
    "ar getting out of breath on exertion, the same"
   ],
   "verdict": "After thirty-nine rules added to make four earlier sets green, a fifth set from a service none of them used comes back at eight of twenty - the same as the four sets measured before any of those rules existed. That is the evidence that the additions were fitting."
+ },
+ "measured_population_gate": {
+  "note": "The same twenty cases, screened again after every rule was tagged with the population its source states and the screen was gated on the age band. All twenty are adult first-person accounts, so the band given was 18-64 - what the page would have held. This is the second use of this set, and the number that counts is the first one above.",
+  "first_tag_set": {
+   "en": {
+    "correct": 3,
+    "over": 2,
+    "miss": 5
+   },
+   "ar": {
+    "correct": 4,
+    "over": 1,
+    "miss": 5
+   },
+   "all": {
+    "correct": 7,
+    "over": 3,
+    "miss": 10
+   }
+  },
+  "after_tag_correction": {
+   "en": {
+    "correct": 4,
+    "over": 2,
+    "miss": 4
+   },
+   "ar": {
+    "correct": 4,
+    "over": 1,
+    "miss": 5
+   },
+   "all": {
+    "correct": 8,
+    "over": 3,
+    "miss": 9
+   }
+  },
+  "what_changed": "The gate cost one case: ind5-en-drowsy-hard-to-wake was correct before it and a miss after, because the hard-to-wake rule had been tagged child from the HSE children page. The tag was wrong, not the rule: NHS inform Scotland lists the same presentation - more drowsy than usual, difficult to wake - for adults, so the rule is any. With the tag corrected the gate changes nothing on this set: eight of twenty, the same as before it.",
+  "verdict": "A population gate on adult cases is the quiet direction. The defect it fixes - a childrens rule deciding an adults case - does not show up in a set of adult narratives unless one of those rules happens to match, and here none of them did. The gate is a correctness fix whose effect on this set is nil, and saying it improved anything would be false."
  }
 }

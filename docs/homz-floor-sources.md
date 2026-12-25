@@ -310,6 +310,39 @@ rules, each traceable to one line on one page, is the shape of fitting: the page
 set asked for it, not because a clinician would have thought of it unprompted. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
 of the floor's quality, and the pre-fix numbers (6, 8, 6, 6) remain the honest measurements.
 
+### Population scope: a rule speaks only for the people its page wrote it for
+
+Every rule now carries the population its own source states - `child`, `adult`, or `any` - in
+`POPULATION` in `lib/homz/redflags.mjs`, and the screen only lets a rule answer a visitor whose age
+band matches. Ten rules are `child`, all of them from HSE Ireland's babies-and-children list or
+KidsHealth New Zealand's struggling-to-breathe page. Sixty-two are `any`. None is `adult`, because no
+page in this table states an adult-only population, and writing one in would be the same defect in the
+other direction. Where a page does not state a population the rule is `any` and this file says so
+rather than inferring an age range the page never gave.
+
+The gate applies only when the page knows the band. With no band every rule still runs: an empty form
+field must never quiet the screen, because an over-triage is a reader sent to a doctor they did not
+need and a miss is a reader told nothing is wrong.
+
+What it did to the numbers, measured on the fifth set (all twenty cases are adult first-person
+accounts, so the band was 18-64, which is what the page would have held):
+
+| screening | correct | over | missed |
+| --- | --- | --- | --- |
+| before the gate | 8 | 3 | 9 |
+| gate on, first tag set | 7 | 3 | 10 |
+| gate on, one tag corrected | 8 | 3 | 9 |
+
+The gate first cost a case: an adult saying they feel more drowsy than usual and are hard to wake was
+an emergency before it and a miss after, because `hard-to-wake` had been tagged `child` from the HSE
+children's page. The tag was wrong rather than the rule: NHS inform Scotland's shortness-of-breath
+page lists the same presentation for adults, so the rule is `any`, with both pages named. That is the
+one tag corrected after the first measurement, and it was corrected because a second source covers the
+presentation, not because the case had to pass. With it corrected the gate changes nothing on this
+set. The defect it fixes does not show up in a set of adult narratives unless one of the children's
+rules happens to match, and here none of them did, so the gate is a correctness fix with no measurable
+effect on the fifth set, and the fifth set has now been used twice.
+
 ### The twenty-seven rules added today, each with the page it came from
 
 This is the list the count above stands on. Every rule added today, its level, and the published page
