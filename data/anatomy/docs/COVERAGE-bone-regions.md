@@ -23,10 +23,10 @@ The adult skeleton is **206 bones** by the count this library uses:
 
 ## What the library holds
 
-**206 bone rows, every one with a real mesh.** The build refuses a structure with no mesh,
+**207 bone rows, every one with a real mesh.** The build refuses a structure with no mesh,
 so a row is never a name standing in for geometry. The rows are not one-to-one with the 206:
 
-- **199 canonical bones** are in, each a single row.
+- **200 canonical bones** are in, each a single row.
 - **The sternum is three rows**, not one: manubrium (FMA10483), body (FMA7487) and, from this
   version, xiphoid process (FMA7488). That is two rows more than the canonical count and it
   is deliberate: the three parts ossify separately, are taught separately, and a reader
@@ -35,7 +35,8 @@ so a row is never a name standing in for geometry. The rows are not one-to-one w
   person and are conventionally left out of the total).
 - **The hyoid is two rows** for one bone. See below.
 
-So 199 + 2 (sternum split) + 4 (sesamoids) + 1 (hyoid duplicate) = 206.
+So 200 + 2 (sternum split) + 4 (sesamoids) + 1 (hyoid duplicate) = 207 rows for 200 of the
+206, with six positions still empty.
 
 ## Added in this version: the xiphoid process
 
@@ -46,9 +47,31 @@ missing from a sternum that was otherwise complete. The Arabic name is النا�
 term the Arabic medical dictionaries carry (Altibbi, WIPO Pearl); الناتئ الخنجري is the same
 bone under its other name and is not used here.
 
-## Still missing: seven positions
+## The coccyx: in, from a different source, and it says so
 
-**Six auditory ossicles** (malleus, incus, stapes, left and right) and **the coccyx**.
+`skel-coccyx`, FMA20229, 69,902 triangles, 36,488 vertices, Arabic العصعص. It is the one bone
+in the library that does not come from BodyParts3D, and everything about the row says so:
+
+- **Source and licence.** "Coccyx" by Oregon State University | Ecampus, published on
+  Sketchfab on 26 January 2021, CC BY 4.0 as the model page states and links. The
+  attribution string for the whole library now names it next to BodyParts3D.
+- **No imaging provenance.** The model page has no description. It states no scanner, no
+  donor, no segmentation method, and nothing beyond "Uploaded with Blender". So this is a
+  model of a coccyx, and the record does not call it a scan.
+- **It looks different, and that is in the record.** The surface is smooth and dense at
+  69,902 triangles, where every BodyParts3D bone in this library is a 99%-reduced atlas mesh
+  of a few thousand triangles. A reader comparing them will see the difference; the row's
+  resolution note names it rather than smoothing it over.
+- **The unit is an assumption, recorded.** The glTF declares no unit. The mesh measures
+  4.36 × 3.74 × 2.18 model units, and a coccyx is 3-5 cm long, so one unit is read as one
+  centimetre and the positions were multiplied by 10 on import. That puts it at
+  43.6 × 37.4 × 21.8 mm, in the range an adult coccyx occupies. The geometry is otherwise
+  untouched, and the row carries `extent_basis` so the reader sees the assumption next to
+  the number instead of having to trust it.
+
+## Still missing: six positions
+
+**Six auditory ossicles** (malleus, incus, stapes, left and right).
 
 Neither is in BodyParts3D 4.0. The full IS-A archive (2,234 OBJ files) and the part-of
 archive were both searched for `malleus`, `incus`, `stapes`, `ossicle`, `tympan` and
@@ -66,26 +89,18 @@ Sources that were checked for these seven, and why none of them is in the librar
 | Sketchfab, "Ossicles" by jeb246 | 251,245 triangles | CC BY 4.0 | rejected: no stated provenance and one fused chain, not three bones with a side |
 | Thingiverse, "Human ossicles (ear bones) ~10X" by neurothing | a print model of the chain at 10× | CC BY per the marketplace listing | rejected: one fused chain, no side, and a scaled print model rather than a scan |
 | Sketchfab, "Human Ear Bones" by PARSONSARTS | malleus, incus, stapes | not offered for download; carries a NoAI restriction | rejected: no download, and the restriction is not one to build on |
-| Sketchfab, "Coccyx" by Oregon State University Ecampus | 69,902 triangles, CC BY 4.0, offered for download | CC BY 4.0 | **licence is right; the file needs a Sketchfab account to download.** Not in the library yet: see below |
+| Sketchfab, "Coccyx" by Oregon State University Ecampus | 69,902 triangles, CC BY 4.0, offered for download | CC BY 4.0 | **taken, downloaded 25 December 2026 through the account already used for this project; see the section above** |
 | AnatomyTOOL, "Elon – 3D model Sacrum and Coccyx" | sacrum and coccyx fused in one mesh | CC BY 4.0 | rejected: the coccyx is not separable from a sacrum the library already has from BodyParts3D |
 | embodi3D | coccyx, male and female | paid files behind an account | rejected: nothing paid |
 | Wikimedia Commons, STL files of skeletons / body parts | 98 + 106 files | free licences | searched: no human coccyx, no ossicles; the skeleton files are animal museum scans |
 | NIH 3D, Zenodo, figshare, GitHub | searched for ossicle and coccyx meshes | – | nothing openly licensed that is a human ossicle or coccyx mesh; the figshare hits are landmark coordinates, not geometry |
 
-### The one open lead
+### Why the ossicles stay out
 
-The Oregon State University Ecampus coccyx on Sketchfab is CC BY 4.0 and downloadable, which
-would close one of the seven positions. It is not in the library because Sketchfab only
-serves a download to a signed-in account, and this library has never asked Mina for an
-account anywhere. If he wants that position filled, the step is to sign in on the browser and
-take the file; the record would then say plainly that the source is a university 3D model
-whose page states no imaging provenance, and that the mesh is not from the same BodyParts3D
-dataset as the rest of the skeleton.
-
-The ossicles have no equivalent. The two datasets that hold them properly (Antwerp, Western)
-state no licence, and the openly licensed copies are fused print models. The honest state is
-therefore: **six ossicles and the coccyx are named here and left out**, and the count of
-bones in the library stays 206 rows against a canonical 206 with those seven positions empty.
+The two datasets that hold them properly (Antwerp, Western) state no licence, and every
+openly licensed copy found is a fused print model of the chain rather than three bones with
+a side. The honest state is therefore: **six ossicles are named here and left out**, and the
+library holds 207 rows for 200 of the canonical 206, with those six positions empty.
 
 ## The hyoid, twice
 

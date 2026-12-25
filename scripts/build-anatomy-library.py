@@ -34,7 +34,9 @@ import struct
 LIBRARY_VERSION = '3.0.0'
 SCHEMA = 'atlas-anatomy-library/3.0'
 ATTRIBUTION = ('BodyParts3D, © The Database Center for Life Science licensed under '
-               'CC Attribution 4.0 International')
+               'CC Attribution 4.0 International. Coccyx mesh: Oregon State University | '
+               'Ecampus, CC BY 4.0, from a model that states no imaging provenance and is not '
+               'part of the BodyParts3D release.')
 DENTAL_ATTRIBUTION = ('Dental parameters from dental-anatomy-library v0.5.1, with per-source '
                       'attribution in dental-anatomy-library-v0.5.1/manifest.sources.json.')
 
@@ -261,6 +263,7 @@ def make_library(root):
             'side': row.get('side'),
             'fma': row.get('fma_id'),
             'extent_mm': row.get('extent_mm'),
+            'extent_basis': row.get('extent_basis'),
             'triangles': row.get('triangles'),
             'vertices': row.get('vertices'),
             'licence': row.get('licence'),
@@ -513,8 +516,19 @@ def meshes(root):
     index = _load(base / 'index.json')
     geometry = base / 'geometry'
 
+    # Each row names its own archive before the '!'. The BodyParts3D sets share three
+    # archives, and a bone taken from another openly licensed source carries its own,
+    # so the archive is read from the row instead of being assumed from its kind.
+    needed = []
+    for row in index['structures']:
+        if row['kind'] == 'tooth':
+            continue
+        spec = row['file'].split('!')[0]
+        if spec not in needed:
+            needed.append(spec)
+
     muscle_archive = geometry / ARCHIVES['muscle']
-    if not muscle_archive.is_file():
+    if 'geometry/' + ARCHIVES['muscle'] in needed and not muscle_archive.is_file():
         # 59 MB of muscle geometry is fetched, not committed. The fetch verifies every
         # mesh against the hash in the index, so a corrupted download cannot slip in.
         import importlib.util
@@ -526,20 +540,23 @@ def meshes(root):
             raise SystemExit('could not fetch the muscle geometry')
 
     out = {}
-    with ZipFile(geometry / ARCHIVES['bone']) as skel, \
-            ZipFile(geometry / ARCHIVES['cartilage']) as cart, \
-            ZipFile(geometry / ARCHIVES['muscle']) as soft:
-        archives = {'bone': skel, 'cartilage': cart, 'muscle': soft, 'surface': soft}
+    archives = {}
+    try:
+        for spec in needed:
+            archives[spec] = ZipFile(base / spec)
         for row in index['structures']:
             if row['kind'] == 'tooth':
                 continue
             name = row['file'].split('!')[1]
-            source = archives[row['kind']]
+            source = archives[row['file'].split('!')[0]]
             text = source.read(name).decode('utf-8', 'replace')
             if _obj_triangle_count(text) != row.get('triangles'):
                 raise SystemExit('%s: the mesh has %d faces, the index says %s'
                                  % (row['id'], _obj_triangle_count(text), row.get('triangles')))
             out[row['id']] = text.encode('utf-8')
+    finally:
+        for archive in archives.values():
+            archive.close()
 
     for row in index['structures']:
         if row['kind'] != 'tooth':

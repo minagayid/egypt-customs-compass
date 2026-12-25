@@ -36,6 +36,20 @@
    "attribution_required": true,
    "share_alike": false,
    "used_for": "class-name crosswalk only; no geometry, no model weights"
+  },
+  "osu-ecampus-coccyx": {
+   "title": "Coccyx, 3D model by Oregon State University | Ecampus (Sketchfab, model 1cf3f051931040b6a08210c337c5d27b)",
+   "publisher": "Oregon State University | Ecampus, published on Sketchfab 26 January 2021",
+   "url": "https://sketchfab.com/3d-models/coccyx-1cf3f051931040b6a08210c337c5d27b",
+   "licence_page": "https://creativecommons.org/licenses/by/4.0/",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "commercial_use": true,
+   "attribution_required": true,
+   "share_alike": false,
+   "attribution_string": "Coccyx by Oregon State University | Ecampus, licensed under Creative Commons Attribution 4.0",
+   "evidence": "The Sketchfab model page states \"License: CC Attribution - Creative Commons Attribution\" and links creativecommons.org/licenses/by/4.0/. The page carries no description and states no imaging source, scanner, donor or segmentation method; it says only \"Uploaded with Blender\". The downloaded glb declares no unit, so the extent in the index is the mesh measured after reading one model unit as one centimetre, which is recorded on the row as extent_basis.",
+   "retrieved": "2026-12-25"
   }
  },
  "not_used": {

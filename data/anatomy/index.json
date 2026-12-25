@@ -27086,6 +27086,53 @@
     "attribution_required": true,
     "share_alike": false
    }
+  },
+  {
+   "id": "skel-coccyx",
+   "kind": "bone",
+   "name_en": "Coccyx",
+   "name_ar": "العصعص",
+   "system": "skeletal",
+   "region": "Spine",
+   "region_ar": "العمود الفقري",
+   "subregion": "Coccyx",
+   "subregion_ar": "العصعص",
+   "side": null,
+   "fma_id": "FMA20229",
+   "source_concept_name": "coccyx",
+   "source": "osu-ecampus-coccyx",
+   "licence": "CC-BY-4.0",
+   "file": "geometry/coccyx-osu-ecampus-obj.zip!coccyx.obj",
+   "format": "OBJ",
+   "triangles": 69902,
+   "vertices": 36488,
+   "extent_mm": [
+    43.6,
+    37.4,
+    21.8
+   ],
+   "mesh_sha256": "f4e5e47d26cc8d596e38cf5b531830e7063afe1062a2e9db2d31d6b67af481d1",
+   "mesh_bytes": 2136260,
+   "sources": [
+    {
+     "role": "geometry",
+     "source": "osu-ecampus-coccyx",
+     "licence": "CC BY 4.0"
+    }
+   ],
+   "resolution": {
+    "grade": "single-surface model, 69,902 triangles",
+    "source_resolution": "Sketchfab model by Oregon State University | Ecampus, published 26 January 2021",
+    "triangles": 69902,
+    "note": "a smooth, dense surface unlike the 99%-reduced BodyParts3D meshes; the model page states no imaging provenance, so this is a model of a coccyx and not a stated scan of one"
+   },
+   "licence_name": "CC BY 4.0",
+   "licence_permits": {
+    "commercial_use": true,
+    "attribution_required": true,
+    "share_alike": false
+   },
+   "extent_basis": "glTF positions multiplied by 10 on import: the model declares no unit and a coccyx is 3-5 cm long, so one model unit is read as one centimetre. The geometry is otherwise untouched."
   }
  ]
 }
