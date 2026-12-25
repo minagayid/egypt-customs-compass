@@ -163,3 +163,32 @@ test('the register query means the topic: a title must carry at least two of the
   assert.match(sparql, /LIMIT 40/);
   assert.equal(lodQuery(['a', 'b']), '', 'nothing to search without a real word');
 });
+
+test('a topic is read from the register once and kept in the index, with the date it was read', async () => {
+  const { search } = await import('../functions/_lib/innovator-lib.mjs');
+  const req = (q) => new Request('https://x.test/api/patent?q=' + encodeURIComponent(q));
+  const kept = new Map();
+  const env = { ATLAS_ACCOUNTS_KV: {
+    get: async (k) => (kept.has(k) ? JSON.parse(kept.get(k)) : null),
+    put: async (k, v) => { kept.set(k, v); },
+  } };
+  let calls = 0;
+  const subject = (n) => 'http://data.epo.org/linked-data/data/publication/EP/' + n + '/A1/-';
+  const lod = { results: { bindings: [
+    { s: { value: subject('5555555') }, title: { value: 'Solar panel cleaning apparatus' } },
+  ] } };
+  const dates = { results: { bindings: [
+    { s: { value: subject('5555555') }, date: { value: '2020-03-04' } },
+  ] } };
+  const fetcher = async (url) => { calls += 1; return Response.json(String(url).includes('VALUES') ? dates : lod); };
+
+  const first = await (await search(req('solar panel cleaning'), 'patent', fetcher, 5000, env)).json();
+  assert.equal(first.patents.length, 1);
+  assert.match(first.indexFetchedAt || '', /^\d{4}-\d{2}-\d{2}$/, 'the answer says when the rows were read');
+  assert.equal(kept.size, 1, 'the rows were kept');
+
+  const before = calls;
+  const second = await (await search(req('solar panel cleaning'), 'patent', fetcher, 5000, env)).json();
+  assert.equal(second.patents.length, 1);
+  assert.equal(calls, before, 'the second search does not touch the register');
+});

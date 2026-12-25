@@ -2482,6 +2482,8 @@ I18N['innovator']['en'].update(dict(iv_also_published='Also published as', iv_fa
 I18N['innovator']['ar'].update(dict(iv_also_published='اتنشرت كمان باسم', iv_families='العائلات مضغوطة: سطر واحد لكل اختراع، وباقي أرقام النشر على السطر.'))
 I18N['innovator']['en'].update(dict(iv_searched_on='The register was searched on one word, {w}; the rest of your query ranks what came back.'))
 I18N['innovator']['ar'].update(dict(iv_searched_on='السجل اتبحث بكلمة واحدة، {w}؛ وباقي كلماتك بترتّب اللي رجع.'))
+I18N['innovator']['en'].update(dict(iv_searched_on='The register was searched on {w}.', iv_index_fetched='These rows were read from the register on {d}; they are kept so the next search of this topic is instant.'))
+I18N['innovator']['ar'].update(dict(iv_searched_on='السجل اتبحث على {w}.', iv_index_fetched='السطور دي اتقرت من السجل يوم {d}، ومحفوظة عشان البحث الجاي عن الموضوع ده يبقى فوري.'))
 I18N['innovator']['en'].update(dict(cc_img_retry='Draw this picture', cc_img_queue='The free image service draws one picture at a time, so this one keeps the labelled schematic. Draw it on its own when the service frees up.', cc_img_waiting='The free image service is busy. Asking again in {s} seconds.'))
 I18N['innovator']['ar'].update(dict(cc_model_failed='نداء الموديل فشل، فمفيش أفكار اتكتبت. جرّب تاني بعد شوية.'))
 I18N['innovator']['ar'].update(dict(cc_unused='{n} من {total} سجل اللي أشّرت عليهم ملهومش نص مقروء ومستخدمهناش: {list}. الأفكار اللي تحت مبنية بس من السجلات اللي اتقرت.'))

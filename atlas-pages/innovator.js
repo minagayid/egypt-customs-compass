@@ -58,6 +58,7 @@
      What each register did is a line of text under the list, not something to click. */
   var patentSources = [];
   var patentSearchedOn = '';
+  var patentIndexAt = '';
   var paintPatentSources = null;
   var sourceName = function (name) { return name; };
   /* The three example chips are a starting point, and after a search they sit
@@ -722,7 +723,10 @@
         if (src.state === 'timeout') return name + ': ' + L('iv_src_timeout', 'did not answer in time');
         return name + ': ' + L('iv_src_failed', 'did not answer');
       }).join(' \u00b7 ') + ' \u00b7 ' + L('iv_families', 'Families are collapsed: one row per invention, with the other publication numbers on the row.')
-        + (patentSearchedOn ? ' \u00b7 ' + fmt(L('iv_searched_on', 'The register was searched on one word, {w}; the rest of your query ranks what came back.'), { w: patentSearchedOn }) : '');
+        + (patentSearchedOn ? ' \u00b7 ' + fmt(L('iv_searched_on', 'The register was searched on {w}.'), { w: patentSearchedOn }) : '')
+        /* How fresh the rows are, said plainly: they are kept so the second search is
+           instant, and a kept row must not pass itself off as a live one. */
+        + (patentIndexAt ? ' \u00b7 ' + fmt(L('iv_index_fetched', 'These rows were read from the register on {d}; they are kept so the next search of this topic is instant.'), { d: patentIndexAt }) : '');
     };
     paintPatentState = function (rows, state) {
       var lang = document.documentElement.lang;
@@ -1044,6 +1048,7 @@
           var rows = (res.body.patents || []).filter(function (x) { return x && x.publicationNumber && x.title; });
           patentSources = Array.isArray(res.body.sourceStatus) ? res.body.sourceStatus : [];
           patentSearchedOn = String(res.body.searchedOn || '');
+          patentIndexAt = String(res.body.indexFetchedAt || '');
           if (rows.length) {
             patents = rows;
             if (paintPatentState) paintPatentState(patents, 'ok');

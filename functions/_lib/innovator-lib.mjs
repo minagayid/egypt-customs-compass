@@ -114,7 +114,25 @@ function lodAttempt(fetcher,url,signal,ms){
    the slow part - sixteen seconds cold, one second warm - and the same topic is asked
    again by the same visitor reloading and by the next visitor in line. */
 const LOD_CACHE=new Map();
+/* The index. The register's first scan of a query string takes thirty to sixty seconds
+   and every later call for it takes one, so a topic that has been asked once is worth
+   keeping. Rows live in the deployment's KV for thirty days under a key built from the
+   words, and the answer carries the date they were read so the page can say how fresh
+   they are instead of implying they are live. A patent row months old is still a patent
+   row for prior art; what it must not do is pass itself off as today's register. */
+const INDEX_PREFIX='patent:v1:';
+const INDEX_DAYS=30;
+function indexKey(sparql){
+ let h=2166136261;
+ for(let i=0;i<sparql.length;i+=1){h^=sparql.charCodeAt(i);h=Math.imul(h,16777619);}
+ return INDEX_PREFIX+(h>>>0).toString(36)+':'+sparql.length;
+}
+function indexStore(env){
+ const kv=env&&env.ATLAS_ACCOUNTS_KV;
+ return kv&&typeof kv.get==='function'&&typeof kv.put==='function'?kv:null;
+}
 const LOD_CACHE_MS=10*60*1000;
+const lodFetched=new Map();
 function lodCached(key){
  const hit=LOD_CACHE.get(key);
  if(!hit)return null;
@@ -142,12 +160,24 @@ function rankByQuery(rows,terms){
   return {row,score:matched*2+(head&&title.includes(head)?1:0)};
  }).sort((a,b)=>b.score-a.score).map(x=>x.row);
 }
-async function lodTopic(q,fetcher,signal){
+async function lodTopic(q,fetcher,signal,env){
  const sparql=lodQuery(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
  if(!sparql)throw Error('invalid terms');
  const url=LOD_ENDPOINT+'?query='+encodeURIComponent(sparql);
  const cached=lodCached(sparql);
  if(cached)return cached;
+ const store=indexStore(env);
+ const key=indexKey(sparql);
+ if(store){
+  try{
+   const kept=await store.get(key,'json');
+   if(kept&&Array.isArray(kept.rows)&&kept.rows.length){
+    lodKeep(sparql,kept.rows);
+    lodFetched.set(sparql,String(kept.at||''));
+    return kept.rows;
+   }
+  }catch{/* an index that cannot be read is not an error: the register still answers */}
+ }
  /* Measured on 25 December: a query string the register has never seen takes thirty to
     sixty seconds for its first scan, and every later call for that same string comes
     back in about a second. Nine and fifteen seconds were too short for the first one,
@@ -176,7 +206,12 @@ async function lodTopic(q,fetcher,signal){
    url:'https://data.epo.org/publication-server/rest/v1.2/patents/EP'+serial+'NW'+kind+'/document.html',
    source:'EPO Linked Open Data',
    evidence:{source:'EPO Linked Open Data',url:'https://data.epo.org/linked-data/',metadataUrl:x.subject,licenseUrl:'https://www.epo.org/en/legal/terms-of-use'}};});
- if(out.length)lodKeep(sparql,out);
+ if(out.length){
+  lodKeep(sparql,out);
+  const at=new Date().toISOString().slice(0,10);
+  lodFetched.set(sparql,at);
+  if(store){try{await store.put(key,JSON.stringify({at,rows:out}),{expirationTtl:INDEX_DAYS*24*60*60});}catch{/* the answer stands without it */}}
+ }
  return out;
 }
 
@@ -316,7 +351,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
   return !cutoff||row.dates.publication<=cutoff?[row]:[];
  },ms):pinned?{
   rows:sampleRows(cutoff),status:{source:sources[3],ok:true,state:'pinned_snapshot',count:sampleRows(cutoff).length}
- }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,48000)):disabled(sources[3],'not_requested_for_topic');
+ }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal,env),Math.max(ms,48000)):disabled(sources[3],'not_requested_for_topic');
  /* Both registers are asked at the same moment, each with its own query, and neither is trimmed to
     match the other. The USPTO one is asked only for a topic: an exact EP number is not its query. */
  const usptoJob=paperOnly||exact||pinned?null:mode==='patent'?usptoRun(q,env,Math.max(ms,12000)):null;
@@ -330,7 +365,9 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
   ...(mode==='patent'&&!exact&&!pinned?(()=>{
    const words=lodTerms(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
    const shape=words.length<=1?'one':words.length===2?'either':'pairs';
-   return {searchedOn:words.join(', '),searchedShape:shape};
+   const key=lodQuery(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
+   const fetched=key?(lodFetched.get(key)||''):'';
+   return {searchedOn:words.join(', '),searchedShape:shape,...(fetched?{indexFetchedAt:fetched}:{})};
   })():{}),
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
    patents:paperOnly?'not_requested':paperMode?'topic_search_unavailable':pinned?'pinned_ep_sample':!exact?(patentRuns.some(x=>x.status.ok)?'topic_search':'unavailable'):patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
