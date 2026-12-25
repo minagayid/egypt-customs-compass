@@ -198,11 +198,14 @@
       });
       const data = await response.json().catch(function () { return {}; });
       if (!response.ok) throw new Error(data.message || (ar ? 'الحالة ما اشتغلتش.' : 'The case did not go through.'));
-      const { renderCase } = await import('/homzdoctor/render.js');
+      const { renderCase, screenedFromTriage } = await import('/homzdoctor/render.js');
       // A demonstration case has no id and no token, so the clinical check cannot run
       // on it; the card says that instead of offering a button that cannot.
       const line = inEnglish ? '<p class="sub" data-homz-language-note>' + inEnglish + '</p>' : '';
-      const couldScreen = screened(lang, story);
+      /* The server's answer decides; the guess below only stands in when the response does not
+         carry the flag at all (an older deployment, or a path that never screened). */
+      const answered = Boolean(data.case && data.case.triage && typeof data.case.triage.screened === 'boolean');
+      const couldScreen = answered ? screenedFromTriage(data.case.triage) : screened(lang, story);
       out.innerHTML = emergencyHelp(lang, data.case) + standingHelp(lang) + line
         + renderCase(data.case, {
           patient: true,

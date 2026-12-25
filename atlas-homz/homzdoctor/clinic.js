@@ -1,6 +1,6 @@
 // Assigned clinicians can inspect fictional fixtures and confirm transcription.
 // No clinical assessment, prescription, or patient delivery happens here.
-import { renderCase, statusBanner, triageBanner, t, esc, when, lang, queueRefusal, closedCopy, severityValue } from './render.js';
+import { renderCase, screenedFromTriage, statusBanner, triageBanner, t, esc, when, lang, queueRefusal, closedCopy, severityValue } from './render.js';
 import { statusLine } from './status.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -328,7 +328,7 @@ function drawDetail() {
   const imageUrl = (i) => `/api/homz/clinic/image?id=${encodeURIComponent(record.id)}&n=${i}`;
   $('hd-banner').innerHTML = triageBanner(record) + statusBanner(record, { clinician: true })
     + (state.demo ? `<p class="hd-alert" role="note">${esc(demoCopy(record.review ? 'saved' : 'case'))}</p>` : '');
-  $('hd-case').innerHTML = renderCase(record, { imageUrl, clinician: true });
+  $('hd-case').innerHTML = renderCase(record, { imageUrl, clinician: true, screened: screenedFromTriage(record.triage) });
   $('hd-rx-panel').replaceChildren();
   showSourceButton(record.id);
   $('hd-meta').textContent = `${t('caseRef')} ${record.id.slice(0, 8)} · ${when(record.created_at)}`;

@@ -121,7 +121,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       { step: 'intake', source: 'the sentence you wrote', at: now, ok: true, detail: 'validated on the server' },
       guard.readable
         ? { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: true, detail: triage.level + ' · ' + triage.matches.length + ' pattern' + (triage.matches.length === 1 ? '' : 's') }
-        : { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: false, detail: 'not screened: the sentence is not in a language the list reads (' + guard.languages.join(', ') + ')' },
+        : { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: false, detail: 'not screened: the words are not in a language the list reads (' + guard.languages.join(', ') + ')' },
       { step: 'labs', source: 'typical adult reference intervals', at: now, ok: Boolean(labs), detail: labs ? labs.rows.length + ' values interpreted' : 'no values supplied' },
       ...medicineProvenance(meds.steps, now),
       { step: 'medicines-budget', source: 'rxnav.nlm.nih.gov', at: now, ok: !meds.timed_out && !meds.pending, detail: meds.pending ? 'the check is deferred and runs after the case is answered' : meds.timed_out ? 'the check ran out of its budget; interactions are not confirmed' : 'the check finished' },

@@ -29,7 +29,7 @@ export function demoCase({ intake, triage, decided, storyRead, labs, labsInput, 
          reads, and a row claiming "routine · 0 patterns" for an unscreened sentence is the same
          false claim the handover sheet used to make. */
       triage && triage.screened === false
-        ? { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: false, detail: 'not screened: the sentence is not in a language the list reads (' + (triage.languages || []).join(', ') + ')' }
+        ? { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: false, detail: 'not screened: the words are not in a language the list reads (' + (triage.languages || []).join(', ') + ')' }
         : { step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: now, ok: true, detail: triage.level + ' · ' + triage.matches.length + ' pattern' + (triage.matches.length === 1 ? '' : 's') },
       { step: 'labs', source: 'typical adult reference intervals', at: now, ok: Boolean(labs), detail: labs ? labs.rows.length + ' values interpreted' : 'no values supplied' },
       { step: 'medicines', source: 'not run on a demonstration', at: now, ok: false, detail: 'the medicine lookup is skipped because nothing is stored' },

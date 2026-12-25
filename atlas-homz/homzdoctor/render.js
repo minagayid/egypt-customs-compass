@@ -5,6 +5,52 @@
 import { disposition } from './disposition.mjs';
 export const lang = (document.documentElement.lang || 'en').startsWith('ar') ? 'ar' : 'en';
 
+/* Which languages the case's words were in, when the fixed list could not read them. The server
+   records {screened:false, reason:'language', languages:['fr']}; a case stored before that field
+   existed carries no languages at all, and then the page keeps the sentence it already had. It
+   never invents a reason it was not given. */
+/* [the English name, the Arabic name]. A flat pair rather than nested tables: two tests in this
+   suite slice the source at the translation table's own "en: {" and "ar: {" lines, and a nested
+   table up here would move those marks. */
+const LANGUAGE_NAMES = {
+  en: ['English', 'الإنجليزي'],
+  ar: ['Arabic', 'العربي'],
+  es: ['Spanish', 'الإسباني'],
+  de: ['German', 'الألماني'],
+  fr: ['French', 'الفرنساوي'],
+  ru: ['Russian', 'الروسي'],
+  hi: ['Hindi', 'الهندي'],
+  'zh-hans': ['Chinese', 'الصيني'],
+};
+
+export function unreadLanguages(triage) {
+  const listed = triage && Array.isArray(triage.languages) ? triage.languages : [];
+  return listed.filter((code) => code !== 'en' && code !== 'ar');
+}
+
+/* The server's reason in the reader's own language: "the words are in French, and this check
+   reads English and Arabic only". Empty when the record does not say which languages, so the
+   caller prints the older sentence rather than a reason nobody gave. */
+export function notScreenedReason(triage, language) {
+  const others = unreadLanguages(triage);
+  if (!others.length) return '';
+  const name = (code) => (LANGUAGE_NAMES[code] ? LANGUAGE_NAMES[code][language === 'ar' ? 1 : 0] : '(' + code + ')');
+  const names = others.map(name);
+  if (language === 'ar') {
+    const by = names.map((n) => (n.charAt(0) === '(' ? n : 'ب' + n));
+    return 'الكلام ' + by.join(' و') + '، والفحص ده بيقرا إنجليزي وعربي بس';
+  }
+  const list = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  return 'the words are in ' + list + ', and this check reads English and Arabic only';
+}
+
+/* One rule for every caller: a case is drawn as screened unless the server said it was not. A
+   caller that forgets this option draws an unscreened case as screened, which is what the flag
+   did on 25 December: the renderer supported it and no call site passed it. */
+export function screenedFromTriage(triage) {
+  return !(triage && triage.screened === false);
+}
+
 const T = {
   en: {
     appTitle: 'HomzDoctor',
@@ -768,6 +814,13 @@ export function renderCase(record, options = {}) {
   // Whether the fixed warning check could read the words at all. Every place that states a level
   // reads this one flag, so the card, the provenance row and the handover sheet cannot disagree.
   const canRead = options.screened !== false;
+  /* The reason the server gave, when it gave one. The two rows that record the screening print
+     it instead of the generic "not in a language this check reads": the reader is told which
+     language the words were in, which is the fact the check is missing. */
+  const unreadReason = canRead ? '' : notScreenedReason(record.triage, lang);
+  const unreadLine = (prefixEn, prefixAr) => (unreadReason
+    ? (lang === 'ar' ? prefixAr : prefixEn) + unreadReason
+    : t('triagePatternsNotScreened'));
   const intake = record.intake || {};
   const labs = record.labs;
   const meds = record.medicines;
@@ -933,7 +986,7 @@ export function renderCase(record, options = {}) {
     const unread = !canRead && String(p.step || '') === 'red-flags';
     const label = unread ? t('prov.red-flags-unread') : stepLabel(p.step);
     const source = unread ? t('provUnreadSource') : stepSource(p);
-    const detail = unread ? t('triagePatternsNotScreened') : stepDetail(p);
+    const detail = unread ? unreadLine('not screened: ', 'ما اتفحصش: ') : stepDetail(p);
     return `<tr${unread ? ' data-not-screened="1"' : ''}><th scope="row">${esc(label)}</th><td class="mono">${esc(source)}<br><span class="sub">${esc(when(p.at))}</span></td><td>${esc(detail)}</td></tr>`;
   }).join('');
   out.push(`<section class="hd-card"><div class="hd-card-head"><h2>${esc(t('secProvenance'))}</h2></div>
@@ -969,7 +1022,7 @@ export function renderCase(record, options = {}) {
     <span class="hd-flag" data-flag="${screened ? (record.triage.level === 'emergency' ? 'high' : record.triage.level === 'urgent' ? 'unknown' : 'normal') : 'unknown'}" data-screened="${screened ? 'yes' : 'no'}">${esc(screened ? t('triage' + (record.triage.level || 'none').charAt(0).toUpperCase() + (record.triage.level || 'none').slice(1)) : t('triageNotScreened'))}</span></div>
     <dl class="kv hd-kv">${rows([
       [t('lScreened'), esc(when(record.triage.screened_at))],
-      [t('lPatterns'), esc(!screened ? t('triagePatternsNotScreened') : matched.length ? matched.join(' · ') : t('triageNone'))],
+      [t('lPatterns'), esc(!screened ? unreadLine('Not checked: ', 'ما اتفحصش: ') : matched.length ? matched.join(' · ') : t('triageNone'))],
       // Not screened means there is no disposition to state: the service's reason says "no
       // warning pattern from the fixed list matched", which is the sentence this card exists
       // to stop printing when the words were never in a language the list reads.

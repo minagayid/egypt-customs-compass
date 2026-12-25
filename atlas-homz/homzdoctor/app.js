@@ -1,6 +1,6 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
-import { emergencyActions, renderCase, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
+import { emergencyActions, renderCase, screenedFromTriage, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 import { HEADINGS, labelsHtml, topicsHtml } from './topic-cards.mjs';
 // The warning list and its matcher, shipped to the browser so screening a sentence
 // costs no request. The same file runs on the server; a test fails if the two copies
@@ -834,6 +834,9 @@ function showCase(record) {
     aiConfigured: state.aiConfigured,
     patient: true,
     canAssess: Boolean(state.id && state.token),
+    /* The server is the only thing that can say a case was not screened. Without this line the
+       renderer drew every stored case as screened, whatever the record said. */
+    screened: screenedFromTriage(record.triage),
   });
   $('hd-corrections').hidden = record.status !== 'corrections';
   if ($('hd-cases-wrap')) drawCases();
