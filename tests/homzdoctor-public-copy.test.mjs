@@ -61,7 +61,11 @@ test('no build source calls a page a demonstration, in any of the eight language
   const dir = join(root, 'scripts');
   const TRIAL = /démonstration|demostraci|demonstration|демонстрац|प्रदर्शन|演示|عرض تجريبي/i;
   const ALLOWED = [/pilote local/i, /local pilot/i, /no customer work/i, /It used to call itself/];
-  const files = readdirSync(dir).filter((f) => f.endsWith('.py') && !f.startsWith('_'));
+  /* The checker that reads the served pages necessarily contains the words it looks for, and so do
+     its patterns; holding it to the rule would mean a gate could not name the thing it forbids. It is
+     the only file exempt, and it is exempt because it reads output rather than writing copy. */
+  const files = readdirSync(dir).filter((f) => f.endsWith('.py') && !f.startsWith('_')
+    && f !== 'check-locale-chrome.py');
   const offenders = [];
   for (const file of files) {
     const text = readFileSync(join(dir, file), 'utf8');
