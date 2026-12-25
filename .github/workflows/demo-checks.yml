@@ -296,6 +296,17 @@ jobs:
             --expected dist/version.json \
             --result "$RUNNER_TEMP/verify-result.json" \
             --wait 120
+      - name: Assert the deploy is up, not only announced
+        # /version.json can name the new commit while a function still answers the previous
+        # deployment's code. On 25 December that window made a good deploy read as broken to the
+        # first person who checked, and the conclusion nearly went out as a regression. The deploy is
+        # up when the manifest, a page's own token and the function's own identity all agree; this
+        # says which of the three disagreed, so a reader knows whether to wait or to look.
+        if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
+        env:
+          PROJECT: ${{ github.event.inputs.project }}
+        run: |
+          python3 scripts/check-served-identity.py --base "https://${PROJECT:-atlasworkbench}.pages.dev" --wait 120
       - name: Assert every site's sign-in configuration is what the project carries
         # Cloudflare applies environment changes only on the next deployment, so a client id can be
         # set and still be unread by the edge. On 25 December four were set and the four served
