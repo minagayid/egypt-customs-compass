@@ -248,6 +248,21 @@
       var chosen = roleField && roleField.value ? roleField.value : null;
       var result = await post('/api/auth/google', { tenant: tenant, credential: credential, role: chosen });
       if (result.ok) return after();
+      /* A refusal that names a way out is worth as much as a flow that works. This one used to
+         state a fact and stop: "an account with this address already exists, sign in with its
+         password" - to a person who came here because they do not remember passwords. So the
+         address the credential proved is put in the email field, the cursor goes to the password
+         field, and the sentence says what to do next, including what to do if the password is
+         gone. */
+      if (result.data && result.data.error === 'account_has_password') {
+        var proved = emailInCredential(credential);
+        var emailField = $('in-email');
+        var passField = $('in-pass');
+        if (proved && emailField) emailField.value = proved;
+        say((result.data.message || '') + ' ' + (S.password_account_hint || "Enter that account's password below, or ask the site owner for a reset link."));
+        if (passField) { try { passField.focus(); } catch (e) {} }
+        return;
+      }
       say(result.data.message || S.err_generic);
     } catch (e) {
       say(S.unavailable || S.err_generic);
@@ -444,6 +459,10 @@
         line.setAttribute('role', 'status');
         line.textContent = S.signed_in;
         card.insertBefore(line, formIn);
+        // The sign-in Google button is rendered before this fetch resolves, so on a signed-in
+        // page it is already there. Left alone it offers to sign someone in who already is.
+        var googleSlot = $('acc-google');
+        if (googleSlot) googleSlot.hidden = true;
         var signout = document.createElement('button');
         signout.type = 'button';
         signout.className = 'btn';
@@ -514,6 +533,7 @@
 
         function renderConnect(g, mode) {
           if (!connectSetup) return;
+          connect.hidden = false;
           var init = {
             client_id: connectSetup.google_client_id,
             ux_mode: mode,
@@ -548,6 +568,7 @@
                   locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
                 });
                 connectHost.hidden = false;
+                connect.hidden = false;
               })
               .catch(function () {});
             return;

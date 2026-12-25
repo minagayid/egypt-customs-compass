@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 213f6f7 | atlas | b0d68a52d8 | auth-floor-twelve.patch-48915df4.gz | accounts: the server's password floor is twelve, and the reset message reads the constant |
+| d865f91 | atlas | f3e5354c73 | atlas-account-connect-and-refusal-e578a665.patch | accounts: the connect card is shown, and a refusal is a door rather than a dead end |
+| feb7e9c | atlas | b0d68a52d8 | auth-floor-twelve.patch-48915df4.gz | accounts: the server's password floor is twelve, and the reset message reads the constant |
 | 25faf81 | atlas | 54aab069db | atlas-one-file.patch-f7cee2e6.gz | dentaloop and accounts: titles per locale, both purpose lines, twelve characters on every screen, and a sitemap that stops advertising pages that are off |
 | 4090bf7 | atlas | 0b3a55a98d | atlas-google-redirect-and-link-f887a852.patch | accounts: a Google sign-in that survives a blocked popup, and a link a person has to agree to |
 | 6042917 | homz | d97f6015f6 | homz-clinic-demo-label.patch-850243e1.gz | homzdoctor: the demo label leads with ownership, and the refusing list is held by a test |
