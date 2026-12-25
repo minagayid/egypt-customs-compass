@@ -242,3 +242,24 @@ live site. The APK only changes when the wrapper, an icon or a package id change
 - **No silent updates.** Android always asks before installing a new APK.
 - **No native code.** There is no Android UI beyond the splash screen, because there is no
   native UI to write. It is a web app in a proper app shell.
+
+## 9. Clone setup: the one merge driver
+
+One file in this repository is derived data and gets merged by regenerating it instead of by
+merging two sets of lines: `tests/fixtures/homz-sentence-levels.json`, the sentence-corpus
+snapshot. Every lane whose patch touches a HomzDoctor test used to conflict on it, and the recipe
+was rediscovered three times on 25 December.
+
+Run this once per clone, from the repository root:
+
+```
+git config merge.homz-corpus.driver 'node scripts/homz-corpus-snapshot.mjs %A'
+```
+
+`.gitattributes` already names the driver, so after that line a `git am -3`, a rebase or a merge
+rebuilds the snapshot from the already-merged test files. The driver refuses, and says which file
+it could not read, rather than writing a partial snapshot - a corpus that cannot be read must not
+become a new baseline.
+
+CI does not run the driver: it runs `node --test` against the committed file, which is the point.
+If the snapshot is wrong, the corpus test fails there.
