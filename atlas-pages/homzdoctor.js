@@ -18,6 +18,112 @@
   if (!box || !go || !out || !status) return;
 
   const lang = (document.documentElement.lang || 'en').toLowerCase();
+
+  /* Every refusal a person can read, in the eight languages this site is read in.
+     The server answers with a code and an English sentence. The sentence is for the logs and the
+     operator; the page shows the row for the reader's language. A visitor who writes in German and
+     gets "Set how bad it is on the 0 to 10 scale." in English is the defect this table closes: the
+     code is the contract, the English sentence is never the answer.
+     A code with no row falls back to a generic sentence in the reader's language, not to English. */
+  const REFUSALS = {
+    severity_required: {
+      en: 'Set how bad it is on the 0 to 10 scale, or choose a whole number from 0 to 10.',
+      ar: 'حدد الشدة على مقياس من 0 لـ10، أو اختار رقم صحيح من 0 لـ10.',
+      de: 'Stellen Sie den Schweregrad auf der Skala von 0 bis 10 ein, als ganze Zahl.',
+      es: 'Indique la gravedad en la escala de 0 a 10, con un número entero.',
+      fr: 'Indiquez la gravité sur l’échelle de 0 à 10, en nombre entier.',
+      ru: 'Укажите тяжесть по шкале от 0 до 10 целым числом.',
+      hi: 'गंभीरता 0 से 10 के पैमाने पर पूर्ण संख्या में बताएँ।',
+      'zh-hans': '请在 0 到 10 的范围内填写整数严重程度。',
+    },
+    main_required: {
+      en: 'Write what the problem is first.',
+      ar: 'اكتب المشكلة الأول.',
+      de: 'Schreiben Sie zuerst, worum es geht.',
+      es: 'Escriba primero cuál es el problema.',
+      fr: 'Écrivez d’abord de quoi il s’agit.',
+      ru: 'Сначала напишите, в чём проблема.',
+      hi: 'पहले लिखें कि समस्या क्या है।',
+      'zh-hans': '请先写下是什么问题。',
+    },
+    age_required: {
+      en: 'Choose an age band.',
+      ar: 'اختار الفئة العمرية.',
+      de: 'Wählen Sie eine Altersgruppe.',
+      es: 'Elija un grupo de edad.',
+      fr: 'Choisissez une tranche d’âge.',
+      ru: 'Выберите возрастную группу.',
+      hi: 'आयु वर्ग चुनें।',
+      'zh-hans': '请选择年龄段。',
+    },
+    duration_required: {
+      en: 'Choose how long this has been going on.',
+      ar: 'اختار المدة اللي المشكلة مستمرة فيها.',
+      de: 'Wählen Sie, wie lange das schon besteht.',
+      es: 'Elija cuánto tiempo lleva así.',
+      fr: 'Choisissez depuis combien de temps cela dure.',
+      ru: 'Выберите, как долго это продолжается.',
+      hi: 'चुनें कि यह कितने समय से है।',
+      'zh-hans': '请选择持续了多久。',
+    },
+    body_not_json: {
+      en: 'The request could not be read. Try again.',
+      ar: 'الطلب مش مقروء. جرّب تاني.',
+      de: 'Die Anfrage war nicht lesbar. Versuchen Sie es erneut.',
+      es: 'No se pudo leer la solicitud. Inténtelo de nuevo.',
+      fr: 'La demande n’a pas pu être lue. Réessayez.',
+      ru: 'Запрос не удалось прочитать. Попробуйте снова.',
+      hi: 'अनुरोध पढ़ा नहीं जा सका। फिर से कोशिश करें।',
+      'zh-hans': '无法读取请求，请重试。',
+    },
+    lab_row: {
+      en: 'One lab value could not be read. Check the number and the unit.',
+      ar: 'قيمة معملية مش مقروءة. راجع الرقم والوحدة.',
+      de: 'Ein Laborwert war nicht lesbar. Prüfen Sie Zahl und Einheit.',
+      es: 'No se pudo leer un valor de laboratorio. Revise el número y la unidad.',
+      fr: 'Une valeur de laboratoire n’a pas pu être lue. Vérifiez le nombre et l’unité.',
+      ru: 'Одно лабораторное значение не удалось прочитать. Проверьте число и единицу.',
+      hi: 'एक प्रयोगशाला मान पढ़ा नहीं जा सका। संख्या और इकाई जाँचें।',
+      'zh-hans': '有一项化验值无法读取，请检查数值和单位。',
+    },
+    photos_limit: {
+      en: 'Two photographs is the limit for one case.',
+      ar: 'الحد صورتين للحالة الواحدة.',
+      de: 'Zwei Fotos sind das Limit für einen Fall.',
+      es: 'Dos fotografías es el límite por caso.',
+      fr: 'Deux photos au maximum par dossier.',
+      ru: 'Не больше двух фотографий на один случай.',
+      hi: 'एक केस के लिए अधिकतम दो तस्वीरें।',
+      'zh-hans': '每个病例最多两张照片。',
+    },
+    photo_unreadable: {
+      en: 'One photograph could not be read. Try another one.',
+      ar: 'صورة من الصور مش مقروءة. جرّب صورة تانية.',
+      de: 'Ein Foto war nicht lesbar. Versuchen Sie ein anderes.',
+      es: 'No se pudo leer una fotografía. Pruebe con otra.',
+      fr: 'Une photo n’a pas pu être lue. Essayez-en une autre.',
+      ru: 'Одну фотографию не удалось прочитать. Попробуйте другую.',
+      hi: 'एक तस्वीर पढ़ी नहीं जा सकी। दूसरी आज़माएँ।',
+      'zh-hans': '有一张照片无法读取，请换一张。',
+    },
+  };
+  const GENERIC_REFUSAL = {
+    en: 'That did not go through. Check the form and try again.',
+    ar: 'الحالة ما اشتغلتش. راجع البيانات وجرّب تاني.',
+    de: 'Das hat nicht geklappt. Prüfen Sie das Formular und versuchen Sie es erneut.',
+    es: 'No se pudo enviar. Revise el formulario e inténtelo de nuevo.',
+    fr: 'Cela n’a pas abouti. Vérifiez le formulaire et réessayez.',
+    ru: 'Не получилось. Проверьте форму и попробуйте снова.',
+    hi: 'यह पूरा नहीं हुआ। फ़ॉर्म जाँचें और फिर कोशिश करें।',
+    'zh-hans': '未能提交。请检查表单后重试。',
+  };
+  /* The sentence for a refusal code, in the reader's language. Never the server's English. */
+  function refusalText(code) {
+    const row = REFUSALS[code];
+    const table = row || GENERIC_REFUSAL;
+    return table[lang] || table.en;
+  }
+
   const ar = lang.startsWith('ar');
   if (status.parentNode && typeof document.createElement === 'function') {
     const labLink = document.createElement('a');
@@ -197,7 +303,7 @@
         signal: controller.signal,
       });
       const data = await response.json().catch(function () { return {}; });
-      if (!response.ok) throw new Error(data.message || (ar ? 'الحالة ما اشتغلتش.' : 'The case did not go through.'));
+      if (!response.ok) throw new Error(refusalText(data.error) || (ar ? 'الحالة ما اشتغلتش.' : 'The case did not go through.'));
       const { renderCase, screenedFromTriage } = await import('/homzdoctor/render.js');
       // A demonstration case has no id and no token, so the clinical check cannot run
       // on it; the card says that instead of offering a button that cannot.

@@ -43,7 +43,7 @@ export function guard(error) {
     return fail(503, 'storage_not_configured', 'Case storage is not bound on this deployment yet.');
   }
   if (error instanceof DemoReadOnly) return demoRefusal();
-  if (error instanceof BadInput) return fail(400, 'bad_input', error.message);
+  if (error instanceof BadInput) return fail(400, error.code || 'bad_input', error.message);
   if (error instanceof TooLarge) return fail(413, 'too_large', error.message);
   /* An unexpected failure is logged before it is answered, because the answer a person gets is
      deliberately uninformative: "the case service could not finish this request" says nothing
@@ -97,7 +97,15 @@ export function demoRefusal() {
   return fail(403, 'demo_read_only', 'This deployment is a demonstration: it does not store cases, so nothing was saved. Run it with HOMZ_MODE=clinic to keep a case.');
 }
 
-export class BadInput extends Error {}
+/* A refusal a person may read, so it carries a code as well as a sentence. The code is what the
+   page translates; the sentence is the English the operator and the logs read. A page that shows
+   the sentence to a German visitor is the leak this code exists to stop. */
+export class BadInput extends Error {
+  constructor(message, code = 'bad_input') {
+    super(message);
+    this.code = code;
+  }
+}
 export class TooLarge extends Error {}
 
 /* ---------------------------------------------------------------- crypto */
@@ -175,7 +183,7 @@ export async function readJson(request, limit = 1600000) {
   try {
     return JSON.parse(text);
   } catch {
-    throw new BadInput('The request body was not valid JSON.');
+    throw new BadInput('The request body was not valid JSON.', 'body_not_json');
   }
 }
 
@@ -492,10 +500,10 @@ export function validateIntake(input) {
     have: Array.isArray(source.have) ? [...new Set(source.have.filter((s) => HAVE.includes(s)))] : [],
   };
   if (!intake.main && intake.story) intake.main = intake.story.slice(0, 240);
-  if (!intake.main) throw new BadInput('A main concern is required.');
-  if (!intake.age) throw new BadInput('Choose an age band.');
-  if (!intake.duration) throw new BadInput('Choose how long the concern has been going on.');
-  if (intake.severity === null) throw new BadInput('Set how bad it is on the 0 to 10 scale.');
+  if (!intake.main) throw new BadInput('A main concern is required.', 'main_required');
+  if (!intake.age) throw new BadInput('Choose an age band.', 'age_required');
+  if (!intake.duration) throw new BadInput('Choose how long the concern has been going on.', 'duration_required');
+  if (intake.severity === null) throw new BadInput('Set how bad it is on the 0 to 10 scale.', 'severity_required');
   return intake;
 }
 
@@ -546,7 +554,7 @@ export function validateLabs(input) {
     const raw = normalizeLabNumber(row && row.value);
     if (!name || !raw) continue;
     const value = parseLabNumber(raw);
-    if (!Number.isFinite(value)) throw new BadInput(`"${raw}" is not a number for ${name}.`);
+    if (!Number.isFinite(value)) throw new BadInput(`"${raw}" is not a number for ${name}.`, 'lab_row');
     const out = { name, value, unit: text(row && row.unit, 24) };
     const low = optionalNumber(row && (row.ref_low != null ? row.ref_low : row.report_low));
     const high = optionalNumber(row && (row.ref_high != null ? row.ref_high : row.report_high));
@@ -943,7 +951,7 @@ export function completeness(intake, labs, images) {
 
 export async function validateImages(input) {
   if (!Array.isArray(input)) return [];
-  if (input.length > 2) throw new BadInput('Two photographs is the limit for one case.');
+  if (input.length > 2) throw new BadInput('Two photographs is the limit for one case.', 'photos_limit');
   const out = [];
   for (const item of input) {
     const data = String((item && item.data) || '');
@@ -956,7 +964,7 @@ export async function validateImages(input) {
       bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     } catch {
-      throw new BadInput('One photograph could not be read.');
+      throw new BadInput('One photograph could not be read.', 'photo_unreadable');
     }
     const mime = sniff(bytes);
     if (!mime) throw new BadInput('Photographs have to be PNG or JPEG.');
