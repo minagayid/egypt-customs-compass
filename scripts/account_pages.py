@@ -16,6 +16,7 @@ COPY = {
     'in_pass': 'Password',
     'in_go': 'Sign in',
     'signed_in': 'You are signed in to this project.',
+    'signed_out': 'You are signed out. This project\'s session has ended on this device.',
     'out_go': 'Sign out of this project',
     'up_name': 'Name',
     'up_org': 'Organisation (optional)',
@@ -58,6 +59,8 @@ COPY = {
     'err_generic': 'That did not work. Check the details and try again.',
     'unavailable': 'The service is not available right now, and nothing you typed was lost.',
     'or_google': 'or use your email',
+    'google_btn': 'Sign in with Google',
+    'google_connect_btn': 'Link a Google account',
     'connect_yes': 'Link it',
     'connect_no': 'Cancel',
     'connect_ask': 'Link {email} to this account ({account})?',
@@ -83,6 +86,7 @@ COPY = {
     'in_pass': 'الباسورد',
     'in_go': 'ادخل',
     'signed_in': 'إنت مسجّل دخول في المشروع ده.',
+    'signed_out': 'إنت خرجت. جلسة المشروع ده اتقفلت على الجهاز ده.',
     'out_go': 'اخرج من المشروع ده',
     'up_name': 'الاسم',
     'up_org': 'الجهة (اختياري)',
@@ -122,6 +126,8 @@ COPY = {
     'err_generic': 'مش اشتغل. راجع البيانات وجرّب تاني.',
     'unavailable': 'الخدمة مش متاحة دلوقتي، وكل اللي كتبته لسه موجود.',
     'or_google': 'أو بالإيميل',
+    'google_btn': 'تسجيل الدخول باستخدام Google',
+    'google_connect_btn': 'اربط حساب جوجل',
     'connect_yes': 'اربطه',
     'connect_no': 'إلغاء',
     'connect_ask': 'تربط {email} بالحساب ده ({account})؟',
@@ -209,13 +215,14 @@ def account_body(lang, key, name, path):
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
         'pass_min': minimum,
-        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited')}, err_password=c['err_password'].format(n=digits)),
+        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited',
+                       'signed_out', 'google_btn', 'google_connect_btn')}, err_password=c['err_password'].format(n=digits)),
     }, ensure_ascii=False), quote=True)
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">
   <p class="eyebrow">{name} · {c['eyebrow']}</p>
   <h1>{c['h1'].format(site=name)}</h1>
-  <p class="acc-purpose">{purpose}</p>
+  <p class="acc-purpose" data-when="out">{purpose}</p>
   <div class="acc-wrap">
     <section class="acc-card" id="acc-reset-card" hidden aria-label="{c['reset_h']}">
       <h2 style="margin:0 0 8px;font:600 20px/1.3 var(--serif)">{c['reset_h']}</h2>
@@ -236,6 +243,7 @@ def account_body(lang, key, name, path):
         <div id="acc-google-button"></div>
         <p class="acc-or">{c['or_google']}</p>
       </div>
+      <p class="acc-alert" id="acc-status" role="status" hidden></p>
       <p class="acc-alert" id="acc-error" role="alert" hidden></p>
       <form id="acc-in" method="post" novalidate data-tenant="{key}">
         <div class="field"><label for="in-email">{c['in_email']}</label><input id="in-email" name="email" type="email" autocomplete="username" inputmode="email" required></div>

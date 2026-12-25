@@ -130,8 +130,8 @@ def demo_innovator(t):
     <h4>{t['dossier']}</h4>
     <ol class="dlist" id="iv-dossier-list"></ol>
     <div class="actions">
-      <button class="btn small" id="iv-copy" type="button">{t['copy']}</button>
-      <button class="btn ghost small" id="iv-download" type="button">{t['download']}</button>
+      <button class="btn small" id="iv-copy" type="button">{t['copy_btn']}</button>
+      <button class="btn ghost small" id="iv-download" type="button">{t['download_btn']}</button>
       <button class="btn ghost small" id="iv-csv" type="button">{t['csv']}</button>
       <button class="btn ghost small" id="iv-ris" type="button">{t['ris']}</button>
       <button class="btn ghost small" id="iv-empty" type="button">{t['empty']}</button>
@@ -535,8 +535,8 @@ PROJECTS = [
         sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant', sort_cited='Most cited',
         rows_label='Results per search', rows_20='20', rows_50='50', rows_100='100', retry='Try again', tabs_label='Innovator sections', tab_sources='Sources', tab_chat='Chat', tab_studio='Studio', tk_clear='Clear',
         log_title='Search log', log_hint='Every search you run is kept here, so the dossier shows how each record was found.',
-        log_copy='Copy log', log_clear='Clear log', download='Download .txt', csv='Download CSV', ris='Download .ris',
-        idle='Type a topic, or pick an example.', dossier='Dossier', copy='Copy dossier', empty='Empty dossier',
+        log_copy='Copy log', log_clear='Clear log', download_btn='Download .txt', csv='Download CSV', ris='Download .ris',
+        idle='Type a topic, or pick an example.', dossier='Dossier', copy_btn='Copy dossier', empty='Empty dossier',
         opts='Options', opts_note='dates, type, sort, results',
         date_conflict_line='the registers disagree on this date, so none is printed as agreed', prec_day='day', prec_month='month', prec_year='year', prec_label='precision', date_conflict='the registers disagree on this date', date_unknown='no publication date in the record', state_retracted='retracted: the register reports this finding was withdrawn', state_corrected='corrected: the register reports a correction to this record', ris_note='In the RIS file, M3 (document kind) is empty when the register did not send a kind; the kind is usually the last part of the publication number, such as B1 in EP0328049B1.', src_answered='answered', src_no_answer='did not answer', src_line='Registers on this search', pick_meta='Metadata only: no readable text, so it cannot be selected', pick_retracted='Retracted, so it cannot be selected',
         pick='Select', pick_one='Select {s}', sel_count='{n} selected', sel_none='Tick results to combine them.',
@@ -584,8 +584,8 @@ PROJECTS = [
         sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة', sort_cited='الأكثر استشهادًا',
         rows_label='نتايج في البحث', rows_20='٢٠', rows_50='٥٠', rows_100='١٠٠', retry='جرّب تاني', tabs_label='أقسام Innovator', tab_sources='المصادر', tab_chat='المحادثة', tab_studio='الاستوديو', tk_clear='امسح',
         log_title='سجل البحث', log_hint='كل بحث بتعمله بيتحفظ هنا، فالملف يوضّح إزاي وصلت لكل سجل.',
-        log_copy='انسخ السجل', log_clear='امسح السجل', download='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
-        idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy='انسخ الملف', empty='فضّي الملف',
+        log_copy='انسخ السجل', log_clear='امسح السجل', download_btn='نزّل ملف نصي', csv='نزّل CSV', ris='نزّل .ris',
+        idle='اكتب موضوع أو اختار مثال.', dossier='الملف', copy_btn='انسخ الملف', empty='فضّي الملف',
         opts='خيارات', opts_note='التواريخ، النوع، الترتيب',
         date_conflict_line='السجلات مختلفة على التاريخ ده، فمفيش تاريخ معروض كإنه متفق عليه', prec_day='يوم', prec_month='شهر', prec_year='سنة', prec_label='الدقة', date_conflict='السجلات مختلفة على التاريخ ده', date_unknown='مفيش تاريخ نشر في السجل', state_retracted='مسحوبة: السجل بيقول إن النتيجة دي اتسحبت', state_corrected='مصحّحة: السجل بيقول فيه تصحيح للسجل ده', ris_note='في ملف RIS، خانة M3 (نوع المستند) بتكون فاضية لما السجل مبيبعتش نوع؛ النوع غالبًا آخر جزء من رقم النشر، زي B1 في EP0328049B1.', src_answered='ردّ', src_no_answer='مجاوبش', src_line='السجلات في البحث ده', pick_meta='ميتاداتا بس: مفيش نص مقروء، فمش ممكن تختاره', pick_retracted='مسحوبة، فمش ممكن تختارها',
         pick='اختار', pick_one='اختار {s}', sel_count='{n} متختار', sel_none='أشّر على نتايج عشان تجمعها.',
@@ -941,6 +941,19 @@ PROJECT_FOOTER = {
    'hi': 'Mina Gayid के बनाए काम के औज़ार। किसी सरकारी निकाय से संबद्ध नहीं। कोई बाध्यकारी सीमा शुल्क अनुमान नहीं, कोई भुगतान नहीं।',
    'zh-hans': 'Mina Gayid 制作的工作工具。与任何政府机构无关。不提供具有约束力的关税估算，不涉及付款。',
  },
+}
+
+# The clinician door carries two labels, because it is two different doors depending on the
+# deployment. On a clinic deployment it opens a sign-in, which is what the label has always said.
+# On a deployment with no clinic store it opens the queue the pipeline builds from one fictional
+# sentence, and there is no sign-in to make: the label said "Clinician sign-in" over a page that
+# asked for nothing, which a visitor read in the first minute. The page's own script reads which
+# deployment it is on and puts the right label on, in the reader's language.
+CLINIC_OPEN = {
+ 'en': 'Clinician queue', 'ar': 'طابور الدكتور',
+ 'de': 'Warteschlange für Ärztinnen und Ärzte', 'fr': 'File du soignant',
+ 'es': 'Cola del médico', 'ru': 'Очередь врача',
+ 'hi': 'चिकित्सक कतार', 'zh-hans': '医生队列',
 }
 
 # Buttons that leave the page for a service page of its own. Those pages are
@@ -1916,7 +1929,9 @@ def project_page(lang, p):
         cta = (f'<div class="actions" style="margin-top:16px">'
                f'<a class="btn" href="{hd_prefix}/homzdoctor/visit-checklist.html">{checklist}</a>'
                f'<a class="btn ghost" href="/homzdoctor/enter?lang={lang}">{a1}</a>'
-               f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/clinic/">{a2}</a></div>'
+               f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/clinic/" id="homz-clinic-link"'
+               f' data-gated="{html.escape(a2, quote=True)}"'
+               f' data-open="{html.escape(CLINIC_OPEN[lang], quote=True)}">{a2}</a></div>'
                f'<p class="note-inline" style="margin-top:8px">{t["app_note"]}</p>')
     elif p['key'] == 'procad':
         # The second button is the radiograph path, and its label has to say which

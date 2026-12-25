@@ -177,7 +177,9 @@ test('the HomzDoctor screen says what the page is for, in both languages', () =>
   assert.ok(PAGES['homzdoctor:en'].includes(EN), 'the English purpose line is not the approved one');
   assert.ok(PAGES['homzdoctor:ar'].includes(AR), 'the Arabic purpose line is not the approved one');
   for (const lang of ['en', 'ar']) {
-    const purpose = PAGES['homzdoctor:' + lang].match(/<p class="acc-purpose">([^<]*)<\/p>/);
+    /* The purpose line carries data-when="out": it is a sentence about signing in, and the
+       page hides it once someone is signed in (tests/atlas-account-states.test.mjs reads that). */
+    const purpose = PAGES['homzdoctor:' + lang].match(/<p class="acc-purpose"[^>]*>([^<]*)<\/p>/);
     assert.ok(purpose, `homzdoctor:${lang} has no purpose line`);
     assert.doesNotMatch(purpose[1], /\bpilot\b|\bnot\b|\bمش\b|\bبايلوت\b/i, `homzdoctor:${lang} still talks about the deployment or what the page is not`);
   }
