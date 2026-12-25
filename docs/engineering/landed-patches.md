@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 0cf0ac8 | atlas | ecde25520f | atlas-link-offer-3da193ff.patch | accounts: the refusal names the real problem, and a Google attempt leaves an offer instead of a dead end |
+| 3b13c05 | one-identity-per-project | 8837279dad9c | atlas-one-identity-per-project-9853d51f.patch | accounts: one Google identity per project, decided from the link not a global subject |
+| 1c9a8ce | atlas | ecde25520f | atlas-link-offer-3da193ff.patch | accounts: the refusal names the real problem, and a Google attempt leaves an offer instead of a dead end |
 | 3d4cde6 | atlas | ca2298574b | homepage-tools-not-demonstrations.patch-b8df3ae7.gz | atlas: the homepage names five tools, not five demonstrations |
 | 61ed8de | atlas | 93b2bd0d7b | atlas-switcher-name-and-demo-note.patch-5ee50c0d.gz | atlas: the language switcher names the language it switches to, and the last demo word goes |
 | 3fbb62e | atlas | a655fae8ae | atlas-setup-bare-read-d0b7daf2.patch | accounts: a bare setup read reports per site, instead of resolving retired global bindings |
