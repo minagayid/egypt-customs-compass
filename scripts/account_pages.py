@@ -145,7 +145,6 @@ COPY = {
 # the field enforces another. A site may ask for more; none does today.
 DEFAULT_PASS_MIN = 12
 PASS_MIN = {}
-AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 
 
 # One line per site: what this site's account is for. Short, concrete, no promises.
@@ -202,7 +201,11 @@ def account_body(lang, key, name, path):
     code = 'ar' if lang == 'ar' else 'en'
     back = ('/ar' if code == 'ar' else '') + path.removesuffix('account/')
     minimum = PASS_MIN.get(key, DEFAULT_PASS_MIN)
-    digits = str(minimum).translate(AR_DIGITS) if code == 'ar' else str(minimum)
+    # Latin digits in both languages. The field prints minlength="12" in Latin and the gate refuses
+    # a page whose prose and controls disagree, so the sentence says 12 too: an Arabic-Indic 12 next
+    # to a Latin 12 in the same control is the inconsistency the gate exists for, and the digits a
+    # person types on any keyboard here are Latin.
+    digits = str(minimum)
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
         'pass_min': minimum,
