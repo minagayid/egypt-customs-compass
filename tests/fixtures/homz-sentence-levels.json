@@ -1,5 +1,5 @@
 {
- "count": 1959,
+ "count": 1963,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -307,6 +307,7 @@
   "a knock on the cheek is still not confusion": "routine",
   "a knocked-out tooth says what to do inside the hour": "routine",
   "a label line is not mistaken for a name": "routine",
+  "a language lost its copy": "routine",
   "a later affirmation beats an earlier negation": "routine",
   "a later negation beats an earlier affirmation": "routine",
   "a legacy member is not a patient, a doctor, or anything else": "routine",
@@ -1005,6 +1006,7 @@
   "the Arabic sentence was silenced": "routine",
   "the Arabic sentences are missing": "routine",
   "the Arabic sheet says the same thing in Arabic": "routine",
+  "the DentaLoop chip writes its own sign-in label again": "routine",
   "the Egyptian synonyms that do work, and the verb forms a whole-token key cannot see": "routine",
   "the English cues no, not, without, denies and negative all negate": "routine",
   "the English intake form is not exemplified in Arabic": "routine",
@@ -1355,6 +1357,7 @@
   "the provenance row says the check did not run, not that it found nothing": "routine",
   "the provider detail must not travel in the body": "routine",
   "the public demonstration case was refused": "routine",
+  "the public search frame says what it does, not that it is a demonstration": "routine",
   "the public-demo label is written once, as the eyebrow": "routine",
   "the questions card asks, in both languages, and shows no medicine and no dose": "routine",
   "the queue does not branch on the refusal": "routine",
@@ -1498,6 +1501,7 @@
   "the two sentences QA would least want shown are caught": "routine",
   "the two sentences the register measured now answer the same thing": "routine",
   "the two sources are named separately, in both languages": "routine",
+  "the two-language label is back": "routine",
   "the unconditional Arabic instruction is back": "routine",
   "the unconditional instruction is back": "routine",
   "the value is accepted as a whole": "routine",
