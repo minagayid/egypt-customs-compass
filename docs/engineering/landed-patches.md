@@ -20,7 +20,7 @@ spent a day paying for hand-typed numbers.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| e74803c | procad | f3899e31f3a1537c437bb9230ec71ab08855dc5e | procad-case-line-text.patch-67e177fc.gz | procad: the case line is text, so a missing helper cannot disable the downloads |
+| 8a5d544 | procad | f3899e31f3a1537c437bb9230ec71ab08855dc5e | procad-case-line-text.patch-67e177fc.gz | procad: the case line is text, so a missing helper cannot disable the downloads |
 | 7bf1f58 | procad | 74c94d2 | gallery-ar-register.patch-a8aa08af.gz | atlas gallery: the Arabic scale note is formal, and a test |
 | b5a7c08 | procad | be7de4eba260040807f56ab2e7d5f67fdf0c3737 | procad-case-id.patch-433b2fea.gz | procad: the case identifier on the page, in the mesh and in |
 | d21cef2 | genopedia | 0608ad4 | genopedia-property-failures-on-4508bc1-35b65151.patch | genopedia: a refused request, a rate limit, a timeout and a dead network are four sentences |

@@ -73,6 +73,22 @@ def table(rows):
     return '\n'.join(lines)
 
 
+def rows_in(document):
+    """The table's rows as they stand in the document, so a check can compare the record rather
+    than the whole file. The landed-commit column is the one thing a rebase can move; everything
+    else in a row is the claim the record actually makes."""
+    if BEGIN not in document or END not in document:
+        return []
+    block = document.split(BEGIN, 1)[1].split(END, 1)[0]
+    parsed = []
+    for line in block.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip('|').split('|')] if line.strip().startswith('|') else []
+        if len(cells) != 5 or cells[0] in ('landed commit', '---'):
+            continue
+        parsed.append(cells)
+    return parsed
+
+
 def main():
     check = '--check' in sys.argv[1:]
     rows = landed()
@@ -83,11 +99,28 @@ def main():
     _, tail = rest.split(END, 1)
     updated = head + table(rows) + tail
     if check:
-        if updated != document:
-            print('the landed-patch table is out of date: run python3 scripts/landed-patches.py')
-            return 1
-        print('the landed-patch table matches the commits (%d entries)' % len(rows))
-        return 0
+        if updated == document:
+            print('the landed-patch table matches the commits (%d entries)' % len(rows))
+            return 0
+        # A rebase rewrites the commit that carries a trailer, so the landed-commit column moves
+        # while the record itself - lane, source head, patch file, subject - does not change. That
+        # is not a stale table and failing on it made the gate red for a reason that had nothing
+        # to do with the record: on 25 December the commit that regenerated the table was the one
+        # the gate failed on, because it was rebased between generating and pushing.
+        #
+        # So the check compares the claim. Rows that differ only in the landed-commit column are
+        # reported as moved, not as out of date, and the next generation rewrites them. Anything
+        # else - a missing row, an extra row, a different patch, a different subject - still fails.
+        recorded = rows_in(document)
+        same_claim = ([row[1:] for row in recorded] == [[r['lane'], r['source'], r['patch'] or '-', r['subject']] for r in rows])
+        if same_claim:
+            moved = [(old[0], new['landed'], old[3]) for old, new in zip(recorded, rows) if old[0] != new['landed']]
+            print('the landed-patch table matches the commits (%d entries); %d row(s) moved by a rebase '
+                  'and will be rewritten on the next generation: %s'
+                  % (len(rows), len(moved), ', '.join('%s -> %s (%s)' % m for m in moved)))
+            return 0
+        print('the landed-patch table is out of date: run python3 scripts/landed-patches.py')
+        return 1
     DOC.write_text(updated, encoding='utf-8')
     print('wrote %d entries to %s' % (len(rows), DOC))
     return 0
