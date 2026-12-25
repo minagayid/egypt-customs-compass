@@ -135,12 +135,14 @@ test('the password floor a screen asks for is the floor its script enforces', ()
   /* The label, the input's minlength and the config the script reads all have to say the same
      number, and the script has to read it rather than carry its own: it carried a 10, so a higher
      label would have been a promise the field contradicted. */
-  const AR = '٠١٢٣٤٥٦٧٨٩';
   for (const site of SITES) {
     const min = 12;
     for (const lang of ['en', 'ar']) {
       const html = PAGES[site + ':' + lang];
-      const shown = lang === 'ar' ? String(min).replace(/\d/g, (d) => AR[Number(d)]) : String(min);
+      /* Latin digits in both languages. The field's minlength is Latin, the digits a person types are
+         Latin, and the digits gate refuses a page whose prose and controls disagree - so the label
+         shows the same number the field enforces, spelled the same way, in Arabic too. */
+      const shown = String(min);
       assert.match(html, new RegExp(`\\(${shown}\\+\\)`), `${site}:${lang} does not show the floor`);
       assert.equal((html.match(new RegExp(`minlength="${min}"`, 'g')) || []).length, 2,
         `${site}:${lang} does not put the floor on both password fields`);

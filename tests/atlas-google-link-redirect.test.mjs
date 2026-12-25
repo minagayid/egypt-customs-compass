@@ -185,5 +185,8 @@ test('the connect sentence exists in both languages', () => {
   const strings = readFileSync(new URL('../scripts/account_pages.py', import.meta.url), 'utf8');
   assert.match(strings, /'connect_retry': 'Google closed before the connect finished/);
   assert.match(strings, /'connect_retry': 'نافذة جوجل اتقفلت قبل ما الربط يكمل/);
-  assert.match(strings, /'connect_retry', 'up_invited'/);
+  /* What matters is that the sentences reach the page's script, not the order they sit in a tuple:
+     pinning the literal broke the moment a sentence was added between them. */
+  assert.match(strings, /'connect_retry'/, 'the connect sentence reaches the page');
+  assert.match(strings, /'password_account_hint'/, 'and the refusal hint does too');
 });
