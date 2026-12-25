@@ -43,7 +43,7 @@ TOOTH_NAMES = {
 
 SCALE_NOTE = {
     "en": "Each sample is sized to fit the viewer, not shown to scale.",
-    "ar": "كل عينة بتتظبط على مساحة العرض، مش بمقياس الحجم الحقيقي.",
+    "ar": "كل نموذج مضبوط على مساحة العرض، وليس بمقياس الحجم الحقيقي.",
     "de": "Jedes Modell wird an die Ansicht angepasst und nicht maßstabsgetreu dargestellt.",
     "es": "Cada modelo se ajusta al visor; no se muestra a escala.",
     "fr": "Chaque modèle est ajusté à la vue et n’est pas affiché à l’échelle.",
