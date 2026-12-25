@@ -682,3 +682,24 @@ carries the mark, so the page can show the reader that the value was repaired ra
 no labs and no images, so neither fault can reach it. That is worth saying plainly rather than letting
 the fixes look like they moved a number: they fix the lab and photo path, and that path has no
 independent set of its own yet.
+
+## The eighth set's misses, each traced to its cause
+
+Seven misses, classified by whether a rule exists, whether the wording reached it, or whether the rule's
+level disagrees with the page it came from.
+
+| case | cause | detail |
+| --- | --- | --- |
+| a four-month-old who fell from about a metre, in both languages | **no rule** | HealthHub puts a baby under six months who fell more than 90cm at the emergency department. Nothing in the table reads a fall in an infant at all |
+| drowsy and cranky after a bump, in both languages | **level disagrees with the source** | the head-injury rule fires (urgent, through the class), and HealthHub puts "becomes drowsy or very irritable" after a bump at the emergency department. The rule is quieter than the page it cites |
+| "the last lot was green" | **wording** | the vomiting-green rule exists and did not reach this phrasing; the Arabic wording of the same case did |
+| no urine for eight hours and a dry mouth, in both languages | **no rule** | there is no dehydration rule. `cant-keep-fluids` is about keeping fluids down, not about the signs of dehydration |
+
+And the four over-triages are the same disagreement in the other direction: HealthHub's chest-pain page
+says to seek medical advice for any unexplained chest pain, and the chest-pain rule calls it an
+emergency. That is the rule being louder than its own source, which is the direction this page may fail
+in but still a disagreement that belongs on the record.
+
+Two of the seven are wording, one is a level disagreement, and four are presentations with no rule
+behind them. That split is the useful output: more rules would fix four, a wording fix would fix two,
+and one needs a decision about which source governs.
