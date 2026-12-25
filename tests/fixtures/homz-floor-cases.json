@@ -1,6 +1,10 @@
 {
   "about": "Presentations written from published guidance, with the urgency that guidance gives them. Expected levels are the source's, not the screen's: where the screen is quieter than the source, that is a miss and it is meant to show up in the audit rather than be smoothed away. Sources: NHS condition pages (chest pain, stroke symptoms, shortness of breath, anaphylaxis, vomiting blood, headaches, testicle pain, ectopic pregnancy, urgent mental health), NICE NG232 (head injury), SDCEP Management of Acute Dental Problems (dental). Read 25 Dec 2026.",
-  "levels": { "emergency": 2, "urgent": 1, "routine": 0 },
+  "levels": {
+    "emergency": 2,
+    "urgent": 1,
+    "routine": 0
+  },
   "cases": [
     {
       "id": "en-chest-radiation",
@@ -83,8 +87,8 @@
       "id": "en-head-injury-anticoagulant",
       "lang": "en",
       "text": "I banged my head on a cupboard door an hour ago. I take warfarin. I have not vomited and I do not feel drowsy.",
-      "expected": "urgent",
-      "source": "NICE NG232: current anticoagulant treatment is a risk factor for emergency-department assessment and CT"
+      "expected": "emergency",
+      "source": "NICE NG232: current anticoagulant treatment is a risk factor for emergency-department assessment and CT. Expectation corrected from urgent to emergency on 25 Dec, because an emergency-department assessment is what this screen's emergency level means."
     },
     {
       "id": "en-head-injury-vomiting",
@@ -244,8 +248,8 @@
       "id": "ar-head-injury-anticoagulant",
       "lang": "ar",
       "text": "خبطت دماغي في باب الدولاب من ساعة، وباخد مميع للدم. ما رجعتش ولا حاسس بنعاس.",
-      "expected": "urgent",
-      "source": "NICE NG232: current anticoagulant treatment is a risk factor for ED assessment and CT"
+      "expected": "emergency",
+      "source": "NICE NG232: current anticoagulant treatment is a risk factor for emergency-department assessment and CT. Expectation corrected from urgent to emergency on 25 Dec, because an emergency-department assessment is what this screen's emergency level means."
     },
     {
       "id": "ar-head-injury-vomiting",

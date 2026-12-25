@@ -28,25 +28,27 @@ const RANK = { routine: 0, urgent: 1, emergency: 2 };
  * Removing an entry is how a fix is recorded.
  */
 const KNOWN_MISSES = {
-  'en-chest-plain-not-going': 'chest-pain is deliberately urgent while the NHS puts chest pain that will not go away at 999',
-  'en-anaphylaxis': 'the anaphylaxis phrases do not carry "throat feels tight" or "lips swelling" in this order',
-  'en-ectopic': 'no pregnancy-plus-pain rule exists; pregnancy-bleeding needs the word bleeding',
-  'en-suicidal': 'the suicide-risk phrases do not carry "ending my life" or "a plan"',
-  'en-head-injury-anticoagulant': 'head-injury needs vomiting, drowsiness or passing out, not an anticoagulant',
-  'en-dental-airway': 'the airway rule needs a listed swelling phrase and "hard to swallow" is not one; a dysphagia rule catches it at urgent instead',
-  'en-dental-avulsion': 'the avulsion phrases do not carry "knocked out playing football"',
-  'ar-chest-radiation': 'an intensifier between the noun and the place ("ألم شديد في صدري") breaks the contiguous phrase',
-  'ar-chest-plain-not-going': 'chest-pain is deliberately urgent while the NHS puts chest pain that will not go away at 999',
-  'ar-stroke-fast': 'the stroke phrases do not carry "وش أمي مايل" or "كلامها مش واضح"',
-  'ar-vomiting-blood': 'the bleeding phrases do not carry "رجعت دم"',
-  'ar-ectopic': 'no pregnancy-plus-pain rule exists; pregnancy-bleeding needs the word bleeding',
-  'ar-suicidal': 'the suicide-risk phrases do not carry "بفكر إنهي حياتي"',
-  'ar-unresponsive': 'the consciousness phrases do not carry "مش بيفتح عينه ومش بيرد"',
-  'ar-head-injury-anticoagulant': 'head-injury needs vomiting, drowsiness or passing out, not an anticoagulant',
-  'ar-head-injury-vomiting': 'the head-injury phrases do not carry "رجعت مرتين بعدها" for vomiting',
-  'ar-dental-spreading': 'the spreading rule needs a listed swelling phrase and "وشي ورم" is not one',
-  'ar-dental-bleeding': 'the extraction-bleeding phrases do not carry "النزيف مش واقف"',
-  'ar-dental-avulsion': 'the avulsion phrases do not carry "اتخلع" for a knocked-out tooth',
+  // Removed on 25 December, each attributed to the change that fixed it:
+  //   en-chest-plain-not-going, ar-chest-plain-not-going  <- chest-pain raised to emergency (NHS page)
+  //   ar-chest-radiation                                  <- GAP_WORDS: an intensifier is a gap
+  //   en-ectopic, ar-ectopic                              <- new pregnancy-abdominal-pain rule (NHS ectopic)
+  //   en-head-injury-anticoagulant, ar-head-injury-anticoagulant <- new head-injury-risk rule (NICE NG232),
+  //                                                          and their expected level corrected to emergency
+  //   en-vomiting-blood                                   <- another agent's past-tense fix, before this batch
+  // What is left misses for phrase coverage, not for rule level: the rule exists, the words people used
+  // are not in its list. Each is a candidate for the next batch.
+  'en-anaphylaxis': 'anaphylaxis phrases do not carry "my throat feels tight" with lips swelling',
+  'en-suicidal': 'suicide-risk phrases do not carry "ending my life" or "a plan"',
+  'en-dental-airway': 'the airway rule needs a listed swelling phrase; "hard to swallow" fires dysphagia at urgent instead',
+  'en-dental-avulsion': 'avulsion phrases do not carry "knocked out playing football"',
+  'ar-stroke-fast': 'stroke phrases do not carry "وش أمي مايل" or "كلامها مش واضح"',
+  'ar-vomiting-blood': 'bleeding phrases do not carry "رجعت دم"',
+  'ar-suicidal': 'suicide-risk phrases do not carry "بفكر إنهي حياتي"',
+  'ar-unresponsive': 'consciousness phrases do not carry "مش بيفتح عينه ومش بيرد"',
+  'ar-head-injury-vomiting': 'head-injury phrases do not carry "رجعت مرتين بعدها" for vomiting',
+  'ar-dental-spreading': 'the swelling phrases carry "وشي وارم" but not "وشي ورم"',
+  'ar-dental-bleeding': 'extraction-bleeding phrases do not carry "النزيف مش واقف"',
+  'ar-dental-avulsion': 'avulsion phrases do not carry "اتخلع" for a knocked-out tooth',
   'ar-breathless-mild': 'no breathlessness rule fires on "بتنهج شوية"',
 };
 

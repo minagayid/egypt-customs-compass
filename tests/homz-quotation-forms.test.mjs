@@ -77,7 +77,9 @@ test('nothing from 0021 or 0022 regressed', () => {
   assert.deepEqual(ids('الدم وقف بعد الخلع'), []);
   assert.equal(level('the bleeding has stopped after the extraction'), 'routine');
   assert.equal(level('من سنة خلعت ضرس وكان الدم مش بيوقف يومها'), 'routine');
-  assert.equal(level('ضرسي بيوجعني وورم في وشي من امبارح'), 'urgent');
+  // Emergency since 25 December: facial swelling with a tooth behind it is the dental swelling
+  // rule, which SDCEP puts in its emergency category.
+  assert.equal(level('ضرسي بيوجعني وورم في وشي من امبارح'), 'emergency');
   assert.equal(level('تورم بينزل من فكي لرقبتي مع سخونية'), 'emergency');
   assert.equal(level('ضرسي اتخلع'), 'emergency');
   assert.equal(level('الغدة في رقبتي وارمة'), 'routine');

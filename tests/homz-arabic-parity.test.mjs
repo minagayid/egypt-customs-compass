@@ -116,8 +116,9 @@ test('a benign cause takes the lip down, an allergy still outranks it', () => {
   // The exception is not a negation by the back door: a sentence naming both still escalates.
   assert.equal(level('swollen lips from a cold sore and an allergy'), 'emergency');
   assert.equal(level('شفايفي وارمة من الهربس ومعايا حساسية'), 'emergency');
-  // And it does not reach the face: a swollen face with a tooth behind it is still urgent.
-  assert.equal(level('ضرسي مكسور ووشي وارم من الخبطة'), 'urgent');
+  // And it does not reach the face: a swollen face with a tooth behind it is the dental swelling
+  // rule, which is an emergency since 25 December (SDCEP: swelling of the face is an emergency).
+  assert.equal(level('ضرسي مكسور ووشي وارم من الخبطة'), 'emergency');
   assert.ok(!ids('ضرسي مكسور ووشي وارم من الخبطة').includes('lip-swelling'));
 });
 

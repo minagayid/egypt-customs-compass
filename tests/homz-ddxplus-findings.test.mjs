@@ -25,7 +25,9 @@ test('a duration is not a finished event', () => {
   assert.equal(level('I have been short of breath for the last month.'), 'urgent');
   assert.equal(level('shortness of breath for the last month'), 'urgent');
   assert.equal(level('I have been short of breath for the past three weeks.'), 'urgent');
-  assert.equal(level('my chest pain has been worse over the last month'), 'urgent');
+  // Emergency since 25 December: the chest-pain rule is an emergency now, and the point of this
+  // case is that the duration does not silence it. Louder, not quieter, so the intent holds.
+  assert.equal(level('my chest pain has been worse over the last month'), 'emergency');
   assert.equal(level('I have had a cough for weeks and I am short of breath'), 'urgent');
 });
 
@@ -129,9 +131,12 @@ test('stridor is an emergency, a wheeze is not', () => {
   assert.equal(level('I have asthma and I wheeze at night'), 'routine');
 });
 
-test('pleuritic pain is urgent, pressing on the chest is not', () => {
-  assert.equal(level('My chest hurts more when I breathe in deeply.'), 'urgent');
-  assert.equal(level('my chest hurts when i take a deep breath'), 'urgent');
+test('pleuritic pain is chest pain, pressing on the chest is not', () => {
+  // Raised to emergency on 25 December with the chest-pain rule. "My chest hurts when I breathe in"
+  // sat one level below the same sentence in Arabic, because the Arabic phrase also reaches the
+  // generic chest-pain rule: the specific description must not answer quieter than the general one.
+  assert.equal(level('My chest hurts more when I breathe in deeply.'), 'emergency');
+  assert.equal(level('my chest hurts when i take a deep breath'), 'emergency');
   assert.equal(level('my chest hurts when I press on it'), 'routine');
   assert.equal(level('my chest muscles are sore after the gym'), 'routine');
 });

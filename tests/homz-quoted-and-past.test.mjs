@@ -55,7 +55,7 @@ test('a symptom the person states themselves still fires, even with advice quote
 test('an attribution of cause does not eat the symptom in front of it', () => {
   // "the dentist said it is from the tooth" attributes a cause. The swelling before it is the
   // person's own statement and must survive the guard.
-  assert.equal(level('my face is swollen, the dentist said it is from the tooth'), 'urgent');
+  assert.equal(level('my face is swollen, the dentist said it is from the tooth'), 'emergency');
   assert.ok(ids('وشي وارم من الضرس، الدكتور قال إنه عادي').includes('dental-swelling-face'));
   assert.ok(['urgent', 'emergency'].includes(level('وشي وارم من الضرس، الدكتور قال إنه عادي')));
 });
@@ -83,7 +83,7 @@ test('nothing closed tonight regressed', () => {
   assert.equal(level('the bleeding has stopped after the extraction'), 'routine');
   assert.equal(level('ضرسي اتخلع والدم مش بيوقف'), 'emergency');
   // and the earlier rules
-  assert.equal(level('ضرسي بيوجعني وورم في وشي من امبارح'), 'urgent');
+  assert.equal(level('ضرسي بيوجعني وورم في وشي من امبارح'), 'emergency');
   assert.equal(level('تورم بينزل من فكي لرقبتي مع سخونية'), 'emergency');
   assert.equal(level('ضرسي اتخلع'), 'emergency');
   assert.equal(level('الغدة في رقبتي وارمة'), 'routine');

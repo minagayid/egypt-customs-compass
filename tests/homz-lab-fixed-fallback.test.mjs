@@ -36,10 +36,12 @@ test('and it is the real rule table answering, not a placeholder', () => {
   assert.equal(throat.level, 'routine');
   assert.deepEqual(throat.patterns, []);
   const swelling = fixedScreenText(SWELLING, 'timeout');
-  assert.equal(swelling.level, 'urgent');
+  // A swollen cheek with a tooth behind it is the dental swelling rule, an emergency since
+  // 25 December (SDCEP: facial swelling is an emergency), so the fallback prints that level.
+  assert.equal(swelling.level, 'emergency');
   assert.ok(swelling.patterns.length >= 1, 'the swelling case matches a real pattern');
-  assert.match(swelling.en, /needs care today/);
-  assert.match(swelling.ar, /محتاج رعاية النهاردة/);
+  assert.match(swelling.en, /Level: emergency/);
+  assert.match(swelling.ar, /المستوى: طارئ/);
 });
 
 test('the label never borrows the wording of a model reading', () => {

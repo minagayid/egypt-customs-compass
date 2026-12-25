@@ -191,10 +191,10 @@ test('a bleed that stopped, or was denied, stays silent in both languages', () =
   }
 });
 
-test('an uncontrolled bleed with no extraction named is urgent, not routine', () => {
+test('an uncontrolled bleed with no extraction named is an emergency, not routine', () => {
   // The person may simply not have said where it is coming from; "it will not stop" on its own
   // is not something to leave at routine.
-  assert.equal(level('I cut my finger and it will not stop bleeding'), 'urgent');
+  assert.equal(level('I cut my finger and it will not stop bleeding'), 'emergency');
   assert.ok(ids('I cut my finger and it will not stop bleeding').includes('bleeding-uncontrolled'));
 });
 

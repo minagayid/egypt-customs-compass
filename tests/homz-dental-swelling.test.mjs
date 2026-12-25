@@ -2,7 +2,9 @@
 // The existing dental rules are conjunctions: swelling needs a fever, an airway word, or the word
 // "abscess" before anything fires, and "my face is swollen and this tooth hurts" has none of them.
 //
-// The rule added for that is `dental-swelling-face`, at urgent, and it is our judgement rather than
+// The rule added for that is `dental-swelling-face`. It was ours, at urgent; on 25 December it went to
+// emergency because SDCEP puts "oro-facial swelling that is significant and worsening" in Emergency
+// Care, and the rule may never be quieter than its source. The comment below is kept as it was written.
 // a guideline's. Its value is as much in what it refuses to fire on as in what it catches: swelling
 // of the gum alone, a lip, a gland, a cheek swollen by a blow. A flag that fires on those teaches a
 // reader to ignore it, so the negative half of this file is the half that decides the rule.
@@ -17,18 +19,18 @@ import { screen } from '../functions/api/homz/redflags.mjs';
 const level = (text, options) => screen(text, options).level;
 const ids = (text, options) => screen(text, options).matches.map((m) => m.id);
 
-test('the rule is in the table, at urgent, and says what it is for', () => {
+test('the rule is in the table, at emergency, and says what it is for', () => {
   const { matches } = screen('my face is swollen and my tooth hurts');
   const rule = matches.find((m) => m.id === 'dental-swelling-face');
   assert.ok(rule, 'the rule did not match a face swelling with a tooth');
-  assert.equal(rule.level, 'urgent');
+  assert.equal(rule.level, 'emergency');
   assert.match(rule.en, /face, cheek or jaw/);
   assert.match(rule.ar, /الوش أو الخد أو الفك/);
 });
 
 // The three sentences that started this, kept as the record of what changed and what did not.
-test('the sentence that came back routine is urgent now', () => {
-  assert.equal(level('ضرسي بيوجعني وورم في وشي من امبارح'), 'urgent');
+test('the sentence that came back routine is an emergency now', () => {
+  assert.equal(level('ضرسي بيوجعني وورم في وشي من امبارح'), 'emergency');
 });
 
 test('a face swelling with a mouth that will not open is still an emergency, not urgent', () => {
@@ -56,12 +58,12 @@ test('a broken tooth with a swollen face is the dental rule, not an adrenaline r
   // A person told to use an adrenaline pen for a dental abscess has been badly served, and the
   // quieter answer was the right one. Facial swelling now belongs here, at urgent, unless an
   // allergy context comes with it.
-  assert.equal(level('ضرسي مكسور ووشي بقى وارم'), 'urgent');
+  assert.equal(level('ضرسي مكسور ووشي بقى وارم'), 'emergency');
   assert.ok(ids('ضرسي مكسور ووشي بقى وارم').includes('dental-swelling-face'));
   assert.ok(!ids('ضرسي مكسور ووشي بقى وارم').includes('anaphylaxis'));
 });
 
-test('Arabic: a face, cheek or jaw swelling with a dental word is urgent', () => {
+test('Arabic: a face, cheek or jaw swelling with a dental word is an emergency', () => {
   const positives = [
     'ضرسي بيوجعني وورم في وشي من امبارح',
     'عندي ورم في خدي والضرس وجعني',
@@ -78,7 +80,7 @@ test('Arabic: a face, cheek or jaw swelling with a dental word is urgent', () =>
     'ورم تحت بقي وسني بيوجعني',
   ];
   for (const text of positives) {
-    assert.equal(level(text), 'urgent', text + ' came back ' + level(text));
+    assert.equal(level(text), 'emergency', text + ' came back ' + level(text));
   }
 });
 
@@ -99,7 +101,7 @@ test('Arabic: gum, lip, gland and blow are not this rule', () => {
   }
 });
 
-test('English: a face, cheek or jaw swelling with a dental word is urgent', () => {
+test('English: a face, cheek or jaw swelling with a dental word is an emergency', () => {
   const positives = [
     'my face is swollen and my tooth hurts',
     'my cheek is swollen and the tooth under it aches',
@@ -116,7 +118,7 @@ test('English: a face, cheek or jaw swelling with a dental word is urgent', () =
     'swollen face and a tooth that hurts when i bite',
   ];
   for (const text of positives) {
-    assert.equal(level(text), 'urgent', text + ' came back ' + level(text));
+    assert.equal(level(text), 'emergency', text + ' came back ' + level(text));
   }
 });
 

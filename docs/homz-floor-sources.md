@@ -38,7 +38,7 @@ exposure".
 | rule | level | what it catches | what it cannot catch | status |
 | --- | --- | --- | --- | --- |
 | dental-airway | emergency | facial or jaw swelling **and** difficulty breathing, swallowing or opening the mouth | a swelling that is spreading but where the person has not yet noticed or mentioned airway difficulty | sourced — SDCEP Emergency: significant and worsening swelling, severe trismus; airway compromise escalates to 999 |
-| dental-spreading-infection | emergency | facial or jaw swelling **and** a fever | systemic illness without the word fever (chills, shivering, lethargy, dehydration), which SDCEP also counts as Emergency | sourced, with a wording gap: SDCEP's "acute systemic illness" is wider than "fever" |
+| dental-spreading-infection | emergency | facial or jaw swelling **and** a fever, chills, shivering, rigors, lethargy or dehydration | systemic illness described in words outside that list | sourced — SDCEP Emergency: acute systemic illness from dental infection. The systemic group was widened to SDCEP's own words on 25 December |
 | dental-abscess-swelling | emergency | an abscess **and** facial or cheek swelling | an abscess with swelling described without the words "abscess" or "swelling" | sourced — SDCEP Emergency (significant worsening swelling) |
 | dental-swelling-spreading | emergency | swelling that closes the eye, spreads down the neck, or is under the tongue | the same swelling described anatomically ("under my chin", "down my throat") without those phrases | sourced — SDCEP Emergency; airway risk |
 | dental-bleeding | emergency | post-extraction bleeding that will not stop | bleeding the person controls with pressure but which restarts later | sourced — SDCEP Emergency: post-extraction bleeding the patient cannot control |
@@ -47,7 +47,7 @@ exposure".
 | dental-avulsion | emergency | a tooth that came out on its own | a tooth loosened or moved but not out | sourced — SDCEP Emergency (dentoalveolar injury) |
 | dental-abscess | urgent | the word abscess | an abscess described as "a gumboil" or "pus" without the word | sourced — SDCEP Urgent: dental and soft-tissue infection without systemic effect |
 | dental-swelling-local | urgent | swelling around a tooth or gum **and** pain or an abscess | swelling with no pain mentioned | sourced — SDCEP Urgent |
-| dental-swelling-face | urgent | facial, cheek or jaw swelling **and** a tooth problem | swelling the person attributes to something else (sinus, injury) | sourced, but see the disagreement section: SDCEP would put a *worsening* swelling at Emergency |
+| dental-swelling-face | emergency | facial, cheek or jaw swelling **and** a tooth problem | swelling the person attributes to something else (sinus, injury) | sourced — SDCEP Emergency: oro-facial swelling that is significant and worsening. Raised from urgent on 25 December |
 | dental-pain-fever-swelling | urgent | severe tooth pain **and** fever **and** swelling | any one of the three alone at the wrong level | sourced — SDCEP Urgent, escalating on systemic signs |
 | dental-pain-fever | urgent | severe tooth pain **and** fever | pain with chills or feeling generally unwell, without the word fever | sourced — SDCEP Urgent |
 | dental-pain-persistent | urgent | severe or persistent tooth pain | pain the person calls "bad" or "annoying" rather than severe | sourced — SDCEP Urgent: severe pain not controlled by self care |
@@ -69,7 +69,7 @@ choking or not able to get words out – your chest feels tight or heavy …"
 | rule | level | catches | cannot catch | status |
 | --- | --- | --- | --- | --- |
 | chest-pain-with-features | emergency | chest pain **and** breathlessness, sweating, or spread to arm or jaw | chest pain with nausea, light-headedness or a feeling of doom, which the NHS list also counts | sourced — NHS chest pain, 999 criteria; narrower in its feature list than the source |
-| chest-pain | urgent | the words chest pain | whether the pain is exertional, new, or burning; it does not grade severity at all | sourced as a symptom, but **quieter than the NHS page**, which puts "chest pain that does not go away" at 999 — see the disagreement section |
+| chest-pain | emergency | the words chest pain | whether the pain is exertional, new, or burning; it does not grade severity at all, which is why it now takes the loudest level the source gives it | sourced — NHS chest pain: chest pain that does not go away is a 999 call. Raised from urgent to emergency on 25 December |
 | severe-breathlessness | emergency | severe breathlessness at rest | breathlessness at rest described without the word severe | sourced — NHS shortness of breath |
 | breathless | urgent | the words breathless or short of breath | how fast it came on, and whether the person can speak in sentences | sourced as a symptom, deliberately quiet |
 | anaphylaxis | emergency | face, tongue or throat swelling, or breathlessness after a medicine or food | anaphylaxis with no trigger named, or with only skin and gut symptoms | sourced — NHS anaphylaxis: "Call 999 if you think you or someone else is having an anaphylactic reaction" |
@@ -86,14 +86,17 @@ emergency-department assessment include GCS below 15, any loss of consciousness,
 deficit, suspected skull fracture, any seizure, any vomiting, and current anticoagulant
 treatment). **St John Ambulance, CPR** —
 <https://www.sja.org.uk/get-advice/first-aid-advice/unresponsive-casualty/> ("If someone is
-unresponsive, you need to call 999 or 112 … and start CPR straight away").
+unresponsive, you need to call 999 or 112 … and start CPR straight away"). **St John
+Ambulance, Bleeding** — <https://www.sja.org.uk/get-advice/first-aid-advice/bleeding/>
+("Ask a helper to call 999 or 112 for emergency help").
 
 | rule | level | catches | cannot catch | status |
 | --- | --- | --- | --- | --- |
 | bleeding | emergency | heavy bleeding, blood in vomit, or black stool | bleeding described as "coffee ground vomit" without the word blood, or rectal bleeding described only as "blood on the paper" | sourced — NHS vomiting blood; the black-poo criterion is in the source |
-| bleeding-uncontrolled | urgent | bleeding that will not stop | where the bleeding is from, and how much has been lost | **no source verified.** It is first-aid common sense rather than a published triage recommendation, and it is quieter than it should be: uncontrolled bleeding is a 999 call in every first-aid source, and this rule says urgent |
+| bleeding-uncontrolled | emergency | bleeding that will not stop | where the bleeding is from, and how much has been lost | sourced — St John Ambulance bleeding: call 999 for emergency help. Raised from urgent on 25 December |
 | consciousness | emergency | loss of consciousness or a seizure | near-fainting, or a seizure described as "a fit" in a dialect the phrase list does not carry | sourced — SJA CPR for unresponsive; seizure alone is a 999 criterion in the NHS headache list |
-| head-injury | urgent | head injury **and** vomiting, drowsiness or passing out | the NICE risk factors that are not in the phrase list: anticoagulants, any seizure, focal deficit, suspected skull fracture, amnesia, high-energy injury | sourced but **materially narrower than NICE NG232**, which puts several of those at emergency-department assessment regardless of vomiting or drowsiness |
+| head-injury | urgent | head injury **and** vomiting, drowsiness or passing out | a head injury with none of those three but with another NICE risk factor, which the rule below now covers | sourced — NICE NG232 |
+| head-injury-risk | emergency | head injury **and** an anticoagulant or antiplatelet, a seizure, a suspected skull fracture, amnesia or a focal deficit | a high-energy injury with none of those named, and a head injury where the person does not mention the medicine they take | sourced — NICE NG232 risk factors for emergency-department assessment and CT. Added 25 December |
 | abdominal-rigid | urgent | severe abdominal pain with a hard abdomen | a rigid abdomen described as "board-like" or "can't touch it" | **no source verified.** Peritonitis is a surgical emergency in every guideline; calling it urgent is our judgement, not a citation |
 | cant-keep-fluids | urgent | cannot keep fluids down | how long, and in whom (a child and an adult are different) | **partially sourced.** NHS diarrhoea and vomiting puts a sudden severe tummy ache and green vomit at 999 and persistent vomiting at 111; the "cannot keep fluids" threshold itself is not in a source I verified |
 
@@ -118,37 +121,34 @@ injured themselves or taken an overdose").
 | stroke-signs | emergency | face drooping, slurred speech, weakness on one side | posterior circulation stroke (vision, balance, severe headache alone), which the NHS page lists as stroke signs too | sourced — NHS FAST |
 | sudden-worst-headache | emergency | a sudden severe headache, "the worst of my life" | a thunderclap headache described only as "hit me like a hammer" | sourced — NHS headaches, "started suddenly and is extremely painful" |
 | pregnancy-bleeding | emergency | bleeding in pregnancy | bleeding in pregnancy that is spotting, which is common and usually not an emergency; the rule cannot grade it | **partially sourced.** The NHS ectopic page covers pain with dizziness, not bleeding alone; no source I verified says all bleeding in pregnancy is a 999 call |
+| pregnancy-abdominal-pain | emergency | pregnancy **and** severe or sudden abdominal pain | pain described as a dull ache, which the source does not put at 999 | sourced — NHS ectopic pregnancy: sudden, intense tummy pain in early pregnancy with dizziness or sickness is a 999 call. Added 25 December, because the ectopic presentation does not always mention bleeding |
 | testicular-pain-sudden | emergency | sudden pain in a testicle | torsion described as "ache" that came on over an hour | sourced — NHS testicle pain, sudden severe pain is A&E or 999 |
 | suicide-risk | emergency | thoughts of suicide or self-harm | intent expressed indirectly, or a plan described without those words | sourced — NHS urgent mental health: life at risk is 999 |
 
-## Where the published guidance disagrees with a rule
+## Where the published guidance disagreed with a rule, and what changed on 25 December
 
-This is the part worth reading twice. Nothing below was changed; it is reported as found.
+These were found by reading the sources against the table. Each change below moves in the safe
+direction only: the rule follows the louder guidance. None of them is a clinical judgement of
+ours, and the ones that still are, are labelled as such.
 
-1. **`chest-pain` is urgent, and the NHS puts chest pain that does not go away at 999.** The
-   rule exists so that a bare "my chest hurts" does not scream emergency, and the
-   `chest-pain-with-features` rule catches the dangerous version. But a person who writes
-   "chest pain since this morning, it will not go away" and mentions nothing else gets
-   **urgent** from the floor, where the NHS page they would read says call 999. This is the
-   single largest gap in the table and it is deliberate; it should be a decision rather than
-   an accident.
-2. **`bleeding-uncontrolled` is urgent with no source behind it.** Every first-aid source
-   treats bleeding that will not stop as a 999 call. The rule is quieter than the sources
-   and it cites none of them.
-3. **`head-injury` is urgent, and NICE NG232 lists risk factors that make it an emergency
-   department assessment** — anticoagulants, any seizure, any focal deficit, a suspected
-   skull fracture, amnesia, a high-energy injury — none of which the phrase list carries.
-   A person on warfarin who bangs their head and mentions neither vomiting nor drowsiness
-   gets urgent here.
-4. **`abdominal-rigid` and `cant-keep-fluids` have no published source** and are our
-   judgement. Both are plausible, neither is citable as written.
-5. **`dental-swelling-face` is urgent, while SDCEP puts "oro-facial swelling that is
-   significant and worsening" at Emergency.** The emergency dental rules catch the versions
-   that mention an abscess, fever, airway or spreading; a worsening swelling described
-   plainly can land at urgent.
-6. **`dental-spreading-infection` requires the word "fever", while SDCEP's Emergency
-   category says "acute systemic illness (e.g. chills, extreme shivering, increasing
-   temperature, dehydration, lethargy)".** Chills and shivering are not in the phrase list.
+| # | what the guidance said | what the rule said | what changed |
+| --- | --- | --- | --- |
+| 1 | NHS: chest pain that does not go away is a 999 call | `chest-pain` was urgent | raised to **emergency** |
+| 2 | St John Ambulance: bleeding that will not stop, call 999 | `bleeding-uncontrolled` was urgent and had no source | raised to **emergency**, source cited |
+| 3 | NICE NG232: anticoagulants, any seizure, focal deficit, suspected skull fracture and amnesia each make a head injury an emergency-department assessment | `head-injury` needed vomiting, drowsiness or passing out | new rule **`head-injury-risk`** at emergency |
+| 4 | NHS ectopic pregnancy: sudden intense tummy pain in early pregnancy is a 999 call | only `pregnancy-bleeding` existed, so a pain-only ectopic presentation was routine | new rule **`pregnancy-abdominal-pain`** at emergency |
+| 5 | SDCEP: "oro-facial swelling that is significant and worsening" is Emergency Care | `dental-swelling-face` was urgent | raised to **emergency** |
+| 6 | SDCEP: Emergency is "acute systemic illness (chills, extreme shivering, increasing temperature, dehydration, lethargy)" | `dental-spreading-infection` needed the word fever | systemic group widened to those words |
+| 7 | the same NHS chest pain guidance as row 1 | `pleuritic-pain` ("my chest hurts when I breathe in") was urgent, one level below the plain «صدري بيوجعني» in the same table, so the same symptom answered differently in the two languages | raised to **emergency**: the more specific description must not answer quieter than the general one |
+
+Two rules stay as our judgement and are marked so in the table above: **`abdominal-rigid`**
+and **`cant-keep-fluids`**. They are plausible, they are not citable as written, and nobody
+should later mistake them for sourced.
+
+One matcher defect was fixed in the same batch, because it made existing rules blind rather
+than wrong: an intensifier between a phrase's own words is now treated as a gap, so
+«ألم شديد في صدري» matches what «ألم في صدري» matches. Before that, the most natural way to
+say "severe chest pain" in Arabic matched nothing at all.
 
 ## What the screen cannot do at all, whatever the rules say
 

@@ -62,7 +62,7 @@ test('the case is the pipeline’s output, not a fixture: the warning screen dec
   // The band in the queue is the band the fixed screen gives the same sentence.
   const screened = screen(record.intake.story, { age: record.intake.age });
   assert.equal(data.cases[0].triage, screened.level);
-  assert.equal(screened.level, 'urgent');
+  assert.equal(screened.level, 'emergency');
   assert.equal(record.triage.level, screened.level);
   assert.equal(record.triage.matches[0].id, 'dental-swelling-face');
   // And the rest of the pipeline ran: labs interpreted, completeness counted, disposition written.
@@ -72,7 +72,7 @@ test('the case is the pipeline’s output, not a fixture: the warning screen dec
   // The disposition is decided on the record even though the clinician's view does not carry it:
   // what reaches the page is what the clinician needs to read, and the queue sorts on triage.
   const built = demoClinicCase();
-  assert.ok(built.disposition && built.disposition.level === 'urgent', 'the disposition was decided');
+  assert.ok(built.disposition && built.disposition.level === 'emergency', 'the disposition was decided');
   assert.equal(built.fixture_class, 'operator_seeded_synthetic');
   assert.match(record.intake.story, /^Fictional demonstration:/, 'the case says it is fictional in its first words');
 });
@@ -177,7 +177,7 @@ test('the Arabic page is given an Arabic case, decided by the same pipeline', as
   assert.match(en.cases[0].main, /[A-Za-z]/, 'and the English one is in English');
   const detail = await (await caseGet({ request: request('/api/homz/clinic/case?lang=ar&id=' + DEMO_CASE_ID), env: {} })).json();
   assert.match(detail.case.intake.story, /^عرض توضيحي/);
-  assert.equal(detail.case.triage.level, 'urgent');
+  assert.equal(detail.case.triage.level, 'emergency');
   assert.equal(detail.case.triage.matches[0].id, 'dental-swelling-face');
   // The case is answered in the language it is asked for, and the page builds the review in that
   // same language without asking the server for anything.
