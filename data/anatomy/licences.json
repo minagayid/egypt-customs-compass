@@ -13,8 +13,12 @@
    "attribution_required": true,
    "share_alike": false,
    "attribution_string": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
-   "evidence": "The LSDB licence page (last updated 2025-02-27) states the database is licensed under Creative Commons Attribution 4.0 International and gives the attribution string above. The older BodyParts3D information page still describes site content, including Anatomography renders, as CC BY-SA 2.1 Japan. Reading used here: the downloaded mesh data and parts lists are CC BY 4.0; nothing in this library is taken from the old site's renders.",
-   "retrieved": "2026-12-19"
+   "evidence": "Settled at the primary source on 2026-12-25. The licensor's licence page (dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html, last updated 2025-02-27) specifies Creative Commons Attribution 4.0 International, names the attribution string above, and grants access, redistribution and the creation and distribution of derivative works on one condition: attribution. The licensor's own notice of 2026-11-26 (update_histories/180, repeated on the archive home page) states that the download data were updated to CC BY 4.0 and that the CC BY-SA 2.1 Japan text still found in some OBJ headers is superseded. The 4.0 files this library ships carry no BY-SA line; their header points at lic.html. Third-party copies, mirrors and the Anatomography renders of the old site carry the older terms and are not used here.",
+   "retrieved": "2026-12-19",
+   "notice_url": "https://dbarchive.biosciencedbc.jp/update_histories/180",
+   "notice_date": "2026-11-26",
+   "notice_text": "The BodyParts3D download data provided through this system have been updated to CC BY 4.0 (Creative Commons Attribution 4.0 International). Although some OBJ files still contain header comments stating CC BY-SA 2.1 Japan, the currently effective license is CC BY 4.0.",
+   "terms_for_builders": "Attribution only. A user may copy, remesh, decimate, fit and sell work built on these meshes, including this library's decimated meshes and their derivatives, provided the attribution string travels with the geometry. No derivative inherits a share-alike obligation."
   },
   "dental-v0.5.1": {
    "title": "dental-anatomy-library v0.5.1 (26 tooth types, jaw bone references, landmarks, planes, viewer)",

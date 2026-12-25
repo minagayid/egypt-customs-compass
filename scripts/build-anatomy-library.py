@@ -39,6 +39,14 @@ ATTRIBUTION = ('BodyParts3D, © The Database Center for Life Science licensed un
                'part of the BodyParts3D release.')
 DENTAL_ATTRIBUTION = ('Dental parameters from dental-anatomy-library v0.5.1, with per-source '
                       'attribution in dental-anatomy-library-v0.5.1/manifest.sources.json.')
+# What a reader may do with the meshes, settled at the licensor's own notice rather than at the
+# CC BY-SA 2.1 Japan line that older BodyParts3D files still carry in their headers.
+LICENCE_TERMS = ('Attribution only, no share-alike. BodyParts3D download data are CC BY 4.0: the '
+                 'licensor\'s notice of 26 November 2026 (dbarchive.biosciencedbc.jp/'
+                 'update_histories/180) says the CC BY-SA 2.1 Japan text still found in some OBJ '
+                 'headers is superseded. Redistribution, remeshing, decimation and commercial use '
+                 'are permitted with the attribution string; no derivative of these meshes '
+                 'inherits a share-alike obligation.')
 
 REGION_ORDER = ('Skull', 'Spine', 'Thorax', 'Abdomen', 'Shoulder girdle', 'Upper limb', 'Pelvis',
                 'Lower limb', 'Neck', 'Muscles', 'Dentition', 'Surface')
@@ -417,6 +425,7 @@ def make_library(root):
         'version': LIBRARY_VERSION,
         'generated': index.get('generated'),
         'attribution': ATTRIBUTION,
+        'licence_terms': LICENCE_TERMS,
         'dental_attribution': DENTAL_ATTRIBUTION,
         'counts': counts,
         'regions': regions,
@@ -504,6 +513,7 @@ def make_library(root):
         'generated': index.get('generated'),
         'counts': counts,
         'attribution': ATTRIBUTION,
+        'licence_terms': LICENCE_TERMS,
     }, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
 
     return out

@@ -15,12 +15,26 @@
 - **Attribution string required by the licensor**: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 - **Structures in this library from it**: all 256 bones and cartilages, and the
   28 tooth meshes (the teeth are the same dataset, reused from the dental library's conversion).
-- **One licence question, answered**: the older BodyParts3D information page still describes
-  site content, including Anatomography renders, as CC BY-SA 2.1 Japan. The LSDB licence page
-  and the archive README (both updated 2025) state CC BY 4.0 for the database itself. This
-  library uses only the downloaded data, not any render from the old site, so CC BY 4.0
-  applies and nothing here is share-alike. Anyone who takes a picture from the Anatomography
-  site instead inherits the share-alike terms; do not mix the two.
+- **Licence question, settled at the primary source (25 December 2026)**: the licensor's own
+  notice, "Important Notice on BodyParts3D License Information" (LSDB Archive, created
+  2026-11-26, https://dbarchive.biosciencedbc.jp/update_histories/180, and repeated on the
+  archive home page) says: *"The BodyParts3D download data provided through this system have
+  been updated to CC BY 4.0 (Creative Commons Attribution 4.0 International). Although some
+  OBJ files still contain header comments stating CC BY-SA 2.1 Japan, the currently effective
+  license is CC BY 4.0."* The licence page itself (lic.html, last updated 2025-02-27)
+  specifies CC BY 4.0 and grants access, redistribution and the creation and distribution of
+  derivative works on one condition, attribution.
+- **So: CC BY 4.0, attribution only, no share-alike.** The CC BY-SA 2.1 Japan wording survives
+  in older BodyParts3D release files, in third-party copies and mirrors, and in the
+  Anatomography renders on the old site; for this data it is superseded, and the licensor says
+  so itself. The 4.0 files this library ships carry no BY-SA line: their header points at
+  lic.html.
+- **What that means for someone building on these meshes**: they may copy, remesh, decimate,
+  fit and sell work built on them, including the decimated meshes in this library and their own
+  derivatives of them, as long as the attribution sentence travels with the geometry. They do
+  not inherit a share-alike obligation, and neither do our derivatives. Anyone who instead
+  takes an Anatomography render or an old 3.0-era file inherits the old terms; do not mix the
+  two.
 
 ### dental-anatomy-library v0.5.1 — `dental-v0.5.1`
 - **What it is**: 26 tooth types with morphology, root and canal counts, millimetre

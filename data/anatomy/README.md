@@ -59,6 +59,16 @@ licensor asks for is carried on every page that shows the geometry:
 
 > BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 
+The coccyx is the one bone from elsewhere: Coccyx by Oregon State University | Ecampus,
+CC BY 4.0, a model whose page states no imaging provenance.
+
+**Licence terms, settled at the primary source.** The licensor's own notice (LSDB Archive,
+2026-11-26, `https://dbarchive.biosciencedbc.jp/update_histories/180`) states that the
+BodyParts3D download data are CC BY 4.0 and that *"some OBJ files still contain header
+comments stating CC BY-SA 2.1 Japan, [but] the currently effective license is CC BY 4.0."*
+So the terms are **attribution only, no share-alike**: you may build, remesh, decimate and
+sell on these meshes, ours included, provided the sentence above travels with them. Nothing
+in the library is share-alike, so no derivative inherits one.
+
 Dental parameters: dental-anatomy-library v0.5.1, mixed by record, each value with
-its own source and licence in `docs/` and in the tooth-type records. Nothing in the
-library is share-alike, so no derivative inherits one.
+its own source and licence in `docs/` and in the tooth-type records.
