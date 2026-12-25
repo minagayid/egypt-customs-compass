@@ -41,3 +41,13 @@ before it removes the case. The earlier version walked the record's own image li
 left every photograph behind whenever the record could not be read: the one case where a
 person believes their photographs are gone and they are not. Tested in
 `tests/homz-delete-case.test.mjs`, including the missing-record path.
+
+## The case store is right for the pilot and wrong for many clinics
+
+Case records live in KV, which lists by prefix and answers no questions: "cases for clinic X
+assigned to doctor Y" is a scan or a hand-maintained index, and the index is where the bugs will
+be - in access control, the one place they must not be. The practical ceiling is a few hundred
+cases across a few clinics. The access rule itself (`lib/atlas-production/homz-case-access.mjs`)
+is a pure function and survives a move to D1 untouched; the key layout and list helpers do not.
+Moving the store is a project, not a patch, and it starts after the first clinic uses the model,
+not before. Full note: `docs/engineering/homz-case-store-limits.md`.
