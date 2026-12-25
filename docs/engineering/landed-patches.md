@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| b58ddbb | auth | 6c9bf05a | atlas-role-guard-pin-6c9bf05a.patch | homz: a plain member with a case grant is pinned out of the four routes before they move |
+| be3750f | homz | de22f0b18d6b | 0057-v3-220957e2.patch | homz: the case routes move onto the resolver, and the fail-open goes with them |
+| f24a5fc | auth | 6c9bf05a | atlas-role-guard-pin-6c9bf05a.patch | homz: a plain member with a case grant is pinned out of the four routes before they move |
 | a283426 | procad | 41d79302 | procad-p10-recut.patch-1b27567a.gz | procad: a section that cannot close is withheld in the file, not only on the page |
 | a9f061a | anatomy | 6f3f4a7 | anatomy-fallback-1718bf12.patch | anatomy: the page says what to do when WebGL is not there, and the licence reads the same twice |
 | a9f061a | anatomy | f99ea6e | anatomy-licence-spelling-50724993.patch | anatomy: the page says what to do when WebGL is not there, and the licence reads the same twice |
