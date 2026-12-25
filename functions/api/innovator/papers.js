@@ -7,7 +7,7 @@
  */
 
 import { searchUspto } from '../../_lib/innovator-uspto.mjs';
-import { searchPapers, validatePaperSearch } from '../../_lib/innovator-papers.mjs';
+import { searchPapers, validatePaperSearch, normalizeDoi } from '../../_lib/innovator-papers.mjs';
 
 import { readBody } from '../../_lib/read-body.mjs';
 const MAX_BODY = 1024;
@@ -23,6 +23,21 @@ export const onRequestPost = async ({ request, env }) => {
   }
   const read = await readBody(request, MAX_BODY);
   if (read && read.tooLarge) return response({ error: 'request_too_long' }, 413);
+  /* A DOI is an identifier, not a phrase. The keyword rule below refuses anything
+     without a short search word in it, and a DOI is digits and punctuation, so the
+     number was refused before any lookup could run and the page blamed the sources
+     for not answering. A DOI is answered here, before that rule, and the rule stays
+     exactly as it is for everything else. */
+  const doi = normalizeDoi(read && read.body ? read.body.query : '');
+  if (doi) {
+    /* Answered here, before the keyword rule, because a DOI is digits and
+       punctuation and that rule wants a short search word. Patents are not part of
+       a DOI lookup, and saying so is the honest block rather than an empty one. */
+    const answer = await searchPapers(
+      { query: doi, doi, from: '', to: '', page: 1, perPage: 10, sort: 'rel', type: '', mode: 'all' },
+      fetch, { patents: { status: 'skipped', rows: [], reason: 'doi_lookup' } });
+    return response(answer);
+  }
   const params = read ? validatePaperSearch(read.body) : null;
   if (!params) {
     return response({

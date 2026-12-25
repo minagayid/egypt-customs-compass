@@ -57,7 +57,13 @@ const dateString = (year, month, day) => {
 };
 
 export function normalizeDoi(value) {
-  const x = typeof value === 'string' ? value.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').toLowerCase() : '';
+  let x = typeof value === 'string' ? value.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').toLowerCase() : '';
+  /* A DOI that arrives percent-encoded ("10.1016%2Fj.buildenv...") is still the
+     same DOI; left encoded it fails the test below and the number is searched as
+     if it were words. */
+  if (/%[0-9a-f]{2}/i.test(x)) {
+    try { x = decodeURIComponent(x); } catch { /* leave it as it came */ }
+  }
   return /^10\.\d{4,9}\/[!-~]+$/.test(x) && x.length <= 230 ? x : '';
 }
 
@@ -70,7 +76,11 @@ export function validatePaperSearch(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const allowed = ['query', 'from', 'to', 'page', 'perPage', 'sort', 'type', 'mode'];
   if (Object.keys(body).some((k) => !allowed.includes(k))) return null;
-  const query = normalizeKeywords(body.query);
+  /* A DOI is an identifier, not a phrase. Through the keyword path the slashes
+     and the dotted parts were split into words, the registers were asked for
+     those words, and a number they can serve by name came back empty. */
+  const doi = normalizeDoi(body.query);
+  const query = doi || normalizeKeywords(body.query);
   if (!query) return null;
   const range = normalizeRange(body.from, body.to);
   if (!range) return null;
@@ -86,7 +96,7 @@ export function validatePaperSearch(body) {
      and nothing else. It is part of the search now. */
   const mode = body.mode == null || body.mode === '' ? 'all' : String(body.mode);
   if (!['all', 'title'].includes(mode)) return null;
-  return { query, from: range.from, to: range.to, page, perPage, sort, type, mode };
+  return { query, doi, from: range.from, to: range.to, page, perPage, sort, type, mode };
 }
 
 export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
@@ -511,6 +521,29 @@ async function crossrefPage(params, fetcher) {
   return { rows: message.items.map(crossrefRow).filter(Boolean), total: Number(message['total-results']) };
 }
 
+/* A DOI is fetched by its name, not searched for. Crossref serves /works/{doi}
+   and DataCite serves /dois/{doi}; asking either for the number as a query string
+   is how a DOI that exists came back as no records at all. */
+async function crossrefDoi(doi, fetcher) {
+  const url = `https://api.crossref.org/works/${doi.split('/').map(encodeURIComponent).join('/')}`;
+  const data = await fetchJson(fetcher, url);
+  const item = data?.message;
+  if (!item || !item.DOI) throw upstreamError('not_found');
+  const row = crossrefRow(item);
+  if (!row) throw upstreamError('not_found');
+  return { rows: [row], total: 1 };
+}
+
+async function dataCiteDoi(doi, fetcher) {
+  const url = `https://api.datacite.org/dois/${doi.split('/').map(encodeURIComponent).join('/')}`;
+  const data = await fetchJson(fetcher, url);
+  const item = data?.data?.attributes ? { ...data.data.attributes, doi: data.data.id || data.data.attributes.doi } : null;
+  if (!item) throw upstreamError('not_found');
+  const row = dataCiteRow(item);
+  if (!row) throw upstreamError('not_found');
+  return { rows: [row], total: 1 };
+}
+
 async function openAlexPage(params, fetcher) {
   /* The contact address comes from the deployment when it sets one, so it can be
      changed without a code change; the constant is only the fallback. It does not
@@ -866,6 +899,44 @@ export function patentsBlock(result) {
 
 export async function searchPapers(params, fetcher = fetch, options = {}) {
   const started = Date.now();
+  if (params && params.doi) {
+    /* Two registers hold DOIs, and the answer says which of them knew this one.
+       When neither does, the answer is that the number is not in the registers read
+       here - not that the registers failed to answer, which is a different thing. */
+    const [cr, dc] = await Promise.all([
+      runSource('crossref', 'Crossref', () => crossrefDoi(params.doi, fetcher)),
+      runSource('datacite', 'DataCite', () => dataCiteDoi(params.doi, fetcher)),
+    ]);
+    const seen = new Set();
+    const rows = [...cr.rows, ...dc.rows].filter((row) => {
+      if (!row || seen.has(row.id)) return false;
+      seen.add(row.id);
+      return true;
+    });
+    const answered = [cr.source, dc.source].some((x) => x.status === 'ok');
+    return {
+      query: params.query,
+      doi: params.doi,
+      notFound: rows.length === 0,
+      registers: answered,
+      from: params.from,
+      to: params.to,
+      page: 1,
+      perPage: params.perPage,
+      rows,
+      duplicates: 0,
+      futureDropped: 0,
+      dateDropped: 0,
+      noDateDropped: 0,
+      impreciseDateDropped: 0,
+      conflictingDateDropped: 0,
+      titleDropped: 0,
+      relevanceDropped: 0,
+      hasMore: false,
+      sources: [cr.source, dc.source],
+      patents: patentsBlock(options.patents),
+    };
+  }
   const totalMs = Number.isFinite(options.totalBudgetMs) && options.totalBudgetMs > 0
     ? options.totalBudgetMs : TOTAL_SEARCH_MS;
   const ownBudget = Number.isFinite(options.fallbackBudgetMs) && options.fallbackBudgetMs > 0
