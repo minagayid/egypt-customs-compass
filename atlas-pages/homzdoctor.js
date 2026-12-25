@@ -41,6 +41,39 @@
     'zh-hans': '病例以英文呈现；病例服务使用英文和阿拉伯文。',
   };
   const inEnglish = IN_ENGLISH[lang] || '';
+  /* ------------------------------------------------------- the emergency help line */
+  // A case the fixed screen flags as an emergency has to tell the person to get help, in
+  // the language this page is in. It prints no phone number: the page does not know the
+  // country, and a wrong number is worse than none. So it says "your local number" and
+  // covers the reader who does not know it by telling them to ask someone nearby.
+  const EMERGENCY_HELP = {
+    en: { head: 'Get emergency help now',
+          body: 'Call your local emergency number, or go to the nearest emergency department. If you do not know the number, ask someone nearby to call it for you. Do not wait for a reply on this page.' },
+    ar: { head: 'اطلب مساعدة طوارئ دلوقتي',
+          body: 'اتصل برقم الطوارئ في بلدك، أو روح أقرب قسم طوارئ. لو مش عارف الرقم، اطلب من حد جنبك يتصل بيه. ما تستناش رد على الصفحة دي.' },
+    fr: { head: "Demandez de l'aide d'urgence maintenant",
+          body: "Appelez le numéro d'urgence de votre pays, ou rendez-vous aux urgences les plus proches. Si vous ne connaissez pas le numéro, demandez à quelqu'un près de vous de l'appeler. N'attendez pas de réponse sur cette page." },
+    es: { head: 'Busque ayuda de urgencia ahora',
+          body: 'Llame al número de emergencias de su país o vaya a la sala de urgencias más cercana. Si no conoce el número, pida a alguien cerca de usted que llame. No espere una respuesta en esta página.' },
+    de: { head: 'Holen Sie jetzt Notfallhilfe',
+          body: 'Rufen Sie die Notrufnummer Ihres Landes an oder gehen Sie in die nächste Notaufnahme. Wenn Sie die Nummer nicht kennen, bitten Sie jemanden in Ihrer Nähe, sie anzurufen. Warten Sie nicht auf eine Antwort auf dieser Seite.' },
+    ru: { head: 'Вызовите скорую помощь сейчас',
+          body: 'Позвоните по номеру экстренных служб вашей страны или обратитесь в ближайшее отделение неотложной помощи. Если вы не знаете номер, попросите кого-нибудь рядом позвонить. Не ждите ответа на этой странице.' },
+    hi: { head: 'अभी आपातकालीन मदद लें',
+          body: 'अपने देश का आपातकालीन नंबर मिलाएँ, या नज़दीकी आपातकालीन विभाग जाएँ। अगर नंबर नहीं पता, तो पास किसी से वह नंबर मिलाने को कहें। इस पेज पर जवाब का इंतज़ार न करें।' },
+    'zh-hans': { head: '请立即寻求急救',
+          body: '拨打您所在地区的急救电话，或前往最近的急诊科。如果您不知道号码，请身边的人帮忙拨打。不要等待本页面的回复。' },
+  };
+  const emergencyHelp = function (langCode, record) {
+    const level = (record && ((record.triage && record.triage.level)
+      || (record.disposition && record.disposition.level))) || '';
+    if (level !== 'emergency') return '';
+    const help = EMERGENCY_HELP[langCode] || EMERGENCY_HELP.en;
+    return '<div class="hd-emergency" data-level="emergency" data-emergency-help="1">'
+      + '<p class="hd-emergency-head">' + help.head + '</p><p>' + help.body + '</p></div>';
+  };
+  /* end emergency help */
+
   const say = function (text, bad) {
     status.textContent = text || '';
     status.dataset.bad = bad ? '1' : '';
@@ -141,7 +174,7 @@
       // A demonstration case has no id and no token, so the clinical check cannot run
       // on it; the card says that instead of offering a button that cannot.
       const line = inEnglish ? '<p class="sub" data-homz-language-note>' + inEnglish + '</p>' : '';
-      out.innerHTML = line + renderCase(data.case, {
+      out.innerHTML = emergencyHelp(lang, data.case) + line + renderCase(data.case, {
         patient: true,
         canAssess: Boolean(data.id && data.token),
         aiConfigured: false,
