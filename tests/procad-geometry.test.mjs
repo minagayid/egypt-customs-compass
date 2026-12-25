@@ -7,8 +7,16 @@ import { readFileSync } from 'node:fs';
 /* procad.js is a module now - it imports the OBJ reader - and this harness evaluates it as a
    plain script so its functions can be called without a browser. Only the import lines are
    removed for that: every function this test calls is unchanged by it. */
+/* The page exports nothing, and it should not: atlas-pages is linted as a browser page, where
+   `module` does not exist, and adding an export to the page to satisfy a test harness is the
+   harness deciding the shape of the thing it tests. The harness appends the export it needs to
+   the text it evaluates, so the shipped file stays a page. It also drops the module import for
+   the same reason - the functions under test do not touch the OBJ reader. */
+const SHIM = '\nif (typeof module === "object" && module.exports) { module.exports = {'
+  + ' measureMesh: measureMesh, contourSection: contourSection, integrityOf: integrityOf,'
+  + ' triComponents: triComponents }; }\n';
 const src = readFileSync(new URL('../atlas-pages/procad.js', import.meta.url), 'utf8')
-  .replace(/^import .*$/gm, '');
+  .replace(/^import .*$/gm, '') + SHIM;
 const mod = { exports: {} };
 new Function('module', 'exports', src)(mod, mod.exports);
 const { measureMesh, contourSection, integrityOf } = mod.exports;

@@ -1072,8 +1072,3 @@ import {readOBJ} from './mesh-obj.js';
     input.value = '';
   });
 })();
-
-/* The tests drive the same functions the page runs. */
-if (typeof module === 'object' && module.exports) {
-  module.exports = { measureMesh: measureMesh, contourSection: contourSection, integrityOf: integrityOf, triComponents: triComponents };
-}
