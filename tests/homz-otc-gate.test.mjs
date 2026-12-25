@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { OTC_ENTRIES, OTC_SOURCE, otcStatus } from '../lib/homz/otc-eg.mjs';
-import { applyOtcGate, otcWithheldNote } from '../functions/api/homz/assess.js';
+import { applyOtcGate, otcWithheldNote, otcAnswersNote } from '../functions/api/homz/assess.js';
 
 test('the list says what it is and that it is partial', () => {
   assert.equal(OTC_SOURCE.authority, 'Egyptian Drug Authority (EDA)');
@@ -47,16 +47,24 @@ test('a medicine a pharmacist keeps behind the counter is withheld, not counted 
   assert.equal(OTC_ENTRIES.length, 0);
 });
 
-test('an entry that does say over the counter is the only thing that releases a medicine', async () => {
+test('a verified medicine needs the two answers, and then it comes out without a clinician', async () => {
   const { OTC_ENTRIES } = await import('../lib/homz/otc-eg.mjs');
   const entry = { generic: 'paracetamol', brand: ['Panadol'], basis: 'otc', source: 'test', read_at: '2026-12-25' };
   OTC_ENTRIES.push(entry);
   try {
     assert.equal(otcStatus('panadol').status, 'otc');
-    const gated = applyOtcGate('otc', { name: 'Panadol', dose: '500 mg' });
-    assert.equal(gated.recommendation, 'otc');
-    assert.equal(gated.otc.name, 'Panadol');
-    assert.equal(gated.withheld, null);
+    // Nothing known yet: the page asks, and the case is NOT a review case.
+    const asked = applyOtcGate('otc', { name: 'Panadol', dose: '500 mg' });
+    assert.equal(asked.recommendation, 'otc', 'a verified medicine must not be turned into a review case');
+    assert.equal(asked.otc, null);
+    assert.equal(asked.withheld, 'needs_answers');
+    assert.deepEqual(asked.questions, ['allergies', 'medicines']);
+    // Both known: the medicine comes out, with no clinician anywhere in the call.
+    const shown = applyOtcGate('otc', { name: 'Panadol', dose: '500 mg' }, { allergies: true, medicines: true });
+    assert.equal(shown.recommendation, 'otc');
+    assert.equal(shown.otc.name, 'Panadol');
+    assert.equal(shown.withheld, null);
+    assert.deepEqual(shown.questions, []);
   } finally {
     OTC_ENTRIES.pop();
   }
@@ -124,6 +132,55 @@ test('the withhold card is whole in one language, not half of each', async () =>
   for (const text of [arText, enText]) {
     assert.equal(/\d+\s*(mg|ملجم|جم)/i.test(text), false, 'a dose reached the withhold card: ' + text);
   }
+});
+
+test('the questions card asks, in both languages, and shows no medicine and no dose', async () => {
+  const rec = (lang) => ({
+    id: 'x', status: 'done', intake: { allergies: '', meds: [] },
+    assessment: {
+      severity_class: 'routine', status: 'model',
+      summary: lang === 'ar' ? 'التهاب حلق بسيط.' : 'A mild sore throat.',
+      narrowed: {
+        recommendation: 'otc', otc: null, otc_withheld: 'needs_answers', otc_questions: ['allergies', 'medicines'],
+        differential: [{ condition: lang === 'ar' ? 'التهاب حلق فيروسي' : 'Viral pharyngitis', why: 'x', dangerous: false }],
+        note_for_clinician: otcAnswersNote(lang === 'ar'),
+      },
+    },
+  });
+  const read = async (lang) => {
+    globalThis.document = { documentElement: { lang } };
+    const { assessmentCard } = await import('../atlas-homz/homzdoctor/render.js?' + lang + 'q');
+    return assessmentCard(rec(lang));
+  };
+  const en = await read('en');
+  const ar = await read('ar');
+  for (const [html, lang] of [[en, 'en'], [ar, 'ar']]) {
+    assert.match(html, /data-otc-questions="allergies,medicines"/, lang + ' does not carry the questions');
+    assert.match(html, /href="#hd-allergy"/, lang + ' does not link the allergies field');
+    assert.match(html, /href="#hd-meds"/, lang + ' does not link the medicines field');
+    assert.equal(/data-otc-withheld/.test(html), false, lang + ' still renders the withhold sentence');
+    assert.equal(/\d+\s*(mg|ملجم)/i.test(html), false, lang + ' carries a dose');
+  }
+  assert.match(en, /One medicine is ready to show/);
+  assert.match(ar, /في دوا جاهز يظهر/);
+});
+
+test('a verified medicine with both answers is printed, with no clinician in the record', async () => {
+  globalThis.document = { documentElement: { lang: 'en' } };
+  const { assessmentCard } = await import('../atlas-homz/homzdoctor/render.js?shown');
+  const html = assessmentCard({
+    id: 'x', status: 'done', intake: { allergies: 'none known', meds: ['metformin'] },
+    assessment: {
+      severity_class: 'routine', status: 'model', summary: 'A mild sore throat.',
+      narrowed: {
+        recommendation: 'otc', otc: { name: 'Panadol', dose: '500 mg', why: 'pain', safety: [] }, otc_withheld: null,
+        differential: [{ condition: 'Viral pharyngitis', why: 'x', dangerous: false }],
+      },
+    },
+  });
+  assert.match(html, /Panadol/);
+  assert.match(html, /500 mg/);
+  assert.equal(/data-otc-questions/.test(html), false);
 });
 
 test('the page says the true sentence, not the allergies one', async () => {

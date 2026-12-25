@@ -98,12 +98,26 @@ export function withholdPrescription(screened, stillDangerous, clinicianOpened) 
  * When the medicine cannot be verified the whole self-care block is dropped rather than printed with
  * a warning under it, and the case goes to a reviewing doctor with the reason kept in words.
  */
-export function applyOtcGate(recommendation, otc) {
-  if (recommendation !== 'otc') return { recommendation, otc, withheld: null, verified: null };
+export function applyOtcGate(recommendation, otc, known = {}) {
+  if (recommendation !== 'otc') return { recommendation, otc, withheld: null, verified: null, questions: [] };
   const name = otc && otc.name ? otc.name : '';
   const status = otcStatus(name);
-  if (status.status === 'otc') return { recommendation, otc, withheld: null, verified: status.entry };
-  return { recommendation: 'prescription', otc: null, withheld: 'otc_not_verified', verified: null };
+  if (status.status !== 'otc') {
+    // Not verified: withheld, and the case is a review case. Unchanged by the rule below.
+    return { recommendation: 'prescription', otc: null, withheld: 'otc_not_verified', verified: null, questions: [] };
+  }
+  // Verified over the counter: no clinician in the loop. A doctor gate on a paracetamol would make
+  // "over the counter comes out straight away" mean nothing.
+  //
+  // What is still missing is not a permission, it is knowledge the person has and the tool does
+  // not: their allergies and what they already take. Those two are asked for, not queued for
+  // review - asking the person is the right gate for an over-the-counter medicine, and a queue is
+  // not.
+  const questions = [];
+  if (!known.allergies) questions.push('allergies');
+  if (!known.medicines) questions.push('medicines');
+  if (questions.length) return { recommendation, otc: null, withheld: 'needs_answers', verified: status.entry, questions };
+  return { recommendation, otc, withheld: null, verified: status.entry, questions: [] };
 }
 
 /**
@@ -114,6 +128,12 @@ export function applyOtcGate(recommendation, otc) {
  * only what happened: a medicine was suggested, it could not be verified as over the counter, and
  * nothing was written. No name, no dose.
  */
+export function otcAnswersNote(arabic) {
+  return arabic
+    ? 'النموذج اقترح دوا يتصرف من غير روشتة، والأداة مش بتقدر تعرف حساسيتك ولا الأدوية اللي بتاخدها. السؤالين دول هما اللي ناقصين قبل ما الدوا يظهر، ومش محتاج مراجعة دكتور.'
+    : 'The model suggested a medicine sold without a prescription. What is missing before it can be shown is what the tool cannot know: the person\'s allergies and the medicines they take now. Two answers, not a review.';
+}
+
 export function otcWithheldNote(arabic) {
   return arabic
     ? 'النموذج اقترح دوا يتصرف من غير روشتة، والأداة مش قادرة تتأكد إنه فعلاً من غير روشتة، فاتشال من غير ما يتكتب اسمه ولا جرعته. الحالة محتاجة مراجعة دكتور.'
@@ -598,13 +618,20 @@ export async function onRequestPost({ request, env }) {
     const stillDangerous = decided.stillDangerous;
     const raised = decided.raised;
     // A medicine the list cannot vouch for does not go out, and the case is a review case instead.
-    const gated = applyOtcGate(decided.recommendation, shaped.otc);
+    // A medicine the list does vouch for goes out without a clinician, once the person has answered
+    // the two questions only they can answer.
+    const answers = {
+      allergies: Boolean(String((record.intake && record.intake.allergies) || '').trim()),
+      medicines: Boolean(Array.isArray(record.intake && record.intake.meds) && record.intake.meds.filter(Boolean).length),
+    };
+    const gated = applyOtcGate(decided.recommendation, shaped.otc, answers);
     const recommendation = gated.recommendation;
     // The model's own note can name the medicine and the dose it has just suggested, and on a case
     // whose words were Arabic it can still arrive in English. Neither belongs on a page that says no
     // medicine is shown: the note for this case becomes the withhold itself, in the case's language.
     // The clinician keeps the differential; the suggestion is gone.
-    if (gated.withheld) shaped.note_for_clinician = otcWithheldNote(isArabic(record));
+    if (gated.withheld === 'otc_not_verified') shaped.note_for_clinician = otcWithheldNote(isArabic(record));
+    else if (gated.withheld === 'needs_answers') shaped.note_for_clinician = otcAnswersNote(isArabic(record));
     const now = new Date().toISOString();
     // A prescription exists as a draft with a status, so the queue has something
     // to approve and the patient has nothing to read until a clinician does. For
@@ -646,8 +673,11 @@ export async function onRequestPost({ request, env }) {
       // advice, the advice is dropped rather than shown next to it.
       // No drug name or dose to the person unless allergies, medicines and a
       // clinician are all in place. What is left is advice without a product.
-      otc: recommendation === 'otc' && drugGate.allowed ? gated.otc : null,
-      otc_withheld: gated.withheld || (recommendation === 'otc' && !drugGate.allowed ? drugGate.missing : null),
+      // No clinician condition on the self-care line: the list is the permission, and the two
+      // answers are the questions. A prescription keeps the whole gate.
+      otc: recommendation === 'otc' ? gated.otc : null,
+      otc_withheld: gated.withheld,
+      otc_questions: gated.questions,
       prescription: recommendation === 'prescription' ? shaped.prescription : null,
       findings,
       provider,

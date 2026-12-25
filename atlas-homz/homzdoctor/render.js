@@ -103,6 +103,9 @@ const T = {
     medicinesLate: 'The medicine check finished after the case was sent, so these results are newer than the case.',
     otcWithheld: 'No medicine is named here, and no dose: your allergies and the medicines you take now are not both known yet, and a clinician has not opened this case. Ask a pharmacist or the clinician what is safe for you.',
     otcNotVerified: 'The medicine the model suggested is not on the list of over-the-counter medicines this tool can verify, so it is not shown and no dose is given. A clinician will review this case. Ask a pharmacist what is safe for you in the meantime.',
+    otcNeedsAnswers: 'One medicine is ready to show. Two answers come first, because the tool cannot know them:',
+    otcAskAllergies: 'Your allergies',
+    otcAskMedicines: 'The medicines you take now',
     notReviewer: 'You are signed in, but this page belongs to the reviewing doctor. Nothing here is yours to approve.',
     notReviewerLink: 'Go to your own cases',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
@@ -264,6 +267,9 @@ const T = {
     medicinesLate: 'مراجعة الأدوية كملت بعد ما الحالة اتبعتت، فالنتايج دي أحدث من الحالة.',
     otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
     otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',
+    otcNeedsAnswers: 'في دوا جاهز يظهر. بس قبله سؤالين، لأن الأداة مش بتعرفهم:',
+    otcAskAllergies: 'الحساسية عندك',
+    otcAskMedicines: 'الأدوية اللي بتاخدها دلوقتي',
     notReviewer: 'انت مسجل دخول، بس الصفحة دي بتاعة الدكتور اللي بيراجع. مفيش حاجة هنا بتخصك توافق عليها.',
     notReviewerLink: 'روح لحالاتك',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من 0 لـ10',
@@ -372,6 +378,14 @@ export function closedCopy(lang = 'en') {
 // refuses to send one without allergies, current medicines and a clinician who
 // has opened the case; this is the page's own copy of the same rule, so a record
 // that arrives with an otc block anyway cannot put a dose in front of a person.
+/* The two answers an over-the-counter medicine waits on. Not a permission and not a review: the
+   person knows them, and the page asks rather than sending the case to a queue. */
+export function otcAnswersKnown(record) {
+  const allergies = String((record && record.intake && record.intake.allergies) || '').trim();
+  const meds = record && record.intake && Array.isArray(record.intake.meds) ? record.intake.meds.filter(Boolean) : [];
+  return Boolean(allergies && meds.length);
+}
+
 export function doseAllowed(record) {
   const allergies = String((record && record.intake && record.intake.allergies) || '').trim();
   const meds = record && record.intake && Array.isArray(record.intake.meds) ? record.intake.meds.filter(Boolean) : [];
@@ -594,8 +608,19 @@ export function assessmentCard(record, options = {}) {
       : rec === 'prescription' ? (narrowed.withheld ? t('recPrescriptionHeld') : t('recPrescription'))
         : t('recOtc');
     out.push(`<div class="hd-recommend" data-rec="${esc(rec)}"><p><b>${esc(t('recommendation'))}:</b> ${esc(recText)}</p></div>`);
-    const otcShown = Boolean(narrowed.otc) && doseAllowed(record);
-    if (narrowed.otc_withheld || (narrowed.otc && !otcShown)) {
+    // A medicine on the verified list needs the two answers and no clinician; a prescription keeps
+    // the whole gate it always had.
+    const otcShown = Boolean(narrowed.otc) && otcAnswersKnown(record);
+    if (narrowed.otc_withheld === 'needs_answers') {
+      // The page asks. It does not withhold and it does not queue: what is missing is something
+      // only the person can say, so it is two questions with the fields they belong to.
+      const ask = Array.isArray(narrowed.otc_questions) ? narrowed.otc_questions : ['allergies', 'medicines'];
+      const links = ask.map((what) => what === 'medicines'
+        ? `<a class="textlink" href="#hd-meds">${esc(t('otcAskMedicines'))}</a>`
+        : `<a class="textlink" href="#hd-allergy">${esc(t('otcAskAllergies'))}</a>`).join(' · ');
+      out.push(`<p class="sub" data-otc-questions="${esc(ask.join(','))}">${esc(t('otcNeedsAnswers'))}</p>
+      <p class="sub" data-otc-ask>${links}</p>`);
+    } else if (narrowed.otc_withheld || (narrowed.otc && !otcShown)) {
       // "We could not verify this medicine" is a different sentence from "your allergies and
       // medicines are not known yet", and the person is owed the one that is true.
       const key = narrowed.otc_withheld === 'otc_not_verified' ? 'otcNotVerified' : 'otcWithheld';

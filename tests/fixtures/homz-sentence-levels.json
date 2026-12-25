@@ -1,5 +1,5 @@
 {
- "count": 1506,
+ "count": 1509,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -378,6 +378,9 @@
   "a value that reads like a switch releases nothing": "routine",
   "a value that would be rejected as a whole says so, rather than blaming this entry": "routine",
   "a value the reader never located arrives blank, not as a number": "routine",
+  "a verified medicine must not be turned into a review case": "routine",
+  "a verified medicine needs the two answers, and then it comes out without a clinician": "routine",
+  "a verified medicine with both answers is printed, with no clinician in the record": "routine",
   "a word carrying two prefixes reaches the word": "routine",
   "a word inside another word is not a match": "routine",
   "a write happened on a demonstration deployment": "routine",
@@ -412,7 +415,6 @@
   "an empty string counted as a value": "routine",
   "an empty value is an unfinished row, not an error": "routine",
   "an ending that is not on the closed list is not stripped": "routine",
-  "an entry that does say over the counter is the only thing that releases a medicine": "routine",
   "an entry with no words still draws something a person can read": "routine",
   "an error code maps to a reason the message can use": "routine",
   "an extraction with a bleed that will not stop is still the bleeding emergency": "emergency",
@@ -1035,6 +1037,7 @@
   "the probe read something it cannot need": "routine",
   "the prompt itself carries the top-three rule and the shorter list": "routine",
   "the public-demo label is written once, as the eyebrow": "routine",
+  "the questions card asks, in both languages, and shows no medicine and no dose": "routine",
   "the queue does not branch on the refusal": "routine",
   "the queue row follows the same rule as the case view": "routine",
   "the queue row has a title to read": "routine",
