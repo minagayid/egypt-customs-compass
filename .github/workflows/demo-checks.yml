@@ -118,8 +118,89 @@ jobs:
           python3 scripts/check-js-defaults.py atlas.zip
           python3 scripts/check-arabic-digits.py atlas.zip
           python3 scripts/check-native-controls.py atlas.zip
+  gate:
+    # The browser gate: every page the site serves, in all eight languages, at a phone width
+    # and a desktop width, against the bundle this commit builds. It fails on a finding that is
+    # not in tests/gate/baseline.json, never on the absolute count, so a known defect cannot
+    # hold an unrelated fix hostage and a new class cannot land quietly.
+    #
+    # Measured on 25 December 2026 on a four-core box: the build is 115 s, and the walk is 40 to
+    # 70 s per language batch, about six minutes in total with a warm anatomy cache. It is split
+    # by language because one process over 194 pages was being cut at the step limit, and a cut
+    # run reads as a pass. If a batch ever cannot finish, this job fails rather than skipping it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/cache@v4
+        id: muscle-geometry
+        with:
+          path: data/anatomy/geometry/muscle-bodyparts3d-obj.zip
+          key: muscle-geometry-${{ hashFiles('data/anatomy/index.json') }}
+      - name: Fetch the muscle geometry the anatomy library needs
+        if: steps.muscle-geometry.outputs.cache-hit != 'true'
+        timeout-minutes: 20
+        run: python3 scripts/fetch-muscle-geometry.py
+      - name: Build the bundle this commit produces
+        run: |
+          python3 scripts/build-atlas.py atlas.zip
+          rm -rf dist
+          python3 -m zipfile -e atlas.zip dist
+      - name: Install the gate
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.1 @axe-core/playwright@4.14.1
+          npx playwright install --with-deps chromium
+      - name: Prove the gate still catches what it is for
+        # A page built to carry every defect class, and the run fails if any assertion stops
+        # firing. Without this, an assertion that quietly broke would read as a clean site.
+        run: npm run gate:selftest
+      - name: Serve the built output
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4173/ && break; sleep 1; done
+      - name: Walk every page, in four language batches
+        # Each finding prints as: assertion, route, language, width, message, selector, so a
+        # failure names the page rather than saying "gate failed".
+        run: |
+          set -e
+          for pair in "en,ar" "es,de" "fr,ru" "hi,zh-hans"; do
+            echo "::group::walk $pair"
+            node tests/gate/atlas-gate.mjs \
+              --base-url http://127.0.0.1:4173 \
+              --canonical-origin https://atlasworkbench.pages.dev \
+              --locales "$pair" --workers 12 \
+              --baseline tests/gate/baseline.json --strict \
+              --json "gate-${pair//,/-}.json"
+            echo "::endgroup::"
+          done
+      - name: Walk the states a page load cannot reach
+        # A customs line typed in and confirmed, a brief submitted to Innovator, teeth picked on
+        # the lab chart. Separate because a state failure should not look like a page-load one.
+        run: |
+          node tests/gate/scenarios.mjs \
+            --base-url http://127.0.0.1:4173 \
+            --baseline tests/gate/baseline.json --strict --json gate-states.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-report
+          path: gate-*.json
+          if-no-files-found: ignore
   publish:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.project != '' || github.event.inputs.preview_branch != ''))
+    # The gate runs on every push but does not block a deploy yet, on purpose. Its baseline is
+    # empty and it currently reports thirteen real findings - eleven of them account pages
+    # overflowing at 360 px - so making it a blocker tonight would stop every deploy until those
+    # are fixed, which is the opposite of what is needed while they are being fixed. It becomes a
+    # blocker when its findings reach zero: the commit that clears the last of them empties the
+    # baseline and changes this line to `needs: [test, gate]` in the same change. The baseline is
+    # how a count going up is supposed to be justified rather than absorbed, so do not add the
+    # thirteen to it to get a green - they are real.
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -9,12 +9,18 @@
     "start:pilot": "node server/main.mjs",
     "test:loaders": "python3 -m unittest discover -s tests -p 'test_*.py'",
     "tariffs:manifest": "python3 scripts/build-tariff-manifest.py",
-    "tariffs:shards": "node scripts/customs-shards.mjs eg && node scripts/customs-shards.mjs au && node scripts/customs-shards.mjs gb && node scripts/customs-shards.mjs ca"
+    "tariffs:shards": "node scripts/customs-shards.mjs eg && node scripts/customs-shards.mjs au && node scripts/customs-shards.mjs gb && node scripts/customs-shards.mjs ca",
+    "gate": "node tests/gate/atlas-gate.mjs",
+    "gate:selftest": "node tests/gate/atlas-gate.mjs --fixture tests/gate/fixtures --expect A01-canonical-present,A06-html-lang,A08-hreflang-set,A11-aria-current-matches-url,A13-img-alt-present,A15-control-name,A16-disabled-looks-enabled,A17-no-horizontal-overflow,A18-axe-wcag21aa",
+    "gate:live": "node tests/gate/atlas-gate.mjs --base-url https://atlasworkbench.pages.dev",
+    "gate:scenarios": "node tests/gate/scenarios.mjs"
   },
   "dependencies": {
     "molstar": "5.14.0"
   },
   "devDependencies": {
-    "eslint": "^10.17.0"
+    "eslint": "^10.17.0",
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.1"
   }
 }

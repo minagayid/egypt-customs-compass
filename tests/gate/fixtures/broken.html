@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Gate self test</title>
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 8px; }
+  .wide { width: 900px; height: 20px; background: #eee; }
+  .looks-enabled { background: #0f6b52; color: #fff; border: 1px solid #0f6b52; padding: 8px; cursor: pointer; opacity: 1; }
+  .low { color: #bbb; background: #fff; }
+</style>
+</head>
+<body>
+<nav aria-label="Projects"><ul>
+  <li><a href="/other/" aria-current="page">Other</a></li>
+  <li><a href="/broken.html">This</a></li>
+</ul></nav>
+<main>
+  <h1>Self test</h1>
+  <img src="/missing.png">
+  <button class="looks-enabled"></button>
+  <button class="looks-enabled" disabled aria-disabled="true">Record this version</button>
+  <div class="wide"></div>
+  <p class="low">Low contrast text that axe should report.</p>
+</main>
+</body>
+</html>

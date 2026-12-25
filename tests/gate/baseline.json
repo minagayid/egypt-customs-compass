@@ -1,0 +1,11 @@
+{
+ "updated_at": "2026-12-23T21:48:54.422Z",
+ "notes": [
+  "2026-12-18 11:08: 1 entry added. the states pass (customs line, Innovator brief, lab teeth) is new coverage in tests/gate/scenarios.mjs, not a regression: one axe color-contrast finding appears only after a brief is submitted to Innovator in English",
+  "2026-12-18 17:10: 47 entries stopped reproducing because /brief/, /hub/ and /hub/calendar/ were retired in all eight languages (301 to the locale root), not because anything was fixed. The three routes were removed from the walk by decision; the remaining 61 entries are the real outstanding defects.",
+  "2026-12-23 18:51: 47 entries pruned because they no longer reproduce. Nothing added.",
+  "2026-12-23 20:16: 0 entries pruned because they no longer reproduce. Nothing added.",
+  "2026-12-23 21:48: 14 entries pruned because they no longer reproduce. Nothing added."
+ ],
+ "entries": []
+}
