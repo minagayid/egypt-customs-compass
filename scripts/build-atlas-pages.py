@@ -3180,6 +3180,23 @@ I18N['innovator']['ar'].update(dict(cc_capacity_out='خطوة التجميع خ�
 I18N['innovator']['en'].update(dict(cc_img_capacity_out='The free image allowance for today is used up. It is back at {at} (Cairo time). The labelled schematics are still on the page.'))
 I18N['innovator']['ar'].update(dict(cc_img_capacity_out='الحد المجاني للصور النهاردة خلص. بيرجع الساعة {at} بتوقيت القاهرة. الرسومات المعلّمة لسه على الصفحة.'))
 
+# A link in the search box is a page, not a query. These two lines are the only
+# words the page needs for reading one: the identifier it finds is shown by the
+# search line the page already has.
+_LINK_COPY = {
+    'en': ('Reading the link…', 'That link could not be read, so the words in it were searched instead.'),
+    'ar': ('بنقرا اللينك…', 'اللينك ده ما اتقراش، فدوّرنا بالكلمات اللي فيه بدل كده.'),
+    'de': ('Der Link wird gelesen…', 'Dieser Link konnte nicht gelesen werden, daher wurde mit den Wörtern darin gesucht.'),
+    'es': ('Leyendo el enlace…', 'No se pudo leer ese enlace, así que se buscó con las palabras que contiene.'),
+    'fr': ('Lecture du lien…', 'Ce lien n’a pas pu être lu ; la recherche a donc porté sur les mots qu’il contient.'),
+    'ru': ('Читаем ссылку…', 'Ссылку не удалось прочитать, поэтому поиск шёл по словам из неё.'),
+    'hi': ('लिंक पढ़ा जा रहा है…', 'वह लिंक नहीं पढ़ा जा सका, इसलिए उसमें मौजूद शब्दों से खोज की गई।'),
+    'zh-hans': ('正在读取链接…', '无法读取该链接，因此改用其中的词进行搜索。'),
+}
+for _lang, (_reading, _unread) in _LINK_COPY.items():
+    I18N['innovator'].setdefault(_lang, {}).update(dict(iv_link_reading=_reading, iv_link_unread=_unread))
+
+
 # Every language must carry every key the English copy carries, or a page would
 # ship with a blank label. This runs on every build, for every language.
 for _code in LANGS:

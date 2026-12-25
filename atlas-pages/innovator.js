@@ -1351,12 +1351,39 @@
     var plan = interpret(p.q);
     explain(plan);
     if (plan.kind === 'patent') { exactPatent(plan.value, p); return; }
+    if (plan.kind === 'url' && /^https?:\/\//i.test(String(p.q).trim())) { readLink(p, plan, keepSelection); return; }
     if (plan.kind === 'doi') { p.q = plan.value; }
     else if (plan.value) { p.q = plan.value; }
+    beginSearch(p, keepSelection);
+  }
+
+  function beginSearch(p, keepSelection) {
     lastParams = p;
     if (keepSelection !== true) picked = {};
     setHash(p);
     run(1);
+  }
+
+  /* A link is a page, not a query. The deployment reads the page's own citation
+     metadata and the search runs on the identifier the publisher printed, so a
+     publisher URL stops being a string of letters that matches nothing. When the
+     page cannot be read the words in the URL are searched, and the line says that
+     is what happened instead of presenting a guess as a read. */
+  function readLink(p, plan, keepSelection) {
+    var raw = String(p.q).trim();
+    say(statusEl, L('iv_link_reading', 'Reading the link…'), 'busy');
+    var failed = function () {
+      p.q = plan.value;
+      say(statusEl, L('iv_link_unread', 'That link could not be read, so the words in it were searched instead.'), 'error');
+      beginSearch(p, keepSelection);
+    };
+    fetch('/api/innovator/resolve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: raw }), cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok && data.value) { p.q = data.value; beginSearch(p, keepSelection); return; }
+        failed();
+      })
+      .catch(failed);
   }
 
   /* Emptying the box is how a reader clears the search, so the examples come back
