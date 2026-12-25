@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 083e5be | genopedia | 49e27a6 | genopedia-dead-ambiguous-copy-on-9796941-ddae648a.patch | genopedia: the "could be either" state and its sentence are gone |
 | c699019 | homz | 456aa659bfbc | 0056-homz-clinic-refusal-shape-b4e9f2c8.patch | homz clinic: one refusal shape, and a failure that leaves a trace |
 | 1e3d2fd | auth | e6919193e8 | atlas-principal-resolver-e6919193.patch | auth: three named outcomes for a principal, and an unreadable store is not "not a reviewer" |
 | 85000bd | genopedia | b257693 | genopedia-short-not-ambiguous-on-main-f4fc9025.patch | genopedia: a short nucleotide input says it is short, not that it might be a protein |
