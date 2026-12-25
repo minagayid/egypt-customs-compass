@@ -53,10 +53,10 @@
 </div>
 
 <div id="hd-reset-view" hidden>
-  <form class="hd-card" id="hd-reset-form" novalidate>
+  <form class="hd-card" id="hd-reset-form" novalidate data-pass-min="12">
     <div class="hd-card-head"><h2>Set a new password</h2><span class="tag sample">once</span></div>
     <p class="sub">The clinic owner issued this link for one account. It works once, it expires thirty minutes after it was made, and setting the password signs out every other browser.</p>
-    <div class="field" style="margin-top:12px"><label for="hd-reset-password">New password (at least 10 characters)</label><input id="hd-reset-password" type="password" autocomplete="new-password" minlength="10" aria-describedby="hd-reset-error" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-reset-password">New password (at least 12 characters)</label><input id="hd-reset-password" type="password" autocomplete="new-password" minlength="12" aria-describedby="hd-reset-error" required></div>
     <p class="hd-alert" id="hd-reset-error" role="alert" hidden></p>
     <div class="actions"><button class="btn" type="submit">Set the password</button></div>
     <p class="sub" style="margin-top:10px">Nothing happens to this account until you submit: opening the link does not sign anyone in and does not change anything.</p>
@@ -64,12 +64,12 @@
 </div>
 
 <div id="hd-setup-view" hidden>
-  <form class="hd-card" id="hd-setup-form" novalidate>
+  <form class="hd-card" id="hd-setup-form" novalidate data-pass-min="12">
     <div class="hd-card-head"><h2>Create the clinician account</h2><span class="tag sample">once</span></div>
     <p class="sub">No clinician account exists on this deployment yet. The account you create here is the only one, it is stored as a password hash on the server, and it is what the review page signs in with.</p>
     <div class="field" style="margin-top:12px"><label for="hd-setup-name">Name shown on reviews</label><input id="hd-setup-name" type="text" autocomplete="name" required></div>
     <div class="field" style="margin-top:12px"><label for="hd-setup-email">Email</label><input id="hd-setup-email" type="email" autocomplete="username" required></div>
-    <div class="field" style="margin-top:12px"><label for="hd-setup-password">Password (at least 10 characters)</label><input id="hd-setup-password" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-setup-password">Password (at least 12 characters)</label><input id="hd-setup-password" type="password" autocomplete="new-password" minlength="12" required></div>
     <div class="actions"><button class="btn" type="submit">Create the account and sign in</button></div>
   </form>
 </div>

@@ -1,10 +1,10 @@
 // Redeem an owner-issued reset token. POST only, never signs anyone in.
 import { isDemo, demoRefusal, clientKey, fail, getKV, guard, hashPassword, newSalt, readJson, sameOrigin, tooManyAttempts } from '../_lib.mjs';
-import { redeemReset } from '../../../../lib/clinic-reset.mjs';
+import { RESET_MIN_PASSWORD, redeemReset } from '../../../../lib/clinic-reset.mjs';
 
 const MESSAGES = {
   token_missing: 'Open the reset link you were given.',
-  weak_password: 'Use at least 10 characters for the new password.',
+  weak_password: `Use at least ${RESET_MIN_PASSWORD} characters for the new password.`,
   token_expired: 'That link has expired. Ask the clinic owner for a new one.',
   token_not_usable: 'That link cannot be used. Ask the clinic owner for a new one.',
 };

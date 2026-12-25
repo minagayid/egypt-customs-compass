@@ -53,10 +53,10 @@
 </div>
 
 <div id="hd-reset-view" hidden>
-  <form class="hd-card" id="hd-reset-form" novalidate>
+  <form class="hd-card" id="hd-reset-form" novalidate data-pass-min="12">
     <div class="hd-card-head"><h2>اعمل باسورد جديد</h2><span class="tag sample">مرة واحدة</span></div>
     <p class="sub">الرابط ده عمله صاحب العيادة لحساب واحد. بيشتغل مرة واحدة، وبينتهي بعد تلاتين دقيقة من عمله، ولو الباسورد اتغيّر كل المتصفحات التانية بتخرج.</p>
-    <div class="field" style="margin-top:12px"><label for="hd-reset-password">الباسورد الجديد (10 حروف على الأقل)</label><input id="hd-reset-password" type="password" autocomplete="new-password" minlength="10" aria-describedby="hd-reset-error" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-reset-password">الباسورد الجديد (12 حروف على الأقل)</label><input id="hd-reset-password" type="password" autocomplete="new-password" minlength="12" aria-describedby="hd-reset-error" required></div>
     <p class="hd-alert" id="hd-reset-error" role="alert" hidden></p>
     <div class="actions"><button class="btn" type="submit">احفظ الباسورد</button></div>
     <p class="sub" style="margin-top:10px">مفيش حاجة بتحصل للحساب غير لما تبعت: فتح الرابط مش بيسجّل دخول ومش بيغيّر حاجة.</p>
@@ -64,12 +64,12 @@
 </div>
 
 <div id="hd-setup-view" hidden>
-  <form class="hd-card" id="hd-setup-form" novalidate>
+  <form class="hd-card" id="hd-setup-form" novalidate data-pass-min="12">
     <div class="hd-card-head"><h2>اعمل حساب الدكتور</h2><span class="tag sample">مرة واحدة</span></div>
     <p class="sub">مفيش حساب دكتور على النسخة دي لسه. الحساب اللي هتعمله هنا هو الوحيد، بيتخزن كبصمة باسورد على السيرفر، وهو اللي بتسجّل بيه في صفحة المراجعة.</p>
     <div class="field" style="margin-top:12px"><label for="hd-setup-name">الاسم اللي يظهر على المراجعات</label><input id="hd-setup-name" type="text" autocomplete="name" required></div>
     <div class="field" style="margin-top:12px"><label for="hd-setup-email">الإيميل</label><input id="hd-setup-email" type="email" autocomplete="username" required></div>
-    <div class="field" style="margin-top:12px"><label for="hd-setup-password">الباسورد (10 حروف على الأقل)</label><input id="hd-setup-password" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="field" style="margin-top:12px"><label for="hd-setup-password">الباسورد (12 حروف على الأقل)</label><input id="hd-setup-password" type="password" autocomplete="new-password" minlength="12" required></div>
     <div class="actions"><button class="btn" type="submit">اعمل الحساب وادخل</button></div>
   </form>
 </div>

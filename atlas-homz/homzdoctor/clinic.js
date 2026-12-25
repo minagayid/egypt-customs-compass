@@ -129,7 +129,10 @@ $('hd-signin-form').addEventListener('submit', async (event) => {
 $('hd-setup-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const body = { name: $('hd-setup-name').value.trim(), email: $('hd-setup-email').value.trim(), password: $('hd-setup-password').value };
-  if (body.password.length < 10) return say(lang === 'ar' ? 'الباسورد 10 حروف على الأقل.' : 'Use at least 10 characters for the password.', true);
+  // The floor is written on the form by the page, not here: a number in this script and a label in
+  // the markup are two numbers, and they have disagreed before.
+  const floor = Number($('hd-setup-form').dataset.passMin) || 12;
+  if (body.password.length < floor) return say(lang === 'ar' ? `الباسورد ${floor} حروف على الأقل.` : `Use at least ${floor} characters for the password.`, true);
   say(lang === 'ar' ? 'بيعمل الحساب…' : 'Creating the account…');
   const result = await api('/api/homz/clinic/setup', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
@@ -153,7 +156,8 @@ $('hd-reset-form').addEventListener('submit', async (event) => {
   const bad = (message) => { box.textContent = message; box.hidden = !message; };
   bad('');
   if (!resetToken) return bad(lang === 'ar' ? 'الرابط مش كامل. اطلب رابط جديد.' : 'That link is incomplete. Ask for a new one.');
-  if (password.length < 10) return bad(lang === 'ar' ? 'الباسورد 10 حروف على الأقل.' : 'Use at least 10 characters for the new password.');
+  const resetFloor = Number($('hd-reset-form').dataset.passMin) || 12;
+  if (password.length < resetFloor) return bad(lang === 'ar' ? `الباسورد ${resetFloor} حروف على الأقل.` : `Use at least ${resetFloor} characters for the new password.`);
   const result = await api('/api/homz/clinic/reset', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ token: resetToken, password }),

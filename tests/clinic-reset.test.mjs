@@ -213,11 +213,24 @@ test('the reset page asks for the token, strips it from the address bar, and pos
     assert.match(page, /id="hd-reset-view" hidden/, 'the reset card is hidden until a token is present');
     assert.match(page, /id="hd-reset-form"/);
     assert.match(page, /id="hd-reset-password"[^>]*type="password"/);
-    assert.match(page, /minlength="10"/);
+    assert.match(page, /minlength="12"/);
+    assert.match(page, /data-pass-min="12"/);
   }
   assert.match(JS, /searchParams\.get\('reset'\)/, 'the token is read from the query string');
   assert.match(JS, /searchParams\.delete\('reset'\)/, 'the token is removed from the URL');
   assert.match(JS, /history\.replaceState/, 'the token is removed from the history entry');
   assert.match(JS, /'\/api\/homz\/clinic\/reset'/, 'the form posts to the reset endpoint');
   assert.match(JS, /hd-reset-view/);
+});
+
+test('the clinic floor is twelve, in the server, the page and the script', async () => {
+  const { readFileSync } = await import('node:fs');
+  const LIB = readFileSync(new URL('../lib/clinic-reset.mjs', import.meta.url), 'utf8');
+  assert.match(LIB, /RESET_MIN_PASSWORD = 12/, 'the clinic reset floor is not twelve');
+  const API = readFileSync(new URL('../functions/api/homz/clinic/reset.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(API, /\b\d+ characters\b/, 'the reset endpoint types a floor into its message');
+  assert.match(API, /\$\{RESET_MIN_PASSWORD\}/, 'the reset message does not read the floor');
+  const JS = readFileSync(new URL('../atlas-homz/homzdoctor/clinic.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(JS, /password\.length < \d+/, 'the clinic script holds a typed-in floor');
+  assert.match(JS, /dataset\.passMin/, 'the clinic script does not read the floor from the page');
 });

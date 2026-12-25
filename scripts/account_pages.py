@@ -65,7 +65,7 @@ COPY = {
     'google_retry': 'Google closed before the sign-in finished. Press the button once more and this page will come back to you signed in.',
     'google_failed': 'Google sent you back, but the sign-in did not finish: {reason}',
     'connect_retry': 'Google closed before the connect finished. Press the button once more and this page will come back to you.',
-    'err_password': 'Use at least 10 characters for the password.',
+    'err_password': 'Use at least {n} characters for the password.',
     'err_email': 'Enter an email address.',
     'no_accounts': 'No accounts have been created on this site yet. Accounts are opened by the site owner: ask the person who sent you this link.',
     'working': 'Working...',
@@ -129,7 +129,7 @@ COPY = {
     'google_retry': 'نافذة جوجل اتقفلت قبل ما الدخول يكمل. دوس على الزرار تاني، والصفحة هترجعلك وانت داخل.',
     'google_failed': 'جوجل رجّعك، بس الدخول مكملش: {reason}',
     'connect_retry': 'نافذة جوجل اتقفلت قبل ما الربط يكمل. دوس على الزرار تاني، والصفحة هترجعلك.',
-    'err_password': 'الباسورد ١٠ حروف على الأقل.',
+    'err_password': 'الباسورد {n} حروف على الأقل.',
     'err_email': 'اكتب إيميل.',
     'no_accounts': 'مفيش حسابات على الموقع ده لسه. الحسابات بيفتحها صاحب الموقع: اسأل اللي بعتلك اللينك ده.',
     'working': 'بيشتغل...',
@@ -139,6 +139,14 @@ COPY = {
     'reset_done': 'الباسورد اتغيّر. ادخل بالباسورد الجديد.',
   },
 }
+
+# The password floor. The label, the input's minlength, the sentence shown on a short password and
+# the check in the page's script all read this number, so a screen cannot promise one floor while
+# the field enforces another. A site may ask for more; none does today.
+DEFAULT_PASS_MIN = 12
+PASS_MIN = {}
+AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+
 
 # One line per site: what this site's account is for. Short, concrete, no promises.
 # Which roles a person may pick for themselves at sign-up, per site. This mirrors SIGNUP_ROLES in
@@ -153,8 +161,8 @@ PURPOSE = {
   'genopedia': {'en': 'Sign in to your GenoPedia project account.', 'ar': 'سجّل دخولك لحساب جينوبيديا.'},
   'customs': {'en': 'Sign in to your Customs Compass project account.', 'ar': 'سجّل دخولك لحساب بوصلة الجمارك.'},
   'procad': {'en': 'Sign in to your ProCAD project account.', 'ar': 'سجّل دخولك لحساب بروكاد.'},
-  'homzdoctor': {'en': 'Create an account for this pilot: a patient keeping their own record, or a doctor who checks and releases cases.', 'ar': 'اعمل حساب للبايلوت ده: مريض بيحفظ سجله هو، أو دكتور بيراجع الحالات وبيعتمدها.'},
-  'dentaloop': {'en': 'This account does not store dental cases or lab orders.', 'ar': 'الحساب ده ما بيخزنش حالات أسنان ولا أوامر معمل.'},
+  'homzdoctor': {'en': 'Sign in to file a case in your own record, or to review the cases sent to you.', 'ar': 'ادخل عشان تسجّل حالتك في سجلك، أو تراجع الحالات اللي اتبعتتلك.'},
+  'dentaloop': {'en': 'Sign in to send a case to a lab, or to receive the cases sent to yours.', 'ar': 'ادخل عشان تبعت حالة لمعمل، أو تستقبل الحالات اللي بتتبعت لمعملك.'},
 }
 
 
@@ -193,9 +201,12 @@ def account_body(lang, key, name, path):
         )
     code = 'ar' if lang == 'ar' else 'en'
     back = ('/ar' if code == 'ar' else '') + path.removesuffix('account/')
+    minimum = PASS_MIN.get(key, DEFAULT_PASS_MIN)
+    digits = str(minimum).translate(AR_DIGITS) if code == 'ar' else str(minimum)
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
-        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited')},
+        'pass_min': minimum,
+        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited')}, err_password=c['err_password'].format(n=digits)),
     }, ensure_ascii=False), quote=True)
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">
@@ -207,7 +218,7 @@ def account_body(lang, key, name, path):
       <h2 style="margin:0 0 8px;font:600 20px/1.3 var(--serif)">{c['reset_h']}</h2>
       <p class="acc-switch acc-reset-note">{c['reset_note']}</p>
       <form id="acc-reset" method="post" novalidate>
-        <div class="field"><label for="reset-pass">{c['in_pass']} (10+)</label><input id="reset-pass" name="password" type="password" autocomplete="new-password" minlength="10" required></div>
+        <div class="field"><label for="reset-pass">{c['in_pass']} ({digits}+)</label><input id="reset-pass" name="password" type="password" autocomplete="new-password" minlength="{minimum}" required></div>
         <button class="btn" type="submit">{c['reset_go']}</button>
       </form>
       <p class="acc-alert" id="acc-reset-error" role="alert" hidden></p>
@@ -234,7 +245,7 @@ def account_body(lang, key, name, path):
         <div class="field"><label for="up-email">{c['in_email']}</label><input id="up-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
         <div class="field"><label for="up-org">{c['up_org']}</label><input id="up-org" name="org" type="text" autocomplete="organization"></div>
 {role_field}
-        <div class="field"><label for="up-pass">{c['in_pass']} (10+)</label><input id="up-pass" name="password" type="password" autocomplete="new-password" minlength="10" required></div>
+        <div class="field"><label for="up-pass">{c['in_pass']} ({digits}+)</label><input id="up-pass" name="password" type="password" autocomplete="new-password" minlength="{minimum}" required></div>
         <button class="btn" type="submit">{c['up_go']}</button>
         <p class="acc-switch">{c['have_account']} <button type="button" data-tab="in">{c['switch_in']}</button></p>
       </form>

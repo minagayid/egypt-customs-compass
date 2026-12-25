@@ -563,6 +563,19 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # so every language gets its own route to it. Without these a Spanish reader
     # following Denta Lab from the Spanish page lands on the English one.
     lab_dir = dentaloop / 'lab'
+    # The lab and queue pages translate everything they show at runtime except the two strings in
+    # their heads. The build copies the English shell into every locale, so those two have to be
+    # written per locale here or six pages ship an English title. Each comes from the page's own
+    # dictionary: the queue has a page name per locale, and the lab page has no name of its own
+    # (its h1 is "DentaLoop" in every language), so it uses the first clause of the line under it.
+    queue_titles = {}
+    queue_titles_path = lab_dir / 'queue' / 'page-titles.json'
+    if queue_titles_path.is_file():
+        queue_titles = json.loads(queue_titles_path.read_text(encoding='utf-8'))
+    lab_titles = {}
+    lab_titles_path = lab_dir / 'page-titles.json'
+    if lab_titles_path.is_file():
+        lab_titles = json.loads(lab_titles_path.read_text(encoding='utf-8'))
     if lab_dir.is_dir():
         pages_mod = import_module('build-atlas-pages')
         for code in ('en',) + LANG_CODES:
@@ -604,6 +617,34 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                               % (code, 'rtl' if code == 'ar' else 'ltr',
                                  target.replace('index.html', '').lstrip('/')),
                               html, count=1)
+                def _esc(text):
+                    return (text.replace('&', '&amp;').replace('<', '&lt;')
+                            .replace('>', '&gt;').replace('"', '&quot;'))
+
+                if target.endswith('/lab/index.html') and code != 'en':
+                    lab_copy = lab_titles.get(code)
+                    if not lab_copy or not lab_copy.get('h'):
+                        raise SystemExit('lab/page-titles.json has no line for %r, so the lab page '
+                                         'would ship an English title on a %s page' % (code, code))
+                    html = re.sub(r'<title>[^<]*</title>',
+                                  '<title>%s · DentaLoop</title>' % _esc(lab_copy['h']),
+                                  html, count=1)
+                    if lab_copy.get('sub'):
+                        html = re.sub(r'(<meta name="description" content=")[^"]*(")',
+                                      lambda m: m.group(1) + _esc(lab_copy['sub']) + m.group(2),
+                                      html, count=1)
+                if target.endswith('/lab/queue/index.html'):
+                    page_copy = queue_titles.get(code)
+                    if not page_copy or not page_copy.get('h'):
+                        raise SystemExit('lab/queue/page-titles.json has no page name for %r, so the '
+                                         'queue would ship an English title on a %s page' % (code, code))
+                    html = re.sub(r'<title>[^<]*</title>',
+                                  '<title>DentaLoop · %s</title>' % _esc(page_copy['h']),
+                                  html, count=1)
+                    if page_copy.get('sub'):
+                        html = re.sub(r'(<meta name="description" content=")[^"]*(")',
+                                      lambda m: m.group(1) + _esc(page_copy['sub']) + m.group(2),
+                                      html, count=1)
                 if code not in ('ar', 'en'):
                     # The shell is the English file with this locale written into it, so the
                     # header came across too: the language switch still marked English and the
@@ -827,14 +868,13 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         '/' + name[:-len('index.html')] if name != 'index.html' else '/'
         for name in z.namelist()
         if name == 'index.html' or (name.endswith('/index.html') and not name.startswith(private)))
-    # A few pages are served by a Function rather than a file - the verified registers are one per
-    # project - so they carry no index.html to find. They are real pages a stranger can land on, so
-    # they belong in the sitemap; the API routes next to them do not.
-    for name in z.namelist():
-        if name.startswith('functions/') and name.endswith('/index.js'):
-            route = '/' + name[len('functions/'):-len('index.js')]
-            if route.endswith('/verified-register/') and not route.startswith('/api/'):
-                served.add(route)
+    # The verified-register routes are not listed. They are served by a Function, not by a file,
+    # and each one answers 404 until its project's flag is switched on (ATLAS_VERIFIED_PROD_<TAG>
+    # in the Pages environment), so the sitemap was advertising six URLs that a crawler reads as
+    # gone - /dentaloop/verified-register/ and the five beside it. They also carry
+    # X-Robots-Tag: noindex, and a sitemap that asks for an index while the page refuses one says
+    # two things at once. Nothing is lost by leaving them out: no page links to a register until
+    # the API reports that project enabled, and then the header chip does.
     served = sorted(served)
     z.writestr('sitemap.xml', make_sitemap(served, served))
 

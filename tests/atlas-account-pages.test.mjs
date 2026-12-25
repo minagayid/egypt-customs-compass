@@ -130,3 +130,53 @@ test('the account script posts to the two endpoints that exist as routes', () =>
   }
   assert.match(JS, /credentials: 'same-origin'/);
 });
+
+test('the password floor a screen asks for is the floor its script enforces', () => {
+  /* The label, the input's minlength and the config the script reads all have to say the same
+     number, and the script has to read it rather than carry its own: it carried a 10, so a higher
+     label would have been a promise the field contradicted. */
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  for (const site of SITES) {
+    const min = 12;
+    for (const lang of ['en', 'ar']) {
+      const html = PAGES[site + ':' + lang];
+      const shown = lang === 'ar' ? String(min).replace(/\d/g, (d) => AR[Number(d)]) : String(min);
+      assert.match(html, new RegExp(`\\(${shown}\\+\\)`), `${site}:${lang} does not show the floor`);
+      assert.equal((html.match(new RegExp(`minlength="${min}"`, 'g')) || []).length, 2,
+        `${site}:${lang} does not put the floor on both password fields`);
+      const cfg = html.match(/pass_min&quot;: *(\d+)/);
+      assert.ok(cfg, `${site}:${lang} does not send the floor to the script`);
+      assert.equal(Number(cfg[1]), min, `${site}:${lang} sends a different floor`);
+    }
+  }
+  assert.match(JS, /var minPass = Number\(cfg\.pass_min\)/, 'the script carries its own floor again');
+  assert.doesNotMatch(JS, /password\.length < 1\d/, 'the script still holds a typed-in floor');
+});
+
+test('no credential screen opens by saying what the account does not hold', () => {
+  // "This account does not store dental cases or lab orders" was the first line a DentaLoop
+  // visitor read, above the paragraph that says it properly. The purpose line says what the
+  // account is for; the never-holds list, further down the page, says what it never holds.
+  for (const lang of ['en', 'ar']) {
+    const html = PAGES['dentaloop:' + lang];
+    assert.doesNotMatch(html, /does not store dental cases or lab orders/i, 'the old flat line is back');
+    assert.doesNotMatch(html, /ما بيخزنش حالات أسنان/, 'the old flat line is back, in Arabic');
+    assert.match(html, /class="acc-purpose"/, 'the screen has no purpose line');
+  }
+  assert.match(PAGES['dentaloop:en'], /Sign in to send a case to a lab, or to receive the cases sent to yours\./);
+});
+
+test('the HomzDoctor screen says what the page is for, in both languages', () => {
+  /* It described the deployment ("for this pilot") rather than the reader's task, and the page a
+     visitor meets first said what it was not. The purpose line names the two people who use it and
+     what each is there to do. */
+  const EN = 'Sign in to file a case in your own record, or to review the cases sent to you.';
+  const AR = 'ادخل عشان تسجّل حالتك في سجلك، أو تراجع الحالات اللي اتبعتتلك.';
+  assert.ok(PAGES['homzdoctor:en'].includes(EN), 'the English purpose line is not the approved one');
+  assert.ok(PAGES['homzdoctor:ar'].includes(AR), 'the Arabic purpose line is not the approved one');
+  for (const lang of ['en', 'ar']) {
+    const purpose = PAGES['homzdoctor:' + lang].match(/<p class="acc-purpose">([^<]*)<\/p>/);
+    assert.ok(purpose, `homzdoctor:${lang} has no purpose line`);
+    assert.doesNotMatch(purpose[1], /\bpilot\b|\bnot\b|\bمش\b|\bبايلوت\b/i, `homzdoctor:${lang} still talks about the deployment or what the page is not`);
+  }
+});

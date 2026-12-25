@@ -9,6 +9,10 @@
   try { cfg = JSON.parse(document.getElementById('acc-config').dataset.config); }
   catch (_) { return; }
   var S = cfg.strings || {};
+  // The floor the page asked for, written into the page by the same code that writes the label and
+  // the sentence. It used to be a 10 typed into this file, so a label promising more was a label
+  // this script contradicted.
+  var minPass = Number(cfg.pass_min) || 12;
   var tenant = cfg.tenant || '';
 
   function $(id) { return document.getElementById(id); }
@@ -61,7 +65,7 @@
       var bad = function (message) { box.textContent = message || ''; box.hidden = !message; };
       bad('');
       if (!resetToken) return bad(S.err_generic);
-      if (password.length < 10) return bad(S.err_password);
+      if (password.length < minPass) return bad(S.err_password);
       var button = this.querySelector('button[type=submit]');
       if (button.disabled) return;
       button.disabled = true;
@@ -207,7 +211,7 @@
       if (!body.licence_no) return say(S.licence_required || S.err_generic);
     }
     if (!body.email) return say(S.err_email);
-    if (body.password.length < 10) return say(S.err_password);
+    if (body.password.length < minPass) return say(S.err_password);
     var button = this.querySelector('button[type=submit]');
     button.disabled = true; button.textContent = S.working || 'Working...';
     try {

@@ -1,0 +1,34 @@
+{
+  "en": {
+    "h": "Tooth numbering",
+    "sub": "Tooth numbering, case builder and a scan-file check"
+  },
+  "ar": {
+    "h": "ترقيم الأسنان",
+    "sub": "ترقيم الأسنان، وإنشاء الحالة، وفحص ملف المسح"
+  },
+  "de": {
+    "h": "Zahnnummerierung",
+    "sub": "Zahnnummerierung, Fallerfassung und Prüfung einer Scan-Datei"
+  },
+  "es": {
+    "h": "Numeración dental",
+    "sub": "Numeración dental, creador de casos y comprobación de un archivo de escaneo"
+  },
+  "fr": {
+    "h": "Numérotation des dents",
+    "sub": "Numérotation des dents, dossier de cas et vérification d’un fichier de scan"
+  },
+  "ru": {
+    "h": "Нумерация зубов",
+    "sub": "Нумерация зубов, карточка случая и проверка файла сканирования"
+  },
+  "hi": {
+    "h": "दाँतों की नंबरिंग",
+    "sub": "दाँतों की नंबरिंग, केस बिल्डर और स्कैन फ़ाइल की जाँच"
+  },
+  "zh-hans": {
+    "h": "牙位编号",
+    "sub": "牙位编号、病例整理与扫描文件检查"
+  }
+}
