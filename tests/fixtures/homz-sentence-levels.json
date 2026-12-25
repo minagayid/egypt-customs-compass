@@ -1,5 +1,5 @@
 {
- "count": 1889,
+ "count": 1891,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -544,6 +544,7 @@
   "an unreadable half makes the whole sentence unreadable": "routine",
   "an unreadable store let a write be refused as a missing case": "routine",
   "an unreadable store was reported as a missing case": "routine",
+  "an unreleased case must not carry the draft keys in a payload": "routine",
   "an unscoped case is refused to everyone, including its own patient": "routine",
   "an unscreened case has no level": "routine",
   "an unverified medicine does not come out, and the case becomes a review case": "routine",
@@ -587,6 +588,7 @@
   "bleeding after my tooth was pulled": "urgent",
   "bleeding after the extraction": "urgent",
   "blood, weakness, confusion and a locked jaw are not routine": "urgent",
+  "bob has filed nothing, so bob is shown nothing": "routine",
   "boot still opens the stored case": "routine",
   "both HomzDoctor pages use the shared line and neither carries its own copy": "routine",
   "both language pages carry the notice and open on the case": "routine",

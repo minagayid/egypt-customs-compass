@@ -127,3 +127,48 @@ test('the owner of a case can delete it with the session, and a stranger cannot'
   assert.equal(owner.status, 200);
   assert.equal(await readStored(f.env, body.id), null);
 });
+
+/* Two answers that must be indistinguishable from outside.
+ *
+ * A signed-in person who asks for a case that is not theirs, and a signed-in person who asks for a
+ * case id that does not exist, must get the same status, the same code and the same sentence. If
+ * the first answered 403 and the second 404, the difference would confirm that a case with that id
+ * exists and belongs to somebody else, which is a fact about another person. */
+test('somebody else\'s case and a case that does not exist give one answer', async () => {
+  const f = await fixture({ ownership: 'on' });
+  const created = await fileCase(f.env, f.alice);
+  assert.equal(created.status, 201);
+  const aliceCase = await created.json();
+
+  const theirs = await read(f.env, 'id=' + aliceCase.id, f.bob);
+  const nothing = await read(f.env, 'id=00000000-0000-4000-8000-000000000000', f.bob);
+  assert.equal(theirs.status, 404);
+  assert.equal(nothing.status, 404);
+  const theirsBody = await theirs.json();
+  const nothingBody = await nothing.json();
+  assert.deepEqual(theirsBody, nothingBody,
+    'the two refusals must not be distinguishable: a different answer confirms the case exists');
+
+  // And the same for a signed-out stranger, so the refusal does not depend on who is asking.
+  const anon = await read(f.env, 'id=' + aliceCase.id);
+  assert.equal(anon.status, 404);
+  assert.deepEqual(await anon.json(), nothingBody);
+});
+
+test('the signed-in list is the caller\'s own cases, without the draft keys', async () => {
+  const f = await fixture({ ownership: 'on' });
+  const created = await fileCase(f.env, f.alice);
+  const aliceCase = await created.json();
+
+  const bobs = await (await read(f.env, 'mine=1', f.bob)).json();
+  assert.equal(bobs.mine, 0, 'bob has filed nothing, so bob is shown nothing');
+  const alices = await (await read(f.env, 'mine=1', f.alice)).json();
+  assert.equal(alices.mine, 1);
+  assert.equal(alices.cases[0].id, aliceCase.id);
+  assert.equal(JSON.stringify(alices.cases[0]).includes('"draft"'), false,
+    'an unreleased case must not carry the draft keys in a payload');
+
+  // Signed out, the list is not a list at all.
+  const anon = await read(f.env, 'mine=1');
+  assert.equal(anon.status, 401);
+});
