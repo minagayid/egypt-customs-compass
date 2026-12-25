@@ -14,6 +14,7 @@ import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 
 import { readBody } from '../../_lib/read-body.mjs';
+import { contentWords, retrieve } from '../../../lib/innovator/guide-rule.mjs';
 const MAX_BODY = 65536;
 /* One provider's slot. Two providers, so a turn can take up to twice this. */
 const MODEL_TIMEOUT_MS = 35000;
@@ -137,10 +138,20 @@ export const onRequestPost = async ({ request, env }) => {
       const said = capacityReply(req.language, kind, at);
       console.warn('[innovator/talk] capacity ' + kind, JSON.stringify(chain.attempts));
       if (req.mode === 'talk' && req.provider === 'auto') {
+        /* The models are out. Before saying so, answer from the guide itself when the question is
+           one the guide's own paragraphs cover: that is retrieval, it costs no neurons, and it
+           carries the paragraph number so a person can check it. It is labelled as retrieval in
+           the reply and in `answeredBy`, because a person who cannot tell the two apart will trust
+           the weaker one more than it deserves. */
+        const fromGuide = retrievalAnswer(req, kind, at);
+        if (fromGuide) {
+          console.warn('[innovator/talk] retrieval fallback used', JSON.stringify({ capacity: kind, paragraphs: fromGuide.cited }));
+          return response({ ...fromGuide, attempts: chain.attempts, retryAfterSeconds: failureRetryAfter(chain) });
+        }
         return response({
           reply: said, cited: [], missing: [], ready: false, brief: null, warnings: [],
           label: 'capacity_not_a_search', capacity: kind,
-          resetAt: kind === 'out' ? at : null,
+          resetAt: kind === 'out' ? at : null, answeredBy: 'none',
           attempts: chain.attempts, retryAfterSeconds: failureRetryAfter(chain),
         });
       }
@@ -218,12 +229,50 @@ export const onRequestPost = async ({ request, env }) => {
      the tokens should not have to wait for a failure to get them. */
   const answer = req.mode === 'talk' ? parsed.turn : parsed.invention;
   return response({
-    ...answer, provider: providerUsed, model: chain.model, attempts: chain.attempts,
+    ...answer, answeredBy: 'model', provider: providerUsed, model: chain.model, attempts: chain.attempts,
     /* What the answer cost and whether the cap cut it. */
     tokens: chain.tokens || null, maxTokens: chain.maxTokens || null,
     finishReason: chain.finishReason || null, truncated: Boolean(chain.truncated),
   });
 };
+
+/**
+ * A guide paragraph that answers the question, or null.
+ *
+ * Used only when every model is out: the paragraphs are the guide's own text, the number is the
+ * paragraph it came from, and the reply says it was retrieved rather than written. The overlap
+ * floor is the same idea as the citation check in the guide route - a paragraph that shares fewer
+ * than a third of the question's content words is not an answer to it, and saying nothing is
+ * better than printing the nearest paragraph and calling it one.
+ */
+export function retrievalAnswer(req, capacity, resetAt) {
+  const last = [...(req.messages || [])].reverse().find((m) => m.role === 'user');
+  const question = String((last && last.content) || '').replace(/\s+/g, ' ').trim();
+  if (question.length < 12) return null;
+  const wanted = contentWords(question);
+  if (!wanted.size) return null;
+  const [top] = retrieve(question, 1);
+  if (!top || !top.text) return null;
+  const have = contentWords(`${top.heading} ${top.text}`);
+  let shared = 0;
+  for (const w of wanted) if (have.has(w)) shared += 1;
+  const overlap = shared / wanted.size;
+  if (overlap < 0.34) return null;
+  const ar = req.language === 'ar';
+  const head = ar
+    ? 'الرد ده من الدليل نفسه، مش من موديل: المقطع ' + top.n + ' بيقول:'
+    : 'This is the guide itself, not a model: paragraph ' + top.n + ' says:';
+  const tail = ar
+    ? 'موديلات النهارده خلصت، فالرد ده استرجاع من نص الدليل ومش إجابة مكتوبة. راجع المقطع ' + top.n + '.'
+    : 'The models are out for today, so this is retrieved from the guide, not written by one. Check paragraph ' + top.n + '.';
+  return {
+    reply: head + '\n\n' + top.text + '\n\n' + tail,
+    cited: [top.n], missing: [], ready: false, brief: null, warnings: [],
+    label: 'retrieval_not_a_model', answeredBy: 'retrieval', capacity,
+    resetAt: capacity === 'out' ? resetAt : null,
+    overlap: Math.round(overlap * 100) / 100,
+  };
+}
 
 export const onRequest = (context) => context.request.method === 'POST'
   ? onRequestPost(context)
