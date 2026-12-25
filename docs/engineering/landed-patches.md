@@ -31,6 +31,10 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 858c635 | auth | 2ff1d651 | atlas-reset-namespace-optional-af645ca0.patch | A reset is never refused over a log line |
+| c3a5703 | auth | 2e28dae7 | atlas-owner-store-d1-id-form.patch | The owner scripts accept the D1 id in the form the API issues, and send it in the form the API takes |
+| 9c3c355 | customs | 502bbfbf | atlas-customs-check-page-24dda462.patch | The customs check page posts to the endpoint that exists |
+| f114361 | customs | 20f4299f | atlas-customs-inspector-check-bf5ce46b.patch | An inspector's check is its own endpoint, and it prices nothing |
 | 94a8a80 | auth | 3e49c526 | atlas-signin-truthful-cases-f035361b.patch | The refusal says what happened, and not more than it can know |
 | 584932a | genopedia | 9afbf408 | genopedia-read-as-selector-on-43c0b72-9afbf408...-870866e7.patch | The reader can be told what it is reading, and the letters still have to fit |
 | 2c58c09 | genopedia | 3fa36bcd | genopedia-reader-no-guess-on-4fb15c6-3fa36bcd...-80c33935.patch | The reader does not guess what a sequence is when the letters do not say |
