@@ -262,6 +262,18 @@ for _path in RETIRED:
         _retire.append('/%s/%s/*   /%s/   301' % (_code, _path, _code))
 REDIRECTS = REDIRECTS + '\n'.join(_retire) + '\n'
 
+# The credential screen is written in English and Arabic only, and that is a decision recorded
+# in scripts/check-route-languages.py. A localized account URL is therefore not a page - but it
+# must not be a dead end either: somebody who chose Español and then reached for the account
+# screen should land on the screen that exists rather than on "this page does not exist".
+# 302 rather than 301 because the day those translations exist, the localized URL becomes a
+# page and a permanent redirect would have to be undone in browsers that already learned it.
+_ACCOUNT_LOCALES = ('es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
+_ACCOUNT_SITES = ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'dentaloop')
+REDIRECTS = REDIRECTS + ''.join(
+    '/%s/%s/account/   /%s/account/   302\n' % (locale, site, site)
+    for locale in _ACCOUNT_LOCALES for site in _ACCOUNT_SITES)
+
 
 ROBOTS = """# atlasworkbench.pages.dev - crawl rules for the Atlas Workbench hub.
 #

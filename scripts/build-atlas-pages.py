@@ -491,6 +491,11 @@ _account_module = _ilu.module_from_spec(_spec)
 _spec.loader.exec_module(_account_module)
 _account_body = _account_module.account_body
 ACCOUNT_TITLE = {'en': 'account', 'ar': 'الحساب'}
+# "Sign in", in each language the site publishes. One word each, in the reader's own script.
+SIGNIN_LABEL = {
+    'en': 'Sign in', 'ar': 'الدخول', 'es': 'Entrar', 'de': 'Anmelden',
+    'fr': 'Se connecter', 'ru': 'Вход', 'hi': 'साइन इन', 'zh-hans': '登录',
+}
 ACCOUNT_DESC = {
   'en': 'Sign in or create an account. The account keeps your email, your name, your organisation and what you did here. It never holds patient records.',
   'ar': 'ادخل أو اعمل حساب. الحساب بيحتفظ بإيميلك واسمك وجهتك واللي عملته هنا. ومش بيحتفظ بسجلات مرضى.',
@@ -1079,7 +1084,10 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
     slug = _seg[0] if _seg else ''
     signin = ''
     if slug in ('innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'):
-        label = 'Sign in' if lang != 'ar' else 'الدخول'
+        # The label is in the reader's language even though the screen is English or Arabic:
+        # a Spanish page that offers "Sign in" in English hides the way in behind a word the
+        # reader may not know, and a login must never be hidden behind a language.
+        label = SIGNIN_LABEL.get(lang, 'Sign in')
         target = ('/ar' if lang == 'ar' else '') + '/' + slug + '/account/'
         # Shipped hidden: the header must not advertise a sign-in that cannot work. The
         # script below reveals it only when the deployment reports a bound account store.

@@ -264,6 +264,19 @@ with ZipFile(argv[1]) as bundle:
             must('id="acc-google" hidden' in body,
                  "the Google slot on %s must ship hidden; a visible slot is a button that may not work" % p)
 
+    # A localized account URL must land somewhere. The screen is built in English and Arabic;
+    # every other locale's account URL has to be a redirect to the English one, because a 404
+    # under a language a person chose reads as the site being broken rather than as the page
+    # not existing in their language.
+    built_accounts = {"/%s/account/" % site for site in
+                      ("innovator", "genopedia", "homzdoctor", "procad", "customs", "dentaloop")}
+    for locale in ("es", "de", "fr", "ru", "hi", "zh-hans"):
+        for site in ("innovator", "genopedia", "homzdoctor", "procad", "customs", "dentaloop"):
+            route = "/%s/%s/account/" % (locale, site)
+            must(not exists(route.strip("/") + "/index.html"),
+                 "%s is a built page, but the credential screen is English and Arabic only" % route)
+            must(redirected(route), "%s is neither a page nor a redirect: a person in that language reaches a 404" % route)
+
     # No page frames another origin: the demo runs in the page.
     must(all(not Page(read(p)).frames for p in html_pages), "Found an iframe")
 
