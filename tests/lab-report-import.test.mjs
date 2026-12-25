@@ -183,11 +183,44 @@ test('the box shows what it could not read, and never adds it to a field', () =>
   assert.match(src, /t\('labImportUnread'/, 'the box does not say how many lines it could not read');
   assert.match(src, /item\.text/, 'the box does not show the line it could not read');
   // Only rows the reader understood reach addLabRow: the unread list is text, never a field.
-  /* From the unread block to the button that follows it. The search for the end
-     starts at the block, because 0014 added a second preview.appendChild(add) in
-     the photo path above it and the old form then sliced an empty string. */
-  const unreadAt = src.indexOf('if (Array.isArray(got.unread)');
-  const unreadBlock = src.slice(unreadAt, src.indexOf('preview.appendChild(add)', unreadAt));
+  /* The unread block is one helper now, shared by the row path and the no-row path, so
+     the check follows it there rather than to a copy inside one branch. */
+  const unreadAt = src.indexOf('const showUnread = (unread) =>');
+  const unreadBlock = src.slice(unreadAt, src.indexOf('\n  };', unreadAt));
   assert.ok(unreadBlock.length > 0, 'the unread block is missing');
   assert.doesNotMatch(unreadBlock, /addLabRow\(/, 'an unread line is being written into a form field');
+});
+
+test('a printout that numbers its tests still reads, and a comma stays in the name', () => {
+  // Real printouts put the lab's own row number before the name, and put a comma inside it:
+  // "1014 CREATININE, SERUM 1.1". Both defeated the reader on a real report from Wikimedia
+  // Commons, and a row that is dropped for its punctuation is a row the person types by hand.
+  const cmp = [
+    '1010 AST(SGOT) 26',
+    '1014 CREATININE, SERUM 1.1',
+    '1016 CALCIUM 9.5',
+    '1021 ALBUMIN 4.2',
+  ].join('\n');
+  const got = parseLabRows(cmp);
+  assert.deepEqual(got.rows.map((r) => [r.name, r.value]), [
+    ['AST(SGOT)', 26], ['CREATININE, SERUM', 1.1], ['CALCIUM', 9.5], ['ALBUMIN', 4.2],
+  ]);
+  // The leading number is a row code, never part of the name and never the value.
+  assert.equal(got.rows[1].name.startsWith('1014'), false);
+  assert.equal(got.rows[1].value, 1.1);
+  // A date at the start of a line is still a date, not a test code followed by a name.
+  assert.equal(parseLabLine('24/12/2026 Collected'), null);
+  assert.equal(parseLabLine('Collected 24/12/2026'), null);
+});
+
+test('a picture that yields no rows still shows back every line that was read', () => {
+  // The worst outcome measured today: nine legible lines were read off a real report and the
+  // page said "No test rows were found", discarding all nine. The unread block is one helper,
+  // called on the row path and on the no-row path.
+  const src = readFileSync(new URL('../atlas-homz/homzdoctor/lab-import.mjs', import.meta.url), 'utf8');
+  assert.match(src, /const showUnread = \(unread\) =>/, 'the unread block is not one helper');
+  const failBranch = src.slice(src.indexOf('if (!got.ok) {'), src.indexOf('if (!got.ok) {') + 220);
+  assert.match(failBranch, /showUnread\(got\.unread\)/, 'the no-row path drops what was read');
+  assert.equal((src.match(/showUnread\(got\.unread\)/g) || []).length, 2,
+    'the unread lines are shown on one path only');
 });

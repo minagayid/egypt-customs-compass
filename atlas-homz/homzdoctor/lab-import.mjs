@@ -45,6 +45,25 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
     pending = [];
   };
 
+  /* What could not be read is shown with its own text. A medical page that silently
+     returns eight rows for a report of nine is worse than one that says which line it
+     could not read, and a page that says nothing was found after reading nine lines is
+     worse still: the person is told their report is unreadable when it is not. */
+  const showUnread = (unread) => {
+    if (!Array.isArray(unread) || !unread.length) return;
+    const note = document.createElement('p');
+    note.className = 'hd-note hd-warn';
+    note.textContent = t('labImportUnread', { n: unread.length });
+    preview.appendChild(note);
+    for (const item of unread) {
+      const line = document.createElement('p');
+      line.className = 'hd-note';
+      line.textContent = item.text;
+      preview.appendChild(line);
+    }
+    preview.hidden = false;
+  };
+
   /* A photograph or a scan. The engine is fetched the first time someone chooses
      an image and never before: 7 MB of reader on a page that mostly reads text
      would be a cost paid by everyone for a case few need. */
@@ -59,7 +78,11 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
       engine: recognize,
       onStatus: (step) => sayIt(step === 'prepare' ? t('labOcrPreparing') : t('labOcrReading')),
     });
-    if (!got.ok) { sayIt(t('labOcrNone'), true); return; }
+    if (!got.ok) {
+      sayIt(t('labOcrNone'), true);
+      showUnread(got.unread);
+      return;
+    }
     /* The report beside the rows it produced. A row read at low confidence is not
        a row: its value is a box the person fills in, next to the crop it came
        from, so the number in the form is one a person confirmed. */
@@ -182,21 +205,7 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
         clearPreview();
         save();
       });
-      /* What could not be read is shown with its own text. A medical page that silently returns
-         eight rows for a report of nine is worse than one that says which line it could not read:
-         the person can type that line in, and nobody has to notice the gap on their own. */
-      if (Array.isArray(got.unread) && got.unread.length) {
-        const note = document.createElement('p');
-        note.className = 'hd-note hd-warn';
-        note.textContent = t('labImportUnread', { n: got.unread.length });
-        preview.appendChild(note);
-        for (const item of got.unread) {
-          const line = document.createElement('p');
-          line.className = 'hd-note';
-          line.textContent = item.text;
-          preview.appendChild(line);
-        }
-      }
+      showUnread(got.unread);
       preview.appendChild(add);
       preview.hidden = false;
       sayIt(t('labImportFound', { n: pending.length }));

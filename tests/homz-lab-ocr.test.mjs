@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gateRows, valueWords, wordsOf, CONFIDENCE_FLOOR, MAX_BYTES } from '../lib/homz/lab-ocr.mjs';
+import { parseLabLine } from '../lib/homz/lab-report.mjs';
 
 const row = (name, value, unit = '') => ({ name, value, unit });
 
@@ -71,4 +72,19 @@ test('a file that is not an image, or is too large, is refused before the engine
   assert.equal((await readReportImage({ file: { name: 'a.jpg', type: 'image/jpeg', size: MAX_BYTES + 1 }, engine })).reason, 'too_large');
   assert.equal((await readReportImage({ file: null, engine })).reason, 'empty');
   assert.equal(touched, false);
+});
+
+test('a printed ratio keeps both numbers and is found in the picture', () => {
+  // A blood-pressure style ratio is one printed word with two numbers. The form takes one
+  // value, so the second travels in the unit: "124 /76" reaches the person whole, and the
+  // gate finds the row against the word the engine printed rather than blanking it.
+  const row = parseLabLine('Blood Pressure 124/76');
+  assert.deepEqual(row, {name: 'Blood Pressure', value: 124, unit: '/76'});
+  const words = [{text: '124/76', confidence: 92, bbox: {x0: 0, y0: 0, x1: 1, y1: 1}}];
+  assert.deepEqual(valueWords(words).map((w) => w.text), ['124/76']);
+  const gated = gateRows([row], words);
+  assert.equal(gated.rows[0].value, 124);
+  assert.equal(gated.rows[0].reason, '');
+  // A date is still not a ratio.
+  assert.equal(parseLabLine('Collected 24/12/2026'), null);
 });
