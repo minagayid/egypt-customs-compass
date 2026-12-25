@@ -45,6 +45,16 @@ export const CAPACITY = {
     hi: 'सहायक की आज की मुफ़्त क्षमता खत्म हो गई है। यह {at} (काहिरा समय) पर लौट आएगा। पेज की बाकी चीज़ें काम करती हैं: पेपर खोज, स्रोत, इमेज मेकर और पेटेंट रजिस्टर के लिंक।',
     'zh-hans': '助手的今日免费额度已用完，{at}（开罗时间）恢复。页面其他功能仍可使用：论文检索、来源、图像生成和专利登记处链接。',
   },
+  refused: {
+    en: 'The assistant would not answer that one, and the guide does not cover it in its own words. Say it again in different words, or narrow it to one part of the idea.',
+    ar: 'المساعد لم يجب على هذا السؤال، والدليل لا يغطيه بكلماته. أعد صياغته بكلمات أخرى، أو ضيّقه على جزء واحد من الفكرة.',
+    fr: "L'assistant n'a pas répondu à cette question, et le guide ne la couvre pas dans ses propres mots. Reposez-la autrement, ou réduisez-la à une partie de l'idée.",
+    es: 'El asistente no respondió a esa pregunta, y la guía no la cubre con sus propias palabras. Formúlala de otra manera, o redúcela a una parte de la idea.',
+    de: 'Der Assistent hat diese Frage nicht beantwortet, und der Leitfaden deckt sie nicht mit eigenen Worten ab. Formulieren Sie sie anders oder beschränken Sie sie auf einen Teil der Idee.',
+    ru: 'Помощник не ответил на этот вопрос, и руководство не покрывает его своими словами. Переформулируйте вопрос или сузьте его до одной части идеи.',
+    hi: 'सहायक ने उस प्रश्न का उत्तर नहीं दिया, और मार्गदर्शिका अपने शब्दों में उसे नहीं समझाती। प्रश्न को दूसरे शब्दों में कहें, या विचार के एक हिस्से तक सीमित करें।',
+    'zh-hans': '助手没有回答这个问题，指南也没有用自己的话涵盖它。请换一种说法，或把它缩小到想法的一部分。',
+  },
   busy: {
     en: 'The assistant is busy for the moment, so it could not answer this turn. Say it again in a minute; nothing you wrote was lost.',
     ar: 'المساعد مشغول في هذه اللحظة، فلم يستطع الرد على هذه الرسالة. أعد المحاولة بعد دقيقة؛ لم يُفقد شيء مما كتبت.',
@@ -154,6 +164,14 @@ const TALK_RULES = [
   'Never open by restating the idea. Never begin with "the device will". If the idea cannot work as described, say so in the first sentence and say what would make it work.',
   'Ask at most ONE question per turn, and only if the answer changes the design. If nothing is missing, say the idea is ready, set ready to true, and stop asking.',
   'When you restate the idea, restate only what the person actually said.',
+  /* Asked how to protect an idea before showing it to a company, the model answered "I can't
+     help with that topic" on the live route on 26 December, while the same intent framed as
+     documentation answered in full and the same question in Arabic answered with a disclaimer
+     and a redirect. So the refusal is about how the question is read, not about the question:
+     protecting an idea is an engineering question first. This rule says how to answer it, and
+     says plainly that the legal side is a lawyer's, so the answer is useful without pretending
+     to be advice. */
+  'When someone asks how to protect, keep or share an idea before showing it to a company, answer it as an engineering question: what to write down and keep (a dated description of what it does and the one part that makes it work, who has seen it and when), what not to send before a signed confidentiality agreement, and what to ask a lawyer to decide. Say in one clause that the legal route is a lawyer\'s call, then continue the conversation with the next engineering question. Never refuse this question and never answer it with only a disclaimer.',
 ];
 
 /* The JSON mode schema. Workers AI enforces this at the decoder for
@@ -288,6 +306,44 @@ function jsonOf(raw) {
 const strList = (x, max, n) => [...new Set((Array.isArray(x) ? x : []).map((v) => clean(String(v), max)).filter(Boolean))].slice(0, n);
 
 /** One turn of the conversation, checked. */
+/* A provider's refusal is not an answer.
+ *
+ * gpt-oss-120b answered "I can't help with that topic." to a real question on the live route on
+ * 26 December, in the shape the schema asks for, so the parser accepted it and the visitor read a
+ * refusal as the site's answer. A refusal is a string that is not a signal, the same way "neurons"
+ * was: it has to be recognised as a failure of that attempt, not treated as content.
+ *
+ * The test is deliberately narrow, because "I can't tell you the size without the flow rate" is a
+ * good engineering answer that begins with a refusal-shaped clause. A refusal is short, carries no
+ * question mark, opens with one of the closed set of refusal phrases, and offers no redirect.
+ */
+const REFUSAL_OPENERS = [
+  /^\s*(?:i['\u2019]?m sorry|i am sorry|sorry)[^?]{0,80}?(?:can(?:not|['\u2019]t)|unable to|won['\u2019]?t)\s+(?:help|assist|provide|answer|engage|discuss|offer)/i,
+  /^\s*i\s+(?:can(?:not|['\u2019]t)|am (?:not able|unable) to|won['\u2019]?t|will not)\s+(?:help|assist|provide|answer|engage|discuss|offer|comply|support)/i,
+  /^\s*(?:as an ai|i am an ai|i['\u2019]?m an ai)\b/i,
+  /^\s*(?:لا أستطيع|لا يمكنني|لا أقدر|أنا آسف|عذراً|عذرا)[^؟?]{0,80}?(?:أساعد|مساعد|أقدم|أجيب|أشارك)/,
+  /^\s*(?:je ne peux pas|je suis désolé|no puedo|lo siento|ich kann nicht|es tut mir leid|मैं मदद नहीं कर सकता|я не могу|抱歉|很抱歉)/i,
+];
+/* A reply that redirects is answering, not refusing: it names what it will do instead. */
+const REDIRECT = /\b(?:however|instead|here(?:'s| is| are) what|what i can|i can still|let me)\b|\bلكن\b|\bبقدر\b/i;
+
+export function refusalShaped(text) {
+  const reply = String(text == null ? '' : text).trim();
+  if (!reply) return false;
+  if (reply.includes('?') || reply.includes('؟')) return false;
+  if (reply.split(/\s+/).length > 70) return false;
+  if (REDIRECT.test(reply)) return false;
+  return REFUSAL_OPENERS.some((re) => re.test(reply));
+}
+
+/** The same test on a raw model answer: the reply field when it parses, the text when it does not. */
+export function refusalInContent(content) {
+  const raw = String(content == null ? '' : content);
+  const data = jsonOf(raw);
+  const reply = data && typeof data.reply === 'string' ? data.reply : raw;
+  return refusalShaped(reply);
+}
+
 export function parseTalk(raw, offered) {
   const data = jsonOf(raw);
   if (!data) return { ok: false, reason: 'unreadable_model_output' };

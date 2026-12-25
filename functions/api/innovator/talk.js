@@ -9,7 +9,7 @@
  * When it is not bound the page says so rather than showing an empty thread.
  */
 
-import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildReviseMessages, buildTalkMessages, capacityReply, parseCompose, parseTalk, validateTalk } from '../../_lib/innovator-talk.mjs';
+import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildReviseMessages, buildTalkMessages, capacityReply, parseCompose, parseTalk, refusalInContent, validateTalk } from '../../_lib/innovator-talk.mjs';
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 
@@ -109,6 +109,11 @@ export const onRequestPost = async ({ request, env }) => {
     budgetMs: MODEL_TIMEOUT_MS * 2,
     jsonMode: true,
     workersFormat: { type: 'json_schema', json_schema: schema },
+    /* A refusal is a failed attempt, not an answer. gpt-oss-120b answered "I can't help with that
+       topic" to a real question on the live route on 26 December, inside the schema, so the parser
+       accepted it and the visitor read a refusal as the site's answer. The judge below makes the
+       chain treat it the way it treats a rate limit: this provider failed, try the next one. */
+    ...(req.mode === 'talk' ? { judge: (content) => (refusalInContent(content) ? { accept: false, note: 'refused' } : { accept: true }) } : {}),
     /* No provider named means the old order, Groq then the binding. */
     ...(req.provider === 'auto' ? {} : { order: [req.provider] }),
     /* A named model is already checked against the closed list for that provider
@@ -132,8 +137,8 @@ export const onRequestPost = async ({ request, env }) => {
        Only the unpinned route gets this. A caller that named one provider is a
        batch job, and a batch job must see the failure rather than a polite
        sentence it could mistake for content. */
-    if (why === 'quota' || why === 'busy' || why === 'busy_then_quota') {
-      const kind = why === 'busy' ? 'busy' : 'out';
+    if (why === 'quota' || why === 'busy' || why === 'busy_then_quota' || why === 'refused') {
+      const kind = why === 'refused' ? 'refused' : (why === 'busy' ? 'busy' : 'out');
       const at = resetClock();
       const said = capacityReply(req.language, kind, at);
       console.warn('[innovator/talk] capacity ' + kind, JSON.stringify(chain.attempts));

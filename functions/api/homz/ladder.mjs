@@ -177,7 +177,12 @@ export async function markExhausted(kv, name) {
 export async function refusedToday(kv, rung) {
   try {
     if (!kv) return false;
-    return (await kv.get(refusedKey(rung, DAY()))) === '1';
+    /* A rung object or its name: the talk route's provider list names providers as strings, and a
+       string handed to the object form silently reads model_refused:undefined:<day>, which is a
+       refusal that is never found. The name is what the key is made of, so accept either. */
+    const name = typeof rung === 'string' ? rung : (rung && rung.name);
+    if (!name) return false;
+    return (await kv.get('model_refused:' + name + ':' + DAY())) === '1';
   } catch { return false; }
 }
 

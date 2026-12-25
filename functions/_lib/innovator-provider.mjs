@@ -438,6 +438,18 @@ function callOne(provider, env, messages, options) {
  * instance) moves on to the next provider; one that stops it (the guard rejected
  * what the model wrote) comes back so the caller can repair it.
  */
+/* One place knows which provider is spent. The talk route had its own provider list and never
+   consulted the ladder, so a provider that had refused its free allowance for the day was still
+   asked by talk, and Workers AI went unused there while the account still had neurons. The route
+   keeps its own models and schema - those differ per endpoint - but the ledger of refusals is the
+   ladder's, so a refusal recorded anywhere is honoured everywhere. */
+import { markExhausted, refusedToday } from '../api/homz/ladder.mjs';
+import { getKV } from '../api/homz/_lib.mjs';
+
+function ladderKv(env) {
+  try { return getKV(env); } catch { return null; }
+}
+
 export async function runChain(env, messages, options = {}) {
   const started = Date.now();
   const attempts = [];
@@ -464,9 +476,16 @@ export async function runChain(env, messages, options = {}) {
 
   /* One pass over the providers. Returns the success object, or null when every
      provider in this pass failed. */
+  const kv = options.kv || ladderKv(env);
   const onePass = async (caps) => {
     let first = true;
     for (const provider of order) {
+      /* The provider itself said no for today. Asking it again spends the visitor's turn on a
+         refusal we already have on record. */
+      if (await refusedToday(kv, provider)) {
+        attempts.push({ provider, model: null, state: 'skipped_refused', detail: 'the provider refused its free allowance today', ms: 0 });
+        continue;
+      }
       /* A caller may name one model from that provider's closed list; the
          attempt record and the returned model then name what actually ran.
          With no name, each of the provider's own models gets its turn: one spent
@@ -515,6 +534,7 @@ export async function runChain(env, messages, options = {}) {
             continue;
           }
           attempts.push({ provider, model, state, detail, ms, ...(asked ? { retryAfterMs: asked } : {}) });
+          if (state === 'quota') await markExhausted(kv, provider);
           break;
         }
       }
@@ -530,14 +550,14 @@ export async function runChain(env, messages, options = {}) {
      A spent daily allowance is the one failure a second pass cannot fix, so it is
      not tried. */
   const states = attempts.map((a) => a.state);
-  const hopeless = states.length > 0 && states.every((s) => s === 'quota');
+  const hopeless = states.length > 0 && states.every((s) => s === 'quota' || s === 'skipped_refused');
   const left = budget - (Date.now() - started);
   if (options.secondPass !== false && !hopeless && left > 12000) {
     const again = await onePass({ first: Math.min(10000, left), next: Math.min(10000, left) });
     if (again) return again;
   }
   const all = attempts.map((a) => a.state);
-  const onlyAllowance = all.length > 0 && all.every((s) => s === 'quota' || s === 'rate' || s === 'rate_wait');
+  const onlyAllowance = all.length > 0 && all.every((s) => s === 'quota' || s === 'rate' || s === 'rate_wait' || s === 'skipped_refused');
   return { ok: false, attempts, providers: ready, error: new ProviderError(onlyAllowance ? 'quota' : 'failed', all.join(','), null, null) };
 }
 
@@ -546,6 +566,11 @@ export function failureReason(result) {
   const states = (result.attempts || []).map((a) => a.state);
   if (!states.length) return 'unconfigured';
   if (states.includes('key')) return 'key';
+  /* Every provider refused the question itself, rather than running out: a different failure from a
+     spent allowance, and the one the visitor is owed a retrieval answer for. A refusal mixed with a
+     spent allowance is reported as the allowance, because that is what will clear by itself. */
+  const refused = states.some((s) => s === 'refused');
+  if (refused && !states.some((s) => s === 'rate' || s === 'rate_wait' || s === 'quota')) return 'refused';
   const busy = states.some((s) => s === 'rate' || s === 'rate_wait');
   const spent = states.some((s) => s === 'quota');
   if (busy && !spent) return 'busy';
