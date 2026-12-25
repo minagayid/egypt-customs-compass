@@ -18,6 +18,10 @@ const KD={A:1.8,R:-4.5,N:-3.5,D:-3.5,C:2.5,Q:-3.5,E:-3.5,G:-0.4,H:-3.2,I:4.5,L:3
 const PKA={nTerm:8.6,cTerm:3.6,C:8.5,D:3.9,E:4.1,H:6.5,K:10.8,R:12.5,Y:10.1};
 
 const DNA_ONLY=/^[ACGT]+$/, NUCLEOTIDE=/^[ACGTUN]+$/, PROTEIN=/^[ACDEFGHIKLMNPQRSTVWYXBZUO]+$/;
+/* Letters that are valid IUPAC nucleotide codes and also valid amino acids describe
+   two different molecules. Several degenerate codes in a row, in a string long
+   enough to be a sequence, is a nucleotide read - not a peptide. */
+const IUPAC_NUCLEOTIDE=/^[ACGTURYSWKMBDHVN]+$/, DEGENERATE_NUCLEOTIDE=/[RYSWKMBDHV]/g, PROTEIN_ONLY=/[EFILPQZJO*]/;
 
 /* Keep letters only. FASTA headers, digits (line numbers), spaces and
    punctuation are dropped and counted, so the page can say what it ignored
@@ -57,6 +61,10 @@ export function detectKind(sequence){
     const u=(sequence.match(/U/g)||[]).length,t=(sequence.match(/T/g)||[]).length;
     const kind=u&&!t?'rna':t&&u?'nucleotideMixed':t?'dna':(DNA_ONLY.test(sequence)?'dna':'rna');
     return {kind,assumed:DNA_ONLY.test(sequence)};
+  }
+  if(IUPAC_NUCLEOTIDE.test(sequence)&&!PROTEIN_ONLY.test(sequence)){
+    const codes=[...new Set(sequence.match(DEGENERATE_NUCLEOTIDE)||[])].sort();
+    if(codes.length>=2&&sequence.length>=10)return {kind:'ambiguousNucleotide',length:sequence.length,codes};
   }
   if(PROTEIN.test(sequence))return {kind:'protein'};
   return {kind:'invalid'};
@@ -122,7 +130,11 @@ export function proteinProperties(sequence){
   for(let i=0;i<60;i++){const mid=(low+high)/2;if(chargeAt(seq,mid)>0)low=mid;else high=mid;}
   const counts={};
   for(const aa of seq)counts[aa]=(counts[aa]??0)+1;
-  return {length:seq.length,mass,gravy:hydropathy/seq.length,pI:(low+high)/2,
+  /* covered is how many residues the mass, pI, GRAVY and aromaticity were computed
+     from; total is how many letters the reader pasted. X, B, Z, U, O and anything
+     else have no residue values in the table, so a length and a mass that disagree
+     must say so rather than sit next to each other. */
+  return {length:seq.length,covered:seq.length,total:sequence.length,mass,gravy:hydropathy/seq.length,pI:(low+high)/2,
     aromaticity:aromatic/seq.length,composition:Object.entries(counts).sort((a,b)=>b[1]-a[1])};
 }
 
@@ -172,6 +184,7 @@ export function findPeptide(index,peptide,{limit=12,maxHits=500}={}){
    the letters support. A nucleotide input is translated in all six frames and
    each open reading frame is searched; a protein input is searched whole. */
 export function analyseSequence({sequence,kind,ref}){
+  if(kind==='ambiguousNucleotide')return {kind,length:sequence.length,props:null,match:null,frames:[]};
   if(kind==='protein'){
     const props=proteinProperties(sequence);
     return {kind,length:sequence.length,props,match:findPeptide(ref.index,sequence)};

@@ -605,6 +605,10 @@ async function runAnalysis(){
      string of nothing but ACGTU is a nucleotide sequence, not an ambiguous one. */
   if(kind.kind==='short'){seq.phase='short';seq.short={length:kind.length,minimum:kind.minimum,alphabet:kind.alphabet};seq.result=null;seq.dropped=dropped;render('seq-input');return;}
   if(kind.kind==='invalid'||kind.kind==='empty'){seq.phase=kind.kind;seq.result=null;seq.dropped=dropped;render('seq-input');return;}
+  /* Degenerate nucleotide codes are also amino-acid letters, so the string cannot be
+     told apart by its alphabet alone. Say that, compute nothing, and do not load the
+     reference set for a sequence the page is not going to analyse. */
+  if(kind.kind==='ambiguousNucleotide'){seq.phase='ambiguousNucleotide';seq.ambiguous={length:kind.length,codes:kind.codes};seq.result=null;seq.dropped=dropped;render('seq-input');return;}
   seq.phase='loading';seq.result=null;render('seq-status');
   try{await loadReference();}catch{seq.phase='failed';render('seq-status');return;}
   seq.result={...analyseSequence({sequence,kind:kind.kind,ref:{index:seq.ref}}),assumed:kind.assumed,dropped};
@@ -621,16 +625,17 @@ function matchesBlock(match,heading){
 }
 function sequenceResult(r){
   const wrap=el('div',{class:'seq-out'});
-  const kindText=r.kind==='protein'?val('seqKindProtein',{n:num(r.length)}):val(r.kind==='rna'?'seqKindRna':'seqKindDna',{n:num(r.length)});
-  append(wrap,[el('p',{class:'seq-kind'},kindText),r.assumed?note(val('seqAssumed')):null,r.dropped?note(val('seqKindInvalid',{n:num(r.dropped)})):null]);
+  const kindText=r.kind==='ambiguousNucleotide'?val('seqKindAmbiguousNucleotide',{codes:(r.codes??[]).join(', '),n:num(r.length)}):r.kind==='protein'?val('seqKindProtein',{n:num(r.length)}):val(r.kind==='rna'?'seqKindRna':'seqKindDna',{n:num(r.length)});
+  append(wrap,[el('p',{class:'seq-kind'},kindText),r.assumed?note(val('seqAssumed')):null,r.kind==='nucleotideMixed'?note(val('mixedNote')):null,r.dropped?note(val('seqKindInvalid',{n:num(r.dropped)})):null]);
   if(r.kind==='protein'&&r.props){
     append(wrap,[el('h3',{},val('seqProps')),el('ul',{class:'seq-props'},
       el('li',{},val('seqMass',{n:num(Math.round(r.props.mass))})),
       el('li',{},val('seqPI',{n:num(r.props.pI,2)})),
       el('li',{},val('seqGravy',{n:num(r.props.gravy,3)})),
-      el('li',{},val('seqAromatic',{n:num(r.props.aromaticity,3)})))]);
+      el('li',{},val('seqAromatic',{n:num(r.props.aromaticity,3)}))),
+      Number.isSafeInteger(r.props.covered)&&r.props.covered<r.props.total?note(val('propsPartial',{n:num(r.props.covered),total:num(r.props.total)})):null]);
   }
-  if(r.kind!=='protein'){
+  if(r.kind!=='protein'&&r.kind!=='ambiguousNucleotide'){
     append(wrap,[el('p',{},val('seqOrfs')),
       el('ul',{class:'seq-frames'},(r.frames??[]).map(f=>el('li',{},val('seqOrfLine',{frame:f.frame,start:num(f.ntStart),end:num(f.ntEnd),n:num(f.peptide.length)}))))]);
   }
@@ -714,6 +719,7 @@ function sequencePanel(){
   else if(seq.phase==='empty')status.textContent=val('seqEmpty');
   else if(seq.phase==='short')status.textContent=val('seqKindShort',{n:num(seq.short?.length??0),min:num(seq.short?.minimum??20)});
   else if(seq.phase==='invalid')status.textContent=val('seqKindInvalid',{n:num(seq.dropped??0)});
+  else if(seq.phase==='ambiguousNucleotide')status.textContent=val('seqKindAmbiguousNucleotide',{codes:(seq.ambiguous?.codes??[]).join(', '),n:num(seq.ambiguous?.length??0)});
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
   return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,chooser,label,field,el('div',{class:'seq-actions'},run),status,out]);
 }
