@@ -92,3 +92,25 @@ performed the publish, and the time of the publish as distinct from the time of 
 first two are already there. The third does not exist yet anywhere the site can read, and the
 fourth is currently the commit time, which is why a publish two hours later still reads as the
 commit's timestamp.
+
+## Served-page walks, and one that was deliberately not repeated
+
+**Served, re-read at 17:49 local on 25 December.** `https://atlasworkbench.pages.dev/version.json`
+with a cache-buster, and the page's own token:
+
+    commit 7b7cf66   build 7b7cf66f   ?v= 7b7cf66f   built_at 2026-12-25T15:46:54Z
+
+The French HomzDoctor handover-sheet walk was **not** repeated on this build, and that is a
+judgement rather than an omission: the build moved, but what changed in it is `site/account.js`
+(the Google loader) and the case-response reader, not the French form, its copy or the handover
+sheet. A walk that cannot fail is motion, not evidence, and repeating one on every build teaches
+the next reader that the row is noise. The walk stands at its last run against the same page
+bytes; it should be repeated when the page, its copy or the sheet rendering changes, not when the
+deploy token does.
+
+What was checked on 7b7cf66 instead, because those are the bytes that changed: the served
+`site/account.js` builds exactly one script element and defines and calls `loadGoogle`, and
+`/api/auth/setup?tenant=homzdoctor` answers `google: true` with a client id - the three facts that
+together mean the button renders. And a demonstration intake posted to the served
+`/api/homz/cases` the way the page posts it answers `demo: true`, `status: demo`, a case carrying
+its intake and a null case id, which is the shape the page now accepts.
