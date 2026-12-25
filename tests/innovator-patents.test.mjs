@@ -148,3 +148,18 @@ test('a family is one row, keeping the granted number and carrying the others', 
   assert.deepEqual(brush.alsoPublishedAs.map((x) => x.number), ['EP2222222A1'], 'the other number travels on the row');
   assert.equal(brush.familySize, 2);
 });
+
+test('the register query means the topic: a title must carry at least two of the words', async () => {
+  const { lodQuery, lodTerms } = await import('../functions/_lib/innovator-lib.mjs');
+  const words = lodTerms('solar panel cleaning brush'.split(' '));
+  assert.deepEqual(words, ['solar', 'panel', 'cleaning', 'brush'], 'stop words dropped, four kept');
+  const sparql = lodQuery('solar panel cleaning'.split(' '));
+  /* One CONTAINS alone matched "CLEANING" and "Cleaning devices" of any kind; two ANDed
+     together ran past sixty seconds. The pairs are what is both fast and relevant. */
+  assert.match(sparql, /solar/);
+  assert.match(sparql, /panel/);
+  assert.match(sparql, /cleaning/);
+  assert.equal((sparql.match(/&&/g) || []).length, 3, 'three pairs for three words');
+  assert.match(sparql, /LIMIT 40/);
+  assert.equal(lodQuery(['a', 'b']), '', 'nothing to search without a real word');
+});

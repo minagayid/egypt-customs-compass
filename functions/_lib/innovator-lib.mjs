@@ -59,17 +59,40 @@ async function upstream(source,job,ms){
    Its SPARQL endpoint is public. A title filter is the cheap query; joining the date inside the
    same pattern makes it scan and time out, so dates come in a second, subject-keyed query. */
 const LOD_ENDPOINT='https://data.epo.org/linked-data/query';
-export function lodTerm(terms){
- const clean=(terms||[]).map(t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,'')).filter(t=>t.length>=5).sort((a,b)=>b.length-a.length);
- return clean[0]||'';
+/* The words worth searching on: four letters or more, no stop words, in the order the
+   reader wrote them, at most four. */
+const LOD_STOP=new Set(['for','the','and','with','from','that','this','into','over','under','using','based','device','system','method','apparatus']);
+export function lodTerms(terms){
+ const clean=(terms||[]).map(t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,'')).filter(t=>t.length>=4&&!LOD_STOP.has(t));
+ return [...new Set(clean)].slice(0,4);
 }
+/* A query that means the topic, at the cost of one scan.
+
+   Measured against the register on 25 December, all on "solar panel cleaning":
+   one term alone, 36 s cold and 0.8 s warm, and it returns "CLEANING", "Cleaning
+   devices" - cleaning of anything, which for a prior-art question is worse than
+   useless because it looks like an answer. Two terms ANDed together ran past sixty
+   seconds and never returned. A plain OR of the three came back in 0.9 s and filled
+   the page with the shortest generic titles, because OR is satisfied by one word.
+
+   What works is an OR of the PAIRS: the row has to carry at least two of the
+   reader's words. That took 5.2 s and returned "Solar cell panel assembly",
+   "Folding and stabilization of solar array panels" - the topic, not the word.
+   With two words there is no pair to require, so they are ORed and the ranking in
+   lodTopic puts the rows carrying both first. */
 export function lodQuery(terms){
- /* One term only, the longest: each extra CONTAINS makes the endpoint scan again, and two
-    terms took it from three seconds to past seven. The other words still rank the rows here. */
- const clean=(terms||[]).map(t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,'')).filter(t=>t.length>=5).sort((a,b)=>b.length-a.length).slice(0,1);
- if(!clean.length)return '';
- const filters=clean.map(t=>'CONTAINS(LCASE(STR(?title)), "'+t+'")').join(' && ');
- return 'PREFIX p: <http://data.epo.org/linked-data/def/patent/> SELECT ?s ?title WHERE { ?s p:titleOfInvention ?title . FILTER('+filters+') } LIMIT 20';
+ const words=lodTerms(terms);
+ if(!words.length)return '';
+ const c=w=>'CONTAINS(LCASE(STR(?title)), "'+w+'")';
+ let filter;
+ if(words.length===1)filter=c(words[0]);
+ else if(words.length===2)filter='('+c(words[0])+' || '+c(words[1])+')';
+ else{
+  const pairs=[];
+  for(let i=0;i<words.length;i+=1)for(let j=i+1;j<words.length;j+=1)pairs.push('('+c(words[i])+' && '+c(words[j])+')');
+  filter=pairs.join(' || ');
+ }
+ return 'PREFIX p: <http://data.epo.org/linked-data/def/patent/> SELECT ?s ?title WHERE { ?s p:titleOfInvention ?title . FILTER('+filter+') } LIMIT 40';
 }
 function lodNumber(uri){
  /* The publication URIs end in a trailing dash: .../publication/EP/0341152/B1/- .
@@ -108,9 +131,15 @@ function lodKeep(key,rows){
    closer to what the reader asked for than one carrying the search word alone. */
 function rankByQuery(rows,terms){
  const words=(terms||[]).map(t=>String(t).toLowerCase()).filter(t=>t.length>=4);
+ /* The head word is the last one the reader wrote, and in an English title it is the
+    thing itself: "solid state battery" is about batteries, and a title carrying
+    "solid" and "state" but no battery is a laser. Matching more words ranks first,
+    and carrying the head word outranks carrying the others. */
+ const head=words.length?words[words.length-1]:'';
  return rows.map(row=>{
   const title=String(row?.title||'').toLowerCase();
-  return {row,score:words.reduce((n,w)=>n+(title.includes(w)?1:0),0)};
+  const matched=words.reduce((n,w)=>n+(title.includes(w)?1:0),0);
+  return {row,score:matched*2+(head&&title.includes(head)?1:0)};
  }).sort((a,b)=>b.score-a.score).map(x=>x.row);
 }
 async function lodTopic(q,fetcher,signal){
@@ -119,11 +148,13 @@ async function lodTopic(q,fetcher,signal){
  const url=LOD_ENDPOINT+'?query='+encodeURIComponent(sparql);
  const cached=lodCached(sparql);
  if(cached)return cached;
- /* Nine seconds, then fifteen: the measured cold answer is sixteen to twenty-four, and
-    an eight-second clock on both attempts is what turned a real topic into a timeout
-    line two times out of three on 24 December. */
+ /* Measured on 25 December: a query string the register has never seen takes thirty to
+    sixty seconds for its first scan, and every later call for that same string comes
+    back in about a second. Nine and fifteen seconds were too short for the first one,
+    so a novel topic always read as a timeout. Twenty and twenty-five cover the scan;
+    the answer is kept for ten minutes, so the second visitor never waits. */
  let r=null,lastErr=null;
- const clocks=[9000,15000];
+ const clocks=[20000,25000];
  for(let attempt=0;attempt<clocks.length;attempt++){
   try{r=await lodAttempt(fetcher,url,signal,clocks[attempt]);lastErr=null;break}
   catch(err){lastErr=err;if(signal?.aborted)break}
@@ -285,7 +316,7 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
   return !cutoff||row.dates.publication<=cutoff?[row]:[];
  },ms):pinned?{
   rows:sampleRows(cutoff),status:{source:sources[3],ok:true,state:'pinned_snapshot',count:sampleRows(cutoff).length}
- }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,26000)):disabled(sources[3],'not_requested_for_topic');
+ }:mode==='patent'?upstream(sources[3],async signal=>lodTopic(q,fetcher,signal),Math.max(ms,48000)):disabled(sources[3],'not_requested_for_topic');
  /* Both registers are asked at the same moment, each with its own query, and neither is trimmed to
     match the other. The USPTO one is asked only for a topic: an exact EP number is not its query. */
  const usptoJob=paperOnly||exact||pinned?null:mode==='patent'?usptoRun(q,env,Math.max(ms,12000)):null;
@@ -296,7 +327,11 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
  const ok=sourceStatus.some(x=>x.ok);
  return json({query:q,results:[...papers,...patents.map(x=>({...x,authors:x.inventors,year:Number(x.dates.publication.slice(0,4)),venue:'Patent record'}))],papers,patents,
   sources:[...new Set([...papers,...patents].map(x=>x.source))],sourceStatus,
-  ...(mode==='patent'&&!exact&&!pinned?{searchedOn:lodTerm(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[])}:{}),
+  ...(mode==='patent'&&!exact&&!pinned?(()=>{
+   const words=lodTerms(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
+   const shape=words.length<=1?'one':words.length===2?'either':'pairs';
+   return {searchedOn:words.join(', '),searchedShape:shape};
+  })():{}),
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
    patents:paperOnly?'not_requested':paperMode?'topic_search_unavailable':pinned?'pinned_ep_sample':!exact?(patentRuns.some(x=>x.status.ok)?'topic_search':'unavailable'):patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
   evidenceBoundary:boundary,...(pinned?{snapshot}:{}),/* An empty answer is never a statement about the world. Two cases, said differently:
