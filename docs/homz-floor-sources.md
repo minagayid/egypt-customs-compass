@@ -310,6 +310,49 @@ rules, each traceable to one line on one page, is the shape of fitting: the page
 set asked for it, not because a clinician would have thought of it unprompted. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
 of the floor's quality, and the pre-fix numbers (6, 8, 6, 6) remain the honest measurements.
 
+### Symptom classes: the fix the seventh set pointed at, and the eighth set's before and after
+
+Five classes, stated once each in `SYMPTOM_CLASSES` in `lib/homz/redflags.mjs`: chest pain, head injury,
+knocked out, bleeding that will not stop, and green vomit. Each carries the words people actually use in
+both languages - "heavy pain in the middle of my chest", "he banged his head", "out cold", «تقل في نص
+صدري», «خبط دماغه» - and each points at the rule that already owns the presentation. A class never
+creates a level: the level, the wording shown to the reader and the population gate all come from the
+rule it names, so a class cannot lift a mild sentence into a severe one and cannot speak outside its
+band.
+
+The eighth set was written before the change, from HealthHub Singapore, with its expectations recorded
+first, so the same set measures both matchers.
+
+| screening | correct | over | missed |
+| --- | --- | --- | --- |
+| eighth set, old matcher | 7 | 2 | 11 |
+| eighth set, symptom classes | 9 | 4 | 7 |
+
+Two more correct and two more over-triaged. The gains are the knocked-out and head-injury wordings
+reaching their rules in both languages. The losses are honest disagreements rather than regressions: two
+chest cases the HealthHub page puts at "seek medical advice" come back emergency through the chest-pain
+rule, which is louder than that page.
+
+What the classes moved in sets already measured, both numbers kept:
+
+| set | before | after |
+| --- | --- | --- |
+| first | 20 / 0 / 0 | 19 / 1 / 0 |
+| fifth | 8 / 3 / 9 | 9 / 3 / 8 |
+| seventh | 7 / 1 / 12 | 9 / 2 / 9 |
+
+Two guards were needed before the layer was safe to keep, and the corpus check is what found them: chest
+pain that is reproduced by pressing on the chest wall is a muscle or a rib and must not fire the chest
+class, and "knocked out" in a dental sentence is a tooth and not a person. With those in place the only
+sentence in the whole test corpus that changed level is "my chest hurts", routine to emergency, which is
+the chest-pain rule being reached by a wording it did not carry before - upward, and consistent with the
+rule itself.
+
+Still missed by the eighth set, and not fixable by a class because no rule owns them: a baby under six
+months who fell from a height, and a child who has not passed urine for eight hours. Both are
+presentations the table has no rule for, and the sources doc now says so rather than letting a class
+layer look like coverage.
+
 ### The seventh unseen set: seven of twenty, and this is the number that stands
 
 Healthify NZ, a service none of the first six used, written with every expectation and its page recorded

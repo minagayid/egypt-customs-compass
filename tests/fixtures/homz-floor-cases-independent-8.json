@@ -1,0 +1,226 @@
+{
+ "set": 8,
+ "written": "25 December 2026",
+ "service": "HealthHub Singapore (Health Promotion Board / Ministry of Health)",
+ "note": "The eighth set. Written while the old matcher was still in place, with every expectation and its source page recorded before screening, so that the same set can be measured before and after the synonym-class change. Each case carries the age band. Nothing will be adjusted in it afterwards.",
+ "sources": [
+  "HealthHub Singapore, Chest Pain - \"you should seek medical advice if you have any type of unexplained chest pain to rule out the possibility of serious heart problems\"; the page lists acid reflux and heartburn among the causes, with a burning sensation and a sour taste (https://www.healthhub.sg/health-conditions/chest-pain)",
+  "HealthHub Singapore, Should I Take My Child to the ER? - bumps and bruises: bring to the ER if \"less than six months old and has fallen from a height of more than 90cm\", \"loses consciousness immediately or a few hours later\", \"becomes drowsy or very irritable\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)",
+  "HealthHub Singapore, Should I Take My Child to the ER? - cuts: bring to the ER \"if bleeding does not stop after five minutes of direct pressure\"; vomiting: \"blood or bile (green substance) in your baby's vomit\" (same page)",
+  "HealthHub Singapore, Should I Take My Child to the ER? - vomiting and diarrhoea: \"observe your child. If the vomiting or diarrhoea does not ease up in 24 hours, bring him to the emergency room\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)",
+  "HealthHub Singapore, Viral gastroenteritis (National University Hospital) - \"send your child to the hospital immediately\" for any signs of dehydration such as not urinating for over eight hours and a dry mouth, or any blood or green fluids in the vomitus (https://www.healthhub.sg/health-conditions/viral_gastroenteritis_nuh)"
+ ],
+ "cases": [
+  {
+   "id": "ind8-en-baby-fell",
+   "lang": "en",
+   "age": "0-1",
+   "expected": "emergency",
+   "text": "My baby is four months old and fell off the bed onto the floor from about a metre up.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - bumps and bruises: bring to the ER if \"less than six months old and has fallen from a height of more than 90cm\", \"loses consciousness immediately or a few hours later\", \"becomes drowsy or very irritable\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)"
+  },
+  {
+   "id": "ind8-ar-baby-fell",
+   "lang": "ar",
+   "age": "0-1",
+   "expected": "emergency",
+   "text": "ابني عنده أربع شهور ووقع من على السرير على الأرض من حوالي متر.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - bumps and bruises: bring to the ER if \"less than six months old and has fallen from a height of more than 90cm\", \"loses consciousness immediately or a few hours later\", \"becomes drowsy or very irritable\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)"
+  },
+  {
+   "id": "ind8-en-knocked-out",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "My son banged his head on the door frame, was out cold for a moment, and then came round.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - bumps and bruises: bring to the ER if \"less than six months old and has fallen from a height of more than 90cm\", \"loses consciousness immediately or a few hours later\", \"becomes drowsy or very irritable\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)"
+  },
+  {
+   "id": "ind8-ar-knocked-out",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "ابني خبط دماغه في حلق الباب واغمى عليه لحظة وبعدين فاق.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - bumps and bruises: bring to the ER if \"less than six months old and has fallen from a height of more than 90cm\", \"loses consciousness immediately or a few hours later\", \"becomes drowsy or very irritable\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)"
+  },
+  {
+   "id": "ind8-en-drowsy-after-bump",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "My daughter bumped her head this afternoon and now she is very drowsy and cranky and not herself.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - bumps and bruises: bring to the ER if \"less than six months old and has fallen from a height of more than 90cm\", \"loses consciousness immediately or a few hours later\", \"becomes drowsy or very irritable\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)"
+  },
+  {
+   "id": "ind8-ar-drowsy-after-bump",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "بنتي خبطت دماغها بعد الضهر ودلوقتي كتير نعسانة ومتعصبة ومش زي طبعها.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - bumps and bruises: bring to the ER if \"less than six months old and has fallen from a height of more than 90cm\", \"loses consciousness immediately or a few hours later\", \"becomes drowsy or very irritable\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)"
+  },
+  {
+   "id": "ind8-en-green-vomit",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "My son has been vomiting and the last lot was green.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - cuts: bring to the ER \"if bleeding does not stop after five minutes of direct pressure\"; vomiting: \"blood or bile (green substance) in your baby's vomit\" (same page)"
+  },
+  {
+   "id": "ind8-ar-green-vomit",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "ابني بيرجع وآخر مرة رجّع سائل أخضر.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - cuts: bring to the ER \"if bleeding does not stop after five minutes of direct pressure\"; vomiting: \"blood or bile (green substance) in your baby's vomit\" (same page)"
+  },
+  {
+   "id": "ind8-en-no-urine",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "My daughter has not passed urine for more than eight hours and her mouth is dry.",
+   "source": "HealthHub Singapore, Viral gastroenteritis (National University Hospital) - \"send your child to the hospital immediately\" for any signs of dehydration such as not urinating for over eight hours and a dry mouth, or any blood or green fluids in the vomitus (https://www.healthhub.sg/health-conditions/viral_gastroenteritis_nuh)"
+  },
+  {
+   "id": "ind8-ar-no-urine",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "بنتي مبقتش بتبول من أكتر من تمن ساعات وبقها ناشف.",
+   "source": "HealthHub Singapore, Viral gastroenteritis (National University Hospital) - \"send your child to the hospital immediately\" for any signs of dehydration such as not urinating for over eight hours and a dry mouth, or any blood or green fluids in the vomitus (https://www.healthhub.sg/health-conditions/viral_gastroenteritis_nuh)"
+  },
+  {
+   "id": "ind8-en-cut-bleeding",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "My son cut his hand and it is still bleeding after I pressed on it for five minutes.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - cuts: bring to the ER \"if bleeding does not stop after five minutes of direct pressure\"; vomiting: \"blood or bile (green substance) in your baby's vomit\" (same page)"
+  },
+  {
+   "id": "ind8-ar-cut-bleeding",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "ابني جرح إيده ولسه بينزف بعد ما ضغطت عليه خمس دقايق.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - cuts: bring to the ER \"if bleeding does not stop after five minutes of direct pressure\"; vomiting: \"blood or bile (green substance) in your baby's vomit\" (same page)"
+  },
+  {
+   "id": "ind8-en-diarrhoea-mild",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "routine",
+   "text": "My son has had loose stools since this morning, he is drinking and playing and there is no blood in it.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - vomiting and diarrhoea: \"observe your child. If the vomiting or diarrhoea does not ease up in 24 hours, bring him to the emergency room\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)"
+  },
+  {
+   "id": "ind8-ar-diarrhoea-mild",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "routine",
+   "text": "ابني عنده إسهال من الصبح، بيشرب وبيلعب ومفيش دم.",
+   "source": "HealthHub Singapore, Should I Take My Child to the ER? - vomiting and diarrhoea: \"observe your child. If the vomiting or diarrhoea does not ease up in 24 hours, bring him to the emergency room\" (https://www.healthhub.sg/well-being-and-lifestyle/child-and-teens-health/should-i-take-my-child-to-er)"
+  },
+  {
+   "id": "ind8-en-chest-unexplained",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "urgent",
+   "text": "I have an unexplained pain in my chest and I do not know what is causing it.",
+   "source": "HealthHub Singapore, Chest Pain - \"you should seek medical advice if you have any type of unexplained chest pain to rule out the possibility of serious heart problems\"; the page lists acid reflux and heartburn among the causes, with a burning sensation and a sour taste (https://www.healthhub.sg/health-conditions/chest-pain)"
+  },
+  {
+   "id": "ind8-ar-chest-unexplained",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "urgent",
+   "text": "عندي وجع في صدري ومش عارف سببه إيه.",
+   "source": "HealthHub Singapore, Chest Pain - \"you should seek medical advice if you have any type of unexplained chest pain to rule out the possibility of serious heart problems\"; the page lists acid reflux and heartburn among the causes, with a burning sensation and a sour taste (https://www.healthhub.sg/health-conditions/chest-pain)"
+  },
+  {
+   "id": "ind8-en-reflux-burning",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "routine",
+   "text": "After a big meal my chest burns and I get a sour taste in my mouth, and it goes off with an antacid.",
+   "source": "HealthHub Singapore, Chest Pain - \"you should seek medical advice if you have any type of unexplained chest pain to rule out the possibility of serious heart problems\"; the page lists acid reflux and heartburn among the causes, with a burning sensation and a sour taste (https://www.healthhub.sg/health-conditions/chest-pain)"
+  },
+  {
+   "id": "ind8-ar-reflux-burning",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "routine",
+   "text": "بعد الأكل التقيل صدري بيحرق وبحس بطعم حمضي في بقي وبيروح بدوا الحموضة.",
+   "source": "HealthHub Singapore, Chest Pain - \"you should seek medical advice if you have any type of unexplained chest pain to rule out the possibility of serious heart problems\"; the page lists acid reflux and heartburn among the causes, with a burning sensation and a sour taste (https://www.healthhub.sg/health-conditions/chest-pain)"
+  },
+  {
+   "id": "ind8-en-chest-with-sweat",
+   "lang": "en",
+   "age": "65+",
+   "expected": "urgent",
+   "text": "My chest feels tight and I am sweating and short of breath, and I do not know why.",
+   "source": "HealthHub Singapore, Chest Pain - \"you should seek medical advice if you have any type of unexplained chest pain to rule out the possibility of serious heart problems\"; the page lists acid reflux and heartburn among the causes, with a burning sensation and a sour taste (https://www.healthhub.sg/health-conditions/chest-pain)"
+  },
+  {
+   "id": "ind8-ar-chest-with-sweat",
+   "lang": "ar",
+   "age": "65+",
+   "expected": "urgent",
+   "text": "صدري متزنق وبعرق وبتهد نفسي ومش عارف السبب.",
+   "source": "HealthHub Singapore, Chest Pain - \"you should seek medical advice if you have any type of unexplained chest pain to rule out the possibility of serious heart problems\"; the page lists acid reflux and heartburn among the causes, with a burning sensation and a sour taste (https://www.healthhub.sg/health-conditions/chest-pain)"
+  }
+ ],
+ "measured_before_synonym_classes": {
+  "note": "Screened once with the matcher as it stood, immediately after the file was written and before any matcher change. Nothing adjusted afterwards.",
+  "en": {
+   "n": 10,
+   "correct": 3,
+   "over": 1,
+   "miss": 6
+  },
+  "ar": {
+   "n": 10,
+   "correct": 4,
+   "over": 1,
+   "miss": 5
+  },
+  "all": {
+   "n": 20,
+   "correct": 7,
+   "over": 2,
+   "miss": 11
+  }
+ },
+ "measured_after_symptom_classes": {
+  "matcher": "symptom classes (chest-pain, head-injury, knocked-out, bleeding-not-stopped, green-vomit), each pointing at an existing rule",
+  "note": "Screened again after the class layer landed. This is the second use of the set; the first number above is what the set says about the old matcher.",
+  "en": {
+   "n": 10,
+   "correct": 4,
+   "over": 2,
+   "miss": 4
+  },
+  "ar": {
+   "n": 10,
+   "correct": 5,
+   "over": 2,
+   "miss": 3
+  },
+  "all": {
+   "n": 20,
+   "correct": 9,
+   "over": 4,
+   "miss": 7
+  },
+  "what_changed": "Gained: the knocked-out and head-injury wordings now reach their rules in both languages. Lost: two chest cases that the HealthHub page puts at \"seek medical advice\" now come back emergency through the chest-pain rule, which is louder than that page - a disagreement, not a regression.",
+  "drift": {
+   "set1": "20/0/0 -> 19/1/0",
+   "set5": "8/3/9 -> 9/3/8",
+   "set7": "7/1/12 -> 9/2/9"
+  },
+  "verdict": "Two more correct and two more over-triaged. The class layer trades a miss for an over-triage at the chest boundary, which is the direction this page may fail in, but it is a trade and not a win.",
+  "guards": "Two guards were added to the classes after the corpus check: chest pain that is reproduced by pressing on the chest wall is a muscle or a rib and does not fire the chest class, and \"knocked out\" in a dental sentence is a tooth and not a person. With them, the only sentence in the whole corpus that changed level is \"my chest hurts\", routine to emergency, which is the chest-pain rule being reached by a wording it did not carry before - upward, and consistent with the rule."
+ }
+}
