@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| a283426 | procad | 41d79302 | procad-p10-recut.patch-1b27567a.gz | procad: a section that cannot close is withheld in the file, not only on the page |
 | a9f061a | anatomy | 6f3f4a7 | anatomy-fallback-1718bf12.patch | anatomy: the page says what to do when WebGL is not there, and the licence reads the same twice |
 | a9f061a | anatomy | f99ea6e | anatomy-licence-spelling-50724993.patch | anatomy: the page says what to do when WebGL is not there, and the licence reads the same twice |
 | 74474e2 | anatomy | 1b661f9 | anatomy-regions-1b661f9-65f8c2b8.patch | anatomy: the regions come from the release's own inclusion tables, not from hand-typed rows |
