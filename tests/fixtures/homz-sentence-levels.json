@@ -1,5 +1,5 @@
 {
- "count": 1476,
+ "count": 1477,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -302,6 +302,7 @@
   "a possessive or plural ending reaches the word": "routine",
   "a prescription decision refuses before it reads the case": "routine",
   "a prescription recommendation with no medicine in it is not a prescription": "routine",
+  "a printed ratio keeps both numbers and is found in the picture": "routine",
   "a provider 400 about JSON is retried once, and the second answer is used": "routine",
   "a quiet case says what it rests on instead of abstaining": "routine",
   "a quotation of advice does not reach the band": "routine",
