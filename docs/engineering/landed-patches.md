@@ -31,6 +31,9 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 315d42a | auth | ed4da4be | atlas-owner-reset-d1-ca29a4d7.patch | account-reset issues its token into the store the redemption route reads |
+| bead971 | auth | a175d23c | atlas-owner-scripts-d1-b7f9cb63.patch | The owner scripts write to D1, and a failed mirror is a warning rather than an exit 1 |
+| 35f1630 | homz | c7233ceb | homz-218-unscreened-record.patch-082a1741.gz | An unscreened case is stored as unscreened, not as routine |
 | a3b3ff1 | auth | 6288cd4b | atlas-role-control-unsaved-v2-on-4bf43b6-3c1e8f40.patch | The role control does not offer a side until a save comes back |
 | 218977a | auth | 6288cd4b | atlas-role-control-unsaved-v2-on-4bf43b6-3c1e8f40.patch | The role control does not offer a side until a save comes back |
 | 4bf43b6 | auth | f6520f71 | atlas-email-verification-rebased-a41f0d92.patch | An unconfirmed address is said to be unconfirmed, and the switch that would send the link exists |
