@@ -182,7 +182,13 @@ export async function pollinationsImage(prompt, seed, fetcher = fetch) {
      allowance on pictures alone;
    - a refusal names which of the two it was, so the page can say "already at today's
      ceiling" instead of "the model failed". */
-export const IMAGE_DAY_CAP = 40;
+/* 20, not 40. One flux image costs 172.80 neurons (measured from Cloudflare's own analytics for
+   25 December: 20 calls, 3,456.00 neurons), so forty pictures is 6,912 neurons - 69% of the
+   whole account's daily allowance, reachable in five requests of eight items. A visitor looking
+   at pictures could starve a person filling in a clinical case, and the picture is the least
+   load-bearing output on the site. Twenty is about a third, two full eight-item requests still
+   work, and the Pollinations and ZeroGPU routes still draw when the allowance is gone. */
+export const IMAGE_DAY_CAP = 20;
 export const IMAGE_KEEP_DAYS = 7;
 export function imageCacheKey(prompt, seed) {
   const text = String(prompt || '') + '|' + String(seed == null ? '' : seed);

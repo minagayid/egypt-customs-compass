@@ -97,6 +97,10 @@ export const onRequestPost = async ({ request, env }) => {
   }
   return response({
     ...image,
+    /* Which provider drew it, named rather than implied: when the free allowance has gone on
+       cases, a visitor may get a Pollinations or Space picture, and a picture that silently
+       changes source is the same failure as a sentence that silently changes author. */
+    drawn_by: image && image.kind ? image.kind : 'none',
     prompt,
     note: 'An illustration of the concept, not an engineering drawing, and not to scale.',
     /* When the image allowance is the thing that ran out, say when it comes back,
