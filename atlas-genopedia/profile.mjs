@@ -1,3 +1,4 @@
+import {createSequenceTools,createReferenceLinks} from './sequence-tools-ui.mjs';
 import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
 import {buildRecord} from './record-export.mjs';
@@ -541,7 +542,7 @@ function proteinView(p){
     props?el('span',{},val('metaPi',{n:num(props.pI,2)})):null,props?el('span',{},val('metaGravy',{n:num(props.gravy,3)})):null),seq,
     p.experimental.status==='ok'||p.predicted.status==='ok'?controls():null,
     el('div',{class:'duo'},experimental(p.experimental),predicted(p.predicted,p.id)),
-    p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p.id,{geneId:p.geneId,genes:p.genes}),variantsPanel(p.variants));
+    p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p.id,{geneId:p.geneId,genes:p.genes}),variantsPanel(p.variants),createReferenceLinks(p.id,lang));
 }
 /* The coding-status scores, kept in one place so a baseline cannot be left
    behind on the next edit. Provenance: the Kaggle kernel
@@ -879,7 +880,7 @@ function render(focus){
   const content=document.createDocumentFragment();
   append(content,[embedded?null:el('div',{class:'gp-top'},el('span',{class:'brand'},'GenoPedia'),' ',el('label',{for:'lang',class:'label gp-language'},el('span',{},val('language')),language)),
     el('header',{class:'gp-hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
-    form,status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),filterPanel(),choose,propertySection(),profile?proteinView(profile):null,research()]);
+    form,status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),createSequenceTools(lang),filterPanel(),choose,propertySection(),profile?proteinView(profile):null,research()]);
   main.replaceChildren(content);
   draw();
   paintTranscript3d();

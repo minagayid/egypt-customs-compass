@@ -171,3 +171,13 @@ body.sub .gp-viewer .unreviewed-result .review-label{color:var(--gold)}
 .gp-viewer .curated-locations{margin:0;padding-inline-start:18px}
 .gp-viewer .curated-locations li{margin:0 0 4px;font-size:.92rem}
 .gp-viewer .keyword-list{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Local quality/report panel: preserve original Atlas navigation and responsive reading. */
+#seq-quality-blast label{display:block;margin-block:.55rem .2rem}
+#seq-quality-blast select,#seq-quality-blast input[type=file]{max-width:100%;display:block;margin-block:.2rem .65rem}
+#seq-quality-blast .seq-report-scroll{overflow-x:auto;max-width:100%}
+#seq-quality-blast table{border-collapse:collapse;width:100%;font-size:.9rem}
+#seq-quality-blast th,#seq-quality-blast td{padding:.5rem;text-align:start;border-block-end:1px solid currentColor;vertical-align:top}
+#seq-quality-blast td small{display:block;max-width:18rem;overflow-wrap:anywhere}
+#seq-quality-blast .seq-metrics{display:grid;grid-template-columns:minmax(8rem,1fr) auto;gap:.3rem .7rem}
+#seq-quality-blast .seq-metrics dd{margin:0;overflow-wrap:anywhere}
