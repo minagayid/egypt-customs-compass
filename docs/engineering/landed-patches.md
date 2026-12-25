@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| 22b2f88 | atlas | 54aab069db | atlas-one-file.patch-f7cee2e6.gz | dentaloop and accounts: titles per locale, both purpose lines, twelve characters on every screen, and a sitemap that stops advertising pages that are off |
+| 213f6f7 | atlas | b0d68a52d8 | auth-floor-twelve.patch-48915df4.gz | accounts: the server's password floor is twelve, and the reset message reads the constant |
+| 25faf81 | atlas | 54aab069db | atlas-one-file.patch-f7cee2e6.gz | dentaloop and accounts: titles per locale, both purpose lines, twelve characters on every screen, and a sitemap that stops advertising pages that are off |
 | 4090bf7 | atlas | 0b3a55a98d | atlas-google-redirect-and-link-f887a852.patch | accounts: a Google sign-in that survives a blocked popup, and a link a person has to agree to |
 | 6042917 | homz | d97f6015f6 | homz-clinic-demo-label.patch-850243e1.gz | homzdoctor: the demo label leads with ownership, and the refusing list is held by a test |
 | 1074a51 | homz | 5bfeaca368 | homz-clinic-approve-membership.patch-93554dbd.gz | homzdoctor: the approve control reads the membership, and a doctor is no longer locked out of the clinic |

@@ -84,7 +84,11 @@ export const SESSION_DAYS = 30;
  * walked away from. Twelve hours rather than the clinician's thirty minutes because this is the
  * cookie a person uses across the day, on their own account. */
 export const ACCOUNT_IDLE_HOURS = 12;
-export const MIN_PASSWORD = 10;
+// Twelve, and it is the number the credential screens show: a label promising twelve over a
+// server accepting ten is a page contradicting itself. It governs what can be created or
+// changed, not what signs in, so an account with a shorter password still works - sign-in
+// checks the hash.
+export const MIN_PASSWORD = 12;
 export const ITERATIONS = 100000;
 
 /* Usage kinds, fixed per tenant. A kind is a word from this list or the request is refused,
