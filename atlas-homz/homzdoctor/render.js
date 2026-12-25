@@ -122,7 +122,11 @@ const T = {
     secTests: 'Tests that would rule out the dangerous ones', lDangerous: 'dangerous if missed',
     lTestKind: 'Kind', lExcludes: 'Would rule out', lResult: 'What the result said',
     assessmentRaised: 'The results raised this case above the first reading, and the page follows the higher one: what came back still left something dangerous possible.',
-    assessmentNote: 'This is drafted by a model from your words, for a clinician to review. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription. The model\'s reading is a suggestion: the fixed warning-pattern check decides how urgent this is, and it can only raise that, never lower it. Photographs and scans are not read by the model. The check runs on a limited free daily allowance, and when that is used up the case stops at the warning-pattern check above.',
+    assessmentNote: 'This is drafted by a model from your words, for a clinician to review. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription. The model\'s reading is a suggestion: the fixed warning-pattern check decides how urgent this is, and it can only raise that, never lower it. Photographs and scans are not read by the model. The check runs on a limited free daily allowance, and when that is used up the case stops at the warning-pattern check above.',    assessmentNote: 'This is drafted by a model from your words, for a clinician to review. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription. The model\'s reading is a suggestion: the fixed warning-pattern check decides how urgent this is, and it can only raise that, never lower it. Photographs and scans are not read by the model. The check runs on a limited free daily allowance, and when that is used up the case stops at the warning-pattern check above.',
+    /* The same card in the mode where nothing is stored. The stored sentence says the draft is for a
+       clinician to review, and on a demonstration nobody will: the page says so itself, three lines
+       above. So this one says what the draft is for and what this deployment does with it. */
+    assessmentNoteDemo: 'This is drafted by a model from your words. This demonstration does not store the case, so nobody will review it here: the draft is what a clinician would read if the case were sent to one. It is not a diagnosis, it does not replace an examination, and nothing here is a prescription. The model\'s reading is a suggestion: the fixed warning-pattern check decides how urgent this is, and it can only raise that, never lower it. Photographs and scans are not read by the model.',
     assessmentRun: 'Run the clinical check', assessmentRunning: 'Reading the case…',
     assessmentOff: 'The clinical check is not set up on this deployment, so this case has only the fields you wrote and the lab readings. Nothing is missing from the case because of it.',
     assessmentNeedsCase: 'The clinical check runs on a stored case, so a clinician can read what it produced and answer it. This demonstration keeps nothing, so it stops at the screening above and the handover sheet below.',
@@ -313,7 +317,9 @@ const T = {
     secTests: 'تحاليل وأشعة تستبعد الأخطر', lDangerous: 'خطر لو اتأخر',
     lTestKind: 'النوع', lExcludes: 'بيستبعد', lResult: 'النتيجة قالت إيه',
     assessmentRaised: 'النتايج رفعت الحالة فوق القراءة الأولى، والصفحة بتمشي على الأعلى: اللي رجع لسه سايب احتمال حاجة خطرة.',
-    assessmentNote: 'ده مكتوب بموديل من كلامك، عشان دكتور يراجعه. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة. قراية الموديل اقتراح: الفحص الثابت للكلمات هو اللي بيحدد الاستعجال، وبيرفعه بس، وما بينزّلوش أبدًا. الصور والأشعة الموديل مش بيقراها. الفحص شغال على رصيد مجاني محدود في اليوم، ولما يخلص الحالة بتوقف عند فحص الكلمات اللي فوق.',
+    assessmentNote: 'ده مكتوب بموديل من كلامك، عشان دكتور يراجعه. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة. قراية الموديل اقتراح: الفحص الثابت للكلمات هو اللي بيحدد الاستعجال، وبيرفعه بس، وما بينزّلوش أبدًا. الصور والأشعة الموديل مش بيقراها. الفحص شغال على رصيد مجاني محدود في اليوم، ولما يخلص الحالة بتوقف عند فحص الكلمات اللي فوق.',    assessmentNote: 'ده مكتوب بموديل من كلامك، عشان دكتور يراجعه. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة. قراية الموديل اقتراح: الفحص الثابت للكلمات هو اللي بيحدد الاستعجال، وبيرفعه بس، وما بينزّلوش أبدًا. الصور والأشعة الموديل مش بيقراها. الفحص شغال على رصيد مجاني محدود في اليوم، ولما يخلص الحالة بتوقف عند فحص الكلمات اللي فوق.',
+    // Written as Arabic: on a demonstration nobody is going to look at this case, and it says so.
+    assessmentNoteDemo: 'ده مكتوب بموديل من كلامك. العرض التجريبي ده مش بيحفظ الحالة، فمحدش هيراجعها هنا: المسودة دي هي اللي دكتور هيقراها لو الحالة اتبعتت لحد. مش تشخيص، ومش بديل عن الكشف، ومفيش هنا روشتة. قراية الموديل اقتراح: الفحص الثابت للكلمات هو اللي بيحدد الاستعجال، وبيرفعه بس، وما بينزّلهوش أبدًا. الصور والأشعة مش بتتقرا بالموديل.',
     assessmentRun: 'شغّل الفحص السريري', assessmentRunning: 'بيقرا الحالة…',
     assessmentOff: 'الفحص السريري مش متظبط على النسخة دي، فالحالة فيها بس اللي انت كتبته وقراءة التحاليل. مفيش حاجة ناقصة في الحالة بسبب كده.',
     assessmentNeedsCase: 'الفحص السريري بيشتغل على حالة متخزّنة، عشان الدكتور يقرا اللي طلع منها ويرد عليه. النسخة دي مش بتخزّن حاجة، فبتوقف عند الفحص اللي فوق والورقة اللي تحت.',
@@ -441,6 +447,41 @@ export function missingTranslations() {
   const en = T.en || {};
   const ar = T.ar || {};
   return Object.keys(en).filter((key) => !(key in ar)).concat(Object.keys(ar).filter((key) => !(key in en)).map((key) => 'ar-only:' + key));
+}
+
+/* The sentences on the patient page that assume a stored case.
+ *
+ * A demonstration keeps nothing, so a sentence that promises a review, a saved case, or a delete on
+ * the server is false there. The four below are not reachable on the public deployment today - the
+ * demo path never calls the clinical check, never shows the cases note, and deletes on the device -
+ * and that is a property worth holding rather than a fact worth remembering: the test beside this
+ * file fails if a new sentence starts talking about the server without being named here, so the
+ * list cannot go stale by omission.
+ *
+ * It is a list of keys, not of strings, so the English and the Arabic are covered by the same
+ * declaration: the Arabic table is a second copy of the copy, and it is where a false promise
+ * survives a fix to the English.
+ */
+export const SERVER_ONLY_COPY = [
+  'statusNote.waiting',            // "Your case is saved..."
+  'statusNote.waitingEmergency',   // "The case is saved, and it was flagged..."
+  'assessmentFailed',              // "...The case itself is saved."
+  'assessmentTimedOut',            // "...The case itself is saved, and you can press the check again."
+  'cases.note',                    // "Deleting one case deletes it on the server too..."
+  'cases.deleted',                 // "Deleted from the server."
+  'otcNotVerified',                // "...A clinician will review this case." (the stored variant)
+  'assessmentNote',                // "...for a clinician to review." (the stored variant)
+];
+
+/** Every copy key in the table, for the guard that keeps the list above honest. */
+export function copyKeys() {
+  return [...new Set([...Object.keys(T.en || {}), ...Object.keys(T.ar || {})])];
+}
+
+/** The text of one key in one language, or '' when the key is not in that table. */
+export function copyText(key, language) {
+  const table = T[language === 'ar' ? 'ar' : 'en'] || {};
+  return typeof table[key] === 'string' ? table[key] : '';
 }
 
 export function t(key, params) {
@@ -693,7 +734,9 @@ export function assessmentCard(record, options = {}) {
       // The reader is told why a model answer can be missing before they notice one is missing.
       out.push(`<p class="sub" data-assess-allowance>${esc(t('assessmentAllowance'))}</p>`);
     } else {
-      out.push(`<p class="sub" data-assess-note>${esc(t('assessmentNote'))}</p>
+      // The record's own status decides which of the two sentences is true; see SERVER_ONLY_COPY.
+      const noteKey = record && record.status === 'demo' ? 'assessmentNoteDemo' : 'assessmentNote';
+      out.push(`<p class="sub" data-assess-note>${esc(t(noteKey))}</p>
     <p class="sub" data-assess-allowance>${esc(t('assessmentAllowance'))}</p>
     <div class="actions" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="assess">${esc(t('assessmentRun'))}</button></div>`);
     }
@@ -708,7 +751,10 @@ export function assessmentCard(record, options = {}) {
   const stateKey = assessState === 'queued' ? 'assessmentQueued'
     : assessState === 'floor' ? 'assessmentFloor'
       : assessState === 'echo_mismatch' ? 'assessmentEchoRefused'
-        : assessState === 'unavailable' ? 'assessmentFloorOnly' : 'assessmentNote';
+        : assessState === 'unavailable' ? 'assessmentFloorOnly'
+          // Same choice as the note above: on a demonstration nobody reviews, so the state line says
+          // what the draft is for rather than promising a review.
+          : (record && record.status === 'demo' ? 'assessmentNoteDemo' : 'assessmentNote');
   out.push(`<p class="sub" data-assess-state="${assessState}">${esc(t(stateKey))}</p>`);
   if (raisedAfterResults) out.push(`<p class="sub" data-assess-raised>${esc(t('assessmentRaised'))}</p>`);
   if (assessment.summary) out.push(`<p class="hd-assess-sum">${esc(assessment.summary)}</p>`);
