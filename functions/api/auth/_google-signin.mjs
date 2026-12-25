@@ -101,13 +101,17 @@ export async function signInWithGoogleCredential({ env, tenant, credential, requ
         'This address already has an account here. Sign in with its password once, and this page will connect Google to it, so you can use Google from then on.',
         { can_connect: true, link_offer: offer });
     }
-    if (existing.google_sub && String(existing.google_sub) !== subject) {
+    /* The same narrowing as the connect route: a subject is scoped to a Firebase project, so the
+     * account's single google_sub could not answer this question. The address can, and it is the
+     * one thing about a Google identity that does not change with the project. */
+    if (existing.google_email && normaliseEmail(existing.google_email) !== email) {
       return refusal(409, 'account_linked_elsewhere', 'This account is already connected to a different Google account.');
     }
     // No password and no identity: it can only have been created for this address, and nobody can
     // enter it at all. The person has just proved the address at Google, so the sign-in claims it.
     await linkProvider(env, 'firebase', projectId, subject, existing.id);
-    const claimed = { ...existing, google_sub: subject, google_email: email, google_linked_at: new Date().toISOString() };
+    const claimed = { ...existing, google_email: email, google_linked_at: new Date().toISOString() };
+    delete claimed.google_sub;
     await putUser(env, claimed);
     return { ok: true, user: claimed, membership, created: false };
   }

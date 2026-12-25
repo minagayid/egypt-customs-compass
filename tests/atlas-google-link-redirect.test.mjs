@@ -164,7 +164,11 @@ test('confirming links the account, once, and the pending is spent', async () =>
   assert.equal(body.linked, true);
   assert.equal(body.google_email, 'mina@example.com');
   const user = await findUserByEmail(e, 'owner@example.com');
-  assert.equal(user.google_sub, 'firebase-user-google');
+  /* The subject lives in the per-project link, not on the account: a subject is scoped to a
+     Firebase project, so a single field on the account could only ever be right for one site. */
+  assert.equal(user.google_sub, undefined, 'the account carries no subject');
+  assert.equal(user.google_email, 'mina@example.com', 'the address it was joined with is recorded');
+  assert.ok(await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-google'), 'the per-project link is the record');
 
   const again = await confirm({ request: confirmRequest(cookie, pendingId), env: e });
   assert.equal(again.status, 410, 'a spent pending is gone, so a refresh cannot write twice');

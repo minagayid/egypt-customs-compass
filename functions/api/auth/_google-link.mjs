@@ -7,7 +7,7 @@
 // the address must not belong to another account here. A second copy of that rule is how one
 // door ends up merging what the other refuses.
 import {
-  findUserByEmail, findUserByProvider, googleConfig, linkProvider, putUser,
+  findUserByEmail, findUserByProvider, googleConfig, linkProvider, normaliseEmail, putUser,
 } from './_lib.mjs';
 import { firebaseSignInWithGoogle } from '../../../lib/atlas-production/firebase-provider.mjs';
 import { lookupVerifiedIdentity } from '../../../lib/atlas-production/firebase-verified-identity.mjs';
@@ -49,7 +49,13 @@ export async function applyGoogleLink({ env, tenant, user, projectId, subject, g
   if (linked && linked.id === user.id) {
     return { ok: true, already: true, googleEmail, accountEmail: user.email };
   }
-  if (user.google_sub && String(user.google_sub) !== subject) {
+  /* "Already connected to a different Google account" is answered by the per-project provider
+   * link above and by nothing else. The account used to carry a single google_sub, but a Firebase
+   * subject belongs to a Firebase project: the same Google account is a different subject on every
+   * site, so that field refused a person their own identity the moment they tried a second site.
+   * The field is gone; the per-project link is the one record of which identity answers for which
+   * account on which site. */
+  if (user.google_email && normaliseEmail(user.google_email) && normaliseEmail(user.google_email) !== normaliseEmail(googleEmail)) {
     return refusal(409, 'account_linked_elsewhere', 'This account is already connected to a different Google account.');
   }
   // An address that belongs to another account here stays that account's: connecting would make
@@ -62,6 +68,10 @@ export async function applyGoogleLink({ env, tenant, user, projectId, subject, g
   await linkProvider(env, 'firebase', projectId, subject, user.id);
   // The reverse of the link, on the account, so the next attempt can tell "already connected to
   // this one" from "connected to someone else" without listing the store.
-  await putUser(env, { ...user, google_sub: subject, google_email: googleEmail, google_linked_at: new Date().toISOString() });
+  /* The address is recorded on the account for display and for the check above. The subject is
+   * not: it lives in the per-project link, which is the only place that can hold it correctly. */
+  const next = { ...user, google_email: normaliseEmail(googleEmail), google_linked_at: new Date().toISOString() };
+  delete next.google_sub;
+  await putUser(env, next);
   return { ok: true, googleEmail, accountEmail: user.email };
 }
