@@ -40,7 +40,7 @@ const WORKERS_AI = {
 const PROVIDERS = [GROQ, OPENROUTER];
 const TIMEOUT_MS = 25000;
 
-import { ladderFor, markExhausted, noteUse, RUNGS } from './ladder.mjs';
+import { ladderFor, markExhausted, refund, reserve, RUNGS } from './ladder.mjs';
 import { getKV } from './_lib.mjs';
 
 /** The KV handle the ladder counts in, or null when this deployment has no store. */
@@ -177,14 +177,17 @@ export async function ask(env, messages, options) {
   const failures = [];
   for (const rung of order) {
     const provider = rung.binding ? WORKERS_AI : (PROVIDERS.find((p) => p.name === rung.name) || rung);
+    // The cost is taken out of the rung before the call, so a second call in flight cannot read the
+    // same counter and pass the same check.
+    await reserve(kv, rung.name);
     try {
       const out = await callOne(provider, env, messages, options);
-      await noteUse(kv, rung.name, purpose);
       return out;
     } catch (error) {
       failures.push(error);
       const kind = error instanceof ModelError ? error.kind : 'provider';
       if (kind === 'quota') { await markExhausted(kv, rung.name); continue; }
+      await refund(kv, rung.name);
       // A key, rate or transport failure is this provider's whole story; move on.
       if (kind === 'key' || kind === 'rate' || kind === 'unreachable' || kind === 'json_invalid') continue;
       throw error;

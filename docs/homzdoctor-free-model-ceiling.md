@@ -77,6 +77,13 @@ reaches does not depend on which rung answered it. And when every rung is spent,
 back to the fixed warning-pattern screen, which is what actually decides the level - the ladder
 changes how much model there is, never whether the floor applies.
 
+The slice is enforced against actual consumption: the call's cost is taken out of the rung before
+the call is made and handed back if the call never happened, so a second call in flight sees the
+first one's reservation instead of the same counter. KV has no atomic increment, so the guarantee is
+"to within the calls in flight at the same instant", not a lock: under enough concurrency the ceiling
+can be overshot by a handful of calls. That is stated here rather than implied, and it is the reason
+a measurement is run as one process with four workers rather than fanned out.
+
 The visitor-facing failure text carries no provider wording: the provider's own refusal stays in the
 log, and the page says only that the free allowance for today is used up, in our words, in both
 languages.

@@ -49,3 +49,10 @@ either the public or test environment with patient data.
 | H-FREE-05 | Visitors keep their share of every rung: a measurement may take 20% of the Workers AI rung and 40% of the keyed rungs, a case may take the whole rung. No measurement may spend a visitor's model call. | `functions/api/homz/ladder.mjs` (`share`), `functions/api/homz/measure.js` |
 | H-FREE-06 | Every rung answers the same shape and is normalised by the same parser, so the level a case reaches does not depend on which rung answered it. With every rung spent, the case keeps the floor's level. | `functions/api/homz/model.mjs` (`askJson`) |
 | H-FREE-07 | A rung with no key is reported dormant by `/api/homz/health` rather than silently counted, so a reviewer can see which rungs are live and what is left on each. | `functions/api/homz/health.js`, `functions/api/homz/ladder.mjs` (`budgetReport`) |
+
+**Attribution gap, recorded rather than repaired (25 December 2026).** Commits pushed by this lane
+before e9c7be8 were made under the clone's shared git identity, so the served `/version.json` shows
+the deploy as attributed to the workflow actor rather than to an agent. They were not rewritten
+because rewriting pushed commits under a live deploy is a worse risk than an honest gap. The gap
+means "attribution was not configured", not "no agent authored these": the lane's own report carries
+the commit list.

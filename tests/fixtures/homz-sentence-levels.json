@@ -1,5 +1,5 @@
 {
- "count": 1680,
+ "count": 1682,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -354,6 +354,7 @@
   "a rejection is passed through as itself, not turned into a timeout": "routine",
   "a request that never answers is cut off, and says why": "routine",
   "a request with no session read the queue": "routine",
+  "a reserved slice is not available to a second measurement": "routine",
   "a resolved episode still does not reach the band": "routine",
   "a result with no name above it is not a row": "routine",
   "a retry that also ran out of its budget is thrown away": "routine",
@@ -935,6 +936,7 @@
   "the copy and the interface agree about what this is": "routine",
   "the corpus never contains them": "routine",
   "the correction does not carry the account id": "routine",
+  "the cost is reserved before the call, so two in flight cannot both pass the same check": "routine",
   "the count is a sentence, in both languages, with the right Arabic form": "routine",
   "the counter appears when there is something to count": "routine",
   "the counter invented a zero": "routine",

@@ -92,6 +92,30 @@ export async function noteUse(kv, name, purpose = 'case') {
   void purpose;
 }
 
+/**
+ * Take the call's cost out of the rung before the call is made, and give it back if the call never
+ * happened.
+ *
+ * The first version of this checked the counter, made the call, and incremented afterwards, which
+ * means two calls in flight at once could both read the same counter and both pass - a measurement
+ * could starve a visitor's case by racing it rather than by taking more than its share. Reserving
+ * first moves the counter before the work, so the second caller sees the first one's reservation.
+ * KV has no atomic increment, so the guarantee is "to within the calls in flight at the same
+ * instant", not a lock; that limit is stated in docs/homzdoctor-free-model-ceiling.md rather than
+ * papered over.
+ */
+export async function reserve(kv, name) {
+  await noteUse(kv, name, 'case');
+}
+
+/** Hand a reservation back when the call never happened. */
+export async function refund(kv, name) {
+  const rung = RUNGS.find((r) => r.name === name);
+  if (!rung) return;
+  const used = await readUsed(kv, rung);
+  await writeUsed(kv, rung, Math.max(0, used - rung.perCall));
+}
+
 /** A rung that answered with its own quota error is spent for the day, whatever our counter says. */
 export async function markExhausted(kv, name) {
   const rung = RUNGS.find((r) => r.name === name);

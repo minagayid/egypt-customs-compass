@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { RUNGS, ladderFor, markExhausted, noteUse, budgetReport, share } from '../functions/api/homz/ladder.mjs';
+import { RUNGS, ladderFor, markExhausted, noteUse, budgetReport, share, reserve, refund } from '../functions/api/homz/ladder.mjs';
 import { failureBody, ModelError } from '../functions/api/homz/model.mjs';
 
 function fakeKv(seed = {}) {
@@ -75,4 +75,18 @@ test('a visitor never sees the provider talking to us', () => {
   assert.ok(!('detail' in failure.body), 'the provider detail must not travel in the body');
   assert.ok(!/neurons|Cloudflare|upgrade/i.test(failure.body.message), 'the message is ours, not theirs');
   assert.ok(/allowance/i.test(failure.body.message));
+});
+
+test('the cost is reserved before the call, so two in flight cannot both pass the same check', async () => {
+  const kv = fakeKv();
+  const workers = RUNGS.find((r) => r.name === 'workers-ai');
+  // Fill the measurement slice exactly, by reservation rather than by a completed call.
+  const calls = Math.floor(share(workers, 'measurement') / workers.perCall);
+  for (let i = 0; i < calls; i++) await reserve(kv, 'workers-ai');
+  const forMeasurement = await ladderFor(ALL, kv, 'measurement');
+  assert.ok(!forMeasurement.some((r) => r.name === 'workers-ai'), 'a reserved slice is not available to a second measurement');
+  // A reservation handed back puts the budget back, which is what happens when a call never ran.
+  await refund(kv, 'workers-ai');
+  const afterRefund = await ladderFor(ALL, kv, 'measurement');
+  assert.ok(afterRefund.some((r) => r.name === 'workers-ai'));
 });
