@@ -11,6 +11,7 @@
 
 import { resolveLink } from '../../../lib/innovator/resolve-link.mjs';
 
+import { readBody } from '../../_lib/read-body.js';
 const MAX_BODY = 1024;
 
 const response = (body, status = 200) => Response.json(body, {
@@ -18,31 +19,15 @@ const response = (body, status = 200) => Response.json(body, {
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
 
-async function readBody(request) {
-  if (!request.body) return null;
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  try {
-    let text = '';
-    let size = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_BODY) { await reader.cancel(); return null; }
-      text += decoder.decode(value, { stream: true });
-    }
-    return JSON.parse(text + decoder.decode());
-  } catch {
-    return null;
-  }
-}
 
 export async function onRequestPost({ request }) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
     return response({ ok: false, error: 'json_required' }, 415);
   }
-  const body = await readBody(request);
+  const read = await readBody(request, MAX_BODY);
+  /* Over the cap is the same answer as unreadable here: this route takes one URL, so a
+     body too large for it is not a body this route can use. */
+  const body = read && !read.tooLarge ? read.body : null;
   if (!body || typeof body.url !== 'string' || !body.url.trim()) {
     return response({ ok: false, error: 'invalid_json' }, 400);
   }

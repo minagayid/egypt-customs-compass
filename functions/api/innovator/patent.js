@@ -9,6 +9,7 @@
 
 import { lookupPublication, parsePublicationNumber } from '../../_lib/innovator-patent.mjs';
 
+import { readBody } from '../../_lib/read-body.js';
 const MAX_BODY = 512;
 
 const response = (body, status = 200) => Response.json(body, {
@@ -16,31 +17,12 @@ const response = (body, status = 200) => Response.json(body, {
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
 
-async function readBody(request) {
-  if (!request.body) return null;
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  try {
-    let text = '';
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_BODY) { await reader.cancel(); return { tooLarge: true }; }
-      text += decoder.decode(value, { stream: true });
-    }
-    return { body: JSON.parse(text + decoder.decode()) };
-  } catch {
-    return null;
-  }
-}
 
 export const onRequestPost = async ({ request }) => {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
     return response({ error: 'json_required' }, 415);
   }
-  const read = await readBody(request);
+  const read = await readBody(request, MAX_BODY);
   if (!read || !read.body || read.tooLarge) return response({ error: 'bad_request' }, 400);
   const raw = typeof read.body.number === 'string' ? read.body.number.trim() : '';
   if (!raw) return response({ error: 'number_required' }, 400);

@@ -9,37 +9,19 @@
 import { searchUspto } from '../../_lib/innovator-uspto.mjs';
 import { searchPapers, validatePaperSearch } from '../../_lib/innovator-papers.mjs';
 
+import { readBody } from '../../_lib/read-body.js';
 const MAX_BODY = 1024;
 const response = (body, status = 200) => Response.json(body, {
   status,
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
 
-async function readBody(request) {
-  if (!request.body) return null;
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  try {
-    let text = '';
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_BODY) { await reader.cancel(); return { tooLarge: true }; }
-      text += decoder.decode(value, { stream: true });
-    }
-    return { body: JSON.parse(text + decoder.decode()) };
-  } catch {
-    return null;
-  }
-}
 
 export const onRequestPost = async ({ request, env }) => {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
     return response({ error: 'json_required' }, 415);
   }
-  const read = await readBody(request);
+  const read = await readBody(request, MAX_BODY);
   if (read && read.tooLarge) return response({ error: 'request_too_long' }, 413);
   const params = read ? validatePaperSearch(read.body) : null;
   if (!params) {

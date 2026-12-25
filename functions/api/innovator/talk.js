@@ -13,6 +13,7 @@ import { TALK_MODEL, COMPOSE_SCHEMA, TALK_SCHEMA, buildComposeMessages, buildRev
 import { resolveAll } from '../../_lib/innovator-fulltext.mjs';
 import { failureMessage, failureReason, failureRetryAfter, failureStatus, providerReady, providersReady, runChain } from '../../_lib/innovator-provider.mjs';
 
+import { readBody } from '../../_lib/read-body.js';
 const MAX_BODY = 65536;
 /* One provider's slot. Two providers, so a turn can take up to twice this. */
 const MODEL_TIMEOUT_MS = 35000;
@@ -45,31 +46,12 @@ const response = (body, status = 200) => Response.json(body, {
   headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
 
-async function readBody(request) {
-  if (!request.body) return null;
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  try {
-    let text = '';
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_BODY) { await reader.cancel(); return { tooLarge: true }; }
-      text += decoder.decode(value, { stream: true });
-    }
-    return { body: JSON.parse(text + decoder.decode()) };
-  } catch {
-    return null;
-  }
-}
 
 export const onRequestPost = async ({ request, env }) => {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
     return response({ error: 'json_required' }, 415);
   }
-  const read = await readBody(request);
+  const read = await readBody(request, MAX_BODY);
   if (read && read.tooLarge) return response({ error: 'request_too_long' }, 413);
   const req = read ? validateTalk(read.body) : null;
   if (!req) {
