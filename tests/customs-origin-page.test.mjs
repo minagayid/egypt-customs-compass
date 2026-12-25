@@ -35,3 +35,32 @@ print(json.dumps(found))
     for (const [what, ok] of Object.entries(marks)) assert.ok(ok, `${page}: ${what} is missing`);
   }
 });
+
+test('the destination lists are written in the page\'s own language', () => {
+  const out = execFileSync('python3', ['-c', `
+import importlib, pathlib, json, re, sys
+sys.path.insert(0, 'scripts')
+m = importlib.import_module('build-atlas-pages')
+pages = m.make_pages(pathlib.Path('.'))
+found = {}
+for page, sel in (('ar/customs/origin/index.html', 'og-market'), ('ar/customs/check/index.html', 'ck-market')):
+    h = pages[page]
+    block = re.search(r'<select id="%s"[^>]*>(.*?)</select>' % sel, h, re.S)
+    options = re.findall(r'<option[^>]*>(.*?)</option>', block.group(1) if block else '')
+    found[page] = options
+print(json.dumps(found, ensure_ascii=False))
+`], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });
+  const found = JSON.parse(out);
+  for (const [page, options] of Object.entries(found)) {
+    assert.ok(options.length >= 4, `${page}: the destination list is missing`);
+    for (const name of options) {
+      assert.doesNotMatch(name, /[A-Za-z]/, `${page}: "${name}" is a Latin country name inside an Arabic page`);
+    }
+  }
+});
+
+test('the coverage list is never left as a bare dash', () => {
+  const js = execFileSync('cat', ['atlas-pages/customs-origin.js'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });
+  assert.match(js, /coverage_sentence/);
+  assert.doesNotMatch(js, /li\.textContent = '–';/);
+});

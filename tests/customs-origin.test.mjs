@@ -44,7 +44,7 @@ test('an origin the line does not list does not qualify, and the reason is the c
 test('a line that prints no preference says so, rather than staying silent', () => {
   const got = originAnswer(answer([dutyRow('5%')]), { origin: 'EG' });
   assert.equal(got.verdict, 'no_preference_printed');
-  assert.match(got.message, /ordinary rate/);
+  assert.match(got.message, /one rate and no agreement row/);
 });
 
 test('a staged or unverified agreement is not a preference', () => {
@@ -68,7 +68,7 @@ test('an ordinary row\'s scope is not a preference, and the walk is why this tes
    * preference it could not settle. A line with no agreement rows prints no preference. */
   const got = originAnswer(answer([dutyRow('صفر', 'as-published')]), { origin: 'EG' });
   assert.equal(got.verdict, 'no_preference_printed');
-  assert.match(got.message, /ordinary rate/);
+  assert.match(got.message, /one rate and no agreement row/);
 });
 
 test('the route refuses an answer that would be about nothing in particular', async () => {

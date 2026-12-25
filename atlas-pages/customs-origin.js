@@ -19,7 +19,7 @@
     if (el) el.textContent = value == null ? '' : String(value);
   }
   function say(message) { status.textContent = message || ''; status.hidden = !message; }
-  function listInto(id, items, render) {
+  function listInto(id, items, render, emptyText) {
     var ul = document.getElementById(id);
     if (!ul) return;
     ul.innerHTML = '';
@@ -29,8 +29,10 @@
       ul.appendChild(li);
     });
     if (!items || !items.length) {
+      /* An empty list under a heading reads as data the page could not find. The answer
+         carries the sentence that says what the coverage file holds instead. */
       var li = document.createElement('li');
-      li.textContent = '–';
+      li.textContent = emptyText || S.coverage_none || '';
       ul.appendChild(li);
     }
   }
@@ -71,7 +73,7 @@
         });
         listInto('og-agreements', data.agreements, function (a) {
           return (a.agreement || '') + (a.state ? ': ' + a.state : '') + (a.why ? ' \u2014 ' + a.why : '');
-        });
+        }, data.coverage_sentence || S.coverage_none || '');
       })
       .catch(function () { say(S.err || 'The origin could not be checked.'); })
       .then(function () { go.disabled = false; });

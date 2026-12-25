@@ -3617,10 +3617,7 @@ def customs_check_page(lang):
     <div class="field"><label for="ck-line">{c['line']}</label>
       <input id="ck-line" name="line" type="text" autocomplete="off" placeholder="{c['line_ph']}" required></div>
     <div class="field"><label for="ck-market">{c['market']}</label>
-      <select id="ck-market" name="market">
-        <option value="EG">Egypt</option><option value="AU">Australia</option>
-        <option value="GB">United Kingdom</option><option value="CA">Canada</option>
-      </select></div>
+      <select id="ck-market" name="market">{country_options(('EG', 'AU', 'GB', 'CA'), lang)}</select></div>
     <fieldset class="ck-value"><legend>{c['value']}</legend>
       <div class="field"><label for="ck-inv">{c['invoice']}</label><input id="ck-inv" name="invoice" type="text" inputmode="decimal" autocomplete="off"></div>
       <div class="field"><label for="ck-frt">{c['freight']}</label><input id="ck-frt" name="freight" type="text" inputmode="decimal" autocomplete="off"></div>
@@ -3656,6 +3653,23 @@ def customs_check_page(lang):
                   '/customs/check/', extra_head=script, noindex=True, langs=('en', 'ar'))
 
 
+# Country and market names, never a Latin string inside an Arabic page. A select the page
+# builds is the page's own text, so it is written in the page's language like every other
+# label on it. Add a language here and both customs forms pick it up.
+COUNTRY_NAMES = {
+  'EG': dict(en='Egypt', ar='مصر'),
+  'AU': dict(en='Australia', ar='أستراليا'),
+  'GB': dict(en='United Kingdom', ar='المملكة المتحدة'),
+  'CA': dict(en='Canada', ar='كندا'),
+}
+
+
+def country_options(codes, lang):
+    return ''.join(
+        f'<option value="{code}">{COUNTRY_NAMES[code][lang]}</option>' for code in codes
+    )
+
+
 # ---------------------------------------------------------------- the exporter's origin answer
 # The importer asks what a shipment costs, the inspector whether a declaration matches, and the
 # exporter whether the destination's line gives his origin a better rate than the ordinary one.
@@ -3681,6 +3695,7 @@ ORIGIN_COPY = {
     line_read='The published line',
     read_on='Rate read on',
     agreements='What the coverage file says',
+    coverage_none='This line prints one rate and no agreement row, so there is no preference to show for any origin.',
     err='The origin could not be checked. Nothing was compared.',
   ),
   'ar': dict(
@@ -3703,6 +3718,7 @@ ORIGIN_COPY = {
     line_read='البند المنشور',
     read_on='قُرئت التعريفة في',
     agreements='ما يقوله ملف التغطية',
+    coverage_none='هذا البند يطبع سعرًا واحدًا ولا يحمل سطر اتفاقية، فلا توجد أفضلية تُعرض لأي منشأ.',
     err='لم يمكن التحقق من المنشأ. لم تتم مقارنة أي شيء.',
   ),
 }
@@ -3724,10 +3740,7 @@ def customs_origin_page(lang):
     <div class="field"><label for="og-goods">{c['goods']}</label>
       <input id="og-goods" name="goods" type="text" autocomplete="off" placeholder="{c['goods_ph']}" required></div>
     <div class="field"><label for="og-market">{c['market']}</label>
-      <select id="og-market" name="market">
-        <option value="GB">United Kingdom</option><option value="EG">Egypt</option>
-        <option value="AU">Australia</option><option value="CA">Canada</option>
-      </select></div>
+      <select id="og-market" name="market">{country_options(('GB', 'EG', 'AU', 'CA'), lang)}</select></div>
     <div class="field"><label for="og-origin">{c['origin']}</label>
       <input id="og-origin" name="origin" type="text" autocomplete="off" placeholder="{c['origin_ph']}" required></div>
     <button class="btn" id="og-go" type="submit">{c['go']}</button>
@@ -3746,7 +3759,7 @@ def customs_origin_page(lang):
   </div>
 </section>
 </div>
-<script type="application/json" id="og-i18n">{json.dumps({k: c[k] for k in ('working', 'verdict_qualifies', 'verdict_does_not', 'verdict_none', 'verdict_cannot', 'err', 'read_on')}, ensure_ascii=False)}</script>'''
+<script type="application/json" id="og-i18n">{json.dumps({k: c[k] for k in ('working', 'verdict_qualifies', 'verdict_does_not', 'verdict_none', 'verdict_cannot', 'err', 'read_on', 'coverage_none')}, ensure_ascii=False)}</script>'''
     return chrome(lang, pre + '/customs/origin/', body, (c['h1'] + ' · Atlas Workbench'), c['lede'],
                   '/customs/origin/', extra_head=script, noindex=True, langs=('en', 'ar'))
 
