@@ -166,6 +166,20 @@ winner; replay refused; an expired link reported as expired).
 With both in D1, the account code has two KV lists left, and both are fallbacks for accounts that
 predate the migration: the empty-store check and the legacy delete sweep.
 
+## Confirming an address
+
+A new password account is created with `verified_at` null, and the site has no mail transport - so
+the honest state is "signed in, address unconfirmed", and the account page says exactly that rather
+than promising a message.
+
+Everything around the sender is built: `email_challenges(token_hash, user_id, email, purpose,
+created_at, expires_at, used_at)`, `POST /api/auth/verify-email` claiming the token with one
+conditional write, a 24-hour expiry, and `functions/api/auth/_sender.mjs` as the single switch. With
+`ATLAS_MAIL_SENDER` unbound the answer to a signup is `verification: "not_sent"`; bind a transport
+whose `send({to, subject, text})` resolves and the same signup sends one link that works once.
+`tests/atlas-email-verification.test.mjs` drives both states with a fake sender, so turning the real
+one on is a binding, not a build.
+
 ## Password reset
 
 There is no public "forgot password" form and no email sending. The owner issues a link:

@@ -11,6 +11,7 @@ export async function onRequestGet({ request, env }) {
       email: who.user.email, name: who.user.name, org: who.user.org || '',
       member: Boolean(who.membership),
       password: hasPassword(who.user),
+      verified: Boolean(who.user && who.user.verified_at),
       role: who.membership ? (who.membership.role || 'member') : null,
       member_since: who.membership ? who.membership.joined_at : null, session_since: who.session.created_at,
     });

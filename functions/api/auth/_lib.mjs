@@ -509,6 +509,45 @@ export async function forgetKey(env, userId, key) {
   } catch { /* the row is harmless if it stays: the delete tolerates a key that is already gone */ }
 }
 
+/* ------------------------------------------------------- confirming an address */
+
+export const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
+
+/* The challenge is a row, so claiming it is one conditional write and cannot be done twice. The
+ * token itself is never stored: only its sha256, the same rule as a reset link. */
+export async function issueEmailChallenge(env, user, { now = Date.now(), token = resetToken(), purpose = 'verify' } = {}) {
+  const hash = await sha256Hex(token);
+  const expiresAt = new Date(now + VERIFY_TTL_MS).toISOString();
+  await getAccountsDb(env).prepare(
+    `INSERT INTO email_challenges (token_hash, user_id, email, purpose, created_at, expires_at, used_at)
+     VALUES (?,?,?,?,?,?,NULL) ON CONFLICT(token_hash) DO NOTHING`
+  ).bind(hash, String(user.id), normaliseEmail(user.email), purpose, new Date(now).toISOString(), expiresAt).run();
+  return { token, hash, expiresAt };
+}
+
+/* Claim it, and mark the account confirmed in the same breath. Returns the code the page shows. */
+export async function redeemEmailChallenge(env, { token, now = Date.now() }) {
+  const db = getAccountsDb(env);
+  const given = String(token || '').trim();
+  if (!given) return { ok: false, code: 'token_missing' };
+  const hash = await sha256Hex(given);
+  const claimed = await db.prepare(
+    'UPDATE email_challenges SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?'
+  ).bind(new Date(now).toISOString(), hash, new Date(now).toISOString()).run();
+  const changed = Number((claimed && claimed.meta && claimed.meta.changes) || 0);
+  if (changed === 0) {
+    const row = await db.prepare('SELECT used_at, expires_at FROM email_challenges WHERE token_hash = ?').bind(hash).first();
+    if (row && row.used_at) return { ok: false, code: 'token_not_usable' };
+    if (row) return { ok: false, code: 'token_expired' };
+    return { ok: false, code: 'token_not_usable' };
+  }
+  const row = await db.prepare('SELECT user_id, email FROM email_challenges WHERE token_hash = ?').bind(hash).first();
+  const user = await findUserById(env, row.user_id);
+  if (!user) return { ok: false, code: 'token_not_usable' };
+  await putUser(env, { ...user, verified_at: new Date(now).toISOString() });
+  return { ok: true, code: 'verified', email: user.email };
+}
+
 /* --------------------------------------------------------- deleting an account */
 
 /* What a deletion removes, in the order it is removed. Everything that names the account goes:

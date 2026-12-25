@@ -22,6 +22,7 @@ COPY = {
     'up_org': 'Organisation (optional)',
     'up_go': 'Create the account',
     'role_h': 'This account is for',
+    'unverified_note': 'This address is not confirmed yet. This site cannot send mail at the moment, so there is nothing to click: the site owner can confirm it, and confirming it will be one link when mail is turned on.',
     'del_open': 'Delete this account',
     'del_h': 'Delete this account?',
     'del_what': 'This removes the account, its role on each site, its Google connection, its sessions, and the usage records that name it. The sites and their content stay; the count of people using each site drops by one.',
@@ -113,6 +114,7 @@ COPY = {
     'up_org': 'الجهة (اختياري)',
     'up_go': 'اعمل الحساب',
     'role_h': 'الحساب ده لمين',
+    'unverified_note': 'الإيميل ده لسه مش متأكد. الموقع مش بيبعت إيميلات دلوقتي، فمفيش حاجة تدوس عليها: صاحب الموقع يقدر يأكده، ولما الإيميلات تتفتح هيبقى لينك واحد.',
     'del_open': 'احذف الحساب ده',
     'del_h': 'تحذف الحساب ده؟',
     'del_what': 'ده بيشيل الحساب، ودوره في كل موقع، وربطه بجوجل، وجلساته، وسجلات الاستخدام اللي بتذكر اسمه. المواقع ومحتواها بتفضل؛ وعدد الناس اللي بيستخدموا كل موقع بيقل واحد.',
@@ -272,7 +274,7 @@ def account_body(lang, key, name, path):
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
         'pass_min': minimum,
-        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'role_h', 'role_go', 'role_done', 'role_note', 'role_set', 'del_open', 'del_h', 'del_what', 'del_word', 'del_pass', 'del_email', 'del_go', 'del_cancel', 'del_done',
+        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'role_h', 'role_go', 'role_done', 'role_note', 'role_set', 'unverified_note', 'del_open', 'del_h', 'del_what', 'del_word', 'del_pass', 'del_email', 'del_go', 'del_cancel', 'del_done',
                        'signed_out', 'google_btn', 'google_connect_btn')}, err_password=c['err_password'].format(n=digits)),
         'roles': [{'value': value, 'label': c[label]} for value, label in ROLE_CHOICES.get(key, []) if value != 'reviewer'],
     }, ensure_ascii=False), quote=True)

@@ -1,8 +1,8 @@
 // Create an account for one site. One account, and a membership in this site only.
 import {
   ITERATIONS, MIN_PASSWORD, SIGNUP_ROLES, createAccount, currentUser, fail, findUserByEmail, getKV, guard, hashPassword,
-  isEmailTaken, issueSession, json, newSalt, normaliseEmail, randomId, readJson, roleFor, sameOrigin, signupOpen, statusFor, tenantOf,
-  validEmail,
+  isEmailTaken, issueEmailChallenge, issueSession, json, newSalt, normaliseEmail, randomId, readJson, roleFor, sameOrigin,
+  signupOpen, statusFor, tenantOf, validEmail,
 } from './_lib.mjs';
 
 export async function onRequestPost({ request, env }) {
@@ -62,7 +62,16 @@ export async function onRequestPost({ request, env }) {
       }
       throw error;
     }
-    return new Response(JSON.stringify({ signed_in: true, tenant: tenant.id, email, name, org, role, status: statusFor(role) }), {
+    /* A challenge is made for every new account. Sending it needs a sender the site does not have
+     * yet, so the answer says which of the two happened rather than implying a message went out. */
+    let verification = 'not_sent';
+    try {
+      const challenge = await issueEmailChallenge(env, user);
+      const { sendVerification } = await import('./_sender.mjs');
+      const sent = await sendVerification(env, { to: email, token: challenge.token, expiresAt: challenge.expiresAt });
+      verification = sent && sent.sent ? 'sent' : 'not_sent';
+    } catch { /* the account exists; a challenge that could not be made must not undo it */ }
+    return new Response(JSON.stringify({ signed_in: true, tenant: tenant.id, email, name, org, role, status: statusFor(role), verified: false, verification }), {
       status: 201,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': await issueSession(env, user, tenant.id) },
     });

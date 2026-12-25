@@ -97,3 +97,19 @@ CREATE TABLE IF NOT EXISTS reset_tokens (
 );
 
 CREATE INDEX IF NOT EXISTS reset_tokens_by_user ON reset_tokens(user_id);
+
+-- A one-use challenge that proves an address belongs to the person who signed up. The record and
+-- the claim are here, not in KV, for the same reason as reset tokens: exactly one use, enforced by
+-- a conditional write. Sending the message is a separate, switchable step - the site has no sender
+-- yet, and this table is what makes adding one a switch rather than a build.
+CREATE TABLE IF NOT EXISTS email_challenges (
+  token_hash TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  purpose    TEXT NOT NULL DEFAULT 'verify',
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  used_at    TEXT
+);
+
+CREATE INDEX IF NOT EXISTS email_challenges_by_user ON email_challenges(user_id);

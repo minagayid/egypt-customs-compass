@@ -597,6 +597,14 @@
         // page it is already there. Left alone it offers to sign someone in who already is.
         var googleSlot = $('acc-google');
         if (googleSlot) googleSlot.hidden = true;
+        /* An address that is not confirmed is said so plainly, with what it means and who can fix
+         * it - not a promise of a message the site cannot send. */
+        if (data.verified === false && S.unverified_note) {
+          var unverified = document.createElement('p');
+          unverified.className = 'acc-fine';
+          unverified.textContent = S.unverified_note;
+          card.insertBefore(unverified, formIn);
+        }
         var signout = document.createElement('button');
         signout.type = 'button';
         signout.className = 'btn';
