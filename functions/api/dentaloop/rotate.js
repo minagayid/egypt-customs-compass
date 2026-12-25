@@ -40,6 +40,12 @@ export async function onRequestPost({ request, env }) {
     if (!foundLab) return json({ ok: false, code: 'no_lab' }, 404);
     const lab = foundLab.lab;
     if ((await sha256Hex(parsed.secret)) !== lab.token_hash) return json({ ok: false, code: 'bad_token' }, 401);
+    /* A lab that opens its queue with member tokens has no lab-wide link to replace: rotating this
+       one would change a secret nothing uses and print "the old link no longer opens this queue"
+       about a link that already did not open it. Withdraw the member instead. */
+    if ((lab.members || []).length) {
+      return json({ ok: false, code: 'member_tokens', message: 'This lab opens its queue with member tokens. Withdraw a member instead of rotating the lab link.' }, 409);
+    }
 
     const secret = fresh();
     lab.token_hash = await sha256Hex(secret);
