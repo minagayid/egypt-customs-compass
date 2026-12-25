@@ -31,8 +31,9 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| e4cd95f | atlas | fe2dac6e60 | atlas-google-bare-redirect-uri-31ddf1da.patch | accounts: Google sign-in keeps its session - the bare redirect address, and two Set-Cookie headers |
-| e4cd95f | atlas | 19de2e24cd | atlas-google-two-set-cookie-7e3f4cdd.patch | accounts: Google sign-in keeps its session - the bare redirect address, and two Set-Cookie headers |
+| e56dc4d | atlas | a655fae8ae | atlas-setup-bare-read-d0b7daf2.patch | accounts: a bare setup read reports per site, instead of resolving retired global bindings |
+| fe84c04 | atlas | fe2dac6e60 | atlas-google-bare-redirect-uri-31ddf1da.patch | accounts: Google sign-in keeps its session - the bare redirect address, and two Set-Cookie headers |
+| fe84c04 | atlas | 19de2e24cd | atlas-google-two-set-cookie-7e3f4cdd.patch | accounts: Google sign-in keeps its session - the bare redirect address, and two Set-Cookie headers |
 | daee4be | procad | 52f054084f | procad-scan-page-from-translations.patch-aeaa633c.gz | procad: the scan page is written from the site's own translations instead of seven hand-written copies |
 | edb28a1 | homzdoctor | f4a2ff3d57 | atlas-locale-chrome-and-redirects-v2.patch-88ee0657.gz | atlas: the hand-written pages take their chrome from the shared tables, and a localized address resolves to the page that exists |
 | bd58337 | homzdoctor | dd33b2835b | homzdoctor-french-chrome-and-search-v2.patch-df50dd3d.gz | atlas: the signed-in chip speaks the page's language, and a page that keeps nothing says that instead of calling itself a demonstration |

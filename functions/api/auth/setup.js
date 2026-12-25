@@ -3,7 +3,7 @@
 // whether the store holds an account at all, and whether Google sign-in is set up. None of
 // that is about any one person. The Google client id is public by design: it is in every
 // page that shows Google's own button, and it is not a secret to keep.
-import { accountsExist, getKV, googleConfig, json, signupOpen, tenantOf } from './_lib.mjs';
+import { accountsExist, getKV, googleConfig, json, signupOpen, TENANTS, tenantOf } from './_lib.mjs';
 
 export async function onRequestGet({ request, env }) {
   let storage = true;
@@ -15,12 +15,40 @@ export async function onRequestGet({ request, env }) {
   // The Google button is offered only when the deployment can actually finish the sign-in:
   // a client id for Google's own button, plus the Firebase project and key the exchange needs.
   // The names are resolved in one place, from the site-specific ones the project already holds.
-  const tenant = request ? tenantOf(new URL(request.url).searchParams.get('tenant')) : null;
-  const google = googleConfig(env, tenant ? tenant.id : '');
+  const asked = request ? new URL(request.url).searchParams.get('tenant') : null;
+  const tenant = tenantOf(asked);
+
+  /* A read that names no site used to answer about a default that does not exist: the client id
+   * is per site now, so a bare call reported google:false on a deployment where Google works.
+   * Anything reading that surface - a gate, a person, another agent - was told the feature was
+   * off. So a bare read answers for the deployment instead: every site it serves, and a top-level
+   * flag that is true only when all of them can finish a Google sign-in. A named read answers for
+   * that one site, as it always did. */
+  if (!tenant) {
+    const tenants = {};
+    for (const id of Object.keys(TENANTS)) {
+      const g = googleConfig(env, id);
+      tenants[id] = {
+        signup: storage && signupOpen(env, id),
+        google: storage && Boolean(g.clientId && g.projectId && g.webApiKey),
+      };
+    }
+    const ids = Object.keys(tenants);
+    return json({
+      tenant_required: true,
+      signup: storage && ids.length > 0 && ids.every((id) => tenants[id].signup),
+      storage, accounts,
+      google: storage && ids.length > 0 && ids.every((id) => tenants[id].google),
+      google_client_id: null,
+      tenants,
+    });
+  }
+
+  const google = googleConfig(env, tenant.id);
   const googleClientId = google.clientId;
   const googleReady = Boolean(google.clientId && google.projectId && google.webApiKey);
   return json({
-    signup: storage && signupOpen(env, request ? new URL(request.url).searchParams.get('tenant') : null),
+    signup: storage && signupOpen(env, asked),
     storage, accounts,
     google: storage && googleReady,
     google_client_id: storage && googleReady ? googleClientId : null,

@@ -37,8 +37,14 @@ test('with nothing set, creating an account is refused and nothing is written', 
 test('the setup endpoint tells the page the door is shut, without needing a session', async () => {
   const env = { ATLAS_ACCOUNTS_KV: memKV() };
   const closed = await (await setup({ env })).json();
-  // google:false with no client id is the unconfigured state: the page shows no Google button.
-  assert.deepEqual(closed, { signup: false, storage: true, accounts: false, google: false, google_client_id: null });
+  /* A bare read answers for the deployment: no site is configured here, so every site's entry is
+     false and the top-level flag is false with it. The shape carries tenant_required and the
+     per-site map so a bare read can never be mistaken for one site's answer. */
+  assert.equal(closed.tenant_required, true);
+  assert.equal(closed.signup, false);
+  assert.equal(closed.google, false);
+  assert.equal(closed.google_client_id, null);
+  assert.ok(Object.values(closed.tenants).every((t) => t.google === false && t.signup === false), 'no site is configured');
   const open = await (await setup({ request: new Request(BASE + '/api/auth/setup?tenant=customs'), env: { ...env, ATLAS_SIGNUP_TENANTS: 'customs' } })).json();
   assert.deepEqual(open, { signup: true, storage: true, accounts: false, google: false, google_client_id: null });
 });
