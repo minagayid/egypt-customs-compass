@@ -1,5 +1,5 @@
 {
- "count": 1597,
+ "count": 1598,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -706,6 +706,7 @@
   "opening clinical records also opened prescribing": "routine",
   "opening the list is a decision, not the default": "routine",
   "ordering never drops or renames a condition": "routine",
+  "over the 46-case bilingual set, refusal is the rare outcome and misreads are all caught": "routine",
   "pain on swallowing is still not difficulty swallowing": "routine",
   "photographs are deleted even when the case record cannot be read": "routine",
   "pilot network route contract blocks clinical assessment, prescription, intake and credential enrollment": "routine",
