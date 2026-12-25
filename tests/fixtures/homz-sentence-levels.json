@@ -1,5 +1,5 @@
 {
- "count": 1747,
+ "count": 1749,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -1271,6 +1271,7 @@
   "the severity forms a person types are all read": "routine",
   "the severity must not be reordered by the Arabic paragraph": "routine",
   "the severity wrapper guard is back": "routine",
+  "the sheet a clinician reads names the language too": "routine",
   "the sheet carries the case, not a diagnosis or a medicine": "routine",
   "the sheet carries the line": "routine",
   "the sheet claims a pattern was compared and none matched": "routine",
@@ -1344,6 +1345,7 @@
   "with a swelling, a fever or an airway word it is an emergency": "routine",
   "with every rung spent the ladder is empty, and the caller falls back to the floor": "routine",
   "with no free binding the route says so instead of pretending": "routine",
+  "with no languages recorded the sheet keeps the sentence it had": "routine",
   "with no waitUntil to run on, the retry is skipped rather than run inline": "routine",
   "with nothing left out there is no pharmacy line": "routine",
   "with the flag off nothing is approved and nothing is recorded": "routine",

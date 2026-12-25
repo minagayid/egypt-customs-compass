@@ -56,6 +56,8 @@ test('the English page names the language the server could not read', () => {
     'the patterns row prints the server reason, not the generic line');
   assert.match(html, /not screened: the words are in French, and this check reads English and Arabic only/,
     'the activity row prints the server reason too');
+  assert.match(html, /data-handover="1"[\s\S]*Not screened: the words are in French, and this check reads English and Arabic only/,
+    'the sheet a clinician reads names the language too');
   assert.doesNotMatch(html, /No warning pattern matched/, 'a page that could not read the words may not say no pattern matched');
   assert.doesNotMatch(html, /No warning pattern was found in the words typed/);
   assert.doesNotMatch(html, /these words are not in a language this check reads/,
@@ -77,6 +79,8 @@ test('a record with no languages keeps the older sentence instead of inventing a
   const html = en.renderCase(bare, { patient: true, screened: false });
   assert.match(html, /Not checked: these words are not in a language this check reads/);
   assert.doesNotMatch(html, /the words are in /, 'no language was recorded, so none may be named');
+  assert.match(html, /data-handover="1"[\s\S]*Not screened: this check reads English and Arabic only/,
+    'with no languages recorded the sheet keeps the sentence it had');
 });
 
 test('a case the list did read still prints the old strings', () => {

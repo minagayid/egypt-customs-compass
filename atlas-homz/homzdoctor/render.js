@@ -1065,6 +1065,11 @@ export function handoverCard(record, options = {}) {
   // case the check never read: that row said "No warning pattern matched" on the same screen as
   // the card saying the words were not checked.
   const canRead = options.screened !== false;
+  /* The sheet is the line a clinician reads. "The words are in French" tells them what to do
+     next - have it read by someone, or do not rely on it - where "this check reads English and
+     Arabic only" tells them only what the check cannot do. Same sentence as the activity row,
+     and the older one when the record does not say which languages. */
+  const unread = canRead ? '' : notScreenedReason(triage, lang);
   return `<section class="hd-card hd-handover" data-handover="1">
   <div class="hd-card-head"><h2>${esc(t('handoverTitle'))}</h2><span class="tag">${esc(t('handoverTag'))}</span></div>
   <p class="sub">${esc(t('handoverNote'))}</p>
@@ -1073,7 +1078,7 @@ export function handoverCard(record, options = {}) {
     [t('lAge'), intake.age ? esc(t('age.' + intake.age)) : esc(t('notGiven'))],
     [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
     [t('lSeverity'), severityValue(intake.severity) === null ? '' : ltr(`${severityValue(intake.severity)} / 10`)],
-    [t('handoverScreen'), esc(canRead ? t(levelKey) : t('triageNotScreened'))],
+    [t('handoverScreen'), esc(canRead ? t(levelKey) : (unread ? (lang === 'ar' ? 'ما اتفحصش: ' : 'Not screened: ') + unread : t('triageNotScreened')))],
     [t('handoverRef'), reference ? ltr(reference) : esc(t('handoverNoRef'))],
   ])}</dl>
   <h3 class="hd-sub">${esc(t('handoverClinician'))}</h3>
