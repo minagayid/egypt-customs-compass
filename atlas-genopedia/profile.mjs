@@ -9,6 +9,7 @@ import {wireFileInput,fileCopy,clearPreviousResult} from '/lib/genopedia/file-in
 /* The predicted structure is drawn as a tube you can turn, in WebGL. When the
    device has no WebGL the flat plot below stays, so nothing is ever blank. */
 import {available as webglAvailable,mount as mountStructure,mountTranscript} from './structure3d.mjs';
+import {createDataRights} from './data-rights-ui.mjs';
 /* The panel owns the mount, not the whole page. Replacing <main> also deleted the
    generated notes block under the tool - the caveats that say this page does not
    predict structures and is not a clinical tool - so a reader never saw them. */
@@ -914,7 +915,7 @@ function render(focus){
   const content=document.createDocumentFragment();
   append(content,[embedded?null:el('div',{class:'gp-top'},el('span',{class:'brand'},'GenoPedia'),' ',el('label',{for:'lang',class:'label gp-language'},el('span',{},val('language')),language)),
     el('header',{class:'gp-hero'},el('p',{class:'kicker'},val('eyebrow')),el('h1',{},val('title')),el('p',{class:'intro muted'},val('intro')),el('p',{id:'coverage',class:'coverage'},coverage===null?'':coverage===false?val('coverageFail'):val('coverage',{n:num(coverage)}))),
-    form,status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),createSequenceTools(lang),filterPanel(),choose,propertySection(),profile?proteinView(profile):null,research()]);
+    form,status,mapping?el('p',{class:'note',id:'mapped-query'},val('mappedQuery'),' ',code(mapping)):null,sequencePanel(),createSequenceTools(lang),filterPanel(),choose,propertySection(),profile?proteinView(profile):null,research(),createDataRights(lang)]);
   main.replaceChildren(content);
   draw();
   paintTranscript3d();
