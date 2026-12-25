@@ -18,11 +18,20 @@ test('rendering the connect button unhides the card that holds it', () => {
   assert.match(body, /connect\.hidden = false;/, 'the card is shown when its button is rendered');
 });
 
-test('a signed-in page takes the sign-in Google button down', () => {
+test('a signed-in page takes the sign-in Google button down, wherever the race lands', () => {
+  /* The session answer and Google's script load finish in either order. The first version of this
+     fix guarded only at the top of the button code, so when the script arrived second it drew the
+     button after the session had already been read, and the button came back on a signed-in page.
+     The guard therefore has to sit inside the load, immediately before the drawing. This test
+     walks that order on purpose: load, then guard, then draw. */
   const source = page();
-  const start = source.indexOf("line.textContent = S.signed_in;");
-  assert.notEqual(start, -1);
-  const body = source.slice(start, start + 600);
-  assert.match(body, /acc-google/, 'the signed-in branch reaches the sign-in Google slot');
-  assert.match(body, /hidden = true/, 'and hides it');
+  const load = source.indexOf("return loadGoogle().then(function (g) {");
+  assert.notEqual(load, -1, "the sign-in button is drawn after Google's script loads");
+  const draw = source.indexOf("renderGoogle(g, 'popup')", load);
+  assert.notEqual(draw, -1, "the popup render happens inside that load");
+  const guard = source.indexOf('if (currentSession)', load);
+  assert.notEqual(guard, -1, 'the session is checked inside the load, not only before it');
+  assert.ok(guard < draw, 'the guard runs before the button is drawn');
+  const between = source.slice(load, draw);
+  assert.match(between, /slot\.hidden = true/, 'and takes the sign-in slot down when the session is there');
 });

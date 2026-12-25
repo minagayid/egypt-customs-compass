@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { onRequestPost as ticket } from '../functions/api/auth/google-link-ticket.js';
+import { onRequestPost as intent } from '../functions/api/auth/google-intent.js';
 import { onRequestPost as callback } from '../functions/api/auth/google-link-callback.js';
 import { onRequestPost as confirm } from '../functions/api/auth/google-link-confirm.js';
 import { onRequestGet as pending } from '../functions/api/auth/google-link-pending.js';
@@ -73,18 +73,27 @@ async function signedIn(env, { email = 'owner@example.com' } = {}) {
   return String(created.headers.get('set-cookie') || '').split(';')[0];
 }
 
-const ticketRequest = (cookie, tenant = 'homzdoctor') => new Request(BASE + '/api/auth/google-link-ticket', {
+/* The intent a connect needs: it names the signed-in account, travels in a cookie, and is spent
+   by the callback. Asked for with the session, exactly as the page does it. */
+const intentRequest = (cookie, tenant = 'homzdoctor') => new Request(BASE + '/api/auth/google-intent', {
   method: 'POST',
   headers: { origin: BASE, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
   body: JSON.stringify({ tenant }),
 });
 
-function posted({ tenant = 'homzdoctor', ticketId = '', credential = 'x'.repeat(120), csrf = CSRF, cookie = CSRF } = {}) {
+async function askIntent(env, cookie) {
+  const response = await intent({ request: intentRequest(cookie), env });
+  const match = String(response.headers.get('set-cookie') || '').match(/atlas_gi=([^;]+)/);
+  return match ? match[1] : '';
+}
+
+function posted({ tenant = 'homzdoctor', intentId = '', credential = 'x'.repeat(120), csrf = CSRF, cookie = CSRF } = {}) {
   const body = new FormData();
   body.set('credential', credential);
   body.set('g_csrf_token', csrf);
-  return new Request(BASE + '/api/auth/google-link-callback?tenant=' + tenant + '&ticket=' + ticketId, {
-    method: 'POST', headers: cookie ? { cookie: 'g_csrf_token=' + cookie } : {}, body,
+  const cookies = [cookie ? 'g_csrf_token=' + cookie : '', intentId ? 'atlas_gi=' + intentId : ''].filter(Boolean).join('; ');
+  return new Request(BASE + '/api/auth/google-link-callback?tenant=' + tenant, {
+    method: 'POST', headers: cookies ? { cookie: cookies } : {}, body,
   });
 }
 
@@ -94,22 +103,23 @@ const confirmRequest = (cookie, pendingId, tenant = 'homzdoctor') => new Request
   body: JSON.stringify({ tenant, pending: pendingId }),
 });
 
-test('a ticket needs the session it is standing in for', async () => {
+test('a connect intent made without a session names no account, and is refused', async () => {
   const e = configured();
-  const refused = await ticket({ request: ticketRequest(null), env: e });
-  assert.equal(refused.status, 401);
-  const cookie = await signedIn(e);
-  const issued = await ticket({ request: ticketRequest(cookie), env: e });
-  assert.equal(issued.status, 200);
-  assert.ok((await issued.json()).ticket);
+  const anonymous = await askIntent(e, null);
+  assert.ok(anonymous, 'an intent is issued');
+  stubFirebase();
+  const response = await callback({ request: posted({ intentId: anonymous }), env: e });
+  assert.equal(response.status, 303);
+  assert.equal(locationOf(response), BASE + '/homzdoctor/account/?google_link=expired');
+  assert.equal(await findUserByProvider(e, 'firebase', PROJECT, 'firebase-user-google'), null, 'nothing is written');
 });
 
 test('the redirect writes a pending connect, never the connect itself', async () => {
   const e = configured();
   const cookie = await signedIn(e);
-  const { ticket: ticketId } = await (await ticket({ request: ticketRequest(cookie), env: e })).json();
+  const intentId = await askIntent(e, cookie);
   stubFirebase();
-  const response = await callback({ request: posted({ ticketId }), env: e });
+  const response = await callback({ request: posted({ intentId }), env: e });
   assert.equal(response.status, 303);
   const where = locationOf(response);
   assert.match(where, /^https:\/\/atlasworkbench\.pages\.dev\/homzdoctor\/account\/\?google_link=/);
@@ -121,9 +131,9 @@ test('the redirect writes a pending connect, never the connect itself', async ()
 test('the pending connect shows the address to the account it was made for, and no other', async () => {
   const e = configured();
   const cookie = await signedIn(e);
-  const { ticket: ticketId } = await (await ticket({ request: ticketRequest(cookie), env: e })).json();
+  const intentId = await askIntent(e, cookie);
   stubFirebase();
-  const pendingId = decodeURIComponent(locationOf(await callback({ request: posted({ ticketId }), env: e })).split('google_link=')[1]);
+  const pendingId = decodeURIComponent(locationOf(await callback({ request: posted({ intentId }), env: e })).split('google_link=')[1]);
 
   const mine = await pending({
     request: new Request(BASE + '/api/auth/google-link-pending?tenant=homzdoctor&pending=' + pendingId, { headers: { cookie } }), env: e,
@@ -144,9 +154,9 @@ test('the pending connect shows the address to the account it was made for, and 
 test('confirming links the account, once, and the pending is spent', async () => {
   const e = configured();
   const cookie = await signedIn(e);
-  const { ticket: ticketId } = await (await ticket({ request: ticketRequest(cookie), env: e })).json();
+  const intentId = await askIntent(e, cookie);
   stubFirebase();
-  const pendingId = decodeURIComponent(locationOf(await callback({ request: posted({ ticketId }), env: e })).split('google_link=')[1]);
+  const pendingId = decodeURIComponent(locationOf(await callback({ request: posted({ intentId }), env: e })).split('google_link=')[1]);
 
   const done = await confirm({ request: confirmRequest(cookie, pendingId), env: e });
   assert.equal(done.status, 200);
@@ -164,18 +174,18 @@ test('a redirect that Google did not make, or one with no ticket, links nothing'
   const e = configured();
   const cookie = await signedIn(e);
   stubFirebase();
-  const noCsrf = await callback({ request: posted({ ticketId: 'anything', cookie: null }), env: e });
+  const noCsrf = await callback({ request: posted({ intentId: await askIntent(e, cookie), cookie: null }), env: e });
   assert.equal(noCsrf.status, 303);
   assert.match(locationOf(noCsrf), /google_link=rejected/);
-  const noTicket = await callback({ request: posted({ ticketId: '' }), env: e });
-  assert.match(locationOf(noTicket), /google_link=expired/);
+  const noIntent = await callback({ request: posted({ intentId: '' }), env: e });
+  assert.match(locationOf(noIntent), /google_link=expired/);
   assert.equal((await findUserByEmail(e, 'owner@example.com')).google_sub || null, null);
 });
 
 test('the page offers the redirect for the connect step, and keeps the confirmation on it', () => {
   const page = readFileSync(new URL('../atlas-pages/account.js', import.meta.url), 'utf8');
   assert.match(page, /\/api\/auth\/google-link-callback/, 'the connect button can finish by redirect');
-  assert.match(page, /\/api\/auth\/google-link-ticket/, 'and swaps its session for a ticket first');
+  assert.match(page, /askIntent|\/api\/auth\/google-intent/, 'and asks for an intent first, in a cookie');
   assert.match(page, /\/api\/auth\/google-link-pending/, 'the address is shown before anything is written');
   assert.match(page, /\/api\/auth\/google-link-confirm/, 'and the button is what writes it');
   assert.match(page, /connect_retry/, 'a popup that closes empty says what happened');

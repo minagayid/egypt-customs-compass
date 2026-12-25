@@ -325,6 +325,31 @@
     return field && field.value ? field.value : null;
   }
 
+  function buttonOptions() {
+    return {
+      type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
+      shape: 'rectangular', logo_alignment: 'left',
+      locale: cfg.lang === 'ar' ? 'ar' : 'en',
+      width: 320,
+    };
+  }
+
+  /* One intent per attempt: it says which site, which kind of account, and - when the person is
+   * signed in - whose account a connect is for. It expires in ten minutes and is spent the
+   * moment it is used. */
+  function askIntent(done, extra) {
+    var body = { tenant: tenant };
+    if (extra && extra.role) body.role = extra.role;
+    fetch('/api/auth/google-intent', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+      .then(function (r) { return r.ok; })
+      .then(function (ok) { done(ok); })
+      .catch(function () { done(false); });
+  }
+
   function renderGoogle(g, mode) {
     var host = $('acc-google-button');
     var slot = $('acc-google');
@@ -339,12 +364,19 @@
       },
     };
     if (mode === 'redirect') {
-      // The tenant and the chosen kind of account travel in the address, because Google posts
-      // only the credential: without them the route would not know which site it is finishing.
-      var query = '?tenant=' + encodeURIComponent(tenant);
-      var role = chosenRole();
-      if (role) query += '&role=' + encodeURIComponent(role);
-      init.login_uri = location.origin + '/api/auth/google-callback' + query;
+      /* Google matches the redirect address as a whole string, so nothing variable can live in
+       * it: the site and the chosen kind of account travel in a short-lived cookie the site sets
+       * just before the button is drawn. The address itself is fixed and registered. */
+      init.login_uri = null;
+      askIntent(function (ready) {
+        if (!ready) { say(S.google_failed ? S.google_failed.replace('{reason}', '') : S.err_generic); return; }
+        init.login_uri = location.origin + '/api/auth/google-callback?tenant=' + encodeURIComponent(tenant);
+        g.accounts.id.initialize(init);
+        host.innerHTML = '';
+        g.accounts.id.renderButton(host, buttonOptions());
+        if (slot) slot.hidden = false;
+      }, { role: chosenRole() });
+      return;
     }
     g.accounts.id.initialize(init);
     host.innerHTML = '';
@@ -397,6 +429,10 @@
         // dead once: the element was created, appended and given an onload, but never a src.
         return loadGoogle().then(function (g) {
           if (!g || !g.accounts || !g.accounts.id) return;
+          /* The session answer usually arrives before Google's script does. Checking only at the
+           * top of this function misses that: the button is drawn after the answer, so it comes
+           * back. The guard has to be here, where the drawing happens. */
+          if (currentSession) { slot.hidden = true; return; }
           popupFallback = function () { useRedirect(); };
           renderGoogle(g, 'popup');
         });
@@ -547,30 +583,22 @@
           };
           if (mode === 'redirect') {
             /* Google posts the credential to the site, not to this page, and a cross-site post
-             * carries no session cookie. So the page swaps its session for a one-use ticket
-             * first, and the redirect route finishes the connect for that account. */
+             * carries no session cookie. So the page asks for an intent first: it names this
+             * account, travels in a cookie, and is spent the moment the callback reads it. */
             init.login_uri = null;
-            fetch('/api/auth/google-link-ticket', {
-              method: 'POST', credentials: 'same-origin', cache: 'no-store',
-              headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ tenant: tenant }),
-            })
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (data) {
-                if (!data || !data.ticket) { ask.textContent = S.err_generic; confirm.hidden = false; yes.hidden = true; return; }
-                init.login_uri = location.origin + '/api/auth/google-link-callback?tenant=' + encodeURIComponent(tenant)
-                  + '&ticket=' + encodeURIComponent(data.ticket);
-                g.accounts.id.initialize(init);
-                connectHost.innerHTML = '';
-                g.accounts.id.renderButton(connectHost, {
-                  type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with',
-                  shape: 'rectangular', logo_alignment: 'left',
-                  locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
-                });
-                connectHost.hidden = false;
-                connect.hidden = false;
-              })
-              .catch(function () {});
+            askIntent(function (ready) {
+              if (!ready) { ask.textContent = S.err_generic; confirm.hidden = false; yes.hidden = true; return; }
+              init.login_uri = location.origin + '/api/auth/google-link-callback?tenant=' + encodeURIComponent(tenant);
+              g.accounts.id.initialize(init);
+              connectHost.innerHTML = '';
+              g.accounts.id.renderButton(connectHost, {
+                type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with',
+                shape: 'rectangular', logo_alignment: 'left',
+                locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
+              });
+              connectHost.hidden = false;
+              connect.hidden = false;
+            }, null);
             return;
           }
           g.accounts.id.initialize(init);
