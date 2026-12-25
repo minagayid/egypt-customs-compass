@@ -31,6 +31,10 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 3d90422 | customs | 517bc047 | atlas-customs-check-walk-fixes-dc731785.patch | The customs check speaks in the page's own words and stops shrugging |
+| 2dac92f | genopedia | 8925ff92 | genopedia-data-rights-panel-on-85f1bec-8925ff92c1887c58b721d5ffffda676c009828a4f830da7b80553260f7731eb0-762d6787.patch | genopedia: the page states the licence of every source it shows |
+| 609af9e | genopedia | 3e7a3939 | genopedia-data-rights-doc-on-85f1bec-3e7a39391a7811b9bd5730bb75fc92f78b4a8a7d7458a4ad6154eb055629d3ec-92b6b0aa.patch | docs: what each GenoPedia source permits, quoted, and what the page does not do |
+| 2ffd886 | genopedia | 53393757 | genopedia-file-button-on-b80a828-53393757d3278cc6d60b304135007b4c2d9b0e20cc8fe01669d648bf99e3096e-502e7427.patch | genopedia: the quality panel's file button speaks the page's language |
 | fe42a82 | auth | 54fa52de | account-one-account-six-sites-v2.patch-e0bc0292.gz | One account on six sites, and the card says only what is true about this one |
 | c1af8aa | customs | 4ec72b87 | atlas-customs-exporter-origin-6be36679.patch | An exporter gets an answer about origin, and no total |
 | 858c635 | auth | 2ff1d651 | atlas-reset-namespace-optional-af645ca0.patch | A reset is never refused over a log line |
