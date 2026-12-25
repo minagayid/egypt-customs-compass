@@ -362,7 +362,28 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
     # links carry this build's version.
     hub_site = root / 'atlas-hub-site'
     assert hub_site.is_dir()
-    version = asset_version(root)
+    # The commit is named beside the asset and function tokens: a served page that can say
+    # which commit it came from ends the argument about whether a change is live. The build
+    # runs in a checkout, so git has the answer; outside one it says unknown rather than
+    # inventing a value.
+    try:
+        commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(root), capture_output=True,
+                                text=True, timeout=10).stdout.strip() or 'unknown'
+    except Exception:
+        commit = 'unknown'
+
+    # The build token is the commit, not a hash of the shared assets.
+    #
+    # It used to hash atlas-pages/*.js|css and the site's own scripts, so it moved only when one
+    # of those changed. On 25 December it sat at 2fbe3389 across two deployments while the commit
+    # and the bundle moved, so every asset URL was cache-stable across a deploy, and a page and a
+    # data file from different deployments could be served under one token that claimed to be
+    # current. QA could not tell a stale asset from a fresh one, and neither could I.
+    #
+    # Deriving it from the commit makes it move whenever the bytes can move. A deploy busts every
+    # asset cache, including assets the commit did not touch: a cache miss costs a request, a
+    # stale asset costs a wrong answer.
+    version = commit[:8] if commit and commit != 'unknown' else asset_version(root)
     # The build token as a file, so a page can ask what the site is serving. Every page
     # already carries the token in its asset URLs; this is the same value it can compare
     # against, which is what the update check on page open reads.
@@ -377,15 +398,6 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
         if f.is_file() and f.suffix in ('.js', '.mjs'):
             functions.update(str(f.relative_to(root)).encode('utf-8'))
             functions.update(f.read_bytes())
-    # The commit is named beside the asset and function tokens: a served page that can say
-    # which commit it came from ends the argument about whether a change is live. The build
-    # runs in a checkout, so git has the answer; outside one it says unknown rather than
-    # inventing a value.
-    try:
-        commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(root), capture_output=True,
-                                text=True, timeout=10).stdout.strip() or 'unknown'
-    except Exception:
-        commit = 'unknown'
     z.writestr('version.json', json.dumps({'build': version, 'commit': commit, 'functions': functions.hexdigest()[:8]}))
     for path in sorted(hub_site.rglob('*')):
         if not path.is_file() or path.is_symlink() or path.name == 'README.md':

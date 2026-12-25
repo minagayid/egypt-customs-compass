@@ -22,6 +22,7 @@ whose own bytes match its own label, one deployment at a time, and reports what 
 """
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -99,6 +100,55 @@ def rollback(account, project, token, deployment_id):
         return json.loads(response.read().decode('utf-8'))
 
 
+
+def read_url(url):
+    request = urllib.request.Request(url)
+    request.add_header('User-Agent', AGENT)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read().decode('utf-8', 'replace')
+
+
+def page_build_token(html):
+    """The build token the page's own asset links carry. When it equals version.json's build the
+    page came out of the same build as the rest of the site; when it does not, two deployments are
+    being served at once."""
+    found = re.findall(r'\?v=([0-9a-f]{6,12})', html)
+    return found[0] if found else ''
+
+
+def check_pair(spec, build=''):
+    """One served page and one served data file that must carry the same numbers.
+
+    A pair can disagree in two ways and this says which: the page's build token differs from the
+    site's build (two deployments served at once), or the tokens match and the numbers do not (the
+    build contradicts itself - on 25 December the anatomy page's counts were typed into the HTML
+    while the index beside it was generated, so the page kept claiming 716 structures and 205 bones
+    after the library had grown to 718 and 207)."""
+    stamp = 'cb=' + str(int(time.time() * 1000))
+    page_html = read_url(spec['page'] + ('&' if '?' in spec['page'] else '?') + stamp)
+    document = json.loads(read_url(spec['data'] + ('&' if '?' in spec['data'] else '?') + stamp))
+    values = []
+    for path in spec['data_json']:
+        node = document
+        for part in path.split('.'):
+            node = node.get(part) if isinstance(node, dict) else None
+            if node is None:
+                break
+        values.append(node)
+    found = re.search(spec['page_regex'], page_html)
+    page_values = list(found.groups()) if found else []
+    token = page_build_token(page_html)
+    ok = bool(found) and [str(v) for v in page_values] == [str(v) for v in values]
+    if ok:
+        cause = ''
+    elif token and build and token != build:
+        cause = 'two deployments served at once: the page carries build %s and the site says %s' % (token, build)
+    else:
+        cause = 'the page and its data disagree inside one build: the number is typed, not derived'
+    return {'page': spec['page'], 'data': spec['data'], 'ok': ok, 'page_values': page_values,
+            'data_values': values, 'page_build_token': token, 'build': build, 'cause': cause}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--base', required=True, help='the site origin, e.g. https://atlasworkbench.pages.dev')
@@ -108,6 +158,8 @@ def main():
     parser.add_argument('--account', help='Cloudflare account id, for --repair')
     parser.add_argument('--project', default='atlasworkbench')
     parser.add_argument('--token', help='Cloudflare API token, for --repair')
+    parser.add_argument('--pair', action='append', default=[], metavar='SPEC',
+                        help='JSON {page,page_regex,data,data_json}: a page and a data file that must carry the same numbers')
     args = parser.parse_args()
 
     with open(args.expected, encoding='utf-8') as handle:
@@ -115,19 +167,37 @@ def main():
     print('expected: ' + describe(expected))
 
     deadline = time.time() + max(args.wait, 0)
+    matched = False
     while True:
         served = served_version(args.base)
         if same(identity(served), expected):
             print('served:   ' + describe(served))
             print('The edge serves the build that was published: %s' % expected['commit'])
-            return 0
+            matched = True
+            break
         if time.time() >= deadline:
             break
         time.sleep(10)
 
-    print('served:   ' + describe(served))
-    print('::error::production does not serve the build that was just published')
+    if not matched:
+        print('served:   ' + describe(served))
+        print('::error::production does not serve the build that was just published')
 
+    if args.pair:
+        failures = 0
+        for raw in args.pair:
+            result = check_pair(json.loads(raw), build=expected.get('build') or '')
+            if result['ok']:
+                print('pair agrees: %s %s' % (result['page'], result['page_values']))
+            else:
+                failures += 1
+                print('::error::pair disagrees: %s says %s and %s says %s - %s'
+                      % (result['page'], result['page_values'], result['data'], result['data_values'], result['cause']))
+        if failures:
+            return 1
+
+    if matched:
+        return 0
     if not args.repair:
         return 1
     if not (args.account and args.token):
