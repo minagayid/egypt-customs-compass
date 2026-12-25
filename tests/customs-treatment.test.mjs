@@ -83,3 +83,22 @@ test('a treatment shard that cannot be read never invents a rate', async () => {
   assert.equal(applied(a).origin_scope, 'most-favoured-nation');
   assert.equal(String(applied(a).rate_text), '0.86¢ each');
 });
+
+test('a rate-only headline names the rate that applies, not every column', async () => {
+  stubFetch([]);
+  const deps = depsFor('CA');
+  const a = await handleEstimate({ input: '01012100', kind: 'code', jurisdiction: 'CA' }, deps);
+  assert.equal(a.ok, true);
+  /* The line carries a General Tariff duty and an MFN duty; the answer is the MFN one,
+     and printing both put 35% in front of a reader whose rate is Free. */
+  assert.equal(a.headline, 'Line 01012100: Import duty Free.');
+  assert.doesNotMatch(a.headline, /35%/);
+});
+
+test('a named agreement is the rate the rate-only headline names', async () => {
+  stubFetch([PREF]);
+  const deps = depsFor('CA');
+  const a = await handleEstimate({ input: '01051121', kind: 'code', jurisdiction: 'CA', treatment: 'UST' }, deps);
+  assert.equal(a.ok, true);
+  assert.equal(a.headline, 'Line 01051121: Import duty Free under UST.');
+});
