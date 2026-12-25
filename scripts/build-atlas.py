@@ -202,6 +202,29 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
   X-Robots-Tag: noindex, nofollow
 """
 
+def localize_chrome(html, code):
+    """The chrome words a hand-written page carries, in the page's own language.
+
+    The generated pages take these from NAV; the hand-written trees wrote their own English, so a
+    French lab page offered "Skip to content", "Toggle theme" and a switcher labelled "Language".
+    One function, applied wherever a locale copy is written, so the next hand-written page inherits
+    it instead of adding a fourth copy.
+    """
+    if code == 'en':
+        return html
+    pages = import_module('build-atlas-pages')
+    nav = pages.NAV.get(code) or pages.NAV['en']
+    html = html.replace('>Skip to content</a>', '>%s</a>' % nav['skip'])
+    html = html.replace('aria-label="Toggle theme"', 'aria-label="%s"' % nav['theme'])
+    html = html.replace('title="Toggle theme"', 'title="%s"' % nav['theme'])
+    lang_word = pages.LANGUAGE_LABEL.get(code, 'Language')
+    html = html.replace('<summary class="chip-link" aria-label="Language"><span>Language</span>',
+                        '<summary class="chip-link" aria-label="%s"><span>%s</span>' % (lang_word, lang_word))
+    html = html.replace('<summary class="chip-link" aria-label="Language">',
+                        '<summary class="chip-link" aria-label="%s">' % lang_word)
+    return html
+
+
 REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 
 # Project pages (English) now live at the top level.
@@ -277,6 +300,11 @@ _ACCOUNT_SITES = ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', '
 REDIRECTS = REDIRECTS + ''.join(
     '/%s/%s/account/   /%s/account/   302\n' % (locale, site, site)
     for locale in _ACCOUNT_LOCALES for site in _ACCOUNT_SITES)
+
+# The HomzDoctor working surfaces are English and Arabic only, so their localized addresses were
+# 404s: a page this site serves, answering 404 at /fr/... scripts/atlas_locale_routes.py owns the
+# list and the rules, and a test holds that every one of them resolves.
+REDIRECTS = REDIRECTS + import_module('atlas_locale_routes').rules()
 
 
 ROBOTS = """# atlasworkbench.pages.dev - crawl rules for the Atlas Workbench hub.
@@ -544,6 +572,8 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             continue
         if path.suffix == '.html':
             content = path.read_text(encoding='utf-8').replace('{{V}}', version)
+            if first in LANG_CODES:
+                content = localize_chrome(content, first)
             if 'anatomy' in path.parts:
                 content = credits_from_asset_headers(content, root, str(path))
             if path.name == 'index.html':
@@ -610,7 +640,7 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                 if path.name != 'index.html':
                     z.write(path, target)
                     continue
-                html = path.read_text(encoding='utf-8')
+                html = localize_chrome(path.read_text(encoding='utf-8'), code)
                 # One lab file serves every locale, so the locale has to be written into it:
                 # the html language and direction, the page it says it is, and the footer the
                 # rest of the site has and this page did not.

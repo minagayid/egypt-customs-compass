@@ -499,6 +499,14 @@ SIGNIN_LABEL = {
     'en': 'Sign in', 'ar': 'الدخول', 'es': 'Entrar', 'de': 'Anmelden',
     'fr': 'Se connecter', 'ru': 'Вход', 'hi': 'साइन इन', 'zh-hans': '登录',
 }
+
+# The word on the language switcher, in the language it opens. It lived in queue.js, which meant
+# the hand-written trees that carry a switcher each had their own copy or none: the lab and queue
+# pages served an English "Language" on a French page. One table, and the scripts read it.
+LANGUAGE_LABEL = {
+    'en': 'Language', 'ar': 'اللغة', 'es': 'Idioma', 'de': 'Sprache',
+    'fr': 'Langue', 'ru': 'Язык', 'hi': 'भाषा', 'zh-hans': '语言',
+}
 ACCOUNT_DESC = {
   'en': 'Sign in or create an account. The account keeps your email, your name, your organisation and what you did here. It never holds patient records.',
   'ar': 'ادخل أو اعمل حساب. الحساب بيحتفظ بإيميلك واسمك وجهتك واللي عملته هنا. ومش بيحتفظ بسجلات مرضى.',
