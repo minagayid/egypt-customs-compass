@@ -41,12 +41,13 @@ DENTAL_ATTRIBUTION = ('Dental parameters from dental-anatomy-library v0.5.1, wit
                       'attribution in dental-anatomy-library-v0.5.1/manifest.sources.json.')
 # What a reader may do with the meshes, settled at the licensor's own notice rather than at the
 # CC BY-SA 2.1 Japan line that older BodyParts3D files still carry in their headers.
-LICENCE_TERMS = ('Attribution only, no share-alike. BodyParts3D download data are CC BY 4.0: the '
-                 'licensor\'s notice of 26 November 2026 (dbarchive.biosciencedbc.jp/'
-                 'update_histories/180) says the CC BY-SA 2.1 Japan text still found in some OBJ '
-                 'headers is superseded. Redistribution, remeshing, decimation and commercial use '
-                 'are permitted with the attribution string; no derivative of these meshes '
-                 'inherits a share-alike obligation.')
+LICENCE_TERMS = ('Can I sell a product built on these meshes? Yes. Copy, remesh, decimate, fit and '
+                 'sell them, including this library\'s decimated meshes and your own derivatives of '
+                 'them. Carry the attribution string wherever the geometry or an image of it appears, '
+                 'and the coccyx credit for the coccyx. No share-alike: your product does not have to '
+                 'be licensed the same way, and nothing built on these meshes inherits one. The one '
+                 'way to pick up older terms by accident is to take a BodyParts3D 3.0-era file or an '
+                 'Anatomography render instead of this data.')
 
 REGION_ORDER = ('Skull', 'Spine', 'Thorax', 'Abdomen', 'Shoulder girdle', 'Upper limb', 'Pelvis',
                 'Lower limb', 'Neck', 'Muscles', 'Dentition', 'Surface')

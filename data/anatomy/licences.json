@@ -18,7 +18,7 @@
    "notice_url": "https://dbarchive.biosciencedbc.jp/update_histories/180",
    "notice_date": "2026-11-26",
    "notice_text": "The BodyParts3D download data provided through this system have been updated to CC BY 4.0 (Creative Commons Attribution 4.0 International). Although some OBJ files still contain header comments stating CC BY-SA 2.1 Japan, the currently effective license is CC BY 4.0.",
-   "terms_for_builders": "Attribution only. A user may copy, remesh, decimate, fit and sell work built on these meshes, including this library's decimated meshes and their derivatives, provided the attribution string travels with the geometry. No derivative inherits a share-alike obligation."
+   "terms_for_builders": "Can I sell a product built on these meshes? Yes. Copy, remesh, decimate, fit and sell them, including this library's decimated meshes and your own derivatives of them. What you have to carry: the attribution sentence \"BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International\" wherever the geometry or an image of it appears, and \"Coccyx by Oregon State University | Ecampus, licensed under Creative Commons Attribution 4.0\" for the coccyx, which is not BodyParts3D data. No share-alike: your product does not have to be licensed the same way, and nothing you build on these meshes inherits a share-alike obligation. The one way to pick up the older terms by accident is to take a BodyParts3D 3.0-era file or an Anatomography render instead of this data; the licensor's CC BY 4.0 notice does not cover those."
   },
   "dental-v0.5.1": {
    "title": "dental-anatomy-library v0.5.1 (26 tooth types, jaw bone references, landmarks, planes, viewer)",
