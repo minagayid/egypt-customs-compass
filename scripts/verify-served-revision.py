@@ -169,6 +169,27 @@ def check_health(base):
             'model_ladder': 'model_ladder' in parsed}
 
 
+def page_build_token(base, timeout=30):
+    """The build token the page's own asset URLs carry, read from the HTML the reader gets.
+
+    version.json can be cached and served stale - on 25 December a plain read at 15:59 returned
+    build f50ba328 while the site was serving a53496f1. The asset token cannot lie the same way: it
+    is baked into the HTML that was just fetched, so it names the code that ran. A manifest can be
+    cached; the page's token is the page talking about itself."""
+    url = base.rstrip('/') + '/?cb=' + str(int(time.time() * 1000))
+    request = urllib.request.Request(url)
+    request.add_header('User-Agent', AGENT)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            html = response.read().decode('utf-8', 'replace')
+    except (urllib.error.URLError, TimeoutError, ValueError) as error:
+        return {'error': str(error)}
+    found = re.findall(r'\?v=([0-9a-f]{6,12})', html)
+    if not found:
+        return {'error': 'the served page carries no ?v= build token'}
+    return {'token': found[0]}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--base', required=True, help='the site origin, e.g. https://atlasworkbench.pages.dev')
@@ -226,9 +247,6 @@ def main():
         if failures:
             return 1
 
-    if matched:
-        return 0
-
     # Two ways to fail and they are not the same fact. A readable identity that differs is a
     # mismatch: the edge serves something, and it is not what was published. An unreadable
     # identity means this run cannot tell what the edge serves at all, and the honest answer is
@@ -254,6 +272,27 @@ def main():
                 handle.write('\n')
         except OSError as error:
             print('::warning::could not write the result file: %s' % error)
+
+    if matched:
+        # Both identities, not just the manifest: the four hashes say what the edge claims, and the
+        # page's own token says what the reader actually loaded. When they disagree the token is the
+        # truth, and a build that is live but labelled by a stale manifest is exactly the case this
+        # pair exists to catch.
+        token = page_build_token(args.base, timeout=args.read_timeout)
+        if 'error' in token:
+            print('::error::the served page gave no build token: %s' % token['error'])
+            report('unreadable', missing=['page-token'])
+            return 2
+        expected_build = identity(expected).get('build') or ''
+        if token['token'] != expected_build:
+            print('::error::the page carries build token %s and the zip that was deployed is %s'
+                  % (token['token'], expected_build))
+            print('The four hashes agreed but the page the reader loads is a different build. '
+                  'Nothing was written.')
+            report('mismatch', disagreeing=['page-token'])
+            return 1
+        print('the page carries build token %s, which is the build that was published' % token['token'])
+        return 0
 
     if 'error' in (served or {}):
         print('::error::the edge did not answer a readable identity: %s' % served['error'])

@@ -29,7 +29,7 @@ const OLD = { commit: 'bbbb2222', build: 'bbbb2222', functions: 'e1e1e1e1', bund
 // One stub serves both the site and the Cloudflare API. `site` says what /version.json answers;
 // `afterWrite` is what it answers once a rollback has been accepted, so the four-field readback
 // is exercised rather than assumed.
-function stub({ site, afterWrite = null, hang = false, status = 200, body = null }) {
+function stub({ site, afterWrite = null, hang = false, status = 200, body = null, pageToken = null }) {
   const requests = [];
   let current = site;
   const server = createServer((req, res) => {
@@ -39,6 +39,13 @@ function stub({ site, afterWrite = null, hang = false, status = 200, body = null
       if (afterWrite) current = afterWrite;
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ success: true, result: {} }));
+    }
+    if (req.url === '/' || req.url.startsWith('/?') || req.url.startsWith('/index')) {
+      // The page's own asset URL carries the build token. It is what the reader actually loaded,
+      // so the verify step reads it as a second identity beside the manifest.
+      const token = pageToken === null ? (current && current.build) || '' : pageToken;
+      res.writeHead(200, { 'content-type': 'text/html' });
+      return res.end(`<html><head><script src="/site/site.js?v=${token}"></script></head><body>x</body></html>`);
     }
     if (req.url.startsWith('/version.json')) {
       if (body !== null) {
@@ -134,6 +141,26 @@ test('a served identity that matches is a pass, and nothing is written', async (
   const r = await run(VERIFY, verifyArgs(s.url, TARGET));
   await s.close();
   assert.equal(r.code, 0, r.out);
+  assert.deepEqual(s.writes(), [], 'the verify path wrote something');
+  assert.match(r.out, /build token aaaa1111/);
+});
+
+test('a manifest that agrees while the page carries another build is a mismatch', async () => {
+  // The stale-manifest case: version.json was cached and returned the right hashes, but the HTML
+  // the reader got is from a different build. The token is the truth, and nothing may be written.
+  const s = await stub({ site: TARGET, pageToken: 'ffff9999' });
+  const r = await run(VERIFY, verifyArgs(s.url, TARGET));
+  await s.close();
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /page carries build token ffff9999/);
+  assert.deepEqual(s.writes(), [], 'the verify path wrote something');
+});
+
+test('a page with no build token is unreadable, and nothing is written', async () => {
+  const s = await stub({ site: TARGET, pageToken: '' });
+  const r = await run(VERIFY, verifyArgs(s.url, TARGET));
+  await s.close();
+  assert.equal(r.code, 2, r.out);
   assert.deepEqual(s.writes(), [], 'the verify path wrote something');
 });
 

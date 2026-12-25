@@ -263,3 +263,18 @@ become a new baseline.
 
 CI does not run the driver: it runs `node --test` against the committed file, which is the point.
 If the snapshot is wrong, the corpus test fails there.
+
+## 10. Every served read is cache-busted, and the page's token is the second identity
+
+On 25 December a plain read of `/version.json` returned build f50ba328 while the site was serving
+a53496f1: the manifest was cached. A stale identity is worse than no identity, because it looks
+like a fact.
+
+So a served read carries a unique query parameter (`?cb=<milliseconds>`) and never trusts the
+default cache path, and a served claim names **both** identities:
+
+- the commit, build, functions and bundle from the cache-busted `/version.json`;
+- the `?v=` build token on the page's own script URLs, read out of the HTML the reader was served.
+
+When the two disagree, the token is what the reader actually ran. `scripts/verify-served-revision.py`
+reads both after every publish, and fails when the page's token is not the build that was deployed.
