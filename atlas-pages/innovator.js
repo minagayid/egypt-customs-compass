@@ -1609,7 +1609,11 @@
     patentDossierRows().forEach(function (pt) {
       out.push('TY  - PAT', 'ID  - ' + pt.number, 'PB  - ' + pt.source, 'DA  - ' + pt.date,
         'M3  - kind ' + pt.kind, 'UR  - ' + pt.url, 'N1  - availability: ' + pt.state,
-        'N1  - text: ' + pt.text, 'Y2  - ' + pt.retrieved, 'ER  - ');
+        'N1  - text: ' + pt.text, 'Y2  - ' + pt.retrieved,
+        /* A blank field reads as a loss unless the file says otherwise, and this is the
+           file the reader keeps: the note sits beside the blank it explains. */
+        ...(pt.kind ? [] : ['N1  - ' + L('ris_note', 'M3 is empty because the register sent no document kind; the kind is usually the last part of the publication number, such as B1 in EP0328049B1.')]),
+        'ER  - ');
     });
     dossier.forEach(function (p) {
       out.push('TY  - ' + (kinds[p.type] || 'GEN'));
