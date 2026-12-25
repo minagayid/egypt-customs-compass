@@ -1,8 +1,10 @@
 // The fixture behind the accuracy figures is published, and the page says so.
 //
-// A number on a page that nobody can reproduce is a claim. The 208 titles and the 25 rejections
+// A number on a page that nobody can reproduce is a claim. The 603 titles and the 167 rejections
 // are public supplier product names, so they ship with the site, and the page carries one line
-// saying where they are and how the figure is computed.
+// saying where they are and how the figure is computed. The counts below are the set's size, not
+// a guarantee being relaxed: every row still needs a source and every rejection a reason, and
+// those two assertions are untouched.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,10 +16,10 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 test('the fixture is in the tree, with a source on every row and a reason on every rejection', () => {
   const rows = read('data/customs/benchmark/supplier-titles.jsonl').trim().split('\n').map((l) => JSON.parse(l));
-  assert.equal(rows.length, 208);
+  assert.equal(rows.length, 603);
   for (const row of rows) assert.match(String(row.source), /^https?:\/\//, `no source: ${row.text}`);
   const rejected = JSON.parse(read('data/customs/benchmark/rejected.json'));
-  assert.equal(rejected.length, 25);
+  assert.equal(rejected.length, 167);
   for (const row of rejected) assert.ok(String(row.reason || '').length > 8, 'a rejection without a reason');
 });
 
