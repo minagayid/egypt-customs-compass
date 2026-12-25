@@ -515,6 +515,7 @@ function variantsPanel(v){
     note(val('variantsLead',{total:num(v.total),shown:num(shown.length)}),'muted'),
     el('details',{class:'variant-list'},el('summary',{},val('variantsOpen',{shown:num(shown.length)})),el('ul',{},rows)),
     note(val('variantsNote')),
+    lang==='en'?null:note(val('variantsLanguage')),
     sourceLinks(v.source?.url?anchor(v.source.url,code('UniProt variant viewer')):null,el('span',{},val('variantsSource'))));
 }
 function proteinView(p){
