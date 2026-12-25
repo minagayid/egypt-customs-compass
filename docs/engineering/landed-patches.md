@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| fe42a82 | auth | 54fa52de | account-one-account-six-sites-v2.patch-e0bc0292.gz | One account on six sites, and the card says only what is true about this one |
 | c1af8aa | customs | 4ec72b87 | atlas-customs-exporter-origin-6be36679.patch | An exporter gets an answer about origin, and no total |
 | 858c635 | auth | 2ff1d651 | atlas-reset-namespace-optional-af645ca0.patch | A reset is never refused over a log line |
 | c3a5703 | auth | 2e28dae7 | atlas-owner-store-d1-id-form.patch | The owner scripts accept the D1 id in the form the API issues, and send it in the form the API takes |
