@@ -14,7 +14,7 @@ import { disposition } from '../disposition.mjs';
 
 const LEVEL = {
   en: { routine: 'no urgency flagged', urgent: 'needs care today', emergency: 'emergency' },
-  ar: { routine: 'مفيش خطورة', urgent: 'محتاج رعاية النهاردة', emergency: 'طارئ' },
+  ar: { routine: 'مفيش نمط إنذار اتطابق', urgent: 'محتاج رعاية النهاردة', emergency: 'طارئ' },
 };
 
 /* Why the check did not run, in words a reader owns.
