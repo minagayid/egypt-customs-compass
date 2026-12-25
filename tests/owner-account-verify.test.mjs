@@ -71,5 +71,5 @@ test('it refuses an address with no account, a missing reason, and a second run 
 
 test('the assertion is written down, not implied', () => {
   assert.match(ASSERTION, /not a proof of ownership/);
-  assert.match(ASSERTION, /owner's own address and for a synthetic test address, and not for anybody else/);
+  assert.match(ASSERTION, /owner's own address, where the owner has stated that address as their own, and never for a third party/);
 });

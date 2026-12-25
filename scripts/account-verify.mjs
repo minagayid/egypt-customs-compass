@@ -7,9 +7,9 @@
 // So the record this writes is only as good as the person who asserted it, and the reason is
 // required and kept for that reason:
 //
-//   verified_at is set for the owner's own address and for a synthetic test address, and not for
-//   anybody else, because the owner can speak for an address he owns and for one we made up, and
-//   cannot assert that a third person owns one.
+//   verified_at is set only for the owner's own address, and only where the owner has stated that
+//   address as their own, and never for a third party, because the owner can speak for an address
+//   he owns and cannot assert that somebody else owns one.
 //
 // One route asks for it: filing a case into a lab queue, because that is the only write that puts a
 // row in front of another person. Nothing else in the product needs a confirmed address.
@@ -25,7 +25,7 @@ import { findUserByEmail, normaliseEmail } from '../functions/api/auth/_lib.mjs'
 import { storeFromEnv, accountsEnv } from './owner-store.mjs';
 
 export const ASSERTION = 'verified_at is an assertion by the account owner, not a proof of ownership: '
-  + 'it is set for the owner\'s own address and for a synthetic test address, and not for anybody else.';
+  + 'it is set only for the owner\'s own address, where the owner has stated that address as their own, and never for a third party.';
 
 export async function confirmAddress(store, input, {apply = false, now = new Date()} = {}) {
   const email = normaliseEmail(input.email || '');
