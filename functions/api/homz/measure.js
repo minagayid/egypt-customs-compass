@@ -34,17 +34,17 @@ function freeOnly(env) {
 
 export async function onRequestPost({ request, env }) {
   let body;
-  try { body = await request.json(); } catch { return json({ error: 'bad_json' }, { status: 400 }); }
+  try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
   const text = String((body && body.text) || '').trim();
   const known = MEASURE_SENTENCES.find((row) => row.text === text);
-  if (!known) return json({ error: 'not_a_fixture_sentence' }, { status: 403 });
-  if (!workersAiReady(env)) return json({ error: 'no_free_model_binding' }, { status: 503 });
+  if (!known) return json({ error: 'not_a_fixture_sentence' }, 403);
+  if (!workersAiReady(env)) return json({ error: 'no_free_model_binding' }, 503);
 
   let used = 0;
   try {
     const kv = getKV(env);
     used = Number(await kv.get(counterKey())) || 0;
-    if (used >= CAP_PER_DAY) return json({ error: 'measurement_allowance_used' }, { status: 429 });
+    if (used >= CAP_PER_DAY) return json({ error: 'measurement_allowance_used' }, 429);
     await kv.put(counterKey(), String(used + 1));
   } catch { /* a counter that cannot be read must not stop the measurement, but it is reported */ }
 
@@ -71,6 +71,6 @@ export async function onRequestPost({ request, env }) {
       cap: CAP_PER_DAY,
     });
   } catch (error) {
-    return json({ error: 'model_failed', kind: (error && error.kind) || 'provider', detail: String((error && (error.detail || error.message)) || error).slice(0, 160) }, { status: 502 });
+    return json({ error: 'model_failed', kind: (error && error.kind) || 'provider', detail: String((error && (error.detail || error.message)) || error).slice(0, 160) }, 502);
   }
 }
