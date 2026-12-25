@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| d4d3526 | homz | 3316ca22be | 0062-homz-bleeding-b788f8c2.patch | homzdoctor: post-extraction bleeding gets one level for the picture, not one per wording |
+| 3a89e66 | homz | 5bfeaca368 | homz-clinic-approve-membership.patch-93554dbd.gz | homzdoctor: the approve control reads the membership, and a doctor is no longer locked out of the clinic |
+| 935e053 | homz | 3316ca22be | 0062-homz-bleeding-b788f8c2.patch | homzdoctor: post-extraction bleeding gets one level for the picture, not one per wording |
 | caa1b6b | homz | 9618b68ce1 | homz-server-reference.patch-6e8b9349.gz | homzdoctor: the failure reference exists in a log somebody can read |
 | 711c7d4 | homz | 7395c450a3 | homz-117-no-raw-error.patch-ca9cf055.gz | homzdoctor: no raw exception text reaches a person, and every failure carries one reference |
 | b3d699c | atlas | 385be5d43f | homz-brand-mark.patch-6714a86c.gz | atlas: the fourteen pages the last commit said it changed |

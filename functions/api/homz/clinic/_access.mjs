@@ -1,6 +1,6 @@
 // Server-administered case grants. No clinic route can self-assign cases.
 import { currentClinician, getCase, StoreMissing } from '../_lib.mjs';
-import { currentUser, isReviewer } from '../../auth/_lib.mjs';
+import { currentUser, isReviewer, isVerifiedMember } from '../../auth/_lib.mjs';
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const TENANT=/^[a-z][a-z0-9-]{0,47}$/;
 const ID=/^[a-z][a-z0-9_-]{0,63}$/;
@@ -62,6 +62,11 @@ export async function resolveClinician(env, request) {
         email: who.user.email, name: who.user.name, clinicianId,
         tenant: grant.tenant, ids: grant.ids,
         role: (who.membership && who.membership.role) || 'member',
+        /* Whether the owner has checked this account's licence. The page needs it to say why
+           approval is shut: an invited doctor reading "not open on this pilot" would conclude the
+           product is broken rather than that their own account is waiting. */
+        verified: isVerifiedMember(who.membership),
+        membershipStatus: (who.membership && who.membership.status) || null,
       },
     };
   }
@@ -105,7 +110,12 @@ export async function assignedClinician(env, request) {
  * a route answers what that person may do, and the two questions are separate on purpose. If the
  * role check moves into the resolver, a caller that wants the person's identity for something
  * other than reviewing starts failing for a reason that has nothing to do with it. */
-export const mayReview = (person) => Boolean(person) && (person.role === 'reviewer' || person.role === 'clinician');
+/* `doctor` is the role the account model gives the person who reads cases and releases them; it
+   arrived after this list was written, and without it the clinic page refused the very account the
+   role exists for. `reviewer` keeps its access because a reviewer's job is to read what was
+   released, and `clinician` is the cookie written before accounts existed. */
+export const mayReview = (person) => Boolean(person)
+  && (person.role === 'doctor' || person.role === 'reviewer' || person.role === 'clinician');
 
 export async function assignedCase(env,person,id) {
   if(typeof id!=='string'||!person?.ids.has(id)) return null;
@@ -125,7 +135,14 @@ export function reviewerFrom(person){
   if(!person||typeof person.clinicianId!=='string'||!person.clinicianId) return null;
   return { id: person.clinicianId, role: 'clinician', name: person.name || '' };
 }
-export const clinicianView=(person)=>({name:person.name});
+/* The account's own state, as far as the page may know it. A clinic cookie written before accounts
+   existed carries no membership, so it answers verified:true - those accounts were made by the
+   owner in person, and locking them out of a page they can already use is not this change. */
+export const clinicianView=(person)=>({
+  name: person.name,
+  role: person.role || null,
+  verified: person.verified !== false,
+});
 
 export function clinicianCaseView(record) {
   const { id, revision, created_at, updated_at, status, intake, triage, story_read, labs, images, completeness, review } = record;

@@ -1,5 +1,5 @@
 {
- "count": 1950,
+ "count": 1952,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -545,6 +545,7 @@
   "an image the caller may not see is the same answer as an image that does not exist": "routine",
   "an interaction says which of its two names was exact and which was nearest": "routine",
   "an interval on its own line belongs to the row above it": "routine",
+  "an invited doctor must not read as verified": "routine",
   "an old link-only case keeps working for whoever holds the link, and belongs to nobody": "routine",
   "an ordinary member cannot open the reviewer list": "routine",
   "an unassigned valid login cannot read the record or any photograph": "routine",
@@ -1354,6 +1355,7 @@
   "the queue row has a title to read": "routine",
   "the queue row prints the raw severity": "routine",
   "the queue row still prints a unit for an absent severity": "routine",
+  "the queue tells the page whether this account is verified": "routine",
   "the raw exception path survived": "routine",
   "the read path looks up a session before it checks the flag": "routine",
   "the read-back line names what was understood, in both languages": "routine",

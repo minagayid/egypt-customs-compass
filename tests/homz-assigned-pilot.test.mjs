@@ -74,7 +74,7 @@ test('queue lists only assigned, correctly tenant-tagged fictional cases with no
  const p=await fixture();
  const a=await inner(list,p,'clinic/cases');
  assert.equal(a.status,200);
- const av=await a.json();assert.deepEqual(av.cases.map(x=>x.id),[A]);assert.deepEqual(av.clinician,{name:'Fictional A'});
+ const av=await a.json();assert.deepEqual(av.cases.map(x=>x.id),[A]);assert.deepEqual(av.clinician,{name:'Fictional A',role:'clinician',verified:true});
  const b=await inner(list,{...p,cookie:p.cookieB},'clinic/cases');assert.deepEqual((await b.json()).cases.map(x=>x.id),[B]);
  assert.ok(!p.events.some(e=>e[0]==='list'||e[1]==='case:'+C));
 });

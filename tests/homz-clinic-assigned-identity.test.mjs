@@ -126,3 +126,32 @@ test('a stored case with the older, thinner shape still lists', async () => {
   assert.equal(body.cases[0].triage, '');
   assert.equal(body.cases[0].labs_flagged, 0);
 });
+
+/* The page's reason for a shut approve control depends on the account, not only on the pilot.
+   An invited doctor who reads "approval is not open on this pilot" asks about the product; the
+   true answer is that their own licence has not been checked yet. */
+test('the queue tells the page whether this account is verified', async () => {
+  const { readAssignedCases } = await import('../functions/api/homz/clinic/cases.js');
+  const env = {
+    HOMZ_MODE: 'clinic',
+    HOMZ_CLINICAL_RELEASE: 'on',
+    HOMZ_CLINIC_GRANTS: JSON.stringify({ version: 1, grants: [{ email: 'doc@clinic.test', clinicianId: 'user-doc', tenant: 'homzdoctor', cases: [] }] }),
+    HOMZ_KV: store(),
+    ATLAS_ACCOUNTS_KV: store(),
+  };
+  const user = { id: 'user-doc', email: 'doc@clinic.test', name: 'Doc', org: '', salt: 's', iterations: 1, hash: 'h', epoch: 0, created_at: '2026-12-20T00:00:00.000Z', verified_at: null };
+  await env.ATLAS_ACCOUNTS_KV.put('user:user-doc', JSON.stringify(user));
+
+  // Invited: a doctor who signed up and is waiting for the owner.
+  await env.ATLAS_ACCOUNTS_KV.put('member:homzdoctor:user-doc', JSON.stringify({ tenant: 'homzdoctor', user_id: 'user-doc', role: 'doctor', status: 'invited', joined_at: '2026-12-20T00:00:00.000Z' }));
+  const cookie = (await issueSession(env, user, 'homzdoctor')).split(';')[0];
+  const request = () => new Request('https://pilot.example.test/api/homz/clinic/cases', { headers: { cookie } });
+  const invited = await (await readAssignedCases(env, request())).json();
+  assert.equal(invited.clinician.verified, false, 'an invited doctor must not read as verified');
+  assert.equal(invited.clinician.role, 'doctor');
+
+  // Verified: the owner has checked the licence.
+  await env.ATLAS_ACCOUNTS_KV.put('member:homzdoctor:user-doc', JSON.stringify({ tenant: 'homzdoctor', user_id: 'user-doc', role: 'doctor', status: 'active', joined_at: '2026-12-20T00:00:00.000Z' }));
+  const verified = await (await readAssignedCases(env, request())).json();
+  assert.equal(verified.clinician.verified, true);
+});

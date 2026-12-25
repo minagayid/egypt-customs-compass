@@ -337,10 +337,20 @@ function drawDetail() {
   $('hd-review-actions').hidden = true;
   $('hd-review-note-wrap').hidden = true;
   $('hd-correction-wrap').hidden = true;
-  /* Approval is closed on this pilot, and the page says so next to the button rather than hiding
-     it: a disabled control with no explanation is what made a clinician think the system was
-     broken on 25 December. */
+  /* Approval is closed, and the page says why next to the button rather than hiding it: a disabled
+     control with no explanation is what made a clinician think the system was broken on 25
+     December. There are two reasons now, and they are different facts. An account the owner has
+     not verified cannot release a case whatever the pilot policy is, and telling that doctor
+     "approval is not open on this pilot" would send them to ask about the wrong thing. */
   $('hd-approve').disabled = true;
+  if ($('hd-approve-why')) {
+    const unverified = state.clinician && state.clinician.verified === false;
+    $('hd-approve-why').textContent = unverified
+      ? (lang === 'ar'
+        ? 'حسابك لسه مش موثّق: صاحب الموقع بيراجع الترخيص قبل ما أي حساب يقدر يعتمد حالة. تقدر تقرا الحالة وتطلب تصحيح.'
+        : 'Your account has not been verified yet: the owner checks the licence before an account can release a case. You can read the case and ask for corrections meanwhile.')
+      : $('hd-approve-why').textContent;
+  }
   $('hd-request').disabled = true;
   $('hd-rx-note-line').hidden = true;
   // The demonstration case is there to be acted on, so its review form is open. Approval stays
