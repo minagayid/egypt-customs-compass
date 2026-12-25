@@ -728,7 +728,7 @@
         if (src.state === 'needs_key') {
           return name + ': ' + L('iv_src_waiting', 'waiting for a free key, which the site owner sets up with an identity check');
         }
-        if (src.state === 'timeout') return name + ': ' + L('iv_src_timeout', 'did not answer in time');
+        if (src.state === 'timeout' || src.state === 'still_scanning') return name + ': ' + L('iv_src_timeout', 'did not answer in time');
         return name + ': ' + L('iv_src_failed', 'did not answer');
       }).join(' \u00b7 ') + ' \u00b7 ' + L('iv_families', 'Families are collapsed: one row per invention, with the other publication numbers on the row.')
         + (patentSearchedOn ? ' \u00b7 ' + fmt(L('iv_searched_on', 'The register was searched on {w}.'), { w: patentSearchedOn }) : '')

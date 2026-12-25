@@ -180,7 +180,13 @@ test('a topic is read from the register once and kept in the index, with the dat
   const dates = { results: { bindings: [
     { s: { value: subject('5555555') }, date: { value: '2020-03-04' } },
   ] } };
-  const fetcher = async (url) => { calls += 1; return Response.json(String(url).includes('VALUES') ? dates : lod); };
+  /* Two registers are asked now. This test is about the EPO one: it counts only its calls, and
+     the Eurasian register answers empty here so nothing of its own is kept. */
+  const fetcher = async (url) => {
+    if (String(url).includes('eapo.org')) return Response.json({ content: [] });
+    calls += 1;
+    return Response.json(String(url).includes('VALUES') ? dates : lod);
+  };
 
   const first = await (await search(req('solar panel cleaning'), 'patent', fetcher, 5000, env)).json();
   assert.equal(first.patents.length, 1);

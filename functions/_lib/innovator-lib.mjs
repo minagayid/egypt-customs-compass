@@ -4,6 +4,18 @@ const sources=['Crossref','Europe PMC','EPO Publication Server','EPO Linked Open
 /* The second patent register. It answers only when the deployment holds a free USPTO key, and a
    source waiting on a key is its own state: not configured is not the same as found nothing. */
 const USPTO='USPTO Open Data Portal';
+/* The other register that needs no key, and the only one that answers a topic today without a
+   subscription. It is the Eurasian Patent Office's own search API: a JSON POST with no auth,
+   about a second per call, titles in English where the record has one. What it covers is the
+   79,000 published EA records from 1996 on, so it is a second answer beside the EPO scan and
+   never a replacement for it. Its OpenAPI declares x-subscription-type "Without subscription"
+   and publishes no rate limit, which is why it is asked once per reader topic and the answer
+   goes into the same thirty-day index as the EPO rows. */
+const EAPO='Eurasian Patent Office';
+const EAPO_ENDPOINT='https://www.eapo.org/pubservices/prod/v2/inventions/patents/search';
+const EAPO_INDEX='patent:ea:v1:';
+/* The date each register's rows were read, so a kept row never passes itself off as live. */
+const eapoFetched=new Map();
 const day=s=>{if(!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(s??''))return null;const d=new Date(s+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s?s:null};
 const crossDay=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isInteger)?day(p.map((v,i)=>String(v).padStart(i?2:4,'0')).join('-')):null;
 const doi=v=>typeof v==='string'&&v.length<=450&&/^10\.\d{4,9}\/[\w.()\/:;+%_-]+$/i.test(v)?v.toLowerCase():null;
@@ -273,6 +285,64 @@ async function usptoRun(q,env,ms){
  const rows=(out.rows||[]).map(usptoRow).filter(Boolean);
  return {rows,status:{source:USPTO,ok:true,state:rows.length?'ok':'ok_empty',count:rows.length}};
 }
+/* Their dates are written 2026.03.30, and the English title is the Latin-script field; older
+   records carry only a Russian one. A row without a patent number, a date or a title is dropped
+   rather than shown half-built. */
+function eapoDate(value){
+ const m=String(value??'').match(/^(\d{4})\.(\d{2})\.(\d{2})$/);
+ return m?day(m[1]+'-'+m[2]+'-'+m[3]):null;
+}
+function eapoRow(row){
+ const number=str(row?.patentNumberI11,20).replace(/[^0-9]/g,'');
+ const publication=eapoDate(row?.publicationDate);
+ const title=str(row?.titleLatI54||row?.titleNatI54||row?.titleRuI54);
+ if(!number||!publication||!title)return null;
+ const id='EA'+number;
+ const url='https://www.eapo.org/pubservices/prod/file-object/EA/B1/'+number+'/'+number+'-e-patent.pdf';
+ const applicant=Array.isArray(row?.currentApplicantsI71)?row.currentApplicantsI71[0]:null;
+ return {id,publicationNumber:id,title,inventors:[],dates:{publication},url,source:EAPO,
+  applicant:str(applicant?.nameLat||applicant?.nameRu||applicant?.nameNat,200),
+  evidence:{source:EAPO,url,metadataUrl:EAPO_ENDPOINT,licenseUrl:'https://www.eapo.org/pubservices/prod/swagger-ui/index.html'}};
+}
+async function eapoSearch(q,fetcher,signal,env){
+ /* Their criteria are ANDed and there is no OR, so a three-word topic asked in full comes back
+    empty even where the collection holds the thing: measured on 25 December, "solar panel
+    cleaning" was 0 rows as three criteria and 11 as "solar panel". The first two words are the
+    noun phrase a reader writes (solar panel, passive cooling), so those are what is asked. */
+ const words=lodTerms(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]).slice(0,2);
+ if(!words.length)throw Error('invalid terms');
+ const body=JSON.stringify({page:0,pageSize:40,criteria:words.map(w=>({field:'title',value:w,operator:'LIKE'}))});
+ const store=indexStore(env);
+ const key=EAPO_INDEX+indexKey(body).slice(INDEX_PREFIX.length);
+ if(store){
+  try{
+   const kept=await store.get(key,'json');
+   if(kept&&Array.isArray(kept.rows)&&kept.rows.length){eapoFetched.set(key,String(kept.at||''));return kept.rows;}
+  }catch{/* an index that cannot be read is not an error: the register still answers */}
+ }
+ const r=await fetcher(EAPO_ENDPOINT,{method:'POST',signal,headers:{Accept:'application/json','Content-Type':'application/json'},body});
+ if(!r.ok)throw Error('upstream_http_'+r.status);
+ const data=await r.json();
+ if(!Array.isArray(data?.content))throw Error('upstream_schema');
+ const rows=data.content.map(eapoRow).filter(Boolean);
+ if(rows.length&&store){const at=new Date().toISOString().slice(0,10);eapoFetched.set(key,at);try{await store.put(key,JSON.stringify({at,rows}),{expirationTtl:INDEX_DAYS*24*60*60});}catch{/* the answer stands without it */}}
+ return rows;
+}
+async function eapoRun(q,fetcher,env,ms){
+ const controller=new AbortController();
+ let clock;
+ try{
+  const rows=await Promise.race([
+   eapoSearch(q,fetcher,controller.signal,env),
+   new Promise((_,reject)=>{clock=setTimeout(()=>{reject(Error('timeout'));controller.abort()},ms);if(clock&&clock.unref)clock.unref();})
+  ]);
+  return {rows,status:{source:EAPO,ok:true,state:rows.length?'ok':'ok_empty',count:rows.length}};
+ }catch(err){
+  const state=err?.message==='timeout'?'timeout':'unavailable';
+  const detail=/^(?:upstream_http_\d{3}|upstream_schema|upstream_network)$/.test(err?.message??'')?err.message:state;
+  return {rows:[],status:{source:EAPO,ok:false,state,count:0,error:detail}};
+ }finally{clearTimeout(clock)}
+}
 /* One patent, once. Two registers can return the same publication, and a merged list that shows it
    twice is a list that is wrong about how many patents there are. The row keeps every source that
    returned it, so the page can show it under each of them. */
@@ -364,8 +434,24 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
  /* Both registers are asked at the same moment, each with its own query, and neither is trimmed to
     match the other. The USPTO one is asked only for a topic: an exact EP number is not its query. */
  const usptoJob=paperOnly||exact||pinned?null:mode==='patent'?usptoRun(q,env,Math.max(ms,12000)):null;
- const paired=await Promise.all([...jobs,...(patentJob?[patentJob]:[]),...(usptoJob?[usptoJob]:[])]);
- const paperRuns=paired.slice(0,jobs.length), patentRuns=paired.slice(jobs.length);
+ /* The Eurasian register is asked beside them and answers in about a second, so it is what a
+    reader sees when the EPO scan is still cold. An exact EP number is not its query either. */
+ const eapoJob=paperOnly||exact||pinned?null:mode==='patent'?eapoRun(q,fetcher,env,Math.max(ms,9000)):null;
+ /* The fast register is waited for first, and it decides how long the slow one may take. The
+    EPO scan of a topic nobody has asked for is thirty to sixty seconds; the Eurasian register
+    answers the same question in about a second. A reader who has rows from one live register
+    should not be made to wait out the other's cold scan, so when the Eurasian rows are there
+    the EPO scan gets twelve seconds of grace and is then reported as still scanning, which is
+    what it is. With no rows from it, the EPO scan keeps its whole window. */
+ const eapoResult=eapoJob?await eapoJob:null;
+ const usptoResult=usptoJob?await usptoJob:null;
+ const stillScanning=()=>({rows:[],status:{source:sources[3],ok:false,state:'still_scanning',count:0,error:'still_scanning'}});
+ const epoResult=patentJob
+  ?(eapoResult&&eapoResult.rows.length?await Promise.race([patentJob,new Promise(done=>{const t=setTimeout(()=>done(stillScanning()),12000);if(t&&t.unref)t.unref();})]):await patentJob)
+  :null;
+ const paperRuns=await Promise.all(jobs);
+ const patentRuns=[...(patentJob?[epoResult]:[]),...(usptoJob?[usptoResult]:[]),...(eapoJob?[eapoResult]:[])];
+ const paired=[...paperRuns,...patentRuns];
  const papers=paperRuns.flatMap(x=>x.rows), patents=collapseFamilies(mergePatents(patentRuns));
  const sourceStatus=paired.map(x=>x.status);
  const ok=sourceStatus.some(x=>x.ok);
@@ -376,14 +462,16 @@ export async function search(request,mode,fetcher=platformFetch,ms=7500,env){
    const shape=words.length<=1?'one':words.length===2?'either':'pairs';
    const key=lodQuery(q.match(/[\p{L}\p{N}\p{M}]+/gu)||[]);
    const fetched=key?(lodFetched.get(key)||''):'';
-   return {searchedOn:words.join(', '),searchedShape:shape,...(fetched?{indexFetchedAt:fetched}:{})};
+   const eaKey=EAPO_INDEX+indexKey(JSON.stringify({page:0,pageSize:40,criteria:words.slice(0,2).map(w=>({field:'title',value:w,operator:'LIKE'}))})).slice(INDEX_PREFIX.length);
+   const eaFetched=eapoFetched.get(eaKey)||'';
+   return {searchedOn:words.join(', '),searchedShape:shape,...(fetched?{indexFetchedAt:fetched}:{}),...(eaFetched?{eapoIndexFetchedAt:eaFetched}:{})};
   })():{}),
   coverage:{papers:!paperMode?'not_requested':paperRuns.every(x=>x.status.ok)?'sample':paperRuns.some(x=>x.status.ok)?'partial_sample':'unavailable',
    patents:paperOnly?'not_requested':paperMode?'topic_search_unavailable':pinned?'pinned_ep_sample':!exact?(patentRuns.some(x=>x.status.ok)?'topic_search':'unavailable'):patentRuns.some(x=>x.status.ok)?'exact_ep_document_only':'unavailable'},
   evidenceBoundary:boundary,...(pinned?{snapshot}:{}),/* An empty answer is never a statement about the world. Two cases, said differently:
    the register answered and found nothing on its titles, or it did not answer at all. */
 ...(mode==='patent'&&!exact&&!pinned&&patents.length===0?{message:patentRuns.some(x=>x.status.ok)
-  ?'The register answered and returned no patent for these words. It searches European publication titles, and this is not a statement that no patent exists.'
+  ?'The registers answered and returned no patent for these words. They search publication titles, and this is not a statement that no patent exists.'
   :'The patent register did not answer in time, so no patents are shown. Nothing is concluded about what exists.'}:{}),
 ...(ok?{}:{error:'No selected index could complete this request. The patent register did not answer in time; try again, or use Espacenet for a custom query.'})},ok?200:mode==='patent'&&!exact?422:503);
 }
