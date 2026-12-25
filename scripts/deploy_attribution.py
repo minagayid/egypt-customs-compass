@@ -20,18 +20,35 @@ AGENT_ID = re.compile(r'agent-[0-9A-HJKMNP-TV-Z]{26}')
 
 
 def deployed_by(author='', committer='', actor='', event=''):
-    """Return (value, source) for version.json.
+    """Return (value, source) for version.json's attributed_to and attribution_source.
 
-    value  - the agent id when a commit line names one, else the workflow actor, else the best
-             remaining description of a commit identity.
-    source - 'commit author', 'commit committer', 'workflow actor' or 'none', so a reader can tell
-             an agent id apart from a fallback without parsing the value.
+    One meaning, whichever path carried the build: attributed_to is the commit author, because the
+    question a reader has is "who wrote this". The workflow actor used to be folded in here as a
+    fallback, which made the field mean the author on one deploy and the pusher on the next, and a
+    reader could not tell which they were looking at. The actor now has its own field
+    (triggered_by, below) so the two facts stay apart.
+
+    The committer line is deliberately not consulted: on this repository it is a shared identity a
+    tool rewrites, so it describes the rewrite rather than the author.
+
+    source - 'commit author' when an author line exists, 'none' when there is nothing to name.
     """
-    for source, line in (('commit author', author), ('commit committer', committer)):
-        match = AGENT_ID.search(line or '')
-        if match:
-            return match.group(0), source
+    text = (author or '').strip()
+    match = AGENT_ID.search(text)
+    if match:
+        return match.group(0), 'commit author'
+    if text:
+        return text, 'commit author'
+    return 'unattributed (no commit identity)', 'none'
+
+
+def triggered_by(actor='', event=''):
+    """Who started the workflow that published the build, or '' when this was not a workflow run.
+
+    A separate fact from the author: GitHub knows which account triggered a run, and that is the
+    publisher of this build. It says nothing about who wrote the change.
+    """
     actor = (actor or '').strip()
-    if actor:
-        return '%s (github actions, %s)' % (actor, (event or 'workflow').strip()), 'workflow actor'
-    return 'unattributed (%s)' % ((author or committer or '').strip() or 'no commit identity'), 'none'
+    if not actor:
+        return ''
+    return '%s (github actions, %s)' % (actor, (event or 'workflow').strip())

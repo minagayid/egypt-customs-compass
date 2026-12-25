@@ -281,9 +281,14 @@ reads both after every publish, and fails when the page's token is not the build
 
 ## 11. version.json names the commit and the run, separately
 
-`attributed_to` and `attribution_source` say who the deployed commit is attributed to and which line
-that came from (`commit author`, `commit committer`, `workflow actor`, `none`). `deployed_via` says
-how the build arrived: the workflow run id and event. The old keys were `deployed_by` and
+`attributed_to` is the commit author - the person who wrote the change - and `attribution_source`
+says where that came from: `commit author`, or `none` when there is no author line to name. It is
+always the author, whichever path carried the build, because a field that means the author on one
+deploy and the workflow actor on the next cannot be read.
+
+`triggered_by` is the other fact and has its own field: the GitHub account that started the run, with
+the event, and absent when the build was not a workflow run. `deployed_via` says how the build
+arrived: the workflow run id and event. The old keys were `deployed_by` and
 `deployed_by_source`, and the first reported the commit's committer while sounding like it named the
 publisher - a label that said one thing and meant another.
 

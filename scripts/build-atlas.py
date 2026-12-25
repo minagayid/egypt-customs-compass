@@ -9,7 +9,7 @@ lists: English at the root, Arabic under /ar/ and Spanish under /es/.
 """
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
-from deploy_attribution import deployed_by
+from deploy_attribution import deployed_by, triggered_by
 import tempfile
 import os
 from html import escape
@@ -990,6 +990,11 @@ _deployed_by, _deployed_by_source = deployed_by(
 # who the commit is attributed to, where that came from, and, separately, how the build arrived.
 _stamp['attributed_to'] = _deployed_by
 _stamp['attribution_source'] = _deployed_by_source
+_triggered = triggered_by(
+    os.environ.get('GITHUB_TRIGGERING_ACTOR') or os.environ.get('GITHUB_ACTOR') or '',
+    os.environ.get('GITHUB_EVENT_NAME') or '')
+if _triggered:
+    _stamp['triggered_by'] = _triggered
 _run = os.environ.get('GITHUB_RUN_ID') or ''
 _stamp['deployed_via'] = ('workflow run %s (%s)' % (_run, os.environ.get('GITHUB_EVENT_NAME') or 'workflow')) if _run else 'not a workflow run'
 _stamp['committed_at'] = _git('show', '-s', '--format=%cI', 'HEAD') or 'unknown'
