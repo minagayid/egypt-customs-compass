@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 69b2198 | customs-hint-names-the-button | b4eecd3d1d45 | customs-hint-names-the-button.patch-8940def7.gz | customs: the hint names the button that is actually there |
 | 4b84a57 | account-narrow-recut | 90a1681a31a9 | account-narrow-recut.patch-bf092978.gz | accounts: the card fits a 360 px phone, and Google's frame keeps the page's language |
 | 765bcea | dentaloop-queue-copy | ee9bb4d13db9 | dentaloop-queue-copy.patch-6da58745.gz | dentaloop: the queue page names its lab and says when it is empty |
 | fb3b5d9 | site-role | 10424a4a77ab | atlas-site-role-b9c68587.patch | accounts: a person chooses their side on the two sites where a side means something |
