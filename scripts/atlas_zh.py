@@ -1002,3 +1002,4 @@ I18N['innovator'].update(dict(
     iv_order_note='本页能读取的记录排在前面，其余按同样顺序排在后面。'))
 I18N['innovator'].update(dict(cc_capacity_out='组合步骤的免费额度已用完，{at} 之后恢复。您勾选的记录还在。', cc_model_busy_quota_at='模型暂时繁忙，今日免费额度也已用完，因此没有写入任何内容。请一分钟后或 {at}（开罗时间）之后重试。', cc_model_quota_at='今日免费额度已用完，因此没有写入任何内容。{at}（开罗时间）恢复。'))
 I18N['innovator'].update(dict(cc_img_capacity_out='今日免费图像额度已用完，{at}（开罗时间）恢复。带标注的示意图仍在页面上。'))
+I18N['customs'].update(dict(desc_lang_en='公布描述为英文', desc_missing='此行没有公布描述'))

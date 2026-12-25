@@ -2437,10 +2437,30 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'pick';
-      b.innerHTML = '<bdi class="mono" dir="ltr">' + esc(c.code) + '</bdi> · ' +
-        (isArabic(c.description_ar)
-          ? '<span dir="rtl" lang="ar">' + esc(c.description_ar) + '</span>'
-          : esc(c.description_ar || '')) +
+      /* A published line whose description is not in this page's language is still a
+         line the reader has to judge. Only the Egyptian schedule carries an Arabic
+         description; the other five carry the authority's English wording, so a
+         candidate row used to print a code and then nothing at all. The published
+         text is shown, marked as the published language, and a line with no
+         description anywhere says so instead of going blank. */
+      var descAr = String(c.description_ar || '').trim();
+      var descEn = String(c.description_en || '').replace(/^\.+/, '').trim();
+      /* The page's own language first, the other published language second. The
+         Egyptian schedule is the only one with both; the other five carry the
+         authority's English wording, and until now the English page printed the
+         Arabic text for Egyptian lines and a blank row for every other market. */
+      var first = LANG === 'ar' ? descAr : descEn;
+      var second = LANG === 'ar' ? descEn : descAr;
+      var descHtml;
+      if (first) {
+        descHtml = isArabic(first) ? '<span dir="rtl" lang="ar">' + esc(first) + '</span>' : '<span dir="ltr" lang="en">' + esc(first) + '</span>';
+      } else if (second) {
+        descHtml = (isArabic(second) ? '<span dir="rtl" lang="ar">' + esc(second) + '</span>' : '<span dir="ltr" lang="en">' + esc(second) + '</span>') +
+          ' · <span class="pick-lang">' + esc(L('desc_lang_en', 'published in English')) + '</span>';
+      } else {
+        descHtml = '<span class="pick-lang">' + esc(L('desc_missing', 'no published description for this line')) + '</span>';
+      }
+      b.innerHTML = '<bdi class="mono" dir="ltr">' + esc(c.code) + '</bdi> · ' + descHtml +
         (c.duty ? ' · ' + (isArabic(c.duty) ? '<span dir="rtl" lang="ar">' + esc(c.duty) + '</span>' : bdi(c.duty)) : '');
       b.addEventListener('click', function () {
         askClear();

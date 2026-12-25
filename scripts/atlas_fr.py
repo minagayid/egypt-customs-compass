@@ -1002,3 +1002,4 @@ I18N['innovator'].update(dict(
     iv_order_note='Les notices dont le texte est lisible passent en premier ; les autres suivent, dans le même ordre.'))
 I18N['innovator'].update(dict(cc_capacity_out='L\'etape de composition n\'a plus de capacite gratuite. Elle revient apres {at}. Les fiches cochees sont toujours la.', cc_model_busy_quota_at='Le modele a ete occupe un instant et la capacite gratuite du jour est epuisee, rien n\'a ete ecrit. Relancez dans une minute, ou apres {at} (heure du Caire).', cc_model_quota_at='La capacite gratuite du jour est epuisee, rien n\'a ete ecrit. Elle revient a {at} (heure du Caire).'))
 I18N['innovator'].update(dict(cc_img_capacity_out='La capacite gratuite d\'images du jour est epuisee. Elle revient a {at} (heure du Caire). Les schemas annotes restent sur la page.'))
+I18N['customs'].update(dict(desc_lang_en='la description publiée est en anglais', desc_missing='aucune description publiée pour cette ligne'))

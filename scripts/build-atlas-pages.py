@@ -1674,7 +1674,9 @@ I18N['customs']['ar'].update(dict(
 # Inline clause and the disclosure label.
 # Inline clause and the disclosure label.
 I18N['customs']['en'].update(dict(comp_outside='outside the levy and VAT base', comp_why='Why this number'))
+I18N['customs']['en'].update(dict(desc_lang_en='published in English', desc_missing='no published description for this line'))
 I18N['customs']['ar'].update(dict(comp_outside='خارج قاعدة الضريبة', comp_why='ليه الرقم ده'))
+I18N['customs']['ar'].update(dict(desc_lang_en='الوصف المنشور بالإنجليزية', desc_missing='مفيش وصف منشور للبند ده'))
 # The licence paragraph is the law's own wording and stays in English on the Arabic page.
 # One Arabic sentence above it says what it means, so a reader who does not read English
 # is not left facing a citation with no explanation.

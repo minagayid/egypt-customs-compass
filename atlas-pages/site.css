@@ -712,3 +712,10 @@ footer.site a{display:inline-block;min-height:24px;padding-block:3px}
 .desk-pending{margin:10px 0 0;padding:8px 10px;border-inline-start:3px solid var(--gold);background:var(--gold-soft);color:var(--ink-2);font-size:13.5px}
 .desk-fine{margin:8px 0 0;color:var(--muted);font-size:13px}
 .desk-change{display:inline-block;margin-top:10px;font-size:13px;color:var(--accent-ink)}
+
+/* A candidate row whose published description is in another language says so beside it,
+   smaller than the description, because the description is the part a person judges. */
+.pick-lang {
+  font-size: 0.85em;
+  opacity: 0.75;
+}
