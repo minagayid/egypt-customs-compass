@@ -123,6 +123,10 @@ const T = {
     assessmentRun: 'Run the clinical check', assessmentRunning: 'Reading the case…',
     assessmentOff: 'The clinical check is not set up on this deployment, so this case has only the fields you wrote and the lab readings. Nothing is missing from the case because of it.',
     assessmentNeedsCase: 'The clinical check runs on a stored case, so a clinician can read what it produced and answer it. This demonstration keeps nothing, so it stops at the screening above and the handover sheet below.',
+    // Why a model answer is sometimes missing, said on the page rather than left to be noticed. The
+    // free daily allowance is shared with the rest of this site, so the model can be absent on a day
+    // when nothing is wrong with the case in front of the reader.
+    assessmentAllowance: 'The model does not always run. Its free daily allowance is small and shared with the rest of this site, and when it is used up this page answers from the fixed warning-pattern screen alone, which always runs. Nothing is lowered when the model is absent.',
     handoverTitle: 'Handover sheet', handoverTag: 'print this',
     handoverNote: 'The case on one sheet, for the visit. The clinician fills the fields below and signs.',
     handoverScreen: 'Screening', handoverRef: 'Case reference', handoverNoRef: 'none: this demonstration stored nothing',
@@ -302,6 +306,7 @@ const T = {
     assessmentRun: 'شغّل الفحص السريري', assessmentRunning: 'بيقرا الحالة…',
     assessmentOff: 'الفحص السريري مش متظبط على النسخة دي، فالحالة فيها بس اللي انت كتبته وقراءة التحاليل. مفيش حاجة ناقصة في الحالة بسبب كده.',
     assessmentNeedsCase: 'الفحص السريري بيشتغل على حالة متخزّنة، عشان الدكتور يقرا اللي طلع منها ويرد عليه. النسخة دي مش بتخزّن حاجة، فبتوقف عند الفحص اللي فوق والورقة اللي تحت.',
+    assessmentAllowance: 'الموديل مش بيشتغل دايمًا. رصيده المجاني اليومي صغير ومشترك مع باقي الموقع، ولما يخلص الصفحة دي بترد من فحص الكلمات الثابت بس، وهو شغال دايمًا. مفيش حاجة بتتخفض لما الموديل يغيب.',
     handoverTitle: 'ورقة الزيارة', handoverTag: 'اطبعها',
     handoverNote: 'الحالة في ورقة واحدة، تاخدها معاك للزيارة. الدكتور بيكمّل الخانات اللي تحت ويمضي.',
     handoverScreen: 'الفحص', handoverRef: 'رقم الحالة', handoverNoRef: 'مفيش: النسخة دي مش بتخزّن حاجة',
@@ -662,8 +667,11 @@ export function assessmentCard(record, options = {}) {
       // cannot be answered. A button that does nothing when pressed reads as a page that
       // ignored the person; the sentence says why instead.
       out.push(`<p class="sub" data-assess-note>${esc(t('assessmentNeedsCase'))}</p>`);
+      // The reader is told why a model answer can be missing before they notice one is missing.
+      out.push(`<p class="sub" data-assess-allowance>${esc(t('assessmentAllowance'))}</p>`);
     } else {
       out.push(`<p class="sub" data-assess-note>${esc(t('assessmentNote'))}</p>
+    <p class="sub" data-assess-allowance>${esc(t('assessmentAllowance'))}</p>
     <div class="actions" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="assess">${esc(t('assessmentRun'))}</button></div>`);
     }
     out.push('</section>');

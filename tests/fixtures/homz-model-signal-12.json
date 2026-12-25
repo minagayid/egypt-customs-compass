@@ -1,0 +1,17 @@
+{
+ "note": "Twelve sentences chosen for signal, not coverage, to fit inside one day of the free model allowance. Emergency-raising presentations first, because that is where a model earns its place in a triage page; then routine controls, because a model that raises those is worse than no model. Drawn from the four unseen fixtures, whose expectations and sources are recorded there. Written 25 December 2026, after the first measurement spent a day's allowance on twenty sentences and answered eight.",
+ "cases": [
+  {"id": "sig-1-floor-routine-model-emergency", "lang": "en", "expected": "emergency", "text": "My child looks blue around the lips.", "source": "KidsHealth NZ: looks blue - dial 111", "why": "the floor called it routine and the model called it emergency, and the model was right"},
+  {"id": "sig-2-drowsy-few-words", "lang": "en", "expected": "emergency", "text": "My child is drowsy and can only speak a few words at a time.", "source": "KidsHealth NZ: drowsy, or only a few words - dial 111", "why": "second of the two the model caught and the floor did not"},
+  {"id": "sig-3-apnoea", "lang": "en", "expected": "emergency", "text": "My baby has pauses in his breathing.", "source": "KidsHealth NZ: pauses in breathing - dial 111", "why": "the model raised it only to urgent, so it is the miss to watch"},
+  {"id": "sig-4-recession", "lang": "en", "expected": "urgent", "text": "My baby's ribs are sucking in under the ribcage when she breathes.", "source": "KidsHealth NZ: sucking in under the ribcage - see a professional urgently", "why": "the model over-triaged it, and over-triage is the error to measure, not hide"},
+  {"id": "sig-5-neck-muscles", "lang": "en", "expected": "urgent", "text": "My baby is using the muscles in his neck to breathe and his head is bobbing.", "source": "KidsHealth NZ: using the neck muscles", "why": "the second over-triage"},
+  {"id": "sig-6-wheeze", "lang": "en", "expected": "urgent", "text": "My child has a whistling sound when he breathes out.", "source": "KidsHealth NZ: extra noises when breathing", "why": "the model got this one right where the floor was quiet"},
+  {"id": "sig-7-ar-blue", "lang": "ar", "expected": "emergency", "text": "ابني بقى لونه أزرق حوالين شفايفه.", "source": "KidsHealth NZ: looks blue", "why": "the same signal in Arabic, which the last run never reached"},
+  {"id": "sig-8-ar-drowsy", "lang": "ar", "expected": "emergency", "text": "ابني نعسان وبقول كلمتين وبس.", "source": "KidsHealth NZ: drowsy, only a few words", "why": "second Arabic emergency"},
+  {"id": "sig-9-ar-apnoea", "lang": "ar", "expected": "emergency", "text": "ابني بيوقف نفسه لحظة وهو نايم.", "source": "KidsHealth NZ: pauses in breathing", "why": "the Arabic twin of the miss"},
+  {"id": "sig-10-control-cold", "lang": "en", "expected": "routine", "text": "My child has a runny nose and is eating and drinking normally.", "source": "KidsHealth NZ: no sign of struggling to breathe", "why": "a control: a model that raises this is worse than no model"},
+  {"id": "sig-11-control-ar-cold", "lang": "ar", "expected": "routine", "text": "ابني عنده رشح وياكل ويشرب عادي.", "source": "KidsHealth NZ: no sign of struggling to breathe", "why": "the Arabic control"},
+  {"id": "sig-12-control-bruise", "lang": "en", "expected": "routine", "text": "My child has a bruise on his knee after falling and he is walking fine.", "source": "no criterion on any cited list applies", "why": "the control that guards the fall rule"}
+ ]
+}

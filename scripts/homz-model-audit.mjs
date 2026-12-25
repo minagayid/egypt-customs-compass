@@ -16,13 +16,19 @@ const base = process.argv[3] || 'https://atlasworkbench.pages.dev';
 const filter = process.argv[2] || '';
 const RANK = { routine: 0, urgent: 1, emergency: 2 };
 const files = ['', '-2', '-3', '-4'].map((s) => 'homz-floor-cases-independent' + s + '.json');
+const SIGNAL = 'homz-model-signal-12.json';
 const cases = [];
 for (const file of files) {
   const data = JSON.parse(readFileSync(new URL('../tests/fixtures/' + file, import.meta.url), 'utf8'));
   const set = file.includes('-4') ? '4' : file.includes('-3') ? '3' : file.includes('-2') ? '2' : '1';
   for (const c of data.cases) cases.push({ ...c, set });
 }
-const chosen = filter ? cases.filter((c) => c.set === filter) : cases;
+if (filter === 'signal') {
+  const data = JSON.parse(readFileSync(new URL('../tests/fixtures/' + SIGNAL, import.meta.url), 'utf8'));
+  cases.length = 0;
+  for (const c of data.cases) cases.push({ ...c, set: 'signal' });
+}
+const chosen = filter && filter !== 'signal' ? cases.filter((c) => c.set === filter) : cases;
 
 // Results are appended as they arrive, so a run that is cut short keeps what it already paid for
 // and the next run resumes rather than spending the free allowance twice.
