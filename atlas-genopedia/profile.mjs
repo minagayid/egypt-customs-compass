@@ -4,7 +4,7 @@ import {buildRecord} from './record-export.mjs';
 import {cleanSequence,detectKind,looksLikeText,analyseSequence,buildIndex,proteinProperties} from './sequence.mjs';
 /* A FASTA or VCF file, read in the page. The parsing and its refusals live in
    /lib/genopedia/file-input.mjs, which is driven by tests without a browser. */
-import {wireFileInput,fileCopy} from '/lib/genopedia/file-input.mjs';
+import {wireFileInput,fileCopy,clearPreviousResult} from '/lib/genopedia/file-input.mjs';
 /* The predicted structure is drawn as a tube you can turn, in WebGL. When the
    device has no WebGL the flat plot below stays, so nothing is ever blank. */
 import {available as webglAvailable,mount as mountStructure,mountTranscript} from './structure3d.mjs';
@@ -651,6 +651,9 @@ function sequencePanel(){
   if(fileButton)fileButton.style.cssText='display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600';
   const fileStatus=el('p',{id:'seq-file-status',class:'note',role:'status'});
   wireFileInput({document,input:fileInput,lang,
+    /* A new file clears the last one's answer before anything is said about it,
+       so a protein card cannot sit under a variant note. */
+    onClear:()=>{clearPreviousResult({seq,field,document});},
     onMessage:(text)=>{fileStatus.textContent=text;},
     onSequence:(got)=>{seq.text=got.sequence;field.value=got.sequence;void runAnalysis();},
     onVcf:()=>{/* counted and classified; nothing is analysed as a sequence */}});
