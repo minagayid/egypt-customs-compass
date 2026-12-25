@@ -96,10 +96,22 @@ function searchFocusGuard() {
   const value = input?.value;
   return () => Boolean(input && document.activeElement === input && input.value === value);
 }
+/* A timeout, a network failure and an HTTP answer are three different things and
+   the page says which one it got: "the source did not answer" must not be the
+   sentence for a request that was never sent, nor for one that was refused. */
 async function request(args){
-  const r=await fetch(`${staticPath}?${new URLSearchParams(args)}`,{credentials:'omit',signal:AbortSignal.timeout(20000),headers:{Accept:'application/json'}});
-  const payload=await r.json();
-  return payload&&typeof payload.status==='string'?payload:{status:'failed'};
+  let r;
+  try{
+    r=await fetch(`${staticPath}?${new URLSearchParams(args)}`,{credentials:'omit',signal:AbortSignal.timeout(20000),headers:{Accept:'application/json'}});
+  }catch(error){
+    return {status:error?.name==='TimeoutError'||error?.name==='AbortError'?'timeout':'network'};
+  }
+  if(r.status===429)return {status:'limited',retryAfter:Number(r.headers.get('Retry-After'))||null};
+  if(r.status===400)return {status:'invalid'};
+  let payload=null;
+  try{payload=await r.json();}catch{return {status:'network'};}
+  if(payload&&typeof payload.status==='string')return payload;
+  return {status:r.ok?'failed':'network'};
 }
 async function search(q,focus=true,force=false){
   const turn=++generation;
@@ -721,6 +733,11 @@ function propertySection(){
     retry.onclick=()=>{void retryProperty();};
     return section(val('propTitle'),readout('limited',data),retry);
   }
+  /* Four different answers, four different sentences: refused as invalid, timed
+     out, never reached, or no hits. Only the last one is a no-match. */
+  if(data?.status==='invalid')return section(val('propTitle'),note(val('propInvalid')));
+  if(data?.status==='timeout')return section(val('propTitle'),note(val('propTimeout')));
+  if(data?.status==='network')return section(val('propTitle'),note(val('propNetwork')));
   if(!data||data.status==='failed'||data.status==='unavailable')return section(val('propTitle'),note(val('propFailed')));
   if(data.status==='noTerm'){
     const closest=Array.isArray(data.alternatives)?data.alternatives.filter(a=>a&&a.name):[];

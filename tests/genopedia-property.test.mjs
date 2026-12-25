@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {createHandler} from '../lib/service.mjs';
 const r=q=>new Request(`https://local.invalid/api/genopedia?${q}`);
 const json=(data,headers)=>Response.json(data,{headers});
@@ -65,4 +66,30 @@ test('property requests reject mixed or repeated parameters before any fetch',as
   for(const q of ['property=regeneration&q=MB','property=regeneration&property=repair','property=regeneration&scope=all','property=regeneration&cursor=']){
     assert.equal((await fn(r(q))).status,400,q);
   }
+});
+
+/* G-01, the property half: a refusal, a rate limit, a timeout and a network
+   failure are four different answers, and a no-match is a fifth. The page must
+   not print "the source did not answer" for a request it refused itself, and it
+   must not print a no-match for any of the other four. */
+test('the page separates a 400, a 429, a timeout, a network failure and no hits', () => {
+  const page = readFileSync(new URL('../atlas-genopedia/profile.mjs', import.meta.url), 'utf8');
+  assert.match(page, /r\.status===429\)return \{status:'limited'/, '429 is not read as a rate limit');
+  assert.match(page, /r\.status===400\)return \{status:'invalid'\}/, '400 is not read as an invalid request');
+  assert.match(page, /name==='TimeoutError'\|\|error\?\.name==='AbortError'\?'timeout':'network'/, 'a timeout and a network failure are not told apart');
+  for (const key of ['propInvalid', 'propTimeout', 'propNetwork', 'propFailed']) {
+    assert.match(page, new RegExp(`val\\('${key}'\\)`), `${key} is never rendered`);
+  }
+  const copy = readFileSync(new URL('../atlas-genopedia/locales.mjs', import.meta.url), 'utf8');
+  for (const key of ['propInvalid', 'propTimeout', 'propNetwork']) {
+    assert.ok(copy.includes(key), `${key} has no copy`);
+  }
+});
+
+test('a reversed bound is refused locally, before any provider is called', () => {
+  const page = readFileSync(new URL('../atlas-genopedia/profile.mjs', import.meta.url), 'utf8');
+  assert.match(page, /filter\.phase='bounds'/, 'the page has no local bounds state');
+  const before = page.indexOf("filter.phase='bounds'");
+  const after = page.indexOf("filter.phase='loading'", before);
+  assert.ok(before > 0 && after > before, 'the bounds check does not run before the request');
 });
