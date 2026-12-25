@@ -24,7 +24,7 @@ function renderResult(host,copy,lang){
   if(!r.rows.length)host.append(node('p',{},copy[12]));
   else {
    const table=node('table',{class:'seq-report-table'}),thead=node('thead'),tr=node('tr');for(const s of ['Accession','E-value','Bit score','Identity %','Alignment','Query','Hit','Coverage %'])tr.append(node('th',{scope:'col'},s));thead.append(tr);table.append(thead);
-   const body=node('tbody');for(const h of r.rows){const row=node('tr');const vals=[h.accession,h.evalue.toExponential(3),fmt(h.bitScore),fmt(h.identityPercent),fmt(h.alignmentLength),h.queryFrom+'–'+h.queryTo,h.hitFrom+'–'+h.hitTo,fmt(h.queryCoveragePercent)];vals.forEach((v,i)=>row.append(node('td',{},v,i===0&&h.title?node('small',{},h.title):null)));body.append(row);}table.append(body);host.append(node('div',{class:'seq-report-scroll'},table));
+   const body=node('tbody');for(const h of r.rows){const row=node('tr');const vals=[h.accession,h.evalueText,fmt(h.bitScore),fmt(h.identityPercent),fmt(h.alignmentLength),h.queryFrom+'–'+h.queryTo,h.hitFrom+'–'+h.hitTo,fmt(h.queryCoveragePercent)];vals.forEach((v,i)=>row.append(node('td',{},v,i===0&&h.title?node('small',{},h.title):null)));body.append(row);}table.append(body);host.append(node('div',{class:'seq-report-scroll'},table));
   }
  }else{
   const dl=node('dl',{class:'seq-metrics'});for(const [k,v] of Object.entries(r)){if(k==='format')continue;dl.append(node('dt',{},k),node('dd',{},fmt(v)));}host.append(dl);
@@ -33,7 +33,7 @@ function renderResult(host,copy,lang){
 }
 export function createSequenceTools(lang){
  const c=text[lang]??text.en,box=node('details',{class:'seq-analyse',id:'seq-quality-blast'});if(state.open)box.open=true;box.ontoggle=()=>{state.open=box.open;};
- const selector=node('select',{id:'seq-quality-mode','aria-label':c[2]});for(const [v,l] of [['fastq','FASTQ · Phred+33'],['fasta-dna','FASTA · DNA'],['fasta-rna','FASTA · RNA'],['fasta-protein','FASTA · Protein'],['blast-tsv','BLAST · 12-column TSV (outfmt 6)'],['blast-xml','NCBI BLAST · XML'],['blast-json','EBI BLAST · JSON']])selector.append(node('option',{value:v},l));selector.value=state.mode;
+ const selector=node('select',{id:'seq-quality-mode','aria-label':c[2]});for(const [v,l] of [['fastq','FASTQ · Phred+33'],['fasta-dna','FASTA · DNA'],['fasta-rna','FASTA · RNA'],['fasta-protein','FASTA · Protein'],['blast-tsv','BLAST · 12-column TSV (outfmt 6)'],['blast-xml','NCBI BLAST · classic XML'],['blast-json','EBI BLAST · JSON']])selector.append(node('option',{value:v},l));selector.value=state.mode;
  const file=node('input',{type:'file',id:'seq-quality-file',accept:'.fa,.fna,.faa,.fasta,.fq,.fastq,.gz,.tsv,.txt,.xml,.json','aria-label':c[3]});
  const out=node('div',{class:'seq-out',id:'seq-quality-result','aria-live':'polite'});
  current={out,copy:c,lang};

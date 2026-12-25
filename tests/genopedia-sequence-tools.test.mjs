@@ -46,3 +46,8 @@ test('bounded file reader validates gzip magic and uncompressed bounds',async()=
 test('related references and provider links never embed user sequences',()=>{
  assert.equal(referenceLinks('P69905').length,4);assert.equal(referenceLinks('P69905?private=secret').length,0);assert.ok(providerLinks.every(([,u])=>new URL(u).protocol==='https:'));
 });
+test('very small nonzero E-values retain the original lexeme rather than display as literal zero',()=>{
+ const v=parseBlastTsv('q\tP69905\t80\t50\t10\t0\t1\t50\t6\t55\t1e-500\t33.1');assert.equal(v.rows[0].evalueText,'1e-500');assert.equal(v.rows[0].evalue,null);
+ const json=JSON.stringify(ebi).replace('0.00001','1e-500');assert.ok(json.includes('1e-500'));
+ assert.equal(parseEbiJson(json).rows[0].evalueText,'1e-500');
+});

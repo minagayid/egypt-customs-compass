@@ -39,7 +39,11 @@ function normaliseHsp(x,{identityType,queryLength=null}){
  const span=Math.abs(queryTo-queryFrom)+1;
  if(span>length||Math.abs(hitTo-hitFrom)+1>length||(queryLength!==null&&(queryFrom>queryLength||queryTo>queryLength)))fail();
  const identityPercent=identityType==='count'?round(100*int(x.identity,0,length)/length):round(numeric(x.identity,0,100));
- return {accession:cleanLabel(x.accession),title:typeof x.title==='string'?x.title.slice(0,512):'',identityPercent,alignmentLength:length,evalue:numeric(x.evalue),bitScore:numeric(x.bitScore),queryFrom,queryTo,hitFrom,hitTo,queryCoveragePercent:queryLength?round(100*span/queryLength):null};
+ if(typeof x.evalue==='string'&&x.evalue.length>100)fail();
+ const n=numeric(x.evalue);
+ const evalueText=typeof x.evalue==='string'?x.evalue:x.evalue===0?'0 / underflow':String(x.evalue);
+ const evalue=n===0&&(typeof x.evalue==='number'||/[1-9]/.test(String(x.evalue).split(/[eE]/)[0]))?null:n;
+ return {accession:cleanLabel(x.accession),title:typeof x.title==='string'?x.title.slice(0,512):'',identityPercent,alignmentLength:length,evalue,evalueText,bitScore:numeric(x.bitScore),queryFrom,queryTo,hitFrom,hitTo,queryCoveragePercent:queryLength?round(100*span/queryLength):null};
 }
 export function parseBlastTsv(text){
  const rows=[];let query=null,total=0;
@@ -51,7 +55,7 @@ export function parseBlastTsv(text){
  if(!total)fail();return {format:'BLAST outfmt 6 (12 columns)',source:'Imported file (not verified against provider)',total,shown:rows.length,rows};
 }
 export function parseEbiJson(text){
- const data=JSON.parse(boundedText(text));if(!data||!Array.isArray(data.hits))fail();
+ const data=JSON.parse(boundedText(text),(key,value,context)=>key==='hsp_expect'&&typeof value==='number'&&typeof context?.source==='string'?context.source:value);if(!data||!Array.isArray(data.hits))fail();
  const queryLength=int(data.query_len,1),rows=[];let total=0;
  for(const hit of data.hits){if(!Array.isArray(hit.hit_hsps)||!hit.hit_hsps.length)fail();for(const h of hit.hit_hsps){total++;const row=normaliseHsp({accession:hit.hit_acc??hit.hit_id,title:hit.hit_desc,identity:h.hsp_identity,length:h.hsp_align_len,queryFrom:h.hsp_query_from,queryTo:h.hsp_query_to,hitFrom:h.hsp_hit_from,hitTo:h.hsp_hit_to,evalue:h.hsp_expect,bitScore:h.hsp_bit_score},{identityType:'percent',queryLength});if(rows.length<MAX_HITS)rows.push(row);}}
  return {format:'EBI BLAST JSON (percent identity)',source:'Imported file (not verified against provider)',total,shown:rows.length,rows};
