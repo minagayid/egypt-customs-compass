@@ -37,9 +37,37 @@ are absent, and no geometry was invented to fill the gap. This search is closed,
 do not reopen it without a new source that is openly licensed, share-alike free and actually
 carries the meshes.
 
-## Arabic names
+## Arabic names, and how they were checked
 
 All 412 rows carry an Arabic name. It is a translation of the source concept, not a sourced
-Arabic glossary: Wikidata holds Arabic labels for only 6 of the 412 FMA ids. The side is
-marked in the name and agrees with the noun. Where a term is genuinely contested the record
-keeps the note rather than a guess.
+glossary: Wikidata holds Arabic labels for only 6 of the 412 FMA ids, and an Arabic Wikipedia
+term check measured wording overlap rather than correctness, so it was not treated as
+validation.
+
+What was done instead: the 248 distinct base terms were exported with their FMA id, English
+name, our Arabic and a confidence flag, and translated again **blind** by a different model
+that saw only the English column. The two lists were then diffed on the English string.
+
+- **188 of 248 agreed exactly**, 9 more differed only in word order, 51 genuinely differed.
+- Of the 24 clinician-risk terms (laryngeal muscles, levator ani parts, intertransversarius
+  and rotator group, cardiac papillary muscles), **20 of 24 agreed**.
+
+The disagreements were resolved by one rule, set by Mina: where the independent version is
+the term an Arabic medical curriculum teaches, take it, because a clinician should read the
+words they were taught; where ours carries a distinction theirs loses, keep ours.
+
+- Taken from the independent version: aryepiglotticus, the two lumbar intertransversarii
+  ("between the transverse processes"), longissimus (الطولى), supraspinatus, infraspinatus
+  and subscapularis (تحت الشوكية), the interossei (بين العظام), innermost intercostal,
+  tensor fasciae latae (اللفافة العريضة), levator and tensor veli palatini (شراع الحنك),
+  splenius (الطحالية), mylohyoid (الفكية اللامية), gracilis (الرقيقة), pectineus (المشطية),
+  sternocleidomastoid (الخشائية), and the word-order and adjective-form differences.
+- Kept ours: cervical rotator (المدورة العنقية), the three colonic taeniae (ours says
+  للقولون), and gastrocnemius (ours says التوأمية الربلية, keeping it distinct from the
+  gemelli where the independent version relies on the head).
+- The three terms the translator left bracketed keep the Latin beside the Arabic
+  (platysma, supinator, flexor accessorius); the side for those sits in the side field.
+
+The side is marked in the Arabic where the name is side-neutral, agreeing with the noun's
+gender; where the source name already contains the side, or the term carries a Latin
+synonym, the side field carries it instead.
