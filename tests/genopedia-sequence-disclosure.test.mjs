@@ -70,3 +70,18 @@ test('the Arabic counts do not agree with a number that varies', () => {
     assert.match(table[key], /عدد/, `${key} does not name the count neutrally`);
   }
 });
+
+/* A confident wrong answer is worse than an ambiguous one: ambiguous asks the
+   reader and costs one tap, protein computes a mass from the wrong alphabet and
+   looks exactly as sure as a right answer. These are the two the measurement found
+   reading as something they are not. */
+test('primer-shaped input is ambiguous, and undetermined bases are not RNA', () => {
+  assert.equal(detectKind('GCNTTYGGNAAYACN').kind, 'ambiguousNucleotide');
+  assert.equal(detectKind('ATHGGNCCNTTY').kind, 'ambiguousNucleotide');
+  assert.equal(detectKind('ACGTNRYKMSWBDHV').kind, 'ambiguousNucleotide');
+  assert.equal(detectKind('ACGTACGTNNNNACGTACGT').kind, 'dna');
+  assert.equal(detectKind('N'.repeat(20)).kind, 'nucleotide');
+  assert.equal(detectKind('ACGUACGUACGUACGUACGU').kind, 'rna');
+  assert.equal(detectKind('MKKAA').kind, 'protein');
+  assert.equal(detectKind('ACTH').kind, 'protein');
+});

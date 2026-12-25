@@ -21,7 +21,7 @@ const DNA_ONLY=/^[ACGT]+$/, NUCLEOTIDE=/^[ACGTUN]+$/, PROTEIN=/^[ACDEFGHIKLMNPQR
 /* Letters that are valid IUPAC nucleotide codes and also valid amino acids describe
    two different molecules. Several degenerate codes in a row, in a string long
    enough to be a sequence, is a nucleotide read - not a peptide. */
-const IUPAC_NUCLEOTIDE=/^[ACGTURYSWKMBDHVN]+$/, DEGENERATE_NUCLEOTIDE=/[RYSWKMBDHV]/g, PROTEIN_ONLY=/[EFILPQZJO*]/;
+const IUPAC_NUCLEOTIDE=/^[ACGTURYSWKMBDHVN]+$/, DEGENERATE_NUCLEOTIDE=/[RYSWKMBDHVN]/g, PROTEIN_ONLY=/[EFILPQZJO*]/;
 
 /* Keep letters only. FASTA headers, digits (line numbers), spaces and
    punctuation are dropped and counted, so the page can say what it ignored
@@ -59,12 +59,17 @@ export function detectKind(sequence){
   if(NUCLEOTIDE.test(sequence)){
     if(sequence.length<SHORT_NUCLEOTIDE)return {kind:'short',alphabet:'nucleotide',length:sequence.length,minimum:SHORT_NUCLEOTIDE};
     const u=(sequence.match(/U/g)||[]).length,t=(sequence.match(/T/g)||[]).length;
-    const kind=u&&!t?'rna':t&&u?'nucleotideMixed':t?'dna':(DNA_ONLY.test(sequence)?'dna':'rna');
+    /* No T and no U is not RNA: N is any base, so the honest answer is that the
+       letters do not decide between DNA and RNA. */
+    const kind=u&&!t?'rna':t&&u?'nucleotideMixed':t?'dna':(DNA_ONLY.test(sequence)?'dna':'nucleotide');
     return {kind,assumed:DNA_ONLY.test(sequence)};
   }
   if(IUPAC_NUCLEOTIDE.test(sequence)&&!PROTEIN_ONLY.test(sequence)){
+    /* Every code counts, N included: a primer written GCNTTYGGNAAYACN carries N, Y
+       and nothing that rules out a peptide, and counting only the rarer codes read
+       it as a protein - a confident wrong answer, which is worse than asking. */
     const codes=[...new Set(sequence.match(DEGENERATE_NUCLEOTIDE)||[])].sort();
-    if(codes.length>=2&&sequence.length>=10)return {kind:'ambiguousNucleotide',length:sequence.length,codes};
+    if(codes.length>=1&&sequence.length>=6)return {kind:'ambiguousNucleotide',length:sequence.length,codes};
   }
   if(PROTEIN.test(sequence))return {kind:'protein'};
   return {kind:'invalid'};

@@ -568,7 +568,7 @@ function sequenceGuess(text){
   const {sequence}=cleanSequence(raw);
   if(sequence.length<20)return null;
   const kind=detectKind(sequence).kind;
-  if(kind==='dna'||kind==='rna'||kind==='nucleotideMixed')return kind;
+  if(kind==='dna'||kind==='rna'||kind==='nucleotideMixed'||kind==='nucleotide')return kind;
   /* Names can be all protein letters too ("glyceraldehyde phosphate"), so a
      protein read needs length, and more of it when the input has spaces. */
   if(kind==='protein'&&sequence.length>=(/\s/.test(raw)?60:30))return kind;
@@ -625,7 +625,10 @@ function matchesBlock(match,heading){
 }
 function sequenceResult(r){
   const wrap=el('div',{class:'seq-out'});
-  const kindText=r.kind==='ambiguousNucleotide'?val('seqKindAmbiguousNucleotide',{codes:(r.codes??[]).join(', '),n:num(r.length)}):r.kind==='protein'?val('seqKindProtein',{n:num(r.length)}):val(r.kind==='rna'?'seqKindRna':'seqKindDna',{n:num(r.length)});
+  const kindText=r.kind==='ambiguousNucleotide'?val('seqKindAmbiguousNucleotide',{codes:(r.codes??[]).join(', '),n:num(r.length)})
+    :r.kind==='nucleotide'?val('seqKindNucleotide',{n:num(r.length)})
+    :r.kind==='protein'?val('seqKindProtein',{n:num(r.length)})
+    :val(r.kind==='rna'?'seqKindRna':'seqKindDna',{n:num(r.length)});
   append(wrap,[el('p',{class:'seq-kind'},kindText),r.assumed?note(val('seqAssumed')):null,r.kind==='nucleotideMixed'?note(val('mixedNote')):null,r.dropped?note(val('seqKindInvalid',{n:num(r.dropped)})):null]);
   if(r.kind==='protein'&&r.props){
     append(wrap,[el('h3',{},val('seqProps')),el('ul',{class:'seq-props'},
