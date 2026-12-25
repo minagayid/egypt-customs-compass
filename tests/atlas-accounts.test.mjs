@@ -50,7 +50,8 @@ test('a sign-up creates one account, one membership, one session', async () => {
 
 test('the store holds account and usage fields and nothing that could hold a patient', async () => {
   const e = env();
-  await signup({ request: post('/api/auth/signup', { tenant: 'homzdoctor', ...person }), env: e });
+  /* HomzDoctor offers two signup roles now, so the choice is required rather than defaulted. */
+  await signup({ request: post('/api/auth/signup', { tenant: 'homzdoctor', role: 'patient', ...person }), env: e });
   const userKey = [...e.ATLAS_ACCOUNTS_KV.map.keys()].find((k) => k.startsWith('user:'));
   const user = JSON.parse(e.ATLAS_ACCOUNTS_KV.map.get(userKey).value);
   assert.deepEqual(Object.keys(user).sort(), [
