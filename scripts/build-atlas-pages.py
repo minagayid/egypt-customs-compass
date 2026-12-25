@@ -2337,8 +2337,26 @@ ASSET_FILES = ('theme.js', 'site.css', 'site.js', 'webmcp.js', 'signin.js', 'acc
 
 
 def asset_version(root):
-    """One short hash over every shared asset, so a change to any script or stylesheet
-    gives every page and the hub a new URL and no phone keeps an old copy."""
+    """The build token: the commit, so it moves whenever the bytes can.
+
+    It used to be a hash over the shared assets, which moved only when one of those changed. On
+    25 December it sat at 2fbe3389 across two deployments while the commit and the bundle moved,
+    so every asset URL was cache-stable across a deploy and a page and a data file from different
+    deployments could be served under one token that claimed to be current. The commit is the one
+    value that moves with the build, so a deploy busts every asset cache: a cache miss costs a
+    request, a stale asset costs a wrong answer.
+
+    Outside a checkout there is no commit, and the asset hash is still the best answer available;
+    a build from a tarball keeps the old behaviour rather than inventing a token.
+    """
+    try:
+        import subprocess
+        head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(root), capture_output=True,
+                              text=True, timeout=10).stdout.strip()
+        if head:
+            return head[:8]
+    except Exception:
+        pass
     h = hashlib.sha1()
     for f in sorted((Path(root) / 'atlas-pages').iterdir()):
         if f.suffix in ('.css', '.js'):

@@ -434,6 +434,15 @@ _tokens = {}
 _shared_wrong = []
 _missing_assets = []
 _b2 = ZipFile(argv[1])
+# The token this build stamped, read from the bundle itself rather than recomputed. The build's
+# token is the commit now (build-atlas.py), not a hash of the shared assets, so recomputing it here
+# compared every page against a value the build no longer uses and failed on the first deploy that
+# carried the change. version.json is the build's own statement of what it stamped; when it is
+# missing the bundle is broken in a way an earlier check already reports, so fall back quietly.
+try:
+    _BUILD_TOKEN = json.loads(_b2.read('version.json').decode('utf-8')).get('build') or _asset_version('.')
+except Exception:
+    _BUILD_TOKEN = _asset_version('.')
 
 def _page_of(_n):
     return _b2.read(_n).decode('utf-8')
@@ -445,7 +454,7 @@ for _n in names:
     for _t in set(re.findall(r'\?v=([0-9a-f]{6,})', _page)):
         _tokens.setdefault(_t, []).append(_n)
     for _m in re.finditer(r'/site/[^"\s?]+\?v=([0-9a-f]{6,})', _page):
-        if _m.group(1) != _asset_version('.'):
+        if _m.group(1) != _BUILD_TOKEN:
             _shared_wrong.append((_n, _m.group(1)))
     for _m in re.finditer(r'(?:src|href)="(/(?:site|assets|dentaloop/assets)/[^"?]+)\?v=[0-9a-f]+"', _page):
         _asset = _m.group(1).lstrip('/')
@@ -456,7 +465,7 @@ must(not _shared_wrong,
      "A page links a shared /site/ asset with a version that is not this build's: %s. "
      "A change to that asset would not change the URL, and a phone would keep the old copy."
      % _shared_wrong[:4])
-_expected = _asset_version('.')
+_expected = _BUILD_TOKEN
 must(_expected in _tokens,
      "No page carries this build's shared asset version %s (the pages carry %s): the pages were "
      "generated from a different build than the assets beside them"
