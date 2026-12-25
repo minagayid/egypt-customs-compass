@@ -585,6 +585,87 @@
         signout.className = 'btn';
         signout.textContent = S.out_go;
         card.insertBefore(signout, formIn);
+
+        /* Which side of this site this account is. DentaLoop has a clinic and a lab, HomzDoctor a
+         * patient and a doctor; the choice is the person's and it takes effect here, with no owner
+         * in the loop. A doctor still needs a licence, and the account stays unverified until the
+         * owner has checked it, so the sentence says that rather than pretending otherwise. */
+        if (cfg.roles && cfg.roles.length) {
+          var roleBox = document.createElement('div');
+          roleBox.className = 'acc-role';
+          var roleLabel = document.createElement('label');
+          roleLabel.className = 'acc-fine';
+          roleLabel.setAttribute('for', 'acc-role');
+          roleLabel.textContent = S.role_h || 'This account is for';
+          var roleSelect = document.createElement('select');
+          roleSelect.id = 'acc-role';
+          cfg.roles.forEach(function (option) {
+            var el = document.createElement('option');
+            el.value = option.value;
+            el.textContent = option.label;
+            if (data.role === option.value) el.selected = true;
+            roleSelect.appendChild(el);
+          });
+          var licence = document.createElement('div');
+          licence.className = 'acc-licence';
+          licence.hidden = roleSelect.value !== 'doctor';
+          var licenceNo = document.createElement('input');
+          licenceNo.type = 'text';
+          licenceNo.id = 'acc-licence-no';
+          licenceNo.autocomplete = 'off';
+          var licenceCountry = document.createElement('input');
+          licenceCountry.type = 'text';
+          licenceCountry.id = 'acc-licence-country';
+          licenceCountry.autocomplete = 'country-name';
+          var licenceLabel = document.createElement('label');
+          licenceLabel.className = 'acc-fine';
+          licenceLabel.setAttribute('for', 'acc-licence-no');
+          licenceLabel.textContent = S.up_licence || 'Licence number';
+          licence.appendChild(licenceLabel);
+          licence.appendChild(licenceNo);
+          licence.appendChild(licenceCountry);
+          var roleSave = document.createElement('button');
+          roleSave.type = 'button';
+          roleSave.className = 'btn';
+          roleSave.textContent = S.role_go || 'Save';
+          var roleSaid = document.createElement('p');
+          roleSaid.className = 'acc-fine';
+          roleSaid.setAttribute('role', 'status');
+          roleBox.appendChild(roleLabel);
+          roleBox.appendChild(roleSelect);
+          roleBox.appendChild(licence);
+          roleBox.appendChild(roleSave);
+          roleBox.appendChild(roleSaid);
+          card.insertBefore(roleBox, formIn);
+          roleSelect.addEventListener('change', function () {
+            licence.hidden = roleSelect.value !== 'doctor';
+          });
+          roleSave.addEventListener('click', async function () {
+            var body = { tenant: tenant, role: roleSelect.value };
+            if (roleSelect.value === 'doctor') {
+              body.licence_no = licenceNo.value.trim();
+              body.licence_country = licenceCountry.value.trim();
+            }
+            if (roleSave.disabled) return;
+            roleSave.disabled = true;
+            roleSaid.textContent = '';
+            try {
+              var answer = await post('/api/auth/role', body);
+              if (answer.ok) {
+                var chosen = cfg.roles.filter(function (o) { return o.value === answer.data.role; })[0];
+                roleSaid.textContent = (S.role_done || 'Saved. This account is now {role}.')
+                  .replace('{role}', chosen ? chosen.label : answer.data.role);
+                if (answer.data.status === 'invited') roleSaid.textContent += ' ' + (S.role_note || '');
+              } else {
+                roleSaid.textContent = answer.data.message || S.err_generic;
+              }
+            } catch (e) {
+              roleSaid.textContent = S.unavailable || S.err_generic;
+            } finally {
+              roleSave.disabled = false;
+            }
+          });
+        }
         formIn.hidden = true;
         formUp.hidden = true;
         if (tabs) tabs.hidden = true;

@@ -399,6 +399,32 @@ export function isVerifiedMember(membership) {
   return Boolean(membership && membership.status === MEMBERSHIP_STATUS.active);
 }
 
+/* The roles a person may choose for themselves, on the two sites that have sides. A reviewer is
+ * never among them: a role that decides who may make a clinical output count is appointed by the
+ * owner, and this list is also what stops a page from overwriting such an appointment. */
+export const SELF_SERVICE_ROLES = Object.freeze({ dentaloop: ['clinic', 'lab'], homzdoctor: ['patient', 'doctor'] });
+
+/* Change the side a person is on, from the page, with no owner in the loop. The licence is a claim
+ * the owner checks, so choosing doctor lands the account unverified rather than active. */
+export async function setSiteRole(env, tenant, userId, role, extra = {}) {
+  const allowed = SELF_SERVICE_ROLES[tenant] || [];
+  if (!allowed.includes(role)) return null;
+  const record = {
+    tenant, user_id: userId, role, status: statusFor(role),
+    licence_no: null, licence_country: null, verified_at: null, verified_by: null,
+    joined_at: new Date().toISOString(), ...extra,
+  };
+  await getAccountsDb(env).prepare(
+    `INSERT INTO site_roles (tenant,user_id,role,status,licence_no,licence_country,verified_at,verified_by,first_used_at)
+     VALUES (?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(tenant,user_id) DO UPDATE SET role=excluded.role, status=excluded.status,
+       licence_no=excluded.licence_no, licence_country=excluded.licence_country,
+       verified_at=NULL, verified_by=NULL`
+  ).bind(record.tenant, record.user_id, record.role, record.status, record.licence_no,
+    record.licence_country, record.verified_at, record.verified_by, record.joined_at).run();
+  return getSiteRole(env, tenant, userId);
+}
+
 /* One role per account per site, enforced by the primary key. Adding one that exists returns the
  * one that is there rather than replacing it: a person using a site twice does not change the side
  * they picked the first time, and a role is never silently upgraded. */

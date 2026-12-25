@@ -17,6 +17,13 @@ Three tables in D1, and KV for everything with a lifetime.
   door. Being signed in is being in; on Innovator, GenoPedia, Customs and ProCAD there is no row at
   all, and nothing asks for one.
 
+A role is chosen by the person, on the account page, and it changes from there:
+`POST /api/auth/role` with the session for that site. The two self-service lists are
+`SELF_SERVICE_ROLES` in `_lib.mjs` - DentaLoop's clinic or lab, HomzDoctor's patient or doctor.
+A reviewer is never on them: a role that decides who may make a clinical output count is appointed
+by the owner, and the route refuses to overwrite an appointment (`role_appointed`). Choosing doctor
+requires a licence and lands the account unverified (`invited`) until the owner checks it.
+
 In KV, because each has a lifetime and is never queried: `session:<tenant>:<sid>` (30-day TTL),
 `event:<tenant>:<iso>:<id>` (400-day TTL), `accreset:<hash>` (30 minutes), the pending Google link
 offer, and `meta:session_key`.
