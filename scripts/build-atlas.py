@@ -306,6 +306,49 @@ Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Sitemap: https://atlasworkbench.pages.dev/sitemap.xml
 """
 
+ANATOMY_LIBRARY_URL = 'https://atlasworkbench.pages.dev/assets/anatomy/library/'
+_BUTTON = re.compile(r'data-mesh="([^"]*/assets/anatomy/([A-Za-z0-9_-]+)\.obj)[^"]*"'
+                     r'([^>]*?)data-credit-text="([^"]*)"')
+
+
+def credits_from_asset_headers(content, root, where='page'):
+    """Every gallery button's credit comes from the header of the mesh it actually loads.
+
+    The page is a committed artifact, so a credit can outlive the mesh it describes: on
+    25 December the Skull button still credited a Wikimedia Commons copy under CC BY-SA 2.1
+    JP after the mesh behind it had been replaced with the library's own CC BY 4.0 assembly.
+    Deriving the text from the file makes that impossible, and a mesh with no header, or a
+    button naming a mesh that is not in the build, stops the build instead of shipping a
+    credit nobody checked.
+    """
+    assets = Path(root) / 'site-static'
+    corrected = []
+
+    def replace(match):
+        mesh, slug, between, old = match.groups()
+        path = assets / mesh.lstrip('/')
+        if not path.is_file():
+            raise SystemExit('%s: button loads %s, which is not in the build' % (where, mesh))
+        header = ''
+        with path.open('r', encoding='utf-8', errors='replace') as handle:
+            for line in handle:
+                if line.startswith('# '):
+                    header = line[2:].strip()
+                    break
+        if not header:
+            raise SystemExit('%s: %s has no header line, so no credit can be derived'
+                             % (where, mesh))
+        if header != old:
+            corrected.append((slug, old, header))
+        between = re.sub(r'data-credit="[^"]*"', 'data-credit="%s"' % ANATOMY_LIBRARY_URL, between)
+        return 'data-mesh="%s"%sdata-credit-text="%s"' % (mesh, between, header)
+
+    content = _BUTTON.sub(replace, content)
+    for slug, old, new in corrected:
+        print('anatomy credit: %s %r -> %r' % (slug, old, new))
+    return content
+
+
 def stamp_versions(text, shared, own):
     """One page, two kinds of asset.
 
@@ -485,6 +528,8 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
             continue
         if path.suffix == '.html':
             content = path.read_text(encoding='utf-8').replace('{{V}}', version)
+            if 'anatomy' in path.parts:
+                content = credits_from_asset_headers(content, root, str(path))
             if path.name == 'index.html':
                 prefix = '/ar' if first == 'ar' else ''
                 label = 'الدخول' if first == 'ar' else 'Sign in'

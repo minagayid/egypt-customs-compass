@@ -21735,9 +21735,9 @@
    "name_en": "Superficial head of right flexor pollicis brevis",
    "name_ar": "الرأس السطحي للعضلة القابضة القصيرة للإبهام اليمنى",
    "fma_id": "FMA65198",
-   "region": "Skull",
-   "region_ar": "الجمجمة",
-   "subregion": "Muscle of the head",
+   "region": "Upper limb",
+   "region_ar": "الطرف العلوي",
+   "subregion": "Muscle",
    "side": null,
    "source": "bp3d-4.0",
    "licence": "CC-BY-4.0",
@@ -21759,7 +21759,8 @@
    "sources": [
     "bp3d-4.0"
    ],
-   "licence_permits": "redistribute with attribution"
+   "licence_permits": "redistribute with attribution",
+   "subregion_ar": null
   },
   {
    "id": "mus-superficial-head-of-left-flexor-pollicis-brevis",
@@ -21767,9 +21768,9 @@
    "name_en": "Superficial head of left flexor pollicis brevis",
    "name_ar": "الرأس السطحي للعضلة القابضة القصيرة للإبهام اليسرى",
    "fma_id": "FMA65199",
-   "region": "Skull",
-   "region_ar": "الجمجمة",
-   "subregion": "Muscle of the head",
+   "region": "Upper limb",
+   "region_ar": "الطرف العلوي",
+   "subregion": "Muscle",
    "side": null,
    "source": "bp3d-4.0",
    "licence": "CC-BY-4.0",
@@ -21791,7 +21792,8 @@
    "sources": [
     "bp3d-4.0"
    ],
-   "licence_permits": "redistribute with attribution"
+   "licence_permits": "redistribute with attribution",
+   "subregion_ar": null
   },
   {
    "id": "mus-transverse-head-of-right-adductor-pollicis",
