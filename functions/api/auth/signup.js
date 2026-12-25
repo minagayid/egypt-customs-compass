@@ -1,7 +1,7 @@
 // Create an account for one site. One account, and a membership in this site only.
 import {
   ITERATIONS, MIN_PASSWORD, addMembership, currentUser, fail, findUserByEmail, getKV, guard, hashPassword,
-  issueSession, json, newSalt, normaliseEmail, putUser, randomId, readJson, roleFor, sameOrigin, signupOpen, tenantOf,
+  issueSession, json, newSalt, normaliseEmail, putUser, randomId, readJson, roleFor, sameOrigin, signupOpen, statusFor, tenantOf,
   validEmail,
 } from './_lib.mjs';
 
@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
     if (!signupOpen(env, tenant?.id)) return fail(403, 'signup_closed', 'Accounts are opened by the site owner. Ask for one.');
     // On a site with two sides, which side is part of the account and not a setting.
     const role = roleFor(tenant.id, body?.role);
-    if (!role) return fail(400, 'role_required', 'Say whether this account is for a clinic or for a lab.');
+    if (!role) return fail(400, 'role_required', 'Choose the kind of account this site offers.');
     getKV(env);
     const email = normaliseEmail(body.email);
     const name = String(body.name || '').trim().slice(0, 80);
@@ -22,6 +22,18 @@ export async function onRequestPost({ request, env }) {
     if (!validEmail(email)) return fail(400, 'bad_email', 'Enter an email address.');
     if (name.length < 2) return fail(400, 'bad_name', 'Enter the name to show on your account.');
     if (password.length < MIN_PASSWORD) return fail(400, 'weak_password', `Use at least ${MIN_PASSWORD} characters for the password.`);
+
+    /* A doctor's licence number is a claim, not proof: it is stored on the membership so the owner
+       has something to check, and the account stays unverified until the owner confirms it. A doctor
+       sign-up without one is refused here rather than accepted with a blank field to fill in later. */
+    const licence = {};
+    if (role === 'doctor') {
+      licence.licence_no = String(body?.licence_no || '').trim().slice(0, 40);
+      licence.licence_country = String(body?.licence_country || '').trim().slice(0, 40);
+      if (licence.licence_no.length < 4) {
+        return fail(400, 'licence_required', 'Enter your licence number. The owner checks it before the account can release a case.');
+      }
+    }
 
     const existing = await findUserByEmail(env, email);
     if (existing) {
@@ -37,8 +49,8 @@ export async function onRequestPost({ request, env }) {
       salt, iterations: ITERATIONS, hash: await hashPassword(password, salt),
       epoch: 0, created_at: new Date().toISOString(), verified_at: null,
     });
-    await addMembership(env, tenant.id, user.id, role);
-    return new Response(JSON.stringify({ signed_in: true, tenant: tenant.id, email, name, org, role }), {
+    await addMembership(env, tenant.id, user.id, role, licence);
+    return new Response(JSON.stringify({ signed_in: true, tenant: tenant.id, email, name, org, role, status: statusFor(role) }), {
       status: 201,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': await issueSession(env, user, tenant.id) },
     });

@@ -43,12 +43,12 @@ export function signupOpen(env, tenantId) {
  * and a lab receives it. Everywhere else a member is a member. A role is chosen once, at
  * signup, and is not changed afterwards: an account that could switch sides would be able to
  * read the other side's cases by editing one field. */
-export const ROLES = { dentaloop: ['clinic', 'lab'], homzdoctor: ['member', 'reviewer'] };
+export const ROLES = { dentaloop: ['clinic', 'lab'], homzdoctor: ['patient', 'doctor', 'reviewer'] };
 
-/* What a person may choose for themselves at signup, which is narrower than what exists.
- * A reviewer is appointed, not self-selected: the role decides who can make an output count,
- * so it is granted by the owner after the account exists and never picked on the form. */
-export const SIGNUP_ROLES = { dentaloop: ['clinic', 'lab'], homzdoctor: ['member'] };
+/* A patient and a doctor may choose their side at signup; a reviewer may not. The role decides
+ * who can make a clinical output count, so it is appointed by the owner after the account exists
+ * and the licence is checked - never picked on a form. */
+export const SIGNUP_ROLES = { dentaloop: ['clinic', 'lab'], homzdoctor: ['patient', 'doctor'] };
 
 export function rolesFor(tenantId) { return ROLES[tenantId] || ['member']; }
 export function isReviewer(membership) { return Boolean(membership && membership.role === 'reviewer'); }
@@ -192,11 +192,51 @@ export async function getMembership(env, tenant, userId) {
   return raw ? JSON.parse(raw) : null;
 }
 
-export async function addMembership(env, tenant, userId, role = 'member') {
+/* A clinician starts unverified and a patient does not: there is nothing to check about a person
+ * joining to see their own cases, and there is a licence and an identity to check before a doctor
+ * or a reviewer may release one. The state lives on the membership, so a route that asks "may this
+ * account approve?" has one place to look. */
+export const UNVERIFIED_ROLES = Object.freeze(['doctor', 'reviewer']);
+export const MEMBERSHIP_STATUS = Object.freeze({ invited: 'invited', active: 'active', suspended: 'suspended' });
+
+export function statusFor(role) {
+  return UNVERIFIED_ROLES.includes(role) ? MEMBERSHIP_STATUS.invited : MEMBERSHIP_STATUS.active;
+}
+export function isVerifiedMember(membership) {
+  return Boolean(membership && membership.status === MEMBERSHIP_STATUS.active);
+}
+
+export async function addMembership(env, tenant, userId, role = 'member', extra = {}) {
   const kv = getKV(env);
   const existing = await getMembership(env, tenant, userId);
   if (existing) return existing;
-  const record = { tenant, user_id: userId, role, joined_at: new Date().toISOString() };
+  const record = {
+    tenant, user_id: userId, role,
+    status: statusFor(role),
+    licence_no: null, licence_country: null,
+    verified_at: null, verified_by: null,
+    joined_at: new Date().toISOString(),
+    ...extra,
+  };
+  await kv.put(memberKey(tenant, userId), JSON.stringify(record));
+  return record;
+}
+
+/* The one writer of "this account has been checked". Called by the owner-only route and by nothing
+ * else: a clinician cannot verify themselves, and no session route may reach it. */
+export async function verifyMembership(env, tenant, userId, details = {}) {
+  const kv = getKV(env);
+  const membership = await getMembership(env, tenant, userId);
+  if (!membership) return null;
+  if (!UNVERIFIED_ROLES.includes(membership.role)) return null;
+  const record = {
+    ...membership,
+    status: MEMBERSHIP_STATUS.active,
+    licence_no: String(details.licence_no || membership.licence_no || '').slice(0, 40) || null,
+    licence_country: String(details.licence_country || membership.licence_country || '').trim().slice(0, 40) || null,
+    verified_at: new Date().toISOString(),
+    verified_by: String(details.by || 'owner').slice(0, 40),
+  };
   await kv.put(memberKey(tenant, userId), JSON.stringify(record));
   return record;
 }

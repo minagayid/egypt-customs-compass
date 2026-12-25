@@ -1,5 +1,5 @@
 {
- "count": 1886,
+ "count": 1889,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -438,6 +438,7 @@
   "a signed-out request still gets nothing": "routine",
   "a signed-out stranger gets the layer refusal, not a 401 that invites a guess": "routine",
   "a signup asking for reviewer is refused": "routine",
+  "a signup that says nothing is refused, not guessed": "routine",
   "a single ordinary word is not a topic": "routine",
   "a slug id written before accounts existed still works": "routine",
   "a specific dental rule hides the generic reaction rule beside it": "routine",
@@ -1233,11 +1234,13 @@
   "the old account id changed shape": "routine",
   "the old clinic account lost its case": "routine",
   "the old error-only line is gone": "routine",
+  "the old flat role is gone, not aliased": "routine",
   "the old link still opens the old case": "routine",
   "the older clinic account still reads and still decides": "routine",
   "the older clinic cookie still resolves, through the same answer": "routine",
   "the one-line shape still reads as it did": "routine",
   "the only call is not in the draft control": "routine",
+  "the operator may appoint a reviewer": "routine",
   "the other answers keep their meaning": "routine",
   "the other case is untouched": "routine",
   "the other dental emergencies in the brief fire too": "routine",

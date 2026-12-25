@@ -142,6 +142,21 @@
     return { ok: response.ok, status: response.status, data: data };
   }
 
+  // The licence fields belong to the doctor option and to nothing else: a patient never sees them.
+  (function syncRole() {
+    var select = $('up-role');
+    var box = $('up-licence');
+    if (!select || !box) return;
+    function sync() {
+      var doctor = select.value === 'doctor';
+      box.hidden = !doctor;
+      var no = $('up-licence-no');
+      if (no) no.required = doctor;
+    }
+    select.addEventListener('change', sync);
+    sync();
+  })();
+
   function after() {
     // Back to the site the account belongs to, now signed in.
     window.location.assign(cfg.back);
@@ -183,15 +198,25 @@
       org: $('up-org').value.trim(),
       password: $('up-pass').value,
     };
-    // Only DentaLoop asks this, and only it sends it: everywhere else the account has one kind.
+    // Only the sites with two sides ask this, and only they send it.
     if ($('up-role')) body.role = $('up-role').value;
+    // A doctor's licence is a claim for the owner to check, sent only when a doctor is chosen.
+    if (body.role === 'doctor' && $('up-licence-no')) {
+      body.licence_no = $('up-licence-no').value.trim();
+      body.licence_country = $('up-licence-country').value.trim();
+      if (!body.licence_no) return say(S.licence_required || S.err_generic);
+    }
     if (!body.email) return say(S.err_email);
     if (body.password.length < 10) return say(S.err_password);
     var button = this.querySelector('button[type=submit]');
     button.disabled = true; button.textContent = S.working || 'Working...';
     try {
       var result = await post('/api/auth/signup', body);
-      if (result.ok) return after();
+      // A doctor lands unverified, and the screen says so instead of walking away from it.
+      if (result.ok) {
+        if (result.data.status === 'invited') return say(S.up_invited);
+        return after();
+      }
       say(result.data.message || S.err_generic);
       if (result.data.error === 'account_exists') showTab('in');
     } catch (e) {

@@ -24,6 +24,12 @@ COPY = {
     'up_role_clinic': 'A clinic that sends cases',
     'up_role_lab': 'A lab that receives cases',
     'up_role_note': 'Chosen once and not changed afterwards. If you pick the wrong one, ask the site owner to change it.',
+    'up_role_patient': 'A patient (own record)',
+    'up_role_doctor': 'A doctor (releases cases)',
+    'up_role_note_doctor': 'A doctor account stays unverified until the owner has checked the licence.',
+    'up_licence': 'Licence number',
+    'up_licence_country': 'Where it was issued (optional)',
+    'up_invited': 'Account created. A doctor account stays unverified until the owner has checked the licence.',
     'no_account': 'No account yet?',
     'have_account': 'Already have one?',
     'switch_up': 'Create one',
@@ -33,7 +39,7 @@ COPY = {
               'What you did here: that you ran a search, made an estimate, opened a record.',
               'When you signed in. Signing out here ends the session for this project.'],
     'never_h': 'What it never holds',
-    'never': 'No patient records, no scans, no symptoms, no test results are kept in the Atlas account store.',
+    'never': 'The account store holds the login record. It holds no patient records, no scans, no symptoms and no test results.',
     'separate': 'Signing in here signs you in to this site only. The other Atlas sites have their own.',
     'fine': 'Use the same account details on each project the Atlas owner has enabled for you.',
     'err_generic': 'That did not work. Check the details and try again.',
@@ -69,6 +75,12 @@ COPY = {
     'up_role_clinic': 'عيادة بتبعت حالات',
     'up_role_lab': 'معمل بيستقبل حالات',
     'up_role_note': 'بيتحدد مرة واحدة ومش بيتغير بعد كده. لو اخترت الغلط، اطلب من صاحب الموقع يعدّله.',
+    'up_role_patient': 'مريض (سجله هو)',
+    'up_role_doctor': 'دكتور (بيعتمد حالات)',
+    'up_role_note_doctor': 'حساب الدكتور بيفضل غير موثّق لحد ما صاحب الموقع يراجع الترخيص.',
+    'up_licence': 'رقم الترخيص',
+    'up_licence_country': 'صادر منين (اختياري)',
+    'up_invited': 'الحساب اتعمل. حساب الدكتور بيفضل غير موثّق لحد ما صاحب الموقع يراجع الترخيص.',
     'no_account': 'مفيش حساب؟',
     'have_account': 'عندك حساب؟',
     'switch_up': 'اعمل واحد',
@@ -78,7 +90,7 @@ COPY = {
               'اللي عملته هنا: إنك عملت بحث، أو حسبت تقدير، أو فتحت سجل.',
               'وقت تسجيل الدخول. الخروج من هنا بينهي جلسة المشروع ده.'],
     'never_h': 'ومش بيحتفظ بإيه',
-    'never': 'مفيش سجلات مرضى، ولا سكانات، ولا أعراض، ولا نتايج تحاليل في مخزن حساب أطلس.',
+    'never': 'مخزن الحساب بيحتفظ بسجل الدخول. ومش بيحتفظ بسجلات مرضى، ولا سكانات، ولا أعراض، ولا نتايج تحاليل.',
     'separate': 'تسجيل الدخول هنا بيفتح الموقع ده بس. باقي مواقع Atlas ليها حساباتها لوحدها.',
     'fine': 'استخدم نفس بيانات الحساب في كل مشروع صاحب أطلس فعّل لك الدخول عليه.',
     'err_generic': 'مش اشتغل. راجع البيانات وجرّب تاني.',
@@ -100,12 +112,19 @@ COPY = {
 }
 
 # One line per site: what this site's account is for. Short, concrete, no promises.
+# Which roles a person may pick for themselves at sign-up, per site. This mirrors SIGNUP_ROLES in
+# functions/api/auth/_lib.mjs: the server is the authority and refuses anything not on its list.
+ROLE_CHOICES = {
+  'dentaloop': (('clinic', 'up_role_clinic'), ('lab', 'up_role_lab')),
+  'homzdoctor': (('patient', 'up_role_patient'), ('doctor', 'up_role_doctor')),
+}
+
 PURPOSE = {
   'innovator': {'en': 'Sign in to your Innovator project account.', 'ar': 'سجّل دخولك لحساب إنوفيتور.'},
   'genopedia': {'en': 'Sign in to your GenoPedia project account.', 'ar': 'سجّل دخولك لحساب جينوبيديا.'},
   'customs': {'en': 'Sign in to your Customs Compass project account.', 'ar': 'سجّل دخولك لحساب بوصلة الجمارك.'},
   'procad': {'en': 'Sign in to your ProCAD project account.', 'ar': 'سجّل دخولك لحساب بروكاد.'},
-  'homzdoctor': {'en': 'This is not a clinician sign-in or a patient portal.', 'ar': 'ده مش تسجيل دخول للعيادة ولا بوابة مرضى.'},
+  'homzdoctor': {'en': 'Create an account for this pilot: a patient keeping their own record, or a doctor who checks and releases cases.', 'ar': 'اعمل حساب للبايلوت ده: مريض بيحفظ سجله هو، أو دكتور بيراجع الحالات وبيعتمدها.'},
   'dentaloop': {'en': 'This account does not store dental cases or lab orders.', 'ar': 'الحساب ده ما بيخزنش حالات أسنان ولا أوامر معمل.'},
 }
 
@@ -118,24 +137,36 @@ def account_body(lang, key, name, path):
     c = COPY['ar' if lang == 'ar' else 'en']
     purpose = PURPOSE[key]['ar' if lang == 'ar' else 'en']
     holds = ''.join(f'<li>{x}</li>' for x in c['holds'])
-    # DentaLoop is the only site with two sides, so it is the only one whose sign-up asks
-    # which side the account is for. The choice is written into the membership once and is
-    # not a setting; the note says so, and says who can change it if it is wrong.
+    # A site with more than one side asks which side at sign-up. The choice is written into the
+    # membership once and is not a setting; the note says so, and says who can change it if it is
+    # wrong. A reviewer is never on this list: that role is appointed by the owner, not chosen.
     role_field = ''
-    if key == 'dentaloop':
+    if key in ROLE_CHOICES:
+        options = ''.join(f'<option value="{value}">{c[label]}</option>' for value, label in ROLE_CHOICES[key])
+        note = c['up_role_note'] + (' ' + c['up_role_note_doctor'] if key == 'homzdoctor' else '')
+        licence = ''
+        if key == 'homzdoctor':
+            # A doctor's licence travels with the sign-up as a claim for the owner to check. It is
+            # shown only when the doctor option is chosen, so a patient never sees a field that has
+            # nothing to do with them.
+            licence = (
+                f'<div id="up-licence" hidden>'
+                f'<div class="field"><label for="up-licence-no">{c["up_licence"]}</label>'
+                f'<input id="up-licence-no" name="licence_no" type="text" autocomplete="off"></div>'
+                f'<div class="field"><label for="up-licence-country">{c["up_licence_country"]}</label>'
+                f'<input id="up-licence-country" name="licence_country" type="text" autocomplete="country-name"></div>'
+                f'</div>'
+            )
         role_field = (
             f'        <div class="field"><label for="up-role">{c["up_role"]}</label>'
-            f'<select id="up-role" name="role" required>'
-            f'<option value="clinic">{c["up_role_clinic"]}</option>'
-            f'<option value="lab">{c["up_role_lab"]}</option>'
-            f'</select>'
-            f'<p class="acc-fine" style="margin:6px 0 0">{c["up_role_note"]}</p></div>\n'
+            f'<select id="up-role" name="role" required>{options}</select>'
+            f'<p class="acc-fine" style="margin:6px 0 12px">{note}</p>{licence}</div>\n'
         )
     code = 'ar' if lang == 'ar' else 'en'
     back = ('/ar' if code == 'ar' else '') + path.removesuffix('account/')
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
-        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done')},
+        'strings': {k: c[k] for k in ('err_generic', 'err_password', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'up_invited')},
     }, ensure_ascii=False), quote=True)
     return f"""
 <div class="wrap acc-page" id="acc-config" data-config="{conf}">

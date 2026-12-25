@@ -43,13 +43,18 @@ const PAGES = renderedPages();
 test('every id the script reaches for exists on the rendered screen', () => {
   const ids = [...new Set([...JS.matchAll(/\$\('([a-z-]+)'\)/g)].map((m) => m[1]))];
   assert.ok(ids.length >= 8, 'the script looks up its fields by id');
-  // DentaLoop is the only site whose sign-up asks which side the account is for, so #up-role
-  // is the one field that is legitimately absent from the other five screens.
-  const onlyOn = { 'up-role': 'dentaloop' };
+  // Only the sites with two sides ask which side the account is for, and only HomzDoctor asks
+  // for a licence. Those ids are legitimately absent from the other screens.
+  const onlyOn = {
+    'up-role': ['dentaloop', 'homzdoctor'],
+    'up-licence': ['homzdoctor'],
+    'up-licence-no': ['homzdoctor'],
+    'up-licence-country': ['homzdoctor'],
+  };
   for (const [key, html] of Object.entries(PAGES)) {
     const site = key.split(':')[0];
     for (const id of ids) {
-      if (onlyOn[id] && onlyOn[id] !== site) continue;
+      if (onlyOn[id] && !onlyOn[id].includes(site)) continue;
       assert.match(html, new RegExp(`id="${id}"`), `${key} is missing #${id}`);
     }
   }
@@ -60,11 +65,11 @@ test('the screen says what the account holds and what it never holds, in both la
     for (const [key, html] of Object.entries(PAGES).filter(([k]) => k.startsWith(site + ':'))) {
       const lang = key.split(':')[1];
       if (lang === 'en') {
-        assert.match(html, /No patient records, no scans, no symptoms, no test results/, `${key}: the holds list`);
+        assert.match(html, /The account store holds the login record\. It holds no patient records/, `${key}: the never-holds line names its scope first`);
         assert.match(html, /Your email, your name, and your organisation/, `${key}: what the account is`);
         assert.match(html, /Signing in here signs you in to this site only/, `${key}: the scope statement`);
       } else {
-        assert.match(html, /مفيش سجلات مرضى، ولا سكانات، ولا أعراض، ولا نتايج تحاليل/, `${key}: the holds list`);
+        assert.match(html, /مخزن الحساب بيحتفظ بسجل الدخول\. ومش بيحتفظ بسجلات مرضى/, `${key}: the never-holds line names its scope first`);
       }
     }
   }
