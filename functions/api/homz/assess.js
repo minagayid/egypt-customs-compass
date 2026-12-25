@@ -175,7 +175,7 @@ Rules:
 - Not a health complaint: empty differential, severity_class routine.
 
 Shape:
-{"echo":"the person's complaint back in their own words, same language, no new words","severity_class":"emergency|urgent|routine","summary":"one sentence","differential":[{"condition":"...","why":"...","dangerous":true}],"tests":[{"test":"...","kind":"imaging|lab|exam","excludes":["..."],"why":"..."}]}`;
+{"echo":"REQUIRED FIRST: the person's complaint back in their own words, same language, no new words","severity_class":"emergency|urgent|routine","summary":"one sentence","differential":[{"condition":"...","why":"...","dangerous":true}],"tests":[{"test":"...","kind":"imaging|lab|exam","excludes":["..."],"why":"..."}]}`;
 
 const SYSTEM_RESULTS = `You narrow a differential with new results and decide the next step for a clinician to approve. Answer with one JSON object and nothing else.
 
@@ -185,9 +185,10 @@ Rules:
 - recommendation is "emergency" when something dangerous remains and needs care now, "prescription" when treatment is needed and a clinician must approve it, "otc" only when nothing dangerous remains and the usual over-the-counter option is safe for this person.
 - The prescription is a draft. Give drug, dose, route, frequency and duration. Never include a controlled or prescription-only medicine as an over-the-counter recommendation.
 - Write every human-readable string in the language of the patient's words.
+- Start the object with "echo": the patient's complaint said back in their own words, in their language, using only words they used. The echo is checked against what they wrote; an echo that brings in a word they did not say is a misreading, and the whole answer is refused. If you cannot repeat it in their words, return {"echo":""} and nothing else.
 
 Shape:
-{"differential":[{"condition":"...","why":"...","dangerous":true}],"dangerous_left":false,"echo":"the person's complaint back in their own words, same language, no new words","recommendation":"otc|prescription|emergency","otc":{"name":"...","dose":"...","why":"...","safety":["..."]},"prescription":{"items":[{"drug":"...","dose":"...","route":"...","frequency":"...","duration":"...","notes":"..."}],"basis":"..."},"note_for_clinician":"..."}`;
+{"echo":"REQUIRED FIRST: the person's complaint back in their own words, same language, no new words","differential":[{"condition":"...","why":"...","dangerous":true}],"dangerous_left":false,"recommendation":"otc|prescription|emergency","otc":{"name":"...","dose":"...","why":"...","safety":["..."]},"prescription":{"items":[{"drug":"...","dose":"...","route":"...","frequency":"...","duration":"...","notes":"..."}],"basis":"..."},"note_for_clinician":"..."}`;
 
 export function shapeInitial(data) {
   if (!data || typeof data !== 'object') return null;
@@ -387,7 +388,7 @@ export function deterministicEmergency(record) {
  * differential, no self-care, no prescription. The case keeps the floor's level and says on the
  * page that the reading was refused.
  */
-export function echoRefusal(record, shaped, screened, why) {
+export function echoRefusal(record, shaped, screened, why, origin = {}) {
   const arabic = isArabic(record);
   const now = new Date().toISOString();
   return {
@@ -404,8 +405,11 @@ export function echoRefusal(record, shaped, screened, why) {
     note_for_clinician: arabic
       ? 'اترفضت قراءة الموديل لأن كلامه المرجوع مش مطابق لكلام المريض. محتاج قراءة بشرية.'
       : 'The model\'s reading was refused: its echo did not match the person\'s words. This case needs a human read.',
-    provider: 'refused',
-    model: 'echo-guard',
+    // Which provider and model produced the reading that was thrown away. A refusal nobody can
+    // attribute is a refusal nobody can fix.
+    provider: origin.provider || null,
+    model: origin.model || null,
+    refused_by: 'echo-guard',
     stage: 'initial',
     revision: (record && record.revision) || 1,
     at: now,
@@ -445,6 +449,27 @@ export async function run(env, messages) {
   // into a 502 on a page a person is reading.
   const answer = await askJson(env, messages, { max_tokens: 1200, temperature: 0.1 });
   return { data: answer.data, provider: answer.provider, model: answer.model, repaired: answer.repaired };
+}
+
+/**
+ * The echo, asked for a second time.
+ *
+ * The first answer can arrive without one: the field is inside a JSON shape the model can drop, and
+ * a guard that refuses on absence refuses ordinary cases, English included, which is the tool
+ * answering nothing. So a missing echo gets one more ask, with the demand as the whole instruction.
+ * A wrong echo is not retried: that answer was about something else, and asking again only invites
+ * a different wrong answer to the same wrong reading.
+ */
+export async function retryEcho(env, messages) {
+  const stricter = messages.concat([{
+    role: 'user',
+    content: 'Answer again, and start the JSON object with "echo": the patient\'s complaint said back in their own words, in their language, using only the words they used. Nothing before it.',
+  }]);
+  try {
+    return await run(env, stricter);
+  } catch {
+    return null;
+  }
 }
 
 export async function onRequestPost({ request, env }) {
@@ -595,9 +620,23 @@ export async function onRequestPost({ request, env }) {
       // The echo first: if the model says the complaint back with a word the person did not use,
       // the reading is about something else, and everything built on it is refused.
       const words = record.intake && (record.intake.story || record.intake.main);
-      const echo = echoMatches(shaped.echo, words);
+      let shapedEchoed = shaped;
+      let echo = echoMatches(shaped.echo, words);
+      if (echo.reason === 'empty_echo') {
+        // Nothing was repeated, so nothing has been shown to be wrong yet. One more ask, and only
+        // for absence.
+        const again = await retryEcho(env, [
+          { role: 'system', content: SYSTEM + '\n\n' + languageRule(words) },
+          { role: 'user', content: 'The case:\n' + casePrompt(record) },
+        ]);
+        const reshaped = again ? shapeInitial(again.data) : null;
+        if (reshaped) {
+          shapedEchoed = reshaped;
+          echo = echoMatches(reshaped.echo, words);
+        }
+      }
       if (!echo.ok) {
-        const assessment = echoRefusal(record, shaped, screened, echo);
+        const assessment = echoRefusal(record, shapedEchoed, screened, echo, { provider, model });
         const nowRefused = new Date().toISOString();
         const refused = {
           ...record,
@@ -615,16 +654,17 @@ export async function onRequestPost({ request, env }) {
         await putCase(env, refused);
         return json({ assessment, case: publicCase(refused), refused: 'echo_mismatch' });
       }
-      const floor = floorLevel(screened, shaped.severity_class);
-      const overruled = floor !== shaped.severity_class;
+      const kept = shapedEchoed;
+      const floor = floorLevel(screened, kept.severity_class);
+      const overruled = floor !== kept.severity_class;
       const now = new Date().toISOString();
       const assessment = {
-        ...shaped,
+        ...kept,
         severity_class: floor,
         // The one level the page acts on, stored rather than recomputed in two
         // places: the higher of the pattern screen and this reading.
         effective_level: floor,
-        model_said: overruled ? shaped.severity_class : null,
+        model_said: overruled ? kept.severity_class : null,
         stage: 'initial',
         revision: record.revision || 1,
         provider,
@@ -676,7 +716,7 @@ export async function onRequestPost({ request, env }) {
     const echoed = echoMatches(shaped.echo, record.intake && (record.intake.story || record.intake.main));
     if (!echoed.ok) {
       const screened0 = record.triage && record.triage.level ? record.triage.level : 'routine';
-      const assessment = echoRefusal(record, shaped, screened0, echoed);
+      const assessment = echoRefusal(record, shaped, screened0, echoed, { provider, model });
       const nowRefused = new Date().toISOString();
       const refused = {
         ...record,

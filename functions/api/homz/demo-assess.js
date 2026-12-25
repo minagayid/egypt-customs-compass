@@ -209,7 +209,7 @@ export async function onRequestPost({ request, env }) {
     // same order: the echo is checked before anything built on it is shown.
     const echoed = echoMatches(shaped.echo, intake.story || intake.main);
     if (!echoed.ok) {
-      const refused = echoRefusal({ intake, revision: 1 }, shaped, screened, echoed);
+      const refused = echoRefusal({ intake, revision: 1 }, shaped, screened, echoed, { provider: reading.provider, model: reading.model });
       return json({
         demo: true, persisted: false, notice: demoReadingNotice(body.lang),
         fixtureId: body.fixtureId, fixture: { intake: fixture.intake, labs: fixture.labs },

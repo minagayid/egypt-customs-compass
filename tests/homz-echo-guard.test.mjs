@@ -107,3 +107,36 @@ test('both served paths run the guard, not only the clinic one', () => {
   // And the page has a sentence for it in both languages.
   globalThis.document = { documentElement: { lang: 'en' } };
 });
+
+test('over the 46-case bilingual set, refusal is the rare outcome and misreads are all caught', () => {
+  // Measured, not asserted from hope: every case in tests/fixtures/homz-floor-cases.json, in both
+  // languages, with an honest echo taken from the person's own words and with a body part swapped
+  // in. The guard must let the honest ones through and refuse every swapped one.
+  const set = JSON.parse(readFileSync(new URL('./fixtures/homz-floor-cases.json', import.meta.url), 'utf8'));
+  const cases = set.cases || set;
+  assert.equal(cases.length, 46, 'the bilingual set changed size: ' + cases.length);
+  const WRAP = {
+    en: (text) => 'You have ' + text.replace(/^(I have|I've|My|I am|I feel|I)\s+/i, '').replace(/\.$/, ''),
+    ar: (text) => 'عندك ' + text.replace(/^(عندي|أنا|انا|حاسس|بقالي)\s+/, '').replace(/\.$/, ''),
+  };
+  const WRONG = ['back', 'stomach', 'hand', 'knee', 'الظهر', 'البطن', 'الإيد', 'الركبة'];
+  const refusedHonest = [];
+  const acceptedWrong = [];
+  for (const item of cases) {
+    const text = String(item.text || '');
+    const lang = item.lang === 'ar' || /[\u0600-\u06ff]/.test(text) ? 'ar' : 'en';
+    if (!echoMatches(text, text).ok) refusedHonest.push(item.id + ' (verbatim)');
+    if (!echoMatches(WRAP[lang](text), text).ok) refusedHonest.push(item.id + ' (wrapped)');
+    const wrong = WRONG.filter((w) => !text.toLowerCase().includes(w.toLowerCase()))[0];
+    if (echoMatches(text + ' ' + wrong, text).ok) acceptedWrong.push(item.id);
+  }
+  assert.deepEqual(refusedHonest, [], 'honest readings refused: ' + refusedHonest.join(', '));
+  assert.deepEqual(acceptedWrong, [], 'misreadings accepted: ' + acceptedWrong.join(', '));
+});
+
+test('a refused reading still says which provider and model produced it', () => {
+  const refused = echoRefusal({ intake: { story: STORY_AR } }, { echo: 'الظهر' }, 'routine', { ok: false, missing: ['ظهر'] }, { provider: 'groq', model: 'llama-3.3-70b' });
+  assert.equal(refused.provider, 'groq');
+  assert.equal(refused.model, 'llama-3.3-70b');
+  assert.equal(refused.refused_by, 'echo-guard');
+});
