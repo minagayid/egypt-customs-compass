@@ -296,6 +296,18 @@ jobs:
             --expected dist/version.json \
             --result "$RUNNER_TEMP/verify-result.json" \
             --wait 120
+      - name: Assert every site's sign-in configuration is what the project carries
+        # Cloudflare applies environment changes only on the next deployment, so a client id can be
+        # set and still be unread by the edge. On 25 December four were set and the four served
+        # sites went on answering google:false; the variable list said done and the host said not.
+        # This reads the served host once per site and fails the run when an answer is not what
+        # scripts/check-google-signin.py declares, so the next variable cannot wait for a person to
+        # notice a missing button.
+        if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
+        env:
+          PROJECT: ${{ github.event.inputs.project }}
+        run: |
+          python3 scripts/check-google-signin.py --base "https://${PROJECT:-atlasworkbench}.pages.dev"
       - name: Say it to a person when the read-back did not agree
         # Only when the read-back failed, and only then: an issue on every green run is noise, and
         # noise is how a real one gets missed. A build that reached production without being
