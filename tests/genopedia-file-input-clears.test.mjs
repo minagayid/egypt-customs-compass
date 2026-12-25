@@ -34,7 +34,7 @@ test('a variant file says how many it counted and what they are, in the message 
   wireFileInput({ input, lang: 'en', onMessage: (m) => messages.push(m) });
   await input.fire();
   assert.equal(messages.length, 1, 'one message, so the second cannot replace the first');
-  assert.match(messages[0], /3 variants on 1 chromosome/);
+  assert.match(messages[0], /3 alternate alleles at 3 positions on 1 chromosome/);
   assert.match(messages[0], /1 single-base/);
   assert.match(messages[0], /1 insertion or deletion/);
   assert.match(messages[0], /1 other/);

@@ -34,7 +34,7 @@ let filter={open:false,phrase:'',lengthMin:'',lengthMax:'',massMin:'',massMax:''
 /* Sequence analysis. The pasted text stays in this variable and in the page; the
    reference set is a static file fetched once, and nothing is sent anywhere. */
 const seqRefUrl='/genopedia/seqref.tsv.gz', seqMetaUrl='/genopedia/seqref.json';
-let seq={open:false,text:'',phase:'idle',result:null,ref:null,meta:null};
+let seq={open:false,text:'',phase:'idle',result:null,ref:null,meta:null,records:null,recordIndex:0,fileMessage:''};
 let seqRefPromise=null;
 let yaw=24,pitch=-18;
 let view3d=null,view3dFor='',view3dRna=null,view3dRnaFor='';
@@ -359,7 +359,7 @@ function sequenceDisclosure(p){
   download.onclick=()=>{
     const blob=URL.createObjectURL(new Blob([entry.fasta],{type:'text/plain;charset=utf-8'}));
     const link=el('a',{href:blob,download:entry.filename,hidden:''});document.body.append(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(blob),5000);status.textContent=val('downloadStarted');
+    setTimeout(()=>URL.revokeObjectURL(blob),5000);status.textContent=fileCopy(lang,'saved',{name:entry.filename});
   };
   return append(details,[pre,status]);
 }
@@ -428,7 +428,7 @@ function exportPanel(p){
     const link=el('a',{href:blob,download:filename,hidden:''});
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(blob),5000);
-    status.textContent=val('downloadStarted');
+    status.textContent=fileCopy(lang,'saved',{name:filename});
   };
   const button=(id,label,run)=>{const b=el('button',{type:'button',id},label);b.onclick=run;return b;};
   const actions=[
@@ -650,13 +650,45 @@ function sequencePanel(){
   fileLabel.style.cssText='display:inline-flex;align-items:center;gap:8px;margin-block:6px;cursor:pointer';
   const fileButton=fileLabel.querySelector('.seq-file-btn');
   if(fileButton)fileButton.style.cssText='display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600';
-  const fileStatus=el('p',{id:'seq-file-status',class:'note',role:'status'});
+  /* The file's own line and the record chooser live in the page state, not only in
+     the nodes built here: a render rebuilds this panel, and a message written to a
+     node that is about to be replaced is a message nobody sees. */
+  const fileStatus=el('p',{id:'seq-file-status',class:'note',role:'status'},seq.fileMessage||'');
+  const chooser=el('select',{id:'seq-record',class:'seq-record','aria-label':val('seqRecordLabel')});
+  if(Array.isArray(seq.records)&&seq.records.length>1){
+    chooser.replaceChildren(...seq.records.map((r,i)=>el('option',{value:String(i)},`${i+1}. ${r.header.slice(0,60)} · ${r.length}`)));
+    chooser.value=String(seq.recordIndex??0);
+  }else chooser.hidden=true;
+  chooser.onchange=()=>{
+    const picked=seq.records?.[Number(chooser.value)];
+    if(!picked)return;
+    seq.recordIndex=Number(chooser.value);
+    seq.text=picked.sequence;field.value=picked.sequence;
+    void runAnalysis();
+  };
   wireFileInput({document,input:fileInput,lang,
     /* A new file clears the last one's answer before anything is said about it,
        so a protein card cannot sit under a variant note. */
-    onClear:()=>{clearPreviousResult({seq,field,document});},
-    onMessage:(text)=>{fileStatus.textContent=text;},
-    onSequence:(got)=>{seq.text=got.sequence;field.value=got.sequence;void runAnalysis();},
+    onClear:()=>{
+      clearPreviousResult({seq,field,document});
+      seq.records=null;seq.recordIndex=0;seq.fileMessage='';
+      const sel=document.getElementById('seq-record');if(sel){sel.hidden=true;sel.replaceChildren();}
+      const fs2=document.getElementById('seq-file-status');if(fs2)fs2.textContent='';
+    },
+    onMessage:(text)=>{
+      seq.fileMessage=text;
+      const node=document.getElementById('seq-file-status');
+      if(node)node.textContent=text;
+    },
+    onSequence:(got)=>{
+      /* Every record in the file is read; the page says which one it is analysing
+         and lets the reader pick another, instead of silently keeping the first. */
+      seq.records=Array.isArray(got.records)?got.records:null;
+      seq.recordIndex=got.index??0;
+      seq.text=got.sequence;field.value=got.sequence;
+      render('seq-input');
+      void runAnalysis();
+    },
     onVcf:()=>{/* counted and classified; nothing is analysed as a sequence */}});
   const status=el('p',{id:'seq-status',class:'note',role:'status',tabindex:'-1'});
   if(seq.phase==='textLike'){
@@ -667,7 +699,7 @@ function sequencePanel(){
   else if(seq.phase==='ambiguous')status.textContent=val('seqKindAmbiguous');
   else if(seq.phase==='invalid')status.textContent=val('seqKindInvalid',{n:num(seq.dropped??0)});
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
-  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,label,field,el('div',{class:'seq-actions'},run),status,out]);
+  return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,chooser,label,field,el('div',{class:'seq-actions'},run),status,out]);
 }
 function propertyTermLine(term){
   const link=/^GO:\d{7}$/.test(term.id)?anchor(`https://www.ebi.ac.uk/QuickGO/term/${term.id}`,code(term.id)):code(term.id);
@@ -758,6 +790,7 @@ function filterPanel(){
   const status=el('p',{id:'prop-status',class:'note',role:'status',tabindex:'-1'});
   if(filter.phase==='loading')status.textContent=val('loading');
   else if(filter.phase==='empty')status.textContent=val('filterEmpty');
+  else if(filter.phase==='bounds')status.textContent=val('filterBounds');
   return append(details,[note(val('filterIntro')),grid,el('div',{class:'seq-actions'},run),status,note(val('filterCannot'))]);
 }
 async function runFilter(){
@@ -769,6 +802,12 @@ async function runFilter(){
   for(const key of ['lengthMin','lengthMax','massMin','massMax'])if(filter[key])params[key]=filter[key];
   if(filter.location)params.location=filter.location;
   if(!Object.keys(params).length){filter.phase='empty';render('prop-run');return;}
+  /* A minimum above its maximum is refused here, before any provider is asked: the
+     answer is about the bounds the reader typed, not about an annotation source,
+     and the page must not clear a profile or keep an old search id to say it. */
+  const boundValue=k=>{const v=Number(filter[k]);return filter[k]!==''&&Number.isFinite(v)?v:null;};
+  const reversed=[['lengthMin','lengthMax'],['massMin','massMax']].find(([lo,hi])=>{const a=boundValue(lo),b=boundValue(hi);return a!==null&&b!==null&&a>b;});
+  if(reversed){filter.phase='bounds';render('prop-run');return;}
   filter.phase='loading';property={phase:'idle',data:null,params};propMore='idle';
   phase='idle';result=null;profile=null;selected='';query='';updateURL();render('prop-status');
   let data;try{data=await request(params);}catch{data={status:'failed'};}
