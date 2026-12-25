@@ -348,10 +348,10 @@ nothing more.
 | `drowsy-few-words` | emergency | KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
 | `wheeze` | urgent | HSE Ireland, Babies and children - when to go to an emergency department (https://www2.hse.ie/conditions/babies-children/when-to-go-to-an-emergency-department/) ; KidsHealth New Zealand, Signs that children are struggling to breathe (https://www.kidshealth.org.nz/signs-children-are-struggling-breathe) |
 
-Twelve of the twenty-seven come from four pages (HSE Ireland's emergency-department list, KidsHealth
-New Zealand's struggling-to-breathe page, healthdirect's abdominal-pain page, healthdirect's asthma
-page), which is transcription of a published list rather than clinical reasoning. The remaining
-fifteen are one rule each from fifteen different pages. Against that, the fifth set - written from a
+Seventeen of the twenty-seven come from four pages - six from HSE Ireland's emergency-department list,
+five from KidsHealth New Zealand's struggling-to-breathe page, four from healthdirect's abdominal-pain
+page and two from healthdirect's asthma page - which is transcription of a published list rather than
+clinical reasoning. The other ten are one rule each from ten different pages. Against that, the fifth set - written from a
 service none of these pages belongs to - came back at eight of twenty, so whatever the shape of the
 list, it did not transfer.
 
