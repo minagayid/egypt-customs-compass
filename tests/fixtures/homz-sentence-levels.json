@@ -1,5 +1,5 @@
 {
- "count": 1774,
+ "count": 1775,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -421,6 +421,7 @@
   "a store that cannot be read sends a reviewer to the public page, not to a queue": "routine",
   "a store that cannot be read throws, and is not reported as a stranger": "routine",
   "a store that errors while it is being read is never a 404 and never a sign-in prompt": "routine",
+  "a stored case draws the not-screened state once the flag arrives": "routine",
   "a stored case is one tap away, not gone": "routine",
   "a stored case keeps the field and the button that send a result back": "routine",
   "a stored case lost the result field": "routine",

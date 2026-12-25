@@ -101,6 +101,27 @@ test('a case the list did read still prints the old strings', () => {
   assert.match(routine, /No warning pattern matched/, 'a case that was read and matched nothing says so');
 });
 
+test('a stored case draws the not-screened state once the flag arrives', () => {
+  /* showCase (app.js) and drawDetail (clinic.js) build this options object and hand it
+     screenedFromTriage(record.triage). The DOM wiring needs a browser, so what is held here is
+     the render a stored case gets when the flag arrives - the half that was broken - with the
+     record exactly as the case API returns it. What is not held, and cannot be, is the served
+     read of the clinician page: that needs a signed-in account and a stored case. */
+  const stored = record();
+  const html = en.renderCase(stored, {
+    imageUrl: () => '/api/homz/image',
+    aiConfigured: false,
+    patient: true,
+    canAssess: true,
+    screened: en.screenedFromTriage(stored.triage),
+  });
+  assert.match(html, /data-screened="no"/);
+  assert.match(html, /Not checked: the words are in French, and this check reads English and Arabic only/);
+  assert.match(html, /data-not-screened="1"/);
+  assert.match(html, /data-handover="1"[\s\S]*Not screened: the words are in French/);
+  assert.doesNotMatch(html, /No warning pattern matched/);
+});
+
 test('every call site hands the renderer the server\'s answer', () => {
   const app = src('atlas-homz/homzdoctor/app.js');
   assert.match(app, /screened: screenedFromTriage\(record\.triage\)/,
