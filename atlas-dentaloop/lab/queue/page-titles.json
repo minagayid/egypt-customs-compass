@@ -1,7 +1,7 @@
 {
   "en": {
     "h": "Lab queue",
-    "sub": "Cases a clinic recorded and addressed to this lab. Opened with the claim link this lab was sent; the link is the key to it."
+    "sub": "Cases a clinic recorded and addressed to this lab. Opened with the claim link the lab was sent; the link is the key to it."
   },
   "ar": {
     "h": "قائمة انتظار المعمل",
@@ -9,7 +9,7 @@
   },
   "de": {
     "h": "Warteschlange des Labors",
-    "sub": "Fälle, die eine Praxis aufgenommen und an dieses Labor adressiert hat. Geöffnet mit dem Anspruchslink, den dieses Labor erhalten hat; der Link ist der Schlüssel."
+    "sub": "Fälle, die eine Praxis aufgenommen und an dieses Labor adressiert hat. Geöffnet mit dem Anspruchslink, den das Labor erhalten hat; der Link ist der Schlüssel."
   },
   "es": {
     "h": "Cola del laboratorio",
@@ -17,7 +17,7 @@
   },
   "fr": {
     "h": "File d’attente du laboratoire",
-    "sub": "Cas enregistrés par un cabinet et adressés à ce laboratoire. Ouvert avec le lien de revendication envoyé à ce laboratoire ; le lien en est la clé."
+    "sub": "Cas enregistrés par un cabinet et adressés à ce laboratoire. Ouvert avec le lien de revendication envoyé au laboratoire ; le lien en est la clé."
   },
   "ru": {
     "h": "Очередь лаборатории",
@@ -25,10 +25,10 @@
   },
   "hi": {
     "h": "लैब कतार",
-    "sub": "क्लिनिक ने जो केस दर्ज कर इस लैब को भेजे हैं। यह उस दावा-लिंक से खुलती है जो इस लैब को भेजा गया था; लिंक ही कुंजी है।"
+    "sub": "क्लिनिक ने जो केस दर्ज कर इस लैब को भेजे हैं। यह उस दावा-लिंक से खुलती है जो लैब को भेजा गया था; लिंक ही कुंजी है।"
   },
   "zh-hans": {
     "h": "实验室队列",
-    "sub": "诊所记录并发送给本实验室的病例。用发送给本实验室的认领链接打开；链接即钥匙。"
+    "sub": "诊所记录并发送给本实验室的病例。用发送给该实验室的认领链接打开；链接即钥匙。"
   }
 }

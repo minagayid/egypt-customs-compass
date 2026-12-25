@@ -1085,7 +1085,14 @@ def _english_route(route):
     """
     first = route.strip('/').split('/')[0]
     if first in LANG_CODES:
-        return '/' + route.strip('/')[len(first) + 1:] + ('/' if route.endswith('/') else '')
+        rest = route.strip('/')[len(first) + 1:]
+        # A bare language root, /ar/, is the English /: the slice above leaves nothing behind and
+        # the old expression built '//' from it. That never showed while alternates were written
+        # only on pages that had none; the pass rewrites them now, so /ar/ would have lost its
+        # whole set, which the gate caught on 0f92112.
+        if not rest:
+            return '/'
+        return '/' + rest + ('/' if route.endswith('/') else '')
     return route
 
 
