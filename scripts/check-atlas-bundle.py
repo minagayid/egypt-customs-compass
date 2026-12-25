@@ -442,6 +442,12 @@ for line in redirects.splitlines():
     m = re.match(r"^/([a-z-]+)/", src)
     if m and m.group(1) in LOCALES and m.group(1) != "en":
         lang = m.group(1)
+        # The account screen exists in English and Arabic only, so a localized account URL has
+        # nowhere in its own language to go. It redirects to the English screen rather than 404 on
+        # the way in, and that is the only crossing allowed here - the rule still holds for every
+        # page that could have been written in the reader's language.
+        if src.rstrip("/").endswith("/account") and dst.rstrip("/").endswith("/account"):
+            continue
         if not (dst == "/" + lang or dst.startswith("/" + lang + "/") or dst.startswith("/:")):
             crossing.append((src, dst))
 must(not crossing, "A language redirects into another language: %s" % crossing[:3])
