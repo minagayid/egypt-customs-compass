@@ -914,7 +914,7 @@ I18N['innovator'].update(dict(tk_grounded_one='基于你勾选的那一条记录
 I18N['innovator'].update(dict(iv_window='有 {n} 条记录因日期在你选择的日期之外而未列出；另有 {m} 条没有日期，无法归入。'))
 
 
-I18N['innovator'].update(dict(iv_patents_head='专利', iv_state_present='主管局的记录中有这一条，且其文本可以读取。', iv_state_unreadable='主管局的记录中有这一条，但其权利要求或摘要无法读取。', iv_state_withdrawn='该公布已被撤回，因此对现有技术状况没有任何说明。', iv_state_number_unused='该号码从未使用，其后没有公布。', iv_state_document_missing='记录中有这一条，但没有其文件，因此无法读取任何内容。', iv_state_snapshot_miss='该日期的快照中没有这一条：这是快照中的缺失，而不是记录不存在。', iv_state_timeout='主管局对该条未作回应，因此对它一无所知。'))
+I18N['innovator'].update(dict(iv_patents_head='专利', iv_state_linked='登记库中有这一条；链接会打开其原始文件。此处未读取其正文。', iv_state_present='主管局的记录中有这一条，且其文本可以读取。', iv_state_unreadable='主管局的记录中有这一条，但其权利要求或摘要无法读取。', iv_state_withdrawn='该公布已被撤回，因此对现有技术状况没有任何说明。', iv_state_number_unused='该号码从未使用，其后没有公布。', iv_state_document_missing='记录中有这一条，但没有其文件，因此无法读取任何内容。', iv_state_snapshot_miss='该日期的快照中没有这一条：这是快照中的缺失，而不是记录不存在。', iv_state_timeout='主管局对该条未作回应，因此对它一无所知。'))
 
 I18N['innovator'].update(dict(cc_evidence_none='勾选一条记录，即可看到工作室将使用的证据。'))
 
