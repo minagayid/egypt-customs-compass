@@ -507,6 +507,15 @@ LANGUAGE_LABEL = {
     'en': 'Language', 'ar': 'اللغة', 'es': 'Idioma', 'de': 'Sprache',
     'fr': 'Langue', 'ru': 'Язык', 'hi': 'भाषा', 'zh-hans': '语言',
 }
+
+# The name of each language in its own words. The switcher's accessible name is built from the word
+# above and this one - "Language: English" on the English page, "Langue : Français" on the French -
+# and the hand-written pages carried the English pair on every locale, because that is what the
+# source page was written with.
+LANGUAGE_NAME = {
+    'en': 'English', 'ar': 'العربية', 'es': 'Español', 'de': 'Deutsch',
+    'fr': 'Français', 'ru': 'Русский', 'hi': 'हिन्दी', 'zh-hans': '简体中文',
+}
 ACCOUNT_DESC = {
   'en': 'Sign in or create an account. The account keeps your email, your name, your organisation and what you did here. It never holds patient records.',
   'ar': 'ادخل أو اعمل حساب. الحساب بيحتفظ بإيميلك واسمك وجهتك واللي عملته هنا. ومش بيحتفظ بسجلات مرضى.',
@@ -668,9 +677,9 @@ PROJECTS = [
         more='More details', more_note='sex, onset, symptoms',
         save_case='Save this case', cases_title='Saved cases', cases_note='Saved in this browser only, up to ten cases. Opening one fills the form again.', cases_download='Download all cases'),
      notes=[('What this does', ['Turns the answers into one ordered summary a clinician can read in a few seconds.',
-        'This form stays in this browser. The case service it links to is different: a clinic deployment stores the case and its photographs on the site server for a clinician to review, and deletes them after 120 days. This public demonstration keeps nothing.',
+        'This form stays in this browser. The case service it links to is different: a clinic deployment stores the case and its photographs on the site server for a clinician to review, and deletes them after 120 days. Nothing you type here is stored.',
         'Names what is still missing, and ends with the questions to bring to the visit.',
-        'Keeps the draft you typed in this browser, so you can open it again after the page is closed. A clinic deployment keeps the last ten cases in the browser, so a carer can come back to each person\u2019s form; this demonstration keeps no cases.',
+        'Keeps the draft you typed in this browser, so you can open it again after the page is closed. A clinic deployment keeps the last ten cases in the browser, so a carer can come back to each person\u2019s form; this page keeps no cases.',
         'Prints on one page for a paper hand-over.']),
        ('What it does not do', ['It does not diagnose, score severity or recommend treatment. It flags warning patterns from a fixed list and prepares the case for a clinician: decision support, not a diagnosis, and not a triage service.',
         'It is not a medical device and it is not a substitute for seeing a clinician.',

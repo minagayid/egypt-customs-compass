@@ -203,26 +203,9 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 """
 
 def localize_chrome(html, code):
-    """The chrome words a hand-written page carries, in the page's own language.
-
-    The generated pages take these from NAV; the hand-written trees wrote their own English, so a
-    French lab page offered "Skip to content", "Toggle theme" and a switcher labelled "Language".
-    One function, applied wherever a locale copy is written, so the next hand-written page inherits
-    it instead of adding a fourth copy.
-    """
-    if code == 'en':
-        return html
-    pages = import_module('build-atlas-pages')
-    nav = pages.NAV.get(code) or pages.NAV['en']
-    html = html.replace('>Skip to content</a>', '>%s</a>' % nav['skip'])
-    html = html.replace('aria-label="Toggle theme"', 'aria-label="%s"' % nav['theme'])
-    html = html.replace('title="Toggle theme"', 'title="%s"' % nav['theme'])
-    lang_word = pages.LANGUAGE_LABEL.get(code, 'Language')
-    html = html.replace('<summary class="chip-link" aria-label="Language"><span>Language</span>',
-                        '<summary class="chip-link" aria-label="%s"><span>%s</span>' % (lang_word, lang_word))
-    html = html.replace('<summary class="chip-link" aria-label="Language">',
-                        '<summary class="chip-link" aria-label="%s">' % lang_word)
-    return html
+    """Kept here as the build's entry point; the rewrite itself lives in atlas_chrome.py so a test
+    can run it on the real source pages instead of on the build."""
+    return import_module('atlas_chrome').localize_chrome(html, code)
 
 
 REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.

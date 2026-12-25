@@ -31,7 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
-| e56dc4d | atlas | a655fae8ae | atlas-setup-bare-read-d0b7daf2.patch | accounts: a bare setup read reports per site, instead of resolving retired global bindings |
+| fb1a2f7 | atlas | 93b2bd0d7b | atlas-switcher-name-and-demo-note.patch-5ee50c0d.gz | atlas: the language switcher names the language it switches to, and the last demo word goes |
+| 3fbb62e | atlas | a655fae8ae | atlas-setup-bare-read-d0b7daf2.patch | accounts: a bare setup read reports per site, instead of resolving retired global bindings |
 | fe84c04 | atlas | fe2dac6e60 | atlas-google-bare-redirect-uri-31ddf1da.patch | accounts: Google sign-in keeps its session - the bare redirect address, and two Set-Cookie headers |
 | fe84c04 | atlas | 19de2e24cd | atlas-google-two-set-cookie-7e3f4cdd.patch | accounts: Google sign-in keeps its session - the bare redirect address, and two Set-Cookie headers |
 | daee4be | procad | 52f054084f | procad-scan-page-from-translations.patch-aeaa633c.gz | procad: the scan page is written from the site's own translations instead of seven hand-written copies |

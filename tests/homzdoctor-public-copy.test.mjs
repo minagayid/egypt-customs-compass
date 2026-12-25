@@ -6,7 +6,7 @@
 // defect - with one exception that has to survive: a page that stores nothing says exactly that.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,4 +48,27 @@ test('the header chip is in the page\'s own language, signed in or not', () => {
   // And the DentaLoop tree's own chip takes the same labels rather than writing its own.
   const BUILD = readFileSync(new URL('../scripts/build-atlas.py', import.meta.url), 'utf8');
   assert.match(BUILD, /SIGNIN_LABEL\.get/, 'the DentaLoop chip writes its own sign-in label again');
+});
+
+test('no build source still calls the HomzDoctor page a demonstration', () => {
+  /* The table test above passed while the served French page still said "Démonstration", because
+     that word came from a different file: the form note in atlas_fr.py and its five siblings. This
+     sweep reads those notes where they live, so the next one cannot hide in a file the table does
+     not know about. It is scoped to the HomzDoctor form notes on purpose: the homepage lede calls
+     the five browser tools "demonstrations" in six languages too, and that is a separate finding
+     reported to the parent rather than quietly reworded here. */
+  const dir = join(root, 'scripts');
+  const TRIAL = /démonstration|demostraci|demonstration|демонстрац|प्रदर्शन|演示|تجريب/i;
+  // The note itself, in each language it is written: "this form stays in this browser" ...
+  const FORM_NOTE = /formulaire|Formular|formulario|форма|फ़ॉर्म|表单|form stays|draft you typed/i;
+  const files = readdirSync(dir).filter((f) => f.endsWith('.py') && !f.startsWith('_'));
+  const offenders = [];
+  for (const file of files) {
+    const text = readFileSync(join(dir, file), 'utf8');
+    for (const line of text.split('\n')) {
+      if (!TRIAL.test(line) || !FORM_NOTE.test(line)) continue;
+      offenders.push(`${file}: ${line.trim().slice(0, 90)}`);
+    }
+  }
+  assert.deepEqual(offenders, [], 'a HomzDoctor form note still frames the page as a demonstration');
 });
