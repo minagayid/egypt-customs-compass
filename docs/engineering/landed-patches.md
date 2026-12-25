@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 60ac8f8 | atlas | 9760a3b58239 | atlas-google-claim-f1dfab53.patch | Google sign-in: an account with no password is claimed by its verified address |
 | f752e16 | procad | 5686dc07a21a | procad-units-in-panel.patch-2e83e42d.gz | procad: the panel stops printing millimetres it has just said it cannot give |
 | 2d65e30 | homz | 8eba0db8c2f4 | 0060-homz-which-host-proves-a-route.patch | docs: which host can prove a clinic route, and why a clean public check cannot |
 | 65fb5b4 | atlas | 90b13d10ba1e | atlas-google-signin-63cda7a3.patch | Google sign-in: a credential becomes a session, and an existing account can be linked to it |
