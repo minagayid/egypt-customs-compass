@@ -2684,10 +2684,14 @@
       /* Each heading comes with its English and its Arabic wording, and the page prints the one
          its own language can read. On the Arabic page the English wording put a Latin run
          inside an Arabic sentence, and the bidi ordering broke the line around it. */
+      /* The tariff prints its own full stop after a heading ("مغاسل وأحواض غسيل ، من صلب مقاوم
+         للصدأ ."), and the template puts one after it too, so the line read ".." and looked like
+         a typo in the authority's text rather than in ours. Trimmed here, not in the wording, so
+         the next import of the same label cannot bring it back. */
       var wordingOf = function (h) {
         h = h || {};
-        if (LANG === 'ar' && h.wording_ar) return h.wording_ar;
-        return h.wording || h.wording_ar || '';
+        var w = (LANG === 'ar' && h.wording_ar) ? h.wording_ar : (h.wording || h.wording_ar || '');
+        return String(w).replace(/[\s.\u060C]+$/, '');
       };
       var wordsText = ((d.word_heading || {}).hs4 || '') + ' \u00b7 ' + wordingOf(d.word_heading);
       var codeText = ((d.code_heading || {}).hs4 || '') + ' \u00b7 ' + wordingOf(d.code_heading);
