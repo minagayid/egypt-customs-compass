@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| fc392d1 | atlas | 8a27edb4c1a4 | atlas-case-access-8a27edb4.patch | atlas case access: one function answers who may read a case, and the order of the rule is the point |
 | 291fa33 | homz | 7e7620b773c6 | homz-clinic-controls.patch-d22d79bd.gz | homzdoctor clinic: a control that cannot act says so, instead of doing nothing |
 | 0418b60 | homz | 7cd982a4b009 | homz-topic-prefix.patch-67511415.gz | homzdoctor: a one-word suggestion matches a whole word, not a prefix |
 | 233f424 | atlas | 0c2ad1a3e8f1 | atlas-google-button-src-0c2ad1a3.patch | account: Google's button goes through the one loader, so it finally has a src |
