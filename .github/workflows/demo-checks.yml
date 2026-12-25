@@ -307,6 +307,15 @@ jobs:
           PROJECT: ${{ github.event.inputs.project }}
         run: |
           python3 scripts/check-served-identity.py --base "https://${PROJECT:-atlasworkbench}.pages.dev" --wait 120
+      - name: Read every localized page for a word from another language
+        # Five copy defects in one night, each a string written by hand somewhere no test read. This
+        # reads the served pages instead of the files that write them, in visible text and in
+        # accessible names, with an allowlist decided by what the page is.
+        if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
+        env:
+          PROJECT: ${{ github.event.inputs.project }}
+        run: |
+          python3 scripts/check-locale-chrome.py --base "https://${PROJECT:-atlasworkbench}.pages.dev"
       - name: Assert every site's sign-in configuration is what the project carries
         # Cloudflare applies environment changes only on the next deployment, so a client id can be
         # set and still be unread by the edge. On 25 December four were set and the four served
