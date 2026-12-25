@@ -64,8 +64,45 @@ function withSecurityHeaders(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+// Robotic surgery was removed from the site on 22 December 2026 (Mina: "أيوة شيله"). The build
+// stopped writing the page then, and the route table stopped naming it, but a request for
+// /robotic/ kept answering 200 with the old page from an edge cache entry written before the
+// removal - a page a person could reach and read as if it were still a product. The page being
+// absent from the build is not the same as the path being gone, so the path is closed here, in
+// front of everything else this middleware does. A _redirects rule cannot do it: Cloudflare Pages
+// documents rewrites to other status codes as unsupported ("Rewrites (other status codes) ❌",
+// with `/blog/* /blog/404.html 404` as the example), so a 404 there would be ignored and the
+// cached page would keep winning. no-store because a cached refusal is the same bug in reverse.
+const WITHDRAWN = [/^\/robotic(\/|$)/, /^\/ar\/robotic(\/|$)/];
+
+function withdrawn(pathname) {
+  return WITHDRAWN.some((pattern) => pattern.test(pathname));
+}
+
+const WITHDRAWN_BODY = `<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Not here | Atlas Workbench</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:38rem;margin:12vh auto;padding:0 1.2rem;line-height:1.6">
+<h1 style="font-size:1.4rem">This page is not here</h1>
+<p>It was withdrawn and is not part of this site. <a href="/">The front page</a> lists what is.</p>
+<hr style="margin:2rem 0;border:0;border-top:1px solid #ddd">
+<div lang="ar" dir="rtl"><h1 style="font-size:1.4rem">الصفحة دي مش موجودة</h1>
+<p>اتشالت ومش جزء من الموقع. <a href="/ar/">الصفحة الرئيسية</a> فيها اللي موجود.</p></div>
+</body></html>`;
+
+function withdrawnResponse(method) {
+  const headers = new Headers({
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-robots-tag': 'noindex',
+    'vary': 'Accept',
+  });
+  return withSecurityHeaders(new Response(method === 'HEAD' ? null : WITHDRAWN_BODY, { status: 404, headers }));
+}
+
 export async function onRequest(context) {
   const { request, next, env } = context;
+  if (withdrawn(new URL(request.url).pathname)) return withdrawnResponse(request.method);
   if (request.method === 'GET' || request.method === 'HEAD') {
     if (wantsMarkdown(request.headers.get('Accept'))) {
       const url = new URL(request.url);
