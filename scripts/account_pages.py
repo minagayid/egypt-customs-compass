@@ -34,6 +34,7 @@ COPY = {
     'role_go': 'Save',
     'role_done': 'Saved. This account is now {role}.',
     'role_note': 'You can change this yourself. A doctor account stays unverified until the owner has checked the licence.',
+    'role_set': 'This account is {role} here, which the site owner set. Ask them to change it.',
     'up_role': 'This account is for',
     'up_role_clinic': 'A clinic that sends cases',
     'up_role_lab': 'A lab that receives cases',
@@ -124,6 +125,7 @@ COPY = {
     'role_go': 'احفظ',
     'role_done': 'اتحفظ. الحساب ده بقى {role}.',
     'role_note': 'تقدر تغيّر ده بنفسك. حساب الدكتور يفضل غير موثّق لحد ما صاحب الموقع يراجع الترخيص.',
+    'role_set': 'الحساب ده {role} هنا، وصاحب الموقع هو اللي حدّده. اطلب منه يغيّره.',
     'up_role': 'الحساب ده لـ',
     'up_role_clinic': 'عيادة بتبعت حالات',
     'up_role_lab': 'معمل بيستقبل حالات',
@@ -270,7 +272,7 @@ def account_body(lang, key, name, path):
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
         'pass_min': minimum,
-        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'role_h', 'role_go', 'role_done', 'role_note', 'del_open', 'del_h', 'del_what', 'del_word', 'del_pass', 'del_email', 'del_go', 'del_cancel', 'del_done',
+        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'role_h', 'role_go', 'role_done', 'role_note', 'role_set', 'del_open', 'del_h', 'del_what', 'del_word', 'del_pass', 'del_email', 'del_go', 'del_cancel', 'del_done',
                        'signed_out', 'google_btn', 'google_connect_btn')}, err_password=c['err_password'].format(n=digits)),
         'roles': [{'value': value, 'label': c[label]} for value, label in ROLE_CHOICES.get(key, []) if value != 'reviewer'],
     }, ensure_ascii=False), quote=True)

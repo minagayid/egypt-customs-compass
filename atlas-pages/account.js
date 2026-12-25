@@ -702,7 +702,18 @@
          * patient and a doctor; the choice is the person's and it takes effect here, with no owner
          * in the loop. A doctor still needs a licence, and the account stays unverified until the
          * owner has checked it, so the sentence says that rather than pretending otherwise. */
-        if (cfg.roles && cfg.roles.length) {
+        /* A choice is offered only where the person may take it. An appointed role - a reviewer,
+         * or a side the owner set - gets a sentence instead: a control that answers with a refusal
+         * is worse than a sentence that explains why there is no control. */
+        var roleChoosable = cfg.roles && cfg.roles.some(function (o) { return o.value === data.role; });
+        if (cfg.roles && cfg.roles.length && !roleChoosable && data.role) {
+          var appointedLine = document.createElement('p');
+          appointedLine.className = 'acc-fine';
+          appointedLine.textContent = (S.role_set || 'This account is {role} here, which the site owner set.')
+            .replace('{role}', data.role);
+          card.insertBefore(appointedLine, formIn);
+        }
+        if (roleChoosable) {
           var roleBox = document.createElement('div');
           roleBox.className = 'acc-role';
           var roleLabel = document.createElement('label');
