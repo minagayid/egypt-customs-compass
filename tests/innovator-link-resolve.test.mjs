@@ -5,6 +5,7 @@
 // read from a page, and every way the page is refused.
 
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { identifierFromUrl, readCitation, checkUrl, resolveLink } from '../lib/innovator/resolve-link.mjs';
 import { onRequest, onRequestPost } from '../functions/api/innovator/resolve.js';
@@ -138,4 +139,14 @@ test('the page calls the route and keeps a fallback that says it is a fallback',
   assert.match(page, /plan\.value;[\s\S]{0,200}beginSearch/, 'the fallback does not continue the search');
 });
 
-import { readFileSync } from 'node:fs';
+
+test('a resolved link says the identifier it searched, not the words in the URL', async () => {
+  const js = readFileSync(new URL('../atlas-pages/innovator.js', import.meta.url), 'utf8');
+  /* The line under the box is painted from the plan. A resolved link used to leave
+     the plan built from the URL's own text in place, so the page printed the slug
+     words beside a search that ran on the DOI (register #97). */
+  const body = js.slice(js.indexOf('function readLink('), js.indexOf('q.addEventListener(\'input\''));
+  assert.match(body, /explain\(/, 'the resolved identifier replaces the plan');
+  assert.equal(body.includes('^10\\.\\d{4,9}\\/'), true, 'a DOI is named as a DOI');
+  assert.match(body, /kind: 'topic', value: String\(data\.value\)/, 'an arXiv id is named as what was searched');
+});

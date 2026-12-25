@@ -1393,7 +1393,20 @@
     fetch('/api/innovator/resolve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: raw }), cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (data && data.ok && data.value) { p.q = data.value; beginSearch(p, keepSelection); return; }
+        if (data && data.ok && data.value) {
+          p.q = data.value;
+          /* The line under the box has to name what was searched. It was still
+             holding the plan built from the URL's own text, so a resolved link
+             printed the slug words ("plosone article journal pone") beside a search
+             that ran on the DOI. The identifier replaces the plan before the search
+             starts, and the fallback below keeps the words because that is what the
+             fallback searched. */
+          explain(/^10\.\d{4,9}\//.test(String(data.value))
+            ? { kind: 'doi', value: String(data.value) }
+            : { kind: 'topic', value: String(data.value), words: [], sentence: false });
+          beginSearch(p, keepSelection);
+          return;
+        }
         failed();
       })
       .catch(failed);
