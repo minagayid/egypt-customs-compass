@@ -38,6 +38,64 @@ export function stateOf(record) {
 }
 const MAX_BODY = 400000;
 
+/* How long a case lives. The reference pointer used to carry 400 days and the case record and its
+   scan carried nothing, so the pointer expired and the case and the scan stayed for ever. One
+   number now applies to all three, and it is the number the site tells people (400 days). */
+export const CASE_TTL_SECONDS = 400 * 86400;
+
+/* The hash of the order as it stands. A revision record stores this, so a later reader can tell
+   whether the case in the store is still the case that revision describes. */
+export async function orderHash(order) {
+  const canonical = JSON.stringify(order || {}, Object.keys(order || {}).sort());
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* A revision is an immutable row, never an overwrite: `dl:<tenant>:rev:<lab>:<ref>:<n>`. The case
+   record carries the head revision number and hash, so a write that names an older base is
+   refused rather than silently replacing what a lab already received. */
+export function revKey(tenant, slug, ref, n) {
+  return tenantKey(tenant, 'rev', slug + ':' + ref + ':' + n);
+}
+
+/* Naming a member of a lab. A member is a person with their own token, so a queue can say who
+   opened a case and a link can be withdrawn from one person without reissuing it to the lab. */
+export function addLabMember(lab, { id, name, tokenHash, at }) {
+  const members = Array.isArray(lab.members) ? lab.members.slice() : [];
+  if (members.length >= 25) return { ok: false, code: 'too_many_members', message: 'A lab can name up to 25 members.' };
+  if (members.some((m) => m && m.id === id)) return { ok: false, code: 'member_exists' };
+  members.push({ id, name: String(name || '').slice(0, 80), token_hash: tokenHash, added_at: at, revoked_at: null });
+  return { ok: true, lab: { ...lab, members } };
+}
+
+/* Withdrawing one member's token. The person's row stays, with the date, so the record says who
+   could open the queue and until when. */
+export function revokeLabMember(lab, id, at) {
+  const members = Array.isArray(lab.members) ? lab.members : [];
+  const found = members.find((m) => m && m.id === id && !m.revoked_at);
+  if (!found) return { ok: false, code: 'no_member' };
+  return { ok: true, lab: { ...lab, members: members.map((m) => (m && m.id === id ? { ...m, revoked_at: at } : m)) } };
+}
+
+/* Which lab member, if any, a lab token belongs to.
+ *
+ * A queue token used to be one secret for the whole lab: everyone who had the link was the same
+ * actor, and no record could say which person opened a case. A lab that has members named takes
+ * only a member's own token, and the lab-wide token stops opening it. A lab with no members named
+ * keeps its single token, which is how the reference lab and every existing link still work. */
+export async function labFor(parsed, lab) {
+  if (!parsed || !lab) return { ok: false, code: 'bad_token' };
+  const digest = await sha256Hex(parsed.secret);
+  for (const member of lab.members || []) {
+    if (member && !member.revoked_at && member.token_hash === digest) {
+      return { ok: true, member: { id: member.id, name: member.name }, lab };
+    }
+  }
+  if ((lab.members || []).length) return { ok: false, code: 'member_token_required', message: 'This lab opens its queue with a named member token, not the lab link.' };
+  if (digest === lab.token_hash) return { ok: true, member: null, lab };
+  return { ok: false, code: 'bad_token', message: 'That claim link does not open this queue.' };
+}
+
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -133,10 +191,17 @@ export async function resolveWriter(request, env, url, body) {
   const membership = who ? who.membership : null;
   if (tenant !== SITE_TENANT) return user ? { ok: true, tenant, user, membership } : { ok: false, code: 'sign_in_required', tenant };
 
-  /* The site's own tenant takes anonymous submissions, because the lab page is public and a
-     clinic can prepare a case before it has an account. What it does not do is let a session
-     from another tenant write here as if it were anonymous: someone signed in elsewhere gets
-     told so, rather than having their case filed as nobody's. */
+  /* The site's own tenant used to take anonymous submissions, on the reasoning that the lab page
+     is public. It does not any more. A case is a real order addressed to a lab, and an anonymous
+     person could file one with no verified account behind it: nobody to hold it, nobody to be
+     answerable for what it says, and an ownerless row that the next account to type its reference
+     could take. A submission that is not explicitly a demonstration now needs a session that is a
+     member of this tenant. The demonstration path stays open because it stores no case.
+
+     What it also does not do is let a session from another tenant write here as if it were
+     anonymous: someone signed in elsewhere is told so, rather than having their case filed as
+     nobody's. */
+  const demonstration = Boolean(body && body.demo === true);
   if (!user) {
     for (const other of TENANTS) {
       if (other === tenant) continue;
@@ -144,8 +209,9 @@ export async function resolveWriter(request, env, url, body) {
       try { elsewhere = await currentUser(env, request, other); } catch (e) { elsewhere = null; }
       if (elsewhere) return { ok: false, code: 'wrong_tenant', tenant: other, message: 'This session belongs to ' + other + '. Sign in to ' + tenant + ' to record a case here, or sign out.' };
     }
+    if (!demonstration) return { ok: false, code: 'sign_in_required', tenant, message: 'A case is sent from a clinic account. Sign in, or make one, and send it from this page.' };
   }
-  return { ok: true, tenant, user, membership };
+  return { ok: true, tenant, user, membership, demonstration };
 }
 
 /* Claiming and state, both of which change a case without ever deleting one. */
@@ -154,7 +220,7 @@ export async function resolveWriter(request, env, url, body) {
    becomes its author and it becomes open. Only those two facts are written, so a claim can
    never destroy a case, and a case already claimed by someone else is refused rather than
    taken. */
-export async function claimCase(ref, tenant, user, env, now = new Date()) {
+export async function claimCase(ref, tenant, user, env, now = new Date(), claimToken = null) {
   const kv = kvOf(env);
   const found = await loadCase(kv, tenant, String(ref || '').trim());
   if (!found) return { ok: false, code: 'no_case' };
@@ -162,10 +228,25 @@ export async function claimCase(ref, tenant, user, env, now = new Date()) {
   if (record.by_user === user.id) return { ok: true, reference: record.reference, state: stateOf(record), already: true };
   if (record.by_user) return { ok: false, code: 'already_claimed' };
   if (stateOf(record) !== 'unclaimed') return { ok: false, code: 'not_claimable' };
+  /* A reference is not a capability. It is printed on the case, shared with a lab, and short
+     enough to read out loud; anyone who has it could otherwise become the author of somebody
+     else's case by signing in. A claim now needs the secret minted when the case was filed, and
+     the secret is spent by the claim.
+     A case filed before this rule carries no secret. It is not claimable, by anyone, and the owner
+     can delete it. There is no real case in that position. */
+  if (!record.claim_hash) {
+    return { ok: false, code: 'no_claim_secret', message: 'This case carries no claim secret, so no account can take it. The owner can delete it.' };
+  }
+  const parsed = claimToken ? parseToken(claimToken) : null;
+  if (!parsed || parsed.tenant !== tenant || (await sha256Hex(parsed.secret)) !== record.claim_hash) {
+    return { ok: false, code: 'bad_claim_secret', message: 'That claim secret does not belong to this case.' };
+  }
   record.by_user = user.id;
   record.claimed_at = now.toISOString();
   record.state = 'open';
-  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at } });
+  record.claim_hash = null;
+  record.claimed_with_secret_at = record.claimed_at;
+  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
   return { ok: true, reference: record.reference, state: 'open' };
 }
 
@@ -181,15 +262,22 @@ export async function setState(ref, wanted, { user = null, labToken = null } = {
   if (!found) return { ok: false, code: 'no_case' };
   const { record, slug } = found;
   let allowed = Boolean(user && record.by_user && record.by_user === user.id);
+  let actor = allowed ? { account: user.id } : null;
   if (!allowed && parsed) {
     const foundLab = await findLab(kv, parsed.tenant, record.lab_slug);
-    if (foundLab && (await sha256Hex(parsed.secret)) === foundLab.lab.token_hash) allowed = true;
+    if (foundLab) {
+      const who = await labFor(parsed, foundLab.lab);
+      if (who.ok) { allowed = true; actor = { lab: who.member ? who.member.id : 'lab_link' }; }
+    }
   }
   if (!allowed) return { ok: false, code: 'not_allowed' };
   if (!record.by_user) return { ok: false, code: 'unclaimed' };
   record.state = state;
   record.state_at = new Date().toISOString();
-  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at } });
+  // Who moved it, not only when: a named member token is recorded as that member, the lab-wide
+  // link as the link, the author as the account.
+  record.state_by = actor;
+  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
   return { ok: true, reference: record.reference, state };
 }
 
@@ -259,14 +347,28 @@ export async function submitCase(body, env, now = new Date(), tenant = SITE_TENA
   };
   const upload = secret();
   record.upload_hash = await sha256Hex(upload);
-  await kv.put(tenantKey(tenant, 'case', lab.slug + ':' + ref), JSON.stringify(record), { metadata: { at: record.created_at } });
-  await kv.put(tenantKey(tenant, 'ref', ref), JSON.stringify({ lab_slug: lab.slug }), { expirationTtl: 400 * 86400 });
+  record.revision = 1;
+  record.head_hash = await orderHash(order);
+  record.scan_sha256 = '';
+  /* A case filed with no account is the only kind that can be claimed, and it carries the one
+     secret that makes the claim possible. Nothing today files that way: a submission that is not a
+     demonstration needs a session, and a demonstration stores no case. The path stays because it is
+     the only safe way back to anonymous filing, and it is tested. */
+  const claimSecret = user ? null : secret();
+  if (claimSecret) record.claim_hash = await sha256Hex(claimSecret);
+  await kv.put(tenantKey(tenant, 'case', lab.slug + ':' + ref), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
+  await kv.put(revKey(tenant, lab.slug, ref, 1), JSON.stringify({
+    n: 1, at: record.created_at, by: record.by_user, case_hash: record.head_hash, scan_sha256: null,
+  }), { expirationTtl: CASE_TTL_SECONDS });
+  await kv.put(tenantKey(tenant, 'ref', ref), JSON.stringify({ lab_slug: lab.slug }), { expirationTtl: CASE_TTL_SECONDS });
 
   return {
     ok: true, reference: ref, tenant,
     lab: { slug: lab.slug, name: lab.name, kind: lab.kind, reference: lab.kind === 'reference' },
     versions: versions.length, recorded_at: record.created_at,
     upload: { token: makeToken(tenant, upload), path: '/api/dentaloop/scan?ref=' + encodeURIComponent(ref) },
+    // Handed to the person who filed it, once, and never returned by any read.
+    claim: claimSecret ? { token: makeToken(tenant, claimSecret), path: '/api/dentaloop/case?claim=' + encodeURIComponent(ref) } : null,
     invite: invite ? { token: invite, path: '/dentaloop/lab/queue/' } : null,
   };
 }
@@ -289,7 +391,8 @@ export async function queueFor(slug, token, env, opts = {}) {
   const found = await findLab(kv, parsed.tenant, clean);
   if (!found) return { ok: false, code: 'no_lab', message: 'No such lab.' };
   const lab = found.lab;
-  if (await sha256Hex(parsed.secret) !== lab.token_hash) return { ok: false, code: 'bad_token', message: 'That claim link does not open this queue.' };
+  const who = await labFor(parsed, lab);
+  if (!who.ok) return { ok: false, code: who.code, message: who.message || 'That claim link does not open this queue.' };
 
   /* What this queue shows. `state` names one state; `all` means every state except
      unclaimed, which belongs to nobody; `demo=1` is the older way of asking for demos and
@@ -324,7 +427,11 @@ export async function queueFor(slug, token, env, opts = {}) {
     });
   }
   cases.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-  return { ok: true, lab: { slug: lab.slug, name: lab.name, kind: lab.kind }, state: show, cases };
+  return {
+    ok: true, lab: { slug: lab.slug, name: lab.name, kind: lab.kind }, state: show,
+    opened_by: who.member ? { member: who.member.name } : { lab_link: true },
+    cases,
+  };
 }
 
 // A clinic's own cases, for the tenant its session belongs to. This is the read that makes
@@ -366,8 +473,9 @@ export async function onRequestPost({ request, env }) {
     const claimRef = url.searchParams.get('claim');
     if (claimRef) {
       if (!who.user) return json({ ok: false, code: 'sign_in_required' }, 401);
-      const claimed = await claimCase(claimRef, who.tenant, who.user, env);
-      return json(claimed, claimed.ok ? 200 : (claimed.code === 'already_claimed' ? 409 : 404));
+      const claimed = await claimCase(claimRef, who.tenant, who.user, env, new Date(),
+        request.headers.get('x-claim-secret') || (body && body.claim_secret) || null);
+      return json(claimed, claimed.ok ? 200 : (claimed.code === 'already_claimed' ? 409 : claimed.code === 'bad_claim_secret' || claimed.code === 'no_claim_secret' ? 403 : 404));
     }
     const out = await submitCase(body, env, new Date(), who.tenant, who.user);
     return json(out, out.ok ? 200 : 400);
@@ -407,7 +515,8 @@ export async function markCase(ref, token, env, demo) {
   if (!found) return { ok: false, code: 'no_case' };
   const lab = await findLab(kv, parsed.tenant, found.slug);
   if (!lab) return { ok: false, code: 'no_lab' };
-  if (await sha256Hex(parsed.secret) !== lab.lab.token_hash) return { ok: false, code: 'bad_token', message: 'That claim link does not open this queue.' };
+  const who = await labFor(parsed, lab.lab);
+  if (!who.ok) return { ok: false, code: who.code, message: who.message || 'That claim link does not open this queue.' };
   const record = found.record;
   const wanted = demo !== false;
   if (record.demo !== wanted) {
@@ -415,7 +524,8 @@ export async function markCase(ref, token, env, demo) {
     // The state follows the mark, so the two can never disagree.
     record.state = wanted ? 'demo' : (record.by_user ? 'open' : 'unclaimed');
     record.demo_marked_at = new Date().toISOString();
-    await kv.put(tenantKey(parsed.tenant, 'case', found.slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at } });
+    record.demo_marked_by = who.member ? { member: who.member.id } : { lab_link: true };
+    await kv.put(tenantKey(parsed.tenant, 'case', found.slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
   }
   return { ok: true, reference: record.reference, demo: record.demo === true, state: stateOf(record) };
 }

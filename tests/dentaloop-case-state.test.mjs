@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as signup } from '../functions/api/auth/signup.js';
 import { onRequestGet as me } from '../functions/api/auth/me.js';
-import { onRequestPost as casePost, onRequestGet as caseGet, onRequestPatch as casePatch, onRequestDelete as caseDelete, stateOf } from '../functions/api/dentaloop/case.js';
+import { onRequestPost as casePost, onRequestGet as caseGet, onRequestPatch as casePatch, onRequestDelete as caseDelete, stateOf, submitCase } from '../functions/api/dentaloop/case.js';
 
 const BASE = 'https://atlasworkbench.pages.dev';
 
@@ -92,13 +92,20 @@ test('a clinic files a case: it is open, it has an author, and the lab queue sho
   assert.ok(got.body.cases[0].author, 'the queue names the account that filed it');
 });
 
-test('a case filed before signing in is unclaimed: in no queue and in no clinic list', async () => {
+test('a case cannot be filed before signing in, and an ownerless row is in no queue and no list', async () => {
   const e = env(); submitEnv = e;
   const { cookie } = await signUpClinic(e, 'one@clinic.test');
-  const anonymous = await submit(null, { lab: 'Anonymous Lab' });
-  const anon = await anonymous.json();
-  assert.equal(anon.ok, true, 'the public lab page can still file a case');
+  /* The public lab page used to file anonymously. A case is a real order addressed to a lab, so
+     the boundary refuses one from nobody: D-02 in the production audit. What follows still holds
+     for a row that has no author, so the row is built by the engine rather than by the route. */
+  const refused = await submit(null, { lab: 'Anonymous Lab' });
+  assert.equal(refused.status, 401, 'an anonymous submission is refused at the boundary');
+  assert.equal((await refused.json()).code, 'sign_in_required');
+
+  const anon = await submitCase({ order: validOrder('Anonymous Lab'), lab: { name: 'Anonymous Lab' } }, e, new Date(), 'dentaloop', null);
+  assert.equal(anon.ok, true, 'the engine can still write an ownerless row, which is what the rest of this test is about');
   assert.equal(anon.invite && anon.invite.token ? 'has token' : 'no token', 'has token');
+  assert.ok(anon.claim && anon.claim.token, 'and it carries the one secret that could claim it');
 
   const token = anon.invite.token;
   const openQueue = await queue(e, anon.lab.slug, token);
@@ -111,14 +118,24 @@ test('a case filed before signing in is unclaimed: in no queue and in no clinic 
   assert.equal(mineBody.cases.length, 0, 'and it is not in a signed-in clinic\'s list either');
 });
 
-test('claiming attaches the author and keeps the case', async () => {
+test('claiming attaches the author and keeps the case, and takes the secret minted with it', async () => {
   const e = env(); submitEnv = e;
   const { cookie } = await signUpClinic(e, 'one@clinic.test');
-  const anon = await (await submit(null, { lab: 'Claim Lab' })).json();
+  const anon = await submitCase({ order: validOrder('Claim Lab'), lab: { name: 'Claim Lab' } }, e, new Date(), 'dentaloop', null);
+  assert.equal(anon.ok, true, JSON.stringify(anon));
+
+  // A reference alone is not enough: the claim needs the secret the case was filed with.
+  const withoutSecret = await casePost({
+    request: new Request(BASE + '/api/dentaloop/case?claim=' + encodeURIComponent(anon.reference), {
+      method: 'POST', headers: { origin: BASE, 'content-type': 'application/json', cookie }, body: '{}',
+    }),
+    env: e,
+  });
+  assert.equal(withoutSecret.status, 403, 'no claim secret, no claim');
 
   const claimed = await casePost({
     request: new Request(BASE + '/api/dentaloop/case?claim=' + encodeURIComponent(anon.reference), {
-      method: 'POST', headers: { origin: BASE, 'content-type': 'application/json', cookie }, body: '{}',
+      method: 'POST', headers: { origin: BASE, 'content-type': 'application/json', cookie, 'x-claim-secret': anon.claim.token }, body: '{}',
     }),
     env: e,
   });

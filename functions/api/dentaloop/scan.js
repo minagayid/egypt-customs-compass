@@ -4,7 +4,8 @@
 // claim token carry their tenant, so neither can reach a row in another tenant. A reference
 // guessed in the wrong tenant is simply absent: the key is built from the token's tenant.
 
-import { tenantKey, parseToken, findLab, loadCase } from './case.js';
+import { tenantKey, parseToken, findLab, loadCase, labFor, CASE_TTL_SECONDS } from './case.js';
+import { checkStl } from '../../_lib/stl-check.mjs';
 
 const MAX_SCAN_BYTES = 24 * 1024 * 1024;
 export { MAX_SCAN_BYTES };
@@ -52,11 +53,30 @@ export async function attachScan(ref, uploadToken, body, env) {
       bytes: bytes.length, cap: MAX_SCAN_BYTES,
     };
   }
+  /* The token and the digest say who may upload. They say nothing about what was uploaded, and
+     the only thing that had read the file was the browser that produced it. A file that is not an
+     STL, or one cut short in transit, was stored as the case's scan and handed to a lab that could
+     not open it. This is the server's own reading, before anything is written. */
+  const shape = checkStl(bytes);
+  if (!shape.ok) {
+    return { ok: false, code: shape.code, message: shape.message, ...(shape.triangles ? { triangles: shape.triangles } : {}) };
+  }
   const digest = await sha256Hex(bytes);
-  await kv.put(tenantKey(parsed.tenant, 'scan', record.reference), bytes.buffer);
-  record.scan = { name: 'scan.stl', bytes: bytes.length, sha256: digest, stored: true, stored_at: new Date().toISOString() };
-  await kv.put(tenantKey(parsed.tenant, 'case', slug + ':' + record.reference), JSON.stringify(record));
-  return { ok: true, reference: record.reference, scan: { name: 'scan.stl', bytes: bytes.length, sha256: digest, stored: true } };
+  const at = new Date().toISOString();
+  await kv.put(tenantKey(parsed.tenant, 'scan', record.reference), bytes.buffer, { expirationTtl: CASE_TTL_SECONDS });
+  record.scan = { name: 'scan.stl', bytes: bytes.length, sha256: digest, stored: true, stored_at: at, format: shape.format, triangles: shape.triangles };
+  record.scan_sha256 = digest;
+  /* The upload token is spent by the upload that used it. It used to stay valid for the life of
+     the case, so the same token could replace the scan a lab had already been sent. */
+  record.upload_hash = null;
+  record.scan_uploaded_at = at;
+  /* The scan a revision was received with. Immutable: the key names the revision, and a second
+     upload cannot reach it because the token is spent. */
+  await kv.put(tenantKey(parsed.tenant, 'scanbind', slug + ':' + record.reference + ':' + (record.revision || 1)), JSON.stringify({
+    reference: record.reference, revision: record.revision || 1, sha256: digest, bytes: bytes.length, at, format: shape.format, triangles: shape.triangles,
+  }), { expirationTtl: CASE_TTL_SECONDS });
+  await kv.put(tenantKey(parsed.tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
+  return { ok: true, reference: record.reference, scan: { name: 'scan.stl', bytes: bytes.length, sha256: digest, stored: true, format: shape.format, triangles: shape.triangles } };
 }
 
 export async function readScan(ref, labToken, env) {
@@ -69,10 +89,18 @@ export async function readScan(ref, labToken, env) {
   const foundLab = await findLab(kv, parsed.tenant, found.slug);
   if (!foundLab) return { ok: false, code: 'no_lab' };
   const lab = foundLab.lab;
-  if ((await sha256Hex(parsed.secret)) !== lab.token_hash) return { ok: false, code: 'bad_token' };
+  const who = await labFor(parsed, lab);
+  if (!who.ok) return { ok: false, code: who.code };
   const data = await kv.get(tenantKey(parsed.tenant, 'scan', record.reference), 'arrayBuffer');
   if (!data) return { ok: false, code: 'no_scan' };
-  return { ok: true, data, name: 'scan.stl', bytes: (record.scan && record.scan.bytes) || data.byteLength };
+  /* The blob is checked against the hash the case recorded when it was stored, so what a lab
+     downloads is the file that was accepted, not whatever is at that key now. */
+  const expected = (record.scan && record.scan.sha256) || record.scan_sha256;
+  if (expected) {
+    const actual = await sha256Hex(new Uint8Array(data));
+    if (actual !== expected) return { ok: false, code: 'scan_hash_mismatch' };
+  }
+  return { ok: true, data, name: 'scan.stl', bytes: (record.scan && record.scan.bytes) || data.byteLength, sha256: expected || null, opened_by: who.member ? { member: who.member.name } : { lab_link: true } };
 }
 
 /* Destroying a case is the owner's action, not a lab's.
@@ -95,7 +123,8 @@ export async function dropCase(ref, labToken, env, ownerToken = null) {
   const labRaw = await kv.get(tenantKey(parsed.tenant, 'lab', found.slug));
   if (!labRaw) return { ok: false, code: 'no_lab' };
   const lab = JSON.parse(labRaw);
-  if ((await sha256Hex(parsed.secret)) !== lab.token_hash) return { ok: false, code: 'bad_token' };
+  const who = await labFor(parsed, lab);
+  if (!who.ok) return { ok: false, code: who.code };
   await kv.delete(tenantKey(parsed.tenant, 'case', found.slug + ':' + found.record.reference));
   await kv.delete(tenantKey(parsed.tenant, 'scan', found.record.reference));
   await kv.delete(tenantKey(parsed.tenant, 'ref', found.record.reference));

@@ -583,7 +583,7 @@ function sendCase(){
    if(st.order!==o)return;
    var b=got.body||{};
    if(!got.ok||!b.ok){
-    if(sent){sent.textContent=lt('lo_sent_fail',{why:b.message||b.code||''});sent.className='d-w'}
+    if(sent){sent.textContent=lt('lo_sent_fail',{why:b.code==='sign_in_required'?lt('lo_signin_needed'):(b.message||b.code||'')});sent.className='d-w'}
     var again=document.getElementById('lo-issue');
     if(again){again.disabled=false;again.setAttribute('aria-disabled','false')}
     return;

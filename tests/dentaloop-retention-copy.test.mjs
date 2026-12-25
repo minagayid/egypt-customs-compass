@@ -12,9 +12,15 @@ const read = (p) => readFile(new URL(p, root), 'utf8');
 
 test('the retention line states the period the case route enforces', async () => {
   const route = await read('functions/api/dentaloop/case.js');
-  const ttl = /expirationTtl:\s*(\d+)\s*\*\s*86400/.exec(route);
-  assert.ok(ttl, 'the case route no longer sets a day-based TTL; the copy is describing something else now');
-  const days = String(Number(ttl[1]));
+  // The route names its period once, as a constant, and applies it to the case, the scan and the
+  // pointer. The copy has to name that number, wherever the route spells it.
+  const direct = /expirationTtl:\s*(\d+)\s*\*\s*86400/.exec(route);
+  const constant = /CASE_TTL_SECONDS\s*=\s*(\d+)\s*\*\s*86400/.exec(route);
+  assert.ok(direct || constant, 'the case route no longer sets a day-based TTL; the copy is describing something else now');
+  const days = String(Number((constant || direct)[1]));
+  if (constant) {
+    assert.match(route, /expirationTtl:\s*CASE_TTL_SECONDS/, 'the constant is not the one the writes use');
+  }
 
   // One copy for every language. The Arabic tree carried a fork of this file until 22 December,
   // and the build wrote the shared copy first and then the fork over it, so a fix landed in the
