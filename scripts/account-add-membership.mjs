@@ -6,8 +6,11 @@
 // each need their own password and their own Google link, and the same person would appear
 // twice in every count.
 //
+// The membership is written to D1, which is the store the product reads. The legacy KV key is
+// written afterwards and only when a namespace is configured.
+//
 // Dry run (default):
-//   CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_NAMESPACE=... CLOUDFLARE_API_TOKEN=... \
+//   CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_D1_ID=... CLOUDFLARE_API_TOKEN=... \
 //     node scripts/account-add-membership.mjs --email someone@example.com --tenant customs
 // Apply: add --apply
 //
@@ -15,21 +18,23 @@
 // someone: DentaLoop has clinic and lab, and a membership is a claim about which side of the
 // product the person belongs to.
 
-import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+import {
+  memberKey, normaliseEmail, rolesFor, tenantOf, validEmail, findUserByEmail, getSiteRole, addSiteRole,
+} from '../functions/api/auth/_lib.mjs';
+import { storeFromEnv, accountsEnv } from './owner-store.mjs';
 
-import { memberKey, normaliseEmail, rolesFor, tenantOf, validEmail } from '../functions/api/auth/_lib.mjs';
-
-const sha256Hex = (text) => createHash('sha256').update(String(text)).digest('hex');
-
-/* The whole decision, so it can be driven without the network. `store` is the same shape the
-   provisioning script uses: get(key) and put(key, value). */
+/* The whole decision, so it can be driven without the network. `store` is {db, kv?}: the D1
+   database the product reads, and the optional legacy namespace for the mirror. */
 export async function addMembership(store, input, now = new Date().toISOString()) {
   const email = normaliseEmail(input.email);
   const tenant = tenantOf(input.tenant)?.id;
   if (!validEmail(email) || !tenant) throw new Error('Invalid email or tenant');
 
-  const id = await store.get('email:' + sha256Hex(email));
-  if (!id) throw new Error('No account with that address');
+  const env = accountsEnv(store);
+  const user = await findUserByEmail(env, email);
+  if (!user) throw new Error('No account with that address');
+  const id = user.id;
 
   const allowed = rolesFor(tenant);
   const asked = String(input.role || '').trim().toLowerCase();
@@ -37,15 +42,19 @@ export async function addMembership(store, input, now = new Date().toISOString()
   const role = asked || allowed[0];
   if (!allowed.includes(role)) throw new Error(`${tenant} roles are: ${allowed.join(', ')}`);
 
-  const key = memberKey(tenant, id);
-  const existing = await store.get(key);
-  /* A re-run must not quietly change a role: the same command run twice is the same request,
-     and a role is a decision, not a default. */
-  if (existing) throw new Error('Already a member of ' + tenant + '; no changes made');
+  /* A re-run must not quietly change a role: the same command run twice is the same request, and
+     a role is a decision, not a default. */
+  if (await getSiteRole(env, tenant, id)) throw new Error('Already a member of ' + tenant + '; no changes made');
 
-  const membership = { tenant, user_id: id, role, joined_at: now };
-  await store.put(key, JSON.stringify(membership));
-  return { id, tenant, role };
+  await addSiteRole(env, tenant, id, role);
+
+  /* The membership is in D1; a failed mirror is a warning on a successful run, never a failure. */
+  let mirrorError = null;
+  if (store.kv) {
+    try { await store.kv.put(memberKey(tenant, id), JSON.stringify({tenant, user_id: id, role, joined_at: now})); }
+    catch (error) { mirrorError = error.message; }
+  }
+  return {id, tenant, role, mirrored: Boolean(store.kv) && !mirrorError, mirrorError};
 }
 
 function parse(argv) {
@@ -62,42 +71,21 @@ function parse(argv) {
   return out;
 }
 
-function cloudflareKV() {
-  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID || '');
-  const namespace = String(process.env.ATLAS_ACCOUNTS_NAMESPACE || '');
-  const token = String(process.env.CLOUDFLARE_API_TOKEN || '');
-  if (!/^[\da-f]{32}$/i.test(account) || !/^[\da-f]{32}$/i.test(namespace) || !token)
-    throw new Error('CLOUDFLARE_ACCOUNT_ID, ATLAS_ACCOUNTS_NAMESPACE and CLOUDFLARE_API_TOKEN are required');
-  const root = `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespace}/values/`;
-  async function call(method, key, value) {
-    const res = await fetch(root + encodeURIComponent(key), {
-      method,
-      headers: { Authorization: `Bearer ${token}`, ...(method === 'PUT' ? { 'content-type': 'text/plain; charset=utf-8' } : {}) },
-      ...(method === 'PUT' ? { body: value } : {}),
-      redirect: 'error',
-      signal: AbortSignal.timeout(10000),
-    });
-    if (method === 'GET' && res.status === 404) return null;
-    if (!res.ok) throw new Error(`KV ${method} failed (${res.status})`);
-    return method === 'PUT' ? null : res.text();
-  }
-  return { get: (key) => call('GET', key), put: (key, value) => call('PUT', key, value) };
-}
-
-if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const args = parse(process.argv.slice(2));
-    const store = cloudflareKV();
+    const store = storeFromEnv();
     if (!args.apply) {
-      const id = await store.get('email:' + sha256Hex(normaliseEmail(args.email || '')));
-      if (!id) throw new Error('No account with that address');
+      const user = await findUserByEmail(accountsEnv(store), normaliseEmail(args.email || ''));
+      if (!user) throw new Error('No account with that address');
       const allowed = rolesFor(tenantOf(args.tenant)?.id);
       const role = String(args.role || '').trim().toLowerCase() || (allowed.length === 1 ? allowed[0] : '');
       console.log(`${args.email} on ${args.tenant}: would add membership as ${role || '(choose --role: ' + allowed.join(', ') + ')'} (not written; add --apply)`);
       process.exit(0);
     }
     const result = await addMembership(store, args);
-    console.log(`${result.tenant}: membership added as ${result.role}. The account keeps its password, its Google link and its sessions.`);
+    console.log(`${result.tenant}: membership added as ${result.role}${result.mirrored ? ', legacy KV key mirrored' : ''}. The account keeps its password, its Google link and its sessions.`);
+    if (result.mirrorError) console.error(`Warning: the legacy KV mirror did not complete (${result.mirrorError}). The membership exists in D1; do not re-run.`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

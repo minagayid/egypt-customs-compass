@@ -1,14 +1,21 @@
 #!/usr/bin/env node
-// Owner-only provisioning with public registration left unchanged. Use one authorized
-// operator at a time: Cloudflare KV does not provide a conditional create or transactions.
+// Owner-only provisioning. The account is written to D1, which is the store the product reads;
+// the legacy KV keys are written afterwards and only when a namespace is configured.
 // Inject CLOUDFLARE_API_TOKEN and ATLAS_ACCOUNT_PASSWORD from an approved secret store.
-// Account and namespace IDs: CLOUDFLARE_ACCOUNT_ID and ATLAS_ACCOUNTS_NAMESPACE.
+// Account, database and namespace IDs: CLOUDFLARE_ACCOUNT_ID, ATLAS_ACCOUNTS_D1_ID and,
+// optionally for the mirror, ATLAS_ACCOUNTS_NAMESPACE.
 // Example: node scripts/account-create.mjs --email name@example.test --name Reviewer --tenant customs
+// A site with more than one side and no default needs --role: the script will not pick a side for
+// someone, and 'member' is not a role on HomzDoctor or DentaLoop.
 import { pathToFileURL } from 'node:url';
 import {
   emailKey, userKey, memberKey, sha256Hex, hashPassword, ITERATIONS,
   newSalt, normaliseEmail, randomId, validEmail, MIN_PASSWORD, tenantOf,
+  createAccount, findUserByEmail, isEmailTaken, rolesFor, DEFAULT_ROLE,
 } from '../functions/api/auth/_lib.mjs';
+import { storeFromEnv, accountsEnv, cloudflareKV } from './owner-store.mjs';
+
+export { cloudflareKV };
 
 function parse(argv) {
   const args = new Map();
@@ -22,7 +29,7 @@ function parse(argv) {
   argv = rest;
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i], value = argv[i + 1];
-    if (!['--email', '--name', '--org', '--tenant'].includes(flag) || args.has(flag) ||
+    if (!['--email', '--name', '--org', '--tenant', '--role'].includes(flag) || args.has(flag) ||
         typeof value !== 'string' || value.startsWith('--')) throw new Error('Invalid account options');
     args.set(flag, value);
   }
@@ -43,70 +50,60 @@ export async function provisionAccount(store, input, password) {
   if (!passwordless && (typeof password !== 'string' || password.length < MIN_PASSWORD || password.length > 256))
     throw new Error('Password does not meet the account limits');
 
-  const lookup = emailKey(await sha256Hex(email));
-  if (await store.has(lookup))
-    throw new Error('Account already indexed; no changes made');
+  const env = accountsEnv(store);
+  /* The product's own lookup decides whether the address is taken: D1 first, and the legacy KV
+     keys only as the fallback for accounts made before the move. */
+  if (await findUserByEmail(env, email)) throw new Error('Account already indexed; no changes made');
+
+  /* The role comes from the server's own table, the way signup does it: a site with one side never
+     asks, HomzDoctor's unchosen account is a patient, and DentaLoop has no default because a clinic
+     and a lab see different cases. Writing 'member' on a site that has no such role made an account
+     that could sign in and then be refused by every route that asks for a side. */
+  const allowed = rolesFor(tenant);
+  const asked = String(input.role || '').trim().toLowerCase();
+  const role = asked || DEFAULT_ROLE[tenant] || (allowed.length === 1 ? allowed[0] : '');
+  if (!role) throw new Error(`${tenant} has more than one role: ${allowed.join(', ')}; pass --role`);
+  if (!allowed.includes(role)) throw new Error(`${tenant} roles are: ${allowed.join(', ')}`);
 
   const id = randomId(), salt = newSalt(), now = new Date().toISOString();
   const user = passwordless
     ? {id, email, name, org, epoch: 0, created_at: now, verified_at: null}
     : {id, email, name, org, salt, iterations: ITERATIONS,
        hash: await hashPassword(password, salt), epoch: 0, created_at: now, verified_at: null};
-  const membership = {tenant, user_id: id, role: 'member', joined_at: now};
 
-  // Publish the index last so a partial prior write cannot sign anyone in.
-  // No destructive cleanup or blind retries after an incomplete/uncertain write.
   try {
-    await store.put(userKey(id), JSON.stringify(user));
-    await store.put(memberKey(tenant, id), JSON.stringify(membership));
-    await store.put(lookup, id);
-  } catch {
-    throw new Error('Provisioning incomplete or uncertain; verify KV metadata securely before retrying');
+    await createAccount(env, user, tenant, role);
+  } catch (error) {
+    /* A uniqueness failure is the store's answer that the address is taken, which is the same
+       outcome as the lookup above. Anything else: say which half landed instead of guessing. */
+    if (isEmailTaken(error)) throw new Error('Account already indexed; no changes made');
+    const landed = await findUserByEmail(env, email).catch(() => null);
+    if (landed && landed.id === id)
+      throw new Error(`The account row is in D1 but its ${tenant} membership did not land; run scripts/account-add-membership.mjs --apply for that address`);
+    throw new Error('Provisioning did not complete in D1 and nothing was confirmed written');
   }
-  return {id, tenant};
-}
 
-export function cloudflareKV({account, namespace, token, request = fetch}) {
-  if (!/^[\da-f]{32}$/i.test(account) || !/^[\da-f]{32}$/i.test(namespace) || !token)
-    throw new Error('Authorized Cloudflare account ID, bound namespace ID and scoped token required');
-  const root = `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespace}`;
-  async function call(method, url, value) {
-    let res;
+  /* The mirror is optional, comes second, and never decides the outcome: the account is in D1
+     either way, so a failed mirror is reported as a warning on a successful run. Re-running create
+     would be refused, and an exit code that said "failed" would invite exactly that. */
+  let mirrorError = null;
+  if (store.kv) {
     try {
-      res = await request(url, {
-        method, headers: {
-          Authorization: `Bearer ${token}`,
-          ...(method === 'PUT' ? {'content-type': 'text/plain; charset=utf-8'} : {}),
-        },
-        ...(method === 'PUT' ? {body: value} : {}),
-        redirect: 'error', signal: AbortSignal.timeout(10000),
-      });
-    } catch { throw new Error('Cloudflare KV request did not complete'); }
-    if (!res.ok) throw new Error(`Cloudflare KV ${method} failed (${res.status})`);
-    const body = await res.json().catch(() => null);
-    if (body?.success !== true) throw new Error(`Cloudflare KV ${method} not confirmed`);
-    return body;
+      await store.kv.put(userKey(id), JSON.stringify(user));
+      await store.kv.put(memberKey(tenant, id), JSON.stringify({tenant, user_id: id, role, joined_at: now}));
+      await store.kv.put(emailKey(await sha256Hex(email)), id);
+    } catch (error) { mirrorError = error.message; }
   }
-  return {
-    async has(key) {
-      const suffix = `?limit=10&prefix=${encodeURIComponent(key)}`;
-      const page = await call('GET', root + '/keys' + suffix);
-      if (!Array.isArray(page.result)) throw new Error('Cloudflare KV result invalid');
-      if (page.result.some((item) => item?.name === key)) return true;
-      // A partial/truncated listing is not evidence the requested account is absent.
-      if (page.result_info?.cursor) throw new Error('Cloudflare KV lookup incomplete');
-      return false;
-    },
-    put: async (key, value) => { await call('PUT', root + '/values/' + encodeURIComponent(key), value); },
-  };
+  return {id, tenant, role, mirrored: Boolean(store.kv) && !mirrorError, mirrorError};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const result = await provisionAccount(cloudflareKV({account: process.env.CLOUDFLARE_ACCOUNT_ID ?? '',
-      namespace: process.env.ATLAS_ACCOUNTS_NAMESPACE ?? '', token: process.env.CLOUDFLARE_API_TOKEN ?? ''}),
-      parse(process.argv.slice(2)), process.env.ATLAS_ACCOUNT_PASSWORD);
-    console.log(`Provisioning accepted for ${result.tenant}; verify private sign-in after KV propagation.`);
+    const store = storeFromEnv();
+    const result = await provisionAccount(store, parse(process.argv.slice(2)), process.env.ATLAS_ACCOUNT_PASSWORD);
+    console.log(`Account written to D1 with a ${result.tenant} membership as ${result.role}${result.mirrored ? ', legacy KV keys mirrored' : ', no KV mirror configured'}.`);
+    if (result.mirrorError) console.error(`Warning: the legacy KV mirror did not complete (${result.mirrorError}). The account exists in D1; do not re-run create.`);
+    console.log('Verify the sign-in on the site itself before telling anyone the account is ready.');
   } catch (err) {
     console.error(err.message);
     process.exitCode = 1;

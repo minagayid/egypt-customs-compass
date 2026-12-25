@@ -1,25 +1,26 @@
 #!/usr/bin/env node
-// Change one account's role on DentaLoop, for the person who picked the wrong side at signup.
+// Change one account's role on a site, for the person who picked the wrong side at signup.
 //
 // The role is written once, at signup, and is deliberately not a setting the account can
 // change: an account that could switch sides could read the other side's cases by editing one
 // field. So the fix is an owner action, not a recreate. This script changes the membership
-// record and nothing else: the account, its password and its sessions are untouched, and the
-// person does not have to sign up again.
+// record in D1 and nothing else: the account, its password and its sessions are untouched, and
+// the person does not have to sign up again.
 //
 // Dry run (default):
-//   CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_NAMESPACE=... CLOUDFLARE_API_TOKEN=... \
+//   CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_D1_ID=... CLOUDFLARE_API_TOKEN=... \
 //     node scripts/account-set-role.mjs --email someone@example.com --role lab
 // Apply: add --apply
 //
 // The tenant is dentaloop by default; pass --tenant to change another site's membership role,
 // though only DentaLoop has more than one.
 
-import { createHash } from 'node:crypto';
-
-import { rolesFor } from '../functions/api/auth/_lib.mjs';
-
-const TENANTS = ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'];
+import { pathToFileURL } from 'node:url';
+import {
+  memberKey, normaliseEmail, rolesFor, statusFor, tenantOf, validEmail,
+  findUserByEmail, getSiteRole, getAccountsDb,
+} from '../functions/api/auth/_lib.mjs';
+import { storeFromEnv, accountsEnv } from './owner-store.mjs';
 
 function parse(argv) {
   const out = {};
@@ -35,62 +36,58 @@ function parse(argv) {
   return out;
 }
 
-function config() {
-  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID || '');
-  const namespace = String(process.env.ATLAS_ACCOUNTS_NAMESPACE || '');
-  const token = String(process.env.CLOUDFLARE_API_TOKEN || '');
-  if (!/^[\da-f]{32}$/i.test(account) || !/^[\da-f]{32}$/i.test(namespace) || !token) {
-    throw new Error('CLOUDFLARE_ACCOUNT_ID, ATLAS_ACCOUNTS_NAMESPACE and CLOUDFLARE_API_TOKEN are required');
-  }
-  return { root: `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespace}`, token };
-}
-
-async function kvCall(kv, method, path, value) {
-  const res = await fetch(kv.root + path, {
-    method,
-    headers: { Authorization: `Bearer ${kv.token}`, ...(method === 'PUT' ? { 'content-type': 'text/plain; charset=utf-8' } : {}) },
-    ...(method === 'PUT' ? { body: value } : {}),
-    redirect: 'error',
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!res.ok) throw new Error(`KV ${method} ${path} failed (${res.status})`);
-  return method === 'PUT' ? null : res.text();
-}
-
-const sha256Hex = (text) => createHash('sha256').update(String(text)).digest('hex');
-
-try {
-  const args = parse(process.argv.slice(2));
-  const email = String(args.email || '').trim().toLowerCase();
-  const tenant = String(args.tenant || 'dentaloop');
-  const role = String(args.role || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('--email must be a real address');
-  if (!TENANTS.includes(tenant)) throw new Error('Unknown tenant ' + tenant);
+/* The change, so it can be driven without the network. `apply: false` reads and reports only. */
+export async function changeRole(store, input, {apply = false} = {}) {
+  const email = normaliseEmail(input.email);
+  const tenant = String(input.tenant || 'dentaloop');
+  const role = String(input.role || '').trim().toLowerCase();
+  if (!validEmail(email)) throw new Error('--email must be a real address');
+  if (!tenantOf(tenant)) throw new Error('Unknown tenant ' + tenant);
   /* The roles come from the server's own table, not a copy: this script carried
-     { dentaloop: ['clinic', 'lab'] } and so refused `--role reviewer`, which the
-     server has allowed for homzdoctor since the reviewer path was built. A setup
-     step that cannot perform the setup is worse than none, because the failure
-     reads as the role not existing (register #18). */
+     { dentaloop: ['clinic', 'lab'] } and so refused `--role reviewer`, which the server has
+     allowed for homzdoctor since the reviewer path was built. A setup step that cannot perform
+     the setup is worse than none, because the failure reads as the role not existing. */
   const allowed = rolesFor(tenant);
   if (!allowed.includes(role)) throw new Error(`${tenant} roles are: ${allowed.join(', ')}`);
 
-  const kv = config();
-  const id = await kvCall(kv, 'GET', '/values/' + encodeURIComponent('email:' + sha256Hex(email)));
-  if (!id) throw new Error('No account with that address');
-  const key = 'member:' + tenant + ':' + id;
-  const raw = await kvCall(kv, 'GET', '/values/' + encodeURIComponent(key));
-  if (!raw) throw new Error('That account is not a member of ' + tenant);
+  const env = accountsEnv(store);
+  const user = await findUserByEmail(env, email);
+  if (!user) throw new Error('No account with that address');
+  const current = await getSiteRole(env, tenant, user.id);
+  if (!current) throw new Error('That account is not a member of ' + tenant);
+  if (current.role === role) return {id: user.id, tenant, from: current.role, to: role, changed: false};
 
-  const membership = JSON.parse(raw);
-  if (membership.role === role) {
-    console.log(`Already ${role} on ${tenant}. Nothing to do.`);
-    process.exit(0);
+  let mirrorError = null;
+  if (apply) {
+    await getAccountsDb(env).prepare(
+      'UPDATE site_roles SET role = ?, status = ? WHERE tenant = ? AND user_id = ?'
+    ).bind(role, statusFor(role), tenant, user.id).run();
+    /* Read back through the same path the product uses: a write that returned success and left
+       the old role in place would otherwise be reported as done. */
+    const after = await getSiteRole(env, tenant, user.id);
+    if (!after || after.role !== role)
+      throw new Error(`The role did not change: ${tenant} still reads ${after ? after.role : 'no membership'}`);
+    if (store.kv) {
+      try { await store.kv.put(memberKey(tenant, user.id), JSON.stringify({...after})); }
+      catch (error) { mirrorError = error.message; }
+    }
   }
-  const next = { ...membership, role, role_changed_at: new Date().toISOString() };
-  if (args.apply) await kvCall(kv, 'PUT', '/values/' + encodeURIComponent(key), JSON.stringify(next));
-  console.log(`${email} on ${tenant}: ${membership.role || 'member'} -> ${role}${args.apply ? '' : ' (not written; add --apply)'}`);
-  if (args.apply) console.log('Done. The account keeps its password and its sessions; the new role applies on the next request.');
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+  return {id: user.id, tenant, from: current.role, to: role, changed: apply, mirrorError};
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const args = parse(process.argv.slice(2));
+    const result = await changeRole(storeFromEnv(), args, {apply: Boolean(args.apply)});
+    if (!result.changed && result.from === result.to) {
+      console.log(`Already ${result.to} on ${result.tenant}. Nothing to do.`);
+    } else {
+      console.log(`${args.email} on ${result.tenant}: ${result.from || 'member'} -> ${result.to}${args.apply ? '' : ' (not written; add --apply)'}`);
+      if (args.apply) console.log('Done. The account keeps its password and its sessions; the new role applies on the next request.');
+      if (result.mirrorError) console.error(`Warning: the legacy KV mirror did not complete (${result.mirrorError}). The role is written in D1; do not re-run.`);
+    }
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

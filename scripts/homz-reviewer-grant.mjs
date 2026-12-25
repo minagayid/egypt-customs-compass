@@ -16,7 +16,7 @@
 // Both are read-only against the store. Nothing here writes a secret or redeploys: the value is
 // pasted into HOMZ_CLINIC_GRANTS and deployed by whoever owns the deployment.
 //
-//   CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_NAMESPACE=... CLOUDFLARE_API_TOKEN=... \
+//   CLOUDFLARE_ACCOUNT_ID=... ATLAS_ACCOUNTS_D1_ID=... CLOUDFLARE_API_TOKEN=... \
 //     node scripts/homz-reviewer-grant.mjs derive --email him@example.com \
 //       --cases <case-id>,<case-id> [--current current-grants.json] [--tenant tenant-a]
 //
@@ -29,6 +29,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { clinicGrants } from '../functions/api/homz/clinic/_access.mjs';
+import { findUserByEmail, getSiteRole } from '../functions/api/auth/_lib.mjs';
+import { storeFromEnv, accountsEnv } from './owner-store.mjs';
 
 const sha256Hex = (text) => createHash('sha256').update(String(text)).digest('hex');
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}$/;
@@ -97,37 +99,18 @@ export function checkPair({ email, accountId, value }) {
   return { ok: true, code: 'match', clinicianId: grant.clinicianId, tenant: grant.tenant, cases: [...grant.ids] };
 }
 
-function config() {
-  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID || '');
-  const namespace = String(process.env.ATLAS_ACCOUNTS_NAMESPACE || '');
-  const token = String(process.env.CLOUDFLARE_API_TOKEN || '');
-  if (!/^[\da-f]{32}$/i.test(account) || !/^[\da-f]{32}$/i.test(namespace) || !token) {
-    throw new Error('CLOUDFLARE_ACCOUNT_ID, ATLAS_ACCOUNTS_NAMESPACE and CLOUDFLARE_API_TOKEN are required');
-  }
-  return { root: `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespace}`, token };
+/* The account id, from the address, through the product's own lookup: D1 first, the legacy KV
+   keys only as the fallback for accounts made before the move. This is the only source of the
+   id - a typed id is what this script exists to avoid. */
+export async function accountIdFor(store, email) {
+  const user = await findUserByEmail(accountsEnv(store), email);
+  if (!user) throw new Error('No account with that address. Create the account first.');
+  return String(user.id).trim();
 }
 
-async function readValue(kv, key) {
-  const res = await fetch(kv.root + '/values/' + encodeURIComponent(key), {
-    headers: { Authorization: `Bearer ${kv.token}` }, redirect: 'error', signal: AbortSignal.timeout(10000),
-  });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`KV read ${key} failed (${res.status})`);
-  return res.text();
-}
-
-/* The account id, from the address. This is the only source of it: a typed id is what this
-   script exists to avoid. */
-export async function accountIdFor(kv, email) {
-  const id = await readValue(kv, 'email:' + sha256Hex(email));
-  if (!id) throw new Error('No account with that address. Create the account first.');
-  return String(id).trim();
-}
-
-export async function roleFor(kv, tenant, id) {
-  const raw = await readValue(kv, 'member:' + tenant + ':' + id);
-  if (!raw) return null;
-  try { return JSON.parse(raw).role || 'member'; } catch { return null; }
+export async function roleFor(store, tenant, id) {
+  const membership = await getSiteRole(accountsEnv(store), tenant, id);
+  return membership ? membership.role || 'member' : null;
 }
 
 function readFileOrStdin(path) {
@@ -137,15 +120,15 @@ function readFileOrStdin(path) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const kv = config();
-  const accountId = await accountIdFor(kv, args.email);
+  const store = storeFromEnv();
+  const accountId = await accountIdFor(store, args.email);
 
   if (args.mode === 'derive') {
     const cases = caseIds(args.cases);
     const entry = grantEntry({ email: args.email, accountId, tenant: args.tenant, cases });
     const current = args.current ? JSON.parse(readFileOrStdin(args.current)) : null;
     const value = mergeGrant(current, entry);
-    const role = await roleFor(kv, 'homzdoctor', accountId);
+    const role = await roleFor(store, 'homzdoctor', accountId);
     console.log('account id: ' + accountId);
     console.log('membership role on homzdoctor: ' + (role || 'not a member'));
     if (role !== 'reviewer') console.log('not the reviewer role yet: run scripts/account-set-role.mjs --role reviewer --apply');
