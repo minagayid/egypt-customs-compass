@@ -52,3 +52,21 @@ test('the disclosure sentences exist in every locale', () => {
     assert.ok(!/^\{n\} (characters|caractères|caracteres|Zeichen|символов|अक्षर|个字符)/.test(table.seqKindInvalid), `${locale} still opens with a plural`);
   }
 });
+
+/* Arabic agrees the noun with the number: three to ten take a plural, eleven and
+   up a singular accusative. A count can be either, so these labels state the count
+   instead of agreeing with it - the same shape as the twelve-base sentence. A
+   label that puts a number straight in front of an agreeing noun fails here. */
+test('the Arabic counts do not agree with a number that varies', () => {
+  const table = copy.ar;
+  const agreeing = /\{n\}\s+\S*ً/;
+  for (const key of ['seqKindProtein', 'seqKindDna', 'seqKindRna', 'seqOrfLine']) {
+    assert.ok(!agreeing.test(table[key]), `${key} still agrees: ${table[key]}`);
+    assert.match(table[key], /\{n\}/, `${key} lost its count`);
+  }
+  assert.ok(!/^\{n\}/.test(table.seqMoreHits), 'seqMoreHits still opens with the number');
+  assert.match(table.seqMoreHits, /\{n\}/);
+  for (const key of ['seqKindProtein', 'seqKindDna', 'seqKindRna']) {
+    assert.match(table[key], /عدد/, `${key} does not name the count neutrally`);
+  }
+});
