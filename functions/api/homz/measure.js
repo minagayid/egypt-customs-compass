@@ -14,7 +14,12 @@
 //     two. No case is stored, and nothing on the served page reads this route.
 import { json, getKV } from './_lib.mjs';
 import { screen } from './redflags.mjs';
-import { askJson, workersAiReady } from './model.mjs';
+import { askJson } from './model.mjs';
+import { ladderFor, RUNGS } from './ladder.mjs';
+
+function safeKv(env) {
+  try { return getKV(env); } catch { return null; }
+}
 import { SYSTEM, languageRule } from './assess.js';
 import { MEASURE_SENTENCES } from './measure-fixtures.mjs';
 
@@ -25,12 +30,11 @@ function counterKey(now = new Date()) {
   return 'measure_calls:' + now.toISOString().slice(0, 10);
 }
 
-/** Free Workers AI only: the model call sees the binding and nothing else, so no provider key can
- *  be spent by a measurement. Built as its own object rather than a copy of env, because a copy of
- *  a binding object is not a binding. */
-function freeOnly(env) {
-  return { AI: env && env.AI, AI_GATEWAY_ID: env && env.AI_GATEWAY_ID };
-}
+/* The measurement asks the ladder for its measurement slice, not for the whole deployment. The
+   slice is what protects a visitor's model call from a measurement: 20% of the Workers AI rung and
+   40% of the keyed rungs, with the rest kept for the demo. Stripping the keys here instead would
+   have meant a measurement could not run at all on a day the shared binding is spent, which is the
+   day the ladder exists for. */
 
 export async function onRequestPost({ request, env }) {
   let body;
@@ -38,7 +42,8 @@ export async function onRequestPost({ request, env }) {
   const text = String((body && body.text) || '').trim();
   const known = MEASURE_SENTENCES.find((row) => row.text === text);
   if (!known) return json({ error: 'not_a_fixture_sentence' }, 403);
-  if (!workersAiReady(env)) return json({ error: 'no_free_model_binding' }, 503);
+  const ladder = await ladderFor(env, safeKv(env), 'measurement');
+  if (!ladder.length) return json({ error: 'no_free_rung_left', rungs: RUNGS.map((r) => r.name) }, 503);
 
   let used = 0;
   try {
@@ -57,7 +62,7 @@ export async function onRequestPost({ request, env }) {
     },
   ];
   try {
-    const answer = await askJson(freeOnly(env), messages, { max_tokens: 900, purpose: 'measurement' });
+    const answer = await askJson(env, messages, { max_tokens: 900, purpose: 'measurement' });
     const level = answer && answer.data && ['emergency', 'urgent', 'routine'].includes(answer.data.severity_class)
       ? answer.data.severity_class : null;
     return json({
