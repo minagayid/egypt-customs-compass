@@ -154,7 +154,8 @@ test('G-01.13 the wiring clears the previous result before it reads a new file',
   await input.fire();
   assert.equal(cleared, 1);
   assert.equal(loaded.format, 'fasta');
-  assert.match(messages.join(' '), /bases from p53\.fasta/i);
+  assert.match(messages.join(' '), /characters from p53\.fasta/i);
+  assert.match(messages.join(' '), /\b60\b/, 'the message counts what was read, not the number of records');
 });
 
 test('G-01.14 a refused file clears the result and says why', async () => {
