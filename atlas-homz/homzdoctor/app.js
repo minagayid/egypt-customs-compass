@@ -591,6 +591,19 @@ function floorNote(emergency) {
 function renderFlag(data) {
   const box = $('hd-flag');
   if (!box) return;
+  /* A sentence the list cannot read has no level at all. This used to fall through to the urgent
+     banner - null is not "routine" - so a French sentence showed "This may need care today" with an
+     empty line under it, which is the same false claim in a louder voice. It says what happened
+     instead, and says nothing about urgency. */
+  if (data && data.screened === false) {
+    box.innerHTML = `<div class="hd-emergency" data-level="unscreened">
+  <p class="hd-emergency-head">${esc(t('triageNotScreened'))}</p>
+  <p class="sub">${esc(ar
+    ? 'الكلام ده مش بالعربي ولا بالإنجليزي، فالقايمة الثابتة مش قادرة تقراه. لو قلقان، روح اطمن.'
+    : 'This is not in English or Arabic, so the fixed list cannot read it. If you are worried, seek care anyway.')}</p>
+</div>`;
+    return;
+  }
   if (!data || data.level === 'routine') { box.innerHTML = ''; return; }
   const emergency = data.level === 'emergency';
   box.innerHTML = `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
