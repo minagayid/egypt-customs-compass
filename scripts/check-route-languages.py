@@ -31,6 +31,14 @@ EXEMPT = {
     'customs/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'genopedia/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'homzdoctor/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
+    # The account surface, not content: a person's own case list plus two sentences that carry a
+    # promise - that nobody else sees the list, and how long a case is kept. A privacy promise in a
+    # language nobody checked is worse than an English one a reader can see is English, which is the
+    # same argument the credential screens are exempt under. Named one by one, not by prefix: a page
+    # added here later must not inherit the exception by accident. When real translations exist they
+    # become pages and these two lines go.
+    'homzdoctor/me/': 'account surface: English and Arabic by decision, same reason as the credential screens',
+    'homzdoctor/review/': 'account surface: English and Arabic by decision, same reason as the credential screens',
     'innovator/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     'procad/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     # A status report, not a tool: it states what runs on real input and what is a
