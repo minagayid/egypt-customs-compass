@@ -17,6 +17,12 @@ It fails closed on purpose:
   * a Patch-Base that does not resolve is a base nobody can read - fail.
   * a file that does not exist at the base but is edited by the commit - fail.
 
+What to put in Patch-Base, learned the hard way on 25 December: a commit that is already on main,
+never one of your own from the same batch. A rebase renames your own commits, so a base that points
+at one of them stops resolving the moment the batch is rebased onto a moved main - the guard then
+fails on a correct patch, which is the guard working and the trailer being wrong. The patch's own
+stated base is the right answer: the commit it was cut from, which does not move.
+
     python3 scripts/check-patch-history.py --range <from>..<to>
 """
 import argparse
