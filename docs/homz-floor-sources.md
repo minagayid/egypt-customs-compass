@@ -260,6 +260,32 @@ pain alone is not a cord problem. With those in, both unseen sets return 20 of 2
 means nothing for either of them, because both have now been seen. The numbers that mean something
 are 6/20 and 8/20, measured before any rule was written to meet them.
 
+### Two matcher gaps found in Arabic, and what they cost
+
+While adding the fourth set's rules, the table's own invariant tests caught two Arabic phrase shapes
+that the matcher cannot handle, and both are recorded here rather than worked around silently:
+
+- **A phrase opening with the imperfect verb «بيوقف» fires from inside a denial.** «مفيش بيوقف نفسه»
+  and «مفيش بيوقف النفس» both reached the apnoea rule. The phrase starts on the verb, and the denial
+  scope does not reach it, which is the same class of defect as the past-tense verb fixed earlier for
+  «رجعت دم» but a different verb form. The phrases were removed, so the Arabic apnoea presentation is
+  not covered, and the fourth set's Arabic case for it is recorded as a miss.
+- **«بيقول كلمتين» does not match its own sentence at all**, glued or plain. That is a matching gap
+  rather than a denial gap, and it means the Arabic "only a few words" half of the drowsy rule is
+  carried by «كلمتين وبس» alone.
+
+Until both are fixed in the matcher, an Arabic screen that comes back quiet should not be trusted
+more than a screen that comes back quiet in English, and that sentence belongs next to any number
+quoted for Arabic coverage.
+
+### Is this coverage or fitting? The honest count
+
+The table held 33 rules when this lane started. It holds 72 now, 47 emergency and 25 urgent, and 39
+of them were added today to make four unseen sets green. Rules that a person could have written from
+reading the same pages would be a handful; thirty-nine is the shape of fitting, whatever each rule's
+source. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
+of the floor's quality, and the pre-fix numbers (6, 8, 6, 6) remain the honest measurements.
+
 ### What kind of miss the unseen sets had, and the floor after the missing rules
 
 Every miss in the four unseen sets was classified by whether a rule existed and the wording did not
