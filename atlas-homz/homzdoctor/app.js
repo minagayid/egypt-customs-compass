@@ -11,6 +11,7 @@ import { caveat, screen, triageLine } from './redflags.mjs';
 // sentence, so they are read as the person types, with no request. It is the same
 // file the server runs; a test fails if the two copies differ.
 import { readStory } from './story-parse.mjs';
+import { readCaseResponse, readAssessmentResponse } from './response.mjs';
 import {
   CASES_KEY, CURRENT_KEY, DRAFT_KEY, MAX_CASES, addCase, bootPlan, casesPanelState, clearLocalState, deleteDecision,
   draftOffer, findCase, makeEntry, removeCase, rowFor, updateStatus,
@@ -889,9 +890,12 @@ async function refresh(quiet) {
       failure.response = response;
       throw failure;
     }
-    const changed = !state.record || state.record.status !== data.case.status || state.record.updated_at !== data.case.updated_at;
-    showCase(data.case);
-    saveCases(updateStatus(loadCases(), data.case.id, data.case.status));
+    // Read before touched: a poll that comes back without a case must not reach showCase().
+    const read = readCaseResponse(data, lang);
+    if (!read.ok) return;
+    const changed = !state.record || state.record.status !== read.case.status || state.record.updated_at !== read.case.updated_at;
+    showCase(read.case);
+    saveCases(updateStatus(loadCases(), read.case.id, read.case.status));
     if (!quiet) say('');
     else if (changed) say(lang === 'ar' ? 'في جديد في الحالة.' : 'The case has an update.');
   } catch (error) {
@@ -1015,7 +1019,9 @@ async function runAssess(force) {
     }), ASSESS_TIMEOUT_MS, 'assess');
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { say(data.message || t('assessmentFailed'), true); return; }
-    if (data.case) showCase(data.case);
+    const read = readAssessmentResponse(data, lang);
+    if (!read.ok) { say(read.message, true); return; }
+    if (read.case) showCase(read.case);
     say('');
   } catch (error) {
     say(error instanceof WaitTimeout ? t('assessmentTimedOut') : t('assessmentFailed'), true);
@@ -1038,7 +1044,9 @@ async function sendResults() {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { say(data.message || t('assessmentFailed'), true); return; }
-    if (data.case) showCase(data.case);
+    const read = readAssessmentResponse(data, lang);
+    if (!read.ok) { say(read.message, true); return; }
+    if (read.case) showCase(read.case);
     say('');
   } catch {
     say(t('assessmentFailed'), true);
@@ -1158,39 +1166,45 @@ $('hd-form').addEventListener('submit', async (event) => {
     }), CREATE_TIMEOUT_MS, 'create');
     const data = await withTimeout(response.json(), 8000, 'create-body').catch(() => ({}));
     if (!response.ok) throw new Error(data.message || 'failed');
+    // The response is read before any field of it is touched: a body without a case used to reach
+    // showCase() and surface as a raw TypeError in the error line.
+    const read = readCaseResponse(data, lang);
+    if (!read.ok) { say(read.message, true); return; }
     // A demonstration deployment computes the case and keeps nothing. There is no id
     // and no token to remember, no case to poll and nothing to delete, so the page must
     // not pretend otherwise: it shows the case, says what it is, and leaves the device
     // as clean as it found it.
-    if (data.demo) {
+    if (read.demo) {
       state.id = state.token = null;
       state.record = null;
       clearDraft();
-      showCase(data.case);
-      say(data.notice || t('demoNotice'), false);
+      showCase(read.case);
+      say(read.notice || t('demoNotice'), false);
       return;
     }
     if (!editing) {
       state.id = data.id;
       state.token = data.token;
       localStorage.setItem(KEY, JSON.stringify({ id: data.id, token: data.token }));
-      remember(data.case, data.token);
+      remember(read.case, data.token);
     }
     clearDraft();
-    const medsIncomplete = Boolean(data.case && data.case.medicines && data.case.medicines.timed_out);
+    const medsIncomplete = Boolean(read.case.medicines && read.case.medicines.timed_out);
     say(medsIncomplete ? medicinesIncompleteMessage(lang) : '', medsIncomplete);
     // The case is shown first, whatever the medicine check is doing.
-    showCase(data.case);
+    showCase(read.case);
     // A pending medicine check must never throw. The check itself is off until the
     // over-the-counter decision is made, so this asks for it only if it exists: an
     // absent function used to surface to the patient as "checkMedicines is not
     // defined" in the error line, and the case's medicine block stayed unresolved.
     // Nothing here names a medicine or a dose; the pending line says the check did
     // not complete and that a pharmacist or the prescriber should look at interactions.
-    if (data.case && data.case.medicines && data.case.medicines.pending && typeof checkMedicines === 'function') checkMedicines();
+    if (read.case.medicines && read.case.medicines.pending && typeof checkMedicines === 'function') checkMedicines();
   } catch (error) {
     if (error instanceof WaitTimeout) say(createTimedOutMessage(lang), true);
-    else say(error.message || (lang === 'ar' ? 'مش اتبعتت. جرّب تاني.' : 'That did not send. Try again.'), true);
+    // Only a message this code wrote may be shown. A TypeError's own text is the runtime talking to
+    // a patient, which is the defect this guards: the fallback is the page's sentence, not the error's.
+    else say((error && error.userMessage && error.message) || (lang === 'ar' ? 'مش اتبعتت. جرّب تاني.' : 'That did not send. Try again.'), true);
   } finally {
     button.disabled = false;
   }
