@@ -35,6 +35,16 @@ test('the tab row wraps instead of clipping its second tab', () => {
   assert.doesNotMatch(button, /white-space:\s*nowrap/, 'a tab is still forced onto one line');
 });
 
+test('a select cannot keep the card wider than the phone', () => {
+  /* Measured on the served build at 360: the two sites with a select (HomzDoctor and DentaLoop)
+     overflowed to 382 while the four without one fitted at 345. A select takes its widest option
+     as its minimum width. */
+  const rule = CSS.slice(CSS.indexOf('.acc-card .field select{'));
+  const body = rule.slice(0, rule.indexOf('}'));
+  assert.match(body, /max-width:\s*100%/, 'a select can still be wider than its card');
+  assert.match(body, /min-width:\s*0/, 'a select still takes its widest option as a minimum width');
+});
+
 test('Google\'s button is drawn to the room it has, not to a fixed width', () => {
   const calls = [...JS.matchAll(/renderButton\(([^)]*)\)/g)].map((m) => m[0]);
   assert.ok(calls.length >= 2, 'the page no longer draws a Google button');

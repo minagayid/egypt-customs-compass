@@ -13,6 +13,10 @@
 .acc-card .field{margin-bottom:14px}
 .acc-card .field label{display:block;font:600 13px/1.3 var(--sans);color:var(--ink-2);margin-bottom:6px}
 .acc-card .field input{width:100%;padding:12px 13px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 16px/1.2 var(--sans)}
+/* A select is as wide as its widest option unless it is told otherwise, and its minimum width is
+   that option's. The two sites that ask which side the account is for kept the card at 382px on a
+   360px phone - measured in the browser - while the four without a select fitted. */
+.acc-card .field select{width:100%;max-width:100%;min-width:0}
 .acc-card .field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
 .acc-card .btn{width:100%;margin-top:4px}
 .acc-alert{margin:0 0 12px;padding:10px 12px;border-radius:var(--r);background:var(--gold-soft);color:var(--ink);border:1px solid var(--line-2);font:400 14px/1.45 var(--sans)}
