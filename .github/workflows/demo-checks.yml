@@ -239,10 +239,10 @@ jobs:
             ahead)
               echo "Publishing $TESTED; it is ahead of the commit the site serves ($served)" ;;
             behind)
-              echo "::error::The site already serves $served, which is newer than $TESTED. Publishing $TESTED would move production backwards. Nothing was deployed; the newer commit's own run publishes it."
+              echo "::error::The site serves $served, which is newer than $TESTED. Publishing $TESTED would move production backwards, from the newer commit $served to the older commit $TESTED. Nothing was deployed; the run for $served publishes it."
               exit 1 ;;
             *)
-              echo "::error::GitHub reports $TESTED and the served commit $served as '$status', so publishing would not be a forward move. Nothing was deployed."
+              echo "::error::The site serves $served and this run tested $TESTED; GitHub reports them as '$status', so neither is newer than the other and publishing would not be a forward move. Nothing was deployed. A person has to decide which of the two belongs in production."
               exit 1 ;;
           esac
       - name: Deploy the built bundle to Pages
@@ -263,8 +263,6 @@ jobs:
       - name: Verify production serves the build it just published
         if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
-          ACCOUNT: ${{ secrets.ATLAS_ACCOUNT_ID }}
           PROJECT: ${{ github.event.inputs.project }}
         run: |
           # The deploy step above reports that wrangler accepted an upload. That is not the same
@@ -274,14 +272,15 @@ jobs:
           # against the version.json of the zip that was deployed, and refuses to call the run a
           # success when they disagree.
           target="${PROJECT:-atlasworkbench}"
+          # Read only, and it stays that way: exit 0 when the edge serves the four fields of the
+          # zip that was deployed, exit 1 when it serves something else, exit 2 when its identity
+          # cannot be read at all. Nothing here writes. Moving production is a person's decision,
+          # made in the "Recover production to a named deployment" dispatch, because a job that
+          # repairs on a bad read turns "I cannot tell" into "roll it back".
           python3 scripts/verify-served-revision.py \
             --base "https://${target}.pages.dev" \
             --expected dist/version.json \
-            --wait 120 \
-            --repair \
-            --account "$ACCOUNT" \
-            --project "$target" \
-            --token "$CLOUDFLARE_API_TOKEN"
+            --wait 120
       - name: Check the edge is serving this build
         if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
         run: |

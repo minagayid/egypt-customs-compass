@@ -92,3 +92,45 @@ and this pipeline always deploys that way. `ad_hoc` does not mean "not CI". `dep
 Open and not closable on tests alone: ProCAD P-10 (needs the four fixtures driven through the
 deployed inspector), and the French not-screened walk, which passed on 2366361 and must be re-walked
 on whatever is actually served.
+
+## The publish job cannot move production, and recovery is a dispatch
+
+Written 25 December after the audit, because the first version of this was wrong in a way that
+would have been invisible until it fired.
+
+The publish job used to run `scripts/verify-served-revision.py --repair` on every push to main.
+On a mismatch it walked back through older production deployments and re-pointed production at
+the first one whose commit matched its own label. Four things were wrong with that:
+
+- `served_version()` returns an error marker when the read fails, and `same()` treats a missing
+  field as a difference, so a 403, a timeout, invalid JSON or a partial identity arrived at the
+  repair path looking exactly like a mismatch. A read the job could not make became a write.
+- It chose its own target. "The newest older deployment" is a policy nobody agreed to.
+- It compared the commit only, so a bundle built from another tree and labelled with the right
+  commit would have passed the rollback check - the same failure the four-field identity exists
+  to catch.
+- Each attempt in the walk was a fresh rollback, so an unknown state could produce several
+  writes.
+
+It is gone. Two things replaced it, and they are kept apart on purpose:
+
+- `scripts/verify-served-revision.py` is read only. It exits 0 when the edge serves the four
+  fields of the zip that was deployed, 1 when it serves a readable identity that differs, and 2
+  when the identity cannot be read at all. It writes nothing in any of those cases, and it has no
+  flag that could make it write.
+- `scripts/recover-production.py` moves production, and only from the `Recover production to a
+  named deployment` dispatch (`.github/workflows/recover-production.yml`). The dispatch requires
+  one deployment id and the four hashes that must be serving afterwards; there is no default
+  target and no "newest older" policy. It reads production first and stops without writing if
+  that read is unreadable, because a rollback on top of an unknown state is how you get two. It
+  performs at most one rollback, then reads all four fields back and fails loudly when any of
+  them differs. No second attempt.
+
+`tests/publish-recovery-readonly.test.mjs` holds the acceptance cases: 403, timeout, invalid
+JSON, partial identity, and same-commit-different-bundle each assert that the stub recorded no
+write at all - the assertion is on calls made, not on whether an exception was raised - and the
+recovery path asserts exactly one POST, to the deployment that was named.
+
+The backwards guard stays a refusal. When a run's commit is not ahead of what the site serves it
+fails before deploying and prints both commits and which is newer, so the next person does not
+have to work out what happened from a run log.
