@@ -48,12 +48,15 @@ const KNOWN_MISSES = {
   //   ar-dental-bleeding      <- «النزيف مش واقف» into dental-bleeding (SDCEP Emergency)
   //   ar-dental-avulsion      <- «اتخلع وهو بيلعب» into dental-avulsion (SDCEP Emergency)
   //   ar-breathless-mild      <- «بتنهج» into breathless (NHS shortness of breath)
-  // What is left misses for phrase coverage, not for rule level: the rule exists, the words people used
-  // are not in its list. Each is a candidate for the next batch.
-  'en-anaphylaxis': 'anaphylaxis phrases do not carry "my throat feels tight" with lips swelling',
-  'en-suicidal': 'suicide-risk phrases do not carry "ending my life" or "a plan"',
-  'en-dental-airway': 'the airway rule needs a listed swelling phrase; "hard to swallow" fires dysphagia at urgent instead',
-  'en-dental-avulsion': 'avulsion phrases do not carry "knocked out playing football"',
+  // Removed on 25 December in the English phrase-coverage batch, each attributed to the phrase that
+  // fixed it. Both languages now answer every case in the set at its sourced level.
+  //   en-anaphylaxis     <- «my throat feels tight» and lips-and-tongue swelling into anaphylaxis (NHS)
+  //   en-suicidal        <- «ending my life» and «a plan to end my life» into suicide-risk (NHS)
+  //   en-dental-airway   <- «hard to swallow» into dental-airway's second group, and «my jaw and neck
+  //                         are swollen» into its first (SDCEP Emergency)
+  //   en-dental-avulsion <- «knocked out playing football» into dental-avulsion (SDCEP Emergency)
+  // Nothing is left. A new miss fails this test, and the empty object is the record that the set is
+  // answered at the level each case's source gives it, not that the table is finished.
 };
 
 function audit() {

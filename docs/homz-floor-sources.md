@@ -169,6 +169,18 @@ the test corpus changed level.
 | `dental-avulsion` | «سنا اتخلع», «السن الأمامي اتخلع», «اتخلع وهو بيلعب», «اتخلع وهو بيلعب كورة» | SDCEP Emergency |
 | `breathless` | «بتنهج», «بتنهج شوية», «بنهج شوية» | NHS shortness of breath |
 
+Four English cases were missed the same way, and were added in the same batch:
+
+| rule | phrases added | source |
+| --- | --- | --- |
+| `anaphylaxis` | "my throat feels tight", "lips and tongue are swelling" | NHS anaphylaxis |
+| `suicide-risk` | "ending my life", "a plan to end my life" | NHS urgent mental health |
+| `dental-airway` | "hard to swallow", "my jaw and neck are swollen" | SDCEP Emergency |
+| `dental-avulsion` | "knocked out playing football" | SDCEP Emergency |
+
+With those, all 46 cases answer at the level their own source gives them: en 23/0/0, ar 23/0/0,
+all 46/0/0, with nothing over-triaged.
+
 One limitation found while doing it, and it is the engine's, not the table's: a phrase that opens
 with a past-tense verb could not be denied. «رجعت دم» fired from inside «مفيش رجعت دم», so the
 vomiting-blood phrase is written on «دم مرتين» instead. The same applies to any future phrase
