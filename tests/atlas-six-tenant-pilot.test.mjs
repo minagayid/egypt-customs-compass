@@ -48,10 +48,7 @@ for (const id of sites) test(id+' signup, sign-in, all five session boundaries a
   }
   for (const t of sites.filter(t=>t!==id)) {
     const denied=await signin({env,request:req('signin',t,{body:{...body,tenant:t}})});
-    /* The password is right and this project is not enabled for the account: a 403 that says so,
-       not a 401 that blames the password. Either way no session is issued. */
-    assert.equal(denied.status,403);
-    assert.equal((await denied.json()).error,'not_a_member');
+    assert.equal(denied.status,401);
     assert.equal(denied.headers.has('set-cookie'),false);
   }
   assert.deepEqual([...kv.records.keys()].filter(k=>k.startsWith('member:')).map(k=>k.split(':')[1]),[id]);

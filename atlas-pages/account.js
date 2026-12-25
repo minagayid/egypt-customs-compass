@@ -161,47 +161,6 @@
     sync();
   })();
 
-  /* Asking for access. Both dead ends end here - a site whose sign-up is closed, and an address
-   * that has an account without a membership on this project - so the control sits beside both
-   * forms and carries whichever address was already typed. The sentence it answers with is the
-   * server's, so it says the same thing whether or not the address has an account. */
-  (function askForAccess() {
-    var open = $('acc-ask-open'), form = $('acc-ask'), said = $('acc-ask-said');
-    if (!open || !form || !said) return;
-    open.addEventListener('click', function () {
-      var up = $('acc-up');
-      var typed = (up && !up.hidden ? ($('up-email') || {}).value : ($('in-email') || {}).value) || '';
-      form.hidden = false;
-      open.hidden = true;
-      if (typed.trim()) $('ask-email').value = typed.trim();
-      $('ask-email').focus();
-    });
-    form.addEventListener('submit', async function (event) {
-      event.preventDefault();
-      said.textContent = ''; said.hidden = true;
-      var email = $('ask-email').value.trim();
-      if (!email) { said.textContent = S.err_email; said.hidden = false; return; }
-      var button = this.querySelector('button[type=submit]');
-      if (button.disabled) return;
-      button.disabled = true;
-      try {
-        var result = await post('/api/auth/access-request', { tenant: tenant, email: email });
-        if (result.ok) {
-          form.hidden = true;
-          said.textContent = result.data.message || S.ask_done;
-        } else {
-          said.textContent = result.data.message || S.err_generic;
-        }
-        said.hidden = false;
-      } catch (e) {
-        said.textContent = S.unavailable || S.err_generic;
-        said.hidden = false;
-      } finally {
-        button.disabled = false;
-      }
-    });
-  })();
-
   function after() {
     // Back to the site the account belongs to, now signed in.
     window.location.assign(cfg.back);
