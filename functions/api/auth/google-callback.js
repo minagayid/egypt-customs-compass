@@ -75,14 +75,18 @@ export async function onRequestPost({ request, env }) {
        * whichever language this file was written in. */
       return back(request, tenantId, 'google=' + encodeURIComponent(outcome.code), clearIntentCookie());
     }
-    return new Response(null, {
-      status: 303,
-      headers: {
-        location: url.origin + '/' + tenantId + '/account/?google=signedin',
-        'cache-control': 'no-store',
-        'set-cookie': [await issueSession(env, outcome.user, tenantId), clearIntentCookie()],
-      },
+    /* Two cookies on one response, appended as two headers rather than handed over as an array.
+     * An array in a plain headers object can be joined into one Set-Cookie value with a comma
+     * inside it, and a browser drops a cookie it cannot parse - which looks exactly like a
+     * session that was never issued: the person lands on ?google=signedin, signed out. The
+     * connect callback sets one cookie and worked; this one set two and did not. */
+    const headers = new Headers({
+      location: url.origin + '/' + tenantId + '/account/?google=signedin',
+      'cache-control': 'no-store',
     });
+    headers.append('set-cookie', await issueSession(env, outcome.user, tenantId));
+    headers.append('set-cookie', clearIntentCookie());
+    return new Response(null, { status: 303, headers });
   } catch (error) {
     return guard(error);
   }

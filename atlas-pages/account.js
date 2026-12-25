@@ -370,7 +370,9 @@
       init.login_uri = null;
       askIntent(function (ready) {
         if (!ready) { say(S.google_failed ? S.google_failed.replace('{reason}', '') : S.err_generic); return; }
-        init.login_uri = location.origin + '/api/auth/google-callback?tenant=' + encodeURIComponent(tenant);
+        // No query string: Google matches the redirect address as a whole string, so the site
+        // travels in the intent cookie and the address is exactly the registered one.
+        init.login_uri = location.origin + '/api/auth/google-callback';
         g.accounts.id.initialize(init);
         host.innerHTML = '';
         g.accounts.id.renderButton(host, buttonOptions());
@@ -588,7 +590,8 @@
             init.login_uri = null;
             askIntent(function (ready) {
               if (!ready) { ask.textContent = S.err_generic; confirm.hidden = false; yes.hidden = true; return; }
-              init.login_uri = location.origin + '/api/auth/google-link-callback?tenant=' + encodeURIComponent(tenant);
+              // Exactly the registered address, no query string; the intent cookie says the rest.
+              init.login_uri = location.origin + '/api/auth/google-link-callback';
               g.accounts.id.initialize(init);
               connectHost.innerHTML = '';
               g.accounts.id.renderButton(connectHost, {

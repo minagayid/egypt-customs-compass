@@ -171,6 +171,21 @@ test('an intent is one use, so a replayed post has nothing to stand on', async (
   assert.equal(replay.headers.get('set-cookie'), 'atlas_gi=; Path=/api/auth; Max-Age=0; HttpOnly; Secure; SameSite=None');
 });
 
+test('the session and the cleared intent go out as two Set-Cookie headers, not one joined value', async () => {
+  /* A cookie a browser cannot parse is dropped, and the person lands on ?google=signedin signed
+     out. The connect callback set one cookie and worked; this one set two and did not. */
+  stubFirebase();
+  const e = configured();
+  const response = await callback({ request: posted({ intentId: await askIntent(e) }), env: e });
+  const cookies = response.headers.getSetCookie();
+  assert.equal(cookies.length, 2, 'two headers');
+  assert.match(cookies[0], /^atlas_homzdoctor=/, 'the session first');
+  assert.match(cookies[0], /SameSite=Lax/, 'the session keeps its own attributes');
+  assert.match(cookies[0], /Path=\//);
+  assert.match(cookies[1], /^atlas_gi=;/, 'the spent intent, cleared');
+  for (const c of cookies) assert.doesNotMatch(c, /,/, 'no comma inside a cookie value');
+});
+
 test('the intent cookie is short-lived, one path, and safe across a cross-site post', async () => {
   const e = configured();
   const response = await intent({
@@ -197,6 +212,7 @@ test('the page switches to the redirect route when the popup closes empty, and s
   assert.match(page, /login_uri/, 'the redirect mode is told where to post the credential');
   assert.match(page, /\/api\/auth\/google-intent/, 'and asks for an intent rather than putting the site in the address');
   assert.doesNotMatch(page, /google-callback\?tenant=[^']*&ticket=/, 'no ticket in the redirect address');
+  assert.doesNotMatch(page, /google-callback\?tenant=/, 'and no query string at all: Google matches the address as a whole string');
 });
 
 test('the sentence a person reads after a failed redirect is written in both languages', () => {
