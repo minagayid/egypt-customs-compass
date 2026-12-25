@@ -33,13 +33,14 @@
 <div class="wrap narrow">
 <section class="page-head">
   <p class="eyebrow">HomzDoctor · clinician</p>
-  <h1>Cases waiting for a clinician</h1>
+  <h1>Cases waiting for Mina Gayid</h1>
   <p class="lede">Read the prepared case, then either approve it or write down what needs correcting. On a clinic deployment the person sees your decision and your note on their own case page.</p>
   <div class="hd-session"><span class="sub" id="hd-who"></span><button class="btn ghost small" id="hd-signout" type="button" hidden>Sign out</button></div>
 </section>
 
 <div id="hd-signin-view" hidden>
   <p class="sub" id="hd-clinic-purpose" style="margin:0 0 14px">This page is where a clinician signs in to read the cases sent to a clinic deployment, then approve them or say what needs correcting. The public demonstration keeps no cases: it shows one case that the pipeline builds from a fictional sentence every time the page loads, and nothing you write there is stored. To see what the tool does with your own sentence, open the <a href="/homzdoctor/app/">case page</a> - it needs no account.</p>
+  <p class="hd-owner" id="hd-owner-note"><strong>Who reviews here:</strong> the doctor who reviews cases is the person who owns this tool. There is no independent clinical reviewer.</p>
   <form class="hd-card" id="hd-signin-form" novalidate>
     <div class="hd-card-head"><h2>Sign in</h2></div>
     <div class="field"><label for="hd-email">Email</label><input id="hd-email" type="email" autocomplete="username" aria-describedby="hd-signin-error" required></div>
@@ -74,6 +75,7 @@
 </div>
 
 <div id="hd-queue-view" hidden>
+  <div id="hd-decisions" hidden></div>
   <p class="hd-alert" id="hd-demo-notice" role="note" hidden></p>
   <div class="hd-counts" id="hd-counts"></div>
   <ul class="hd-queue" id="hd-queue"></ul>

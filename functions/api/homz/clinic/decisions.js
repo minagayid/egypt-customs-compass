@@ -1,0 +1,86 @@
+// The decisions waiting for the reviewing doctor, on the page they are reviewed from.
+//
+// These are not patient cases. They are questions about the tool's own clinical behaviour that
+// only a clinician can answer, and they used to live in a project register, which meant asking a
+// doctor to answer them in a chat thread. The reviewer surface is where a clinical decision belongs:
+// the question, the options, one answer, recorded with who gave it and when.
+//
+// The list itself is stored by the owner (scripts/homz-decisions-seed.mjs) and read here. Nothing in
+// this route invents a question, and an answer never overwrites an earlier one: the history stays.
+import { assignedClinician } from './_access.mjs';
+import { clinicalRelease, getKV, guard, json, readJson, sameOrigin, fail } from '../_lib.mjs';
+
+export const DECISIONS_KEY = 'homz_decisions';
+
+const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
+
+export function readDecisions(raw) {
+  if (typeof raw !== 'string' || !raw) return [];
+  let list;
+  try { list = JSON.parse(raw); } catch { return []; }
+  if (!Array.isArray(list)) return [];
+  return list.filter((row) => row && typeof row.id === 'string' && row.id.length <= 40
+    && row.question_en && row.question_ar && Array.isArray(row.options) && row.options.length >= 2);
+}
+
+/** What the page shows: the question, the options, and what was decided if anything. */
+export function decisionView(row) {
+  return {
+    id: row.id,
+    ref: row.ref || '',
+    question_en: row.question_en,
+    question_ar: row.question_ar,
+    options: row.options.map((option) => ({ value: option.value, label_en: option.label_en, label_ar: option.label_ar })),
+    decided: row.decision || null,
+    history: Array.isArray(row.history) ? row.history : [],
+  };
+}
+
+export async function onRequestGet({ request, env }) {
+  if (!clinicalRelease(env).clinical) return fail(403, 'clinical_release_disabled', 'Clinical decisions are unavailable.');
+  return listDecisions(env, request);
+}
+
+export async function listDecisions(env, request) {
+  try {
+    getKV(env);
+    const clinician = await assignedClinician(env, request);
+    if (!clinician) return fail(401, 'signed_out', 'Sign in to read the decisions waiting.');
+    const rows = readDecisions(await getKV(env).get(DECISIONS_KEY));
+    return json({ decisions: rows.map(decisionView), clinician: { name: clinician.name } });
+  } catch (error) {
+    return guard(error);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!clinicalRelease(env).clinical) return fail(403, 'clinical_release_disabled', 'Clinical decisions are unavailable.');
+  if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
+  return recordDecision(env, request);
+}
+
+export async function recordDecision(env, request) {
+  try {
+    const kv = getKV(env);
+    const clinician = await assignedClinician(env, request);
+    if (!clinician) return fail(401, 'signed_out', 'Sign in to answer a decision.');
+    const body = await readJson(request, 8000);
+    const id = clean(body && body.id, 40);
+    const value = clean(body && body.value, 40);
+    const note = clean(body && body.note, 800);
+    const rows = readDecisions(await kv.get(DECISIONS_KEY));
+    const row = rows.find((item) => item.id === id);
+    if (!row) return fail(404, 'not_found', 'That decision is not waiting here.');
+    const option = row.options.find((item) => item.value === value);
+    if (!option) return fail(400, 'bad_choice', 'Choose one of the answers offered.');
+    const now = new Date().toISOString();
+    const decided = { value, note, by: { id: clinician.clinicianId, name: clinician.name }, at: now };
+    const updated = rows.map((item) => item.id === id
+      ? { ...item, decision: decided, history: [...(item.history || []), ...(item.decision ? [item.decision] : [])] }
+      : item);
+    await kv.put(DECISIONS_KEY, JSON.stringify(updated));
+    return json({ decision: decisionView(updated.find((item) => item.id === id)) });
+  } catch (error) {
+    return guard(error);
+  }
+}

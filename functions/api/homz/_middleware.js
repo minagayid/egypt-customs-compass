@@ -18,6 +18,9 @@ const pilotRoutes = new Map([
   // medicine to the person. It is named here so the route exists at all on a pilot; it stays shut
   // behind its own declaration (clinicalRelease().prescription), which is off in source.
   ['/api/homz/clinic/prescription',new Set(['POST'])],
+  // The decisions a clinician answers about the tool's own behaviour, on the surface they are
+  // reviewed from rather than in a chat thread.
+  ['/api/homz/clinic/decisions',new Set(['GET','POST'])],
 ]);
 export async function onRequest(context) {
   const {env,request}=context;

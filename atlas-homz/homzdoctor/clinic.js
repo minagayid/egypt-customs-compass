@@ -192,6 +192,56 @@ async function loadQueue(name = null) {
   demoNotice(state.demo ? demoCopy('queue') : '');
   drawQueue(result.data.counts);
   panel('hd-queue-view');
+  // The decisions a clinician answers about the tool's own behaviour sit above the cases: they are
+  // questions waiting for one person's judgement, and a queue of cases is not where they belong.
+  loadDecisions();
+}
+
+/* ------------------------------------------------------------- decisions */
+/* The questions waiting for a clinical answer, rendered where they are answered. Each one is a
+   sentence and two or three buttons: a doctor should not have to read a document to settle one. */
+async function loadDecisions() {
+  const box = $('hd-decisions');
+  if (!box) return;
+  const result = await api(withLang('/api/homz/clinic/decisions'));
+  if (!result.ok || !Array.isArray(result.data.decisions) || !result.data.decisions.length) {
+    box.hidden = true;
+    box.replaceChildren();
+    return;
+  }
+  const ar = lang === 'ar';
+  const items = result.data.decisions.map((row) => {
+    const question = ar ? row.question_ar : row.question_en;
+    const decided = row.decided;
+    const options = row.options.map((option) => `<button class="btn ghost small" type="button" data-decide="${esc(row.id)}" data-value="${esc(option.value)}"${decided ? ' disabled' : ''}>${esc(ar ? option.label_ar : option.label_en)}</button>`).join(' ');
+    const answer = decided
+      ? `<p class="sub" data-decided="${esc(decided.value)}"><b>${esc(t('decisionsAnswered'))}:</b> ${esc(decided.value)} · ${esc(decided.by ? decided.by.name : '')} · ${esc(when(decided.at))}</p>`
+      : `<div class="actions">${options}</div>
+         <div class="field" style="margin-top:8px"><label for="hd-dec-note-${esc(row.id)}">${esc(t('decisionsNote'))}</label>
+         <input id="hd-dec-note-${esc(row.id)}" type="text" maxlength="300" autocomplete="off"></div>`;
+    return `<section class="hd-card hd-decision" data-decision="${esc(row.id)}">
+      <div class="hd-card-head"><h3>${esc(row.ref || '')}</h3></div>
+      <p>${esc(question)}</p>
+      ${answer}
+    </section>`;
+  }).join('');
+  box.innerHTML = `<h2 class="hd-sub">${esc(t('decisionsTitle'))}</h2>
+    <p class="sub">${esc(t('decisionsLead'))}</p>${items}`;
+  box.hidden = false;
+  box.querySelectorAll('[data-decide]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const id = button.getAttribute('data-decide');
+      const value = button.getAttribute('data-value');
+      const note = ($('hd-dec-note-' + id) && $('hd-dec-note-' + id).value) || '';
+      button.disabled = true;
+      const saved = await api(withLang('/api/homz/clinic/decisions'), {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, value, note }),
+      });
+      if (!saved.ok) { button.disabled = false; return say((saved.data && saved.data.message) || 'Could not record that.', true); }
+      say(t('decisionsSaved'));
+      loadDecisions();
+    });
+  });
 }
 
 /* Signed in, and not this page's person. The clinic page is the reviewing doctor's, so a member who
