@@ -102,6 +102,7 @@ const T = {
     medicinesIncomplete: 'The medicine check did not finish, so interactions between these medicines are not confirmed. A pharmacist or the prescriber should check them.',
     medicinesLate: 'The medicine check finished after the case was sent, so these results are newer than the case.',
     otcWithheld: 'No medicine is named here, and no dose: your allergies and the medicines you take now are not both known yet, and a clinician has not opened this case. Ask a pharmacist or the clinician what is safe for you.',
+    otcNotVerified: 'The medicine the model suggested is not on the list of over-the-counter medicines this tool can verify, so it is not shown and no dose is given. A clinician will review this case. Ask a pharmacist what is safe for you in the meantime.',
     lTest: 'Test', lAge: 'Age band', lSex: 'Sex', lMain: 'Main concern', lDuration: 'Going on for', lSeverity: 'How bad, 0 to 10',
     lOnset: 'How it started', lWorse: 'Worse with', lBetter: 'Better with', lMeds: 'Medicines listed',
     lAllergy: 'Allergies', lHistory: 'Long-term conditions', lValue: 'Value', lInterval: 'Interval applied', lRead: 'Reading',
@@ -260,6 +261,7 @@ const T = {
     medicinesIncomplete: 'مراجعة الأدوية ما كملتش، فالتفاعلات بين الأدوية دي مش متأكدين منها. الصيدلي أو الدكتور لازم يراجعوها.',
     medicinesLate: 'مراجعة الأدوية كملت بعد ما الحالة اتبعتت، فالنتايج دي أحدث من الحالة.',
     otcWithheld: 'مفيش دوا مكتوب هنا ولا جرعة: الحساسية والأدوية اللي بتاخدها مش معروفين الاتنين، ومفيش دكتور فتح الحالة. اسأل صيدلي أو الدكتور إيه الآمن ليك.',
+    otcNotVerified: 'الدوا اللي الموديل اقترحه مش موجود في قايمة الأدوية اللي بتتصرف من غير روشتة واللي الأداة دي تقدر تتأكد منها، فمش مكتوب هنا ومفيش جرعة. الحالة هتروح لدكتور يراجعها. في الوقت ده اسأل صيدلي إيه الآمن ليك.',
     lTest: 'التحليل', lAge: 'الفئة العمرية', lSex: 'النوع', lMain: 'الشكوى الأساسية', lDuration: 'بقالها قد إيه', lSeverity: 'شدتها من 0 لـ10',
     lOnset: 'بدأت إزاي', lWorse: 'بتزيد مع', lBetter: 'بتخف مع', lMeds: 'الأدوية المذكورة',
     lAllergy: 'الحساسية', lHistory: 'أمراض مزمنة', lValue: 'القيمة', lInterval: 'المدى المتطبّق', lRead: 'القراءة',
@@ -323,6 +325,15 @@ const T = {
     'cases.kept': 'السيرفر ما أكّدش الحذف، فالحالة لسه في القايمة.',
   },
 };
+
+/* t() falls back to English, which is right for a stray key and wrong for a whole page: an Arabic
+   reader gets one English line among Arabic ones and it reads as carelessness. This lists the keys
+   that would take that fallback, so a test can refuse them. */
+export function missingTranslations() {
+  const en = T.en || {};
+  const ar = T.ar || {};
+  return Object.keys(en).filter((key) => !(key in ar)).concat(Object.keys(ar).filter((key) => !(key in en)).map((key) => 'ar-only:' + key));
+}
 
 export function t(key, params) {
   let value = (T[lang] && T[lang][key]) || (T.en && T.en[key]) || key;
@@ -578,7 +589,10 @@ export function assessmentCard(record, options = {}) {
     out.push(`<div class="hd-recommend" data-rec="${esc(rec)}"><p><b>${esc(t('recommendation'))}:</b> ${esc(recText)}</p></div>`);
     const otcShown = Boolean(narrowed.otc) && doseAllowed(record);
     if (narrowed.otc_withheld || (narrowed.otc && !otcShown)) {
-      out.push(`<p class="sub">${esc(t('otcWithheld'))}</p>`);
+      // "We could not verify this medicine" is a different sentence from "your allergies and
+      // medicines are not known yet", and the person is owed the one that is true.
+      const key = narrowed.otc_withheld === 'otc_not_verified' ? 'otcNotVerified' : 'otcWithheld';
+      out.push(`<p class="sub" data-otc-withheld="${esc(narrowed.otc_withheld || 'unknown')}">${esc(t(key))}</p>`);
     }
     if (otcShown) {
       out.push(`<h3 class="hd-sub">${esc(t('otcTitle'))}</h3>

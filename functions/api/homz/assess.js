@@ -19,6 +19,7 @@ import {
   clinicalRelease, BadInput, currentClinician, getCase, getKV, guard, json, publicCase, putCase, readJson, sameOrigin, sha256Hex, timingSafeEqualHex, fail, isDemo, demoRefusal,
 } from './_lib.mjs';
 import { assignedClinician, assignedCase } from './clinic/_access.mjs';
+import { otcStatus } from './otc-eg.mjs';
 import { screen } from './redflags.mjs';
 import { askJson, failureBody, modelReady, ModelError } from './model.mjs';
 
@@ -87,6 +88,36 @@ export function drugDetailsAllowed(record) {
 export function withholdPrescription(screened, stillDangerous, clinicianOpened) {
   if (clinicianOpened) return false;
   return screened === 'urgent' || screened === 'emergency' || Boolean(stillDangerous);
+}
+
+/**
+ * Whether a medicine the model named may be shown to the person.
+ *
+ * Mina's rule: a medicine comes out only when it is over the counter and that is verifiable. The list
+ * in lib/homz/otc-eg.mjs is the whole of the permission, and an empty list means nothing comes out.
+ * When the medicine cannot be verified the whole self-care block is dropped rather than printed with
+ * a warning under it, and the case goes to a reviewing doctor with the reason kept in words.
+ */
+export function applyOtcGate(recommendation, otc) {
+  if (recommendation !== 'otc') return { recommendation, otc, withheld: null, verified: null };
+  const name = otc && otc.name ? otc.name : '';
+  const status = otcStatus(name);
+  if (status.status === 'otc') return { recommendation, otc, withheld: null, verified: status.entry };
+  return { recommendation: 'prescription', otc: null, withheld: 'otc_not_verified', verified: null };
+}
+
+/**
+ * What the clinician reads instead of the model's note when a medicine is withheld.
+ *
+ * The model's note can name the medicine and the dose it suggested, and on an Arabic case it can
+ * still arrive in English. The note is therefore written here, in the case's language, and says
+ * only what happened: a medicine was suggested, it could not be verified as over the counter, and
+ * nothing was written. No name, no dose.
+ */
+export function otcWithheldNote(arabic) {
+  return arabic
+    ? 'النموذج اقترح دوا يتصرف من غير روشتة، والأداة مش قادرة تتأكد إنه فعلاً من غير روشتة، فاتشال من غير ما يتكتب اسمه ولا جرعته. الحالة محتاجة مراجعة دكتور.'
+    : 'The model suggested a medicine to take without a prescription, and this tool cannot verify that it is sold over the counter, so it was withheld and neither its name nor a dose was written. A clinician needs to review this case.';
 }
 
 const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
@@ -563,14 +594,26 @@ export async function onRequestPost({ request, env }) {
     // stays an emergency, an urgent case never ends in self-care, and a
     // differential that still lists something dangerous cannot report that
     // nothing dangerous is left.
-    const { recommendation, stillDangerous, raised } = decideRecommendation(screened, shaped);
+    const decided = decideRecommendation(screened, shaped);
+    const stillDangerous = decided.stillDangerous;
+    const raised = decided.raised;
+    // A medicine the list cannot vouch for does not go out, and the case is a review case instead.
+    const gated = applyOtcGate(decided.recommendation, shaped.otc);
+    const recommendation = gated.recommendation;
+    // The model's own note can name the medicine and the dose it has just suggested, and on a case
+    // whose words were Arabic it can still arrive in English. Neither belongs on a page that says no
+    // medicine is shown: the note for this case becomes the withhold itself, in the case's language.
+    // The clinician keeps the differential; the suggestion is gone.
+    if (gated.withheld) shaped.note_for_clinician = otcWithheldNote(isArabic(record));
     const now = new Date().toISOString();
     // A prescription exists as a draft with a status, so the queue has something
     // to approve and the patient has nothing to read until a clinician does. For
     // an urgent case the draft is held back until a clinician opens the case.
     const drugGate = drugDetailsAllowed(record);
     let prescription = record.prescription || null;
-    let withheld = null;
+    // The gate's reason survives even when a later check also withholds the prescription: "the
+    // medicine could not be verified" is the reason the person needs to read.
+    let withheld = gated.withheld || null;
     if (recommendation === 'prescription') {
       if (!drugGate.allowed) {
         withheld = 'needs_' + drugGate.missing.join('_');
@@ -603,8 +646,8 @@ export async function onRequestPost({ request, env }) {
       // advice, the advice is dropped rather than shown next to it.
       // No drug name or dose to the person unless allergies, medicines and a
       // clinician are all in place. What is left is advice without a product.
-      otc: recommendation === 'otc' && drugGate.allowed ? shaped.otc : null,
-      otc_withheld: recommendation === 'otc' && !drugGate.allowed ? drugGate.missing : null,
+      otc: recommendation === 'otc' && drugGate.allowed ? gated.otc : null,
+      otc_withheld: gated.withheld || (recommendation === 'otc' && !drugGate.allowed ? drugGate.missing : null),
       prescription: recommendation === 'prescription' ? shaped.prescription : null,
       findings,
       provider,
