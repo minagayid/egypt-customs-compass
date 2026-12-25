@@ -792,6 +792,17 @@
      charges, bases and totals used to stop at the screen: the CSV carried the
      duty rate and the CIF, and the text file said the duty was not calculated
      at all, so an exported estimate was not the estimate the reader saw. */
+  /* The charges the card is showing, whichever path drew it. A row used to carry only
+     the answer that was waiting on the "is this the line" question, so a line priced
+     by typing a code with amounts was added with no charges at all, and the text note
+     printed "the duty amount is not calculated here" over a card that showed the duty,
+     the levy and the VAT. */
+  function answerForRow() {
+    if (pendingMoney && pendingMoney.answer) return pendingMoney.answer;
+    if (cardAnswer && cardAnswer.line && selected &&
+        String(cardAnswer.line.code || '') === String(selected.code || '')) return cardAnswer;
+    return null;
+  }
   function chargesShown(answer) {
     var est = (answer && answer.estimate) || null;
     if (!est) return null;
@@ -985,7 +996,7 @@
                  code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
                  rateLabel: selected.rateLabel, year: selected.year, page: selected.page,
                  eff: selected.eff, cif: cif,
-                 shown: chargesShown(pendingMoney && pendingMoney.answer),
+                 shown: chargesShown(answerForRow()),
                  fx: fx.base === 'EGP' ? null : { base: fx.base, rate: fx.rate, as_of: fx.as_of, source: fx.source ? fx.source.name : null } });
     var saved = saveSheet();
     sheetRows();
@@ -2223,11 +2234,12 @@
   function askAmounts() {
     var out = {};
     var bad = false;
+    var badFields = [];
     ['cc-inv', 'cc-frt', 'cc-ins'].forEach(function (id) {
       var el = document.getElementById(id);
       var p = parseAmount(el ? el.value : '');
       if (el) el.setAttribute('aria-invalid', p.ok ? 'false' : 'true');
-      if (!p.ok) bad = true;
+      if (!p.ok) { bad = true; badFields.push(id); }
       out[id === 'cc-inv' ? 'invoice' : id === 'cc-frt' ? 'freight' : 'insurance'] = p.ok ? p.value : 0;
     });
     /* The currency travels with the amounts. Without it the engine reads a dollar
@@ -2236,7 +2248,19 @@
        engine converts with a live rate and returns it, and the page prints that
        rate beside the total, so the value box and the money cannot disagree. */
     out.currency = fx.base;
-    return { ok: !bad, value: out };
+    return { ok: !bad, bad: badFields, value: out };
+  }
+  /* The refusal names the field, in the page's own language: the label beside the
+     box is already translated, so the sentence reads "Invoice value: that is not a
+     number I can use" instead of a general complaint the reader has to map back to
+     one of three boxes. */
+  function badAmountMessage(badFields) {
+    var names = (badFields || []).map(function (id) {
+      var l = document.querySelector('label[for="' + id + '"]');
+      return l ? l.textContent.trim() : id;
+    }).filter(Boolean);
+    var said = L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.');
+    return names.length ? names.join(' · ') + ': ' + said : said;
   }
   var candidateNoteGen = 0;
   function clearCandidateNote() {
@@ -2371,6 +2395,7 @@
   function askRender(answer, repricedCode) {
     /* Money on the screen means the worksheet note has nothing left to promise. */
     answerShown = !!(answer && answer.line);
+    cardAnswer = answer || null;
     paintSheetNote(!!(answer && answer.estimate && answer.estimate.total_charges != null));
     /* An answer is only printed under the country it was worked out for. If the
        two disagree the page refuses in words instead of showing a number. */
@@ -3211,7 +3236,13 @@
          the same card and printed nothing. The engine prices a code exactly as it prices a
          sentence, and the value travels with it, so that is the door it goes through. */
       var codeAmounts = String(mode).toUpperCase() === 'EG' ? askAmounts() : { ok: true, value: {} };
-      if (codeAmounts.ok && (Number(codeAmounts.value.invoice) > 0 || stamp)) {
+      /* An amount that cannot be read stops here. It used to fall through to the
+         store card, which left the card above printing the previous total while the
+         value box underneath read 0.00: two customs values on one screen, and nothing
+         said about the box that could not be read. The refusal names the field and
+         takes the old total off the screen. */
+      if (!codeAmounts.ok) { invalidateMoney(badAmountMessage(codeAmounts.bad), 'warn'); return; }
+      if (Number(codeAmounts.value.invoice) > 0 || stamp) {
         if (askBox) askBox.hidden = false;
         askSay(L('ask_reading', 'Reading it\u2026'), 'reading');
         var cseq = ++askSeq;
@@ -3459,6 +3490,9 @@
      there is a line to price; on an empty page it would be asking for a number with
      nothing to spend it on. */
   var answerShown = false;
+  /* The answer the card is showing, so an export can print the same money the reader
+     sees instead of guessing from the last question asked. */
+  var cardAnswer = null;
   function paintSheetNote(priced) {
     var entered = false;
     try {
