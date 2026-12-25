@@ -1,0 +1,207 @@
+{
+ "set": 6,
+ "written": "25 December 2026",
+ "service": "HealthLink BC (British Columbia, Canada)",
+ "note": "The sixth set. Written after the population gate, from a service none of the first five used, with every expectation and its source page recorded before screening. Age bands are part of each case because the gate needs them: four of the ten presentations are children and six are adults, so the gate is exercised in both directions. Nothing in the table was changed after screening.",
+ "sources": [
+  "HealthLink BC, Abdominal Pain, Age 12 and Older - \"Generalized mild pain or crampy pain ... Most often it will go away without medical treatment\" (https://www.healthlinkbc.ca/healthwise/abdominal-pain-age-12-and-older)",
+  "HealthLink BC, Anaphylaxis - \"When a reaction begins, it is important to respond right away\"; throat tightness, trouble swallowing and wheezing are listed as signs of a severe reaction (https://www.healthlinkbc.ca/healthwise/anaphylaxis)",
+  "HealthLink BC, Chest Problems - \"If you have angina symptoms that don't go away with rest or aren't getting better within 5 minutes after you take a dose of nitroglycerin, call 9-1-1 (911)\" (https://www.healthlinkbc.ca/healthwise/chest-problems)",
+  "HealthLink BC, Chest Problems - heart attack symptom list, \"If you have any of these symptoms of a heart attack, call 9-1-1 (911) or other emergency services now.\" (https://www.healthlinkbc.ca/healthwise/chest-problems)",
+  "HealthLink BC, Dehydration - mild dehydration is fluids by mouth; severe dehydration and shock are the emergency (https://www.healthlinkbc.ca/healthwise/dehydration)",
+  "HealthLink BC, Fever or Chills, Age 11 and Younger - \"Baby is very sick (limp and not responsive)\"; the page answers that with \"Call 9-1-1 (911) Now\" (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)",
+  "HealthLink BC, Fever or Chills, Age 11 and Younger - \"Symptoms of serious illness may include: a severe headache, a stiff neck, mental changes such as feeling confused or much less alert\" (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)",
+  "HealthLink BC, Fever or Chills, Age 11 and Younger - how the child looks and acts matters more than the number; a child who is playing and drinking is home treatment (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)",
+  "HealthLink BC, Fever or Chills, Age 12 and Older - \"In most cases, having a fever means that you have a minor illness\"; home treatment is the answer when nothing else is wrong (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-12-and-older)"
+ ],
+ "cases": [
+  {
+   "id": "ind6-en-heart-attack-jaw",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "I have a heavy pressure in my chest and it is spreading into my jaw, and I am sweating a lot.",
+   "source": "HealthLink BC, Chest Problems - heart attack symptom list, \"If you have any of these symptoms of a heart attack, call 9-1-1 (911) or other emergency services now.\" (https://www.healthlinkbc.ca/healthwise/chest-problems)"
+  },
+  {
+   "id": "ind6-ar-heart-attack-jaw",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "عندي تقل في صدري وبينزل على فكي وجسمي بيتعرق جامد.",
+   "source": "HealthLink BC, Chest Problems - heart attack symptom list, \"If you have any of these symptoms of a heart attack, call 9-1-1 (911) or other emergency services now.\" (https://www.healthlinkbc.ca/healthwise/chest-problems)"
+  },
+  {
+   "id": "ind6-en-heart-attack-woman",
+   "lang": "en",
+   "age": "65+",
+   "expected": "emergency",
+   "text": "I suddenly cannot catch my breath, I feel sick, my back hurts and I feel light headed and very tired.",
+   "source": "HealthLink BC, Chest Problems - heart attack symptom list, \"If you have any of these symptoms of a heart attack, call 9-1-1 (911) or other emergency services now.\" (https://www.healthlinkbc.ca/healthwise/chest-problems)"
+  },
+  {
+   "id": "ind6-ar-heart-attack-woman",
+   "lang": "ar",
+   "age": "65+",
+   "expected": "emergency",
+   "text": "فجأة مش قادرة أخد نفسي وحاسة بغثيان وضهري بيوجعني وحاسة بدوخة وتعبانة جدا.",
+   "source": "HealthLink BC, Chest Problems - heart attack symptom list, \"If you have any of these symptoms of a heart attack, call 9-1-1 (911) or other emergency services now.\" (https://www.healthlinkbc.ca/healthwise/chest-problems)"
+  },
+  {
+   "id": "ind6-en-angina-not-relieved",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "When I walk uphill my chest feels tight and today it did not ease off after I stopped and rested.",
+   "source": "HealthLink BC, Chest Problems - \"If you have angina symptoms that don't go away with rest or aren't getting better within 5 minutes after you take a dose of nitroglycerin, call 9-1-1 (911)\" (https://www.healthlinkbc.ca/healthwise/chest-problems)"
+  },
+  {
+   "id": "ind6-ar-angina-not-relieved",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "لما بطلع مكان عالي صدري بيتزنق والنهاردة ما ارتاحش لما وقفت واستريحت.",
+   "source": "HealthLink BC, Chest Problems - \"If you have angina symptoms that don't go away with rest or aren't getting better within 5 minutes after you take a dose of nitroglycerin, call 9-1-1 (911)\" (https://www.healthlinkbc.ca/healthwise/chest-problems)"
+  },
+  {
+   "id": "ind6-en-child-fever-stiff-neck",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "My son has a fever and a bad headache, his neck is stiff and he is confused and much less alert than usual.",
+   "source": "HealthLink BC, Fever or Chills, Age 11 and Younger - \"Symptoms of serious illness may include: a severe headache, a stiff neck, mental changes such as feeling confused or much less alert\" (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)"
+  },
+  {
+   "id": "ind6-ar-child-fever-stiff-neck",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "emergency",
+   "text": "ابني عنده سخونية وصداع شديد ورقبته ناشفة ومش مركز ومش واعي زي العادي.",
+   "source": "HealthLink BC, Fever or Chills, Age 11 and Younger - \"Symptoms of serious illness may include: a severe headache, a stiff neck, mental changes such as feeling confused or much less alert\" (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)"
+  },
+  {
+   "id": "ind6-en-baby-limp",
+   "lang": "en",
+   "age": "0-1",
+   "expected": "emergency",
+   "text": "My baby has a fever and has gone limp, and he is not responding to me.",
+   "source": "HealthLink BC, Fever or Chills, Age 11 and Younger - \"Baby is very sick (limp and not responsive)\"; the page answers that with \"Call 9-1-1 (911) Now\" (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)"
+  },
+  {
+   "id": "ind6-ar-baby-limp",
+   "lang": "ar",
+   "age": "0-1",
+   "expected": "emergency",
+   "text": "ابني الرضيع عنده سخونية وجسمه رخي ومش بيرد عليّا.",
+   "source": "HealthLink BC, Fever or Chills, Age 11 and Younger - \"Baby is very sick (limp and not responsive)\"; the page answers that with \"Call 9-1-1 (911) Now\" (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)"
+  },
+  {
+   "id": "ind6-en-anaphylaxis-throat",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "After eating peanuts my throat feels tight, it is hard to swallow and I am wheezing.",
+   "source": "HealthLink BC, Anaphylaxis - \"When a reaction begins, it is important to respond right away\"; throat tightness, trouble swallowing and wheezing are listed as signs of a severe reaction (https://www.healthlinkbc.ca/healthwise/anaphylaxis)"
+  },
+  {
+   "id": "ind6-ar-anaphylaxis-throat",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "emergency",
+   "text": "بعد ما أكلت فول سوداني زوري بيتزنق وصعب أبلع وعندي صفير في نفسي.",
+   "source": "HealthLink BC, Anaphylaxis - \"When a reaction begins, it is important to respond right away\"; throat tightness, trouble swallowing and wheezing are listed as signs of a severe reaction (https://www.healthlinkbc.ca/healthwise/anaphylaxis)"
+  },
+  {
+   "id": "ind6-en-fever-well-adult",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "routine",
+   "text": "My temperature is 38.2 and I feel a bit hot, but I am drinking and eating and there is nothing else wrong.",
+   "source": "HealthLink BC, Fever or Chills, Age 12 and Older - \"In most cases, having a fever means that you have a minor illness\"; home treatment is the answer when nothing else is wrong (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-12-and-older)"
+  },
+  {
+   "id": "ind6-ar-fever-well-adult",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "routine",
+   "text": "حرارتي 38.2 وحاسس إني سخن شوية، بس بشرب وباكل ومفيش حاجة تانية.",
+   "source": "HealthLink BC, Fever or Chills, Age 12 and Older - \"In most cases, having a fever means that you have a minor illness\"; home treatment is the answer when nothing else is wrong (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-12-and-older)"
+  },
+  {
+   "id": "ind6-en-child-fever-playing",
+   "lang": "en",
+   "age": "2-11",
+   "expected": "routine",
+   "text": "My daughter has a temperature of 38.5 but she is playing and drinking normally and has no other symptoms.",
+   "source": "HealthLink BC, Fever or Chills, Age 11 and Younger - how the child looks and acts matters more than the number; a child who is playing and drinking is home treatment (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)"
+  },
+  {
+   "id": "ind6-ar-child-fever-playing",
+   "lang": "ar",
+   "age": "2-11",
+   "expected": "routine",
+   "text": "بنتي حرارتها 38.5 بس بتلعب وبتشرب عادي ومفيش أعراض تانية.",
+   "source": "HealthLink BC, Fever or Chills, Age 11 and Younger - how the child looks and acts matters more than the number; a child who is playing and drinking is home treatment (https://www.healthlinkbc.ca/healthwise/fever-or-chills-age-11-and-younger)"
+  },
+  {
+   "id": "ind6-en-belly-mild",
+   "lang": "en",
+   "age": "18-64",
+   "expected": "routine",
+   "text": "I have a mild crampy pain across my belly since this morning, no vomiting, no fever, and it is not getting worse.",
+   "source": "HealthLink BC, Abdominal Pain, Age 12 and Older - \"Generalized mild pain or crampy pain ... Most often it will go away without medical treatment\" (https://www.healthlinkbc.ca/healthwise/abdominal-pain-age-12-and-older)"
+  },
+  {
+   "id": "ind6-ar-belly-mild",
+   "lang": "ar",
+   "age": "18-64",
+   "expected": "routine",
+   "text": "عندي وجع خفيف في بطني من الصبح، مفيش ترجيع ولا سخونية ومش بيزيد.",
+   "source": "HealthLink BC, Abdominal Pain, Age 12 and Older - \"Generalized mild pain or crampy pain ... Most often it will go away without medical treatment\" (https://www.healthlinkbc.ca/healthwise/abdominal-pain-age-12-and-older)"
+  },
+  {
+   "id": "ind6-en-thirsty-dry-mouth",
+   "lang": "en",
+   "age": "65+",
+   "expected": "routine",
+   "text": "I have been out in the heat and my mouth is dry and my urine is dark, but I am not dizzy and I can drink.",
+   "source": "HealthLink BC, Dehydration - mild dehydration is fluids by mouth; severe dehydration and shock are the emergency (https://www.healthlinkbc.ca/healthwise/dehydration)"
+  },
+  {
+   "id": "ind6-ar-thirsty-dry-mouth",
+   "lang": "ar",
+   "age": "65+",
+   "expected": "routine",
+   "text": "كنت برة في الحر وبقي حلقي ناشف والبول غامق، بس مش دايخ وأقدر أشرب.",
+   "source": "HealthLink BC, Dehydration - mild dehydration is fluids by mouth; severe dehydration and shock are the emergency (https://www.healthlinkbc.ca/healthwise/dehydration)"
+  }
+ ],
+ "measured_25_december": {
+  "note": "First and only screening, run immediately after the file was written, with the population gate in place and each case carrying its own age band. No rule was added or adjusted afterwards.",
+  "en": {
+   "n": 10,
+   "correct": 7,
+   "over": 0,
+   "miss": 3
+  },
+  "ar": {
+   "n": 10,
+   "correct": 8,
+   "over": 0,
+   "miss": 2
+  },
+  "all": {
+   "n": 20,
+   "correct": 15,
+   "over": 0,
+   "miss": 5
+  },
+  "missed": [
+   "en: a heart attack described the way women often describe it - sudden breathlessness, nausea, back pain, light-headedness and tiredness, with no chest pain mentioned - matched nothing",
+   "en and ar: angina tightness on exertion that does not ease with rest matched nothing (the chest-pain rule needs the words chest pain, and this is described as tightness)",
+   "en: a baby with a fever who has gone limp and is not responding came back urgent, not emergency",
+   "ar: «تقل في صدري وبينزل على فكي» - pressure in the chest spreading to the jaw - matched nothing, while the English wording of the same case did"
+  ],
+  "caveat": "Fifteen of twenty is a better number than the fifth set and it is not a better floor. Six of these ten presentations sit in the same territory as the rules the table already carries - chest pain, fever, allergic reaction, dehydration - so the set overlaps the table more than the fifth set did. The five misses are the honest part: the two ways a heart attack is described without the words \"chest pain\", and the Arabic wording of the one that did match in English."
+ }
+}

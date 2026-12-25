@@ -310,6 +310,31 @@ rules, each traceable to one line on one page, is the shape of fitting: the page
 set asked for it, not because a clinician would have thought of it unprompted. The four "after" numbers - 20, 20, 20 and 17 out of 20 - are the measure of that fitting, not
 of the floor's quality, and the pre-fix numbers (6, 8, 6, 6) remain the honest measurements.
 
+### The sixth unseen set, written after the gate
+
+HealthLink BC, British Columbia - a service none of the first five sets used - with every expectation and
+its page recorded before screening, and each case carrying the age band the gate needs. Ten
+presentations, each written in English and in Egyptian Arabic, four of them children.
+
+| language | n | correct | over-triaged | missed |
+| --- | --- | --- | --- | --- |
+| English | 10 | 7 | 0 | 3 |
+| Arabic | 10 | 8 | 0 | 2 |
+| all | 20 | 15 | 0 | 5 |
+
+No over-triage at all, and five misses. The misses are specific: a heart attack described the way women
+often describe it (sudden breathlessness, nausea, back pain, light-headedness, tiredness, no chest pain
+named) matched nothing; angina tightness on exertion that does not ease with rest matched nothing,
+because the chest-pain rule needs the words "chest pain" and this is described as tightness; a baby with
+a fever who has gone limp and is not responding came back urgent rather than emergency; and the Arabic
+«تقل في صدري وبينزل على فكي» matched nothing while the English wording of the same case did.
+
+Fifteen of twenty is a better number than the fifth set's eight and it is not a better floor. Six of the
+ten presentations sit in the same territory as rules the table already carries - chest pain, fever,
+allergic reaction, dehydration - so this set overlaps the table more than the fifth did. The fifth set,
+from a service whose pages were about breathlessness in a way none of the rules were, remains the
+honest measure of what the table does not cover.
+
 ### Population scope: a rule speaks only for the people its page wrote it for
 
 Every rule now carries the population its own source states - `child`, `adult`, or `any` - in
