@@ -108,6 +108,9 @@ export async function budgetReport(env, kv) {
     rows.push({
       rung: rung.name,
       ready,
+      /* A rung with no key is dormant, not absent: it is listed so nobody counts on it, and the
+         health route says so rather than leaving a reader to assume three providers are working. */
+      dormant: !ready,
       unit: rung.unit,
       ceiling: rung.ceiling,
       used,
