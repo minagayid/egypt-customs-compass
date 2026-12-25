@@ -713,6 +713,12 @@ export async function sessionFor(env, request, tenant) {
     ).bind(sidHash, tenant, String(legacy.user_id), Number(claims.ep || 0), legacy.created_at,
       legacy.last_seen || legacy.created_at, legacy.revoked_at || null,
       new Date(Date.parse(legacy.created_at || '') + SESSION_DAYS * 86400000).toISOString()).run();
+    /* The KV record goes now that D1 holds the session. Leaving it behind is what would let a
+     * revoked session come back: the row is the record, and any future revoke-by-delete - a
+     * cleanup, a prune, a migration - would find this key still there and promote the session
+     * again on the next request. Deleting it here costs one write per session, once, and it is
+     * the difference between "revoked" and "revoked until someone tidies the rows". */
+    try { await getKV(env).delete(sessionKey(tenant, claims.sid)); } catch { /* already gone */ }
     return sessionFor(env, request, tenant);
   }
   if (row.revoked_at) return null;
@@ -775,21 +781,29 @@ export async function currentUser(env, request, tenant) {
 export async function revokeSession(env, request, tenant) {
   const raw = readCookie(request, cookieName(tenant));
   if (!raw) return false;
-  const [payload] = raw.split('.');
-  try {
-    const claims = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
-    if (!claims || !claims.sid) return false;
-    const sidHash = await sha256Hex(claims.sid);
-    /* One conditional write, and its row count is whether this call was the one that revoked it.
-     * A session already revoked stays revoked: the second call reports false rather than renewing
-     * anything. */
-    const result = await getAccountsDb(env).prepare(
-      'UPDATE sessions SET revoked_at = ? WHERE sid_hash = ? AND revoked_at IS NULL'
-    ).bind(new Date().toISOString(), sidHash).run();
-    const changed = Number((result && result.meta && result.meta.changes) || 0);
-    try { await getKV(env).delete(sessionKey(tenant, claims.sid)); } catch { /* no KV copy */ }
-    return changed > 0;
-  } catch { return false; }
+  const [payload, signature] = raw.split('.');
+  if (!payload || !signature) return false;
+  /* The signature is checked before anything is written. Without this, any cookie a caller can
+   * plant - unsigned, tampered, or carried over from another site or a device backup - names a
+   * session it does not hold, and the conditional write below would spend it. Revocation is the
+   * one write that has to trust nothing the caller sent. */
+  const secret = await sessionSecret(env);
+  if (!(await verify(secret, payload, signature))) return false;
+  let claims;
+  try { claims = JSON.parse(new TextDecoder().decode(fromB64url(payload))); } catch { return false; }
+  if (!claims || !claims.sid) return false;
+  if (claims.tenant !== tenant) return false;
+  const sidHash = await sha256Hex(claims.sid);
+  /* One conditional write, and its row count is whether this call was the one that revoked it.
+   * A session already revoked stays revoked: the second call reports false rather than renewing
+   * anything. The tenant is part of the condition, not only the cookie name: a session belongs to
+   * one site, and a write that matched on the session id alone could revoke another site's. */
+  const result = await getAccountsDb(env).prepare(
+    'UPDATE sessions SET revoked_at = ? WHERE sid_hash = ? AND tenant = ? AND revoked_at IS NULL'
+  ).bind(new Date().toISOString(), sidHash, String(tenant)).run();
+  const changed = Number((result && result.meta && result.meta.changes) || 0);
+  try { await getKV(env).delete(sessionKey(tenant, claims.sid)); } catch { /* no KV copy */ }
+  return changed > 0;
 }
 
 /* ---------------------------------------------------------------- events */
@@ -897,23 +911,32 @@ export async function redeemAccountReset(env, { token, password, now = Date.now(
   if (String(password || '').length < MIN_PASSWORD) return bad('weak_password');
   const hash = await sha256Hex(given);
 
-  /* One conditional write claims the token. Two requests holding the same link race here, and the
-   * row count decides: exactly one of them changes a row, and the other is told the link cannot be
-   * used. KV could not do this - both reads saw an unused token and both succeeded. */
-  const claimed = await db.prepare(
-    'UPDATE reset_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?'
-  ).bind(new Date(now).toISOString(), hash, new Date(now).toISOString()).run();
-  const changed = Number((claimed && claimed.meta && claimed.meta.changes) || 0);
-  if (changed === 0) {
-    const row = await db.prepare('SELECT expires_at, used_at FROM reset_tokens WHERE token_hash = ?').bind(hash).first();
-    if (row && row.used_at) return bad('token_not_usable');
-    if (row) return bad('token_expired');
-    return bad('token_not_usable');
-  }
+  /* Read first, so a link that is already spent or expired is refused without touching the
+     account's other links. */
+  const record = await db.prepare('SELECT user_id, email, expires_at, used_at FROM reset_tokens WHERE token_hash = ?').bind(hash).first();
+  if (!record) return bad('token_not_usable');
+  if (record.used_at) return bad('token_not_usable');
+  if (Date.parse(record.expires_at || '') <= now) return bad('token_expired');
 
-  const record = await db.prepare('SELECT user_id, email, expires_at FROM reset_tokens WHERE token_hash = ?').bind(hash).first();
+  /* One conditional write spends every live link for this account at the same instant, and its
+     row count decides who won. Claiming by account rather than by token is what makes two distinct
+     links a race with one winner: the second request's UPDATE matches no unused row and changes
+     nothing. Claiming by token let two different links both win, which meant two password writes
+     and whichever landed last owned the account. */
+  const stamp = new Date(now).toISOString();
+  const claimed = await db.prepare(
+    'UPDATE reset_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL AND expires_at > ?'
+  ).bind(stamp, String(record.user_id), stamp).run();
+  const changed = Number((claimed && claimed.meta && claimed.meta.changes) || 0);
+  if (changed === 0) return bad('token_not_usable');
+  /* Our own row has to carry this request's stamp. If it does not, another redemption spent the
+     account's links first and this one lost the race. */
+  const mine = await db.prepare('SELECT used_at FROM reset_tokens WHERE token_hash = ?').bind(hash).first();
+  if (!mine || mine.used_at !== stamp) return bad('token_not_usable');
+
   const user = await findUserById(env, record.user_id);
   if (!user) return bad('token_not_usable');
+  const oldHash = user.hash;
   const salt = newSalt();
   const updated = {
     ...user,
@@ -922,17 +945,29 @@ export async function redeemAccountReset(env, { token, password, now = Date.now(
     // The epoch is what signs out every session on every site: each session carries the epoch it
     // was issued under, and the session check refuses one whose epoch has moved.
     epoch: Number(user.epoch || 0) + 1,
-    reset_at: new Date(now).toISOString(),
+    reset_at: stamp,
   };
-  await putUser(env, updated);
-  /* Every other outstanding link for this account is spent at the same moment, in one statement. */
-  const cancelled = await db.prepare(
-    'UPDATE reset_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL AND token_hash <> ?'
-  ).bind(new Date(now).toISOString(), String(user.id), hash).run();
-  const cancelledCount = Number((cancelled && cancelled.meta && cancelled.meta.changes) || 0);
+  /* The links are spent; the password write is the half that can fail. If it does, the link is
+     handed back - but only while the password is still the old one. A live token beside a changed
+     password is the one state this must never reach, so the un-spend re-reads the account first
+     and does nothing if the hash moved. Failing closed here means a person asks for a new link;
+     failing open means a link that should be dead still works on an account somebody just reset. */
+  try {
+    await putUser(env, updated);
+  } catch (error) {
+    try {
+      const after = await findUserById(env, record.user_id);
+      if (after && after.hash === oldHash) {
+        await db.prepare('UPDATE reset_tokens SET used_at = NULL WHERE user_id = ? AND used_at = ?')
+          .bind(String(record.user_id), stamp).run();
+      }
+    } catch { /* the links stay spent, which is the safe side of this trade */ }
+    throw error;
+  }
+  const tokensCancelled = Math.max(0, changed - 1);
   await kv.put(`audit:${new Date(now).toISOString()}:reset.redeem:${hash.slice(0, 12)}`, JSON.stringify({
     action: 'account.reset.redeem', email: user.email, at: new Date(now).toISOString(),
-    sessions_revoked: true, tokens_cancelled: cancelledCount,
+    sessions_revoked: true, tokens_cancelled: tokensCancelled,
   }), { expirationTtl: 400 * 86400 });
-  return { ok: true, code: 'reset', email: user.email, tokensCancelled: cancelledCount };
+  return { ok: true, code: 'reset', email: user.email, tokensCancelled };
 }
