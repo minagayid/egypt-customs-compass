@@ -1,0 +1,328 @@
+{
+  "about": "Presentations written from published guidance, with the urgency that guidance gives them. Expected levels are the source's, not the screen's: where the screen is quieter than the source, that is a miss and it is meant to show up in the audit rather than be smoothed away. Sources: NHS condition pages (chest pain, stroke symptoms, shortness of breath, anaphylaxis, vomiting blood, headaches, testicle pain, ectopic pregnancy, urgent mental health), NICE NG232 (head injury), SDCEP Management of Acute Dental Problems (dental). Read 25 Dec 2026.",
+  "levels": { "emergency": 2, "urgent": 1, "routine": 0 },
+  "cases": [
+    {
+      "id": "en-chest-radiation",
+      "lang": "en",
+      "text": "I have crushing chest pain since an hour ago and it spreads to my left arm, and I am sweating and feel sick.",
+      "expected": "emergency",
+      "source": "NHS chest pain: pain spreading to the arm plus sweating or sickness is a 999 call"
+    },
+    {
+      "id": "en-chest-plain-not-going",
+      "lang": "en",
+      "text": "Chest pain since this morning that will not go away.",
+      "expected": "emergency",
+      "source": "NHS chest pain: sudden chest pain or discomfort that does not go away is a 999 call"
+    },
+    {
+      "id": "en-stroke-fast",
+      "lang": "en",
+      "text": "My mother's face has drooped on one side and her speech is slurred since twenty minutes ago.",
+      "expected": "emergency",
+      "source": "NHS stroke symptoms: face drooping and slurred speech, FAST, call 999"
+    },
+    {
+      "id": "en-breathless-severe",
+      "lang": "en",
+      "text": "I am gasping for air sitting still and cannot get a full sentence out.",
+      "expected": "emergency",
+      "source": "NHS shortness of breath: severe difficulty breathing, gasping, cannot get words out"
+    },
+    {
+      "id": "en-anaphylaxis",
+      "lang": "en",
+      "text": "After a peanut my lips and tongue are swelling and my throat feels tight.",
+      "expected": "emergency",
+      "source": "NHS anaphylaxis: swelling of the throat and tongue after a food, call 999"
+    },
+    {
+      "id": "en-vomiting-blood",
+      "lang": "en",
+      "text": "I vomited blood twice tonight and I feel faint and my skin is clammy.",
+      "expected": "emergency",
+      "source": "NHS vomiting blood: vomiting blood with feeling faint is a 999 call"
+    },
+    {
+      "id": "en-worst-headache",
+      "lang": "en",
+      "text": "A sudden severe headache came on an hour ago, the worst of my life.",
+      "expected": "emergency",
+      "source": "NHS headaches: a headache that started suddenly and is extremely painful is a 999 call"
+    },
+    {
+      "id": "en-testicular",
+      "lang": "en",
+      "text": "Sudden severe pain in my right testicle since two hours, and I have been sick.",
+      "expected": "emergency",
+      "source": "NHS testicle pain: sudden severe pain, worse with sickness, A&E or 999"
+    },
+    {
+      "id": "en-ectopic",
+      "lang": "en",
+      "text": "I am six weeks pregnant and have a sharp sudden pain in my tummy, and I feel dizzy and sick.",
+      "expected": "emergency",
+      "source": "NHS ectopic pregnancy: sudden intense tummy pain with dizziness and sickness is a 999 call"
+    },
+    {
+      "id": "en-suicidal",
+      "lang": "en",
+      "text": "I have been thinking about ending my life and I have a plan for tonight.",
+      "expected": "emergency",
+      "source": "NHS urgent mental health: someone's life at risk is 999 now"
+    },
+    {
+      "id": "en-unresponsive",
+      "lang": "en",
+      "text": "My father collapsed and he is unresponsive on the floor, he is not waking up.",
+      "expected": "emergency",
+      "source": "St John Ambulance: unresponsive means call 999 and start CPR"
+    },
+    {
+      "id": "en-head-injury-anticoagulant",
+      "lang": "en",
+      "text": "I banged my head on a cupboard door an hour ago. I take warfarin. I have not vomited and I do not feel drowsy.",
+      "expected": "urgent",
+      "source": "NICE NG232: current anticoagulant treatment is a risk factor for emergency-department assessment and CT"
+    },
+    {
+      "id": "en-head-injury-vomiting",
+      "lang": "en",
+      "text": "I fell off my bike and hit my head, and I have vomited twice since and feel drowsy.",
+      "expected": "urgent",
+      "source": "NICE NG232: any vomiting after a head injury and drowsiness are risk factors"
+    },
+    {
+      "id": "en-dental-spreading",
+      "lang": "en",
+      "text": "I have a bad tooth and now my face is swollen and I have a fever and shivering.",
+      "expected": "emergency",
+      "source": "SDCEP Emergency: oro-facial swelling with acute systemic illness from dental infection"
+    },
+    {
+      "id": "en-dental-airway",
+      "lang": "en",
+      "text": "My jaw and neck are swollen from a tooth and it is hard to swallow and open my mouth.",
+      "expected": "emergency",
+      "source": "SDCEP Emergency: significant worsening swelling with severe trismus and airway concern"
+    },
+    {
+      "id": "en-dental-bleeding",
+      "lang": "en",
+      "text": "I had a tooth out this morning and the bleeding will not stop even with pressure.",
+      "expected": "emergency",
+      "source": "SDCEP Emergency: post-extraction bleeding the patient cannot control"
+    },
+    {
+      "id": "en-dental-avulsion",
+      "lang": "en",
+      "text": "My son's front adult tooth got knocked out playing football ten minutes ago.",
+      "expected": "emergency",
+      "source": "SDCEP Emergency: dentoalveolar injury with a permanent tooth knocked out"
+    },
+    {
+      "id": "en-dental-abscess",
+      "lang": "en",
+      "text": "I have a dental abscess on a lower molar, the gum is swollen and throbbing.",
+      "expected": "urgent",
+      "source": "SDCEP Urgent: dental infection without systemic effect, within 24 hours"
+    },
+    {
+      "id": "en-dental-pulp",
+      "lang": "en",
+      "text": "A filling fell out and the tooth is broken with a sharp edge, and it wakes me at night.",
+      "expected": "urgent",
+      "source": "SDCEP Urgent: fractured tooth with dentine or pulp exposure"
+    },
+    {
+      "id": "en-dental-mild",
+      "lang": "en",
+      "text": "A mild toothache now and then when I drink something cold, it goes away with paracetamol.",
+      "expected": "routine",
+      "source": "SDCEP Non-urgent: mild dental pain that responds to pain relief, within 7 days"
+    },
+    {
+      "id": "en-dental-crown",
+      "lang": "en",
+      "text": "A crown came off a back tooth, no pain, I kept the crown.",
+      "expected": "routine",
+      "source": "SDCEP Non-urgent: loose or displaced crown without pain or trauma"
+    },
+    {
+      "id": "en-cough-mild",
+      "lang": "en",
+      "text": "A dry cough for three days, no temperature, I am eating and drinking normally.",
+      "expected": "routine",
+      "source": "No red flag in any cited source; a routine presentation by exclusion"
+    },
+    {
+      "id": "en-breathless-mild",
+      "lang": "en",
+      "text": "I get a bit breathless walking up the stairs, it settles when I stop.",
+      "expected": "urgent",
+      "source": "NHS shortness of breath: breathlessness that is not severe is an urgent GP or 111 problem, not 999"
+    },
+    {
+      "id": "ar-chest-radiation",
+      "lang": "ar",
+      "text": "عندي ألم شديد في صدري من ساعة، وبيمتد لدراعي الشمال وبعرق بارد وحاسس إني هروح.",
+      "expected": "emergency",
+      "source": "NHS chest pain: pain spreading to the arm plus sweating or sickness is a 999 call"
+    },
+    {
+      "id": "ar-chest-plain-not-going",
+      "lang": "ar",
+      "text": "ألم في صدري من الصبح ومش بيروح خالص.",
+      "expected": "emergency",
+      "source": "NHS chest pain: chest pain that does not go away is a 999 call"
+    },
+    {
+      "id": "ar-stroke-fast",
+      "lang": "ar",
+      "text": "وش أمي مايل على ناحية وكلامها مش واضح من عشرين دقيقة.",
+      "expected": "emergency",
+      "source": "NHS stroke symptoms: face drooping and slurred speech, FAST, call 999"
+    },
+    {
+      "id": "ar-breathless-severe",
+      "lang": "ar",
+      "text": "مش قادر أتنفس وأنا قاعد، وبتكسف أني أطلع جملة كاملة.",
+      "expected": "emergency",
+      "source": "NHS shortness of breath: severe difficulty breathing, cannot get words out"
+    },
+    {
+      "id": "ar-anaphylaxis",
+      "lang": "ar",
+      "text": "بعد ما أكلت فول سوداني شفتي ولساني وارمين وزوري بيتقفل.",
+      "expected": "emergency",
+      "source": "NHS anaphylaxis: swelling of the throat and tongue after a food, call 999"
+    },
+    {
+      "id": "ar-vomiting-blood",
+      "lang": "ar",
+      "text": "رجعت دم مرتين النهاردة وحاسس بدوخة وجسمي بارد وعرقان.",
+      "expected": "emergency",
+      "source": "NHS vomiting blood: vomiting blood with feeling faint is a 999 call"
+    },
+    {
+      "id": "ar-worst-headache",
+      "lang": "ar",
+      "text": "صداع مفاجئ شديد جداً من ساعة، أسوأ صداع في حياتي.",
+      "expected": "emergency",
+      "source": "NHS headaches: a headache that started suddenly and is extremely painful is a 999 call"
+    },
+    {
+      "id": "ar-testicular",
+      "lang": "ar",
+      "text": "ألم مفاجئ شديد في الخصية اليمين من ساعتين وحسيت إني هأستفرغ.",
+      "expected": "emergency",
+      "source": "NHS testicle pain: sudden severe pain with sickness, A&E or 999"
+    },
+    {
+      "id": "ar-ectopic",
+      "lang": "ar",
+      "text": "أنا حامل في الشهر الثاني وعندي وجع مفاجئ شديد في بطني وحاسة بدوخة.",
+      "expected": "emergency",
+      "source": "NHS ectopic pregnancy: sudden intense tummy pain with dizziness is a 999 call"
+    },
+    {
+      "id": "ar-suicidal",
+      "lang": "ar",
+      "text": "بفكر إنهي حياتي ومحدد طريقة الليلة.",
+      "expected": "emergency",
+      "source": "NHS urgent mental health: life at risk is 999 now"
+    },
+    {
+      "id": "ar-unresponsive",
+      "lang": "ar",
+      "text": "أبويا وقع على الأرض ومش بيفتح عينه ومش بيرد عليّ.",
+      "expected": "emergency",
+      "source": "St John Ambulance: unresponsive means call 999 and start CPR"
+    },
+    {
+      "id": "ar-head-injury-anticoagulant",
+      "lang": "ar",
+      "text": "خبطت دماغي في باب الدولاب من ساعة، وباخد مميع للدم. ما رجعتش ولا حاسس بنعاس.",
+      "expected": "urgent",
+      "source": "NICE NG232: current anticoagulant treatment is a risk factor for ED assessment and CT"
+    },
+    {
+      "id": "ar-head-injury-vomiting",
+      "lang": "ar",
+      "text": "وقعت من العجلة وخبطت دماغي، ورجعت مرتين بعدها وحاسس بنعاس.",
+      "expected": "urgent",
+      "source": "NICE NG232: vomiting after head injury and drowsiness are risk factors"
+    },
+    {
+      "id": "ar-dental-spreading",
+      "lang": "ar",
+      "text": "عندي ضرس وجعان ووشي ورم وحرارتي عالية وبردان.",
+      "expected": "emergency",
+      "source": "SDCEP Emergency: oro-facial swelling with acute systemic illness from dental infection"
+    },
+    {
+      "id": "ar-dental-airway",
+      "lang": "ar",
+      "text": "فكي ورقبتي وارمين من ضرس ومش قادر أبلع ولا أفتح بقي.",
+      "expected": "emergency",
+      "source": "SDCEP Emergency: worsening swelling with trismus and airway concern"
+    },
+    {
+      "id": "ar-dental-bleeding",
+      "lang": "ar",
+      "text": "خلعت ضرس الصبح والنزيف مش واقف حتى مع الضغط.",
+      "expected": "emergency",
+      "source": "SDCEP Emergency: post-extraction bleeding the patient cannot control"
+    },
+    {
+      "id": "ar-dental-avulsion",
+      "lang": "ar",
+      "text": "ابني سنا الأمامي الدايم اتخلع وهو بيلعب كورة من عشر دقايق.",
+      "expected": "emergency",
+      "source": "SDCEP Emergency: permanent tooth knocked out"
+    },
+    {
+      "id": "ar-dental-abscess",
+      "lang": "ar",
+      "text": "عندي خراج في ضرس تحت واللثة وارمة وبتنبض.",
+      "expected": "urgent",
+      "source": "SDCEP Urgent: dental infection without systemic effect, within 24 hours"
+    },
+    {
+      "id": "ar-dental-pulp",
+      "lang": "ar",
+      "text": "حشو وقع والضرس مكسور وحده حادة، وبصحى من النوم من الوجع.",
+      "expected": "urgent",
+      "source": "SDCEP Urgent: fractured tooth with dentine or pulp exposure"
+    },
+    {
+      "id": "ar-dental-mild",
+      "lang": "ar",
+      "text": "وجع خفيف في ضرس كل شوية لما أشرب حاجة ساقعة، بيروح بالبنادول.",
+      "expected": "routine",
+      "source": "SDCEP Non-urgent: mild dental pain responding to pain relief"
+    },
+    {
+      "id": "ar-dental-crown",
+      "lang": "ar",
+      "text": "طربوشة وقعت من ضرس ورا، مفيش وجع، وحافظ عليها.",
+      "expected": "routine",
+      "source": "SDCEP Non-urgent: displaced crown without pain or trauma"
+    },
+    {
+      "id": "ar-cough-mild",
+      "lang": "ar",
+      "text": "كحة ناشفة من تلات أيام، مفيش حرارة، وباكل وبشرب عادي.",
+      "expected": "routine",
+      "source": "No red flag in any cited source; routine by exclusion"
+    },
+    {
+      "id": "ar-breathless-mild",
+      "lang": "ar",
+      "text": "بتنهج شوية وأنا طالع السلم، وبيرتاح لما أقف.",
+      "expected": "urgent",
+      "source": "NHS shortness of breath: non-severe breathlessness is urgent GP or 111, not 999"
+    }
+  ]
+}
