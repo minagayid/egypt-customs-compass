@@ -41,7 +41,11 @@ def destination(slug,lang):
     if slug == "genopedia":
         return "https://genopedia-structure-atlas.pages.dev/?lang=" + lang
     if slug == "procad":
-        return "https://minagayid-procad-tooth-shape-research.static.hf.space/?lang=" + lang
+        # The ProCAD app is served from this site now. It used to open the Hugging Face Space,
+        # which was a second deployment of the same tool; the Space's source is kept in
+        # hf-spaces/procad-tooth-shape-research/ so nothing lives only there, and the install
+        # pages point at the page this site deploys.
+        return ("/" + lang if lang != "en" else "") + "/procad/scan/"
     if slug == "customs":
         return "/customs/" if lang=="ar" else f"/customs/demo/{lang}/"
     if slug == "dentaloop":

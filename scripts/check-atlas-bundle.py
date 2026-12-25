@@ -68,7 +68,9 @@ SOURCE_HOSTS = (SITE_HOST, "api.crossref.org", "api.openalex.org", "doi.org", "r
                 # which is where that project lives; the APK itself is served here
                 "genopedia-structure-atlas.pages.dev",
                 # and ProCAD opens on its own Space, for the same reason
-                "minagayid-procad-tooth-shape-research.static.hf.space",
+                # The ProCAD Space app was an allowed external origin while the install pages
+                # opened it; they open this site's own /procad/scan/ now, so the allowance is gone
+                # rather than left for the next link to slip through.
                 # the sources page now links every register it lists
                 "info.arxiv.org", "developers.cloudflare.com", "www.rcsb.org",
                 # the licence a page credits, linked so a reader can read the terms rather than
