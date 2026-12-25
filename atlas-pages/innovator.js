@@ -250,13 +250,18 @@
   /* A record carries where it came from and what it is, all the way: the card,
      the dossier and the chat payload. A preprint and a published article from two
      registers are not the same thing and must not read as one. */
+  /* What travels with a record into the dossier and out to a file: its identity, where
+     it came from, how precise its date is and what that precision rests on, and whether
+     it still stands. A record exported without those is a citation nobody can check. */
   function keep(p) {
-    return { title: p.title, doi: p.doi, year: p.year, iso: p.date, journal: p.journal,
+    return { title: p.title, doi: p.doi, id: p.id || '', sources: p.sources || (p.source ? [p.source] : []),
+             year: p.year, iso: p.date, dateStatus: p.dateStatus || '', dateSources: p.dateSources || [],
+             dateEvidence: p.dateEvidence || [], journal: p.journal,
              author: p.author, authors: p.authorCount, authorList: p.authorList || [],
-             type: p.type, register: p.source || '', cited: p.cited, added: stamp().slice(0, 10) };
+             type: p.type, register: p.source || '', cited: p.cited,
+             retracted: p.retracted === true, corrected: p.corrected === true,
+             url: p.url || '', oa: p.oa || null, added: stamp().slice(0, 10) };
   }
-
-  function pickedIds() { return Object.keys(picked).filter(function (id) { return picked[id]; }); }
   /* The chat panel is in the next closure. What it needs from this one — the
      ticked records, with their register and type — is published here. */
   function tickedItems() {
@@ -874,22 +879,63 @@
   function dossierText() {
     var head = 'Atlas Workbench · Innovator dossier · ' + stamp().slice(0, 10);
     var body = dossier.map(function (p, i) {
-      return (i + 1) + '. ' + p.title + '\n   ' + [p.author, p.journal, p.year].filter(Boolean).join(' · ') +
-        (p.cited ? ' · ' + fmt(L('cited', 'cited {n}'), { n: p.cited }) : '') +
-        (p.doi ? '\n   https://doi.org/' + p.doi : '');
+      var lines = [(i + 1) + '. ' + p.title,
+        '   ' + [p.author, p.journal, p.year].filter(Boolean).join(' · ') +
+          (p.cited ? ' · ' + fmt(L('cited', 'cited {n}'), { n: p.cited }) : '')];
+      if (p.doi) lines.push('   doi: ' + p.doi + '  https://doi.org/' + p.doi);
+      if (p.id) lines.push('   record id: ' + p.id);
+      if (p.sources && p.sources.length) lines.push('   source: ' + p.sources.join(' · '));
+      if (p.iso) {
+        lines.push('   published: ' + p.iso + ' (' + L('prec_label', 'precision') + ': ' + datePrecision(p.iso) + ')' +
+          (p.dateStatus === 'conflicting' ? ' · ' + L('date_conflict', 'the registers disagree on this date') : ''));
+      } else {
+        lines.push('   published: ' + L('date_unknown', 'no publication date in the record'));
+      }
+      if (evidenceLine(p)) lines.push('   date evidence: ' + evidenceLine(p));
+      if (stateWords(p)) lines.push('   state: ' + stateWords(p));
+      if (p.url) lines.push('   ' + p.url);
+      return lines.join('\n');
     });
     patentDossierRows().forEach(function (pt) {
       body.push([pt.number, pt.kind, pt.date, pt.source, pt.state, 'text: ' + pt.text].join(' · ') +
         '\n   ' + pt.url + '\n   retrieved: ' + pt.retrieved);
     });
-    var out = [head, '', body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
-      'Records can come from Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar or Europe PMC. This dossier is not a comprehensive patent search.'];
+    /* What each register did on this search travels with the file: an export that says
+       "no records" without saying which registers answered is a file a reader cannot tell
+       from one where a register was silent. */
+    var srcLine = ((typeof sources !== 'undefined' && sources) || []).map(function (s) {
+      return s.source + ': ' + (s.ok ? (s.count || 0) + ' ' + L('records', 'records') : L('src_no_answer', 'did not answer'));
+    }).join(' · ');
+    var out = [head, '', srcLine ? L('src_line', 'Registers on this search') + ': ' + srcLine : '',
+      body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
+      'Records can come from Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar or Europe PMC. This dossier is not a comprehensive patent search.'].filter(function (x, i) { return i !== 2 || x; });
     if (log.length) {
       out.push('', L('log_title', 'Search log'));
       out.push(logText());
     }
     return out.join('\n');
   }
+  /* A year, a month and a day are three different claims. The export says which one it
+     has instead of printing a year where the record gave a day. */
+  function datePrecision(iso) {
+    var v = String(iso || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return L('prec_day', 'day');
+    if (/^\d{4}-\d{2}$/.test(v)) return L('prec_month', 'month');
+    if (/^\d{4}$/.test(v)) return L('prec_year', 'year');
+    return '';
+  }
+  function evidenceLine(p) {
+    var ev = (p.dateEvidence || []).map(function (e) { return e.source + ' ' + e.date; });
+    if (!ev.length && p.dateSources && p.dateSources.length) ev = [p.dateSources.join(', ') + ' ' + p.iso];
+    return ev.join(' \u00b7 ');
+  }
+  function stateWords(p) {
+    if (p.retracted) return L('state_retracted', 'retracted: the register reports this finding was withdrawn');
+    if (p.corrected) return L('state_corrected', 'corrected: the register reports a correction to this record');
+    return '';
+  }
+
+  function pickedIds() { return Object.keys(picked).filter(function (id) { return picked[id]; }); }
   function logText() {
     return log.map(function (r) {
       var bits = ['"' + r.q + '"'];
@@ -1510,12 +1556,16 @@
      all of it: kind, published date, source, availability state and snapshot date. */
   function dossierCsv() {
     var rows = [['title', 'authors', 'first_author', 'author_count', 'journal', 'year', 'type', 'doi', 'cited_by', 'added',
-                 'kind', 'published', 'source', 'state', 'snapshot', 'number', 'readable', 'retrieved', 'source_url']];
+                 'kind', 'published', 'source', 'state', 'snapshot', 'number', 'readable', 'retrieved', 'source_url',
+                 'record_id', 'all_sources', 'date_precision', 'date_status', 'date_evidence', 'retracted', 'corrected', 'open_access']];
     dossier.forEach(function (p) {
       var names = (p.authorList && p.authorList.length) ? p.authorList : (p.author ? [p.author] : []);
       rows.push([p.title, names.join('; '), p.author || '', String(p.authors || names.length || 1),
                  p.journal || '', p.year || '', p.type || '', p.doi || '', String(p.cited || 0), p.added || '',
-                 p.kind || '', p.published || '', p.source || '', '', '', '', '', '', doiUrl(p.doi)]);
+                 p.kind || '', p.published || '', p.source || '', stateWords(p), '', '', '', '', doiUrl(p.doi),
+                 p.id || '', (p.sources || []).join('; '), p.iso ? datePrecision(p.iso) : '',
+                 p.dateStatus || (p.iso ? 'known' : 'unknown'), evidenceLine(p),
+                 p.retracted ? 'yes' : 'no', p.corrected ? 'yes' : 'no', (p.oa && p.oa.url) || '']);
     });
     patentDossierRows().forEach(function (pt) {
       rows.push(['', '', '', '0', '', pt.date.slice(0, 4),
@@ -1545,6 +1595,13 @@
       if (p.year) out.push('PY  - ' + p.year);
       if (p.journal) out.push('JO  - ' + p.journal);
       if (p.doi) out.push('DO  - ' + p.doi);
+      if (p.id) out.push('ID  - ' + p.id);
+      if (p.sources && p.sources.length) out.push('DB  - ' + p.sources.join('; '));
+      if (p.iso) out.push('DA  - ' + p.iso, 'N1  - date precision: ' + datePrecision(p.iso) +
+        (p.dateStatus === 'conflicting' ? '; the registers disagree' : ''));
+      if (evidenceLine(p)) out.push('N1  - date evidence: ' + evidenceLine(p));
+      if (stateWords(p)) out.push('N1  - state: ' + stateWords(p));
+      if (p.url) out.push('UR  - ' + p.url);
       out.push('ER  - ');
     });
     return out.join('\r\n') + '\r\n';
