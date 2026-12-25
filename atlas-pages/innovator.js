@@ -1408,6 +1408,10 @@
     if (lastPlan.kind === 'doi' || lastPlan.kind === 'patent') return;
     var line = fmt(L('iv_interp_done', 'Searched for: {s}'), { s: lastPlan.value });
     if (lastPlan.sentence) line += ' · ' + L('iv_from_sentence', 'the words that carry meaning from what you wrote');
+    /* The reason a link's words were searched instead of the link has to outlive the
+       status line, which the results replace a second later. Register #97 asks for it
+       in the sentence that names what was searched. */
+    if (lastPlan.unread) line += ' · ' + L('iv_link_unread_short', 'the link could not be read, so its words were searched');
     elInterpret.textContent = line;
     elInterpret.setAttribute('data-state', state);
   }
@@ -1427,6 +1431,7 @@
     if (!plan.value) { elInterpret.textContent = ''; elInterpret.setAttribute('data-state', ''); return; }
     var line = fmt(L('iv_interp', 'Searching for: {s}'), { s: plan.value });
     if (plan.sentence) line += ' · ' + L('iv_from_sentence', 'the words that carry meaning from what you wrote');
+    if (plan.unread) line += ' · ' + L('iv_link_unread_short', 'the link could not be read, so its words were searched');
     elInterpret.textContent = line;
     elInterpret.setAttribute('data-state', 'ok');
   }
@@ -1554,6 +1559,9 @@
     var failed = function () {
       p.q = plan.value;
       say(statusEl, L('iv_link_unread', 'That link could not be read, so the words in it were searched instead.'), 'error');
+      /* The status line is replaced by the results a second later, so the reason is
+         written into the line that names what was searched, where it stays. */
+      explain({ kind: 'topic', value: plan.value, words: [], sentence: false, unread: true });
       beginSearch(p, keepSelection);
     };
     fetch('/api/innovator/resolve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: raw }), cache: 'no-store' })

@@ -761,6 +761,7 @@ I18N['innovator'].update(dict(
     iv_interp='Buscando: {s}', iv_interp_done='Buscado: {s}',
     iv_from_sentence='las palabras con significado de lo que escribiste',
     iv_doi='Eso es un DOI. Abriendo su registro: {s}',
+    iv_link_unread_short='no se pudo leer el enlace, así que se buscaron sus palabras',
     doi_missing='Ningún registro contiene el DOI {s}. Compruebe el número o pegue el enlace del artículo.',
     reason_not_found='ningún registro con este DOI',
     iv_patent='Eso parece un número de patente. Aquí no se buscan patentes; ábrelo en el registro.',
