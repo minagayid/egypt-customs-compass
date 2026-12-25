@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| eaddf7d | auth | 24c6c8d1 | atlas-unverified-case-gate-8bf3fe63.patch | An unconfirmed address cannot open a case |
 | 25f4711 | customs | 3e342d63 | atlas-customs-origin-preference-verdict-4522fc51.patch | The exporter route gets its agreement verdicts without a declared value |
 | c7b7a51 | customs | 7312b845 | atlas-customs-origin-preference-verdict-442f97c9.patch | The exporter page stops calling a preferential line unpreferential |
 | 75b8dc9 | genopedia | a86c8319 | genopedia-ar-latin-digits-on-ecb6c51-a86c8319a48fff3f5979522a45791a6e6940310e759463dca406c2a4937c434e-03e6ecff.patch | The Arabic file label counts in the same numerals as the rest of the site |
