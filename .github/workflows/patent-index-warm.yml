@@ -1,0 +1,32 @@
+# The patent register's first scan of a topic takes thirty to sixty seconds; every call
+# after it takes about one, because the answer is kept in the deployment's index for
+# thirty days. Without this job that cold scan happens in front of the first visitor to
+# a topic, who gets the honest timeout line while the second visitor gets the rows.
+#
+# So the topics the page itself suggests are warmed on a schedule: the examples under
+# the search box, which are the queries a reader is most likely to press first. A topic
+# nobody has asked for still pays its own cold scan, and the page still says so.
+#
+# A failed warm is not a failed build: the page keeps its honest line, and the next run
+# tries again. That is why every step ends with exit 0 and prints what happened.
+name: Patent index warm
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Warm the topics the page suggests
+        run: |
+          base='https://atlasworkbench.pages.dev/api/patent'
+          for q in 'passive cooling buildings' 'recycled paper packaging' 'solar panel soiling'; do
+            enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$q")
+            code=$(curl -sS -m 120 -o /tmp/out.json -w '%{http_code}' "$base?q=$enc" || echo 000)
+            rows=$(python3 -c 'import json;d=json.load(open("/tmp/out.json"));print(len(d.get("patents") or []))' 2>/dev/null || echo '?')
+            echo "$q -> HTTP $code, ${rows} rows"
+            sleep 10
+          done
+          exit 0
