@@ -140,6 +140,7 @@ ours, and the ones that still are, are labelled as such.
 | 5 | SDCEP: "oro-facial swelling that is significant and worsening" is Emergency Care | `dental-swelling-face` was urgent | raised to **emergency** |
 | 6 | SDCEP: Emergency is "acute systemic illness (chills, extreme shivering, increasing temperature, dehydration, lethargy)" | `dental-spreading-infection` needed the word fever | systemic group widened to those words |
 | 7 | the same NHS chest pain guidance as row 1 | `pleuritic-pain` ("my chest hurts when I breathe in") was urgent, one level below the plain «صدري بيوجعني» in the same table, so the same symptom answered differently in the two languages | raised to **emergency**: the more specific description must not answer quieter than the general one |
+| 8 | healthdirect concussion and HSE (Ireland) paediatric ED criteria both put repeated vomiting after a head injury in the emergency list | `head-injury` fired at urgent for a head injury with vomiting | the two case-set expectations were corrected urgent → **emergency**; the rule itself already escalates through `fall-vomiting` when the fall is described without the word "head" |
 
 Two rules stay as our judgement and are marked so in the table above: **`abdominal-rigid`**
 and **`cant-keep-fluids`**. They are plausible, they are not citable as written, and nobody
@@ -276,6 +277,36 @@ The fourteen misses include presentations that sit right beside rules already in
 injury with vomiting more than once, a large scald, wheezing that stops the child speaking, a fever
 with a stiff neck, a swallowed medicine, a child hard to wake. Each of those has a rule for a
 neighbouring phrasing and none for this one.
+
+### The production audit's finding, and what was done about it
+
+The audit read the HSE result as clinical NO-GO and asked for the under-escalation to be fixed, with
+two conditions: report against the same fixture and against a fresh one, and do not buy the fix with
+false alarms. Both are met and recorded here.
+
+Five rules were added for the seven presentations that had nothing behind them, all from the HSE
+list: `hard-to-wake`, `infant-abnormal-breathing`, `fever-stiff-neck`, `fall-vomiting` (a fall plus
+vomiting more than once, because a parent often never writes the word "head") and `ingested-poison`,
+plus the plain forms in `severe-breathlessness-speech` and the size words in `burn-deep-or-chemical`.
+
+| set | when measured | correct | over | missed |
+| --- | --- | --- | --- | --- |
+| third unseen set (HSE), before the fixes | written before screening | 6 | 0 | 14 |
+| third unseen set, after the fixes | same set, re-run | 20 | 0 | 0 |
+| fourth unseen set (KidsHealth NZ), fresh | written after the fixes, first screened now | 6 | 2 | 12 |
+
+The six routine controls in the HSE set still come back routine, and they are now a test
+(`tests/homz-independent-controls.test.mjs`) so a later fix cannot quietly start flagging a cold, a
+cat scratch or a bruise.
+
+The fourth set is the honest answer about generalisation, and it is the same 6 of 20 again, from a
+third country's guidance. Its two over-triaged cases are the same presentation in both languages -
+fast breathing with flaring nostrils - where HSE puts unusual breathing in the emergency-department
+list and KidsHealth NZ puts struggling to breathe at "see a health professional urgently". The rule
+follows the louder source; the disagreement is recorded rather than smoothed away.
+
+One expectation in the 46-case set moved with this: a head injury with repeated vomiting is now
+emergency rather than urgent, because two of the sources read for this batch put it there.
 
 That is the state of the floor, recorded rather than fixed: no rule was written for this set before
 it was measured, and none was written after. The next thing that would move this number is not more

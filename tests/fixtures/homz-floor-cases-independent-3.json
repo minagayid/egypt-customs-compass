@@ -177,5 +177,19 @@
    "wheezing and unable to speak",
    "swallowed tablets"
   ]
+ },
+ "covered_25_december": {
+  "note": "The fourteen misses were covered after the 6/20 measurement, so this set is no longer an unseen measurement. The 20/20 it now returns is fitting; the number that means something is measured_25_december.",
+  "rules": [
+   "hard-to-wake",
+   "infant-abnormal-breathing",
+   "fever-stiff-neck",
+   "fall-vomiting",
+   "ingested-poison",
+   "severe-breathlessness-speech (plain forms)",
+   "burn-deep-or-chemical (large scald)"
+  ],
+  "source": "HSE (Ireland) Babies and children - when to go to an emergency department",
+  "controls_still_routine": true
  }
 }

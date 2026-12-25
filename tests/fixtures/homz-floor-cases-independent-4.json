@@ -1,0 +1,183 @@
+{
+ "note": "Fourth unseen set, written 25 December 2026 from KidsHealth New Zealand - a service no rule here cites - after the HSE fixes were in but before any of these sentences was screened. It is the fresh test the audit asked for: expectations and sources recorded first, nothing tuned on it.",
+ "sources": [
+  "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\""
+ ],
+ "cases": [
+  {
+   "id": "ind4-en-recession",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "My baby's ribs are sucking in under the ribcage when she breathes.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - sucking in under the ribcage: see a health professional urgently"
+  },
+  {
+   "id": "ind4-en-flaring",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "My child is breathing fast and flaring his nostrils.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - fast breathing and flaring of the nostrils"
+  },
+  {
+   "id": "ind4-en-apnoea",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My baby has pauses in his breathing.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - pauses in their breathing: dial 111 for urgent medical help"
+  },
+  {
+   "id": "ind4-en-blue",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My child looks blue around the lips.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - if your baby looks blue, dial 111"
+  },
+  {
+   "id": "ind4-en-drowsy-few-words",
+   "lang": "en",
+   "expected": "emergency",
+   "text": "My child is drowsy and can only speak a few words at a time.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - drowsy, or can only speak a few words at a time: dial 111"
+  },
+  {
+   "id": "ind4-en-neck-muscles",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "My baby is using the muscles in his neck to breathe and his head is bobbing.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - using the muscles around the neck, head bobbing"
+  },
+  {
+   "id": "ind4-en-wheeze",
+   "lang": "en",
+   "expected": "urgent",
+   "text": "My child has a whistling sound when he breathes out.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - extra noises when breathing, wheeze"
+  },
+  {
+   "id": "ind4-en-cold-fine",
+   "lang": "en",
+   "expected": "routine",
+   "text": "My child has a runny nose and is eating and drinking normally.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - none of the signs of struggling to breathe"
+  },
+  {
+   "id": "ind4-en-cough-playing",
+   "lang": "en",
+   "expected": "routine",
+   "text": "My child has a mild cough but is playing and speaking in full sentences.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - none of the signs of struggling to breathe"
+  },
+  {
+   "id": "ind4-en-feeding-less",
+   "lang": "en",
+   "expected": "routine",
+   "text": "My baby is feeding a little less than usual but is not struggling to breathe.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - feeding less is not on its own a sign of struggling to breathe"
+  },
+  {
+   "id": "ind4-ar-recession",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "ضلوع ابني بتدخل لجوة وهو بيتنفس.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - sucking in under the ribcage"
+  },
+  {
+   "id": "ind4-ar-flaring",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "ابني بيتنفس بسرعة وخياشيمه بتتفتح.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - fast breathing, flaring nostrils"
+  },
+  {
+   "id": "ind4-ar-apnoea",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ابني بيوقف نفسه لحظة وهو نايم.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - pauses in breathing"
+  },
+  {
+   "id": "ind4-ar-blue",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ابني بقى لونه أزرق حوالين شفايفه.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - looks blue"
+  },
+  {
+   "id": "ind4-ar-drowsy-few-words",
+   "lang": "ar",
+   "expected": "emergency",
+   "text": "ابني نعسان وبقول كلمتين وبس.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - drowsy, only a few words at a time"
+  },
+  {
+   "id": "ind4-ar-neck-muscles",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "رقبة ابني بتشد وهو بيتنفس وراسه بتتحرك.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - using the neck muscles"
+  },
+  {
+   "id": "ind4-ar-wheeze",
+   "lang": "ar",
+   "expected": "urgent",
+   "text": "ابني عنده صفير وهو بيطلع النفس.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - wheeze"
+  },
+  {
+   "id": "ind4-ar-cold-fine",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "ابني عنده رشح وياكل ويشرب عادي.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - no sign of struggling to breathe"
+  },
+  {
+   "id": "ind4-ar-cough-playing",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "ابني عنده كحة خفيفة وبيعمل حاجته.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - no sign of struggling to breathe"
+  },
+  {
+   "id": "ind4-ar-feeding-less",
+   "lang": "ar",
+   "expected": "routine",
+   "text": "ابني بيرضع أقل من العادي بس مش بيتعب في النفس.",
+   "source": "KidsHealth New Zealand, \"Signs That Children Are Struggling To Breathe\" - feeding less alone is not a sign"
+  }
+ ],
+ "measured_25_december": {
+  "note": "First and only screening, run immediately after the HSE fixes were in and before anything was tuned on this set. This is the fresh measurement the production audit asked for.",
+  "en": {
+   "n": 10,
+   "correct": 3,
+   "over": 1,
+   "miss": 6
+  },
+  "ar": {
+   "n": 10,
+   "correct": 3,
+   "over": 1,
+   "miss": 6
+  },
+  "all": {
+   "n": 20,
+   "correct": 6,
+   "over": 2,
+   "miss": 12
+  },
+  "over": [
+   "ind4-en-flaring",
+   "ind4-ar-flaring"
+  ],
+  "over_note": "Both are the same presentation: fast breathing with flaring nostrils. HSE (Ireland) puts unusual breathing in the paediatric ED criteria, KidsHealth NZ puts struggling to breathe at \"see a health professional urgently\" and reserves 111 for blue, drowsy, or pauses in breathing. The rule follows the louder source, so this is over-triage by design and it is recorded, not tuned away.",
+  "missed": [
+   "sucking in under the ribcage",
+   "pauses in breathing",
+   "blue lips",
+   "drowsy and only a few words",
+   "neck-muscle breathing with head bobbing",
+   "a wheeze on breathing out"
+  ],
+  "controls_still_routine": true
+ }
+}
