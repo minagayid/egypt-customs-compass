@@ -7,6 +7,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 import { entryFor } from '../lib/homz/entry.mjs';
 import { onRequestGet as enter } from '../functions/homzdoctor/enter.js';
@@ -129,8 +134,35 @@ test('the clinic page says the refusal in words and offers the way on, in both l
 });
 
 test('the landing sends the case-service button through the door, in every language', () => {
-  const build = readFileSync(new URL('../scripts/build-atlas-pages.py', import.meta.url), 'utf8');
-  assert.match(build, /href="\{hd_prefix\}\/homzdoctor\/enter\?lang=\{lang\}"/);
-  // The clinician door stays where it was: it is a sign-in page and says so.
-  assert.match(build, /href="\{hd_prefix\}\/homzdoctor\/clinic\/">\{a2\}/);
+  /* Behaviour, not a line of the generator's source: the door is a Pages Function, which answers
+     /homzdoctor/enter and nothing under a locale prefix, so a link carrying the prefix is a 404
+     behind the primary button on the page that language's reader lands on first. The generator is
+     Python, so this renders its own page function and reads the href it produced. */
+  const script = `
+import importlib.util, sys, re, json
+spec = importlib.util.spec_from_file_location('bap', 'scripts/build-atlas-pages.py')
+m = importlib.util.module_from_spec(spec)
+sys.path.insert(0, 'scripts')
+spec.loader.exec_module(m)
+m.V = 'NORM'
+proj = [p for p in m.PROJECTS if p['key'] == 'homzdoctor'][0]
+out = {}
+for lang in ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans'):
+    page = m.project_page(lang, proj)
+    out[lang] = {
+        'door': re.findall(r'<a class="btn ghost" href="([^"]*homzdoctor/enter[^"]*)"', page),
+        'clinic': re.findall(r'<a class="btn ghost" href="([^"]*homzdoctor/clinic[^"]*)"', page),
+    }
+print(json.dumps(out))
+`;
+  const out = JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, encoding: 'utf8' }));
+  for (const lang of ['en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans']) {
+    assert.deepEqual(out[lang].door, ['/homzdoctor/enter?lang=' + lang],
+      lang + ': the door link is not the route, with that language, and no locale prefix');
+    // The clinic page is served in English and Arabic only, and the landing says so, so the link
+    // is prefixed for Arabic and English for the rest. It is a page, not a route: the prefix stays.
+    const clinic = out[lang].clinic[0] || '';
+    const expectedClinic = lang === 'ar' ? '/ar/homzdoctor/clinic/' : '/homzdoctor/clinic/';
+    assert.equal(clinic, expectedClinic, lang + ': the clinic link is not where that language serves the clinic page');
+  }
 });
