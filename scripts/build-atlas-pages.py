@@ -1860,15 +1860,19 @@ def project_page(lang, p):
                f'<a class="btn ghost" href="{hd_prefix}/homzdoctor/clinic/">{a2}</a></div>'
                f'<p class="note-inline" style="margin-top:8px">{t["app_note"]}</p>')
     elif p['key'] == 'procad':
+        # The second button is the radiograph path, and its label has to say which
+        # input it takes. It used to read as a licence note ("X-ray research only"),
+        # which named the restriction and not the input, so a reader holding two
+        # films had no way to tell that this was the door for them.
         mesh_labels = {
-            'en': ('Open the local mesh inspector', 'X-ray research only (noncommercial)'),
-            'ar': ('افتح فاحص المجسمات المحلي', 'أبحاث الأشعة فقط (استخدام غير تجاري)'),
-            'de': ('Lokale Mesh-Prüfung öffnen', 'Röntgenforschung (nur nicht kommerziell)'),
-            'es': ('Abrir el inspector local de mallas', 'Investigación radiográfica (uso no comercial)'),
-            'fr': ('Ouvrir l’inspecteur local de maillages', 'Recherche radiographique (usage non commercial)'),
-            'hi': ('स्थानीय मेश निरीक्षक खोलें', 'एक्स-रे शोध (गैर-व्यावसायिक उपयोग)'),
-            'ru': ('Открыть локальную проверку сетки', 'Исследование рентгенограмм (некоммерческое использование)'),
-            'zh-hans': ('打开本地网格检查器', 'X 光研究（仅限非商业用途）')
+            'en': ('Open the local mesh inspector', 'Start from two radiographs (research only)'),
+            'ar': ('افتح فاحص المجسمات المحلي', 'ابدأ من أشعتين (بحثي فقط)'),
+            'de': ('Lokale Mesh-Prüfung öffnen', 'Mit zwei Röntgenbildern beginnen (nur Forschung)'),
+            'es': ('Abrir el inspector local de mallas', 'Empezar con dos radiografías (solo investigación)'),
+            'fr': ('Ouvrir l’inspecteur local de maillages', 'Partir de deux radiographies (recherche uniquement)'),
+            'hi': ('स्थानीय मेश निरीक्षक खोलें', 'दो रेडियोग्राफ़ से शुरू करें (केवल शोध)'),
+            'ru': ('Открыть локальную проверку сетки', 'Начать с двух рентгенограмм (только исследование)'),
+            'zh-hans': ('打开本地网格检查器', '从两张 X 光片开始（仅供研究）')
         }
         mesh, research = mesh_labels[lang]
         cta = (f'<div class="actions" style="margin-top:16px">'
