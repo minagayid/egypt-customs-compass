@@ -640,12 +640,18 @@ function screenStory() {
   if (!text) { state.screen = null; renderFlag(null); if ($('hd-read')) $('hd-read').hidden = true; return; }
   fillFromSentence(text);
   const result = screen(text, { age: pressed($('hd-age')) });
+  /* A sentence the list cannot read has no level and no stamp: the screen says so rather than
+     reporting "no warning pattern matched" about a check that did not happen. */
+  const screened = result.screened !== false;
   state.screen = {
-    level: result.level,
-    matches: result.matches,
-    line: triageLine(result.level, lang),
+    level: screened ? result.level : null,
+    matches: screened ? result.matches : [],
+    line: screened ? triageLine(result.level, lang) : '',
     caveat: caveat(lang),
-    checked_at: result.screened_at,
+    screened,
+    reason: result.reason || null,
+    languages: result.languages || [],
+    checked_at: screened ? result.screened_at : null,
   };
   renderFlag(state.screen);
   if ($('hd-read')) $('hd-read').hidden = true;
