@@ -49,6 +49,7 @@ const SERVED_IN_RULES = [
   { match: (b) => b === '/homzdoctor/me/', langs: ['en', 'ar'], why: 'account home: es, de and fr redirect to the English page, ru, hi and zh-hans answer 404' },
   { match: (b) => /\/account\/$/.test(b), langs: ['en', 'ar'], why: 'account pages: es, de, fr, ru, hi and zh-hans all answer 404' },
   { match: (b) => /\/verified-register\/$/.test(b), langs: ['en'], why: 'noindex receipt page, served in English only' },
+  { match: (b) => b === '/customs/check/', langs: ['en', 'ar'], why: 'the declaration check is written in English and Arabic and is noindex; es, de, fr, ru, hi and zh-hans answer 404' },
 ];
 const servedIn = (route) => {
   const b = basePath(route);

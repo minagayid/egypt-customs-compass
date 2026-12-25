@@ -8,7 +8,7 @@
 // rate won, and what the preference still needs. It prices nothing: an exporter is not the one
 // paying the duty, and a number here would invite it to be read as one.
 import { engine, json } from './estimate.js';
-import { handleEstimate } from '../../../lib/customs/handler.mjs';
+import { handleEstimate, methodRefusal } from '../../../lib/customs/handler.mjs';
 import { originAnswer } from '../../../lib/customs/origin.mjs';
 
 export async function onRequestPost({ request, env }) {
@@ -49,9 +49,8 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
-export async function onRequestGet() {
-  return json({
-    ok: false,
-    error: { code: 'method', message: 'POST a JSON body: { "input": "8504.40", "jurisdiction": "GB", "origin": "EG" }' },
-  }, 405);
-}
+/* The example in the refusal is this route's own body, so a person who got the method wrong is told
+ * what this route takes rather than what its neighbour takes. */
+const EXAMPLE = '{ "input": "8504.40", "jurisdiction": "GB", "origin": "EG" }';
+
+export const onRequestGet = () => methodRefusal(EXAMPLE);

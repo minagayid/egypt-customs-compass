@@ -14,7 +14,7 @@
 // publishes. The body is checked before the engine is touched, so a malformed check is refused
 // without reading a chapter.
 import { engine, json } from './estimate.js';
-import { handleEstimate } from '../../../lib/customs/handler.mjs';
+import { handleEstimate, methodRefusal } from '../../../lib/customs/handler.mjs';
 import { createFxResolver } from '../../../lib/customs/fx.mjs';
 import { checkDeclaration } from '../../../lib/customs/check.mjs';
 
@@ -99,9 +99,8 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
-export async function onRequestGet() {
-  return json({
-    ok: false,
-    error: { code: 'method', message: 'POST a JSON body: { "input": "8504.40", "value": {...}, "declared": { "duty": 0 } }' },
-  }, 405);
-}
+/* The example in the refusal is this route's own body, so a person who got the method wrong is told
+ * what this route takes rather than what its neighbour takes. */
+const EXAMPLE = '{ "input": "8504.40", "value": {...}, "declared": { "duty": 0 } }';
+
+export const onRequestGet = () => methodRefusal(EXAMPLE);
