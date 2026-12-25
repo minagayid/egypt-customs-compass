@@ -46,3 +46,27 @@ records, so the author becomes invisible. Two things keep them visible:
 
 The served site answers "who published this" through `deployed_by`; the repository answers "who
 wrote this" through the trailer and the author line. Neither replaces the other.
+
+## A status code is not a result
+
+The same rule as `deployed_by`, one layer down: the thing that reports success is not the thing that
+did the work. Three cases from this repository, all the same shape.
+
+- A page repainted the money it had not recomputed.
+- A token that never changed still returned a saved response.
+- On 25 December, a Kaggle kernel push returned **HTTP 200 with `hasError: true` and
+  `versionNumber: 0`**, and the push had not queued at all. The status line said success; the body
+  said the GPU session count was at its limit.
+
+So: read the body, not the status code. For the Kaggle API specifically:
+
+    POST https://www.kaggle.com/api/v1/kernels/push      # Bearer <token>
+    -> {"versionNumber": 4, "hasError": false}           # queued
+    -> {"versionNumber": 0, "hasError": true,
+        "error": "Maximum batch GPU session count of 2 reached."}   # NOT queued
+
+**Kaggle runs at most two batch GPU sessions at once** for this account. A third push is refused this
+way, silently, with a 200. Check `hasError` before assuming a run is coming, and poll
+`/api/v1/kernels/status?userName=<user>&kernelSlug=<slug>` to see what actually happened. The same
+applies to reading a kernel's output: `/api/v1/kernels/output` returns the log as JSON lines, and the
+run's own result line is only there if the run reached it.
