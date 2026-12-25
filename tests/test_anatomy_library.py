@@ -7,10 +7,19 @@ first two mechanically and pins the third to the sources the build reads.
 """
 import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_builder_ontology():
+    path = ROOT / 'scripts' / 'build-anatomy-ontology.py'
+    spec = importlib.util.spec_from_file_location('build_anatomy_ontology', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def load_builder():
@@ -259,3 +268,130 @@ class PrimaryDentition(unittest.TestCase):
         self.assertEqual(index['counts']['teeth'], 32)
         teeth = json.loads(docs['assets/anatomy/library/teeth.json'])
         self.assertEqual(sum(1 for t in teeth['teeth'] if t['dentition'] == 'primary'), 4)
+
+
+class AnatomyRegions(unittest.TestCase):
+    """Every region comes from the release's own trees, and the bridge is auditable.
+
+    The library used to carry a hand-typed region per row. Because a row carried no parent,
+    the only way to place a structure was a substring of its name, and every muscle belly's
+    IS-A parent is the concept "head of muscle organ" - so 40 muscles were filed under the
+    skull. These tests pin the replacement: regions are derived, the bridge from a release
+    concept to a region is data with a source on every row, and a row that disagrees with
+    the derivation stops the build.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.builder = load_builder()
+        cls.index = json.loads((ROOT / 'data' / 'anatomy' / 'index.json').read_text(encoding='utf-8'))
+        cls.rows = cls.index['structures']
+        cls.ontology = cls.builder.load_ontology(ROOT)
+        cls.regions = json.loads((ROOT / 'data' / 'anatomy' / 'ontology' / 'regions.json')
+                                 .read_text(encoding='utf-8'))
+        cls.by_name = {row['name_en']: row for row in cls.rows}
+
+    def region(self, name):
+        row = self.by_name[name]
+        region, _basis = self.builder.derive_region(row, self.ontology)
+        return region
+
+    def test_every_row_is_placed_and_agrees_with_the_derivation(self):
+        derived, unplaced, disagreements = self.builder.region_audit(self.rows, self.ontology)
+        self.assertEqual(unplaced, [])
+        self.assertEqual(disagreements, [])
+        self.assertEqual(len(derived), len(self.rows))
+
+    def test_no_muscle_sits_outside_its_parent_muscles_region(self):
+        parts = 0
+        for row in self.rows:
+            if row['kind'] != 'muscle':
+                continue
+            chain = self.builder.ancestors(self.ontology, row['fma_id'])
+            parent = self.builder.parent_muscle(row, chain, self.ontology)
+            if not parent:
+                continue
+            parts += 1
+            region, _basis = self.builder.derive_region(row, self.ontology)
+            self.assertEqual(region, self.ontology['parent_muscles'][parent]['region'],
+                             '%s (%s) is a part of %s' % (row['id'], row['name_en'], parent))
+        self.assertGreaterEqual(parts, 40, 'the belly rows should resolve to a parent muscle')
+
+    def test_no_belly_is_filed_under_the_skull(self):
+        for row in self.rows:
+            if row['kind'] != 'muscle':
+                continue
+            concept = (row.get('source_concept_name') or '').lower()
+            if ' head of ' not in ' %s ' % concept and not concept.startswith('head of '):
+                continue
+            if row['id'].endswith('inferior-oblique'):
+                continue  # a head-position muscle of the eye, not a belly of another muscle
+            self.assertNotEqual(self.region(row['name_en']), 'Skull',
+                                '%s is a belly of another muscle' % row['id'])
+
+    def test_the_pectoralis_major_pair(self):
+        for name in ('Abdominal part of left pectoralis major', 'Abdominal part of right pectoralis major',
+                     'Clavicular part of left pectoralis major', 'Clavicular part of right pectoralis major'):
+            self.assertEqual(self.region(name), 'Thorax', name)
+
+    def test_the_head_muscles_stay_under_the_skull(self):
+        for name in ('Left superior rectus', 'Right genioglossus', 'Left levator veli palatini',
+                     'Uvular muscle'):
+            self.assertEqual(self.region(name), 'Skull', name)
+
+    def test_the_skull_region_holds_only_genuine_head_muscles(self):
+        skull = [row for row in self.rows if row['kind'] == 'muscle' and row['region'] == 'Skull']
+        self.assertEqual(len(skull), 23)
+        for row in skull:
+            chain = self.builder.ancestors(self.ontology, row['fma_id'])
+            self.assertTrue(any(name in ('muscle of head', 'muscle of face', 'muscle of tongue',
+                                         'muscle of palate') for _t, _c, name in chain), row['id'])
+
+    def test_the_limb_grouping_does_not_hide_a_muscle_from_its_limb(self):
+        for name in ('Acromial part of left deltoid', 'Right supraspinatus', 'Left teres major',
+                     'Right subscapularis'):
+            self.assertEqual(self.region(name), 'Upper limb', name)
+        for name in ('Left gluteus maximus', 'Right piriformis', 'Left iliacus',
+                     'Right tensor fasciae latae'):
+            self.assertEqual(self.region(name), 'Lower limb', name)
+
+    def test_the_clavicular_decision_is_recorded(self):
+        major = next(row for row in self.regions['parent_muscles'] if row['muscle'] == 'pectoralis major')
+        self.assertIn('clavicular', major['source'])
+        self.assertEqual(major['region'], 'Thorax')
+
+    def test_the_independent_table_agrees_row_by_row(self):
+        import csv
+        path = ROOT / 'data' / 'anatomy' / 'ontology' / 'muscle-region-fix.csv'
+        with path.open(encoding='utf-8') as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual(len(rows), 40)
+        for row in rows:
+            structure = next(s for s in self.rows if s['id'] == row['structure_id'])
+            region, _basis = self.builder.derive_region(structure, self.ontology)
+            self.assertEqual(region, row['proposed_region'], row['structure_id'])
+
+    def test_every_bridge_row_cites_a_source(self):
+        for row in self.regions['parent_muscles']:
+            self.assertTrue((row.get('source') or '').strip(), row)
+        for row in self.regions['overrides']:
+            self.assertTrue((row.get('source') or '').strip(), row)
+
+    def test_the_generator_refuses_a_row_without_a_source(self):
+        module = load_builder_ontology()
+        doc = json.loads(json.dumps(self.regions))
+        doc['parent_muscles'][0]['source'] = ''
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'regions.json'
+            path.write_text(json.dumps(doc), encoding='utf-8')
+            with self.assertRaises(SystemExit):
+                module.authored(path)
+
+    def test_a_hand_typed_region_stops_the_build(self):
+        rows = [dict(row) for row in self.rows]
+        target = next(row for row in rows if row['id'] == 'mus-left-gluteus-maximus')
+        target['region'] = 'Skull'
+        target['region_ar'] = 'الجمجمة'
+        _derived, _unplaced, disagreements = self.builder.region_audit(rows, self.ontology)
+        self.assertTrue(any('mus-left-gluteus-maximus' in line for line in disagreements),
+                        'a typed region has to be caught')

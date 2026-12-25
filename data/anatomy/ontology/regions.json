@@ -1,0 +1,765 @@
+{
+ "schema": "anatomy-regions/1.0",
+ "what": "The bridge from a BodyParts3D 4.0 concept to one of this library's regions. Authored by hand, reviewed as data, and resolved to FMA ids by scripts/build-anatomy-ontology.py; the build derives every structure's region from these rows and stops when it cannot place one.",
+ "rules": [
+  "A tooth is Dentition and the skin surface is Surface: the library adds both sets itself.",
+  "Otherwise walk the structure's IS-A ancestors, then its PART-OF ancestors, deepest first, and take the first concept listed in concepts.",
+  "A muscle part whose ancestors stop at a generic zone (\"head of muscle organ\", \"zone of muscle organ\") takes the region of the muscle its concept name is a part of, from parent_muscles.",
+  "A structure listed in overrides keeps the region stated there, with its reason.",
+  "Anything else stops the build: no region is ever guessed from a word in a name."
+ ],
+ "concepts": [
+  {
+   "concept": "skull",
+   "region": "Skull"
+  },
+  {
+   "concept": "neurocranium",
+   "region": "Skull"
+  },
+  {
+   "concept": "viscerocranium",
+   "region": "Skull"
+  },
+  {
+   "concept": "head",
+   "region": "Skull"
+  },
+  {
+   "concept": "head proper",
+   "region": "Skull"
+  },
+  {
+   "concept": "face",
+   "region": "Skull"
+  },
+  {
+   "concept": "right parietal part of head",
+   "region": "Skull"
+  },
+  {
+   "concept": "muscle of head",
+   "region": "Skull"
+  },
+  {
+   "concept": "muscle of face",
+   "region": "Skull"
+  },
+  {
+   "concept": "muscle of tongue",
+   "region": "Skull"
+  },
+  {
+   "concept": "extrinsic muscle of tongue",
+   "region": "Skull"
+  },
+  {
+   "concept": "muscle of palate",
+   "region": "Skull"
+  },
+  {
+   "concept": "soft palate",
+   "region": "Skull"
+  },
+  {
+   "concept": "neck",
+   "region": "Neck"
+  },
+  {
+   "concept": "muscle of neck",
+   "region": "Neck"
+  },
+  {
+   "concept": "superficial muscle of neck",
+   "region": "Neck"
+  },
+  {
+   "concept": "muscle of larynx",
+   "region": "Neck"
+  },
+  {
+   "concept": "intrinsic muscle of larynx",
+   "region": "Neck"
+  },
+  {
+   "concept": "laryngeal cartilage",
+   "region": "Neck"
+  },
+  {
+   "concept": "muscle of pharynx",
+   "region": "Neck"
+  },
+  {
+   "concept": "constrictor muscle of pharynx",
+   "region": "Neck"
+  },
+  {
+   "concept": "thyroid cartilage",
+   "region": "Neck"
+  },
+  {
+   "concept": "cricoid cartilage",
+   "region": "Neck"
+  },
+  {
+   "concept": "arytenoid cartilage",
+   "region": "Neck"
+  },
+  {
+   "concept": "corniculate cartilage",
+   "region": "Neck"
+  },
+  {
+   "concept": "cuneiform cartilage",
+   "region": "Neck"
+  },
+  {
+   "concept": "epiglottis",
+   "region": "Neck"
+  },
+  {
+   "concept": "vertebral column",
+   "region": "Spine"
+  },
+  {
+   "concept": "cervical vertebral column",
+   "region": "Spine"
+  },
+  {
+   "concept": "thoracic vertebral column",
+   "region": "Spine"
+  },
+  {
+   "concept": "lumbar vertebral column",
+   "region": "Spine"
+  },
+  {
+   "concept": "vertebra",
+   "region": "Spine"
+  },
+  {
+   "concept": "sacrum",
+   "region": "Spine"
+  },
+  {
+   "concept": "muscle of vertebral column",
+   "region": "Spine"
+  },
+  {
+   "concept": "thorax",
+   "region": "Thorax"
+  },
+  {
+   "concept": "thoracic segment of trunk",
+   "region": "Thorax"
+  },
+  {
+   "concept": "chest wall",
+   "region": "Thorax"
+  },
+  {
+   "concept": "anterior chest wall",
+   "region": "Thorax"
+  },
+  {
+   "concept": "posterior chest",
+   "region": "Thorax"
+  },
+  {
+   "concept": "superficial chest wall",
+   "region": "Thorax"
+  },
+  {
+   "concept": "rib cage",
+   "region": "Thorax"
+  },
+  {
+   "concept": "left side of rib cage",
+   "region": "Thorax"
+  },
+  {
+   "concept": "right side of rib cage",
+   "region": "Thorax"
+  },
+  {
+   "concept": "muscle of thorax",
+   "region": "Thorax"
+  },
+  {
+   "concept": "sternum",
+   "region": "Thorax"
+  },
+  {
+   "concept": "skeletal system of thorax",
+   "region": "Thorax"
+  },
+  {
+   "concept": "sternal part of chest",
+   "region": "Thorax"
+  },
+  {
+   "concept": "heart",
+   "region": "Thorax"
+  },
+  {
+   "concept": "right side of heart",
+   "region": "Thorax"
+  },
+  {
+   "concept": "wall of right ventricle",
+   "region": "Thorax"
+  },
+  {
+   "concept": "wall of right side of heart",
+   "region": "Thorax"
+  },
+  {
+   "concept": "left side of heart",
+   "region": "Thorax"
+  },
+  {
+   "concept": "wall of left ventricle",
+   "region": "Thorax"
+  },
+  {
+   "concept": "abdomen",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "wall of abdomen",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "wall of abdomen proper",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "anterior abdominal wall",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "posterior abdominal wall",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "muscle of abdomen",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "muscle of anterior abdominal wall",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "musculature of anterior abdominal wall",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "abdominal segment of trunk",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "large intestine",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "wall of large intestine",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "muscle layer of large intestine",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "taenia coli",
+   "region": "Abdomen"
+  },
+  {
+   "concept": "pelvis",
+   "region": "Pelvis"
+  },
+  {
+   "concept": "pelvic girdle",
+   "region": "Pelvis"
+  },
+  {
+   "concept": "pelvic skeleton",
+   "region": "Pelvis"
+  },
+  {
+   "concept": "hip bone",
+   "region": "Pelvis"
+  },
+  {
+   "concept": "muscle of pelvis",
+   "region": "Pelvis"
+  },
+  {
+   "concept": "muscle of pelvic girdle",
+   "region": "Lower limb",
+   "note": "The release nests muscle of pelvic girdle inside muscle of lower limb (FMA37367 is_a FMA37368). This library keeps those muscles in Lower limb for the same reason as the shoulder: the region filter is flat, so a separate pelvic region would hide the gluteals from a reader browsing the lower limb. Pelvis holds the pelvic bones and the pelvic floor.",
+   "source": "BodyParts3D 4.0 IS-A tree: muscle of pelvic girdle is a child of muscle of lower limb"
+  },
+  {
+   "concept": "pelvic wall",
+   "region": "Pelvis"
+  },
+  {
+   "concept": "perineal muscle",
+   "region": "Pelvis"
+  },
+  {
+   "concept": "zone of levator ani",
+   "region": "Pelvis"
+  },
+  {
+   "concept": "right pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  {
+   "concept": "left pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  {
+   "concept": "muscle of pectoral girdle",
+   "region": "Upper limb",
+   "note": "The release nests muscle of shoulder inside muscle of upper limb (FMA33531 is_a FMA37347 is_a FMA9621). This library keeps those muscles in Upper limb because its region filter is flat - a structure sits in exactly one region - so a separate Shoulder girdle region would hide the deltoid and the rotator cuff from a reader browsing the upper limb. Shoulder girdle holds the girdle's bones.",
+   "source": "BodyParts3D 4.0 IS-A tree: muscle of shoulder / muscle of pectoral girdle are children of muscle of upper limb"
+  },
+  {
+   "concept": "muscle of shoulder",
+   "region": "Upper limb",
+   "note": "The release nests muscle of shoulder inside muscle of upper limb (FMA33531 is_a FMA37347 is_a FMA9621). This library keeps those muscles in Upper limb because its region filter is flat - a structure sits in exactly one region - so a separate Shoulder girdle region would hide the deltoid and the rotator cuff from a reader browsing the upper limb. Shoulder girdle holds the girdle's bones.",
+   "source": "BodyParts3D 4.0 IS-A tree: muscle of shoulder / muscle of pectoral girdle are children of muscle of upper limb"
+  },
+  {
+   "concept": "scapular part of right pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  {
+   "concept": "scapular part of left pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  {
+   "concept": "skeleton of right pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  {
+   "concept": "skeleton of left pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  {
+   "concept": "right bony pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  {
+   "concept": "left bony pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  {
+   "concept": "right upper limb",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "left upper limb",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "right free upper limb",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "left free upper limb",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "right arm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "left arm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "right forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "left forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "right hand",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "left hand",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "right hand proper",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "left hand proper",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of upper limb",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of free upper limb",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of arm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of hand",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "intrinsic muscle of hand",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of anterior compartment of arm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of posterior compartment of arm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of anterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "muscle of posterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "superficial muscle of anterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "superficial muscle of posterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "deep muscle of anterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "deep muscle of posterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "skeleton of right hand proper",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "skeleton of left hand proper",
+   "region": "Upper limb"
+  },
+  {
+   "concept": "lower limb",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "right lower limb",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "left lower limb",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "right free lower limb",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "left free lower limb",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "right thigh",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "left thigh",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "right leg",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "left leg",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "right foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "left foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "right foot proper",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "left foot proper",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of lower limb",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of free lower limb",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of thigh",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of leg",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "intrinsic muscle of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "intrinsic muscle of plantar part of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "intrinsic muscle of dorsum of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of anterior compartment of thigh",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of posterior compartment of thigh",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of medial compartment of thigh",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of anterior compartment of leg",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of posterior compartment of leg",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "muscle of lateral compartment of leg",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "superficial muscle of posterior compartment of leg",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "deep muscle of posterior compartment of leg",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "lumbrical of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "interosseous of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "plantar interosseous of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "sesamoid bone of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "abductor digiti minimi of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "flexor digiti minimi brevis of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "opponens digiti minimi of foot",
+   "region": "Lower limb"
+  },
+  {
+   "concept": "navicular bone of foot",
+   "region": "Lower limb"
+  }
+ ],
+ "parent_muscles": [
+  {
+   "muscle": "pectoralis major",
+   "region": "Thorax",
+   "source": "the release does model this muscle: the PART-OF tree has pectoralis major under superficial chest wall. Decision, recorded rather than left to a column edit: the clavicular parts go in Thorax with the abdominal part, because both are parts of the one muscle whose part_of parent is the chest wall; leaving them under Skull would file half a chest muscle in the head."
+  },
+  {
+   "muscle": "deltoid",
+   "region": "Upper limb",
+   "source": "the release models these as muscle of shoulder, which is a child of muscle of upper limb; kept in Upper limb for the same flat-filter reason as the shoulder muscles"
+  },
+  {
+   "muscle": "trapezius",
+   "region": "Upper limb",
+   "source": "the release models these as muscle of shoulder, which is a child of muscle of upper limb; kept in Upper limb for the same flat-filter reason as the shoulder muscles"
+  },
+  {
+   "muscle": "triceps brachii",
+   "region": "Upper limb",
+   "source": "muscle of arm in the release tree"
+  },
+  {
+   "muscle": "biceps brachii",
+   "region": "Upper limb",
+   "source": "muscle of arm; the release models only its heads, not the muscle"
+  },
+  {
+   "muscle": "pronator teres",
+   "region": "Upper limb",
+   "source": "muscle of forearm; the release models only its heads"
+  },
+  {
+   "muscle": "flexor carpi ulnaris",
+   "region": "Upper limb",
+   "source": "muscle of forearm; the release models only its heads"
+  },
+  {
+   "muscle": "flexor pollicis brevis",
+   "region": "Upper limb",
+   "source": "muscle of hand; the release models only its heads"
+  },
+  {
+   "muscle": "adductor pollicis",
+   "region": "Upper limb",
+   "source": "muscle of hand; the release models only its heads"
+  },
+  {
+   "muscle": "quadriceps femoris",
+   "region": "Lower limb",
+   "source": "muscle of thigh; the release models it as a zone, not as an organ"
+  },
+  {
+   "muscle": "gastrocnemius",
+   "region": "Lower limb",
+   "source": "muscle of leg; the release models only its heads"
+  },
+  {
+   "muscle": "biceps femoris",
+   "region": "Lower limb",
+   "source": "muscle of thigh; the release models only its heads"
+  },
+  {
+   "muscle": "flexor hallucis brevis",
+   "region": "Lower limb",
+   "source": "muscle of foot; the release models only its heads"
+  },
+  {
+   "muscle": "adductor hallucis",
+   "region": "Lower limb",
+   "source": "muscle of foot; the release models only its heads"
+  },
+  {
+   "muscle": "levator ani",
+   "region": "Pelvis",
+   "source": "muscle of pelvis; the release models it as a zone of muscle organ"
+  },
+  {
+   "muscle": "longus colli",
+   "region": "Neck",
+   "source": "prevertebral muscle of neck; the release models only its parts"
+  },
+  {
+   "muscle": "cricothyroid",
+   "region": "Neck",
+   "source": "muscle of larynx in the release tree"
+  },
+  {
+   "muscle": "oblique arytenoid",
+   "region": "Neck",
+   "source": "muscle of larynx in the release tree"
+  },
+  {
+   "muscle": "aryepiglotticus",
+   "region": "Neck",
+   "source": "zone of oblique arytenoid, a muscle of the larynx"
+  },
+  {
+   "muscle": "papillary muscle of right ventricle",
+   "region": "Thorax",
+   "source": "part of the right ventricle wall in the release part_of tree"
+  },
+  {
+   "muscle": "lateral papillary muscle of left ventricle",
+   "region": "Thorax",
+   "source": "part of the left ventricle wall in the release part_of tree"
+  },
+  {
+   "muscle": "taenia coli",
+   "region": "Abdomen",
+   "source": "subdivision of the muscle layer of the large intestine"
+  }
+ ],
+ "overrides": [
+  {
+   "structure": "skel-hyoid-bone",
+   "region": "Neck",
+   "source": "the release puts the hyoid in the viscerocranium; it sits in the neck"
+  },
+  {
+   "structure": "skel-hyoid-bone-2",
+   "region": "Neck",
+   "source": "the release puts the hyoid in the viscerocranium; it sits in the neck"
+  },
+  {
+   "structure": "skel-manubrium",
+   "region": "Thorax",
+   "source": "the release models the manubrium as an organ zone with no part_of parent"
+  },
+  {
+   "structure": "skel-coccyx",
+   "region": "Spine",
+   "source": "from the Oregon State coccyx model, which is not in the release and has no FMA id"
+  },
+  {
+   "structure": "cart-articular-disk-of-symphysis",
+   "region": "Pelvis",
+   "source": "the release gives this disk no regional ancestor"
+  }
+ ],
+ "cross_checks": [
+  {
+   "file": "muscle-region-fix.csv",
+   "what": "The 40-row table the anatomy lane produced independently, from the structure names alone. Kept as data and checked row by row against the derivation; it is a cross-check, not a source.",
+   "rows": 40
+  }
+ ]
+}

@@ -1,0 +1,613 @@
+{
+ "concepts": {
+  "FMA10429": {
+   "name": "wall of abdomen proper",
+   "region": "Abdomen"
+  },
+  "FMA10430": {
+   "name": "pelvic wall",
+   "region": "Pelvis"
+  },
+  "FMA11343": {
+   "name": "right foot",
+   "region": "Lower limb"
+  },
+  "FMA11344": {
+   "name": "left foot",
+   "region": "Lower limb"
+  },
+  "FMA11345": {
+   "name": "right forearm",
+   "region": "Upper limb"
+  },
+  "FMA11346": {
+   "name": "left forearm",
+   "region": "Upper limb"
+  },
+  "FMA13478": {
+   "name": "vertebral column",
+   "region": "Spine"
+  },
+  "FMA14619": {
+   "name": "wall of large intestine",
+   "region": "Abdomen"
+  },
+  "FMA14627": {
+   "name": "anterior abdominal wall",
+   "region": "Abdomen"
+  },
+  "FMA14628": {
+   "name": "posterior abdominal wall",
+   "region": "Abdomen"
+  },
+  "FMA14971": {
+   "name": "muscle layer of large intestine",
+   "region": "Abdomen"
+  },
+  "FMA15041": {
+   "name": "taenia coli",
+   "region": "Abdomen"
+  },
+  "FMA16202": {
+   "name": "sacrum",
+   "region": "Spine"
+  },
+  "FMA16203": {
+   "name": "lumbar vertebral column",
+   "region": "Spine"
+  },
+  "FMA16581": {
+   "name": "pelvic girdle",
+   "region": "Pelvis"
+  },
+  "FMA16585": {
+   "name": "hip bone",
+   "region": "Pelvis"
+  },
+  "FMA19086": {
+   "name": "muscle of pelvis",
+   "region": "Pelvis"
+  },
+  "FMA19089": {
+   "name": "zone of levator ani",
+   "region": "Pelvis"
+  },
+  "FMA20224": {
+   "name": "right side of rib cage",
+   "region": "Thorax"
+  },
+  "FMA20225": {
+   "name": "left side of rib cage",
+   "region": "Thorax"
+  },
+  "FMA20278": {
+   "name": "muscle of anterior abdominal wall",
+   "region": "Abdomen"
+  },
+  "FMA22424": {
+   "name": "muscle of anterior compartment of thigh",
+   "region": "Lower limb"
+  },
+  "FMA22427": {
+   "name": "muscle of posterior compartment of thigh",
+   "region": "Lower limb"
+  },
+  "FMA22439": {
+   "name": "muscle of medial compartment of thigh",
+   "region": "Lower limb"
+  },
+  "FMA22470": {
+   "name": "muscle of thigh",
+   "region": "Lower limb"
+  },
+  "FMA22471": {
+   "name": "muscle of leg",
+   "region": "Lower limb"
+  },
+  "FMA22472": {
+   "name": "muscle of anterior compartment of leg",
+   "region": "Lower limb"
+  },
+  "FMA22473": {
+   "name": "muscle of lateral compartment of leg",
+   "region": "Lower limb"
+  },
+  "FMA22474": {
+   "name": "muscle of posterior compartment of leg",
+   "region": "Lower limb"
+  },
+  "FMA22594": {
+   "name": "muscle of vertebral column",
+   "region": "Spine"
+  },
+  "FMA23218": {
+   "name": "right pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  "FMA23219": {
+   "name": "left pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  "FMA24138": {
+   "name": "cervical vertebral column",
+   "region": "Spine"
+  },
+  "FMA24163": {
+   "name": "skeleton of right pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  "FMA24164": {
+   "name": "skeleton of left pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  "FMA24499": {
+   "name": "navicular bone of foot",
+   "region": "Lower limb"
+  },
+  "FMA24728": {
+   "name": "face",
+   "region": "Skull"
+  },
+  "FMA24866": {
+   "name": "sternal part of chest",
+   "region": "Thorax"
+  },
+  "FMA24880": {
+   "name": "right free upper limb",
+   "region": "Upper limb"
+  },
+  "FMA24881": {
+   "name": "left free upper limb",
+   "region": "Upper limb"
+  },
+  "FMA24882": {
+   "name": "right free lower limb",
+   "region": "Lower limb"
+  },
+  "FMA24883": {
+   "name": "left free lower limb",
+   "region": "Lower limb"
+  },
+  "FMA24895": {
+   "name": "right arm",
+   "region": "Upper limb"
+  },
+  "FMA24896": {
+   "name": "left arm",
+   "region": "Upper limb"
+  },
+  "FMA24968": {
+   "name": "right thigh",
+   "region": "Lower limb"
+  },
+  "FMA24969": {
+   "name": "left thigh",
+   "region": "Lower limb"
+  },
+  "FMA24980": {
+   "name": "right leg",
+   "region": "Lower limb"
+  },
+  "FMA24981": {
+   "name": "left leg",
+   "region": "Lower limb"
+  },
+  "FMA25572": {
+   "name": "right bony pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  "FMA25573": {
+   "name": "left bony pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  "FMA259054": {
+   "name": "wall of abdomen",
+   "region": "Abdomen"
+  },
+  "FMA259209": {
+   "name": "thoracic segment of trunk",
+   "region": "Thorax"
+  },
+  "FMA259211": {
+   "name": "abdominal segment of trunk",
+   "region": "Abdomen"
+  },
+  "FMA33531": {
+   "name": "muscle of shoulder",
+   "region": "Upper limb"
+  },
+  "FMA33646": {
+   "name": "scapular part of right pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  "FMA33647": {
+   "name": "scapular part of left pectoral girdle",
+   "region": "Shoulder girdle"
+  },
+  "FMA37347": {
+   "name": "muscle of pectoral girdle",
+   "region": "Upper limb"
+  },
+  "FMA37348": {
+   "name": "muscle of free upper limb",
+   "region": "Upper limb"
+  },
+  "FMA37367": {
+   "name": "muscle of pelvic girdle",
+   "region": "Lower limb"
+  },
+  "FMA37368": {
+   "name": "muscle of free lower limb",
+   "region": "Lower limb"
+  },
+  "FMA37369": {
+   "name": "muscle of foot",
+   "region": "Lower limb"
+  },
+  "FMA37370": {
+   "name": "muscle of arm",
+   "region": "Upper limb"
+  },
+  "FMA37371": {
+   "name": "muscle of forearm",
+   "region": "Upper limb"
+  },
+  "FMA37372": {
+   "name": "muscle of hand",
+   "region": "Upper limb"
+  },
+  "FMA37451": {
+   "name": "abductor digiti minimi of foot",
+   "region": "Lower limb"
+  },
+  "FMA37453": {
+   "name": "lumbrical of foot",
+   "region": "Lower limb"
+  },
+  "FMA37455": {
+   "name": "flexor digiti minimi brevis of foot",
+   "region": "Lower limb"
+  },
+  "FMA37456": {
+   "name": "interosseous of foot",
+   "region": "Lower limb"
+  },
+  "FMA37458": {
+   "name": "plantar interosseous of foot",
+   "region": "Lower limb"
+  },
+  "FMA37711": {
+   "name": "muscle of anterior compartment of arm",
+   "region": "Upper limb"
+  },
+  "FMA37712": {
+   "name": "muscle of posterior compartment of arm",
+   "region": "Upper limb"
+  },
+  "FMA38456": {
+   "name": "muscle of anterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  "FMA38472": {
+   "name": "superficial muscle of anterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  "FMA38475": {
+   "name": "deep muscle of anterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  "FMA38488": {
+   "name": "muscle of posterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  "FMA38491": {
+   "name": "superficial muscle of posterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  "FMA38509": {
+   "name": "deep muscle of posterior compartment of forearm",
+   "region": "Upper limb"
+  },
+  "FMA42380": {
+   "name": "intrinsic muscle of hand",
+   "region": "Upper limb"
+  },
+  "FMA45096": {
+   "name": "sesamoid bone of foot",
+   "region": "Lower limb"
+  },
+  "FMA46562": {
+   "name": "muscle of larynx",
+   "region": "Neck"
+  },
+  "FMA46565": {
+   "name": "skull",
+   "region": "Skull"
+  },
+  "FMA46619": {
+   "name": "muscle of pharynx",
+   "region": "Neck"
+  },
+  "FMA46620": {
+   "name": "constrictor muscle of pharynx",
+   "region": "Neck"
+  },
+  "FMA46689": {
+   "name": "muscle of tongue",
+   "region": "Skull"
+  },
+  "FMA46699": {
+   "name": "extrinsic muscle of tongue",
+   "region": "Skull"
+  },
+  "FMA46726": {
+   "name": "muscle of palate",
+   "region": "Skull"
+  },
+  "FMA46751": {
+   "name": "muscle of face",
+   "region": "Skull"
+  },
+  "FMA50060": {
+   "name": "chest wall",
+   "region": "Thorax"
+  },
+  "FMA50061": {
+   "name": "superficial chest wall",
+   "region": "Thorax"
+  },
+  "FMA53672": {
+   "name": "neurocranium",
+   "region": "Skull"
+  },
+  "FMA53673": {
+   "name": "viscerocranium",
+   "region": "Skull"
+  },
+  "FMA54545": {
+   "name": "head proper",
+   "region": "Skull"
+  },
+  "FMA55021": {
+   "name": "soft palate",
+   "region": "Skull"
+  },
+  "FMA55099": {
+   "name": "thyroid cartilage",
+   "region": "Neck"
+  },
+  "FMA55108": {
+   "name": "laryngeal cartilage",
+   "region": "Neck"
+  },
+  "FMA55109": {
+   "name": "arytenoid cartilage",
+   "region": "Neck"
+  },
+  "FMA55110": {
+   "name": "corniculate cartilage",
+   "region": "Neck"
+  },
+  "FMA55111": {
+   "name": "cuneiform cartilage",
+   "region": "Neck"
+  },
+  "FMA55130": {
+   "name": "epiglottis",
+   "region": "Neck"
+  },
+  "FMA55226": {
+   "name": "intrinsic muscle of larynx",
+   "region": "Neck"
+  },
+  "FMA61068": {
+   "name": "right hand proper",
+   "region": "Upper limb"
+  },
+  "FMA61069": {
+   "name": "left hand proper",
+   "region": "Upper limb"
+  },
+  "FMA61732": {
+   "name": "right parietal part of head",
+   "region": "Skull"
+  },
+  "FMA64822": {
+   "name": "superficial muscle of neck",
+   "region": "Neck"
+  },
+  "FMA65004": {
+   "name": "superficial muscle of posterior compartment of leg",
+   "region": "Lower limb"
+  },
+  "FMA65008": {
+   "name": "deep muscle of posterior compartment of leg",
+   "region": "Lower limb"
+  },
+  "FMA65020": {
+   "name": "intrinsic muscle of foot",
+   "region": "Lower limb"
+  },
+  "FMA65045": {
+   "name": "intrinsic muscle of dorsum of foot",
+   "region": "Lower limb"
+  },
+  "FMA65046": {
+   "name": "intrinsic muscle of plantar part of foot",
+   "region": "Lower limb"
+  },
+  "FMA7088": {
+   "name": "heart",
+   "region": "Thorax"
+  },
+  "FMA7154": {
+   "name": "head",
+   "region": "Skull"
+  },
+  "FMA7155": {
+   "name": "neck",
+   "region": "Neck"
+  },
+  "FMA7165": {
+   "name": "right side of heart",
+   "region": "Thorax"
+  },
+  "FMA7166": {
+   "name": "left side of heart",
+   "region": "Thorax"
+  },
+  "FMA7184": {
+   "name": "lower limb",
+   "region": "Lower limb"
+  },
+  "FMA7185": {
+   "name": "right upper limb",
+   "region": "Upper limb"
+  },
+  "FMA7186": {
+   "name": "left upper limb",
+   "region": "Upper limb"
+  },
+  "FMA7187": {
+   "name": "right lower limb",
+   "region": "Lower limb"
+  },
+  "FMA7188": {
+   "name": "left lower limb",
+   "region": "Lower limb"
+  },
+  "FMA7201": {
+   "name": "large intestine",
+   "region": "Abdomen"
+  },
+  "FMA72062": {
+   "name": "pelvic skeleton",
+   "region": "Pelvis"
+  },
+  "FMA73086": {
+   "name": "right foot proper",
+   "region": "Lower limb"
+  },
+  "FMA73087": {
+   "name": "left foot proper",
+   "region": "Lower limb"
+  },
+  "FMA73703": {
+   "name": "wall of right side of heart",
+   "region": "Thorax"
+  },
+  "FMA7480": {
+   "name": "rib cage",
+   "region": "Thorax"
+  },
+  "FMA7481": {
+   "name": "skeletal system of thorax",
+   "region": "Thorax"
+  },
+  "FMA7485": {
+   "name": "sternum",
+   "region": "Thorax"
+  },
+  "FMA78435": {
+   "name": "musculature of anterior abdominal wall",
+   "region": "Abdomen"
+  },
+  "FMA79181": {
+   "name": "skeleton of right hand proper",
+   "region": "Upper limb"
+  },
+  "FMA79182": {
+   "name": "skeleton of left hand proper",
+   "region": "Upper limb"
+  },
+  "FMA86033": {
+   "name": "opponens digiti minimi of foot",
+   "region": "Lower limb"
+  },
+  "FMA87543": {
+   "name": "anterior chest wall",
+   "region": "Thorax"
+  },
+  "FMA87552": {
+   "name": "posterior chest",
+   "region": "Thorax"
+  },
+  "FMA9140": {
+   "name": "thoracic vertebral column",
+   "region": "Spine"
+  },
+  "FMA9533": {
+   "name": "wall of right ventricle",
+   "region": "Thorax"
+  },
+  "FMA9556": {
+   "name": "wall of left ventricle",
+   "region": "Thorax"
+  },
+  "FMA9576": {
+   "name": "thorax",
+   "region": "Thorax"
+  },
+  "FMA9577": {
+   "name": "abdomen",
+   "region": "Abdomen"
+  },
+  "FMA9578": {
+   "name": "pelvis",
+   "region": "Pelvis"
+  },
+  "FMA9615": {
+   "name": "cricoid cartilage",
+   "region": "Neck"
+  },
+  "FMA9616": {
+   "name": "muscle of head",
+   "region": "Skull"
+  },
+  "FMA9617": {
+   "name": "muscle of neck",
+   "region": "Neck"
+  },
+  "FMA9619": {
+   "name": "muscle of thorax",
+   "region": "Thorax"
+  },
+  "FMA9620": {
+   "name": "muscle of abdomen",
+   "region": "Abdomen"
+  },
+  "FMA9621": {
+   "name": "muscle of upper limb",
+   "region": "Upper limb"
+  },
+  "FMA9622": {
+   "name": "muscle of lower limb",
+   "region": "Lower limb"
+  },
+  "FMA9623": {
+   "name": "perineal muscle",
+   "region": "Pelvis"
+  },
+  "FMA9713": {
+   "name": "right hand",
+   "region": "Upper limb"
+  },
+  "FMA9714": {
+   "name": "left hand",
+   "region": "Upper limb"
+  },
+  "FMA9914": {
+   "name": "vertebra",
+   "region": "Spine"
+  }
+ },
+ "release": {
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "name": "BodyParts3D 4.0 (20130619)",
+  "page": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+  "publisher": "Database Center for Life Science (DBCLS), Japan, through the LSDB Archive"
+ },
+ "schema": "anatomy-concept-regions/1.0",
+ "what": "Every release concept this library maps to a region, resolved to its FMA id from data/anatomy/ontology/regions.json. Generated; edit regions.json instead."
+}

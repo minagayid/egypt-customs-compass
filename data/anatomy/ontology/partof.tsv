@@ -1,0 +1,472 @@
+child id	child name	parent id	parent name
+FMA10014	ninth thoracic vertebra	FMA73103	posterior thoracic wall
+FMA10037	tenth thoracic vertebra	FMA73103	posterior thoracic wall
+FMA10059	eleventh thoracic vertebra	FMA73103	posterior thoracic wall
+FMA10081	twelfth thoracic vertebra	FMA73103	posterior thoracic wall
+FMA10427	body wall	FMA7181	trunk
+FMA10428	thoracic wall	FMA50060	chest wall
+FMA10429	wall of abdomen proper	FMA259054	wall of abdomen
+FMA10430	pelvic wall	FMA259054	wall of abdomen
+FMA10458	intervertebral disk of first thoracic vertebra	FMA26089	first thoracic intervertebral symphysis
+FMA11343	right foot	FMA24882	right free lower limb
+FMA11344	left foot	FMA24883	left free lower limb
+FMA11345	right forearm	FMA24880	right free upper limb
+FMA11346	left forearm	FMA24881	left free upper limb
+FMA12519	atlas	FMA7155	neck
+FMA12520	axis	FMA7155	neck
+FMA12521	third cervical vertebra	FMA7155	neck
+FMA12522	fourth cervical vertebra	FMA7155	neck
+FMA12523	fifth cervical vertebra	FMA7155	neck
+FMA12524	sixth cervical vertebra	FMA7155	neck
+FMA12525	seventh cervical vertebra	FMA7155	neck
+FMA13072	first lumbar vertebra	FMA72065	set of lumbar vertebrae
+FMA13073	second lumbar vertebra	FMA72065	set of lumbar vertebrae
+FMA13074	third lumbar vertebra	FMA72065	set of lumbar vertebrae
+FMA13075	fourth lumbar vertebra	FMA72065	set of lumbar vertebrae
+FMA13076	fifth lumbar vertebra	FMA72065	set of lumbar vertebrae
+FMA13295	diaphragm	FMA9576	thorax
+FMA13322	right clavicle	FMA24163	skeleton of right pectoral girdle
+FMA13323	left clavicle	FMA24164	skeleton of left pectoral girdle
+FMA13336	right external oblique	FMA78435	musculature of anterior abdominal wall
+FMA13337	left external oblique	FMA78435	musculature of anterior abdominal wall
+FMA13373	right pectoralis major	FMA50061	superficial chest wall
+FMA13374	left pectoralis major	FMA50061	superficial chest wall
+FMA13375	right pectoralis minor	FMA50061	superficial chest wall
+FMA13376	left pectoralis minor	FMA50061	superficial chest wall
+FMA13381	right rhomboid major	FMA33646	scapular part of right pectoral girdle
+FMA13382	left rhomboid major	FMA33647	scapular part of left pectoral girdle
+FMA13383	right rhomboid minor	FMA33646	scapular part of right pectoral girdle
+FMA13384	left rhomboid minor	FMA33647	scapular part of left pectoral girdle
+FMA13395	right scapula	FMA24163	skeleton of right pectoral girdle
+FMA13396	left scapula	FMA24164	skeleton of left pectoral girdle
+FMA13398	right serratus anterior	FMA50061	superficial chest wall
+FMA13399	left serratus anterior	FMA50072	left lateral superficial chest wall
+FMA13411	left subclavius	FMA50061	superficial chest wall
+FMA13412	right subclavius	FMA50061	superficial chest wall
+FMA13478	vertebral column	FMA71221	axial skeleton
+FMA13495	intervertebral disk of second thoracic vertebra	FMA26094	second thoracic intervertebral symphysis
+FMA13500	intervertebral disk of third thoracic vertebra	FMA26095	third thoracic intervertebral symphysis
+FMA13501	intervertebral disk of fourth thoracic vertebra	FMA26096	fourth thoracic intervertebral symphysis
+FMA13502	intervertebral disk of fifth thoracic vertebra	FMA26097	fifth thoracic intervertebral symphysis
+FMA13503	intervertebral disk of sixth thoracic vertebra	FMA26098	sixth thoracic intervertebral symphysis
+FMA13504	intervertebral disk of seventh thoracic vertebra	FMA26099	seventh thoracic intervertebral symphysis
+FMA13505	intervertebral disk of eighth thoracic vertebra	FMA26100	eighth thoracic intervertebral symphysis
+FMA13506	intervertebral disk of ninth thoracic vertebra	FMA26101	ninth thoracic intervertebral symphysis
+FMA13507	intervertebral disk of tenth thoracic vertebra	FMA26102	tenth thoracic intervertebral symphysis
+FMA13508	intervertebral disk of eleventh thoracic vertebra	FMA26103	eleventh thoracic intervertebral symphysis
+FMA13896	intervertebral disk of third cervical vertebra	FMA26078	third cervical intervertebral symphysis
+FMA13897	intervertebral disk of fourth cervical vertebra	FMA26083	fourth cervical intervertebral symphysis
+FMA13898	intervertebral disk of fifth cervical vertebra	FMA26084	fifth cervical intervertebral symphysis
+FMA13899	intervertebral disk of sixth cervical vertebra	FMA26085	sixth cervical intervertebral symphysis
+FMA13900	intervertebral disk of seventh cervical vertebra	FMA26086	seventh cervical intervertebral symphysis
+FMA14619	wall of large intestine	FMA7201	large intestine
+FMA14627	anterior abdominal wall	FMA10429	wall of abdomen proper
+FMA14628	posterior abdominal wall	FMA10429	wall of abdomen proper
+FMA14971	muscle layer of large intestine	FMA14619	wall of large intestine
+FMA15042	taenia mesocolica	FMA14971	muscle layer of large intestine
+FMA15043	taenia omentalis	FMA14971	muscle layer of large intestine
+FMA15044	taenia libera	FMA14971	muscle layer of large intestine
+FMA16033	intervertebral disk of first lumbar vertebra	FMA26105	first lumbar intervertebral symphysis
+FMA16034	intervertebral disk of second lumbar vertebra	FMA26106	second lumbar intervertebral symphysis
+FMA16035	intervertebral disk of third lumbar vertebra	FMA26107	third lumbar intervertebral symphysis
+FMA16036	intervertebral disk of fourth lumbar vertebra	FMA26108	fourth lumbar intervertebral symphysis
+FMA16037	intervertebral disk of fifth lumbar vertebra	FMA26109	fifth lumbar intervertebral symphysis
+FMA16202	sacrum	FMA13478	vertebral column
+FMA16203	lumbar vertebral column	FMA13478	vertebral column
+FMA16581	pelvic girdle	FMA7184	lower limb
+FMA16586	right hip bone	FMA72062	pelvic skeleton
+FMA16587	left hip bone	FMA72062	pelvic skeleton
+FMA20224	right side of rib cage	FMA7480	rib cage
+FMA20225	left side of rib cage	FMA7480	rib cage
+FMA22324	right obturator internus	FMA10430	pelvic wall
+FMA22325	left obturator internus	FMA10430	pelvic wall
+FMA22340	right piriformis	FMA10430	pelvic wall
+FMA22341	left piriformis	FMA10430	pelvic wall
+FMA22342	right psoas major	FMA14628	posterior abdominal wall
+FMA22343	left psoas major	FMA14628	posterior abdominal wall
+FMA230986	middle phalanx of right little toe	FMA60343	right little toe
+FMA230988	middle phalanx of left little toe	FMA60344	left little toe
+FMA23130	right humerus	FMA24895	right arm
+FMA23131	left humerus	FMA24896	left arm
+FMA231424	body proper	FMA20394	human body
+FMA23218	right pectoral girdle	FMA7185	right upper limb
+FMA23219	left pectoral girdle	FMA7186	left upper limb
+FMA23464	right radius	FMA11345	right forearm
+FMA23465	left radius	FMA11346	left forearm
+FMA23467	right ulna	FMA11345	right forearm
+FMA23468	left ulna	FMA11346	left forearm
+FMA23725	right trapezoid	FMA24940	right wrist
+FMA23876	skeleton (in vivo)	FMA23881	skeletal system
+FMA23881	skeletal system	FMA7482	musculoskeletal system
+FMA23938	middle phalanx of left index finger	FMA60334	left index finger
+FMA23940	middle phalanx of left middle finger	FMA60332	left middle finger
+FMA23942	middle phalanx of left ring finger	FMA60330	left ring finger
+FMA23944	middle phalanx of left little finger	FMA60328	left little finger
+FMA23951	distal phalanx of left thumb	FMA60326	left thumb
+FMA23953	distal phalanx of left index finger	FMA60334	left index finger
+FMA23955	distal phalanx of left middle finger	FMA60332	left middle finger
+FMA23957	distal phalanx of left ring finger	FMA60330	left ring finger
+FMA23959	distal phalanx of left little finger	FMA60328	left little finger
+FMA24138	cervical vertebral column	FMA13478	vertebral column
+FMA24163	skeleton of right pectoral girdle	FMA23218	right pectoral girdle
+FMA24164	skeleton of left pectoral girdle	FMA25573	left bony pectoral girdle
+FMA24435	right scaphoid	FMA24940	right wrist
+FMA24436	left scaphoid	FMA24941	left wrist
+FMA24437	right lunate	FMA24940	right wrist
+FMA24438	left lunate	FMA24941	left wrist
+FMA24439	right triquetral	FMA24940	right wrist
+FMA24440	left triquetral	FMA24941	left wrist
+FMA24441	right pisiform	FMA24940	right wrist
+FMA24442	left pisiform	FMA24941	left wrist
+FMA24443	right trapezium	FMA24940	right wrist
+FMA24444	left trapezium	FMA24941	left wrist
+FMA24445	left trapezoid	FMA24941	left wrist
+FMA24446	right capitate	FMA24940	right wrist
+FMA24447	left capitate	FMA24941	left wrist
+FMA24448	right hamate	FMA24940	right wrist
+FMA24449	left hamate	FMA24941	left wrist
+FMA24450	proximal phalanx of right thumb	FMA60325	right thumb
+FMA24451	proximal phalanx of right index finger	FMA60333	right index finger
+FMA24452	proximal phalanx of right middle finger	FMA60331	right middle finger
+FMA24453	proximal phalanx of right ring finger	FMA60329	right ring finger
+FMA24454	proximal phalanx of right little finger	FMA60327	right little finger
+FMA24455	middle phalanx of right index finger	FMA60333	right index finger
+FMA24456	middle phalanx of right middle finger	FMA60331	right middle finger
+FMA24457	middle phalanx of right ring finger	FMA60329	right ring finger
+FMA24458	middle phalanx of right little finger	FMA60327	right little finger
+FMA24459	distal phalanx of right thumb	FMA60325	right thumb
+FMA24460	distal phalanx of right index finger	FMA60333	right index finger
+FMA24461	distal phalanx of right middle finger	FMA60331	right middle finger
+FMA24462	distal phalanx of right ring finger	FMA60329	right ring finger
+FMA24463	distal phalanx of right little finger	FMA60327	right little finger
+FMA24464	right first metacarpal bone	FMA61068	right hand proper
+FMA24465	left first metacarpal bone	FMA79182	skeleton of left hand proper
+FMA24466	right second metacarpal bone	FMA61068	right hand proper
+FMA24467	left second metacarpal bone	FMA79182	skeleton of left hand proper
+FMA24468	right third metacarpal bone	FMA61068	right hand proper
+FMA24469	left third metacarpal bone	FMA79182	skeleton of left hand proper
+FMA24470	right fourth metacarpal bone	FMA61068	right hand proper
+FMA24471	left fourth metacarpal bone	FMA79182	skeleton of left hand proper
+FMA24472	right fifth metacarpal bone	FMA61068	right hand proper
+FMA24473	left fifth metacarpal bone	FMA79182	skeleton of left hand proper
+FMA24474	right femur	FMA24968	right thigh
+FMA24475	left femur	FMA24969	left thigh
+FMA24477	right tibia	FMA24980	right leg
+FMA24478	left tibia	FMA24981	left leg
+FMA24480	right fibula	FMA24980	right leg
+FMA24481	left fibula	FMA24981	left leg
+FMA24482	right talus	FMA11343	right foot
+FMA24483	left talus	FMA11344	left foot
+FMA24486	right patella	FMA79065	patellar part of right knee
+FMA24487	left patella	FMA79066	patellar part of left knee
+FMA24497	right calcaneus	FMA11343	right foot
+FMA24498	left calcaneus	FMA11344	left foot
+FMA24500	navicular bone of right foot	FMA11343	right foot
+FMA24501	navicular bone of left foot	FMA11344	left foot
+FMA24507	right first metatarsal bone	FMA73086	right foot proper
+FMA24508	left first metatarsal bone	FMA73087	left foot proper
+FMA24509	right second metatarsal bone	FMA73086	right foot proper
+FMA24510	left second metatarsal bone	FMA73087	left foot proper
+FMA24511	right third metatarsal bone	FMA73086	right foot proper
+FMA24512	left third metatarsal bone	FMA73087	left foot proper
+FMA24513	right fourth metatarsal bone	FMA73086	right foot proper
+FMA24514	left fourth metatarsal bone	FMA73087	left foot proper
+FMA24515	right fifth metatarsal bone	FMA73086	right foot proper
+FMA24516	left fifth metatarsal bone	FMA73087	left foot proper
+FMA24521	right medial cuneiform bone	FMA11343	right foot
+FMA24522	left medial cuneiform bone	FMA11344	left foot
+FMA24523	right intermediate cuneiform bone	FMA11343	right foot
+FMA24524	left intermediate cuneiform bone	FMA11344	left foot
+FMA24525	right lateral cuneiform bone	FMA11343	right foot
+FMA24526	left lateral cuneiform bone	FMA11344	left foot
+FMA24528	right cuboid bone	FMA11343	right foot
+FMA24529	left cuboid bone	FMA11344	left foot
+FMA24728	face	FMA7154	head
+FMA24816	anterior chest	FMA9576	thorax
+FMA24866	sternal part of chest	FMA87543	anterior chest wall
+FMA24880	right free upper limb	FMA7185	right upper limb
+FMA24881	left free upper limb	FMA7186	left upper limb
+FMA24882	right free lower limb	FMA7187	right lower limb
+FMA24883	left free lower limb	FMA7188	left lower limb
+FMA24895	right arm	FMA24880	right free upper limb
+FMA24896	left arm	FMA24881	left free upper limb
+FMA24940	right wrist	FMA24880	right free upper limb
+FMA24941	left wrist	FMA24881	left free upper limb
+FMA24968	right thigh	FMA24882	right free lower limb
+FMA24969	left thigh	FMA24883	left free lower limb
+FMA24977	right knee	FMA24882	right free lower limb
+FMA24978	left knee	FMA24883	left free lower limb
+FMA24980	right leg	FMA24882	right free lower limb
+FMA24981	left leg	FMA24883	left free lower limb
+FMA25058	intervertebral disk of axis	FMA25571	intervertebral symphysis of axis
+FMA25559	left lateral chest wall	FMA50060	chest wall
+FMA25571	intervertebral symphysis of axis	FMA24138	cervical vertebral column
+FMA25573	left bony pectoral girdle	FMA7481	skeletal system of thorax
+FMA259054	wall of abdomen	FMA9577	abdomen
+FMA259209	thoracic segment of trunk	FMA7181	trunk
+FMA259211	abdominal segment of trunk	FMA7181	trunk
+FMA26078	third cervical intervertebral symphysis	FMA24138	cervical vertebral column
+FMA26083	fourth cervical intervertebral symphysis	FMA24138	cervical vertebral column
+FMA26084	fifth cervical intervertebral symphysis	FMA24138	cervical vertebral column
+FMA26085	sixth cervical intervertebral symphysis	FMA24138	cervical vertebral column
+FMA26086	seventh cervical intervertebral symphysis	FMA24138	cervical vertebral column
+FMA26089	first thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26094	second thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26095	third thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26096	fourth thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26097	fifth thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26098	sixth thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26099	seventh thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26100	eighth thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26101	ninth thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26102	tenth thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26103	eleventh thoracic intervertebral symphysis	FMA9140	thoracic vertebral column
+FMA26105	first lumbar intervertebral symphysis	FMA16203	lumbar vertebral column
+FMA26106	second lumbar intervertebral symphysis	FMA16203	lumbar vertebral column
+FMA26107	third lumbar intervertebral symphysis	FMA16203	lumbar vertebral column
+FMA26108	fourth lumbar intervertebral symphysis	FMA16203	lumbar vertebral column
+FMA26109	fifth lumbar intervertebral symphysis	FMA16203	lumbar vertebral column
+FMA32540	right levator scapulae	FMA33646	scapular part of right pectoral girdle
+FMA32541	left levator scapulae	FMA33647	scapular part of left pectoral girdle
+FMA32634	proximal phalanx of right second toe	FMA60337	right second toe
+FMA32635	proximal phalanx of left second toe	FMA60338	left second toe
+FMA32636	proximal phalanx of right third toe	FMA60339	right third toe
+FMA32637	proximal phalanx of left third toe	FMA60340	left third toe
+FMA32638	proximal phalanx of right fourth toe	FMA60341	right fourth toe
+FMA32639	proximal phalanx of left fourth toe	FMA60342	left fourth toe
+FMA32640	proximal phalanx of right little toe	FMA60343	right little toe
+FMA32641	proximal phalanx of left little toe	FMA60344	left little toe
+FMA32642	middle phalanx of right second toe	FMA60337	right second toe
+FMA32643	middle phalanx of left second toe	FMA60338	left second toe
+FMA32644	middle phalanx of right third toe	FMA60339	right third toe
+FMA32645	middle phalanx of left third toe	FMA60340	left third toe
+FMA32646	middle phalanx of right fourth toe	FMA60341	right fourth toe
+FMA32647	middle phalanx of left fourth toe	FMA60342	left fourth toe
+FMA32650	distal phalanx of right big toe	FMA60335	right big toe
+FMA32651	distal phalanx of left big toe	FMA60336	left big toe
+FMA32652	distal phalanx of right second toe	FMA60337	right second toe
+FMA32653	distal phalanx of left second toe	FMA60338	left second toe
+FMA32654	distal phalanx of right third toe	FMA60339	right third toe
+FMA32655	distal phalanx of left third toe	FMA60340	left third toe
+FMA32656	distal phalanx of right fourth toe	FMA60341	right fourth toe
+FMA32657	distal phalanx of left fourth toe	FMA60342	left fourth toe
+FMA32658	distal phalanx of right little toe	FMA60343	right little toe
+FMA32659	distal phalanx of left little toe	FMA60344	left little toe
+FMA33646	scapular part of right pectoral girdle	FMA23218	right pectoral girdle
+FMA33647	scapular part of left pectoral girdle	FMA23219	left pectoral girdle
+FMA37666	left coracobrachialis	FMA24896	left arm
+FMA37669	left brachialis	FMA24896	left arm
+FMA37705	right anconeus	FMA24895	right arm
+FMA37706	left anconeus	FMA24896	left arm
+FMA43253	proximal phalanx of right big toe	FMA60335	right big toe
+FMA43254	proximal phalanx of left big toe	FMA60336	left big toe
+FMA45626	systemic venous system	FMA7161	cardiovascular system
+FMA45874	abdominal part of right pectoralis major	FMA13373	right pectoralis major
+FMA45875	abdominal part of left pectoralis major	FMA13374	left pectoralis major
+FMA46472	nose	FMA24728	face
+FMA46565	skull	FMA23876	skeleton (in vivo)
+FMA46728	right levator veli palatini	FMA55021	soft palate
+FMA46729	left levator veli palatini	FMA55021	soft palate
+FMA46731	right tensor veli palatini	FMA55021	soft palate
+FMA46732	left tensor veli palatini	FMA55021	soft palate
+FMA46733	uvular muscle	FMA55022	uvula
+FMA49044	right superior rectus	FMA54449	right eye
+FMA49045	left superior rectus	FMA54450	left eye
+FMA49046	right inferior rectus	FMA54449	right eye
+FMA49047	left inferior rectus	FMA54450	left eye
+FMA49048	right levator palpebrae superioris	FMA54440	right upper eyelid
+FMA49049	left levator palpebrae superioris	FMA54441	left upper eyelid
+FMA49050	right inferior oblique	FMA54449	right eye
+FMA49051	left inferior oblique	FMA54450	left eye
+FMA49052	right superior oblique	FMA54449	right eye
+FMA49053	left superior oblique	FMA54450	left eye
+FMA49054	right lateral rectus	FMA54449	right eye
+FMA49055	left lateral rectus	FMA54450	left eye
+FMA49056	right medial rectus	FMA54449	right eye
+FMA49057	left medial rectus	FMA54450	left eye
+FMA49184	mouth	FMA7152	alimentary system
+FMA49207	wall of inflow part of right ventricle	FMA9533	wall of right ventricle
+FMA50060	chest wall	FMA9576	thorax
+FMA50061	superficial chest wall	FMA50060	chest wall
+FMA50072	left lateral superficial chest wall	FMA25559	left lateral chest wall
+FMA52734	frontal bone	FMA53672	neurocranium
+FMA52735	occipital bone	FMA53672	neurocranium
+FMA52736	sphenoid bone	FMA53673	viscerocranium
+FMA52738	right temporal bone	FMA53673	viscerocranium
+FMA52739	left temporal bone	FMA53673	viscerocranium
+FMA52740	ethmoid	FMA53673	viscerocranium
+FMA52748	mandible	FMA53673	viscerocranium
+FMA52749	hyoid bone	FMA53673	viscerocranium
+FMA52788	right parietal bone	FMA61732	right parietal part of head
+FMA52789	left parietal bone	FMA53672	neurocranium
+FMA52892	right zygomatic bone	FMA53673	viscerocranium
+FMA52893	left zygomatic bone	FMA53673	viscerocranium
+FMA53645	right lacrimal bone	FMA53673	viscerocranium
+FMA53646	left lacrimal bone	FMA53673	viscerocranium
+FMA53647	right nasal bone	FMA53673	viscerocranium
+FMA53648	left nasal bone	FMA53673	viscerocranium
+FMA53649	right maxilla	FMA53673	viscerocranium
+FMA53650	left maxilla	FMA53673	viscerocranium
+FMA53655	right palatine bone	FMA53673	viscerocranium
+FMA53656	left palatine bone	FMA53673	viscerocranium
+FMA53672	neurocranium	FMA46565	skull
+FMA53673	viscerocranium	FMA46565	skull
+FMA54440	right upper eyelid	FMA54449	right eye
+FMA54441	left upper eyelid	FMA54450	left eye
+FMA54449	right eye	FMA24728	face
+FMA54450	left eye	FMA24728	face
+FMA54545	head proper	FMA7154	head
+FMA54737	right inferior nasal concha	FMA53673	viscerocranium
+FMA54738	left inferior nasal concha	FMA53673	viscerocranium
+FMA55021	soft palate	FMA49184	mouth
+FMA55022	uvula	FMA55021	soft palate
+FMA59503	septal nasal cartilage	FMA59637	internal nose
+FMA59505	right major alar cartilage	FMA59836	cartilaginous skeleton of external nose
+FMA59506	left major alar cartilage	FMA59836	cartilaginous skeleton of external nose
+FMA59512	right lateral nasal cartilage	FMA59836	cartilaginous skeleton of external nose
+FMA59513	left lateral nasal cartilage	FMA59836	cartilaginous skeleton of external nose
+FMA59515	external nose	FMA46472	nose
+FMA59637	internal nose	FMA46472	nose
+FMA59836	cartilaginous skeleton of external nose	FMA59515	external nose
+FMA60325	right thumb	FMA9713	right hand
+FMA60326	left thumb	FMA9714	left hand
+FMA60327	right little finger	FMA9713	right hand
+FMA60328	left little finger	FMA9714	left hand
+FMA60329	right ring finger	FMA9713	right hand
+FMA60330	left ring finger	FMA9714	left hand
+FMA60331	right middle finger	FMA9713	right hand
+FMA60332	left middle finger	FMA9714	left hand
+FMA60333	right index finger	FMA9713	right hand
+FMA60334	left index finger	FMA9714	left hand
+FMA60335	right big toe	FMA11343	right foot
+FMA60336	left big toe	FMA11344	left foot
+FMA60337	right second toe	FMA11343	right foot
+FMA60338	left second toe	FMA11344	left foot
+FMA60339	right third toe	FMA11343	right foot
+FMA60340	left third toe	FMA11344	left foot
+FMA60341	right fourth toe	FMA11343	right foot
+FMA60342	left fourth toe	FMA11344	left foot
+FMA60343	right little toe	FMA11343	right foot
+FMA60344	left little toe	FMA11344	left foot
+FMA61068	right hand proper	FMA9713	right hand
+FMA61069	left hand proper	FMA9714	left hand
+FMA61732	right parietal part of head	FMA54545	head proper
+FMA65470	proximal phalanx of left thumb	FMA60326	left thumb
+FMA66791	proximal phalanx of left little finger	FMA60328	left little finger
+FMA7088	heart	FMA79278	content of middle mediastinum
+FMA71132	gastrointestinal tract	FMA7152	alimentary system
+FMA71221	axial skeleton	FMA7483	axial skeletal system
+FMA7152	alimentary system	FMA20394	human body
+FMA7154	head	FMA20394	human body
+FMA7155	neck	FMA231424	body proper
+FMA7161	cardiovascular system	FMA20394	human body
+FMA7163	skin	FMA74657	integument
+FMA7165	right side of heart	FMA45626	systemic venous system
+FMA7166	left side of heart	FMA7088	heart
+FMA7181	trunk	FMA231424	body proper
+FMA7184	lower limb	FMA20394	human body
+FMA7185	right upper limb	FMA20394	human body
+FMA7186	left upper limb	FMA20394	human body
+FMA7187	right lower limb	FMA20394	human body
+FMA7188	left lower limb	FMA20394	human body
+FMA71908	proximal phalanx of left middle finger	FMA60332	left middle finger
+FMA71915	proximal phalanx of left index finger	FMA60334	left index finger
+FMA71916	proximal phalanx of left ring finger	FMA60328	left little finger
+FMA7201	large intestine	FMA71132	gastrointestinal tract
+FMA72062	pelvic skeleton	FMA16581	pelvic girdle
+FMA72065	set of lumbar vertebrae	FMA13478	vertebral column
+FMA7259	papillary muscle of right ventricle	FMA49207	wall of inflow part of right ventricle
+FMA7260	anterior papillary muscle of right ventricle	FMA9553	anterior wall of right ventricle
+FMA7261	posterior papillary muscle of right ventricle	FMA9555	inferior wall of right ventricle
+FMA7262	septal papillary muscle of right ventricle	FMA7259	papillary muscle of right ventricle
+FMA7264	lateral papillary muscle of left ventricle	FMA86063	myocardial zone 11
+FMA7265	anterolateral head of lateral papillary muscle of left ventricle	FMA9563	lateral wall of left ventricle
+FMA73055	anterior part of right knee	FMA24977	right knee
+FMA73056	anterior part of left knee	FMA24978	left knee
+FMA73086	right foot proper	FMA11343	right foot
+FMA73087	left foot proper	FMA11344	left foot
+FMA73103	posterior thoracic wall	FMA87552	posterior chest
+FMA73703	wall of right side of heart	FMA7165	right side of heart
+FMA73704	wall of left side of heart	FMA7166	left side of heart
+FMA74657	integument	FMA20394	human body
+FMA7480	rib cage	FMA10428	thoracic wall
+FMA7481	skeletal system of thorax	FMA87598	skeletal system of trunk
+FMA7482	musculoskeletal system	FMA20394	human body
+FMA7483	axial skeletal system	FMA23876	skeleton (in vivo)
+FMA7485	sternum	FMA24866	sternal part of chest
+FMA7487	body of sternum	FMA7485	sternum
+FMA7488	xiphoid process	FMA7485	sternum
+FMA78435	musculature of anterior abdominal wall	FMA14627	anterior abdominal wall
+FMA7857	right first rib	FMA7480	rib cage
+FMA7875	right first costal cartilage	FMA20224	right side of rib cage
+FMA7882	right second rib	FMA7480	rib cage
+FMA7886	right second costal cartilage	FMA20224	right side of rib cage
+FMA79065	patellar part of right knee	FMA73055	anterior part of right knee
+FMA79066	patellar part of left knee	FMA73056	anterior part of left knee
+FMA7909	right third rib	FMA7480	rib cage
+FMA7913	right third costal cartilage	FMA20224	right side of rib cage
+FMA79182	skeleton of left hand proper	FMA61069	left hand proper
+FMA79278	content of middle mediastinum	FMA9839	middle mediastinum
+FMA7957	right fourth rib	FMA7480	rib cage
+FMA7976	right fourth costal cartilage	FMA20224	right side of rib cage
+FMA7987	left first rib	FMA20225	left side of rib cage
+FMA79979	sternocostal part of right pectoralis major	FMA13373	right pectoralis major
+FMA79980	sternocostal part of left pectoralis major	FMA13374	left pectoralis major
+FMA8005	left first costal cartilage	FMA20225	left side of rib cage
+FMA8012	left second rib	FMA20225	left side of rib cage
+FMA8031	left second costal cartilage	FMA20225	left side of rib cage
+FMA8039	left third rib	FMA20225	left side of rib cage
+FMA8058	left third costal cartilage	FMA20225	left side of rib cage
+FMA8066	right fifth rib	FMA7480	rib cage
+FMA8070	right fifth costal cartilage	FMA20224	right side of rib cage
+FMA8093	left fifth rib	FMA20225	left side of rib cage
+FMA8112	left fifth costal cartilage	FMA20225	left side of rib cage
+FMA8148	left fourth rib	FMA20225	left side of rib cage
+FMA8167	left fourth costal cartilage	FMA20225	left side of rib cage
+FMA8175	right sixth rib	FMA7480	rib cage
+FMA8194	right sixth costal cartilage	FMA20224	right side of rib cage
+FMA8202	left sixth rib	FMA20225	left side of rib cage
+FMA8221	left sixth costal cartilage	FMA20225	left side of rib cage
+FMA8229	right seventh rib	FMA7480	rib cage
+FMA8248	right seventh costal cartilage	FMA20224	right side of rib cage
+FMA8256	left seventh rib	FMA20225	left side of rib cage
+FMA8275	left seventh costal cartilage	FMA20225	left side of rib cage
+FMA8283	right eighth rib	FMA7480	rib cage
+FMA8310	left eighth rib	FMA20225	left side of rib cage
+FMA8364	right ninth rib	FMA7480	rib cage
+FMA8391	left ninth rib	FMA20225	left side of rib cage
+FMA8445	right tenth rib	FMA7480	rib cage
+FMA8472	left tenth rib	FMA20225	left side of rib cage
+FMA84842	free wall of right ventricle	FMA9533	wall of right ventricle
+FMA8531	right eleventh rib	FMA7480	rib cage
+FMA8532	left eleventh rib	FMA20225	left side of rib cage
+FMA8533	right twelfth rib	FMA7480	rib cage
+FMA8534	left twelfth rib	FMA20225	left side of rib cage
+FMA86063	myocardial zone 11	FMA87178	myocardium of lateral wall of left ventricle
+FMA87178	myocardium of lateral wall of left ventricle	FMA9563	lateral wall of left ventricle
+FMA87542	anterior thoracic wall	FMA87543	anterior chest wall
+FMA87543	anterior chest wall	FMA50060	chest wall
+FMA87552	posterior chest	FMA9576	thorax
+FMA87598	skeletal system of trunk	FMA10427	body wall
+FMA9140	thoracic vertebral column	FMA13478	vertebral column
+FMA9165	first thoracic vertebra	FMA73103	posterior thoracic wall
+FMA9187	second thoracic vertebra	FMA73103	posterior thoracic wall
+FMA9209	third thoracic vertebra	FMA73103	posterior thoracic wall
+FMA9248	fourth thoracic vertebra	FMA73103	posterior thoracic wall
+FMA9533	wall of right ventricle	FMA73703	wall of right side of heart
+FMA9553	anterior wall of right ventricle	FMA84842	free wall of right ventricle
+FMA9555	inferior wall of right ventricle	FMA84842	free wall of right ventricle
+FMA9556	wall of left ventricle	FMA73704	wall of left side of heart
+FMA9563	lateral wall of left ventricle	FMA9556	wall of left ventricle
+FMA9576	thorax	FMA259209	thoracic segment of trunk
+FMA9577	abdomen	FMA259211	abdominal segment of trunk
+FMA9710	vomer	FMA53673	viscerocranium
+FMA9713	right hand	FMA24880	right free upper limb
+FMA9714	left hand	FMA24881	left free upper limb
+FMA9761	right transversus thoracis	FMA87542	anterior thoracic wall
+FMA9762	left transversus thoracis	FMA87542	anterior thoracic wall
+FMA9839	middle mediastinum	FMA24816	anterior chest
+FMA9922	fifth thoracic vertebra	FMA73103	posterior thoracic wall
+FMA9945	sixth thoracic vertebra	FMA73103	posterior thoracic wall
+FMA9968	seventh thoracic vertebra	FMA73103	posterior thoracic wall
+FMA9991	eighth thoracic vertebra	FMA73103	posterior thoracic wall

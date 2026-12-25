@@ -29,6 +29,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import gzip
 import json
+import re
 import struct
 
 LIBRARY_VERSION = '3.0.0'
@@ -58,6 +59,33 @@ ARCHIVES = {'bone': 'skeleton-bodyparts3d-obj.zip',
             'cartilage': 'cartilage-bodyparts3d-obj.zip',
             'muscle': 'muscle-bodyparts3d-obj.zip',
             'surface': 'muscle-bodyparts3d-obj.zip'}
+
+# The regions come from BodyParts3D's own trees, not from a word in a name. Every row
+# used to carry a hand-typed region, and because the row carried no parent the only way
+# to place a structure was to look for a substring of its name: every muscle belly's IS-A
+# parent is the concept "head of muscle organ", so the word "head" filed 40 of them under
+# the skull. data/anatomy/ontology/ holds the release's IS-A and PART-OF edges trimmed to
+# the concepts this library uses, the audited concept-to-region bridge, and the cases the
+# trees cannot decide. scripts/build-anatomy-ontology.py rebuilds them from the release;
+# this build only reads them, and stops when a structure cannot be placed.
+ONTOLOGY = ('data', 'anatomy', 'ontology')
+REGION_ANCHOR_TREES = ('isa', 'partof')
+REGION_ARABIC = {
+    'Skull': 'الجمجمة', 'Spine': 'العمود الفقري', 'Thorax': 'القفص الصدري',
+    'Abdomen': 'البطن', 'Pelvis': 'الحوض', 'Shoulder girdle': 'حزام الكتف',
+    'Upper limb': 'الطرف العلوي', 'Lower limb': 'الطرف السفلي', 'Neck': 'الرقبة',
+    'Muscles': 'العضلات', 'Dentition': 'الأسنان', 'Surface': 'السطح',
+}
+# "short head of biceps brachii", "clavicular part of pectoralis major",
+# "zone of quadriceps femoris": the muscle the row belongs to is named after "of".
+PART_OF_MUSCLE = re.compile(r'^(?:(?P<qualifier>[a-z][a-z -]*?) )?(?:head|part|zone|region) of '
+                            r'(?P<muscle>[a-z][a-z -]+)$')
+SIDE_PREFIX = re.compile(r'^(?:left|right) (?=[a-z])')
+
+
+class UnplacedRegion(Exception):
+    """A structure the ontology cannot place. The build stops rather than guess."""
+
 
 DIMENSION_KEYS = ('length_over_all', 'crown_length', 'root_length', 'mesiodistal_at_contact',
                   'mesiodistal_at_cervix', 'buccolingual_at_crest', 'curvature_cervical_line')
@@ -244,6 +272,110 @@ def tooth_type_record(rec):
     }
 
 
+def load_ontology(root):
+    """The release trees and the audited bridge, as the build reads them."""
+    base = Path(root).joinpath(*ONTOLOGY)
+    if not base.is_dir():
+        raise SystemExit('no anatomy ontology at %s: run scripts/build-anatomy-ontology.py' % base)
+
+    def edges(name):
+        out = {}
+        for line in (base / name).read_text(encoding='utf-8').splitlines()[1:]:
+            if not line.strip():
+                continue
+            child, _cname, parent, _pname = line.split('\t')
+            out[child] = (parent, _pname)
+        return out
+
+    concepts = json.loads((base / 'concepts.json').read_text(encoding='utf-8'))['concepts']
+    regions = json.loads((base / 'regions.json').read_text(encoding='utf-8'))
+    return {
+        'isa': edges('isa.tsv'),
+        'partof': edges('partof.tsv'),
+        'concepts': concepts,
+        'parent_muscles': {row['muscle']: row for row in regions['parent_muscles']},
+        'overrides': {row['structure']: row for row in regions['overrides']},
+    }
+
+
+def ancestors(ontology, fma):
+    """[(tree, concept id, concept name)] from the concept upwards, nearest first."""
+    out = []
+    for tree in REGION_ANCHOR_TREES:
+        current, seen = fma, set()
+        while current in ontology[tree] and current not in seen:
+            seen.add(current)
+            parent, name = ontology[tree][current]
+            out.append((tree, parent, name))
+            current = parent
+    return out
+
+
+def parent_muscle(row, chain, ontology):
+    """The muscle a part belongs to, when the trees stop at a generic zone."""
+    for candidate in ((row.get('source_concept_name') or ''),) + tuple(name for _t, _c, name in chain):
+        match = PART_OF_MUSCLE.match(candidate.strip())
+        if not match:
+            continue
+        muscle = SIDE_PREFIX.sub('', match.group('muscle').strip())
+        if muscle in ontology['parent_muscles']:
+            return muscle
+    return None
+
+
+def derive_region(row, ontology):
+    """(region, basis) for one structure, from the release's trees. Raises when it cannot."""
+    if row['kind'] == 'tooth':
+        return 'Dentition', 'library: the dentition set is the library own'
+    if row['kind'] == 'surface':
+        return 'Surface', 'library: the surface set is the library own'
+    override = ontology['overrides'].get(row['id'])
+    if override:
+        return override['region'], 'override: %s' % override['source']
+    fma = row.get('fma_id')
+    chain = ancestors(ontology, fma) if fma else []
+    for tree, concept, name in chain:
+        hit = ontology['concepts'].get(concept)
+        if hit:
+            return hit['region'], '%s tree: %s (%s)' % (tree, hit['name'], concept)
+    if row['kind'] == 'muscle':
+        muscle = parent_muscle(row, chain, ontology)
+        if muscle:
+            return ontology['parent_muscles'][muscle]['region'], 'parent muscle: %s' % muscle
+    raise UnplacedRegion('%s (%s, %s): no regional ancestor in the release trees'
+                         % (row['id'], row.get('fma_id') or 'no FMA id',
+                            row.get('source_concept_name') or row['name_en']))
+
+
+def muscle_subregion(region):
+    """Muscles are grouped by the region they land in; only the head ones say so."""
+    return 'Muscle of the head' if region == 'Skull' else 'Muscle'
+
+
+def region_audit(rows, ontology):
+    """(derived, unplaced, disagreements) for every row, without raising."""
+    derived, unplaced, disagreements = {}, [], []
+    for row in rows:
+        try:
+            region, basis = derive_region(row, ontology)
+        except UnplacedRegion as exc:
+            unplaced.append(str(exc))
+            continue
+        derived[row['id']] = (region, basis)
+        if row.get('region') != region:
+            disagreements.append('%s: the index says %r, the trees say %r (%s)'
+                                 % (row['id'], row.get('region'), region, basis))
+        if row.get('region_ar') != REGION_ARABIC.get(region):
+            disagreements.append('%s: the index says region_ar %r, %r is %r'
+                                 % (row['id'], row.get('region_ar'), region,
+                                    REGION_ARABIC.get(region)))
+        if row['kind'] == 'muscle' and row.get('subregion') != muscle_subregion(region):
+            disagreements.append('%s: the index says subregion %r, the region %r makes it %r'
+                                 % (row['id'], row.get('subregion'), region,
+                                    muscle_subregion(region)))
+    return derived, unplaced, disagreements
+
+
 def make_library(root):
     """Every served document, as {path in the bundle: bytes}."""
     root = Path(root)
@@ -254,6 +386,21 @@ def make_library(root):
     rows = index['structures']
     by_id = {row['id']: row for row in rows}
     assert len(by_id) == len(rows), 'duplicate structure id in the index'
+
+    # Every region is derived from the release's trees before anything is written. A row
+    # that disagrees with the derivation stops the build, so a region cannot be re-typed by
+    # hand: change data/anatomy/ontology/regions.json (with its source) or the row, and the
+    # two have to agree again.
+    ontology = load_ontology(root)
+    derived, unplaced, disagreements = region_audit(rows, ontology)
+    if unplaced:
+        raise SystemExit('the ontology cannot place %d structure(s):\n  %s'
+                         % (len(unplaced), '\n  '.join(unplaced)))
+    if disagreements:
+        raise SystemExit('data/anatomy/index.json disagrees with the derived regions in %d '
+                         'place(s); fix the row with scripts/apply-anatomy-regions.py, never by '
+                         'typing a region:\n  %s'
+                         % (len(disagreements), '\n  '.join(disagreements[:40])))
 
     out = {}
 
@@ -266,9 +413,10 @@ def make_library(root):
             'name_ar': row['name_ar'],
             'name_ar_note': row.get('name_ar_note'),
             'source_concept_name': row.get('source_concept_name'),
-            'region': row['region'],
-            'region_ar': row.get('region_ar'),
-            'subregion': row.get('subregion'),
+            'region': derived[row['id']][0],
+            'region_ar': REGION_ARABIC[derived[row['id']][0]],
+            'subregion': (muscle_subregion(derived[row['id']][0]) if row['kind'] == 'muscle'
+                          else row.get('subregion')),
             'side': row.get('side'),
             'fma': row.get('fma_id'),
             'extent_mm': row.get('extent_mm'),
