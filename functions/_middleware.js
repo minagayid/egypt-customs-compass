@@ -43,6 +43,27 @@ export function markdownPath(pathname) {
   return null;
 }
 
+// The _headers file asks for these on /* and the served responses do not carry them: what is
+// served is access-control-allow-origin and cache-control from that file and nothing else, so
+// that rule is applied in part. Rather than guess at the parser, the headers that cannot change
+// how a page renders are set here, where a served read can prove them. The site-wide CSP stays
+// out of this change on purpose: a CSP that is wrong breaks pages silently, and it needs its own
+// build and its own served read. max-age without includeSubDomains because this host is a
+// pages.dev subdomain, not a domain of ours.
+const SECURITY_HEADERS = {
+  'strict-transport-security': 'max-age=31536000',
+  'x-frame-options': 'DENY',
+  'cross-origin-opener-policy': 'same-origin',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+};
+
+function withSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  for (const name of Object.keys(SECURITY_HEADERS)) headers.set(name, SECURITY_HEADERS[name]);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export async function onRequest(context) {
   const { request, next, env } = context;
   if (request.method === 'GET' || request.method === 'HEAD') {
@@ -59,10 +80,10 @@ export async function onRequest(context) {
           headers.set('cache-control', 'public, max-age=0, must-revalidate');
           // The HTML this was converted from, for a client that wants to check.
           headers.set('link', `<${url.pathname}>; rel="alternate"; type="text/html"`);
-          return new Response(request.method === 'HEAD' ? null : asset.body, { status: 200, headers });
+          return withSecurityHeaders(new Response(request.method === 'HEAD' ? null : asset.body, { status: 200, headers }));
         }
       }
     }
   }
-  return next();
+  return withSecurityHeaders(await next());
 }

@@ -6,6 +6,8 @@
 // NLM RxNav service with an interaction check, and a review record written by
 // the clinician. Nothing here diagnoses. It prepares a case for a clinician.
 
+import { listKeyNames, forget } from '../_list-cache.mjs';
+
 const DAY = 60 * 60 * 24;
 export const CASE_TTL = DAY * 120;
 export const DEFAULT_RETENTION_DAYS = CASE_TTL / DAY;
@@ -237,7 +239,10 @@ export async function putCase(env, record) {
   // The one place every case write goes through, whatever route or stale client asked
   // for it. On a demonstration deployment this is where the write stops.
   if (isDemo(env)) throw new DemoReadOnly('case-write');
-  await getKV(env).put('case:' + record.id, JSON.stringify(record), { expirationTtl: DAY * retentionDays(env) });
+  const kv = getKV(env);
+  await kv.put('case:' + record.id, JSON.stringify(record), { expirationTtl: DAY * retentionDays(env) });
+  /* The listing holds key names for a window; a case filed now must not wait for it to lapse. */
+  forget(kv, 'case:');
   return record;
 }
 
@@ -264,13 +269,11 @@ export async function listCasesFor(env, userId) {
 
 export async function listCases(env) {
   const kv = getKV(env);
-  const keys = [];
-  let cursor = null;
-  do {
-    const page = await kv.list({ prefix: 'case:', cursor, limit: 100 });
-    for (const key of page.keys) keys.push(key.name.slice(5));
-    cursor = page.list_complete ? null : page.cursor;
-  } while (cursor && keys.length < 400);
+  /* The key names come from the listing cache: one list per window rather than one per page view,
+     because a listing is a tenth of the deployment's daily allowance. The 400 cap below is this
+     page's own limit, not the store's, and it still applies. */
+  const names = await listKeyNames(kv, 'case:');
+  const keys = names.slice(0, 400).map((name) => name.slice(5));
   const records = await Promise.all(keys.map((id) => getCase(env, id)));
   return records.filter(Boolean).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
 }
@@ -297,9 +300,13 @@ export async function deleteCase(env, id) {
   // The photographs are deleted by prefix, not from the record's own list. A delete
   // that has to read the case first leaves every photograph behind when the read
   // fails, which is the one case where someone believes their photographs are gone.
+  /* This listing is deliberately not cached. It is one list per delete, not per view, and a cached
+     copy would leave a person's photographs in the store after they deleted the case - the one
+     outcome the sentence above exists to prevent. */
   const page = await kv.list({ prefix: `img:${key}:` });
   for (const entry of page.keys || []) await kv.delete(entry.name);
   await kv.delete('case:' + key);
+  forget(kv, 'case:');
 }
 
 /* ---------------------------------------------------------------- sessions */
@@ -432,8 +439,10 @@ export async function putAccount(env, account) {
 }
 
 export async function accountCount(env) {
-  const page = await getKV(env).list({ prefix: 'clinic:', limit: 20 });
-  return page.keys.length;
+  /* Same reason as listCases: the count is asked on page views, and a list per view is a list the
+     deployment cannot afford. The answer was capped at 20 before and still is. */
+  const names = await listKeyNames(getKV(env), 'clinic:');
+  return Math.min(names.length, 20);
 }
 
 export async function tooManyAttempts(env, key, limit = 8) {

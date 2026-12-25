@@ -12,6 +12,7 @@
 
 import { dropCase } from './scan.js';
 import { checkOrder } from '../../_lib/dentaloop-order-check.mjs';
+import { listKeyNames, forget } from '../_list-cache.mjs';
 import { currentUser } from '../auth/_lib.mjs';
 
 const TENANTS = ['innovator', 'genopedia', 'customs', 'procad', 'homzdoctor', 'dentaloop'];
@@ -103,6 +104,16 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 
 export function tenantKey(tenant, kind, rest) {
   return 'dl:' + tenant + ':' + kind + ':' + rest;
+}
+
+/* Every write to a case row goes through here, so the two listings that read case rows are
+   forgotten in one place rather than at each of the four call sites: a case filed or moved now
+   shows up at once in this isolate, and every other isolate inside the listing window (see
+   functions/api/_list-cache.mjs). */
+async function putCaseRow(kv, tenant, slug, record) {
+  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
+  forget(kv, tenantKey(tenant, 'case', slug + ':'));
+  forget(kv, tenantKey(tenant, 'case', ''));
 }
 
 export function parseToken(value) {
@@ -246,7 +257,7 @@ export async function claimCase(ref, tenant, user, env, now = new Date(), claimT
   record.state = 'open';
   record.claim_hash = null;
   record.claimed_with_secret_at = record.claimed_at;
-  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
+  await putCaseRow(kv, tenant, slug, record);
   return { ok: true, reference: record.reference, state: 'open' };
 }
 
@@ -277,7 +288,7 @@ export async function setState(ref, wanted, { user = null, labToken = null } = {
   // Who moved it, not only when: a named member token is recorded as that member, the lab-wide
   // link as the link, the author as the account.
   record.state_by = actor;
-  await kv.put(tenantKey(tenant, 'case', slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
+  await putCaseRow(kv, tenant, slug, record);
   return { ok: true, reference: record.reference, state };
 }
 
@@ -356,7 +367,7 @@ export async function submitCase(body, env, now = new Date(), tenant = SITE_TENA
      the only safe way back to anonymous filing, and it is tested. */
   const claimSecret = user ? null : secret();
   if (claimSecret) record.claim_hash = await sha256Hex(claimSecret);
-  await kv.put(tenantKey(tenant, 'case', lab.slug + ':' + ref), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
+  await putCaseRow(kv, tenant, lab.slug, record);
   await kv.put(revKey(tenant, lab.slug, ref, 1), JSON.stringify({
     n: 1, at: record.created_at, by: record.by_user, case_hash: record.head_hash, scan_sha256: null,
   }), { expirationTtl: CASE_TTL_SECONDS });
@@ -403,10 +414,12 @@ export async function queueFor(slug, token, env, opts = {}) {
   const allowed = show === 'all'
     ? STATES.filter((x) => x !== 'unclaimed')
     : (LAB_SETTABLE.includes(show) ? [show] : ['open']);
-  const list = await kv.list({ prefix: tenantKey(parsed.tenant, 'case', clean + ':') });
+  /* Key names from the listing cache: a lab that leaves the queue open was spending a list
+     operation on every poll, and a poll is every few seconds. */
+  const names = await listKeyNames(kv, tenantKey(parsed.tenant, 'case', clean + ':'));
   const cases = [];
-  for (const key of list.keys || []) {
-    const got = await kv.get(key.name);
+  for (const name of names) {
+    const got = await kv.get(name);
     if (!got) continue;
     const c = JSON.parse(got);
     if (!allowed.includes(stateOf(c))) continue;
@@ -443,10 +456,11 @@ export async function mineFor(tenant, user, env) {
   const userId = user?.id;
   if (typeof userId !== 'string' || !userId.trim()) return { ok: true, tenant, cases: [] };
   const kv = kvOf(env);
-  const list = await kv.list({ prefix: 'dl:' + tenant + ':case:' });
+  /* The same cache as the queue: this listing runs on every visit to a clinic's own case list. */
+  const names = await listKeyNames(kv, tenantKey(tenant, 'case', ''));
   const out = [];
-  for (const key of list.keys || []) {
-    const got = await kv.get(key.name);
+  for (const name of names) {
+    const got = await kv.get(name);
     if (!got) continue;
     const c = JSON.parse(got);
     if (c.by_user !== userId) continue;
@@ -525,7 +539,7 @@ export async function markCase(ref, token, env, demo) {
     record.state = wanted ? 'demo' : (record.by_user ? 'open' : 'unclaimed');
     record.demo_marked_at = new Date().toISOString();
     record.demo_marked_by = who.member ? { member: who.member.id } : { lab_link: true };
-    await kv.put(tenantKey(parsed.tenant, 'case', found.slug + ':' + record.reference), JSON.stringify(record), { metadata: { at: record.created_at }, expirationTtl: CASE_TTL_SECONDS });
+    await putCaseRow(kv, parsed.tenant, found.slug, record);
   }
   return { ok: true, reference: record.reference, demo: record.demo === true, state: stateOf(record) };
 }
