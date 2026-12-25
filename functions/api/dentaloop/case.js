@@ -479,6 +479,19 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     const who = await resolveWriter(request, env, url, body);
     if (!who.ok) return json({ ok: false, code: who.code, tenant: who.tenant }, who.code === 'sign_in_required' ? 401 : 400);
+    /* Filing a case is the one write in this product that puts a row in front of another person: a
+       lab reads it and works on it. So it is the one write an account must have proved its address
+       for. Everything else an account does - its own page, its role, its usage events, its Google
+       link, deleting itself - stays open to an unconfirmed address, because those touch nobody else.
+       verified_at is an assertion, not a proof: it is set by the owner for an address the account
+       holder says they own (see scripts/account-verify.mjs), and a real proof needs a link sent to
+       the address, which this site cannot send yet. */
+    if (who.user && !who.user.verified_at) {
+      return json({
+        ok: false, code: 'address_unconfirmed',
+        message: 'This account\'s address is not confirmed yet, so it cannot file a case into a lab queue. Confirming it means opening a link sent to that address, and this site cannot send mail yet: ask the site owner to confirm it for you.',
+      }, 403);
+    }
     /* A lab account receives cases; it does not file them. Saying so beats filing a case
        under an account that will never look at it. */
     if (who.user && who.membership && who.membership.role === 'lab') {

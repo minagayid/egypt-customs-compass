@@ -3,7 +3,7 @@
 // The tests that matter here are the two the owner asked for: a case filed before signing in
 // belongs to nobody and appears in no queue, and a second clinic's list is empty. Everything
 // else is there to prove a state change is a label and never a delete.
-import { memDb } from './helpers/d1.mjs';
+import { markVerified, memDb } from './helpers/d1.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as signup } from '../functions/api/auth/signup.js';
@@ -35,6 +35,9 @@ async function signUpClinic(e, address, role = 'clinic') {
     }),
     env: e,
   });
+  /* Filing a case is gated on a confirmed address (tests/atlas-unverified-case-gate.test.mjs), and
+     this file is about the case's author and state, so its clinics are confirmed accounts. */
+  markVerified(e.ATLAS_ACCOUNTS_DB, address);
   return { res, cookie: cookieOf(res) };
 }
 

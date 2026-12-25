@@ -8,6 +8,15 @@ import { readFileSync } from 'node:fs';
 
 const SCHEMA = readFileSync(new URL('../../db/atlas-accounts.sql', import.meta.url), 'utf8');
 
+/* An account's address counts as confirmed when users.verified_at is set. Filing a case needs it;
+   nothing else does. A test that files a case says so here rather than through the signup path,
+   because no sender exists to confirm an address for real. */
+export function markVerified(db, email, at = new Date().toISOString()) {
+  const raw = db.raw || db;
+  const info = raw.prepare('UPDATE users SET verified_at = ? WHERE email = ?').run(at, String(email));
+  return Number(info.changes || 0);
+}
+
 export function memDb() {
   const db = new DatabaseSync(':memory:');
   db.exec(SCHEMA);
