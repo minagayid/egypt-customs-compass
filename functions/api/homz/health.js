@@ -1,4 +1,5 @@
 import { json, getKV, isDemo } from './_lib.mjs';
+import { budgetReport } from './ladder.mjs';
 
 export async function onRequestGet({ env }) {
   let storage = false;
@@ -7,8 +8,11 @@ export async function onRequestGet({ env }) {
     getKV(env);
     storage = true;
   } catch {}
+  let budget = [];
+  try { budget = await budgetReport(env, getKV(env)); } catch {}
   return json({
     service: 'homzdoctor',
+    model_ladder: budget,
     mode: isDemo(env) ? 'demo' : 'fixture-pilot',
     keeps_cases: false,
     kv_bound: storage,

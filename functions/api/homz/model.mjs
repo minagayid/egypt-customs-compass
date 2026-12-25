@@ -40,6 +40,14 @@ const WORKERS_AI = {
 const PROVIDERS = [GROQ, OPENROUTER];
 const TIMEOUT_MS = 25000;
 
+import { ladderFor, markExhausted, noteUse, RUNGS } from './ladder.mjs';
+import { getKV } from './_lib.mjs';
+
+/** The KV handle the ladder counts in, or null when this deployment has no store. */
+function ladderKv(env) {
+  try { return getKV(env); } catch { return null; }
+}
+
 export class ModelError extends Error {
   constructor(kind, detail, provider) {
     super(detail);
@@ -153,21 +161,32 @@ async function callOne(provider, env, messages, options) {
  * does not silently become the next provider's problem.
  */
 export async function ask(env, messages, options) {
-  /* Keyed free providers first, the account's own binding last. The order is
-     the one that costs the least: a key that is present is the deployment's
-     chosen provider, and the binding is the floor that makes the route work
-     with no secrets at all. */
-  const ready = [...providersReady(env), ...(workersAiReady(env) ? [WORKERS_AI] : [])];
-  if (!ready.length) throw new ModelError('unconfigured', 'no model provider key is set on this deployment and the Workers AI binding is not bound', null);
+  /* The ladder, not a fixed order: a rung that is spent for the day is skipped before it is
+     called, rather than discovered by a refusal. A provider that refuses with its own quota is
+     marked spent so the next call in the same day does not pay for the same refusal. */
+  const purpose = (options && options.purpose) || 'case';
+  const kv = (options && options.kv) || ladderKv(env);
+  const order = await ladderFor(env, kv, purpose);
+  if (!order.length) {
+    const anyConfigured = RUNGS.some((rung) => (rung.binding
+      ? Boolean(env && env.AI && typeof env.AI.run === 'function')
+      : Boolean(env && typeof env[rung.envKey] === 'string' && env[rung.envKey].trim().length > 10)));
+    if (!anyConfigured) throw new ModelError('unconfigured', 'no model provider key is set on this deployment and the Workers AI binding is not bound', null);
+    throw new ModelError('quota', 'every rung of the free ladder is spent for today', null);
+  }
   const failures = [];
-  for (const provider of ready) {
+  for (const rung of order) {
+    const provider = rung.binding ? WORKERS_AI : (PROVIDERS.find((p) => p.name === rung.name) || rung);
     try {
-      return await callOne(provider, env, messages, options);
+      const out = await callOne(provider, env, messages, options);
+      await noteUse(kv, rung.name, purpose);
+      return out;
     } catch (error) {
       failures.push(error);
       const kind = error instanceof ModelError ? error.kind : 'provider';
-      // A quota or key failure is this provider's whole story; move on.
-      if (kind === 'quota' || kind === 'key' || kind === 'rate' || kind === 'unreachable' || kind === 'json_invalid') continue;
+      if (kind === 'quota') { await markExhausted(kv, rung.name); continue; }
+      // A key, rate or transport failure is this provider's whole story; move on.
+      if (kind === 'key' || kind === 'rate' || kind === 'unreachable' || kind === 'json_invalid') continue;
       throw error;
     }
   }
@@ -227,22 +246,27 @@ export async function askJson(env, messages, options) {
 
 export function failureBody(error) {
   const kind = error instanceof ModelError ? error.kind : 'provider';
-  const detail = String((error && (error.detail || error.message)) || error).slice(0, 200);
+  /* The provider's own words stay in the log. "You have used up your daily free allocation" is
+     Cloudflare talking to us, not to a patient, and no page shows it. */
+  try {
+    const detail = String((error && (error.detail || error.message)) || error).slice(0, 200);
+    if (detail) console.log('homz model failure: ' + kind + ' ' + detail);
+  } catch {}
   const nothing = 'nothing was read from this case and nothing was added to it';
   if (kind === 'unconfigured') {
-    return { status: 503, body: { error: 'ai_not_configured', message: 'The clinical check needs a model provider key on this deployment, and none is set, so ' + nothing + '.', detail } };
+    return { status: 503, body: { error: 'ai_not_configured', message: 'The clinical check needs a model provider key on this deployment, and none is set, so ' + nothing + '.' } };
   }
   if (kind === 'quota') {
-    return { status: 429, body: { error: 'quota_exhausted', message: 'The free model allowance for today is used up. It resets at 00:00 UTC, and ' + nothing + '.', detail } };
+    return { status: 429, body: { error: 'quota_exhausted', message: 'The free model allowance for today is used up. It resets at 00:00 UTC, and ' + nothing + '.' } };
   }
   if (kind === 'rate') {
-    return { status: 429, body: { error: 'rate_limited', message: 'That was too many model requests in one minute. Wait a few seconds and run it again, and ' + nothing + '.', detail } };
+    return { status: 429, body: { error: 'rate_limited', message: 'That was too many model requests in one minute. Wait a few seconds and run it again, and ' + nothing + '.' } };
   }
   if (kind === 'key') {
-    return { status: 502, body: { error: 'provider_refused', message: 'The model provider refused this deployment\'s key, and ' + nothing + '.', detail } };
+    return { status: 502, body: { error: 'provider_refused', message: 'The model provider refused this deployment\'s key, and ' + nothing + '.' } };
   }
   if (kind === 'bad_json') {
-    return { status: 502, body: { error: 'bad_answer', message: 'The model answered with something that was not the record we asked for, so ' + nothing + '.', detail } };
+    return { status: 502, body: { error: 'bad_answer', message: 'The model answered with something that was not the record we asked for, so ' + nothing + '.' } };
   }
-  return { status: 502, body: { error: 'model_failed', message: 'The model call failed, so ' + nothing + '.', detail } };
+  return { status: 502, body: { error: 'model_failed', message: 'The model call failed, so ' + nothing + '.' } };
 }

@@ -55,6 +55,32 @@ If the model is to carry the escalation decision, the honest statement is: **the
 constraint, not an implementation detail, and it is the number to compare against traffic before
 anyone promises a visitor that a model read their case.
 
+## The ladder, which is what happens about it
+
+One provider on a shared daily budget is a model path that is offline every afternoon without saying
+so. The model path is now a ladder (`functions/api/homz/ladder.mjs`), and each rung carries the free
+ceiling this code knows:
+
+| rung | free ceiling | measurement share | case share |
+| --- | --- | --- | --- |
+| Workers AI (`llama-3.3-70b-fp8-fast`) | 10,000 neurons a day, whole account | 20% | 100% |
+| Groq (free key, already in the deployment) | 100 requests a day | 40% | 100% |
+| OpenRouter (free llama route, when a key is present) | 50 requests a day, conservative | 40% | 100% |
+
+A rung that is spent is skipped before it is called rather than discovered by a refusal, a rung that
+answers with its own quota error is marked spent for the day, and the next rung answers. Visitors
+keep their share: a measurement or a model-read case may only use the slice, never the whole rung.
+`/api/homz/health` reports what is left on each rung in numbers.
+
+Every rung is asked for the same JSON record and normalised by the same parser, so the level a case
+reaches does not depend on which rung answered it. And when every rung is spent, the callers fall
+back to the fixed warning-pattern screen, which is what actually decides the level - the ladder
+changes how much model there is, never whether the floor applies.
+
+The visitor-facing failure text carries no provider wording: the provider's own refusal stays in the
+log, and the page says only that the free allowance for today is used up, in our words, in both
+languages.
+
 ## What a visitor sees when the allowance is gone
 
 This already exists and it is the reason the ceiling is survivable rather than dangerous:

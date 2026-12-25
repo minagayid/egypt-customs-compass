@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
     },
   ];
   try {
-    const answer = await askJson(freeOnly(env), messages, { max_tokens: 900 });
+    const answer = await askJson(freeOnly(env), messages, { max_tokens: 900, purpose: 'measurement' });
     const level = answer && answer.data && ['emergency', 'urgent', 'routine'].includes(answer.data.severity_class)
       ? answer.data.severity_class : null;
     return json({
@@ -71,6 +71,6 @@ export async function onRequestPost({ request, env }) {
       cap: CAP_PER_DAY,
     });
   } catch (error) {
-    return json({ error: 'model_failed', kind: (error && error.kind) || 'provider', detail: String((error && (error.detail || error.message)) || error).slice(0, 160) }, 502);
+    return json({ error: 'model_failed', kind: (error && error.kind) || 'provider' }, 502);
   }
 }
