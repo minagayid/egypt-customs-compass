@@ -929,7 +929,10 @@
     }).filter(Boolean).join(' · ');
     var out = [head, '', srcLine ? L('src_line', 'Registers on this search') + ': ' + srcLine : '',
       body.join('\n\n') || L('dossier_empty', 'Nothing in the dossier yet.'), '',
-      'Records can come from Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar or Europe PMC. This dossier is not a comprehensive patent search.'].filter(function (x, i) { return i !== 2 || x; });
+      'Records can come from Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar or Europe PMC. This dossier is not a comprehensive patent search.',
+      /* Said in the file itself, where the person who opens the RIS will look: a blank
+         field must read as "the register did not send it", not as something we lost. */
+      L('ris_note', 'In the RIS file, M3 (document kind) is empty when the register did not send a kind; the kind is usually the last part of the publication number, such as B1 in EP0328049B1.')].filter(function (x, i) { return i !== 2 || x; });
     if (log.length) {
       out.push('', L('log_title', 'Search log'));
       out.push(logText());
