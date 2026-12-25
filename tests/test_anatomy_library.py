@@ -36,7 +36,7 @@ class AnatomyLibrary(unittest.TestCase):
         # adds the 20 primary positions it generates from the type records.
         self.assertEqual(self.index['counts']['structures'], len(source['structures']) + 20)
         self.assertEqual(self.index['counts']['structures'], len(self.index['structures']))
-        self.assertEqual(self.index['counts']['bones'], 205)
+        self.assertEqual(self.index["counts"]["bones"], 206)
         self.assertEqual(self.index['counts']['cartilage'], 51)
         # 28 permanent scans plus the 20 primary positions, generated from the type
         # records because no openly licensed primary scan exists.

@@ -5,8 +5,8 @@
  "generated": "2026-12-19",
  "description": "One row per structure: English and Arabic name, region, source, licence, file, format, measured triangle count, measured bounding box, and a pointer to its parametric record where one exists.",
  "counts": {
-  "structures": 284,
-  "bones": 205,
+  "structures": 697,
+  "bones": 206,
   "cartilage": 51,
   "teeth": 28,
   "regions": 9,
@@ -27040,6 +27040,52 @@
     "bp3d-4.0"
    ],
    "licence_permits": "redistribute with attribution"
+  },
+  {
+   "id": "skel-xiphoid-process",
+   "kind": "bone",
+   "name_en": "Xiphoid process",
+   "name_ar": "الناتئ الرهابي",
+   "system": "skeletal",
+   "region": "Thorax",
+   "region_ar": "القفص الصدري",
+   "subregion": "Sternum",
+   "subregion_ar": "القص",
+   "side": null,
+   "fma_id": "FMA7488",
+   "source_concept_name": "xiphoid process",
+   "source": "bp3d-4.0",
+   "licence": "CC-BY-4.0",
+   "file": "geometry/skeleton-bodyparts3d-obj.zip!FJ3153.obj",
+   "format": "OBJ",
+   "triangles": 922,
+   "vertices": 495,
+   "extent_mm": [
+    20.9,
+    14.8,
+    20.5
+   ],
+   "mesh_sha256": "b3c7d0c4453745b6840bd1103498827cb7c25d84b680bd3b0e6fe6f9541ae739",
+   "mesh_bytes": 56027,
+   "sources": [
+    {
+     "role": "geometry",
+     "source": "bp3d-4.0",
+     "licence": "CC BY 4.0"
+    }
+   ],
+   "resolution": {
+    "grade": "atlas-99pct-reduction",
+    "source_resolution": "BodyParts3D 4.0, published at 99% polygon reduction",
+    "triangles": 922,
+    "note": "decimated atlas mesh, not scan-derived; no cortical thickness or trabecular detail"
+   },
+   "licence_name": "CC BY 4.0",
+   "licence_permits": {
+    "commercial_use": true,
+    "attribution_required": true,
+    "share_alike": false
+   }
   }
  ]
 }
