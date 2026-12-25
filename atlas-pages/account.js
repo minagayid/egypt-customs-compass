@@ -210,7 +210,8 @@
         var formUp = $('acc-up');
         var tabs = card.querySelector('.acc-tabs');
         var line = document.createElement('p');
-        line.className = 'acc-alert';
+        // A status, not a field: the same box as an input reads as something to click and edit.
+        line.className = 'acc-status';
         line.setAttribute('role', 'status');
         line.textContent = S.signed_in;
         card.insertBefore(line, formIn);
