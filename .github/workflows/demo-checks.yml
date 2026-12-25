@@ -197,6 +197,8 @@ jobs:
         if: github.event_name == 'push' && github.event.inputs.preview_branch == ''
         env:
           TESTED: ${{ needs.test.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           served=$(curl -fsS "https://atlasworkbench.pages.dev/version.json?cb=$RANDOM" \
@@ -210,19 +212,39 @@ jobs:
             echo "The site already serves $TESTED"
             exit 0
           fi
-          git fetch --no-tags --depth=200 origin main >/dev/null 2>&1 || true
-          if ! git cat-file -e "${served}^{commit}" 2>/dev/null; then
-            git fetch --no-tags --unshallow origin main >/dev/null 2>&1 || git fetch --no-tags origin main >/dev/null 2>&1 || true
-          fi
-          if ! git cat-file -e "${served}^{commit}" 2>/dev/null; then
-            echo "::error::cannot resolve the commit the site serves ($served); refusing rather than risking a rollback"
+          # Ancestry is decided by the GitHub compare API, not by git merge-base.
+          #
+          # On 25 December at 12:41:47 this step read the served commit correctly (2366361c) and
+          # then concluded "which is not ahead of it" for an older commit (eb048749), which was
+          # published at 12:42:01 and moved production backwards. The publish job checks out one
+          # commit with depth 1 and fetches another shallowly, so the two sit on separate shallow
+          # roots; merge-base answers "not an ancestor" when it cannot see the path at all, and the
+          # step read that as permission to publish.
+          #
+          # The API knows without a full clone. "ahead" means the tested commit is newer and may
+          # publish; "behind" or "diverged" is refused; an answer we cannot get is refused too,
+          # because "I cannot tell" must never mean "go ahead".
+          set +e
+          compare=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/compare/$served...$TESTED")
+          rc=$?
+          set -e
+          if [ "$rc" != "0" ] || [ -z "$compare" ]; then
+            echo "::error::could not ask GitHub whether $TESTED is ahead of $served (curl exit $rc); refusing rather than risking a backwards publish"
             exit 1
           fi
-          if git merge-base --is-ancestor "$TESTED" "$served"; then
-            echo "::error::The site already serves $served, which is newer than $TESTED. Publishing $TESTED would move production backwards. Nothing was deployed; the newer commit's own run publishes it."
-            exit 1
-          fi
-          echo "Publishing $TESTED; the site serves $served, which is not ahead of it"
+          status=$(printf '%s' "$compare" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("status",""))')
+          echo "compare $served...$TESTED: ${status:-unknown}"
+          case "$status" in
+            ahead)
+              echo "Publishing $TESTED; it is ahead of the commit the site serves ($served)" ;;
+            behind)
+              echo "::error::The site already serves $served, which is newer than $TESTED. Publishing $TESTED would move production backwards. Nothing was deployed; the newer commit's own run publishes it."
+              exit 1 ;;
+            *)
+              echo "::error::GitHub reports $TESTED and the served commit $served as '$status', so publishing would not be a forward move. Nothing was deployed."
+              exit 1 ;;
+          esac
       - name: Deploy the built bundle to Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.ATLAS_PAGES_TOKEN }}
