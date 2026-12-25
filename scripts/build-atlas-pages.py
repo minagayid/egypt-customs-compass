@@ -900,6 +900,24 @@ FOOTER = {
  'en': 'Working tools by Mina Gayid. Not affiliated with any government body. No clinical claim, no binding duty estimate, no payment.',
  'ar': 'أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش ادعاء إكلينيكي، ولا تقدير جمركي ملزم، ولا دفع.',
 }
+# The shared footer says "no clinical claim", which is true of the medical pages and reads
+# as somebody else's sentence on a customs page: a first-time visitor reading the bottom of
+# Customs Compass was told there is no clinical claim, on a tool that never made one. Each
+# project keeps its own footer line where the shared one would be wrong, in every language
+# the site serves, rather than editing the shared sentence and changing five other sites.
+PROJECT_FOOTER = {
+ 'customs': {
+   'en': 'Working tools by Mina Gayid. Not affiliated with any government body. No binding duty estimate, no payment.',
+   'ar': 'أدوات شغالة من عمل مينا جايد. مش تابعة لأي جهة حكومية. مفيش تقدير جمركي ملزم، ومفيش دفع.',
+   'es': 'Herramientas de trabajo de Mina Gayid. Sin relación con ningún organismo público. Ninguna estimación aduanera vinculante y ningún pago.',
+   'de': 'Arbeitswerkzeuge von Mina Gayid. Mit keiner Behörde verbunden. Keine verbindliche Zollschätzung, keine Zahlung.',
+   'fr': 'Des outils de travail de Mina Gayid. Sans lien avec un organisme public. Aucune estimation douanière opposable, aucun paiement.',
+   'ru': 'Рабочие инструменты Мины Гайид. Не связаны с каким-либо государственным органом. Никакой обязательной таможенной оценки, никакой оплаты.',
+   'hi': 'Mina Gayid के बनाए काम के औज़ार। किसी सरकारी निकाय से संबद्ध नहीं। कोई बाध्यकारी सीमा शुल्क अनुमान नहीं, कोई भुगतान नहीं।',
+   'zh-hans': 'Mina Gayid 制作的工作工具。与任何政府机构无关。不提供具有约束力的关税估算，不涉及付款。',
+ },
+}
+
 # Buttons that leave the page for a service page of its own. Those pages are
 # English, so every language points at the same URL and only the label changes.
 CTA = {
@@ -1033,6 +1051,9 @@ def nav_items(lang):
 
 def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, langs=None, footer_extra=''):
     t = NAV[lang]
+    # A project's own footer line where the shared one would say something untrue of it.
+    _slug = path.strip('/').split('/')[0]
+    footer_line = PROJECT_FOOTER.get(_slug, {}).get(lang) or FOOTER[lang]
     dir_ = 'rtl' if lang == 'ar' else 'ltr'
     nav = ''
     for href, label, icon in nav_items(lang):
@@ -1117,7 +1138,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
     <li><a href="{pref(lang)}/">{t['projects']}</a></li>
     {foot_links}
   </ul>
-  <p class="fine">{FOOTER[lang]}{footer_extra}</p>
+  <p class="fine">{footer_line}{footer_extra}</p>
 </div></footer>
 </body></html>'''
 
