@@ -11,9 +11,18 @@ import { casePrompt, floorLevel, languageRule, run, shapeInitial, SYSTEM } from 
 import { failureBody, modelReady, ModelError } from './model.mjs';
 
 export const DEMO_MODEL_CALLS_PER_DAY = 5;
+// Fixed fictional sentences, written by us, in both languages. The public demonstration never
+// forwards a visitor's own words, so the language path is proven with these: the same clinical
+// picture told once in Egyptian Arabic and once in English, each answerable in either language.
+// That is what lets the served page show "asked in Arabic, answered in Arabic" without taking
+// anybody's health data.
 const FIXTURES = Object.freeze({
   cough: { intake: {story:'FICTIONAL: mild dry cough for three days, no breathing difficulty',age:'18-64',duration:'d3',severity:2}, labs:[{name:'hemoglobin',value:'13.4',unit:'g/dL',ref_low:12,ref_high:16}] },
   throat: { intake: {story:'FICTIONAL: sore throat and fever for two days',age:'18-64',duration:'d2',severity:3}, labs:[{name:'wbc',value:'8.7',unit:'10^9/L',ref_low:4,ref_high:11}] },
+  // The Egyptian Arabic telling of the same picture as `throat`, word for word as a person would
+  // say it, and the English twin beside it so the two can be compared on the same page.
+  'throat-ar': { intake: {story:'حالة خيالية: زوري بيوجعني وسخونية بقالي يومين',age:'18-64',duration:'d2',severity:3}, labs:[{name:'wbc',value:'8.7',unit:'10^9/L',ref_low:4,ref_high:11}] },
+  'throat-en': { intake: {story:'FICTIONAL: my throat hurts and I have had a fever for two days',age:'18-64',duration:'d2',severity:3}, labs:[{name:'wbc',value:'8.7',unit:'10^9/L',ref_low:4,ref_high:11}] },
 });
 /** One key, one day, no identifier in it. */
 export function demoCounterKey(now = new Date()) {

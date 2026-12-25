@@ -285,9 +285,18 @@ export function casePrompt(record) {
 // Arabic case in English, which is a correct differential nobody can read.
 export function languageRule(story) {
   const arabic = /[\u0600-\u06ff]/.test(String(story || ''));
+  // Answering in the language is not the same as answering in the words that language uses at a
+  // kitchen table. Mina asked for the second: the model writes so a patient understands it, and
+  // does not translate a textbook term and leave it there. A condition name that only exists in
+  // English is said plainly in the patient's language first, and the term, if it is needed at all,
+  // comes after it.
   return arabic
-    ? 'The patient wrote in Arabic. Write every human-readable string in your answer in Arabic script, including condition names and the summary.'
-    : 'The patient wrote in English. Write every human-readable string in your answer in English.';
+    ? 'The patient wrote in Arabic, and usually in Egyptian Arabic. Write every human-readable string in your answer in Arabic script, including condition names and the summary. '
+      + 'Write it the way a patient talks, not the way a textbook is written: short sentences, everyday words, and no English or Latin medical terms standing in for the Arabic. '
+      + 'If a condition has no everyday Arabic name, describe it in plain Arabic first and only then give the medical term in Arabic script.'
+    : 'The patient wrote in English. Write every human-readable string in your answer in English. '
+      + 'Write it the way a patient talks: short sentences, everyday words, and no medical jargon standing in for the plain meaning. '
+      + 'If a condition needs its medical name, say what it means in plain English first.';
 }
 
 
