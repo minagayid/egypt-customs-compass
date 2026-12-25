@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import { createAgreements } from '../lib/customs/agreements.mjs';
 import { linesFromRows } from '../lib/customs/store.mjs';
 import { quote } from '../lib/customs/calc.mjs';
+import { buildAnswer } from '../lib/customs/estimate.mjs';
 import { originAnswer } from '../lib/customs/origin.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -71,4 +72,19 @@ test('no line that prints a preferential rate is ever answered as printing none'
   }
   assert.ok(prefLines > 0, 'the chapters read carry preferential rows');
   assert.ok(qualifySomewhere > 0, 'at least one line qualifies for a real origin');
+});
+
+test('the exporter route, which prices nothing, still gets the agreement verdicts', () => {
+  /* The page sends goods, destination and origin and no value, because an exporter is not the
+   * one paying. The verdicts were read off the priced answer alone, so with no value they were
+   * always empty and every origin came back "could not be settled" - on the served build too.
+   * This is the route's own shape: buildAnswer with no values. */
+  const line = chapter('34').find((l) => l.code === '3401300010');
+  const br = buildAnswer({ line, values: {}, classification: { code: line.code }, read: { kind: 'code' }, jurisdiction: 'EG', origin: 'BR', agreements });
+  assert.equal(br.agreements.length, 1, 'the agreement row is reported without a declared value');
+  assert.equal(br.agreements[0].agreement, 'mercosur-egypt');
+  assert.equal(br.agreements[0].state, 'full');
+  assert.equal(originAnswer({ ...br, ok: true, as_of: line.effective_from }, { origin: 'BR' }).verdict, 'qualifies');
+  const cn = buildAnswer({ line, values: {}, classification: { code: line.code }, read: { kind: 'code' }, jurisdiction: 'EG', origin: 'CN', agreements });
+  assert.equal(originAnswer({ ...cn, ok: true, as_of: line.effective_from }, { origin: 'CN' }).verdict, 'does_not_qualify');
 });
