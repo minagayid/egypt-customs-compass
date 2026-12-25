@@ -76,7 +76,10 @@ test('a different site refuses valid credentials without a membership', async ()
   const e = env();
   await signup({ request: post('/api/auth/signup', { tenant: 'customs', ...person }), env: e });
   const second = await signin({ request: post('/api/auth/signin', { tenant: 'procad', email: person.email, password: person.password }), env: e });
-  assert.equal(second.status, 401);
+  /* 403, not 401: the password was right and the project is not enabled for the account. The
+     refusal is the same refusal, and the sentence now says which of the two things is true. */
+  assert.equal(second.status, 403);
+  assert.equal((await second.json()).error, 'not_a_member');
   assert.equal(second.headers.has('set-cookie'), false);
   assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('member:')).length, 1);
   assert.equal([...e.ATLAS_ACCOUNTS_KV.map.keys()].filter((k) => k.startsWith('user:')).length, 1);

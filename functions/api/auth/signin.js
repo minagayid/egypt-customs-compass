@@ -29,7 +29,17 @@ export async function onRequestPost({ request, env }) {
     const canUsePassword = hasPassword(user);
     const hash = await hashPassword(password, canUsePassword ? user.salt : DUMMY_SALT, (user && user.iterations) || ITERATIONS);
     const membership = user ? await getMembership(env, tenant.id, user.id) : null;
-    if (!canUsePassword || !timingSafeEqualHex(hash, user.hash) || !membership) {
+    const passwordHolds = canUsePassword && timingSafeEqualHex(hash, user.hash);
+    /* The password is right and this project is not enabled for the account. Saying "that email
+       and password do not match an account" sends the person to retype a password that was
+       correct, and the page beside it promises the same details work on every project. The
+       sentence is only safe here because the password has just been proved: an address alone
+       never reaches it. */
+    if (passwordHolds && !membership) {
+      return fail(403, 'not_a_member',
+        'This account exists, and this project is not enabled for it. Ask the site owner to enable it.');
+    }
+    if (!passwordHolds || !membership) {
       return fail(401, 'bad_credentials', 'That email and password do not match an account.');
     }
     return new Response(JSON.stringify({
