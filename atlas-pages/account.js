@@ -330,6 +330,14 @@
 
   function googleLang() { return cfg.lang === 'ar' ? 'ar' : 'en'; }
 
+  /* Google draws its button at a width we choose, and a fixed 320 was wider than the card on a
+   360px phone: the card grew to fit it and the page scrolled sideways. The width comes from the
+   room the button actually has, kept inside the range Google accepts (200 to 400). */
+  function googleWidth(host, cap) {
+    var room = host && host.clientWidth ? host.clientWidth : cap;
+    return Math.max(200, Math.min(cap, Math.round(room)));
+  }
+
   /* Google draws the button, and the frame it draws can speak the language of the browser's
    * Google account instead of this page's: an English credential screen was serving a button
    * whose frame read "تسجيل الدخول باستخدام Google". The script is asked for this page's
@@ -456,7 +464,7 @@
         init.login_uri = location.origin + '/api/auth/google-callback';
         g.accounts.id.initialize(init);
         host.innerHTML = '';
-        g.accounts.id.renderButton(host, buttonOptions());
+        g.accounts.id.renderButton(host, Object.assign(buttonOptions(), { width: googleWidth(host, 320) }));
         nameGoogle(host, S.google_btn);
         if (slot) slot.hidden = false;
       }, { role: chosenRole() });
@@ -464,7 +472,7 @@
     }
     g.accounts.id.initialize(init);
     host.innerHTML = '';
-    g.accounts.id.renderButton(host, buttonOptions());
+    g.accounts.id.renderButton(host, Object.assign(buttonOptions(), { width: googleWidth(host, 320) }));
     nameGoogle(host, S.google_btn);
     if (slot) slot.hidden = false;
   }
@@ -758,7 +766,7 @@
               g.accounts.id.renderButton(connectHost, {
                 type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with',
                 shape: 'rectangular', logo_alignment: 'left',
-                locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
+                locale: googleLang(), width: googleWidth(connectHost, 280),
               });
               nameGoogle(connectHost, S.google_connect_btn);
               connectHost.hidden = false;
@@ -771,7 +779,7 @@
           g.accounts.id.renderButton(connectHost, {
             type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with',
             shape: 'rectangular', logo_alignment: 'left',
-            locale: cfg.lang === 'ar' ? 'ar' : 'en', width: 280,
+            locale: googleLang(), width: googleWidth(connectHost, 280),
           });
           nameGoogle(connectHost, S.google_connect_btn);
           connectHost.hidden = false;
