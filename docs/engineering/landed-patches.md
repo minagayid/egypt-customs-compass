@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 25f4711 | customs | 3e342d63 | atlas-customs-origin-preference-verdict-4522fc51.patch | The exporter route gets its agreement verdicts without a declared value |
 | c7b7a51 | customs | 7312b845 | atlas-customs-origin-preference-verdict-442f97c9.patch | The exporter page stops calling a preferential line unpreferential |
 | 75b8dc9 | genopedia | a86c8319 | genopedia-ar-latin-digits-on-ecb6c51-a86c8319a48fff3f5979522a45791a6e6940310e759463dca406c2a4937c434e-03e6ecff.patch | The Arabic file label counts in the same numerals as the rest of the site |
 | 498138a | customs | 1a869e6a | atlas-customs-exporter-page-49283ca4.patch | The exporter has its own page, and it never shows a duty |
