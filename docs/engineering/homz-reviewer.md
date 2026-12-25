@@ -101,17 +101,23 @@ On the case record:
 A rejection needs a reason (`400 reason_required`); an acceptance may stand without one. The
 previous decision moves into `review_history`, so a second decision does not erase the first.
 
-## The wall this route sits behind
+## The wall this route sits behind, and the one account it answers
 
 `functions/api/homz/_middleware.js` is an allow-list for clinic-mode deployments, and
-`/api/homz/review` is deliberately **not** in it. On a pilot deployment the route answers
-`403 clinical_release_disabled` today, exactly like the existing clinician review route, which
-is also not in that list. That file is where the "clinical decisions are unavailable" rule
-lives, and turning the reviewer on for a pilot deployment is one line in it:
+`/api/homz/review` is now on it. Being on the list is not being open: the route itself refuses
+every account except the one named in `HOMZ_REVIEWER_ACCOUNT`, comparing the account id exactly,
+and refuses **everyone** when that variable is unset. A second account that carries the reviewer
+role is refused as well - the role says a person may review, not which person - and the refusal
+is `403 not_the_named_reviewer`.
 
-```js
-['/api/homz/review', new Set(['GET', 'POST'])],
-```
+What this route is, and what it is not:
 
-That line is Mina's decision, not a build step. The role, the endpoint, the grants and the
-recording are all ready for it.
+- It is an **operational review**: an output stands, or it does not, with a reason.
+- It is **not clinical validation**, and the surface must not imply it. The owner of HomzDoctor and
+  the reviewer are one person; a person cannot independently validate what they built. That is why
+  the clinical release and the prescription release stay off in the same build, and why this route
+  releases nothing: accepting an output does not approve a prescription, and
+  `clinicalRelease(env).clinical` and `.prescription` are both false in source.
+
+Turning it on was the owner's decision, and it is a deployment variable rather than a code change:
+name the account in `HOMZ_REVIEWER_ACCOUNT`. Unset means closed.

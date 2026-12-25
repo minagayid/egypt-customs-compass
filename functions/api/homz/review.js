@@ -13,12 +13,35 @@ import { getKV, guard, json, putCase, readJson, sameOrigin, fail, isDemo, demoRe
 
 const DECISIONS = ['accepted', 'rejected'];
 
+/* One account, named by id.
+ *
+ * The role says a person may review; it does not say which person, and a role-wide match would
+ * mean any account that ever carries `reviewer` can decide an output. This route opens for the
+ * one account the owner named in HOMZ_REVIEWER_ACCOUNT and refuses every other, including an
+ * account that carries the role. With the variable unset it refuses everyone: a route that opens
+ * because a deployment forgot to name anybody is the failure this exists to prevent.
+ *
+ * What it does not do is claim clinical validation. The owner and the reviewer are one person, so
+ * this is an operational review of an output - it stands, or it does not - and the clinical release
+ * stays closed in the same build. A person cannot independently validate what they built. */
+export function reviewerAccount(env) {
+  const named = String((env && env.HOMZ_REVIEWER_ACCOUNT) || '').trim();
+  return named || null;
+}
+
+function namedReviewer(env, person) {
+  const named = reviewerAccount(env);
+  if (!named || !person || !person.user) return false;
+  return String(person.user.id) === named;
+}
+
 export async function onRequestGet({ request, env }) {
   if (isDemo(env)) return demoRefusal();
   try {
     getKV(env);
     const person = await reviewerPerson(env, request);
     if (!person) return fail(401, 'not_reviewer', 'Sign in with a reviewer account to open this list.');
+    if (!namedReviewer(env, person)) return fail(403, 'not_the_named_reviewer', 'This page belongs to the one reviewer the owner named.');
     const cases = await reviewerCases(env, person);
     /* A case another reviewer has already decided leaves this list, even if the grant is
        shared. Two people looking at the same output and both calling it is the confusion this
@@ -41,6 +64,7 @@ export async function onRequestPost({ request, env }) {
     getKV(env);
     const person = await reviewerPerson(env, request);
     if (!person) return fail(401, 'not_reviewer', 'Sign in with a reviewer account to review a case.');
+    if (!namedReviewer(env, person)) return fail(403, 'not_the_named_reviewer', 'This page belongs to the one reviewer the owner named.');
     const body = await readJson(request, 20000);
     const record = await reviewerCase(env, person, body && body.id);
     if (!record) return fail(404, 'not_found', 'That case is not in your review list.');

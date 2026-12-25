@@ -15,12 +15,18 @@ tested head is the note at the end of this document and the `rotate.js` guard, n
 part of a gate. So the served revision and the tested revision agree, and the column below says
 `e4c864e` on every row.
 
-Two probes from outside, on the served site, because a commit hash is not a behaviour:
+The evidence for these rows is the probe, not the hash: a behaviour a reviewer can repeat on the
+served site. Read on 25 December at 14:21 local, against `https://atlasworkbench.pages.dev`:
 
-- `POST /api/dentaloop/case` with no session and an empty body → `401 sign_in_required`. Before
-  this change the same request filed an anonymous case.
-- `GET /api/homz/clinic/cases` → `200` with the demonstration queue; `GET /api/homz/review` →
-  `403 demo_read_only`, which is the wall still standing on the demonstration deployment.
+| Probe | Command | Result |
+| --- | --- | --- |
+| D-02, anonymous filing | `POST /api/dentaloop/case` with no session and body `{}` | `401 {"ok":false,"code":"sign_in_required","tenant":"dentaloop"}`. The same request filed an anonymous case before this change. |
+| H-03, the wall on the demo | `GET /api/homz/review` | `403 demo_read_only`. The route is not reachable on the demonstration deployment. |
+| H-03, the clinic queue on the demo | `GET /api/homz/clinic/cases` | `200` with the demonstration queue (`demo: true`, one fictional case), no real record. |
+
+The reviewer route is on the pilot allow-list in source and answers one named account
+(`HOMZ_REVIEWER_ACCOUNT`, exact id, everyone else refused including another `reviewer`); it is not
+served yet, so the row above is the state of the demo deployment, not of that change.
 
 | Gate | Finding (audit) | Test | Identities | Expected | Actual | Tested revision | Served |
 | --- | --- | --- | --- | --- | --- | --- | --- |

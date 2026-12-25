@@ -84,6 +84,8 @@ async function fixture() {
     HOMZ_PILOT_KV: kv,
     HOMZ_PILOT_ORIGIN: ORIGIN,
     HOMZ_CLINICAL_RELEASE: 'synthetic-pilot-only',
+    // The one account the review route answers.
+    HOMZ_REVIEWER_ACCOUNT: R.id,
     HOMZ_PRESCRIPTION_RELEASE: 'synthetic-pilot-only',
     ATLAS_ACCOUNTS_KV: accounts,
     HOMZ_CLINIC_GRANTS: JSON.stringify({
@@ -260,4 +262,59 @@ test('consent: what the person acknowledged is recorded with the case', () => {
   // An absent acknowledgement is recorded as absent. The server does not invent one.
   const absent = consentRecord({}, at);
   assert.deepEqual(absent, { acknowledged: false, at: null, wording: null, lang: null });
+});
+
+/* ------------------------------------------------------------ the named reviewer */
+
+test('the reviewer route answers one named account, and refuses a reviewer who is not named', async () => {
+  const f = await fixture();
+  const { onRequest: middleware } = await import('../functions/api/homz/_middleware.js');
+
+  // Unset: nobody. A route that opens because a deployment forgot to name anybody is the failure.
+  const unsetEnv = { ...f.env };
+  delete unsetEnv.HOMZ_REVIEWER_ACCOUNT;
+  const unset = await reviewList({ request: get('/api/homz/review', f.reviewerCookie), env: unsetEnv });
+  assert.equal(unset.status, 403);
+  assert.equal((await unset.json()).error, 'not_the_named_reviewer');
+
+  const named = f.env;
+  const allowed = await reviewList({ request: get('/api/homz/review', f.reviewerCookie), env: named });
+  assert.equal(allowed.status, 200);
+
+  // A second account that carries the reviewer role is still refused: the role is not the key.
+  const other = 'user-reviewer-2';
+  f.env.HOMZ_CLINIC_GRANTS = JSON.stringify({ version: 1, grants: [
+    { email: A.email, clinicianId: A.id, tenant: TENANT_A, cases: [CASE_A] },
+    { email: B.email, clinicianId: B.id, tenant: TENANT_B, cases: [CASE_B] },
+    { email: R.email, clinicianId: R.id, tenant: TENANT_A, cases: [CASE_A] },
+    { email: 'other@example.test', clinicianId: other, tenant: TENANT_A, cases: [CASE_A] },
+  ] });
+  f.accounts.map.set('user:' + other, JSON.stringify({ id: other, email: 'other@example.test', name: 'Other', epoch: 0 }));
+  f.accounts.map.set('member:homzdoctor:' + other, JSON.stringify({ tenant: 'homzdoctor', user_id: other, role: 'reviewer', joined_at: new Date().toISOString() }));
+  f.accounts.map.set('clinic:other@example.test', JSON.stringify({ email: 'other@example.test', name: 'Other', epoch: 0 }));
+  const otherCookie = (await (await import('../functions/api/auth/_lib.mjs')).issueSession(named, { id: other, email: 'other@example.test', name: 'Other', epoch: 0 }, 'homzdoctor')).split(';')[0];
+  const refused = await reviewList({ request: get('/api/homz/review', otherCookie), env: named });
+  assert.equal(refused.status, 403, 'a role-wide match would have let this in');
+});
+
+test('the pilot allow-list names the review route, and the clinical release is still shut', async () => {
+  const { onRequest: middleware } = await import('../functions/api/homz/_middleware.js');
+  const f = await fixture();
+  const origin = ORIGIN;
+  const pilot = { ...f.env, HOMZ_PILOT_ORIGIN: origin, HOMZ_REVIEWER_ACCOUNT: R.id };
+  const next = () => ({ next: true });
+  const context = (path) => ({ request: new Request(origin + path), env: pilot, next });
+  const allowed = await middleware(context('/api/homz/review'));
+  const why = allowed && allowed.next ? 'next' : ('status ' + (allowed && allowed.status) + ' ' + (allowed ? await allowed.clone().text() : ''));
+  assert.equal(allowed && allowed.next, true, 'the review route is not allow-listed on a pilot: ' + why);
+
+  // The switches it must not turn on. The fixture sets the release declarations so the other
+  // tests can exercise the routes behind them; this checks the source default, which is what a
+  // deployment inherits, and the review route being allow-listed does not change it.
+  const { clinicalRelease } = await import('../functions/api/homz/_lib.mjs');
+  const sourceDefault = { ...pilot };
+  delete sourceDefault.HOMZ_CLINICAL_RELEASE;
+  delete sourceDefault.HOMZ_PRESCRIPTION_RELEASE;
+  assert.equal(clinicalRelease(sourceDefault).clinical, false, 'allow-listing the review route turned the clinical release on');
+  assert.equal(clinicalRelease(sourceDefault).prescription, false, 'allow-listing the review route turned prescribing on');
 });

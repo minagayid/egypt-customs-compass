@@ -21,6 +21,11 @@ const pilotRoutes = new Map([
   // The decisions a clinician answers about the tool's own behaviour, on the surface they are
   // reviewed from rather than in a chat thread.
   ['/api/homz/clinic/decisions',new Set(['GET','POST'])],
+  // The reviewing doctor's own page. It is on this list and it is not open to the pilot at large:
+  // the route refuses every account except the one named in HOMZ_REVIEWER_ACCOUNT, and refuses
+  // everyone when that is unset. The clinical and prescription switches stay off, so this route
+  // accepts or rejects an output and releases nothing.
+  ['/api/homz/review',new Set(['GET','POST'])],
 ]);
 export async function onRequest(context) {
   const {env,request}=context;
