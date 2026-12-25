@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 9145499 | gate-ci | afe23ddfc400 | atlas-gate-ci-c6ad85ac.patch | gate: the Playwright and axe gate runs in CI, without blocking deploys yet |
 | 3004e0d | accounts-d1 | 8ea3ea0d6534 | atlas-accounts-d1-66cbdb7a.patch | accounts: the accounts move to D1, so signup can open properly |
 | 2fd5eb4 | visitor-eight-defects | 7fd18ea05b00 | visitor-eight-defects.patch-55aadcf1.gz | visitor walk: eight defects and the dark register pages |
 | 2fd5eb4 | dark-register-page | 1a032370326e | atlas-dark-register-page-e38e8b7f.patch | visitor walk: eight defects and the dark register pages |
