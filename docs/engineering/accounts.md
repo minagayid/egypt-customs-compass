@@ -49,6 +49,38 @@ by default, and the server makes the access decision.
 An owner-created account with a membership can sign in with signup closed. Sign-in never
 creates a new membership; to provision one, follow the owner account tool instructions.
 
+## Access requests
+
+"Ask the site owner" is a record now, not a sentence. The account form carries a control
+beside both the sign-in and the create-account forms; `POST /api/auth/access-request` writes
+`access_request:<tenant>:<address>` with the site, the address and the time, and nothing else -
+no IP, no agent string. A second request from the same address leaves the record untouched, so
+the queue holds people rather than presses.
+
+The answer is identical for every address, including one that already has an account. That is
+deliberate: the route is reachable without a password, so it must not become the account
+enumeration the sign-in form refuses to be. `tests/atlas-access-request.test.mjs` asserts the
+two answers are equal; that test is the thing that stops the message being "improved" later.
+
+The owner reads and clears the queue from a shell, with the same three variables the reset tool
+needs:
+
+```
+node scripts/access-requests.mjs [--tenant <site>]
+node scripts/access-requests.mjs --done --tenant <site> --email m@example.com --by "Mina"
+```
+
+Clearing deletes the record rather than marking it, because the queue only holds requests
+nobody has answered. There is no page for this on purpose: the owner's authority here is a
+token, and a token typed into a browser is the one place it does not belong.
+
+**Named gap: there is no rate limit on the request route.** Each distinct address costs one KV
+write, so a flood is bounded by the same ceiling as everything else in this file - 1,000 writes
+a day on the Free plan, shared with sign-ins and usage events. A thousand addresses asking in
+one day would spend the whole day's write budget and stop sign-ins recording sessions. The fix
+is a per-IP counter and a cap per address in the same store, or a Cloudflare rate-limiting rule
+in front of the route; neither is built.
+
 ## Password reset
 
 There is no public "forgot password" form and no email sending. The owner issues a link:
