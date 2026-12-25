@@ -1,5 +1,5 @@
 {
- "count": 1770,
+ "count": 1771,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -343,6 +343,7 @@
   "a place that cannot be found says so, rather than reporting a map outage": "routine",
   "a place that geocodes but has no hospitals says that, and is not called a service failure": "routine",
   "a plain facial swelling is the dental answer in both languages, not the adrenaline one": "emergency",
+  "a plain member with a grant is refused by every clinic route that resolves a clinician": "routine",
   "a plain mention still fires, in both languages": "routine",
   "a possessive or plural ending reaches the word": "routine",
   "a prescription decision refuses before it reads the case": "routine",

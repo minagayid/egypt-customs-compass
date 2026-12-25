@@ -96,3 +96,43 @@ test('the older clinic cookie still resolves, through the same answer', async ()
   assert.equal(out.person.tenant, 'tenant-a');
   assert.deepEqual([...out.person.ids], [CASE_A]);
 });
+
+/* ------------------------------------------------------------ the guard the routes have today */
+
+test('a plain member with a grant is refused by every clinic route that resolves a clinician', async () => {
+  /* The resolver answers who is asking and deliberately does not check the role; the routes do,
+     through the reviewer-role check inside assignedClinician. This pins that guard while the
+     routes still use it: a member with a case grant must not read the queue, a case, a photograph
+     or the decisions. If a later change swaps the routes onto the resolver, this is the test that
+     fails, and it should fail loudly. */
+  const f = await fixture();
+  const member = { id: 'user-member', email: 'member@example.test', name: 'Member' };
+  f.pilot.map.set('clinic:' + member.email, JSON.stringify({ email: member.email, name: member.name, epoch: 0 }));
+  f.pilot.map.set('user:' + member.id, JSON.stringify({ id: member.id, email: member.email, name: member.name, epoch: 0 }));
+  f.pilot.map.set('member:homzdoctor:' + member.id, JSON.stringify({ tenant: 'homzdoctor', user_id: member.id, role: 'member', joined_at: '2026-12-20T00:00:00.000Z' }));
+  f.env.HOMZ_CLINIC_GRANTS = JSON.stringify({ version: 1, grants: [
+    { email: DOCTOR.email, clinicianId: DOCTOR.id, tenant: 'tenant-a', cases: [CASE_A] },
+    { email: member.email, clinicianId: member.id, tenant: 'tenant-a', cases: [CASE_A] },
+  ] });
+  f.env.HOMZ_CLINICAL_RELEASE = 'synthetic-pilot-only';
+  const memberCookie = (await accountSession(f.env, { id: member.id, email: member.email, name: member.name, epoch: 0 }, 'homzdoctor')).split(';')[0];
+
+  // The resolver says who they are: a member, with a grant.
+  const resolved = await resolveClinician(f.env, request(memberCookie));
+  assert.equal(resolved.ok, true);
+  assert.equal(resolved.person.role, 'member');
+
+  const { readAssignedCases } = await import('../functions/api/homz/clinic/cases.js');
+  const { readAssignedCase } = await import('../functions/api/homz/clinic/case.js');
+  const { readAssignedImage } = await import('../functions/api/homz/clinic/image.js');
+  const { listDecisions } = await import('../functions/api/homz/clinic/decisions.js');
+  const routes = [
+    ['cases', await readAssignedCases(f.env, request(memberCookie))],
+    ['case', await readAssignedCase(f.env, new Request(ORIGIN + '/api/homz/clinic/case?id=' + CASE_A, { headers: { cookie: memberCookie } }))],
+    ['image', await readAssignedImage(f.env, new Request(ORIGIN + '/api/homz/clinic/image?id=' + CASE_A + '&n=0', { headers: { cookie: memberCookie } }))],
+    ['decisions', await listDecisions(f.env, new Request(ORIGIN + '/api/homz/clinic/decisions', { headers: { cookie: memberCookie } }))],
+  ];
+  for (const [name, res] of routes) {
+    assert.ok(res.status === 401 || res.status === 403, name + ' answered a plain member with ' + res.status);
+  }
+});

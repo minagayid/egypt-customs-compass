@@ -279,6 +279,18 @@ def main():
         # truth, and a build that is live but labelled by a stale manifest is exactly the case this
         # pair exists to catch.
         token = page_build_token(args.base, timeout=args.read_timeout)
+        # The page's HTML lags the manifest by a few seconds after a deploy - at 14:21:28 on 25
+        # December the manifest already said the new build while the page still carried the old
+        # token, and twenty seconds later they agreed. A single read would fail a good publish, so
+        # the token is polled inside the same wait budget rather than read once.
+        token_deadline = time.time() + min(max(args.wait, 0), 60)
+        while True:
+            if 'error' not in token and token.get('token') == (identity(expected).get('build') or ''):
+                break
+            if time.time() >= token_deadline:
+                break
+            time.sleep(5)
+            token = page_build_token(args.base, timeout=args.read_timeout)
         if 'error' in token:
             print('::error::the served page gave no build token: %s' % token['error'])
             report('unreadable', missing=['page-token'])
