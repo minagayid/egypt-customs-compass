@@ -37,7 +37,12 @@ test('the baseline, as measured on 21 December 2026 with the served pipeline', a
      does 28%. The chapter number counts the four-digit heading a reader checks the line against;
      the exact number counts the code the supplier printed, which is always the lower of the two. */
   const expected = {
-    EG: [38, 18, 98, 43, 29, 22],
+    // 25 December: 0306170000 (frozen Vannamei shrimp) carried both an ordinary and an
+    // agreement rate, and the ordinary row now wins instead of the first row in the file, so
+    // that one title settles on the single correct line instead of a five-code list. The row
+    // was right in both cases; only the shape of the answer moved. Every other market is
+    // unchanged, and so are the two percentages.
+    EG: [39, 19, 97, 42, 29, 22],
     AU: [37, 17, 117, 50, 32, 23],
     GB: [28, 13, 122, 76, 43, 25],
     CA: [25, 6, 140, 79, 41, 33],
