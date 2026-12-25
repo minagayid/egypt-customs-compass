@@ -1307,9 +1307,29 @@
        listing both under a card that says 16.5% reads as a contradiction on
        one screen. VAT, levies and fixed charges are the same whichever column
        the duty comes from, so they stay. */
+    /* One scope prints one rate here too. A schedule republishes a rate when it changes, so
+       the same charge on the same scope can arrive twice - the UK's 8708939000 carries 4%
+       from 2025-01-04 and 0% from 2021-01-01 - and listing both under a card that says 4%
+       is two answers to one question. The row in force is the latest one on or before today;
+       the one it replaced is the footnote under the card, not a second line here. */
+    var today = new Date().toISOString().slice(0, 10);
+    var inForce = {};
+    rows.forEach(function (r) {
+      if (r.national_code !== code) return;
+      var key = [r.component, String(r.origin_scope || '').trim().toUpperCase()].join('|');
+      var d = String(r.effective_from || '').slice(0, 10);
+      var prev = inForce[key];
+      if (!prev) { inForce[key] = { row: r, date: d }; return; }
+      var prevDate = prev.date;
+      var better = d && d <= today && (!prevDate || prevDate > today || d > prevDate);
+      if (better) inForce[key] = { row: r, date: d };
+    });
     var mine = rows.filter(function (r) {
       if (r.national_code !== code) return false;
       if (regime && r.component === 'duty' && r.regime && r.regime !== regime) return false;
+      var key = [r.component, String(r.origin_scope || '').trim().toUpperCase()].join('|');
+      var keeper = inForce[key];
+      if (keeper && keeper.row !== r) return false;
       return true;
     });
     if (!mine.length) return null;

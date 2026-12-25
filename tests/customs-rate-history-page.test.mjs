@@ -30,6 +30,16 @@ test('the history line is a footnote, not a rate field', () => {
   assert.match(history, /It is not the rate in force/);
 });
 
+test('the charge list under the card prints one row per charge and scope, not two', () => {
+  // The card said 4% and the list under it printed Import duty 4% and Import duty 0%: the
+  // superseded row had been filtered out of the card and left in the list, which is the same
+  // two-answers-one-question in a second place.
+  const fn = page.slice(page.indexOf('function componentsHtml'), page.indexOf('function paintPanel'));
+  assert.match(fn, /var inForce = \{\}/, 'the list works out which row is in force');
+  assert.match(fn, /if \(keeper && keeper\.row !== r\) return false;/, 'and keeps only that row for each charge and scope');
+  assert.match(fn, /d <= today/, 'a row dated after today is never the one in force');
+});
+
 test('the sentence exists in all eight languages', () => {
   for (const lang of ['en', 'ar', 'de', 'es', 'fr', 'hi', 'ru', 'zh-hans']) {
     assert.match(build, new RegExp(`I18N\\['customs'\\]\\['${lang.replace('-', '-')}'\\]\\.update\\(dict\\(rate_history=`),
