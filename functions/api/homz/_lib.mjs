@@ -741,25 +741,62 @@ export const MEDICINE_BUDGET_MS = 6000;
 const NAME_TIMEOUT_MS = 2500;
 const LABEL_TIMEOUT_MS = 2500;
 
+/* A name is compared the way a person would compare it: case, spacing and punctuation are not
+   part of the name. */
+const normaliseName = (value) => String(value == null ? '' : value)
+  .toLowerCase()
+  .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ')
+  .trim();
+
+/* RxNav's approximateTerm answers with guesses, scored, best first. Asking it for one guess and
+   calling that a match is how a wrong drug name comes to look certain: the score is thrown away,
+   the alternatives are never seen, and the row says "matched" whether the name was in the list or
+   merely nearest to it. That matters here more than in a search box, because the name decides
+   which label the interaction check reads.
+ *
+ * So the answer keeps three facts apart:
+ *   status 'matched'  - a candidate whose name is the name that was asked for
+ *   status 'closest'  - no such candidate; the nearest one, with its score and the others kept
+ *   status 'not-found' - the service answered and knows nothing like it
+ * and 'unavailable' when the service did not answer at all. */
 async function resolveName(name, row, state) {
-  const term = encodeURIComponent(String(name).split(/\s+\d/)[0].slice(0, 60));
-  const result = await timedFetch(`https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${term}&maxEntries=1`, NAME_TIMEOUT_MS);
+  const asked = String(name).split(/\s+\d/)[0].slice(0, 60);
+  const term = encodeURIComponent(asked);
+  const result = await timedFetch(`https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${term}&maxEntries=8`, NAME_TIMEOUT_MS);
   if (!result.ok) {
     row.status = 'unavailable';
     state.steps.push({ step: 'rxnav-name', ok: false, detail: `${name}: ${result.status || 'no answer'}` });
     return;
   }
-  const candidate = result.data && result.data.approximateGroup && result.data.approximateGroup.candidate;
-  const first = Array.isArray(candidate) && candidate.length ? candidate[0] : null;
-  if (!first || !first.rxcui) {
-    row.status = 'not-found';
-    state.steps.push({ step: 'rxnav-name', ok: true, detail: `${name}: no-match` });
+  const group = result.data && result.data.approximateGroup;
+  const list = group && Array.isArray(group.candidate) ? group.candidate.filter((item) => item && item.rxcui) : [];
+  const wanted = normaliseName(asked);
+  const exact = list.find((item) => normaliseName(item.name) === wanted) || null;
+  if (exact) {
+    row.status = 'matched';
+    row.rxcui = String(exact.rxcui);
+    row.name = exact.name || asked;
+    row.score = exact.score == null ? null : Number(exact.score);
+    row.alternatives = [];
+    state.steps.push({ step: 'rxnav-name', ok: true, detail: `${name}: ${row.rxcui}` });
     return;
   }
-  row.status = 'matched';
-  row.rxcui = String(first.rxcui);
-  row.name = first.name || String(name).split(/\s+\d/)[0];
-  state.steps.push({ step: 'rxnav-name', ok: true, detail: `${name}: ${row.rxcui}` });
+  if (list.length) {
+    const nearest = list[0];
+    row.status = 'closest';
+    row.rxcui = String(nearest.rxcui);
+    row.name = nearest.name || asked;
+    row.score = nearest.score == null ? null : Number(nearest.score);
+    row.alternatives = list.slice(1, 5).map((item) => ({
+      rxcui: String(item.rxcui),
+      name: item.name || '',
+      score: item.score == null ? null : Number(item.score),
+    }));
+    state.steps.push({ step: 'rxnav-name', ok: true, detail: `${name}: closest ${row.rxcui}${row.score == null ? '' : ' score ' + row.score}, ${row.alternatives.length} other${row.alternatives.length === 1 ? '' : 's'}` });
+    return;
+  }
+  row.status = 'not-found';
+  state.steps.push({ step: 'rxnav-name', ok: true, detail: `${name}: no-match` });
 }
 
 async function runLookup(names, state, startedAt, budgetMs) {
@@ -769,7 +806,10 @@ async function runLookup(names, state, startedAt, budgetMs) {
     return resolveName(name, row, state);
   }));
 
-  const labels = state.rows.filter((row) => row.status === 'matched');
+  /* A nearest candidate is used to look for interactions, because refusing to look would leave a
+     person with nothing - but every interaction says which kind of name found it, so a guess is
+     never read as a certainty. */
+  const labels = state.rows.filter((row) => row.status === 'matched' || row.status === 'closest');
   if (labels.length < 2) {
     state.steps.push({ step: 'fda-interactions', ok: true, detail: 'skipped-fewer-than-two' });
     return;
@@ -811,9 +851,14 @@ async function runLookup(names, state, startedAt, budgetMs) {
         pair: [row.name, other.name],
         source: 'openFDA label for ' + row.name,
         excerpt: (from > 0 ? '... ' : '') + text.slice(from, to).trim().slice(0, 420),
+        // Which of the two names was exact, and which was the nearest candidate to what was typed.
+        matched: {
+          [row.name]: row.status === 'matched' ? 'exact' : 'closest',
+          [other.name]: other.status === 'matched' ? 'exact' : 'closest',
+        },
       });
     }
-    state.steps.push({ step: 'fda-label', ok: true, detail: row.name });
+    state.steps.push({ step: 'fda-label', ok: true, detail: `${row.name}: ${row.status}` });
   }
   state.steps.push({ step: 'fda-interactions', ok: checked > 0, detail: String(state.interactions.length) });
 }

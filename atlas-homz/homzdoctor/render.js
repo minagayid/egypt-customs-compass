@@ -76,7 +76,10 @@ const T = {
     'note.report-marks-high': 'The report marks this value high, and the interval applied here does not agree.',
     'note.report-marks-low': 'The report marks this value low, and the interval applied here does not agree.',
     sexF: 'Female', sexM: 'Male', 'interval.fasting': 'fasting',
-    'med.matched': 'resolved', 'med.not-found': 'not found in RxNav', 'med.unavailable': 'RxNav unreachable',
+    'med.matched': 'resolved', 'med.closest': 'closest candidate, not an exact match',
+    'med.closestAlso': 'also considered: {names}', 'med.interactionExact': 'exact name: {name}',
+    'med.interactionClosest': 'closest candidate: {name}',
+    'med.not-found': 'not found in RxNav', 'med.unavailable': 'RxNav unreachable',
     'prov.intake': 'Form validated', 'prov.red-flags': 'Warning patterns checked', 'prov.labs': 'Lab values interpreted',
     'prov.red-flags-unread': 'Warning patterns not checked',
     'provUnreadSource': 'the words are not in a language this check reads',
@@ -262,7 +265,10 @@ const T = {
     'note.report-marks-high': 'التقرير معلّم القيمة دي عالية، والمدى اللي اتطبّق هنا مش متفق.',
     'note.report-marks-low': 'التقرير معلّم القيمة دي واطية، والمدى اللي اتطبّق هنا مش متفق.',
     sexF: 'أنثى', sexM: 'ذكر', 'interval.fasting': 'صايم',
-    'med.matched': 'اتعرّف عليه', 'med.not-found': 'مش موجود في RxNav', 'med.unavailable': 'RxNav مش متاح',
+    'med.matched': 'اتعرّف عليه', 'med.closest': 'أقرب احتمال، مش تطابق بالظبط',
+    'med.closestAlso': 'الاحتمالات التانية: {names}', 'med.interactionExact': 'الاسم بالظبط: {name}',
+    'med.interactionClosest': 'أقرب احتمال: {name}',
+    'med.not-found': 'مش موجود في RxNav', 'med.unavailable': 'RxNav مش متاح',
     'prov.intake': 'الاستمارة اتأكدت', 'prov.red-flags': 'اتفحصت أنماط الإنذار', 'prov.labs': 'التحاليل اتفسّرت',
     'prov.red-flags-unread': 'أنماط الإنذار ما اتفحصتش',
     'provUnreadSource': 'الكلام مش باللغة اللي الفحص بيقراها',
@@ -433,6 +439,15 @@ export function t(key, params) {
   let value = (T[lang] && T[lang][key]) || (T.en && T.en[key]) || key;
   if (params) for (const [k, v] of Object.entries(params)) value = value.split('{' + k + '}').join(String(v));
   return value;
+}
+
+/* Which of the two names in an interaction check was exact and which was nearest, in the reader's
+   language. The pair is checked either way; what differs is how much the pair can be trusted, and
+   that is the reader's business, not the server's. */
+function interactionMatchLine(interaction) {
+  const pairs = Object.entries(interaction.matched || {});
+  if (!pairs.length) return '';
+  return pairs.map(([name, how]) => t(how === 'exact' ? 'med.interactionExact' : 'med.interactionClosest', { name })).join(' · ');
 }
 
 /* The queue's answer, read as what it means rather than as a status code. A refusal from the
@@ -872,10 +887,20 @@ export function renderCase(record, options = {}) {
       out.push(`<div class="hd-alert" data-meds="incomplete"><b>${esc(t('medicinesIncomplete'))}</b></div>`);
     } else if (meds && meds.rows && meds.rows.length) {
       if (meds.late) out.push(`<p class="sub" data-meds="late">${esc(t('medicinesLate'))}</p>`);
-      out.push(`<dl class="kv hd-kv">${rows(meds.rows.map((r) => [r.input, `${esc(r.name || '—')} <span class="hd-flag" data-flag="${r.status === 'matched' ? 'normal' : 'unknown'}">${esc(t('med.' + r.status))}</span>${r.rxcui ? ` <span class="mono">RxCUI ${esc(r.rxcui)}</span>` : ''}`]))}</dl>`);
+      /* "resolved" and "closest candidate" are different claims, and the row makes the second one
+         say so: the score it was given, and the names it was chosen over. A nearest candidate drawn
+         as a match is a guess wearing a result's clothes, and this row feeds the interaction check. */
+      const medRow = (r) => {
+        const alternatives = Array.isArray(r.alternatives) && r.alternatives.length
+          ? ` <span class="sub">${esc(t('med.closestAlso', { names: r.alternatives.map((a) => a.name).filter(Boolean).join(', ') }))}</span>`
+          : '';
+        const score = r.status === 'closest' && r.score != null ? ` <span class="mono">score ${esc(r.score)}</span>` : '';
+        return [r.input, `${esc(r.name || '—')} <span class="hd-flag" data-flag="${r.status === 'matched' ? 'normal' : 'unknown'}">${esc(t('med.' + r.status))}</span>${r.rxcui ? ` <span class="mono">RxCUI ${esc(r.rxcui)}</span>` : ''}${score}${r.status === 'closest' ? alternatives : ''}`];
+      };
+      out.push(`<dl class="kv hd-kv">${rows(meds.rows.map(medRow))}</dl>`);
     }
     if (meds && !meds.timed_out && meds.interactions && meds.interactions.length) {
-      out.push(`<div class="hd-alert"><b>${esc(t('interactionWarn'))}</b><ul class="dlist">${meds.interactions.map((i) => `<li><b>${esc((i.pair || []).join(' + '))}</b><br><span class="sub">${esc(i.excerpt || '')}</span><br><span class="sub mono">${esc(i.source || '')}</span></li>`).join('')}</ul></div>`);
+      out.push(`<div class="hd-alert"><b>${esc(t('interactionWarn'))}</b><ul class="dlist">${meds.interactions.map((i) => `<li><b>${esc((i.pair || []).join(' + '))}</b>${i.matched ? `<br><span class="sub">${esc(interactionMatchLine(i))}</span>` : ''}<br><span class="sub">${esc(i.excerpt || '')}</span><br><span class="sub mono">${esc(i.source || '')}</span></li>`).join('')}</ul></div>`);
     }
   }
   out.push('</section>');

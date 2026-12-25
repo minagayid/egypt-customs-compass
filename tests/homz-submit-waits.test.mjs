@@ -73,8 +73,12 @@ test('a normal medicines lookup still resolves names', async () => {
   };
   try {
     const result = await lookupMedicines(['وارفارين'], { budgetMs: 2000 });
-    assert.equal(result.rows[0].status, 'matched');
+    // The service answered an Arabic name with a Latin one. That is an approximate match by
+    // definition - the name asked for is not in the list it returned - so the row says nearest
+    // candidate and keeps the score, rather than calling it resolved.
+    assert.equal(result.rows[0].status, 'closest');
     assert.equal(result.rows[0].rxcui, '11289');
+    assert.ok(Array.isArray(result.rows[0].alternatives), 'the nearest candidate kept no alternatives');
     assert.equal(result.timed_out, false);
   } finally {
     globalThis.fetch = restore;
