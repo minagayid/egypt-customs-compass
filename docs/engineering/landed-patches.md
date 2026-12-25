@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 50abb26 | auth | 2adb817e | /downloads/atlas-delete-audit-fixes-796409dd.patch | Re-land the delete fixes with a base that survives a rebase |
 | 2040d76 | dentaloop | 3f992d3f | /downloads/dentaloop-queue-empty-state.patch-6aa9976c.gz | A lab that opens the queue without a claim link is told what it is looking at |
 | 817c0c4 | clinical-pipeline | b8bb3116 | /downloads/homzdoctor-screened-by-page-language.patch-b85d5f57.gz | Screening follows the page's language, not the words' language |
 | 43481d3 | product | 1d96d176 | /downloads/atlas-role-and-google-label-a4664397.patch | The role control stops offering a choice the site will refuse |
