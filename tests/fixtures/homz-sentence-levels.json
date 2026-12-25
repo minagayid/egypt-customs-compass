@@ -1,5 +1,5 @@
 {
- "count": 1775,
+ "count": 1779,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -343,7 +343,7 @@
   "a place that cannot be found says so, rather than reporting a map outage": "routine",
   "a place that geocodes but has no hospitals says that, and is not called a service failure": "routine",
   "a plain facial swelling is the dental answer in both languages, not the adrenaline one": "emergency",
-  "a plain member with a grant is refused by every clinic route that resolves a clinician": "routine",
+  "a plain member with a grant is refused by every clinic route, and mayReview is why": "routine",
   "a plain mention still fires, in both languages": "routine",
   "a possessive or plural ending reaches the word": "routine",
   "a prescription decision refuses before it reads the case": "routine",
@@ -644,6 +644,8 @@
   "knocked out my tooth in a fall": "emergency",
   "last year my face was swollen from a tooth and it went away": "routine",
   "loss of eye control is urgent, tired eyes are not": "routine",
+  "mayReview let a plain member through": "routine",
+  "mayReview locked out the pre-accounts clinician": "routine",
   "me duele la rodilla desde hace dos semanas": "routine",
   "medicine or food reaction": "routine",
   "merging keeps the other entries and replaces a second entry for the same person": "routine",
@@ -1199,6 +1201,8 @@
   "the poll awaits a fetch with no timeout": "routine",
   "the possessive alone still does not escalate without a second sign": "routine",
   "the possessive with pain is the local rule, as the definite form is": "routine",
+  "the pre-accounts clinician arm still reaches the queue": "routine",
+  "the pre-accounts clinician was refused the queue": "routine",
   "the prescription route read the store by id and never asked whose case it was": "routine",
   "the presentation QA typed in Egyptian Arabic is an emergency": "routine",
   "the previous patient draft was put into the form": "routine",

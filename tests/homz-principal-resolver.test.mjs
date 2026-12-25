@@ -6,7 +6,7 @@
 // signed in": the first throws, the second and third are named reasons.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveClinician, assignedClinician } from '../functions/api/homz/clinic/_access.mjs';
+import { resolveClinician, assignedClinician, mayReview } from '../functions/api/homz/clinic/_access.mjs';
 import { issueSession, StoreMissing } from '../functions/api/homz/_lib.mjs';
 import { issueSession as accountSession } from '../functions/api/auth/_lib.mjs';
 
@@ -99,12 +99,12 @@ test('the older clinic cookie still resolves, through the same answer', async ()
 
 /* ------------------------------------------------------------ the guard the routes have today */
 
-test('a plain member with a grant is refused by every clinic route that resolves a clinician', async () => {
-  /* The resolver answers who is asking and deliberately does not check the role; the routes do,
-     through the reviewer-role check inside assignedClinician. This pins that guard while the
-     routes still use it: a member with a case grant must not read the queue, a case, a photograph
-     or the decisions. If a later change swaps the routes onto the resolver, this is the test that
-     fails, and it should fail loudly. */
+test('a plain member with a grant is refused by every clinic route, and mayReview is why', async () => {
+  /* The resolver answers who is asking and deliberately does not check the role; the route asks
+     `mayReview`. This pins the guard where it now lives: a member with a case grant must not read
+     the queue, a case, a photograph or the decisions, and the refusal must come from `mayReview`
+     rather than from the resolver's silence. The second arm matters as much as the first: the
+     accounts written before accounts existed carry role 'clinician', and they must still get in. */
   const f = await fixture();
   const member = { id: 'user-member', email: 'member@example.test', name: 'Member' };
   f.pilot.map.set('clinic:' + member.email, JSON.stringify({ email: member.email, name: member.name, epoch: 0 }));
@@ -117,10 +117,14 @@ test('a plain member with a grant is refused by every clinic route that resolves
   f.env.HOMZ_CLINICAL_RELEASE = 'synthetic-pilot-only';
   const memberCookie = (await accountSession(f.env, { id: member.id, email: member.email, name: member.name, epoch: 0 }, 'homzdoctor')).split(';')[0];
 
-  // The resolver says who they are: a member, with a grant.
+  // The resolver says who they are: a member, with a grant - and the role check is not its job.
   const resolved = await resolveClinician(f.env, request(memberCookie));
   assert.equal(resolved.ok, true);
   assert.equal(resolved.person.role, 'member');
+  assert.equal(mayReview(resolved.person), false, 'mayReview let a plain member through');
+  // The compatibility arm: an account written before accounts existed carries 'clinician'.
+  assert.equal(mayReview({ ...resolved.person, role: 'clinician' }), true, 'mayReview locked out the pre-accounts clinician');
+  assert.equal(mayReview({ ...resolved.person, role: 'reviewer' }), true);
 
   const { readAssignedCases } = await import('../functions/api/homz/clinic/cases.js');
   const { readAssignedCase } = await import('../functions/api/homz/clinic/case.js');
@@ -135,4 +139,25 @@ test('a plain member with a grant is refused by every clinic route that resolves
   for (const [name, res] of routes) {
     assert.ok(res.status === 401 || res.status === 403, name + ' answered a plain member with ' + res.status);
   }
+});
+
+test('the pre-accounts clinician arm still reaches the queue', async () => {
+  /* The other half of the pin: an account written before accounts existed has no membership role,
+     signs in with the clinic cookie, and resolves with role 'clinician'. It must not be refused by
+     the same check that refuses a plain member. */
+  const f = await fixture();
+  const clinicCookie = (await issueSession(f.env, { email: DOCTOR.email, name: DOCTOR.name, epoch: 0 })).split(';')[0];
+  // The account path is not available to this person: no homzdoctor membership, no account record.
+  f.pilot.map.delete('member:homzdoctor:' + DOCTOR.id);
+  f.pilot.map.delete('user:' + DOCTOR.id);
+  f.env.HOMZ_CLINICAL_RELEASE = 'synthetic-pilot-only';
+
+  const resolved = await resolveClinician(f.env, request(clinicCookie));
+  assert.equal(resolved.ok, true);
+  assert.equal(resolved.person.role, 'clinician');
+  assert.equal(mayReview(resolved.person), true);
+
+  const { readAssignedCases } = await import('../functions/api/homz/clinic/cases.js');
+  const res = await readAssignedCases(f.env, request(clinicCookie));
+  assert.equal(res.status, 200, 'the pre-accounts clinician was refused the queue');
 });
