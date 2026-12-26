@@ -172,7 +172,14 @@ export async function onRequestPost({ request, env }) {
         { role: 'user', content: 'The case:\n' + casePrompt(record) },
       ]);
       const shaped = shapeInitial(data);
-      if (!shaped) throw new ModelError('bad_json', 'the answer did not carry the fields asked for', provider);
+      /* Say which field was missing, not just that one was. "The answer did not carry the fields
+         asked for" is true and useless: it took three runs of the Arabic fixture to find out that
+         the level had come back as «روتيني» and then that it had come back not at all. The keys and
+         the level are the shape of the answer, not the case, so they can be named. */
+      if (!shaped) {
+        const keys = data && typeof data === 'object' ? Object.keys(data).slice(0, 12).join(',') : typeof data;
+        throw new ModelError('bad_json', 'the answer did not carry the fields asked for: keys ' + keys + ', severity_class ' + JSON.stringify(data && data.severity_class).slice(0, 40), provider);
+      }
       reading = { shaped, provider, model, repaired: Boolean(repaired) };
     } catch (error) {
       /* A model problem is never a 502 on a page somebody is reading. An allowance that is
