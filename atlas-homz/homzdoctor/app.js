@@ -1,7 +1,7 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
 import { emergencyActions, labFieldsForEdit, renderCase, screenedFromTriage, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
-import { HEADINGS, labelsHtml, topicsHtml } from './topic-cards.mjs';
+import { HEADINGS, labelsHtml } from './topic-cards.mjs';
 // The warning list and its matcher, shipped to the browser so screening a sentence
 // costs no request. The same file runs on the server; a test fails if the two copies
 // differ.
@@ -730,20 +730,21 @@ function refBox(id, field, title) {
   return box;
 }
 
-/* Hidden on the owner's instruction of 26 December, same reason as the landing page: the
-   reference card names a condition from a sentence, and a condition is what this page may show
-   only after the tests and imaging the case needs have come back. The check sits before refBox,
-   so hiding it leaves no heading behind. */
-const TOPICS_HIDDEN = true;
+/* The section the owner asked for on 26 December: symptoms in, the tests and imaging this case
+   needs out - and never a condition name, in either language, at any point. The card that used to
+   sit here named conditions from one sentence; the module that replaces it has no word for a
+   diagnosis, so this page cannot print what it cannot produce. The warning table runs first: if it
+   fires, the card says so and nothing else. */
+const PLAN_HEADING = { en: 'What this needs before an answer', ar: 'اللي الحالة دي محتاجاه قبل أي إجابة' };
 
 async function showTopics() {
-  if (TOPICS_HIDDEN) return;
-  const box = refBox('hd-topics', STORY, HEADINGS.topics[ar ? 'ar' : 'en']);
+  const box = refBox('hd-topics', STORY, PLAN_HEADING[ar ? 'ar' : 'en']);
   const text = (STORY && STORY.value || '').trim();
   if (!box) return;
   const seq = ++refState.topics;
   const emergency = Boolean(state.screen && state.screen.level === 'emergency');
-  const { html } = await topicsHtml(text, { lang: ar ? 'ar' : 'en', emergency });
+  const plan = await import('./test-plan.mjs');
+  const html = plan.planHtml(plan.planFor({ story: text, emergency }), ar ? 'ar' : 'en');
   if (seq !== refState.topics) return;
   box.innerHTML = html;
   box.hidden = !html;

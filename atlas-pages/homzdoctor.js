@@ -253,15 +253,12 @@
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(topicsBox, anchor.nextSibling);
     return topicsBox;
   }
-  /* The reference card is hidden on the owner's instruction of 26 December: naming a condition
-     from one sentence, before any test or image exists, is the wrong shape for this page. It comes
-     back when the section asks for the tests and imaging the case needs and waits for those
-     results. The check sits at the top of drawCards, before the box is created, so hiding it
-     leaves no heading and no empty list behind. */
-  var TOPICS_HIDDEN = true;
-
+  /* The section the owner asked for on 26 December: symptoms in, the tests and imaging this case
+     needs out - and never a condition name, at any point, in either language. The card that used to
+     sit here named conditions from one sentence; it is gone, and the module that replaces it has no
+     word for a diagnosis, so a public page cannot print what it cannot produce. The warning table
+     still runs first: if it fires, this card says so and nothing else. */
   function drawCards() {
-    if (TOPICS_HIDDEN) return;
     var text = (box.value || '').trim();
     var target = ensureTopicsBox();
     if (text.length < 3) { target.hidden = true; target.innerHTML = ''; return; }
@@ -269,16 +266,15 @@
     var ready = cardsModule ? Promise.resolve(cardsModule)
       : import('/homzdoctor/topic-cards.mjs').then(function (mod) { cardsModule = mod; return mod; });
     ready.then(function (mod) {
-      // The warning layer is the fixed table, and it runs here so an emergency strips the card
-      // to a label and a link exactly as it does on the case page.
       var emergency = false;
       try {
         if (mod.screenForEmergency) emergency = mod.screenForEmergency(text);
       } catch (error) { emergency = false; }
-      return mod.topicsHtml(text, { lang: ar ? 'ar' : 'en', emergency: emergency }).then(function (result) {
+      return import('/homzdoctor/test-plan.mjs').then(function (plan) {
         if (seq !== cardsSeq) return;
-        target.innerHTML = result.html || '';
-        target.hidden = !result.html;
+        var html = plan.planHtml(plan.planFor({ story: text, emergency: emergency }), ar ? 'ar' : 'en');
+        target.innerHTML = html || '';
+        target.hidden = !html;
       });
     }).catch(function () { /* a card is an addition: it never breaks the field */ });
   }
