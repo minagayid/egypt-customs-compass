@@ -39,11 +39,11 @@ test('a unit that starts with a power of ten is kept', () => {
   });
 });
 
-test('an inverted interval is dropped, not carried', () => {
+test('an inverted interval remains visible for invalid-range refusal', () => {
   const row = parseLabLine('Creatinine 1.1 mg/dL 1.2 - 0.6');
   assert.equal(row.name, 'Creatinine');
-  assert.equal(row.ref_low, undefined);
-  assert.equal(row.ref_high, undefined);
+  assert.equal(row.ref_low, 1.2);
+  assert.equal(row.ref_high, 0.6);
 });
 
 test('a heading, a date and a patient line are not rows', () => {
@@ -59,6 +59,7 @@ test('the report caps at twelve rows and counts what it skipped', () => {
   const got = parseLabRows(lines.join('\n'));
   assert.equal(got.rows.length, 12);
   assert.equal(got.skipped, 1);
+  assert.equal(got.overflow.length, 8);
   assert.equal(got.rows[0].name, 'Test0');
 });
 
@@ -221,7 +222,7 @@ test('a picture that yields no rows still shows back every line that was read', 
   assert.match(src, /const showUnread = \(unread\) =>/, 'the unread block is not one helper');
   const failBranch = src.slice(src.indexOf('if (!got.ok) {'), src.indexOf('if (!got.ok) {') + 220);
   assert.match(failBranch, /showUnread\(got\.unread\)/, 'the no-row path drops what was read');
-  assert.equal((src.match(/showUnread\(got\.unread\)/g) || []).length, 2,
+  assert.equal((src.match(/showUnread\(got\.unread\)/g) || []).length, 4,
     'the unread lines are shown on one path only');
 });
 
