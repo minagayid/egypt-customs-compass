@@ -253,7 +253,15 @@
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(topicsBox, anchor.nextSibling);
     return topicsBox;
   }
+  /* The reference card is hidden on the owner's instruction of 26 December: naming a condition
+     from one sentence, before any test or image exists, is the wrong shape for this page. It comes
+     back when the section asks for the tests and imaging the case needs and waits for those
+     results. The check sits at the top of drawCards, before the box is created, so hiding it
+     leaves no heading and no empty list behind. */
+  var TOPICS_HIDDEN = true;
+
   function drawCards() {
+    if (TOPICS_HIDDEN) return;
     var text = (box.value || '').trim();
     var target = ensureTopicsBox();
     if (text.length < 3) { target.hidden = true; target.innerHTML = ''; return; }

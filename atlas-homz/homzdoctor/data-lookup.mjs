@@ -147,6 +147,15 @@ export function findTopics(payload, text, limit = 3) {
            phrase may still open the title, because "gum disease" and "gum" are the same subject
            and "swell" is how people write "swelling". */
         if (len === 1 && normalise(topic.t).split(' ')[0] !== phrase) continue;
+        /* A guardrail, not a fix: a single generic word was opening the most frightening
+           title in the list by alphabetical accident. "my head hurts on one side" reached
+           "Head and Neck Cancer" because a one-word window may open any title that starts
+           with it and the tie-break is alphabetical, so cancer sorted above Head Injuries,
+           Head Lice and Headache. A title that names a cancer is reachable by its own phrase
+           - "skin cancer", "head and neck cancer" - and never by one body word. The matcher
+           underneath is still a prefix run and still needs the work it needs; this stops the
+           one case where being wrong is worse than saying nothing. */
+        if (len === 1 && /cancer/i.test(topic.t)) continue;
         const key = normalise(topic.t);
         const previous = found.get(key);
         // The longest phrase that found this topic is the one worth keeping, because it is

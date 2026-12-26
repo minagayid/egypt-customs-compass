@@ -730,7 +730,14 @@ function refBox(id, field, title) {
   return box;
 }
 
+/* Hidden on the owner's instruction of 26 December, same reason as the landing page: the
+   reference card names a condition from a sentence, and a condition is what this page may show
+   only after the tests and imaging the case needs have come back. The check sits before refBox,
+   so hiding it leaves no heading behind. */
+const TOPICS_HIDDEN = true;
+
 async function showTopics() {
+  if (TOPICS_HIDDEN) return;
   const box = refBox('hd-topics', STORY, HEADINGS.topics[ar ? 'ar' : 'en']);
   const text = (STORY && STORY.value || '').trim();
   if (!box) return;
