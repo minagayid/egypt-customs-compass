@@ -46,12 +46,31 @@ Step by step, from the Actions API:
 The other jobs in the same run: `test` green in 2 m 32 s, `patch-guard` green in 7 s, `publish`
 cancelled while building its bundle (its step 7), `publish-backup` skipped.
 
-So what is missing is **the states pass and run-level completion**, cut off by the cancellation
-rather than by a defect. What the run does not prove, and must not be read as proving: the printed
-route count and the findings array. Step logs and artifacts on a public repository need a token the
-reading lane did not have, so nobody has read the gate's own output from that run. The 190-route
-figure is a separate measurement against production, not from this run. **Do not upgrade this
-document into "the gate walked 190 routes in CI".**
+So what is missing is **run-level completion**, not the gate's work: the cancellation ended the
+run, and the job's conclusion is `cancelled` rather than green.
+
+### The run's own numbers
+
+The gate-report artifact from that run has now been downloaded and read (artifact id 17917580673,
+2,131 bytes, five files). These are the run's own counts, not an inference and not a production
+measurement:
+
+| report file | routes | findings |
+| --- | --- | --- |
+| gate-en-ar.json (14:27:28Z) | 62 | `[]` |
+| gate-es-de.json (14:27:42Z) | 44 | `[]` |
+| gate-fr-ru.json (14:27:57Z) | 44 | `[]` |
+| gate-hi-zh-hans.json (14:28:12Z) | 44 | `[]` |
+| gate-states.json (14:28:45Z) | - | `[]`, `new_count: 0` |
+
+So the gate walked **194 routes** across four language batches inside the workflow, with zero
+findings in every batch, and the states pass wrote its report with zero new findings at 14:28:45 -
+the same second the step was marked cancelled. The empty baseline held on the built output as well
+as on production.
+
+Note the correction this replaces: the 190-route figure quoted elsewhere is a measurement against
+production at 3fc24411, and it is not this run's number. This run's number is 194, from the
+artifact.
 
 ## What "held" means, precisely
 
