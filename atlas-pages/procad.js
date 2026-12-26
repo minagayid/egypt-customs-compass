@@ -1016,11 +1016,15 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     if (svg) { if (busy || failed) svg.setAttribute('disabled', ''); else svg.removeAttribute('disabled'); }
   }
   function downloads(on) { syncDownloads(!on); }
+  // Cancel old readers outside the load result handler.
+  function abortReader() {
+    if (pending) { try { pending.abort(); } catch (e) {} pending = null; }
+  }
   function cancelPending() {
     meshGen++;
     window.atlasProCAD.invalidateExports();
     var wasPending = !!pending;
-    if (pending) { try { pending.abort(); } catch (e) {} pending = null; }
+    abortReader();
     if (wasPending) { failed=true; window.atlasProCAD.example(); input.value=''; }
     downloads(true);
   }
@@ -1038,7 +1042,7 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     /* A read in flight means the inputs are changing, so neither download is offered until
        the page knows which mesh the numbers belong to. */
     downloads(false);
-    if (pending) { try { pending.abort(); } catch (e) {} pending = null; }
+    abortReader();
     if (!/\.(obj|stl)$/i.test(file.name) || !file.size || file.size > MESH_LIMITS.source) {
       failLoad(); return;
     }
