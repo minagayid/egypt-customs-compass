@@ -12,7 +12,14 @@ import { failureBody, modelReady, ModelError } from './model.mjs';
 import { echoMatches } from '../../../lib/homz/echo.mjs';
 import { echoRefusal } from './assess.js';
 
-export const DEMO_MODEL_CALLS_PER_DAY = 5;
+/* Fifteen, and the arithmetic rather than a number: a call measured 40 neurons on 25 December
+   (Cloudflare's own analytics for the text rung, 14.06 a call, rounded up for headroom), so fifteen
+   is 600 neurons - six per cent of the 10,000-neuron daily allowance. Five was too few for a page
+   whose whole purpose is to show what the model does: a visitor trying a second presentation was
+   blocked, and the Arabic path could not be verified until the UTC date turned. The images, for
+   comparison, were taking sixty-nine per cent at their old cap. Still keyed to the UTC date, still
+   one counter with no identifier in it, and the cap still answers honestly when it is reached. */
+export const DEMO_MODEL_CALLS_PER_DAY = 15;
 // Fixed fictional sentences, written by us, in both languages. The public demonstration never
 // forwards a visitor's own words, so the language path is proven with these: the same clinical
 // picture told once in Egyptian Arabic and once in English, each answerable in either language.

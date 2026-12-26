@@ -46,7 +46,7 @@ call the same binding:
 So HomzDoctor's ceiling is not HomzDoctor's to spend. On 25 December the allocation was gone by
 early afternoon without HomzDoctor having made a measurement call: the first call of the run was
 already refused. HomzDoctor's own public demo is capped at five model calls a day
-(`DEMO_MODEL_CALLS_PER_DAY`), which is about 900 neurons, so the demo is not what spends it.
+(`DEMO_MODEL_CALLS_PER_DAY`, fifteen as of 26 December: 40 neurons a call, 600 in all, six per cent of the allowance), so the demo is not what spends it.
 
 ## What this means for the product decision
 
