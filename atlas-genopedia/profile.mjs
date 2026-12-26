@@ -187,7 +187,9 @@ async function select(id,focus=true){
   let data;try{data=await request({id});}catch{data={status:'failed'};}
   if(turn!==generation)return;
   if(data.status==='ok'){
-    selected=data.id;profile=data;phase='profile';
+    /* When the record arrived, so an export can say how old its copy is instead
+       of printing the export time as the retrieval time. */
+    selected=data.id;profile={...data,fetchedAt:new Date().toISOString()};phase='profile';
     if(data.predicted?.status==='ok')noteSourceAnswered('alphafold');
     updateURL();
   }

@@ -22,7 +22,7 @@ test('a record exports as JSON, text and FASTA, and every shape names its source
   const json = JSON.parse(entry.json);
   assert.equal(json.protein.accession, 'P04637');
   assert.equal(json.protein.massDa, 43653);
-  assert.match(json.sources.protein, /uniprot\.org\/uniprotkb\/P04637\/entry/);
+  assert.match(json.sources.find(x => x.type === 'protein record').url, /uniprot\.org\/uniprotkb\/P04637\/entry/);
   assert.equal(json.retrieved, '2026-12-22T12:00:00Z');
   assert.ok(json.caveats.includes('Read the record for its caveats.'));
   assert.equal(json.structures.deposited.entry, '1TUP');
@@ -77,7 +77,7 @@ test('curated function text travels with its attribution, in the JSON and in the
   assert.equal(json.curated.function, 'Multifunctional transcription factor.');
   assert.deepEqual(json.curated.keywords, ['Apoptosis']);
   assert.match(json.curated.attribution, /UniProt, licensed CC BY 4\.0/);
-  assert.equal(json.sources.curated, 'UniProt, CC BY 4.0');
+  assert.equal(json.sources.find(x => x.type === 'curated annotation').name, 'UniProt (CC BY 4.0)');
   assert.match(entry.text, /What it does — UniProt, CC BY 4\.0, shown as written:/);
   assert.match(entry.text, /Attribution: Function, location and keywords from UniProt, licensed CC BY 4\.0/);
 });
@@ -104,6 +104,63 @@ test('a record with no curated text carries no attribution and no empty heading'
   const entry = buildRecord(profile, {});
   const json = JSON.parse(entry.json);
   assert.equal(json.curated, null);
-  assert.equal(json.sources.curated, null);
+  assert.equal(json.sources.find(x => x.type === 'curated annotation'), undefined);
   assert.doesNotMatch(entry.text, /What it does/);
+});
+
+/* #166: a file that leaves the page has to carry where it came from, which
+   snapshot, when it left, and whether its sequence was actually compared - and it
+   has to survive the round trip through JSON with every field intact. */
+test('every export names its sources, its versions, both times and the sequence match', () => {
+  const profile = {
+    id: 'P69905', name: 'HBA_HUMAN', genes: ['HBA1'], organism: 'Homo sapiens', reviewed: true,
+    sequence: 'MVLSPADKTNVKAAWGKVGAHAGEYGAALERMFLSFPTTKTYFPHFDLSH',
+    fetchedAt: '2026-12-26T05:00:00.400Z',
+    release: '2026_04',
+    variants: { status: 'ok', total: 40, shown: [{ pos: 2, from: 'V', to: 'A', significance: 'x', ids: [{ db: 'dbSNP', id: 'rs1' }] }], source: { url: 'https://www.uniprot.org/uniprotkb/P69905/entry' } },
+    structures: { pdb: { entries: [] } }
+  };
+  const built = buildRecord(profile, { now: new Date('2026-12-26T06:00:00Z') });
+  const read = JSON.parse(built.json);
+
+  assert.equal(read.exportedAt, '2026-12-26T06:00:00Z', 'the export time is missing');
+  assert.equal(read.retrieved, '2026-12-26T05:00:00Z', 'the retrieval time is the export time');
+  assert.ok(read.sources.length >= 1, 'no sources listed');
+  const protein = read.sources.find(s => s.type === 'protein record');
+  assert.ok(protein, 'the protein source is not typed');
+  assert.equal(protein.version.state, 'reported');
+  assert.equal(protein.version.value, '2026_04', 'the version the source reported was dropped');
+  for (const source of read.sources) {
+    assert.ok(source.type && source.name, 'a source has no type or name');
+    assert.equal(source.retrieved, read.retrieved, 'a source has no retrieval time');
+    assert.ok(source.version && ['reported', 'not-reported-by-source'].includes(source.version.state), 'a source has no version state');
+  }
+  assert.equal(read.sequenceMatch.state, 'identical');
+  assert.equal(read.sequenceMatch.residues, profile.sequence.length);
+  /* The variant list is a list of variants, and it says where the call came from. */
+  assert.equal(read.variants.totalState, 'known');
+  assert.equal(read.variants.truncated, true);
+  assert.equal(read.variants.callSource, 'UniProt natural variants, as recorded in the entry');
+  assert.equal(read.variants.list[0].isVariant, true);
+  assert.equal(read.variants.list[0].callSource, 'UniProt natural variants');
+  /* Field by field through the text export too: the same facts, in words. */
+  assert.match(built.text, /Exported 2026-12-26T06:00:00Z/);
+  assert.match(built.text, /Retrieved 2026-12-26T05:00:00Z/);
+  assert.match(built.text, /Sequence match: identical/);
+  assert.match(built.text, /protein record: UniProt, .*\(2026_04\)/);
+});
+
+test('a sequence that does not match the one served says so', () => {
+  const built = buildRecord({ id: 'P1', sequence: 'MKKAA' }, { now: new Date('2026-12-26T06:00:00Z'), servedSequence: 'MKKAB' });
+  const read = JSON.parse(built.json);
+  assert.equal(read.sequenceMatch.state, 'differs');
+  assert.equal(read.sequenceMatch.firstMismatchAt, 5);
+});
+
+test('an unknown variant total is not a limit of zero', () => {
+  const built = buildRecord({ id: 'P1', sequence: 'MKKAA', variants: { status: 'ok', shown: [{ pos: 1, from: 'M', to: 'A' }] } }, { now: new Date('2026-12-26T06:00:00Z') });
+  const read = JSON.parse(built.json);
+  assert.equal(read.variants.total, null);
+  assert.equal(read.variants.totalState, 'unknown');
+  assert.equal(read.variants.truncated, null);
 });
