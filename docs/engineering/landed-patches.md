@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 1861dd6 | atlas-page-strings | a86f7f535c38 | atlas-page-strings.patch | A string the page asks for reaches the script, or the page reads English |
 | 118192c | auth-account-recovery | d5865148785a | atlas-account-recovery-next-step.patch | The sign-in refusal ends with the way out, in both languages |
 | f8ef277 | atlas-auth-limits-and-sweep | 348f655334ea | atlas-auth-limits-and-sweep.patch | Sign-in, reset and verification are rate limited, and the sweep has a bounded owner-only caller |
 | 4f3ea8d | atlas-android-backup | 77de9381eac2 | atlas-android-backup.patch | Android backup is off, with the reason written down |
