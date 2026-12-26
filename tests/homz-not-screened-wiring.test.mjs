@@ -94,6 +94,21 @@ test('a case the list did read still prints the old strings', () => {
     provenance: [{ step: 'red-flags', source: 'fixed warning-pattern list, Arabic and English', at: '2026-12-20T17:00:00.000Z', ok: true, detail: '1 pattern matched' }],
   }), { patient: true, screened: true });
   assert.match(emergency, /This was flagged as an emergency/);
+  // The banner is the first line of the emergency card, and it tells the person what to
+  // do with the page. The line under it already carries the instructions (call 123, go
+  // to the nearest emergency department, do not wait).
+  const bannerRec = record({
+    triage: { screened: true, level: 'emergency', matches: ['chest pain'], screened_at: '2026-12-20T17:00:00.000Z' },
+  });
+  const banner = en.triageBanner(bannerRec);
+  assert.match(banner, /Treat this as an emergency/);
+  assert.doesNotMatch(banner, /This was flagged as an emergency/, 'the header still labels the state instead of instructing');
+  const bannerAr = ar.triageBanner(bannerRec);
+  assert.match(bannerAr, /اتعامل مع الحالة دي كطارئ/);
+  assert.doesNotMatch(bannerAr, /اتحط عليه علامة طارئ/, 'the Arabic header still labels the state');
+  // The chip on the list row is a tag, not the line someone reads instead of the
+  // instructions, so it keeps the label.
+  assert.match(emergency, /This was flagged as an emergency/);
   assert.doesNotMatch(emergency, /data-screened="no"/);
   assert.doesNotMatch(emergency, /data-not-screened="1"/);
 

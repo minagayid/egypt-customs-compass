@@ -126,6 +126,11 @@ const T = {
     secReview: 'Clinician review', secTriage: 'Emergency check', lDisposition: 'What this page decided',
     lAppointment: 'Appointment', lStory: 'In their words', noAppointment: 'No appointment given',
     triageEmergency: 'This was flagged as an emergency', triageUrgent: 'This was flagged as needing care today',
+    /* The first line of the emergency card, which is read before anything under it.
+       A label states what the system decided; a person holding the page needs to be
+       told what to do with it. The chip in the clinic list keeps the label: it is a
+       tag on a row there, not the line someone reads instead of the instructions. */
+    triageEmergencyHeader: 'Treat this as an emergency',
     triageNone: 'No warning pattern was found in the words typed', triageRoutine: 'No warning pattern matched',
     /* The patient page has two states and no third: this looks urgent, or this was not checked.
        A line that says nothing was found reads as clearance, and a fixed list cannot give clearance.
@@ -339,6 +344,7 @@ const T = {
     secReview: 'مراجعة الدكتور', secTriage: 'فحص الطوارئ', lDisposition: 'الصفحة قررت إيه',
     lAppointment: 'الموعد', lStory: 'بكلامه', noAppointment: 'مفيش موعد مكتوب',
     triageEmergency: 'اتحط عليه علامة طارئ', triageUrgent: 'اتحط عليه علامة محتاج رعاية النهاردة',
+    triageEmergencyHeader: 'اتعامل مع الحالة دي كطارئ',
     triageNone: 'مفيش كلمة إنذار اتلقت في الكلام المكتوب', triageRoutine: 'مفيش نمط إنذار اتطابق',
     // Written as Arabic: the patient page has two states, and this is the second one.
     triagePatientNotChecked: 'ما اتفحصش',
@@ -697,7 +703,7 @@ export function triageBanner(record) {
   const screened = (record.triage && record.triage.level) || 'routine';
   const fromAssessment = level !== screened;
   const emergency = level === 'emergency';
-  const head = emergency ? t('triageEmergency') : t('triageUrgent');
+  const head = emergency ? t('triageEmergencyHeader') : t('triageUrgent');
   const line = emergency
     ? (lang === 'ar'
       ? 'اتصل بـ123 دلوقتي لو انت في مصر (112 في أوروبا، 911 في أمريكا وكندا، 999 في بريطانيا)، أو روح أقرب استقبال طوارئ. ما تستناش المراجعة ولا الموعد.'
