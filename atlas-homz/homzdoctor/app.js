@@ -517,6 +517,10 @@ function saveDraft() {
   } catch { /* a draft is a convenience, never a requirement */ }
 }
 function clearDraft() {
+  // The saver is stopped first: it still has a timer armed from the last
+  // keystroke, and it flushes on pagehide, so removing the key alone let the
+  // sent form be written back as a draft.
+  draftSaver.cancel();
   try { localStorage.removeItem(DRAFT_KEY); } catch {}
 }
 function scrubLegacyDraftPhotos() {

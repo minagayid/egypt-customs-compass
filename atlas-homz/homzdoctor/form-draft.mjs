@@ -38,21 +38,36 @@ export const DRAFT_SAVE_DELAY_MS = 250;
 export function createDraftSaver({ save, delayMs = DRAFT_SAVE_DELAY_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
   let timer = null;
   let savedAt = 0;
+  // A draft that was deliberately cleared has to stay cleared. The form keeps
+  // listening after a case is sent, so a timer still armed from the last
+  // keystroke, or the flush that runs on the way out of the page, wrote the
+  // sent form back into storage: the next visit restored a draft of a case
+  // that was already sent, and the person sent it a second time.
+  let armed = true;
   const run = () => {
     if (timer) { clearTimer(timer); timer = null; }
+    if (!armed) return;
     savedAt = Date.now();
     try { save(); } catch { /* a draft is a convenience, never a requirement */ }
   };
   return {
     // Called on every input event. Saves now, and once more when the burst ends.
     touch() {
+      armed = true;
       run();
       if (timer) clearTimer(timer);
-      timer = setTimer(() => { timer = null; try { save(); } catch {} }, delayMs);
+      timer = setTimer(() => { timer = null; run(); }, delayMs);
     },
     // Called when the page is going away, where a pending timer would be lost.
     flush() {
       if (timer || !savedAt) run();
+    },
+    // Called when the stored draft is cleared on purpose (a case was sent, or
+    // the person started a new one): nothing may write it back afterwards.
+    cancel() {
+      armed = false;
+      savedAt = 0;
+      if (timer) { clearTimer(timer); timer = null; }
     },
     pending() { return Boolean(timer); },
     delayMs,

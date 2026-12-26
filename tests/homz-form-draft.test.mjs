@@ -101,3 +101,29 @@ test('a page going away flushes a save that is still pending', () => {
 test('the trailing delay is a few hundred milliseconds, not seconds', () => {
   assert.ok(DRAFT_SAVE_DELAY_MS <= 400, `draft save delay is ${DRAFT_SAVE_DELAY_MS}ms`);
 });
+
+test('a cleared draft is not written back by a pending save or the page leaving', () => {
+  const clock = fakeTimers();
+  let saves = 0;
+  const saver = createDraftSaver({ save: () => { saves += 1; }, setTimer: clock.setTimer, clearTimer: clock.clearTimer });
+  saver.touch();
+  assert.equal(saves, 1);
+  // The case is sent, so the stored draft is cleared on purpose.
+  saver.cancel();
+  assert.equal(saver.pending(), false, 'a timer survived the clear and would write the sent form back');
+  clock.fireAll();
+  saver.flush();
+  assert.equal(saves, 1, 'the sent form was written back as a draft after it was cleared');
+});
+
+test('typing again after a clear starts saving the new case', () => {
+  const clock = fakeTimers();
+  let saves = 0;
+  const saver = createDraftSaver({ save: () => { saves += 1; }, setTimer: clock.setTimer, clearTimer: clock.clearTimer });
+  saver.touch();
+  saver.cancel();
+  saver.touch();
+  assert.equal(saves, 2, 'the form stopped saving after one case was cleared');
+  clock.fireAll();
+  assert.equal(saves, 3);
+});
