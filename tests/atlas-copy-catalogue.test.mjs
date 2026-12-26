@@ -78,7 +78,8 @@ for (const surface of SURFACES) {
  * named here rather than hidden: the check fails if a third one appears, and it also fails if one of
  * these two is fixed and the name is left behind. */
 const PROCAD_TRANSLATION_PENDING = {
-  badfile: ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'],
+  /* badfile left this list on 26 December, when the refusal sentence was translated into all eight
+   * languages: the list is the record of what is outstanding, so it shortens as translations land. */
   example: ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'],
   loaded: ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'],
 };
@@ -92,7 +93,13 @@ test('procad: a catalogue for every language the site builds', () => {
 });
 
 test('procad: every key the page asks its table for resolves in every language, or is marked for translation', () => {
-  const asked = [...new Set([...script('procad.js').matchAll(/\bt\.([a-z0-9_]+)\b/g)].map((m) => m[1]))];
+  /* Two ways in, because the page has two: `t.<key>` where the dictionary is in scope, and
+   * word('<key>', ...) where it is not - the loader closure holds `t` but cannot call the L()
+   * helper, so its sentences go through word(). Reading only the first shape made this check blind
+   * to five keys the moment the refusal moved to word(): on 26 December it passed a page whose
+   * refusal text could have gone missing from every language, and it failed only because the
+   * registry below still listed a key it could no longer see. */
+  const asked = [...new Set([...script('procad.js').matchAll(/\bt\.([a-z0-9_]+)\b|\bword\('([a-z0-9_]+)'/g)].map((m) => m[1] || m[2]))];
   const unresolved = [];
   for (const key of asked) {
     for (const lang of LANGS) {
