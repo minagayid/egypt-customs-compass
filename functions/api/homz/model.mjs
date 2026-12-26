@@ -227,50 +227,59 @@ export async function ask(env, messages, options) {
 /** The first JSON object in a string, for a provider that ignores the format hint. */
 /* A double-encoded answer, put back together.
  *
- * In JSON mode the Arabic reading sometimes comes back with the whole object written inside the
- * echo string: {"echo": "زوري بيوجعني… يومين","severity_class":"routine","summary":…}, with the
- * inner quotes escaped. The parse then yields one key whose value is the rest of the answer, the
- * level is missing, and the page says the reading did not finish - for a complete answer. Measured
- * directly against the model on 26 December: one of three samples, same prompt, same fixture.
+ * In JSON mode the Arabic reading usually comes back with the whole object written inside the echo
+ * string, the inner quotes escaped, and often with a training artefact trailing it:
  *
- * The repair is exact, not a guess: the echoed text already closes its own string and carries the
- * remaining keys, so wrapping it back in {"echo": " … } is valid JSON again, and it is only accepted
- * when it produces the field that was missing.
+ *   {"echo": "… يومين","severity_class":"routine","summary":…,"tests":[…]}}assistant_REFLECTION_REMOVED_{"
+ *
+ * Parsed literally that is one key whose value is the rest of the answer, the level is missing, and
+ * the page says the reading did not finish - for a complete answer. Measured directly against the
+ * model on 26 December: five of six samples, same prompt, same fixture.
+ *
+ * The repair is exact, not a guess: the echoed text already carries the remaining keys and closes
+ * its own object, so putting the opening of the object back in front of it is valid JSON again. The
+ * marker and any trailing braces are cut first, and a candidate is accepted only when it produces
+ * the field that was missing.
  */
-function repairDoubleEncoded(data) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
-  const echo = data.echo;
-  if (typeof echo !== 'string' || !/"\s*,\s*"severity_class"\s*:/.test(echo)) return data;
-  for (const tail of ['}', '" }', '"}']) {
-    try {
-      const fixed = JSON.parse('{"echo":"' + echo + tail);
-      if (fixed && typeof fixed.severity_class !== 'undefined') return fixed;
-    } catch { /* try the next tail */ }
-  }
-  return data;
+const REFLECTION_MARKER = 'assistant_REFLECTION_REMOVED';
+
+function cutTrailingJunk(value) {
+  let v = String(value);
+  const at = v.indexOf(REFLECTION_MARKER);
+  if (at > 0) v = v.slice(0, at);
+  return v.replace(/[\s,]+$/, '');
 }
 
-/* The same answer, when the escaping also swallowed the closing quote: the text then is not valid
-   JSON at all and the parse above cannot see it. The echo is still the first key, so the rest of the
-   answer is everything after its opening quote, and it becomes a valid object again with one quote
-   put back on the end. Accepted only when it yields a level. */
+function rebuildFrom(prefix, value) {
+  const v = cutTrailingJunk(value);
+  if (!/"?\s*,\s*"?severity_class"?\s*:/.test(v)) return null;
+  const candidates = [v, v.replace(/\}+$/, '}'), v.replace(/\}+$/, '') + '}', v + '"}'];
+  for (const candidate of candidates) {
+    try {
+      const fixed = JSON.parse('{"echo":"' + candidate);
+      if (fixed && typeof fixed.severity_class !== 'undefined') return fixed;
+    } catch { /* next candidate */ }
+  }
+  return null;
+}
+
+function repairDoubleEncoded(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
+  if (typeof data.severity_class !== 'undefined') return data;
+  if (typeof data.echo !== 'string') return data;
+  return rebuildFrom('{"echo":"', data.echo) || data;
+}
+
+/* The same answer when the escaping also swallowed the closing quote, so the text is not valid JSON
+   at all: the echo is still the first key, and the rest of the answer is everything after its
+   opening quote. */
 function salvageEchoEncoded(raw) {
   const at = raw.indexOf('"echo"');
   if (at < 0) return null;
   const colon = raw.indexOf(':', at);
   const open = raw.indexOf('"', colon + 1);
   if (colon < 0 || open < 0) return null;
-  /* One level of over-escaping is what the model wrote, so one level comes off: a literal
-     backslash before a quote is the escape the decoder should have removed. */
-  const rest = raw.slice(open + 1).replace(/[\s}]+$/, '').replace(/\\"/g, '"');
-  if (!/"\s*,\s*"severity_class"\s*:/.test(rest)) return null;
-  for (const tail of ['}', '"}', '" }']) {
-    try {
-      const fixed = JSON.parse('{"echo":"' + rest + tail);
-      if (fixed && typeof fixed.severity_class !== 'undefined') return fixed;
-    } catch { /* next tail */ }
-  }
-  return null;
+  return rebuildFrom('{"echo":"', raw.slice(open + 1).replace(/[\s}]+$/, ''));
 }
 
 export function extractJson(text) {
@@ -279,10 +288,11 @@ export function extractJson(text) {
   const start = raw.indexOf('{');
   const end = raw.lastIndexOf('}');
   if (start >= 0 && end > start) {
-    try { return repairDoubleEncoded(JSON.parse(raw.slice(start, end + 1))); } catch { /* fall through to the salvage */ }
+    try { return repairDoubleEncoded(JSON.parse(raw.slice(start, end + 1))); } catch { /* fall through */ }
   }
   return salvageEchoEncoded(raw);
 }
+
 
 /**
  * Ask for a JSON record, and give the model one chance to correct itself.

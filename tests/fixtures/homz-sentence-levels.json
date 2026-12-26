@@ -1,5 +1,5 @@
 {
- "count": 2123,
+ "count": 2125,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -580,7 +580,6 @@
   "an absent severity is absent, and a real one is printed with its unit": "routine",
   "an account id is a valid grant id, and the entry is derived from it": "routine",
   "an account with no cases sees an empty list": "routine",
-  "an answer double-encoded inside its own echo is put back together": "routine",
   "an answer with no level is still refused, not repaired into one": "routine",
   "an appointment in the future is not how long the symptom has lasted": "routine",
   "an approved draft is there, once a doctor approved it": "routine",
@@ -892,6 +891,7 @@
   "no dangerous entry sits after a plain one": "routine",
   "no demonstration clinic route touched storage": "routine",
   "no dental abscess": "routine",
+  "no differential survived the repair": "routine",
   "no difficulty breathing.": "routine",
   "no difficulty swallowing.": "routine",
   "no double vision.": "routine",
@@ -927,6 +927,7 @@
   "no session is a named reason, not an exception and not a person": "routine",
   "no shortness of breath for the last month.": "routine",
   "no swelling in my face, but my tooth hurts": "routine",
+  "no tests survived the repair": "routine",
   "no unusual bruising.": "routine",
   "no values supplied": "routine",
   "no vomiting blood": "routine",
@@ -1143,6 +1144,7 @@
   "the built file carries its own provenance and the row count the source had": "routine",
   "the cancer centre should stay, labelled": "routine",
   "the cap still wrote": "routine",
+  "the captured double-encoded answer is put back together": "routine",
   "the card is a label, a line and a link, and nothing else": "routine",
   "the card is not anchored under the field": "routine",
   "the card lost the not-screened state": "routine",

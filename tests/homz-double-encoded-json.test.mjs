@@ -9,14 +9,21 @@ import assert from 'node:assert/strict';
 
 import { extractJson } from '../functions/api/homz/model.mjs';
 
-const story = 'زوري بيوجعني وسخونية بقالي يومين';
+import { readFileSync } from 'node:fs';
 
-test('an answer double-encoded inside its own echo is put back together', () => {
-  const broken = '{"echo": "' + story + '\\",\\"severity_class\\":\\"routine\\",\\"summary\\":\\"ملخص\\",\\"differential\\":[],\\"tests\\":[]}';
-  const data = extractJson(broken);
-  assert.equal(data.severity_class, 'routine');
+const story = 'زوري بيوجعني وسخونية بقالي يومين';
+/* The raw answer the served route actually received on 26 December, captured from the provider and
+   kept verbatim: the object written inside the echo, the inner quotes escaped, and a training
+   artefact - assistant_REFLECTION_REMOVED_ - trailing it. A hand-written approximation of this
+   passed while the real one did not, which is why it is a fixture now. */
+const raw = readFileSync(new URL('./fixtures/homz-ar-double-encoded.txt', import.meta.url), 'utf8');
+
+test('the captured double-encoded answer is put back together', () => {
+  const data = extractJson(raw);
+  assert.equal(data.severity_class, 'urgent');
   assert.equal(data.echo, story);
-  assert.deepEqual(data.differential, []);
+  assert.ok(data.differential.length > 0, 'no differential survived the repair');
+  assert.ok(data.tests.length > 0, 'no tests survived the repair');
 });
 
 test('a normal answer is untouched', () => {
