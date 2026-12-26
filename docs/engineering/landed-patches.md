@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| d25dd23 | procad | 54587763d6a2 | procad-recut.patch | A refused file says which file, why, and whose numbers are on the page |
 | 95e7449 | homz | 0dc2b25eee6b | homz-plan-no-rule.patch | A description with no rule says so instead of going quiet |
 | f52915e | homz | 428ad1a36843 | homz-plan-public-flow.patch | A sentence asks what this needs before an answer, not what it might be |
 | f897410 | homz | 0f15379b4f19 | homz-topics-guardrail-and-hidden.patch | The reference card comes off the pages, and a body word cannot open a cancer title |
