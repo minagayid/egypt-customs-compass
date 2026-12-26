@@ -167,12 +167,23 @@ export function backprojectViews(images, slots) {
   return out;
 }
 
-// Occupancy above the threshold becomes a closed triangle surface, one quad per
+// Occupancy above the threshold becomes an indexed triangle surface, one quad per
 // exposed voxel face. Coordinates are normalized to the model grid.
 export function surfaceFromLogits(logits, threshold = 0) {
   if (logits.length !== VOXELS) throw new Error('Unexpected output volume.');
+  if (!Number.isFinite(threshold) || !logits.every(Number.isFinite)) throw new Error('Output volume must be finite.');
   const points = [];
   const indices = [];
+  // One index per exact lattice point, with no tolerance, smoothing or geometry change.
+  const vertices = new Map();
+  function vertex(x, y, z) {
+    const key = (z * (SIZE + 1) + y) * (SIZE + 1) + x;
+    if (vertices.has(key)) return vertices.get(key);
+    const id = points.length / 3;
+    vertices.set(key, id);
+    points.push(x / SIZE - 0.5, z / SIZE - 0.5, y / SIZE - 0.5);
+    return id;
+  }
   const inside = (x, y, z) => x >= 0 && x < SIZE && y >= 0 && y < SIZE && z >= 0 && z < SIZE
     && logits[(z * SIZE + y) * SIZE + x] > threshold;
   const faces = [
@@ -191,9 +202,9 @@ export function surfaceFromLogits(logits, threshold = 0) {
         occupied += 1;
         for (const [direction, corners] of faces) {
           if (inside(x + direction[0], y + direction[1], z + direction[2])) continue;
-          const offset = points.length / 3;
-          for (const [dx, dy, dz] of corners) points.push((x + dx) / SIZE - 0.5, (z + dz) / SIZE - 0.5, (y + dy) / SIZE - 0.5);
-          indices.push(offset, offset + 2, offset + 1, offset, offset + 3, offset + 2);
+          const [a,b,c,d] = corners.map(([dx,dy,dz]) => vertex(x+dx,y+dy,z+dz));
+          // Swapping Y/Z changes handedness; reverse face winding to stay outward.
+          indices.push(a,c,b,a,d,c);
         }
       }
     }
