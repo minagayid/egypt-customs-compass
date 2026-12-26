@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| f897410 | homz | 0f15379b4f19 | homz-topics-guardrail-and-hidden.patch | The reference card comes off the pages, and a body word cannot open a cancer title |
 | 576fbbc | anatomy-counts-and-primary-fixture | 840922b9a47b | anatomy-counts-and-primary-fixture.patch | The primary dentition fixture copies the ontology, so the build can start |
 | 12a320e | auth-account-unreadable | 8851c952f496 | account-unreadable-answer-v2.patch, re-cut | A 200 the account page cannot read is answered in words, on the two chains a person can reach |
 | 1eebb70 | anatomy-source-counts | 5c1dc7482254 | anatomy-source-counts-match-rows.patch | The anatomy source block counts the rows it sits in: 698 structures and 207 bones, not 697 and 206 |
