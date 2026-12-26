@@ -50,3 +50,19 @@ is lost, and say what it dropped.
 Before calling a guard done: make it fail on the tree that does not have the fix, and give it an
 input that says nothing, not only one that says something wrong. If a guard cannot be reached by
 the path a person uses, it is documentation, not protection.
+
+## 5. A test that imports what the developer imports
+
+On 26 December app.js gained `import { namesSymptom } from './symptoms.mjs'` and the build published
+that module at /lib/homz/symptoms.mjs only. The tests imported it by the path in the tree, so they
+passed. The browser fetched /homzdoctor/symptoms.mjs, got a 404, and a failed module import takes the
+whole module graph with it: the Arabic page rendered its form from static HTML and nothing on it
+responded. It stayed that way for twenty-three minutes across two builds, with every test green.
+
+A test that imports what the developer imports is not testing what the browser fetches. The guard for
+it is tests/homz-page-imports.test.mjs: every relative import in app.js must resolve inside the page's
+published directory, and every re-export shim there must point at a file that exists. It fails on the
+tree that shipped the breakage.
+
+The general form: for each thing a test proves, ask what the deployed artifact actually does with it,
+and check that instead of the tree.
