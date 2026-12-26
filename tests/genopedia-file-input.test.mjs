@@ -36,8 +36,8 @@ test('G-01.2 FASTA: an empty header refuses the file and names the record', () =
   const got = parseFasta(bad);
   assert.equal(got.ok, false);
   assert.equal(got.reason, 'fasta_bad_header');
-  assert.equal(got.line, 2);
-  row('G-01.2 empty FASTA header', bad, 'refused, fasta_bad_header at record 2', `${got.reason} at record ${got.line}`);
+  assert.equal(got.line, 3, 'the empty header is the third line of the file');
+  row('G-01.2 empty FASTA header', bad, 'refused, fasta_bad_header at line 3', `${got.reason} at line ${got.line}`);
 });
 
 test('G-01.3 FASTA: a bad alphabet in a later record refuses the whole file', () => {
@@ -45,8 +45,8 @@ test('G-01.3 FASTA: a bad alphabet in a later record refuses the whole file', ()
   const got = parseFasta(bad);
   assert.equal(got.ok, false);
   assert.equal(got.reason, 'fasta_bad');
-  assert.equal(got.line, 2);
-  row('G-01.3 bad alphabet in record 2', bad, 'refused, fasta_bad at record 2', `${got.reason} at record ${got.line}`);
+  assert.equal(got.line, 4, 'the bad sequence line is the fourth line of the file');
+  row('G-01.3 bad alphabet in record 2', bad, 'refused, fasta_bad at line 4', `${got.reason} at line ${got.line}`);
 });
 
 test('G-01.4 FASTA: past the record bound it says how many it read', () => {
@@ -213,4 +213,34 @@ test('the page wires the reader and offers both formats', () => {
 test('G-01 rows', () => {
   for (const r of rows) console.log(`${r.test} | sha256:${r.sha} | expected: ${r.expected} | actual: ${r.actual} | revision: ${r.revision}`);
   assert.ok(rows.length >= 12, 'the gate recorded its rows');
+});
+
+/* A refusal that says "a header is empty" sends the reader looking through the
+   whole file. The line is the difference between a message and a direction. */
+test('a refused FASTA names the line it refused', () => {
+  const header = parseFasta('>ok\nMKV\n>\nMKV\n');
+  assert.equal(header.ok, false);
+  assert.equal(header.reason, 'fasta_bad_header');
+  assert.equal(header.line, 3, 'the empty header is on line 3');
+
+  const alphabet = parseFasta('>a\nMKV\n>b\nMKV123\n');
+  assert.equal(alphabet.ok, false);
+  assert.equal(alphabet.reason, 'fasta_bad');
+  assert.equal(alphabet.line, 4, 'the offending sequence line is line 4');
+
+  /* A clean file still reads, and its records keep their own lines. */
+  const clean = parseFasta('>a\nMKV\n>b\nMKV\n');
+  assert.equal(clean.ok, true);
+  assert.equal(clean.count, 2);
+});
+
+test('the line reaches the sentence in every language', () => {
+  for (const lang of ['en', 'ar', 'fr', 'es', 'de', 'ru', 'hi', 'zh-hans']) {
+    const bad = fileCopy(lang, 'fastaBad', { line: 4 });
+    const header = fileCopy(lang, 'fastaHeader', { line: 3 });
+    assert.match(bad, /4/, `${lang} fastaBad does not name the line`);
+    assert.match(header, /3/, `${lang} fastaHeader does not name the line`);
+    assert.ok(!bad.includes('{line}'), `${lang} fastaBad left the placeholder`);
+    assert.ok(!header.includes('{line}'), `${lang} fastaHeader left the placeholder`);
+  }
 });
