@@ -1,8 +1,8 @@
 name: Atlas Android package QA
 on:
   push:
-    branches: [main]
-    paths: ['android/**', 'scripts/check-android-staging.py', '.github/workflows/atlas-android-qa.yml']
+    branches: [main, 'qa/android-manifest']
+    paths: ['android/**', 'scripts/check-android-staging.py', 'scripts/check-android-manifest.py', '.github/workflows/atlas-android-qa.yml']
   workflow_dispatch:
     inputs:
       sign_existing:
@@ -20,13 +20,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == 'minagayid/egypt-customs-compass' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'minagayid/egypt-customs-compass' &&
+      (github.ref == 'refs/heads/main' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/qa/android-manifest'))
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Parse Android XML and enforce no-backup policy
+        run: python3 scripts/check-android-manifest.py
       - name: Verify toolchain
         run: |
           set -euo pipefail
@@ -50,7 +55,7 @@ jobs:
           "$RUNNER_TEMP/gradle-8.11.1/bin/gradle" --no-daemon -p android :app:assembleRelease
           python3 scripts/check-android-staging.py unsigned
       - name: Verify an existing release signing identity
-        if: github.event_name == 'workflow_dispatch' && inputs.sign_existing
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sign_existing
         env:
           REQUESTED_CODE: ${{ inputs.version_code }}
           BASELINE_CODE: ${{ vars.ATLAS_ANDROID_BASELINE_VERSION_CODE }}
