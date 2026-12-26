@@ -229,13 +229,16 @@ jobs:
     # 3fc24411: 190 routes in four language batches and the states pass, all zero, and the baseline
     # is empty. That is the condition this comment used to name for making it a blocker.
     #
-    # It is not a blocker yet, because it has not been seen to pass inside this workflow. The run
-    # that would have shown it never happened: this workflow was disabled by hand at 16:29 that
-    # day, so a push starts no run at all. A blocking dependency on a job nobody has watched run
-    # is how a working pipeline stops publishing, so the line stays as it was until one green gate
-    # job exists in CI - then it becomes `needs: [test, patch-guard, gate]`, which is the flip the
-    # lane's patch made and this commit holds back. If the gate ever goes red after that, fix the
-    # finding or record it in tests/gate/baseline.json with a written reason; do not drop it here.
+    # It is not a blocker yet, because the gate job has never finished a whole run in this workflow.
+    # It has run once - run 51960931060 on f8bf9db, job 160653790044 - where build, install,
+    # selftest, serve-dist and the four language walks all went green and the states pass was cut
+    # off by a cancellation, so the job ended cancelled rather than green. This workflow was then
+    # disabled by hand at 16:29 that day and a push starts no run at all. A blocking dependency on
+    # a job that has never completed a run is how a working pipeline stops publishing, so the line
+    # stays as it was until one whole green gate job exists - then it becomes
+    # `needs: [test, patch-guard, gate]`, which is the flip the lane's patch made and this commit
+    # holds back. If the gate ever goes red after that, fix the finding or record it in
+    # tests/gate/baseline.json with a written reason; do not drop it here.
     #
     # Held means: the gate goes blocking on the first push that produces a green gate job, and that
     # push happens when the deployment stand-down is lifted, not before. docs/engineering/
