@@ -31,6 +31,10 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 5ddbc6b | atlas-copy-procad | e71c19d3ce2f | atlas-copy-procad.patch | ProCAD gets a catalogue in eight languages, and the Arabic password sentence is fixed |
+| b9ec822 | atlas-copy-missing-loud | 7cef3e42b103 | atlas-copy-missing-loud.patch | A page that cannot read its copy says so, in both languages, instead of speaking English |
+| a41338c | atlas-copy-catalogue-two-customs | fa308788d703 | atlas-copy-catalogue-two-customs.patch | The same catalogue for the two customs screens, so three surfaces are covered |
+| 750c79e | atlas-copy-catalogue | 186ed5f24a7f | atlas-copy-catalogue.patch | The account page's copy is a catalogue per locale, generated and checked |
 | bbc938a | auth-own-words | a03a1d33afd1 | atlas-auth-own-words.patch | The limiter fails open, the auth guard says its own sentence, and the recovery hint waits for a 401 |
 | 1861dd6 | atlas-page-strings | a86f7f535c38 | atlas-page-strings.patch | A string the page asks for reaches the script, or the page reads English |
 | 118192c | auth-account-recovery | d5865148785a | atlas-account-recovery-next-step.patch | The sign-in refusal ends with the way out, in both languages |
