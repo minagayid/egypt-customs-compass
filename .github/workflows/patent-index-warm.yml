@@ -26,6 +26,15 @@
 # often than it was before.
 name: Patent index warm
 on:
+  # The scheduled runs are not being honoured: this push trigger keeps the chips warm until
+  # that is understood, and it is not redundant with the cron.
+  push:
+    paths:
+      - 'functions/api/patent.js'
+      - 'functions/_lib/innovator-lib.mjs'
+      - 'scripts/build-atlas-pages.py'
+      - 'atlas-pages/innovator.js'
+      - '.github/workflows/patent-index-warm.yml'
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:

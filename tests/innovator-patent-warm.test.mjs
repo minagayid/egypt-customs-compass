@@ -152,3 +152,17 @@ test('the age is read from the index and never starts a scan', async () => {
   assert.equal(warm.rows, 2);
   assert.ok(Math.abs(warm.ageMs - 5 * 3600 * 1000) < 1000, 'the age is ' + warm.ageMs);
 });
+
+test('the warm job also runs when the patent files move, and says why', async () => {
+  /* The scheduled runs are not being honoured: one run ever, 26 minutes late, and the first
+     hourly slot produced nothing. The push trigger keeps the chips warm until that is
+     understood, and the age check makes a run on fresh topics free. The comment is part of
+     the test because a trigger that looks redundant gets removed by the next person. */
+  const { readFileSync } = await import('node:fs');
+  const workflow = readFileSync(new URL('../.github/workflows/patent-index-warm.yml', import.meta.url), 'utf8');
+  const { load } = await import('node:fs');
+  assert.match(workflow, /push:\n    paths:/, 'there is no push trigger');
+  assert.match(workflow, /functions\/api\/patent\.js/, 'the push trigger does not cover the patent route');
+  assert.match(workflow, /scheduled runs are not being honoured/, 'nothing says why the push trigger exists');
+  assert.ok(workflow.indexOf('index=age') > workflow.indexOf('push:'), 'the age check must stay after the triggers and before the warming');
+});
