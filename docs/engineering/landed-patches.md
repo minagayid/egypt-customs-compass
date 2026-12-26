@@ -31,6 +31,11 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 118192c | auth-account-recovery | d5865148785a | atlas-account-recovery-next-step.patch | The sign-in refusal ends with the way out, in both languages |
+| f8ef277 | atlas-auth-limits-and-sweep | 348f655334ea | atlas-auth-limits-and-sweep.patch | Sign-in, reset and verification are rate limited, and the sweep has a bounded owner-only caller |
+| 4f3ea8d | atlas-android-backup | 77de9381eac2 | atlas-android-backup.patch | Android backup is off, with the reason written down |
+| 0ffda34 | atlas-security-headers | fe4988b99860 | atlas-security-headers.patch | One CSP, served: the policy was written into _headers and the middleware never sent it |
+| 9fb483e | homz-189 | d9e64ced | homz-189-cleared-draft-stays-cleared.patch | A cleared draft stays cleared: the saver is cancelled before the key is removed |
 | c75aca9 | procad | c9652213 | procad-parser-safety-8f632cef-and-inspector-0c49ef31.patch | ProCAD: refuse malformed meshes and bind generic inspector exports to current input |
 | 00332f5 | genopedia | 8f69ed5 | genopedia-review-fix-53e1a5f8-and-ci-contract-d8f5f809.patch | Guarded QA: confirm GenoPedia provenance and indexed ProCAD sample export |
 | 00332f5 | procad | 8f69ed5 | procad-indexed-export-2f42da2a.patch | Guarded QA: confirm GenoPedia provenance and indexed ProCAD sample export |
