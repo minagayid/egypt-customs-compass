@@ -74,11 +74,41 @@ Recommendation: hydrogen storage tank.
 The timestamps are ISO, not a bare date: that is `indexFetchedAt` carrying the time it was
 read, which the 25 December change made and this build serves.
 
-## The schedule, checked again at 06:56 Cairo
+## The schedule: what the runs API actually shows, 26 December 07:05 Cairo
 
-Two consecutive slots have now been missed: the 00:17Z run and the 06:17Z run, forty minutes
-before this check. The runs API still returns only 51831062609 (scheduled, 18:43Z, the old
-version) and 51870949219 (my dispatch). The workflow is active. So this is not one delayed
-slot; the schedule is not firing at all on this workflow, and the morning's other question -
-whether a schedule on a file edited several times in an hour gets re-registered - is now the
-leading explanation to test.
+I claimed in a report at 06:59 that two consecutive slots had been missed, 00:17Z and
+06:17Z. That was wrong: 06:17Z is 08:17 Cairo and had not come round yet. Corrected here
+with the full list, which is also what settles the cause.
+
+Every scheduled run of every workflow in this repository, last three days:
+
+| workflow | last scheduled runs |
+| --- | --- |
+| Reproduce what is served | 25 Dec 10:21Z, 24 Dec 10:11Z, 23 Dec 09:52Z |
+| Customs demo checks | 25 Dec 08:56Z, 24 Dec 08:46Z, 23 Dec 08:43Z, 22 Dec 08:49Z |
+| Patent index warm | 25 Dec 18:43Z — and nothing else |
+
+So the repository's schedules do fire: two other workflows have fired daily and roughly on
+time for days. The patent warm job is the odd one, and its own record is:
+
+- The workflow was created 25 Dec 08:55Z.
+- Its 12:17Z slot produced no run.
+- Its 18:17Z slot produced run 51831062609 at 18:43Z — twenty-six minutes late.
+- Its 00:17Z slot produced no run.
+- Its 06:17Z slot is at 08:17 Cairo, which had not arrived when this was written.
+
+What that evidence supports: a six-hourly schedule that fires late when it fires at all, and
+drops slots. What it does not support: the leading explanation I wrote here at 02:35, that a
+file edited several times in an hour stops being re-registered. The one run that did fire
+started from a commit before any of those edits, and two other workflows with untouched
+files behave normally, so "we edited the file" is not what distinguishes this job.
+
+GitHub documents that `schedule` events are delayed under load and can be dropped. This
+repository took a very large number of pushes overnight, and a six-hourly schedule that
+loses a slot leaves the page's chips cold for six hours or more.
+
+What follows from that, and is a decision rather than a patch: either the cadence goes to
+hourly, so a dropped slot costs an hour instead of six — a warm topic costs the register
+nothing, only a cold one re-scans — or the schedule moves to a file nobody edits, which does
+not fix a dropped slot but does remove one variable. The first is the one that addresses the
+evidence.
