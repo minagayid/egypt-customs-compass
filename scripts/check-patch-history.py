@@ -24,6 +24,14 @@ fails on a correct patch, which is the guard working and the trailer being wrong
 stated base is the right answer: the commit it was cut from, which does not move.
 
     python3 scripts/check-patch-history.py --range <from>..<to>
+
+Known red on one old range, 26 December: a range that spans 1bf164f reports "removes 1 line(s) from
+tests/fixtures/homz-sentence-levels.json that do not exist at 0ff784d ... nothing is left in the
+store". That is a rename seen through a patch's stated base, not an undo - the sentence entered the
+suite at b682c45, 0065 was cut from 0ff784d, and 0065 renamed the test that carried it. The commit is
+on main, so correcting its trailer would mean rewriting shared history, and a named exception would be
+a hole only one person remembers. It fires on no push from that point forward; if it appears, it is
+this and not a new problem.
 """
 import argparse
 import json
