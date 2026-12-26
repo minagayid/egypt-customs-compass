@@ -22,6 +22,9 @@ const SURFACES = [
   {name: "the exporter's origin page", script: 'customs-origin.js', catalogue: 'atlas-copy/customs-origin'},
 ];
 
+const LANGS = [...(build.match(/^LANGS = \(([^)]*)\)/m)?.[1] || '').split(',')]
+  .map((s) => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+
 const catalogue = (dir, lang) => JSON.parse(readFileSync(ROOT + dir + '/' + lang + '.json', 'utf8'));
 const script = (name) => readFileSync(ROOT + 'atlas-pages/' + name, 'utf8');
 const asked = (name) => [...new Set([...script(name).matchAll(/S\.([a-z0-9_]+)/g)].map((m) => m[1]))];
@@ -68,6 +71,54 @@ for (const surface of SURFACES) {
     assert.deepEqual(unresolved, [], surface.name + ' shows a key no catalogue carries: ' + unresolved.join(', '));
   });
 }
+
+/* ProCAD is served in every language the site builds, and its copy comes from one table per
+ * language. Its script asks its table for keys as `t.<key>`, with an English literal behind two of
+ * them. Two of those keys are in none of the eight tables - the row records them - so they are
+ * named here rather than hidden: the check fails if a third one appears, and it also fails if one of
+ * these two is fixed and the name is left behind. */
+const PROCAD_TRANSLATION_PENDING = {
+  badfile: ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'],
+  example: ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'],
+  loaded: ['es', 'de', 'fr', 'ru', 'hi', 'zh-hans'],
+};
+
+test('procad: a catalogue for every language the site builds', () => {
+  assert.equal(LANGS.length, 8, 'the site builds eight languages');
+  for (const lang of LANGS) {
+    const file = ROOT + 'atlas-copy/procad/' + lang + '.json';
+    assert.ok(existsSync(file), 'no procad catalogue for ' + lang + ' - run scripts/build-copy-catalogue.py');
+  }
+});
+
+test('procad: every key the page asks its table for resolves in every language, or is marked for translation', () => {
+  const asked = [...new Set([...script('procad.js').matchAll(/\bt\.([a-z0-9_]+)\b/g)].map((m) => m[1]))];
+  const unresolved = [];
+  for (const key of asked) {
+    for (const lang of LANGS) {
+      if (!(key in catalogue('atlas-copy/procad', lang))) unresolved.push(lang + ':' + key);
+    }
+  }
+  assert.deepEqual(unresolved, [], 'procad shows a key no catalogue carries: ' + unresolved.join(', '));
+  /* The marked ones are placeholders, not translations: the six languages carry the English string
+   * word for word, so the page shows a real sentence and the build stays green. When a translation
+   * lands the value stops matching English, this fails, and the list has to be shortened - which is
+   * the direction that matters, because a list nobody has to touch is a list that goes stale. */
+  for (const [key, pending] of Object.entries(PROCAD_TRANSLATION_PENDING)) {
+    assert.ok(asked.includes(key), key + ' is marked for translation but the page no longer asks for it');
+    const english = catalogue('atlas-copy/procad', 'en')[key];
+    assert.ok(english, key + ' has no English copy');
+    assert.notEqual(catalogue('atlas-copy/procad', 'ar')[key], english, key + ' has no Arabic copy of its own');
+    for (const lang of LANGS) {
+      const value = catalogue('atlas-copy/procad', lang)[key];
+      if (pending.includes(lang)) {
+        assert.equal(value, english, key + ' in ' + lang + ' is not the English placeholder any more - translate it, or shorten the list if the translation landed');
+      } else if (lang !== 'ar' && lang !== 'en') {
+        assert.fail(key + ' is not listed as pending for ' + lang + ' but the list is the record of what is outstanding');
+      }
+    }
+  }
+});
 
 test('no page script carries more silent English fallbacks than the number recorded', () => {
   const recorded = JSON.parse(readFileSync(ROOT + 'atlas-copy/account/pages.json', 'utf8'));

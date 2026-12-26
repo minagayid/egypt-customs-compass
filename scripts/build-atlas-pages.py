@@ -1469,7 +1469,11 @@ I18N = {
    'en': dict(reset='View reset.', spin_on='Rotating.', spin_off='Stopped.',
      closed_yes='closed mesh', closed_no='open edges · volume is approximate', yes='yes', no='no', open_edges='open edges',
      slice_label='Slice height', slice_area='Area at the slice', slice_perim='Perimeter at the slice', slice_wd='Width × depth at the slice',
-     m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area', ang_label='Angulation', ang_withheld='withheld', ang_reason='Angulation is not reported from this model: the mesh here is an example or comes from two radiographs, and neither carries a calibrated orientation, so an angulation figure would be invented. It is left out, not estimated.', unit_model='model units', unit_note='Model units, not millimetres; this model carries no absolute size.',
+     m1='Crown width', m2='Crown height', m3='Depth', m4='Triangles', m5='Mesh volume', m6='Surface area', ang_label='Angulation',
+     # Three sentences the page asks for and no table carried, so every language showed the English
+     # literal in the script. English and Arabic written here; the other six are marked for the
+     # translator rather than invented.
+     badfile='That file could not be read.', example='Example mesh restored.', loaded='{name}: {n} triangles', ang_withheld='withheld', ang_reason='Angulation is not reported from this model: the mesh here is an example or comes from two radiographs, and neither carries a calibrated orientation, so an angulation figure would be invented. It is left out, not estimated.', unit_model='model units', unit_note='Model units, not millimetres; this model carries no absolute size.',
      example_name='example crown mesh', exported='Measurements downloaded.', section_at='section at',
      svgdone='Section downloaded as SVG.', svgnone='Choose a height inside the mesh first.', svgname='atlas-section.svg',
      export_note='Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist\u2019s own software and judgement decide fit.',
@@ -1481,6 +1485,7 @@ I18N = {
    'ar': dict(reset='اترجّع العرض.', spin_on='بيلف.', spin_off='وقف.',
      closed_yes='مجسم مقفول', closed_no='حواف مفتوحة · الحجم تقديري', yes='أيوه', no='لأ', open_edges='حواف مفتوحة',
      slice_label='ارتفاع القطع', slice_area='المساحة عند القطع', slice_perim='المحيط عند القطع', slice_wd='العرض × العمق عند القطع',
+     badfile='مش قدرنا نقرا الملف ده.', example='مثال المجسم رجع.', loaded='{name}: عدد {n} مثلث',
      m1='عرض التاج', m2='ارتفاع التاج', m3='العمق', m4='عدد المثلثات', m5='حجم الشكل', m6='مساحة السطح', ang_label='زاوية الميل', ang_withheld='محجوب', ang_reason='زاوية الميل مش بتتحسب من النموذج ده: المجسم هنا إما مثال أو جاي من صورتين أشعة، ومفيش فيهم اتجاه معاير، فأي رقم لزاوية الميل يبقى مُختلَق. بنسيبها من غير رقم، مش بنقدّرها.', unit_model='وحدات النموذج', unit_note='وحدات النموذج، مش ملليمترات؛ المجسم ده مفيهوش حجم مطلق.',
      example_name='شكل التاج النموذجي', exported='القياسات اتنزّلت.', section_at='القطع على',
      svgdone='القطع اتنزّل SVG.', svgnone='اختار ارتفاع جوه المجسم الأول.', svgname='atlas-section.svg',

@@ -207,7 +207,11 @@ PROJECTS['procad'] = dict(name='ProCAD', cat='Messung aus zwei Röntgenbildern',
      'Es wird nichts hochgeladen, kein Scan verlässt das Gerät.']),
     ('Woher die Daten kommen', ['Im Browser erzeugt von einer kleinen parametrischen Flächenfunktion. Die Zahlen zu Dreiecken, Fläche und Volumen werden aus den Eckpunkten berechnet.'])])
 
-I18N['procad'] = dict(reset='Ansicht zurückgesetzt.', spin_on='Dreht.', spin_off='Angehalten.',
+I18N['procad'] = dict(
+   # Three sentences the page asks for and no table carried. English stands in until the
+   # translation lands: PROCAD_TRANSLATION_PENDING in tests/atlas-copy-catalogue.test.mjs names
+   # them, and the row carries them as outstanding.
+   badfile='That file could not be read.', example='Example mesh restored.', loaded='{name}: {n} triangles',reset='Ansicht zurückgesetzt.', spin_on='Dreht.', spin_off='Angehalten.',
    closed_yes='geschlossenes Netz', closed_no='offene Kanten · Volumen ungefähr', yes='ja', no='nein', open_edges='offene Kanten',
    slice_label='Schnitthöhe', slice_area='Fläche am Schnitt', slice_perim='Umfang am Schnitt', slice_wd='Breite × Tiefe am Schnitt',
    m1='Kronenbreite', m2='Kronenhöhe', m3='Tiefe', m4='Dreiecke', m5='Netzvolumen', m6='Oberfläche', ang_label='Angulation', ang_withheld='zurückgehalten', ang_reason='Die Angulation wird aus diesem Modell nicht berichtet: Das Netz hier ist ein Beispiel oder stammt aus zwei Röntgenaufnahmen, und keines von beiden trägt eine kalibrierte Orientierung, eine Angulationszahl wäre erfunden. Sie wird weggelassen, nicht geschätzt.', unit_model='Modelleinheiten', unit_note='Modelleinheiten, keine Millimeter; dieses Netz hat keine absolute Größe.',

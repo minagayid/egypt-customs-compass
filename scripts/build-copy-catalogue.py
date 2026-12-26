@@ -53,6 +53,40 @@ def account_langs():
     return [part.strip().strip("'\"") for part in match.group(1).split(',') if part.strip()]
 
 
+LANG_MODULES = {'es': 'atlas_es', 'de': 'atlas_de', 'fr': 'atlas_fr',
+                'ru': 'atlas_ru', 'hi': 'atlas_hi', 'zh-hans': 'atlas_zh'}
+
+
+def all_langs():
+    text = (ROOT / 'scripts' / 'build-atlas-pages.py').read_text(encoding='utf-8')
+    match = re.search(r"^LANGS = \(([^)]*)\)", text, re.M)
+    if not match:
+        raise SystemExit('LANGS is not declared in scripts/build-atlas-pages.py')
+    return [part.strip().strip("'\"") for part in match.group(1).split(',') if part.strip()]
+
+
+def load_module(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / 'scripts' / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def tool_tables(tool):
+    """One tool's copy, per language: English and Arabic from the build, the rest from the language
+    modules. A language with no table is left out, so the checker sees the gap instead of a
+    silently empty catalogue."""
+    tables = {}
+    build_tables = tables_in_build({'I18N'})['I18N'][tool]
+    for lang, table in build_tables.items():
+        tables[lang] = dict(table)
+    for lang, module_name in LANG_MODULES.items():
+        table = load_module(module_name).I18N.get(tool)
+        if table:
+            tables.setdefault(lang, {}).update(table)
+    return tables
+
+
 def write_surface(out, name, tables, langs):
     directory = out.parent / name
     directory.mkdir(parents=True, exist_ok=True)
@@ -107,6 +141,12 @@ def main():
     build_tables = tables_in_build({'CHECK_COPY', 'ORIGIN_COPY'})
     write_surface(out, 'customs-check', build_tables['CHECK_COPY'], langs)
     write_surface(out, 'customs-origin', build_tables['ORIGIN_COPY'], langs)
+
+    # The five tool pages are served in every language the site builds, and their copy lives in one
+    # module per language: English and Arabic in the build, the rest in atlas_<code>.py. ProCAD is
+    # first because it is the one whose script asks a table for a key with an English literal behind
+    # it, and because two of those keys are in none of the eight tables.
+    write_surface(out, 'procad', tool_tables('procad'), all_langs())
     print('wrote', len(langs), 'catalogues to', out.relative_to(ROOT), 'for', ', '.join(langs))
     print('account.js fallbacks:', counts['english'], 'English,', counts['null_guards'], 'null guards')
 

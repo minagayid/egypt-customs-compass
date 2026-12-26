@@ -205,7 +205,11 @@ PROJECTS['procad'] = dict(name='ProCAD', cat='Visionneuse de formes 3D',
      'Rien n’est téléversé, aucun scan ne quitte l’appareil.']),
     ('D’où viennent les données', ['Générées dans cette page par une petite fonction de surface paramétrique. Les chiffres de triangles, d’aire et de volume sont calculés à partir des sommets.'])])
 
-I18N['procad'] = dict(reset='Vue réinitialisée.', spin_on='En rotation.', spin_off='Arrêtée.',
+I18N['procad'] = dict(
+   # Three sentences the page asks for and no table carried. English stands in until the
+   # translation lands: PROCAD_TRANSLATION_PENDING in tests/atlas-copy-catalogue.test.mjs names
+   # them, and the row carries them as outstanding.
+   badfile='That file could not be read.', example='Example mesh restored.', loaded='{name}: {n} triangles',reset='Vue réinitialisée.', spin_on='En rotation.', spin_off='Arrêtée.',
    closed_yes='maillage fermé', closed_no='bords ouverts · volume approché', yes='oui', no='non', open_edges='bords ouverts',
    slice_label='Hauteur de coupe', slice_area='Aire de la coupe', slice_perim='Périmètre de la coupe', slice_wd='Largeur × profondeur à la coupe',
    m1='Largeur de la couronne', m2='Hauteur de la couronne', m3='Profondeur', m4='Triangles', m5='Volume du maillage', m6='Surface', ang_label='Angulation', ang_withheld='non affiché', ang_reason='L’angulation n’est pas rapportée depuis ce modèle : le maillage ici est un exemple ou vient de deux radiographies, et ni l’un ni l’autre ne porte une orientation calibrée, donc un chiffre d’angulation serait inventé. Il est omis, pas estimé.', unit_model='unités du modèle', unit_note='Unités du modèle, pas des millimètres ; ce maillage n’a pas de taille absolue.',

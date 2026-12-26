@@ -206,7 +206,11 @@ PROJECTS['procad'] = dict(name='ProCAD', cat='Visor de formas 3D',
      'No se sube nada, así que ningún escaneo sale del dispositivo.']),
     ('De dónde vienen los datos', ['Se generan en esta página con una pequeña función de superficie paramétrica. Las cifras de triángulos, área y volumen se calculan a partir de los vértices.'])])
 
-I18N['procad'] = dict(reset='Vista reiniciada.', spin_on='Girando.', spin_off='Detenida.',
+I18N['procad'] = dict(
+   # Three sentences the page asks for and no table carried. English stands in until the
+   # translation lands: PROCAD_TRANSLATION_PENDING in tests/atlas-copy-catalogue.test.mjs names
+   # them, and the row carries them as outstanding.
+   badfile='That file could not be read.', example='Example mesh restored.', loaded='{name}: {n} triangles',reset='Vista reiniciada.', spin_on='Girando.', spin_off='Detenida.',
    closed_yes='malla cerrada', closed_no='bordes abiertos · volumen aproximado', yes='sí', no='no', open_edges='bordes abiertos',
    slice_label='Altura del corte', slice_area='Área en el corte', slice_perim='Perímetro en el corte', slice_wd='Ancho × profundidad en el corte',
    m1='Ancho de la corona', m2='Altura de la corona', m3='Profundidad', m4='Triángulos', m5='Volumen de la malla', m6='Área de la superficie', ang_label='Angulación', ang_withheld='no mostrado', ang_reason='La angulación no se informa desde este modelo: la malla aquí es un ejemplo o viene de dos radiografías, y ninguna de las dos lleva una orientación calibrada, así que una cifra de angulación sería inventada. Se omite, no se estima.', unit_model='unidades del modelo', unit_note='Unidades del modelo, no milímetros; esta malla no tiene tamaño absoluto.',

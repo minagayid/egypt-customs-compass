@@ -205,7 +205,11 @@ PROJECTS['procad'] = dict(name='ProCAD', cat='Измерение по двум �
      'Ничего не загружается на сервер, ни один снимок не покидает устройство.']),
     ('Откуда данные', ['Создаются на этой странице небольшой параметрической функцией поверхности. Числа треугольников, площади и объёма вычисляются по вершинам.'])])
 
-I18N['procad'] = dict(reset='Вид сброшен.', spin_on='Вращается.', spin_off='Остановлено.',
+I18N['procad'] = dict(
+   # Three sentences the page asks for and no table carried. English stands in until the
+   # translation lands: PROCAD_TRANSLATION_PENDING in tests/atlas-copy-catalogue.test.mjs names
+   # them, and the row carries them as outstanding.
+   badfile='That file could not be read.', example='Example mesh restored.', loaded='{name}: {n} triangles',reset='Вид сброшен.', spin_on='Вращается.', spin_off='Остановлено.',
    closed_yes='замкнутый меш', closed_no='открытые края · объём приблизительный', yes='да', no='нет', open_edges='открытые края',
    slice_label='Высота среза', slice_area='Площадь среза', slice_perim='Периметр среза', slice_wd='Ширина × глубина на срезе',
    m1='Ширина коронки', m2='Высота коронки', m3='Глубина', m4='Треугольники', m5='Объём меша', m6='Площадь поверхности', ang_label='Угол наклона', ang_withheld='не показан', ang_reason='Угол наклона по этой модели не сообщается: сетка здесь либо пример, либо получена из двух рентгеновских снимков, и ни то, ни другое не несёт калиброванной ориентации, поэтому цифра угла была бы выдумана. Он опущен, а не оценён.', unit_model='единицы модели', unit_note='Единицы модели, не миллиметры; у этого меша нет абсолютного размера.',

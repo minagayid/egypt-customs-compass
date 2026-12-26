@@ -205,7 +205,11 @@ PROJECTS['procad'] = dict(name='ProCAD', cat='由两张 X 光片测量',
      '什么都不上传到服务器，任何影像都不离开设备。']),
     ('数据从哪来', ['在这个页面上由一个小型参数曲面函数生成。三角形数、面积和体积都由顶点算出。'])])
 
-I18N['procad'] = dict(reset='视图已重置。', spin_on='正在旋转。', spin_off='已停止。',
+I18N['procad'] = dict(
+   # Three sentences the page asks for and no table carried. English stands in until the
+   # translation lands: PROCAD_TRANSLATION_PENDING in tests/atlas-copy-catalogue.test.mjs names
+   # them, and the row carries them as outstanding.
+   badfile='That file could not be read.', example='Example mesh restored.', loaded='{name}: {n} triangles',reset='视图已重置。', spin_on='正在旋转。', spin_off='已停止。',
    closed_yes='闭合网格', closed_no='开放边 · 体积近似', yes='是', no='否', open_edges='开放边',
    slice_label='截面高度', slice_area='截面面积', slice_perim='截面周长', slice_wd='截面上的宽 × 深',
    m1='牙冠宽度', m2='牙冠高度', m3='深度', m4='三角形', m5='网格体积', m6='表面积', ang_label='角度', ang_withheld='未显示', ang_reason='本模型不报告角度：这里的网格是示例，或来自两张 X 光片，两者都没有经过校准的朝向，因此任何角度数值都是编造的。这里留空，不做估算。', unit_model='模型单位', unit_note='模型单位，不是毫米；这个网格没有绝对尺寸。',

@@ -205,7 +205,11 @@ PROJECTS['procad'] = dict(name='ProCAD', cat='दो रेडियोग्र
      'कुछ भी सर्वर पर नहीं जाता, कोई तस्वीर डिवाइस से बाहर नहीं जाती।']),
     ('डेटा कहाँ से', ['इसी पृष्ठ पर एक छोटी पैरामीट्रिक सतह-फ़ंक्शन से बनते हैं। त्रिभुज, क्षेत्रफल और आयतन की संख्याएँ शीर्षों से निकाली जाती हैं।'])])
 
-I18N['procad'] = dict(reset='दृश्य रीसेट हो गया।', spin_on='घूम रहा है।', spin_off='रुक गया।',
+I18N['procad'] = dict(
+   # Three sentences the page asks for and no table carried. English stands in until the
+   # translation lands: PROCAD_TRANSLATION_PENDING in tests/atlas-copy-catalogue.test.mjs names
+   # them, and the row carries them as outstanding.
+   badfile='That file could not be read.', example='Example mesh restored.', loaded='{name}: {n} triangles',reset='दृश्य रीसेट हो गया।', spin_on='घूम रहा है।', spin_off='रुक गया।',
    closed_yes='बंद मेश', closed_no='खुले किनारे · आयतन अनुमानित', yes='हाँ', no='नहीं', open_edges='खुले किनारे',
    slice_label='कट की ऊँचाई', slice_area='कट का क्षेत्रफल', slice_perim='कट की परिधि', slice_wd='कट पर चौड़ाई × गहराई',
    m1='क्राउन की चौड़ाई', m2='क्राउन की ऊँचाई', m3='गहराई', m4='त्रिभुज', m5='मेश का आयतन', m6='सतह का क्षेत्रफल', ang_label='कोण', ang_withheld='नहीं दिखाया गया', ang_reason='इस मॉडल से कोण नहीं बताया जाता: यहाँ का मेश या तो उदाहरण है या दो रेडियोग्राफ़ से बना है, और इनमें से किसी में भी कैलिब्रेटेड दिशा नहीं है, इसलिए कोण का कोई आंकड़ा गढ़ा हुआ होगा। इसे छोड़ा गया है, अनुमान नहीं लगाया गया।', unit_model='मॉडल इकाइयाँ', unit_note='मॉडल इकाइयाँ, मिलीमीटर नहीं; इस मेश का कोई निरपेक्ष आकार नहीं है।',
