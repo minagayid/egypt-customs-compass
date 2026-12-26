@@ -55,3 +55,30 @@ times in an hour gets re-registered. The next things to check in the morning: wh
 a separate cron on a quiet workflow file behaves differently.
 
 Until then the job only runs when a person dispatches it, which is not a watch.
+
+## Morning measurement, 26 December 2026, 06:56 Cairo, served build d2875597
+
+Two candidates for the field that would replace `passive cooling buildings`, each asked cold
+and then again after a wait, two asks apiece so the register is not hammered:
+
+| candidate | ask 1 (cold) | ask 2 (after ~110s) | first row |
+| --- | --- | --- | --- |
+| water desalination membrane | 5.35s, 10 rows, pending | 0.43s, 25 rows, indexFetchedAt 2026-12-26T04:57:02.197Z | "Reinforced roof waterproofing-membrane" |
+| hydrogen storage tank | 5.21s, 3 rows, pending | 0.38s, 22 rows, indexFetchedAt 2026-12-26T04:57:02.602Z | "HYDROGEN STORAGE TANK" |
+
+Both warm, which is the property `passive cooling buildings` does not have. The difference is
+the first row: the hydrogen set leads with the topic itself, while the desalination set leads
+with a roof waterproofing membrane, so its ranking reads off-topic to a reader who presses it.
+Recommendation: hydrogen storage tank.
+
+The timestamps are ISO, not a bare date: that is `indexFetchedAt` carrying the time it was
+read, which the 25 December change made and this build serves.
+
+## The schedule, checked again at 06:56 Cairo
+
+Two consecutive slots have now been missed: the 00:17Z run and the 06:17Z run, forty minutes
+before this check. The runs API still returns only 51831062609 (scheduled, 18:43Z, the old
+version) and 51870949219 (my dispatch). The workflow is active. So this is not one delayed
+slot; the schedule is not firing at all on this workflow, and the morning's other question -
+whether a schedule on a file edited several times in an hour gets re-registered - is now the
+leading explanation to test.
