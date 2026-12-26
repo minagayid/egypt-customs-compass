@@ -9,6 +9,11 @@
   try { cfg = JSON.parse(document.getElementById('acc-config').dataset.config); }
   catch (_) { return; }
   var S = cfg.strings || {};
+  /* The page's own words arrive with the page, in a JSON blob the build writes. If they did not
+   * arrive, this page has nothing to say in the reader's language - and the fallbacks below would
+   * quietly say it in English to someone reading the Arabic page. So it stops and says so, in both
+   * languages, rather than pretending. */
+  if (!S.err_generic) { copyMissing(); return; }
   // The floor the page asked for, written into the page by the same code that writes the label and
   // the sentence. It used to be a 10 typed into this file, so a label promising more was a label
   // this script contradicted.
@@ -16,6 +21,22 @@
   var tenant = cfg.tenant || '';
 
   function $(id) { return document.getElementById(id); }
+
+  /* The only words on this site that are not in a copy table, because a page that cannot read its
+   * copy table is the one case where there is no copy to read. */
+  function copyMissing() {
+    var note = document.createElement('p');
+    note.className = 'copy-missing';
+    note.setAttribute('role', 'alert');
+    note.textContent = 'This page could not load its own text, so it is not showing the form. Reload it. ' +
+      'الصفحة مش قادرة تحمّل نصوصها، فمش هتعرض الاستمارة. اعمل تحديث.';
+    var panel = $('acc-in');
+    if (panel && panel.parentNode) panel.parentNode.insertBefore(note, panel);
+    else document.body.insertBefore(note, document.body.firstChild);
+    /* Both panels go: the note above them is the whole page. */
+    if ($('acc-in')) $('acc-in').hidden = true;
+    if ($('acc-up')) $('acc-up').hidden = true;
+  }
 
   function showTab(name) {
     var isIn = name === 'in';

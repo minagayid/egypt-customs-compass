@@ -13,6 +13,18 @@
   var go = document.getElementById('og-go');
   var S = {};
   try { S = JSON.parse(document.getElementById('og-i18n').textContent); } catch (e) { S = {}; }
+  /* No copy, no form: the words below are the only ones this site writes outside a copy table,
+   * because a page that cannot read its copy table has none to read. */
+  if (!S.err) {
+    var note = document.createElement('p');
+    note.className = 'copy-missing';
+    note.setAttribute('role', 'alert');
+    note.textContent = 'This page could not load its own text, so it is not showing the form. Reload it. ' +
+      'الصفحة مش قادرة تحمّل نصوصها، فمش هتعرض الاستمارة. اعمل تحديث.';
+    form.parentNode.insertBefore(note, form);
+    form.hidden = true;
+    return;
+  }
 
   function text(id, value) {
     var el = document.getElementById(id);
