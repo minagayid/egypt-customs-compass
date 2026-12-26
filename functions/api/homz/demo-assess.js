@@ -178,7 +178,7 @@ export async function onRequestPost({ request, env }) {
          the level are the shape of the answer, not the case, so they can be named. */
       if (!shaped) {
         const keys = data && typeof data === 'object' ? Object.keys(data).slice(0, 12).join(',') : typeof data;
-        throw new ModelError('bad_json', 'the answer did not carry the fields asked for: keys ' + keys + ', severity_class ' + JSON.stringify(data && data.severity_class).slice(0, 40), provider);
+        throw new ModelError('bad_json', 'the answer did not carry the fields asked for: keys ' + keys + ', severity_class ' + String(JSON.stringify(data && data.severity_class)).slice(0, 40), provider);
       }
       reading = { shaped, provider, model, repaired: Boolean(repaired) };
     } catch (error) {
