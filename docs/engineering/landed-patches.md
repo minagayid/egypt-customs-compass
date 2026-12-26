@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 8d716fb | homz-174 | 1969c01b98ea | homz-174-emergency-header.patch | The emergency banner says what it is, not what to do |
 | 692bd27 | genopedia-request-limit | 4ac3614c223e | genopedia-request-limit-declared-on-9792b102-...-b3a88347.patch | The page states its 20-second request limit before anyone waits on it, in eight languages |
 | 4fcf64b | procad-clear-and-hash | 83578a078433 | procad-clear-and-no-hash-no-report.patch | Clear clears the tooth, and a report without both hashes is refused |
 | f3ed368 | anatomy-meta-counts | f3d4345d0260 | anatomy-meta-counts-from-library.patch | The anatomy description counts come from the library, like the headline already did |
