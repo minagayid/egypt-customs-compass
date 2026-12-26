@@ -1,0 +1,23 @@
+{
+  "agreements": "What the coverage file says",
+  "coverage_none": "This line prints one rate and no agreement row, so there is no preference to show for any origin.",
+  "err": "The origin could not be checked. Nothing was compared.",
+  "eyebrow": "Customs Compass",
+  "go": "Check the origin",
+  "goods": "The goods, as a code or in words",
+  "goods_ph": "8504.40.90, or the goods in words",
+  "h1": "Check an origin",
+  "lede": "Give the goods, where they are going and where they are made. This page reads the destination’s published line and says whether a preferential rate applies to that origin, and what the preference still needs.",
+  "line_read": "The published line",
+  "market": "Destination",
+  "not_a": "It reads the published rate and the origin the line prints. It is not an origin ruling and it does not certify where the goods were made.",
+  "origin": "Origin",
+  "origin_ph": "EG, or Egypt",
+  "rates": "The duty rates this line prints",
+  "read_on": "Rate read on",
+  "verdict_cannot": "Could not be settled",
+  "verdict_does_not": "A preferential rate does not apply to this origin",
+  "verdict_none": "This line prints no preferential rate",
+  "verdict_qualifies": "A preferential rate applies to this origin",
+  "working": "Reading the destination’s published line…"
+}

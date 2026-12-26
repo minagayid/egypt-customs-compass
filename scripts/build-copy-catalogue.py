@@ -11,6 +11,7 @@ whose refusals matter most.
 Writes atlas-copy/account/<locale>.json. Run it after editing scripts/account_pages.py; the checker
 in tests/atlas-copy-catalogue.test.mjs fails if the two disagree.
 """
+import ast
 import importlib.util
 import json
 import pathlib
@@ -26,6 +27,23 @@ def load_account_pages():
     return module
 
 
+def tables_in_build(names):
+    """The copy tables written in build-atlas-pages.py, read without running the build.
+
+    The build executes at import, so the tables are taken from the source: parse it, find the
+    assignment, and evaluate that one expression. dict(...) is the only call in them.
+    """
+    source = (ROOT / 'scripts' / 'build-atlas-pages.py').read_text(encoding='utf-8')
+    found = {}
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', None) in names:
+            found[node.targets[0].id] = eval(ast.get_source_segment(source, node.value), {'dict': dict})
+    missing = [name for name in names if name not in found]
+    if missing:
+        raise SystemExit('these copy tables are not in the build: ' + ', '.join(missing))
+    return found
+
+
 def account_langs():
     """The locales the build generates account pages for, read from the build itself."""
     text = (ROOT / 'scripts' / 'build-atlas-pages.py').read_text(encoding='utf-8')
@@ -33,6 +51,18 @@ def account_langs():
     if not match:
         raise SystemExit('ACCOUNT_LANGS is not declared in scripts/build-atlas-pages.py')
     return [part.strip().strip("'\"") for part in match.group(1).split(',') if part.strip()]
+
+
+def write_surface(out, name, tables, langs):
+    directory = out.parent / name
+    directory.mkdir(parents=True, exist_ok=True)
+    for lang in langs:
+        table = tables.get(lang)
+        if not table:
+            raise SystemExit(name + ': no copy table for ' + lang)
+        (directory / (lang + '.json')).write_text(
+            json.dumps(table, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    print('wrote', len(langs), 'catalogues to', directory.relative_to(ROOT), 'for', ', '.join(langs))
 
 
 def main():
@@ -70,6 +100,13 @@ def main():
             pages['atlas-pages/' + path.name] = len(hits)
     (out / 'pages.json').write_text(json.dumps(pages, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print('page scripts with English fallbacks:', sum(pages.values()), 'across', len(pages))
+
+    # The two customs screens pass their strings as a JSON blob from a table in the build. Same
+    # catalogue, same check: the page asks for a key, the catalogue has to carry it in every locale
+    # the page is served in - English and Arabic, like the account page.
+    build_tables = tables_in_build({'CHECK_COPY', 'ORIGIN_COPY'})
+    write_surface(out, 'customs-check', build_tables['CHECK_COPY'], langs)
+    write_surface(out, 'customs-origin', build_tables['ORIGIN_COPY'], langs)
     print('wrote', len(langs), 'catalogues to', out.relative_to(ROOT), 'for', ', '.join(langs))
     print('account.js fallbacks:', counts['english'], 'English,', counts['null_guards'], 'null guards')
 
