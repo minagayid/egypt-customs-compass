@@ -219,6 +219,17 @@
     status.dataset.bad = bad ? '1' : '';
   };
 
+  /* The notice that says nothing was kept is this page's own sentence, in this page's own
+     language. It used to be whatever the server sent, and on the Arabic page it arrived in
+     English: the one paragraph a visitor has to be able to read, in the wrong language, on the
+     page whose whole point is that nothing was stored. The Arabic says every clause the English
+     does - nothing stored, no case id, cannot be opened again, cannot be reviewed, cannot be
+     deleted, because there is nothing to delete - rather than a shorter version of it. */
+  const DEMO_NOTICE = {
+    en: 'Demonstration: this case was prepared and shown, and nothing was stored. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.',
+    ar: 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومفيش حاجة اتخزنت. مفيش رقم حالة، يعني مش ممكن تتفتح تاني، ولا دكتور يراجعها، ولا تتشال، لأن مفيش حاجة أصلًا تتشال.',
+  };
+
   /* ---------------------------------------------------------- the reference cards */
   // The same two cards the case page shows, on the page a person actually lands on. They live in
   // homzdoctor/topic-cards.mjs because this page and the case page both show them, and a feature
@@ -327,7 +338,13 @@
         });
       out.hidden = false;
       if (note) note.hidden = true;
-      say(data.notice || (ar ? 'الحالة جاهزة تحت.' : 'The case is below.'));
+      /* A case the server did not store is the demonstration this page is: say so in the page's
+         language rather than printing the server's sentence as it arrived. A case that was
+         stored keeps whatever the server says about it. */
+      const stored = Boolean(data.id && data.token);
+      say(stored
+        ? (data.notice || (ar ? 'الحالة جاهزة تحت.' : 'The case is below.'))
+        : DEMO_NOTICE[ar ? 'ar' : 'en']);
       out.scrollIntoView({ block: 'start', behavior: 'smooth' });
 
     } catch (error) {
