@@ -732,6 +732,14 @@ export async function sessionFor(env, request, tenant) {
    * while its row names another lets one account's action reach another account's session. A
    * session written by issueSession always agrees with itself; anything else is refused. */
   if (String(row.user_id) !== String(claims.sub)) return null;
+  /* And the row must name this site. One account spans all six by design, so the person on the
+   * wrong tenant is not a stranger - which is exactly why the session must not resolve across
+   * tenants: the row is the record of where the session was minted, and a request for one site
+   * answered by another site's session is a session that authenticates something it was never
+   * issued for. The role is read from the database for the requested site, so this is not a
+   * privilege leak today; it is the authentication that must not happen, and it is one comparison
+   * away from being the other thing if a route ever trusts the session's tenant. */
+  if (String(row.tenant) !== String(tenant)) return null;
   if (row.revoked_at) return null;
   if (Date.parse(row.expires_at || '') <= Date.now()) return null;
   const created = Date.parse(row.created_at || '') || 0;
