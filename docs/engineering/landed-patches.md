@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 6d471fa | dentaloop | 2dbf4152 | dentaloop-review-fix-4bbe338f.patch | DentaLoop: reconcile synthetic scan parsing and stored-byte receipts |
 | 7b3be78 | auth-lane | 813ca477 | atlas-d1-auth-tenant-identity-f6b123cf.patch | A session answers only on the site it was minted for |
 | 66ec11c | auth-lane | efddf067 | atlas-d1-auth-row-identity-ca926e55.patch | A session row that names one person and a cookie that names another is refused |
 | cdc560a | auth-lane | ff55911d | atlas-d1-auth-identity-tombstone-audit-af5c0917.patch | A session answers as the person its record names, and a revocation outlives its key |
