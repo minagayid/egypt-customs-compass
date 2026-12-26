@@ -99,6 +99,7 @@ COPY = {
     'connect_retry': 'Google closed before the connect finished. Press the button once more and this page will come back to you.',
     'err_password': 'Use at least {n} characters for the password.',
     'err_email': 'Enter an email address.',
+    'licence_required': 'Enter the licence number before you submit.',
     'no_accounts': 'No accounts have been created on this site yet. Accounts are opened by the site owner: ask the person who sent you this link.',
     'working': 'Working...',
     'reset_h': 'Set a new password',
@@ -193,6 +194,7 @@ COPY = {
     'connect_retry': 'نافذة جوجل اتقفلت قبل ما الربط يكمل. دوس على الزرار تاني، والصفحة هترجعلك.',
     'err_password': 'الباسورد {n} حروف على الأقل.',
     'err_email': 'اكتب إيميل.',
+    'licence_required': 'اكتب رقم الترخيص قبل ما تبعت.',
     'no_accounts': 'مفيش حسابات على الموقع ده لسه. الحسابات بيفتحها صاحب الموقع: اسأل اللي بعتلك اللينك ده.',
     'working': 'بيشتغل...',
     'reset_h': 'اعمل باسورد جديد',
@@ -294,7 +296,7 @@ def account_body(lang, key, name, path):
     conf = escape(json.dumps({
         'tenant': key, 'lang': code, 'back': back,
         'pass_min': minimum,
-        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'role_h', 'role_go', 'role_done', 'role_note', 'role_pick', 'role_none', 'role_unsaved', 'role_set', 'unverified_note', 'del_open', 'del_h', 'del_what', 'del_word', 'del_pass', 'del_email', 'del_go', 'del_cancel', 'del_done', 'not_member',
+        'strings': dict({k: c[k] for k in ('err_generic', 'err_email', 'no_accounts', 'working', 'reset_done', 'in_go', 'signed_in', 'out_go', 'unavailable', 'connect_yes', 'connect_no', 'connect_ask', 'connect_done', 'google_retry', 'google_failed', 'connect_retry', 'up_invited', 'role_h', 'role_go', 'role_done', 'role_note', 'role_pick', 'role_none', 'role_unsaved', 'role_set', 'unverified_note', 'up_licence', 'licence_required', 'in_recovery', 'del_open', 'del_h', 'del_what', 'del_word', 'del_pass', 'del_email', 'del_go', 'del_cancel', 'del_done', 'not_member',
                        'signed_out', 'google_btn', 'google_connect_btn')}, err_password=c['err_password'].format(n=digits)),
         'roles': [{'value': value, 'label': c[label]} for value, label in ROLE_CHOICES.get(key, []) if value != 'reviewer'],
     }, ensure_ascii=False), quote=True)
