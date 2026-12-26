@@ -42,3 +42,22 @@ test('an answer with no level is still refused, not repaired into one', () => {
 test('text that is not JSON at all is still null', () => {
   assert.equal(extractJson('I cannot help with that.'), null);
 });
+
+/* The marker is a control token from the base model's training. Wherever it lands in a field it
+   would be printed - in a summary, a condition name, a test name or the echo - as a fragment of the
+   model's plumbing in the middle of a medical answer. The JSON repair handles one path; this is the
+   last point every displayed string passes through, so it is stripped there too. */
+test('a control token inside a displayed field never reaches the page', async () => {
+  const { shapeInitial } = await import('../functions/api/homz/assess.js');
+  const shaped = shapeInitial({
+    echo: 'زوري بيوجعني assistant_REFLECTION_REMOVED_',
+    severity_class: 'routine',
+    summary: 'ملخص assistant_REFLECTION_REMOVED_{',
+    differential: [{ condition: 'التهاب الحلق<|endoftext|>', why: 'ألم', dangerous: false }],
+    tests: [{ test: 'مسحة الحلق', kind: 'lab', excludes: [], why: 'يفرق' }],
+  });
+  const shown = JSON.stringify(shaped);
+  assert.doesNotMatch(shown, /REFLECTION_REMOVED/);
+  assert.doesNotMatch(shown, /endoftext/);
+  assert.equal(shaped.echo, 'زوري بيوجعني');
+});

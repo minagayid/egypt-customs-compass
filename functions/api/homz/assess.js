@@ -163,7 +163,18 @@ export function otcWithheldNote(arabic) {
     : 'The model suggested a medicine to take without a prescription, and this tool cannot verify that it is sold over the counter, so it was withheld and neither its name nor a dose was written. A clinician needs to review this case.';
 }
 
-const clean = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
+/* A control token from the base model's own training leaked into its answers on 26 December:
+   "assistant_REFLECTION_REMOVED_" appeared inside the JSON, and wherever it lands in a field it
+   would be printed - in a summary, a condition name, a test name or the echo - as a fragment of the
+   model's plumbing in the middle of a medical answer. Stripping it in the parse path is not enough,
+   because a clean parse can still carry it inside a string. It comes out here, at the last point
+   every displayed string passes through. */
+const CONTROL_TOKENS = /_?assistant_REFLECTION_REMOVED_?|<\|?[a-z_]+\|?>|\[\[?INST\]?\]/gi;
+const clean = (value, max) => String(value == null ? '' : value)
+  .replace(CONTROL_TOKENS, ' ')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .slice(0, max);
 
 /**
  * Which case this request may read, and nothing else.

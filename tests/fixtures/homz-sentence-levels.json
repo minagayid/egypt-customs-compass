@@ -1,5 +1,5 @@
 {
- "count": 2125,
+ "count": 2126,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -265,6 +265,7 @@
   "a confident repair should keep the value": "routine",
   "a conjunction glued to the front of the phrase does not lose it": "routine",
   "a contrast ends the negation": "routine",
+  "a control token inside a displayed field never reaches the page": "routine",
   "a cookie naming a session that is not there is refused": "routine",
   "a copy of the cookie taken before the logout still worked": "routine",
   "a coughing fit is not a seizure": "emergency",

@@ -27,8 +27,13 @@ const MAX_TURN_CHARS = 24000;
    model had already paid for it. A whole-file answer is what this cap is for. */
 const MAX_REPLY_CHARS = 24000;
 
+/* The base model leaked a control token from its own training into an answer on 26 December
+   ("assistant_REFLECTION_REMOVED_"). Wherever it lands in a field it would be printed as a fragment
+   of the model's plumbing in the middle of a reply, so it comes out here, at the point every
+   displayed string passes through - not only in the JSON repair, which handles a different failure. */
+const CONTROL_TOKENS = /_?assistant_REFLECTION_REMOVED_?|<\|?[a-z_]+\|?>|\[\[?INST\]?\]/gi;
 const clean = (x, max) => (typeof x === 'string'
-  ? x.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  ? x.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(CONTROL_TOKENS, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
 /* A spent free allowance is not something the person reading the page did wrong,
    and an error box for it is a lie about what happened: the page still works. Both
