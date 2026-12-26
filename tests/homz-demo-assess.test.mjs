@@ -350,3 +350,24 @@ test('preserve prior rule screen fixtures after removing arbitrary text from the
  const {screen}=await import('../functions/api/homz/redflags.mjs');
  for(const story of ['headache for two days','التهاب في الزور وسخونية من تلات أيام'])assert.equal(screen(story).level,'routine');
 });
+
+test('the vague complaint is a fixture in both languages, and the others are untouched', async () => {
+  // The inverse probe: a complaint that names nothing clinical has to be runnable through the
+  // approved demo path, so it is a fixture rather than a key and a hand call. No expected reading
+  // is recorded for it on purpose - the expectation is what the first live run shows.
+  const { env } = envWith();
+  for (const [fixtureId, expected] of [['vague-ar', 'مش حاسس بنفسي كويس'], ['vague-en', "I don't feel well"]]) {
+    const calls = [];
+    const restore = stubFetchWith(answer, calls);
+    try {
+      const body = await (await onRequestPost({ request: request({ fixtureId, lang: fixtureId === 'vague-ar' ? 'ar' : 'en' }), env })).json();
+      assert.ok(body.fixture.intake.story.includes(expected), 'the fixture story is ' + body.fixture.intake.story);
+      assert.equal(calls.length >= 1, true, 'the fixture never reached the model lane');
+    } finally { restore(); }
+  }
+  const restore = stubFetchWith(answer, []);
+  try {
+    const body = await (await onRequestPost({ request: request({ fixtureId: 'throat' }), env: envWith().env })).json();
+    assert.equal(body.fixture.intake.story, 'FICTIONAL: sore throat and fever for two days');
+  } finally { restore(); }
+});

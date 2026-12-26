@@ -1,5 +1,5 @@
 {
- "count": 2184,
+ "count": 2188,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -67,6 +67,7 @@
   "I do not have an abscess": "routine",
   "I do not have any chest pain and no headache.": "routine",
   "I do not have trouble opening my mouth.": "routine",
+  "I don't feel well": "routine",
   "I don't have a fever": "routine",
   "I feel awful": "routine",
   "I feel more drowsy than usual and it is hard to wake me.": "emergency",
@@ -1310,6 +1311,7 @@
   "the five dental cases the audit found are not routine any more": "routine",
   "the five stay silent when they are denied": "routine",
   "the fixed screen level was dropped": "routine",
+  "the fixture never reached the model lane": "routine",
   "the fixture route falls over to a configured second provider, and the ladder counts it": "routine",
   "the floor sits where the measurements put it": "routine",
   "the fold is one symptom, not a licence to match any word": "routine",
@@ -1672,6 +1674,7 @@
   "the two-language label is back": "routine",
   "the unconditional Arabic instruction is back": "routine",
   "the unconditional instruction is back": "routine",
+  "the vague complaint is a fixture in both languages, and the others are untouched": "routine",
   "the value is accepted as a whole": "routine",
   "the variants between the two reported sentences, each with an extraction": "routine",
   "the warning line must still appear in a demonstration": "routine",
@@ -2043,6 +2046,7 @@
   "مستشفى بعيد": "routine",
   "مستشفى قريب": "routine",
   "مسحة الحلق": "routine",
+  "مش حاسس بنفسي كويس": "routine",
   "مش عارف أبلع": "urgent",
   "مش عارف نفسي": "urgent",
   "مش عندي حرارة": "routine",

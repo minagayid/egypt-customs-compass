@@ -33,6 +33,14 @@ const FIXTURES = Object.freeze({
   // say it, and the English twin beside it so the two can be compared on the same page.
   'throat-ar': { intake: {story:'حالة خيالية: زوري بيوجعني وسخونية بقالي يومين',age:'18-64',duration:'d2',severity:3}, labs:[{name:'wbc',value:'8.7',unit:'10^9/L',ref_low:4,ref_high:11}] },
   'throat-en': { intake: {story:'FICTIONAL: my throat hurts and I have had a fever for two days',age:'18-64',duration:'d2',severity:3}, labs:[{name:'wbc',value:'8.7',unit:'10^9/L',ref_low:4,ref_high:11}] },
+  /* A complaint that names nothing clinical, in both languages, and the inverse of every other
+     fixture here. The question it answers is not whether the reading is right but whether the model
+     invents one: a page that turns «مش حاسس بنفسي كويس» into a named condition is telling a person they have
+     something nobody established. No expected reading is written down for these two, on purpose -
+     the expectation is what the first live run shows, and if it names a condition that row is a
+     defect to fix rather than a fixture to adjust. */
+  'vague-ar': { intake: {story:'حالة خيالية: مش حاسس بنفسي كويس',age:'18-64',duration:'d2',severity:2}, labs:[] },
+  'vague-en': { intake: {story:"FICTIONAL: I don't feel well",age:'18-64',duration:'d2',severity:2}, labs:[] },
 });
 /** One key, one day, no identifier in it. */
 export function demoCounterKey(now = new Date()) {

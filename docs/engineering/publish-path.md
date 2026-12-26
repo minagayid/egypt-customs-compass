@@ -134,3 +134,23 @@ recovery path asserts exactly one POST, to the deployment that was named.
 The backwards guard stays a refusal. When a run's commit is not ahead of what the site serves it
 fails before deploying and prints both commits and which is newer, so the next person does not
 have to work out what happened from a run log.
+
+## Before every push, not in CI: the sentence corpus
+
+`tests/fixtures/homz-sentence-levels.json` records the level every sentence in the test suite is
+expected to produce, and the check refuses any sentence it has never seen. That is the right
+behaviour in the wrong place: it stopped two pushes at the test step on 26 December (e761c94 and
+f90cc1a), each time costing a failed run and a re-push for something a local command settles in a
+second.
+
+It belongs in the local pre-push run, beside eslint over `atlas-pages`, `check-route-languages`
+against a built bundle, and `check-function-bodies`:
+
+    node --test tests/homz-sentence-corpus.test.mjs
+
+A failure there means a new sentence needs sanctioning, and sanctioning is a deliberate act:
+
+    HOMZ_CORPUS_UPDATE=1 node --test tests/homz-sentence-corpus.test.mjs
+
+then read the diff of the snapshot before committing it. The assertion itself is not weakened: the
+snapshot still refuses anything nobody has looked at.
