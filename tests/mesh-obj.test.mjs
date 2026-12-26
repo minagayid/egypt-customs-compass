@@ -56,11 +56,11 @@ test('lenient: negative indices count back from the end, as the format says', ()
 });
 
 test('lenient: a bad vertex and a face naming an undeclared vertex are dropped, the rest survives', () => {
-  /* The third vertex line is dropped, so the file has three points; the face that names a
-   * fourth is then out of range and goes, while the face naming the three that remain stays. */
-  const m = readOBJ('v 0 0 0\nv 1 0 0\nv NaN 0 0\nv 0 1 0\nf 1 2 3\nf 1 2 9\n', {strict: false});
+  /* The declared third vertex is invalid, but the fourth retains its declared index. */
+  const m = readOBJ('v 0 0 0\nv 1 0 0\nv NaN 0 0\nv 0 1 0\nf 1 2 4\nf 1 2 9\n', {strict: false});
   assert.equal(m.points.length, 3);
   assert.deepEqual(m.faces, [[0, 1, 2]]);
+  assert.deepEqual(m.discarded, {vertices:1, faces:1});
 });
 
 test('lenient: CRLF files and face tokens with texture and normal fields read the same', () => {

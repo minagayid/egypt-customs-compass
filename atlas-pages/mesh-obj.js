@@ -6,7 +6,7 @@
  * fault in the asset and must be refused by name. ProCAD opens a file the visitor has,
  * and a real crown export often carries quads, stray indices or a line the writer got
  * wrong; refusing the whole file there loses a mesh the person can still read, so that
- * path keeps what parses and drops what does not.
+ * path can parse valid polygons and reports discarded geometry explicitly.
  *
  * Those two policies used to live in two files, as two parsers, so a fix to OBJ reading
  * had to be made twice - and the second time is the one that gets forgotten. The policy
@@ -14,7 +14,7 @@
  *
  *   readOBJ(text, {strict: true})   refuses anything that is not a clean triangle mesh,
  *                                   with the message the gallery has always used
- *   readOBJ(text, {strict: false})  keeps every vertex and triangle it can read
+ *   readOBJ(text, {strict: false})  preserves declaration indices and reports discarded geometry
  *
  * Both return {points, faces}; the strict path also returns the file's own bounds, which
  * it has to compute anyway to prove the mesh has an extent.
@@ -52,25 +52,41 @@ function strict(raw) {
   return {points, faces, lo, hi};
 }
 
-/* The visitor's own file: keep what reads, drop what does not, refuse nothing. A vertex
- * with a non-number in it is not a vertex, and a face that names a vertex the file never
- * declared is not a face; both are dropped rather than taken as a reason to lose the mesh.
- * Polygons are fanned from their first corner, and negative indices count back from the
- * end of the vertex list, as the format says they do. */
+/* A malformed vertex occupies an OBJ declaration index even when the preview cannot
+ * use it. Never silently renumber later faces or salvage half a polygon. A caller
+ * performing measurements must reject a file when discarded geometry is reported. */
 function lenient(raw) {
-  const points = [], faces = [];
-  raw.split(/\n/).forEach(line => {
-    const s = line.trim();
-    if (s.slice(0, 2) === 'v ') {
-      const p = s.slice(2).trim().split(/\s+/).map(Number);
-      if (p.length >= 3 && p.every(n => isFinite(n))) points.push([p[0], p[1], p[2]]);
-    } else if (s.slice(0, 2) === 'f ') {
-      const idx = s.slice(2).trim().split(/\s+/).map(tok => {
-        const n = Number(tok.split('/')[0]);
-        return n < 0 ? points.length + n : n - 1;
-      }).filter(i => i >= 0 && i < points.length);
+  if (raw.length > LIMITS.source) throw Error('Mesh exceeds viewer limit');
+  const points = [], faces = [], vertexMap = [];
+  const discarded = {vertices: 0, faces: 0};
+  const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+  for (const line of raw.split(/\r?\n/)) {
+    const [kind, ...args] = line.split('#', 1)[0].trim().split(/\s+/);
+    if (kind === 'v') {
+      if (vertexMap.length >= LIMITS.vertices) throw Error('Mesh exceeds viewer limit');
+      const coords = args.slice(0, 3);
+      const p = coords.map(Number);
+      if (p.length !== 3 || !coords.every(x => decimal.test(x)) ||
+          !p.every(n => Number.isFinite(n) && Math.abs(n) <= 1e6)) {
+        vertexMap.push(-1); discarded.vertices++;
+      } else {
+        vertexMap.push(points.length); points.push(p);
+      }
+    } else if (kind === 'f') {
+      const idx = args.map(tok => {
+        const head = tok.split('/')[0];
+        if (!/^[+-]?\d+$/.test(head)) return -1;
+        const n = Number(head);
+        if (!Number.isSafeInteger(n) || n === 0) return -1;
+        const declared = n < 0 ? vertexMap.length + n : n - 1;
+        return vertexMap[declared] ?? -1;
+      });
+      if (idx.length < 3 || idx.some(i => i < 0) || new Set(idx).size !== idx.length) {
+        discarded.faces++; continue;
+      }
+      if (faces.length + idx.length - 2 > LIMITS.faces) throw Error('Mesh exceeds viewer limit');
       for (let i = 1; i + 1 < idx.length; i++) faces.push([idx[0], idx[i], idx[i + 1]]);
     }
-  });
-  return {points, faces};
+  }
+  return discarded.vertices || discarded.faces ? {points, faces, discarded} : {points, faces};
 }

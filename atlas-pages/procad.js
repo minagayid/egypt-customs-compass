@@ -234,6 +234,7 @@ function integrityOf(tr) {
    out of. Everything is computed in the page from the triangles themselves;
    STL has no unit metadata; this inspector treats file units as millimetres. */
 import {readOBJ} from './mesh-obj.js';
+import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
 
 (function () {
   /* In node there is no page: the geometry above is the part the tests drive. */
@@ -398,8 +399,9 @@ import {readOBJ} from './mesh-obj.js';
   }
 
   var mm = function (v) { return n1(v) + (unitKnown ? ' mm' : ''); };
-  var sliceFrac = 0.5, sliceOn = true, lastSlice = null;
+  var sliceFrac = 0.5, sliceOn = true, lastSlice = null, exportEpoch = 0;
   function paintSlice() {
+    exportEpoch++; lastSlice = null;
     if (!state.height) { put('pc-slice-area', '–'); put('pc-slice-perim', '–'); put('pc-slice-h', '–'); return; }
     var hmm = state.height * sliceFrac;
     var res = sliceAt(state.minY + hmm);
@@ -426,7 +428,10 @@ import {readOBJ} from './mesh-obj.js';
     }
     drawSection();
     var exact = document.getElementById('pc-slice-mm');
-    if (exact && document.activeElement !== exact) exact.value = hmm.toFixed(1);
+    if (exact) {
+      exact.min=String(state.height*0.001);exact.max=String(state.height*0.999);
+      if (document.activeElement !== exact) exact.value=String(Number(hmm.toPrecision(8)));
+    }
   }
 
   function apply(v, tr, name, margin) {
@@ -630,10 +635,19 @@ import {readOBJ} from './mesh-obj.js';
   if (z) z.addEventListener('input', function () { zoom = Number(z.value) / 100; draw(); });
   var exactMm = document.getElementById('pc-slice-mm');
   if (exactMm) {
+    var heightLabel={en:'Height in model units',ar:'الارتفاع بوحدات النموذج',es:'Altura en unidades del modelo',de:'Höhe in Modelleinheiten',fr:'Hauteur en unités du modèle',ru:'Высота в единицах модели',hi:'मॉडल इकाइयों में ऊँचाई','zh-hans':'以模型单位表示的高度'};
+    if(!unitKnown){
+      var label=document.querySelector('label[for="pc-slice-mm"]');
+      if(label)label.textContent=heightLabel[LANG]||heightLabel.en;
+      exactMm.setAttribute('aria-label',heightLabel[LANG]||heightLabel.en);
+      exactMm.setAttribute('step','any');
+    }
+    exactMm.addEventListener('blur', function(){if(state.height)exactMm.value=String(Number((state.height*sliceFrac).toPrecision(8)));});
     exactMm.addEventListener('input', function () {
+      if (!exactMm.value.trim()) return;
       var mm = Number(exactMm.value);
       if (!isFinite(mm) || !state.height) return;
-      mm = Math.min(state.height, Math.max(0.1, mm));
+      mm = Math.min(state.height*0.999, Math.max(state.height*0.001, mm));
       sliceFrac = Math.min(0.999, Math.max(0.001, mm / state.height));
       sliceOn = true;
       var sl = document.getElementById('pc-slice');
@@ -668,9 +682,10 @@ import {readOBJ} from './mesh-obj.js';
   });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && sp) sp.hidden = true;
 
-  /* ---- the cut leaves as a 1:1 SVG, in millimetres, for whoever needs the outline ---- */
+  /* ---- the outline leaves as SVG in model units unless a physical scale is known ---- */
   function sectionSvg(res) {
-    if (!res || !res.loops.length) return '';
+    if (!res || !res.loops.length || res.unresolved || !state.integrity || !state.integrity.valid) return '';
+    function xml(value) { return String(value).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;',"\"":'&quot;',"'":'&apos;'}[c];}); }
     var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
     res.loops.forEach(function (lp) {
       lp.forEach(function (p) {
@@ -685,8 +700,8 @@ import {readOBJ} from './mesh-obj.js';
     var vb = (minX - pad).toFixed(4) + ' ' + (-maxZ - pad).toFixed(4) + ' ' + w.toFixed(4) + ' ' + h.toFixed(4);
     return '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(3) + (unitKnown ? 'mm' : '') + '" height="' + h.toFixed(3) + (unitKnown ? 'mm' : '') + '" viewBox="' + vb + '">\n' +
-      '<title>' + L('svg_title', 'ProCAD section') + ' ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name) + '</title>\n' +
-      '<desc>' + L('svg_desc', 'Outline of the cut, 1 mm = 1 unit, seen from above.') + '</desc>\n' +
+      '<title>' + xml(L('svg_title', 'ProCAD section') + ' ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name)) + '</title>\n' +
+      '<desc>' + xml(unitKnown ? L('svg_desc', 'Outline of the cut, 1 mm = 1 unit, seen from above.') : L('unit_note','Model units, not millimetres; this model carries no absolute size.')) + '</desc>\n' +
       '<path d="' + d + '" fill="none" stroke="#0f6b52" stroke-width="0.1"/>\n' +
       '</svg>\n';
   }
@@ -822,13 +837,14 @@ import {readOBJ} from './mesh-obj.js';
       slice: L('slice_label', 'Slice'), sliceArea: L('slice_area', 'Area at the slice'),
       slicePerim: L('slice_perim', 'Perimeter at the slice'), sliceWD: L('slice_wd', 'Width × depth at the slice')
     };
-    import('/lib/procad/measure-export.mjs').then(function (mod) {
-      var csv = mod.toCsv(mod.buildRows({
+    var epoch = exportEpoch;
+    var filename = (state.name === 'example' ? 'atlas-procad-example' : state.name.replace(/\.[^.]+$/, '')) + '-measurements.csv';
+    var snapshot = {
         mesh: state.name === 'example' ? L('example_name', 'example crown mesh') : state.name,
         when: new Date().toISOString().slice(0, 10),
         unitKnown: unitKnown,
         unitNote: L('export_unit_note', 'unit not stated: the file carries no units'),
-        labels: state.labelWords || [L('m1', 'Crown width'), L('m2', 'Crown height'), L('m3', 'Depth')],
+        labels: (state.labelWords || [L('m1', 'Crown width'), L('m2', 'Crown height'), L('m3', 'Depth')]).slice(),
         dims: { w: m.maxX - m.minX, h: m.maxY - m.minY, d: m.maxZ - m.minZ },
         tris: state.tris.length,
         integrity: { valid: !!(integ && integ.valid), words: integ ? meshStateWords(integ) : L('mesh_unchecked', 'not checked') },
@@ -839,24 +855,29 @@ import {readOBJ} from './mesh-obj.js';
         slice: lastSlice && !lastSlice.refused ? { h: lastSlice.h, area: lastSlice.area, perimeter: lastSlice.perimeter, width: lastSlice.width, depth: lastSlice.depth } : null,
         words: words,
         notes: [
-          L('export_units', 'Units: millimetres assumed. An STL carries no units, so a mesh modelled in another unit gives wrong areas and volumes.'),
+          unitKnown ? L('export_units', 'Units: millimetres.') : L('unit_note','Model units, not millimetres; this model carries no absolute size.'),
           L('export_bench', 'Arithmetic benchmark: checked separately on a 20 mm cube and a 10 mm sphere, where the answer is exact. That checks the page, not this file.'),
           L('export_note', 'Measured from the triangles in this file, in this browser. Not a clinical measurement: a dentist’s own software and judgement decide fit.')
         ].concat(lastSlice && lastSlice.refused ? [L('export_slice_withheld', 'The section at the slice was withheld: the contour did not close, so its area and perimeter are not measurements of this mesh.')] : [])
-      }));
+    };
+    import('/lib/procad/measure-export.mjs').then(function (mod) {
+      if (epoch !== exportEpoch) return;
+      var csv = mod.toCsv(mod.buildRows(snapshot));
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = (state.name === 'example' ? 'atlas-procad-example' : state.name.replace(/\.[^.]+$/, '')) + '-measurements.csv';
+      a.download = filename;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
       note(L('exported', 'Measurements downloaded.'), true);
     }).catch(function () {
+      if (epoch !== exportEpoch) return;
       note(L('export_failed', 'The measurements could not be written to a file in this browser.'), false);
     });
   });
 
   window.atlasProCAD = {
+    invalidateExports: function(){exportEpoch++;},
     apply: apply,
     loopNormal: loopNormal,
     draw: draw,
@@ -895,35 +916,9 @@ import {readOBJ} from './mesh-obj.js';
    the L() helper from the measurement module: calling L() here threw, and the throw was
    caught by the loader's try/catch, which reported a good file as unreadable. */
   function scaleWarning() {
-    /* An STL carries no units. A dental part is millimetres: a crown is roughly 6 to 12 mm across,
-       a whole arch under 80 mm. A mesh that comes out at 0.0 mm or at hundreds of mm is almost
-       certainly modelled in metres or in inches, and saying so beside the numbers is more use than
-       leaving a reader to notice the unit sentence further down the page.
-
-       The extents are read from the three fields the page already shows, so the warning is about
-       the same numbers a person is looking at. */
-    var el = document.getElementById('pc-scale-warn');
-    if (!el) return;
-    function num(id) {
-      var t = String((document.getElementById(id) || {}).textContent || '');
-      if (!/[0-9]/.test(t)) return null;          // the field still shows a dash: no mesh yet
-      var v = parseFloat(t.replace(/[^0-9.\-]/g, ''));
-      return isFinite(v) ? Math.abs(v) : null;
-    }
-    var vals = [num('pc-w'), num('pc-h'), num('pc-d')].filter(function (v) { return v !== null; });
-    if (!vals.length) { el.hidden = true; return; }
-    var largest = Math.max.apply(null, vals);
-    var msg = '';
-    /* A field that reads 0.0 is not a missing measurement: it is a mesh whose units are wrong. */
-    if (largest < 0.1) {
-      msg = (t.scale_small || 'This mesh measures {x} mm across, which usually means it is in metres rather than millimetres. The numbers here are in the units the file carries, not millimetres of a tooth.')
-        .replace('{x}', largest < 0.005 ? 'under 0.01' : largest.toFixed(3));
-    } else if (largest > 200) {
-      msg = (t.scale_large || 'This mesh measures {x} mm across, which is larger than any dental part; check whether the file is in another unit.')
-        .replace('{x}', Math.round(largest).toLocaleString('en-US'));
-    }
-    el.textContent = msg;
-    el.hidden = !msg;
+    var el=document.getElementById('pc-scale-warn');
+    // No physical scale accompanies STL/OBJ; don't infer it from displayed numbers.
+    if(el){el.textContent='';el.hidden=true;}
   }
   function dedupe(triples) {
     var map = {}, outV = [], outT = [];
@@ -943,50 +938,60 @@ import {readOBJ} from './mesh-obj.js';
     return { verts: outV, tris: outT };
   }
   function parseSTL(buffer) {
-    var dv = new DataView(buffer);
-    var head = new Uint8Array(buffer, 0, Math.min(84, buffer.byteLength));
-    var asText = '';
-    for (var i = 0; i < head.length; i++) asText += String.fromCharCode(head[i]);
-    if (/^\s*solid/i.test(asText) && buffer.byteLength > 84 && !/facet/i.test(String.fromCharCode.apply(null, new Uint8Array(buffer, 0, Math.min(400, buffer.byteLength))))) {
-      /* fall through to binary below */
+    if (!(buffer instanceof ArrayBuffer) || !buffer.byteLength || buffer.byteLength > MESH_LIMITS.source) throw new Error('Invalid STL size');
+    var dv = new DataView(buffer), triples = [];
+    function number(raw) {
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)) throw new Error('Invalid STL number');
+      var n = Number(raw);
+      if (!Number.isFinite(n) || Math.abs(n) > 1e6) throw new Error('Invalid STL coordinate');
+      return n;
     }
-    var isBinary = true;
-    if (/^\s*solid/i.test(asText)) {
-      var probe = new Uint8Array(buffer, 0, Math.min(400, buffer.byteLength));
-      var txt = '';
-      for (var j = 0; j < probe.length; j++) txt += String.fromCharCode(probe[j]);
-      isBinary = !/facet/i.test(txt);
+    function facet(vertices) {
+      if (triples.length >= MESH_LIMITS.faces) throw new Error('STL triangle limit');
+      if (!vertices.flat().every(n => Number.isFinite(n) && Math.abs(n) <= 1e6)) throw new Error('Invalid STL coordinate');
+      if (new Set(vertices.map(v => v.join(','))).size !== 3) throw new Error('Degenerate STL facet');
+      var a=vertices[0], b=vertices[1], c=vertices[2];
+      var u=b.map((n,i)=>n-a[i]), v=c.map((n,i)=>n-a[i]);
+      var area2=(u[1]*v[2]-u[2]*v[1])**2+(u[2]*v[0]-u[0]*v[2])**2+(u[0]*v[1]-u[1]*v[0])**2;
+      if (!(area2>0) || !Number.isFinite(area2)) throw new Error('Degenerate STL facet');
+      triples.push(vertices);
     }
-    if (isBinary) {
-      var n = dv.getUint32(80, true);
-      if (84 + n * 50 > buffer.byteLength) n = Math.floor((buffer.byteLength - 84) / 50);
-      var trisB = [];
+    var n = buffer.byteLength >= 84 ? dv.getUint32(80, true) : 0;
+    // Binary STL can legally have a header beginning with 'solid'.
+    if (buffer.byteLength >= 84 && 84 + n * 50 === buffer.byteLength) {
+      if (!n || n > MESH_LIMITS.faces) throw new Error('STL triangle limit');
       for (var k = 0; k < n; k++) {
-        var off = 84 + k * 50 + 12;
-        trisB.push([
-          [dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true)],
-          [dv.getFloat32(off + 12, true), dv.getFloat32(off + 16, true), dv.getFloat32(off + 20, true)],
-          [dv.getFloat32(off + 24, true), dv.getFloat32(off + 28, true), dv.getFloat32(off + 32, true)]
-        ]);
+        var base = 84 + k * 50, off = base + 12;
+        if (![0,1,2].every(i => Number.isFinite(dv.getFloat32(base+i*4,true)) && Math.abs(dv.getFloat32(base+i*4,true))<=1e6)) throw new Error('Invalid STL normal');
+        facet([0,1,2].map(i => [0,1,2].map(j => dv.getFloat32(off + i*12 + j*4, true))));
       }
-      return dedupe(trisB);
+    } else {
+      // Refuse incomplete binary payloads; ASCII must obey the full facet grammar.
+      var lines = new TextDecoder('utf-8', {fatal:true}).decode(buffer).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      if (!/^solid(?:\s|$)/i.test(lines[0] || '') || !/^endsolid(?:\s|$)/i.test(lines[lines.length-1] || '')) throw new Error('Invalid STL length or header');
+      if ((lines.length-2)%7 !== 0) throw new Error('Incomplete STL facet');
+      for (var k = 1; k < lines.length-1; k += 7) {
+        var normal = (lines[k] || '').split(/\s+/);
+        if (normal.length !== 5 || normal[0].toLowerCase() !== 'facet' || normal[1].toLowerCase() !== 'normal') throw new Error('Invalid STL facet');
+        normal.slice(2).forEach(number);
+        if (!/^outer\s+loop$/i.test(lines[k+1] || '') || !/^endloop$/i.test(lines[k+5] || '') || !/^endfacet$/i.test(lines[k+6] || '')) throw new Error('Incomplete STL facet');
+        facet([2,3,4].map(i => {
+          var v = (lines[k+i] || '').split(/\s+/);
+          if (v.length !== 4 || v[0].toLowerCase() !== 'vertex') throw new Error('Invalid STL vertex');
+          return v.slice(1).map(number);
+        }));
+      }
     }
-    var text = new TextDecoder('utf-8').decode(buffer);
-    var nums = [], tri = [];
-    text.split(/\n/).forEach(function (line) {
-      var m = line.match(/vertex\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)\s+(-?[\d.eE+]+)/);
-      if (!m) return;
-      tri.push([Number(m[1]), Number(m[2]), Number(m[3])]);
-      if (tri.length === 3) { nums.push(tri); tri = []; }
-    });
-    return dedupe(nums);
+    if (!triples.length) throw new Error('Empty STL');
+    var mesh=dedupe(triples);
+    if (mesh.verts.length > MESH_LIMITS.vertices) throw new Error('STL vertex limit');
+    return mesh;
   }
   function parseOBJ(text) {
-    /* The reader and the policy live in atlas-pages/mesh-obj.js, shared with the anatomy
-     * gallery, so a fix to OBJ reading cannot land on one page and miss the other. The
-     * lenient policy is this page's: a file the visitor has often carries quads or a
-     * stray index, and dropping those beats refusing a mesh they can still read. */
+    /* Permit valid polygon and relative-index exports, but never measure a partial
+     * import as if it were the original file. */
     var mesh = readOBJ(text, {strict: false});
+    if (mesh.discarded) throw new Error('incomplete mesh');
     return { verts: mesh.points, tris: mesh.faces };
   }
 
@@ -996,7 +1001,7 @@ import {readOBJ} from './mesh-obj.js';
      this, pressing Reset while a large STL was still being read let that file land after the
      reset and write its measurements into the panel, downloadable, for a computation the
      person had already cancelled. */
-  var meshGen = 0, pending = null;
+  var meshGen = 0, pending = null, failed = false;
   /* Measurements can only be exported for a mesh the person loaded. The example is
      always on the page, so before this the button was live on a fresh page and gave
      a file of example numbers with nothing on screen saying so. A read in flight
@@ -1005,25 +1010,38 @@ import {readOBJ} from './mesh-obj.js';
     var real = window.atlasProCAD.meshName && window.atlasProCAD.meshName() !== 'example';
     var exp = document.getElementById('pc-export');
     var svg = document.getElementById('pc-svg');
-    if (exp) { if (busy || !real) exp.setAttribute('disabled', ''); else exp.removeAttribute('disabled'); }
+    if (exp) { if (busy || failed || !real) exp.setAttribute('disabled', ''); else exp.removeAttribute('disabled'); }
     var why = document.getElementById('pc-export-why');
-    if (why) why.hidden = Boolean(real);
-    if (svg) { if (busy) svg.setAttribute('disabled', ''); else svg.removeAttribute('disabled'); }
+    if (why) why.hidden = Boolean(real && !failed);
+    if (svg) { if (busy || failed) svg.setAttribute('disabled', ''); else svg.removeAttribute('disabled'); }
   }
   function downloads(on) { syncDownloads(!on); }
   function cancelPending() {
     meshGen++;
+    window.atlasProCAD.invalidateExports();
+    var wasPending = !!pending;
     if (pending) { try { pending.abort(); } catch (e) {} pending = null; }
-    /* whatever mesh is on the page now is the one that was applied, so its own numbers stand */
+    if (wasPending) { failed=true; window.atlasProCAD.example(); input.value=''; }
     downloads(true);
   }
   window.atlasProCAD.cancelPending = cancelPending;
 
+  function failLoad() {
+    failed=true; window.atlasProCAD.invalidateExports(); window.atlasProCAD.example(); input.value='';
+    var sw=document.getElementById('pc-scale-warn'); if(sw){sw.textContent='';sw.hidden=true;}
+    downloads(true); say(t.badfile || 'That file could not be read.',true);
+  }
+
   function load(file) {
     var gen = ++meshGen;
+    failed=false; window.atlasProCAD.invalidateExports();
     /* A read in flight means the inputs are changing, so neither download is offered until
        the page knows which mesh the numbers belong to. */
     downloads(false);
+    if (pending) { try { pending.abort(); } catch (e) {} pending = null; }
+    if (!/\.(obj|stl)$/i.test(file.name) || !file.size || file.size > MESH_LIMITS.source) {
+      failLoad(); return;
+    }
     var reader = new FileReader();
     pending = reader;
     reader.onload = function () {
@@ -1048,21 +1066,13 @@ import {readOBJ} from './mesh-obj.js';
         var adv = document.querySelector('details.adv');
         if (adv) adv.open = true;
       } catch (e) {
-        /* a failed load leaves the previous mesh on screen, so its scale warning must go with
-           the note: a warning about the last file beside an error about this one reads as one
-           problem when there are two */
-        var sw = document.getElementById('pc-scale-warn');
-        if (sw) { sw.textContent = ''; sw.hidden = true; }
-        say(t.badfile || 'That file could not be read.', true);
-        /* the mesh on the page is the previous one and its numbers still describe it */
-        downloads(true);
+        failLoad();
       }
     };
     reader.onerror = function () {
-      if (gen !== meshGen) return;   /* an abort we asked for is not an error to report */
+      if (gen !== meshGen) return;
       pending = null;
-      downloads(true);
-      say(t.badfile || 'That file could not be read.', true);
+      failLoad();
     };
     if (/\.obj$/i.test(file.name)) reader.readAsText(file); else reader.readAsArrayBuffer(file);
   }
@@ -1076,6 +1086,7 @@ import {readOBJ} from './mesh-obj.js';
     /* back to the example means the file that was being read is no longer wanted */
     if (window.atlasProCAD.cancelPending) window.atlasProCAD.cancelPending();
     window.atlasProCAD.example();
+    failed=false;
     syncDownloads(false);
     say(t.example || 'Example mesh restored.');
     input.value = '';
