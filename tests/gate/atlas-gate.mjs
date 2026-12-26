@@ -51,10 +51,18 @@ const SERVED_IN_RULES = [
   { match: (b) => /\/verified-register\/$/.test(b), langs: ['en'], why: 'noindex receipt page, served in English only' },
   { match: (b) => b === '/customs/check/', langs: ['en', 'ar'], why: 'the declaration check is written in English and Arabic and is noindex; es, de, fr, ru, hi and zh-hans answer 404' },
 ];
+// What the build actually serves, filled in by discoverRoutes: base path -> the locales
+// that publish it. A page that exists in two languages cannot carry hreflang for eight,
+// and asking it to would ask for links to 404s, so the expectation comes from the build
+// rather than from a hand-kept list. The rules above stay for routes the sitemap does not
+// list (noindex and utility pages), and for them they win.
+let AVAILABLE = new Map();
 const servedIn = (route) => {
   const b = basePath(route);
   const rule = SERVED_IN_RULES.find((r) => r.match(b));
-  return rule ? rule.langs : LANGS;
+  if (rule) return rule.langs;
+  const seen = AVAILABLE.get(b);
+  return seen && seen.size ? [...seen] : LANGS;
 };
 
 function parseArgs(argv) {
@@ -124,6 +132,12 @@ async function startFixtureServer(dir) {
 async function discoverRoutes() {
   const routes = new Set();
   const listed = new Set();
+  const available = new Map();
+  const note = (p) => {
+    const b = basePath(p);
+    if (!available.has(b)) available.set(b, new Set());
+    available.get(b).add(localeOf(p));
+  };
   try {
     const res = await fetch(`${ORIGIN}/sitemap.xml`);
     if (res.ok) {
@@ -133,14 +147,15 @@ async function discoverRoutes() {
           const u = new URL(m[1].trim());
           let p = u.pathname;
           if (!p.endsWith('/')) p += '/';
-          routes.add(p); listed.add(p);
+          routes.add(p); listed.add(p); note(p);
         } catch { /* not a URL, skip */ }
       }
     }
   } catch (e) {
     console.error(`sitemap not readable: ${e.message}`);
   }
-  for (const lang of LANGS) for (const r of EXTRA_ROUTES) routes.add(`${pref(lang)}${r}`);
+  for (const lang of LANGS) for (const r of EXTRA_ROUTES) { routes.add(`${pref(lang)}${r}`); note(`${pref(lang)}${r}`); }
+  AVAILABLE = available;
   let list = [...routes].sort().map((route) => ({ route, optional: !listed.has(route) }));
   if (ARGS.locales) list = list.filter((r) => ARGS.locales.includes(localeOf(r.route)));
   if (ARGS.only) list = list.filter((r) => r.route.includes(ARGS.only));
