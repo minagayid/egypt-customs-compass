@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| f9e064f | genopedia-vcf-refusal | ab9ef1f26054 | genopedia-vcf-refusal-on-ab9ef1f-...-99f28d10.patch | A VCF is read and counted, not analysed, and the page says so in eight languages |
 | b6dd50a | genopedia-fasta-lines | 6a5c7bab6e42 | genopedia-fasta-line-numbers-on-6a5c7ba-...-16f5e177.patch | A FASTA error names the file's line, not the record's index |
 | 268ee8e | genopedia-export-provenance | 4b5bed9c5ad3 | genopedia-export-provenance-on-4b5bed9-...-bbdf6566.patch | An export says where each fact came from, and when it was read |
 | d70d707 | genopedia-result-ids | 677e3868b965 | genopedia-unique-result-ids-on-677e386-...-55cc5def.patch | Every result list has its own id, and the paged merge lives in one place |
