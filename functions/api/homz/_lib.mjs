@@ -235,6 +235,102 @@ export function clientKey(request) {
 
 /* ---------------------------------------------------------------- storage */
 
+/* A listing is a lookup, not a scan.
+ *
+ * `functions/api/_list-cache.mjs` already holds key names for twenty seconds, which took a listing
+ * from one list per page view to one per window per isolate. That is the right fix for a page that
+ * polls, and it is not the whole of it here: a queue left open still spends a list every twenty
+ * seconds - 4,320 a day against an allowance of 1,000 - and the cache cannot stop an account's own
+ * listing reading every case in the store, because it holds key names and not who filed them.
+ *
+ * So the case listing is an index. `idx:cases` is one KV value holding the cases that exist, written
+ * wherever a case is written and edited where one is deleted. A listing reads that value and fetches
+ * the records it names: no list operation at all, and an account's own listing reads only its own
+ * records. The cache stays, and stays in use: it is what the rebuild below reads key names through
+ * when the index is missing, so the one-time rebuild is a cached listing rather than a fresh scan.
+ *
+ * What the index can be wrong about, said plainly rather than left to be discovered:
+ *  - KV is eventually consistent, so a listing can miss a case written a moment ago in another colo.
+ *    The scan and the cache had the same window.
+ *  - Two writes at the same instant both read the index and both write it back, so one entry can be
+ *    lost. The case itself is untouched and still opens by its link, and the index is rebuilt from
+ *    the store by deleting `idx:cases` - or automatically, by the next write or listing that finds
+ *    no index at all.
+ *  - A stale entry is dropped when its record reads back empty, which is what a case at the end of
+ *    its retention already looked like. A stale index never erases a case.
+ */
+const CASE_INDEX = 'idx:cases';
+/* The same ceiling the scan had, so a listing cannot grow without bound. A store with more cases
+ * than this lists the newest 400, as it did before. */
+const CASE_INDEX_MAX = 400;
+
+function caseEntry(record) {
+  return {
+    id: record.id,
+    created_at: record.created_at || new Date().toISOString(),
+    by_user: record.by_user || null,
+  };
+}
+
+export async function readCaseIndex(env) {
+  const raw = await getKV(env).get(CASE_INDEX);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    return parsed.filter((entry) => entry && typeof entry.id === 'string');
+  } catch {
+    return null;
+  }
+}
+
+async function writeCaseIndex(env, entries) {
+  await getKV(env).put(CASE_INDEX, JSON.stringify(entries.slice(0, CASE_INDEX_MAX)), {
+    expirationTtl: DAY * retentionDays(env),
+  });
+}
+
+/* The index for a store that predates it: key names through the listing cache, one read per case,
+   and the answer is written down so the next listing does not repeat it. */
+export async function rebuildCaseIndex(env) {
+  const kv = getKV(env);
+  const names = await listKeyNames(kv, 'case:');
+  const keys = names.slice(0, CASE_INDEX_MAX).map((name) => name.slice(5));
+  const records = (await Promise.all(keys.map((id) => getCase(env, id)))).filter(Boolean);
+  const entries = records.map(caseEntry).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  await writeCaseIndex(env, entries);
+  return entries;
+}
+
+async function indexedCases(env) {
+  const index = await readCaseIndex(env);
+  return index || rebuildCaseIndex(env);
+}
+
+async function rememberCase(env, record) {
+  try {
+    const entries = await indexedCases(env);
+    const kept = entries.filter((entry) => entry.id !== record.id);
+    kept.unshift(caseEntry(record));
+    kept.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    await writeCaseIndex(env, kept);
+  } catch {
+    /* An index that could not be written is rebuilt by the next listing. Failing the write the
+       person asked for, because the listing's bookkeeping failed, would lose the case. */
+  }
+}
+
+async function forgetCase(env, id) {
+  try {
+    const entries = await readCaseIndex(env);
+    if (!entries) return;
+    const kept = entries.filter((entry) => entry.id !== id);
+    if (kept.length !== entries.length) await writeCaseIndex(env, kept);
+  } catch {
+    /* An entry left behind names a case that reads back empty, and the listing drops it. */
+  }
+}
+
 export async function putCase(env, record) {
   // The one place every case write goes through, whatever route or stale client asked
   // for it. On a demonstration deployment this is where the write stops.
@@ -243,6 +339,8 @@ export async function putCase(env, record) {
   await kv.put('case:' + record.id, JSON.stringify(record), { expirationTtl: DAY * retentionDays(env) });
   /* The listing holds key names for a window; a case filed now must not wait for it to lapse. */
   forget(kv, 'case:');
+  // And the index, written here so a case written by any route is listable without a scan.
+  await rememberCase(env, record);
   return record;
 }
 
@@ -263,18 +361,17 @@ export async function getCase(env, id) {
 export const ownershipOn = (env) => String((env && env.HOMZ_CASE_OWNERSHIP) || '').toLowerCase() === 'on';
 
 export async function listCasesFor(env, userId) {
-  const all = await listCases(env);
-  return all.filter((record) => record && record.by_user && record.by_user === userId);
+  // The index says which cases are this account's, so the account's own listing reads only its own
+  // records. The key-name cache cannot do this: it holds names, not who filed them.
+  const entries = await indexedCases(env);
+  const mine = entries.filter((entry) => entry.by_user && entry.by_user === userId);
+  const records = await Promise.all(mine.map((entry) => getCase(env, entry.id)));
+  return records.filter(Boolean).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
 }
 
 export async function listCases(env) {
-  const kv = getKV(env);
-  /* The key names come from the listing cache: one list per window rather than one per page view,
-     because a listing is a tenth of the deployment's daily allowance. The 400 cap below is this
-     page's own limit, not the store's, and it still applies. */
-  const names = await listKeyNames(kv, 'case:');
-  const keys = names.slice(0, 400).map((name) => name.slice(5));
-  const records = await Promise.all(keys.map((id) => getCase(env, id)));
+  const entries = await indexedCases(env);
+  const records = await Promise.all(entries.map((entry) => getCase(env, entry.id)));
   return records.filter(Boolean).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
 }
 
@@ -307,6 +404,7 @@ export async function deleteCase(env, id) {
   for (const entry of page.keys || []) await kv.delete(entry.name);
   await kv.delete('case:' + key);
   forget(kv, 'case:');
+  await forgetCase(env, key);
 }
 
 /* ---------------------------------------------------------------- sessions */

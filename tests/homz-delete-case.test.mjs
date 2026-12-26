@@ -3,7 +3,7 @@
 // person believes was deleted.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deleteCase, getCase, putCase, putImage, getImage } from '../functions/api/homz/_lib.mjs';
+import { deleteCase, getCase, putCase, putImage, getImage, readCaseIndex } from '../functions/api/homz/_lib.mjs';
 
 function memKV() {
   const map = new Map();
@@ -40,7 +40,9 @@ test('deleting a case removes the record and every photograph', async () => {
   assert.equal(await getCase(env, ONE), null, 'the case record is gone');
   assert.equal(await getImage(env, ONE, 0), null, 'the first photograph is gone');
   assert.equal(await getImage(env, ONE, 1), null, 'the second photograph is gone');
-  assert.deepEqual([...env.HOMZ_KV.map.keys()], [], 'nothing is left in the store');
+  // The shared listing index is the one key that outlives a case; it must not name this one.
+  assert.deepEqual([...env.HOMZ_KV.map.keys()], ['idx:cases'], 'nothing of the case is left in the store');
+  assert.deepEqual(await readCaseIndex(env), [], 'and the index does not name it');
 });
 
 test('deleting a case with no photographs still removes the record', async () => {
@@ -50,7 +52,28 @@ test('deleting a case with no photographs still removes the record', async () =>
   await putCase(env, { id: TWO, created_at: '2026-12-18T00:00:00.000Z', images: [] });
   await deleteCase(env, TWO);
   assert.equal(await getCase(env, TWO), null);
-  assert.deepEqual([...env.HOMZ_KV.map.keys()], []);
+  assert.deepEqual([...env.HOMZ_KV.map.keys()], ['idx:cases'], 'the case is gone');
+  assert.deepEqual(await readCaseIndex(env), [], 'and the index does not name it');
+});
+
+test('the store used to be empty after a delete, and is not any more, on purpose', async () => {
+  /* This file used to assert `deepEqual(keys, [])` after a delete, and that assertion was true.
+     It is not any more, and the reason belongs here rather than only in a commit message: the case
+     listing is an index now (`idx:cases`, one shared KV value written wherever a case is written),
+     because a listing that lists the namespace costs one of 1,000 metered list operations a day and
+     a queue left open spends 4,320. The index is the one key that outlives a case.
+
+     What must stay true, and is asserted above: nothing that names the case survives - not the
+     record, not a photograph, not the index entry. And the photograph listing on delete is
+     deliberately still uncached and unindexed, one list per delete, because a stale copy of it
+     would leave a person's photographs in the store after they deleted the case. That is written
+     down in docs/engineering/homz-kv-budget.md so a later reader does not optimise it to zero. */
+  const env = { HOMZ_KV: memKV(), HOMZ_MODE: 'clinic' };
+  await putCase(env, record(ONE));
+  await deleteCase(env, ONE);
+  const left = [...env.HOMZ_KV.map.keys()];
+  assert.deepEqual(left, ['idx:cases'], 'the shared listing index is what is left, and nothing else');
+  assert.deepEqual(await readCaseIndex(env), [], 'and it names no case');
 });
 
 test('deleting one case does not touch another case or its photographs', async () => {

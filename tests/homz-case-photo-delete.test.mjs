@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost as createCase } from '../functions/api/homz/cases.js';
 import { onRequestDelete as deleteRoute } from '../functions/api/homz/case.js';
-import { getImage } from '../functions/api/homz/_lib.mjs';
+import { getImage, readCaseIndex } from '../functions/api/homz/_lib.mjs';
 
 const ORIGIN = 'https://pilot.example.test';
 // A 1x1 transparent PNG, small enough to be a real photograph as far as the route is concerned.
@@ -75,7 +75,10 @@ test('a photograph is stored under its own key, and deleting the case removes it
 
   const final = keys(store);
   console.log('keys after delete:  ' + JSON.stringify(final));
-  assert.equal(final.length, 0, 'nothing of that case is left in the store, photographs included');
+  // The listing index is one shared key, not part of any one case: what must be gone is every key
+  // that names this case, and the index's entry for it.
+  assert.deepEqual(final.filter((key) => key.includes(body.id)), [], 'nothing of that case is left in the store, photographs included');
+  assert.deepEqual(await readCaseIndex(env), [], 'and the listing index no longer names it');
   assert.equal(await getImage(env, body.id, 0), null, 'the photograph does not read back');
   assert.equal(store.map.has('img:' + body.id + ':0'), false, 'and its key is gone');
 });
