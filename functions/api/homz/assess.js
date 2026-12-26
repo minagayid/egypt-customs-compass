@@ -21,6 +21,7 @@ import {
 import { resolveClinician, mayReview, assignedCase } from './clinic/_access.mjs';
 import { otcStatus } from './otc-eg.mjs';
 import { echoMatches, readingNamesComplaint } from '../../../lib/homz/echo.mjs';
+import { namesSymptom } from '../../../lib/homz/symptoms.mjs';
 import { bodyConsistent } from '../../../lib/homz/body.mjs';
 import { screen } from './redflags.mjs';
 import { askJson, failureBody, modelReady, ModelError } from './model.mjs';
@@ -487,6 +488,59 @@ export function bodyRefusal(record, shaped, screened, why, origin = {}) {
  * A reading with no condition in it, or one whose own words never touch the complaint, is refused
  * here and the page says it could not produce a reading.
  */
+/**
+ * The complaint names nothing clinical yet.
+ *
+ * "I don't feel well" and «مش حاسس بنفسي كويس» reached the model and came back with heart attack, stroke
+ * and liver disease marked dangerous under a routine banner. A sentence that names no symptom is
+ * not a case: the page asks what is wrong instead of guessing. The wording asks for the symptom -
+ * what hurts, since when, how bad - and never tells the person their words are not clinical,
+ * because the list that decided this is closed and a miss has to cost one more exchange.
+ */
+/**
+ * A dangerous condition under a routine level.
+ *
+ * The model marked pneumonia, kidney infection and meningitis dangerous for a two-day sore throat,
+ * and liver, heart and brain disease dangerous for "I don't feel well", while the fixed screen found
+ * no warning pattern. Raising the banner to meet every dangerous row was tried and refused: a banner
+ * that is always urgent carries no information, and it would put the page's level above the fixed
+ * screen's in the direction the screen exists to prevent. So the page says it plainly instead, and
+ * the level stays where the screen put it.
+ */
+export function dangerousNote(level, shaped, arabic) {
+  const rows = (shaped && Array.isArray(shaped.differential)) ? shaped.differential : [];
+  if (level !== 'routine' || !rows.some((row) => row && row.dangerous)) return '';
+  return arabic
+    ? 'من الحالات المكتوبة هنا حاجة محتاجة رعاية عاجلة لو كانت هي اللي بتحصل، وفحص العلامات الثابت مالقاش ولا نمط من أنماطه في كلامك. الحالة دي محتاجة دكتور يبص عليها.'
+    : 'One of the conditions listed here needs urgent care if it is what is going on, and the fixed warning-pattern check found none of its patterns in what you wrote. A clinician should look at this.';
+}
+
+export function symptomRefusal(record) {
+  const arabic = isArabic(record);
+  const now = new Date().toISOString();
+  return {
+    severity_class: null,
+    effective_level: null,
+    status: 'needs_symptom',
+    echo: '',
+    echo_missing: [],
+    summary: arabic
+      ? 'الكلام ده لسه مش بيقول إيه اللي تعبان فيه. اكتب إيه اللي بيوجعك، ومن امتى، وشدته قد إيه - مثلا «زوري بيوجعني من يومين». مفيش حاجة اتبعتت ولا اتخزنت لسه.'
+      : 'That does not say what is wrong yet. Say what hurts, since when, and how bad it is - for example "my throat has hurt for two days". Nothing has been sent or stored yet.',
+    differential: [],
+    tests: [],
+    note_for_clinician: arabic
+      ? 'المريض كتب جملة مفيهاش عرض ولا عضو. الصفحة طلبت منه يوضح، وماتبعتش للموديل.'
+      : 'The person wrote a sentence that names no symptom and no body part. The page asked for the symptom and did not send it to the model.',
+    provider: null,
+    model: null,
+    refused_by: 'symptom-guard',
+    stage: 'initial',
+    revision: (record && record.revision) || 1,
+    at: now,
+  };
+}
+
 export function unnamedRefusal(record, shaped, screened, why, origin = {}) {
   const arabic = isArabic(record);
   const now = new Date().toISOString();
@@ -611,6 +665,27 @@ export async function onRequestPost({ request, env }) {
     if (!record) return fail(404, 'not_found', 'No case matches that request.');
     const stage = body.stage === 'results' ? 'results' : 'initial';
     const screened0 = record.triage && record.triage.level ? record.triage.level : 'routine';
+    /* The complaint named no symptom: the page asks what is wrong and no model call is spent on
+       it. Same rule as the demonstration, and the same reason - the answer must not depend on
+       which way the model fell that minute. */
+    if (!namesSymptom((record.intake && (record.intake.story || record.intake.main)) || '')) {
+      const assessment = symptomRefusal(record);
+      const nowS = new Date().toISOString();
+      const refused = {
+        ...record,
+        assessment,
+        updated_at: nowS,
+        provenance: [...(record.provenance || []), {
+          step: 'clinical-check',
+          source: 'floor symptom-list',
+          at: nowS,
+          ok: false,
+          detail: 'no model call: the complaint names no symptom and no body part',
+        }],
+      };
+      await putCase(env, refused);
+      return json({ assessment, case: publicCase(refused), refused: 'needs_symptom' });
+    }
 
     // Path 1: the floor answers an emergency itself, and it does so before the
     // provider check, because it needs no provider at all. No model call, no
@@ -839,8 +914,11 @@ export async function onRequestPost({ request, env }) {
       const floor = floorLevel(screened, kept.severity_class);
       const overruled = floor !== kept.severity_class;
       const now = new Date().toISOString();
+      const dangerNote = dangerousNote(floor, kept, isArabic(record));
       const assessment = {
         ...kept,
+        summary: dangerNote ? dangerNote + ' ' + (kept.summary || '') : kept.summary,
+        dangerous_note: dangerNote,
         severity_class: floor,
         // The one level the page acts on, stored rather than recomputed in two
         // places: the higher of the pattern screen and this reading.

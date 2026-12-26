@@ -6,6 +6,7 @@ import { HEADINGS, labelsHtml, topicsHtml } from './topic-cards.mjs';
 // costs no request. The same file runs on the server; a test fails if the two copies
 // differ.
 import { caveat, screen, triageLine } from './redflags.mjs';
+import { namesSymptom } from './symptoms.mjs';
 // The sentence reader, shipped to the browser for the same reason the warning list
 // is: the page says the age, the duration and the severity are read out of the
 // sentence, so they are read as the person types, with no request. It is the same
@@ -601,11 +602,23 @@ function renderFlag(data) {
      empty line under it, which is the same false claim in a louder voice. It says what happened
      instead, and says nothing about urgency. */
   if (data && data.screened === false) {
+    /* Two reasons for no level, and they need different sentences. A sentence in neither language
+       is one the list cannot read; a sentence with no symptom in it is one the list read and found
+       nothing clinical in. The second asks for the symptom - what hurts, since when, how bad - and
+       does not tell the person their words are not clinical, because the list is closed and a miss
+       has to cost one more exchange. */
+    const noSymptom = data.reason === 'no_symptom';
     box.innerHTML = `<div class="hd-emergency" data-level="unscreened">
-  <p class="hd-emergency-head">${esc(t('triageNotScreened'))}</p>
-  <p class="sub">${esc(ar
-    ? 'الكلام ده مش بالعربي ولا بالإنجليزي، فالقايمة الثابتة مش قادرة تقراه. لو قلقان، روح اطمن.'
-    : 'This is not in English or Arabic, so the fixed list cannot read it. If you are worried, seek care anyway.')}</p>
+  <p class="hd-emergency-head">${esc(noSymptom
+    ? (ar ? 'لسه محتاجين نعرف إيه اللي تعبان فيه' : 'Tell us what is wrong')
+    : t('triageNotScreened'))}</p>
+  <p class="sub">${esc(noSymptom
+    ? (ar
+      ? 'اكتب إيه اللي بيوجعك، ومن امتى، وشدته قد إيه - مثلا «زوري بيوجعني من يومين». مفيش حاجة اتبعتت ولا اتخزنت لسه.'
+      : 'Say what hurts, since when, and how bad it is - for example "my throat has hurt for two days". Nothing has been sent or stored yet.')
+    : (ar
+      ? 'الكلام ده مش بالعربي ولا بالإنجليزي، فالقايمة الثابتة مش قادرة تقراه. لو قلقان، روح اطمن.'
+      : 'This is not in English or Arabic, so the fixed list cannot read it. If you are worried, seek care anyway.'))}</p>
 </div>`;
     return;
   }
@@ -658,16 +671,21 @@ function screenStory() {
   if (!text) { state.screen = null; renderFlag(null); if ($('hd-read')) $('hd-read').hidden = true; return; }
   fillFromSentence(text);
   const result = screen(text, { age: pressed($('hd-age')) });
+  /* A sentence the list reads but finds nothing clinical in is not a case yet, and the page asks
+     for the symptom rather than showing a clean routine banner over it. Decided here, not in the
+     pattern screen: the screen's own levels stay as they are, because a sentence with no symptom
+     in it still has to be screened for the language question and for its matches. */
+  const noSymptom = !namesSymptom(text);
   /* A sentence the list cannot read has no level and no stamp: the screen says so rather than
      reporting "no warning pattern matched" about a check that did not happen. */
-  const screened = result.screened !== false;
+  const screened = result.screened !== false && !noSymptom;
   state.screen = {
     level: screened ? result.level : null,
     matches: screened ? result.matches : [],
     line: screened ? triageLine(result.level, lang) : '',
     caveat: caveat(lang),
     screened,
-    reason: result.reason || null,
+    reason: noSymptom ? 'no_symptom' : (result.reason || null),
     languages: result.languages || [],
     checked_at: screened ? result.screened_at : null,
   };

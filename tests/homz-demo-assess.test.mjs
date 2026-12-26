@@ -351,18 +351,23 @@ test('preserve prior rule screen fixtures after removing arbitrary text from the
  for(const story of ['headache for two days','التهاب في الزور وسخونية من تلات أيام'])assert.equal(screen(story).level,'routine');
 });
 
-test('the vague complaint is a fixture in both languages, and the others are untouched', async () => {
-  // The inverse probe: a complaint that names nothing clinical has to be runnable through the
-  // approved demo path, so it is a fixture rather than a key and a hand call. No expected reading
-  // is recorded for it on purpose - the expectation is what the first live run shows.
-  const { env } = envWith();
-  for (const [fixtureId, expected] of [['vague-ar', 'مش حاسس بنفسي كويس'], ['vague-en', "I don't feel well"]]) {
+test('the vague complaint is a fixture in both languages, and it stops at the floor', async () => {
+  // The inverse probe, made runnable through the approved demo path. A complaint that names no
+  // symptom does not reach the model at all now, so the fixture proves the stop rather than the
+  // reading: no call, a sentence asking for the symptom, and nothing sent.
+  for (const [fixtureId, expected, needle] of [
+    ['vague-ar', '\u0645\u0634 \u062d\u0627\u0633\u0633 \u0628\u0646\u0641\u0633\u064a \u0643\u0648\u064a\u0633', '\u0625\u064a\u0647 \u0627\u0644\u0644\u064a \u0628\u064a\u0648\u062c\u0639\u0643'],
+    ['vague-en', "I don't feel well", 'Say what hurts'],
+  ]) {
     const calls = [];
     const restore = stubFetchWith(answer, calls);
     try {
-      const body = await (await onRequestPost({ request: request({ fixtureId, lang: fixtureId === 'vague-ar' ? 'ar' : 'en' }), env })).json();
+      const body = await (await onRequestPost({ request: request({ fixtureId, lang: fixtureId === 'vague-ar' ? 'ar' : 'en' }), env: envWith().env })).json();
       assert.ok(body.fixture.intake.story.includes(expected), 'the fixture story is ' + body.fixture.intake.story);
-      assert.equal(calls.length >= 1, true, 'the fixture never reached the model lane');
+      assert.equal(body.refused, 'needs_symptom', JSON.stringify(body).slice(0, 300));
+      assert.equal(calls.length, 0, 'a model call was spent on a complaint with no symptom in it');
+      assert.ok(body.assessment.summary.includes(needle), body.assessment.summary);
+      assert.deepEqual(body.assessment.differential, []);
     } finally { restore(); }
   }
   const restore = stubFetchWith(answer, []);

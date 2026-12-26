@@ -10,8 +10,9 @@ import { demoCase } from './demo-case.mjs';
 import { casePrompt, floorLevel, languageRule, retryEcho, run, shapeInitial, SYSTEM } from './assess.js';
 import { failureBody, modelReady, ModelError } from './model.mjs';
 import { echoMatches, readingNamesComplaint } from '../../../lib/homz/echo.mjs';
+import { namesSymptom } from '../../../lib/homz/symptoms.mjs';
 import { bodyConsistent } from '../../../lib/homz/body.mjs';
-import { bodyRefusal, echoRefusal, readingText, unnamedRefusal } from './assess.js';
+import { bodyRefusal, dangerousNote, echoRefusal, readingText, symptomRefusal, unnamedRefusal } from './assess.js';
 
 /* Fifteen, and the arithmetic rather than a number: a call measured 40 neurons on 25 December
    (Cloudflare's own analytics for the text rung, 14.06 a call, rounded up for headroom), so fifteen
@@ -165,6 +166,22 @@ export async function onRequestPost({ request, env }) {
     const labsInput = validateLabs(fixture.labs);
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
     const triage = normaliseTriage(screen(intake.story || intake.main, { age: intake.age }));
+    /* No symptom named: the page asks what is wrong and does not spend a model call on it. The
+       answer must not depend on which way the model fell that minute. */
+    if (!namesSymptom(intake.story || intake.main)) {
+      const assessment = symptomRefusal({ intake, revision: 1 });
+      return json({
+        demo: true, persisted: false, notice: demoReadingNotice(body.lang),
+        fixtureId: body.fixtureId, fixture: { intake: fixture.intake, labs: fixture.labs },
+        clinical_release: false, image_inference: false, prescription: null,
+        assessment,
+        triage: { level: null, matches: [], screened: false, reason: 'no_symptom' },
+        disposition: disposition(intake, triage),
+        calls_today: taken.used,
+        calls_per_day: DEMO_MODEL_CALLS_PER_DAY,
+        refused: 'needs_symptom',
+      });
+    }
     const decided = disposition(intake, triage);
     const now = new Date().toISOString();
     const record = demoCase({ intake, triage, decided, storyRead: readStory(intake.story || intake.main), labs, labsInput, completeness, now });
@@ -324,8 +341,13 @@ export async function onRequestPost({ request, env }) {
        the person's words, the reading shown has to be the one that passed the guard. Using `shaped`
        here showed the paraphrase that had just been rejected. */
     const floor = floorLevel(screened, shapedEchoed.severity_class);
+    /* A dangerous row under a routine level: the page says so plainly instead of raising a banner
+       that would then be urgent for every case. */
+    const dangerNote = dangerousNote(floor, shapedEchoed, body.lang === 'ar');
     const assessment = {
       ...shapedEchoed,
+      summary: dangerNote ? dangerNote + ' ' + (shapedEchoed.summary || '') : shapedEchoed.summary,
+      dangerous_note: dangerNote,
       severity_class: floor,
       effective_level: floor,
       model_said: floor !== shaped.severity_class ? shaped.severity_class : null,
