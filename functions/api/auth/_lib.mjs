@@ -726,6 +726,12 @@ export async function sessionFor(env, request, tenant) {
     try { await getKV(env).delete(sessionKey(tenant, claims.sid)); } catch { /* already gone */ }
     return sessionFor(env, request, tenant);
   }
+  /* The row and the cookie must name the same person. A row whose user_id is not the cookie's
+   * subject is a session that cannot say whose it is - the row is what deletion and the counts act
+   * on, the cookie is who the request would answer as, and a session that resolves as one person
+   * while its row names another lets one account's action reach another account's session. A
+   * session written by issueSession always agrees with itself; anything else is refused. */
+  if (String(row.user_id) !== String(claims.sub)) return null;
   if (row.revoked_at) return null;
   if (Date.parse(row.expires_at || '') <= Date.now()) return null;
   const created = Date.parse(row.created_at || '') || 0;
