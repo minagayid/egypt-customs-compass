@@ -98,6 +98,42 @@ test('a reading whose echo names something the person did not say is refused, no
   } finally { restore(); }
 });
 
+/* The Arabic twin is where the guard was born: «زوري بيوجعني وسخونية بقالي يومين» came back as
+   chest pain on one run and back pain on another, and the English twin of the same picture came
+   back correctly. So the Arabic case gets its own pair of tests, and the misread one is the exact
+   historical failure. */
+test('an Arabic reading that says chest pain for a sore throat is refused', async () => {
+  const { env } = envWith();
+  const calls = [];
+  const misread = JSON.stringify({
+    echo: 'ألم في الصدر', severity_class: 'urgent', summary: 's',
+    differential: [{ condition: 'angina', why: 'chest pain', dangerous: true }], tests: [],
+  });
+  const restore = stubFetchWith(misread, calls);
+  try {
+    const body = await (await onRequestPost({ request: request({ fixtureId: 'throat-ar', lang: 'ar' }), env })).json();
+    assert.equal(body.refused, 'echo_mismatch');
+    assert.deepEqual(body.assessment.differential, []);
+  } finally { restore(); }
+});
+
+test('an Arabic reading that repeats the words is shown', async () => {
+  const { env } = envWith();
+  const calls = [];
+  const right = JSON.stringify({
+    echo: 'زوري بيوجعني وسخونية بقالي يومين', severity_class: 'routine', summary: 's',
+    differential: [{ condition: 'التهاب الحلق الفيروسي', why: 'ألم في الزور مع سخونية', dangerous: false }],
+    tests: [{ test: 'مسحة الحلق', kind: 'lab', excludes: ['التهاب بكتيري'], why: 'يفرق بين السببين' }],
+  });
+  const restore = stubFetchWith(right, calls);
+  try {
+    const body = await (await onRequestPost({ request: request({ fixtureId: 'throat-ar', lang: 'ar' }), env })).json();
+    assert.equal(body.refused, undefined, JSON.stringify(body).slice(0, 300));
+    assert.equal(body.assessment.echo, 'زوري بيوجعني وسخونية بقالي يومين');
+    assert.ok(body.assessment.differential.length > 0);
+  } finally { restore(); }
+});
+
 test('a reading that repeats the words is shown with its differential', async () => {
   const { env } = envWith();
   const calls = [];

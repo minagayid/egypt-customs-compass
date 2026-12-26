@@ -1,5 +1,5 @@
 {
- "count": 2089,
+ "count": 2098,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -553,6 +553,8 @@
   "allow-listing the review route turned prescribing on": "routine",
   "allow-listing the review route turned the clinical release on": "routine",
   "an Arabic place name works the same way": "routine",
+  "an Arabic reading that repeats the words is shown": "routine",
+  "an Arabic reading that says chest pain for a sore throat is refused": "routine",
   "an Arabic sentence fills them too": "routine",
   "an Arabic sentence is read the same way": "routine",
   "an Arabic term has no fallback rule": "routine",
@@ -1683,6 +1685,8 @@
   "أسناني بتوجعني": "routine",
   "ألم شديد في الصدر": "routine",
   "ألم شديد في الصدر من امبارح": "routine",
+  "ألم في الزور مع سخونية": "routine",
+  "ألم في الصدر": "routine",
   "ألم في الظهر": "routine",
   "إجابة الموديل اترفعت": "routine",
   "ابني اتخبط في ركبته وطلع كدمة صغيرة وبيجري عادي.": "routine",
@@ -1696,6 +1700,8 @@
   "البطن بيوجعك": "routine",
   "التفاعلات اتأكدت دلوقتي": "routine",
   "التفاعلات مش متأكدة": "routine",
+  "التهاب الحلق الفيروسي": "routine",
+  "التهاب بكتيري": "routine",
   "التهاب حلق بسيط.": "routine",
   "التهاب حلق فيروسي": "routine",
   "التهاب في الزور وسخونية من تلات أيام": "routine",
@@ -1819,6 +1825,7 @@
   "زوري بيوجعني": "routine",
   "زوري بيوجعني لما ببلع": "routine",
   "زوري بيوجعني وسخونية": "routine",
+  "زوري بيوجعني وسخونية بقالي يومين": "routine",
   "سخونية خفيفة": "routine",
   "سخونية ٣٩ لمدة يومين وكحة، مفيش وجع في صدري.": "routine",
   "سنة is a year": "routine",
@@ -1952,6 +1959,7 @@
   "مستشفى القصر العيني": "routine",
   "مستشفى بعيد": "routine",
   "مستشفى قريب": "routine",
+  "مسحة الحلق": "routine",
   "مش عارف أبلع": "urgent",
   "مش عارف نفسي": "urgent",
   "مش عندي حرارة": "routine",
@@ -2089,6 +2097,7 @@
   "وقال إن تورم اللثة مع سخونية مش خطير": "routine",
   "وقعت على وشي والفك مكسور": "emergency",
   "ومفيش ورم": "routine",
-  "ومفيش ورم، بس سني اتخلع بالكامل": "emergency"
+  "ومفيش ورم، بس سني اتخلع بالكامل": "emergency",
+  "يفرق بين السببين": "routine"
  }
 }
