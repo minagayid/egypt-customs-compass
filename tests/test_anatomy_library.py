@@ -246,6 +246,13 @@ class PrimaryDentition(unittest.TestCase):
         (base / 'index.json').write_bytes((root / 'data' / 'anatomy' / 'index.json').read_bytes())
         (base / 'params' / 'tooth-types.json').write_bytes(
             (root / 'data' / 'anatomy' / 'params' / 'tooth-types.json').read_bytes())
+        # The build derives every region from the release's trees now, and refuses to run
+        # without them. This fixture was written before that requirement existed, so it built
+        # a tree the builder could not start on: the two tests below errored at the door with
+        # "no anatomy ontology" instead of checking the primary dentition. The fixture copies
+        # what the build reads, the same way it copies the index and the tooth types.
+        import shutil
+        shutil.copytree(root / 'data' / 'anatomy' / 'ontology', base / 'ontology')
         self.base = base
 
         def box(dx, dy, dz):
