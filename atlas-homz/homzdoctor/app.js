@@ -20,6 +20,7 @@ import {
 } from './cases-list.mjs';
 import { createDraftSaver, medsText, staleCaseAction, staleCaseMessage } from './form-draft.mjs';
 import { statusLine } from './status.mjs';
+import { noticeFor } from './notice-lang.mjs';
 import { mountLabImport } from './lab-import.mjs';
 import { askLocation, locationMessage, nearbyPanelHtml, nearbyView, placeQuery } from './nearby-ui.mjs';
 import {
@@ -1230,7 +1231,7 @@ $('hd-form').addEventListener('submit', async (event) => {
       state.record = null;
       clearDraft();
       showCase(read.case);
-      say(read.notice || t('demoNotice'), false);
+      say(noticeFor(read.notice, lang, t), false);
       return;
     }
     if (!editing) {
