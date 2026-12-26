@@ -57,6 +57,25 @@ const SERVED_IN_RULES = [
 // rather than from a hand-kept list. The rules above stay for routes the sitemap does not
 // list (noindex and utility pages), and for them they win.
 let AVAILABLE = new Map();
+// Every route the site declares, before --locales narrows the walk: the check below asks
+// whether a linked page was declared at all, which a language filter must not change.
+let DECLARED = new Set();
+// The site's own redirect table, when the served build carries one: a path the site redirects
+// is not an undeclared page, and a static file server does not apply _redirects for us.
+let REDIRECTS = [];
+async function loadRedirects() {
+  try {
+    const res = await fetch(`${ORIGIN}/_redirects`);
+    if (!res.ok) return [];
+    const text = await res.text();
+    return text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+      .map((l) => l.split(/\s+/)).filter((p) => p.length >= 2)
+      .map(([from, to, code]) => ({ from, to, code: Number(code) || 302 }));
+  } catch { return []; }
+}
+const redirectFor = (p) => REDIRECTS.find((r) => r.from === p
+  || (r.from.endsWith('*') && p.startsWith(r.from.slice(0, -1)))
+  || (r.from.endsWith('/') && p === r.from));
 const servedIn = (route) => {
   const b = basePath(route);
   const rule = SERVED_IN_RULES.find((r) => r.match(b));
@@ -156,6 +175,7 @@ async function discoverRoutes() {
   }
   for (const lang of LANGS) for (const r of EXTRA_ROUTES) { routes.add(`${pref(lang)}${r}`); note(`${pref(lang)}${r}`); }
   AVAILABLE = available;
+  DECLARED = new Set([...routes]);
   let list = [...routes].sort().map((route) => ({ route, optional: !listed.has(route) }));
   if (ARGS.locales) list = list.filter((r) => ARGS.locales.includes(localeOf(r.route)));
   if (ARGS.only) list = list.filter((r) => r.route.includes(ARGS.only));
@@ -227,6 +247,8 @@ async function auditRoute(browser, route, optional = false) {
       robots: (document.querySelector('meta[name="robots"]') || {}).content || '',
       canonical: [...document.querySelectorAll('link[rel="canonical"]')].map((l) => l.getAttribute('href')),
       alternates: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => ({ hreflang: (l.getAttribute('hreflang') || '').toLowerCase(), href: l.getAttribute('href') || '' })),
+      links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') || ''),
+      origin: location.origin,
     }));
 
     // A noindex page is not a page search engines index, so it does not need to name
@@ -402,7 +424,7 @@ async function auditRoute(browser, route, optional = false) {
         if (!lab.needText) add('A20-disabled-when-invalid', 'nothing on the page says which fields are missing');
       }
     }
-    return { route, findings, info, pages: pagesRun };
+    return { route, findings, info, pages: pagesRun, links: head.links || [], origin: head.origin };
   } catch (e) {
     add('A00-route-serves', `page could not be audited: ${e.message.split('\n')[0]}`);
     return { route, findings, info, pages: 0 };
@@ -427,6 +449,7 @@ async function main() {
     routes = [{ route: '/broken.html', optional: false }];
   } else {
     routes = await discoverRoutes();
+    REDIRECTS = await loadRedirects();
   }
   if (!routes.length) { console.error('no routes discovered'); process.exit(2); }
   console.log(`${SITE_NAME} gate: ${routes.length} routes x ${ARGS.widths.join('/')}px against ${ORIGIN}`);
@@ -450,6 +473,59 @@ async function main() {
 
   const findings = results.flatMap((r) => r.findings);
   const infos = results.flatMap((r) => r.info || []);
+
+  /* Every page the site links to must be one the walk was told to check. A route that is
+   * published but listed neither in sitemap.xml nor in SERVED_IN_RULES falls out of the
+   * route list, so nothing above it is checked - not its hreflang, not its canonical, not
+   * its alt text - and the gate stays green while the page is wrong. That is the failure
+   * this whole file exists to prevent, so an undeclared route is a finding, not a skip. */
+  if (!ARGS.fixture) {
+    const declared = DECLARED;
+    const undeclared = new Map();
+    for (const r of results) {
+      if (!r.links || !r.origin) continue;
+      for (const href of r.links) {
+        let u;
+        try { u = new URL(href, r.origin); } catch { continue; }
+        if (u.origin !== new URL(ORIGIN).origin) continue;
+        let p = u.pathname;
+        if (p.startsWith('/api/') || p.startsWith('/downloads/')) continue;
+        if (p.includes('.') || p.startsWith('/_')) continue;
+        if (!p.endsWith('/')) p += '/';
+        if (declared.has(p)) continue;
+        if (!undeclared.has(p)) undeclared.set(p, new Set());
+        undeclared.get(p).add(r.route);
+      }
+    }
+    for (const [p, from] of [...undeclared].sort()) {
+      /* A link is not a page until the site answers with one. A path covered by a redirect
+       * rule is not an undeclared page - it is the site sending the reader somewhere it does
+       * serve - and a path that 404s is a dead link, which is its own finding. Only a 200 is a
+       * page that exists with no route check behind it. */
+      let status = 0;
+      const rule = redirectFor(p);
+      if (rule) { infos.push({ assertion: 'note-link-redirects', route: p, message: `linked from ${from.size} page(s); the build's _redirects sends it to ${rule.to} (${rule.code}), so it is not a page` }); continue; }
+      try {
+        const res = await fetch(`${ORIGIN}${p}`, { redirect: 'manual' });
+        status = res.status;
+      } catch { status = 0; }
+      if (status >= 300 && status < 400) { infos.push({ assertion: 'note-link-redirects', route: p, message: `linked from ${from.size} page(s); answers ${status} and is served elsewhere, so it is not an undeclared page` }); continue; }
+      if (status === 404) {
+        /* A static file server answers 404 for a route a Function owns, and this gate cannot
+         * tell that apart from a dead link, so it records rather than accuses. The assertion
+         * that matters here is the one above it: a page that answers 200 with no route check
+         * behind it is red. */
+        infos.push({ assertion: 'note-link-unserved', route: p, message: `linked from ${from.size} page(s); the served build answers 404, which may be a Function route rather than a dead link` });
+        continue;
+      }
+      if (status !== 200) { infos.push({ assertion: 'note-link-unchecked', route: p, message: `linked from ${from.size} page(s); answers ${status || 'no response'} when fetched, so it was not classified` }); continue; }
+      findings.push({
+        assertion: 'A21-route-declared',
+        route: p,
+        message: `answers 200, is linked from ${from.size} page(s), and is declared nowhere (absent from sitemap.xml and SERVED_IN_RULES), so no route check ever ran on it`,
+      });
+    }
+  }
   const byAssertion = {};
   for (const f of findings) (byAssertion[f.assertion] ||= []).push(f);
 
