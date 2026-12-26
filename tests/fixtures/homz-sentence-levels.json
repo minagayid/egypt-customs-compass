@@ -1,5 +1,5 @@
 {
- "count": 2218,
+ "count": 2219,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -739,6 +739,7 @@
   "every language has its own words, and none of them is English by accident": "routine",
   "every language page is balanced enough to render the same structure": "routine",
   "every language the page is built in carries the line": "routine",
+  "every module app.js imports is published beside it": "routine",
   "every name defined in both pages is explained in the note": "routine",
   "every name shown comes out of the file itself": "routine",
   "every pair answers the same in both languages": "routine",
