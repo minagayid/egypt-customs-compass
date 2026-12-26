@@ -147,6 +147,12 @@ def main():
     # first because it is the one whose script asks a table for a key with an English literal behind
     # it, and because two of those keys are in none of the eight tables.
     write_surface(out, 'procad', tool_tables('procad'), all_langs())
+
+    # The other four tools the site serves in every language. Their scripts ask their table for
+    # keys too; the same catalogue and the same check apply, so a key that goes missing from one
+    # language's table is caught here rather than showing as an English sentence on a German page.
+    for tool in ('customs', 'genopedia', 'homzdoctor', 'innovator'):
+        write_surface(out, tool, tool_tables(tool), all_langs())
     print('wrote', len(langs), 'catalogues to', out.relative_to(ROOT), 'for', ', '.join(langs))
     print('account.js fallbacks:', counts['english'], 'English,', counts['null_guards'], 'null guards')
 

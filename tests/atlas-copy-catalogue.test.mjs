@@ -120,6 +120,29 @@ test('procad: every key the page asks its table for resolves in every language, 
   }
 });
 
+/* The four remaining tool pages, in every language the site builds. Their scripts read their
+ * strings from `t.<key>`, and a few `t.` names in the source are JavaScript methods on a local
+ * variable rather than keys - `t.replace(...)` on a text variable is the one that exists today, so
+ * the methods are named and skipped rather than silently treated as copy. */
+const JS_METHODS = new Set(['replace', 'replaceAll', 'forEach', 'map', 'filter', 'join', 'split',
+  'slice', 'substring', 'length', 'push', 'indexOf', 'includes', 'trim', 'toLowerCase',
+  'toUpperCase', 'toString', 'keys', 'values', 'entries', 'then', 'catch', 'concat', 'sort',
+  'reduce', 'some', 'every', 'startsWith', 'endsWith', 'padStart', 'padEnd', 'match']);
+
+for (const tool of ['customs', 'genopedia', 'homzdoctor', 'innovator']) {
+  test(tool + ': every key the page asks its table for resolves, in every language', () => {
+    const keys = [...new Set([...script(tool + '.js').matchAll(/\bt\.([a-z0-9_]+)\b/g)]
+      .map((m) => m[1]).filter((key) => !JS_METHODS.has(key)))];
+    const unresolved = [];
+    for (const key of keys) {
+      for (const lang of LANGS) {
+        if (!(key in catalogue('atlas-copy/' + tool, lang))) unresolved.push(lang + ':' + key);
+      }
+    }
+    assert.deepEqual(unresolved, [], tool + ' shows a key no catalogue carries: ' + unresolved.join(', '));
+  });
+}
+
 test('no page script carries more silent English fallbacks than the number recorded', () => {
   const recorded = JSON.parse(readFileSync(ROOT + 'atlas-copy/account/pages.json', 'utf8'));
   const live = {};
