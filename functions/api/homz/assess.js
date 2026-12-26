@@ -755,7 +755,7 @@ export async function onRequestPost({ request, env }) {
       }
       /* The same body-part check the demonstration runs, on the clinic path: an echo that matches
          proves the model repeated the words, not that its reading is about them. */
-      const consistent = bodyConsistent(words, readingText(shapedEchoed));
+      const consistent = bodyConsistent(words, shapedEchoed);
       if (!consistent.ok) {
         console.warn('[homz/case] body refused', JSON.stringify({ said: [...consistent.said], read: [...consistent.read] }));
         const assessment = bodyRefusal(record, shapedEchoed, screened, consistent, { provider, model });

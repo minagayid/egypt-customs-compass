@@ -273,7 +273,7 @@ export async function onRequestPost({ request, env }) {
        infection and meningitis. The echo guard cannot see that: it reads the echo, and the echo was
        right. This reads the reading itself, and refuses one that names body parts and none of the
        person's. */
-    const consistent = bodyConsistent(intake.story || intake.main, readingText(shapedEchoed));
+    const consistent = bodyConsistent(intake.story || intake.main, shapedEchoed);
     if (!consistent.ok) {
       console.warn('[homz/demo] body refused', JSON.stringify({ said: [...consistent.said], read: [...consistent.read] }));
       const refused = bodyRefusal({ intake, revision: 1 }, shapedEchoed, screened, consistent, { provider: reading.provider, model: reading.model });
