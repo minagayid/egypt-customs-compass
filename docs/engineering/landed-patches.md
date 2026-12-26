@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 1eebb70 | anatomy-source-counts | 5c1dc7482254 | anatomy-source-counts-match-rows.patch | The anatomy source block counts the rows it sits in: 698 structures and 207 bones, not 697 and 206 |
 | 8d716fb | homz-174 | 1969c01b98ea | homz-174-emergency-header.patch | The emergency banner says what it is, not what to do |
 | 692bd27 | genopedia-request-limit | 4ac3614c223e | genopedia-request-limit-declared-on-9792b102-...-b3a88347.patch | The page states its 20-second request limit before anyone waits on it, in eight languages |
 | 4fcf64b | procad-clear-and-hash | 83578a078433 | procad-clear-and-no-hash-no-report.patch | Clear clears the tooth, and a report without both hashes is refused |
