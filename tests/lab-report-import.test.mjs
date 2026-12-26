@@ -224,3 +224,38 @@ test('a picture that yields no rows still shows back every line that was read', 
   assert.equal((src.match(/showUnread\(got\.unread\)/g) || []).length, 2,
     'the unread lines are shown on one path only');
 });
+
+test('a thirteenth line on a twelve-row form is named, not dropped', () => {
+  // P0 from the register: thirteen lines pasted, "12 rows read", and the thirteenth - "Vitamin D 28
+  // ng/mL" - gone without a word. The row was read; the form had no room. A line that is read and
+  // then left out is said out loud, with its own text.
+  const lines = [
+    'Hemoglobin 13.2 g/dL 13.5 - 17.5', 'WBC 7.2 10^9/L 4 - 11', 'Platelets 250 10^9/L 150 - 400',
+    'CRP 3 mg/L 0 - 5', 'Glucose 95 mg/dL 70 - 99', 'HbA1c 5.6 % 4 - 5.6', 'Creatinine 0.9 mg/dL 0.6 - 1.2',
+    'TSH 2.0 mIU/L 0.4 - 4', 'Ferritin 80 ng/mL 15 - 150', 'Sodium 140 mmol/L 135 - 145',
+    'Potassium 4.2 mmol/L 3.5 - 5.1', 'ALT 30 U/L 0 - 45', 'Vitamin D 28 ng/mL',
+  ];
+  const got = parseLabRows(lines.join('\n'));
+  assert.equal(got.rows.length, 12);
+  assert.equal(got.overflow.length, 1, 'the thirteenth line was dropped without a word');
+  assert.match(got.overflow[0].text, /Vitamin D/);
+  const roomy = parseLabRows(lines.join('\n'), { limit: 20 });
+  assert.equal(roomy.rows.length, 13);
+  assert.equal(roomy.overflow.length, 0);
+  assert.equal(roomy.rows[12].name.toLowerCase(), 'vitamin d');
+});
+
+test('the page says which lines did not fit, and that the form is full', () => {
+  // The guard has to sit where the input is lost. The reader reports the overflow, the import box
+  // prints the line's own text under a sentence that names the limit, and "Add a value" at twelve
+  // rows says it is at the limit instead of doing nothing. Both are wiring, so both are pinned
+  // here rather than left to a hand walk.
+  const box = readFileSync(new URL('../atlas-homz/homzdoctor/lab-import.mjs', import.meta.url), 'utf8');
+  assert.match(box, /showOverflow\(got\.overflow\)/, 'the overflow is not shown');
+  assert.match(box, /labImportOverflow/, 'the overflow has no sentence of its own');
+  const app = readFileSync(new URL('../atlas-homz/homzdoctor/app.js', import.meta.url), 'utf8');
+  assert.match(app, /labFormFull/, 'the add button does not say the form is full');
+  const render = readFileSync(new URL('../atlas-homz/homzdoctor/render.js', import.meta.url), 'utf8');
+  assert.equal((render.match(/labFormFull:/g) || []).length, 2, 'labFormFull is not in both languages');
+  assert.equal((render.match(/labImportOverflow:/g) || []).length, 2, 'labImportOverflow is not in both languages');
+});

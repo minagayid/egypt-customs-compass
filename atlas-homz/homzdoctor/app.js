@@ -360,7 +360,12 @@ const LAB_HINTS = ['Hemoglobin', 'WBC', 'Platelets', 'CRP', 'Glucose', 'HbA1c', 
 const LAB_MAX = 12;
 function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', marker = '') {
   const wrap = $('hd-labs');
-  if (wrap.children.length >= LAB_MAX) return;
+  /* A button that does nothing is the same failure as a line dropped without a word. At the limit
+     the page says it is at the limit, in the same place it reports everything else about the form. */
+  if (wrap.children.length >= LAB_MAX) {
+    if (labImport && labImport.say) labImport.say(t('labFormFull', { max: LAB_MAX }), true);
+    return;
+  }
   const row = document.createElement('div');
   row.className = 'hd-lab-row';
   row.innerHTML = `<input type="text" list="hd-lab-names" placeholder="${esc(t('labName'))}" aria-label="${esc(t('labName'))}" value="${esc(name)}" data-f="name">
@@ -401,7 +406,7 @@ $('hd-add-lab').addEventListener('click', () => addLabRow());
 // A report arrives as a PDF, a text export or a paste. It is read on this device
 // by /lib/homz/lab-report.mjs: no upload, and no third party sees a lab value.
 // The box itself lives in ./lab-import.mjs so it can be tested without the page.
-mountLabImport({
+const labImport = mountLabImport({
   host: $('hd-add-lab') && $('hd-add-lab').parentNode,
   addLabRow, t, esc, max: LAB_MAX, save: saveDraft,
 });

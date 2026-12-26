@@ -49,6 +49,23 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
      returns eight rows for a report of nine is worse than one that says which line it
      could not read, and a page that says nothing was found after reading nine lines is
      worse still: the person is told their report is unreadable when it is not. */
+  /* Rows the reader produced that the form had no room for. Same rule as the unread lines: the
+     person is told which ones, in their own text, instead of a count that quietly shrank. */
+  const showOverflow = (overflow) => {
+    if (!Array.isArray(overflow) || !overflow.length) return;
+    const note = document.createElement('p');
+    note.className = 'hd-note hd-warn';
+    note.textContent = t('labImportOverflow', { n: overflow.length, max });
+    preview.appendChild(note);
+    for (const item of overflow) {
+      const line = document.createElement('p');
+      line.className = 'hd-note';
+      line.textContent = item.text;
+      preview.appendChild(line);
+    }
+    preview.hidden = false;
+  };
+
   const showUnread = (unread) => {
     if (!Array.isArray(unread) || !unread.length) return;
     const note = document.createElement('p');
@@ -206,6 +223,7 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
         save();
       });
       showUnread(got.unread);
+      showOverflow(got.overflow);
       preview.appendChild(add);
       preview.hidden = false;
       sayIt(t('labImportFound', { n: pending.length }));
@@ -217,5 +235,5 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
   };
 
   run.addEventListener('click', runRead);
-  return { box, run: runRead };
+  return { box, run: runRead, say: sayIt };
 }
