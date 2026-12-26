@@ -27,11 +27,20 @@ test('a signed-in page takes the sign-in Google button down, wherever the race l
   const source = page();
   const load = source.indexOf("return loadGoogle().then(function (g) {");
   assert.notEqual(load, -1, "the sign-in button is drawn after Google's script loads");
-  const draw = source.indexOf("renderGoogle(g, 'popup')", load);
-  assert.notEqual(draw, -1, "the popup render happens inside that load");
-  const guard = source.indexOf('if (currentSession)', load);
-  assert.notEqual(guard, -1, 'the session is checked inside the load, not only before it');
+  /* The drawing moved into one function that both the load and the session answer go through, so
+   * that a button cannot be drawn before the session is known either. The property this test has
+   * always held is the same: inside the load, the session is checked before anything is drawn. */
+  const call = source.indexOf('drawGoogleNow(g)', load);
+  assert.notEqual(call, -1, 'the load draws through the one guarded function');
+  const drawFn = source.indexOf('function drawGoogleNow(g) {');
+  assert.notEqual(drawFn, -1, 'that function exists');
+  const draw = source.indexOf("renderGoogle(g, 'popup')", drawFn);
+  assert.notEqual(draw, -1, 'the popup render happens inside it');
+  const guard = source.indexOf('if (currentSession)', drawFn);
+  assert.notEqual(guard, -1, 'the session is checked there, not only before the load');
   assert.ok(guard < draw, 'the guard runs before the button is drawn');
-  const between = source.slice(load, draw);
+  const between = source.slice(drawFn, draw);
   assert.match(between, /slot\.hidden = true/, 'and takes the sign-in slot down when the session is there');
+  /* And the button is held until the answer is in, which is the same rule the form follows. */
+  assert.match(between, /if \(!sessionKnown\)/, 'the button waits for the session answer');
 });

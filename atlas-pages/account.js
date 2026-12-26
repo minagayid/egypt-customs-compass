@@ -81,6 +81,11 @@
   // removed from the address bar and the history entry straight away.
   var resetToken = null;
   var currentSession = false;
+  /* Whether the session answer has arrived. Until it has, nothing that the answer might take back
+   * is drawn - not the sign-in form, and not the Google button, which offers to sign someone in
+   * who may already be signed in. */
+  var sessionKnown = false;
+  var googleDeferred = null;
   (function takeReset() {
     var url = new URL(window.location.href);
     var token = url.searchParams.get('reset');
@@ -482,6 +487,17 @@
       .catch(function () { done(false); });
   }
 
+  /* The Google button is drawn only once the session answer is in, and only when the answer says
+   * the person is not signed in. Before that it is held with the rest of the card. */
+  function drawGoogleNow(g) {
+    var slot = $('acc-google');
+    if (!slot) return;
+    if (currentSession) { slot.hidden = true; return; }
+    if (!sessionKnown) { googleDeferred = g; return; }
+    popupFallback = function () { useRedirect(); };
+    renderGoogle(g, 'popup');
+  }
+
   function renderGoogle(g, mode) {
     var host = $('acc-google-button');
     var slot = $('acc-google');
@@ -564,9 +580,7 @@
           /* The session answer usually arrives before Google's script does. Checking only at the
            * top of this function misses that: the button is drawn after the answer, so it comes
            * back. The guard has to be here, where the drawing happens. */
-          if (currentSession) { slot.hidden = true; return; }
-          popupFallback = function () { useRedirect(); };
-          renderGoogle(g, 'popup');
+          drawGoogleNow(g);
         });
       })
       .catch(function () {});
@@ -609,12 +623,40 @@
   // Show the current project's session without touching other projects or the reset form.
   if (tenant && !resetToken) {
     var suffix = '?tenant=' + encodeURIComponent(tenant);
-    fetch('/api/auth/me' + suffix, { credentials: 'same-origin', cache: 'no-store' })
+    /* Until the answer to this question arrives, neither form is the truth. The card used to paint
+     * the signed-out form and swap it a moment later, so a person who was already signed in saw a
+     * password field first - and a slow connection made that moment four seconds long. A held card
+     * is honest; a form that is about to be contradicted is not. Nothing is drawn here that the
+     * answer might take back, and the answer always releases the card one way or the other. */
+    var signInCard = $('acc-signin-card');
+    var heldForm = $('acc-in');
+    function releaseCard() {
+      sessionKnown = true;
+      if (signInCard) signInCard.removeAttribute('aria-busy');
+      if (heldForm) heldForm.hidden = false;
+      if (googleDeferred) { var ready = googleDeferred; googleDeferred = null; drawGoogleNow(ready); }
+    }
+    if (signInCard) signInCard.setAttribute('aria-busy', 'true');
+    if (heldForm) heldForm.hidden = true;
+    /* And if the answer never comes - a dropped connection, a route that hangs - the card is
+     * released anyway. A held card must not become a page with no way in. */
+    setTimeout(releaseCard, 8000);
+    var meAnswer = fetch('/api/auth/me' + suffix, { credentials: 'same-origin', cache: 'no-store' });
+    /* "We could not ask" is not "you are signed in". A failed check releases the card. */
+    meAnswer.catch(releaseCard);
+    meAnswer
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !data.signed_in) return;
+        if (!data || !data.signed_in) { releaseCard(); return; }
         currentSession = true;
         applyState('in');
+        /* Signed in: the card stops saying it is busy, the form stays away, and the Google button
+         * is never drawn - it would offer to sign in someone who already is. */
+        sessionKnown = true;
+        googleDeferred = null;
+        var heldGoogle = $('acc-google');
+        if (heldGoogle) heldGoogle.hidden = true;
+        if (signInCard) signInCard.removeAttribute('aria-busy');
         // The confirmation names the account it is about; that name is this page's own answer.
         cfg.email = data.email || '';
         var card = $('acc-signin-card');
