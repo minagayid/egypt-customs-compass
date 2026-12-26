@@ -25,13 +25,12 @@ stated base is the right answer: the commit it was cut from, which does not move
 
     python3 scripts/check-patch-history.py --range <from>..<to>
 
-Known red on one old range, 26 December: a range that spans 1bf164f reports "removes 1 line(s) from
-tests/fixtures/homz-sentence-levels.json that do not exist at 0ff784d ... nothing is left in the
-store". That is a rename seen through a patch's stated base, not an undo - the sentence entered the
-suite at b682c45, 0065 was cut from 0ff784d, and 0065 renamed the test that carried it. The commit is
-on main, so correcting its trailer would mean rewriting shared history, and a named exception would be
-a hole only one person remembers. It fires on no push from that point forward; if it appears, it is
-this and not a new problem.
+One range that used to be red, 26 December: 9a97ddf..1bf164f reported that 0065 removed a counter
+line the base had never seen. The counter is generated and is now ignored, and that range passes. A
+removed sentence that the base never had still fails, which is what the gate is for - so if a range
+fails, read the quoted lines before assuming the patch is stale: on 26 December this gate's own
+sentence filter keyed the sentence text instead of the line, and every regenerated fixture looked like
+an undo until that was fixed.
 """
 import argparse
 import json
@@ -90,12 +89,15 @@ def file_at(root, commit, path):
 
 
 def sentence_only(removed):
-    """Only the sentence keys a fixture diff removes; the generated counter is not a sentence."""
+    """Only the sentence lines a fixture diff removes; the generated counter is not a sentence.
+
+    The line stays the unit - keying by the sentence text alone broke the comparison below, which
+    looks the line up in the base file's lines. That bug made every regenerated fixture look like it
+    was undoing other lanes' work, and it is why homz-174 was reported as stale when it was not."""
     kept = Counter()
     for line, count in removed.items():
-        match = SENTENCE_LINE.match(line)
-        if match:
-            kept[match.group(1)] += count
+        if SENTENCE_LINE.match(line):
+            kept[line] += count
     return kept
 
 
