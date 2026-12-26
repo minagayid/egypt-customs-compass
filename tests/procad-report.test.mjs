@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { measureSurface, buildReport, reportHtml, reportJson, STRINGS } from '../atlas-homz/procad/report.mjs';
 
 /* A box on the model's own lattice, as the surface builder would emit it: faces
-   made of triangles, vertices shared by position but not by index. */
+   made of triangles, vertices shared by index as in the exported surface. */
 function box([x0, x1], [y0, y1], [z0, z1]) {
   const corner = [
     [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
@@ -17,14 +17,8 @@ function box([x0, x1], [y0, y1], [z0, z1]) {
     [0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4],
     [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7],
   ];
-  const points = [];
-  const indices = [];
-  for (const [a, b, c, d] of quads) {
-    for (const i of [a, b, c, a, c, d]) {
-      points.push(...corner[i]);
-      indices.push(points.length / 3 - 1);
-    }
-  }
+  const points = corner.flat();
+  const indices = quads.flatMap(([a,b,c,d]) => [a,b,c,a,c,d]);
   return { points: Float32Array.from(points), indices: Uint32Array.from(indices), occupied: 0 };
 }
 
@@ -58,7 +52,7 @@ test('an open surface is reported open, not silently measured', () => {
   open.indices = open.indices.slice(0, 18);
   const g = measureSurface(open);
   assert.equal(g.closed, false);
-  assert.ok(g.non_manifold_edges > 0);
+  assert.ok(g.boundary_edges > 0);
 });
 
 test('the report says what the geometry is and what it is not', () => {

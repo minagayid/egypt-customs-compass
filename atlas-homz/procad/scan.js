@@ -55,7 +55,7 @@ const RC = {
   en: {
     title: 'The report', tag: 'a page you can send',
     lede: 'A one-page report built from this estimate: the dimensions and the axis each is measured on, what the geometry supports, what it cannot resolve, and what a clinician or technician would need next. It says what it was made from and what it is not.',
-    extent: 'extent, X × Y × Z (grid units)', closed: 'closed surface', open: 'open surface',
+    extent: 'extent, X × Y × Z (grid units)', closed: 'closure / winding checks passed', open: 'closure / winding checks failed',
     yes: 'yes', no: 'no',
     voxel: 'one voxel, of the longest axis',
     tooth: 'Tooth, as recorded by you (optional)', toothHint: 'e.g. 16',
@@ -66,7 +66,7 @@ const RC = {
   ar: {
     title: 'التقرير', tag: 'صفحة قابلة للإرسال',
     lede: 'تقرير من صفحة واحدة مبني على هذا التقدير: الأبعاد والمحور الذي قُيست عليه، وما تدعمه الهندسة، وما لا تستطيع تحديده، وما يحتاجه الطبيب أو الفنّي بعد ذلك. يقول مما صُنع وما ليس هو.',
-    extent: 'المدى، X × Y × Z (وحدات الشبكة)', closed: 'سطح مغلق', open: 'سطح مفتوح',
+    extent: 'المدى، X × Y × Z (وحدات الشبكة)', closed: 'اجتاز فحص الإغلاق والاتجاه', open: 'لم يجتز فحص الإغلاق والاتجاه',
     yes: 'نعم', no: 'لا',
     voxel: 'فوكسل واحد، من المحور الأطول',
     tooth: 'السنة كما تسجّلها أنت (اختياري)', toothHint: 'مثال: 16',

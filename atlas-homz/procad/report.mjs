@@ -9,7 +9,7 @@
 // fitted to a 32-voxel box. No millimetre value is derivable from them, and the
 // report never presents one as if it were measured.
 
-export const REPORT_VERSION = 1;
+export const REPORT_VERSION = 2;
 export const PAGE = 'https://atlasworkbench.pages.dev/procad/scan/';
 export const TOOL = 'ProCAD scan, Atlas Workbench';
 export const MODEL_ID = 'minagayid/procad-tooth-shape-research (32^3 occupancy checkpoint)';
@@ -26,6 +26,8 @@ export function measureSurface(surface) {
   const nv = p.length / 3;
   const nt = idx.length / 3;
   if (!nv || !nt) throw new Error('The surface has no triangles.');
+  if (!Number.isInteger(nv) || !Number.isInteger(nt) || !p.every(Number.isFinite)) throw new Error('Surface coordinates must be finite triples.');
+  if (!idx.every(i => Number.isSafeInteger(i) && i >= 0 && i < nv)) throw new Error('Invalid surface index.');
 
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
@@ -45,7 +47,7 @@ export function measureSurface(surface) {
 
   // Area and signed volume straight from the triangles.
   let area = 0;
-  let vol6 = 0;
+  let vol6 = 0, degenerate = 0;
   for (let t = 0; t < nt; t++) {
     const a = idx[t * 3] * 3;
     const b = idx[t * 3 + 1] * 3;
@@ -58,36 +60,61 @@ export function measureSurface(surface) {
     const nx = uy * vz - uz * vy;
     const ny = uz * vx - ux * vz;
     const nz = ux * vy - uy * vx;
-    area += 0.5 * Math.sqrt(nx * nx + ny * ny + nz * nz);
+    const twiceArea = Math.hypot(nx, ny, nz);
+    if (twiceArea === 0) degenerate++;
+    area += 0.5 * twiceArea;
     vol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
   }
 
-  // The surface builder emits four fresh vertices per face, so a geometrically
-  // closed mesh is not index-closed. Weld by position before asking whether it is
-  // watertight, or every shared edge looks open.
-  const weld = new Map();
-  const remap = new Int32Array(nv);
-  for (let i = 0; i < nv; i++) {
-    const key = `${Math.round(p[i * 3] * GRID)}:${Math.round(p[i * 3 + 1] * GRID)}:${Math.round(p[i * 3 + 2] * GRID)}`;
-    let id = weld.get(key);
-    if (id === undefined) { id = weld.size; weld.set(key, id); }
-    remap[i] = id;
-  }
-  const welded = new Map();
+  // Inspect the actual shared indices serialized into OBJ, never a hidden welded copy.
+  // Each edge must have exactly two opposite directions; each vertex link must
+  // form one connected cycle (corner-touching voxel shells otherwise pass edges).
+  const edges = new Map(), links = Array.from({ length: nv }, () => []);
+  const faces = new Set();
+  let duplicates = 0;
   for (let t = 0; t < nt; t++) {
-    const tri = [remap[idx[t * 3]], remap[idx[t * 3 + 1]], remap[idx[t * 3 + 2]]];
-    for (const [i, j] of [[tri[0], tri[1]], [tri[1], tri[2]], [tri[2], tri[0]]]) {
+    const tri = [idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]];
+    const face = [...tri].sort((a,b) => a-b).join(':');
+    if (faces.has(face)) duplicates++;
+    faces.add(face);
+    for (let k = 0; k < 3; k++) {
+      const i = tri[k], j = tri[(k+1)%3], l = tri[(k+2)%3];
       const key = i < j ? i + ':' + j : j + ':' + i;
-      const seen = welded.get(key);
-      welded.set(key, seen === undefined ? 1 : seen + 1);
+      const e = edges.get(key) || { count: 0, direction: 0 };
+      e.count++; e.direction += i < j ? 1 : -1;
+      edges.set(key, e);
+      links[i].push([j,l]);
     }
   }
-  let openWelded = 0;
-  for (const count of welded.values()) if (count !== 2) openWelded += 1;
-
-  const volume = Math.abs(vol6) / 6;
+  let boundaryEdges = 0, nonManifoldEdges = 0, inconsistentEdges = 0;
+  for (const {count,direction} of edges.values()) {
+    if (count === 1) boundaryEdges++;
+    else if (count !== 2) nonManifoldEdges++;
+    else if (direction !== 0) inconsistentEdges++;
+  }
+  let badVertices = 0;
+  for (const link of links) {
+    const graph = new Map();
+    for (const [a,b] of link) {
+      if (!graph.has(a)) graph.set(a, []);
+      if (!graph.has(b)) graph.set(b, []);
+      graph.get(a).push(b); graph.get(b).push(a);
+    }
+    if (!graph.size || [...graph.values()].some(n => n.length !== 2 || n[0] === n[1])) {
+      badVertices++; continue;
+    }
+    const seen = new Set(), todo = [graph.keys().next().value];
+    while (todo.length) {
+      const v = todo.pop();
+      if (seen.has(v)) continue;
+      seen.add(v); todo.push(...graph.get(v));
+    }
+    if (seen.size !== graph.size) badVertices++;
+  }
+  const closed = !boundaryEdges && !nonManifoldEdges && !inconsistentEdges && !badVertices && !degenerate && !duplicates && vol6 > 0;
+  const volume = closed ? vol6 / 6 : null;
   const voxelVolume = (surface.occupied || 0) / (GRID * GRID * GRID);
-  const volumeGap = volume > 0 ? Math.abs(volume - voxelVolume) / volume : 0;
+  const volumeAgreement = volume > 0 && voxelVolume > 0 ? 1 - Math.abs(volume - voxelVolume) / volume : null;
 
   // Widths at three heights along the longest axis: the surface within half a
   // voxel of the plane. It is a width profile of the mesh, not a clinical
@@ -128,10 +155,14 @@ export function measureSurface(surface) {
     area: area,
     volume: volume,
     volume_from_voxels: voxelVolume,
-    volume_agreement: 1 - volumeGap,
-    closed: openWelded === 0,
-    non_manifold_edges: openWelded,
-    welded_vertices: weld.size,
+    volume_agreement: volumeAgreement,
+    closed,
+    boundary_edges: boundaryEdges,
+    non_manifold_edges: nonManifoldEdges,
+    inconsistent_edges: inconsistentEdges,
+    non_manifold_vertices: badVertices,
+    degenerate_triangles: degenerate,
+    duplicate_triangles: duplicates,
     touches_volume_boundary: boundary,
     longest_axis: 'XYZ'[longAxis],
     longest_extent: extent[longAxis],
@@ -287,7 +318,12 @@ export function buildReport(input) {
       volume_from_voxels: g.volume_from_voxels,
       volume_agreement: g.volume_agreement,
       closed: g.closed,
+      boundary_edges: g.boundary_edges,
       non_manifold_edges: g.non_manifold_edges,
+      inconsistent_edges: g.inconsistent_edges,
+      non_manifold_vertices: g.non_manifold_vertices,
+      degenerate_triangles: g.degenerate_triangles,
+      duplicate_triangles: g.duplicate_triangles,
       touches_volume_boundary: g.touches_volume_boundary,
       centroid: g.centroid,
       slices: g.slices.map((s) => ({ ...s, axis: longest })),
@@ -317,8 +353,8 @@ export const STRINGS = {
     banner: 'Not a measurement. Not a scan. Not for clinical use.',
     bannerBody: 'This estimate carries no physical scale and was not made from a scan of a patient. It is a research output and nothing in it should be read as a dimension of a person.',
     s1: 'What this describes',
-    s1body: "One closed triangle mesh of an outer tooth surface, on a 32 x 32 x 32 grid, estimated from two shifted radiographs. Coordinates are the model grid's own: normalized, dimensionless. Every number below is in grid units.",
-    s1bodyOpen: "One triangle mesh of an outer tooth surface, on a 32 x 32 x 32 grid, estimated from two shifted radiographs. The mesh is not watertight, so its volume is approximate. Coordinates are the model grid's own: normalized, dimensionless, and every number below is in grid units.",
+    s1body: "One triangle mesh passing indexed closure and winding checks, representing an outer tooth surface, on a 32 x 32 x 32 grid, estimated from two shifted radiographs. Coordinates are the model grid's own: normalized, dimensionless. Every number below is in grid units.",
+    s1bodyOpen: "One triangle mesh of an outer tooth surface, on a 32 x 32 x 32 grid, estimated from two shifted radiographs. The mesh did not pass the indexed closure and orientation checks, so enclosed volume is not reported. Coordinates are the model grid's own: normalized, dimensionless, and every number below is in grid units.",
     s2: 'What it was made from',
     s2body: "Two radiographs of the same isolated tooth, taken about twenty degrees apart, run through a published research checkpoint in the browser that produced this file. Nothing was uploaded and no server was involved. The images, their sizes, their angles and their SHA-256 hashes are listed under Provenance, with the checkpoint's own hashes.",
     s3: 'How the tooth was identified',
@@ -333,12 +369,13 @@ export const STRINGS = {
     share: 'Of the longest',
     s4body: "The axes are the model grid's, not anatomy. Which of them is mesio-distal, occluso-cervical or bucco-lingual depends on how the two images were framed, and the page does not know, so this report does not name them.",
     s5: 'What the geometry supports',
-    s5body: 'Gross extent along three axes, to about one voxel; the width of the surface at three heights along the longest axis; the area and volume of the mesh; and a closed surface usable for viewing or for import into CAD once it has a scale.',
+    s5body: 'Gross extent along three axes, to about one voxel; the width of the surface at three heights along the longest axis; the area and (only if checks pass) enclosed volume; and surface geometry for research viewing. Closure checks do not establish physical scale or clinical or manufacturing suitability.',
     s6: 'What it cannot resolve',
     s7: 'What a clinician or technician would need next',
     s8: 'Provenance',
     mesh: 'Mesh',
-    closed: 'Closed surface',
+    closed: 'Indexed closure and winding checks',
+    topology: 'Boundary / non-manifold / inconsistent edges; non-manifold vertices; degenerate / duplicate triangles',
     yes: 'yes',
     no: 'no, ',
     vertices: 'vertices',
@@ -376,8 +413,8 @@ export const STRINGS = {
     banner: 'ليس قياسًا، وليس مسحًا، ولا يُستخدم سريريًا.',
     bannerBody: 'هذا التقدير بلا مقياس فيزيائي، ولم يُصنع من مسح لمريض. هو ناتج بحثي، ولا شيء فيه يُقرأ كبُعد لشخص.',
     s1: 'ما يصفه هذا التقرير',
-    s1body: 'شبكة مثلثات مغلقة واحدة لسطح خارجي لسنة، على شبكة 32 × 32 × 32، مُقدَّرة من صورتين شعاعيتين مُزاحتين. الإحداثيات إحداثيات الشبكة نفسها: معيارية وبلا وحدة. كل رقم أدناه بوحدات الشبكة.',
-    s1bodyOpen: 'شبكة مثلثات لسطح خارجي لسنة، على شبكة 32 × 32 × 32، مُقدَّرة من صورتين شعاعيتين مُزاحتين. الشبكة غير مغلقة، فحجمها تقريبي. الإحداثيات إحداثيات الشبكة، وكل رقم أدناه بوحدات الشبكة.',
+    s1body: 'شبكة مثلثات اجتازت فحص الإغلاق واتجاه الأوجه لسطح خارجي لسنة، على شبكة 32 × 32 × 32، مُقدَّرة من صورتين شعاعيتين مُزاحتين. الإحداثيات إحداثيات الشبكة نفسها: معيارية وبلا وحدة. كل رقم أدناه بوحدات الشبكة.',
+    s1bodyOpen: 'شبكة مثلثات لسطح خارجي لسنة، على شبكة 32 × 32 × 32، مُقدَّرة من صورتين شعاعيتين مُزاحتين. لم تجتز الشبكة فحوص الإغلاق واتجاه الأوجه، لذلك لا نعرض الحجم المحصور. الإحداثيات إحداثيات الشبكة، وكل رقم أدناه بوحدات الشبكة.',
     s2: 'ما صُنع منه',
     s2body: 'صورتان شعاعيتان لنفس السنة المعزولة، بينهما نحو عشرين درجة، شُغّلتا عبر موديل بحثي منشور داخل المتصفح الذي أنتج هذا الملف. لم يُرفع شيء ولم يشارك أي خادم. الصورتان ومقاساهما وزاويتاهما وبصماتهما مذكورة في قسم المصدر، مع بصمات الموديل.',
     s3: 'كيف عُرفت السنة',
@@ -392,12 +429,13 @@ export const STRINGS = {
     share: 'من الأطول',
     s4body: 'المحاور محاور الشبكة، لا التشريح. أيّها ميزي-داني أو تاجي-عنقي أو شدقي-لساني يعتمد على تأطير الصورتين، والصفحة لا تعرفه، فالتقرير لا يسمّيه.',
     s5: 'ما تدعمه الهندسة',
-    s5body: 'المدى الكلي على ثلاثة محاور، بدقة فوكسل واحد تقريبًا؛ وعرض السطح على ثلاثة ارتفاعات على المحور الأطول؛ ومساحة الشبكة وحجمها؛ وسطح مغلق يصلح للعرض أو للاستيراد إلى CAD بعد إعطائه مقياسًا.',
+    s5body: 'المدى الكلي على ثلاثة محاور، بدقة فوكسل واحد تقريبًا؛ وعرض السطح على ثلاثة ارتفاعات على المحور الأطول؛ ومساحة الشبكة وحجمها إذا اجتازت فحص الإغلاق؛ وهندسة سطحية للعرض البحثي فقط. لا يثبت الفحص مقياسًا ماديًا أو صلاحية سريرية أو تصنيعية.',
     s6: 'ما لا تستطيع تحديده',
     s7: 'ما يحتاجه الطبيب أو الفنّي بعد ذلك',
     s8: 'المصدر والإسناد',
     mesh: 'الشبكة',
-    closed: 'سطح مغلق',
+    closed: 'فحص الإغلاق واتجاه الأوجه',
+    topology: 'حواف حدودية / غير مانيفولد / اتجاهات غير متسقة؛ رؤوس غير مانيفولد؛ مثلثات منعدمة / مكررة',
     yes: 'نعم',
     no: 'لا، ',
     vertices: 'رأس',
@@ -534,7 +572,8 @@ ${image}
 <thead><tr><th>${esc(t.height)} ${esc(g.longest_axis)}</th><th>${esc(t.width)}</th><th>${esc(t.depth)}</th></tr></thead>
 <tbody>${slices}</tbody>
 </table>
-<p class="kv">${esc(t.mesh)}: ${g.vertices} ${esc(t.vertices)}, ${g.triangles} ${esc(t.triangles)}, ${g.occupied_voxels} ${esc(t.occupied)} &middot; ${esc(t.closed)}: ${g.closed ? esc(t.yes) : esc(t.no) + g.non_manifold_edges + ' open edges'} &middot; ${esc(t.areaWord)} ${n3(g.area)} &middot; ${esc(t.volumeWord)} ${n3(g.volume)} (${esc(t.agreement)} ${pct(g.volume_agreement)})</p>
+<p class="kv">${esc(t.mesh)}: ${g.vertices} ${esc(t.vertices)}, ${g.triangles} ${esc(t.triangles)}, ${g.occupied_voxels} ${esc(t.occupied)} &middot; ${esc(t.closed)}: ${g.closed ? esc(t.yes) : esc(t.no)} &middot; ${esc(t.areaWord)} ${n3(g.area)} &middot; ${esc(t.volumeWord)} ${n3(g.volume)} (${esc(t.agreement)} ${pct(g.volume_agreement)})</p>
+<p class="kv">${esc(t.topology)}: ${g.boundary_edges ?? "-"} / ${g.non_manifold_edges ?? "-"} / ${g.inconsistent_edges ?? "-"}; ${g.non_manifold_vertices ?? "-"}; ${g.degenerate_triangles ?? "-"} / ${g.duplicate_triangles ?? "-"}</p>
 ${g.touches_volume_boundary ? `<p><b>${esc(t.truncated)}</b></p>` : ''}
 
 <h2>${esc(t.s5)}</h2>

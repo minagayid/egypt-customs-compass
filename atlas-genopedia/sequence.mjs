@@ -17,20 +17,28 @@ const KD={A:1.8,R:-4.5,N:-3.5,D:-3.5,C:2.5,Q:-3.5,E:-3.5,G:-0.4,H:-3.2,I:4.5,L:3
 // EMBOSS pKa set, used for the isoelectric point below.
 const PKA={nTerm:8.6,cTerm:3.6,C:8.5,D:3.9,E:4.1,H:6.5,K:10.8,R:12.5,Y:10.1};
 
-const DNA_ONLY=/^[ACGT]+$/, NUCLEOTIDE=/^[ACGTUN]+$/, PROTEIN=/^[ACDEFGHIKLMNPQRSTVWYXBZUO]+$/;
+const PROTEIN=/^[ACDEFGHIKLMNPQRSTVWYXBZUOJ]+$/;
 /* Letters that are valid IUPAC nucleotide codes and also valid amino acids describe
-   two different molecules. Several degenerate codes in a row, in a string long
-   enough to be a sequence, is a nucleotide read - not a peptide. */
-const IUPAC_NUCLEOTIDE=/^[ACGTURYSWKMBDHVN]+$/, DEGENERATE_NUCLEOTIDE=/[RYSWKMBDHVN]/g, PROTEIN_ONLY=/[EFILPQZJO*]/;
+   two different molecules. Ambiguous letters are a reason to ask for the
+   intended alphabet, not a reason to pick either molecule. */
+const IUPAC_NUCLEOTIDE=/^[ACGTURYSWKMBDHVN]+$/, DEGENERATE_NUCLEOTIDE=/[RYSWKMBDHVN]/g;
 
-/* Keep letters only. FASTA headers, digits (line numbers), spaces and
-   punctuation are dropped and counted, so the page can say what it ignored
-   instead of silently mangling the input. */
+/* Preserve a single record's ASCII letters and count unsupported characters.
+   The analysis caller refuses nonzero dropped counts instead of analysing a
+   repaired string. Use the file picker to select a record from multi-FASTA. */
 export function cleanSequence(raw){
-  const lines=String(raw??'').split(/\r?\n/).filter(line=>!line.startsWith('>'));
-  const text=lines.join('').replace(/\s+/g,'');
+  const original=String(raw??'');
+  if(original.length>5_000_000)return {sequence:'',dropped:0,tooLarge:true};
+  const lines=original.split(/\r?\n/);
+  const headers=lines.map((line,i)=>line.startsWith('>')?i:-1).filter(i=>i>=0);
+  if(headers.length>1||(headers.length===1&&lines.slice(0,headers[0]).some(l=>l.trim()&&!l.startsWith(';')))){
+    return {sequence:'',dropped:0,multiple:true};
+  }
+  if(headers.length===1&&!lines[headers[0]].slice(1).trim())return {sequence:'',dropped:1};
+  const text=lines.filter(line=>!line.startsWith('>')&&!(headers.length&&line.startsWith(';'))).join('').replace(/\s+/g,'');
   let kept='',dropped=0;
-  for(const ch of text.toUpperCase()){if(/[A-Z]/.test(ch))kept+=ch;else dropped++;}
+  for(const ch of text){if(/[A-Za-z]/.test(ch))kept+=ch.toUpperCase();else dropped++;}
+  if(kept.length>200_000)return {sequence:'',dropped,tooLarge:true};
   return {sequence:kept,dropped};
 }
 
@@ -48,16 +56,13 @@ export function looksLikeText(raw){
   return !tokens.every(t=>t.length===tokens[0].length);
 }
 
-/* What the letters say the input is.
-   A string of nothing but A, C, G, T and U is a nucleotide sequence by
-   construction: it is not "ambiguous", it is short. Calling that ambiguous told a
-   person something false about their own input, so the two refusals are separate
-   now - too short (with the count and the minimum) and unreadable. */
+/* Canonical nucleotide strings that are too short remain a separate refusal.
+   Mixed or unresolved alphabets must be identified before any analysis. */
 export const SHORT_NUCLEOTIDE=20;
 /* What each reading accepts. A degenerate code is a legitimate nucleotide letter
    in either one, so a reader who says DNA for a primer is not corrected; a T in an
    RNA reading, or an E in a protein reading, is named instead of quietly dropped. */
-const READ_ALPHABET={protein:'ACDEFGHIKLMNPQRSTVWYXBZUO',dna:'ACGTRYSWKMBDHVN',rna:'ACGURYSWKMBDHVN'};
+const READ_ALPHABET={protein:'ACDEFGHIKLMNPQRSTVWYXBZUOJ',dna:'ACGTRYSWKMBDHVN',rna:'ACGURYSWKMBDHVN'};
 
 /* The one entry point the page uses, for both ways a sequence arrives: the
    textarea and a file. Same letters, same reading, same answer. */
@@ -75,22 +80,21 @@ export function detectKind(sequence,readAs){
     const wrong=[...new Set(sequence.split(''))].filter(letter=>!fits.has(letter)).sort();
     if(wrong.length)return {kind:'wrongAlphabet',readAs,codes:wrong.join(' ')};
     if(readAs!=='protein'&&sequence.length<SHORT_NUCLEOTIDE)return {kind:'short',alphabet:'nucleotide',length:sequence.length,minimum:SHORT_NUCLEOTIDE};
+    if(readAs!=='protein'){
+      const codes=[...new Set(sequence.match(DEGENERATE_NUCLEOTIDE)||[])].sort();
+      if(codes.length)return {kind:'ambiguousBases',readAs,length:sequence.length,codes};
+    }
     return {kind:readAs,length:sequence.length,assumed:false,chosen:true};
   }
-  if(NUCLEOTIDE.test(sequence)){
-    if(sequence.length<SHORT_NUCLEOTIDE)return {kind:'short',alphabet:'nucleotide',length:sequence.length,minimum:SHORT_NUCLEOTIDE};
-    const u=(sequence.match(/U/g)||[]).length,t=(sequence.match(/T/g)||[]).length;
-    /* No T and no U is not RNA: N is any base, so the honest answer is that the
-       letters do not decide between DNA and RNA. */
-    const kind=u&&!t?'rna':t&&u?'nucleotideMixed':t?'dna':(DNA_ONLY.test(sequence)?'dna':'nucleotide');
-    return {kind,assumed:DNA_ONLY.test(sequence)};
-  }
-  if(IUPAC_NUCLEOTIDE.test(sequence)&&!PROTEIN_ONLY.test(sequence)){
-    /* Every code counts, N included: a primer written GCNTTYGGNAAYACN carries N, Y
-       and nothing that rules out a peptide, and counting only the rarer codes read
-       it as a protein - a confident wrong answer, which is worse than asking. */
+  if(IUPAC_NUCLEOTIDE.test(sequence)){
+    const t=sequence.includes('T'),u=sequence.includes('U');
+    if(t&&u)return {kind:'mixedAlphabet',length:sequence.length};
     const codes=[...new Set(sequence.match(DEGENERATE_NUCLEOTIDE)||[])].sort();
-    if(codes.length>=1&&sequence.length>=6)return {kind:'ambiguousNucleotide',length:sequence.length,codes};
+    // IUPAC symbols can be peptide letters too. No T or U also leaves the
+    // nucleotide molecule type unresolved. Do not infer a protein from length.
+    if(codes.length||(!t&&!u))return {kind:'ambiguousNucleotide',length:sequence.length,codes};
+    if(sequence.length<SHORT_NUCLEOTIDE)return {kind:'short',alphabet:'nucleotide',length:sequence.length,minimum:SHORT_NUCLEOTIDE};
+    return {kind:u?'rna':'dna',assumed:true};
   }
   if(PROTEIN.test(sequence))return {kind:'protein'};
   return {kind:'invalid'};
@@ -144,8 +148,14 @@ const chargeAt=(seq,pH)=>{
 /* Properties that follow from the letters. Each one names its method on the
    page, because a number without its method is a rumour. */
 export function proteinProperties(sequence){
+  if(typeof sequence!=='string'||!sequence.length)return null;
   const seq=sequence.replace(/[^ACDEFGHIKLMNPQRSTVWY]/g,'');
-  if(!seq)return null;
+  if(seq.length!==sequence.length){
+    // Missing residue constants invalidate totals. Do not compute misleading
+    // molecular properties for a shortened sequence.
+    const counts={};for(const aa of seq)counts[aa]=(counts[aa]??0)+1;
+    return {length:sequence.length,covered:seq.length,total:sequence.length,mass:null,gravy:null,pI:null,aromaticity:null,composition:Object.entries(counts).sort((a,b)=>b[1]-a[1])};
+  }
   let mass=WATER,hydropathy=0,aromatic=0;
   for(const aa of seq){
     mass+=MASS[aa]??0;
@@ -210,11 +220,13 @@ export function findPeptide(index,peptide,{limit=12,maxHits=500}={}){
    the letters support. A nucleotide input is translated in all six frames and
    each open reading frame is searched; a protein input is searched whole. */
 export function analyseSequence({sequence,kind,ref}){
-  if(kind==='ambiguousNucleotide')return {kind,length:sequence.length,props:null,match:null,frames:[]};
+  if(kind==='ambiguousNucleotide')return {kind,length:sequence.length,props:null,match:null,frames:[],skipped:'unresolved-alphabet'};
   if(kind==='protein'){
     const props=proteinProperties(sequence);
+    if(!props||props.covered!==props.total)return {kind,length:sequence.length,props,match:null,frames:[],skipped:'unsupported-residues'};
     return {kind,length:sequence.length,props,match:findPeptide(ref.index,sequence)};
   }
+  if((kind!=='dna'&&kind!=='rna')||!(kind==='dna'?/^[ACGT]+$/:/^[ACGU]+$/).test(sequence))return {kind,length:sequence.length,props:null,match:null,frames:[],skipped:'unresolved-alphabet'};
   const frames=readingFrames(sequence,{minAA:10});
   const nt=sequence.replace(/U/g,'T');
   const gc=(nt.match(/[GC]/g)||[]).length/nt.length;

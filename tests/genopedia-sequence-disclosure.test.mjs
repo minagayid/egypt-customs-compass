@@ -13,8 +13,12 @@ test('degenerate nucleotide codes are not called a protein', () => {
   assert.equal(kind.kind, 'ambiguousNucleotide');
   assert.ok(kind.codes.includes('R') && kind.codes.includes('Y'), 'the codes are named');
   assert.equal(kind.length, 15);
-  /* A real peptide is still a peptide, and a real protein still is one. */
-  assert.equal(detectKind('MKKAA').kind, 'protein');
+  /* M, K and A are all IUPAC nucleotide symbols too. A short string of only
+     those symbols needs the reader's intended type; an explicitly selected
+     peptide is still a peptide. An unambiguous protein still is one. */
+  assert.equal(detectKind('MKKAA').kind, 'ambiguousNucleotide');
+  assert.equal(detectKind('MKKAA', 'protein').kind, 'protein');
+  assert.equal(detectKind('MFEAA').kind, 'protein');
   assert.equal(detectKind('MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH').kind, 'protein');
   /* Plain DNA and RNA are untouched by the new rule. */
   assert.equal(detectKind('ACGTACGTACGTACGTACGT').kind, 'dna');
@@ -32,9 +36,12 @@ test('the properties say how many residues they cover', () => {
   const props = proteinProperties('MKKXUOAAAAAAAAAAAAAAAA');
   assert.equal(props.total, 22);
   assert.equal(props.covered, 19, 'X, U and O have no residue values');
-  assert.ok(props.mass > 0);
+  for (const key of ['mass', 'pI', 'gravy', 'aromaticity']) {
+    assert.equal(props[key], null, key + ' is not an exact full-length property when residues are unsupported');
+  }
   const clean = proteinProperties('MKKAAAAAAAAAAAAAAAAAAA');
   assert.equal(clean.covered, clean.total);
+  assert.ok(clean.mass > 0, 'fully supported protein still has a mass');
 });
 
 test('the disclosure sentences exist in every locale', () => {
@@ -79,9 +86,12 @@ test('primer-shaped input is ambiguous, and undetermined bases are not RNA', () 
   assert.equal(detectKind('GCNTTYGGNAAYACN').kind, 'ambiguousNucleotide');
   assert.equal(detectKind('ATHGGNCCNTTY').kind, 'ambiguousNucleotide');
   assert.equal(detectKind('ACGTNRYKMSWBDHV').kind, 'ambiguousNucleotide');
-  assert.equal(detectKind('ACGTACGTNNNNACGTACGT').kind, 'dna');
-  assert.equal(detectKind('N'.repeat(20)).kind, 'nucleotide');
+  assert.equal(detectKind('ACGTACGTNNNNACGTACGT').kind, 'ambiguousNucleotide');
+  assert.equal(detectKind('ACGTACGTNNNNACGTACGT', 'dna').kind, 'ambiguousBases');
+  assert.equal(detectKind('N'.repeat(20)).kind, 'ambiguousNucleotide');
+  assert.equal(detectKind('N'.repeat(20), 'rna').kind, 'ambiguousBases');
   assert.equal(detectKind('ACGUACGUACGUACGUACGU').kind, 'rna');
-  assert.equal(detectKind('MKKAA').kind, 'protein');
-  assert.equal(detectKind('ACTH').kind, 'protein');
+  assert.equal(detectKind('MKKAA').kind, 'ambiguousNucleotide');
+  assert.equal(detectKind('ACTH').kind, 'ambiguousNucleotide');
+  assert.equal(detectKind('ACTH', 'protein').kind, 'protein');
 });
