@@ -31,6 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 1bf164f | homz-kv-list-index | 20dc698aad71 | 0065-homz-kv-list-index-20dc698aad71.patch | A case listing is a lookup, not a scan |
+| b682c45 | homz-235 | 3b0847c4e3df | homz-235-landing-demo-notice.patch | The landing page owns its demo notice, in both languages, with every clause |
 | 5ddbc6b | atlas-copy-procad | e71c19d3ce2f | atlas-copy-procad.patch | ProCAD gets a catalogue in eight languages, and the Arabic password sentence is fixed |
 | b9ec822 | atlas-copy-missing-loud | 7cef3e42b103 | atlas-copy-missing-loud.patch | A page that cannot read its copy says so, in both languages, instead of speaking English |
 | a41338c | atlas-copy-catalogue-two-customs | fa308788d703 | atlas-copy-catalogue-two-customs.patch | The same catalogue for the two customs screens, so three surfaces are covered |
