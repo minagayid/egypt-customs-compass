@@ -113,7 +113,8 @@ test("ported: the report's H or L is shown when it disagrees, and never override
 
 test("kept: a thousands separator is never read as a decimal point", () => {
   assert.equal(validateLabs([{ name: "Glucose", value: "1,200", unit: "mg/dL" }])[0].value, 1200);
-  assert.equal(read("Glucose", "1,200", "mg/dL").flag, "high");
+  assert.equal(read("Glucose", "1,200", "mg/dL").flag, "unknown");
+  assert.equal(read("Fasting glucose", "1,200", "mg/dL").flag, "high");
   assert.equal(validateLabs([{ name: "Hemoglobin", value: "9,1", unit: "g/dL" }])[0].value, 9.1);
 });
 

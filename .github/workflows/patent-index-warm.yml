@@ -35,11 +35,15 @@ on:
       - 'scripts/build-atlas-pages.py'
       - 'atlas-pages/innovator.js'
       - '.github/workflows/patent-index-warm.yml'
+    # A QA branch must not request the live index.
+    branches: [main]
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
 jobs:
   warm:
+    # Manual dispatch is also main-only; no test branch or tag touches live KV.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -581,6 +581,9 @@ function sequenceGuess(text){
   if(!raw)return null;
   const cleaned=cleanSequence(raw),{sequence}=cleaned;
   if(raw.startsWith('>')||cleaned.multiple||cleaned.tooLarge)return 'localSequence';
+  // Keep obvious short nucleotide-like text away from automatic name/provider lookup.
+  // The explicit search-as-text button remains available for ambiguous names.
+  if(sequence.length>=8&&sequence.length<20&&/^[ACGTUN\s]+$/i.test(raw))return 'localSequence';
   if(sequence.length<20)return null;
   const kind=detectKind(sequence).kind;
   if(['dna','rna','mixedAlphabet','ambiguousNucleotide','ambiguousBases','nucleotideMixed','nucleotide'].includes(kind))return kind;

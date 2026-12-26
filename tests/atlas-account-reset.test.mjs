@@ -124,3 +124,29 @@ test('the owner link names a site, because there is no root account route', asyn
   assert.equal(resetLink('dentaloop', 'tok'), 'https://atlasworkbench.pages.dev/dentaloop/account/?reset=tok');
   assert.ok(!/^https:\/\/atlasworkbench\.pages\.dev\/account\//.test(resetLink('homzdoctor', 'tok')));
 });
+
+for (const failAudit of [false, true]) {
+  test(`reset HTTP remains truthful when audit storage ${failAudit ? 'fails' : 'succeeds'}`, async () => {
+    const { env, cookie } = await signedUp();
+    const args = { email: person.email, reason: 'synthetic test', issuedBy: 'fixture' };
+    const first = await issueAccountReset(env, args);
+    const sibling = await issueAccountReset(env, args);
+    const kv = env.ATLAS_ACCOUNTS_KV;
+    const put = kv.put.bind(kv);
+    kv.put = async (key, value, options) => {
+      if (failAudit && key.includes(':reset.redeem:')) throw Error('synthetic audit quota');
+      return put(key, value, options);
+    };
+    const password = 'fixture-brand-new-password';
+    const result = await resetPost({ request: post('/api/auth/reset', { token: first.token, password }), env });
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('set-cookie'), null);
+    assert.deepEqual(await result.json(), { reset: true, email: person.email, signed_out_everywhere: true, audit_recorded: !failAudit });
+    assert.equal((await resetPost({ request: post('/api/auth/reset', { token: sibling.token, password }), env })).status, 404);
+    assert.equal((await (await me({ request: get('/api/auth/me?tenant=customs', cookie), env })).json()).signed_in, false);
+    const login = (p) => signin({ request: post('/api/auth/signin', { tenant: 'customs', email: person.email, password: p }), env });
+    assert.equal((await login(person.password)).status, 401);
+    assert.equal((await login(password)).status, 200);
+    assert.equal([...kv.map.keys()].filter((key) => key.includes(':reset.redeem:')).length, Number(!failAudit));
+  });
+}

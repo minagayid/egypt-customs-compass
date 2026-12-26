@@ -664,13 +664,14 @@ function parseLabNumber(raw) {
   const value = String(raw == null ? '' : raw).trim();
   if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(value)) return Number(value.replace(/,/g, ''));
   if (/^[+-]?\d+,\d{1,2}$/.test(value)) return Number(value.replace(',', '.'));
-  return Number(value);
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)) return Number(value);
+  return NaN;
 }
 
 // A reference interval the report printed itself, when it sent one. Kept off the
 // row entirely when absent, so a row without one looks exactly as it did before.
 function optionalNumber(raw) {
-  if (raw == null || raw === '') return null;
+  if (raw == null || raw === '' || !['string','number'].includes(typeof raw)) return null;
   const value = parseLabNumber(normalizeLabNumber(raw));
   return Number.isFinite(value) ? value : null;
 }
@@ -688,17 +689,25 @@ export function validateLabs(input) {
   const rows = [];
   for (const row of input.slice(0, 12)) {
     const name = text(row && row.name, 60);
-    const raw = normalizeLabNumber(row && row.value);
+    const supplied = row && row.value;
+    if (name && supplied != null && !['string','number'].includes(typeof supplied)) throw new BadInput('Value is not a number for ' + name + '.', 'lab_row');
+    const raw = normalizeLabNumber(supplied);
     if (!name || !raw) continue;
     const value = parseLabNumber(raw);
     if (!Number.isFinite(value)) throw new BadInput(`"${raw}" is not a number for ${name}.`, 'lab_row');
     const out = { name, value, unit: text(row && row.unit, 24) };
-    const low = optionalNumber(row && (row.ref_low != null ? row.ref_low : row.report_low));
-    const high = optionalNumber(row && (row.ref_high != null ? row.ref_high : row.report_high));
-    // Only a written interval counts, and only when it runs low to high.
-    if (low != null && high != null && low < high) {
-      out.refLow = low;
-      out.refHigh = high;
+    const rawLow = row && (row.ref_low != null ? row.ref_low : row.report_low);
+    const rawHigh = row && (row.ref_high != null ? row.ref_high : row.report_high);
+    const rawUnit = row && (row.ref_unit != null ? row.ref_unit : row.report_unit);
+    const hasInput = v => v != null && (typeof v !== 'string' || v.trim() !== '');
+    const inputText = v => !hasInput(v) ? '' : ['string','number'].includes(typeof v) ? String(v).slice(0,60) : '[invalid]';
+    const low = optionalNumber(rawLow), high = optionalNumber(rawHigh);
+    const explicitRange = [rawLow,rawHigh,rawUnit].some(hasInput);
+    if (explicitRange) {
+      out.refInput = { low: inputText(rawLow), high: inputText(rawHigh), unit: inputText(rawUnit) };
+      if (low != null && high != null && low < high) {
+        out.refLow = low; out.refHigh = high;
+      } else out.refInvalid = true;
     }
     const marker = optionalMarker(row && row.marker);
     if (marker) out.marker = marker;
@@ -713,76 +722,38 @@ export function validateLabs(input) {
 // references. A laboratory's own interval governs its own report, so these are
 // shown with that caveat and are not applied to anyone under 18.
 const LABS = [
-  { key: 'hemoglobin', aliases: ['hemoglobin', 'haemoglobin', 'hb', 'hgb', 'هيموجلوبين', 'الهيموجلوبين'], unit: 'g/dL', si: 'g/L', factor: 10, low: { m: 13.5, f: 12.0, n: 12.0 }, high: { m: 17.5, f: 15.5, n: 16.0 } },
-  { key: 'wbc', aliases: ['wbc', 'white blood cells', 'leukocytes', 'leucocytes', 'كريات بيضاء'], unit: '10^9/L', si: '10^9/L', factor: 1, low: { m: 4.0, f: 4.0, n: 4.0 }, high: { m: 11.0, f: 11.0, n: 11.0 } },
-  { key: 'platelets', aliases: ['platelets', 'plt', 'platelet count', 'صفائح'], unit: '10^9/L', si: '10^9/L', factor: 1, low: { m: 150, f: 150, n: 150 }, high: { m: 400, f: 400, n: 400 } },
+  { key: 'hemoglobin', aliases: ['hemoglobin', 'haemoglobin', 'hb', 'hgb', 'hemoglobin (hb)', 'haemoglobin (hb)', 'hemoglobin (hgb)', 'total hemoglobin', 'total haemoglobin', 'hemoglobin [mass/volume] in blood', 'hemoglobin, blood', 'هيموجلوبين', 'الهيموجلوبين', 'هيموغلوبين', 'الهيموغلوبين'], unit: 'g/dL', si: 'g/L', factor: 10, low: { m: 13.5, f: 12.0, n: 12.0 }, high: { m: 17.5, f: 15.5, n: 16.0 } },
+  { key: 'wbc', aliases: ['wbc', 'white blood cells', 'white blood cell count', 'white blood cells count', 'wbc count', 'leukocytes', 'leucocytes', 'كريات بيضاء', 'كريات الدم البيضاء', 'عدد كريات الدم البيضاء'], unit: '10^9/L', si: '10^9/L', factor: 1, low: { m: 4.0, f: 4.0, n: 4.0 }, high: { m: 11.0, f: 11.0, n: 11.0 } },
+  { key: 'platelets', aliases: ['platelets', 'plt', 'platelet count', 'platelets count', 'صفائح'], unit: '10^9/L', si: '10^9/L', factor: 1, low: { m: 150, f: 150, n: 150 }, high: { m: 400, f: 400, n: 400 } },
   { key: 'crp', aliases: ['crp', 'c-reactive protein', 'سي ار بي'], unit: 'mg/L', si: 'mg/L', factor: 1, low: null, high: { m: 5, f: 5, n: 5 } },
-  { key: 'glucose', label: 'fasting', aliases: ['glucose', 'fasting glucose', 'fbg', 'سكر صائم', 'جلوكوز'], unit: 'mg/dL', si: 'mmol/L', factor: 1 / 18.018, low: { m: 70, f: 70, n: 70 }, high: { m: 99, f: 99, n: 99 } },
-  { key: 'hba1c', aliases: ['hba1c', 'a1c', 'glycated hemoglobin', 'سكر تراكمي'], unit: '%', si: '%', factor: 1, low: { m: 4.0, f: 4.0, n: 4.0 }, high: { m: 5.6, f: 5.6, n: 5.6 } },
-  { key: 'creatinine', aliases: ['creatinine', 'كرياتينين'], unit: 'mg/dL', si: 'umol/L', factor: 88.4, low: { m: 0.74, f: 0.59, n: 0.6 }, high: { m: 1.35, f: 1.04, n: 1.2 } },
-  { key: 'tsh', aliases: ['tsh', 'thyroid stimulating hormone', 'هرمون الغدة'], unit: 'mIU/L', si: 'mIU/L', factor: 1, low: { m: 0.4, f: 0.4, n: 0.4 }, high: { m: 4.0, f: 4.0, n: 4.0 } },
+  { key: 'glucose', noDefaultRange: true, aliases: ['glucose', 'blood glucose', 'plasma glucose', 'random glucose', 'random plasma glucose', 'postprandial glucose', 'جلوكوز', 'سكر عشوائي'], unit: 'mg/dL', si: 'mmol/L', factor: 1 / 18.018, low: null, high: null },
+  { key: 'glucose', label: 'fasting', aliases: ['fasting glucose', 'glucose fasting', 'fasting blood glucose', 'fasting plasma glucose', 'fbg', 'fpg', 'سكر صائم', 'السكر الصائم'], unit: 'mg/dL', si: 'mmol/L', factor: 1 / 18.018, low: { m: 70, f: 70, n: 70 }, high: { m: 99, f: 99, n: 99 } },
+  { key: 'hba1c', aliases: ['hba1c', 'hb a1c', 'hgb a1c', 'hb-a1c', 'a1c', 'hemoglobin a1c', 'haemoglobin a1c', 'hemoglobin a1c (hba1c)', 'haemoglobin a1c (hba1c)', 'hemoglobin a1c/hemoglobin.total in blood', 'glycated hemoglobin', 'glycated haemoglobin', 'سكر تراكمي', 'السكر التراكمي'], unit: '%', si: '%', factor: 1, low: { m: 4.0, f: 4.0, n: 4.0 }, high: { m: 5.6, f: 5.6, n: 5.6 } },
+  { key: 'creatinine', aliases: ['creatinine', 'serum creatinine', 'creatinine, serum', 'plasma creatinine', 'creatinine level', 'كرياتينين'], unit: 'mg/dL', si: 'umol/L', factor: 88.4, low: { m: 0.74, f: 0.59, n: 0.6 }, high: { m: 1.35, f: 1.04, n: 1.2 } },
+  { key: 'tsh', aliases: ['tsh', 'thyroid stimulating hormone', 'thyroid-stimulating hormone', 'هرمون منبه الدرقية', 'الهرمون المنبه للغدة الدرقية'], unit: 'mIU/L', si: 'mIU/L', factor: 1, low: { m: 0.4, f: 0.4, n: 0.4 }, high: { m: 4.0, f: 4.0, n: 4.0 } },
   { key: 'ferritin', aliases: ['ferritin', 'فيريتين'], unit: 'ng/mL', si: 'ng/mL', factor: 1, low: { m: 30, f: 15, n: 20 }, high: { m: 400, f: 150, n: 250 } },
-  { key: 'sodium', aliases: ['sodium', 'صوديوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 135, f: 135, n: 135 }, high: { m: 145, f: 145, n: 145 } },
-  { key: 'potassium', aliases: ['potassium', 'بوتاسيوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 3.5, f: 3.5, n: 3.5 }, high: { m: 5.1, f: 5.1, n: 5.1 } },
-  { key: 'alt', aliases: ['alt', 'sgpt', 'alanine aminotransferase', 'انزيمات الكبد'], unit: 'U/L', si: 'U/L', factor: 1, low: null, high: { m: 56, f: 45, n: 50 } },
+  { key: 'sodium', aliases: ['sodium', 'serum sodium', 'plasma sodium', 'صوديوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 135, f: 135, n: 135 }, high: { m: 145, f: 145, n: 145 } },
+  { key: 'potassium', aliases: ['potassium', 'serum potassium', 'plasma potassium', 'بوتاسيوم'], unit: 'mmol/L', si: 'mmol/L', factor: 1, low: { m: 3.5, f: 3.5, n: 3.5 }, high: { m: 5.1, f: 5.1, n: 5.1 } },
+  { key: 'alt', aliases: ['alt', 'sgpt', 'alanine aminotransferase', 'ألانين أمينوترانسفيراز'], unit: 'U/L', si: 'U/L', factor: 1, low: null, high: { m: 56, f: 45, n: 50 } },
 ];
 
-// An alias has to be a whole word or a run of whole words. Substring matching
-// put alkaline phosphatase on potassium and creatine kinase on sodium, because
-// the alias list held the single letters k and na. A single letter is never an
-// alias now, and a letter inside a longer word is not a match.
-const LAB_SPLIT = /[^\p{L}\p{N}+]+/u;
-const labTokens = (value) => String(value == null ? '' : value).toLowerCase().split(LAB_SPLIT).filter(Boolean);
-
-/* Words a report prints around a name that are not part of it. They are dropped before the name is
- * matched, so «Serum creatinine» and «White blood cells count» are the names they are. */
-const LAB_FILLER = new Set(['count', 'level', 'serum', 'plasma', 'total', 'test', 'result', 'value',
-  'reading', 'concentration', 'in', 'the', 'of', 'and', 'ratio', 'blood']);
-
-/* Which row a printed name is.
- *
- * The rule is coverage, not length: a row matches only when every word of the name is a word that
- * row is known by. Scoring by the length of the matched alias is what read "Hemoglobin A1c" as
- * haemoglobin - "hemoglobin" is ten characters and "a1c" is three - and then compared a
- * percentage against a g/dL interval. A longer substring is not a better match; the whole name is.
- * A name no row accounts for is refused here rather than matched to its longest fragment, so the
- * row says "not in the table" instead of answering a different question.
- */
-function matchLab(name) {
-  const tokens = labTokens(name).filter((t) => !LAB_FILLER.has(t));
-  if (!tokens.length) return null;
-  const wanted = new Set(tokens);
-  let best = null;
-  for (const lab of LABS) {
-    const known = new Set();
-    let longest = 0;
-    for (const alias of lab.aliases) {
-      const parts = labTokens(alias).filter((t) => !LAB_FILLER.has(t));
-      if (!parts.length) continue;
-      if (parts.length === 1 && parts[0].length < 2) continue;
-      for (const part of parts) known.add(part);
-      longest = Math.max(longest, parts.join(' ').length);
-    }
-    let covered = 0;
-    for (const token of wanted) if (known.has(token)) covered += 1;
-    // The row has to account for the whole name, or it is answering something else.
-    if (covered !== wanted.size) continue;
-    /* And one of its own aliases has to be a phrase the name actually contains. Without this,
-       "Hemoglobin" matched the HbA1c row, because that row is known by "glycated hemoglobin" and
-       so carries the word hemoglobin in its vocabulary. The alias is the row's claim on the name;
-       a word it merely contains is not. */
-    let matched = 0;
-    for (const alias of lab.aliases) {
-      const parts = labTokens(alias).filter((t) => !LAB_FILLER.has(t));
-      if (!parts.length) continue;
-      if (parts.length === 1 && parts[0].length < 2) continue;
-      if (parts.every((part) => wanted.has(part))) matched = Math.max(matched, parts.join(' ').length);
-    }
-    if (!matched) continue;
-    // Two rows can both claim it; the longer alias is the more specific claim.
-    if (!best || matched > best.longest) best = { lab, longest: matched };
+// Match complete, explicitly supported names, not any word inside a name.
+// Hb A1c, Hb F and total Hb are distinct assays. Specimens, ratios, panels,
+// qualifiers and combined names must not silently inherit another interval.
+// Do not erase '/', '+', numbers or parentheses to manufacture an exact match.
+const labNameKey = (value) => String(value ?? '').normalize('NFC').toLowerCase()
+  .replace(/[‐‑]/g, '-').replace(/[ً-ٰٟـ]/g, '')
+  .trim().replace(/\s+/g, ' ');
+const LAB_NAME_INDEX = new Map();
+for (const lab of LABS) {
+  for (const alias of lab.aliases) {
+    const key = labNameKey(alias);
+    if (!LAB_NAME_INDEX.has(key)) LAB_NAME_INDEX.set(key, lab);
+    else if (LAB_NAME_INDEX.get(key) !== lab) LAB_NAME_INDEX.set(key, null);
   }
-  return best ? best.lab : null;
+}
+function matchLab(name) {
+  return LAB_NAME_INDEX.get(labNameKey(name)) || null;
 }
 
 // The unit a value was given in decides the comparison. Values are compared in
@@ -806,14 +777,15 @@ function canonicalUnit(unit) {
   return UNIT_SPELLINGS.get(key) || key;
 }
 
-const dpOf = (n) => { const s = String(n); const i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; };
-const roundTo = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+const precise = v => Number.isFinite(v) ? Number(v.toPrecision(12)) : null;
+// Only numerical floating-point error is tolerated, never rounding to the printed decimal places.
+const below = (a,b) => a < b && b-a > Number.EPSILON * Math.max(1, Math.abs(a), Math.abs(b)) * 4;
 // A range that differs between the sexes cannot be applied to a blank sex.
-const sexSplit = (lab) => Boolean(lab.low && lab.high && (lab.low.m !== lab.low.f || lab.high.m !== lab.high.f));
+const sexSplit = lab => Boolean((lab.low && lab.low.m !== lab.low.f) || (lab.high && lab.high.m !== lab.high.f));
 
 function convert(value, givenUnit, lab) {
   const unit = canonicalUnit(givenUnit);
-  if (!unit) return { value, converted: false, unit: lab.unit };
+  if (!unit) return { value: null, converted: false, unit: lab.unit, unknown_unit: true };
   const si = canonicalUnit(lab.si);
   const usual = canonicalUnit(lab.unit);
   if (unit === usual) return { value, converted: false, unit: lab.unit };
@@ -826,14 +798,13 @@ function convert(value, givenUnit, lab) {
      Each is a published equivalence, not a guess:
        ferritin  µg/L is ng/mL, the same unit, so the number is unchanged;
        CRP       mg/dL is 10 mg/L;
-       platelets /µL and 10^3/µL are 10^9/L divided by 1000 (250,000/µL is 250 x10^9/L);
+       absolute cell counts /µL divide by 1000; 10^3/µL already equals 10^9/L;
        potassium mEq/L is mmol/L, because potassium is a monovalent ion. */
   if (lab.key === 'ferritin' && unit === 'ug/l') return { value, converted: false, unit: lab.unit };
   if (lab.key === 'crp' && unit === 'mg/dl') return { value: value * 10, converted: true, unit: lab.unit };
-  if (lab.key === 'platelets' && (unit === '/ul' || unit === '10^3/ul' || unit === 'k/ul')) return { value: value / 1000, converted: true, unit: lab.unit };
-  if (lab.key === 'wbc' && unit === '10^3/ul') return { value, converted: false, unit: lab.unit };
-  if (lab.key === 'potassium' && (unit === 'meq/l' || unit === 'meq')) return { value, converted: false, unit: lab.unit };
-  return { value, converted: false, unit: lab.unit, unknown_unit: true };
+  if (['platelets','wbc'].includes(lab.key) && unit === '/ul') return { value: value / 1000, converted: true, unit: lab.unit };
+  if (lab.key === 'potassium' && unit === 'meq/l') return { value, converted: false, unit: lab.unit };
+  return { value: null, converted: false, unit: lab.unit, unknown_unit: true };
 }
 
 export function interpretLabs(rows, intake) {
@@ -842,44 +813,55 @@ export function interpretLabs(rows, intake) {
   const out = [];
   for (const row of rows) {
     const lab = matchLab(row.name);
+    // Keep the original report interval separately from any canonical values.
+    // A partial or inconsistent range is a failed comparison, not permission
+    // to substitute a typical range. The report and result must use the same unit.
+    const reportRequested = Boolean(row.refInput || row.refInvalid || row.refLow != null || row.refHigh != null);
+    const intervalUnit = row.refInput?.unit || row.unit || '';
+    const reportRange = reportRequested && !row.refInvalid && Number.isFinite(row.refLow)
+      && Number.isFinite(row.refHigh) && row.refLow < row.refHigh
+      && canonicalUnit(intervalUnit) === canonicalUnit(row.unit);
+    const source = {
+      ...(reportRange ? { report_interval: {low:row.refLow, high:row.refHigh, unit:intervalUnit} } : {}),
+      ...(reportRequested && !reportRange ? {report_interval_input: row.refInput || {low:String(row.refLow ?? ''),high:String(row.refHigh ?? ''),unit:intervalUnit} } : {}),
+      ...(row.marker ? {report_marker:row.marker} : {}),
+    };
     if (!lab) {
       out.push({
         name: row.name, key: null, value: row.value, given_unit: row.unit || '',
         value_usual: null, unit: row.unit || '', low: null, high: null,
-        flag: 'unknown', note: 'not-in-table',
+        flag: 'unknown', note: 'not-in-table', ...source,
       });
       continue;
     }
-    /* No unit is not the same as the row's unit. Stamping one on and then comparing against that
-       unit's interval is how 5.6% became 5.6 g/dL and a normal HbA1c read as severe anaemia. An
-       absent unit is refused the way a blank sex is: the row is shown, the comparison is not
-       made, and the page asks for the unit. */
-    const noUnit = !String(row.unit == null ? '' : row.unit).trim();
-    const converted = noUnit ? { value: row.value, converted: false, unit: lab.unit, no_unit: true } : convert(row.value, row.unit, lab);
-    // A report that prints its own interval governs its own values.
-    const reportRange = row.refLow != null && row.refHigh != null;
-    const split = !reportRange && sex === 'n' && sexSplit(lab);
-    const low = reportRange ? row.refLow : (split ? null : (lab.low ? lab.low[sex] : null));
-    const high = reportRange ? row.refHigh : (split ? null : (lab.high ? lab.high[sex] : null));
-    // Compare at the precision the interval is published in, so a converted
-    // value is not called out on the third decimal of a rounding artefact.
-    const dp = low != null || high != null
-      ? Math.max(low != null ? dpOf(low) : 0, high != null ? dpOf(high) : 0)
-      : 3;
-    const cmpValue = roundTo(converted.value, dp);
+    const converted = convert(row.value, row.unit, lab);
+    const usable = !converted.unknown_unit && Number.isFinite(row.value) && Number.isFinite(converted.value);
+    const split = usable && !reportRequested && sex === 'n' && sexSplit(lab);
+    const low = !usable || (reportRequested && !reportRange) ? null
+      : reportRange ? convert(row.refLow, row.unit, lab).value : (split ? null : (lab.low ? lab.low[sex] : null));
+    const high = !usable || (reportRequested && !reportRange) ? null
+      : reportRange ? convert(row.refHigh, row.unit, lab).value : (split ? null : (lab.high ? lab.high[sex] : null));
+    // Compare report values in their original, shared scale; canonical values
+    // are for presentation/export only. Never round a value across a boundary.
+    const cmpValue = reportRange ? row.value : converted.value;
+    const cmpLow = reportRange ? row.refLow : low;
+    const cmpHigh = reportRange ? row.refHigh : high;
     let flag = 'unknown';
     let note = '';
     if (!adult) note = 'under-18';
-    else if (noUnit) note = 'unit-required';
-    else if (converted.unknown_unit) note = 'unit-not-recognised';
+    else if (!String(row.unit ?? '').trim()) note = 'unit-required';
+    else if (!usable) note = 'unit-not-recognised';
+    else if (reportRequested && !reportRange) note = 'report-range-invalid';
     else if (split) note = 'sex-range';
-    else if (low != null && cmpValue < low) flag = 'low';
-    else if (high != null && cmpValue > high) flag = 'high';
-    else flag = 'normal';
-    if (converted.converted) note = note ? note + '+converted' : 'converted';
-    if (reportRange) note = note ? note + '+report-range' : 'report-range';
-    // The report's own H or L is shown when it disagrees with the interval that
-    // was applied; it never overrides the arithmetic.
+    else if (lab.noDefaultRange && !reportRequested) note = 'fasting-status-required';
+    else if (![cmpLow,cmpHigh].some(Number.isFinite) || (low != null && !Number.isFinite(low)) || (high != null && !Number.isFinite(high))) note = 'report-range-invalid';
+    else {
+      if (Number.isFinite(cmpLow) && below(cmpValue,cmpLow)) flag = 'low';
+      else if (Number.isFinite(cmpHigh) && below(cmpHigh,cmpValue)) flag = 'high';
+      else flag = 'normal';
+      if (reportRange) note = 'report-range';
+    }
+    if (converted.converted && usable) note = note ? note + '+converted' : 'converted';
     if (row.marker && flag !== 'unknown' && row.marker !== flag) {
       note = note ? note + '+report-marks-' + row.marker : 'report-marks-' + row.marker;
     }
@@ -888,14 +870,15 @@ export function interpretLabs(rows, intake) {
       key: lab.key,
       value: row.value,
       given_unit: row.unit || '',
-      value_usual: converted.converted ? roundTo(converted.value, Math.max(dp, 1)) : Math.round(converted.value * 1000) / 1000,
+      value_usual: usable ? precise(converted.value) : null,
       unit: lab.unit,
-      low, high,
-      interval_label: lab.label || '',
-      range_m: split ? { low: lab.low.m, high: lab.high.m } : null,
-      range_f: split ? { low: lab.low.f, high: lab.high.f } : null,
+      low: precise(low), high: precise(high),
+      interval_label: reportRequested ? '' : lab.label || '',
+      range_m: split ? { low:lab.low?.m ?? null, high:lab.high?.m ?? null } : null,
+      range_f: split ? { low:lab.low?.f ?? null, high:lab.high?.f ?? null } : null,
       flag,
       note,
+      ...source,
     });
   }
   const counts = { low: 0, high: 0, normal: 0, unknown: 0 };
