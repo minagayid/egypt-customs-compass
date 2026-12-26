@@ -633,9 +633,7 @@ function renderFlag(data) {
   if (!data || data.level === 'routine') { box.innerHTML = ''; return; }
   const emergency = data.level === 'emergency';
   box.innerHTML = `<div class="hd-emergency" data-level="${emergency ? 'emergency' : 'urgent'}">
-  <p class="hd-emergency-head">${esc(emergency
-    ? (ar ? 'الكلام ده شكله طارئ' : 'This sounds like an emergency')
-    : (ar ? 'ده محتاج رعاية النهاردة' : 'This may need care today'))}</p>
+  <p class="hd-emergency-head">${esc(emergency ? t('triageEmergencyHeader') : t('triageUrgent'))}</p>
   <p>${esc(data.line || '')}</p>
   <p class="sub">${esc(data.caveat || '')}</p>
   ${emergency ? emergencyActions() : ''}
