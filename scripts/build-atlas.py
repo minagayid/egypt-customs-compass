@@ -42,8 +42,12 @@ DROP_DATA_PAGES = ('data/index.html', 'data/en/index.html')
 LANG_CODES = ('ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 
 HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
-# One CSP for the whole site. The demos call their public APIs from the browser, and the
-# Innovator concept panel calls this site's own /api/innovator/concepts, which is 'self'.
+# One CSP for the whole site, and it is the same string the middleware serves (functions/_middleware.js,
+# CONTENT_SECURITY_POLICY). It used to say frame-src 'none' and form-action 'none', which refuses the
+# Google button's frame and every form on the site; that never showed because the middleware answers
+# every request and carried no CSP, so this rule never reached a response. The demos call their public
+# APIs from the browser, and the Innovator concept panel calls this site's own /api/innovator/concepts,
+# which is 'self'.
 #
 # 'wasm-unsafe-eval' is for one thing: the HomzDoctor lab-report reader, which is Tesseract
 # compiled to WebAssembly, served from this site's own /vendor. Without it a browser refuses
@@ -52,7 +56,7 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 # worker is started from a blob the engine itself makes.
 # The Function behind it reaches the model server-side, so no other origin is allowed out.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://image.pollinations.ai; font-src 'self'; connect-src 'self' https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://accounts.google.com https://www.gstatic.com https://apis.google.com 'sha256-ysJaolU+9SHOcHIxLGygGsoNXzlzhjfYICfXND0hhhY='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://image.pollinations.ai; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai https://accounts.google.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
@@ -122,7 +126,7 @@ HEADERS = """# Cloudflare Pages headers — atlasworkbench.pages.dev
 # the two inline styles the template ships, so a padding-top and a margin-top were silently
 # dropped. A policy that blocks the page's own script is not a stricter policy, it is a broken one.
 /genopedia/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://accounts.google.com https://www.gstatic.com https://apis.google.com 'sha256-ysJaolU+9SHOcHIxLGygGsoNXzlzhjfYICfXND0hhhY='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://image.pollinations.ai; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai https://accounts.google.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
   Cache-Control: public, max-age=0, must-revalidate
 
 # The two Cloudflare Web Analytics origins in script-src and connect-src above are the beacon and

@@ -50,12 +50,50 @@ export function markdownPath(pathname) {
 // out of this change on purpose: a CSP that is wrong breaks pages silently, and it needs its own
 // build and its own served read. max-age without includeSubDomains because this host is a
 // pages.dev subdomain, not a domain of ours.
-const SECURITY_HEADERS = {
+/* The content policy is built from what the pages actually load, not from a template, and it is
+ * the union of two things that had drifted apart: the policy the build writes into _headers, and
+ * what the pages actually need. The build's version refused every form (form-action 'none') and
+ * every Google frame (frame-src 'none'), which would have broken sign-up and the Google button -
+ * and nobody noticed, because the middleware answers every request on this deployment and carried
+ * no CSP at all, so the _headers rule never reached a response. That is why the gap existed; this
+ * is the surface that matters, and scripts/build-atlas.py now writes the same string so the two
+ * cannot disagree again. Every
+ * origin here was read out of the built HTML and the scripts that load Google's button: our own
+ * files, Cloudflare's beacon, and Google's identity client. Two pages carry an inline module
+ * script, and one of them is served (atlas-homz/homzdoctor/ocr-check.html), so its exact bytes are
+ * allowed by hash rather than by opening script-src to 'unsafe-inline' - a hash cannot be widened
+ * by an attacker who injects a different script, and the test beside this file recomputes it from
+ * the page, so an edit to that script fails the suite instead of silently breaking the page.
+ * A CSP that is wrong breaks pages without saying so, which is why the test checks every origin
+ * and every inline script in the tree against this policy before it ships. */
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://accounts.google.com https://www.gstatic.com https://apis.google.com 'sha256-ysJaolU+9SHOcHIxLGygGsoNXzlzhjfYICfXND0hhhY='",
+  "worker-src 'self' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://image.pollinations.ai",
+  "font-src 'self' data:",
+  "connect-src 'self' https://cloudflareinsights.com https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai https://accounts.google.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
+  "frame-src https://accounts.google.com",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join('; ');
+
+/* What the browser may do with the device, stated rather than left to the default. Nothing on the
+ * site asks for a camera, a microphone, a payment or a USB device; HomzDoctor's nearby page asks
+ * for a location and the person is still prompted for it. */
+export const PERMISSIONS_POLICY = 'geolocation=(self), camera=(), microphone=(), payment=(), usb=(), serial=(), hid=(), midi=()';
+
+export const SECURITY_HEADERS = {
   'strict-transport-security': 'max-age=31536000',
   'x-frame-options': 'DENY',
   'cross-origin-opener-policy': 'same-origin',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
+  'content-security-policy': CONTENT_SECURITY_POLICY,
+  'permissions-policy': PERMISSIONS_POLICY,
 };
 
 function withSecurityHeaders(response) {
