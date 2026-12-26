@@ -107,7 +107,11 @@
     var box = emptyBounds(), any = false, bad = 0, i, k;
     var edges = n <= EDGE_LIMIT ? makeEdges() : null;
     for (i = 0; i < n; i++) {
-      var base = 84 + i * 50 + 12;            // skip the stored normal
+      var base = 84 + i * 50 + 12;
+      for (var k0 = 0; k0 < 3; k0++) {
+        var normal = view.getFloat32(base - 12 + k0 * 4, true);
+        if (!isFinite(normal) || Math.abs(normal) > MAX_COORD) return result(false, 'coords');
+      }
       var tri = [];
       for (k = 0; k < 3; k++) {
         var o = base + k * 12;
@@ -127,7 +131,8 @@
   // ASCII STL: solid, then facet blocks of exactly outer loop, three vertices,
   // endloop, endfacet, then endsolid. Anything else is refused.
   function fromAscii(bytes) {
-    var s = new TextDecoder('utf-8', {fatal: false}).decode(bytes);
+    var s;
+    try { s = new TextDecoder('utf-8', {fatal: true}).decode(bytes); } catch (_) { return result(false, 'struct'); }
     if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
     var lines = s.split(/\r?\n/), i = 0, n = 0, any = false, bad = 0;
     var box = emptyBounds();
