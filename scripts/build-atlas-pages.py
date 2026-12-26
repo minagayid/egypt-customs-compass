@@ -993,6 +993,12 @@ SRC = {'innovator': 'api.crossref.org · api.openalex.org · export.arxiv.org ·
 # offers.
 LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
 
+# The languages the credential screens are read in. The account pages are generated for these and
+# for no others, so this is the list the copy catalogue has to cover - not the site's eight. The
+# catalogue checker reads this line rather than a list of its own, because a checker with its own
+# idea of which locales a page serves either passes on nothing or fails on pages it never saw.
+ACCOUNT_LANGS = ('en', 'ar')
+
 # Cloudflare Web Analytics. The site was created with auto_install false, so Cloudflare injects
 # nothing: this snippet is the only way the beacon reaches a page, and it reaches a page only by
 # being named here. The rule is exact match on the served path - no wildcard, no prefix - so a
@@ -3781,7 +3787,7 @@ def make_pages(root):
         pages[page_path(lang, '/sources/')] = sources_page(lang)
         # The credential screens, in the two languages the sites are read in by their owner.
         # A site's account page is its own: /customs/account/ signs in to Customs only.
-        if lang in ('en', 'ar'):
+        if lang in ACCOUNT_LANGS:
             # The inspector's check: a declaration compared with the published rate. English and
             # Arabic, like the account screens and the intake form, and noindexed like them.
             pages[page_path(lang, '/customs/check/')] = customs_check_page(lang)
