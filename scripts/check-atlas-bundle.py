@@ -340,10 +340,34 @@ with ZipFile(argv[1]) as bundle:
     must("simulate payment" not in "".join(read(n).lower() for n in html_pages),
          "A simulated payment step is back")
 
-    # Headers: one CSP, the two APIs, no frames.
+    # Headers: one CSP, the two APIs it must reach, and no page of ours frameable. The policy is a
+    # directive list, so it is read as one: a fixed substring pinned the order of the origins, and
+    # adding a needed origin beside the two APIs failed it without changing what the site may do.
+    # The middleware serves this same string, and tests/atlas-security-headers.test.mjs holds the
+    # two together; this gate reads the copy the build writes.
     headers = read("_headers")
-    must("connect-src 'self' https://api.crossref.org https://rest.uniprot.org" in headers, "CSP connect-src changed")
-    must("frame-src 'none'" in headers, "CSP frame-src changed")
+    policies = {line.split(":", 1)[1].strip() for line in headers.splitlines()
+                if line.strip().lower().startswith("content-security-policy:")}
+    must(len(policies) == 1, "The bundle carries %d different content policies, not one" % len(policies))
+    directives = {}
+    for part in policies.pop().split(";"):
+        tokens = part.split()
+        if tokens:
+            directives[tokens[0].lower()] = tokens[1:]
+    connect = directives.get("connect-src", [])
+    for origin in ("https://api.crossref.org", "https://rest.uniprot.org"):
+        must(origin in connect, "CSP connect-src no longer allows " + origin)
+    must(directives.get("frame-ancestors") == ["'none'"], "CSP frame-ancestors changed")
+    must(directives.get("object-src") == ["'none'"], "CSP object-src changed")
+    # The one frame the site needs is Google's sign-in button. Any other frame origin is a decision
+    # somebody has to make here, not something that arrives with a copy edit.
+    frame = directives.get("frame-src", [])
+    must(frame == ["https://accounts.google.com"],
+         "CSP frame-src changed, which is a deliberate decision: " + " ".join(frame))
+    script = directives.get("script-src", [])
+    must("'unsafe-inline'" not in script, "CSP script-src allows inline script")
+    must(any(token.startswith("'sha256-") for token in script),
+         "CSP script-src lost the hash the one inline page needs")
     must("X-Robots-Tag: noindex, nofollow" in headers, "Hub noindex rule missing")
     must("/site/*" in headers and "must-revalidate" in headers, "Asset revalidation missing")
 
