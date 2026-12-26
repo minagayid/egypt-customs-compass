@@ -65,6 +65,15 @@
      scan is cut before it can be kept. The line therefore promises nothing and tells the
      reader what to do instead. */
   var patentPending = false;
+  var patentGeneration = 0, patentCtrl = null;
+  function resetPatentSearch() {
+    patentGeneration++;
+    if (patentCtrl) patentCtrl.abort();
+    patentCtrl = null;
+    patents = []; patentSources = []; patentSearchedOn = ''; patentIndexAt = ''; patentPending = false;
+    if (paintPatentSources) paintPatentSources();
+    if (paintPatentState) paintPatentState([]);
+  }
   var paintPatentSources = null;
   var sourceName = function (name) { return name; };
   /* The three example chips are a starting point, and after a search they sit
@@ -110,7 +119,21 @@
   /* A retracted paper is not usable evidence even when its text is right here: the
      finding it states has been withdrawn by the people who published it. It stays in
      the list, labelled, and it cannot be ticked or forwarded. */
-  function usable(p) { return !p.retracted && readable(p) && (!!citeId(p) || !!p.text); }
+  function usable(p) { return !!p && !p.retracted && !['outside','unverified'].includes(p.rangeStatus) && readable(p) && (!!citeId(p) || !!p.text); }
+  function cutoffExplanation(status) {
+    var copy = {
+      en:['Outside the selected date window; not eligible as cutoff evidence.','The date window cannot be verified; not eligible as cutoff evidence.'],
+      ar:['خارج النطاق الزمني المحدد؛ لا يصلح كدليل ضمنه.','لا يمكن إثبات وقوع تاريخ النشر ضمن النطاق؛ لا يصلح كدليل ضمنه.'],
+      de:['Außerhalb des gewählten Zeitraums; kein Nachweis für den Stichtag.','Der Zeitraum ist nicht nachgewiesen; kein Stichtagsnachweis.'],
+      es:['Fuera del intervalo seleccionado; no sirve como prueba del período.','No se puede verificar el intervalo de fechas; no sirve como prueba.'],
+      fr:['Hors de la période sélectionnée ; non admissible comme preuve datée.','La période ne peut être vérifiée ; non admissible comme preuve datée.'],
+      hi:['चुनी हुई तारीख सीमा से बाहर; समय सीमा के साक्ष्य के योग्य नहीं।','तारीख सीमा सत्यापित नहीं; साक्ष्य के योग्य नहीं।'],
+      ru:['Вне выбранного периода; не подходит как доказательство на указанную дату.','Период не подтверждён; не подходит как доказательство.'],
+      'zh-hans':['超出所选日期范围；不能作为截止日期证据。','无法验证日期范围；不能作为截止日期证据。']
+    };
+    var words = copy[document.documentElement.lang] || copy.en;
+    return status === 'outside' ? words[0] : status === 'unverified' ? words[1] : '';
+  }
   /* Why a record cannot be used, named the same way the badge names it: the
      identifier it lacks, or the text, or both. A single sentence for all three is
      what sent a reader to fix a DOI that already existed. */
@@ -266,7 +289,7 @@
   function keep(p) {
     return { title: p.title, doi: p.doi, id: p.id || '', sources: p.sources || (p.source ? [p.source] : []),
              year: p.year, iso: p.date, dateStatus: p.dateStatus || '', dateSources: p.dateSources || [],
-             dateEvidence: p.dateEvidence || [], journal: p.journal,
+             dateEvidence: p.dateEvidence || [], rangeStatus:p.rangeStatus || '', rangeFrom:p.rangeFrom || '', rangeTo:p.rangeTo || '', journal: p.journal,
              author: p.author, authors: p.authorCount, authorList: p.authorList || [],
              type: p.type, register: p.source || '', cited: p.cited,
              retracted: p.retracted === true, corrected: p.corrected === true,
@@ -275,7 +298,7 @@
   /* The chat panel is in the next closure. What it needs from this one — the
      ticked records, with their register and type — is published here. */
   function tickedItems() {
-    return pickedIds().map(function (id) {
+    return pickedIds().filter(function(id){return papers.some(function(p){return p.id===id && usable(p);});}).map(function (id) {
       var p = papers.filter(function (x) { return x.id === id; })[0] || {};
       return { doi: (p.doi || String(id).replace(/^doi:/, '')), title: p.title || '',
                register: p.source || '', type: p.type || '' };
@@ -427,6 +450,8 @@
      in one clause and tells a reader the opposite of what happened. */
   function sourceWords(s) {
     if (s && s.reason === 'not_found') return L('reason_not_found', 'no record for this DOI');
+    if (s && s.reason === 'unsupported_record') return L('reason_unsupported_record', document.documentElement.lang === 'ar' ? 'نوع السجل غير مدعوم هنا' : 'record type not supported here');
+    if (s && s.reason === 'identity_mismatch') return L('reason_identity_mismatch', document.documentElement.lang === 'ar' ? 'المعرّف في الرد لا يطابق المطلوب' : 'returned identifier did not match');
     return fmt(L('src_failed', 'did not answer ({s})'), { s: reasonText(s) });
   }
 
@@ -787,13 +812,13 @@
           if (when) checked = ' ' + fmt(L('iv_index_checked', 'Checked at {t}; nothing on the EPO register under this wording.'), { t: when });
         }
       }
-      epLead.textContent = (searched ? (EP_SEARCHED[lang] || EP_SEARCHED.en)
+      epLead.textContent = state === 'skipped' ? (lang === 'ar' ? 'لم يُبحث عن البراءات لأنك طلبت رقم DOI لورقة محددة.' : 'Patent search skipped for this exact paper DOI.') : (searched ? (EP_SEARCHED[lang] || EP_SEARCHED.en)
         : state === 'empty' ? say.empty
         : state === 'failed' ? say.failed
         : (EP_LEAD[lang] || EP_LEAD.en)) + checked;
       /* The paragraph explains why nothing is searched. Over a list of searched records, or
          over a register that was asked, it would be false, so it steps aside. */
-      epIntro.hidden = searched || state === 'empty' || state === 'failed';
+      epIntro.hidden = searched || state === 'empty' || state === 'failed' || state === 'skipped';
     };
     srcEl.before(epPanel);
     /* The query the person typed travels in the URL they click. Their own browser
@@ -830,6 +855,7 @@
           : p.date && Array.isArray(p.dateSources) && p.dateSources.length
             ? '<bdi>' + esc(p.date + ' · ' + p.dateSources.join(', ')) + '</bdi>'
             : p.year ? esc(p.year) : '',
+        cutoffExplanation(p.rangeStatus) ? '<span class="iv-read" data-read="0">' + esc(cutoffExplanation(p.rangeStatus)) + '</span>' : '',
         p.type ? esc(typeLabel(p.type)) : '',
         p.source ? '<bdi class="prov">' + esc(p.source) + '</bdi>' : '',
         usable(p)
@@ -861,7 +887,7 @@
         cb.checked = false;
         if (picked[p.id]) { delete picked[p.id]; }
         why = p.retracted ? L('pick_retracted', 'Retracted, so it cannot be selected')
-          : L('pick_meta', 'Metadata only: no readable text, so it cannot be selected');
+          : cutoffExplanation(p.rangeStatus) || L('pick_meta', 'Metadata only: no readable text, so it cannot be selected');
         cb.title = why;
       }
       cb.addEventListener('change', function () {
@@ -972,6 +998,8 @@
         lines.push('   published: ' + L('date_unknown', 'no publication date in the record'));
       }
       if (evidenceLine(p)) lines.push('   date evidence: ' + evidenceLine(p));
+      if (cutoffExplanation(p.rangeStatus)) lines.push('   cutoff: ' + cutoffExplanation(p.rangeStatus));
+      if (p.rangeStatus) lines.push('   date window: ' + (p.rangeFrom || '—') + ' … ' + (p.rangeTo || '—') + ' · ' + p.rangeStatus);
       if (stateWords(p)) lines.push('   state: ' + stateWords(p));
       if (p.url) lines.push('   ' + p.url);
       return lines.join('\n');
@@ -1224,13 +1252,18 @@
      wait for the slowest of the two. So the papers land first, then this asks, and a register
      that was cold gets one more try a couple of seconds later, which is usually enough to land
      on the warm copy. */
-  function loadPatents(topic) {
+  function loadPatents(topic, generation) {
     var attempt = 0;
+    if (generation !== patentGeneration) return Promise.resolve(false);
+    var control = window.AbortController ? new AbortController() : null;
+    patentCtrl = control;
     function go() {
+      if (generation !== patentGeneration || (control && control.signal.aborted)) return Promise.resolve(false);
       attempt++;
-      return fetch('/api/patent?q=' + encodeURIComponent(topic), { headers: { accept: 'application/json' } })
+      return fetch('/api/patent?q=' + encodeURIComponent(topic), { headers: { accept: 'application/json' }, signal: control ? control.signal : undefined })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j || {} }; }); })
         .then(function (res) {
+          if (generation !== patentGeneration || (control && control.signal.aborted)) return false;
           var rows = (res.body.patents || []).filter(function (x) { return x && x.publicationNumber && x.title; });
           patentSources = Array.isArray(res.body.sourceStatus) ? res.body.sourceStatus : [];
           patentSearchedOn = String(res.body.searchedOn || '');
@@ -1244,7 +1277,7 @@
             return true;
           }
           paintPatentSources();
-          if (attempt < 2) {
+          if (attempt < 2 && patentPending) {
             /* A scan the register is still running gets longer than a plain retry: the
                page already told the reader it is reading, and the answer usually lands
                within ten seconds of the scan starting. */
@@ -1264,7 +1297,8 @@
     var p = lastParams;
     if (lastPlan) explain(lastPlan);
     say(statusEl, L('searching', 'Searching publication sources…'), '');
-    if (nextPage === 1) { papers = []; skeleton(); }
+    if (nextPage === 1) { resetPatentSearch(); papers = []; skeleton(); }
+    var patentTicket = patentGeneration;
     runBtn.disabled = true;
     if (moreBtn) moreBtn.disabled = true;
     showRetry(false);
@@ -1306,8 +1340,10 @@
         hasMore = !!data.hasMore;
         /* Patents are a second register and arrive beside the papers. They are their own rows,
            with their own badge, and a search that brought none says why in the panel. */
-        patents = (data.patents && Array.isArray(data.patents.rows)) ? data.patents.rows : [];
-        if (paintPatentState) paintPatentState(patents);
+        if (nextPage === 1) {
+          patents = (data.patents && Array.isArray(data.patents.rows)) ? data.patents.rows : [];
+          if (paintPatentState) paintPatentState(patents, data.doi ? 'skipped' : undefined);
+        }
         mergePage(data.rows || []);
         renderResults();
         settleInterpret(sources.some(function(s) { return s.status === 'ok'; }) ? 'ok' : 'warn');
@@ -1326,6 +1362,11 @@
               { s: data.doi }), 'error');
             showRetry(false);
             return;
+          }
+          if (data.doi && data.registersIncomplete) {
+            var incomplete = (data.registersIncompleteNames || []).join(', ');
+            say(statusEl, fmt(L('doi_incomplete', document.documentElement.lang === 'ar' ? 'التحقق من DOI لم يكتمل في: {list}. لا يعني ذلك عدم وجود السجل.' : 'DOI verification was incomplete at: {list}. This does not establish that the record is absent.'), {list:incomplete}), 'warn');
+            showRetry(true); return;
           }
           /* A register that never answered is not a register with nothing in it.
              Saying "no records matched" over a failed source tells a person the
@@ -1347,6 +1388,8 @@
           var out = data.outsideRangeRows[0];
           say(statusEl, fmt(L('iv_doi_outside', 'This record is dated {d}, outside the range you set. It is shown because you asked for it by its number.'),
             { d: out.date }), 'warn');
+        } else if (data.doi && Array.isArray(data.unverifiedRangeRows) && data.unverifiedRangeRows.length) {
+          say(statusEl, cutoffExplanation('unverified'), 'warn');
         } else {
         var okCount = sources.filter(function (s) { return s.status === 'ok'; }).length;
         var answered = okCount === 1 ? L('results_source_one', '1 source answered')
@@ -1372,7 +1415,7 @@
         say(statusEl, statusMsg, (!usableCount || !okCount) ? 'warn' : (failed.length ? 'warn' : 'ok'));
         }
         /* Patents after the papers, never before them. */
-        if (nextPage === 1 && p.q) loadPatents(p.q);
+        if (nextPage === 1 && p.q && !data.doi) loadPatents(p.q, patentTicket);
         if (nextPage === 1) {
           log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
           log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
@@ -1490,6 +1533,7 @@
   function exactPatent(id, p) {
     var t = EXACT_COPY[document.documentElement.lang] || EXACT_COPY.en;
     var ticket = ++seq;
+    resetPatentSearch();
     if (ctrl) ctrl.abort();
     if (timer) { clearTimeout(timer); timer = null; }
     ctrl = null; lastParams = null; picked = {}; papers = []; sources = []; hasMore = false; page = 0;
@@ -1674,7 +1718,7 @@
       search(true);
       return;
     }
-    ++seq; if (ctrl) ctrl.abort(); if (timer) { clearTimeout(timer); timer = null; }
+    ++seq; resetPatentSearch(); if (ctrl) ctrl.abort(); if (timer) { clearTimeout(timer); timer = null; }
     runBtn.disabled = false; lastParams = null; explain({kind:'topic',value:''});
     papers = []; sources = []; picked = {}; hasMore = false; page = 0; futureDropped = 0; dateDropped = 0; noDateDropped = 0; conflictingDateDropped = 0; relevanceDropped = 0;
     listEl.innerHTML = ''; if (srcEl) srcEl.innerHTML = ''; if (moreBtn) moreBtn.hidden = true;
@@ -1700,20 +1744,24 @@
   function dossierCsv() {
     var rows = [['title', 'authors', 'first_author', 'author_count', 'journal', 'year', 'type', 'doi', 'cited_by', 'added',
                  'kind', 'published', 'source', 'state', 'snapshot', 'number', 'readable', 'retrieved', 'source_url',
-                 'record_id', 'all_sources', 'date_precision', 'date_status', 'date_evidence', 'retracted', 'corrected', 'open_access']];
+                 'record_id', 'all_sources', 'date_precision', 'date_status', 'date_evidence', 'retracted', 'corrected', 'open_access',
+                 'range_status', 'range_from', 'range_to']];
     dossier.forEach(function (p) {
       var names = (p.authorList && p.authorList.length) ? p.authorList : (p.author ? [p.author] : []);
       rows.push([p.title, names.join('; '), p.author || '', String(p.authors || names.length || 1),
                  p.journal || '', p.year || '', p.type || '', p.doi || '', String(p.cited || 0), p.added || '',
-                 p.kind || '', p.published || '', p.source || '', stateWords(p), '', '', '', '', doiUrl(p.doi),
+                 p.kind || p.type || '', p.published || p.iso || '', p.source || p.register || '', stateWords(p), '', '', '', '', p.url || doiUrl(p.doi),
                  p.id || '', (p.sources || []).join('; '), p.iso ? datePrecision(p.iso) : '',
                  p.dateStatus || (p.iso ? 'known' : 'unknown'), evidenceLine(p),
-                 p.retracted ? 'yes' : 'no', p.corrected ? 'yes' : 'no', (p.oa && p.oa.url) || '']);
+                 p.retracted ? 'yes' : 'no', p.corrected ? 'yes' : 'no', (p.oa && p.oa.url) || '',
+                 p.rangeStatus || '', p.rangeFrom || '', p.rangeTo || '']);
     });
     patentDossierRows().forEach(function (pt) {
       rows.push(['', '', '', '0', '', String(pt.date || '').slice(0, 4),
                  'patent', '', '0', '', pt.kind, pt.date, pt.source,
-                 pt.state, '', pt.number, pt.text, pt.retrieved, pt.url]);
+                 pt.state, '', pt.number, pt.text, pt.retrieved, pt.url,
+                 pt.number, pt.source, pt.date ? datePrecision(pt.date) : '', pt.date ? 'known' : 'unknown',
+                 pt.date && pt.source ? pt.source + ' ' + pt.date : '', '', '', '', '', '', '']);
     });
     return rows.map(function (r) {
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
@@ -1747,6 +1795,8 @@
       if (p.dateStatus === 'conflicting') out.push('N1  - date conflict: ' + L('date_conflict', 'the registers disagree on this date'));
       else if (p.iso) out.push('DA  - ' + p.iso, 'N1  - date precision: ' + datePrecision(p.iso));
       if (evidenceLine(p)) out.push('N1  - date evidence: ' + evidenceLine(p));
+      if (cutoffExplanation(p.rangeStatus)) out.push('N1  - cutoff: ' + cutoffExplanation(p.rangeStatus));
+      if (p.rangeStatus) out.push('N1  - date window: ' + (p.rangeFrom || '—') + ' … ' + (p.rangeTo || '—') + ' · ' + p.rangeStatus);
       if (stateWords(p)) out.push('N1  - state: ' + stateWords(p));
       if (p.url) out.push('UR  - ' + p.url);
       out.push('ER  - ');

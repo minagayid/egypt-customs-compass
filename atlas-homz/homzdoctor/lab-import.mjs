@@ -9,6 +9,18 @@
 /* How many of the read rows go into the form. A report can carry more than the
    case route takes, so the answer says how many were left out rather than
    dropping them silently. */
+// A manually confirmed OCR value accepts an explicit decimal only. Do not let
+// Number() coerce hexadecimal, exponent notation, blanks, or ambiguous grouped commas.
+export function parseManualLabValue(value) {
+  const digits = '٠١٢٣٤٥٦٧٨٩';
+  const raw = String(value ?? '').trim().replace(/[٠-٩]/g, d=>String(digits.indexOf(d))).replace(/٫/g,'.');
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+|\d+,\d{1,2})$/.test(raw)) return null;
+  const n = Number(raw.replace(',','.'));
+  return Number.isFinite(n) ? n : null;
+}
+const rangeText = row => row.ref_uncertain ? row.ref_text || String(row.ref_low || '') :
+  (row.ref_low != null || row.ref_high != null) ? [row.ref_low,row.ref_high].join('–') + (row.ref_unit ? ' ' + row.ref_unit : '') : '';
+const blockingReference = got => (got.unread || []).some(x=>['detached_reference','conflicting_reference'].includes(x.reason));
 export function takeRows(pending, current, max) {
   const room = Math.max(0, max - current);
   const take = pending.slice(0, room);
@@ -98,6 +110,7 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
     if (!got.ok) {
       sayIt(t('labOcrNone'), true);
       showUnread(got.unread);
+      showOverflow(got.overflow);
       return;
     }
     /* The report beside the rows it produced. A row read at low confidence is not
@@ -133,14 +146,15 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
         line.appendChild(why);
         const wanted = row;
         valueEl.addEventListener('input', () => {
-          const typed = Number(String(valueEl.value).replace(',', '.'));
-          wanted.typed = Number.isFinite(typed) && valueEl.value.trim() !== '' ? typed : null;
+          wanted.typed = parseManualLabValue(valueEl.value);
         });
       } else {
         valueEl = document.createElement('span');
         valueEl.textContent = ` ${row.value}${row.unit ? ' ' + row.unit : ''}`;
         line.appendChild(valueEl);
       }
+      const range = rangeText(row);
+      if (range) { const source = document.createElement('span'); source.className = 'hd-note'; source.textContent = range; line.appendChild(source); }
       const crop = labOcr.cropOf(got.canvas, row.box);
       if (crop) {
         const piece = document.createElement('img');
@@ -157,22 +171,26 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
     add.className = 'btn small';
     add.textContent = t('labImportAdd');
     add.addEventListener('click', () => {
+      if (blockingReference(got)) { sayIt(t('labReferenceUnresolved'), true); return; }
       const ready = pending
         .map((r) => (r.value == null ? { ...r, value: r.typed } : r))
         .filter((r) => r.value != null && Number.isFinite(Number(r.value)));
       if (!ready.length) { sayIt(t('labOcrNothing'), true); return; }
+      if (ready.length !== pending.length) { sayIt(t('labOcrUnresolved', {n: pending.length-ready.length}), true); return; }
       const current = document.querySelectorAll('#hd-labs .hd-lab-row').length;
       const { take, rest } = takeRows(ready, current, max);
       for (const row of take) {
         addLabRow(row.name, String(row.value), row.unit || '',
           row.ref_low != null ? String(row.ref_low) : '',
           row.ref_high != null ? String(row.ref_high) : '',
-          row.marker ? row.marker.toUpperCase() : '');
+          row.marker ? row.marker.toUpperCase() : '', row.ref_unit || '');
       }
       sayIt(rest ? t('labImportFull', { max, n: take.length, rest }) : t('labImportAdded', { n: take.length }), rest > 0);
       clearPreview();
       save();
     });
+    showUnread(got.unread);
+    showOverflow(got.overflow);
     preview.appendChild(add);
     preview.hidden = false;
     sayIt(t('labImportFound', { n: pending.length }));
@@ -194,12 +212,15 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
         : await readReport({ text: paste.value });
       if (!got.ok) {
         sayIt(got.reason === 'no_text_layer' ? t('labImportScan') : t('labImportNone'), true);
+        showUnread(got.unread);
+        showOverflow(got.overflow);
         return;
       }
       pending = got.rows;
       for (const row of pending) {
         const line = document.createElement('p');
-        const range = row.ref_low != null ? ` (${row.ref_low}–${row.ref_high})` : '';
+        const rawRange = rangeText(row);
+        const range = rawRange ? ` (${rawRange})` : '';
         line.textContent = `${row.name} ${row.value}${row.unit ? ` ${row.unit}` : ''}${range}${row.marker ? ` ${row.marker.toUpperCase()}` : ''}`;
         preview.appendChild(line);
       }
@@ -208,13 +229,14 @@ export function mountLabImport({ host, addLabRow, t, esc, max, save = () => {}, 
       add.className = 'btn small';
       add.textContent = t('labImportAdd');
       add.addEventListener('click', () => {
+        if (blockingReference(got)) { sayIt(t('labReferenceUnresolved'), true); return; }
         const current = document.querySelectorAll('#hd-labs .hd-lab-row').length;
         const { take, rest } = takeRows(pending, current, max);
         for (const row of take) {
           addLabRow(row.name, String(row.value), row.unit || '',
             row.ref_low != null ? String(row.ref_low) : '',
             row.ref_high != null ? String(row.ref_high) : '',
-            row.marker ? row.marker.toUpperCase() : '');
+            row.marker ? row.marker.toUpperCase() : '', row.ref_unit || '');
         }
         sayIt(rest
           ? t('labImportFull', { max, n: take.length, rest })
