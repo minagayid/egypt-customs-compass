@@ -121,7 +121,10 @@ test("kept: a name is matched by whole words only", () => {
   for (const name of ["Alkaline phosphatase", "Creatine kinase", "Vitamin K"]) {
     assert.equal(read(name, "5", "U/L").key, null, name);
   }
-  assert.equal(read("Hemoglobin A1c", "5.6", "%").key, "hemoglobin");
+  // This line used to read "hemoglobin", and that expectation was the defect: it is the P0 that
+  // read a normal 5.6% HbA1c as 5.6 g/dL of haemoglobin. The whole name is the name, and it
+  // reaches the HbA1c row or nothing.
+  assert.equal(read("Hemoglobin A1c", "5.6", "%").key, "hba1c");
 });
 
 test("kept: a name the table does not hold stays visible as not-in-table", () => {

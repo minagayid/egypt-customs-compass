@@ -1,5 +1,5 @@
 {
- "count": 2156,
+ "count": 2159,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -426,6 +426,7 @@
   "a prescription recommendation with no medicine in it is not a prescription": "routine",
   "a printed ratio keeps both numbers and is found in the picture": "routine",
   "a provider 400 about JSON is retried once, and the second answer is used": "routine",
+  "a qualifier in the name is the meaning, not a longer fragment to ignore": "routine",
   "a quiet case says what it rests on instead of abstaining": "routine",
   "a quotation of advice does not reach the band": "routine",
   "a re-render would wipe a hospital list that is on screen": "routine",
@@ -451,6 +452,7 @@
   "a refused route read a case": "routine",
   "a rejection is passed through as itself, not turned into a timeout": "routine",
   "a repair at 80 must not pass the raised bar": "routine",
+  "a report that prints its own interval still governs, unit or no unit": "routine",
   "a request that never answers is cut off, and says why": "routine",
   "a request with no session read the queue": "routine",
   "a reserved slice is not available to a second measurement": "routine",
@@ -1449,6 +1451,7 @@
   "the page validates before reading, on every path that draws a case": "routine",
   "the pair is checked, and a typed id that is not the account id is caught": "routine",
   "the pair rule is in the table, at emergency, and says what it is for": "routine",
+  "the pairs the owner named each reach their own row, and none reaches its prefix": "routine",
   "the panel asks the route that answers only about the account asking": "routine",
   "the panel exists in both languages, each with its own direction and canonical": "routine",
   "the panel must not read a case id from the URL": "routine",

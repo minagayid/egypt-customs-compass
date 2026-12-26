@@ -636,26 +636,53 @@ const LABS = [
 const LAB_SPLIT = /[^\p{L}\p{N}+]+/u;
 const labTokens = (value) => String(value == null ? '' : value).toLowerCase().split(LAB_SPLIT).filter(Boolean);
 
+/* Words a report prints around a name that are not part of it. They are dropped before the name is
+ * matched, so «Serum creatinine» and «White blood cells count» are the names they are. */
+const LAB_FILLER = new Set(['count', 'level', 'serum', 'plasma', 'total', 'test', 'result', 'value',
+  'reading', 'concentration', 'in', 'the', 'of', 'and', 'ratio', 'blood']);
+
+/* Which row a printed name is.
+ *
+ * The rule is coverage, not length: a row matches only when every word of the name is a word that
+ * row is known by. Scoring by the length of the matched alias is what read "Hemoglobin A1c" as
+ * haemoglobin - "hemoglobin" is ten characters and "a1c" is three - and then compared a
+ * percentage against a g/dL interval. A longer substring is not a better match; the whole name is.
+ * A name no row accounts for is refused here rather than matched to its longest fragment, so the
+ * row says "not in the table" instead of answering a different question.
+ */
 function matchLab(name) {
-  const tokens = labTokens(name);
+  const tokens = labTokens(name).filter((t) => !LAB_FILLER.has(t));
   if (!tokens.length) return null;
+  const wanted = new Set(tokens);
   let best = null;
   for (const lab of LABS) {
+    const known = new Set();
+    let longest = 0;
     for (const alias of lab.aliases) {
-      const parts = labTokens(alias);
+      const parts = labTokens(alias).filter((t) => !LAB_FILLER.has(t));
       if (!parts.length) continue;
       if (parts.length === 1 && parts[0].length < 2) continue;
-      for (let start = 0; start + parts.length <= tokens.length; start++) {
-        let hit = true;
-        for (let i = 0; i < parts.length; i++) {
-          if (tokens[start + i] !== parts[i]) { hit = false; break; }
-        }
-        if (!hit) continue;
-        const score = parts.join(' ').length;
-        if (!best || score > best.score) best = { lab, score };
-        break;
-      }
+      for (const part of parts) known.add(part);
+      longest = Math.max(longest, parts.join(' ').length);
     }
+    let covered = 0;
+    for (const token of wanted) if (known.has(token)) covered += 1;
+    // The row has to account for the whole name, or it is answering something else.
+    if (covered !== wanted.size) continue;
+    /* And one of its own aliases has to be a phrase the name actually contains. Without this,
+       "Hemoglobin" matched the HbA1c row, because that row is known by "glycated hemoglobin" and
+       so carries the word hemoglobin in its vocabulary. The alias is the row's claim on the name;
+       a word it merely contains is not. */
+    let matched = 0;
+    for (const alias of lab.aliases) {
+      const parts = labTokens(alias).filter((t) => !LAB_FILLER.has(t));
+      if (!parts.length) continue;
+      if (parts.length === 1 && parts[0].length < 2) continue;
+      if (parts.every((part) => wanted.has(part))) matched = Math.max(matched, parts.join(' ').length);
+    }
+    if (!matched) continue;
+    // Two rows can both claim it; the longer alias is the more specific claim.
+    if (!best || matched > best.longest) best = { lab, longest: matched };
   }
   return best ? best.lab : null;
 }
@@ -667,6 +694,10 @@ function matchLab(name) {
 const UNIT_SPELLINGS = new Map([
   ['k/ul', '10^9/l'], ['x10^9/l', '10^9/l'], ['10*9/l', '10^9/l'], ['1000/ul', '10^9/l'], ['10^3/ul', '10^9/l'],
   ['uiu/ml', 'miu/l'], ['iu/l', 'u/l'], ['µmol/l', 'umol/l'], ['μmol/l', 'umol/l'],
+  /* The percent sign has spellings, and the HbA1c row is the one that reads in percent. A person
+     who types "5.6 percent" is giving the same unit as "5.6 %"; refusing it would hide a real
+     HbA1c behind a message about the unit, which is the other half of the same failure. */
+  ['%', '%'], ['percent', '%'], ['pct', '%'], ['٪', '%'],
 ]);
 function canonicalUnit(unit) {
   /* A micro sign is the same unit as a letter u, and a report is as likely to print µ as u. Without
@@ -721,7 +752,12 @@ export function interpretLabs(rows, intake) {
       });
       continue;
     }
-    const converted = convert(row.value, row.unit, lab);
+    /* No unit is not the same as the row's unit. Stamping one on and then comparing against that
+       unit's interval is how 5.6% became 5.6 g/dL and a normal HbA1c read as severe anaemia. An
+       absent unit is refused the way a blank sex is: the row is shown, the comparison is not
+       made, and the page asks for the unit. */
+    const noUnit = !String(row.unit == null ? '' : row.unit).trim();
+    const converted = noUnit ? { value: row.value, converted: false, unit: lab.unit, no_unit: true } : convert(row.value, row.unit, lab);
     // A report that prints its own interval governs its own values.
     const reportRange = row.refLow != null && row.refHigh != null;
     const split = !reportRange && sex === 'n' && sexSplit(lab);
@@ -736,6 +772,7 @@ export function interpretLabs(rows, intake) {
     let flag = 'unknown';
     let note = '';
     if (!adult) note = 'under-18';
+    else if (noUnit) note = 'unit-required';
     else if (converted.unknown_unit) note = 'unit-not-recognised';
     else if (split) note = 'sex-range';
     else if (low != null && cmpValue < low) flag = 'low';
@@ -752,7 +789,7 @@ export function interpretLabs(rows, intake) {
       name: row.name,
       key: lab.key,
       value: row.value,
-      given_unit: row.unit || lab.unit,
+      given_unit: row.unit || '',
       value_usual: converted.converted ? roundTo(converted.value, Math.max(dp, 1)) : Math.round(converted.value * 1000) / 1000,
       unit: lab.unit,
       low, high,
