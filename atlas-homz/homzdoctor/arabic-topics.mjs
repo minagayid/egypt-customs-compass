@@ -40,6 +40,28 @@ export function normAr(value) {
 
 const cache = new WeakMap();
 
+/* People write Arabic with the conjunction and the preposition attached: «وحرارة», «في الزور».
+ * The dictionary holds the bare word, so «وحرارة» missed a curated mapping that «حرارة» had and
+ * «التهاب في الزور» never reached «التهاب البلعوم». This splits a leading و/ف when what is left
+ * is something the index or the curated map knows, and drops the prepositions that carry no
+ * symptom, so the words that do carry one are adjacent again. Nothing is guessed: a token is
+ * only split when the remainder is already a known word. */
+const PREPOSITIONS = new Set(['في', 'من', 'علي', 'عن', 'مع']);
+function splitToken(word, index) {
+  const known = (w) => index.keys.has(w) || Boolean(index.curated[w]) || index.strong.has(w);
+  const out = [];
+  let current = word;
+  for (let pass = 0; pass < 2; pass += 1) {
+    if (current.length > 2 && (current[0] === 'و' || current[0] === 'ف')) {
+      const rest = current.slice(1);
+      if (known(rest) && !known(current)) { out.push(current); current = rest; break; }
+    }
+    break;
+  }
+  out.push(current);
+  return out;
+}
+
 function indexOf(payload) {
   if (cache.has(payload)) return cache.get(payload);
   const keys = new Map();
@@ -76,17 +98,26 @@ export function matchArabicTopics(payload, text, options = {}) {
   const found = new Map();
   for (const words of clauses(String(text || ''))) {
     const states = clauseStates(words);
+    /* Build the matching stream: split attached conjunctions, drop prepositions, and keep each
+     * token paired with the denial state of the clause word it came from. */
+    const stream = [];
+    words.forEach((word, i) => {
+      for (const piece of splitToken(word, index)) {
+        if (PREPOSITIONS.has(piece)) continue;
+        stream.push({ word: piece, denied: Boolean(states[i]) });
+      }
+    });
     // A curated token is loud on its own: the clinician put it in because it names a topic a
     // reader would type, so it is not held to the strong-word list.
-    const curatedAt = words.map((word) => Boolean(index.curated[word]));
-    const tokens = words.map((word) => index.curated[word] || word);
+    const curatedAt = stream.map((t) => Boolean(index.curated[t.word]));
+    const tokens = stream.map((t) => index.curated[t.word] || t.word);
     for (let len = Math.min(index.maxWindow, tokens.length); len >= 1; len -= 1) {
       for (let start = 0; start + len <= tokens.length; start += 1) {
         const phrase = tokens.slice(start, start + len).join(' ');
         const entry = index.keys.get(phrase);
         if (!entry) continue;
         // A denial covers its own clause: «مش عندي حرارة» is not a fever.
-        if (states[start]) continue;
+        if (stream[start].denied) continue;
         if (len === 1 && !index.strong.has(phrase) && !curatedAt[start]) continue;
         const score = len === 1 ? index.strongScore : len * len;
         const key = entry.id + '|' + entry.ar;

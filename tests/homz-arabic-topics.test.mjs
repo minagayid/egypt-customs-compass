@@ -29,6 +29,21 @@ test('the seven sentences from the spec, with the three corrections', () => {
   assert.deepEqual(hits('عايز أحجز'), []);
 });
 
+test('a routine Arabic case gets the topics an English one does', () => {
+  // Found by a hand walk: the English case listed Sore Throat and Fever, the Arabic case listed
+  // nothing, because «وحرارة» carried its conjunction and «الزور» is the Egyptian word for a
+  // throat whose label is «التهاب البلعوم». Both are the same defect - an Arabic reader getting
+  // less than an English one - and neither is fixed by hiding the empty section.
+  const routine = hits('عندي التهاب في الزور وحرارة خفيفة من تلات أيام، وبيوجعني لما ببلع');
+  assert.ok(routine.includes('التهاب البلعوم'), routine.join(' | '));
+  assert.ok(routine.length >= 2, 'a routine case shows more than one topic, as the English one does');
+  // The conjunction and the preposition are stripped only where what is left is a known word.
+  assert.deepEqual(hits('مفيش حرارة بس عندي كحة'), ['سعال']);
+  assert.deepEqual(hits('مش عندي حرارة'), []);
+  // A word that is not in the file is still not a topic, with or without its conjunction.
+  assert.deepEqual(hits('وعايز أحجز'), []);
+});
+
 test('a denial does not produce a card, and a contrast ends the denial', () => {
   assert.deepEqual(hits('مش عندي حرارة'), []);
   assert.deepEqual(hits('مفيش سخونية'), []);

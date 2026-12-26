@@ -50,6 +50,15 @@ STRONG = [
 ]
 STRONG_SCORE = 4
 
+# Egyptian words for a topic whose Wikidata label is Modern Standard Arabic and whose alias list
+# does not carry them. Keyed by the English label so the row is found whatever its Arabic label
+# is, and only ever added when the row exists in the source. This is the same rule as CURATED:
+# a clinician's word, not a generated translation, and nothing here invents a topic.
+ALIASES = {
+    'pharyngitis': ['التهاب الزور', 'التهاب الحلق', 'التهاب في الزور', 'التهاب في الحلق'],
+    'streptococcal pharyngitis': ['التهاب الزور بالعقديات', 'التهاب الحلق بالعقديات'],
+}
+
 
 def norm(value):
     """The same normalisation the page runs at match time. Kept identical on purpose."""
@@ -80,6 +89,11 @@ def load():
             if not label or label == 'None':
                 continue
             aliases = [a for a in (row.get('ar_aliases') or []) if a and a != 'None']
+            # A row the Egyptian list names gets those words as aliases too, so «التهاب الزور»
+            # reaches the same topic «التهاب البلعوم» does.
+            for extra in ALIASES.get((row.get('en_label') or '').strip().lower(), []):
+                if extra not in aliases:
+                    aliases.append(extra)
             topic = (row.get('medlineplus_topic') or '').strip()
             url = (row.get('medlineplus_url') or '').strip()
             article = (row.get('article_url') or '').strip()

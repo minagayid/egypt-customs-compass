@@ -1181,8 +1181,8 @@ $('hd-form').addEventListener('submit', async (event) => {
       // What the person acknowledged travels with the case, so the record can say what they
       // were told and when, rather than only that a box was ticked on a page.
       body: JSON.stringify(editing
-        ? { id: state.id, token: state.token, intake: body.intake, labs: body.labs, medicines: 'defer' }
-        : { ...body, medicines: 'defer', consent: { acknowledged: acknowledged(), wording: 'store-note-120d', lang: lang === 'ar' ? 'ar' : 'en' } }),
+        ? { id: state.id, token: state.token, lang: lang === 'ar' ? 'ar' : 'en', intake: body.intake, labs: body.labs, medicines: 'defer' }
+        : { ...body, lang: lang === 'ar' ? 'ar' : 'en', medicines: 'defer', consent: { acknowledged: acknowledged(), wording: 'store-note-120d', lang: lang === 'ar' ? 'ar' : 'en' } }),
     }), CREATE_TIMEOUT_MS, 'create');
     const data = await withTimeout(response.json(), 8000, 'create-body').catch(() => ({}));
     if (!response.ok) {

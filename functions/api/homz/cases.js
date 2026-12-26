@@ -16,8 +16,24 @@ const DEMO_NOTICE = {
   en: 'Demonstration: this case was prepared and shown, and nothing was stored. No case id exists, so it cannot be opened again, reviewed by a clinician, or deleted, because there is nothing to delete.',
   ar: 'ده عرض تجريبي: الحالة اتجهزت واتعرضت، ومفيش حاجة اتخزنت. مفيش معرّف للحالة، يعني مش هينفع تتفتح تاني، ولا دكتور يراجعها، ولا تتحذف، لأن مفيش حاجة تتحذف أصلًا.',
 };
-function demoNotice(lang) {
-  return lang === 'ar' ? DEMO_NOTICE.ar : DEMO_NOTICE.en;
+/* Which language the page is being read in. The body says so; a client that does not say so is
+ * still on a page that does - the referer carries /ar/, and Accept-Language is the reader's own
+ * setting - and the notice must not fall back to English for an Arabic reader, because this is
+ * the sentence that tells them their words were not kept. */
+function pageLanguage(body, request) {
+  const said = String((body && body.lang) || (body && body.consent && body.consent.lang) || '').toLowerCase();
+  if (said.startsWith('ar')) return 'ar';
+  if (said) return 'en';
+  try {
+    const ref = new URL(request.headers.get('referer') || '');
+    if (/^\/ar(\/|$)/.test(ref.pathname)) return 'ar';
+  } catch { /* no referer */ }
+  const accept = String(request.headers.get('accept-language') || '').toLowerCase();
+  if (accept.startsWith('ar')) return 'ar';
+  return 'en';
+}
+function demoNotice(body, request) {
+  return pageLanguage(body, request) === 'ar' ? DEMO_NOTICE.ar : DEMO_NOTICE.en;
 }
 import { caseOwner, reviewerSignedIn } from './clinic/_access.mjs';
 
@@ -106,7 +122,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       return json({
         demo: true,
         persisted: false,
-        notice: demoNotice(body.lang),
+        notice: demoNotice(body, request),
         case: publicCase(preview),
         summary: caseSummary(preview),
       });
