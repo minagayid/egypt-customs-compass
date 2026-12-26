@@ -23,7 +23,8 @@ function element(id) {
     hasAttribute(name) { return name in el.attributes; },
     addEventListener(type, fn) { (el.listeners[type] = el.listeners[type] || []).push(fn); },
     listeners: {}, focus() {}, appendChild() {}, insertBefore() {},
-    querySelector() { return null; }, querySelectorAll() { return []; },
+    querySelector(sel) { return el.queries && el.queries[sel] ? el.queries[sel] : null; },
+    querySelectorAll() { return []; },
     classList: {add() {}, remove() {}, toggle() {}, contains() { return false; }},
   };
   return el;
@@ -39,6 +40,9 @@ function boot(meAnswer) {
    * hidden, the sign-in form is not. */
   nodes.get('acc-up').hidden = true;
   nodes.get('acc-google').hidden = true;
+  /* The divider between the Google button and the email form, as the served markup has it. */
+  const divider = element('acc-or');
+  nodes.get('acc-signin-card').queries = {'.acc-or': divider};
   nodes.get('acc-config').dataset.config = JSON.stringify({
     tenant: 'genopedia', lang: 'en', pass_min: 12, back: '/genopedia/',
     strings: {err_generic: 'That did not work.', in_go: 'Sign in', working: 'Working...',
@@ -81,6 +85,8 @@ test('the sign-in form is not drawn while the session answer is still coming', (
   const nodes = boot(new Promise(() => {}));
   assert.equal(nodes.get('acc-in').hidden, true, 'a password field was offered before the answer arrived');
   assert.equal(nodes.get('acc-signin-card').getAttribute('aria-busy'), 'true', 'the card says it is busy');
+  assert.equal(nodes.get('acc-signin-card').queries['.acc-or'].hidden, true,
+    'the divider must be held with the form, or the card shows a rule with nothing under it');
 });
 
 test('the Google button is not drawn while the session answer is still coming', async () => {
@@ -113,6 +119,7 @@ test('a signed-out answer releases the form', async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(nodes.get('acc-in').hidden, false, 'the form has to be reachable once the answer is in');
   assert.equal(nodes.get('acc-signin-card').hasAttribute('aria-busy'), false);
+  assert.equal(nodes.get('acc-signin-card').queries['.acc-or'].hidden, false, 'and the divider comes back with it');
 });
 
 test('a failed session answer releases the form rather than holding the card forever', async () => {

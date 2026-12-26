@@ -630,14 +630,20 @@
      * answer might take back, and the answer always releases the card one way or the other. */
     var signInCard = $('acc-signin-card');
     var heldForm = $('acc-in');
+    /* The divider that says "or use your email" is static markup, not part of the form, so hiding
+     * the form alone left a rule with nothing under it - a card that reads as a page which failed
+     * to finish loading. It is held and released with the form. */
+    var heldDivider = signInCard ? signInCard.querySelector('.acc-or') : null;
     function releaseCard() {
       sessionKnown = true;
       if (signInCard) signInCard.removeAttribute('aria-busy');
       if (heldForm) heldForm.hidden = false;
+      if (heldDivider) heldDivider.hidden = false;
       if (googleDeferred) { var ready = googleDeferred; googleDeferred = null; drawGoogleNow(ready); }
     }
     if (signInCard) signInCard.setAttribute('aria-busy', 'true');
     if (heldForm) heldForm.hidden = true;
+    if (heldDivider) heldDivider.hidden = true;
     /* And if the answer never comes - a dropped connection, a route that hangs - the card is
      * released anyway. A held card must not become a page with no way in. */
     setTimeout(releaseCard, 8000);
