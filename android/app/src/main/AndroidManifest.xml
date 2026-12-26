@@ -8,7 +8,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:allowBackup="true"
+        <!-- Backup is off, decided by Mina on 26 December 2026 at 08:07. The reason is the one
+             the audit row names: this app is a shell around a signed-in session, so a backup that
+             leaves the device takes the session with it - to a new phone, to a cloud account, to
+             whatever the device's backup target is. A person re-signing in is a small cost; a
+             session that travels is a leak that nobody notices. Nothing in the app stores data
+             worth restoring: the site holds the account, the app holds a browser. -->
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/appName"
         android:supportsRtl="true"
