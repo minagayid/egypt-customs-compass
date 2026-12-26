@@ -10,7 +10,8 @@ import { demoCase } from './demo-case.mjs';
 import { casePrompt, floorLevel, languageRule, retryEcho, run, shapeInitial, SYSTEM } from './assess.js';
 import { failureBody, modelReady, ModelError } from './model.mjs';
 import { echoMatches } from '../../../lib/homz/echo.mjs';
-import { echoRefusal } from './assess.js';
+import { bodyConsistent } from '../../../lib/homz/body.mjs';
+import { bodyRefusal, echoRefusal, readingText } from './assess.js';
 
 /* Fifteen, and the arithmetic rather than a number: a call measured 40 neurons on 25 December
    (Cloudflare's own analytics for the text rung, 14.06 a call, rounded up for headroom), so fifteen
@@ -267,6 +268,28 @@ export async function onRequestPost({ request, env }) {
         refused: 'echo_mismatch',
       });
     }
+    /* The echo matched, and the reading is still about somebody else's complaint. On 26 December the
+       Arabic throat fixture came back with a correct echo and a differential of appendicitis, kidney
+       infection and meningitis. The echo guard cannot see that: it reads the echo, and the echo was
+       right. This reads the reading itself, and refuses one that names body parts and none of the
+       person's. */
+    const consistent = bodyConsistent(intake.story || intake.main, readingText(shapedEchoed));
+    if (!consistent.ok) {
+      console.warn('[homz/demo] body refused', JSON.stringify({ said: [...consistent.said], read: [...consistent.read] }));
+      const refused = bodyRefusal({ intake, revision: 1 }, shapedEchoed, screened, consistent, { provider: reading.provider, model: reading.model });
+      return json({
+        demo: true, persisted: false, notice: demoReadingNotice(body.lang),
+        fixtureId: body.fixtureId, fixture: { intake: fixture.intake, labs: fixture.labs },
+        clinical_release: false, image_inference: false, prescription: null,
+        assessment: refused,
+        triage: { level: triage.level, matches: triage.matches },
+        disposition: decided,
+        calls_today: taken.used,
+        calls_per_day: DEMO_MODEL_CALLS_PER_DAY,
+        refused: 'body_mismatch',
+      });
+    }
+
     /* The retried answer, not the first one: when the first echo paraphrased and the second quoted
        the person's words, the reading shown has to be the one that passed the guard. Using `shaped`
        here showed the paraphrase that had just been rejected. */

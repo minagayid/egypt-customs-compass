@@ -21,6 +21,7 @@ import {
 import { resolveClinician, mayReview, assignedCase } from './clinic/_access.mjs';
 import { otcStatus } from './otc-eg.mjs';
 import { echoMatches } from '../../../lib/homz/echo.mjs';
+import { bodyConsistent } from '../../../lib/homz/body.mjs';
 import { screen } from './redflags.mjs';
 import { askJson, failureBody, modelReady, ModelError } from './model.mjs';
 
@@ -422,6 +423,50 @@ export function deterministicEmergency(record) {
  * differential, no self-care, no prescription. The case keeps the floor's level and says on the
  * page that the reading was refused.
  */
+/* The reading as one piece of text, for the body-part check: what it says, what it suspects, why,
+   and what it wants tested. The echo is left out on purpose - the echo is the model repeating the
+   person's words, and repeating them correctly is exactly what the wrong reading did. */
+export function readingText(shaped) {
+  if (!shaped) return '';
+  const diff = (shaped.differential || []).map((row) => `${row.condition || ''} ${row.why || ''}`);
+  const tests = (shaped.tests || []).map((row) => `${row.test || ''} ${row.why || ''} ${(row.excludes || []).join(' ')}`);
+  return [shaped.summary || '', ...diff, ...tests].join(' | ');
+}
+
+/**
+ * The reading is about a different part of the body from the one the person wrote about.
+ *
+ * This is the refusal for a confident wrong answer: the echo matched, the level was plausible, and
+ * the differential was about the abdomen when the person said their throat. A page that shows that
+ * sends somebody to the wrong place, which is worse than a page that shows nothing.
+ */
+export function bodyRefusal(record, shaped, screened, why, origin = {}) {
+  const arabic = isArabic(record);
+  return {
+    severity_class: screened,
+    effective_level: screened,
+    status: 'body_mismatch',
+    echo: (shaped && shaped.echo) || '',
+    echo_missing: [],
+    summary: arabic
+      ? 'القراءة رجعت بتتكلم عن حاجة تانية غير اللي الشخص قاله - عضو مختلف في الجسم - فمش بتتعرض. المستوى اللي فوق من فحص العلامات الثابت، وهو اللي بيتقرأ من كلام الشخص نفسه.'
+      : 'The reading came back about a different part of the body from the one the person wrote about, so it is not shown. The level above is from the fixed warning-pattern check, which reads the person\'s own words.',
+    differential: [],
+    tests: [],
+    note_for_clinician: arabic
+      ? 'اترفضت قراءة الموديل لأنها وصفت عضو مختلف عن اللي المريض قال عليه. محتاج قراءة بشرية.'
+      : 'The model\'s reading was refused: it described a different part of the body from the one the person wrote about. This case needs a human read.',
+    provider: origin.provider || null,
+    model: origin.model || null,
+    refused_by: 'body-guard',
+    body_said: [...(why && why.said) || []],
+    body_read: [...(why && why.read) || []],
+    stage: 'initial',
+    revision: (record && record.revision) || 1,
+    at: new Date().toISOString(),
+  };
+}
+
 export function echoRefusal(record, shaped, screened, why, origin = {}) {
   const arabic = isArabic(record);
   const now = new Date().toISOString();
@@ -696,6 +741,28 @@ export async function onRequestPost({ request, env }) {
         };
         await putCase(env, refused);
         return json({ assessment, case: publicCase(refused), refused: 'echo_mismatch' });
+      }
+      /* The same body-part check the demonstration runs, on the clinic path: an echo that matches
+         proves the model repeated the words, not that its reading is about them. */
+      const consistent = bodyConsistent(words, readingText(shapedEchoed));
+      if (!consistent.ok) {
+        console.warn('[homz/case] body refused', JSON.stringify({ said: [...consistent.said], read: [...consistent.read] }));
+        const assessment = bodyRefusal(record, shapedEchoed, screened, consistent, { provider, model });
+        const nowRefused = new Date().toISOString();
+        const refused = {
+          ...record,
+          assessment,
+          updated_at: nowRefused,
+          provenance: [...(record.provenance || []), {
+            step: 'clinical-check',
+            source: provider + ' · ' + model,
+            at: nowRefused,
+            ok: false,
+            detail: 'reading refused: it described a different part of the body · said ' + [...consistent.said].join(',') + ' · read ' + [...consistent.read].join(','),
+          }],
+        };
+        await putCase(env, refused);
+        return json({ assessment, case: publicCase(refused), refused: 'body_mismatch' });
       }
       const kept = shapedEchoed;
       const floor = floorLevel(screened, kept.severity_class);
