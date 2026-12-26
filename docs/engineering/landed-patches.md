@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| cdc560a | auth-lane | ff55911d | atlas-d1-auth-identity-tombstone-audit-af5c0917.patch | A session answers as the person its record names, and a revocation outlives its key |
 | a4f505e | auth-lane | 07f36b16 | atlas-d1-auth-revocation-and-reset-92966574.patch | Revocation trusts the cookie it is given, and two reset links have one winner |
 | 26fc893 | auth | 24c6c8d1 | atlas-unverified-case-gate-8bf3fe63.patch | An unconfirmed address cannot open a case |
 | 815eab8 | customs | 3e342d63 | atlas-customs-origin-preference-verdict-4522fc51.patch | The exporter route gets its agreement verdicts without a declared value |
