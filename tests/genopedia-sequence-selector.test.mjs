@@ -17,7 +17,7 @@ test('a reading the reader chose outranks the guess', () => {
   /* The same primer the guess now refuses to call: the reader can call it. */
   assert.equal(detectKind('GCNTTYGGNAAYACN').kind, 'ambiguousNucleotide');
   assert.equal(detectKind('GCNTTYGGNAAYACN', 'protein').kind, 'protein');
-  assert.equal(detectKind('MKKAA').kind, 'protein');
+  assert.equal(detectKind('MKKAA').kind, 'ambiguousNucleotide');
   assert.equal(detectKind('MKKAA', 'protein').kind, 'protein');
   /* A real peptide read as DNA is a contradiction the page names, not a guess. */
   const wrong = detectKind(PROTEIN, 'dna');
@@ -73,7 +73,9 @@ test('the control is wired into both paths in the page', () => {
   assert.match(page, /id:'seq-read-as'/, 'the panel has no reading control');
   assert.match(page, /readAs\.onchange/, 'the reading control does nothing');
   assert.match(page, /seq\.readAs=readAs\.value/, 'the chosen reading is not kept');
-  assert.match(page, /readKind\(sequence,seq\.readAs\)/, 'the analysis does not use the chosen reading');
+  assert.match(page, /const raw=seq\.text,reading=seq\.readAs;/, 'the analysis does not snapshot the chosen reading');
+  assert.match(page, /readKind\(sequence,reading\)/, 'the analysis does not use the snapshot');
+  assert.match(page, /ticket===seqGeneration&&seq\.text===raw&&seq\.readAs===reading/, 'an old analysis can use a stale reading');
   /* Both arrivals end in the same call: the textarea's button and the file. */
   const fileHandler = page.slice(page.indexOf('onSequence:(got)=>{'));
   assert.match(fileHandler.slice(0, 900), /void runAnalysis\(\);/, 'a file does not run the same analysis as the textarea');

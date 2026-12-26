@@ -5,7 +5,7 @@ import {buildRecord} from './record-export.mjs';
 import {cleanSequence,detectKind,readKind,looksLikeText,analyseSequence,buildIndex,proteinProperties} from './sequence.mjs';
 /* A FASTA or VCF file, read in the page. The parsing and its refusals live in
    /lib/genopedia/file-input.mjs, which is driven by tests without a browser. */
-import {wireFileInput,fileCopy,clearPreviousResult} from '/lib/genopedia/file-input.mjs';
+import {wireFileInput,fileCopy,fastaStatus,clearPreviousResult} from '/lib/genopedia/file-input.mjs';
 /* The predicted structure is drawn as a tube you can turn, in WebGL. When the
    device has no WebGL the flat plot below stays, so nothing is ever blank. */
 import {available as webglAvailable,mount as mountStructure,mountTranscript} from './structure3d.mjs';
@@ -31,13 +31,14 @@ let query=initial, selected='', coverage=null, result=null, profile=null, phase=
 let morePhase='idle',scope='reviewed',mapping=null,unreviewedStatus=null;
 /* Property search runs beside the name search: the same phrase can match a name
    and an annotation, and they are different questions. */
-let property={phase:'idle',data:null,params:null},propMore='idle';
+let property={phase:'idle',data:null,params:null},propMore='idle',propertyGeneration=0;
+const PUBLIC_ACCESSION=/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$/;
 let filter={open:false,phrase:'',lengthMin:'',lengthMax:'',massMin:'',massMax:'',location:'',phase:'idle'};
 /* Sequence analysis. The pasted text stays in this variable and in the page; the
    reference set is a static file fetched once, and nothing is sent anywhere. */
 const seqRefUrl='/genopedia/seqref.tsv.gz', seqMetaUrl='/genopedia/seqref.json';
-let seq={open:false,text:'',readAs:'auto',phase:'idle',result:null,ref:null,meta:null,records:null,recordIndex:0,fileMessage:''};
-let seqRefPromise=null;
+let seq={open:false,text:'',readAs:'auto',phase:'idle',result:null,ref:null,meta:null,records:null,recordIndex:0,fileMessage:'',fileInfo:null};
+let seqRefPromise=null,seqGeneration=0;
 let yaw=24,pitch=-18;
 let view3d=null,view3dFor='',view3dRna=null,view3dRnaFor='';
 /* A source that goes quiet has to say so, and say when it last answered, or the
@@ -116,16 +117,18 @@ async function request(args){
   return {status:r.ok?'failed':'network'};
 }
 async function search(q,focus=true,force=false){
-  const turn=++generation;
+  const turn=++generation,propertyTurn=++propertyGeneration;
+  Object.assign(seq,{text:'',records:null,recordIndex:0,fileMessage:'',fileInfo:null});
+  property={phase:'idle',data:null,params:null};propMore='idle';filter.phase='idle';
   /* A pasted sequence is not a name. Before this guard the box answered
      "no in-scope match", which reads as "unknown protein" when the truth is
      that nothing looked at the letters. Hand it to the analysis instead. */
   if(!force&&sequenceGuess(q)){
     query=q;selected='';profile=null;result=null;unreviewedStatus=null;morePhase='idle';
-    seq.text=q;seq.open=true;seq.phase='redirect';seq.result=null;
+    seqGeneration++;seq.text=q;seq.open=true;seq.phase='redirect';seq.result=null;
     phase='sequenceInput';updateURL();render('seq-input');return;
   }
-  query=q;selected='';profile=null;result=null;unreviewedStatus=null;morePhase='idle';seq.open=false;
+  seqGeneration++;seq.result=null;seq.phase='idle';query=q;selected='';profile=null;result=null;unreviewedStatus=null;morePhase='idle';seq.open=false;
   /* A name is capped at 100 characters; a pasted sequence is not a name and
      takes the branch above, so the field itself no longer truncates. */
   const name=String(q??'').trim().slice(0,100);
@@ -135,12 +138,14 @@ async function search(q,focus=true,force=false){
   if(phase!=='loading')return;
   const keepFocus=searchFocusGuard();
   const submittedScope=scope;
-  property={phase:'idle',data:null};propMore='idle';
-  const propertyPromise=request({property:name}).catch(()=>({status:'failed'}));
+  // An accession or an explicitly forced sequence-name lookup is not an
+  // automatic annotation query. Keep the existing name/secondary-accession
+  // resolution, but avoid a duplicate unrelated upstream request.
+  const propertyPromise=PUBLIC_ACCESSION.test(lookup.source.toUpperCase())||force?null:request({property:name}).catch(()=>({status:'failed'}));
   let data;try{data=await request({q:lookup.source,scope:submittedScope});}catch{data={status:'failed'};}
   if(turn!==generation)return;
-  propertyPromise.then(prop=>{
-    if(turn!==generation)return;
+  propertyPromise?.then(prop=>{
+    if(turn!==generation||propertyTurn!==propertyGeneration)return;
     property={phase:prop?.status??'failed',data:prop,params:{property:name}};
     render();
   });
@@ -171,7 +176,9 @@ async function showMore(){
   }else{morePhase=data.status==='limited'?'limited':'failed';render();}
 }
 async function select(id,focus=true){
-  const turn=++generation;phase='loading';profile=null;
+  const turn=++generation; ++propertyGeneration; propMore='idle';
+  if(property.phase==='loading'||filter.phase==='loading'){property={phase:'idle',data:null,params:null};filter.phase='idle';}
+  phase='loading';profile=null;
   if(view3d){view3d.destroy();view3d=null;view3dFor='';}
   if(view3dRna){view3dRna.destroy();view3dRna=null;view3dRnaFor='';}
   render(focus?'q':null);
@@ -540,7 +547,7 @@ function proteinView(p){
      and each names its method. */
   const props=typeof p.sequence==='string'&&p.sequence.length?proteinProperties(p.sequence):null;
   return el('section',{class:'profile-result','aria-labelledby':'protein-title'},heading,exportPanel(p),curatedPanel(p),el('div',{class:'meta'},el('span',{},up(p.id)),el('span',{class:'review-label'},val('reviewedSource')),el('span',{},code(p.genes.join(' / '))),el('span',{},val('taxa'),': ',code(p.organism)),el('span',{},val('residues'),': ',code(num(p.length))),el('span',{},val('mass'),': ',code(`${num(p.mass)} Da`)),
-    props?el('span',{},val('metaPi',{n:num(props.pI,2)})):null,props?el('span',{},val('metaGravy',{n:num(props.gravy,3)})):null),seq,
+    props&&Number.isFinite(props.pI)?el('span',{},val('metaPi',{n:num(props.pI,2)})):null,props&&Number.isFinite(props.gravy)?el('span',{},val('metaGravy',{n:num(props.gravy,3)})):null,props&&props.covered<props.total?note(val('propsPartial',{n:num(props.covered),total:num(props.total)})):null),seq,
     p.experimental.status==='ok'||p.predicted.status==='ok'?controls():null,
     el('div',{class:'duo'},experimental(p.experimental),predicted(p.predicted,p.id)),
     p.experimental.status==='ok'&&p.predicted.status==='ok'?note(val('independent')):null,structures({structures:p.structures,drawnId:p.experimental?.id}),transcript(p.rna,p.id,{geneId:p.geneId,genes:p.genes}),variantsPanel(p.variants),createReferenceLinks(p.id,lang));
@@ -569,10 +576,11 @@ const isolate=text=>`\u2066${text}\u2069`;
 function sequenceGuess(text){
   const raw=String(text??'').trim();
   if(!raw)return null;
-  const {sequence}=cleanSequence(raw);
+  const cleaned=cleanSequence(raw),{sequence}=cleaned;
+  if(raw.startsWith('>')||cleaned.multiple||cleaned.tooLarge)return 'localSequence';
   if(sequence.length<20)return null;
   const kind=detectKind(sequence).kind;
-  if(kind==='dna'||kind==='rna'||kind==='nucleotideMixed'||kind==='nucleotide')return kind;
+  if(['dna','rna','mixedAlphabet','ambiguousNucleotide','ambiguousBases','nucleotideMixed','nucleotide'].includes(kind))return kind;
   /* Names can be all protein letters too ("glyceraldehyde phosphate"), so a
      protein read needs length, and more of it when the input has spaces. */
   if(kind==='protein'&&sequence.length>=(/\s/.test(raw)?60:30))return kind;
@@ -599,30 +607,46 @@ async function loadReference(){
   return seq.ref;
 }
 async function runAnalysis(){
+  const ticket=++seqGeneration;
   const field=document.getElementById('seq-input');
   if(field)seq.text=field.value;
-  const {sequence,dropped}=cleanSequence(seq.text);
-  if(!sequence){seq.phase='empty';seq.result=null;render('seq-input');return;}
-  if(looksLikeText(seq.text)){seq.phase='textLike';seq.result=null;render('seq-input');return;}
-  /* The reading the reader chose outranks the guess; 'auto' means nobody has
-     chosen and the letters have to speak for themselves. Both paths - the textarea
-     and a file - come through here, so the same input gets the same answer either
-     way. */
-  const kind=readKind(sequence,seq.readAs);
-  /* Too short and unreadable are different refusals with different sentences: a
-     string of nothing but ACGTU is a nucleotide sequence, not an ambiguous one. */
-  if(kind.kind==='wrongAlphabet'){seq.phase='wrongAlphabet';seq.wrong={readAs:kind.readAs,codes:kind.codes};seq.result=null;seq.dropped=dropped;render('seq-input');return;}
-  if(kind.kind==='short'){seq.phase='short';seq.short={length:kind.length,minimum:kind.minimum,alphabet:kind.alphabet};seq.result=null;seq.dropped=dropped;render('seq-input');return;}
-  if(kind.kind==='invalid'||kind.kind==='empty'){seq.phase=kind.kind;seq.result=null;seq.dropped=dropped;render('seq-input');return;}
-  /* Degenerate nucleotide codes are also amino-acid letters, so the string cannot be
-     told apart by its alphabet alone. Say that, compute nothing, and do not load the
-     reference set for a sequence the page is not going to analyse. */
-  if(kind.kind==='ambiguousNucleotide'){seq.phase='ambiguousNucleotide';seq.ambiguous={length:kind.length,codes:kind.codes};seq.result=null;seq.dropped=dropped;render('seq-input');return;}
-  seq.phase='loading';seq.result=null;render('seq-status');
-  try{await loadReference();}catch{seq.phase='failed';render('seq-status');return;}
-  seq.result={...analyseSequence({sequence,kind:kind.kind,ref:{index:seq.ref}}),assumed:kind.assumed,dropped};
+  const raw=seq.text,reading=seq.readAs;
+  const {sequence,dropped,multiple,tooLarge}=cleanSequence(raw);
+  seq.result=null;seq.dropped=dropped;
+  const refuse=(phase)=>{seq.phase=phase;render('seq-input');};
+  if(multiple){refuse('multiple');return;}
+  if(tooLarge){refuse('tooLarge');return;}
+  if(dropped){refuse('invalid');return;}
+  if(!sequence){refuse('empty');return;}
+  if(reading==='auto'&&!raw.trim().startsWith('>')&&looksLikeText(raw)){refuse('textLike');return;}
+  const kind=readKind(sequence,reading);
+  if(kind.kind==='wrongAlphabet'){seq.wrong={readAs:kind.readAs,codes:kind.codes};refuse('wrongAlphabet');return;}
+  if(kind.kind==='short'){seq.short={length:kind.length,minimum:kind.minimum,alphabet:kind.alphabet};refuse('short');return;}
+  if(kind.kind==='invalid'||kind.kind==='empty'){refuse(kind.kind);return;}
+  if(kind.kind==='mixedAlphabet'){refuse('mixedAlphabet');return;}
+  if(kind.kind==='ambiguousNucleotide'||kind.kind==='ambiguousBases'){
+    seq.ambiguous={length:kind.length,codes:kind.codes};refuse(kind.kind);return;
+  }
+  // Unsupported residue constants cannot justify a full-length property or a
+  // reference match. Report coverage locally, without loading the index.
+  if(kind.kind==='protein'){
+    const props=proteinProperties(sequence);
+    if(props&&props.covered!==props.total){
+      seq.result={kind:'protein',length:sequence.length,props,match:null,skipped:'unsupported-residues',dropped};
+      seq.phase='done';render('seq-result');return;
+    }
+  }
+  seq.phase='loading';render('seq-status');
+  const stillCurrent=()=>ticket===seqGeneration&&seq.text===raw&&seq.readAs===reading;
+  try{
+    await loadReference();
+    if(!stillCurrent())return;
+    seq.result={...analyseSequence({sequence,kind:kind.kind,ref:{index:seq.ref}}),assumed:kind.assumed,dropped};
+  }catch{if(stillCurrent()){seq.phase='failed';seq.result=null;render('seq-status');}return;}
+  if(!stillCurrent())return;
   seq.phase='done';render('seq-result');
 }
+
 function referenceLine(){
   if(!seq.meta)return null;
   return note(val('seqRef',{release:seq.meta.release,date:seq.meta.date,n:num(seq.meta.entries)}));
@@ -639,14 +663,17 @@ function sequenceResult(r){
     :r.kind==='protein'?val('seqKindProtein',{n:num(r.length)})
     :val(r.kind==='rna'?'seqKindRna':'seqKindDna',{n:num(r.length)});
   append(wrap,[el('p',{class:'seq-kind'},kindText),r.assumed?note(val('seqAssumed')):null,r.kind==='nucleotideMixed'?note(val('mixedNote')):null,r.dropped?note(val('seqKindInvalid',{n:num(r.dropped)})):null]);
-  if(r.kind==='protein'&&r.props){
+  if(r.kind==='protein'&&r.props&&Number.isFinite(r.props.mass)){
     append(wrap,[el('h3',{},val('seqProps')),el('ul',{class:'seq-props'},
       el('li',{},val('seqMass',{n:num(Math.round(r.props.mass))})),
       el('li',{},val('seqPI',{n:num(r.props.pI,2)})),
       el('li',{},val('seqGravy',{n:num(r.props.gravy,3)})),
       el('li',{},val('seqAromatic',{n:num(r.props.aromaticity,3)}))),
-      Number.isSafeInteger(r.props.covered)&&r.props.covered<r.props.total?note(val('propsPartial',{n:num(r.props.covered),total:num(r.props.total)})):null]);
+      ]);
+  }else if(r.kind==='protein'&&r.props){
+    append(wrap,[note(val('propsPartial',{n:num(r.props.covered),total:num(r.props.total)}))]);
   }
+  if(r.skipped){append(wrap,[note(val('seqAnalysisNotRun')),note(val('seqLimits'))]);return wrap;}
   if(r.kind!=='protein'&&r.kind!=='ambiguousNucleotide'){
     append(wrap,[el('p',{},val('seqOrfs')),
       el('ul',{class:'seq-frames'},(r.frames??[]).map(f=>el('li',{},val('seqOrfLine',{frame:f.frame,start:num(f.ntStart),end:num(f.ntEnd),n:num(f.peptide.length)}))))]);
@@ -670,7 +697,14 @@ function sequencePanel(){
   const label=el('label',{for:'seq-input',class:'seq-label'},val('seqLabel'));
   const field=el('textarea',{id:'seq-input',rows:'4',dir:'ltr',spellcheck:'false','aria-describedby':'seq-intro',placeholder:val('seqPlaceholder')});
   field.value=seq.text;
-  field.oninput=()=>{seq.text=field.value;};
+  field.oninput=()=>{
+    seqGeneration++;seq.text=field.value;seq.phase='idle';seq.result=null;
+    Object.assign(seq,{records:null,recordIndex:0,fileMessage:'',fileInfo:null});
+    const oldChooser=document.getElementById('seq-record');if(oldChooser){oldChooser.hidden=true;oldChooser.replaceChildren();}
+    const oldFileStatus=document.getElementById('seq-file-status');if(oldFileStatus)oldFileStatus.textContent='';
+    const resultNode=document.getElementById('seq-result');if(resultNode)resultNode.replaceChildren();
+    const statusNode=document.getElementById('seq-status');if(statusNode)statusNode.textContent='';
+  };
   const run=el('button',{id:'seq-run',type:'button'},val('seqRun'));
   run.onclick=()=>{void runAnalysis();};
   /* The letters alone cannot tell a degenerate primer from a peptide, so the page
@@ -699,7 +733,7 @@ function sequencePanel(){
   /* The file's own line and the record chooser live in the page state, not only in
      the nodes built here: a render rebuilds this panel, and a message written to a
      node that is about to be replaced is a message nobody sees. */
-  const fileStatus=el('p',{id:'seq-file-status',class:'note',role:'status'},seq.fileMessage||'');
+  const fileStatus=el('p',{id:'seq-file-status',class:'note',role:'status'},seq.fileInfo?fastaStatus(lang,{...seq.fileInfo,index:seq.recordIndex}):seq.fileMessage||'');
   const chooser=el('select',{id:'seq-record',class:'seq-record','aria-label':val('seqRecordLabel')});
   if(Array.isArray(seq.records)&&seq.records.length>1){
     chooser.replaceChildren(...seq.records.map((r,i)=>el('option',{value:String(i)},`${i+1}. ${r.header.slice(0,60)} · ${r.length}`)));
@@ -709,6 +743,7 @@ function sequencePanel(){
     const picked=seq.records?.[Number(chooser.value)];
     if(!picked)return;
     seq.recordIndex=Number(chooser.value);
+    if(seq.fileInfo){seq.fileMessage=fastaStatus(lang,{...seq.fileInfo,index:seq.recordIndex});fileStatus.textContent=seq.fileMessage;}
     seq.text=picked.sequence;field.value=picked.sequence;
     void runAnalysis();
   };
@@ -716,11 +751,14 @@ function sequencePanel(){
     /* A new file clears the last one's answer before anything is said about it,
        so a protein card cannot sit under a variant note. */
     onClear:()=>{
+      seqGeneration++;
       clearPreviousResult({seq,field,document});
-      seq.records=null;seq.recordIndex=0;seq.fileMessage='';
+      seq.records=null;seq.recordIndex=0;seq.fileMessage='';seq.fileInfo=null;
       const sel=document.getElementById('seq-record');if(sel){sel.hidden=true;sel.replaceChildren();}
       const fs2=document.getElementById('seq-file-status');if(fs2)fs2.textContent='';
+      return seqGeneration;
     },
+    isCurrent:ticket=>ticket===seqGeneration,
     onMessage:(text)=>{
       seq.fileMessage=text;
       const node=document.getElementById('seq-file-status');
@@ -731,6 +769,7 @@ function sequencePanel(){
          and lets the reader pick another, instead of silently keeping the first. */
       seq.records=Array.isArray(got.records)?got.records:null;
       seq.recordIndex=got.index??0;
+      seq.fileInfo=got.format==='fasta'?{count:got.count,length:got.records[0].length,name:got.sourceName,truncated:got.truncated}:null;
       seq.text=got.sequence;field.value=got.sequence;
       render('seq-input');
       void runAnalysis();
@@ -744,7 +783,11 @@ function sequencePanel(){
   else if(seq.phase==='empty')status.textContent=val('seqEmpty');
   else if(seq.phase==='short')status.textContent=val('seqKindShort',{n:num(seq.short?.length??0),min:num(seq.short?.minimum??20)});
   else if(seq.phase==='invalid')status.textContent=val('seqKindInvalid',{n:num(seq.dropped??0)});
-  else if(seq.phase==='ambiguousNucleotide')status.textContent=val('seqKindAmbiguousNucleotide',{codes:isolate((seq.ambiguous?.codes??[]).join(', ')),n:num(seq.ambiguous?.length??0)});
+  else if(seq.phase==='ambiguousNucleotide')status.textContent=val('seqMoleculeUncertain');
+  else if(seq.phase==='ambiguousBases')status.textContent=val('seqAmbiguousBases',{codes:isolate((seq.ambiguous?.codes??[]).join(', '))});
+  else if(seq.phase==='mixedAlphabet')status.textContent=val('mixedNote');
+  else if(seq.phase==='multiple')status.textContent=val('seqMultiplePasted');
+  else if(seq.phase==='tooLarge')status.textContent=val('seqTooLarge');
   else if(seq.phase==='wrongAlphabet')status.textContent=val('wrongAlphabet',{alphabet:val(seq.wrong?.readAs==='protein'?'readAsProtein':seq.wrong?.readAs==='rna'?'readAsRna':'readAsDna'),n:isolate(seq.wrong?.codes??'')});
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
   return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,chooser,label,field,el('div',{class:'seq-actions'},el('label',{class:'seq-read-as-label',for:'seq-read-as'},val('readAs')),readAs,run),status,out]);
@@ -806,20 +849,25 @@ function propertySection(){
   return section(title,term?propertyTermLine(term):null,note(count),el('ul',{class:'property-hits'},rows),more,note(term?val('propIntro'):val('filterIntro')),term?note(val('propLimit')):null);
 }
 async function retryProperty(){
-  const params=property.params||{};
-  property={phase:'loading',data:null,params};render('property-hits');
+  const params=property.params;
+  if(!params||property.phase==='loading')return;
+  const turn=generation,propertyTurn=++propertyGeneration;
+  property={phase:'loading',data:null,params};propMore='idle';render('property-hits');
   let data;try{data=await request(params);}catch{data={status:'failed'};}
+  if(turn!==generation||propertyTurn!==propertyGeneration)return;
   property={phase:data.status??'failed',data,params};propMore='idle';render('property-hits');
 }
 async function showMoreProperty(){
-  const data=property.data;
-  if(!data?.nextCursor||propMore==='loading')return;
+  const source=property,data=source.data,cursor=data?.nextCursor;
+  if(!cursor||propMore==='loading')return;
+  const turn=generation,propertyTurn=propertyGeneration;
   propMore='loading';render('property-more');
-  let next;try{next=await request({...property.params,cursor:data.nextCursor});}catch{next={status:'failed'};}
+  let next;try{next=await request({...source.params,cursor});}catch{next={status:'failed'};}
+  if(turn!==generation||propertyTurn!==propertyGeneration||source!==property)return;
   if(next.status!=='ok'||!Array.isArray(next.candidates)){propMore=next.status==='limited'?'limited':'failed';render('property-more');return;}
-  const seen=new Set(data.candidates.map(c=>c.id));
-  const fresh=next.candidates.filter(c=>!seen.has(c.id));
-  property={phase:'ok',data:{...data,candidates:[...data.candidates,...fresh],nextCursor:next.nextCursor===data.nextCursor?null:next.nextCursor},params:property.params};
+  const seen=new Set(data.candidates.map(c=>c.id)),used=new Set([...(source.usedCursors??[]),cursor]);
+  const fresh=next.candidates.filter(c=>{if(seen.has(c.id))return false;seen.add(c.id);return true;});
+  property={phase:'ok',data:{...data,candidates:[...data.candidates,...fresh],nextCursor:used.has(next.nextCursor)?null:next.nextCursor},params:source.params,usedCursors:[...used]};
   propMore='idle';render(fresh.length?'result-'+fresh[0].id:'property-more');
 }
 function filterPanel(){
@@ -847,6 +895,8 @@ function filterPanel(){
   return append(details,[note(val('filterIntro')),grid,el('div',{class:'seq-actions'},run),status,note(val('filterCannot'))]);
 }
 async function runFilter(){
+  const propertyTurn=++propertyGeneration;
+  property={phase:'idle',data:null,params:null};propMore='idle';
   for(const [id,key] of [['prop-phrase','phrase'],['prop-location','location'],['prop-length-min','lengthMin'],['prop-length-max','lengthMax'],['prop-mass-min','massMin'],['prop-mass-max','massMax']]){
     const field=document.getElementById(id);if(field)filter[key]=field.value.trim();
   }
@@ -861,9 +911,11 @@ async function runFilter(){
   const boundValue=k=>{const v=Number(filter[k]);return filter[k]!==''&&Number.isFinite(v)?v:null;};
   const reversed=[['lengthMin','lengthMax'],['massMin','massMax']].find(([lo,hi])=>{const a=boundValue(lo),b=boundValue(hi);return a!==null&&b!==null&&a>b;});
   if(reversed){filter.phase='bounds';render('prop-run');return;}
+  const turn=++generation;
   filter.phase='loading';property={phase:'idle',data:null,params};propMore='idle';
   phase='idle';result=null;profile=null;selected='';query='';updateURL();render('prop-status');
   let data;try{data=await request(params);}catch{data={status:'failed'};}
+  if(turn!==generation||propertyTurn!==propertyGeneration)return;
   property={phase:data.status??'failed',data,params};filter.phase='done';
   render('property-hits');
 }
