@@ -17,17 +17,48 @@
 # production backend. Warming here is how the panel stays at occasional use; if the
 # answers need to be fresher, make this job more frequent rather than calling the
 # register on every visit.
+# Hourly, with a six-hour floor on the actual scan. Hourly because a dropped slot at a
+# six-hourly cadence leaves the page's chips cold for six hours: measured on 25-26 December,
+# this job fired once at 18:43Z, twenty-six minutes after its slot, and produced nothing for
+# its 12:17Z and 00:17Z slots. The floor is the first step below: it asks the index for its
+# age, which reads the deployment's KV and never the register, and exits when every topic is
+# fresher than six hours. So a skipped run costs nothing and the register is asked no more
+# often than it was before.
 name: Patent index warm
 on:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 jobs:
   warm:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Exit without a register call when every topic is fresh
+        # The floor. Asking the search endpoint would start a scan on a cold topic, so the age
+        # is read from the index itself: /api/patent?index=age reads the deployment's KV and
+        # returns the time the answer was read, without touching the register at all.
+        id: fresh
+        run: |
+          base='https://atlasworkbench.pages.dev/api/patent'
+          stale=0
+          for q in 'hydrogen storage tank' 'wind turbine blade' 'solar panel soiling'; do
+            enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$q")
+            curl -sS -m 60 -o /tmp/age.json "$base?index=age&q=$enc" || true
+            fresh=$(jq -r 'if (.ageMs // null) != null and .ageMs < 21600000 then "FRESH" else "STALE" end' /tmp/age.json 2>/dev/null || echo STALE)
+            at=$(jq -r '.at // "-"' /tmp/age.json 2>/dev/null || echo -)
+            age=$(jq -r '.ageMs // "-"' /tmp/age.json 2>/dev/null || echo -)
+            echo "index age: $q $fresh ageMs=$age at=$at"
+            if [ "$fresh" != "FRESH" ]; then stale=1; fi
+          done
+          if [ "$stale" = "0" ]; then
+            echo "every topic is fresher than six hours; no register call this run"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=0" >> "$GITHUB_OUTPUT"
+          fi
       - name: Warm the topics the page suggests, and prove they are warm
+        if: steps.fresh.outputs.skip != '1'
         # A job whose purpose is speed must not pass on a cold topic. The second ask is the
         # test: it has to come back from the index, with the time it was read, in about a
         # second. On 25 December this job printed "HTTP 200, 0 rows" and exited 0 while two

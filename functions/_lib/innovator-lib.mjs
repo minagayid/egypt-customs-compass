@@ -126,6 +126,29 @@ function lodAttempt(fetcher,url,signal,ms){
    the slow part - sixteen seconds cold, one second warm - and the same topic is asked
    again by the same visitor reloading and by the next visitor in line. */
 const LOD_CACHE=new Map();
+/* How old the kept answer for a topic is, read from the index and nothing else.
+   A warm job on an hourly schedule must not wake the register for a topic whose answer is
+   already in the index: asking the search endpoint would start a scan on a cold topic, which
+   is the opposite of the point. This reads the KV entry and stops there - no fetch, no scan,
+   no cost to the register - so a scheduled run that finds everything fresh can exit without
+   a single call to the register. */
+export async function patentIndexAge(query, env, now = Date.now()) {
+  const terms = lodTerms(String(query || '').match(/[\p{L}\p{N}\p{M}]+/gu) || []);
+  const sparql = lodQuery(terms);
+  if (!sparql) return { query, indexed: false, at: '', ageMs: null, rows: 0 };
+  const store = indexStore(env);
+  if (!store) return { query, indexed: false, at: '', ageMs: null, rows: 0, reason: 'no_store' };
+  try {
+    const kept = await store.get(indexKey(sparql), 'json');
+    if (!kept || !Array.isArray(kept.rows) || !kept.at) return { query, indexed: false, at: '', ageMs: null, rows: 0 };
+    const at = String(kept.at);
+    const then = Date.parse(at.length === 10 ? at + 'T00:00:00Z' : at);
+    return { query, indexed: true, at, ageMs: Number.isFinite(then) ? Math.max(0, now - then) : null, rows: kept.rows.length };
+  } catch (error) {
+    return { query, indexed: false, at: '', ageMs: null, rows: 0, reason: 'store_error' };
+  }
+}
+
 /* The index. The register's first scan of a query string takes thirty to sixty seconds
    and every later call for it takes one, so a topic that has been asked once is worth
    keeping. Rows live in the deployment's KV for thirty days under a key built from the

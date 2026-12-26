@@ -112,3 +112,16 @@ hourly, so a dropped slot costs an hour instead of six — a warm topic costs th
 nothing, only a cold one re-scans — or the schedule moves to a file nobody edits, which does
 not fix a dropped slot but does remove one variable. The first is the one that addresses the
 evidence.
+
+## The fix, 26 December 07:05 Cairo
+
+Hourly cadence, with a six-hour floor on the actual scan. The job's first step asks
+`/api/patent?index=age&q=...` for each topic: that reads the deployment's KV and returns the
+time the kept answer was read, and it never touches the register, so it cannot start a scan.
+When all three are fresher than six hours the job exits with no register call at all; when
+one is stale it runs the warming step and its assertion as before. A dropped slot now costs
+an hour instead of six, and the register is asked no more often than it was.
+
+The age endpoint lives inside `onRequestGet` rather than in a separate `onRequest` export,
+because Pages routes a GET to `onRequestGet` and never reaches a general handler beside it -
+a trap that would have looked like the endpoint working while returning the search answer.

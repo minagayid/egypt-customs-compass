@@ -117,3 +117,38 @@ test('the warm job warms exactly the fields the page suggests', async () => {
   /* The one that could not be warmed is gone from both. */
   assert.ok(!warmed.includes('passive cooling buildings'), 'the un-warmable field is back in the warm list');
 });
+
+test('the warm job reads the index age before it touches the register', async () => {
+  /* Hourly cadence needs a floor, or a cold topic means twenty-four register scans a day.
+     The age comes from the index, not from the search endpoint: asking search on a cold
+     topic is what starts a scan, which is the cost the floor exists to avoid. */
+  const { readFileSync } = await import('node:fs');
+  const workflow = readFileSync(new URL('../.github/workflows/patent-index-warm.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /cron: '17 \* \* \* \*'/, 'the job is not hourly');
+  assert.match(workflow, /index=age/, 'the job does not ask the index for its age');
+  assert.match(workflow, /steps\.fresh\.outputs\.skip/, 'the warm step does not honour the freshness check');
+  assert.ok(workflow.indexOf('index=age') < workflow.indexOf('for q in'), 'the age check must come before the warming');
+  assert.match(workflow, /21600000/, 'there is no six-hour floor');
+});
+
+test('the age is read from the index and never starts a scan', async () => {
+  const { patentIndexAge } = await import('../functions/_lib/innovator-lib.mjs');
+  const route = (await import('node:fs')).readFileSync(new URL('../functions/api/patent.js', import.meta.url), 'utf8');
+  assert.match(route, /index'\) === 'age'/, 'the route has no age branch');
+  assert.match(route, /patentIndexAge\(q, context\.env\)/, 'the age branch does not read the index');
+
+  /* A store with nothing kept says so, and a kept answer carries its age. No fetch happens:
+     the fake env has no binding that could reach a register, and a scan would throw. */
+  const empty = { get: async () => null, put: async () => {} };
+  const cold = await patentIndexAge('hydrogen storage tank', { ATLAS_ACCOUNTS_KV: empty });
+  assert.equal(cold.indexed, false);
+  assert.equal(cold.ageMs, null);
+
+  const now = Date.parse('2026-12-26T07:00:00Z');
+  const fiveHoursAgo = new Date(now - 5 * 3600 * 1000).toISOString();
+  const kept = { get: async () => ({ at: fiveHoursAgo, rows: [{}, {}] }), put: async () => {} };
+  const warm = await patentIndexAge('hydrogen storage tank', { ATLAS_ACCOUNTS_KV: kept }, now);
+  assert.equal(warm.indexed, true);
+  assert.equal(warm.rows, 2);
+  assert.ok(Math.abs(warm.ageMs - 5 * 3600 * 1000) < 1000, 'the age is ' + warm.ageMs);
+});
