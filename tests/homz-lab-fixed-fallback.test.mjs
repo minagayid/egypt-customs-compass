@@ -25,8 +25,14 @@ test('the fallback says, in both languages, that the clinical check did not run'
   assert.match(out.ar, /الفحص السريري مشتغلش المرة دي/);
   assert.match(out.ar, /ده مش قراية موديل/);
   // The reason is stated in words a reader owns, and the internal code never reaches the page.
-  assert.match(out.en, /allowance for the day is used up/);
-  assert.match(out.ar, /الكمية المسموح بيها في العرض التجريبي لليوم خلصت/);
+  /* The sentence has to name which limit ran out. The old wording said the demonstration's
+     allowance was used up, which read as the model's allowance and was false when the model still
+     had 9,920 neurons. Both halves are asserted: the page's own limit, and that the model is fine. */
+  assert.match(out.en, /fixed number of tries a day/);
+  assert.match(out.en, /The model itself is fine/);
+  assert.doesNotMatch(out.en, /allowance for the day is used up/);
+  assert.match(out.ar, /عدد محدد من المحاولات في اليوم/);
+  assert.match(out.ar, /الموديل نفسه شغال كويس/);
   for (const text of [out.en, out.ar]) assert.doesNotMatch(text, /demo_cap_reached|timeout|provider/i);
   assert.equal(out.code, 'demo_cap_reached', 'the code comes back for a data attribute only');
 });

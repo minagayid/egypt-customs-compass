@@ -147,7 +147,9 @@ export async function onRequestPost({ request, env }) {
     // can drive with failures.
     const taken = await takeDemoCall(env);
     if (!taken.allowed) {
-      return fail(429, 'demo_cap_reached', 'The demonstration has used its model calls for today. The check runs again tomorrow, and nothing was stored.');
+      /* Says which limit ran out. "Its model calls" read as the model's allowance being gone, which
+         was false: this is the demonstration's own cap of tries a day, and the model is untouched. */
+      return fail(429, 'demo_cap_reached', 'The demonstration has reached its own daily limit of tries. The model is not the reason: this page allows a fixed number a day, and the check runs again tomorrow. Nothing was stored.');
     }
 
     const intake = validateIntake(demoIntakeFill(fixture.intake, readStory(raw)));

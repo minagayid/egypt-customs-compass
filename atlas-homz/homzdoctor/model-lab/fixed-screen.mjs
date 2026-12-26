@@ -26,8 +26,15 @@ const LEVEL = {
 const REASONS = {
   cap: {
     match: (code) => /cap|allowance|quota/i.test(code),
-    en: "The demonstration's allowance for the day is used up.",
-    ar: 'الكمية المسموح بيها في العرض التجريبي لليوم خلصت.',
+    /* Two different allowances exist and a reader cannot see either of them: the demonstration's
+       own limit of tries a day, and the model's free daily allowance. The sentence used to say
+       "the demonstration's allowance for the day is used up", which was true of the first and
+       false of the second - on the build tested on 26 December the model still had 9,920 of its
+       10,000 neurons and no rung had refused. A page that says an allowance is gone when the
+       model's allowance is fine is the exact failure this page was fixed for tonight, so the
+       sentence names which limit ran out and says the model itself is not the reason. */
+    en: "This demonstration allows a fixed number of tries a day, and that number is used up. The model itself is fine: the limit is this page's, so one visitor cannot spend the day's free allowance.",
+    ar: 'العرض التجريبي مسموح له بعدد محدد من المحاولات في اليوم، والعدد ده خلص. الموديل نفسه شغال كويس: الحد ده حد الصفحة، عشان زائر واحد ما يستهلكش سُماح اليوم كله.',
   },
   slow: {
     match: (code) => /timeout|timed out|slow/i.test(code),
