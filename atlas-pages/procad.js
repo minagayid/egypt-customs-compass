@@ -970,13 +970,13 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
       var lines = new TextDecoder('utf-8', {fatal:true}).decode(buffer).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
       if (!/^solid(?:\s|$)/i.test(lines[0] || '') || !/^endsolid(?:\s|$)/i.test(lines[lines.length-1] || '')) throw new Error('Invalid STL length or header');
       if ((lines.length-2)%7 !== 0) throw new Error('Incomplete STL facet');
-      for (var k = 1; k < lines.length-1; k += 7) {
-        var normal = (lines[k] || '').split(/\s+/);
+      for (var row = 1; row < lines.length-1; row += 7) {
+        var normal = (lines[row] || '').split(/\s+/);
         if (normal.length !== 5 || normal[0].toLowerCase() !== 'facet' || normal[1].toLowerCase() !== 'normal') throw new Error('Invalid STL facet');
         normal.slice(2).forEach(number);
-        if (!/^outer\s+loop$/i.test(lines[k+1] || '') || !/^endloop$/i.test(lines[k+5] || '') || !/^endfacet$/i.test(lines[k+6] || '')) throw new Error('Incomplete STL facet');
+        if (!/^outer\s+loop$/i.test(lines[row+1] || '') || !/^endloop$/i.test(lines[row+5] || '') || !/^endfacet$/i.test(lines[row+6] || '')) throw new Error('Incomplete STL facet');
         facet([2,3,4].map(i => {
-          var v = (lines[k+i] || '').split(/\s+/);
+          var v = (lines[row+i] || '').split(/\s+/);
           if (v.length !== 4 || v[0].toLowerCase() !== 'vertex') throw new Error('Invalid STL vertex');
           return v.slice(1).map(number);
         }));
