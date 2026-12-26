@@ -40,7 +40,7 @@ PROJECTS['innovator'] = dict(name='Innovator', cat='Búsqueda de estado de la t�
   tags=['Fuentes abiertas'],
   t=dict(demo_title='Búsqueda de estado de la técnica', q_label='Tema o título', q_ph='edificios de refrigeración pasiva',
      cut_label='Publicado hasta', from_label='Publicado desde', optional='opcional',
-     examples='Búsquedas de ejemplo', ex1='Refrigeración pasiva', ex2='Pala de aerogenerador', ex3='Suciedad en paneles solares',
+     examples='Búsquedas de ejemplo', ex1='Almacenamiento de hidrógeno', ex2='Pala de aerogenerador', ex3='Suciedad en paneles solares',
      search='Buscar', clear='Limpiar', iv_field_note='Este texto se queda en esta pagina y en tu navegador. Nunca se envia a los registros de busqueda, solo tus palabras de busqueda, y no se guarda nada en el servidor. El unico lugar al que va es al modelo, despues de marcar la casilla.', iv_disclose='Antes de que algo salga de esta pagina: los titulos, los DOIs o numeros de arXiv y el resumen que muestra cada ficha que marcaste, tu pregunta y el texto del campo van a Groq, que escribe la respuesta, y a Cloudflare Workers AI cuando Groq no responde. Nada mas.', iv_consent='Entiendo qué se envía',
      mode_label='Buscar en', mode_bib='Título, autor o revista', mode_title='Solo el título',
      type_label='Tipo de registro', type_any='Cualquier tipo',

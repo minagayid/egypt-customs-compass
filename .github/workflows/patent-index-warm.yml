@@ -35,16 +35,11 @@ jobs:
         run: |
           base='https://atlasworkbench.pages.dev/api/patent'
           fail=0
-          # 'passive cooling buildings' is KNOWN UN-WARMABLE as of 26 December 2026, and this
-          # job is meant to fail on it until the page stops suggesting it. Measured on run
-          # 51870949219: ask 2 after a 120s wait came back in 5.24s with no indexFetchedAt, ask 3
-          # after another 60s in 5.29s with none either. The register needs about a minute for
-          # wording it has never read and the platform keeps background work alive for about
-          # thirty seconds, so the scan is cut before it can be stored, every time.
-          # Do not silence this by dropping the topic from the assertion or by adding an
-          # exception: replace the field on the page with one that can be warmed, then remove
-          # this note. A red that is honest beats a green that hides a cold topic.
-          for q in 'passive cooling buildings' 'wind turbine blade' 'solar panel soiling'; do
+          # The three fields the page suggests. 'hydrogen storage tank' replaced 'passive
+          # cooling buildings' on 26 December 2026: that wording could never be warmed (the
+          # register needs about a minute and the platform keeps background work alive for
+          # about thirty seconds), so every reader who pressed it waited and got nothing.
+          for q in 'hydrogen storage tank' 'wind turbine blade' 'solar panel soiling'; do
             enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$q")
             curl -sS -m 120 -o /tmp/warm.json "$base?q=$enc" || true
             pending=$(python3 -c 'import json;d=json.load(open("/tmp/warm.json"));print(1 if d.get("indexPending") else 0)' 2>/dev/null || echo 1)

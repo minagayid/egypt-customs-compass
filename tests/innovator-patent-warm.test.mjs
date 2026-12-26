@@ -96,3 +96,24 @@ test('the still-reading line promises nothing, because the answer cannot be kept
   const page = readFileSync(new URL('../atlas-pages/innovator.js', import.meta.url), 'utf8');
   assert.ok(!page.includes('the answer is kept when it lands'), 'the page fallback still promises to keep the answer');
 });
+
+test('the warm job warms exactly the fields the page suggests', async () => {
+  /* The three chips and the three warmed topics are one list in two files, and they drifted:
+     'passive cooling buildings' was warmed for a field that could never be stored, so every
+     reader who pressed it waited and got nothing. This is the guard for the day someone
+     replaces the replacement: change a chip and the job's list must change with it. */
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync(new URL('../scripts/build-atlas-pages.py', import.meta.url), 'utf8');
+  /* Only the Innovator chips: the same build script also writes GenoPedia's examples, which
+     are proteins and have no business in a patent warm list. */
+  const block = page.slice(page.indexOf('id="iv-examples"'), page.indexOf('</div>', page.indexOf('id="iv-examples"')));
+  const chips = [...block.matchAll(/data-q="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(chips.length, 3, 'the page suggests ' + chips.length + ' fields, not three: ' + chips.join(' | '));
+  const workflow = readFileSync(new URL('../.github/workflows/patent-index-warm.yml', import.meta.url), 'utf8');
+  const line = workflow.split('\n').find((l) => l.includes('for q in'));
+  const warmed = [...line.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(warmed.slice().sort(), chips.slice().sort(),
+    'the warmed topics and the page\'s chips are not the same three: ' + warmed.join(' | ') + ' vs ' + chips.join(' | '));
+  /* The one that could not be warmed is gone from both. */
+  assert.ok(!warmed.includes('passive cooling buildings'), 'the un-warmable field is back in the warm list');
+});
