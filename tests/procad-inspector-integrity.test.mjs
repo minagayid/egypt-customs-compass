@@ -40,15 +40,15 @@ function exportHarness(){
 }
 test('stale asynchronous export cancelled',async()=>{const h=exportHarness();h.cb();h.oldState.name='B.stl';h.oldState.tris=Array(10);h.oldSlice.area=100;h.h.invalidate();h.resolve();await new Promise(r=>setImmediate(r));assert.equal(h.saved(),false);});
 test('unchanged export uses snapshot, actual triangle count and no invented physical unit',async()=>{const h=exportHarness();h.cb();h.resolve();await new Promise(r=>setImmediate(r));assert.equal(h.saved(),true);assert.equal(h.filename(),'A-measurements.csv');assert.equal(h.data().mesh,'A.stl');assert.equal(h.data().tris,12);assert.equal(h.data().slice.area,400);assert.equal(h.data().unitKnown,false);assert.doesNotMatch(h.data().notes[0],/millimetres assumed/);});
-test('failed import disables stale downloads and restores named example',()=>{
+test('failed import disables stale downloads and leaves the last good file named',()=>{
  const loadCode=fragment(src,'var meshGen =',"  input.addEventListener('change'");
  let mesh='prior.obj',messages=[],readers=[],input={value:'bad.stl'};
  const buttons={};const button=id=>buttons[id]||(buttons[id]={disabled:false,hidden:false,textContent:'',setAttribute(){this.disabled=true},removeAttribute(){this.disabled=false}});
  const window={atlasProCAD:{meshName:()=>mesh,invalidateExports(){},example:()=>{mesh='example'},apply(){},draw(){}}};const document={getElementById:button};
  class FileReader{constructor(){readers.push(this)}abort(){}readAsArrayBuffer(){}readAsText(){}}
- const f=new Function('window','document','input','FileReader','MESH_LIMITS','say','scaleWarning','parseSTL','parseOBJ','t',loadCode+';return {load,syncDownloads,cancelPending};')(window,document,input,FileReader,limits,(...a)=>messages.push(a),()=>{},()=>{throw Error('invalid')},()=>{throw Error('invalid')},{});
+ const f=new Function('window','document','input','FileReader','MESH_LIMITS','say','scaleWarning','parseSTL','parseOBJ','t','word','fillCopy',loadCode+';return {load,syncDownloads,cancelPending};')(window,document,input,FileReader,limits,(...a)=>messages.push(a),()=>{},()=>{throw Error('invalid')},()=>{throw Error('invalid')},{},(k,d)=>d,(t,m)=>String(t).replace(/\{(\w+)\}/g,(x,k)=>m[k]==null?'':String(m[k])));
  f.syncDownloads(false);assert.equal(button('pc-export').disabled,false);assert.equal(button('pc-svg').disabled,false);
- f.load({name:'bad.stl',size:84});assert.equal(button('pc-export').disabled,true);readers[0].onload();assert.equal(button('pc-svg').disabled,true);assert.equal(mesh,'example');assert.equal(input.value,'');assert.equal(button('pc-export').disabled,true);assert.equal(messages.at(-1)[1],true);f.cancelPending();assert.equal(button('pc-svg').disabled,true);
+ f.load({name:'bad.stl',size:84});assert.equal(button('pc-export').disabled,true);readers[0].onload();assert.equal(button('pc-svg').disabled,true);assert.equal(mesh,'prior.obj');assert.equal(input.value,'');assert.equal(button('pc-export').disabled,true);assert.equal(messages.at(-1)[1],true);f.cancelPending();assert.equal(button('pc-svg').disabled,true);
 });
 test('exact slice is clamped in model units in all eight locales, typed value corrected on blur',()=>{
  const code=fragment(src,"  var exactMm = document.getElementById('pc-slice-mm');","  var slice = document.getElementById('pc-slice');");

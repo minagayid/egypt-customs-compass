@@ -39,6 +39,10 @@ test('a large mesh keeps the whole number it had', () => {
 });
 
 test('the panel uses that rule for volume and area', () => {
-  assert.match(SRC, /put\('pc-vol', integ\.valid \? nSmart\(m\.vol\)/, 'volume is still rounded to a whole number');
-  assert.match(SRC, /put\('pc-area', integ\.valid \? nSmart\(m\.area\)/, 'area is still rounded to a whole number');
+  /* This assertion used to hold nSmart here, and nSmart is what turned a 0.3-unit cube's volume
+     into "0.0" (#246). The rule it was protecting - a small number must not print as a whole
+     number - is still the rule; the formatter that keeps it is nMeasure, which goes one decimal
+     deeper below one unit so 0.027 prints as itself. */
+  assert.match(SRC, /put\('pc-vol', integ\.valid \? nMeasure\(m\.vol\)/, 'volume is rounded to a whole number again');
+  assert.match(SRC, /put\('pc-area', integ\.valid \? nMeasure\(m\.area\)/, 'area is rounded to a whole number again');
 });

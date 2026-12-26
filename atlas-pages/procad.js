@@ -251,6 +251,18 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
      the number is small enough for one to matter, and a whole number once it is not - the same
      rule for every number on the card, whichever scale the file arrived at. */
   function nSmart(v) { return Math.abs(Number(v)) >= 10 ? n0(v) : n1(v); }
+  /* A small file is still a measurement. A closed cube with 0.3-unit extents has a volume of
+     0.027, and one decimal turns that into "0.0" - the tool answering a real file with zero,
+     which reads as "your file is empty" and is worse than printing no number at all. Below one
+     unit a measurement keeps three significant figures instead of one decimal, so 0.027 prints
+     as 0.027 and 0.54 as 0.54. A true zero still prints as zero. */
+  function nMeasure(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return '\u2013';
+    if (n === 0) return n0(0);
+    if (Math.abs(n) >= 1) return nSmart(n);
+    return Number(n.toPrecision(3)).toLocaleString(LOC, { maximumFractionDigits: 6, minimumFractionDigits: 0 });
+  }
   /* ---- what the three numbers are called, and which way a section is cut ----
      With no finish line in the file there is no anatomical axis to find, so the
      labels are the file's own extents and the section is cut along a named file
@@ -477,8 +489,8 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
        one of them meaningless makes the other meaningless too: a duplicated facet doubles both.
        They are withheld together. The slice values are a different computation over one
        cross-section, and they stand. */
-    put('pc-vol', integ.valid ? nSmart(m.vol) : L('vol_withheld', 'withheld'));
-    put('pc-area', integ.valid ? nSmart(m.area) : L('vol_withheld', 'withheld'));
+    put('pc-vol', integ.valid ? nMeasure(m.vol) : L('vol_withheld', 'withheld'));
+    put('pc-area', integ.valid ? nMeasure(m.area) : L('vol_withheld', 'withheld'));
     var volUnit = document.getElementById('pc-vol-unit');
     if (volUnit) volUnit.hidden = !integ.valid || !unitKnown;   /* "withheld mm³" is not a measurement */
     var areaUnit = document.getElementById('pc-area-unit');
@@ -906,6 +918,11 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
   var input = document.getElementById('pc-file');
   if (!input || !window.atlasProCAD) return;
 
+  /* This closure holds the page dictionary as `t` and not L() from the measurement module, so
+     the copy is read here the same way L() reads it - key, then the English default. */
+  function word(key, fallback) { return (t[key] == null || t[key] === '') ? fallback : t[key]; }
+
+
   function say(msg, bad) {
     var el = document.getElementById('pc-note');
     if (!el) {
@@ -1036,10 +1053,36 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
   }
   window.atlasProCAD.cancelPending = cancelPending;
 
-  function failLoad() {
-    failed=true; window.atlasProCAD.invalidateExports(); window.atlasProCAD.example(); input.value='';
+  /* A refusal is a sentence the person has to be able to act on. "That file could not be read"
+     says nothing about why, what this page accepts, or what to do next, so the parser's own
+     reason is carried out here and the accepted formats and the next step sit beside it.
+
+     On a refusal the page does not fall back to the example. Whatever is on screen stays exactly
+     as it was - the last file that loaded, with its own name and its own numbers - because a
+     summary that keeps one file's name over another file's measurements is the defect this
+     replaces. The sentence says which file the numbers on the page belong to, so the two halves
+     can never come from different files. */
+  function failLoad(reason, name) {
+    failed=true; window.atlasProCAD.invalidateExports(); input.value='';
     var sw=document.getElementById('pc-scale-warn'); if(sw){sw.textContent='';sw.hidden=true;}
-    downloads(true); say(t.badfile || 'That file could not be read.',true);
+    downloads(true);
+    var shown = (window.atlasProCAD.meshName && window.atlasProCAD.meshName()) || 'example';
+    say(failWords(name, reason, shown), true);
+  }
+  /* Every word here comes from the copy table, in all eight languages, like the rest of the page:
+     a person who has just been told their file did not load should not be handed a paragraph in a
+     language they were not reading. The code branches on nothing but which pieces it has - the
+     name, the size limit, and what is on screen now. */
+  function fillCopy(s, map) {
+    return String(s == null ? '' : s).replace(/\{(\w+)\}/g, function (m, k) { return map[k] == null ? '' : String(map[k]); });
+  }
+  function failWords(name, reason, shown) {
+    var mb = Math.round(MESH_LIMITS.source / (1024 * 1024));
+    var example = !shown || shown === 'example';
+    var shownWords = example ? word('example_name', 'example crown mesh') : shown;
+    var out = fillCopy(word('badfile', '{name} could not be read. This page reads OBJ and STL files up to {mb} MB. Export the file from your design software as OBJ or binary STL and try again. The measurements on the page are still {shown}.'), { name: name || '', mb: mb, shown: shownWords });
+    if (reason) out += ' ' + fillCopy(word('badfile_reason', 'The reader gave this reason: {why}.'), { why: reason });
+    return out;
   }
 
   function load(file) {
@@ -1049,9 +1092,9 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
        the page knows which mesh the numbers belong to. */
     downloads(false);
     abortReader();
-    if (!/\.(obj|stl)$/i.test(file.name) || !file.size || file.size > MESH_LIMITS.source) {
-      failLoad(); return;
-    }
+    if (!/\.(obj|stl)$/i.test(file.name)) { failLoad(word('badfile_ext', 'It is not an OBJ or STL file.'), file.name); return; }
+    if (!file.size) { failLoad(word('badfile_empty', 'The file is empty.'), file.name); return; }
+    if (file.size > MESH_LIMITS.source) { failLoad(fillCopy(word('badfile_big', 'The file is larger than {mb} MB.'), { mb: Math.round(MESH_LIMITS.source / (1024 * 1024)) }), file.name); return; }
     var reader = new FileReader();
     pending = reader;
     reader.onload = function () {
@@ -1076,7 +1119,7 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
         var adv = document.querySelector('details.adv');
         if (adv) adv.open = true;
       } catch (e) {
-        failLoad();
+        failLoad(e && e.message ? e.message : '', file && file.name);
       }
     };
     reader.onerror = function () {
