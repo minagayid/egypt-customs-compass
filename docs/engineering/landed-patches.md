@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| f3ed368 | anatomy-meta-counts | f3d4345d0260 | anatomy-meta-counts-from-library.patch | The anatomy description counts come from the library, like the headline already did |
 | d4568ab | procad-clear | 434fc4c163f4 | procad-clear-clears-the-tooth.patch | Clear clears the tooth field, and the report does not keep the tooth it cleared |
 | 5bdd1bd | procad-small-mesh | 0db1ed919bcc | procad-small-mesh-not-zero.patch | A small mesh reads 0.1, not 0, and the download agrees with the card |
 | 6d1b9e5 | copy-procad-translation-brief | 43b19a1806cc | atlas-copy-procad-translation-brief.patch | The six procad translations have a brief in the tree, where a translator will look |
