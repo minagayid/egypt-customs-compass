@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }) {
       return fail(status, result.code, MESSAGES[result.code] || MESSAGES.token_not_usable);
     }
     // No Set-Cookie: the person signs in with the new password, which proves it works.
-    return json({ reset: true, email: result.email, signed_out_everywhere: true });
+    return json({ reset: true, email: result.email, signed_out_everywhere: true, audit_recorded: result.audit_recorded === true });
   } catch (error) {
     return guard(error);
   }

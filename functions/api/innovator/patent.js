@@ -54,6 +54,8 @@ export const onRequestPost = async ({ request }) => {
       ? 'The EPO Publication Server is refusing automated queries right now. Nothing was found either way; try again later.'
       : found.reason === 'unreachable'
         ? 'The EPO Publication Server did not answer. Nothing was found either way.'
+        : found.reason === 'unreadable'
+          ? 'The EPO Publication Server response could not be validated against that publication number and kind. Nothing was found either way.'
         : 'The EPO Publication Server did not return a document for that number. That can mean the number is not published, or that the number or the kind is wrong. This page cannot tell which.',
-  }, 404);
+  }, found.reason === 'rate_limited' ? 429 : found.reason === 'unreachable' ? 503 : found.reason === 'unreadable' ? 502 : 404);
 };

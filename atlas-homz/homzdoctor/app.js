@@ -1,6 +1,6 @@
 // The HomzDoctor case page: one form in, one prepared case out, then the
 // clinician's review comes back to the same page.
-import { emergencyActions, renderCase, screenedFromTriage, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
+import { emergencyActions, labFieldsForEdit, renderCase, screenedFromTriage, statusBanner, triageBanner, t, esc, when, lang } from './render.js';
 import { HEADINGS, labelsHtml, topicsHtml } from './topic-cards.mjs';
 // The warning list and its matcher, shipped to the browser so screening a sentence
 // costs no request. The same file runs on the server; a test fails if the two copies
@@ -360,7 +360,7 @@ const LAB_HINTS = ['Hemoglobin', 'WBC', 'Platelets', 'CRP', 'Glucose', 'HbA1c', 
 /* The case route takes twelve lab rows; the form used to stop at six, so half of
    what a report can carry had nowhere to go. */
 const LAB_MAX = 12;
-function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', marker = '') {
+function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', marker = '', refUnit = '') {
   const wrap = $('hd-labs');
   /* A button that does nothing is the same failure as a line dropped without a word. At the limit
      the page says it is at the limit, in the same place it reports everything else about the form. */
@@ -378,6 +378,7 @@ function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', 
     <div class="hd-lab-ref" hidden title="${esc(t('labRefHint'))}">
       <input type="text" inputmode="decimal" placeholder="${esc(t('labRef'))}" aria-label="${esc(t('labRef'))}" value="${esc(refLow)}" data-f="ref_low">
       <input type="text" inputmode="decimal" placeholder="${esc(t('labRefHigh'))}" aria-label="${esc(t('labRefHigh'))}" value="${esc(refHigh)}" data-f="ref_high">
+      <input type="text" placeholder="${esc(t('labRefUnit'))}" aria-label="${esc(t('labRefUnit'))}" value="${esc(refUnit)}" data-f="ref_unit">
       <select data-f="marker" aria-label="${esc(t('labMarker'))}">
         <option value="">${esc(t('labMarker'))}</option>
         <option value="H">H</option>
@@ -399,7 +400,7 @@ function addLabRow(name = '', value = '', unit = '', refLow = '', refHigh = '', 
   if (marker) markerSelect.value = marker;
   // A row restored from a case that carries a printed range or a marker opens
   // the range line by itself, so nothing the report said is dropped on edit.
-  if (refLow || refHigh || marker) open();
+  if (refLow || refHigh || refUnit || marker) open();
   wrap.appendChild(row);
 }
 $('hd-add-lab').addEventListener('click', () => addLabRow());
@@ -427,6 +428,8 @@ function readLabs() {
     const low = get('ref_low');
     const high = get('ref_high');
     const marker = get('marker');
+    const refUnit = get('ref_unit');
+    if (refUnit) lab.ref_unit = refUnit;
     if (low) lab.ref_low = low;
     if (high) lab.ref_high = high;
     if (marker) lab.marker = marker;
@@ -560,7 +563,7 @@ function restoreDraft() {
   const meds = medsText(intake.meds);
   if ($('hd-meds') && meds) $('hd-meds').value = meds;
   if ($('hd-appt') && intake.appointment) $('hd-appt').value = intake.appointment;
-  for (const lab of draft.labs || []) addLabRow(lab.name, lab.value, lab.unit, lab.ref_low, lab.ref_high, lab.marker);
+  for (const lab of draft.labs || []) addLabRow(lab.name, lab.value, lab.unit, lab.ref_low, lab.ref_high, lab.marker, lab.ref_unit);
   if (STORY && STORY.value) screenStory();
   return true;
 }
@@ -837,13 +840,10 @@ function fillForm(record) {
   for (const button of document.querySelectorAll('#hd-sym button[data-v]')) button.setAttribute('aria-pressed', String((intake.symptoms || []).includes(button.dataset.v)));
   $('hd-labs').innerHTML = '';
   for (const row of (record.labs && record.labs.rows) || []) {
-    const note = row.note || '';
-    const printed = note.includes('report-range');
-    const marked = /report-marks-(high|low)/.exec(note);
-    addLabRow(row.name, row.value, row.given_unit || row.unit || '',
-      printed ? String(row.low == null ? '' : row.low) : '',
-      printed ? String(row.high == null ? '' : row.high) : '',
-      marked ? (marked[1] === 'high' ? 'H' : 'L') : '');
+    const source = labFieldsForEdit(row);
+    // Keep the report's unit too: a mismatched interval remains unverified
+    // after reopening, until the original source is corrected.
+    addLabRow(row.name, row.value, source.unit, source.low, source.high, source.marker, source.refUnit);
   }
   const stored = (i) => `/api/homz/image?id=${encodeURIComponent(record.id)}&n=${i}&token=${encodeURIComponent(state.token)}`;
   clearPhotoSelection();
