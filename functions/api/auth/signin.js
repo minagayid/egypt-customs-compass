@@ -1,7 +1,7 @@
 // Sign-in requires an existing membership in this site; it never enrolls an account.
 import {
   ITERATIONS, accountsExist, getMembership, fail, findUserByEmail, getKV, guard, hasPassword, hashPassword, issueSession, json,
-  normaliseEmail, readJson, sameOrigin, tenantOf, timingSafeEqualHex, takeAttempt, tooMany,
+  normaliseEmail, readJson, sameOrigin, tenantOf, timingSafeEqualHex,
 } from './_lib.mjs';
 
 // A fixed salt for the miss path, so an unknown address costs the same as a wrong password.
@@ -14,10 +14,6 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 20000);
     const tenant = tenantOf(body.tenant);
     if (!tenant) return fail(404, 'not_found', 'No such site.');
-    /* Ten attempts per ten minutes per client, before the password is even read: a brute force is
-       stopped at the door, and the answer says how long to wait rather than only that it failed. */
-    const attempt = await takeAttempt(env, request, 'signin', tenant.id);
-    if (!attempt.allowed) return tooMany(attempt.retryAfter, 'Too many sign-in attempts. Wait ' + attempt.retryAfter + ' seconds and try again.');
     const email = normaliseEmail(body.email);
     const password = String(body.password || '');
     const user = await findUserByEmail(env, email);

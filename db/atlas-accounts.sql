@@ -113,19 +113,3 @@ CREATE TABLE IF NOT EXISTS email_challenges (
 );
 
 CREATE INDEX IF NOT EXISTS email_challenges_by_user ON email_challenges(user_id);
-
-/* Attempt counters for the routes a person can guess at: sign-in, reset, verification. One row per
- * key per fixed window, and the key is a salted hash of the client address, the route and the
- * tenant - never the address being tried. Limiting by the address would make the limiter an
- * account-existence oracle (one address throttles, another does not) and would let anyone lock a
- * person out by failing their address on purpose. The window is part of the primary key, so the
- * counters of a spent window age out rather than needing to be reset, and the sweep deletes them
- * with the other expired rows. */
-CREATE TABLE IF NOT EXISTS auth_limits (
-  key_hash     TEXT NOT NULL,
-  window_start TEXT NOT NULL,
-  count        INTEGER NOT NULL,
-  PRIMARY KEY (key_hash, window_start)
-);
-
-CREATE INDEX IF NOT EXISTS auth_limits_by_window ON auth_limits(window_start);

@@ -1,6 +1,6 @@
 // Redeem an owner-issued password reset. POST only, never signs anyone in, and a GET is
 // refused so a link opened by a mail scanner cannot consume it.
-import { MIN_PASSWORD, clientKey, fail, getKV, guard, json, readJson, redeemAccountReset, sameOrigin, takeAttempt, tooMany } from './_lib.mjs';
+import { MIN_PASSWORD, clientKey, fail, getKV, guard, json, readJson, redeemAccountReset, sameOrigin } from './_lib.mjs';
 
 const MESSAGES = {
   token_missing: 'Open the reset link you were given.',
@@ -18,10 +18,6 @@ export async function onRequestPost({ request, env }) {
   try {
     getKV(env);
     const body = await readJson(request, 20000);
-    /* Five resets an hour per client: a link is single-use, but guessing one is a numbers game and
-       this is where it stops. */
-    const attempt = await takeAttempt(env, request, 'reset', 'all');
-    if (!attempt.allowed) return tooMany(attempt.retryAfter, 'Too many reset attempts. Wait ' + attempt.retryAfter + ' seconds and try again.');
     const result = await redeemAccountReset(env, { token: body.token, password: body.password });
     if (!result.ok) {
       const status = result.code === 'weak_password' ? 400 : 404;
