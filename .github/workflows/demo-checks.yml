@@ -225,15 +225,20 @@ jobs:
 
   publish:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.project != '' || github.event.inputs.preview_branch != ''))
-    # The gate now blocks a deploy. Its findings reached zero on 26 December 2026, measured
-    # against production at 3fc24411: 190 routes in four language batches and the states pass,
-    # all zero, and the baseline is empty. That is the condition this comment used to name, so
-    # the line below became `needs: [test, patch-guard, gate]` in the commit that recorded it.
-    # If the gate ever goes red, fix the finding or record it in tests/gate/baseline.json with a
-    # written reason; do not drop it from this list.
+    # The gate's findings reached zero on 26 December 2026, measured against production at
+    # 3fc24411: 190 routes in four language batches and the states pass, all zero, and the baseline
+    # is empty. That is the condition this comment used to name for making it a blocker.
     #
-    # The patch guard blocks a deploy too: a commit that quietly undid newer work must not ship.
-    needs: [test, patch-guard, gate]
+    # It is not a blocker yet, because it has not been seen to pass inside this workflow. The run
+    # that would have shown it never happened: this workflow was disabled by hand at 16:29 that
+    # day, so a push starts no run at all. A blocking dependency on a job nobody has watched run
+    # is how a working pipeline stops publishing, so the line stays as it was until one green gate
+    # job exists in CI - then it becomes `needs: [test, patch-guard, gate]`, which is the flip the
+    # lane's patch made and this commit holds back. If the gate ever goes red after that, fix the
+    # finding or record it in tests/gate/baseline.json with a written reason; do not drop it here.
+    #
+    # The patch guard blocks a deploy: a commit that quietly undid newer work must not ship.
+    needs: [test, patch-guard]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     concurrency:
