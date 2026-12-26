@@ -103,3 +103,20 @@ test('the control speaks all eight languages', () => {
     }
   }
 });
+
+/* The VCF path used to end in silence: the file was counted, the counts were
+   shown, and the page said nothing about what it was not doing. Silence reads as
+   success, which is the one thing a refusal must never look like. */
+test('a VCF is refused in words, in every language', () => {
+  const page = readFileSync(new URL('../atlas-genopedia/profile.mjs', import.meta.url), 'utf8');
+  assert.match(page, /onVcf:\(got\)=>\{/, 'the VCF handler is still empty');
+  assert.match(page, /seq\.phase='vcf'/, 'the VCF path has no state');
+  assert.match(page, /seq\.phase==='vcf'\)status\.textContent=val\('vcfNotAnalysed'\)/, 'the VCF path says nothing');
+  for (const locale of LOCALES) {
+    const text = copy[locale].vcfNotAnalysed;
+    assert.equal(typeof text, 'string', `${locale} has no VCF refusal`);
+    assert.ok(text.length > 60, `${locale} VCF refusal is too short to explain anything`);
+    /* It has to say both halves: what the page does, and what it does not. */
+    assert.ok(/VCF/.test(text), `${locale} refusal does not name the file type`);
+  }
+});

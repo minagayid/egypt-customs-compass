@@ -777,7 +777,14 @@ function sequencePanel(){
       render('seq-input');
       void runAnalysis();
     },
-    onVcf:()=>{/* counted and classified; nothing is analysed as a sequence */}});
+    /* A VCF is read and counted, and then the page has to say what it is not
+       doing. Silence here reads as success: the count arrives, the reader waits
+       for a result that is never coming. */
+    onVcf:(got)=>{
+      seq.vcf=got&&typeof got==='object'?got:null;
+      seq.phase='vcf';seq.result=null;seq.dropped=0;
+      render('seq-input');
+    }});
   const status=el('p',{id:'seq-status',class:'note',role:'status',tabindex:'-1'});
   if(seq.phase==='textLike'){
     status.replaceChildren(note(val('seqLooksLikeText'),'muted'),(()=>{const b=el('button',{type:'button'},val('seqForce'));b.onclick=()=>{void search(query,true,true);};return b;})());
@@ -791,6 +798,7 @@ function sequencePanel(){
   else if(seq.phase==='mixedAlphabet')status.textContent=val('mixedNote');
   else if(seq.phase==='multiple')status.textContent=val('seqMultiplePasted');
   else if(seq.phase==='tooLarge')status.textContent=val('seqTooLarge');
+  else if(seq.phase==='vcf')status.textContent=val('vcfNotAnalysed');
   else if(seq.phase==='wrongAlphabet')status.textContent=val('wrongAlphabet',{alphabet:val(seq.wrong?.readAs==='protein'?'readAsProtein':seq.wrong?.readAs==='rna'?'readAsRna':'readAsDna'),n:isolate(seq.wrong?.codes??'')});
   const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
   return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,chooser,label,field,el('div',{class:'seq-actions'},el('label',{class:'seq-read-as-label',for:'seq-read-as'},val('readAs')),readAs,run),status,out]);
