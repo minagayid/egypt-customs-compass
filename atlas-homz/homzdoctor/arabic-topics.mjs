@@ -47,6 +47,19 @@ const cache = new WeakMap();
  * symptom, so the words that do carry one are adjacent again. Nothing is guessed: a token is
  * only split when the remainder is already a known word. */
 const PREPOSITIONS = new Set(['في', 'من', 'علي', 'عن', 'مع']);
+/* «حرارة» is a fever when it is the body's, and the room's temperature when it is not, and the
+ * curated map cannot tell them apart on its own. A room is named next to it when it is the room's:
+ * within three words either side is close enough for «اوضتي فيها حرارة عالية والجو حر» and far
+ * enough that «حرارة خفيفة من تلات أيام» still reads as a fever. Without this the page told a
+ * person with a hot bedroom that they might have a fever. */
+const AMBIENT_STEMS = ['جو', 'غرف', 'اوض', 'بيت', 'شارع', 'هوا', 'بره', 'خارج'];
+const isAmbient = (word) => {
+  let w = word;
+  if (w.length > 2 && (w[0] === 'و' || w[0] === 'ف')) w = w.slice(1);
+  if (w.startsWith('ال')) w = w.slice(2);
+  return AMBIENT_STEMS.some((stem) => w.startsWith(stem));
+};
+const AMBIENT_WORDS = new Set(['حراره']);
 function splitToken(word, index) {
   const known = (w) => index.keys.has(w) || Boolean(index.curated[w]) || index.strong.has(w);
   const out = [];
@@ -109,8 +122,16 @@ export function matchArabicTopics(payload, text, options = {}) {
     });
     // A curated token is loud on its own: the clinician put it in because it names a topic a
     // reader would type, so it is not held to the strong-word list.
-    const curatedAt = stream.map((t) => Boolean(index.curated[t.word]));
-    const tokens = stream.map((t) => index.curated[t.word] || t.word);
+    const ambientNear = (i) => {
+      for (let d = 1; d <= 3; d += 1) {
+        if (stream[i - d] && isAmbient(stream[i - d].word)) return true;
+        if (stream[i + d] && isAmbient(stream[i + d].word)) return true;
+      }
+      return false;
+    };
+    const curatedAt = stream.map((t, i) => Boolean(index.curated[t.word])
+      && !(AMBIENT_WORDS.has(t.word) && ambientNear(i)));
+    const tokens = stream.map((t, i) => (curatedAt[i] ? index.curated[t.word] : t.word));
     for (let len = Math.min(index.maxWindow, tokens.length); len >= 1; len -= 1) {
       for (let start = 0; start + len <= tokens.length; start += 1) {
         const phrase = tokens.slice(start, start + len).join(' ');

@@ -44,6 +44,18 @@ test('a routine Arabic case gets the topics an English one does', () => {
   assert.deepEqual(hits('وعايز أحجز'), []);
 });
 
+test('a hot room is not a fever, and a sore neck is not a throat topic', () => {
+  // The curated «حرارة» → fever is right for the body and wrong for the building. Both of these
+  // are the false card the owner asked for before the change went out: a page that says "what
+  // this might be" and then guesses is worse than one that says nothing.
+  assert.deepEqual(hits('اوضتي فيها حرارة عالية والجو حر'), []);
+  assert.deepEqual(hits('حرارة الجو عالية النهاردة'), []);
+  assert.ok(!hits('نمت غلط وصحيت برقبتي بتوجعني من النوم').includes('التهاب البلعوم'));
+  // The body's temperature still reads as one, and the throat sentence still finds its topic.
+  assert.ok(hits('عندي حرارة من امبارح').includes('حمى'));
+  assert.ok(hits('عندي التهاب في الزور').includes('التهاب البلعوم'));
+});
+
 test('a denial does not produce a card, and a contrast ends the denial', () => {
   assert.deepEqual(hits('مش عندي حرارة'), []);
   assert.deepEqual(hits('مفيش سخونية'), []);
