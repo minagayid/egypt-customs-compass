@@ -245,6 +245,12 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
   var LOC = { es: 'es-ES', de: 'de-DE', fr: 'fr-FR', ru: 'ru-RU', hi: 'hi-IN', 'zh-hans': 'zh-Hans-CN' }[document.documentElement.lang] || 'en-US';
   function n1(v) { return Number(v).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
   function n0(v) { return Math.round(Number(v)).toLocaleString(LOC); }
+  /* A whole number is right for a mesh measured in millimetres and wrong for one measured in
+     normalized coordinates: rounding 0.1 to 0 prints "Mesh volume 0" beside a download that says
+     0.1, which is the page calling its own arithmetic a lie. So the panel shows a decimal while
+     the number is small enough for one to matter, and a whole number once it is not - the same
+     rule for every number on the card, whichever scale the file arrived at. */
+  function nSmart(v) { return Math.abs(Number(v)) >= 10 ? n0(v) : n1(v); }
   /* ---- what the three numbers are called, and which way a section is cut ----
      With no finish line in the file there is no anatomical axis to find, so the
      labels are the file's own extents and the section is cut along a named file
@@ -471,8 +477,8 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
        one of them meaningless makes the other meaningless too: a duplicated facet doubles both.
        They are withheld together. The slice values are a different computation over one
        cross-section, and they stand. */
-    put('pc-vol', integ.valid ? n0(m.vol) : L('vol_withheld', 'withheld'));
-    put('pc-area', integ.valid ? n0(m.area) : L('vol_withheld', 'withheld'));
+    put('pc-vol', integ.valid ? nSmart(m.vol) : L('vol_withheld', 'withheld'));
+    put('pc-area', integ.valid ? nSmart(m.area) : L('vol_withheld', 'withheld'));
     var volUnit = document.getElementById('pc-vol-unit');
     if (volUnit) volUnit.hidden = !integ.valid || !unitKnown;   /* "withheld mm³" is not a measurement */
     var areaUnit = document.getElementById('pc-area-unit');
