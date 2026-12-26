@@ -17,7 +17,7 @@ test('a throat complaint with an abdominal reading is refused', () => {
   const reading = 'المرضى يشكو من حرارة وتكسير في الجسم | التهاب الزائدة الدودية | التهاب الكلى | التهاب المعدة | صورة أشعة سينية للصدر';
   const out = bodyConsistent(arStory, reading);
   assert.equal(out.ok, false);
-  assert.equal(out.reason, 'different_part');
+  assert.equal(out.reason, 'different_group');
   assert.ok(out.read.has('abdomen'));
 });
 
@@ -30,6 +30,20 @@ test('the English path is judged the same way', () => {
   const story = 'FICTIONAL: sore throat and fever for two days';
   assert.equal(bodyConsistent(story, 'Sore throat | viral pharyngitis | throat swab').ok, true);
   assert.equal(bodyConsistent(story, 'Chest pain | angina | chest X-ray').ok, false);
+});
+
+/* The test that stops this fix from becoming the next false-refusal bug: the danger in a sore
+   throat IS the neck. Peritonsillar abscess, retropharyngeal abscess and deep neck infection are
+   the correct differential for «زوري بيوجعني», and a rule that refused them would withhold a right
+   answer in the name of catching a wrong one. */
+test('a sore throat whose differential is a deep neck infection is shown, not refused', () => {
+  const reading = 'ألم في الزور مع سخونية | خراج حول اللوزتين | التهاب عميق في الرقبة | مسحة الحلق';
+  const out = bodyConsistent(arStory, reading);
+  assert.equal(out.ok, true, 'a correct neck-space reading was refused: ' + out.reason);
+});
+
+test('a chest complaint and a heart or lung reading are the same visit', () => {
+  assert.equal(bodyConsistent('ألم في الصدر وكحة', 'التهاب رئوي | جلطة في القلب | أشعة صدر').ok, true);
 });
 
 test('a reading that names no part at all is not refused by this rule', () => {

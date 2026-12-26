@@ -1,5 +1,5 @@
 {
- "count": 2120,
+ "count": 2123,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -242,6 +242,7 @@
   "a case with no prescription renders nothing": "routine",
   "a case with no severity at all still gets an answer": "routine",
   "a case with nothing missing says so, in both languages": "routine",
+  "a chest complaint and a heart or lung reading are the same visit": "routine",
   "a childrens rule is silent for an adult and loud for a child": "routine",
   "a chip click must end the reader for that group": "routine",
   "a choice that is not offered is refused, and a stranger cannot answer": "routine",
@@ -504,6 +505,7 @@
   "a signup that says nothing is refused, not guessed": "routine",
   "a single ordinary word is not a topic": "routine",
   "a slug id written before accounts existed still works": "routine",
+  "a sore throat whose differential is a deep neck infection is shown, not refused": "routine",
   "a specific dental rule hides the generic reaction rule beside it": "routine",
   "a spreading infection is not silenced by a denial of something else beside it": "routine",
   "a stale page that posts an update is refused, not served": "routine",
@@ -1704,6 +1706,7 @@
   "ألم في الزور مع حرارة": "routine",
   "ألم في الزور مع سخونية": "routine",
   "ألم في الصدر": "routine",
+  "ألم في الصدر وكحة": "routine",
   "ألم في الظهر": "routine",
   "إجابة الموديل اترفعت": "routine",
   "ابني اتخبط في ركبته وطلع كدمة صغيرة وبيجري عادي.": "routine",
