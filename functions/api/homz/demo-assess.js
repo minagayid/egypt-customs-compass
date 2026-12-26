@@ -130,6 +130,14 @@ async function readFixtureRequest(request) {
   } catch { return null; }
 }
 
+/** The count as it stands, without spending a try. */
+export async function demoUsedToday(env, now = new Date()) {
+  const kv = getKV(env);
+  const key = demoCounterKey(now);
+  const remembered = cachedCount(kv, key, now.getTime());
+  return remembered == null ? (Number(await kv.get(key)) || 0) : remembered;
+}
+
 export async function onRequestPost({ request, env }) {
   if (request.headers.get('origin') !== new URL(request.url).origin) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   try {
@@ -152,16 +160,6 @@ export async function onRequestPost({ request, env }) {
       return json(failure.body, failure.status);
     }
 
-    // The allowance is taken before the call, not after: a call that fails still spent the
-    // provider's attention, and a counter that only counts successes is a counter an attacker
-    // can drive with failures.
-    const taken = await takeDemoCall(env);
-    if (!taken.allowed) {
-      /* Says which limit ran out. "Its model calls" read as the model's allowance being gone, which
-         was false: this is the demonstration's own cap of tries a day, and the model is untouched. */
-      return fail(429, 'demo_cap_reached', 'The demonstration has reached its own daily limit of tries. The model is not the reason: this page allows a fixed number a day, and the check runs again tomorrow. Nothing was stored.');
-    }
-
     const intake = validateIntake(demoIntakeFill(fixture.intake, readStory(raw)));
     const labsInput = validateLabs(fixture.labs);
     const labs = labsInput.length ? interpretLabs(labsInput, intake) : null;
@@ -177,10 +175,21 @@ export async function onRequestPost({ request, env }) {
         assessment,
         triage: { level: null, matches: [], screened: false, reason: 'no_symptom' },
         disposition: disposition(intake, triage),
-        calls_today: taken.used,
+        calls_today: await demoUsedToday(env),
         calls_per_day: DEMO_MODEL_CALLS_PER_DAY,
         refused: 'needs_symptom',
       });
+    }
+    /* The allowance is taken after the floor refusals and before the call: a call that fails still
+       spent the provider's attention, and a counter that only counts successes is a counter an
+       attacker can drive with failures. But being asked to clarify is not a try - the model was
+       never reached - so a person who writes a vague sentence and is asked for the symptom keeps
+       all fifteen. */
+    const taken = await takeDemoCall(env);
+    if (!taken.allowed) {
+      /* Says which limit ran out. "Its model calls" read as the model's allowance being gone, which
+         was false: this is the demonstration's own cap of tries a day, and the model is untouched. */
+      return fail(429, 'demo_cap_reached', 'The demonstration has reached its own daily limit of tries. The model is not the reason: this page allows a fixed number a day, and the check runs again tomorrow. Nothing was stored.');
     }
     const decided = disposition(intake, triage);
     const now = new Date().toISOString();

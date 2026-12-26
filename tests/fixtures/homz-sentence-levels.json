@@ -1,5 +1,5 @@
 {
- "count": 2214,
+ "count": 2218,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -334,6 +334,7 @@
   "a file that is not an image, or is too large, is refused before the engine is touched": "routine",
   "a finished retry replaces an unfinished check, and says it landed late": "routine",
   "a fixture sentence comes back with the floor, the model and the effective level": "routine",
+  "a floor refusal does not spend one of the fifteen": "routine",
   "a function word does not drag in a topic": "routine",
   "a gland, a lip, a blow, a gum swelling and a face on its own are not this change": "routine",
   "a glued conjunction does not silence a dental airway emergency": "routine",
@@ -444,6 +445,7 @@
   "a reading that repeats the words is shown with its differential": "routine",
   "a reading whose echo names something the person did not say is refused, not shown": "routine",
   "a reading with no condition in it is not a reading": "routine",
+  "a real case still spends exactly one": "routine",
   "a real complaint phrased plainly still goes through": "routine",
   "a real reading still passes the whole way through": "routine",
   "a real zero was thrown away": "routine",
@@ -1476,6 +1478,7 @@
   "the page still calls the screening endpoint": "routine",
   "the page tells the service which language it is being read in": "routine",
   "the page validates before reading, on every path that draws a case": "routine",
+  "the page was told a try had been spent": "routine",
   "the pair is checked, and a typed id that is not the account id is caught": "routine",
   "the pair rule is in the table, at emergency, and says what it is for": "routine",
   "the pairs the owner named each reach their own row, and none reaches its prefix": "routine",
@@ -1554,6 +1557,7 @@
   "the refusal keeps the fixed screen and drops everything the model built": "routine",
   "the refusal says which of the three it was": "routine",
   "the refusal softened into a maybe": "routine",
+  "the refusal spent a try": "routine",
   "the register product count is carried": "routine",
   "the renderer must honour the not-screened state": "routine",
   "the report says what is left, in numbers, and names no provider text": "routine",
