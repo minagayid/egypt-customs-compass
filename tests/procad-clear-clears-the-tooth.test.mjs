@@ -31,3 +31,16 @@ test('the report is built from the field at run time, not from a stored copy', (
   // If this ever changes, clearing the field stops being enough and the fix has to move.
   assert.match(SRC, /tooth: \$\('pc-tooth'\) \? \$\('pc-tooth'\)\.value : ''/);
 });
+
+test('a missing hash produces no report', () => {
+  // #161, third defect, reproduced on the served page: with the hash function forced to fail, both
+  // views had an empty sha256 and there was no case id, and the report was still built and
+  // downloadable. A report that cannot name the images it was made from cannot be checked.
+  const start = SRC.indexOf('const hashed =');
+  assert.ok(start > 0, 'the hash guard is gone');
+  const guard = SRC.slice(start, SRC.indexOf('state.report = buildReport', start));
+  assert.ok(guard.includes('run.a.sha256'), 'the A view is not checked for a hash');
+  assert.ok(guard.includes('run.c.sha256'), 'the C view is not checked for a hash');
+  assert.ok(guard.includes('if (!hashed) throw'), 'the report is still built without the hashes');
+  assert.ok(SRC.includes('say(hashed ? T.done : T.noHash'), 'the page still reports success when there is no report');
+});

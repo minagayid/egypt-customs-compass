@@ -30,6 +30,7 @@ const T = {
     flat: 'One view is blank or has no contrast. Choose a different image.',
     failed: 'The estimate could not finish: ',
     example: 'Loading the ACTA-DIRECT example…', reset: 'Cleared.',
+    noHash: 'The two views could not be hashed, so there is no report: a report that cannot name the images it was made from cannot be checked by anyone reading it.',
     stale: 'The views changed while this run was going, so its result was thrown away. Run it again.',
     alike: 'These two views are the same picture to within {r}. The checkpoint reads a fixed −10° and +10° pair and cannot tell the two apart in its output, so it would return a confident shape that means nothing. Use two genuinely different views.',
   },
@@ -44,6 +45,7 @@ const T = {
     flat: 'في صورة فاضية أو كلها درجة واحدة. اختار صورة تانية.',
     failed: 'التقدير مكملش: ',
     example: 'بيحمّل مثال ACTA-DIRECT…', reset: 'اتفضّى.',
+    noHash: 'مش عارفين نحسب بصمة الصورتين، فمفيش تقرير: التقرير اللي مش بيسمّي الصور اللي اتعمل منها مفيش حد يقدر يتأكد منه.',
     stale: 'الصور اتغيّرت والنتيجة بتتحسب، فالنتيجة دي اترمت. شغّلها تاني.',
     alike: 'الصورتين دول نفس الصورة تقريبًا (تشابه {r}). الموديل بيقرا زوج ثابت −10° و+10° وما بيفرّقش بينهم في الناتج، فكان هيرجّع شكل واثق وما بيعنيش حاجة. استخدم صورتين مختلفين فعلًا.',
   },
@@ -546,8 +548,14 @@ $('pc-run').addEventListener('click', async () => {
       at: new Date().toISOString(),
     };
     /* The report is built from the same surface, the same hashes and the same
-       run as the manifest: one estimate, described twice, for two readers. */
+       run as the manifest: one estimate, described twice, for two readers.
+       Both image hashes have to be there. A report with empty hashes and no case id is a document
+       that looks like evidence and cannot be traced: it names neither the images it came from nor
+       a case anyone can match. When the hashes cannot be computed the estimate still stands on the
+       page, and there is no report. */
+    const hashed = /^[0-9a-f]{64}$/.test(String(run.a.sha256 || '')) && /^[0-9a-f]{64}$/.test(String(run.c.sha256 || ''));
     try {
+      if (!hashed) throw new Error('no hash');
       state.report = buildReport({
         surface,
         views: [
@@ -586,7 +594,7 @@ $('pc-run').addEventListener('click', async () => {
     renderReportCard(state.report);
     resizeView();
     draw();
-    say(T.done, 'ok');
+    say(hashed ? T.done : T.noHash, hashed ? 'ok' : 'bad');
   } catch (error) {
     if (run.id === state.runId) say(T.failed + String((error && error.message) || error), 'bad');
   } finally {
@@ -625,6 +633,14 @@ $('pc-reset').addEventListener('click', () => {
   state.zoom = 1;
   $('pc-angle-a').value = '-10';
   $('pc-angle-c').value = '10';
+  /* The tooth number is part of the case, not a setting: it used to survive Clear, so the next
+     estimate's report carried the tooth recorded for the pair before it - a value about one
+     radiograph pair printed on a report about another. Clear means clear. */
+  if ($('pc-tooth')) $('pc-tooth').value = '';
+  if (state.report && state.report.subject) {
+    state.report.subject.tooth_recorded = null;
+    state.report.subject.tooth_source = 'not recorded';
+  }
   updateReady();
   draw();
   say(T.reset);
