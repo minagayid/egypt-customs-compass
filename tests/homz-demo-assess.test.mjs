@@ -38,7 +38,11 @@ function request(body) {
   });
 }
 
+/* The answer carries an echo, because the guard reads it: without one the route refuses the
+   reading, and with the field missing from the shaper it refused every reading. The echo here is
+   the fixture's own sentence, which is what a correct reading repeats. */
 const answer = JSON.stringify({
+  echo: 'sore throat and fever for two days',
   severity_class: 'routine',
   differential: [{ condition: 'viral pharyngitis', why: 'sore throat and fever', dangerous: false }],
   tests: [{ kind: 'lab', name: 'throat swab', excludes: 'bacterial pharyngitis' }],
@@ -59,6 +63,53 @@ function stubFetch(calls) {
   return () => { globalThis.fetch = original; };
 }
 
+/* The bug the served page showed on 26 December: the model answered, our echo guard withheld the
+   answer, in both languages, on both fixtures. The guard was right and the shaper was wrong -
+   shapeInitial dropped the echo field, so echoMatches saw an empty echo on every initial reading,
+   and the retry for a missing echo went through the same shaper and came back missing again. These
+   two tests pin the field and the two outcomes that depend on it. */
+test('the initial shaper keeps the echo the guard checks', async () => {
+  const { shapeInitial } = await import('../functions/api/homz/assess.js');
+  const shaped = shapeInitial({ echo: 'sore throat and fever for two days', severity_class: 'routine', summary: 's', differential: [], tests: [] });
+  assert.equal(shaped.echo, 'sore throat and fever for two days');
+});
+
+function stubFetchWith(content, calls) {
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), body: init && init.body ? JSON.parse(init.body) : null });
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ choices: [{ message: { content } }] }) };
+  };
+  return () => { globalThis.fetch = original; };
+}
+
+test('a reading whose echo names something the person did not say is refused, not shown', async () => {
+  const { env } = envWith();
+  const calls = [];
+  const wrong = JSON.stringify({
+    echo: 'chest pain for three days', severity_class: 'routine', summary: 's',
+    differential: [{ condition: 'angina', why: 'chest pain', dangerous: true }], tests: [],
+  });
+  const restore = stubFetchWith(wrong, calls);
+  try {
+    const body = await (await onRequestPost({ request: request({ fixtureId: 'throat' }), env })).json();
+    assert.equal(body.refused, 'echo_mismatch');
+    assert.deepEqual(body.assessment.differential, [], 'a misread differential was shown');
+  } finally { restore(); }
+});
+
+test('a reading that repeats the words is shown with its differential', async () => {
+  const { env } = envWith();
+  const calls = [];
+  const restore = stubFetchWith(answer, calls);
+  try {
+    const body = await (await onRequestPost({ request: request({ fixtureId: 'throat' }), env })).json();
+    assert.equal(body.refused, undefined, JSON.stringify(body).slice(0, 300));
+    assert.ok(body.assessment.differential.length > 0, 'the reading came back empty');
+    assert.equal(body.assessment.echo, 'sore throat and fever for two days');
+  } finally { restore(); }
+});
+
 test('a demo request reaches the model and stores nothing but the counter', async () => {
   const { env, writes } = envWith();
   const calls = [];
@@ -73,10 +124,13 @@ test('a demo request reaches the model and stores nothing but the counter', asyn
     assert.ok(body.assessment, 'no assessment came back');
     assert.equal(body.assessment.id, undefined, 'the reading carried an id');
     assert.match(body.notice, /Research-only fixed fictional case/);
-    // The only write is the day's counter: no case key, no image, no token, nothing about a person.
-    assert.equal(writes.length, 1, 'more than one write: ' + JSON.stringify(writes));
-    assert.equal(writes[0].key, demoCounterKey());
-    assert.equal(writes[0].value, '1');
+    /* Two writes, and both are counters: the day's demo counter and the ladder's reservation for
+       the provider that answered. Nothing about a person is in either. Before this change the
+       route built its own environment from the Groq key alone, so the ladder never saw the call
+       and up to five demo calls a day spent real requests that nothing counted. */
+    assert.deepEqual(writes.map((w) => w.key).sort(), [demoCounterKey(), 'model_use:groq:' + new Date().toISOString().slice(0, 10)].sort(),
+      'unexpected writes: ' + JSON.stringify(writes));
+    assert.equal(writes.find((w) => w.key === demoCounterKey()).value, '1');
   } finally {
     restore();
   }
@@ -89,7 +143,7 @@ test('the counter is the only key anything touches, and it carries no identifier
   try {
     await onRequestPost({ request: request({ fixtureId: 'throat' }), env });
     for (const write of writes) {
-      assert.match(write.key, /^demo_calls:\d{4}-\d{2}-\d{2}$/, 'a write outside the counter: ' + write.key);
+      assert.match(write.key, /^(demo_calls:\d{4}-\d{2}-\d{2}|model_use:[a-z-]+:\d{4}-\d{2}-\d{2})$/, 'a write outside the counters: ' + write.key);
     }
     assert.ok(!JSON.stringify(writes).includes('headache'), 'the sentence reached the counter');
   } finally {
@@ -163,7 +217,9 @@ test('the counter is read once per ten seconds, not once per request', async () 
   const { env } = envWith();
   const reads = [];
   const inner = env.HOMZ_KV.get;
-  env.HOMZ_KV.get = async (key) => { reads.push(key); return inner(key); };
+  /* Only the demonstration's own counter is counted here. The ladder reads its own keys per call,
+     which is a different budget with its own test. */
+  env.HOMZ_KV.get = async (key) => { if (String(key).startsWith('demo_calls:')) reads.push(key); return inner(key); };
   const calls = [];
   const restore = stubFetch(calls);
   try {
@@ -195,10 +251,22 @@ test('the reading notice is in the language of the page that asked', async () =>
 
 test('intake pages do not forward free text to the fixture endpoint', async()=>{const {readFile}=await import('node:fs/promises');for(const path of ['../atlas-homz/homzdoctor/app.js','../atlas-pages/homzdoctor.js']){const source=await readFile(new URL(path,import.meta.url),'utf8');assert.doesNotMatch(source,/demo-assess|runDemoReading/);}});
 
-test('the fixture route never falls back to a second provider when Groq is missing', async()=>{
- const {env,writes}=envWith({model:false});env.OPENROUTER_API_KEY='stub-second-provider';env.AI={run(){throw Error('unexpected AI binding call')}};
+/* Changed deliberately on 26 December: the route now gets the deployment's whole environment, so a
+   demonstration with no Groq key but a second provider configured is answered by that provider
+   instead of a 503. That is the point of routing the demo through the same model path as the
+   clinic - a free deployment that has Workers AI or OpenRouter and no Groq key should still be able
+   to show the pipeline working, and the call should be counted by the ladder. */
+test('the fixture route falls over to a configured second provider, and the ladder counts it', async()=>{
+ const {env,writes}=envWith({model:false});env.OPENROUTER_API_KEY='stub-second-provider';
  const calls=[];const restore=stubFetch(calls);
- try {const r=await onRequestPost({request:request({fixtureId:'cough'}),env});assert.equal(r.status,503);assert.equal(calls.length,0);assert.equal(writes.length,0);}finally{restore()}
+ try {
+  const r=await onRequestPost({request:request({fixtureId:'cough'}),env});
+  const body=await r.json();
+  assert.equal(r.status,200,JSON.stringify(body).slice(0,200));
+  assert.ok(calls.length>=1,'the second provider was not asked');
+  assert.match(calls[0].url,/openrouter/);
+  assert.ok(writes.some((w)=>String(w.key).startsWith('model_use:openrouter:')),'the ladder did not count the call: '+JSON.stringify(writes));
+ }finally{restore()}
 });
 
 test('preserve prior rule screen fixtures after removing arbitrary text from the demo model endpoint', async()=>{

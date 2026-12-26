@@ -216,7 +216,15 @@ export function shapeInitial(data) {
     .filter((row) => row.test)
     .slice(0, 10);
   if (!severity) return null;
-  return { severity_class: severity, summary: clean(data.summary, 300), differential: orderDifferential(differential), tests };
+  /* The echo belongs here. It was missing, and the guard reads shaped.echo - so the guard saw an
+     empty echo on every initial reading, on both the clinic path and the demonstration, in both
+     languages, and refused the answer every time. The retry for a missing echo went through this
+     same function and came back missing again, so it could never succeed either. That is what the
+     served page showed on 26 December: the model answered, the guard withheld it, twice, and the
+     visitor got the warning-pattern floor and nothing else. The model's echo is what the guard is
+     for; a shaper that drops it makes the guard refuse everything, which reads as the guard being
+     strict and is really the field being thrown away. */
+  return { echo: clean(data.echo, 300), severity_class: severity, summary: clean(data.summary, 300), differential: orderDifferential(differential), tests };
 }
 
 /**

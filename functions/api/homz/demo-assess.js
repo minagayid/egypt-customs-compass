@@ -7,7 +7,7 @@ import { normaliseTriage, screen } from './redflags.mjs';
 import { disposition } from './disposition.mjs';
 import { readStory } from './story-parse.mjs';
 import { demoCase } from './demo-case.mjs';
-import { casePrompt, floorLevel, languageRule, run, shapeInitial, SYSTEM } from './assess.js';
+import { casePrompt, floorLevel, languageRule, retryEcho, run, shapeInitial, SYSTEM } from './assess.js';
 import { failureBody, modelReady, ModelError } from './model.mjs';
 import { echoMatches } from '../../../lib/homz/echo.mjs';
 import { echoRefusal } from './assess.js';
@@ -124,7 +124,11 @@ export async function onRequestPost({ request, env }) {
       return fail(400, 'fixture_required', 'Select a fixed fictional fixture; patient input and uploads are not accepted.');
     const fixture = FIXTURES[body.fixtureId];
     const raw = fixture.intake.story;
-    const providerEnv = { GROQ_API_KEY: env.GROQ_API_KEY };
+    /* The whole environment, not just the Groq key. Built from one key, this route could not fall
+       over to Workers AI or OpenRouter and its calls were invisible to the ladder: up to five demo
+       calls a day spent real provider requests that nothing counted. The demonstration goes through
+       the same model path as the clinic, for the same reason - one place that knows what is spent. */
+    const providerEnv = env;
 
     if (!modelReady(providerEnv)) {
       const failure = failureBody(new ModelError('unconfigured', 'no key', null));
@@ -207,9 +211,30 @@ export async function onRequestPost({ request, env }) {
     // The served demonstration is where the Arabic misread happened: «زوري بيوجعني» came back as
     // chest pain on one run and back pain on another. The same guard as the clinic path, in the
     // same order: the echo is checked before anything built on it is shown.
-    const echoed = echoMatches(shaped.echo, intake.story || intake.main);
+    let shapedEchoed = shaped;
+    let echoed = echoMatches(shaped.echo, intake.story || intake.main);
+    if (echoed.reason === 'empty_echo') {
+      /* Nothing was repeated, so nothing has been shown to be wrong yet: one more ask, and only
+         for absence. The clinic path has done this since the echo was introduced; the
+         demonstration did not, so a model that dropped the field refused the demo outright. */
+      const again = await retryEcho(providerEnv, [
+        { role: 'system', content: SYSTEM + '\n\n' + (body.lang === 'ar' ? languageRule('عربي') : languageRule('English')) },
+        { role: 'user', content: 'The case:\n' + casePrompt(record) },
+      ]);
+      const reshaped = again && again.data ? shapeInitial(again.data) : null;
+      if (reshaped) {
+        shapedEchoed = reshaped;
+        echoed = echoMatches(reshaped.echo, intake.story || intake.main);
+      }
+    }
     if (!echoed.ok) {
-      const refused = echoRefusal({ intake, revision: 1 }, shaped, screened, echoed, { provider: reading.provider, model: reading.model });
+      /* One line, for whoever reads the log: the echo the model produced and the words it was
+         checked against are the only two things that say which failure this is. The echo is the
+         model's own sentence about a fictional fixture - no visitor text, no case, nothing stored. */
+      console.warn('[homz/demo] echo refused', JSON.stringify({
+        reason: echoed.reason, echo: String(shapedEchoed.echo || '').slice(0, 200), not_said: (echoed.missing || []).slice(0, 8),
+      }));
+      const refused = echoRefusal({ intake, revision: 1 }, shapedEchoed, screened, echoed, { provider: reading.provider, model: reading.model });
       return json({
         demo: true, persisted: false, notice: demoReadingNotice(body.lang),
         fixtureId: body.fixtureId, fixture: { intake: fixture.intake, labs: fixture.labs },
