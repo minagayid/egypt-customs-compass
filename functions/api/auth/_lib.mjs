@@ -704,9 +704,14 @@ export async function sessionFor(env, request, tenant) {
     'SELECT sid_hash, tenant, user_id, epoch, created_at, last_seen, revoked_at, expires_at FROM sessions WHERE sid_hash = ?'
   ).bind(sidHash).first();
   if (!row) {
-    /* A session issued before this table existed: promote it once, then it is D1's. */
+    /* A session issued before this table existed: promote it once, then it is D1's. The identity
+     * comes from one source or the session is refused. The record names a user and the cookie names
+     * a subject, and they can disagree - a stale record, a rewritten cookie - and a row that says
+     * one person while the session answers as another is worse than no session: account deletion
+     * removes sessions by user_id, so the wrong person's session would be the one that goes. */
     const legacy = await legacySession(env, tenant, claims.sid);
     if (!legacy) return null;
+    if (String(legacy.user_id) !== String(claims.sub)) return null;
     await db.prepare(
       `INSERT INTO sessions (sid_hash, tenant, user_id, epoch, created_at, last_seen, revoked_at, expires_at)
        VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(sid_hash) DO NOTHING`
@@ -802,8 +807,28 @@ export async function revokeSession(env, request, tenant) {
     'UPDATE sessions SET revoked_at = ? WHERE sid_hash = ? AND tenant = ? AND revoked_at IS NULL'
   ).bind(new Date().toISOString(), sidHash, String(tenant)).run();
   const changed = Number((result && result.meta && result.meta.changes) || 0);
-  try { await getKV(env).delete(sessionKey(tenant, claims.sid)); } catch { /* no KV copy */ }
-  return changed > 0;
+  let revoked = changed > 0;
+  if (!revoked) {
+    /* No row means a session issued before the move, and the UPDATE above matched nothing. The only
+     * thing that would end it is deleting the KV key, and a revocation that lives only as long as
+     * the key it revokes is not a revocation: the key survives a failed delete, and anything that
+     * reads it again brings the session back. So the tombstone is written here and it outlives the
+     * key. Do not delete these rows as clutter - they are the revocation. */
+    const legacy = await legacySession(env, tenant, claims.sid);
+    if (legacy) {
+      const createdAt = legacy.created_at || new Date().toISOString();
+      await getAccountsDb(env).prepare(
+        `INSERT INTO sessions (sid_hash, tenant, user_id, epoch, created_at, last_seen, revoked_at, expires_at)
+         VALUES (?,?,?,?,?,?,?,?)
+         ON CONFLICT(sid_hash) DO UPDATE SET revoked_at = excluded.revoked_at`
+      ).bind(sidHash, tenant, String(legacy.user_id || claims.sub), Number(claims.ep || 0), createdAt,
+        legacy.last_seen || createdAt, new Date().toISOString(),
+        new Date(Date.parse(createdAt) + SESSION_DAYS * 86400000).toISOString()).run();
+      revoked = true;
+    }
+  }
+  try { await getKV(env).delete(sessionKey(tenant, claims.sid)); } catch { /* the tombstone is what ends it */ }
+  return revoked;
 }
 
 /* ---------------------------------------------------------------- events */
@@ -965,9 +990,15 @@ export async function redeemAccountReset(env, { token, password, now = Date.now(
     throw error;
   }
   const tokensCancelled = Math.max(0, changed - 1);
-  await kv.put(`audit:${new Date(now).toISOString()}:reset.redeem:${hash.slice(0, 12)}`, JSON.stringify({
-    action: 'account.reset.redeem', email: user.email, at: new Date(now).toISOString(),
-    sessions_revoked: true, tokens_cancelled: tokensCancelled,
-  }), { expirationTtl: 400 * 86400 });
+  /* The password is changed and the links are spent by the time this line runs, so a failure here
+   * cannot be allowed to become the answer: a person told their reset failed will ask for another
+   * link for an account they have already recovered. The audit line is a record of the change, not
+   * the change, and its failure is swallowed the same way the owner scripts swallow a mirror. */
+  try {
+    await kv.put(`audit:${new Date(now).toISOString()}:reset.redeem:${hash.slice(0, 12)}`, JSON.stringify({
+      action: 'account.reset.redeem', email: user.email, at: new Date(now).toISOString(),
+      sessions_revoked: true, tokens_cancelled: tokensCancelled,
+    }), { expirationTtl: 400 * 86400 });
+  } catch { /* the reset already happened; the record is best-effort */ }
   return { ok: true, code: 'reset', email: user.email, tokensCancelled };
 }
