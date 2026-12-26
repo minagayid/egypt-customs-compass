@@ -4,6 +4,20 @@
 
 import { disposition } from './disposition.mjs';
 export const lang = (document.documentElement.lang || 'en').startsWith('ar') ? 'ar' : 'en';
+// The correction form needs original entered units and bounds, not canonical
+// bounds. Legacy records stored the original report bounds under low/high.
+export function labFieldsForEdit(row) {
+  const old = (row.note || '').split('+').includes('report-range');
+  const ref = row.report_interval_input || row.report_interval || (old ? {low:row.low,high:row.high} : {});
+  const marker = row.report_marker || /report-marks-(high|low)/.exec(row.note || '')?.[1];
+  return {
+    unit: String(row.given_unit ?? row.unit ?? ''),
+    low: String(ref.low ?? ''), high: String(ref.high ?? ''),
+    marker: marker === 'high' ? 'H' : marker === 'low' ? 'L' : '',
+    ...(ref.unit && ref.unit !== (row.given_unit ?? row.unit ?? '') ? {refUnit:ref.unit} : {}),
+  };
+}
+
 
 /* Which languages the case's words were in, when the fixed list could not read them. The server
    records {screened:false, reason:'language', languages:['fr']}; a case stored before that field
@@ -72,6 +86,8 @@ const T = {
     'note.converted': 'Converted to the unit of the interval.',
     'note.not-in-table': 'Not one of the values this page interprets. A clinician reads it.',
     'note.sex-range': 'Not compared: the interval depends on sex. Add the sex.',
+    'note.report-range-invalid': 'Reference interval is incomplete or inconsistent; it was not compared.',
+    'note.fasting-status-required': 'Fasting status was not specified or this is a non-fasting test. No default fasting interval was applied; use the original laboratory interval and clinician review.',
     'note.unit-required': 'Not compared: no unit was given with the value, and a number without its unit cannot be compared to an interval. Add the unit.',
     'note.report-range': 'Compared to the interval printed on the report itself.',
     'note.report-marks-high': 'The report marks this value high, and the interval applied here does not agree.',
@@ -208,7 +224,7 @@ const T = {
     notDiagnosis: 'This page reads what you write, flags warning patterns, and prepares a case with a list of possibilities and the tests that would rule out the dangerous ones. That is decision support, not a diagnosis: it can be wrong, it does not examine you, and no medicine reaches you without a clinician approving it. It is not a certified medical device.',
     preparedAt: 'Prepared', caseRef: 'Case', photosNote: 'Stored with the case and shown to the clinician who reviews it.',
     labName: 'Test name', labValue: 'Value', unit: 'Unit',
-    labRefToggle: 'Range printed on the report', labRef: 'Lowest', labRefHigh: 'Highest',
+    labRefToggle: 'Range printed on the report', labRef: 'Lowest', labRefHigh: 'Highest', labRefUnit: 'Range unit (if different)',
     labMarker: 'Report says',
     labImport: 'Read a lab report',
     labImportHint: 'A PDF, a photo or a scan, a text file, or the pasted report. It is read on this device and nothing is uploaded. A photo downloads the reader once, about 7 MB.',
@@ -233,6 +249,8 @@ const T = {
     labOcrLow: 'the reader was unsure of this number, so it is left for you',
     labOcrMissing: 'this number could not be found in the picture, so it is left for you',
     labOcrNothing: 'Every number in that report still needs filling in.',
+    labReferenceUnresolved: 'A printed reference interval is detached or conflicts with another. Check the source and enter the corrected rows manually.',
+    labOcrUnresolved: '{n} row(s) still need source review. Fill the blank values before adding the rows.',
     labOcrShotAlt: 'the report you chose, as the reader saw it',
     labOcrCropAlt: 'the cell this number was read from',
     labRefHint: 'Only when the report prints its own interval or marks the value H or L. The printed interval wins over the usual one.',
@@ -281,6 +299,8 @@ const T = {
     'note.converted': 'اتحوّل لوحدة المدى.',
     'note.not-in-table': 'مش من القيم اللي الصفحة بتفسّرها. الدكتور هو اللي يقراها.',
     'note.sex-range': 'مش اتقارن: المدى بيعتمد على النوع. ضيف النوع.',
+    'note.report-range-invalid': 'المدى المرجعي ناقص أو مش متسق؛ الرقم ده مش اتقارن.',
+    'note.fasting-status-required': 'الصيام غير محدد أو التحليل غير صائم. لم يُستخدم مدى الصيام الافتراضي؛ راجع مدى المعمل الأصلي والطبيب.',
     'note.unit-required': 'مش اتقارن: الرقم مش مكتوب معاه الوحدة، والرقم من غير وحدته مش ينفع يتقارن بمدى. اكتب الوحدة.',
     'note.report-range': 'اتقارن بالمدى اللي مطبوع على التقرير نفسه.',
     'note.report-marks-high': 'التقرير معلّم القيمة دي عالية، والمدى اللي اتطبّق هنا مش متفق.',
@@ -405,7 +425,7 @@ const T = {
     notDiagnosis: 'الصفحة دي بتقرا اللي بتكتبه، وبتنبّه على كلمات الإنذار، وبتجهّز حالة فيها قايمة احتمالات والتحاليل اللي تستبعد الخطير. ده دعم للقرار مش تشخيص: ممكن يغلط، ومش بيكشف عليك، ومفيش دوا بيوصلك غير بعد ما دكتور يعتمده. ومش جهاز طبي معتمد.',
     preparedAt: 'اتجهّزت', caseRef: 'الحالة', photosNote: 'متخزنة مع الحالة وبتتعرض على الدكتور اللي بيراجعها.',
     labName: 'اسم التحليل', labValue: 'القيمة', unit: 'الوحدة',
-    labRefToggle: 'المدى المكتوب في التقرير', labRef: 'الأقل', labRefHigh: 'الأعلى',
+    labRefToggle: 'المدى المكتوب في التقرير', labRef: 'الأقل', labRefHigh: 'الأعلى', labRefUnit: 'وحدة المدى (لو مختلفة)',
     labMarker: 'التقرير بيقول',
     labImport: 'اقرا تقرير تحاليل',
     labImportHint: 'PDF أو صورة أو سكان أو ملف نص، أو الصق التقرير. بيتقرا على الجهاز ومفيش حاجة بتترفع. الصورة بتنزّل القارئ مرة واحدة، حوالي ٧ ميجا.',
@@ -430,6 +450,8 @@ const T = {
     labOcrLow: 'القارئ ما كانش متأكد من الرقم ده، فسايبينه لك',
     labOcrMissing: 'الرقم ده ما اتلقاش في الصورة، فسايبينه لك',
     labOcrNothing: 'كل الأرقام في التقرير ده لسه محتاجة تتكتب.',
+    labReferenceUnresolved: 'مدى مرجعي مطبوع غير مرتبط أو متعارض. راجع المصدر واكتب السطور الصحيحة يدويًا.',
+    labOcrUnresolved: 'لسه {n} سطر محتاج مراجعة المصدر. اكتب القيم الناقصة قبل الإضافة.',
     labOcrShotAlt: 'التقرير اللي اخترته، زي ما القارئ شافه',
     labOcrCropAlt: 'الخانة اللي الرقم ده اتقرا منها',
     labRefHint: 'بس لو التقرير كاتب مداه أو حاطط H أو L على القيمة. المدى المكتوب هو اللي بيتحسب قبل المدى المعتاد.',
@@ -998,12 +1020,13 @@ export function renderCase(record, options = {}) {
   if (labs && labs.rows && labs.rows.length) {
     const body = labs.rows.map((r) => {
       const sep = lang === 'ar' ? '، ' : ', ';
-      const interval = r.range_f && r.range_m
-        ? `${esc(t('sexF'))} ${r.range_f.low}–${r.range_f.high}${sep}${esc(t('sexM'))} ${r.range_m.low}–${r.range_m.high}`
-        : r.low != null && r.high != null ? `${r.low}–${r.high}` : r.high != null ? `< ${r.high}` : r.low != null ? `> ${r.low}` : '—';
-      const intervalUnit = `${esc(r.unit || '')}${r.interval_label ? ' ' + esc(t('interval.' + r.interval_label)) : ''}`;
-      const noteKey = 'note.' + (r.note || '').split('+')[0];
-      const note = r.note ? `<br><span class="sub">${esc(t(noteKey))}</span>` : '';
+      const formatRange = ({low,high}) => low != null && high != null ? `${low}–${high}` : high != null ? `< ${high}` : low != null ? `> ${low}` : '—';
+      const interval = r.report_interval ? formatRange(r.report_interval)
+        : r.range_f && r.range_m
+        ? `${t('sexF')} ${formatRange(r.range_f)}${sep}${t('sexM')} ${formatRange(r.range_m)}`
+        : formatRange(r);
+      const intervalUnit = `${esc(r.report_interval?.unit ?? r.unit ?? '')}${r.interval_label ? ' ' + esc(t('interval.' + r.interval_label)) : ''}`;
+      const note = (r.note || '').split('+').filter(Boolean).map(key => `<br><span class="sub">${esc(t('note.' + key))}</span>`).join('');
       return `<tr><th scope="row">${esc(r.name)}</th><td class="mono">${esc(r.value)} <span class="sub">${esc(r.given_unit || '')}</span></td>
       <td class="mono">${esc(interval)} <span class="sub">${intervalUnit}</span></td>
       <td><span class="hd-flag" data-flag="${esc(r.flag)}">${esc(t('flag.' + r.flag))}</span>${note}</td></tr>`;

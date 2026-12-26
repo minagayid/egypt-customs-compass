@@ -95,3 +95,14 @@ test('all locales explicitly withhold full molecular totals and no longer say U 
  assert.match(copy.en.mixedNote,/No conversion/);
  assert.match(copy.ar.mixedNote,/لم يتم التحويل/);
 });
+
+test('obvious short sequence-like input stays local instead of being implicitly sent to a provider',()=>{
+ const guess=runInNewContext(fn('sequenceGuess')+';sequenceGuess',{cleanSequence,detectKind});
+ for(const s of ['ACGTACGT','acguacguacgu','ACGT ACGT ACGT','NNNNACGTACGT','ACGTACGTACGTACGTACG','ACGTUACG']){
+  assert.equal(guess(s),'localSequence',s);
+ }
+});
+test('ordinary identifiers and short names still use the name route',()=>{
+ const guess=runInNewContext(fn('sequenceGuess')+';sequenceGuess',{cleanSequence,detectKind});
+ for(const s of ['CAT','TP53','P12345','insulin','collagen type I'])assert.equal(guess(s),null,s);
+});

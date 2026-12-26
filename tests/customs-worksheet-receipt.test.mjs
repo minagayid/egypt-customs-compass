@@ -1,0 +1,169 @@
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const source=readFileSync(new URL('../atlas-pages/customs.js',import.meta.url),'utf8');
+function fn(name,optional=false){
+ const start=source.indexOf('  function '+name+'(');
+ if(start<0){if(optional)return '';throw Error(name+' absent');}
+ const end=source.indexOf('\n  }\n',start);assert.ok(end>start,name);
+ return source.slice(start,end+4);
+}
+const row=()=>({jurisdiction:'EG',regime:'MFN',component:'duty',code:'1234567890',currency:'EGP',receipt_version:1,cif:1000,rate:10,en:'synthetic item',shown:{currency:'EGP',customs_value:1000,total:100,landed:1100,charges:[{label:'Duty',rate:'10%',base:1000,amount:100}]},fx:null});
+function harness(rows=[row()]){
+ const nodes={},events=[];
+ function node(){const self={textContent:'',innerHTML:'',hidden:false,disabled:false,value:'',attrs:{},handlers:{},children:[],setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},appendChild(c){this.children.push(c);},addEventListener(k,f){this.handlers[k]=f;},querySelector(q){return this[q]??=node();},querySelectorAll(){return [];}};return self;}
+ const context={sheet:rows,sheetSaved:true,LANG:'en',t:{},MAX_AMOUNT:1e12,selected:null,repriceGate:null,boundCurrent:()=>false,cardAnswer:null,fx:{base:'EGP'},mode:'EG',marketGen:1,chosenTreatment:'',pendingMoney:null,moneyOnScreen:false,
+ sheetBox:node(),sheetList:node(),sheetCount:node(),sheetTotal:node(),status:node(),csvBtn:node(),addBtn:node(),download:node(),inv:{value:'1000'},frt:{value:''},ins:{value:''},
+ document:{createElement:node,getElementById:(id)=>nodes[id]??=node()},
+ L:(k,d)=>d,fmt:(s,v)=>s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??''),esc:x=>String(x??''),counted:String,regimeWord:r=>r.regime,tariffText:String,money:n=>Number(n).toFixed(2),
+ saveSheet(){context.saved=JSON.parse(JSON.stringify(context.sheet));return true;},
+ readSheet:()=>JSON.parse(JSON.stringify(context.saved??context.sheet)),
+ setStatus(s,state){context.status.textContent=s;context.status.setAttribute('data-state',state);},quoteBindings:new WeakMap()
+ };
+ const names=['round2','parseAmount','toEgp','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
+ runInNewContext(names.map(n=>fn(n,true)).join('\n'),context);
+ context.sheetRows();
+ context.edit=(raw,i=0)=>{const field=context.sheetList.children[i]['input.sval'];field.value=raw;field.handlers.input();};
+ return context;
+}
+test('editing a priced row invalidates the amount and the old export',()=>{
+ const h=harness();h.edit('2000');
+ assert.equal(h.sheet[0].cif,2000);
+ assert.equal(h.sheet[0].shown,null);
+ assert.equal(h.sheet[0].reprice_required,true);
+ assert.equal(h.sheet[0].fx,null);
+ assert.equal(h.csvBtn.disabled,true);
+ assert.equal(h.sheetCsv(),null);
+ assert.equal(h.saved[0].reprice_required,true);
+});
+test('invalid and blank inputs cannot leave a previous total or export usable',()=>{
+ for(const bad of ['','-5','bad','1e2']){
+  const h=harness();h.edit(bad);
+  assert.equal(h.sheet[0].cif,1000);
+  assert.equal(h.sheet[0].needs_value,true,bad);
+  assert.equal(h.csvBtn.disabled,true);
+  assert.equal(h.sheetCsv(),null);
+ }
+});
+test('reload quarantines an old stale estimate with mismatched CIF',()=>{
+ const r=row();r.cif=2000;const h=harness([r]);
+ assert.equal(h.csvBtn.disabled,true);
+ assert.equal(h.sheetCsv(),null);
+});
+test('editing and fixing a rate-only reference row does not invent duties or stale FX',()=>{
+ const r=row();r.shown=null;const h=harness([r]);h.edit('bad');h.edit('2500');
+ assert.equal(h.sheet[0].cif,2500);
+ assert.equal(h.sheet[0].needs_value,false);
+ assert.equal(h.sheet[0].fx,null);
+ assert.equal(h.csvBtn.disabled,false);
+ assert.ok(h.sheetCsv().includes('"2500.00"'));
+ assert.ok(!h.sheetCsv().includes('"1100.00"'));
+});
+test('ordinary untouched priced row remains downloadable',()=>{
+ const h=harness();assert.equal(h.csvBtn.disabled,false);
+ assert.match(h.sheetCsv(),/"1000.00"[\s\S]*"100.00"/);
+});
+function validCard(h){
+ const a={jurisdiction:'EG',line:{code:'1234567890'},estimate:{currency:'EGP',customs_value:1000,total_charges:100,landed_total:1100,components:[{status:'applied',component:'duty',percent:10,base:1000,amount:100}]}};
+ h.selected={code:a.line.code};h.boundCurrent=()=>true;h.cardAnswer=a;h.moneyOnScreen=true;
+ h.quoteBindings.set(a,{gen:1,market:'EG',treatment:'',value:{invoice:1000,freight:0,insurance:0,currency:'EGP'}});
+ return a;
+}
+test('fresh exact card receipt enables TXT; same CIF from changed split does not',()=>{
+ const h=harness();validCard(h);
+ assert.equal(h.cardExportReady(),true);h.syncActions();assert.equal(h.download.disabled,false);
+ h.inv.value='900';h.frt.value='100';
+ assert.equal(h.currentCif(),1000);
+ assert.equal(h.cardExportReady(),false);h.syncActions();assert.equal(h.download.disabled,true);
+});
+test('changed treatment, market, pending confirmation, stale amount, FX failure cannot be exported',()=>{
+ for(const key of ['treatment','market','confirmation','amount','fx','nonfinite']){
+  const h=harness();const a=validCard(h);
+  if(key==='treatment')h.chosenTreatment='different';
+  if(key==='market')h.mode='AU';
+  if(key==='confirmation')h.pendingMoney={answer:a,needed:true};
+  if(key==='amount')a.estimate.customs_value=2000;
+  if(key==='fx')h.fx={base:'USD',rate:50,state:'error',as_of:'2026-12-25',source:{name:'synthetic'}};
+  if(key==='nonfinite')a.estimate.total_charges=NaN;
+  assert.equal(h.cardExportReady(),false,key);
+ }
+});
+test('only a matching fresh quote can replace a dirty row, never another regime or value',()=>{
+ const h=harness();h.edit('2000');const dirty=h.sheet[0];
+ const fresh={...row(),cif:2000,shown:{...row().shown,customs_value:2000,total:200,landed:2200,charges:[{label:'Duty',rate:'10%',base:2000,amount:200}]}};
+ assert.equal(h.canReplaceWorksheetRow(dirty,fresh),true);
+ for(const x of [{...fresh,regime:'preferential'},{...fresh,cif:1500},{...fresh,jurisdiction:'AU'},{...fresh,shown:null},{...fresh,shown:{...fresh.shown,currency:'AUD'}}])
+  assert.equal(h.canReplaceWorksheetRow(dirty,x),false);
+ h.sheet[0]=fresh;h.syncActions();assert.equal(h.csvBtn.disabled,false);
+ const csv=h.sheetCsv();assert.match(csv,/"2000.00"[\s\S]*"200.00","2200.00"/);assert.ok(!csv.includes('"1100.00"'));
+});
+test('unsaved invalid row stays blocked after reload and second row edit',()=>{
+ const h=harness([row(),{...row(),code:'2',shown:null}]);h.edit('bad',0);h.edit('2500',1);
+ const fresh=harness(h.saved);
+ assert.equal(fresh.sheet[0].needs_value,true);assert.equal(fresh.csvBtn.disabled,true);
+ assert.equal(fresh.sheetCsv(),null);
+});
+
+test('pre-version monetary rows remain visible but need a new receipt before export',()=>{
+ const r=row();delete r.receipt_version;const h=harness([r]);
+ assert.equal(h.csvBtn.disabled,true);assert.equal(h.sheetCsv(),null);
+ assert.equal(h.sheet[0].shown.total,100); // preserved; no silent rewrite or deletion
+});
+test('all eight locales explain paused exports',()=>{
+ const h=harness();
+ for(const lang of ['en','ar','de','es','fr','hi','ru','zh-hans']){
+  h.LANG=lang;assert.ok(h.sheetIssueCopy('value'));assert.ok(h.sheetIssueCopy('price'));
+  if(lang!=='en')assert.notEqual(h.sheetIssueCopy('price'),'The old estimate is invalid. Reprice this same line from the invoice, freight and insurance, then Add to replace it, or remove the row.');
+ }
+});
+
+test('extreme receipt and erroneous FX values refuse without throwing',()=>{
+ const r=row();r.shown.customs_value=1e30;const h=harness([r]);assert.equal(h.sheetCsv(),null);
+ validCard(h);h.fx={base:'USD',state:'ready',rate:1e30,as_of:'2026-12-25',source:{name:'synthetic'}};
+ assert.equal(h.currentCif(),null);assert.equal(h.cardExportReady(),false);
+});
+
+test('every worksheet CSV row has the same 19 columns',()=>{
+ const h=harness();
+ const csv=h.sheetCsv().trim().split(/\r?\n/);
+ assert.equal(csv.length,4);
+ for(const line of csv) assert.equal(line.split('","').length,19);
+});
+
+test('warning translation follows the actual HTML document locale, not binary legacy LANG',()=>{
+ const h=harness(); h.LANG='en'; h.document.documentElement={lang:'fr'};
+ assert.match(h.sheetIssueCopy('value'),/Saisissez/);
+ assert.match(h.sheetIssueCopy('price'),/Ancienne estimation/);
+});
+
+test('stored receipt cannot export negative or internally contradictory monetary amounts',()=>{
+ for(const mutate of [
+  r=>{r.shown.total=-100;r.shown.landed=900;r.shown.charges[0].amount=-100},
+  r=>{r.shown.charges[0].base=-1000},
+  r=>{r.shown.total=200;r.shown.landed=1200},
+  r=>{r.shown.landed=1200},
+ ]){
+  const r=row();mutate(r);const h=harness([r]);assert.equal(h.sheetCsv(),null);assert.equal(h.csvBtn.disabled,true);
+ }
+});
+test('foreign-currency quote binds exactly to source name, URL and date, not merely rate/CIF',()=>{
+ const source={name:'Synthetic FX',url:'https://example.invalid/source'};
+ const h=harness();const a=validCard(h);h.inv.value='20';h.fx={base:'USD',rate:50,state:'ready',as_of:'2026-12-25',source};
+ h.quoteBindings.set(a,{gen:1,market:'EG',treatment:'',value:{invoice:20,freight:0,insurance:0,currency:'USD'}});
+ a.fx={base:'USD',rate:50,as_of:'2026-12-25',source:{...source}};
+ assert.equal(h.cardExportReady(),true);
+ for(const bad of [{...a.fx,as_of:'2026-12-24'},{...a.fx,source:{...source,name:'Old FX'}},{...a.fx,source:{...source,url:'https://example.invalid/old'}}]){
+  a.fx=bad;assert.equal(h.cardExportReady(),false);
+ }
+});
+test('a deliberately unpriced component remains unpriced while the known subtotal balances',()=>{
+ const r=row();r.shown.charges.push({label:'Unknown charge',rate:'',base:null,amount:null});
+ const h=harness([r]);assert.equal(h.csvBtn.disabled,false);assert.match(h.sheetCsv(),/Unknown charge.*not priced/);
+});
+
+test('stored FX receipt must agree with the original source, URL and date',()=>{
+ const r=row(), fx={base:'USD',rate:50,as_of:'2026-12-25',source:'Synthetic',source_url:'https://example.invalid/source'};
+ r.shown.fx={...fx};r.fx={...fx};assert.equal(harness([r]).csvBtn.disabled,false);
+ for(const changed of [{...fx,as_of:'2026-12-24'},{...fx,source:'Other'},{...fx,source_url:'https://example.invalid/other'}]){ r.fx=changed; assert.equal(harness([r]).sheetCsv(),null); }
+});

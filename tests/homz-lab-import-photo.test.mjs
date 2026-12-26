@@ -108,12 +108,17 @@ test('a photo is read, an unsure number arrives as a box, and only confirmed val
   const why = rows[1].children.find((c) => c.className && c.className.includes('hd-warn'));
   assert.ok(why && /unsure/.test(why.textContent));
 
-  /* Add before typing: only the value the reader was sure of reaches the form. */
+  /* Add before typing: unresolved rows must not silently disappear. */
   const add = preview.children[preview.children.length - 1];
   add.fire('click');
-  assert.equal(added.length, 1);
+  assert.equal(added.length, 0);
+  fill.value = '1.1';
+  fill.fire('input');
+  add.fire('click');
+  assert.equal(added.length, 2);
   assert.equal(added[0][0], 'Hemoglobin');
   assert.equal(added[0][1], '11.2');
+  assert.equal(added[1][1], '1.1');
 });
 
 test('a number typed into an unsure row is the number that reaches the form', async () => {
@@ -155,4 +160,29 @@ test('a number typed into an unsure row is the number that reaches the form', as
   assert.equal(added.length, 1);
   assert.equal(added[0][0], 'Creatinine');
   assert.equal(added[0][1], '1.1');
+});
+
+test('manual OCR accepts decimal, never exponent, hexadecimal or grouped ambiguity',async()=>{
+ const {parseManualLabValue}=await import('../atlas-homz/homzdoctor/lab-import.mjs');
+ for(const x of ['','0x11','1e2','1,234','Infinity','   '])assert.equal(parseManualLabValue(x),null,x);
+ for(const [x,v] of [['1,1',1.1],['١٫١',1.1],['-0.25',-0.25],['.2',.2]])assert.equal(parseManualLabValue(x),v,x);
+});
+test('text import forwards range units, and refuses detached reference diagnostics',async()=>{
+ const dom=makeDom();globalThis.document=dom;globalThis.window={};
+ const {mountLabImport}=await import('../atlas-homz/homzdoctor/lab-import.mjs');
+ const {readLabReport}=await import('../lib/homz/lab-report.mjs');
+ const added=[];
+ const mount=mountLabImport({host:dom.createElement('div'),addLabRow:(...args)=>added.push(args),t:k=>k,esc:s=>s,max:12,save:()=>{},read:readLabReport});
+ const paste=mount.box.controls.textarea;
+ const preview=mount.box.controls['[data-preview]'];
+ paste.value='Hb 140 g/L 120-160 g/dL';await mount.run();preview.children.at(-1).fire('click');
+ assert.deepEqual(added[0].slice(0,7),['Hb','140','g/L','120','160','','g/dL']);
+ const n=added.length;paste.value='Hb 140 g/L\nheader\nRange: 120-160';await mount.run();preview.children.at(-1).fire('click');assert.equal(added.length,n);
+});
+test('OCR import forwards verified printed range unit to editable row',async()=>{
+ const dom=makeDom();globalThis.document=dom;globalThis.window={};
+ const {mountLabImport}=await import('../atlas-homz/homzdoctor/lab-import.mjs');
+ const added=[];const mount=mountLabImport({host:dom.createElement('div'),addLabRow:(...a)=>added.push(a),t:k=>k,esc:s=>s,max:12,save:()=>{},engine:async()=>async()=>({}),ocrModule:{cropOf:()=>''},
+ readImage:async()=>({ok:true,canvas:{toDataURL:()=> 'data:image/png;base64,AA'},rows:[{name:'Hb',value:140,unit:'g/L',ref_low:120,ref_high:160,ref_unit:'g/dL',conf:98}]})});
+ mount.box.controls['input[type="file"]'].files=[{name:'synthetic.png',type:'image/png',size:1}];await mount.run();mount.box.controls['[data-preview]'].children.at(-1).fire('click');assert.deepEqual(added[0].slice(0,7),['Hb','140','g/L','120','160','','g/dL']);
 });

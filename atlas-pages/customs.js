@@ -223,6 +223,8 @@
   var MARKETS = ['EG', 'US', 'AU', 'EU', 'GB', 'CA', 'unknown'];
   var sheetSaved = true;
   var selected = null;
+  // Server answers are bound to their request, never to values typed afterwards.
+  var quoteBindings = new WeakMap();
   function marketKey(j) { return SHEET_PREFIX + String(j || 'unknown'); }
   function readKey(key) {
     try { var v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
@@ -618,6 +620,131 @@
     mcount.textContent = open ? fmt(t.missing, { n: open }) : t.allset;
   }
 
+  // A stored monetary receipt is usable only for the value and currency it
+  // actually priced. No generic scaling of duties or mixed tax bases.
+  function validReceiptMoney(n) {
+    return typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= Number.MAX_SAFE_INTEGER / 100;
+  }
+  function fxReceipt(v) {
+    if (!v) return null;
+    var source = v.source && typeof v.source === 'object' ? v.source.name : v.source;
+    var url = v.source && typeof v.source === 'object' ? v.source.url : v.source_url;
+    if (typeof v.base !== 'string' || !/^[A-Z]{3}$/.test(v.base) || v.base === 'EGP' ||
+        typeof v.rate !== 'number' || !Number.isFinite(v.rate) || v.rate <= 0 ||
+        typeof v.as_of !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.as_of) ||
+        typeof source !== 'string' || !source.trim() || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null;
+    return {base:v.base, rate:v.rate, as_of:v.as_of, source:source, source_url:url};
+  }
+  function sameReceiptFx(a,b) {
+    if (a == null || b == null) return a == null && b == null;
+    var aa = fxReceipt(a), bb = fxReceipt(b);
+    return !!aa && !!bb && ['base','rate','as_of','source','source_url'].every(function(k){return aa[k] === bb[k];});
+  }
+  function receiptMatches(shown, cif, currency, expectedFx) {
+    if (!shown || currency !== 'EGP' || shown.currency !== currency || !validReceiptMoney(cif) || cif > MAX_AMOUNT ||
+        !validReceiptMoney(shown.customs_value) || shown.customs_value > MAX_AMOUNT ||
+        round2(shown.customs_value) !== round2(cif) || !Array.isArray(shown.charges) ||
+        !sameReceiptFx(shown.fx, expectedFx) ||
+        ![shown.total, shown.landed].every(function(n){return n == null || validReceiptMoney(n);}) ||
+        !shown.charges.every(function(c){return c && [c.base,c.amount].every(function(n){return n == null || validReceiptMoney(n);});})) return false;
+    var sum = shown.charges.reduce(function(n,c){return n + (c.amount == null ? 0 : c.amount);},0);
+    if (!validReceiptMoney(sum) || (shown.total != null && round2(sum) !== round2(shown.total))) return false;
+    if (shown.landed != null && (shown.total == null || !validReceiptMoney(cif + shown.total) ||
+        round2(cif + shown.total) !== round2(shown.landed))) return false;
+    return true;
+  }
+  function worksheetRowIssue(row) {
+    if (row.needs_value || typeof row.cif !== 'number' || !Number.isFinite(row.cif) ||
+        row.cif < 0 || row.cif > MAX_AMOUNT) return 'value';
+    if (row.reprice_required || (row.shown && (row.receipt_version !== 1 || !receiptMatches(row.shown, row.cif, row.currency, row.fx)))) return 'price';
+    return '';
+  }
+  function worksheetBlocked() {
+    return sheet.some(function (row) { return !!worksheetRowIssue(row); });
+  }
+  function editWorksheetRow(row, raw) {
+    var p = parseAmount(raw);
+    var valid = p.ok && !p.empty;
+    // An invalid edit is persisted as unresolved, not silently reverted to a
+    // previous exported value. A new handwritten EGP value is not an FX receipt.
+    if (!valid || worksheetRowIssue(row) || row.cif !== p.value) {
+      if (row.shown || row.reprice_required) row.reprice_required = true;
+      row.shown = null;
+      row.receipt_version = null;
+      row.fx = null;
+    }
+    row.needs_value = !valid;
+    if (valid) row.cif = p.value;
+    return valid;
+  }
+  function sheetIssueCopy(issue) {
+    var copies = {
+      en: ['Enter a valid non-empty value; export is paused.', 'The old estimate is invalid. Reprice this same line from the invoice, freight and insurance, then Add to replace it, or remove the row.'],
+      ar: ['أدخل قيمة صحيحة غير فارغة؛ التصدير متوقف.', 'التقدير القديم غير صالح. أعد تسعير نفس البند من الفاتورة والشحن والتأمين ثم اضغط إضافة لاستبداله، أو احذف الصف.'],
+      de: ['Gültigen, nicht leeren Betrag eingeben; Export pausiert.', 'Alte Schätzung ungültig. Rechnungswert, Fracht und Versicherung für dieselbe Position neu berechnen, dann hinzufügen oder Zeile entfernen.'],
+      es: ['Introduzca un valor válido y no vacío; exportación en pausa.', 'Estimación anterior inválida. Recalcule la misma partida con factura, flete y seguro, añádala para sustituirla o elimine la fila.'],
+      fr: ['Saisissez un montant valide non vide ; export suspendu.', 'Ancienne estimation invalide. Recalculez la même ligne avec facture, fret et assurance, puis ajoutez-la pour la remplacer ou supprimez la ligne.'],
+      hi: ['मान्य गैर-रिक्त राशि दर्ज करें; निर्यात रुका है।', 'पुराना अनुमान मान्य नहीं है। उसी मद को चालान, माल ढुलाई और बीमा से फिर गणना करें, जोड़कर बदलें या पंक्ति हटाएँ।'],
+      ru: ['Введите допустимую непустую сумму; экспорт остановлен.', 'Старая оценка недействительна. Пересчитайте ту же позицию по счёту, перевозке и страховке, добавьте для замены или удалите строку.'],
+      'zh-hans': ['请输入有效且非空的金额；导出已暂停。', '旧估算无效。按发票、运费和保险重新计算同一税目，然后添加以替换，或删除该行。']
+    };
+    var locale = (document.documentElement && document.documentElement.lang) || LANG;
+    var copy = copies[locale] || copies.en;
+    return issue === 'value' ? copy[0] : issue === 'price' ? copy[1] : '';
+  }
+  function currentQuoteInput() {
+    var values = [inv, frt, ins].map(function (el) { return parseAmount(el ? el.value : ''); });
+    if (values.some(function (p) { return !p.ok; })) return null;
+    return { invoice: values[0].value, freight: values[1].value, insurance: values[2].value, currency: fx.base };
+  }
+  function currentCif() {
+    var v = currentQuoteInput();
+    if (!v) return null;
+    if (fx.base !== 'EGP' && (fx.state !== 'ready' || !fxReceipt(fx))) return null;
+    var rate = fx.base === 'EGP' ? 1 : Number(fx.rate);
+    if ([v.invoice,v.freight,v.insurance].some(function(n){return n*rate > MAX_AMOUNT || !Number.isFinite(n*rate);})) return null;
+    var converted = [toEgp(v.invoice), toEgp(v.freight), toEgp(v.insurance)];
+    if (converted.some(function (n) { return n == null || !Number.isFinite(n); })) return null;
+    var total = round2(converted.reduce(function (a,b) { return a+b; }, 0));
+    return total >= 0 && total <= MAX_AMOUNT ? total : null;
+  }
+  function quoteInputMatches(binding) {
+    var cur = currentQuoteInput();
+    return !!binding && !!cur && binding.gen === marketGen && binding.market === mode &&
+      binding.treatment === String(chosenTreatment || '') && binding.value.currency === cur.currency &&
+      ['invoice','freight','insurance'].every(function (k) { return binding.value[k] === cur[k]; });
+  }
+  function cardReceipt(cif) {
+    var answer = answerForRow();
+    // A displayed estimate must be from the exact request and complete input
+    // tuple, not just a matching CIF. Never use a pending confirmation.
+    if (pendingMoney && pendingMoney.needed) return {ok:false, shown:null};
+    if (!answer) {
+      // If money is visible but it belongs to a different card, do not export
+      // a rate-only summary pretending the visible answer was not there.
+      var stale = moneyOnScreen && cardAnswer && chargesShown(cardAnswer);
+      return {ok:!(stale && (stale.charges.length || stale.total != null || stale.landed != null)), shown:null};
+    }
+    var shown = chargesShown(answer);
+    if (!shown || (!shown.charges.length && shown.total == null && shown.landed == null)) return {ok:true, shown:null};
+    var expectedFx = fx.base === 'EGP' ? null : fxReceipt(fx);
+    if (fx.base === 'EGP' && answer.fx != null) return {ok:false, shown:null};
+    if (fx.base !== 'EGP' && (!expectedFx || !fxReceipt(answer.fx))) return {ok:false, shown:null};
+    if (!quoteInputMatches(quoteBindings.get(answer)) || !receiptMatches(shown, cif, 'EGP', expectedFx)) return {ok:false, shown:null};
+    return {ok:true, shown:shown};
+  }
+  function cardExportReady() {
+    if (repriceGate || !boundCurrent()) return false;
+    var cif = currentCif();
+    return cif != null && cardReceipt(cif).ok;
+  }
+  function canReplaceWorksheetRow(row, entry) {
+    return worksheetRowIssue(row) === 'price' && !row.needs_value &&
+      row.jurisdiction === entry.jurisdiction && String(row.code) === String(entry.code) &&
+      (row.component || 'duty') === (entry.component || 'duty') &&
+      (row.regime || '') === (entry.regime || '') && row.cif === entry.cif &&
+      entry.receipt_version === 1 && receiptMatches(entry.shown, entry.cif, entry.currency, entry.fx);
+  }
   function marketSubtotal(market) {
     return sheet.reduce(function (a, r) {
       return (r.jurisdiction || 'unknown') === market ? a + (Number(r.cif) || 0) : a;
@@ -637,6 +764,11 @@
     return seen;
   }
   function sheetTotalNow() {
+    if (worksheetBlocked()) {
+      sheetTotal.textContent = '— ' + sheetIssueCopy(sheet.some(function(r){return worksheetRowIssue(r)==='value';}) ? 'value' : 'price');
+      sheetCount.textContent = String(sheet.length);
+      return;
+    }
     var known = knownRows();
     var markets = sheetMarkets();
     var out = sheet.length - known.length;
@@ -664,14 +796,14 @@
       var market = head.getAttribute('data-market');
       if (!market) return;
       var span = head.querySelector('.mono');
-      if (span) span.textContent = money(marketSubtotal(market)) + ' EGP';
+      if (span) span.textContent = worksheetBlocked() ? '—' : money(marketSubtotal(market)) + ' EGP';
     });
   }
   function sheetRows() {
     sheetList.innerHTML = '';
     sheetBox.hidden = !sheet.length;
-    /* The export follows the rows, not the card: what is already in the
-       worksheet is a bound record and cannot go stale. */
+    /* The export follows the rows, not the card, and pauses when a row's
+       amount or receipt becomes unresolved. */
     syncActions();
     var lastMarket = null;
     sheet.forEach(function (row, i) {
@@ -683,7 +815,7 @@
         var headLabel = market === 'unknown'
           ? L('sheet_unknown', 'Market unknown (saved before the sheet recorded markets)') + ' \u2014 ' + L('not_in_total', 'not in the total')
           : market;
-        head = '<div class="smarket" data-market="' + esc(market) + '"><b>' + esc(headLabel) + '</b> <span class="mono">' + esc(money(marketSubtotal(market))) + ' EGP</span></div>';
+        head = '<div class="smarket" data-market="' + esc(market) + '"><b>' + esc(headLabel) + '</b> <span class="mono">' + esc(worksheetBlocked() ? '—' : money(marketSubtotal(market)) + ' EGP') + '</span></div>';
       }
       /* Every row says which market, which column of that schedule and which
          date it came from: two rows priced against two countries are not the
@@ -691,14 +823,15 @@
       var meta = [row.regime ? regimeWord(row) : '', row.read_on || ''].filter(Boolean).join(' · ');
       li.innerHTML = head + '<div class="sline"><span class="mono">' + esc(row.code) + '</span>' +
         '<span class="srate">' + esc(row.rateLabel != null ? row.rateLabel : row.rate + '%') + '</span>' +
-        '<input class="sval" type="text" inputmode="decimal" dir="ltr" value="' + Number(row.cif || 0).toFixed(2) +
+        '<input class="sval" type="text" inputmode="decimal" dir="ltr" value="' + (row.needs_value ? '' : Number(row.cif || 0).toFixed(2)) +
         '" aria-label="' + esc(L('s_cif', 'Customs value')) + '"></div>' +
         '<div class="sdesc">' + esc(LANG === 'ar' ? row.ar : row.en) + '</div>' +
-        (meta ? '<div class="sdesc mono" style="font-size:11.5px;opacity:.8">' + esc(meta) + '</div>' : '');
+        (meta ? '<div class="sdesc mono" style="font-size:11.5px;opacity:.8">' + esc(meta) + '</div>' : '') +
+        '<div class="sprice sdesc" role="status">' + esc(sheetIssueCopy(worksheetRowIssue(row))) + '</div>';
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost small'; b.textContent = L('remove', 'Remove');
       b.addEventListener('click', function () {
-        sheet = readSheet(); sheet.splice(i, 1);
+        sheet.splice(i, 1);
         var okRemove = saveSheet();
         sheetRows();
         if (!okRemove) {
@@ -711,24 +844,18 @@
       li.appendChild(b);
       sheetList.appendChild(li);
       var field = li.querySelector('input.sval');
+      if (field && row.needs_value) field.setAttribute('aria-invalid','true');
       if (field) field.addEventListener('input', function () {
-        /* Same parser as everywhere else: a value it cannot read leaves the row
-           as it was and marks the field, instead of writing a zero into the
-           sheet that the total would then carry. */
-        var p = parseAmount(field.value);
-        field.setAttribute('aria-invalid', p.ok ? 'false' : 'true');
-        if (!p.ok) {
-          /* The totals were worked out from the value that was there before this
-             keystroke, so they are not this row's totals any more. They go in the
-             same beat as the error rather than sitting under it looking current. */
-          sheetTotal.textContent = '\u2014 ' + L('total_stale', 'not updated: a value above is not a number');
-          setStatus(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'), 'error');
-          return;
-        }
-        sheet[i].cif = p.value;
+        var valid = editWorksheetRow(row, field.value);
+        field.setAttribute('aria-invalid', valid ? 'false' : 'true');
+        var issue = worksheetRowIssue(row);
+        var note = li.querySelector('.sprice');
+        if (note) note.textContent = sheetIssueCopy(issue);
         var okEdit = saveSheet();
         paintSubtotals();
         sheetTotalNow();
+        syncActions();
+        if (issue) setStatus(sheetIssueCopy(issue), 'warn');
         if (!okEdit) {
           setStatus(L('save_failed', 'This browser refused to save the worksheet, so the line is only on this screen. Download the CSV to keep it.'), 'error');
         }
@@ -748,6 +875,7 @@
     return v == null ? '' : String(v);
   }
   function sheetCsv() {
+    if (worksheetBlocked()) return null;
     /* The customs value and the duties are different numbers and sit in
        different columns: the value is what the declaration is built on, and a
        duty column that quietly summed two markets would be worse than none.
@@ -773,7 +901,7 @@
                  sh && sh.total != null ? sh.total.toFixed(2) : '',
                  sh && sh.landed != null ? sh.landed.toFixed(2) : '',
                  csvCell(row.fx && row.fx.as_of ? row.fx.as_of : ''),
-                 csvCell(row.fx && row.fx.source ? row.fx.source : ''),
+                 csvCell(row.fx && row.fx.source ? row.fx.source + (row.fx.source_url ? ' — ' + row.fx.source_url : '') : ''),
                  csvCell(sh ? sh.assumptions : ''),
                  csvCell(sh ? sh.excludes : ''),
                  csvCell(sh ? sh.citation : '')]);
@@ -813,6 +941,8 @@
       rows.push(['', '', '', '', totalLabel, '', 'EGP', total.toFixed(2), '', '', '']);
     }
     return rows.map(function (r) {
+      // Keep subtotal/total rows aligned with the same 19-column export schema.
+      while (r.length < rows[0].length) r.push('');
       return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n') + '\r\n';
   }
@@ -826,33 +956,36 @@
      printed "the duty amount is not calculated here" over a card that showed the duty,
      the levy and the VAT. */
   function answerForRow() {
-    if (pendingMoney && pendingMoney.answer) return pendingMoney.answer;
-    if (cardAnswer && cardAnswer.line && selected &&
-        String(cardAnswer.line.code || '') === String(selected.code || '')) return cardAnswer;
+    if (pendingMoney && pendingMoney.needed) return null;
+    var answer = cardAnswer;
+    if (moneyOnScreen && answer && answer.line && selected &&
+        String(answer.jurisdiction || '').toUpperCase() === String(mode).toUpperCase() &&
+        String(answer.line.code || '') === String(selected.code || '')) return answer;
     return null;
   }
   function chargesShown(answer) {
     var est = (answer && answer.estimate) || null;
     if (!est) return null;
     var comps = Array.isArray(est.components) ? est.components : [];
-    var charges = comps.filter(function (c) { return c.status === 'applied'; }).map(function (c) {
+    var charges = comps.filter(function (c) { return c.status !== 'not_applied'; }).map(function (c) {
       return {
         component: c.component,
         label: c.label_ar || c.category_en || '',
         rate: c.rate_text != null ? c.rate_text : (c.percent != null ? c.percent + '%' : ''),
-        base: c.base != null ? Number(c.base) : null,
+        base: c.base != null ? c.base : null,
         base_state: c.base_state || '',
         includes_duty: Boolean(c.base_includes_duty),
-        amount: c.amount != null ? Number(c.amount) : null,
+        amount: c.amount != null ? c.amount : null,
       };
     });
     return {
       charges: charges,
-      total: est.total_charges != null ? Number(est.total_charges) : null,
-      landed: est.landed_total != null ? Number(est.landed_total) : null,
-      currency: est.currency || 'EGP',
-      customs_value: est.customs_value != null ? Number(est.customs_value) : null,
-      assumptions: (answer.assumptions || []).join(' '),
+      total: est.total_charges != null ? est.total_charges : null,
+      landed: est.landed_total != null ? est.landed_total : null,
+      currency: est.currency,
+      customs_value: est.customs_value != null ? est.customs_value : null,
+      fx: answer.fx == null ? null : fxReceipt(answer.fx),
+      assumptions: (answer.assumptions || []).join(' ') + (charges.some(function(c){return c.amount == null;}) ? ' Subtotal includes priced charges only; unpriced charges are excluded.' : ''),
       excludes: (est.excludes || est.not_included || []).join('; '),
       citation: (answer.line && (answer.line.citation || answer.line.legal_citation)) || '',
       eff: (answer.line && answer.line.effective_from) || '',
@@ -861,6 +994,7 @@
   }
 
   function worksheet() {
+    if (!cardExportReady()) return null;
     var a = num(inv), b = num(frt), c = num(ins);
     var ea = toEgp(a), eb = toEgp(b), ec = toEgp(c);
     var converted = ea != null && eb != null && ec != null;
@@ -886,8 +1020,8 @@
     if (fx.base !== 'EGP') {
       lines.push('Given in ' + fx.base + ': invoice ' + money(a) + ', freight ' + money(b) + ', insurance ' + money(c));
       lines.push(converted
-        ? 'Exchange rate: 1 ' + fx.base + ' = ' + fxRateText() + ' EGP, ' + (fx.source && fx.source.name ? fx.source.name : 'source not named') +
-          (fx.as_of ? ', ' + fx.as_of : '') + (fx.read_at ? ', read ' + fx.read_at : '') +
+        ? 'Exchange rate: 1 ' + fx.base + ' = ' + String(fx.rate) + ' EGP, ' + (fx.source && fx.source.name ? fx.source.name : 'source not named') +
+          (fx.source && fx.source.url ? ', ' + fx.source.url : '') + (fx.as_of ? ', ' + fx.as_of : '') + (fx.read_at ? ', read ' + fx.read_at : '') +
           '. A reference rate: a declaration uses the rate the authority sets on the day you declare.'
         : 'Exchange rate: not read, so the value was not converted.');
     }
@@ -904,7 +1038,7 @@
        happened to carry. The row stores `shown` for the CSV, but the note is built
        from the line the card settled, which never had it: the note kept saying the
        duty was not calculated under a card that showed the duty. */
-    var shown = chargesShown(answerForRow());
+    var shown = cardReceipt(currentCif()).shown;
     if (shown && shown.charges && shown.charges.length) {
       lines.push('Charges shown on the page:');
       shown.charges.forEach(function (c) {
@@ -912,7 +1046,7 @@
           ' on ' + (c.base == null ? 'a base the line does not state' : money(c.base) + ' EGP (' + (c.base_state || 'base not stated') + ')') +
           ' = ' + (c.amount == null ? 'not priced' : money(c.amount) + ' EGP'));
       });
-      if (shown.total != null) lines.push('Total of the charges: ' + money(shown.total) + ' ' + (shown.currency || 'EGP'));
+      if (shown.total != null) lines.push((shown.charges.some(function(c){return c.amount == null;}) ? 'Subtotal of priced charges; unpriced charges excluded: ' : 'Total of the charges: ') + money(shown.total) + ' ' + (shown.currency || 'EGP'));
       if (shown.landed != null) lines.push('Customs value plus the charges: ' + money(shown.landed) + ' ' + (shown.currency || 'EGP'));
       if (shown.as_of) lines.push('Rates as of: ' + shown.as_of);
       if (shown.citation) lines.push('Legal provenance: ' + shown.citation);
@@ -996,13 +1130,15 @@
       status.setAttribute('data-state', 'error');
       return;
     }
-    var cif = cifEgp();
+    var cif = currentCif();
     if (cif == null) {
       status.textContent = L('fx_fail', 'The live rate could not be read, so the value was not converted. Try again, or enter the value in EGP.');
       status.setAttribute('data-state', 'error');
       return;
     }
-    sheet = readSheet();
+    var receipt = cardReceipt(cif);
+    if (!receipt.ok) { setStatus(sheetIssueCopy('price'), 'warn'); syncActions(); return; }
+    if (sheetSaved) sheet = readSheet();
     var market = mode || 'EG';
     /* A line already in the worksheet is not added again, whatever value the new
        one carries. Keying this on the value too let a returning user add a second
@@ -1012,14 +1148,8 @@
        line. The comparison runs on the list read back from storage at this
        moment, not on whatever was on screen before. */
     var same = duplicateOf(sheet, market, selected.code, selected.component);
-    if (same) {
-      status.textContent = fmt(L('dup_line', 'That line is already in the worksheet at {v} EGP, so it was not added again. Change that row\u2019s value, or remove it first.'),
-        { v: money(same.cif) });
-      status.setAttribute('data-state', 'warn');
-      return;
-    }
     var store = storeFor(market);
-    sheet.push({ jurisdiction: market,
+    var entry = { jurisdiction: market,
                  regime: selected.regime || '',
                  component: selected.component || 'duty',
                  currency: 'EGP',
@@ -1028,8 +1158,16 @@
                  code: selected.code, en: selected.en, ar: selected.ar, rate: selected.rate,
                  rateLabel: selected.rateLabel, year: selected.year, page: selected.page,
                  eff: selected.eff, cif: cif,
-                 shown: chargesShown(answerForRow()),
-                 fx: fx.base === 'EGP' ? null : { base: fx.base, rate: fx.rate, as_of: fx.as_of, source: fx.source ? fx.source.name : null } });
+                 shown: receipt.shown, receipt_version: receipt.shown ? 1 : null,
+                 fx: receipt.shown ? receipt.shown.fx : (fx.base === 'EGP' ? null : fxReceipt(fx)) };
+    if (same) {
+      if (!canReplaceWorksheetRow(same, entry)) {
+        setStatus(worksheetRowIssue(same) ? sheetIssueCopy(worksheetRowIssue(same)) :
+          fmt(L('dup_line', 'That line is already in the worksheet at {v} EGP, so it was not added again. Change that row’s value, or remove it first.'), { v: money(same.cif) }), 'warn');
+        return;
+      }
+      sheet[sheet.indexOf(same)] = entry;
+    } else sheet.push(entry);
     var saved = saveSheet();
     sheetRows();
     if (!saved) {
@@ -1042,15 +1180,17 @@
     status.textContent = L('added', 'Line added to the worksheet.'); status.setAttribute('data-state', 'ok');
   });
   if (csvBtn) csvBtn.addEventListener('click', function () {
-    /* The export carries each row's own market and currency, so it does not
-       depend on the card. Only an empty worksheet has nothing to export. */
+    /* The export carries each row's own market/currency. Dirty or invalid
+       rows block the download independently of the selected card. */
     if (!sheet || !sheet.length) {
       status.textContent = L('csv_empty', 'There is nothing in the worksheet to export yet.');
       status.setAttribute('data-state', 'warn');
       syncActions();
       return;
     }
-    var blob = new Blob(['\ufeff' + sheetCsv()], { type: 'text/csv;charset=utf-8' });
+    var csv = sheetCsv();
+    if (csv == null) { setStatus(sheetIssueCopy('price'), 'warn'); syncActions(); return; }
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = L('csvname', 'atlas-tariff-worksheet.csv');
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -1085,7 +1225,9 @@
   [inv, frt, ins].forEach(function (el) { el.addEventListener('input', paintValue); });
   missing.addEventListener('change', paintMissing);
   if (download) download.addEventListener('click', function () {
-    var blob = new Blob([worksheet()], { type: 'text/plain;charset=utf-8' });
+    var txt = worksheet();
+    if (txt == null) { setStatus(sheetIssueCopy('price'), 'warn'); syncActions(); return; }
+    var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = t.downloadname || 'worksheet.txt';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -1176,13 +1318,18 @@
      the card; the export follows the rows, because every row already carries the
      market, currency and rate it was added under. */
   function syncActions() {
-    var ok = !repriceGate && boundCurrent();
+    var ok = cardExportReady();
     if (addBtn) {
       addBtn.disabled = !ok;
       addBtn.setAttribute('aria-disabled', ok ? 'false' : 'true');
     }
+    if (download) {
+      var canDownload = cardExportReady();
+      download.disabled = !canDownload;
+      download.setAttribute('aria-disabled', canDownload ? 'false' : 'true');
+    }
     if (csvBtn) {
-      var hasRows = !!(sheet && sheet.length);
+      var hasRows = !!(sheet && sheet.length) && !worksheetBlocked();
       csvBtn.disabled = !hasRows;
       csvBtn.setAttribute('aria-disabled', hasRows ? 'false' : 'true');
     }
@@ -2306,6 +2453,7 @@
       if (code && search) { search.value = code; searchFromAnswer = true; lookupStore(true); }
     }
     pendingMoney = null;
+    syncActions();
   });
   /* A line matched from words is a guess, and until now the only button on the
      guess was "yes". Refusing it clears the match and asks for the code. */
@@ -2575,6 +2723,19 @@
       if (askCovers) askCovers.textContent = '';
       var choices = Array.isArray(answer.candidates) ? answer.candidates : [];
       var prompt = L('ask_choice', 'Several published lines fit that. Pick one:');
+      if (answer.suggested && answer.classification && answer.classification.confidence_kind === 'uncalibrated_model_score') {
+        var guessCopy = {
+          en: 'Unverified model guess, not a tariff classification. Check these candidate lines yourself:',
+          ar: 'تخمين غير متحقق منه من النموذج، وليس تصنيفاً جمركياً. راجع البنود المرشحة بنفسك:',
+          de: 'Ungeprüfte Modellvermutung, keine Tarifeinreihung. Prüfen Sie diese vorgeschlagenen Positionen selbst:',
+          es: 'Sugerencia del modelo sin verificar, no clasificación arancelaria. Revise estas partidas:',
+          fr: 'Suggestion du modèle non vérifiée, pas un classement tarifaire. Vérifiez ces positions :',
+          hi: 'असत्यापित मॉडल अनुमान, टैरिफ वर्गीकरण नहीं। इन विकल्पों को स्वयं जाँचें:',
+          ru: 'Непроверенная догадка модели, не тарифная классификация. Проверьте предложенные позиции:',
+          'zh-hans': '未经核实的模型猜测，并非关税分类。请自行核对这些候选税目：'
+        };
+        prompt = guessCopy[document.documentElement.lang] || guessCopy.en;
+      }
       if (!choices.length) prompt = L('ask_noanswer', 'No matching published line could be shown.');
       askSay(prompt, 'warn');
       if (askStatus && choices.length && (document.documentElement.lang === 'ar' || document.documentElement.lang === 'en')) {
@@ -2651,6 +2812,7 @@
       fx.rate = Number(answer.fx.rate);
       fx.as_of = answer.fx.as_of || '';
       fx.source = answer.fx.source || null;
+      fx.read_at = answer.fx.fetched_at || '';
       fx.state = 'ready';
       if (answer.fx.base) fx.base = answer.fx.base;
       fxPaint();
@@ -2758,6 +2920,7 @@
       showMoney(answer);
     }
     askSay('', '');
+    syncActions();
   }
   /* The engine names what a total leaves out in English. On a page in another
      language that reads as a half-translated page, so the four charges it can
@@ -3361,6 +3524,8 @@
     clearCandidateNote();
     askSeq += 1;
     pendingMoney = null;
+    cardAnswer = null;
+    moneyOnScreen = false;
     /* Nothing is on screen for the last reading, so the candidate goes with it.
        The answer given to the special-use question is kept by its own words and
        comes back with the same reading; it is never carried onto another one. */
@@ -3613,6 +3778,9 @@
         repriceGate = null; syncActions(); askSay('', ''); return;
       }
       if (j && j.ok) {
+        if (payload.value && typeof payload.value === 'object') {
+          quoteBindings.set(j, {gen:startedMarket, market:payload.jurisdiction, treatment:String(payload.treatment || ''), value:{...payload.value}});
+        }
         if (stamp && (stamp !== repriceGate || j.jurisdiction !== 'EG' || String(j.line?.code || '') !== stamp.code)) {
           clearLine(); invalidateMoney(L('ask_noanswer', '')); return;
         }
