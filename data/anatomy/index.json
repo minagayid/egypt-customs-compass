@@ -5,8 +5,8 @@
  "generated": "2026-12-19",
  "description": "One row per structure: English and Arabic name, region, source, licence, file, format, measured triangle count, measured bounding box, and a pointer to its parametric record where one exists.",
  "counts": {
-  "structures": 697,
-  "bones": 206,
+  "structures": 698,
+  "bones": 207,
   "cartilage": 51,
   "teeth": 28,
   "regions": 9,

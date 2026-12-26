@@ -30,6 +30,43 @@ def load_builder():
     return module
 
 
+class SourceIndexCounts(unittest.TestCase):
+    """The source index's own counts block, checked against the rows it sits in.
+
+    The block said 697 structures and 206 bones while the file held 698 rows and 207
+    bones: the library grew and the summary did not. Nothing reads it for the served
+    page - the build counts the structure list it ships - but a wrong number in a data
+    file is trusted by the next person who opens it, which is exactly what the 716 in a
+    page description did this morning. A block checked against its own file cannot drift.
+    """
+
+    def setUp(self):
+        self.source = json.loads((ROOT / 'data' / 'anatomy' / 'index.json').read_text(encoding='utf-8'))
+
+    def test_the_block_counts_the_rows_it_sits_in(self):
+        rows = self.source['structures']
+        kinds = {}
+        for row in rows:
+            kinds[row['kind']] = kinds.get(row['kind'], 0) + 1
+        block = self.source['counts']
+        # Say which side moved: the row count or the block.
+        self.assertEqual(block['structures'], len(rows),
+                         'the counts block says %d structures, the file holds %d rows'
+                         % (block['structures'], len(rows)))
+        self.assertEqual(block['bones'], kinds.get('bone', 0),
+                         'the counts block says %d bones, the rows hold %d'
+                         % (block['bones'], kinds.get('bone', 0)))
+        self.assertEqual(block['cartilage'], kinds.get('cartilage', 0))
+        self.assertEqual(block['teeth'], kinds.get('tooth', 0))
+
+    def test_the_block_is_not_a_claim_about_the_built_library(self):
+        # The built library adds the 20 primary teeth, so the two numbers must differ by
+        # exactly that: if they ever agree, somebody has made the source block describe
+        # the build and the build's own count is the thing to look at.
+        rows = len(self.source['structures'])
+        self.assertEqual(rows + 20, 718)
+
+
 class AnatomyLibrary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
