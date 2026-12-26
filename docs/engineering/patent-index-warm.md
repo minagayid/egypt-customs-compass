@@ -125,3 +125,27 @@ an hour instead of six, and the register is asked no more often than it was.
 The age endpoint lives inside `onRequestGet` rather than in a separate `onRequest` export,
 because Pages routes a GET to `onRequestGet` and never reaches a general handler beside it -
 a trap that would have looked like the endpoint working while returning the search answer.
+
+## The push trigger, and what it settled, 26 December 08:02 Cairo
+
+A push trigger on the patent files was added at 06:00:43Z (commit 1ea40ac). Run
+51906338947 started **four seconds later** and finished green:
+
+```
+index age: hydrogen storage tank FRESH ageMs=3828797 at=2026-12-26T04:57:02.602Z
+index age: wind turbine blade STALE ageMs=108051752 at=2026-12-25
+index age: solar panel soiling STALE ageMs=108052124 at=2026-12-25
+hydrogen storage tank -> ask 2: 22 rows, 0.250093s, indexFetchedAt=2026-12-26T04:57:02.602Z
+wind turbine blade -> ask 2: 25 rows, 0.060052s, indexFetchedAt=2026-12-25
+solar panel soiling -> ask 2: 19 rows, 0.066226s, indexFetchedAt=2026-12-25
+all three topics answered from the index
+```
+
+So: push triggers fire immediately; the schedule does not fire at all. That is the
+scheduler, not the job, and it belongs on a list of things to raise with GitHub rather than
+something to keep working around. The push trigger stays until the schedule is understood.
+
+The floor behaved as designed: the age is read from the index without touching the register,
+and a topic whose kept answer is older than six hours re-runs the warm step, which reads the
+same index and costs the register nothing - every ask in that run came back from KV in a
+tenth of a second.
