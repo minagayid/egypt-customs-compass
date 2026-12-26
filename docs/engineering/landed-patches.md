@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| 12a320e | auth-account-unreadable | 8851c952f496 | account-unreadable-answer-v2.patch, re-cut | A 200 the account page cannot read is answered in words, on the two chains a person can reach |
 | 1eebb70 | anatomy-source-counts | 5c1dc7482254 | anatomy-source-counts-match-rows.patch | The anatomy source block counts the rows it sits in: 698 structures and 207 bones, not 697 and 206 |
 | 8d716fb | homz-174 | 1969c01b98ea | homz-174-emergency-header.patch | The emergency banner says what it is, not what to do |
 | 692bd27 | genopedia-request-limit | 4ac3614c223e | genopedia-request-limit-declared-on-9792b102-...-b3a88347.patch | The page states its 20-second request limit before anyone waits on it, in eight languages |
