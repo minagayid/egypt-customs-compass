@@ -1,38 +1,38 @@
 {
   "innovator": {
     "filename": "Innovator_Review.apk",
-    "version": "1.0.10",
+    "version": "1.0.13",
     "bytes": 3765569,
-    "sha256": "2cc40a393cd37b58c3ba83f454fc790c9a537c9124c08c5d45fba214dce6b190"
+    "sha256": "810d431f00c773650217343a2219540d6005e1677f13c8186af9dae8bd95b753"
   },
   "genopedia": {
     "filename": "GenoPedia_Review.apk",
-    "version": "1.0.10",
+    "version": "1.0.13",
     "bytes": 3774033,
-    "sha256": "3c73712e6322100c0170fedaa11062e0964e3de7a265ca30a8eeeb101a598d08"
+    "sha256": "852fe465df19660b23d37342a3b184a7503fd0bfa6810fc53381d35f764df232"
   },
   "homzdoctor": {
     "filename": "HomzDoctor_Review.apk",
-    "version": "1.0.10",
+    "version": "1.0.13",
     "bytes": 3765989,
-    "sha256": "897af9a1c5112938b3b44b53bf209c2453b63d295ca8f24b76a12fc628e9fe19"
+    "sha256": "b22a7aea0a3043044eb97964e4fbdb300a87f73679172fa99f337e2b5496896b"
   },
   "procad": {
     "filename": "ProCAD_Review.apk",
-    "version": "1.0.10",
+    "version": "1.0.13",
     "bytes": 3769333,
-    "sha256": "deb5e240012bb35e4d5d95586063e9ba549ed4f465eab8a49690aa09233af099"
+    "sha256": "0be3006346d67103bafa879d09cfd858b0e6ca45b3f099d6e2531e3fd53781aa"
   },
   "customs": {
     "filename": "Customs_Compass_Review.apk",
-    "version": "1.0.10",
-    "bytes": 3773773,
-    "sha256": "2fbf58a99e3bf155c2fcf68e13162e7cc97cb1ccf818ba333b9f61d11e001b79"
+    "version": "1.0.13",
+    "bytes": 3773777,
+    "sha256": "28531310d381f60b954571d2007a18597265fe39ee9dd9586e3b3ae28a058c87"
   },
   "dentaloop": {
     "filename": "DentaLoop_Review.apk",
-    "version": "1.0.10",
+    "version": "1.0.13",
     "bytes": 3768729,
-    "sha256": "e24fb962b43f4edafae8592353e9de978eb99d5ac2b0efa3bca63cf3e5f0fdea"
+    "sha256": "676b4f9b9961dccbe95d9b2cd9fc72a8bb7b7c77ca11132a7722c34fc2a03695"
   }
 }
