@@ -2,6 +2,7 @@ import {createSequenceTools,createReferenceLinks} from './sequence-tools-ui.mjs'
 import {copy,languages} from './locales.mjs';
 import {resolveLookup,exportSequence} from './search-export.mjs';
 import {buildRecord} from './record-export.mjs';
+import {mergePage} from './paging.mjs';
 import {cleanSequence,detectKind,readKind,looksLikeText,analyseSequence,buildIndex,proteinProperties} from './sequence.mjs';
 /* A FASTA or VCF file, read in the page. The parsing and its refusals live in
    /lib/genopedia/file-input.mjs, which is driven by tests without a browser. */
@@ -169,10 +170,10 @@ async function showMore(){
   let data;try{data=await request({q:source.query,scope:source.scope,cursor});}catch{data={status:'failed'};}
   if(turn!==generation||result!==source)return;
   if(data.status==='ok'&&Array.isArray(data.candidates)){
-    const seen=new Set(result.candidates.map(x=>x.id));
-    const fresh=data.candidates.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;});
-    result={...data,query:source.query,scope:source.scope,candidates:[...result.candidates,...fresh],nextCursor:data.nextCursor===cursor?null:data.nextCursor};
-    morePhase='idle';render(document.activeElement===moreButton?(fresh.length?'result-'+fresh[0].id:'page-status'):null);
+    const merged=mergePage(result.candidates,data.candidates,cursor,data.nextCursor);
+    const fresh=merged.added;
+    result={...data,query:source.query,scope:source.scope,candidates:merged.rows,nextCursor:merged.nextCursor};
+    morePhase='idle';render(document.activeElement===moreButton?(fresh.length?(fresh[0].reviewed===false?'unreviewed-':'result-')+fresh[0].id:'page-status'):null);
   }else{morePhase=data.status==='limited'?'limited':'failed';render();}
 }
 async function select(id,focus=true){
@@ -390,7 +391,7 @@ function choice(p){
   if(!p.reviewed){
     if(!acc.test(p.id))return null;
     const a=anchor(`https://www.uniprot.org/uniprotkb/${p.id}/entry`,el('span',{},code(p.name),meta,label,' · ',val('sourceOnly')));
-    a.className='unreviewed-result';a.id=`result-${p.id}`;return a;
+    a.className='unreviewed-result';a.id=`unreviewed-${p.id}`;return a;
   }
   const button=el('button',{type:'button',id:`result-${p.id}`},code(p.name),meta,label);
   button.onclick=()=>{void select(p.id);};return button;
@@ -836,7 +837,7 @@ function propertySection(){
     ?val(term?'propCount':'filterCount',{n:num(data.candidates.length),total:num(data.total)})
     :val(term?'propCountUnknown':'filterCountUnknown',{n:num(data.candidates.length)});
   const rows=data.candidates.map(c=>{
-    const button=el('button',{type:'button',class:'property-row',id:`result-${c.id}`},
+    const button=el('button',{type:'button',class:'property-row',id:`prop-result-${c.id}`},
       el('span',{class:'property-name'},code(c.name)),
       el('span',{},code([c.id,...c.genes,c.organism].join(' · '))),
       (c.annotations??[]).map(a=>el('span',{class:'property-annotation'},`${a.term} (${a.id})`,a.evidence?` · ${val('propEvidence',{code:a.evidence})}`:'')));
@@ -868,7 +869,7 @@ async function showMoreProperty(){
   const seen=new Set(data.candidates.map(c=>c.id)),used=new Set([...(source.usedCursors??[]),cursor]);
   const fresh=next.candidates.filter(c=>{if(seen.has(c.id))return false;seen.add(c.id);return true;});
   property={phase:'ok',data:{...data,candidates:[...data.candidates,...fresh],nextCursor:used.has(next.nextCursor)?null:next.nextCursor},params:source.params,usedCursors:[...used]};
-  propMore='idle';render(fresh.length?'result-'+fresh[0].id:'property-more');
+  propMore='idle';render(fresh.length?'prop-result-'+fresh[0].id:'property-more');
 }
 function filterPanel(){
   const details=el('details',{class:'seq-analyse prop-filter',id:'prop-panel'},el('summary',{},val('filterTitle')));
