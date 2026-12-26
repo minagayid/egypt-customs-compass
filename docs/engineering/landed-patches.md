@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| bcaadaa | account-held-card | 2a6fb96c7147 | atlas-account-held-card.patch | The reset card and the Google button wait for the session answer instead of guessing |
 | 5a735f4 | genopedia-plural | 09353324c0fb | genopedia-vcf-counts-agree-on-09353324-...-469d7339.patch | A count of one position is not "1 positions", in any of the eight languages |
 | f9e064f | genopedia-vcf-refusal | ab9ef1f26054 | genopedia-vcf-refusal-on-ab9ef1f-...-99f28d10.patch | A VCF is read and counted, not analysed, and the page says so in eight languages |
 | b6dd50a | genopedia-fasta-lines | 6a5c7bab6e42 | genopedia-fasta-line-numbers-on-6a5c7ba-...-16f5e177.patch | A FASTA error names the file's line, not the record's index |
