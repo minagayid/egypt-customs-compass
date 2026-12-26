@@ -55,6 +55,26 @@
     box.hidden = !message;
   }
 
+  /* A response that is not JSON is still an answer: a proxy, a captive portal or an error
+   * page between the person and the service. Reading it with .json() rejected the promise
+   * with a TypeError, and on the two chains below nothing caught it, so the page sat there
+   * with no sentence on it. This reads the body once and says whether it could be read. */
+  function readAnswer(response) {
+    if (!response) return Promise.resolve({ ok: false, status: 0, data: null, unreadable: false });
+    return response.json().then(
+      function (data) { return { ok: response.ok, status: response.status, data: data, unreadable: false }; },
+      function () { return { ok: false, status: response.status, data: null, unreadable: true }; }
+    );
+  }
+
+  /* The sentence for that case, in the language the page is in. It says what happened and
+   * what to do, and it does not blame the person's input. */
+  function unreadableAnswer() {
+    return cfg.lang === 'ar'
+      ? 'السيرفر رد بحاجة الصفحة مش عارفة تقراها. جرّب تاني بعد شوية، ولو فضلت كده قولنا.'
+      : 'The server answered with something this page could not read. Try again in a moment, and tell us if it keeps happening.';
+  }
+
   /* A confirmation is not an error. "You are signed out" in the alert region is read
    * out as a failure, so the page has a status line of its own for the words that say
    * something finished. */
@@ -651,8 +671,12 @@
     /* "We could not ask" is not "you are signed in". A failed check releases the card. */
     meAnswer.catch(releaseCard);
     meAnswer
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
+      .then(readAnswer)
+      .then(function (answer) {
+        /* A body the page cannot read is an answer too, and the card must still be released -
+         * "we could not read the reply" is not "you are signed in" either. */
+        if (answer.unreadable) { releaseCard(); say(unreadableAnswer()); return; }
+        var data = answer.data;
         if (!data || !data.signed_in) { releaseCard(); return; }
         currentSession = true;
         applyState('in');
@@ -976,8 +1000,14 @@
         if (pendingId && pendingId.length > 24) {
           connect.hidden = false;
           fetch('/api/auth/google-link-pending?tenant=' + encodeURIComponent(tenant) + '&pending=' + encodeURIComponent(pendingId), { credentials: 'same-origin', cache: 'no-store' })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (data) {
+            .then(readAnswer)
+            .then(function (answer) {
+              if (answer.unreadable) {
+                ask.textContent = unreadableAnswer();
+                confirm.hidden = false; yes.hidden = true;
+                return;
+              }
+              var data = answer.data;
               if (!data || !data.google_email) {
                 ask.textContent = S.err_generic;
                 confirm.hidden = false; yes.hidden = true;
