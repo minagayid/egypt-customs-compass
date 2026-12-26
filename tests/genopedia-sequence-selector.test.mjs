@@ -111,7 +111,7 @@ test('a VCF is refused in words, in every language', () => {
   const page = readFileSync(new URL('../atlas-genopedia/profile.mjs', import.meta.url), 'utf8');
   assert.match(page, /onVcf:\(got\)=>\{/, 'the VCF handler is still empty');
   assert.match(page, /seq\.phase='vcf'/, 'the VCF path has no state');
-  assert.match(page, /seq\.phase==='vcf'\)status\.textContent=val\('vcfNotAnalysed'\)/, 'the VCF path says nothing');
+  assert.match(page, /seq\.phase==='vcf'\?el\('p',\{class:'note',id:'seq-vcf-refusal'\}/, 'the VCF path says nothing');
   for (const locale of LOCALES) {
     const text = copy[locale].vcfNotAnalysed;
     assert.equal(typeof text, 'string', `${locale} has no VCF refusal`);
@@ -119,4 +119,16 @@ test('a VCF is refused in words, in every language', () => {
     /* It has to say both halves: what the page does, and what it does not. */
     assert.ok(/VCF/.test(text), `${locale} refusal does not name the file type`);
   }
+});
+
+/* The refusal landed and the register still could not see it: their flow uploads
+   the VCF and then presses Analyse, and the status line - which is a moment, not a
+   place - was replaced with "Paste a sequence first". A fix nobody can find is not
+   a fix, so the sentence also lives in the result area, and the button answers a
+   loaded VCF with the VCF sentence rather than an empty-box prompt. */
+test('the VCF refusal survives the Analyse button', () => {
+  const page = readFileSync(new URL('../atlas-genopedia/profile.mjs', import.meta.url), 'utf8');
+  assert.match(page, /id:'seq-vcf-refusal'/, 'the refusal is not in the result area');
+  assert.match(page, /refuse\(seq\.vcf\?'vcf':'empty'\)/, 'an empty box beside a loaded VCF still says "paste a sequence first"');
+  assert.match(page, /seq\.vcf=null;/, 'a loaded VCF is never cleared when a new file arrives');
 });

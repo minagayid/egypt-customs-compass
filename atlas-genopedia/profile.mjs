@@ -623,7 +623,10 @@ async function runAnalysis(){
   if(multiple){refuse('multiple');return;}
   if(tooLarge){refuse('tooLarge');return;}
   if(dropped){refuse('invalid');return;}
-  if(!sequence){refuse('empty');return;}
+  /* A VCF is not a sequence in the box, so an empty box beside a loaded VCF is
+     not "paste a sequence first": the reader already gave the page a file, and the
+     answer they need is what the page can do with it. */
+  if(!sequence){refuse(seq.vcf?'vcf':'empty');return;}
   if(reading==='auto'&&!raw.trim().startsWith('>')&&looksLikeText(raw)){refuse('textLike');return;}
   const kind=readKind(sequence,reading);
   if(kind.kind==='wrongAlphabet'){seq.wrong={readAs:kind.readAs,codes:kind.codes};refuse('wrongAlphabet');return;}
@@ -759,7 +762,7 @@ function sequencePanel(){
     onClear:()=>{
       seqGeneration++;
       clearPreviousResult({seq,field,document});
-      seq.records=null;seq.recordIndex=0;seq.fileMessage='';seq.fileInfo=null;
+      seq.records=null;seq.recordIndex=0;seq.fileMessage='';seq.vcf=null;seq.fileInfo=null;
       const sel=document.getElementById('seq-record');if(sel){sel.hidden=true;sel.replaceChildren();}
       const fs2=document.getElementById('seq-file-status');if(fs2)fs2.textContent='';
       return seqGeneration;
@@ -773,7 +776,7 @@ function sequencePanel(){
     onSequence:(got)=>{
       /* Every record in the file is read; the page says which one it is analysing
          and lets the reader pick another, instead of silently keeping the first. */
-      seq.records=Array.isArray(got.records)?got.records:null;
+      seq.records=Array.isArray(got.records)?got.records:null;seq.vcf=null;
       seq.recordIndex=got.index??0;
       seq.fileInfo=got.format==='fasta'?{count:got.count,length:got.records[0].length,name:got.sourceName,truncated:got.truncated}:null;
       seq.text=got.sequence;field.value=got.sequence;
@@ -801,9 +804,12 @@ function sequencePanel(){
   else if(seq.phase==='mixedAlphabet')status.textContent=val('mixedNote');
   else if(seq.phase==='multiple')status.textContent=val('seqMultiplePasted');
   else if(seq.phase==='tooLarge')status.textContent=val('seqTooLarge');
-  else if(seq.phase==='vcf')status.textContent=val('vcfNotAnalysed');
   else if(seq.phase==='wrongAlphabet')status.textContent=val('wrongAlphabet',{alphabet:val(seq.wrong?.readAs==='protein'?'readAsProtein':seq.wrong?.readAs==='rna'?'readAsRna':'readAsDna'),n:isolate(seq.wrong?.codes??'')});
-  const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result):null);
+  /* The sentence goes in the result area as well as the status line: a status line
+     is a moment, and pressing Analyse replaced the explanation with "paste a
+     sequence first" - the register read that as the fix not being there at all. */
+  const out=el('div',{id:'seq-result',tabindex:'-1'},seq.result?sequenceResult(seq.result)
+    :seq.phase==='vcf'?el('p',{class:'note',id:'seq-vcf-refusal'},val('vcfNotAnalysed')):null);
   return append(details,[el('p',{class:'note',id:'seq-intro'},val('seqIntro')),fileLabel,fileStatus,chooser,label,field,el('div',{class:'seq-actions'},el('label',{class:'seq-read-as-label',for:'seq-read-as'},val('readAs')),readAs,run),status,out]);
 }
 function propertyTermLine(term){
