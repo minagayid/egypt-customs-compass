@@ -113,3 +113,40 @@ CREATE TABLE IF NOT EXISTS email_challenges (
 );
 
 CREATE INDEX IF NOT EXISTS email_challenges_by_user ON email_challenges(user_id);
+
+/* Attempt counters for the routes a person can guess at: sign-in, reset, verification. One row per
+ * key per fixed window, and the key is a salted hash of the client address, the route and the
+ * tenant - never the address being tried. Limiting by the address would make the limiter an
+ * account-existence oracle (one address throttles, another does not) and would let anyone lock a
+ * person out by failing their address on purpose. The window is part of the primary key, so the
+ * counters of a spent window age out rather than needing to be reset, and the sweep deletes them
+ * with the other expired rows. */
+/* APPLYING THIS FILE IS AN OWNER STEP, AND auth_limits IS WHY.
+ *
+ * On 26 December the limiter shipped without this table in the live database. Every sign-in, reset
+ * and verification ran the INSERT below, the statement threw, and the route answered 500 - for
+ * everyone, including a correct password - because the error reached the catch-all. The schema was
+ * in the repository and nothing checked that the database had it.
+ *
+ * Before the limiter runs in production, apply this file to the accounts database. The deployment
+ * binds it as ATLAS_ACCOUNTS_DB; the D1 API calls it atlas-accounts, id
+ * f17a4cde-dbc7-4b70-af40-2a3b998fccc1. It is the only database this file touches - the six
+ * per-tenant databases are not involved and must not be listed in this step:
+ *
+ *   npx wrangler d1 execute atlas-accounts --remote --file db/atlas-accounts.sql
+ *
+ * Then confirm the table is there before the deploy that uses it:
+ *
+ *   npx wrangler d1 execute atlas-accounts --remote --command "SELECT name FROM sqlite_master WHERE name='auth_limits'"
+ *
+ * A lane does not run this against production; the owner does. The limiter now fails open if the
+ * table is missing, so a repeat of that day refuses nobody - but it also stops limiting, silently,
+ * which is why the check above is part of shipping it rather than an optional extra. */
+CREATE TABLE IF NOT EXISTS auth_limits (
+  key_hash     TEXT NOT NULL,
+  window_start TEXT NOT NULL,
+  count        INTEGER NOT NULL,
+  PRIMARY KEY (key_hash, window_start)
+);
+
+CREATE INDEX IF NOT EXISTS auth_limits_by_window ON auth_limits(window_start);

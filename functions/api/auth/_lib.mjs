@@ -164,7 +164,12 @@ export function guard(error) {
     return fail(503, 'storage_unavailable',
       'Accounts are not available right now. Nothing has been deleted: ask the site owner to restore the binding.');
   }
-  return baseGuard(error);
+  /* The account routes answer in their own words. They used to fall through to the case service's
+   * catch-all, so a failed sign-in read "The case service could not finish this request" - a
+   * sentence about a different product, on a page that has nothing to do with a case. */
+  const reference = 'AC-' + randomId().slice(0, 8).toUpperCase() + '-SRV';
+  console.error('auth: unhandled ' + reference, (error && error.name) || 'Error', (error && error.message) || '');
+  return json({ error: 'server_error', message: 'The account service could not finish this request. Nothing was changed.', reference }, 500);
 }
 
 export const userKey = (id) => 'user:' + id;
@@ -843,6 +848,65 @@ export async function revokeSession(env, request, tenant) {
   }
   try { await getKV(env).delete(sessionKey(tenant, claims.sid)); } catch { /* the tombstone is what ends it */ }
   return revoked;
+}
+
+/* ------------------------------------------------------------- attempt limits */
+
+/* The routes a person can guess at, and how often. Sign-in is the one brute force lands on, reset
+ * is the one that mails or issues links, and the verification route redeems a token - all three
+ * are answered with 429 and a Retry-After when a window is spent, which is a fact a person can act
+ * on, unlike a plain refusal. */
+export const AUTH_LIMITS = Object.freeze({
+  signin: { limit: 10, windowMs: 10 * 60 * 1000 },
+  reset: { limit: 5, windowMs: 60 * 60 * 1000 },
+  verify: { limit: 10, windowMs: 60 * 60 * 1000 },
+});
+
+/* The key is a hash of the client address, the route and the tenant, with the deployment's own salt
+ * when one is bound. Never the address being tried: that would turn the limiter into an oracle for
+ * which addresses exist, and would let one person lock another out by failing their address. The
+ * raw address is never stored - only this hash, which cannot be walked back to an address without
+ * the salt. */
+export async function attemptKey(env, request, route, tenant) {
+  const salt = String((env && env.ATLAS_LIMIT_SALT) || 'atlas-limits');
+  return sha256Hex([salt, clientKey(request), String(route), String(tenant || '')].join('|'));
+}
+
+/* Count this attempt and say whether it may proceed. The write is one upsert, so two requests in
+ * the same instant cannot both read "under the limit" and both proceed. */
+export async function takeAttempt(env, request, route, tenant, now = Date.now()) {
+  const rule = AUTH_LIMITS[route];
+  if (!rule) throw new Error('Unknown attempt route ' + route);
+  const keyHash = await attemptKey(env, request, route, tenant);
+  const windowStart = new Date(Math.floor(now / rule.windowMs) * rule.windowMs).toISOString();
+  /* A limiter that can break sign-in is worse than no limiter: it turns a missing table, a full
+   * disk or a bad binding into "nobody can sign in", which is what happened on 26 December when
+   * this table was added to the schema and not to the database. So the counter is best-effort. If
+   * it cannot be written or read, the attempt is allowed and one line says so - the credential
+   * check below is the thing that decides, and it does not depend on this. */
+  let used = 0;
+  try {
+    const db = getAccountsDb(env);
+    await db.prepare(
+      'INSERT INTO auth_limits (key_hash, window_start, count) VALUES (?,?,1) ON CONFLICT(key_hash, window_start) DO UPDATE SET count = count + 1'
+    ).bind(keyHash, windowStart).run();
+    const row = await db.prepare('SELECT count FROM auth_limits WHERE key_hash = ? AND window_start = ?').bind(keyHash, windowStart).first();
+    used = Number((row && row.count) || 0);
+  } catch (error) {
+    console.error('auth: limiter unavailable for ' + route + ', attempt allowed', (error && error.name) || 'Error', (error && error.message) || '');
+    return { allowed: true, used: 0, limit: rule.limit, retryAfter: 0, limiter: 'unavailable' };
+  }
+  const retryAfter = Math.max(1, Math.ceil((Date.parse(windowStart) + rule.windowMs - now) / 1000));
+  return { allowed: used <= rule.limit, used, limit: rule.limit, retryAfter };
+}
+
+/* The answer when a window is spent: a 429 that says how long to wait, which is the only part of a
+ * refusal a person can act on. */
+export function tooMany(retryAfter, message = 'Too many attempts. Wait a moment and try again.') {
+  const response = fail(429, 'rate_limited', message);
+  response.headers.set('retry-after', String(retryAfter));
+  response.headers.set('cache-control', 'no-store');
+  return response;
 }
 
 /* ---------------------------------------------------------------- events */

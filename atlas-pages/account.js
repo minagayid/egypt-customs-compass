@@ -240,9 +240,13 @@
       var recovery = S.in_recovery || (cfg.lang === 'ar'
         ? 'لو كلمة السر مش هي اللي في دماغك، صاحب الموقع يقدر يعمل لك رابط استرجاع لمرة واحدة للإيميل ده: اطلبه منه، وبعد كده حدّد كلمة سر جديدة هنا.'
         : 'If the password is not what you think, the site owner can issue a one-time recovery link for this address: ask for it, then set a new password here.');
+      /* The way out belongs to a refused credential, and to nothing else. A server fault used to
+       * get the recovery sentence bolted onto it, which offered a link for an address that may not
+       * even have an account and read as if the password had been the problem. */
       say(result.data.error === 'no_accounts'
         ? S.no_accounts
-        : (result.data.message || S.err_generic) + ' ' + recovery);
+        : rejected ? (result.data.message || S.err_generic) + ' ' + recovery
+          : (result.data.message || S.err_generic));
     } catch (e) {
       // A service failure says nothing was lost, so nothing is: the field keeps what was typed.
       say(S.unavailable || S.err_generic);
