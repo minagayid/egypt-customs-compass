@@ -1,5 +1,5 @@
 {
- "count": 2385,
+ "count": 2389,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -329,6 +329,7 @@
   "a deployment that declares nothing is shut": "routine",
   "a deployment that does not bind cases says so instead of looking empty": "routine",
   "a deployment that says nothing about its mode is a demonstration": "routine",
+  "a description with no rule says so, in three beats, and still names nothing": "routine",
   "a different answer confirms the case exists": "routine",
   "a differential without a severity class is thrown away, not half-kept": "routine",
   "a disposition that says emergency is enough, with no triage record on the case": "routine",
@@ -943,6 +944,7 @@
   "my jaw is swollen and I cannot open my mouth": "emergency",
   "my jaw is swollen and i have a toothache": "emergency",
   "my knee has hurt on stairs for two weeks": "routine",
+  "my knee hurts when I climb stairs": "routine",
   "my lip is swollen": "urgent",
   "my lip is swollen and I have an allergy": "emergency",
   "my lip is swollen from a piercing": "routine",
@@ -1551,6 +1553,7 @@
   "the names it was chosen over were thrown away": "routine",
   "the narrowing is not checked": "routine",
   "the nearest candidate kept no alternatives": "routine",
+  "the no-rule line apologises or promises": "routine",
   "the not-screened state is passed to the renderer, and the renderer has a third state": "routine",
   "the note a withheld case carries names no medicine and no dose, in the case language": "routine",
   "the note appears only for a dangerous row under a routine level": "routine",
@@ -1753,6 +1756,7 @@
   "the script does not look for the door": "routine",
   "the second photograph is gone": "routine",
   "the second provider was not asked": "routine",
+  "the section vanished instead of saying it has no rule": "routine",
   "the sent form was written back as a draft after it was cleared": "routine",
   "the sentence QA typed fills the age band and the duration": "routine",
   "the sentence about who reviews here is kept where nobody reviews": "routine",

@@ -48,6 +48,15 @@ export const LIMITS = {
   ar: 'الصفحة دي ما تقدرش تكشف عليك، ولا تقرا نتيجة تحليل، ولا تقولك عندك إيه. هي بتقولك التحاليل اللي الوصف ده بيحتاجها عادةً وليه. والقرار الباقي للدكتور.',
 };
 
+/* When no rule covers the description, the card says so in the same three beats as the limits line
+   below: no rule for this, still cannot examine or name anything, and a clinician decides what
+   comes next. No apology, and no hint that a rule is on its way - a person reading this should not
+   feel they are watching the page being built. */
+export const NO_RULE = {
+  en: 'This page has no rule for this description, so it lists no tests for it. It cannot examine you, cannot read a test result, and cannot tell you what you have. A clinician decides what to do next.',
+  ar: 'الصفحة دي مفيش عندها قاعدة بتنطبق على الوصف ده، فمفيش تحاليل مكتوبة هنا. وهي ما تقدرش تكشف عليك، ولا تقرا نتيجة تحليل، ولا تقولك عندك إيه. والقرار في اللي بعده للدكتور.',
+};
+
 const has = (text, words) => {
   const t = String(text || '').toLowerCase();
   return words.some((w) => t.includes(String(w).toLowerCase()));
@@ -74,8 +83,10 @@ export function planHtml(plan, lang = 'en') {
     return `<p class="hd-read-head">${esc(ar ? 'فحص الإنذار لقى علامة طوارئ' : 'The warning check found an emergency sign')}</p>`
       + `<p class="sub">${esc(ar ? 'اتصل بالإسعاف أو روح أقرب استقبال طوارئ دلوقتي. ما تستناش.' : 'Call the emergency number or go to the nearest emergency department now. Do not wait.')}</p>`;
   }
-  if (!plan.items.length && !plan.none.length) return '';
   const head = ar ? 'اللي الحالة دي محتاجاه قبل أي إجابة' : 'What this needs before an answer';
+  if (!plan.items.length && !plan.none.length) {
+    return `<p class="hd-read-head">${esc(head)}</p><p class="sub">${esc(ar ? NO_RULE.ar : NO_RULE.en)}</p>`;
+  }
   const rows = plan.items.map((item) => `<li><strong>${esc(ar ? item.name_ar : item.name_en)}</strong>`
     + `<div class="sub">${esc(ar ? item.why_ar : item.why_en)}</div>`
     + `<div class="sub">${esc(ar ? item.changes_ar : item.changes_en)}</div>`

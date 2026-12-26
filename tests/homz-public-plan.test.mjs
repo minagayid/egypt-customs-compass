@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { LIMITS, RULES, planFor, planHtml } from '../atlas-homz/homzdoctor/test-plan.mjs';
+import { LIMITS, NO_RULE, RULES, planFor, planHtml } from '../atlas-homz/homzdoctor/test-plan.mjs';
 
 const SRC = readFileSync(new URL('../atlas-homz/homzdoctor/test-plan.mjs', import.meta.url), 'utf8');
 
@@ -53,7 +53,7 @@ test('every rule carries a source, a link and the date it was read', () => {
 });
 
 test('the module cannot produce a condition name: no such export, no such vocabulary', () => {
-  const exports = Object.keys({ LIMITS, RULES, planFor, planHtml });
+  const exports = Object.keys({ LIMITS, NO_RULE, RULES, planFor, planHtml });
   for (const name of exports) {
     assert.ok(!/diagnos|condition|differential|impression|suggest/i.test(name),
       'the public module exports something that can name a condition: ' + name);
@@ -61,6 +61,23 @@ test('the module cannot produce a condition name: no such export, no such vocabu
   // The plan's own output carries tests, reasons and limits. A condition word in the source would
   // be the first step back to the card we deleted.
   assert.ok(!/diagnos(is|es)\b/i.test(SRC.replace(/\/\/.*$/gm, '')), 'the public module talks about diagnosing');
+});
+
+test('a description with no rule says so, in three beats, and still names nothing', () => {
+  const plan = planFor({ story: 'my knee hurts when I climb stairs' });
+  const en = planHtml(plan, 'en');
+  const ar = planHtml(plan, 'ar');
+  assert.ok(en.length > 0, 'the section vanished instead of saying it has no rule');
+  assert.match(en, /no rule for this description/);
+  assert.match(en, /cannot tell you what you have/);
+  assert.match(en, /clinician decides what to do next/);
+  assert.ok(!/sorry|apolog|coming soon|we are adding|working on/i.test(en), 'the no-rule line apologises or promises');
+  assert.match(ar, /مفيش عندها قاعدة/);
+  assert.match(ar, /ولا تقولك عندك إيه/);
+  assert.match(ar, /للدكتور/);
+  for (const [lang, html] of [['en', en], ['ar', ar]]) {
+    assert.ok(!/cancer|tumour|tumor|infection|migraine|diagnosis/i.test(html), lang + ' no-rule card names a condition');
+  }
 });
 
 test('the card renders in both languages and ends with what it cannot do', () => {
