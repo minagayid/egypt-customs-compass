@@ -31,6 +31,9 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| b6dd50a | genopedia-fasta-lines | 6a5c7bab6e42 | genopedia-fasta-line-numbers-on-6a5c7ba-...-16f5e177.patch | A FASTA error names the file's line, not the record's index |
+| 268ee8e | genopedia-export-provenance | 4b5bed9c5ad3 | genopedia-export-provenance-on-4b5bed9-...-bbdf6566.patch | An export says where each fact came from, and when it was read |
+| d70d707 | genopedia-result-ids | 677e3868b965 | genopedia-unique-result-ids-on-677e386-...-55cc5def.patch | Every result list has its own id, and the paged merge lives in one place |
 | 1bf164f | homz-kv-list-index | 20dc698aad71 | 0065-homz-kv-list-index-20dc698aad71.patch | A case listing is a lookup, not a scan |
 | b682c45 | homz-235 | 3b0847c4e3df | homz-235-landing-demo-notice.patch | The landing page owns its demo notice, in both languages, with every clause |
 | 5ddbc6b | atlas-copy-procad | e71c19d3ce2f | atlas-copy-procad.patch | ProCAD gets a catalogue in eight languages, and the Arabic password sentence is fixed |
