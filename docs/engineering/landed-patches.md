@@ -31,6 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| d4568ab | procad-clear | 434fc4c163f4 | procad-clear-clears-the-tooth.patch | Clear clears the tooth field, and the report does not keep the tooth it cleared |
+| 5bdd1bd | procad-small-mesh | 0db1ed919bcc | procad-small-mesh-not-zero.patch | A small mesh reads 0.1, not 0, and the download agrees with the card |
 | 6d1b9e5 | copy-procad-translation-brief | 43b19a1806cc | atlas-copy-procad-translation-brief.patch | The six procad translations have a brief in the tree, where a translator will look |
 | 5f482f4 | account-held-divider | cb1ee6a1649e | atlas-account-held-divider.patch | The held card holds its divider too, so a slow answer does not read as a broken page |
 | b3d9b86 | genopedia-vcf-survives | 9fc1e334aabd | genopedia-vcf-refusal-survives-on-9fc1e334-...-9567b40a.patch | The VCF refusal is a place, not a moment, so pressing Analyse cannot erase it |
