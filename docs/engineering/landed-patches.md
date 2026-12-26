@@ -31,6 +31,7 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| c75aca9 | procad | c9652213 | procad-parser-safety-8f632cef-and-inspector-0c49ef31.patch | ProCAD: refuse malformed meshes and bind generic inspector exports to current input |
 | 00332f5 | genopedia | 8f69ed5 | genopedia-review-fix-53e1a5f8-and-ci-contract-d8f5f809.patch | Guarded QA: confirm GenoPedia provenance and indexed ProCAD sample export |
 | 00332f5 | procad | 8f69ed5 | procad-indexed-export-2f42da2a.patch | Guarded QA: confirm GenoPedia provenance and indexed ProCAD sample export |
 | 7b3be78 | auth-lane | 813ca477 | atlas-d1-auth-tenant-identity-f6b123cf.patch | A session answers only on the site it was minted for |
