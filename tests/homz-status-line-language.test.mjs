@@ -8,19 +8,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { demoNotice, pageLanguage } from '../functions/api/homz/cases.js';
+
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const CASES = read('functions/api/homz/cases.js');
 const APP = read('atlas-homz/homzdoctor/app.js');
+const request = (referer, accept) => ({ headers: { get: (k) => (k === 'referer' ? referer : k === 'accept-language' ? accept : null) } });
+const ARABIC = /[\u0600-\u06FF]/;
 
 test('the notice exists in both languages and is chosen by the page language', () => {
   assert.match(CASES, /const DEMO_NOTICE = \{[\s\S]*?en: 'Demonstration: this case was prepared/, 'no English notice');
   assert.match(CASES, /ar: '[^']*[\u0600-\u06FF]/, 'no Arabic notice');
-  assert.match(CASES, /function demoNotice\(lang\) \{[\s\S]*?lang === 'ar' \? DEMO_NOTICE\.ar : DEMO_NOTICE\.en/, 'the notice is not chosen by language');
-  assert.match(CASES, /notice: demoNotice\(body\.lang\)/, 'the response still writes one fixed sentence');
+  // Behaviour, not the shape of the source: the old test pinned the exact line
+  // "function demoNotice(lang)" and failed when the choice grew a fallback, which is a test
+  // failing because the code got better. These call it instead.
+  assert.match(demoNotice({ lang: 'ar' }, request(null, null)), ARABIC, 'an Arabic page gets an English notice');
+  assert.doesNotMatch(demoNotice({ lang: 'en' }, request('https://atlasworkbench.pages.dev/ar/homzdoctor/app/', 'ar-EG')), ARABIC, 'the body saying English was overruled');
+  // A client that forgets to say: the page it came from still says, and so does the reader's own setting.
+  assert.match(demoNotice({}, request('https://atlasworkbench.pages.dev/ar/homzdoctor/app/', 'en-GB')), ARABIC, 'the referer did not decide');
+  assert.match(demoNotice({}, request(null, 'ar-EG,ar;q=0.9')), ARABIC, 'Accept-Language did not decide');
+  assert.doesNotMatch(demoNotice({}, request(null, 'en-GB')), ARABIC, 'an English reader got the Arabic notice');
+  assert.equal(pageLanguage({ consent: { lang: 'ar' } }, request(null, null)), 'ar', 'the consent record\'s language was ignored');
 });
 
 test('the page tells the service which language it is being read in', () => {
-  assert.match(APP, /lang: ar \? 'ar' : 'en'/, 'the page does not send its language');
+  assert.match(APP, /lang: lang === 'ar' \? 'ar' : 'en'/, 'the page does not send its language');
 });
 
 test('the English notice has no Arabic in it, and the Arabic notice has no English sentence', () => {

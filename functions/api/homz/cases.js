@@ -20,7 +20,7 @@ const DEMO_NOTICE = {
  * still on a page that does - the referer carries /ar/, and Accept-Language is the reader's own
  * setting - and the notice must not fall back to English for an Arabic reader, because this is
  * the sentence that tells them their words were not kept. */
-function pageLanguage(body, request) {
+export function pageLanguage(body, request) {
   const said = String((body && body.lang) || (body && body.consent && body.consent.lang) || '').toLowerCase();
   if (said.startsWith('ar')) return 'ar';
   if (said) return 'en';
@@ -32,7 +32,7 @@ function pageLanguage(body, request) {
   if (accept.startsWith('ar')) return 'ar';
   return 'en';
 }
-function demoNotice(body, request) {
+export function demoNotice(body, request) {
   return pageLanguage(body, request) === 'ar' ? DEMO_NOTICE.ar : DEMO_NOTICE.en;
 }
 import { caseOwner, reviewerSignedIn } from './clinic/_access.mjs';
