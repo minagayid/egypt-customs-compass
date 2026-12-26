@@ -20,7 +20,7 @@ import {
 } from './_lib.mjs';
 import { resolveClinician, mayReview, assignedCase } from './clinic/_access.mjs';
 import { otcStatus } from './otc-eg.mjs';
-import { echoMatches } from '../../../lib/homz/echo.mjs';
+import { echoMatches, readingNamesComplaint } from '../../../lib/homz/echo.mjs';
 import { bodyConsistent } from '../../../lib/homz/body.mjs';
 import { screen } from './redflags.mjs';
 import { askJson, failureBody, modelReady, ModelError } from './model.mjs';
@@ -478,6 +478,42 @@ export function bodyRefusal(record, shaped, screened, why, origin = {}) {
   };
 }
 
+/**
+ * The reading named nothing about the complaint.
+ *
+ * The echo was faithful - the model repeated the person's own sentence - and then the reading said
+ * "The patient has a mild complaint" with an empty differential. Every guard passed it, because it
+ * contradicted nothing, and the page showed a sentence that reads like a finding and is not one.
+ * A reading with no condition in it, or one whose own words never touch the complaint, is refused
+ * here and the page says it could not produce a reading.
+ */
+export function unnamedRefusal(record, shaped, screened, why, origin = {}) {
+  const arabic = isArabic(record);
+  const now = new Date().toISOString();
+  return {
+    severity_class: screened,
+    effective_level: screened,
+    status: 'reading_unnamed',
+    echo: shaped && shaped.echo ? shaped.echo : '',
+    echo_missing: [],
+    summary: arabic
+      ? 'القراءة رجعت من غير ما تسمّي أي احتمال مرتبط باللي الشخص قاله، فمش بتتعرض. المستوى اللي فوق من فحص العلامات الثابت، وهو اللي بيتقرأ من كلام الشخص نفسه.'
+      : 'The reading came back without naming any condition that follows from what the person wrote, so it is not shown. The level above is from the fixed warning-pattern check, which reads the person\'s own words.',
+    differential: [],
+    tests: [],
+    note_for_clinician: arabic
+      ? 'اترفضت قراءة الموديل لأنها ما سمّتش أي احتمال مبني على كلام المريض. محتاج قراءة بشرية.'
+      : 'The model\'s reading was refused: it named no condition grounded in the person\'s words. This case needs a human read.',
+    provider: origin.provider || null,
+    model: origin.model || null,
+    refused_by: 'reading-guard',
+    reading_reason: (why && why.reason) || '',
+    stage: 'initial',
+    revision: (record && record.revision) || 1,
+    at: now,
+  };
+}
+
 export function echoRefusal(record, shaped, screened, why, origin = {}) {
   const arabic = isArabic(record);
   const now = new Date().toISOString();
@@ -774,6 +810,30 @@ export async function onRequestPost({ request, env }) {
         };
         await putCase(env, refused);
         return json({ assessment, case: publicCase(refused), refused: 'body_mismatch' });
+      }
+      /* The echo was faithful and the body was right, and the reading still says nothing: a
+         faithful echo with a summary like "The patient has a mild complaint" and no differential
+         passed every guard, because it contradicted nothing. A reading has to name a condition that
+         follows from the person's own words. */
+      const named = readingNamesComplaint(shapedEchoed);
+      if (!named.ok) {
+        console.warn('[homz/case] reading named nothing', JSON.stringify({ reason: named.reason, missing: (named.missing || []).slice(0, 8) }));
+        const assessment = unnamedRefusal(record, shapedEchoed, screened, named, { provider, model });
+        const nowNamed = new Date().toISOString();
+        const refused = {
+          ...record,
+          assessment,
+          updated_at: nowNamed,
+          provenance: [...(record.provenance || []), {
+            step: 'clinical-check',
+            source: provider + ' · ' + model,
+            at: nowNamed,
+            ok: false,
+            detail: 'reading refused: it named nothing about the complaint · ' + named.reason,
+          }],
+        };
+        await putCase(env, refused);
+        return json({ assessment, case: publicCase(refused), refused: 'reading_unnamed' });
       }
       const kept = shapedEchoed;
       const floor = floorLevel(screened, kept.severity_class);

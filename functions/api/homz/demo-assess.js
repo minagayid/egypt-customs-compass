@@ -9,9 +9,9 @@ import { readStory } from './story-parse.mjs';
 import { demoCase } from './demo-case.mjs';
 import { casePrompt, floorLevel, languageRule, retryEcho, run, shapeInitial, SYSTEM } from './assess.js';
 import { failureBody, modelReady, ModelError } from './model.mjs';
-import { echoMatches } from '../../../lib/homz/echo.mjs';
+import { echoMatches, readingNamesComplaint } from '../../../lib/homz/echo.mjs';
 import { bodyConsistent } from '../../../lib/homz/body.mjs';
-import { bodyRefusal, echoRefusal, readingText } from './assess.js';
+import { bodyRefusal, echoRefusal, readingText, unnamedRefusal } from './assess.js';
 
 /* Fifteen, and the arithmetic rather than a number: a call measured 40 neurons on 25 December
    (Cloudflare's own analytics for the text rung, 14.06 a call, rounded up for headroom), so fifteen
@@ -287,6 +287,28 @@ export async function onRequestPost({ request, env }) {
         calls_today: taken.used,
         calls_per_day: DEMO_MODEL_CALLS_PER_DAY,
         refused: 'body_mismatch',
+      });
+    }
+
+    /* The echo was faithful and the body was right, and the reading still says nothing about the
+       complaint: a summary reading "The patient has a mild complaint" with an empty differential
+       passed every guard on the served page, because it contradicted nothing. A reading has to name
+       a condition that follows from the person's own words, or the page says it could not produce a
+       reading rather than showing the filler. */
+    const named = readingNamesComplaint(shapedEchoed);
+    if (!named.ok) {
+      console.warn('[homz/demo] reading named nothing', JSON.stringify({ reason: named.reason, missing: (named.missing || []).slice(0, 8) }));
+      const refused = unnamedRefusal({ intake, revision: 1 }, shapedEchoed, screened, named, { provider: reading.provider, model: reading.model });
+      return json({
+        demo: true, persisted: false, notice: demoReadingNotice(body.lang),
+        fixtureId: body.fixtureId, fixture: { intake: fixture.intake, labs: fixture.labs },
+        clinical_release: false, image_inference: false, prescription: null,
+        assessment: refused,
+        triage: { level: triage.level, matches: triage.matches },
+        disposition: decided,
+        calls_today: taken.used,
+        calls_per_day: DEMO_MODEL_CALLS_PER_DAY,
+        refused: 'reading_unnamed',
       });
     }
 
