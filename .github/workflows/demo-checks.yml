@@ -225,18 +225,15 @@ jobs:
 
   publish:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.project != '' || github.event.inputs.preview_branch != ''))
-    # The gate runs on every push but does not block a deploy yet, on purpose. Its baseline is
-    # empty and it currently reports thirteen real findings - eleven of them account pages
-    # overflowing at 360 px - so making it a blocker tonight would stop every deploy until those
-    # are fixed, which is the opposite of what is needed while they are being fixed. It becomes a
-    # blocker when its findings reach zero: the commit that clears the last of them empties the
-    # baseline and changes this line to `needs: [test, gate]` in the same change. The baseline is
-    # how a count going up is supposed to be justified rather than absorbed, so do not add the
-    # thirteen to it to get a green - they are real.
+    # The gate now blocks a deploy. Its findings reached zero on 26 December 2026, measured
+    # against production at 3fc24411: 190 routes in four language batches and the states pass,
+    # all zero, and the baseline is empty. That is the condition this comment used to name, so
+    # the line below became `needs: [test, patch-guard, gate]` in the commit that recorded it.
+    # If the gate ever goes red, fix the finding or record it in tests/gate/baseline.json with a
+    # written reason; do not drop it from this list.
     #
-    # The patch guard does block a deploy: a commit that quietly undid newer work must not ship.
-    # The visual gate above still does not, until its findings reach zero.
-    needs: [test, patch-guard]
+    # The patch guard blocks a deploy too: a commit that quietly undid newer work must not ship.
+    needs: [test, patch-guard, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     concurrency:
