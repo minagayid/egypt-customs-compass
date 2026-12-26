@@ -26,6 +26,8 @@ stated base is the right answer: the commit it was cut from, which does not move
     python3 scripts/check-patch-history.py --range <from>..<to>
 """
 import argparse
+import json
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -33,6 +35,14 @@ from pathlib import Path
 
 SOURCE = 'Patch-Source:'
 BASE = 'Patch-Base:'
+
+# The sentence fixture is generated, and its first line is a counter that moves every time a test
+# name is added. A patch cut before the last landing therefore removes a counter line the base has
+# never seen, which is a number moving rather than work being undone - the gate failed on exactly
+# that on 26 December for 0065. For this one file the unit is the sentence, not the line: a sentence
+# that disappears is still caught, and a regenerated counter is not.
+SENTENCE_FIXTURE = 'tests/fixtures/homz-sentence-levels.json'
+SENTENCE_LINE = re.compile(r'^\s*"([^"]+)":\s*"(?:routine|urgent|emergency)",?\s*$')
 
 
 def git(root, *args):
@@ -71,6 +81,16 @@ def file_at(root, commit, path):
     return git(root, 'show', '%s:%s' % (commit, path))
 
 
+def sentence_only(removed):
+    """Only the sentence keys a fixture diff removes; the generated counter is not a sentence."""
+    kept = Counter()
+    for line, count in removed.items():
+        match = SENTENCE_LINE.match(line)
+        if match:
+            kept[match.group(1)] += count
+    return kept
+
+
 def files_touched(root, commit):
     out = git(root, 'show', '--name-only', '--format=', commit) or ''
     return [line.strip() for line in out.splitlines() if line.strip()]
@@ -100,6 +120,10 @@ def check_commit(root, commit):
                                 'base cannot say whether that work was newer'
                                 % (commit[:8], sum(removed.values()), path, base))
                 continue
+            if path == SENTENCE_FIXTURE:
+                removed = sentence_only(removed)
+                if not removed:
+                    continue
             have = Counter(before.splitlines())
             newer = [line for line, count in removed.items() for _ in range(count) if not have[line]]
             if newer:
