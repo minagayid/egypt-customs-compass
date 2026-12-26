@@ -154,3 +154,14 @@ A failure there means a new sentence needs sanctioning, and sanctioning is a del
 
 then read the diff of the snapshot before committing it. The assertion itself is not weakened: the
 snapshot still refuses anything nobody has looked at.
+
+## The gates run before the push, not when somebody remembers
+
+`scripts/pre-push-gates.sh` runs the corpus snapshot check and eslint, and refuses the push if either
+fails. Install it once per clone, because git does not version hooks:
+
+    ln -sf ../../scripts/pre-push-gates.sh .git/hooks/pre-push
+
+It exists because on 26 December the corpus check was run on nine pushes and skipped on the tenth, the
+hurried one; the deploy failed at that assertion, the publish step never ran, and the fix sat on main
+unserved until a second build was spent. A rule that depends on remembering is not a gate.
