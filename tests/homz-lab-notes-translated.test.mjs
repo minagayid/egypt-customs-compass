@@ -15,7 +15,7 @@ const RENDER = readFileSync(new URL('../atlas-homz/homzdoctor/render.js', import
 
 // Mirrors the branches in interpretLabs(). The `report-marks-` family is handled separately
 // because the marker is a suffix the server appends rather than a fixed word.
-const TOKENS = ['under-18', 'unit-not-recognised', 'sex-range', 'converted', 'report-range', 'not-in-table'];
+const TOKENS = ['under-18', 'unit-not-recognised', 'sex-range', 'converted', 'report-range', 'not-in-table', 'unit-required', 'report-range-invalid', 'fasting-status-required'];
 const MARKERS = ['report-marks-high', 'report-marks-low'];
 
 test('every token the lab interpreter can emit is in the list this test checks', () => {
@@ -40,5 +40,5 @@ test('every lab note has a sentence in both languages, so no key can print itsel
 test('the clinician page prints a translated note, not the key', () => {
   // render.js looks the note up rather than printing it raw, which is what makes the test above
   // the thing that decides what a reader sees.
-  assert.match(RENDER, /'note\.' \+ \(r\.note \|\| ''\)\.split\('\+'\)\[0\]/);
+  assert.match(RENDER, /\(r\.note \|\| ''\)\.split\('\+'\)\.filter\(Boolean\)\.map\(key => .*t\('note\.' \+ key\)/);
 });

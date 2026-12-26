@@ -1,5 +1,6 @@
 const boundary='Public records for research navigation, not findings of novelty or patentability.';
 import { searchUspto } from './innovator-uspto.mjs';
+import { EPO_HEADER_MAX_BYTES, readEpoRootPrefix } from './innovator-epo-header.mjs';
 const sources=['Crossref','Europe PMC','EPO Publication Server','EPO Linked Open Data'];
 /* The second patent register. It answers only when the deployment holds a free USPTO key, and a
    source waiting on a key is its own state: not configured is not the same as found nothing. */
@@ -27,8 +28,9 @@ function paper(source,id,title,publicationDate,year,reportedDoi){
  return {...link,title:str(title),authors:[],venue:'',publicationDate,year:/^\d{4}$/.test(year??'')?Number(year):null,doi:reportedDoi??null,evidence:{source,url},sources:[link]};
 }
 export function epoHeader(xml,wanted,url){
- const root=xml.match(/<ep-patent-document\b([^<>]{1,2048})>/)?.[1];
- const attr=name=>root?.match(new RegExp('(?:^|\\s)'+name+'="([^"]+)"'))?.[1];
+ const root=readEpoRootPrefix(xml);
+ if(root.status!=='ready')throw Error('upstream_format');
+ const attr=name=>root.attrs[name];
  const raw=attr('date-publ')??'';
  const publication=/^\d{8}$/.test(raw)?day(raw.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')):null;
  const id=[attr('country'),attr('doc-number'),attr('kind')].join('');
@@ -38,14 +40,20 @@ export function epoHeader(xml,wanted,url){
 }
 async function epoPrefix(response){
  if(!response.body||!/^(?:application|text)\/xml(?:;|$)/i.test(response.headers.get('content-type')??''))throw Error('upstream_format');
- const reader=response.body.getReader(), decoder=new TextDecoder();let head='',size=0;
+ const reader=response.body.getReader(), decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});let head='',size=0;
  try{
-  while(size<8192){const {done,value}=await reader.read();if(done)break;
-   const chunk=value.subarray(0,8192-size);size+=chunk.length;head+=decoder.decode(chunk,{stream:true});
-   if(/<ep-patent-document\b[^<>]+>/.test(head))break;
+  while(size<EPO_HEADER_MAX_BYTES){
+   const {done,value}=await reader.read();
+   if(done){head+=decoder.decode();break;}
+   const chunk=value.subarray(0,EPO_HEADER_MAX_BYTES-size);size+=chunk.length;head+=decoder.decode(chunk,{stream:true});
+   const root=readEpoRootPrefix(head);
+   if(root.status==='ready')return head;
+   if(root.status==='invalid')throw Error('upstream_format');
+   // A tag-shaped string in an incomplete comment is not a complete root.
   }
+  if(readEpoRootPrefix(head).status==='ready')return head;
+  throw Error('upstream_format');
  }finally{reader.cancel().catch(()=>{});}
- return head;
 }
 async function jsonBounded(response){
  if(!response.body)throw Error('missing body');

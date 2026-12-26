@@ -87,12 +87,21 @@ test('notFound is only said when both registers answered and neither holds it', 
   const both404 = fetcherFor({});
   const miss = await searchPapers(validatePaperSearch({ query: DOI }), both404, { patents: { status: 'skipped' } });
   assert.equal(miss.notFound, true);
+  assert.equal(miss.lookupStatus, 'not_found');
   assert.equal(miss.registers, true, 'two 404s are two answers');
+  assert.equal(miss.registersAnswered, 2);
+  assert.equal(miss.registersIncomplete, false);
 
   const halfDown = fetcherFor({ 'https://api.datacite.org/dois/': { __fail: 503 } });
   const partial = await searchPapers(validatePaperSearch({ query: DOI }), halfDown, { patents: { status: 'skipped' } });
-  assert.equal(partial.notFound, true);
+  assert.equal(partial.rows.length, 0);
+  assert.equal(partial.notFound, false, 'a partial search cannot prove absence');
+  assert.equal(partial.lookupStatus, 'incomplete');
   assert.equal(partial.registers, false, 'one register never spoke, so the number was not fully searched');
+  assert.equal(partial.registersAnswered, 1);
+  assert.equal(partial.registersIncomplete, true);
+  assert.deepEqual(partial.registersIncompleteNames, ['DataCite']);
+  assert.deepEqual(partial.sources.map((s) => s.reason), ['not_found', 'upstream_error']);
 });
 
 test('a record outside the date range is shown, and says that it is outside', async () => {

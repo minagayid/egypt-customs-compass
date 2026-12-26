@@ -45,8 +45,8 @@ test('potassium in mEq/L is mmol/L', () => {
 });
 
 test('the conversions that already worked still work', () => {
-  assert.equal(one('Glucose', 5.5, 'mmol/L').value_usual, 99.1);
-  assert.equal(one('Creatinine', 88, 'µmol/L').value_usual, 1);
+  assert.ok(Math.abs(one('Glucose', 5.5, 'mmol/L').value_usual - 5.5 * 18.018) < 1e-9);
+  assert.ok(Math.abs(one('Creatinine', 88, 'µmol/L').value_usual - 88 / 88.4) < 1e-9);
   assert.equal(one('Hemoglobin', 140, 'g/L').value_usual, 14);
   assert.equal(one('ALT', 40, 'IU/L').flag, 'normal');
 });
@@ -57,24 +57,23 @@ test('a unit nobody recognises is still reported as unrecognised rather than gue
   assert.equal(odd.flag, 'unknown');
 });
 
-// The OCR path: a letter where a digit belongs used to blank the row. A repaired value is accepted
-// only when the engine was confident, and it carries the mark so a reader can see it was repaired.
+// OCR word folding remains available as a candidate, not proof of a measured value.
 import { gateRows, valueWords, foldDigits } from '../lib/homz/lab-ocr.mjs';
 
-test('a value with a letter in it is folded, and a repair must clear a higher bar', () => {
+test('OCR numbers require an exact, unique named source line and valid evidence box', () => {
   assert.equal(foldDigits('1O.2').text, '10.2');
-  const words = [{ text: '1O.2', confidence: 90, bbox: { x0: 0, y0: 0, x1: 10, y1: 10 } }];
-  assert.ok(valueWords(words)[0].folded);
-
-  const repairedRow = { name: 'Hemoglobin', value: 10.2, unit: 'g/dL', repaired: true };
-  const sure = gateRows([repairedRow], words, 75).rows[0];
-  assert.equal(sure.value, 10.2, 'a confident repair should keep the value');
-
-  const unsure = gateRows([repairedRow], [{ ...words[0], confidence: 80 }], 75).rows[0];
-  assert.equal(unsure.value, null, 'a repair at 80 must not pass the raised bar');
-  assert.equal(unsure.reason, 'low_confidence');
-
-  const clean = gateRows([{ name: 'Hemoglobin', value: 10.2, unit: 'g/dL' }],
-    [{ text: '10.2', confidence: 80, bbox: {} }], 75).rows[0];
-  assert.equal(clean.value, 10.2, 'a clean read at the same confidence is unaffected');
+  const bbox = { x0: 0, y0: 0, x1: 10, y1: 10 };
+  const word = (text, confidence = 90) => ({text, confidence, bbox, lineId: 0});
+  assert.ok(valueWords([word('1O.2')])[0].folded);
+  const repaired = { name: 'Hemoglobin', value: 10.2, unit: 'g/dL', repaired: true };
+  const line = [word('Hemoglobin'), word('1O.2'), word('g/dL')];
+  // Folding a confusing letter is not reading a digit. Even a confident repair is manual review.
+  for (const conf of [90,80]) {
+    assert.equal(gateRows([repaired], [line[0],word('1O.2',conf),line[2]],75).rows[0].value,null);
+  }
+  const row = { name: 'Hemoglobin', value: 10.2, unit: 'g/dL' };
+  assert.equal(gateRows([row],[word('10.2',99)],75).rows[0].value,null);
+  const clean = [word('Hemoglobin'),word('10.2',80),word('g/dL')];
+  assert.equal(gateRows([row],clean,75).rows[0].value,10.2);
+  assert.equal(gateRows([row],[clean[0],{...clean[1],bbox:{}},clean[2]],75).rows[0].value,null);
 });

@@ -64,6 +64,8 @@ export function normalizeDoi(value) {
   if (/%[0-9a-f]{2}/i.test(x)) {
     try { x = decodeURIComponent(x); } catch { /* leave it as it came */ }
   }
+  x = x.toLowerCase();
+  if (x.includes('\\') || x.split('/').some(segment => segment === '.' || segment === '..')) return '';
   return /^10\.\d{4,9}\/[!-~]+$/.test(x) && x.length <= 230 ? x : '';
 }
 
@@ -105,10 +107,10 @@ export function validatePaperSearch(body) {
    rather than hidden, because a number typed by hand is an explicit request for that
    record. One function, so the route and its tests cannot disagree about it. */
 export function doiLookupParams(body) {
-  const doi = normalizeDoi(body && typeof body === 'object' ? body.query : '');
-  if (!doi) return null;
-  const range = normalizeRange(body && body.from, body && body.to);
-  return { query: doi, doi, from: range.from, to: range.to, page: 1, perPage: 10, sort: 'rel', type: '', mode: 'all' };
+  const validated = validatePaperSearch(body);
+  if (!validated || !validated.doi) return null;
+  const { query, doi, from, to } = validated;
+  return { query, doi, from, to, page: 1, perPage: 10, sort: 'rel', type: '', mode: 'all' };
 }
 
 export function crossrefUrl({ query, from, to, page, perPage, sort, type }) {
@@ -545,19 +547,27 @@ async function crossrefDoi(doi, fetcher) {
   const url = `https://api.crossref.org/works/${doi.split('/').map(encodeURIComponent).join('/')}`;
   const data = await fetchJson(fetcher, url);
   const item = data?.message;
-  if (!item || !item.DOI) throw upstreamError('not_found');
+  if (data?.status !== 'ok' || !item || !normalizeDoi(item.DOI)) throw upstreamError('invalid_response');
+  if (normalizeDoi(item.DOI) !== doi) throw upstreamError('identity_mismatch');
+  if (!CROSSREF_TYPES.has(item.type)) throw upstreamError('unsupported_record');
   const row = crossrefRow(item);
-  if (!row) throw upstreamError('not_found');
+  if (!row) throw upstreamError('invalid_response');
   return { rows: [row], total: 1 };
 }
 
 async function dataCiteDoi(doi, fetcher) {
   const url = `https://api.datacite.org/dois/${doi.split('/').map(encodeURIComponent).join('/')}`;
   const data = await fetchJson(fetcher, url);
-  const item = data?.data?.attributes ? { ...data.data.attributes, doi: data.data.id || data.data.attributes.doi } : null;
-  if (!item) throw upstreamError('not_found');
-  const row = dataCiteRow(item);
-  if (!row) throw upstreamError('not_found');
+  const record = data?.data;
+  const attrs = record?.attributes;
+  const recordId = normalizeDoi(record?.id);
+  const stated = normalizeDoi(attrs?.doi || record?.id);
+  if (!attrs || !recordId || !stated) throw upstreamError('invalid_response');
+  if (recordId !== doi || stated !== doi) throw upstreamError('identity_mismatch');
+  if (!Object.hasOwn(DC_TYPES, attrs?.types?.resourceTypeGeneral)) throw upstreamError('unsupported_record');
+  // The shared converter expects the JSON:API record, not flattened attributes.
+  const row = dataCiteRow({ ...record, attributes: { ...attrs, doi: stated } }, { type: '' });
+  if (!row) throw upstreamError('invalid_response');
   return { rows: [row], total: 1 };
 }
 
@@ -889,6 +899,7 @@ export const TOTAL_SEARCH_MS = 15000;
    and each gets its own words. */
 export function patentsBlock(result) {
   const noKey = 'Patents are not searched on this page yet: the United States register needs an API key this deployment does not have, and every other register refuses automated search. The three links above open a public register with your query in it. Everything in this list is open publication data: Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar and Europe PMC.';
+  if (result?.status === 'skipped') return { status: 'skipped', reason: result.reason || 'doi_lookup', rows: [], note: 'Patent search was not requested for this exact paper DOI.' };
   if (!result) return { status: 'needs_key', reason: 'no_keyless_patent_topic_source', rows: [], note: noKey };
   if (result.status === 'ok') {
     const rows = Array.isArray(result.rows) ? result.rows : [];
@@ -924,54 +935,43 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
       runSource('crossref', 'Crossref', () => crossrefDoi(params.doi, fetcher)),
       runSource('datacite', 'DataCite', () => dataCiteDoi(params.doi, fetcher)),
     ]);
-    const seen = new Set();
-    const rows = [...cr.rows, ...dc.rows].filter((row) => {
-      if (!row || seen.has(row.id)) return false;
-      seen.add(row.id);
-      return true;
-    });
-    /* A register that answered "I do not hold this DOI" has answered. A miss is not a
-       failure: without this, two registers that both looked the number up and did not
-       find it are reported as having said nothing, and the page prints "did not
-       answer" over a number that was, in fact, searched for.
-       Both registers have to have answered, not one of them. The audit's case was
-       Crossref answering 404 while DataCite returned 503, and the answer said the number
-       was not in the registers when one of the two had never spoken. A partial search is
-       now its own state: `registers` is true only when every register that holds DOIs
-       answered, and `registersIncomplete` names how many did. */
+    const { rows, duplicates } = mergeRows(cr.rows, dc.rows);
+    // HTTP 404 alone is definitive absence. A wrong DOI, malformed metadata
+    // or unsupported record is not a registry miss.
     const registerStates = [cr.source, dc.source].map((x) => ({
       name: x.name || x.source,
       answered: x.status === 'ok' || x.reason === 'not_found',
     }));
     const answered = registerStates.every((x) => x.answered);
     const registersAnswered = registerStates.filter((x) => x.answered).length;
-    /* The date range a reader set is a filter, and a number typed by hand is an explicit
-       request for that record. The two were not reconciled: a DOI dated 2024 came back
-       under a cutoff of 2020 with nothing on the page saying why. The record is still
-       shown, because the person asked for it by its number, and it says so. */
-    /* Each register states the date at its own precision: Crossref often gives a year,
-       DataCite a year, arXiv a day. A year is compared as a year rather than being
-       stretched into a day it never claimed, which is the difference between "this record
-       is from 2024" and "this record is from 1 January 2024". */
-    const outsideRange = [];
-    if (params.from || params.to) {
+    const outsideRange = [], unverifiedRangeRows = [];
+    const lower = fullDateBound(params.from, 'start'), upper = fullDateBound(params.to, 'end');
+    if (lower || upper) {
       for (const row of rows) {
-        const raw = String(row?.date || '').slice(0, 10);
-        const precision = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? 'day' : /^\d{4}-\d{2}$/.test(raw) ? 'month' : /^\d{4}$/.test(raw) ? 'year' : '';
-        if (!precision) continue;
-        const slice = precision === 'day' ? 10 : precision === 'month' ? 7 : 4;
-        const from = String(params.from || '').slice(0, slice);
-        const to = String(params.to || '').slice(0, slice);
-        if ((from && raw.slice(0, slice) < from) || (to && raw.slice(0, slice) > to)) {
+        // The provenance of eligibility travels with the record into the dossier, not just the response.
+        row.rangeFrom = params.from || '';
+        row.rangeTo = params.to || '';
+        const interval = publishedInterval(row.date);
+        const precision = row.date?.length === 10 ? 'day' : row.date?.length === 7 ? 'month' : row.date?.length === 4 ? 'year' : '';
+        if (row.dateStatus === 'conflicting' || !interval) {
+          row.rangeStatus = 'unverified';
+        } else if ((lower && interval[1] < lower) || (upper && interval[0] > upper)) {
+          row.rangeStatus = 'outside';
           row.outsideRange = true;
-          outsideRange.push({ id: row.id, date: raw, precision });
+          outsideRange.push({ id: row.id, date: row.date, precision });
+        } else if ((!lower || interval[0] >= lower) && (!upper || interval[1] <= upper)) {
+          row.rangeStatus = 'within';
+        } else {
+          row.rangeStatus = 'unverified';
         }
+        if (row.rangeStatus === 'unverified') unverifiedRangeRows.push({ id:row.id, date: row.date || '', precision, dateStatus:row.dateStatus });
       }
     }
     return {
       query: params.query,
       doi: params.doi,
-      notFound: rows.length === 0,
+      notFound: rows.length === 0 && answered,
+      lookupStatus: rows.length ? 'found' : answered ? 'not_found' : 'incomplete',
       registers: answered,
       registersAsked: registerStates.length,
       registersAnswered,
@@ -979,12 +979,13 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
       registersIncompleteNames: registerStates.filter((x) => !x.answered).map((x) => x.name),
       outsideRange: outsideRange.length > 0,
       outsideRangeRows: outsideRange,
+      unverifiedRangeRows,
       from: params.from,
       to: params.to,
       page: 1,
       perPage: params.perPage,
       rows,
-      duplicates: 0,
+      duplicates,
       futureDropped: 0,
       dateDropped: 0,
       noDateDropped: 0,
@@ -994,7 +995,7 @@ export async function searchPapers(params, fetcher = fetch, options = {}) {
       relevanceDropped: 0,
       hasMore: false,
       sources: [cr.source, dc.source],
-      patents: patentsBlock(options.patents),
+      patents: patentsBlock({status:'skipped',reason:'doi_lookup'}),
     };
   }
   const totalMs = Number.isFinite(options.totalBudgetMs) && options.totalBudgetMs > 0

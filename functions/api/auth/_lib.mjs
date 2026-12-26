@@ -1072,11 +1072,13 @@ export async function redeemAccountReset(env, { token, password, now = Date.now(
    * cannot be allowed to become the answer: a person told their reset failed will ask for another
    * link for an account they have already recovered. The audit line is a record of the change, not
    * the change, and its failure is swallowed the same way the owner scripts swallow a mirror. */
+  let auditRecorded = false;
   try {
     await kv.put(`audit:${new Date(now).toISOString()}:reset.redeem:${hash.slice(0, 12)}`, JSON.stringify({
       action: 'account.reset.redeem', email: user.email, at: new Date(now).toISOString(),
       sessions_revoked: true, tokens_cancelled: tokensCancelled,
     }), { expirationTtl: 400 * 86400 });
+    auditRecorded = true;
   } catch { /* the reset already happened; the record is best-effort */ }
-  return { ok: true, code: 'reset', email: user.email, tokensCancelled };
+  return { ok: true, code: 'reset', email: user.email, tokensCancelled, audit_recorded: auditRecorded };
 }

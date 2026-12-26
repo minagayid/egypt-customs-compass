@@ -35,8 +35,10 @@ export const onRequestPost = async ({ request, env }) => {
        a DOI lookup, and saying so is the honest block rather than an empty one. */
     /* The range the reader set travels with the number. It used to be dropped here, so a
        record dated after the cutoff came back unmarked. */
+    const exact = doiLookupParams(read.body);
+    if (!exact) return response({error:'invalid_doi_request'},400);
     const answer = await searchPapers(
-      doiLookupParams(read.body),
+      exact,
       fetch, { patents: { status: 'skipped', rows: [], reason: 'doi_lookup' } });
     return response(answer);
   }

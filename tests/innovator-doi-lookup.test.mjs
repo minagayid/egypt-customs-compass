@@ -70,6 +70,9 @@ test('a DOI nobody holds says so, instead of blaming the registers', async () =>
      and "the sources did not answer" on registers false, and the two sentences are not
      interchangeable. */
   assert.equal(got.registers, true);
+  assert.equal(got.lookupStatus, 'not_found');
+  assert.equal(got.registersIncomplete, false);
+  assert.equal(got.registersAnswered, 2);
   assert.deepEqual(got.sources.map((s) => s.reason), ['not_found', 'not_found']);
 });
 
@@ -77,8 +80,15 @@ test('a DOI lookup where no register answered is not reported as a miss', async 
   const fetcher = async () => { const err = new Error('slow'); err.name = 'TimeoutError'; throw err; };
   const params = validatePaperSearch({ query: '10.9999/does-not-exist' });
   const got = await searchPapers(params, fetcher, { patents: { status: 'skipped' } });
-  assert.equal(got.notFound, true);
+  assert.equal(got.rows.length, 0);
+  assert.equal(got.notFound, false, 'no answer is not a definitive registry miss');
+  assert.equal(got.lookupStatus, 'incomplete');
   assert.equal(got.registers, false, 'nothing answered, so the page must not say no register holds it');
+  assert.equal(got.registersAsked, 2);
+  assert.equal(got.registersAnswered, 0);
+  assert.equal(got.registersIncomplete, true);
+  assert.deepEqual(got.registersIncompleteNames, ['Crossref', 'DataCite']);
+  assert.deepEqual(got.sources.map((s) => s.reason), ['timeout', 'timeout']);
 });
 
 test('a DOI printed with an escaped slash is read back as a DOI', () => {

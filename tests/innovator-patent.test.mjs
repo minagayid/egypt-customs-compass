@@ -51,7 +51,7 @@ test('a number without a kind is tried in the three usual kinds and stops at the
 test('a number the register does not answer is a reason, never an empty record', async () => {
   const missing = await lookupPublication('9999999A1', async () => ({ok: false, status: 500, text: async () => ''}));
   assert.equal(missing.ok, false);
-  assert.equal(missing.reason, 'no_document');
+  assert.equal(missing.reason, 'unreachable');
   assert.equal(missing.record, undefined);
   const throttled = await lookupPublication('4369598A1', async () => ({ok: false, status: 429, text: async () => ''}));
   assert.equal(throttled.reason, 'rate_limited');

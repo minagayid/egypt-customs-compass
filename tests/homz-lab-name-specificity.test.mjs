@@ -57,12 +57,14 @@ test('a value with no unit refuses the comparison instead of borrowing the row\'
 
 test('a report that prints its own interval still governs, unit or no unit', () => {
   const row = interpretLabs([{ name: 'Hemoglobin', value: 13, unit: '', refLow: 12, refHigh: 16 }], { age: '18-64', sex: 'f' }).rows[0];
-  // The report's own interval is the report's answer; it is shown, and the missing unit is still
-  // said out loud rather than quietly ignored.
-  assert.equal(row.low, 12);
-  assert.equal(row.high, 16);
+  // The original interval is shown, but cannot be compared or labelled as a canonical interval.
+  assert.deepEqual(row.report_interval, {low:12,high:16,unit:''});
+  assert.equal(row.low, null);
+  assert.equal(row.high, null);
+  assert.equal(row.value_usual, null);
+  assert.equal(row.given_unit, '');
   assert.equal(row.flag, 'unknown');
-  assert.equal(row.note, 'unit-required+report-range');
+  assert.equal(row.note, 'unit-required');
 });
 
 test('the three unit states of one row are three answers, and only one of them is a comparison', () => {
