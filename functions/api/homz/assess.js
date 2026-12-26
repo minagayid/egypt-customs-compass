@@ -31,6 +31,27 @@ import { askJson, failureBody, modelReady, ModelError } from './model.mjs';
 // somebody can set.
 
 const LEVELS = ['emergency', 'urgent', 'routine'];
+
+/* The model is asked for routine|urgent|emergency and sometimes answers in the language of the
+   case instead: «روتيني», «عاجل», «طارئ». That killed the whole reading - shapeInitial returned
+   null, the route reported bad_json, and the visitor got "the reading did not finish" for an
+   answer that was complete except for the word. Mapping the model's own word onto the level it
+   names is not inventing a level; anything that is not one of these stays unknown and the reading
+   is refused as before. */
+const LEVEL_WORDS = {
+  routine: ['routine', 'normal', 'low', 'روتيني', 'روتينيه', 'عادي', 'عادية', 'مفيش نمط إنذار'],
+  urgent: ['urgent', 'needs care today', 'عاجل', 'عاجلة', 'محتاج رعاية النهاردة', 'محتاجة رعاية النهاردة'],
+  emergency: ['emergency', 'طارئ', 'طارئة'],
+};
+function normaliseLevel(value) {
+  const raw = String(value == null ? '' : value).trim().toLowerCase();
+  if (!raw) return null;
+  if (LEVELS.includes(raw)) return raw;
+  for (const [level, words] of Object.entries(LEVEL_WORDS)) {
+    if (words.some((word) => raw === word || raw.startsWith(word))) return level;
+  }
+  return null;
+}
 const KIND = ['imaging', 'lab', 'exam'];
 const RANK = { routine: 0, urgent: 1, emergency: 2 };
 
@@ -197,7 +218,7 @@ Shape:
 
 export function shapeInitial(data) {
   if (!data || typeof data !== 'object') return null;
-  const severity = LEVELS.includes(data.severity_class) ? data.severity_class : null;
+  const severity = normaliseLevel(data.severity_class);
   const differential = (Array.isArray(data.differential) ? data.differential : [])
     .map((row) => ({
       condition: clean(row && row.condition, 120),
@@ -476,7 +497,7 @@ export async function run(env, messages) {
 export async function retryEcho(env, messages) {
   const stricter = messages.concat([{
     role: 'user',
-    content: 'Answer again, and start the JSON object with "echo": the patient\'s complaint said back in their own words, in their language, using only the words they used. Nothing before it.',
+    content: 'Answer again, and start the JSON object with "echo": copy the patient\'s own sentence into it word for word, in the language they wrote it in, changing nothing, adding nothing, describing nothing. It is a quotation, not a summary. Nothing before it.',
   }]);
   try {
     return await run(env, stricter);
@@ -635,9 +656,13 @@ export async function onRequestPost({ request, env }) {
       const words = record.intake && (record.intake.story || record.intake.main);
       let shapedEchoed = shaped;
       let echo = echoMatches(shaped.echo, words);
-      if (echo.reason === 'empty_echo') {
-        // Nothing was repeated, so nothing has been shown to be wrong yet. One more ask, and only
-        // for absence.
+      /* One retry, for either failure of the echo: nothing repeated, or a paraphrase.
+         A paraphrase is a phrasing accident, not a misread - the guard is right to refuse a
+         reading about something else and wrong to refuse a correct one because the model chose to
+         describe the complaint instead of quoting it. The retry sharpens the instruction to copy
+         the person's words exactly, and one retry is all it gets: if the second echo still does not
+         match, the reading is refused as before. Nothing about the comparison is loosened. */
+      if (!echo.ok) {
         const again = await retryEcho(env, [
           { role: 'system', content: SYSTEM + '\n\n' + languageRule(words) },
           { role: 'user', content: 'The case:\n' + casePrompt(record) },
@@ -647,6 +672,11 @@ export async function onRequestPost({ request, env }) {
           shapedEchoed = reshaped;
           echo = echoMatches(reshaped.echo, words);
         }
+      }
+      if (!echo.ok) {
+        console.warn('[homz/case] echo refused', JSON.stringify({
+          reason: echo.reason, echo: String(shapedEchoed.echo || '').slice(0, 200), not_said: (echo.missing || []).slice(0, 8),
+        }));
       }
       if (!echo.ok) {
         const assessment = echoRefusal(record, shapedEchoed, screened, echo, { provider, model });

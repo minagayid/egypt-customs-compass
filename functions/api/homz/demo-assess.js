@@ -222,7 +222,10 @@ export async function onRequestPost({ request, env }) {
     // same order: the echo is checked before anything built on it is shown.
     let shapedEchoed = shaped;
     let echoed = echoMatches(shaped.echo, intake.story || intake.main);
-    if (echoed.reason === 'empty_echo') {
+    /* One retry for either failure: nothing repeated, or a paraphrase. Same reason as the clinic
+       path - the guard is right to refuse a misread and wrong to refuse a correct reading over the
+       model's phrasing - and the same limit: one retry, then refuse. */
+    if (!echoed.ok) {
       /* Nothing was repeated, so nothing has been shown to be wrong yet: one more ask, and only
          for absence. The clinic path has done this since the echo was introduced; the
          demonstration did not, so a model that dropped the field refused the demo outright. */
@@ -256,9 +259,12 @@ export async function onRequestPost({ request, env }) {
         refused: 'echo_mismatch',
       });
     }
-    const floor = floorLevel(screened, shaped.severity_class);
+    /* The retried answer, not the first one: when the first echo paraphrased and the second quoted
+       the person's words, the reading shown has to be the one that passed the guard. Using `shaped`
+       here showed the paraphrase that had just been rejected. */
+    const floor = floorLevel(screened, shapedEchoed.severity_class);
     const assessment = {
-      ...shaped,
+      ...shapedEchoed,
       severity_class: floor,
       effective_level: floor,
       model_said: floor !== shaped.severity_class ? shaped.severity_class : null,

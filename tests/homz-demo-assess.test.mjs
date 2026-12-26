@@ -134,6 +134,47 @@ test('an Arabic reading that repeats the words is shown', async () => {
   } finally { restore(); }
 });
 
+/* Two failures seen on the served page on 26 December, both in Arabic and both non-deterministic:
+   the model sometimes writes the level in Arabic («روتيني») and shapeInitial returned null, so the
+   whole reading died as bad_json; and it sometimes paraphrases the complaint instead of quoting it,
+   which the guard refused. Neither is a misread. */
+test('a level written in Arabic is read as the level it names, not as a broken answer', async () => {
+  const { shapeInitial } = await import('../functions/api/homz/assess.js');
+  for (const [word, level] of [['روتيني', 'routine'], ['عاجل', 'urgent'], ['طارئ', 'emergency'], ['routine', 'routine'], ['URGENT', 'urgent']]) {
+    const shaped = shapeInitial({ echo: 'x', severity_class: word, summary: 's', differential: [], tests: [] });
+    assert.equal(shaped && shaped.severity_class, level, word);
+  }
+  /* A word that names no level is still refused, not guessed at. */
+  assert.equal(shapeInitial({ echo: 'x', severity_class: 'متوسط', summary: 's', differential: [], tests: [] }), null);
+});
+
+test('a paraphrased echo gets one retry, and the quoted second answer is shown', async () => {
+  const { env } = envWith();
+  const calls = [];
+  const paraphrased = JSON.stringify({
+    echo: 'ألم في الزور مع حرارة', severity_class: 'روتيني', summary: 's',
+    differential: [{ condition: 'التهاب الحلق', why: 'ألم', dangerous: false }], tests: [],
+  });
+  const quoted = JSON.stringify({
+    echo: 'زوري بيوجعني وسخونية بقالي يومين', severity_class: 'روتيني', summary: 's',
+    differential: [{ condition: 'التهاب الحلق', why: 'ألم', dangerous: false }], tests: [],
+  });
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), body: init && init.body ? JSON.parse(init.body) : null });
+    const content = calls.length === 1 ? paraphrased : quoted;
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ choices: [{ message: { content } }] }) };
+  };
+  try {
+    const body = await (await onRequestPost({ request: request({ fixtureId: 'throat-ar', lang: 'ar' }), env })).json();
+    assert.equal(calls.length, 2, 'the paraphrase was not retried');
+    assert.equal(body.refused, undefined, JSON.stringify(body).slice(0, 300));
+    assert.equal(body.assessment.echo, 'زوري بيوجعني وسخونية بقالي يومين');
+    /* The retry asks for a quotation, not a description. */
+    assert.match(JSON.stringify(calls[1].body), /copy the patient|quotation/i);
+  } finally { globalThis.fetch = original; }
+});
+
 test('a reading that repeats the words is shown with its differential', async () => {
   const { env } = envWith();
   const calls = [];
