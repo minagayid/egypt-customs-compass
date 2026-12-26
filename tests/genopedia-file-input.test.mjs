@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
-import { parseFasta, parseVcf, parseRaw, readSequenceFile, readFileBytes, wireFileInput, fileCopy } from '../lib/genopedia/file-input.mjs';
+import { countPhrase, parseFasta, parseVcf, parseRaw, readSequenceFile, readFileBytes, wireFileInput, fileCopy } from '../lib/genopedia/file-input.mjs';
 
 const sha = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 const REVISION = process.env.GENOPEDIA_REVISION || 'working-tree';
@@ -197,7 +197,7 @@ test('every message exists in all eight languages', () => {
   const keys = ['pick','local','notAFile','notFasta','fastaEmpty','fastaBad','fastaHeader','fastaRecords','fastaBounded','vcfNoHeader','vcfEmpty','vcfBad','vcfBadHeader','vcfPreamble','vcfBadChrom','vcfBadPos','vcfBadRef','vcfBadAlt','vcfBounded','vcfReport','vcfLimit','fastaLoaded','unknownType','gzipUnsupported','gzipBad','tooLarge','saved'];
   for (const lang of ['en','ar','fr','es','de','ru','hi','zh-hans']) {
     for (const key of keys) {
-      const text = fileCopy(lang, key, { n: 1, k: 1, c: 1, loci: 1, alleles: 1, lines: 1, snv: 1, indel: 1, other: 1, name: 'x', line: 1 });
+      const text = fileCopy(lang, key, { n: 1, k: 1, lines: 1, snv: 1, indel: 1, other: 1, name: 'x', line: 1, alleles: countPhrase(lang,'allele',1), positions: countPhrase(lang,'position',1), chromosomes: countPhrase(lang,'chromosome',1) });
       assert.ok(text && !/\{[a-z]+\}/.test(text), `${lang}.${key} is missing or left a placeholder: ${text}`);
     }
   }
@@ -243,4 +243,43 @@ test('the line reaches the sentence in every language', () => {
     assert.ok(!bad.includes('{line}'), `${lang} fastaBad left the placeholder`);
     assert.ok(!header.includes('{line}'), `${lang} fastaHeader left the placeholder`);
   }
+});
+
+/* "2 alternate alleles at 1 positions on 1 chromosome(s)" - two defects in one
+   clause: a plural that cannot agree with one, and a hedge where the page does
+   know the number. Arabic and Russian need more than two forms, which is how the
+   English slipped through. */
+test('a count agrees with its noun, in every language', () => {
+  assert.equal(countPhrase('en', 'position', 1), '1 position');
+  assert.equal(countPhrase('en', 'position', 2), '2 positions');
+  assert.equal(countPhrase('en', 'chromosome', 1), '1 chromosome');
+  assert.equal(countPhrase('en', 'chromosome', 2), '2 chromosomes');
+  assert.equal(countPhrase('en', 'allele', 1), '1 alternate allele');
+  assert.equal(countPhrase('en', 'allele', 2), '2 alternate alleles');
+  /* Arabic: one, two, few and many are four different words. */
+  assert.equal(countPhrase('ar', 'position', 1), 'موضع واحد');
+  assert.equal(countPhrase('ar', 'position', 2), 'موضعان');
+  assert.match(countPhrase('ar', 'position', 3), /مواضع/);
+  assert.match(countPhrase('ar', 'position', 11), /موضعًا/);
+  /* Russian: one, few, many. */
+  assert.match(countPhrase('ru', 'chromosome', 1), /хромосома$/);
+  assert.match(countPhrase('ru', 'chromosome', 3), /хромосомы$/);
+  assert.match(countPhrase('ru', 'chromosome', 11), /хромосом$/);
+  /* Every language says something, and none of them prints a placeholder or a hedge. */
+  for (const lang of ['en', 'ar', 'fr', 'es', 'de', 'ru', 'hi', 'zh-hans']) {
+    for (const kind of ['allele', 'position', 'chromosome']) {
+      for (const n of [1, 2, 3, 11]) {
+        const phrase = countPhrase(lang, kind, n);
+        assert.ok(phrase && phrase.length > 1, `${lang} ${kind} ${n} is empty`);
+        assert.ok(!phrase.includes('{n}'), `${lang} ${kind} ${n} left a placeholder`);
+        assert.ok(!phrase.includes('(s)'), `${lang} ${kind} ${n} hedges the number`);
+      }
+    }
+  }
+  /* And the sentence built from them does not say "1 positions". */
+  const sentence = fileCopy('en', 'vcfReport', {
+    alleles: countPhrase('en', 'allele', 2), positions: countPhrase('en', 'position', 1),
+    chromosomes: countPhrase('en', 'chromosome', 1), snv: 2, indel: 0, other: 0
+  });
+  assert.match(sentence, /^2 alternate alleles at 1 position on 1 chromosome:/);
 });
