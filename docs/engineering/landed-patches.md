@@ -31,6 +31,8 @@ wrong fact.
 
 | landed commit | lane | source head | patch | subject |
 | --- | --- | --- | --- | --- |
+| b224a3c | genopedia-vcf-survives | 9fc1e334aabd | genopedia-vcf-refusal-survives-on-9fc1e334-...-9567b40a.patch | The VCF refusal is a place, not a moment, so pressing Analyse cannot erase it |
+| e2c3599 | atlas-copy-four-tools | b654b607b9ab | atlas-copy-four-tools.patch | The other four tool pages are checked for missing copy, and the measurement is modest |
 | bcaadaa | account-held-card | 2a6fb96c7147 | atlas-account-held-card.patch | The reset card and the Google button wait for the session answer instead of guessing |
 | 5a735f4 | genopedia-plural | 09353324c0fb | genopedia-vcf-counts-agree-on-09353324-...-469d7339.patch | A count of one position is not "1 positions", in any of the eight languages |
 | f9e064f | genopedia-vcf-refusal | ab9ef1f26054 | genopedia-vcf-refusal-on-ab9ef1f-...-99f28d10.patch | A VCF is read and counted, not analysed, and the page says so in eight languages |
