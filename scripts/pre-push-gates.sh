@@ -13,16 +13,20 @@
 # or, in a linked worktree:
 #     ln -sf "$(git rev-parse --show-toplevel)/scripts/pre-push-gates.sh" "$(git rev-parse --git-common-dir)/hooks/pre-push"
 #
-# It runs the two checks that have actually caught something: the corpus snapshot and eslint. The
-# bundle gates need a build, which is what the CI job is for.
+# It runs the whole test suite and eslint. The whole suite, not a selection: on 26 December a hand-
+# picked list of three test files went out with a red catalogue check that lived in a file whose name
+# says nothing about the page it guards. A selection is a gate that measures the picker's imagination.
+# The bundle gates need a build, which is what the CI job is for.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 log="${TMPDIR:-/tmp}/prepush-gates.log"
 
-echo "pre-push: corpus snapshot"
-if ! node --test tests/homz-sentence-corpus.test.mjs >"$log" 2>&1; then
-  echo "pre-push: corpus check FAILED - a sentence in the suite has no level in the snapshot."
-  echo "pre-push: read the diff and sanction it with HOMZ_CORPUS_UPDATE=1, or fix the sentence."
+echo "pre-push: the whole test suite (a few minutes; this is the gate, not a formality)"
+if ! node --test >"$log" 2>&1; then
+  echo "pre-push: the suite is RED - push refused."
+  grep -E '^not ok' "$log" | head -20
+  echo "pre-push: if the failure is the corpus snapshot, a sentence has no level: read the diff and"
+  echo "pre-push: sanction it with HOMZ_CORPUS_UPDATE=1, or fix the sentence."
   echo "pre-push: log at $log"
   exit 1
 fi
