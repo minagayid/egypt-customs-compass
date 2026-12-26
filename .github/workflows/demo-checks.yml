@@ -237,6 +237,10 @@ jobs:
     # lane's patch made and this commit holds back. If the gate ever goes red after that, fix the
     # finding or record it in tests/gate/baseline.json with a written reason; do not drop it here.
     #
+    # Held means: the gate goes blocking on the first push that produces a green gate job, and that
+    # push happens when the deployment stand-down is lifted, not before. docs/engineering/
+    # gate-blocking-state-2026-12-26.md carries the sequence and the revert.
+    #
     # The patch guard blocks a deploy: a commit that quietly undid newer work must not ship.
     needs: [test, patch-guard]
     runs-on: ubuntu-latest
