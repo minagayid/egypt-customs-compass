@@ -119,3 +119,33 @@ test('the build normalisation and the runtime normalisation agree', () => {
   assert.equal(normAr('إسهال'), 'اسهال');
   assert.ok(payload.curated[normAr('سخونية')] === normAr('حمى'));
 });
+
+test('a fever reported while the weather is hot is still a fever', () => {
+  // The ambient guard above suppresses the curated «حرارة» when a room is named near it, and the
+  // first version of it suppressed a real fever too: «الجو حر وعندي حرارة» gave no card, while
+  // «الدنيا حر النهاردة وعندي حرارة» gave one. The same complaint read differently depending on
+  // word order, which is the worst version of a guard - nobody can learn the rule. Whose heat it is
+  // now decides: a possession marker before the word keeps the fever even when a room is named in
+  // the window, unless the room is named between the marker and the heat.
+  const fever = [
+    'الجو حر وعندي حرارة',
+    'الجو حر وعندي حرارة من امبارح',
+    'عندي حرارة والجو حر برضه',
+    // Possession first, ambient after: the order a person actually writes in.
+    'عندي حرارة في اوضتي والجو حر',
+    'الدنيا حر النهاردة وعندي حرارة',
+    'حرارة الجو عالية وعندي سخونية',
+  ];
+  for (const text of fever) {
+    assert.ok(hits(text).includes('حمى'), 'a fever was suppressed: ' + text + ' -> ' + JSON.stringify(hits(text)));
+  }
+  // The two the guard exists for still give nothing, so the fix did not undo it.
+  for (const text of ['اوضتي فيها حرارة عالية والجو حر', 'حرارة الجو عالية النهاردة']) {
+    assert.deepEqual(hits(text), [], 'a hot room became a fever again: ' + text);
+  }
+  // And the plain cases are unchanged.
+  assert.ok(hits('عندي حرارة من امبارح').includes('حمى'));
+  assert.deepEqual(hits('مش عندي حرارة'), []);
+  assert.ok(!hits('نمت غلط وصحيت برقبتي بتوجعني').includes('حمى'));
+  assert.ok(hits('عندي التهاب في الزور').includes('التهاب البلعوم'));
+});

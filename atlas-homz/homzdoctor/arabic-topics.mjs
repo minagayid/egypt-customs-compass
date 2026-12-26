@@ -60,6 +60,16 @@ const isAmbient = (word) => {
   return AMBIENT_STEMS.some((stem) => w.startsWith(stem));
 };
 const AMBIENT_WORDS = new Set(['حراره']);
+/* Whose heat it is. A room named nearby makes the heat the room's, unless the person says the heat
+ * is theirs: «الجو حر وعندي حرارة» is a fever reported while complaining about the weather, and the first
+ * version of the ambient guard suppressed it - the same complaint read differently depending on
+ * word order. A possession marker before the word, with no room named between the two, keeps the
+ * fever. */
+const isPossessive = (word) => {
+  let w = word;
+  if (w.length > 2 && (w[0] === 'و' || w[0] === 'ف')) w = w.slice(1);
+  return w.startsWith('عند') || w.startsWith('جسم') || w.startsWith('فين') || w.startsWith('حاس');
+};
 function splitToken(word, index) {
   const known = (w) => index.keys.has(w) || Boolean(index.curated[w]) || index.strong.has(w);
   const out = [];
@@ -129,8 +139,20 @@ export function matchArabicTopics(payload, text, options = {}) {
       }
       return false;
     };
+    /* A possession marker within two tokens before the heat, with no room named between them,
+     * makes it the person's heat: «عندي حرارة في اوضتي والجو حر» is a fever in a hot room, and the room
+     * comes after the heat, not instead of it. */
+    const possessedNear = (i) => {
+      for (let d = 1; d <= 2; d += 1) {
+        const token = stream[i - d];
+        if (!token) return false;
+        if (isAmbient(token.word)) return false;
+        if (isPossessive(token.word)) return true;
+      }
+      return false;
+    };
     const curatedAt = stream.map((t, i) => Boolean(index.curated[t.word])
-      && !(AMBIENT_WORDS.has(t.word) && ambientNear(i)));
+      && !(AMBIENT_WORDS.has(t.word) && !possessedNear(i) && ambientNear(i)));
     const tokens = stream.map((t, i) => (curatedAt[i] ? index.curated[t.word] : t.word));
     for (let len = Math.min(index.maxWindow, tokens.length); len >= 1; len -= 1) {
       for (let start = 0; start + len <= tokens.length; start += 1) {
