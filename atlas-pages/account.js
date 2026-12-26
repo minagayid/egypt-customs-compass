@@ -232,7 +232,17 @@
       }
       pendingLinkOffer = null;
       rejected = result.status === 401;
-      say(result.data.error === 'no_accounts' ? S.no_accounts : (result.data.message || S.err_generic));
+      /* A refusal names the cause; this names the way out. There is no public forgot-password form
+       * on purpose - the owner issues one link, once - so the next step says who to ask and what
+       * they will send, in the reader's language. The string lives in the account page's copy
+       * table (scripts/account_pages.py) and the literal here is the fallback for a page built
+       * before that table carried it. */
+      var recovery = S.in_recovery || (cfg.lang === 'ar'
+        ? 'لو كلمة السر مش هي اللي في دماغك، صاحب الموقع يقدر يعمل لك رابط استرجاع لمرة واحدة للإيميل ده: اطلبه منه، وبعد كده حدّد كلمة سر جديدة هنا.'
+        : 'If the password is not what you think, the site owner can issue a one-time recovery link for this address: ask for it, then set a new password here.');
+      say(result.data.error === 'no_accounts'
+        ? S.no_accounts
+        : (result.data.message || S.err_generic) + ' ' + recovery);
     } catch (e) {
       // A service failure says nothing was lost, so nothing is: the field keeps what was typed.
       say(S.unavailable || S.err_generic);
