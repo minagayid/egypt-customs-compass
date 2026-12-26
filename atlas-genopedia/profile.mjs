@@ -958,6 +958,9 @@ function render(focus){
     el('div',{class:'search-row'},input,el('button',{type:'submit'},val('submit'))),
     el('label',{for:'include-unreviewed',class:'scope-switch'},include,val('includeUnreviewed')),
     note(val('scopeHelp')),
+    /* The limit is declared before anyone waits on it: a page that only names its
+       timeout when it fires leaves the reader guessing whether it is still working. */
+    note(val('requestLimit')),
     lang==='ar'?note(val('arabicHint')):null);
   form.onsubmit=e=>{e.preventDefault();void search(input.value);};
   const status=el('div',{class:'lookup-status',role:'status'});

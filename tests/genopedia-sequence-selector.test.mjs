@@ -132,3 +132,15 @@ test('the VCF refusal survives the Analyse button', () => {
   assert.match(page, /refuse\(seq\.vcf\?'vcf':'empty'\)/, 'an empty box beside a loaded VCF still says "paste a sequence first"');
   assert.match(page, /seq\.vcf=null;/, 'a loaded VCF is never cleared when a new file arrives');
 });
+
+/* The page declared its 20-second limit only when a request ran out of time, so a
+   reader watching a spinner had no way to know whether it was still working. */
+test('the request limit is declared before anyone waits on it', () => {
+  const page = readFileSync(new URL('../atlas-genopedia/profile.mjs', import.meta.url), 'utf8');
+  assert.match(page, /note\(val\('requestLimit'\)\)/, 'the search form does not state its limit');
+  for (const locale of LOCALES) {
+    const text = copy[locale].requestLimit;
+    assert.equal(typeof text, 'string', `${locale} has no request-limit sentence`);
+    assert.match(text, /20/, `${locale} does not name the limit`);
+  }
+});
