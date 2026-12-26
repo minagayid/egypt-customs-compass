@@ -167,6 +167,7 @@ export async function onRequestPost({ request, env }) {
     const screened = triage.level || 'routine';
     let reading;
     try {
+      let rawAnswer = null;
       const { data, provider, model, repaired } = await run(providerEnv, [
         { role: 'system', content: SYSTEM + '\n\n' + (body.lang === 'ar' ? languageRule('عربي') : languageRule('English')) },
         { role: 'user', content: 'The case:\n' + casePrompt(record) },
@@ -178,7 +179,7 @@ export async function onRequestPost({ request, env }) {
          the level are the shape of the answer, not the case, so they can be named. */
       if (!shaped) {
         const keys = data && typeof data === 'object' ? Object.keys(data).slice(0, 12).join(',') : typeof data;
-        throw new ModelError('bad_json', 'the answer did not carry the fields asked for: keys ' + keys + ', severity_class ' + String(JSON.stringify(data && data.severity_class)).slice(0, 40), provider);
+        throw new ModelError('bad_json', 'the answer did not carry the fields asked for: keys ' + keys + ', severity_class ' + String(JSON.stringify(data && data.severity_class)).slice(0, 40) + ', provider ' + String(provider) + ', model ' + String(model), provider);
       }
       reading = { shaped, provider, model, repaired: Boolean(repaired) };
     } catch (error) {
