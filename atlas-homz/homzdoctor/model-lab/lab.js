@@ -5,9 +5,21 @@ const select=document.getElementById('fixture'), button=document.getElementById(
 // The heading is two elements: the English on its own line and the Arabic on its own line under
 // it, right to left. One string carrying both wraps inside a left-to-right heading and drops the
 // end of the Arabic phrase onto the next line, where an Arabic reader meets the tail first.
-const TITLE_MODEL={en:'2 · Model output (research only)',ar:''}, TITLE_FIXED={en:'2 · Fixed screen answer, no model',ar:'إجابة الفحص الثابت، من غير موديل'};
+const TITLE_MODEL={en:'2 · Model output (research only)',ar:'مخرجات النموذج (بحث فقط)'}, TITLE_FIXED={en:'2 · Fixed screen answer, no model',ar:'إجابة الفحص الثابت، من غير موديل'};
 const titleEn=document.getElementById('result-title-en'), titleAr=document.getElementById('result-title-ar');
-function setTitle(title){titleEn.textContent=title.en;titleAr.textContent=title.ar;}
+function setTitle(title){
+  // The heading is two spans in the English page. The other language pages carry a single
+  // static heading of their own, so there is nothing to set there and nothing to throw:
+  // an unguarded write here stopped the whole page at boot in seven languages.
+  if(!titleEn||!titleAr) return;
+  // Only the English and Arabic pages carry the two-language heading this writes. The other
+  // six keep their own static heading, so their ids exist for parity but their text is theirs.
+  const pageLang=document.documentElement.lang;
+  // The English page shows both lines; the Arabic page shows its own and leaves the English
+  // span empty, because an Arabic reader meeting an English heading first is the wrong way
+  // round. The other six keep their own static heading.
+  if(pageLang==='en'){titleEn.textContent=title.en;titleAr.textContent=title.ar;return;}
+  if(pageLang==='ar'){titleEn.textContent='';titleAr.textContent=title.ar||title.en;return;}}
 // The result box holds a pre for a model reading and two pre blocks, one per direction, for the
 // fixed-screen answer: Arabic punctuation sits at the wrong end of a line when it is run through a
 // left-to-right paragraph.
