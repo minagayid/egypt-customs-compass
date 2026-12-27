@@ -33,7 +33,10 @@ test('the intake page reaches the cards instead of looking for a field it does n
   assert.match(INTAKE, /getElementById\('hd-one'\)/, 'the intake page no longer reads its own field');
   assert.match(INTAKE, /import\('\/homzdoctor\/topic-cards\.mjs'\)/, 'the intake page does not load the cards module');
   assert.match(INTAKE, /setTimeout\(drawCards, 450\)/, 'the debounce is missing or changed');
-  assert.match(INTAKE, /if \(seq !== cardsSeq\) return;/, 'the sequence guard is missing');
+  // The guard may carry a second condition - the served page compares the field's text too, so a
+  // read that lands after the field changed cannot paint - and this asserts the sequence half of
+  // it rather than the exact line, which the added condition changed.
+  assert.match(INTAKE, /if \(seq !== cardsSeq\b[^\n]*\) return;/, 'the sequence guard is missing');
   assert.match(INTAKE, /insertBefore\(topicsBox, anchor\.nextSibling\)/, 'the card is not anchored under the field');
   assert.doesNotMatch(INTAKE, /hd-story/, 'the intake page still looks for the case page field');
 });

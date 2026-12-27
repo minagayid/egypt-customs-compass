@@ -737,15 +737,33 @@ function refBox(id, field, title) {
    fires, the card says so and nothing else. */
 const PLAN_HEADING = { en: 'What this needs before an answer', ar: 'اللي الحالة دي محتاجاه قبل أي إجابة' };
 
+/* Gated on 26 December on Dot's direction, same as the landing page: educational information only
+   until a qualified clinician has reviewed the rule table. The module and its citations stay in
+   the tree, and a gated page leaves no heading behind.
+
+   The gate covers the plan and only the plan. An emergency warning is not patient-level advice and
+   must never be withheld, so the emergency card renders whether the gate is open or shut. */
+const PLAN_GATED = true;
+
 async function showTopics() {
-  const box = refBox('hd-topics', STORY, PLAN_HEADING[ar ? 'ar' : 'en']);
-  const text = (STORY && STORY.value || '').trim();
-  if (!box) return;
+  /* The generation is taken before anything can return, for the same reason as the landing page:
+     an import that is still pending when the field changes must not paint when it lands. */
   const seq = ++refState.topics;
+  const text = (STORY && STORY.value || '').trim();
   const emergency = Boolean(state.screen && state.screen.level === 'emergency');
+  /* Returning early is not enough: an emergency card drawn a moment ago is still on screen, and a
+     warning left up for a case that is no longer there tells someone with a knee complaint to call
+     an ambulance. The gate takes the card away as well as declining to draw one. */
+  if (PLAN_GATED && !emergency) {
+    const stale = $('hd-topics');
+    if (stale) { stale.innerHTML = ''; stale.hidden = true; }
+    return;
+  }
+  const box = refBox('hd-topics', STORY, PLAN_HEADING[ar ? 'ar' : 'en']);
+  if (!box) return;
   const plan = await import('./test-plan.mjs');
   const html = plan.planHtml(plan.planFor({ story: text, emergency }), ar ? 'ar' : 'en');
-  if (seq !== refState.topics) return;
+  if (seq !== refState.topics || (STORY && STORY.value || '').trim() !== text) return;
   box.innerHTML = html;
   box.hidden = !html;
 }

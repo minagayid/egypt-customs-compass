@@ -258,11 +258,25 @@
      sit here named conditions from one sentence; it is gone, and the module that replaces it has no
      word for a diagnosis, so a public page cannot print what it cannot produce. The warning table
      still runs first: if it fires, this card says so and nothing else. */
+  /* Gated on 26 December on Dot's direction: this page carries educational information only, and
+     ordering a test from symptom text is patient-level logic until a qualified clinician has reviewed the rule table.
+     Nothing is deleted - the module, the rules and their citations stay
+     exactly where they are - so this comes back by flipping one flag when the clinical review
+     opens, rather than by rewriting it.
+
+     The gate covers the plan and only the plan. An emergency warning is not patient-level advice
+     and it is the one thing this page must never withhold, so the warning table still runs first
+     and its card still renders while the gate is shut. Putting the check at the top of this
+     function took the warning with it, which is worse than the advice it removed. */
+  var PLAN_GATED = true;
+
   function drawCards() {
     var text = (box.value || '').trim();
-    var target = ensureTopicsBox();
-    if (text.length < 3) { target.hidden = true; target.innerHTML = ''; return; }
+    /* The generation is taken before anything can return. A read that started here and lands after
+       the field was cleared must not paint: incrementing after the empty-input return left an
+       in-flight plan free to draw its card over a field the person had already emptied. */
     var seq = ++cardsSeq;
+    if (text.length < 3) { clearCards(); return; }
     var ready = cardsModule ? Promise.resolve(cardsModule)
       : import('/homzdoctor/topic-cards.mjs').then(function (mod) { cardsModule = mod; return mod; });
     ready.then(function (mod) {
@@ -270,13 +284,26 @@
       try {
         if (mod.screenForEmergency) emergency = mod.screenForEmergency(text);
       } catch (error) { emergency = false; }
+      if (seq !== cardsSeq || (box.value || '').trim() !== text) return;
+      /* Gated and not an emergency: nothing is drawn, and nothing is created to hold it, so the
+         page has no heading and no empty box either. */
+      if (PLAN_GATED && !emergency) { clearCards(); return; }
       return import('/homzdoctor/test-plan.mjs').then(function (plan) {
-        if (seq !== cardsSeq) return;
+        if (seq !== cardsSeq || (box.value || '').trim() !== text) return;
         var html = plan.planHtml(plan.planFor({ story: text, emergency: emergency }), ar ? 'ar' : 'en');
-        target.innerHTML = html || '';
-        target.hidden = !html;
+        if (!html) { clearCards(); return; }
+        var target = ensureTopicsBox();
+        target.innerHTML = html;
+        target.hidden = false;
       });
     }).catch(function () { /* a card is an addition: it never breaks the field */ });
+  }
+  /* Nothing to hide: the box is taken out of the page, so a gated page leaves no empty element
+     where the section used to be, and a later render puts a fresh one back. */
+  function clearCards() {
+    if (!topicsBox) return;
+    if (topicsBox.parentNode) topicsBox.parentNode.removeChild(topicsBox);
+    topicsBox = null;
   }
   box.addEventListener('input', function () {
     clearTimeout(cardsTimer);

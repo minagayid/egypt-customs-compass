@@ -79,7 +79,10 @@ test('every element the script reaches for exists in every language page', async
       // than silently ignored so the list cannot grow unnoticed).
       // hd-rx-note is written into the panel by drawRx at render time, so it is in
       // no page file on purpose.
-      const DYNAMIC = new Set(['hd-sev-val', 'hd-rx-note']);
+      // hd-topics is the box refBox() creates when the plan card renders, so it is in no page
+      // file either. The gate in the served app.js looks for it before deciding whether there is
+      // a stale card to take away, which is the first code that has named it with $().
+      const DYNAMIC = new Set(['hd-sev-val', 'hd-rx-note', 'hd-topics']);
       const DEAD_WIRING = new Set(['hd-have', 'hd-sev-wrap']);
       const missing = [...wanted].filter((id) => !present.has(id) && !DYNAMIC.has(id));
       assert.deepEqual(missing, [], `${area}/${locale} is missing elements the script wires: ${missing.join(', ')}. A guarded control that does nothing is broken silently.`);
