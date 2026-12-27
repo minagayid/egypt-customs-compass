@@ -98,3 +98,45 @@ drop one it has, which is exactly what the next push from main would have done t
 The check that catches it is the one that found it: fetch what is served, compare it with what is
 committed, and treat every unexplained difference as a defect in the process rather than a quirk of
 the build. It belongs in the release, before the push, not after it.
+
+## The whole served tree, measured
+
+The comparison above was made twice: once by following the code the pages load, and once by
+building main and fetching every file the build produces.
+
+**Code.** 234 same-origin files were reachable from the 184 routes at depth two through `src`,
+`href`, static import, dynamic import and CSS `url()`. Of the 42 that are code and map to a file in
+the tree, 36 are byte-identical to main, three differ only by the build's rewrite of `/lib/` to
+`/lib-<token>/` (customs.js and innovator.js by 9 bytes, genopedia/profile.mjs by 18), and three are
+real: the two homzdoctor files production carried and site/procad.js, which main carries.
+
+**Every file.** Main was built locally and all 15,844 files in the bundle were fetched and compared:
+
+| outcome | files |
+| --- | --- |
+| byte-identical | 15,450 |
+| 308, all `.html` (Pages normalising `/x/index.html` to `/x/`) | 187 |
+| 404, explained | 201 |
+| differ | 6 |
+
+The 201 are 140 under `functions/` (Cloudflare Functions, not static files), 59 under the build's own
+`/lib-<token>/` paths, which only differ from production's token, and `_headers` and `_redirects`,
+which are configuration and are not served. The 6 are the five known code files and `version.json`,
+which carries its own stamp.
+
+So no tariff shard, no anatomy mesh, no JSON and no image on the site is stale: every data file main
+builds is byte-identical to the one being served. The divergence was entirely in code.
+
+### The method that does not work, and why
+
+A size-only HEAD sweep looks like the cheap way to do this and is not: it produces a false all-clear.
+
+- A HEAD on a static file returns `content-type`, `cache-control` and an `ETag`, and **no
+  `Content-Length`**, so every file compares as unknown.
+- A `Range: bytes=0-0` request is ignored and answered `200` with the whole body, so a ranged check
+  costs a full download anyway.
+- The `ETag` is **not a content hash**. It differs from the MD5 of three files compared, one of them a
+  byte-identical PNG, so it cannot stand in for one.
+
+Full GETs are the only method: about 1.2 GB over 15,844 files, roughly 8 to 20 seconds per 1,000 at
+twelve workers.
