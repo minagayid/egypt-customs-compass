@@ -72,20 +72,54 @@ function setTitle(title){
 // left-to-right paragraph.
 function showBlocks(blocks){result.replaceChildren(...blocks.map(b=>{const pre=document.createElement('pre');pre.textContent=b.text;if(b.lang){pre.lang=b.lang;pre.dir=b.lang==='ar'?'rtl':'ltr';}return pre;}));}
 let fixtures=[];
-function show(){const f=fixtures.find(x=>x.id===select.value);input.textContent=JSON.stringify(f??{},null,2);result.replaceChildren();setTitle(TITLE_MODEL);}
+// One generation counter for the page. A request carries the generation it started in, the fixture
+// it was started for and the language it asked in, and a result is painted only while its generation
+// is still current. Without that, a slow answer for the fixture that was selected when Run was
+// pressed can land after the reader has selected another one, and the screen then shows one
+// fixture's answer under another fixture's name, labelled as a live model response. On a page whose
+// claim is "this is what the model returned for this input", that is the worst thing it can do.
+let gen=0;
+function clearAnswer(){
+  result.replaceChildren();
+  delete result.dataset.reason;
+  setTitle(TITLE_MODEL);
+  status.textContent='';
+}
+function show(){const f=fixtures.find(x=>x.id===select.value);input.textContent=JSON.stringify(f??{},null,2);
+  // The selection changed: any answer on screen belongs to a fixture that is no longer selected, and
+  // any request still in the air is now a request for the wrong fixture.
+  gen++;clearAnswer();if(fixtures.length)button.disabled=false;}
 select.addEventListener('change',show);
 async function boot(){try{const response=await fetch('/api/homz/demo-assess',{cache:'no-store'});const data=await response.json();if(!response.ok||data.mode!=='fictional_only'||!Array.isArray(data.fixtures))throw Error();fixtures=data.fixtures;for(const f of fixtures){const o=document.createElement('option');o.value=f.id;o.textContent=f.id;select.append(o);}show();button.disabled=!fixtures.length;status.textContent=S('ready');}catch{status.textContent=S('unavailable');}}
-button.addEventListener('click',async()=>{button.disabled=true;result.replaceChildren();status.textContent=S('requesting');try{const r=await fetch('/api/homz/demo-assess',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fixtureId:select.value,lang:document.documentElement.lang==='ar'?'ar':'en'})});const d=await r.json();if(!r.ok||!d.assessment||d.clinical_release!==false)throw Error(d.error||'unavailable');const a=d.assessment;setTitle(TITLE_MODEL);showBlocks([{text:JSON.stringify({provider:a.provider,model:a.model,summary:a.summary,differential:a.differential,tests:a.tests,clinical_release:false,image_inference:false,prescription:null},null,2)}]);status.textContent=S('live');}catch(e){
-  // The model route is unavailable — the daily cap, a timeout, a provider error. The page still
-  // answers: the fixed warning-pattern screen runs on the same fictional fixture, and the answer
-  // says in both languages that the clinical check did not run. A reader is never left with an
-  // error string where an answer goes, and a labelled weaker answer never reads as the model's.
-  const reason=String((e&&e.message)||'unavailable');
-  const fixed=fixedScreenText(fixtures.find(x=>x.id===select.value),reason);
-  setTitle(TITLE_FIXED);
-  // The code stays out of the page: it is our word for what happened, not the reader's.
-  result.dataset.reason=fixed.code;
-  showBlocks([{text:fixed.en,lang:'en'},{text:fixed.ar,lang:'ar'}]);
-  status.textContent=S('fixed');
-}finally{button.disabled=false;}});
+button.addEventListener('click',async()=>{
+  // Captured at the click, not read again when the answer lands.
+  const myGen=++gen, fixtureId=select.value, fixture=fixtures.find(x=>x.id===fixtureId);
+  const lang=document.documentElement.lang==='ar'?'ar':'en';
+  button.disabled=true;clearAnswer();status.textContent=S('requesting');
+  try{
+    const r=await fetch('/api/homz/demo-assess',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fixtureId,lang})});
+    const d=await r.json();
+    // Superseded: another fixture was selected, or another Run was pressed. Paint nothing.
+    if(myGen!==gen) return;
+    if(!r.ok||!d.assessment||d.clinical_release!==false) throw Error(d.error||'unavailable');
+    const a=d.assessment;setTitle(TITLE_MODEL);showBlocks([{text:JSON.stringify({provider:a.provider,model:a.model,summary:a.summary,differential:a.differential,tests:a.tests,clinical_release:false,image_inference:false,prescription:null},null,2)}]);status.textContent=S('live');
+  }catch(e){
+    if(myGen!==gen) return;
+    // The model route is unavailable — the daily cap, a timeout, a provider error. The page still
+    // answers: the fixed warning-pattern screen runs on the fixture this request was made for, not
+    // on whatever is selected now, and the answer says in both languages that the clinical check did
+    // not run. A reader is never left with an error string where an answer goes, and a labelled
+    // weaker answer never reads as the model's.
+    const reason=String((e&&e.message)||'unavailable');
+    const fixed=fixedScreenText(fixture,reason);
+    setTitle(TITLE_FIXED);
+    // The code stays out of the page: it is our word for what happened, not the reader's.
+    result.dataset.reason=fixed.code;
+    showBlocks([{text:fixed.en,lang:'en'},{text:fixed.ar,lang:'ar'}]);
+    status.textContent=S('fixed');
+  }finally{
+    // Only the current generation owns the button. A superseded request must not re-enable it while
+    // a newer one is still running, and a selection change re-enables it on its own.
+    if(myGen===gen) button.disabled=false;
+  }});
 boot();
