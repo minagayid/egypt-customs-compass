@@ -295,7 +295,7 @@ I18N['customs'] = dict(r_desc_store='Description (telle que publiée par l’Aut
    egp='{v} EGP', nomatch='Aucune ligne de l’ensemble consigné ne correspond.', count='{n} lignes consignées',
    picked='{code} sélectionné.', show_all='Voir les {n} lignes', matches='{n} lignes correspondantes',
    download='Note de ligne téléchargée.', downloadname='atlas-ligne-tarifaire.txt',
-   added='Ligne ajoutée à la feuille de travail.', removed='Ligne retirée.',
+   added='Ligne ajoutée à la feuille de travail.', added_after_reprice='Ajouté à {v} EGP, le montant que vous avez saisi en dernier.', removed='Ligne retirée.',
    csvdone='Feuille de travail téléchargée en CSV.', csvname='atlas-feuille-tarifaire.csv', remove='Retirer')
 
 SOURCES = dict(h1='D’où viennent les données',

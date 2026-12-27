@@ -297,7 +297,7 @@ I18N['customs'] = dict(r_desc_store='Beschreibung (wie von der ägyptischen Zoll
    egp='{v} EGP', nomatch='Keine Position im festgehaltenen Satz passt.', count='{n} Positionen festgehalten',
    picked='{code} ausgewählt.', show_all='Alle {n} Positionen zeigen', matches='{n} passende Positionen',
    download='Positionsnotiz heruntergeladen.', downloadname='atlas-tarifposition.txt',
-   added='Position zum Arbeitsblatt hinzugefügt.', removed='Position entfernt.',
+   added='Position zum Arbeitsblatt hinzugefügt.', added_after_reprice='Hinzugefügt mit {v} EGP, dem zuletzt eingegebenen Betrag.', removed='Position entfernt.',
    csvdone='Arbeitsblatt als CSV heruntergeladen.', csvname='atlas-zollarbeitsblatt.csv', remove='Entfernen')
 
 SOURCES = dict(h1='Woher die Daten kommen',

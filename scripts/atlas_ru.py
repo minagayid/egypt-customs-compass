@@ -295,7 +295,7 @@ I18N['customs'] = dict(r_desc_store='Описание (как опубликов
    egp='{v} EGP', nomatch='Ни одна строка записанного набора не подходит.', count='Записано строк: {n}',
    picked='Выбран {code}.', show_all='Показать все строки ({n})', matches='Подходящих строк: {n}',
    download='Заметка по строке скачана.', downloadname='atlas-tarifnaya-stroka.txt',
-   added='Строка добавлена в рабочий лист.', removed='Строка убрана.',
+   added='Строка добавлена в рабочий лист.', added_after_reprice='Добавлено на сумму {v} EGP — сумма, которую вы ввели последней.', removed='Строка убрана.',
    csvdone='Рабочий лист скачан в CSV.', csvname='atlas-tarifnyy-list.csv', remove='Убрать')
 
 SOURCES = dict(h1='Откуда берутся данные',

@@ -295,7 +295,7 @@ I18N['customs'] = dict(r_desc_store='विवरण (जैसा मिस्�
    egp='{v} EGP', nomatch='दर्ज सेट की कोई पंक्ति मेल नहीं खाती।', count='दर्ज पंक्तियाँ: {n}',
    picked='{code} चुना गया।', show_all='सभी पंक्तियाँ दिखाएँ ({n})', matches='मेल खाती पंक्तियाँ: {n}',
    download='पंक्ति का नोट डाउनलोड हो गया।', downloadname='atlas-tarifnaya-stroka.txt',
-   added='पंक्ति वर्कशीट में जोड़ दी गई।', removed='पंक्ति हटा दी गई।',
+   added='पंक्ति वर्कशीट में जोड़ दी गई।', added_after_reprice='{v} EGP पर जोड़ा गया, यही वह राशि है जो आपने आखिर में लिखी।', removed='पंक्ति हटा दी गई।',
    csvdone='वर्कशीट CSV में डाउनलोड हो गई।', csvname='atlas-tarifnyy-list.csv', remove='हटाएँ')
 
 SOURCES = dict(h1='डेटा कहाँ से आता है',

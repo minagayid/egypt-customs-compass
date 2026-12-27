@@ -295,7 +295,7 @@ I18N['customs'] = dict(r_desc_store='描述（埃及海关总署以阿拉伯文�
    egp='{v} EGP', nomatch='记录中的行没有匹配的。', count='记录行数：{n}',
    picked='已选择 {code}。', show_all='显示全部行（{n}）', matches='匹配行：{n}',
    download='该行备注已下载。', downloadname='atlas-tarifnaya-stroka.txt',
-   added='这一行已加入工作表。', removed='这一行已移除。',
+   added='这一行已加入工作表。', added_after_reprice='已按 {v} EGP 添加，即你最后输入的金额。', removed='这一行已移除。',
    csvdone='工作表已下载为 CSV。', csvname='atlas-tarifnyy-list.csv', remove='移除')
 
 SOURCES = dict(h1='数据从哪来',

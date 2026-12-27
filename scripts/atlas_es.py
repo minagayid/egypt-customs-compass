@@ -296,7 +296,7 @@ I18N['customs'] = dict(r_desc_store='Descripción (tal como la publica la Autori
    egp='{v} EGP', nomatch='Ninguna línea del conjunto registrado coincide.', count='{n} líneas registradas',
    picked='{code} seleccionado.', show_all='Ver las {n} líneas', matches='{n} líneas coincidentes',
    download='Nota de la línea descargada.', downloadname='atlas-linea-arancelaria.txt',
-   added='Línea añadida a la hoja de trabajo.', removed='Línea quitada.',
+   added='Línea añadida a la hoja de trabajo.', added_after_reprice='Añadido por {v} EGP, el importe que escribiste al final.', removed='Línea quitada.',
    csvdone='Hoja de trabajo descargada en CSV.', csvname='atlas-hoja-arancelaria.csv', remove='Quitar')
 
 SOURCES = dict(h1='De dónde vienen los datos',
