@@ -1,5 +1,6 @@
 {
   "added": "Line added to the worksheet.",
+  "added_after_reprice": "Added at {v} EGP, the amount you last typed.",
   "allset": "Every item on the checklist is ticked.",
   "ask_country_ready": "This country is not priced yet. Its published rates are below; the money is Egypt only for now, because only Egypt has every component a total needs.",
   "bad_number": "That is not a number I can use: enter an amount in digits, up to two decimals, not negative.",

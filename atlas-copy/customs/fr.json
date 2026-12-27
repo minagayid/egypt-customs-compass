@@ -1,5 +1,6 @@
 {
   "added": "Ligne ajoutée à la feuille de travail.",
+  "added_after_reprice": "Ajouté à {v} EGP, le montant que vous avez saisi en dernier.",
   "allset": "Tous les points de la liste sont cochés.",
   "ask_chapter_unavailable": "Le chapitre de ce code n’a pas pu être chargé. Aucun taux de remplacement n’a été appliqué.",
   "ask_charges_total": "Droits et taxes au total",

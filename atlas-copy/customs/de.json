@@ -1,5 +1,6 @@
 {
   "added": "Position zum Arbeitsblatt hinzugefügt.",
+  "added_after_reprice": "Hinzugefügt mit {v} EGP, dem zuletzt eingegebenen Betrag.",
   "allset": "Alle Punkte der Liste sind abgehakt.",
   "ask_chapter_unavailable": "Das Kapitel für diesen Code konnte nicht geladen werden. Es wurde kein Ersatzsatz verwendet.",
   "ask_charges_total": "Abgaben insgesamt",

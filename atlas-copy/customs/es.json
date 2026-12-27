@@ -1,5 +1,6 @@
 {
   "added": "Línea añadida a la hoja de trabajo.",
+  "added_after_reprice": "Añadido por {v} EGP, el importe que escribiste al final.",
   "allset": "Todos los puntos de la lista están marcados.",
   "ask_chapter_unavailable": "No se pudo cargar el capítulo de ese código. No se aplicó ningún tipo sustitutivo.",
   "ask_charges_total": "Cargos totales",

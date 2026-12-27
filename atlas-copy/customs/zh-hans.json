@@ -1,5 +1,6 @@
 {
   "added": "这一行已加入工作表。",
+  "added_after_reprice": "已按 {v} EGP 添加，即你最后输入的金额。",
   "allset": "清单上的各项都已完成。",
   "ask_chapter_unavailable": "无法加载该税号对应的章节，未使用替代税率。",
   "ask_charges_total": "费用合计",

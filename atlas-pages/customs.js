@@ -1205,7 +1205,10 @@
       status.setAttribute('data-state', 'error');
       return;
     }
-    status.textContent = L('added', 'Line added to the worksheet.'); status.setAttribute('data-state', 'ok');
+    status.textContent = addAfterReprice
+      ? fmt(L('added_after_reprice', 'Added at {v} EGP, the amount you last typed.'), { v: money(cif) })
+      : L('added', 'Line added to the worksheet.');
+    status.setAttribute('data-state', 'ok');
   });
   if (csvBtn) csvBtn.addEventListener('click', function () {
     /* The export carries each row's own market/currency. Dirty or invalid
@@ -1293,6 +1296,10 @@
      the second one worked. The click is remembered and run when the new answer is
      on the card. */
   var pendingAdd = false;
+  /* Set for the length of the click a queued press makes, so the line can say which
+     amount it added: a reader who pressed on 18000 and then typed 19000 gets the
+     newer amount, and the page has to say so rather than leave them to check. */
+  var addAfterReprice = false;
   var cardSrc = null;
   function abortInto() {
     if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} chapterCtl = null; }
@@ -3835,7 +3842,8 @@
         if (stamp) syncActions();
         if (pendingAdd) {
           pendingAdd = false;
-          if (addBtn) addBtn.click();
+          addAfterReprice = true;
+          try { if (addBtn) addBtn.click(); } finally { addAfterReprice = false; }
         }
         return;
       }
