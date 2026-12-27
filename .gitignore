@@ -18,6 +18,10 @@ data/tariffs/ca/
 # data/tariffs/eg/chapters is the artifact, the parts are how it was earned.
 data/tariffs/eg/parts/
 data/tariffs/eg/state.json
+# A directory and a symlink are different entries to git, and "node_modules/" matches only the
+# directory. A symlink of that name was committed on 15 December and tracked ever since, pointing
+# at an agent's scratch path; the bare pattern below is what stops it coming back.
+node_modules
 node_modules/
 
 # The built bundle: CI unzips atlas.zip into dist and deploys it, never the tree.
