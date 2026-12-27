@@ -1076,6 +1076,27 @@
     }
     return null;
   }
+  /* A press that starts on Add must finish as a press on Add. While the price is
+     arriving the card repaints and the page shifts under the pointer, so the release
+     can land on another element and the browser composes no click at all - the press
+     is then lost with nothing said. The press is remembered and, if no click arrives,
+     honoured on release. Safe to do only because Add no longer carries the disabled
+     attribute: a click on a disabled button would be discarded too. */
+  var addPressedAt = 0, addClickSeen = false;
+  if (addBtn) addBtn.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    addPressedAt = Date.now(); addClickSeen = false;
+  });
+  if (addBtn) addBtn.addEventListener('click', function () { addClickSeen = true; });
+  window.addEventListener('pointerup', function () {
+    if (!addPressedAt) return;
+    var started = addPressedAt; addPressedAt = 0;
+    if (Date.now() - started > 2000) return;
+    setTimeout(function () {
+      if (!addClickSeen && addBtn) addBtn.click();
+    }, 0);
+  }, true);
+  window.addEventListener('pointercancel', function () { addPressedAt = 0; });
   if (addBtn) addBtn.addEventListener('click', function () {
     if (sheetBox) sheetBox.open = true;
     if (!selected) { status.textContent = L('pick', 'Choose a code to read its published rate.'); status.setAttribute('data-state', 'error'); return; }
@@ -1131,7 +1152,20 @@
       return;
     }
     var receipt = cardReceipt(cif);
-    if (!receipt.ok) { setStatus(sheetIssueCopy('price'), 'warn'); syncActions(); return; }
+    if (!receipt.ok) {
+      /* The price for this exact value is not on the card yet. Refusing here is what
+         made the reader's first press do nothing while an answer was arriving; the
+         press is remembered and runs when the answer lands, and only a card that does
+         not belong to this line is refused outright. */
+      if (boundCurrent()) {
+        pendingAdd = true;
+        status.textContent = L('add_after_reprice', 'Pricing this line with the new amounts, then adding it to the worksheet.');
+        status.setAttribute('data-state', 'load');
+        syncActions();
+        return;
+      }
+      setStatus(sheetIssueCopy('price'), 'warn'); syncActions(); return;
+    }
     if (sheetSaved) sheet = readSheet();
     var market = mode || 'EG';
     /* A line already in the worksheet is not added again, whatever value the new
@@ -1311,10 +1345,22 @@
      show an enabled Add under a card that belongs to another market. Add follows
      the card; the export follows the rows, because every row already carries the
      market, currency and rate it was added under. */
+  /* This page repaints answers under the reader, and native scroll anchoring reacts to
+     that repaint by scrolling the document (measured: scrollY 1769 -> 2220 across one
+     press), and a scroll between a press and its release cancels the click outright.
+     Anchoring is off on this page because its content changes under the reader by design. */
+  try { document.documentElement.style.overflowAnchor = 'none'; } catch (e) {}
   function syncActions() {
     var ok = cardExportReady();
     if (addBtn) {
-      addBtn.disabled = !ok;
+      /* aria-disabled, never the disabled attribute. A control carrying disabled
+         cannot be clicked at all, so a press made while the price was still arriving
+         was thrown away by the browser before any handler ran: measured at pointerdown
+         disabled was already true, at pointerup it was still true, it became false
+         500 ms later, and no click event was ever composed. The reader saw a dead
+         button and got no explanation, and their second press worked. The press is now
+         accepted and answered - queued while the price lands, or refused in words. */
+      addBtn.disabled = false;
       addBtn.setAttribute('aria-disabled', ok ? 'false' : 'true');
     }
     if (download) {
@@ -3780,9 +3826,13 @@
         }
         if (stamp) {
           repriceGate = null;
-          syncActions();
         }
         askRender(j, stamp && stamp.code);
+        /* After the paint, never before it: syncActions() decides whether Add is live
+           by asking cardExportReady(), which needs the answer this render has just put
+           on the card. Called first, it left the button disabled and the remembered
+           click below landed on a disabled button, which is a no-op nobody re-checks. */
+        if (stamp) syncActions();
         if (pendingAdd) {
           pendingAdd = false;
           if (addBtn) addBtn.click();
