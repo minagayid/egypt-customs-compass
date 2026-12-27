@@ -22,6 +22,44 @@ them. A lane's SHA never enters this repository's history, which is why the trai
 The concurrency group `atlas-production` with `cancel-in-progress: false` serialises publishes. It
 does not order them - a queued run for an older commit can start after a newer one has finished.
 
+## Building locally: the one download to pre-seed
+
+A local build that has never run before sits for minutes with no output. It is not
+slow and it is not hung in the zip writer: it is inside `urllib`, downloading the
+BodyParts3D release that the anatomy library is cut from. The last line before a
+kill says so, and only if the build runs unbuffered:
+
+    downloading https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip (412 meshes needed)
+
+That archive is 142,717,267 bytes and takes about two minutes at roughly 1.2 MB/s.
+
+**Pre-seed it, as a required step, before the first build:**
+
+    python3 scripts/fetch-muscle-geometry.py
+
+It writes `data/anatomy/geometry/muscle-bodyparts3d-obj.zip` (59 MB, 412 meshes),
+checks every mesh against the SHA-256 in the index, and is safe to run twice: an
+archive whose hashes all match is left alone. Skipping it does not fail the build,
+it makes the build look like a hang, which is why it is written here rather than
+left as a thing everyone rediscovers.
+
+If the build ever runs in CI again, this step belongs in it, cached on the archive's
+hash.
+
+**The figures a release compares against**, measured on 27 December 2026 from a
+fresh clone of main (`5b11a7b`) after the pre-seed:
+
+| what | value |
+| --- | --- |
+| build wall clock | 50 s |
+| bundle | 163,978,842 bytes |
+| files | 15,844 |
+| anatomy library | 718 structures, 718 meshes, 48 teeth |
+| markdown twins | 187 |
+
+A build whose file count or anatomy counts move is a build that shipped something
+different, and those two numbers are the cheapest way to notice.
+
 ## The two rules that keep production honest
 
 **The build token is the commit.** `asset_version()` returns the commit's first eight characters
