@@ -66,6 +66,28 @@ gate's, which is worth recording because each is a shape we have been caught by 
   sequence half of the guard with any trailing conditions. A negative control - removing the
   sequence comparison entirely - still fails the test.
 
+## Why nothing runs on a push: a workflow registration with no file behind it
+
+The Actions API lists a workflow with id 454868727, name `ci`, path `.github/workflows/ci.yml`,
+state **active**, created 2026-12-15T11:29:39+02:00 and never updated since. There is no `ci.yml` in
+the tree, and no commit in any ref of this repository has ever added or deleted that path.
+
+It has run exactly once: 15 December 2026 at 09:29:39Z, on commit `ceaa7bb2`, event `pull_request`,
+completed successfully. `ceaa7bb2` is not in this repository at all - no branch contains it and
+`git cat-file` cannot resolve it - so it is a commit on a fork.
+
+That is the whole answer: a pull request from a fork carried a `ci.yml`, GitHub registered the
+workflow and ran it once against that pull request's head, the file never landed here, and the
+registration survives pointing at a path that does not exist on the default branch. A push to `main`
+therefore matches nothing, so nothing is built and nothing is tested on push. Only the workflows whose
+path filters a change happens to match ever start.
+
+The consequence is the one that matters for this document: the repository can sit unbuilt and untested
+indefinitely without anyone noticing, and that is a better explanation for production running ahead of
+main than any single mistake. It is not repaired here. A workflow that began running on every push in
+the middle of a deployment freeze would be a worse outcome than the gap, so this is recorded for
+whoever lifts the freeze to decide on purpose.
+
 ## Why this is written down
 
 The finding is not the gate. It is that the repository was not the source of what the site served,
