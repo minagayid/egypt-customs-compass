@@ -44,3 +44,30 @@ animal language, infer private emotions, or generate animal signals", Companion 
 experimental game, and the sign-language repo prints 55% top-1 over 48 ASL signs before any demo. A
 card that says "six working tools" is accurate; a card that said "Egypt estimate" or "a crown STL
 export" from any scan was not, and those are the two that changed.
+
+## One page that produced nothing in seven languages
+
+Found by applying the patches to a clean tree and running the language-parity check on the whole
+bundle, not by looking for it.
+
+`/homzdoctor/model-lab/` declares "2 · Model output (research only)" and, in Arabic, Spanish, German,
+French, Russian, Hindi and Chinese, produced no output at all. The English page loads `lab.js` as a
+module; the other seven loaded it with `defer`, so the browser threw
+`SyntaxError: Cannot use import statement outside a module` and nothing after that line ran. The
+fixture list stayed empty, the Run button stayed disabled, and the status line stayed on "loading"
+forever. Measured on the live build: English ready with six fixtures, Arabic and German stuck.
+
+Two further faults sat behind the first, and each one only appeared once the one before it was fixed:
+`setTitle()` wrote into two span ids that only the English page carried, so it threw on boot in the
+other seven; and the Arabic heading string was empty, so an Arabic reader would have been shown an
+English heading.
+
+All three are fixed, and the parity check now passes on 149 language pages where it failed on seven.
+The check itself was not changed: `ALLOWED` is still empty and the expected set is still whatever the
+English page carries, because a check that goes green by moving its expectation is worse than a red
+one.
+
+Not fixed, and named rather than left: the status line under that heading is still English on every
+page, because `lab.js` carries its own five status strings rather than reading the per-language
+dictionaries the tool pages use. That is the one line a reader sees before anything happens, so it is
+worth its own commit.
