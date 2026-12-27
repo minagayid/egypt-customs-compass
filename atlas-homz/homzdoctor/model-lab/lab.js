@@ -6,6 +6,53 @@ const select=document.getElementById('fixture'), button=document.getElementById(
 // it, right to left. One string carrying both wraps inside a left-to-right heading and drops the
 // end of the Arabic phrase onto the next line, where an Arabic reader meets the tail first.
 const TITLE_MODEL={en:'2 · Model output (research only)',ar:'مخرجات النموذج (بحث فقط)'}, TITLE_FIXED={en:'2 · Fixed screen answer, no model',ar:'إجابة الفحص الثابت، من غير موديل'};
+// Every status line this page shows, in the language of the page. The tool pages read their
+// strings from the per-language dictionaries; this page is its own small module, so the table
+// lives here. A language with no entry falls back to English rather than showing nothing.
+const STATUS={
+ en:{ready:'Ready: fixed server-owned examples only.',
+     requesting:'Requesting a fresh model reading…',
+     live:'Live response for a fictional case; independent verification required.',
+     fixed:'The clinical check did not run this time. The fixed screen answered instead, and the answer says so.',
+     unavailable:'The research endpoint is unavailable.'},
+ ar:{ready:'جاهز: أمثلة ثابتة مملوكة للسيرفر بس، مش بياناتك.',
+     requesting:'بنطلب قراءة جديدة من الموديل…',
+     live:'رد مباشر لحالة وهمية؛ لازم مراجعة مستقلة.',
+     fixed:'الفحص السريري مجراش المرة دي. الفحص الثابت هو اللي رد، والرد بيقول كده.',
+     unavailable:'مسار البحث مش متاح دلوقتي.'},
+ es:{ready:'Listo: solo ejemplos fijos propiedad del servidor.',
+     requesting:'Solicitando una nueva lectura del modelo…',
+     live:'Respuesta en vivo para un caso ficticio; se requiere verificación independiente.',
+     fixed:'La comprobación clínica no se ejecutó esta vez. Respondió la pantalla fija, y la respuesta lo dice.',
+     unavailable:'La ruta de investigación no está disponible.'},
+ de:{ready:'Bereit: nur feste, servereigene Beispiele.',
+     requesting:'Eine neue Modelllesung wird angefordert…',
+     live:'Live-Antwort für einen fiktiven Fall; unabhängige Prüfung erforderlich.',
+     fixed:'Die klinische Prüfung lief diesmal nicht. Stattdessen antwortete der feste Screen, und die Antwort sagt das.',
+     unavailable:'Der Recherche-Endpunkt ist nicht verfügbar.'},
+ fr:{ready:'Prêt : uniquement des exemples fixes fournis par le serveur.',
+     requesting:'Demande d’une nouvelle lecture du modèle…',
+     live:'Réponse en direct pour un cas fictif ; vérification indépendante requise.',
+     fixed:'Le contrôle clinique n’a pas tourné cette fois. C’est l’écran fixe qui a répondu, et la réponse le dit.',
+     unavailable:'La route de recherche n’est pas disponible.'},
+ ru:{ready:'Готово: только фиксированные примеры с сервера.',
+     requesting:'Запрашиваем новое чтение модели…',
+     live:'Живой ответ для вымышленного случая; нужна независимая проверка.',
+     fixed:'Клиническая проверка на этот раз не запускалась. Ответил фиксированный экран, и ответ это говорит.',
+     unavailable:'Маршрут исследования недоступен.'},
+ hi:{ready:'तैयार: सिर्फ़ सर्वर के तय उदाहरण।',
+     requesting:'मॉडल से नई रीडिंग माँगी जा रही है…',
+     live:'काल्पनिक केस के लिए सीधा जवाब; स्वतंत्र जाँच ज़रूरी है।',
+     fixed:'इस बार क्लिनिकल जाँच नहीं चली। तय स्क्रीन ने जवाब दिया, और जवाब यह बताता है।',
+     unavailable:'रिसर्च एंडपॉइंट उपलब्ध नहीं है।'},
+ 'zh-hans':{ready:'就绪：仅限服务器自有的固定示例。',
+     requesting:'正在请求模型重新读取…',
+     live:'虚构病例的实时回答；需要独立核验。',
+     fixed:'本次未运行临床检查。由固定筛查作答，回答中已说明。',
+     unavailable:'研究接口当前不可用。'},
+};
+const LANG=(document.documentElement.lang||'en').toLowerCase();
+function S(key){const t=STATUS[LANG]||STATUS.en;return t[key]||STATUS.en[key];}
 const titleEn=document.getElementById('result-title-en'), titleAr=document.getElementById('result-title-ar');
 function setTitle(title){
   // The heading is two spans in the English page. The other language pages carry a single
@@ -27,8 +74,8 @@ function showBlocks(blocks){result.replaceChildren(...blocks.map(b=>{const pre=d
 let fixtures=[];
 function show(){const f=fixtures.find(x=>x.id===select.value);input.textContent=JSON.stringify(f??{},null,2);result.replaceChildren();setTitle(TITLE_MODEL);}
 select.addEventListener('change',show);
-async function boot(){try{const response=await fetch('/api/homz/demo-assess',{cache:'no-store'});const data=await response.json();if(!response.ok||data.mode!=='fictional_only'||!Array.isArray(data.fixtures))throw Error();fixtures=data.fixtures;for(const f of fixtures){const o=document.createElement('option');o.value=f.id;o.textContent=f.id;select.append(o);}show();button.disabled=!fixtures.length;status.textContent='Ready: fixed server-owned examples only.';}catch{status.textContent='The research endpoint is unavailable.';}}
-button.addEventListener('click',async()=>{button.disabled=true;result.replaceChildren();status.textContent='Requesting a fresh model reading…';try{const r=await fetch('/api/homz/demo-assess',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fixtureId:select.value,lang:document.documentElement.lang==='ar'?'ar':'en'})});const d=await r.json();if(!r.ok||!d.assessment||d.clinical_release!==false)throw Error(d.error||'unavailable');const a=d.assessment;setTitle(TITLE_MODEL);showBlocks([{text:JSON.stringify({provider:a.provider,model:a.model,summary:a.summary,differential:a.differential,tests:a.tests,clinical_release:false,image_inference:false,prescription:null},null,2)}]);status.textContent='Live response for a fictional case; independent verification required.';}catch(e){
+async function boot(){try{const response=await fetch('/api/homz/demo-assess',{cache:'no-store'});const data=await response.json();if(!response.ok||data.mode!=='fictional_only'||!Array.isArray(data.fixtures))throw Error();fixtures=data.fixtures;for(const f of fixtures){const o=document.createElement('option');o.value=f.id;o.textContent=f.id;select.append(o);}show();button.disabled=!fixtures.length;status.textContent=S('ready');}catch{status.textContent=S('unavailable');}}
+button.addEventListener('click',async()=>{button.disabled=true;result.replaceChildren();status.textContent=S('requesting');try{const r=await fetch('/api/homz/demo-assess',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fixtureId:select.value,lang:document.documentElement.lang==='ar'?'ar':'en'})});const d=await r.json();if(!r.ok||!d.assessment||d.clinical_release!==false)throw Error(d.error||'unavailable');const a=d.assessment;setTitle(TITLE_MODEL);showBlocks([{text:JSON.stringify({provider:a.provider,model:a.model,summary:a.summary,differential:a.differential,tests:a.tests,clinical_release:false,image_inference:false,prescription:null},null,2)}]);status.textContent=S('live');}catch(e){
   // The model route is unavailable — the daily cap, a timeout, a provider error. The page still
   // answers: the fixed warning-pattern screen runs on the same fictional fixture, and the answer
   // says in both languages that the clinical check did not run. A reader is never left with an
@@ -39,6 +86,6 @@ button.addEventListener('click',async()=>{button.disabled=true;result.replaceChi
   // The code stays out of the page: it is our word for what happened, not the reader's.
   result.dataset.reason=fixed.code;
   showBlocks([{text:fixed.en,lang:'en'},{text:fixed.ar,lang:'ar'}]);
-  status.textContent='The clinical check did not run this time. The fixed screen answered instead, and the answer says so.';
+  status.textContent=S('fixed');
 }finally{button.disabled=false;}});
 boot();
