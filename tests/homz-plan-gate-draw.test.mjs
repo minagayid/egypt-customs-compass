@@ -83,7 +83,9 @@ function makeDom(lang) {
     for (let i = 0; i < 20; i += 1) await Promise.resolve();
   };
 
-  return { nodes, document, box, field, holder, tick, setTimeout: setTimeoutFake, clearTimeout: clearTimeoutFake,
+  // Microtasks only: no timer runs, which is how a read is made to land inside the debounce window.
+  const flush = async () => { for (let i = 0; i < 20; i += 1) await Promise.resolve(); };
+  return { nodes, document, box, field, holder, tick, flush, setTimeout: setTimeoutFake, clearTimeout: clearTimeoutFake,
            all: () => [...nodes.values(), ...created] };
 }
 
@@ -97,7 +99,7 @@ function deferred() {
 
 function loadLanding(lang) {
   const dom = makeDom(lang);
-  const cards = deferred();
+  const cardsCalls = [];
   const plan = deferred();
   const seen = { cardsRequested: 0, planRequested: 0 };
 
@@ -113,7 +115,12 @@ function loadLanding(lang) {
     document: dom.document,
     setTimeout: dom.setTimeout, clearTimeout: dom.clearTimeout,
     console,
-    __importCards: () => { seen.cardsRequested += 1; return cards.promise; },
+    __importCards: () => {
+      seen.cardsRequested += 1;
+      const call = deferred();
+      cardsCalls.push(call);
+      return call.promise;
+    },
     __importPlan: () => { seen.planRequested += 1; return plan.promise; },
     // A bare token rather than a sentence: tests/homz-sentence-corpus.test.mjs harvests sentences
     // out of the tree, and a stub message written as prose becomes a corpus entry nobody meant.
@@ -137,7 +144,7 @@ function loadLanding(lang) {
     };
     return walk(dom.holder);
   };
-  return { dom, cards, plan, seen, topicsBox, box: dom.box };
+  return { dom, cardsCalls, plan, seen, topicsBox, box: dom.box };
 }
 
 const CARDS = {
@@ -151,7 +158,7 @@ for (const lang of ['en', 'ar']) {
     page.box.value = 'sore throat and fever for three days';
     page.box.fire('input');
     await page.dom.tick();
-    page.cards.resolve(CARDS);
+    page.cardsCalls[0].resolve(CARDS);
     await page.dom.tick();
     assert.equal(page.seen.cardsRequested, 1, 'the cards module was not loaded at all');
     assert.equal(page.seen.planRequested, 0, 'the plan module was requested while the gate is shut');
@@ -166,7 +173,7 @@ for (const lang of ['en', 'ar']) {
     page.box.value = '';                // the person empties the field
     page.box.fire('input');
     await page.dom.tick();           // the debounce fires again and clears
-    page.cards.resolve(CARDS);          // the first read lands now
+    page.cardsCalls[0].resolve(CARDS);          // the first read lands now
     await page.dom.tick();
     assert.equal(page.seen.planRequested, 0, 'the late read asked for a plan after the field was cleared');
     assert.equal(page.topicsBox(), null, 'the late read painted a card over an emptied field');
@@ -179,7 +186,7 @@ for (const lang of ['en', 'ar']) {
     await page.dom.tick();           // the first read is in flight
     page.box.value = 'knee pain after football';
     page.box.fire('input');             // the debounce is set but has not fired
-    page.cards.resolve(CARDS);          // the first read lands inside that window
+    page.cardsCalls[0].resolve(CARDS);          // the first read lands inside that window
     await page.dom.tick();
     assert.equal(page.seen.planRequested, 0, 'the read painted for text that is no longer in the field');
     assert.equal(page.topicsBox(), null, 'a card was drawn for a sentence the person had replaced');
@@ -190,7 +197,7 @@ for (const lang of ['en', 'ar']) {
     page.box.value = 'chest pain and shortness of breath';
     page.box.fire('input');
     await page.dom.tick();
-    page.cards.resolve(CARDS);
+    page.cardsCalls[0].resolve(CARDS);
     await page.dom.tick();
     page.plan.resolve(PLAN);
     await page.dom.tick();
@@ -285,4 +292,78 @@ test('[case page] a read that lands after a later read started does not paint', 
   await first;
   const box = page.box();
   assert.doesNotMatch(box.innerHTML, /what this needs/, 'the late read painted its plan after a newer read took the generation');
+});
+
+/* ---------- the five cases dot named, after running the module itself ---------- */
+
+test('[en] A to B to A: a read that started at A cannot paint once the text went B and came back', async () => {
+  const page = loadLanding('en');
+  page.box.value = 'chest pain and shortness of breath';   // A
+  page.box.fire('input');
+  await page.dom.tick();                                    // A's read is in flight, import pending
+  page.box.value = 'knee pain after football';              // B
+  page.box.fire('input');
+  page.box.value = 'chest pain and shortness of breath';    // A again, inside the debounce
+  page.box.fire('input');
+  page.cardsCalls[0].resolve(CARDS);                        // A's first read lands now
+  await page.dom.flush();                                   // microtasks only: the debounce has not fired
+  assert.equal(page.topicsBox(), null, 'the read from the first A painted after the text had gone to B and back');
+  assert.equal(page.seen.planRequested, 0, 'the discarded read asked for a plan');
+});
+
+test('[en] clearing the field takes a rendered warning off the screen at once', async () => {
+  const page = loadLanding('en');
+  page.box.value = 'chest pain and shortness of breath';
+  page.box.fire('input');
+  await page.dom.tick();
+  page.cardsCalls[0].resolve(CARDS);
+  await page.dom.tick();
+  page.plan.resolve(PLAN);
+  await page.dom.tick();
+  assert.ok(page.topicsBox(), 'the emergency card did not render to begin with');
+  page.box.value = '';
+  page.box.fire('input');                                   // no tick: the debounce has not fired
+  assert.equal(page.topicsBox(), null, 'the warning stayed on screen after the field was emptied');
+});
+
+test('[en] a read whose import rejects leaves the page alone', async () => {
+  const page = loadLanding('en');
+  page.box.value = 'sore throat and fever';
+  page.box.fire('input');
+  await page.dom.tick();
+  page.cardsCalls[0].reject ? page.cardsCalls[0].reject(new Error('chunk failed'))
+                            : page.cardsCalls[0].resolve(Promise.reject(new Error('chunk failed')));
+  await page.dom.tick();
+  assert.equal(page.topicsBox(), null, 'a rejected read drew something');
+});
+
+test('[en] a current emergency still draws after all that churn', async () => {
+  const page = loadLanding('en');
+  page.box.value = 'knee pain';
+  page.box.fire('input');
+  await page.dom.tick();
+  page.cardsCalls[0].resolve(CARDS);
+  await page.dom.tick();
+  page.box.value = 'chest pain and I cannot breathe';
+  page.box.fire('input');
+  await page.dom.tick();   // the cards module is cached by now, so this read does not re-import it
+  page.plan.resolve(PLAN);
+  await page.dom.tick();
+  assert.ok(page.topicsBox(), 'a current emergency was withheld');
+});
+
+test('[case page] the state changes while the text does not, and the card follows it', async () => {
+  const page = loadShowTopics();
+  page.STORY.value = 'chest pain';
+  page.state.screen.level = 'emergency';
+  const drawing = page.sandbox.showTopics();
+  page.plan.resolve(PLAN);
+  await drawing;
+  const box = page.box();
+  assert.match(box.innerHTML, /what this needs/);
+
+  // Same sentence, no longer screened as an emergency: the gate must take the card away.
+  page.state.screen.level = 'none';
+  await page.sandbox.showTopics();
+  assert.equal(box.innerHTML, '', 'the card survived a state change at unchanged text');
 });

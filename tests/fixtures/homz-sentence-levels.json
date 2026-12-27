@@ -1,5 +1,5 @@
 {
- "count": 2389,
+ "count": 2390,
  "levels": {
   "A blow knocked my tooth out.": "emergency",
   "A broken tooth with the nerve exposed.": "urgent",
@@ -879,6 +879,7 @@
   "it still relabels itself for a visitor the server did not name": "routine",
   "json and everything else keep their own kinds": "routine",
   "knee against kidney": "routine",
+  "knee pain after football": "routine",
   "knee pain for two days": "routine",
   "knee pain when climbing stairs": "routine",
   "knocked out my tooth in a fall": "emergency",

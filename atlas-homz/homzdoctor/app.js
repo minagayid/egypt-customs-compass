@@ -784,6 +784,11 @@ let topicsTimer = 0;
 let labelsTimer = 0;
 function queueTopics() {
   clearTimeout(topicsTimer);
+  /* Same reason as the landing page: the generation has to move when the input does, not when
+     the timer resolves, and the card on screen belongs to the previous input from that moment. */
+  refState.topics += 1;
+  const stale = $('hd-topics');
+  if (stale) { stale.innerHTML = ''; stale.hidden = true; }
   topicsTimer = setTimeout(showTopics, 500);
 }
 if ($('hd-meds')) {

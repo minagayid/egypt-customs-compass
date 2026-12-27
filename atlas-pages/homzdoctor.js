@@ -306,6 +306,16 @@
     topicsBox = null;
   }
   box.addEventListener('input', function () {
+    /* The generation moves with the edit, not with the debounce. Between a keystroke and the
+       timer there is a window in which an import started for the previous text can still
+       resolve, and a card drawn from it would describe a sentence the person has already
+       changed: the text comparison alone cannot tell one input generation from another when
+       the text comes back to what it was. So the counter is bumped here, synchronously, and
+       the previous result comes off the screen at the same moment - a warning for a case that
+       is no longer there must not sit there for 450 ms. drawCards bumps it again, so the read
+       it starts is newer than anything already in flight. */
+    cardsSeq += 1;
+    clearCards();
     clearTimeout(cardsTimer);
     cardsTimer = setTimeout(drawCards, 450);
   });
