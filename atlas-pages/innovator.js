@@ -483,6 +483,10 @@ var innovatorDisclosureConsent = (function () {
   };
   function reasonText(source) {
     var reason = source && typeof source === 'object' ? source.reason : source;
+    /* These are the response codes returned by our source adapters. Reuse the
+       existing localized copy instead of showing raw English underscored codes. */
+    if (reason === 'upstream_error') reason = 'upstream';
+    else if (reason === 'request_failed') reason = 'request';
     var key = 'reason_' + String(reason || 'unknown');
     if (REASON_TEXT[key]) return L(key, REASON_TEXT[key]);
     return reason ? String(reason).replace(/_/g, ' ') : L('reason_unknown', 'no answer');
@@ -493,6 +497,7 @@ var innovatorDisclosureConsent = (function () {
      in one clause and tells a reader the opposite of what happened. */
   function sourceWords(s) {
     if (s && s.reason === 'not_found') return L('reason_not_found', 'no record for this DOI');
+    if (s && (s.reason === 'upstream_error' || s.reason === 'upstream')) return reasonText(s);
     if (s && s.reason === 'unsupported_record') return L('reason_unsupported_record', document.documentElement.lang === 'ar' ? 'نوع السجل غير مدعوم هنا' : 'record type not supported here');
     if (s && s.reason === 'identity_mismatch') return L('reason_identity_mismatch', document.documentElement.lang === 'ar' ? 'المعرّف في الرد لا يطابق المطلوب' : 'returned identifier did not match');
     return fmt(L('src_failed', 'did not answer ({s})'), { s: reasonText(s) });

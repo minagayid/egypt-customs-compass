@@ -201,8 +201,9 @@ export const onRequestPost = async ({ request, env }) => {
     try {
       const problems = (parsed.dropped || []).slice(0, 8).map((d) => 'concept ' + (Number(d.index) + 1) + ': ' + (
         d.reason === 'no_source' ? 'cites none of the ticked records'
+          : d.reason === 'invalid_reference' ? 'contains a reference outside the selected and cited records'
           : d.reason === 'no_derivation' ? 'cites a record without saying what it took from it'
-            : d.reason === 'incomplete' ? 'is missing a title, an abstract, three ordered steps or a use'
+            : d.reason === 'incomplete' ? 'is missing a title, an abstract, three ordered steps, a use or named parts'
               : d.reason === 'over_limit' ? 'is beyond the fifth concept'
               /* The guard knows which phrase was not found and in which record, so the
                  retry says that instead of repeating the rule it just broke. */

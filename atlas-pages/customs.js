@@ -882,6 +882,7 @@
     sheet.forEach(function (row) {
       var rate = Number(row.rate) > 0 ? String(row.rate) : String(row.rateLabel == null ? row.rate : row.rateLabel);
       var sh = row.shown || null;
+      var partialAu = row.jurisdiction === 'AU' && sh && sh.total_kind === 'partial_standard_electronic_subtotal';
       var charges = sh && sh.charges && sh.charges.length
         ? sh.charges.map(function (c) {
             return c.label + ': ' + c.rate + ' on ' + (c.base == null ? 'no stated base' : c.base.toFixed(2)) +
@@ -889,12 +890,17 @@
               ' = ' + (c.amount == null ? 'not priced' : c.amount.toFixed(2));
           }).join(' | ')
         : '';
+      // Keep the 19-column schema; an Australian conditional subtotal is
+      // not a complete total and cannot populate the generic total columns.
+      if (partialAu && sh.total != null) charges += (charges ? ' | ' : '') +
+        (LANG === 'ar' ? 'المجموع الفرعي للرسوم المحسوبة فقط، وليس التكلفة النهائية الكاملة: ' :
+          'Conditional priced-charge subtotal, not full landed cost: ') + sh.total.toFixed(2) + ' ' + sh.currency;
       rows.push([csvCell(row.jurisdiction) || 'unknown', csvCell(row.regime), csvCell(row.component) || 'duty',
                  csvCell(row.code), csvCell(tariffText(row.en)), csvCell(rate), csvCell(row.currency) || 'EGP',
                  Number(row.cif || 0).toFixed(2), csvCell(row.source), csvCell(row.read_on), csvCell(row.eff),
                  csvCell(charges),
-                 sh && sh.total != null ? sh.total.toFixed(2) : '',
-                 sh && sh.landed != null ? sh.landed.toFixed(2) : '',
+                 sh && !partialAu && sh.total != null ? sh.total.toFixed(2) : '',
+                 sh && !partialAu && sh.landed != null ? sh.landed.toFixed(2) : '',
                  csvCell(row.fx && row.fx.as_of ? row.fx.as_of : ''),
                  csvCell(row.fx && row.fx.source ? row.fx.source + (row.fx.source_url ? ' — ' + row.fx.source_url : '') : ''),
                  csvCell(sh ? sh.assumptions : ''),
@@ -961,6 +967,7 @@
   function chargesShown(answer) {
     var est = (answer && answer.estimate) || null;
     if (!est) return null;
+    var partialAu = answer.jurisdiction === 'AU' && est.total_kind === 'partial_standard_electronic_subtotal';
     var comps = Array.isArray(est.components) ? est.components : [];
     var charges = comps.filter(function (c) { return c.status !== 'not_applied'; }).map(function (c) {
       return {
@@ -976,11 +983,14 @@
     return {
       charges: charges,
       total: est.total_charges != null ? est.total_charges : null,
-      landed: est.landed_total != null ? est.landed_total : null,
+      landed: !partialAu && est.landed_total != null ? est.landed_total : null,
+      ...(partialAu ? { total_kind: est.total_kind } : {}),
       currency: est.currency,
       customs_value: est.customs_value != null ? est.customs_value : null,
       fx: answer.fx == null ? null : fxReceipt(answer.fx),
-      assumptions: (answer.assumptions || []).join(' ') + (charges.some(function(c){return c.amount == null;}) ? ' Subtotal includes priced charges only; unpriced charges are excluded.' : ''),
+      assumptions: (answer.assumptions || []).join(' ') + (partialAu
+        ? ' Conditional priced-charge subtotal only; documentary lodgement and applicable biosecurity charges are excluded. Not full landed cost.'
+        : (charges.some(function(c){return c.amount == null;}) ? ' Subtotal includes priced charges only; unpriced charges are excluded.' : '')),
       excludes: (est.excludes || est.not_included || []).join('; '),
       citation: (answer.line && (answer.line.citation || answer.line.legal_citation)) || '',
       eff: (answer.line && answer.line.effective_from) || '',
@@ -1036,13 +1046,17 @@
     var shown = cardReceipt(currentCif()).shown;
     if (shown && shown.charges && shown.charges.length) {
       lines.push('Charges shown on the page:');
+      var shownCurrency = shown.total_kind === 'partial_standard_electronic_subtotal' ? shown.currency : 'EGP';
       shown.charges.forEach(function (c) {
         lines.push('  ' + c.label + ': ' + c.rate +
-          ' on ' + (c.base == null ? 'a base the line does not state' : money(c.base) + ' EGP (' + (c.base_state || 'base not stated') + ')') +
-          ' = ' + (c.amount == null ? 'not priced' : money(c.amount) + ' EGP'));
+          ' on ' + (c.base == null ? 'a base the line does not state' : money(c.base) + ' ' + shownCurrency + ' (' + (c.base_state || 'base not stated') + ')') +
+          ' = ' + (c.amount == null ? 'not priced' : money(c.amount) + ' ' + shownCurrency));
       });
-      if (shown.total != null) lines.push((shown.charges.some(function(c){return c.amount == null;}) ? 'Subtotal of priced charges; unpriced charges excluded: ' : 'Total of the charges: ') + money(shown.total) + ' ' + (shown.currency || 'EGP'));
-      if (shown.landed != null) lines.push('Customs value plus the charges: ' + money(shown.landed) + ' ' + (shown.currency || 'EGP'));
+      var partialAu = shown.total_kind === 'partial_standard_electronic_subtotal';
+      if (shown.total != null) lines.push((partialAu
+        ? (LANG === 'ar' ? 'المجموع الفرعي للرسوم المحسوبة فقط، وليس التكلفة النهائية الكاملة: ' : 'Conditional priced-charge subtotal, not full landed cost: ')
+        : (shown.charges.some(function(c){return c.amount == null;}) ? 'Subtotal of priced charges; unpriced charges excluded: ' : 'Total of the charges: ')) + money(shown.total) + ' ' + (shown.currency || 'EGP'));
+      if (!partialAu && shown.landed != null) lines.push('Customs value plus the charges: ' + money(shown.landed) + ' ' + (shown.currency || 'EGP'));
       if (shown.as_of) lines.push('Rates as of: ' + shown.as_of);
       if (shown.citation) lines.push('Legal provenance: ' + shown.citation);
       if (shown.eff) lines.push('Effective from: ' + shown.eff);
@@ -2721,6 +2735,7 @@
     if (!askList) return;
     askList.innerHTML = '';
     var est = answer.estimate || {};
+    var partialAu = answer.jurisdiction === 'AU' && est.total_kind === 'partial_standard_electronic_subtotal';
     var comps = est.components || [];
     moneyOnScreen = comps.length > 0;
     foldCardCharges(moneyOnScreen);
@@ -2751,11 +2766,14 @@
     });
     if (est.total_charges != null) {
       var total = document.createElement('li');
-      total.innerHTML = '<strong>' + esc(L('ask_charges_total', 'Total charges')) + '</strong> ' +
+      var totalLabel = partialAu
+        ? (LANG === 'ar' ? 'المجموع الفرعي للرسوم المحسوبة فقط، وليس التكلفة النهائية الكاملة' : 'Conditional priced-charge subtotal, not full landed cost')
+        : L('ask_charges_total', 'Total charges');
+      total.innerHTML = '<strong>' + esc(totalLabel) + '</strong> ' +
         bdi(moneyText(est.total_charges, currency));
       askList.appendChild(total);
     }
-    if (est.landed_total != null) {
+    if (!partialAu && est.landed_total != null) {
       var landed = document.createElement('li');
       landed.innerHTML = '<strong>' + esc(L('ask_landed_total', 'Customs value plus charges')) + '</strong> ' +
         bdi(moneyText(est.landed_total, currency));
@@ -2833,7 +2851,10 @@
          built here from the same numbers, in Arabic, and the card below lists
          every charge in the authority's own words. */
       var est = answer.estimate || {};
-      if (LANG === 'ar' && est.customs_value != null) {
+      if (LANG === 'ar' && answer.jurisdiction === 'AU' && est.total_kind === 'partial_standard_electronic_subtotal') {
+        head.innerHTML = esc('تقدير مشروط للرسوم المحسوبة فقط: ') + bdi(moneyText(est.total_charges, est.currency)) +
+          esc('. مش التكلفة النهائية الكاملة؛ رسوم التقديم الورقي ورسوم الأمن الحيوي المحتملة غير محسوبة.');
+      } else if (LANG === 'ar' && est.customs_value != null) {
         /* innerHTML, because bdi() is markup: the numbers stay left to right
            inside an Arabic sentence. A total that could not price every charge
            on the line says so in the same breath. */
@@ -3025,6 +3046,14 @@
   };
   function exclText(text) {
     var key = String(text == null ? '' : text);
+    // Keep these AU-only exact messages out of the generic Egyptian
+    // not-covered list (which enumerates EXCL keys).
+    var auAr = {
+      'documentary lodgement IPC (A$90 or A$192), warehouse declarations and concessions; electronic N10 IPC only is included': 'رسوم تقديم الإقرار الورقي (90 أو 192 دولار أسترالي) وإقرارات المستودعات والإعفاءات؛ المحسوب هنا رسوم الإقرار الإلكتروني N10 فقط',
+      'biosecurity Full Import Declaration charges (A$48 air or A$71 sea for customs value above A$1,000); cargo channel is unknown, not included': 'رسوم الأمن الحيوي للإقرار الكامل (48 دولار أسترالي جوًا أو 71 بحرًا للقيمة الجمركية فوق 1000 دولار أسترالي)؛ وسيلة الشحن غير محددة والرسوم غير محسوبة',
+      'GST-free or concessional treatment, low-value point-of-sale GST, other applicable statutory charges': 'الإعفاءات والمعاملة التفضيلية وضريبة السلع منخفضة القيمة عند البيع والرسوم القانونية الأخرى'
+    };
+    if (LANG === 'ar' && auAr[key]) return auAr[key];
     var entry = EXCL[key];
     if (!entry) return key;
     return entry[LANG] || key;

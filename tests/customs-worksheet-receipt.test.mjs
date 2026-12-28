@@ -167,3 +167,40 @@ test('stored FX receipt must agree with the original source, URL and date',()=>{
  r.shown.fx={...fx};r.fx={...fx};assert.equal(harness([r]).csvBtn.disabled,false);
  for(const changed of [{...fx,as_of:'2026-12-24'},{...fx,source:'Other'},{...fx,source_url:'https://example.invalid/other'}]){ r.fx=changed; assert.equal(harness([r]).sheetCsv(),null); }
 });
+
+
+test('AU partial marker labels conditional subtotal in English and Arabic, never full landed', () => {
+ const base={jurisdiction:'AU',line:{code:'8501100032'},assumptions:['standard electronic'],estimate:{currency:'AUD',customs_value:2000,total_kind:'partial_standard_electronic_subtotal',total_charges:381,landed_total:2591,complete:false,components:[{status:'applied',component:'duty',category_en:'Import duty',amount:100,base:2000},{status:'applied',component:'vat',category_en:'VAT',amount:231,base:2310},{status:'applied',component:'fixed_charge',category_en:'Fixed charge',amount:50}],excludes:['documentary IPC','biosecurity']}};
+ // An erroneously supplied landed_total is intentionally injected: UI must suppress it.
+ for(const LANG of ['en','ar']){
+   const h=harness();h.LANG=LANG;
+   const newList={innerHTML:'',children:[],appendChild(c){this.children.push(c);}};
+   Object.assign(h,{askList:newList,moneyOnScreen:false,foldCardCharges:()=>{},latinDigits:String,arSpelling:String,isArabic:()=>false,bdi:String,moneyText:(n,c)=>String(n)+' '+c});
+   runInNewContext(fn('askMoney'),h);h.askMoney(base);
+   const joined=newList.children.map(c=>c.innerHTML).join(' ');
+   assert.match(joined, LANG==='ar'?/المجموع الفرعي.*مش|المجموع الفرعي.*ليس التكلفة النهائية الكاملة/:/Conditional priced-charge subtotal, not full landed cost/);
+   assert.ok(joined.includes('381 AUD'));assert.ok(!joined.includes('2591 AUD'));
+   const shown=h.chargesShown(base);
+   assert.equal(shown.total_kind,'partial_standard_electronic_subtotal');
+   assert.equal(shown.landed,null);assert.equal(shown.total,381);
+   assert.match(shown.assumptions,/Not full landed cost/);assert.match(shown.excludes,/documentary IPC.*biosecurity/);
+   // Actual current worksheet policy rejects the non-Egypt receipt.
+   const r={...row(),jurisdiction:'AU',currency:'AUD',cif:2000,shown};
+   h.sheet=[r];assert.equal(h.sheetCsv(),null);
+   // Independently inspect defensive serializer even if future worksheet policy allows AU.
+   h.worksheetBlocked=()=>false;const csv=h.sheetCsv();const cells=csv.split(/\r?\n/)[1].split('","');
+   assert.equal(cells.length,19);assert.match(cells[11],LANG==='ar'?/المجموع الفرعي/:/Conditional priced-charge subtotal/);
+   assert.ok(cells[11].includes('381.00 AUD'));assert.equal(cells[12],'');assert.equal(cells[13],'');
+   assert.match(cells[17],/documentary IPC.*biosecurity/);
+ }
+});
+
+test('Egypt receipt and total display do not get Australian marker or subtotal wording',()=>{
+ const h=harness();const a=validCard(h);
+ const shown=h.chargesShown(a);assert.equal(shown.total_kind,undefined);assert.equal(shown.landed,1100);
+ const newList={innerHTML:'',children:[],appendChild(c){this.children.push(c);}};
+ Object.assign(h,{askList:newList,foldCardCharges:()=>{},latinDigits:String,arSpelling:String,isArabic:()=>false,bdi:String,moneyText:(n,c)=>String(n)+' '+c});
+ runInNewContext(fn('askMoney'),h);h.askMoney(a);
+ const joined=newList.children.map(c=>c.innerHTML).join(' ');
+ assert.match(joined,/Total charges.*100 EGP/);assert.match(joined,/1100 EGP/);assert.doesNotMatch(joined,/Conditional priced-charge/);
+});

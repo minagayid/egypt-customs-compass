@@ -1,5 +1,4 @@
-// Australia is the second country with a full landed cost, and the only one
-// besides Egypt. These tests hold the two rules that make it defensible: every
+// Australia supplies a provisional partial estimate; it does not claim a full landed cost. These tests hold the two rules that make it defensible: every
 // component names its own source and date, and a line that can carry a tax the
 // tariff does not print refuses a total instead of guessing one.
 
@@ -37,7 +36,7 @@ test('the import processing charge follows the published bands', () => {
 test('GST is charged on the customs value plus duty, not on the value alone', () => {
   const l = line('8518309010', 500);
   const { components } = auComponents(l, { consignmentValue: 1000 });
-  const q = quote({ ...l, components }, { invoice: 1000, currency: 'AUD' });
+  const q = quote({ ...l, components }, { invoice: 1000, currency: 'AUD', jurisdiction: 'AU' });
   const duty = q.components.find((c) => c.category_en === 'Import duty');
   const gst = q.components.find((c) => c.category_en === 'VAT');
   assert.equal(duty.amount, 50);
@@ -47,14 +46,14 @@ test('GST is charged on the customs value plus duty, not on the value alone', ()
 test('the total adds duty, GST and the processing charge', () => {
   const l = line('8518309010', 500);
   const { components } = auComponents(l, { consignmentValue: 2000 });
-  const q = quote({ ...l, components }, { invoice: 1000, currency: 'AUD' });
+  const q = quote({ ...l, components }, { invoice: 1000, currency: 'AUD', jurisdiction: 'AU' });
   assert.equal(q.total_charges, 50 + 105 + 50, 'duty, GST on value plus duty, and the A$50 charge');
 });
 
 test('a consignment at or below A$1,000 carries no processing charge', () => {
   const l = line('8518309010', 500);
   const { components } = auComponents(l, { consignmentValue: 1000 });
-  const q = quote({ ...l, components }, { invoice: 1000, currency: 'AUD' });
+  const q = quote({ ...l, components }, { invoice: 1000, currency: 'AUD', jurisdiction: 'AU' });
   assert.equal(q.components.find((c) => c.category_en === 'Fixed charge').amount, 0);
   assert.equal(q.total_charges, 155);
 });
@@ -73,6 +72,23 @@ test('a line with no duty row still gets GST and the charge, not a guessed duty'
   const l = { code: '0101210021', ar: '', components: [] };
   const { components } = auComponents(l, { consignmentValue: 2000 });
   assert.ok(!components.some((c) => c.component === 'duty'), 'no duty row is invented');
-  const q = quote({ ...l, components }, { invoice: 2000, currency: 'AUD' });
+  const q = quote({ ...l, components }, { invoice: 2000, currency: 'AUD', jurisdiction: 'AU' });
   assert.equal(q.components.find((c) => c.category_en === 'VAT').amount, 200);
+});
+
+test('Australian duty excludes overseas freight and insurance, GST includes both', () => {
+  const l = line('8518309010', 500);
+  const { components } = auComponents(l, { consignmentValue: 2000 });
+  const q = quote({ ...l, components }, { invoice: 2000, freight: 200, insurance: 10, currency: 'AUD', jurisdiction: 'AU' });
+  const by = Object.fromEntries(q.components.map(c => [c.component,c]));
+  assert.equal(q.customs_value,2000);
+  assert.equal(by.duty.base,2000); assert.equal(by.duty.amount,100);
+  assert.equal(by.vat.base,2310); assert.equal(by.vat.amount,231);
+  assert.equal(by.fixed_charge.amount,50); assert.equal(q.total_charges,381);
+  assert.equal(q.landed_total,2591);
+});
+test('Egyptian customs quote semantics remain unchanged with freight', () => {
+  const q=quote(line('8518309010',500),{invoice:2000,freight:200,insurance:10,currency:'EGP'});
+  assert.equal(q.customs_value,2210);
+  assert.equal(q.components[0].amount,110.5);
 });

@@ -69,7 +69,7 @@ test('the lab uses it on every failure, not only the cap', () => {
   assert.match(LAB, /The clinical check did not run this time\. The fixed screen answered instead/);
   // The heading above the answer must not say "model output" when no model ran, and the Arabic
   // block gets its own right-to-left element so its punctuation lands at the right end.
-  assert.match(LAB, /TITLE_FIXED=\{en:'2 · Fixed screen answer, no model'/);
+  assert.match(LAB, /TITLE_FIXED=\{"en":"2 · Fixed fictional example — no model response"/);
   assert.match(LAB, /setTitle\(TITLE_FIXED\)/);
   // The heading's Arabic is its own element, so it wraps on its own line and not inside English.
   assert.match(HTML, /<span id="result-title-ar" dir="rtl" lang="ar" style="display:block">/);

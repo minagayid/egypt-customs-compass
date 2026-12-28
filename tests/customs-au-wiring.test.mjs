@@ -39,10 +39,18 @@ test('an Australian code is priced in AUD with GST and the processing charge nam
   assert.ok(estimate, 'a total is computed');
   assert.equal(estimate.currency, 'AUD');
   const byName = Object.fromEntries(estimate.components.map((c) => [c.component, c]));
-  assert.equal(byName.duty.amount, money(20600 * 0.05));
+  assert.equal(byName.duty.amount, money(20000 * 0.05));
   assert.equal(byName.vat.amount, money((20600 + byName.duty.amount) * 0.10));
   assert.equal(byName.fixed_charge.amount, 152, 'over A$10,000 pays A$152');
   assert.equal(estimate.total_charges, money(byName.duty.amount + byName.vat.amount + 152));
+  assert.equal(estimate.customs_value,20000);
+  assert.equal(estimate.complete,false);
+  assert.equal(estimate.landed_total,null);
+  assert.equal(estimate.partial_landed_total, money(20600 + estimate.total_charges));
+  assert.match(answer.headline,/subtotal.*Not a full landed total/i);
+  assert.match(answer.excludes.join(' '),/A\$48 air or A\$71 sea/);
+  assert.match(answer.excludes.join(' '),/A\$90 or A\$192/);
+  assert.match(answer.assumptions.join(' '),/customs value.*overseas freight/);
 });
 
 test('the GST and the processing charge carry their own sources and dates', async () => {
@@ -103,14 +111,14 @@ test('a value already in AUD is used as given, with no conversion', async () => 
   assert.equal(answer.estimate.customs_value, 5000);
 });
 
-test('a small consignment pays no processing charge', async () => {
+test('a small consignment refuses a misleading border total', async () => {
   const answer = await handleEstimate(
     { input: '8501100032', kind: 'code', jurisdiction: 'AU', value: { invoice: 900, currency: 'AUD' } },
     depsFor(),
   );
-  const fixed = answer.estimate.components.find((c) => c.component === 'fixed_charge');
-  assert.equal(fixed.amount, 0);
-  assert.equal(answer.estimate.total_charges, money(answer.estimate.components.find((c) => c.component === 'duty').amount + answer.estimate.components.find((c) => c.component === 'vat').amount));
+  assert.equal(answer.estimate,null);
+  assert.match(answer.notes.join(' '),/A\$1,000 or less.*vendor GST/i);
+  assert.match(answer.headline,/No total/);
 });
 
 test('an unsupported country still says only two countries price a line', async () => {
@@ -118,4 +126,18 @@ test('an unsupported country still says only two countries price a line', async 
   assert.equal(answer.ok, false);
   assert.equal(answer.error.code, 'jurisdiction_not_ready');
   assert.match(answer.error.message, /Egypt and Australia/);
+});
+
+test('IPC threshold uses customs value, not freight and insurance', async () => {
+  const low = await handleEstimate({ input: '8501100032', kind: 'code', jurisdiction:'AU', value:{invoice:1000,freight:200,insurance:10,currency:'AUD'} }, depsFor());
+  assert.equal(low.estimate,null);
+  const high = await handleEstimate({ input: '8501100032', kind: 'code', jurisdiction:'AU', value:{invoice:9900,freight:200,insurance:10,currency:'AUD'} }, depsFor());
+  assert.equal(high.estimate.components.find(c=>c.component==='fixed_charge').amount,50);
+  const exact = await handleEstimate({ input: '8501100032', kind: 'code', jurisdiction:'AU', value:{invoice:10000,freight:200,currency:'AUD'} }, depsFor());
+  assert.equal(exact.estimate.components.find(c=>c.component==='fixed_charge').amount,152);
+});
+test('freight alone is not a declared customs value', async () => {
+  const answer = await handleEstimate({input:'8501100032',kind:'code',jurisdiction:'AU',value:{invoice:0,freight:1200,currency:'AUD'}},depsFor());
+  assert.equal(answer.estimate,null);
+  assert.match(answer.notes.join(' '),/not freight or insurance alone/);
 });

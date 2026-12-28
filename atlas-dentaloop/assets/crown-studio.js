@@ -194,6 +194,25 @@ const tx = (key) => { const full = lang(); const e = EXTRA[full] || EXTRA[full.s
 /* One numeral system on the whole site: Latin digits everywhere, Arabic pages included. This is
    Mina's call of 17 Dec on the Arabic pages, and the Denta Lab tool already prints Latin digits.
    A reader comparing the screen with a lab's paperwork should not have to convert numerals. */
+/* Current selection and acceptance state, not the previous example, own the copy.
+   Labels describe educational geometry only; they never certify fit or manufacture. */
+const STATE_COPY = {
+  en: ['No input selected.', 'Reading the selected input.', 'Selected published specimen 36 (uncropped, teeth 35–37).', 'Selected local file.', 'Input selected; no accepted crown design.', 'No accepted crown design', 'Generated crown geometry preview', 'Crown geometry measurements', '3D preview unavailable', 'Educational geometry only; not a clinical design or milling approval.'],
+  ar: ['لم يتم اختيار مدخل.', 'جارٍ قراءة المدخل المختار.', 'العينة المنشورة المختارة 36 (غير مقتطعة، الأسنان 35–37).', 'الملف المحلي المختار.', 'تم اختيار مدخل؛ لا يوجد تصميم تاج مقبول.', 'لا يوجد تصميم تاج مقبول', 'معاينة هندسة التاج المولَّد', 'قياسات هندسة التاج', 'معاينة ثلاثية الأبعاد غير متاحة', 'هندسة تعليمية فقط؛ ليست تصميماً سريرياً أو موافقة على التفريز.'],
+  fr: ['Aucune entrée sélectionnée.', 'Lecture de l’entrée sélectionnée.', 'Spécimen publié 36 sélectionné (non recadré, dents 35–37).', 'Fichier local sélectionné.', 'Entrée sélectionnée ; aucune couronne validée.', 'Aucune couronne validée', 'Aperçu de la géométrie de la couronne générée', 'Mesures géométriques de la couronne', 'Aperçu 3D indisponible', 'Géométrie pédagogique uniquement ; ni conception clinique ni autorisation d’usinage.'],
+  de: ['Keine Eingabe ausgewählt.', 'Ausgewählte Eingabe wird gelesen.', 'Veröffentlichtes Präparat 36 ausgewählt (unbeschnitten, Zähne 35–37).', 'Lokale Datei ausgewählt.', 'Eingabe ausgewählt; kein akzeptierter Kronenentwurf.', 'Kein akzeptierter Kronenentwurf', 'Vorschau der erzeugten Kronengeometrie', 'Maße der Kronengeometrie', '3D-Vorschau nicht verfügbar', 'Nur Lehrgeometrie; kein klinischer Entwurf und keine Fräsfreigabe.'],
+  es: ['No se ha seleccionado ninguna entrada.', 'Leyendo la entrada seleccionada.', 'Espécimen publicado 36 seleccionado (sin recortar, dientes 35–37).', 'Archivo local seleccionado.', 'Entrada seleccionada; ningún diseño de corona aceptado.', 'Ningún diseño de corona aceptado', 'Vista previa de la geometría de corona generada', 'Medidas geométricas de la corona', 'Vista previa 3D no disponible', 'Solo geometría educativa; no es un diseño clínico ni una autorización de fresado.'],
+  ru: ['Входные данные не выбраны.', 'Чтение выбранных данных.', 'Выбран опубликованный образец 36 (без обрезки, зубы 35–37).', 'Выбран локальный файл.', 'Данные выбраны; принятого проекта коронки нет.', 'Нет принятого проекта коронки', 'Предпросмотр сгенерированной геометрии коронки', 'Геометрические размеры коронки', '3D-предпросмотр недоступен', 'Только учебная геометрия; не клинический проект и не разрешение на фрезеровку.'],
+  hi: ['कोई इनपुट नहीं चुना गया।', 'चुना गया इनपुट पढ़ा जा रहा है।', 'प्रकाशित नमूना 36 चुना गया (बिना क्रॉप, दाँत 35–37)।', 'स्थानीय फ़ाइल चुनी गई।', 'इनपुट चुना गया; कोई स्वीकृत क्राउन डिज़ाइन नहीं।', 'कोई स्वीकृत क्राउन डिज़ाइन नहीं', 'बनाई गई क्राउन ज्यामिति का पूर्वावलोकन', 'क्राउन ज्यामिति के माप', '3D पूर्वावलोकन उपलब्ध नहीं', 'केवल शैक्षिक ज्यामिति; नैदानिक डिज़ाइन या मिलिंग की मंजूरी नहीं।'],
+  'zh-hans': ['尚未选择输入。', '正在读取所选输入。', '已选择已发表的标本 36（未裁剪，35–37 号牙）。', '已选择本地文件。', '已选择输入；没有通过检查的牙冠设计。', '没有通过检查的牙冠设计', '生成的牙冠几何预览', '牙冠几何测量', '3D 预览不可用', '仅供教学的几何模型；不是临床设计或铣削许可。']
+};
+function selectionCopy(kind, state, hasRenderer) {
+  const l = lang(), c = STATE_COPY[l] || STATE_COPY[l.split('-')[0]] || STATE_COPY.en;
+  const note = state === 'idle' ? c[0] : kind === 'example' ? tx('example_note') : kind === 'licensed' ? c[2] : c[3];
+  const accepted = state === 'designed';
+  const label = !hasRenderer ? c[8] : accepted ? c[6] : state === 'idle' ? c[0] : state === 'loading' ? c[1] : c[4];
+  return {note, label, heading: accepted ? c[7] : c[5], tag: accepted ? label : '', fine: c[9]};
+}
 const arDigits = () => false;
 const fmt = (v, d = 1) => Number(v).toLocaleString(arDigits() ? 'ar-EG' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 /* A number and its unit are one left-to-right run. Inside an Arabic paragraph the bidi algorithm
@@ -870,8 +889,8 @@ function mount(root) {
       <button class="btn ghost small" type="button" data-licensed>${tx('licensed')}</button>
       <button class="btn ghost small" type="button" data-scan-toggle aria-pressed="true">${t.scan}</button>
     </div>
-    <p class="cs-fine" data-example-note>${t.example_note || ''}</p>
-    <div class="cs-stage"><canvas role="img" aria-label="${t.label}"></canvas><span class="cs-tag" data-tag></span></div>
+    <p class="cs-fine" data-example-note>${selectionCopy(null, 'idle', true).note}</p>
+    <div class="cs-stage"><canvas role="img" aria-label="${selectionCopy(null, 'idle', true).label}"></canvas><span class="cs-tag" data-tag></span></div>
     <p class="cs-status" role="status" aria-live="polite">${t.none}</p>
     <div class="cs-controls">
       <label>${t.gap} <input type="range" data-gap min="0" max="100" step="5" value="30"><b data-gapv>30 µm</b></label>
@@ -879,11 +898,11 @@ function mount(root) {
       <label>${t.tilt} <input type="range" data-tilt min="-15" max="15" step="1" value="0"><b data-tiltv>0°</b></label>
       <label>${t.type} <select data-kind><option value="auto">${t.auto}</option><option value="molar">${t.molar}</option><option value="premolar">${t.premolar}</option><option value="anterior">${t.anterior}</option></select></label>
     </div>
-    <div class="cs-box"><div class="cs-cap">${t.out}</div><dl class="cs-out"></dl></div>
+    <div class="cs-box"><div class="cs-cap" data-result-heading>${selectionCopy(null, 'idle', true).heading}</div><dl class="cs-out"></dl></div>
     <div><button class="btn small" type="button" data-download disabled>${t.dl}</button></div>
     <p class="cs-note" role="note">${t.field_note}</p>
     <p class="cs-fine" data-density hidden></p>
-    <p class="cs-fine">${t.fine}</p>
+    <p class="cs-fine" data-state-fine>${selectionCopy(null, 'idle', true).fine}</p>
     <p class="cs-fine cs-credit"><a href="https://doi.org/10.6084/m9.figshare.34067511" rel="noopener">${t.credit}</a></p>
     <p class="cs-fine cs-licensed-note">${tx('licensed_note')}</p>
     <section class="cs-panel" aria-labelledby="cs-panel-h" data-panel hidden>
@@ -984,6 +1003,15 @@ function mount(root) {
   });
   canvas.setAttribute('tabindex', '0');
 
+  function setSelectionCopy(state) {
+    const copy = selectionCopy(STUDIO.selection.kind, state, draws());
+    wrap.querySelector('[data-example-note]').textContent = copy.note;
+    canvas.setAttribute('aria-label', copy.label);
+    wrap.querySelector('[data-result-heading]').textContent = copy.heading;
+    tag.textContent = copy.tag;
+    wrap.querySelector('[data-state-fine]').textContent = copy.fine;
+  }
+
   function setScanVisible(on) { scanGroup.visible = on; apply(); }
 
   function frame(radius) {
@@ -1036,6 +1064,7 @@ function mount(root) {
     document.documentElement.removeAttribute('data-atlas-busy');
     resetScanState();
     status.textContent = t.loading;
+    setSelectionCopy('loading');
     return token;
   }
 
@@ -1045,6 +1074,7 @@ function mount(root) {
     STUDIO.selection.designed = 0;
     document.documentElement.removeAttribute('data-atlas-busy');
     resetScanState();
+    setSelectionCopy('idle');
   }
 
   /* A design is a function of a scan, so the controls that change it are only live while a scan
@@ -1086,6 +1116,7 @@ function mount(root) {
       status.textContent = tx('noSurface');
       dl.disabled = true;
       STUDIO.selection.designed = 0;
+      setSelectionCopy('refused');
       apply();
       return;
     }
@@ -1102,6 +1133,7 @@ function mount(root) {
       status.textContent = tx('noMarginScan');
       dl.disabled = true;
       STUDIO.selection.designed = 0;
+      setSelectionCopy('refused');
       apply();
       return;
     }
@@ -1111,6 +1143,7 @@ function mount(root) {
       status.textContent = tx('notTooth');
       dl.disabled = true;
       STUDIO.selection.designed = 0;
+      setSelectionCopy('refused');
       apply();
       return;
     }
@@ -1153,7 +1186,7 @@ function mount(root) {
       density.textContent = line ? line.replace('{n}', fmt(tris, 0)) : '';
       density.hidden = !line;
     }
-    tag.innerHTML = `${t.label}`;
+    setSelectionCopy('designed');
     status.textContent = draws() ? t.ready : t.no3d;
     STUDIO.selection.designed = STUDIO.selection.token;
     dl.disabled = false;
@@ -1227,6 +1260,7 @@ function mount(root) {
       STUDIO.selection.pending = false;
       setControlsEnabled(false);
       status.textContent = t.failed;
+      setSelectionCopy('failed');
     }
   });
 
@@ -1296,7 +1330,7 @@ function mount(root) {
        no crown, no numbers and no export behind, and a control moved afterwards has no scan to
        design from. */
     const token = beginSelection('file');
-    if (f.size > MAX_BYTES) { STUDIO.selection.pending = false; status.textContent = tx('tooBig'); return; }
+    if (f.size > MAX_BYTES) { STUDIO.selection.pending = false; status.textContent = tx('tooBig'); setSelectionCopy('failed'); return; }
     try {
       const buf = await f.arrayBuffer();
       if (!LOADS.current(token)) return;
@@ -1309,6 +1343,7 @@ function mount(root) {
       STUDIO.selection.pending = false;
       STUDIO.selection.designed = 0;
       status.textContent = t.failed;
+      setSelectionCopy('failed');
     }
   }
   root._csLoadFile = useFile;
@@ -1334,7 +1369,8 @@ function mount(root) {
   });
 
   resize();
-  if (!crownData) status.textContent = draws() ? t.none : t.no3d;
+  setSelectionCopy('idle');
+  if (!crownData) status.textContent = t.none;
   // The worked example used to load on mount, "so the slot is never an empty frame". It also
   // enabled the download before a visitor had chosen anything, and every remount designed it
   // again over the scan they had chosen. The slot keeps its reserved height; the visitor now
@@ -1967,5 +2003,5 @@ function designFromField(raw, opts) {
   return { refused: false, crown, prepared };
 }
 
-root.AtlasCrownStudio = { designFromField, LOADS, putValue, vertexNormals, offset, signedVolume, orientOutward, components, openBoundaryCount, splitPrep, boundaryLoops, areaOf, enclosedVolume, capLoops, parseSTL, parseOBJ, exampleScan, smoothstep, addAnatomy, weld, compact, snapAxis, solidTopology, buildCrown, prepareScan, kindFor, designFromScan, toSTL, mount, mountLab, boot, COPY, lang, T, EXTRA, tx, arDigits, fmt, FAN_CAP, CSS };
+root.AtlasCrownStudio = { designFromField, LOADS, putValue, vertexNormals, offset, signedVolume, orientOutward, components, openBoundaryCount, splitPrep, boundaryLoops, areaOf, enclosedVolume, capLoops, parseSTL, parseOBJ, exampleScan, smoothstep, addAnatomy, weld, compact, snapAxis, solidTopology, buildCrown, prepareScan, kindFor, designFromScan, toSTL, mount, mountLab, boot, COPY, lang, T, EXTRA, tx, selectionCopy, arDigits, fmt, FAN_CAP, CSS };
 })(typeof self !== 'undefined' ? self : globalThis);

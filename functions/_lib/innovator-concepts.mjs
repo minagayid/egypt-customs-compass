@@ -164,7 +164,7 @@ ${body}`;
     '1. Never claim novelty, patentability, or freedom to operate. You are not filing anything and not performing a novelty search.',
     '2. Write only from the documents given. If a number, dimension, material or ratio is not in a document, do not invent it; say the value must be measured or chosen.',
     '3. Every concept must list the records it came from in "basedOn", using the ids exactly as given.',
-    '4. The description is an ordered build sequence: steps a workshop could follow, in order, each one action.',
+    '4. The description contains at least three ordered steps, each one action; parts must contain at least one named component.',
     '5. The use statement says where this would be used in the stated field and what it replaces.',
     '6. For every record you cite, add it to "takenFrom" with the exact element you took from that record: the part, number, material, step or finding, quoted or close to it. A concept whose takenFrom does not name every cited record is discarded.',
     /* The model was reading "do not invent an element" as "write nothing", and
@@ -176,7 +176,7 @@ ${body}`;
     'Answer with JSON only, no prose around it. Always answer with concepts: an empty list is a failure.',
   ].join('\n');
 
-  const schema = `{"concepts":[{"title":"short name","abstract":"3-5 sentences","description":["step 1","step 2"],"use":"where it is used in the field","parts":["part name"],"basedOn":["doi:10.xxxx/yyyy"],"takenFrom":[{"id":"doi:10.xxxx/yyyy","element":"the element, number or step taken from that record"}]}]}`;
+  const schema = `{"concepts":[{"title":"short name","abstract":"3-5 sentences","description":["step 1","step 2","step 3"],"use":"where it is used in the field","parts":["part name"],"basedOn":["doi:10.xxxx/yyyy"],"takenFrom":[{"id":"doi:10.xxxx/yyyy","element":"the element, number or step taken from that record"}]}]}`;
 
   /* The words a person typed in the search box are the clearest statement of
      what they want; the optional field is a second one. Dropping the search words
@@ -290,7 +290,7 @@ export function buildRetryMessages({ items, field, query, sources, previousRaw, 
     '',
     'Answer again, JSON only, same shape, with these fixes:',
     `Cite these records using these ids exactly: ${ids.join(', ')}.`,
-    'Every concept needs "basedOn" with at least one of those ids, and "takenFrom" with one entry per cited id, whose "element" is a phrase that appears in that record text.',
+    'Every concept needs "basedOn" with at least one of those ids, and "takenFrom" with one entry per cited id, whose "element" is a phrase that appears in that record text. No other ids; include named parts and at least three ordered steps.',
     'If a concept cannot name a real element from a record, drop that concept and write another.',
     'Every concept must serve the stated FIELD AND INTENT, not the records own topic.',
     `Write exactly ${ASK_CONCEPTS} concepts that each cite at least one of those ids.`,
@@ -350,8 +350,9 @@ export function parseConcepts(raw, allowedIds, texts) {
   const concepts = [];
   const dropped = [];
   for (const [index, entry] of list.entries()) {
-    const basedOn = (Array.isArray(entry?.basedOn) ? entry.basedOn : [])
-      .map((x) => clean(String(x), 240)).filter((x) => allowed.has(x));
+    const statedRefs = (Array.isArray(entry?.basedOn) ? entry.basedOn : [])
+      .map((x) => clean(typeof x === 'string' ? x : '', 240));
+    const basedOn = [...new Set(statedRefs.filter((x) => allowed.has(x)))];
     const title = clean(entry?.title, 160);
     const abstract = clean(entry?.abstract, 1200);
     const steps = (Array.isArray(entry?.description) ? entry.description : [])
@@ -360,9 +361,11 @@ export function parseConcepts(raw, allowedIds, texts) {
     const parts = [...new Set((Array.isArray(entry?.parts) ? entry.parts : [])
       .map((p) => clean(p, 80)).filter(Boolean))].slice(0, 12);
     if (!basedOn.length) { dropped.push({ index, reason: 'no_source' }); continue; }
+    if (statedRefs.some((id) => !allowed.has(id))) { dropped.push({ index, reason: 'invalid_reference' }); continue; }
     const takenFrom = (Array.isArray(entry?.takenFrom) ? entry.takenFrom : [])
-      .map((x) => ({ id: clean(String(x?.id || ''), 240), element: clean(String(x?.element || ''), 300) }))
-      .filter((x) => allowed.has(x.id) && x.element);
+      .map((x) => ({ id: clean(x?.id, 240), element: clean(x?.element, 300) }));
+    if (takenFrom.some((x) => !basedOn.includes(x.id))) { dropped.push({ index, reason: 'invalid_reference' }); continue; }
+    if (takenFrom.some((x) => !x.element)) { dropped.push({ index, reason: 'no_derivation' }); continue; }
     const named = new Set(takenFrom.map((x) => x.id));
     if (!basedOn.every((id) => named.has(id))) { dropped.push({ index, reason: 'no_derivation' }); continue; }
     if (texts) {
@@ -379,7 +382,7 @@ export function parseConcepts(raw, allowedIds, texts) {
         continue;
       }
     }
-    if (!title || !abstract || steps.length < 3 || !use) { dropped.push({ index, reason: 'incomplete' }); continue; }
+    if (!title || !abstract || steps.length < 3 || !use || !parts.length) { dropped.push({ index, reason: 'incomplete' }); continue; }
     const warnings = [];
     if (NOVELTY.test(`${title} ${abstract} ${use}`)) warnings.push('novelty_language');
     const concept = { id: `c${concepts.length + 1}`, title, abstract, description: steps, use, parts, basedOn, takenFrom, warnings, index };
