@@ -2309,7 +2309,12 @@
     var store = storeFor(mode);
     if (!store) return;
     var code = lookupCode(search.value);
-    if (!/^[0-9]{6,10}$/.test(code)) { list.innerHTML = ''; setStatus(L('store_hint', ''), ''); return; }
+    if (!/^[0-9]{6,10}$/.test(code)) {
+      list.innerHTML = '';
+      if (String(search.value || '').trim()) setStatus(L('ask_invalid_code', 'That tariff code is not valid. Check its digits and try again.'), 'warn');
+      else setStatus(L('store_hint', ''), '');
+      return;
+    }
     var chapter = code.slice(0, 2);
     if ((store.chapters || []).indexOf(chapter) === -1) {
       /* The chapter was never loaded. Saying "not found" here would read as a statement about
@@ -2352,56 +2357,18 @@
         if (!rows || !stillCurrent()) return;
         var hits = rows.filter(function (row) { return row.national_code === code; });
         var parent = false;
-        if (!hits.length && code.length === 10) {
-          hits = rows.filter(function (row) { return row.national_code === code.slice(0, 8); });
-          parent = hits.length > 0;
-        }
-        /* A shorter code is a heading, not a mistake: 870321 is the parent of several national
-           lines, so list what sits under it instead of saying nothing was found. */
-        if (!hits.length && code.length < 10) {
+        // A six-digit HS subheading can be browsed explicitly. Longer national
+        // keys are exact: do not pad eight digits, truncate ten digits or
+        // display another national code as the requested result.
+        if (!hits.length && code.length === 6) {
           hits = rows.filter(function (row) { return row.national_code.indexOf(code) === 0; })
             .slice(0, 25);
           parent = true;
         }
         list.innerHTML = '';
         if (!hits.length) {
-          /* A code that another country's schedule prints, typed into this market, used to get
-             one grey sentence about "the loaded chapter", which reads as nothing happening. Say
-             which market this is, that its schedule does not print the code, and — when the
-             schedule does print something under the same six-digit stem — put those lines on
-             screen to pick from. A reader who typed an Egyptian code into the UK gets the UK
-             lines that exist, not silence. */
-          var stem = code.slice(0, 6);
-          var near = rows.filter(function (row) { return String(row.national_code).indexOf(stem) === 0; })
-            .slice(0, 6);
-          var market = storeName(store);
-          if (near.length) {
-            /* The sentence goes in as the first item of the list, not in the status line below
-               it: the status sits under the list, so a colon at the end of it pointed at nothing
-               while the rows it promised were already on screen above. */
-            var head = document.createElement('li');
-            head.className = 'status';
-            head.setAttribute('data-state', 'error');
-            head.innerHTML = fmt(L('not_found_stem', ''),
-              { code: bdi(code), country: esc(market), stem: bdi(stem) });
-            list.appendChild(head);
-            setStatus('', '');
-            near.forEach(function (row) {
-              var li = document.createElement('li');
-              var button = document.createElement('button');
-              button.type = 'button';
-              button.setAttribute('dir', 'ltr');
-              button.innerHTML = '<span class="mono">' + esc(row.national_code) + '</span> · ' +
-                esc(componentText(row)) + ' · ' + esc(rowRateText(row)) + ' · ' + esc(regimeWord(row)) +
-                '<br><span style="font-size:11.5px;opacity:.85">' + originHtml(row) +
-                ' · ' + whenHtml(row) + '</span>';
-              button.addEventListener('click', function () { paintStore(row, store, false, rows); });
-              li.appendChild(button); list.appendChild(li);
-            });
-            return;
-          }
-          setStatusHtml(fmt(L('not_found_market', ''),
-            { code: bdi(code), country: esc(market) }), 'error');
+          setStatusHtml(fmt(L('not_found_market', '{country} does not print the code {code}, so no rate is shown. No rate is substituted for it.'),
+            { code: bdi(code), country: esc(storeName(store)) }), 'error');
           return;
         }
         /* Stable sort: rows of one regime keep the order the publisher printed. */
@@ -2428,7 +2395,7 @@
            answer a question the reader did not ask. */
         var codes = {};
         hits.forEach(function (r) { codes[r.national_code] = 1; });
-        if (autoPick && Object.keys(codes).length === 1) paintStore(hits[0], store, parent, rows);
+        if (autoPick && !parent && Object.keys(codes).length === 1) paintStore(hits[0], store, parent, rows);
         /* Duty and VAT are two rows of one code, so they are one tariff line:
            counting rows printed "2 matching lines" over a single line. */
         setStatus(fmt(L('matches', ''), { n: counted(Object.keys(codes).length, 'matches') }), 'ok');
@@ -3764,6 +3731,11 @@
         return;
       }
       lookupStore(true);
+      return;
+    }
+    // Numeric-looking but malformed input is not a product description.
+    if (/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(text) && /^[0-9\u0660-\u0669\u06F0-\u06F9.\s\/-]+$/.test(text)) {
+      invalidateMoney(L('ask_invalid_code', 'That tariff code is not valid. Check its digits and try again.'), 'warn');
       return;
     }
     if (/^https?:\/\/\S+$/i.test(text)) {

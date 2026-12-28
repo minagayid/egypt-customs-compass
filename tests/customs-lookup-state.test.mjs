@@ -13,12 +13,14 @@ function fn(name){
  const end=source.indexOf('\n  }\n',start);assert.ok(end>start,name);
  return source.slice(start,end+4);
 }
-function harness(){
- function el(){let html='';return {children:[],hidden:false,value:'',textContent:'',attrs:{},get innerHTML(){return html},set innerHTML(v){html=v;this.children=[]},appendChild(c){this.children.push(c)},setAttribute(k,v){this.attrs[k]=v},addEventListener(){}}}
+function harness(chapter='01'){
+ const chapterRows=chapter==='01'?rows:JSON.parse(readFileSync(new URL('../data/tariffs/us/chapters/ch-'+chapter+'.json',import.meta.url),'utf8'));
+ const marketStore={...store,chapters:[chapter],counts:{lines:chapterRows.length}};
+ function el(){let html='';return {children:[],hidden:false,value:'',textContent:'',attrs:{},handlers:{},get innerHTML(){return html},set innerHTML(v){html=v;this.children=[]},appendChild(c){this.children.push(c)},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this.handlers[k]=f;}}}
  const H={mode:'US',search:el(),list:el(),rateBox:el(),actions:el(),askEl:el(),askHead:el(),askBox:el(),askList:el(),askStatus:el(),searchFromAnswer:false,chapterCtl:null,chapterLookupSeq:0,marketGen:5,askSeq:0,repriceGate:null,repriceTimer:null,selected:{code:'OLD'},bound:{code:'OLD'},cardSrc:{},answerShown:true,LANG:'en',
-  document:{createElement:el},AbortController,clearTimeout(){},storeFor:()=>store,storeName:s=>s.name_en,L:(k,d)=>d||k,fmt:(s,v)=>s+' '+Object.values(v).join(' '),esc:String,bdi:String,counted:String,chapterSpan:x=>x.join(','),componentText:r=>r.component,rowRateText:r=>r.raw_rate_text,regimeWord:r=>r.regime,originHtml:()=>'',whenHtml:()=>'',regimeRank:r=>r.regime==='mfn'?0:1,
+  document:{createElement:el},AbortController,clearTimeout(){},storeFor:()=>marketStore,storeName:s=>s.name_en,L:(k,d)=>d||k,fmt:(s,v)=>s+' '+Object.values(v).join(' '),esc:String,bdi:String,counted:String,chapterSpan:x=>x.join(','),componentText:r=>r.component,rowRateText:r=>r.raw_rate_text,regimeWord:r=>r.regime,originHtml:()=>'',whenHtml:()=>'',regimeRank:r=>r.regime==='mfn'?0:1,
   cancelPendingAdd(){},paintSheetNote(){},syncActions(){},renderCardSpecial(){},invalidateMoney(message){H.moneyMessage=message;H.askList.innerHTML='';},setStatus(msg,state){H.statusText=msg;H.statusState=state;},setStatusHtml(msg,state){H.statusText=msg;H.statusState=state;},askSay(){},askClear(){},paintStore(r){H.selected={code:r.national_code};H.rateBox.hidden=false;H.actions.hidden=false;H.picks.push(r.national_code)},picks:[],
-  WORDS_MARKETS:['GB','CA','AU'],wordsMarketNames:()=>['Egypt'],listJoin:a=>a.join(', '),fetch(url){H.requests.push(url);return Promise.resolve({ok:true,json:async()=>rows});},requests:[]};
+  WORDS_MARKETS:['GB','CA','AU'],wordsMarketNames:()=>['Egypt'],listJoin:a=>a.join(', '),fetch(url){H.requests.push(url);return Promise.resolve({ok:true,json:async()=>chapterRows});},requests:[]};
  runInNewContext(['lookupCode','lookupStore','clearLine','askSubmit'].map(fn).join('\n'),H);return H;
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -65,4 +67,39 @@ test('answer-owned lookup keeps the valid estimate pathway, but stale response i
  const h=harness();h.searchFromAnswer=true;h.search.value=snapshotCode;
  await h.lookupStore(true);
  assert.equal(h.moneyMessage,undefined);assert.equal(h.selected.code,snapshotCode);
+});
+
+
+test('US exact eight-digit 8471.30.01 misses, never pads to archived 8471300100',async()=>{
+ const ch84=JSON.parse(readFileSync(new URL('../data/tariffs/us/chapters/ch-84.json',import.meta.url),'utf8'));
+ assert.equal(ch84.filter(r=>r.national_code==='84713001').length,0);
+ assert.equal(ch84.filter(r=>r.national_code==='8471300100').length,2);
+ const h=harness('84');h.askEl.value='8471.30.01';h.askSubmit();await tick();
+ assert.deepEqual(h.requests,['/data/tariffs/us/chapters/ch-84.json']);
+ assert.equal(h.statusState,'error');assert.match(h.statusText,/does not print the code/);
+ assert.match(h.statusText,/No rate is substituted/);
+ assert.equal(h.selected,null);assert.equal(h.rateBox.hidden,true);assert.equal(h.actions.hidden,true);
+ assert.equal(h.list.children.length,0);assert.deepEqual(h.picks,[]);
+});
+test('the true ten-digit key works; six-digit browse needs explicit native button selection',async()=>{
+ const h=harness('84');h.askEl.value='8471.30.01.00';h.askSubmit();await tick();
+ assert.equal(h.selected.code,'8471300100');assert.equal(h.statusState,'ok');
+ h.picks=[];h.askEl.value='8471.30';h.askSubmit();await tick();
+ assert.equal(h.statusState,'ok');assert.equal(h.selected,null);assert.equal(h.rateBox.hidden,true);
+ assert.equal(h.list.children.length,2);assert.deepEqual(h.picks,[]);
+ // Native type=button is keyboard-activatable; the same explicit click handler
+ // is bound for keyboard/pointer activation, and only then opens the row.
+ const button=h.list.children[0].children[0];assert.equal(button.type,'button');assert.equal(typeof button.handlers.click,'function');
+ button.handlers.click();assert.equal(h.selected.code,'8471300100');assert.deepEqual(h.picks,['8471300100']);
+});
+test('a missing ten-digit code never truncates to an existing eight-digit key',async()=>{
+ const h=harness('01');h.search.value='0101210099';await h.lookupStore(true);
+ assert.equal(h.statusState,'error');assert.equal(h.selected,null);assert.equal(h.list.children.length,0);
+ assert.match(h.statusText,/No rate is substituted/);
+});
+test('malformed numeric input gives action-oriented invalid-code warning rather than a generic hint',async()=>{
+ const h=harness('84');h.search.value='8471..30.01';await h.lookupStore(true);
+ assert.equal(h.statusState,'warn');assert.match(h.statusText,/code is not valid/);assert.equal(h.requests.length,0);
+ h.askEl.value='8471..30.01';h.askSubmit();assert.match(h.moneyMessage,/code is not valid/);
+ assert.equal(h.selected,null);assert.equal(h.list.children.length,0);
 });
