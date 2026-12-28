@@ -120,11 +120,12 @@ test('the three charging cases still behave: a rate, a rate that needs a quantit
     comp({ component: 'fixed_charge', method: 'other', rate_bps: null, raw: 'بحد ادنى 60 جنية', base: 'not-stated' }),
   ]), { invoice: 1000 });
 
-  assert.equal(q.components.find((c) => c.component === 'duty').amount, 300);
-  const perUnit = q.components.find((c) => c.component === 'table_tax');
-  assert.equal(perUnit.status, 'needs_quantity');
-  assert.equal(perUnit.amount, null);
-  assert.equal(q.components.find((c) => c.component === 'fixed_charge').status, 'not_a_percentage');
+  assert.equal(q.minimum_rule_unresolved, true);
+  assert.equal(q.complete, false);
+  assert.equal(q.total_charges, null);
+  assert.equal(q.landed_total, null);
+  assert.ok(q.components.every(c => c.amount === null));
+  assert.equal(q.components.find((c) => c.component === 'fixed_charge').status, 'minimum_rule_unresolved');
 
   const withQuantity = quote(lineOf([
     comp({ component: 'duty', rate_bps: 3000 }),
@@ -133,7 +134,7 @@ test('the three charging cases still behave: a rate, a rate that needs a quantit
   assert.equal(withQuantity.components.find((c) => c.component === 'table_tax').amount, 150);
 });
 
-test('across the whole Egyptian store, every charge with a stated base is priced', () => {
+test('across the Egyptian store, every charge with a stated base is priced except unresolved minimum rules', () => {
   const { rows, lines } = store();
   const stated = rows.filter((r) => STATED.has(String(r.valuation_base || '').toLowerCase())
     && r.method === 'ad_valorem' && r.rate_bps != null && r.rate_bps > 0);
@@ -146,6 +147,11 @@ test('across the whole Egyptian store, every charge with a stated base is priced
   const short = [];
   for (const line of lines) {
     const q = quote(line, { invoice: 1000 });
+    if (q.minimum_rule_unresolved) {
+      assert.equal(q.total_charges, null);
+      assert.equal(q.complete, false);
+      continue;
+    }
     const types = new Set(line.components.map((c) => c.component));
     for (const type of types) {
       // A preferential row is shown beside the ordinary rate and not applied
@@ -164,13 +170,14 @@ test('across the whole Egyptian store, every charge with a stated base is priced
   assert.ok(statedSeen > 600, 'the count test is actually looking at charges: ' + statedSeen);
 });
 
-test('across the whole store, the only refusals are charges whose base nobody states', () => {
+test('outside unresolved minimum-rule lines, the other refusals are charges whose base nobody states', () => {
   const { lines } = store();
   // Counted from the lines the engine is handed, not from the raw rows: the
   // loader drops a duplicate row, and a test that counts what the engine never
   // sees would fail for the wrong reason.
   const silent = [];
   for (const line of lines) {
+    if (quote(line, { invoice: 1000 }).minimum_rule_unresolved) continue;
     for (const c of line.components) {
       if (!STATED.has(String(c.base || '').toLowerCase())
         && c.method === 'ad_valorem' && c.rate_bps > 0 && c.component !== 'vat') silent.push(c.component);
@@ -194,6 +201,27 @@ test('across the whole store, the only refusals are charges whose base nobody st
   // VAT is the exception, and it is a statute rather than an inference: VAT law
   // 67 of 2016 puts it on the value plus duty whatever the line prints.
   assert.equal(refused.vat, 0);
+});
+
+test('all 18 published minimum pairs survive succession and withhold all monetary totals', () => {
+  const { lines } = store();
+  const blocked = lines.filter(l => l.components.some(c => c.kind === 'minimum'));
+  assert.equal(blocked.length,18);
+  for (const line of blocked) for (const quantity of [0, 100]) {
+    const answer = buildAnswer({ line, values: { invoice: 1000, quantity } });
+    const q = answer.estimate;
+    assert.equal(q.minimum_rule_unresolved,true,line.code);
+    assert.equal(q.complete,false,line.code);
+    assert.equal(q.total_charges,null,line.code);
+    assert.equal(q.landed_total,null,line.code);
+    assert.equal(q.effective_percent_of_customs_value,null,line.code);
+    assert.equal(answer.rates.complete,false,line.code);
+    assert.equal(answer.conditions.line_state,'conditional',line.code);
+    assert.ok(q.minimum_rules[0].rate_text && q.minimum_rules[0].citation,line.code);
+    assert.ok(answer.rates.parts.some(p=>p.minimum_rule && p.rate_text),line.code);
+    assert.ok(q.components.every(c=>c.amount===null),line.code);
+    assert.ok(!q.superseded.some(c=>c.rate_text===q.minimum_rules[0].rate_text),line.code);
+  }
 });
 
 test('the total equals the sum of its parts, to the piastre, on a real line', () => {

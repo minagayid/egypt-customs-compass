@@ -6,7 +6,7 @@ import '../site/workflow.js';
 const {createDeclaration, statistics, transition} = globalThis.CustomsWorkflow;
 const tariffs = JSON.parse(readFileSync(new URL('../data/demo-tariffs.json', import.meta.url)));
 const browserData = readFileSync(new URL('../site/demo-tariffs.js', import.meta.url), 'utf8');
-const base = { product: 'عينة اختبار', origin: 'مصر', direction: 'import', port: 'منفذ تجريبي' };
+const base = { product: 'عينة اختبار', origin: 'مصر', direction: 'import', port: 'منفذ تجريبي', quantity: 1 };
 
 // Hand-calculated synthetic values, EGP. Round each charge separately to piastres.
 // HS, invoice, freight, insurance, customs value, demo duty, demo VAT, total.
@@ -100,4 +100,25 @@ test('pilot reconciles the same five examples across three separate accounts', {
     store.act(examiner, row.id, 'release', {});
   }
   checkReport(store.list(ministry));
+});
+
+
+test('SQLite synthetic pilot rejects incomplete quantity without creating a declaration', async t => {
+  const {openStore}=await import(storePath.href);
+  const store=openStore(':memory:');t.after(()=>store.close());
+  const password='synthetic-fixture-passphrase';
+  store.addAccount('trader','Synthetic trader','trader',password);
+  store.addAccount('examiner','Synthetic examiner','examiner',password);
+  const trader=store.account(store.authenticate('trader',password));
+  const examiner=store.account(store.authenticate('examiner',password));
+  const {quantity,...input}=cases[0].input;
+  for(const invalid of [undefined,'',1.25,100000001]){
+    assert.throws(()=>store.create(trader,{...input,quantity:invalid}),/أدخل كمية صحيحة/);
+    assert.equal(store.list(trader).length,0);
+    assert.equal(store.list(examiner).length,0);
+  }
+  const submitted=store.create(trader,{...input,quantity:'٢'});
+  assert.equal(submitted.quantity,2);
+  assert.equal(store.list(examiner)[0].quantity,2);
+  assert.equal(store.list(trader).length,1);
 });

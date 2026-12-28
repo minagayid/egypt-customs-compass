@@ -26,11 +26,14 @@
     return Number(pounds) * 100 + Number(piastres.padEnd(2, '0'));
   }
 
-  function positiveNumber(value, errorMessage) {
+  // The trader form requires a whole quantity from 1 through 100,000,000.
+  // Require that same explicit input at the shared browser/SQLite boundary:
+  // an absent quantity must never silently become a fabricated single item.
+  function wholeQuantity(value) {
     const decimal = normalizeDigits(value);
     const number = Number(decimal);
-    if (!/^\d+(?:\.\d+)?$/.test(decimal) || !Number.isFinite(number) || number <= 0) {
-      throw new Error(errorMessage);
+    if (!/^\d+$/.test(decimal) || !Number.isSafeInteger(number) || number < 1 || number > 100000000) {
+      throw new Error('أدخل كمية صحيحة من ١ إلى ١٠٠٬٠٠٠٬٠٠٠.');
     }
     return number;
   }
@@ -87,7 +90,7 @@
       value: moneyInPiastres(input.value, 'أدخل قيمة الفاتورة بالجنيه المصري.') / 100,
       freight: moneyInPiastres(input.freight || 0, 'أدخل تكلفة شحن صحيحة.') / 100,
       insurance: moneyInPiastres(input.insurance || 0, 'أدخل تكلفة تأمين صحيحة.') / 100,
-      quantity: positiveNumber(input.quantity ?? 1, 'أدخل كمية أكبر من صفر.'),
+      quantity: wholeQuantity(input.quantity),
       port: normalizedText(input.port),
       reference: normalizedText(input.reference),
       documentName: normalizedText(input.documentName),

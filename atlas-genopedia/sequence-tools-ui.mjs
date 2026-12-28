@@ -64,7 +64,9 @@ export function createSequenceTools(lang){
  const paint=()=>{if(current)renderResult(current.out,current.copy,current.lang);};
  const clear=()=>{state.token++;state.result=null;state.phase='idle';file.value='';paint();};
  selector.onchange=()=>{state.mode=selector.value;clear();};
- const load=async()=>{if(!file.files?.[0])return;const token=++state.token, mode=state.mode;state.result=null;state.phase='loading';paint();try{const payload=await readBoundedFile(file.files[0]);const result=mode==='fastq'?fastqQuality(payload):mode.startsWith('fasta-')?fastaQuality(payload,mode.slice(6)==='protein'?'protein':mode.slice(6).toUpperCase()):mode==='blast-tsv'?parseBlastTsv(payload):mode==='blast-xml'?parseNcbiXml(payload):parseEbiJson(payload);if(token!==state.token)return;state.result=result;state.phase='ready';}catch{if(token!==state.token)return;state.phase='error';}paint();};
+ // Preserve the File object, then clear only the hidden input's selection.
+ // The same pathname can be picked again after a local read or parse error.
+ const load=async()=>{const chosen=file.files?.[0];if(!chosen)return;file.value='';const token=++state.token, mode=state.mode;state.result=null;state.phase='loading';paint();try{const payload=await readBoundedFile(chosen);const result=mode==='fastq'?fastqQuality(payload):mode.startsWith('fasta-')?fastaQuality(payload,mode.slice(6)==='protein'?'protein':mode.slice(6).toUpperCase()):mode==='blast-tsv'?parseBlastTsv(payload):mode==='blast-xml'?parseNcbiXml(payload):parseEbiJson(payload);if(token!==state.token)return;state.result=result;state.phase='ready';}catch{if(token!==state.token)return;state.phase='error';}paint();};
  file.onchange=()=>{void load();};
  const reset=node('button',{type:'button'},c[8]);reset.onclick=clear;
  box.append(node('summary',{},c[0]),node('p',{class:'note'},c[1]),node('p',{class:'source links'},...providerLinks.map(([s,url])=>link(s,url))),node('label',{for:'seq-quality-mode'},c[2]),selector,node('p',{class:'note'},c[3]),fileLabel,reset,out);

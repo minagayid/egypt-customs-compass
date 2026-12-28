@@ -711,6 +711,8 @@
   }
   function cardReceipt(cif) {
     var answer = answerForRow();
+    if (answer && ((answer.estimate && answer.estimate.minimum_rule_unresolved) ||
+        (answer.rates && answer.rates.minimum_rule_unresolved))) return {ok:false, shown:null};
     // A displayed estimate must be from the exact request and complete input
     // tuple, not just a matching CIF. Never use a pending confirmation.
     if (pendingMoney && pendingMoney.needed) return {ok:false, shown:null};
@@ -1300,6 +1302,7 @@
      aborted as well, so the transfer stops instead of being ignored on arrival. */
   var marketGen = 0;
   var chapterCtl = null;
+  var chapterLookupSeq = 0;
   var fxCtl = null;
   /* What the card on screen was painted from: market, code, currency, rate, the
      date the schedule was read, and the generation. Add and the worksheet export
@@ -2289,10 +2292,23 @@
             { rate: h.rate, from: h.from, until: h.until })
       : '';
   }
+  // National codes may be printed as 0101.21.00 and entered in either
+  // digit system. Reject mixed description text instead of scavenging digits.
+  function lookupCode(raw) {
+    var text = String(raw == null ? '' : raw).trim()
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+    return /^\d+(?:(?:\s*[.-]\s*|\s+)\d+)*$/.test(text) ? text.replace(/[.\s-]/g, '') : '';
+  }
   function lookupStore(autoPick) {
+    // A manual/new lookup replaces every earlier card, even without an input
+    // event. The answer-rendering path deliberately keeps its own valid money.
+    if (!searchFromAnswer) { clearLine(); invalidateMoney(); }
+    if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} chapterCtl = null; }
+    var readSeq = ++chapterLookupSeq;
     var store = storeFor(mode);
     if (!store) return;
-    var code = String(search.value || '').replace(/[^0-9]/g, '');
+    var code = lookupCode(search.value);
     if (!/^[0-9]{6,10}$/.test(code)) { list.innerHTML = ''; setStatus(L('store_hint', ''), ''); return; }
     var chapter = code.slice(0, 2);
     if ((store.chapters || []).indexOf(chapter) === -1) {
@@ -2319,19 +2335,21 @@
        and a late answer returns here and paints nothing. */
     var gen = marketGen;
     var asked = mode;
-    if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} }
     chapterCtl = typeof AbortController === 'function' ? new AbortController() : null;
-    fetch('/data/tariffs/' + store.path + '/chapters/ch-' + chapter + '.json', {
+    function stillCurrent() {
+      return readSeq === chapterLookupSeq && gen === marketGen && asked === mode && lookupCode(search.value) === code;
+    }
+    return fetch('/data/tariffs/' + store.path + '/chapters/ch-' + chapter + '.json', {
       credentials: 'omit',
       signal: chapterCtl ? chapterCtl.signal : undefined
     })
       .then(function (response) {
-        if (gen !== marketGen || asked !== mode) return null;
+        if (!stillCurrent()) return null;
         if (!response.ok) throw new Error('unavailable');
         return response.json();
       })
       .then(function (rows) {
-        if (!rows || gen !== marketGen || asked !== mode) return;
+        if (!rows || !stillCurrent()) return;
         var hits = rows.filter(function (row) { return row.national_code === code; });
         var parent = false;
         if (!hits.length && code.length === 10) {
@@ -2419,7 +2437,7 @@
         /* An aborted or superseded read is not a failure to report: the page has
            already moved to the market the reader chose. */
         if (err && err.name === 'AbortError') return;
-        if (gen !== marketGen || asked !== mode) return;
+        if (!stillCurrent()) return;
         setStatus(L('not_found', ''), 'warn');
       });
   }
@@ -2451,7 +2469,7 @@
          step the page never asks for out loud, and a reader who types a full
          code and sees nothing reads the tool as broken. Look it up once the
          typing stops; a partial code says what is still needed. */
-      var digits = String(search.value || '').replace(/[^0-9]/g, '');
+      var digits = lookupCode(search.value);
       clearTimeout(lookupTimer);
       if (/^[0-9]{6,10}$/.test(digits)) {
         lookupTimer = setTimeout(function () { lookupStore(true); }, 300);
@@ -2477,7 +2495,7 @@
         buildDest();
         var params = new URLSearchParams(location.search);
         var wantDest = (params.get('dest') || '').toUpperCase();
-        var wantCode = (params.get('code') || '').replace(/\D/g, '');
+        var wantCode = lookupCode(params.get('code'));
         if (wantDest && wantCode && dest.querySelector('option[value="' + wantDest + '"]')) {
           dest.value = wantDest;
           enterMode(wantDest);
@@ -2630,8 +2648,21 @@
       note.hidden = false;
     }).catch(function () { /* A broken or missing catalogue is not provenance. */ });
   }
+  // A warning or a new reading must not reopen the previous reading's
+  // alternatives, disagreement or confirmation sheet.
+  function clearAnswerDetails() {
+    ['cc-a-alts', 'cc-a-disagree', 'cc-a-sheet'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.innerHTML = '';
+        if (id !== 'cc-a-sheet') el.hidden = true;
+      }
+    });
+    if (confirmBox) confirmBox.hidden = true;
+  }
   function askClear() {
     clearCandidateNote();
+    clearAnswerDetails();
     if (askHead) askHead.hidden = true;
     if (askList) askList.innerHTML = '';
     if (askCovers) askCovers.textContent = '';
@@ -2753,7 +2784,9 @@
       var name = latinDigits(arSpelling(LANG === 'ar' ? (c.label_ar || c.category_en || '') : (c.category_en || c.label_ar || '')));
       var shown = isArabic(name) ? '<span dir="rtl" lang="ar">' + esc(name) + '</span>' : esc(name);
       if (c.status !== 'applied') {
-        li.innerHTML = shown + ' \u00b7 ' + esc(L('ask_not_priced', 'not priced in this answer'));
+        li.innerHTML = shown + (c.status === 'minimum_rule_unresolved' && c.rate_text
+          ? ' \u00b7 <bdi dir="auto">' + esc(c.rate_text) + '</bdi>' : '') +
+          ' \u00b7 ' + esc(L('ask_not_priced', 'not priced in this answer'));
         askList.appendChild(li);
         return;
       }
@@ -2799,6 +2832,7 @@
     if (askBox) askBox.hidden = false;
     var line = answer.line;
     if (!line) {
+      clearAnswerDetails();
       if (askHead) askHead.hidden = true;
       if (askCovers) askCovers.textContent = '';
       var choices = Array.isArray(answer.candidates) ? answer.candidates : [];
@@ -2851,7 +2885,22 @@
          built here from the same numbers, in Arabic, and the card below lists
          every charge in the authority's own words. */
       var est = answer.estimate || {};
-      if (LANG === 'ar' && answer.jurisdiction === 'AU' && est.total_kind === 'partial_standard_electronic_subtotal') {
+      if (est.minimum_rule_unresolved || (answer.rates && answer.rates.minimum_rule_unresolved)) {
+        var warning = {
+          ar: 'الحد الأدنى المنشور للرسوم: قاعدة الحساب غير متحقَّقة، لذلك لا يوجد إجمالي محسوب.',
+          en: 'Published minimum charge: the calculation rule is unverified, so no total is calculated.',
+          de: 'Veröffentlichter Mindestbetrag: Die Berechnungsregel ist nicht verifiziert; es wird kein Gesamtbetrag berechnet.',
+          es: 'Cargo mínimo publicado: la regla de cálculo no está verificada; no se calcula un total.',
+          fr: 'Minimum publié : la règle de calcul n’est pas vérifiée ; aucun total n’est calculé.',
+          ru: 'Опубликованный минимальный сбор: правило расчёта не проверено; итог не рассчитан.',
+          hi: 'प्रकाशित न्यूनतम शुल्क: गणना नियम की पुष्टि नहीं हुई है, इसलिए कुल नहीं निकाला गया है।',
+          'zh-hans': '已公布的最低费用：计算规则尚未经核实，因此不计算总额。'
+        };
+        var minRules = est.minimum_rules || (answer.rates && answer.rates.minimum_rules) || [];
+        head.innerHTML = esc(warning[LANG] || warning.en) + minRules.map(function (r) {
+          return ' <bdi dir="auto">' + esc(r.rate_text || '') + '</bdi>';
+        }).join('');
+      } else if (LANG === 'ar' && answer.jurisdiction === 'AU' && est.total_kind === 'partial_standard_electronic_subtotal') {
         head.innerHTML = esc('تقدير مشروط للرسوم المحسوبة فقط: ') + bdi(moneyText(est.total_charges, est.currency)) +
           esc('. مش التكلفة النهائية الكاملة؛ رسوم التقديم الورقي ورسوم الأمن الحيوي المحتملة غير محسوبة.');
       } else if (LANG === 'ar' && est.customs_value != null) {
@@ -3148,11 +3197,7 @@
     Array.prototype.forEach.call(el.querySelectorAll('[data-su-undo]'), function (b) {
       b.addEventListener('click', function () { answerSpecialUse(null); });
     });
-    /* A fitting line the reader picks. The words fit several lines at different rates, so
-       the page asked instead of choosing; the answer to that question is this click. */
-    Array.prototype.forEach.call(el.querySelectorAll('[data-pick]'), function (b) {
-      b.addEventListener('click', function () { pickAlternative(b.getAttribute('data-pick')); });
-    });
+    // The single external alternatives panel owns its own pick buttons.
   }
   /* A line the reader picked from the fitting list. It is read as a code, so the engine
      answers with the line's own priced estimate and nothing is guessed: the value they
@@ -3558,27 +3603,11 @@
       q += '</div>';
       rows.push(q);
     }
+    // Alternatives remain visible in the single external paintAlts panel,
+    // including while confirmation is pending. Keep the expert explanation
+    // here, not a second identical set of buttons and heading.
     rows.push('<div class="sheet-block"><h5>' + esc(L('sheet_expert', 'Needs expert confirmation')) + '</h5><ul>' +
-      expert.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-      (alts.length
-        ? '<p class="sub" style="margin:6px 0 4px">' + esc(L('sheet_alt', 'Other published lines that also fit')) + '</p><ul>' +
-          alts.map(function (a) {
-            /* Each line is a button, because the reader is the only one who can say which
-               of these is their goods and the page will not choose. Picking one settles the
-               line and the priced answer replaces this guess in the same panel. */
-            return '<li><button type="button" class="pick" data-pick="' + esc(String(a.code)) + '">' +
-              '<bdi dir="ltr" style="white-space:nowrap">' + esc(String(a.code)) + '</bdi> · ' +
-              bdi(String(a.duty || '')) + ' · ' + bdi(String(a.vat || '')) + '</button></li>';
-          }).join('') + '</ul>' +
-          /* The heading used to promise "at other rates", which is not why these lines are
-             here: they are here because the description fits them too, whatever their rate.
-             The sentence is the honest part of the answer - a supplier writes their own
-             words for their own product, and those words rarely map to exactly one line -
-             and it is shown whenever there is a line to show, not only when the rates
-             differ, because the reader needs it most when the page has settled on one. */
-          '<p class="sub" style="margin:6px 0 0">' + esc(L('sheet_alt_note',
-            "A supplier's own wording rarely maps to one line. These also fit your description; if you cannot tell which is your goods, take the list to a customs broker.")) + '</p>'
-        : '') + '</div>');
+      expert.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>');
 
     return '<h4 style="margin:0 0 8px">' + esc(L('sheet_title', 'What this reading rests on')) + '</h4>' +
       '<div class="sheet-blocks">' + rows.join('') + '</div>';
@@ -3616,6 +3645,7 @@
     // invalidations terminate the prior Add intent.
     if (!(state === 'reading' && repriceGate && pendingAddMatches())) cancelPendingAdd();
     clearCandidateNote();
+    clearAnswerDetails();
     askSeq += 1;
     pendingMoney = null;
     cardAnswer = null;
@@ -3663,6 +3693,19 @@
      kept here so switching markets away and back restores the exact sentence. */
   var privacyDefault = (document.getElementById('cc-ask-privacy') || {}).textContent || '';
 
+  function emptyAskCopy() {
+    var copy = {
+      en: 'Enter a tariff code, product link or description first.',
+      ar: 'اكتب كود التعريفة أو رابط المنتج أو وصفه الأول.',
+      de: 'Geben Sie zuerst einen Tarifcode, Produktlink oder eine Beschreibung ein.',
+      es: 'Introduzca primero un código arancelario, un enlace o una descripción del producto.',
+      fr: 'Saisissez d’abord un code tarifaire, un lien ou une description du produit.',
+      hi: 'पहले टैरिफ कोड, उत्पाद लिंक या विवरण दर्ज करें।',
+      ru: 'Сначала введите тарифный код, ссылку или описание товара.',
+      'zh-hans': '请先输入税则编码、商品链接或描述。'
+    };
+    return copy[document.documentElement.lang] || copy.en;
+  }
   function askSubmit(inputOverride, stamp) {
     if (!askEl) return;
     if (stamp && (repriceGate !== stamp || stamp.market !== marketGen)) return;
@@ -3670,7 +3713,7 @@
       cancelPendingAdd();
       repriceGate = null; syncActions(); askSay('', ''); return;
     }
-    if (!stamp && repriceGate) clearLine();
+    if (!stamp) clearLine();
 
     /* A re-price passes the code of the line already settled, so the same engine
        prices the same line against the new amounts without reading the description
@@ -3678,7 +3721,7 @@
     /* Only a string is an input to price. Anything else (a click event reaching
        here by mistake) falls back to what is in the box. */
     var text = String(typeof inputOverride === 'string' ? inputOverride : (askEl.value || '')).trim();
-    if (!text) { invalidateMoney(L('ask_hint', '')); return; }
+    if (!text) { invalidateMoney(emptyAskCopy(), 'warn'); if (askEl.focus) askEl.focus(); return; }
     /* A link is not a description. Until now a pasted product link was scored as if its URL were
        words: the page showed "You typed: https://..." and answered from the words in the address,
        while the route could read the page itself and was never asked to. A link goes to the route
@@ -3692,11 +3735,8 @@
        to nothing by the ASCII test and fell through to the description path, so a
        reader who typed ٨٧٠٢٢٠٠٠١٠ was told their code "was read as a product". The
        digits are normalised first, and only then tested. */
-    var asciiText = String(text)
-      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
-      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
-    var digitsOnly = asciiText.replace(/[^0-9]/g, '');
-    if (digitsOnly && digitsOnly === asciiText.replace(/[\s-]/g, '') && digitsOnly.length >= 4 && digitsOnly.length <= 10) {
+    var digitsOnly = lookupCode(text);
+    if (digitsOnly && digitsOnly.length >= 4 && digitsOnly.length <= 10) {
       /* The card below is filled by the lookup itself, so nothing is hidden here: hiding the
          answer card would hide the card the code is about to fill. */
       if (search) search.value = digitsOnly;
@@ -3746,11 +3786,10 @@
        about typing a code. A code now reads that market's own store, and words
        say plainly that descriptions are read for Egypt only. */
     if (String(mode).toUpperCase() !== 'EG') {
-      var typedDigits = String(text).replace(/[^0-9]/g, '');
-      var bare = String(text).replace(/[\s-]/g, '');
+      var typedDigits = lookupCode(text);
       var other = storeFor(mode);
       var country = other ? (LANG === 'ar' ? other.name_ar : other.name_en) : mode;
-      if (/^[0-9]{6,10}$/.test(typedDigits) && typedDigits === bare) {
+      if (/^[0-9]{6,10}$/.test(typedDigits)) {
         if (search) search.value = typedDigits;
         if (askHead) askHead.hidden = true;
         if (askBox) askBox.hidden = true;
@@ -4022,6 +4061,9 @@
      product" is the page answering a question nobody asked. */
   var searchFromAnswer = false;
   function clearLine() {
+    // A chapter response is no longer a result once its line has been cleared.
+    chapterLookupSeq += 1;
+    if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} chapterCtl = null; }
     cancelPendingAdd();
     answerShown = false;
     paintSheetNote(false);

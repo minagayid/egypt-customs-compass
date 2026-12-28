@@ -108,3 +108,19 @@ test('ministry totals distinguish directions, status and collected assessments',
   assert.deepEqual(totals.byCategory.map(group => group.count), [2, 1, 1]);
   assert.equal(totals.byPort.reduce((sum, group) => sum + group.count, 0), totals.total);
 });
+
+
+test('declaration quantity is mandatory and matches the existing whole-unit UI range', () => {
+  const { quantity, ...withoutQuantity } = input;
+  for (const invalid of [undefined, null, '', ' ', 0, -1, '1.5', 1.5, 100000001, Infinity, true, '1e2']) {
+    assert.throws(() => createDeclaration({ ...withoutQuantity, quantity: invalid }, tariffs), /أدخل كمية صحيحة/);
+  }
+  assert.throws(() => createDeclaration(withoutQuantity, tariffs), /أدخل كمية صحيحة/);
+  for (const [given, expected] of [['١',1], ['۲۰',20], [100000000,100000000]]) {
+    const row=createDeclaration({...withoutQuantity,quantity:given},tariffs);
+    assert.equal(row.quantity,expected);
+    const changed=transition(row,'request_changes',{note:'Synthetic correction'});
+    const resubmitted=transition(changed,'resubmit',{input:{product:'Synthetic corrected item'},tariffs});
+    assert.equal(resubmitted.quantity,expected);
+  }
+});
