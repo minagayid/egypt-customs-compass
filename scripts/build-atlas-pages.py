@@ -338,6 +338,18 @@ CUSTOMS_MARKET_SCOPE = {
     'zh-hans': '存档关税表：埃及、澳大利亚、英国、加拿大、欧盟和美国。六个市场均支持按商品编码查询；埃及、澳大利亚、英国和加拿大支持按描述查询。本工作表仅估算埃及的金额；其他市场显示公布税率，不提供应付总额。请查看每个税目所示的来源和快照日期，税率可能已变更。',
 }
 
+# Public estimate/check surfaces deliberately do not submit government declarations.
+CUSTOMS_DECLARATION_SCOPE = {
+    'en': 'This public site does not accept or file customs declarations and is not connected to a government declaration system. This is an intentional limit.',
+    'ar': 'هذا الموقع العام لا يستقبل الإقرارات الجمركية ولا يقدّمها، وهو غير متصل بنظام حكومي لتقديم الإقرارات. هذا حد مقصود للأداة.',
+    'de': 'Diese öffentliche Website nimmt keine Zollanmeldungen entgegen, reicht keine ein und ist nicht mit einem staatlichen Zollanmeldesystem verbunden. Das ist eine bewusste Einschränkung.',
+    'es': 'Este sitio público no recibe ni presenta declaraciones aduaneras y no está conectado a un sistema gubernamental de declaración. Es una limitación intencionada.',
+    'fr': 'Ce site public ne reçoit ni ne dépose de déclarations en douane et n’est pas connecté à un système gouvernemental de déclaration. Cette limitation est volontaire.',
+    'hi': 'यह सार्वजनिक साइट सीमा शुल्क घोषणाएँ स्वीकार या दाखिल नहीं करती और किसी सरकारी घोषणा प्रणाली से जुड़ी नहीं है। यह एक जानबूझकर तय की गई सीमा है।',
+    'ru': 'Этот публичный сайт не принимает и не подаёт таможенные декларации и не подключён к государственной системе декларирования. Это сознательное ограничение.',
+    'zh-hans': '本站公开页面不受理或提交海关申报，也未连接政府申报系统。这是有意设定的功能边界。',
+}
+
 def demo_customs(t, lang):
     return f'''
 <div class="tool">
@@ -347,6 +359,7 @@ def demo_customs(t, lang):
   </div>
   <p class="sub" id="cc-attrib" aria-live="polite">{t['eg_note']}</p>
   <p class="hint" id="cc-market-scope">{html.escape(CUSTOMS_MARKET_SCOPE[lang])}</p>
+  <p class="hint" id="cc-declaration-scope">{html.escape(CUSTOMS_DECLARATION_SCOPE[lang])}</p>
   <div class="askbox">
     <label for="cc-ask">{t['ask_label']}</label>
     <textarea id="cc-ask" rows="3" autocomplete="off" placeholder="{t['ask_ph']}" aria-describedby="cc-ask-hint cc-ask-privacy"></textarea>
@@ -3873,6 +3886,7 @@ def customs_check_page(lang):
   <h1>{c['h1']}</h1>
   <p class="lede">{c['lede']}</p>
   <p class="acc-fine">{c['not_a']}</p>
+  <p class="acc-fine" id="ck-declaration-scope">{html.escape(CUSTOMS_DECLARATION_SCOPE[lang])}</p>
 </section>
 <section class="band" style="padding-top:6px">
   <form id="ck-form" class="ck-form" novalidate>

@@ -56,7 +56,10 @@ export function createSequenceTools(lang){
     panel. The input is hidden and the label carries the panel's own words. */
  file.style.cssText='position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0';
  const pickButton=node('span',{},(sequenceToolLabels[lang]??sequenceToolLabels.en).pick);
- pickButton.style.cssText='display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600';
+ pickButton.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600';
+ // Keep keyboard focus visible on the translated proxy for the visually hidden native input.
+ file.onfocus=()=>{pickButton.style.outline='2px solid currentColor';pickButton.style.outlineOffset='3px';};
+ file.onblur=()=>{pickButton.style.outline='';pickButton.style.outlineOffset='';};
  const fileLabel=node('label',{},file,pickButton);
  fileLabel.style.cssText='display:inline-flex;align-items:center;gap:8px;margin-block:6px;cursor:pointer';
  const out=node('div',{class:'seq-out',id:'seq-quality-result','aria-live':'polite'});
