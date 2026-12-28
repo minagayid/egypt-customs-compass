@@ -4,11 +4,24 @@
    halves of the fix: the capacity is read out of the sentence, and the band it lands
    in prices the charge on the base the store states. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { quote } from '../lib/customs/calc.mjs';
 import { engineCapacityFrom } from '../lib/customs/handler.mjs';
+import { marketRoot } from './helpers/tariff-archive.mjs';
 
-const heading = JSON.parse(readFileSync(new URL('../data/tariffs/eg/headings/ch-87.8702.json', import.meta.url), 'utf8'));
+/* The heading shard is a build product, not a commit: on a fresh checkout this file did not exist
+   and the whole test file died before its first assertion, which reads as one failed file rather
+   than the missing build step it is. Build it into a temporary directory, from the chapters the
+   repository carries, and read that. */
+const eg = marketRoot('eg');
+const shard = path.join(eg, 'headings', 'ch-87.8702.json');
+if (!fs.existsSync(shard)) {
+  execFileSync(process.execPath, [path.join(import.meta.dirname, '..', 'scripts', 'customs-shards.mjs'),
+    'eg', '--chapters-dir', path.join(eg, 'chapters'), '--out-dir', eg], { stdio: 'ignore' });
+}
+const heading = JSON.parse(fs.readFileSync(shard, 'utf8'));
 const rows = heading.rows.filter((r) => r.national_code === '8702200010');
 assert.ok(rows.length >= 3, 'the bus line is in the Egyptian store');
 const line = { code: '8702200010', ar: 'x', components: rows };

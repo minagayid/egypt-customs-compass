@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { marketChapters } from './helpers/tariff-archive.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const page = fs.readFileSync(path.join(root, 'atlas-pages', 'customs.js'), 'utf8');
@@ -46,7 +47,12 @@ test('a rate-only answer carries no total and says what it leaves out', async ()
   const { createClassifier } = await import('../lib/customs/classify.mjs');
   const { createLocalStore } = await import('../lib/customs/store-local.mjs');
   const headings = JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'headings-gb.json'), 'utf8')).headings;
-  const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', 'gb', 'chapters'), headings });
+  /* The GB chapters are committed as an archive, so on a fresh checkout there is no gb/chapters
+     directory and this read failed with ENOENT for a file nothing created. Unpack the chapters the
+     classifier asks for on this input (08, 22, 23, 84 - it scores candidate headings across
+     chapters, not just the wine chapter) out of the archive the repository carries: deterministic,
+     offline, and the real chapters rather than a stub. */
+  const store = createLocalStore({ egDir: marketChapters('gb', ['08', '22', '23', '84']), headings });
   const classifier = createClassifier({ headings, aliases: {}, bilingual: {}, getChapter: store });
   const answer = await handleEstimate({ input: 'wine of fresh grapes', kind: 'text', jurisdiction: 'GB' },
     { classifier, getChapterFor: () => store, env: {} });

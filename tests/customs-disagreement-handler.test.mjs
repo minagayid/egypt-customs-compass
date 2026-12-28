@@ -7,6 +7,12 @@ import assert from 'node:assert/strict';
 
 import { depsFor } from '../scripts/customs-benchmark.mjs';
 import { handleEstimate } from '../lib/customs/handler.mjs';
+import { marketsRoot } from './helpers/tariff-archive.mjs';
+
+/* depsFor reads the tree unless it is told otherwise, and on a fresh checkout the GB chapters are
+   still inside gb.tar.xz. Unpack them and point depsFor at the copy, so this measures the market
+   rather than failing on a directory that only exists where someone extracted it. */
+process.env.CUSTOMS_CHAPTERS_ROOT = marketsRoot(['eg', 'gb']);
 
 const ask = (input, jurisdiction = 'EG') => handleEstimate({ input, kind: 'text', jurisdiction }, depsFor(jurisdiction));
 

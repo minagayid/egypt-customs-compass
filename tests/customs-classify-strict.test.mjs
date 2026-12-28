@@ -21,6 +21,7 @@ import path from 'node:path';
 
 import { createClassifier } from '../lib/customs/classify.mjs';
 import { createLocalStore } from '../lib/customs/store-local.mjs';
+import { chaptersDir } from './helpers/tariff-archive.mjs';
 import { handleEstimate } from '../lib/customs/handler.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -53,7 +54,8 @@ function deps(market) {
   const headings = JSON.parse(fs.readFileSync(
     dir === 'eg' ? path.join(root, 'data', 'customs', 'headings.json')
                  : path.join(root, 'data', 'customs', `headings-${dir}.json`), 'utf8')).headings;
-  const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
+  /* GB, CA and AU ship as archives; eg is committed extracted. chaptersDir answers both. */
+  const store = createLocalStore({ egDir: chaptersDir(dir), headings });
   const bilingual = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'bilingual.json'))) : {};
   const aliases = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json'))) : {};
   const strict = market === 'GB' || market === 'CA' || market === 'AU';

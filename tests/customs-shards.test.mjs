@@ -18,15 +18,22 @@ import { execFileSync } from 'node:child_process';
 import { createClassifier } from '../lib/customs/classify.mjs';
 import { createLocalStore, createLocalShardStore } from '../lib/customs/store-local.mjs';
 import { handleEstimate } from '../lib/customs/handler.mjs';
+import { marketRoot } from './helpers/tariff-archive.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
 /* The shards are a build product, not a commit (5,600 files that Pages counts against its file
    limit). Build them for a market the first time this test needs them. */
+/* Build the shards for the whole market, from the market's own archive, into the temporary
+   directory that archive was unpacked into. The test compares the shard path with the
+   whole-chapter path over the same chapters, so a subset would prove less than it claims. */
 function ensureShards(dir) {
-  const shardDir = path.join(root, 'data', 'tariffs', dir, 'headings');
-  if (fs.existsSync(shardDir) && fs.readdirSync(shardDir).length) return;
-  execFileSync(process.execPath, [path.join(root, 'scripts', 'customs-shards.mjs'), dir], { stdio: 'ignore' });
+  const market = marketRoot(dir);
+  const shardDir = path.join(market, 'headings');
+  if (fs.existsSync(shardDir) && fs.readdirSync(shardDir).length) return market;
+  execFileSync(process.execPath, [path.join(root, 'scripts', 'customs-shards.mjs'), dir,
+    '--chapters-dir', path.join(market, 'chapters'), '--out-dir', market], { stdio: 'ignore' });
+  return market;
 }
 const MARKETS = { EG: 'eg', AU: 'au', GB: 'gb', CA: 'ca' };
 const TITLES = [
@@ -46,7 +53,7 @@ function deps(market, getShards) {
   const dir = MARKETS[market];
   const headings = JSON.parse(fs.readFileSync(
     path.join(root, 'data', 'customs', dir === 'eg' ? 'headings.json' : `headings-${dir}.json`), 'utf8')).headings;
-  const chapters = path.join(root, 'data', 'tariffs', dir, 'chapters');
+  const chapters = path.join(marketRoot(dir), 'chapters');
   const store = createLocalStore({ egDir: chapters, headings });
   const bilingual = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'bilingual.json'))) : {};
   const aliases = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json'))) : {};
@@ -87,9 +94,9 @@ for (const market of Object.keys(MARKETS)) {
 
 test('the shards and the statistics are built for every market', () => {
   for (const dir of Object.values(MARKETS)) {
-    ensureShards(dir);
-    const shardDir = path.join(root, 'data', 'tariffs', dir, 'headings');
-    const statsDir = path.join(root, 'data', 'tariffs', dir, 'heading-stats');
+    const market = ensureShards(dir);
+    const shardDir = path.join(market, 'headings');
+    const statsDir = path.join(market, 'heading-stats');
     assert.ok(fs.existsSync(shardDir), `${dir} has no heading shards`);
     assert.ok(fs.readdirSync(statsDir).length > 0, `${dir} has no chapter statistics`);
     const one = fs.readdirSync(statsDir)[0];

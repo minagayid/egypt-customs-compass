@@ -57,12 +57,24 @@ export function partition(items, heldOut = HELD_OUT) {
   };
 }
 
-export function depsFor(market) {
+/* Where a market's chapters are read from. The tree by default; CUSTOMS_CHAPTERS_ROOT points at a
+   directory laid out as <root>/<market>/chapters, which is what a test unpacks into, so the same
+   depsFor serves the shipped run and a test on a checkout with no extracted archive. */
+export function chaptersFor(dir) {
+  const alt = process.env.CUSTOMS_CHAPTERS_ROOT;
+  return alt ? path.join(alt, dir, 'chapters') : path.join(root, 'data', 'tariffs', dir, 'chapters');
+}
+
+/* The store this returns is the one the tests and the ruler both measure, which is why the path
+   it reads has to be a parameter: a store built from a path nobody can see from the caller is how
+   a suite ends up green only on the machine where someone extracted the archive. Pass chaptersDir
+   to read an unpacked copy anywhere; omit it to read the tree, which is what the shipped run does. */
+export function depsFor(market, { chaptersDir = null } = {}) {
   const dir = MARKETS[market];
   const headings = JSON.parse(fs.readFileSync(
     dir === 'eg' ? path.join(root, 'data', 'customs', 'headings.json')
                  : path.join(root, 'data', 'customs', `headings-${dir}.json`), 'utf8')).headings;
-  const store = createLocalStore({ egDir: path.join(root, 'data', 'tariffs', dir, 'chapters'), headings });
+  const store = createLocalStore({ egDir: chaptersDir || chaptersFor(dir), headings });
   const bilingual = market === 'EG' ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'bilingual.json'))) : {};
   const aliases = market === 'EG'
     ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'customs', 'aliases.json')))
