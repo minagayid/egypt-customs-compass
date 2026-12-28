@@ -127,4 +127,5 @@ test('the registry is closed: the policy and the tools name the same set', () =>
   assert.deepEqual(Object.keys(TOOLS).sort(), Object.keys(ARGUMENT_POLICY).sort());
   assert.deepEqual(Object.keys(ARGUMENT_POLICY.screen_symptoms), ['text']);
   assert.deepEqual(Object.keys(ARGUMENT_POLICY.read_lab_panel), ['lines']);
+  assert.deepEqual(Object.keys(ARGUMENT_POLICY.check_otc), ['name']);
 });

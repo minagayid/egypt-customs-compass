@@ -22,7 +22,8 @@ refusal (`not-a-call`) and a test.
 ```json
 {
   "screen_symptoms": ["text"],
-  "read_lab_panel": ["lines"]
+  "read_lab_panel": ["lines"],
+  "check_otc": ["name"]
 }
 ```
 
@@ -32,7 +33,12 @@ refusal (`not-a-call`) and a test.
 - `read_lab_panel` takes `lines`: a list of result lines, or one string with newlines. Up to 40 lines.
   It returns the parsed rows and does not interpret them.
 
-There is no third tool and no argument beyond these. The registry is closed and tested that way.
+- `check_otc` takes `name`: one medicine name, up to 120 characters, and returns
+  `{ status, entry, reason }` from the over-the-counter list. That list is empty, so every name comes
+  back `unknown` and is withheld. The model can ask whether a medicine may be named; it cannot make
+  the answer yes.
+
+There is no fourth tool and no argument beyond these. The registry is closed and tested that way.
 
 ## What is a difference of spelling, and what is a difference of meaning
 
