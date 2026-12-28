@@ -1,0 +1,83 @@
+diff --git a/lib/homz/redflags.mjs b/lib/homz/redflags.mjs
+index ba4f3ad..9e54056 100644
+--- a/lib/homz/redflags.mjs
++++ b/lib/homz/redflags.mjs
+@@ -1345,6 +1345,14 @@ const ABILITY = new Set(['قادر', 'قادره', 'قادرين', 'اقدر', '
+    #65, and it is the one direction this table must never be wrong in. */
+ const NOT_STOPPED = new Set(['stopped', 'stopping', 'stop', 'وقف', 'واقف', 'بيوقف', 'بيقف', 'يوقف', 'اوقف', 'أوقف', 'راضي', 'راضيه']);
+ 
++export const CAPABILITY = new Set(['عارف', 'عرف', 'أعرف', 'اعرف', 'تعرف', 'يعرف', 'بتعرف',
++  'بيفتح', 'يفتح', 'تفتح', 'بتفتح', 'مفتوح',
++  'بيفيدني', 'يفيدني', 'بيفيد', 'يفيد', 'نافع', 'بينفع',
++  'فاكر', 'فاكره', 'أفتكر', 'يفتكر', 'بتفتكر',
++  'صاحي', 'صاحية', 'بيفيق', 'يفيق',
++  'بيرد', 'يرد', 'بترد', 'مركز', 'واعي', 'واعية',
++  'بيرتاح', 'يرتاح', 'بترتاح']);
++
+ // An affirmation ends the scope too: "no fever and I have a cough" is one absent symptom and
+ // one present one.
+ // A sentence that starts a new statement after a comma is a report, not a list: "no chest
+@@ -1415,7 +1423,8 @@ export function clauseStates(words) {
+       const afterCueBare = afterCue === undefined ? '' : bare(afterCue);
+       const afterCueUnglued = afterCueBare.length > 2 && afterCueBare.startsWith('و') ? afterCueBare.slice(1) : afterCueBare;
+       if (ABILITY.has(afterCueBare) || ABILITY.has(afterCueUnglued)
+-        || NOT_STOPPED.has(afterCueBare) || NOT_STOPPED.has(afterCueUnglued)) { lastWasCue = false; i += bigram ? 1 : 0; continue; }
++        || NOT_STOPPED.has(afterCueBare) || NOT_STOPPED.has(afterCueUnglued)
++        || CAPABILITY.has(afterCueBare) || CAPABILITY.has(afterCueUnglued)) { lastWasCue = false; i += bigram ? 1 : 0; continue; }
+       if (lastWasCue) { doubleNegated = true; negated = false; }
+       else { negated = true; doubleNegated = false; }
+       lastWasCue = true;
+diff --git a/tests/homz-negation-capability.test.mjs b/tests/homz-negation-capability.test.mjs
+new file mode 100644
+index 0000000..8c47210
+--- /dev/null
++++ b/tests/homz-negation-capability.test.mjs
+@@ -0,0 +1,48 @@
++// The capability construction, and the guard that keeps it honest.
++//
++// A cue in front of a capability or a state of responsiveness denies the capability, not the symptom
++// beside it: «مش قادر أتنفس» is the symptom. The risk in a list like that is a word which is itself the
++// first word of a symptom phrase - «شايف دبل» is double vision, so «مفيش شايف دبل» is a denial and must
++// stay one. That is what the first version of this set got wrong, and this test is what caught it.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import * as lib from '../lib/homz/redflags.mjs';
++import { CAPABILITY } from '../lib/homz/redflags.mjs';
++import { screen } from '../functions/api/homz/redflags.mjs';
++
++const RULES = Object.values(lib).find((value) => Array.isArray(value) && value[0] && value[0].id && value[0].groups);
++const isArabic = (text) => /[\u0600-\u06FF]/.test(text);
++const bare = (token) => (/^و[\u0600-\u06FF]{2,}$/.test(token) ? token.slice(1) : token);
++
++test('no capability word begins a symptom phrase in the table', () => {
++  const leads = new Set();
++  for (const rule of RULES) {
++    for (const group of rule.groups) {
++      for (const phrase of group) {
++        if (!isArabic(phrase)) continue;
++        leads.add(bare(String(phrase).trim().split(/\s+/)[0]));
++      }
++    }
++  }
++  const clashes = [...CAPABILITY].filter((word) => leads.has(word));
++  assert.deepEqual(clashes, [], 'capability words that also begin a symptom phrase');
++});
++
++test('a capability in front of a cue is the symptom, not a denial of it', () => {
++  for (const [text, rule] of [
++    ['بعد الخلع ومش عارف أوقف', 'dental-bleeding'],
++    ['وشي وارم ومش بيفتح بقي', 'dental-airway'],
++    ['مش صاحي وكلمتين وبس', 'drowsy-few-words'],
++  ]) {
++    const ids = (screen(text).matches || []).map((m) => m.id);
++    assert.equal(ids.includes(rule), true, `${text} did not fire ${rule}`);
++  }
++});
++
++test('a real denial of a symptom is still a denial', () => {
++  for (const text of ['مفيش شايف دبل', 'no double vision', 'مش عندي ألم في الصدر', 'no chest pain']) {
++    const ids = (screen(text).matches || []).map((m) => m.id);
++    assert.deepEqual(ids, [], text);
++  }
++});
