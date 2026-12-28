@@ -255,11 +255,62 @@ function within(a, b, limit) {
 }
 
 /** True when the element is findable in the record's own text. */
+/* A number with a unit is a claim, and a claim is not supported by a record that carries a
+   different number. Token overlap cannot see that: "20 kPa" and "maximum 10 kPa" share every
+   word a tokeniser keeps, so the audit's case - a concept built on a limit the source does not
+   state - passed as evidence. Units are normalised before comparison, because kPa and kpa and
+   KPa are one unit and a table cell is not a different claim from a sentence. */
+const UNIT_ALIASES = {
+  kpa: 'kpa', mpa: 'mpa', pa: 'pa', bar: 'bar', psi: 'psi',
+  mm: 'mm', cm: 'cm', nm: 'nm', km: 'km',
+  '°c': 'c', '℃': 'c', c: 'c', '°f': 'f',
+  '%': '%', percent: '%',
+  kg: 'kg', g: 'g', mg: 'mg', ml: 'ml', l: 'l',
+  kw: 'kw', w: 'w', v: 'v', a: 'a', hz: 'hz', rpm: 'rpm',
+  h: 'h', min: 'min', s: 's',
+};
+const QUALIFIER_UP = /\b(at least|minimum|no less than|not less than)\b/i;
+const QUALIFIER_DOWN = /\b(at most|maximum|no more than|not more than|up to)\b/i;
+
+export function numericClaims(text) {
+  const source = String(text || '');
+  const out = [];
+  const pattern = /(\d+(?:[.,]\d+)?)\s*(kpa|mpa|pa|bar|psi|mm|cm|nm|km|°c|℃|°f|%|percent|kg|mg|ml|l|kw|hz|rpm|min|\bw\b|\bv\b|\ba\b|\bh\b|\bs\b|\bg\b)/gi;
+  let match;
+  while ((match = pattern.exec(source)) !== null) {
+    const unit = UNIT_ALIASES[match[2].toLowerCase().trim()];
+    if (!unit) continue;
+    out.push({ value: Number(String(match[1]).replace(',', '.')), unit });
+  }
+  return out;
+}
+
+function claimPresent(claim, claims) {
+  return claims.some((other) => other.unit === claim.unit && Math.abs(other.value - claim.value) < 1e-9);
+}
+
 export function elementSupported(element, recordText) {
   const wanted = contentTokens(element);
-  if (!wanted.length) return false;
   const have = contentTokens(recordText);
+  /* An element that is nothing but a number and a unit ("25 ℃") has no words to compare, so it
+     is judged on the claim alone rather than refused for having no tokens. */
+  const elementClaims = numericClaims(element);
+  if (!wanted.length) {
+    if (!elementClaims.length) return false;
+    const recordClaimsOnly = numericClaims(recordText);
+    return elementClaims.every((claim) => claimPresent(claim, recordClaimsOnly));
+  }
   if (!have.length) return false;
+  if (elementClaims.length) {
+    const recordClaims = numericClaims(recordText);
+    if (!elementClaims.every((claim) => claimPresent(claim, recordClaims))) return false;
+    /* The same number under the opposite qualifier is a different claim: "at most 10 kPa" is
+       not "at least 10 kPa", and a concept that swaps them cites the source against itself. */
+    const elementText = String(element || '');
+    const recordTextValue = String(recordText || '');
+    if (QUALIFIER_UP.test(elementText) && QUALIFIER_DOWN.test(recordTextValue) && !QUALIFIER_UP.test(recordTextValue)) return false;
+    if (QUALIFIER_DOWN.test(elementText) && QUALIFIER_UP.test(recordTextValue) && !QUALIFIER_DOWN.test(recordTextValue)) return false;
+  }
   const set = new Set(have);
   let matched = 0;
   for (const token of wanted) {
