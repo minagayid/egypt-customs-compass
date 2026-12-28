@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>DentaLoop · vom Scan zur Krone</title>
-<meta name="description" content="Krone auf einem Intraoralscan eines präparierten Zahns konstruieren: Maße, okklusale Anatomie und ein STL als Vorschau, im Browser und ohne Upload.">
+<meta name="description" content="Kronengeometrie zum Üben: lokale STL-/OBJ-Prüfung und bedingte Vorschau. Veröffentlichtes Präparat nur zur Inspektion, keine klinisch oder fürs Fräsen validierten Entwürfe.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -34,14 +34,14 @@ h2{margin-top:30px}
   <a class="wordmark" href="/de/">Atlas Workbench</a>
   <div class="top-tools"><details class="langs"><summary class="chip-link" aria-label="Language: Deutsch"><span>Deutsch</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/de/dentaloop/" hreflang="en" lang="en"><span>English</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/ar/dentaloop/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/dentaloop/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/dentaloop/" hreflang="de" aria-current="true" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/dentaloop/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/dentaloop/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/dentaloop/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/dentaloop/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details><button class="icon-btn" id="theme-toggle" type="button" aria-label="Design wechseln" title="Design wechseln"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2m0 14.6v2.2M2.5 12h2.2m14.6 0h2.2M5.2 5.2l1.6 1.6m10.4 10.4 1.6 1.6m0-13.6-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg></button></div>
 </div></header>
-<nav class="navbar" aria-label="Projekte"><div class="wrap"><ul><li><a href="/de/innovator/"><span>Innovator</span></a></li><li><a href="/de/genopedia/"><span>GenoPedia</span></a></li><li><a href="/de/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/de/procad/"><span>ProCAD</span></a></li><li><a href="/de/customs/"><span>Zoll</span></a></li><li><a href="/de/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/de/sources/"><span>Quellen</span></a></li></ul></div></nav>
+<nav class="navbar" aria-label="Projekte"><details class="nav-disclosure"><summary><span class="nav-disc-kind">Projekte</span><span class="nav-disc-page">DentaLoop</span></summary><div class="wrap"><ul><li><a href="/de/innovator/"><span>Innovator</span></a></li><li><a href="/de/genopedia/"><span>GenoPedia</span></a></li><li><a href="/de/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/de/procad/"><span>ProCAD</span></a></li><li><a href="/de/customs/"><span>Zoll</span></a></li><li><a href="/de/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/de/sources/"><span>Quellen</span></a></li></ul></div></details><div class="wrap"><ul><li><a href="/de/innovator/"><span>Innovator</span></a></li><li><a href="/de/genopedia/"><span>GenoPedia</span></a></li><li><a href="/de/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/de/procad/"><span>ProCAD</span></a></li><li><a href="/de/customs/"><span>Zoll</span></a></li><li><a href="/de/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/de/sources/"><span>Quellen</span></a></li></ul></div></nav>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <main id="main">
 <div class="dl-wrap">
   <p class="eyebrow">Zahntechnik-Kreislauf</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">Vom Scan zur Krone</span></p>
-  <p class="dl-lead">Ein Intraoralscan eines präparierten Zahns geht hinein; eine darauf konstruierte Krone kommt als geschlossenes STL in Millimetern mit ihren Maßen heraus. Das Beispiel ist erzeugt, keine Patientenvorbereitung. Nichts, was Sie hier öffnen, wird hochgeladen. Seitenaufrufe werden anonym und ohne Cookies gezählt. Eine Designhilfe, kein validiertes Medizinprodukt.</p>
+  <p class="dl-lead">Kronengeometrie nur zum Üben: STL- und OBJ-Dateien lokal prüfen; Export ist nur bei geeigneter Geometrie möglich. Das veröffentlichte Präparat dient nur zur Inspektion. Keine klinische oder Fräsvalidierung. Nichts, was Sie hier öffnen, wird hochgeladen. Seitenaufrufe werden anonym und ohne Cookies gezählt.</p>
 
 
   <h2>Denta Lab</h2>
@@ -49,8 +49,8 @@ h2{margin-top:30px}
   <p><a class="dl-cta" href="/de/dentaloop/lab/">STL in Denta Lab prüfen</a></p>
   <p><a class="textlink" href="/de/dentaloop/anatomy/">Anatomiebibliothek</a></p>
   <h2>Kronen-Studio</h2>
-  <p class="dl-crown-lede">Öffnen Sie einen Scan des präparierten Zahns oder nutzen Sie das Beispiel. Die Krone wird darauf konstruiert und vermessen.</p>
-  <p class="dl-crown-note">Nur Übungsscans ohne Patientendaten verwenden. Das STL ist ein geschlossenes Netz in Millimetern, das sich in Laborsoftware öffnen lässt. Es hat keinen Gusskanal und keinen Export der Einschubachse, und mit 2.304 Dreiecken ist es grob fürs Fräsen. Eine Designhilfe, kein validiertes Medizinprodukt.</p>
+  <p class="dl-crown-lede">Öffnen Sie eine STL- oder OBJ-Übungsdatei ohne Patientendaten, für deren Nutzung Sie die Erlaubnis haben, oder wählen Sie das erzeugte Beispiel. Das unbeschnittene veröffentlichte Präparat 36 dient nur zur Inspektion und erzeugt keine Krone. Dies ist eine Geometrieübung, kein klinischer Konstruktionsdienst.</p>
+  <p class="dl-crown-note">Eine STL-Vorschau ist nur verfügbar, wenn der Scan die Geometrieprüfungen besteht. Eine allgemeine Bibliothek lizenzierter Zahnersatzentwürfe ist hier nicht nachgewiesen; ein Referenzscan ist kein validierter Entwurf. Keine Patientendaten, klinische Nutzung oder Fräsung. Exportierte Netze sind nicht fertigungsbereit.</p>
   <section id="denta-anatomy" class="denta-anatomy"></section>
 
 

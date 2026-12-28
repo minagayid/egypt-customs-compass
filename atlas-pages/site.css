@@ -31,7 +31,7 @@ body{overflow-x:clip}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- header ---------- */
-.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{position:static;z-index:40;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;gap:14px;min-height:58px;flex-wrap:wrap;row-gap:6px}
 .wordmark{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;letter-spacing:-.015em;font-size:15.5px;white-space:nowrap}
 .wordmark svg{width:21px;height:21px;flex:none;color:var(--accent)}
@@ -63,7 +63,7 @@ body{overflow-x:clip}
 .langs-list svg{width:15px;height:15px;flex:none}
 .navbar{position:relative;z-index:2;border-bottom:1px solid var(--line);background:var(--paper)}
 .navbar ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:9px 0}
-.navbar a{display:flex;align-items:center;justify-content:center;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
+.navbar a{display:flex;align-items:center;justify-content:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
   font-size:12.5px;font-weight:550;color:var(--ink-2);text-decoration:none;text-align:center;line-height:1.2;overflow-wrap:anywhere}
 .navbar a:hover{border-color:var(--line-2);color:var(--ink)}
 .navbar a[aria-current="page"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent-ink);font-weight:650}
@@ -324,15 +324,14 @@ footer.site .fine{margin-top:22px;padding-top:16px;border-top:1px solid var(--li
 /* ---------- header + tabs ---------- */
 .top-in{min-height:52px}
 .wordmark{font-size:15px}
-.navbar ul{display:flex;gap:6px;padding:7px 0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity}
-.navbar ul::-webkit-scrollbar{display:none}
-.navbar li{flex:0 0 auto;scroll-snap-align:center}
-.navbar a{min-height:34px;padding:6px 12px;border-radius:999px;font-size:13px;white-space:nowrap;border:1px solid transparent;background:transparent;color:var(--ink-2)}
+.navbar ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 0;overflow:visible}
+.navbar li{min-width:0}
+.navbar a{min-height:44px;padding:5px 6px;border-radius:8px;font-size:12.5px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
 .navbar a[aria-current="page"]{background:var(--surface);border-color:var(--line-2);color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(17,29,24,.06)}
 .navbar a:hover{color:var(--ink)}
 @media (min-width:700px){
-  .navbar ul{gap:2px;padding:0;overflow:visible}
-  .navbar a{min-height:42px;border-radius:0;padding:11px 14px}
+  .navbar ul{display:flex;flex-wrap:wrap;gap:2px;padding:0;overflow:visible}
+  .navbar a{min-height:44px;min-inline-size:44px;border-radius:0;padding:11px 11px;border:0;border-bottom:2px solid transparent;background:none;white-space:nowrap;overflow-wrap:normal;word-break:normal}
   .navbar a[aria-current="page"]{background:none;box-shadow:none;border-bottom-color:var(--accent)}
 }
 
@@ -474,9 +473,6 @@ details.adv>summary .adv-note{min-width:0;overflow:hidden;text-overflow:ellipsis
      value is nowrap. Two across, and the value may wrap, keeps every number on
      the screen. */
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .navbar ul{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:8px 0;overflow:visible;mask-image:none;scroll-snap-type:none}
-  .navbar li{flex:0 0 auto}
-  .navbar a{min-height:32px;padding:5px 11px;font-size:12.5px}
 }
 .tool .hint{font-size:12.5px;color:var(--muted)}
 .stats b{white-space:nowrap}
@@ -683,13 +679,49 @@ html[data-theme="dark"] .fixture-banner { background: #2a2318; border-color: #7a
 footer.site a{display:inline-block;min-height:24px;padding-block:3px}
 /* ProCAD readouts: "9.3 mm" bidi-flipped to "mm 9.3" in Arabic */
 .stats b{display:inline-block;unicode-bidi:isolate;direction:ltr}
-/* Keep every project link visible on focus on narrow screens. */
-@media (max-width:430px){
-  /* Every project link keeps a 44px hit height and enough room around it that
-     the smallest clear target stays above the 24px minimum. */
-  .atlas-project-nav ul{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:10px 0;overflow:visible;mask-image:none}
-  .atlas-project-nav li{min-width:0;max-width:100%}
-  .atlas-project-nav a{min-height:44px;padding:9px 12px;font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
+/* Project chips wrap between complete labels, never through a brand or translated word.
+   Use intrinsic widths, not four equal cells: at 390px the old grid was too narrow
+   for GenoPedia, HomzDoctor and DentaLoop. Preserve the <=380px disclosure below. */
+@media (max-width:699px){
+  .navbar ul, .atlas-project-nav ul{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:6px 0;overflow:visible;mask-image:none}
+  .navbar li, .atlas-project-nav li{flex:0 0 auto;min-width:0;max-width:100%}
+  .navbar a, .atlas-project-nav a{min-height:44px;min-inline-size:44px;padding:5px 6px;font-size:12.5px;white-space:nowrap;overflow-wrap:normal;word-break:normal;line-height:1.2}
+}
+
+/* ---------- narrow-screen navigation disclosure (below 381px) ----------
+   One summary control, one list. Above 380px the summary is not rendered and the list is
+   the ordinary navbar; below it the list is only in the document when the disclosure is
+   open. details/summary does the work; the one script that remains closes an open, visible
+   disclosure on Escape, which Chrome does not do natively (measured with JavaScript off). */
+.nav-disclosure{display:none}
+@media (max-width:380px){
+  .nav-disclosure{display:block;border-bottom:1px solid var(--line)}
+  .nav-disclosure>summary{
+    display:flex;align-items:center;gap:8px;
+    min-height:44px;padding:8px 12px;cursor:pointer;font-size:13.5px;
+    color:var(--ink);list-style:none}
+  .nav-disclosure>summary::-webkit-details-marker{display:none}
+  .nav-disc-kind{font-weight:600}
+  .nav-disc-page{color:var(--ink-2);font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav-disclosure>summary::after{content:"\25BE";font-size:12px;line-height:1;margin-inline-start:auto;transition:transform .15s}
+  .nav-disclosure[open]>summary::after{transform:rotate(180deg)}
+  .nav-disclosure>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* Two columns below 381px: seven labels at 44px stack to 377px in one column and 239px in
+     two, with every label whole in both languages (dot's choice, 27 December). */
+  .nav-disclosure .wrap>ul{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px 0 8px;margin:0;list-style:none}
+  /* An author rule that lays the list out would otherwise beat the user agent's rule that
+     hides a closed details' contents, so the closed state is stated here too. */
+  .nav-disclosure:not([open])>.wrap{display:none}
+  .nav-disclosure .wrap>ul>li{min-width:0}
+  .nav-disclosure a{display:flex;align-items:center;min-height:44px;padding:8px 12px;font-size:13.5px;
+    text-decoration:none;color:var(--ink-2);border-radius:8px}
+  .nav-disclosure a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:650}
+  /* The wide list is hidden only on a navbar that carries a disclosure. A page whose navbar
+     has none keeps the navbar it always had. */
+  .navbar:has(.nav-disclosure)>.wrap{display:none}
+}
+@media (min-width:381px){
+  .navbar:has(.nav-disclosure)>.wrap{display:block}
 }
 
 /* The Llama mark is two English words inside a sentence that may be Arabic. Without this it breaks

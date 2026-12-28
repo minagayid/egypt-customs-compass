@@ -58,7 +58,7 @@ def demo_innovator(t):
   <p class="lede">{t['tk_lede']}</p>
   <div class="tk-thread" id="tk-thread" role="log" aria-live="polite"></div>
   <p class="pd-note" id="tk-disclose">{t['iv_disclose']}</p>
-  <label class="check" for="tk-consent"><input type="checkbox" id="tk-consent" aria-label="{t['iv_consent']}"> <span>{t['iv_consent']}</span></label>
+  <label class="check" for="tk-consent"><input type="checkbox" id="tk-consent" data-disclosure-version="disclosure-v2" aria-label="{t['iv_consent']}"> <span>{t['iv_consent']}</span></label>
   <p class="pd-note" id="tk-consent-note" role="status" hidden>{t['iv_consent_earlier']}</p>
   <div class="searchrow">
     <input id="tk-input" type="text" autocomplete="off" placeholder="{t['tk_ph']}" aria-label="{t['tk_ph']}">
@@ -154,7 +154,7 @@ def demo_innovator(t):
       <p class="pd-note" id="cc-field-note">{t['iv_field_note']}</p>
     </div>
     <p class="pd-note" id="cc-disclose">{t['iv_disclose']}</p>
-    <label class="check" for="cc-consent"><input type="checkbox" id="cc-consent" aria-label="{t['iv_consent']}"> <span>{t['iv_consent']}</span></label>
+    <label class="check" for="cc-consent"><input type="checkbox" id="cc-consent" data-disclosure-version="disclosure-v2" aria-label="{t['iv_consent']}"> <span>{t['iv_consent']}</span></label>
     <h4 class="pd-note" style="margin:14px 0 4px">{t['cc_sources']}</h4>
     <ul class="dlog" id="cc-evidence"></ul>
     <div class="actions" style="margin-top:10px">
@@ -256,15 +256,16 @@ def demo_procad(t):
   </div>
   <p class="hint" style="margin:-4px 0 12px">{t['file_hint']}</p>
   <div class="stage" id="pc-stage">
-    <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}" aria-describedby="pc-desc"></canvas>
+    <canvas id="pc-canvas" width="760" height="560" role="img" aria-label="{t['alt']}" aria-describedby="pc-desc pc-example-view"></canvas>
     <p class="visually-hidden" id="pc-desc"></p>
     <span class="badge" id="pc-badge" data-example="{t['badge']}">{t['badge']}</span>
   </div>
   <ul class="stats">
-    <li><b><span id="pc-w">–</span><span id="pc-mm-w"> mm</span><span id="pc-mu-w" hidden> {t['unit_model']}</span></b><span>{t['m1']}</span></li>
-    <li><b><span id="pc-h">–</span><span id="pc-mm-h"> mm</span><span id="pc-mu-h" hidden> {t['unit_model']}</span></b><span>{t['m2']}</span></li>
-    <li><b><span id="pc-d">–</span><span id="pc-mm-d"> mm</span><span id="pc-mu-d" hidden> {t['unit_model']}</span></b><span>{t['m3']}</span></li>
+    <li><b><span id="pc-w">–</span><span id="pc-mm-w"> mm</span><span id="pc-mu-w" hidden> {t['unit_model']}</span></b><span>{t['m1']}</span><span class="fine" id="pc-example-w-ratio" hidden></span></li>
+    <li><b><span id="pc-h">–</span><span id="pc-mm-h"> mm</span><span id="pc-mu-h" hidden> {t['unit_model']}</span></b><span>{t['m2']}</span><span class="fine" id="pc-example-h-ratio" hidden></span></li>
+    <li><b><span id="pc-d">–</span><span id="pc-mm-d"> mm</span><span id="pc-mu-d" hidden> {t['unit_model']}</span></b><span>{t['m3']}</span><span class="fine" id="pc-example-d-ratio" hidden></span></li>
   </ul>
+  <p class="fine" id="pc-example-view" hidden></p>
   <div class="actions" style="margin-top:12px">
     <button class="btn small" id="pc-export" type="button">{t['export']}</button>
     <button class="btn ghost small" id="pc-reset" type="button">{t['reset']}</button>
@@ -276,9 +277,11 @@ def demo_procad(t):
     <div class="adv-body">
       <div class="slider" style="margin-top:0"><span>{t['zoom']}</span><input id="pc-zoom" type="range" min="60" max="180" value="100" aria-label="{t['zoom']}"></div>
       <div class="slider"><span>{t['slice_label']}</span><input id="pc-slice" type="range" min="1" max="99" value="50" aria-label="{t['slice_label']}"><span class="mono" id="pc-slice-h">–</span></div>
+      <p class="fine" id="pc-example-slice-ratio" hidden></p>
       <div class="field" style="margin-top:8px;max-width:14em">
         <label for="pc-slice-mm">{t['slice_exact']}</label>
-        <input id="pc-slice-mm" type="number" inputmode="decimal" step="0.1" min="0.1">
+        <input id="pc-slice-mm" type="number" inputmode="decimal" step="0.1" min="0.1" aria-describedby="pc-example-slice-ratio">
+
       </div>
       <div class="row two" style="margin-top:10px">
         <dl class="kv">
@@ -290,8 +293,8 @@ def demo_procad(t):
         </dl>
         <dl class="kv">
           <dt>{t['slice_area']}</dt><dd><span id="pc-slice-area">–</span> <span id="pc-slice-area-unit">mm²</span></dd>
-          <dt>{t['slice_perim']}</dt><dd><span id="pc-slice-perim">–</span> <span id="pc-slice-perim-unit">mm</span></dd>
-          <dt>{t['slice_wd']}</dt><dd><span id="pc-slice-wd">–</span> <span id="pc-slice-wd-unit">mm</span></dd>
+          <dt>{t['slice_perim']}</dt><dd><span id="pc-slice-perim">–</span> <span id="pc-slice-perim-unit">mm</span><span class="fine" style="display:block" id="pc-example-perim-ratio" hidden></span></dd>
+          <dt>{t['slice_wd']}</dt><dd><span id="pc-slice-wd">–</span> <span id="pc-slice-wd-unit">mm</span><span class="fine" style="display:block" id="pc-example-wd-ratio" hidden></span></dd>
         </dl>
       </div>
       <div class="row two" style="margin-top:10px">
@@ -305,6 +308,7 @@ def demo_procad(t):
         <canvas id="pc-section" width="760" height="360" role="img" aria-label="{t['section_alt']}"></canvas>
         <span class="badge" id="pc-section-badge">{t['section_label']}</span>
       </div>
+      <p class="fine" id="pc-example-section-ratio" hidden></p>
       <div class="actions" style="margin-top:12px">
         <button class="btn ghost small" id="pc-svg" type="button">{t['svg']}</button>
         <button class="btn ghost small" id="pc-verify" type="button">{t['verify']}</button>
@@ -321,6 +325,19 @@ def demo_procad(t):
 
 from atlas_customs_privacy import TEXT as CUSTOMS_ESTIMATE_PRIVACY
 
+# Scope of the public worksheet, not of the optional back-end pricing experiments.
+# The stored source and date remain on each line; no rate is a current legal decision.
+CUSTOMS_MARKET_SCOPE = {
+    'en': 'Archived tariff schedules: Egypt, Australia, United Kingdom, Canada, EU and US. Code lookup: all six; description search: Egypt, Australia, UK and Canada. This worksheet estimates amounts for Egypt only; other markets show published rates, not a payable total. Check the source and snapshot date shown with each line: rates may have changed.',
+    'ar': 'جداول تعريفة محفوظة لمصر وأستراليا والمملكة المتحدة وكندا والاتحاد الأوروبي والولايات المتحدة. البحث بالكود متاح للأسواق الستة، وبالوصف لمصر وأستراليا والمملكة المتحدة وكندا. الورقة بتقدّر المبالغ لمصر فقط؛ باقي الأسواق بتعرض التعريفات المنشورة، مش إجمالي واجب الدفع. راجع المصدر وتاريخ النسخة الظاهرين مع كل بند، لأن التعريفات ممكن تكون اتغيّرت.',
+    'de': 'Archivierte Zolltarife: Ägypten, Australien, Vereinigtes Königreich, Kanada, EU und USA. Suche nach Code: alle sechs Märkte; Beschreibungssuche: Ägypten, Australien, Vereinigtes Königreich und Kanada. Dieses Arbeitsblatt schätzt Beträge nur für Ägypten; andere Märkte zeigen veröffentlichte Sätze, keinen zu zahlenden Gesamtbetrag. Prüfen Sie Quelle und Stichtag je Position; die Sätze können sich geändert haben.',
+    'es': 'Aranceles archivados: Egipto, Australia, Reino Unido, Canadá, UE y EE. UU. Búsqueda por código: los seis mercados; por descripción: Egipto, Australia, Reino Unido y Canadá. Esta hoja estima importes solo para Egipto; los demás mercados muestran tipos publicados, no un total a pagar. Revise la fuente y la fecha de la versión de cada partida; los tipos pueden haber cambiado.',
+    'fr': 'Tarifs archivés : Égypte, Australie, Royaume-Uni, Canada, UE et États-Unis. Recherche par code : les six marchés ; par description : Égypte, Australie, Royaume-Uni et Canada. Cette feuille estime les montants uniquement pour l’Égypte ; les autres marchés affichent les taux publiés, pas un total à payer. Vérifiez la source et la date de la version indiquées pour chaque position : les taux peuvent avoir changé.',
+    'hi': 'संग्रहित सीमा शुल्क अनुसूचियाँ: मिस्र, ऑस्ट्रेलिया, यूनाइटेड किंगडम, कनाडा, यूरोपीय संघ और अमेरिका। कोड से खोज: सभी छह बाज़ार; विवरण से खोज: मिस्र, ऑस्ट्रेलिया, ब्रिटेन और कनाडा। यह वर्कशीट केवल मिस्र के लिए राशि का अनुमान देती है; अन्य बाज़ार प्रकाशित दरें दिखाते हैं, देय कुल राशि नहीं। हर मद के साथ स्रोत और संग्रहित संस्करण की तारीख देखें; दरें बदल सकती हैं।',
+    'ru': 'Архивные таможенные тарифы: Египет, Австралия, Великобритания, Канада, ЕС и США. Поиск по коду: все шесть рынков; по описанию: Египет, Австралия, Великобритания и Канада. Этот лист оценивает суммы только для Египта; остальные рынки показывают опубликованные ставки, а не итог к оплате. Проверьте источник и дату версии для каждой позиции: ставки могли измениться.',
+    'zh-hans': '存档关税表：埃及、澳大利亚、英国、加拿大、欧盟和美国。六个市场均支持按商品编码查询；埃及、澳大利亚、英国和加拿大支持按描述查询。本工作表仅估算埃及的金额；其他市场显示公布税率，不提供应付总额。请查看每个税目所示的来源和快照日期，税率可能已变更。',
+}
+
 def demo_customs(t, lang):
     return f'''
 <div class="tool">
@@ -329,6 +346,7 @@ def demo_customs(t, lang):
     <select id="cc-dest"></select>
   </div>
   <p class="sub" id="cc-attrib" aria-live="polite">{t['eg_note']}</p>
+  <p class="hint" id="cc-market-scope">{html.escape(CUSTOMS_MARKET_SCOPE[lang])}</p>
   <div class="askbox">
     <label for="cc-ask">{t['ask_label']}</label>
     <textarea id="cc-ask" rows="3" autocomplete="off" placeholder="{t['ask_ph']}" aria-describedby="cc-ask-hint cc-ask-privacy"></textarea>
@@ -529,7 +547,7 @@ PROJECTS = [
      # named at all. The chip names the sources the page draws on, and the search
      # itself says which of them answered.
      tags=['Open sources'], t=dict(demo_title='Prior-art search', q_label='Topic or title', q_ph='passive cooling buildings', cut_label='Published on or before', from_label='Published from', optional='optional',
-        examples='Example searches', ex1='Hydrogen storage', ex2='Wind turbine blade', ex3='Solar soiling', search='Search', clear='Clear', iv_field_note='This text stays on this page and in your browser. It is never sent to the search registers, only your search words are, and nothing is stored on the server. The one place it goes is the model, after you tick the box below.', iv_disclose='Before anything leaves this page: the record titles, their DOIs or arXiv numbers and the abstract shown on each card, your question, and the field text go to Groq, which writes the answer, and to Cloudflare Workers AI when Groq does not answer. Nothing else does.', iv_consent='I understand what is sent',
+        examples='Example searches', ex1='Hydrogen storage', ex2='Wind turbine blade', ex3='Solar soiling', search='Search', clear='Clear', iv_field_note='This field is not sent to the search indexes. After you consent and request generation, Atlas forwards it as part of the model request.', iv_disclose='After you consent and send a request, Atlas may send your question, conversation history, invention draft when revising, field text, selected record titles, DOI or arXiv identifiers, abstracts and readable text excerpts, including extracted PDF text, to Groq or Cloudflare Workers AI. Illustration generation can send a concept-derived prompt to Cloudflare Workers AI, Pollinations or a Hugging Face Space; generated illustrations may be cached. Do not submit confidential or personal material.', iv_consent='I understand what is sent',
         mode_label='Search in', mode_bib='Title, author or journal', mode_title='Title only', type_label='Record type', type_any='Any type',
         type_journal='Journal article', type_proc='Conference paper', type_chapter='Book chapter', type_preprint='Preprint',
         sort_label='Sort by', sort_new='Newest first', sort_old='Oldest first', sort_rel='Most relevant', sort_cited='Most cited',
@@ -581,7 +599,7 @@ PROJECTS = [
      ar=dict(name='Innovator', cat='بحث عن الأعمال السابقة', short='دوّر في ستة فهارس بحث، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في أفكار مصنع يقدر يقيّمها.',
      eyebrow='الأعمال السابقة', h1='Innovator', lede='دوّر في ستة فهارس بحث، منهم Crossref بـ ١٨٩٬٩٣٤٬٠١٨ سجل وقت الفحص في ١٦ ديسمبر ٢٠٢٦، من خانة واحدة، قصّر القايمة بتاريخ النشر، واحفظ اللي يهمك في ملف، واجمع السجلات اللي تأشّر عليها في تلاتة لخمسة أفكار بخطوات تنفيذ.',
      tags=['مصادر مفتوحة'], t=dict(demo_title='بحث عن الأعمال السابقة', q_label='الموضوع أو العنوان', q_ph='مباني بتبريد سلبي', cut_label='نُشر قبل أو في', from_label='نُشر من', optional='اختياري',
-        examples='أمثلة للبحث', ex1='تخزين الهيدروجين', ex2='ريشة توربينة رياح', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='النص ده بيفضل في الصفحة وفي المتصفح بتاعك. مش بيتبعت لمسجلات البحث، اللي بيتبعت بس كلمات البحث، ومفيش حاجة بتتخزن على السيرفر. المكان الوحيد اللي بيروح له هو الموديل، بعد ما تأشّر على الخانة تحت.', iv_disclose='قبل أي حاجة تخرج من الصفحة: عناوين السجلات وDOIs أو أرقام arXiv والملخص اللي ظاهر على كل كارت اللي أشّرت عليها، وسؤالك، ونص الخانة بيروحوا لـ Groq اللي بيكتب الرد، ولـ Cloudflare Workers AI لو Groq ما ردش. مفيش حاجة تانية بتخرج.', iv_consent='فاهم اللي بيتبعت',
+        examples='أمثلة للبحث', ex1='تخزين الهيدروجين', ex2='ريشة توربينة رياح', ex3='تراب الألواح', search='ابحث', clear='مسح', iv_field_note='نص الخانة دي مش بيتبعت لمسجلات البحث. بعد موافقتك وطلب التوليد، أطلس بيبعته ضمن طلب النموذج.', iv_disclose='بعد موافقتك وإرسال الطلب، أطلس ممكن يبعت سؤالك وسجل المحادثة ومسودة الاختراع عند تعديلها ونص الخانة وعناوين السجلات المحددة ومعرّفات DOI أو arXiv والملخصات ومقتطفات النص المقروء، ومنها النص المستخرج من PDF، إلى Groq أو Cloudflare Workers AI. توليد الرسومات ممكن يبعت وصفًا مشتقًا من الفكرة إلى Cloudflare Workers AI أو Pollinations أو Hugging Face Space؛ والرسومات ممكن تتخزن مؤقتًا. ما تبعتش بيانات شخصية أو مواد سرية.', iv_consent='فاهم اللي بيتبعت',
         mode_label='ابحث في', mode_bib='العنوان أو المؤلف أو المجلة', mode_title='العنوان بس', type_label='نوع السجل', type_any='أي نوع',
         type_journal='مقال في مجلة', type_proc='بحث مؤتمر', type_chapter='فصل في كتاب', type_preprint='نسخة أولية (بريبرنت)',
         sort_label='الترتيب', sort_new='الأحدث الأول', sort_old='الأقدم الأول', sort_rel='الأكثر صلة', sort_cited='الأكثر استشهادًا',
@@ -683,9 +701,9 @@ PROJECTS = [
         more='More details', more_note='sex, onset, symptoms',
         save_case='Save this case', cases_title='Saved cases', cases_note='Saved in this browser only, up to ten cases. Opening one fills the form again.', cases_download='Download all cases'),
      notes=[('What this does', ['Turns the answers into one ordered summary a clinician can read in a few seconds.',
-        'This form stays in this browser. The case service it links to is different: a clinic deployment stores the case and its photographs on the site server for a clinician to review, and deletes them after 120 days. Nothing you type here is stored.',
+        'This public demonstration sends the fictional sentence to the site server for a temporary check. It does not save a case. Do not enter real patient information.',
         'Names what is still missing, and ends with the questions to bring to the visit.',
-        'Keeps the draft you typed in this browser, so you can open it again after the page is closed. A clinic deployment keeps the last ten cases in the browser, so a carer can come back to each person\u2019s form; this page keeps no cases.',
+        'The public demonstration does not keep a draft or case history after closing this page.',
         'Prints on one page for a paper hand-over.']),
        ('What it does not do', ['It does not diagnose, score severity or recommend treatment. It flags warning patterns from a fixed list and prepares the case for a clinician: decision support, not a diagnosis, and not a triage service.',
         'It is not a medical device and it is not a substitute for seeing a clinician.',
@@ -710,9 +728,9 @@ PROJECTS = [
         more='تفاصيل أكتر', more_note='النوع، البداية، الأعراض',
         save_case='احفظ الحالة دي', cases_title='حالات محفوظة', cases_note='محفوظة في المتصفح ده بس، لحد عشر حالات. لما تفتح واحدة الاستمارة بترجع زي ما كانت.', cases_download='نزّل كل الحالات'),
      notes=[('الصفحة دي بتعمل إيه', ['بتحوّل الإجابات لملخّص مرتّب يقدر الطبيب يقراه في كام ثانية.',
-        'الاستمارة دي بتفضل في المتصفح. خدمة الحالات اللي اللينك بيوصلها حاجة تانية: نسخة العيادة بتخزّن الحالة وصورها على سيرفر الموقع علشان الدكتور يراجعها، وبتمسحهم بعد ١٢٠ يوم. النسخة العامة دي مش بتخزّن أي حاجة.',
+        'العرض العام ده بيبعت الجملة الوهمية لسيرفر الموقع لفحص مؤقت، وما بيحفظش حالة. ما تدخلش أي بيانات مرضى حقيقية.',
         'بتسمّي الناقص، وبتخلّص بالأسئلة اللي تاخدها معاك للزيارة.',
-        'بتخزّن المسوّدة اللي كتبتها في المتصفح ده، فتقدر تفتحها تاني بعد ما الصفحة تتقفل. نسخة العيادة بتخزّن آخر عشر حالات في المتصفح، فلو بتتابع أكتر من شخص ترجع لاستمارة كل واحد؛ العرض ده مش بيخزّن أي حالات.',
+        'العرض العام ما بيحتفظش بمسوّدة أو سجل حالات بعد قفل الصفحة.',
         'بتتطبع في صفحة واحدة لو محتاج تسلّمها ورق.']),
        ('الصفحة دي مش بتعمل إيه', ['مش بتشخّص ولا بتصنّف خطورة ولا بتقترح علاج. اللي بتعمله إنها تبيّن علامات الإنذار من قايمة ثابتة وتجهّز الحالة للدكتور: دعم للقرار، مش تشخيص، ومش خدمة فرز.',
         'مش جهاز طبي ومش بديل عن زيارة الطبيب.',
@@ -947,6 +965,25 @@ PROJECT_FOOTER = {
    'hi': 'Mina Gayid के बनाए काम के औज़ार। किसी सरकारी निकाय से संबद्ध नहीं। कोई बाध्यकारी सीमा शुल्क अनुमान नहीं, कोई भुगतान नहीं।',
    'zh-hans': 'Mina Gayid 制作的工作工具。与任何政府机构无关。不提供具有约束力的关税估算，不涉及付款。',
  },
+ # One footer line, and only that. The per-feature notices are a separate patch
+ # (genopedia-feature-notices); this file does not carry them.
+ # The sentence is dot's eight-locale copy of 28 December 11:15, verbatim in all
+ # eight, with one departure: the attribution clause, "Working tools by Mina
+ # Gayid." and its translations, is kept in front of it. dot's copy neither
+ # repeats nor removes that clause; it is kept because authorship is not a claim
+ # about the tool, and it is flagged on the receipt so dot can reverse it.
+ # Nothing else is in the line: no affiliation claim, no payment promise, no list
+ # of sources, no paste or upload claim.
+ 'genopedia': {
+   'en': "Working tools by Mina Gayid. Public reference results link to published sources. This tool is not validated for clinical diagnosis. Do not submit identifiable patient data. Some features query external sources; check the feature's notice.",
+   'ar': 'أدوات شغالة من عمل مينا جايد. نتائج المراجع العامة مرتبطة بمصادر منشورة. لم يتم التحقق من صلاحية هذه الأداة للتشخيص السريري. لا تدخل بيانات مرضى تكشف هويتهم. تستعلم بعض الوظائف من مصادر خارجية؛ راجع تنبيه الوظيفة.',
+   'es': 'Herramientas de trabajo de Mina Gayid. Los resultados de referencias públicas enlazan a fuentes publicadas. Esta herramienta no está validada para el diagnóstico clínico. No introduzca datos identificables de pacientes. Algunas funciones consultan fuentes externas; consulte el aviso de la función.',
+   'de': 'Arbeitswerkzeuge von Mina Gayid. Öffentliche Referenzergebnisse verlinken auf veröffentlichte Quellen. Dieses Werkzeug ist nicht für klinische Diagnosen validiert. Geben Sie keine identifizierbaren Patientendaten ein. Einige Funktionen fragen externe Quellen ab; beachten Sie den jeweiligen Hinweis.',
+   'fr': 'Des outils de travail de Mina Gayid. Les résultats de référence publics renvoient à des sources publiées. Cet outil n’est pas validé pour le diagnostic clinique. Ne saisissez pas de données permettant d’identifier un patient. Certaines fonctions interrogent des sources externes ; consultez leur notice.',
+   'ru': 'Рабочие инструменты Мины Гайид. Результаты поиска по открытым справочным данным содержат ссылки на опубликованные источники. Этот инструмент не валидирован для клинической диагностики. Не вводите данные, позволяющие идентифицировать пациентов. Некоторые функции обращаются к внешним источникам; см. уведомление соответствующей функции.',
+   'hi': 'Mina Gayid के बनाए काम के औज़ार। सार्वजनिक संदर्भ परिणाम प्रकाशित स्रोतों से जुड़े हैं। यह उपकरण नैदानिक निदान के लिए सत्यापित नहीं है। रोगी की पहचान बताने वाला डेटा दर्ज न करें। कुछ सुविधाएँ बाहरी स्रोतों से जानकारी लेती हैं; संबंधित सूचना देखें।',
+   'zh-hans': 'Mina Gayid 制作的工作工具。公共参考结果链接到已发表的来源。本工具未经临床诊断验证。请勿提交可识别患者身份的数据。部分功能会查询外部来源；请查看相应功能的提示。',
+ },
 }
 
 # The clinician door carries two labels, because it is two different doors depending on the
@@ -1106,10 +1143,14 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
     footer_line = PROJECT_FOOTER.get(_slug, {}).get(lang) or FOOTER[lang]
     dir_ = 'rtl' if lang == 'ar' else 'ltr'
     nav = ''
+    nav_current = ''                     # the hub is not one of the projects, so it names no page
     for href, label, icon in nav_items(lang):
         cur = ' aria-current="page"' if href == active else ''
+        if cur:
+            nav_current = label          # the closed control names the set and the page you are on
         ic = I[icon] if icon else ''
         nav += f'<li><a href="{href}"{cur}>{ic}<span>{label}</span></a></li>'
+    nav_page = f'<span class="nav-disc-page">{nav_current}</span>' if nav_current else ''
     foot_links = ''.join(
         '<li><a href="%s">%s</a></li>' % (href, label) for href, label, _icon in nav_items(lang))
     canon = SITE + pref(lang) + path
@@ -1182,7 +1223,7 @@ def chrome(lang, active, body, title, desc, path, extra_head='', noindex=False, 
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="{t['theme']}" title="{t['theme']}">{I['moon']}{I['sun']}</button>
   </div>
 </div>
-<nav class="navbar atlas-project-nav" aria-label="{t['projects']}"><div class="wrap"><ul>{nav}</ul></div></nav></header>
+<nav class="navbar atlas-project-nav" aria-label="{t['projects']}"><details class="nav-disclosure"><summary><span class="nav-disc-kind">{t['projects']}</span>{nav_page}</summary><div class="wrap"><ul>{nav}</ul></div></details><div class="wrap"><ul>{nav}</ul></div></nav></header>
 <main id="main" tabindex="-1">
 {body}
 </main>
@@ -1981,6 +2022,10 @@ def project_page(lang, p):
         cta = (f'<div class="actions" style="margin-top:16px">'
                f'<a class="btn" href="#pc-inspector">{mesh}</a>'
                f'<a class="btn ghost" href="{pre}/procad/scan/">{research}</a></div>')
+    elif p['key'] == 'customs':
+        cta = (f'<div class="actions" style="margin-top:16px">'
+               f'<a class="btn ghost" href="{pre}/customs/check/">{CHECK_COPY[lang]["h1"]}</a>'
+               f'<a class="btn ghost" href="{pre}/customs/origin/">{ORIGIN_COPY[lang]["h1"]}</a></div>')
     # The homzdoctor lede is the public-demo notice, printed under the heading, so About
     # does not print the same sentence again; every other project keeps its paragraph.
     about_lead = ('' if p['key'] == 'homzdoctor'
@@ -3414,56 +3459,56 @@ for _lang, (_reading, _unread) in _LINK_COPY.items():
 # exactly why it could not be read.
 _FILE_COPY = {
     'en': ('Add a paper you already have (PDF)',
-           'Read on this site; the file goes nowhere else.',
+           'The PDF goes to Atlas for text extraction. If you select its record for generation, extracted text excerpts may go to the named model providers after consent. Use only material you have permission to share.',
            'Reading the paper…',
            'That file could not be read as a PDF with text in it.',
            'That PDF is a scan: its pages are pictures, so there is no text to read.',
            'That PDF is larger than 20 MB.',
            'Added {title} — {n} characters of text.'),
     'ar': ('ضيف ورقة عندك أصلاً (PDF)',
-           'بتتقرا هنا على الموقع، والملف مش بيروح مكان تاني.',
+           'ملف PDF بيتبعت لأطلس لاستخراج النص. لو اخترت السجل للتوليد، ممكن مقتطفات النص المستخرج تتبعت لمزودي النماذج المذكورين بعد موافقتك. استخدم بس مواد عندك إذن بمشاركتها.',
            'بنقرا الورقة…',
            'الملف ده ما اتقراش كـ PDF فيه نص.',
            'الـ PDF ده سكان: صفحاته صور، فمفيش نص يتقرا.',
            'الـ PDF ده أكبر من ٢٠ ميجا.',
            'اتضافت {title} — {n} حرف نص.'),
     'de': ('Ein vorhandenes Paper hinzufügen (PDF)',
-           'Wird auf dieser Seite gelesen; die Datei geht nirgendwo sonst hin.',
+           'Das PDF wird zur Textextraktion an Atlas gesendet. Bei Auswahl des Datensatzes zur Generierung können Textauszüge nach Ihrer Zustimmung an die genannten Modellanbieter gehen. Nur Inhalte verwenden, die Sie teilen dürfen.',
            'Das Paper wird gelesen…',
            'Diese Datei konnte nicht als PDF mit Text gelesen werden.',
            'Dieses PDF ist ein Scan: die Seiten sind Bilder, es gibt keinen Text zu lesen.',
            'Dieses PDF ist größer als 20 MB.',
            'Hinzugefügt: {title} — {n} Zeichen Text.'),
     'es': ('Añadir un artículo que ya tienes (PDF)',
-           'Se lee en este sitio; el archivo no va a ningún otro lugar.',
+           'El PDF se envía a Atlas para extraer texto. Si seleccionas el registro para generar, los extractos pueden enviarse a los proveedores indicados tras tu consentimiento. Usa solo material que tengas permiso para compartir.',
            'Leyendo el artículo…',
            'Ese archivo no se pudo leer como un PDF con texto.',
            'Ese PDF es un escaneo: sus páginas son imágenes, así que no hay texto que leer.',
            'Ese PDF supera los 20 MB.',
            'Añadido: {title} — {n} caracteres de texto.'),
     'fr': ('Ajouter un article que vous avez déjà (PDF)',
-           'Lu sur ce site ; le fichier ne va nulle part ailleurs.',
+           'Le PDF est envoyé à Atlas pour en extraire le texte. Si vous sélectionnez la notice pour la génération, des extraits peuvent être transmis aux fournisseurs indiqués après votre consentement. Utilisez uniquement des documents que vous pouvez partager.',
            'Lecture de l’article…',
            'Ce fichier n’a pas pu être lu comme un PDF contenant du texte.',
            'Ce PDF est un scan : ses pages sont des images, il n’y a donc pas de texte à lire.',
            'Ce PDF dépasse 20 Mo.',
            'Ajouté : {title} — {n} caractères de texte.'),
     'ru': ('Добавить статью, которая у вас уже есть (PDF)',
-           'Читается на этом сайте; файл больше никуда не уходит.',
+           'PDF отправляется в Atlas для извлечения текста. Если вы выберете запись для генерации, после вашего согласия извлечённые отрывки могут быть переданы указанным поставщикам моделей. Используйте только материалы, которыми вправе делиться.',
            'Читаем статью…',
            'Этот файл не удалось прочитать как PDF с текстом.',
            'Этот PDF — скан: его страницы это изображения, читать нечего.',
            'Этот PDF больше 20 МБ.',
            'Добавлено: {title} — {n} символов текста.'),
     'hi': ('अपने पास मौजूद पेपर जोड़ें (PDF)',
-           'इसी साइट पर पढ़ा जाता है; फ़ाइल कहीं और नहीं जाती।',
+           'टेक्स्ट निकालने के लिए PDF Atlas को भेजा जाता है। जनरेशन के लिए रिकॉर्ड चुनने पर आपकी सहमति के बाद निकाले गए अंश बताए गए मॉडल प्रदाताओं को भेजे जा सकते हैं। केवल वह सामग्री भेजें जिसे साझा करने की अनुमति हो।',
            'पेपर पढ़ा जा रहा है…',
            'वह फ़ाइल टेक्स्ट वाले PDF के रूप में नहीं पढ़ी जा सकी।',
            'यह PDF एक स्कैन है: इसके पन्ने तस्वीरें हैं, इसलिए पढ़ने के लिए टेक्स्ट नहीं है।',
            'यह PDF 20 MB से बड़ा है।',
            '{title} जोड़ा गया — {n} अक्षर टेक्स्ट।'),
     'zh-hans': ('添加你已有的论文（PDF）',
-                '在本站读取；文件不会发往别处。',
+                'PDF 会发送给 Atlas 以提取文字。如果选择此记录进行生成，在您同意后，提取的文字摘录可能发送给上述模型提供方。请只使用您有权分享的资料。',
                 '正在读取论文…',
                 '该文件无法作为含文字的 PDF 读取。',
                 '该 PDF 是扫描件：页面是图片，没有可读的文字。',
@@ -3609,6 +3654,198 @@ CHECK_COPY = {
     say_over='الرسم المصرّح به أعلى من التعريفة المنشورة بمقدار {diff}، وهو خارج {tol}.',
     say_under='الرسم المصرّح به أقل من التعريفة المنشورة بمقدار {diff}، وهو خارج {tol}.',
   ),
+  'fr': dict(
+    eyebrow='Customs Compass',
+    h1='Vérifier une déclaration',
+    lede='Indiquez la position, la valeur et les droits déclarés. Cette page lit le taux publié pour cette position et dit si les droits correspondent.',
+    not_a="C'est une comparaison entre le taux publié et un montant déclaré. Ce n'est pas une évaluation et la page ne tranche pas une déclaration.",
+    line='Position déclarée ou marchandise telle que déclarée',
+    line_ph='8504.40.90, ou la marchandise en mots',
+    market='Marché',
+    value='Valeur en douane déclarée',
+    invoice='Facture',
+    freight='Fret',
+    insurance='Assurance',
+    currency='Devise',
+    duty='Droits déclarés',
+    go='Vérifier',
+    working='Lecture de la position publiée…',
+    expected='Le taux publié donne',
+    declared='Les droits déclarés',
+    difference='Écart',
+    tolerance='Tolérance appliquée',
+    line_read='La position publiée servant de référence',
+    read_on='Taux lu le',
+    parts='Ce qui compose les droits publiés',
+    customs_value='Valeur en douane utilisée',
+    verdict_match='Correspond au taux publié',
+    verdict_differs='Diffère du taux publié',
+    verdict_cannot='Vérification impossible',
+    err="La vérification n'a pas pu être faite. Rien n'a été comparé.",
+    say_match='Les droits déclarés sont à {tol} près de ce que donne la position publiée.',
+    say_over='Les droits déclarés dépassent de {diff} ce que donne la position publiée, au-delà de {tol}.',
+    say_under='Les droits déclarés sont inférieurs de {diff} à ce que donne la position publiée, au-delà de {tol}.',
+  ),
+  'de': dict(
+    eyebrow='Customs Compass',
+    h1='Eine Zollanmeldung prüfen',
+    lede='Geben Sie die Position, den Wert und den angemeldeten Zoll an. Diese Seite liest den veröffentlichten Satz für diese Position und sagt, ob der Zoll dazu passt.',
+    not_a='Es ist ein Vergleich des veröffentlichten Satzes mit einem angemeldeten Betrag. Es ist keine Festsetzung, und die Seite entscheidet keine Anmeldung.',
+    line='Angemeldete Position oder die Ware, wie angemeldet',
+    line_ph='8504.40.90, oder die Ware in Worten',
+    market='Markt',
+    value='Angemeldeter Zollwert',
+    invoice='Rechnung',
+    freight='Fracht',
+    insurance='Versicherung',
+    currency='Währung',
+    duty='Angemeldeter Zoll',
+    go='Prüfen',
+    working='Die veröffentlichte Position wird gelesen…',
+    expected='Der veröffentlichte Satz ergibt',
+    declared='Der angemeldete Zoll',
+    difference='Unterschied',
+    tolerance='Verwendete Toleranz',
+    line_read='Die veröffentlichte Position, gegen die geprüft wurde',
+    read_on='Satz gelesen am',
+    parts='Woraus der veröffentlichte Zoll besteht',
+    customs_value='Verwendeter Zollwert',
+    verdict_match='Stimmt mit dem veröffentlichten Satz überein',
+    verdict_differs='Weicht vom veröffentlichten Satz ab',
+    verdict_cannot='Konnte nicht geprüft werden',
+    err='Die Prüfung konnte nicht durchgeführt werden. Es wurde nichts verglichen.',
+    say_match='Der angemeldete Zoll liegt innerhalb von {tol} dessen, was die veröffentlichte Position ergibt.',
+    say_over='Der angemeldete Zoll liegt {diff} über dem, was die veröffentlichte Position ergibt, also außerhalb von {tol}.',
+    say_under='Der angemeldete Zoll liegt {diff} unter dem, was die veröffentlichte Position ergibt, also außerhalb von {tol}.',
+  ),
+  'es': dict(
+    eyebrow="Customs Compass",
+    h1="Comprobar una declaración",
+    lede="Indique la partida, el valor y el derecho declarado. Esta página consulta el tipo publicado para esa partida y compara el derecho declarado con el importe que resulta.",
+    not_a="Es una comparación del tipo publicado con un importe declarado. No constituye una liquidación ni resuelve una declaración aduanera.",
+    line="Partida declarada o descripción de la mercancía declarada",
+    line_ph="8504.40.90, o descripción de la mercancía",
+    market="Mercado",
+    value="Valor en aduana declarado",
+    invoice="Factura",
+    freight="Flete",
+    insurance="Seguro",
+    currency="Moneda",
+    duty="Derecho declarado",
+    go="Comprobar",
+    working="Consultando la partida publicada…",
+    expected="Importe según el tipo publicado",
+    declared="Derecho declarado",
+    difference="Diferencia",
+    tolerance="Tolerancia aplicada",
+    line_read="Partida publicada utilizada en la comprobación",
+    read_on="Tipo consultado el",
+    parts="Componentes del derecho publicado",
+    customs_value="Valor en aduana utilizado",
+    verdict_match="Coincide con el tipo publicado",
+    verdict_differs="Difiere del tipo publicado",
+    verdict_cannot="No se pudo comprobar",
+    err="No se pudo realizar la comprobación. No se comparó ningún importe.",
+    say_match="El derecho declarado está dentro de {tol} del importe que resulta de la partida publicada.",
+    say_over="El derecho declarado supera en {diff} el importe de la partida publicada, fuera de {tol}.",
+    say_under="El derecho declarado es {diff} inferior al importe de la partida publicada, fuera de {tol}.",
+  ),
+  'ru': dict(
+    eyebrow="Customs Compass",
+    h1="Проверить таможенную декларацию",
+    lede="Укажите товарную позицию, стоимость и заявленную пошлину. Страница читает опубликованную ставку для этой позиции и сравнивает рассчитанную сумму с заявленной.",
+    not_a="Это сравнение опубликованной ставки с заявленной суммой. Оно не является официальным начислением и не определяет результат рассмотрения декларации.",
+    line="Заявленная товарная позиция или описание товара",
+    line_ph="8504.40.90 или описание товара",
+    market="Рынок",
+    value="Заявленная таможенная стоимость",
+    invoice="Инвойс",
+    freight="Фрахт",
+    insurance="Страхование",
+    currency="Валюта",
+    duty="Заявленная пошлина",
+    go="Проверить",
+    working="Чтение опубликованной товарной позиции…",
+    expected="Сумма по опубликованной ставке",
+    declared="Заявленная пошлина",
+    difference="Разница",
+    tolerance="Применённый допуск",
+    line_read="Опубликованная товарная позиция, использованная для сравнения",
+    read_on="Дата чтения ставки",
+    parts="Состав опубликованной пошлины",
+    customs_value="Использованная таможенная стоимость",
+    verdict_match="Соответствует опубликованной ставке",
+    verdict_differs="Отличается от опубликованной ставки",
+    verdict_cannot="Не удалось проверить",
+    err="Проверку выполнить не удалось. Сравнение не проводилось.",
+    say_match="Заявленная пошлина отличается от суммы по опубликованной позиции не более чем на {tol}.",
+    say_over="Заявленная пошлина на {diff} выше суммы по опубликованной позиции, за пределами допуска {tol}.",
+    say_under="Заявленная пошлина на {diff} ниже суммы по опубликованной позиции, за пределами допуска {tol}.",
+  ),
+  'hi': dict(
+    eyebrow="Customs Compass",
+    h1="सीमा शुल्क घोषणा की जाँच करें",
+    lede="घोषित शुल्क-मद, मूल्य और शुल्क दर्ज करें। यह पृष्ठ उस मद की प्रकाशित दर पढ़ता है और उससे निकली राशि की घोषित शुल्क से तुलना करता है।",
+    not_a="यह प्रकाशित दर से निकली राशि और घोषित राशि की तुलना है। यह आधिकारिक शुल्क निर्धारण नहीं है और घोषणा पर कोई निर्णय नहीं देता।",
+    line="घोषित शुल्क-मद या घोषित माल का विवरण",
+    line_ph="8504.40.90, या माल का विवरण",
+    market="बाज़ार",
+    value="घोषित सीमा शुल्क मूल्य",
+    invoice="चालान",
+    freight="माल ढुलाई",
+    insurance="बीमा",
+    currency="मुद्रा",
+    duty="घोषित शुल्क",
+    go="जाँच करें",
+    working="प्रकाशित शुल्क-मद पढ़ी जा रही है…",
+    expected="प्रकाशित दर से निकली राशि",
+    declared="घोषित शुल्क",
+    difference="अंतर",
+    tolerance="लागू सहन-सीमा",
+    line_read="तुलना के लिए प्रयुक्त प्रकाशित शुल्क-मद",
+    read_on="दर पढ़ने की तारीख",
+    parts="प्रकाशित शुल्क के घटक",
+    customs_value="प्रयुक्त सीमा शुल्क मूल्य",
+    verdict_match="प्रकाशित दर से मेल खाता है",
+    verdict_differs="प्रकाशित दर से अलग है",
+    verdict_cannot="जाँच नहीं हो सकी",
+    err="जाँच नहीं हो सकी। कोई तुलना नहीं की गई।",
+    say_match="घोषित शुल्क, प्रकाशित मद से निकली राशि के {tol} के भीतर है।",
+    say_over="घोषित शुल्क, प्रकाशित मद से निकली राशि से {diff} अधिक है और {tol} की सीमा से बाहर है।",
+    say_under="घोषित शुल्क, प्रकाशित मद से निकली राशि से {diff} कम है और {tol} की सीमा से बाहर है।",
+  ),
+  'zh-hans': dict(
+    eyebrow="Customs Compass",
+    h1="核对海关申报",
+    lede="请输入申报的税目、价值和关税金额。本页读取该税目的公布税率，将计算所得金额与申报关税金额进行比较。",
+    not_a="这是将公布税率所得金额与申报金额进行比较，并非官方核定，也不会对申报作出决定。",
+    line="申报税目或申报货物描述",
+    line_ph="8504.40.90，或货物描述",
+    market="市场",
+    value="申报完税价格",
+    invoice="发票",
+    freight="运费",
+    insurance="保险费",
+    currency="货币",
+    duty="申报关税",
+    go="核对",
+    working="正在读取公布税目…",
+    expected="公布税率所得金额",
+    declared="申报关税",
+    difference="差额",
+    tolerance="采用的容差",
+    line_read="本次核对所依据的公布税目",
+    read_on="税率读取日期",
+    parts="公布关税的组成部分",
+    customs_value="采用的完税价格",
+    verdict_match="与公布税率一致",
+    verdict_differs="与公布税率不一致",
+    verdict_cannot="无法核对",
+    err="无法进行核对，未作任何比较。",
+    say_match="申报关税与公布税目所得金额的差额在 {tol} 以内。",
+    say_over="申报关税比公布税目所得金额高 {diff}，超出 {tol} 的容差。",
+    say_under="申报关税比公布税目所得金额低 {diff}，超出 {tol} 的容差。",
+  ),
 }
 
 
@@ -3661,17 +3898,17 @@ def customs_check_page(lang):
 <script type="application/json" id="ck-i18n">{json.dumps({k: c[k] for k in ('working', 'verdict_match', 'verdict_differs', 'verdict_cannot', 'err', 'read_on', 'customs_value', 'say_match', 'say_over', 'say_under')}, ensure_ascii=False)}</script>'''
     head = script + f'<link rel="stylesheet" href="/site/site.css?v={asset_version(Path(__file__).resolve().parents[1])}">'
     return chrome(lang, pre + '/customs/check/', body, (c['h1'] + ' · Atlas Workbench'), c['lede'],
-                  '/customs/check/', extra_head=script, noindex=True, langs=('en', 'ar'))
+                  '/customs/check/', extra_head=script, noindex=True, langs=LANGS)
 
 
 # Country and market names, never a Latin string inside an Arabic page. A select the page
 # builds is the page's own text, so it is written in the page's language like every other
 # label on it. Add a language here and both customs forms pick it up.
 COUNTRY_NAMES = {
-  'EG': dict(en='Egypt', ar='مصر'),
-  'AU': dict(en='Australia', ar='أستراليا'),
-  'GB': dict(en='United Kingdom', ar='المملكة المتحدة'),
-  'CA': dict(en='Canada', ar='كندا'),
+  'EG': {"en":"Egypt","ar":"مصر","fr":"Égypte","de":"Ägypten","es":"Egipto","ru":"Египет","hi":"मिस्र","zh-hans":"埃及"},
+  'AU': {"en":"Australia","ar":"أستراليا","fr":"Australie","de":"Australien","es":"Australia","ru":"Австралия","hi":"ऑस्ट्रेलिया","zh-hans":"澳大利亚"},
+  'GB': {"en":"United Kingdom","ar":"المملكة المتحدة","fr":"Royaume-Uni","de":"Vereinigtes Königreich","es":"Reino Unido","ru":"Великобритания","hi":"यूनाइटेड किंगडम","zh-hans":"英国"},
+  'CA': {"en":"Canada","ar":"كندا","fr":"Canada","de":"Kanada","es":"Canadá","ru":"Канада","hi":"कनाडा","zh-hans":"加拿大"},
 }
 
 
@@ -3732,6 +3969,144 @@ ORIGIN_COPY = {
     coverage_none='هذا البند يطبع سعرًا واحدًا ولا يحمل سطر اتفاقية، فلا توجد أفضلية تُعرض لأي منشأ.',
     err='لم يمكن التحقق من المنشأ. لم تتم مقارنة أي شيء.',
   ),
+  'fr': dict(
+    eyebrow='Customs Compass',
+    h1='Vérifier une origine',
+    lede="Indiquez la marchandise, sa destination et son lieu de fabrication. Cette page lit la position publiée de la destination et indique si un taux préférentiel est répertorié pour cette origine et quelles conditions restent à remplir.",
+    not_a="Elle lit le taux publié et l'origine imprimée sur la position. Ce n'est pas une décision d'origine et elle ne certifie pas le lieu de fabrication.",
+    goods='La marchandise, en code ou en mots',
+    goods_ph='8504.40.90, ou la marchandise en mots',
+    market='Destination',
+    origin='Origine',
+    origin_ph='EG, ou Égypte',
+    go="Vérifier l'origine",
+    working='Lecture de la position publiée de la destination…',
+    verdict_qualifies="Un taux préférentiel est répertorié pour cette origine",
+    verdict_does_not="Aucun taux préférentiel applicable à cette origine n’est répertorié",
+    verdict_none="Cette position n'imprime aucun taux préférentiel",
+    verdict_cannot='Impossible de conclure',
+    rates='Les taux de droits imprimés sur cette position',
+    line_read='La position publiée',
+    read_on='Taux lu le',
+    agreements='Ce que dit le fichier de couverture',
+    coverage_none="Cette position n'imprime qu'un seul taux et aucune ligne d'accord : il n'y a donc aucune préférence à montrer, quelle que soit l'origine.",
+    err="L'origine n'a pas pu être vérifiée. Rien n'a été comparé.",
+  ),
+  'de': dict(
+    eyebrow='Customs Compass',
+    h1='Eine Ursprungsangabe prüfen',
+    lede='Geben Sie die Ware, das Bestimmungsland und das Herstellungsland an. Diese Seite liest die veröffentlichte Position des Bestimmungslands und sagt, ob für diesen Ursprung ein Präferenzsatz ausgewiesen ist und welche Bedingungen noch zu erfüllen sind.',
+    not_a='Sie liest den veröffentlichten Satz und den Ursprung, den die Position ausweist. Es ist keine Ursprungsentscheidung, und sie bescheinigt nicht, wo die Ware hergestellt wurde.',
+    goods='Die Ware, als Code oder in Worten',
+    goods_ph='8504.40.90, oder die Ware in Worten',
+    market='Bestimmung',
+    origin='Ursprung',
+    origin_ph='EG, oder Ägypten',
+    go='Ursprung prüfen',
+    working='Die veröffentlichte Position des Bestimmungslands wird gelesen…',
+    verdict_qualifies='Für diesen Ursprung ist ein Präferenzsatz ausgewiesen',
+    verdict_does_not='Für diesen Ursprung ist kein anwendbarer Präferenzsatz ausgewiesen',
+    verdict_none='Diese Position weist keinen Präferenzsatz aus',
+    verdict_cannot='Konnte nicht geklärt werden',
+    rates='Die Zollsätze, die diese Position ausweist',
+    line_read='Die veröffentlichte Position',
+    read_on='Satz gelesen am',
+    agreements='Was die Abdeckungsdatei sagt',
+    coverage_none='Diese Position weist nur einen Satz und keine Abkommenszeile aus, es gibt also für keinen Ursprung eine Präferenz zu zeigen.',
+    err='Der Ursprung konnte nicht geprüft werden. Es wurde nichts verglichen.',
+  ),
+  'es': dict(
+    eyebrow="Customs Compass",
+    h1="Comprobar un origen",
+    lede="Indique la mercancía, su destino y su lugar de fabricación. Esta página consulta la partida publicada del destino e indica si figura un tipo preferencial para el origen y qué condiciones siguen pendientes.",
+    not_a="Consulta el tipo publicado y el origen indicado en la partida. No es una resolución de origen ni certifica dónde se fabricó la mercancía.",
+    goods="Mercancía, por código o descripción",
+    goods_ph="8504.40.90, o descripción de la mercancía",
+    market="Destino",
+    origin="Origen",
+    origin_ph="EG, o Egipto",
+    go="Comprobar el origen",
+    working="Consultando la partida publicada del destino…",
+    verdict_qualifies="Figura un tipo preferencial para este origen",
+    verdict_does_not="No figura un tipo preferencial aplicable a este origen",
+    verdict_none="Esta partida no muestra ningún tipo preferencial",
+    verdict_cannot="No se pudo determinar",
+    rates="Tipos arancelarios publicados en esta partida",
+    line_read="Partida publicada",
+    read_on="Tipo consultado el",
+    agreements="Información del archivo de cobertura",
+    coverage_none="Esta partida muestra un único tipo y ninguna línea de acuerdo, por lo que no hay preferencias que mostrar para ningún origen.",
+    err="No se pudo comprobar el origen. No se comparó nada.",
+  ),
+  'ru': dict(
+    eyebrow="Customs Compass",
+    h1="Проверить происхождение товара",
+    lede="Укажите товар, страну назначения и страну изготовления. Страница читает опубликованную товарную позицию страны назначения и показывает, указана ли преференциальная ставка для такого происхождения и какие условия ещё необходимо выполнить.",
+    not_a="Страница читает опубликованную ставку и происхождение, указанное в позиции. Это не официальное решение о происхождении и не подтверждение страны изготовления.",
+    goods="Товар, кодом или словами",
+    goods_ph="8504.40.90 или описание товара",
+    market="Назначение",
+    origin="Происхождение",
+    origin_ph="EG или Египет",
+    go="Проверить происхождение",
+    working="Чтение опубликованной позиции страны назначения…",
+    verdict_qualifies="Для такого происхождения указана преференциальная ставка",
+    verdict_does_not="Для такого происхождения применимая преференциальная ставка не указана",
+    verdict_none="В позиции не указана преференциальная ставка",
+    verdict_cannot="Не удалось определить",
+    rates="Опубликованные ставки пошлин в этой позиции",
+    line_read="Опубликованная товарная позиция",
+    read_on="Дата чтения ставки",
+    agreements="Сведения из файла покрытия",
+    coverage_none="Позиция содержит одну ставку и не содержит строки соглашения, поэтому показать преференцию ни для одного происхождения невозможно.",
+    err="Проверить происхождение не удалось. Сравнение не проводилось.",
+  ),
+  'hi': dict(
+    eyebrow="Customs Compass",
+    h1="माल के मूल की जाँच करें",
+    lede="माल, उसका गंतव्य और निर्माण देश दर्ज करें। यह पृष्ठ गंतव्य की प्रकाशित शुल्क-मद पढ़कर बताता है कि उस मूल के लिए कोई अधिमान्य दर दर्ज है या नहीं तथा किन शर्तों को अभी पूरा करना है।",
+    not_a="यह प्रकाशित दर और मद में बताए गए मूल को पढ़ता है। यह मूल पर आधिकारिक निर्णय नहीं है और निर्माण देश को प्रमाणित नहीं करता।",
+    goods="माल, कोड या विवरण में",
+    goods_ph="8504.40.90, या माल का विवरण",
+    market="गंतव्य",
+    origin="मूल",
+    origin_ph="EG, या मिस्र",
+    go="मूल की जाँच करें",
+    working="गंतव्य की प्रकाशित शुल्क-मद पढ़ी जा रही है…",
+    verdict_qualifies="इस मूल के लिए अधिमान्य दर दर्ज है",
+    verdict_does_not="इस मूल के लिए लागू अधिमान्य दर दर्ज नहीं है",
+    verdict_none="इस मद में कोई अधिमान्य दर दर्ज नहीं है",
+    verdict_cannot="निर्धारित नहीं हो सका",
+    rates="इस मद में प्रकाशित शुल्क दरें",
+    line_read="प्रकाशित शुल्क-मद",
+    read_on="दर पढ़ने की तारीख",
+    agreements="कवरेज फ़ाइल में दर्ज जानकारी",
+    coverage_none="इस मद में एक ही दर है और समझौते की कोई पंक्ति नहीं है, इसलिए किसी भी मूल के लिए अधिमान्य दर दिखाने को नहीं है।",
+    err="मूल की जाँच नहीं हो सकी। कोई तुलना नहीं की गई।",
+  ),
+  'zh-hans': dict(
+    eyebrow="Customs Compass",
+    h1="核对货物原产地",
+    lede="请输入货物、目的地和制造地。本页读取目的地公布的税目，显示该原产地是否列有优惠税率以及仍需满足的条件。",
+    not_a="本页读取公布税率及税目列明的原产地。这不是原产地裁定，也不证明货物在哪里制造。",
+    goods="货物代码或文字描述",
+    goods_ph="8504.40.90，或货物描述",
+    market="目的地",
+    origin="原产地",
+    origin_ph="EG，或埃及",
+    go="核对原产地",
+    working="正在读取目的地公布的税目…",
+    verdict_qualifies="该原产地列有优惠税率",
+    verdict_does_not="未列有适用于该原产地的优惠税率",
+    verdict_none="此税目未列优惠税率",
+    verdict_cannot="无法确定",
+    rates="此税目公布的关税税率",
+    line_read="公布税目",
+    read_on="税率读取日期",
+    agreements="数据覆盖文件中的信息",
+    coverage_none="此税目仅列一个税率，未列协定条目，因此没有可显示的任何原产地优惠。",
+    err="无法核对原产地，未作任何比较。",
+  ),
 }
 
 
@@ -3772,7 +4147,7 @@ def customs_origin_page(lang):
 </div>
 <script type="application/json" id="og-i18n">{json.dumps({k: c[k] for k in ('working', 'verdict_qualifies', 'verdict_does_not', 'verdict_none', 'verdict_cannot', 'err', 'read_on', 'coverage_none')}, ensure_ascii=False)}</script>'''
     return chrome(lang, pre + '/customs/origin/', body, (c['h1'] + ' · Atlas Workbench'), c['lede'],
-                  '/customs/origin/', extra_head=script, noindex=True, langs=('en', 'ar'))
+                  '/customs/origin/', extra_head=script, noindex=True, langs=LANGS)
 
 
 def make_pages(root):
@@ -3790,14 +4165,11 @@ def make_pages(root):
                 project_page(lang, p) if serves(lang, '/' + p['key'] + '/')
                 else notice_page(lang, p))
         pages[page_path(lang, '/sources/')] = sources_page(lang)
-        # The credential screens, in the two languages the sites are read in by their owner.
-        # A site's account page is its own: /customs/account/ signs in to Customs only.
+        # Public comparisons have all eight site languages; preserve their noindex status.
+        pages[page_path(lang, '/customs/check/')] = customs_check_page(lang)
+        pages[page_path(lang, '/customs/origin/')] = customs_origin_page(lang)
+        # Credentials remain English/Arabic only, in the same separate account scopes.
         if lang in ACCOUNT_LANGS:
-            # The inspector's check: a declaration compared with the published rate. English and
-            # Arabic, like the account screens and the intake form, and noindexed like them.
-            pages[page_path(lang, '/customs/check/')] = customs_check_page(lang)
-            # The exporter's page, the third job: the goods, the destination and the origin.
-            pages[page_path(lang, '/customs/origin/')] = customs_origin_page(lang)
             for p in PROJECTS:
                 ap = '/' + p['key'] + '/account/'
                 pages[page_path(lang, ap)] = chrome(

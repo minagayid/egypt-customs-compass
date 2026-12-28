@@ -82,8 +82,8 @@ COPY = {
     'never_homzdoctor': 'A case you send to a clinician is stored on a deployment that keeps cases, for 120 days, and the case page states what is kept.',
     # One account, six sites. The page used to say the opposite, and a person who signed in on
     # DentaLoop and then opened HomzDoctor was told a thing that had just stopped being true.
-    'separate': 'One account signs you in on all six Atlas sites. What you can do on each one depends on that site.',
-    'fine': 'The same account works on every Atlas project. Nothing has to be switched on for you, project by project.',
+    'separate': 'Sign-in and permissions are checked for this project. To use another Atlas project, open its account page and follow its sign-in and access requirements.',
+    'fine': 'Use the sign-in for this project. An account or session from another Atlas project does not guarantee access here.',
     'err_generic': 'That did not work. Check the details and try again.',
     'in_recovery': 'If the password is not what you think, the site owner can issue a one-time recovery link for this address: ask for it, then set a new password here.',
     'unavailable': 'The service is not available right now, and nothing you typed was lost.',
@@ -177,8 +177,8 @@ COPY = {
     },
     'never_dentaloop': 'الحالة اللي بتبعت لمعمل بتتخزن على ناحية المعمل، وصفحة المعمل بتقول بيتحفظ إيه ولحد إمتى.',
     'never_homzdoctor': 'الحالة اللي بتبعت لدكتور بتتخزن على نسخة بتخزن حالات، لمدة 120 يوم، وصفحة الحالة بتقول بيتحفظ إيه.',
-    'separate': 'حساب واحد بيفتح لك المواقع الستة كلها. اللي تقدر تعمله في كل موقع بيعتمد على الموقع نفسه.',
-    'fine': 'نفس الحساب شغال في كل مشاريع أطلس. مفيش حاجة محتاجة تتفعّل لك مشروع مشروع.',
+    'separate': 'الدخول والصلاحيات بيتحددوا لكل مشروع. لو عايز تستخدم مشروع تاني من أطلس، افتح صفحة الحساب بتاعته واتبع شروط الدخول والوصول هناك.',
+    'fine': 'استخدم تسجيل الدخول الخاص بالمشروع ده. وجود حساب أو جلسة في مشروع تاني من أطلس مش معناه إن ليك دخول هنا.',
     'err_generic': 'مش اشتغل. راجع البيانات وجرّب تاني.',
     'in_recovery': 'لو كلمة السر مش هي اللي في دماغك، صاحب الموقع يقدر يعمل لك رابط استرجاع لمرة واحدة للإيميل ده: اطلبه منه، وبعد كده حدّد كلمة سر جديدة هنا.',
     'unavailable': 'الخدمة مش متاحة دلوقتي، وكل اللي كتبته لسه موجود.',

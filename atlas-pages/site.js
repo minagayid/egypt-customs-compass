@@ -255,3 +255,21 @@
     })
     .catch(function () { /* signed out, offline, or no desk: the page stays as it is */ });
 })();
+
+/* Escape closes an open, visible navigation disclosure and returns focus to its summary.
+   details/summary supplies the open state, Enter and Space, focus, and the expanded state in the
+   accessibility tree on its own, so nothing here touches those. Chrome does not close a details
+   element on Escape: measured with JavaScript disabled, the panel stayed open after Escape. One
+   listener, and it acts only when the disclosure is open, on screen, and holds the focus. */
+(function () {
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    var open = document.querySelector('.nav-disclosure[open]');
+    if (!open || !open.getClientRects().length) return;   /* hidden: not this control's business */
+    if (!open.contains(document.activeElement)) return;   /* focus elsewhere: leave it alone */
+    open.removeAttribute('open');
+    var s = open.querySelector('summary');
+    if (s) s.focus();
+    e.preventDefault();
+  });
+})();

@@ -79,24 +79,20 @@ test('a customs screen does not talk about patient records, and a clinical one d
   assert.match(all['homzdoctor:en'], /no cases, no photographs, no symptoms and no test results/);
 });
 
-/* Two sentences that described a model the product no longer has. Signing in here used to be
-   this site only, and it is not: one account signs in on all six, which was proved by walking them
-   with a single address. And nothing has to be switched on per site, so a sentence telling a person
-   to use the same details "on each project the owner has enabled" sent them looking for a switch
-   that does not exist. */
-test('the account screen says one account covers six sites, and nothing is switched on per site', () => {
-  const pages = renderedPages();
-  for (const key of Object.keys(pages)) {
-    const html = pages[key];
+/* The legacy account screen and separate verified entry points may share an email address,
+   but a credential or session is not proof of access to a different project. Do not promise
+   cross-project sign-in or imply that another project's credentials automatically transfer. */
+test('every account screen explains the project-specific access boundary without promising cross-project sign-in', () => {
+  for (const [key, html] of Object.entries(PAGES)) {
     const lang = key.split(':')[1];
     if (lang === 'en') {
-      assert.match(html, /One account signs you in on all six Atlas sites/, `${key}: the scope statement is not the true one`);
-      assert.doesNotMatch(html, /signs you in to this site only/, `${key}: still says the account is per site`);
-      assert.doesNotMatch(html, /enabled for you/, `${key}: still implies a per-site switch`);
-      assert.match(html, /The same account works on every Atlas project/, `${key}: the fine print is not the true one`);
-    } else if (lang === 'ar') {
-      assert.match(html, /حساب واحد بيفتح لك المواقع الستة كلها/, `${key}: the Arabic scope statement is not the true one`);
-      assert.doesNotMatch(html, /بيفتح الموقع ده بس/, `${key}: the Arabic still says the account is per site`);
+      assert.match(html, /Use the sign-in for this project\. An account or session from another Atlas project does not guarantee access here\./, key);
+      assert.match(html, /Sign-in and permissions are checked for this project\. To use another Atlas project, open its account page and follow its sign-in and access requirements\./, key);
+      assert.doesNotMatch(html, /One account signs you in on all six Atlas sites|The same account works on every Atlas project|Nothing has to be switched on for you/, key);
+    } else {
+      assert.match(html, /استخدم تسجيل الدخول الخاص بالمشروع ده\. وجود حساب أو جلسة في مشروع تاني من أطلس مش معناه إن ليك دخول هنا\./, key);
+      assert.match(html, /الدخول والصلاحيات بيتحددوا لكل مشروع\. لو عايز تستخدم مشروع تاني من أطلس، افتح صفحة الحساب بتاعته واتبع شروط الدخول والوصول هناك\./, key);
+      assert.doesNotMatch(html, /حساب واحد بيفتح لك المواقع الستة كلها|نفس الحساب شغال في كل مشاريع أطلس|مفيش حاجة محتاجة تتفعّل لك مشروع مشروع/, key);
     }
   }
 });
@@ -127,11 +123,11 @@ test('the screen says what the account holds and what it never holds, in both la
         assert.match(html, /The account store holds the login record: your email, your name, and when you signed in\./, `${key}: the login record leads`);
         assert.match(html, ITEMS[site].en, `${key}: the never-holds list names what this project handles`);
         assert.match(html, /Your email, your name, and your organisation/, `${key}: what the account is`);
-        assert.match(html, /One account signs you in on all six Atlas sites/, `${key}: the scope statement`);
+        assert.match(html, /Sign-in and permissions are checked for this project/, `${key}: the scope statement`);
       } else {
         assert.match(html, /مخزن الحساب بيحتفظ بسجل الدخول/, `${key}: the login record leads, in Arabic too`);
         assert.match(html, ITEMS[site].ar, `${key}: the Arabic never-holds list names what this project handles`);
-        assert.match(html, /حساب واحد بيفتح لك المواقع الستة كلها/, `${key}: the Arabic scope statement`);
+        assert.match(html, /الدخول والصلاحيات بيتحددوا لكل مشروع/, `${key}: the Arabic scope statement`);
       }
     }
   }

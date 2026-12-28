@@ -261,7 +261,14 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     if (!isFinite(n)) return '\u2013';
     if (n === 0) return n0(0);
     if (Math.abs(n) >= 1) return nSmart(n);
-    return Number(n.toPrecision(3)).toLocaleString(LOC, { maximumFractionDigits: 6, minimumFractionDigits: 0 });
+    // Six fixed decimal places can turn a positive submicro value into zero.
+    // Scientific notation keeps the actual sign and three significant figures.
+    return n.toLocaleString(LOC, { maximumSignificantDigits: 3, notation: Math.abs(n)<1e-6 ? 'scientific' : 'standard' });
+  }
+  function nLength(v) {
+    var n=Number(v);
+    // Preserve one decimal for ordinary lengths, but never round a small nonzero length to zero.
+    return !isFinite(n) || (n!==0 && Math.abs(n)<1) ? nMeasure(n) : n1(n);
   }
   /* ---- what the three numbers are called, and which way a section is cut ----
      With no finish line in the file there is no anatomical axis to find, so the
@@ -416,8 +423,73 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     }
   }
 
-  var mm = function (v) { return n1(v) + (unitKnown ? ' mm' : ''); };
+  var mm = function (v) { return nLength(v) + (unitKnown ? ' mm' : ''); };
   var sliceFrac = 0.5, sliceOn = true, lastSlice = null, exportEpoch = 0;
+  /* A length in model units is not a ratio. In the generated example only, show
+     each length divided by the actual measured crown height as an additional,
+     explicitly unitless value. Viewer angles are camera state, never anatomy. */
+  var EXAMPLE_SCALE_WORDS = {"en":["ratio to example height (unitless):","Example view rotation only — horizontal {0}°, vertical {1}°; screen zoom {2}%. No physical scale.","Example height ratios (unitless): width {0}, height {1}, depth {2}.","Section ratios to example height (unitless): level {0}, perimeter {1}, width {2}, depth {3}. Camera rotation does not alter the section."],"ar":["النسبة إلى ارتفاع المثال (بلا وحدة):","دوران عرض المثال فقط — أفقي {0}°، رأسي {1}°؛ تكبير الشاشة {2}٪. لا مقياس مادي.","نسب إلى ارتفاع المثال (بلا وحدة): العرض {0}، الارتفاع {1}، العمق {2}.","نسب المقطع إلى ارتفاع المثال (بلا وحدة): المستوى {0}، المحيط {1}، العرض {2}، العمق {3}. دوران العرض لا يغيّر المقطع."],"de":["Verhältnis zur Beispielhöhe (einheitenlos):","Nur Drehung der Beispielansicht — horizontal {0}°, vertikal {1}°; Bildschirmzoom {2} %. Kein physischer Maßstab.","Verhältnisse zur Beispielhöhe (einheitenlos): Breite {0}, Höhe {1}, Tiefe {2}.","Schnittverhältnisse zur Beispielhöhe (einheitenlos): Höhe {0}, Umfang {1}, Breite {2}, Tiefe {3}. Die Ansichtsdrehung ändert den Schnitt nicht."],"es":["relación con la altura del ejemplo (sin unidad):","Solo rotación de vista del ejemplo — horizontal {0}°, vertical {1}°; zoom de pantalla {2} %. Sin escala física.","Relaciones con la altura del ejemplo (sin unidad): ancho {0}, alto {1}, profundidad {2}.","Relaciones de sección con la altura del ejemplo (sin unidad): nivel {0}, perímetro {1}, ancho {2}, profundidad {3}. La rotación de la vista no altera la sección."],"fr":["rapport à la hauteur de l’exemple (sans unité) :","Rotation de la vue de l’exemple uniquement — horizontale {0}°, verticale {1}° ; zoom écran {2} %. Pas d’échelle physique.","Rapports à la hauteur de l’exemple (sans unité) : largeur {0}, hauteur {1}, profondeur {2}.","Rapports de section à la hauteur de l’exemple (sans unité) : niveau {0}, périmètre {1}, largeur {2}, profondeur {3}. La rotation de la vue ne change pas la section."],"hi":["उदाहरण की ऊँचाई के अनुपात में (बिना इकाई):","केवल उदाहरण का दृश्य घुमाव — क्षैतिज {0}°, ऊर्ध्वाधर {1}°; स्क्रीन ज़ूम {2}%. कोई भौतिक स्केल नहीं।","उदाहरण की ऊँचाई से अनुपात (बिना इकाई): चौड़ाई {0}, ऊँचाई {1}, गहराई {2}।","उदाहरण की ऊँचाई से कटाव के अनुपात (बिना इकाई): स्तर {0}, परिमाप {1}, चौड़ाई {2}, गहराई {3}। दृश्य घुमाव कटाव को नहीं बदलता।"],"ru":["отношение к высоте примера (без единиц):","Только поворот вида примера — горизонтальный {0}°, вертикальный {1}°; масштаб экрана {2}%. Физического масштаба нет.","Отношения к высоте примера (без единиц): ширина {0}, высота {1}, глубина {2}.","Отношения сечения к высоте примера (без единиц): уровень {0}, периметр {1}, ширина {2}, глубина {3}. Поворот вида не меняет сечение."],"zh-hans":["与示例高度之比（无量纲）：","仅为示例视图旋转——水平 {0}°，垂直 {1}°；屏幕缩放 {2}%。无物理比例尺。","相对于示例高度的比值（无量纲）：宽 {0}，高 {1}，深 {2}。","截面与示例高度之比（无量纲）：高度 {0}，周长 {1}，宽 {2}，深 {3}。视图旋转不会改变截面。"]};
+  function sampleLengthRatio(value, height) {
+    if (!Number.isFinite(value) || value < 0 || !Number.isFinite(height) || height <= 0) return null;
+    var ratio=value/height;
+    return Number.isFinite(ratio) ? ratio : null;
+  }
+  function sampleShapeRatios(shape) {
+    if (!shape || ![shape.w,shape.h,shape.d].every(function(v){ return Number.isFinite(v) && v > 0; })) return null;
+    var vals=[shape.w,shape.h,shape.d].map(function(v){return sampleLengthRatio(v,shape.h);});
+    return vals.some(function(v){return v===null;}) ? null : vals;
+  }
+  function sampleSliceRatios(shape, section) {
+    if (!sampleShapeRatios(shape) || !section || section.refused || !section.loops) return null;
+    if (!Number.isFinite(section.h) || section.h < 0 || section.h > shape.h) return null;
+    var vals=[section.h,section.perimeter,section.width,section.depth].map(function(v){return sampleLengthRatio(v,shape.h);});
+    return vals.some(function(v){return v===null;}) ? null : vals;
+  }
+  function sampleViewAngles(yaw, pitch, zoom) {
+    if (![yaw,pitch,zoom].every(Number.isFinite) || zoom <= 0) return null;
+    var yawDeg=yaw*180/Math.PI, pitchDeg=pitch*180/Math.PI, percent=zoom*100;
+    if (![yawDeg,pitchDeg,percent].every(Number.isFinite)) return null;
+    return [((yawDeg+180)%360+360)%360-180,pitchDeg,percent];
+  }
+  function sampleWords() { return EXAMPLE_SCALE_WORDS[LANG] || EXAMPLE_SCALE_WORDS.en; }
+  function scaleText(template, values, digits) {
+    return template.replace(/\{(\d)\}/g,function(_,i){return '\u2066'+values[Number(i)].toLocaleString(LOC,{minimumFractionDigits:digits,maximumFractionDigits:digits})+'\u2069';});
+  }
+  function sampleActive() {
+    return state.name === 'example' && state.integrity && state.integrity.valid && sampleShapeRatios(state.sampleShape) && !unitKnown;
+  }
+  function setSampleText(id, text) {
+    var el=document.getElementById(id);
+    if(!el)return;
+    text=text || '';
+    if(el.textContent!==text)el.textContent=text;
+    el.hidden=!text;
+  }
+  function ratioText(values) {
+    return sampleWords()[0]+' '+values.map(function(v){return '\u2066'+v.toLocaleString(LOC,{minimumFractionDigits:3,maximumFractionDigits:3})+'\u2069';}).join(' × ');
+  }
+  function paintExampleScale() {
+    var shape=sampleActive() ? sampleShapeRatios(state.sampleShape) : null;
+    ['pc-example-w-ratio','pc-example-h-ratio','pc-example-d-ratio'].forEach(function(id,i){
+      setSampleText(id,shape ? ratioText([shape[i]]) : '');
+    });
+    var slice=shape ? sampleSliceRatios(state.sampleShape,lastSlice) : null;
+    setSampleText('pc-example-slice-ratio',slice ? ratioText([slice[0]]) : '');
+    setSampleText('pc-example-section-ratio',slice ? ratioText([slice[0]]) : '');
+    setSampleText('pc-example-perim-ratio',slice ? ratioText([slice[1]]) : '');
+    setSampleText('pc-example-wd-ratio',slice ? ratioText([slice[2],slice[3]]) : '');
+    var angles=shape ? sampleViewAngles(yaw,pitch,zoom) : null;
+    setSampleText('pc-example-view',angles ? scaleText(sampleWords()[1],angles,1) : '');
+  }
+  function exampleSectionDescription(res, height) {
+    // The exported outline is from above, not the rotated viewport.
+    var shape=sampleActive() ? sampleShapeRatios(state.sampleShape) : null;
+    var slice=shape ? sampleSliceRatios(state.sampleShape,{
+      h:height,perimeter:res.perimeter,width:res.width,depth:res.depth,loops:res.loops.length,refused:res.unresolved
+    }) : null;
+    return slice ? ' '+scaleText(sampleWords()[2],shape,3)+' '+scaleText(sampleWords()[3],slice,3)+' '+L('ang_reason','Clinical angulation is withheld because the orientation is not calibrated.') : '';
+  }
+
   function paintSlice() {
     exportEpoch++; lastSlice = null;
     if (!state.height) { put('pc-slice-area', '–'); put('pc-slice-perim', '–'); put('pc-slice-h', '–'); return; }
@@ -430,9 +502,9 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     lastSlice = { h: hmm, area: refused ? null : res.area, perimeter: refused ? null : res.perimeter,
                   loops: res.loops.length, width: res.width, depth: res.depth, refused: !!refused };
     put('pc-slice-h', mm(hmm));
-    put('pc-slice-area', refused ? L('vol_withheld', 'withheld') : n1(res.area));
-    put('pc-slice-perim', refused ? L('vol_withheld', 'withheld') : n1(res.perimeter));
-    put('pc-slice-wd', refused ? L('vol_withheld', 'withheld') : (res.loops.length ? n1(res.width) + ' × ' + n1(res.depth) : '–'));
+    put('pc-slice-area', refused ? L('vol_withheld', 'withheld') : nLength(res.area));
+    put('pc-slice-perim', refused ? L('vol_withheld', 'withheld') : nLength(res.perimeter));
+    put('pc-slice-wd', refused ? L('vol_withheld', 'withheld') : (res.loops.length ? nLength(res.width) + ' × ' + nLength(res.depth) : '–'));
     var badge = document.getElementById('pc-section-badge');
     if (badge) {
       /* "4.3 mm" flipped to "mm 4.3" in Arabic: the number and the unit are two
@@ -470,6 +542,7 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
       setLabel(0, AXW.ext[0]); setLabel(1, AXW.ext[1]); setLabel(2, AXW.ext[2]);
     }
     var f = measure(state.frameVerts, tr);
+    state.sampleShape = name === 'example' && axis ? {w:f.maxX-f.minX,h:f.maxY-f.minY,d:f.maxZ-f.minZ} : null;
     state.hasMargin = !!axis;
     state.marginCount = axis ? margin.length : 0;
     var cx = (m.minX + m.maxX) / 2, cy = (m.minY + m.maxY) / 2, cz = (m.minZ + m.maxZ) / 2;
@@ -479,9 +552,9 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     state.center = [cx, cy, cz];
     var extent = Math.max(m.maxX - m.minX, m.maxY - m.minY, m.maxZ - m.minZ) || 1;
     state.scale = 1 / extent;
-    put('pc-w', n1(f.maxX - f.minX));
-    put('pc-h', n1(f.maxY - f.minY));
-    put('pc-d', n1(f.maxZ - f.minZ));
+    put('pc-w', nLength(f.maxX - f.minX));
+    put('pc-h', nLength(f.maxY - f.minY));
+    put('pc-d', nLength(f.maxZ - f.minZ));
     put('pc-tris', tr.length.toLocaleString(LOC));
     var integ = integrity(tr);
     state.integrity = integ;
@@ -511,11 +584,12 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
       var hintEl = document.getElementById('pc-hint') || document.querySelector('.tool p.status:last-of-type');
       var h1 = document.querySelector('h1');
       desc.textContent = (h1 ? h1.textContent.trim() : 'ProCAD') + ': ' + what + '. ' +
-        lab[0] + ' ' + n1(f.maxX - f.minX) + ', ' + lab[1] + ' ' + n1(f.maxY - f.minY) + ', ' +
-        lab[2] + ' ' + n1(f.maxZ - f.minZ) + '. ' +
+        lab[0] + ' ' + nLength(f.maxX - f.minX) + ', ' + lab[1] + ' ' + nLength(f.maxY - f.minY) + ', ' +
+        lab[2] + ' ' + nLength(f.maxZ - f.minZ) + '. ' +
         (unitKnown ? '' : L('unit_note', 'Model units, not millimetres; this model carries no absolute size.') + ' ') +
         L('m4', 'Triangles') + ' ' + tr.length.toLocaleString(LOC) + ', ' +
         meshStateWords(integ) + '. ' +
+        (sampleActive() ? scaleText(sampleWords()[2],sampleShapeRatios(state.sampleShape),3)+' ' : '') +
         (hintEl ? hintEl.textContent.trim() : '');
     }
     var badge = document.getElementById('pc-badge');
@@ -537,6 +611,7 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
     return [W / 2 + x * scale, H / 2 - y * scale, zz];
   }
   function draw() {
+    paintExampleScale();
     ctx.clearRect(0, 0, W, H);
     var light = [-0.45, 0.78, 0.44];
     var pts = state.draw.map(project);
@@ -716,10 +791,11 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
       return 'M ' + lp.map(function (p) { return p[0].toFixed(4) + ' ' + (-p[2]).toFixed(4); }).join(' L ') + ' Z';
     }).join(' ');
     var vb = (minX - pad).toFixed(4) + ' ' + (-maxZ - pad).toFixed(4) + ' ' + w.toFixed(4) + ' ' + h.toFixed(4);
+    var sampleDesc=state.name==='example' ? exampleSectionDescription(res,state.height*sliceFrac) : '';
     return '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(3) + (unitKnown ? 'mm' : '') + '" height="' + h.toFixed(3) + (unitKnown ? 'mm' : '') + '" viewBox="' + vb + '">\n' +
       '<title>' + xml(L('svg_title', 'ProCAD section') + ' ' + (state.name === 'example' ? L('example_name', 'example crown mesh') : state.name)) + '</title>\n' +
-      '<desc>' + xml(unitKnown ? L('svg_desc', 'Outline of the cut, 1 mm = 1 unit, seen from above.') : L('unit_note','Model units, not millimetres; this model carries no absolute size.')) + '</desc>\n' +
+      '<desc>' + xml(unitKnown ? L('svg_desc', 'Outline of the cut, 1 mm = 1 unit, seen from above.') : L('unit_note','Model units, not millimetres; this model carries no absolute size.')) + xml(sampleDesc) + '</desc>\n' +
       '<path d="' + d + '" fill="none" stroke="#0f6b52" stroke-width="0.1"/>\n' +
       '</svg>\n';
   }
@@ -837,6 +913,7 @@ import {LIMITS as MESH_LIMITS} from './mesh-obj.js';
      states. The unit column stays empty when the panel withholds the unit. */
   var ex = document.getElementById('pc-export');
   if (ex) ex.addEventListener('click', function () {
+    if(state.name==='example') return; // The example is not a user's measurement file.
     var m = measure(state.frameVerts, state.tris);
     var integ = state.integrity;
     var note = function (text, ok) {

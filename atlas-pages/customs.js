@@ -453,6 +453,7 @@
   }
 
   function pick(r) {
+    cancelPendingAdd();
     selected = r;
     rateBox.hidden = false;
     document.getElementById('cc-r-code').textContent = r.code;
@@ -1107,7 +1108,7 @@
     if (repriceGate && boundCurrent()) {
       /* Same line, same market, only a new amount being priced: this is the click
          the page is about to be ready for, so it is queued, not refused. */
-      pendingAdd = true;
+      queuePendingAdd();
       status.textContent = L('add_after_reprice', 'Pricing this line with the new amounts, then adding it to the worksheet.');
       status.setAttribute('data-state', 'load');
       syncActions();
@@ -1157,8 +1158,8 @@
          made the reader's first press do nothing while an answer was arriving; the
          press is remembered and runs when the answer lands, and only a card that does
          not belong to this line is refused outright. */
-      if (boundCurrent()) {
-        pendingAdd = true;
+      if (boundCurrent() && askStatus && askStatus.getAttribute('data-state') === 'reading') {
+        queuePendingAdd();
         status.textContent = L('add_after_reprice', 'Pricing this line with the new amounts, then adding it to the worksheet.');
         status.setAttribute('data-state', 'load');
         syncActions();
@@ -1295,7 +1296,19 @@
      used to be refused, so the reader's first click looked like it did nothing and
      the second one worked. The click is remembered and run when the new answer is
      on the card. */
-  var pendingAdd = false;
+  var pendingAdd = null;
+  // A queued intent belongs only to the settled line and quote context on which
+  // Add was pressed. A new amount for this same line is allowed; a new line,
+  // market, currency, component, regime or treatment is a new user decision.
+  function pendingAddKey() {
+    if (!selected || !boundCurrent()) return null;
+    return JSON.stringify([marketGen, mode, String(selected.code),
+      String(selected.component || 'duty'), String(selected.regime || ''),
+      String(fx.base), String(chosenTreatment || '')]);
+  }
+  function queuePendingAdd() { pendingAdd = pendingAddKey(); }
+  function cancelPendingAdd() { pendingAdd = null; addPressedAt = 0; addClickSeen = true; }
+  function pendingAddMatches() { return !!pendingAdd && pendingAdd === pendingAddKey(); }
   /* Set for the length of the click a queued press makes, so the line can say which
      amount it added: a reader who pressed on 18000 and then typed 19000 gets the
      newer amount, and the page has to say so rather than leave them to check. */
@@ -1306,6 +1319,7 @@
     if (fxCtl) { try { fxCtl.abort(); } catch (e) {} fxCtl = null; }
   }
   function bumpMarket() {
+    cancelPendingAdd();
     marketGen += 1;
     abortInto();
     /* A rate belongs to the country it was read for. When the reader changes country mid-answer
@@ -1329,6 +1343,7 @@
       date: (store && store.release && store.release.as_of_date) || '',
       at: new Date().toISOString()
     };
+    if (pendingAdd && !pendingAddMatches()) cancelPendingAdd();
     syncActions();
   }
   /* The one test the card's buttons use. It compares the record against the page
@@ -3568,6 +3583,9 @@
      refused value is a change too: the warning sits alone instead of under an
      estimate that no longer matches what is in the boxes. */
   function invalidateMoney(message, state) {
+    // Preserve only an active reprice of the same bound line. All other
+    // invalidations terminate the prior Add intent.
+    if (!(state === 'reading' && repriceGate && pendingAddMatches())) cancelPendingAdd();
     clearCandidateNote();
     askSeq += 1;
     pendingMoney = null;
@@ -3620,6 +3638,7 @@
     if (!askEl) return;
     if (stamp && (repriceGate !== stamp || stamp.market !== marketGen)) return;
     if (stamp && stamp.row !== selected) {
+      cancelPendingAdd();
       repriceGate = null; syncActions(); askSay('', ''); return;
     }
     if (!stamp && repriceGate) clearLine();
@@ -3818,10 +3837,12 @@
       /* The newest question wins. A slower, older answer used to land last and
          put a stale number under a newer one. */
       if (seq !== askSeq || startedMarket !== marketGen) return;
+      if (pendingAdd && !pendingAddMatches()) cancelPendingAdd();
       /* A stamp with no line on it is not a stamp. Comparing a null row against a null
          selected line passes, which is how a re-price could price a line that was no
          longer on the page. */
       if (stamp && (!stamp.row || stamp.row !== selected)) {
+        cancelPendingAdd();
         repriceGate = null; syncActions(); askSay('', ''); return;
       }
       if (j && j.ok) {
@@ -3841,12 +3862,16 @@
            click below landed on a disabled button, which is a no-op nobody re-checks. */
         if (stamp) syncActions();
         if (pendingAdd) {
-          pendingAdd = false;
-          addAfterReprice = true;
-          try { if (addBtn) addBtn.click(); } finally { addAfterReprice = false; }
+          var replayAdd = pendingAddMatches() && cardExportReady();
+          cancelPendingAdd();
+          if (replayAdd) {
+            addAfterReprice = true;
+            try { if (addBtn) addBtn.click(); } finally { addAfterReprice = false; }
+          }
         }
         return;
       }
+      cancelPendingAdd();
       var err = (j && j.error) || {};
       if (askBox) askBox.hidden = false;
       askClear();
@@ -3861,6 +3886,7 @@
       invalidateMoney(failureSentence(err));
     }).catch(function () {
       if (seq !== askSeq || startedMarket !== marketGen) return;
+      cancelPendingAdd();
       clearLine(); invalidateMoney(L('ask_offline', ''));
     });
   }
@@ -3967,6 +3993,7 @@
      product" is the page answering a question nobody asked. */
   var searchFromAnswer = false;
   function clearLine() {
+    cancelPendingAdd();
     answerShown = false;
     paintSheetNote(false);
     repriceGate = null;

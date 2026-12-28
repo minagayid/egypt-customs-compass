@@ -212,6 +212,58 @@ def localize_chrome(html, code):
     return import_module('atlas_chrome').localize_chrome(html, code)
 
 
+# Queue-only chrome copy. Its English source is mirrored into the six extra
+# locale trees; do not change clinical/project workflows or the EN/AR originals.
+_QUEUE_FOOTER_EN = ('Working tools by Mina Gayid. Not affiliated with any government '
+                    'body. No clinical claim, no binding duty estimate, no payment.')
+_QUEUE_FOOTER = {
+    'de': 'Arbeitswerkzeuge von Mina Gayid. Mit keiner staatlichen Stelle verbunden. Keine klinische Aussage, keine verbindliche Zollschätzung, keine Zahlung.',
+    'es': 'Herramientas de trabajo de Mina Gayid. Sin afiliación a ningún organismo público. Sin afirmaciones clínicas, sin estimación aduanera vinculante y sin pagos.',
+    'fr': 'Outils de travail de Mina Gayid. Sans affiliation à un organisme public. Aucune allégation clinique, aucune estimation douanière contraignante, aucun paiement.',
+    'hi': 'Mina Gayid के बनाए कार्य-उपकरण। किसी सरकारी निकाय से संबद्ध नहीं। कोई चिकित्सीय दावा नहीं, कोई बाध्यकारी सीमा शुल्क अनुमान नहीं, कोई भुगतान नहीं।',
+    'ru': 'Рабочие инструменты Мины Гайид. Не связаны ни с одним государственным органом. Нет клинических заявлений, обязательной таможенной оценки или оплаты.',
+    'zh-hans': 'Mina Gayid 制作的工作工具。与任何政府机构无关。不作临床声明，不提供有约束力的关税估算，不涉及付款。',
+}
+
+
+def localize_dentaloop_queue_chrome(markup, code, projects_label):
+    if code in ('en', 'ar'):
+        return markup
+    from html import escape
+    footer = _QUEUE_FOOTER[code]
+    label = escape(projects_label, quote=True)
+    # The compact mobile navigation derives its label from the nav aria-label.
+    # Also handle already compacted markup so the transform is idempotent.
+    markup = re.sub(r'(<nav\b[^>]*\baria-label=")Projects(")',
+                    lambda m: m.group(1) + label + m.group(2), markup)
+    markup = markup.replace('<span class="nav-disc-kind">Projects</span>',
+                            '<span class="nav-disc-kind">' + label + '</span>')
+    old_links = ('<li><a href="/">Projects</a></li>',
+                 '<li><a href="/%s/">Projects</a></li>' % code)
+    for old in old_links:
+        markup = markup.replace(old, '<li><a href="/%s/">%s</a></li>' % (code, label))
+    markup = markup.replace('<p class="fine">' + _QUEUE_FOOTER_EN + '</p>',
+                            '<p class="fine">' + escape(footer) + '</p>')
+    return markup
+
+
+def localize_dentaloop_lab_nav(markup, code, items):
+    """Only mirrored Denta lab/queue chrome; keep language switch and clinical routes untouched."""
+    if code in ('en', 'ar'):
+        return markup
+    from html import escape
+    start = markup.index('<nav class="navbar"')
+    end = markup.index('</nav>', start) + len('</nav>')
+    nav = markup[start:end]
+    for slug in ('innovator', 'genopedia', 'homzdoctor', 'procad', 'customs', 'sources', 'dentaloop/lab'):
+        nav = nav.replace('href="/' + slug + '/"', 'href="/' + code + '/' + slug + '/"')
+    labels = {href: label for href, label, _icon in items}
+    for english, slug in (('Customs', 'customs'), ('Sources', 'sources')):
+        nav = nav.replace('>' + english + '<', '>' + escape(labels['/' + code + '/' + slug + '/']) + '<')
+    markup = markup[:start] + nav + markup[end:]
+    return markup.replace('class="wordmark" href="/"', 'class="wordmark" href="/' + code + '/"', 1)
+
+
 REDIRECTS = """# Cloudflare Pages redirects — every old URL keeps working.
 
 # Project pages (English) now live at the top level.
@@ -793,6 +845,9 @@ with ZipFile(argv[1], 'w', ZIP_DEFLATED) as z:
                                         '  <ul class="foot-links">%s</ul>\n'
                                         '  <p class="fine">%s</p>\n</div></footer>\n</body>'
                                         % (links, fine), 1)
+                if target.endswith(('/lab/index.html', '/lab/queue/index.html')):
+                    html = localize_dentaloop_queue_chrome(html, code, pages_mod.NAV[code]['projects'])
+                    html = localize_dentaloop_lab_nav(html, code, pages_mod.nav_items(code))
                 z.writestr(target, html)
 
     # A static host refuses the whole deployment when one file is over its limit (Cloudflare

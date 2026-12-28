@@ -176,7 +176,20 @@ function syncOrder(){
 function loSel(id,keys,val,label,prefix){return '<label>'+esc(lt(label))+'<select id="'+id+'">'+keys.map(function(k){return'<option value="'+k+'"'+(k===val?' selected':'')+'>'+esc(lt((prefix||'')+k))+'</option>'}).join('')+'</select></label>'}
 // dir="auto" so a Latin address or a system name typed on the Arabic page reads
 // left to right inside the right-to-left form instead of being reordered.
-function loInput(id,val,label,type){return '<label>'+esc(lt(label))+'<input id="'+id+'" type="'+(type||'text')+'" dir="auto" value="'+esc(val||'')+'"'+(type==='date'?'':' autocomplete="off"')+'></label>'}
+function loDateReadback(value){return LO().isDate(value)?value:'—'}
+function loBindArabicDate(el){
+ if(st.lang!=='ar'||!el||el.type!=='date')return;
+ var readback=document.getElementById(el.id+'_iso');
+ if(!readback)return;
+ function sync(){readback.textContent=loDateReadback(el.value)}
+ el.addEventListener('input',sync);el.addEventListener('change',sync);sync();
+}
+function loInput(id,val,label,type){
+ if(type==='date'&&st.lang==='ar'){
+  return '<label><span id="'+id+'_label">'+esc(lt(label))+'</span><input id="'+id+'" type="date" dir="ltr" aria-labelledby="'+id+'_label" aria-describedby="'+id+'_date_hint" value="'+esc(val||'')+'"><small class="d-date-hint" id="'+id+'_date_hint">اختر التاريخ من التقويم. التاريخ المحدد (سنة، شهر، يوم): <bdi dir="ltr" id="'+id+'_iso">'+esc(loDateReadback(val))+'</bdi></small></label>';
+ }
+ return '<label>'+esc(lt(label))+'<input id="'+id+'" type="'+(type||'text')+'" dir="auto" value="'+esc(val||'')+'"'+(type==='date'?'':' autocomplete="off"')+'></label>'
+}
 function loText(id,val,label){return '<label>'+esc(lt(label))+'<textarea id="'+id+'" rows="2" dir="auto">'+esc(val||'')+'</textarea></label>'}
 function loFindings(){
  var f=LO().validate(st.order);
@@ -504,7 +517,7 @@ function loBind(){
  };
  function set(k){return function(){st.order[k]=this.value;loHand(k);loRefresh()}}
  ['dentist','practice','contact','lab','sent','due','appointment','shade','override_reason','delivery_address','allergies','notes'].forEach(function(k){
-  var el=$('lo_'+k);if(el)el.onchange=set(k);
+  var el=$('lo_'+k);if(el){el.onchange=set(k);loBindArabicDate(el)}
  });
  // These change which fields exist, so they redraw the section rather than only
  // the checks under it.

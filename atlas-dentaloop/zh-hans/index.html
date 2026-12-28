@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>DentaLoop · 从扫描到牙冠</title>
-<meta name="description" content="在预备牙的口内扫描上设计牙冠：测量、咬合面形态与教学预览用 STL，在浏览器内完成，不上传文件。">
+<meta name="description" content="练习牙冠几何：本地 STL/OBJ 检查与有条件的预览。已发表标本仅供检查，未进行临床或铣削验证。">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -34,14 +34,14 @@ h2{margin-top:30px}
   <a class="wordmark" href="/zh-hans/">Atlas Workbench</a>
   <div class="top-tools"><details class="langs"><summary class="chip-link" aria-label="Language: 简体中文"><span>简体中文</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/zh-hans/dentaloop/" hreflang="en" lang="en"><span>English</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/ar/dentaloop/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/dentaloop/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/dentaloop/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/dentaloop/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/dentaloop/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/dentaloop/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/dentaloop/" hreflang="zh-hans" aria-current="true" lang="zh-hans"><span>简体中文</span></a></li></ul></details><button class="icon-btn" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2m0 14.6v2.2M2.5 12h2.2m14.6 0h2.2M5.2 5.2l1.6 1.6m10.4 10.4 1.6 1.6m0-13.6-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg></button></div>
 </div></header>
-<nav class="navbar" aria-label="项目"><div class="wrap"><ul><li><a href="/zh-hans/innovator/"><span>Innovator</span></a></li><li><a href="/zh-hans/genopedia/"><span>GenoPedia</span></a></li><li><a href="/zh-hans/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/zh-hans/procad/"><span>ProCAD</span></a></li><li><a href="/zh-hans/customs/"><span>海关</span></a></li><li><a href="/zh-hans/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/zh-hans/sources/"><span>来源</span></a></li></ul></div></nav>
+<nav class="navbar" aria-label="项目"><details class="nav-disclosure"><summary><span class="nav-disc-kind">项目</span><span class="nav-disc-page">DentaLoop</span></summary><div class="wrap"><ul><li><a href="/zh-hans/innovator/"><span>Innovator</span></a></li><li><a href="/zh-hans/genopedia/"><span>GenoPedia</span></a></li><li><a href="/zh-hans/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/zh-hans/procad/"><span>ProCAD</span></a></li><li><a href="/zh-hans/customs/"><span>海关</span></a></li><li><a href="/zh-hans/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/zh-hans/sources/"><span>来源</span></a></li></ul></div></details><div class="wrap"><ul><li><a href="/zh-hans/innovator/"><span>Innovator</span></a></li><li><a href="/zh-hans/genopedia/"><span>GenoPedia</span></a></li><li><a href="/zh-hans/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/zh-hans/procad/"><span>ProCAD</span></a></li><li><a href="/zh-hans/customs/"><span>海关</span></a></li><li><a href="/zh-hans/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/zh-hans/sources/"><span>来源</span></a></li></ul></div></nav>
 <a class="skip" href="#main">跳到主要内容</a>
 <main id="main">
 <div class="dl-wrap">
   <p class="eyebrow">牙科实验室闭环</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">从扫描到牙冠</span></p>
-  <p class="dl-lead">导入预备牙的口内扫描，导出在其上设计的牙冠，以毫米为单位的封闭 STL 并附测量值。示例为生成数据，不是患者预备体。你在这里打开的内容都不上传。页面浏览量以匿名方式统计，不使用 cookie。设计辅助，不是经过验证的医疗器械。</p>
+  <p class="dl-lead">仅限练习的牙冠几何工具：在本地检查 STL 和 OBJ 文件，仅符合几何条件时才可导出。已发表的标本仅供检查。未经临床或铣削验证。你在这里打开的内容都不上传。页面浏览量以匿名方式统计，不使用 cookie。</p>
 
 
   <h2>Denta Lab</h2>
@@ -49,8 +49,8 @@ h2{margin-top:30px}
   <p><a class="dl-cta" href="/zh-hans/dentaloop/lab/">在 Denta Lab 检查 STL</a></p>
   <p><a class="textlink" href="/zh-hans/dentaloop/anatomy/">解剖库</a></p>
   <h2>牙冠工作台</h2>
-  <p class="dl-crown-lede">打开预备牙的扫描，或使用示例。牙冠在其上设计并测量。</p>
-  <p class="dl-crown-note">仅使用不含患者数据的练习扫描。STL 是以毫米为单位的封闭网格，可在技工软件中打开。它没有铸道，也不导出就位轴，2,304 个三角面对铣削而言偏粗。它是设计辅助，不是经过验证的医疗器械。</p>
+  <p class="dl-crown-lede">打开有权使用且不含患者数据的 STL 或 OBJ 练习文件，或选择生成的示例。已发表、未经裁剪的 36 号标本仅供检查，不会生成牙冠。这是几何练习，并非临床设计服务。</p>
+  <p class="dl-crown-note">只有扫描通过几何检查时才提供 STL 预览。此处尚未验证通用的已授权修复体设计库；参考扫描不是已验证的修复设计。请勿使用患者数据，不得用于临床或铣削。导出的网格不能直接用于制造。</p>
   <section id="denta-anatomy" class="denta-anatomy"></section>
 
 

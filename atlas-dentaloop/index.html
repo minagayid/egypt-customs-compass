@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>DentaLoop · Scan to crown</title>
-<meta name="description" content="Design a crown on an intraoral scan of a prepared tooth: measurements, occlusal anatomy and an STL preview, in the browser and nothing uploaded. A design aid, not a validated medical device.">
+<meta name="description" content="Offline practice crown geometry; local STL/OBJ inspection and conditional preview only. Published specimen for inspection, not validated clinical or milling design.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -34,14 +34,14 @@ h2{margin-top:30px}
   <a class="wordmark" href="/">Atlas Workbench</a>
   <div class="top-tools"><details class="langs"><summary class="chip-link" aria-label="Language: English"><span>English</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/dentaloop/" hreflang="en" lang="en" aria-current="true"><span>English</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/ar/dentaloop/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/dentaloop/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/dentaloop/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/dentaloop/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/dentaloop/" hreflang="ru" lang="ru"><span>Русский</span></a></li><li><a href="/hi/dentaloop/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/dentaloop/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details><button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2m0 14.6v2.2M2.5 12h2.2m14.6 0h2.2M5.2 5.2l1.6 1.6m10.4 10.4 1.6 1.6m0-13.6-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg></button></div>
 </div></header>
-<nav class="navbar" aria-label="Projects"><div class="wrap"><ul><li><a href="/innovator/"><span>Innovator</span></a></li><li><a href="/genopedia/"><span>GenoPedia</span></a></li><li><a href="/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/procad/"><span>ProCAD</span></a></li><li><a href="/customs/"><span>Customs</span></a></li><li><a href="/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/sources/"><span>Sources</span></a></li></ul></div></nav>
+<nav class="navbar" aria-label="Projects"><details class="nav-disclosure"><summary><span class="nav-disc-kind">Projects</span><span class="nav-disc-page">DentaLoop</span></summary><div class="wrap"><ul><li><a href="/innovator/"><span>Innovator</span></a></li><li><a href="/genopedia/"><span>GenoPedia</span></a></li><li><a href="/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/procad/"><span>ProCAD</span></a></li><li><a href="/customs/"><span>Customs</span></a></li><li><a href="/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/sources/"><span>Sources</span></a></li></ul></div></details><div class="wrap"><ul><li><a href="/innovator/"><span>Innovator</span></a></li><li><a href="/genopedia/"><span>GenoPedia</span></a></li><li><a href="/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/procad/"><span>ProCAD</span></a></li><li><a href="/customs/"><span>Customs</span></a></li><li><a href="/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/sources/"><span>Sources</span></a></li></ul></div></nav>
 <a class="skip" href="#main">Skip to content</a>
 <main id="main">
 <div class="dl-wrap">
   <p class="eyebrow">Dental lab loop</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">Scan to crown</span></p>
-  <p class="dl-lead">An intraoral scan of a prepared tooth goes in; a crown designed on it comes out as a closed STL in millimetres, with its measurements. The worked example is generated, not a patient preparation. Nothing you open here is uploaded. Page views are counted anonymously, with no cookies. A design aid, not a validated medical device.</p>
+  <p class="dl-lead">Practice-only crown geometry: inspect STL/OBJ files locally; an export is only available for eligible geometry. The supplied specimen is for inspection only. No clinical or milling validation. Nothing you open here is uploaded. Page views are counted anonymously, with no cookies.</p>
 
 
   <h2>Denta Lab</h2>
@@ -49,8 +49,8 @@ h2{margin-top:30px}
   <p><a class="dl-cta" href="/dentaloop/lab/">Check an STL in Denta Lab</a></p>
   <p><a class="textlink" href="/dentaloop/anatomy/">Anatomy library</a></p>
   <h2>Crown studio</h2>
-  <p class="dl-crown-lede">Open a scan of the prepared tooth, or use the worked example. The crown is designed on it and measured.</p>
-  <p class="dl-crown-note">Use non-patient practice scans only. The STL is a closed mesh in millimetres that opens in lab software. It has no sprue and no insertion-axis export, and at 2,304 triangles it is coarse for milling. A design aid, not a validated medical device.</p>
+  <p class="dl-crown-lede">Open a non-patient STL or OBJ file that you have permission to use, or choose the generated practice example. The published uncropped specimen 36 is for inspection only and does not generate a crown. This is a geometry exercise, not a clinical design service.</p>
+  <p class="dl-crown-note">A preview STL is available only if the scan meets the tool&#x27;s geometry checks. No general-purpose library of licensed restoration designs is verified here; a reference scan is not a validated restoration design. No patient data, clinical use or milling. An exported mesh is not manufacturing-ready.</p>
   <section id="denta-anatomy" class="denta-anatomy"></section>
 
 

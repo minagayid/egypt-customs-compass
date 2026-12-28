@@ -323,3 +323,69 @@ const uncertaintyCopy={
 for(const [locale,words] of Object.entries(uncertaintyCopy)){
   [copy[locale].seqMoleculeUncertain,copy[locale].seqAmbiguousBases,copy[locale].mixedNote,copy[locale].propsPartial,copy[locale].seqAnalysisNotRun,copy[locale].seqMultiplePasted,copy[locale].seqTooLarge,copy[locale].seqAssumed,copy[locale].seqKindInvalid]=words;
 }
+
+
+// What each feature sends, where it goes and what is kept. One notice per feature
+// that actually leaves the site, written from the handler's own requests:
+// rest.uniprot.org for search and for the entry, eutils.ncbi.nlm.nih.gov for the
+// RefSeq transcript, rest.ensembl.org for its coordinates, files.rcsb.org and
+// models.rcsb.org for structures.
+// The search sentence is dot's, 28 December: it states the send and the cache
+// window and claims nothing about device or account metadata, because a fixed
+// upstream header does not prove what a provider does with a request.
+// The record sentence is shown before a record is opened, because the longer
+// notice renders with the record, which is after the request it describes. It
+// names the class rather than the databases so it cannot go stale, and points at
+// the notice that names them.
+// The transcript sentence states a cache lifetime and says in the next breath
+// that it is not a deletion promise: a configured lifetime is not a guarantee
+// that the copy is gone, and a reader told a number needs to know what it is.
+// The sequence panel is local and keeps its own sentence, so it gets no notice
+// here.
+const noticeCopy = {
+ en: {
+  searchNotice: 'Search sends your term to UniProt; responses may be cached for up to 15 minutes',
+  recordEntryNotice: 'Opening a record sends its identifier to UniProt and to the databases the record links to; the notice beside the record names them.',
+  recordNotice: 'This page sends the accession you opened to UniProt, then the identifiers that record links to: the RefSeq transcript to NCBI, its Ensembl id for coordinates, and the PDB or AlphaFold entry for structures where the record has them. A transcript read from NCBI is cached for up to 30 days. That is a cache lifetime, not a promise that the copy is deleted.',
+ },
+ ar: {
+  searchNotice: 'البحث بيبعت كلمتك لـ UniProt؛ والردود ممكن تتخزن مؤقتًا لحد 15 دقيقة.',
+  recordEntryNotice: 'فتح السجل بيبعت رقمه لـ UniProt وللقواعد اللي السجل بيرتبط بيها؛ والإشعار اللي جنب السجل بيسميها.',
+  recordNotice: 'الصفحة بتبعت رقم المدخل اللي فتحته لـ UniProt، وبعدها المعرفات اللي السجل مربوط بيها: نسخة RefSeq لـ NCBI، ومعرّف Ensembl للإحداثيات، ومدخل PDB أو AlphaFold للتركيب لو السجل عنده. والنسخة اللي بتتقرا من NCBI بتتخزن مؤقتًا لحد 30 يوم. ده عمر التخزين المؤقت، مش وعد إن النسخة بتتمسح.',
+ },
+ es: {
+  searchNotice: 'La búsqueda envía tu término a UniProt; las respuestas pueden guardarse en caché hasta 15 minutos.',
+  recordEntryNotice: 'Abrir un registro envía su identificador a UniProt y a las bases de datos a las que el registro enlaza; el aviso junto al registro las nombra.',
+  recordNotice: 'Esta página envía a UniProt el acceso que abriste, y después los identificadores a los que ese registro enlaza: el transcrito RefSeq a NCBI, su id de Ensembl para las coordenadas y la entrada PDB o AlphaFold para las estructuras cuando el registro las tiene. Un transcrito leído de NCBI se guarda en caché hasta 30 días. Eso es la vida útil de la caché, no una promesa de que la copia se borre.',
+ },
+ de: {
+  searchNotice: 'Die Suche sendet Ihren Begriff an UniProt; Antworten können bis zu 15 Minuten zwischengespeichert werden.',
+  recordEntryNotice: 'Das Öffnen eines Eintrags sendet seine Kennung an UniProt und an die Datenbanken, auf die der Eintrag verweist; der Hinweis neben dem Eintrag nennt sie.',
+  recordNotice: 'Diese Seite sendet die geöffnete Zugangsnummer an UniProt und danach die Kennungen, auf die der Eintrag verweist: das RefSeq-Transkript an NCBI, dessen Ensembl-Kennung für die Koordinaten und den PDB- oder AlphaFold-Eintrag für Strukturen, soweit der Eintrag sie hat. Ein von NCBI gelesenes Transkript wird bis zu 30 Tage zwischengespeichert. Das ist die Lebensdauer des Caches, kein Versprechen, dass die Kopie gelöscht wird.',
+ },
+ fr: {
+  searchNotice: 'La recherche envoie votre terme à UniProt ; les réponses peuvent être mises en cache jusqu’à 15 minutes.',
+  recordEntryNotice: 'Ouvrir une fiche envoie son identifiant à UniProt et aux bases de données vers lesquelles la fiche renvoie ; l’avis à côté de la fiche les nomme.',
+  recordNotice: 'Cette page envoie à UniProt l’identifiant que vous avez ouvert, puis les identifiants vers lesquels cette fiche renvoie : le transcrit RefSeq à NCBI, son identifiant Ensembl pour les coordonnées et l’entrée PDB ou AlphaFold pour les structures quand la fiche en a. Un transcrit lu depuis NCBI est mis en cache jusqu’à 30 jours. C’est la durée de vie du cache, pas la promesse que la copie est supprimée.',
+ },
+ ru: {
+  searchNotice: 'Поиск отправляет ваш запрос в UniProt; ответы могут кэшироваться до 15 минут.',
+  recordEntryNotice: 'Открытие записи отправляет её идентификатор в UniProt и в базы данных, на которые ссылается запись; уведомление рядом с записью их называет.',
+  recordNotice: 'Страница отправляет в UniProt открытый вами идентификатор, а затем идентификаторы, на которые ссылается запись: транскрипт RefSeq в NCBI, его идентификатор Ensembl для координат и запись PDB или AlphaFold для структур, если они у записи есть. Транскрипт, прочитанный из NCBI, кэшируется до 30 дней. Это срок жизни кэша, а не обещание, что копия удаляется.',
+ },
+ hi: {
+  searchNotice: 'खोज आपका शब्द UniProt को भेजती है; उत्तर 15 मिनट तक कैश हो सकते हैं।',
+  recordEntryNotice: 'रिकॉर्ड खोलने पर उसकी पहचान UniProt और उन डेटाबेस को भेजी जाती है जिनसे रिकॉर्ड जुड़ा है; रिकॉर्ड के पास का नोटिस उनके नाम बताता है।',
+  recordNotice: 'यह पेज आपके खोले गए एक्सेसन को UniProt को भेजता है, फिर वे पहचानकर्ता भेजता है जिनसे रिकॉर्ड जुड़ा है: RefSeq ट्रांसक्रिप्ट NCBI को, निर्देशांक के लिए उसका Ensembl आईडी, और संरचनाओं के लिए PDB या AlphaFold प्रविष्टि जब रिकॉर्ड में हो। NCBI से पढ़ा ट्रांसक्रिप्ट 30 दिन तक कैश रहता है। यह कैश की अवधि है, यह वादा नहीं कि प्रति मिटा दी जाती है।',
+ },
+ 'zh-hans': {
+  searchNotice: '检索会把您的检索词发送到 UniProt；响应最多可缓存 15 分钟。',
+  recordEntryNotice: '打开记录会把它的标识发送给 UniProt 以及该记录所链接的数据库；记录旁的提示会列出这些数据库。',
+  recordNotice: '本页把您打开的编号发送给 UniProt，然后发送该记录所链接的标识：把 RefSeq 转录本发送给 NCBI，把它的 Ensembl 标识用于坐标，记录若有结构则发送 PDB 或 AlphaFold 条目。从 NCBI 读取的转录本最多缓存 30 天。这是缓存有效期，并不表示副本会被删除。',
+ },
+};
+for(const [locale,words] of Object.entries(noticeCopy)){
+  copy[locale].searchNotice=words.searchNotice;
+  copy[locale].recordEntryNotice=words.recordEntryNotice;
+  copy[locale].recordNotice=words.recordNotice;
+}

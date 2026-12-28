@@ -1360,7 +1360,7 @@
       lo_invite: 'Senden Sie diesen Link an das Labor. Er öffnet dessen Warteschlange, und wer ihn hat, kann dessen Fälle lesen; senden Sie ihn nur an das Labor.',
       lo_queue: 'Warteschlange des Labors öffnen',
       lo_sending: 'Fall wird gesendet…',
-      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
+      lo_scan_link: 'Ein Übungsscan bis zu 24 MB wird mit dem Übungsfall übertragen. Ein größerer Übungsscan wird als Link übertragen: Fügen Sie in den Notizen einen Drive- oder WeTransfer-Link ein. Keine Patientendaten verwenden.',
     },
     fr: {
       lo_pick: 'Le laboratoire à qui ce cas est adressé',
@@ -1376,7 +1376,7 @@
       lo_invite: 'Envoyez ce lien au laboratoire. Il ouvre sa file, et quiconque le détient peut lire ses cas : envoyez-le uniquement au laboratoire.',
       lo_queue: 'Ouvrir la file du laboratoire',
       lo_sending: 'Envoi du cas…',
-      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
+      lo_scan_link: 'Un scan d’exercice de 24 Mo maximum accompagne le cas d’exercice. Un scan d’exercice plus volumineux est transmis par lien : collez un lien Drive ou WeTransfer dans les notes. N’utilisez pas de données de patients.',
     },
     es: {
       lo_pick: 'El laboratorio al que va este caso',
@@ -1392,7 +1392,7 @@
       lo_invite: 'Envía este enlace al laboratorio. Abre su cola, y quien lo tenga puede leer sus casos, así que envíalo solo al laboratorio.',
       lo_queue: 'Abrir la cola del laboratorio',
       lo_sending: 'Enviando el caso…',
-      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
+      lo_scan_link: 'Un escaneo de práctica de hasta 24 MB acompaña al caso de práctica. Un escaneo de práctica mayor se transmite mediante un enlace: pega un enlace de Drive o WeTransfer en las notas. No uses datos de pacientes.',
     },
     ru: {
       lo_pick: 'Лаборатория, куда идёт этот случай',
@@ -1408,7 +1408,7 @@
       lo_invite: 'Отправьте эту ссылку лаборатории. Она открывает их очередь, и любой, у кого она есть, может читать их случаи, поэтому отправляйте её только лаборатории.',
       lo_queue: 'Открыть очередь лаборатории',
       lo_sending: 'Отправка случая…',
-      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
+      lo_scan_link: 'Учебный скан размером до 24 МБ передаётся вместе с учебным случаем. Более крупный учебный скан передаётся ссылкой: вставьте ссылку Drive или WeTransfer в примечания. Не используйте данные пациентов.',
     },
     hi: {
       lo_pick: 'यह केस जिस लैब को जाएगा',
@@ -1424,7 +1424,7 @@
       lo_invite: 'यह लिंक लैब को भेजें। इससे उनकी कतार खुलती है, और जिसके पास यह होगा वह उनके केस पढ़ सकेगा, इसलिए इसे सिर्फ़ लैब को भेजें।',
       lo_queue: 'लैब कतार खोलें',
       lo_sending: 'केस भेजा जा रहा है…',
-      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
+      lo_scan_link: '24 MB तक का अभ्यास स्कैन अभ्यास केस के साथ जाता है। इससे बड़ा अभ्यास स्कैन लिंक के रूप में जाता है: नोट्स में Drive या WeTransfer का लिंक चिपकाएँ। रोगी का डेटा इस्तेमाल न करें।',
     },
     'zh-hans': {
       lo_pick: '本病例发往的实验室',
@@ -1440,7 +1440,7 @@
       lo_invite: '把这条链接发给实验室。它打开对方的队列，任何持有该链接的人都能读取其病例，因此只发给实验室。',
       lo_queue: '打开实验室队列',
       lo_sending: '正在发送病例…',
-      lo_scan_link: 'A scan up to 24 MB travels with the case. A bigger scan travels as a link: paste a Drive or WeTransfer link in the notes.',
+      lo_scan_link: '不超过 24 MB 的练习扫描文件随练习病例传送。更大的练习扫描文件以链接形式传送：在备注中粘贴 Drive 或 WeTransfer 链接。请勿使用患者数据。',
     },
   };
   Object.keys(EXTRA).forEach(function (l) {

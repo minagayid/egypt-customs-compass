@@ -17,6 +17,9 @@ from pathlib import Path
 from zipfile import ZipFile
 
 LANGS = ('en', 'ar', 'es', 'de', 'fr', 'ru', 'hi', 'zh-hans')
+# These noindex Customs routes now have all eight translations. Absence of the
+# entire route must fail too, rather than disappear from bundle discovery.
+REQUIRED_ROUTES = ('customs/check/', 'customs/origin/')
 
 # Route -> why it is not in every language. Keep this list short and say why.
 EXEMPT = {
@@ -40,16 +43,6 @@ EXEMPT = {
     'homzdoctor/me/': 'account surface: English and Arabic by decision, same reason as the credential screens',
     'homzdoctor/review/': 'account surface: English and Arabic by decision, same reason as the credential screens',
     'innovator/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
-    # The inspector's declaration check. This one is not a decision like the credential screens: it
-    # is written in English and Arabic because that is what was written, and the six missing
-    # languages are an open work item with a deadline, not the shape the site wants. When they are
-    # written this line goes.
-    'customs/check/': 'the declaration check: English and Arabic so far, and the six missing languages are an open work item rather than a decision',
-    # The exporter's own page, the same shape as the check page and the same exception for the
-    # same reason: it is written in English and Arabic because that is what was written, and the
-    # six missing languages are an open work item rather than a decision. When they are written
-    # this line goes.
-    'customs/origin/': 'the exporter page: English and Arabic so far, and the six missing languages are an open work item rather than a decision',
     'procad/account/': 'credential screen: English and Arabic by decision, and every other language links here in English',
     # A status report, not a tool: it states what runs on real input and what is a
     # stub. Machine-translating that table would misstate it in seven languages,
@@ -91,6 +84,8 @@ def main(argv):
         raise SystemExit('usage: check-route-languages.py <bundle.zip>')
     zf = ZipFile(argv[1])
     routes = routes_in(zf)
+    for base in REQUIRED_ROUTES:
+        routes.setdefault(base, {})
     pages = sum(len(v) for v in routes.values())
 
     with_tool, as_notice, partial, exempt = [], [], [], []

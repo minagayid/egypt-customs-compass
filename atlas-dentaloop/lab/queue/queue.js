@@ -210,6 +210,14 @@
         setTimeout(load, 9000);
       }
     }).catch(function () {
+      if (!token) {
+        /* No claim link was supplied; explain the unopened state without claiming
+           that an unreachable queue is empty or changing its access rules. */
+        $('q-status').textContent = t.linknote;
+        $('q-status').className = 'q-meta';
+        $('q-cases').innerHTML = '<p class="q-empty">' + esc(t.notopened) + '</p>';
+        return;
+      }
       $('q-status').textContent = t.bad;
       $('q-status').className = 'q-bad';
     });

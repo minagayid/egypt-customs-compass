@@ -108,7 +108,7 @@ test('the consent box is a control a reader can tick and name', () => {
      of its own, is a control that fails on an accessibility node and in a demo. */
   const py = readFileSync(new URL('../scripts/build-atlas-pages.py', import.meta.url), 'utf8');
   for (const id of ['cc-consent', 'tk-consent']) {
-    const label = new RegExp(`<label class="check" for="${id}"><input type="checkbox" id="${id}" aria-label="[^"]+">`);
+    const label = new RegExp(`<label class="check" for="${id}"><input type="checkbox" id="${id}" data-disclosure-version="disclosure-v2" aria-label="[^"]+">`);
     assert.match(py, label, 'the label must name its input and the input must carry a name: ' + id);
   }
   /* The stylesheet the Atlas pages load is atlas-pages/site.css. site/styles.css

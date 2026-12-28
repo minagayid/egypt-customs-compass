@@ -36,7 +36,9 @@ const SITE_NAME = 'Atlas Workbench';
 // now 301 them to the locale root, verified route by route on production head 1d09e75.
 // They are removed from this list by decision, not because their findings stopped
 // happening, so the gate stops asking for a page the site deliberately no longer serves.
-const EXTRA_ROUTES = ['/homzdoctor/app/', '/homzdoctor/clinic/', '/procad/scan/', '/dentaloop/lab/'];
+// These noindex comparison forms now serve all eight locales and are mandatory.
+const REQUIRED_NO_INDEX_ROUTES = ['/customs/check/', '/customs/origin/'];
+const EXTRA_ROUTES = ['/homzdoctor/app/', '/homzdoctor/clinic/', '/procad/scan/', '/dentaloop/lab/', ...REQUIRED_NO_INDEX_ROUTES];
 
 // A page is not always served in all eight languages, and demanding alternates for
 // languages that answer 404 is worse than demanding none: the fix for that finding
@@ -49,7 +51,6 @@ const SERVED_IN_RULES = [
   { match: (b) => b === '/homzdoctor/me/', langs: ['en', 'ar'], why: 'account home: es, de and fr redirect to the English page, ru, hi and zh-hans answer 404' },
   { match: (b) => /\/account\/$/.test(b), langs: ['en', 'ar'], why: 'account pages: es, de, fr, ru, hi and zh-hans all answer 404' },
   { match: (b) => /\/verified-register\/$/.test(b), langs: ['en'], why: 'noindex receipt page, served in English only' },
-  { match: (b) => b === '/customs/check/', langs: ['en', 'ar'], why: 'the declaration check is written in English and Arabic and is noindex; es, de, fr, ru, hi and zh-hans answer 404' },
 ];
 // What the build actually serves, filled in by discoverRoutes: base path -> the locales
 // that publish it. A page that exists in two languages cannot carry hreflang for eight,
@@ -78,6 +79,7 @@ const redirectFor = (p) => REDIRECTS.find((r) => r.from === p
   || (r.from.endsWith('/') && p === r.from));
 const servedIn = (route) => {
   const b = basePath(route);
+  if (REQUIRED_NO_INDEX_ROUTES.includes(b)) return LANGS;
   const rule = SERVED_IN_RULES.find((r) => r.match(b));
   if (rule) return rule.langs;
   const seen = AVAILABLE.get(b);
@@ -176,7 +178,7 @@ async function discoverRoutes() {
   for (const lang of LANGS) for (const r of EXTRA_ROUTES) { routes.add(`${pref(lang)}${r}`); note(`${pref(lang)}${r}`); }
   AVAILABLE = available;
   DECLARED = new Set([...routes]);
-  let list = [...routes].sort().map((route) => ({ route, optional: !listed.has(route) }));
+  let list = [...routes].sort().map((route) => ({ route, optional: !listed.has(route) && !REQUIRED_NO_INDEX_ROUTES.includes(basePath(route)) }));
   if (ARGS.locales) list = list.filter((r) => ARGS.locales.includes(localeOf(r.route)));
   if (ARGS.only) list = list.filter((r) => r.route.includes(ARGS.only));
   return list;

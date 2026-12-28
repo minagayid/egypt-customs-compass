@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>DentaLoop · от скана к коронке</title>
-<meta name="description" content="Построить коронку по интраоральному скану подготовленного зуба: размеры, окклюзионная анатомия и учебный STL-эскиз, в браузере и без загрузки.">
+<meta name="description" content="Учебная геометрия коронок: локальная проверка STL/OBJ и условный предварительный просмотр. Опубликованный образец только для осмотра, без клинической или фрезерной валидации.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/theme.js"></script>
@@ -34,14 +34,14 @@ h2{margin-top:30px}
   <a class="wordmark" href="/ru/">Atlas Workbench</a>
   <div class="top-tools"><details class="langs"><summary class="chip-link" aria-label="Language: Русский"><span>Русский</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary><ul class="langs-list"><li><a href="/ru/dentaloop/" hreflang="en" lang="en"><span>English</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></a></li><li><a href="/ar/dentaloop/" hreflang="ar" lang="ar"><span>العربية</span></a></li><li><a href="/es/dentaloop/" hreflang="es" lang="es"><span>Español</span></a></li><li><a href="/de/dentaloop/" hreflang="de" lang="de"><span>Deutsch</span></a></li><li><a href="/fr/dentaloop/" hreflang="fr" lang="fr"><span>Français</span></a></li><li><a href="/ru/dentaloop/" hreflang="ru" aria-current="true" lang="ru"><span>Русский</span></a></li><li><a href="/hi/dentaloop/" hreflang="hi" lang="hi"><span>हिन्दी</span></a></li><li><a href="/zh-hans/dentaloop/" hreflang="zh-hans" lang="zh-hans"><span>简体中文</span></a></li></ul></details><button class="icon-btn" id="theme-toggle" type="button" aria-label="Сменить тему" title="Сменить тему"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2m0 14.6v2.2M2.5 12h2.2m14.6 0h2.2M5.2 5.2l1.6 1.6m10.4 10.4 1.6 1.6m0-13.6-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg></button></div>
 </div></header>
-<nav class="navbar" aria-label="Проекты"><div class="wrap"><ul><li><a href="/ru/innovator/"><span>Innovator</span></a></li><li><a href="/ru/genopedia/"><span>GenoPedia</span></a></li><li><a href="/ru/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/ru/procad/"><span>ProCAD</span></a></li><li><a href="/ru/customs/"><span>Таможня</span></a></li><li><a href="/ru/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/ru/sources/"><span>Источники</span></a></li></ul></div></nav>
+<nav class="navbar" aria-label="Проекты"><details class="nav-disclosure"><summary><span class="nav-disc-kind">Проекты</span><span class="nav-disc-page">DentaLoop</span></summary><div class="wrap"><ul><li><a href="/ru/innovator/"><span>Innovator</span></a></li><li><a href="/ru/genopedia/"><span>GenoPedia</span></a></li><li><a href="/ru/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/ru/procad/"><span>ProCAD</span></a></li><li><a href="/ru/customs/"><span>Таможня</span></a></li><li><a href="/ru/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/ru/sources/"><span>Источники</span></a></li></ul></div></details><div class="wrap"><ul><li><a href="/ru/innovator/"><span>Innovator</span></a></li><li><a href="/ru/genopedia/"><span>GenoPedia</span></a></li><li><a href="/ru/homzdoctor/"><span>HomzDoctor</span></a></li><li><a href="/ru/procad/"><span>ProCAD</span></a></li><li><a href="/ru/customs/"><span>Таможня</span></a></li><li><a href="/ru/dentaloop/" aria-current="page"><span>DentaLoop</span></a></li><li><a href="/ru/sources/"><span>Источники</span></a></li></ul></div></nav>
 <a class="skip" href="#main">Перейти к содержимому</a>
 <main id="main">
 <div class="dl-wrap">
   <p class="eyebrow">Зуботехнический цикл</p>
   <h1>DentaLoop</h1>
   <p><span class="dl-stage">От скана к коронке</span></p>
-  <p class="dl-lead">Интраоральный скан подготовленного зуба входит; коронка, построенная по нему, выходит замкнутым STL в миллиметрах вместе с размерами. Пример сгенерирован, это не подготовка пациента. Ничего из того, что вы здесь открываете, не загружается. Просмотры страниц считаются анонимно, без cookie. Помощь в проектировании, не проверенное медицинское изделие.</p>
+  <p class="dl-lead">Геометрия коронок только для обучения: локальная проверка файлов STL и OBJ; экспорт только для подходящей геометрии. Опубликованный образец служит только для осмотра. Клиническая пригодность и фрезеровка не подтверждены. Ничего из того, что вы здесь открываете, не загружается. Просмотры страниц считаются анонимно, без cookie.</p>
 
 
   <h2>Denta Lab</h2>
@@ -49,8 +49,8 @@ h2{margin-top:30px}
   <p><a class="dl-cta" href="/ru/dentaloop/lab/">Проверить STL в Denta Lab</a></p>
   <p><a class="textlink" href="/ru/dentaloop/anatomy/">Библиотека анатомии</a></p>
   <h2>Студия коронки</h2>
-  <p class="dl-crown-lede">Откройте скан препарированного зуба или используйте пример. Коронка строится по нему и измеряется.</p>
-  <p class="dl-crown-note">Используйте только учебные сканы без данных пациентов. STL — замкнутая сетка в миллиметрах, которая открывается в лабораторной программе. В ней нет литника и нет экспорта оси введения, а при 2 304 треугольниках она груба для фрезеровки. Помощь в проектировании, не проверенное медицинское изделие.</p>
+  <p class="dl-crown-lede">Откройте учебный файл STL или OBJ без данных пациентов, на использование которого у вас есть разрешение, либо выберите созданный пример. Опубликованный необрезанный образец 36 предназначен только для осмотра и не создаёт коронку. Это геометрическое упражнение, не клиническая услуга проектирования.</p>
+  <p class="dl-crown-note">Предварительный STL доступен только если скан проходит геометрические проверки. Наличие общей библиотеки лицензированных конструкций протезов здесь не подтверждено; эталонный скан не является проверенной конструкцией. Запрещены данные пациентов, клиническое использование и фрезеровка. Экспортируемая сетка не готова к производству.</p>
   <section id="denta-anatomy" class="denta-anatomy"></section>
 
 

@@ -51,11 +51,10 @@ export function notScreenedReason(triage, language) {
   const name = (code) => (LANGUAGE_NAMES[code] ? LANGUAGE_NAMES[code][language === 'ar' ? 1 : 0] : '(' + code + ')');
   const names = others.map(name);
   if (language === 'ar') {
-    const by = names.map((n) => (n.charAt(0) === '(' ? n : 'ب' + n));
-    return 'الكلام ' + by.join(' و') + '، والفحص ده بيقرا إنجليزي وعربي بس';
+    return 'إشارة محتملة للغة: ' + names.join(' و') + '؛ اللغة والمعنى مش متحقق منهم، والفحص فيه أنماط إنجليزي وعربي بس';
   }
   const list = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
-  return 'the words are in ' + list + ', and this check reads English and Arabic only';
+  return 'possible language signal: ' + list + '; language and meaning are not verified, and this check contains English and Arabic patterns only';
 }
 
 /* One rule for every caller: a case is drawn as screened unless the server said it was not. A
@@ -143,9 +142,9 @@ const T = {
     // A third state. The screen reads English and Arabic only, so words in another language
     // were not checked, and saying "no pattern matched" about them is the page reassuring
     // somebody in a language it cannot read.
-    triageNotScreened: 'Not screened: this check reads English and Arabic only',
-    triagePatternsNotScreened: 'Not checked: these words are not in a language this check reads',
-    notScreenedNote: 'The warning check on this page reads English and Arabic only. Your words were not in either, so they were not checked for warning signs - which is not the same as finding none. If anything here worries you, get help now.',
+    triageNotScreened: 'Not screened: language not verified for this limited English/Arabic pattern check',
+    triagePatternsNotScreened: 'Not checked: the language or meaning could not be verified',
+    notScreenedNote: 'This limited English/Arabic warning-pattern check did not evaluate the input. Language and meaning were not verified. That is not reassurance or a clinical assessment: qualified human review is required. If anything here worries you, get help now.',
     triageCaveat: 'The check reads the words against a fixed list of warning patterns in Arabic and English. It is a prompt to seek care, not a diagnosis, it cannot catch everything, and a case with no flag is not a case that is safe.',
     lScreened: 'Screened at', lPatterns: 'Patterns matched',
     secAssessment: 'Clinical check', secDifferential: 'What a clinician will consider',
@@ -352,9 +351,9 @@ const T = {
     'sevClass.routinePatient': 'ما اتفحصش',
     recOtcPatient: 'اللي تحت ده معلومات رعاية عامة، مش روشتة ومش حكم على خطورة الحالة: راجعه مع صيدلي، وارجع لو الحالة زادت.',
     provRoutinePatient: 'اتفحص على القايمة الثابتة، وده مش فحص طبي',
-    triageNotScreened: 'ما اتفحصتش: الفحص ده بيقرا إنجليزي وعربي بس',
-    triagePatternsNotScreened: 'ما اتفحصش: الكلام ده مش باللغة اللي الفحص بيقراها',
-    notScreenedNote: 'فحص الإنذار على الصفحة دي بيقرا إنجليزي وعربي بس. كلامك مش بأي منهم، فما اتفحصش لكلمات إنذار - وده مش معناه إن مفيش. لو في حاجة هنا مقلقاك، اطلب مساعدة دلوقتي.',
+    triageNotScreened: 'ما اتفحصتش: اللغة مش متحقق منها للفحص المحدود بأنماط إنجليزي وعربي',
+    triagePatternsNotScreened: 'ما اتفحصش: اللغة أو المعنى مش متحقق منهم',
+    notScreenedNote: 'الفحص المحدود لأنماط الإنذار بالإنجليزي والعربي ما فحصش المدخل ده. اللغة والمعنى مش متحقق منهم. ده مش طمأنة أو تقييم طبي؛ لازم مراجعة من مختص. لو في حاجة هنا مقلقاك، اطلب مساعدة دلوقتي.',
     triageCaveat: 'الفحص بيدوّر على كلمات معيّنة في قايمة ثابتة بالعربي والإنجليزي. ده تنبيه إنك تدور على رعاية، مش تشخيص، ومش بيمسك كل حاجة، والحالة اللي من غير تنبيه مش معناها إنها سليمة.',
     lScreened: 'اتفحصت', lPatterns: 'كلمات اتلقت',
     secAssessment: 'الفحص السريري', secDifferential: 'اللي الدكتور هيفكر فيه',

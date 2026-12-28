@@ -11,6 +11,51 @@
    reads their full text where a free open-access copy exists and returns three
    to five concepts. Every concept shows what it was built from, and the
    schematic is labelled illustrative: it is not a manufacturing drawing. */
+/* Consent is for this exact disclosure version and this page visit. A previous
+   Boolean or a previous page's tick is never permission for a new disclosure.
+   The UI gate is not a server authorization boundary. */
+var innovatorDisclosureConsent = (function () {
+  var KEY = 'atlas.innovator.consent.v2', VERSION = 'disclosure-v2';
+  var accepted = false, generation = 0;
+  function current() {
+    if (!accepted) return false;
+    var ok = false;
+    try { ok = sessionStorage.getItem(KEY) === VERSION; } catch (e) {}
+    if (!ok) { accepted = false; generation += 1; }
+    return ok;
+  }
+  function choose(event, checked, disclosureVersion) {
+    if (!event || event.isTrusted !== true) return current();
+    generation += 1;
+    accepted = false;
+    try {
+      sessionStorage.removeItem('atlas.innovator.consent');
+      if (checked === true && disclosureVersion === VERSION) {
+        sessionStorage.setItem(KEY, VERSION);
+        accepted = sessionStorage.getItem(KEY) === VERSION;
+      } else sessionStorage.removeItem(KEY);
+    } catch (e) {}
+    return current();
+  }
+  function capture() { return current() ? generation : null; }
+  function valid(ticket) { return current() && ticket !== null && ticket === generation; }
+  function notice(stopped) {
+    var lang = (document.documentElement.lang || 'en').toLowerCase();
+    var texts = {
+      en: ['This request was not sent. Read the disclosure and tick the box again.', 'Consent changed. No further image request will be sent; the labelled schematic remains.'],
+      ar: ['الطلب ده ما اتبعتش. اقرأ الإفصاح وأشّر على الخانة من جديد.', 'الموافقة اتغيّرت. مش هيتبعت طلب صورة تاني؛ الرسم التوضيحي المعلّم هيفضل.'],
+      de: ['Diese Anfrage wurde nicht gesendet. Lesen Sie den Hinweis und bestätigen Sie erneut.', 'Die Zustimmung hat sich geändert. Es wird keine weitere Bildanfrage gesendet; die beschriftete Skizze bleibt.'],
+      es: ['Esta solicitud no se envió. Lee el aviso y vuelve a marcar la casilla.', 'El consentimiento cambió. No se enviará otra solicitud de imagen; se mantiene el esquema etiquetado.'],
+      fr: ['Cette demande n’a pas été envoyée. Lisez l’avis puis cochez à nouveau la case.', 'Le consentement a changé. Aucune autre demande d’image ne sera envoyée ; le schéma légendé reste affiché.'],
+      ru: ['Этот запрос не отправлен. Прочитайте уведомление и подтвердите согласие снова.', 'Согласие изменилось. Новых запросов изображения не будет; подписанная схема останется.'],
+      hi: ['यह अनुरोध नहीं भेजा गया। सूचना पढ़ें और फिर से सहमति दें।', 'सहमति बदल गई। कोई नया चित्र अनुरोध नहीं भेजा जाएगा; लेबल वाला आरेख बना रहेगा।'],
+      'zh-hans': ['此次请求未发送。请阅读披露说明并重新勾选。', '同意状态已变更。不会再发送图像请求；带标签的示意图仍会显示。']
+    };
+    return (texts[lang] || texts.en)[stopped ? 1 : 0];
+  }
+  return { current: current, choose: choose, capture: capture, valid: valid, notice: notice };
+})();
+
 (function () {
   var t = window.atlasI18n() || {}, fmt = window.atlasFmt;
   function L(k, d) { return (t[k] == null || t[k] === '') ? d : t[k]; }
@@ -406,9 +451,7 @@
 
   /* Nothing leaves the page until the person has been told what leaves and where it goes.
      The flag is per browser session: it is a disclosure, not a signature. */
-  function consented() {
-    try { return sessionStorage.getItem('atlas.innovator.consent') === '1'; } catch (e) { return false; }
-  }
+  function consented() { return innovatorDisclosureConsent.current(); }
 
   function stateText(state) {
     if (state === 'metadata_only') return document.documentElement.lang === 'ar'
@@ -1192,7 +1235,10 @@
     return got;
   }
 
-  function post(path, body) {
+  function post(path, body, consentTicket) {
+    if ((path === '/api/innovator/concepts' || path === '/api/innovator/image') &&
+        !innovatorDisclosureConsent.valid(consentTicket))
+      return Promise.resolve({ ok: false, status: 403, body: { error: 'consent_required' } });
     return fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j || {} }; }); });
   }
@@ -1813,27 +1859,20 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     say(dstatus, L('risdone', 'Dossier downloaded as RIS.'), 'ok');
   });
-  var consentEl = document.getElementById('cc-consent');
-  if (consentEl) consentEl.addEventListener('change', function () {
-    try { sessionStorage.setItem('atlas.innovator.consent', consentEl.checked ? '1' : '0'); } catch (e) {}
-    var twin = document.getElementById('tk-consent');
-    if (twin) twin.checked = consentEl.checked;
-  });
-  /* One consent, two panels: the Chat tab shows the same disclosure and the same box, so a
-     reader who starts there can see what leaves the page without leaving the tab. */
-  var tkConsent = document.getElementById('tk-consent');
-  if (tkConsent) {
-    /* Never pre-tick. A box the reader did not tick must arrive empty, or the page is
-       claiming an agreement they never gave. If the session already carries their tick,
-       the box stays empty and a line says so, with the disclosure still above it. */
-    var earlier = document.getElementById('tk-consent-note');
-    if (earlier) earlier.hidden = !consented();
-    tkConsent.addEventListener('change', function () {
-      try { sessionStorage.setItem('atlas.innovator.consent', tkConsent.checked ? '1' : '0'); } catch (e) {}
-      if (consentEl) consentEl.checked = tkConsent.checked;
-      if (earlier) earlier.hidden = true;
-    });
+  var consentEl = document.getElementById('cc-consent'), tkConsent = document.getElementById('tk-consent');
+  var earlier = document.getElementById('tk-consent-note');
+  // A fresh affirmative choice is required on this view of the expanded disclosure.
+  if (consentEl) consentEl.checked = false;
+  if (tkConsent) tkConsent.checked = false;
+  if (earlier) earlier.hidden = true;
+  function syncConsent(event, source) {
+    var allowed = innovatorDisclosureConsent.choose(event, source.checked, source.getAttribute('data-disclosure-version'));
+    if (consentEl) consentEl.checked = allowed;
+    if (tkConsent) tkConsent.checked = allowed;
+    if (earlier) earlier.hidden = true;
   }
+  if (consentEl) consentEl.addEventListener('change', function (event) { syncConsent(event, consentEl); });
+  if (tkConsent) tkConsent.addEventListener('change', function (event) { syncConsent(event, tkConsent); });
 
   var csvBtn = document.getElementById('iv-csv');
   if (csvBtn) csvBtn.addEventListener('click', function () {
@@ -1984,7 +2023,7 @@
       }).join('') + '</ul></div>';
   }
 
-  function render(data) {
+  function render(data, consentTicket) {
     /* Concepts came back, so the compose path is working: whatever it last said about
        capacity is over. */
     if (ccCapacityAt) { ccCapacityAt = null; paintCcCapacity(); }
@@ -2056,7 +2095,7 @@
         '{n} concept(s) were dropped because they cited none of the ticked records or were incomplete.'), { n: dropped }) : '';
     }
     ccOut.hidden = false;
-    drawImages(concepts);
+    drawImages(concepts, consentTicket);
   }
 
   /* The image path's own answer is the only thing that may set this line, exactly as
@@ -2080,10 +2119,10 @@
      never holds up the answer. Workers AI returns a data URI; without a binding
      the browser tries the no-key service from the visitor's own address. If both
      fail, the labelled schematic above stays as the picture. */
-  function drawImages(concepts) {
+  function drawImages(concepts, consentTicket) {
     var figs = [].slice.call(ccList.querySelectorAll('figure.cc-figure'));
     var items = [];
-    concepts.forEach(function (c, i) { if (figs[i]) items.push({ c: c, fig: figs[i], done: false }); });
+    concepts.forEach(function (c, i) { if (figs[i]) items.push({ c: c, fig: figs[i], done: false, consentTicket: consentTicket }); });
     if (!items.length) return;
 
     var reason = {
@@ -2149,18 +2188,25 @@
 
     var stopped = false;
     function draw(item, then) {
+      var ticket = item.consentTicket;
+      if (!innovatorDisclosureConsent.valid(ticket)) {
+        fail(item, innovatorDisclosureConsent.notice(true));
+        then({ ok: false, busy: false }); return;
+      }
       var el = parts(item);
       if (el.state) { el.state.textContent = L('cc_img_loading', 'Drawing an illustration of this concept...'); el.state.hidden = false; el.state.setAttribute('data-state', 'busy'); }
       if (el.again) el.again.hidden = true;
-      post('/api/innovator/image', { concept: { title: item.c.title, parts: item.c.parts, use: item.c.use } })
+      post('/api/innovator/image', { concept: { title: item.c.title, parts: item.c.parts, use: item.c.use } }, ticket)
         .then(function (res) {
           var data = res.body || {};
+          if (!innovatorDisclosureConsent.valid(ticket)) { fail(item, innovatorDisclosureConsent.notice(true)); then({ ok: false, busy: false }); return; }
           if (data.dataUrl) { if (ccImageAt) { ccImageAt = null; paintImageCapacity(); } show(item, data.dataUrl, routeLabel(data.kind)); cachePut(item.c, data.dataUrl); then({ ok: true }); return; }
           if (data.url) {
             /* The service can answer 200 with a picture, 402 with a limit notice,
                or a card drawn as an image. All three are checked: the answer must
                be an image, at the size the page asked for, or it is not a picture
                of this concept and is not shown as one. */
+            if (!innovatorDisclosureConsent.valid(ticket)) { fail(item, innovatorDisclosureConsent.notice(true)); then({ ok: false, busy: false }); return; }
             fetch(data.url, { mode: 'cors', cache: 'no-store' })
               .then(function (r) {
                 var ct = (r.headers.get('content-type') || '').toLowerCase();
@@ -2245,9 +2291,12 @@
     items.forEach(function (item) {
       var el = parts(item);
       var kept = cacheGet(item.c);
-      if (kept) { show(item, kept, ''); drop(item); }
+      if (/^data:image\/(?:jpeg|png|webp);base64,/i.test(kept)) { show(item, kept, ''); drop(item); }
       if (el.again) el.again.addEventListener('click', function () {
-        if (item.done) return;
+        if (item.done || item.waiting) return;
+        var retryTicket = innovatorDisclosureConsent.capture();
+        if (retryTicket === null) { fail(item, innovatorDisclosureConsent.notice(true)); return; }
+        item.consentTicket = retryTicket;
         item.tries = 0;
         if (queue.indexOf(item) < 0) queue.push(item);
         pump();
@@ -2260,10 +2309,11 @@
   function go() {
     if (busy) return;
     showTab('studio');
-    if (!consented()) {
+    var consentTicket = innovatorDisclosureConsent.capture();
+    if (consentTicket === null) {
       var box = document.getElementById('cc-consent');
       if (box) box.focus();
-      say(ccStatus, L('iv_disclose_short', 'Nothing has been sent. Read what would leave this page above, then tick the box.'), 'warn');
+      say(ccStatus, innovatorDisclosureConsent.notice(false), 'warn');
       return;
     }
     var items = studioSelection().items;
@@ -2297,7 +2347,7 @@
       { n: items.length, chars: sendChars, k: cut, limit: 8000 });
     say(ccStatus, fmt(L('cc_running', 'Reading {n} records, then writing the concepts…'), { n: items.length }) + ' ' + preview, 'busy');
     var started = Date.now();
-    post('/api/innovator/concepts', { items: items, field: (ccField && ccField.value || '').trim(), query: lastParams ? lastParams.q : '' })
+    post('/api/innovator/concepts', { items: items, field: (ccField && ccField.value || '').trim(), query: lastParams ? lastParams.q : '' }, consentTicket)
       .then(function (res) {
         var data = res.body || {};
         var secs = Math.round((Date.now() - started) / 1000);
@@ -2358,7 +2408,7 @@
         /* Fewer than three came back but some did: show them and say how many, so the
            work that passed every check is not thrown away behind a refusal. */
         if (data.status === 'partial') {
-          render(data);
+          render(data, consentTicket);
           say(ccStatus, fmt(L('cc_partial', '{n} of {need} concepts came back and are shown below. Run it again for more.'),
             { n: (data.concepts || []).length, need: data.needed || 3 }) +
             ' · ' + fmt(L('cc_secs', '{n}s'), { n: secs }), 'warn');
@@ -2383,7 +2433,7 @@
           say(ccStatus, L('cc_failed', 'The concepts did not come back. Try again.'), 'error');
           return;
         }
-        render(data);
+        render(data, consentTicket);
         /* A record the page could not send was dropped before the request, so the
            server's unused line cannot mention it. Without this the run reads as if
            everything ticked was used, which is the confusion the badge was meant to
@@ -2519,7 +2569,9 @@
   function tickedItems() {
     return window.atlasInnovatorTicked ? window.atlasInnovatorTicked() : [];
   }
-  function post(url, body) {
+  function post(url, body, consentTicket) {
+    if (!innovatorDisclosureConsent.valid(consentTicket))
+      return Promise.resolve({ ok: false, data: { error: 'consent_required' } });
     return fetch(url, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); });
@@ -2562,15 +2614,14 @@
     /* The chat sends the ticked records and the question to the model, so it asks the
        same question the studio does, and it keeps its own copy of the check: the panes
        are separate closures and a helper defined in one does not exist in the other. */
-    var allowed = false;
-    try { allowed = sessionStorage.getItem('atlas.innovator.consent') === '1'; } catch (e) { allowed = false; }
-    if (!allowed) {
+    var consentTicket = innovatorDisclosureConsent.capture();
+    if (consentTicket === null) {
       /* The consent lives in this panel too now. Pointing at the Studio checkbox sent a
          reader to a control that was not on their screen and could not be reached from
          this tab. */
       var box = document.getElementById('tk-consent');
       if (box) box.focus();
-      say(statusEl, L('iv_disclose_short', 'Nothing has been sent. Read what would leave this page above, then tick the box.'), 'warn');
+      say(statusEl, innovatorDisclosureConsent.notice(false), 'warn');
       return;
     }
     bubble('user', text);
@@ -2578,9 +2629,9 @@
     input.value = '';
     busy = true; sendBtn.disabled = true;
     say(statusEl, L('tk_thinking', 'Thinking...'), '');
-    if (current) { revise(); return; }
+    if (current) { revise(consentTicket); return; }
     var snapshot = tickedItems();
-    post('/api/innovator/talk', { mode: 'talk', messages: messages, language: lang, items: snapshot })
+    post('/api/innovator/talk', { mode: 'talk', messages: messages, language: lang, items: snapshot }, consentTicket)
       .then(function (res) {
         if (!res.ok) {
           /* Its own line: "so no concepts were written" describes the concept panel,
@@ -2612,8 +2663,8 @@
 
   /* One revision turn: the instruction is the last thing the person said, the
      invention is what is on screen, and what comes back replaces it. */
-  function revise() {
-    post('/api/innovator/talk', { mode: 'revise', messages: messages, invention: current, language: lang })
+  function revise(consentTicket) {
+    post('/api/innovator/talk', { mode: 'revise', messages: messages, invention: current, language: lang }, consentTicket)
       .then(function (res) {
         if (!res.ok) {
           say(statusEl, res.data && res.data.error === 'incomplete_invention'
@@ -2704,10 +2755,17 @@
 
   function compose() {
     if (busy) return;
+    var consentTicket = innovatorDisclosureConsent.capture();
+    if (consentTicket === null) {
+      var box = document.getElementById('tk-consent');
+      if (box) box.focus();
+      say(statusEl, innovatorDisclosureConsent.notice(false), 'warn');
+      return;
+    }
     busy = true; composeBtn.disabled = true;
     if (retryBtn) retryBtn.hidden = true;
     say(statusEl, L('tk_thinking', 'Thinking...'), '');
-    post('/api/innovator/talk', { mode: 'compose', messages: messages, language: lang })
+    post('/api/innovator/talk', { mode: 'compose', messages: messages, language: lang }, consentTicket)
       .then(function (res) {
         if (!res.ok) { talkFailed(res); return; }
         current = res.data;
