@@ -18,13 +18,25 @@ import { chapterStats } from '../lib/customs/classify.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const market = (process.argv[2] || '').toLowerCase();
-if (!market) { console.error('usage: node scripts/customs-shards.mjs <market> [--chapter NN]'); process.exit(2); }
+if (!market) { console.error('usage: node scripts/customs-shards.mjs <market> [--chapter NN] [--chapters-dir DIR] [--out-dir DIR]'); process.exit(2); }
 const onlyIdx = process.argv.indexOf('--chapter');
 const only = onlyIdx === -1 ? null : String(process.argv[onlyIdx + 1]).padStart(2, '0');
 
-const dir = path.join(root, 'data', 'tariffs', market, 'chapters');
-const shardDir = path.join(root, 'data', 'tariffs', market, 'headings');
-const statsDir = path.join(root, 'data', 'tariffs', market, 'heading-stats');
+/* The chapters do not have to live in the tree. Every market except eg ships as
+   data/tariffs/<market>.tar.xz, so on a fresh checkout there is no chapters directory until
+   someone extracts the archive - and a script that can only read one hard-coded path turns that
+   into a build failure rather than a readable one. --chapters-dir reads an unpacked copy anywhere;
+   --out-dir writes the shards beside it, so a test can build them into a temporary directory and
+   leave the tree exactly as it found it. Both default to the tree, so the shipped build is
+   unchanged. */
+const flag = (name) => {
+  const i = process.argv.indexOf(name);
+  return i === -1 ? null : process.argv[i + 1];
+};
+const dir = flag('--chapters-dir') || path.join(root, 'data', 'tariffs', market, 'chapters');
+const outRoot = flag('--out-dir') || path.join(root, 'data', 'tariffs', market);
+const shardDir = path.join(outRoot, 'headings');
+const statsDir = path.join(outRoot, 'heading-stats');
 fs.mkdirSync(shardDir, { recursive: true });
 fs.mkdirSync(statsDir, { recursive: true });
 
