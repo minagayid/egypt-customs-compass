@@ -3183,14 +3183,14 @@ for _p in PROJECTS:
 
 _NOT_FOUND_COPY = {
     'not_found_market': {
-        'en': '{country} does not print the code {code}, so no rate is shown. No rate is substituted for it.',
-        'ar': '{country} مش بتطبع الكود {code}، فمفيش سعر بيتعرض. ومفيش سعر بيتحط مكانه.',
-        'es': '{country} no publica el código {code}, así que no se muestra ningún tipo. No se sustituye por otro.',
-        'de': '{country} führt den Code {code} nicht; es wird kein Satz angezeigt. Es wird kein Satz ersatzweise eingesetzt.',
-        'fr': '{country} ne publie pas le code {code} : aucun taux n’est affiché, et aucun taux n’est substitué.',
-        'ru': '{country} не публикует код {code}, поэтому ставка не показана. Другая ставка вместо неё не подставляется.',
-        'hi': '{country} में कोड {code} नहीं छपा है, इसलिए कोई दर नहीं दिखाई गई। इसकी जगह कोई दर नहीं लगाई जाती।',
-        'zh-hans': '{country} 的税则未印出编码 {code}，因此不显示税率，也不会用别的税率代替。'},
+        'en': 'No exact tariff line matches {code} in the loaded records for {country}. No rate was substituted.',
+        'ar': 'مفيش بند جمركي مطابق تمامًا للكود {code} في البيانات المحمّلة لـ{country}. لم يتم استبداله بأي معدل رسوم.',
+        'es': 'Ninguna partida arancelaria coincide exactamente con {code} en los registros cargados de {country}. No se sustituyó ningún tipo arancelario.',
+        'de': 'In den geladenen Datensätzen für {country} stimmt keine Zolltarifposition genau mit {code} überein. Es wurde kein Zollsatz ersatzweise eingesetzt.',
+        'fr': 'Aucune ligne tarifaire ne correspond exactement à {code} dans les données chargées pour {country}. Aucun taux de substitution n’a été utilisé.',
+        'ru': 'В загруженных данных для {country} нет тарифной позиции, точно соответствующей коду {code}. Другая ставка не подставлялась.',
+        'hi': '{country} के लोड किए गए रिकॉर्ड में {code} से ठीक मेल खाने वाली कोई टैरिफ़ पंक्ति नहीं है। इसके बदले कोई दर नहीं लगाई गई।',
+        'zh-hans': '在已加载的 {country} 记录中，没有与 {code} 完全匹配的税则条目。未使用其他税率替代。'},
     'not_found_stem': {
         'en': '{country} does not print the code {code}. Its schedule prints these under {stem}:',
         'ar': '{country} مش بتطبع الكود {code}. الجدول بتاعها بيطبع دول تحت {stem}:',

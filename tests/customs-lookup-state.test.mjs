@@ -76,8 +76,8 @@ test('US exact eight-digit 8471.30.01 misses, never pads to archived 8471300100'
  assert.equal(ch84.filter(r=>r.national_code==='8471300100').length,2);
  const h=harness('84');h.askEl.value='8471.30.01';h.askSubmit();await tick();
  assert.deepEqual(h.requests,['/data/tariffs/us/chapters/ch-84.json']);
- assert.equal(h.statusState,'error');assert.match(h.statusText,/does not print the code/);
- assert.match(h.statusText,/No rate is substituted/);
+ assert.equal(h.statusState,'error');assert.match(h.statusText,/No exact tariff line matches.*loaded records/);
+ assert.match(h.statusText,/No rate was substituted/);
  assert.equal(h.selected,null);assert.equal(h.rateBox.hidden,true);assert.equal(h.actions.hidden,true);
  assert.equal(h.list.children.length,0);assert.deepEqual(h.picks,[]);
 });
@@ -95,11 +95,22 @@ test('the true ten-digit key works; six-digit browse needs explicit native butto
 test('a missing ten-digit code never truncates to an existing eight-digit key',async()=>{
  const h=harness('01');h.search.value='0101210099';await h.lookupStore(true);
  assert.equal(h.statusState,'error');assert.equal(h.selected,null);assert.equal(h.list.children.length,0);
- assert.match(h.statusText,/No rate is substituted/);
+ assert.match(h.statusText,/No rate was substituted/);
 });
 test('malformed numeric input gives action-oriented invalid-code warning rather than a generic hint',async()=>{
  const h=harness('84');h.search.value='8471..30.01';await h.lookupStore(true);
  assert.equal(h.statusState,'warn');assert.match(h.statusText,/code is not valid/);assert.equal(h.requests.length,0);
  h.askEl.value='8471..30.01';h.askSubmit();assert.match(h.moneyMessage,/code is not valid/);
  assert.equal(h.selected,null);assert.equal(h.list.children.length,0);
+});
+
+test('no-match wording qualifies the loaded records in all eight locales and matches the fallback',()=>{
+ const generator=readFileSync(new URL('../scripts/build-atlas-pages.py',import.meta.url),'utf8');
+ const copy=generator.split("    'not_found_market': {")[1].split("    'not_found_stem': {")[0];
+ const expected={"en": "No exact tariff line matches {code} in the loaded records for {country}. No rate was substituted.", "ar": "مفيش بند جمركي مطابق تمامًا للكود {code} في البيانات المحمّلة لـ{country}. لم يتم استبداله بأي معدل رسوم.", "es": "Ninguna partida arancelaria coincide exactamente con {code} en los registros cargados de {country}. No se sustituyó ningún tipo arancelario.", "de": "In den geladenen Datensätzen für {country} stimmt keine Zolltarifposition genau mit {code} überein. Es wurde kein Zollsatz ersatzweise eingesetzt.", "fr": "Aucune ligne tarifaire ne correspond exactement à {code} dans les données chargées pour {country}. Aucun taux de substitution n’a été utilisé.", "ru": "В загруженных данных для {country} нет тарифной позиции, точно соответствующей коду {code}. Другая ставка не подставлялась.", "hi": "{country} के लोड किए गए रिकॉर्ड में {code} से ठीक मेल खाने वाली कोई टैरिफ़ पंक्ति नहीं है। इसके बदले कोई दर नहीं लगाई गई।", "zh-hans": "在已加载的 {country} 记录中，没有与 {code} 完全匹配的税则条目。未使用其他税率替代。"};
+ const rows=[...copy.matchAll(/^ +'([^']+)': '(.*)'[,}]/gm)];
+ assert.equal(rows.length,8);
+ assert.deepEqual(Object.fromEntries(rows.map(m=>[m[1],m[2]])),expected);
+ for(const text of Object.values(expected)){assert.equal((text.match(/\{code\}/g)||[]).length,1);assert.equal((text.match(/\{country\}/g)||[]).length,1);}
+ assert.ok(source.includes("L('not_found_market', '"+expected.en+"'"));
 });

@@ -2367,7 +2367,7 @@
         }
         list.innerHTML = '';
         if (!hits.length) {
-          setStatusHtml(fmt(L('not_found_market', '{country} does not print the code {code}, so no rate is shown. No rate is substituted for it.'),
+          setStatusHtml(fmt(L('not_found_market', 'No exact tariff line matches {code} in the loaded records for {country}. No rate was substituted.'),
             { code: bdi(code), country: esc(storeName(store)) }), 'error');
           return;
         }
