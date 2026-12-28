@@ -692,7 +692,7 @@ async function pickPracticeStl(file){
  var matched=false;
  try{matched=await root.DentaPracticeTransfer.match(file,expected,DentaStl.LIMIT)}catch(e){}
  if(gen!==st.gen||expected!==st.practiceExpected)return;
- if(!matched){removeStl();practiceSay(9);return}
+ if(!matched){removeStl(true);practiceSay(9);return}
  readStl(file);
 }
 
@@ -947,7 +947,12 @@ function refreshFile(){
  // removing or failing to read one has to recompute it, not leave the last verdict.
  if(loOn())loRefresh();
 }
-function removeStl(){
+function clearCaseFilePreview(){
+ var studio=window.crownStudio;
+ if(studio&&typeof studio.clearSelectedFile==='function')studio.clearSelectedFile();
+}
+function removeStl(clearPreview){
+ if(clearPreview)clearCaseFilePreview();
  ++st.gen;st.file=null;st.fileBlob=null;st.pending=false;
  var input=document.getElementById('stl');if(input)input.value='';
  refreshFile();
@@ -999,9 +1004,9 @@ function bind(){var $=function(i){return document.getElementById(i)};
   if(would){st.ask={perm:v,count:would};render();return}
   st.perm=v;st.dropped=0;render()};
  $('role').onchange=function(){st.role=this.value;partial()};$('ind').onchange=function(){st.ind=this.value;partial()};
- $('stl').onchange=function(){if(this.files[0])pickPracticeStl(this.files[0]);else removeStl()};
- $('stl-remove').onclick=function(){removeStl();if(st.practiceExpected)practiceSay(8);$('stl').focus()};
- $('cl').onclick=function(){practiceOp++;practiceStatus='';st.practiceExpected=null;st.practiceImported=false;st.gen++;st.pending=false;st.sel=[];st.file=null;st.fileBlob=null;st.role='clinic';st.ind='crown';
+ $('stl').onchange=function(){if(this.files[0])pickPracticeStl(this.files[0]);else removeStl(true)};
+ $('stl-remove').onclick=function(){removeStl(true);if(st.practiceExpected)practiceSay(8);$('stl').focus()};
+ $('cl').onclick=function(){clearCaseFilePreview();practiceOp++;practiceStatus='';st.practiceExpected=null;st.practiceImported=false;st.gen++;st.pending=false;st.sel=[];st.file=null;st.fileBlob=null;st.role='clinic';st.ind='crown';
   // Clear takes the converter and the dentition back to their starting state too.
   // Leaving them behind made the next case start with the previous case's tooth.
   st.q='';st.sys='fdi';st.perm=true;st.copied=false;st.dropped=0;

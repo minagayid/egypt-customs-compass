@@ -1091,6 +1091,14 @@ function mount(root) {
     status.textContent = t.none;
   }
 
+  // Case-file removal invalidates only a studio result derived from that local file.
+  // A separately selected worked example or published specimen is not a case attachment.
+  function clearSelectedFile() {
+    if (STUDIO.selection.kind !== 'file') return false;
+    clearResult();
+    return true;
+  }
+
   /* A design is a function of a scan, so the controls that change it are only live while a scan
      is in and nothing else is loading. */
   function setControlsEnabled(on) {
@@ -1393,7 +1401,7 @@ function mount(root) {
   // enabled the download before a visitor had chosen anything, and every remount designed it
   // again over the scan they had chosen. The slot keeps its reserved height; the visitor now
   // starts from nothing and the example is a button.
-  STUDIO.instance = { wrap, loadFile: useFile, get renderer() { return renderer; }, root, ro, onResize,
+  STUDIO.instance = { wrap, loadFile: useFile, clearSelectedFile, get renderer() { return renderer; }, root, ro, onResize,
     scene, style, listeners, host: root };
   registerDocListeners();
 }
@@ -1488,7 +1496,7 @@ function boot() {
   // the picker dies with it, which is how the visitor's file stopped reaching the studio. One
   // delegated listener on the document survives every rewrite and feeds the one studio.
   registerDocListeners();
-  window.crownStudio = { mountCrownStudio: (root) => mount(root || document.querySelector('#denta-anatomy')), exampleScan, buildCrown, prepareScan, designFromScan, toSTL, solidTopology, counters: () => ({ renderers: STUDIO.renderers, disposed: STUDIO.disposed, listeners: STUDIO.listeners, mounts: STUDIO.mounts, moves: STUDIO.moves, live: STUDIO.instance ? 1 : 0, reg: { ...STUDIO.reg }, removed: { ...STUDIO.removed }, calls: { ...STUDIO.calls }, disp: { ...STUDIO.disp }, instL: { ...STUDIO.instL }, docL: { ...STUDIO.docL }, selection: { ...STUDIO.selection } }), dispose: disposeStudio };
+  window.crownStudio = { clearSelectedFile: () => STUDIO.instance ? STUDIO.instance.clearSelectedFile() : false, mountCrownStudio: (root) => mount(root || document.querySelector('#denta-anatomy')), exampleScan, buildCrown, prepareScan, designFromScan, toSTL, solidTopology, counters: () => ({ renderers: STUDIO.renderers, disposed: STUDIO.disposed, listeners: STUDIO.listeners, mounts: STUDIO.mounts, moves: STUDIO.moves, live: STUDIO.instance ? 1 : 0, reg: { ...STUDIO.reg }, removed: { ...STUDIO.removed }, calls: { ...STUDIO.calls }, disp: { ...STUDIO.disp }, instL: { ...STUDIO.instL }, docL: { ...STUDIO.docL }, selection: { ...STUDIO.selection } }), dispose: disposeStudio };
 })();
 
 /* ---------------- the crown as a distance field ----------------

@@ -2511,6 +2511,7 @@ var innovatorDisclosureConsent = (function () {
   var messages = [];
   var current = null;      /* the written invention, once there is one */
   var busy = false;
+  var generation = 0; // clearing the conversation invalidates all pending UI replies
   var STORE = 'atlas.innovator.talk.v1';
 
   function save() {
@@ -2526,6 +2527,7 @@ var innovatorDisclosureConsent = (function () {
       (data.messages || []).forEach(function (m) { bubble(m.role === 'user' ? 'user' : 'assistant', m.content); });
       messages = data.messages || [];
       if (data.invention && data.invention.title) { current = data.invention; renderInvention(current); composeBtn.hidden = true; }
+      if (clearBtn && (messages.length || current)) clearBtn.hidden = false;
     } catch (e) { /* a bad store is treated as empty */ }
   }
 
@@ -2645,15 +2647,18 @@ var innovatorDisclosureConsent = (function () {
       say(statusEl, innovatorDisclosureConsent.notice(false), 'warn');
       return;
     }
+    var turn = ++generation;
+    if (clearBtn) clearBtn.hidden = false;
     bubble('user', text);
     messages.push({ role: 'user', content: text });
     input.value = '';
     busy = true; sendBtn.disabled = true;
     say(statusEl, L('tk_thinking', 'Thinking...'), '');
-    if (current) { revise(consentTicket); return; }
+    if (current) { revise(consentTicket, turn); return; }
     var snapshot = tickedItems();
     post('/api/innovator/talk', { mode: 'talk', messages: messages, language: lang, items: snapshot }, consentTicket)
       .then(function (res) {
+        if (turn !== generation) return;
         if (!res.ok) {
           /* Its own line: "so no concepts were written" describes the concept panel,
              not this one. */
@@ -2678,15 +2683,16 @@ var innovatorDisclosureConsent = (function () {
           say(statusEl, '', '');
         }
       })
-      .catch(function () { say(statusEl, L('tk_err', 'It did not answer. Try again.'), 'error'); })
-      .then(function () { busy = false; sendBtn.disabled = false; input.focus(); save(); });
+      .catch(function () { if (turn === generation) say(statusEl, L('tk_err', 'It did not answer. Try again.'), 'error'); })
+      .then(function () { if (turn !== generation) return; busy = false; sendBtn.disabled = false; input.focus(); save(); });
   }
 
   /* One revision turn: the instruction is the last thing the person said, the
      invention is what is on screen, and what comes back replaces it. */
-  function revise(consentTicket) {
+  function revise(consentTicket, turn) {
     post('/api/innovator/talk', { mode: 'revise', messages: messages, invention: current, language: lang }, consentTicket)
       .then(function (res) {
+        if (turn !== generation) return;
         if (!res.ok) {
           say(statusEl, res.data && res.data.error === 'incomplete_invention'
             ? L('tk_incomplete', 'It could not write the whole invention yet. Answer one more question.')
@@ -2703,8 +2709,8 @@ var innovatorDisclosureConsent = (function () {
         if (changed.length) bubble('assistant', (L('tk_changed', 'Changed: ')) + changed.join(' · '));
         save();
       })
-      .catch(function () { say(statusEl, L('tk_err', 'It did not answer. Try again.'), 'error'); })
-      .then(function () { busy = false; sendBtn.disabled = false; input.focus(); });
+      .catch(function () { if (turn === generation) say(statusEl, L('tk_err', 'It did not answer. Try again.'), 'error'); })
+      .then(function () { if (turn !== generation) return; busy = false; sendBtn.disabled = false; input.focus(); });
   }
 
   function renderInvention(inv) {
@@ -2783,11 +2789,13 @@ var innovatorDisclosureConsent = (function () {
       say(statusEl, innovatorDisclosureConsent.notice(false), 'warn');
       return;
     }
+    var turn = ++generation;
     busy = true; composeBtn.disabled = true;
     if (retryBtn) retryBtn.hidden = true;
     say(statusEl, L('tk_thinking', 'Thinking...'), '');
     post('/api/innovator/talk', { mode: 'compose', messages: messages, language: lang }, consentTicket)
       .then(function (res) {
+        if (turn !== generation) return;
         if (!res.ok) { talkFailed(res); return; }
         current = res.data;
         renderInvention(current);
@@ -2795,8 +2803,8 @@ var innovatorDisclosureConsent = (function () {
         say(statusEl, L('tk_written', 'Written. Say what to change and it changes.'), 'ok');
         save();
       })
-      .catch(function () { talkFailed(null); })
-      .then(function () { busy = false; composeBtn.disabled = false; });
+      .catch(function () { if (turn === generation) talkFailed(null); })
+      .then(function () { if (turn !== generation) return; busy = false; composeBtn.disabled = false; });
   }
 
   if (input) input.placeholder = L('tk_ph', input.placeholder);
@@ -2805,6 +2813,9 @@ var innovatorDisclosureConsent = (function () {
   /* Starting again is a control, not a reload: the conversation, the written
      invention and the stored copy all go, and the panel goes back to its start. */
   if (clearBtn) clearBtn.addEventListener('click', function () {
+    generation++;
+    busy = false; sendBtn.disabled = false; composeBtn.disabled = false;
+    input.value = '';
     messages.length = 0;
     current = null;
     if (thread) thread.innerHTML = '';
@@ -2813,8 +2824,8 @@ var innovatorDisclosureConsent = (function () {
     if (retryBtn) retryBtn.hidden = true;
     clearBtn.hidden = true;
     say(statusEl, L('tk_cleared', 'Cleared. Start again in your own words.'), 'ok');
-    try { localStorage.removeItem('atlas.innovator.talk.v1'); } catch (e) {}
-    save();
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    input.focus();
   });
   sendBtn.addEventListener('click', send);
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });

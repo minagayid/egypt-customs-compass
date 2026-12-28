@@ -20,12 +20,33 @@ import { checkDeclaration } from '../../../lib/customs/check.mjs';
 
 const resolveFx = createFxResolver();
 
-const amount = (raw) => {
-  if (raw == null || raw === '') return null;
-  if (typeof raw === 'boolean' || Array.isArray(raw) || typeof raw === 'object') return null;
-  const n = typeof raw === 'number' ? raw : Number(String(raw).trim());
-  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
-};
+// Match the worksheet's explicit decimal reading and half-up cents policy.
+// The comparison requires a stated amount: blank is not an asserted zero.
+// Apply the estimate handler's existing monetary ceiling, not a new tariff rule.
+export function parseDeclaredDuty(raw) {
+  if (typeof raw !== 'number' && typeof raw !== 'string') return null;
+  if (typeof raw === 'number' && !Number.isFinite(raw)) return null;
+  let text = String(raw).trim();
+  if (!text) return null;
+  text = text.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/\u066B/g, '.').replace(/\u066C/g, ',');
+  if (text.includes(',')) {
+    if (!/^[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$/.test(text)) return null;
+    text = text.replace(/,/g, '');
+  } else if (/[ \u00A0\u202F]/.test(text)) {
+    if (!/^[0-9]{1,3}([ \u00A0\u202F][0-9]{3})+(\.[0-9]+)?$/.test(text)) return null;
+    text = text.replace(/[ \u00A0\u202F]/g, '');
+  }
+  if (!/^[0-9]+(\.[0-9]+)?$/.test(text)) return null;
+  const [wholeText, fraction = ''] = text.split('.');
+  const whole = Number(wholeText), maximum = 1000000000;
+  if (!Number.isFinite(whole) || whole > maximum ||
+      (whole === maximum && /[1-9]/.test(fraction))) return null;
+  let cents = whole * 100 + Number((fraction + '00').slice(0, 2));
+  if (fraction.length > 2 && fraction.charAt(2) >= '5') cents += 1;
+  return cents / 100;
+}
 
 export async function onRequestPost({ request, env }) {
   const type = request.headers.get('content-type') || '';
@@ -41,7 +62,7 @@ export async function onRequestPost({ request, env }) {
   }
   /* The declared duty is the whole point of the route: without it there is nothing to check, and
    * answering with a price instead would be the importer's route wearing an inspector's label. */
-  const declaredDuty = amount(body.declared?.duty);
+  const declaredDuty = parseDeclaredDuty(body.declared?.duty);
   if (declaredDuty == null || declaredDuty < 0) {
     return json({
       ok: false,
