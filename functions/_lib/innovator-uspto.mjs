@@ -61,15 +61,34 @@ export function normalizeUspto(payload) {
     /* A granted patent is cited by its patent number, an application by its application number,
        and the row says which one it is holding. */
     const number = granted ? 'US' + granted.replace(/^US/i, '') : 'US' + application.replace(/^US/i, '');
-    const date = isoDate(meta.grantDate) || isoDate(meta.earliestPublicationDate) || isoDate(meta.filingDate);
-    const url = granted
-      ? 'https://patents.google.com/patent/US' + encodeURIComponent(granted.replace(/^US/i, '')) + '/en'
-      : 'https://patents.google.com/patent/US' + encodeURIComponent(application.replace(/^US/i, '')) + '/A1/en';
+    /* Three dates, three meanings, and the row says which one it is showing. The old row took
+       the first that existed and called it "date", so a filing date and a grant date looked
+       the same and a reader comparing them to a cutoff was comparing the wrong thing. */
+    const dates = {
+      filing: isoDate(meta.filingDate),
+      publication: isoDate(meta.earliestPublicationDate),
+      grant: isoDate(meta.grantDate),
+    };
+    const date = dates.grant || dates.publication || dates.filing;
+    const dateBasis = dates.grant ? 'grant' : dates.publication ? 'publication' : dates.filing ? 'filing' : '';
+    /* An application number is not a publication number, and a Google Patents address built
+       from the serial resolves to nothing: the number in the address has to be the publication
+       number the register itself states. When it states none, there is no address to give, and
+       a blank is honest where a fabricated link is not. */
+    const publication = clean(meta.earliestPublicationNumber);
+    const publicationNumber = publication ? 'US' + publication.replace(/^US/i, '') : '';
+    const addressable = granted ? 'US' + granted.replace(/^US/i, '') : publicationNumber;
+    const url = addressable
+      ? 'https://patents.google.com/patent/' + encodeURIComponent(addressable) + '/en'
+      : '';
     rows.push({
       id: 'patent:' + number,
       number,
+      publicationNumber,
       title,
       date,
+      dateBasis,
+      dates,
       applicant: clean(meta.firstApplicantName),
       inventor: clean(meta.firstInventorName),
       type: granted ? 'grant' : 'application',
