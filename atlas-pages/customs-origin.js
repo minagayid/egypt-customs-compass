@@ -49,12 +49,25 @@
     }
   }
 
+  // An origin result belongs to the submitted inputs, never a later edited form.
+  var requestSequence = 0;
+  function invalidateOrigin() {
+    requestSequence += 1;
+    out.hidden = true;
+    go.disabled = false;
+    say('');
+  }
+  form.addEventListener('input', invalidateOrigin);
+  form.addEventListener('change', invalidateOrigin);
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (go.disabled) return;
     var goods = (document.getElementById('og-goods').value || '').trim();
     var origin = (document.getElementById('og-origin').value || '').trim();
+    out.hidden = true;
     if (!goods || !origin) { say(S.err || 'The origin could not be checked.'); return; }
+    var sequence = ++requestSequence;
     go.disabled = true;
     say(S.working || 'Reading the destination\u2019s published line\u2026');
     out.hidden = true;
@@ -69,6 +82,7 @@
       }),
     }).then(function (r) { return r.json().then(function (data) { return data; }); })
       .then(function (data) {
+        if (sequence !== requestSequence) return;
         say('');
         out.hidden = false;
         var verdict = data.verdict || 'cannot_say';
@@ -87,7 +101,7 @@
           return (a.agreement || '') + (a.state ? ': ' + a.state : '') + (a.why ? ' \u2014 ' + a.why : '');
         }, data.coverage_sentence || S.coverage_none || '');
       })
-      .catch(function () { say(S.err || 'The origin could not be checked.'); })
-      .then(function () { go.disabled = false; });
+      .catch(function () { if (sequence === requestSequence) say(S.err || 'The origin could not be checked.'); })
+      .then(function () { if (sequence === requestSequence) go.disabled = false; });
   });
 })();

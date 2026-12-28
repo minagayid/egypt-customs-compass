@@ -206,6 +206,11 @@ const STATE_COPY = {
   hi: ['कोई इनपुट नहीं चुना गया।', 'चुना गया इनपुट पढ़ा जा रहा है।', 'प्रकाशित नमूना 36 चुना गया (बिना क्रॉप, दाँत 35–37)।', 'स्थानीय फ़ाइल चुनी गई।', 'इनपुट चुना गया; कोई स्वीकृत क्राउन डिज़ाइन नहीं।', 'कोई स्वीकृत क्राउन डिज़ाइन नहीं', 'बनाई गई क्राउन ज्यामिति का पूर्वावलोकन', 'क्राउन ज्यामिति के माप', '3D पूर्वावलोकन उपलब्ध नहीं', 'केवल शैक्षिक ज्यामिति; नैदानिक डिज़ाइन या मिलिंग की मंजूरी नहीं।'],
   'zh-hans': ['尚未选择输入。', '正在读取所选输入。', '已选择已发表的标本 36（未裁剪，35–37 号牙）。', '已选择本地文件。', '已选择输入；没有通过检查的牙冠设计。', '没有通过检查的牙冠设计', '生成的牙冠几何预览', '牙冠几何测量', '3D 预览不可用', '仅供教学的几何模型；不是临床设计或铣削许可。']
 };
+const CLEAR_STUDIO = {
+  en: 'Clear studio preview', ar: 'مسح معاينة التصميم', fr: 'Effacer l’aperçu du studio', de: 'Studio-Vorschau leeren',
+  es: 'Borrar vista previa del estudio', ru: 'Очистить предпросмотр в студии', hi: 'स्टूडियो का पूर्वावलोकन साफ़ करें',
+  'zh-hans': '清除设计预览'
+};
 function selectionCopy(kind, state, hasRenderer) {
   const l = lang(), c = STATE_COPY[l] || STATE_COPY[l.split('-')[0]] || STATE_COPY.en;
   const note = state === 'idle' ? c[0] : kind === 'example' ? tx('example_note') : kind === 'licensed' ? c[2] : c[3];
@@ -887,6 +892,7 @@ function mount(root) {
       <label class="btn small">${t.open}<input type="file" accept=".stl,.obj" hidden></label>
       <button class="btn ghost small" type="button" data-example>${t.example}</button>
       <button class="btn ghost small" type="button" data-licensed>${tx('licensed')}</button>
+      <button class="btn ghost small" type="button" data-clear-studio disabled>${CLEAR_STUDIO[lang()] || CLEAR_STUDIO.en}</button>
       <button class="btn ghost small" type="button" data-scan-toggle aria-pressed="true">${t.scan}</button>
     </div>
     <p class="cs-fine" data-example-note>${selectionCopy(null, 'idle', true).note}</p>
@@ -926,6 +932,7 @@ function mount(root) {
   const status = wrap.querySelector('.cs-status');
   const out = wrap.querySelector('.cs-out');
   const dl = wrap.querySelector('[data-download]');
+  const clearStudio = wrap.querySelector('[data-clear-studio]');
   const gapEl = wrap.querySelector('[data-gap]'), thickEl = wrap.querySelector('[data-thick]'), tiltEl = wrap.querySelector('[data-tilt]'), kindEl = wrap.querySelector('[data-kind]');
   const gapV = wrap.querySelector('[data-gapv]'), thickV = wrap.querySelector('[data-thickv]'), tiltV = wrap.querySelector('[data-tiltv]');
 
@@ -1061,6 +1068,7 @@ function mount(root) {
     STUDIO.selection.kind = kind || 'file';
     STUDIO.selection.designed = 0;
     STUDIO.selection.pending = true;
+    clearStudio.disabled = false;
     document.documentElement.removeAttribute('data-atlas-busy');
     resetScanState();
     status.textContent = t.loading;
@@ -1070,11 +1078,17 @@ function mount(root) {
 
   function clearResult() {
     LOADS.cancel();
+    STUDIO.selection.token = LOADS.n;
+    STUDIO.selection.kind = null;
     STUDIO.selection.pending = false;
     STUDIO.selection.designed = 0;
+    clearStudio.disabled = true;
+    const privatePicker = wrap.querySelector('input[type=file]');
+    if (privatePicker) privatePicker.value = '';
     document.documentElement.removeAttribute('data-atlas-busy');
     resetScanState();
     setSelectionCopy('idle');
+    status.textContent = t.none;
   }
 
   /* A design is a function of a scan, so the controls that change it are only live while a scan
@@ -1230,6 +1244,10 @@ function mount(root) {
     design();
   }
 
+  on(clearStudio, 'click', () => {
+    clearResult();
+    wrap.querySelector('[data-example]').focus();
+  });
   on(wrap.querySelector('[data-example]'), 'click', () => {
     const token = beginSelection('example');
     loadScan(exampleScan(), 'example', token);

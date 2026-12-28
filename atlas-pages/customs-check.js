@@ -60,6 +60,17 @@
     status.hidden = !message;
   }
 
+  // A verdict belongs to the inputs submitted, never a later edited declaration.
+  var requestSequence = 0;
+  function invalidateComparison() {
+    requestSequence += 1;
+    out.hidden = true;
+    go.disabled = false;
+    say('');
+  }
+  form.addEventListener('input', invalidateComparison);
+  form.addEventListener('change', invalidateComparison);
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (go.disabled) return;
@@ -75,7 +86,9 @@
       },
       declared: { duty: document.getElementById('ck-duty').value },
     };
+    out.hidden = true;
     if (!body.input) { say(S.err || 'The check could not be made.'); return; }
+    var sequence = ++requestSequence;
     go.disabled = true;
     say(S.working || 'Reading the published line…');
     out.hidden = true;
@@ -86,6 +99,7 @@
       body: JSON.stringify(body),
     }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
       .then(function (answer) {
+        if (sequence !== requestSequence) return;
         var data = answer.data || {};
         var check = data.check || {};
         var verdict = data.verdict || 'cannot_check';
@@ -122,7 +136,7 @@
           }
         }
       })
-      .catch(function () { say(S.err || 'The check could not be made.'); })
-      .then(function () { go.disabled = false; });
+      .catch(function () { if (sequence === requestSequence) say(S.err || 'The check could not be made.'); })
+      .then(function () { if (sequence === requestSequence) go.disabled = false; });
   });
 })();

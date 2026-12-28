@@ -69,7 +69,7 @@ function setTitle(title){
 // The result box holds a pre for a model reading and two pre blocks, one per direction, for the
 // fixed-screen answer: Arabic punctuation sits at the wrong end of a line when it is run through a
 // left-to-right paragraph.
-function showBlocks(blocks){result.replaceChildren(...blocks.map(b=>{const pre=document.createElement('pre');pre.textContent=b.text;if(b.lang){pre.lang=b.lang;pre.dir=b.lang==='ar'?'rtl':'ltr';}return pre;}));}
+function showBlocks(blocks){result.replaceChildren(...blocks.map(b=>{const pre=document.createElement('pre');pre.textContent=b.text;pre.lang=b.lang||'';if(b.lang){pre.dir=b.lang==='ar'?'rtl':'ltr';}return pre;}));}
 let fixtures=[];
 // One generation counter for the page. A request carries the generation it started in, the fixture
 // it was started for and the language it asked in, and a result is painted only while its generation
@@ -84,7 +84,31 @@ function clearAnswer(){
   setTitle(TITLE_MODEL);
   status.textContent='';
 }
-function show(){const f=fixtures.find(x=>x.id===select.value);input.textContent=JSON.stringify(f??{},null,2);
+// The server's fixed fixtures have reviewed language identities. JSON keys are
+// English, while two fixtures contain an Arabic story. Future unknown fixtures
+// must not inherit the viewer's language or be guessed from arbitrary text.
+const FIXTURE_LANGUAGE = {
+  cough:['en','FICTIONAL: mild dry cough for three days, no breathing difficulty'],
+  throat:['en','FICTIONAL: sore throat and fever for two days'],
+  'throat-en':['en','FICTIONAL: my throat hurts and I have had a fever for two days'],
+  'vague-en':['en',"FICTIONAL: I don't feel well"],
+  'throat-ar':['ar','حالة خيالية: زوري بيوجعني وسخونية بقالي يومين'],
+  'vague-ar':['ar','حالة خيالية: مش حاسس بنفسي كويس']
+};
+function showFixture(f) {
+  const text=JSON.stringify(f??{},null,2);
+  const reviewed=f && Object.hasOwn(FIXTURE_LANGUAGE,f.id) ? FIXTURE_LANGUAGE[f.id] : null;
+  const known=reviewed && f.intake?.story===reviewed[1] ? reviewed[0] : '';
+  input.lang=known?'en':'';
+  input.textContent=text;
+  if(known==='ar' && typeof f.intake?.story==='string'){
+    const quoted=JSON.stringify(f.intake.story), at=text.indexOf(quoted);
+    if(at<0){input.lang='';return;}
+    const story=document.createElement('span');story.lang='ar';story.dir='rtl';story.textContent=quoted;
+    input.replaceChildren(document.createTextNode(text.slice(0,at)),story,document.createTextNode(text.slice(at+quoted.length)));
+  }
+}
+function show(){const f=fixtures.find(x=>x.id===select.value);showFixture(f);
   // The selection changed: any answer on screen belongs to a fixture that is no longer selected, and
   // any request still in the air is now a request for the wrong fixture.
   gen++;clearAnswer();if(fixtures.length)button.disabled=false;}

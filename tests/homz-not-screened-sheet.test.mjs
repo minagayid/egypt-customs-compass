@@ -31,9 +31,9 @@ const record = () => ({
   ],
 });
 
-const NOT_SCREENED = 'Not screened: this check reads English and Arabic only';
+const NOT_SCREENED = 'Not screened: language not verified for this limited English/Arabic pattern check';
 const NO_PATTERN = 'No warning pattern matched';
-const NOT_CHECKED = 'Not checked: these words are not in a language this check reads';
+const NOT_CHECKED = 'Not checked: the language or meaning could not be verified';
 
 test('the handover sheet does not state a screening level for a case the check could not read', () => {
   const html = handoverCard(record(), { screened: false });
@@ -75,4 +75,7 @@ test('the triage card and the sheet cannot disagree about whether it was checked
   assert.ok(html.includes(NOT_SCREENED), 'the card lost the not-screened state');
   assert.ok(!html.includes(NO_PATTERN), 'something on the page still says no pattern matched');
   assert.ok(html.includes(NOT_CHECKED), 'the patterns row lost its not-checked wording');
+  assert.ok(html.includes('data-not-screened="1"'), 'the unread state marker was lost');
+  assert.ok(!html.includes('routine · 0 patterns'), 'the unread case repeats a routine result');
+  assert.match(html, /not reassurance or a clinical assessment: qualified human review is required/i);
 });

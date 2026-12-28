@@ -2166,11 +2166,7 @@ var innovatorDisclosureConsent = (function () {
         el.state.setAttribute('data-state', 'ok');
       }
       if (el.again) el.again.hidden = true;
-      /* The line above the figure says "illustrative schematic", and it describes
-         the drawing that the picture has just replaced. Left there, it labels a
-         photograph as a schematic. */
-      var before = item.fig.previousElementSibling;
-      if (before && before.className === 'cc-note') before.hidden = true;
+      /* The SVG remains visible above this illustration. Keep its own caption. */
       item.fig.setAttribute('data-ready', '1');
     }
     function fail(item, note) {
@@ -2187,9 +2183,23 @@ var innovatorDisclosureConsent = (function () {
        one by one rather than five broken figures. */
     /* A picture that was already drawn is kept for this tab, so a reload or a
        re-render does not spend another call on a service that allows few. */
-    function cacheKey(c) { return 'cc-img:' + [c.title].concat(c.parts || []).join('|').slice(0, 200); }
-    function cacheGet(c) { try { return sessionStorage.getItem(cacheKey(c)) || ''; } catch (e) { return ''; } }
-    function cachePut(c, src) { try { sessionStorage.setItem(cacheKey(c), src); } catch (e) { /* full or blocked: the picture still shows */ } }
+    function cacheKey(c) {
+      // Hash the full image input tuple, not a truncated title/parts or raw text storage key.
+      var key = JSON.stringify([c.title || '', c.parts || [], c.use || '']);
+      var a = 2166136261, b = 5381;
+      for (var i = 0; i < key.length; i += 1) {
+        var ch = key.charCodeAt(i); a = Math.imul(a ^ ch, 16777619); b = (Math.imul(b, 33) + ch) >>> 0;
+      }
+      return 'cc-img:v2:' + (a >>> 0).toString(36) + ':' + b.toString(36) + ':' + key.length;
+    }
+    function usableImage(src, kind) { return typeof src === 'string' && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(src) && Boolean(routeLabel(kind)); }
+    function cacheGet(c) {
+      try { var kept = JSON.parse(sessionStorage.getItem(cacheKey(c)) || 'null'); return kept && usableImage(kept.src, kept.kind) ? kept : null; } catch (e) { return null; }
+    }
+    function cachePut(c, src, kind) {
+      if (!usableImage(src, kind)) return;
+      try { sessionStorage.setItem(cacheKey(c), JSON.stringify({ src: src, kind: kind })); } catch (e) { /* full or blocked: the picture still shows */ }
+    }
 
     var stopped = false;
     function draw(item, then) {
@@ -2205,8 +2215,13 @@ var innovatorDisclosureConsent = (function () {
         .then(function (res) {
           var data = res.body || {};
           if (!innovatorDisclosureConsent.valid(ticket)) { fail(item, innovatorDisclosureConsent.notice(true)); then({ ok: false, busy: false }); return; }
-          if (data.dataUrl) { if (ccImageAt) { ccImageAt = null; paintImageCapacity(); } show(item, data.dataUrl, routeLabel(data.kind)); cachePut(item.c, data.dataUrl); then({ ok: true }); return; }
+          if (data.dataUrl) {
+            if (!res.ok || !usableImage(data.dataUrl, data.kind)) { fail(item, reason.placeholder); then({ ok: false, busy: false }); return; }
+            if (ccImageAt) { ccImageAt = null; paintImageCapacity(); }
+            show(item, data.dataUrl, routeLabel(data.kind)); cachePut(item.c, data.dataUrl, data.kind); then({ ok: true }); return;
+          }
           if (data.url) {
+            if (!res.ok || !routeLabel(data.kind)) { fail(item, reason.placeholder); then({ ok: false, busy: false }); return; }
             /* The service can answer 200 with a picture, 402 with a limit notice,
                or a card drawn as an image. All three are checked: the answer must
                be an image, at the size the page asked for, or it is not a picture
@@ -2225,7 +2240,8 @@ var innovatorDisclosureConsent = (function () {
                   if (probe.naturalWidth !== 768 || probe.naturalHeight !== 512) {
                     URL.revokeObjectURL(obj); fail(item, reason.placeholder); then({ ok: false, busy: false }); return;
                   }
-                  show(item, obj, routeLabel(data.kind || 'pollinations')); then({ ok: true });
+                  if (!innovatorDisclosureConsent.valid(ticket)) { URL.revokeObjectURL(obj); fail(item, innovatorDisclosureConsent.notice(true)); then({ ok: false, busy: false }); return; }
+                  show(item, obj, routeLabel(data.kind)); then({ ok: true });
                 };
                 probe.onerror = function () { URL.revokeObjectURL(obj); fail(item, reason.unavailable); then({ ok: false, busy: false }); };
                 probe.src = obj;
@@ -2296,7 +2312,7 @@ var innovatorDisclosureConsent = (function () {
     items.forEach(function (item) {
       var el = parts(item);
       var kept = cacheGet(item.c);
-      if (/^data:image\/(?:jpeg|png|webp);base64,/i.test(kept)) { show(item, kept, ''); drop(item); }
+      if (kept) { show(item, kept.src, routeLabel(kept.kind)); drop(item); }
       if (el.again) el.again.addEventListener('click', function () {
         if (item.done || item.waiting) return;
         var retryTicket = innovatorDisclosureConsent.capture();

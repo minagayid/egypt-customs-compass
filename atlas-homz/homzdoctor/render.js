@@ -1252,11 +1252,19 @@ export function handoverCard(record, options = {}) {
      Arabic only" tells them only what the check cannot do. Same sentence as the activity row,
      and the older one when the record does not say which languages. */
   const unread = canRead ? '' : notScreenedReason(triage, lang);
-  return `<section class="hd-card hd-handover" data-handover="1">
+  // The public non-English/non-Arabic landing renders this English-only sheet.
+  // Mark the language of the labels without assuming the person's own story.
+  const pageLang=(document.documentElement.lang || 'en').toLowerCase();
+  const fallback=lang==='en' && !pageLang.startsWith('en');
+  const languageAttrs=fallback?' lang="en" dir="ltr"':'';
+  const storyText=intake.story && fallback
+    ? `<span lang="" dir="auto">${esc(intake.story)}</span>`
+    : esc(intake.story || t('notGiven'));
+  return `<section class="hd-card hd-handover" data-handover="1"${languageAttrs}>
   <div class="hd-card-head"><h2>${esc(t('handoverTitle'))}</h2><span class="tag">${esc(t('handoverTag'))}</span></div>
   <p class="sub">${esc(t('handoverNote'))}</p>
   <dl class="kv hd-kv">${rows([
-    [t('lStory'), esc(intake.story || t('notGiven'))],
+    [t('lStory'), storyText],
     [t('lAge'), intake.age ? esc(t('age.' + intake.age)) : esc(t('notGiven'))],
     [t('lDuration'), intake.duration ? esc(t('dur.' + intake.duration)) : ''],
     [t('lSeverity'), severityValue(intake.severity) === null ? '' : ltr(`${severityValue(intake.severity)} / 10`)],
