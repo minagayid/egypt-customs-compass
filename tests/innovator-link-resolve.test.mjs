@@ -95,9 +95,12 @@ test('a page with no identifier falls back to its title, and a page with neither
   assert.equal(nothing.reason, 'no_identifier');
 });
 
-test('a redirect, a non-html answer and a failure each say which one it was', async () => {
+test('a redirect that never lands, a non-html answer and a failure each say which one it was', async () => {
+  /* This fixture answers 302 to every request, so following it is a loop. The old code refused
+     every redirect outright, which was safe and useless - doi.org redirects to the publisher on
+     almost every DOI. Redirects are followed now, each hop checked, and a loop is named. */
   const redirect = await resolveLink('https://example.org/x', { fetcher: fetcherReturning({ status: 302, ok: false, headers: { get: () => 'text/html' }, arrayBuffer: async () => new ArrayBuffer(0) }) });
-  assert.equal(redirect.reason, 'redirect');
+  assert.equal(redirect.reason, 'too_many_redirects');
 
   const pdf = await resolveLink('https://example.org/x.pdf', { fetcher: fetcherReturning(htmlResponse('x', { type: 'application/pdf' })) });
   assert.equal(pdf.reason, 'not_html');
