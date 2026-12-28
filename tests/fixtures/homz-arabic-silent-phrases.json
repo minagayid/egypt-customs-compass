@@ -1,0 +1,130 @@
+{
+ "measured_at": "2026-12-28",
+ "total": 1049,
+ "silent": [
+  {
+   "rule": "dental-airway",
+   "phrase": "بقي مش بيفتح"
+  },
+  {
+   "rule": "dental-airway",
+   "phrase": "مش بيفتح بقي"
+  },
+  {
+   "rule": "dental-airway",
+   "phrase": "الفك مش بيفتح"
+  },
+  {
+   "rule": "dental-swelling-with-trismus",
+   "phrase": "بقي مش بيفتح"
+  },
+  {
+   "rule": "dental-swelling-with-trismus",
+   "phrase": "الفك مش بيفتح"
+  },
+  {
+   "rule": "dental-bleeding",
+   "phrase": "مش عارف أوقف"
+  },
+  {
+   "rule": "dental-bleeding",
+   "phrase": "مش عارف أوقفه"
+  },
+  {
+   "rule": "dental-bleeding",
+   "phrase": "النزيف مش واقف"
+  },
+  {
+   "rule": "dental-bleeding",
+   "phrase": "مش واقف"
+  },
+  {
+   "rule": "dental-bleeding-continuing-signs",
+   "phrase": "مش عارف أوقفه"
+  },
+  {
+   "rule": "dental-bleeding-continuing-signs",
+   "phrase": "مش عارف اوقف"
+  },
+  {
+   "rule": "dental-bleeding-continuing",
+   "phrase": "مش عارف أوقفه"
+  },
+  {
+   "rule": "dental-bleeding-continuing",
+   "phrase": "مش عارف اوقف"
+  },
+  {
+   "rule": "stroke-signs",
+   "phrase": "كلامها مش واضح"
+  },
+  {
+   "rule": "stroke-signs",
+   "phrase": "كلامه مش واضح"
+  },
+  {
+   "rule": "testicular-pain-sudden",
+   "phrase": "من غير مقدمات"
+  },
+  {
+   "rule": "head-injury",
+   "phrase": "مش شايف كويس"
+  },
+  {
+   "rule": "head-injury-risk",
+   "phrase": "مش فاكر"
+  },
+  {
+   "rule": "severe-breathlessness-speech",
+   "phrase": "مش قادر أطلع كلام"
+  },
+  {
+   "rule": "asthma-not-responding",
+   "phrase": "مش بيفيدني"
+  },
+  {
+   "rule": "asthma-not-responding",
+   "phrase": "مش بيفيد"
+  },
+  {
+   "rule": "asthma-not-responding",
+   "phrase": "مش نافع"
+  },
+  {
+   "rule": "asthma-not-responding",
+   "phrase": "مش جايب نتيجة"
+  },
+  {
+   "rule": "sepsis-signs",
+   "phrase": "مش مركز"
+  },
+  {
+   "rule": "sepsis-signs",
+   "phrase": "مش واعي"
+  },
+  {
+   "rule": "drowsy-few-words",
+   "phrase": "مش صاحي"
+  },
+  {
+   "rule": "limp-unresponsive-with-fever",
+   "phrase": "مش بيرد"
+  },
+  {
+   "rule": "limp-unresponsive-with-fever",
+   "phrase": "مش بيفيق"
+  },
+  {
+   "rule": "limp-unresponsive-with-fever",
+   "phrase": "مش صاحي"
+  },
+  {
+   "rule": "angina-not-relieved-by-rest",
+   "phrase": "مش بيرتاح"
+  },
+  {
+   "rule": "angina-not-relieved-by-rest",
+   "phrase": "مش بيروح بالراحة"
+  }
+ ]
+}
