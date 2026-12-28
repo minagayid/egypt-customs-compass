@@ -48,43 +48,35 @@ test('a deployment that says nothing about its mode is a demonstration', () => {
   assert.equal(homzMode({ HOMZ_MODE: 'clinic' }), 'clinic');
 });
 
-test('a submission is answered and nothing is written', async () => {
+test('public fictional submission is refused and nothing is read or written', async () => {
   const { env, writes, ops } = countingEnv();
   const response = await createCase({ request: post({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake, medicines: 'defer' }), env, waitUntil: () => {} });
   const data = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(data.demo, true);
-  assert.equal(data.persisted, false);
-  assert.equal(data.id, undefined, 'a demo response must not hand out a case id');
-  assert.equal(data.token, undefined, 'a demo response must not hand out a token');
-  assert.match(String(data.notice), /nothing was stored/i);
-  assert.equal(data.case.triage.level, 'routine');
-  assert.ok(data.case.story_read && data.case.story_read.duration, 'the sentence was still read');
-  assert.deepEqual(writes(), [], 'a write happened on a demonstration deployment');
-  assert.ok(ops.length <= 1, 'the route touched storage at all: ' + JSON.stringify(ops));
+  assert.equal(response.status, 403); assert.equal(data.error, 'demo_read_only');
+  assert.equal(data.id, undefined); assert.equal(data.token, undefined); assert.equal(data.case, undefined);
+  assert.match(String(data.message), /No case was assessed or saved/);
+  assert.deepEqual(writes(), []); assert.deepEqual(ops, []);
 });
 
-test('an urgent sentence is still screened and still stored nowhere', async () => {
-  const { env, writes } = countingEnv();
+test('a fictional urgent sentence is not assessed or stored by public intake', async () => {
+  const { env, writes, ops } = countingEnv();
   const response = await createCase({
     request: post({ intake: { ...intake, story: 'وجع في صدري وضيق نفس وعرق بارد من امبارح' }, medicines: 'defer' }),
     env, waitUntil: () => {},
   });
   const data = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(data.case.triage.level, 'emergency', 'the warning line must still appear in a demonstration');
-  assert.deepEqual(writes(), []);
+  assert.equal(response.status, 403); assert.equal(data.error, 'demo_read_only'); assert.equal(data.case, undefined);
+  assert.deepEqual(writes(), []); assert.deepEqual(ops, []);
 });
 
-test('a photograph is refused by name, not dropped in silence', async () => {
-  const { env, writes } = countingEnv();
+test('a fictional photograph is refused before public intake reads it', async () => {
+  const { env, writes, ops } = countingEnv();
   const png = { data: 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47]).toString('base64'), name: 'fictional.png', mime: 'image/png' };
   const response = await createCase({ request: post({ intake, images: [png], medicines: 'defer' }), env, waitUntil: () => {} });
   const data = await response.json();
-  assert.equal(response.status, 400);
-  assert.equal(data.error, 'attachments_refused');
-  assert.match(String(data.message), /nothing was stored/i);
-  assert.deepEqual(writes(), []);
+  assert.equal(response.status, 403); assert.equal(data.error, 'demo_read_only'); assert.equal(data.case, undefined);
+  assert.match(String(data.message), /No case was assessed or saved/);
+  assert.deepEqual(writes(), []); assert.deepEqual(ops, []);
 });
 
 test('a stale page that posts an update is refused, not served', async () => {
@@ -120,11 +112,10 @@ test('the clinic deployment stores, exactly once, so the gate is a switch and no
 });
 
 
-test('the fictional case does not present a clinical assessment action or model claim', async () => {
-  const { env } = countingEnv();
-  const response = await createCase({ request: post({ consent: { acknowledged: true, wording: 'store-note-120d', lang: 'en' }, intake, medicines: 'defer' }), env, waitUntil: () => {} });
-  const { case: record } = await response.json();
-  assert.equal(record.status, 'demo');
+test('the fixed local fictional case does not present a clinical assessment action or model claim', async () => {
+  // Preserve the renderer gate using its fixed internal research fixture, not the disabled public intake.
+  const { demoClinicCaseView } = await import('../functions/api/homz/clinic/demo-queue.mjs');
+  const record = { ...demoClinicCaseView(), id: null, status: 'demo' };
   const demo = renderCase(record, { aiConfigured: true });
   assert.doesNotMatch(demo, /data-act="assess"|drafted by a model/i);
   assert.match(renderCase({ ...record, id: 'fixture', status: 'waiting' }, { aiConfigured: true }), /data-act="assess"/);

@@ -53,6 +53,8 @@ export function consentRecord(body, now) {
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {
+  // Public free-text assessment is suspended: do not read a story, images, or labs.
+  if (isDemo(env)) return fail(403, 'demo_read_only', 'Public free-text intake and assessment are unavailable. No case was assessed or saved. Use fixed fictional research examples only.');
   if (!sameOrigin(request)) return fail(403, 'bad_origin', 'Cross-origin submissions are not accepted.');
   // A reviewer reviews. Filing a case under a reviewer account would put the person who
   // accepts an output on both sides of it.

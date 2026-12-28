@@ -84,14 +84,13 @@ test('a saved draft is enough for the panel to exist, with no case at all', () =
   assert.equal(casesPanelState({ count: 1, open: true, hasDraft: true }).listVisible, true);
 });
 
-test('the first paint contains no patient words', async () => {
+test('the first paint contains no patient words or draft activation', async () => {
   const { readFile } = await import('node:fs/promises');
-  const html = await readFile(new URL('../atlas-homz/homzdoctor/app/index.html', import.meta.url), 'utf8');
-  const wrap = html.slice(html.indexOf('id="hd-cases-wrap"'));
-  const body = wrap.slice(0, wrap.indexOf('</section>'));
-  assert.match(body, /id="hd-cases-body" hidden/, 'the list body is not hidden in the served markup');
-  assert.match(body, /id="hd-cases-summary"/);
-  assert.doesNotMatch(body, /hd-case-row/, 'a case row is in the static markup');
+  for (const prefix of ['', 'ar/']) {
+    const html = await readFile(new URL('../atlas-homz/' + prefix + 'homzdoctor/app/index.html', import.meta.url), 'utf8');
+    assert.match(html, /data-homz-nonassessment="1"/);
+    assert.doesNotMatch(html, /hd-cases-body|hd-case-row|hd-draft|hd-story|homzdoctor\/app\.js/);
+  }
 });
 
 test('clearing this device removes the list, the reopened case and the draft', () => {

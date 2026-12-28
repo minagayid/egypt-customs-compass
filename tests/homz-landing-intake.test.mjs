@@ -35,15 +35,12 @@ print(json.dumps({lang: m.project_page(lang, proj) for lang in ('en', 'ar')}))
   return JSON.parse(execFileSync('python3', ['-c', script], { cwd: root, encoding: 'utf8' }));
 })();
 
-test('the landing page has a field, a button and somewhere for the answer, in both languages', () => {
+test('the public landing has no symptom intake or output in either language', () => {
   for (const lang of ['en', 'ar']) {
-    const page = PAGES[lang];
-    assert.match(page, /<textarea id="hd-one"/, lang + ': no input on the landing page');
-    assert.match(page, /id="hd-one-go"/, lang + ': no button to prepare the case');
-    assert.match(page, /id="hd-one-out"/, lang + ': nowhere for the output to land');
-    assert.match(page, /id="hd-one-age"/, lang + ': the age band control is missing');
-    assert.match(page, /id="hd-one-dur"/, lang + ': the duration control is missing');
-    assert.match(page, /id="hd-one-sev"/, lang + ': the severity control is missing');
+    const page = PAGES[lang]; assert.match(page, /data-standing-help="1"/);
+    assert.match(page, /data-homz-nonassessment="1"/);
+    assert.doesNotMatch(page, /id="hd-one(?:-go|-out|-age|-dur|-sev)?"/);
+    assert.doesNotMatch(page, /src="\/site\/homzdoctor.js/);
   }
 });
 
@@ -58,16 +55,14 @@ test('the landing page renders the case it gets back', () => {
   assert.ok(!/medicine|dose/i.test(code), 'the landing must not write a medicine or a dose');
 });
 
-test('the form and its button are labelled in both languages', () => {
-  const textarea = (page) => (page.match(/<textarea id="hd-one"[^>]*placeholder="([^"]*)"/) || [])[1] || '';
-  const button = (page) => (page.match(/id="hd-one-go"[^>]*>\s*([^<]+)</) || [])[1] || '';
+test('standing help and research link are labelled in both languages', () => {
+  const help = page => (page.match(/data-standing-help="1">([^<]+)</) || [])[1] || '';
+  const research = page => (page.match(/href="(?:\/ar)?\/homzdoctor\/model-lab\/">([^<]+)</) || [])[1] || '';
   for (const lang of ['en', 'ar']) {
-    assert.ok(textarea(PAGES[lang]).trim().length > 2, lang + ': the field has no prompt');
-    assert.ok(button(PAGES[lang]).trim().length > 2, lang + ': the button has no label');
+    assert.ok(help(PAGES[lang]).trim().length > 2); assert.ok(research(PAGES[lang]).trim().length > 2);
   }
-  assert.notEqual(textarea(PAGES.en), textarea(PAGES.ar), 'the Arabic field is the English prompt');
-  assert.match(textarea(PAGES.ar), /[\u0600-\u06ff]/, 'the Arabic field carries no Arabic');
-  assert.match(button(PAGES.ar), /[\u0600-\u06ff]/, 'the Arabic button carries no Arabic');
+  assert.notEqual(help(PAGES.en), help(PAGES.ar)); assert.match(help(PAGES.ar), /[؀-ۿ]/);
+  assert.match(research(PAGES.ar), /[؀-ۿ]/);
 });
 
 test('a sentence alone is enough to build a demonstration case', () => {

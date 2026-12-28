@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>HomzDoctor · case builder demo</title>
-<meta name="description" content="Try the case builder with fictional information only. The public demo does not send cases for clinician review.">
+<title>HomzDoctor · Public symptom assessment is unavailable</title>
+<meta name="description" content="No symptoms, laboratory values or patient information are accepted here. Nothing is assessed, and no diagnosis, prescription or reassurance is provided. For personal medical concerns, contact a qualified healthcare professional.">
 <link rel="canonical" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
 <link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
 <link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
@@ -30,174 +30,14 @@
   </div>
 </div></header>
 <main id="main" tabindex="-1">
-<div class="wrap narrow">
-<div id="hd-flag" role="alert"></div>
-<section class="page-head" id="hd-head">
-  <p class="eyebrow">HomzDoctor · case intake</p>
-  <h1>Try the case builder with a fictional example</h1>
-  <p class="lede">The public demo organizes an example into symptoms, warning signs, and missing information. It does not send the case to a clinician for review.</p>
-  <p class="hd-boundary" id="hd-demo-notice"><strong>Use fictional information only. Do not enter names, contact details, real medical histories, or patient images.</strong></p>
-  <p class="sub">This demonstration is for decision support, not diagnosis or treatment. It is not a certified medical device. If this is an emergency, contact emergency services.</p>
-</section>
-
-<div id="hd-form-view" hidden>
-  <form id="hd-form" novalidate>
-    <section class="hd-card">
-      <div class="hd-card-head"><h2>1 · What is happening</h2></div>
-      <div class="field">
-        <label for="hd-story">Say it in your own words</label>
-        <textarea id="hd-story" aria-describedby="hd-demo-notice" rows="5" maxlength="4000" autocomplete="off" placeholder="Example: My knee has hurt on stairs for two weeks. I’m 45, and the pain is 4 out of 10."></textarea>
-        <p class="sub" id="hd-marker-note">Writing a marker like "training example:" in front of a sentence does not change the assessment: the words after it are still read as words.</p>
-        <p class="sub">Arabic, English, or a mix of both. Write it the way you would say it out loud. The form may recognize some details. Check the age band, duration and severity in the box below - it opens by itself if anything is missing - and add anything the form missed.</p>
-      </div>
-              <p class="sub" id="hd-story-note" hidden></p>
-      <div id="hd-read" class="hd-read" hidden></div>
-      <p class="sub" style="margin-top:8px"><button class="btn ghost small" id="hd-example" type="button">Show an example</button></p>
-      <div class="field" style="margin-top:14px"><label for="hd-appt">Your appointment date</label><input id="hd-appt" type="date" autocomplete="off"></div>
-      <label class="hd-check" for="hd-no-appt"><input id="hd-no-appt" type="checkbox"> <span>I do not have one yet</span></label>
-      <p class="sub" style="margin-top:8px">An example date shows how long the wait would be. It does not affect the result.</p>
-    </section>
-
-    <details class="hd-card hd-more" id="hd-more">
-      <summary>Check what was read, or add it yourself</summary>
-      <p class="sub" style="margin-top:10px">Check any suggested details and fill in missing fields before preparing the case.</p>
-      <div class="field" style="margin-top:14px">
-        <label id="hd-age-label">Age band</label>
-        <div class="chips" id="hd-age" data-chips="single" role="group" aria-labelledby="hd-age-label">
-          <button type="button" data-v="0-1" aria-pressed="false">0–1</button>
-          <button type="button" data-v="2-11" aria-pressed="false">2–11</button>
-          <button type="button" data-v="12-17" aria-pressed="false">12–17</button>
-          <button type="button" data-v="18-64" aria-pressed="false">18–64</button>
-          <button type="button" data-v="65+" aria-pressed="false">65 and over</button>
-        </div>
-      </div>
-      <div class="row tight" style="margin-top:14px">
-        <div class="field"><label for="hd-dur">Going on for</label>
-          <select id="hd-dur">
-            <option value="">Choose one</option>
-            <option value="d1">Under 24 hours</option>
-            <option value="d2">1–7 days</option>
-            <option value="d3">1–4 weeks</option>
-            <option value="d4">Longer than a month</option>
-          </select></div>
-        <div class="field"><label for="hd-sev">How bad, 0 to 10 <span class="hint" id="hd-sev-val">0</span></label>
-          <div class="slider" style="margin-top:0"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="How bad, 0 to 10"></div></div>
-      </div>
-      <div class="row two" style="margin-top:14px">
-        <div class="field"><label id="hd-sex-label">Sex</label>
-          <div class="chips" id="hd-sex" data-chips="single" role="group" aria-labelledby="hd-sex-label">
-            <button type="button" data-v="f" aria-pressed="false">Female</button>
-            <button type="button" data-v="m" aria-pressed="false">Male</button>
-            <button type="button" data-v="n" aria-pressed="false">Rather not say</button>
-          </div></div>
-        <div class="field"><label id="hd-onset-label">How it started</label>
-          <div class="chips" id="hd-onset" data-chips="single" role="group" aria-labelledby="hd-onset-label">
-            <button type="button" data-v="sudden" aria-pressed="false">Suddenly</button>
-            <button type="button" data-v="gradual" aria-pressed="false">Gradually</button>
-          </div></div>
-      </div>
-      <div class="row two" style="margin-top:14px">
-        <div class="field"><label for="hd-worse">Worse with</label><input id="hd-worse" type="text" autocomplete="off" maxlength="160"></div>
-        <div class="field"><label for="hd-better">Better with</label><input id="hd-better" type="text" autocomplete="off" maxlength="160"></div>
-      </div>
-      <div class="field" style="margin-top:14px"><label id="hd-sym-label">Anything else going on</label>
-        <div class="chips" id="hd-sym" data-chips="multi" role="group" aria-labelledby="hd-sym-label">
-          <button type="button" data-v="fever" aria-pressed="false">Fever</button>
-          <button type="button" data-v="cough" aria-pressed="false">Cough</button>
-          <button type="button" data-v="swelling" aria-pressed="false">Swelling</button>
-          <button type="button" data-v="rash" aria-pressed="false">Rash</button>
-          <button type="button" data-v="dizzy" aria-pressed="false">Dizziness</button>
-          <button type="button" data-v="vomit" aria-pressed="false">Vomiting</button>
-          <button type="button" data-v="tired" aria-pressed="false">Unusual tiredness</button>
-        </div></div>
-      <div class="field" style="margin-top:14px"><label for="hd-meds">Medicines taken now</label>
-        <textarea id="hd-meds" rows="3" placeholder="One per line, with the dose if you know it"></textarea></div>
-      <div class="row two" style="margin-top:14px">
-        <div class="field"><label for="hd-allergy">Allergies</label><input id="hd-allergy" type="text" autocomplete="off" maxlength="200"></div>
-        <div class="field"><label for="hd-history">Long-term conditions</label><input id="hd-history" type="text" autocomplete="off" maxlength="240"></div>
-      </div>
-    </details>
-
-    <section class="hd-card">
-      <div class="hd-card-head"><h2>2 · Lab values</h2><span class="tag">optional</span></div>
-      <p class="sub">Type the name and the number from the report. Values are compared with published adult reference intervals; the laboratory's own interval still governs.</p>
-      <div id="hd-labs"></div>
-      <datalist id="hd-lab-names">
-        <option value="Hemoglobin"></option><option value="WBC"></option><option value="Platelets"></option>
-        <option value="CRP"></option><option value="Glucose"></option><option value="HbA1c"></option>
-        <option value="Creatinine"></option><option value="TSH"></option><option value="Ferritin"></option>
-        <option value="Sodium"></option><option value="Potassium"></option><option value="ALT"></option>
-      </datalist>
-      <div class="actions" style="margin-top:10px"><button class="btn ghost small" id="hd-add-lab" type="button">Add a value</button></div>
-    </section>
-
-    <section class="hd-card">
-      <div class="hd-card-head"><h2>3 · A photograph</h2><span class="tag">optional</span></div>
-      <p class="sub" id="hd-photo-note">Photographs are not accepted in this demonstration. Use fictional text or enter made-up lab values instead.</p>
-      <div id="hd-photo-controls" hidden>
-        <label class="btn ghost small" for="hd-photos">Choose photographs</label>
-        <input id="hd-photos" aria-describedby="hd-photo-note hd-demo-notice" type="file" accept="image/png,image/jpeg,image/webp" multiple disabled class="visually-hidden">
-      </div>
-      <ul class="hd-photos" id="hd-photo-list"></ul>
-    </section>
-
-    <section class="hd-card hd-consent">
-      <!-- What this deployment does with a case decides what the page may promise.
-           The default here is the demonstration sentence, which is true on the public
-           site and the safe thing to show if the mode check never answers; app.js
-           swaps in the clinic sentence only when the server says it keeps cases. -->
-      <p class="sub" id="hd-store-note">This is a demonstration. Use fictional information only. The server does not keep cases. This browser may keep a draft of the form, without photos.</p>
-      <label class="hd-ack" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="hd-ack"> <span id="hd-ack-text">I have read where this goes, and I want to prepare the case.</span></label>
-    </section>
-
-    <div class="actions">
-      <button class="btn" id="hd-submit" type="submit">Prepare the case</button>
-      <a class="btn ghost" href="/homzdoctor/">About HomzDoctor</a>
-    </div>
-    <p class="sub" id="hd-form-note" style="margin-top:10px"></p>
-  </form>
-</div>
-
-<div id="hd-case-view" hidden>
-  <div id="hd-banner"></div>
-  <p class="sub" id="hd-meta" style="margin:10px 0 14px"></p>
-  <div id="hd-case"></div>
-  <div id="hd-corrections" hidden>
-    <p class="sub" id="hd-corrections-note">Fix what the clinician listed, then send the case back.</p>
-    <button class="btn" id="hd-edit" type="button">Correct and resend</button>
-  </div>
-  <div class="actions">
-    <button class="btn ghost small" id="hd-poll" type="button" hidden>Check for the review</button>
-    <button class="btn ghost small" id="hd-print" type="button">Print</button>
-    <button class="btn ghost small" id="hd-new" type="button">Start a new case</button>
-    <button class="btn ghost small" id="hd-delete" type="button">Delete this case</button>
-  </div>
-</div>
-
-<section class="panel" id="hd-cases-wrap" hidden>
-  <div class="hd-card-head">
-    <h2 id="hd-cases-title">Your cases on this device</h2>
-    <button class="btn ghost small" id="hd-cases-toggle" type="button" aria-expanded="false">Show the cases</button>
-  </div>
-  <p class="sub" id="hd-cases-summary"></p>
-  <p class="sub" id="hd-draft-line" hidden></p>
-  <p><button class="btn ghost small" id="hd-draft-open" type="button" hidden></button></p>
-  <!-- Closed on the first paint: a shared device must not show one patient's words
-       to the next one before anything is pressed. -->
-  <div id="hd-cases-body" hidden>
-    <p class="sub" id="hd-cases-note"></p>
-    <ul class="hd-cases" id="hd-cases"></ul>
-    <p class="sub" id="hd-cases-clear-note"></p>
-    <button class="btn ghost small" id="hd-cases-clear" type="button"></button>
-  </div>
-</section>
-
-<p class="status" id="hd-live" role="status" aria-live="polite" data-pin="busy"></p>
-</div>
+<div class="wrap narrow"><section class="page-head">
+  <p class="eyebrow">HomzDoctor</p><h1>Public symptom assessment is unavailable</h1>
+  <p class="hd-standing-help" data-standing-help="1">If you think there may be an emergency or someone is in immediate danger, call your local emergency number or go to the nearest emergency department now. Do not wait for a reply on this page.</p>
+  <p class="lede" data-homz-nonassessment="1">No symptoms, laboratory values or patient information are accepted here. Nothing is assessed, and no diagnosis, prescription or reassurance is provided. For personal medical concerns, contact a qualified healthcare professional.</p>
+  <p><a class="btn" href="/homzdoctor/model-lab/">Open the research lab — fixed fictional cases only</a></p>
+</section></div>
 </main>
-<footer class="site"><div class="wrap">
-  <p class="fine">HomzDoctor reads your words, flags warning patterns and prepares a case for a clinician. Decision support, not a diagnosis, and not a certified medical device. Its models are a release gate for structured evidence — probed on 60 real PubMedQA questions, it abstains on all 60, which is the safe direction, and it has never seen a real clinical case in its own schema — and one that drafts the reading from your words for a clinician to review, with the fixed warning-pattern check deciding how urgent it is; neither of them triages. Code MIT, model Apache 2.0, training data synthetic - commercially usable, with no real-data evidence behind it yet.</p>
-</div></footer>
-<script type="module" src="/homzdoctor/app.js?v={{V}}"></script>
+<footer class="site"><div class="wrap"><p class="fine">No symptoms, laboratory values or patient information are accepted here. Nothing is assessed, and no diagnosis, prescription or reassurance is provided. For personal medical concerns, contact a qualified healthcare professional.</p></div></footer>
+
 </body>
 </html>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>HomzDoctor · تجربة تجهيز حالة</title>
-<meta name="description" content="جرّب تجهيز حالة بمعلومات افتراضية فقط. النسخة العامة مش بتبعت الحالات لدكتور.">
+<title>HomzDoctor · التقييم العام للأعراض غير متاح</title>
+<meta name="description" content="الصفحة دي مش بتستقبل أعراض أو نتائج تحاليل أو بيانات مرضى. مفيش تقييم أو تشخيص أو وصفة أو تطمين. لو عندك مشكلة صحية تواصل مع طبيب مؤهل.">
 <link rel="canonical" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
 <link rel="alternate" hreflang="en" href="https://atlasworkbench.pages.dev/homzdoctor/app/">
 <link rel="alternate" hreflang="ar" href="https://atlasworkbench.pages.dev/ar/homzdoctor/app/">
@@ -30,169 +30,14 @@
   </div>
 </div></header>
 <main id="main" tabindex="-1">
-<div class="wrap narrow">
-<div id="hd-flag" role="alert"></div>
-<section class="page-head" id="hd-head">
-  <p class="eyebrow">HomzDoctor · استمارة حالة</p>
-  <h1>جرّب تجهيز حالة بمثال افتراضي</h1>
-  <p class="lede">النسخة العامة بترتّب أعراض المثال وعلامات الإنذار والمعلومات الناقصة. الحالة مش بتتبعت لدكتور للمراجعة.</p>
-  <p class="hd-boundary" id="hd-demo-notice"><strong>استخدم معلومات افتراضية بس. ما تكتبش أسماء أو بيانات تواصل أو تاريخ طبي حقيقي، وما ترفعش صور مرضى.</strong></p>
-  <p class="sub">دي تجربة دعم للقرار، مش للتشخيص أو العلاج، ومش جهاز طبي معتمد. لو الحالة طارئة اتصل بالإسعاف.</p>
-</section>
-
-<div id="hd-form-view" hidden>
-  <form id="hd-form" novalidate>
-    <section class="hd-card">
-      <div class="hd-card-head"><h2>1 · إيه اللي بيحصل</h2></div>
-      <div class="field">
-        <label for="hd-story">احكيها بكلامك انت</label>
-        <textarea id="hd-story" aria-describedby="hd-demo-notice" rows="5" maxlength="4000" autocomplete="off" placeholder="وجع في الركبة وقت طلوع السلالم، بقاله أسبوعين، عندي 45 سنة، وموعدي 3 مارس"></textarea>
-        <p class="sub" id="hd-marker-note">كتابة علامة زي «مثال تدريبي:» قبل الجملة ما بتغيّرش التقييم: الكلام اللي بعدها بيتقري عادي.</p>
-        <p class="sub">بالعربي أو بالإنجليزي أو خلط الاتنين. اكتبها زي ما هتقولها لحد. الفورم ممكن يتعرّف على بعض التفاصيل. راجع الفئة العمرية والمدة والشدة في الخانة تحت - بتفتح لوحدها لو في حاجة ناقصة - وكمّل اللي الفورم ما لحقوش.</p>
-      </div>
-              <p class="sub" id="hd-story-note" hidden></p>
-      <div id="hd-read" class="hd-read" hidden></div>
-      <p class="sub" style="margin-top:8px"><button class="btn ghost small" id="hd-example" type="button">وريني مثال</button></p>
-      <div class="field" style="margin-top:14px"><label for="hd-appt">تاريخ الموعد</label><input id="hd-appt" type="date" autocomplete="off"></div>
-      <label class="hd-check" for="hd-no-appt"><input id="hd-no-appt" type="checkbox"> <span>لسه معنديش موعد</span></label>
-      <p class="sub" style="margin-top:8px">التاريخ بيتحفظ عشان الدكتور يشوف الانتظار قد إيه. مش بيحدد أي حاجة تانية.</p>
-    </section>
-
-    <details class="hd-card hd-more" id="hd-more">
-      <summary>راجع اللي اتقرا، أو ضيفه بنفسك</summary>
-      <p class="sub" style="margin-top:10px">راجع التفاصيل اللي الفورم اقترحها وكمّل الخانات الناقصة قبل تجهيز الحالة.</p>
-      <div class="field" style="margin-top:14px">
-        <label id="hd-age-label">الفئة العمرية</label>
-        <div class="chips" id="hd-age" data-chips="single" role="group" aria-labelledby="hd-age-label">
-          <button type="button" data-v="0-1" aria-pressed="false">0‎–‎1</button>
-          <button type="button" data-v="2-11" aria-pressed="false">2‎–‎11</button>
-          <button type="button" data-v="12-17" aria-pressed="false">12‎–‎17</button>
-          <button type="button" data-v="18-64" aria-pressed="false">18‎–‎64</button>
-          <button type="button" data-v="65+" aria-pressed="false">65 وأكتر</button>
-        </div>
-      </div>
-      <div class="row tight" style="margin-top:14px">
-        <div class="field"><label for="hd-dur">بقالها قد إيه</label>
-          <select id="hd-dur">
-            <option value="">اختار</option>
-            <option value="d1">أقل من 24 ساعة</option>
-            <option value="d2">من يوم لأسبوع</option>
-            <option value="d3">من أسبوع لأربع أسابيع</option>
-            <option value="d4">أكتر من شهر</option>
-          </select></div>
-        <div class="field"><label for="hd-sev">شدتها من 0 لـ10 <span class="hint" id="hd-sev-val">0</span></label>
-          <div class="slider" style="margin-top:0"><input id="hd-sev" type="range" min="0" max="10" step="1" value="0" aria-label="شدتها من 0 لـ10"></div></div>
-      </div>
-      <div class="row two" style="margin-top:14px">
-        <div class="field"><label id="hd-sex-label">النوع</label>
-          <div class="chips" id="hd-sex" data-chips="single" role="group" aria-labelledby="hd-sex-label">
-            <button type="button" data-v="f" aria-pressed="false">أنثى</button>
-            <button type="button" data-v="m" aria-pressed="false">ذكر</button>
-            <button type="button" data-v="n" aria-pressed="false">مش عايز أقول</button>
-          </div></div>
-        <div class="field"><label id="hd-onset-label">بدأت إزاي</label>
-          <div class="chips" id="hd-onset" data-chips="single" role="group" aria-labelledby="hd-onset-label">
-            <button type="button" data-v="sudden" aria-pressed="false">مرة واحدة</button>
-            <button type="button" data-v="gradual" aria-pressed="false">بالراحة</button>
-          </div></div>
-      </div>
-      <div class="row two" style="margin-top:14px">
-        <div class="field"><label for="hd-worse">بتزيد مع</label><input id="hd-worse" type="text" autocomplete="off" maxlength="160"></div>
-        <div class="field"><label for="hd-better">بتخف مع</label><input id="hd-better" type="text" autocomplete="off" maxlength="160"></div>
-      </div>
-      <div class="field" style="margin-top:14px"><label id="hd-sym-label">في حاجة تانية</label>
-        <div class="chips" id="hd-sym" data-chips="multi" role="group" aria-labelledby="hd-sym-label">
-          <button type="button" data-v="fever" aria-pressed="false">سخونية</button>
-          <button type="button" data-v="cough" aria-pressed="false">كحة</button>
-          <button type="button" data-v="swelling" aria-pressed="false">تورم</button>
-          <button type="button" data-v="rash" aria-pressed="false">طفح</button>
-          <button type="button" data-v="dizzy" aria-pressed="false">دوخة</button>
-          <button type="button" data-v="vomit" aria-pressed="false">ترجيع</button>
-          <button type="button" data-v="tired" aria-pressed="false">تعب غير معتاد</button>
-        </div></div>
-      <div class="field" style="margin-top:14px"><label for="hd-meds">أدوية بتاخدها دلوقتي</label>
-        <textarea id="hd-meds" rows="3" placeholder="كل دوا في سطر، والجرعة لو عارفها"></textarea></div>
-      <div class="row two" style="margin-top:14px">
-        <div class="field"><label for="hd-allergy">حساسية</label><input id="hd-allergy" type="text" autocomplete="off" maxlength="200"></div>
-        <div class="field"><label for="hd-history">أمراض مزمنة</label><input id="hd-history" type="text" autocomplete="off" maxlength="240"></div>
-      </div>
-    </details>
-
-    <section class="hd-card">
-      <div class="hd-card-head"><h2>2 · التحاليل</h2><span class="tag">اختياري</span></div>
-      <p class="sub">اكتب اسم التحليل والرقم من الورقة. القيم بتتقارن بمديات مرجعية للكبار، ومدى المعمل نفسه هو الحاكم.</p>
-      <div id="hd-labs"></div>
-      <datalist id="hd-lab-names">
-        <option value="Hemoglobin"></option><option value="WBC"></option><option value="Platelets"></option>
-        <option value="CRP"></option><option value="Glucose"></option><option value="HbA1c"></option>
-        <option value="Creatinine"></option><option value="TSH"></option><option value="Ferritin"></option>
-        <option value="Sodium"></option><option value="Potassium"></option><option value="ALT"></option>
-      </datalist>
-      <div class="actions" style="margin-top:10px"><button class="btn ghost small" id="hd-add-lab" type="button">ضيف قيمة</button></div>
-    </section>
-
-    <section class="hd-card">
-      <div class="hd-card-head"><h2>3 · صورة</h2><span class="tag">اختياري</span></div>
-      <p class="sub" id="hd-photo-note">النسخة التجريبية دي مش بتقبل صور. استخدم نص تجريبي أو قيم تحاليل افتراضية بدل الصور.</p>
-      <div id="hd-photo-controls" hidden>
-        <label class="btn ghost small" for="hd-photos">اختار صور</label>
-        <input id="hd-photos" aria-describedby="hd-photo-note hd-demo-notice" type="file" accept="image/png,image/jpeg,image/webp" multiple disabled class="visually-hidden">
-      </div>
-      <ul class="hd-photos" id="hd-photo-list"></ul>
-    </section>
-
-    <section class="hd-card hd-consent">
-      <p class="sub" id="hd-store-note">دي نسخة تجريبية. استخدم بيانات افتراضية بس. السيرفر مش بيحتفظ بالحالات. المتصفح ممكن يحتفظ بمسودة الاستمارة من غير صور.</p>
-      <label class="hd-ack" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="hd-ack"> <span id="hd-ack-text">قريت اللي بيحصل للحالة، وعايز أجهّزها.</span></label>
-    </section>
-
-    <div class="actions">
-      <button class="btn" id="hd-submit" type="submit">جهّز الحالة</button>
-      <a class="btn ghost" href="/ar/homzdoctor/">عن HomzDoctor</a>
-    </div>
-    <p class="sub" id="hd-form-note" style="margin-top:10px"></p>
-  </form>
-</div>
-
-<div id="hd-case-view" hidden>
-  <div id="hd-banner"></div>
-  <p class="sub" id="hd-meta" style="margin:10px 0 14px"></p>
-  <div id="hd-case"></div>
-  <div id="hd-corrections" hidden>
-    <p class="sub" id="hd-corrections-note">صحّح اللي الدكتور كتبه، وبعدين ابعتها تاني.</p>
-    <button class="btn" id="hd-edit" type="button">صحّح وابعت تاني</button>
-  </div>
-  <div class="actions">
-    <button class="btn ghost small" id="hd-poll" type="button" hidden>اسأل على المراجعة</button>
-    <button class="btn ghost small" id="hd-print" type="button">اطبع</button>
-    <button class="btn ghost small" id="hd-new" type="button">حالة جديدة</button>
-    <button class="btn ghost small" id="hd-delete" type="button">احذف الحالة دي</button>
-  </div>
-</div>
-
-<section class="panel" id="hd-cases-wrap" hidden>
-  <div class="hd-card-head">
-    <h2 id="hd-cases-title">حالاتك على الجهاز ده</h2>
-    <button class="btn ghost small" id="hd-cases-toggle" type="button" aria-expanded="false">اعرض الحالات</button>
-  </div>
-  <p class="sub" id="hd-cases-summary"></p>
-  <p class="sub" id="hd-draft-line" hidden></p>
-  <p><button class="btn ghost small" id="hd-draft-open" type="button" hidden></button></p>
-  <!-- مقفولة من أول رسم: الجهاز المشترك ما يعرضش كلام مريض لحد تاني قبل أي ضغطة. -->
-  <div id="hd-cases-body" hidden>
-    <p class="sub" id="hd-cases-note"></p>
-    <ul class="hd-cases" id="hd-cases"></ul>
-    <p class="sub" id="hd-cases-clear-note"></p>
-    <button class="btn ghost small" id="hd-cases-clear" type="button"></button>
-  </div>
-</section>
-
-<p class="status" id="hd-live" role="status" aria-live="polite"></p>
-</div>
+<div class="wrap narrow"><section class="page-head">
+  <p class="eyebrow">HomzDoctor</p><h1>التقييم العام للأعراض غير متاح</h1>
+  <p class="hd-standing-help" data-standing-help="1">لو شايف إن فيه حالة طارئة أو حد في خطر فوري، اتصل برقم الطوارئ في بلدك أو روح أقرب قسم طوارئ دلوقتي. ما تستناش رد على الصفحة دي.</p>
+  <p class="lede" data-homz-nonassessment="1">الصفحة دي مش بتستقبل أعراض أو نتائج تحاليل أو بيانات مرضى. مفيش تقييم أو تشخيص أو وصفة أو تطمين. لو عندك مشكلة صحية تواصل مع طبيب مؤهل.</p>
+  <p><a class="btn" href="/ar/homzdoctor/model-lab/">افتح مختبر البحث — حالات وهمية ثابتة فقط</a></p>
+</section></div>
 </main>
-<footer class="site"><div class="wrap">
-  <p class="fine">HomzDoctor بيقرا كلامك، وبيبّنه على كلمات الإنذار، وبيجهّز حالة للدكتور. ده دعم للقرار، مش تشخيص، ومش جهاز طبي معتمد. الموديلات اللي فيه: بوابة إفراج على بيانات منظّمة — لما اتعرض عليها 60 سؤال طبي حقيقي من PubMedQA رفضت تجاوب في الستين كلهم، وده الاتجاه الآمن، وعمرها ما شافت حالة سريرية حقيقية بالشكل اللي بتفهمه — وموديل تاني بيصيغ القراءة من كلامك للدكتور يراجعها، والقايمة الثابتة لكلمات الإنذار هي اللي بتحدد الحالة مستعجلة قد إيه؛ ومفيش فيهم موديل فرز. الكود MIT، والموديل Apache 2.0، وبيانات التدريب صناعية: ممكن يتستخدم تجاريًا، لكن من غير دليل من داتا حقيقية لحد الآن.</p>
-</div></footer>
-<script type="module" src="/homzdoctor/app.js?v={{V}}"></script>
+<footer class="site"><div class="wrap"><p class="fine">الصفحة دي مش بتستقبل أعراض أو نتائج تحاليل أو بيانات مرضى. مفيش تقييم أو تشخيص أو وصفة أو تطمين. لو عندك مشكلة صحية تواصل مع طبيب مؤهل.</p></div></footer>
+
 </body>
 </html>

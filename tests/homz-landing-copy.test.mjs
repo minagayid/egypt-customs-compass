@@ -46,14 +46,9 @@ test('About does not print the notice a second time', () => {
   assert.match(GEN, /\{about_lead\}/, 'the About block no longer uses the conditional paragraph');
 });
 
-test('the English intake form is not exemplified in Arabic', () => {
-  // The page promises "Arabic, English, or a mix of both", and its example button fills an
-  // English sentence on the English page. The placeholder has to match that page.
-  const en = /<textarea id="hd-story"[^>]*placeholder="([^"]*)"/.exec(EN_APP);
-  const ar = /<textarea id="hd-story"[^>]*placeholder="([^"]*)"/.exec(AR_APP);
-  assert.ok(en && ar, 'the story textarea lost its placeholder');
-  // The wording is main's to choose; what this holds is that the English page is
-  // exemplified in English and the Arabic page in Arabic.
-  assert.doesNotMatch(en[1], /[\u0600-\u06FF]/, 'the English page is exemplified in another language: ' + en[1].slice(0, 40));
-  assert.match(ar[1], /^[\u0600-\u06FF]/, 'the Arabic page is not exemplified in Arabic');
+test('the non-assessment notice is available in English and Arabic', () => {
+  const line = /data-homz-nonassessment="1">([^<]+)</;
+  const en = line.exec(EN_APP), ar = line.exec(AR_APP);
+  assert.ok(en && ar); assert.doesNotMatch(en[1], /[؀-ۿ]/); assert.match(ar[1], /[؀-ۿ]/);
+  assert.doesNotMatch(EN_APP + AR_APP, /<textarea\b|id="hd-story"/);
 });

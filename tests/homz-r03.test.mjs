@@ -56,8 +56,8 @@ test('the copy and the interface agree about what this is', () => {
   // And the claim appears in both served pages, in both languages.
   for (const path of ['atlas-homz/homzdoctor/app/index.html', 'atlas-homz/ar/homzdoctor/app/index.html']) {
     const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-    assert.doesNotMatch(html, /It does not diagnose|مش بتشخّص/, path);
-    assert.match(html, /decision support|دعم للقرار/, path);
+    assert.match(html, /data-homz-nonassessment="1"/, path);
+    assert.doesNotMatch(html, /<textarea\b|homzdoctor\/app\.js/, path);
   }
 });
 
@@ -138,15 +138,12 @@ test('a long description is kept up to the cap and marked as shortened', () => {
   assert.equal(short.story_length, 'knee pain for two days'.length);
 });
 
-test('public demo warns before collecting a story or photo in either language', () => {
+test('public demo has standing help and no story or photo intake in either language', () => {
   for (const path of ['atlas-homz/homzdoctor/app/index.html', 'atlas-homz/ar/homzdoctor/app/index.html']) {
     const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-    const notice = html.indexOf('id="hd-demo-notice"');
-    assert.ok(notice >= 0 && notice < html.indexOf('id="hd-story"') &&
-      notice < html.indexOf('id="hd-photos"'), path);
-    assert.match(html, /id="hd-story" aria-describedby="hd-demo-notice"/, path);
-    assert.match(html, /id="hd-photo-controls" hidden/, path);
-    assert.match(html, /id="hd-photos" aria-describedby="hd-photo-note hd-demo-notice"[^>]*\bdisabled\b/, path);
-    assert.match(html, /does not send the case to a clinician|الحالة مش بتتبعت لدكتور/, path);
+    const notice = html.indexOf('data-standing-help="1"');
+    assert.ok(notice >= 0 && notice < html.indexOf('/homzdoctor/model-lab/'), path);
+    assert.match(html, /data-homz-nonassessment="1"/, path);
+    assert.doesNotMatch(html, /id="hd-story"|id="hd-photos"|<textarea\b|type="file"|homzdoctor\/app\.js/, path);
   }
 });
