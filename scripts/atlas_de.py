@@ -1016,3 +1016,9 @@ I18N['innovator'].update(dict(cc_capacity_out='Der Zusammenstellen-Schritt hat k
 I18N['innovator'].update(dict(cc_img_capacity_out='Das kostenlose Bildkontingent fuer heute ist aufgebraucht. Es kommt um {at} (Kairoer Zeit) zurueck. Die beschrifteten Skizzen bleiben auf der Seite.'))
 I18N['customs'].update(dict(desc_lang_en='die veröffentlichte Beschreibung ist auf Englisch', desc_missing='für diese Zeile ist keine Beschreibung veröffentlicht'))
 I18N['customs'].update(dict(desc_lang_ar='auf Arabisch veröffentlicht'))
+
+I18N['innovator'].update(dict(iv_sources_note='Bevor Sie suchen: Ihre Wörter oder ein eingefügter Link verlassen diese Seite und gehen an die Register, die sie durchsucht - Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar, Europe PMC, die Linked Open Data des Europäischen Patentamts, das Eurasische Patentamt und das Patent- und Markenamt der Vereinigten Staaten. Ein Link wird nur dann vom Server dieser Seite statt von Ihrem Browser geöffnet, wenn er zu einer dieser Quellen gehört; ein Link von woanders wird gar nicht geöffnet, und die Seite fragt Sie stattdessen nach seiner DOI oder seinem Titel. Wird ein Link geöffnet, sieht die zugehörige Website den Server dieser Seite statt Ihres Browsers, und sie erhält die Adresse so, wie Sie sie eingefügt haben, einschließlich alles nach einem Fragezeichen. Was diese Seite verlässt, ist der Suchbegriff oder der Link; keine Suche wird hier gespeichert.'))
+
+I18N['innovator'].update(dict(press_search='Drücken Sie Suchen, um die Suche im Feld auszuführen.'))
+
+I18N['innovator'].update(dict(link_unsupported='Dieser Link gehört nicht zu den Quellen, die diese Seite durchsucht, deshalb wurde er nicht geöffnet. Fügen Sie seine DOI oder seinen Titel ein und drücken Sie Suchen, oder öffnen Sie den Link selbst in einem neuen Tab.'))

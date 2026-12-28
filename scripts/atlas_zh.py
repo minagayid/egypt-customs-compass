@@ -1014,3 +1014,9 @@ I18N['innovator'].update(dict(cc_capacity_out='组合步骤的免费额度已用
 I18N['innovator'].update(dict(cc_img_capacity_out='今日免费图像额度已用完，{at}（开罗时间）恢复。带标注的示意图仍在页面上。'))
 I18N['customs'].update(dict(desc_lang_en='公布描述为英文', desc_missing='此行没有公布描述'))
 I18N['customs'].update(dict(desc_lang_ar='公布描述为阿拉伯文'))
+
+I18N['innovator'].update(dict(iv_sources_note='开始搜索前：您输入的词，或您粘贴的链接，会从本站发送到它所检索的登记库——Crossref、OpenAlex、arXiv、DataCite、Semantic Scholar、Europe PMC、欧洲专利局的关联开放数据、欧亚专利局以及美国专利商标局。 只有当链接属于上述来源之一时，本页才由本站的服务器（而不是您的浏览器）打开；来自其他任何地方的链接完全不会被打开，页面会转而向您索取它的 DOI 或标题。链接被打开时，其所属网站看到的是本站的服务器而不是您的浏览器，并且它收到的是您粘贴的原样地址，包括问号之后的全部内容。 离开本页的是检索词或链接；这里不保存任何检索。'))
+
+I18N['innovator'].update(dict(press_search='按“检索”运行框中的检索。'))
+
+I18N['innovator'].update(dict(link_unsupported='该链接不属于本页检索的来源之一，因此没有被打开。请粘贴它的 DOI 或标题后按“检索”，或您自己在新标签页中打开该链接。'))

@@ -1737,6 +1737,13 @@ var innovatorDisclosureConsent = (function () {
           beginSearch(p, keepSelection);
           return;
         }
+        /* A link from a site this page does not read was not opened at all: the line says
+           why, and points at the two routes that do work - the identifier in the box, or the
+           reader opening the link themselves. */
+        if (data && (data.error === 'source_not_supported' || data.error === 'redirect_outside_sources')) {
+          say(statusEl, L('link_unsupported', 'That link is not one of the sources this page searches, so it was not opened. Paste its DOI or its title and press Search, or open the link yourself in a new tab.'), 'error');
+          return;
+        }
         failed();
       })
       .catch(failed);
@@ -1778,7 +1785,13 @@ var innovatorDisclosureConsent = (function () {
   });
   runBtn.addEventListener('click', search);
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
-  [fromEl, cutEl, typeEl, sortEl, modeEl, rowsEl].forEach(function (el) { if (el) el.addEventListener('change', function () { if (q.value) search(); }); });
+  /* A display option is not a request. Changing one leaves the box and the results
+     as they are and says so, so the next search is one the reader asked for. */
+  [fromEl, cutEl, typeEl, sortEl, modeEl, rowsEl].forEach(function (el) {
+    if (el) el.addEventListener('change', function () {
+      if (q.value.trim()) say(statusEl, L('press_search', 'Press Search to run the search in the box.'), '');
+    });
+  });
   if (moreBtn) moreBtn.addEventListener('click', function () { if (lastParams && hasMore) run(page + 1); });
   if (retryBtn) retryBtn.addEventListener('click', function () { if (lastParams) run(page > 0 ? page + 1 : 1); else search(); });
   /* Clear the options, not the search. The words someone typed are theirs; wiping
@@ -1931,13 +1944,14 @@ var innovatorDisclosureConsent = (function () {
   });
 
   paintDossier(); paintLog(); paintSelection();
+  /* A search is a request the reader makes. Opening this page with a query in the
+     address fills the box and waits, and a later same-document navigation does the
+     same: nothing is sent until Search is pressed. */
   var restored = applyHash();
-  if (restored.q) search();
-  /* A link with a search in it is a same-document navigation, so the script
-     does not run again: read the hash whenever it changes. */
+  if (restored.q) say(statusEl, L('press_search', 'Press Search to run the search in the box.'), '');
   window.addEventListener('hashchange', function () {
     var got = applyHash();
-    if (got.q) search();
+    if (got.q) say(statusEl, L('press_search', 'Press Search to run the search in the box.'), '');
   });
 
   /* The concept step reads the ticked records. Kept in this scope so it shares

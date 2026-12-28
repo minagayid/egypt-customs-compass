@@ -80,6 +80,7 @@ def demo_innovator(t):
     <input id="iv-q" type="search" autocomplete="off" spellcheck="false" placeholder="{t['q_ph']}" aria-label="{t['q_label']}">
     <button class="btn" id="iv-run" type="button">{t['search']}</button>
   </div>
+  <p class="pd-note" id="iv-sources-note">{t['iv_sources_note']}</p>
   <p class="iv-file">
     <input id="iv-file" type="file" accept="application/pdf,.pdf" hidden>
     <label class="btn ghost small" for="iv-file">{t['file_label']}</label>
@@ -2744,6 +2745,14 @@ I18N['innovator']['ar'].update(dict(cc_evidence_none='أشّر على سجل ع�
 
 I18N['innovator']['en'].update(dict(iv_disclose_short='Nothing has been sent. Read what would leave this page above, then tick the box.'))
 I18N['innovator']['ar'].update(dict(iv_disclose_short='مفيش حاجة اتبعتت. اقرأ اللي هيخرج من الصفحة فوق، وبعدين أشّر على الخانة.'))
+
+I18N['innovator']['en'].update(dict(iv_sources_note='Before you search: your words, or a link you paste, go from this site to the registers it searches - Crossref, OpenAlex, arXiv, DataCite, Semantic Scholar, Europe PMC, the European Patent Office\'s Linked Open Data, the Eurasian Patent Office, and the United States Patent and Trademark Office. A link is opened by this site\'s server rather than by your browser only when it belongs to one of those sources; a link from anywhere else is not opened at all, and the page asks you for its DOI or title instead. When a link is opened, the site it belongs to sees this site\'s server rather than your browser, and it receives the address as you pasted it, including anything after a question mark. What leaves this page is the search term, or the link; no search is stored here.'))
+I18N['innovator']['ar'].update(dict(iv_sources_note='قبل ما تبحث: كلماتك، أو لينك بتلزقه، بيخرجوا من الموقع ده للسجلات اللي بيدوّر فيها - Crossref وOpenAlex وarXiv وDataCite وSemantic Scholar وEurope PMC والبيانات المفتوحة للمكتب الأوروبي للبراءات والمكتب الأوراسي للبراءات، ومكتب الولايات المتحدة للبراءات والعلامات التجارية. اللينك بيتفتح من سيرفر الموقع، مش من المتصفح بتاعك، بس لو كان تابع لواحد من السجلات دي؛ أي لينك من مكان تاني مش بيتفتح خالص، والصفحة بتطلب منك الـ DOI أو العنوان بدله. ولما لينك يتفتح، الموقع اللي بيخصه بيشوف سيرفر الموقع ده مش المتصفح بتاعك، وبيوصله العنوان زي ما لزقته، بما في كده أي حاجة بعد علامة الاستفهام. اللي بيخرج من الصفحة دي هو كلمة البحث، أو اللينك؛ ومفيش بحث بيتخزن هنا.'))
+
+I18N['innovator']['en'].update(dict(press_search='Press Search to run the search in the box.'))
+I18N['innovator']['ar'].update(dict(press_search='اضغط ابحث لتشغيل البحث اللي في الخانة.'))
+I18N['innovator']['en'].update(dict(link_unsupported='That link is not one of the sources this page searches, so it was not opened. Paste its DOI or its title and press Search, or open the link yourself in a new tab.'))
+I18N['innovator']['ar'].update(dict(link_unsupported='اللينك ده مش واحد من السجلات اللي الصفحة دي بتدوّر فيها، فمفتحش. الزق الـ DOI بتاعه أو العنوان واضغط ابحث، أو افتح اللينك بنفسك في تاب جديد.'))
 
 
 I18N['innovator']['en'].update(dict(cc_model_busy='The model is busy for a moment, so nothing was written. Your records are still ticked; run it again in a minute.', cc_model_busy_quota="The model was busy for the moment and today's free allowance is used up, so nothing was written. Run it again in a minute, or later today after midnight UTC.", cc_model_quota='The free model allowance for today is used up, so nothing was written. It comes back after midnight UTC.'))
