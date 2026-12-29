@@ -1,0 +1,125 @@
+{
+  "note": "Every entry is a machine translation, unreviewed by a person. Editing a translated string requires updating this entry; the checker fails when the file and the record disagree.",
+  "entries": [
+    {
+      "lang": "de",
+      "key": "example",
+      "en": "Example mesh restored.",
+      "value": "Beispielnetz wiederhergestellt.",
+      "sha256": "248dbce8f89da6157dcef4112eac4819582d8c5028d59252af1373f7f673d51f",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "de",
+      "key": "loaded",
+      "en": "{name}: {n} triangles",
+      "value": "{name}: {n} Dreiecke",
+      "sha256": "3c4db8fa223f6286a3fbecbd66fdf3b84f758dbafa6ac6866dff4a501654e05d",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "es",
+      "key": "example",
+      "en": "Example mesh restored.",
+      "value": "Malla de ejemplo restaurada.",
+      "sha256": "f37897a768bf9394944830631054154c584385cbf9dfe4771cb15c3210359858",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "es",
+      "key": "loaded",
+      "en": "{name}: {n} triangles",
+      "value": "{name}: {n} triángulos",
+      "sha256": "aea92514c1a2f37b0309d2e25efb7ed89a52166e9e16fe2fa1df2404acd76e7c",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "fr",
+      "key": "example",
+      "en": "Example mesh restored.",
+      "value": "Maillage d’exemple restauré.",
+      "sha256": "2b6c4cbeadcad0d0d0a21e30d07e9e6233f1750d942849025c9e6a12337a0fa6",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "fr",
+      "key": "loaded",
+      "en": "{name}: {n} triangles",
+      "value": "{name} : {n} triangles",
+      "sha256": "d129bdb39c994fb178d28dbabdeff7358866d0658006364c35e8f5f68d9b6fbe",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "hi",
+      "key": "example",
+      "en": "Example mesh restored.",
+      "value": "उदाहरण मेश बहाल किया गया।",
+      "sha256": "8c3fbfbac0751c5998286a9527939b072d7a3b6217a55b5b5f0c32800b57205f",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "hi",
+      "key": "loaded",
+      "en": "{name}: {n} triangles",
+      "value": "{name}: {n} त्रिभुज",
+      "sha256": "3b353628dba4635dea584d39b7d1b713108e8a3be60e2602449a0fbed433c692",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "ru",
+      "key": "example",
+      "en": "Example mesh restored.",
+      "value": "Пример сетки восстановлен.",
+      "sha256": "bfbdb7b5b5fa7240343ed6f5084494bce2bcdcd74716bb74ab2771f22a259fec",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "ru",
+      "key": "loaded",
+      "en": "{name}: {n} triangles",
+      "value": "{name}: {n} треугольников",
+      "sha256": "bad90e0ee910504fdf9eb0f402d6b5469d4228bd8d76f5a2390ab5cd53cd4015",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "zh-hans",
+      "key": "example",
+      "en": "Example mesh restored.",
+      "value": "示例网格已恢复。",
+      "sha256": "3dc22d7d88d3d29f895635341eca477fd893b9d9071de5ac539bf6f21109707d",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    },
+    {
+      "lang": "zh-hans",
+      "key": "loaded",
+      "en": "{name}: {n} triangles",
+      "value": "{name}：{n} 个三角形",
+      "sha256": "1b9f0fd29da1a83cab5cb3292d2fbe559f08b771af7fb8c2f0ef94a233ac2e35",
+      "engine": "instinct-machine",
+      "translated_on": "2026-12-28",
+      "reviewed": false
+    }
+  ]
+}
