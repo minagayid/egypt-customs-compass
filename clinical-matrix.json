@@ -1,0 +1,73 @@
+{
+  "version": "v7",
+  "actors": ["subject", "custodian", "administrator", "doctor", "reviewer", "lab"],
+  "terminalStates": ["withdrawn", "archived"],
+  "projects": {
+    "homzdoctor": ["filed", "granted", "in_review", "released", "withdrawn", "archived"],
+    "dentaloop": ["filed", "addressed", "accepted", "designed", "delivered", "withdrawn", "archived"],
+    "nonclinical": ["record"]
+  },
+  "transitions": [
+    {"id":"H1","project":"homzdoctor","from":"filed","to":"granted","action":"grant","actor":"custodian","decision":"G","condition":"assignee verified and unexpired"},
+    {"id":"H2","project":"homzdoctor","from":"filed","to":"withdrawn","action":"withdraw","actor":"subject","decision":"G","condition":"no review of any state exists"},
+    {"id":"H3","project":"homzdoctor","from":"filed","to":"archived","action":"archive","actor":"custodian","decision":"G","condition":""},
+    {"id":"H4","project":"homzdoctor","from":"granted","to":"in_review","action":"accept","actor":"doctor","decision":"G","condition":"credential verified and unexpired"},
+    {"id":"H5","project":"homzdoctor","from":"granted","to":"filed","action":"decline","actor":"doctor","decision":"G","condition":""},
+    {"id":"H6","project":"homzdoctor","from":"granted","to":"archived","action":"archive","actor":"custodian","decision":"G","condition":""},
+    {"id":"H7","project":"homzdoctor","from":"in_review","to":"released","action":"release","actor":"doctor","decision":"G","condition":"credential verified; a review exists"},
+    {"id":"H8","project":"homzdoctor","from":"in_review","to":"filed","action":"decline","actor":"doctor","decision":"G","condition":"the review is kept, marked declined"},
+    {"id":"H9","project":"homzdoctor","from":"in_review","to":"in_review","action":"write review","actor":"doctor","decision":"G","condition":"credential verified"},
+    {"id":"H10","project":"homzdoctor","from":"in_review","to":"in_review","action":"prescribe","actor":"doctor","decision":"U","condition":"condition contradicts itself: release moves the case out of in_review"},
+    {"id":"H11","project":"homzdoctor","from":"in_review","to":"in_review","action":"answer question","actor":"reviewer","decision":"G","condition":"granted question; credential verified"},
+    {"id":"H12","project":"homzdoctor","from":"released","to":"archived","action":"archive","actor":"custodian","decision":"G","condition":""},
+    {"id":"D1","project":"dentaloop","from":"filed","to":"addressed","action":"address","actor":"custodian","decision":"G","condition":"names one lab"},
+    {"id":"D2","project":"dentaloop","from":"filed","to":"withdrawn","action":"withdraw","actor":"custodian","decision":"G","condition":""},
+    {"id":"D3","project":"dentaloop","from":"addressed","to":"accepted","action":"accept","actor":"lab","decision":"U","condition":"lab credential lifecycle undefined"},
+    {"id":"D4","project":"dentaloop","from":"addressed","to":"filed","action":"decline","actor":"lab","decision":"G","condition":""},
+    {"id":"D5","project":"dentaloop","from":"accepted","to":"accepted","action":"revise","actor":"custodian","decision":"G","condition":"new revision record; accepted version immutable"},
+    {"id":"D6","project":"dentaloop","from":"accepted","to":"designed","action":"design","actor":"lab","decision":"U","condition":"lab credential lifecycle undefined"},
+    {"id":"D7","project":"dentaloop","from":"designed","to":"delivered","action":"deliver","actor":"lab","decision":"G","condition":"a design exists"},
+    {"id":"D8","project":"dentaloop","from":"delivered","to":"archived","action":"archive","actor":"custodian","decision":"G","condition":""},
+    {"id":"N1","project":"nonclinical","from":"record","to":"record","action":"create","actor":"subject","decision":"G","condition":"creator is the owner"},
+    {"id":"N2","project":"nonclinical","from":"record","to":"record","action":"update","actor":"subject","decision":"G","condition":"creator only"},
+    {"id":"N3","project":"nonclinical","from":"record","to":"record","action":"delete","actor":"subject","decision":"G","condition":"creator only"}
+  ],
+  "readScope": [
+    {"kind":"case","subject":"G","custodian":"G","doctor":"G","reviewer":"G","lab":"G"},
+    {"kind":"review","subject":"G","custodian":"G","doctor":"G","reviewer":"G","lab":"R"},
+    {"kind":"prescription","subject":"G","custodian":"G","doctor":"G","reviewer":"R","lab":"R"},
+    {"kind":"release record","subject":"G","custodian":"G","doctor":"G","reviewer":"R","lab":"R"},
+    {"kind":"design","subject":"R","custodian":"G","doctor":"R","reviewer":"R","lab":"G"},
+    {"kind":"order","subject":"R","custodian":"G","doctor":"R","reviewer":"R","lab":"G"},
+    {"kind":"scan","subject":"G","custodian":"G","doctor":"G","reviewer":"R","lab":"G"},
+    {"kind":"radiograph, model, report","subject":"R","custodian":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"kind":"result, list","subject":"G","custodian":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"kind":"research, invention, reference","subject":"G","custodian":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"kind":"calculation, quote","subject":"G","custodian":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"kind":"any record, cross-tenant","subject":"R","custodian":"R","doctor":"R","reviewer":"R","lab":"R"}
+  ],
+  "adminAuth": [
+    {"action":"grant a role","administrator":"G","custodian":"R","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"verify a clinician credential","administrator":"G","custodian":"R","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"revoke a clinician credential","administrator":"G","custodian":"R","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"verify a lab credential","administrator":"U","custodian":"U","subject":"R","doctor":"R","reviewer":"R","lab":"U"},
+    {"action":"assign or reassign a case","administrator":"G","custodian":"G","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"grant a reviewer one question","administrator":"G","custodian":"R","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"link a case to a subject account","administrator":"G","custodian":"G","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"revoke an account link","administrator":"G","custodian":"R","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"withdraw a case","administrator":"R","custodian":"R","subject":"G","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"archive a case","administrator":"G","custodian":"G","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"enable or disable the clinical flag","administrator":"G","custodian":"R","subject":"R","doctor":"R","reviewer":"R","lab":"R"},
+    {"action":"delete any clinical record","administrator":"R","custodian":"R","subject":"R","doctor":"R","reviewer":"R","lab":"R"}
+  ],
+  "undecided": [
+    {"id":"U1","cell":"transitions:H10","reason":"prescription conditioned on a state the case has left"},
+    {"id":"U2","cell":"transitions:D3","reason":"lab credential lifecycle undefined"},
+    {"id":"U3","cell":"transitions:D6","reason":"lab credential lifecycle undefined"},
+    {"id":"U4","cell":"adminAuth:verify a lab credential","reason":"who verifies a lab, and how it expires, is undefined"},
+    {"id":"U5","cell":"actions:list-read","reason":"whether list and read are canonical actions at all is undecided; read scope is stated, read-as-action is not"},
+    {"id":"U6","cell":"fields:lab","reason":"the exact field list a lab receives is undecided beyond no identity fields by default"},
+    {"id":"U7","cell":"reviewer:eligibility","reason":"whether a reviewer verification is the same record as a doctor's is undecided"},
+    {"id":"U8","cell":"link:released","reason":"whether a released case may be unlinked, and what happens to the release, is undecided"}
+  ]
+}
