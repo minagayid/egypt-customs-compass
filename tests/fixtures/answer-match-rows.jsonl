@@ -1,0 +1,6 @@
+{"id":"a1","gold":"Acute coronary syndrome","pred":"acute coronary syndrome","class":"cardiac"}
+{"id":"a2","gold":"Community-acquired pneumonia","pred":"Community acquired pneumonia.","class":"respiratory"}
+{"id":"a3","gold":"Acute coronary syndrome","pred":"Myocardial infarction","class":"cardiac"}
+{"id":"a4","gold":"This is a long free-text answer that goes on well beyond sixty characters so the prefix cuts it in half","pred":"This is a long free-text answer that goes on well beyond sixty characters","class":"free"}
+{"id":"a5","gold":"This is a long free-text answer that goes on well beyond sixty characters so the prefix cuts it in half","pred":"Something else entirely","class":"free"}
+{"id":"a6","gold":"Gastroenteritis","pred":"Gastroenteritis","class":"gi"}
