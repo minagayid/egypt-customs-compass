@@ -71,7 +71,7 @@ export const CONTENT_SECURITY_POLICY = [
   "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://accounts.google.com https://www.gstatic.com https://apis.google.com 'sha256-ysJaolU+9SHOcHIxLGygGsoNXzlzhjfYICfXND0hhhY='",
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://image.pollinations.ai",
+  "img-src 'self' data: blob: https://image.pollinations.ai",
   "font-src 'self' data:",
   "connect-src 'self' https://cloudflareinsights.com https://api.crossref.org https://rest.uniprot.org https://image.pollinations.ai https://accounts.google.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
   "frame-src https://accounts.google.com",
