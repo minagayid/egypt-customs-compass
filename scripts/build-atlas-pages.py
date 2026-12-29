@@ -81,9 +81,9 @@ def demo_innovator(t):
     <button class="btn" id="iv-run" type="button">{t['search']}</button>
   </div>
   <p class="iv-file">
-    <input id="iv-file" type="file" accept="application/pdf,.pdf" hidden>
-    <label class="btn ghost small" for="iv-file">{t['file_label']}</label>
-    <span class="hint">{t['file_note']}</span>
+    <label class="hint" for="iv-file">{t['file_label']}</label>
+    <input id="iv-file" type="file" accept="application/pdf,.pdf" aria-describedby="iv-file-note">
+    <span class="hint" id="iv-file-note">{t['file_note']}</span>
   </p>
   <p class="iv-interpret" id="iv-interpret" role="status" aria-live="polite"></p>
   <div class="chips" id="iv-examples" aria-label="{t['examples']}">
@@ -1258,7 +1258,7 @@ HOME = {
    p1='<b>3</b> live public sources', p2='{NLANGS} languages',
    list_h='Pick a tool', open='Open',
    more_h='How this is built', less_h='What is not built',
-   f1h='Sources on screen', f1p='Every number names the register it came from, with the date it was read.',
+   f1h='Sources on screen', f1p='See the sources and dates listed for these figures.',
    f2h='Limits in writing', f2p='Each tool says what it does not do. The Customs worksheet gives an estimate, not a customs decision.',
    f3h='No dead ends', f3p='Search returns records, forms return a summary, the viewer returns measurements.',
    n1='<strong>No payments.</strong> There is no checkout, no card form and no simulated release anywhere on this site.',
@@ -1271,7 +1271,7 @@ HOME = {
    p1='<b>٣</b> مصادر عامة شغالة', p2='{NLANGS} لغات',
    list_h='اختار أداة', open='افتح',
    more_h='الموقع مبني إزاي', less_h='اللي مش مبني',
-   f1h='المصدر على الشاشة', f1p='كل رقم بيقول جه من أنهي سجل، مع تاريخ القراءة.',
+   f1h='المصدر على الشاشة', f1p='راجع المصادر والتواريخ المذكورة لهذه الأرقام.',
    f2h='الحدود مكتوبة', f2p='كل أداة بتقول هي مش بتعمل إيه. ورقة الجمارك بتديك تقدير، مش قرار جمركي.',
    f3h='مفيش طريق مسدود', f3p='البحث بيرجّع سجلات، الاستمارة بترجّع ملخّص، والعارض بيرجّع مقاسات.',
    n1='<strong>مفيش دفع.</strong> مفيش صفحة دفع ولا فورم كارت ولا إفراج محاكى في الموقع كله.',
@@ -1295,17 +1295,17 @@ def home_page(lang):
   <span class="tl-main"><b>DentaLoop</b>{tool_io(lang, 'dentaloop')}</span>
   <span class="chev">{I['arrow']}</span>
 </a></li>'''
-    body = f'''<div class="wrap">
+    body = f'''<div class="wrap atlas-home">
 <section class="hero home">
   <h1>{h['h1']}</h1>
   <p class="lede">{h['lede']}</p>
   <div class="hero-meta"><span class="pill"><span class="dot"></span>{h['p1']}</span><span class="pill">{fill(h['p2'], lang)}</span></div>
 </section>
-<section class="band" style="padding-top:6px">
-  <h2 class="visually-hidden">{h['list_h']}</h2>
+<section class="band home-directory">
+  <h2 class="home-directory-title">{h['list_h']}</h2>
   <ul class="tool-list">{rows}</ul>
 </section>
-<section class="band" style="padding-top:0">
+<section class="band home-about">
   <details class="about"><summary>{h['more_h']}</summary><div class="about-body">
     <div class="grid3">
       <div class="feat"><span class="n">01</span><h3>{h['f1h']}</h3><p>{h['f1p']}</p></div>
