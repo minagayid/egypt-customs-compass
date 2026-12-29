@@ -344,18 +344,53 @@ export async function listAccounts(env) {
  * carries for Firebase; the generic names are an override for a deployment that has not got
  * them yet. Two copies of a project id is how one of them goes stale, so the specific name
  * wins and the generic one is only a fallback. */
+/* Three groups of names, and a tuple is taken whole from one of them or not at all.
+ *
+ *   site-specific  ATLAS_PROD_GOOGLE_CLIENT_ID_<SITE>, ATLAS_PROD_FIREBASE_PROJECT_ID_<SITE>,
+ *                  ATLAS_PROD_FIREBASE_WEB_API_KEY_<SITE>
+ *   canonical      ATLAS_GOOGLE_CLIENT_ID, ATLAS_GOOGLE_FIREBASE_PROJECT, ATLAS_GOOGLE_FIREBASE_KEY
+ *   legacy         ATLAS_PROD_GOOGLE_CLIENT_ID, ATLAS_PROD_FIREBASE_PROJECT_ID,
+ *                  ATLAS_PROD_FIREBASE_WEB_API_KEY
+ *
+ * The first group with any value set decides the answer. If it is not complete, the answer is empty -
+ * the next group is not consulted, because a client id from one project with a project id from
+ * another signs a person into a project whose tokens this site cannot verify. A partial improvement
+ * that fell back per value was reviewed and rejected for exactly that reason: a canonical project with
+ * a legacy key is a mixture, not a configuration. */
 export function googleConfig(env, tenantId) {
   const suffix = String(tenantId || '').toUpperCase();
-  const pick = (...names) => names
-    .map(name => String((env && env[name]) || '').trim())
-    .find(Boolean) || '';
-  return {
-    clientId: pick('ATLAS_GOOGLE_CLIENT_ID', 'ATLAS_PROD_GOOGLE_CLIENT_ID_' + suffix),
-    projectId: pick('ATLAS_GOOGLE_FIREBASE_PROJECT', 'ATLAS_PROD_FIREBASE_PROJECT_ID_' + suffix,
-      'ATLAS_PROD_FIREBASE_PROJECT_ID'),
-    webApiKey: pick('ATLAS_GOOGLE_FIREBASE_KEY', 'ATLAS_PROD_FIREBASE_WEB_API_KEY_' + suffix,
-      'ATLAS_PROD_FIREBASE_WEB_API_KEY'),
-  };
+  const value = (name) => String((env && env[name]) || '').trim();
+  const empty = { clientId: '', projectId: '', webApiKey: '' };
+  /* The six sites are named here, so a tenant that is not one of them is never answered with whatever
+     generic configuration happens to be set. Nothing is routed by resemblance. */
+  const SITES = ['CUSTOMS', 'DENTALOOP', 'GENOPEDIA', 'HOMZDOCTOR', 'INNOVATOR', 'PROCAD'];
+  if (!SITES.includes(suffix)) return empty;
+
+  const groups = [
+    {
+      clientId: value('ATLAS_PROD_GOOGLE_CLIENT_ID_' + suffix),
+      projectId: value('ATLAS_PROD_FIREBASE_PROJECT_ID_' + suffix),
+      webApiKey: value('ATLAS_PROD_FIREBASE_WEB_API_KEY_' + suffix),
+    },
+    {
+      clientId: value('ATLAS_GOOGLE_CLIENT_ID'),
+      projectId: value('ATLAS_GOOGLE_FIREBASE_PROJECT'),
+      webApiKey: value('ATLAS_GOOGLE_FIREBASE_KEY'),
+    },
+    {
+      clientId: value('ATLAS_PROD_GOOGLE_CLIENT_ID'),
+      projectId: value('ATLAS_PROD_FIREBASE_PROJECT_ID'),
+      webApiKey: value('ATLAS_PROD_FIREBASE_WEB_API_KEY'),
+    },
+  ];
+
+  for (const group of groups) {
+    const present = Boolean(group.clientId || group.projectId || group.webApiKey);
+    if (!present) continue;
+    const complete = Boolean(group.clientId && group.projectId && group.webApiKey);
+    return complete ? group : empty;
+  }
+  return empty;
 }
 
 /* --------------------------------------------------------- provider links */
