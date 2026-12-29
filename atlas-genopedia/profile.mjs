@@ -151,7 +151,7 @@ async function search(q,focus=true,force=false){
     render();
   });
   if(data.status==='ok'){
-    result={...data,query:lookup.source,scope:submittedScope};const candidates=data.candidates??[], upper=lookup.source.toUpperCase();
+    result={...data,query:lookup.source,scope:submittedScope,usedCursors:[]};const candidates=data.candidates??[], upper=lookup.source.toUpperCase();
     const exact=candidates.filter(a=>a.reviewed&&(a.id===upper||a.genes.some(g=>g.toUpperCase()===upper)||a.name.toUpperCase()===upper));
     if(!data.nextCursor&&candidates.length===1&&data.total===1&&candidates[0].reviewed)return select(candidates[0].id,focus&&keepFocus());
     if(!data.nextCursor&&exact.length===1&&data.total===candidates.length)return select(exact[0].id,focus&&keepFocus());
@@ -172,7 +172,8 @@ async function showMore(){
   if(data.status==='ok'&&Array.isArray(data.candidates)){
     const merged=mergePage(result.candidates,data.candidates,cursor,data.nextCursor);
     const fresh=merged.added;
-    result={...data,query:source.query,scope:source.scope,candidates:merged.rows,nextCursor:merged.nextCursor};
+    const used=new Set([...(source.usedCursors??[]),cursor]);
+    result={...data,query:source.query,scope:source.scope,candidates:merged.rows,nextCursor:used.has(merged.nextCursor)?null:merged.nextCursor,usedCursors:[...used]};
     morePhase='idle';render(document.activeElement===moreButton?(fresh.length?(fresh[0].reviewed===false?'unreviewed-':'result-')+fresh[0].id:'page-status'):null);
   }else{morePhase=data.status==='limited'?'limited':'failed';render();}
 }

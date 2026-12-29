@@ -83,14 +83,14 @@
      started anything, otherwise offer the reload and leave the page alone.
      A design in progress is never thrown away for a new build. */
   var UPDATE_TEXT = {
-    en: ['A newer build of this page is available.', 'Reload'],
-    ar: ['فيه نسخة أحدث من الصفحة دي.', 'حدّث'],
-    es: ['Hay una versión más reciente de esta página.', 'Recargar'],
-    de: ['Eine neuere Fassung dieser Seite ist verfügbar.', 'Neu laden'],
-    fr: ['Une version plus récente de cette page est disponible.', 'Recharger'],
-    ru: ['Доступна более новая версия этой страницы.', 'Обновить'],
-    hi: ['इस पेज का नया संस्करण उपलब्ध है।', 'फिर से खोलें'],
-    'zh-hans': ['此页面有更新的版本。', '重新加载']
+    en: ['New version available. Reloading may discard unsaved work and file selections.', 'Reload'],
+    ar: ['فيه نسخة أحدث. التحديث ممكن يضيّع التعديلات اللي لسه ما اتحفظتش ويلغي اختيار الملفات.', 'حدّث'],
+    es: ['Hay una versión nueva. Al recargar, se pueden perder los cambios sin guardar y la selección de archivos.', 'Recargar'],
+    de: ['Eine neue Version ist verfügbar. Beim Neuladen können ungespeicherte Änderungen und die Dateiauswahl verloren gehen.', 'Neu laden'],
+    fr: ['Une nouvelle version est disponible. Le rechargement peut faire perdre les modifications non enregistrées et la sélection de fichiers.', 'Recharger'],
+    ru: ['Доступна новая версия. При перезагрузке могут быть потеряны несохранённые изменения и выбор файлов.', 'Обновить'],
+    hi: ['नया संस्करण उपलब्ध है। फिर से लोड करने पर बिना सहेजे बदलाव खो सकते हैं और फ़ाइलें दोबारा चुननी पड़ सकती हैं।', 'फिर से खोलें'],
+    'zh-hans': ['有新版本可用。重新加载可能会丢失未保存的更改和文件选择。', '重新加载']
   };
   function decide(mine, theirs, busy) {
     if (!mine || !theirs || mine === theirs) return 'none';
