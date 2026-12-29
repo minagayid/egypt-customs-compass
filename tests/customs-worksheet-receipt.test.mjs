@@ -13,7 +13,7 @@ const row=()=>({jurisdiction:'EG',regime:'MFN',component:'duty',code:'1234567890
 function harness(rows=[row()],lang='en'){
  const nodes={},events=[];
  function node(){const self={textContent:'',innerHTML:'',hidden:false,disabled:false,value:'',attrs:{},handlers:{},children:[],setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},appendChild(c){this.children.push(c);},addEventListener(k,f){this.handlers[k]=f;},querySelector(q){return this[q]??=node();},querySelectorAll(){return [];}};return self;}
- const context={sheet:rows,sheetSaved:true,LANG:lang,t:{},MAX_AMOUNT:1e9,selected:null,repriceGate:null,boundCurrent:()=>false,cardAnswer:null,fx:{base:'EGP'},mode:'EG',marketGen:1,chosenTreatment:'',pendingMoney:null,moneyOnScreen:false,
+ const context={sheet:rows,sheetSaved:true,localStorage:{getItem:()=>'yes',setItem(){},removeItem(){}},LANG:lang,t:{},MAX_AMOUNT:1e9,CONSENT_DAYS:30,selected:null,repriceGate:null,boundCurrent:()=>false,cardAnswer:null,fx:{base:'EGP'},mode:'EG',marketGen:1,chosenTreatment:'',pendingMoney:null,moneyOnScreen:false,
  sheetBox:node(),sheetList:node(),sheetCount:node(),sheetTotal:node(),status:node(),csvBtn:node(),addBtn:node(),download:node(),inv:{value:'1000'},frt:{value:''},ins:{value:''},
  document:{createElement:node,getElementById:(id)=>nodes[id]??=node()},
  L:(k,d)=>d,fmt:(s,v)=>s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??''),esc:x=>String(x??''),counted:String,regimeWord:r=>r.regime,tariffText:String,money:n=>Number(n).toFixed(2),
@@ -21,7 +21,7 @@ function harness(rows=[row()],lang='en'){
  readSheet:()=>JSON.parse(JSON.stringify(context.saved??context.sheet)),
  setStatus(s,state){context.status.textContent=s;context.status.setAttribute('data-state',state);},quoteBindings:new WeakMap()
  };
- const names=['round2','amountShape','parseAmount','toEgp','rateOnlyWorksheetRow','rateOnlyValueLabel','marketSubtotalLabel','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','declarationScopeNotice','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
+ const names=['round2','amountShape','parseAmount','sheetConsent','consentRecord','toEgp','rateOnlyWorksheetRow','rateOnlyValueLabel','marketSubtotalLabel','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','declarationScopeNotice','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
  const numberFormat=/var NUMBER_FORMAT = (\{[\s\S]*?\n  \});/.exec(source);
  assert.ok(numberFormat,'NUMBER_FORMAT is in the page source');
  runInNewContext('var NUMBER_FORMAT = '+numberFormat[1]+';\n'+names.map(n=>fn(n,true)).join('\n'),context);
@@ -206,6 +206,75 @@ test('Egypt receipt and total display do not get Australian marker or subtotal w
  runInNewContext(fn('askMoney'),h);h.askMoney(a);
  const joined=newList.children.map(c=>c.innerHTML).join(' ');
  assert.match(joined,/Total charges.*100 EGP/);assert.match(joined,/1100 EGP/);assert.doesNotMatch(joined,/Conditional priced-charge/);
+});
+
+test('consent can be withdrawn and it expires, and neither deletes the rows', () => {
+  const store = new Map();
+  const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const g = new Function('localStorage', `
+    var SHEET_CONSENT = 'atlas.customs.sheet.consent.v1', CONSENT_DAYS = 30;
+    ` + fn('consentRecord') + fn('sheetConsent') + fn('writeConsentRecord') + fn('grantSheetConsent') + fn('withdrawSheetConsent') + `
+    return { sheetConsent, grantSheetConsent, withdrawSheetConsent };
+  `)(localStorage);
+
+  assert.equal(g.sheetConsent(), false, 'no answer is not consent');
+  assert.equal(g.grantSheetConsent(), true);
+  assert.equal(g.sheetConsent(), true);
+  const granted = JSON.parse(store.get('atlas.customs.sheet.consent.v1'));
+  assert.equal(granted.state, 'granted');
+  assert.ok(granted.at > 0, 'the answer carries the date it was given');
+
+  assert.equal(g.withdrawSheetConsent(), true);
+  assert.equal(g.sheetConsent(), false, 'unticking withdraws the answer');
+  const withdrawn = JSON.parse(store.get('atlas.customs.sheet.consent.v1'));
+  assert.equal(withdrawn.state, 'withdrawn');
+  assert.ok(withdrawn.at > 0, 'the withdrawal carries its own date');
+
+  // Thirty days, and a day past it.
+  store.set('atlas.customs.sheet.consent.v1', JSON.stringify({ state: 'granted', at: Date.now() - 29 * 86400000 }));
+  assert.equal(g.sheetConsent(), true, 'twenty-nine days is still inside the thirty');
+  store.set('atlas.customs.sheet.consent.v1', JSON.stringify({ state: 'granted', at: Date.now() - 31 * 86400000 }));
+  assert.equal(g.sheetConsent(), false, 'thirty days later the ask comes back');
+});
+
+test('a literal legacy yes is keep-prior and cannot be read as expired', () => {
+  const store = new Map([['atlas.customs.sheet.consent.v1', 'yes']]);
+  const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const g = new Function('localStorage', `
+    var SHEET_CONSENT = 'atlas.customs.sheet.consent.v1', CONSENT_DAYS = 30;
+    ` + fn('consentRecord') + fn('sheetConsent') + `
+    return { sheetConsent, consentRecord };
+  `)(localStorage);
+  assert.equal(g.consentRecord().keepPrior, true, 'an undated yes is keep-prior');
+  assert.equal(g.sheetConsent(), true, 'a rule written after it must not expire it');
+});
+
+test('no row is written before the worksheet opt-in is accepted', () => {
+  const store = new Map();
+  const localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); },
+    removeItem: (k) => { store.delete(k); },
+  };
+  const g = new Function('localStorage', `
+    var SHEET_PREFIX = 'atlas.customs.sheet.v2.', SHEET_LEGACY = 'atlas.customs.sheet.v1', SHEET_CONSENT = 'atlas.customs.sheet.consent.v1', CONSENT_DAYS = 30;
+    var MARKETS = ['EG'], sheetSaved = false, sheetNeedsConsent = false;
+    var sheet = [{ jurisdiction: 'EG', code: '1234567890' }];
+    ` + fn('marketKey') + fn('consentRecord') + fn('writeConsentRecord') + fn('sheetConsent') + fn('grantSheetConsent') + fn('saveSheet') + `
+    return { saveSheet, sheetConsent, grantSheetConsent, saved: () => sheetSaved, needs: () => sheetNeedsConsent };
+  `)(localStorage);
+
+  assert.equal(g.sheetConsent(), false, 'a fresh browser has not agreed to anything');
+  assert.equal(g.saveSheet(), false, 'the save must be refused, not written and explained later');
+  assert.equal(g.saved(), false);
+  assert.equal(g.needs(), true, 'the page has to know the refusal was consent, not a browser that will not store');
+  assert.equal(store.size, 0, 'nothing may reach storage before the box is ticked');
+
+  assert.equal(g.grantSheetConsent(), true);
+  assert.equal(g.sheetConsent(), true);
+  assert.equal(g.saveSheet(), true);
+  assert.equal(g.needs(), false);
+  assert.deepEqual(JSON.parse(store.get('atlas.customs.sheet.v2.EG')), [{ jurisdiction: 'EG', code: '1234567890' }]);
 });
 
 test('an amount the API refuses is refused by the page, with the same limit', () => {
