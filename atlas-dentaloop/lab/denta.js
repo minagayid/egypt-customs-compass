@@ -846,6 +846,55 @@ function rxBind($){
 }
 
 var STUDIO_FOOTER_COPY={"en":["Research preview below","Research design preview","If the preview is unavailable, the file check and case summary above still work."],"ar":["معاينة البحث بالأسفل","معاينة التصميم البحثية","لو المعاينة غير متاحة، ففحص الملف وملخص الحالة فوق يفضلوا شغالين."],"es":["Vista previa de investigación abajo","Vista previa del diseño de investigación","Si la vista previa no está disponible, la comprobación del archivo y el resumen del caso de arriba siguen funcionando."],"de":["Forschungsvorschau unten","Vorschau des Forschungsentwurfs","Ist die Vorschau nicht verfügbar, funktionieren die Dateiprüfung und die Fallzusammenfassung oben weiterhin."],"fr":["Aperçu de recherche ci-dessous","Aperçu de conception pour la recherche","Si l’aperçu est indisponible, la vérification du fichier et le résumé du cas ci-dessus restent utilisables."],"ru":["Исследовательский предпросмотр ниже","Предпросмотр исследовательской модели","Если предпросмотр недоступен, проверка файла и сводка случая выше по-прежнему работают."],"hi":["नीचे शोध पूर्वावलोकन","शोध डिज़ाइन पूर्वावलोकन","पूर्वावलोकन उपलब्ध न हो तो ऊपर की फ़ाइल जाँच और केस सारांश फिर भी काम करते हैं।"],"zh-hans":["下方研究预览","研究设计预览","如果预览不可用，上方的文件检查和案例摘要仍可使用。"]};
+var STUDIO_STATE_COPY={"en":["Loading the research preview…","The research preview could not be loaded. The file check and case summary above still work.","Try loading the preview again"],"ar":["جارٍ تحميل معاينة البحث…","تعذّر تحميل معاينة البحث. فحص الملف وملخص الحالة فوق يفضلوا شغالين.","جرّب تحميل المعاينة تاني"],"es":["Cargando la vista previa de investigación…","No se pudo cargar la vista previa de investigación. La comprobación del archivo y el resumen del caso de arriba siguen funcionando.","Volver a cargar la vista previa"],"de":["Die Forschungsvorschau wird geladen…","Die Forschungsvorschau konnte nicht geladen werden. Die Dateiprüfung und die Fallzusammenfassung oben funktionieren weiterhin.","Vorschau erneut laden"],"fr":["Chargement de l’aperçu de recherche…","L’aperçu de recherche n’a pas pu être chargé. La vérification du fichier et le résumé du cas ci-dessus restent utilisables.","Réessayer de charger l’aperçu"],"ru":["Загрузка исследовательского предпросмотра…","Не удалось загрузить исследовательский предпросмотр. Проверка файла и сводка случая выше по-прежнему работают.","Загрузить предпросмотр ещё раз"],"hi":["शोध पूर्वावलोकन लोड हो रहा है…","शोध पूर्वावलोकन लोड नहीं हो सका। ऊपर की फ़ाइल जाँच और केस सारांश फिर भी काम करते हैं।","पूर्वावलोकन फिर से लोड करें"],"zh-hans":["正在加载研究预览…","研究预览未能加载。上方的文件检查和案例摘要仍可使用。","重新加载预览"]};
+// The preview section says which state it is in, in the page's own words. loaded is set when the
+// studio actually paints a canvas into the section, failed when the studio module cannot load or
+// its data rejects, and nothing marks failure on a timer alone: a slow load that succeeds simply
+// reaches loaded. A reader is never told "loading" about something that will never load.
+var studioState='loading';
+function studioStateCopy(){return STUDIO_STATE_COPY[st.lang]||STUDIO_STATE_COPY.en}
+function applyStudioState(){
+ var host=document.getElementById('denta-anatomy');if(!host)return;
+ host.setAttribute('data-denta-state',studioState);
+ host.setAttribute('aria-busy',studioState==='loading'?'true':'false');
+ var line=host.querySelector('#denta-studio-state');
+ // loaded says nothing: the preview is on screen, so the line would only repeat it.
+ if(line)line.textContent=studioState==='failed'?studioStateCopy()[1]:studioState==='loading'?studioStateCopy()[0]:'';
+ var old=host.querySelector('[data-denta-retry]');if(old)old.remove();
+ if(studioState==='failed'&&line){
+  var b=document.createElement('button');b.type='button';b.className='d-btn sec';b.setAttribute('data-denta-retry','');
+  b.textContent=studioStateCopy()[2];
+  b.onclick=function(){
+   // retry the module, not the page: a fresh script element, and the state goes back to loading
+   studioState='loading';applyStudioState();
+   var s2=document.createElement('script');s2.src='/dentaloop/assets/crown-studio.js?retry='+Date.now();
+   s2.onerror=function(){setStudioState('failed')};document.body.appendChild(s2);
+  };
+  line.parentNode.insertBefore(b,line.nextSibling);
+ }
+}
+function setStudioState(state){
+ // loaded is final for the section that holds it: a later render must not put it back to loading.
+ if(state!=='loaded'&&studioState==='loaded')return;
+ studioState=state;applyStudioState();
+}
+function studioWatch(){
+ // The section is created once and survives a render, so the observer watches the document rather
+ // than the section: whatever replaces or fills it, the state follows.
+ function check(){var h=document.getElementById('denta-anatomy');if(h&&h.querySelector('canvas'))setStudioState('loaded')}
+ new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
+ check();
+ // A script element that never loads fires no event on itself unless the listener is on it before
+ // the request starts, so a module that is blocked or aborted is caught in the capture phase.
+ window.addEventListener('error',function(e){
+  var t=e&&e.target;
+  if(t&&t.tagName==='SCRIPT'&&/crown-studio\.js/.test(t.src||''))setStudioState('failed');
+ },true);
+ window.addEventListener('unhandledrejection',function(e){
+  var r=e&&e.reason&&String(e.reason&&(e.reason.url||e.reason.message)||e.reason);
+  if(r&&(r.indexOf('prepared-tooth-library')!==-1||r.indexOf('teeth.json')!==-1||r.indexOf('LICENSED_SCAN')!==-1))setStudioState('failed');
+ });
+}
 // This small sibling exists even if the preview script never loads. It is
 // outside #app, so neither a case redraw nor a late preview changes form layout.
 var STUDIO_CHECKED_COPY={"en":["Preview checked STL","Use this button if the file was chosen before the preview was ready. Only a file that passed the local file check can be selected here."],"ar":["معاينة ملف STL المفحوص","استخدم الزر لو اخترت الملف قبل جاهزية المعاينة. الزر بيقبل بس الملف اللي عدى فحص الملف المحلي."],"es":["Previsualizar STL comprobado","Usa este botón si elegiste el archivo antes de que la vista previa estuviera lista. Aquí solo se puede seleccionar un archivo que haya superado la comprobación local."],"de":["Geprüfte STL ansehen","Nutze diese Schaltfläche, wenn die Datei vor der fertigen Vorschau gewählt wurde. Hier kann nur eine Datei ausgewählt werden, die die lokale Dateiprüfung bestanden hat."],"fr":["Prévisualiser le STL vérifié","Utilisez ce bouton si le fichier a été choisi avant que l’aperçu ne soit prêt. Seul un fichier ayant passé la vérification locale peut être sélectionné ici."],"ru":["Просмотр проверенного STL","Используйте эту кнопку, если файл выбран до готовности просмотра. Здесь можно выбрать только файл, прошедший локальную проверку."],"hi":["जाँची गई STL का पूर्वावलोकन","यदि पूर्वावलोकन तैयार होने से पहले फ़ाइल चुनी गई थी, तो इस बटन का उपयोग करें। यहाँ केवल स्थानीय फ़ाइल जाँच पास करने वाली फ़ाइल चुनी जा सकती है।"],"zh-hans":["预览已检查的 STL","如果在预览就绪之前选择了文件，请使用此按钮。此处只能选择通过本地文件检查的文件。"]};
@@ -871,11 +920,14 @@ function ensureStudioFooter(){
  var app=document.getElementById('app');if(!app||!app.parentNode)return;
  var tx=STUDIO_FOOTER_COPY[st.lang]||STUDIO_FOOTER_COPY.en;
  var host=document.getElementById('denta-anatomy');
- if(!host){host=document.createElement('section');host.id='denta-anatomy';host.className='d-main denta-studio-host';host.tabIndex=-1;app.parentNode.insertBefore(host,app.nextSibling)}
+ if(!host){host=document.createElement('section');host.id='denta-anatomy';host.className='d-main denta-studio-host';host.tabIndex=-1;host.setAttribute('data-denta-state',studioState);host.setAttribute('aria-busy','true');app.parentNode.insertBefore(host,app.nextSibling);studioWatch()}
  var heading=host.querySelector('#denta-studio-heading');
  if(!heading){heading=document.createElement('h2');heading.id='denta-studio-heading';host.insertBefore(heading,host.firstChild)}
  var note=host.querySelector('#denta-studio-fallback');
  if(!note){note=document.createElement('p');note.id='denta-studio-fallback';note.className='d-meta';host.insertBefore(note,heading.nextSibling)}
+ // One line, always present, that carries the section's state in words a reader can act on.
+ var line=host.querySelector('#denta-studio-state');
+ if(!line){line=document.createElement('p');line.id='denta-studio-state';line.className='d-meta';line.setAttribute('role','status');host.insertBefore(line,note.nextSibling)}
  heading.textContent=tx[1];note.textContent=tx[2];host.setAttribute('aria-labelledby',heading.id);
  var checked=STUDIO_CHECKED_COPY[st.lang]||STUDIO_CHECKED_COPY.en;
  var btn=host.querySelector('#denta-studio-checked');
@@ -883,6 +935,9 @@ function ensureStudioFooter(){
  var hint=host.querySelector('#denta-studio-checked-note');
  if(!hint){hint=document.createElement('p');hint.id='denta-studio-checked-note';hint.className='d-meta';host.insertBefore(hint,btn.nextSibling)}
  btn.textContent=checked[0];hint.textContent=checked[1];updateCheckedStudioButton();
+ // The state is re-applied on every render rather than only when the section is created: a rewrite
+ // that keeps the section still has to keep what it says.
+ applyStudioState();
 }
 function render(){saveCase();var d=document.documentElement;d.lang=st.lang==='zh-hans'?'zh-Hans':st.lang;d.dir=st.lang==='ar'?'rtl':'ltr';document.title=T('title')+' · Atlas Workbench';
  // The site header owns the language menu now, so the in-page select is optional.
