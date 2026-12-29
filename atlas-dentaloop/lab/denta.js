@@ -389,7 +389,7 @@ function loReadSentence(){
  var text=String(box.value||'').trim();
  st.sentenceText=text;
  st.sentenceFilled=[];st.sentenceMissing=[];st.sentenceLeft=[];st.sentenceWarn=[];st.sentenceNothing=false;st.sentenceChart='';
- if(!text){render();return}
+ if(!text){render();dentaWatch();return}
  var read=LP().readOrder(text,{numbering:st.sys,today:LO().today()});
  var hand=st.orderHand||{};
  function take(k,v,label){
@@ -833,6 +833,57 @@ function rxPick(file){
  fr.onload=function(){if(gen!==rxGen)return;img.src=String(fr.result)};
  fr.onerror=function(){if(gen!==rxGen)return;rxFail(known)};
  fr.readAsDataURL(file);
+}
+// The anatomy block is filled by crown-studio.js. A reader must never be told "still loading"
+// about something that will never load, so the slot carries one state at a time and the words
+// follow it. loaded is set when the studio actually paints a canvas into the slot, failed when the
+// module itself fails to load or when its data rejects, and nothing marks failure on a timer alone:
+// a slow load that succeeds simply reaches loaded.
+function dentaSetState(state){
+ var el=document.getElementById('denta-anatomy');
+ if(!el||el.getAttribute('data-denta-state')==='loaded')return;
+ el.setAttribute('data-denta-state',state);
+ el.setAttribute('aria-busy',state==='loading'?'true':'false');
+ var st=el.querySelector('[role=status]');
+ if(!st)return;
+ var old=el.querySelector('[data-denta-retry]');
+ if(old)old.remove();
+ if(state==='failed'){
+  st.textContent=T('anatomy_failed');
+  var btn=document.createElement('button');
+  btn.type='button';btn.className='d-btn sec';btn.setAttribute('data-denta-retry','');
+  btn.textContent=T('anatomy_retry');
+  btn.onclick=function(){
+   // retry the module, not the page: a fresh script element, and the state goes back to loading
+   dentaSetState('loading');
+   var s2=document.createElement('script');
+   s2.src='/dentaloop/assets/crown-studio.js?retry='+Date.now();
+   s2.onerror=function(){dentaSetState('failed')};
+   document.body.appendChild(s2);
+  };
+  st.parentElement.insertBefore(btn,st.nextSibling);
+ } else if(state==='loading'){
+  st.textContent=T('anatomy_pending');
+ }
+}
+function dentaWatch(){
+ var el=document.getElementById('denta-anatomy');
+ if(el){
+  new MutationObserver(function(){
+   var sec=document.getElementById('denta-anatomy');
+   if(sec&&sec.querySelector('canvas')){dentaSetState('loaded')}
+  }).observe(el,{childList:true,subtree:true});
+ }
+ var scripts=document.querySelectorAll('script[src*="crown-studio.js"]');
+ for(var i=0;i<scripts.length;i++){
+  if(scripts[i].dataset&&scripts[i].dataset.dentaBound)continue;
+  scripts[i].addEventListener('error',function(){dentaSetState('failed')});
+  if(scripts[i].dataset)scripts[i].dataset.dentaBound='1';
+ }
+ window.addEventListener('unhandledrejection',function(e){
+  var r=e&&e.reason&&String(e.reason&&(e.reason.url||e.reason.message)||e.reason);
+  if(r&&(r.indexOf('prepared-tooth-library')!==-1||r.indexOf('teeth.json')!==-1||r.indexOf('LICENSED_SCAN')!==-1))dentaSetState('failed');
+ });
 }
 function rxBind($){
  var f=$('rx-file');if(f)f.onchange=function(){var file=this.files&&this.files[0];this.value='';rxPick(file)};
