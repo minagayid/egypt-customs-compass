@@ -315,7 +315,10 @@
      Arabic-Indic digits and thousands separators are read the way the person
      typed them, and every amount in the page is rounded the same way: half up,
      two decimals. */
-  var MAX_AMOUNT = 1e12;
+  /* The API refuses an amount above 1,000,000,000 (MAX_AMOUNT in lib/customs/handler.mjs).
+     The page used to allow 1e12, so it priced values the API would reject: a page that
+     accepts 999,999,999,999 and then fails at the API is the worse half of that pair. */
+  var MAX_AMOUNT = 1e9;
   /* Money rounds half up on the decimal that was typed, not on the binary float
      that represents it. 10.075 is 10.074999999999999289 in binary, so
      Math.round(v * 100) printed 10.07 while this page's rule, and the sentence
@@ -329,23 +332,64 @@
     if ((m[2] || '').length > 2 && Number((m[2] || '').charAt(2)) >= 5) cents += 1;
     return (n < 0 ? -cents : cents) / 100;
   }
+  /* How each language writes a number. One bundle serves eight languages, so the
+     parser has to read the reader's own convention and refuse the other one rather
+     than guess: 1.234,56 is one thousand two hundred and thirty-four in German and
+     an ambiguous string in English, and a silently misread customs value is worse
+     than a refusal. */
+  var NUMBER_FORMAT = {
+    'en': { group: ',', dec: '.', example: '1,234.56' },
+    'hi': { group: ',', dec: '.', example: '1,234.56' },
+    'zh-hans': { group: ',', dec: '.', example: '1,234.56' },
+    'de': { group: '.', dec: ',', example: '1.234,56' },
+    'es': { group: '.', dec: ',', example: '1.234,56' },
+    'ru': { group: ' ', dec: ',', example: '1 234,56' },
+    'fr': { group: '\u202f', dec: ',', example: '1\u202f234,56' },
+    'ar': { group: ',', dec: '.', example: '1,234.56' }
+  };
+  function amountShape(text, shape) {
+    var group = shape.group, dec = shape.dec;
+    /* A French thousands separator is a narrow no-break space, and readers paste a
+       plain space or a no-break space just as often: all three are the same group. */
+    var groupClass = group === '.' ? '\\.' : (group === ' ' || group === '\u202f') ? '[ \\u00A0\\u202F]' : ',';
+    var grouped = new RegExp('^[0-9]{1,3}(' + groupClass + '[0-9]{3})+(' + (dec === '.' ? '\\.' : dec) + '[0-9]+)?$');
+    var plain = new RegExp('^[0-9]+(' + (dec === '.' ? '\\.' : dec) + '[0-9]+)?$');
+    var body = null;
+    if (grouped.test(text)) body = text.split(group === ' ' || group === '\u202f' ? /[ \u00A0\u202F]/ : group).join('');
+    else if (plain.test(text)) body = text;
+    // Correctly space-grouped whole numbers are unambiguous in every locale.
+    else if (/^[0-9]{1,3}([ \u00A0\u202F][0-9]{3})+$/.test(text))
+      body = text.replace(/[ \u00A0\u202F]/g, '');
+    else if (dec === '.') {
+      /* Preserve correctly space-grouped whole numbers and dot-decimal inputs
+         accepted on this page before the locale-specific parser. */
+      var spaced = /^[0-9]{1,3}([ \u00A0\u202F][0-9]{3})+(\.[0-9]+)?$/;
+      if (spaced.test(text)) body = text.replace(/[ \u00A0\u202F]/g, '');
+    }
+    if (body == null) return null;
+    var parts = body.split(dec);
+    return { whole: parts[0], fraction: parts[1] || '' };
+  }
   function parseAmount(raw) {
     var text = String(raw == null ? '' : raw).trim();
     if (!text) return { ok: true, value: 0, empty: true };
     text = text.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
                .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
                .replace(/\u066B/g, '.').replace(/\u066C/g, ',');
-    // Strip only correctly grouped thousands separators, never arbitrary gaps.
-    if (text.indexOf(',') !== -1) {
-      if (!/^[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'ambiguous' };
-      text = text.replace(/,/g, '');
-    } else if (/[ \u00A0\u202F]/.test(text)) {
-      if (!/^[0-9]{1,3}([ \u00A0\u202F][0-9]{3})+(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'ambiguous' };
-      text = text.replace(/[ \u00A0\u202F]/g, '');
+    var own = NUMBER_FORMAT[LANG] || NUMBER_FORMAT.en;
+    var other = own.dec === '.' ? { group: '.', dec: ',' } : { group: ',', dec: '.' };
+    var shaped = amountShape(text, own);
+    if (shaped == null) {
+      // Written the other way round: valid for the other convention, not this one.
+      if (amountShape(text, other) != null) return { ok: false, code: 'other_locale', example: own.example };
+      if (text.indexOf(',') !== -1 || text.indexOf('.') !== -1 || /[ \u00A0\u202F]/.test(text)) return { ok: false, code: 'ambiguous' };
+      return { ok: false, code: 'invalid' };
     }
-    if (!/^[0-9]+(\.[0-9]+)?$/.test(text)) return { ok: false, code: 'invalid' };
-    var parts = text.split('.');
-    var whole = Number(parts[0]), fraction = parts[1] || '';
+    // Do not round an input that could also be a grouped whole number in
+    // the other convention. The existing invalid-amount message requests two decimals.
+    if (shaped.fraction.length > 2 && amountShape(text, other) != null)
+      return { ok: false, code: 'too_many_decimals' };
+    var whole = Number(shaped.whole), fraction = shaped.fraction;
     if (whole > MAX_AMOUNT || (whole === MAX_AMOUNT && /[1-9]/.test(fraction))) return { ok: false, code: 'too_large' };
     var cents = whole * 100 + Number((fraction + '00').slice(0, 2));
     if (fraction.length > 2 && fraction.charAt(2) >= '5') cents += 1;
@@ -355,7 +399,11 @@
   function num(el) {
     var p = parseAmount(el ? el.value : '');
     if (el) el.setAttribute('aria-invalid', p.ok ? 'false' : 'true');
-    if (!p.ok) setStatus(L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'), 'error');
+    if (!p.ok) setStatus(p.code === 'too_large'
+      ? L('too_large', 'That amount is larger than this page will price: the limit is 1,000,000,000.')
+      : p.code === 'other_locale'
+        ? fmt(L('other_format', 'That amount is written in another country\u2019s number format. On this page write it like {example}.'), { example: p.example })
+        : L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.'), 'error');
     return p.ok ? p.value : 0;
   }
   function tariffUrl(r) {

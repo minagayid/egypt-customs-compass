@@ -10,10 +10,10 @@ function fn(name,optional=false){
  return source.slice(start,end+4);
 }
 const row=()=>({jurisdiction:'EG',regime:'MFN',component:'duty',code:'1234567890',currency:'EGP',receipt_version:1,cif:1000,rate:10,en:'synthetic item',shown:{currency:'EGP',customs_value:1000,total:100,landed:1100,charges:[{label:'Duty',rate:'10%',base:1000,amount:100}]},fx:null});
-function harness(rows=[row()]){
+function harness(rows=[row()],lang='en'){
  const nodes={},events=[];
  function node(){const self={textContent:'',innerHTML:'',hidden:false,disabled:false,value:'',attrs:{},handlers:{},children:[],setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];},appendChild(c){this.children.push(c);},addEventListener(k,f){this.handlers[k]=f;},querySelector(q){return this[q]??=node();},querySelectorAll(){return [];}};return self;}
- const context={sheet:rows,sheetSaved:true,LANG:'en',t:{},MAX_AMOUNT:1e12,selected:null,repriceGate:null,boundCurrent:()=>false,cardAnswer:null,fx:{base:'EGP'},mode:'EG',marketGen:1,chosenTreatment:'',pendingMoney:null,moneyOnScreen:false,
+ const context={sheet:rows,sheetSaved:true,LANG:lang,t:{},MAX_AMOUNT:1e9,selected:null,repriceGate:null,boundCurrent:()=>false,cardAnswer:null,fx:{base:'EGP'},mode:'EG',marketGen:1,chosenTreatment:'',pendingMoney:null,moneyOnScreen:false,
  sheetBox:node(),sheetList:node(),sheetCount:node(),sheetTotal:node(),status:node(),csvBtn:node(),addBtn:node(),download:node(),inv:{value:'1000'},frt:{value:''},ins:{value:''},
  document:{createElement:node,getElementById:(id)=>nodes[id]??=node()},
  L:(k,d)=>d,fmt:(s,v)=>s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??''),esc:x=>String(x??''),counted:String,regimeWord:r=>r.regime,tariffText:String,money:n=>Number(n).toFixed(2),
@@ -21,8 +21,10 @@ function harness(rows=[row()]){
  readSheet:()=>JSON.parse(JSON.stringify(context.saved??context.sheet)),
  setStatus(s,state){context.status.textContent=s;context.status.setAttribute('data-state',state);},quoteBindings:new WeakMap()
  };
- const names=['round2','parseAmount','toEgp','rateOnlyWorksheetRow','rateOnlyValueLabel','marketSubtotalLabel','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','declarationScopeNotice','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
- runInNewContext(names.map(n=>fn(n,true)).join('\n'),context);
+ const names=['round2','amountShape','parseAmount','toEgp','rateOnlyWorksheetRow','rateOnlyValueLabel','marketSubtotalLabel','knownRows','sheetMarkets','marketSubtotal','sheetTotalNow','paintSubtotals','sheetRows','csvCell','declarationScopeNotice','sheetCsv','syncActions','chargesShown','answerForRow','worksheetRowIssue','receiptMatches','validReceiptMoney','fxReceipt','sameReceiptFx','editWorksheetRow','worksheetBlocked','sheetIssueCopy','currentQuoteInput','currentCif','quoteInputMatches','cardReceipt','cardExportReady','canReplaceWorksheetRow'];
+ const numberFormat=/var NUMBER_FORMAT = (\{[\s\S]*?\n  \});/.exec(source);
+ assert.ok(numberFormat,'NUMBER_FORMAT is in the page source');
+ runInNewContext('var NUMBER_FORMAT = '+numberFormat[1]+';\n'+names.map(n=>fn(n,true)).join('\n'),context);
  context.sheetRows();
  context.edit=(raw,i=0)=>{const field=context.sheetList.children[i]['input.sval'];field.value=raw;field.handlers.input();};
  return context;
@@ -204,4 +206,44 @@ test('Egypt receipt and total display do not get Australian marker or subtotal w
  runInNewContext(fn('askMoney'),h);h.askMoney(a);
  const joined=newList.children.map(c=>c.innerHTML).join(' ');
  assert.match(joined,/Total charges.*100 EGP/);assert.match(joined,/1100 EGP/);assert.doesNotMatch(joined,/Conditional priced-charge/);
+});
+
+test('an amount the API refuses is refused by the page, with the same limit', () => {
+ const h=harness();
+ assert.equal(h.parseAmount('999999999999').ok,false,'a trillion must not price');
+ assert.equal(h.parseAmount('999999999999').code,'too_large');
+ assert.equal(h.parseAmount('1000000001').ok,false,'one over the limit must not price');
+ assert.equal(h.parseAmount('1000000000').ok,true,'exactly the limit prices');
+ assert.equal(h.parseAmount('-100').ok,false);
+ // The page and the API must not drift apart: one limit, read from both files.
+ const pageLimit=/var MAX_AMOUNT = ([0-9.e+]+);/.exec(source)[1];
+ const apiLimit=/const MAX_AMOUNT = ([0-9]+);/.exec(readFileSync(new URL('../lib/customs/handler.mjs',import.meta.url),'utf8'))[1];
+ assert.equal(Number(pageLimit),Number(apiLimit),'the page prices a different ceiling than the API accepts');
+});
+
+test('each language reads its own number format and refuses the other one', () => {
+ const cases=[
+  ['en','1,234.56',1234.56],['en','1234.56',1234.56],
+  ['de','1.234,56',1234.56],['de','1234,56',1234.56],
+  ['es','1.234,56',1234.56],['fr','1\u202f234,56',1234.56],['fr','1 234,56',1234.56],
+  ['ru','1 234,56',1234.56],['hi','1,234.56',1234.56],['zh-hans','1,234.56',1234.56],
+  ['ar','1,234.56',1234.56]
+ ];
+ for (const [lang,text,want] of cases) {
+  const h=harness([],lang);
+  const got=h.parseAmount(text);
+  assert.equal(got.ok,true,lang+' refused its own form '+text);
+  assert.equal(got.value,want,lang+' misread '+text);
+ }
+ const foreign=[['de','1,234.56','1.234,56'],['fr','1,234.56','1\u202f234,56'],['es','1,234.56','1.234,56'],['ru','1,234.56','1 234,56'],['en','1.234,56','1,234.56']];
+ for (const [lang,text,example] of foreign) {
+  const h=harness([],lang);
+  const got=h.parseAmount(text);
+  assert.equal(got.ok,false,lang+' accepted the other locale form '+text);
+  assert.equal(got.code,'other_locale',lang+' did not name the reason for '+text);
+  assert.equal(got.example,example,lang+' did not carry its own example');
+ }
+ // The English page keeps every amount it prices today.
+ const en=harness([],'en');
+ for (const text of ['1000','1,000.50','0.99','12']) assert.equal(en.parseAmount(text).ok,true,'en lost '+text);
 });

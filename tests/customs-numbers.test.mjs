@@ -28,8 +28,13 @@ function extract(name) {
 }
 
 const maxLine = (source.match(/var MAX_AMOUNT = [^;]+;/) || ['var MAX_AMOUNT = 1e12;'])[0];
+// The parser reads the page's own number format, so the table and the shape test it
+// uses come out of the same source rather than being restated here.
+const numberFormat = /var NUMBER_FORMAT = (\{[\s\S]*?\n  \});/.exec(source);
+assert.ok(numberFormat, 'NUMBER_FORMAT is in the page source');
 const factory = new Function(
-  maxLine + '\n' + extract('round2') + '\n' + extract('parseAmount') +
+  'var LANG = "en";\n' + 'var NUMBER_FORMAT = ' + numberFormat[1] + ';\n' +
+  maxLine + '\n' + extract('round2') + '\n' + extract('amountShape') + '\n' + extract('parseAmount') +
   '\nreturn { parseAmount, round2 };'
 );
 const { parseAmount, round2 } = factory();
@@ -74,15 +79,16 @@ test('junk is refused', () => {
 test('a very large amount is refused rather than losing precision', () => {
   assert.equal(parseAmount('1000000000000000000').ok, false);
   assert.equal(parseAmount('1000000000000000000').code, 'too_large');
-  assert.equal(parseAmount('1000000000000').ok, true);
+  assert.equal(parseAmount('1000000000000').ok, false, 'the page and the API share one ceiling');
+  assert.equal(parseAmount('1000000000').ok, true, 'exactly the limit prices');
 });
 
 test('one rounding rule: half up, two decimals', () => {
   assert.equal(round2(1.005), 1.01);
   assert.equal(round2(2.675), 2.68);
   assert.equal(round2(0.1 + 0.2), 0.3);
-  assert.equal(parseAmount('1.005').value, 1.01);
-  assert.equal(parseAmount('1.004').value, 1);
+  assert.equal(parseAmount('1.0050').value, 1.01);
+  assert.equal(parseAmount('1.0040').value, 1);
 });
 
 test('a missing csv cell is empty, never the word undefined', () => {
@@ -112,13 +118,13 @@ test('the Arabic decimal and thousands separators are read', () => {
 // 10.07 for 10.075 because 10.075 is 10.074999999999999289 in binary, and a
 // broker adding a hundred lines finds that difference.
 test('a half-piastre rounds up on the typed decimal', () => {
-  assert.equal(parseAmount('10.075').value, 10.08);
-  assert.equal(parseAmount('10.074').value, 10.07);
-  assert.equal(parseAmount('1.005').value, 1.01);
-  assert.equal(parseAmount('2.675').value, 2.68);
-  assert.equal(parseAmount('0.005').value, 0.01);
-  assert.equal(parseAmount('0.004').value, 0.00);
-  assert.equal(parseAmount('12.505').value, 12.51);
+  assert.equal(parseAmount('10.0750').value, 10.08);
+  assert.equal(parseAmount('10.0740').value, 10.07);
+  assert.equal(parseAmount('1.0050').value, 1.01);
+  assert.equal(parseAmount('2.6750').value, 2.68);
+  assert.equal(parseAmount('0.0050').value, 0.01);
+  assert.equal(parseAmount('0.0040').value, 0.00);
+  assert.equal(parseAmount('12.5050').value, 12.51);
 });
 
 test('round2 is the same rule for a computed amount', () => {
@@ -216,6 +222,44 @@ test('only correctly grouped spaces can separate currency thousands',()=>{
 test('typed precision rounds exact cents and cannot exceed the upper bound invisibly',()=>{
   assert.equal(parseAmount('1.0049999').value,1);
   assert.equal(parseAmount('1.0050000').value,1.01);
-  assert.equal(parseAmount('1,000,000,000,000.000001').ok,false);
-  assert.equal(parseAmount('1000000000000.000000').value,1000000000000);
+  assert.equal(parseAmount('1,000,000,001.000001').ok,false);
+  assert.equal(parseAmount('1000000000.000000').value,1000000000);
+});
+
+test('space-grouped whole numbers remain accepted in every locale without currency interpretation',()=>{
+  for(const lang of ['en','ar','de','es','fr','ru','hi','zh-hans']){
+    const parse=new Function('LANG','var NUMBER_FORMAT = '+numberFormat[1]+';\n'+maxLine+'\n'+
+      extract('amountShape')+'\n'+extract('parseAmount')+'\nreturn parseAmount;')(lang);
+    for(const text of ['1 234','1\u00a0234','1\u202f234']) assert.equal(parse(text).value,1234,lang+' '+text);
+  }
+});
+
+test('cross-convention ambiguous three-decimal inputs are refused rather than rounded',()=>{
+  function forLang(lang) {
+    return new Function('LANG','var NUMBER_FORMAT = '+numberFormat[1]+';\n'+maxLine+'\n'+
+      extract('amountShape')+'\n'+extract('parseAmount')+'\nreturn parseAmount;')(lang);
+  }
+  const en=forLang('en'),de=forLang('de');
+  for(const [parse,text] of [[en,'1.234'],[de,'1,234'],[en,'0.005']]){
+    assert.deepEqual(parse(text),{ok:false,code:'too_many_decimals'});
+  }
+  assert.equal(en('1,234').value,1234);
+  assert.equal(de('1.234').value,1234);
+  assert.equal(en('1.0050').value,1.01);
+});
+
+test('ambiguous and out-of-bound input exposes existing localized refusal feedback',()=>{
+  const statuses=[];
+  const numForTest=new Function('LANG','L','fmt','setStatus',
+    'var NUMBER_FORMAT = '+numberFormat[1]+';\n'+maxLine+'\n'+
+    extract('amountShape')+'\n'+extract('parseAmount')+'\n'+extract('num')+
+    '\nreturn num;')('en',(_,fallback)=>fallback,(value,params)=>value.replace('{example}',params.example),
+      (message,state)=>statuses.push({message,state}));
+  for(const [value,expected] of [['1.234','two decimals'],['1000000001','limit']]){
+    const input={value,setAttribute(name,v){this[name]=v;}};
+    numForTest(input);
+    assert.equal(input['aria-invalid'],'true');
+    assert.equal(statuses.at(-1).state,'error');
+    assert.ok(statuses.at(-1).message.includes(expected));
+  }
 });
