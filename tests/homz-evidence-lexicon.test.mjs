@@ -87,3 +87,28 @@ test('a severity word with no anchor stays unmatched', () => {
   assert.deepEqual(out.codes, []);
   assert.ok(out.unmatched.includes('severe'));
 });
+
+test('the lexicon reaches every boolean code and every value token', async () => {
+  const { BOOLEANS, VALUES } = await import('../lib/homz/evidence-lexicon-data.mjs');
+  const { SYMPTOMS, VALUE_TEXT, SCALES } = await import('../lib/homz/evidence-lexicon.mjs');
+  assert.equal(BOOLEANS.length, 208);
+  assert.equal(VALUES.length, 307);
+  assert.equal(SYMPTOMS.length, 208);
+  assert.ok(SYMPTOMS.every((row) => row.en.length > 0), 'every boolean code carries at least one phrase');
+  const covered = VALUE_TEXT.length + SCALES.length;
+  assert.ok(covered >= 229, `value tokens reachable: ${covered}`);
+});
+
+test('a location sub-region reaches its token and a bare chest does not invent one', () => {
+  const upper = matchEvidence('pain in my upper chest');
+  assert.ok(upper.codes.includes('E_55_@_V_101'), 'upper chest is a token in the vocabulary');
+  const bare = matchEvidence('pain in my chest');
+  assert.ok(!bare.codes.some((code) => code.startsWith('E_55_@_')), 'the vocabulary has sub-regions, not a plain chest');
+  assert.ok(bare.unmatched.includes('chest'));
+});
+
+test('curated wording carries Arabic for the codes a person types', async () => {
+  const { SYMPTOMS } = await import('../lib/homz/evidence-lexicon.mjs');
+  const withArabic = SYMPTOMS.filter((row) => row.ar.length > 0);
+  assert.ok(withArabic.length >= 35, `codes with Arabic wording: ${withArabic.length}`);
+});

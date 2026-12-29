@@ -137,7 +137,7 @@ function ageBand(decade) {
 function rankCase() {
   const entry = current();
   const notes = notesBox.value.trim();
-  const matched = notes ? matchEvidence(notes) : { present: [], denied: [], characters: [], codes: [], unmatched: [] };
+  const matched = notes ? matchEvidence(notes) : { present: [], denied: [], characters: [], values: [], scoredDenials: [], codes: [], unmatched: [] };
   const typed = matched.codes;
   const codes = [entry.sex === 'M' ? 'SEX_M' : 'SEX_F', `AGEB_${entry.decade}`, ...entry.codes, ...typed];
   const { ranked, reported } = rank(model, codes, { top: 5 });
@@ -180,7 +180,7 @@ function rankCase() {
   } else if (typed.length === 0) {
     typedLine.textContent = `${t.yourWords}: ${t.nothingMatched}`;
   } else {
-    const named = [...matched.present, ...matched.characters].map((row) => `${row.code} (${row.phrase})`);
+    const named = [...matched.present, ...matched.characters, ...(matched.values || [])].map((row) => `${row.code} (${row.phrase})`);
     typedLine.textContent = `${t.yourWords}: ${named.join(', ')}.`;
   }
 

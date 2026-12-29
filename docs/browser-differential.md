@@ -119,3 +119,31 @@ score. The page prints such a denial and says it was not scored. It does not app
 penalty, and it does not infer absence from the presence counts: doing that was tested and predicts
 1.00 absence for whole condition families where the measured rate is 0.00. A hand-set penalty is a
 policy option nobody has chosen, not behaviour of this page.
+
+## Coverage, before and after
+
+| | before | after |
+| --- | --- | --- |
+| boolean codes with an entry | 35 of 208 | **208 of 208** |
+| of those, wording a patient types, English and Arabic | 35 | 35 curated, 173 derived from the release's question |
+| pain characters | 15 of 16 | 15 of 16 (the sixteenth is `NA`) |
+| value tokens matched as text | 0 of 307 | **229** |
+| scale tokens reachable by a number | 0 | 39 (`E_56` 11, `E_136` 11, `E_134` 9, `E_132` 8) |
+
+Two rules keep the derivation honest, and both came from watching it fail:
+
+- **A single derived word is never a phrase.** "fever and cough for three days" was reaching the
+  code for "unable to move for 3 days" through the word *days*. One word shared by several codes is
+  not a signal.
+- **A qualified question is never shortened.** `E_14` is chest pain *at rest*; shortening it to
+  "chest pain" made "no chest pain" deny the wrong code. 41 of the 208 questions carry a qualifier
+  and keep their full wording.
+
+The location vocabulary is sub-regions, not regions: `upper chest`, `lower chest`, `side of the
+chest(R)` are tokens and a plain "chest" is not, so the page prints "chest" as unmatched rather than
+picking a sub-region on the person's behalf. Arabic covers the 35 curated codes and a short list of
+places and colours; an Arabic location outside that list is reported unmatched, not guessed.
+
+`E_58` (precision of location) and `E_59` (speed of onset) are ordinal scales with no natural typed
+numeric form, so their 22 tokens are not reachable from a sentence. They are asked back in the
+questions path instead.
