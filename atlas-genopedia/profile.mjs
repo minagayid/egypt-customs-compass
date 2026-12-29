@@ -729,16 +729,17 @@ function sequencePanel(){
     seq.readAs=readAs.value;
     if(seq.text)void runAnalysis();
   };
-  /* A file is the other way a sequence arrives, and a variant file is the other
-     thing a person has on disk. The input is hidden and the label carries the
-     page's own words, so the browser's "Choose File" never appears mid-sentence in
-     a language the page is not written in. */
-  const fileInput=el('input',{type:'file',accept:'.fasta,.fa,.fna,.faa,.vcf,text/plain'});
-  fileInput.style.cssText='position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0';
-  const fileLabel=el('label',{class:'seq-file'},fileInput,el('span',{class:'seq-file-btn'},fileCopy(lang,'pick')));
-  fileLabel.style.cssText='display:inline-flex;align-items:center;gap:8px;margin-block:6px;cursor:pointer';
-  const fileButton=fileLabel.querySelector('.seq-file-btn');
-  if(fileButton)fileButton.style.cssText='display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600';
+  /* A localized native button opens the existing local file chooser once,
+     without relying on a visually clipped input for keyboard focus. */
+  const fileInput=el('input',{type:'file',id:'seq-analysis-file',accept:'.fasta,.fa,.fna,.faa,.vcf,text/plain','aria-label':fileCopy(lang,'pick'),tabindex:'-1'});
+  fileInput.hidden=true;fileInput.style.cssText='display:none';
+  const fileButton=el('button',{class:'seq-file-btn',id:'seq-analysis-pick',type:'button'},fileCopy(lang,'pick'));
+  fileButton.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600';
+  fileButton.onfocus=()=>{fileButton.style.outline='2px solid currentColor';fileButton.style.outlineOffset='3px';};
+  fileButton.onblur=()=>{fileButton.style.outline='';fileButton.style.outlineOffset='';};
+  fileButton.onclick=()=>fileInput.click();
+  const fileLabel=el('div',{class:'seq-file'},fileInput,fileButton);
+  fileLabel.style.cssText='display:inline-flex;align-items:center;gap:8px;margin-block:6px';
   /* The file's own line and the record chooser live in the page state, not only in
      the nodes built here: a render rebuilds this panel, and a message written to a
      node that is about to be replaced is a message nobody sees. */

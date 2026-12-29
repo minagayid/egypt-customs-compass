@@ -586,8 +586,30 @@
        that lands on a half piastre can print a piastre less than the rule says. */
     return round2(v * fx.rate);
   }
+  var valueInputWarning = '';
   function paintValue() {
-    var a = num(inv), b = num(frt), c = num(ins);
+    var fields = [inv, frt, ins], ids = ['cc-inv', 'cc-frt', 'cc-ins'];
+    var invalid = [];
+    var parsed = fields.map(function (el, i) {
+      var p = parseAmount(el ? el.value : '');
+      if (el) el.setAttribute('aria-invalid', p.ok ? 'false' : 'true');
+      if (!p.ok) invalid.push(ids[i]);
+      return p;
+    });
+    if (invalid.length) {
+      valueInputWarning = badAmountMessage(invalid);
+      setStatus(valueInputWarning, 'error');
+      valueBox.hidden = true;
+      return;
+    }
+    var genericWarning = L('bad_number', 'That is not a number I can use: enter an amount in digits, up to two decimals, not negative.');
+    // Clear only amount-validation errors, never a source/search/FX warning.
+    if (status.getAttribute('data-state') === 'error' &&
+        (status.textContent === valueInputWarning || status.textContent === genericWarning)) {
+      setStatus('', '');
+    }
+    valueInputWarning = '';
+    var a = parsed[0].value, b = parsed[1].value, c = parsed[2].value;
     if (!a && !b && !c) { valueBox.hidden = true; return; }
     valueBox.hidden = false;
     var ea = toEgp(a), eb = toEgp(b), ec = toEgp(c);
@@ -871,6 +893,16 @@
   function csvCell(v) {
     return v == null ? '' : String(v);
   }
+  // Reuse the same localized public scope notice in standalone documents.
+  // The displayed page remains the source of translation for all eight locales.
+  function declarationScopeNotice() {
+    var note = document.getElementById('cc-declaration-scope');
+    var copy = note && String(note.textContent || '').trim();
+    if (copy) return copy;
+    return LANG === 'ar'
+      ? 'هذا الموقع العام لا يستقبل الإقرارات الجمركية ولا يقدّمها، وهو غير متصل بنظام حكومي لتقديم الإقرارات. هذا حد مقصود للأداة.'
+      : 'This public site does not accept or file customs declarations and is not connected to a government declaration system. This is an intentional limit.';
+  }
   function sheetCsv() {
     if (worksheetBlocked()) return null;
     /* The customs value and the duties are different numbers and sit in
@@ -943,6 +975,8 @@
         fmt(L('csv_market_note', '{market} only'), { market: priced[0] || '\u2014' });
       rows.push(['', '', '', '', totalLabel, '', 'EGP', total.toFixed(2), '', '', '']);
     }
+    // Like the subtotal/total notes above, this is a non-data row: no code or amount.
+    rows.push(['', '', '', '', declarationScopeNotice()]);
     return rows.map(function (r) {
       // Keep subtotal/total rows aligned with the same 19-column export schema.
       while (r.length < rows[0].length) r.push('');
@@ -1005,38 +1039,41 @@
     var a = num(inv), b = num(frt), c = num(ins);
     var ea = toEgp(a), eb = toEgp(b), ec = toEgp(c);
     var converted = ea != null && eb != null && ec != null;
-    var lines = ['Atlas Workbench · Customs Compass worksheet · ' + new Date().toISOString().slice(0, 10), ''];
+    function noteLabel(en, ar) { return LANG === 'ar' ? ar : en; }
+    var lines = [noteLabel('Atlas Workbench · Customs Compass selected-line note · ', 'Atlas Workbench · Customs Compass · مذكرة البند المحدد · ') + new Date().toISOString().slice(0, 10),
+      noteLabel('This note uses the currently selected line and the amounts on this page, not saved worksheet rows. Download the worksheet CSV for saved rows.', 'تعرض هذه المذكرة البند المحدد حاليًا والمبالغ على هذه الصفحة، لا صفوف ورقة العمل المحفوظة. نزّل ملف CSV لورقة العمل للاطلاع على الصفوف المحفوظة.'),
+      noteLabel('Published source text and recorded identifiers remain in their original language.', 'تبقى نصوص المصادر المنشورة والمعرّفات المسجلة بلغتها الأصلية.'), ''];
     if (selected) {
-      lines.push('Commodity code: ' + selected.code + ' — ' + label(selected));
-      lines.push('Published ordinary import rate: ' + (selected.rateLabel != null ? selected.rateLabel : selected.rate + '%'));
+      lines.push(noteLabel('Commodity code: ', 'رمز السلعة: ') + selected.code + ' — ' + label(selected));
+      lines.push(noteLabel('Published ordinary import rate: ', 'معدل الاستيراد العادي المنشور: ') + (selected.rateLabel != null ? selected.rateLabel : selected.rate + '%'));
       /* "Gazette: , page ," told a reader the fields were empty rather than
          absent, and the read date was typed in once and left behind by the next
          release. */
       if (selected.year || selected.page) {
-        lines.push('Gazette: ' + [selected.year,
-          selected.page ? 'page ' + selected.page : '',
-          selected.eff ? 'effective ' + selected.eff : ''].filter(Boolean).join(', '));
+        lines.push(noteLabel('Gazette: ', 'الجريدة الرسمية: ') + [selected.year,
+          selected.page ? noteLabel('page ', 'صفحة ') + selected.page : '',
+          selected.eff ? noteLabel('effective ', 'ساري من ') + selected.eff : ''].filter(Boolean).join(', '));
       }
-      if (selected.read_on) lines.push('Rate read on: ' + selected.read_on);
-      lines.push('Tariff record: ' + tariffUrl(selected));
-      if (gazetteUrl(selected)) lines.push('Gazette page: ' + gazetteUrl(selected));
+      if (selected.read_on) lines.push(noteLabel('Rate read on: ', 'تاريخ الاطلاع على المعدل: ') + selected.read_on);
+      lines.push(noteLabel('Tariff record: ', 'سجل التعريفة: ') + tariffUrl(selected));
+      if (gazetteUrl(selected)) lines.push(noteLabel('Gazette page: ', 'صفحة الجريدة الرسمية: ') + gazetteUrl(selected));
     } else {
-      lines.push('Commodity code: not selected');
+      lines.push(noteLabel('Commodity code: not selected', 'لم يُحدد رمز السلعة'));
     }
     lines.push('');
     if (fx.base !== 'EGP') {
-      lines.push('Given in ' + fx.base + ': invoice ' + money(a) + ', freight ' + money(b) + ', insurance ' + money(c));
+      lines.push(noteLabel('Given in ', 'العملة المدخلة: ') + fx.base + ': ' + noteLabel('invoice ', 'الفاتورة ') + money(a) + noteLabel(', freight ', '، الشحن ') + money(b) + noteLabel(', insurance ', '، التأمين ') + money(c));
       lines.push(converted
-        ? 'Exchange rate: 1 ' + fx.base + ' = ' + String(fx.rate) + ' EGP, ' + (fx.source && fx.source.name ? fx.source.name : 'source not named') +
-          (fx.source && fx.source.url ? ', ' + fx.source.url : '') + (fx.as_of ? ', ' + fx.as_of : '') + (fx.read_at ? ', read ' + fx.read_at : '') +
-          '. A reference rate: a declaration uses the rate the authority sets on the day you declare.'
-        : 'Exchange rate: not read, so the value was not converted.');
+        ? noteLabel('Exchange rate: 1 ', 'سعر الصرف: 1 ') + fx.base + ' = ' + String(fx.rate) + ' EGP, ' + (fx.source && fx.source.name ? fx.source.name : noteLabel('source not named', 'المصدر غير مسمى')) +
+          (fx.source && fx.source.url ? ', ' + fx.source.url : '') + (fx.as_of ? ', ' + fx.as_of : '') + (fx.read_at ? noteLabel(', read ', '، تاريخ الاطلاع ') + fx.read_at : '') +
+          noteLabel('. A reference rate: a declaration uses the rate the authority sets on the day you declare.', '. سعر مرجعي؛ يستخدم الإقرار السعر الذي تحدده الجهة المختصة في تاريخ تقديمه.')
+        : noteLabel('Exchange rate: not read, so the value was not converted.', 'لم يُقرأ سعر الصرف؛ لذلك لم تُحوّل القيمة.'));
     }
-    lines.push('Invoice: ' + (converted ? money(ea) : money(a) + ' ' + fx.base) + ' EGP');
-    lines.push('Freight: ' + (converted ? money(eb) : money(b) + ' ' + fx.base) + ' EGP');
-    lines.push('Insurance: ' + (converted ? money(ec) : money(c) + ' ' + fx.base) + ' EGP');
-    lines.push('Customs value (invoice + freight + insurance): ' +
-      (converted ? money(ea + eb + ec) + ' EGP' : 'not converted'));
+    lines.push(noteLabel('Invoice: ', 'الفاتورة: ') + (converted ? money(ea) + ' EGP' : money(a) + ' ' + fx.base));
+    lines.push(noteLabel('Freight: ', 'الشحن: ') + (converted ? money(eb) + ' EGP' : money(b) + ' ' + fx.base));
+    lines.push(noteLabel('Insurance: ', 'التأمين: ') + (converted ? money(ec) + ' EGP' : money(c) + ' ' + fx.base));
+    lines.push(noteLabel('Customs value (invoice + freight + insurance): ', 'القيمة الجمركية (الفاتورة + الشحن + التأمين): ') +
+      (converted ? money(ea + eb + ec) + ' EGP' : noteLabel('not converted', 'لم تُحوّل')));
     lines.push('');
     /* The text file used to say the duty was not calculated while the screen
        above it printed the duty, the levy and the VAT. It now carries the same
@@ -1047,29 +1084,30 @@
        duty was not calculated under a card that showed the duty. */
     var shown = cardReceipt(currentCif()).shown;
     if (shown && shown.charges && shown.charges.length) {
-      lines.push('Charges shown on the page:');
+      lines.push(noteLabel('Charges shown on the page:', 'الرسوم المعروضة على الصفحة:'));
       var shownCurrency = shown.total_kind === 'partial_standard_electronic_subtotal' ? shown.currency : 'EGP';
       shown.charges.forEach(function (c) {
         lines.push('  ' + c.label + ': ' + c.rate +
-          ' on ' + (c.base == null ? 'a base the line does not state' : money(c.base) + ' ' + shownCurrency + ' (' + (c.base_state || 'base not stated') + ')') +
-          ' = ' + (c.amount == null ? 'not priced' : money(c.amount) + ' ' + shownCurrency));
+          noteLabel(' on ', ' على ') + (c.base == null ? noteLabel('a base the line does not state', 'أساس غير مذكور في البند') : money(c.base) + ' ' + shownCurrency + ' (' + (c.base_state || noteLabel('base not stated', 'الأساس غير مذكور')) + ')') +
+          ' = ' + (c.amount == null ? noteLabel('not priced', 'لم يُحسب مبلغها') : money(c.amount) + ' ' + shownCurrency));
       });
       var partialAu = shown.total_kind === 'partial_standard_electronic_subtotal';
       if (shown.total != null) lines.push((partialAu
         ? (LANG === 'ar' ? 'المجموع الفرعي للرسوم المحسوبة فقط، وليس التكلفة النهائية الكاملة: ' : 'Conditional priced-charge subtotal, not full landed cost: ')
-        : (shown.charges.some(function(c){return c.amount == null;}) ? 'Subtotal of priced charges; unpriced charges excluded: ' : 'Total of the charges: ')) + money(shown.total) + ' ' + (shown.currency || 'EGP'));
-      if (!partialAu && shown.landed != null) lines.push('Customs value plus the charges: ' + money(shown.landed) + ' ' + (shown.currency || 'EGP'));
-      if (shown.as_of) lines.push('Rates as of: ' + shown.as_of);
-      if (shown.citation) lines.push('Legal provenance: ' + shown.citation);
-      if (shown.eff) lines.push('Effective from: ' + shown.eff);
-      if (shown.excludes) lines.push('Not included: ' + shown.excludes);
-      if (shown.assumptions) lines.push('Assumptions: ' + shown.assumptions);
+        : (shown.charges.some(function(c){return c.amount == null;}) ? noteLabel('Subtotal of priced charges; unpriced charges excluded: ', 'مجموع فرعي للرسوم المحسوبة، دون الرسوم غير المحسوبة: ') : noteLabel('Total of the charges: ', 'إجمالي الرسوم المعروضة: '))) + money(shown.total) + ' ' + (shown.currency || 'EGP'));
+      if (!partialAu && shown.landed != null) lines.push(noteLabel('Customs value plus the charges: ', 'القيمة الجمركية مضافًا إليها الرسوم: ') + money(shown.landed) + ' ' + (shown.currency || 'EGP'));
+      if (shown.as_of) lines.push(noteLabel('Rates as of: ', 'تاريخ المعدلات: ') + shown.as_of);
+      if (shown.citation) lines.push(noteLabel('Legal provenance: ', 'المصدر القانوني: ') + shown.citation);
+      if (shown.eff) lines.push(noteLabel('Effective from: ', 'ساري من: ') + shown.eff);
+      if (shown.excludes) lines.push(noteLabel('Not included: ', 'غير مشمول: ') + shown.excludes);
+      if (shown.assumptions) lines.push(noteLabel('Assumptions: ', 'الافتراضات: ') + shown.assumptions);
     } else {
-      lines.push('The duty amount is not calculated here. It depends on the declaration and the assessment.');
+      lines.push(noteLabel('The duty amount is not calculated here. It depends on the declaration and the assessment.', 'لم يُحسب مبلغ الرسوم هنا؛ فهو يعتمد على الإقرار والتقييم.'));
     }
-    lines.push('This is not a classification opinion and not affiliated with any authority.');
+    lines.push(noteLabel('This is not a classification opinion and not affiliated with any authority.', 'هذه المذكرة ليست رأيًا في التصنيف ولا تتبع أي جهة رسمية.'));
+    lines.push(declarationScopeNotice());
     lines.push('');
-    lines.push('Still needed for a declaration:');
+    lines.push(noteLabel('Still needed for a declaration:', 'معلومات لا تزال مطلوبة للإقرار:'));
     Array.prototype.forEach.call(missing.querySelectorAll('input'), function (box) {
       lines.push((box.checked ? '  [x] ' : '  [ ] ') + box.parentNode.textContent.trim());
     });

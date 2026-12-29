@@ -50,18 +50,16 @@ function renderResult(host,copy,lang){
 export function createSequenceTools(lang){
  const c=text[lang]??text.en,box=node('details',{class:'seq-analyse',id:'seq-quality-blast'});if(state.open)box.open=true;box.ontoggle=()=>{state.open=box.open;};
  const selector=node('select',{id:'seq-quality-mode','aria-label':c[2]});for(const [v,l] of [['fastq','FASTQ · Phred+33'],['fasta-dna','FASTA · DNA'],['fasta-rna','FASTA · RNA'],['fasta-protein','FASTA · Protein'],['blast-tsv','BLAST · 12-column TSV (outfmt 6)'],['blast-xml','NCBI BLAST · classic XML'],['blast-json','EBI BLAST · JSON']])selector.append(node('option',{value:v},l));selector.value=state.mode;
- const file=node('input',{type:'file',id:'seq-quality-file',accept:'.fa,.fna,.faa,.fasta,.fq,.fastq,.gz,.tsv,.txt,.xml,.json','aria-label':c[3]});
- /* The browser draws its own "Choose File" inside a file input, in the browser's
-    language, which on an Arabic page is an English button in the middle of the
-    panel. The input is hidden and the label carries the panel's own words. */
- file.style.cssText='position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0';
- const pickButton=node('span',{},(sequenceToolLabels[lang]??sequenceToolLabels.en).pick);
+ const file=node('input',{type:'file',id:'seq-quality-file',accept:'.fa,.fna,.faa,.fasta,.fq,.fastq,.gz,.tsv,.txt,.xml,.json','aria-label':c[3],tabindex:'-1'});
+ // A localized native button gives pointer and keyboard users the same single file chooser.
+ file.hidden=true;file.style.cssText='display:none';
+ const pickButton=node('button',{type:'button',id:'seq-quality-pick'},(sequenceToolLabels[lang]??sequenceToolLabels.en).pick);
  pickButton.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600';
- // Keep keyboard focus visible on the translated proxy for the visually hidden native input.
- file.onfocus=()=>{pickButton.style.outline='2px solid currentColor';pickButton.style.outlineOffset='3px';};
- file.onblur=()=>{pickButton.style.outline='';pickButton.style.outlineOffset='';};
- const fileLabel=node('label',{},file,pickButton);
- fileLabel.style.cssText='display:inline-flex;align-items:center;gap:8px;margin-block:6px;cursor:pointer';
+ pickButton.onfocus=()=>{pickButton.style.outline='2px solid currentColor';pickButton.style.outlineOffset='3px';};
+ pickButton.onblur=()=>{pickButton.style.outline='';pickButton.style.outlineOffset='';};
+ pickButton.onclick=()=>file.click();
+ const fileLabel=node('div',{},file,pickButton);
+ fileLabel.style.cssText='display:inline-flex;align-items:center;gap:8px;margin-block:6px';
  const out=node('div',{class:'seq-out',id:'seq-quality-result','aria-live':'polite'});
  current={out,copy:c,lang};
  const paint=()=>{if(current)renderResult(current.out,current.copy,current.lang);};
