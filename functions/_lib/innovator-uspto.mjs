@@ -38,7 +38,9 @@ export function usptoQuery(words) {
 
 function isoDate(value) {
   const s = clean(value);
-  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+  const day = new Date(s + 'T00:00:00Z');
+  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === s ? s : '';
 }
 
 /* The bag is the array of records; its name is the one the portal documents
@@ -61,7 +63,8 @@ export function normalizeUspto(payload) {
     /* A granted patent is cited by its patent number, an application by its application number,
        and the row says which one it is holding. */
     const number = granted ? 'US' + granted.replace(/^US/i, '') : 'US' + application.replace(/^US/i, '');
-    const date = isoDate(meta.grantDate) || isoDate(meta.earliestPublicationDate) || isoDate(meta.filingDate);
+    // Keep dates tied to the cited document. Filing alone cannot establish publication.
+    const date = isoDate(granted ? meta.grantDate : meta.earliestPublicationDate);
     const url = granted
       ? 'https://patents.google.com/patent/US' + encodeURIComponent(granted.replace(/^US/i, '')) + '/en'
       : 'https://patents.google.com/patent/US' + encodeURIComponent(application.replace(/^US/i, '')) + '/A1/en';

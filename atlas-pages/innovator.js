@@ -859,6 +859,16 @@ var innovatorDisclosureConsent = (function () {
       var searched = !!(rows && rows.length);
       var say = EP_STATE[lang] || EP_STATE.en;
       var cutoffCopy = EP_CUTOFF[lang] || EP_CUTOFF.en;
+      var labels = {
+        en: 'Publication dates', ar: 'تواريخ النشر', fr: 'Dates de publication',
+        es: 'Fechas de publicación', de: 'Veröffentlichungsdaten', ru: 'Даты публикации',
+        hi: 'प्रकाशन तिथियाँ', 'zh-hans': '公开日期'
+      };
+      var windowNote = '';
+      if (cutoffSummary && cutoffSummary.from) {
+        windowNote = (labels[lang] || labels.en) + ' [' + cutoffSummary.from + ' … ' +
+          (cutoffSummary.date || '∞') + ']';
+      }
       /* An empty answer is not the same as no answer. When the register was read and held
          nothing, the line says when it was read, so a reader is not left with a spinner's
          worth of doubt; when the scan is still running, it says that instead. */
@@ -875,7 +885,7 @@ var innovatorDisclosureConsent = (function () {
         : state === 'cutoff-empty' ? cutoffCopy[0]
         : state === 'empty' ? say.empty
         : state === 'failed' ? say.failed
-        : (EP_LEAD[lang] || EP_LEAD.en)) + checked + (cutoffSummary ? ' ' + fmt(cutoffCopy[1], cutoffSummary) : '');
+        : (EP_LEAD[lang] || EP_LEAD.en)) + checked + (cutoffSummary ? ' ' + (windowNote || fmt(cutoffCopy[1], cutoffSummary)) : '');
       /* The paragraph explains why nothing is searched. Over a list of searched records, or
          over a register that was asked, it would be false, so it steps aside. */
       epIntro.hidden = searched || state === 'empty' || state === 'cutoff-empty' || state === 'failed' || state === 'skipped';
@@ -1315,13 +1325,30 @@ var innovatorDisclosureConsent = (function () {
      wait for the slowest of the two. So the papers land first, then this asks, and a register
      that was cold gets one more try a couple of seconds later, which is usually enough to land
      on the warm copy. */
-  function loadPatents(topic, generation, cutoff) {
-    var attempt = 0;
+  function patentWindow(records, from, until) {
     function validDay(value) {
       if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
       var d = new Date(value + 'T00:00:00Z');
       return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === value;
     }
+    var rows = Array.isArray(records) ? records : [];
+    if (!from && !until) return { rows: rows };
+    var summary = { date: until || '', from: from || '', before: 0, after: 0, unknown: 0 };
+    var filtered = rows.filter(function (x) {
+      var date = x && (x.dates ? x.dates.publication : x.date);
+      if (!validDay(date) || ['conflicting','unverified','unknown'].includes(x.dateStatus)
+          || (x.dates && x.date && x.date !== date)) {
+        summary.unknown++; return false;
+      }
+      if (from && date < from) { summary.before++; return false; }
+      if (until && date > until) { summary.after++; return false; }
+      return true;
+    });
+    return { rows: filtered, summary: summary };
+  }
+
+  function loadPatents(topic, generation, cutoff, from) {
+    var attempt = 0;
     if (generation !== patentGeneration) return Promise.resolve(false);
     var control = window.AbortController ? new AbortController() : null;
     patentCtrl = control;
@@ -1333,15 +1360,9 @@ var innovatorDisclosureConsent = (function () {
         .then(function (res) {
           if (generation !== patentGeneration || (control && control.signal.aborted)) return false;
           var returnedRows = (res.body.patents || []).filter(function (x) { return x && x.publicationNumber && x.title; });
-          var cutoffSummary = cutoff ? { date: cutoff, after: 0, unknown: 0 } : undefined;
-          // Topic sources may return unfiltered metadata; never present an undated
-          // or post-cutoff record as matching the selected publication date.
-          var rows = cutoffSummary ? returnedRows.filter(function (x) {
-            var date = x.dates && x.dates.publication;
-            if (!validDay(date) || x.dateStatus === 'conflicting' || x.dateStatus === 'unverified' || x.dateStatus === 'unknown') { cutoffSummary.unknown++; return false; }
-            if (date > cutoff) { cutoffSummary.after++; return false; }
-            return true;
-          }) : returnedRows;
+          var visible = patentWindow(returnedRows, from, cutoff);
+          var cutoffSummary = visible.summary;
+          var rows = visible.rows;
           patentSources = Array.isArray(res.body.sourceStatus) ? res.body.sourceStatus : [];
           patentSearchedOn = String(res.body.searchedOn || '');
           patentIndexAt = String(res.body.indexFetchedAt || '');
@@ -1418,8 +1439,10 @@ var innovatorDisclosureConsent = (function () {
         /* Patents are a second register and arrive beside the papers. They are their own rows,
            with their own badge, and a search that brought none says why in the panel. */
         if (nextPage === 1) {
-          patents = (data.patents && Array.isArray(data.patents.rows)) ? data.patents.rows : [];
-          if (paintPatentState) paintPatentState(patents, data.doi ? 'skipped' : undefined);
+          var initial = patentWindow(data.patents && data.patents.rows, p.from, p.cut);
+          patents = initial.rows;
+          var filteredOut = initial.summary && !patents.length && data.patents && data.patents.rows && data.patents.rows.length;
+          if (paintPatentState) paintPatentState(patents, data.doi ? 'skipped' : filteredOut ? 'cutoff-empty' : undefined, initial.summary);
         }
         mergePage(data.rows || []);
         renderResults();
@@ -1492,7 +1515,7 @@ var innovatorDisclosureConsent = (function () {
         say(statusEl, statusMsg, (!usableCount || !okCount) ? 'warn' : (failed.length ? 'warn' : 'ok'));
         }
         /* Patents after the papers, never before them. */
-        if (nextPage === 1 && p.q && !data.doi) loadPatents(p.q, patentTicket, p.cut);
+        if (nextPage === 1 && p.q && !data.doi) loadPatents(p.q, patentTicket, p.cut, p.from);
         if (nextPage === 1) {
           log.unshift({ at: stamp(), q: p.q, mode: p.mode, from: p.from, cut: p.cut, type: p.type, n: papers.length });
           log = log.slice(0, 15); writeArr(LSTORE, log); paintLog();
