@@ -119,5 +119,9 @@ test('the same text gives the same answer every time', () => {
 test('every language has samples, and the threshold is the one the evidence was read at', () => {
   for (const language of LANGUAGES) assert.ok(SAMPLES[language].trim().length > 200, 'thin sample for ' + language);
   assert.equal(THRESHOLD, 0.3);
-  assert.equal(MIN_MARGIN, 0.02);
+  /* 0.06 since 29 December, and this assertion moved with the constant on purpose rather than by
+     accident: at 0.02 a dental sentence cleared the floor for German at 0.265 against 0.197 for English
+     and came back with no level at all. The record of what the guard refuses, and the case behind the
+     number, are in tests/fixtures/homz-guard-refusals.json and beside the constant itself. */
+  assert.equal(MIN_MARGIN, 0.06);
 });

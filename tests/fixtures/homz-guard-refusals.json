@@ -1,0 +1,112 @@
+{
+ "measured_at": "2026-12-29",
+ "base": "9bbfbccf",
+ "note": "Every sentence in the suite the guard refuses, with the language it read. A French, German, Spanish or mixed sentence in the suite is meant to be refused; an English one is a false refusal, which is why this is a record and not a target.",
+ "count": 17,
+ "refused": [
+  {
+   "text": "Brustschmerz seit drei Tagen, und es zieht in den linken Arm.",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "text": "Douleur thoracique en montant les escaliers depuis trois jours",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "Douleur thoracique en montant les escaliers depuis trois jours, et elle irradie vers mon bras gauche.",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "J'ai de la fièvre depuis hier et mal à la gorge",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "j ai de la fievre depuis hier",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "j ai mal a la tete depuis hier",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "j ai mal au genou depuis deux semaines",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "j ai mal au ventre depuis deux jours",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "j ai mal aux dents depuis hier soir",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "j'ai mal a la poitrine depuis deux jours",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "j'ai mal aux dents depuis hier soir",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "me duele la rodilla desde hace dos semanas",
+   "languages": [
+    "fr",
+    "es"
+   ]
+  },
+  {
+   "text": "mein Knie tut seit zwei Wochen weh",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "text": "mon genou me fait mal",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "mon genou me fait mal depuis deux semaines",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "text": "pain seit drei Tagen",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "text": "the pain is bad, mon genou depuis hier",
+   "languages": [
+    "fr",
+    "en"
+   ]
+  }
+ ]
+}
