@@ -823,6 +823,12 @@ const STUDIO = { instance: null, renderers: 0, disposed: 0, listeners: 0, mounts
   docL: { added: 0, removed: 0 },
   selection: { kind: null, token: 0, designed: 0, pending: false } };
 
+// Notify only the separate lab preview footer, both on mount and on disposal.
+function notifyLabPreviewState(host, mounted) {
+  if (!host || host.id !== 'denta-anatomy' || !String(host.className).split(/\s+/).includes('denta-studio-host')) return;
+  if (!mounted) delete host._csLoadFile;
+  if (typeof host.dispatchEvent === 'function' && typeof Event === 'function') host.dispatchEvent(new Event('atlas-denta-preview-state'));
+}
 function disposeStudio() {
   const inst = STUDIO.instance;
   if (!inst) return;
@@ -862,6 +868,7 @@ function disposeStudio() {
   try { if (inst.renderer && inst.renderer.dispose) inst.renderer.dispose(); } catch (e) {}
   try { if (inst.wrap && inst.wrap.parentElement) inst.wrap.parentElement.removeChild(inst.wrap); } catch (e) {}
   STUDIO.disposed++;
+  notifyLabPreviewState(inst.host, false);
 }
 
 function mount(root) {
@@ -925,7 +932,9 @@ function mount(root) {
         <p class="cs-src">${t.sp_head}</p><ul class="cs-spec-list" data-panel-specimens></ul>
       </details>
     </section>`;
-  root.replaceChildren(wrap);
+  // Lab owns the heading, fallback and checked-file controls even on late mount.
+  if (root.id === 'denta-anatomy' && String(root.className).split(/\s+/).includes('denta-studio-host')) root.appendChild(wrap);
+  else root.replaceChildren(wrap);
 
   const canvas = wrap.querySelector('canvas');
   const tag = wrap.querySelector('[data-tag]');
@@ -1399,47 +1408,35 @@ function mount(root) {
   if (!crownData) status.textContent = t.none;
   // The worked example used to load on mount, "so the slot is never an empty frame". It also
   // enabled the download before a visitor had chosen anything, and every remount designed it
-  // again over the scan they had chosen. The slot keeps its reserved height; the visitor now
-  // starts from nothing and the example is a button.
+  // again over the scan they had chosen. The visitor now starts from nothing and
+  // the example is a button.
   STUDIO.instance = { wrap, loadFile: useFile, clearSelectedFile, get renderer() { return renderer; }, root, ro, onResize,
     scene, style, listeners, host: root };
   registerDocListeners();
 }
 
 /* ---------------- mount on either page ---------------- */
-/* On /dentaloop/lab/ the visitor's path is: the app's own STL input (#stl), then its
-   file check. The crown is appended right after that check and fed by the same input,
-   so the scan a visitor already chose is the scan the crown is designed from. */
+/* A lab preview is an optional research panel after the case form, not a
+   late insertion between its input controls and results. The case app rewrites
+   its own innerHTML; the sibling stays mounted and does not move the form. */
 function mountLab() {
   const app = document.querySelector('#app');
-  if (!app) return false;
-  const section = document.createElement('section');
-  section.className = 'tool atlas-anatomy';
-  section.id = 'denta-anatomy';
-  let attached = false;
-  const attach = () => {
-    if (attached) return;
-    // the app's scan-file block is section.d-preflight; the crown goes straight after it,
-    // so the visitor reads: choose file -> file check -> the crown designed from that file
-    const host = document.querySelector('section.d-preflight') || document.querySelector('.d-preflight')
-      || document.querySelector('#stl-file-report');
-    if (host && host.parentElement) host.parentElement.insertBefore(section, host.nextSibling);
-    else app.appendChild(section);
-    attached = true;
-    mount(section);
-    // the app above already has the file picker; one input on the page, not two
-    const ownPicker = section.querySelector('.cs-actions label');
-    if (ownPicker) ownPicker.remove();
-    /* The picker is fed by the one delegated listener on the document (registerDocListeners), so
-       a second pair here would run the same file through the studio twice: two selections, two
-       parses, the second one winning. One path in. */
-  };
-  const obs = new MutationObserver(() => { STUDIO.calls.mo++; if (document.querySelector('#stl') && document.querySelector('.d-preflight')) attach(); });
-  STUDIO.labObs = obs;
-  STUDIO.reg.mo++;
-  obs.observe(app, { childList: true, subtree: true });
-  STUDIO_TIMERS.add(setTimeout(attach, 600));
-  STUDIO_TIMERS.add(setTimeout(attach, 2000));
+  if (!app || !app.parentNode) return false;
+  let section = document.querySelector('#denta-anatomy');
+  if (!section) {
+    section = document.createElement('section');
+    section.className = 'd-main denta-studio-host';
+    section.id = 'denta-anatomy';
+    section.tabIndex = -1;
+    app.parentNode.insertBefore(section, app.nextSibling);
+  }
+  if (section.querySelector('.cs-wrap')) return true;
+  mount(section);
+  // Keep the case's one input; the existing delegated listener feeds the studio.
+  const ownPicker = section.querySelector('.cs-actions label');
+  if (ownPicker) ownPicker.remove();
+  // Lifecycle only updates the explicit checked-file button; it never replays a file.
+  notifyLabPreviewState(section, true);
   return true;
 }
 
@@ -1451,6 +1448,7 @@ function boot() {
     mount(procad);
     return;
   }
+  if (/\/dentaloop\/lab\/?$/.test(location.pathname)) { mountLab(); return; }
   const denta = document.querySelector('#denta-anatomy') || document.querySelector('.denta-anatomy');
   if (denta) {
     // render() writes the app again on every state change, and the section it writes is a fresh
@@ -1466,7 +1464,6 @@ function boot() {
     mount(denta);
     return;
   }
-  if (/\/dentaloop\/lab\/?$/.test(location.pathname) && mountLab()) return;
   // DentaLoop: the injector used to create its own section. Do the same if it is absent.
   const host = document.querySelector('main') || document.body;
   if (!host) return;   // no page to mount into (a test harness, or a document without a body)
@@ -1482,6 +1479,9 @@ function boot() {
   const provided = (typeof globalThis !== 'undefined' && globalThis.THREE) || null;
   try { THREE = provided || await import('/site/three.module.js'); }
   catch (err) { THREE = provided; }   // no 3D: the design and the STL download still work, which the copy says
+  // The lab form remains usable if the 3D library failed to load.
+  // Do not insert a half-initialized studio that would call new THREE.Scene().
+  if (!THREE && /\/dentaloop\/lab\/?$/.test(location.pathname)) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
   // render() replaces #app's contents, which throws the mounted studio away. Watch it and fill the

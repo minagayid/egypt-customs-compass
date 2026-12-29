@@ -149,3 +149,7 @@ html[dir=rtl] .d-quad{text-align:right}
 .rx-box{height:340px;display:flex;align-items:center;justify-content:center;margin:.6rem 0}
 .rx-box[hidden]{display:none}
 .rx-box #rx-canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
+
+/* The optional research studio follows the entire case form; no reserve or timeout. */
+.denta-studio-host{padding-block-start:0}.denta-studio-host h2{margin-block-start:0}
+@media print{.denta-studio-host{display:none!important}}

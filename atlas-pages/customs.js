@@ -3750,6 +3750,8 @@
     if (askHead) askHead.hidden = true;
     if (askBox) askBox.hidden = true;
     if (askStatus && askStatus.getAttribute('data-state') === 'reading') askSay('', '');
+    // A failed reprice must restore the worksheet guidance below the invoice.
+    if (message && state !== 'reading' && mode === 'EG') paintSheetNote(false);
     if (message) {
       /* #cc-answer-status lives inside #cc-answer, so writing the sentence after
          hiding the panel put it in a hidden element: the page said nothing while
@@ -4159,11 +4161,11 @@
     if (chapterCtl) { try { chapterCtl.abort(); } catch (e) {} chapterCtl = null; }
     cancelPendingAdd();
     answerShown = false;
-    paintSheetNote(false);
     repriceGate = null;
     clearTimeout(repriceTimer);
     selected = null;
     bound = null; cardSrc = null; syncActions();
+    paintSheetNote(false);
     renderCardSpecial(null);
     /* The answer path copies the line it found into the code box. That copy is
        not a result once the line is dropped: left there, it reads as one. A code
