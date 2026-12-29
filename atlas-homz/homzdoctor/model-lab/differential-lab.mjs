@@ -14,6 +14,7 @@
  */
 import { parseModel, rank, combineWithFloor } from '../../../lib/homz/browser-model.mjs';
 import { screen } from '../redflags.mjs';
+import { matchEvidence, nextQuestions } from '../../../lib/homz/evidence-lexicon.mjs';
 
 /* Relative to this module, not to the document: a locale page sits one directory deeper and would
    otherwise ask its own folder for the artefact, which only the base page carries. */
@@ -23,6 +24,7 @@ const MODEL_URL = new URL('./differential.json', import.meta.url);
    codes only - the recorded condition is kept to say afterwards where the model put it, never as
    input. */
 const CASES = [
+  { id: 'none', sex: 'F', decade: 4, codes: [], gold: null },
   { id: 'a', sex: 'F', decade: 2, codes: ['E_38', 'E_52', 'E_65', 'E_84', 'E_176', 'E_204_@_V_10'], gold: 'Myasthenia gravis' },
   { id: 'b', sex: 'F', decade: 4, codes: ['E_66', 'E_168', 'E_172', 'E_180', 'E_204_@_V_10', 'E_205'], gold: 'Acute dystonic reactions' },
   { id: 'c', sex: 'M', decade: 8, codes: ['E_20', 'E_45', 'E_47', 'E_66', 'E_77', 'E_118', 'E_201', 'E_204_@_V_10'], gold: 'Bronchiectasis' },
@@ -47,6 +49,12 @@ const TEXT = {
     contract: 'The ranking contributes no band of its own, so the band above is the floor.',
     accuracy: 'Measured in this same code path: top-1 0.9714 over 134,529 held-out rows, top-3 0.9997.',
     codes: 'codes',
+    yourWords: 'Evidence from your words',
+    nothingMatched: 'Your words named no symptom this model has a code for.',
+    deniedLine: 'You denied',
+    deniedNote: 'the counts carry presence only, so a denial is shown and not scored',
+    unmatchedLine: 'Words this lexicon does not know',
+    nextQuestions: 'Worth answering next',
     steep: 'These cases carry fewer evidences than a full record, which leaves the posterior steep; the bounds say so rather than printing certainty.',
   },
   ar: {
@@ -67,6 +75,12 @@ const TEXT = {
     contract: 'الترتيب لا يضيف درجة خاصة به، فالدرجة أعلاه هي الحد الأدنى.',
     accuracy: 'مقيس بنفس هذا المسار: 0.9714 في المرتبة الأولى على 134,529 صفاً، و0.9997 في الثلاث الأولى.',
     codes: 'رمزاً',
+    yourWords: 'أدلة من كلماتك',
+    nothingMatched: 'لم تسمِّ كلماتك عرضاً له رمز في هذا النموذج.',
+    deniedLine: 'نفيت',
+    deniedNote: 'الأعداد تسجّل الحضور فقط، فالنفي يُعرض ولا يُحتسب',
+    unmatchedLine: 'كلمات لا يعرفها هذا المعجم',
+    nextQuestions: 'يستحق الإجابة تالياً',
     steep: 'هذه الأمثلة تحمل أدلة أقل من سجل كامل، فيصبح التوزيع حاداً؛ والحدود المكتوبة تقول ذلك بدل ادّعاء اليقين.',
   },
 };
@@ -84,6 +98,7 @@ const resultBox = document.getElementById('dx-result');
 let model = null;
 
 function caseLabel(entry) {
+  if (entry.id === 'none') return lang === 'ar' ? 'بدون حالة — كلماتك وحدها (أنثى، الأربعينات)' : 'No case - your words only (F, 40s)';
   return `${t.caseLabel} ${entry.id.toUpperCase()} · ${entry.sex}, ${entry.decade}0s`;
 }
 
@@ -119,7 +134,10 @@ function ageBand(decade) {
 
 function rankCase() {
   const entry = current();
-  const codes = [entry.sex === 'M' ? 'SEX_M' : 'SEX_F', `AGEB_${entry.decade}`, ...entry.codes];
+  const notes = notesBox.value.trim();
+  const matched = notes ? matchEvidence(notes) : { present: [], denied: [], characters: [], codes: [], unmatched: [] };
+  const typed = matched.codes;
+  const codes = [entry.sex === 'M' ? 'SEX_M' : 'SEX_F', `AGEB_${entry.decade}`, ...entry.codes, ...typed];
   const { ranked, reported } = rank(model, codes, { top: 5 });
 
   /* Six evidences leave the posterior steep enough that one decimal prints 100.0% beside 0.0%, which
@@ -144,14 +162,56 @@ function rankCase() {
 
   const recorded = document.createElement('p');
   recorded.className = 'dx-meta';
-  const place = ranked.findIndex((row) => row.id === entry.gold);
-  recorded.textContent = place >= 0
-    ? `${t.recorded}: ${entry.gold} — ${t.at} ${place + 1}.`
-    : `${t.recorded}: ${entry.gold} — ${t.absent}.`;
+  if (entry.gold) {
+    const place = ranked.findIndex((row) => row.id === entry.gold);
+    recorded.textContent = place >= 0
+      ? `${t.recorded}: ${entry.gold} — ${t.at} ${place + 1}.`
+      : `${t.recorded}: ${entry.gold} — ${t.absent}.`;
+  } else {
+    recorded.textContent = '';
+  }
+
+  const typedLine = document.createElement('p');
+  typedLine.className = 'dx-meta';
+  if (!notes) {
+    typedLine.textContent = '';
+  } else if (typed.length === 0) {
+    typedLine.textContent = `${t.yourWords}: ${t.nothingMatched}`;
+  } else {
+    const named = [...matched.present, ...matched.characters].map((row) => `${row.code} (${row.phrase})`);
+    typedLine.textContent = `${t.yourWords}: ${named.join(', ')}.`;
+  }
+
+  const deniedLine = document.createElement('p');
+  deniedLine.className = 'dx-meta';
+  deniedLine.textContent = matched.denied.length
+    ? `${t.deniedLine}: ${matched.denied.map((row) => `${row.code} (${row.phrase})`).join(', ')} - ${t.deniedNote}.`
+    : '';
+
+  const unmatchedLine = document.createElement('p');
+  unmatchedLine.className = 'dx-meta';
+  unmatchedLine.textContent = notes && matched.unmatched.length
+    ? `${t.unmatchedLine}: ${matched.unmatched.join(' ')}.`
+    : '';
+
+  const questions = nextQuestions(model, codes, { leaders: ranked.map((row) => row.id), k: 3 });
+  const questionsBlock = document.createElement('div');
+  if (questions.length) {
+    const heading = document.createElement('p');
+    heading.className = 'dx-meta';
+    heading.textContent = `${t.nextQuestions}:`;
+    const list2 = document.createElement('ul');
+    list2.className = 'dx-questions';
+    for (const row of questions) {
+      const item = document.createElement('li');
+      item.textContent = `${row.question} [${row.code}]`;
+      list2.append(item);
+    }
+    questionsBlock.append(heading, list2);
+  }
 
   const bandLine = document.createElement('p');
   bandLine.className = 'dx-meta';
-  const notes = notesBox.value.trim();
   if (!notes) {
     bandLine.textContent = `${t.band}: ${t.none}.`;
   } else {
@@ -172,7 +232,7 @@ function rankCase() {
   steep.className = 'dx-meta';
   steep.textContent = reported < 12 ? t.steep : '';
 
-  resultBox.replaceChildren(list, recorded, bandLine, accuracy, steep);
+  resultBox.replaceChildren(list, recorded, typedLine, deniedLine, unmatchedLine, bandLine, questionsBlock, accuracy, steep);
 }
 
 caseSelect.addEventListener('change', showCase);

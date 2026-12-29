@@ -9,3 +9,5 @@ body{margin:0;background:#101b27;color:#eef7fb;font:1rem/1.55 system-ui,sans-ser
 .dx-list .dx-p,.dx-list .dx-name{position:relative;z-index:1}
 .dx-list .dx-p{font-variant-numeric:tabular-nums;font-weight:600;margin-inline-end:.4rem}
 .dx-meta{font-size:.85rem;opacity:.85;margin:.35rem 0}
+.dx-questions{margin:.2rem 0 .5rem;padding-inline-start:1.1rem;font-size:.85rem}
+.dx-questions li{margin:.15rem 0}

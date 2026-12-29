@@ -67,3 +67,36 @@ The public HomzDoctor page states that symptom assessment is unavailable and tha
 patient information are accepted, which is a product and privacy decision recorded before this work.
 The browser differential therefore belongs on the research model-lab surface, which already runs
 fictional cases, until that decision changes.
+
+## Typed symptoms: the matcher, and the English labels it refuses to use
+
+The lab page takes a sentence in English or Arabic and turns it into evidence codes. The vocabulary
+is 527 tokens - 223 base codes, 292 of the form `E_54_@_V_112`, plus sex and age - and the lexicon in
+`lib/homz/evidence-lexicon.mjs` covers a curated 35 of the 208 boolean codes plus the 15 pain
+characters. Words it does not know come back as unmatched and are printed on the page, never guessed
+at.
+
+**The decision: the release's English value labels are not used.** They are machine translations and
+several are wrong in a way that would silently misroute a patient. The page matches English labels
+written from the French original, and keeps the shipped string beside it so the disagreement is
+visible:
+
+| token | French | shipped English | matched English |
+| --- | --- | --- | --- |
+| `E_54_@_V_112` | lancinante | haunting | throbbing, shooting |
+| `E_54_@_V_71` | déchirante | heartbreaking | tearing |
+| `E_54_@_V_179` | un coup de couteau | a knife stroke | stabbing |
+| `E_54_@_V_154` | pénible | tedious | aching, sore |
+
+A patient typing "throbbing pain" scores nothing against "haunting", and a matcher that scores zero
+still looks like it ran. `tests/homz-evidence-lexicon.test.mjs` asserts both directions: "throbbing"
+reaches `E_54_@_V_112`, and "haunting" does not.
+
+Two limits worth carrying:
+
+- **A denial is shown and not scored.** The counts are presence-only, so silence and a denial reach
+  the scorer as the same input. The page prints what the person denied and says the counts cannot use
+  it. A negation reaches its own clause only: "no fever but I have a cough" denies the fever.
+- **The questions are the release's English.** The page asks the top three unanswered codes back,
+  ranked by how far their stored weight spreads across the leading conditions, and prints each with
+  its code. Arabic question copy is not written yet, so an Arabic reader sees the English question.
